@@ -68,6 +68,7 @@ function delatex(t) { // AI sometimes writes LaTeX; show it as plain Unicode mat
     s = s.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (m, p, q) => wrap(p) + "/" + wrap(q)).replace(/\\sqrt\{([^{}]*)\}/g, (m, p) => "√" + wrap(p));
     s = s.replace(/\\(?:text|mathrm|mathbf|operatorname|boxed)\{([^{}]*)\}/g, "$1").replace(/\\vec\{([^{}]*)\}/g, "$1⃗").replace(/\\hat\{([^{}]*)\}/g, "$1̂");
   }
+  s = s.replace(/\\(?:mathbf|mathrm|boldsymbol|bf|rm|text)\s+([A-Za-z0-9])/g, "$1");
   s = s.replace(/\\vec\s*([A-Za-z])/g, "$1⃗").replace(/\\hat\s*([A-Za-z])/g, "$1̂").replace(/\\(?:overrightarrow|vec)\{?([A-Za-z]+)\}?/g, "$1⃗");
   const sym = { times: "×", cdot: "·", div: "÷", pm: "±", le: "≤", leq: "≤", ge: "≥", geq: "≥", ne: "≠", neq: "≠", approx: "≈", infty: "∞", pi: "π", theta: "θ", alpha: "α", beta: "β", gamma: "γ", Delta: "Δ", delta: "δ", lambda: "λ", mu: "μ", omega: "ω", Omega: "Ω", rho: "ρ", sigma: "σ", phi: "φ", circ: "°", degree: "°", rightarrow: "→", to: "→", Rightarrow: "⇒", leftarrow: "←", sum: "Σ", int: "∫", partial: "∂", sqrt: "√" };
   s = s.replace(/\\([A-Za-z]+)/g, (m, w) => (sym[w] != null ? sym[w] : (/^(left|right|quad|qquad|displaystyle|,|;|!)$/.test(w) ? " " : m)));
@@ -487,7 +488,7 @@ async function examine(items, subjOf) {
   if (!items.length) return [];
   const list = items.map((x, i) => ({ i, subject: (SUB[subjOf(x)] || {}).en || "", q: x.q, options: x.options }));
   const call = () => AI.generate({
-    ...aiKeys(), prefer: "gemini", reasoning: "medium", json: true, temperature: 0, timeout: 70000,
+    ...aiKeys(), groqStart: 0, reasoning: "medium", json: true, temperature: 0, timeout: 45000,
     schema: { type: "ARRAY", items: { type: "OBJECT", properties: { i: { type: "INTEGER" }, correct: { type: "INTEGER" }, subject_ok: { type: "BOOLEAN" } }, required: ["i", "correct", "subject_ok"] } },
     validate: o => mcqList(o).length > 0,
     system: "You are a strict Bangladesh education-board examiner and subject expert (NCTB curriculum). Students will learn from these answer keys, so a wrong key harms them: work carefully and be honest.",
