@@ -797,7 +797,8 @@ async function aiMany(subsAll, need, neg, onProgress) {
   const schema = { type: "ARRAY", items: { type: "OBJECT", properties: { subject: { type: "STRING" }, chapter: { type: "INTEGER" }, q: { type: "STRING" }, options: { type: "ARRAY", items: { type: "STRING" } }, answer: { type: "INTEGER" }, answer_text: { type: "STRING" }, explanation: { type: "STRING" } }, required: ["subject", "chapter", "q", "options", "answer", "answer_text", "explanation"] } };
   const subjOf = x => {
     const t = String(x.subject || "").trim().toLowerCase();
-    return subsAll.find(s => s === t) || subsAll.find(s => SUB[s].en.toLowerCase() === t || SUB[s].bn === String(x.subject || "").trim()) || null;
+    return subsAll.find(s => s === t) || subsAll.find(s => SUB[s].en.toLowerCase() === t || SUB[s].bn === String(x.subject || "").trim()) ||
+      (t.length >= 4 ? subsAll.find(s => SUB[s].en.toLowerCase().startsWith(t) || SUB[s].bn.startsWith(String(x.subject || "").trim())) : null) || null;
   };
   const stamp = Date.now().toString(36);
   let got = [], lastErr = null, call = 0;
@@ -805,7 +806,7 @@ async function aiMany(subsAll, need, neg, onProgress) {
     const subsK = subsAll.length <= 2 ? subsAll : subsAll.filter((_, i) => i % Math.ceil(subsAll.length / 2) === k % Math.ceil(subsAll.length / 2));
     const list = (subsK.length ? subsK : subsAll).map(s => "code " + s + " = " + SUB[s].en + " (chapters, 0-based: " + SUB[s].ch.map((c, i) => i + " " + c).join("; ") + ")").join("\n");
     return AI.generate({
-      ...aiKeys(), groqStart: k, reasoning: "medium", system: sysPrompt(subsK.length === 1 ? subsK[0] : "mix"), json: true, temperature: 0.5, timeout: 70000, schema, validate: mcqOK,
+      ...aiKeys(), groqStart: k, reasoning: "low", system: sysPrompt(subsK.length === 1 ? subsK[0] : "mix"), json: true, temperature: 0.5, timeout: 70000, schema, validate: mcqOK,
       prompt: "Create exactly " + size + " different MCQs (the list must contain " + size + " items) for a model test paper" + (neg ? " in university admission style" : " in Bangladesh board exam style") + ", spread across these subjects:\n" + list +
         "\nFor each item return: subject (the subject CODE exactly as given, e.g. " + subsK[0] + "), chapter (0-based chapter number from that subject's list), q, options (exactly 4, no letter prefixes), answer (0-based index), answer_text, explanation (1–2 sentences stating the fact). Each question must belong to the subject and chapter you give it." + MCQ_RULES + " Mix easy, medium and hard; vary the correct answer position." + styleExamples(subsK)
     }).then(out => { const raw = mcqList(out); window.__aiStats.written += raw.length; const ok = raw.map(consistent).filter(x => x && subjOf(x)); window.__aiStats.consistent += ok.length; return ok; });
@@ -816,8 +817,8 @@ async function aiMany(subsAll, need, neg, onProgress) {
     const want = need - got.length, sizes = [];
     for (let left = Math.min(Math.ceil(want / Math.max(rate, 0.3)) + 2, 140); left > 0; left -= 10) sizes.push(Math.min(10, left));
     let askedR = 0, keptR = 0;
-    for (let w = 0; w < sizes.length && got.length < need; w += 3) {
-      const wave = sizes.slice(w, w + 3);
+    for (let w = 0; w < sizes.length && got.length < need; w += 2) {
+      const wave = sizes.slice(w, w + 2);
       const res = await Promise.all(wave.map(size => { const k = call++; return one(size, k).catch(async e => {
         lastErr = e; const m = String(e && e.message || e);
         if (m === "RATE" || m === "BUSY") { await new Promise(r => setTimeout(r, 6000)); return one(size, k + 1).catch(e2 => { lastErr = e2; return []; }); }

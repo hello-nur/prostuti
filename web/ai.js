@@ -11,6 +11,13 @@ window.AI = (function () {
   let cbSeq = 0;
   const pending = {};
   const cooldown = {}; // provider -> time until which we skip it (after quota / overload errors)
+  const groqBlocked = {}; // Groq model -> time when its per-minute limit resets
+  function retryAfter(text) { // "Please try again in 7.5s" / "in 820ms" / "in 1m2.5s"
+    const m = String(text).match(/try again in\s+(?:(\d+)m)?\s*(\d+(?:\.\d+)?)?(ms|s)?/i);
+    if (!m) return 8000;
+    const mins = Number(m[1] || 0), val = Number(m[2] || 0), unit = m[3] || "s";
+    return Math.ceil(mins * 60000 + (unit === "ms" ? val : val * 1000)) + 300;
+  }
 
   // Called by the Android side: status code + base64(UTF-8 body)
   window.__bridgeCb = function (id, status, b64) {
@@ -95,7 +102,7 @@ window.AI = (function () {
         if (/gemini-2\.5/.test(m)) b.generationConfig.thinkingConfig = { thinkingBudget: opts.reasoning === "high" ? 4096 : opts.reasoning === "medium" ? 1024 : 0 };
         else if (/gemini-(3|4|flash-latest|flash-lite-latest)/.test(m)) b.generationConfig.thinkingConfig = { thinkingLevel: opts.reasoning === "high" ? "high" : opts.reasoning === "medium" ? "medium" : "low" };
       }
-      return http("POST", GEMINI + "/models/" + encodeURIComponent(m) + ":generateContent", opts.key, JSON.stringify(b), tmo);
+      return http("POST", GEMINI + "/models/" + encodeURIComponent(m) + ":generateContent", opts.key, JSON.stringify(b), Math.min(tmo, 35000));
     };
     const queue = [opts.model || DEFAULT_MODEL];
     const tried = {};
@@ -166,37 +173,49 @@ window.AI = (function () {
     const list = await groqModels(opts.groqKey);
     const k = (opts.groqStart || 0) % list.length;
     const order = list.slice(k).concat(list.slice(0, k));
-    let res = null, quota = 0, busy = 0, bad = 0;
-    for (let i = 0; i < order.length && i < 4 && Date.now() < deadline; i++) {
-      const m = order[i];
-      const body = { model: m, messages: msgs, temperature: opts.temperature == null ? 0.7 : opts.temperature, max_completion_tokens: opts.json ? 16000 : 3000 };
-      if (opts.json) body.response_format = { type: "json_object" };
-      if (/gpt-oss/.test(m)) body.reasoning_effort = opts.reasoning || "low";
-      if (/qwen3/.test(m)) body.reasoning_format = "hidden";
-      res = await http("POST", GROQ + "/chat/completions", opts.groqKey, JSON.stringify(body), tmo);
-      if (res.status === 400 && opts.json && /response_format|json/i.test(res.text)) { // model without JSON mode
-        delete body.response_format;
+    let res = null, quota = 0, busy = 0, bad = 0, tries = 0;
+    for (let pass = 0; pass < 3 && Date.now() < deadline; pass++) {
+      // Skip models whose per-minute limit is used up; if all are, wait for the earliest one (Groq says how long).
+      let ready = order.filter(function (m) { return !(groqBlocked[m] > Date.now()); });
+      if (!ready.length) {
+        const wait = Math.min.apply(null, order.map(function (m) { return groqBlocked[m]; })) - Date.now();
+        if (wait > 25000 || Date.now() + wait > deadline - 5000) break;
+        await sleep(Math.max(0, wait));
+        ready = order.filter(function (m) { return !(groqBlocked[m] > Date.now()); });
+      }
+      let progressed = false;
+      for (let i = 0; i < ready.length && tries < 6 && Date.now() < deadline; i++) {
+        const m = ready[i]; tries++;
+        const body = { model: m, messages: msgs, temperature: opts.temperature == null ? 0.7 : opts.temperature, max_completion_tokens: opts.json ? 16000 : 3000 };
+        if (opts.json) body.response_format = { type: "json_object" };
+        if (/gpt-oss/.test(m)) body.reasoning_effort = opts.reasoning || "low";
+        if (/qwen3/.test(m)) body.reasoning_format = "hidden";
         res = await http("POST", GROQ + "/chat/completions", opts.groqKey, JSON.stringify(body), tmo);
-      }
-      if (res.status === 200) {
-        const j = JSON.parse(res.text);
-        const ch = j.choices && j.choices[0];
-        const text = ((ch && ch.message && ch.message.content) || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
-        if (!text || (ch && ch.finish_reason === "length")) { busy++; continue; }   // empty or cut off: try next model
-        if (opts.json) { // unreadable or incomplete JSON: try next model
-          let okj = false;
-          try { const o = parseJSON(text); okj = !opts.validate || !!opts.validate(o); } catch (e) {}
-          if (!okj) { bad++; continue; }
+        if (res.status === 400 && opts.json && /response_format|json/i.test(res.text) && !/json_validate_failed|Failed to generate/i.test(res.text)) {
+          delete body.response_format;
+          res = await http("POST", GROQ + "/chat/completions", opts.groqKey, JSON.stringify(body), tmo);
         }
-        if (opts.onModel) opts.onModel("groq", m);
-        return text;
+        if (res.status === 200) {
+          const j = JSON.parse(res.text);
+          const ch = j.choices && j.choices[0];
+          const text = ((ch && ch.message && ch.message.content) || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+          if (!text || (ch && ch.finish_reason === "length")) { busy++; continue; }
+          if (opts.json) {
+            let okj = false;
+            try { const o = parseJSON(text); okj = !opts.validate || !!opts.validate(o); } catch (e) {}
+            if (!okj) { bad++; continue; }
+          }
+          if (opts.onModel) opts.onModel("groq", m);
+          return text;
+        }
+        if (res.status === 0 && res.text !== "timeout") throw new Error("NETWORK");
+        if (res.status === 401 || /invalid_api_key|Invalid API Key/i.test(res.text)) throw new Error("BADKEY_GROQ");
+        if (res.status === 429 || res.status === 413) { quota++; groqBlocked[m] = Date.now() + (res.status === 413 ? 60000 : retryAfter(res.text)); progressed = true; continue; }
+        if (isBusy(res)) { busy++; continue; }
+        if (res.status === 404 || res.status === 400) { bad++; continue; }
+        throw new Error("Groq: " + errMsg(res));
       }
-      if (res.status === 0 && res.text !== "timeout") throw new Error("NETWORK");
-      if (res.status === 401 || /invalid_api_key|Invalid API Key/i.test(res.text)) throw new Error("BADKEY_GROQ");
-      if (res.status === 429 || res.status === 413) { quota++; continue; }   // limits are per model: try the next one
-      if (isBusy(res)) { busy++; continue; }
-      if (res.status === 404 || res.status === 400) { bad++; continue; }
-      throw new Error("Groq: " + errMsg(res));
+      if (!progressed) break; // nothing was rate-limited, so waiting won't help
     }
     if (quota) throw new Error("RATE");
     if (busy || bad) throw new Error("BUSY");
@@ -232,7 +251,7 @@ window.AI = (function () {
       } catch (e) {
         const m = String(e && e.message || e);
         if (m === "NETWORK") throw e;
-        if (m === "RATE") cooldown[p] = Date.now() + 60000;
+        if (m === "RATE" && p !== "groq") cooldown[p] = Date.now() + 60000; // Groq limits are tracked per model instead
         if (m === "BUSY") cooldown[p] = Date.now() + 20000;
         errors.push({ p: p, m: m });
       }
