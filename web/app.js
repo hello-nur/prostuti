@@ -467,6 +467,7 @@ const MCQ_RULES = " Rules for EVERY question: (1) every fact must match the NCTB
   "(2) exactly ONE option is correct, and that correct answer MUST be one of the 4 options; (3) the other 3 options are plausible but definitely wrong; " +
   "(4) never use 'all of the above', 'none of the above' or 'both'; (5) no ambiguous, trick or opinion questions; (6) answer_text = the correct option copied exactly; " +
   "(7) before writing each question, solve it yourself and confirm the marked option is right and the others are wrong.";
+const sig = x => x.options.map(normT).sort().join("|") + "#" + normT(x.options[x.answer]) + "#" + (String(x.q).match(/[0-9০-৯]+/g) || []).join(",");
 const normT = t => String(t == null ? "" : t).replace(/\s+/g, " ").replace(/[।.,;:!?'"“”‘’()\[\]{}]/g, "").trim().toLowerCase();
 function consistent(x) {
   if (!x || !x.q || !Array.isArray(x.options) || x.options.length !== 4) return null;
@@ -492,7 +493,7 @@ async function examine(items, subjOf) {
     schema: { type: "ARRAY", items: { type: "OBJECT", properties: { i: { type: "INTEGER" }, correct: { type: "INTEGER" }, subject_ok: { type: "BOOLEAN" } }, required: ["i", "correct", "subject_ok"] } },
     validate: o => mcqList(o).length > 0,
     system: "You are a strict Bangladesh education-board examiner and subject expert (NCTB curriculum). Students will learn from these answer keys, so a wrong key harms them: work carefully and be honest.",
-    prompt: "Solve each MCQ below yourself, without assuming any answer is given. For each item return: i (same number), correct (0-based index of the ONE correct option; use -1 if no option is correct, more than one option is correct, or the question is wrong, unclear or ambiguous), subject_ok (true only if the question belongs to the given subject).\n" + JSON.stringify(list)
+    prompt: "Solve each MCQ below yourself, without assuming any answer is given. For each item return: i (same number), correct (0-based index of the ONE correct option; use -1 if no option is correct, more than one option could be argued correct, the question is factually wrong, or its wording is unclear, awkward or not standard NCTB textbook language), subject_ok (true only if the question belongs to the given subject).\n" + JSON.stringify(list)
   });
   let out = null;
   try { out = await call(); } catch (e) { await new Promise(r => setTimeout(r, 4000)); try { out = await call(); } catch (e2) { out = null; } }
@@ -518,8 +519,8 @@ async function aiGenerate(s, c, n, diff) {
       for (let left = Math.min(30, Math.ceil(need / Math.max(rate, 0.3)) + 1); left > 0; left -= 10) sizes.push(Math.min(10, left));
       prog(L("Writing questions… (" + arr.length + "/" + n + " checked)", "প্রশ্ন লেখা হচ্ছে… (" + N(arr.length) + "/" + N(n) + " যাচাই হয়েছে)"));
       const got = await Promise.all(sizes.map((k, j) => ask(k, arr, round + j).catch(e => { lastErr = e; return []; })));
-      const seen = new Set(arr.map(x => normT(x.q)));
-      const fresh = [].concat(...got).filter(x => { const key = normT(x.q); if (seen.has(key)) return false; seen.add(key); return true; });
+      const seen = new Set(arr.map(x => normT(x.q)).concat(arr.map(sig)));
+      const fresh = [].concat(...got).filter(x => { const a = normT(x.q), b = sig(x); if (seen.has(a) || seen.has(b)) return false; seen.add(a); seen.add(b); return true; });
       prog(L("Checking answers with a second AI… (" + arr.length + "/" + n + ")", "দ্বিতীয় AI দিয়ে উত্তর যাচাই হচ্ছে… (" + N(arr.length) + "/" + N(n) + ")"));
       const good = await examine(fresh, () => s);
       window.__aiStats.kept += good.length;
@@ -824,7 +825,7 @@ async function aiMany(subsAll, need, neg, onProgress) {
         if (m === "RATE" || m === "BUSY") { await new Promise(r => setTimeout(r, 6000)); return one(size, k + 1).catch(e2 => { lastErr = e2; return []; }); }
         return [];
       }); }));
-      const fresh = [].concat(...res).filter(x => { const key = normT(x.q); if (seen.has(key)) return false; seen.add(key); return true; });
+      const fresh = [].concat(...res).filter(x => { const a = normT(x.q), b = sig(x); if (seen.has(a) || seen.has(b)) return false; seen.add(a); seen.add(b); return true; });
       const good = await examine(fresh, subjOf);
       window.__aiStats.kept += good.length;
       askedR += wave.reduce((a, b) => a + b, 0); keptR += good.length;
