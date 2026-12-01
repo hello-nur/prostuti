@@ -12,7 +12,7 @@ function defaults() {
     settings: { lang: "en", theme: "system", apiKey: "", model: "", goal: 30, examDate: "" },
     stats: { ans: {}, days: {}, history: [] },
     bm: [], mis: [], ai: [], chat: [], chats: [], chatId: null,
-    admin: { on: false, real: null, hash: "" }
+    admin: { on: false, real: null, hash: "" }, reported: [], aiChecked: true
   };
 }
 function load() {
@@ -22,6 +22,12 @@ function load() {
     if (j) { d = Object.assign(d, j); d.settings = Object.assign(defaults().settings, j.settings || {}); d.stats = Object.assign(defaults().stats, j.stats || {}); }
     if (!Array.isArray(d.chats)) d.chats = [];
     d.admin = Object.assign({ on: false, real: null, hash: "" }, d.admin || {});
+    if (!Array.isArray(d.reported)) d.reported = [];
+    if (!j.aiChecked) { // AI questions made before answer-checking existed may have wrong keys: remove them once
+      const old = new Set((d.ai || []).map(q => q.id));
+      d.ai = []; d.bm = (d.bm || []).filter(i => !old.has(i)); d.mis = (d.mis || []).filter(i => !old.has(i));
+      d.aiChecked = true;
+    }
     if (d.chat && d.chat.length && !d.chats.length) { // move the old single chat into a session
       const first = d.chat.find(m => m.role === "user");
       d.chats = [{ id: "c0", title: first ? String(first.text).slice(0, 40) : "Chat", sub: "", topic: "", msgs: d.chat, t: Date.now() }];
@@ -77,7 +83,7 @@ const BANK = window.QBANK.map((r, i) => ({ id: "b" + i, s: r[0], c: r[1], q: r[2
 let BYID = {};
 function reindex() { BYID = {}; BANK.concat(S.ai).forEach(q => { BYID[q.id] = q; }); }
 reindex();
-const pool = (filter) => BANK.concat(S.ai).filter(filter);
+const pool = (filter) => BANK.concat(S.ai).filter(q => S.reported.indexOf(q.id) < 0 && filter(q));
 
 /* ---------------- profile helpers ---------------- */
 const P = () => S.profile || {};
@@ -453,33 +459,80 @@ function sysPrompt(sid) {
 }
 const mcqList = out => (Array.isArray(out) ? out : (Object.values(out || {}).find(Array.isArray) || []));
 const mcqOK = out => mcqList(out).some(x => x && x.q && Array.isArray(x.options) && x.options.length === 4);
+/* Accurate AI MCQs: 1) strict writing rules  2) the written answer must exactly match one option
+   3) a second AI model solves every question independently; only questions it agrees on are kept. */
+const MCQ_SCHEMA2 = { type: "ARRAY", items: { type: "OBJECT", properties: { subject: { type: "STRING" }, chapter: { type: "INTEGER" }, q: { type: "STRING" }, options: { type: "ARRAY", items: { type: "STRING" } }, answer: { type: "INTEGER" }, answer_text: { type: "STRING" }, explanation: { type: "STRING" } }, required: ["q", "options", "answer", "answer_text", "explanation"] } };
+const MCQ_RULES = " Rules for EVERY question: (1) every fact must match the NCTB textbook for this level exactly — if unsure about a fact, write a different question; " +
+  "(2) exactly ONE option is correct, and that correct answer MUST be one of the 4 options; (3) the other 3 options are plausible but definitely wrong; " +
+  "(4) never use 'all of the above', 'none of the above' or 'both'; (5) no ambiguous, trick or opinion questions; (6) answer_text = the correct option copied exactly; " +
+  "(7) before writing each question, solve it yourself and confirm the marked option is right and the others are wrong.";
+const normT = t => String(t == null ? "" : t).replace(/\s+/g, " ").replace(/[।.,;:!?'"“”‘’()\[\]{}]/g, "").trim().toLowerCase();
+function consistent(x) {
+  if (!x || !x.q || !Array.isArray(x.options) || x.options.length !== 4) return null;
+  const opts = x.options.map(o => String(o).replace(/^\s*[(]?[A-Da-dকখগঘ][).:]\s+/, "").trim());
+  if (opts.some(o => !o) || new Set(opts.map(normT)).size !== 4) return null;           // empty or duplicate options
+  if (opts.some(o => /(all|none) of (the )?above|উপরের সবগুলো|কোনোটিই নয়|উভয়/i.test(o))) return null;
+  let a = Number(x.answer);
+  const at = normT(x.answer_text);
+  if (at) { const k = opts.map(normT).indexOf(at); if (k < 0) return null; a = k; }       // the written answer must be one of the options
+  if (!(a >= 0 && a <= 3)) return null;
+  return Object.assign({}, x, { options: opts, answer: a });
+}
+function styleExamples(subs) {
+  const ex = shuffle(BANK.filter(q => subs.indexOf(q.s) >= 0)).slice(0, 2);
+  return ex.length ? " Style examples only (do not copy them): " + ex.map(q => JSON.stringify({ q: q.q, options: q.o, answer: q.a, answer_text: q.o[q.a] })).join(" ") : "";
+}
+window.__aiStats = { written: 0, consistent: 0, kept: 0, unchecked: 0 };
+async function examine(items, subjOf) {
+  if (!items.length) return [];
+  const list = items.map((x, i) => ({ i, subject: (SUB[subjOf(x)] || {}).en || "", q: x.q, options: x.options }));
+  const call = () => AI.generate({
+    ...aiKeys(), prefer: "gemini", reasoning: "medium", json: true, temperature: 0, timeout: 70000,
+    schema: { type: "ARRAY", items: { type: "OBJECT", properties: { i: { type: "INTEGER" }, correct: { type: "INTEGER" }, subject_ok: { type: "BOOLEAN" } }, required: ["i", "correct", "subject_ok"] } },
+    validate: o => mcqList(o).length > 0,
+    system: "You are a strict Bangladesh education-board examiner and subject expert (NCTB curriculum). Students will learn from these answer keys, so a wrong key harms them: work carefully and be honest.",
+    prompt: "Solve each MCQ below yourself, without assuming any answer is given. For each item return: i (same number), correct (0-based index of the ONE correct option; use -1 if no option is correct, more than one option is correct, or the question is wrong, unclear or ambiguous), subject_ok (true only if the question belongs to the given subject).\n" + JSON.stringify(list)
+  });
+  let out = null;
+  try { out = await call(); } catch (e) { await new Promise(r => setTimeout(r, 4000)); try { out = await call(); } catch (e2) { out = null; } }
+  if (!out) { window.__aiStats.unchecked += items.length; return items.map(x => Object.assign({}, x, { uv: true })); } // checker unavailable: keep, marked unchecked
+  const v = {}; mcqList(out).forEach(r => { if (r && r.i != null) v[Number(r.i)] = r; });
+  return items.filter((x, i) => v[i] && Number(v[i].correct) === Number(x.answer) && v[i].subject_ok !== false);
+}
 async function aiGenerate(s, c, n, diff) {
   if (needKey()) return;
-  busy(L("Making " + n + " new questions…", N(n) + "টি নতুন প্রশ্ন তৈরি হচ্ছে…"));
-  const dmap = { easy: "easy, knowledge-level", medium: "board-exam standard (mix of knowledge, comprehension and application)", hard: "hard, admission-test standard with tricky distractors" };
-  const valid = x => x && x.q && Array.isArray(x.options) && x.options.length === 4 && x.answer >= 0 && x.answer <= 3;
-  const ask = (k, avoid) => AI.generate({
-    ...aiKeys(), system: sysPrompt(s), json: true, schema: AI.MCQ_SCHEMA, temperature: 0.9, timeout: 60000, validate: mcqOK,
-    prompt: "Create exactly " + k + " different " + dmap[diff] + " multiple-choice questions (the list must contain " + k + " items) for the subject '" + SUB[s].en + "', chapter '" + SUB[s].ch[c] + "'. " +
-      "Cover different topics of the chapter; avoid trivial or repeated questions. Each item: q (question), options (exactly 4 short options, no letter prefixes), answer (0-based index of the single correct option), explanation (1–3 sentences why it is correct). Vary the position of the correct answer." +
-      (avoid.length ? " Do NOT repeat these questions: " + avoid.slice(0, 15).map(x => "“" + String(x.q).slice(0, 80) + "”").join("; ") : "")
-  }).then(out => (Array.isArray(out) ? out : (Object.values(out || {}).find(Array.isArray) || [])).filter(valid));
+  busy(L("Making " + n + " checked questions…", N(n) + "টি যাচাই করা প্রশ্ন তৈরি হচ্ছে…"));
+  const dmap = { easy: "easy, knowledge-level", medium: "board-exam standard (mix of knowledge, comprehension and application)", hard: "hard, admission-test standard with tricky but fair distractors" };
+  const ask = (k, avoid, attempt) => AI.generate({
+    ...aiKeys(), groqStart: attempt, reasoning: "medium", system: sysPrompt(s), json: true, schema: MCQ_SCHEMA2, temperature: 0.5, timeout: 70000, validate: mcqOK,
+    prompt: "Create exactly " + k + " different " + dmap[diff] + " multiple-choice questions (the list must contain " + k + " items) for the subject '" + SUB[s].en + "', chapter '" + SUB[s].ch[c] + "' only." + MCQ_RULES +
+      " Cover different topics of this chapter. Each item: q, options (exactly 4, no letter prefixes), answer (0-based index of the correct option), answer_text, explanation (1–3 sentences stating the fact that makes it correct). Vary the position of the correct answer." +
+      styleExamples([s]) + (avoid.length ? " Do NOT repeat these questions: " + avoid.slice(0, 15).map(x => "“" + String(x.q).slice(0, 80) + "”").join("; ") : "")
+  }).then(out => { const raw = mcqList(out); window.__aiStats.written += raw.length; const ok = raw.map(consistent).filter(Boolean); window.__aiStats.consistent += ok.length; return ok; });
+  const prog = t => { const b = $("#busyMsg"); if (b) b.textContent = t; };
   try {
-    let arr = [], lastErr = null;
-    for (let round = 0; round < 3 && arr.length < n; round++) {
+    let arr = [], lastErr = null, rate = 0.75;
+    for (let round = 0; round < 5 && arr.length < n; round++) {
       const need = n - arr.length, sizes = [];
-      for (let left = need; left > 0; left -= 10) sizes.push(Math.min(10, left));
-      const got = await Promise.all(sizes.map(k => ask(k, arr).catch(e => { lastErr = e; return []; })));
-      const seen = new Set(arr.map(x => String(x.q).trim()));
-      [].concat(...got).forEach(x => { const key = String(x.q).trim(); if (!seen.has(key) && arr.length < n) { seen.add(key); arr.push(x); } });
-      if (lastErr && !arr.length) throw lastErr;
-      if (lastErr) break;
+      for (let left = Math.min(30, Math.ceil(need / Math.max(rate, 0.3)) + 1); left > 0; left -= 10) sizes.push(Math.min(10, left));
+      prog(L("Writing questions… (" + arr.length + "/" + n + " checked)", "প্রশ্ন লেখা হচ্ছে… (" + N(arr.length) + "/" + N(n) + " যাচাই হয়েছে)"));
+      const got = await Promise.all(sizes.map((k, j) => ask(k, arr, round + j).catch(e => { lastErr = e; return []; })));
+      const seen = new Set(arr.map(x => normT(x.q)));
+      const fresh = [].concat(...got).filter(x => { const key = normT(x.q); if (seen.has(key)) return false; seen.add(key); return true; });
+      prog(L("Checking answers with a second AI… (" + arr.length + "/" + n + ")", "দ্বিতীয় AI দিয়ে উত্তর যাচাই হচ্ছে… (" + N(arr.length) + "/" + N(n) + ")"));
+      const good = await examine(fresh, () => s);
+      window.__aiStats.kept += good.length;
+      const asked = sizes.reduce((a, b) => a + b, 0); if (asked) rate = Math.max(0.2, good.length / asked);
+      good.forEach(x => { if (arr.length < n) arr.push(x); });
+      if (lastErr && !arr.length && !fresh.length) throw lastErr;
+      if (lastErr && /NETWORK|BADKEY/.test(String(lastErr.message))) break;
     }
-    if (!arr.length) throw new Error("AI returned no usable questions");
+    if (!arr.length) throw new Error(L("AI could not write questions that passed the answer check. Please try again.", "AI এমন প্রশ্ন দিতে পারেনি যা উত্তর যাচাইয়ে পাস করে। আবার চেষ্টা করো।"));
     const stamp = Date.now().toString(36);
-    let qs = arr.map((x, i) => ({ id: "a" + stamp + i, s, c, q: delatex(x.q), o: x.options.map(o => delatex(o)), a: Number(x.answer), e: delatex(x.explanation || ""), src: "ai", d: diff }));
+    const qs = arr.map((x, i) => ({ id: "a" + stamp + i, s, c, q: delatex(x.q), o: x.options.map(o => delatex(o)), a: Number(x.answer), e: delatex(x.explanation || ""), src: "ai", d: diff, uv: !!x.uv }));
     S.ai = qs.concat(S.ai).slice(0, 3000); reindex(); save();
     closeModal();
+    if (qs.length < n) toast(L(qs.length + " of " + n + " questions passed the answer check.", N(n) + "টির মধ্যে " + N(qs.length) + "টি প্রশ্ন যাচাইয়ে পাস করেছে।"));
     startQuiz({ mode: "practice", title: "✨ " + SUB[s].ch[c], qs });
   } catch (e) { closeModal(); toast(aiErr(e)); }
 }
@@ -526,6 +579,7 @@ VIEWS.quiz = function () {
       return '<button class="' + cls + (k === quiz.i ? " c" : "") + '" data-a="qJump" data-k="' + k + '" aria-label="Question ' + (k + 1) + '">' + N(k + 1) + "</button>";
     }).join("") + "</div>";
   }
+  if (q.src === "ai") html += '<div class="tiny mute" style="margin-bottom:-6px">✨ ' + (q.uv ? L("AI question · not double-checked", "AI প্রশ্ন · দ্বিতীয়বার যাচাই হয়নি") : L("AI question · answer checked by a second AI", "AI প্রশ্ন · উত্তর দ্বিতীয় AI দিয়ে যাচাই করা")) + "</div>";
   html += '<div class="qtext">' + esc(q.q) + "</div>";
   it.perm.forEach((oi, k) => {
     let cls = "";
@@ -542,6 +596,7 @@ VIEWS.quiz = function () {
   const last = quiz.i === quiz.items.length - 1;
   html += '<div class="footbar">' +
     '<button class="btn line" data-a="qBm" aria-label="Bookmark" style="min-width:52px">' + (isBm ? "★" : "☆") + "</button>" +
+    '<button class="btn line" data-a="qReport" aria-label="Report wrong question" title="Report wrong question" style="min-width:52px">⚑</button>' +
     (quiz.i > 0 ? '<button class="btn line" data-a="qMove" data-d="-1">‹</button>' : "") +
     (practice
       ? (last && reveal ? '<button class="btn grow" data-a="qFinish">' + L("Finish", "শেষ করো") + "</button>" : '<button class="btn grow" data-a="qMove" data-d="1" ' + (reveal ? "" : "disabled") + ">" + L("Next", "পরবর্তী") + " ›</button>")
@@ -572,6 +627,19 @@ ACT.qBm = () => {
   const id = quiz.items[quiz.i].id, k = S.bm.indexOf(id);
   if (k >= 0) S.bm.splice(k, 1); else S.bm.unshift(id);
   save(); render(); toast(k >= 0 ? L("Removed from bookmarks", "বুকমার্ক থেকে সরানো হয়েছে") : L("Bookmarked ★", "বুকমার্ক করা হয়েছে ★"));
+};
+ACT.qReport = () => {
+  const it = quiz.items[quiz.i], q = BYID[it.id];
+  ask(L("Report this question as wrong?", "প্রশ্নটি ভুল হিসেবে রিপোর্ট করবে?"), L("It will be removed from your practice and mock tests.", "এটি তোমার অনুশীলন ও মডেল টেস্ট থেকে সরিয়ে দেওয়া হবে।"), L("Report", "রিপোর্ট"), () => {
+    if (S.reported.indexOf(q.id) < 0) S.reported.unshift(q.id);
+    S.bm = S.bm.filter(i => i !== q.id); S.mis = S.mis.filter(i => i !== q.id);
+    save(); toast(L("Thanks — question removed", "ধন্যবাদ — প্রশ্নটি সরানো হয়েছে"));
+    if (quiz.items.length > 1) { quiz.items.splice(quiz.i, 1); const old = quiz.ans, oldS = quiz.shown; quiz.ans = {}; quiz.shown = {};
+      Object.keys(old).forEach(k => { k = Number(k); if (k !== quiz.i) quiz.ans[k > quiz.i ? k - 1 : k] = old[k]; });
+      Object.keys(oldS).forEach(k => { k = Number(k); if (k !== quiz.i) quiz.shown[k > quiz.i ? k - 1 : k] = oldS[k]; });
+      quiz.i = Math.min(quiz.i, quiz.items.length - 1); render(); }
+    else { quiz.done = true; stopTimer(); back(); }
+  }, true);
 };
 ACT.qExplain = async () => {
   if (needKey()) return;
@@ -723,39 +791,51 @@ function bankPick(subs, n) { // spread evenly across subjects, unseen/wrong firs
   while (out.length < n && added) { added = false; subs.forEach(s => { if (out.length < n && per[s].length) { out.push(per[s].pop()); added = true; } }); }
   return out;
 }
-// Write `need` MCQs with AI: batches of 10, three at a time, each batch starting on a different free model.
+// Write `need` checked MCQs with AI: batches of 10, three at a time, each batch starting on a different free model.
 async function aiMany(subsAll, need, neg, onProgress) {
-  const schema = { type: "ARRAY", items: { type: "OBJECT", properties: { subject: { type: "STRING" }, chapter: { type: "INTEGER" }, q: { type: "STRING" }, options: { type: "ARRAY", items: { type: "STRING" } }, answer: { type: "INTEGER" }, explanation: { type: "STRING" } }, required: ["subject", "chapter", "q", "options", "answer", "explanation"] } };
-  const sizes = []; for (let left = need; left > 0; left -= 10) sizes.push(Math.min(10, left));
-  const byName = {}; subsAll.forEach(s => { byName[SUB[s].en.toLowerCase()] = s; });
-  const stamp = Date.now().toString(36);
-  let got = [], lastErr = null, done = 0;
-  const one = (size, k, attempt) => {
-    const subsK = subsAll.length <= 2 ? subsAll : subsAll.filter((_, i) => i % Math.min(sizes.length, subsAll.length) === k % Math.min(sizes.length, subsAll.length));
-    const subs = subsK.map(s => SUB[s].en + " (chapters: " + SUB[s].ch.join("; ") + ")").join("\n");
-    return AI.generate({
-      ...aiKeys(), groqStart: k + attempt, system: sysPrompt(subsK.length === 1 ? subsK[0] : "mix"), json: true, temperature: 0.9, timeout: 60000, schema, validate: mcqOK,
-      prompt: "Create exactly " + size + " different MCQs (the list must contain " + size + " items) for a model test paper" + (neg ? " in university admission style" : " in Bangladesh board exam style") + ", spread across these subjects and their chapters:\n" + subs +
-        "\nFor each item return: subject (exactly the English subject name given above), chapter (0-based index in that subject's chapter list), q, options (exactly 4), answer (0-based correct index), explanation (1–2 sentences). Mix easy, medium and hard; vary the correct answer position."
-    }).then(out => (Array.isArray(out) ? out : (Object.values(out || {}).find(Array.isArray) || [])));
+  const schema = { type: "ARRAY", items: { type: "OBJECT", properties: { subject: { type: "STRING" }, chapter: { type: "INTEGER" }, q: { type: "STRING" }, options: { type: "ARRAY", items: { type: "STRING" } }, answer: { type: "INTEGER" }, answer_text: { type: "STRING" }, explanation: { type: "STRING" } }, required: ["subject", "chapter", "q", "options", "answer", "answer_text", "explanation"] } };
+  const subjOf = x => {
+    const t = String(x.subject || "").trim().toLowerCase();
+    return subsAll.find(s => s === t) || subsAll.find(s => SUB[s].en.toLowerCase() === t || SUB[s].bn === String(x.subject || "").trim()) || null;
   };
-  for (let w = 0; w < sizes.length; w += 3) {
-    const wave = sizes.slice(w, w + 3);
-    const res = await Promise.all(wave.map((size, j) => one(size, w + j, 0).catch(async e => {
-      lastErr = e; const m = String(e && e.message || e);
-      if (m === "RATE" || m === "BUSY") { await new Promise(r => setTimeout(r, 6000)); return one(size, w + j, 1).catch(e2 => { lastErr = e2; return []; }); }
-      return [];
-    })));
-    [].concat(...res).forEach(x => { if (x && x.q && Array.isArray(x.options) && x.options.length === 4 && x.answer >= 0 && x.answer <= 3) got.push(x); });
-    done += wave.reduce((a, b) => a + b, 0);
-    if (onProgress) onProgress(Math.min(got.length, need), need);
-    if (lastErr && /NETWORK|BADKEY/.test(String(lastErr.message))) break;
-  }
+  const stamp = Date.now().toString(36);
+  let got = [], lastErr = null, call = 0;
+  const one = (size, k) => {
+    const subsK = subsAll.length <= 2 ? subsAll : subsAll.filter((_, i) => i % Math.ceil(subsAll.length / 2) === k % Math.ceil(subsAll.length / 2));
+    const list = (subsK.length ? subsK : subsAll).map(s => "code " + s + " = " + SUB[s].en + " (chapters, 0-based: " + SUB[s].ch.map((c, i) => i + " " + c).join("; ") + ")").join("\n");
+    return AI.generate({
+      ...aiKeys(), groqStart: k, reasoning: "medium", system: sysPrompt(subsK.length === 1 ? subsK[0] : "mix"), json: true, temperature: 0.5, timeout: 70000, schema, validate: mcqOK,
+      prompt: "Create exactly " + size + " different MCQs (the list must contain " + size + " items) for a model test paper" + (neg ? " in university admission style" : " in Bangladesh board exam style") + ", spread across these subjects:\n" + list +
+        "\nFor each item return: subject (the subject CODE exactly as given, e.g. " + subsK[0] + "), chapter (0-based chapter number from that subject's list), q, options (exactly 4, no letter prefixes), answer (0-based index), answer_text, explanation (1–2 sentences stating the fact). Each question must belong to the subject and chapter you give it." + MCQ_RULES + " Mix easy, medium and hard; vary the correct answer position." + styleExamples(subsK)
+    }).then(out => { const raw = mcqList(out); window.__aiStats.written += raw.length; const ok = raw.map(consistent).filter(x => x && subjOf(x)); window.__aiStats.consistent += ok.length; return ok; });
+  };
   const seen = new Set();
-  const qs = got.filter(x => { const k = String(x.q).trim(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, need).map((x, i) => {
-    const s = byName[String(x.subject || "").toLowerCase()] || subsAll[i % subsAll.length];
+  let rate = 0.75;
+  for (let round = 0; round < 4 && got.length < need; round++) {
+    const want = need - got.length, sizes = [];
+    for (let left = Math.min(Math.ceil(want / Math.max(rate, 0.3)) + 2, 140); left > 0; left -= 10) sizes.push(Math.min(10, left));
+    let askedR = 0, keptR = 0;
+    for (let w = 0; w < sizes.length && got.length < need; w += 3) {
+      const wave = sizes.slice(w, w + 3);
+      const res = await Promise.all(wave.map(size => { const k = call++; return one(size, k).catch(async e => {
+        lastErr = e; const m = String(e && e.message || e);
+        if (m === "RATE" || m === "BUSY") { await new Promise(r => setTimeout(r, 6000)); return one(size, k + 1).catch(e2 => { lastErr = e2; return []; }); }
+        return [];
+      }); }));
+      const fresh = [].concat(...res).filter(x => { const key = normT(x.q); if (seen.has(key)) return false; seen.add(key); return true; });
+      const good = await examine(fresh, subjOf);
+      window.__aiStats.kept += good.length;
+      askedR += wave.reduce((a, b) => a + b, 0); keptR += good.length;
+      good.forEach(x => { if (got.length < need) got.push(x); });
+      if (onProgress) onProgress(got.length, need);
+      if (lastErr && /NETWORK|BADKEY/.test(String(lastErr.message))) { round = 99; break; }
+    }
+    if (askedR) rate = Math.max(0.2, keptR / askedR);
+  }
+  const qs = got.map((x, i) => {
+    const s = subjOf(x);
     const c = Math.max(0, Math.min(SUB[s].ch.length - 1, Number(x.chapter) || 0));
-    return { id: "a" + stamp + "m" + i, s, c, q: delatex(x.q), o: x.options.map(o => delatex(o)), a: Number(x.answer), e: delatex(x.explanation || ""), src: "ai" };
+    return { id: "a" + stamp + "m" + i, s, c, q: delatex(x.q), o: x.options.map(o => delatex(o)), a: Number(x.answer), e: delatex(x.explanation || ""), src: "ai", uv: !!x.uv };
   });
   if (!qs.length && lastErr) throw lastErr;
   return qs;
@@ -772,7 +852,7 @@ ACT.mockStart = async () => {
     } else {
       busy(L("AI is writing " + need + " questions…", "AI " + N(need) + "টি প্রশ্ন তৈরি করছে…"));
       try {
-        const got = await aiMany(m.subs, need, m.neg, (k, t) => { const b = $("#busyMsg"); if (b) b.textContent = L("AI is writing questions… " + k + " / " + t, "AI প্রশ্ন তৈরি করছে… " + N(k) + " / " + N(t)); });
+        const got = await aiMany(m.subs, need, m.neg, (k, t) => { const b = $("#busyMsg"); if (b) b.textContent = L("AI is writing and checking questions… " + k + " / " + t, "AI প্রশ্ন লিখছে ও যাচাই করছে… " + N(k) + " / " + N(t)); });
         S.ai = got.concat(S.ai).slice(0, 3000); reindex(); save();
         qs = qs.concat(got);
       } catch (e) { if (!qs.length) { closeModal(); return toast(aiErr(e)); } }
@@ -825,10 +905,10 @@ async function loadCQ(p) {
   const lang = contentLang(p.s);
   try {
     const d = await AI.generate({
-      ...aiKeys(), system: sysPrompt(p.s), json: true, schema: AI.CQ_SCHEMA, temperature: 0.9, timeout: 60000, validate: normCQ,
+      ...aiKeys(), reasoning: "medium", system: sysPrompt(p.s), json: true, schema: AI.CQ_SCHEMA, temperature: 0.6, timeout: 70000, validate: normCQ,
       prompt: "Create one Bangladesh board-standard creative question (srijonshil prosno) for '" + SUB[p.s].en + "', chapter '" + SUB[p.s].ch[p.c] + "'. " +
         "stem: a realistic stimulus of 3–6 sentences (may include data, an experiment, a situation or a described figure). parts: exactly 4 items with labels " + (lang === "bn" ? "ক, খ, গ, ঘ" : "a, b, c, d") +
-        " — knowledge (1 mark), comprehension (2 marks), application (3 marks), higher-order ability (4 marks). answer: a full model answer as an examiner expects for those marks, with steps for calculations."
+        " — knowledge (1 mark), comprehension (2 marks), application (3 marks), higher-order ability (4 marks). answer: a full model answer as an examiner expects for those marks, with steps for calculations. Every fact must match the NCTB textbook; check all numbers and calculations twice before answering."
     });
     p.data = normCQ(d); p.loading = false;
     if (!p.data) throw new Error("BUSY");
@@ -1065,10 +1145,13 @@ VIEWS.admin = function () {
     '<div class="sec">' + L("Content report — current sector", "কনটেন্ট রিপোর্ট — বর্তমান সেক্টর") + '</div><div class="card"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr><th style="text-align:start;padding:6px 0">' + L("Subject", "বিষয়") + '</th><th style="text-align:end">' + L("Built-in", "বিল্ট-ইন") + '</th><th style="text-align:end">AI</th><th style="text-align:end">' + L("Chapters", "অধ্যায়") + "</th></tr></thead><tbody>" +
     mySubs().map(id => { const [b, a] = counts(id); return '<tr style="border-top:1px solid var(--line)"><td style="padding:7px 0">' + esc(sn(id)) + '</td><td style="text-align:end">' + N(b) + '</td><td style="text-align:end">' + N(a) + '</td><td style="text-align:end">' + N(SUB[id].ch.length) + "</td></tr>"; }).join("") +
     '</tbody></table><p class="tiny mute" style="margin:8px 0 0">' + L("Total in app: ", "অ্যাপে মোট: ") + N(BANK.length) + " " + L("built-in", "বিল্ট-ইন") + " + " + N(S.ai.length) + " AI</p></div>" +
+    '<div class="sec">' + L("Reported questions", "রিপোর্ট করা প্রশ্ন") + " (" + N(S.reported.length) + ')</div>' +
+    (S.reported.length ? '<div class="list">' + S.reported.slice(0, 50).map(id => { const q = BYID[id]; return q ? '<div class="li"><span class="t"><b>' + esc(q.q) + "</b><span>" + esc(sn(q.s)) + " · " + (q.src === "ai" ? "AI" : L("built-in", "বিল্ট-ইন")) + " · ✓ " + esc(q.o[q.a]) + '</span></span><button class="btn line" style="min-height:38px" data-a="adminUnreport" data-id="' + id + '">' + L("Restore", "ফেরত") + "</button></div>" : ""; }).join("") + "</div>" : '<p class="small mute" style="margin:0 2px 12px">' + L("None yet.", "এখনো নেই।") + "</p>") +
     '<div class="card"><h2>' + L("Change admin password (this phone)", "অ্যাডমিন পাসওয়ার্ড বদলাও (এই ফোনে)") + '</h2><input class="in" id="adNew" type="password" autocomplete="new-password" placeholder="' + L("New password (min 8 characters)", "নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)") + '"><button class="btn line block" style="margin-top:10px" data-a="adminChange">' + L("Save new password", "নতুন পাসওয়ার্ড সংরক্ষণ") + "</button></div>" +
     '<button class="btn line block" style="color:var(--red)" data-a="adminLogout">' + L("Log out of admin", "অ্যাডমিন থেকে লগআউট") + "</button>";
   return { title: "🔐 " + L("Admin", "অ্যাডমিন"), html, nav: false };
 };
+ACT.adminUnreport = d => { S.reported = S.reported.filter(i => i !== d.id); save(); render(); };
 ACT.adminLogin = () => {
   const pw = ($("#adPw").value || "");
   const ok = adminHashOf(pw) === (S.admin.hash || ADMIN_HASH);
@@ -1108,7 +1191,7 @@ VIEWS.settings = function () {
     '<p class="tiny mute" style="margin:0 0 12px">' + L("The backup file keeps your profile, progress, bookmarks, chats and AI keys — keep it private. Use it if you ever reinstall the app or change phones.", "ব্যাকআপ ফাইলে প্রোফাইল, অগ্রগতি, বুকমার্ক, চ্যাট ও AI কী থাকে — গোপন রাখো। অ্যাপ আবার ইনস্টল বা ফোন বদলালে এটি ব্যবহার করো।") + "</p>" +
     '<div class="grid2"><button class="btn line" data-a="clearAI" ' + (aiCount ? "" : "disabled") + ">" + L("Delete AI questions", "AI প্রশ্ন মুছো") + '</button><button class="btn line" style="color:var(--red)" data-a="resetAll">' + L("Reset everything", "সব রিসেট") + "</button></div></div>" +
     '<button class="btn line block" style="margin-bottom:12px" data-a="go" data-v="admin">🔐 ' + (isAdmin() ? L("Admin panel", "অ্যাডমিন প্যানেল") : L("Admin login", "অ্যাডমিন লগইন")) + "</button>" +
-    '<p class="tiny mute" style="text-align:center">Prostuti v1.6 · ' + L("Built-in questions follow the NCTB syllabus; AI questions may occasionally contain mistakes — check with your textbook.", "বিল্ট-ইন প্রশ্ন NCTB সিলেবাস অনুযায়ী; AI প্রশ্নে মাঝে মাঝে ভুল থাকতে পারে — পাঠ্যবই মিলিয়ে নাও।") + "</p>";
+    '<p class="tiny mute" style="text-align:center">Prostuti v1.7 · ' + L("Built-in questions follow the NCTB syllabus; AI questions may occasionally contain mistakes — check with your textbook.", "বিল্ট-ইন প্রশ্ন NCTB সিলেবাস অনুযায়ী; AI প্রশ্নে মাঝে মাঝে ভুল থাকতে পারে — পাঠ্যবই মিলিয়ে নাও।") + "</p>";
   return {
     title: L("Settings", "সেটিংস"), html, nav: false,
     after: () => document.querySelectorAll("[data-ch]").forEach(el => el.addEventListener("change", () => { S.settings[el.dataset.ch] = el.dataset.ch === "goal" ? Number(el.value) : el.value; save(); toast(L("Saved", "সংরক্ষিত")); }))

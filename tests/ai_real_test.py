@@ -144,6 +144,27 @@ def gen_mcq(page, limit):
     n = page.locator(".qnav button").count()
     return f"{n} questions. Q1: " + page.inner_text(".qtext")[:150] + " | options: " + " / ".join(o.inner_text().replace("\n", " ") for o in page.locator(".opt").all())
 
+AUDIT = []
+def audit(page, limit):
+    """Independent audit: Groq's strongest model with maximum thinking re-solves every stored AI question."""
+    qs = page.evaluate("JSON.parse(localStorage.getItem('prostuti_v1')).ai")
+    if not qs: raise Exception("no AI questions stored")
+    items = [{"i": i, "q": q["q"], "options": q["o"]} for i, q in enumerate(qs)]
+    body = json.dumps({"model": "openai/gpt-oss-120b", "reasoning_effort": "high", "temperature": 0, "response_format": {"type": "json_object"},
+        "messages": [{"role": "system", "content": "You are a meticulous Bangladesh NCTB subject expert. Reply only with JSON."},
+                     {"role": "user", "content": "Solve each MCQ. Return {\"items\":[{\"i\":0,\"correct\":0,\"note\":\"...\"}]} where correct is the 0-based index of the single correct option, or -1 if none/more than one is correct. note: one short reason.\n" + json.dumps(items, ensure_ascii=False)}]})
+    r = native_request("POST", "https://api.groq.com/openai/v1/chat/completions", GROQ_KEY, body)
+    text = base64.b64decode(r["b64"]).decode()
+    if r["status"] != 200: raise Exception("audit call failed " + str(r["status"]) + " " + text[:200])
+    out = json.loads(json.loads(text)["choices"][0]["message"]["content"])
+    v = {int(x["i"]): x for x in out.get("items", [])}
+    agree = 0
+    for i, q in enumerate(qs):
+        j = v.get(i, {}); ok = int(j.get("correct", -9)) == int(q["a"]); agree += ok
+        AUDIT.append((ok, q["s"], q["c"], q["q"], q["o"], q["a"], j.get("correct"), str(j.get("note", ""))[:160], q.get("uv", False)))
+    if agree < len(qs): raise Exception(f"auditor disagrees on {len(qs) - agree} of {len(qs)} questions")
+    return f"auditor agrees on {agree}/{len(qs)} questions"
+
 def explain(page, limit):
     page.locator(".opt").first.click(); page.click("[data-a=qExplain]")
     wait_until(page, "() => !document.querySelector('.card .spin') && (document.querySelector('.card.small') || !document.querySelector('[data-a=qExplain]'))", limit)
@@ -214,13 +235,15 @@ with sync_playwright() as p:
     else:
         step("key test", key_test, page, 120)
         step("AI tutor chat", tutor, page, 120)
-        step("generate 10 MCQs", gen_mcq, page, 180)
+        step("generate 10 MCQs", gen_mcq, page, 240)
+        step("independent audit of the 10 MCQs", audit, page, 120)
         step("explain answer", explain, page, 120)
         step("creative question", cq, page, 180)
         step("AI mock 30 questions", mock, page, 240)
         page.click("[data-a=back]"); page.click("#askOk")
         step("chapter formulas + PDF", notes, page, 120)
         step("AI mock 60 questions / 60 min", mock60, page, 300)
+    STATS = page.evaluate("window.__aiStats")
     model = page.evaluate("(function(){var s=(JSON.parse(localStorage.getItem('prostuti_v1')||'{}').settings||{});return 'Groq: '+(s.groqModel||'-')+' / Gemini: '+(s.model||'-');})()")
     br.close()
 
@@ -231,6 +254,10 @@ for r in results:
 lines += ["", "## Every AI call", "", "| # | Model | Status | Seconds | Info |", "|---|---|---|---|---|"]
 for i, c in enumerate(calls, 1):
     lines.append(f"| {i} | {c['model']} | {c['status']} | {c['sec']} | {c['info'].replace('|', '/')} |")
+lines += ["", "## Every AI question with its answer key (for review)", ""]
+for ok, sid, c, q, o, a, aud, note, uv in AUDIT:
+    lines.append(f"- {'✅' if ok else '❌'} [{sid} ch{c}{' UNCHECKED' if uv else ''}] {q} — " + " / ".join(("**" + x + "**") if k == a else x for k, x in enumerate(o)) + f" (auditor: {aud}; {note})")
+lines += ["", "App stats: " + json.dumps(STATS, ensure_ascii=False)]
 lines += ["", "Page errors: " + ("none" if not errors else "; ".join(errors)[:500])]
 open(f"{OUT}/results.md", "w").write("\n".join(lines))
 print("\n".join(lines))

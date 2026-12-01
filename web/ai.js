@@ -92,8 +92,8 @@ window.AI = (function () {
     const send = function (m) {
       const b = JSON.parse(JSON.stringify(base));
       if (!noThink[m]) { // Flash models "think" first by default, which is slow
-        if (/gemini-2\.5/.test(m)) b.generationConfig.thinkingConfig = { thinkingBudget: 0 };
-        else if (/gemini-(3|4|flash-latest|flash-lite-latest)/.test(m)) b.generationConfig.thinkingConfig = { thinkingLevel: "low" };
+        if (/gemini-2\.5/.test(m)) b.generationConfig.thinkingConfig = { thinkingBudget: opts.reasoning === "high" ? 4096 : opts.reasoning === "medium" ? 1024 : 0 };
+        else if (/gemini-(3|4|flash-latest|flash-lite-latest)/.test(m)) b.generationConfig.thinkingConfig = { thinkingLevel: opts.reasoning === "high" ? "high" : opts.reasoning === "medium" ? "medium" : "low" };
       }
       return http("POST", GEMINI + "/models/" + encodeURIComponent(m) + ":generateContent", opts.key, JSON.stringify(b), tmo);
     };
@@ -171,7 +171,7 @@ window.AI = (function () {
       const m = order[i];
       const body = { model: m, messages: msgs, temperature: opts.temperature == null ? 0.7 : opts.temperature, max_completion_tokens: opts.json ? 16000 : 3000 };
       if (opts.json) body.response_format = { type: "json_object" };
-      if (/gpt-oss/.test(m)) body.reasoning_effort = "low";
+      if (/gpt-oss/.test(m)) body.reasoning_effort = opts.reasoning || "low";
       if (/qwen3/.test(m)) body.reasoning_format = "hidden";
       res = await http("POST", GROQ + "/chat/completions", opts.groqKey, JSON.stringify(body), tmo);
       if (res.status === 400 && opts.json && /response_format|json/i.test(res.text)) { // model without JSON mode
@@ -209,6 +209,7 @@ window.AI = (function () {
     const providers = [];
     if (opts.groqKey) providers.push("groq");
     if (opts.key) providers.push("gemini");
+    if (opts.prefer === "gemini") providers.reverse();
     if (!providers.length) throw new Error("NOKEY");
     const now = Date.now();
     // Skip a service that just ran out of quota / was overloaded, unless it is the only one
