@@ -1,0 +1,55 @@
+name: Server dependencies
+
+# Packs the server's Go modules and npm packages so they can be used where
+# the Go module proxy is not reachable. Runs when dependency files change.
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'server/go.mod'
+      - 'server/go.sum'
+      - 'server/package.json'
+      - 'server/package-lock.json'
+      - '.github/workflows/server-vendor.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache: false
+
+      - name: Download and vendor Go modules
+        run: |
+          go version
+          go mod download
+          go mod vendor
+          tar czf ../server-vendor.tgz vendor
+          ls -la ../server-vendor.tgz
+
+      - name: Pack Go toolchain
+        run: |
+          GOROOT=$(go env GOROOT)
+          tar czf ../go-toolchain.tgz -C "$(dirname "$GOROOT")" "$(basename "$GOROOT")"
+          ls -la ../go-toolchain.tgz
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="server-vendor-${{ github.run_number }}"
+          gh release create "$TAG" ../server-vendor.tgz ../go-toolchain.tgz \
+            --title "Server dependencies ${{ github.run_number }}" \
+            --notes "Go modules for the Laravel Go server ($(go version))." \
+            --prerelease
