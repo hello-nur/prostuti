@@ -153,8 +153,11 @@ def audit(page, limit):
     body = json.dumps({"model": "openai/gpt-oss-120b", "reasoning_effort": "high", "temperature": 0, "response_format": {"type": "json_object"},
         "messages": [{"role": "system", "content": "You are a meticulous Bangladesh NCTB subject expert. Reply only with JSON."},
                      {"role": "user", "content": "Solve each MCQ. Return {\"items\":[{\"i\":0,\"correct\":0,\"note\":\"...\"}]} where correct is the 0-based index of the single correct option, or -1 if none/more than one is correct. note: one short reason.\n" + json.dumps(items, ensure_ascii=False)}]})
-    r = native_request("POST", "https://api.groq.com/openai/v1/chat/completions", GROQ_KEY, body)
-    text = base64.b64decode(r["b64"]).decode()
+    for attempt in range(4):
+        r = native_request("POST", "https://api.groq.com/openai/v1/chat/completions", GROQ_KEY, body)
+        text = base64.b64decode(r["b64"]).decode()
+        if r["status"] != 429: break
+        time.sleep(20)
     if r["status"] != 200: raise Exception("audit call failed " + str(r["status"]) + " " + text[:200])
     out = json.loads(json.loads(text)["choices"][0]["message"]["content"])
     v = {int(x["i"]): x for x in out.get("items", [])}

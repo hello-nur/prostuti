@@ -62,6 +62,9 @@ function delatex(t) { // AI sometimes writes LaTeX; show it as plain Unicode mat
   const sup = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻", "+": "⁺", "n": "ⁿ" };
   const sub = { "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄", "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉" };
   let s = String(t == null ? "" : t);
+  // LaTeX whose backslash was eaten as a JSON escape: \t-imes, \b-eta, \f-rac, \r-ightarrow, \v-ec …
+  s = s.replace(/\x09(imes|heta|an|ext)/g, "\\t$1").replace(/\x08(eta|ar|oldsymbol)/g, "\\b$1").replace(/\x0c(rac)/g, "\\f$1").replace(/\x0d(ightarrow|ho)/g, "\\r$1").replace(/\x0b(ec)/g, "\\v$1");
+  s = s.replace(/\\?(?<![A-Za-z])vec\s*\{?([A-Za-z])\}?(?![a-z])/g, "$1⃗").replace(/\\?(?<![A-Za-z])hat\s*\{?([ijk])\}?(?![a-z])/g, (m, c) => ({ i: "î", j: "ĵ", k: "k̂" })[c]);
   s = s.replace(/\^\s*\{?\\circ\}?/g, "°");
   s = s.replace(/\^\{([0-9n+-]+)\}|\^([0-9n])/g, (m, a, b) => (a || b).split("").map(c => sup[c] || c).join(""));
   s = s.replace(/_\{([0-9]+)\}|_([0-9])/g, (m, a, b) => (a || b).split("").map(c => sub[c] || c).join(""));
@@ -73,7 +76,9 @@ function delatex(t) { // AI sometimes writes LaTeX; show it as plain Unicode mat
   s = s.replace(/\\(?:mathbf|mathrm|boldsymbol|bf|rm|text)\s+([A-Za-z0-9])/g, "$1");
   s = s.replace(/\\vec\s*([A-Za-z])/g, "$1⃗").replace(/\\hat\s*([A-Za-z])/g, "$1̂").replace(/\\(?:overrightarrow|vec)\{?([A-Za-z]+)\}?/g, "$1⃗");
   const sym = { times: "×", cdot: "·", div: "÷", pm: "±", le: "≤", leq: "≤", ge: "≥", geq: "≥", ne: "≠", neq: "≠", approx: "≈", infty: "∞", pi: "π", theta: "θ", alpha: "α", beta: "β", gamma: "γ", Delta: "Δ", delta: "δ", lambda: "λ", mu: "μ", omega: "ω", Omega: "Ω", rho: "ρ", sigma: "σ", phi: "φ", circ: "°", degree: "°", rightarrow: "→", to: "→", Rightarrow: "⇒", leftarrow: "←", sum: "Σ", int: "∫", partial: "∂", sqrt: "√" };
-  s = s.replace(/\\([A-Za-z]+)/g, (m, w) => (sym[w] != null ? sym[w] : (/^(left|right|quad|qquad|displaystyle|,|;|!)$/.test(w) ? " " : m)));
+  ["sin", "cos", "tan", "cot", "sec", "csc", "cosec", "log", "ln", "lim", "exp", "min", "max"].forEach(f => { sym[f] = f; });
+  Object.keys(sym).sort((a, b) => b.length - a.length).forEach(k => { s = s.replace(new RegExp("\\\\" + k + "(?![a-z])", "g"), sym[k] + (/^[a-z]{2,}$/.test(sym[k]) ? " " : "")); });
+  s = s.replace(/\\([A-Za-z]+)/g, (m, w) => (/^(left|right|quad|qquad|displaystyle|mathbf|mathrm)$/.test(w) ? " " : m));
   s = s.replace(/\\[\[\]()]/g, "").replace(/\$\$?/g, "").replace(/\\[,;! ]/g, " ").replace(/[{}]/g, "");
   return s;
 }
@@ -468,7 +473,8 @@ const MCQ_SCHEMA2 = { type: "ARRAY", items: { type: "OBJECT", properties: { subj
 const MCQ_RULES = " Rules for EVERY question: (1) every fact must match the NCTB textbook for this level exactly — if unsure about a fact, write a different question; " +
   "(2) exactly ONE option is correct, and that correct answer MUST be one of the 4 options; (3) the other 3 options are plausible but definitely wrong; " +
   "(4) never use 'all of the above', 'none of the above' or 'both'; (5) no ambiguous, trick or opinion questions; (6) answer_text = the correct option copied exactly; " +
-  "(7) before writing each question, solve it yourself and confirm the marked option is right and the others are wrong.";
+  "(7) before writing each question, solve it yourself and confirm the marked option is right and the others are wrong; " +
+  "(8) never use LaTeX or backslashes — write math directly with Unicode: A⃗, î, ĵ, k̂, ×, ·, θ, √, ², π, →.";
 const sig = x => x.options.map(normT).sort().join("|") + "#" + normT(x.options[x.answer]) + "#" + (String(x.q).match(/[0-9০-৯]+/g) || []).join(",");
 const normT = t => String(t == null ? "" : t).replace(/\s+/g, " ").replace(/[।.,;:!?'"“”‘’()\[\]{}]/g, "").trim().toLowerCase();
 function consistent(x) {
