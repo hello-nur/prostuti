@@ -5,6 +5,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -49,22 +51,77 @@ func (c *Client) JSON(ctx context.Context, req Request, check func(text string) 
 
 	var errs []error
 	for _, call := range c.calls() {
-		started := date.Now(ctx)
-		text, err := call.run(ctx, req)
-		if err == nil && check != nil {
-			err = check(text)
+		for try := 0; try < 3; try++ {
+			started := date.Now(ctx)
+			text, err := call.run(ctx, req)
+			if err == nil && check != nil {
+				err = check(text)
+			}
+			c.log(ctx, req, call, started, err)
+			if err == nil {
+				return text, nil
+			}
+
+			var limited *RateLimited
+			if errors.As(err, &limited) && limited.Wait <= MaxWait && wait(ctx, limited.Wait+500*time.Millisecond) {
+				continue
+			}
+			errs = append(errs, fmt.Errorf("%s %s: %w", call.provider, call.model, err))
+			break
 		}
-		c.log(ctx, req, call, started, err)
-		if err == nil {
-			return text, nil
-		}
-		errs = append(errs, fmt.Errorf("%s %s: %w", call.provider, call.model, err))
 		if ctx.Err() != nil {
 			break
 		}
 	}
 
 	return "", errors.Join(errs...)
+}
+
+// MaxWait is the longest the client waits for a rate limit to clear before trying the next model...
+const MaxWait = 30 * time.Second
+
+// RateLimited means the provider asked us to come back after Wait.
+type RateLimited struct {
+	Wait    time.Duration
+	Message string
+}
+
+func (e *RateLimited) Error() string {
+	return fmt.Sprintf("rate limited, retry in %s: %s", e.Wait.Round(time.Second), e.Message)
+}
+
+var retryIn = regexp.MustCompile(`try again in ([0-9.]+)(ms|s)`)
+
+func rateLimit(res *httpclient.Response) error {
+	wait := time.Duration(0)
+	if seconds, err := strconv.ParseFloat(res.Header.Get("Retry-After"), 64); err == nil {
+		wait = time.Duration(seconds * float64(time.Second))
+	}
+	if m := retryIn.FindStringSubmatch(res.Text()); m != nil {
+		n, _ := strconv.ParseFloat(m[1], 64)
+		if m[2] == "ms" {
+			wait = time.Duration(n * float64(time.Millisecond))
+		} else {
+			wait = time.Duration(n * float64(time.Second))
+		}
+	}
+	if wait == 0 {
+		wait = MaxWait + time.Second
+	}
+
+	return &RateLimited{Wait: wait, Message: short(res.Text())}
+}
+
+func wait(ctx context.Context, d time.Duration) bool {
+	timer := time.NewTimer(d)
+	defer timer.Stop()
+
+	select {
+	case <-ctx.Done():
+		return false
+	case <-timer.C:
+		return true
+	}
 }
 
 type call struct {
@@ -108,6 +165,9 @@ func (c *Client) groq(ctx context.Context, model string, req Request) (string, e
 	if err != nil {
 		return "", err
 	}
+	if res.Status == 429 {
+		return "", rateLimit(res)
+	}
 	if res.Failed() {
 		return "", fmt.Errorf("status %d: %s", res.Status, short(res.Text()))
 	}
@@ -138,7 +198,7 @@ func (c *Client) gemini(ctx context.Context, model string, req Request) (string,
 		"generationConfig":  config,
 	}
 
-	res, err := httpclient.Header("x-goog-api-key", c.GeminiKey).Timeout(req.Timeout).JSON(body).
+	res, err := httpclient.Header("x-goog-api-key", c.GeminiKey).Timeout(min(req.Timeout, 45*time.Second)).JSON(body).
 		Post(ctx, "https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent")
 	if err != nil {
 		return "", err

@@ -19,7 +19,7 @@ func New(env *config.Env, app *laravel.App) Services {
 	return Services{
 		AI: &ai.Client{
 			GroqKey:      env.String("GROQ_API_KEY", ""),
-			GroqModels:   list(env, "GROQ_MODELS", "openai/gpt-oss-120b", "llama-3.3-70b-versatile"),
+			GroqModels:   list(env, "GROQ_MODELS", "openai/gpt-oss-120b", "openai/gpt-oss-20b"),
 			GeminiKey:    env.String("GEMINI_API_KEY", ""),
 			GeminiModels: list(env, "GEMINI_MODELS", "gemini-flash-latest"),
 		},

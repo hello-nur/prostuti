@@ -223,3 +223,21 @@ func TestReseedingKeepsAdminEditsToTheSyllabus(t *testing.T) {
 
 	client.AssertDatabaseHas("chapters", db.Values{"id": chapter.ID, "name": "Renamed by admin"})
 }
+
+func TestAIWaitsOutShortRateLimits(t *testing.T) {
+	client := tests.New(t)
+	chapter := chapterOf(t, client, "ssc_che", 1)
+
+	writer := `{"questions":[{"q":"Which particle has a negative charge?","options":["Electron","Proton","Neutron","Nucleus"],"answer":0,"answer_text":"Electron"}]}`
+	examiner := `{"results":[{"i":0,"correct":0,"subject_ok":true}]}`
+	limited := httpclienttest.JSON(map[string]any{"error": map[string]string{"message": "Rate limit reached. Please try again in 20ms."}}).WithStatus(429)
+
+	httpclienttest.New(client).Respond("api.groq.com/*", httpclienttest.NewSequence(
+		limited, groqReply(writer), limited, groqReply(examiner),
+	))
+
+	saved, err := jobs.GenerateDrafts{ChapterID: chapter.ID, Count: 1, Difficulty: 3, Language: "en"}.Run(client.Context())
+	if err != nil || saved != 1 {
+		t.Fatalf("want 1 saved after waiting out the rate limit, got %d, %v", saved, err)
+	}
+}
