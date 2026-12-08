@@ -137,7 +137,9 @@ func Questions(r *web.Request) *web.Response {
 		WhereEq("subject_id", subject.ID).
 		WhereEq("status", models.Published).
 		With("chapter").
-		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] { return q.OrderBy("position") })
+		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
+			return q.OrderBy("position")
+		})
 	if query.Chapter > 0 {
 		chapter, err := model.Query[models.Chapter]().WhereEq("subject_id", subject.ID).WhereEq("number", query.Chapter).First(r)
 		if err != nil {
