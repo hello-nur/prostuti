@@ -1,0 +1,210 @@
+package feature_test
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"testing"
+
+	"go.laravel.com/db"
+	"go.laravel.com/httpclienttest"
+	"go.laravel.com/model"
+	"go.laravel.com/webtest"
+
+	"app/database/factories"
+	"app/jobs"
+	"app/models"
+	"app/tests"
+)
+
+func TestStudentsCannotOpenTheAdminPanel(t *testing.T) {
+	client := tests.New(t)
+	student := client.Create(factories.User.State(factories.Student))
+
+	client.ActingAs(&student).Get("/admin").AssertForbidden()
+	client.ActingAs(&student).Get("/admin/questions").AssertForbidden()
+	client.Get("/admin").AssertRedirect("/login")
+}
+
+func TestTeachersWriteQuestionsThatWaitForReview(t *testing.T) {
+	client := tests.New(t)
+	teacher := client.Create(factories.User.State(factories.StaffRole(models.Teacher)))
+	chapter := chapterOf(t, client, "ssc_phy", 1)
+
+	client.ActingAs(&teacher).Get("/admin").AssertOK().AssertInertia("Admin/Dashboard")
+	client.ActingAs(&teacher).Get("/admin/reports").AssertForbidden()
+	client.ActingAs(&teacher).Get("/admin/users").AssertForbidden()
+
+	client.ActingAs(&teacher).From("/admin/questions/create").Post("/admin/questions", url.Values{
+		"subject_id": {id(chapter.SubjectID)}, "chapter_id": {id(chapter.ID)},
+		"stem":       {"Which unit measures length in SI?"},
+		"options[0]": {"metre"}, "options[1]": {"second"}, "options[2]": {"kilogram"}, "options[3]": {"ampere"},
+		"correct": {"0"}, "difficulty": {"2"}, "status": {"published"},
+	})
+
+	q, err := model.Query[models.Question]().WhereEq("stem", "Which unit measures length in SI?").With("options").First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if q.Status != models.InReview || *q.CreatedBy != teacher.ID || !q.Options[0].IsCorrect {
+		t.Fatalf("want a teacher's question in review with option A correct, got %s", q.Status)
+	}
+
+	client.ActingAs(&teacher).Get("/admin/questions").AssertOK().AssertProp("questions.total", 1)
+}
+
+func TestQuestionsNeedFourOptionsAndAMatchingChapter(t *testing.T) {
+	client := tests.New(t)
+	reviewer := client.Create(factories.User.State(factories.StaffRole(models.Reviewer)))
+	physics := chapterOf(t, client, "ssc_phy", 1)
+	biology := chapterOf(t, client, "ssc_bio", 1)
+
+	client.ActingAs(&reviewer).From("/admin/questions/create").Post("/admin/questions", url.Values{
+		"subject_id": {id(physics.SubjectID)}, "chapter_id": {id(physics.ID)}, "stem": {"Q?"},
+		"options[0]": {"a"}, "options[1]": {"b"}, "correct": {"0"}, "difficulty": {"3"}, "status": {"published"},
+	}).AssertRedirectBackWithErrors("options")
+
+	client.ActingAs(&reviewer).From("/admin/questions/create").Post("/admin/questions", url.Values{
+		"subject_id": {id(physics.SubjectID)}, "chapter_id": {id(biology.ID)}, "stem": {"Q?"},
+		"options[0]": {"a"}, "options[1]": {"b"}, "options[2]": {"c"}, "options[3]": {"d"},
+		"correct": {"1"}, "difficulty": {"3"}, "status": {"published"},
+	}).AssertRedirectBackWithErrors("chapter_id")
+}
+
+func TestReviewersPublishAndFixReportedQuestions(t *testing.T) {
+	client := tests.New(t)
+	reviewer := client.Create(factories.User.State(factories.StaffRole(models.Reviewer)))
+	question, err := model.Query[models.Question]().WhereEq("status", models.Published).With("options").First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for range 3 {
+		student := client.Create(factories.User.State(factories.Student))
+		client.ActingAs(&student).From("/dashboard").Post("/reports", url.Values{"question_id": {id(question.ID)}, "reason": {"unclear"}})
+	}
+	client.AssertDatabaseHas("questions", db.Values{"id": question.ID, "status": "hidden"})
+
+	client.ActingAs(&reviewer).Get("/admin/reports").AssertOK().AssertProp("reports.total", 3)
+
+	client.ActingAs(&reviewer).From("/admin/reports").Put(fmt.Sprintf("/admin/questions/%d", question.ID), url.Values{
+		"subject_id": {id(question.SubjectID)}, "chapter_id": {id(question.ChapterID)},
+		"stem":       {question.Stem + " (fixed)"},
+		"options[0]": {question.Options[0].Text}, "options[1]": {question.Options[1].Text},
+		"options[2]": {question.Options[2].Text}, "options[3]": {question.Options[3].Text},
+		"correct": {"0"}, "difficulty": {"3"}, "status": {"hidden"},
+	}).AssertRedirectBackWithoutErrors()
+
+	client.ActingAs(&reviewer).From("/admin/reports").PutJSON("/admin/question-statuses", map[string]any{
+		"status": "published", "ids": []int64{question.ID},
+	})
+	client.AssertDatabaseHas("questions", db.Values{"id": question.ID, "status": "published", "report_count": 0, "reviewed_by": reviewer.ID})
+	client.AssertDatabaseMissing("reports", db.Values{"question_id": question.ID, "status": "open"})
+}
+
+func TestAdminsManageUsersButCannotDemoteThemselves(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.User.State(factories.StaffRole(models.Admin)))
+	student := client.Create(factories.User.State(factories.Student))
+
+	client.ActingAs(&admin).From("/admin/users").Put(fmt.Sprintf("/admin/users/%d", student.ID), url.Values{"role": {"teacher"}}).
+		AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("users", db.Values{"id": student.ID, "role": "teacher"})
+
+	client.ActingAs(&admin).From("/admin/users").Put(fmt.Sprintf("/admin/users/%d", student.ID), url.Values{"role": {"teacher"}, "blocked": {"true"}})
+	client.AssertDatabaseMissing("users", db.Values{"id": student.ID, "blocked_at": nil})
+
+	client.ActingAs(&admin).From("/admin/users").Put(fmt.Sprintf("/admin/users/%d", admin.ID), url.Values{"role": {"student"}}).
+		AssertRedirectBackWithErrors("role")
+}
+
+func TestCSVImportChecksEveryRowFirst(t *testing.T) {
+	client := tests.New(t)
+	reviewer := client.Create(factories.User.State(factories.StaffRole(models.Reviewer)))
+	before := countQuestions(t, client)
+
+	bad := "subject,chapter,question,option_a,option_b,option_c,option_d,answer\n" +
+		"ssc_phy,1,Good row?,a,b,c,d,A\n" +
+		"ssc_phy,99,No such chapter?,a,b,c,d,B\n" +
+		"ssc_phy,1,Bad answer?,a,b,c,d,E\n"
+	client.ActingAs(&reviewer).From("/admin/imports/new").
+		Upload("/admin/imports", nil, webtest.File{Field: "file", Name: "q.csv", Content: []byte(bad)}).
+		AssertRedirect("/admin/imports/new")
+	if countQuestions(t, client) != before {
+		t.Fatal("a file with bad rows must import nothing")
+	}
+
+	good := "\ufeffsubject,chapter,question,option_a,option_b,option_c,option_d,answer,explanation,difficulty\n" +
+		"ssc_phy,1,\"Which is a base quantity?\",Length,Speed,Force,Work,A,\"Length is one of seven base quantities.\",2\n" +
+		"hsc_bio,2,কোষের শক্তিঘর কোনটি?,রাইবোসোম,মাইটোকন্ড্রিয়া,গলজি বস্তু,লাইসোসোম,2,,\n"
+	client.ActingAs(&reviewer).From("/admin/imports/new").
+		Upload("/admin/imports", url.Values{"publish": {"1"}}, webtest.File{Field: "file", Name: "q.csv", Content: []byte(good)}).
+		AssertRedirect("/admin/questions")
+
+	client.AssertDatabaseHas("questions", db.Values{"stem": "Which is a base quantity?", "status": "published", "origin": "import", "difficulty": 2})
+	client.AssertDatabaseHas("questions", db.Values{"stem": "কোষের শক্তিঘর কোনটি?", "language": "bn"})
+	if countQuestions(t, client) != before+2 {
+		t.Fatal("want 2 imported questions")
+	}
+}
+
+func TestAIDraftsKeepOnlyQuestionsTheExaminerConfirms(t *testing.T) {
+	client := tests.New(t)
+	reviewer := client.Create(factories.User.State(factories.StaffRole(models.Reviewer)))
+	chapter := chapterOf(t, client, "ssc_phy", 2)
+
+	writer := `{"questions":[` +
+		`{"q":"A car covers 100 m in 20 s. What is its average speed?","options":["5 m/s","2 m/s","20 m/s","50 m/s"],"answer":0,"answer_text":"5 m/s","explanation":"100 ÷ 20 = 5 m/s."},` +
+		`{"q":"Which quantity has both magnitude and direction?","options":["Speed","Velocity","Distance","Time"],"answer":1,"answer_text":"Velocity","explanation":"Velocity is a vector."},` +
+		`{"q":"Broken: answer text not in options","options":["a","b","c","d"],"answer":0,"answer_text":"z"}]}`
+	examiner := `{"results":[{"i":0,"correct":0,"subject_ok":true},{"i":1,"correct":2,"subject_ok":true}]}`
+
+	httpclienttest.New(client).Respond("api.groq.com/*", httpclienttest.NewSequence(
+		groqReply(writer), groqReply(examiner),
+	).WhenEmpty(httpclienttest.Status(503)))
+
+	saved, err := jobs.GenerateDrafts{ChapterID: chapter.ID, Count: 1, Difficulty: 3, Language: "en", UserID: &reviewer.ID}.Run(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if saved != 1 {
+		t.Fatalf("want 1 saved draft, got %d", saved)
+	}
+
+	client.AssertDatabaseHas("questions", db.Values{
+		"stem": "A car covers 100 m in 20 s. What is its average speed?", "status": "review", "origin": "ai", "created_by": reviewer.ID,
+	})
+	client.AssertDatabaseMissing("questions", db.Values{"stem": "Which quantity has both magnitude and direction?"})
+	client.AssertDatabaseHas("ai_requests", db.Values{"purpose": "write", "ok": true})
+	client.AssertDatabaseHas("ai_requests", db.Values{"purpose": "examine", "ok": true})
+}
+
+func groqReply(content string) httpclienttest.Response {
+	return httpclienttest.JSON(map[string]any{
+		"choices": []map[string]any{{"message": map[string]string{"content": content}}},
+	})
+}
+
+func chapterOf(t *testing.T, client interface{ Context() context.Context }, subject string, number int) models.Chapter {
+	t.Helper()
+	s, err := model.Query[models.Subject]().WhereEq("slug", subject).First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := model.Query[models.Chapter]().WhereEq("subject_id", s.ID).WhereEq("number", number).First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return c
+}
+
+func countQuestions(t *testing.T, client interface{ Context() context.Context }) int {
+	t.Helper()
+	n, err := model.Query[models.Question]().Count(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return n
+}

@@ -1,0 +1,196 @@
+import { Link, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
+import QuestionCard from '@/components/QuestionCard';
+import AdminLayout from '@/layouts/AdminLayout';
+import type { Chapter, Paginated, SharedProps, Subject } from '@/types';
+import type { AdminQuestion } from '@/types/admin';
+
+interface Filters {
+    status: string;
+    subject_id: number;
+    chapter_id: number;
+    origin: string;
+    search: string;
+}
+
+interface Props {
+    questions: Paginated<AdminQuestion>;
+    filters: Filters;
+    subjects: Subject[];
+    chapters: Chapter[];
+    statuses: string[];
+}
+
+export default function Index({ questions, filters, subjects, chapters, statuses }: Props) {
+    const user = usePage<SharedProps>().props.auth.user!;
+    const [selected, setSelected] = useState<number[]>([]);
+    const [search, setSearch] = useState(filters.search ?? '');
+
+    const apply = (changes: Partial<Filters>) => {
+        const next = { ...filters, ...changes };
+        const query = Object.fromEntries(Object.entries(next).filter(([, v]) => v !== '' && v !== 0 && v != null));
+        router.get('/admin/questions', query, { preserveState: true, replace: true });
+        setSelected([]);
+    };
+    const setStatus = (status: string) =>
+        router.put('/admin/question-statuses', { status, ids: selected }, { preserveScroll: true, onSuccess: () => setSelected([]) });
+    const subjectChapters = chapters.filter((c) => c.subject_id === Number(filters.subject_id));
+    const reviewQueue = filters.status === 'review';
+
+    return (
+        <AdminLayout title={reviewQueue ? 'Review queue' : 'Questions'}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h1 className="text-2xl font-bold">{reviewQueue ? 'Review queue' : 'Questions'}</h1>
+                <Link href="/admin/questions/create" className="btn-pri">
+                    Add question
+                </Link>
+            </div>
+            {reviewQueue && (
+                <p className="mt-1 text-sm text-mute">
+                    Check each question and its answer. Publish the correct ones; edit or reject the rest. Students only see published questions.
+                </p>
+            )}
+
+            <div className="card mt-4 grid gap-3 p-4 md:grid-cols-5">
+                <select className="field" value={filters.status ?? ''} onChange={(e) => apply({ status: e.target.value })} aria-label="Status">
+                    <option value="">All statuses</option>
+                    {statuses.map((s) => (
+                        <option key={s}>{s}</option>
+                    ))}
+                </select>
+                <select
+                    className="field"
+                    value={filters.subject_id || ''}
+                    onChange={(e) => apply({ subject_id: Number(e.target.value), chapter_id: 0 })}
+                    aria-label="Subject"
+                >
+                    <option value="">All subjects</option>
+                    {subjects.map((s) => (
+                        <option key={s.id} value={s.id}>
+                            {s.name_en} ({s.slug})
+                        </option>
+                    ))}
+                </select>
+                <select
+                    className="field"
+                    value={filters.chapter_id || ''}
+                    disabled={!filters.subject_id}
+                    onChange={(e) => apply({ chapter_id: Number(e.target.value) })}
+                    aria-label="Chapter"
+                >
+                    <option value="">All chapters</option>
+                    {subjectChapters.map((c) => (
+                        <option key={c.id} value={c.id}>
+                            {c.number}. {c.name}
+                        </option>
+                    ))}
+                </select>
+                <select className="field" value={filters.origin ?? ''} onChange={(e) => apply({ origin: e.target.value })} aria-label="Source">
+                    <option value="">All sources</option>
+                    {['manual', 'ai', 'import', 'bank', 'board'].map((o) => (
+                        <option key={o}>{o}</option>
+                    ))}
+                </select>
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        apply({ search });
+                    }}
+                >
+                    <input className="field" placeholder="Search text…" value={search} onChange={(e) => setSearch(e.target.value)} />
+                </form>
+            </div>
+
+            {user.can_review && questions.data.length > 0 && (
+                <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+                    <label className="flex items-center gap-2">
+                        <input
+                            type="checkbox"
+                            checked={selected.length === questions.data.length}
+                            onChange={(e) => setSelected(e.target.checked ? questions.data.map((q) => q.id) : [])}
+                            className="accent-[var(--color-pri)]"
+                        />
+                        Select all on this page
+                    </label>
+                    {selected.length > 0 && (
+                        <>
+                            <span className="text-mute">{selected.length} selected:</span>
+                            <button className="btn-pri py-1.5" onClick={() => setStatus('published')}>
+                                Publish
+                            </button>
+                            <button className="btn-soft py-1.5" onClick={() => setStatus('hidden')}>
+                                Hide
+                            </button>
+                            <button className="btn-soft py-1.5 text-bad" onClick={() => setStatus('rejected')}>
+                                Reject
+                            </button>
+                        </>
+                    )}
+                </div>
+            )}
+
+            <p className="mt-4 text-sm text-mute">{questions.total} questions</p>
+            <ul className="mt-2 space-y-3">
+                {questions.data.map((q) => (
+                    <li key={q.id} className="card flex gap-3 p-4">
+                        {user.can_review && (
+                            <input
+                                type="checkbox"
+                                aria-label={`Select question ${q.id}`}
+                                checked={selected.includes(q.id)}
+                                onChange={(e) => setSelected(e.target.checked ? [...selected, q.id] : selected.filter((x) => x !== q.id))}
+                                className="mt-1 size-4 accent-[var(--color-pri)]"
+                            />
+                        )}
+                        <QuestionCard q={q}>
+                            <div className="mt-3 flex flex-wrap gap-2">
+                                <Link href={`/admin/questions/${q.id}/edit`} className="btn-soft py-1.5">
+                                    Edit
+                                </Link>
+                                {user.can_review && q.status !== 'published' && (
+                                    <button
+                                        className="btn-pri py-1.5"
+                                        onClick={() => router.put('/admin/question-statuses', { status: 'published', ids: [q.id] }, { preserveScroll: true })}
+                                    >
+                                        Publish
+                                    </button>
+                                )}
+                                {user.can_review && q.status === 'review' && (
+                                    <button
+                                        className="btn-soft py-1.5 text-bad"
+                                        onClick={() => router.put('/admin/question-statuses', { status: 'rejected', ids: [q.id] }, { preserveScroll: true })}
+                                    >
+                                        Reject
+                                    </button>
+                                )}
+                            </div>
+                        </QuestionCard>
+                    </li>
+                ))}
+            </ul>
+            {questions.data.length === 0 && <p className="card mt-2 p-6 text-center text-mute">Nothing here.</p>}
+
+            {questions.last_page > 1 && (
+                <div className="mt-4 flex items-center justify-between text-sm">
+                    {questions.prev_page_url ? (
+                        <Link href={questions.prev_page_url} preserveState>
+                            ← Previous
+                        </Link>
+                    ) : (
+                        <span />
+                    )}
+                    <span className="text-mute">
+                        Page {questions.current_page} of {questions.last_page}
+                    </span>
+                    {questions.next_page_url ? (
+                        <Link href={questions.next_page_url} preserveState>
+                            Next →
+                        </Link>
+                    ) : (
+                        <span />
+                    )}
+                </div>
+            )}
+        </AdminLayout>
+    );
+}

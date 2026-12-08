@@ -46,7 +46,7 @@ func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*model
 		return nil, fmt.Errorf("pick new questions: %w", err)
 	}
 	if len(ids) < in.Count {
-		more, err := base.WhereNotIn("id", ids).InRandomOrder().Limit(in.Count-len(ids)).Pluck[int64](ctx, "id")
+		more, err := base.WhereNotIn("id", ids).InRandomOrder().Limit(in.Count - len(ids)).Pluck[int64](ctx, "id")
 		if err != nil {
 			return nil, fmt.Errorf("pick seen questions: %w", err)
 		}

@@ -1,0 +1,83 @@
+package adminreports
+
+import (
+	"context"
+	"go.laravel.com/db"
+	"go.laravel.com/inertia"
+	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+
+	"app/models"
+)
+
+type Filters struct {
+	Status string `json:"status"`
+}
+
+func Index(r *web.Request) *web.Response {
+	filters, err := r.Query[Filters]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	if filters.Status == "" {
+		filters.Status = string(models.ReportOpen)
+	}
+
+	reports, err := model.Query[models.Report]().
+		WhereEq("status", filters.Status).
+		WithQuery("question.options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
+			return q.OrderBy("position")
+		}).
+		With("question.subject", "question.chapter", "user").
+		OrderByDesc("created_at").
+		OrderByDesc("id").
+		Paginate(r, r.Page(25))
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Admin/Reports/Index", inertia.Props{"reports": reports, "filters": filters})
+}
+
+type Resolution struct {
+	Status string `json:"status"`
+}
+
+func (f *Resolution) Rules() validation.Rules {
+	return validation.For(f, rule.Field(&f.Status, rule.Required, rule.In("fixed", "dismissed", "open")))
+}
+
+func Update(r *web.Request) *web.Response {
+	report, err := model.FromRoute[models.Report](r, "report")
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	form, err := r.Validate[Resolution]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	err = db.Transaction(r, func(ctx context.Context) error {
+		if err := model.Update(ctx, &report, db.Values{"status": form.Status, "resolved_by": models.CurrentUser(r).ID}); err != nil {
+			return err
+		}
+
+		open, err := model.Query[models.Report]().WhereEq("question_id", report.QuestionID).WhereEq("status", models.ReportOpen).Count(ctx)
+		if err != nil {
+			return err
+		}
+		_, err = db.Table("questions").WhereEq("id", report.QuestionID).Update(ctx, db.Values{"report_count": open})
+
+		return err
+	})
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	inertia.Flash(r, "toast", "Report marked "+form.Status+".")
+
+	return web.Back()
+}

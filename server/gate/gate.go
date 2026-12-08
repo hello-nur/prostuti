@@ -30,6 +30,17 @@ func (Staff) Handle(r *web.Request, next web.Next) *web.Response {
 	return next(r)
 }
 
+// Reviewers lets only reviewers and admins through.
+type Reviewers struct{}
+
+func (Reviewers) Handle(r *web.Request, next web.Next) *web.Response {
+	if err := auth.Authorize(r, models.ReviewQuestions()); err != nil {
+		return web.Fail(err)
+	}
+
+	return next(r)
+}
+
 // Admins lets only admins through.
 type Admins struct{}
 

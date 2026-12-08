@@ -1,0 +1,59 @@
+import type { Chapter, Subject } from '@/types';
+
+export interface AdminOption {
+    id: number;
+    position: number;
+    text: string;
+    is_correct: boolean;
+}
+
+export interface AdminQuestion {
+    id: number;
+    subject_id: number;
+    chapter_id: number;
+    stem: string;
+    explanation: string | null;
+    difficulty: number;
+    language: string;
+    status: string;
+    origin: string;
+    source_note: string | null;
+    examiner_note: string | null;
+    report_count: number;
+    answered_count: number;
+    correct_count: number;
+    created_at: string;
+    updated_at: string;
+    options: AdminOption[];
+    subject?: Subject;
+    chapter?: Chapter;
+    creator?: { id: number; name: string } | null;
+}
+
+export interface Report {
+    id: number;
+    question_id: number;
+    reason: string;
+    note: string | null;
+    status: string;
+    created_at: string;
+    question?: AdminQuestion;
+    user?: { id: number; name: string; email: string } | null;
+}
+
+export const statusTone: Record<string, string> = {
+    published: 'bg-ok-soft text-ok',
+    review: 'bg-warn-soft text-warn',
+    draft: 'bg-line text-mute',
+    hidden: 'bg-bad-soft text-bad',
+    rejected: 'bg-bad-soft text-bad',
+};
+
+export const reasonText: Record<string, string> = {
+    wrong_answer: 'Marked answer is wrong',
+    no_correct_option: 'No option is correct',
+    unclear: 'Unclear question',
+    typo: 'Spelling or typing mistake',
+    out_of_syllabus: 'Not in the syllabus',
+    other: 'Something else',
+};
