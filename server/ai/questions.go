@@ -24,7 +24,7 @@ var styles = []string{
 	"direct fact or definition",
 	"numerical calculation with new numbers you choose (if the topic has no calculation, use an application question)",
 	"application to a real-life or lab situation",
-	"multi-statement board format: three statements i, ii, iii in the question, asking which are correct; options like 'i and ii', 'i and iii', 'ii and iii', 'i, ii and iii' (in Bangla: 'i ও ii' etc.)",
+	"multi-statement board format: three statements i, ii, iii in the question, asking which are correct, with the four combinations as options",
 	"cause and effect / why something happens",
 	"comparison or difference between two ideas",
 }
@@ -58,9 +58,9 @@ type Brief struct {
 
 // Write asks the model for a list of new MCQs and keeps only ones whose answer is one of their options.
 func (c *Client) Write(ctx context.Context, b Brief) ([]Draft, error) {
-	language := "English"
+	language := `English, as in English-version NCTB textbooks. Multi-statement options are written "i and ii", "i and iii", "ii and iii", "i, ii and iii".`
 	if b.Language == "bn" {
-		language = "Bangla (Bengali script), as in Bangla-medium NCTB textbooks"
+		language = `Bangla, exactly as in Bangla-medium NCTB textbooks and board question papers: use the textbook's Bangla terms (for example কোষ, not সেল; অঙ্গাণু, not অর্গানেল; প্রতিলিপন, not রেপ্লিকেশন), keep English only where the textbook does (symbols, units, formulas), and use short, natural board-style sentences. Multi-statement questions end with "নিচের কোনটি সঠিক?" and the options are "i ও ii", "i ও iii", "ii ও iii", "i, ii ও iii".`
 	}
 
 	var plan strings.Builder
@@ -73,7 +73,7 @@ func (c *Client) Write(ctx context.Context, b Brief) ([]Draft, error) {
 		seen = "\nThese questions already exist. Do NOT repeat them or ask the same thing in other words:\n- " + strings.Join(b.Seen, "\n- ")
 	}
 
-	prompt := fmt.Sprintf(`Create exactly %d NEW %s multiple-choice questions for %s students, subject "%s", chapter "%s" only. Write them in %s.
+	prompt := fmt.Sprintf(`Create exactly %d NEW %s multiple-choice questions for %s students, subject "%s", chapter "%s" only.\nLanguage: %s
 Use a different subtopic of the chapter for each question, in these styles, one per line:
 %s
 %s
