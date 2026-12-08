@@ -1,0 +1,790 @@
+{
+ "levels": [
+  {
+   "slug": "ssc",
+   "name_en": "SSC",
+   "name_bn": "এসএসসি",
+   "tracks": [
+    {
+     "slug": "ssc-science",
+     "name_en": "Science",
+     "name_bn": "বিজ্ঞান",
+     "negative_mark": 0,
+     "subjects": [
+      "ban",
+      "eng",
+      "ssc_math",
+      "ssc_phy",
+      "ssc_che",
+      "ssc_bio",
+      "ssc_hmath",
+      "ssc_ict",
+      "ssc_bgs"
+     ]
+    },
+    {
+     "slug": "ssc-business",
+     "name_en": "Business Studies",
+     "name_bn": "ব্যবসায় শিক্ষা",
+     "negative_mark": 0,
+     "subjects": [
+      "ban",
+      "eng",
+      "ssc_math",
+      "ssc_acc",
+      "ssc_fin",
+      "ssc_bus",
+      "ssc_ict",
+      "ssc_bgs"
+     ]
+    },
+    {
+     "slug": "ssc-humanities",
+     "name_en": "Humanities",
+     "name_bn": "মানবিক",
+     "negative_mark": 0,
+     "subjects": [
+      "ban",
+      "eng",
+      "ssc_math",
+      "ssc_his",
+      "ssc_geo",
+      "ssc_civ",
+      "ssc_eco",
+      "ssc_ict",
+      "ssc_bgs"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "hsc",
+   "name_en": "HSC",
+   "name_bn": "এইচএসসি",
+   "tracks": [
+    {
+     "slug": "hsc-science",
+     "name_en": "Science",
+     "name_bn": "বিজ্ঞান",
+     "negative_mark": 0,
+     "subjects": [
+      "ban",
+      "eng",
+      "hsc_phy",
+      "hsc_che",
+      "hsc_bio",
+      "hsc_hmath",
+      "hsc_ict"
+     ]
+    },
+    {
+     "slug": "hsc-business",
+     "name_en": "Business Studies",
+     "name_bn": "ব্যবসায় শিক্ষা",
+     "negative_mark": 0,
+     "subjects": [
+      "ban",
+      "eng",
+      "hsc_acc",
+      "hsc_bom",
+      "hsc_fin",
+      "hsc_mkt",
+      "hsc_eco",
+      "hsc_ict"
+     ]
+    },
+    {
+     "slug": "hsc-humanities",
+     "name_en": "Humanities",
+     "name_bn": "মানবিক",
+     "negative_mark": 0,
+     "subjects": [
+      "ban",
+      "eng",
+      "hsc_civ",
+      "hsc_eco",
+      "hsc_his",
+      "hsc_log",
+      "hsc_soc",
+      "hsc_ict"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "admission",
+   "name_en": "Admission",
+   "name_bn": "ভর্তি পরীক্ষা",
+   "tracks": [
+    {
+     "slug": "du-a",
+     "name_en": "DU – Science Unit",
+     "name_bn": "ঢাবি – বিজ্ঞান ইউনিট",
+     "negative_mark": 0.25,
+     "subjects": [
+      "hsc_phy",
+      "hsc_che",
+      "hsc_bio",
+      "hsc_hmath",
+      "ban",
+      "eng"
+     ]
+    },
+    {
+     "slug": "du-b",
+     "name_en": "DU – Arts Unit",
+     "name_bn": "ঢাবি – কলা ইউনিট",
+     "negative_mark": 0.25,
+     "subjects": [
+      "ban",
+      "eng",
+      "gk_bd",
+      "gk_int"
+     ]
+    },
+    {
+     "slug": "du-c",
+     "name_en": "DU – Business Unit",
+     "name_bn": "ঢাবি – ব্যবসায় ইউনিট",
+     "negative_mark": 0.25,
+     "subjects": [
+      "hsc_acc",
+      "hsc_bom",
+      "hsc_fin",
+      "hsc_mkt",
+      "ban",
+      "eng"
+     ]
+    },
+    {
+     "slug": "engg",
+     "name_en": "Engineering (BUET/CKRUET)",
+     "name_bn": "ইঞ্জিনিয়ারিং (বুয়েট/চুয়েট-কুয়েট-রুয়েট)",
+     "negative_mark": 0,
+     "subjects": [
+      "hsc_phy",
+      "hsc_che",
+      "hsc_hmath",
+      "eng"
+     ]
+    },
+    {
+     "slug": "med",
+     "name_en": "Medical (MBBS/BDS)",
+     "name_bn": "মেডিকেল (MBBS/BDS)",
+     "negative_mark": 0.25,
+     "subjects": [
+      "hsc_bio",
+      "hsc_che",
+      "hsc_phy",
+      "eng",
+      "gk_bd"
+     ]
+    },
+    {
+     "slug": "gst-sci",
+     "name_en": "GST Cluster – Science",
+     "name_bn": "গুচ্ছ – বিজ্ঞান",
+     "negative_mark": 0.25,
+     "subjects": [
+      "hsc_phy",
+      "hsc_che",
+      "hsc_bio",
+      "hsc_hmath",
+      "ban",
+      "eng"
+     ]
+    },
+    {
+     "slug": "gst-arts",
+     "name_en": "GST Cluster – Humanities",
+     "name_bn": "গুচ্ছ – মানবিক",
+     "negative_mark": 0.25,
+     "subjects": [
+      "ban",
+      "eng",
+      "gk_bd",
+      "gk_int"
+     ]
+    },
+    {
+     "slug": "gst-bus",
+     "name_en": "GST Cluster – Business",
+     "name_bn": "গুচ্ছ – ব্যবসায়",
+     "negative_mark": 0.25,
+     "subjects": [
+      "hsc_acc",
+      "hsc_bom",
+      "hsc_fin",
+      "ban",
+      "eng"
+     ]
+    }
+   ]
+  }
+ ],
+ "subjects": [
+  {
+   "slug": "ban",
+   "name_en": "Bangla",
+   "name_bn": "বাংলা",
+   "icon": "অ",
+   "chapters": [
+    "ধ্বনি ও বর্ণ",
+    "সন্ধি",
+    "সমাস",
+    "কারক ও বিভক্তি",
+    "প্রকৃতি ও প্রত্যয়",
+    "পদ প্রকরণ",
+    "বাগধারা",
+    "বানান ও শুদ্ধিকরণ",
+    "বাংলা সাহিত্য (লেখক ও রচনা)",
+    "এক কথায় প্রকাশ",
+    "সমার্থক ও বিপরীত শব্দ"
+   ]
+  },
+  {
+   "slug": "eng",
+   "name_en": "English",
+   "name_bn": "ইংরেজি",
+   "icon": "Aa",
+   "chapters": [
+    "Tense & Right Form of Verbs",
+    "Voice",
+    "Narration",
+    "Articles",
+    "Prepositions",
+    "Transformation of Sentences",
+    "Synonyms & Antonyms",
+    "Tag Questions",
+    "Spelling & Vocabulary",
+    "Conditionals & Modals",
+    "Reading Comprehension"
+   ]
+  },
+  {
+   "slug": "ssc_phy",
+   "name_en": "Physics",
+   "name_bn": "পদার্থবিজ্ঞান",
+   "icon": "⚛",
+   "chapters": [
+    "Physical Quantities & Measurement",
+    "Motion",
+    "Force",
+    "Work, Power & Energy",
+    "State of Matter & Pressure",
+    "Effect of Heat on Matter",
+    "Waves & Sound",
+    "Reflection of Light",
+    "Refraction of Light",
+    "Static Electricity",
+    "Current Electricity",
+    "Magnetic Effects of Current",
+    "Modern Physics & Electronics",
+    "Physics to Save Life"
+   ]
+  },
+  {
+   "slug": "ssc_che",
+   "name_en": "Chemistry",
+   "name_bn": "রসায়ন",
+   "icon": "⚗",
+   "chapters": [
+    "Concept of Chemistry",
+    "States of Matter",
+    "Structure of Matter",
+    "Periodic Table",
+    "Chemical Bonds",
+    "Mole Concept & Chemical Calculations",
+    "Chemical Reactions",
+    "Chemistry & Energy",
+    "Acid-Base Balance",
+    "Mineral Resources: Metals & Non-metals",
+    "Mineral Resources: Fossils",
+    "Chemistry in Our Lives"
+   ]
+  },
+  {
+   "slug": "ssc_bio",
+   "name_en": "Biology",
+   "name_bn": "জীববিজ্ঞান",
+   "icon": "🌿",
+   "chapters": [
+    "Lessons on Life",
+    "Cell & Tissues",
+    "Cell Division",
+    "Bioenergetics",
+    "Food, Nutrition & Digestion",
+    "Transport in Organisms",
+    "Exchange of Gases",
+    "Excretory System",
+    "Firmness & Locomotion",
+    "Coordination",
+    "Reproduction in Organisms",
+    "Heredity & Evolution",
+    "Life Style of Organisms",
+    "Biotechnology"
+   ]
+  },
+  {
+   "slug": "ssc_hmath",
+   "name_en": "Higher Mathematics",
+   "name_bn": "উচ্চতর গণিত",
+   "icon": "∑",
+   "chapters": [
+    "Set & Function",
+    "Algebraic Expressions",
+    "Geometry",
+    "Geometric Constructions",
+    "Equations",
+    "Inequality",
+    "Infinite Series",
+    "Trigonometry",
+    "Exponential & Logarithmic Functions",
+    "Binomial Expansion",
+    "Coordinate Geometry",
+    "Planar Vector",
+    "Solid Geometry",
+    "Probability"
+   ]
+  },
+  {
+   "slug": "ssc_math",
+   "name_en": "General Mathematics",
+   "name_bn": "সাধারণ গণিত",
+   "icon": "÷",
+   "chapters": [
+    "Real Numbers",
+    "Sets & Functions",
+    "Algebraic Expressions",
+    "Exponents & Logarithms",
+    "Equations in One Variable",
+    "Lines, Angles & Triangles",
+    "Practical Geometry",
+    "Circle",
+    "Trigonometric Ratios",
+    "Distance & Height",
+    "Ratio, Similarity & Symmetry",
+    "Simultaneous Equations",
+    "Finite Series",
+    "Mensuration",
+    "Statistics"
+   ]
+  },
+  {
+   "slug": "ssc_ict",
+   "name_en": "ICT",
+   "name_bn": "তথ্য ও যোগাযোগ প্রযুক্তি",
+   "icon": "⌨",
+   "chapters": [
+    "ICT & Our Bangladesh",
+    "Communication & Networking",
+    "Computer & Computer Users",
+    "Safe Use of Computer & Internet",
+    "Word Processing & Spreadsheet",
+    "Multimedia, Graphics & Database"
+   ]
+  },
+  {
+   "slug": "ssc_bgs",
+   "name_en": "Bangladesh & Global Studies",
+   "name_bn": "বাংলাদেশ ও বিশ্বপরিচয়",
+   "icon": "🌏",
+   "chapters": [
+    "Background of Independence",
+    "Liberation War",
+    "Bangladesh after Independence",
+    "Geography of Bangladesh",
+    "Citizenship & Constitution",
+    "State & Government",
+    "Economy of Bangladesh",
+    "Population & Society",
+    "Bangladesh & International Organizations"
+   ]
+  },
+  {
+   "slug": "ssc_acc",
+   "name_en": "Accounting",
+   "name_bn": "হিসাববিজ্ঞান",
+   "icon": "₹",
+   "chapters": [
+    "Introduction to Accounting",
+    "Transactions",
+    "Double Entry System",
+    "Accounts",
+    "Journal",
+    "Ledger",
+    "Cash Book",
+    "Trial Balance",
+    "Financial Statements",
+    "Depreciation"
+   ]
+  },
+  {
+   "slug": "ssc_fin",
+   "name_en": "Finance & Banking",
+   "name_bn": "ফিন্যান্স ও ব্যাংকিং",
+   "icon": "৳",
+   "chapters": [
+    "Introduction to Finance",
+    "Sources of Finance",
+    "Time Value of Money",
+    "Bank & Banking",
+    "Central Bank",
+    "Commercial Banks",
+    "Insurance"
+   ]
+  },
+  {
+   "slug": "ssc_bus",
+   "name_en": "Business Entrepreneurship",
+   "name_bn": "ব্যবসায় উদ্যোগ",
+   "icon": "💼",
+   "chapters": [
+    "Introduction to Business",
+    "Entrepreneurship",
+    "Sole Proprietorship",
+    "Partnership",
+    "Joint Stock Company",
+    "Cooperatives",
+    "Business Ethics"
+   ]
+  },
+  {
+   "slug": "ssc_his",
+   "name_en": "History of Bangladesh & World Civilization",
+   "name_bn": "বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা",
+   "icon": "🏛",
+   "chapters": [
+    "Ancient Civilizations",
+    "Ancient Bengal",
+    "Medieval Bengal",
+    "British Rule",
+    "Pakistan Era",
+    "Liberation War"
+   ]
+  },
+  {
+   "slug": "ssc_geo",
+   "name_en": "Geography & Environment",
+   "name_bn": "ভূগোল ও পরিবেশ",
+   "icon": "🗺",
+   "chapters": [
+    "The Universe & Earth",
+    "Earth's Motion",
+    "Atmosphere",
+    "Hydrosphere",
+    "Population",
+    "Geography of Bangladesh"
+   ]
+  },
+  {
+   "slug": "ssc_civ",
+   "name_en": "Civics & Citizenship",
+   "name_bn": "পৌরনীতি ও নাগরিকতা",
+   "icon": "⚖",
+   "chapters": [
+    "Civics & Citizenship",
+    "State & Government",
+    "Rule of Law & Rights",
+    "Constitution",
+    "Local Government"
+   ]
+  },
+  {
+   "slug": "ssc_eco",
+   "name_en": "Economics",
+   "name_bn": "অর্থনীতি",
+   "icon": "📈",
+   "chapters": [
+    "Introduction to Economics",
+    "Demand & Supply",
+    "Production",
+    "Market",
+    "National Income",
+    "Money & Banking"
+   ]
+  },
+  {
+   "slug": "hsc_phy",
+   "name_en": "Physics (1st & 2nd)",
+   "name_bn": "পদার্থবিজ্ঞান (১ম ও ২য়)",
+   "icon": "⚛",
+   "chapters": [
+    "1st: Physical World & Measurement",
+    "1st: Vector",
+    "1st: Dynamics",
+    "1st: Newtonian Mechanics",
+    "1st: Work, Energy & Power",
+    "1st: Gravitation & Gravity",
+    "1st: Structural Properties of Matter",
+    "1st: Periodic Motion",
+    "1st: Waves",
+    "1st: Ideal Gas & Kinetic Theory",
+    "2nd: Thermodynamics",
+    "2nd: Static Electricity",
+    "2nd: Current Electricity",
+    "2nd: Magnetic Effects & Magnetism",
+    "2nd: EM Induction & AC",
+    "2nd: Geometrical Optics",
+    "2nd: Physical Optics",
+    "2nd: Introduction to Modern Physics",
+    "2nd: Atomic Model & Nuclear Physics",
+    "2nd: Semiconductor & Electronics",
+    "2nd: Astronomy"
+   ]
+  },
+  {
+   "slug": "hsc_che",
+   "name_en": "Chemistry (1st & 2nd)",
+   "name_bn": "রসায়ন (১ম ও ২য়)",
+   "icon": "⚗",
+   "chapters": [
+    "1st: Laboratory Safe Use",
+    "1st: Qualitative Chemistry",
+    "1st: Periodic Properties & Bonding",
+    "1st: Chemical Changes",
+    "1st: Working Chemistry",
+    "2nd: Environmental Chemistry",
+    "2nd: Organic Chemistry",
+    "2nd: Quantitative Chemistry",
+    "2nd: Electrochemistry",
+    "2nd: Economic Chemistry"
+   ]
+  },
+  {
+   "slug": "hsc_bio",
+   "name_en": "Biology (Botany & Zoology)",
+   "name_bn": "জীববিজ্ঞান (উদ্ভিদ ও প্রাণী)",
+   "icon": "🌿",
+   "chapters": [
+    "Botany: Cell & Its Structure",
+    "Botany: Cell Division",
+    "Botany: Cell Chemistry",
+    "Botany: Microorganisms",
+    "Botany: Algae & Fungi",
+    "Botany: Bryophyta & Pteridophyta",
+    "Botany: Gymnosperm & Angiosperm",
+    "Botany: Tissue & Tissue System",
+    "Botany: Plant Physiology",
+    "Botany: Plant Reproduction",
+    "Botany: Biotechnology",
+    "Botany: Organism & Environment",
+    "Zoology: Animal Diversity & Classification",
+    "Zoology: Introduction to Animals",
+    "Zoology: Digestion & Absorption",
+    "Zoology: Blood & Circulation",
+    "Zoology: Respiration",
+    "Zoology: Excretion & Osmoregulation",
+    "Zoology: Locomotion & Movement",
+    "Zoology: Coordination & Control",
+    "Zoology: Continuity of Life",
+    "Zoology: Immunity",
+    "Zoology: Genetics & Evolution",
+    "Zoology: Animal Behaviour"
+   ]
+  },
+  {
+   "slug": "hsc_hmath",
+   "name_en": "Higher Math (1st & 2nd)",
+   "name_bn": "উচ্চতর গণিত (১ম ও ২য়)",
+   "icon": "∑",
+   "chapters": [
+    "1st: Matrices & Determinants",
+    "1st: Vectors",
+    "1st: Straight Lines",
+    "1st: Circles",
+    "1st: Permutations & Combinations",
+    "1st: Trigonometric Ratios",
+    "1st: Trig Ratios of Associated Angles",
+    "1st: Functions & Graphs",
+    "1st: Differentiation",
+    "1st: Integration",
+    "2nd: Real Numbers & Inequalities",
+    "2nd: Linear Programming",
+    "2nd: Complex Numbers",
+    "2nd: Polynomials & Polynomial Equations",
+    "2nd: Binomial Expansion",
+    "2nd: Conics",
+    "2nd: Inverse Trig Functions & Equations",
+    "2nd: Statics",
+    "2nd: Motion in a Plane",
+    "2nd: Dispersion & Probability"
+   ]
+  },
+  {
+   "slug": "hsc_ict",
+   "name_en": "ICT",
+   "name_bn": "তথ্য ও যোগাযোগ প্রযুক্তি",
+   "icon": "⌨",
+   "chapters": [
+    "ICT: World & Bangladesh Perspective",
+    "Communication Systems & Networking",
+    "Number Systems & Digital Devices",
+    "Web Design & HTML",
+    "Programming Language (C)",
+    "Database Management System"
+   ]
+  },
+  {
+   "slug": "hsc_acc",
+   "name_en": "Accounting (1st & 2nd)",
+   "name_bn": "হিসাববিজ্ঞান (১ম ও ২য়)",
+   "icon": "₹",
+   "chapters": [
+    "Accounting Concepts",
+    "Recording Transactions",
+    "Bank Reconciliation Statement",
+    "Depreciation",
+    "Rectification of Errors",
+    "Worksheet",
+    "Financial Statements",
+    "Non-profit Organizations",
+    "Partnership Accounts",
+    "Company Accounts",
+    "Cost Accounting"
+   ]
+  },
+  {
+   "slug": "hsc_bom",
+   "name_en": "Business Org. & Management",
+   "name_bn": "ব্যবসায় সংগঠন ও ব্যবস্থাপনা",
+   "icon": "💼",
+   "chapters": [
+    "Business Environment",
+    "Forms of Business",
+    "Management Concepts",
+    "Planning",
+    "Organizing",
+    "Staffing",
+    "Directing & Motivation",
+    "Coordination & Control"
+   ]
+  },
+  {
+   "slug": "hsc_fin",
+   "name_en": "Finance, Banking & Insurance",
+   "name_bn": "ফিন্যান্স, ব্যাংকিং ও বিমা",
+   "icon": "৳",
+   "chapters": [
+    "Introduction to Finance",
+    "Financial Markets",
+    "Time Value of Money",
+    "Risk & Return",
+    "Capital Budgeting",
+    "Banking",
+    "Insurance"
+   ]
+  },
+  {
+   "slug": "hsc_mkt",
+   "name_en": "Production Mgmt. & Marketing",
+   "name_bn": "উৎপাদন ব্যবস্থাপনা ও বিপণন",
+   "icon": "📦",
+   "chapters": [
+    "Production & Productivity",
+    "Production Planning",
+    "Marketing Concepts",
+    "Marketing Mix (4P)",
+    "Product & Pricing",
+    "Distribution & Promotion"
+   ]
+  },
+  {
+   "slug": "hsc_eco",
+   "name_en": "Economics (1st & 2nd)",
+   "name_bn": "অর্থনীতি (১ম ও ২য়)",
+   "icon": "📈",
+   "chapters": [
+    "Basic Concepts",
+    "Consumer Behaviour & Demand",
+    "Production & Cost",
+    "Market Structure",
+    "National Income",
+    "Money, Banking & Inflation",
+    "Economy of Bangladesh",
+    "Agriculture & Industry of Bangladesh"
+   ]
+  },
+  {
+   "slug": "hsc_civ",
+   "name_en": "Civics & Good Governance",
+   "name_bn": "পৌরনীতি ও সুশাসন",
+   "icon": "⚖",
+   "chapters": [
+    "Civics & Political Science",
+    "State, Society & Government",
+    "Law, Liberty & Equality",
+    "Good Governance",
+    "Political Thinkers",
+    "Constitution of Bangladesh"
+   ]
+  },
+  {
+   "slug": "hsc_his",
+   "name_en": "History",
+   "name_bn": "ইতিহাস",
+   "icon": "🏛",
+   "chapters": [
+    "Ancient India & Bengal",
+    "Sultanate Period",
+    "Mughal Period",
+    "British Rule & Movements",
+    "Pakistan Period & Liberation"
+   ]
+  },
+  {
+   "slug": "hsc_log",
+   "name_en": "Logic",
+   "name_bn": "যুক্তিবিদ্যা",
+   "icon": "∴",
+   "chapters": [
+    "Introduction to Logic",
+    "Terms & Propositions",
+    "Deductive Reasoning & Syllogism",
+    "Inductive Reasoning",
+    "Fallacies"
+   ]
+  },
+  {
+   "slug": "hsc_soc",
+   "name_en": "Sociology",
+   "name_bn": "সমাজবিজ্ঞান",
+   "icon": "👥",
+   "chapters": [
+    "Introduction to Sociology",
+    "Society & Social Groups",
+    "Culture & Socialization",
+    "Social Institutions",
+    "Social Problems"
+   ]
+  },
+  {
+   "slug": "gk_bd",
+   "name_en": "General Knowledge: Bangladesh",
+   "name_bn": "সাধারণ জ্ঞান: বাংলাদেশ",
+   "icon": "🇧🇩",
+   "chapters": [
+    "History & Liberation War",
+    "Geography & Resources",
+    "Constitution & Government",
+    "Economy & Development",
+    "Culture, Literature & Heritage",
+    "National Symbols & Firsts"
+   ]
+  },
+  {
+   "slug": "gk_int",
+   "name_en": "General Knowledge: International",
+   "name_bn": "সাধারণ জ্ঞান: আন্তর্জাতিক",
+   "icon": "🌐",
+   "chapters": [
+    "World Geography",
+    "International Organizations",
+    "World History",
+    "Science & Technology",
+    "Sports & Events"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,263 @@
+import { Link, router, useForm } from '@inertiajs/react';
+import { useEffect, useMemo, useState } from 'react';
+import { round } from '@/components/format';
+import AppLayout from '@/layouts/AppLayout';
+import type { Attempt } from '@/types';
+
+interface Option {
+    id: number;
+    text: string;
+    is_correct?: boolean;
+}
+
+interface Question {
+    id: number;
+    position: number;
+    stem: string;
+    chapter: string;
+    options: Option[];
+    chosen: number | null;
+    is_correct?: boolean | null;
+    explanation?: string | null;
+}
+
+const letters = ['ক', 'খ', 'গ', 'ঘ'];
+const reasonText: Record<string, string> = {
+    wrong_answer: 'The marked answer is wrong',
+    no_correct_option: 'No option is correct',
+    unclear: 'The question is unclear',
+    typo: 'Spelling or typing mistake',
+    out_of_syllabus: 'Not in the syllabus',
+    other: 'Something else',
+};
+
+export default function Show({ attempt, questions, now, reasons }: { attempt: Attempt; questions: Question[]; now: string; reasons: string[] }) {
+    const finished = !!attempt.submitted_at;
+    const mock = attempt.mode === 'mock';
+    const answered = questions.filter((q) => q.chosen).length;
+    const [saving, setSaving] = useState<number | null>(null);
+    const [reporting, setReporting] = useState<Question | null>(null);
+    const [filter, setFilter] = useState<'all' | 'wrong'>('all');
+
+    const choose = (q: Question, option: Option) => {
+        if (finished || (!mock && q.chosen)) return;
+        setSaving(q.id);
+        router.put(
+            `/tests/${attempt.id}/answers/${q.id}`,
+            { option_id: option.id },
+            { preserveScroll: true, preserveState: true, onFinish: () => setSaving(null) },
+        );
+    };
+
+    const submit = () => {
+        const left = questions.length - answered;
+        if (left > 0 && !window.confirm(`${left} questions are not answered. Submit anyway?`)) return;
+        router.post(`/tests/${attempt.id}/submission`);
+    };
+
+    const shown = finished && filter === 'wrong' ? questions.filter((q) => q.is_correct !== true) : questions;
+
+    return (
+        <AppLayout title={attempt.title}>
+            <div className="sticky top-[57px] z-30 -mx-4 mb-4 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur sm:top-[61px]">
+                <div className="flex flex-wrap items-center gap-3">
+                    <h1 className="min-w-0 flex-1 truncate font-semibold">{attempt.title}</h1>
+                    <span className="text-sm text-mute">
+                        {answered}/{questions.length} answered
+                    </span>
+                    {mock && !finished && attempt.deadline_at && <Timer deadline={attempt.deadline_at} now={now} onEnd={() => router.reload()} />}
+                    {mock && !finished && (
+                        <button className="btn-pri py-2" onClick={submit}>
+                            Submit
+                        </button>
+                    )}
+                    {!mock && !finished && answered === questions.length && (
+                        <button className="btn-pri py-2" onClick={() => router.post(`/tests/${attempt.id}/submission`)}>
+                            Finish
+                        </button>
+                    )}
+                </div>
+            </div>
+
+            {finished && <Result attempt={attempt} filter={filter} setFilter={setFilter} />}
+            {!finished && !mock && <Progress attempt={attempt} />}
+
+            <ol className="space-y-4">
+                {shown.map((q) => {
+                    const revealed = q.options.some((o) => o.is_correct !== undefined);
+                    return (
+                        <li key={q.id} id={`q${q.position + 1}`} className="card p-5">
+                            <div className="flex gap-3">
+                                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-pri-soft text-sm font-semibold text-pri">
+                                    {q.position + 1}
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                    <p className="whitespace-pre-line leading-relaxed">{q.stem}</p>
+                                    <p className="mt-1 text-xs text-mute">{q.chapter}</p>
+                                </div>
+                            </div>
+                            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                                {q.options.map((o, i) => {
+                                    const picked = q.chosen === o.id;
+                                    let tone = picked ? 'border-pri bg-pri-soft' : 'border-line bg-card hover:border-pri';
+                                    if (revealed && o.is_correct) tone = 'border-ok bg-ok-soft';
+                                    else if (revealed && picked) tone = 'border-bad bg-bad-soft';
+                                    else if (revealed) tone = 'border-line bg-card opacity-80';
+                                    const locked = finished || (!mock && !!q.chosen) || saving === q.id;
+                                    return (
+                                        <button
+                                            key={o.id}
+                                            disabled={locked}
+                                            onClick={() => choose(q, o)}
+                                            className={`flex items-start gap-3 rounded-xl border p-3 text-left text-sm transition disabled:cursor-default ${tone}`}
+                                        >
+                                            <span className="mt-px font-semibold text-mute">{letters[i]}</span>
+                                            <span className="flex-1">{o.text}</span>
+                                            {revealed && o.is_correct && <span className="text-ok">✓</span>}
+                                            {revealed && picked && !o.is_correct && <span className="text-bad">✗</span>}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                            {revealed && (
+                                <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
+                                    <p className={`text-sm ${q.chosen ? (q.is_correct ? 'text-ok' : 'text-bad') : 'text-mute'}`}>
+                                        {q.chosen ? (q.is_correct ? 'Correct!' : 'Not correct.') : 'Not answered.'}
+                                        {q.explanation && <span className="mt-1 block text-ink">{q.explanation}</span>}
+                                    </p>
+                                    <button className="text-xs text-mute hover:text-bad" onClick={() => setReporting(q)}>
+                                        Report a mistake
+                                    </button>
+                                </div>
+                            )}
+                        </li>
+                    );
+                })}
+            </ol>
+
+            {reporting && <ReportDialog question={reporting} reasons={reasons} onClose={() => setReporting(null)} />}
+        </AppLayout>
+    );
+}
+
+function Timer({ deadline, now, onEnd }: { deadline: string; now: string; onEnd: () => void }) {
+    const offset = useMemo(() => Date.parse(now) - Date.now(), [now]);
+    const left = () => Math.max(0, Math.round((Date.parse(deadline) - (Date.now() + offset)) / 1000));
+    const [seconds, setSeconds] = useState(left);
+
+    useEffect(() => {
+        const id = setInterval(() => {
+            const s = left();
+            setSeconds(s);
+            if (s === 0) {
+                clearInterval(id);
+                onEnd();
+            }
+        }, 1000);
+        return () => clearInterval(id);
+    }, [deadline, offset]);
+
+    const m = Math.floor(seconds / 60);
+    const s = String(seconds % 60).padStart(2, '0');
+    return (
+        <span className={`chip px-3 py-1 font-mono text-sm ${seconds < 60 ? 'bg-bad-soft text-bad' : 'bg-warn-soft text-warn'}`} aria-live="polite">
+            ⏱ {m}:{s}
+        </span>
+    );
+}
+
+function Progress({ attempt }: { attempt: Attempt }) {
+    const done = attempt.correct + attempt.wrong;
+    return (
+        <p className="mb-4 text-sm text-mute">
+            Practice: the answer shows right after you choose. {done > 0 && `So far ${attempt.correct} of ${done} correct.`}
+        </p>
+    );
+}
+
+function Result({ attempt, filter, setFilter }: { attempt: Attempt; filter: 'all' | 'wrong'; setFilter: (f: 'all' | 'wrong') => void }) {
+    const skipped = attempt.total - attempt.correct - attempt.wrong;
+    const pct = attempt.total ? Math.round((Math.max(0, attempt.score) / attempt.total) * 100) : 0;
+    return (
+        <section className="card mb-6 p-5">
+            <div className="flex flex-wrap items-center gap-6">
+                <div>
+                    <p className="text-sm text-mute">Your score</p>
+                    <p className="text-4xl font-bold">
+                        {round(attempt.score)}
+                        <span className="text-lg font-normal text-mute">/{attempt.total}</span>
+                    </p>
+                </div>
+                <div className="flex gap-4 text-sm">
+                    <span className="text-ok">✓ {attempt.correct} correct</span>
+                    <span className="text-bad">✗ {attempt.wrong} wrong</span>
+                    <span className="text-mute">– {skipped} skipped</span>
+                </div>
+                <div className="ml-auto flex gap-2">
+                    <button className={filter === 'all' ? 'btn-pri py-2' : 'btn-soft py-2'} onClick={() => setFilter('all')}>
+                        All
+                    </button>
+                    <button className={filter === 'wrong' ? 'btn-pri py-2' : 'btn-soft py-2'} onClick={() => setFilter('wrong')}>
+                        Mistakes only
+                    </button>
+                </div>
+            </div>
+            <div className="mt-4 h-2 overflow-hidden rounded-full bg-line">
+                <div className="h-full bg-pri" style={{ width: `${pct}%` }} />
+            </div>
+            {attempt.negative_mark > 0 && (
+                <p className="mt-2 text-xs text-mute">Negative marking: {attempt.negative_mark} for each wrong answer.</p>
+            )}
+            <div className="mt-4 flex gap-2">
+                <Link href="/tests/new" className="btn-soft py-2">
+                    New mock test
+                </Link>
+                <Link href="/dashboard" className="btn-soft py-2">
+                    Home
+                </Link>
+            </div>
+        </section>
+    );
+}
+
+function ReportDialog({ question, reasons, onClose }: { question: Question; reasons: string[]; onClose: () => void }) {
+    const form = useForm({ question_id: question.id, reason: 'wrong_answer', note: '' });
+
+    return (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="report-title">
+            <form
+                className="card w-full max-w-md space-y-4 p-5"
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    form.post('/reports', { preserveScroll: true, onSuccess: onClose });
+                }}
+            >
+                <h2 id="report-title" className="font-semibold">
+                    Report question {question.position + 1}
+                </h2>
+                <select className="field" value={form.data.reason} onChange={(e) => form.setData('reason', e.target.value)}>
+                    {reasons.map((r) => (
+                        <option key={r} value={r}>
+                            {reasonText[r] ?? r}
+                        </option>
+                    ))}
+                </select>
+                <textarea
+                    className="field"
+                    rows={3}
+                    placeholder="What is wrong? (optional)"
+                    value={form.data.note}
+                    onChange={(e) => form.setData('note', e.target.value)}
+                />
+                <div className="flex justify-end gap-2">
+                    <button type="button" className="btn-soft" onClick={onClose}>
+                        Cancel
+                    </button>
+                    <button className="btn-bad" disabled={form.processing}>
+                        Send report
+                    </button>
+                </div>
+            </form>
+        </div>
+    );
+}

@@ -24,9 +24,12 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 			"SEARCH_ENGINE":        "database",
 			"SESSION_DRIVER":       "memory",
 			"SMS_SENDER":           "log",
+			"ADMIN_EMAILS":         "owner@prostuti.test",
+			"GROQ_API_KEY":         "test-groq-key",
 			"WORKFLOW_STORE":       "memory",
 		}),
 		laraveltest.RefreshDatabase,
+		laraveltest.SeedOnce("catalog", "bank"),
 	}, with...)
 
 	return laraveltest.New(t, bootstrap.Options(), with...)

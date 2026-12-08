@@ -1,0 +1,79 @@
+package models
+
+import (
+	"context"
+	"time"
+
+	"go.laravel.com/auth"
+	"go.laravel.com/db"
+)
+
+type AttemptMode string
+
+const (
+	Practice AttemptMode = "practice"
+	Mock     AttemptMode = "mock"
+)
+
+type AttemptSettings struct {
+	SubjectIDs []int64 `json:"subject_ids"`
+	ChapterIDs []int64 `json:"chapter_ids"`
+	Count      int     `json:"count"`
+	Difficulty int     `json:"difficulty"`
+}
+
+type Attempt struct {
+	ID              int64                    `json:"id"`
+	UserID          int64                    `json:"user_id"`
+	Mode            AttemptMode              `json:"mode"`
+	Title           string                   `json:"title"`
+	TrackID         *int64                   `json:"track_id"`
+	Settings        db.JSON[AttemptSettings] `json:"settings"`
+	DurationSeconds *int                     `json:"duration_seconds"`
+	NegativeMark    float64                  `json:"negative_mark"`
+	StartedAt       time.Time                `json:"started_at"`
+	DeadlineAt      *time.Time               `json:"deadline_at"`
+	SubmittedAt     *time.Time               `json:"submitted_at"`
+	Total           int                      `json:"total"`
+	Correct         int                      `json:"correct"`
+	Wrong           int                      `json:"wrong"`
+	Score           float64                  `json:"score"`
+	CreatedAt       time.Time                `json:"created_at"`
+	UpdatedAt       time.Time                `json:"updated_at"`
+
+	Answers []AttemptAnswer `json:"answers,omitzero" model:"has_many"`
+}
+
+type AttemptAnswer struct {
+	ID         int64      `json:"id"`
+	AttemptID  int64      `json:"attempt_id"`
+	QuestionID int64      `json:"question_id"`
+	Position   int        `json:"position"`
+	OptionID   *int64     `json:"option_id"`
+	IsCorrect  *bool      `json:"is_correct"`
+	AnsweredAt *time.Time `json:"answered_at"`
+
+	Question *Question `json:"question,omitzero" model:"belongs_to"`
+}
+
+func (a *Attempt) IsFinished() bool {
+	return a.SubmittedAt != nil
+}
+
+func (a *Attempt) IsExpired(now time.Time) bool {
+	return a.DeadlineAt != nil && now.After(a.DeadlineAt.Add(15*time.Second))
+}
+
+func (a *Attempt) Skipped() int {
+	return a.Total - a.Correct - a.Wrong
+}
+
+func ViewAttempt(a *Attempt) auth.Ability[User] {
+	return func(_ context.Context, user *User) error {
+		if a.UserID != user.ID {
+			return auth.DenyAsNotFound()
+		}
+
+		return nil
+	}
+}

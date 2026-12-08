@@ -1,0 +1,46 @@
+import { Link } from '@inertiajs/react';
+import { dateText, scoreText } from '@/components/format';
+import AppLayout from '@/layouts/AppLayout';
+import type { Attempt, Paginated } from '@/types';
+
+export default function Index({ attempts }: { attempts: Paginated<Attempt> }) {
+    return (
+        <AppLayout title="My tests">
+            <div className="flex items-center justify-between">
+                <h1 className="text-2xl font-bold">My tests</h1>
+                <Link href="/tests/new" className="btn-pri">
+                    New mock test
+                </Link>
+            </div>
+            {attempts.data.length === 0 ? (
+                <p className="card mt-6 p-6 text-center text-mute">No tests yet. Start one from a subject or the mock test page.</p>
+            ) : (
+                <ul className="card mt-6 divide-y divide-line">
+                    {attempts.data.map((a) => (
+                        <li key={a.id}>
+                            <Link href={`/tests/${a.id}`} className="flex items-center gap-3 p-4 hover:bg-pri-soft/40">
+                                <span className={`chip ${a.mode === 'mock' ? 'bg-warn-soft text-warn' : 'bg-pri-soft text-pri'}`}>
+                                    {a.mode === 'mock' ? 'Mock' : 'Practice'}
+                                </span>
+                                <span className="min-w-0 flex-1">
+                                    <span className="block truncate text-sm font-medium">{a.title}</span>
+                                    <span className="text-xs text-mute">{dateText(a.created_at)}</span>
+                                </span>
+                                <span className="shrink-0 text-sm font-semibold">{scoreText(a)}</span>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            {attempts.last_page > 1 && (
+                <div className="mt-4 flex justify-between text-sm">
+                    {attempts.prev_page_url ? <Link href={attempts.prev_page_url}>← Newer</Link> : <span />}
+                    <span className="text-mute">
+                        Page {attempts.current_page} of {attempts.last_page}
+                    </span>
+                    {attempts.next_page_url ? <Link href={attempts.next_page_url}>Older →</Link> : <span />}
+                </div>
+            )}
+        </AppLayout>
+    );
+}

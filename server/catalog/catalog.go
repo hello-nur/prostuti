@@ -1,0 +1,81 @@
+// Package catalog reads the syllabus and student statistics shared by several pages.
+package catalog
+
+import (
+	"context"
+
+	"go.laravel.com/db"
+	"go.laravel.com/model"
+
+	"app/models"
+)
+
+func published(q *model.Builder[models.Question]) *model.Builder[models.Question] {
+	return q.WhereEq("status", models.Published)
+}
+
+// TrackSubjects returns a track and its subjects in syllabus order, each with its published question count.
+func TrackSubjects(ctx context.Context, slug string) (*models.Track, []models.Subject, error) {
+	track, err := model.Query[models.Track]().With("level").WhereEq("slug", slug).First(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	subjects, err := model.Query[models.Subject]().
+		Join("subject_track", "subject_track.subject_id", "=", "subjects.id").
+		WhereEq("subject_track.track_id", track.ID).
+		OrderBy("subject_track.sort").
+		WithCountQuery("questions", published).
+		Get(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	return &track, subjects, nil
+}
+
+// SubjectChapters returns chapters in order with their published question counts.
+func SubjectChapters(ctx context.Context, subjectIDs []int64) ([]models.Chapter, error) {
+	return model.Query[models.Chapter]().
+		WhereIn("subject_id", subjectIDs).
+		WithCountQuery("questions", published).
+		OrderBy("subject_id").
+		OrderBy("number").
+		Get(ctx)
+}
+
+type Stats struct {
+	Tests    int     `json:"tests"`
+	Answered int     `json:"answered"`
+	Correct  int     `json:"correct"`
+	Accuracy float64 `json:"accuracy"`
+}
+
+func StudentStats(ctx context.Context, userID int64) (Stats, error) {
+	var s Stats
+	var err error
+
+	s.Tests, err = model.Query[models.Attempt]().WhereEq("user_id", userID).Count(ctx)
+	if err != nil {
+		return s, err
+	}
+
+	answers := db.Table("attempt_answers").
+		Join("attempts", "attempts.id", "=", "attempt_answers.attempt_id").
+		WhereEq("attempts.user_id", userID).
+		WhereNotNull("attempt_answers.is_correct")
+
+	s.Answered, err = answers.Count(ctx)
+	if err != nil {
+		return s, err
+	}
+	s.Correct, err = answers.WhereEq("attempt_answers.is_correct", true).Count(ctx)
+	if err != nil {
+		return s, err
+	}
+	if s.Answered > 0 {
+		s.Accuracy = float64(s.Correct*1000/s.Answered) / 10
+	}
+
+	return s, nil
+}

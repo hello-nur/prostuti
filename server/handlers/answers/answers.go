@@ -1,0 +1,55 @@
+package answers
+
+import (
+	"errors"
+
+	"go.laravel.com/auth"
+	"go.laravel.com/inertia"
+	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+
+	"app/actions"
+	"app/models"
+)
+
+type Choice struct {
+	OptionID int64 `json:"option_id"`
+}
+
+func (f *Choice) Rules() validation.Rules {
+	return validation.For(f, rule.Field(&f.OptionID, rule.Required))
+}
+
+func Update(r *web.Request) *web.Response {
+	attempt, err := model.FromRoute[models.Attempt](r, "attempt")
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := auth.Authorize(r, models.ViewAttempt(&attempt)); err != nil {
+		return web.Fail(err)
+	}
+
+	question, err := r.PathInt("question")
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	form, err := r.Validate[Choice]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	_, err = actions.Answer(r, &attempt, question, form.OptionID)
+	switch {
+	case errors.Is(err, actions.ErrFinished), errors.Is(err, actions.ErrTimeUp):
+		inertia.Flash(r, "error", err.Error())
+	case errors.Is(err, actions.ErrAlreadyGiven), errors.Is(err, actions.ErrBadOption):
+		return web.Invalid("option_id", err.Error())
+	case err != nil:
+		return web.Fail(err)
+	}
+
+	return web.RedirectRoute("attempts.show", "attempt", attempt.ID)
+}

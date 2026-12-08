@@ -1,0 +1,5670 @@
+[
+ {
+  "subject": "ban",
+  "chapter": 0,
+  "stem": "বাংলা ভাষায় মৌলিক স্বরধ্বনি কয়টি?",
+  "options": [
+   "৫টি",
+   "৬টি",
+   "৭টি",
+   "১১টি"
+  ],
+  "correct": 2,
+  "explanation": "বাংলায় মৌলিক স্বরধ্বনি ৭টি: অ, আ, ই, উ, এ, ও, অ্যা।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 0,
+  "stem": "যে ধ্বনি উচ্চারণের সময় ফুসফুসতাড়িত বাতাস মুখের কোথাও বাধা পায় না, তাকে কী বলে?",
+  "options": [
+   "ব্যঞ্জনধ্বনি",
+   "স্বরধ্বনি",
+   "অঘোষ ধ্বনি",
+   "নাসিক্য ধ্বনি"
+  ],
+  "correct": 1,
+  "explanation": "স্বরধ্বনি উচ্চারণে বাতাস কোথাও বাধা পায় না; ব্যঞ্জনধ্বনিতে বাধা পায়।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 1,
+  "stem": "'বিদ্যালয়' শব্দের সঠিক সন্ধিবিচ্ছেদ কোনটি?",
+  "options": [
+   "বিদ্য + আলয়",
+   "বিদ্যা + আলয়",
+   "বিদ্যা + লয়",
+   "বিদ + আলয়"
+  ],
+  "correct": 1,
+  "explanation": "আ + আ = আ (স্বরসন্ধি): বিদ্যা + আলয় = বিদ্যালয়।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 1,
+  "stem": "'হিমালয়' শব্দের সন্ধিবিচ্ছেদ কোনটি?",
+  "options": [
+   "হিম + আলয়",
+   "হিমা + লয়",
+   "হিম + লয়",
+   "হিমা + আলয়"
+  ],
+  "correct": 0,
+  "explanation": "অ + আ = আ: হিম + আলয় = হিমালয়।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 1,
+  "stem": "'নীরস' শব্দের সঠিক সন্ধিবিচ্ছেদ কোনটি?",
+  "options": [
+   "নীর + স",
+   "নিঃ + রস",
+   "নি + রস",
+   "নির + অস"
+  ],
+  "correct": 1,
+  "explanation": "বিসর্গসন্ধি: নিঃ + রস = নীরস (র-এর আগে ই-কার দীর্ঘ হয়)।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 2,
+  "stem": "'সিংহাসন' কোন সমাস?",
+  "options": [
+   "দ্বন্দ্ব",
+   "দ্বিগু",
+   "মধ্যপদলোপী কর্মধারয়",
+   "বহুব্রীহি"
+  ],
+  "correct": 2,
+  "explanation": "সিংহ-চিহ্নিত আসন = সিংহাসন; মাঝের পদ 'চিহ্নিত' লোপ পেয়েছে।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 2,
+  "stem": "'দশানন' কোন সমাস?",
+  "options": [
+   "দ্বিগু",
+   "বহুব্রীহি",
+   "কর্মধারয়",
+   "তৎপুরুষ"
+  ],
+  "correct": 1,
+  "explanation": "দশ আনন যার (রাবণ) — সমস্তপদ অন্য কোনো ব্যক্তিকে বোঝায়, তাই বহুব্রীহি।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 2,
+  "stem": "'নীলপদ্ম' কোন সমাস?",
+  "options": [
+   "কর্মধারয়",
+   "দ্বন্দ্ব",
+   "অব্যয়ীভাব",
+   "দ্বিগু"
+  ],
+  "correct": 0,
+  "explanation": "নীল যে পদ্ম — বিশেষণ ও বিশেষ্যের সমাস, তাই কর্মধারয়।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 2,
+  "stem": "'ত্রিভুজ' কোন সমাস?",
+  "options": [
+   "দ্বন্দ্ব",
+   "দ্বিগু",
+   "বহুব্রীহি",
+   "তৎপুরুষ"
+  ],
+  "correct": 1,
+  "explanation": "তিন ভুজের সমাহার — সংখ্যাবাচক পূর্বপদ থাকায় দ্বিগু সমাস।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 3,
+  "stem": "বাংলা ভাষায় কারক কয় প্রকার?",
+  "options": [
+   "৪",
+   "৫",
+   "৬",
+   "৭"
+  ],
+  "correct": 2,
+  "explanation": "কারক ৬ প্রকার: কর্তা, কর্ম, করণ, সম্প্রদান, অপাদান ও অধিকরণ।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 3,
+  "stem": "'গাছ থেকে পাতা পড়ে' — 'গাছ থেকে' কোন কারক?",
+  "options": [
+   "করণ",
+   "অপাদান",
+   "অধিকরণ",
+   "কর্ম"
+  ],
+  "correct": 1,
+  "explanation": "যা থেকে কিছু বিচ্যুত বা নির্গত হয় তা অপাদান কারক।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 4,
+  "stem": "'গায়ক' শব্দের প্রকৃতি-প্রত্যয় কোনটি?",
+  "options": [
+   "√গা + অক",
+   "√গৈ + অক",
+   "√গায় + ক",
+   "√গৈ + ণক"
+  ],
+  "correct": 1,
+  "explanation": "√গৈ + অক = গায়ক।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 5,
+  "stem": "যে পদ দ্বারা কোনো কাজ করা বোঝায় তাকে কী বলে?",
+  "options": [
+   "বিশেষ্য",
+   "বিশেষণ",
+   "ক্রিয়া",
+   "অব্যয়"
+  ],
+  "correct": 2,
+  "explanation": "কাজ সম্পাদন বোঝালে তা ক্রিয়াপদ।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 5,
+  "stem": "বাংলা ভাষায় পদ কয় প্রকার?",
+  "options": [
+   "৪",
+   "৫",
+   "৬",
+   "৮"
+  ],
+  "correct": 1,
+  "explanation": "পদ ৫ প্রকার: বিশেষ্য, বিশেষণ, সর্বনাম, অব্যয় ও ক্রিয়া।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 6,
+  "stem": "'অকাল কুষ্মাণ্ড' বাগধারার অর্থ কী?",
+  "options": [
+   "অসময়ের ফল",
+   "অপদার্থ",
+   "অতি চালাক",
+   "ভীতু"
+  ],
+  "correct": 1,
+  "explanation": "অকাল কুষ্মাণ্ড মানে অপদার্থ বা অকেজো ব্যক্তি।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 6,
+  "stem": "'আকাশ কুসুম' বাগধারার অর্থ কী?",
+  "options": [
+   "অসম্ভব কল্পনা",
+   "সুন্দর ফুল",
+   "অনেক উঁচু",
+   "দুর্লভ বস্তু"
+  ],
+  "correct": 0,
+  "explanation": "আকাশ কুসুম অর্থ অসম্ভব কল্পনা।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 6,
+  "stem": "'কাঁঠালের আমসত্ত্ব' বাগধারার অর্থ কী?",
+  "options": [
+   "সুস্বাদু খাবার",
+   "অসম্ভব বস্তু",
+   "মূল্যবান জিনিস",
+   "দুর্লভ ফল"
+  ],
+  "correct": 1,
+  "explanation": "কাঁঠাল থেকে আমসত্ত্ব হয় না — তাই অর্থ অসম্ভব বস্তু।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 7,
+  "stem": "কোন বানানটি শুদ্ধ?",
+  "options": [
+   "মুহূর্ত",
+   "মুহুর্ত",
+   "মূহুর্ত",
+   "মূহূর্ত"
+  ],
+  "correct": 0,
+  "explanation": "শুদ্ধ বানান: মুহূর্ত (মু-তে হ্রস্ব উ-কার, হূ-তে দীর্ঘ ঊ-কার)।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 7,
+  "stem": "কোন বানানটি শুদ্ধ?",
+  "options": [
+   "উজ্জল",
+   "উজ্জ্বল",
+   "উজ্বল",
+   "উজ্জ্যল"
+  ],
+  "correct": 1,
+  "explanation": "শুদ্ধ বানান: উজ্জ্বল।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 8,
+  "stem": "বাংলা সাহিত্যের প্রাচীনতম নিদর্শন কোনটি?",
+  "options": [
+   "শ্রীকৃষ্ণকীর্তন",
+   "চর্যাপদ",
+   "মঙ্গলকাব্য",
+   "বৈষ্ণব পদাবলি"
+  ],
+  "correct": 1,
+  "explanation": "চর্যাপদ বাংলা সাহিত্যের প্রথম ও প্রাচীনতম নিদর্শন।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 8,
+  "stem": "'লালসালু' উপন্যাসের লেখক কে?",
+  "options": [
+   "শওকত ওসমান",
+   "সৈয়দ ওয়ালীউল্লাহ",
+   "আবু ইসহাক",
+   "জহির রায়হান"
+  ],
+  "correct": 1,
+  "explanation": "লালসালু (১৯৪৮) সৈয়দ ওয়ালীউল্লাহর উপন্যাস।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 8,
+  "stem": "'বিদ্রোহী' কবিতাটি কার লেখা?",
+  "options": [
+   "রবীন্দ্রনাথ ঠাকুর",
+   "কাজী নজরুল ইসলাম",
+   "জীবনানন্দ দাশ",
+   "জসীমউদ্দীন"
+  ],
+  "correct": 1,
+  "explanation": "'বিদ্রোহী' কাজী নজরুল ইসলামের বিখ্যাত কবিতা; তিনি বাংলাদেশের জাতীয় কবি।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 8,
+  "stem": "রবীন্দ্রনাথ ঠাকুর কত সালে নোবেল পুরস্কার পান?",
+  "options": [
+   "১৯১১",
+   "১৯১৩",
+   "১৯২১",
+   "১৯৪১"
+  ],
+  "correct": 1,
+  "explanation": "'গীতাঞ্জলি'র ইংরেজি অনুবাদের জন্য ১৯১৩ সালে সাহিত্যে নোবেল পান।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 8,
+  "stem": "'সিরাজউদ্দৌলা' নাটকের রচয়িতা কে?",
+  "options": [
+   "মুনীর চৌধুরী",
+   "সিকান্দার আবু জাফর",
+   "সেলিম আল দীন",
+   "দ্বিজেন্দ্রলাল রায়"
+  ],
+  "correct": 1,
+  "explanation": "পাঠ্য 'সিরাজউদ্দৌলা' নাটকটি সিকান্দার আবু জাফরের লেখা।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 8,
+  "stem": "'মেঘনাদবধ কাব্য' কে রচনা করেন?",
+  "options": [
+   "মাইকেল মধুসূদন দত্ত",
+   "কায়কোবাদ",
+   "হেমচন্দ্র বন্দ্যোপাধ্যায়",
+   "নবীনচন্দ্র সেন"
+  ],
+  "correct": 0,
+  "explanation": "অমিত্রাক্ষর ছন্দে লেখা মহাকাব্যটি মাইকেল মধুসূদন দত্তের।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 8,
+  "stem": "বাংলা গদ্যের জনক বলা হয় কাকে?",
+  "options": [
+   "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+   "ঈশ্বরচন্দ্র বিদ্যাসাগর",
+   "প্যারীচাঁদ মিত্র",
+   "প্রমথ চৌধুরী"
+  ],
+  "correct": 1,
+  "explanation": "বিরামচিহ্নের সার্থক ব্যবহারসহ শিল্পসম্মত গদ্যের জন্য বিদ্যাসাগরকে বাংলা গদ্যের জনক বলা হয়।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 8,
+  "stem": "'বনলতা সেন' কাব্যের কবি কে?",
+  "options": [
+   "সুধীন্দ্রনাথ দত্ত",
+   "বুদ্ধদেব বসু",
+   "জীবনানন্দ দাশ",
+   "শামসুর রাহমান"
+  ],
+  "correct": 2,
+  "explanation": "'বনলতা সেন' জীবনানন্দ দাশের কাব্যগ্রন্থ।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 8,
+  "stem": "'অপরিচিতা' গল্পটি কার লেখা?",
+  "options": [
+   "শরৎচন্দ্র চট্টোপাধ্যায়",
+   "রবীন্দ্রনাথ ঠাকুর",
+   "বিভূতিভূষণ বন্দ্যোপাধ্যায়",
+   "মানিক বন্দ্যোপাধ্যায়"
+  ],
+  "correct": 1,
+  "explanation": "'অপরিচিতা' রবীন্দ্রনাথ ঠাকুরের ছোটগল্প, প্রথম প্রকাশ 'সবুজপত্র' পত্রিকায়।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 9,
+  "stem": "'যা কষ্টে লাভ করা যায়' — এক কথায় কী?",
+  "options": [
+   "দুর্লভ",
+   "কষ্টসাধ্য",
+   "দুর্লঙ্ঘ্য",
+   "সুলভ"
+  ],
+  "correct": 1,
+  "explanation": "যা কষ্টে সাধন করা যায় = কষ্টসাধ্য।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 9,
+  "stem": "'যা পূর্বে ছিল এখন নেই' — এক কথায় কী?",
+  "options": [
+   "অতীত",
+   "ভূতপূর্ব",
+   "প্রাক্তন",
+   "পুরাতন"
+  ],
+  "correct": 1,
+  "explanation": "যা পূর্বে ছিল এখন নেই = ভূতপূর্ব।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 10,
+  "stem": "'আকাশ' শব্দের সমার্থক কোনটি?",
+  "options": [
+   "অনিল",
+   "অম্বর",
+   "অনল",
+   "অর্ণব"
+  ],
+  "correct": 1,
+  "explanation": "অম্বর অর্থ আকাশ; অনিল = বাতাস, অনল = আগুন, অর্ণব = সমুদ্র।"
+ },
+ {
+  "subject": "ban",
+  "chapter": 10,
+  "stem": "'উদার' শব্দের বিপরীত শব্দ কোনটি?",
+  "options": [
+   "কৃপণ",
+   "অনুদার",
+   "সংকীর্ণ",
+   "নীচ"
+  ],
+  "correct": 1,
+  "explanation": "উদার — অনুদার।"
+ },
+ {
+  "subject": "eng",
+  "chapter": 0,
+  "stem": "Water ___ at 100°C.",
+  "options": [
+   "boil",
+   "boils",
+   "is boiling",
+   "boiled"
+  ],
+  "correct": 1,
+  "explanation": "Universal truths take the simple present tense: 'Water boils at 100°C.'"
+ },
+ {
+  "subject": "eng",
+  "chapter": 0,
+  "stem": "He has been reading ___ morning.",
+  "options": [
+   "for",
+   "from",
+   "since",
+   "by"
+  ],
+  "correct": 2,
+  "explanation": "'Since' is used with a point of time (morning); 'for' is used with a period of time."
+ },
+ {
+  "subject": "eng",
+  "chapter": 0,
+  "stem": "If I ___ a bird, I would fly.",
+  "options": [
+   "am",
+   "was",
+   "were",
+   "be"
+  ],
+  "correct": 2,
+  "explanation": "Unreal present conditions use 'were' for all subjects (subjunctive)."
+ },
+ {
+  "subject": "eng",
+  "chapter": 0,
+  "stem": "I wish I ___ a car.",
+  "options": [
+   "have",
+   "had",
+   "has",
+   "having"
+  ],
+  "correct": 1,
+  "explanation": "After 'wish' for present unreal situations, use the past form: 'I wish I had…'"
+ },
+ {
+  "subject": "eng",
+  "chapter": 1,
+  "stem": "Passive form of 'He writes a letter' is —",
+  "options": [
+   "A letter was written by him",
+   "A letter is written by him",
+   "A letter is being written by him",
+   "A letter has been written by him"
+  ],
+  "correct": 1,
+  "explanation": "Simple present active → am/is/are + past participle in passive."
+ },
+ {
+  "subject": "eng",
+  "chapter": 1,
+  "stem": "Passive form of 'Who did this?' is —",
+  "options": [
+   "By whom was this done?",
+   "Who was this done?",
+   "By whom this was done?",
+   "Who is done this?"
+  ],
+  "correct": 0,
+  "explanation": "'Who' becomes 'By whom' and the verb follows the past passive pattern 'was + done'."
+ },
+ {
+  "subject": "eng",
+  "chapter": 2,
+  "stem": "He said, 'I am ill.' — Indirect:",
+  "options": [
+   "He said that he is ill.",
+   "He said that he was ill.",
+   "He said that I was ill.",
+   "He told that he was ill."
+  ],
+  "correct": 1,
+  "explanation": "Reporting verb in past → present tense changes to past; 'I' changes to 'he'."
+ },
+ {
+  "subject": "eng",
+  "chapter": 2,
+  "stem": "She said to me, 'Please help me.' — Indirect:",
+  "options": [
+   "She told me to help her.",
+   "She requested me to help her.",
+   "She said me to help her.",
+   "She asked that I help her please."
+  ],
+  "correct": 1,
+  "explanation": "'Please' in imperative indicates a request → 'requested + object + to + verb'."
+ },
+ {
+  "subject": "eng",
+  "chapter": 3,
+  "stem": "He is ___ honest man.",
+  "options": [
+   "a",
+   "an",
+   "the",
+   "no article"
+  ],
+  "correct": 1,
+  "explanation": "'Honest' begins with a vowel sound (silent h), so use 'an'."
+ },
+ {
+  "subject": "eng",
+  "chapter": 3,
+  "stem": "___ Padma is a big river.",
+  "options": [
+   "A",
+   "An",
+   "The",
+   "No article"
+  ],
+  "correct": 2,
+  "explanation": "Names of rivers take the definite article 'the'."
+ },
+ {
+  "subject": "eng",
+  "chapter": 4,
+  "stem": "He is good ___ English.",
+  "options": [
+   "in",
+   "at",
+   "on",
+   "with"
+  ],
+  "correct": 1,
+  "explanation": "'Good at' is the correct collocation for skills."
+ },
+ {
+  "subject": "eng",
+  "chapter": 4,
+  "stem": "The book is ___ the table.",
+  "options": [
+   "on",
+   "in",
+   "at",
+   "into"
+  ],
+  "correct": 0,
+  "explanation": "'On' shows position on a surface."
+ },
+ {
+  "subject": "eng",
+  "chapter": 4,
+  "stem": "He died ___ cholera.",
+  "options": [
+   "from",
+   "by",
+   "of",
+   "with"
+  ],
+  "correct": 2,
+  "explanation": "'Die of' is used for diseases; 'die from' for wounds or causes like overwork."
+ },
+ {
+  "subject": "eng",
+  "chapter": 5,
+  "stem": "'As soon as he came, I left.' — Negative form:",
+  "options": [
+   "No sooner had he come than I left.",
+   "No sooner he came than I left.",
+   "Hardly he came when I left.",
+   "No sooner had he come when I left."
+  ],
+  "correct": 0,
+  "explanation": "Pattern: No sooner + had + subject + V3 + than…"
+ },
+ {
+  "subject": "eng",
+  "chapter": 5,
+  "stem": "'He is too weak to walk.' — Complex form:",
+  "options": [
+   "He is so weak that he cannot walk.",
+   "He is very weak and cannot walk.",
+   "He is so weak to walk.",
+   "Being weak he cannot walk."
+  ],
+  "correct": 0,
+  "explanation": "too…to → so…that + cannot/could not."
+ },
+ {
+  "subject": "eng",
+  "chapter": 6,
+  "stem": "Synonym of 'abundant' is —",
+  "options": [
+   "scarce",
+   "plentiful",
+   "rare",
+   "small"
+  ],
+  "correct": 1,
+  "explanation": "Abundant = existing in large quantities; plentiful."
+ },
+ {
+  "subject": "eng",
+  "chapter": 6,
+  "stem": "Antonym of 'ancient' is —",
+  "options": [
+   "old",
+   "modern",
+   "antique",
+   "historic"
+  ],
+  "correct": 1,
+  "explanation": "Ancient means very old; its opposite is modern."
+ },
+ {
+  "subject": "eng",
+  "chapter": 6,
+  "stem": "Synonym of 'brave' is —",
+  "options": [
+   "coward",
+   "timid",
+   "courageous",
+   "weak"
+  ],
+  "correct": 2,
+  "explanation": "Brave = courageous."
+ },
+ {
+  "subject": "eng",
+  "chapter": 7,
+  "stem": "She can swim, ___?",
+  "options": [
+   "can she",
+   "can't she",
+   "does she",
+   "doesn't she"
+  ],
+  "correct": 1,
+  "explanation": "Positive statement → negative tag with the same auxiliary: can't she?"
+ },
+ {
+  "subject": "eng",
+  "chapter": 7,
+  "stem": "Let's go for a walk, ___?",
+  "options": [
+   "will we",
+   "shall we",
+   "don't we",
+   "won't you"
+  ],
+  "correct": 1,
+  "explanation": "'Let's…' always takes the tag 'shall we?'"
+ },
+ {
+  "subject": "eng",
+  "chapter": 8,
+  "stem": "Which spelling is correct?",
+  "options": [
+   "Accomodation",
+   "Accommodation",
+   "Acommodation",
+   "Accommodasion"
+  ],
+  "correct": 1,
+  "explanation": "Accommodation has double 'c' and double 'm'."
+ },
+ {
+  "subject": "eng",
+  "chapter": 8,
+  "stem": "Which spelling is correct?",
+  "options": [
+   "Neccessary",
+   "Necessary",
+   "Necesary",
+   "Neccesary"
+  ],
+  "correct": 1,
+  "explanation": "One 'c', double 's': necessary."
+ },
+ {
+  "subject": "eng",
+  "chapter": 9,
+  "stem": "You ___ respect your parents.",
+  "options": [
+   "should",
+   "would",
+   "might",
+   "could"
+  ],
+  "correct": 0,
+  "explanation": "'Should' expresses duty or moral obligation."
+ },
+ {
+  "subject": "eng",
+  "chapter": 9,
+  "stem": "If it rains, we ___ stay home.",
+  "options": [
+   "would",
+   "will",
+   "had",
+   "were"
+  ],
+  "correct": 1,
+  "explanation": "First conditional: If + present simple, will + base verb."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 0,
+  "stem": "What is the SI unit of luminous intensity?",
+  "options": [
+   "Lux",
+   "Lumen",
+   "Candela",
+   "Watt"
+  ],
+  "correct": 2,
+  "explanation": "Candela (cd) is one of the 7 SI base units and measures luminous intensity."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 0,
+  "stem": "Which of the following is a derived quantity?",
+  "options": [
+   "Length",
+   "Mass",
+   "Time",
+   "Velocity"
+  ],
+  "correct": 3,
+  "explanation": "Velocity = displacement/time, so it is derived from base quantities."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 0,
+  "stem": "The dimension of force is —",
+  "options": [
+   "MLT⁻¹",
+   "MLT⁻²",
+   "ML²T⁻²",
+   "ML⁻¹T⁻²"
+  ],
+  "correct": 1,
+  "explanation": "F = ma → M × LT⁻² = MLT⁻²."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 1,
+  "stem": "The slope of a velocity–time graph gives —",
+  "options": [
+   "Displacement",
+   "Speed",
+   "Acceleration",
+   "Momentum"
+  ],
+  "correct": 2,
+  "explanation": "Slope = Δv/Δt, which is acceleration."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 1,
+  "stem": "A body starts from rest with acceleration 2 m/s². Distance covered in 5 s?",
+  "options": [
+   "10 m",
+   "20 m",
+   "25 m",
+   "50 m"
+  ],
+  "correct": 2,
+  "explanation": "s = ut + ½at² = 0 + ½ × 2 × 25 = 25 m."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 1,
+  "stem": "The area under a velocity–time graph represents —",
+  "options": [
+   "Acceleration",
+   "Distance/Displacement",
+   "Force",
+   "Speed"
+  ],
+  "correct": 1,
+  "explanation": "Area = velocity × time = displacement."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 2,
+  "stem": "Newton's first law of motion defines —",
+  "options": [
+   "Force and inertia",
+   "Momentum",
+   "Acceleration",
+   "Action–reaction"
+  ],
+  "correct": 0,
+  "explanation": "The first law describes inertia and gives a qualitative definition of force."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 2,
+  "stem": "A 5 kg mass accelerates at 2 m/s². The force acting on it is —",
+  "options": [
+   "2.5 N",
+   "7 N",
+   "10 N",
+   "25 N"
+  ],
+  "correct": 2,
+  "explanation": "F = ma = 5 × 2 = 10 N."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 2,
+  "stem": "The SI unit of momentum is —",
+  "options": [
+   "kg m s⁻¹",
+   "kg m s⁻²",
+   "N m",
+   "J s"
+  ],
+  "correct": 0,
+  "explanation": "p = mv → kg × m/s."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 3,
+  "stem": "1 kWh equals —",
+  "options": [
+   "3.6 × 10³ J",
+   "3.6 × 10⁵ J",
+   "3.6 × 10⁶ J",
+   "1000 J"
+  ],
+  "correct": 2,
+  "explanation": "1 kWh = 1000 W × 3600 s = 3.6 × 10⁶ J."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 3,
+  "stem": "Kinetic energy of a 2 kg body moving at 3 m/s is —",
+  "options": [
+   "6 J",
+   "9 J",
+   "12 J",
+   "18 J"
+  ],
+  "correct": 1,
+  "explanation": "KE = ½mv² = ½ × 2 × 9 = 9 J."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 3,
+  "stem": "1 watt is equal to —",
+  "options": [
+   "1 J s",
+   "1 J/s",
+   "1 N/s",
+   "1 N m s"
+  ],
+  "correct": 1,
+  "explanation": "Power = work/time, so 1 W = 1 J/s."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 4,
+  "stem": "Pressure at depth h in a liquid of density ρ is —",
+  "options": [
+   "hρ/g",
+   "hρg",
+   "ρg/h",
+   "hg/ρ"
+  ],
+  "correct": 1,
+  "explanation": "P = hρg."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 4,
+  "stem": "The SI unit of pressure is —",
+  "options": [
+   "Newton",
+   "Pascal",
+   "Joule",
+   "Bar"
+  ],
+  "correct": 1,
+  "explanation": "1 Pa = 1 N/m²."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 4,
+  "stem": "Density of pure water at 4 °C is —",
+  "options": [
+   "100 kg/m³",
+   "1000 kg/m³",
+   "10 kg/m³",
+   "1 kg/m³"
+  ],
+  "correct": 1,
+  "explanation": "Water has maximum density 1000 kg/m³ at 4 °C."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 5,
+  "stem": "Water shows anomalous expansion between —",
+  "options": [
+   "0 °C and 4 °C",
+   "4 °C and 10 °C",
+   "−4 °C and 0 °C",
+   "10 °C and 100 °C"
+  ],
+  "correct": 0,
+  "explanation": "From 0 °C to 4 °C water contracts on heating instead of expanding."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 5,
+  "stem": "Specific heat capacity of water is —",
+  "options": [
+   "420 J kg⁻¹ K⁻¹",
+   "4200 J kg⁻¹ K⁻¹",
+   "2100 J kg⁻¹ K⁻¹",
+   "336000 J kg⁻¹ K⁻¹"
+  ],
+  "correct": 1,
+  "explanation": "Water's specific heat is about 4200 J kg⁻¹ K⁻¹ — very high."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 5,
+  "stem": "Boiling point of water on the Kelvin scale is —",
+  "options": [
+   "100 K",
+   "273 K",
+   "373 K",
+   "212 K"
+  ],
+  "correct": 2,
+  "explanation": "K = °C + 273 → 100 + 273 = 373 K."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 6,
+  "stem": "The audible range of the human ear is —",
+  "options": [
+   "2 Hz – 2000 Hz",
+   "20 Hz – 20,000 Hz",
+   "200 Hz – 200,000 Hz",
+   "20 kHz – 200 kHz"
+  ],
+  "correct": 1,
+  "explanation": "Below 20 Hz is infrasonic; above 20,000 Hz is ultrasonic."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 6,
+  "stem": "A sound wave has frequency 500 Hz and wavelength 0.66 m. Its speed is —",
+  "options": [
+   "330 m/s",
+   "300 m/s",
+   "500 m/s",
+   "166 m/s"
+  ],
+  "correct": 0,
+  "explanation": "v = fλ = 500 × 0.66 = 330 m/s."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 6,
+  "stem": "Sound cannot travel through —",
+  "options": [
+   "Water",
+   "Iron",
+   "Air",
+   "Vacuum"
+  ],
+  "correct": 3,
+  "explanation": "Sound is a mechanical wave and needs a medium."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 7,
+  "stem": "Relation between focal length (f) and radius of curvature (r) of a spherical mirror —",
+  "options": [
+   "f = 2r",
+   "f = r/2",
+   "f = r",
+   "f = r²"
+  ],
+  "correct": 1,
+  "explanation": "For spherical mirrors f = r/2."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 7,
+  "stem": "Which mirror is used as a rear-view mirror in vehicles?",
+  "options": [
+   "Plane",
+   "Concave",
+   "Convex",
+   "Parabolic"
+  ],
+  "correct": 2,
+  "explanation": "A convex mirror gives an erect, diminished image with a wide field of view."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 7,
+  "stem": "The image formed by a plane mirror is —",
+  "options": [
+   "Real and inverted",
+   "Virtual and erect",
+   "Real and erect",
+   "Virtual and inverted"
+  ],
+  "correct": 1,
+  "explanation": "Plane mirrors form virtual, erect, same-size images."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 8,
+  "stem": "Myopia (short-sightedness) is corrected using —",
+  "options": [
+   "Convex lens",
+   "Concave lens",
+   "Cylindrical lens",
+   "Bifocal lens"
+  ],
+  "correct": 1,
+  "explanation": "A concave (diverging) lens moves the image back onto the retina."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 8,
+  "stem": "Power of a lens with focal length 0.5 m is —",
+  "options": [
+   "0.5 D",
+   "2 D",
+   "5 D",
+   "20 D"
+  ],
+  "correct": 1,
+  "explanation": "P = 1/f (in metres) = 1/0.5 = 2 D."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 8,
+  "stem": "Approximate refractive index of water is —",
+  "options": [
+   "1.0",
+   "1.33",
+   "1.5",
+   "2.4"
+  ],
+  "correct": 1,
+  "explanation": "Water ≈ 1.33; glass ≈ 1.5; diamond ≈ 2.42."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 9,
+  "stem": "The SI unit of electric charge is —",
+  "options": [
+   "Ampere",
+   "Volt",
+   "Coulomb",
+   "Ohm"
+  ],
+  "correct": 2,
+  "explanation": "1 C = 1 A × 1 s."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 9,
+  "stem": "Two like charges —",
+  "options": [
+   "Attract",
+   "Repel",
+   "Neither attract nor repel",
+   "Neutralize"
+  ],
+  "correct": 1,
+  "explanation": "Like charges repel, unlike charges attract."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 10,
+  "stem": "A 12 V battery is connected across a 4 Ω resistor. Current?",
+  "options": [
+   "0.33 A",
+   "3 A",
+   "16 A",
+   "48 A"
+  ],
+  "correct": 1,
+  "explanation": "I = V/R = 12/4 = 3 A."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 10,
+  "stem": "Equivalent resistance of 2 Ω and 3 Ω in series —",
+  "options": [
+   "1.2 Ω",
+   "5 Ω",
+   "6 Ω",
+   "1 Ω"
+  ],
+  "correct": 1,
+  "explanation": "Series: R = R₁ + R₂ = 5 Ω."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 10,
+  "stem": "Equivalent resistance of two 6 Ω resistors in parallel —",
+  "options": [
+   "12 Ω",
+   "6 Ω",
+   "3 Ω",
+   "2 Ω"
+  ],
+  "correct": 2,
+  "explanation": "1/R = 1/6 + 1/6 → R = 3 Ω."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 11,
+  "stem": "An electric motor converts —",
+  "options": [
+   "Mechanical to electrical energy",
+   "Electrical to mechanical energy",
+   "Heat to electrical energy",
+   "Chemical to electrical energy"
+  ],
+  "correct": 1,
+  "explanation": "A generator does the reverse (mechanical → electrical)."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 11,
+  "stem": "Electromagnetic induction was discovered by —",
+  "options": [
+   "Oersted",
+   "Faraday",
+   "Ampere",
+   "Maxwell"
+  ],
+  "correct": 1,
+  "explanation": "Michael Faraday discovered electromagnetic induction in 1831."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 11,
+  "stem": "A transformer works on —",
+  "options": [
+   "DC only",
+   "AC only",
+   "Both AC and DC",
+   "Neither"
+  ],
+  "correct": 1,
+  "explanation": "It needs a changing magnetic flux, which only AC provides."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 12,
+  "stem": "Which radiation is NOT deflected by a magnetic field?",
+  "options": [
+   "Alpha",
+   "Beta",
+   "Gamma",
+   "Cathode rays"
+  ],
+  "correct": 2,
+  "explanation": "Gamma rays are electromagnetic waves with no charge."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 12,
+  "stem": "A diode allows current to flow —",
+  "options": [
+   "In both directions",
+   "In one direction only",
+   "Only at high voltage",
+   "Only in AC"
+  ],
+  "correct": 1,
+  "explanation": "A p-n junction diode conducts in forward bias only."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 13,
+  "stem": "X-rays were discovered by —",
+  "options": [
+   "Becquerel",
+   "Röntgen",
+   "Marie Curie",
+   "Rutherford"
+  ],
+  "correct": 1,
+  "explanation": "Wilhelm Röntgen discovered X-rays in 1895."
+ },
+ {
+  "subject": "ssc_phy",
+  "chapter": 13,
+  "stem": "ECG records the —",
+  "options": [
+   "Brain's electrical activity",
+   "Heart's electrical activity",
+   "Lung capacity",
+   "Blood sugar"
+  ],
+  "correct": 1,
+  "explanation": "Electrocardiogram records the heart's electrical signals."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 0,
+  "stem": "Who is called the father of modern chemistry?",
+  "options": [
+   "Dalton",
+   "Lavoisier",
+   "Boyle",
+   "Jabir ibn Hayyan"
+  ],
+  "correct": 1,
+  "explanation": "Antoine Lavoisier established the law of conservation of mass and modern chemical nomenclature."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 1,
+  "stem": "Which substance sublimes on heating?",
+  "options": [
+   "Salt",
+   "Sugar",
+   "Naphthalene",
+   "Sand"
+  ],
+  "correct": 2,
+  "explanation": "Naphthalene and camphor change directly from solid to vapour."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 1,
+  "stem": "Diffusion is fastest in —",
+  "options": [
+   "Solids",
+   "Liquids",
+   "Gases",
+   "Same in all"
+  ],
+  "correct": 2,
+  "explanation": "Gas particles move freely with large spaces between them."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 2,
+  "stem": "Atomic number of an element equals the number of —",
+  "options": [
+   "Neutrons",
+   "Protons",
+   "Nucleons",
+   "Electrons + neutrons"
+  ],
+  "correct": 1,
+  "explanation": "Atomic number (Z) = number of protons."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 2,
+  "stem": "An atom has 11 protons and 12 neutrons. Its mass number is —",
+  "options": [
+   "11",
+   "12",
+   "23",
+   "1"
+  ],
+  "correct": 2,
+  "explanation": "Mass number = protons + neutrons = 23 (sodium)."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 2,
+  "stem": "Isotopes have the same number of —",
+  "options": [
+   "Neutrons",
+   "Protons",
+   "Nucleons",
+   "Mass number"
+  ],
+  "correct": 1,
+  "explanation": "Isotopes: same proton number, different neutron number."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 2,
+  "stem": "Maximum number of electrons in the third shell (n = 3) is —",
+  "options": [
+   "8",
+   "18",
+   "32",
+   "2"
+  ],
+  "correct": 1,
+  "explanation": "Max = 2n² = 2 × 9 = 18."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 3,
+  "stem": "The modern periodic law is based on —",
+  "options": [
+   "Atomic mass",
+   "Atomic number",
+   "Number of neutrons",
+   "Density"
+  ],
+  "correct": 1,
+  "explanation": "Properties are periodic functions of atomic number (Moseley)."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 3,
+  "stem": "How many periods are there in the modern periodic table?",
+  "options": [
+   "7",
+   "8",
+   "18",
+   "9"
+  ],
+  "correct": 0,
+  "explanation": "7 periods (rows) and 18 groups (columns)."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 3,
+  "stem": "Halogens belong to group —",
+  "options": [
+   "1",
+   "2",
+   "17",
+   "18"
+  ],
+  "correct": 2,
+  "explanation": "F, Cl, Br, I, At are in group 17."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 4,
+  "stem": "NaCl is formed by which type of bond?",
+  "options": [
+   "Covalent",
+   "Ionic",
+   "Metallic",
+   "Hydrogen"
+  ],
+  "correct": 1,
+  "explanation": "Na transfers an electron to Cl, forming Na⁺ and Cl⁻ ions."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 4,
+  "stem": "How many covalent bonds are present between the two atoms in N₂?",
+  "options": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "correct": 2,
+  "explanation": "N≡N — a triple bond."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 5,
+  "stem": "Avogadro's number is —",
+  "options": [
+   "6.022 × 10²³",
+   "6.022 × 10²²",
+   "3.0 × 10⁸",
+   "1.6 × 10⁻¹⁹"
+  ],
+  "correct": 0,
+  "explanation": "One mole contains 6.022 × 10²³ particles."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 5,
+  "stem": "Molar mass of water (H₂O) is —",
+  "options": [
+   "16 g/mol",
+   "17 g/mol",
+   "18 g/mol",
+   "20 g/mol"
+  ],
+  "correct": 2,
+  "explanation": "2(1) + 16 = 18 g/mol."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 5,
+  "stem": "Volume of 1 mole of any gas at STP is —",
+  "options": [
+   "11.2 L",
+   "22.4 L",
+   "24 L",
+   "1 L"
+  ],
+  "correct": 1,
+  "explanation": "At STP (0 °C, 1 atm) one mole of gas occupies 22.4 L."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 5,
+  "stem": "How many moles are in 44 g of CO₂?",
+  "options": [
+   "0.5",
+   "1",
+   "2",
+   "44"
+  ],
+  "correct": 1,
+  "explanation": "Molar mass of CO₂ = 12 + 32 = 44 g/mol, so 44 g = 1 mol."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 6,
+  "stem": "Oxidation means —",
+  "options": [
+   "Gain of electrons",
+   "Loss of electrons",
+   "Gain of hydrogen",
+   "Loss of oxygen"
+  ],
+  "correct": 1,
+  "explanation": "OIL RIG: Oxidation Is Loss, Reduction Is Gain (of electrons)."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 6,
+  "stem": "Rusting of iron requires —",
+  "options": [
+   "Oxygen only",
+   "Water only",
+   "Both oxygen and water",
+   "Carbon dioxide"
+  ],
+  "correct": 2,
+  "explanation": "Iron rusts in the presence of both moisture and oxygen."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 7,
+  "stem": "A reaction that releases heat is called —",
+  "options": [
+   "Endothermic",
+   "Exothermic",
+   "Reversible",
+   "Neutralization"
+  ],
+  "correct": 1,
+  "explanation": "Exothermic reactions release heat (ΔH negative)."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 8,
+  "stem": "pH of pure water at 25 °C is —",
+  "options": [
+   "0",
+   "5",
+   "7",
+   "14"
+  ],
+  "correct": 2,
+  "explanation": "Pure water is neutral: pH 7."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 8,
+  "stem": "An acid turns blue litmus —",
+  "options": [
+   "Red",
+   "Blue",
+   "Green",
+   "Colourless"
+  ],
+  "correct": 0,
+  "explanation": "Acids turn blue litmus red; bases turn red litmus blue."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 8,
+  "stem": "Acid + base produces —",
+  "options": [
+   "Salt + water",
+   "Salt + hydrogen",
+   "Water only",
+   "Oxide"
+  ],
+  "correct": 0,
+  "explanation": "This is a neutralization reaction."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 9,
+  "stem": "The most abundant metal in the Earth's crust is —",
+  "options": [
+   "Iron",
+   "Aluminium",
+   "Copper",
+   "Calcium"
+  ],
+  "correct": 1,
+  "explanation": "Aluminium makes up about 8% of the crust."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 9,
+  "stem": "Hematite is an ore of —",
+  "options": [
+   "Copper",
+   "Aluminium",
+   "Iron",
+   "Zinc"
+  ],
+  "correct": 2,
+  "explanation": "Hematite is Fe₂O₃."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 10,
+  "stem": "The main component of natural gas in Bangladesh is —",
+  "options": [
+   "Ethane",
+   "Propane",
+   "Methane",
+   "Butane"
+  ],
+  "correct": 2,
+  "explanation": "Bangladesh's natural gas is about 95–99% methane."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 11,
+  "stem": "Baking soda is chemically —",
+  "options": [
+   "Na₂CO₃",
+   "NaHCO₃",
+   "NaCl",
+   "NaOH"
+  ],
+  "correct": 1,
+  "explanation": "Sodium bicarbonate (NaHCO₃)."
+ },
+ {
+  "subject": "ssc_che",
+  "chapter": 11,
+  "stem": "Soap is produced by a process called —",
+  "options": [
+   "Esterification",
+   "Saponification",
+   "Fermentation",
+   "Polymerization"
+  ],
+  "correct": 1,
+  "explanation": "Fats/oils react with NaOH or KOH to form soap."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 0,
+  "stem": "Binomial nomenclature was introduced by —",
+  "options": [
+   "Darwin",
+   "Carolus Linnaeus",
+   "Mendel",
+   "Aristotle"
+  ],
+  "correct": 1,
+  "explanation": "Linnaeus introduced two-part scientific names (genus + species)."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 0,
+  "stem": "Scientific name of humans is —",
+  "options": [
+   "Homo erectus",
+   "Homo sapiens",
+   "Pan troglodytes",
+   "Homo habilis"
+  ],
+  "correct": 1,
+  "explanation": "Modern humans: Homo sapiens."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 0,
+  "stem": "Who is called the father of biology?",
+  "options": [
+   "Aristotle",
+   "Darwin",
+   "Theophrastus",
+   "Linnaeus"
+  ],
+  "correct": 0,
+  "explanation": "Aristotle is called the father of biology (and zoology)."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 1,
+  "stem": "The powerhouse of the cell is —",
+  "options": [
+   "Ribosome",
+   "Golgi body",
+   "Mitochondria",
+   "Nucleus"
+  ],
+  "correct": 2,
+  "explanation": "Mitochondria produce ATP through cellular respiration."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 1,
+  "stem": "Site of protein synthesis in a cell is —",
+  "options": [
+   "Lysosome",
+   "Ribosome",
+   "Vacuole",
+   "Centrosome"
+  ],
+  "correct": 1,
+  "explanation": "Ribosomes translate mRNA into proteins."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 1,
+  "stem": "Plant cell wall is mainly made of —",
+  "options": [
+   "Chitin",
+   "Cellulose",
+   "Protein",
+   "Lipid"
+  ],
+  "correct": 1,
+  "explanation": "Plant cell walls are made of cellulose."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 2,
+  "stem": "Mitosis produces —",
+  "options": [
+   "4 different cells",
+   "2 identical daughter cells",
+   "2 haploid cells",
+   "4 haploid cells"
+  ],
+  "correct": 1,
+  "explanation": "Mitosis keeps the chromosome number the same."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 2,
+  "stem": "Number of chromosomes in a human somatic cell is —",
+  "options": [
+   "23",
+   "44",
+   "46",
+   "48"
+  ],
+  "correct": 2,
+  "explanation": "23 pairs = 46 chromosomes."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 2,
+  "stem": "Meiosis occurs in —",
+  "options": [
+   "Somatic cells",
+   "Reproductive (germ) cells",
+   "Skin cells",
+   "Root tip cells"
+  ],
+  "correct": 1,
+  "explanation": "Meiosis forms gametes and halves the chromosome number."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 3,
+  "stem": "Photosynthesis takes place in the —",
+  "options": [
+   "Mitochondria",
+   "Chloroplast",
+   "Ribosome",
+   "Nucleus"
+  ],
+  "correct": 1,
+  "explanation": "Chloroplasts contain chlorophyll that absorbs light."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 3,
+  "stem": "Energy currency of the cell is —",
+  "options": [
+   "DNA",
+   "ATP",
+   "RNA",
+   "Glucose"
+  ],
+  "correct": 1,
+  "explanation": "ATP stores and transfers energy within cells."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 3,
+  "stem": "Gas released during photosynthesis is —",
+  "options": [
+   "CO₂",
+   "N₂",
+   "O₂",
+   "H₂"
+  ],
+  "correct": 2,
+  "explanation": "Oxygen comes from splitting water molecules."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 4,
+  "stem": "Deficiency of vitamin C causes —",
+  "options": [
+   "Rickets",
+   "Scurvy",
+   "Night blindness",
+   "Beriberi"
+  ],
+  "correct": 1,
+  "explanation": "Scurvy causes bleeding gums; vitamin D deficiency causes rickets."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 4,
+  "stem": "Iodine deficiency causes —",
+  "options": [
+   "Anaemia",
+   "Goitre",
+   "Scurvy",
+   "Kwashiorkor"
+  ],
+  "correct": 1,
+  "explanation": "Iodine is needed for thyroid hormone; lack causes goitre."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 4,
+  "stem": "Protein digestion starts in the —",
+  "options": [
+   "Mouth",
+   "Stomach",
+   "Small intestine",
+   "Large intestine"
+  ],
+  "correct": 1,
+  "explanation": "Pepsin in the stomach begins protein digestion."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 5,
+  "stem": "Normal blood pressure of an adult is about —",
+  "options": [
+   "80/120 mmHg",
+   "120/80 mmHg",
+   "140/100 mmHg",
+   "100/60 mmHg"
+  ],
+  "correct": 1,
+  "explanation": "Systolic 120 / diastolic 80 mmHg."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 5,
+  "stem": "Lifespan of red blood cells is about —",
+  "options": [
+   "10 days",
+   "60 days",
+   "120 days",
+   "1 year"
+  ],
+  "correct": 2,
+  "explanation": "RBCs live about 120 days."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 5,
+  "stem": "Water is transported in plants through —",
+  "options": [
+   "Phloem",
+   "Xylem",
+   "Cambium",
+   "Cortex"
+  ],
+  "correct": 1,
+  "explanation": "Xylem carries water and minerals; phloem carries food."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 5,
+  "stem": "Universal donor blood group is —",
+  "options": [
+   "A",
+   "B",
+   "AB",
+   "O"
+  ],
+  "correct": 3,
+  "explanation": "O negative lacks A, B and Rh antigens."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 6,
+  "stem": "Gas exchange in human lungs takes place in the —",
+  "options": [
+   "Trachea",
+   "Bronchi",
+   "Alveoli",
+   "Larynx"
+  ],
+  "correct": 2,
+  "explanation": "Alveoli are thin-walled air sacs surrounded by capillaries."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 7,
+  "stem": "The structural and functional unit of the kidney is —",
+  "options": [
+   "Neuron",
+   "Nephron",
+   "Alveolus",
+   "Villus"
+  ],
+  "correct": 1,
+  "explanation": "Each kidney has about a million nephrons."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 8,
+  "stem": "Number of bones in an adult human body —",
+  "options": [
+   "206",
+   "208",
+   "300",
+   "212"
+  ],
+  "correct": 0,
+  "explanation": "Adults have 206 bones; newborns have around 300."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 9,
+  "stem": "Insulin is secreted by the —",
+  "options": [
+   "Liver",
+   "Islets of Langerhans (pancreas)",
+   "Thyroid",
+   "Adrenal gland"
+  ],
+  "correct": 1,
+  "explanation": "Beta cells of the islets of Langerhans secrete insulin."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 9,
+  "stem": "The largest part of the human brain is —",
+  "options": [
+   "Cerebellum",
+   "Medulla",
+   "Cerebrum",
+   "Pons"
+  ],
+  "correct": 2,
+  "explanation": "The cerebrum controls thinking, memory and voluntary actions."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 10,
+  "stem": "Pollination by wind is called —",
+  "options": [
+   "Entomophily",
+   "Anemophily",
+   "Hydrophily",
+   "Zoophily"
+  ],
+  "correct": 1,
+  "explanation": "Anemo = wind; entomo = insects; hydro = water."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 11,
+  "stem": "The father of genetics is —",
+  "options": [
+   "Darwin",
+   "Gregor Mendel",
+   "Watson",
+   "Lamarck"
+  ],
+  "correct": 1,
+  "explanation": "Mendel's pea experiments founded genetics."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 11,
+  "stem": "The double-helix model of DNA was proposed by —",
+  "options": [
+   "Mendel and Morgan",
+   "Watson and Crick",
+   "Darwin and Wallace",
+   "Schleiden and Schwann"
+  ],
+  "correct": 1,
+  "explanation": "Watson and Crick proposed it in 1953."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 11,
+  "stem": "The sex of a child is determined by the —",
+  "options": [
+   "Mother's X chromosome",
+   "Father's chromosome (X or Y)",
+   "Mother's Y chromosome",
+   "Both parents equally"
+  ],
+  "correct": 1,
+  "explanation": "Mothers give only X; fathers give X (girl) or Y (boy)."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 13,
+  "stem": "Restriction enzymes are used in biotechnology to —",
+  "options": [
+   "Join DNA",
+   "Cut DNA at specific sites",
+   "Copy RNA",
+   "Digest proteins"
+  ],
+  "correct": 1,
+  "explanation": "Restriction enzymes are 'molecular scissors'."
+ },
+ {
+  "subject": "ssc_bio",
+  "chapter": 13,
+  "stem": "Human insulin is now produced commercially using —",
+  "options": [
+   "Yeast fermentation only",
+   "Genetically modified bacteria",
+   "Cow pancreas only",
+   "Plant extracts"
+  ],
+  "correct": 1,
+  "explanation": "The human insulin gene is inserted into bacteria like E. coli."
+ },
+ {
+  "subject": "ssc_hmath",
+  "chapter": 0,
+  "stem": "If set A has 3 elements, how many subsets does it have?",
+  "options": [
+   "3",
+   "6",
+   "8",
+   "9"
+  ],
+  "correct": 2,
+  "explanation": "Number of subsets = 2ⁿ = 2³ = 8."
+ },
+ {
+  "subject": "ssc_hmath",
+  "chapter": 0,
+  "stem": "If A = {1, 2}, the power set P(A) has how many elements?",
+  "options": [
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "correct": 2,
+  "explanation": "P(A) = {∅, {1}, {2}, {1,2}} → 4 elements."
+ },
+ {
+  "subject": "ssc_hmath",
+  "chapter": 1,
+  "stem": "x² − 5x + 6 factorises as —",
+  "options": [
+   "(x − 1)(x − 6)",
+   "(x − 2)(x − 3)",
+   "(x + 2)(x + 3)",
+   "(x − 2)(x + 3)"
+  ],
+  "correct": 1,
+  "explanation": "−2 and −3 multiply to 6 and add to −5."
+ },
+ {
+  "subject": "ssc_hmath",
+  "chapter": 6,
+  "stem": "Sum of the infinite series 1 + 1/2 + 1/4 + … is —",
+  "options": [
+   "1",
+   "1.5",
+   "2",
+   "∞"
+  ],
+  "correct": 2,
+  "explanation": "S = a/(1 − r) = 1/(1 − ½) = 2."
+ },
+ {
+  "subject": "ssc_hmath",
+  "chapter": 7,
+  "stem": "sin²θ + cos²θ = ?",
+  "options": [
+   "0",
+   "1",
+   "2",
+   "tan θ"
+  ],
+  "correct": 1,
+  "explanation": "This is the fundamental trigonometric identity."
+ },
+ {
+  "subject": "ssc_hmath",
+  "chapter": 7,
+  "stem": "π/6 radian equals —",
+  "options": [
+   "30°",
+   "45°",
+   "60°",
+   "90°"
+  ],
+  "correct": 0,
+  "explanation": "π rad = 180°, so π/6 = 30°."
+ },
+ {
+  "subject": "ssc_hmath",
+  "chapter": 7,
+  "stem": "1 radian is approximately —",
+  "options": [
+   "45°",
+   "57.3°",
+   "60°",
+   "90°"
+  ],
+  "correct": 1,
+  "explanation": "1 rad = 180°/π ≈ 57.296°."
+ },
+ {
+  "subject": "ssc_hmath",
+  "chapter": 8,
+  "stem": "log₂ 8 = ?",
+  "options": [
+   "2",
+   "3",
+   "4",
+   "8"
+  ],
+  "correct": 1,
+  "explanation": "2³ = 8, so log₂ 8 = 3."
+ },
+ {
+  "subject": "ssc_hmath",
+  "chapter": 8,
+  "stem": "If 2ˣ = 32, then x = ?",
+  "options": [
+   "4",
+   "5",
+   "6",
+   "16"
+  ],
+  "correct": 1,
+  "explanation": "2⁵ = 32."
+ },
+ {
+  "subject": "ssc_hmath",
+  "chapter": 8,
+  "stem": "log(ab) equals —",
+  "options": [
+   "log a × log b",
+   "log a + log b",
+   "log a − log b",
+   "a log b"
+  ],
+  "correct": 1,
+  "explanation": "Product rule of logarithms."
+ },
+ {
+  "subject": "ssc_hmath",
+  "chapter": 9,
+  "stem": "Number of terms in the expansion of (a + b)ⁿ is —",
+  "options": [
+   "n",
+   "n − 1",
+   "n + 1",
+   "2n"
+  ],
+  "correct": 2,
+  "explanation": "(a + b)ⁿ has n + 1 terms."
+ },
+ {
+  "subject": "ssc_hmath",
+  "chapter": 9,
+  "stem": "Coefficient of x² in (1 + x)⁵ is —",
+  "options": [
+   "5",
+   "10",
+   "20",
+   "25"
+  ],
+  "correct": 1,
+  "explanation": "⁵C₂ = 10."
+ },
+ {
+  "subject": "ssc_hmath",
+  "chapter": 10,
+  "stem": "Distance between (0, 0) and (3, 4) is —",
+  "options": [
+   "5",
+   "7",
+   "25",
+   "√7"
+  ],
+  "correct": 0,
+  "explanation": "√(3² + 4²) = √25 = 5."
+ },
+ {
+  "subject": "ssc_hmath",
+  "chapter": 10,
+  "stem": "Slope of the line through (1, 2) and (3, 6) is —",
+  "options": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "correct": 1,
+  "explanation": "m = (6 − 2)/(3 − 1) = 2."
+ },
+ {
+  "subject": "ssc_hmath",
+  "chapter": 10,
+  "stem": "Midpoint of (2, 4) and (6, 8) is —",
+  "options": [
+   "(4, 6)",
+   "(3, 5)",
+   "(8, 12)",
+   "(2, 2)"
+  ],
+  "correct": 0,
+  "explanation": "((2+6)/2, (4+8)/2) = (4, 6)."
+ },
+ {
+  "subject": "ssc_hmath",
+  "chapter": 13,
+  "stem": "Probability of getting a sum of 7 when two dice are rolled is —",
+  "options": [
+   "1/12",
+   "1/6",
+   "7/36",
+   "1/36"
+  ],
+  "correct": 1,
+  "explanation": "6 favourable outcomes out of 36 = 1/6."
+ },
+ {
+  "subject": "ssc_hmath",
+  "chapter": 13,
+  "stem": "Probability of getting a head when tossing a fair coin is —",
+  "options": [
+   "0",
+   "1/4",
+   "1/2",
+   "1"
+  ],
+  "correct": 2,
+  "explanation": "Two equally likely outcomes, one favourable."
+ },
+ {
+  "subject": "ssc_math",
+  "chapter": 0,
+  "stem": "Which of the following is irrational?",
+  "options": [
+   "√4",
+   "0.25",
+   "√2",
+   "3/7"
+  ],
+  "correct": 2,
+  "explanation": "√2 cannot be written as p/q; it is non-terminating and non-recurring."
+ },
+ {
+  "subject": "ssc_math",
+  "chapter": 0,
+  "stem": "0.333… (recurring) as a fraction is —",
+  "options": [
+   "3/10",
+   "1/3",
+   "33/100",
+   "3/9"
+  ],
+  "correct": 1,
+  "explanation": "0.3̇ = 3/9 = 1/3."
+ },
+ {
+  "subject": "ssc_math",
+  "chapter": 3,
+  "stem": "a⁰ = ? (a ≠ 0)",
+  "options": [
+   "0",
+   "1",
+   "a",
+   "Undefined"
+  ],
+  "correct": 1,
+  "explanation": "Any non-zero number to the power 0 is 1."
+ },
+ {
+  "subject": "ssc_math",
+  "chapter": 3,
+  "stem": "log₁₀ 1000 = ?",
+  "options": [
+   "2",
+   "3",
+   "10",
+   "100"
+  ],
+  "correct": 1,
+  "explanation": "10³ = 1000."
+ },
+ {
+  "subject": "ssc_math",
+  "chapter": 4,
+  "stem": "If 2x + 3 = 11, then x = ?",
+  "options": [
+   "3",
+   "4",
+   "5",
+   "7"
+  ],
+  "correct": 1,
+  "explanation": "2x = 8 → x = 4."
+ },
+ {
+  "subject": "ssc_math",
+  "chapter": 5,
+  "stem": "The sum of the interior angles of a triangle is —",
+  "options": [
+   "90°",
+   "180°",
+   "270°",
+   "360°"
+  ],
+  "correct": 1,
+  "explanation": "Angle-sum property of triangles."
+ },
+ {
+  "subject": "ssc_math",
+  "chapter": 5,
+  "stem": "An exterior angle of a triangle equals —",
+  "options": [
+   "The adjacent interior angle",
+   "Sum of the two opposite interior angles",
+   "180°",
+   "Difference of interior angles"
+  ],
+  "correct": 1,
+  "explanation": "Exterior angle theorem."
+ },
+ {
+  "subject": "ssc_math",
+  "chapter": 7,
+  "stem": "The angle in a semicircle is —",
+  "options": [
+   "45°",
+   "60°",
+   "90°",
+   "180°"
+  ],
+  "correct": 2,
+  "explanation": "Any angle subtended by a diameter on the circle is a right angle."
+ },
+ {
+  "subject": "ssc_math",
+  "chapter": 8,
+  "stem": "sin 30° = ?",
+  "options": [
+   "1",
+   "1/2",
+   "√3/2",
+   "1/√2"
+  ],
+  "correct": 1,
+  "explanation": "sin 30° = 1/2."
+ },
+ {
+  "subject": "ssc_math",
+  "chapter": 8,
+  "stem": "cos 60° = ?",
+  "options": [
+   "1/2",
+   "√3/2",
+   "0",
+   "1"
+  ],
+  "correct": 0,
+  "explanation": "cos 60° = 1/2."
+ },
+ {
+  "subject": "ssc_math",
+  "chapter": 11,
+  "stem": "If x + y = 10 and x − y = 2, then x = ?",
+  "options": [
+   "4",
+   "5",
+   "6",
+   "8"
+  ],
+  "correct": 2,
+  "explanation": "Adding: 2x = 12 → x = 6, y = 4."
+ },
+ {
+  "subject": "ssc_math",
+  "chapter": 12,
+  "stem": "Sum of the first 10 natural numbers is —",
+  "options": [
+   "45",
+   "50",
+   "55",
+   "100"
+  ],
+  "correct": 2,
+  "explanation": "n(n + 1)/2 = 10 × 11/2 = 55."
+ },
+ {
+  "subject": "ssc_math",
+  "chapter": 12,
+  "stem": "The nth term of 2, 5, 8, … is —",
+  "options": [
+   "3n + 2",
+   "3n − 1",
+   "2n + 3",
+   "n + 3"
+  ],
+  "correct": 1,
+  "explanation": "a = 2, d = 3 → aₙ = 2 + (n − 1)3 = 3n − 1."
+ },
+ {
+  "subject": "ssc_math",
+  "chapter": 13,
+  "stem": "Area of a circle of radius 7 cm (π = 22/7) is —",
+  "options": [
+   "44 cm²",
+   "154 cm²",
+   "49 cm²",
+   "308 cm²"
+  ],
+  "correct": 1,
+  "explanation": "πr² = 22/7 × 49 = 154 cm²."
+ },
+ {
+  "subject": "ssc_math",
+  "chapter": 13,
+  "stem": "Volume of a cube with side 3 cm is —",
+  "options": [
+   "9 cm³",
+   "18 cm³",
+   "27 cm³",
+   "54 cm³"
+  ],
+  "correct": 2,
+  "explanation": "a³ = 27 cm³."
+ },
+ {
+  "subject": "ssc_math",
+  "chapter": 14,
+  "stem": "Mean of 2, 4, 6, 8, 10 is —",
+  "options": [
+   "5",
+   "6",
+   "7",
+   "30"
+  ],
+  "correct": 1,
+  "explanation": "Sum 30 ÷ 5 = 6."
+ },
+ {
+  "subject": "ssc_math",
+  "chapter": 14,
+  "stem": "Median of 3, 7, 9, 11, 15 is —",
+  "options": [
+   "7",
+   "9",
+   "11",
+   "9.0 and 11"
+  ],
+  "correct": 1,
+  "explanation": "Middle value of ordered data (3rd of 5) is 9."
+ },
+ {
+  "subject": "ssc_math",
+  "chapter": 14,
+  "stem": "The value that occurs most frequently in data is the —",
+  "options": [
+   "Mean",
+   "Median",
+   "Mode",
+   "Range"
+  ],
+  "correct": 2,
+  "explanation": "Mode = most frequent value."
+ },
+ {
+  "subject": "ssc_ict",
+  "chapter": 0,
+  "stem": "Bangabandhu Satellite-1 was launched in —",
+  "options": [
+   "2016",
+   "2017",
+   "2018",
+   "2019"
+  ],
+  "correct": 2,
+  "explanation": "It was launched on 12 May 2018 from Florida, USA."
+ },
+ {
+  "subject": "ssc_ict",
+  "chapter": 2,
+  "stem": "Who is known as the father of the computer?",
+  "options": [
+   "Alan Turing",
+   "Charles Babbage",
+   "John von Neumann",
+   "Bill Gates"
+  ],
+  "correct": 1,
+  "explanation": "Babbage designed the Analytical Engine."
+ },
+ {
+  "subject": "ssc_ict",
+  "chapter": 2,
+  "stem": "The 'brain' of a computer is the —",
+  "options": [
+   "RAM",
+   "Hard disk",
+   "CPU",
+   "Monitor"
+  ],
+  "correct": 2,
+  "explanation": "The CPU processes instructions."
+ },
+ {
+  "subject": "ssc_ict",
+  "chapter": 2,
+  "stem": "1 byte equals —",
+  "options": [
+   "4 bits",
+   "8 bits",
+   "16 bits",
+   "1024 bits"
+  ],
+  "correct": 1,
+  "explanation": "1 byte = 8 bits."
+ },
+ {
+  "subject": "ssc_ict",
+  "chapter": 2,
+  "stem": "1 KB equals —",
+  "options": [
+   "1000 bytes",
+   "1024 bytes",
+   "1024 bits",
+   "8 bytes"
+  ],
+  "correct": 1,
+  "explanation": "1 KB = 2¹⁰ = 1024 bytes."
+ },
+ {
+  "subject": "ssc_ict",
+  "chapter": 2,
+  "stem": "Which is an input device?",
+  "options": [
+   "Monitor",
+   "Printer",
+   "Keyboard",
+   "Speaker"
+  ],
+  "correct": 2,
+  "explanation": "Keyboard sends data into the computer."
+ },
+ {
+  "subject": "ssc_ict",
+  "chapter": 2,
+  "stem": "Which of these is an operating system?",
+  "options": [
+   "MS Word",
+   "Linux",
+   "Google Chrome",
+   "Photoshop"
+  ],
+  "correct": 1,
+  "explanation": "Linux, Windows, Android and macOS are operating systems."
+ },
+ {
+  "subject": "ssc_ict",
+  "chapter": 1,
+  "stem": "The fastest data transmission medium is —",
+  "options": [
+   "Twisted pair cable",
+   "Coaxial cable",
+   "Optical fibre",
+   "Radio wave"
+  ],
+  "correct": 2,
+  "explanation": "Optical fibre carries data as light pulses."
+ },
+ {
+  "subject": "ssc_ict",
+  "chapter": 3,
+  "stem": "Malware that spreads by itself across networks is a —",
+  "options": [
+   "Virus",
+   "Worm",
+   "Trojan",
+   "Spyware"
+  ],
+  "correct": 1,
+  "explanation": "A worm self-replicates without needing a host file."
+ },
+ {
+  "subject": "ssc_ict",
+  "chapter": 4,
+  "stem": "Which software is a spreadsheet program?",
+  "options": [
+   "MS Word",
+   "MS Excel",
+   "MS PowerPoint",
+   "Paint"
+  ],
+  "correct": 1,
+  "explanation": "Excel organizes data in rows, columns and cells."
+ },
+ {
+  "subject": "ssc_ict",
+  "chapter": 5,
+  "stem": "A web page file usually has the extension —",
+  "options": [
+   ".doc",
+   ".html",
+   ".exe",
+   ".jpg"
+  ],
+  "correct": 1,
+  "explanation": "HTML files define web pages."
+ },
+ {
+  "subject": "ssc_bgs",
+  "chapter": 0,
+  "stem": "The Language Movement took place on 21 February of —",
+  "options": [
+   "1948",
+   "1952",
+   "1954",
+   "1966"
+  ],
+  "correct": 1,
+  "explanation": "On 21 February 1952 students were shot demanding Bangla as a state language."
+ },
+ {
+  "subject": "ssc_bgs",
+  "chapter": 0,
+  "stem": "The historic Six-Point demand was announced in —",
+  "options": [
+   "1952",
+   "1962",
+   "1966",
+   "1969"
+  ],
+  "correct": 2,
+  "explanation": "The Six-Point programme was announced in 1966."
+ },
+ {
+  "subject": "ssc_bgs",
+  "chapter": 1,
+  "stem": "During the Liberation War, Bangladesh was divided into how many sectors?",
+  "options": [
+   "9",
+   "10",
+   "11",
+   "12"
+  ],
+  "correct": 2,
+  "explanation": "There were 11 sectors."
+ },
+ {
+  "subject": "ssc_bgs",
+  "chapter": 1,
+  "stem": "The Mujibnagar government was formed on —",
+  "options": [
+   "26 March 1971",
+   "10 April 1971",
+   "17 April 1971",
+   "16 December 1971"
+  ],
+  "correct": 1,
+  "explanation": "It was formed on 10 April 1971 and took oath on 17 April 1971."
+ },
+ {
+  "subject": "ssc_bgs",
+  "chapter": 1,
+  "stem": "The historic 7 March speech was delivered in —",
+  "options": [
+   "1969",
+   "1970",
+   "1971",
+   "1972"
+  ],
+  "correct": 2,
+  "explanation": "7 March 1971 at the Racecourse Maidan (now Suhrawardy Udyan)."
+ },
+ {
+  "subject": "ssc_bgs",
+  "chapter": 2,
+  "stem": "The Constitution of Bangladesh came into effect on —",
+  "options": [
+   "26 March 1972",
+   "4 November 1972",
+   "16 December 1972",
+   "21 February 1973"
+  ],
+  "correct": 2,
+  "explanation": "Adopted 4 November 1972, effective 16 December 1972."
+ },
+ {
+  "subject": "ssc_bgs",
+  "chapter": 2,
+  "stem": "Bangladesh became a member of the United Nations on —",
+  "options": [
+   "17 September 1974",
+   "16 December 1972",
+   "26 March 1973",
+   "8 August 1975"
+  ],
+  "correct": 0,
+  "explanation": "Bangladesh became the 136th UN member on 17 September 1974."
+ },
+ {
+  "subject": "ssc_bgs",
+  "chapter": 3,
+  "stem": "The world's largest mangrove forest is —",
+  "options": [
+   "Amazon",
+   "Sundarbans",
+   "Congo",
+   "Lawachara"
+  ],
+  "correct": 1,
+  "explanation": "The Sundarbans is shared by Bangladesh and India."
+ },
+ {
+  "subject": "ssc_bgs",
+  "chapter": 3,
+  "stem": "Which line of latitude passes through Bangladesh?",
+  "options": [
+   "Equator",
+   "Tropic of Cancer",
+   "Tropic of Capricorn",
+   "Arctic Circle"
+  ],
+  "correct": 1,
+  "explanation": "The Tropic of Cancer (23.5° N) passes through the middle of Bangladesh."
+ },
+ {
+  "subject": "ssc_bgs",
+  "chapter": 5,
+  "stem": "How many members of the Jatiya Sangsad are directly elected from constituencies?",
+  "options": [
+   "150",
+   "300",
+   "330",
+   "350"
+  ],
+  "correct": 1,
+  "explanation": "300 single-member constituencies; additional seats are reserved for women."
+ },
+ {
+  "subject": "ssc_bgs",
+  "chapter": 8,
+  "stem": "SAARC was founded in —",
+  "options": [
+   "1980",
+   "1985",
+   "1990",
+   "1971"
+  ],
+  "correct": 1,
+  "explanation": "SAARC was founded in Dhaka on 8 December 1985."
+ },
+ {
+  "subject": "ssc_bgs",
+  "chapter": 8,
+  "stem": "The headquarters of the United Nations is in —",
+  "options": [
+   "Geneva",
+   "Paris",
+   "New York",
+   "London"
+  ],
+  "correct": 2,
+  "explanation": "UN HQ is in New York."
+ },
+ {
+  "subject": "ssc_acc",
+  "chapter": 0,
+  "stem": "The accounting equation is —",
+  "options": [
+   "Assets = Liabilities − Capital",
+   "Assets = Liabilities + Owner's Equity",
+   "Capital = Assets + Liabilities",
+   "Liabilities = Assets + Capital"
+  ],
+  "correct": 1,
+  "explanation": "A = L + OE."
+ },
+ {
+  "subject": "ssc_acc",
+  "chapter": 2,
+  "stem": "Under the double-entry system every transaction affects at least —",
+  "options": [
+   "One account",
+   "Two accounts",
+   "Three accounts",
+   "All accounts"
+  ],
+  "correct": 1,
+  "explanation": "Every debit has an equal credit."
+ },
+ {
+  "subject": "ssc_acc",
+  "chapter": 4,
+  "stem": "Furniture bought for cash — which entry is correct?",
+  "options": [
+   "Cash Dr, Furniture Cr",
+   "Furniture Dr, Cash Cr",
+   "Furniture Dr, Capital Cr",
+   "Purchase Dr, Cash Cr"
+  ],
+  "correct": 1,
+  "explanation": "Asset increases (debit furniture); cash decreases (credit cash)."
+ },
+ {
+  "subject": "ssc_acc",
+  "chapter": 7,
+  "stem": "A trial balance checks the —",
+  "options": [
+   "Profit of the business",
+   "Arithmetical accuracy of ledger accounts",
+   "Cash balance only",
+   "Value of assets"
+  ],
+  "correct": 1,
+  "explanation": "It verifies that total debits equal total credits."
+ },
+ {
+  "subject": "ssc_acc",
+  "chapter": 9,
+  "stem": "Depreciation is charged on —",
+  "options": [
+   "Current assets",
+   "Fixed assets",
+   "Liabilities",
+   "Capital"
+  ],
+  "correct": 1,
+  "explanation": "Fixed assets lose value through use and time."
+ },
+ {
+  "subject": "ssc_acc",
+  "chapter": 3,
+  "stem": "Purchase of machinery is a —",
+  "options": [
+   "Revenue expenditure",
+   "Capital expenditure",
+   "Deferred expense",
+   "Loss"
+  ],
+  "correct": 1,
+  "explanation": "It gives benefits for many years."
+ },
+ {
+  "subject": "ssc_fin",
+  "chapter": 4,
+  "stem": "The central bank of Bangladesh is —",
+  "options": [
+   "Sonali Bank",
+   "Bangladesh Bank",
+   "Janata Bank",
+   "Bangladesh Development Bank"
+  ],
+  "correct": 1,
+  "explanation": "Bangladesh Bank regulates money supply and banks."
+ },
+ {
+  "subject": "ssc_fin",
+  "chapter": 2,
+  "stem": "Simple interest on Tk 1,000 at 10% per year for 2 years is —",
+  "options": [
+   "Tk 100",
+   "Tk 200",
+   "Tk 210",
+   "Tk 1,200"
+  ],
+  "correct": 1,
+  "explanation": "SI = P × r × n = 1000 × 0.10 × 2 = 200."
+ },
+ {
+  "subject": "ssc_fin",
+  "chapter": 2,
+  "stem": "Tk 1,000 at 10% compound interest for 2 years amounts to —",
+  "options": [
+   "Tk 1,200",
+   "Tk 1,210",
+   "Tk 1,100",
+   "Tk 1,221"
+  ],
+  "correct": 1,
+  "explanation": "1000 × (1.1)² = 1210."
+ },
+ {
+  "subject": "ssc_fin",
+  "chapter": 2,
+  "stem": "The concept 'money today is worth more than the same money tomorrow' is —",
+  "options": [
+   "Risk",
+   "Time value of money",
+   "Inflation",
+   "Liquidity"
+  ],
+  "correct": 1,
+  "explanation": "Money available now can earn interest."
+ },
+ {
+  "subject": "ssc_bus",
+  "chapter": 2,
+  "stem": "The owner of a sole proprietorship has —",
+  "options": [
+   "Limited liability",
+   "Unlimited liability",
+   "No liability",
+   "Shared liability"
+  ],
+  "correct": 1,
+  "explanation": "The owner is personally responsible for all debts."
+ },
+ {
+  "subject": "ssc_bus",
+  "chapter": 3,
+  "stem": "Maximum number of partners in an ordinary partnership business (Partnership Act 1932) is —",
+  "options": [
+   "10",
+   "20",
+   "50",
+   "Unlimited"
+  ],
+  "correct": 1,
+  "explanation": "Ordinary business: 20; banking business: 10."
+ },
+ {
+  "subject": "ssc_bus",
+  "chapter": 4,
+  "stem": "Shareholders of a joint stock company have —",
+  "options": [
+   "Unlimited liability",
+   "Limited liability",
+   "No rights",
+   "Joint liability"
+  ],
+  "correct": 1,
+  "explanation": "Liability is limited to the value of shares held."
+ },
+ {
+  "subject": "ssc_bus",
+  "chapter": 1,
+  "stem": "The most important quality of an entrepreneur is —",
+  "options": [
+   "Avoiding risk",
+   "Taking calculated risks",
+   "Working for others",
+   "Depending on luck"
+  ],
+  "correct": 1,
+  "explanation": "Entrepreneurs take calculated risks to create businesses."
+ },
+ {
+  "subject": "ssc_eco",
+  "chapter": 0,
+  "stem": "Who is called the father of economics?",
+  "options": [
+   "Karl Marx",
+   "Adam Smith",
+   "Keynes",
+   "Alfred Marshall"
+  ],
+  "correct": 1,
+  "explanation": "Adam Smith wrote 'The Wealth of Nations' (1776)."
+ },
+ {
+  "subject": "ssc_eco",
+  "chapter": 1,
+  "stem": "According to the law of demand, when price rises, demand —",
+  "options": [
+   "Rises",
+   "Falls",
+   "Stays the same",
+   "Doubles"
+  ],
+  "correct": 1,
+  "explanation": "Price and quantity demanded are inversely related (other things equal)."
+ },
+ {
+  "subject": "ssc_eco",
+  "chapter": 2,
+  "stem": "How many factors of production are there?",
+  "options": [
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "correct": 2,
+  "explanation": "Land, labour, capital and organization."
+ },
+ {
+  "subject": "ssc_eco",
+  "chapter": 4,
+  "stem": "GDP stands for —",
+  "options": [
+   "Gross Domestic Product",
+   "General Domestic Price",
+   "Gross Development Plan",
+   "Government Debt Payment"
+  ],
+  "correct": 0,
+  "explanation": "Total value of goods and services produced within a country in a year."
+ },
+ {
+  "subject": "ssc_his",
+  "chapter": 0,
+  "stem": "Mohenjo-daro belongs to which civilization?",
+  "options": [
+   "Egyptian",
+   "Mesopotamian",
+   "Indus Valley",
+   "Chinese"
+  ],
+  "correct": 2,
+  "explanation": "Mohenjo-daro and Harappa were Indus Valley cities."
+ },
+ {
+  "subject": "ssc_his",
+  "chapter": 0,
+  "stem": "The pyramids are associated with which civilization?",
+  "options": [
+   "Greek",
+   "Egyptian",
+   "Roman",
+   "Persian"
+  ],
+  "correct": 1,
+  "explanation": "Ancient Egyptian pharaohs built the pyramids as tombs."
+ },
+ {
+  "subject": "ssc_his",
+  "chapter": 1,
+  "stem": "The founder of the Pala dynasty was —",
+  "options": [
+   "Dharmapala",
+   "Gopala",
+   "Devapala",
+   "Shashanka"
+  ],
+  "correct": 1,
+  "explanation": "Gopala was elected king around 750 CE."
+ },
+ {
+  "subject": "ssc_his",
+  "chapter": 3,
+  "stem": "The Battle of Plassey was fought in —",
+  "options": [
+   "1757",
+   "1764",
+   "1857",
+   "1905"
+  ],
+  "correct": 0,
+  "explanation": "23 June 1757; Nawab Sirajuddaula was defeated."
+ },
+ {
+  "subject": "ssc_his",
+  "chapter": 3,
+  "stem": "The Partition of Bengal took place in —",
+  "options": [
+   "1905",
+   "1911",
+   "1947",
+   "1857"
+  ],
+  "correct": 0,
+  "explanation": "Bengal was partitioned in 1905 and the partition was annulled in 1911."
+ },
+ {
+  "subject": "ssc_geo",
+  "chapter": 0,
+  "stem": "The largest ocean on Earth is the —",
+  "options": [
+   "Atlantic",
+   "Indian",
+   "Pacific",
+   "Arctic"
+  ],
+  "correct": 2,
+  "explanation": "The Pacific Ocean is the largest and deepest."
+ },
+ {
+  "subject": "ssc_geo",
+  "chapter": 1,
+  "stem": "Day and night are caused by the Earth's —",
+  "options": [
+   "Revolution",
+   "Rotation",
+   "Tilt",
+   "Orbit"
+  ],
+  "correct": 1,
+  "explanation": "Earth rotates on its axis once every 24 hours."
+ },
+ {
+  "subject": "ssc_geo",
+  "chapter": 2,
+  "stem": "Weather phenomena occur mainly in the —",
+  "options": [
+   "Stratosphere",
+   "Troposphere",
+   "Mesosphere",
+   "Thermosphere"
+  ],
+  "correct": 1,
+  "explanation": "The troposphere is the lowest atmospheric layer."
+ },
+ {
+  "subject": "ssc_civ",
+  "chapter": 1,
+  "stem": "The essential elements of a state are —",
+  "options": [
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "correct": 2,
+  "explanation": "Population, territory, government and sovereignty."
+ },
+ {
+  "subject": "ssc_civ",
+  "chapter": 0,
+  "stem": "Who is called the father of political science?",
+  "options": [
+   "Plato",
+   "Aristotle",
+   "Machiavelli",
+   "Locke"
+  ],
+  "correct": 1,
+  "explanation": "Aristotle wrote 'Politics'."
+ },
+ {
+  "subject": "ssc_civ",
+  "chapter": 2,
+  "stem": "Rule of law means —",
+  "options": [
+   "The ruler is above the law",
+   "Everyone is equal before the law",
+   "Only courts follow law",
+   "Military rule"
+  ],
+  "correct": 1,
+  "explanation": "No one is above the law."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 0,
+  "stem": "The dimension of Planck's constant is —",
+  "options": [
+   "ML²T⁻¹",
+   "MLT⁻¹",
+   "ML²T⁻²",
+   "ML⁻¹T"
+  ],
+  "correct": 0,
+  "explanation": "h = E/f → ML²T⁻² × T = ML²T⁻¹."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 1,
+  "stem": "The magnitude of vector 3î + 4ĵ is —",
+  "options": [
+   "5",
+   "7",
+   "1",
+   "12"
+  ],
+  "correct": 0,
+  "explanation": "√(3² + 4²) = 5."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 1,
+  "stem": "The dot product of two perpendicular vectors is —",
+  "options": [
+   "1",
+   "0",
+   "Maximum",
+   "−1"
+  ],
+  "correct": 1,
+  "explanation": "A·B = AB cos 90° = 0."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 1,
+  "stem": "î × ĵ = ?",
+  "options": [
+   "0",
+   "k̂",
+   "−k̂",
+   "1"
+  ],
+  "correct": 1,
+  "explanation": "Cyclic order î → ĵ → k̂ gives î × ĵ = k̂."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 2,
+  "stem": "A projectile's horizontal range is maximum when it is launched at —",
+  "options": [
+   "30°",
+   "45°",
+   "60°",
+   "90°"
+  ],
+  "correct": 1,
+  "explanation": "R = u² sin 2θ / g is maximum at sin 2θ = 1 → θ = 45°."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 3,
+  "stem": "Impulse equals the change in —",
+  "options": [
+   "Velocity",
+   "Momentum",
+   "Energy",
+   "Force"
+  ],
+  "correct": 1,
+  "explanation": "Impulse = FΔt = Δp."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 3,
+  "stem": "The SI unit of moment of inertia is —",
+  "options": [
+   "kg m",
+   "kg m²",
+   "kg m/s",
+   "N m"
+  ],
+  "correct": 1,
+  "explanation": "I = Σmr²."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 4,
+  "stem": "Potential energy stored in a spring stretched by x is —",
+  "options": [
+   "kx",
+   "½kx²",
+   "kx²",
+   "½kx"
+  ],
+  "correct": 1,
+  "explanation": "Elastic PE = ½kx²."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 5,
+  "stem": "The escape velocity from the Earth's surface is about —",
+  "options": [
+   "7.9 km/s",
+   "9.8 km/s",
+   "11.2 km/s",
+   "15 km/s"
+  ],
+  "correct": 2,
+  "explanation": "vₑ = √(2gR) ≈ 11.2 km/s."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 5,
+  "stem": "Kepler's second law is a consequence of conservation of —",
+  "options": [
+   "Energy",
+   "Linear momentum",
+   "Angular momentum",
+   "Mass"
+  ],
+  "correct": 2,
+  "explanation": "Equal areas in equal times ⇒ constant angular momentum."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 5,
+  "stem": "Value of the gravitational constant G is —",
+  "options": [
+   "9.8 m s⁻²",
+   "6.67 × 10⁻¹¹ N m² kg⁻²",
+   "6.67 × 10¹¹ N m² kg⁻²",
+   "3 × 10⁸ m/s"
+  ],
+  "correct": 1,
+  "explanation": "G ≈ 6.67 × 10⁻¹¹ N m² kg⁻²."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 6,
+  "stem": "The SI unit of Young's modulus is —",
+  "options": [
+   "N/m",
+   "N/m²",
+   "N m",
+   "Dimensionless"
+  ],
+  "correct": 1,
+  "explanation": "Y = stress/strain; strain is dimensionless, so unit = N/m² (Pa)."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 6,
+  "stem": "The SI unit of surface tension is —",
+  "options": [
+   "N/m",
+   "N/m²",
+   "J",
+   "N m²"
+  ],
+  "correct": 0,
+  "explanation": "Surface tension = force per unit length."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 7,
+  "stem": "Time period of a simple pendulum is —",
+  "options": [
+   "2π√(g/L)",
+   "2π√(L/g)",
+   "√(L/g)",
+   "2πLg"
+  ],
+  "correct": 1,
+  "explanation": "T = 2π√(L/g), independent of mass."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 7,
+  "stem": "In SHM, velocity is maximum at —",
+  "options": [
+   "Extreme position",
+   "Mean position",
+   "Halfway point",
+   "Everywhere equal"
+  ],
+  "correct": 1,
+  "explanation": "At mean position displacement is zero and KE is maximum."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 8,
+  "stem": "Two tuning forks of 256 Hz and 260 Hz produce beats of —",
+  "options": [
+   "2 Hz",
+   "4 Hz",
+   "258 Hz",
+   "516 Hz"
+  ],
+  "correct": 1,
+  "explanation": "Beat frequency = |f₁ − f₂| = 4 Hz."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 9,
+  "stem": "RMS speed of gas molecules is proportional to —",
+  "options": [
+   "T",
+   "√T",
+   "T²",
+   "1/T"
+  ],
+  "correct": 1,
+  "explanation": "v_rms = √(3RT/M) ∝ √T."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 10,
+  "stem": "First law of thermodynamics is a statement of conservation of —",
+  "options": [
+   "Mass",
+   "Momentum",
+   "Energy",
+   "Charge"
+  ],
+  "correct": 2,
+  "explanation": "dQ = dU + dW."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 10,
+  "stem": "A Carnot engine works between 500 K and 300 K. Its efficiency is —",
+  "options": [
+   "20%",
+   "40%",
+   "60%",
+   "80%"
+  ],
+  "correct": 1,
+  "explanation": "η = 1 − T₂/T₁ = 1 − 300/500 = 0.4."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 10,
+  "stem": "In an isothermal process, which remains constant?",
+  "options": [
+   "Pressure",
+   "Volume",
+   "Temperature",
+   "Heat"
+  ],
+  "correct": 2,
+  "explanation": "Iso-thermal = same temperature."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 10,
+  "stem": "The SI unit of entropy is —",
+  "options": [
+   "J",
+   "J/K",
+   "K/J",
+   "W"
+  ],
+  "correct": 1,
+  "explanation": "ΔS = ΔQ/T."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 11,
+  "stem": "The SI unit of capacitance is —",
+  "options": [
+   "Henry",
+   "Farad",
+   "Tesla",
+   "Weber"
+  ],
+  "correct": 1,
+  "explanation": "C = Q/V; 1 F = 1 C/V."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 11,
+  "stem": "The electric field inside a charged hollow conductor is —",
+  "options": [
+   "Maximum",
+   "Zero",
+   "Infinite",
+   "Equal to surface field"
+  ],
+  "correct": 1,
+  "explanation": "Charges reside on the outer surface; field inside is zero."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 12,
+  "stem": "Kirchhoff's current law is based on conservation of —",
+  "options": [
+   "Energy",
+   "Charge",
+   "Momentum",
+   "Mass"
+  ],
+  "correct": 1,
+  "explanation": "Charge entering a junction equals charge leaving it."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 13,
+  "stem": "Force on a charge q moving with velocity v in field B is —",
+  "options": [
+   "qvB cos θ",
+   "qvB sin θ",
+   "qB/v",
+   "qv/B"
+  ],
+  "correct": 1,
+  "explanation": "Magnetic Lorentz force F = qvB sin θ."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 13,
+  "stem": "The SI unit of magnetic flux is —",
+  "options": [
+   "Tesla",
+   "Weber",
+   "Gauss",
+   "Henry"
+  ],
+  "correct": 1,
+  "explanation": "1 Wb = 1 T m²."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 14,
+  "stem": "Lenz's law follows from conservation of —",
+  "options": [
+   "Charge",
+   "Energy",
+   "Momentum",
+   "Mass"
+  ],
+  "correct": 1,
+  "explanation": "The induced current opposes the change that produced it."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 14,
+  "stem": "RMS value of an AC current with peak I₀ is —",
+  "options": [
+   "I₀/2",
+   "I₀/√2",
+   "√2 I₀",
+   "2I₀"
+  ],
+  "correct": 1,
+  "explanation": "I_rms = I₀/√2 ≈ 0.707 I₀."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 15,
+  "stem": "Optical fibres work on the principle of —",
+  "options": [
+   "Refraction",
+   "Diffraction",
+   "Total internal reflection",
+   "Polarization"
+  ],
+  "correct": 2,
+  "explanation": "Light keeps reflecting inside the core."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 16,
+  "stem": "Polarization of light proves that light is a —",
+  "options": [
+   "Longitudinal wave",
+   "Transverse wave",
+   "Particle",
+   "Mechanical wave"
+  ],
+  "correct": 1,
+  "explanation": "Only transverse waves can be polarized."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 16,
+  "stem": "Young's double-slit experiment demonstrates —",
+  "options": [
+   "Polarization",
+   "Interference",
+   "Photoelectric effect",
+   "Dispersion"
+  ],
+  "correct": 1,
+  "explanation": "Bright and dark fringes result from interference."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 17,
+  "stem": "The photoelectric effect was explained by —",
+  "options": [
+   "Planck",
+   "Einstein",
+   "Bohr",
+   "Compton"
+  ],
+  "correct": 1,
+  "explanation": "Einstein (1905) explained it using light quanta (photons)."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 18,
+  "stem": "After two half-lives, the fraction of a radioactive sample left is —",
+  "options": [
+   "1/2",
+   "1/3",
+   "1/4",
+   "1/8"
+  ],
+  "correct": 2,
+  "explanation": "(½)² = ¼."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 18,
+  "stem": "An alpha particle is a —",
+  "options": [
+   "Electron",
+   "Helium nucleus",
+   "Proton",
+   "Neutron"
+  ],
+  "correct": 1,
+  "explanation": "α = ⁴₂He²⁺."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 18,
+  "stem": "According to Bohr, the angular momentum of an electron is —",
+  "options": [
+   "nh",
+   "nh/2π",
+   "h/n",
+   "2πnh"
+  ],
+  "correct": 1,
+  "explanation": "mvr = nh/2π."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 19,
+  "stem": "Majority charge carriers in an n-type semiconductor are —",
+  "options": [
+   "Holes",
+   "Electrons",
+   "Protons",
+   "Ions"
+  ],
+  "correct": 1,
+  "explanation": "Pentavalent impurities donate free electrons."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 19,
+  "stem": "Which is a universal logic gate?",
+  "options": [
+   "AND",
+   "OR",
+   "NAND",
+   "XOR"
+  ],
+  "correct": 2,
+  "explanation": "NAND (and NOR) can build all other gates."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 20,
+  "stem": "A light year is a unit of —",
+  "options": [
+   "Time",
+   "Distance",
+   "Speed",
+   "Brightness"
+  ],
+  "correct": 1,
+  "explanation": "Distance light travels in one year ≈ 9.46 × 10¹⁵ m."
+ },
+ {
+  "subject": "hsc_phy",
+  "chapter": 20,
+  "stem": "The Sun's energy comes from —",
+  "options": [
+   "Nuclear fission",
+   "Nuclear fusion",
+   "Chemical burning",
+   "Radioactive decay"
+  ],
+  "correct": 1,
+  "explanation": "Hydrogen nuclei fuse into helium in the core."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 0,
+  "stem": "Which fire extinguisher is suitable for an electrical fire?",
+  "options": [
+   "Water",
+   "CO₂",
+   "Foam",
+   "Sand mixed with water"
+  ],
+  "correct": 1,
+  "explanation": "CO₂ does not conduct electricity and leaves no residue."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 0,
+  "stem": "Which apparatus is used to deliver a precise variable volume in titration?",
+  "options": [
+   "Beaker",
+   "Burette",
+   "Conical flask",
+   "Measuring cylinder"
+  ],
+  "correct": 1,
+  "explanation": "A burette delivers accurate variable volumes."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 1,
+  "stem": "Number of orbitals in a d-subshell is —",
+  "options": [
+   "1",
+   "3",
+   "5",
+   "7"
+  ],
+  "correct": 2,
+  "explanation": "s = 1, p = 3, d = 5, f = 7."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 1,
+  "stem": "Pauli's exclusion principle states an orbital can hold at most —",
+  "options": [
+   "1 electron",
+   "2 electrons with opposite spins",
+   "2 electrons with same spin",
+   "8 electrons"
+  ],
+  "correct": 1,
+  "explanation": "No two electrons can have all four quantum numbers identical."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 1,
+  "stem": "Electronic configuration of chromium (Z = 24) is —",
+  "options": [
+   "[Ar] 3d⁴ 4s²",
+   "[Ar] 3d⁵ 4s¹",
+   "[Ar] 3d⁶",
+   "[Ar] 4s² 4p⁴"
+  ],
+  "correct": 1,
+  "explanation": "Half-filled d-subshell is extra stable."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 1,
+  "stem": "Sodium gives which flame colour?",
+  "options": [
+   "Brick red",
+   "Golden yellow",
+   "Lilac",
+   "Apple green"
+  ],
+  "correct": 1,
+  "explanation": "Na: golden yellow; K: lilac; Ca: brick red; Ba: apple green."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 2,
+  "stem": "The most electronegative element is —",
+  "options": [
+   "Oxygen",
+   "Chlorine",
+   "Fluorine",
+   "Nitrogen"
+  ],
+  "correct": 2,
+  "explanation": "Fluorine has electronegativity 4.0 (Pauling scale)."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 2,
+  "stem": "Bond angle in methane (CH₄) is —",
+  "options": [
+   "90°",
+   "104.5°",
+   "107°",
+   "109.5°"
+  ],
+  "correct": 3,
+  "explanation": "sp³ tetrahedral geometry."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 2,
+  "stem": "Water's unusually high boiling point is due to —",
+  "options": [
+   "Ionic bonds",
+   "Hydrogen bonding",
+   "Metallic bonds",
+   "Van der Waals forces only"
+  ],
+  "correct": 1,
+  "explanation": "Strong intermolecular hydrogen bonds."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 3,
+  "stem": "A catalyst increases reaction rate by —",
+  "options": [
+   "Increasing temperature",
+   "Lowering activation energy",
+   "Increasing concentration",
+   "Shifting equilibrium"
+  ],
+  "correct": 1,
+  "explanation": "It provides an alternative path with lower Eₐ."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 3,
+  "stem": "pH of 0.01 M HCl solution is —",
+  "options": [
+   "1",
+   "2",
+   "12",
+   "0.01"
+  ],
+  "correct": 1,
+  "explanation": "[H⁺] = 10⁻² → pH = 2."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 3,
+  "stem": "Ionic product of water (K_w) at 25 °C is —",
+  "options": [
+   "10⁻⁷",
+   "10⁻¹⁴",
+   "10⁷",
+   "10¹⁴"
+  ],
+  "correct": 1,
+  "explanation": "[H⁺][OH⁻] = 10⁻¹⁴."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 3,
+  "stem": "Increasing pressure in N₂ + 3H₂ ⇌ 2NH₃ shifts the equilibrium —",
+  "options": [
+   "Left",
+   "Right",
+   "No shift",
+   "Stops reaction"
+  ],
+  "correct": 1,
+  "explanation": "Le Chatelier: shifts toward fewer gas moles (4 → 2)."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 4,
+  "stem": "The main acid in vinegar is —",
+  "options": [
+   "Citric acid",
+   "Acetic acid",
+   "Lactic acid",
+   "Formic acid"
+  ],
+  "correct": 1,
+  "explanation": "Vinegar is dilute acetic (ethanoic) acid."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 5,
+  "stem": "Ozone layer depletion is mainly caused by —",
+  "options": [
+   "CO₂",
+   "CFCs",
+   "CH₄",
+   "N₂"
+  ],
+  "correct": 1,
+  "explanation": "Chlorofluorocarbons release chlorine radicals that destroy ozone."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 5,
+  "stem": "Value of the universal gas constant R is —",
+  "options": [
+   "0.0821 J mol⁻¹ K⁻¹",
+   "8.314 J mol⁻¹ K⁻¹",
+   "1.38 × 10⁻²³ J K⁻¹",
+   "6.022 × 10²³"
+  ],
+  "correct": 1,
+  "explanation": "R = 8.314 J mol⁻¹ K⁻¹ (= 0.0821 L atm mol⁻¹ K⁻¹)."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 5,
+  "stem": "Rain is called acid rain when its pH is below —",
+  "options": [
+   "7",
+   "6.5",
+   "5.6",
+   "4"
+  ],
+  "correct": 2,
+  "explanation": "Normal rain is ~5.6 due to dissolved CO₂."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 6,
+  "stem": "General formula of alkanes is —",
+  "options": [
+   "CₙH₂ₙ",
+   "CₙH₂ₙ₊₂",
+   "CₙH₂ₙ₋₂",
+   "CₙHₙ"
+  ],
+  "correct": 1,
+  "explanation": "Saturated hydrocarbons: CₙH₂ₙ₊₂."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 6,
+  "stem": "The functional group of alcohols is —",
+  "options": [
+   "−CHO",
+   "−COOH",
+   "−OH",
+   "−NH₂"
+  ],
+  "correct": 2,
+  "explanation": "Hydroxyl group −OH."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 6,
+  "stem": "How many structural isomers does butane (C₄H₁₀) have?",
+  "options": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "correct": 1,
+  "explanation": "n-butane and isobutane (2-methylpropane)."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 6,
+  "stem": "IUPAC name of CH₃CH₂OH is —",
+  "options": [
+   "Methanol",
+   "Ethanol",
+   "Propanol",
+   "Ethanal"
+  ],
+  "correct": 1,
+  "explanation": "Two-carbon alcohol = ethanol."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 6,
+  "stem": "Molecular formula of benzene is —",
+  "options": [
+   "C₆H₁₂",
+   "C₆H₆",
+   "C₆H₁₄",
+   "C₅H₅"
+  ],
+  "correct": 1,
+  "explanation": "Benzene: C₆H₆, an aromatic ring."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 7,
+  "stem": "4 g NaOH dissolved to make 1 L solution. Its molarity is —",
+  "options": [
+   "0.1 M",
+   "0.4 M",
+   "1 M",
+   "4 M"
+  ],
+  "correct": 0,
+  "explanation": "Moles = 4/40 = 0.1 → 0.1 M."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 8,
+  "stem": "In an electrochemical cell, oxidation occurs at the —",
+  "options": [
+   "Cathode",
+   "Anode",
+   "Salt bridge",
+   "Electrolyte"
+  ],
+  "correct": 1,
+  "explanation": "'An Ox, Red Cat' — anode oxidation, cathode reduction."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 8,
+  "stem": "Value of 1 Faraday is about —",
+  "options": [
+   "9650 C",
+   "96500 C",
+   "1.6 × 10⁻¹⁹ C",
+   "6.022 × 10²³ C"
+  ],
+  "correct": 1,
+  "explanation": "Charge of one mole of electrons ≈ 96,500 C."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 8,
+  "stem": "Standard electrode potential of the hydrogen electrode is —",
+  "options": [
+   "1 V",
+   "0 V",
+   "−1 V",
+   "0.76 V"
+  ],
+  "correct": 1,
+  "explanation": "SHE is the reference: E° = 0.00 V."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 9,
+  "stem": "Chemical formula of urea is —",
+  "options": [
+   "NH₄NO₃",
+   "CO(NH₂)₂",
+   "(NH₄)₂SO₄",
+   "NH₃"
+  ],
+  "correct": 1,
+  "explanation": "Urea contains about 46% nitrogen."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 9,
+  "stem": "The catalyst used in the Haber process is —",
+  "options": [
+   "Platinum",
+   "Iron",
+   "Nickel",
+   "V₂O₅"
+  ],
+  "correct": 1,
+  "explanation": "Finely divided iron (with promoters) for NH₃ synthesis."
+ },
+ {
+  "subject": "hsc_che",
+  "chapter": 9,
+  "stem": "The catalyst used in the Contact process (H₂SO₄) is —",
+  "options": [
+   "Iron",
+   "V₂O₅",
+   "Nickel",
+   "Copper"
+  ],
+  "correct": 1,
+  "explanation": "Vanadium pentoxide oxidizes SO₂ to SO₃."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 0,
+  "stem": "The cell theory was proposed by —",
+  "options": [
+   "Watson and Crick",
+   "Schleiden and Schwann",
+   "Hooke and Brown",
+   "Mendel and Morgan"
+  ],
+  "correct": 1,
+  "explanation": "Schleiden (1838, plants) and Schwann (1839, animals)."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 0,
+  "stem": "Which organelle is called the 'suicide bag' of the cell?",
+  "options": [
+   "Ribosome",
+   "Lysosome",
+   "Golgi body",
+   "Peroxisome"
+  ],
+  "correct": 1,
+  "explanation": "Lysosomes contain digestive enzymes."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 1,
+  "stem": "Crossing over takes place during —",
+  "options": [
+   "Prophase I of meiosis",
+   "Metaphase of mitosis",
+   "Anaphase II",
+   "Telophase I"
+  ],
+  "correct": 0,
+  "explanation": "It occurs in the pachytene stage of prophase I."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 1,
+  "stem": "Chromosomes line up at the equator during —",
+  "options": [
+   "Prophase",
+   "Metaphase",
+   "Anaphase",
+   "Telophase"
+  ],
+  "correct": 1,
+  "explanation": "Metaphase plate formation."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 2,
+  "stem": "Almost all enzymes are —",
+  "options": [
+   "Lipids",
+   "Carbohydrates",
+   "Proteins",
+   "Nucleic acids"
+  ],
+  "correct": 2,
+  "explanation": "Enzymes are proteins (except ribozymes)."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 3,
+  "stem": "Tobacco Mosaic Virus (TMV) was first crystallized by —",
+  "options": [
+   "Ivanowsky",
+   "Stanley",
+   "Beijerinck",
+   "Pasteur"
+  ],
+  "correct": 1,
+  "explanation": "W. M. Stanley crystallized TMV in 1935."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 3,
+  "stem": "Bacteria are —",
+  "options": [
+   "Eukaryotes",
+   "Prokaryotes",
+   "Viruses",
+   "Fungi"
+  ],
+  "correct": 1,
+  "explanation": "They lack a membrane-bound nucleus."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 6,
+  "stem": "Double fertilization is a feature of —",
+  "options": [
+   "Gymnosperms",
+   "Angiosperms",
+   "Pteridophytes",
+   "Bryophytes"
+  ],
+  "correct": 1,
+  "explanation": "One sperm fertilizes the egg, the other forms endosperm."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 6,
+  "stem": "Cycas is an example of a —",
+  "options": [
+   "Gymnosperm",
+   "Angiosperm",
+   "Bryophyte",
+   "Alga"
+  ],
+  "correct": 0,
+  "explanation": "Gymnosperms have naked seeds."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 7,
+  "stem": "Which tissue is responsible for cell division and growth?",
+  "options": [
+   "Permanent tissue",
+   "Meristematic tissue",
+   "Xylem",
+   "Epidermis"
+  ],
+  "correct": 1,
+  "explanation": "Meristem cells divide continuously."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 8,
+  "stem": "The light reaction of photosynthesis occurs in the —",
+  "options": [
+   "Stroma",
+   "Thylakoid (grana)",
+   "Mitochondria",
+   "Cytoplasm"
+  ],
+  "correct": 1,
+  "explanation": "The Calvin cycle (dark reaction) occurs in the stroma."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 8,
+  "stem": "Glycolysis takes place in the —",
+  "options": [
+   "Mitochondrial matrix",
+   "Cytoplasm",
+   "Chloroplast",
+   "Nucleus"
+  ],
+  "correct": 1,
+  "explanation": "Glucose → 2 pyruvate in the cytosol."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 8,
+  "stem": "Krebs cycle occurs in the —",
+  "options": [
+   "Cytoplasm",
+   "Mitochondrial matrix",
+   "Ribosome",
+   "Golgi body"
+  ],
+  "correct": 1,
+  "explanation": "Also called the citric acid / TCA cycle."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 8,
+  "stem": "Which is a C₄ plant?",
+  "options": [
+   "Rice",
+   "Wheat",
+   "Maize",
+   "Potato"
+  ],
+  "correct": 2,
+  "explanation": "Maize and sugarcane use the C₄ pathway."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 8,
+  "stem": "The plant hormone mainly responsible for cell elongation is —",
+  "options": [
+   "Auxin",
+   "Ethylene",
+   "Abscisic acid",
+   "Cytokinin"
+  ],
+  "correct": 0,
+  "explanation": "Auxin (IAA) promotes cell elongation."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 10,
+  "stem": "Tissue culture is possible because plant cells show —",
+  "options": [
+   "Plasmolysis",
+   "Totipotency",
+   "Osmosis",
+   "Dormancy"
+  ],
+  "correct": 1,
+  "explanation": "A single plant cell can regenerate a whole plant."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 12,
+  "stem": "Hydra belongs to phylum —",
+  "options": [
+   "Porifera",
+   "Cnidaria",
+   "Annelida",
+   "Mollusca"
+  ],
+  "correct": 1,
+  "explanation": "Hydra is a cnidarian with cnidocytes (stinging cells)."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 13,
+  "stem": "The excretory organs of a grasshopper are —",
+  "options": [
+   "Nephridia",
+   "Malpighian tubules",
+   "Kidneys",
+   "Flame cells"
+  ],
+  "correct": 1,
+  "explanation": "Insects excrete via Malpighian tubules."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 14,
+  "stem": "The largest gland of the human body is the —",
+  "options": [
+   "Pancreas",
+   "Liver",
+   "Thyroid",
+   "Pituitary"
+  ],
+  "correct": 1,
+  "explanation": "The liver also produces bile."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 15,
+  "stem": "The pacemaker of the human heart is the —",
+  "options": [
+   "AV node",
+   "SA node",
+   "Bundle of His",
+   "Purkinje fibres"
+  ],
+  "correct": 1,
+  "explanation": "The sinoatrial node initiates each heartbeat."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 15,
+  "stem": "Which vitamin is essential for blood clotting?",
+  "options": [
+   "Vitamin A",
+   "Vitamin C",
+   "Vitamin D",
+   "Vitamin K"
+  ],
+  "correct": 3,
+  "explanation": "Vitamin K is needed to make clotting factors."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 15,
+  "stem": "ABO blood groups were discovered by —",
+  "options": [
+   "William Harvey",
+   "Karl Landsteiner",
+   "Robert Koch",
+   "Louis Pasteur"
+  ],
+  "correct": 1,
+  "explanation": "Landsteiner discovered them in 1900–1901."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 19,
+  "stem": "The 'master gland' of the body is the —",
+  "options": [
+   "Thyroid",
+   "Adrenal",
+   "Pituitary",
+   "Pineal"
+  ],
+  "correct": 2,
+  "explanation": "The pituitary controls many other endocrine glands."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 19,
+  "stem": "The 'fight or flight' hormone is —",
+  "options": [
+   "Insulin",
+   "Adrenaline",
+   "Thyroxine",
+   "Oxytocin"
+  ],
+  "correct": 1,
+  "explanation": "Secreted by the adrenal medulla."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 21,
+  "stem": "Antibodies are produced by —",
+  "options": [
+   "T lymphocytes",
+   "B lymphocytes (plasma cells)",
+   "Neutrophils",
+   "Platelets"
+  ],
+  "correct": 1,
+  "explanation": "Activated B cells become antibody-secreting plasma cells."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 22,
+  "stem": "Haemophilia is a —",
+  "options": [
+   "Y-linked disease",
+   "X-linked recessive disease",
+   "Autosomal dominant disease",
+   "Viral disease"
+  ],
+  "correct": 1,
+  "explanation": "It is more common in males."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 22,
+  "stem": "'On the Origin of Species' was published by Darwin in —",
+  "options": [
+   "1809",
+   "1859",
+   "1869",
+   "1900"
+  ],
+  "correct": 1,
+  "explanation": "Published in 1859, proposing natural selection."
+ },
+ {
+  "subject": "hsc_bio",
+  "chapter": 22,
+  "stem": "The theory of inheritance of acquired characters was proposed by —",
+  "options": [
+   "Darwin",
+   "Lamarck",
+   "de Vries",
+   "Mendel"
+  ],
+  "correct": 1,
+  "explanation": "Lamarck (1809)."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 0,
+  "stem": "Determinant of the matrix [[2, 3], [1, 4]] is —",
+  "options": [
+   "5",
+   "8",
+   "11",
+   "−5"
+  ],
+  "correct": 0,
+  "explanation": "2×4 − 3×1 = 5."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 0,
+  "stem": "If A is 2×3 and B is 3×2, then AB is of order —",
+  "options": [
+   "3×3",
+   "2×2",
+   "2×3",
+   "3×2"
+  ],
+  "correct": 1,
+  "explanation": "(2×3)(3×2) → 2×2."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 0,
+  "stem": "A square matrix is singular if its determinant is —",
+  "options": [
+   "1",
+   "0",
+   "Negative",
+   "Undefined"
+  ],
+  "correct": 1,
+  "explanation": "Singular matrices have no inverse."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 2,
+  "stem": "Slope of the line 2x + 3y = 6 is —",
+  "options": [
+   "2/3",
+   "−2/3",
+   "3/2",
+   "−3/2"
+  ],
+  "correct": 1,
+  "explanation": "y = −(2/3)x + 2."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 2,
+  "stem": "Two lines are perpendicular if their slopes satisfy —",
+  "options": [
+   "m₁ = m₂",
+   "m₁m₂ = 1",
+   "m₁m₂ = −1",
+   "m₁ + m₂ = 0"
+  ],
+  "correct": 2,
+  "explanation": "Product of slopes of perpendicular lines is −1."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 2,
+  "stem": "Distance from the origin to 3x + 4y − 10 = 0 is —",
+  "options": [
+   "2",
+   "10",
+   "5",
+   "10/7"
+  ],
+  "correct": 0,
+  "explanation": "|−10|/√(9 + 16) = 10/5 = 2."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 3,
+  "stem": "Centre and radius of x² + y² − 4x − 6y − 12 = 0 are —",
+  "options": [
+   "(2, 3), 5",
+   "(−2, −3), 5",
+   "(2, 3), √12",
+   "(4, 6), 5"
+  ],
+  "correct": 0,
+  "explanation": "Centre (2, 3); r = √(4 + 9 + 12) = 5."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 4,
+  "stem": "⁵P₂ = ?",
+  "options": [
+   "10",
+   "20",
+   "25",
+   "60"
+  ],
+  "correct": 1,
+  "explanation": "5!/3! = 20."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 4,
+  "stem": "⁵C₂ = ?",
+  "options": [
+   "10",
+   "20",
+   "5",
+   "15"
+  ],
+  "correct": 0,
+  "explanation": "5!/(2!3!) = 10."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 4,
+  "stem": "Number of arrangements of the letters of 'BOOK' is —",
+  "options": [
+   "24",
+   "12",
+   "6",
+   "4"
+  ],
+  "correct": 1,
+  "explanation": "4!/2! = 12 (O repeats twice)."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 6,
+  "stem": "sin(90° + θ) = ?",
+  "options": [
+   "sin θ",
+   "−sin θ",
+   "cos θ",
+   "−cos θ"
+  ],
+  "correct": 2,
+  "explanation": "In the second quadrant sine is positive; sin → cos for 90°."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 5,
+  "stem": "sin 2θ = ?",
+  "options": [
+   "2 sin θ",
+   "2 sin θ cos θ",
+   "sin²θ − cos²θ",
+   "1 − 2sin²θ"
+  ],
+  "correct": 1,
+  "explanation": "Double-angle formula."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 7,
+  "stem": "Domain of f(x) = √(x − 2) is —",
+  "options": [
+   "x > 2",
+   "x ≥ 2",
+   "x ≤ 2",
+   "All real x"
+  ],
+  "correct": 1,
+  "explanation": "x − 2 ≥ 0."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 8,
+  "stem": "d/dx (x³) = ?",
+  "options": [
+   "x²",
+   "3x²",
+   "3x³",
+   "x⁴/4"
+  ],
+  "correct": 1,
+  "explanation": "Power rule: nxⁿ⁻¹."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 8,
+  "stem": "d/dx (sin x) = ?",
+  "options": [
+   "−cos x",
+   "cos x",
+   "−sin x",
+   "tan x"
+  ],
+  "correct": 1,
+  "explanation": "Derivative of sin x is cos x."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 8,
+  "stem": "d/dx (ln x) = ?",
+  "options": [
+   "x",
+   "1/x",
+   "eˣ",
+   "ln x"
+  ],
+  "correct": 1,
+  "explanation": "d/dx ln x = 1/x (x > 0)."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 9,
+  "stem": "∫ cos x dx = ?",
+  "options": [
+   "−sin x + c",
+   "sin x + c",
+   "cos x + c",
+   "tan x + c"
+  ],
+  "correct": 1,
+  "explanation": "Since d/dx(sin x) = cos x."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 9,
+  "stem": "∫₀¹ 2x dx = ?",
+  "options": [
+   "0",
+   "1",
+   "2",
+   "1/2"
+  ],
+  "correct": 1,
+  "explanation": "[x²]₀¹ = 1."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 10,
+  "stem": "The solution of |x − 2| < 3 is —",
+  "options": [
+   "−1 < x < 5",
+   "x < 5",
+   "x > −1",
+   "1 < x < 5"
+  ],
+  "correct": 0,
+  "explanation": "−3 < x − 2 < 3 → −1 < x < 5."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 11,
+  "stem": "In linear programming, the optimal value of the objective function occurs at —",
+  "options": [
+   "The origin always",
+   "A vertex (corner point) of the feasible region",
+   "The centre of the region",
+   "Outside the region"
+  ],
+  "correct": 1,
+  "explanation": "Corner-point theorem."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 12,
+  "stem": "i⁴ = ?",
+  "options": [
+   "−1",
+   "1",
+   "i",
+   "−i"
+  ],
+  "correct": 1,
+  "explanation": "i² = −1, so i⁴ = 1."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 12,
+  "stem": "Modulus of 3 + 4i is —",
+  "options": [
+   "7",
+   "5",
+   "25",
+   "1"
+  ],
+  "correct": 1,
+  "explanation": "√(9 + 16) = 5."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 13,
+  "stem": "For x² − 5x + 6 = 0, the sum of the roots is —",
+  "options": [
+   "−5",
+   "5",
+   "6",
+   "−6"
+  ],
+  "correct": 1,
+  "explanation": "Sum = −b/a = 5; product = c/a = 6."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 13,
+  "stem": "If b² − 4ac < 0, the roots of ax² + bx + c = 0 are —",
+  "options": [
+   "Real and equal",
+   "Real and unequal",
+   "Imaginary (complex)",
+   "Rational"
+  ],
+  "correct": 2,
+  "explanation": "Negative discriminant → complex conjugate roots."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 15,
+  "stem": "The eccentricity of a parabola is —",
+  "options": [
+   "0",
+   "1",
+   "Less than 1",
+   "Greater than 1"
+  ],
+  "correct": 1,
+  "explanation": "Circle e = 0; ellipse e < 1; parabola e = 1; hyperbola e > 1."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 15,
+  "stem": "Length of the latus rectum of y² = 4ax is —",
+  "options": [
+   "a",
+   "2a",
+   "4a",
+   "8a"
+  ],
+  "correct": 2,
+  "explanation": "Latus rectum = 4a."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 16,
+  "stem": "tan⁻¹(1) = ?",
+  "options": [
+   "π/6",
+   "π/4",
+   "π/3",
+   "π/2"
+  ],
+  "correct": 1,
+  "explanation": "tan 45° = 1."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 17,
+  "stem": "Resultant of two equal forces P acting at 120° is —",
+  "options": [
+   "0",
+   "P",
+   "√2 P",
+   "2P"
+  ],
+  "correct": 1,
+  "explanation": "R² = P² + P² + 2P² cos 120° = P²."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 18,
+  "stem": "A body falls freely from rest. Its velocity after 2 s is (g = 9.8 m/s²) —",
+  "options": [
+   "9.8 m/s",
+   "19.6 m/s",
+   "4.9 m/s",
+   "39.2 m/s"
+  ],
+  "correct": 1,
+  "explanation": "v = gt = 19.6 m/s."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 19,
+  "stem": "Probability of at least one head in two coin tosses is —",
+  "options": [
+   "1/4",
+   "1/2",
+   "3/4",
+   "1"
+  ],
+  "correct": 2,
+  "explanation": "1 − P(no head) = 1 − 1/4 = 3/4."
+ },
+ {
+  "subject": "hsc_hmath",
+  "chapter": 19,
+  "stem": "Variance of the data 5, 5, 5, 5 is —",
+  "options": [
+   "5",
+   "1",
+   "0",
+   "25"
+  ],
+  "correct": 2,
+  "explanation": "No dispersion when all values are equal."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 0,
+  "stem": "1 nanometre equals —",
+  "options": [
+   "10⁻⁶ m",
+   "10⁻⁹ m",
+   "10⁻¹² m",
+   "10⁻³ m"
+  ],
+  "correct": 1,
+  "explanation": "Nanotechnology works at 1–100 nm scale."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 0,
+  "stem": "The term 'Artificial Intelligence' was coined by —",
+  "options": [
+   "Alan Turing",
+   "John McCarthy",
+   "Charles Babbage",
+   "Marvin Minsky"
+  ],
+  "correct": 1,
+  "explanation": "McCarthy coined it in 1956 (Dartmouth Conference)."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 1,
+  "stem": "Bluetooth is an example of —",
+  "options": [
+   "LAN",
+   "MAN",
+   "PAN",
+   "WAN"
+  ],
+  "correct": 2,
+  "explanation": "Personal Area Network, about 10 m range."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 1,
+  "stem": "In which topology are all nodes connected to a central hub?",
+  "options": [
+   "Bus",
+   "Ring",
+   "Star",
+   "Mesh"
+  ],
+  "correct": 2,
+  "explanation": "Star topology uses a central hub/switch."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 1,
+  "stem": "The IEEE standard for Wi-Fi is —",
+  "options": [
+   "802.3",
+   "802.11",
+   "802.15",
+   "802.16"
+  ],
+  "correct": 1,
+  "explanation": "802.3 = Ethernet, 802.15 = Bluetooth, 802.16 = WiMAX."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 1,
+  "stem": "The unit of data transmission speed (bandwidth) is —",
+  "options": [
+   "Hz",
+   "bps",
+   "Byte",
+   "Watt"
+  ],
+  "correct": 1,
+  "explanation": "Bits per second."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 2,
+  "stem": "Binary equivalent of decimal 10 is —",
+  "options": [
+   "1001",
+   "1010",
+   "1100",
+   "1110"
+  ],
+  "correct": 1,
+  "explanation": "8 + 2 = 10 → 1010."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 2,
+  "stem": "(1111)₂ in decimal is —",
+  "options": [
+   "14",
+   "15",
+   "16",
+   "17"
+  ],
+  "correct": 1,
+  "explanation": "8 + 4 + 2 + 1 = 15."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 2,
+  "stem": "Hexadecimal of decimal 255 is —",
+  "options": [
+   "EF",
+   "FF",
+   "FE",
+   "F0"
+  ],
+  "correct": 1,
+  "explanation": "255 = 15×16 + 15 = FF."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 2,
+  "stem": "According to De Morgan's theorem, (A·B)' = ?",
+  "options": [
+   "A' · B'",
+   "A' + B'",
+   "A + B",
+   "A · B"
+  ],
+  "correct": 1,
+  "explanation": "The complement of a product equals the sum of complements."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 2,
+  "stem": "The 'Sum' output of a half adder is —",
+  "options": [
+   "A AND B",
+   "A OR B",
+   "A XOR B",
+   "A NAND B"
+  ],
+  "correct": 2,
+  "explanation": "Carry = A·B, Sum = A ⊕ B."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 2,
+  "stem": "A + A' = ?",
+  "options": [
+   "0",
+   "1",
+   "A",
+   "A'"
+  ],
+  "correct": 1,
+  "explanation": "Complement law in Boolean algebra."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 3,
+  "stem": "HTML stands for —",
+  "options": [
+   "HyperText Markup Language",
+   "High Text Machine Language",
+   "HyperTool Markup Language",
+   "Home Text Markup Language"
+  ],
+  "correct": 0,
+  "explanation": "HTML structures web pages."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 3,
+  "stem": "Which tag creates a hyperlink?",
+  "options": [
+   "<link>",
+   "<a>",
+   "<href>",
+   "<url>"
+  ],
+  "correct": 1,
+  "explanation": "<a href=\"…\">text</a>"
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 3,
+  "stem": "Which tag creates the largest heading?",
+  "options": [
+   "<h6>",
+   "<head>",
+   "<h1>",
+   "<heading>"
+  ],
+  "correct": 2,
+  "explanation": "h1 is the largest, h6 the smallest."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 4,
+  "stem": "Which is NOT a valid C variable name?",
+  "options": [
+   "total",
+   "_sum",
+   "2num",
+   "num2"
+  ],
+  "correct": 2,
+  "explanation": "Identifiers cannot start with a digit."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 4,
+  "stem": "Format specifier for an integer in C is —",
+  "options": [
+   "%f",
+   "%c",
+   "%d",
+   "%s"
+  ],
+  "correct": 2,
+  "explanation": "%d for int, %f float, %c char, %s string."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 4,
+  "stem": "Which loop executes at least once?",
+  "options": [
+   "for",
+   "while",
+   "do-while",
+   "None"
+  ],
+  "correct": 2,
+  "explanation": "do-while checks the condition after the body."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 4,
+  "stem": "printf() is declared in the header file —",
+  "options": [
+   "math.h",
+   "conio.h",
+   "stdio.h",
+   "string.h"
+  ],
+  "correct": 2,
+  "explanation": "Standard input/output header."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 5,
+  "stem": "SQL stands for —",
+  "options": [
+   "Structured Query Language",
+   "Simple Query Language",
+   "Sequential Question Language",
+   "System Query Logic"
+  ],
+  "correct": 0,
+  "explanation": "Used to manage relational databases."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 5,
+  "stem": "A primary key must be —",
+  "options": [
+   "Repeated",
+   "Unique and not null",
+   "Always numeric",
+   "Optional"
+  ],
+  "correct": 1,
+  "explanation": "It uniquely identifies each record."
+ },
+ {
+  "subject": "hsc_ict",
+  "chapter": 5,
+  "stem": "Which SQL command retrieves data?",
+  "options": [
+   "INSERT",
+   "UPDATE",
+   "SELECT",
+   "DELETE"
+  ],
+  "correct": 2,
+  "explanation": "SELECT … FROM … WHERE …"
+ },
+ {
+  "subject": "hsc_acc",
+  "chapter": 2,
+  "stem": "A bank reconciliation statement reconciles —",
+  "options": [
+   "Cash book and pass book balances",
+   "Trial balance and ledger",
+   "Income and expenses",
+   "Assets and liabilities"
+  ],
+  "correct": 0,
+  "explanation": "It explains differences between the bank column of the cash book and the bank statement."
+ },
+ {
+  "subject": "hsc_acc",
+  "chapter": 3,
+  "stem": "Machine cost Tk 10,000, scrap value Tk 2,000, life 4 years. Annual straight-line depreciation is —",
+  "options": [
+   "Tk 2,500",
+   "Tk 2,000",
+   "Tk 3,000",
+   "Tk 1,500"
+  ],
+  "correct": 1,
+  "explanation": "(10,000 − 2,000)/4 = 2,000."
+ },
+ {
+  "subject": "hsc_acc",
+  "chapter": 4,
+  "stem": "When a trial balance does not agree, the difference is temporarily placed in —",
+  "options": [
+   "Capital account",
+   "Suspense account",
+   "Drawings account",
+   "Cash account"
+  ],
+  "correct": 1,
+  "explanation": "Suspense account holds the difference until errors are found."
+ },
+ {
+  "subject": "hsc_acc",
+  "chapter": 7,
+  "stem": "Non-profit organizations prepare —",
+  "options": [
+   "Trading account",
+   "Receipts and payments account",
+   "Manufacturing account",
+   "Profit and loss appropriation account"
+  ],
+  "correct": 1,
+  "explanation": "It summarizes cash receipts and payments; an income & expenditure account is also prepared."
+ },
+ {
+  "subject": "hsc_acc",
+  "chapter": 0,
+  "stem": "Goodwill is a(n) —",
+  "options": [
+   "Current asset",
+   "Fictitious asset",
+   "Intangible asset",
+   "Liability"
+  ],
+  "correct": 2,
+  "explanation": "It has value but no physical form."
+ },
+ {
+  "subject": "hsc_bom",
+  "chapter": 2,
+  "stem": "The father of scientific management is —",
+  "options": [
+   "Henri Fayol",
+   "F. W. Taylor",
+   "Peter Drucker",
+   "Elton Mayo"
+  ],
+  "correct": 1,
+  "explanation": "Taylor introduced scientific management."
+ },
+ {
+  "subject": "hsc_bom",
+  "chapter": 2,
+  "stem": "Henri Fayol gave how many principles of management?",
+  "options": [
+   "10",
+   "12",
+   "14",
+   "16"
+  ],
+  "correct": 2,
+  "explanation": "Fayol's 14 principles of management."
+ },
+ {
+  "subject": "hsc_bom",
+  "chapter": 3,
+  "stem": "The first function of management is —",
+  "options": [
+   "Organizing",
+   "Planning",
+   "Directing",
+   "Controlling"
+  ],
+  "correct": 1,
+  "explanation": "Planning comes before all other functions."
+ },
+ {
+  "subject": "hsc_bom",
+  "chapter": 6,
+  "stem": "The highest level in Maslow's hierarchy of needs is —",
+  "options": [
+   "Safety",
+   "Esteem",
+   "Self-actualization",
+   "Social"
+  ],
+  "correct": 2,
+  "explanation": "Physiological → safety → social → esteem → self-actualization."
+ },
+ {
+  "subject": "hsc_fin",
+  "chapter": 3,
+  "stem": "Relationship between risk and expected return is generally —",
+  "options": [
+   "Negative",
+   "Positive",
+   "None",
+   "Fixed"
+  ],
+  "correct": 1,
+  "explanation": "Higher risk requires higher expected return."
+ },
+ {
+  "subject": "hsc_fin",
+  "chapter": 4,
+  "stem": "A project should be accepted if its NPV is —",
+  "options": [
+   "Negative",
+   "Zero or positive",
+   "Less than cost",
+   "Equal to IRR"
+  ],
+  "correct": 1,
+  "explanation": "Positive NPV adds value."
+ },
+ {
+  "subject": "hsc_fin",
+  "chapter": 1,
+  "stem": "How many stock exchanges are there in Bangladesh?",
+  "options": [
+   "1",
+   "2",
+   "3",
+   "4"
+  ],
+  "correct": 1,
+  "explanation": "Dhaka Stock Exchange (DSE) and Chittagong Stock Exchange (CSE)."
+ },
+ {
+  "subject": "hsc_fin",
+  "chapter": 6,
+  "stem": "'Utmost good faith' is a principle of —",
+  "options": [
+   "Banking",
+   "Insurance",
+   "Partnership",
+   "Taxation"
+  ],
+  "correct": 1,
+  "explanation": "Both insurer and insured must disclose all material facts."
+ },
+ {
+  "subject": "hsc_mkt",
+  "chapter": 3,
+  "stem": "The 4Ps of marketing are —",
+  "options": [
+   "Product, Price, Place, Promotion",
+   "People, Price, Plan, Profit",
+   "Product, Profit, Place, Power",
+   "Price, Packaging, People, Place"
+  ],
+  "correct": 0,
+  "explanation": "The marketing mix."
+ },
+ {
+  "subject": "hsc_mkt",
+  "chapter": 2,
+  "stem": "Who is called the father of modern marketing?",
+  "options": [
+   "Philip Kotler",
+   "Peter Drucker",
+   "Adam Smith",
+   "F. W. Taylor"
+  ],
+  "correct": 0,
+  "explanation": "Philip Kotler."
+ },
+ {
+  "subject": "hsc_eco",
+  "chapter": 1,
+  "stem": "An indifference curve is normally —",
+  "options": [
+   "Concave to the origin",
+   "Convex to the origin",
+   "A straight line",
+   "Vertical"
+  ],
+  "correct": 1,
+  "explanation": "Due to diminishing marginal rate of substitution."
+ },
+ {
+  "subject": "hsc_eco",
+  "chapter": 3,
+  "stem": "A market with a single seller is —",
+  "options": [
+   "Perfect competition",
+   "Monopoly",
+   "Oligopoly",
+   "Monopolistic competition"
+  ],
+  "correct": 1,
+  "explanation": "Mono = one seller."
+ },
+ {
+  "subject": "hsc_eco",
+  "chapter": 5,
+  "stem": "A continuous rise in the general price level is called —",
+  "options": [
+   "Deflation",
+   "Inflation",
+   "Recession",
+   "Depreciation"
+  ],
+  "correct": 1,
+  "explanation": "Inflation reduces purchasing power of money."
+ },
+ {
+  "subject": "hsc_civ",
+  "chapter": 0,
+  "stem": "Magna Carta was signed in —",
+  "options": [
+   "1215",
+   "1688",
+   "1789",
+   "1066"
+  ],
+  "correct": 0,
+  "explanation": "Signed by King John of England in 1215."
+ },
+ {
+  "subject": "hsc_civ",
+  "chapter": 4,
+  "stem": "The theory of separation of powers was given by —",
+  "options": [
+   "Rousseau",
+   "Montesquieu",
+   "Hobbes",
+   "Locke"
+  ],
+  "correct": 1,
+  "explanation": "'The Spirit of the Laws' (1748)."
+ },
+ {
+  "subject": "hsc_civ",
+  "chapter": 4,
+  "stem": "'The Social Contract' was written by —",
+  "options": [
+   "Hobbes",
+   "Locke",
+   "Rousseau",
+   "Plato"
+  ],
+  "correct": 2,
+  "explanation": "Jean-Jacques Rousseau (1762)."
+ },
+ {
+  "subject": "hsc_his",
+  "chapter": 2,
+  "stem": "Din-i-Ilahi was introduced by Emperor —",
+  "options": [
+   "Babur",
+   "Humayun",
+   "Akbar",
+   "Aurangzeb"
+  ],
+  "correct": 2,
+  "explanation": "Akbar introduced it in 1582."
+ },
+ {
+  "subject": "hsc_his",
+  "chapter": 2,
+  "stem": "The First Battle of Panipat was fought in —",
+  "options": [
+   "1526",
+   "1556",
+   "1761",
+   "1576"
+  ],
+  "correct": 0,
+  "explanation": "Babur defeated Ibrahim Lodi in 1526."
+ },
+ {
+  "subject": "hsc_his",
+  "chapter": 3,
+  "stem": "The Sepoy Mutiny took place in —",
+  "options": [
+   "1757",
+   "1857",
+   "1905",
+   "1947"
+  ],
+  "correct": 1,
+  "explanation": "The revolt of 1857."
+ },
+ {
+  "subject": "hsc_his",
+  "chapter": 4,
+  "stem": "The Lahore Resolution was adopted in —",
+  "options": [
+   "1930",
+   "1940",
+   "1946",
+   "1947"
+  ],
+  "correct": 1,
+  "explanation": "23 March 1940."
+ },
+ {
+  "subject": "hsc_log",
+  "chapter": 0,
+  "stem": "Who is called the father of logic?",
+  "options": [
+   "Socrates",
+   "Plato",
+   "Aristotle",
+   "Bacon"
+  ],
+  "correct": 2,
+  "explanation": "Aristotle systematized deductive logic."
+ },
+ {
+  "subject": "hsc_log",
+  "chapter": 2,
+  "stem": "A standard categorical syllogism has how many terms?",
+  "options": [
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "correct": 1,
+  "explanation": "Major, minor and middle terms."
+ },
+ {
+  "subject": "hsc_log",
+  "chapter": 2,
+  "stem": "Deductive reasoning moves from —",
+  "options": [
+   "Particular to general",
+   "General to particular",
+   "Particular to particular",
+   "Observation to theory"
+  ],
+  "correct": 1,
+  "explanation": "Conclusions follow necessarily from general premises."
+ },
+ {
+  "subject": "hsc_soc",
+  "chapter": 0,
+  "stem": "The term 'sociology' was coined by —",
+  "options": [
+   "Émile Durkheim",
+   "Auguste Comte",
+   "Max Weber",
+   "Karl Marx"
+  ],
+  "correct": 1,
+  "explanation": "Auguste Comte (1838)."
+ },
+ {
+  "subject": "hsc_soc",
+  "chapter": 1,
+  "stem": "Family is an example of a —",
+  "options": [
+   "Secondary group",
+   "Primary group",
+   "Formal group",
+   "Out-group"
+  ],
+  "correct": 1,
+  "explanation": "Primary groups have close, face-to-face relationships."
+ },
+ {
+  "subject": "gk_bd",
+  "chapter": 5,
+  "stem": "The national flower of Bangladesh is —",
+  "options": [
+   "Rose",
+   "Water lily (Shapla)",
+   "Lotus",
+   "Jasmine"
+  ],
+  "correct": 1,
+  "explanation": "The water lily (shapla)."
+ },
+ {
+  "subject": "gk_bd",
+  "chapter": 5,
+  "stem": "The national fruit of Bangladesh is —",
+  "options": [
+   "Mango",
+   "Jackfruit",
+   "Banana",
+   "Lychee"
+  ],
+  "correct": 1,
+  "explanation": "Jackfruit (kanthal)."
+ },
+ {
+  "subject": "gk_bd",
+  "chapter": 5,
+  "stem": "The national animal of Bangladesh is —",
+  "options": [
+   "Elephant",
+   "Royal Bengal Tiger",
+   "Deer",
+   "Dolphin"
+  ],
+  "correct": 1,
+  "explanation": "Royal Bengal Tiger."
+ },
+ {
+  "subject": "gk_bd",
+  "chapter": 1,
+  "stem": "How many divisions does Bangladesh have?",
+  "options": [
+   "6",
+   "7",
+   "8",
+   "9"
+  ],
+  "correct": 2,
+  "explanation": "8 divisions."
+ },
+ {
+  "subject": "gk_bd",
+  "chapter": 1,
+  "stem": "How many districts does Bangladesh have?",
+  "options": [
+   "60",
+   "62",
+   "64",
+   "68"
+  ],
+  "correct": 2,
+  "explanation": "64 districts."
+ },
+ {
+  "subject": "gk_bd",
+  "chapter": 1,
+  "stem": "The largest district of Bangladesh by area is —",
+  "options": [
+   "Khulna",
+   "Rangamati",
+   "Bandarban",
+   "Dhaka"
+  ],
+  "correct": 1,
+  "explanation": "Rangamati."
+ },
+ {
+  "subject": "gk_bd",
+  "chapter": 3,
+  "stem": "The Padma Bridge was opened to traffic in —",
+  "options": [
+   "2020",
+   "2021",
+   "2022",
+   "2023"
+  ],
+  "correct": 2,
+  "explanation": "Inaugurated on 25 June 2022."
+ },
+ {
+  "subject": "gk_bd",
+  "chapter": 3,
+  "stem": "The Rooppur Nuclear Power Plant is located in —",
+  "options": [
+   "Rajshahi",
+   "Pabna",
+   "Kushtia",
+   "Natore"
+  ],
+  "correct": 1,
+  "explanation": "Ishwardi upazila, Pabna."
+ },
+ {
+  "subject": "gk_bd",
+  "chapter": 4,
+  "stem": "UNESCO declared 21 February as International Mother Language Day in —",
+  "options": [
+   "1952",
+   "1999",
+   "2000",
+   "2010"
+  ],
+  "correct": 1,
+  "explanation": "Declared on 17 November 1999; first observed in 2000."
+ },
+ {
+  "subject": "gk_bd",
+  "chapter": 1,
+  "stem": "Bangladesh's only coral island is —",
+  "options": [
+   "Bhola",
+   "Hatiya",
+   "St. Martin's Island",
+   "Sandwip"
+  ],
+  "correct": 2,
+  "explanation": "St. Martin's Island in the Bay of Bengal."
+ },
+ {
+  "subject": "gk_int",
+  "chapter": 1,
+  "stem": "The United Nations was founded on —",
+  "options": [
+   "24 October 1945",
+   "26 June 1945",
+   "10 December 1948",
+   "1 January 1942"
+  ],
+  "correct": 0,
+  "explanation": "UN Day is 24 October."
+ },
+ {
+  "subject": "gk_int",
+  "chapter": 1,
+  "stem": "The headquarters of the WHO is in —",
+  "options": [
+   "New York",
+   "Geneva",
+   "Paris",
+   "Rome"
+  ],
+  "correct": 1,
+  "explanation": "Geneva, Switzerland."
+ },
+ {
+  "subject": "gk_int",
+  "chapter": 1,
+  "stem": "The IMF headquarters is in —",
+  "options": [
+   "New York",
+   "London",
+   "Washington, D.C.",
+   "Geneva"
+  ],
+  "correct": 2,
+  "explanation": "Washington, D.C., USA."
+ },
+ {
+  "subject": "gk_int",
+  "chapter": 0,
+  "stem": "The largest country in the world by area is —",
+  "options": [
+   "China",
+   "Canada",
+   "Russia",
+   "USA"
+  ],
+  "correct": 2,
+  "explanation": "Russia."
+ },
+ {
+  "subject": "gk_int",
+  "chapter": 0,
+  "stem": "The smallest country in the world is —",
+  "options": [
+   "Monaco",
+   "Vatican City",
+   "San Marino",
+   "Maldives"
+  ],
+  "correct": 1,
+  "explanation": "Vatican City (about 0.44 km²)."
+ },
+ {
+  "subject": "gk_int",
+  "chapter": 0,
+  "stem": "The longest river in the world is generally considered the —",
+  "options": [
+   "Amazon",
+   "Nile",
+   "Yangtze",
+   "Mississippi"
+  ],
+  "correct": 1,
+  "explanation": "The Nile (~6,650 km), though some measurements favour the Amazon."
+ },
+ {
+  "subject": "gk_int",
+  "chapter": 4,
+  "stem": "The 2028 Summer Olympics will be held in —",
+  "options": [
+   "Paris",
+   "Brisbane",
+   "Los Angeles",
+   "Tokyo"
+  ],
+  "correct": 2,
+  "explanation": "Los Angeles, USA."
+ },
+ {
+  "subject": "gk_int",
+  "chapter": 0,
+  "stem": "The currency of Japan is —",
+  "options": [
+   "Yuan",
+   "Won",
+   "Yen",
+   "Ringgit"
+  ],
+  "correct": 2,
+  "explanation": "Japanese yen."
+ }
+]

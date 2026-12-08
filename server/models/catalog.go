@@ -1,0 +1,70 @@
+package models
+
+import "time"
+
+type Level struct {
+	ID        int64     `json:"id"`
+	Slug      string    `json:"slug"`
+	NameEn    string    `json:"name_en"`
+	NameBn    string    `json:"name_bn"`
+	Sort      int       `json:"sort"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+
+	Tracks []Track `json:"tracks,omitzero" model:"has_many"`
+}
+
+type Track struct {
+	ID           int64     `json:"id"`
+	LevelID      int64     `json:"level_id"`
+	Slug         string    `json:"slug"`
+	NameEn       string    `json:"name_en"`
+	NameBn       string    `json:"name_bn"`
+	NegativeMark float64   `json:"negative_mark"`
+	Sort         int       `json:"sort"`
+	CreatedAt    time.Time `json:"created_at"`
+	UpdatedAt    time.Time `json:"updated_at"`
+
+	Level    *Level    `json:"level,omitzero" model:"belongs_to"`
+	Subjects []Subject `json:"subjects,omitzero" model:"belongs_to_many"`
+}
+
+type Subject struct {
+	ID        int64     `json:"id"`
+	Slug      string    `json:"slug"`
+	NameEn    string    `json:"name_en"`
+	NameBn    string    `json:"name_bn"`
+	Icon      *string   `json:"icon"`
+	Sort      int       `json:"sort"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+
+	Chapters []Chapter `json:"chapters,omitzero" model:"has_many"`
+	Tracks   []Track   `json:"tracks,omitzero" model:"belongs_to_many"`
+
+	QuestionsCount *int       `json:"questions_count,omitzero" model:"count"`
+	Questions      []Question `json:"-" model:"has_many"`
+}
+
+type Chapter struct {
+	ID        int64     `json:"id"`
+	SubjectID int64     `json:"subject_id"`
+	Number    int       `json:"number"`
+	Name      string    `json:"name"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+
+	Subject *Subject `json:"subject,omitzero" model:"belongs_to"`
+	Topics  []Topic  `json:"topics,omitzero" model:"has_many"`
+
+	QuestionsCount *int       `json:"questions_count,omitzero" model:"count"`
+	Questions      []Question `json:"-" model:"has_many"`
+}
+
+type Topic struct {
+	ID        int64     `json:"id"`
+	ChapterID int64     `json:"chapter_id"`
+	Name      string    `json:"name"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}

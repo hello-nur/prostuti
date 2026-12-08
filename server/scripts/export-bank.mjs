@@ -1,0 +1,31 @@
+// Exports the Android app's syllabus and built-in questions as JSON for the server seeders.
+// Usage: node scripts/export-bank.mjs  (run from the server folder)
+import { readFileSync, writeFileSync } from "node:fs";
+import vm from "node:vm";
+
+const web = new URL("../../web/", import.meta.url);
+const ctx = { window: {} };
+vm.createContext(ctx);
+for (const file of ["catalog.js", "questions.js"]) {
+  vm.runInContext(readFileSync(new URL(file, web), "utf8"), ctx, { filename: file });
+}
+
+const { SUBJECTS, EXAMS, GROUPS } = ctx.window.CATALOG;
+const out = new URL("../database/seeders/data/", import.meta.url);
+
+const levels = [
+  { slug: "ssc", name_en: "SSC", name_bn: "এসএসসি", tracks: Object.entries(EXAMS.SSC.groups).map(([g, subs]) => ({ slug: "ssc-" + g, name_en: GROUPS[g].en, name_bn: GROUPS[g].bn, negative_mark: 0, subjects: subs })) },
+  { slug: "hsc", name_en: "HSC", name_bn: "এইচএসসি", tracks: Object.entries(EXAMS.HSC.groups).map(([g, subs]) => ({ slug: "hsc-" + g, name_en: GROUPS[g].en, name_bn: GROUPS[g].bn, negative_mark: 0, subjects: subs })) },
+  { slug: "admission", name_en: "Admission", name_bn: "ভর্তি পরীক্ষা", tracks: Object.entries(EXAMS.ADM.targets).map(([t, v]) => ({ slug: t.replace(/_/g, "-"), name_en: v.en, name_bn: v.bn, negative_mark: v.neg, subjects: v.subs })) },
+];
+const subjects = Object.values(SUBJECTS).map((s) => ({ slug: s.id, name_en: s.en, name_bn: s.bn, icon: s.icon, chapters: s.ch }));
+const questions = ctx.window.QBANK.map(([subject, chapter, stem, options, correct, explanation]) => ({ subject, chapter, stem, options, correct, explanation }));
+
+for (const q of questions) {
+  if (!SUBJECTS[q.subject] || !SUBJECTS[q.subject].ch[q.chapter]) throw new Error("Unknown subject/chapter: " + q.subject + " " + q.chapter);
+  if (q.options.length !== 4 || q.correct < 0 || q.correct > 3) throw new Error("Bad options: " + q.stem);
+}
+
+writeFileSync(new URL("catalog.json", out), JSON.stringify({ levels, subjects }, null, 1));
+writeFileSync(new URL("questions.json", out), JSON.stringify(questions, null, 1));
+console.log(`levels=${levels.length} tracks=${levels.reduce((n, l) => n + l.tracks.length, 0)} subjects=${subjects.length} chapters=${subjects.reduce((n, s) => n + s.chapters.length, 0)} questions=${questions.length}`);
