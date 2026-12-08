@@ -7,7 +7,8 @@ import type { Report } from '@/types/admin';
 import { reasonText } from '@/types/admin';
 
 export default function Index({ reports, filters }: { reports: Paginated<Report>; filters: { status: string } }) {
-    const resolve = (r: Report, status: string) => router.put(`/admin/reports/${r.id}`, { status }, { preserveScroll: true });
+    const resolve = (r: Report, status: string) =>
+        router.put(`/admin/reports/${r.id}`, { status }, { preserveScroll: true });
 
     return (
         <AdminLayout title="Reports">
@@ -26,7 +27,8 @@ export default function Index({ reports, filters }: { reports: Paginated<Report>
                 </div>
             </div>
             <p className="mt-1 text-sm text-mute">
-                A question with 3 open reports is hidden from students automatically. Fix it and publish it again, or dismiss the reports.
+                A question with 3 open reports is hidden from students automatically. Fix it and publish it again, or
+                dismiss the reports.
             </p>
 
             <ul className="mt-4 space-y-3">
@@ -59,7 +61,11 @@ export default function Index({ reports, filters }: { reports: Paginated<Report>
                                         <button
                                             className="btn-soft py-1.5"
                                             onClick={() =>
-                                                router.put('/admin/question-statuses', { status: 'published', ids: [r.question_id] }, { preserveScroll: true })
+                                                router.put(
+                                                    '/admin/question-statuses',
+                                                    { status: 'published', ids: [r.question_id] },
+                                                    { preserveScroll: true },
+                                                )
                                             }
                                         >
                                             Publish again
@@ -71,7 +77,9 @@ export default function Index({ reports, filters }: { reports: Paginated<Report>
                     </li>
                 ))}
             </ul>
-            {reports.data.length === 0 && <p className="card mt-4 p-6 text-center text-mute">No {filters.status} reports. 🎉</p>}
+            {reports.data.length === 0 && (
+                <p className="card mt-4 p-6 text-center text-mute">No {filters.status} reports. 🎉</p>
+            )}
             {reports.next_page_url && (
                 <Link href={reports.next_page_url} className="btn-soft mt-4">
                     More

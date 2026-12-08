@@ -13,13 +13,17 @@ export default function Index({ attempts }: { attempts: Paginated<Attempt> }) {
                 </Link>
             </div>
             {attempts.data.length === 0 ? (
-                <p className="card mt-6 p-6 text-center text-mute">No tests yet. Start one from a subject or the mock test page.</p>
+                <p className="card mt-6 p-6 text-center text-mute">
+                    No tests yet. Start one from a subject or the mock test page.
+                </p>
             ) : (
                 <ul className="card mt-6 divide-y divide-line">
                     {attempts.data.map((a) => (
                         <li key={a.id}>
                             <Link href={`/tests/${a.id}`} className="flex items-center gap-3 p-4 hover:bg-pri-soft/40">
-                                <span className={`chip ${a.mode === 'mock' ? 'bg-warn-soft text-warn' : 'bg-pri-soft text-pri'}`}>
+                                <span
+                                    className={`chip ${a.mode === 'mock' ? 'bg-warn-soft text-warn' : 'bg-pri-soft text-pri'}`}
+                                >
                                     {a.mode === 'mock' ? 'Mock' : 'Practice'}
                                 </span>
                                 <span className="min-w-0 flex-1">

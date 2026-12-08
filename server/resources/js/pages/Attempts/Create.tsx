@@ -3,7 +3,15 @@ import { useMemo, useState } from 'react';
 import AppLayout from '@/layouts/AppLayout';
 import type { Chapter, Subject, Track } from '@/types';
 
-export default function Create({ track, subjects, chapters }: { track: Track; subjects: Subject[]; chapters: Chapter[] }) {
+export default function Create({
+    track,
+    subjects,
+    chapters,
+}: {
+    track: Track;
+    subjects: Subject[];
+    chapters: Chapter[];
+}) {
     const form = useForm({
         mode: 'mock',
         subject_ids: [] as number[],
@@ -32,7 +40,9 @@ export default function Create({ track, subjects, chapters }: { track: Track; su
         const on = form.data.chapter_ids.includes(c.id);
         form.setData({
             ...form.data,
-            subject_ids: form.data.subject_ids.includes(c.subject_id) ? form.data.subject_ids : [...form.data.subject_ids, c.subject_id],
+            subject_ids: form.data.subject_ids.includes(c.subject_id)
+                ? form.data.subject_ids
+                : [...form.data.subject_ids, c.subject_id],
             chapter_ids: on ? form.data.chapter_ids.filter((x) => x !== c.id) : [...form.data.chapter_ids, c.id],
         });
     };
@@ -74,10 +84,15 @@ export default function Create({ track, subjects, chapters }: { track: Track; su
                                         <span className="min-w-0 flex-1">
                                             <span className="block text-sm font-medium">{s.name_en}</span>
                                             <span className="block text-xs text-mute">
-                                                {s.questions_count ?? 0} questions · {chosen ? `${chosen} chapters chosen` : 'all chapters'}
+                                                {s.questions_count ?? 0} questions ·{' '}
+                                                {chosen ? `${chosen} chapters chosen` : 'all chapters'}
                                             </span>
                                         </span>
-                                        <button type="button" className="text-sm text-pri hover:underline" onClick={() => setOpen(open === s.id ? null : s.id)}>
+                                        <button
+                                            type="button"
+                                            className="text-sm text-pri hover:underline"
+                                            onClick={() => setOpen(open === s.id ? null : s.id)}
+                                        >
                                             {open === s.id ? 'Hide chapters' : 'Chapters'}
                                         </button>
                                     </div>
@@ -94,7 +109,9 @@ export default function Create({ track, subjects, chapters }: { track: Track; su
                                                     <span className="truncate">
                                                         {c.number}. {c.name}
                                                     </span>
-                                                    <span className="ml-auto text-xs text-mute">{c.questions_count ?? 0}</span>
+                                                    <span className="ml-auto text-xs text-mute">
+                                                        {c.questions_count ?? 0}
+                                                    </span>
                                                 </label>
                                             ))}
                                         </div>

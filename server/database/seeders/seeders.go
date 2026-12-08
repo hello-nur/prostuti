@@ -56,7 +56,7 @@ type bankQuestion struct {
 	Explanation string   `json:"explanation"`
 }
 
-// Catalog creates or updates the SSC, HSC and admission syllabus. It is safe to run again.
+// Catalog adds any missing levels, groups, subjects and chapters. It never overwrites admin edits, so it is safe on every deploy.
 func Catalog(ctx context.Context) error {
 	var file catalogFile
 	if err := json.Unmarshal(catalogJSON, &file); err != nil {
@@ -65,7 +65,7 @@ func Catalog(ctx context.Context) error {
 
 	subjectIDs := map[string]int64{}
 	for i, s := range file.Subjects {
-		subject, _, err := model.UpdateOrCreate[models.Subject](ctx,
+		subject, _, err := model.FirstOrCreate[models.Subject](ctx,
 			db.Values{"slug": s.Slug},
 			db.Values{"name_en": s.NameEn, "name_bn": s.NameBn, "icon": s.Icon, "sort": i},
 		)
@@ -75,7 +75,7 @@ func Catalog(ctx context.Context) error {
 		subjectIDs[s.Slug] = subject.ID
 
 		for n, name := range s.Chapters {
-			_, _, err := model.UpdateOrCreate[models.Chapter](ctx,
+			_, _, err := model.FirstOrCreate[models.Chapter](ctx,
 				db.Values{"subject_id": subject.ID, "number": n + 1},
 				db.Values{"name": name},
 			)
@@ -86,7 +86,7 @@ func Catalog(ctx context.Context) error {
 	}
 
 	for i, l := range file.Levels {
-		level, _, err := model.UpdateOrCreate[models.Level](ctx,
+		level, _, err := model.FirstOrCreate[models.Level](ctx,
 			db.Values{"slug": l.Slug},
 			db.Values{"name_en": l.NameEn, "name_bn": l.NameBn, "sort": i},
 		)
@@ -95,12 +95,15 @@ func Catalog(ctx context.Context) error {
 		}
 
 		for j, t := range l.Tracks {
-			track, _, err := model.UpdateOrCreate[models.Track](ctx,
+			track, created, err := model.FirstOrCreate[models.Track](ctx,
 				db.Values{"slug": t.Slug},
 				db.Values{"level_id": level.ID, "name_en": t.NameEn, "name_bn": t.NameBn, "negative_mark": t.NegativeMark, "sort": j},
 			)
 			if err != nil {
 				return fmt.Errorf("track %s: %w", t.Slug, err)
+			}
+			if !created {
+				continue
 			}
 
 			links := map[int64]db.Values{}

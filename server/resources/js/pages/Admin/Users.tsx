@@ -21,9 +21,18 @@ const roleHelp: Record<string, string> = {
     admin: 'Everything, including users and syllabus',
 };
 
-export default function Users({ users, filters, roles }: { users: Paginated<User>; filters: { search: string; role: string }; roles: Role[] }) {
+export default function Users({
+    users,
+    filters,
+    roles,
+}: {
+    users: Paginated<User>;
+    filters: { search: string; role: string };
+    roles: Role[];
+}) {
     const [search, setSearch] = useState(filters.search ?? '');
-    const change = (u: User, role: Role, blocked: boolean) => router.put(`/admin/users/${u.id}`, { role, blocked }, { preserveScroll: true });
+    const change = (u: User, role: Role, blocked: boolean) =>
+        router.put(`/admin/users/${u.id}`, { role, blocked }, { preserveScroll: true });
 
     return (
         <AdminLayout title="Users">
@@ -33,16 +42,31 @@ export default function Users({ users, filters, roles }: { users: Paginated<User
                     className="flex-1"
                     onSubmit={(e) => {
                         e.preventDefault();
-                        router.get('/admin/users', { search, role: filters.role || undefined }, { preserveState: true });
+                        router.get(
+                            '/admin/users',
+                            { search, role: filters.role || undefined },
+                            { preserveState: true },
+                        );
                     }}
                 >
-                    <input className="field" placeholder="Search name or email…" value={search} onChange={(e) => setSearch(e.target.value)} />
+                    <input
+                        className="field"
+                        placeholder="Search name or email…"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
                 </form>
                 <select
                     className="field w-auto"
                     aria-label="Role"
                     value={filters.role ?? ''}
-                    onChange={(e) => router.get('/admin/users', { search: search || undefined, role: e.target.value || undefined }, { preserveState: true })}
+                    onChange={(e) =>
+                        router.get(
+                            '/admin/users',
+                            { search: search || undefined, role: e.target.value || undefined },
+                            { preserveState: true },
+                        )
+                    }
                 >
                     <option value="">All roles</option>
                     {roles.map((r) => (
@@ -78,14 +102,21 @@ export default function Users({ users, filters, roles }: { users: Paginated<User
                                     {u.district && ` · ${u.district}`}
                                 </td>
                                 <td className="p-3">
-                                    <select className="field w-auto py-1.5" value={u.role} onChange={(e) => change(u, e.target.value as Role, !!u.blocked_at)}>
+                                    <select
+                                        className="field w-auto py-1.5"
+                                        value={u.role}
+                                        onChange={(e) => change(u, e.target.value as Role, !!u.blocked_at)}
+                                    >
                                         {roles.map((r) => (
                                             <option key={r}>{r}</option>
                                         ))}
                                     </select>
                                 </td>
                                 <td className="p-3">
-                                    <button className={u.blocked_at ? 'btn-soft py-1.5' : 'btn-soft py-1.5 text-bad'} onClick={() => change(u, u.role, !u.blocked_at)}>
+                                    <button
+                                        className={u.blocked_at ? 'btn-soft py-1.5' : 'btn-soft py-1.5 text-bad'}
+                                        onClick={() => change(u, u.role, !u.blocked_at)}
+                                    >
                                         {u.blocked_at ? 'Unblock' : 'Block'}
                                     </button>
                                 </td>

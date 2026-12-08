@@ -10,7 +10,17 @@ interface Stats {
     accuracy: number;
 }
 
-export default function Dashboard({ track, subjects, recent, stats }: { track: Track; subjects: Subject[]; recent: Attempt[]; stats: Stats }) {
+export default function Dashboard({
+    track,
+    subjects,
+    recent,
+    stats,
+}: {
+    track: Track;
+    subjects: Subject[];
+    recent: Attempt[];
+    stats: Stats;
+}) {
     const user = usePage<SharedProps>().props.auth.user!;
 
     return (
@@ -39,8 +49,14 @@ export default function Dashboard({ track, subjects, recent, stats }: { track: T
             <h2 className="mt-8 mb-3 font-semibold">Subjects</h2>
             <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {subjects.map((s) => (
-                    <Link key={s.id} href={`/subjects/${s.slug}`} className="card flex items-center gap-3 p-4 hover:border-pri">
-                        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-pri-soft text-lg text-pri">{s.icon}</span>
+                    <Link
+                        key={s.id}
+                        href={`/subjects/${s.slug}`}
+                        className="card flex items-center gap-3 p-4 hover:border-pri"
+                    >
+                        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-pri-soft text-lg text-pri">
+                            {s.icon}
+                        </span>
                         <span className="min-w-0">
                             <span className="block truncate font-medium">{s.name_en}</span>
                             <span className="block truncate text-xs text-mute">
@@ -62,7 +78,10 @@ export default function Dashboard({ track, subjects, recent, stats }: { track: T
                     <ul className="card divide-y divide-line">
                         {recent.map((a) => (
                             <li key={a.id}>
-                                <Link href={`/tests/${a.id}`} className="flex items-center justify-between gap-3 p-4 hover:bg-pri-soft/40">
+                                <Link
+                                    href={`/tests/${a.id}`}
+                                    className="flex items-center justify-between gap-3 p-4 hover:bg-pri-soft/40"
+                                >
                                     <span className="min-w-0 truncate text-sm">{a.title}</span>
                                     <span className="shrink-0 text-sm text-mute">{scoreText(a)}</span>
                                 </Link>

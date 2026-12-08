@@ -1,0 +1,210 @@
+// Package api serves the Android app: the syllabus, published questions and question reports.
+package api
+
+import (
+	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+
+	"app/actions"
+	"app/models"
+)
+
+type catalogLevel struct {
+	Slug   string         `json:"slug"`
+	NameEn string         `json:"name_en"`
+	NameBn string         `json:"name_bn"`
+	Tracks []catalogTrack `json:"tracks"`
+}
+
+type catalogTrack struct {
+	Slug         string   `json:"slug"`
+	NameEn       string   `json:"name_en"`
+	NameBn       string   `json:"name_bn"`
+	NegativeMark float64  `json:"negative_mark"`
+	Subjects     []string `json:"subjects"`
+}
+
+type catalogSubject struct {
+	Slug     string           `json:"slug"`
+	NameEn   string           `json:"name_en"`
+	NameBn   string           `json:"name_bn"`
+	Icon     *string          `json:"icon"`
+	Chapters []catalogChapter `json:"chapters"`
+}
+
+type catalogChapter struct {
+	Number    int    `json:"number"`
+	Name      string `json:"name"`
+	Questions int    `json:"questions"`
+}
+
+// Catalog returns every level, group and subject with its chapters and published question counts.
+func Catalog(r *web.Request) *web.Response {
+	levels, err := model.Query[models.Level]().
+		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] {
+			return q.OrderBy("sort").WithQuery("subjects", func(q *model.Builder[models.Subject]) *model.Builder[models.Subject] {
+				return q.OrderBy("subject_track.sort")
+			})
+		}).
+		OrderBy("sort").
+		Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	subjects, err := model.Query[models.Subject]().
+		WithQuery("chapters", func(q *model.Builder[models.Chapter]) *model.Builder[models.Chapter] {
+			return q.OrderBy("number").WithCountQuery("questions", func(q *model.Builder[models.Question]) *model.Builder[models.Question] {
+				return q.WhereEq("status", models.Published)
+			})
+		}).
+		OrderBy("sort").
+		Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	out := struct {
+		Levels   []catalogLevel   `json:"levels"`
+		Subjects []catalogSubject `json:"subjects"`
+	}{}
+	for _, l := range levels {
+		level := catalogLevel{Slug: l.Slug, NameEn: l.NameEn, NameBn: l.NameBn}
+		for _, t := range l.Tracks {
+			track := catalogTrack{Slug: t.Slug, NameEn: t.NameEn, NameBn: t.NameBn, NegativeMark: t.NegativeMark}
+			for _, s := range t.Subjects {
+				track.Subjects = append(track.Subjects, s.Slug)
+			}
+			level.Tracks = append(level.Tracks, track)
+		}
+		out.Levels = append(out.Levels, level)
+	}
+	for _, s := range subjects {
+		subject := catalogSubject{Slug: s.Slug, NameEn: s.NameEn, NameBn: s.NameBn, Icon: s.Icon}
+		for _, c := range s.Chapters {
+			subject.Chapters = append(subject.Chapters, catalogChapter{Number: c.Number, Name: c.Name, Questions: deref(c.QuestionsCount)})
+		}
+		out.Subjects = append(out.Subjects, subject)
+	}
+
+	return web.JSON(out).WithHeader("Cache-Control", "public, max-age=300")
+}
+
+type QuestionQuery struct {
+	Subject string  `json:"subject"`
+	Chapter int     `json:"chapter"`
+	Count   int     `json:"count"`
+	Exclude []int64 `json:"exclude"`
+}
+
+func (f *QuestionQuery) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Subject, rule.Required, rule.Max(40)),
+		rule.Field(&f.Count, rule.Between(0, 50)),
+		rule.Field(&f.Exclude, rule.Max(500)),
+	)
+}
+
+type apiQuestion struct {
+	ID          int64    `json:"id"`
+	Subject     string   `json:"subject"`
+	Chapter     int      `json:"chapter"`
+	Question    string   `json:"q"`
+	Options     []string `json:"options"`
+	Answer      int      `json:"answer"`
+	Explanation *string  `json:"explanation"`
+	Difficulty  int      `json:"difficulty"`
+}
+
+// Questions returns random published questions of a subject (and optionally one chapter), with answers for offline use.
+func Questions(r *web.Request) *web.Response {
+	query, err := r.Query[QuestionQuery]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	if query.Count == 0 {
+		query.Count = 20
+	}
+
+	subject, err := model.Query[models.Subject]().WhereEq("slug", query.Subject).First(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	q := model.Query[models.Question]().
+		WhereEq("subject_id", subject.ID).
+		WhereEq("status", models.Published).
+		With("chapter").
+		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] { return q.OrderBy("position") })
+	if query.Chapter > 0 {
+		chapter, err := model.Query[models.Chapter]().WhereEq("subject_id", subject.ID).WhereEq("number", query.Chapter).First(r)
+		if err != nil {
+			return web.Fail(err)
+		}
+		q = q.WhereEq("chapter_id", chapter.ID)
+	}
+	if len(query.Exclude) > 0 {
+		q = q.WhereNotIn("id", query.Exclude)
+	}
+
+	questions, err := q.InRandomOrder().Limit(query.Count).Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	out := make([]apiQuestion, 0, len(questions))
+	for _, item := range questions {
+		answer := -1
+		options := make([]string, len(item.Options))
+		for i, o := range item.Options {
+			options[i] = o.Text
+			if o.IsCorrect {
+				answer = i
+			}
+		}
+		out = append(out, apiQuestion{
+			ID: item.ID, Subject: subject.Slug, Chapter: item.Chapter.Number, Question: item.Stem,
+			Options: options, Answer: answer, Explanation: item.Explanation, Difficulty: item.Difficulty,
+		})
+	}
+
+	return web.JSON(map[string]any{"questions": out})
+}
+
+type NewReport struct {
+	QuestionID int64   `json:"question_id"`
+	Reason     string  `json:"reason"`
+	Note       *string `json:"note"`
+}
+
+func (f *NewReport) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.QuestionID, rule.Required, model.Exists[models.Question]()),
+		rule.Field(&f.Reason, rule.Required, rule.In(models.ReportReasons...)),
+		rule.Field(&f.Note, rule.Max(1000)),
+	)
+}
+
+// Report lets the app flag a server question; app users are anonymous.
+func Report(r *web.Request) *web.Response {
+	form, err := r.Validate[NewReport]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	if err := actions.ReportQuestion(r, form.QuestionID, nil, form.Reason, form.Note); err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(map[string]bool{"ok": true}).WithStatus(201)
+}
+
+func deref(n *int) int {
+	if n == nil {
+		return 0
+	}
+
+	return *n
+}

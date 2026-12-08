@@ -31,7 +31,17 @@ const reasonText: Record<string, string> = {
     other: 'Something else',
 };
 
-export default function Show({ attempt, questions, now, reasons }: { attempt: Attempt; questions: Question[]; now: string; reasons: string[] }) {
+export default function Show({
+    attempt,
+    questions,
+    now,
+    reasons,
+}: {
+    attempt: Attempt;
+    questions: Question[];
+    now: string;
+    reasons: string[];
+}) {
     const finished = !!attempt.submitted_at;
     const mock = attempt.mode === 'mock';
     const answered = questions.filter((q) => q.chosen).length;
@@ -65,7 +75,9 @@ export default function Show({ attempt, questions, now, reasons }: { attempt: At
                     <span className="text-sm text-mute">
                         {answered}/{questions.length} answered
                     </span>
-                    {mock && !finished && attempt.deadline_at && <Timer deadline={attempt.deadline_at} now={now} onEnd={() => router.reload()} />}
+                    {mock && !finished && attempt.deadline_at && (
+                        <Timer deadline={attempt.deadline_at} now={now} onEnd={() => router.reload()} />
+                    )}
                     {mock && !finished && (
                         <button className="btn-pri py-2" onClick={submit}>
                             Submit
@@ -99,7 +111,9 @@ export default function Show({ attempt, questions, now, reasons }: { attempt: At
                             <div className="mt-4 grid gap-2 sm:grid-cols-2">
                                 {q.options.map((o, i) => {
                                     const picked = q.chosen === o.id;
-                                    let tone = picked ? 'border-pri bg-pri-soft' : 'border-line bg-card hover:border-pri';
+                                    let tone = picked
+                                        ? 'border-pri bg-pri-soft'
+                                        : 'border-line bg-card hover:border-pri';
                                     if (revealed && o.is_correct) tone = 'border-ok bg-ok-soft';
                                     else if (revealed && picked) tone = 'border-bad bg-bad-soft';
                                     else if (revealed) tone = 'border-line bg-card opacity-80';
@@ -121,11 +135,16 @@ export default function Show({ attempt, questions, now, reasons }: { attempt: At
                             </div>
                             {revealed && (
                                 <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
-                                    <p className={`text-sm ${q.chosen ? (q.is_correct ? 'text-ok' : 'text-bad') : 'text-mute'}`}>
+                                    <p
+                                        className={`text-sm ${q.chosen ? (q.is_correct ? 'text-ok' : 'text-bad') : 'text-mute'}`}
+                                    >
                                         {q.chosen ? (q.is_correct ? 'Correct!' : 'Not correct.') : 'Not answered.'}
                                         {q.explanation && <span className="mt-1 block text-ink">{q.explanation}</span>}
                                     </p>
-                                    <button className="text-xs text-mute hover:text-bad" onClick={() => setReporting(q)}>
+                                    <button
+                                        className="text-xs text-mute hover:text-bad"
+                                        onClick={() => setReporting(q)}
+                                    >
                                         Report a mistake
                                     </button>
                                 </div>
@@ -160,7 +179,10 @@ function Timer({ deadline, now, onEnd }: { deadline: string; now: string; onEnd:
     const m = Math.floor(seconds / 60);
     const s = String(seconds % 60).padStart(2, '0');
     return (
-        <span className={`chip px-3 py-1 font-mono text-sm ${seconds < 60 ? 'bg-bad-soft text-bad' : 'bg-warn-soft text-warn'}`} aria-live="polite">
+        <span
+            className={`chip px-3 py-1 font-mono text-sm ${seconds < 60 ? 'bg-bad-soft text-bad' : 'bg-warn-soft text-warn'}`}
+            aria-live="polite"
+        >
             ⏱ {m}:{s}
         </span>
     );
@@ -170,12 +192,21 @@ function Progress({ attempt }: { attempt: Attempt }) {
     const done = attempt.correct + attempt.wrong;
     return (
         <p className="mb-4 text-sm text-mute">
-            Practice: the answer shows right after you choose. {done > 0 && `So far ${attempt.correct} of ${done} correct.`}
+            Practice: the answer shows right after you choose.{' '}
+            {done > 0 && `So far ${attempt.correct} of ${done} correct.`}
         </p>
     );
 }
 
-function Result({ attempt, filter, setFilter }: { attempt: Attempt; filter: 'all' | 'wrong'; setFilter: (f: 'all' | 'wrong') => void }) {
+function Result({
+    attempt,
+    filter,
+    setFilter,
+}: {
+    attempt: Attempt;
+    filter: 'all' | 'wrong';
+    setFilter: (f: 'all' | 'wrong') => void;
+}) {
     const skipped = attempt.total - attempt.correct - attempt.wrong;
     const pct = attempt.total ? Math.round((Math.max(0, attempt.score) / attempt.total) * 100) : 0;
     return (
@@ -194,10 +225,16 @@ function Result({ attempt, filter, setFilter }: { attempt: Attempt; filter: 'all
                     <span className="text-mute">– {skipped} skipped</span>
                 </div>
                 <div className="ml-auto flex gap-2">
-                    <button className={filter === 'all' ? 'btn-pri py-2' : 'btn-soft py-2'} onClick={() => setFilter('all')}>
+                    <button
+                        className={filter === 'all' ? 'btn-pri py-2' : 'btn-soft py-2'}
+                        onClick={() => setFilter('all')}
+                    >
                         All
                     </button>
-                    <button className={filter === 'wrong' ? 'btn-pri py-2' : 'btn-soft py-2'} onClick={() => setFilter('wrong')}>
+                    <button
+                        className={filter === 'wrong' ? 'btn-pri py-2' : 'btn-soft py-2'}
+                        onClick={() => setFilter('wrong')}
+                    >
                         Mistakes only
                     </button>
                 </div>
@@ -206,7 +243,9 @@ function Result({ attempt, filter, setFilter }: { attempt: Attempt; filter: 'all
                 <div className="h-full bg-pri" style={{ width: `${pct}%` }} />
             </div>
             {attempt.negative_mark > 0 && (
-                <p className="mt-2 text-xs text-mute">Negative marking: {attempt.negative_mark} for each wrong answer.</p>
+                <p className="mt-2 text-xs text-mute">
+                    Negative marking: {attempt.negative_mark} for each wrong answer.
+                </p>
             )}
             <div className="mt-4 flex gap-2">
                 <Link href="/tests/new" className="btn-soft py-2">
@@ -224,7 +263,12 @@ function ReportDialog({ question, reasons, onClose }: { question: Question; reas
     const form = useForm({ question_id: question.id, reason: 'wrong_answer', note: '' });
 
     return (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="report-title">
+        <div
+            className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="report-title"
+        >
             <form
                 className="card w-full max-w-md space-y-4 p-5"
                 onSubmit={(e) => {
@@ -235,7 +279,11 @@ function ReportDialog({ question, reasons, onClose }: { question: Question; reas
                 <h2 id="report-title" className="font-semibold">
                     Report question {question.position + 1}
                 </h2>
-                <select className="field" value={form.data.reason} onChange={(e) => form.setData('reason', e.target.value)}>
+                <select
+                    className="field"
+                    value={form.data.reason}
+                    onChange={(e) => form.setData('reason', e.target.value)}
+                >
                     {reasons.map((r) => (
                         <option key={r} value={r}>
                             {reasonText[r] ?? r}

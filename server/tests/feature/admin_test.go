@@ -12,6 +12,7 @@ import (
 	"go.laravel.com/webtest"
 
 	"app/database/factories"
+	"app/database/seeders"
 	"app/jobs"
 	"app/models"
 	"app/tests"
@@ -207,4 +208,18 @@ func countQuestions(t *testing.T, client interface{ Context() context.Context })
 	}
 
 	return n
+}
+
+func TestReseedingKeepsAdminEditsToTheSyllabus(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.User.State(factories.StaffRole(models.Admin)))
+	chapter := chapterOf(t, client, "ssc_phy", 1)
+
+	client.ActingAs(&admin).From("/admin/syllabus").Put(fmt.Sprintf("/admin/chapters/%d", chapter.ID), url.Values{"name": {"Renamed by admin"}}).
+		AssertRedirectBackWithoutErrors()
+	if err := seeders.Catalog(client.Context()); err != nil {
+		t.Fatal(err)
+	}
+
+	client.AssertDatabaseHas("chapters", db.Values{"id": chapter.ID, "name": "Renamed by admin"})
 }

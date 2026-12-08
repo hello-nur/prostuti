@@ -23,7 +23,8 @@ export default function Dashboard({ byStatus, stats, aiConfigured }: Props) {
             <h1 className="text-2xl font-bold">Overview</h1>
             {!aiConfigured && (
                 <p className="card mt-4 border-warn bg-warn-soft p-4 text-sm text-warn">
-                    No AI key is set on the server, so AI questions are off. Add GROQ_API_KEY or GEMINI_API_KEY to the server's .env file.
+                    No AI key is set on the server, so AI questions are off. Add GROQ_API_KEY or GEMINI_API_KEY to the
+                    server's .env file.
                 </p>
             )}
 

@@ -36,7 +36,10 @@ export default function AppLayout({ title, children }: { title: string; children
                             </Link>
                         ))}
                         {user?.is_staff && (
-                            <Link href="/admin" className="rounded-lg px-3 py-1.5 text-sm font-medium text-warn hover:underline">
+                            <Link
+                                href="/admin"
+                                className="rounded-lg px-3 py-1.5 text-sm font-medium text-warn hover:underline"
+                            >
                                 Admin
                             </Link>
                         )}
@@ -45,7 +48,12 @@ export default function AppLayout({ title, children }: { title: string; children
                         <div className="ml-auto flex items-center gap-3">
                             <Link href="/profile" className="flex items-center gap-2 text-sm text-mute hover:text-ink">
                                 {user.avatar ? (
-                                    <img src={user.avatar} alt="" className="size-8 rounded-full" referrerPolicy="no-referrer" />
+                                    <img
+                                        src={user.avatar}
+                                        alt=""
+                                        className="size-8 rounded-full"
+                                        referrerPolicy="no-referrer"
+                                    />
                                 ) : (
                                     <span className="grid size-8 place-items-center rounded-full bg-pri-soft font-semibold text-pri">
                                         {user.name.slice(0, 1)}

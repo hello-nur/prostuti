@@ -30,18 +30,31 @@ export default function Show({ subject, chapters }: { subject: Subject; chapters
                     <label className="text-sm text-mute" htmlFor="count">
                         Questions
                     </label>
-                    <select id="count" className="field w-auto" value={count} onChange={(e) => setCount(Number(e.target.value))}>
+                    <select
+                        id="count"
+                        className="field w-auto"
+                        value={count}
+                        onChange={(e) => setCount(Number(e.target.value))}
+                    >
                         {[5, 10, 20, 30].map((n) => (
                             <option key={n}>{n}</option>
                         ))}
                     </select>
-                    <button className="btn-pri" disabled={busy || available.length === 0} onClick={() => practise(picked)}>
-                        {picked.length ? `Practise ${picked.length} chapter${picked.length > 1 ? 's' : ''}` : 'Practise whole subject'}
+                    <button
+                        className="btn-pri"
+                        disabled={busy || available.length === 0}
+                        onClick={() => practise(picked)}
+                    >
+                        {picked.length
+                            ? `Practise ${picked.length} chapter${picked.length > 1 ? 's' : ''}`
+                            : 'Practise whole subject'}
                     </button>
                 </div>
             </div>
 
-            <p className="mt-6 mb-2 text-sm text-mute">Tick chapters to practise them together, or tap a chapter to start right away.</p>
+            <p className="mt-6 mb-2 text-sm text-mute">
+                Tick chapters to practise them together, or tap a chapter to start right away.
+            </p>
             <ul className="card divide-y divide-line">
                 {chapters.map((c) => {
                     const empty = (c.questions_count ?? 0) === 0;
@@ -52,13 +65,19 @@ export default function Show({ subject, chapters }: { subject: Subject; chapters
                                 aria-label={`Select ${c.name}`}
                                 disabled={empty}
                                 checked={picked.includes(c.id)}
-                                onChange={(e) => setPicked(e.target.checked ? [...picked, c.id] : picked.filter((x) => x !== c.id))}
+                                onChange={(e) =>
+                                    setPicked(e.target.checked ? [...picked, c.id] : picked.filter((x) => x !== c.id))
+                                }
                                 className="size-4 accent-[var(--color-pri)]"
                             />
                             <span className="w-7 shrink-0 text-sm text-mute">{c.number}</span>
                             <span className="min-w-0 flex-1 text-sm">{c.name}</span>
                             <span className="shrink-0 text-xs text-mute">{c.questions_count ?? 0} Q</span>
-                            <button className="btn-soft shrink-0 px-3 py-1.5" disabled={empty || busy} onClick={() => practise([c.id])}>
+                            <button
+                                className="btn-soft shrink-0 px-3 py-1.5"
+                                disabled={empty || busy}
+                                onClick={() => practise([c.id])}
+                            >
                                 Practise
                             </button>
                         </li>

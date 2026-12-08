@@ -44,7 +44,10 @@ export default function AdminLayout({ title, children }: { title: string; childr
                             {i.label}
                         </Link>
                     ))}
-                    <Link href="/dashboard" className="shrink-0 rounded-lg px-3 py-2 text-sm text-mute hover:text-ink lg:mt-4">
+                    <Link
+                        href="/dashboard"
+                        className="shrink-0 rounded-lg px-3 py-2 text-sm text-mute hover:text-ink lg:mt-4"
+                    >
                         ← Student site
                     </Link>
                 </nav>

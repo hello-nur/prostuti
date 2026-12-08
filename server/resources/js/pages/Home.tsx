@@ -2,9 +2,18 @@ import { Head, Link } from '@inertiajs/react';
 import Logo from '@/components/Logo';
 
 const features = [
-    { title: 'Chapter-wise practice', text: 'MCQs for every SSC, HSC and admission subject, with the answer and explanation right after you choose.' },
-    { title: 'Timed mock tests', text: 'Pick subjects and chapters, set the time and negative marking, and see your score with every answer explained.' },
-    { title: 'Checked questions', text: 'Every question is reviewed before it reaches you. Spot a mistake? Report it in one tap.' },
+    {
+        title: 'Chapter-wise practice',
+        text: 'MCQs for every SSC, HSC and admission subject, with the answer and explanation right after you choose.',
+    },
+    {
+        title: 'Timed mock tests',
+        text: 'Pick subjects and chapters, set the time and negative marking, and see your score with every answer explained.',
+    },
+    {
+        title: 'Checked questions',
+        text: 'Every question is reviewed before it reaches you. Spot a mistake? Report it in one tap.',
+    },
     { title: 'Free for everyone', text: 'No subscription. Prostuti is free for every student in Bangladesh.' },
 ];
 

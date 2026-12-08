@@ -3,15 +3,17 @@ import AdminLayout from '@/layouts/AdminLayout';
 
 export default function Import({ columns }: { columns: string[] }) {
     const { flash } = usePage();
-    const problems = Array.isArray(flash.importErrors) ? (flash.importErrors as { row: number; message: string }[]) : [];
+    const problems = Array.isArray(flash.importErrors)
+        ? (flash.importErrors as { row: number; message: string }[])
+        : [];
     const sample = `${columns.join(',')}\nssc_phy,2,"What is the SI unit of velocity?",m/s,m/s²,km,N,A,"Velocity is displacement per second.",2`;
 
     return (
         <AdminLayout title="Import questions">
             <h1 className="text-2xl font-bold">Import questions from a CSV file</h1>
             <p className="mt-1 max-w-2xl text-sm text-mute">
-                Make a sheet in Excel or Google Sheets with these columns, then save it as “CSV UTF-8”. Every row is checked first; if any row has a
-                problem, nothing is imported and you see the list below.
+                Make a sheet in Excel or Google Sheets with these columns, then save it as “CSV UTF-8”. Every row is
+                checked first; if any row has a problem, nothing is imported and you see the list below.
             </p>
 
             <div className="card mt-4 overflow-x-auto p-4">
@@ -42,7 +44,10 @@ export default function Import({ columns }: { columns: string[] }) {
                 </table>
                 <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-mute">
                     <li>subject: the subject code shown in the Questions filter, like ssc_phy or hsc_bio.</li>
-                    <li>chapter: the chapter number. answer: A, B, C or D. difficulty: 1 (easy) to 5 (admission level), optional.</li>
+                    <li>
+                        chapter: the chapter number. answer: A, B, C or D. difficulty: 1 (easy) to 5 (admission level),
+                        optional.
+                    </li>
                 </ul>
                 <a
                     className="btn-soft mt-3 py-1.5"

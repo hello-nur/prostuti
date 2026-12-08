@@ -1,0 +1,88 @@
+# Runs Prostuti on one server: database, web app, background worker, scheduler and HTTPS.
+# Usage (from this folder): docker compose up -d --build
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: prostuti
+      POSTGRES_USER: prostuti
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in deploy/.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prostuti -d prostuti"]
+      interval: 10s
+      retries: 10
+
+  migrate:
+    build: ..
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://prostuti:${DB_PASSWORD}@db/prostuti?sslmode=disable
+    command: ["sh", "-c", "/app/prostuti migrate --force && /app/prostuti db:seed --force"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build: ..
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://prostuti:${DB_PASSWORD}@db/prostuti?sslmode=disable
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    build: ..
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://prostuti:${DB_PASSWORD}@db/prostuti?sslmode=disable
+    command: ["/app/prostuti", "queue:work"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  scheduler:
+    build: ..
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://prostuti:${DB_PASSWORD}@db/prostuti?sslmode=disable
+    command: ["sh", "-c", "while true; do /app/prostuti schedule:run; sleep 60; done"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    depends_on:
+      - app
+
+  backup:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      PGPASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["sh", "-c", "while true; do pg_dump -h db -U prostuti -Fc prostuti > /backups/prostuti-$$(date +%F).dump; find /backups -name '*.dump' -mtime +30 -delete; sleep 86400; done"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  caddydata:

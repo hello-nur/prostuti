@@ -15,7 +15,17 @@ interface AIRequest {
     created_at: string;
 }
 
-export default function Create({ subjects, chapters, recent, configured }: { subjects: Subject[]; chapters: Chapter[]; recent: AIRequest[]; configured: boolean }) {
+export default function Create({
+    subjects,
+    chapters,
+    recent,
+    configured,
+}: {
+    subjects: Subject[];
+    chapters: Chapter[];
+    recent: AIRequest[];
+    configured: boolean;
+}) {
     const form = useForm({ subject_id: 0, chapter_id: 0, count: 10, difficulty: 3, language: 'en' });
     const subjectChapters = chapters.filter((c) => c.subject_id === Number(form.data.subject_id));
 
@@ -28,8 +38,8 @@ export default function Create({ subjects, chapters, recent, configured }: { sub
         <AdminLayout title="AI questions">
             <h1 className="text-2xl font-bold">Write questions with AI</h1>
             <p className="mt-1 max-w-2xl text-sm text-mute">
-                The AI writes new questions for a chapter, avoiding ones already in the bank. A second AI solves each one on its own; only questions
-                where both agree go to the{' '}
+                The AI writes new questions for a chapter, avoiding ones already in the bank. A second AI solves each
+                one on its own; only questions where both agree go to the{' '}
                 <Link href="/admin/questions?status=review" className="text-pri hover:underline">
                     review queue
                 </Link>
@@ -37,7 +47,8 @@ export default function Create({ subjects, chapters, recent, configured }: { sub
             </p>
             {!configured && (
                 <p className="card mt-4 border-warn bg-warn-soft p-4 text-sm text-warn">
-                    No AI key is set on the server. Add GROQ_API_KEY or GEMINI_API_KEY to the server's .env file and restart it.
+                    No AI key is set on the server. Add GROQ_API_KEY or GEMINI_API_KEY to the server's .env file and
+                    restart it.
                 </p>
             )}
 
@@ -76,7 +87,11 @@ export default function Create({ subjects, chapters, recent, configured }: { sub
                 </select>
                 <label className="text-sm">
                     How many
-                    <select className="field mt-1" value={form.data.count} onChange={(e) => form.setData('count', Number(e.target.value))}>
+                    <select
+                        className="field mt-1"
+                        value={form.data.count}
+                        onChange={(e) => form.setData('count', Number(e.target.value))}
+                    >
                         {[5, 10, 15, 20, 30].map((n) => (
                             <option key={n}>{n}</option>
                         ))}
@@ -84,7 +99,11 @@ export default function Create({ subjects, chapters, recent, configured }: { sub
                 </label>
                 <label className="text-sm">
                     Difficulty
-                    <select className="field mt-1" value={form.data.difficulty} onChange={(e) => form.setData('difficulty', Number(e.target.value))}>
+                    <select
+                        className="field mt-1"
+                        value={form.data.difficulty}
+                        onChange={(e) => form.setData('difficulty', Number(e.target.value))}
+                    >
                         <option value={2}>Easy</option>
                         <option value={3}>Board standard</option>
                         <option value={5}>Admission level</option>
@@ -92,13 +111,20 @@ export default function Create({ subjects, chapters, recent, configured }: { sub
                 </label>
                 <label className="text-sm">
                     Language
-                    <select className="field mt-1" value={form.data.language} onChange={(e) => form.setData('language', e.target.value)}>
+                    <select
+                        className="field mt-1"
+                        value={form.data.language}
+                        onChange={(e) => form.setData('language', e.target.value)}
+                    >
                         <option value="en">English</option>
                         <option value="bn">বাংলা</option>
                     </select>
                 </label>
                 <div className="flex items-end md:col-span-2">
-                    <button className="btn-pri w-full" disabled={form.processing || !form.data.chapter_id || !configured}>
+                    <button
+                        className="btn-pri w-full"
+                        disabled={form.processing || !form.data.chapter_id || !configured}
+                    >
                         Write questions
                     </button>
                 </div>

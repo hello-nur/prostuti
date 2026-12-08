@@ -406,7 +406,7 @@
    "slug": "ssc_acc",
    "name_en": "Accounting",
    "name_bn": "হিসাববিজ্ঞান",
-   "icon": "₹",
+   "icon": "৳",
    "chapters": [
     "Introduction to Accounting",
     "Transactions",
@@ -630,7 +630,7 @@
    "slug": "hsc_acc",
    "name_en": "Accounting (1st & 2nd)",
    "name_bn": "হিসাববিজ্ঞান (১ম ও ২য়)",
-   "icon": "₹",
+   "icon": "৳",
    "chapters": [
     "Accounting Concepts",
     "Recording Transactions",

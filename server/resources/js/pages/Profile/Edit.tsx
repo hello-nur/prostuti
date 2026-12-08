@@ -31,14 +31,21 @@ export default function Edit({
             >
                 <div>
                     <h1 className="text-xl font-semibold">{user.track ? 'Your profile' : 'Welcome to Prostuti!'}</h1>
-                    <p className="mt-1 text-sm text-mute">Choose what you are preparing for. You can change it any time.</p>
+                    <p className="mt-1 text-sm text-mute">
+                        Choose what you are preparing for. You can change it any time.
+                    </p>
                 </div>
 
                 <div>
                     <label className="label" htmlFor="name">
                         Your name
                     </label>
-                    <input id="name" className="field" value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} />
+                    <input
+                        id="name"
+                        className="field"
+                        value={form.data.name}
+                        onChange={(e) => form.setData('name', e.target.value)}
+                    />
                     {form.errors.name && <p className="mt-1 text-sm text-bad">{form.errors.name}</p>}
                 </div>
 
@@ -54,7 +61,9 @@ export default function Edit({
                                     <label
                                         key={t.slug}
                                         className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm ${
-                                            form.data.track === t.slug ? 'border-pri bg-pri-soft' : 'border-line bg-card'
+                                            form.data.track === t.slug
+                                                ? 'border-pri bg-pri-soft'
+                                                : 'border-line bg-card'
                                         }`}
                                     >
                                         <input
@@ -93,7 +102,12 @@ export default function Edit({
                         <label className="label" htmlFor="district">
                             District <span className="font-normal text-mute">(optional)</span>
                         </label>
-                        <select id="district" className="field" value={form.data.district} onChange={(e) => form.setData('district', e.target.value)}>
+                        <select
+                            id="district"
+                            className="field"
+                            value={form.data.district}
+                            onChange={(e) => form.setData('district', e.target.value)}
+                        >
                             <option value="">Choose…</option>
                             {districts.map((d) => (
                                 <option key={d}>{d}</option>

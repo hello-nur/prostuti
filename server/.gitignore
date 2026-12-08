@@ -20,3 +20,5 @@
 /storage/framework/air-queue
 Thumbs.db
 /vendor
+/deploy/.env
+/deploy/backups

@@ -33,7 +33,11 @@ export default function Index({ questions, filters, subjects, chapters, statuses
         setSelected([]);
     };
     const setStatus = (status: string) =>
-        router.put('/admin/question-statuses', { status, ids: selected }, { preserveScroll: true, onSuccess: () => setSelected([]) });
+        router.put(
+            '/admin/question-statuses',
+            { status, ids: selected },
+            { preserveScroll: true, onSuccess: () => setSelected([]) },
+        );
     const subjectChapters = chapters.filter((c) => c.subject_id === Number(filters.subject_id));
     const reviewQueue = filters.status === 'review';
 
@@ -47,12 +51,18 @@ export default function Index({ questions, filters, subjects, chapters, statuses
             </div>
             {reviewQueue && (
                 <p className="mt-1 text-sm text-mute">
-                    Check each question and its answer. Publish the correct ones; edit or reject the rest. Students only see published questions.
+                    Check each question and its answer. Publish the correct ones; edit or reject the rest. Students only
+                    see published questions.
                 </p>
             )}
 
             <div className="card mt-4 grid gap-3 p-4 md:grid-cols-5">
-                <select className="field" value={filters.status ?? ''} onChange={(e) => apply({ status: e.target.value })} aria-label="Status">
+                <select
+                    className="field"
+                    value={filters.status ?? ''}
+                    onChange={(e) => apply({ status: e.target.value })}
+                    aria-label="Status"
+                >
                     <option value="">All statuses</option>
                     {statuses.map((s) => (
                         <option key={s}>{s}</option>
@@ -85,7 +95,12 @@ export default function Index({ questions, filters, subjects, chapters, statuses
                         </option>
                     ))}
                 </select>
-                <select className="field" value={filters.origin ?? ''} onChange={(e) => apply({ origin: e.target.value })} aria-label="Source">
+                <select
+                    className="field"
+                    value={filters.origin ?? ''}
+                    onChange={(e) => apply({ origin: e.target.value })}
+                    aria-label="Source"
+                >
                     <option value="">All sources</option>
                     {['manual', 'ai', 'import', 'bank', 'board'].map((o) => (
                         <option key={o}>{o}</option>
@@ -97,7 +112,12 @@ export default function Index({ questions, filters, subjects, chapters, statuses
                         apply({ search });
                     }}
                 >
-                    <input className="field" placeholder="Search text…" value={search} onChange={(e) => setSearch(e.target.value)} />
+                    <input
+                        className="field"
+                        placeholder="Search text…"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
                 </form>
             </div>
 
@@ -138,7 +158,11 @@ export default function Index({ questions, filters, subjects, chapters, statuses
                                 type="checkbox"
                                 aria-label={`Select question ${q.id}`}
                                 checked={selected.includes(q.id)}
-                                onChange={(e) => setSelected(e.target.checked ? [...selected, q.id] : selected.filter((x) => x !== q.id))}
+                                onChange={(e) =>
+                                    setSelected(
+                                        e.target.checked ? [...selected, q.id] : selected.filter((x) => x !== q.id),
+                                    )
+                                }
                                 className="mt-1 size-4 accent-[var(--color-pri)]"
                             />
                         )}
@@ -150,7 +174,13 @@ export default function Index({ questions, filters, subjects, chapters, statuses
                                 {user.can_review && q.status !== 'published' && (
                                     <button
                                         className="btn-pri py-1.5"
-                                        onClick={() => router.put('/admin/question-statuses', { status: 'published', ids: [q.id] }, { preserveScroll: true })}
+                                        onClick={() =>
+                                            router.put(
+                                                '/admin/question-statuses',
+                                                { status: 'published', ids: [q.id] },
+                                                { preserveScroll: true },
+                                            )
+                                        }
                                     >
                                         Publish
                                     </button>
@@ -158,7 +188,13 @@ export default function Index({ questions, filters, subjects, chapters, statuses
                                 {user.can_review && q.status === 'review' && (
                                     <button
                                         className="btn-soft py-1.5 text-bad"
-                                        onClick={() => router.put('/admin/question-statuses', { status: 'rejected', ids: [q.id] }, { preserveScroll: true })}
+                                        onClick={() =>
+                                            router.put(
+                                                '/admin/question-statuses',
+                                                { status: 'rejected', ids: [q.id] },
+                                                { preserveScroll: true },
+                                            )
+                                        }
                                     >
                                         Reject
                                     </button>

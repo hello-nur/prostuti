@@ -12,13 +12,19 @@ export default function Syllabus({ levels, subjects }: { levels: Level[]; subjec
         <AdminLayout title="Syllabus">
             <h1 className="text-2xl font-bold">Syllabus</h1>
             <p className="mt-1 text-sm text-mute">
-                {levels.map((l) => `${l.name_en}: ${l.tracks?.length ?? 0} groups`).join(' · ')} · {subjects.length} subjects
+                {levels.map((l) => `${l.name_en}: ${l.tracks?.length ?? 0} groups`).join(' · ')} · {subjects.length}{' '}
+                subjects
             </p>
             <ul className="card mt-4 divide-y divide-line">
                 {subjects.map((s) => (
                     <li key={s.id}>
-                        <button className="flex w-full items-center gap-3 p-3 text-left" onClick={() => setOpen(open === s.id ? null : s.id)}>
-                            <span className="grid size-9 place-items-center rounded-lg bg-pri-soft text-pri">{s.icon}</span>
+                        <button
+                            className="flex w-full items-center gap-3 p-3 text-left"
+                            onClick={() => setOpen(open === s.id ? null : s.id)}
+                        >
+                            <span className="grid size-9 place-items-center rounded-lg bg-pri-soft text-pri">
+                                {s.icon}
+                            </span>
                             <span className="flex-1">
                                 <span className="block font-medium">
                                     {s.name_en} <span className="text-xs text-mute">({s.slug})</span>
@@ -52,7 +58,12 @@ function Chapters({ subject }: { subject: SubjectWithChapters }) {
                     add.post('/admin/chapters', { preserveScroll: true, onSuccess: () => add.reset('name') });
                 }}
             >
-                <input className="field" placeholder="New chapter name" value={add.data.name} onChange={(e) => add.setData('name', e.target.value)} />
+                <input
+                    className="field"
+                    placeholder="New chapter name"
+                    value={add.data.name}
+                    onChange={(e) => add.setData('name', e.target.value)}
+                />
                 <button className="btn-pri" disabled={add.processing || !add.data.name}>
                     Add
                 </button>
@@ -67,7 +78,12 @@ function ChapterRow({ chapter }: { chapter: Chapter }) {
     return (
         <div className="flex items-center gap-2 text-sm">
             <span className="w-7 text-mute">{chapter.number}</span>
-            <input className="field py-1.5" value={name} onChange={(e) => setName(e.target.value)} aria-label={`Chapter ${chapter.number} name`} />
+            <input
+                className="field py-1.5"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                aria-label={`Chapter ${chapter.number} name`}
+            />
             <span className="w-16 shrink-0 text-right text-xs text-mute">{chapter.questions_count ?? 0} Q</span>
             <button
                 className="btn-soft py-1.5"

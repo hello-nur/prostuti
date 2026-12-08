@@ -57,7 +57,9 @@ export default function Edit({ question, reports = [], subjects, chapters, statu
                                 id="subject"
                                 className="field"
                                 value={form.data.subject_id || ''}
-                                onChange={(e) => form.setData({ ...form.data, subject_id: Number(e.target.value), chapter_id: 0 })}
+                                onChange={(e) =>
+                                    form.setData({ ...form.data, subject_id: Number(e.target.value), chapter_id: 0 })
+                                }
                             >
                                 <option value="">Choose…</option>
                                 {subjects.map((s) => (
@@ -93,7 +95,13 @@ export default function Edit({ question, reports = [], subjects, chapters, statu
                         <label className="label" htmlFor="stem">
                             Question
                         </label>
-                        <textarea id="stem" rows={4} className="field" value={form.data.stem} onChange={(e) => form.setData('stem', e.target.value)} />
+                        <textarea
+                            id="stem"
+                            rows={4}
+                            className="field"
+                            value={form.data.stem}
+                            onChange={(e) => form.setData('stem', e.target.value)}
+                        />
                         {err.stem && <p className="mt-1 text-sm text-bad">{err.stem}</p>}
                     </div>
 
@@ -114,14 +122,21 @@ export default function Edit({ question, reports = [], subjects, chapters, statu
                                     <input
                                         className={`field ${form.data.correct === i ? 'border-ok' : ''}`}
                                         value={text}
-                                        onChange={(e) => form.setData('options', form.data.options.map((o, j) => (j === i ? e.target.value : o)))}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'options',
+                                                form.data.options.map((o, j) => (j === i ? e.target.value : o)),
+                                            )
+                                        }
                                     />
                                 </div>
                             ))}
                         </div>
-                        {(err.options || err['options.0'] || err['options.1'] || err['options.2'] || err['options.3']) && (
-                            <p className="mt-1 text-sm text-bad">Fill in all four options.</p>
-                        )}
+                        {(err.options ||
+                            err['options.0'] ||
+                            err['options.1'] ||
+                            err['options.2'] ||
+                            err['options.3']) && <p className="mt-1 text-sm text-bad">Fill in all four options.</p>}
                     </fieldset>
 
                     <div>
@@ -159,7 +174,12 @@ export default function Edit({ question, reports = [], subjects, chapters, statu
                             <label className="label" htmlFor="status">
                                 Status
                             </label>
-                            <select id="status" className="field" value={form.data.status} onChange={(e) => form.setData('status', e.target.value)}>
+                            <select
+                                id="status"
+                                className="field"
+                                value={form.data.status}
+                                onChange={(e) => form.setData('status', e.target.value)}
+                            >
                                 {statuses.map((s) => (
                                     <option key={s}>{s}</option>
                                 ))}
@@ -169,7 +189,12 @@ export default function Edit({ question, reports = [], subjects, chapters, statu
                             <label className="label" htmlFor="source">
                                 Source <span className="font-normal text-mute">(e.g. Dhaka Board 2024)</span>
                             </label>
-                            <input id="source" className="field" value={form.data.source_note} onChange={(e) => form.setData('source_note', e.target.value)} />
+                            <input
+                                id="source"
+                                className="field"
+                                value={form.data.source_note}
+                                onChange={(e) => form.setData('source_note', e.target.value)}
+                            />
                         </div>
                     </div>
 
@@ -181,7 +206,10 @@ export default function Edit({ question, reports = [], subjects, chapters, statu
                             <button
                                 type="button"
                                 className="btn-soft text-bad"
-                                onClick={() => window.confirm('Delete this question for good?') && router.delete(`/admin/questions/${question.id}`)}
+                                onClick={() =>
+                                    window.confirm('Delete this question for good?') &&
+                                    router.delete(`/admin/questions/${question.id}`)
+                                }
                             >
                                 Delete
                             </button>
@@ -198,7 +226,8 @@ export default function Edit({ question, reports = [], subjects, chapters, statu
                                 <div>Written by: {question.creator?.name ?? 'Prostuti'}</div>
                                 <div>
                                     Answered {question.answered_count} times
-                                    {question.answered_count > 0 && `, ${Math.round((question.correct_count / question.answered_count) * 100)}% correct`}
+                                    {question.answered_count > 0 &&
+                                        `, ${Math.round((question.correct_count / question.answered_count) * 100)}% correct`}
                                 </div>
                                 {question.examiner_note && <div className="text-ok">{question.examiner_note}</div>}
                             </dl>

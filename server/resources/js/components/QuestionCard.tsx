@@ -15,7 +15,11 @@ export default function QuestionCard({ q, children }: { q: AdminQuestion; childr
                 </span>
                 <span className="text-mute">· {q.origin}</span>
                 {q.report_count > 0 && <span className="chip bg-bad-soft text-bad">{q.report_count} reports</span>}
-                {rate !== null && <span className="text-mute">· {rate}% of {q.answered_count} correct</span>}
+                {rate !== null && (
+                    <span className="text-mute">
+                        · {rate}% of {q.answered_count} correct
+                    </span>
+                )}
             </div>
             <p className="mt-2 whitespace-pre-line">{q.stem}</p>
             <ol className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
