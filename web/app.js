@@ -12,7 +12,7 @@ function defaults() {
     settings: { lang: "en", theme: "system", apiKey: "", model: "", goal: 30, examDate: "" },
     stats: { ans: {}, days: {}, history: [] },
     bm: [], mis: [], ai: [], chat: [], chats: [], chatId: null,
-    admin: { on: false, real: null, hash: "" }, reported: [], aiChecked: true
+    admin: { on: false, real: null, hash: "" }, reported: [], aiChecked: true, topics: {}, topicUse: {}
   };
 }
 function load() {
@@ -23,6 +23,8 @@ function load() {
     if (!Array.isArray(d.chats)) d.chats = [];
     d.admin = Object.assign({ on: false, real: null, hash: "" }, d.admin || {});
     if (!Array.isArray(d.reported)) d.reported = [];
+    if (!d.topics || typeof d.topics !== "object") d.topics = {};
+    if (!d.topicUse || typeof d.topicUse !== "object") d.topicUse = {};
     if (!j.aiChecked) { // AI questions made before answer-checking existed may have wrong keys: remove them once
       const old = new Set((d.ai || []).map(q => q.id));
       d.ai = []; d.bm = (d.bm || []).filter(i => !old.has(i)); d.mis = (d.mis || []).filter(i => !old.has(i));
@@ -484,7 +486,58 @@ function styleExamples(subs) {
   const ex = shuffle(BANK.filter(q => subs.indexOf(q.s) >= 0)).slice(0, 2);
   return ex.length ? " Style examples only (do not copy them): " + ex.map(q => JSON.stringify({ q: q.q, options: q.o, answer: q.a, answer_text: q.o[q.a] })).join(" ") : "";
 }
-window.__aiStats = { written: 0, consistent: 0, kept: 0, unchecked: 0 };
+window.__aiStats = { written: 0, consistent: 0, kept: 0, unchecked: 0, similar: 0 };
+/* ---------- Variety: topic map per chapter + question styles + memory of earlier questions ---------- */
+const STYLES = [
+  "direct fact or definition",
+  "numerical calculation with new numbers you choose (if the topic has no calculation, use an application question)",
+  "application to a real-life or lab situation",
+  "multi-statement board format: write three statements i, ii, iii in the question and ask which are correct; options like 'i ও ii', 'i ও iii', 'ii ও iii', 'i, ii ও iii' (or 'i and ii' etc. in English)",
+  "cause and effect / why something happens",
+  "comparison or difference between two ideas",
+  "formula, unit, symbol or law",
+  "identify the correct (or incorrect) statement about the topic",
+  "interpreting a short described graph, table or experiment",
+  "example or exception"
+];
+const simText = t => normT(String(t == null ? "" : t).normalize("NFKD").replace(/[\u0300-\u036f]/g, "")).replace(/[+\-*/=<>^_|×÷·→]/g, " ").replace(/\s+/g, " ").trim();
+const words = t => new Set(simText(t).split(" ").filter(w => w.length > 1 || /[0-9০-৯]/.test(w)));
+const grams = t => { const x = simText(t).replace(/ /g, ""), g = new Set(); for (let i = 0; i + 3 <= x.length; i++) g.add(x.slice(i, i + 3)); return g; };
+const jac = (A, B) => { if (!A.size || !B.size) return 0; let n = 0; A.forEach(w => { if (B.has(w)) n++; }); return n / (A.size + B.size - n); };
+function similar(a, b) { return Math.max(jac(words(a), words(b)), jac(grams(a), grams(b))); }
+const tooSimilar = (q, list) => list.some(o => similar(q, o) >= 0.6);
+async function chapterTopics(s, c) {
+  const k = s + "|" + c;
+  if (Array.isArray(S.topics[k]) && S.topics[k].length >= 8) return S.topics[k];
+  try {
+    const out = await AI.generate({
+      ...aiKeys(), reasoning: "low", json: true, temperature: 0.3, timeout: 30000,
+      schema: { type: "ARRAY", items: { type: "STRING" } }, validate: o => mcqList(o).length >= 8,
+      system: sysPrompt(s),
+      prompt: "List 25 to 35 distinct subtopics, concepts, laws, formulas, definitions, processes, examples and calculation types that the NCTB textbook covers in " + SUB[s].en + ", chapter '" + SUB[s].ch[c] + "'. Go through the whole chapter from start to end. Short phrases only (max 8 words each), no numbering."
+    });
+    const seen = new Set();
+    const arr = mcqList(out).map(t => String(t).replace(/^\s*[0-9০-৯]+[.)]\s*/, "").trim()).filter(t => t && t.length < 90 && !seen.has(normT(t)) && seen.add(normT(t)));
+    if (arr.length >= 8) { S.topics[k] = arr.slice(0, 40); save(); return S.topics[k]; }
+  } catch (e) {}
+  return [];
+}
+function pickTopics(s, c, n) { // least-used topics first, random among equals
+  const k = s + "|" + c, list = S.topics[k] || [];
+  if (!list.length) return [];
+  const used = i => S.topicUse[k + "|" + i] || 0;
+  const order = shuffle(list.map((t, i) => i)).sort((a, b) => used(a) - used(b));
+  const out = [];
+  for (let j = 0; j < n; j++) { const i = order[j % order.length]; out.push(list[i]); S.topicUse[k + "|" + i] = used(i) + 1; }
+  return out;
+}
+function planLines(plan) { // plan: [{topic, style, label}]
+  return plan.map((p, i) => "Q" + (i + 1) + ": " + (p.label ? p.label + " — " : "") + (p.topic ? "topic: " + p.topic + "; " : "") + "style: " + p.style).join("\n");
+}
+function memoryOf(subs, chFilter, max) { // earlier questions the AI must not repeat
+  const old = BANK.concat(S.ai).filter(q => subs.indexOf(q.s) >= 0 && (!chFilter || chFilter(q)));
+  return shuffle(old).slice(0, max).map(q => "“" + String(q.q).replace(/\s+/g, " ").slice(0, 70) + "”");
+}
 async function examine(items, subjOf) {
   if (!items.length) return [];
   const list = items.map((x, i) => ({ i, subject: (SUB[subjOf(x)] || {}).en || "", q: x.q, options: x.options }));
@@ -503,38 +556,54 @@ async function examine(items, subjOf) {
 }
 async function aiGenerate(s, c, n, diff) {
   if (needKey()) return;
-  busy(L("Making " + n + " checked questions…", N(n) + "টি যাচাই করা প্রশ্ন তৈরি হচ্ছে…"));
-  const dmap = { easy: "easy, knowledge-level", medium: "board-exam standard (mix of knowledge, comprehension and application)", hard: "hard, admission-test standard with tricky but fair distractors" };
-  const ask = (k, avoid, attempt) => AI.generate({
-    ...aiKeys(), groqStart: attempt, reasoning: "medium", system: sysPrompt(s), json: true, schema: MCQ_SCHEMA2, temperature: 0.5, timeout: 70000, validate: mcqOK,
-    prompt: "Create exactly " + k + " different " + dmap[diff] + " multiple-choice questions (the list must contain " + k + " items) for the subject '" + SUB[s].en + "', chapter '" + SUB[s].ch[c] + "' only." + MCQ_RULES +
-      " Cover different topics of this chapter. Each item: q, options (exactly 4, no letter prefixes), answer (0-based index of the correct option), answer_text, explanation (1–3 sentences stating the fact that makes it correct). Vary the position of the correct answer." +
-      styleExamples([s]) + (avoid.length ? " Do NOT repeat these questions: " + avoid.slice(0, 15).map(x => "“" + String(x.q).slice(0, 80) + "”").join("; ") : "")
-  }).then(out => { const raw = mcqList(out); window.__aiStats.written += raw.length; const ok = raw.map(consistent).filter(Boolean); window.__aiStats.consistent += ok.length; return ok; });
+  busy(L("Making " + n + " new checked questions…", N(n) + "টি নতুন যাচাই করা প্রশ্ন তৈরি হচ্ছে…"));
   const prog = t => { const b = $("#busyMsg"); if (b) b.textContent = t; };
+  const dmap = { easy: "easy, knowledge-level", medium: "board-exam standard (mix of knowledge, comprehension and application)", hard: "hard, admission-test standard with tricky but fair distractors" };
+  prog(L("Mapping the chapter's topics…", "অধ্যায়ের টপিক সাজানো হচ্ছে…"));
+  await chapterTopics(s, c);
+  const existing = BANK.concat(S.ai).filter(q => q.s === s && q.c === c).map(q => q.q);
+  const ask = (k, avoid, attempt) => {
+    const topics = pickTopics(s, c, k);
+    const plan = Array.from({ length: k }, (_, i) => ({ topic: topics[i] || "", style: STYLES[(i + attempt * 3 + Math.floor(Math.random() * STYLES.length)) % STYLES.length] }));
+    const mem = memoryOf([s], q => q.c === c, 30).concat(avoid.slice(-15).map(x => "“" + String(x.q).slice(0, 70) + "”"));
+    return AI.generate({
+      ...aiKeys(), groqStart: attempt, reasoning: "medium", system: sysPrompt(s), json: true, schema: MCQ_SCHEMA2, temperature: 0.85, timeout: 70000, validate: mcqOK,
+      prompt: "Create exactly " + k + " NEW " + dmap[diff] + " multiple-choice questions (the list must contain " + k + " items) for the subject '" + SUB[s].en + "', chapter '" + SUB[s].ch[c] + "' only. " +
+        "Follow this plan exactly, one question per line — each on its own topic and in its own style:\n" + planLines(plan) + "\n" + MCQ_RULES +
+        " Each item: q, options (exactly 4, no letter prefixes), answer (0-based index of the correct option), answer_text, explanation (1–3 sentences stating the fact that makes it correct). Vary the position of the correct answer." +
+        (mem.length ? " The student has ALREADY seen these questions — do NOT repeat them or ask the same thing in other words: " + mem.join("; ") : "") +
+        " Variation code: " + Math.random().toString(36).slice(2, 8) + "."
+    }).then(out => { const raw = mcqList(out); window.__aiStats.written += raw.length; const ok = raw.map(consistent).filter(Boolean); window.__aiStats.consistent += ok.length; return ok; });
+  };
   try {
     let arr = [], lastErr = null, rate = 0.75;
     for (let round = 0; round < 5 && arr.length < n; round++) {
       const need = n - arr.length, sizes = [];
       for (let left = Math.min(30, Math.ceil(need / Math.max(rate, 0.3)) + 1); left > 0; left -= 10) sizes.push(Math.min(10, left));
       prog(L("Writing questions… (" + arr.length + "/" + n + " checked)", "প্রশ্ন লেখা হচ্ছে… (" + N(arr.length) + "/" + N(n) + " যাচাই হয়েছে)"));
-      const got = await Promise.all(sizes.map((k, j) => ask(k, arr, round + j).catch(e => { lastErr = e; return []; })));
+      const got = await Promise.all(sizes.map((k, j) => ask(k, arr, round * 2 + j).catch(e => { lastErr = e; return []; })));
       const seen = new Set(arr.map(x => normT(x.q)).concat(arr.map(sig)));
-      const fresh = [].concat(...got).filter(x => { const a = normT(x.q), b = sig(x); if (seen.has(a) || seen.has(b)) return false; seen.add(a); seen.add(b); return true; });
+      const fresh = [].concat(...got).filter(x => {
+        const a = normT(x.q), b = sig(x);
+        if (seen.has(a) || seen.has(b)) return false;
+        if (tooSimilar(x.q, existing) || tooSimilar(x.q, arr.map(y => y.q))) { window.__aiStats.similar++; return false; }
+        seen.add(a); seen.add(b); return true;
+      });
       prog(L("Checking answers with a second AI… (" + arr.length + "/" + n + ")", "দ্বিতীয় AI দিয়ে উত্তর যাচাই হচ্ছে… (" + N(arr.length) + "/" + N(n) + ")"));
       const good = await examine(fresh, () => s);
       window.__aiStats.kept += good.length;
       const asked = sizes.reduce((a, b) => a + b, 0); if (asked) rate = Math.max(0.2, good.length / asked);
-      good.forEach(x => { if (arr.length < n) arr.push(x); });
+      good.forEach(x => { if (arr.length < n && !tooSimilar(x.q, arr.map(y => y.q))) arr.push(x); });
       if (lastErr && !arr.length && !fresh.length) throw lastErr;
       if (lastErr && /NETWORK|BADKEY/.test(String(lastErr.message))) break;
     }
-    if (!arr.length) throw new Error(L("AI could not write questions that passed the answer check. Please try again.", "AI এমন প্রশ্ন দিতে পারেনি যা উত্তর যাচাইয়ে পাস করে। আবার চেষ্টা করো।"));
+    save();
+    if (!arr.length) throw new Error(L("AI could not write new questions that passed the checks. Please try again.", "AI এমন নতুন প্রশ্ন দিতে পারেনি যা যাচাইয়ে পাস করে। আবার চেষ্টা করো।"));
     const stamp = Date.now().toString(36);
     const qs = arr.map((x, i) => ({ id: "a" + stamp + i, s, c, q: delatex(x.q), o: x.options.map(o => delatex(o)), a: Number(x.answer), e: delatex(x.explanation || ""), src: "ai", d: diff, uv: !!x.uv }));
     S.ai = qs.concat(S.ai).slice(0, 3000); reindex(); save();
     closeModal();
-    if (qs.length < n) toast(L(qs.length + " of " + n + " questions passed the answer check.", N(n) + "টির মধ্যে " + N(qs.length) + "টি প্রশ্ন যাচাইয়ে পাস করেছে।"));
+    if (qs.length < n) toast(L(qs.length + " of " + n + " new questions passed the checks.", N(n) + "টির মধ্যে " + N(qs.length) + "টি নতুন প্রশ্ন যাচাইয়ে পাস করেছে।"));
     startQuiz({ mode: "practice", title: "✨ " + SUB[s].ch[c], qs });
   } catch (e) { closeModal(); toast(aiErr(e)); }
 }
@@ -793,7 +862,8 @@ function bankPick(subs, n) { // spread evenly across subjects, unseen/wrong firs
   while (out.length < n && added) { added = false; subs.forEach(s => { if (out.length < n && per[s].length) { out.push(per[s].pop()); added = true; } }); }
   return out;
 }
-// Write `need` checked MCQs with AI: batches of 10, three at a time, each batch starting on a different free model.
+// Write `need` new, checked MCQs with AI. Every question gets its own subject, chapter, topic and style,
+// spread over the chapters the student has seen least, and the AI is shown earlier questions to avoid.
 async function aiMany(subsAll, need, neg, onProgress) {
   const schema = { type: "ARRAY", items: { type: "OBJECT", properties: { subject: { type: "STRING" }, chapter: { type: "INTEGER" }, q: { type: "STRING" }, options: { type: "ARRAY", items: { type: "STRING" } }, answer: { type: "INTEGER" }, answer_text: { type: "STRING" }, explanation: { type: "STRING" } }, required: ["subject", "chapter", "q", "options", "answer", "answer_text", "explanation"] } };
   const subjOf = x => {
@@ -802,16 +872,32 @@ async function aiMany(subsAll, need, neg, onProgress) {
       (t.length >= 4 ? subsAll.find(s => SUB[s].en.toLowerCase().startsWith(t) || SUB[s].bn.startsWith(String(x.subject || "").trim())) : null) || null;
   };
   const stamp = Date.now().toString(36);
+  // chapter slots: every chapter of every chosen subject, least-practised first, shuffled
+  const count = {}; BANK.concat(S.ai).forEach(q => { const k = q.s + "|" + q.c; count[k] = (count[k] || 0) + 1; });
+  const slots = shuffle([].concat(...subsAll.map(s => SUB[s].ch.map((_, c) => ({ s, c }))))).sort((a, b) => (count[a.s + "|" + a.c] || 0) - (count[b.s + "|" + b.c] || 0));
+  let slotI = 0;
+  const nextSlot = () => slots[(slotI++) % slots.length];
   let got = [], lastErr = null, call = 0;
+  const existingAll = BANK.concat(S.ai).filter(q => subsAll.indexOf(q.s) >= 0).map(q => q.q);
   const one = (size, k) => {
-    const subsK = subsAll.length <= 2 ? subsAll : subsAll.filter((_, i) => i % Math.ceil(subsAll.length / 2) === k % Math.ceil(subsAll.length / 2));
-    const list = (subsK.length ? subsK : subsAll).map(s => "code " + s + " = " + SUB[s].en + " (chapters, 0-based: " + SUB[s].ch.map((c, i) => i + " " + c).join("; ") + ")").join("\n");
+    const plan = Array.from({ length: size }, (_, i) => {
+      const sl = nextSlot(), t = pickTopics(sl.s, sl.c, 1)[0] || "";
+      return { s: sl.s, c: sl.c, topic: t, style: STYLES[(i + k * 3 + Math.floor(Math.random() * STYLES.length)) % STYLES.length], label: "subject " + sl.s + ", chapter " + sl.c + " (" + SUB[sl.s].ch[sl.c] + ")" };
+    });
+    const subsK = Array.from(new Set(plan.map(p => p.s)));
+    const mem = memoryOf(subsK, q => plan.some(p => p.s === q.s && p.c === q.c), 25);
     return AI.generate({
-      ...aiKeys(), groqStart: k, reasoning: "low", system: sysPrompt(subsK.length === 1 ? subsK[0] : "mix"), json: true, temperature: 0.5, timeout: 70000, schema, validate: mcqOK,
-      prompt: "Create exactly " + size + " different MCQs (the list must contain " + size + " items) for a model test paper" + (neg ? " in university admission style" : " in Bangladesh board exam style") + ", spread across these subjects:\n" + list +
-        "\nFor each item return: subject (the subject CODE exactly as given, e.g. " + subsK[0] + "), chapter (0-based chapter number from that subject's list), q, options (exactly 4, no letter prefixes), answer (0-based index), answer_text, explanation (1–2 sentences stating the fact). Each question must belong to the subject and chapter you give it." + MCQ_RULES + " Mix easy, medium and hard; vary the correct answer position." + styleExamples(subsK)
+      ...aiKeys(), groqStart: k, reasoning: "low", system: sysPrompt(subsK.length === 1 ? subsK[0] : "mix"), json: true, temperature: 0.85, timeout: 70000, schema, validate: mcqOK,
+      prompt: "Create exactly " + size + " NEW MCQs (the list must contain " + size + " items) for a model test paper" + (neg ? " in university admission style" : " in Bangladesh board exam style") + ". " +
+        "Follow this plan exactly — one question per line, each on its own subject, chapter, topic and style:\n" + planLines(plan) +
+        "\nFor each item return: subject (the subject CODE from the plan, e.g. " + plan[0].s + "), chapter (the chapter number from the plan), q, options (exactly 4, no letter prefixes), answer (0-based index), answer_text, explanation (1–2 sentences stating the fact)." + MCQ_RULES +
+        " Mix easy, medium and hard; vary the correct answer position." +
+        (mem.length ? " The student has ALREADY seen these questions — do NOT repeat them or ask the same thing in other words: " + mem.join("; ") : "") +
+        " Variation code: " + Math.random().toString(36).slice(2, 8) + "."
     }).then(out => { const raw = mcqList(out); window.__aiStats.written += raw.length; const ok = raw.map(consistent).filter(x => x && subjOf(x)); window.__aiStats.consistent += ok.length; return ok; });
   };
+  // fetch topic maps for a few of the least-practised chapters first (cached after the first time)
+  await Promise.all(slots.slice(0, Math.min(4, slots.length)).map(sl => chapterTopics(sl.s, sl.c).catch(() => [])));
   const seen = new Set();
   let rate = 0.75;
   for (let round = 0; round < 4 && got.length < need; round++) {
@@ -825,16 +911,22 @@ async function aiMany(subsAll, need, neg, onProgress) {
         if (m === "RATE" || m === "BUSY") { await new Promise(r => setTimeout(r, 6000)); return one(size, k + 1).catch(e2 => { lastErr = e2; return []; }); }
         return [];
       }); }));
-      const fresh = [].concat(...res).filter(x => { const a = normT(x.q), b = sig(x); if (seen.has(a) || seen.has(b)) return false; seen.add(a); seen.add(b); return true; });
+      const fresh = [].concat(...res).filter(x => {
+        const a = normT(x.q), b = sig(x);
+        if (seen.has(a) || seen.has(b)) return false;
+        if (tooSimilar(x.q, existingAll) || tooSimilar(x.q, got.map(y => y.q))) { window.__aiStats.similar++; return false; }
+        seen.add(a); seen.add(b); return true;
+      });
       const good = await examine(fresh, subjOf);
       window.__aiStats.kept += good.length;
       askedR += wave.reduce((a, b) => a + b, 0); keptR += good.length;
-      good.forEach(x => { if (got.length < need) got.push(x); });
+      good.forEach(x => { if (got.length < need && !tooSimilar(x.q, got.map(y => y.q))) got.push(x); });
       if (onProgress) onProgress(got.length, need);
       if (lastErr && /NETWORK|BADKEY/.test(String(lastErr.message))) { round = 99; break; }
     }
     if (askedR) rate = Math.max(0.2, keptR / askedR);
   }
+  save();
   const qs = got.map((x, i) => {
     const s = subjOf(x);
     const c = Math.max(0, Math.min(SUB[s].ch.length - 1, Number(x.chapter) || 0));
@@ -1194,7 +1286,7 @@ VIEWS.settings = function () {
     '<p class="tiny mute" style="margin:0 0 12px">' + L("The backup file keeps your profile, progress, bookmarks, chats and AI keys — keep it private. Use it if you ever reinstall the app or change phones.", "ব্যাকআপ ফাইলে প্রোফাইল, অগ্রগতি, বুকমার্ক, চ্যাট ও AI কী থাকে — গোপন রাখো। অ্যাপ আবার ইনস্টল বা ফোন বদলালে এটি ব্যবহার করো।") + "</p>" +
     '<div class="grid2"><button class="btn line" data-a="clearAI" ' + (aiCount ? "" : "disabled") + ">" + L("Delete AI questions", "AI প্রশ্ন মুছো") + '</button><button class="btn line" style="color:var(--red)" data-a="resetAll">' + L("Reset everything", "সব রিসেট") + "</button></div></div>" +
     '<button class="btn line block" style="margin-bottom:12px" data-a="go" data-v="admin">🔐 ' + (isAdmin() ? L("Admin panel", "অ্যাডমিন প্যানেল") : L("Admin login", "অ্যাডমিন লগইন")) + "</button>" +
-    '<p class="tiny mute" style="text-align:center">Prostuti v1.7 · ' + L("Built-in questions follow the NCTB syllabus; AI questions may occasionally contain mistakes — check with your textbook.", "বিল্ট-ইন প্রশ্ন NCTB সিলেবাস অনুযায়ী; AI প্রশ্নে মাঝে মাঝে ভুল থাকতে পারে — পাঠ্যবই মিলিয়ে নাও।") + "</p>";
+    '<p class="tiny mute" style="text-align:center">Prostuti v1.8 · ' + L("Built-in questions follow the NCTB syllabus; AI questions may occasionally contain mistakes — check with your textbook.", "বিল্ট-ইন প্রশ্ন NCTB সিলেবাস অনুযায়ী; AI প্রশ্নে মাঝে মাঝে ভুল থাকতে পারে — পাঠ্যবই মিলিয়ে নাও।") + "</p>";
   return {
     title: L("Settings", "সেটিংস"), html, nav: false,
     after: () => document.querySelectorAll("[data-ch]").forEach(el => el.addEventListener("change", () => { S.settings[el.dataset.ch] = el.dataset.ch === "goal" ? Number(el.value) : el.value; save(); toast(L("Saved", "সংরক্ষিত")); }))

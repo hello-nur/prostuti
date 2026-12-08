@@ -165,6 +165,40 @@ def audit(page, limit):
     if agree < len(qs): raise Exception(f"auditor disagrees on {len(qs) - agree} of {len(qs)} questions")
     return f"auditor agrees on {agree}/{len(qs)} questions"
 
+import unicodedata, re as _re
+def _norm(t):
+    t = unicodedata.normalize("NFKD", str(t)); t = "".join(c for c in t if not ("\u0300" <= c <= "\u036f"))
+    t = _re.sub(r"[।.,;:!?'\"“”‘’()\[\]{}+\-*/=<>^_|×÷·→]", " ", t.lower()); return _re.sub(r"\s+", " ", t).strip()
+def _sim(a, b):
+    A, B = set(w for w in _norm(a).split() if len(w) > 1 or w.isdigit()), set(w for w in _norm(b).split() if len(w) > 1 or w.isdigit())
+    x, y = _norm(a).replace(" ", ""), _norm(b).replace(" ", "")
+    G, H = set(x[i:i+3] for i in range(len(x) - 2)), set(y[i:i+3] for i in range(len(y) - 2))
+    j = lambda P, Q: (len(P & Q) / len(P | Q)) if P and Q else 0
+    return max(j(A, B), j(G, H))
+UNIQ = []
+def second_set(page, limit):
+    before = page.evaluate("JSON.parse(localStorage.getItem('prostuti_v1')).ai.filter(q=>q.s==='hsc_phy'&&q.c===1).map(q=>q.q)")
+    page.click(".nav [data-v=subjects]"); page.click("[data-a=go][data-id=hsc_phy]"); page.click("[data-a=chapter][data-c='1']")
+    page.evaluate(HIDE_TOAST); page.click("[data-a=chGen]")
+    wait_until(page, "() => document.querySelector('.qtext') || (document.querySelector('.toast') && document.querySelector('.toast').style.display !== 'none' && !document.querySelector('.modal'))", limit)
+    if not page.locator(".qtext").count(): raise Exception(page.inner_text(".toast"))
+    after = page.evaluate("JSON.parse(localStorage.getItem('prostuti_v1')).ai.filter(q=>q.s==='hsc_phy'&&q.c===1).map(q=>q.q)")
+    new = [q for q in after if q not in before]
+    worst = []
+    for a in new:
+        for b in before:
+            worst.append((_sim(a, b), a, b))
+    worst.sort(reverse=True)
+    UNIQ.extend([("OLD", q) for q in before] + [("NEW", q) for q in new] + [("PAIR %.2f" % w[0], w[1] + "  ~  " + w[2]) for w in worst[:6]])
+    topics = page.evaluate("Object.keys(JSON.parse(localStorage.getItem('prostuti_v1')).topicUse).length")
+    page.click("[data-a=back]")
+    if page.locator("#askOk").count(): page.click("#askOk")
+    page.wait_for_timeout(300)
+    if page.locator("[data-a=tab][data-v=home]").count(): page.locator("[data-a=tab][data-v=home]").first.click()
+    hi = worst[0][0] if worst else 0
+    if hi >= 0.6: raise Exception(f"near-duplicate found (similarity {hi:.2f})")
+    return f"{len(new)} new questions; most similar pair to the first set = {hi:.2f}; {topics} subtopics used so far"
+
 def explain(page, limit):
     page.locator(".opt").first.click(); page.click("[data-a=qExplain]")
     wait_until(page, "() => !document.querySelector('.card .spin') && (document.querySelector('.card.small') || !document.querySelector('[data-a=qExplain]'))", limit)
@@ -238,6 +272,7 @@ with sync_playwright() as p:
         step("generate 10 MCQs", gen_mcq, page, 240)
         step("independent audit of the 10 MCQs", audit, page, 120)
         step("explain answer", explain, page, 120)
+        step("second set of 10, same chapter (uniqueness)", second_set, page, 240)
         step("creative question", cq, page, 180)
         step("AI mock 30 questions", mock, page, 240)
         page.click("[data-a=back]"); page.click("#askOk")
@@ -257,6 +292,7 @@ for i, c in enumerate(calls, 1):
 lines += ["", "## Every AI question with its answer key (for review)", ""]
 for ok, sid, c, q, o, a, aud, note, uv in AUDIT:
     lines.append(f"- {'✅' if ok else '❌'} [{sid} ch{c}{' UNCHECKED' if uv else ''}] {q} — " + " / ".join(("**" + x + "**") if k == a else x for k, x in enumerate(o)) + f" (auditor: {aud}; {note})")
+lines += ["", "## Uniqueness check: first set vs second set (same chapter)", ""] + [f"- {k}: {v}" for k, v in UNIQ]
 lines += ["", "App stats: " + json.dumps(STATS, ensure_ascii=False)]
 lines += ["", "Page errors: " + ("none" if not errors else "; ".join(errors)[:500])]
 open(f"{OUT}/results.md", "w").write("\n".join(lines))
