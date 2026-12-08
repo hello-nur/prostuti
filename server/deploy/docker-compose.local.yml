@@ -1,0 +1,60 @@
+# Runs Prostuti on your own computer for testing: http://localhost:8000
+# Start:  docker compose -f docker-compose.local.yml up --build
+# Stop:   Ctrl+C, or docker compose -f docker-compose.local.yml down
+# Reset:  docker compose -f docker-compose.local.yml down -v   (deletes the test database)
+services:
+    db:
+        image: postgres:16
+        environment:
+            POSTGRES_DB: prostuti
+            POSTGRES_USER: prostuti
+            POSTGRES_PASSWORD: prostuti
+        volumes:
+            - localdata:/var/lib/postgresql/data
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U prostuti -d prostuti']
+            interval: 5s
+            retries: 20
+
+    migrate:
+        build: ..
+        env_file:
+            - local.env
+            - path: local.secrets.env
+              required: false
+        environment:
+            DATABASE_URL: postgres://prostuti:prostuti@db/prostuti?sslmode=disable
+        command: ['sh', '-c', '/app/prostuti migrate --force && /app/prostuti db:seed --force']
+        depends_on:
+            db:
+                condition: service_healthy
+
+    app:
+        build: ..
+        env_file:
+            - local.env
+            - path: local.secrets.env
+              required: false
+        environment:
+            DATABASE_URL: postgres://prostuti:prostuti@db/prostuti?sslmode=disable
+        ports:
+            - '8000:8000'
+        depends_on:
+            migrate:
+                condition: service_completed_successfully
+
+    worker:
+        build: ..
+        env_file:
+            - local.env
+            - path: local.secrets.env
+              required: false
+        environment:
+            DATABASE_URL: postgres://prostuti:prostuti@db/prostuti?sslmode=disable
+        command: ['/app/prostuti', 'queue:work']
+        depends_on:
+            migrate:
+                condition: service_completed_successfully
+
+volumes:
+    localdata:

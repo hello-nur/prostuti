@@ -65,3 +65,43 @@ jobs:
 
       - name: Docker image builds
         run: docker build -t prostuti-server .
+
+  local-setup:
+    # Starts the same Docker setup a developer uses on their computer and clicks through the site in a browser.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start Prostuti locally (docker compose)
+        working-directory: server/deploy
+        run: |
+          docker compose -f docker-compose.local.yml up -d --build
+          for i in $(seq 1 60); do curl -fs http://localhost:8000/up && break; sleep 3; done
+          curl -fs http://localhost:8000/up
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Browser walkthrough
+        working-directory: server
+        env:
+          BASE: http://localhost:8000
+          ADMIN_EMAIL: admin@prostuti.local
+          OUT: ${{ github.workspace }}/shots
+        run: |
+          pip install playwright==1.48.0
+          python -m playwright install --with-deps chromium
+          python tests/browser/smoke.py
+
+      - name: Logs
+        if: always()
+        working-directory: server/deploy
+        run: docker compose -f docker-compose.local.yml logs --no-color --tail=200
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots
