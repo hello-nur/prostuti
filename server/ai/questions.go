@@ -73,7 +73,8 @@ func (c *Client) Write(ctx context.Context, b Brief) ([]Draft, error) {
 		seen = "\nThese questions already exist. Do NOT repeat them or ask the same thing in other words:\n- " + strings.Join(b.Seen, "\n- ")
 	}
 
-	prompt := fmt.Sprintf(`Create exactly %d NEW %s multiple-choice questions for %s students, subject "%s", chapter "%s" only.\nLanguage: %s
+	prompt := fmt.Sprintf(`Create exactly %d NEW %s multiple-choice questions for %s students, subject "%s", chapter "%s" only.
+Language: %s
 Use a different subtopic of the chapter for each question, in these styles, one per line:
 %s
 %s
