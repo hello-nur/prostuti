@@ -1,0 +1,170 @@
+package actions
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+
+	"go.laravel.com/date"
+	"go.laravel.com/db"
+	"go.laravel.com/model"
+
+	"app/ai"
+	"app/models"
+	"app/services"
+	"app/settings"
+)
+
+var (
+	ErrStudyAIOff = errors.New("AI practice and the tutor are turned off right now")
+	ErrAILimit    = errors.New("you have used today's AI limit: try again tomorrow, or practise the question bank")
+)
+
+type AIPracticeRequest struct {
+	ChapterID  int64
+	Count      int
+	Difficulty int
+	Language   string
+}
+
+// StartAIPractice creates an AI practice set that waits for the AI to write its questions.
+// The caller queues jobs.PrepareAIPractice for it.
+func StartAIPractice(ctx context.Context, user *models.User, in AIPracticeRequest) (*models.Attempt, error) {
+	cfg, err := studyAI(ctx)
+	if err != nil {
+		return nil, err
+	}
+	used, err := AIPracticeUsed(ctx, user.ID)
+	if err != nil {
+		return nil, err
+	}
+	if cfg.AIPracticePerDay > 0 && used >= cfg.AIPracticePerDay {
+		return nil, ErrAILimit
+	}
+
+	chapter, err := model.Query[models.Chapter]().With("subject").Find(ctx, in.ChapterID)
+	if err != nil {
+		return nil, err
+	}
+
+	pending := models.AIPending
+	attempt := models.Attempt{
+		UserID: user.ID,
+		Mode:   models.AIPractice,
+		Title:  fmt.Sprintf("AI practice: %s, chapter %d", chapter.Subject.NameEn, chapter.Number),
+		Settings: db.JSON[models.AttemptSettings]{V: models.AttemptSettings{
+			SubjectIDs: []int64{chapter.SubjectID}, ChapterIDs: []int64{chapter.ID},
+			Count: in.Count, Difficulty: in.Difficulty, Language: in.Language,
+		}},
+		StartedAt: date.Now(ctx),
+		AIStatus:  &pending,
+	}
+	if err := model.Create(ctx, &attempt); err != nil {
+		return nil, fmt.Errorf("start AI practice: %w", err)
+	}
+
+	return &attempt, nil
+}
+
+// AIPracticeUsed counts the AI practice sets a student started in the last 24 hours. Sets the AI failed to write do not count.
+func AIPracticeUsed(ctx context.Context, userID int64) (int, error) {
+	n, err := model.Query[models.Attempt]().
+		WhereEq("user_id", userID).
+		WhereEq("mode", models.AIPractice).
+		WhereNe("ai_status", models.AIFailed).
+		WhereGe("created_at", date.Now(ctx).Add(-24*time.Hour)).
+		Count(ctx)
+
+	return int(n), err
+}
+
+// AskTutor saves the student's message and the tutor's reply. A failed reply leaves no trace, so the student can ask again.
+func AskTutor(ctx context.Context, user *models.User, message string) (*models.TutorMessage, error) {
+	cfg, err := studyAI(ctx)
+	if err != nil {
+		return nil, err
+	}
+	asked, err := model.Query[models.TutorMessage]().
+		WhereEq("user_id", user.ID).
+		WhereEq("role", "user").
+		WhereGe("created_at", date.Now(ctx).Add(-24*time.Hour)).
+		Count(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if cfg.TutorPerDay > 0 && asked >= cfg.TutorPerDay {
+		return nil, ErrAILimit
+	}
+
+	question := models.TutorMessage{UserID: user.ID, Role: "user", Content: strings.TrimSpace(message)}
+	if err := model.Create(ctx, &question); err != nil {
+		return nil, err
+	}
+
+	reply, err := tutorReply(ctx, user)
+	if err != nil {
+		_ = model.Delete(ctx, &question)
+		return nil, err
+	}
+
+	answer := models.TutorMessage{UserID: user.ID, Role: "assistant", Content: reply}
+	if err := model.Create(ctx, &answer); err != nil {
+		return nil, err
+	}
+
+	return &answer, nil
+}
+
+func tutorReply(ctx context.Context, user *models.User) (string, error) {
+	recent, err := model.Query[models.TutorMessage]().WhereEq("user_id", user.ID).OrderByDesc("id").Limit(12).Get(ctx)
+	if err != nil {
+		return "", err
+	}
+	history := make([]ai.Turn, 0, len(recent))
+	for i := len(recent) - 1; i >= 0; i-- {
+		history = append(history, ai.Turn{Role: recent[i].Role, Content: recent[i].Content})
+	}
+
+	level := "secondary school"
+	if user.HasProfile() {
+		if track, err := model.Query[models.Track]().With("level").WhereEq("slug", user.TrackSlug()).First(ctx); err == nil {
+			level = track.Level.NameEn + " " + track.NameEn
+		}
+	}
+
+	client, err := services.AI(ctx)
+	if err != nil {
+		return "", err
+	}
+
+	return client.Tutor(ctx, level, history, &user.ID)
+}
+
+// studyAI returns the settings when students may use AI now, or why they may not.
+func studyAI(ctx context.Context) (settings.Settings, error) {
+	cfg, err := settings.Get(ctx)
+	if err != nil {
+		return cfg, err
+	}
+	if !cfg.StudentAI {
+		return cfg, ErrStudyAIOff
+	}
+
+	client, err := services.AI(ctx)
+	if err != nil {
+		return cfg, err
+	}
+	if !client.Configured() {
+		return cfg, ErrStudyAIOff
+	}
+	if over, err := client.OverBudget(ctx); err != nil || over {
+		if err == nil {
+			err = ErrStudyAIOff
+		}
+		return cfg, err
+	}
+
+	return cfg, nil
+}

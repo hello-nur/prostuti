@@ -29,6 +29,22 @@ const (
 	FromBank   Origin = "bank"
 )
 
+type QuestionType string
+
+const (
+	MCQ QuestionType = "mcq"
+	CQ  QuestionType = "cq"
+)
+
+// CQPartLabels are the four parts of a creative question, worth 1, 2, 3 and 4 marks.
+var CQPartLabels = []string{"ক", "খ", "গ", "ঘ"}
+
+// Statistics flags, set nightly once enough students have answered a question...
+const (
+	TooEasy = "too_easy"
+	TooHard = "too_hard"
+)
+
 // Open reports at which a published question is hidden until a reviewer checks it...
 const HideAtReports = 3
 
@@ -37,7 +53,7 @@ type Question struct {
 	SubjectID     int64          `json:"subject_id"`
 	ChapterID     int64          `json:"chapter_id"`
 	TopicID       *int64         `json:"topic_id"`
-	Type          string         `json:"type" db:",default"`
+	Type          QuestionType   `json:"type" db:",default"`
 	Stem          string         `json:"stem"`
 	Explanation   *string        `json:"explanation"`
 	Difficulty    int            `json:"difficulty" db:",default"`
@@ -45,6 +61,8 @@ type Question struct {
 	Status        QuestionStatus `json:"status" db:",default"`
 	Origin        Origin         `json:"origin" db:",default"`
 	SourceNote    *string        `json:"source_note"`
+	ImagePath     *string        `json:"image_path"`
+	StatsFlag     *string        `json:"stats_flag"`
 	ExaminerNote  *string        `json:"examiner_note"`
 	CreatedBy     *int64         `json:"created_by"`
 	ReviewedBy    *int64         `json:"reviewed_by"`
@@ -55,8 +73,11 @@ type Question struct {
 	UpdatedAt     time.Time      `json:"updated_at"`
 
 	Options []QuestionOption `json:"options,omitzero" model:"has_many"`
+	Parts   []CQPart         `json:"parts,omitzero" model:"has_many"`
+	Sources []QuestionSource `json:"sources,omitzero" model:"has_many"`
 	Subject *Subject         `json:"subject,omitzero" model:"belongs_to"`
 	Chapter *Chapter         `json:"chapter,omitzero" model:"belongs_to"`
+	Topic   *Topic           `json:"topic,omitzero" model:"belongs_to"`
 	Creator *User            `json:"creator,omitzero" model:"belongs_to,foreign_key=created_by"`
 }
 
@@ -67,6 +88,37 @@ type QuestionOption struct {
 	Text       string `json:"text"`
 	IsCorrect  bool   `json:"is_correct"`
 }
+
+// CQPart is one part (ক খ গ ঘ) of a creative question.
+type CQPart struct {
+	ID          int64   `json:"id"`
+	QuestionID  int64   `json:"question_id"`
+	Part        int     `json:"part"`
+	Prompt      string  `json:"prompt"`
+	ModelAnswer *string `json:"model_answer"`
+	Marks       int     `json:"marks"`
+}
+
+func (CQPart) TableName() string {
+	return "cq_parts"
+}
+
+// QuestionSource records where a question appeared, such as Dhaka Board 2024 or DU A unit 2023.
+type QuestionSource struct {
+	ID          int64   `json:"id"`
+	QuestionID  int64   `json:"question_id"`
+	Exam        string  `json:"exam"`
+	Board       *string `json:"board"`
+	Year        *int    `json:"year"`
+	Institution *string `json:"institution"`
+	Unit        *string `json:"unit"`
+}
+
+// Boards are the education boards whose past questions the bank keeps.
+var Boards = []string{"Dhaka", "Rajshahi", "Cumilla", "Jashore", "Chattogram", "Barishal", "Sylhet", "Dinajpur", "Mymensingh", "Madrasah", "Technical"}
+
+// SourceExams are the exams a question can come from.
+var SourceExams = []string{"SSC", "HSC", "Admission", "Test exam", "Other"}
 
 func (q *Question) CorrectOption() *QuestionOption {
 	for i := range q.Options {

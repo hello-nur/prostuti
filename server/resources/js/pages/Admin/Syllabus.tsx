@@ -1,21 +1,354 @@
 import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
-import type { Chapter, Level, Subject } from '@/types';
+import type { Chapter, Subject, Topic } from '@/types';
 
-type SubjectWithChapters = Subject & { chapters: Chapter[] };
+interface TrackRow {
+    id: number;
+    level_id: number;
+    slug: string;
+    name_en: string;
+    name_bn: string;
+    negative_mark: number;
+    sort: number;
+    subjects?: Subject[];
+}
 
-export default function Syllabus({ levels, subjects }: { levels: Level[]; subjects: SubjectWithChapters[] }) {
-    const [open, setOpen] = useState<number | null>(null);
+interface LevelRow {
+    id: number;
+    slug: string;
+    name_en: string;
+    name_bn: string;
+    sort: number;
+    tracks?: TrackRow[];
+}
+
+type SubjectRow = Subject & { sort: number; chapters: (Chapter & { topics?: Topic[] })[] };
+
+const save = { preserveScroll: true, preserveState: true };
+
+export default function Syllabus({ levels, subjects }: { levels: LevelRow[]; subjects: SubjectRow[] }) {
+    const [tab, setTab] = useState<'levels' | 'subjects'>('levels');
 
     return (
         <AdminLayout title="Syllabus">
             <h1 className="text-2xl font-bold">Syllabus</h1>
             <p className="mt-1 text-sm text-mute">
-                {levels.map((l) => `${l.name_en}: ${l.tracks?.length ?? 0} groups`).join(' · ')} · {subjects.length}{' '}
-                subjects
+                Levels (such as SSC, HSC, Admission, Job) hold groups. A group is what a student picks on their profile,
+                and it lists the subjects they study. Subjects hold chapters, and chapters hold topics.
             </p>
-            <ul className="card mt-4 divide-y divide-line">
+            <div className="mt-4 flex gap-1 rounded-xl bg-card p-1 ring-1 ring-line" role="tablist">
+                {(['levels', 'subjects'] as const).map((t) => (
+                    <button
+                        key={t}
+                        role="tab"
+                        aria-selected={tab === t}
+                        onClick={() => setTab(t)}
+                        className={`flex-1 rounded-lg py-2 text-sm font-medium ${tab === t ? 'bg-pri-soft text-pri' : 'text-mute'}`}
+                    >
+                        {t === 'levels'
+                            ? `Levels and groups (${levels.length})`
+                            : `Subjects and chapters (${subjects.length})`}
+                    </button>
+                ))}
+            </div>
+            {tab === 'levels' ? <Levels levels={levels} subjects={subjects} /> : <Subjects subjects={subjects} />}
+        </AdminLayout>
+    );
+}
+
+function Levels({ levels, subjects }: { levels: LevelRow[]; subjects: SubjectRow[] }) {
+    const add = useForm({ slug: '', name_en: '', name_bn: '', sort: (levels.at(-1)?.sort ?? 0) + 1 });
+
+    return (
+        <div className="mt-4 space-y-4">
+            {levels.map((l) => (
+                <LevelCard key={l.id} level={l} subjects={subjects} />
+            ))}
+            <form
+                className="card space-y-3 p-4"
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    add.post('/admin/levels', { ...save, onSuccess: () => add.reset() });
+                }}
+            >
+                <h2 className="font-semibold">Add a level</h2>
+                <div className="grid gap-2 sm:grid-cols-4">
+                    <input
+                        className="field"
+                        placeholder="Code, like bcs"
+                        value={add.data.slug}
+                        onChange={(e) => add.setData('slug', e.target.value)}
+                    />
+                    <input
+                        className="field"
+                        placeholder="English name"
+                        value={add.data.name_en}
+                        onChange={(e) => add.setData('name_en', e.target.value)}
+                    />
+                    <input
+                        className="field"
+                        placeholder="বাংলা নাম"
+                        value={add.data.name_bn}
+                        onChange={(e) => add.setData('name_bn', e.target.value)}
+                    />
+                    <button className="btn-pri" disabled={add.processing}>
+                        Add level
+                    </button>
+                </div>
+                <Errors errors={add.errors} />
+            </form>
+        </div>
+    );
+}
+
+function LevelCard({ level, subjects }: { level: LevelRow; subjects: SubjectRow[] }) {
+    const form = useForm({ name_en: level.name_en, name_bn: level.name_bn, sort: level.sort });
+    const add = useForm({
+        level_id: level.id,
+        slug: '',
+        name_en: '',
+        name_bn: '',
+        negative_mark: 0,
+        sort: (level.tracks?.at(-1)?.sort ?? 0) + 1,
+        subject_ids: [] as number[],
+    });
+    const [adding, setAdding] = useState(false);
+
+    return (
+        <section className="card p-4">
+            <form
+                className="flex flex-wrap items-center gap-2"
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    form.put(`/admin/levels/${level.id}`, save);
+                }}
+            >
+                <span className="chip bg-pri-soft font-mono text-pri">{level.slug}</span>
+                <input
+                    className="field w-auto flex-1 font-semibold"
+                    aria-label="English name"
+                    value={form.data.name_en}
+                    onChange={(e) => form.setData('name_en', e.target.value)}
+                />
+                <input
+                    className="field w-auto flex-1"
+                    aria-label="Bangla name"
+                    value={form.data.name_bn}
+                    onChange={(e) => form.setData('name_bn', e.target.value)}
+                />
+                <input
+                    type="number"
+                    className="field w-20"
+                    aria-label="Order"
+                    value={form.data.sort}
+                    onChange={(e) => form.setData('sort', Number(e.target.value))}
+                />
+                <button className="btn-soft py-2" disabled={!form.isDirty || form.processing}>
+                    Save
+                </button>
+            </form>
+            <Errors errors={form.errors} />
+
+            <ul className="mt-3 space-y-2">
+                {level.tracks?.map((t) => (
+                    <TrackRowView key={t.id} track={t} subjects={subjects} />
+                ))}
+            </ul>
+
+            {adding ? (
+                <form
+                    className="mt-3 space-y-2 rounded-lg bg-bg p-3"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        add.post('/admin/tracks', { ...save, onSuccess: () => (add.reset(), setAdding(false)) });
+                    }}
+                >
+                    <div className="grid gap-2 sm:grid-cols-4">
+                        <input
+                            className="field"
+                            placeholder="Code, like bcs-preli"
+                            value={add.data.slug}
+                            onChange={(e) => add.setData('slug', e.target.value)}
+                        />
+                        <input
+                            className="field"
+                            placeholder="English name"
+                            value={add.data.name_en}
+                            onChange={(e) => add.setData('name_en', e.target.value)}
+                        />
+                        <input
+                            className="field"
+                            placeholder="বাংলা নাম"
+                            value={add.data.name_bn}
+                            onChange={(e) => add.setData('name_bn', e.target.value)}
+                        />
+                        <label className="flex items-center gap-2 text-sm">
+                            Negative
+                            <input
+                                type="number"
+                                step="0.05"
+                                min={0}
+                                max={1}
+                                className="field"
+                                value={add.data.negative_mark}
+                                onChange={(e) => add.setData('negative_mark', Number(e.target.value))}
+                            />
+                        </label>
+                    </div>
+                    <SubjectPicker
+                        subjects={subjects}
+                        value={add.data.subject_ids}
+                        onChange={(ids) => add.setData('subject_ids', ids)}
+                    />
+                    <Errors errors={add.errors} />
+                    <div className="flex gap-2">
+                        <button className="btn-pri py-2" disabled={add.processing}>
+                            Add group
+                        </button>
+                        <button type="button" className="btn-soft py-2" onClick={() => setAdding(false)}>
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            ) : (
+                <button className="mt-3 text-sm text-pri hover:underline" onClick={() => setAdding(true)}>
+                    + Add a group to {level.name_en}
+                </button>
+            )}
+        </section>
+    );
+}
+
+function TrackRowView({ track, subjects }: { track: TrackRow; subjects: SubjectRow[] }) {
+    const [open, setOpen] = useState(false);
+    const form = useForm({
+        name_en: track.name_en,
+        name_bn: track.name_bn,
+        negative_mark: track.negative_mark,
+        sort: track.sort,
+        subject_ids: (track.subjects ?? []).map((s) => s.id),
+    });
+
+    return (
+        <li className="rounded-lg border border-line">
+            <button className="flex w-full items-center gap-3 p-3 text-left text-sm" onClick={() => setOpen(!open)}>
+                <span className="font-mono text-xs text-mute">{track.slug}</span>
+                <span className="flex-1 font-medium">
+                    {track.name_en} <span className="text-mute">· {track.name_bn}</span>
+                </span>
+                <span className="text-xs text-mute">
+                    {track.subjects?.length ?? 0} subjects{track.negative_mark > 0 && ` · −${track.negative_mark}`}
+                </span>
+                <span className="text-mute">{open ? '−' : '+'}</span>
+            </button>
+            {open && (
+                <form
+                    className="space-y-2 border-t border-line p-3"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        form.put(`/admin/tracks/${track.id}`, save);
+                    }}
+                >
+                    <div className="grid gap-2 sm:grid-cols-4">
+                        <input
+                            className="field"
+                            aria-label="English name"
+                            value={form.data.name_en}
+                            onChange={(e) => form.setData('name_en', e.target.value)}
+                        />
+                        <input
+                            className="field"
+                            aria-label="Bangla name"
+                            value={form.data.name_bn}
+                            onChange={(e) => form.setData('name_bn', e.target.value)}
+                        />
+                        <label className="flex items-center gap-2 text-sm">
+                            Negative
+                            <input
+                                type="number"
+                                step="0.05"
+                                min={0}
+                                max={1}
+                                className="field"
+                                value={form.data.negative_mark}
+                                onChange={(e) => form.setData('negative_mark', Number(e.target.value))}
+                            />
+                        </label>
+                        <label className="flex items-center gap-2 text-sm">
+                            Order
+                            <input
+                                type="number"
+                                className="field"
+                                value={form.data.sort}
+                                onChange={(e) => form.setData('sort', Number(e.target.value))}
+                            />
+                        </label>
+                    </div>
+                    <SubjectPicker
+                        subjects={subjects}
+                        value={form.data.subject_ids}
+                        onChange={(ids) => form.setData('subject_ids', ids)}
+                    />
+                    <Errors errors={form.errors} />
+                    <button className="btn-pri py-2" disabled={!form.isDirty || form.processing}>
+                        Save group
+                    </button>
+                </form>
+            )}
+        </li>
+    );
+}
+
+function SubjectPicker({
+    subjects,
+    value,
+    onChange,
+}: {
+    subjects: SubjectRow[];
+    value: number[];
+    onChange: (ids: number[]) => void;
+}) {
+    const [filter, setFilter] = useState('');
+    const shown = subjects.filter((s) => `${s.name_en} ${s.slug}`.toLowerCase().includes(filter.toLowerCase()));
+
+    return (
+        <fieldset>
+            <legend className="label">Subjects in this group ({value.length}), in the order ticked</legend>
+            <input
+                className="field mb-2 py-1.5"
+                placeholder="Filter subjects…"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+            />
+            <div className="grid max-h-48 gap-1 overflow-y-auto sm:grid-cols-3">
+                {shown.map((s) => (
+                    <label key={s.id} className="flex items-center gap-2 text-sm">
+                        <input
+                            type="checkbox"
+                            checked={value.includes(s.id)}
+                            onChange={(e) =>
+                                onChange(e.target.checked ? [...value, s.id] : value.filter((x) => x !== s.id))
+                            }
+                            className="accent-[var(--color-pri)]"
+                        />
+                        <span className="truncate">
+                            {s.name_en} <span className="text-xs text-mute">{s.slug}</span>
+                        </span>
+                    </label>
+                ))}
+            </div>
+        </fieldset>
+    );
+}
+
+function Subjects({ subjects }: { subjects: SubjectRow[] }) {
+    const [open, setOpen] = useState<number | null>(null);
+    const add = useForm({ slug: '', name_en: '', name_bn: '', icon: '', sort: (subjects.at(-1)?.sort ?? 0) + 1 });
+
+    return (
+        <div className="mt-4 space-y-4">
+            <ul className="card divide-y divide-line">
                 {subjects.map((s) => (
                     <li key={s.id}>
                         <button
@@ -35,27 +368,115 @@ export default function Syllabus({ levels, subjects }: { levels: Level[]; subjec
                             </span>
                             <span className="text-mute">{open === s.id ? '−' : '+'}</span>
                         </button>
-                        {open === s.id && <Chapters subject={s} />}
+                        {open === s.id && <SubjectEditor subject={s} />}
                     </li>
                 ))}
             </ul>
-        </AdminLayout>
+            <form
+                className="card space-y-3 p-4"
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    add.transform((d) => ({ ...d, icon: d.icon || null }));
+                    add.post('/admin/subjects', { ...save, onSuccess: () => add.reset() });
+                }}
+            >
+                <h2 className="font-semibold">Add a subject</h2>
+                <div className="grid gap-2 sm:grid-cols-5">
+                    <input
+                        className="field"
+                        placeholder="Code, like bcs_gk"
+                        value={add.data.slug}
+                        onChange={(e) => add.setData('slug', e.target.value)}
+                    />
+                    <input
+                        className="field sm:col-span-2"
+                        placeholder="English name"
+                        value={add.data.name_en}
+                        onChange={(e) => add.setData('name_en', e.target.value)}
+                    />
+                    <input
+                        className="field"
+                        placeholder="বাংলা নাম"
+                        value={add.data.name_bn}
+                        onChange={(e) => add.setData('name_bn', e.target.value)}
+                    />
+                    <input
+                        className="field"
+                        placeholder="Icon (emoji)"
+                        value={add.data.icon}
+                        onChange={(e) => add.setData('icon', e.target.value)}
+                    />
+                </div>
+                <Errors errors={add.errors} />
+                <button className="btn-pri" disabled={add.processing}>
+                    Add subject
+                </button>
+                <p className="text-xs text-mute">Then tick it in a group on the other tab so students see it.</p>
+            </form>
+        </div>
     );
 }
 
-function Chapters({ subject }: { subject: SubjectWithChapters }) {
+function SubjectEditor({ subject }: { subject: SubjectRow }) {
+    const form = useForm({
+        name_en: subject.name_en,
+        name_bn: subject.name_bn,
+        icon: subject.icon ?? '',
+        sort: subject.sort,
+    });
     const add = useForm({ subject_id: subject.id, name: '' });
 
     return (
-        <div className="space-y-1 bg-bg/60 px-4 pb-4">
-            {subject.chapters.map((c) => (
-                <ChapterRow key={c.id} chapter={c} />
-            ))}
+        <div className="space-y-3 bg-bg/60 px-4 pb-4">
             <form
-                className="flex gap-2 pt-2"
+                className="flex flex-wrap gap-2 pt-1"
                 onSubmit={(e) => {
                     e.preventDefault();
-                    add.post('/admin/chapters', { preserveScroll: true, onSuccess: () => add.reset('name') });
+                    form.transform((d) => ({ ...d, icon: d.icon || null }));
+                    form.put(`/admin/subjects/${subject.id}`, save);
+                }}
+            >
+                <input
+                    className="field w-auto flex-1"
+                    aria-label="English name"
+                    value={form.data.name_en}
+                    onChange={(e) => form.setData('name_en', e.target.value)}
+                />
+                <input
+                    className="field w-auto flex-1"
+                    aria-label="Bangla name"
+                    value={form.data.name_bn}
+                    onChange={(e) => form.setData('name_bn', e.target.value)}
+                />
+                <input
+                    className="field w-20"
+                    aria-label="Icon"
+                    value={form.data.icon}
+                    onChange={(e) => form.setData('icon', e.target.value)}
+                />
+                <input
+                    type="number"
+                    className="field w-20"
+                    aria-label="Order"
+                    value={form.data.sort}
+                    onChange={(e) => form.setData('sort', Number(e.target.value))}
+                />
+                <button className="btn-soft py-2" disabled={!form.isDirty || form.processing}>
+                    Save subject
+                </button>
+            </form>
+            <Errors errors={form.errors} />
+
+            <div className="space-y-2">
+                {subject.chapters.map((c) => (
+                    <ChapterRow key={c.id} chapter={c} />
+                ))}
+            </div>
+            <form
+                className="flex gap-2"
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    add.post('/admin/chapters', { ...save, onSuccess: () => add.reset('name') });
                 }}
             >
                 <input
@@ -65,33 +486,110 @@ function Chapters({ subject }: { subject: SubjectWithChapters }) {
                     onChange={(e) => add.setData('name', e.target.value)}
                 />
                 <button className="btn-pri" disabled={add.processing || !add.data.name}>
-                    Add
+                    Add chapter
                 </button>
             </form>
         </div>
     );
 }
 
-function ChapterRow({ chapter }: { chapter: Chapter }) {
+function ChapterRow({ chapter }: { chapter: Chapter & { topics?: Topic[] } }) {
     const [name, setName] = useState(chapter.name);
+    const [open, setOpen] = useState(false);
+    const add = useForm({ chapter_id: chapter.id, name: '' });
+
+    return (
+        <div className="rounded-lg bg-card p-2 ring-1 ring-line">
+            <div className="flex items-center gap-2 text-sm">
+                <span className="w-7 text-mute">{chapter.number}</span>
+                <input
+                    className="field py-1.5"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    aria-label={`Chapter ${chapter.number} name`}
+                />
+                <span className="w-14 shrink-0 text-right text-xs text-mute">{chapter.questions_count ?? 0} Q</span>
+                <button
+                    className="btn-soft py-1.5"
+                    disabled={name === chapter.name || !name}
+                    onClick={() => router.put(`/admin/chapters/${chapter.id}`, { name }, save)}
+                >
+                    Save
+                </button>
+                <button className="shrink-0 text-xs text-pri hover:underline" onClick={() => setOpen(!open)}>
+                    {chapter.topics?.length ?? 0} topics
+                </button>
+            </div>
+            {open && (
+                <div className="mt-2 space-y-1 pl-9">
+                    {chapter.topics?.map((t) => (
+                        <TopicRow key={t.id} topic={t} />
+                    ))}
+                    <form
+                        className="flex gap-2"
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            add.post('/admin/topics', { ...save, onSuccess: () => add.reset('name') });
+                        }}
+                    >
+                        <input
+                            className="field py-1.5"
+                            placeholder="New topic"
+                            value={add.data.name}
+                            onChange={(e) => add.setData('name', e.target.value)}
+                        />
+                        <button className="btn-soft py-1.5" disabled={add.processing || !add.data.name}>
+                            Add
+                        </button>
+                    </form>
+                    <Errors errors={add.errors} />
+                </div>
+            )}
+        </div>
+    );
+}
+
+function TopicRow({ topic }: { topic: Topic }) {
+    const [name, setName] = useState(topic.name);
 
     return (
         <div className="flex items-center gap-2 text-sm">
-            <span className="w-7 text-mute">{chapter.number}</span>
             <input
                 className="field py-1.5"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                aria-label={`Chapter ${chapter.number} name`}
+                aria-label="Topic name"
             />
-            <span className="w-16 shrink-0 text-right text-xs text-mute">{chapter.questions_count ?? 0} Q</span>
+            <span className="w-14 shrink-0 text-right text-xs text-mute">{topic.questions_count ?? 0} Q</span>
             <button
                 className="btn-soft py-1.5"
-                disabled={name === chapter.name || !name}
-                onClick={() => router.put(`/admin/chapters/${chapter.id}`, { name }, { preserveScroll: true })}
+                disabled={name === topic.name || !name}
+                onClick={() => router.put(`/admin/topics/${topic.id}`, { name }, save)}
             >
                 Save
             </button>
+            <button
+                className="text-xs text-mute hover:text-bad"
+                onClick={() => {
+                    if (window.confirm(`Remove the topic “${topic.name}”? Its questions stay in the chapter.`))
+                        router.delete(`/admin/topics/${topic.id}`, save);
+                }}
+            >
+                Remove
+            </button>
         </div>
+    );
+}
+
+function Errors({ errors }: { errors: Record<string, string | undefined> }) {
+    const list = Object.values(errors).filter(Boolean);
+    if (list.length === 0) return null;
+
+    return (
+        <ul className="text-sm text-bad">
+            {list.map((e) => (
+                <li key={e}>{e}</li>
+            ))}
+        </ul>
     );
 }

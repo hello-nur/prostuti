@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/models"
 )
 
@@ -74,6 +75,9 @@ func Update(r *web.Request) *web.Response {
 		return err
 	})
 	if err != nil {
+		return web.Fail(err)
+	}
+	if err := actions.Audit(r, "report.resolved", "report", report.ID, map[string]any{"status": form.Status, "question_id": report.QuestionID}); err != nil {
 		return web.Fail(err)
 	}
 

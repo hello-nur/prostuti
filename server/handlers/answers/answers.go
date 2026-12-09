@@ -43,7 +43,7 @@ func Update(r *web.Request) *web.Response {
 
 	_, err = actions.Answer(r, &attempt, question, form.OptionID)
 	switch {
-	case errors.Is(err, actions.ErrFinished), errors.Is(err, actions.ErrTimeUp):
+	case errors.Is(err, actions.ErrFinished), errors.Is(err, actions.ErrTimeUp), errors.Is(err, actions.ErrPreparing):
 		inertia.Flash(r, "error", err.Error())
 	case errors.Is(err, actions.ErrAlreadyGiven), errors.Is(err, actions.ErrBadOption):
 		return web.Invalid("option_id", err.Error())

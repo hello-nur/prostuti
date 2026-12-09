@@ -1,0 +1,141 @@
+// Package settings holds the site settings that admins change in the panel: sign-in methods, the SMS gateway, AI keys and limits.
+package settings
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"strings"
+	"time"
+
+	"go.laravel.com/cache"
+	"go.laravel.com/crypt"
+	"go.laravel.com/date"
+	"go.laravel.com/db"
+
+	"app/models"
+)
+
+type Settings struct {
+	GoogleLogin      bool     `json:"google_login"`
+	AndroidClientIDs []string `json:"android_client_ids"`
+
+	PhoneLogin  bool   `json:"phone_login"`
+	SMSGateway  string `json:"sms_gateway"`
+	SMSURL      string `json:"sms_url"`
+	SMSMethod   string `json:"sms_method"`
+	SMSBody     string `json:"sms_body"`
+	SMSAPIKey   string `json:"sms_api_key"`
+	SMSSenderID string `json:"sms_sender_id"`
+	OTPMessage  string `json:"otp_message"`
+	OTPMinutes  int    `json:"otp_minutes"`
+	OTPPerDay   int    `json:"otp_per_day"`
+
+	StudentAI        bool     `json:"student_ai"`
+	GroqKey          string   `json:"groq_key"`
+	GeminiKey        string   `json:"gemini_key"`
+	GroqModels       []string `json:"groq_models"`
+	GeminiModels     []string `json:"gemini_models"`
+	AIPracticePerDay int      `json:"ai_practice_per_day"`
+	TutorPerDay      int      `json:"tutor_per_day"`
+	AIMonthlyTokens  int      `json:"ai_monthly_tokens"`
+
+	StaffTwoFactor bool   `json:"staff_two_factor"`
+	SupportEmail   string `json:"support_email"`
+	SupportPhone   string `json:"support_phone"`
+	Notice         string `json:"notice"`
+}
+
+const (
+	LogGateway  = "log"
+	HTTPGateway = "http"
+)
+
+// Secrets names the fields that never leave the server: the panel shows only whether each is set.
+var Secrets = []string{"sms_api_key", "groq_key", "gemini_key"}
+
+func Defaults() Settings {
+	return Settings{
+		GoogleLogin:      true,
+		SMSGateway:       LogGateway,
+		SMSMethod:        "GET",
+		OTPMessage:       "Your Prostuti code is {code}. It expires in {minutes} minutes.",
+		OTPMinutes:       5,
+		OTPPerDay:        5,
+		StudentAI:        true,
+		AIPracticePerDay: 5,
+		TutorPerDay:      30,
+	}
+}
+
+const key = "app"
+
+func cacheKey() string {
+	return "settings:" + key
+}
+
+// Get returns the saved settings over the defaults. The cache holds only the ciphertext...
+func Get(ctx context.Context) (Settings, error) {
+	cipher, err := cache.Remember(ctx, cacheKey(), time.Minute, func(ctx context.Context) (string, error) {
+		value, err := db.Table("settings").WhereEq("key", key).Value[string](ctx, "value")
+		if db.IsNotFound(err) {
+			return "", nil
+		}
+
+		return value, err
+	})
+	if err != nil {
+		return Settings{}, fmt.Errorf("load settings: %w", err)
+	}
+
+	s := Defaults()
+	if cipher == "" {
+		return s, nil
+	}
+
+	plain, err := crypt.DecryptString(ctx, cipher)
+	if err != nil {
+		return Settings{}, fmt.Errorf("decrypt settings: %w", err)
+	}
+	if err := json.Unmarshal([]byte(plain), &s); err != nil {
+		return Settings{}, fmt.Errorf("decode settings: %w", err)
+	}
+
+	return s, nil
+}
+
+func Save(ctx context.Context, s Settings, by *models.User) error {
+	s.AndroidClientIDs = clean(s.AndroidClientIDs)
+	s.GroqModels = clean(s.GroqModels)
+	s.GeminiModels = clean(s.GeminiModels)
+
+	plain, err := json.Marshal(s)
+	if err != nil {
+		return err
+	}
+	cipher, err := crypt.EncryptString(ctx, string(plain))
+	if err != nil {
+		return err
+	}
+
+	values := db.Values{"value": cipher, "updated_at": date.Now(ctx)}
+	if by != nil {
+		values["updated_by"] = by.ID
+	}
+	if err := db.Table("settings").UpdateOrInsert(ctx, db.Values{"key": key}, values); err != nil {
+		return fmt.Errorf("save settings: %w", err)
+	}
+
+	return cache.Forget(ctx, cacheKey())
+}
+
+func clean(list []string) []string {
+	out := []string{}
+	for _, item := range list {
+		if item = strings.TrimSpace(item); item != "" {
+			out = append(out, item)
+		}
+	}
+
+	return out
+}

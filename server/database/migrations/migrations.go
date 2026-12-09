@@ -11,4 +11,9 @@ var All = []db.Migration{
 	{Name: "2026_12_09_000003_create_questions_tables", Run: createQuestionsTables},
 	{Name: "2026_12_09_000004_create_attempts_tables", Run: createAttemptsTables},
 	{Name: "2026_12_09_000005_create_reports_and_ai_tables", Run: createReportsAndAITables},
+	{Name: "2026_12_10_000001_add_phone_login_and_two_factor", Run: addPhoneLoginAndTwoFactor},
+	{Name: "2026_12_10_000002_create_settings_and_audit_tables", Run: createSettingsAndAuditTables},
+	{Name: "2026_12_10_000003_add_sources_and_parts_to_questions", Run: addSourcesAndPartsToQuestions},
+	{Name: "2026_12_10_000004_create_bookmarks_and_tutor_tables", Run: createBookmarksAndTutorTables},
+	{Name: "2026_12_11_000001_create_students_table", Run: createStudentsTable},
 }

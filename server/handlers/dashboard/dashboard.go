@@ -12,7 +12,7 @@ import (
 func Show(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
 
-	track, subjects, err := catalog.TrackSubjects(r, *user.Track)
+	track, subjects, err := catalog.TrackSubjects(r, user.TrackSlug())
 	if err != nil {
 		return web.Fail(err)
 	}

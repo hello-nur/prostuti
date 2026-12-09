@@ -1,4 +1,4 @@
-import { useForm, usePage } from '@inertiajs/react';
+import { Link, useForm, usePage } from '@inertiajs/react';
 import AppLayout from '@/layouts/AppLayout';
 import type { Level, SharedProps } from '@/types';
 
@@ -6,18 +6,37 @@ export default function Edit({
     levels,
     districts,
     profile,
+    hasPassword,
 }: {
     levels: Level[];
     districts: string[];
-    profile: { institution: string | null; district: string | null };
+    hasPassword: boolean;
+    profile: {
+        institution: string | null;
+        district: string | null;
+        class_no: number | null;
+        target_exam: string | null;
+        guardian_phone: string | null;
+    };
 }) {
     const user = usePage<SharedProps>().props.auth.user!;
     const form = useForm({
         name: user.name,
-        track: user.track ?? '',
+        track: user.track,
+        class_no: profile.class_no ? String(profile.class_no) : '',
+        target_exam: profile.target_exam ?? '',
         institution: profile.institution ?? '',
         district: profile.district ?? '',
+        guardian_phone: profile.guardian_phone ?? '',
     });
+    form.transform((data) => ({
+        ...data,
+        class_no: data.class_no ? Number(data.class_no) : null,
+        target_exam: data.target_exam || null,
+        institution: data.institution || null,
+        district: data.district || null,
+        guardian_phone: data.guardian_phone || null,
+    }));
     const level = levels.find((l) => l.tracks?.some((t) => t.slug === form.data.track));
 
     return (
@@ -88,6 +107,38 @@ export default function Edit({
 
                 <div className="grid gap-4 sm:grid-cols-2">
                     <div>
+                        <label className="label" htmlFor="class_no">
+                            Class <span className="font-normal text-mute">(optional)</span>
+                        </label>
+                        <select
+                            id="class_no"
+                            className="field"
+                            value={form.data.class_no}
+                            onChange={(e) => form.setData('class_no', e.target.value)}
+                        >
+                            <option value="">Choose…</option>
+                            {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
+                                <option key={n} value={n}>
+                                    Class {n}
+                                </option>
+                            ))}
+                        </select>
+                        {form.errors.class_no && <p className="mt-1 text-sm text-bad">{form.errors.class_no}</p>}
+                    </div>
+                    <div>
+                        <label className="label" htmlFor="target_exam">
+                            Target exam <span className="font-normal text-mute">(optional)</span>
+                        </label>
+                        <input
+                            id="target_exam"
+                            className="field"
+                            placeholder="SSC 2027, DU admission, 46th BCS…"
+                            value={form.data.target_exam}
+                            onChange={(e) => form.setData('target_exam', e.target.value)}
+                        />
+                        {form.errors.target_exam && <p className="mt-1 text-sm text-bad">{form.errors.target_exam}</p>}
+                    </div>
+                    <div>
                         <label className="label" htmlFor="institution">
                             School or college <span className="font-normal text-mute">(optional)</span>
                         </label>
@@ -114,7 +165,38 @@ export default function Edit({
                             ))}
                         </select>
                     </div>
+                    <div>
+                        <label className="label" htmlFor="guardian_phone">
+                            Guardian's mobile <span className="font-normal text-mute">(optional)</span>
+                        </label>
+                        <input
+                            id="guardian_phone"
+                            type="tel"
+                            inputMode="tel"
+                            className="field"
+                            placeholder="01XXXXXXXXX"
+                            value={form.data.guardian_phone}
+                            onChange={(e) => form.setData('guardian_phone', e.target.value)}
+                        />
+                        {form.errors.guardian_phone && (
+                            <p className="mt-1 text-sm text-bad">{form.errors.guardian_phone}</p>
+                        )}
+                    </div>
                 </div>
+
+                {user.is_staff && (
+                    <p className="rounded-lg bg-bg p-3 text-sm">
+                        Staff account · You only need a group here to try the student pages. Two-factor sign-in is{' '}
+                        {user.has_two_factor ? 'on' : 'off'}.{' '}
+                        <Link href="/two-factor" className="text-pri hover:underline">
+                            {user.has_two_factor ? 'Manage' : 'Set it up'}
+                        </Link>{' '}
+                        ·{' '}
+                        <Link href="/password" className="text-pri hover:underline">
+                            {hasPassword ? 'Change password' : 'Add a password'}
+                        </Link>
+                    </p>
+                )}
 
                 <div className="flex items-center justify-between gap-4">
                     <p className="text-sm text-mute">{level ? `${level.name_en} selected` : 'Pick one option above'}</p>

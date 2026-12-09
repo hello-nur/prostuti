@@ -20,7 +20,7 @@ import (
 
 func TestStudentsCannotOpenTheAdminPanel(t *testing.T) {
 	client := tests.New(t)
-	student := client.Create(factories.User.State(factories.Student))
+	student := client.Create(factories.Student)
 
 	client.ActingAs(&student).Get("/admin").AssertForbidden()
 	client.ActingAs(&student).Get("/admin/questions").AssertForbidden()
@@ -29,12 +29,13 @@ func TestStudentsCannotOpenTheAdminPanel(t *testing.T) {
 
 func TestTeachersWriteQuestionsThatWaitForReview(t *testing.T) {
 	client := tests.New(t)
-	teacher := client.Create(factories.User.State(factories.StaffRole(models.Teacher)))
+	teacher := client.Create(factories.Staff(models.Teacher))
 	chapter := chapterOf(t, client, "ssc_phy", 1)
 
 	client.ActingAs(&teacher).Get("/admin").AssertOK().AssertInertia("Admin/Dashboard")
 	client.ActingAs(&teacher).Get("/admin/reports").AssertForbidden()
-	client.ActingAs(&teacher).Get("/admin/users").AssertForbidden()
+	client.ActingAs(&teacher).Get("/admin/students").AssertForbidden()
+	client.ActingAs(&teacher).Get("/admin/staff").AssertForbidden()
 
 	client.ActingAs(&teacher).From("/admin/questions/create").Post("/admin/questions", url.Values{
 		"subject_id": {id(chapter.SubjectID)}, "chapter_id": {id(chapter.ID)},
@@ -56,7 +57,7 @@ func TestTeachersWriteQuestionsThatWaitForReview(t *testing.T) {
 
 func TestQuestionsNeedFourOptionsAndAMatchingChapter(t *testing.T) {
 	client := tests.New(t)
-	reviewer := client.Create(factories.User.State(factories.StaffRole(models.Reviewer)))
+	reviewer := client.Create(factories.Staff(models.Reviewer))
 	physics := chapterOf(t, client, "ssc_phy", 1)
 	biology := chapterOf(t, client, "ssc_bio", 1)
 
@@ -74,14 +75,14 @@ func TestQuestionsNeedFourOptionsAndAMatchingChapter(t *testing.T) {
 
 func TestReviewersPublishAndFixReportedQuestions(t *testing.T) {
 	client := tests.New(t)
-	reviewer := client.Create(factories.User.State(factories.StaffRole(models.Reviewer)))
+	reviewer := client.Create(factories.Staff(models.Reviewer))
 	question, err := model.Query[models.Question]().WhereEq("status", models.Published).With("options").First(client.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	for range 3 {
-		student := client.Create(factories.User.State(factories.Student))
+		student := client.Create(factories.Student)
 		client.ActingAs(&student).From("/dashboard").Post("/reports", url.Values{"question_id": {id(question.ID)}, "reason": {"unclear"}})
 	}
 	client.AssertDatabaseHas("questions", db.Values{"id": question.ID, "status": "hidden"})
@@ -105,30 +106,33 @@ func TestReviewersPublishAndFixReportedQuestions(t *testing.T) {
 
 func TestAdminsManageUsersButCannotDemoteThemselves(t *testing.T) {
 	client := tests.New(t)
-	admin := client.Create(factories.User.State(factories.StaffRole(models.Admin)))
-	student := client.Create(factories.User.State(factories.Student))
+	admin := client.Create(factories.Staff(models.Admin))
+	student := client.Create(factories.Student)
 
-	client.ActingAs(&admin).From("/admin/users").Put(fmt.Sprintf("/admin/users/%d", student.ID), url.Values{"role": {"teacher"}}).
+	client.ActingAs(&admin).From("/admin/students").Put(fmt.Sprintf("/admin/students/%d", student.ID), url.Values{"role": {"teacher"}}).
 		AssertRedirectBackWithoutErrors()
 	client.AssertDatabaseHas("users", db.Values{"id": student.ID, "role": "teacher"})
+	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "track": "ssc-science"})
 
-	client.ActingAs(&admin).From("/admin/users").Put(fmt.Sprintf("/admin/users/%d", student.ID), url.Values{"role": {"teacher"}, "blocked": {"true"}})
+	// Now a teacher, they are managed from the staff list.
+	client.ActingAs(&admin).Put(fmt.Sprintf("/admin/students/%d", student.ID), url.Values{"role": {"teacher"}}).AssertNotFound()
+	client.ActingAs(&admin).From("/admin/staff").Put(fmt.Sprintf("/admin/staff/%d", student.ID), url.Values{"role": {"teacher"}, "blocked": {"true"}})
 	client.AssertDatabaseMissing("users", db.Values{"id": student.ID, "blocked_at": nil})
 
-	client.ActingAs(&admin).From("/admin/users").Put(fmt.Sprintf("/admin/users/%d", admin.ID), url.Values{"role": {"student"}}).
+	client.ActingAs(&admin).From("/admin/staff").Put(fmt.Sprintf("/admin/staff/%d", admin.ID), url.Values{"role": {"student"}}).
 		AssertRedirectBackWithErrors("role")
 }
 
 func TestCSVImportChecksEveryRowFirst(t *testing.T) {
 	client := tests.New(t)
-	reviewer := client.Create(factories.User.State(factories.StaffRole(models.Reviewer)))
+	manager := client.Create(factories.Staff(models.ContentManager))
 	before := countQuestions(t, client)
 
 	bad := "subject,chapter,question,option_a,option_b,option_c,option_d,answer\n" +
 		"ssc_phy,1,Good row?,a,b,c,d,A\n" +
 		"ssc_phy,99,No such chapter?,a,b,c,d,B\n" +
 		"ssc_phy,1,Bad answer?,a,b,c,d,E\n"
-	client.ActingAs(&reviewer).From("/admin/imports/new").
+	client.ActingAs(&manager).From("/admin/imports/new").
 		Upload("/admin/imports", nil, webtest.File{Field: "file", Name: "q.csv", Content: []byte(bad)}).
 		AssertRedirect("/admin/imports/new")
 	if countQuestions(t, client) != before {
@@ -138,7 +142,7 @@ func TestCSVImportChecksEveryRowFirst(t *testing.T) {
 	good := "\ufeffsubject,chapter,question,option_a,option_b,option_c,option_d,answer,explanation,difficulty\n" +
 		"ssc_phy,1,\"Which is a base quantity?\",Length,Speed,Force,Work,A,\"Length is one of seven base quantities.\",2\n" +
 		"hsc_bio,2,কোষের শক্তিঘর কোনটি?,রাইবোসোম,মাইটোকন্ড্রিয়া,গলজি বস্তু,লাইসোসোম,2,,\n"
-	client.ActingAs(&reviewer).From("/admin/imports/new").
+	client.ActingAs(&manager).From("/admin/imports/new").
 		Upload("/admin/imports", url.Values{"publish": {"1"}}, webtest.File{Field: "file", Name: "q.csv", Content: []byte(good)}).
 		AssertRedirect("/admin/questions")
 
@@ -151,7 +155,7 @@ func TestCSVImportChecksEveryRowFirst(t *testing.T) {
 
 func TestAIDraftsKeepOnlyQuestionsTheExaminerConfirms(t *testing.T) {
 	client := tests.New(t)
-	reviewer := client.Create(factories.User.State(factories.StaffRole(models.Reviewer)))
+	reviewer := client.Create(factories.Staff(models.Reviewer))
 	chapter := chapterOf(t, client, "ssc_phy", 2)
 
 	writer := `{"questions":[` +
@@ -212,7 +216,7 @@ func countQuestions(t *testing.T, client interface{ Context() context.Context })
 
 func TestReseedingKeepsAdminEditsToTheSyllabus(t *testing.T) {
 	client := tests.New(t)
-	admin := client.Create(factories.User.State(factories.StaffRole(models.Admin)))
+	admin := client.Create(factories.Staff(models.Admin))
 	chapter := chapterOf(t, client, "ssc_phy", 1)
 
 	client.ActingAs(&admin).From("/admin/syllabus").Put(fmt.Sprintf("/admin/chapters/%d", chapter.ID), url.Values{"name": {"Renamed by admin"}}).

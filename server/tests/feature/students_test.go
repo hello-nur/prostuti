@@ -31,7 +31,8 @@ func TestStudentsSignUpWithGoogleAndPickTheirExam(t *testing.T) {
 
 	client.From("/profile").Put("/profile", url.Values{"name": {"Rahim"}, "track": {"nope"}}).AssertRedirectBackWithErrors("track")
 	client.Put("/profile", url.Values{"name": {"Rahim"}, "track": {"hsc-science"}, "district": {"Dhaka"}}).AssertRedirect("/dashboard")
-	client.AssertDatabaseHas("users", db.Values{"email": "rahim@example.com", "level": "hsc", "track": "hsc-science"})
+	client.AssertDatabaseHas("users", db.Values{"email": "rahim@example.com", "name": "Rahim"})
+	client.AssertDatabaseHas("students", db.Values{"level": "hsc", "track": "hsc-science", "district": "Dhaka"})
 
 	client.Get("/dashboard").AssertOK().
 		AssertInertia("Dashboard").
@@ -51,11 +52,11 @@ func TestOwnerEmailsBecomeAdmins(t *testing.T) {
 
 func TestBlockedUsersCannotSignIn(t *testing.T) {
 	client := tests.New(t)
-	user := client.Create(factories.User.State(factories.Student), func(u *models.User) {
-		u.Email = "blocked@example.com"
+	user := client.Create(factories.Student, func(u *models.User) {
+		u.Email = new("blocked@example.com")
 		u.BlockedAt = new(time.Now())
 	})
-	google := client.FakeSocial(social.Google, &social.Profile{ID: "g-b", Email: user.Email, EmailVerified: true})
+	google := client.FakeSocial(social.Google, &social.Profile{ID: "g-b", Email: *user.Email, EmailVerified: true})
 
 	google.Get("/auth/google/callback").AssertRedirect("/login")
 	client.Get("/dashboard").AssertRedirect("/login")
@@ -71,7 +72,7 @@ func TestGuestsAreSentToLogin(t *testing.T) {
 
 func TestPracticeRevealsEachAnswerAfterItIsGiven(t *testing.T) {
 	client := tests.New(t)
-	user := client.Create(factories.User.State(factories.Student))
+	user := client.Create(factories.Student)
 	physics := subject(t, client, "ssc_phy")
 
 	res := client.ActingAs(&user).Post("/tests", url.Values{
@@ -102,7 +103,7 @@ func TestPracticeRevealsEachAnswerAfterItIsGiven(t *testing.T) {
 
 func TestMockTestsHideKeysUntilSubmittedAndUseNegativeMarking(t *testing.T) {
 	client := tests.New(t)
-	user := client.Create(factories.User.State(factories.Student))
+	user := client.Create(factories.Student)
 	chemistry := subject(t, client, "ssc_che")
 
 	client.ActingAs(&user).Post("/tests", url.Values{
@@ -144,7 +145,7 @@ func TestMockTestsHideKeysUntilSubmittedAndUseNegativeMarking(t *testing.T) {
 
 func TestExpiredMockTestsAreSubmittedAutomatically(t *testing.T) {
 	client := tests.New(t)
-	user := client.Create(factories.User.State(factories.Student))
+	user := client.Create(factories.Student)
 	physics := subject(t, client, "ssc_phy")
 
 	client.ActingAs(&user).Post("/tests", url.Values{"mode": {"mock"}, "subject_ids[0]": {id(physics.ID)}, "count": {"5"}, "minutes": {"5"}})
@@ -161,8 +162,8 @@ func TestExpiredMockTestsAreSubmittedAutomatically(t *testing.T) {
 
 func TestStudentsCannotSeeOtherStudentsTests(t *testing.T) {
 	client := tests.New(t)
-	owner := client.Create(factories.User.State(factories.Student))
-	other := client.Create(factories.User.State(factories.Student))
+	owner := client.Create(factories.Student)
+	other := client.Create(factories.Student)
 	physics := subject(t, client, "ssc_phy")
 
 	client.ActingAs(&owner).Post("/tests", url.Values{"mode": {"practice"}, "subject_ids[0]": {id(physics.ID)}, "count": {"5"}})
@@ -174,7 +175,7 @@ func TestStudentsCannotSeeOtherStudentsTests(t *testing.T) {
 
 func TestTestsNeedValidSettings(t *testing.T) {
 	client := tests.New(t)
-	user := client.Create(factories.User.State(factories.Student))
+	user := client.Create(factories.Student)
 
 	client.ActingAs(&user).From("/tests/new").Post("/tests", url.Values{"mode": {"mock"}, "subject_ids[0]": {"999999"}, "count": {"2"}}).
 		AssertRedirectBackWithErrors("subject_ids.0", "count", "minutes")
@@ -188,7 +189,7 @@ func TestThreeReportsHideAQuestion(t *testing.T) {
 	}
 
 	for range 3 {
-		user := client.Create(factories.User.State(factories.Student))
+		user := client.Create(factories.Student)
 		client.ActingAs(&user).From("/dashboard").Post("/reports", url.Values{"question_id": {id(question.ID)}, "reason": {"wrong_answer"}}).
 			AssertRedirectBackWithoutErrors()
 	}

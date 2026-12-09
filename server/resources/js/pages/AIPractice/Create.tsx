@@ -1,0 +1,151 @@
+import { useForm } from '@inertiajs/react';
+import { useMemo, useState } from 'react';
+import AppLayout from '@/layouts/AppLayout';
+import type { Chapter, Subject, Track } from '@/types';
+
+const levels = ['Very easy', 'Easy', 'Medium', 'Hard', 'Very hard'];
+
+export default function Create({
+    subjects,
+    chapters,
+    enabled,
+    limit,
+    used,
+}: {
+    track: Track;
+    subjects: Subject[];
+    chapters: Chapter[];
+    enabled: boolean;
+    limit: number;
+    used: number;
+}) {
+    const [subjectId, setSubjectId] = useState(subjects[0]?.id ?? 0);
+    const form = useForm({ chapter_id: 0, count: 5, difficulty: 3, language: 'bn' });
+    const own = useMemo(() => chapters.filter((c) => c.subject_id === subjectId), [chapters, subjectId]);
+    const left = limit > 0 ? Math.max(0, limit - used) : null;
+
+    return (
+        <AppLayout title="AI practice">
+            <div className="mx-auto max-w-xl">
+                <h1 className="text-2xl font-bold">AI practice</h1>
+                <p className="mt-1 text-sm text-mute">
+                    Get a fresh set of questions on one chapter, written for you. A second AI checks every answer before
+                    you see it, and teachers review them later.
+                </p>
+
+                {!enabled ? (
+                    <p className="card mt-6 p-6 text-center text-mute">AI practice is turned off right now.</p>
+                ) : (
+                    <form
+                        className="card mt-6 space-y-4 p-5"
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            form.post('/ai-practice');
+                        }}
+                    >
+                        <div>
+                            <label className="label" htmlFor="subject">
+                                Subject
+                            </label>
+                            <select
+                                id="subject"
+                                className="field"
+                                value={subjectId}
+                                onChange={(e) => {
+                                    setSubjectId(Number(e.target.value));
+                                    form.setData('chapter_id', 0);
+                                }}
+                            >
+                                {subjects.map((s) => (
+                                    <option key={s.id} value={s.id}>
+                                        {s.name_en} · {s.name_bn}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div>
+                            <label className="label" htmlFor="chapter">
+                                Chapter
+                            </label>
+                            <select
+                                id="chapter"
+                                className="field"
+                                value={form.data.chapter_id}
+                                onChange={(e) => form.setData('chapter_id', Number(e.target.value))}
+                            >
+                                <option value={0}>Choose a chapter…</option>
+                                {own.map((c) => (
+                                    <option key={c.id} value={c.id}>
+                                        {c.number}. {c.name}
+                                    </option>
+                                ))}
+                            </select>
+                            {form.errors.chapter_id && (
+                                <p className="mt-1 text-sm text-bad">{form.errors.chapter_id}</p>
+                            )}
+                        </div>
+                        <div className="grid gap-4 sm:grid-cols-3">
+                            <div>
+                                <label className="label" htmlFor="count">
+                                    Questions
+                                </label>
+                                <select
+                                    id="count"
+                                    className="field"
+                                    value={form.data.count}
+                                    onChange={(e) => form.setData('count', Number(e.target.value))}
+                                >
+                                    {[3, 5, 8, 10].map((n) => (
+                                        <option key={n}>{n}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="label" htmlFor="difficulty">
+                                    Difficulty
+                                </label>
+                                <select
+                                    id="difficulty"
+                                    className="field"
+                                    value={form.data.difficulty}
+                                    onChange={(e) => form.setData('difficulty', Number(e.target.value))}
+                                >
+                                    {levels.map((l, i) => (
+                                        <option key={l} value={i + 1}>
+                                            {l}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="label" htmlFor="language">
+                                    Language
+                                </label>
+                                <select
+                                    id="language"
+                                    className="field"
+                                    value={form.data.language}
+                                    onChange={(e) => form.setData('language', e.target.value)}
+                                >
+                                    <option value="bn">বাংলা</option>
+                                    <option value="en">English</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div className="flex items-center justify-between gap-3">
+                            <p className="text-xs text-mute">
+                                {left === null ? 'No daily limit.' : `${left} of ${limit} sets left today.`}
+                            </p>
+                            <button
+                                className="btn-pri"
+                                disabled={form.processing || !form.data.chapter_id || left === 0}
+                            >
+                                Write my questions
+                            </button>
+                        </div>
+                    </form>
+                )}
+            </div>
+        </AppLayout>
+    );
+}

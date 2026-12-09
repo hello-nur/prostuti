@@ -11,6 +11,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/models"
 )
 
@@ -55,6 +56,10 @@ func Update(r *web.Request) *web.Response {
 		if err != nil {
 			return web.Fail(err)
 		}
+	}
+
+	if err := actions.Audit(r, "questions.status_changed", "", 0, map[string]any{"status": form.Status, "ids": form.IDs}); err != nil {
+		return web.Fail(err)
 	}
 
 	inertia.Flash(r, "toast", statusMessage(changed, form.Status))

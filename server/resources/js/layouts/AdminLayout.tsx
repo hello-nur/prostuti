@@ -2,7 +2,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import Flash from '@/components/Flash';
 import Logo from '@/components/Logo';
-import type { SharedProps } from '@/types';
+import { roleText, type SharedProps } from '@/types';
 
 export default function AdminLayout({ title, children }: { title: string; children: ReactNode }) {
     const user = usePage<SharedProps>().props.auth.user!;
@@ -13,9 +13,12 @@ export default function AdminLayout({ title, children }: { title: string; childr
         { href: '/admin/questions', label: 'Questions', show: true },
         { href: '/admin/reports', label: 'Reports', show: user.can_review },
         { href: '/admin/ai', label: 'AI questions', show: user.can_review },
-        { href: '/admin/imports/new', label: 'Import CSV', show: user.can_review },
-        { href: '/admin/syllabus', label: 'Syllabus', show: user.role === 'admin' },
-        { href: '/admin/users', label: 'Users', show: user.role === 'admin' },
+        { href: '/admin/imports/new', label: 'Import', show: user.can_manage_content },
+        { href: '/admin/syllabus', label: 'Syllabus', show: user.can_manage_content },
+        { href: '/admin/students', label: 'Students', show: user.is_admin },
+        { href: '/admin/staff', label: 'Staff', show: user.is_admin },
+        { href: '/admin/settings', label: 'Settings', show: user.is_admin },
+        { href: '/admin/audit', label: 'Audit log', show: user.is_admin },
     ].filter((i) => i.show);
     const active = (href: string) => {
         if (href === '/admin') return url === '/admin';
@@ -45,14 +48,23 @@ export default function AdminLayout({ title, children }: { title: string; childr
                         </Link>
                     ))}
                     <Link
-                        href="/dashboard"
+                        href="/two-factor"
                         className="shrink-0 rounded-lg px-3 py-2 text-sm text-mute hover:text-ink lg:mt-4"
+                    >
+                        {user.has_two_factor ? 'Two-factor: on' : 'Set up two-factor'}
+                    </Link>
+                    <Link href="/password" className="shrink-0 rounded-lg px-3 py-2 text-sm text-mute hover:text-ink">
+                        {user.has_password ? 'Change password' : 'Add a password'}
+                    </Link>
+                    <Link
+                        href={user.track ? '/dashboard' : '/profile'}
+                        className="shrink-0 rounded-lg px-3 py-2 text-sm text-mute hover:text-ink"
                     >
                         ← Student site
                     </Link>
                 </nav>
                 <p className="hidden px-6 pb-6 text-xs text-mute lg:block">
-                    Signed in as {user.name} ({user.role})
+                    Signed in as {user.name} ({roleText[user.role]})
                 </p>
             </aside>
             <main className="min-w-0 p-4 lg:p-8">{children}</main>

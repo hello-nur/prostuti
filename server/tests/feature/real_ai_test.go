@@ -21,7 +21,7 @@ func TestRealAIWritesCheckedQuestions(t *testing.T) {
 	}
 
 	client := tests.New(t, laraveltest.Env(map[string]string{"GROQ_API_KEY": groq, "GEMINI_API_KEY": gemini}))
-	reviewer := client.Create(factories.User.State(factories.StaffRole(models.Reviewer)))
+	reviewer := client.Create(factories.Staff(models.Reviewer))
 
 	for _, c := range []struct {
 		subject  string

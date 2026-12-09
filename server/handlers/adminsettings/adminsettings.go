@@ -1,0 +1,195 @@
+// Package adminsettings lets admins change sign-in methods, the SMS gateway, AI keys and limits without editing .env.
+package adminsettings
+
+import (
+	"slices"
+	"strings"
+
+	"go.laravel.com/inertia"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+
+	"app/actions"
+	"app/models"
+	"app/services"
+	"app/settings"
+)
+
+func Edit(r *web.Request) *web.Response {
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	env := services.From(r)
+
+	return inertia.Render("Admin/Settings", inertia.Props{
+		"settings": public(cfg),
+		"secrets": map[string]string{
+			"sms_api_key": hint(cfg.SMSAPIKey),
+			"groq_key":    hint(cfg.GroqKey),
+			"gemini_key":  hint(cfg.GeminiKey),
+		},
+		"env": map[string]any{
+			"google_ready": env.GoogleReady,
+			"groq_key":     env.EnvAI.GroqKey != "",
+			"gemini_key":   env.EnvAI.GeminiKey != "",
+			"groq_models":  env.EnvAI.GroqModels,
+			"gemini":       env.EnvAI.GeminiModels,
+		},
+	})
+}
+
+// Form is the settings page. Secret fields left empty keep their saved value; Clear lists secrets to remove.
+type Form struct {
+	settings.Settings `json:",inline"`
+	Clear             []string `json:"clear"`
+}
+
+func (f *Form) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.SMSGateway, rule.Required, rule.In(settings.LogGateway, settings.HTTPGateway)),
+		rule.Field(&f.SMSURL, rule.When(f.SMSGateway == settings.HTTPGateway, rule.Required), rule.Max(1000)),
+		// The address is a template with {phone} and other placeholders, so it is not a valid URL until filled in.
+		rule.Field(&f.SMSURL, rule.When(f.SMSURL != "", rule.Regex(`^https?://\S+$`))),
+		rule.Field(&f.SMSMethod, rule.Required, rule.In("GET", "POST")),
+		rule.Field(&f.SMSBody, rule.Max(2000)),
+		rule.Field(&f.SMSAPIKey, rule.Max(500)),
+		rule.Field(&f.SMSSenderID, rule.Max(50)),
+		rule.Field(&f.OTPMessage, rule.Required, rule.Max(160)),
+		rule.Field(&f.OTPMinutes, rule.Required, rule.Between(1, 30)),
+		rule.Field(&f.OTPPerDay, rule.Required, rule.Between(1, 50)),
+		rule.Field(&f.AndroidClientIDs, rule.Max(10), rule.Each(rule.Max(200))),
+		rule.Field(&f.GroqKey, rule.Max(500)),
+		rule.Field(&f.GeminiKey, rule.Max(500)),
+		rule.Field(&f.GroqModels, rule.Max(10), rule.Each(rule.Max(100))),
+		rule.Field(&f.GeminiModels, rule.Max(10), rule.Each(rule.Max(100))),
+		rule.Field(&f.AIPracticePerDay, rule.Between(0, 1000)),
+		rule.Field(&f.TutorPerDay, rule.Between(0, 1000)),
+		rule.Field(&f.AIMonthlyTokens, rule.Between(0, 2_000_000_000)),
+		rule.Field(&f.SupportEmail, rule.When(f.SupportEmail != "", rule.Email), rule.Max(255)),
+		rule.Field(&f.SupportPhone, rule.Max(30)),
+		rule.Field(&f.Notice, rule.Max(300)),
+		rule.Field(&f.Clear, rule.Each(rule.In(settings.Secrets...))),
+	)
+}
+
+func Update(r *web.Request) *web.Response {
+	form, err := r.Validate[Form]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	user := models.CurrentUser(r)
+
+	old, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	next := keepSecrets(form.Settings, old, form.Clear)
+	if !next.GoogleLogin && !next.PhoneLogin {
+		return web.Invalid("google_login", "Keep at least one sign-in method on, or students cannot sign in.")
+	}
+	if next.StaffTwoFactor && !user.HasTwoFactor() {
+		return web.Invalid("staff_two_factor", "Turn on two-factor for your own account first, so you are not locked out.")
+	}
+
+	if err := settings.Save(r, next, user); err != nil {
+		return web.Fail(err)
+	}
+	if err := actions.Audit(r, "settings.updated", "settings", 0, changes(old, next)); err != nil {
+		return web.Fail(err)
+	}
+
+	inertia.Flash(r, "toast", "Settings saved.")
+
+	return web.Back()
+}
+
+func keepSecrets(next, old settings.Settings, clear []string) settings.Settings {
+	keep := func(value *string, saved, name string) {
+		switch {
+		case slices.Contains(clear, name):
+			*value = ""
+		case strings.TrimSpace(*value) == "":
+			*value = saved
+		default:
+			*value = strings.TrimSpace(*value)
+		}
+	}
+	keep(&next.SMSAPIKey, old.SMSAPIKey, "sms_api_key")
+	keep(&next.GroqKey, old.GroqKey, "groq_key")
+	keep(&next.GeminiKey, old.GeminiKey, "gemini_key")
+
+	return next
+}
+
+// changes lists what an admin changed for the audit log, never the secrets themselves.
+func changes(old, next settings.Settings) map[string]any {
+	before, after := public(old), public(next)
+	out := map[string]any{}
+	for key, value := range after {
+		if !equal(before[key], value) {
+			out[key] = map[string]any{"from": before[key], "to": value}
+		}
+	}
+	for name, pair := range map[string][2]string{
+		"sms_api_key": {old.SMSAPIKey, next.SMSAPIKey},
+		"groq_key":    {old.GroqKey, next.GroqKey},
+		"gemini_key":  {old.GeminiKey, next.GeminiKey},
+	} {
+		if pair[0] != pair[1] {
+			out[name] = "changed"
+		}
+	}
+
+	return out
+}
+
+// public is the settings without their secrets, as the page and the audit log see them.
+func public(s settings.Settings) map[string]any {
+	return map[string]any{
+		"google_login":        s.GoogleLogin,
+		"android_client_ids":  s.AndroidClientIDs,
+		"phone_login":         s.PhoneLogin,
+		"sms_gateway":         s.SMSGateway,
+		"sms_url":             s.SMSURL,
+		"sms_method":          s.SMSMethod,
+		"sms_body":            s.SMSBody,
+		"sms_sender_id":       s.SMSSenderID,
+		"otp_message":         s.OTPMessage,
+		"otp_minutes":         s.OTPMinutes,
+		"otp_per_day":         s.OTPPerDay,
+		"student_ai":          s.StudentAI,
+		"groq_models":         s.GroqModels,
+		"gemini_models":       s.GeminiModels,
+		"ai_practice_per_day": s.AIPracticePerDay,
+		"tutor_per_day":       s.TutorPerDay,
+		"ai_monthly_tokens":   s.AIMonthlyTokens,
+		"staff_two_factor":    s.StaffTwoFactor,
+		"support_email":       s.SupportEmail,
+		"support_phone":       s.SupportPhone,
+		"notice":              s.Notice,
+	}
+}
+
+func equal(a, b any) bool {
+	as, aList := a.([]string)
+	bs, bList := b.([]string)
+	if aList || bList {
+		return slices.Equal(as, bs)
+	}
+
+	return a == b
+}
+
+// hint shows enough of a saved secret to recognise it.
+func hint(secret string) string {
+	if secret == "" {
+		return ""
+	}
+	if len(secret) <= 4 {
+		return "••••"
+	}
+
+	return "••••" + secret[len(secret)-4:]
+}

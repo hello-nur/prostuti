@@ -1,4 +1,4 @@
-// Package adminchapters lets admins see the syllabus and rename or add chapters.
+// Package adminchapters shows content managers the whole syllabus tree and lets them add or rename chapters.
 package adminchapters
 
 import (
@@ -9,12 +9,17 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/models"
 )
 
 func Index(r *web.Request) *web.Response {
 	levels, err := model.Query[models.Level]().
-		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] { return q.OrderBy("sort") }).
+		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] {
+			return q.OrderBy("sort").WithQuery("subjects", func(q *model.Builder[models.Subject]) *model.Builder[models.Subject] {
+				return q.OrderBy("subject_track.sort")
+			})
+		}).
 		OrderBy("sort").
 		Get(r)
 	if err != nil {
@@ -23,7 +28,9 @@ func Index(r *web.Request) *web.Response {
 
 	subjects, err := model.Query[models.Subject]().
 		WithQuery("chapters", func(q *model.Builder[models.Chapter]) *model.Builder[models.Chapter] {
-			return q.OrderBy("number").WithCount("questions")
+			return q.OrderBy("number").WithCount("questions").WithQuery("topics", func(q *model.Builder[models.Topic]) *model.Builder[models.Topic] {
+				return q.OrderBy("name").WithCount("questions")
+			})
 		}).
 		WithCount("questions").
 		OrderBy("sort").
@@ -66,6 +73,9 @@ func Store(r *web.Request) *web.Response {
 	if err := model.Create(r, &chapter); err != nil {
 		return web.Fail(err)
 	}
+	if err := actions.Audit(r, "syllabus.chapter_added", "chapter", chapter.ID, map[string]any{"subject_id": form.SubjectID, "name": form.Name}); err != nil {
+		return web.Fail(err)
+	}
 
 	inertia.Flash(r, "toast", "Chapter added.")
 
@@ -91,7 +101,11 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	before := chapter.Name
 	if err := model.Update(r, &chapter, db.Values{"name": form.Name}); err != nil {
+		return web.Fail(err)
+	}
+	if err := actions.Audit(r, "syllabus.chapter_renamed", "chapter", chapter.ID, map[string]any{"from": before, "to": form.Name}); err != nil {
 		return web.Fail(err)
 	}
 

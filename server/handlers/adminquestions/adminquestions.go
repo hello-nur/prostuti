@@ -9,11 +9,14 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/catalog"
 	"app/models"
 )
 
 type Filters struct {
 	Status    string `json:"status"`
+	Type      string `json:"type"`
+	Flag      string `json:"flag"`
 	SubjectID int64  `json:"subject_id"`
 	ChapterID int64  `json:"chapter_id"`
 	Origin    string `json:"origin"`
@@ -28,9 +31,16 @@ func Index(r *web.Request) *web.Response {
 
 	q := model.Query[models.Question]().
 		WithQuery("options", byPosition).
-		With("subject", "chapter", "creator")
+		WithQuery("parts", byPart).
+		With("subject", "chapter", "creator", "sources")
 	if filters.Status != "" {
 		q = q.WhereEq("status", filters.Status)
+	}
+	if filters.Type != "" {
+		q = q.WhereEq("type", filters.Type)
+	}
+	if filters.Flag != "" {
+		q = q.WhereEq("stats_flag", filters.Flag)
 	}
 	if filters.SubjectID != 0 {
 		q = q.WhereEq("subject_id", filters.SubjectID)
@@ -59,7 +69,7 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Admin/Questions/Index", inertia.Props{
-		"questions": questions,
+		"questions": questions.Map(func(q models.Question) adminQuestion { return withImage(r, q) }),
 		"filters":   filters,
 		"subjects":  subjects,
 		"chapters":  chapters,
@@ -68,39 +78,39 @@ func Index(r *web.Request) *web.Response {
 }
 
 func Create(r *web.Request) *web.Response {
-	subjects, chapters, err := syllabus(r)
-	if err != nil {
-		return web.Fail(err)
-	}
-
-	return inertia.Render("Admin/Questions/Edit", inertia.Props{
-		"question": nil,
-		"subjects": subjects,
-		"chapters": chapters,
-		"statuses": allowedStatuses(models.CurrentUser(r)),
-	})
+	return editor(r, nil, nil)
 }
 
 type QuestionForm struct {
-	SubjectID   int64    `json:"subject_id"`
-	ChapterID   int64    `json:"chapter_id"`
-	Stem        string   `json:"stem"`
-	Options     []string `json:"options"`
-	Correct     int      `json:"correct"`
-	Explanation *string  `json:"explanation"`
-	Difficulty  int      `json:"difficulty"`
-	Status      string   `json:"status"`
-	SourceNote  *string  `json:"source_note"`
+	Type        string                `json:"type"`
+	SubjectID   int64                 `json:"subject_id"`
+	ChapterID   int64                 `json:"chapter_id"`
+	TopicID     *int64                `json:"topic_id"`
+	Stem        string                `json:"stem"`
+	Options     []string              `json:"options"`
+	Correct     int                   `json:"correct"`
+	Parts       []actions.PartInput   `json:"parts"`
+	Sources     []actions.SourceInput `json:"sources"`
+	Explanation *string               `json:"explanation"`
+	Difficulty  int                   `json:"difficulty"`
+	Status      string                `json:"status"`
+	SourceNote  *string               `json:"source_note"`
 }
 
 func (f *QuestionForm) Rules() validation.Rules {
+	mcq := f.Type != string(models.CQ)
+
 	return validation.For(f,
+		rule.Field(&f.Type, rule.When(f.Type != "", rule.In(string(models.MCQ), string(models.CQ)))),
 		rule.Field(&f.SubjectID, rule.Required, model.Exists[models.Subject]()),
 		rule.Field(&f.ChapterID, rule.Required, model.Exists[models.Chapter]()),
-		rule.Field(&f.Stem, rule.Required, rule.Max(3000)),
-		rule.Field(&f.Options, rule.Required, rule.Size(4), rule.Each(rule.Required, rule.Max(500))),
+		rule.Field(&f.TopicID, rule.When(f.TopicID != nil, model.Exists[models.Topic]())),
+		rule.Field(&f.Stem, rule.Required, rule.Max(5000)),
+		rule.Field(&f.Options, rule.When(mcq, rule.Required, rule.Size(4), rule.Each(rule.Required, rule.Max(500)))),
 		rule.Field(&f.Correct, rule.Between(0, 3)),
-		rule.Field(&f.Explanation, rule.Max(2000)),
+		rule.Field(&f.Parts, rule.When(!mcq, rule.Required, rule.Size(len(models.CQPartLabels)))),
+		rule.Field(&f.Sources, rule.Max(10)),
+		rule.Field(&f.Explanation, rule.Max(4000)),
 		rule.Field(&f.Difficulty, rule.Required, rule.Between(1, 5)),
 		rule.Field(&f.Status, rule.Required, rule.In("draft", "review", "published", "hidden", "rejected")),
 		rule.Field(&f.SourceNote, rule.Max(255)),
@@ -119,11 +129,17 @@ func Store(r *web.Request) *web.Response {
 		return resp
 	}
 	in.Origin = models.FromManual
+	if len(in.Sources) > 0 {
+		in.Origin = models.FromBoard
+	}
 	in.CreatedBy = &user.ID
 
 	q, err := actions.CreateQuestion(r, in)
 	if err != nil {
 		return web.Invalid("stem", err.Error())
+	}
+	if err := actions.Audit(r, "question.created", "question", q.ID, map[string]any{"status": q.Status, "type": q.Type}); err != nil {
+		return web.Fail(err)
 	}
 
 	inertia.Flash(r, "toast", "Question saved.")
@@ -132,16 +148,15 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Edit(r *web.Request) *web.Response {
-	question, err := model.Query[models.Question]().WithQuery("options", byPosition).With("creator").FromRoute(r, "question")
+	question, err := model.Query[models.Question]().
+		WithQuery("options", byPosition).
+		WithQuery("parts", byPart).
+		With("creator", "sources").
+		FromRoute(r, "question")
 	if err != nil {
 		return web.Fail(err)
 	}
 	if err := auth.Authorize(r, models.EditQuestion(&question)); err != nil {
-		return web.Fail(err)
-	}
-
-	subjects, chapters, err := syllabus(r)
-	if err != nil {
 		return web.Fail(err)
 	}
 
@@ -150,13 +165,7 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Admin/Questions/Edit", inertia.Props{
-		"question": question,
-		"reports":  reports,
-		"subjects": subjects,
-		"chapters": chapters,
-		"statuses": allowedStatuses(models.CurrentUser(r)),
-	})
+	return editor(r, &question, reports)
 }
 
 func Update(r *web.Request) *web.Response {
@@ -178,8 +187,14 @@ func Update(r *web.Request) *web.Response {
 		return resp
 	}
 
+	before := map[string]any{"status": question.Status, "stem": question.Stem}
 	if err := actions.UpdateQuestion(r, &question, in); err != nil {
 		return web.Invalid("stem", err.Error())
+	}
+	if err := actions.Audit(r, "question.updated", "question", question.ID, map[string]any{
+		"from": before, "to": map[string]any{"status": in.Status, "stem": in.Stem},
+	}); err != nil {
+		return web.Fail(err)
 	}
 
 	inertia.Flash(r, "toast", "Question updated.")
@@ -199,13 +214,54 @@ func Destroy(r *web.Request) *web.Response {
 	if err := model.Delete(r, &question); err != nil {
 		return web.Fail(err)
 	}
+	if err := actions.Audit(r, "question.deleted", "question", question.ID, map[string]any{"stem": question.Stem}); err != nil {
+		return web.Fail(err)
+	}
 
 	inertia.Flash(r, "toast", "Question deleted.")
 
 	return web.RedirectRoute("admin.questions.index")
 }
 
-// input checks the chapter belongs to the subject and keeps teachers from publishing their own questions.
+func editor(r *web.Request, question *models.Question, reports []models.Report) *web.Response {
+	subjects, chapters, err := syllabus(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	topics, err := model.Query[models.Topic]().OrderBy("name").Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	var shown *adminQuestion
+	if question != nil {
+		q := withImage(r, *question)
+		shown = &q
+	}
+
+	return inertia.Render("Admin/Questions/Edit", inertia.Props{
+		"question": shown,
+		"reports":  reports,
+		"subjects": subjects,
+		"chapters": chapters,
+		"topics":   topics,
+		"boards":   models.Boards,
+		"exams":    models.SourceExams,
+		"statuses": allowedStatuses(models.CurrentUser(r)),
+	})
+}
+
+// adminQuestion is a question with the public address of its picture.
+type adminQuestion struct {
+	models.Question
+	ImageURL *string `json:"image_url"`
+}
+
+func withImage(r *web.Request, q models.Question) adminQuestion {
+	return adminQuestion{Question: q, ImageURL: catalog.ImageURL(r, q.ImagePath)}
+}
+
+// input checks the chapter and topic belong together and keeps teachers from publishing their own questions.
 func input(r *web.Request, form QuestionForm, user *models.User) (actions.QuestionInput, *web.Response) {
 	chapter, err := model.Find[models.Chapter](r, form.ChapterID)
 	if err != nil {
@@ -213,6 +269,15 @@ func input(r *web.Request, form QuestionForm, user *models.User) (actions.Questi
 	}
 	if chapter.SubjectID != form.SubjectID {
 		return actions.QuestionInput{}, web.Invalid("chapter_id", "This chapter is not in the chosen subject.")
+	}
+	if form.TopicID != nil {
+		topic, err := model.Find[models.Topic](r, *form.TopicID)
+		if err != nil {
+			return actions.QuestionInput{}, web.Fail(err)
+		}
+		if topic.ChapterID != chapter.ID {
+			return actions.QuestionInput{}, web.Invalid("topic_id", "This topic is not in the chosen chapter.")
+		}
 	}
 
 	status := models.QuestionStatus(form.Status)
@@ -226,11 +291,15 @@ func input(r *web.Request, form QuestionForm, user *models.User) (actions.Questi
 	}
 
 	return actions.QuestionInput{
+		Type:        models.QuestionType(form.Type),
 		SubjectID:   form.SubjectID,
 		ChapterID:   form.ChapterID,
+		TopicID:     form.TopicID,
 		Stem:        form.Stem,
 		Options:     form.Options,
 		Correct:     form.Correct,
+		Parts:       form.Parts,
+		Sources:     form.Sources,
 		Explanation: deref(form.Explanation),
 		Difficulty:  form.Difficulty,
 		Status:      status,
@@ -259,6 +328,10 @@ func syllabus(r *web.Request) ([]models.Subject, []models.Chapter, error) {
 
 func byPosition(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 	return q.OrderBy("position")
+}
+
+func byPart(q *model.Builder[models.CQPart]) *model.Builder[models.CQPart] {
+	return q.OrderBy("part")
 }
 
 func deref(s *string) string {

@@ -20,7 +20,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 WORKDIR /app
 COPY --from=binary /out/prostuti /app/prostuti
 COPY --from=assets /src/public /app/public
-RUN mkdir -p storage/app storage/framework storage/logs && chown -R prostuti /app/storage
+RUN mkdir -p storage/app/public storage/framework storage/logs && chown -R prostuti /app/storage
 USER prostuti
 ENV APP_ENV=production APP_DEBUG=false SERVER_HOST=0.0.0.0 SERVER_PORT=8000 LOG_CHANNEL=stderr
 EXPOSE 8000

@@ -13,13 +13,25 @@ type AttemptMode string
 const (
 	Practice AttemptMode = "practice"
 	Mock     AttemptMode = "mock"
+	// AIPractice is practice on fresh questions the AI writes for the student...
+	AIPractice AttemptMode = "ai"
+)
+
+const (
+	AIPending = "pending"
+	AIReady   = "ready"
+	AIFailed  = "failed"
 )
 
 type AttemptSettings struct {
 	SubjectIDs []int64 `json:"subject_ids"`
 	ChapterIDs []int64 `json:"chapter_ids"`
+	TopicIDs   []int64 `json:"topic_ids,omitempty"`
 	Count      int     `json:"count"`
 	Difficulty int     `json:"difficulty"`
+	Board      string  `json:"board,omitempty"`
+	Year       int     `json:"year,omitempty"`
+	Language   string  `json:"language,omitempty"`
 }
 
 type Attempt struct {
@@ -38,6 +50,8 @@ type Attempt struct {
 	Correct         int                      `json:"correct"`
 	Wrong           int                      `json:"wrong"`
 	Score           float64                  `json:"score"`
+	AIStatus        *string                  `json:"ai_status" db:"ai_status"`
+	AIError         *string                  `json:"ai_error" db:"ai_error"`
 	CreatedAt       time.Time                `json:"created_at"`
 	UpdatedAt       time.Time                `json:"updated_at"`
 
@@ -58,6 +72,15 @@ type AttemptAnswer struct {
 
 func (a *Attempt) IsFinished() bool {
 	return a.SubmittedAt != nil
+}
+
+// RevealsAtOnce reports whether each answer shows right after the student picks it.
+func (a *Attempt) RevealsAtOnce() bool {
+	return a.Mode != Mock
+}
+
+func (a *Attempt) IsPreparing() bool {
+	return a.AIStatus != nil && *a.AIStatus == AIPending
 }
 
 func (a *Attempt) IsExpired(now time.Time) bool {

@@ -7,6 +7,8 @@ import type { AdminQuestion } from '@/types/admin';
 
 interface Filters {
     status: string;
+    type: string;
+    flag: string;
     subject_id: number;
     chapter_id: number;
     origin: string;
@@ -56,7 +58,27 @@ export default function Index({ questions, filters, subjects, chapters, statuses
                 </p>
             )}
 
-            <div className="card mt-4 grid gap-3 p-4 md:grid-cols-5">
+            <div className="card mt-4 grid gap-3 p-4 md:grid-cols-4">
+                <select
+                    className="field"
+                    value={filters.type ?? ''}
+                    onChange={(e) => apply({ type: e.target.value })}
+                    aria-label="Type"
+                >
+                    <option value="">MCQ and CQ</option>
+                    <option value="mcq">MCQ only</option>
+                    <option value="cq">Creative (CQ) only</option>
+                </select>
+                <select
+                    className="field"
+                    value={filters.flag ?? ''}
+                    onChange={(e) => apply({ flag: e.target.value })}
+                    aria-label="Answer statistics"
+                >
+                    <option value="">Any answer rate</option>
+                    <option value="too_easy">Almost everyone right</option>
+                    <option value="too_hard">Almost everyone wrong</option>
+                </select>
                 <select
                     className="field"
                     value={filters.status ?? ''}

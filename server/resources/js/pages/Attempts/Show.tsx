@@ -1,6 +1,8 @@
 import { Link, router, useForm } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
+import BookmarkButton from '@/components/BookmarkButton';
 import { round } from '@/components/format';
+import MathText from '@/components/MathText';
 import AppLayout from '@/layouts/AppLayout';
 import type { Attempt } from '@/types';
 
@@ -14,7 +16,10 @@ interface Question {
     id: number;
     position: number;
     stem: string;
+    image: string | null;
     chapter: string;
+    from_ai: boolean;
+    bookmark_id: number | null;
     options: Option[];
     chosen: number | null;
     is_correct?: boolean | null;
@@ -66,10 +71,51 @@ export default function Show({
     };
 
     const shown = finished && filter === 'wrong' ? questions.filter((q) => q.is_correct !== true) : questions;
+    const preparing = attempt.ai_status === 'pending';
+
+    useEffect(() => {
+        if (!preparing) return;
+        const id = setInterval(() => router.reload({ only: ['attempt', 'questions'] }), 3000);
+        return () => clearInterval(id);
+    }, [preparing]);
+
+    if (preparing || attempt.ai_status === 'failed') {
+        return (
+            <AppLayout title={attempt.title}>
+                <section className="card mx-auto max-w-md p-6 text-center" aria-live="polite">
+                    {preparing ? (
+                        <>
+                            <div className="mx-auto size-10 animate-spin rounded-full border-4 border-pri-soft border-t-pri" />
+                            <h1 className="mt-4 font-semibold">Writing your questions…</h1>
+                            <p className="mt-1 text-sm text-mute">
+                                The AI writes them and a second check confirms every answer. This takes up to a minute.
+                            </p>
+                        </>
+                    ) : (
+                        <>
+                            <h1 className="font-semibold text-bad">The AI could not write this set</h1>
+                            <p className="mt-1 text-sm text-mute">
+                                It did not count against your daily limit. Try again in a few minutes, or practise from
+                                the question bank.
+                            </p>
+                            <div className="mt-4 flex justify-center gap-2">
+                                <Link href="/ai-practice" className="btn-pri py-2">
+                                    Try again
+                                </Link>
+                                <Link href="/tests/new" className="btn-soft py-2">
+                                    Question bank
+                                </Link>
+                            </div>
+                        </>
+                    )}
+                </section>
+            </AppLayout>
+        );
+    }
 
     return (
         <AppLayout title={attempt.title}>
-            <div className="sticky top-[57px] z-30 -mx-4 mb-4 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur sm:top-[61px]">
+            <div className="sticky top-[57px] z-30 -mx-4 mb-4 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur sm:top-[61px] print:static">
                 <div className="flex flex-wrap items-center gap-3">
                     <h1 className="min-w-0 flex-1 truncate font-semibold">{attempt.title}</h1>
                     <span className="text-sm text-mute">
@@ -81,6 +127,11 @@ export default function Show({
                     {mock && !finished && (
                         <button className="btn-pri py-2" onClick={submit}>
                             Submit
+                        </button>
+                    )}
+                    {finished && (
+                        <button className="btn-soft py-2 print:hidden" onClick={() => window.print()}>
+                            Print
                         </button>
                     )}
                     {!mock && !finished && answered === questions.length && (
@@ -104,9 +155,29 @@ export default function Show({
                                     {q.position + 1}
                                 </span>
                                 <div className="min-w-0 flex-1">
-                                    <p className="whitespace-pre-line leading-relaxed">{q.stem}</p>
-                                    <p className="mt-1 text-xs text-mute">{q.chapter}</p>
+                                    <p className="leading-relaxed">
+                                        <MathText text={q.stem} />
+                                    </p>
+                                    {q.image && (
+                                        <img
+                                            src={q.image}
+                                            alt={`Picture for question ${q.position + 1}`}
+                                            className="mt-3 max-h-72 rounded-lg border border-line"
+                                        />
+                                    )}
+                                    <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-mute">
+                                        {q.chapter}
+                                        {q.from_ai && (
+                                            <span
+                                                className="chip bg-warn-soft text-warn"
+                                                title="Written by AI and checked by a second AI. Teachers have not reviewed it yet."
+                                            >
+                                                AI-written
+                                            </span>
+                                        )}
+                                    </p>
                                 </div>
+                                <BookmarkButton questionId={q.id} bookmarkId={q.bookmark_id} />
                             </div>
                             <div className="mt-4 grid gap-2 sm:grid-cols-2">
                                 {q.options.map((o, i) => {
@@ -126,7 +197,9 @@ export default function Show({
                                             className={`flex items-start gap-3 rounded-xl border p-3 text-left text-sm transition disabled:cursor-default ${tone}`}
                                         >
                                             <span className="mt-px font-semibold text-mute">{letters[i]}</span>
-                                            <span className="flex-1">{o.text}</span>
+                                            <span className="flex-1">
+                                                <MathText text={o.text} />
+                                            </span>
                                             {revealed && o.is_correct && <span className="text-ok">✓</span>}
                                             {revealed && picked && !o.is_correct && <span className="text-bad">✗</span>}
                                         </button>
@@ -139,10 +212,14 @@ export default function Show({
                                         className={`text-sm ${q.chosen ? (q.is_correct ? 'text-ok' : 'text-bad') : 'text-mute'}`}
                                     >
                                         {q.chosen ? (q.is_correct ? 'Correct!' : 'Not correct.') : 'Not answered.'}
-                                        {q.explanation && <span className="mt-1 block text-ink">{q.explanation}</span>}
+                                        {q.explanation && (
+                                            <span className="mt-1 block text-ink">
+                                                <MathText text={q.explanation} />
+                                            </span>
+                                        )}
                                     </p>
                                     <button
-                                        className="text-xs text-mute hover:text-bad"
+                                        className="text-xs text-mute hover:text-bad print:hidden"
                                         onClick={() => setReporting(q)}
                                     >
                                         Report a mistake

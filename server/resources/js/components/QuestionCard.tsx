@@ -1,7 +1,9 @@
+import MathText from '@/components/MathText';
 import type { AdminQuestion } from '@/types/admin';
-import { statusTone } from '@/types/admin';
+import { flagText, statusTone } from '@/types/admin';
 
 const letters = ['A', 'B', 'C', 'D'];
+const partLabels = ['ক', 'খ', 'গ', 'ঘ'];
 
 export default function QuestionCard({ q, children }: { q: AdminQuestion; children?: React.ReactNode }) {
     const rate = q.answered_count ? Math.round((q.correct_count / q.answered_count) * 100) : null;
@@ -14,6 +16,13 @@ export default function QuestionCard({ q, children }: { q: AdminQuestion; childr
                     #{q.id} · {q.subject?.name_en} · Ch {q.chapter?.number}: {q.chapter?.name}
                 </span>
                 <span className="text-mute">· {q.origin}</span>
+                {q.type === 'cq' && <span className="chip bg-pri-soft text-pri">CQ</span>}
+                {q.stats_flag && <span className="chip bg-warn-soft text-warn">{flagText[q.stats_flag]}</span>}
+                {q.sources?.map((s) => (
+                    <span key={s.id} className="chip bg-line text-mute">
+                        {[s.exam, s.board, s.year].filter(Boolean).join(' ')}
+                    </span>
+                ))}
                 {q.report_count > 0 && <span className="chip bg-bad-soft text-bad">{q.report_count} reports</span>}
                 {rate !== null && (
                     <span className="text-mute">
@@ -21,14 +30,27 @@ export default function QuestionCard({ q, children }: { q: AdminQuestion; childr
                     </span>
                 )}
             </div>
-            <p className="mt-2 whitespace-pre-line">{q.stem}</p>
-            <ol className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
-                {q.options.map((o, i) => (
-                    <li key={o.id} className={o.is_correct ? 'font-semibold text-ok' : 'text-mute'}>
-                        {letters[i]}. {o.text} {o.is_correct && '✓'}
-                    </li>
-                ))}
-            </ol>
+            <p className="mt-2">
+                <MathText text={q.stem} />
+            </p>
+            {q.image_url && <img src={q.image_url} alt="" className="mt-2 max-h-40 rounded-lg border border-line" />}
+            {q.type === 'cq' ? (
+                <ol className="mt-2 space-y-1 text-sm text-mute">
+                    {q.parts?.map((p, i) => (
+                        <li key={p.id}>
+                            {partLabels[i]}) <MathText text={p.prompt} /> [{p.marks}]
+                        </li>
+                    ))}
+                </ol>
+            ) : (
+                <ol className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
+                    {q.options?.map((o, i) => (
+                        <li key={o.id} className={o.is_correct ? 'font-semibold text-ok' : 'text-mute'}>
+                            {letters[i]}. <MathText text={o.text} /> {o.is_correct && '✓'}
+                        </li>
+                    ))}
+                </ol>
+            )}
             {q.explanation && <p className="mt-2 text-sm text-mute">💡 {q.explanation}</p>}
             {q.examiner_note && <p className="mt-1 text-xs text-ok">{q.examiner_note}</p>}
             {children}

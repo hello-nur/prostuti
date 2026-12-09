@@ -67,4 +67,7 @@ type Topic struct {
 	Name      string    `json:"name"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
+
+	QuestionsCount *int       `json:"questions_count,omitzero" model:"count"`
+	Questions      []Question `json:"-" model:"has_many"`
 }

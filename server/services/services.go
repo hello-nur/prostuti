@@ -1,23 +1,29 @@
 package services
 
 import (
+	"cmp"
 	"context"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 
 	"app/ai"
+	"app/settings"
 )
 
 type Services struct {
-	AI          *ai.Client
+	// EnvAI holds the AI keys and models from .env; keys saved in Admin → Settings take their place...
+	EnvAI       ai.Client
 	AdminEmails []string
 	DevLogin    bool
+	GoogleReady bool
+	GoogleID    string
+	BackupDir   string
 }
 
 func New(env *config.Env, app *laravel.App) Services {
 	return Services{
-		AI: &ai.Client{
+		EnvAI: ai.Client{
 			GroqKey:      env.String("GROQ_API_KEY", ""),
 			GroqModels:   list(env, "GROQ_MODELS", "openai/gpt-oss-120b", "openai/gpt-oss-20b"),
 			GeminiKey:    env.String("GEMINI_API_KEY", ""),
@@ -25,11 +31,39 @@ func New(env *config.Env, app *laravel.App) Services {
 		},
 		AdminEmails: env.List("ADMIN_EMAILS"),
 		DevLogin:    env.Bool("DEV_LOGIN", false) && env.String("APP_ENV", "production") == "local",
+		GoogleReady: env.String("GOOGLE_CLIENT_ID", "") != "" && env.String("GOOGLE_CLIENT_SECRET", "") != "",
+		GoogleID:    env.String("GOOGLE_CLIENT_ID", ""),
+		BackupDir:   env.String("BACKUP_DIR", ""),
 	}
 }
 
 func From(ctx context.Context) *Services {
 	return laravel.ServicesOf[*Services](ctx)
+}
+
+// AI returns the AI client with the keys, models and monthly budget saved in the admin panel.
+func AI(ctx context.Context) (*ai.Client, error) {
+	s, err := settings.Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	env := From(ctx).EnvAI
+
+	return &ai.Client{
+		GroqKey:       cmp.Or(s.GroqKey, env.GroqKey),
+		GroqModels:    or(s.GroqModels, env.GroqModels),
+		GeminiKey:     cmp.Or(s.GeminiKey, env.GeminiKey),
+		GeminiModels:  or(s.GeminiModels, env.GeminiModels),
+		MonthlyTokens: s.AIMonthlyTokens,
+	}, nil
+}
+
+func or(list, fallback []string) []string {
+	if len(list) > 0 {
+		return list
+	}
+
+	return fallback
 }
 
 func list(env *config.Env, name string, fallback ...string) []string {

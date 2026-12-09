@@ -10,8 +10,9 @@ import (
 	"app/models"
 )
 
+// published counts the questions students can practise: published MCQs.
 func published(q *model.Builder[models.Question]) *model.Builder[models.Question] {
-	return q.WhereEq("status", models.Published)
+	return q.WhereEq("status", models.Published).WhereEq("type", models.MCQ)
 }
 
 // TrackSubjects returns a track and its subjects in syllabus order, each with its published question count.

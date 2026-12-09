@@ -1,40 +1,87 @@
 import { Link, router, useForm } from '@inertiajs/react';
+import { useRef, useState } from 'react';
+import MathText from '@/components/MathText';
 import AdminLayout from '@/layouts/AdminLayout';
-import type { Chapter, Subject } from '@/types';
+import type { Chapter, Subject, Topic } from '@/types';
 import type { AdminQuestion, Report } from '@/types/admin';
-import { reasonText, statusTone } from '@/types/admin';
+import { flagText, reasonText, statusTone } from '@/types/admin';
 
 interface Props {
     question: AdminQuestion | null;
-    reports?: Report[];
+    reports?: Report[] | null;
     subjects: Subject[];
     chapters: Chapter[];
+    topics: Topic[];
+    boards: string[];
+    exams: string[];
     statuses: string[];
 }
 
-const letters = ['A', 'B', 'C', 'D'];
+interface Source {
+    exam: string;
+    board: string;
+    year: number | '';
+    institution: string;
+    unit: string;
+}
 
-export default function Edit({ question, reports = [], subjects, chapters, statuses }: Props) {
-    const correct = question ? question.options.findIndex((o) => o.is_correct) : 0;
+const letters = ['A', 'B', 'C', 'D'];
+const partLabels = ['ক', 'খ', 'গ', 'ঘ'];
+const partHints = ['Knowledge', 'Understanding', 'Application', 'Higher skills'];
+
+export default function Edit({ question, reports, subjects, chapters, topics, boards, exams, statuses }: Props) {
+    const options = question?.options ?? [];
+    const correct = options.findIndex((o) => o.is_correct);
     const form = useForm({
+        type: question?.type ?? 'mcq',
         subject_id: question?.subject_id ?? 0,
         chapter_id: question?.chapter_id ?? 0,
+        topic_id: question?.topic_id ?? 0,
         stem: question?.stem ?? '',
-        options: question ? question.options.map((o) => o.text) : ['', '', '', ''],
+        options: options.length === 4 ? options.map((o) => o.text) : ['', '', '', ''],
         correct: correct < 0 ? 0 : correct,
+        parts: partLabels.map((_, i) => {
+            const p = question?.parts?.[i];
+            return { prompt: p?.prompt ?? '', model_answer: p?.model_answer ?? '', marks: p?.marks ?? i + 1 };
+        }),
+        sources: (question?.sources ?? []).map((s): Source => ({
+            exam: s.exam,
+            board: s.board ?? '',
+            year: s.year ?? '',
+            institution: s.institution ?? '',
+            unit: s.unit ?? '',
+        })),
         explanation: question?.explanation ?? '',
         difficulty: question?.difficulty ?? 3,
         status: question?.status ?? (statuses.includes('published') ? 'published' : 'review'),
         source_note: question?.source_note ?? '',
     });
-    const subjectChapters = chapters.filter((c) => c.subject_id === Number(form.data.subject_id));
+    const { data, setData } = form;
+    const mcq = data.type === 'mcq';
+    const subjectChapters = chapters.filter((c) => c.subject_id === Number(data.subject_id));
+    const chapterTopics = topics.filter((t) => t.chapter_id === Number(data.chapter_id));
     const err = form.errors as Record<string, string | undefined>;
+    const [preview, setPreview] = useState(false);
 
     const save = (e: React.FormEvent) => {
         e.preventDefault();
+        form.transform((d) => ({
+            ...d,
+            topic_id: d.topic_id || null,
+            options: d.type === 'mcq' ? d.options : [],
+            parts: d.type === 'cq' ? d.parts : [],
+            sources: d.sources.map((s) => ({ ...s, year: Number(s.year) || 0 })),
+        }));
         if (question) form.put(`/admin/questions/${question.id}`, { preserveScroll: true });
         else form.post('/admin/questions');
     };
+    const setSource = (i: number, change: Partial<Source>) =>
+        setData(
+            'sources',
+            data.sources.map((s, j) => (j === i ? { ...s, ...change } : s)),
+        );
+    const fieldError = (prefix: string) =>
+        Object.entries(err).find(([k]) => k === prefix || k.startsWith(`${prefix}.`))?.[1];
 
     return (
         <AdminLayout title={question ? `Question #${question.id}` : 'New question'}>
@@ -44,11 +91,35 @@ export default function Edit({ question, reports = [], subjects, chapters, statu
                 </Link>
                 <h1 className="text-2xl font-bold">{question ? `Question #${question.id}` : 'New question'}</h1>
                 {question && <span className={`chip ${statusTone[question.status]}`}>{question.status}</span>}
+                {question?.stats_flag && (
+                    <span className="chip bg-warn-soft text-warn">{flagText[question.stats_flag]}</span>
+                )}
             </div>
 
             <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
                 <form onSubmit={save} className="card space-y-5 p-5">
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    {!question && (
+                        <div
+                            className="grid grid-cols-2 gap-1 rounded-xl bg-bg p-1 sm:w-96"
+                            role="radiogroup"
+                            aria-label="Question type"
+                        >
+                            {(['mcq', 'cq'] as const).map((t) => (
+                                <button
+                                    key={t}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={data.type === t}
+                                    onClick={() => setData('type', t)}
+                                    className={`rounded-lg py-2 text-sm font-medium ${data.type === t ? 'bg-card shadow-sm' : 'text-mute'}`}
+                                >
+                                    {t === 'mcq' ? 'MCQ (4 options)' : 'Creative question (CQ)'}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+
+                    <div className="grid gap-4 sm:grid-cols-3">
                         <div>
                             <label className="label" htmlFor="subject">
                                 Subject
@@ -56,9 +127,9 @@ export default function Edit({ question, reports = [], subjects, chapters, statu
                             <select
                                 id="subject"
                                 className="field"
-                                value={form.data.subject_id || ''}
+                                value={data.subject_id || ''}
                                 onChange={(e) =>
-                                    form.setData({ ...form.data, subject_id: Number(e.target.value), chapter_id: 0 })
+                                    setData({ ...data, subject_id: Number(e.target.value), chapter_id: 0, topic_id: 0 })
                                 }
                             >
                                 <option value="">Choose…</option>
@@ -77,8 +148,8 @@ export default function Edit({ question, reports = [], subjects, chapters, statu
                             <select
                                 id="chapter"
                                 className="field"
-                                value={form.data.chapter_id || ''}
-                                onChange={(e) => form.setData('chapter_id', Number(e.target.value))}
+                                value={data.chapter_id || ''}
+                                onChange={(e) => setData({ ...data, chapter_id: Number(e.target.value), topic_id: 0 })}
                             >
                                 <option value="">Choose…</option>
                                 {subjectChapters.map((c) => (
@@ -89,55 +160,173 @@ export default function Edit({ question, reports = [], subjects, chapters, statu
                             </select>
                             {err.chapter_id && <p className="mt-1 text-sm text-bad">{err.chapter_id}</p>}
                         </div>
+                        <div>
+                            <label className="label" htmlFor="topic">
+                                Topic <span className="font-normal text-mute">(optional)</span>
+                            </label>
+                            <select
+                                id="topic"
+                                className="field"
+                                value={data.topic_id || ''}
+                                disabled={chapterTopics.length === 0}
+                                onChange={(e) => setData('topic_id', Number(e.target.value))}
+                            >
+                                <option value="">{chapterTopics.length ? 'None' : 'No topics in this chapter'}</option>
+                                {chapterTopics.map((t) => (
+                                    <option key={t.id} value={t.id}>
+                                        {t.name}
+                                    </option>
+                                ))}
+                            </select>
+                            {err.topic_id && <p className="mt-1 text-sm text-bad">{err.topic_id}</p>}
+                        </div>
                     </div>
 
                     <div>
-                        <label className="label" htmlFor="stem">
-                            Question
-                        </label>
+                        <div className="flex items-center justify-between">
+                            <label className="label" htmlFor="stem">
+                                {mcq ? 'Question' : 'Stimulus (উদ্দীপক)'}
+                            </label>
+                            <button
+                                type="button"
+                                className="text-xs text-pri hover:underline"
+                                onClick={() => setPreview(!preview)}
+                            >
+                                {preview ? 'Hide preview' : 'Preview'}
+                            </button>
+                        </div>
                         <textarea
                             id="stem"
                             rows={4}
                             className="field"
-                            value={form.data.stem}
-                            onChange={(e) => form.setData('stem', e.target.value)}
+                            value={data.stem}
+                            onChange={(e) => setData('stem', e.target.value)}
                         />
+                        <p className="mt-1 text-xs text-mute">
+                            Write math between dollar signs: <code>{'$v = u + at$'}</code>, or <code>{'$$x^2$$'}</code>{' '}
+                            on its own line.
+                        </p>
                         {err.stem && <p className="mt-1 text-sm text-bad">{err.stem}</p>}
                     </div>
 
-                    <fieldset>
-                        <legend className="label">Options (tick the correct one)</legend>
-                        <div className="space-y-2">
-                            {form.data.options.map((text, i) => (
-                                <div key={i} className="flex items-center gap-2">
+                    {mcq ? (
+                        <fieldset>
+                            <legend className="label">Options (tick the correct one)</legend>
+                            <div className="space-y-2">
+                                {data.options.map((text, i) => (
+                                    <div key={i} className="flex items-center gap-2">
+                                        <input
+                                            type="radio"
+                                            name="correct"
+                                            aria-label={`Option ${letters[i]} is correct`}
+                                            checked={data.correct === i}
+                                            onChange={() => setData('correct', i)}
+                                            className="size-4 accent-[var(--color-ok)]"
+                                        />
+                                        <span className="w-5 text-sm font-semibold text-mute">{letters[i]}</span>
+                                        <input
+                                            className={`field ${data.correct === i ? 'border-ok' : ''}`}
+                                            aria-label={`Option ${letters[i]}`}
+                                            value={text}
+                                            onChange={(e) =>
+                                                setData(
+                                                    'options',
+                                                    data.options.map((o, j) => (j === i ? e.target.value : o)),
+                                                )
+                                            }
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+                            {fieldError('options') && (
+                                <p className="mt-1 text-sm text-bad">Fill in all four options, each different.</p>
+                            )}
+                        </fieldset>
+                    ) : (
+                        <fieldset className="space-y-3">
+                            <legend className="label">Parts</legend>
+                            {data.parts.map((p, i) => (
+                                <div key={i} className="rounded-lg border border-line p-3">
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-semibold">{partLabels[i]})</span>
+                                        <span className="text-xs text-mute">{partHints[i]}</span>
+                                        <label className="ml-auto flex items-center gap-1 text-xs text-mute">
+                                            Marks
+                                            <input
+                                                type="number"
+                                                min={1}
+                                                max={10}
+                                                className="field w-16 py-1"
+                                                value={p.marks}
+                                                onChange={(e) =>
+                                                    setData(
+                                                        'parts',
+                                                        data.parts.map((x, j) =>
+                                                            j === i ? { ...x, marks: Number(e.target.value) } : x,
+                                                        ),
+                                                    )
+                                                }
+                                            />
+                                        </label>
+                                    </div>
                                     <input
-                                        type="radio"
-                                        name="correct"
-                                        aria-label={`Option ${letters[i]} is correct`}
-                                        checked={form.data.correct === i}
-                                        onChange={() => form.setData('correct', i)}
-                                        className="size-4 accent-[var(--color-ok)]"
-                                    />
-                                    <span className="w-5 text-sm font-semibold text-mute">{letters[i]}</span>
-                                    <input
-                                        className={`field ${form.data.correct === i ? 'border-ok' : ''}`}
-                                        value={text}
+                                        className="field mt-2"
+                                        placeholder="Question"
+                                        aria-label={`Part ${partLabels[i]} question`}
+                                        value={p.prompt}
                                         onChange={(e) =>
-                                            form.setData(
-                                                'options',
-                                                form.data.options.map((o, j) => (j === i ? e.target.value : o)),
+                                            setData(
+                                                'parts',
+                                                data.parts.map((x, j) =>
+                                                    j === i ? { ...x, prompt: e.target.value } : x,
+                                                ),
+                                            )
+                                        }
+                                    />
+                                    <textarea
+                                        className="field mt-2"
+                                        rows={2}
+                                        placeholder="Model answer"
+                                        aria-label={`Part ${partLabels[i]} model answer`}
+                                        value={p.model_answer}
+                                        onChange={(e) =>
+                                            setData(
+                                                'parts',
+                                                data.parts.map((x, j) =>
+                                                    j === i ? { ...x, model_answer: e.target.value } : x,
+                                                ),
                                             )
                                         }
                                     />
                                 </div>
                             ))}
+                            {fieldError('parts') && <p className="text-sm text-bad">{fieldError('parts')}</p>}
+                        </fieldset>
+                    )}
+
+                    {preview && (
+                        <div className="rounded-lg bg-bg p-4">
+                            <p className="mb-2 text-xs font-semibold text-mute">Preview</p>
+                            <MathText text={data.stem} />
+                            {mcq ? (
+                                <ol className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
+                                    {data.options.map((o, i) => (
+                                        <li key={i} className={i === data.correct ? 'font-semibold text-ok' : ''}>
+                                            {letters[i]}. <MathText text={o} />
+                                        </li>
+                                    ))}
+                                </ol>
+                            ) : (
+                                <ol className="mt-2 space-y-1 text-sm">
+                                    {data.parts.map((p, i) => (
+                                        <li key={i}>
+                                            {partLabels[i]}) <MathText text={p.prompt} />
+                                        </li>
+                                    ))}
+                                </ol>
+                            )}
                         </div>
-                        {(err.options ||
-                            err['options.0'] ||
-                            err['options.1'] ||
-                            err['options.2'] ||
-                            err['options.3']) && <p className="mt-1 text-sm text-bad">Fill in all four options.</p>}
-                    </fieldset>
+                    )}
 
                     <div>
                         <label className="label" htmlFor="explanation">
@@ -147,10 +336,94 @@ export default function Edit({ question, reports = [], subjects, chapters, statu
                             id="explanation"
                             rows={2}
                             className="field"
-                            value={form.data.explanation}
-                            onChange={(e) => form.setData('explanation', e.target.value)}
+                            value={data.explanation}
+                            onChange={(e) => setData('explanation', e.target.value)}
                         />
                     </div>
+
+                    <fieldset>
+                        <legend className="label">Asked in past exams</legend>
+                        <div className="space-y-2">
+                            {data.sources.map((s, i) => (
+                                <div key={i} className="grid gap-2 sm:grid-cols-[1fr_1fr_90px_1fr_80px_auto]">
+                                    <select
+                                        className="field"
+                                        aria-label="Exam"
+                                        value={s.exam}
+                                        onChange={(e) => setSource(i, { exam: e.target.value })}
+                                    >
+                                        {exams.map((x) => (
+                                            <option key={x}>{x}</option>
+                                        ))}
+                                    </select>
+                                    <select
+                                        className="field"
+                                        aria-label="Board"
+                                        value={s.board}
+                                        onChange={(e) => setSource(i, { board: e.target.value })}
+                                    >
+                                        <option value="">No board</option>
+                                        {boards.map((b) => (
+                                            <option key={b}>{b}</option>
+                                        ))}
+                                    </select>
+                                    <input
+                                        className="field"
+                                        inputMode="numeric"
+                                        aria-label="Year"
+                                        placeholder="Year"
+                                        value={s.year}
+                                        onChange={(e) =>
+                                            setSource(i, {
+                                                year: e.target.value
+                                                    ? Number(e.target.value.replace(/\D/g, '').slice(0, 4))
+                                                    : '',
+                                            })
+                                        }
+                                    />
+                                    <input
+                                        className="field"
+                                        aria-label="Institution"
+                                        placeholder="University or school"
+                                        value={s.institution}
+                                        onChange={(e) => setSource(i, { institution: e.target.value })}
+                                    />
+                                    <input
+                                        className="field"
+                                        aria-label="Unit"
+                                        placeholder="Unit"
+                                        value={s.unit}
+                                        onChange={(e) => setSource(i, { unit: e.target.value })}
+                                    />
+                                    <button
+                                        type="button"
+                                        className="text-sm text-mute hover:text-bad"
+                                        onClick={() =>
+                                            setData(
+                                                'sources',
+                                                data.sources.filter((_, j) => j !== i),
+                                            )
+                                        }
+                                    >
+                                        Remove
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                        {fieldError('sources') && <p className="mt-1 text-sm text-bad">{fieldError('sources')}</p>}
+                        <button
+                            type="button"
+                            className="mt-2 text-sm text-pri hover:underline"
+                            onClick={() =>
+                                setData('sources', [
+                                    ...data.sources,
+                                    { exam: exams[0], board: '', year: '', institution: '', unit: '' },
+                                ])
+                            }
+                        >
+                            + Add a past exam
+                        </button>
+                    </fieldset>
 
                     <div className="grid gap-4 sm:grid-cols-3">
                         <div>
@@ -160,8 +433,8 @@ export default function Edit({ question, reports = [], subjects, chapters, statu
                             <select
                                 id="difficulty"
                                 className="field"
-                                value={form.data.difficulty}
-                                onChange={(e) => form.setData('difficulty', Number(e.target.value))}
+                                value={data.difficulty}
+                                onChange={(e) => setData('difficulty', Number(e.target.value))}
                             >
                                 {[1, 2, 3, 4, 5].map((d) => (
                                     <option key={d} value={d}>
@@ -177,8 +450,8 @@ export default function Edit({ question, reports = [], subjects, chapters, statu
                             <select
                                 id="status"
                                 className="field"
-                                value={form.data.status}
-                                onChange={(e) => form.setData('status', e.target.value)}
+                                value={data.status}
+                                onChange={(e) => setData('status', e.target.value)}
                             >
                                 {statuses.map((s) => (
                                     <option key={s}>{s}</option>
@@ -187,13 +460,13 @@ export default function Edit({ question, reports = [], subjects, chapters, statu
                         </div>
                         <div>
                             <label className="label" htmlFor="source">
-                                Source <span className="font-normal text-mute">(e.g. Dhaka Board 2024)</span>
+                                Note <span className="font-normal text-mute">(for staff)</span>
                             </label>
                             <input
                                 id="source"
                                 className="field"
-                                value={form.data.source_note}
-                                onChange={(e) => form.setData('source_note', e.target.value)}
+                                value={data.source_note}
+                                onChange={(e) => setData('source_note', e.target.value)}
                             />
                         </div>
                     </div>
@@ -217,12 +490,19 @@ export default function Edit({ question, reports = [], subjects, chapters, statu
                     </div>
                 </form>
 
-                {question && (
-                    <aside className="space-y-4">
+                <aside className="space-y-4">
+                    {question ? (
+                        <Picture question={question} />
+                    ) : (
+                        <p className="card p-4 text-sm text-mute">
+                            Save the question first, then you can add a picture or diagram.
+                        </p>
+                    )}
+                    {question && (
                         <div className="card p-4 text-sm">
                             <h2 className="font-semibold">Details</h2>
                             <dl className="mt-2 space-y-1 text-mute">
-                                <div>Source: {question.origin}</div>
+                                <div>Came from: {question.origin}</div>
                                 <div>Written by: {question.creator?.name ?? 'Prostuti'}</div>
                                 <div>
                                     Answered {question.answered_count} times
@@ -232,11 +512,13 @@ export default function Edit({ question, reports = [], subjects, chapters, statu
                                 {question.examiner_note && <div className="text-ok">{question.examiner_note}</div>}
                             </dl>
                         </div>
+                    )}
+                    {question && (
                         <div className="card p-4 text-sm">
-                            <h2 className="font-semibold">Reports ({reports.length})</h2>
-                            {reports.length === 0 && <p className="mt-2 text-mute">No reports.</p>}
+                            <h2 className="font-semibold">Reports ({reports?.length ?? 0})</h2>
+                            {!reports?.length && <p className="mt-2 text-mute">No reports.</p>}
                             <ul className="mt-2 space-y-2">
-                                {reports.map((r) => (
+                                {reports?.map((r) => (
                                     <li key={r.id} className="rounded-lg bg-bg p-2">
                                         <span className="font-medium">{reasonText[r.reason] ?? r.reason}</span>{' '}
                                         <span className="text-xs text-mute">({r.status})</span>
@@ -246,9 +528,67 @@ export default function Edit({ question, reports = [], subjects, chapters, statu
                                 ))}
                             </ul>
                         </div>
-                    </aside>
-                )}
+                    )}
+                </aside>
             </div>
         </AdminLayout>
+    );
+}
+
+function Picture({ question }: { question: AdminQuestion }) {
+    const input = useRef<HTMLInputElement>(null);
+    const form = useForm<{ image: File | null }>({ image: null });
+
+    return (
+        <div className="card space-y-3 p-4 text-sm">
+            <h2 className="font-semibold">Picture or diagram</h2>
+            {question.image_url ? (
+                <img
+                    src={question.image_url}
+                    alt="Picture for this question"
+                    className="rounded-lg border border-line"
+                />
+            ) : (
+                <p className="text-mute">None. Add one when the question needs a figure, circuit or graph.</p>
+            )}
+            <input
+                ref={input}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                className="text-xs"
+                aria-label="Choose a picture"
+                onChange={(e) => form.setData('image', e.target.files?.[0] ?? null)}
+            />
+            {form.errors.image && <p className="text-bad">{form.errors.image}</p>}
+            <div className="flex gap-2">
+                <button
+                    type="button"
+                    className="btn-pri py-1.5"
+                    disabled={!form.data.image || form.processing}
+                    onClick={() =>
+                        form.post(`/admin/questions/${question.id}/image`, {
+                            forceFormData: true,
+                            preserveScroll: true,
+                            onSuccess: () => {
+                                form.reset();
+                                if (input.current) input.current.value = '';
+                            },
+                        })
+                    }
+                >
+                    {question.image_url ? 'Replace' : 'Upload'}
+                </button>
+                {question.image_url && (
+                    <button
+                        type="button"
+                        className="btn-soft py-1.5 text-bad"
+                        onClick={() => router.delete(`/admin/questions/${question.id}/image`, { preserveScroll: true })}
+                    >
+                        Remove
+                    </button>
+                )}
+            </div>
+            <p className="text-xs text-mute">PNG, JPG, WebP or GIF, up to 2 MB.</p>
+        </div>
     );
 }
