@@ -95,20 +95,22 @@ const pool = (filter) => BANK.concat(S.ai).filter(q => S.reported.indexOf(q.id) 
 
 /* ---------------- profile helpers ---------------- */
 const P = () => S.profile || {};
+const TGT = ex => !!(C.EXAMS[ex] && C.EXAMS[ex].targets);
+const tgtOf = p => (TGT(p.exam) ? C.EXAMS[p.exam].targets[p.target] || null : null);
 function mySubs() {
   const p = P();
-  if (p.exam === "ADM") return (C.EXAMS.ADM.targets[p.target] || C.EXAMS.ADM.targets.du_a).subs;
+  if (TGT(p.exam)) return (tgtOf(p) || Object.values(C.EXAMS[p.exam].targets)[0]).subs;
   const ex = C.EXAMS[p.exam] || C.EXAMS.SSC;
   return ex.groups[p.group] || ex.groups.science;
 }
 function examLabel() {
   const p = P();
-  if (p.exam === "ADM") { const t = C.EXAMS.ADM.targets[p.target]; return t ? (bn() ? t.bn : t.en) : L("Admission", "ভর্তি"); }
+  if (TGT(p.exam)) { const t = tgtOf(p); return t ? (bn() ? t.bn : t.en) : (bn() ? C.EXAMS[p.exam].bn : C.EXAMS[p.exam].en); }
   const g = C.GROUPS[p.group];
   return (bn() ? C.EXAMS[p.exam].bn : C.EXAMS[p.exam].en) + " " + N(p.year || "") + (g ? " · " + (bn() ? g.bn : g.en) : "");
 }
 const examDate = () => S.settings.examDate || C.DEFAULT_DATES[P().exam] || "";
-const defaultNeg = () => (P().exam === "ADM" ? ((C.EXAMS.ADM.targets[P().target] || {}).neg || 0) : 0);
+const defaultNeg = () => ((tgtOf(P()) || {}).neg || 0);
 const apiKey = () => S.settings.apiKey || CFG.apiKey || "";
 const groqKey = () => S.settings.groqKey || CFG.groqKey || "";
 const hasAI = () => !!(apiKey() || groqKey());
@@ -195,13 +197,13 @@ const ICON = {
   ai: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
   prog: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
 };
-const GEAR = '<button class="iconbtn" data-a="go" data-v="settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>';
 const svg = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + "</svg>";
 
 /* ---------------- render ---------------- */
 function applyTheme() {
   const t = S.settings.theme;
   if (t === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
+  document.documentElement.setAttribute("data-color", S.settings.color || "green");
   document.documentElement.lang = bn() ? "bn" : "en";
 }
 function render() {
@@ -213,12 +215,53 @@ function render() {
   const out = V(cur.p);
   const tabs = [["home", L("Home", "হোম")], ["subjects", L("Subjects", "বিষয়")], ["mock", L("Mock Test", "মডেল টেস্ট")], ["tutor", L("AI Tutor", "AI শিক্ষক")], ["progress", L("Progress", "অগ্রগতি")]];
   const root = stack[0].v;
-  const gear = (stack.length === 1 && cur.v !== "onboard" && cur.v !== "home") ? GEAR : "";
+  const lead = stack.length > 1 || out.backBtn ? '<button class="iconbtn" data-a="back" aria-label="' + L("Back", "পেছনে") + '">‹</button>'
+    : S.profile && cur.v !== "onboard" ? '<button class="iconbtn" data-a="drawer" aria-label="' + L("Menu", "মেনু") + '">' + MENU + "</button>" : "";
   $("#app").innerHTML =
-    (out.top === false ? "" : '<header class="top">' + (stack.length > 1 || out.backBtn ? '<button class="iconbtn" data-a="back" aria-label="Back">‹</button>' : "") + "<h1>" + (out.title || "") + "</h1>" + (out.right || "") + gear + "</header>") +
+    (out.top === false ? "" : '<header class="top">' + lead + "<h1>" + (out.title || "") + "</h1>" + (out.right || "") + "</header>") +
     '<main class="' + (out.nav === false ? "noNav" : "") + '">' + out.html + "</main>" +
     (out.nav === false ? "" : '<nav class="nav"><div class="in">' + tabs.map(t => '<button data-a="tab" data-v="' + t[0] + '" class="' + (root === t[0] ? "on" : "") + '">' + svg(t[0] === "subjects" ? "book" : t[0] === "progress" ? "prog" : t[0] === "tutor" ? "ai" : t[0]) + "<span>" + t[1] + "</span></button>").join("") + "</div></nav>");
   if (out.after) out.after();
+  syncBars();
+}
+/* Colour the Android status bar to match the app bar (or the page when there is none). */
+let lastBar = "";
+function syncBars() {
+  const B = window.AndroidBridge; if (!B || !B.setStatusBar) return;
+  const top = $(".top"), cs = getComputedStyle(top || document.body);
+  const m = (cs.backgroundColor || "").match(/\d+(\.\d+)?/g); if (!m || m.length < 3) return;
+  const [r, g, b] = m.slice(0, 3).map(Number);
+  const hex = "#" + [r, g, b].map(x => Math.round(x).toString(16).padStart(2, "0")).join("");
+  const darkIcons = (0.299 * r + 0.587 * g + 0.114 * b) > 150;
+  const k = hex + darkIcons; if (k === lastBar) return; lastBar = k;
+  try { B.setStatusBar(hex, darkIcons); } catch (e) { /* older app shell */ }
+}
+
+/* ---------------- side menu ---------------- */
+const MENU = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+function openDrawer() {
+  closeModal();
+  const p = P(), cur = stack[0].v;
+  const it = (ic, t, a, v, on) => '<button class="di' + (on ? " on" : "") + '" data-a="dr" data-x="' + a + '"' + (v ? ' data-v="' + v + '"' : "") + '><span class="ic" aria-hidden="true">' + ic + "</span><span>" + t + "</span></button>";
+  const m = document.createElement("div"); m.className = "drawer";
+  m.innerHTML = '<nav role="dialog" aria-modal="true" aria-label="' + L("Menu", "মেনু") + '"><div class="dh"><div class="lg" aria-hidden="true">প্র</div><b>' + (p.name ? esc(p.name) : "Prostuti") + "</b><span>" + esc(examLabel()) + "</span></div>" +
+    it("🏠", L("Home", "হোম"), "tab", "home", cur === "home") +
+    it("📚", L("Subjects", "বিষয়সমূহ"), "tab", "subjects", cur === "subjects") +
+    it("⏱", L("Mock test", "মডেল টেস্ট"), "tab", "mock", cur === "mock") +
+    it("✨", L("AI tutor", "AI শিক্ষক"), "tab", "tutor", cur === "tutor") +
+    it("📊", L("Progress", "অগ্রগতি"), "tab", "progress", cur === "progress") + "<hr>" +
+    it("⚡", L("Quick practice", "দ্রুত অনুশীলন"), "quick") +
+    (p.exam !== "JOB" ? it("✍", L("Creative questions (CQ)", "সৃজনশীল প্রশ্ন"), "pickCQ") : "") +
+    it("✗", L("My mistakes", "আমার ভুলগুলো"), "mistakes") +
+    it("★", L("Bookmarks", "বুকমার্ক"), "bookmarks") +
+    it("💬", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") + "<hr>" +
+    it("🎯", L("Change exam / class", "পরীক্ষা বা শ্রেণি বদলাও"), "editProfile") +
+    it("অ/A", bn() ? "Switch to English" : "বাংলায় দেখো", "langFlip") +
+    it("⚙", L("Settings & AI keys", "সেটিংস ও AI কী"), "toSettings") +
+    (isAdmin() ? it("🛡", L("Admin", "অ্যাডমিন"), "go", "admin") : "") + "</nav>";
+  m.addEventListener("click", e => { if (e.target === m) closeModal(); });
+  document.body.appendChild(m); modalOpen = { el: m };
+  const f = m.querySelector(".di"); if (f) f.focus();
 }
 
 /* ---------------- actions (delegated) ---------------- */
@@ -230,6 +273,12 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-a]"); if (!b) return;
   const f = ACT[b.dataset.a]; if (f) { e.preventDefault(); f(b.dataset, b); }
 });
+ACT.drawer = () => openDrawer();
+ACT.dr = (d, el) => {
+  closeModal();
+  const f = ACT[d.x]; if (f) f(d, el);
+};
+ACT.langFlip = () => { S.settings.lang = bn() ? "en" : "bn"; save(); render(); };
 
 /* =================================================================
    VIEWS
@@ -246,30 +295,30 @@ VIEWS.onboard = function (p) {
   if (st === 0) {
     h = '<div style="padding-top:10px"><div style="display:flex;gap:8px;margin-bottom:14px" aria-hidden="true">' + [0, 1, 2, 3].map(i => '<span class="num" style="width:40px;height:40px;' + (i === 1 ? "background:var(--pri);border-color:var(--pri);color:var(--pri-ink)" : "") + '">' + LET_BN[i] + "</span>").join("") + "</div>" +
       '<div class="ob-hero">' + L("Your exam, prepared — one bubble at a time.", "তোমার পরীক্ষার পূর্ণ প্রস্তুতি — এক একটি বৃত্ত ভরাট করে।") + "</div>" +
-      '<p class="mute">' + L("Chapter-wise MCQ practice, board-style mock tests, AI-made questions and an AI tutor for SSC, HSC and university admission.", "SSC, HSC ও ভর্তি পরীক্ষার জন্য অধ্যায়ভিত্তিক MCQ, বোর্ড স্টাইল মডেল টেস্ট, AI প্রশ্ন ও AI শিক্ষক।") + "</p>" +
+      '<p class="mute">' + L("Chapter-wise MCQ practice, mock tests, AI-made questions and an AI tutor for SSC, HSC, university admission and job exams (BCS, bank, primary, NTRCA).", "SSC, HSC, ভর্তি ও চাকরির পরীক্ষার (বিসিএস, ব্যাংক, প্রাথমিক, NTRCA) জন্য অধ্যায়ভিত্তিক MCQ, মডেল টেস্ট, AI প্রশ্ন ও AI শিক্ষক।") + "</p>" +
       '<label class="f">App language / অ্যাপের ভাষা</label><div class="chips">' +
       '<button class="chip ' + (!bn() ? "on" : "") + '" data-a="setLang" data-l="en">English</button><button class="chip ' + (bn() ? "on" : "") + '" data-a="setLang" data-l="bn">বাংলা</button></div>' +
       '<label class="f" for="obName">' + L("Your name", "তোমার নাম") + '</label><input class="in" id="obName" autocomplete="given-name" value="' + esc(draft.name) + '" placeholder="' + L("e.g. Nusrat", "যেমন: নুসরাত") + '"></div>';
   } else if (st === 1) {
     h = '<div class="ob-hero" style="font-size:24px">' + L("Which exam are you preparing for?", "কোন পরীক্ষার প্রস্তুতি নিচ্ছ?") + '</div><div style="display:grid;gap:10px;margin-top:14px">' +
-      [["SSC", L("SSC / Dakhil", "এসএসসি / দাখিল"), L("Class 9–10 syllabus", "নবম–দশম শ্রেণির সিলেবাস")], ["HSC", L("HSC / Alim", "এইচএসসি / আলিম"), L("Class 11–12 syllabus", "একাদশ–দ্বাদশ শ্রেণির সিলেবাস")], ["ADM", L("University / Medical / Engineering admission", "বিশ্ববিদ্যালয় / মেডিকেল / ইঞ্জিনিয়ারিং ভর্তি"), L("HSC syllabus + GK, with negative marking", "HSC সিলেবাস + সাধারণ জ্ঞান, নেগেটিভ মার্কিংসহ")]]
+      [["SSC", L("SSC / Dakhil", "এসএসসি / দাখিল"), L("Class 9–10 syllabus", "নবম–দশম শ্রেণির সিলেবাস")], ["HSC", L("HSC / Alim", "এইচএসসি / আলিম"), L("Class 11–12 syllabus", "একাদশ–দ্বাদশ শ্রেণির সিলেবাস")], ["ADM", L("University / Medical / Engineering admission", "বিশ্ববিদ্যালয় / মেডিকেল / ইঞ্জিনিয়ারিং ভর্তি"), L("HSC syllabus + GK, with negative marking", "HSC সিলেবাস + সাধারণ জ্ঞান, নেগেটিভ মার্কিংসহ")], ["JOB", L("Job preparation: BCS, bank, primary, NTRCA", "চাকরির প্রস্তুতি: বিসিএস, ব্যাংক, প্রাথমিক, NTRCA"), L("For Honours/Masters students and graduates", "অনার্স/মাস্টার্স শিক্ষার্থী ও গ্র্যাজুয়েটদের জন্য")]]
         .map(x => '<button class="li card" style="margin:0;border:2px solid ' + (draft.exam === x[0] ? "var(--pri)" : "transparent") + '" data-a="obSet" data-k="exam" data-val="' + x[0] + '"><span class="num">' + (draft.exam === x[0] ? "✓" : "") + '</span><span class="t"><b>' + x[1] + "</b><span>" + x[2] + "</span></span></button>").join("") + "</div>";
   } else if (st === 2) {
-    if (draft.exam === "ADM") {
-      h = '<div class="ob-hero" style="font-size:24px">' + L("Target admission test", "লক্ষ্য ভর্তি পরীক্ষা") + '</div><div class="chips" style="margin-top:14px">' +
-        Object.entries(C.EXAMS.ADM.targets).map(([k, t]) => '<button class="chip ' + (draft.target === k ? "on" : "") + '" data-a="obSet" data-k="target" data-val="' + k + '">' + (bn() ? t.bn : t.en) + "</button>").join("") + "</div>";
+    if (TGT(draft.exam)) {
+      h = '<div class="ob-hero" style="font-size:24px">' + (draft.exam === "JOB" ? L("Which job exam?", "কোন চাকরির পরীক্ষা?") : L("Target admission test", "লক্ষ্য ভর্তি পরীক্ষা")) + '</div><div class="chips" style="margin-top:14px">' +
+        Object.entries(C.EXAMS[draft.exam].targets).map(([k, t]) => '<button class="chip ' + (draft.target === k ? "on" : "") + '" data-a="obSet" data-k="target" data-val="' + k + '">' + (bn() ? t.bn : t.en) + "</button>").join("") + "</div>";
     } else {
       h = '<div class="ob-hero" style="font-size:24px">' + L("Your group", "তোমার বিভাগ") + '</div><div style="display:grid;gap:10px;margin-top:14px">' +
         Object.entries(C.GROUPS).map(([k, g]) => '<button class="li card" style="margin:0;border:2px solid ' + (draft.group === k ? "var(--pri)" : "transparent") + '" data-a="obSet" data-k="group" data-val="' + k + '"><span class="num">' + (draft.group === k ? "✓" : "") + '</span><span class="t"><b>' + (bn() ? g.bn : g.en) + "</b><span>" + C.EXAMS[draft.exam].groups[k].map(sn).join(", ") + "</span></span></button>").join("") + "</div>";
     }
   } else {
     h = '<div class="ob-hero" style="font-size:24px">' + L("A few last details", "শেষ কয়েকটি তথ্য") + "</div>" +
-      (draft.exam !== "ADM" ? '<label class="f" for="obBoard">' + L("Education board", "শিক্ষা বোর্ড") + '</label><select class="in" id="obBoard">' + C.BOARDS.map(b => '<option ' + (draft.board === b ? "selected" : "") + ">" + b + "</option>").join("") + "</select>" : "") +
+      (!TGT(draft.exam) ? '<label class="f" for="obBoard">' + L("Education board", "শিক্ষা বোর্ড") + '</label><select class="in" id="obBoard">' + C.BOARDS.map(b => '<option ' + (draft.board === b ? "selected" : "") + ">" + b + "</option>").join("") + "</select>" : "") +
       '<label class="f" for="obYear">' + L("Exam year", "পরীক্ষার বছর") + '</label><select class="in" id="obYear">' + ["2026", "2027", "2028", "2029"].map(y => '<option ' + (draft.year === y ? "selected" : "") + ">" + y + "</option>").join("") + "</select>" +
       '<label class="f">' + L("Your version (language of AI questions)", "তোমার ভার্সন (AI প্রশ্নের ভাষা)") + '</label><div class="chips"><button class="chip ' + (draft.version === "bn" ? "on" : "") + '" data-a="obSet" data-k="version" data-val="bn" data-stay="1">বাংলা ভার্সন</button><button class="chip ' + (draft.version === "en" ? "on" : "") + '" data-a="obSet" data-k="version" data-val="en" data-stay="1">English Version</button></div>' +
       '<p class="tiny mute" style="margin-top:14px">' + L("You can change all of this later in Settings.", "পরে সেটিংস থেকে সব পরিবর্তন করা যাবে।") + "</p>";
   }
-  const canNext = st === 0 ? true : st === 1 ? !!draft.exam : st === 2 ? !!(draft.exam === "ADM" ? draft.target : draft.group) : true;
+  const canNext = st === 0 ? true : st === 1 ? !!draft.exam : st === 2 ? !!(TGT(draft.exam) ? draft.target : draft.group) : true;
   return {
     title: "", nav: false, top: false,
     html: '<div style="padding-top:calc(var(--sat) + 18px)">' + steps + h +
@@ -314,28 +363,42 @@ VIEWS.home = function () {
   const ringR = 26, ringC = 2 * Math.PI * ringR, ringP = Math.min(1, done / goal);
   const html =
     '<div class="admit"><div class="bub" aria-hidden="true">' + Array.from({ length: 16 }, (_, i) => '<i class="' + ([1, 6, 8, 15].indexOf(i) >= 0 ? "f" : "") + '"></i>').join("") + "</div>" +
-    '<div class="k">' + esc(examLabel()) + (p.board && p.exam !== "ADM" ? " · " + esc(p.board) : "") + "</div>" +
+    '<div class="k">' + esc(examLabel()) + (p.board && !TGT(p.exam) ? " · " + esc(p.board) : "") + "</div>" +
     (days == null ? '<div style="font-size:22px;font-weight:700;margin:6px 0">' + L("Set your exam date", "পরীক্ষার তারিখ দাও") + '</div><button class="btn ghost" style="min-height:40px" data-a="go" data-v="settings">' + L("Set date", "তারিখ ঠিক করো") + "</button>"
       : days > 0 ? '<div class="row" style="align-items:flex-end;gap:8px;margin-top:6px"><span class="big">' + N(days) + '</span><span style="padding-bottom:6px">' + L("days left", "দিন বাকি") + '</span></div><div class="k" style="margin-top:4px">' + L("Exam starts", "পরীক্ষা শুরু") + " " + esc(new Date(ed + "T10:00:00").toLocaleDateString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric" })) + "</div>"
       : '<div style="font-size:22px;font-weight:700;margin:6px 0">' + L("Exam time — you've got this!", "পরীক্ষা চলছে — তুমি পারবে!") + "</div>") + "</div>" +
     (isAdmin() ? '<button class="card row" style="width:100%;border:2px dashed var(--amber);text-align:start" data-a="go" data-v="admin"><span class="pill a">ADMIN</span><span class="grow small">' + L("Viewing as ", "দেখছ: ") + "<b>" + esc(examLabel()) + '</b></span><span class="small" style="color:var(--pri);font-weight:600">' + L("Switch ›", "বদলাও ›") + "</span></button>" : "") +
     '<div class="card row"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="' + ringR + '" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="' + ringR + '" fill="none" stroke="var(--pri)" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + ringC + '" stroke-dashoffset="' + ringC * (1 - ringP) + '" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">' + N(Math.round(ringP * 100)) + '%</text></svg>' +
     '<div class="grow"><b>' + esc(hello) + (p.name ? ", " + esc(p.name) : "") + '!</b><div class="small mute">' + L("Today", "আজ") + " " + N(done) + "/" + N(goal) + " " + L("questions", "প্রশ্ন") + " · 🔥 " + N(streak()) + " " + L("day streak", "দিনের ধারাবাহিকতা") + "</div></div></div>" +
-    '<div class="grid2">' +
-    tileBtn("⚡", L("Quick practice", "দ্রুত অনুশীলন"), L("10 mixed MCQs", "১০টি মিশ্র MCQ"), "quick") +
-    tileBtn("⏱", L("Mock test", "মডেল টেস্ট"), L("Timed, board style", "সময়সহ, বোর্ড স্টাইল"), "tabMock") +
-    tileBtn("✨", L("AI questions", "AI প্রশ্ন"), L("Fresh MCQs any chapter", "যেকোনো অধ্যায়ে নতুন MCQ"), "tabSubjects") +
-    tileBtn("✍", L("Creative (CQ)", "সৃজনশীল প্রশ্ন"), L("AI-made with answers", "AI তৈরি, উত্তরসহ"), "pickCQ") +
-    tileBtn("✗", L("My mistakes", "আমার ভুলগুলো"), L(S.mis.length + " to fix", N(S.mis.length) + "টি ঠিক করতে হবে"), "mistakes") +
-    tileBtn("★", L("Bookmarks", "বুকমার্ক"), L(S.bm.length + " saved", N(S.bm.length) + "টি সংরক্ষিত"), "bookmarks") +
-    tileBtn("💬", L("Tutor chats", "শিক্ষক চ্যাট"), L(S.chats.length + " saved chats", N(S.chats.length) + "টি চ্যাট"), "openChats") +
-    tileBtn("⚙", L("Settings & AI keys", "সেটিংস ও AI কী"), L("Profile, keys, backup", "প্রোফাইল, কী, ব্যাকআপ"), "toSettings") +
+    '<div class="qa">' +
+    qaBtn("⚡", "#f59f00", L("Quick practice", "দ্রুত অনুশীলন"), "quick") +
+    qaBtn("⏱", "#1a5fd0", L("Mock test", "মডেল টেস্ট"), "tabMock") +
+    qaBtn("✨", "#7048e8", L("AI tutor", "AI শিক্ষক"), "tabTutor") +
+    (p.exam === "JOB" ? qaBtn("📊", "#0ca678", L("Progress", "অগ্রগতি"), "tabProgress") : qaBtn("✍", "#0ca678", L("Creative (CQ)", "সৃজনশীল"), "pickCQ")) +
+    qaBtn("✗", "#e03131", L("Mistakes", "ভুলগুলো"), "mistakes", S.mis.length) +
+    qaBtn("★", "#f08c00", L("Bookmarks", "বুকমার্ক"), "bookmarks", S.bm.length) +
+    qaBtn("💬", "#1098ad", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") +
+    qaBtn("⚙", "#495057", L("Settings", "সেটিংস"), "toSettings") +
     "</div>" +
+    '<div class="sec link"><span>' + L("Your subjects", "তোমার বিষয়সমূহ") + '</span><button data-a="tabSubjects">' + L("Chapters ›", "অধ্যায় ›") + "</button></div>" +
+    subjectGrid(mySubs(), false) +
     (qod ? '<div class="sec">' + L("Question of the day", "আজকের প্রশ্ন") + '</div><button class="card li" style="margin:0 0 12px" data-a="qod"><span class="t"><span>' + esc(sn(qod.s)) + "</span><b>" + esc(qod.q) + '</b></span><span class="pill">' + L("Answer", "উত্তর দাও") + "</span></button>" : "") +
     (weak.length ? '<div class="sec">' + L("Needs work", "দুর্বল অধ্যায়") + '</div><div class="list">' + weak.map(w => '<button class="li" data-a="practiceCh" data-s="' + w.s + '" data-c="' + w.c + '"><span class="t"><b>' + esc(SUB[w.s].ch[w.c]) + "</b><span>" + esc(sn(w.s)) + " · " + N(w.p) + "% " + L("correct", "সঠিক") + '</span></span><span class="pill r">' + L("Practice", "অনুশীলন") + "</span></button>").join("") + "</div>" : "") +
     '<div class="stat"><div><b>' + N(totalAns) + "</b><span>" + L("answered", "উত্তর দিয়েছ") + "</span></div><div><b>" + N(pct(totalOk, totalAns)) + "%</b><span>" + L("accuracy", "সঠিকতা") + "</span></div><div><b>" + N(S.stats.history.length) + "</b><span>" + L("tests taken", "টেস্ট দিয়েছ") + "</span></div></div>";
-  return { title: "Prostuti", html, right: GEAR };
+  return { title: L("Prostuti", "প্রস্তুতি"), html };
 };
+function qaBtn(ic, col, t, a, badge) { return '<button data-a="' + a + '"><i style="background:' + col + '" aria-hidden="true">' + ic + "</i><span>" + t + "</span>" + (badge ? "<em>" + N(badge) + "</em>" : "") + "</button>"; }
+function subjectGrid(subs, detail) {
+  return '<div class="sgrid">' + subs.map(id => {
+    const s = SUB[id]; if (!s) return "";
+    const st = subStats(id);
+    return '<button class="scard" data-a="go" data-v="subject" data-id="' + id + '">' + window.subjectArt(id, s.icon) + "<b>" + esc(sn(id)) + "</b>" +
+      (detail ? "<small>" + N(s.ch.length) + " " + L("chapters", "অধ্যায়") + " · " + qn(pool(q => q.s === id).length) + "</small>" : "") +
+      (st.n ? '<small>' + N(st.p) + "% " + L("correct", "সঠিক") + '</small><div class="bar"><i style="width:' + st.p + '%"></i></div>' : "") + "</button>";
+  }).join("") + "</div>";
+}
+ACT.tabTutor = () => tab("tutor");
+ACT.tabProgress = () => tab("progress");
 function tileBtn(ic, t, s, a) { return '<button class="tile" data-a="' + a + '"><span class="ic">' + ic + "</span><b>" + t + "</b><span>" + s + "</span></button>"; }
 function qOfDay() {
   const list = BANK.filter(q => mySubs().indexOf(q.s) >= 0); if (!list.length) return null;
@@ -355,18 +418,14 @@ ACT.bookmarks = () => go("saved", { kind: "bm" });
 /* ---------- Subjects ---------- */
 VIEWS.subjects = function () {
   const subs = mySubs();
-  const html = '<p class="small mute" style="margin:0 0 12px">' + esc(examLabel()) + "</p>" +
-    '<div class="list">' + subs.map(id => {
-      const s = SUB[id], st = subStats(id), have = pool(q => q.s === id).length;
-      return '<button class="li" data-a="go" data-v="subject" data-id="' + id + '"><span class="tile" style="padding:0;box-shadow:none;min-height:0;background:none"><span class="ic">' + esc(s.icon) + '</span></span><span class="t"><b>' + esc(sn(id)) + "</b><span>" + N(s.ch.length) + " " + L("chapters", "অধ্যায়") + " · " + qn(have) + (st.n ? " · " + N(st.p) + "%" : "") + '</span>' + (st.n ? '<div class="bar" style="margin-top:6px"><i style="width:' + st.p + '%"></i></div>' : "") + '</span><span class="mute">›</span></button>';
-    }).join("") + "</div>";
+  const html = '<p class="small mute" style="margin:0 2px 12px">' + esc(examLabel()) + " · " + N(subs.length) + " " + L("subjects", "টি বিষয়") + "</p>" + subjectGrid(subs, true);
   return { title: L("Subjects", "বিষয়সমূহ"), html };
 };
 VIEWS.subject = function (p) {
   const s = SUB[p.id];
   const st = subStats(p.id);
   const html =
-    '<div class="card"><div class="row"><div class="grow"><div class="small mute">' + L("Your accuracy", "তোমার সঠিকতা") + '</div><b style="font-size:26px">' + (st.n ? N(st.p) + "%" : "—") + '</b></div><div class="small mute" style="text-align:end">' + N(st.n) + " " + L("answered", "উত্তর") + "</div></div>" + (st.n ? '<div class="bar" style="margin-top:8px"><i style="width:' + st.p + '%"></i></div>' : "") + "</div>" +
+    '<div class="card"><div class="shead">' + window.subjectArt(p.id, s.icon) + '<div class="grow"><div class="small mute">' + N(s.ch.length) + " " + L("chapters", "অধ্যায়") + " · " + L("Your accuracy", "তোমার সঠিকতা") + '</div><b style="font-size:26px">' + (st.n ? N(st.p) + "%" : "—") + '</b><div class="small mute">' + N(st.n) + " " + L("answered", "উত্তর") + "</div></div></div>" + (st.n ? '<div class="bar" style="margin-top:8px"><i style="width:' + st.p + '%"></i></div>' : "") + "</div>" +
     '<div class="grid2" style="margin-bottom:6px">' +
     '<button class="btn" data-a="practiceSub" data-s="' + p.id + '">' + L("Practice all", "সব অনুশীলন") + "</button>" +
     '<button class="btn ghost" data-a="mockSub" data-s="' + p.id + '">' + L("Subject mock", "বিষয় মডেল টেস্ট") + "</button></div>" +
@@ -459,9 +518,9 @@ function aiErr(e) {
 function busy(msg) { modal('<div class="row" style="padding:8px 0"><span class="spin"></span><b id="busyMsg">' + esc(msg) + '</b></div><p class="small mute" style="margin:8px 0 0">' + L("This usually takes 5–20 seconds.", "সাধারণত ৫–২০ সেকেন্ড লাগে।") + "</p>"); }
 function sysPrompt(sid) {
   const p = P(), lang = contentLang(sid);
-  const lvl = p.exam === "ADM" ? "university admission test (" + ((C.EXAMS.ADM.targets[p.target] || {}).en || "") + ")" : p.exam + " (" + ((C.GROUPS[p.group] || {}).en || "") + " group)";
-  return "You are an expert teacher and question setter for the Bangladesh NCTB curriculum, preparing a student for the " + lvl + " exam. " +
-    "Write accurate, exam-standard content exactly like Bangladesh education board" + (p.exam === "ADM" ? " and university admission" : "") + " questions. " +
+  const job = p.exam === "JOB", lvl = job ? "Bangladesh government job recruitment exam (" + ((tgtOf(p) || {}).en || "BCS") + ")" : p.exam === "ADM" ? "university admission test (" + ((tgtOf(p) || {}).en || "") + ")" : p.exam + " (" + ((C.GROUPS[p.group] || {}).en || "") + " group)";
+  return "You are an expert " + (job ? "job-exam coach and question setter for Bangladesh recruitment exams (BPSC/BCS, bank, primary teacher, NTRCA), following the official syllabus" : "teacher and question setter for the Bangladesh NCTB curriculum") + ", preparing a candidate for the " + lvl + " exam. " +
+    "Write accurate, exam-standard content exactly like " + (job ? "real BCS preliminary and government job exam" : "Bangladesh education board" + (p.exam === "ADM" ? " and university admission" : "")) + " questions. " +
     "Write everything in " + (lang === "bn" ? "Bangla (standard Bangla script, NCTB Bangla-version terminology)" : "English (NCTB English-version terminology)") + ". " +
     "Use Unicode symbols for math and chemistry (x², √, π, H₂O, →), never LaTeX. Double-check every fact and calculation before answering.";
 }
@@ -831,9 +890,9 @@ ACT.practiceSaved = d => {
 /* ---------- Mock test setup ---------- */
 VIEWS.mock = function () { return VIEWS.mocksetup({ root: true }); };
 let mockCfg = null;
-const QN_OPTS = [10, 15, 20, 25, 30, 40, 50, 60, 75, 100], MIN_OPTS = [10, 15, 20, 25, 30, 45, 60, 75, 90, 120, 150, 180];
+const QN_OPTS = [10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 150, 200], MIN_OPTS = [10, 15, 20, 25, 30, 45, 60, 75, 90, 120, 150, 180];
 VIEWS.mocksetup = function (p) {
-  const adm = P().exam === "ADM";
+  const adm = TGT(P().exam), job = P().exam === "JOB";
   if (!mockCfg || p.subs) { mockCfg = { subs: p.subs ? [p.subs] : mySubs().slice(), n: adm ? 50 : 30, min: adm ? 45 : 30, neg: defaultNeg(), src: "auto" }; delete p.subs; }
   const m = mockCfg;
   const presets = [
@@ -842,6 +901,10 @@ VIEWS.mocksetup = function (p) {
     ["🏁 " + L("Full paper", "পূর্ণাঙ্গ পরীক্ষা"), L("100 questions · 90 min", "১০০ প্রশ্ন · ৯০ মিনিট"), 100, 90, 0],
     ["⚡ " + L("Quick test", "দ্রুত টেস্ট"), L("10 questions · 10 min", "১০ প্রশ্ন · ১০ মিনিট"), 10, 10, 0]
   ];
+  if (job) presets.splice(0, 3,
+    ["🏛 " + L("BCS preliminary", "বিসিএস প্রিলিমিনারি"), L("200 questions · 2 hours · −0.5", "২০০ প্রশ্ন · ২ ঘণ্টা · −০.৫"), 200, 120, 0.5],
+    ["🏦 " + L("Job exam (bank / govt)", "চাকরির পরীক্ষা (ব্যাংক / সরকারি)"), L("100 questions · 1 hour · −0.25", "১০০ প্রশ্ন · ১ ঘণ্টা · −০.২৫"), 100, 60, 0.25],
+    ["📝 " + L("Practice set", "অনুশীলন সেট"), L("50 questions · 30 min · no negative", "৫০ প্রশ্ন · ৩০ মিনিট · নেগেটিভ নেই"), 50, 30, 0]);
   const avail = pool(q => m.subs.indexOf(q.s) >= 0).length;
   const srcs = [["auto", "✨ " + L("Saved + AI fills the rest", "সংরক্ষিত + বাকিটা AI")], ["bank", L("Saved only (offline)", "শুধু সংরক্ষিত (অফলাইন)")], ["ai", L("All new from AI", "সব নতুন AI প্রশ্ন")]];
   const note = m.src === "bank" ? L("Uses built-in and your saved AI questions — " + avail + " available for these subjects. Works offline.", "বিল্ট-ইন ও সংরক্ষিত AI প্রশ্ন — এই বিষয়গুলোতে " + N(avail) + "টি আছে। অফলাইনে চলে।")
@@ -1069,7 +1132,7 @@ ACT.newChatSheet = () => {
 ACT.newChatCreate = () => { const sub = chipVal("ncS") || "", topic = ($("#ncT").value || "").trim(); closeModal(); newChat(sub, topic); tab("tutor"); };
 function chatSystem(c) {
   const p = P();
-  return "You are 'Prostuti Tutor', a friendly, encouraging expert teacher for a Bangladeshi student preparing for " + (p.exam === "ADM" ? "university admission tests" : p.exam + " (" + ((C.GROUPS[p.group] || {}).en || "") + " group, " + (p.version === "en" ? "English" : "Bangla") + " version)") +
+  return "You are 'Prostuti Tutor', a friendly, encouraging expert teacher for a Bangladeshi student preparing for " + (p.exam === "JOB" ? "government job exams (" + ((tgtOf(p) || {}).en || "BCS") + "), following the official BPSC/recruitment syllabus" : p.exam === "ADM" ? "university admission tests" : p.exam + " (" + ((C.GROUPS[p.group] || {}).en || "") + " group, " + (p.version === "en" ? "English" : "Bangla") + " version)") +
     ". Follow the NCTB syllabus." + (c && c.sub ? " This chat is about " + SUB[c.sub].en + (c.topic ? " — " + c.topic : "") + "." : (c && c.topic ? " This chat is about: " + c.topic + "." : "")) +
     " Explain step by step with simple examples. Reply in the same language the student writes in (Bangla, English or Banglish→Bangla)" + (p.version === "en" ? "" : "; for generated study material use Bangla") +
     ". Keep answers clear for a phone screen; use plain text, short paragraphs, headings and simple lists, no tables, no LaTeX (use Unicode like x², √, H₂O). If the question is outside studies, gently guide back to studies.";
@@ -1225,24 +1288,24 @@ const adminHashOf = pw => sha256hex("prostuti-admin-v1:" + pw);
 const isAdmin = () => !!(S.admin && S.admin.on);
 const SECTORS = () => [].concat(
   ...["SSC", "HSC"].map(ex => Object.keys(C.GROUPS).map(g => ({ exam: ex, group: g, target: "", label: (bn() ? C.EXAMS[ex].bn : C.EXAMS[ex].en) + " · " + (bn() ? C.GROUPS[g].bn : C.GROUPS[g].en) }))),
-  Object.entries(C.EXAMS.ADM.targets).map(([k, t]) => ({ exam: "ADM", group: "", target: k, label: (bn() ? t.bn : t.en) })));
+  ...["ADM", "JOB"].map(ex => Object.entries(C.EXAMS[ex].targets).map(([k, t]) => ({ exam: ex, group: "", target: k, label: (bn() ? t.bn : t.en) }))));
 VIEWS.admin = function () {
   if (!isAdmin()) {
     return {
       title: "🔐 " + L("Admin login", "অ্যাডমিন লগইন"), nav: false,
-      html: '<div class="card"><p class="small mute" style="margin:0 0 10px">' + L("For the app owner only. Lets you switch between SSC, HSC and every admission unit to check content.", "শুধু অ্যাপের মালিকের জন্য। SSC, HSC ও সব ভর্তি ইউনিট বদলে কনটেন্ট দেখা যায়।") + "</p>" +
+      html: '<div class="card"><p class="small mute" style="margin:0 0 10px">' + L("For the app owner only. Lets you switch between SSC, HSC, every admission unit and every job exam to check content.", "শুধু অ্যাপের মালিকের জন্য। SSC, HSC, সব ভর্তি ইউনিট ও চাকরির পরীক্ষা বদলে কনটেন্ট দেখা যায়।") + "</p>" +
         '<label class="f" for="adPw" style="margin-top:0">' + L("Admin password", "অ্যাডমিন পাসওয়ার্ড") + '</label><input class="in" id="adPw" type="password" autocomplete="current-password">' +
         '<button class="btn block" style="margin-top:12px" data-a="adminLogin">' + L("Log in", "লগইন") + "</button></div>"
     };
   }
-  const p = P(), cur = SECTORS().find(x => x.exam === p.exam && (x.exam === "ADM" ? x.target === p.target : x.group === p.group));
+  const p = P(), cur = SECTORS().find(x => x.exam === p.exam && (TGT(x.exam) ? x.target === p.target : x.group === p.group));
   const counts = id => { let b = 0, a = 0; BANK.forEach(q => { if (q.s === id) b++; }); S.ai.forEach(q => { if (q.s === id) a++; }); return [b, a]; };
   const html =
     '<div class="card"><div class="small mute">' + L("Now viewing as", "এখন দেখছ") + '</div><b style="font-size:20px">' + esc(cur ? cur.label : examLabel()) + "</b>" +
     (S.admin.real ? '<button class="btn line block" style="margin-top:10px" data-a="adminRestore">↩ ' + L("Back to my own profile", "নিজের প্রোফাইলে ফেরো") + "</button>" : "") + "</div>" +
     '<div class="sec">' + L("Switch sector (one tap)", "সেক্টর বদলাও (এক চাপে)") + "</div>" +
-    ["SSC", "HSC", "ADM"].map(ex => '<div class="small mute" style="margin:10px 2px 6px">' + (bn() ? C.EXAMS[ex].bn : C.EXAMS[ex].en) + '</div><div class="chips">' +
-      SECTORS().map((x, i) => [x, i]).filter(([x]) => x.exam === ex).map(([x, i]) => '<button class="chip ' + (cur === x || (cur && cur.label === x.label) ? "on" : "") + '" data-a="adminSwitch" data-i="' + i + '">' + esc(ex === "ADM" ? x.label : (bn() ? C.GROUPS[x.group].bn : C.GROUPS[x.group].en)) + "</button>").join("") + "</div>").join("") +
+    ["SSC", "HSC", "ADM", "JOB"].map(ex => '<div class="small mute" style="margin:10px 2px 6px">' + (bn() ? C.EXAMS[ex].bn : C.EXAMS[ex].en) + '</div><div class="chips">' +
+      SECTORS().map((x, i) => [x, i]).filter(([x]) => x.exam === ex).map(([x, i]) => '<button class="chip ' + (cur === x || (cur && cur.label === x.label) ? "on" : "") + '" data-a="adminSwitch" data-i="' + i + '">' + esc(TGT(ex) ? x.label : (bn() ? C.GROUPS[x.group].bn : C.GROUPS[x.group].en)) + "</button>").join("") + "</div>").join("") +
     '<div class="sec">' + L("Content report — current sector", "কনটেন্ট রিপোর্ট — বর্তমান সেক্টর") + '</div><div class="card"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr><th style="text-align:start;padding:6px 0">' + L("Subject", "বিষয়") + '</th><th style="text-align:end">' + L("Built-in", "বিল্ট-ইন") + '</th><th style="text-align:end">AI</th><th style="text-align:end">' + L("Chapters", "অধ্যায়") + "</th></tr></thead><tbody>" +
     mySubs().map(id => { const [b, a] = counts(id); return '<tr style="border-top:1px solid var(--line)"><td style="padding:7px 0">' + esc(sn(id)) + '</td><td style="text-align:end">' + N(b) + '</td><td style="text-align:end">' + N(a) + '</td><td style="text-align:end">' + N(SUB[id].ch.length) + "</td></tr>"; }).join("") +
     '</tbody></table><p class="tiny mute" style="margin:8px 0 0">' + L("Total in app: ", "অ্যাপে মোট: ") + N(BANK.length) + " " + L("built-in", "বিল্ট-ইন") + " + " + N(S.ai.length) + " AI</p></div>" +
@@ -1274,10 +1337,11 @@ VIEWS.settings = function () {
   const st = S.settings, p = P();
   const aiCount = S.ai.length;
   const html =
-    '<div class="card"><div class="row"><div class="grow"><b>' + esc(p.name || L("Student", "শিক্ষার্থী")) + '</b><div class="small mute">' + esc(examLabel()) + (p.board && p.exam !== "ADM" ? " · " + esc(p.board) : "") + " · " + (p.version === "en" ? "English Version" : "বাংলা ভার্সন") + '</div></div><button class="btn ghost" data-a="editProfile">' + L("Edit", "সম্পাদনা") + "</button></div></div>" +
+    '<div class="card"><div class="row"><div class="grow"><b>' + esc(p.name || L("Student", "শিক্ষার্থী")) + '</b><div class="small mute">' + esc(examLabel()) + (p.board && !TGT(p.exam) ? " · " + esc(p.board) : "") + " · " + (p.version === "en" ? "English Version" : "বাংলা ভার্সন") + '</div></div><button class="btn ghost" data-a="editProfile">' + L("Edit", "সম্পাদনা") + "</button></div></div>" +
     '<div class="card"><h2>' + L("Preferences", "পছন্দ") + "</h2>" +
     '<label class="f">' + L("App language", "অ্যাপের ভাষা") + '</label><div class="chips"><button class="chip ' + (!bn() ? "on" : "") + '" data-a="setS" data-k="lang" data-val="en">English</button><button class="chip ' + (bn() ? "on" : "") + '" data-a="setS" data-k="lang" data-val="bn">বাংলা</button></div>' +
     '<label class="f">' + L("Theme", "থিম") + '</label><div class="chips">' + [["system", L("Auto", "স্বয়ংক্রিয়")], ["light", L("Light", "লাইট")], ["dark", L("Dark", "ডার্ক")]].map(x => '<button class="chip ' + (st.theme === x[0] ? "on" : "") + '" data-a="setS" data-k="theme" data-val="' + x[0] + '">' + x[1] + "</button>").join("") + "</div>" +
+    '<label class="f">' + L("App colour", "অ্যাপের রং") + '</label><div class="chips">' + [["green", L("Green", "সবুজ"), "#0b5d45"], ["blue", L("Blue", "নীল"), "#1a5fd0"], ["purple", L("Purple", "বেগুনি"), "#5b34a8"]].map(x => '<button class="chip ' + ((st.color || "green") === x[0] ? "on" : "") + '" data-a="setS" data-k="color" data-val="' + x[0] + '"><span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:' + x[2] + ';margin-inline-end:6px;vertical-align:-1px;border:1.5px solid #fff"></span>' + x[1] + "</button>").join("") + "</div>" +
     '<label class="f" for="sGoal">' + L("Daily goal (questions)", "দৈনিক লক্ষ্য (প্রশ্ন)") + '</label><select class="in" id="sGoal" data-ch="goal">' + [10, 20, 30, 50, 75, 100].map(x => "<option " + (x === st.goal ? "selected" : "") + ' value="' + x + '">' + N(x) + "</option>").join("") + "</select>" +
     '<label class="f" for="sDate">' + L("Exam start date", "পরীক্ষা শুরুর তারিখ") + '</label><input class="in" type="date" id="sDate" data-ch="examDate" value="' + esc(examDate()) + '">' +
     '<p class="tiny mute" style="margin:6px 0 0">' + L("Prefilled with the announced 2027 start date — change it if the board reschedules.", "২০২৭ সালের ঘোষিত শুরুর তারিখ দেওয়া আছে — বোর্ড পরিবর্তন করলে বদলে নাও।") + "</p></div>" +
@@ -1292,7 +1356,7 @@ VIEWS.settings = function () {
     '<p class="tiny mute" style="margin:0 0 12px">' + L("The backup file keeps your profile, progress, bookmarks, chats and AI keys — keep it private. Use it if you ever reinstall the app or change phones.", "ব্যাকআপ ফাইলে প্রোফাইল, অগ্রগতি, বুকমার্ক, চ্যাট ও AI কী থাকে — গোপন রাখো। অ্যাপ আবার ইনস্টল বা ফোন বদলালে এটি ব্যবহার করো।") + "</p>" +
     '<div class="grid2"><button class="btn line" data-a="clearAI" ' + (aiCount ? "" : "disabled") + ">" + L("Delete AI questions", "AI প্রশ্ন মুছো") + '</button><button class="btn line" style="color:var(--red)" data-a="resetAll">' + L("Reset everything", "সব রিসেট") + "</button></div></div>" +
     '<button class="btn line block" style="margin-bottom:12px" data-a="go" data-v="admin">🔐 ' + (isAdmin() ? L("Admin panel", "অ্যাডমিন প্যানেল") : L("Admin login", "অ্যাডমিন লগইন")) + "</button>" +
-    '<p class="tiny mute" style="text-align:center">Prostuti v1.8 · ' + L("Built-in questions follow the NCTB syllabus; AI questions may occasionally contain mistakes — check with your textbook.", "বিল্ট-ইন প্রশ্ন NCTB সিলেবাস অনুযায়ী; AI প্রশ্নে মাঝে মাঝে ভুল থাকতে পারে — পাঠ্যবই মিলিয়ে নাও।") + "</p>";
+    '<p class="tiny mute" style="text-align:center">Prostuti v1.9 · ' + L("Built-in questions follow the NCTB syllabus; AI questions may occasionally contain mistakes — check with your textbook.", "বিল্ট-ইন প্রশ্ন NCTB সিলেবাস অনুযায়ী; AI প্রশ্নে মাঝে মাঝে ভুল থাকতে পারে — পাঠ্যবই মিলিয়ে নাও।") + "</p>";
   return {
     title: L("Settings", "সেটিংস"), html, nav: false,
     after: () => document.querySelectorAll("[data-ch]").forEach(el => el.addEventListener("change", () => { S.settings[el.dataset.ch] = el.dataset.ch === "goal" ? Number(el.value) : el.value; save(); toast(L("Saved", "সংরক্ষিত")); }))
