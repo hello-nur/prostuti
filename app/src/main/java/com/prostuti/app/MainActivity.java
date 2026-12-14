@@ -15,6 +15,7 @@ import android.os.Bundle;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.util.Base64;
+import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -52,6 +53,7 @@ public class MainActivity extends Activity {
     private WebView printView;          // kept alive while Android prints it
     private String pendingSave;         // backup text waiting for the user to pick a file
     private FrameLayout root;
+    private View statusView;
     private final ExecutorService pool = Executors.newFixedThreadPool(3);
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
@@ -69,6 +71,10 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(pageColor);
         root.addView(web, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        statusView = new View(this);
+        statusView.setBackgroundColor(pageColor);
+        root.addView(statusView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, 0, Gravity.TOP));
         setContentView(root);
 
         setupEdgeToEdge(night);
@@ -135,9 +141,40 @@ public class MainActivity extends Activity {
                 r = insets.getSystemWindowInsetRight();
                 b = insets.getSystemWindowInsetBottom();
             }
-            v.setPadding(l, t, r, b);
+            v.setPadding(l, 0, r, b);
+            FrameLayout.LayoutParams sp = (FrameLayout.LayoutParams) statusView.getLayoutParams();
+            FrameLayout.LayoutParams wp = (FrameLayout.LayoutParams) web.getLayoutParams();
+            if (sp.height != t || wp.topMargin != t) {
+                sp.height = t;
+                wp.topMargin = t;
+                statusView.setLayoutParams(sp);
+                web.setLayoutParams(wp);
+            }
             return insets;
         });
+    }
+
+    /** Status bar strip coloured by the page (matches the app bar). */
+    @SuppressWarnings("deprecation")
+    private void applyStatusBar(String color, boolean darkIcons) {
+        try {
+            statusView.setBackgroundColor(Color.parseColor(color));
+        } catch (IllegalArgumentException ignored) {
+            return;
+        }
+        Window w = getWindow();
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = w.getInsetsController();
+            if (c != null) {
+                c.setSystemBarsAppearance(darkIcons ? WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS : 0,
+                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+            }
+        } else if (Build.VERSION.SDK_INT >= 23) {
+            View d = w.getDecorView();
+            int f = d.getSystemUiVisibility();
+            f = darkIcons ? (f | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR) : (f & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+            d.setSystemUiVisibility(f);
+        }
     }
 
     private void openExternal(String url) {
@@ -273,6 +310,11 @@ public class MainActivity extends Activity {
                 } catch (ActivityNotFoundException ignored) {
                 }
             });
+        }
+
+        @JavascriptInterface
+        public void setStatusBar(final String color, final boolean darkIcons) {
+            runOnUiThread(() -> applyStatusBar(color, darkIcons));
         }
 
         @JavascriptInterface

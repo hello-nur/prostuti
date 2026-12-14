@@ -1,4 +1,4 @@
-/* Prostuti — syllabus catalog (SSC / HSC / Admission) */
+/* Prostuti — syllabus catalog (SSC / HSC / Admission / Jobs) */
 window.CATALOG = (function () {
   const S = {};
   function sub(id, en, bn, icon, ch) { S[id] = { id, en, bn, icon, ch }; }
@@ -154,6 +154,50 @@ window.CATALOG = (function () {
     "World Geography", "International Organizations", "World History", "Science & Technology", "Sports & Events"
   ]);
 
+  /* ---------- Job sector (BCS, bank, primary, NTRCA, other government jobs) ---------- */
+  sub("job_ban", "Bangla Language & Literature", "বাংলা ভাষা ও সাহিত্য", "অ", [
+    "ধ্বনি, বর্ণ ও উচ্চারণ", "শব্দ ও পদ", "সন্ধি", "সমাস", "কারক ও বিভক্তি", "প্রকৃতি ও প্রত্যয়",
+    "বানান ও শুদ্ধ প্রয়োগ", "বাগধারা ও প্রবাদ", "সমার্থক ও বিপরীত শব্দ", "এক কথায় প্রকাশ ও পারিভাষিক শব্দ",
+    "প্রাচীন ও মধ্যযুগের সাহিত্য", "আধুনিক যুগ: কবি ও লেখক", "রবীন্দ্রনাথ ও নজরুল", "মুক্তিযুদ্ধভিত্তিক সাহিত্য", "পত্রপত্রিকা ও ছদ্মনাম"
+  ]);
+  sub("job_eng", "English Language & Literature", "ইংরেজি ভাষা ও সাহিত্য", "Aa", [
+    "Parts of Speech", "Tense & Verb Forms", "Subject–Verb Agreement", "Voice & Narration", "Prepositions & Phrasal Verbs",
+    "Idioms & Phrases", "Synonyms & Antonyms", "Spelling & Correct Sentences", "One-word Substitution",
+    "Literature: Ages & Movements", "Literature: Authors & Works", "Literary Terms"
+  ]);
+  sub("job_bd", "Bangladesh Affairs", "বাংলাদেশ বিষয়াবলি", "🇧🇩", [
+    "প্রাচীন ও মধ্যযুগের বাংলা", "ব্রিটিশ শাসন ও স্বাধিকার আন্দোলন", "ভাষা আন্দোলন", "মহান মুক্তিযুদ্ধ ১৯৭১",
+    "সংবিধান", "সরকার, সংসদ ও শাসনব্যবস্থা", "অর্থনীতি ও বাজেট", "ভূগোল ও প্রাকৃতিক সম্পদ", "কৃষি ও শিল্প",
+    "সংস্কৃতি ও ঐতিহ্য", "জাতীয় বিষয়াবলি ও প্রথম", "উন্নয়ন প্রকল্প ও সমসাময়িক"
+  ]);
+  sub("job_int", "International Affairs", "আন্তর্জাতিক বিষয়াবলি", "🌐", [
+    "বিশ্ব ভূগোল ও রাষ্ট্রসমূহ", "জাতিসংঘ ও আন্তর্জাতিক সংস্থা", "আঞ্চলিক সংস্থা", "বিশ্ব ইতিহাস ও যুদ্ধ",
+    "আন্তর্জাতিক চুক্তি ও সম্মেলন", "বিশ্ব অর্থনীতি ও বাণিজ্য", "পুরস্কার ও সম্মাননা", "খেলাধুলা", "সমসাময়িক আন্তর্জাতিক ঘটনা"
+  ]);
+  sub("job_geo", "Geography, Environment & Disaster Management", "ভূগোল, পরিবেশ ও দুর্যোগ ব্যবস্থাপনা", "🗺", [
+    "ভূগোলের মৌলিক ধারণা", "পৃথিবী ও সৌরজগৎ", "বায়ুমণ্ডল ও জলবায়ু", "বাংলাদেশের ভূপ্রকৃতি ও নদনদী",
+    "পরিবেশ ও দূষণ", "দুর্যোগ ও দুর্যোগ ব্যবস্থাপনা", "জলবায়ু পরিবর্তন"
+  ]);
+  sub("job_sci", "General Science", "সাধারণ বিজ্ঞান", "🔬", [
+    "পদার্থ ও শক্তি", "আলো ও শব্দ", "তাপ, চুম্বক ও বিদ্যুৎ", "পদার্থের গঠন ও রাসায়নিক বিক্রিয়া", "অম্ল, ক্ষার ও লবণ",
+    "কোষ ও জীবজগৎ", "মানবদেহ", "খাদ্য, পুষ্টি ও ভিটামিন", "রোগ ও স্বাস্থ্য", "আধুনিক বিজ্ঞান ও প্রযুক্তি"
+  ]);
+  sub("job_ict", "Computer & Information Technology", "কম্পিউটার ও তথ্যপ্রযুক্তি", "💻", [
+    "কম্পিউটারের ইতিহাস ও প্রকারভেদ", "হার্ডওয়্যার ও মেমোরি", "সফটওয়্যার ও অপারেটিং সিস্টেম", "সংখ্যা পদ্ধতি ও লজিক গেট",
+    "ডেটাবেজ", "নেটওয়ার্ক ও ইন্টারনেট", "প্রোগ্রামিং", "সাইবার নিরাপত্তা", "আধুনিক প্রযুক্তি (AI, ক্লাউড)"
+  ]);
+  sub("job_math", "Mathematical Reasoning", "গাণিতিক যুক্তি", "π", [
+    "শতকরা", "লাভ-ক্ষতি", "সুদকষা", "অনুপাত ও সমানুপাত", "গড়", "সময় ও কাজ, নল ও চৌবাচ্চা",
+    "বীজগণিতের সূত্র ও উৎপাদক", "সমীকরণ", "সূচক ও লগারিদম", "জ্যামিতি", "পরিমিতি", "সেট", "বিন্যাস, সমাবেশ ও সম্ভাবনা", "ধারা"
+  ]);
+  sub("job_mental", "Mental Ability", "মানসিক দক্ষতা", "🧠", [
+    "ভাষাগত যৌক্তিক বিচার", "সংখ্যাগত ক্ষমতা", "সিরিজ ও প্যাটার্ন", "রক্তের সম্পর্ক", "দিক ও অবস্থান",
+    "ঘড়ি ও ক্যালেন্ডার", "যান্ত্রিক দক্ষতা", "স্থানাঙ্ক সম্পর্ক", "সমস্যা সমাধান"
+  ]);
+  sub("job_ethics", "Ethics, Values & Good Governance", "নৈতিকতা, মূল্যবোধ ও সুশাসন", "⚖", [
+    "নৈতিকতা", "মূল্যবোধ", "সুশাসন", "শুদ্ধাচার ও জাতীয় শুদ্ধাচার কৌশল", "দুর্নীতি দমন", "তথ্য অধিকার", "মানবাধিকার"
+  ]);
+
   /* ---------- Exam → group → subjects ---------- */
   const EXAMS = {
     SSC: {
@@ -184,6 +228,16 @@ window.CATALOG = (function () {
         gst_arts: { en: "GST Cluster – Humanities", bn: "গুচ্ছ – মানবিক", subs: ["ban", "eng", "gk_bd", "gk_int"], neg: 0.25 },
         gst_bus: { en: "GST Cluster – Business", bn: "গুচ্ছ – ব্যবসায়", subs: ["hsc_acc", "hsc_bom", "hsc_fin", "ban", "eng"], neg: 0.25 }
       }
+    },
+    JOB: {
+      en: "Jobs", bn: "চাকরি",
+      targets: {
+        bcs: { en: "BCS Preliminary", bn: "বিসিএস প্রিলিমিনারি", subs: ["job_ban", "job_eng", "job_bd", "job_int", "job_geo", "job_sci", "job_ict", "job_math", "job_mental", "job_ethics"], neg: 0.5 },
+        bank: { en: "Bank Jobs", bn: "ব্যাংক জব", subs: ["job_eng", "job_math", "job_ban", "job_bd", "job_int", "job_ict", "job_mental"], neg: 0.25 },
+        primary: { en: "Primary Assistant Teacher", bn: "প্রাথমিক সহকারী শিক্ষক", subs: ["job_ban", "job_eng", "job_math", "job_bd", "job_int"], neg: 0 },
+        ntrca: { en: "NTRCA Teacher Registration", bn: "শিক্ষক নিবন্ধন (NTRCA)", subs: ["job_ban", "job_eng", "job_math", "job_bd", "job_int", "job_ethics"], neg: 0 },
+        govt: { en: "Other Government Jobs", bn: "অন্যান্য সরকারি চাকরি", subs: ["job_ban", "job_eng", "job_math", "job_bd", "job_int", "job_sci", "job_ict", "job_mental"], neg: 0 }
+      }
     }
   };
 
@@ -196,7 +250,7 @@ window.CATALOG = (function () {
   const BOARDS = ["Dhaka", "Rajshahi", "Cumilla", "Jashore", "Chattogram", "Barishal", "Sylhet", "Dinajpur", "Mymensingh", "Madrasah", "Technical"];
 
   /* Announced start dates (editable by the student in Settings). */
-  const DEFAULT_DATES = { SSC: "2027-03-14", HSC: "2027-06-06", ADM: "" };
+  const DEFAULT_DATES = { SSC: "2027-03-14", HSC: "2027-06-06", ADM: "", JOB: "" };
 
   return { SUBJECTS: S, EXAMS, GROUPS, BOARDS, DEFAULT_DATES };
 })();
