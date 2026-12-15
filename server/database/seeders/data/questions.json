@@ -5666,5 +5666,1162 @@
   ],
   "correct": 2,
   "explanation": "Japanese yen."
+ },
+ {
+  "subject": "job_ban",
+  "chapter": 10,
+  "stem": "চর্যাপদ আবিষ্কার করেন কে?",
+  "options": [
+   "হরপ্রসাদ শাস্ত্রী",
+   "মুহম্মদ শহীদুল্লাহ",
+   "সুনীতিকুমার চট্টোপাধ্যায়",
+   "দীনেশচন্দ্র সেন"
+  ],
+  "correct": 0,
+  "explanation": "১৯০৭ সালে নেপালের রাজদরবার গ্রন্থাগার থেকে হরপ্রসাদ শাস্ত্রী চর্যাপদ আবিষ্কার করেন।"
+ },
+ {
+  "subject": "job_ban",
+  "chapter": 10,
+  "stem": "'শ্রীকৃষ্ণকীর্তন' কাব্যের রচয়িতা কে?",
+  "options": [
+   "বিদ্যাপতি",
+   "বড়ু চণ্ডীদাস",
+   "কৃত্তিবাস",
+   "জ্ঞানদাস"
+  ],
+  "correct": 1,
+  "explanation": "বড়ু চণ্ডীদাস; ১৯০৯ সালে বসন্তরঞ্জন রায় বিদ্বদ্বল্লভ এটি আবিষ্কার করেন।"
+ },
+ {
+  "subject": "job_ban",
+  "chapter": 11,
+  "stem": "মাইকেল মধুসূদন দত্তের 'মেঘনাদবধ কাব্য' কোন ছন্দে রচিত?",
+  "options": [
+   "মাত্রাবৃত্ত",
+   "স্বরবৃত্ত",
+   "অমিত্রাক্ষর",
+   "পয়ার"
+  ],
+  "correct": 2,
+  "explanation": "বাংলা সাহিত্যে অমিত্রাক্ষর ছন্দের প্রবর্তক মধুসূদন; মেঘনাদবধ কাব্য এই ছন্দে রচিত।"
+ },
+ {
+  "subject": "job_ban",
+  "chapter": 12,
+  "stem": "রবীন্দ্রনাথ ঠাকুর কোন সালে সাহিত্যে নোবেল পুরস্কার পান?",
+  "options": [
+   "১৯০৫",
+   "১৯১৩",
+   "১৯২১",
+   "১৯৪১"
+  ],
+  "correct": 1,
+  "explanation": "১৯১৩ সালে 'গীতাঞ্জলি' (Song Offerings)-এর জন্য।"
+ },
+ {
+  "subject": "job_ban",
+  "chapter": 14,
+  "stem": "'ধূমকেতু' পত্রিকার সম্পাদক কে ছিলেন?",
+  "options": [
+   "প্রমথ চৌধুরী",
+   "কাজী নজরুল ইসলাম",
+   "মোহাম্মদ আকরম খাঁ",
+   "মোহাম্মদ নাসিরউদ্দীন"
+  ],
+  "correct": 1,
+  "explanation": "১৯২২ সালে কাজী নজরুল ইসলাম অর্ধসাপ্তাহিক 'ধূমকেতু' প্রকাশ করেন।"
+ },
+ {
+  "subject": "job_ban",
+  "chapter": 14,
+  "stem": "'বনফুল' কার ছদ্মনাম?",
+  "options": [
+   "বলাইচাঁদ মুখোপাধ্যায়",
+   "প্রমথ চৌধুরী",
+   "প্যারীচাঁদ মিত্র",
+   "কালীপ্রসন্ন সিংহ"
+  ],
+  "correct": 0,
+  "explanation": "বলাইচাঁদ মুখোপাধ্যায়ের ছদ্মনাম বনফুল।"
+ },
+ {
+  "subject": "job_ban",
+  "chapter": 13,
+  "stem": "মুক্তিযুদ্ধভিত্তিক উপন্যাস 'জাহান্নাম হইতে বিদায়'-এর লেখক কে?",
+  "options": [
+   "আনোয়ার পাশা",
+   "সেলিনা হোসেন",
+   "শওকত ওসমান",
+   "হুমায়ূন আহমেদ"
+  ],
+  "correct": 2,
+  "explanation": "শওকত ওসমান। (আনোয়ার পাশার উপন্যাস 'রাইফেল রোটি আওরাত'।)"
+ },
+ {
+  "subject": "job_ban",
+  "chapter": 2,
+  "stem": "'বিদ্যালয়' শব্দের সন্ধিবিচ্ছেদ কোনটি?",
+  "options": [
+   "বিদ্যা + লয়",
+   "বিদ্যা + আলয়",
+   "বিদ + আলয়",
+   "বিদ্য + আলয়"
+  ],
+  "correct": 1,
+  "explanation": "আ + আ = আ; বিদ্যা + আলয় = বিদ্যালয় (স্বরসন্ধি)।"
+ },
+ {
+  "subject": "job_ban",
+  "chapter": 3,
+  "stem": "'নীলপদ্ম' কোন সমাস?",
+  "options": [
+   "দ্বন্দ্ব",
+   "বহুব্রীহি",
+   "কর্মধারয়",
+   "তৎপুরুষ"
+  ],
+  "correct": 2,
+  "explanation": "নীল যে পদ্ম = নীলপদ্ম; বিশেষণ ও বিশেষ্যের সমাস, তাই কর্মধারয়।"
+ },
+ {
+  "subject": "job_ban",
+  "chapter": 7,
+  "stem": "'অকালকুষ্মাণ্ড' বাগধারার অর্থ কী?",
+  "options": [
+   "অপদার্থ",
+   "অসময়ে ফল",
+   "অতি চালাক",
+   "ধনী ব্যক্তি"
+  ],
+  "correct": 0,
+  "explanation": "অকালকুষ্মাণ্ড মানে অপদার্থ বা অকেজো লোক।"
+ },
+ {
+  "subject": "job_ban",
+  "chapter": 6,
+  "stem": "কোন বানানটি শুদ্ধ?",
+  "options": [
+   "মুমুর্ষু",
+   "মুমূর্ষু",
+   "মূমুর্ষু",
+   "মুমূর্শু"
+  ],
+  "correct": 1,
+  "explanation": "শুদ্ধ বানান: মুমূর্ষু (মৃতপ্রায়)।"
+ },
+ {
+  "subject": "job_ban",
+  "chapter": 9,
+  "stem": "'যে নারী সূর্য দেখে না' — এক কথায় কী?",
+  "options": [
+   "অনসূয়া",
+   "অসূর্যম্পশ্যা",
+   "অন্তঃপুরিকা",
+   "পতিব্রতা"
+  ],
+  "correct": 1,
+  "explanation": "অসূর্যম্পশ্যা।"
+ },
+ {
+  "subject": "job_eng",
+  "chapter": 10,
+  "stem": "Who wrote 'Hamlet'?",
+  "options": [
+   "Christopher Marlowe",
+   "Ben Jonson",
+   "William Shakespeare",
+   "John Milton"
+  ],
+  "correct": 2,
+  "explanation": "Hamlet is a tragedy by William Shakespeare."
+ },
+ {
+  "subject": "job_eng",
+  "chapter": 10,
+  "stem": "'Paradise Lost' was written by —",
+  "options": [
+   "John Milton",
+   "John Donne",
+   "Alexander Pope",
+   "William Blake"
+  ],
+  "correct": 0,
+  "explanation": "John Milton's epic poem, first published in 1667."
+ },
+ {
+  "subject": "job_eng",
+  "chapter": 10,
+  "stem": "Who is called the 'Father of English Poetry'?",
+  "options": [
+   "William Wordsworth",
+   "Geoffrey Chaucer",
+   "Edmund Spenser",
+   "William Shakespeare"
+  ],
+  "correct": 1,
+  "explanation": "Geoffrey Chaucer, author of The Canterbury Tales."
+ },
+ {
+  "subject": "job_eng",
+  "chapter": 9,
+  "stem": "The Romantic Age in English literature is usually dated from the publication of —",
+  "options": [
+   "Lyrical Ballads (1798)",
+   "Paradise Lost (1667)",
+   "The Waste Land (1922)",
+   "Hamlet (1603)"
+  ],
+  "correct": 0,
+  "explanation": "Lyrical Ballads by Wordsworth and Coleridge, 1798."
+ },
+ {
+  "subject": "job_eng",
+  "chapter": 11,
+  "stem": "A sonnet has how many lines?",
+  "options": [
+   "12",
+   "14",
+   "16",
+   "10"
+  ],
+  "correct": 1,
+  "explanation": "A sonnet has 14 lines."
+ },
+ {
+  "subject": "job_eng",
+  "chapter": 7,
+  "stem": "Which spelling is correct?",
+  "options": [
+   "Acommodate",
+   "Accomodate",
+   "Accommodate",
+   "Acomodate"
+  ],
+  "correct": 2,
+  "explanation": "Accommodate — double c and double m."
+ },
+ {
+  "subject": "job_eng",
+  "chapter": 6,
+  "stem": "The synonym of 'Candid' is —",
+  "options": [
+   "Frank",
+   "Clever",
+   "Shy",
+   "Rude"
+  ],
+  "correct": 0,
+  "explanation": "Candid means frank and honest."
+ },
+ {
+  "subject": "job_eng",
+  "chapter": 5,
+  "stem": "The idiom 'a piece of cake' means —",
+  "options": [
+   "Something sweet",
+   "Something very easy",
+   "A small share",
+   "A celebration"
+  ],
+  "correct": 1,
+  "explanation": "Something very easy to do."
+ },
+ {
+  "subject": "job_eng",
+  "chapter": 8,
+  "stem": "'One who knows everything' is —",
+  "options": [
+   "Omnipotent",
+   "Omnipresent",
+   "Omniscient",
+   "Omnivorous"
+  ],
+  "correct": 2,
+  "explanation": "Omniscient = all-knowing; omnipotent = all-powerful; omnipresent = present everywhere."
+ },
+ {
+  "subject": "job_eng",
+  "chapter": 2,
+  "stem": "Neither the teacher nor the students ___ present.",
+  "options": [
+   "was",
+   "were",
+   "is",
+   "has been"
+  ],
+  "correct": 1,
+  "explanation": "With neither…nor, the verb agrees with the nearer subject (students → were)."
+ },
+ {
+  "subject": "job_eng",
+  "chapter": 3,
+  "stem": "The passive form of 'He wrote a letter.' is —",
+  "options": [
+   "A letter is written by him.",
+   "A letter was written by him.",
+   "A letter had written by him.",
+   "A letter was wrote by him."
+  ],
+  "correct": 1,
+  "explanation": "Past simple active → was/were + past participle."
+ },
+ {
+  "subject": "job_eng",
+  "chapter": 4,
+  "stem": "He is good ___ mathematics.",
+  "options": [
+   "in",
+   "on",
+   "at",
+   "for"
+  ],
+  "correct": 2,
+  "explanation": "'Good at' a subject or skill."
+ },
+ {
+  "subject": "job_bd",
+  "chapter": 4,
+  "stem": "বাংলাদেশের সংবিধান কবে থেকে কার্যকর হয়?",
+  "options": [
+   "৪ নভেম্বর ১৯৭২",
+   "১৬ ডিসেম্বর ১৯৭২",
+   "২৬ মার্চ ১৯৭২",
+   "১০ এপ্রিল ১৯৭২"
+  ],
+  "correct": 1,
+  "explanation": "গণপরিষদে গৃহীত হয় ৪ নভেম্বর ১৯৭২, কার্যকর হয় ১৬ ডিসেম্বর ১৯৭২।"
+ },
+ {
+  "subject": "job_bd",
+  "chapter": 4,
+  "stem": "বাংলাদেশের সংবিধানে মোট কয়টি অনুচ্ছেদ আছে?",
+  "options": [
+   "১৪৩",
+   "১৫৩",
+   "১৬৩",
+   "১৫০"
+  ],
+  "correct": 1,
+  "explanation": "১৫৩টি অনুচ্ছেদ।"
+ },
+ {
+  "subject": "job_bd",
+  "chapter": 2,
+  "stem": "ইউনেস্কো কবে ২১ ফেব্রুয়ারিকে আন্তর্জাতিক মাতৃভাষা দিবস ঘোষণা করে?",
+  "options": [
+   "১৭ নভেম্বর ১৯৯৯",
+   "২১ ফেব্রুয়ারি ২০০০",
+   "১৬ ডিসেম্বর ১৯৯৮",
+   "১০ ডিসেম্বর ১৯৯৯"
+  ],
+  "correct": 0,
+  "explanation": "১৭ নভেম্বর ১৯৯৯; ২০০০ সাল থেকে দিবসটি বিশ্বব্যাপী পালিত হয়।"
+ },
+ {
+  "subject": "job_bd",
+  "chapter": 3,
+  "stem": "মুক্তিযুদ্ধের সময় বাংলাদেশকে কয়টি সেক্টরে ভাগ করা হয়েছিল?",
+  "options": [
+   "৯টি",
+   "১০টি",
+   "১১টি",
+   "১২টি"
+  ],
+  "correct": 2,
+  "explanation": "১১টি সেক্টর।"
+ },
+ {
+  "subject": "job_bd",
+  "chapter": 3,
+  "stem": "মুজিবনগর সরকার কবে শপথ গ্রহণ করে?",
+  "options": [
+   "১০ এপ্রিল ১৯৭১",
+   "১৭ এপ্রিল ১৯৭১",
+   "২৬ মার্চ ১৯৭১",
+   "৭ মার্চ ১৯৭১"
+  ],
+  "correct": 1,
+  "explanation": "সরকার গঠিত হয় ১০ এপ্রিল, মেহেরপুরের বৈদ্যনাথতলায় শপথ গ্রহণ ১৭ এপ্রিল ১৯৭১।"
+ },
+ {
+  "subject": "job_bd",
+  "chapter": 3,
+  "stem": "১৬ ডিসেম্বর ১৯৭১ পাকিস্তানি বাহিনী কোথায় আত্মসমর্পণ করে?",
+  "options": [
+   "রেসকোর্স ময়দান",
+   "পল্টন ময়দান",
+   "ঢাকা সেনানিবাস",
+   "বঙ্গভবন"
+  ],
+  "correct": 0,
+  "explanation": "রেসকোর্স ময়দান, বর্তমান সোহরাওয়ার্দী উদ্যান।"
+ },
+ {
+  "subject": "job_bd",
+  "chapter": 1,
+  "stem": "পলাশীর যুদ্ধ সংঘটিত হয় কোন সালে?",
+  "options": [
+   "১৭৫৭",
+   "১৭৬৪",
+   "১৭৯৩",
+   "১৮৫৭"
+  ],
+  "correct": 0,
+  "explanation": "২৩ জুন ১৭৫৭।"
+ },
+ {
+  "subject": "job_bd",
+  "chapter": 1,
+  "stem": "বঙ্গভঙ্গ কার্যকর হয় কোন সালে?",
+  "options": [
+   "১৮৫৭",
+   "১৯০৫",
+   "১৯১১",
+   "১৯৪৭"
+  ],
+  "correct": 1,
+  "explanation": "লর্ড কার্জনের সময় ১৯০৫ সালে; ১৯১১ সালে বঙ্গভঙ্গ রদ হয়।"
+ },
+ {
+  "subject": "job_bd",
+  "chapter": 1,
+  "stem": "ঐতিহাসিক ছয় দফা কর্মসূচি ঘোষণা করা হয় কোন সালে?",
+  "options": [
+   "১৯৫২",
+   "১৯৬২",
+   "১৯৬৬",
+   "১৯৬৯"
+  ],
+  "correct": 2,
+  "explanation": "১৯৬৬ সালে লাহোরে।"
+ },
+ {
+  "subject": "job_bd",
+  "chapter": 7,
+  "stem": "বাংলাদেশের একমাত্র প্রবাল দ্বীপ কোনটি?",
+  "options": [
+   "মহেশখালী",
+   "সেন্টমার্টিন",
+   "ভোলা",
+   "নিঝুম দ্বীপ"
+  ],
+  "correct": 1,
+  "explanation": "সেন্টমার্টিন (নারিকেল জিঞ্জিরা)।"
+ },
+ {
+  "subject": "job_bd",
+  "chapter": 7,
+  "stem": "সুন্দরবন কোন সালে ইউনেস্কো বিশ্ব ঐতিহ্যবাহী স্থান হিসেবে স্বীকৃতি পায়?",
+  "options": [
+   "১৯৮৫",
+   "১৯৯৭",
+   "২০০১",
+   "২০১০"
+  ],
+  "correct": 1,
+  "explanation": "১৯৯৭ সালে।"
+ },
+ {
+  "subject": "job_bd",
+  "chapter": 0,
+  "stem": "পাহাড়পুর বৌদ্ধবিহার (সোমপুর মহাবিহার) কোন জেলায় অবস্থিত?",
+  "options": [
+   "বগুড়া",
+   "কুমিল্লা",
+   "নওগাঁ",
+   "দিনাজপুর"
+  ],
+  "correct": 2,
+  "explanation": "নওগাঁ জেলায়; পাল রাজা ধর্মপাল এটি নির্মাণ করেন।"
+ },
+ {
+  "subject": "job_bd",
+  "chapter": 11,
+  "stem": "রূপপুর পারমাণবিক বিদ্যুৎকেন্দ্র কোন জেলায়?",
+  "options": [
+   "কুষ্টিয়া",
+   "পাবনা",
+   "রাজশাহী",
+   "সিরাজগঞ্জ"
+  ],
+  "correct": 1,
+  "explanation": "পাবনা জেলার ঈশ্বরদীতে।"
+ },
+ {
+  "subject": "job_bd",
+  "chapter": 11,
+  "stem": "পদ্মা সেতুর দৈর্ঘ্য কত?",
+  "options": [
+   "৪.৮ কিমি",
+   "৫.৫ কিমি",
+   "৬.১৫ কিমি",
+   "৭.২ কিমি"
+  ],
+  "correct": 2,
+  "explanation": "৬.১৫ কিলোমিটার; উদ্বোধন ২৫ জুন ২০২২।"
+ },
+ {
+  "subject": "job_int",
+  "chapter": 1,
+  "stem": "জাতিসংঘ কবে প্রতিষ্ঠিত হয়?",
+  "options": [
+   "২৪ অক্টোবর ১৯৪৫",
+   "১০ ডিসেম্বর ১৯৪৮",
+   "২৬ জুন ১৯৪৫",
+   "১ জানুয়ারি ১৯৪২"
+  ],
+  "correct": 0,
+  "explanation": "২৪ অক্টোবর ১৯৪৫ (জাতিসংঘ দিবস)। সনদ স্বাক্ষর হয় ২৬ জুন ১৯৪৫।"
+ },
+ {
+  "subject": "job_int",
+  "chapter": 1,
+  "stem": "বাংলাদেশ কবে জাতিসংঘের সদস্যপদ লাভ করে?",
+  "options": [
+   "১৬ ডিসেম্বর ১৯৭২",
+   "১৭ সেপ্টেম্বর ১৯৭৪",
+   "২৬ মার্চ ১৯৭৩",
+   "১৮ সেপ্টেম্বর ১৯৭৫"
+  ],
+  "correct": 1,
+  "explanation": "১৭ সেপ্টেম্বর ১৯৭৪, ১৩৬তম সদস্য হিসেবে।"
+ },
+ {
+  "subject": "job_int",
+  "chapter": 1,
+  "stem": "জাতিসংঘ নিরাপত্তা পরিষদের স্থায়ী সদস্য কয়টি দেশ?",
+  "options": [
+   "৩",
+   "৫",
+   "১০",
+   "১৫"
+  ],
+  "correct": 1,
+  "explanation": "৫টি: যুক্তরাষ্ট্র, যুক্তরাজ্য, ফ্রান্স, রাশিয়া ও চীন।"
+ },
+ {
+  "subject": "job_int",
+  "chapter": 2,
+  "stem": "সার্ক (SAARC) কোথায় প্রতিষ্ঠিত হয়?",
+  "options": [
+   "কাঠমান্ডু",
+   "দিল্লি",
+   "ঢাকা",
+   "কলম্বো"
+  ],
+  "correct": 2,
+  "explanation": "৮ ডিসেম্বর ১৯৮৫ ঢাকায়; সচিবালয় কাঠমান্ডুতে।"
+ },
+ {
+  "subject": "job_int",
+  "chapter": 2,
+  "stem": "আসিয়ান (ASEAN)-এর সদর দপ্তর কোথায়?",
+  "options": [
+   "ব্যাংকক",
+   "কুয়ালালামপুর",
+   "জাকার্তা",
+   "ম্যানিলা"
+  ],
+  "correct": 2,
+  "explanation": "জাকার্তা, ইন্দোনেশিয়া।"
+ },
+ {
+  "subject": "job_int",
+  "chapter": 4,
+  "stem": "প্রথম বিশ্বযুদ্ধের পর জার্মানির সঙ্গে স্বাক্ষরিত চুক্তি কোনটি?",
+  "options": [
+   "ভার্সাই চুক্তি",
+   "প্যারিস চুক্তি",
+   "ওয়ারশ চুক্তি",
+   "তাসখন্দ চুক্তি"
+  ],
+  "correct": 0,
+  "explanation": "ভার্সাই চুক্তি, ১৯১৯।"
+ },
+ {
+  "subject": "job_int",
+  "chapter": 4,
+  "stem": "প্যারিস জলবায়ু চুক্তি কোন সালে গৃহীত হয়?",
+  "options": [
+   "২০০৯",
+   "২০১২",
+   "২০১৫",
+   "২০১৯"
+  ],
+  "correct": 2,
+  "explanation": "২০১৫ সালে COP21 সম্মেলনে।"
+ },
+ {
+  "subject": "job_int",
+  "chapter": 5,
+  "stem": "বিশ্ব বাণিজ্য সংস্থা (WTO)-এর সদর দপ্তর কোথায়?",
+  "options": [
+   "নিউইয়র্ক",
+   "জেনেভা",
+   "ওয়াশিংটন ডিসি",
+   "প্যারিস"
+  ],
+  "correct": 1,
+  "explanation": "জেনেভা, সুইজারল্যান্ড; প্রতিষ্ঠা ১ জানুয়ারি ১৯৯৫।"
+ },
+ {
+  "subject": "job_int",
+  "chapter": 0,
+  "stem": "আয়তনে বিশ্বের বৃহত্তম দেশ কোনটি?",
+  "options": [
+   "কানাডা",
+   "চীন",
+   "যুক্তরাষ্ট্র",
+   "রাশিয়া"
+  ],
+  "correct": 3,
+  "explanation": "রাশিয়া।"
+ },
+ {
+  "subject": "job_int",
+  "chapter": 6,
+  "stem": "প্রথম নোবেল পুরস্কার দেওয়া হয় কোন সালে?",
+  "options": [
+   "১৮৯৫",
+   "১৯০১",
+   "১৯১০",
+   "১৯২০"
+  ],
+  "correct": 1,
+  "explanation": "১৯০১ সালে।"
+ },
+ {
+  "subject": "job_geo",
+  "chapter": 1,
+  "stem": "সৌরজগতের বৃহত্তম গ্রহ কোনটি?",
+  "options": [
+   "শনি",
+   "বৃহস্পতি",
+   "নেপচুন",
+   "পৃথিবী"
+  ],
+  "correct": 1,
+  "explanation": "বৃহস্পতি।"
+ },
+ {
+  "subject": "job_geo",
+  "chapter": 2,
+  "stem": "বায়ুমণ্ডলে সবচেয়ে বেশি পরিমাণে থাকে কোন গ্যাস?",
+  "options": [
+   "অক্সিজেন",
+   "কার্বন ডাই-অক্সাইড",
+   "নাইট্রোজেন",
+   "আর্গন"
+  ],
+  "correct": 2,
+  "explanation": "নাইট্রোজেন, প্রায় ৭৮%।"
+ },
+ {
+  "subject": "job_geo",
+  "chapter": 2,
+  "stem": "ওজোন স্তর বায়ুমণ্ডলের কোন স্তরে অবস্থিত?",
+  "options": [
+   "ট্রপোস্ফিয়ার",
+   "স্ট্র্যাটোস্ফিয়ার",
+   "মেসোস্ফিয়ার",
+   "থার্মোস্ফিয়ার"
+  ],
+  "correct": 1,
+  "explanation": "স্ট্র্যাটোস্ফিয়ারে।"
+ },
+ {
+  "subject": "job_geo",
+  "chapter": 5,
+  "stem": "ভূমিকম্পের মাত্রা মাপা হয় কোন স্কেলে?",
+  "options": [
+   "রিখটার স্কেল",
+   "বিউফোর্ট স্কেল",
+   "সেলসিয়াস স্কেল",
+   "ডেসিবেল স্কেল"
+  ],
+  "correct": 0,
+  "explanation": "রিখটার স্কেলে।"
+ },
+ {
+  "subject": "job_geo",
+  "chapter": 6,
+  "stem": "কিয়োটো প্রটোকল কোন বিষয়ের সঙ্গে সম্পর্কিত?",
+  "options": [
+   "পারমাণবিক অস্ত্র",
+   "গ্রিনহাউস গ্যাস নিঃসরণ কমানো",
+   "সমুদ্রসীমা",
+   "বাণিজ্য"
+  ],
+  "correct": 1,
+  "explanation": "১৯৯৭ সালে গৃহীত, গ্রিনহাউস গ্যাস নিঃসরণ কমানোর চুক্তি।"
+ },
+ {
+  "subject": "job_sci",
+  "chapter": 1,
+  "stem": "শব্দের বেগ কোন মাধ্যমে সবচেয়ে বেশি?",
+  "options": [
+   "শূন্য মাধ্যম",
+   "বায়বীয়",
+   "তরল",
+   "কঠিন"
+  ],
+  "correct": 3,
+  "explanation": "কঠিন মাধ্যমে; শূন্য মাধ্যমে শব্দ চলতে পারে না।"
+ },
+ {
+  "subject": "job_sci",
+  "chapter": 7,
+  "stem": "ভিটামিন সি-এর অভাবে কোন রোগ হয়?",
+  "options": [
+   "রাতকানা",
+   "রিকেটস",
+   "স্কার্ভি",
+   "বেরিবেরি"
+  ],
+  "correct": 2,
+  "explanation": "স্কার্ভি। (রাতকানা – ভিটামিন এ, রিকেটস – ডি, বেরিবেরি – বি১)"
+ },
+ {
+  "subject": "job_sci",
+  "chapter": 6,
+  "stem": "মানবদেহের দীর্ঘতম অস্থি কোনটি?",
+  "options": [
+   "হিউমেরাস",
+   "ফিমার",
+   "টিবিয়া",
+   "রেডিয়াস"
+  ],
+  "correct": 1,
+  "explanation": "ঊর্বাস্থি বা ফিমার।"
+ },
+ {
+  "subject": "job_sci",
+  "chapter": 6,
+  "stem": "লোহিত রক্তকণিকার গড় আয়ু কত দিন?",
+  "options": [
+   "৬০ দিন",
+   "৯০ দিন",
+   "১২০ দিন",
+   "১৮০ দিন"
+  ],
+  "correct": 2,
+  "explanation": "প্রায় ১২০ দিন।"
+ },
+ {
+  "subject": "job_sci",
+  "chapter": 5,
+  "stem": "কোষের 'শক্তিঘর' বলা হয় কোনটিকে?",
+  "options": [
+   "রাইবোসোম",
+   "মাইটোকন্ড্রিয়া",
+   "গলজি বস্তু",
+   "নিউক্লিয়াস"
+  ],
+  "correct": 1,
+  "explanation": "মাইটোকন্ড্রিয়া।"
+ },
+ {
+  "subject": "job_sci",
+  "chapter": 8,
+  "stem": "ডেঙ্গু জ্বরের বাহক কোনটি?",
+  "options": [
+   "অ্যানোফিলিস মশা",
+   "কিউলেক্স মশা",
+   "এডিস মশা",
+   "মাছি"
+  ],
+  "correct": 2,
+  "explanation": "এডিস মশা।"
+ },
+ {
+  "subject": "job_sci",
+  "chapter": 4,
+  "stem": "নিরপেক্ষ দ্রবণের pH কত?",
+  "options": [
+   "০",
+   "৫",
+   "৭",
+   "১৪"
+  ],
+  "correct": 2,
+  "explanation": "pH ৭ নিরপেক্ষ; ৭-এর কম অম্লীয়, বেশি ক্ষারীয়।"
+ },
+ {
+  "subject": "job_ict",
+  "chapter": 0,
+  "stem": "কম্পিউটারের জনক বলা হয় কাকে?",
+  "options": [
+   "অ্যালান টুরিং",
+   "চার্লস ব্যাবেজ",
+   "জন ভন নিউম্যান",
+   "বিল গেটস"
+  ],
+  "correct": 1,
+  "explanation": "চার্লস ব্যাবেজ।"
+ },
+ {
+  "subject": "job_ict",
+  "chapter": 1,
+  "stem": "১ বাইট = কত বিট?",
+  "options": [
+   "৪",
+   "৮",
+   "১৬",
+   "১০২৪"
+  ],
+  "correct": 1,
+  "explanation": "১ বাইট = ৮ বিট।"
+ },
+ {
+  "subject": "job_ict",
+  "chapter": 1,
+  "stem": "কোন মেমোরি বিদ্যুৎ চলে গেলে তথ্য মুছে যায়?",
+  "options": [
+   "ROM",
+   "হার্ডডিস্ক",
+   "RAM",
+   "ফ্ল্যাশ ড্রাইভ"
+  ],
+  "correct": 2,
+  "explanation": "RAM উদ্বায়ী (volatile) মেমোরি।"
+ },
+ {
+  "subject": "job_ict",
+  "chapter": 3,
+  "stem": "বাইনারি সংখ্যা ১০১১-এর দশমিক মান কত?",
+  "options": [
+   "৯",
+   "১০",
+   "১১",
+   "১৩"
+  ],
+  "correct": 2,
+  "explanation": "৮ + ০ + ২ + ১ = ১১।"
+ },
+ {
+  "subject": "job_ict",
+  "chapter": 3,
+  "stem": "সার্বজনীন (universal) গেট কোনটি?",
+  "options": [
+   "AND",
+   "OR",
+   "NOT",
+   "NAND"
+  ],
+  "correct": 3,
+  "explanation": "NAND ও NOR দিয়ে যেকোনো লজিক গেট তৈরি করা যায়।"
+ },
+ {
+  "subject": "job_ict",
+  "chapter": 5,
+  "stem": "World Wide Web (WWW)-এর উদ্ভাবক কে?",
+  "options": [
+   "টিম বার্নার্স-লি",
+   "ভিন্টন সার্ফ",
+   "স্টিভ জবস",
+   "মার্ক জাকারবার্গ"
+  ],
+  "correct": 0,
+  "explanation": "টিম বার্নার্স-লি, ১৯৮৯ সালে।"
+ },
+ {
+  "subject": "job_ict",
+  "chapter": 7,
+  "stem": "ভুয়া ইমেইল বা ওয়েবসাইটের মাধ্যমে পাসওয়ার্ড বা ব্যাংক তথ্য চুরিকে কী বলে?",
+  "options": [
+   "স্প্যামিং",
+   "ফিশিং",
+   "হ্যাকিং",
+   "স্পুফিং"
+  ],
+  "correct": 1,
+  "explanation": "ফিশিং (Phishing)।"
+ },
+ {
+  "subject": "job_ict",
+  "chapter": 4,
+  "stem": "SQL-এর পূর্ণরূপ কী?",
+  "options": [
+   "Structured Query Language",
+   "Simple Query Language",
+   "Standard Question Language",
+   "System Query Logic"
+  ],
+  "correct": 0,
+  "explanation": "Structured Query Language, ডেটাবেজে তথ্য খোঁজা ও পরিচালনার ভাষা।"
+ },
+ {
+  "subject": "job_math",
+  "chapter": 1,
+  "stem": "৮০০ টাকায় কেনা একটি জিনিস ৯২০ টাকায় বিক্রি করলে শতকরা লাভ কত?",
+  "options": [
+   "১২%",
+   "১৫%",
+   "১৮%",
+   "২০%"
+  ],
+  "correct": 1,
+  "explanation": "লাভ ১২০ টাকা; (১২০ ÷ ৮০০) × ১০০ = ১৫%।"
+ },
+ {
+  "subject": "job_math",
+  "chapter": 2,
+  "stem": "৫০০০ টাকার ৫% হারে ৩ বছরের সরল মুনাফা কত?",
+  "options": [
+   "৫০০ টাকা",
+   "৬৫০ টাকা",
+   "৭৫০ টাকা",
+   "৮০০ টাকা"
+  ],
+  "correct": 2,
+  "explanation": "৫০০০ × ৫ × ৩ ÷ ১০০ = ৭৫০ টাকা।"
+ },
+ {
+  "subject": "job_math",
+  "chapter": 4,
+  "stem": "৫টি সংখ্যার গড় ২০। একটি সংখ্যা বাদ দিলে বাকি ৪টির গড় ১৮ হয়। বাদ দেওয়া সংখ্যাটি কত?",
+  "options": [
+   "২২",
+   "২৪",
+   "২৮",
+   "৩০"
+  ],
+  "correct": 2,
+  "explanation": "মোট ১০০ − ৭২ = ২৮।"
+ },
+ {
+  "subject": "job_math",
+  "chapter": 5,
+  "stem": "ক একটি কাজ ১০ দিনে এবং খ ১৫ দিনে করতে পারে। দুজনে একসাথে কাজটি কত দিনে করবে?",
+  "options": [
+   "৫ দিন",
+   "৬ দিন",
+   "৮ দিন",
+   "১২.৫ দিন"
+  ],
+  "correct": 1,
+  "explanation": "১/১০ + ১/১৫ = ১/৬, তাই ৬ দিন।"
+ },
+ {
+  "subject": "job_math",
+  "chapter": 8,
+  "stem": "log₂ 8-এর মান কত?",
+  "options": [
+   "২",
+   "৩",
+   "৪",
+   "৮"
+  ],
+  "correct": 1,
+  "explanation": "২³ = ৮, তাই ৩।"
+ },
+ {
+  "subject": "job_math",
+  "chapter": 12,
+  "stem": "একটি মুদ্রা দুবার নিক্ষেপ করলে দুবারই হেড আসার সম্ভাবনা কত?",
+  "options": [
+   "১/২",
+   "১/৩",
+   "১/৪",
+   "৩/৪"
+  ],
+  "correct": 2,
+  "explanation": "১/২ × ১/২ = ১/৪।"
+ },
+ {
+  "subject": "job_math",
+  "chapter": 13,
+  "stem": "১ + ২ + ৩ + … + ১০০ = কত?",
+  "options": [
+   "৪৯৫০",
+   "৫০০০",
+   "৫০৫০",
+   "১০১০০"
+  ],
+  "correct": 2,
+  "explanation": "n(n+1)/2 = ১০০ × ১০১ ÷ ২ = ৫০৫০।"
+ },
+ {
+  "subject": "job_math",
+  "chapter": 11,
+  "stem": "A = {১, ২, ৩} হলে A-এর উপসেট কয়টি?",
+  "options": [
+   "৩",
+   "৬",
+   "৭",
+   "৮"
+  ],
+  "correct": 3,
+  "explanation": "২³ = ৮টি (ফাঁকা সেট ও A নিজেসহ)।"
+ },
+ {
+  "subject": "job_mental",
+  "chapter": 2,
+  "stem": "২, ৬, ১২, ২০, ৩০, ? — পরের সংখ্যাটি কত?",
+  "options": [
+   "৩৬",
+   "৪০",
+   "৪২",
+   "৪৮"
+  ],
+  "correct": 2,
+  "explanation": "পার্থক্য ৪, ৬, ৮, ১০, ১২; তাই ৩০ + ১২ = ৪২।"
+ },
+ {
+  "subject": "job_mental",
+  "chapter": 4,
+  "stem": "একজন লোক উত্তরে ৫ কিমি যায়, ডানে ঘুরে ৩ কিমি যায়, আবার ডানে ঘুরে ৫ কিমি যায়। শুরুর স্থান থেকে সে এখন কোথায়?",
+  "options": [
+   "পূর্বে ৩ কিমি",
+   "পশ্চিমে ৩ কিমি",
+   "উত্তরে ৫ কিমি",
+   "দক্ষিণে ৩ কিমি"
+  ],
+  "correct": 0,
+  "explanation": "উত্তর → ডানে পূর্ব → ডানে দক্ষিণ; উত্তর-দক্ষিণ কাটাকাটি, থাকে পূর্বে ৩ কিমি।"
+ },
+ {
+  "subject": "job_mental",
+  "chapter": 3,
+  "stem": "রহিমের বাবার একমাত্র ছেলের ছেলে রহিমের কী হয়?",
+  "options": [
+   "ভাই",
+   "ভাতিজা",
+   "ছেলে",
+   "চাচাতো ভাই"
+  ],
+  "correct": 2,
+  "explanation": "বাবার একমাত্র ছেলে রহিম নিজেই; তার ছেলে রহিমের ছেলে।"
+ },
+ {
+  "subject": "job_mental",
+  "chapter": 5,
+  "stem": "ঘড়িতে ৩টা বাজলে ঘণ্টা ও মিনিটের কাঁটার মধ্যবর্তী কোণ কত?",
+  "options": [
+   "৬০°",
+   "৯০°",
+   "১২০°",
+   "১৮০°"
+  ],
+  "correct": 1,
+  "explanation": "প্রতি ঘণ্টা ৩০°; ৩ × ৩০° = ৯০°।"
+ },
+ {
+  "subject": "job_mental",
+  "chapter": 5,
+  "stem": "আজ সোমবার হলে ৬১ দিন পরে কী বার হবে?",
+  "options": [
+   "বৃহস্পতিবার",
+   "শুক্রবার",
+   "শনিবার",
+   "রবিবার"
+  ],
+  "correct": 2,
+  "explanation": "৬১ ÷ ৭ এর ভাগশেষ ৫; সোমবার + ৫ = শনিবার।"
+ },
+ {
+  "subject": "job_mental",
+  "chapter": 0,
+  "stem": "কোনটি দলের বাকিগুলোর সঙ্গে মেলে না?",
+  "options": [
+   "আম",
+   "কাঁঠাল",
+   "লিচু",
+   "আলু"
+  ],
+  "correct": 3,
+  "explanation": "বাকিগুলো ফল, আলু সবজি।"
+ },
+ {
+  "subject": "job_ethics",
+  "chapter": 5,
+  "stem": "বাংলাদেশে তথ্য অধিকার আইন প্রণীত হয় কোন সালে?",
+  "options": [
+   "২০০৪",
+   "২০০৯",
+   "২০১২",
+   "২০১৪"
+  ],
+  "correct": 1,
+  "explanation": "তথ্য অধিকার আইন, ২০০৯।"
+ },
+ {
+  "subject": "job_ethics",
+  "chapter": 4,
+  "stem": "বাংলাদেশে দুর্নীতি দমন কমিশন গঠিত হয় কোন সালে?",
+  "options": [
+   "২০০১",
+   "২০০৪",
+   "২০০৭",
+   "২০০৯"
+  ],
+  "correct": 1,
+  "explanation": "দুর্নীতি দমন কমিশন আইন, ২০০৪ অনুযায়ী।"
+ },
+ {
+  "subject": "job_ethics",
+  "chapter": 3,
+  "stem": "বাংলাদেশে জাতীয় শুদ্ধাচার কৌশল প্রণীত হয় কোন সালে?",
+  "options": [
+   "২০০৯",
+   "২০১০",
+   "২০১২",
+   "২০১৫"
+  ],
+  "correct": 2,
+  "explanation": "২০১২ সালে।"
+ },
+ {
+  "subject": "job_ethics",
+  "chapter": 6,
+  "stem": "জাতিসংঘ মানবাধিকারের সর্বজনীন ঘোষণা গ্রহণ করে কবে?",
+  "options": [
+   "২৪ অক্টোবর ১৯৪৫",
+   "১০ ডিসেম্বর ১৯৪৮",
+   "১৬ ডিসেম্বর ১৯৬৬",
+   "১ জানুয়ারি ১৯৫০"
+  ],
+  "correct": 1,
+  "explanation": "১০ ডিসেম্বর ১৯৪৮; এতে ৩০টি অনুচ্ছেদ আছে।"
+ },
+ {
+  "subject": "job_ethics",
+  "chapter": 0,
+  "stem": "'Ethics' শব্দটি কোন ভাষার 'Ethos' শব্দ থেকে এসেছে?",
+  "options": [
+   "ল্যাটিন",
+   "গ্রিক",
+   "ফরাসি",
+   "আরবি"
+  ],
+  "correct": 1,
+  "explanation": "গ্রিক 'Ethos' (চরিত্র, রীতি) থেকে।"
+ },
+ {
+  "subject": "job_ethics",
+  "chapter": 2,
+  "stem": "কোনটি সুশাসনের উপাদান নয়?",
+  "options": [
+   "জবাবদিহিতা",
+   "স্বচ্ছতা",
+   "আইনের শাসন",
+   "স্বজনপ্রীতি"
+  ],
+  "correct": 3,
+  "explanation": "স্বজনপ্রীতি সুশাসনের পরিপন্থী।"
+ },
+ {
+  "subject": "job_ethics",
+  "chapter": 4,
+  "stem": "জাতিসংঘ দুর্নীতিবিরোধী সনদ (UNCAC) গৃহীত হয় কোন সালে?",
+  "options": [
+   "১৯৯৮",
+   "২০০৩",
+   "২০০৭",
+   "২০১২"
+  ],
+  "correct": 1,
+  "explanation": "২০০৩ সালে; বাংলাদেশ ২০০৭ সালে এতে যুক্ত হয়।"
  }
 ]

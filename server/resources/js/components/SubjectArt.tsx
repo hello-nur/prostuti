@@ -272,7 +272,7 @@ const escape = (s: string) =>
 
 /** The illustration for a subject slug such as ssc_phy or ban; glyph is the subject's own icon, used where a drawing shows a letter. */
 export function subjectArt(slug: string, glyph?: string | null): string {
-    const k = slug.replace(/^(ssc|hsc|job|gk)_/, '');
+    const k = slug.replace(/^(ssc|hsc|job|gk|c\d+)_/, '');
     const g = glyph ? escape(glyph) : undefined;
     if (BOOK[k]) return ART.book(...BOOK[k]);
     if (k === 'hmath' || k === 'math') return ART.math(g);

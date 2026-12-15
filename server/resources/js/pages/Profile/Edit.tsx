@@ -4,11 +4,13 @@ import type { Level, SharedProps } from '@/types';
 
 export default function Edit({
     levels,
+    openTracks,
     districts,
     profile,
     hasPassword,
 }: {
     levels: Level[];
+    openTracks: string[];
     districts: string[];
     hasPassword: boolean;
     profile: {
@@ -76,29 +78,34 @@ export default function Edit({
                                 {l.name_en} · {l.name_bn}
                             </p>
                             <div className="grid gap-2 sm:grid-cols-2">
-                                {l.tracks?.map((t) => (
-                                    <label
-                                        key={t.slug}
-                                        className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm ${
-                                            form.data.track === t.slug
-                                                ? 'border-pri bg-pri-soft'
-                                                : 'border-line bg-card'
-                                        }`}
-                                    >
-                                        <input
-                                            type="radio"
-                                            name="track"
-                                            value={t.slug}
-                                            checked={form.data.track === t.slug}
-                                            onChange={() => form.setData('track', t.slug)}
-                                            className="accent-[var(--color-pri)]"
-                                        />
-                                        <span>
-                                            {t.name_en}
-                                            <span className="block text-xs text-mute">{t.name_bn}</span>
-                                        </span>
-                                    </label>
-                                ))}
+                                {l.tracks?.map((t) => {
+                                    const open = openTracks.includes(t.slug);
+                                    return (
+                                        <label
+                                            key={t.slug}
+                                            className={`flex items-center gap-3 rounded-xl border p-3 text-sm ${
+                                                form.data.track === t.slug
+                                                    ? 'border-pri bg-pri-soft'
+                                                    : 'border-line bg-card'
+                                            } ${open ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'}`}
+                                        >
+                                            <input
+                                                type="radio"
+                                                name="track"
+                                                value={t.slug}
+                                                disabled={!open}
+                                                checked={form.data.track === t.slug}
+                                                onChange={() => form.setData('track', t.slug)}
+                                                className="accent-[var(--color-pri)]"
+                                            />
+                                            <span className="min-w-0 flex-1">
+                                                {t.name_en}
+                                                <span className="block text-xs text-mute">{t.name_bn}</span>
+                                            </span>
+                                            {!open && <span className="chip bg-warn-soft text-warn">Coming soon</span>}
+                                        </label>
+                                    );
+                                })}
                             </div>
                         </div>
                     ))}

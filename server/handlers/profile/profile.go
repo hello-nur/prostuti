@@ -2,6 +2,7 @@ package profile
 
 import (
 	"context"
+	"slices"
 
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
@@ -10,6 +11,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/catalog"
 	"app/models"
 	"app/smsgateway"
 )
@@ -23,6 +25,11 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	open, err := catalog.OpenTracks(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	user := models.CurrentUser(r)
 	student := models.Student{}
 	if user.Student != nil {
@@ -30,8 +37,9 @@ func Edit(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Profile/Edit", inertia.Props{
-		"levels":    levels,
-		"districts": Districts,
+		"levels":     levels,
+		"openTracks": open,
+		"districts":  Districts,
 		"profile": map[string]any{
 			"institution": student.Institution, "district": student.District, "class_no": student.ClassNo,
 			"target_exam": student.TargetExam, "guardian_phone": student.GuardianPhone,
@@ -53,7 +61,16 @@ type UpdateProfile struct {
 func (f *UpdateProfile) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Name, rule.Required, rule.Max(100)),
-		rule.Field(&f.Track, rule.Required, model.Exists[models.Track]("slug")),
+		rule.Field(&f.Track, rule.Required, model.Exists[models.Track]("slug"), rule.Func(func(ctx context.Context, field validation.Field) error {
+			open, err := catalog.OpenTracks(ctx)
+			if err != nil {
+				return err
+			}
+			if !slices.Contains(open, field.String()) {
+				return field.Fail("This class opens once its questions are ready. Pick another for now.")
+			}
+			return nil
+		})),
 		rule.Field(&f.ClassNo, rule.Between(1, 12)),
 		rule.Field(&f.TargetExam, rule.Max(100)),
 		rule.Field(&f.Institution, rule.Max(150)),

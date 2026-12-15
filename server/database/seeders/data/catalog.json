@@ -221,6 +221,206 @@
      ]
     }
    ]
+  },
+  {
+   "slug": "jobs",
+   "name_en": "BCS and jobs",
+   "name_bn": "বিসিএস ও চাকরি",
+   "tracks": [
+    {
+     "slug": "job-bcs",
+     "name_en": "BCS Preliminary",
+     "name_bn": "বিসিএস প্রিলিমিনারি",
+     "negative_mark": 0.5,
+     "subjects": [
+      "job_ban",
+      "job_eng",
+      "job_bd",
+      "job_int",
+      "job_geo",
+      "job_sci",
+      "job_ict",
+      "job_math",
+      "job_mental",
+      "job_ethics"
+     ]
+    },
+    {
+     "slug": "job-bank",
+     "name_en": "Bank Jobs",
+     "name_bn": "ব্যাংক জব",
+     "negative_mark": 0.25,
+     "subjects": [
+      "job_eng",
+      "job_math",
+      "job_ban",
+      "job_bd",
+      "job_int",
+      "job_ict",
+      "job_mental"
+     ]
+    },
+    {
+     "slug": "job-primary",
+     "name_en": "Primary Assistant Teacher",
+     "name_bn": "প্রাথমিক সহকারী শিক্ষক",
+     "negative_mark": 0,
+     "subjects": [
+      "job_ban",
+      "job_eng",
+      "job_math",
+      "job_bd",
+      "job_int"
+     ]
+    },
+    {
+     "slug": "job-ntrca",
+     "name_en": "NTRCA Teacher Registration",
+     "name_bn": "শিক্ষক নিবন্ধন (NTRCA)",
+     "negative_mark": 0,
+     "subjects": [
+      "job_ban",
+      "job_eng",
+      "job_math",
+      "job_bd",
+      "job_int",
+      "job_ethics"
+     ]
+    },
+    {
+     "slug": "job-govt",
+     "name_en": "Other Government Jobs",
+     "name_bn": "অন্যান্য সরকারি চাকরি",
+     "negative_mark": 0,
+     "subjects": [
+      "job_ban",
+      "job_eng",
+      "job_math",
+      "job_bd",
+      "job_int",
+      "job_sci",
+      "job_ict",
+      "job_mental"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "primary",
+   "name_en": "Primary (Class 1–5)",
+   "name_bn": "প্রাথমিক (১ম–৫ম শ্রেণি)",
+   "tracks": [
+    {
+     "slug": "class-1",
+     "name_en": "Class 1",
+     "name_bn": "১ম শ্রেণি",
+     "negative_mark": 0,
+     "subjects": [
+      "c1_ban",
+      "c1_eng",
+      "c1_math"
+     ]
+    },
+    {
+     "slug": "class-2",
+     "name_en": "Class 2",
+     "name_bn": "২য় শ্রেণি",
+     "negative_mark": 0,
+     "subjects": [
+      "c2_ban",
+      "c2_eng",
+      "c2_math"
+     ]
+    },
+    {
+     "slug": "class-3",
+     "name_en": "Class 3",
+     "name_bn": "৩য় শ্রেণি",
+     "negative_mark": 0,
+     "subjects": [
+      "c3_ban",
+      "c3_eng",
+      "c3_math",
+      "c3_sci",
+      "c3_bgs"
+     ]
+    },
+    {
+     "slug": "class-4",
+     "name_en": "Class 4",
+     "name_bn": "৪র্থ শ্রেণি",
+     "negative_mark": 0,
+     "subjects": [
+      "c4_ban",
+      "c4_eng",
+      "c4_math",
+      "c4_sci",
+      "c4_bgs"
+     ]
+    },
+    {
+     "slug": "class-5",
+     "name_en": "Class 5",
+     "name_bn": "৫ম শ্রেণি",
+     "negative_mark": 0,
+     "subjects": [
+      "c5_ban",
+      "c5_eng",
+      "c5_math",
+      "c5_sci",
+      "c5_bgs"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "junior",
+   "name_en": "Junior (Class 6–8)",
+   "name_bn": "নিম্ন মাধ্যমিক (৬ষ্ঠ–৮ম শ্রেণি)",
+   "tracks": [
+    {
+     "slug": "class-6",
+     "name_en": "Class 6",
+     "name_bn": "৬ষ্ঠ শ্রেণি",
+     "negative_mark": 0,
+     "subjects": [
+      "c6_ban",
+      "c6_eng",
+      "c6_math",
+      "c6_sci",
+      "c6_bgs",
+      "c6_ict"
+     ]
+    },
+    {
+     "slug": "class-7",
+     "name_en": "Class 7",
+     "name_bn": "৭ম শ্রেণি",
+     "negative_mark": 0,
+     "subjects": [
+      "c7_ban",
+      "c7_eng",
+      "c7_math",
+      "c7_sci",
+      "c7_bgs",
+      "c7_ict"
+     ]
+    },
+    {
+     "slug": "class-8",
+     "name_en": "Class 8",
+     "name_bn": "৮ম শ্রেণি",
+     "negative_mark": 0,
+     "subjects": [
+      "c8_ban",
+      "c8_eng",
+      "c8_math",
+      "c8_sci",
+      "c8_bgs",
+      "c8_ict"
+     ]
+    }
+   ]
   }
  ],
  "subjects": [
@@ -406,7 +606,7 @@
    "slug": "ssc_acc",
    "name_en": "Accounting",
    "name_bn": "হিসাববিজ্ঞান",
-   "icon": "৳",
+   "icon": "₹",
    "chapters": [
     "Introduction to Accounting",
     "Transactions",
@@ -630,7 +830,7 @@
    "slug": "hsc_acc",
    "name_en": "Accounting (1st & 2nd)",
    "name_bn": "হিসাববিজ্ঞান (১ম ও ২য়)",
-   "icon": "৳",
+   "icon": "₹",
    "chapters": [
     "Accounting Concepts",
     "Recording Transactions",
@@ -785,6 +985,463 @@
     "Science & Technology",
     "Sports & Events"
    ]
+  },
+  {
+   "slug": "job_ban",
+   "name_en": "Bangla Language & Literature",
+   "name_bn": "বাংলা ভাষা ও সাহিত্য",
+   "icon": "অ",
+   "chapters": [
+    "ধ্বনি, বর্ণ ও উচ্চারণ",
+    "শব্দ ও পদ",
+    "সন্ধি",
+    "সমাস",
+    "কারক ও বিভক্তি",
+    "প্রকৃতি ও প্রত্যয়",
+    "বানান ও শুদ্ধ প্রয়োগ",
+    "বাগধারা ও প্রবাদ",
+    "সমার্থক ও বিপরীত শব্দ",
+    "এক কথায় প্রকাশ ও পারিভাষিক শব্দ",
+    "প্রাচীন ও মধ্যযুগের সাহিত্য",
+    "আধুনিক যুগ: কবি ও লেখক",
+    "রবীন্দ্রনাথ ও নজরুল",
+    "মুক্তিযুদ্ধভিত্তিক সাহিত্য",
+    "পত্রপত্রিকা ও ছদ্মনাম"
+   ]
+  },
+  {
+   "slug": "job_eng",
+   "name_en": "English Language & Literature",
+   "name_bn": "ইংরেজি ভাষা ও সাহিত্য",
+   "icon": "Aa",
+   "chapters": [
+    "Parts of Speech",
+    "Tense & Verb Forms",
+    "Subject–Verb Agreement",
+    "Voice & Narration",
+    "Prepositions & Phrasal Verbs",
+    "Idioms & Phrases",
+    "Synonyms & Antonyms",
+    "Spelling & Correct Sentences",
+    "One-word Substitution",
+    "Literature: Ages & Movements",
+    "Literature: Authors & Works",
+    "Literary Terms"
+   ]
+  },
+  {
+   "slug": "job_bd",
+   "name_en": "Bangladesh Affairs",
+   "name_bn": "বাংলাদেশ বিষয়াবলি",
+   "icon": "🇧🇩",
+   "chapters": [
+    "প্রাচীন ও মধ্যযুগের বাংলা",
+    "ব্রিটিশ শাসন ও স্বাধিকার আন্দোলন",
+    "ভাষা আন্দোলন",
+    "মহান মুক্তিযুদ্ধ ১৯৭১",
+    "সংবিধান",
+    "সরকার, সংসদ ও শাসনব্যবস্থা",
+    "অর্থনীতি ও বাজেট",
+    "ভূগোল ও প্রাকৃতিক সম্পদ",
+    "কৃষি ও শিল্প",
+    "সংস্কৃতি ও ঐতিহ্য",
+    "জাতীয় বিষয়াবলি ও প্রথম",
+    "উন্নয়ন প্রকল্প ও সমসাময়িক"
+   ]
+  },
+  {
+   "slug": "job_int",
+   "name_en": "International Affairs",
+   "name_bn": "আন্তর্জাতিক বিষয়াবলি",
+   "icon": "🌐",
+   "chapters": [
+    "বিশ্ব ভূগোল ও রাষ্ট্রসমূহ",
+    "জাতিসংঘ ও আন্তর্জাতিক সংস্থা",
+    "আঞ্চলিক সংস্থা",
+    "বিশ্ব ইতিহাস ও যুদ্ধ",
+    "আন্তর্জাতিক চুক্তি ও সম্মেলন",
+    "বিশ্ব অর্থনীতি ও বাণিজ্য",
+    "পুরস্কার ও সম্মাননা",
+    "খেলাধুলা",
+    "সমসাময়িক আন্তর্জাতিক ঘটনা"
+   ]
+  },
+  {
+   "slug": "job_geo",
+   "name_en": "Geography, Environment & Disaster Management",
+   "name_bn": "ভূগোল, পরিবেশ ও দুর্যোগ ব্যবস্থাপনা",
+   "icon": "🗺",
+   "chapters": [
+    "ভূগোলের মৌলিক ধারণা",
+    "পৃথিবী ও সৌরজগৎ",
+    "বায়ুমণ্ডল ও জলবায়ু",
+    "বাংলাদেশের ভূপ্রকৃতি ও নদনদী",
+    "পরিবেশ ও দূষণ",
+    "দুর্যোগ ও দুর্যোগ ব্যবস্থাপনা",
+    "জলবায়ু পরিবর্তন"
+   ]
+  },
+  {
+   "slug": "job_sci",
+   "name_en": "General Science",
+   "name_bn": "সাধারণ বিজ্ঞান",
+   "icon": "🔬",
+   "chapters": [
+    "পদার্থ ও শক্তি",
+    "আলো ও শব্দ",
+    "তাপ, চুম্বক ও বিদ্যুৎ",
+    "পদার্থের গঠন ও রাসায়নিক বিক্রিয়া",
+    "অম্ল, ক্ষার ও লবণ",
+    "কোষ ও জীবজগৎ",
+    "মানবদেহ",
+    "খাদ্য, পুষ্টি ও ভিটামিন",
+    "রোগ ও স্বাস্থ্য",
+    "আধুনিক বিজ্ঞান ও প্রযুক্তি"
+   ]
+  },
+  {
+   "slug": "job_ict",
+   "name_en": "Computer & Information Technology",
+   "name_bn": "কম্পিউটার ও তথ্যপ্রযুক্তি",
+   "icon": "💻",
+   "chapters": [
+    "কম্পিউটারের ইতিহাস ও প্রকারভেদ",
+    "হার্ডওয়্যার ও মেমোরি",
+    "সফটওয়্যার ও অপারেটিং সিস্টেম",
+    "সংখ্যা পদ্ধতি ও লজিক গেট",
+    "ডেটাবেজ",
+    "নেটওয়ার্ক ও ইন্টারনেট",
+    "প্রোগ্রামিং",
+    "সাইবার নিরাপত্তা",
+    "আধুনিক প্রযুক্তি (AI, ক্লাউড)"
+   ]
+  },
+  {
+   "slug": "job_math",
+   "name_en": "Mathematical Reasoning",
+   "name_bn": "গাণিতিক যুক্তি",
+   "icon": "π",
+   "chapters": [
+    "শতকরা",
+    "লাভ-ক্ষতি",
+    "সুদকষা",
+    "অনুপাত ও সমানুপাত",
+    "গড়",
+    "সময় ও কাজ, নল ও চৌবাচ্চা",
+    "বীজগণিতের সূত্র ও উৎপাদক",
+    "সমীকরণ",
+    "সূচক ও লগারিদম",
+    "জ্যামিতি",
+    "পরিমিতি",
+    "সেট",
+    "বিন্যাস, সমাবেশ ও সম্ভাবনা",
+    "ধারা"
+   ]
+  },
+  {
+   "slug": "job_mental",
+   "name_en": "Mental Ability",
+   "name_bn": "মানসিক দক্ষতা",
+   "icon": "🧠",
+   "chapters": [
+    "ভাষাগত যৌক্তিক বিচার",
+    "সংখ্যাগত ক্ষমতা",
+    "সিরিজ ও প্যাটার্ন",
+    "রক্তের সম্পর্ক",
+    "দিক ও অবস্থান",
+    "ঘড়ি ও ক্যালেন্ডার",
+    "যান্ত্রিক দক্ষতা",
+    "স্থানাঙ্ক সম্পর্ক",
+    "সমস্যা সমাধান"
+   ]
+  },
+  {
+   "slug": "job_ethics",
+   "name_en": "Ethics, Values & Good Governance",
+   "name_bn": "নৈতিকতা, মূল্যবোধ ও সুশাসন",
+   "icon": "⚖",
+   "chapters": [
+    "নৈতিকতা",
+    "মূল্যবোধ",
+    "সুশাসন",
+    "শুদ্ধাচার ও জাতীয় শুদ্ধাচার কৌশল",
+    "দুর্নীতি দমন",
+    "তথ্য অধিকার",
+    "মানবাধিকার"
+   ]
+  },
+  {
+   "slug": "c1_ban",
+   "name_en": "Bangla (Class 1)",
+   "name_bn": "বাংলা (১ম শ্রেণি)",
+   "icon": "অ",
+   "chapters": []
+  },
+  {
+   "slug": "c1_eng",
+   "name_en": "English (Class 1)",
+   "name_bn": "ইংরেজি (১ম শ্রেণি)",
+   "icon": "Aa",
+   "chapters": []
+  },
+  {
+   "slug": "c1_math",
+   "name_en": "Mathematics (Class 1)",
+   "name_bn": "গণিত (১ম শ্রেণি)",
+   "icon": "÷",
+   "chapters": []
+  },
+  {
+   "slug": "c2_ban",
+   "name_en": "Bangla (Class 2)",
+   "name_bn": "বাংলা (২য় শ্রেণি)",
+   "icon": "অ",
+   "chapters": []
+  },
+  {
+   "slug": "c2_eng",
+   "name_en": "English (Class 2)",
+   "name_bn": "ইংরেজি (২য় শ্রেণি)",
+   "icon": "Aa",
+   "chapters": []
+  },
+  {
+   "slug": "c2_math",
+   "name_en": "Mathematics (Class 2)",
+   "name_bn": "গণিত (২য় শ্রেণি)",
+   "icon": "÷",
+   "chapters": []
+  },
+  {
+   "slug": "c3_ban",
+   "name_en": "Bangla (Class 3)",
+   "name_bn": "বাংলা (৩য় শ্রেণি)",
+   "icon": "অ",
+   "chapters": []
+  },
+  {
+   "slug": "c3_eng",
+   "name_en": "English (Class 3)",
+   "name_bn": "ইংরেজি (৩য় শ্রেণি)",
+   "icon": "Aa",
+   "chapters": []
+  },
+  {
+   "slug": "c3_math",
+   "name_en": "Mathematics (Class 3)",
+   "name_bn": "গণিত (৩য় শ্রেণি)",
+   "icon": "÷",
+   "chapters": []
+  },
+  {
+   "slug": "c3_sci",
+   "name_en": "Science (Class 3)",
+   "name_bn": "বিজ্ঞান (৩য় শ্রেণি)",
+   "icon": "⚗",
+   "chapters": []
+  },
+  {
+   "slug": "c3_bgs",
+   "name_en": "Bangladesh & Global Studies (Class 3)",
+   "name_bn": "বাংলাদেশ ও বিশ্বপরিচয় (৩য় শ্রেণি)",
+   "icon": "🌏",
+   "chapters": []
+  },
+  {
+   "slug": "c4_ban",
+   "name_en": "Bangla (Class 4)",
+   "name_bn": "বাংলা (৪র্থ শ্রেণি)",
+   "icon": "অ",
+   "chapters": []
+  },
+  {
+   "slug": "c4_eng",
+   "name_en": "English (Class 4)",
+   "name_bn": "ইংরেজি (৪র্থ শ্রেণি)",
+   "icon": "Aa",
+   "chapters": []
+  },
+  {
+   "slug": "c4_math",
+   "name_en": "Mathematics (Class 4)",
+   "name_bn": "গণিত (৪র্থ শ্রেণি)",
+   "icon": "÷",
+   "chapters": []
+  },
+  {
+   "slug": "c4_sci",
+   "name_en": "Science (Class 4)",
+   "name_bn": "বিজ্ঞান (৪র্থ শ্রেণি)",
+   "icon": "⚗",
+   "chapters": []
+  },
+  {
+   "slug": "c4_bgs",
+   "name_en": "Bangladesh & Global Studies (Class 4)",
+   "name_bn": "বাংলাদেশ ও বিশ্বপরিচয় (৪র্থ শ্রেণি)",
+   "icon": "🌏",
+   "chapters": []
+  },
+  {
+   "slug": "c5_ban",
+   "name_en": "Bangla (Class 5)",
+   "name_bn": "বাংলা (৫ম শ্রেণি)",
+   "icon": "অ",
+   "chapters": []
+  },
+  {
+   "slug": "c5_eng",
+   "name_en": "English (Class 5)",
+   "name_bn": "ইংরেজি (৫ম শ্রেণি)",
+   "icon": "Aa",
+   "chapters": []
+  },
+  {
+   "slug": "c5_math",
+   "name_en": "Mathematics (Class 5)",
+   "name_bn": "গণিত (৫ম শ্রেণি)",
+   "icon": "÷",
+   "chapters": []
+  },
+  {
+   "slug": "c5_sci",
+   "name_en": "Science (Class 5)",
+   "name_bn": "বিজ্ঞান (৫ম শ্রেণি)",
+   "icon": "⚗",
+   "chapters": []
+  },
+  {
+   "slug": "c5_bgs",
+   "name_en": "Bangladesh & Global Studies (Class 5)",
+   "name_bn": "বাংলাদেশ ও বিশ্বপরিচয় (৫ম শ্রেণি)",
+   "icon": "🌏",
+   "chapters": []
+  },
+  {
+   "slug": "c6_ban",
+   "name_en": "Bangla (Class 6)",
+   "name_bn": "বাংলা (৬ষ্ঠ শ্রেণি)",
+   "icon": "অ",
+   "chapters": []
+  },
+  {
+   "slug": "c6_eng",
+   "name_en": "English (Class 6)",
+   "name_bn": "ইংরেজি (৬ষ্ঠ শ্রেণি)",
+   "icon": "Aa",
+   "chapters": []
+  },
+  {
+   "slug": "c6_math",
+   "name_en": "Mathematics (Class 6)",
+   "name_bn": "গণিত (৬ষ্ঠ শ্রেণি)",
+   "icon": "÷",
+   "chapters": []
+  },
+  {
+   "slug": "c6_sci",
+   "name_en": "Science (Class 6)",
+   "name_bn": "বিজ্ঞান (৬ষ্ঠ শ্রেণি)",
+   "icon": "⚗",
+   "chapters": []
+  },
+  {
+   "slug": "c6_bgs",
+   "name_en": "Bangladesh & Global Studies (Class 6)",
+   "name_bn": "বাংলাদেশ ও বিশ্বপরিচয় (৬ষ্ঠ শ্রেণি)",
+   "icon": "🌏",
+   "chapters": []
+  },
+  {
+   "slug": "c6_ict",
+   "name_en": "ICT (Class 6)",
+   "name_bn": "তথ্য ও যোগাযোগ প্রযুক্তি (৬ষ্ঠ শ্রেণি)",
+   "icon": "⌨",
+   "chapters": []
+  },
+  {
+   "slug": "c7_ban",
+   "name_en": "Bangla (Class 7)",
+   "name_bn": "বাংলা (৭ম শ্রেণি)",
+   "icon": "অ",
+   "chapters": []
+  },
+  {
+   "slug": "c7_eng",
+   "name_en": "English (Class 7)",
+   "name_bn": "ইংরেজি (৭ম শ্রেণি)",
+   "icon": "Aa",
+   "chapters": []
+  },
+  {
+   "slug": "c7_math",
+   "name_en": "Mathematics (Class 7)",
+   "name_bn": "গণিত (৭ম শ্রেণি)",
+   "icon": "÷",
+   "chapters": []
+  },
+  {
+   "slug": "c7_sci",
+   "name_en": "Science (Class 7)",
+   "name_bn": "বিজ্ঞান (৭ম শ্রেণি)",
+   "icon": "⚗",
+   "chapters": []
+  },
+  {
+   "slug": "c7_bgs",
+   "name_en": "Bangladesh & Global Studies (Class 7)",
+   "name_bn": "বাংলাদেশ ও বিশ্বপরিচয় (৭ম শ্রেণি)",
+   "icon": "🌏",
+   "chapters": []
+  },
+  {
+   "slug": "c7_ict",
+   "name_en": "ICT (Class 7)",
+   "name_bn": "তথ্য ও যোগাযোগ প্রযুক্তি (৭ম শ্রেণি)",
+   "icon": "⌨",
+   "chapters": []
+  },
+  {
+   "slug": "c8_ban",
+   "name_en": "Bangla (Class 8)",
+   "name_bn": "বাংলা (৮ম শ্রেণি)",
+   "icon": "অ",
+   "chapters": []
+  },
+  {
+   "slug": "c8_eng",
+   "name_en": "English (Class 8)",
+   "name_bn": "ইংরেজি (৮ম শ্রেণি)",
+   "icon": "Aa",
+   "chapters": []
+  },
+  {
+   "slug": "c8_math",
+   "name_en": "Mathematics (Class 8)",
+   "name_bn": "গণিত (৮ম শ্রেণি)",
+   "icon": "÷",
+   "chapters": []
+  },
+  {
+   "slug": "c8_sci",
+   "name_en": "Science (Class 8)",
+   "name_bn": "বিজ্ঞান (৮ম শ্রেণি)",
+   "icon": "⚗",
+   "chapters": []
+  },
+  {
+   "slug": "c8_bgs",
+   "name_en": "Bangladesh & Global Studies (Class 8)",
+   "name_bn": "বাংলাদেশ ও বিশ্বপরিচয় (৮ম শ্রেণি)",
+   "icon": "🌏",
+   "chapters": []
+  },
+  {
+   "slug": "c8_ict",
+   "name_en": "ICT (Class 8)",
+   "name_bn": "তথ্য ও যোগাযোগ প্রযুক্তি (৮ম শ্রেণি)",
+   "icon": "⌨",
+   "chapters": []
   }
  ]
 }

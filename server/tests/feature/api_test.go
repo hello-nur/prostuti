@@ -15,10 +15,13 @@ func TestTheAppGetsTheSyllabus(t *testing.T) {
 
 	res := client.GetJSON("/api/v1/catalog").AssertOK()
 	body := res.JSON[map[string]any]()
-	if len(body["levels"].([]any)) != 3 || len(body["subjects"].([]any)) != 32 {
-		t.Fatalf("want 3 levels and 32 subjects, got %d and %d", len(body["levels"].([]any)), len(body["subjects"].([]any)))
+	if len(body["levels"].([]any)) != 6 || len(body["subjects"].([]any)) != 81 {
+		t.Fatalf("want 6 levels and 81 subjects, got %d and %d", len(body["levels"].([]any)), len(body["subjects"].([]any)))
 	}
-	res.AssertJSONPath("levels.0.slug", "ssc").AssertJSONPath("levels.0.tracks.0.subjects.0", "ban")
+	res.AssertJSONPath("levels.0.slug", "ssc").AssertJSONPath("levels.0.tracks.0.subjects.0", "ban").
+		AssertJSONPath("levels.0.tracks.0.open", true).
+		AssertJSONPath("levels.3.slug", "jobs").AssertJSONPath("levels.3.tracks.0.slug", "job-bcs").
+		AssertJSONPath("levels.5.slug", "junior").AssertJSONPath("levels.5.tracks.0.open", false)
 }
 
 func TestTheAppGetsPublishedQuestionsWithAnswers(t *testing.T) {

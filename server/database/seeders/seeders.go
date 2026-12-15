@@ -123,13 +123,10 @@ func Catalog(ctx context.Context) error {
 	return nil
 }
 
-// Bank imports the Android app's built-in questions once; later runs leave them alone.
+// Bank adds the Android app's built-in questions that the database does not have yet, so questions added to the app
+// later reach the server on the next deploy. A question counts as present when its subject already has one with the same
+// text, whoever wrote it, so admin edits and deletions of other questions are left alone.
 func Bank(ctx context.Context) error {
-	exists, err := model.Query[models.Question]().WhereEq("origin", models.FromBank).Exists(ctx)
-	if err != nil || exists {
-		return err
-	}
-
 	var questions []bankQuestion
 	if err := json.Unmarshal(questionsJSON, &questions); err != nil {
 		return fmt.Errorf("read questions: %w", err)
@@ -144,10 +141,25 @@ func Bank(ctx context.Context) error {
 		chapterIDs[fmt.Sprintf("%s/%d", c.Subject.Slug, c.Number)] = c
 	}
 
+	var present []struct {
+		SubjectID int64  `db:"subject_id"`
+		Stem      string `db:"stem"`
+	}
+	if err := db.Table("questions").Select("subject_id", "stem").GetInto(ctx, &present); err != nil {
+		return err
+	}
+	have := map[string]bool{}
+	for _, p := range present {
+		have[fmt.Sprintf("%d/%s", p.SubjectID, p.Stem)] = true
+	}
+
 	for _, q := range questions {
 		chapter, ok := chapterIDs[fmt.Sprintf("%s/%d", q.Subject, q.Chapter+1)]
 		if !ok {
 			return fmt.Errorf("unknown chapter %s %d for %q", q.Subject, q.Chapter, q.Stem)
+		}
+		if have[fmt.Sprintf("%d/%s", chapter.SubjectID, q.Stem)] {
+			continue
 		}
 
 		_, err := actions.CreateQuestion(ctx, actions.QuestionInput{
