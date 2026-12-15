@@ -19,7 +19,7 @@ export default function Flash() {
     return (
         <div
             role="status"
-            className={`fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl px-4 py-3 text-sm font-medium shadow-lg ${
+            className={`fixed bottom-[calc(var(--tabbar)+1.25rem)] left-1/2 z-50 -translate-x-1/2 rounded-xl px-4 py-3 text-sm font-medium shadow-lg ${
                 shown.bad ? 'bg-bad text-white' : 'bg-ink text-bg'
             }`}
         >

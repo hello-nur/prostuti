@@ -26,6 +26,14 @@
 
 :root {
     color-scheme: light dark;
+    /* Room the phone tab bar takes at the bottom of the screen (none on desktop, where the menu is in the header). */
+    --tabbar: 0px;
+}
+
+@media (width < 64rem) {
+    :root {
+        --tabbar: calc(4rem + env(safe-area-inset-bottom));
+    }
 }
 
 body {

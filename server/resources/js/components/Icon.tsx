@@ -1,0 +1,37 @@
+const paths = {
+    home: 'M3 10.5 12 3l9 7.5M5.5 9v11.5h13V9M10 20.5v-6h4v6',
+    timer: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM12 9v4l2.5 2.5M9.5 2.5h5',
+    book: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15ZM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8.5 8h7M8.5 11.5h5',
+    pen: 'M14.5 4.5l5 5L8 21H3v-5L14.5 4.5ZM12.5 6.5l5 5',
+    sparkles:
+        'M10 3.5l1.6 4.4L16 9.5l-4.4 1.6L10 15.5l-1.6-4.4L4 9.5l4.4-1.6L10 3.5ZM18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14Z',
+    chat: 'M4 5h16v11H9l-5 4V5ZM8.5 9.5h7M8.5 12.5h4',
+    list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+    chart: 'M4 20V10M10 20V4M16 20v-7M21 20H3',
+    bookmark: 'M6 3h12v18l-6-4.5L6 21V3Z',
+    grid: 'M4 4h6.5v6.5H4V4ZM13.5 4H20v6.5h-6.5V4ZM4 13.5h6.5V20H4v-6.5ZM13.5 13.5H20V20h-6.5v-6.5Z',
+    user: 'M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM3.5 21a8.5 8.5 0 0 1 17 0',
+    shield: 'M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3ZM9 12l2 2 4-4',
+    logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11',
+    chevron: 'M6 9l6 6 6-6',
+    close: 'M6 6l12 12M18 6 6 18',
+} as const;
+
+export type IconName = keyof typeof paths;
+
+export default function Icon({ name, className = 'size-5' }: { name: IconName; className?: string }) {
+    return (
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.75}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={`shrink-0 ${className}`}
+            aria-hidden="true"
+        >
+            <path d={paths[name]} />
+        </svg>
+    );
+}

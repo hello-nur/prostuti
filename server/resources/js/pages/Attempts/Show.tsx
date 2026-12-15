@@ -115,7 +115,7 @@ export default function Show({
 
     return (
         <AppLayout title={attempt.title}>
-            <div className="sticky top-[57px] z-30 -mx-4 mb-4 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur sm:top-[61px] print:static">
+            <div className="sticky top-[57px] z-30 -mx-4 mb-4 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur print:static">
                 <div className="flex flex-wrap items-center gap-3">
                     <h1 className="min-w-0 flex-1 truncate font-semibold">{attempt.title}</h1>
                     <span className="text-sm text-mute">
