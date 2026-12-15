@@ -245,3 +245,22 @@ func TestAIWaitsOutShortRateLimits(t *testing.T) {
 		t.Fatalf("want 1 saved after waiting out the rate limit, got %d, %v", saved, err)
 	}
 }
+
+func TestTheOverviewCountsOnlyStudents(t *testing.T) {
+	client := tests.New(t)
+	student := client.Create(factories.Student)
+	admin := client.Create(factories.Staff(models.Admin).HasOne("student", factories.StudentProfile))
+	physics := subject(t, client, "ssc_phy")
+
+	for _, user := range []*models.User{&student, &admin} {
+		client.ActingAs(user).Post("/tests", url.Values{
+			"mode": {"practice"}, "subject_ids[0]": {id(physics.ID)}, "count": {"5"},
+		}).AssertRedirect(fmt.Sprintf("/tests/%d", latestAttempt(t, client, user.ID).ID))
+	}
+
+	client.ActingAs(&admin).Get("/admin").AssertOK().
+		AssertProp("stats.students", 1).
+		AssertProp("stats.new_students", 1).
+		AssertProp("stats.active_today", 1).
+		AssertProp("stats.tests_today", 2)
+}

@@ -31,7 +31,7 @@ func createStudentsTable(ctx context.Context) error {
 	_, err = db.Exec(ctx, `insert into students (user_id, level, track, class_no, target_exam, institution, district, created_at, updated_at)
 		select id, level, track, class_no, target_exam, institution, district, created_at, updated_at
 		from users
-		where track is not null or institution is not null or district is not null or class_no is not null or target_exam is not null`)
+		where level is not null or track is not null or institution is not null or district is not null or class_no is not null or target_exam is not null`)
 	if err != nil {
 		return err
 	}
