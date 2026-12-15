@@ -1,0 +1,33 @@
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
+import { useMemo } from 'react';
+
+// Splits text on $…$ (inline) and $$…$$ (display) and renders those parts as math.
+const pattern = /(\$\$[^$]+\$\$|\$[^$\n]+\$)/g;
+
+export default function MathText({ text, className }: { text: string; className?: string }) {
+    const parts = useMemo(() => {
+        if (!text.includes('$')) return null;
+        return text.split(pattern).map((part) => {
+            const display = part.startsWith('$$') && part.endsWith('$$') && part.length > 4;
+            const inline = !display && part.startsWith('$') && part.endsWith('$') && part.length > 2;
+            if (!display && !inline) return { text: part };
+            const source = display ? part.slice(2, -2) : part.slice(1, -1);
+            return { html: katex.renderToString(source, { displayMode: display, throwOnError: false }) };
+        });
+    }, [text]);
+
+    if (!parts) return <span className={`whitespace-pre-line ${className ?? ''}`}>{text}</span>;
+
+    return (
+        <span className={`whitespace-pre-line ${className ?? ''}`}>
+            {parts.map((p, i) =>
+                'html' in p ? (
+                    <span key={i} dangerouslySetInnerHTML={{ __html: p.html ?? '' }} />
+                ) : (
+                    <span key={i}>{p.text}</span>
+                ),
+            )}
+        </span>
+    );
+}

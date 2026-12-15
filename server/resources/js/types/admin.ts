@@ -7,11 +7,32 @@ export interface AdminOption {
     is_correct: boolean;
 }
 
+export interface AdminPart {
+    id: number;
+    part: number;
+    prompt: string;
+    model_answer: string | null;
+    marks: number;
+}
+
+export interface AdminSource {
+    id: number;
+    exam: string;
+    board: string | null;
+    year: number | null;
+    institution: string | null;
+    unit: string | null;
+}
+
 export interface AdminQuestion {
     id: number;
+    type: 'mcq' | 'cq';
     subject_id: number;
     chapter_id: number;
+    topic_id: number | null;
     stem: string;
+    image_url: string | null;
+    stats_flag: 'too_easy' | 'too_hard' | null;
     explanation: string | null;
     difficulty: number;
     language: string;
@@ -24,7 +45,9 @@ export interface AdminQuestion {
     correct_count: number;
     created_at: string;
     updated_at: string;
-    options: AdminOption[];
+    options: AdminOption[] | null;
+    parts?: AdminPart[] | null;
+    sources?: AdminSource[] | null;
     subject?: Subject;
     chapter?: Chapter;
     creator?: { id: number; name: string } | null;
@@ -56,4 +79,9 @@ export const reasonText: Record<string, string> = {
     typo: 'Spelling or typing mistake',
     out_of_syllabus: 'Not in the syllabus',
     other: 'Something else',
+};
+
+export const flagText: Record<string, string> = {
+    too_easy: 'Almost everyone gets this right',
+    too_hard: 'Almost everyone gets this wrong',
 };

@@ -1,0 +1,91 @@
+// Package adminsubjects lets content managers add and rename subjects.
+package adminsubjects
+
+import (
+	"go.laravel.com/db"
+	"go.laravel.com/inertia"
+	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+
+	"app/actions"
+	"app/models"
+)
+
+type NewSubject struct {
+	Slug   string  `json:"slug"`
+	NameEn string  `json:"name_en"`
+	NameBn string  `json:"name_bn"`
+	Icon   *string `json:"icon"`
+	Sort   int     `json:"sort"`
+}
+
+func (f *NewSubject) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Slug, rule.Required, rule.Max(40), rule.Regex(`^[a-z0-9_]+$`), rule.Unique("subjects", "slug")),
+		rule.Field(&f.NameEn, rule.Required, rule.Max(100)),
+		rule.Field(&f.NameBn, rule.Required, rule.Max(100)),
+		rule.Field(&f.Icon, rule.Max(16)),
+		rule.Field(&f.Sort, rule.Between(0, 999)),
+	)
+}
+
+func Store(r *web.Request) *web.Response {
+	form, err := r.Validate[NewSubject]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	subject := models.Subject{Slug: form.Slug, NameEn: form.NameEn, NameBn: form.NameBn, Icon: form.Icon, Sort: form.Sort}
+	if err := model.Create(r, &subject); err != nil {
+		return web.Fail(err)
+	}
+	if err := actions.Audit(r, "syllabus.subject_added", "subject", subject.ID, map[string]any{"slug": subject.Slug, "name": subject.NameEn}); err != nil {
+		return web.Fail(err)
+	}
+
+	inertia.Flash(r, "toast", "Subject added. Link it to a group so students see it.")
+
+	return web.Back()
+}
+
+type Change struct {
+	NameEn string  `json:"name_en"`
+	NameBn string  `json:"name_bn"`
+	Icon   *string `json:"icon"`
+	Sort   int     `json:"sort"`
+}
+
+func (f *Change) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.NameEn, rule.Required, rule.Max(100)),
+		rule.Field(&f.NameBn, rule.Required, rule.Max(100)),
+		rule.Field(&f.Icon, rule.Max(16)),
+		rule.Field(&f.Sort, rule.Between(0, 999)),
+	)
+}
+
+func Update(r *web.Request) *web.Response {
+	subject, err := model.FromRoute[models.Subject](r, "subject")
+	if err != nil {
+		return web.Fail(err)
+	}
+	form, err := r.Validate[Change]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	before := map[string]any{"name_en": subject.NameEn, "name_bn": subject.NameBn}
+	err = model.Update(r, &subject, db.Values{"name_en": form.NameEn, "name_bn": form.NameBn, "icon": form.Icon, "sort": form.Sort})
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := actions.Audit(r, "syllabus.subject_changed", "subject", subject.ID, map[string]any{"from": before, "to": form}); err != nil {
+		return web.Fail(err)
+	}
+
+	inertia.Flash(r, "toast", "Subject saved.")
+
+	return web.Back()
+}

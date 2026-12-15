@@ -38,14 +38,37 @@ func (j GenerateDrafts) Handle(ctx context.Context) error {
 
 // Run returns how many drafts it saved.
 func (j GenerateDrafts) Run(ctx context.Context) (int, error) {
-	client := services.From(ctx).AI
+	saved, err := writeChecked(ctx, order{j.ChapterID, j.Count, j.Difficulty, j.Language, j.UserID})
+
+	return len(saved), err
+}
+
+// An order asks for count checked questions about one chapter.
+type order struct {
+	chapterID  int64
+	count      int
+	difficulty int
+	language   string
+	userID     *int64
+}
+
+// writeChecked has the AI write questions, drops near-duplicates, has a second AI solve them, and saves the confirmed ones for review.
+func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
+	client, err := services.AI(ctx)
+	if err != nil {
+		return nil, err
+	}
 	if !client.Configured() {
-		return 0, ai.ErrNotConfigured
+		return nil, ai.ErrNotConfigured
 	}
 
-	chapter, err := model.Query[models.Chapter]().With("subject").Find(ctx, j.ChapterID)
+	chapter, err := model.Query[models.Chapter]().With("subject").Find(ctx, o.chapterID)
 	if err != nil {
-		return 0, err
+		return nil, err
+	}
+	level, err := LevelName(ctx, chapter.SubjectID)
+	if err != nil {
+		return nil, err
 	}
 
 	existing, err := model.Query[models.Question]().
@@ -55,23 +78,26 @@ func (j GenerateDrafts) Run(ctx context.Context) (int, error) {
 		Limit(400).
 		Pluck[string](ctx, "stem")
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
 
-	saved := 0
+	var saved []*models.Question
 	var lastErr error
-	for round := 0; round < 4 && saved < j.Count; round++ {
-		need := min(10, j.Count-saved+2)
+	for round := 0; round < 4 && len(saved) < o.count; round++ {
+		need := min(10, o.count-len(saved)+2)
 		drafts, err := client.Write(ctx, ai.Brief{
 			Subject:    chapter.Subject.NameEn,
-			Level:      LevelName(chapter.Subject.Slug),
+			Level:      level,
 			Chapter:    chapter.Name,
 			Count:      need,
-			Difficulty: j.Difficulty,
-			Language:   j.Language,
+			Difficulty: o.difficulty,
+			Language:   o.language,
 			Seen:       recent(existing, 25),
-			UserID:     j.UserID,
+			UserID:     o.userID,
 		})
+		if errors.Is(err, ai.ErrBudget) {
+			return saved, err
+		}
 		if err != nil {
 			lastErr = err
 			continue
@@ -85,58 +111,80 @@ func (j GenerateDrafts) Run(ctx context.Context) (int, error) {
 			}
 		}
 
-		checked, err := client.Examine(ctx, chapter.Subject.NameEn, fresh, j.UserID)
+		checked, err := client.Examine(ctx, chapter.Subject.NameEn, fresh, o.userID)
 		if err != nil {
 			lastErr = err
 			continue
 		}
 
 		for _, d := range checked {
-			if saved >= j.Count {
+			if len(saved) >= o.count {
 				break
 			}
-			_, err := actions.CreateQuestion(ctx, actions.QuestionInput{
+			q, err := actions.CreateQuestion(ctx, actions.QuestionInput{
 				SubjectID:    chapter.SubjectID,
 				ChapterID:    chapter.ID,
 				Stem:         d.Question,
 				Options:      d.Options,
 				Correct:      d.Answer,
 				Explanation:  d.Explanation,
-				Difficulty:   j.Difficulty,
+				Difficulty:   o.difficulty,
 				Status:       models.InReview,
 				Origin:       models.FromAI,
 				ExaminerNote: "A second AI solved it independently and agreed with the answer.",
-				CreatedBy:    j.UserID,
+				CreatedBy:    o.userID,
 			})
 			if err != nil {
 				lastErr = err
 				continue
 			}
-			saved++
+			saved = append(saved, q)
 		}
 	}
 
-	if saved == 0 && lastErr != nil {
-		return 0, fmt.Errorf("no questions saved: %w", lastErr)
+	if len(saved) == 0 && lastErr != nil {
+		return nil, fmt.Errorf("no questions saved: %w", lastErr)
 	}
-	if saved == 0 {
-		return 0, errors.New("the AI wrote no questions that passed the checks")
+	if len(saved) == 0 {
+		return nil, errors.New("the AI wrote no questions that passed the checks")
 	}
 
 	return saved, nil
 }
 
-func LevelName(subjectSlug string) string {
-	switch {
-	case strings.HasPrefix(subjectSlug, "ssc_"):
-		return "SSC (Class 9-10)"
-	case strings.HasPrefix(subjectSlug, "hsc_"):
-		return "HSC (Class 11-12)"
-	case strings.HasPrefix(subjectSlug, "gk_"):
-		return "university admission test"
-	default:
-		return "SSC and HSC"
+// knownLevels describe the launch levels the way board question setters do...
+var knownLevels = map[string]string{
+	"ssc":       "SSC (Class 9-10)",
+	"hsc":       "HSC (Class 11-12)",
+	"admission": "university admission test",
+}
+
+// LevelName describes who studies a subject, from the levels whose groups include it.
+func LevelName(ctx context.Context, subjectID int64) (string, error) {
+	levels, err := model.Query[models.Level]().
+		WhereIn("id", model.Query[models.Track]().
+			Join("subject_track", "subject_track.track_id", "=", "tracks.id").
+			WhereEq("subject_track.subject_id", subjectID).
+			Select("tracks.level_id")).
+		OrderBy("sort").
+		Get(ctx)
+	if err != nil {
+		return "", err
 	}
+
+	names := make([]string, 0, len(levels))
+	for _, l := range levels {
+		if known, ok := knownLevels[l.Slug]; ok {
+			names = append(names, known)
+		} else {
+			names = append(names, l.NameEn)
+		}
+	}
+	if len(names) == 0 {
+		return "Bangladeshi school", nil
+	}
+
+	return strings.Join(names, " and "), nil
 }
 
 func recent(stems []string, n int) []string {

@@ -1,6 +1,8 @@
 package profile
 
 import (
+	"context"
+
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -9,6 +11,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/smsgateway"
 )
 
 func Edit(r *web.Request) *web.Response {
@@ -21,27 +24,46 @@ func Edit(r *web.Request) *web.Response {
 	}
 
 	user := models.CurrentUser(r)
+	student := models.Student{}
+	if user.Student != nil {
+		student = *user.Student
+	}
 
 	return inertia.Render("Profile/Edit", inertia.Props{
 		"levels":    levels,
 		"districts": Districts,
-		"profile":   map[string]*string{"institution": user.Institution, "district": user.District},
+		"profile": map[string]any{
+			"institution": student.Institution, "district": student.District, "class_no": student.ClassNo,
+			"target_exam": student.TargetExam, "guardian_phone": student.GuardianPhone,
+		},
+		"hasPassword": user.HasPassword(),
 	})
 }
 
 type UpdateProfile struct {
-	Name        string  `json:"name"`
-	Track       string  `json:"track"`
-	Institution *string `json:"institution"`
-	District    *string `json:"district"`
+	Name          string  `json:"name"`
+	Track         string  `json:"track"`
+	ClassNo       *int    `json:"class_no"`
+	TargetExam    *string `json:"target_exam"`
+	Institution   *string `json:"institution"`
+	District      *string `json:"district"`
+	GuardianPhone *string `json:"guardian_phone"`
 }
 
 func (f *UpdateProfile) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Name, rule.Required, rule.Max(100)),
 		rule.Field(&f.Track, rule.Required, model.Exists[models.Track]("slug")),
+		rule.Field(&f.ClassNo, rule.Between(1, 12)),
+		rule.Field(&f.TargetExam, rule.Max(100)),
 		rule.Field(&f.Institution, rule.Max(150)),
 		rule.Field(&f.District, rule.In(Districts...)),
+		rule.Field(&f.GuardianPhone, rule.Max(20), rule.Func(func(_ context.Context, field validation.Field) error {
+			if _, err := smsgateway.Normalize(field.String()); err != nil {
+				return field.Fail("Enter an 11-digit mobile number, such as 01712345678.")
+			}
+			return nil
+		})),
 	)
 }
 
@@ -51,26 +73,55 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	track, err := model.Query[models.Track]().With("level").WhereEq("slug", form.Track).First(r)
-	if err != nil {
-		return web.Fail(err)
-	}
-
-	user := models.CurrentUser(r)
-	err = model.Update(r, user, db.Values{
-		"name":        form.Name,
-		"level":       track.Level.Slug,
-		"track":       track.Slug,
-		"institution": form.Institution,
-		"district":    form.District,
-	})
-	if err != nil {
+	if err := Save(r, models.CurrentUser(r), form); err != nil {
 		return web.Fail(err)
 	}
 
 	inertia.Flash(r, "toast", "Profile saved.")
 
 	return web.RedirectRoute("dashboard")
+}
+
+// Save stores the user's name and their Student row, with the level of the group they picked.
+func Save(ctx context.Context, user *models.User, form UpdateProfile) error {
+	track, err := model.Query[models.Track]().With("level").WhereEq("slug", form.Track).First(ctx)
+	if err != nil {
+		return err
+	}
+
+	guardian := form.GuardianPhone
+	if guardian != nil {
+		if phone, err := smsgateway.Normalize(*guardian); err == nil {
+			guardian = &phone
+		} else {
+			guardian = nil
+		}
+	}
+
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		if err := model.Update(ctx, user, db.Values{"name": form.Name}); err != nil {
+			return err
+		}
+
+		student, _, err := model.UpdateOrCreate[models.Student](ctx,
+			db.Values{"user_id": user.ID},
+			db.Values{
+				"level":          track.Level.Slug,
+				"track":          track.Slug,
+				"class_no":       form.ClassNo,
+				"target_exam":    form.TargetExam,
+				"institution":    form.Institution,
+				"district":       form.District,
+				"guardian_phone": guardian,
+			},
+		)
+		if err != nil {
+			return err
+		}
+		user.Student = &student
+
+		return nil
+	})
 }
 
 var Districts = []string{

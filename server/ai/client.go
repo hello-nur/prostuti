@@ -2,6 +2,7 @@
 package ai
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -17,13 +18,18 @@ import (
 	"app/models"
 )
 
-var ErrNotConfigured = errors.New("no AI key is set on the server: add GROQ_API_KEY or GEMINI_API_KEY to .env")
+var (
+	ErrNotConfigured = errors.New("no AI key is set: add a Groq or Gemini key in Admin → Settings (or GROQ_API_KEY / GEMINI_API_KEY in .env)")
+	ErrBudget        = errors.New("this month's AI budget is used up: raise it in Admin → Settings")
+)
 
 type Client struct {
 	GroqKey      string
 	GroqModels   []string
 	GeminiKey    string
 	GeminiModels []string
+	// MonthlyTokens caps the tokens all AI calls may use in a calendar month; 0 means no cap...
+	MonthlyTokens int
 }
 
 type Request struct {
@@ -48,16 +54,19 @@ func (c *Client) JSON(ctx context.Context, req Request, check func(text string) 
 	if req.Timeout == 0 {
 		req.Timeout = 60 * time.Second
 	}
+	if over, err := c.OverBudget(ctx); err != nil || over {
+		return "", cmp.Or(err, ErrBudget)
+	}
 
 	var errs []error
 	for _, call := range c.calls() {
 		for try := 0; try < 3; try++ {
 			started := date.Now(ctx)
-			text, err := call.run(ctx, req)
+			text, tokens, err := call.run(ctx, req)
 			if err == nil && check != nil {
 				err = check(text)
 			}
-			c.log(ctx, req, call, started, err)
+			c.log(ctx, req, call, started, tokens, err)
 			if err == nil {
 				return text, nil
 			}
@@ -75,6 +84,33 @@ func (c *Client) JSON(ctx context.Context, req Request, check func(text string) 
 	}
 
 	return "", errors.Join(errs...)
+}
+
+// OverBudget reports whether this month's AI calls have used the monthly token cap.
+func (c *Client) OverBudget(ctx context.Context) (bool, error) {
+	if c.MonthlyTokens <= 0 {
+		return false, nil
+	}
+
+	used, err := MonthTokens(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	return used >= c.MonthlyTokens, nil
+}
+
+// MonthTokens returns the tokens all AI calls used since the start of this month.
+func MonthTokens(ctx context.Context) (int, error) {
+	now := date.Now(ctx)
+	start := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location())
+
+	used, err := model.Query[models.AIRequest]().WhereGe("created_at", start).Sum[*int64](ctx, "tokens")
+	if err != nil || used == nil {
+		return 0, err
+	}
+
+	return int(*used), nil
 }
 
 // MaxWait is the longest the client waits for a rate limit to clear before trying the next model...
@@ -127,26 +163,26 @@ func wait(ctx context.Context, d time.Duration) bool {
 type call struct {
 	provider string
 	model    string
-	run      func(context.Context, Request) (string, error)
+	run      func(context.Context, Request) (string, int, error)
 }
 
 func (c *Client) calls() []call {
 	var calls []call
 	if c.GroqKey != "" {
 		for _, m := range c.GroqModels {
-			calls = append(calls, call{"groq", m, func(ctx context.Context, req Request) (string, error) { return c.groq(ctx, m, req) }})
+			calls = append(calls, call{"groq", m, func(ctx context.Context, req Request) (string, int, error) { return c.groq(ctx, m, req) }})
 		}
 	}
 	if c.GeminiKey != "" {
 		for _, m := range c.GeminiModels {
-			calls = append(calls, call{"gemini", m, func(ctx context.Context, req Request) (string, error) { return c.gemini(ctx, m, req) }})
+			calls = append(calls, call{"gemini", m, func(ctx context.Context, req Request) (string, int, error) { return c.gemini(ctx, m, req) }})
 		}
 	}
 
 	return calls
 }
 
-func (c *Client) groq(ctx context.Context, model string, req Request) (string, error) {
+func (c *Client) groq(ctx context.Context, model string, req Request) (string, int, error) {
 	body := map[string]any{
 		"model":           model,
 		"temperature":     req.Temperature,
@@ -163,13 +199,13 @@ func (c *Client) groq(ctx context.Context, model string, req Request) (string, e
 	res, err := httpclient.Token(c.GroqKey).Timeout(req.Timeout).JSON(body).
 		Post(ctx, "https://api.groq.com/openai/v1/chat/completions")
 	if err != nil {
-		return "", err
+		return "", 0, err
 	}
 	if res.Status == 429 {
-		return "", rateLimit(res)
+		return "", 0, rateLimit(res)
 	}
 	if res.Failed() {
-		return "", fmt.Errorf("status %d: %s", res.Status, short(res.Text()))
+		return "", 0, fmt.Errorf("status %d: %s", res.Status, short(res.Text()))
 	}
 
 	type reply struct {
@@ -178,19 +214,22 @@ func (c *Client) groq(ctx context.Context, model string, req Request) (string, e
 				Content string `json:"content"`
 			} `json:"message"`
 		} `json:"choices"`
+		Usage struct {
+			TotalTokens int `json:"total_tokens"`
+		} `json:"usage"`
 	}
 	out, err := res.JSON[reply]()
 	if err != nil {
-		return "", err
+		return "", 0, err
 	}
 	if len(out.Choices) == 0 || strings.TrimSpace(out.Choices[0].Message.Content) == "" {
-		return "", errors.New("empty answer")
+		return "", out.Usage.TotalTokens, errors.New("empty answer")
 	}
 
-	return out.Choices[0].Message.Content, nil
+	return out.Choices[0].Message.Content, out.Usage.TotalTokens, nil
 }
 
-func (c *Client) gemini(ctx context.Context, model string, req Request) (string, error) {
+func (c *Client) gemini(ctx context.Context, model string, req Request) (string, int, error) {
 	config := map[string]any{"temperature": req.Temperature, "responseMimeType": "application/json"}
 	body := map[string]any{
 		"systemInstruction": map[string]any{"parts": []map[string]string{{"text": req.System}}},
@@ -201,10 +240,10 @@ func (c *Client) gemini(ctx context.Context, model string, req Request) (string,
 	res, err := httpclient.Header("x-goog-api-key", c.GeminiKey).Timeout(min(req.Timeout, 45*time.Second)).JSON(body).
 		Post(ctx, "https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent")
 	if err != nil {
-		return "", err
+		return "", 0, err
 	}
 	if res.Failed() {
-		return "", fmt.Errorf("status %d: %s", res.Status, short(res.Text()))
+		return "", 0, fmt.Errorf("status %d: %s", res.Status, short(res.Text()))
 	}
 
 	type reply struct {
@@ -216,11 +255,15 @@ func (c *Client) gemini(ctx context.Context, model string, req Request) (string,
 				} `json:"parts"`
 			} `json:"content"`
 		} `json:"candidates"`
+		UsageMetadata struct {
+			TotalTokenCount int `json:"totalTokenCount"`
+		} `json:"usageMetadata"`
 	}
 	out, err := res.JSON[reply]()
 	if err != nil {
-		return "", err
+		return "", 0, err
 	}
+	tokens := out.UsageMetadata.TotalTokenCount
 
 	var text strings.Builder
 	for _, cand := range out.Candidates {
@@ -231,13 +274,13 @@ func (c *Client) gemini(ctx context.Context, model string, req Request) (string,
 		}
 	}
 	if strings.TrimSpace(text.String()) == "" {
-		return "", errors.New("empty answer")
+		return "", tokens, errors.New("empty answer")
 	}
 
-	return text.String(), nil
+	return text.String(), tokens, nil
 }
 
-func (c *Client) log(ctx context.Context, req Request, call call, started time.Time, err error) {
+func (c *Client) log(ctx context.Context, req Request, call call, started time.Time, tokens int, err error) {
 	entry := models.AIRequest{
 		UserID:   req.UserID,
 		Purpose:  req.Purpose,
@@ -245,6 +288,7 @@ func (c *Client) log(ctx context.Context, req Request, call call, started time.T
 		Model:    call.model,
 		OK:       err == nil,
 		Millis:   int(date.Now(ctx).Sub(started).Milliseconds()),
+		Tokens:   tokens,
 	}
 	if err != nil {
 		msg := short(err.Error())

@@ -1,7 +1,7 @@
 """Browser run-through of the Prostuti website with local sign-in (DEV_LOGIN=true).
 
 Usage: pip install playwright && playwright install chromium && python tests/browser/smoke.py
-Env: BASE (default http://127.0.0.1:8000), ADMIN_EMAIL (an email listed in ADMIN_EMAILS), OUT (screenshot folder).
+Env: BASE (default http://127.0.0.1:8000), ADMIN_EMAIL (an email listed in ADMIN_EMAILS, made admin by dev sign-in), OUT (screenshot folder).
 """
 import os
 import re
@@ -15,6 +15,8 @@ ADMIN = os.environ.get("ADMIN_EMAIL", "admin@prostuti.local")
 os.makedirs(OUT, exist_ok=True)
 errors = []
 steps = []
+# Answer options: every button on an unanswered question card except the Save toggle.
+OPTION = "button:not([aria-pressed])"
 
 
 def step(name):
@@ -60,6 +62,9 @@ with sync_playwright() as p:
     page.goto(BASE + "/login")
     shot(page, "02-login")
     dev_login(page, "Nur Owner", ADMIN)
+    # Staff without a study profile land in the admin panel; the owner then picks a group to try the student pages.
+    expect(page).to_have_url(re.compile(r"/admin$"))
+    page.get_by_role("link", name="← Student site").click()
     expect(page).to_have_url(re.compile(r"/profile$"))
     expect(page.get_by_text("Welcome to Prostuti!")).to_be_visible()
     page.get_by_label("Science").first.check()  # SSC science
@@ -70,7 +75,7 @@ with sync_playwright() as p:
     expect(page.get_by_text("Hello, Nur!")).to_be_visible()
     expect(page.get_by_role("link", name="Admin")).to_be_visible()
     shot(page, "04-dashboard")
-    step("Sign-in, profile and dashboard work; owner sees Admin link")
+    step("Owner lands in admin, then profile and dashboard work; owner sees Admin link")
 
     # Practice one chapter
     page.click("text=Physics")
@@ -79,11 +84,16 @@ with sync_playwright() as p:
     page.locator("li", has_text="Motion").get_by_role("button", name="Practise").click()
     expect(page).to_have_url(re.compile(r"/tests/\d+$"))
     first = page.locator("ol > li").first
-    first.locator("button").first.click()
+    first.locator(OPTION).first.click()
     expect(first.get_by_text(re.compile(r"Correct!|Not correct\."))).to_be_visible()
     expect(first.locator("text=✓")).to_be_visible()
     shot(page, "06-practice-answered")
     step("Practice shows the answer and explanation right after choosing")
+
+    # Save it for later
+    first.get_by_role("button", name="☆ Save").click()
+    expect(first.get_by_role("button", name="★ Saved")).to_be_visible()
+    step("Saving a question works")
 
     # Report the question
     first.get_by_role("button", name="Report a mistake").click()
@@ -104,7 +114,7 @@ with sync_playwright() as p:
     cards = page.locator("ol > li")
     total = cards.count()
     for i in range(min(5, total)):
-        cards.nth(i).locator("button").nth(i % 4).click()
+        cards.nth(i).locator(OPTION).nth(i % 4).click()
         page.wait_for_load_state("networkidle")
     expect(page.get_by_text(f"5/{total} answered")).to_be_visible()
     expect(cards.first.locator("text=✓")).to_have_count(0)  # keys hidden during the test
@@ -120,6 +130,21 @@ with sync_playwright() as p:
     expect(page.locator("text=Mock").first).to_be_visible()
     shot(page, "10-history")
     step("Test history lists both tests")
+
+    for path, heading, name in [
+        ("/bank", "Past board questions", "10a-bank"),
+        ("/creative", "Creative questions (CQ)", "10b-creative"),
+        ("/progress", "Your progress", "10d-progress"),
+        ("/ai-practice", "AI practice", "10e-ai-practice"),
+        ("/tutor", "AI tutor", "10f-tutor"),
+    ]:
+        page.goto(BASE + path)
+        expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
+        shot(page, name)
+    page.goto(BASE + "/bookmarks")
+    expect(page.get_by_text("1 saved.")).to_be_visible()
+    shot(page, "10c-bookmarks")
+    step("Board questions, creative questions, saved questions, progress, AI practice and tutor pages open")
 
     # Admin panel
     page.goto(BASE + "/admin")
@@ -152,16 +177,57 @@ with sync_playwright() as p:
 
     for path, heading, name in [
         ("/admin/ai", "Write questions with AI", "15-admin-ai"),
-        ("/admin/imports/new", "Import questions from a CSV file", "16-admin-import"),
+        ("/admin/imports/new", "Import MCQs from Excel or CSV", "16-admin-import"),
         ("/admin/syllabus", "Syllabus", "17-admin-syllabus"),
-        ("/admin/users", "Users", "18-admin-users"),
+        ("/admin/students", "Students", "18-admin-students"),
+        ("/admin/staff", "Staff", "18-admin-staff"),
+        ("/admin/settings", "Settings", "18a-admin-settings"),
+        ("/admin/audit", "Audit log", "18b-admin-audit"),
+        ("/two-factor", "Two-factor sign-in", "18c-two-factor"),
     ]:
         page.goto(BASE + path)
-        expect(page.get_by_role("heading", name=heading)).to_be_visible()
+        expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
         shot(page, name)
-    step("Admin: AI, import, syllabus and users pages open")
+    page.goto(BASE + "/admin/syllabus")
+    page.get_by_role("tab", name=re.compile("Subjects and chapters")).click()
+    expect(page.get_by_text("Physics").first).to_be_visible()
+    step("Admin: AI, import, syllabus, students, staff, settings, audit log and two-factor pages open")
 
-    page.get_by_role("button", name="Sign out").click() if page.get_by_role("button", name="Sign out").count() else None
+    # Add a teacher with a temporary password
+    page.goto(BASE + "/admin/staff")
+    page.get_by_role("button", name="Add staff").click()
+    page.get_by_label("Name", exact=True).fill("Tania Teacher")
+    page.get_by_label("Email", exact=True).fill("tania@prostuti.local")
+    page.get_by_label("Role", exact=True).select_option("teacher")
+    page.get_by_label("Temporary password", exact=True).fill("temporary-pass-1")
+    page.click("text=Create staff account")
+    expect(page.get_by_role("status")).to_contain_text("can now sign in")
+    expect(page.get_by_text("tania@prostuti.local")).to_be_visible()
+    shot(page, "18d-admin-staff-added")
+    step("Admin adds a staff member with a temporary password")
+    ctx.close()
+
+    # The teacher signs in with it and must choose their own password
+    ctx = browser.new_context(viewport={"width": 1280, "height": 860})
+    page = ctx.new_page()
+    watch(page)
+    page.goto(BASE + "/login")
+    page.get_by_role("link", name="Sign in with your email and password").click()
+    page.get_by_label("Email", exact=True).fill("tania@prostuti.local")
+    page.get_by_label("Password", exact=True).fill("temporary-pass-1")
+    shot(page, "18e-staff-login")
+    page.get_by_role("button", name="Sign in").click()
+    expect(page).to_have_url(re.compile(r"/password$"))
+    expect(page.get_by_role("heading", name="Choose your own password")).to_be_visible()
+    page.get_by_label("Temporary password", exact=True).fill("temporary-pass-1")
+    page.get_by_label("New password", exact=True).fill("tanias-own-password")
+    page.get_by_label("New password again").fill("tanias-own-password")
+    shot(page, "18f-staff-password")
+    page.get_by_role("button", name="Save password").click()
+    expect(page).to_have_url(re.compile(r"/admin$"))
+    expect(page.get_by_role("heading", name="Overview")).to_be_visible()
+    expect(page.get_by_role("link", name="Staff")).to_have_count(0)
+    step("Staff sign in with email and password and replace the temporary one")
     ctx.close()
 
     # A normal student cannot reach admin

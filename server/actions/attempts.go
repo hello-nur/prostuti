@@ -22,19 +22,52 @@ type NewAttempt struct {
 	TrackID      *int64
 	SubjectIDs   []int64
 	ChapterIDs   []int64
+	TopicIDs     []int64
+	Difficulty   int
+	Board        string
+	Year         int
 	Count        int
 	Minutes      int
 	NegativeMark float64
 }
 
+// PublishedMCQs is the pool every practice and test draws from.
+func PublishedMCQs() *model.Builder[models.Question] {
+	return model.Query[models.Question]().WhereEq("status", models.Published).WhereEq("type", models.MCQ)
+}
+
+// FromBank keeps questions that appeared in the given board or year.
+func FromBank(q *model.Builder[models.Question], board string, year int) *model.Builder[models.Question] {
+	if board == "" && year == 0 {
+		return q
+	}
+
+	sources := db.Table("question_sources").Select("question_id")
+	if board != "" {
+		sources = sources.WhereEq("board", board)
+	}
+	if year != 0 {
+		sources = sources.WhereEq("year", year)
+	}
+
+	return q.WhereIn("id", sources)
+}
+
 // StartAttempt picks published questions the student has not answered before when it can, and starts the clock for a mock test.
 func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*models.Attempt, error) {
-	base := model.Query[models.Question]().WhereEq("status", models.Published)
-	if len(in.ChapterIDs) > 0 {
+	base := PublishedMCQs()
+	switch {
+	case len(in.TopicIDs) > 0:
+		base = base.WhereIn("topic_id", in.TopicIDs)
+	case len(in.ChapterIDs) > 0:
 		base = base.WhereIn("chapter_id", in.ChapterIDs)
-	} else {
+	default:
 		base = base.WhereIn("subject_id", in.SubjectIDs)
 	}
+	if in.Difficulty > 0 {
+		base = base.WhereEq("difficulty", in.Difficulty)
+	}
+	base = FromBank(base, in.Board, in.Year)
 
 	answered := db.Table("attempt_answers").
 		Join("attempts", "attempts.id", "=", "attempt_answers.attempt_id").
@@ -58,11 +91,14 @@ func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*model
 
 	now := date.Now(ctx)
 	attempt := models.Attempt{
-		UserID:       user.ID,
-		Mode:         in.Mode,
-		Title:        in.Title,
-		TrackID:      in.TrackID,
-		Settings:     db.JSON[models.AttemptSettings]{V: models.AttemptSettings{SubjectIDs: in.SubjectIDs, ChapterIDs: in.ChapterIDs, Count: in.Count}},
+		UserID:  user.ID,
+		Mode:    in.Mode,
+		Title:   in.Title,
+		TrackID: in.TrackID,
+		Settings: db.JSON[models.AttemptSettings]{V: models.AttemptSettings{
+			SubjectIDs: in.SubjectIDs, ChapterIDs: in.ChapterIDs, TopicIDs: in.TopicIDs,
+			Count: in.Count, Difficulty: in.Difficulty, Board: in.Board, Year: in.Year,
+		}},
 		NegativeMark: in.NegativeMark,
 		StartedAt:    now,
 		Total:        len(ids),
@@ -98,6 +134,7 @@ var (
 	ErrTimeUp       = errors.New("time is up for this test")
 	ErrAlreadyGiven = errors.New("this question is already answered")
 	ErrBadOption    = errors.New("that option does not belong to this question")
+	ErrPreparing    = errors.New("the AI is still writing this practice set")
 )
 
 // Answer records the student's choice. Practice answers are final; mock answers may change until submission.
@@ -108,6 +145,9 @@ func Answer(ctx context.Context, attempt *models.Attempt, questionID, optionID i
 	if attempt.IsExpired(date.Now(ctx)) {
 		return nil, ErrTimeUp
 	}
+	if attempt.IsPreparing() {
+		return nil, ErrPreparing
+	}
 
 	answer, err := model.Query[models.AttemptAnswer]().
 		WhereEq("attempt_id", attempt.ID).
@@ -116,7 +156,7 @@ func Answer(ctx context.Context, attempt *models.Attempt, questionID, optionID i
 	if err != nil {
 		return nil, err
 	}
-	if attempt.Mode == models.Practice && answer.OptionID != nil {
+	if attempt.RevealsAtOnce() && answer.OptionID != nil {
 		return nil, ErrAlreadyGiven
 	}
 
@@ -137,7 +177,7 @@ func Answer(ctx context.Context, attempt *models.Attempt, questionID, optionID i
 		return nil, err
 	}
 
-	if attempt.Mode == models.Practice {
+	if attempt.RevealsAtOnce() {
 		if err := countAnswer(ctx, questionID, correct); err != nil {
 			return nil, err
 		}

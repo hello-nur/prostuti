@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/jobs"
 	"app/models"
 	"app/services"
@@ -27,12 +28,16 @@ func Create(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	client, err := services.AI(r)
+	if err != nil {
+		return web.Fail(err)
+	}
 
 	return inertia.Render("Admin/AI/Create", inertia.Props{
 		"subjects":   subjects,
 		"chapters":   chapters,
 		"recent":     recent,
-		"configured": services.From(r).AI.Configured(),
+		"configured": client.Configured(),
 	})
 }
 
@@ -53,8 +58,12 @@ func (f *DraftRequest) Rules() validation.Rules {
 }
 
 func Store(r *web.Request) *web.Response {
-	if !services.From(r).AI.Configured() {
-		return web.Invalid("chapter_id", "Add GROQ_API_KEY or GEMINI_API_KEY to the server's .env file first.")
+	client, err := services.AI(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !client.Configured() {
+		return web.Invalid("chapter_id", "Add a Groq or Gemini key in Admin → Settings first.")
 	}
 
 	form, err := r.Validate[DraftRequest]()
@@ -71,6 +80,10 @@ func Store(r *web.Request) *web.Response {
 		UserID:     &user.ID,
 	})
 	if err != nil {
+		return web.Fail(err)
+	}
+
+	if err := actions.Audit(r, "ai.drafts_requested", "chapter", form.ChapterID, map[string]any{"count": form.Count, "difficulty": form.Difficulty}); err != nil {
 		return web.Fail(err)
 	}
 

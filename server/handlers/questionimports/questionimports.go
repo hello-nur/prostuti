@@ -3,9 +3,8 @@ package questionimports
 
 import (
 	"context"
-	"encoding/csv"
 	"fmt"
-	"io"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -20,10 +19,11 @@ import (
 	"app/models"
 )
 
-var Columns = []string{"subject", "chapter", "question", "option_a", "option_b", "option_c", "option_d", "answer", "explanation", "difficulty"}
+// Columns are the sheet's columns in order. The last three are optional and mark a past board or admission question.
+var Columns = []string{"subject", "chapter", "question", "option_a", "option_b", "option_c", "option_d", "answer", "explanation", "difficulty", "exam", "board", "year"}
 
 func Create(r *web.Request) *web.Response {
-	return inertia.Render("Admin/Questions/Import", inertia.Props{"columns": Columns})
+	return inertia.Render("Admin/Questions/Import", inertia.Props{"columns": Columns, "boards": models.Boards, "exams": models.SourceExams})
 }
 
 type Upload struct {
@@ -32,7 +32,7 @@ type Upload struct {
 }
 
 func (f *Upload) Rules() validation.Rules {
-	return validation.For(f, rule.Field(&f.File, rule.Required, rule.Mimes("csv", "txt"), rule.Max(5120)))
+	return validation.For(f, rule.Field(&f.File, rule.Required, rule.Mimes("csv", "txt", "xlsx"), rule.Max(5120)))
 }
 
 type RowError struct {
@@ -58,9 +58,10 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	reader := csv.NewReader(file)
-	reader.FieldsPerRecord = -1
-	reader.TrimLeadingSpace = true
+	records, err := readRows(file, form.File.Extension())
+	if err != nil {
+		return web.Invalid("file", err.Error())
+	}
 
 	status := models.InReview
 	var reviewer *int64
@@ -71,14 +72,10 @@ func Store(r *web.Request) *web.Response {
 
 	var rows []actions.QuestionInput
 	var problems []RowError
-	for line := 1; ; line++ {
-		record, err := reader.Read()
-		if err == io.EOF {
-			break
-		}
-		if err != nil {
-			problems = append(problems, RowError{line, "Could not read this line: " + err.Error()})
-			break
+	for i, record := range records {
+		line := i + 1
+		if blank(record) {
+			continue
 		}
 		if line == 1 && strings.EqualFold(strings.TrimPrefix(strings.TrimSpace(record[0]), "\ufeff"), "subject") {
 			continue
@@ -93,7 +90,11 @@ func Store(r *web.Request) *web.Response {
 			continue
 		}
 
-		in.Status, in.Origin, in.CreatedBy, in.ReviewedBy = status, models.FromImport, &user.ID, reviewer
+		in.Status, in.CreatedBy, in.ReviewedBy = status, &user.ID, reviewer
+		in.Origin = models.FromImport
+		if len(in.Sources) > 0 {
+			in.Origin = models.FromBoard
+		}
 		rows = append(rows, in)
 	}
 
@@ -115,6 +116,10 @@ func Store(r *web.Request) *web.Response {
 		return nil
 	})
 	if err != nil {
+		return web.Fail(err)
+	}
+
+	if err := actions.Audit(r, "questions.imported", "", 0, map[string]any{"count": len(rows), "status": status}); err != nil {
 		return web.Fail(err)
 	}
 
@@ -175,7 +180,18 @@ func parseRow(record []string, chapters map[chapterKey]models.Chapter) (actions.
 		difficulty = d
 	}
 
+	var sources []actions.SourceInput
+	if cell(10) != "" || cell(11) != "" || cell(12) != "" {
+		source, err := parseSource(cell(10), cell(11), cell(12))
+		if err != nil {
+			return actions.QuestionInput{}, err
+		}
+		sources = append(sources, source)
+	}
+
 	return actions.QuestionInput{
+		Type:        models.MCQ,
+		Sources:     sources,
 		SubjectID:   chapter.SubjectID,
 		ChapterID:   chapter.ID,
 		Stem:        cell(2),
@@ -184,4 +200,29 @@ func parseRow(record []string, chapters map[chapterKey]models.Chapter) (actions.
 		Explanation: cell(8),
 		Difficulty:  difficulty,
 	}, nil
+}
+
+func parseSource(exam, board, year string) (actions.SourceInput, error) {
+	if i := slices.IndexFunc(models.SourceExams, func(e string) bool { return strings.EqualFold(e, exam) }); i >= 0 {
+		exam = models.SourceExams[i]
+	} else {
+		return actions.SourceInput{}, fmt.Errorf("exam must be one of %s, got %q", strings.Join(models.SourceExams, ", "), exam)
+	}
+	if board != "" {
+		i := slices.IndexFunc(models.Boards, func(b string) bool { return strings.EqualFold(b, board) })
+		if i < 0 {
+			return actions.SourceInput{}, fmt.Errorf("board must be one of %s, got %q", strings.Join(models.Boards, ", "), board)
+		}
+		board = models.Boards[i]
+	}
+	y, err := strconv.Atoi(strings.TrimSuffix(year, ".0"))
+	if err != nil {
+		return actions.SourceInput{}, fmt.Errorf("year must be a number like 2023, got %q", year)
+	}
+
+	return actions.SourceInput{Exam: exam, Board: board, Year: y}, nil
+}
+
+func blank(record []string) bool {
+	return !slices.ContainsFunc(record, func(c string) bool { return strings.TrimSpace(c) != "" })
 }

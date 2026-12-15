@@ -1,0 +1,116 @@
+package catalog
+
+import (
+	"context"
+
+	"go.laravel.com/model"
+	"go.laravel.com/storage"
+
+	"app/models"
+)
+
+type SheetOption struct {
+	ID        int64  `json:"id"`
+	Text      string `json:"text"`
+	IsCorrect *bool  `json:"is_correct,omitempty"`
+}
+
+type SheetQuestion struct {
+	ID          int64         `json:"id"`
+	Position    int           `json:"position"`
+	Stem        string        `json:"stem"`
+	Image       *string       `json:"image"`
+	Chapter     string        `json:"chapter"`
+	FromAI      bool          `json:"from_ai"`
+	Options     []SheetOption `json:"options"`
+	Chosen      *int64        `json:"chosen"`
+	IsCorrect   *bool         `json:"is_correct,omitempty"`
+	Explanation *string       `json:"explanation,omitempty"`
+	BookmarkID  *int64        `json:"bookmark_id"`
+}
+
+// Sheet hides answer keys until the student may see them: after each practice answer, or after a mock is submitted.
+func Sheet(ctx context.Context, attempt *models.Attempt, answers []models.AttemptAnswer) ([]SheetQuestion, error) {
+	ids := make([]int64, len(answers))
+	for i, a := range answers {
+		ids[i] = a.QuestionID
+	}
+	saved, err := Bookmarked(ctx, attempt.UserID, ids)
+	if err != nil {
+		return nil, err
+	}
+
+	sheet := make([]SheetQuestion, 0, len(answers))
+	for _, a := range answers {
+		q := a.Question
+		reveal := attempt.IsFinished() || (attempt.RevealsAtOnce() && a.OptionID != nil)
+
+		item := SheetQuestion{
+			ID: q.ID, Position: a.Position, Stem: q.Stem, Image: ImageURL(ctx, q.ImagePath),
+			FromAI: q.Origin == models.FromAI, Chosen: a.OptionID, BookmarkID: saved[q.ID],
+		}
+		if q.Chapter != nil {
+			item.Chapter = q.Chapter.Name
+		}
+		for _, o := range q.Options {
+			opt := SheetOption{ID: o.ID, Text: o.Text}
+			if reveal {
+				opt.IsCorrect = &o.IsCorrect
+			}
+			item.Options = append(item.Options, opt)
+		}
+		if reveal {
+			item.IsCorrect = a.IsCorrect
+			item.Explanation = q.Explanation
+		}
+		sheet = append(sheet, item)
+	}
+
+	return sheet, nil
+}
+
+// SheetAnswers loads an attempt's questions in order, with what the sheet shows of each.
+func SheetAnswers(ctx context.Context, attemptID int64) ([]models.AttemptAnswer, error) {
+	return model.Query[models.AttemptAnswer]().
+		WhereEq("attempt_id", attemptID).
+		WithQuery("question.options", byPosition).
+		With("question.chapter").
+		OrderBy("position").
+		Get(ctx)
+}
+
+// Bookmarked maps each of the questions the user saved to its bookmark's ID.
+func Bookmarked(ctx context.Context, userID int64, questionIDs []int64) (map[int64]*int64, error) {
+	out := map[int64]*int64{}
+	if len(questionIDs) == 0 {
+		return out, nil
+	}
+
+	marks, err := model.Query[models.Bookmark]().WhereEq("user_id", userID).WhereIn("question_id", questionIDs).Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, b := range marks {
+		out[b.QuestionID] = &b.ID
+	}
+
+	return out, nil
+}
+
+// ImageURL is the public address of a question's picture, or nil when it has none.
+func ImageURL(ctx context.Context, path *string) *string {
+	if path == nil || *path == "" {
+		return nil
+	}
+
+	link, err := storage.Use("public").URL(ctx, *path)
+	if err != nil {
+		return nil
+	}
+
+	return &link
+}
+
+func byPosition(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
+	return q.OrderBy("position")
+}

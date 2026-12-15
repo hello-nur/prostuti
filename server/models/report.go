@@ -35,6 +35,7 @@ type AIRequest struct {
 	Model     string    `json:"model"`
 	OK        bool      `json:"ok" db:"ok"`
 	Millis    int       `json:"millis"`
+	Tokens    int       `json:"tokens" db:",default"`
 	Error     *string   `json:"error"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`

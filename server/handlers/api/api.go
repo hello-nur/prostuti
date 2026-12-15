@@ -136,6 +136,7 @@ func Questions(r *web.Request) *web.Response {
 	q := model.Query[models.Question]().
 		WhereEq("subject_id", subject.ID).
 		WhereEq("status", models.Published).
+		WhereEq("type", models.MCQ).
 		With("chapter").
 		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 			return q.OrderBy("position")
@@ -189,14 +190,19 @@ func (f *NewReport) Rules() validation.Rules {
 	)
 }
 
-// Report lets the app flag a server question; app users are anonymous.
+// Report lets the app flag a server question, naming the student when the app is signed in.
 func Report(r *web.Request) *web.Response {
 	form, err := r.Validate[NewReport]()
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	if err := actions.ReportQuestion(r, form.QuestionID, nil, form.Reason, form.Note); err != nil {
+	var reporter *int64
+	if user, err := User(r); err == nil && user != nil {
+		reporter = &user.ID
+	}
+
+	if err := actions.ReportQuestion(r, form.QuestionID, reporter, form.Reason, form.Note); err != nil {
 		return web.Fail(err)
 	}
 

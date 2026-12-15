@@ -21,7 +21,16 @@ export default function Dashboard({
     recent: Attempt[];
     stats: Stats;
 }) {
-    const user = usePage<SharedProps>().props.auth.user!;
+    const { auth, studyAI } = usePage<SharedProps>().props;
+    const user = auth.user!;
+    const tools = [
+        { href: '/tests/new', icon: '⏱', title: 'Mock test', text: 'Timed, with negative marking' },
+        { href: '/bank', icon: '🏛', title: 'Board questions', text: 'Past SSC, HSC and admission MCQs' },
+        { href: '/creative', icon: '✍', title: 'Creative questions', text: 'CQ with model answers' },
+        { href: '/ai-practice', icon: '✨', title: 'AI practice', text: 'Fresh questions on one chapter', ai: true },
+        { href: '/tutor', icon: '💬', title: 'AI tutor', text: 'Ask anything in your syllabus', ai: true },
+        { href: '/progress', icon: '📈', title: 'Progress', text: 'Strong and weak chapters' },
+    ].filter((t) => !t.ai || studyAI);
 
     return (
         <AppLayout title="Home">
@@ -44,6 +53,24 @@ export default function Dashboard({
                 <Stat label="Tests taken" value={stats.tests} />
                 <Stat label="Questions answered" value={stats.answered} />
                 <Stat label="Accuracy" value={stats.answered ? `${stats.accuracy}%` : '–'} />
+            </section>
+
+            <h2 className="mt-8 mb-3 font-semibold">Study</h2>
+            <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {tools.map((t) => (
+                    <Link key={t.href} href={t.href} className="card flex items-center gap-3 p-4 hover:border-pri">
+                        <span
+                            className="grid size-11 shrink-0 place-items-center rounded-xl bg-pri-soft text-lg"
+                            aria-hidden="true"
+                        >
+                            {t.icon}
+                        </span>
+                        <span className="min-w-0">
+                            <span className="block font-medium">{t.title}</span>
+                            <span className="block truncate text-xs text-mute">{t.text}</span>
+                        </span>
+                    </Link>
+                ))}
             </section>
 
             <h2 className="mt-8 mb-3 font-semibold">Subjects</h2>

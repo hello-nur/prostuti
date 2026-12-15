@@ -31,6 +31,12 @@ services:
         env_file: .env
         environment:
             DATABASE_URL: postgres://prostuti:${DB_PASSWORD}@db/prostuti?sslmode=disable
+            # The admin dashboard shows when the last backup ran.
+            BACKUP_DIR: /backups
+        volumes:
+            # Pictures staff add to questions.
+            - uploads:/app/storage/app/public
+            - ./backups:/backups:ro
         depends_on:
             migrate:
                 condition: service_completed_successfully
@@ -78,11 +84,12 @@ services:
             PGPASSWORD: ${DB_PASSWORD}
         volumes:
             - ./backups:/backups
+            - uploads:/uploads:ro
         entrypoint:
             [
                 'sh',
                 '-c',
-                "while true; do pg_dump -h db -U prostuti -Fc prostuti > /backups/prostuti-$$(date +%F).dump; find /backups -name '*.dump' -mtime +30 -delete; sleep 86400; done",
+                "while true; do pg_dump -h db -U prostuti -Fc prostuti > /backups/prostuti-$$(date +%F).dump; tar -czf /backups/uploads-$$(date +%F).tar.gz -C /uploads .; find /backups -name 'prostuti-*.dump' -mtime +30 -delete; find /backups -name 'uploads-*.tar.gz' -mtime +30 -delete; sleep 86400; done",
             ]
         depends_on:
             db:
@@ -91,3 +98,4 @@ services:
 volumes:
     pgdata:
     caddydata:
+    uploads:

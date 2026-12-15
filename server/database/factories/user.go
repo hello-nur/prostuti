@@ -9,7 +9,7 @@ import (
 var User = factory.New(func(fake *factory.Faker) models.User {
 	return models.User{
 		Name:            fake.Name(),
-		Email:           fake.Unique().Email(),
+		Email:           new(fake.Unique().Email()),
 		EmailVerifiedAt: new(fake.Now()),
 		Password:        new(fake.Password()),
 	}
@@ -19,16 +19,17 @@ func Unverified(_ *factory.Faker, user *models.User) {
 	user.EmailVerifiedAt = nil
 }
 
-// Student is a user who has picked SSC science.
-func Student(_ *factory.Faker, user *models.User) {
-	user.Role = models.Student
-	user.Level = new("ssc")
-	user.Track = new("ssc-science")
-}
+// StudentProfile is the study details of a student who picked SSC science.
+var StudentProfile = factory.New(func(*factory.Faker) models.Student {
+	return models.Student{Level: new("ssc"), Track: new("ssc-science")}
+}).For("user", User)
 
-func StaffRole(role models.Role) func(*factory.Faker, *models.User) {
-	return func(f *factory.Faker, user *models.User) {
-		Student(f, user)
+// Student is a student user with their StudentProfile loaded.
+var Student = User.HasOne("student", StudentProfile)
+
+// Staff is a staff member with role. Staff have no Student row unless a test adds one.
+func Staff(role models.Role) *factory.Factory[models.User] {
+	return User.State(func(_ *factory.Faker, user *models.User) {
 		user.Role = role
-	}
+	})
 }

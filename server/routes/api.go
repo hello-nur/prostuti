@@ -2,6 +2,7 @@ package routes
 
 import (
 	laravel "go.laravel.com"
+	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
@@ -16,6 +17,31 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Get("/catalog", api.Catalog).Middleware(middleware.ThrottlePerMinute(30))
 	route.Get("/questions", api.Questions).Middleware(middleware.ThrottlePerMinute(60).WithBucket("api-questions"))
 	route.Post("/reports", api.Report).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-reports"))
+
+	route.Post("/auth/google", api.GoogleLogin).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-google"))
+	route.Post("/auth/otp", api.SendCode).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-otp"))
+	route.Post("/auth/otp/verify", api.VerifyCode).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-otp-verify"))
+
+	route.Middleware(auth.Via(api.User), middleware.ThrottlePerMinute(120).WithBucket("api-user")).Group(func(route *routing.Router) {
+		route.Delete("/auth/token", api.Logout)
+		route.Get("/me", api.Me)
+		route.Put("/me", api.UpdateMe)
+		route.Get("/attempts", api.Attempts)
+		route.Post("/attempts", api.StartAttempt).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-attempts"))
+		route.Get("/attempts/{attempt}", api.Attempt)
+		route.Put("/attempts/{attempt}/answers/{question}", api.Answer)
+		route.Post("/attempts/{attempt}/submission", api.Submit)
+		route.Get("/board-questions", api.BoardQuestions)
+		route.Get("/creative-questions", api.CreativeQuestions)
+		route.Get("/bookmarks", api.Bookmarks)
+		route.Post("/bookmarks", api.AddBookmark)
+		route.Put("/bookmarks/{bookmark}", api.UpdateBookmark)
+		route.Delete("/bookmarks/{bookmark}", api.RemoveBookmark)
+		route.Post("/ai/questions", api.AIQuestions).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-ai-practice"))
+		route.Get("/ai/tutor", api.TutorHistory)
+		route.Post("/ai/tutor", api.AskTutor).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-tutor"))
+		route.Get("/progress", api.Progress)
+	})
 }
 
 func version(*web.Request) *web.Response {

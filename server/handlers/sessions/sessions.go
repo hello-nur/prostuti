@@ -10,13 +10,21 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
-	"app/handlers/sociallogin"
+	"app/actions"
 	"app/services"
+	"app/settings"
 )
 
 func Create(r *web.Request) *web.Response {
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Auth/Login", inertia.Props{
-		"devLogin": services.From(r).DevLogin,
+		"devLogin":    services.From(r).DevLogin,
+		"googleLogin": cfg.GoogleLogin && services.From(r).GoogleReady,
+		"phoneLogin":  cfg.PhoneLogin,
 	})
 }
 
@@ -54,7 +62,7 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	email := strings.ToLower(form.Email)
-	user, err := sociallogin.FindOrCreate(r, &social.Profile{
+	user, err := actions.FindOrCreateUser(r, &social.Profile{
 		Provider:      "dev",
 		ID:            email,
 		Name:          form.Name,
@@ -65,7 +73,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if err := auth.Login(r, user, true); err != nil {
+	if err := actions.Login(r, user, true, "dev"); err != nil {
 		return web.Fail(err)
 	}
 

@@ -1,25 +1,50 @@
 import { useForm } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 import AppLayout from '@/layouts/AppLayout';
-import type { Chapter, Subject, Track } from '@/types';
+import type { Chapter, Subject, Topic, Track } from '@/types';
+
+const levels = ['Any', 'Very easy', 'Easy', 'Medium', 'Hard', 'Very hard'];
 
 export default function Create({
     track,
     subjects,
     chapters,
+    topics,
+    boards,
 }: {
     track: Track;
     subjects: Subject[];
     chapters: Chapter[];
+    topics: Topic[];
+    boards: string[];
 }) {
     const form = useForm({
         mode: 'mock',
         subject_ids: [] as number[],
         chapter_ids: [] as number[],
+        topic_ids: [] as number[],
+        difficulty: 0,
+        board: '',
+        year: '',
         count: 25,
         minutes: 25,
         negative: track.negative_mark > 0,
     });
+    form.transform((data) => ({ ...data, year: data.year ? Number(data.year) : 0 }));
+    const mock = form.data.mode === 'mock';
+    const byChapter = useMemo(() => {
+        const map = new Map<number, Topic[]>();
+        topics.forEach((t) => map.set(t.chapter_id, [...(map.get(t.chapter_id) ?? []), t]));
+        return map;
+    }, [topics]);
+    const chosenTopics = form.data.chapter_ids.flatMap((id) => byChapter.get(id) ?? []);
+    const toggleTopic = (id: number) =>
+        form.setData(
+            'topic_ids',
+            form.data.topic_ids.includes(id)
+                ? form.data.topic_ids.filter((x) => x !== id)
+                : [...form.data.topic_ids, id],
+        );
     const [open, setOpen] = useState<number | null>(null);
     const bySubject = useMemo(() => {
         const map = new Map<number, Chapter[]>();
@@ -44,6 +69,9 @@ export default function Create({
                 ? form.data.subject_ids
                 : [...form.data.subject_ids, c.subject_id],
             chapter_ids: on ? form.data.chapter_ids.filter((x) => x !== c.id) : [...form.data.chapter_ids, c.id],
+            topic_ids: on
+                ? form.data.topic_ids.filter((x) => !(byChapter.get(c.id) ?? []).some((t) => t.id === x))
+                : form.data.topic_ids,
         });
     };
     const pool = form.data.subject_ids.reduce((n, id) => {
@@ -53,7 +81,7 @@ export default function Create({
     }, 0);
 
     return (
-        <AppLayout title="New mock test">
+        <AppLayout title={mock ? 'New mock test' : 'New practice set'}>
             <form
                 onSubmit={(e) => {
                     e.preventDefault();
@@ -62,7 +90,7 @@ export default function Create({
                 className="grid gap-6 lg:grid-cols-[1fr_320px]"
             >
                 <section>
-                    <h1 className="text-2xl font-bold">New mock test</h1>
+                    <h1 className="text-2xl font-bold">{mock ? 'New mock test' : 'New practice set'}</h1>
                     <p className="mt-1 text-sm text-mute">
                         Pick subjects. Open a subject to choose only some chapters; otherwise the whole subject is used.
                     </p>
@@ -120,10 +148,109 @@ export default function Create({
                             );
                         })}
                     </ul>
+
+                    {chosenTopics.length > 0 && (
+                        <div className="mt-4">
+                            <p className="label">Topics (optional)</p>
+                            <div className="flex flex-wrap gap-2">
+                                {chosenTopics.map((t) => (
+                                    <button
+                                        key={t.id}
+                                        type="button"
+                                        aria-pressed={form.data.topic_ids.includes(t.id)}
+                                        onClick={() => toggleTopic(t.id)}
+                                        className={`chip px-3 py-1 ${
+                                            form.data.topic_ids.includes(t.id)
+                                                ? 'bg-pri text-pri-ink'
+                                                : 'bg-card text-mute ring-1 ring-line'
+                                        }`}
+                                    >
+                                        {t.name} · {t.questions_count ?? 0}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
                 </section>
 
                 <aside className="card h-fit space-y-4 p-5 lg:sticky lg:top-24">
                     <h2 className="font-semibold">Settings</h2>
+                    <div
+                        className="grid grid-cols-2 gap-1 rounded-xl bg-bg p-1"
+                        role="radiogroup"
+                        aria-label="Kind of test"
+                    >
+                        {(['mock', 'practice'] as const).map((m) => (
+                            <button
+                                key={m}
+                                type="button"
+                                role="radio"
+                                aria-checked={form.data.mode === m}
+                                onClick={() => form.setData('mode', m)}
+                                className={`rounded-lg py-2 text-sm font-medium ${
+                                    form.data.mode === m ? 'bg-card shadow-sm' : 'text-mute'
+                                }`}
+                            >
+                                {m === 'mock' ? 'Timed mock' : 'Practice'}
+                            </button>
+                        ))}
+                    </div>
+                    <p className="text-xs text-mute">
+                        {mock
+                            ? 'Answers show after you submit, like a real exam.'
+                            : 'The answer shows right after each question. No timer.'}
+                    </p>
+                    <div>
+                        <label className="label" htmlFor="difficulty">
+                            Difficulty
+                        </label>
+                        <select
+                            id="difficulty"
+                            className="field"
+                            value={form.data.difficulty}
+                            onChange={(e) => form.setData('difficulty', Number(e.target.value))}
+                        >
+                            {levels.map((l, i) => (
+                                <option key={l} value={i}>
+                                    {l}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                        <div>
+                            <label className="label" htmlFor="board">
+                                Board
+                            </label>
+                            <select
+                                id="board"
+                                className="field"
+                                value={form.data.board}
+                                onChange={(e) => form.setData('board', e.target.value)}
+                            >
+                                <option value="">Any</option>
+                                {boards.map((b) => (
+                                    <option key={b}>{b}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div>
+                            <label className="label" htmlFor="year">
+                                Year
+                            </label>
+                            <input
+                                id="year"
+                                inputMode="numeric"
+                                placeholder="Any"
+                                className="field"
+                                value={form.data.year}
+                                onChange={(e) => form.setData('year', e.target.value.replace(/\D/g, '').slice(0, 4))}
+                            />
+                        </div>
+                    </div>
+                    {(form.data.board || form.data.year) && (
+                        <p className="text-xs text-mute">Only past board questions match these filters.</p>
+                    )}
                     <div>
                         <label className="label" htmlFor="count">
                             Questions: {form.data.count}
@@ -140,38 +267,42 @@ export default function Create({
                         />
                         {form.errors.count && <p className="text-sm text-bad">{form.errors.count}</p>}
                     </div>
-                    <div>
-                        <label className="label" htmlFor="minutes">
-                            Time: {form.data.minutes} minutes
+                    {mock && (
+                        <div>
+                            <label className="label" htmlFor="minutes">
+                                Time: {form.data.minutes} minutes
+                            </label>
+                            <input
+                                id="minutes"
+                                type="range"
+                                min={5}
+                                max={180}
+                                step={5}
+                                value={form.data.minutes}
+                                onChange={(e) => form.setData('minutes', Number(e.target.value))}
+                                className="w-full accent-[var(--color-pri)]"
+                            />
+                            {form.errors.minutes && <p className="text-sm text-bad">{form.errors.minutes}</p>}
+                        </div>
+                    )}
+                    {mock && (
+                        <label className="flex items-center gap-2 text-sm">
+                            <input
+                                type="checkbox"
+                                checked={form.data.negative}
+                                onChange={(e) => form.setData('negative', e.target.checked)}
+                                className="accent-[var(--color-pri)]"
+                            />
+                            Negative marking ({track.negative_mark || 0.25} per wrong answer)
                         </label>
-                        <input
-                            id="minutes"
-                            type="range"
-                            min={5}
-                            max={180}
-                            step={5}
-                            value={form.data.minutes}
-                            onChange={(e) => form.setData('minutes', Number(e.target.value))}
-                            className="w-full accent-[var(--color-pri)]"
-                        />
-                        {form.errors.minutes && <p className="text-sm text-bad">{form.errors.minutes}</p>}
-                    </div>
-                    <label className="flex items-center gap-2 text-sm">
-                        <input
-                            type="checkbox"
-                            checked={form.data.negative}
-                            onChange={(e) => form.setData('negative', e.target.checked)}
-                            className="accent-[var(--color-pri)]"
-                        />
-                        Negative marking ({track.negative_mark || 0.25} per wrong answer)
-                    </label>
+                    )}
                     <p className="text-xs text-mute">
                         {form.data.subject_ids.length
                             ? `${pool} questions available${pool < form.data.count ? ', so the test will have fewer' : ''}.`
                             : 'No subject chosen yet.'}
                     </p>
                     <button className="btn-pri w-full" disabled={form.processing || form.data.subject_ids.length === 0}>
-                        Start test
+                        {mock ? 'Start test' : 'Start practice'}
                     </button>
                 </aside>
             </form>

@@ -7,15 +7,26 @@ import (
 	"app/gate"
 	"app/handlers/adminchapters"
 	"app/handlers/adminhome"
+	"app/handlers/adminlevels"
 	"app/handlers/adminquestions"
 	"app/handlers/adminreports"
-	"app/handlers/adminusers"
+	"app/handlers/adminsettings"
+	"app/handlers/adminstaff"
+	"app/handlers/adminstudents"
+	"app/handlers/adminsubjects"
+	"app/handlers/admintopics"
+	"app/handlers/admintracks"
 	"app/handlers/aidrafts"
+	"app/handlers/auditlogs"
+	"app/handlers/questionimages"
 	"app/handlers/questionimports"
 	"app/handlers/questionstatuses"
+	"app/handlers/questiontemplates"
+	"app/handlers/smstests"
+	"app/handlers/staffpasswords"
 )
 
-// Admin registers the admin panel. Every route needs staff; some need a reviewer or an admin.
+// Admin registers the admin panel. Every route needs staff; the rest need a reviewer, a content manager or an admin.
 func Admin(route *routing.Router) {
 	route.Get("/", adminhome.Show).Name("home")
 
@@ -27,6 +38,8 @@ func Admin(route *routing.Router) {
 		Update:  adminquestions.Update,
 		Destroy: adminquestions.Destroy,
 	})
+	route.Post("/questions/{question}/image", questionimages.Store).Name("questions.image.store")
+	route.Delete("/questions/{question}/image", questionimages.Destroy).Name("questions.image.destroy")
 
 	reviewers := route.Middleware(gate.Reviewers{})
 	reviewers.Put("/question-statuses", questionstatuses.Update).Name("question-statuses.update")
@@ -34,14 +47,33 @@ func Admin(route *routing.Router) {
 	reviewers.Put("/reports/{report}", adminreports.Update).Name("reports.update")
 	reviewers.Get("/ai", aidrafts.Create).Name("ai.create")
 	reviewers.Post("/ai", aidrafts.Store).Name("ai.store").Middleware(middleware.ThrottlePerMinute(6).WithBucket("ai-drafts"))
-	reviewers.Get("/imports/new", questionimports.Create).Name("imports.create")
-	reviewers.Post("/imports", questionimports.Store).Name("imports.store")
+
+	content := route.Middleware(gate.ContentManagers{})
+	content.Get("/imports/new", questionimports.Create).Name("imports.create")
+	content.Post("/imports", questionimports.Store).Name("imports.store")
+	content.Get("/imports/template", questiontemplates.Show).Name("imports.template")
+	content.Get("/syllabus", adminchapters.Index).Name("syllabus")
+	content.Post("/levels", adminlevels.Store).Name("levels.store")
+	content.Put("/levels/{level}", adminlevels.Update).Name("levels.update")
+	content.Post("/tracks", admintracks.Store).Name("tracks.store")
+	content.Put("/tracks/{track}", admintracks.Update).Name("tracks.update")
+	content.Post("/subjects", adminsubjects.Store).Name("subjects.store")
+	content.Put("/subjects/{subject}", adminsubjects.Update).Name("subjects.update")
+	content.Post("/chapters", adminchapters.Store).Name("chapters.store")
+	content.Put("/chapters/{chapter}", adminchapters.Update).Name("chapters.update")
+	content.Post("/topics", admintopics.Store).Name("topics.store")
+	content.Put("/topics/{topic}", admintopics.Update).Name("topics.update")
+	content.Delete("/topics/{topic}", admintopics.Destroy).Name("topics.destroy")
 
 	admins := route.Middleware(gate.Admins{})
-	admins.Get("/syllabus", adminchapters.Index).Name("syllabus")
-	admins.Post("/chapters", adminchapters.Store).Name("chapters.store")
-	admins.Put("/chapters/{chapter}", adminchapters.Update).Name("chapters.update")
-	admins.Get("/users", adminusers.Index).Name("users.index")
-	admins.Put("/users/{user}", adminusers.Update).Name("users.update")
-
+	admins.Get("/students", adminstudents.Index).Name("students.index")
+	admins.Put("/students/{user}", adminstudents.Update).Name("students.update")
+	admins.Get("/staff", adminstaff.Index).Name("staff.index")
+	admins.Post("/staff", adminstaff.Store).Name("staff.store")
+	admins.Put("/staff/{user}", adminstaff.Update).Name("staff.update")
+	admins.Post("/staff/{user}/password", staffpasswords.Store).Name("staff.password.store")
+	admins.Get("/settings", adminsettings.Edit).Name("settings.edit")
+	admins.Put("/settings", adminsettings.Update).Name("settings.update")
+	admins.Post("/sms-tests", smstests.Store).Name("sms-tests.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("sms-tests"))
+	admins.Get("/audit", auditlogs.Index).Name("audit.index")
 }

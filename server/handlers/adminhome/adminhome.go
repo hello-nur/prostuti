@@ -1,6 +1,10 @@
 package adminhome
 
 import (
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
 	"time"
 
 	"go.laravel.com/date"
@@ -9,14 +13,26 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
+	"app/ai"
 	"app/models"
 	"app/services"
+	"app/settings"
 )
 
 type count struct {
 	Status string `json:"status"`
 	Total  int    `json:"total"`
 }
+
+type backup struct {
+	Name  string    `json:"name"`
+	Bytes int64     `json:"bytes"`
+	At    time.Time `json:"at"`
+}
+
+// dhaka is Bangladesh time, which has no daylight saving, so "today" on the overview starts at the students' midnight
+// even when the server runs in UTC.
+var dhaka = time.FixedZone("Asia/Dhaka", 6*60*60)
 
 func Show(r *web.Request) *web.Response {
 	var byStatus []count
@@ -25,17 +41,36 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	today := date.Now(r).Truncate(24 * time.Hour)
+	today := date.StartOfDay(date.Now(r).In(dhaka))
 	numbers := map[string]func() (int, error){
 		"open_reports": func() (int, error) { return model.Query[models.Report]().WhereEq("status", models.ReportOpen).Count(r) },
-		"students":     func() (int, error) { return model.Query[models.User]().WhereEq("role", models.Student).Count(r) },
-		"new_students": func() (int, error) { return model.Query[models.User]().WhereGe("created_at", today).Count(r) },
-		"tests_today":  func() (int, error) { return model.Query[models.Attempt]().WhereGe("created_at", today).Count(r) },
+		"students":     func() (int, error) { return model.Query[models.User]().WhereEq("role", models.StudentRole).Count(r) },
+		"new_students": func() (int, error) {
+			return model.Query[models.User]().WhereEq("role", models.StudentRole).WhereGe("created_at", today).Count(r)
+		},
+		"active_today": func() (int, error) {
+			return model.Query[models.Attempt]().
+				WhereRaw("user_id in (select id from users where role = ?)", models.StudentRole).
+				WhereGe("created_at", today).
+				CountDistinct(r, "user_id")
+		},
+		"tests_today": func() (int, error) { return model.Query[models.Attempt]().WhereGe("created_at", today).Count(r) },
 		"ai_ok_today": func() (int, error) {
 			return model.Query[models.AIRequest]().WhereGe("created_at", today).WhereEq("ok", true).Count(r)
 		},
 		"ai_failed_today": func() (int, error) {
 			return model.Query[models.AIRequest]().WhereGe("created_at", today).WhereEq("ok", false).Count(r)
+		},
+		"ai_tokens_today": func() (int, error) {
+			n, err := model.Query[models.AIRequest]().WhereGe("created_at", today).Sum[*int64](r, "tokens")
+			if n == nil {
+				return 0, err
+			}
+			return int(*n), err
+		},
+		"ai_tokens_month": func() (int, error) { return ai.MonthTokens(r) },
+		"flagged": func() (int, error) {
+			return model.Query[models.Question]().WhereNotNull("stats_flag").WhereEq("status", models.Published).Count(r)
 		},
 	}
 
@@ -48,9 +83,54 @@ func Show(r *web.Request) *web.Response {
 		stats[name] = n
 	}
 
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	client, err := services.AI(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Admin/Dashboard", inertia.Props{
-		"byStatus":     byStatus,
-		"stats":        stats,
-		"aiConfigured": services.From(r).AI.Configured(),
+		"byStatus": byStatus,
+		"stats":    stats,
+		"setup": map[string]any{
+			"ai":            client.Configured(),
+			"ai_budget":     cfg.AIMonthlyTokens,
+			"google":        cfg.GoogleLogin && services.From(r).GoogleReady,
+			"phone":         cfg.PhoneLogin,
+			"sms_gateway":   cfg.SMSGateway,
+			"two_factor":    cfg.StaffTwoFactor,
+			"backups_known": services.From(r).BackupDir != "",
+		},
+		"backup": latestBackup(services.From(r).BackupDir),
 	})
+}
+
+// latestBackup reads the folder the nightly backup service writes to, when the app can see it.
+func latestBackup(dir string) *backup {
+	if dir == "" {
+		return nil
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil
+	}
+
+	var found []backup
+	for _, e := range entries {
+		info, err := e.Info()
+		if err != nil || e.IsDir() || !strings.HasSuffix(e.Name(), ".dump") {
+			continue
+		}
+		found = append(found, backup{Name: filepath.Base(e.Name()), Bytes: info.Size(), At: info.ModTime()})
+	}
+	if len(found) == 0 {
+		return nil
+	}
+
+	latest := slices.MaxFunc(found, func(a, b backup) int { return a.At.Compare(b.At) })
+
+	return &latest
 }

@@ -34,3 +34,6 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 
 	return laraveltest.New(t, bootstrap.Options(), with...)
 }
+
+// WithGoogle sets up Google sign-in, which needs its keys from the environment.
+var WithGoogle = laraveltest.Env(map[string]string{"GOOGLE_CLIENT_ID": "web-client", "GOOGLE_CLIENT_SECRET": "web-secret"})
