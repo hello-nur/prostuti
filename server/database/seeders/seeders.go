@@ -17,6 +17,7 @@ import (
 var All = []laravel.Seeder{
 	{Name: "catalog", Run: Catalog, WithoutEvents: true},
 	{Name: "bank", Run: Bank, WithoutEvents: true},
+	{Name: "school", Run: School, WithoutEvents: true},
 }
 
 //go:embed data/catalog.json
@@ -24,6 +25,9 @@ var catalogJSON []byte
 
 //go:embed data/questions.json
 var questionsJSON []byte
+
+//go:embed data/school.json
+var schoolJSON []byte
 
 type catalogFile struct {
 	Levels []struct {
@@ -124,14 +128,49 @@ func Catalog(ctx context.Context) error {
 }
 
 // Bank adds the Android app's built-in questions that the database does not have yet, so questions added to the app
-// later reach the server on the next deploy. A question counts as present when its subject already has one with the same
-// text, whoever wrote it, so admin edits and deletions of other questions are left alone.
+// later reach the server on the next deploy.
 func Bank(ctx context.Context) error {
 	var questions []bankQuestion
 	if err := json.Unmarshal(questionsJSON, &questions); err != nil {
 		return fmt.Errorf("read questions: %w", err)
 	}
 
+	return addQuestions(ctx, questions, "Prostuti app built-in bank")
+}
+
+// School adds chapters and a starter set of questions for Class 1–8, which the app's bank does not cover, so those
+// classes open for students. Teachers are expected to review and extend them in the admin panel.
+func School(ctx context.Context) error {
+	var file struct {
+		Chapters  map[string][]string `json:"chapters"`
+		Questions []bankQuestion      `json:"questions"`
+	}
+	if err := json.Unmarshal(schoolJSON, &file); err != nil {
+		return fmt.Errorf("read school questions: %w", err)
+	}
+
+	for slug, names := range file.Chapters {
+		subject, err := model.Query[models.Subject]().WhereEq("slug", slug).First(ctx)
+		if err != nil {
+			return fmt.Errorf("subject %s: %w", slug, err)
+		}
+		for n, name := range names {
+			_, _, err := model.FirstOrCreate[models.Chapter](ctx,
+				db.Values{"subject_id": subject.ID, "number": n + 1},
+				db.Values{"name": name},
+			)
+			if err != nil {
+				return fmt.Errorf("chapter %s %d: %w", slug, n+1, err)
+			}
+		}
+	}
+
+	return addQuestions(ctx, file.Questions, "Prostuti starter set for school classes")
+}
+
+// addQuestions publishes the questions the database does not have yet. A question counts as present when its subject
+// already has one with the same text, whoever wrote it, so admin edits and deletions of other questions are left alone.
+func addQuestions(ctx context.Context, questions []bankQuestion, note string) error {
 	chapters, err := model.Query[models.Chapter]().With("subject").Get(ctx)
 	if err != nil {
 		return err
@@ -172,7 +211,7 @@ func Bank(ctx context.Context) error {
 			Difficulty:  3,
 			Status:      models.Published,
 			Origin:      models.FromBank,
-			SourceNote:  "Prostuti app built-in bank",
+			SourceNote:  note,
 		})
 		if err != nil {
 			return fmt.Errorf("question %q: %w", q.Stem, err)

@@ -21,7 +21,7 @@ func TestTheAppGetsTheSyllabus(t *testing.T) {
 	res.AssertJSONPath("levels.0.slug", "ssc").AssertJSONPath("levels.0.tracks.0.subjects.0", "ban").
 		AssertJSONPath("levels.0.tracks.0.open", true).
 		AssertJSONPath("levels.3.slug", "jobs").AssertJSONPath("levels.3.tracks.0.slug", "job-bcs").
-		AssertJSONPath("levels.5.slug", "junior").AssertJSONPath("levels.5.tracks.0.open", false)
+		AssertJSONPath("levels.5.slug", "junior").AssertJSONPath("levels.5.tracks.0.open", true)
 }
 
 func TestTheAppGetsPublishedQuestionsWithAnswers(t *testing.T) {

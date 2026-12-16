@@ -217,14 +217,44 @@ func setCounts(t *testing.T, client *laraveltest.Client, q models.Question, answ
 	}
 }
 
-func TestSchoolClassesOpenOnceTheyHavePublishedQuestions(t *testing.T) {
+func TestEverySchoolClassOpensWithTheStarterSet(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.Student)
-	as := client.ActingAs(&student).From("/profile")
 
 	client.ActingAs(&student).Get("/profile").AssertOK().
 		AssertInertiaMatches(func(props *webtest.JSON) {
-			props.Contains("openTracks", "ssc-science").Contains("openTracks", "job-bcs").
+			for class := 1; class <= 8; class++ {
+				props.Contains("openTracks", fmt.Sprintf("class-%d", class))
+			}
+		})
+
+	before, err := model.Query[models.Question]().Count(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := seeders.School(client.Context()); err != nil {
+		t.Fatal(err)
+	}
+	client.AssertDatabaseCount("questions", before)
+}
+
+func TestASchoolClassClosesWhileNoneOfItsQuestionsArePublished(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+	student := client.Create(factories.Student)
+	as := client.ActingAs(&student).From("/profile")
+
+	var classSix []int64
+	for _, slug := range []string{"c6_ban", "c6_eng", "c6_math", "c6_sci", "c6_bgs", "c6_ict"} {
+		classSix = append(classSix, subject(t, client, slug).ID)
+	}
+	if _, err := db.Table("questions").WhereIn("subject_id", classSix).Update(ctx, db.Values{"status": models.InReview}); err != nil {
+		t.Fatal(err)
+	}
+
+	client.ActingAs(&student).Get("/profile").AssertOK().
+		AssertInertiaMatches(func(props *webtest.JSON) {
+			props.Contains("openTracks", "ssc-science").Contains("openTracks", "class-5").
 				Where[[]any]("openTracks", func(open []any) bool {
 				for _, slug := range open {
 					if slug == "class-6" {
@@ -237,11 +267,11 @@ func TestSchoolClassesOpenOnceTheyHavePublishedQuestions(t *testing.T) {
 	as.Put("/profile", url.Values{"name": {"Rafi"}, "track": {"class-6"}}).AssertRedirectBackWithErrors("track")
 
 	bangla := subject(t, client, "c6_ban")
-	chapter := models.Chapter{SubjectID: bangla.ID, Number: 1, Name: "Poems"}
-	if err := model.Create(client.Context(), &chapter); err != nil {
+	chapter, err := model.Query[models.Chapter]().WhereEq("subject_id", bangla.ID).WhereEq("number", 1).First(ctx)
+	if err != nil {
 		t.Fatal(err)
 	}
-	_, err := actions.CreateQuestion(client.Context(), actions.QuestionInput{
+	_, err = actions.CreateQuestion(ctx, actions.QuestionInput{
 		SubjectID: bangla.ID, ChapterID: chapter.ID, Stem: "Who wrote the poem?", Options: []string{"A", "B", "C", "D"},
 		Correct: 0, Difficulty: 2, Status: models.Published, Origin: models.FromManual,
 	})

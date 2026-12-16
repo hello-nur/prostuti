@@ -122,7 +122,7 @@ export default function Edit({
                                                     </>
                                                 )}
                                                 <span className="leading-tight">
-                                                    {shortName(l)}
+                                                    {shortName(l.name_en)}
                                                     {!isOpen(l) && (
                                                         <span className="ml-1.5 text-xs font-normal text-warn">
                                                             soon
@@ -307,9 +307,10 @@ export default function Edit({
     );
 }
 
-// "Primary (Class 1–5)" reads well in the panel; the tab only needs "Primary".
-function shortName(l: Level) {
-    return l.name_en.replace(/\s*\(.*\)\s*$/, '');
+// "Primary (Class 1–5)" reads well in the panel and "Bangla (Class 3)" in a subject list, but a tab or a small label
+// only needs the first part.
+function shortName(name: string) {
+    return name.replace(/\s*\(.*\)\s*$/, '');
 }
 
 function Field({
@@ -450,7 +451,7 @@ function StudyCard({
                 {track && level ? (
                     <p className="mt-0.5 text-sm">
                         <span className="font-medium">
-                            {level.name_en.replace(/\s*\(.*\)\s*$/, '')} · {track.name_en}
+                            {shortName(level.name_en)} · {track.name_en}
                         </span>
                         <span className="block text-mute">{track.name_bn}</span>
                     </p>
@@ -467,7 +468,7 @@ function StudyCard({
                                 <li key={s.slug} title={s.name_en} className="text-center">
                                     <SubjectArt slug={s.slug} icon={s.icon} className="mx-auto aspect-4/3 w-full" />
                                     <span className="mt-0.5 block truncate text-[11px] leading-tight text-mute">
-                                        {s.name_en}
+                                        {shortName(s.name_en)}
                                     </span>
                                 </li>
                             ))}
