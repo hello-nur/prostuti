@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/auth/social"
 	"go.laravel.com/crypt"
+	"go.laravel.com/mail"
 )
 
 type Role string
@@ -70,6 +71,10 @@ type User struct {
 
 func CurrentUser(ctx context.Context) *User {
 	return auth.User[User](ctx)
+}
+
+func (u User) MailAddress() mail.Address {
+	return mail.Address{Name: u.Name, Email: deref(u.Email)}
 }
 
 // Contact is how staff pages name a user who may have only an email or only a phone.

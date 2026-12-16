@@ -18,16 +18,25 @@ import (
 	"app/handlers/bookmarks"
 	"app/handlers/creative"
 	"app/handlers/dashboard"
+	"app/handlers/devlogins"
+	"app/handlers/emailverifications"
 	"app/handlers/exams"
 	"app/handlers/examsittings"
+	"app/handlers/home"
 	"app/handlers/leaderboard"
 	"app/handlers/notices"
+	"app/handlers/passwordcodes"
+	"app/handlers/passwordresets"
 	"app/handlers/passwords"
 	"app/handlers/phonecodes"
 	"app/handlers/phonelogins"
+	"app/handlers/phoneverificationcodes"
+	"app/handlers/phoneverifications"
 	"app/handlers/profile"
 	"app/handlers/progress"
+	"app/handlers/registrations"
 	"app/handlers/reports"
+	"app/handlers/resetlinks"
 	"app/handlers/resultchecks"
 	"app/handlers/results"
 	"app/handlers/savedresults"
@@ -42,13 +51,22 @@ import (
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
-	route.Get("/", home).Name("home")
+	route.Get("/", home.Show).Name("home")
 	route.Get("/privacy", page("Legal/Privacy")).Name("privacy")
 	route.Get("/terms", page("Legal/Terms")).Name("terms")
 
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/login", sessions.Create).Name("login")
-		route.Post("/dev-login", sessions.Store).Middleware(middleware.ThrottlePerMinute(10))
+		route.Post("/login", sessions.Store).Name("login.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("logins"))
+		route.Get("/register", registrations.Create).Name("register")
+		route.Post("/register", registrations.Store).Name("register.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("registrations"))
+		route.Get("/forgot-password", passwordresets.Create).Name("password.request")
+		route.Post("/forgot-password", passwordresets.Store).Name("password.email").Middleware(middleware.ThrottlePerMinute(5).WithBucket("password-resets"))
+		route.Get("/forgot-password/code", passwordcodes.Create).Name("password.code")
+		route.Post("/forgot-password/code", passwordcodes.Store).Name("password.code.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("password-codes"))
+		route.Get("/reset-password/{token}", resetlinks.Create).Name("password.reset")
+		route.Post("/reset-password", resetlinks.Store).Name("password.update.link").Middleware(middleware.ThrottlePerMinute(10).WithBucket("reset-links"))
+		route.Post("/dev-login", devlogins.Store).Middleware(middleware.ThrottlePerMinute(10))
 		route.Get("/auth/{provider}/redirect", sociallogin.Redirect).Middleware(middleware.ThrottlePerMinute(20))
 		route.Get("/auth/{provider}/callback", sociallogin.Callback).Middleware(middleware.ThrottlePerMinute(20))
 		route.Post("/phone-codes", phonecodes.Store).Name("phone-codes.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("phone-codes"))
@@ -60,12 +78,18 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Post("/logout", sessions.Destroy).Name("logout")
+		route.Get("/verify-phone", phoneverifications.Create).Name("phone.verify")
+		route.Post("/verify-phone", phoneverifications.Store).Name("phone.verify.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("phone-verifications"))
+		route.Post("/verify-phone/code", phoneverificationcodes.Store).Name("phone.verify.code").Middleware(middleware.ThrottlePerMinute(3).WithBucket("phone-verification-codes"))
+		route.Get("/email/verify", emailverifications.Create).Name("verification.notice")
+		route.Post("/email/verification-notification", emailverifications.Store).Middleware(middleware.ThrottlePerMinute(6).WithBucket("verification-resend"))
+		route.Get("/email/verify/{id}/{hash}", emailverifications.Show).Name("verification.verify").Middleware(middleware.ThrottlePerMinute(6).WithBucket("verification-verify"))
 		route.Middleware(gate.Staff{}).Group(func(staff *routing.Router) {
 			staff.Get("/password", passwords.Edit).Name("password.edit")
 			staff.Put("/password", passwords.Update).Name("password.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("passwords"))
 		})
 
-		route.Middleware(gate.FreshPassword{}).Group(func(route *routing.Router) {
+		route.Middleware(gate.FreshPassword{}, gate.Verified{}).Group(func(route *routing.Router) {
 			route.Get("/profile", profile.Edit).Name("profile.edit")
 			route.Put("/profile", profile.Update).Name("profile.update")
 
@@ -123,12 +147,4 @@ func page(component string) func(*web.Request) *web.Response {
 	return func(*web.Request) *web.Response {
 		return inertia.Render(component, nil)
 	}
-}
-
-func home(r *web.Request) *web.Response {
-	if auth.Check(r) {
-		return web.RedirectRoute("dashboard")
-	}
-
-	return inertia.Render("Home", nil)
 }

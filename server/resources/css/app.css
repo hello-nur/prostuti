@@ -8,6 +8,7 @@
 
 @theme {
     --font-sans: 'Inter', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif, 'Noto Color Emoji';
+    --font-display: 'Anek Bangla', 'Hind Siliguri', 'Inter', ui-sans-serif, sans-serif;
     --color-bg: light-dark(#f6f4ee, #0d1512);
     --color-card: light-dark(#ffffff, #16211d);
     --color-ink: light-dark(#14201b, #e8efe9);
@@ -22,6 +23,43 @@
     --color-ok-soft: light-dark(#e2f5ea, #123322);
     --color-warn: light-dark(#b26a00, #f2b14c);
     --color-warn-soft: light-dark(#fff2db, #35290f);
+
+    /* The front page and sign-in pages: a board-exam green band, OMR answer-sheet paper and its vermilion ink. */
+    --color-band: light-dark(#0b5d45, #0c3328);
+    --color-band-deep: light-dark(#084634, #08241c);
+    --color-band-ink: #f2f8f4;
+    --color-band-mute: #b9d6c8;
+    --color-paper: #fffdf6;
+    --color-paper-ink: #1c2521;
+    --color-paper-mute: #5b6660;
+    --color-omr: light-dark(#c2412a, #ff8566);
+    --color-omr-ink: #c2412a;
+    --color-omr-soft: light-dark(#fbe7e0, #3b1d16);
+    --color-graphite: #2e3331;
+
+    --animate-rise: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    --animate-sheet-in: sheet-in 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    --animate-pencil: pencil 0.45s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+
+    /* Entrances start from a visible state, so nothing is hidden if the animation is late or never runs. */
+    @keyframes rise {
+        from {
+            transform: translateY(0.75rem);
+        }
+    }
+    @keyframes sheet-in {
+        from {
+            transform: translate(-1rem, 1.75rem) rotate(-3deg);
+        }
+    }
+    @keyframes pencil {
+        from {
+            clip-path: inset(0 100% 0 0 round 999px);
+        }
+        to {
+            clip-path: inset(0 0 0 0 round 999px);
+        }
+    }
 }
 
 :root {
@@ -70,4 +108,38 @@ body {
 
 @utility chip {
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+}
+
+@utility btn-omr {
+    @apply btn bg-omr-ink text-white shadow-[0_6px_18px_-6px_rgb(120_30_10/.55)] hover:brightness-110;
+}
+
+@utility btn-paper {
+    @apply btn bg-paper text-paper-ink hover:bg-white;
+}
+
+@utility font-display {
+    font-family: var(--font-display);
+    font-feature-settings: 'kern';
+}
+
+/* OMR answer sheets have black timing marks down one edge; the front page and sign-in pages borrow them. */
+@utility timing-marks {
+    background-image: repeating-linear-gradient(to bottom, var(--color-paper-ink) 0 6px, transparent 6px 22px);
+    background-size: 10px 100%;
+    background-repeat: no-repeat;
+}
+
+::selection {
+    background: color-mix(in oklab, var(--color-pri) 30%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: 0.01ms !important;
+    }
 }

@@ -110,6 +110,16 @@ func SendPhoneCode(ctx context.Context, phone, ip string) error {
 		return ErrPhoneLoginOff
 	}
 
+	return TextCode(ctx, phone, ip)
+}
+
+// TextCode texts a 6-digit code to phone in +880 form, within the daily limit, for signing in, verifying the number or resetting a password.
+func TextCode(ctx context.Context, phone, ip string) error {
+	cfg, err := settings.Get(ctx)
+	if err != nil {
+		return err
+	}
+
 	now := date.Now(ctx)
 	recent, err := model.Query[models.PhoneCode]().WhereEq("phone", phone).WhereGe("created_at", now.Add(-24*time.Hour)).Latest("created_at").Get(ctx)
 	if err != nil {
@@ -147,26 +157,45 @@ func SendPhoneCode(ctx context.Context, phone, ip string) error {
 	return nil
 }
 
-// VerifyPhoneCode checks the latest code sent to phone and returns its user, creating a student on first sign-in.
-func VerifyPhoneCode(ctx context.Context, phone, code string) (*models.User, error) {
+// LoginName turns what someone typed to sign in into a phone in +880 form or a lowercase email, or "" when it is neither.
+func LoginName(typed string) string {
+	typed = strings.TrimSpace(typed)
+	if phone, err := smsgateway.Normalize(typed); err == nil {
+		return phone
+	}
+	if strings.Contains(typed, "@") {
+		return strings.ToLower(typed)
+	}
+
+	return ""
+}
+
+// CheckPhoneCode spends the latest code sent to phone if code matches it.
+func CheckPhoneCode(ctx context.Context, phone, code string) error {
 	entry, err := model.Query[models.PhoneCode]().WhereEq("phone", phone).WhereNull("used_at").Latest("created_at").First(ctx)
 	if db.IsNotFound(err) {
-		return nil, ErrCodeExpired
+		return ErrCodeExpired
 	}
 	if err != nil {
-		return nil, err
+		return err
 	}
 	if date.Now(ctx).After(entry.ExpiresAt) || entry.Attempts >= maxCodeTries {
-		return nil, ErrCodeExpired
+		return ErrCodeExpired
 	}
 
 	if subtle.ConstantTimeCompare([]byte(codeHash(phone, strings.TrimSpace(code))), []byte(entry.CodeHash)) != 1 {
 		if _, err := db.Table("phone_codes").WhereEq("id", entry.ID).Increment(ctx, "attempts", 1); err != nil {
-			return nil, err
+			return err
 		}
-		return nil, ErrWrongCode
+		return ErrWrongCode
 	}
-	if err := model.Update(ctx, &entry, db.Values{"used_at": date.Now(ctx)}); err != nil {
+
+	return model.Update(ctx, &entry, db.Values{"used_at": date.Now(ctx)})
+}
+
+// VerifyPhoneCode checks the latest code sent to phone and returns its user, creating a student on first sign-in.
+func VerifyPhoneCode(ctx context.Context, phone, code string) (*models.User, error) {
+	if err := CheckPhoneCode(ctx, phone, code); err != nil {
 		return nil, err
 	}
 

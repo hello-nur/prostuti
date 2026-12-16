@@ -1,0 +1,114 @@
+// Package registrations makes a student account from a name, a mobile number and a password.
+// Admins may also ask for a texted code or an email link before the student studies: see gate.Verified.
+package registrations
+
+import (
+	"go.laravel.com/auth"
+	"go.laravel.com/hash"
+	"go.laravel.com/inertia"
+	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+
+	"app/actions"
+	"app/models"
+	"app/services"
+	"app/settings"
+	"app/smsgateway"
+)
+
+func Create(r *web.Request) *web.Response {
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Auth/Register", inertia.Props{
+		"open":        cfg.Registration,
+		"emailNeeded": cfg.EmailVerify,
+		"smsVerify":   cfg.SMSVerify,
+		"googleLogin": cfg.GoogleLogin && services.From(r).GoogleReady,
+	})
+}
+
+type SignUp struct {
+	Name     string `json:"name"`
+	Phone    string `json:"phone"`
+	Email    string `json:"email" transform:"lowercase"`
+	Password string `json:"password"`
+}
+
+func (f *SignUp) Rules(r *web.Request) (validation.Rules, error) {
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return validation.Rules{}, err
+	}
+
+	return validation.For(f,
+		rule.Field(&f.Name, rule.Required, rule.Max(100)),
+		rule.Field(&f.Phone, rule.Required, rule.Max(20)),
+		rule.Field(&f.Email, rule.When(cfg.EmailVerify, rule.Required)),
+		rule.Field(&f.Email, rule.When(f.Email != "", rule.Email, rule.Max(255),
+			rule.Message(model.Unique[models.User](), "This email already has an account. Sign in instead."))),
+		rule.Field(&f.Password, rule.Required, rule.Min(8), hash.Password),
+	), nil
+}
+
+func Store(r *web.Request) *web.Response {
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !cfg.Registration {
+		inertia.Flash(r, "error", "New accounts are closed for now. Please try again later.")
+		return web.RedirectRoute("register")
+	}
+
+	form, err := r.Validate[SignUp]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	phone, err := smsgateway.Normalize(form.Phone)
+	if err != nil {
+		return web.Invalid("phone", "Enter your 11-digit mobile number, such as 01712345678.")
+	}
+	taken, err := model.Query[models.User]().WhereEq("phone", phone).Exists(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if taken {
+		return web.Invalid("phone", "This number already has an account. Sign in instead.")
+	}
+
+	hashed, err := hash.Make(r, form.Password)
+	if err != nil {
+		return web.Fail(err)
+	}
+	user := models.User{Name: form.Name, Phone: &phone, Password: &hashed}
+	if form.Email != "" {
+		user.Email = &form.Email
+	}
+	if err := model.Create(r, &user); err != nil {
+		return web.Fail(err)
+	}
+	if err := actions.Login(r, &user, true, "password"); err != nil {
+		return web.Fail(err)
+	}
+
+	if cfg.SMSVerify {
+		if err := actions.TextCode(r, phone, r.IP()); err != nil {
+			r.Report(err)
+			inertia.Flash(r, "error", "We could not send the SMS yet. Tap “Send a new code” in a minute.")
+		}
+	}
+	if cfg.EmailVerify {
+		if err := auth.SendVerificationLink(r, &user); err != nil {
+			return web.Fail(err)
+		}
+	}
+	inertia.Flash(r, "toast", "Welcome to Prostuti!")
+
+	return web.Redirect("/dashboard")
+}
