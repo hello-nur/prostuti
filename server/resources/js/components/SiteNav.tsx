@@ -77,7 +77,7 @@ function useGroups() {
 }
 
 /** Open state for a popover that closes on outside click, Escape and page change. */
-function usePopover() {
+export function usePopover() {
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
     const path = usePath();
@@ -106,7 +106,7 @@ const pillState = (active: boolean, open = false) =>
         : open
           ? 'bg-pri-soft/60 text-ink'
           : 'text-mute hover:bg-pri-soft/60 hover:text-ink';
-const focus = 'outline-none focus-visible:ring-2 focus-visible:ring-pri/40';
+export const focus = 'outline-none focus-visible:ring-2 focus-visible:ring-pri/40';
 
 function MenuItem({ item, active }: { item: Item; active: boolean }) {
     return (
@@ -178,7 +178,7 @@ export function DesktopNav() {
     );
 }
 
-function Avatar({ user, className = 'size-9' }: { user: AuthUser; className?: string }) {
+export function Avatar({ user, className = 'size-9' }: { user: AuthUser; className?: string }) {
     return user.avatar ? (
         <img src={user.avatar} alt="" className={`${className} rounded-full`} referrerPolicy="no-referrer" />
     ) : (

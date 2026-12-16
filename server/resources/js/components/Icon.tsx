@@ -21,6 +21,10 @@ const paths = {
     calendar: 'M4 6h16v15H4V6ZM4 10.5h16M8.5 3.5v4M15.5 3.5v4M8 14h2M14 14h2M8 17.5h2',
     megaphone: 'M4 10v4h3l8 4.5v-13L7 10H4ZM18 9.5a3.5 3.5 0 0 1 0 5M7 14l1.5 6h2.5L10 15',
     upload: 'M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v5h16v-5',
+    search: 'M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15ZM16 16l5 5',
+    plus: 'M12 5v14M5 12h14',
+    key: 'M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM11.5 11H21M18 11v3.5M15 11v2.5',
+    external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
 } as const;
 
 export type IconName = keyof typeof paths;

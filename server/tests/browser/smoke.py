@@ -64,7 +64,8 @@ with sync_playwright() as p:
     dev_login(page, "Nur Owner", ADMIN)
     # Staff without a study profile land in the admin panel; the owner then picks a group to try the student pages.
     expect(page).to_have_url(re.compile(r"/admin$"))
-    page.get_by_role("link", name="← Student site").click()
+    page.get_by_role("button", name="Your account").click()
+    page.get_by_role("link", name="Student site").click()
     expect(page).to_have_url(re.compile(r"/profile$"))
     expect(page.get_by_text("Welcome to Prostuti!")).to_be_visible()
     page.get_by_label("Science").first.check()  # SSC science

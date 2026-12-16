@@ -1,6 +1,8 @@
 package bootstrap
 
 import (
+	"strings"
+
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -120,6 +122,14 @@ func share(r *web.Request) (inertia.Props, error) {
 			HasTwoFactor: user.HasTwoFactor(),
 			Unread:       unread,
 		}}
+
+		if user.IsStaff() && strings.HasPrefix(r.URL.Path, "/admin") {
+			alerts, err := actions.StaffAlerts(r, user)
+			if err != nil {
+				return nil, err
+			}
+			props["alerts"] = alerts
+		}
 	}
 
 	return props, nil

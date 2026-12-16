@@ -29,6 +29,13 @@ export interface AuthUser {
     unread_notices: number;
 }
 
+/** Work waiting for a staff member, shown under the admin header's bell. */
+export interface StaffAlert {
+    label: string;
+    count: number;
+    href: string;
+}
+
 export interface SharedProps {
     name: string;
     auth: { user: AuthUser | null };

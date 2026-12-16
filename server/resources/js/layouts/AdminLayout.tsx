@@ -1,8 +1,9 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import AdminHeader from '@/components/AdminHeader';
 import Flash from '@/components/Flash';
 import Logo from '@/components/Logo';
-import { roleText, type SharedProps } from '@/types';
+import type { SharedProps } from '@/types';
 
 export default function AdminLayout({ title, children }: { title: string; children: ReactNode }) {
     const user = usePage<SharedProps>().props.auth.user!;
@@ -50,27 +51,12 @@ export default function AdminLayout({ title, children }: { title: string; childr
                             {i.label}
                         </Link>
                     ))}
-                    <Link
-                        href="/two-factor"
-                        className="shrink-0 rounded-lg px-3 py-2 text-sm text-mute hover:text-ink lg:mt-4"
-                    >
-                        {user.has_two_factor ? 'Two-factor: on' : 'Set up two-factor'}
-                    </Link>
-                    <Link href="/password" className="shrink-0 rounded-lg px-3 py-2 text-sm text-mute hover:text-ink">
-                        {user.has_password ? 'Change password' : 'Add a password'}
-                    </Link>
-                    <Link
-                        href={user.track ? '/dashboard' : '/profile'}
-                        className="shrink-0 rounded-lg px-3 py-2 text-sm text-mute hover:text-ink"
-                    >
-                        ← Student site
-                    </Link>
                 </nav>
-                <p className="hidden px-6 pb-6 text-xs text-mute lg:block">
-                    Signed in as {user.name} ({roleText[user.role]})
-                </p>
             </aside>
-            <main className="min-w-0 p-4 lg:p-8">{children}</main>
+            <div className="min-w-0">
+                <AdminHeader />
+                <main className="p-4 lg:p-8">{children}</main>
+            </div>
             <Flash />
         </div>
     );
