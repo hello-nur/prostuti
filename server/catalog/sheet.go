@@ -3,6 +3,7 @@ package catalog
 import (
 	"context"
 
+	"go.laravel.com/date"
 	"go.laravel.com/model"
 	"go.laravel.com/storage"
 
@@ -29,8 +30,14 @@ type SheetQuestion struct {
 	BookmarkID  *int64        `json:"bookmark_id"`
 }
 
-// Sheet hides answer keys until the student may see them: after each practice answer, or after a mock is submitted.
+// Sheet hides answer keys until the student may see them: after each practice answer, after a mock is submitted, or
+// after a live exam ends, so students who finish early cannot pass the answers on.
 func Sheet(ctx context.Context, attempt *models.Attempt, answers []models.AttemptAnswer) ([]SheetQuestion, error) {
+	finished, err := ResultsVisible(ctx, attempt)
+	if err != nil {
+		return nil, err
+	}
+
 	ids := make([]int64, len(answers))
 	for i, a := range answers {
 		ids[i] = a.QuestionID
@@ -43,7 +50,7 @@ func Sheet(ctx context.Context, attempt *models.Attempt, answers []models.Attemp
 	sheet := make([]SheetQuestion, 0, len(answers))
 	for _, a := range answers {
 		q := a.Question
-		reveal := attempt.IsFinished() || (attempt.RevealsAtOnce() && a.OptionID != nil)
+		reveal := finished || (attempt.RevealsAtOnce() && a.OptionID != nil)
 
 		item := SheetQuestion{
 			ID: q.ID, Position: a.Position, Stem: q.Stem, Image: ImageURL(ctx, q.ImagePath),
@@ -113,4 +120,27 @@ func ImageURL(ctx context.Context, path *string) *string {
 
 func byPosition(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 	return q.OrderBy("position")
+}
+
+// HideScore blanks a sitting's score while its live exam is still running, so it shows only once ranks open.
+func HideScore(attempt *models.Attempt, visible bool) {
+	if attempt.IsFinished() && !visible {
+		attempt.Correct, attempt.Wrong, attempt.Score = 0, 0, 0
+	}
+}
+
+// ResultsVisible reports whether a finished attempt may show its answers: always, unless it is a live exam still running.
+func ResultsVisible(ctx context.Context, attempt *models.Attempt) (bool, error) {
+	if !attempt.IsFinished() {
+		return false, nil
+	}
+	if attempt.ExamID == nil {
+		return true, nil
+	}
+	exam, err := model.Find[models.Exam](ctx, *attempt.ExamID)
+	if err != nil {
+		return false, err
+	}
+
+	return exam.ResultsOpen(date.Now(ctx)), nil
 }

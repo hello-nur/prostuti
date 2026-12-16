@@ -44,6 +44,8 @@ type Settings struct {
 	SupportEmail   string `json:"support_email"`
 	SupportPhone   string `json:"support_phone"`
 	Notice         string `json:"notice"`
+	// ResultSMSNumber is where students text "SSC DHA <roll> <year>" for a board result.
+	ResultSMSNumber string `json:"result_sms_number"`
 }
 
 const (
@@ -65,6 +67,7 @@ func Defaults() Settings {
 		StudentAI:        true,
 		AIPracticePerDay: 5,
 		TutorPerDay:      30,
+		ResultSMSNumber:  "16140",
 	}
 }
 

@@ -61,6 +61,7 @@ type User struct {
 	TwoFactorRecoveryCodes *crypt.Encrypted[[]string] `json:"-"`
 	TwoFactorConfirmedAt   *time.Time                 `json:"two_factor_confirmed_at"`
 	BlockedAt              *time.Time                 `json:"blocked_at"`
+	NoticesSeenAt          *time.Time                 `json:"-"`
 	CreatedAt              time.Time                  `json:"created_at"`
 	UpdatedAt              time.Time                  `json:"updated_at"`
 
@@ -86,6 +87,11 @@ func (u *User) CanReview() bool {
 
 func (u *User) CanManageContent() bool {
 	return u.Role == ContentManager || u.Role == Admin
+}
+
+// CanManageExams covers exams, results and notices: the exam manager's job in the plan.
+func (u *User) CanManageExams() bool {
+	return u.Role == ExamManager || u.Role == Admin
 }
 
 // HasProfile reports whether the user picked a class or exam group, which every study page depends on.
@@ -135,6 +141,12 @@ func ReviewQuestions() auth.Ability[User] {
 func ManageContent() auth.Ability[User] {
 	return func(_ context.Context, user *User) error {
 		return auth.Allow(user.CanManageContent())
+	}
+}
+
+func ManageExams() auth.Ability[User] {
+	return func(_ context.Context, user *User) error {
+		return auth.Allow(user.CanManageExams())
 	}
 }
 

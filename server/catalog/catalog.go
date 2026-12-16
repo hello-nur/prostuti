@@ -2,7 +2,9 @@
 package catalog
 
 import (
+	"cmp"
 	"context"
+	"slices"
 
 	"go.laravel.com/db"
 	"go.laravel.com/model"
@@ -88,4 +90,17 @@ func OpenTracks(ctx context.Context) ([]string, error) {
 		WhereRaw(`exists (select 1 from subject_track st join questions q on q.subject_id = st.subject_id
 			where st.track_id = tracks.id and q.status = ?)`, models.Published).
 		Pluck[string](ctx, "slug")
+}
+
+// AllTracks lists every class and exam group with its level, in the order students see them.
+func AllTracks(ctx context.Context) ([]models.Track, error) {
+	tracks, err := model.Query[models.Track]().With("level").OrderBy("sort").OrderBy("id").Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	slices.SortStableFunc(tracks, func(a, b models.Track) int {
+		return cmp.Compare(a.Level.Sort, b.Level.Sort)
+	})
+
+	return tracks, nil
 }

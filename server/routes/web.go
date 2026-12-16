@@ -18,12 +18,19 @@ import (
 	"app/handlers/bookmarks"
 	"app/handlers/creative"
 	"app/handlers/dashboard"
+	"app/handlers/exams"
+	"app/handlers/examsittings"
+	"app/handlers/leaderboard"
+	"app/handlers/notices"
 	"app/handlers/passwords"
 	"app/handlers/phonecodes"
 	"app/handlers/phonelogins"
 	"app/handlers/profile"
 	"app/handlers/progress"
 	"app/handlers/reports"
+	"app/handlers/resultchecks"
+	"app/handlers/results"
+	"app/handlers/savedresults"
 	"app/handlers/sessions"
 	"app/handlers/sociallogin"
 	"app/handlers/staffsessions"
@@ -36,6 +43,8 @@ import (
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", home).Name("home")
+	route.Get("/privacy", page("Legal/Privacy")).Name("privacy")
+	route.Get("/terms", page("Legal/Terms")).Name("terms")
 
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/login", sessions.Create).Name("login")
@@ -89,6 +98,15 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/tutor", tutormessages.Index).Name("tutor.index")
 				route.Post("/tutor/messages", tutormessages.Store).Name("tutor.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("tutor"))
 				route.Delete("/tutor/messages", tutormessages.Destroy).Name("tutor.destroy")
+				route.Get("/exams", exams.Index).Name("exams.index")
+				route.Get("/exams/{exam}", exams.Show).Name("exams.show")
+				route.Post("/exams/{exam}/sitting", examsittings.Store).Name("exams.sitting.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("exam-sittings"))
+				route.Get("/leaderboard", leaderboard.Show).Name("leaderboard")
+				route.Get("/notices", notices.Index).Name("notices.index")
+				route.Get("/results", results.Index).Name("results.index")
+				route.Post("/results/{result}/checks", resultchecks.Store).Name("results.checks.store").Middleware(middleware.ThrottlePerMinute(30).WithBucket("result-checks"))
+				route.Post("/my-results", savedresults.Store).Name("my-results.store").Middleware(middleware.ThrottlePerMinute(30).WithBucket("my-results"))
+				route.Delete("/my-results/{saved}", savedresults.Destroy).Name("my-results.destroy")
 			})
 		})
 	})
@@ -98,6 +116,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
 	})
+}
+
+// page serves a page that needs no data, such as the privacy policy.
+func page(component string) func(*web.Request) *web.Response {
+	return func(*web.Request) *web.Response {
+		return inertia.Render(component, nil)
+	}
 }
 
 func home(r *web.Request) *web.Response {

@@ -29,6 +29,26 @@ const groups: Group[] = [
         ],
     },
     {
+        label: 'Exams',
+        icon: 'trophy',
+        items: [
+            {
+                href: '/exams',
+                label: 'Live and model exams',
+                hint: 'Sit with everyone, see your rank',
+                icon: 'calendar',
+            },
+            {
+                href: '/leaderboard',
+                label: 'Leaderboard',
+                hint: 'This week in your group and district',
+                icon: 'trophy',
+            },
+            { href: '/results', label: 'Results', hint: 'Board, BCS and job results by roll', icon: 'award' },
+            { href: '/notices', label: 'Notices', hint: 'Exam dates and announcements', icon: 'megaphone' },
+        ],
+    },
+    {
         label: 'My study',
         icon: 'chart',
         items: [
@@ -165,6 +185,29 @@ function Avatar({ user, className = 'size-9' }: { user: AuthUser; className?: st
         <span className={`${className} grid place-items-center rounded-full bg-pri-soft font-semibold text-pri`}>
             {user.name.slice(0, 1).toUpperCase()}
         </span>
+    );
+}
+
+/** The notice bell, with how many notices arrived since the student last opened the board. */
+export function NoticeBell({ count }: { count: number }) {
+    const active = usePath() === '/notices';
+    const label = count > 0 ? `Notices, ${count} new` : 'Notices';
+
+    return (
+        <Link
+            href="/notices"
+            aria-label={label}
+            title={label}
+            aria-current={active ? 'page' : undefined}
+            className={`relative grid size-9 place-items-center rounded-full ${focus} ${active ? 'bg-pri-soft text-pri' : 'text-mute hover:bg-pri-soft/60 hover:text-ink'}`}
+        >
+            <Icon name="bell" />
+            {count > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-bad px-1 text-[10px] font-bold leading-none text-white">
+                    {count > 9 ? '9+' : count}
+                </span>
+            )}
+        </Link>
     );
 }
 

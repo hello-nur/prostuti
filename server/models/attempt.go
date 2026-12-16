@@ -13,6 +13,8 @@ type AttemptMode string
 const (
 	Practice AttemptMode = "practice"
 	Mock     AttemptMode = "mock"
+	// ExamMode is a sitting of an exam an exam manager built; the attempt links to it through ExamID.
+	ExamMode AttemptMode = "exam"
 	// AIPractice is practice on fresh questions the AI writes for the student...
 	AIPractice AttemptMode = "ai"
 )
@@ -45,6 +47,8 @@ type Attempt struct {
 	NegativeMark    float64                  `json:"negative_mark"`
 	StartedAt       time.Time                `json:"started_at"`
 	DeadlineAt      *time.Time               `json:"deadline_at"`
+	ExamID          *int64                   `json:"exam_id"`
+	ClientRef       *string                  `json:"-"`
 	SubmittedAt     *time.Time               `json:"submitted_at"`
 	Total           int                      `json:"total"`
 	Correct         int                      `json:"correct"`
@@ -76,7 +80,7 @@ func (a *Attempt) IsFinished() bool {
 
 // RevealsAtOnce reports whether each answer shows right after the student picks it.
 func (a *Attempt) RevealsAtOnce() bool {
-	return a.Mode != Mock
+	return a.Mode != Mock && a.Mode != ExamMode
 }
 
 func (a *Attempt) IsPreparing() bool {

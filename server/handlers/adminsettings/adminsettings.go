@@ -70,6 +70,7 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.SupportEmail, rule.When(f.SupportEmail != "", rule.Email), rule.Max(255)),
 		rule.Field(&f.SupportPhone, rule.Max(30)),
 		rule.Field(&f.Notice, rule.Max(300)),
+		rule.Field(&f.ResultSMSNumber, rule.When(f.ResultSMSNumber != "", rule.Regex(`^\d{3,10}$`))),
 		rule.Field(&f.Clear, rule.Each(rule.In(settings.Secrets...))),
 	)
 }
@@ -169,6 +170,7 @@ func public(s settings.Settings) map[string]any {
 		"support_email":       s.SupportEmail,
 		"support_phone":       s.SupportPhone,
 		"notice":              s.Notice,
+		"result_sms_number":   s.ResultSMSNumber,
 	}
 }
 

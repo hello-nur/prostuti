@@ -169,6 +169,11 @@ func sheet(r *web.Request, attempt *models.Attempt, status int) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	visible, err := catalog.ResultsVisible(r, &fresh)
+	if err != nil {
+		return web.Fail(err)
+	}
+	catalog.HideScore(&fresh, visible)
 
 	return web.JSON(map[string]any{"attempt": fresh, "questions": questions, "now": date.Now(r)}).WithStatus(status)
 }

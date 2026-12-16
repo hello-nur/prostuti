@@ -15,6 +15,12 @@ const paths = {
     logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11',
     chevron: 'M6 9l6 6 6-6',
     close: 'M6 6l12 12M18 6 6 18',
+    trophy: 'M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4.5v1.5A3.5 3.5 0 0 0 8 11M16 6h3.5v1.5A3.5 3.5 0 0 1 16 11M12 13v4M8.5 21h7M9.5 17h5v4h-5v-4Z',
+    bell: 'M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16ZM10 20.5a2 2 0 0 0 4 0',
+    award: 'M12 14a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11ZM8.5 13 7 21l5-2.5 5 2.5-1.5-8M10 8.5l1.5 1.5 3-3',
+    calendar: 'M4 6h16v15H4V6ZM4 10.5h16M8.5 3.5v4M15.5 3.5v4M8 14h2M14 14h2M8 17.5h2',
+    megaphone: 'M4 10v4h3l8 4.5v-13L7 10H4ZM18 9.5a3.5 3.5 0 0 1 0 5M7 14l1.5 6h2.5L10 15',
+    upload: 'M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v5h16v-5',
 } as const;
 
 export type IconName = keyof typeof paths;

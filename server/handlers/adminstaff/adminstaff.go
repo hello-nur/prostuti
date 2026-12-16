@@ -22,8 +22,39 @@ type Filters struct {
 
 type listedStaff struct {
 	models.User
-	TwoFactor   bool `json:"two_factor"`
-	HasPassword bool `json:"has_password"`
+	TwoFactor   bool          `json:"two_factor"`
+	HasPassword bool          `json:"has_password"`
+	Work        Contributions `json:"work"`
+}
+
+// Contributions count a staff member's questions: written, published of those, waiting for review, and reviewed.
+type Contributions struct {
+	UserID    int64 `json:"-" db:"user_id"`
+	Written   int   `json:"written" db:"written"`
+	Published int   `json:"published" db:"published"`
+	InReview  int   `json:"in_review" db:"in_review"`
+	Rejected  int   `json:"rejected" db:"rejected"`
+	Reviewed  int   `json:"reviewed" db:"reviewed"`
+}
+
+func contributions(r *web.Request, ids []int64) (map[int64]Contributions, error) {
+	rows, err := db.Select[Contributions](r, `select u.id as user_id,
+			cast((select count(*) from questions q where q.created_by = u.id) as integer) as written,
+			cast((select count(*) from questions q where q.created_by = u.id and q.status = ?) as integer) as published,
+			cast((select count(*) from questions q where q.created_by = u.id and q.status = ?) as integer) as in_review,
+			cast((select count(*) from questions q where q.created_by = u.id and q.status = ?) as integer) as rejected,
+			cast((select count(*) from questions q where q.reviewed_by = u.id and coalesce(q.created_by, 0) <> u.id) as integer) as reviewed
+		from users u where u.id = any(?)`, models.Published, models.InReview, models.Rejected, ids)
+	if err != nil {
+		return nil, err
+	}
+
+	out := make(map[int64]Contributions, len(rows))
+	for _, row := range rows {
+		out[row.UserID] = row
+	}
+
+	return out, nil
 }
 
 func Index(r *web.Request) *web.Response {
@@ -48,9 +79,18 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	ids := make([]int64, 0, len(staff.Items()))
+	for _, u := range staff.Items() {
+		ids = append(ids, u.ID)
+	}
+	work, err := contributions(r, ids)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Admin/Staff", inertia.Props{
 		"staff": staff.Map(func(u models.User) listedStaff {
-			return listedStaff{User: u, TwoFactor: u.HasTwoFactor(), HasPassword: u.HasPassword()}
+			return listedStaff{User: u, TwoFactor: u.HasTwoFactor(), HasPassword: u.HasPassword(), Work: work[u.ID]}
 		}),
 		"filters": filters,
 		"roles":   models.Roles,

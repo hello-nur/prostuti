@@ -23,6 +23,7 @@ interface Settings {
     staff_two_factor: boolean;
     support_email: string;
     support_phone: string;
+    result_sms_number: string;
     notice: string;
 }
 
@@ -360,6 +361,18 @@ export default function SettingsPage({
                                 className="field"
                                 value={data.support_phone}
                                 onChange={(e) => setData('support_phone', e.target.value)}
+                            />
+                        </Field>
+                        <Field
+                            label="Board result SMS number"
+                            error={errors.result_sms_number}
+                            help="Students text SSC DHA <roll> <year> here. Check the number the boards announce each year."
+                        >
+                            <input
+                                className="field"
+                                inputMode="numeric"
+                                value={data.result_sms_number}
+                                onChange={(e) => setData('result_sms_number', e.target.value)}
                             />
                         </Field>
                     </div>

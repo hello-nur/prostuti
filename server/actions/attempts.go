@@ -196,7 +196,7 @@ func Submit(ctx context.Context, attempt *models.Attempt) error {
 	}
 
 	return db.Transaction(ctx, func(ctx context.Context) error {
-		if attempt.Mode == models.Mock {
+		if !attempt.RevealsAtOnce() {
 			answers, err := model.Query[models.AttemptAnswer]().
 				WhereEq("attempt_id", attempt.ID).
 				WhereNotNull("option_id").

@@ -2,7 +2,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import Flash from '@/components/Flash';
 import Logo from '@/components/Logo';
-import { AccountMenu, DesktopNav, TabBar } from '@/components/SiteNav';
+import { AccountMenu, DesktopNav, NoticeBell, TabBar } from '@/components/SiteNav';
 import type { SharedProps } from '@/types';
 
 export default function AppLayout({ title, children }: { title: string; children: ReactNode }) {
@@ -22,20 +22,30 @@ export default function AppLayout({ title, children }: { title: string; children
                     </Link>
                     {user && <DesktopNav />}
                     {user && (
-                        <div className="ml-auto">
+                        <div className="ml-auto flex items-center gap-2">
+                            <NoticeBell count={user.unread_notices} />
                             <AccountMenu user={user} />
                         </div>
                     )}
                 </div>
             </header>
             <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
-            {(site.support_email || site.support_phone) && (
-                <footer className="mx-auto max-w-5xl px-4 pb-8 text-xs text-mute print:hidden">
-                    Need help? {site.support_phone && <a href={`tel:${site.support_phone}`}>{site.support_phone}</a>}
-                    {site.support_phone && site.support_email && ' · '}
-                    {site.support_email && <a href={`mailto:${site.support_email}`}>{site.support_email}</a>}
-                </footer>
-            )}
+            <footer className="mx-auto flex max-w-5xl flex-wrap gap-x-4 gap-y-1 px-4 pb-8 text-xs text-mute print:hidden">
+                {(site.support_email || site.support_phone) && (
+                    <span>
+                        Need help?{' '}
+                        {site.support_phone && <a href={`tel:${site.support_phone}`}>{site.support_phone}</a>}
+                        {site.support_phone && site.support_email && ' · '}
+                        {site.support_email && <a href={`mailto:${site.support_email}`}>{site.support_email}</a>}
+                    </span>
+                )}
+                <Link href="/privacy" className="hover:text-ink">
+                    Privacy policy
+                </Link>
+                <Link href="/terms" className="hover:text-ink">
+                    Terms of use
+                </Link>
+            </footer>
             {user && <TabBar />}
             <Flash />
         </div>

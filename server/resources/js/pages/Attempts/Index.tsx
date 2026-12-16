@@ -3,6 +3,14 @@ import { dateText, scoreText } from '@/components/format';
 import AppLayout from '@/layouts/AppLayout';
 import type { Attempt, Paginated } from '@/types';
 
+const modeText: Record<Attempt['mode'], string> = { practice: 'Practice', mock: 'Mock', exam: 'Exam', ai: 'AI' };
+const chip: Record<Attempt['mode'], string> = {
+    practice: 'bg-pri-soft text-pri',
+    mock: 'bg-warn-soft text-warn',
+    exam: 'bg-ok-soft text-ok',
+    ai: 'bg-pri-soft text-pri',
+};
+
 export default function Index({ attempts }: { attempts: Paginated<Attempt> }) {
     return (
         <AppLayout title="My tests">
@@ -21,11 +29,7 @@ export default function Index({ attempts }: { attempts: Paginated<Attempt> }) {
                     {attempts.data.map((a) => (
                         <li key={a.id}>
                             <Link href={`/tests/${a.id}`} className="flex items-center gap-3 p-4 hover:bg-pri-soft/40">
-                                <span
-                                    className={`chip ${a.mode === 'mock' ? 'bg-warn-soft text-warn' : 'bg-pri-soft text-pri'}`}
-                                >
-                                    {a.mode === 'mock' ? 'Mock' : 'Practice'}
-                                </span>
+                                <span className={`chip ${chip[a.mode]}`}>{modeText[a.mode]}</span>
                                 <span className="min-w-0 flex-1">
                                     <span className="block truncate text-sm font-medium">{a.title}</span>
                                     <span className="text-xs text-mute">{dateText(a.created_at)}</span>

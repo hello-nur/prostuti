@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/commands"
 	"app/database/migrations"
 	"app/database/schema"
@@ -72,8 +73,10 @@ type sharedUser struct {
 	IsStaff      bool        `json:"is_staff"`
 	CanReview    bool        `json:"can_review"`
 	CanManage    bool        `json:"can_manage_content"`
+	CanExams     bool        `json:"can_manage_exams"`
 	IsAdmin      bool        `json:"is_admin"`
 	HasTwoFactor bool        `json:"has_two_factor"`
+	Unread       int         `json:"unread_notices"`
 }
 
 func share(r *web.Request) (inertia.Props, error) {
@@ -91,6 +94,10 @@ func share(r *web.Request) (inertia.Props, error) {
 	}
 
 	if user := models.CurrentUser(r); user != nil {
+		unread, err := actions.UnreadNotices(r, user)
+		if err != nil {
+			return nil, err
+		}
 		props["auth"] = map[string]any{"user": sharedUser{
 			ID:           user.ID,
 			Name:         user.Name,
@@ -104,8 +111,10 @@ func share(r *web.Request) (inertia.Props, error) {
 			IsStaff:      user.IsStaff(),
 			CanReview:    user.CanReview(),
 			CanManage:    user.CanManageContent(),
+			CanExams:     user.CanManageExams(),
 			IsAdmin:      user.Role == models.Admin,
 			HasTwoFactor: user.HasTwoFactor(),
+			Unread:       unread,
 		}}
 	}
 
