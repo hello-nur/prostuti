@@ -1,6 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import AppLayout from '@/layouts/AppLayout';
-import type { Attempt, SharedProps, Subject, Track } from '@/types';
+import { dhakaTime, type Attempt, type Exam, type SharedProps, type Subject, type Track } from '@/types';
 import { scoreText } from '@/components/format';
 import Icon, { type IconName } from '@/components/Icon';
 import SubjectArt from '@/components/SubjectArt';
@@ -13,11 +13,13 @@ interface Stats {
 }
 
 export default function Dashboard({
+    live,
     track,
     subjects,
     recent,
     stats,
 }: {
+    live: Exam | null;
     track: Track;
     subjects: Subject[];
     recent: Attempt[];
@@ -57,6 +59,8 @@ export default function Dashboard({
                     Start a mock test
                 </Link>
             </section>
+
+            {live && <LiveExam exam={live} />}
 
             <section className="mt-6 grid grid-cols-3 gap-3">
                 <Stat label="Tests taken" value={stats.tests} />
@@ -124,6 +128,35 @@ export default function Dashboard({
                 </>
             )}
         </AppLayout>
+    );
+}
+
+function LiveExam({ exam }: { exam: Exam }) {
+    const started = !!exam.starts_at && Date.parse(exam.starts_at) <= Date.now();
+
+    return (
+        <Link
+            href={`/exams/${exam.id}`}
+            className={`card mt-6 flex items-center gap-4 p-4 hover:border-pri ${started ? 'border-bad' : ''}`}
+        >
+            <span
+                className={`grid size-11 shrink-0 place-items-center rounded-xl ${started ? 'bg-bad-soft text-bad' : 'bg-warn-soft text-warn'}`}
+            >
+                <Icon name="calendar" className="size-6" />
+            </span>
+            <span className="min-w-0 flex-1">
+                <span className={`text-xs font-semibold ${started ? 'text-bad' : 'text-warn'}`}>
+                    {started ? 'Live now' : 'Next live exam'}
+                </span>
+                <span className="block truncate font-semibold">{exam.title}</span>
+                {exam.starts_at && (
+                    <span className="block text-sm text-mute">
+                        {started && exam.ends_at ? `Closes ${dhakaTime(exam.ends_at)}` : dhakaTime(exam.starts_at)}
+                    </span>
+                )}
+            </span>
+            <span className="shrink-0 text-sm font-medium text-pri">{started ? 'Sit now →' : 'Details'}</span>
+        </Link>
     );
 }
 

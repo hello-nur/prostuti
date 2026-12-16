@@ -93,6 +93,8 @@ func TestStudentsSitALiveExamAndSeeRanksAfterItEnds(t *testing.T) {
 	path := fmt.Sprintf("/exams/%d", exam.ID)
 
 	client.ActingAs(&first).Get("/exams").AssertOK().AssertInertia("Exams/Index").AssertProp("exams.0.state", "upcoming")
+	client.ActingAs(&first).Get("/dashboard").AssertOK().AssertProp("live.id", exam.ID)
+	client.ActingAs(&hsc).Get("/dashboard").AssertOK().AssertProp("live", nil)
 	client.ActingAs(&hsc).Get(path).AssertNotFound()
 
 	client.ActingAs(&first).From(path).Post(path+"/sitting", nil).AssertRedirect(path)

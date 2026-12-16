@@ -189,8 +189,10 @@ function Avatar({ user, className = 'size-9' }: { user: AuthUser; className?: st
 }
 
 /** The notice bell, with how many notices arrived since the student last opened the board. */
-export function NoticeBell({ count }: { count: number }) {
+export function NoticeBell({ count: unread }: { count: number }) {
     const active = usePath() === '/notices';
+    // Opening the board marks everything read, though this page's shared props were counted just before.
+    const count = active ? 0 : unread;
     const label = count > 0 ? `Notices, ${count} new` : 'Notices';
 
     return (

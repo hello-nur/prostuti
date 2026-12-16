@@ -1,11 +1,14 @@
 package dashboard
 
 import (
+	"go.laravel.com/date"
+	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/catalog"
+	"app/handlers/exams"
 	"app/models"
 )
 
@@ -31,7 +34,19 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	// The next live exam that has not ended: the one to tell the student about first.
+	var live *models.Exam
+	next, err := exams.Visible(r, user).WhereEq("kind", models.LiveExam).
+		WhereGt("ends_at", date.Now(r)).OrderBy("starts_at").First(r)
+	switch {
+	case err == nil:
+		live = &next
+	case !db.IsNotFound(err):
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Dashboard", inertia.Props{
+		"live":     live,
 		"track":    track,
 		"subjects": subjects,
 		"recent":   recent,
