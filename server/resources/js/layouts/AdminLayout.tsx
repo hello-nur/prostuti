@@ -32,7 +32,7 @@ export default function AdminLayout({ title, children }: { title: string; childr
     return (
         <div className="min-h-dvh lg:grid lg:grid-cols-[230px_1fr]">
             <Head title={`${title} · Prostuti admin`} />
-            <aside className="border-b border-line bg-card lg:min-h-dvh lg:border-r lg:border-b-0">
+            <aside className="border-b border-line bg-card lg:sticky lg:top-0 lg:h-dvh lg:self-start lg:overflow-y-auto lg:border-r lg:border-b-0">
                 <div className="flex items-center justify-between p-4">
                     <Link href="/admin">
                         <Logo />
