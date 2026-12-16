@@ -217,6 +217,5 @@ func addQuestions(ctx context.Context, questions []bankQuestion, note string) er
 			return fmt.Errorf("question %q: %w", q.Stem, err)
 		}
 	}
-
 	return nil
 }
