@@ -30,6 +30,24 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	type trackSubject struct {
+		Track  string  `db:"track" json:"-"`
+		Slug   string  `db:"slug" json:"slug"`
+		Icon   *string `db:"icon" json:"icon"`
+		NameEn string  `db:"name_en" json:"name_en"`
+		NameBn string  `db:"name_bn" json:"name_bn"`
+	}
+	rows, err := db.Select[trackSubject](r, `select t.slug as track, s.slug, s.icon, s.name_en, s.name_bn
+		from subject_track st join tracks t on t.id = st.track_id join subjects s on s.id = st.subject_id
+		order by st.track_id, st.sort, s.id`)
+	if err != nil {
+		return web.Fail(err)
+	}
+	subjects := map[string][]trackSubject{}
+	for _, row := range rows {
+		subjects[row.Track] = append(subjects[row.Track], row)
+	}
+
 	user := models.CurrentUser(r)
 	student := models.Student{}
 	if user.Student != nil {
@@ -39,6 +57,7 @@ func Edit(r *web.Request) *web.Response {
 	return inertia.Render("Profile/Edit", inertia.Props{
 		"levels":     levels,
 		"openTracks": open,
+		"subjects":   subjects,
 		"districts":  Districts,
 		"profile": map[string]any{
 			"institution": student.Institution, "district": student.District, "class_no": student.ClassNo,

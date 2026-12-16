@@ -1,25 +1,41 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
+import { type ReactNode, useState } from 'react';
+import Icon from '@/components/Icon';
+import SubjectArt from '@/components/SubjectArt';
 import AppLayout from '@/layouts/AppLayout';
-import type { Level, SharedProps } from '@/types';
+import type { Level, SharedProps, Track } from '@/types';
+
+interface TrackSubject {
+    slug: string;
+    icon: string | null;
+    name_en: string;
+    name_bn: string;
+}
+
+interface Profile {
+    institution: string | null;
+    district: string | null;
+    class_no: number | null;
+    target_exam: string | null;
+    guardian_phone: string | null;
+}
+
+const focusRing = 'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-pri/40';
 
 export default function Edit({
     levels,
     openTracks,
+    subjects,
     districts,
     profile,
     hasPassword,
 }: {
     levels: Level[];
     openTracks: string[];
+    subjects: Record<string, TrackSubject[]>;
     districts: string[];
     hasPassword: boolean;
-    profile: {
-        institution: string | null;
-        district: string | null;
-        class_no: number | null;
-        target_exam: string | null;
-        guardian_phone: string | null;
-    };
+    profile: Profile;
 }) {
     const user = usePage<SharedProps>().props.auth.user!;
     const form = useForm({
@@ -39,179 +55,431 @@ export default function Edit({
         district: data.district || null,
         guardian_phone: data.guardian_phone || null,
     }));
-    const level = levels.find((l) => l.tracks?.some((t) => t.slug === form.data.track));
+
+    const levelOf = (slug: string) => levels.find((l) => l.tracks?.some((t) => t.slug === slug));
+    const isOpen = (l: Level) => l.tracks?.some((t) => openTracks.includes(t.slug)) ?? false;
+    const [tab, setTab] = useState(() => (levelOf(user.track) ?? levels.find(isOpen) ?? levels[0])?.slug);
+    const shown = levels.find((l) => l.slug === tab);
+    const chosenLevel = levelOf(form.data.track);
+    const chosen = chosenLevel?.tracks?.find((t) => t.slug === form.data.track);
+    const first = !user.track;
 
     return (
         <AppLayout title="Your profile">
             <form
-                className="card mx-auto max-w-2xl space-y-6 p-6"
+                className="mx-auto max-w-5xl"
                 onSubmit={(e) => {
                     e.preventDefault();
                     form.put('/profile');
                 }}
             >
-                <div>
-                    <h1 className="text-xl font-semibold">{user.track ? 'Your profile' : 'Welcome to Prostuti!'}</h1>
-                    <p className="mt-1 text-sm text-mute">
-                        Choose what you are preparing for. You can change it any time.
+                <header className="mb-6">
+                    <h1 className="text-3xl font-bold tracking-tight text-balance">
+                        {first ? 'Welcome to Prostuti!' : 'Your profile'}
+                    </h1>
+                    <p className="mt-1.5 text-mute">
+                        {first
+                            ? 'Pick what you are preparing for, and we will set up your subjects. You can change it any time.'
+                            : 'Choose what you are preparing for. You can change it any time.'}
                     </p>
-                </div>
+                </header>
 
-                <div>
-                    <label className="label" htmlFor="name">
-                        Your name
-                    </label>
-                    <input
-                        id="name"
-                        className="field"
-                        value={form.data.name}
-                        onChange={(e) => form.setData('name', e.target.value)}
-                    />
-                    {form.errors.name && <p className="mt-1 text-sm text-bad">{form.errors.name}</p>}
-                </div>
-
-                <fieldset className="space-y-4">
-                    <legend className="label">I am preparing for</legend>
-                    {levels.map((l) => (
-                        <div key={l.slug}>
-                            <p className="mb-2 text-sm font-semibold text-mute">
-                                {l.name_en} · {l.name_bn}
-                            </p>
-                            <div className="grid gap-2 sm:grid-cols-2">
-                                {l.tracks?.map((t) => {
-                                    const open = openTracks.includes(t.slug);
-                                    return (
-                                        <label
-                                            key={t.slug}
-                                            className={`flex items-center gap-3 rounded-xl border p-3 text-sm ${
-                                                form.data.track === t.slug
-                                                    ? 'border-pri bg-pri-soft'
-                                                    : 'border-line bg-card'
-                                            } ${open ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'}`}
-                                        >
-                                            <input
-                                                type="radio"
-                                                name="track"
-                                                value={t.slug}
-                                                disabled={!open}
-                                                checked={form.data.track === t.slug}
-                                                onChange={() => form.setData('track', t.slug)}
-                                                className="accent-[var(--color-pri)]"
-                                            />
-                                            <span className="min-w-0 flex-1">
-                                                {t.name_en}
-                                                <span className="block text-xs text-mute">{t.name_bn}</span>
-                                            </span>
-                                            {!open && <span className="chip bg-warn-soft text-warn">Coming soon</span>}
-                                        </label>
-                                    );
-                                })}
+                <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_330px] lg:items-start">
+                    <div className="min-w-0 space-y-6">
+                        <section className="card overflow-hidden" aria-labelledby="preparing">
+                            <div className="border-b border-line p-5 pb-0 sm:p-6 sm:pb-0">
+                                <h2 id="preparing" className="text-lg font-semibold">
+                                    I am preparing for
+                                </h2>
+                                <p className="mt-0.5 text-sm text-mute">
+                                    Your group decides your subjects and mock tests.
+                                </p>
+                                <div
+                                    className="-mx-5 mt-4 flex gap-1 overflow-x-auto px-5 sm:-mx-6 sm:px-6"
+                                    role="tablist"
+                                >
+                                    {levels.map((l) => {
+                                        const on = l.slug === tab;
+                                        const holds = chosenLevel?.slug === l.slug;
+                                        return (
+                                            <button
+                                                key={l.slug}
+                                                type="button"
+                                                role="tab"
+                                                aria-selected={on}
+                                                onClick={() => setTab(l.slug)}
+                                                className={`relative flex shrink-0 items-center gap-2 rounded-t-xl px-3.5 pt-2 pb-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-pri/40 ${
+                                                    on ? 'text-pri' : 'text-mute hover:text-ink'
+                                                }`}
+                                            >
+                                                {holds && (
+                                                    <>
+                                                        <span
+                                                            className="size-2 rounded-full bg-pri"
+                                                            aria-hidden="true"
+                                                        />
+                                                        <span className="sr-only">Your group:</span>
+                                                    </>
+                                                )}
+                                                <span className="leading-tight">
+                                                    {shortName(l)}
+                                                    {!isOpen(l) && (
+                                                        <span className="ml-1.5 text-xs font-normal text-warn">
+                                                            soon
+                                                        </span>
+                                                    )}
+                                                </span>
+                                                {on && (
+                                                    <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-pri" />
+                                                )}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
                             </div>
-                        </div>
-                    ))}
-                    {form.errors.track && <p className="text-sm text-bad">{form.errors.track}</p>}
-                </fieldset>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label className="label" htmlFor="class_no">
-                            Class <span className="font-normal text-mute">(optional)</span>
-                        </label>
-                        <select
-                            id="class_no"
-                            className="field"
-                            value={form.data.class_no}
-                            onChange={(e) => form.setData('class_no', e.target.value)}
+                            <div className="p-5 sm:p-6" role="tabpanel">
+                                {shown && (
+                                    <p className="mb-3 text-sm text-mute">
+                                        {shown.name_en} · {shown.name_bn}
+                                    </p>
+                                )}
+                                <div className="grid gap-3 sm:grid-cols-2">
+                                    {shown?.tracks?.map((t) => (
+                                        <TrackOption
+                                            key={t.slug}
+                                            track={t}
+                                            subjects={subjects[t.slug] ?? []}
+                                            open={openTracks.includes(t.slug)}
+                                            checked={form.data.track === t.slug}
+                                            onPick={() => form.setData('track', t.slug)}
+                                        />
+                                    ))}
+                                </div>
+                                {form.errors.track && <p className="mt-3 text-sm text-bad">{form.errors.track}</p>}
+                            </div>
+                        </section>
+
+                        <section className="card p-5 sm:p-6" aria-labelledby="about">
+                            <h2 id="about" className="text-lg font-semibold">
+                                About you
+                            </h2>
+                            <p className="mt-0.5 text-sm text-mute">
+                                Only your name is needed. Your district puts you on the district leaderboards.
+                            </p>
+                            <div className="mt-5 grid gap-x-4 gap-y-5 sm:grid-cols-2">
+                                <Field id="name" label="Your name" error={form.errors.name} wide>
+                                    <input
+                                        id="name"
+                                        className="field"
+                                        autoComplete="name"
+                                        value={form.data.name}
+                                        onChange={(e) => form.setData('name', e.target.value)}
+                                    />
+                                </Field>
+                                <Field id="class_no" label="Class" optional error={form.errors.class_no}>
+                                    <select
+                                        id="class_no"
+                                        className="field"
+                                        value={form.data.class_no}
+                                        onChange={(e) => form.setData('class_no', e.target.value)}
+                                    >
+                                        <option value="">Choose…</option>
+                                        {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
+                                            <option key={n} value={n}>
+                                                Class {n}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </Field>
+                                <Field id="target_exam" label="Target exam" optional error={form.errors.target_exam}>
+                                    <input
+                                        id="target_exam"
+                                        className="field"
+                                        placeholder="SSC 2027, DU admission, 46th BCS…"
+                                        value={form.data.target_exam}
+                                        onChange={(e) => form.setData('target_exam', e.target.value)}
+                                    />
+                                </Field>
+                                <Field
+                                    id="institution"
+                                    label="School or college"
+                                    optional
+                                    error={form.errors.institution}
+                                >
+                                    <input
+                                        id="institution"
+                                        className="field"
+                                        autoComplete="organization"
+                                        value={form.data.institution}
+                                        onChange={(e) => form.setData('institution', e.target.value)}
+                                    />
+                                </Field>
+                                <Field id="district" label="District" optional error={form.errors.district}>
+                                    <select
+                                        id="district"
+                                        className="field"
+                                        value={form.data.district}
+                                        onChange={(e) => form.setData('district', e.target.value)}
+                                    >
+                                        <option value="">Choose…</option>
+                                        {districts.map((d) => (
+                                            <option key={d}>{d}</option>
+                                        ))}
+                                    </select>
+                                </Field>
+                                <Field
+                                    id="guardian_phone"
+                                    label="Guardian's mobile"
+                                    optional
+                                    error={form.errors.guardian_phone}
+                                >
+                                    <input
+                                        id="guardian_phone"
+                                        type="tel"
+                                        inputMode="tel"
+                                        autoComplete="off"
+                                        className="field"
+                                        placeholder="01XXXXXXXXX"
+                                        value={form.data.guardian_phone}
+                                        onChange={(e) => form.setData('guardian_phone', e.target.value)}
+                                    />
+                                </Field>
+                            </div>
+                        </section>
+                    </div>
+
+                    <aside className="space-y-4 lg:sticky lg:top-20">
+                        <StudyCard
+                            name={form.data.name}
+                            level={chosenLevel}
+                            track={chosen}
+                            subjects={chosen ? (subjects[chosen.slug] ?? []) : []}
+                            details={[
+                                form.data.class_no ? `Class ${form.data.class_no}` : '',
+                                form.data.target_exam,
+                                form.data.institution,
+                                form.data.district,
+                            ].filter(Boolean)}
                         >
-                            <option value="">Choose…</option>
-                            {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
-                                <option key={n} value={n}>
-                                    Class {n}
-                                </option>
-                            ))}
-                        </select>
-                        {form.errors.class_no && <p className="mt-1 text-sm text-bad">{form.errors.class_no}</p>}
-                    </div>
-                    <div>
-                        <label className="label" htmlFor="target_exam">
-                            Target exam <span className="font-normal text-mute">(optional)</span>
-                        </label>
-                        <input
-                            id="target_exam"
-                            className="field"
-                            placeholder="SSC 2027, DU admission, 46th BCS…"
-                            value={form.data.target_exam}
-                            onChange={(e) => form.setData('target_exam', e.target.value)}
-                        />
-                        {form.errors.target_exam && <p className="mt-1 text-sm text-bad">{form.errors.target_exam}</p>}
-                    </div>
-                    <div>
-                        <label className="label" htmlFor="institution">
-                            School or college <span className="font-normal text-mute">(optional)</span>
-                        </label>
-                        <input
-                            id="institution"
-                            className="field"
-                            value={form.data.institution}
-                            onChange={(e) => form.setData('institution', e.target.value)}
-                        />
-                    </div>
-                    <div>
-                        <label className="label" htmlFor="district">
-                            District <span className="font-normal text-mute">(optional)</span>
-                        </label>
-                        <select
-                            id="district"
-                            className="field"
-                            value={form.data.district}
-                            onChange={(e) => form.setData('district', e.target.value)}
-                        >
-                            <option value="">Choose…</option>
-                            {districts.map((d) => (
-                                <option key={d}>{d}</option>
-                            ))}
-                        </select>
-                    </div>
-                    <div>
-                        <label className="label" htmlFor="guardian_phone">
-                            Guardian's mobile <span className="font-normal text-mute">(optional)</span>
-                        </label>
-                        <input
-                            id="guardian_phone"
-                            type="tel"
-                            inputMode="tel"
-                            className="field"
-                            placeholder="01XXXXXXXXX"
-                            value={form.data.guardian_phone}
-                            onChange={(e) => form.setData('guardian_phone', e.target.value)}
-                        />
-                        {form.errors.guardian_phone && (
-                            <p className="mt-1 text-sm text-bad">{form.errors.guardian_phone}</p>
+                            <button
+                                className="btn-pri w-full py-3 text-base"
+                                disabled={form.processing || !form.data.track}
+                            >
+                                {first ? 'Save and start' : 'Save changes'}
+                            </button>
+                            <p className="mt-2 text-center text-xs text-mute" aria-live="polite">
+                                {form.processing
+                                    ? 'Saving…'
+                                    : form.recentlySuccessful
+                                      ? 'Saved'
+                                      : form.isDirty
+                                        ? 'You have unsaved changes'
+                                        : first
+                                          ? 'Pick a group to continue'
+                                          : 'Everything is saved'}
+                            </p>
+                        </StudyCard>
+
+                        {user.is_staff && (
+                            <div className="card p-4 text-sm">
+                                <p className="font-medium">Staff account</p>
+                                <p className="mt-1 text-mute">
+                                    You only need a group here to try the student pages. Two-factor sign-in is{' '}
+                                    {user.has_two_factor ? 'on' : 'off'}.
+                                </p>
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                    <Link href="/two-factor" className="btn-soft py-1.5">
+                                        <Icon name="shield" className="size-4" />
+                                        {user.has_two_factor ? 'Two-factor' : 'Set up two-factor'}
+                                    </Link>
+                                    <Link href="/password" className="btn-soft py-1.5">
+                                        <Icon name="key" className="size-4" />
+                                        {hasPassword ? 'Password' : 'Add a password'}
+                                    </Link>
+                                </div>
+                            </div>
                         )}
-                    </div>
-                </div>
-
-                {user.is_staff && (
-                    <p className="rounded-lg bg-bg p-3 text-sm">
-                        Staff account · You only need a group here to try the student pages. Two-factor sign-in is{' '}
-                        {user.has_two_factor ? 'on' : 'off'}.{' '}
-                        <Link href="/two-factor" className="text-pri hover:underline">
-                            {user.has_two_factor ? 'Manage' : 'Set it up'}
-                        </Link>{' '}
-                        ·{' '}
-                        <Link href="/password" className="text-pri hover:underline">
-                            {hasPassword ? 'Change password' : 'Add a password'}
-                        </Link>
-                    </p>
-                )}
-
-                <div className="flex items-center justify-between gap-4">
-                    <p className="text-sm text-mute">{level ? `${level.name_en} selected` : 'Pick one option above'}</p>
-                    <button className="btn-pri" disabled={form.processing}>
-                        Save and continue
-                    </button>
+                    </aside>
                 </div>
             </form>
         </AppLayout>
+    );
+}
+
+// "Primary (Class 1–5)" reads well in the panel; the tab only needs "Primary".
+function shortName(l: Level) {
+    return l.name_en.replace(/\s*\(.*\)\s*$/, '');
+}
+
+function Field({
+    id,
+    label,
+    optional,
+    error,
+    wide,
+    children,
+}: {
+    id: string;
+    label: string;
+    optional?: boolean;
+    error?: string;
+    wide?: boolean;
+    children: ReactNode;
+}) {
+    return (
+        <div className={wide ? 'sm:col-span-2' : ''}>
+            <label className="label" htmlFor={id}>
+                {label} {optional && <span className="font-normal text-mute">(optional)</span>}
+            </label>
+            {children}
+            {error && <p className="mt-1 text-sm text-bad">{error}</p>}
+        </div>
+    );
+}
+
+/** An answer bubble, as on an OMR sheet: empty until the student fills it in. */
+function Bubble({ filled }: { filled: boolean }) {
+    return (
+        <span
+            className={`grid size-6 shrink-0 place-items-center rounded-full border-2 transition-[background-color,border-color,transform] duration-200 ease-out ${
+                filled ? 'scale-105 border-pri bg-pri text-pri-ink' : 'border-mute/50'
+            }`}
+            aria-hidden="true"
+        >
+            {filled && (
+                <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth={3.5}>
+                    <path d="m5 12.5 4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+            )}
+        </span>
+    );
+}
+
+function TrackOption({
+    track,
+    subjects,
+    open,
+    checked,
+    onPick,
+}: {
+    track: Track;
+    subjects: TrackSubject[];
+    open: boolean;
+    checked: boolean;
+    onPick: () => void;
+}) {
+    const preview = subjects.slice(0, 3);
+
+    return (
+        <label
+            className={`group relative flex items-center gap-3 rounded-2xl border p-3.5 transition-colors ${focusRing} ${
+                checked
+                    ? 'border-pri bg-pri-soft'
+                    : open
+                      ? 'cursor-pointer border-line bg-card hover:border-pri/60'
+                      : 'cursor-not-allowed border-dashed border-line'
+            }`}
+        >
+            <input
+                type="radio"
+                name="track"
+                value={track.slug}
+                disabled={!open}
+                checked={checked}
+                onChange={onPick}
+                className={`absolute inset-0 size-full appearance-none rounded-2xl opacity-0 ${open ? 'cursor-pointer' : 'cursor-not-allowed'}`}
+            />
+            <Bubble filled={checked} />
+            <span className={`min-w-0 flex-1 ${open ? '' : 'opacity-60'}`}>
+                <span className="block font-semibold leading-snug">{track.name_en}</span>
+                <span className="block text-sm leading-snug text-mute">{track.name_bn}</span>
+                <span className="mt-1 block text-xs text-mute">
+                    {open ? `${subjects.length} subjects` : 'Questions coming soon'}
+                </span>
+            </span>
+            {open && preview.length > 0 && (
+                <span className="flex shrink-0 -space-x-1.5" aria-hidden="true">
+                    {preview.map((s) => (
+                        <span key={s.slug} className="size-9 rounded-full">
+                            <SubjectArt slug={s.slug} icon={s.icon} className="size-full" />
+                        </span>
+                    ))}
+                </span>
+            )}
+        </label>
+    );
+}
+
+/** The live summary beside the form, styled after the admit card on the app's home screen. */
+function StudyCard({
+    name,
+    level,
+    track,
+    subjects,
+    details,
+    children,
+}: {
+    name: string;
+    level?: Level;
+    track?: Track;
+    subjects: TrackSubject[];
+    details: string[];
+    children: ReactNode;
+}) {
+    const filled = [1, 6, 8, 13];
+
+    return (
+        <div className="card overflow-hidden">
+            <div className="relative bg-pri px-5 pt-5 pb-14 text-pri-ink">
+                <div className="absolute top-4 right-4 grid grid-cols-8 gap-1" aria-hidden="true">
+                    {Array.from({ length: 16 }, (_, i) => (
+                        <span
+                            key={i}
+                            className={`size-2.5 rounded-full border border-current/50 ${filled.includes(i) ? 'bg-current/80' : ''}`}
+                        />
+                    ))}
+                </div>
+                <p className="text-sm font-medium opacity-80">Prostuti · প্রস্তুতি</p>
+            </div>
+            <div className="relative -mt-10 px-5 pb-5">
+                <span className="grid size-16 place-items-center rounded-full border-4 border-card bg-pri-soft text-2xl font-bold text-pri">
+                    {(name.trim() || '?').slice(0, 1).toUpperCase()}
+                </span>
+                <p className="mt-2 truncate text-xl font-bold">{name.trim() || 'Your name'}</p>
+                {track && level ? (
+                    <p className="mt-0.5 text-sm">
+                        <span className="font-medium">
+                            {level.name_en.replace(/\s*\(.*\)\s*$/, '')} · {track.name_en}
+                        </span>
+                        <span className="block text-mute">{track.name_bn}</span>
+                    </p>
+                ) : (
+                    <p className="mt-0.5 text-sm text-mute">No group picked yet</p>
+                )}
+                {details.length > 0 && <p className="mt-2 text-sm text-mute">{details.join(' · ')}</p>}
+
+                {subjects.length > 0 && (
+                    <div className="mt-4 border-t border-line pt-4">
+                        <p className="mb-2 text-sm font-medium">Your subjects</p>
+                        <ul className="grid grid-cols-4 gap-1.5">
+                            {subjects.slice(0, 8).map((s) => (
+                                <li key={s.slug} title={s.name_en} className="text-center">
+                                    <SubjectArt slug={s.slug} icon={s.icon} className="mx-auto aspect-4/3 w-full" />
+                                    <span className="mt-0.5 block truncate text-[11px] leading-tight text-mute">
+                                        {s.name_en}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                        {subjects.length > 8 && (
+                            <p className="mt-1.5 text-xs text-mute">and {subjects.length - 8} more</p>
+                        )}
+                    </div>
+                )}
+
+                <div className="mt-5">{children}</div>
+            </div>
+        </div>
     );
 }
