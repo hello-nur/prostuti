@@ -24,8 +24,12 @@ import (
 // Me returns the signed-in student. needs_profile tells the app to ask for their group first.
 func Me(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
+	unread, err := actions.UnreadNotices(r, user)
+	if err != nil {
+		return web.Fail(err)
+	}
 
-	return web.JSON(map[string]any{"user": user, "needs_profile": !user.HasProfile()})
+	return web.JSON(map[string]any{"user": user, "needs_profile": !user.HasProfile(), "unread_notices": unread})
 }
 
 func UpdateMe(r *web.Request) *web.Response {

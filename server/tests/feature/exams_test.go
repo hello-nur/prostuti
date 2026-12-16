@@ -3,6 +3,8 @@ package feature_test
 import (
 	"context"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"strings"
 	"testing"
@@ -178,6 +180,7 @@ func TestNoticesReachTheirLevelAndClearTheBell(t *testing.T) {
 		AssertRedirectBackWithErrors("level")
 
 	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("auth.user.unread_notices", 1)
+	client.ActingAs(&student).GetJSON("/api/v1/me").AssertOK().AssertJSONPath("unread_notices", float64(1))
 	client.ActingAs(&student).Get("/notices").AssertOK().AssertInertia("Notices").
 		AssertProp("notices.total", 1).AssertProp("notices.data.0.title", "For everyone")
 	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("auth.user.unread_notices", 0)
@@ -412,4 +415,23 @@ func resultPDF(text string) []byte {
 	fmt.Fprintf(&b, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", len(objects)+1, xref)
 
 	return []byte(b.String())
+}
+
+func TestTheAppsBrowserPreviewMayCallTheAPI(t *testing.T) {
+	client := tests.New(t)
+
+	preflight := httptest.NewRequest(http.MethodOptions, "/api/v1/me", nil)
+	preflight.Header.Set("Origin", "http://localhost:5500")
+	preflight.Header.Set("Access-Control-Request-Method", "GET")
+	preflight.Header.Set("Access-Control-Request-Headers", "authorization")
+	res := client.Do(preflight)
+	if res.Status >= 300 || res.Header.Get("Access-Control-Allow-Origin") == "" {
+		t.Fatalf("preflight answered %d with headers %v", res.Status, res.Header)
+	}
+
+	page := httptest.NewRequest(http.MethodGet, "/login", nil)
+	page.Header.Set("Origin", "http://localhost:5500")
+	if got := client.Do(page).Header.Get("Access-Control-Allow-Origin"); got != "" {
+		t.Fatalf("web pages should not allow other origins, got %q", got)
+	}
 }

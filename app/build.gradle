@@ -10,8 +10,17 @@ android {
         applicationId "com.prostuti.app"
         minSdk 24
         targetSdk 35
-        versionCode 10
-        versionName "1.9"
+        versionCode 11
+        versionName "2.0"
+
+        // The Prostuti website the app syncs with. Set PROSTUTI_SERVER (a GitHub Actions variable, or an
+        // environment variable when building locally) to point a build at another server; it must be https.
+        def server = System.getenv("PROSTUTI_SERVER") ?: "https://prostuti.com"
+        buildConfigField "String", "SERVER_URL", "\"${server}\""
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     sourceSets {

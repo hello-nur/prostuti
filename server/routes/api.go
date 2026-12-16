@@ -17,7 +17,8 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Get("/catalog", api.Catalog).Middleware(middleware.ThrottlePerMinute(30))
 	route.Get("/questions", api.Questions).Middleware(middleware.ThrottlePerMinute(60).WithBucket("api-questions"))
 	route.Post("/reports", api.Report).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-reports"))
-	route.Get("/packs/{subject}", api.Pack).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-packs"))
+	// The app checks every subject of the student's group in one sync, and many students share a mobile network address.
+	route.Get("/packs/{subject}", api.Pack).Middleware(middleware.ThrottlePerMinute(120).WithBucket("api-packs"))
 
 	route.Post("/auth/google", api.GoogleLogin).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-google"))
 	route.Post("/auth/otp", api.SendCode).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-otp"))

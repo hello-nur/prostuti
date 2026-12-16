@@ -2,7 +2,7 @@
    The app tries Groq first (if a Groq key is set), then Gemini, and switches automatically
    when one is busy, out of free quota or slow.
    In the Android app, requests go through the native bridge (window.AndroidBridge) so there are
-   no CORS limits. In a normal browser it falls back to fetch(). */
+   no CORS limits. In a normal browser it falls back to fetch(). app.js also uses http() for the Prostuti server. */
 window.AI = (function () {
   const GEMINI = "https://generativelanguage.googleapis.com/v1beta";
   const GROQ = "https://api.groq.com/openai/v1";
@@ -44,9 +44,10 @@ window.AI = (function () {
     }
     const ctl = new AbortController();
     const t = setTimeout(function () { ctl.abort(); }, tmo);
-    const headers = { "Content-Type": "application/json" };
-    if (url.indexOf(GROQ) === 0) headers.Authorization = "Bearer " + key; else headers["x-goog-api-key"] = key;
-    return fetch(url, { method: method, headers: headers, body: method === "POST" ? body : undefined, signal: ctl.signal })
+    const headers = { "Content-Type": "application/json", Accept: "application/json" };
+    if (url.indexOf(GEMINI) === 0) headers["x-goog-api-key"] = key;
+    else if (key) headers.Authorization = "Bearer " + key; // Groq and the Prostuti server
+    return fetch(url, { method: method, headers: headers, body: (method === "POST" || method === "PUT") ? body : undefined, signal: ctl.signal })
       .then(function (r) { return r.text().then(function (t2) { clearTimeout(t); return { status: r.status, text: t2 }; }); })
       .catch(function (e) { clearTimeout(t); return { status: 0, text: (e && e.name === "AbortError") ? "timeout" : String(e && e.message || e) }; });
   }
@@ -302,5 +303,5 @@ window.AI = (function () {
     required: ["stem", "parts"]
   };
 
-  return { generate: generate, MCQ_SCHEMA: MCQ_SCHEMA, CQ_SCHEMA: CQ_SCHEMA, DEFAULT_MODEL: DEFAULT_MODEL, isNative: function () { return !!window.AndroidBridge; } };
+  return { http: http, generate: generate, MCQ_SCHEMA: MCQ_SCHEMA, CQ_SCHEMA: CQ_SCHEMA, DEFAULT_MODEL: DEFAULT_MODEL, isNative: function () { return !!window.AndroidBridge; } };
 })();
