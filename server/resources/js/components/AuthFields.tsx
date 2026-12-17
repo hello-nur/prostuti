@@ -3,7 +3,8 @@ import Icon from '@/components/Icon';
 
 const box =
     'flex items-center rounded-xl border border-line bg-card transition focus-within:border-pri focus-within:ring-2 focus-within:ring-pri/20 has-[[aria-invalid=true]]:border-bad';
-const input = 'w-full min-w-0 bg-transparent px-3 py-3 text-base text-ink outline-none placeholder:text-mute/70 sm:text-sm';
+const input =
+    'w-full min-w-0 bg-transparent px-3 py-3 text-base text-ink outline-none placeholder:text-mute/70 sm:text-sm';
 
 export function FieldError({ message }: { message?: string }) {
     if (!message) return null;

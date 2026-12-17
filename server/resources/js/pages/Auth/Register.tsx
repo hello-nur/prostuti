@@ -72,16 +72,17 @@ export default function Register({
                             name="email"
                             type="email"
                             label={
-                                <>
-                                    Email{' '}
-                                    {!emailNeeded && <span className="font-normal text-mute">(optional)</span>}
-                                </>
+                                <>Email {!emailNeeded && <span className="font-normal text-mute">(optional)</span>}</>
                             }
                             inputMode="email"
                             autoComplete="email"
                             placeholder="you@example.com"
                             error={errors.email}
-                            hint={emailNeeded ? 'We will send a link to confirm it.' : 'Handy if you ever forget your password.'}
+                            hint={
+                                emailNeeded
+                                    ? 'We will send a link to confirm it.'
+                                    : 'Handy if you ever forget your password.'
+                            }
                         />
                         <PasswordField
                             name="password"

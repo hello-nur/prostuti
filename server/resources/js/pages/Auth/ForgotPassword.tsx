@@ -7,7 +7,10 @@ import type { SharedProps } from '@/types';
 export default function ForgotPassword({ bySMS, byEmail }: { bySMS: boolean; byEmail: boolean }) {
     const { site } = usePage<SharedProps>().props;
     const back = (
-        <Link href="/login" className="inline-flex items-center gap-1.5 font-medium text-pri underline-offset-4 hover:underline">
+        <Link
+            href="/login"
+            className="inline-flex items-center gap-1.5 font-medium text-pri underline-offset-4 hover:underline"
+        >
             <Icon name="arrow" className="size-4 rotate-180" />
             Back to sign in
         </Link>
@@ -25,7 +28,10 @@ export default function ForgotPassword({ bySMS, byEmail }: { bySMS: boolean; byE
                         <ul className="mt-4 space-y-2 text-sm">
                             {site.support_phone && (
                                 <li>
-                                    <a href={`tel:${site.support_phone}`} className="inline-flex items-center gap-2 font-medium text-pri">
+                                    <a
+                                        href={`tel:${site.support_phone}`}
+                                        className="inline-flex items-center gap-2 font-medium text-pri"
+                                    >
                                         <Icon name="phone" className="size-4" />
                                         {site.support_phone}
                                     </a>
@@ -71,7 +77,9 @@ export default function ForgotPassword({ bySMS, byEmail }: { bySMS: boolean; byE
                             error={errors.login}
                             autoFocus
                         />
-                        <SubmitButton processing={processing}>{bySMS ? 'Send me a code' : 'Send me a link'}</SubmitButton>
+                        <SubmitButton processing={processing}>
+                            {bySMS ? 'Send me a code' : 'Send me a link'}
+                        </SubmitButton>
                     </>
                 )}
             </Form>

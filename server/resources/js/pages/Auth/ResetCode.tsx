@@ -11,8 +11,8 @@ export default function ResetCode({ phone }: { phone: string }) {
             titleBn="নতুন পাসওয়ার্ড"
             lead={
                 <>
-                    If <span className="font-semibold text-ink">{local}</span> has an account, we texted it a 6-digit code.
-                    Type it with your new password.
+                    If <span className="font-semibold text-ink">{local}</span> has an account, we texted it a 6-digit
+                    code. Type it with your new password.
                 </>
             }
             footer={

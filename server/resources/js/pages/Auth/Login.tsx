@@ -27,7 +27,10 @@ export default function Login({
                     {registration && (
                         <p className="text-base text-ink">
                             New to Prostuti?{' '}
-                            <Link href="/register" className="font-semibold text-pri underline-offset-4 hover:underline">
+                            <Link
+                                href="/register"
+                                className="font-semibold text-pri underline-offset-4 hover:underline"
+                            >
                                 Create a free account
                             </Link>
                         </p>
@@ -127,10 +130,16 @@ export default function Login({
             )}
 
             {devLogin && (
-                <Form action="/dev-login" method="post" className="mt-8 rounded-2xl border border-dashed border-warn/60 p-4">
+                <Form
+                    action="/dev-login"
+                    method="post"
+                    className="mt-8 rounded-2xl border border-dashed border-warn/60 p-4"
+                >
                     {({ errors, processing }) => (
                         <div className="space-y-3">
-                            <p className="text-xs font-semibold text-warn">Local test sign-in (only on your own computer)</p>
+                            <p className="text-xs font-semibold text-warn">
+                                Local test sign-in (only on your own computer)
+                            </p>
                             <input name="name" placeholder="Name" aria-label="Name" className="field" />
                             <input name="email" type="email" placeholder="Email" aria-label="Email" className="field" />
                             <FieldError message={errors.name ?? errors.email} />

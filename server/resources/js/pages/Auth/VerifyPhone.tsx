@@ -11,8 +11,8 @@ export default function VerifyPhone({ phone }: { phone: string }) {
             titleBn="নম্বর যাচাই"
             lead={
                 <>
-                    We texted a 6-digit code to <span className="font-semibold text-ink">{local}</span>. Type it to start
-                    studying.
+                    We texted a 6-digit code to <span className="font-semibold text-ink">{local}</span>. Type it to
+                    start studying.
                 </>
             }
             footer={
