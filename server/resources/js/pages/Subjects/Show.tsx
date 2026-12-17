@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/AppLayout';
+import SubjectArt from '@/components/SubjectArt';
 import type { Chapter, Subject } from '@/types';
 
 export default function Show({ subject, chapters }: { subject: Subject; chapters: Chapter[] }) {
@@ -20,11 +21,12 @@ export default function Show({ subject, chapters }: { subject: Subject; chapters
     return (
         <AppLayout title={subject.name_en}>
             <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-bold">
-                        {subject.icon} {subject.name_en}
-                    </h1>
-                    <p className="text-mute">{subject.name_bn}</p>
+                <div className="flex items-center gap-3">
+                    <SubjectArt slug={subject.slug} icon={subject.icon} className="h-18 w-24" />
+                    <div>
+                        <h1 className="text-2xl font-bold">{subject.name_en}</h1>
+                        <p className="text-mute">{subject.name_bn}</p>
+                    </div>
                 </div>
                 <div className="flex items-center gap-2">
                     <label className="text-sm text-mute" htmlFor="count">

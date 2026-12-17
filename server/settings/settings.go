@@ -20,6 +20,13 @@ type Settings struct {
 	GoogleLogin      bool     `json:"google_login"`
 	AndroidClientIDs []string `json:"android_client_ids"`
 
+	// Registration lets new students make an account with their phone and a password.
+	Registration bool `json:"registration"`
+	// SMSVerify asks new students for a code texted to their phone before they study.
+	SMSVerify bool `json:"sms_verify"`
+	// EmailVerify makes email part of registration and asks students to open a link sent to it.
+	EmailVerify bool `json:"email_verify"`
+
 	PhoneLogin  bool   `json:"phone_login"`
 	SMSGateway  string `json:"sms_gateway"`
 	SMSURL      string `json:"sms_url"`
@@ -44,6 +51,13 @@ type Settings struct {
 	SupportEmail   string `json:"support_email"`
 	SupportPhone   string `json:"support_phone"`
 	Notice         string `json:"notice"`
+	// ResultSMSNumber is where students text "SSC DHA <roll> <year>" for a board result.
+	ResultSMSNumber string `json:"result_sms_number"`
+}
+
+// SMSOn reports whether the site texts codes at all, for verifying numbers and for forgotten passwords.
+func (s Settings) SMSOn() bool {
+	return s.SMSVerify || s.PhoneLogin
 }
 
 const (
@@ -57,6 +71,7 @@ var Secrets = []string{"sms_api_key", "groq_key", "gemini_key"}
 func Defaults() Settings {
 	return Settings{
 		GoogleLogin:      true,
+		Registration:     true,
 		SMSGateway:       LogGateway,
 		SMSMethod:        "GET",
 		OTPMessage:       "Your Prostuti code is {code}. It expires in {minutes} minutes.",
@@ -65,6 +80,7 @@ func Defaults() Settings {
 		StudentAI:        true,
 		AIPracticePerDay: 5,
 		TutorPerDay:      30,
+		ResultSMSNumber:  "16140",
 	}
 }
 

@@ -30,6 +30,10 @@ type backup struct {
 	At    time.Time `json:"at"`
 }
 
+// dhaka is Bangladesh time, which has no daylight saving, so "today" on the overview starts at the students' midnight
+// even when the server runs in UTC.
+var dhaka = time.FixedZone("Asia/Dhaka", 6*60*60)
+
 func Show(r *web.Request) *web.Response {
 	var byStatus []count
 	err := db.Table("questions").Select("status").SelectRaw("count(*) as total").GroupBy("status").GetInto(r, &byStatus)
@@ -37,13 +41,18 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	today := date.Now(r).Truncate(24 * time.Hour)
+	today := date.StartOfDay(date.Now(r).In(dhaka))
 	numbers := map[string]func() (int, error){
 		"open_reports": func() (int, error) { return model.Query[models.Report]().WhereEq("status", models.ReportOpen).Count(r) },
 		"students":     func() (int, error) { return model.Query[models.User]().WhereEq("role", models.StudentRole).Count(r) },
-		"new_students": func() (int, error) { return model.Query[models.User]().WhereGe("created_at", today).Count(r) },
+		"new_students": func() (int, error) {
+			return model.Query[models.User]().WhereEq("role", models.StudentRole).WhereGe("created_at", today).Count(r)
+		},
 		"active_today": func() (int, error) {
-			return model.Query[models.Attempt]().WhereGe("created_at", today).CountDistinct(r, "user_id")
+			return model.Query[models.Attempt]().
+				WhereRaw("user_id in (select id from users where role = ?)", models.StudentRole).
+				WhereGe("created_at", today).
+				CountDistinct(r, "user_id")
 		},
 		"tests_today": func() (int, error) { return model.Query[models.Attempt]().WhereGe("created_at", today).Count(r) },
 		"ai_ok_today": func() (int, error) {

@@ -12,7 +12,8 @@ function defaults() {
     settings: { lang: "en", theme: "system", apiKey: "", model: "", goal: 30, examDate: "" },
     stats: { ans: {}, days: {}, history: [] },
     bm: [], mis: [], ai: [], chat: [], chats: [], chatId: null,
-    admin: { on: false, real: null, hash: "" }, reported: [], aiChecked: true, topics: {}, topicUse: {}
+    admin: { on: false, real: null, hash: "" }, reported: [], aiChecked: true, topics: {}, topicUse: {},
+    acct: null, outbox: { ans: [], bm: {}, sending: null }, lastSync: 0
   };
 }
 function load() {
@@ -25,6 +26,7 @@ function load() {
     if (!Array.isArray(d.reported)) d.reported = [];
     if (!d.topics || typeof d.topics !== "object") d.topics = {};
     if (!d.topicUse || typeof d.topicUse !== "object") d.topicUse = {};
+    d.outbox = Object.assign({ ans: [], bm: {}, sending: null }, d.outbox || {});
     if (!j.aiChecked) { // AI questions made before answer-checking existed may have wrong keys: remove them once
       const old = new Set((d.ai || []).map(q => q.id));
       d.ai = []; d.bm = (d.bm || []).filter(i => !old.has(i)); d.mis = (d.mis || []).filter(i => !old.has(i));
@@ -88,10 +90,39 @@ function md(t) { // tiny, safe markdown for AI text
 
 /* ---------------- question pool ---------------- */
 const BANK = window.QBANK.map((r, i) => ({ id: "b" + i, s: r[0], c: r[1], q: r[2], o: r[3], a: r[4], e: r[5], src: "bank" }));
+
+/* Question packs from the Prostuti server, kept apart from S because they are large and change rarely.
+   PACKS[subject] = { v: version, ch: [[number, name]], q: [[serverId, chapterIndex, stem, options, answer, explanation]] }.
+   A server question with the same stem as a built-in one is that question: it keeps its built-in id (so saved
+   progress stays) and takes the server's answer key, which the content team may have corrected. */
+const PKEY = "prostuti_packs";
+let PACKS = {};
+try { PACKS = JSON.parse(localStorage.getItem(PKEY) || "{}") || {}; } catch (e) { PACKS = {}; }
+let SRVQ = [], TO_SRV = {}, FROM_SRV = {};
+const stemKey = (s, t) => s + "|" + String(t == null ? "" : t).replace(/\s+/g, " ").trim().toLowerCase();
+const BANK_BY_STEM = {};
+BANK.forEach(q => { BANK_BY_STEM[stemKey(q.s, q.q)] = q; });
+function mergePacks() {
+  SRVQ = []; TO_SRV = {}; FROM_SRV = {};
+  Object.keys(PACKS).forEach(sid => {
+    const p = PACKS[sid], sub = SUB[sid]; if (!p || !sub) return;
+    (p.ch || []).slice().sort((a, b) => a[0] - b[0]).forEach(c => { if (c[0] === sub.ch.length + 1) sub.ch.push(c[1]); });
+    (p.q || []).forEach(r => {
+      const [sv, c, q, o, a, e] = r;
+      if (!(c >= 0 && c < sub.ch.length) || !Array.isArray(o) || o.length !== 4 || !(a >= 0 && a < 4)) return;
+      const same = BANK_BY_STEM[stemKey(sid, q)];
+      if (same) { same.o = o; same.a = a; if (e) same.e = e; }
+      const id = same ? same.id : "s" + sv;
+      TO_SRV[id] = sv; FROM_SRV[sv] = id;
+      if (!same) SRVQ.push({ id, s: sid, c, q, o, a, e: e || "", src: "server" });
+    });
+  });
+}
+mergePacks();
 let BYID = {};
-function reindex() { BYID = {}; BANK.concat(S.ai).forEach(q => { BYID[q.id] = q; }); }
+function reindex() { BYID = {}; BANK.concat(SRVQ, S.ai).forEach(q => { BYID[q.id] = q; }); }
 reindex();
-const pool = (filter) => BANK.concat(S.ai).filter(q => S.reported.indexOf(q.id) < 0 && filter(q));
+const pool = (filter) => BANK.concat(SRVQ, S.ai).filter(q => S.reported.indexOf(q.id) < 0 && filter(q));
 
 /* ---------------- profile helpers ---------------- */
 const P = () => S.profile || {};
@@ -119,7 +150,12 @@ const aiKeys = () => ({ key: apiKey(), groqKey: groqKey(), model: S.settings.mod
 const contentLang = (sid) => (sid === "ban" ? "bn" : sid === "eng" ? "en" : (P().version || "bn"));
 
 /* ---------------- stats ---------------- */
-function record(q, ok) {
+function record(q, ok, choice) {
+  const sv = TO_SRV[q.id];
+  if (S.acct && sv && choice != null) { // sent with the next sync, so the website and leaderboards count it
+    S.outbox.ans.push({ question_id: sv, choice: choice, answered_at: new Date().toISOString() });
+    if (S.outbox.ans.length > 3000) S.outbox.ans.splice(0, S.outbox.ans.length - 3000);
+  }
   const a = S.stats.ans[q.id] || { c: 0, w: 0 };
   ok ? a.c++ : a.w++; a.t = Date.now(); S.stats.ans[q.id] = a;
   const d = today(); S.stats.days[d] = (S.stats.days[d] || 0) + 1;
@@ -255,6 +291,10 @@ function openDrawer() {
     it("✗", L("My mistakes", "আমার ভুলগুলো"), "mistakes") +
     it("★", L("Bookmarks", "বুকমার্ক"), "bookmarks") +
     it("💬", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") + "<hr>" +
+    (serverUrl() ? (S.acct
+      ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("Leaderboard", "লিডারবোর্ড"), "go", "ranks") +
+        it("🔔", L("Notices", "নোটিশ") + (S.acct.unread ? " (" + N(S.acct.unread) + ")" : ""), "go", "notices") + it("👤", L("Account & sync", "অ্যাকাউন্ট ও সিঙ্ক"), "toAccount")
+      : it("👤", L("Sign in & sync", "সাইন ইন ও সিঙ্ক"), "toAccount")) + "<hr>" : "") +
     it("🎯", L("Change exam / class", "পরীক্ষা বা শ্রেণি বদলাও"), "editProfile") +
     it("অ/A", bn() ? "Switch to English" : "বাংলায় দেখো", "langFlip") +
     it("⚙", L("Settings & AI keys", "সেটিংস ও AI কী"), "toSettings") +
@@ -342,6 +382,8 @@ ACT.obStep = d => {
     if (!first) S.settings.examDate = "";
     save(); stack = [{ v: "home", p: {} }]; render();
     toast(L("All set! Good luck 🎯", "সব প্রস্তুত! শুভকামনা 🎯"));
+    syncAll(false); // new subjects' packs, and the group on the student's account
+
     return;
   }
   if (st < 0) { if (S.profile) { draft = null; tab("settings"); } return; }
@@ -368,6 +410,7 @@ VIEWS.home = function () {
       : days > 0 ? '<div class="row" style="align-items:flex-end;gap:8px;margin-top:6px"><span class="big">' + N(days) + '</span><span style="padding-bottom:6px">' + L("days left", "দিন বাকি") + '</span></div><div class="k" style="margin-top:4px">' + L("Exam starts", "পরীক্ষা শুরু") + " " + esc(new Date(ed + "T10:00:00").toLocaleDateString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric" })) + "</div>"
       : '<div style="font-size:22px;font-weight:700;margin:6px 0">' + L("Exam time — you've got this!", "পরীক্ষা চলছে — তুমি পারবে!") + "</div>") + "</div>" +
     (isAdmin() ? '<button class="card row" style="width:100%;border:2px dashed var(--amber);text-align:start" data-a="go" data-v="admin"><span class="pill a">ADMIN</span><span class="grow small">' + L("Viewing as ", "দেখছ: ") + "<b>" + esc(examLabel()) + '</b></span><span class="small" style="color:var(--pri);font-weight:600">' + L("Switch ›", "বদলাও ›") + "</span></button>" : "") +
+    homeServer() +
     '<div class="card row"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="' + ringR + '" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="' + ringR + '" fill="none" stroke="var(--pri)" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + ringC + '" stroke-dashoffset="' + ringC * (1 - ringP) + '" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">' + N(Math.round(ringP * 100)) + '%</text></svg>' +
     '<div class="grow"><b>' + esc(hello) + (p.name ? ", " + esc(p.name) : "") + '!</b><div class="small mute">' + L("Today", "আজ") + " " + N(done) + "/" + N(goal) + " " + L("questions", "প্রশ্ন") + " · 🔥 " + N(streak()) + " " + L("day streak", "দিনের ধারাবাহিকতা") + "</div></div></div>" +
     '<div class="qa">' +
@@ -387,6 +430,12 @@ VIEWS.home = function () {
     '<div class="stat"><div><b>' + N(totalAns) + "</b><span>" + L("answered", "উত্তর দিয়েছ") + "</span></div><div><b>" + N(pct(totalOk, totalAns)) + "%</b><span>" + L("accuracy", "সঠিকতা") + "</span></div><div><b>" + N(S.stats.history.length) + "</b><span>" + L("tests taken", "টেস্ট দিয়েছ") + "</span></div></div>";
   return { title: L("Prostuti", "প্রস্তুতি"), html };
 };
+function homeServer() {
+  if (!serverUrl()) return "";
+  if (!S.acct) return '<button class="card row" style="width:100%;text-align:start" data-a="toAccount"><span style="font-size:22px" aria-hidden="true">🏆</span><span class="grow"><b>' + L("Join live exams", "লাইভ পরীক্ষায় অংশ নাও") + '</b><span class="small mute" style="display:block">' + L("Sign in free to sync across phones and see your rank", "ফ্রি সাইন ইন করে সব ফোনে সিঙ্ক করো ও র‍্যাঙ্ক দেখো") + '</span></span><span class="small" style="color:var(--pri);font-weight:600">›</span></button>';
+  const n = S.acct.unread || 0;
+  return '<div class="grid2" style="margin-bottom:12px"><button class="btn line" data-a="go" data-v="exams">🏆 ' + L("Live exams", "লাইভ পরীক্ষা") + '</button><button class="btn line" data-a="go" data-v="notices">🔔 ' + L("Notices", "নোটিশ") + (n ? ' <span class="pill r">' + N(n) + "</span>" : "") + "</button></div>";
+}
 function qaBtn(ic, col, t, a, badge) { return '<button data-a="' + a + '"><i style="background:' + col + '" aria-hidden="true">' + ic + "</i><span>" + t + "</span>" + (badge ? "<em>" + N(badge) + "</em>" : "") + "</button>"; }
 function subjectGrid(subs, detail) {
   return '<div class="sgrid">' + subs.map(id => {
@@ -750,7 +799,7 @@ ACT.qPick = d => {
     if (quiz.shown[quiz.i]) return;
     quiz.ans[quiz.i] = k; quiz.shown[quiz.i] = true;
     const it = quiz.items[quiz.i], q = BYID[it.id];
-    record(q, q.a === it.perm[k]); save();
+    record(q, q.a === it.perm[k], it.perm[k]); save();
   } else {
     quiz.ans[quiz.i] = quiz.ans[quiz.i] === k ? undefined : k;
     if (quiz.ans[quiz.i] === undefined) delete quiz.ans[quiz.i];
@@ -762,12 +811,14 @@ ACT.qJump = d => { quiz.i = Number(d.k); render(); window.scrollTo(0, 0); };
 ACT.qBm = () => {
   const id = quiz.items[quiz.i].id, k = S.bm.indexOf(id);
   if (k >= 0) S.bm.splice(k, 1); else S.bm.unshift(id);
+  if (S.acct && TO_SRV[id]) S.outbox.bm[TO_SRV[id]] = k >= 0 ? "x" : "+";
   save(); render(); toast(k >= 0 ? L("Removed from bookmarks", "বুকমার্ক থেকে সরানো হয়েছে") : L("Bookmarked ★", "বুকমার্ক করা হয়েছে ★"));
 };
 ACT.qReport = () => {
   const it = quiz.items[quiz.i], q = BYID[it.id];
   ask(L("Report this question as wrong?", "প্রশ্নটি ভুল হিসেবে রিপোর্ট করবে?"), L("It will be removed from your practice and mock tests.", "এটি তোমার অনুশীলন ও মডেল টেস্ট থেকে সরিয়ে দেওয়া হবে।"), L("Report", "রিপোর্ট"), () => {
     if (S.reported.indexOf(q.id) < 0) S.reported.unshift(q.id);
+    if (TO_SRV[q.id]) api("POST", "/reports", { question_id: TO_SRV[q.id], reason: "wrong_answer", note: "Reported from the app" });
     S.bm = S.bm.filter(i => i !== q.id); S.mis = S.mis.filter(i => i !== q.id);
     save(); toast(L("Thanks — question removed", "ধন্যবাদ — প্রশ্নটি সরানো হয়েছে"));
     if (quiz.items.length > 1) { quiz.items.splice(quiz.i, 1); const old = quiz.ans, oldS = quiz.shown; quiz.ans = {}; quiz.shown = {};
@@ -816,7 +867,7 @@ function finishQuiz() {
     if (ch == null) { sk++; return; }
     const ok = q.a === it.perm[ch];
     if (ok) { c++; subs[q.s][0]++; } else w++;
-    if (quiz.mode === "mock") record(q, ok);
+    if (quiz.mode === "mock") record(q, ok, it.perm[ch]);
   });
   const score = Math.max(0, c - w * quiz.neg);
   const res = { t: Date.now(), mode: quiz.mode, title: quiz.title, n: quiz.items.length, c, w, sk, neg: quiz.neg, score: Math.round(score * 100) / 100, dur: Math.round((Date.now() - quiz.start) / 1000), subs, items: quiz.items.map((it, k) => [it.id, it.perm, quiz.ans[k] == null ? -1 : quiz.ans[k]]) };
@@ -1338,6 +1389,7 @@ VIEWS.settings = function () {
   const aiCount = S.ai.length;
   const html =
     '<div class="card"><div class="row"><div class="grow"><b>' + esc(p.name || L("Student", "শিক্ষার্থী")) + '</b><div class="small mute">' + esc(examLabel()) + (p.board && !TGT(p.exam) ? " · " + esc(p.board) : "") + " · " + (p.version === "en" ? "English Version" : "বাংলা ভার্সন") + '</div></div><button class="btn ghost" data-a="editProfile">' + L("Edit", "সম্পাদনা") + "</button></div></div>" +
+    (serverUrl() || !window.AndroidBridge ? '<button class="card row" style="width:100%;text-align:start" data-a="toAccount"><span class="grow"><b>' + L("Prostuti account", "প্রস্তুতি অ্যাকাউন্ট") + '</b><span class="small mute" style="display:block">' + (S.acct ? L("Signed in · last synced ", "সাইন ইন · শেষ সিঙ্ক ") + esc(agoText(S.lastSync)) : L("Sign in to sync progress and join live exams", "অগ্রগতি সিঙ্ক ও লাইভ পরীক্ষার জন্য সাইন ইন করো")) + '</span></span><span style="color:var(--pri);font-weight:600">›</span></button>' : "") +
     '<div class="card"><h2>' + L("Preferences", "পছন্দ") + "</h2>" +
     '<label class="f">' + L("App language", "অ্যাপের ভাষা") + '</label><div class="chips"><button class="chip ' + (!bn() ? "on" : "") + '" data-a="setS" data-k="lang" data-val="en">English</button><button class="chip ' + (bn() ? "on" : "") + '" data-a="setS" data-k="lang" data-val="bn">বাংলা</button></div>' +
     '<label class="f">' + L("Theme", "থিম") + '</label><div class="chips">' + [["system", L("Auto", "স্বয়ংক্রিয়")], ["light", L("Light", "লাইট")], ["dark", L("Dark", "ডার্ক")]].map(x => '<button class="chip ' + (st.theme === x[0] ? "on" : "") + '" data-a="setS" data-k="theme" data-val="' + x[0] + '">' + x[1] + "</button>").join("") + "</div>" +
@@ -1351,12 +1403,13 @@ VIEWS.settings = function () {
     '<div class="grid2" style="margin-top:10px"><button class="btn" data-a="saveKey">' + L("Save keys", "কী সংরক্ষণ") + '</button><button class="btn line" data-a="testKey">' + L("Test", "পরীক্ষা") + "</button></div>" +
     '<div class="tiny mute" id="keyMsg" style="margin:8px 0 0;white-space:pre-line">' + L("The app uses Groq first, then Gemini, and switches automatically if one is busy.", "অ্যাপ প্রথমে Groq, তারপর Gemini ব্যবহার করে; একটি ব্যস্ত থাকলে নিজে থেকে অন্যটিতে যায়।") + "</div>" +
     '<p class="tiny mute" style="margin:6px 0 0">' + L("Your keys stay on this phone and are sent only to Groq / Google.", "তোমার কী শুধু এই ফোনে থাকে এবং শুধু Groq / Google-এ পাঠানো হয়।") + "</p></div>" +
-    '<div class="card"><h2>' + L("Data", "ডেটা") + '</h2><p class="small mute" style="margin:0 0 10px">' + N(BANK.length) + " " + L("built-in questions", "বিল্ট-ইন প্রশ্ন") + " · " + N(aiCount) + " " + L("saved AI questions", "সংরক্ষিত AI প্রশ্ন") + "</p>" +
+    '<div class="card"><h2>' + L("Data", "ডেটা") + '</h2><p class="small mute" style="margin:0 0 10px">' + N(BANK.length) + " " + L("built-in questions", "বিল্ট-ইন প্রশ্ন") + " · " + (SRVQ.length ? N(SRVQ.length) + " " + L("new from Prostuti", "নতুন প্রস্তুতি থেকে") + " · " : "") + N(aiCount) + " " + L("saved AI questions", "সংরক্ষিত AI প্রশ্ন") + "</p>" +
     '<div class="grid2" style="margin-bottom:8px"><button class="btn" data-a="backup">💾 ' + L("Backup to file", "ফাইলে ব্যাকআপ") + '</button><button class="btn ghost" data-a="restore">📂 ' + L("Restore backup", "ব্যাকআপ ফেরত") + "</button></div>" +
     '<p class="tiny mute" style="margin:0 0 12px">' + L("The backup file keeps your profile, progress, bookmarks, chats and AI keys — keep it private. Use it if you ever reinstall the app or change phones.", "ব্যাকআপ ফাইলে প্রোফাইল, অগ্রগতি, বুকমার্ক, চ্যাট ও AI কী থাকে — গোপন রাখো। অ্যাপ আবার ইনস্টল বা ফোন বদলালে এটি ব্যবহার করো।") + "</p>" +
     '<div class="grid2"><button class="btn line" data-a="clearAI" ' + (aiCount ? "" : "disabled") + ">" + L("Delete AI questions", "AI প্রশ্ন মুছো") + '</button><button class="btn line" style="color:var(--red)" data-a="resetAll">' + L("Reset everything", "সব রিসেট") + "</button></div></div>" +
     '<button class="btn line block" style="margin-bottom:12px" data-a="go" data-v="admin">🔐 ' + (isAdmin() ? L("Admin panel", "অ্যাডমিন প্যানেল") : L("Admin login", "অ্যাডমিন লগইন")) + "</button>" +
-    '<p class="tiny mute" style="text-align:center">Prostuti v1.9 · ' + L("Built-in questions follow the NCTB syllabus; AI questions may occasionally contain mistakes — check with your textbook.", "বিল্ট-ইন প্রশ্ন NCTB সিলেবাস অনুযায়ী; AI প্রশ্নে মাঝে মাঝে ভুল থাকতে পারে — পাঠ্যবই মিলিয়ে নাও।") + "</p>";
+    (serverUrl() ? '<p class="tiny" style="text-align:center"><button class="linkbtn" data-a="acPrivacy">' + L("Privacy policy", "গোপনীয়তা নীতি") + '</button> · <button class="linkbtn" data-a="acWeb" data-p="/terms">' + L("Terms", "শর্তাবলি") + "</button></p>" : "") +
+    '<p class="tiny mute" style="text-align:center">Prostuti v2.0 · ' + L("Built-in questions follow the NCTB syllabus; AI questions may occasionally contain mistakes — check with your textbook.", "বিল্ট-ইন প্রশ্ন NCTB সিলেবাস অনুযায়ী; AI প্রশ্নে মাঝে মাঝে ভুল থাকতে পারে — পাঠ্যবই মিলিয়ে নাও।") + "</p>";
   return {
     title: L("Settings", "সেটিংস"), html, nav: false,
     after: () => document.querySelectorAll("[data-ch]").forEach(el => el.addEventListener("change", () => { S.settings[el.dataset.ch] = el.dataset.ch === "goal" ? Number(el.value) : el.value; save(); toast(L("Saved", "সংরক্ষিত")); }))
@@ -1393,6 +1446,358 @@ ACT.resetAll = () => ask(L("Reset everything?", "সব রিসেট কর�
   S = defaults(); save(); reindex(); stack = []; render();
 }, true);
 
+/* =================================================================
+   PROSTUTI SERVER: question packs, account, sync, notices, live exams
+   The app works fully offline; the server adds new questions, keeps progress the same on every phone and runs
+   live exams. Every call fails quietly when offline and is retried at the next sync.
+   ================================================================= */
+const NB = window.AndroidBridge;
+function serverUrl() {
+  let u = "";
+  if (NB && NB.serverUrl) { try { u = NB.serverUrl(); } catch (e) { u = ""; } } // the APK only talks to the server it was built for
+  else u = S.settings.server || CFG.server || "";
+  return String(u || "").trim().replace(/\/+$/, "");
+}
+async function api(method, path, body) {
+  const base = serverUrl(); if (!base) return { status: 0, data: null };
+  const r = await AI.http(method, base + "/api/v1" + path, (S.acct && S.acct.token) || "", body ? JSON.stringify(body) : "", 30000);
+  let data = null;
+  try { data = r.text ? JSON.parse(r.text) : null; } catch (e) { data = null; }
+  if (r.status === 401 && S.acct && path.indexOf("/auth/") !== 0) { S.acct = null; save(); toast(L("Signed out — please sign in again", "সাইন আউট হয়ে গেছে — আবার সাইন ইন করো")); }
+  return { status: r.status, data };
+}
+function apiErr(r, field) {
+  const d = r.data || {};
+  if (r.status === 0) return L("No internet connection. Try again when you're online.", "ইন্টারনেট সংযোগ নেই। অনলাইনে এসে আবার চেষ্টা করো।");
+  if (d.errors) { const e = d.errors[field] || Object.values(d.errors)[0]; if (e) return Array.isArray(e) ? e[0] : String(e); }
+  if (r.status === 404 && field === "phone") return L("Phone sign-in is not open yet.", "ফোন দিয়ে সাইন ইন এখনো চালু হয়নি।");
+  if (r.status === 429) return L("Too many tries. Wait a minute and try again.", "অনেকবার চেষ্টা হয়েছে। এক মিনিট পরে আবার চেষ্টা করো।");
+  return d.message || L("Something went wrong. Try again.", "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করো।");
+}
+function trackSlug(p) {
+  p = p || P();
+  if (p.exam === "SSC" || p.exam === "HSC") return p.group ? p.exam.toLowerCase() + "-" + p.group : "";
+  if (p.exam === "ADM") return p.target ? p.target.replace(/_/g, "-") : "";
+  if (p.exam === "JOB") return p.target ? "job-" + p.target : "";
+  return "";
+}
+const webLink = path => serverUrl() + path;
+function openWeb(path) {
+  const u = webLink(path);
+  if (NB && NB.openUrl) NB.openUrl(u); else window.open(u, "_blank", "noopener");
+}
+
+/* ---- packs: each of the student's subjects, downloaded again only when its version changes. Checked every few
+   hours (or when the student taps Sync), since many students share one mobile network address and its rate limit. ---- */
+async function syncPacks(force) {
+  let changed = false, failed = 0, limited = false;
+  const subs = mySubs();
+  if (!force && Date.now() - (S.packsAt || 0) < 6 * 3600000 && subs.every(sid => PACKS[sid])) return { changed, failed };
+  for (const sid of subs) {
+    const have = PACKS[sid];
+    const r = await api("GET", "/packs/" + encodeURIComponent(sid) + (have ? "?version=" + encodeURIComponent(have.v) : ""));
+    if (r.status === 404) continue;
+    if (r.status === 429) { limited = true; break; } // the rest wait for the next sync
+    if (r.status !== 200 || !r.data) { failed++; continue; }
+    if (r.data.up_to_date) continue;
+    PACKS[sid] = {
+      v: r.data.version,
+      ch: (r.data.chapters || []).map(c => [c.number, c.name]),
+      q: (r.data.questions || []).map(x => [x.id, x.chapter - 1, x.q, x.options, x.answer, x.explanation || ""])
+    };
+    changed = true;
+  }
+  if (!failed && !limited) S.packsAt = Date.now();
+  if (changed) {
+    try { localStorage.setItem(PKEY, JSON.stringify(PACKS)); } catch (e) { toast(L("Storage is full — new questions could not be saved.", "স্টোরেজ পূর্ণ — নতুন প্রশ্ন সংরক্ষণ করা যায়নি।")); }
+    mergePacks(); reindex();
+  }
+  return { changed, failed };
+}
+const packCount = () => Object.values(PACKS).reduce((n, p) => n + ((p && p.q) || []).length, 0);
+
+/* ---- account: profile, notices badge, offline answers and bookmarks ---- */
+async function syncMe() {
+  const r = await api("GET", "/me");
+  if (r.status !== 200 || !r.data || !S.acct) return;
+  S.acct.user = r.data.user; S.acct.unread = r.data.unread_notices || 0;
+  const want = trackSlug(), has = r.data.user && r.data.user.student && r.data.user.student.track;
+  if (want && (r.data.needs_profile || has !== want)) {
+    const u = await api("PUT", "/me", { name: P().name || r.data.user.name || "Student", track: want });
+    if (u.status === 200 && u.data) { S.acct.user = u.data.user; S.acct.trackErr = ""; }
+    else if (u.status === 422) S.acct.trackErr = apiErr(u, "track");
+  }
+}
+const devRef = () => "app-" + (S.acct && S.acct.user ? S.acct.user.id : 0) + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+async function syncAccount() {
+  const ob = S.outbox;
+  if (!ob.sending && ob.ans.length) { ob.sending = { ref: devRef(), answers: ob.ans.splice(0, 1000) }; save(); }
+  const sent = Object.keys(ob.bm).slice(0, 500).map(k => [k, ob.bm[k]]);
+  const body = { bookmarks: sent.map(x => ({ question_id: Number(x[0]), removed: x[1] === "x" })) };
+  if (ob.sending) { body.ref = ob.sending.ref; body.answers = ob.sending.answers; }
+  const r = await api("POST", "/sync", body);
+  if (r.status === 422) ob.sending = null; // a batch the server refuses would block every later sync
+  if (r.status !== 200 || !r.data) return false;
+  ob.sending = null;
+  sent.forEach(x => { if (ob.bm[x[0]] === x[1]) delete ob.bm[x[0]]; });
+  (r.data.bookmarks || []).forEach(b => {
+    const id = FROM_SRV[b.question_id];
+    if (id && S.bm.indexOf(id) < 0 && ob.bm[b.question_id] !== "x") S.bm.push(id);
+  });
+  return true;
+}
+let syncing = false;
+async function syncAll(manual) {
+  if (syncing || !serverUrl() || !S.profile) return;
+  syncing = true;
+  const before = packCount() + "/" + S.bm.length + "/" + ((S.acct && S.acct.unread) || 0);
+  let ok = true;
+  try {
+    const packs = await syncPacks(manual);
+    if (packs.failed) ok = false;
+    if (S.acct) { await syncMe(); if (S.acct && !(await syncAccount())) ok = false; }
+    if (ok) S.lastSync = Date.now();
+    save();
+  } finally { syncing = false; }
+  if (manual) toast(ok ? L("Synced ✓", "সিঙ্ক হয়েছে ✓") : L("Could not reach Prostuti. Your work is safe and will sync later.", "প্রস্তুতি সার্ভারে পৌঁছানো যায়নি। তোমার কাজ নিরাপদ, পরে সিঙ্ক হবে।"));
+  const after = packCount() + "/" + S.bm.length + "/" + ((S.acct && S.acct.unread) || 0);
+  const cur = stack[stack.length - 1];
+  if ((manual || before !== after) && !modalOpen && cur && ["home", "settings", "account", "subjects", "subject"].indexOf(cur.v) >= 0) render();
+}
+const agoText = t => {
+  if (!t) return L("never", "কখনো না");
+  const m = Math.round((Date.now() - t) / 60000);
+  return m < 1 ? L("just now", "এইমাত্র") : m < 60 ? L(m + " min ago", N(m) + " মিনিট আগে") : new Date(t).toLocaleString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+};
+
+/* ---- account screen: sign in with a texted code, or see sync status ---- */
+VIEWS.account = function (p) {
+  const title = L("Prostuti account", "প্রস্তুতি অ্যাকাউন্ট");
+  if (!serverUrl()) {
+    return { title, nav: false, html: '<div class="card"><h2>' + L("Connect to Prostuti", "প্রস্তুতির সাথে যুক্ত হও") + '</h2><p class="small mute">' + L("Enter the Prostuti website address to get new questions, sync and live exams.", "নতুন প্রশ্ন, সিঙ্ক ও লাইভ পরীক্ষার জন্য প্রস্তুতি ওয়েবসাইটের ঠিকানা দাও।") + '</p><label class="f" for="acSrv">' + L("Website address", "ওয়েবসাইটের ঠিকানা") + '</label><input class="in" id="acSrv" inputmode="url" placeholder="https://prostuti.com" value="' + esc(S.settings.server || "") + '"><button class="btn block" style="margin-top:10px" data-a="acServer">' + L("Save", "সংরক্ষণ") + "</button></div>" };
+  }
+  if (!S.acct) {
+    const codeStep = !!p.phone;
+    return {
+      title, nav: false,
+      html: '<div class="card"><h2>' + L("Sign in with your phone", "ফোন নম্বর দিয়ে সাইন ইন") + '</h2><p class="small mute" style="margin:0 0 6px">' + L("Free. Keeps your progress and bookmarks the same on every phone and on the website, and lets you join live exams and leaderboards.", "ফ্রি। তোমার অগ্রগতি ও বুকমার্ক সব ফোনে ও ওয়েবসাইটে একই রাখে, আর লাইভ পরীক্ষা ও লিডারবোর্ডে অংশ নিতে দেয়।") + "</p>" +
+        (codeStep
+          ? '<p class="small">' + L("We texted a 6-digit code to ", "৬ সংখ্যার কোড পাঠানো হয়েছে ") + "<b>" + esc(p.phone) + '</b></p><label class="f" for="acCode">' + L("Code", "কোড") + '</label><input class="in" id="acCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"><div class="small" id="acErr" style="color:var(--red);margin-top:6px"></div>' +
+            '<div class="grid2" style="margin-top:10px"><button class="btn line" data-a="acPhoneAgain">' + L("Change number", "নম্বর বদলাও") + '</button><button class="btn" data-a="acVerify">' + L("Sign in", "সাইন ইন") + "</button></div>"
+          : '<label class="f" for="acPhone">' + L("Mobile number", "মোবাইল নম্বর") + '</label><input class="in" id="acPhone" inputmode="tel" autocomplete="tel" placeholder="01712345678" value="' + esc(p.last || "") + '"><div class="small" id="acErr" style="color:var(--red);margin-top:6px"></div><button class="btn block" style="margin-top:10px" data-a="acSend">' + L("Text me a code", "কোড পাঠাও") + "</button>") +
+        "</div>" + '<p class="tiny mute" style="text-align:center">' + L("Without an account the app still works fully offline.", "অ্যাকাউন্ট ছাড়াও অ্যাপ পুরোপুরি অফলাইনে চলে।") + ' <button class="linkbtn" data-a="acPrivacy">' + L("Privacy policy", "গোপনীয়তা নীতি") + "</button></p>",
+      after: () => { const i = $(codeStep ? "#acCode" : "#acPhone"); if (i) i.focus(); }
+    };
+  }
+  const u = S.acct.user || {}, ob = S.outbox, waiting = ob.ans.length + (ob.sending ? ob.sending.answers.length : 0);
+  const html = '<div class="card"><div class="row"><div class="grow"><b>' + esc(u.name || P().name || "") + '</b><div class="small mute">' + esc(u.phone || u.email || "") + '</div></div><span class="pill">' + L("Signed in", "সাইন ইন") + "</span></div>" +
+    (S.acct.trackErr ? '<p class="small" style="color:var(--amber);margin:8px 0 0">' + esc(S.acct.trackErr) + "</p>" : "") + "</div>" +
+    '<div class="card"><h2>' + L("Sync", "সিঙ্ক") + '</h2><p class="small mute" style="margin:0 0 10px">' + L("Last synced: ", "শেষ সিঙ্ক: ") + esc(agoText(S.lastSync)) + " · " + N(packCount()) + " " + L("questions from Prostuti", "প্রশ্ন প্রস্তুতি থেকে") + (waiting ? " · " + N(waiting) + " " + L("answers waiting to upload", "উত্তর আপলোডের অপেক্ষায়") : "") + '</p><button class="btn block" data-a="acSync">' + L("Sync now", "এখনই সিঙ্ক করো") + "</button></div>" +
+    '<div class="list card" style="padding:0">' +
+    '<button class="li" data-a="go" data-v="exams"><span class="t"><b>🏆 ' + L("Live exams", "লাইভ পরীক্ষা") + "</b><span>" + L("Sit national exams and see your rank", "জাতীয় পরীক্ষা দাও ও তোমার র‍্যাঙ্ক দেখো") + "</span></span>›</button>" +
+    '<button class="li" data-a="go" data-v="ranks"><span class="t"><b>📈 ' + L("Weekly leaderboard", "সাপ্তাহিক লিডারবোর্ড") + "</b><span>" + L("Correct answers since Saturday", "শনিবার থেকে সঠিক উত্তর") + "</span></span>›</button>" +
+    '<button class="li" data-a="go" data-v="notices"><span class="t"><b>🔔 ' + L("Notices", "নোটিশ") + "</b><span>" + L("Exam routines, results and news", "পরীক্ষার রুটিন, ফলাফল ও খবর") + "</span></span>" + (S.acct.unread ? '<span class="pill r">' + N(S.acct.unread) + "</span>" : "›") + "</button>" +
+    '<button class="li" data-a="acWeb" data-p="/results"><span class="t"><b>🎓 ' + L("Board results", "বোর্ড ফলাফল") + "</b><span>" + L("Opens the website", "ওয়েবসাইটে খুলবে") + "</span></span>↗</button></div>" +
+    '<button class="btn line block" style="color:var(--red);margin-bottom:12px" data-a="acLogout">' + L("Sign out of this phone", "এই ফোন থেকে সাইন আউট") + "</button>";
+  return { title, nav: false, html };
+};
+ACT.toAccount = () => go("account");
+ACT.acPrivacy = () => openWeb("/privacy");
+ACT.acWeb = d => openWeb(d.p);
+ACT.acServer = () => { S.settings.server = ($("#acSrv").value || "").trim(); save(); render(); syncAll(true); };
+ACT.acPhoneAgain = () => { const cur = stack[stack.length - 1]; replace("account", { last: cur.p.phone }); };
+ACT.acSend = async (d, b) => {
+  const phone = ($("#acPhone").value || "").trim(), err = $("#acErr");
+  if (!phone) { err.textContent = L("Enter your mobile number.", "মোবাইল নম্বর দাও।"); return; }
+  b.disabled = true; err.textContent = "";
+  const r = await api("POST", "/auth/otp", { phone });
+  b.disabled = false;
+  if (r.status === 202 && r.data) replace("account", { phone: r.data.phone || phone });
+  else err.textContent = apiErr(r, "phone");
+};
+ACT.acVerify = async (d, b) => {
+  const cur = stack[stack.length - 1], code = ($("#acCode").value || "").replace(/\D/g, ""), err = $("#acErr");
+  if (code.length !== 6) { err.textContent = L("Enter the 6-digit code.", "৬ সংখ্যার কোড দাও।"); return; }
+  b.disabled = true; err.textContent = "";
+  const r = await api("POST", "/auth/otp/verify", { phone: cur.p.phone, code, device: NB ? "Prostuti Android app" : "Prostuti app preview" });
+  b.disabled = false;
+  if (r.status !== 201 || !r.data || !r.data.token) { err.textContent = apiErr(r, "code"); return; }
+  S.acct = { token: r.data.token, user: r.data.user, unread: 0, trackErr: "" };
+  S.outbox = { ans: [], bm: {}, sending: null };
+  S.bm.forEach(id => { if (TO_SRV[id]) S.outbox.bm[TO_SRV[id]] = "+"; }); // bring this phone's bookmarks along
+  save(); replace("account", {}); toast(L("Signed in ✓", "সাইন ইন হয়েছে ✓"));
+  syncAll(false);
+};
+ACT.acSync = () => { toast(L("Syncing…", "সিঙ্ক হচ্ছে…")); syncAll(true); };
+ACT.acLogout = () => ask(L("Sign out?", "সাইন আউট করবে?"), L("Your progress on this phone stays. Answers not yet synced will not reach the website.", "এই ফোনের অগ্রগতি থাকবে। যে উত্তরগুলো এখনো সিঙ্ক হয়নি সেগুলো ওয়েবসাইটে যাবে না।"), L("Sign out", "সাইন আউট"), async () => {
+  await syncAccount();
+  api("DELETE", "/auth/token");
+  S.acct = null; S.outbox = { ans: [], bm: {}, sending: null }; save(); replace("account", {});
+}, true);
+
+/* ---- notices ---- */
+let noticeCache = null;
+VIEWS.notices = function () {
+  const title = L("Notices", "নোটিশ");
+  if (!S.acct) return { title, nav: false, html: '<div class="empty"><div class="art">🔔</div>' + L("Sign in to see Prostuti notices.", "নোটিশ দেখতে সাইন ইন করো।") + '<p><button class="btn" data-a="toAccount">' + L("Sign in", "সাইন ইন") + "</button></p></div>" };
+  const list = noticeCache;
+  const html = list == null ? '<div class="empty"><span class="spin"></span></div>'
+    : !list.length ? '<div class="empty"><div class="art">🔔</div>' + L("No notices yet.", "এখনো কোনো নোটিশ নেই।") + "</div>"
+    : list.map(n => '<div class="card"><div class="row" style="align-items:flex-start"><b class="grow">' + (n.pinned ? "📌 " : "") + esc(n.title) + '</b><span class="tiny mute">' + esc(n.published_at ? new Date(n.published_at).toLocaleDateString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "short" }) : "") + '</span></div><p class="small" style="white-space:pre-line;margin:6px 0 0">' + esc(n.body) + "</p>" +
+      (n.link ? '<button class="btn line" style="margin-top:8px" data-a="noticeLink" data-u="' + esc(n.link) + '">' + L("Open ›", "খোলো ›") + "</button>" : "") + "</div>").join("");
+  return {
+    title, nav: false, html,
+    after: () => {
+      if (list != null) return;
+      api("GET", "/notices").then(r => {
+        noticeCache = r.status === 200 && r.data && r.data.notices ? (r.data.notices.data || r.data.notices.items || []) : [];
+        if (S.acct) { S.acct.unread = 0; save(); }
+        const cur = stack[stack.length - 1]; if (cur && cur.v === "notices") render();
+        setTimeout(() => { noticeCache = null; }, 0);
+      });
+    }
+  };
+};
+ACT.noticeLink = d => { const u = d.u; if (/^https?:\/\//.test(u)) { if (NB && NB.openUrl) NB.openUrl(u); else window.open(u, "_blank", "noopener"); } else openWeb(u.charAt(0) === "/" ? u : "/" + u); };
+
+/* ---- live exams: list, sit in the app (answers are saved on the server as you go), ranks after they end ---- */
+let examList = null, examRun = null, examTimer = null, clockSkew = 0;
+const exLetter = (j, text) => ((/[\u0980-\u09FF]/.test(text) ? LET_BN : LET_EN)[j] || String(j + 1));
+const fmtWhen = t => t ? new Date(t).toLocaleString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
+const needAcct = title => ({ title, nav: false, html: '<div class="empty"><div class="art">🏆</div>' + L("Sign in to join live exams and leaderboards.", "লাইভ পরীক্ষা ও লিডারবোর্ডে অংশ নিতে সাইন ইন করো।") + '<p><button class="btn" data-a="toAccount">' + L("Sign in", "সাইন ইন") + "</button></p></div>" });
+VIEWS.exams = function () {
+  const title = L("Live exams", "লাইভ পরীক্ষা");
+  if (!S.acct) return needAcct(title);
+  const list = examList;
+  let html;
+  if (list == null) html = '<div class="empty"><span class="spin"></span></div>';
+  else if (list.error) html = '<div class="empty"><div class="art">📡</div>' + esc(list.error) + "</div>";
+  else if (!list.length) html = '<div class="empty"><div class="art">🏆</div>' + L("No exams for your group right now. You'll see a notice when one is announced.", "এই মুহূর্তে তোমার বিভাগের কোনো পরীক্ষা নেই। ঘোষণা হলে নোটিশ পাবে।") + "</div>";
+  else html = list.map(e => {
+    const st = e.state, live = e.kind === "live";
+    const pill = st === "live" ? '<span class="pill r">' + L("Live now", "এখন চলছে") + "</span>" : st === "upcoming" ? '<span class="pill a">' + L("Upcoming", "আসন্ন") + "</span>" : st === "ended" ? '<span class="pill">' + L("Ended", "শেষ") + "</span>" : '<span class="pill">' + L("Practice exam", "অনুশীলন পরীক্ষা") + "</span>";
+    const when = live ? (st === "upcoming" ? L("Starts ", "শুরু ") + fmtWhen(e.starts_at) : L("Ends ", "শেষ ") + fmtWhen(e.ends_at)) : "";
+    const act = st === "live" || st === "open" ? '<button class="btn" data-a="exStart" data-id="' + e.id + '">' + (e.attempt_id ? L("Continue", "চালিয়ে যাও") : L("Start", "শুরু করো")) + "</button>"
+      : st === "ended" ? '<button class="btn line" data-a="exRanks" data-id="' + e.id + '" data-t="' + esc(e.title) + '">' + L("Ranks", "র‍্যাঙ্ক") + "</button>" : "";
+    return '<div class="card"><div class="row" style="align-items:flex-start"><b class="grow">' + esc(e.title) + "</b>" + pill + '</div><div class="small mute" style="margin:4px 0 10px">' + N(e.questions_count || 0) + " " + L("questions", "প্রশ্ন") + " · " + N(e.duration_minutes) + " " + L("min", "মিনিট") + (e.negative_mark ? " · −" + N(e.negative_mark) + " " + L("per wrong", "প্রতি ভুলে") : "") + (when ? " · " + esc(when) : "") + "</div>" + (e.description ? '<p class="small" style="margin:0 0 10px">' + esc(e.description) + "</p>" : "") + act + "</div>";
+  }).join("");
+  return {
+    title, nav: false, html,
+    after: () => {
+      if (list != null) return;
+      api("GET", "/live").then(r => {
+        examList = r.status === 200 && r.data ? (r.data.exams || []) : Object.assign([], { error: r.status === 409 ? L("Pick your group in your profile first.", "আগে প্রোফাইলে তোমার বিভাগ বেছে নাও।") : apiErr(r) });
+        const cur = stack[stack.length - 1]; if (cur && cur.v === "exams") render();
+        setTimeout(() => { examList = null; }, 0);
+      });
+    }
+  };
+};
+function useSheet(data) {
+  if (data.now) clockSkew = new Date(data.now).getTime() - Date.now();
+  const prev = examRun;
+  examRun = { attempt: data.attempt, qs: data.questions || [], i: prev && prev.attempt.id === data.attempt.id ? prev.i : 0, busy: false };
+}
+ACT.exStart = async (d, b) => {
+  b.disabled = true;
+  const r = await api("POST", "/exams/" + d.id + "/start");
+  b.disabled = false;
+  if ((r.status !== 201 && r.status !== 200) || !r.data || !r.data.attempt) return toast(apiErr(r));
+  examRun = null; useSheet(r.data); go("examrun", {});
+};
+const examLeft = () => examRun && examRun.attempt.deadline_at ? Math.max(0, Math.floor((new Date(examRun.attempt.deadline_at).getTime() - (Date.now() + clockSkew)) / 1000)) : 0;
+function examTick() {
+  const cur = stack[stack.length - 1];
+  if (!examRun || !cur || cur.v !== "examrun" || examRun.attempt.submitted_at) { clearInterval(examTimer); examTimer = null; return; }
+  const left = examLeft(), el = $("#timer");
+  if (el) { el.textContent = "⏱ " + mmss(left); el.classList.toggle("low", left < 60); }
+  if (left <= 0 && !examRun.busy) { clearInterval(examTimer); examTimer = null; toast(L("Time's up! Submitting…", "সময় শেষ! জমা দেওয়া হচ্ছে…")); examSubmit(); }
+}
+VIEWS.examrun = function () {
+  if (!examRun) return VIEWS.exams();
+  const a = examRun.attempt, qs = examRun.qs, title = esc(a.title);
+  if (a.submitted_at) {
+    const shown = a.correct != null && a.score != null;
+    const html = '<div class="card" style="text-align:center"><div style="font-size:40px">✓</div><h2>' + L("Submitted", "জমা হয়েছে") + "</h2>" +
+      (shown ? '<div class="stat"><div><b>' + N(a.score) + "</b><span>" + L("score", "নম্বর") + "</span></div><div><b>" + N(a.correct) + "</b><span>" + L("correct", "সঠিক") + "</span></div><div><b>" + N(a.wrong) + "</b><span>" + L("wrong", "ভুল") + "</span></div></div>"
+        : '<p class="small mute">' + L("Scores, answers and ranks open when the exam ends for everyone, so nobody can share the answers.", "সবার পরীক্ষা শেষ হলে নম্বর, উত্তর ও র‍্যাঙ্ক খুলবে, যাতে কেউ উত্তর ছড়াতে না পারে।") + "</p>") +
+      '<div class="grid2" style="margin-top:10px">' + (a.exam_id ? '<button class="btn line" data-a="exRanks" data-id="' + a.exam_id + '" data-t="' + title + '">' + L("Ranks", "র‍্যাঙ্ক") + "</button>" : "") + '<button class="btn" data-a="exDone">' + L("Done", "শেষ") + "</button></div></div>" +
+      (shown ? qs.map((q, k) => '<div class="card"><div class="small mute">' + N(k + 1) + '</div><div class="qtext" style="margin-top:0">' + esc(q.stem) + "</div>" + q.options.map((o, j) => '<div class="opt ' + (o.is_correct ? "ok" : q.chosen === o.id ? "no" : "") + '" style="cursor:default"><span class="b">' + exLetter(j, q.stem) + "</span><span>" + esc(o.text) + "</span></div>").join("") + (q.explanation ? '<div class="explain">' + esc(q.explanation) + "</div>" : "") + "</div>").join("") : "");
+    return { title, nav: false, html };
+  }
+  const q = qs[examRun.i]; if (!q) return { title, html: "" };
+  const answered = qs.filter(x => x.chosen != null).length, last = examRun.i === qs.length - 1;
+  let html = '<div class="qhead"><span class="pill">' + N(examRun.i + 1) + " / " + N(qs.length) + '</span><span class="small mute grow">' + esc(q.chapter || "") + '</span><span class="timer" id="timer">⏱ ' + mmss(examLeft()) + "</span></div>" +
+    '<div class="qnav" id="qnav">' + qs.map((x, k) => '<button class="' + (x.chosen != null ? "d" : "") + (k === examRun.i ? " c" : "") + '" data-a="exJump" data-k="' + k + '">' + N(k + 1) + "</button>").join("") + "</div>" +
+    '<div class="qtext">' + esc(q.stem) + "</div>";
+  if (q.image) html += '<img src="' + esc(/^https?:/.test(q.image) ? q.image : webLink(q.image)) + '" alt="" style="max-width:100%;border-radius:12px;margin-bottom:10px">';
+  q.options.forEach((o, j) => { html += '<button class="opt ' + (q.chosen === o.id ? "sel" : "") + '" data-a="exPick" data-o="' + o.id + '" ' + (examRun.busy ? "disabled" : "") + '><span class="b">' + exLetter(j, q.stem) + "</span><span>" + esc(o.text) + "</span></button>"; });
+  html += '<div class="footbar">' + (examRun.i > 0 ? '<button class="btn line" data-a="exMove" data-d="-1">‹</button>' : "") +
+    (last ? '<button class="btn grow red" data-a="exSubmit">' + L("Submit", "জমা দাও") + " (" + N(answered) + "/" + N(qs.length) + ")</button>" : '<button class="btn grow" data-a="exMove" data-d="1">' + L("Next", "পরবর্তী") + " ›</button>") + "</div>" +
+    (last ? "" : '<button class="btn line block" data-a="exSubmit" style="margin-top:4px">' + L("Submit now", "এখনই জমা দাও") + "</button>") +
+    '<p class="tiny mute" style="text-align:center">' + L("Each answer is saved on Prostuti as you tap it. You can change answers until you submit.", "প্রতিটি উত্তর চাপার সাথে সাথে সংরক্ষিত হয়। জমা দেওয়ার আগে উত্তর বদলাতে পারবে।") + "</p>";
+  return {
+    title, nav: false, html,
+    after: () => { const n = $("#qnav .c"); if (n) n.scrollIntoView({ block: "nearest", inline: "center" }); if (!examTimer) examTimer = setInterval(examTick, 1000); }
+  };
+};
+ACT.exJump = d => { examRun.i = Number(d.k); render(); window.scrollTo(0, 0); };
+ACT.exMove = d => { examRun.i = Math.max(0, Math.min(examRun.qs.length - 1, examRun.i + Number(d.d))); render(); window.scrollTo(0, 0); };
+ACT.exPick = async d => {
+  const q = examRun.qs[examRun.i], opt = Number(d.o);
+  if (examRun.busy || q.chosen === opt) return;
+  const was = q.chosen; q.chosen = opt; examRun.busy = true; render();
+  const r = await api("PUT", "/attempts/" + examRun.attempt.id + "/answers/" + q.id, { option_id: opt });
+  examRun.busy = false;
+  if (r.status === 200 && r.data && r.data.attempt) useSheet(r.data);
+  else { q.chosen = was; toast(apiErr(r, "option_id")); if (r.status === 409) return examSubmit(); }
+  render();
+};
+async function examSubmit() {
+  if (!examRun || examRun.busy) return;
+  examRun.busy = true;
+  const r = await api("POST", "/attempts/" + examRun.attempt.id + "/submission");
+  examRun.busy = false;
+  if (r.status === 200 && r.data && r.data.attempt) { useSheet(r.data); render(); window.scrollTo(0, 0); return; }
+  toast(apiErr(r));
+}
+ACT.exSubmit = () => {
+  const left = examRun.qs.filter(x => x.chosen == null).length;
+  ask(L("Submit exam?", "পরীক্ষা জমা দেবে?"), left ? L(left + " question(s) unanswered.", N(left) + "টি প্রশ্নের উত্তর দেওয়া হয়নি।") : L("All questions answered.", "সব প্রশ্নের উত্তর দেওয়া হয়েছে।"), L("Submit", "জমা দাও"), examSubmit);
+};
+ACT.exDone = () => { examRun = null; stack = stack.filter(x => x.v !== "examrun"); render(); };
+
+/* ---- ranks: one exam's ranks once it ends, or the weekly board for the student's group ---- */
+let rankCache = null;
+VIEWS.ranks = function (p) {
+  const title = p.exam ? esc(p.t || L("Ranks", "র‍্যাঙ্ক")) : L("Weekly leaderboard", "সাপ্তাহিক লিডারবোর্ড");
+  if (!S.acct) return needAcct(title);
+  const d = rankCache, me = S.acct.user ? S.acct.user.id : 0;
+  let html;
+  if (d == null) html = '<div class="empty"><span class="spin"></span></div>';
+  else if (d.error) html = '<div class="empty"><div class="art">📡</div>' + esc(d.error) + "</div>";
+  else if (d.open === false) html = '<div class="empty"><div class="art">⏳</div>' + L("Ranks open when the exam ends: ", "পরীক্ষা শেষ হলে র‍্যাঙ্ক খুলবে: ") + esc(fmtWhen(d.opens_at)) + "</div>";
+  else {
+    const row = r => '<div class="li"' + (r.user_id === me ? ' style="background:var(--pri-soft)"' : "") + '><span class="num">' + N(r.rank) + '</span><span class="t"><b>' + esc(r.name) + "</b><span>" + esc(r.district || "") + "</span></span><b>" + N(p.exam ? r.score : r.correct) + "</b></div>";
+    const ranks = d.ranks || [];
+    html = (d.mine ? '<div class="card row"><span class="grow">' + L("Your rank", "তোমার র‍্যাঙ্ক") + "</span><b style=\"font-size:22px\">#" + N(d.mine.rank) + "</b></div>" : "") +
+      (ranks.length ? '<div class="list card" style="padding:0">' + ranks.map(row).join("") + "</div>" : '<div class="empty">' + L("Nobody on the board yet. Answer questions to get on it!", "বোর্ডে এখনো কেউ নেই। প্রশ্নের উত্তর দিয়ে উঠে পড়ো!") + "</div>") +
+      (p.exam ? "" : '<p class="tiny mute" style="text-align:center">' + L("Counts correct answers since Saturday, including practice synced from this app.", "শনিবার থেকে সঠিক উত্তর গোনা হয়, এই অ্যাপ থেকে সিঙ্ক হওয়া অনুশীলনসহ।") + "</p>");
+  }
+  return {
+    title, nav: false, html,
+    after: () => {
+      if (d != null) return;
+      api("GET", p.exam ? "/exams/" + p.exam + "/leaderboard" : "/leaderboard").then(r => {
+        rankCache = r.status === 200 && r.data ? r.data : { error: r.status === 409 ? L("Pick your group in your profile first.", "আগে প্রোফাইলে তোমার বিভাগ বেছে নাও।") : apiErr(r) };
+        const cur = stack[stack.length - 1]; if (cur && cur.v === "ranks") render();
+        setTimeout(() => { rankCache = null; }, 0);
+      });
+    }
+  };
+};
+ACT.exRanks = d => go("ranks", { exam: d.id, t: d.t });
+
 /* ---------------- boot ---------------- */
 if (window.AndroidBridge) document.documentElement.classList.add("native");
 document.addEventListener("keydown", e => { if (e.key === "Escape" && modalOpen) closeModal(); if (e.key === "Enter" && !e.shiftKey && e.target.id === "chatIn") { e.preventDefault(); ACT.chatSend(); } });
@@ -1401,4 +1806,6 @@ document.addEventListener("click", e => { // open web links outside the app
   if (window.AndroidBridge && window.AndroidBridge.openUrl) { e.preventDefault(); window.AndroidBridge.openUrl(a.href); }
 });
 render();
+setTimeout(() => syncAll(false), 1500);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - (S.lastSync || 0) > 10 * 60000) syncAll(false); });
 })();

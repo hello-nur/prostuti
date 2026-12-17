@@ -15,6 +15,7 @@ import (
 
 	"app/actions"
 	"app/database/factories"
+	"app/database/seeders"
 	"app/models"
 	"app/tests"
 )
@@ -214,4 +215,88 @@ func setCounts(t *testing.T, client *laraveltest.Client, q models.Question, answ
 	if err := model.Update(client.Context(), &q, db.Values{"answered_count": answered, "correct_count": correct}); err != nil {
 		t.Fatal(err)
 	}
+}
+
+func TestEverySchoolClassOpensWithTheStarterSet(t *testing.T) {
+	client := tests.New(t)
+	student := client.Create(factories.Student)
+
+	client.ActingAs(&student).Get("/profile").AssertOK().
+		AssertInertiaMatches(func(props *webtest.JSON) {
+			for class := 1; class <= 8; class++ {
+				props.Contains("openTracks", fmt.Sprintf("class-%d", class))
+			}
+		})
+
+	before, err := model.Query[models.Question]().Count(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := seeders.School(client.Context()); err != nil {
+		t.Fatal(err)
+	}
+	client.AssertDatabaseCount("questions", before)
+}
+
+func TestASchoolClassClosesWhileNoneOfItsQuestionsArePublished(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+	student := client.Create(factories.Student)
+	as := client.ActingAs(&student).From("/profile")
+
+	var classSix []int64
+	for _, slug := range []string{"c6_ban", "c6_eng", "c6_math", "c6_sci", "c6_bgs", "c6_ict"} {
+		classSix = append(classSix, subject(t, client, slug).ID)
+	}
+	if _, err := db.Table("questions").WhereIn("subject_id", classSix).Update(ctx, db.Values{"status": models.InReview}); err != nil {
+		t.Fatal(err)
+	}
+
+	client.ActingAs(&student).Get("/profile").AssertOK().
+		AssertInertiaMatches(func(props *webtest.JSON) {
+			props.Contains("openTracks", "ssc-science").Contains("openTracks", "class-5").
+				Where[[]any]("openTracks", func(open []any) bool {
+				for _, slug := range open {
+					if slug == "class-6" {
+						return false
+					}
+				}
+				return true
+			})
+		})
+	as.Put("/profile", url.Values{"name": {"Rafi"}, "track": {"class-6"}}).AssertRedirectBackWithErrors("track")
+
+	bangla := subject(t, client, "c6_ban")
+	chapter, err := model.Query[models.Chapter]().WhereEq("subject_id", bangla.ID).WhereEq("number", 1).First(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = actions.CreateQuestion(ctx, actions.QuestionInput{
+		SubjectID: bangla.ID, ChapterID: chapter.ID, Stem: "Who wrote the poem?", Options: []string{"A", "B", "C", "D"},
+		Correct: 0, Difficulty: 2, Status: models.Published, Origin: models.FromManual,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	as.Put("/profile", url.Values{"name": {"Rafi"}, "track": {"class-6"}}).AssertRedirect("/dashboard")
+	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "level": "junior", "track": "class-6"})
+}
+
+func TestTheBankAddsOnlyQuestionsTheServerDoesNotHave(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+
+	before, err := model.Query[models.Question]().WhereEq("origin", models.FromBank).Count(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if before < 500 {
+		t.Fatalf("the bank seeded %d questions, want the app's full bank including job questions", before)
+	}
+	if err := seeders.Bank(ctx); err != nil {
+		t.Fatal(err)
+	}
+	client.AssertDatabaseCount("questions", before)
+	client.AssertDatabaseHas("tracks", db.Values{"slug": "job-bcs", "negative_mark": 0.5})
 }

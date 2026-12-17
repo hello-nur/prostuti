@@ -62,6 +62,9 @@ jobs:
           echo "Signing with the permanent Prostuti key"
 
       - name: Build APK
+        env:
+          # Repository variable (Settings → Secrets and variables → Actions → Variables); defaults to https://prostuti.com.
+          PROSTUTI_SERVER: ${{ vars.PROSTUTI_SERVER }}
         run: |
           export SIGNING_PASSWORD="$SIGNING_PASSWORD_CLEAN"
           gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
@@ -73,6 +76,20 @@ jobs:
 
       - name: Rename APK
         run: cp app/build/outputs/apk/release/app-release.apk Prostuti.apk
+
+      - name: Build the Play Store bundle
+        env:
+          PROSTUTI_SERVER: ${{ vars.PROSTUTI_SERVER }}
+        run: |
+          export SIGNING_PASSWORD="$SIGNING_PASSWORD_CLEAN"
+          gradle bundleRelease --no-daemon
+          cp app/build/outputs/bundle/release/app-release.aab Prostuti.aab
+
+      - name: Upload the Play Store bundle (Actions artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Prostuti-Play-bundle
+          path: Prostuti.aab
 
       - name: Upload APK (Actions artifact)
         uses: actions/upload-artifact@v4

@@ -82,7 +82,7 @@ export default function Index({
                         </div>
 
                         <form
-                            className="sticky bottom-0 mt-4 border-t border-line bg-bg py-3"
+                            className="sticky bottom-[var(--tabbar)] mt-4 border-t border-line bg-bg py-3"
                             onSubmit={(e) => {
                                 e.preventDefault();
                                 send();

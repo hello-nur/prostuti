@@ -4,7 +4,14 @@ import BookmarkButton from '@/components/BookmarkButton';
 import { round } from '@/components/format';
 import MathText from '@/components/MathText';
 import AppLayout from '@/layouts/AppLayout';
-import type { Attempt } from '@/types';
+import { dhakaTime, type Attempt } from '@/types';
+
+interface ExamInfo {
+    id: number;
+    kind: 'mock' | 'live';
+    ends_at: string | null;
+    results_open: boolean;
+}
 
 interface Option {
     id: number;
@@ -38,17 +45,21 @@ const reasonText: Record<string, string> = {
 
 export default function Show({
     attempt,
+    exam,
     questions,
     now,
     reasons,
 }: {
     attempt: Attempt;
+    exam: ExamInfo | null;
     questions: Question[];
     now: string;
     reasons: string[];
 }) {
     const finished = !!attempt.submitted_at;
-    const mock = attempt.mode === 'mock';
+    // Exam sittings work like mock tests: answers can change until submission and show only afterwards.
+    const mock = attempt.mode === 'mock' || attempt.mode === 'exam';
+    const waiting = finished && exam !== null && !exam.results_open;
     const answered = questions.filter((q) => q.chosen).length;
     const [saving, setSaving] = useState<number | null>(null);
     const [reporting, setReporting] = useState<Question | null>(null);
@@ -115,7 +126,7 @@ export default function Show({
 
     return (
         <AppLayout title={attempt.title}>
-            <div className="sticky top-[57px] z-30 -mx-4 mb-4 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur sm:top-[61px] print:static">
+            <div className="sticky top-[57px] z-30 -mx-4 mb-4 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur print:static">
                 <div className="flex flex-wrap items-center gap-3">
                     <h1 className="min-w-0 flex-1 truncate font-semibold">{attempt.title}</h1>
                     <span className="text-sm text-mute">
@@ -142,7 +153,8 @@ export default function Show({
                 </div>
             </div>
 
-            {finished && <Result attempt={attempt} filter={filter} setFilter={setFilter} />}
+            {waiting && exam && <Waiting exam={exam} />}
+            {finished && !waiting && <Result attempt={attempt} exam={exam} filter={filter} setFilter={setFilter} />}
             {!finished && !mock && <Progress attempt={attempt} />}
 
             <ol className="space-y-4">
@@ -275,12 +287,29 @@ function Progress({ attempt }: { attempt: Attempt }) {
     );
 }
 
+function Waiting({ exam }: { exam: ExamInfo }) {
+    return (
+        <section className="card mb-6 p-5" aria-live="polite">
+            <h2 className="font-semibold">Answers submitted</h2>
+            <p className="mt-1 text-sm text-mute">
+                This is a live exam, so your score, the right answers and the ranks open for everyone at the same time
+                {exam.ends_at ? `: ${dhakaTime(exam.ends_at)}` : ''}. You will find them here and on the exam page.
+            </p>
+            <Link href={`/exams/${exam.id}`} className="btn-soft mt-4 inline-flex py-2">
+                Exam page
+            </Link>
+        </section>
+    );
+}
+
 function Result({
     attempt,
+    exam,
     filter,
     setFilter,
 }: {
     attempt: Attempt;
+    exam: ExamInfo | null;
     filter: 'all' | 'wrong';
     setFilter: (f: 'all' | 'wrong') => void;
 }) {
@@ -324,10 +353,16 @@ function Result({
                     Negative marking: {attempt.negative_mark} for each wrong answer.
                 </p>
             )}
-            <div className="mt-4 flex gap-2">
-                <Link href="/tests/new" className="btn-soft py-2">
-                    New mock test
-                </Link>
+            <div className="mt-4 flex flex-wrap gap-2">
+                {exam ? (
+                    <Link href={`/exams/${exam.id}`} className="btn-pri py-2">
+                        See your rank
+                    </Link>
+                ) : (
+                    <Link href="/tests/new" className="btn-soft py-2">
+                        New mock test
+                    </Link>
+                )}
                 <Link href="/dashboard" className="btn-soft py-2">
                     Home
                 </Link>

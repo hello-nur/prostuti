@@ -2,12 +2,15 @@
 package api
 
 import (
+	"slices"
+
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/catalog"
 	"app/models"
 )
 
@@ -24,6 +27,8 @@ type catalogTrack struct {
 	NameBn       string   `json:"name_bn"`
 	NegativeMark float64  `json:"negative_mark"`
 	Subjects     []string `json:"subjects"`
+	// Open is false for groups without published questions yet, such as new school classes: show them as coming soon.
+	Open bool `json:"open"`
 }
 
 type catalogSubject struct {
@@ -66,6 +71,11 @@ func Catalog(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	open, err := catalog.OpenTracks(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	out := struct {
 		Levels   []catalogLevel   `json:"levels"`
 		Subjects []catalogSubject `json:"subjects"`
@@ -73,7 +83,7 @@ func Catalog(r *web.Request) *web.Response {
 	for _, l := range levels {
 		level := catalogLevel{Slug: l.Slug, NameEn: l.NameEn, NameBn: l.NameBn}
 		for _, t := range l.Tracks {
-			track := catalogTrack{Slug: t.Slug, NameEn: t.NameEn, NameBn: t.NameBn, NegativeMark: t.NegativeMark}
+			track := catalogTrack{Slug: t.Slug, NameEn: t.NameEn, NameBn: t.NameBn, NegativeMark: t.NegativeMark, Open: slices.Contains(open, t.Slug)}
 			for _, s := range t.Subjects {
 				track.Subjects = append(track.Subjects, s.Slug)
 			}

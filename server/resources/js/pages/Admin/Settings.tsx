@@ -5,6 +5,9 @@ import AdminLayout from '@/layouts/AdminLayout';
 interface Settings {
     google_login: boolean;
     android_client_ids: string[] | null;
+    registration: boolean;
+    sms_verify: boolean;
+    email_verify: boolean;
     phone_login: boolean;
     sms_gateway: 'log' | 'http';
     sms_url: string;
@@ -23,6 +26,7 @@ interface Settings {
     staff_two_factor: boolean;
     support_email: string;
     support_phone: string;
+    result_sms_number: string;
     notice: string;
 }
 
@@ -128,6 +132,31 @@ export default function SettingsPage({
                 </div>
 
                 <Section title="Sign-in">
+                    <p className="text-sm text-mute">
+                        Students always sign in with their mobile number (or email) and password. The switches below add
+                        extra steps or methods.
+                    </p>
+                    <Toggle
+                        label="New students can create an account"
+                        help="When off, the Create account page says registration is closed. Existing students still sign in."
+                        checked={data.registration}
+                        onChange={(v) => setData('registration', v)}
+                        error={errors.registration}
+                    />
+                    <Toggle
+                        label="Verify new numbers with an SMS code"
+                        help="New students type a 6-digit code texted to them before they can study. Forgotten passwords can then be reset by SMS. Uses the SMS gateway below."
+                        checked={data.sms_verify}
+                        onChange={(v) => setData('sms_verify', v)}
+                        error={errors.sms_verify}
+                    />
+                    <Toggle
+                        label="Ask for an email and verify it"
+                        help="Email becomes required at registration, and students open a link sent to it. Forgotten passwords can then be reset by email. Needs mail set up in the server's .env (MAIL_MAILER) and a running queue worker."
+                        checked={data.email_verify}
+                        onChange={(v) => setData('email_verify', v)}
+                        error={errors.email_verify}
+                    />
                     <Toggle
                         label="Google sign-in"
                         checked={data.google_login}
@@ -154,7 +183,7 @@ export default function SettingsPage({
                         />
                     </Field>
                     <Toggle
-                        label="Phone sign-in with an SMS code"
+                        label="Also allow sign-in with an SMS code (no password)"
                         checked={data.phone_login}
                         onChange={(v) => setData('phone_login', v)}
                         error={errors.phone_login}
@@ -362,6 +391,18 @@ export default function SettingsPage({
                                 onChange={(e) => setData('support_phone', e.target.value)}
                             />
                         </Field>
+                        <Field
+                            label="Board result SMS number"
+                            error={errors.result_sms_number}
+                            help="Students text SSC DHA <roll> <year> here. Check the number the boards announce each year."
+                        >
+                            <input
+                                className="field"
+                                inputMode="numeric"
+                                value={data.result_sms_number}
+                                onChange={(e) => setData('result_sms_number', e.target.value)}
+                            />
+                        </Field>
                     </div>
                     <Field
                         label="Notice for all students"
@@ -449,11 +490,13 @@ function Field({
 
 function Toggle({
     label,
+    help,
     checked,
     onChange,
     error,
 }: {
     label: string;
+    help?: string;
     checked: boolean;
     onChange: (v: boolean) => void;
     error?: string;
@@ -461,7 +504,10 @@ function Toggle({
     return (
         <div>
             <label className="flex items-center justify-between gap-4">
-                <span className="text-sm font-medium">{label}</span>
+                <span className="text-sm font-medium">
+                    {label}
+                    {help && <span className="mt-0.5 block text-xs font-normal text-mute">{help}</span>}
+                </span>
                 <input
                     type="checkbox"
                     role="switch"

@@ -29,7 +29,7 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 			"WORKFLOW_STORE":       "memory",
 		}),
 		laraveltest.RefreshDatabase,
-		laraveltest.SeedOnce("catalog", "bank"),
+		laraveltest.SeedOnce("catalog", "bank", "school"),
 	}, with...)
 
 	return laraveltest.New(t, bootstrap.Options(), with...)

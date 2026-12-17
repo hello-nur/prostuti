@@ -27,6 +27,29 @@ func (HasProfile) Handle(r *web.Request, next web.Next) *web.Response {
 	return web.RedirectRoute("profile.edit")
 }
 
+// Verified sends students to verify their number or email first, when admins turned that on. Staff are never held back.
+type Verified struct{}
+
+func (Verified) Handle(r *web.Request, next web.Next) *web.Response {
+	user := models.CurrentUser(r)
+	if user == nil || user.IsStaff() {
+		return next(r)
+	}
+
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if cfg.SMSVerify && user.Phone != nil && user.PhoneVerifiedAt == nil {
+		return web.RedirectRoute("phone.verify")
+	}
+	if cfg.EmailVerify && user.Email != nil && user.EmailVerifiedAt == nil {
+		return web.RedirectRoute("verification.notice")
+	}
+
+	return next(r)
+}
+
 // FreshPassword sends users who were given a temporary password to choose their own before anything else.
 type FreshPassword struct{}
 
@@ -107,6 +130,17 @@ func (TwoFactor) Handle(r *web.Request, next web.Next) *web.Response {
 	}
 	if cfg.StaffTwoFactor {
 		return web.RedirectRoute("two-factor.edit")
+	}
+
+	return next(r)
+}
+
+// ExamManagers lets only exam managers and admins through.
+type ExamManagers struct{}
+
+func (ExamManagers) Handle(r *web.Request, next web.Next) *web.Response {
+	if err := auth.Authorize(r, models.ManageExams()); err != nil {
+		return web.Fail(err)
 	}
 
 	return next(r)

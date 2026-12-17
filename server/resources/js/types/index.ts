@@ -23,8 +23,17 @@ export interface AuthUser {
     is_staff: boolean;
     can_review: boolean;
     can_manage_content: boolean;
+    can_manage_exams: boolean;
     is_admin: boolean;
     has_two_factor: boolean;
+    unread_notices: number;
+}
+
+/** Work waiting for a staff member, shown under the admin header's bell. */
+export interface StaffAlert {
+    label: string;
+    count: number;
+    href: string;
 }
 
 export interface SharedProps {
@@ -80,7 +89,7 @@ export interface Topic {
 
 export interface Attempt {
     id: number;
-    mode: 'practice' | 'mock' | 'ai';
+    mode: 'practice' | 'mock' | 'exam' | 'ai';
     ai_status: 'pending' | 'ready' | 'failed' | null;
     ai_error: string | null;
     title: string;
@@ -94,6 +103,84 @@ export interface Attempt {
     wrong: number;
     score: number;
     created_at: string;
+    exam_id?: number | null;
+}
+
+export interface Exam {
+    id: number;
+    title: string;
+    description: string | null;
+    kind: 'mock' | 'live';
+    track_id: number | null;
+    duration_minutes: number;
+    negative_mark: number;
+    starts_at: string | null;
+    ends_at: string | null;
+    status: 'draft' | 'published';
+    created_at: string;
+    questions_count?: number;
+    track?: Track | null;
+}
+
+export interface RankRow {
+    rank: number;
+    user_id: number;
+    name: string;
+    district: string | null;
+    score: number;
+    correct: number;
+    wrong: number;
+    seconds: number;
+}
+
+export interface Notice {
+    id: number;
+    title: string;
+    body: string;
+    link: string | null;
+    level: string | null;
+    pinned: boolean;
+    published_at: string | null;
+    created_at: string;
+}
+
+export interface ResultSource {
+    id: number;
+    title: string;
+    kind: string;
+    official_url: string | null;
+    result_date: string | null;
+    note: string | null;
+    rolls_count: number;
+    status: 'draft' | 'published';
+    created_at: string;
+}
+
+export interface SavedResult {
+    id: number;
+    result_source_id: number | null;
+    title: string;
+    roll: string;
+    outcome: string;
+    created_at: string;
+}
+
+export const resultKindText: Record<string, string> = {
+    board: 'Board exam',
+    bpsc: 'BCS',
+    job: 'Government job',
+    admission: 'University admission',
+    other: 'Other',
+};
+
+/** Dhaka time for exam windows, whatever the reader's device is set to. */
+export function dhakaTime(iso: string, withDate = true): string {
+    return new Date(iso).toLocaleString('en-GB', {
+        timeZone: 'Asia/Dhaka',
+        ...(withDate ? { weekday: 'short', day: 'numeric', month: 'short' } : {}),
+        hour: 'numeric',
+        minute: '2-digit',
+    });
 }
 
 export interface Paginated<T> {

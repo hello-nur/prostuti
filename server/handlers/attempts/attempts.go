@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	"go.laravel.com/auth"
 	"go.laravel.com/date"
@@ -170,12 +171,32 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	var exam *examInfo
+	if attempt.ExamID != nil {
+		e, err := model.Find[models.Exam](r, *attempt.ExamID)
+		if err != nil {
+			return web.Fail(err)
+		}
+		open := e.ResultsOpen(date.Now(r))
+		exam = &examInfo{ID: e.ID, Kind: e.Kind, EndsAt: e.EndsAt, ResultsOpen: open}
+		catalog.HideScore(&attempt, open)
+	}
+
 	return inertia.Render("Attempts/Show", inertia.Props{
+		"exam":      exam,
 		"attempt":   attempt,
 		"questions": sheet,
 		"now":       date.Now(r),
 		"reasons":   models.ReportReasons,
 	})
+}
+
+// examInfo tells the test page that this is an exam sitting, and when its answers and ranks open.
+type examInfo struct {
+	ID          int64           `json:"id"`
+	Kind        models.ExamKind `json:"kind"`
+	EndsAt      *time.Time      `json:"ends_at"`
+	ResultsOpen bool            `json:"results_open"`
 }
 
 func title(form NewAttempt, subjects []models.Subject) string {

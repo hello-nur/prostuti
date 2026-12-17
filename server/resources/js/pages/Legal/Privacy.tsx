@@ -1,0 +1,90 @@
+import LegalPage from '@/components/LegalPage';
+
+export default function Privacy() {
+    return (
+        <LegalPage title="Privacy policy" updated="16 December 2026">
+            <p>
+                Prostuti is a free exam-preparation service for students in Bangladesh, on the web and in the Android
+                app. Many of our students are under 18, so we collect only what the service needs, and we never sell
+                personal data or show advertising based on it.
+            </p>
+
+            <h2>What we collect</h2>
+            <ul>
+                <li>
+                    <strong>Account:</strong> your name, and the email address or phone number you sign in with. With
+                    Google sign-in we also receive your Google account ID and profile picture.
+                </li>
+                <li>
+                    <strong>Study profile:</strong> your level, class or group, and, if you choose to give them, your
+                    institution, district, target exam and a guardian's phone number.
+                </li>
+                <li>
+                    <strong>Study activity:</strong> the tests you take, your answers and scores, bookmarks and notes,
+                    question reports, and messages to the AI tutor.
+                </li>
+                <li>
+                    <strong>Results:</strong> roll numbers you check on Prostuti and results you save to My results.
+                </li>
+                <li>
+                    <strong>Technical:</strong> a session cookie that keeps you signed in, the device name the app sends
+                    when you sign in, and server logs used to keep the service secure.
+                </li>
+            </ul>
+
+            <h2>How we use it</h2>
+            <ul>
+                <li>To run your account and show your progress, ranks and results across the web and the app.</li>
+                <li>
+                    To rank students on leaderboards. Leaderboards show your name and district to other students in your
+                    group; nothing else.
+                </li>
+                <li>To fix wrong questions that students report, and to improve questions using answer statistics.</li>
+                <li>To send sign-in codes by SMS when you use phone sign-in.</li>
+            </ul>
+
+            <h2>AI features</h2>
+            <p>
+                AI practice and the AI tutor send your question or message, with the chapter it is about, to an AI
+                provider (currently Groq or Google Gemini) to write a reply. We do not send your name, email or phone
+                number with it. Each student has a daily limit.
+            </p>
+
+            <h2>Who can see your data</h2>
+            <p>
+                Only Prostuti staff who need it for their role, such as reviewers handling a report or an admin helping
+                with your account. Every staff change is recorded in an audit log. We share data with service providers
+                only to run Prostuti (hosting, SMS and AI providers), and with authorities only when the law requires
+                it.
+            </p>
+
+            <h2>Keeping it safe</h2>
+            <p>
+                Passwords are stored as one-way hashes, staff accounts can use two-factor sign-in, and the database is
+                backed up and encrypted. Secrets such as AI keys never leave the server.
+            </p>
+
+            <h2>Your choices</h2>
+            <ul>
+                <li>You can change your profile at any time on the Profile page.</li>
+                <li>You can remove saved results, bookmarks and your AI tutor history yourself.</li>
+                <li>
+                    You can ask us to delete your account and its data. We remove it within 30 days, except where the
+                    law requires us to keep something.
+                </li>
+            </ul>
+
+            <h2>Students under 18</h2>
+            <p>
+                If you are under 18, please use Prostuti with a parent or guardian's knowledge. A guardian can contact
+                us to see or delete their child's data.
+            </p>
+
+            <h2>Changes</h2>
+            <p>
+                If we change this policy in a way that matters, we will post a notice in Prostuti before the change
+                takes effect.
+            </p>
+        </LegalPage>
+    );
+}

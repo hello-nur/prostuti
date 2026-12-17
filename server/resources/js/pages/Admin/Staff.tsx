@@ -14,16 +14,37 @@ interface Member {
     must_change_password: boolean;
     blocked_at: string | null;
     last_login_at: string | null;
+    work: { written: number; published: number; in_review: number; rejected: number; reviewed: number };
 }
 
 const roleHelp: Record<Role, string> = {
     student: 'Uses the site (moves them back to the Students list)',
     teacher: 'Writes questions for review',
     reviewer: 'Publishes questions, handles reports, uses AI',
-    exam_manager: 'Like a teacher, for exams (exam tools come in phase 2)',
+    exam_manager: 'Builds exams, publishes results and notices, and writes questions',
     content_manager: 'Reviewer, plus syllabus and imports',
     admin: 'Everything, including people, settings and the audit log',
 };
+
+/** What a contributor has done: their own questions by status, and other people's questions they reviewed. */
+function Work({ work }: { work: Member['work'] }) {
+    if (work.written === 0 && work.reviewed === 0) return <span className="text-mute">None yet</span>;
+    const rate = work.written ? Math.round((work.published / work.written) * 100) : 0;
+
+    return (
+        <span className="block min-w-36 space-y-0.5">
+            {work.written > 0 && (
+                <span className="block">
+                    <b>{work.written}</b> written · <span className="text-ok">{work.published} live</span>
+                    {work.in_review > 0 && <span className="text-warn"> · {work.in_review} waiting</span>}
+                    {work.rejected > 0 && <span className="text-bad"> · {work.rejected} rejected</span>}
+                </span>
+            )}
+            {work.written > 0 && <span className="block text-mute">{rate}% accepted</span>}
+            {work.reviewed > 0 && <span className="block text-mute">Reviewed {work.reviewed} by others</span>}
+        </span>
+    );
+}
 
 const date = (iso: string | null) => (iso ? new Date(iso).toLocaleString('en-GB') : 'never');
 
@@ -174,6 +195,7 @@ export default function Staff({
                         <tr>
                             <th className="p-3">Name</th>
                             <th className="p-3">Sign-in</th>
+                            <th className="p-3">Questions</th>
                             <th className="p-3">Role</th>
                             <th className="p-3">Access</th>
                         </tr>
@@ -196,6 +218,9 @@ export default function Staff({
                                         <span className="block text-warn">Has a temporary password</span>
                                     )}
                                     <span className="block">Last: {date(m.last_login_at)}</span>
+                                </td>
+                                <td className="p-3 text-xs">
+                                    <Work work={m.work} />
                                 </td>
                                 <td className="p-3">
                                     <select

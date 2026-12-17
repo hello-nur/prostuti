@@ -245,3 +245,50 @@ func TestAIWaitsOutShortRateLimits(t *testing.T) {
 		t.Fatalf("want 1 saved after waiting out the rate limit, got %d, %v", saved, err)
 	}
 }
+
+func TestTheOverviewCountsOnlyStudents(t *testing.T) {
+	client := tests.New(t)
+	student := client.Create(factories.Student)
+	admin := client.Create(factories.Staff(models.Admin).HasOne("student", factories.StudentProfile))
+	physics := subject(t, client, "ssc_phy")
+
+	for _, user := range []*models.User{&student, &admin} {
+		client.ActingAs(user).Post("/tests", url.Values{
+			"mode": {"practice"}, "subject_ids[0]": {id(physics.ID)}, "count": {"5"},
+		}).AssertRedirect(fmt.Sprintf("/tests/%d", latestAttempt(t, client, user.ID).ID))
+	}
+
+	client.ActingAs(&admin).Get("/admin").AssertOK().
+		AssertProp("stats.students", 1).
+		AssertProp("stats.new_students", 1).
+		AssertProp("stats.active_today", 1).
+		AssertProp("stats.tests_today", 2)
+}
+
+func TestTheAdminHeaderShowsWhatIsWaiting(t *testing.T) {
+	client := tests.New(t)
+	reviewer := client.Create(factories.Staff(models.Reviewer))
+	teacher := client.Create(factories.Staff(models.Teacher))
+
+	client.ActingAs(&reviewer).Get("/admin").AssertOK().AssertInertiaMatches(func(p *webtest.JSON) {
+		p.Count("alerts", 0).Etc()
+	})
+
+	waiting, sentBack, reported := questionAt(t, client, 0), questionAt(t, client, 1), questionAt(t, client, 2)
+	if err := model.Update(client.Context(), &waiting, db.Values{"status": models.InReview}); err != nil {
+		t.Fatal(err)
+	}
+	if err := model.Update(client.Context(), &sentBack, db.Values{"status": models.Rejected, "created_by": teacher.ID}); err != nil {
+		t.Fatal(err)
+	}
+	if err := model.Create(client.Context(), &models.Report{QuestionID: reported.ID, Reason: "typo"}); err != nil {
+		t.Fatal(err)
+	}
+
+	client.ActingAs(&reviewer).Get("/admin/questions").AssertOK().
+		AssertProp("alerts.0.label", "Questions waiting for review").AssertProp("alerts.0.count", 1).
+		AssertProp("alerts.1.label", "Open reports from students").AssertProp("alerts.1.count", 1).
+		AssertInertiaMatches(func(p *webtest.JSON) { p.Count("alerts", 2).Etc() })
+	client.ActingAs(&teacher).Get("/admin").AssertOK().
+		AssertProp("alerts.0.label", "Your questions sent back").AssertProp("alerts.0.href", "/admin/questions?status=rejected")
+}

@@ -1,0 +1,56 @@
+import LegalPage from '@/components/LegalPage';
+
+export default function Terms() {
+    return (
+        <LegalPage title="Terms of use" updated="16 December 2026">
+            <p>
+                By using Prostuti on the web or in the app, you agree to these terms. They are written to be read, so
+                please do.
+            </p>
+
+            <h2>The service</h2>
+            <p>
+                Prostuti is free practice for school, board, admission and job exams. We work hard to check every
+                question, but mistakes can slip through. If you find one, report it with one tap, and a reviewer will
+                fix it. Prostuti is a study aid and does not replace your textbooks or teachers.
+            </p>
+
+            <h2>Results</h2>
+            <p>
+                Results on Prostuti come from official sources: the education boards, the Public Service Commission,
+                recruiting offices and universities. The official publication is always the final word. Prostuti never
+                bypasses the captcha on any official site.
+            </p>
+
+            <h2>Your account</h2>
+            <ul>
+                <li>Use your real name and keep your sign-in details to yourself.</li>
+                <li>One account per person. Do not sit live exams for someone else or with someone else's help.</li>
+                <li>
+                    We may block accounts that cheat in live exams, abuse the AI features, spam reports, or try to break
+                    or overload the service.
+                </li>
+            </ul>
+
+            <h2>AI answers</h2>
+            <p>
+                AI practice questions and tutor replies are written by a computer and checked by a second AI, not yet by
+                a teacher. They can be wrong. Questions labelled AI-written join our review queue before they become
+                verified.
+            </p>
+
+            <h2>Content</h2>
+            <p>
+                Past board and admission questions are shown with their source. Explanations are written by Prostuti's
+                team or AI. Please do not copy Prostuti's questions and explanations in bulk to republish them
+                elsewhere.
+            </p>
+
+            <h2>Changes and availability</h2>
+            <p>
+                We may change or pause features to keep Prostuti running well. We will announce important changes in
+                Notices. Prostuti is provided as it is, without guarantees about results in any exam.
+            </p>
+        </LegalPage>
+    );
+}

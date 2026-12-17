@@ -1,7 +1,9 @@
 import { Link, usePage } from '@inertiajs/react';
 import AppLayout from '@/layouts/AppLayout';
-import type { Attempt, SharedProps, Subject, Track } from '@/types';
+import { dhakaTime, type Attempt, type Exam, type SharedProps, type Subject, type Track } from '@/types';
 import { scoreText } from '@/components/format';
+import Icon, { type IconName } from '@/components/Icon';
+import SubjectArt from '@/components/SubjectArt';
 
 interface Stats {
     tests: number;
@@ -11,11 +13,13 @@ interface Stats {
 }
 
 export default function Dashboard({
+    live,
     track,
     subjects,
     recent,
     stats,
 }: {
+    live: Exam | null;
     track: Track;
     subjects: Subject[];
     recent: Attempt[];
@@ -23,14 +27,21 @@ export default function Dashboard({
 }) {
     const { auth, studyAI } = usePage<SharedProps>().props;
     const user = auth.user!;
-    const tools = [
-        { href: '/tests/new', icon: '⏱', title: 'Mock test', text: 'Timed, with negative marking' },
-        { href: '/bank', icon: '🏛', title: 'Board questions', text: 'Past SSC, HSC and admission MCQs' },
-        { href: '/creative', icon: '✍', title: 'Creative questions', text: 'CQ with model answers' },
-        { href: '/ai-practice', icon: '✨', title: 'AI practice', text: 'Fresh questions on one chapter', ai: true },
-        { href: '/tutor', icon: '💬', title: 'AI tutor', text: 'Ask anything in your syllabus', ai: true },
-        { href: '/progress', icon: '📈', title: 'Progress', text: 'Strong and weak chapters' },
-    ].filter((t) => !t.ai || studyAI);
+    const tools: { href: string; icon: IconName; title: string; text: string; ai?: boolean }[] = [
+        { href: '/tests/new', icon: 'timer', title: 'Mock test', text: 'Timed, with negative marking' },
+        { href: '/bank', icon: 'book', title: 'Board questions', text: 'Past SSC, HSC and admission MCQs' },
+        { href: '/creative', icon: 'pen', title: 'Creative questions', text: 'CQ with model answers' },
+        {
+            href: '/ai-practice',
+            icon: 'sparkles',
+            title: 'AI practice',
+            text: 'Fresh questions on one chapter',
+            ai: true,
+        },
+        { href: '/tutor', icon: 'chat', title: 'AI tutor', text: 'Ask anything in your syllabus', ai: true },
+        { href: '/progress', icon: 'chart', title: 'Progress', text: 'Strong and weak chapters' },
+    ];
+    const shown = tools.filter((t) => !t.ai || studyAI);
 
     return (
         <AppLayout title="Home">
@@ -49,6 +60,8 @@ export default function Dashboard({
                 </Link>
             </section>
 
+            {live && <LiveExam exam={live} />}
+
             <section className="mt-6 grid grid-cols-3 gap-3">
                 <Stat label="Tests taken" value={stats.tests} />
                 <Stat label="Questions answered" value={stats.answered} />
@@ -57,13 +70,10 @@ export default function Dashboard({
 
             <h2 className="mt-8 mb-3 font-semibold">Study</h2>
             <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {tools.map((t) => (
+                {shown.map((t) => (
                     <Link key={t.href} href={t.href} className="card flex items-center gap-3 p-4 hover:border-pri">
-                        <span
-                            className="grid size-11 shrink-0 place-items-center rounded-xl bg-pri-soft text-lg"
-                            aria-hidden="true"
-                        >
-                            {t.icon}
+                        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-pri-soft text-pri">
+                            <Icon name={t.icon} className="size-6" />
                         </span>
                         <span className="min-w-0">
                             <span className="block font-medium">{t.title}</span>
@@ -74,21 +84,21 @@ export default function Dashboard({
             </section>
 
             <h2 className="mt-8 mb-3 font-semibold">Subjects</h2>
-            <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {subjects.map((s) => (
                     <Link
                         key={s.id}
                         href={`/subjects/${s.slug}`}
-                        className="card flex items-center gap-3 p-4 hover:border-pri"
+                        className="card group flex flex-col items-center gap-1.5 px-3 pt-3 pb-4 text-center transition hover:border-pri active:scale-[.98]"
                     >
-                        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-pri-soft text-lg text-pri">
-                            {s.icon}
-                        </span>
-                        <span className="min-w-0">
-                            <span className="block truncate font-medium">{s.name_en}</span>
-                            <span className="block truncate text-xs text-mute">
-                                {s.name_bn} · {s.questions_count ?? 0} questions
-                            </span>
+                        <SubjectArt
+                            slug={s.slug}
+                            icon={s.icon}
+                            className="aspect-4/3 w-full max-w-33 transition-transform duration-300 ease-out group-hover:-translate-y-0.5"
+                        />
+                        <span className="font-semibold leading-snug">{s.name_en}</span>
+                        <span className="text-xs leading-snug text-mute">
+                            {s.name_bn} · {s.questions_count ?? 0} questions
                         </span>
                     </Link>
                 ))}
@@ -118,6 +128,35 @@ export default function Dashboard({
                 </>
             )}
         </AppLayout>
+    );
+}
+
+function LiveExam({ exam }: { exam: Exam }) {
+    const started = !!exam.starts_at && Date.parse(exam.starts_at) <= Date.now();
+
+    return (
+        <Link
+            href={`/exams/${exam.id}`}
+            className={`card mt-6 flex items-center gap-4 p-4 hover:border-pri ${started ? 'border-bad' : ''}`}
+        >
+            <span
+                className={`grid size-11 shrink-0 place-items-center rounded-xl ${started ? 'bg-bad-soft text-bad' : 'bg-warn-soft text-warn'}`}
+            >
+                <Icon name="calendar" className="size-6" />
+            </span>
+            <span className="min-w-0 flex-1">
+                <span className={`text-xs font-semibold ${started ? 'text-bad' : 'text-warn'}`}>
+                    {started ? 'Live now' : 'Next live exam'}
+                </span>
+                <span className="block truncate font-semibold">{exam.title}</span>
+                {exam.starts_at && (
+                    <span className="block text-sm text-mute">
+                        {started && exam.ends_at ? `Closes ${dhakaTime(exam.ends_at)}` : dhakaTime(exam.starts_at)}
+                    </span>
+                )}
+            </span>
+            <span className="shrink-0 text-sm font-medium text-pri">{started ? 'Sit now →' : 'Details'}</span>
+        </Link>
     );
 }
 

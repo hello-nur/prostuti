@@ -80,8 +80,9 @@ func TestAdminsTurnPhoneSignInOn(t *testing.T) {
 	guest.From("/login").Post("/phone-codes", url.Values{"phone": {"01712345678"}}).AssertRedirect("/login/code")
 	texts.AssertSentTimes(1)
 
+	// Students can always sign in with their password, so both extra methods may be off.
 	both := settingsForm(map[string]string{"phone_login": "false", "google_login": "false"})
-	client.ActingAs(&admin).From("/admin/settings").Put("/admin/settings", both).AssertRedirectBackWithErrors("google_login")
+	client.ActingAs(&admin).From("/admin/settings").Put("/admin/settings", both).AssertRedirectBackWithoutErrors()
 }
 
 func TestSettingsKeepSecretsOutOfThePage(t *testing.T) {
@@ -221,7 +222,7 @@ func TestAdminsResetAUsersTwoFactor(t *testing.T) {
 // settingsForm is the settings page as saved with the defaults, with some fields changed.
 func settingsForm(change map[string]string) url.Values {
 	form := url.Values{
-		"google_login": {"true"}, "phone_login": {"true"}, "sms_gateway": {"log"}, "sms_method": {"GET"},
+		"google_login": {"true"}, "registration": {"true"}, "phone_login": {"true"}, "sms_gateway": {"log"}, "sms_method": {"GET"},
 		"otp_message": {"Your Prostuti code is {code}."}, "otp_minutes": {"5"}, "otp_per_day": {"5"},
 		"student_ai": {"true"}, "ai_practice_per_day": {"5"}, "tutor_per_day": {"30"},
 	}

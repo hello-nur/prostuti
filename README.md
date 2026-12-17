@@ -24,10 +24,30 @@ for Bangladeshi SSC, HSC and university/medical/engineering admission students. 
 Open this folder in Android Studio → wait for Gradle sync → Build → Build APK(s).
 Output: `app/build/outputs/apk/`.
 
-## Before publishing on Google Play
-- Change `applicationId` in `app/build.gradle` if you want a different package name (cannot change after publishing).
-- Create your own signing key (the release build currently uses the debug key so it installs directly).
-- Play requires the latest target SDK; raise `targetSdk`/`compileSdk` when Google asks.
+## The Prostuti server
+The app works fully offline. When it can reach the Prostuti website (`server/`) it also:
+- downloads each subject's published questions as a pack, again only when the pack changes (checked every 6 hours, or on **Sync now**);
+- lets students sign in with a texted code, then syncs their practice answers and bookmarks to their account;
+- shows notices with an unread badge, runs live and model exams in the app, and shows exam and weekly ranks.
+
+The APK talks only to the address it was built with: `https://prostuti.com` unless the repository variable
+`PROSTUTI_SERVER` (Settings → Secrets and variables → Actions → Variables) says otherwise. It must be https.
+To try the app in a browser against a local server, serve `web/` (`python -m http.server 5500 --directory web`),
+open it, and enter the server address under Settings → Prostuti account (or set `server` in `web/config.js`).
+`server/tests/browser/app_sync.py` runs this whole flow in a browser.
+
+## Publishing on Google Play
+- Each build also makes `Prostuti.aab` (the Actions artifact "Prostuti-Play-bundle"): Play takes this, not the APK.
+- It is signed with the permanent Prostuti key from the repository secrets. Keep that key and its password safe:
+  every update must be signed with it. Turn on Play App Signing when you create the app.
+- Raise `versionCode` (and `versionName`) in `app/build.gradle` for every upload; Play refuses a repeated code.
+- `applicationId` is `com.prostuti.app` and cannot change after the first upload.
+- Privacy policy URL for the store listing: `https://YOUR-DOMAIN/privacy` (terms at `/terms`).
+- Data safety form: the app collects a phone number (sign-in) and study activity (answers, bookmarks, exam scores),
+  sent over https to your server and not shared; AI requests go straight to Groq/Google with the student's own key.
+- Play requires a recent target SDK; raise `targetSdk`/`compileSdk` when Google asks.
+- Push notifications need a Firebase project (google-services.json). Until then the app shows new notices with a
+  badge each time it opens.
 
 ## AI notes
 Each student can add a free key from https://aistudio.google.com/apikey in Settings.

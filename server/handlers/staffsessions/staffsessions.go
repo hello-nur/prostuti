@@ -51,7 +51,7 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if user == nil {
+	if user == nil || !user.IsStaff() {
 		if err := rate.Hit(r, key, limit); err != nil {
 			return web.Fail(err)
 		}

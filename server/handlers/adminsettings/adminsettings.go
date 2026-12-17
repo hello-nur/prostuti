@@ -70,6 +70,7 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.SupportEmail, rule.When(f.SupportEmail != "", rule.Email), rule.Max(255)),
 		rule.Field(&f.SupportPhone, rule.Max(30)),
 		rule.Field(&f.Notice, rule.Max(300)),
+		rule.Field(&f.ResultSMSNumber, rule.When(f.ResultSMSNumber != "", rule.Regex(`^\d{3,10}$`))),
 		rule.Field(&f.Clear, rule.Each(rule.In(settings.Secrets...))),
 	)
 }
@@ -86,9 +87,6 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	next := keepSecrets(form.Settings, old, form.Clear)
-	if !next.GoogleLogin && !next.PhoneLogin {
-		return web.Invalid("google_login", "Keep at least one sign-in method on, or students cannot sign in.")
-	}
 	if next.StaffTwoFactor && !user.HasTwoFactor() {
 		return web.Invalid("staff_two_factor", "Turn on two-factor for your own account first, so you are not locked out.")
 	}
@@ -150,6 +148,9 @@ func public(s settings.Settings) map[string]any {
 	return map[string]any{
 		"google_login":        s.GoogleLogin,
 		"android_client_ids":  s.AndroidClientIDs,
+		"registration":        s.Registration,
+		"sms_verify":          s.SMSVerify,
+		"email_verify":        s.EmailVerify,
 		"phone_login":         s.PhoneLogin,
 		"sms_gateway":         s.SMSGateway,
 		"sms_url":             s.SMSURL,
@@ -169,6 +170,7 @@ func public(s settings.Settings) map[string]any {
 		"support_email":       s.SupportEmail,
 		"support_phone":       s.SupportPhone,
 		"notice":              s.Notice,
+		"result_sms_number":   s.ResultSMSNumber,
 	}
 }
 

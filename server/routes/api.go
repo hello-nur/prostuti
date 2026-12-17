@@ -17,6 +17,8 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Get("/catalog", api.Catalog).Middleware(middleware.ThrottlePerMinute(30))
 	route.Get("/questions", api.Questions).Middleware(middleware.ThrottlePerMinute(60).WithBucket("api-questions"))
 	route.Post("/reports", api.Report).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-reports"))
+	// The app checks every subject of the student's group in one sync, and many students share a mobile network address.
+	route.Get("/packs/{subject}", api.Pack).Middleware(middleware.ThrottlePerMinute(120).WithBucket("api-packs"))
 
 	route.Post("/auth/google", api.GoogleLogin).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-google"))
 	route.Post("/auth/otp", api.SendCode).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-otp"))
@@ -41,6 +43,17 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Get("/ai/tutor", api.TutorHistory)
 		route.Post("/ai/tutor", api.AskTutor).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-tutor"))
 		route.Get("/progress", api.Progress)
+		route.Get("/live", api.Live)
+		route.Post("/exams/{exam}/start", api.StartExam).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-exam-start"))
+		route.Get("/exams/{exam}/leaderboard", api.ExamLeaderboard)
+		route.Get("/leaderboard", api.WeeklyLeaderboard)
+		route.Get("/notices", api.Notices)
+		route.Get("/results", api.Results)
+		route.Get("/results/{result}/roll/{roll}", api.RollCheck).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-roll-checks"))
+		route.Get("/me/results", api.MyResults)
+		route.Post("/me/results", api.SaveResult)
+		route.Delete("/me/results/{saved}", api.RemoveResult)
+		route.Post("/sync", api.Sync).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-sync"))
 	})
 }
 

@@ -40,13 +40,16 @@ import java.util.concurrent.Executors;
 
 /**
  * Prostuti: hosts the offline web app (assets) in a WebView and gives it a
- * small native bridge for calling the Gemini API without browser CORS limits.
+ * small native bridge for calling the Gemini and Groq APIs and the Prostuti server without browser CORS limits.
  */
 public class MainActivity extends Activity {
 
     private static final String START_URL = "file:///android_asset/index.html";
     private static final String GEMINI_API = "https://generativelanguage.googleapis.com/";
     private static final String GROQ_API = "https://api.groq.com/";
+    // The Prostuti website this build talks to (PROSTUTI_SERVER in app/build.gradle); only its /api/v1/ is reachable.
+    private static final String SERVER = BuildConfig.SERVER_URL.replaceAll("/+$", "");
+    private static final String SERVER_API = SERVER.startsWith("https://") ? SERVER + "/api/v1/" : "";
 
     private static final int REQ_SAVE = 41, REQ_OPEN = 42;
     private WebView web;
@@ -273,6 +276,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String serverUrl() {
+            return SERVER_API.isEmpty() ? "" : SERVER;
+        }
+
+        @JavascriptInterface
         public void copyText(final String text) {
             runOnUiThread(() -> {
                 ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
@@ -331,17 +339,22 @@ public class MainActivity extends Activity {
                 HttpURLConnection c = null;
                 try {
                     boolean groq = url != null && url.startsWith(GROQ_API);
-                    if (url == null || !(groq || url.startsWith(GEMINI_API))) throw new SecurityException("blocked url");
+                    boolean prostuti = url != null && !SERVER_API.isEmpty() && url.startsWith(SERVER_API);
+                    if (url == null || !(groq || prostuti || url.startsWith(GEMINI_API))) throw new SecurityException("blocked url");
+                    String verb = "GET";
+                    if ("POST".equals(method) || (prostuti && ("PUT".equals(method) || "DELETE".equals(method)))) verb = method;
+                    boolean sends = "POST".equals(verb) || "PUT".equals(verb);
                     c = (HttpURLConnection) new URL(url).openConnection();
-                    c.setRequestMethod("POST".equals(method) ? "POST" : "GET");
+                    c.setRequestMethod(verb);
                     c.setConnectTimeout(20000);
                     c.setReadTimeout(80000);
                     c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                    c.setRequestProperty("Accept", "application/json");
                     if (key != null && !key.isEmpty()) {
-                        if (groq) c.setRequestProperty("Authorization", "Bearer " + key);
+                        if (groq || prostuti) c.setRequestProperty("Authorization", "Bearer " + key);
                         else c.setRequestProperty("x-goog-api-key", key);
                     }
-                    if ("POST".equals(method)) {
+                    if (sends) {
                         byte[] data = (body == null ? "" : body).getBytes(StandardCharsets.UTF_8);
                         c.setDoOutput(true);
                         c.setFixedLengthStreamingMode(data.length);

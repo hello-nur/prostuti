@@ -1,0 +1,4866 @@
+{
+ "chapters": {
+  "c1_ban": [
+   "স্বরবর্ণ",
+   "ব্যঞ্জনবর্ণ",
+   "কার-চিহ্ন",
+   "শব্দ ও অর্থ"
+  ],
+  "c1_eng": [
+   "Alphabet",
+   "Capital and Small Letters",
+   "Words and Pictures",
+   "Greetings and Numbers"
+  ],
+  "c1_math": [
+   "১ থেকে ২০ পর্যন্ত গণনা",
+   "যোগ",
+   "বিয়োগ",
+   "আকৃতি ও তুলনা"
+  ],
+  "c2_ban": [
+   "বর্ণ ও কার-চিহ্ন",
+   "যুক্তবর্ণ",
+   "শব্দ ও অর্থ",
+   "বাক্য গঠন"
+  ],
+  "c2_eng": [
+   "Letters and Words",
+   "Naming Words",
+   "Action Words",
+   "Numbers, Days and Colours"
+  ],
+  "c2_math": [
+   "১০০ পর্যন্ত সংখ্যা",
+   "যোগ ও বিয়োগ",
+   "গুণের ধারণা",
+   "সময় ও টাকা"
+  ],
+  "c3_ban": [
+   "বর্ণ ও শব্দ",
+   "যুক্তবর্ণ ও বানান",
+   "সমার্থক শব্দ",
+   "বিপরীত শব্দ",
+   "বাক্য ও বিরামচিহ্ন"
+  ],
+  "c3_eng": [
+   "Alphabet and Spelling",
+   "Nouns and Pronouns",
+   "Verbs",
+   "Opposites",
+   "Simple Sentences"
+  ],
+  "c3_math": [
+   "সংখ্যা ও স্থানীয় মান",
+   "যোগ ও বিয়োগ",
+   "গুণ",
+   "ভাগ",
+   "ভগ্নাংশ ও পরিমাপ"
+  ],
+  "c3_sci": [
+   "আমাদের পরিবেশ",
+   "উদ্ভিদ ও প্রাণী",
+   "পানি ও বায়ু",
+   "আমাদের শরীর ও স্বাস্থ্য",
+   "পদার্থ ও শক্তি"
+  ],
+  "c3_bgs": [
+   "পরিবার ও বিদ্যালয়",
+   "আমাদের দেশ",
+   "জাতীয় প্রতীক",
+   "জাতীয় দিবস",
+   "পৃথিবী ও মহাদেশ"
+  ],
+  "c4_ban": [
+   "বর্ণ ও ধ্বনি",
+   "সমার্থক শব্দ",
+   "বিপরীত শব্দ",
+   "বাক্য ও বিরামচিহ্ন",
+   "কবি ও লেখক"
+  ],
+  "c4_eng": [
+   "Nouns",
+   "Pronouns and Verbs",
+   "Adjectives",
+   "Prepositions",
+   "Punctuation"
+  ],
+  "c4_math": [
+   "সংখ্যা ও স্থানীয় মান",
+   "গুণ ও ভাগ",
+   "গুণিতক ও গুণনীয়ক",
+   "ভগ্নাংশ",
+   "পরিমাপ ও জ্যামিতি"
+  ],
+  "c4_sci": [
+   "জীব ও পরিবেশ",
+   "উদ্ভিদ",
+   "প্রাণী",
+   "পদার্থ ও শক্তি",
+   "স্বাস্থ্য ও পুষ্টি"
+  ],
+  "c4_bgs": [
+   "আমাদের দেশ",
+   "মুক্তিযুদ্ধ",
+   "জাতীয় প্রতীক ও দিবস",
+   "সমাজ ও নাগরিক",
+   "পৃথিবী"
+  ],
+  "c5_ban": [
+   "ধ্বনি ও বর্ণ",
+   "সমার্থক শব্দ",
+   "বিপরীত শব্দ",
+   "বাক্য ও বিরামচিহ্ন",
+   "কবি ও লেখক"
+  ],
+  "c5_eng": [
+   "Nouns",
+   "Verbs and Tenses",
+   "Adjectives",
+   "Articles and Prepositions",
+   "Spelling and Words"
+  ],
+  "c5_math": [
+   "গুণ ও ভাগ",
+   "গসাগু ও লসাগু",
+   "ভগ্নাংশ",
+   "দশমিক",
+   "জ্যামিতি ও পরিমাপ"
+  ],
+  "c5_sci": [
+   "জীব ও পরিবেশ",
+   "পদার্থ",
+   "শক্তি",
+   "মানবদেহ ও স্বাস্থ্য",
+   "পৃথিবী ও মহাকাশ"
+  ],
+  "c5_bgs": [
+   "মুক্তিযুদ্ধ ও স্বাধীনতা",
+   "বাংলাদেশের ভূগোল",
+   "সংস্কৃতি ও ঐতিহ্য",
+   "নাগরিক অধিকার ও কর্তব্য",
+   "এশিয়া ও বিশ্ব"
+  ],
+  "c6_ban": [
+   "ধ্বনি ও বর্ণ",
+   "শব্দ ও পদ",
+   "সমার্থক ও বিপরীত শব্দ",
+   "বানান ও বাক্য",
+   "সাহিত্য ও লেখক"
+  ],
+  "c6_eng": [
+   "Parts of Speech",
+   "Tenses",
+   "Articles and Prepositions",
+   "Vocabulary"
+  ],
+  "c6_math": [
+   "স্বাভাবিক সংখ্যা ও মৌলিক সংখ্যা",
+   "ভগ্নাংশ ও দশমিক",
+   "অনুপাত ও শতকরা",
+   "বীজগণিতের সূচনা",
+   "জ্যামিতি"
+  ],
+  "c6_sci": [
+   "জীবজগৎ",
+   "কোষ ও উদ্ভিদ",
+   "পদার্থ ও মিশ্রণ",
+   "আলো ও শক্তি",
+   "পৃথিবী ও মহাবিশ্ব"
+  ],
+  "c6_bgs": [
+   "বাংলাদেশের ইতিহাস",
+   "বাংলাদেশের ভূগোল",
+   "সমাজ ও সংস্কৃতি",
+   "বিশ্ব ও আন্তর্জাতিক সংস্থা"
+  ],
+  "c6_ict": [
+   "তথ্য ও যোগাযোগ প্রযুক্তির পরিচিতি",
+   "কম্পিউটারের অংশ",
+   "ইন্টারনেট ও নিরাপত্তা",
+   "সফটওয়্যার"
+  ],
+  "c7_ban": [
+   "ধ্বনি ও বর্ণ",
+   "শব্দের শ্রেণিবিভাগ",
+   "সমাস ও সন্ধি",
+   "বাগধারা",
+   "সাহিত্য ও লেখক"
+  ],
+  "c7_eng": [
+   "Parts of Speech",
+   "Tenses",
+   "Sentences",
+   "Vocabulary"
+  ],
+  "c7_math": [
+   "পূর্ণসংখ্যা",
+   "অনুপাত ও সমানুপাত",
+   "বীজগণিতীয় রাশি",
+   "সমীকরণ",
+   "জ্যামিতি ও পরিমাপ"
+  ],
+  "c7_sci": [
+   "জীবের গঠন",
+   "উদ্ভিদের পুষ্টি",
+   "পদার্থের গঠন",
+   "তাপ ও তাপমাত্রা",
+   "শব্দ ও আলো"
+  ],
+  "c7_bgs": [
+   "বাংলাদেশের ইতিহাস",
+   "বাংলাদেশের অর্থনীতি",
+   "জনসংখ্যা ও পরিবেশ",
+   "বিশ্ব পরিচিতি"
+  ],
+  "c7_ict": [
+   "কম্পিউটার ও এর ব্যবহার",
+   "হার্ডওয়্যার",
+   "ইন্টারনেট ও ইমেইল",
+   "ডিজিটাল নিরাপত্তা"
+  ],
+  "c8_ban": [
+   "ধ্বনি ও বানান",
+   "শব্দ ও পদ",
+   "সমাস ও সন্ধি",
+   "বাগধারা ও প্রবাদ",
+   "সাহিত্য ও লেখক"
+  ],
+  "c8_eng": [
+   "Parts of Speech",
+   "Tenses and Voice",
+   "Narration and Sentences",
+   "Vocabulary"
+  ],
+  "c8_math": [
+   "লাভ-ক্ষতি ও শতকরা",
+   "বীজগণিতীয় সূত্র",
+   "সমীকরণ",
+   "জ্যামিতি",
+   "পরিমিতি ও পরিসংখ্যান"
+  ],
+  "c8_sci": [
+   "প্রাণীর শ্রেণিবিন্যাস",
+   "মানবদেহ",
+   "অম্ল, ক্ষারক ও লবণ",
+   "বিদ্যুৎ ও চুম্বক",
+   "পৃথিবী ও মহাকাশ"
+  ],
+  "c8_bgs": [
+   "স্বাধীন বাংলাদেশের অভ্যুদয়",
+   "বাংলাদেশের সংবিধান ও সরকার",
+   "বাংলাদেশের অর্থনীতি",
+   "বিশ্ব ও আন্তর্জাতিক সংস্থা"
+  ],
+  "c8_ict": [
+   "কম্পিউটার ও নেটওয়ার্ক",
+   "ইন্টারনেট",
+   "ওয়ার্ড প্রসেসিং ও স্প্রেডশিট",
+   "নিরাপদ ব্যবহার ও নৈতিকতা"
+  ]
+ },
+ "questions": [
+  {
+   "subject": "c1_ban",
+   "chapter": 0,
+   "stem": "বাংলা বর্ণমালায় স্বরবর্ণ কয়টি?",
+   "options": [
+    "১১টি",
+    "৯টি",
+    "১৩টি",
+    "৩৯টি"
+   ],
+   "correct": 0,
+   "explanation": "স্বরবর্ণ ১১টি: অ আ ই ঈ উ ঊ ঋ এ ঐ ও ঔ।"
+  },
+  {
+   "subject": "c1_ban",
+   "chapter": 0,
+   "stem": "নিচের কোনটি স্বরবর্ণ?",
+   "options": [
+    "ক",
+    "আ",
+    "ম",
+    "ট"
+   ],
+   "correct": 1,
+   "explanation": "অ, আ, ই, ঈ… এগুলো স্বরবর্ণ; ক, ম, ট ব্যঞ্জনবর্ণ।"
+  },
+  {
+   "subject": "c1_ban",
+   "chapter": 0,
+   "stem": "বাংলা বর্ণমালার প্রথম বর্ণ কোনটি?",
+   "options": [
+    "ক",
+    "আ",
+    "অ",
+    "এ"
+   ],
+   "correct": 2,
+   "explanation": "বর্ণমালা শুরু হয় স্বরবর্ণ ‘অ’ দিয়ে।"
+  },
+  {
+   "subject": "c1_ban",
+   "chapter": 1,
+   "stem": "বাংলা বর্ণমালায় ব্যঞ্জনবর্ণ কয়টি?",
+   "options": [
+    "৩৫টি",
+    "৪০টি",
+    "৫০টি",
+    "৩৯টি"
+   ],
+   "correct": 3,
+   "explanation": "ব্যঞ্জনবর্ণ ৩৯টি: ক থেকে ঁ (চন্দ্রবিন্দু) পর্যন্ত।"
+  },
+  {
+   "subject": "c1_ban",
+   "chapter": 1,
+   "stem": "‘ক’-এর পরের বর্ণ কোনটি?",
+   "options": [
+    "খ",
+    "গ",
+    "ঘ",
+    "চ"
+   ],
+   "correct": 0,
+   "explanation": "ক, খ, গ, ঘ, ঙ — এভাবে বর্ণগুলো সাজানো।"
+  },
+  {
+   "subject": "c1_ban",
+   "chapter": 1,
+   "stem": "নিচের কোনটি ব্যঞ্জনবর্ণ?",
+   "options": [
+    "ই",
+    "ল",
+    "উ",
+    "ঐ"
+   ],
+   "correct": 1,
+   "explanation": "ই, উ, ঐ স্বরবর্ণ; ‘ল’ ব্যঞ্জনবর্ণ।"
+  },
+  {
+   "subject": "c1_ban",
+   "chapter": 2,
+   "stem": "‘া’ কোন বর্ণের কার-চিহ্ন?",
+   "options": [
+    "ই",
+    "উ",
+    "আ",
+    "এ"
+   ],
+   "correct": 2,
+   "explanation": "‘া’ হলো আ-কার, যেমন: মা, বাবা।"
+  },
+  {
+   "subject": "c1_ban",
+   "chapter": 2,
+   "stem": "‘ক’ এর সঙ্গে ‘ি’ যুক্ত হলে কী হয়?",
+   "options": [
+    "কা",
+    "কু",
+    "কে",
+    "কি"
+   ],
+   "correct": 3,
+   "explanation": "‘ি’ হলো ই-কার; ক + ই-কার = কি।"
+  },
+  {
+   "subject": "c1_ban",
+   "chapter": 3,
+   "stem": "‘আম’ কী?",
+   "options": [
+    "একটি ফল",
+    "একটি ফুল",
+    "একটি পাখি",
+    "একটি রং"
+   ],
+   "correct": 0,
+   "explanation": "আম একটি মিষ্টি ফল।"
+  },
+  {
+   "subject": "c1_ban",
+   "chapter": 3,
+   "stem": "নিচের কোনটি একটি পাখির নাম?",
+   "options": [
+    "গোলাপ",
+    "দোয়েল",
+    "কাঁঠাল",
+    "ইলিশ"
+   ],
+   "correct": 1,
+   "explanation": "দোয়েল একটি পাখি; এটি বাংলাদেশের জাতীয় পাখি।"
+  },
+  {
+   "subject": "c1_eng",
+   "chapter": 0,
+   "stem": "How many letters are there in the English alphabet?",
+   "options": [
+    "24",
+    "25",
+    "26",
+    "28"
+   ],
+   "correct": 2,
+   "explanation": "The English alphabet has 26 letters, from A to Z."
+  },
+  {
+   "subject": "c1_eng",
+   "chapter": 0,
+   "stem": "Which letter comes after 'B'?",
+   "options": [
+    "A",
+    "D",
+    "E",
+    "C"
+   ],
+   "correct": 3,
+   "explanation": "A, B, C, D… — C comes after B."
+  },
+  {
+   "subject": "c1_eng",
+   "chapter": 0,
+   "stem": "Which letter comes before 'M'?",
+   "options": [
+    "L",
+    "N",
+    "K",
+    "O"
+   ],
+   "correct": 0,
+   "explanation": "K, L, M, N — L comes just before M."
+  },
+  {
+   "subject": "c1_eng",
+   "chapter": 1,
+   "stem": "What is the small letter of 'G'?",
+   "options": [
+    "q",
+    "g",
+    "j",
+    "y"
+   ],
+   "correct": 1,
+   "explanation": "The capital letter G is written g in small letters."
+  },
+  {
+   "subject": "c1_eng",
+   "chapter": 1,
+   "stem": "What is the capital letter of 'e'?",
+   "options": [
+    "F",
+    "A",
+    "E",
+    "B"
+   ],
+   "correct": 2,
+   "explanation": "The small letter e is written E as a capital letter."
+  },
+  {
+   "subject": "c1_eng",
+   "chapter": 2,
+   "stem": "Which word starts with 'C'?",
+   "options": [
+    "Ball",
+    "Dog",
+    "Apple",
+    "Cat"
+   ],
+   "correct": 3,
+   "explanation": "Cat starts with the letter C."
+  },
+  {
+   "subject": "c1_eng",
+   "chapter": 2,
+   "stem": "Which one is a fruit?",
+   "options": [
+    "Mango",
+    "Book",
+    "Pen",
+    "Chair"
+   ],
+   "correct": 0,
+   "explanation": "A mango is a fruit; the others are things we use."
+  },
+  {
+   "subject": "c1_eng",
+   "chapter": 3,
+   "stem": "What do we say when we meet someone in the morning?",
+   "options": [
+    "Good night",
+    "Good morning",
+    "Goodbye",
+    "Thank you"
+   ],
+   "correct": 1,
+   "explanation": "We greet people in the morning with 'Good morning'."
+  },
+  {
+   "subject": "c1_eng",
+   "chapter": 3,
+   "stem": "Which word means '৩'?",
+   "options": [
+    "Two",
+    "Four",
+    "Three",
+    "Five"
+   ],
+   "correct": 2,
+   "explanation": "৩ is 'three' in English."
+  },
+  {
+   "subject": "c1_eng",
+   "chapter": 3,
+   "stem": "Which number comes after 'nine'?",
+   "options": [
+    "Seven",
+    "Eight",
+    "Eleven",
+    "Ten"
+   ],
+   "correct": 3,
+   "explanation": "Eight, nine, ten — ten comes after nine."
+  },
+  {
+   "subject": "c1_math",
+   "chapter": 0,
+   "stem": "৭-এর পরের সংখ্যা কোনটি?",
+   "options": [
+    "৬",
+    "৯",
+    "১০",
+    "৮"
+   ],
+   "correct": 3,
+   "explanation": "৬, ৭, ৮ — ৭-এর ঠিক পরে ৮।"
+  },
+  {
+   "subject": "c1_math",
+   "chapter": 0,
+   "stem": "কোনটি সবচেয়ে বড় সংখ্যা?",
+   "options": [
+    "১৫",
+    "১২",
+    "৯",
+    "১১"
+   ],
+   "correct": 0,
+   "explanation": "৯ < ১১ < ১২ < ১৫, তাই ১৫ সবচেয়ে বড়।"
+  },
+  {
+   "subject": "c1_math",
+   "chapter": 0,
+   "stem": "‘দশ’ সংখ্যায় কীভাবে লেখা হয়?",
+   "options": [
+    "১",
+    "১০",
+    "১০০",
+    "০"
+   ],
+   "correct": 1,
+   "explanation": "দশ লেখা হয় ১০।"
+  },
+  {
+   "subject": "c1_math",
+   "chapter": 1,
+   "stem": "৩ + ৪ = কত?",
+   "options": [
+    "৬",
+    "৮",
+    "৭",
+    "৫"
+   ],
+   "correct": 2,
+   "explanation": "৩-এর সঙ্গে ৪ যোগ করলে ৭ হয়।"
+  },
+  {
+   "subject": "c1_math",
+   "chapter": 1,
+   "stem": "৫ + ৫ = কত?",
+   "options": [
+    "৯",
+    "১১",
+    "৫৫",
+    "১০"
+   ],
+   "correct": 3,
+   "explanation": "৫ আর ৫ মিলে ১০।"
+  },
+  {
+   "subject": "c1_math",
+   "chapter": 1,
+   "stem": "২টি আম ও ৩টি আম মিলে কয়টি আম?",
+   "options": [
+    "৫টি",
+    "৪টি",
+    "৬টি",
+    "৩টি"
+   ],
+   "correct": 0,
+   "explanation": "২ + ৩ = ৫, তাই ৫টি আম।"
+  },
+  {
+   "subject": "c1_math",
+   "chapter": 2,
+   "stem": "৯ − ৪ = কত?",
+   "options": [
+    "৩",
+    "৫",
+    "৪",
+    "৬"
+   ],
+   "correct": 1,
+   "explanation": "৯ থেকে ৪ বাদ দিলে থাকে ৫।"
+  },
+  {
+   "subject": "c1_math",
+   "chapter": 2,
+   "stem": "১০টি পাখি থেকে ৩টি উড়ে গেলে কয়টি থাকে?",
+   "options": [
+    "৬টি",
+    "১৩টি",
+    "৭টি",
+    "৮টি"
+   ],
+   "correct": 2,
+   "explanation": "১০ − ৩ = ৭, তাই ৭টি পাখি থাকে।"
+  },
+  {
+   "subject": "c1_math",
+   "chapter": 3,
+   "stem": "ত্রিভুজের কয়টি বাহু আছে?",
+   "options": [
+    "২টি",
+    "৪টি",
+    "৫টি",
+    "৩টি"
+   ],
+   "correct": 3,
+   "explanation": "ত্রিভুজের ৩টি বাহু ও ৩টি কোণ থাকে।"
+  },
+  {
+   "subject": "c1_math",
+   "chapter": 3,
+   "stem": "একটি বলের আকৃতি কেমন?",
+   "options": [
+    "গোল",
+    "চারকোনা",
+    "তিনকোনা",
+    "লম্বা ও চ্যাপ্টা"
+   ],
+   "correct": 0,
+   "explanation": "বল গোলাকার।"
+  },
+  {
+   "subject": "c2_ban",
+   "chapter": 0,
+   "stem": "‘ু’ কোন কার-চিহ্ন?",
+   "options": [
+    "ই-কার",
+    "এ-কার",
+    "উ-কার",
+    "ও-কার"
+   ],
+   "correct": 2,
+   "explanation": "‘ু’ হলো উ-কার, যেমন: কুল, ফুল।"
+  },
+  {
+   "subject": "c2_ban",
+   "chapter": 0,
+   "stem": "‘মা’ শব্দে কোন কার-চিহ্ন আছে?",
+   "options": [
+    "ই-কার",
+    "উ-কার",
+    "এ-কার",
+    "আ-কার"
+   ],
+   "correct": 3,
+   "explanation": "ম + আ-কার (া) = মা।"
+  },
+  {
+   "subject": "c2_ban",
+   "chapter": 1,
+   "stem": "‘ক্ষ’ কোন দুটি বর্ণ মিলে হয়েছে?",
+   "options": [
+    "ক + ষ",
+    "খ + স",
+    "ক + শ",
+    "ক + স"
+   ],
+   "correct": 0,
+   "explanation": "ক্ষ = ক + ষ।"
+  },
+  {
+   "subject": "c2_ban",
+   "chapter": 1,
+   "stem": "‘ন্ত’ যুক্তবর্ণে কোন কোন বর্ণ আছে?",
+   "options": [
+    "ন + ট",
+    "ন + ত",
+    "ণ + ত",
+    "ম + ত"
+   ],
+   "correct": 1,
+   "explanation": "ন্ত = ন + ত, যেমন: শান্ত।"
+  },
+  {
+   "subject": "c2_ban",
+   "chapter": 1,
+   "stem": "নিচের কোন শব্দে যুক্তবর্ণ আছে?",
+   "options": [
+    "কলম",
+    "বই",
+    "বন্ধু",
+    "মামা"
+   ],
+   "correct": 2,
+   "explanation": "‘বন্ধু’ শব্দে ‘ন্ধ’ (ন + ধ) যুক্তবর্ণ আছে।"
+  },
+  {
+   "subject": "c2_ban",
+   "chapter": 2,
+   "stem": "‘সূর্য’ শব্দের সমার্থক শব্দ কোনটি?",
+   "options": [
+    "চাঁদ",
+    "তারা",
+    "আকাশ",
+    "রবি"
+   ],
+   "correct": 3,
+   "explanation": "সূর্যের আরেক নাম রবি।"
+  },
+  {
+   "subject": "c2_ban",
+   "chapter": 2,
+   "stem": "‘দিন’ শব্দের বিপরীত শব্দ কোনটি?",
+   "options": [
+    "রাত",
+    "সকাল",
+    "দুপুর",
+    "বিকাল"
+   ],
+   "correct": 0,
+   "explanation": "দিনের বিপরীত রাত।"
+  },
+  {
+   "subject": "c2_ban",
+   "chapter": 2,
+   "stem": "‘বড়’ শব্দের বিপরীত শব্দ কোনটি?",
+   "options": [
+    "লম্বা",
+    "ছোট",
+    "মোটা",
+    "উঁচু"
+   ],
+   "correct": 1,
+   "explanation": "বড়-এর বিপরীত ছোট।"
+  },
+  {
+   "subject": "c2_ban",
+   "chapter": 3,
+   "stem": "কোনটি ঠিক বাক্য?",
+   "options": [
+    "আমি যাই স্কুলে স্কুলে।",
+    "স্কুলে যাই আমি আমি।",
+    "আমি স্কুলে যাই।",
+    "আমি স্কুল যাই যে।"
+   ],
+   "correct": 2,
+   "explanation": "‘আমি স্কুলে যাই।’ — শব্দগুলো ঠিক ক্রমে আছে।"
+  },
+  {
+   "subject": "c2_ban",
+   "chapter": 3,
+   "stem": "বাক্যের শেষে সাধারণত কোন চিহ্ন বসে?",
+   "options": [
+    "কমা (,)",
+    "হাইফেন (-)",
+    "কোলন (:)",
+    "দাঁড়ি (।)"
+   ],
+   "correct": 3,
+   "explanation": "বাক্য শেষ হলে দাঁড়ি (।) বসে।"
+  },
+  {
+   "subject": "c2_eng",
+   "chapter": 0,
+   "stem": "Which of these is a vowel?",
+   "options": [
+    "B",
+    "D",
+    "K",
+    "A"
+   ],
+   "correct": 3,
+   "explanation": "A, E, I, O and U are vowels."
+  },
+  {
+   "subject": "c2_eng",
+   "chapter": 0,
+   "stem": "How many vowels are there in the English alphabet?",
+   "options": [
+    "5",
+    "3",
+    "7",
+    "21"
+   ],
+   "correct": 0,
+   "explanation": "There are 5 vowels: A, E, I, O, U."
+  },
+  {
+   "subject": "c2_eng",
+   "chapter": 1,
+   "stem": "Which word is the name of an animal?",
+   "options": [
+    "Run",
+    "Elephant",
+    "Blue",
+    "Happy"
+   ],
+   "correct": 1,
+   "explanation": "Elephant is a naming word for an animal."
+  },
+  {
+   "subject": "c2_eng",
+   "chapter": 1,
+   "stem": "What is the plural of 'book'?",
+   "options": [
+    "bookes",
+    "bookies",
+    "books",
+    "book"
+   ],
+   "correct": 2,
+   "explanation": "We add -s: one book, two books."
+  },
+  {
+   "subject": "c2_eng",
+   "chapter": 2,
+   "stem": "Which word shows an action?",
+   "options": [
+    "Table",
+    "Red",
+    "Tree",
+    "Jump"
+   ],
+   "correct": 3,
+   "explanation": "Jump is something we do, so it is an action word."
+  },
+  {
+   "subject": "c2_eng",
+   "chapter": 2,
+   "stem": "Birds ___ in the sky.",
+   "options": [
+    "fly",
+    "swim",
+    "read",
+    "cook"
+   ],
+   "correct": 0,
+   "explanation": "Birds fly in the sky."
+  },
+  {
+   "subject": "c2_eng",
+   "chapter": 3,
+   "stem": "How many days are there in a week?",
+   "options": [
+    "5",
+    "7",
+    "6",
+    "8"
+   ],
+   "correct": 1,
+   "explanation": "A week has 7 days."
+  },
+  {
+   "subject": "c2_eng",
+   "chapter": 3,
+   "stem": "Which day comes after Monday?",
+   "options": [
+    "Sunday",
+    "Wednesday",
+    "Tuesday",
+    "Friday"
+   ],
+   "correct": 2,
+   "explanation": "Sunday, Monday, Tuesday — Tuesday comes after Monday."
+  },
+  {
+   "subject": "c2_eng",
+   "chapter": 3,
+   "stem": "What colour is a ripe banana usually?",
+   "options": [
+    "Blue",
+    "Black",
+    "Purple",
+    "Yellow"
+   ],
+   "correct": 3,
+   "explanation": "A ripe banana is usually yellow."
+  },
+  {
+   "subject": "c2_eng",
+   "chapter": 3,
+   "stem": "How do we write 'twenty' in figures?",
+   "options": [
+    "20",
+    "12",
+    "2",
+    "22"
+   ],
+   "correct": 0,
+   "explanation": "Twenty is written 20."
+  },
+  {
+   "subject": "c2_math",
+   "chapter": 0,
+   "stem": "৪৯-এর পরের সংখ্যা কোনটি?",
+   "options": [
+    "৫০",
+    "৪৮",
+    "৫১",
+    "৫৯"
+   ],
+   "correct": 0,
+   "explanation": "৪৯ + ১ = ৫০।"
+  },
+  {
+   "subject": "c2_math",
+   "chapter": 0,
+   "stem": "৩৭ সংখ্যায় ৩ কোন ঘরে আছে?",
+   "options": [
+    "একক",
+    "দশক",
+    "শতক",
+    "হাজার"
+   ],
+   "correct": 1,
+   "explanation": "৩৭ = ৩ দশক ও ৭ একক।"
+  },
+  {
+   "subject": "c2_math",
+   "chapter": 0,
+   "stem": "নিচের কোনটি জোড় সংখ্যা?",
+   "options": [
+    "৭",
+    "১৩",
+    "১৮",
+    "২১"
+   ],
+   "correct": 2,
+   "explanation": "যে সংখ্যা ২ দিয়ে মিলে যায় তা জোড়; ১৮ জোড় সংখ্যা।"
+  },
+  {
+   "subject": "c2_math",
+   "chapter": 1,
+   "stem": "২৫ + ১৪ = কত?",
+   "options": [
+    "৩৮",
+    "৪০",
+    "১১",
+    "৩৯"
+   ],
+   "correct": 3,
+   "explanation": "২৫ + ১৪ = ৩৯।"
+  },
+  {
+   "subject": "c2_math",
+   "chapter": 1,
+   "stem": "৫০ − ২০ = কত?",
+   "options": [
+    "৩০",
+    "২০",
+    "৭০",
+    "৪০"
+   ],
+   "correct": 0,
+   "explanation": "৫০ থেকে ২০ বাদ দিলে ৩০।"
+  },
+  {
+   "subject": "c2_math",
+   "chapter": 1,
+   "stem": "১২ + ৮ = কত?",
+   "options": [
+    "১৯",
+    "২০",
+    "২১",
+    "১৮"
+   ],
+   "correct": 1,
+   "explanation": "১২ + ৮ = ২০।"
+  },
+  {
+   "subject": "c2_math",
+   "chapter": 2,
+   "stem": "২ × ৩ = কত?",
+   "options": [
+    "৫",
+    "৮",
+    "৬",
+    "২৩"
+   ],
+   "correct": 2,
+   "explanation": "২ × ৩ মানে ২ + ২ + ২ = ৬।"
+  },
+  {
+   "subject": "c2_math",
+   "chapter": 2,
+   "stem": "৫ + ৫ + ৫ কে গুণ আকারে লিখলে কী হয়?",
+   "options": [
+    "৫ × ৫",
+    "৩ × ৩",
+    "৫ + ৩",
+    "৫ × ৩"
+   ],
+   "correct": 3,
+   "explanation": "৫ তিনবার যোগ করা মানে ৫ × ৩।"
+  },
+  {
+   "subject": "c2_math",
+   "chapter": 3,
+   "stem": "১ ঘণ্টায় কত মিনিট?",
+   "options": [
+    "৬০",
+    "৩০",
+    "১০০",
+    "২৪"
+   ],
+   "correct": 0,
+   "explanation": "১ ঘণ্টা = ৬০ মিনিট।"
+  },
+  {
+   "subject": "c2_math",
+   "chapter": 3,
+   "stem": "একটি ১০ টাকার নোটের বদলে কয়টি ২ টাকার কয়েন পাওয়া যায়?",
+   "options": [
+    "২টি",
+    "৫টি",
+    "৪টি",
+    "১০টি"
+   ],
+   "correct": 1,
+   "explanation": "১০ ÷ ২ = ৫, তাই ৫টি কয়েন।"
+  },
+  {
+   "subject": "c3_ban",
+   "chapter": 0,
+   "stem": "বাংলা বর্ণমালায় মোট কয়টি বর্ণ?",
+   "options": [
+    "৩৯টি",
+    "৪৯টি",
+    "৫০টি",
+    "৫১টি"
+   ],
+   "correct": 2,
+   "explanation": "স্বরবর্ণ ১১টি ও ব্যঞ্জনবর্ণ ৩৯টি মিলে ৫০টি বর্ণ।"
+  },
+  {
+   "subject": "c3_ban",
+   "chapter": 0,
+   "stem": "নিচের কোনটি অর্ধমাত্রার বর্ণ?",
+   "options": [
+    "ক",
+    "চ",
+    "ঘ",
+    "খ"
+   ],
+   "correct": 3,
+   "explanation": "ঋ, খ, গ, ণ, থ, ধ, প, শ — এই ৮টি অর্ধমাত্রার বর্ণ।"
+  },
+  {
+   "subject": "c3_ban",
+   "chapter": 1,
+   "stem": "‘ঙ্গ’ যুক্তবর্ণটি কোন কোন বর্ণ মিলে হয়েছে?",
+   "options": [
+    "ঙ + গ",
+    "ন + গ",
+    "ঙ + ঘ",
+    "ং + গ"
+   ],
+   "correct": 0,
+   "explanation": "ঙ্গ = ঙ + গ, যেমন: অঙ্গ, রঙ্গ।"
+  },
+  {
+   "subject": "c3_ban",
+   "chapter": 1,
+   "stem": "কোন বানানটি শুদ্ধ?",
+   "options": [
+    "পাখী",
+    "পাখি",
+    "পাকি",
+    "পাখে"
+   ],
+   "correct": 1,
+   "explanation": "প্রমিত বানানে ‘পাখি’ লেখা হয়।"
+  },
+  {
+   "subject": "c3_ban",
+   "chapter": 2,
+   "stem": "‘নদী’ শব্দের সমার্থক শব্দ কোনটি?",
+   "options": [
+    "গিরি",
+    "অরণ্য",
+    "তটিনী",
+    "অম্বর"
+   ],
+   "correct": 2,
+   "explanation": "তটিনী মানে নদী; গিরি পাহাড়, অরণ্য বন, অম্বর আকাশ।"
+  },
+  {
+   "subject": "c3_ban",
+   "chapter": 2,
+   "stem": "‘পাহাড়’ শব্দের সমার্থক শব্দ কোনটি?",
+   "options": [
+    "সাগর",
+    "মেঘ",
+    "বন",
+    "পর্বত"
+   ],
+   "correct": 3,
+   "explanation": "পাহাড়ের সমার্থক পর্বত, গিরি।"
+  },
+  {
+   "subject": "c3_ban",
+   "chapter": 3,
+   "stem": "‘সুখ’ শব্দের বিপরীত শব্দ কোনটি?",
+   "options": [
+    "দুঃখ",
+    "আনন্দ",
+    "হাসি",
+    "শান্তি"
+   ],
+   "correct": 0,
+   "explanation": "সুখের বিপরীত দুঃখ।"
+  },
+  {
+   "subject": "c3_ban",
+   "chapter": 3,
+   "stem": "‘আলো’ শব্দের বিপরীত শব্দ কোনটি?",
+   "options": [
+    "রোদ",
+    "অন্ধকার",
+    "দিন",
+    "আগুন"
+   ],
+   "correct": 1,
+   "explanation": "আলোর বিপরীত অন্ধকার।"
+  },
+  {
+   "subject": "c3_ban",
+   "chapter": 4,
+   "stem": "প্রশ্ন করার বাক্যের শেষে কোন চিহ্ন বসে?",
+   "options": [
+    "দাঁড়ি",
+    "বিস্ময়সূচক চিহ্ন",
+    "প্রশ্নবোধক চিহ্ন",
+    "কমা"
+   ],
+   "correct": 2,
+   "explanation": "প্রশ্ন বোঝাতে বাক্যের শেষে প্রশ্নবোধক চিহ্ন (?) বসে।"
+  },
+  {
+   "subject": "c3_ban",
+   "chapter": 4,
+   "stem": "আনন্দ বা বিস্ময় প্রকাশে কোন চিহ্ন ব্যবহার হয়?",
+   "options": [
+    "কমা (,)",
+    "দাঁড়ি (।)",
+    "হাইফেন (-)",
+    "বিস্ময়সূচক চিহ্ন (!)"
+   ],
+   "correct": 3,
+   "explanation": "আবেগ বা বিস্ময় বোঝাতে বিস্ময়সূচক চিহ্ন (!) বসে।"
+  },
+  {
+   "subject": "c3_eng",
+   "chapter": 0,
+   "stem": "Which word is spelt correctly?",
+   "options": [
+    "skool",
+    "schul",
+    "school",
+    "scool"
+   ],
+   "correct": 2,
+   "explanation": "The correct spelling is 'school'."
+  },
+  {
+   "subject": "c3_eng",
+   "chapter": 0,
+   "stem": "Which letter is missing in 'ap_le' (a fruit)?",
+   "options": [
+    "b",
+    "l",
+    "t",
+    "p"
+   ],
+   "correct": 3,
+   "explanation": "The fruit is an 'apple': a-p-p-l-e."
+  },
+  {
+   "subject": "c3_eng",
+   "chapter": 1,
+   "stem": "Which of these is a pronoun?",
+   "options": [
+    "She",
+    "Rina",
+    "Book",
+    "Run"
+   ],
+   "correct": 0,
+   "explanation": "'She' is used in place of a girl's or woman's name, so it is a pronoun."
+  },
+  {
+   "subject": "c3_eng",
+   "chapter": 1,
+   "stem": "'Karim is my friend. ___ lives in Dhaka.' Fill in the gap.",
+   "options": [
+    "She",
+    "He",
+    "They",
+    "It"
+   ],
+   "correct": 1,
+   "explanation": "Karim is a boy, so we use 'He'."
+  },
+  {
+   "subject": "c3_eng",
+   "chapter": 2,
+   "stem": "Which word is a verb?",
+   "options": [
+    "Happy",
+    "Green",
+    "Read",
+    "Pencil"
+   ],
+   "correct": 2,
+   "explanation": "'Read' is an action, so it is a verb."
+  },
+  {
+   "subject": "c3_eng",
+   "chapter": 2,
+   "stem": "She ___ to school every day.",
+   "options": [
+    "go",
+    "going",
+    "gone",
+    "goes"
+   ],
+   "correct": 3,
+   "explanation": "With he, she or it in the present tense we add -es: she goes."
+  },
+  {
+   "subject": "c3_eng",
+   "chapter": 3,
+   "stem": "What is the opposite of 'hot'?",
+   "options": [
+    "cold",
+    "warm",
+    "wet",
+    "big"
+   ],
+   "correct": 0,
+   "explanation": "The opposite of hot is cold."
+  },
+  {
+   "subject": "c3_eng",
+   "chapter": 3,
+   "stem": "What is the opposite of 'up'?",
+   "options": [
+    "on",
+    "down",
+    "in",
+    "over"
+   ],
+   "correct": 1,
+   "explanation": "The opposite of up is down."
+  },
+  {
+   "subject": "c3_eng",
+   "chapter": 4,
+   "stem": "Which sentence is correct?",
+   "options": [
+    "I has a pen.",
+    "I haves a pen.",
+    "I have a pen.",
+    "I having a pen."
+   ],
+   "correct": 2,
+   "explanation": "With 'I' we use 'have': I have a pen."
+  },
+  {
+   "subject": "c3_eng",
+   "chapter": 4,
+   "stem": "Choose the right word: 'This is ___ apple.'",
+   "options": [
+    "a",
+    "many",
+    "two",
+    "an"
+   ],
+   "correct": 3,
+   "explanation": "We use 'an' before a vowel sound: an apple."
+  },
+  {
+   "subject": "c3_math",
+   "chapter": 0,
+   "stem": "৪৫৬ সংখ্যায় ৫-এর স্থানীয় মান কত?",
+   "options": [
+    "৫",
+    "৫০",
+    "৫০০",
+    "৫৬"
+   ],
+   "correct": 1,
+   "explanation": "৫ আছে দশকের ঘরে, তাই এর স্থানীয় মান ৫০।"
+  },
+  {
+   "subject": "c3_math",
+   "chapter": 0,
+   "stem": "সবচেয়ে ছোট তিন অঙ্কের সংখ্যা কোনটি?",
+   "options": [
+    "৯৯",
+    "১০১",
+    "১০০",
+    "১১১"
+   ],
+   "correct": 2,
+   "explanation": "৯৯ দুই অঙ্কের; তিন অঙ্কের সবচেয়ে ছোট সংখ্যা ১০০।"
+  },
+  {
+   "subject": "c3_math",
+   "chapter": 1,
+   "stem": "২৪৫ + ১৩২ = কত?",
+   "options": [
+    "৩৬৭",
+    "৩৭৮",
+    "৪৭৭",
+    "৩৭৭"
+   ],
+   "correct": 3,
+   "explanation": "২৪৫ + ১৩২ = ৩৭৭।"
+  },
+  {
+   "subject": "c3_math",
+   "chapter": 1,
+   "stem": "৫০০ − ১২৫ = কত?",
+   "options": [
+    "৩৭৫",
+    "৩৮৫",
+    "৪২৫",
+    "৩৬৫"
+   ],
+   "correct": 0,
+   "explanation": "৫০০ − ১২৫ = ৩৭৫।"
+  },
+  {
+   "subject": "c3_math",
+   "chapter": 2,
+   "stem": "৭ × ৮ = কত?",
+   "options": [
+    "৫৪",
+    "৫৬",
+    "৬৪",
+    "৪৮"
+   ],
+   "correct": 1,
+   "explanation": "নামতা অনুযায়ী ৭ × ৮ = ৫৬।"
+  },
+  {
+   "subject": "c3_math",
+   "chapter": 2,
+   "stem": "একটি বাক্সে ৬টি কলম থাকলে ৫টি বাক্সে কয়টি কলম?",
+   "options": [
+    "১১টি",
+    "২৫টি",
+    "৩০টি",
+    "৩৬টি"
+   ],
+   "correct": 2,
+   "explanation": "৬ × ৫ = ৩০টি কলম।"
+  },
+  {
+   "subject": "c3_math",
+   "chapter": 3,
+   "stem": "২৪ ÷ ৬ = কত?",
+   "options": [
+    "৩",
+    "৬",
+    "১৮",
+    "৪"
+   ],
+   "correct": 3,
+   "explanation": "৬ × ৪ = ২৪, তাই ২৪ ÷ ৬ = ৪।"
+  },
+  {
+   "subject": "c3_math",
+   "chapter": 3,
+   "stem": "১৫টি চকলেট ৩ জনের মধ্যে সমান ভাগ করলে প্রত্যেকে কয়টি পাবে?",
+   "options": [
+    "৫টি",
+    "৩টি",
+    "৪টি",
+    "১২টি"
+   ],
+   "correct": 0,
+   "explanation": "১৫ ÷ ৩ = ৫টি।"
+  },
+  {
+   "subject": "c3_math",
+   "chapter": 4,
+   "stem": "একটি রুটির অর্ধেককে ভগ্নাংশে কীভাবে লেখা হয়?",
+   "options": [
+    "১/৩",
+    "১/২",
+    "২/১",
+    "১/৪"
+   ],
+   "correct": 1,
+   "explanation": "দুই সমান ভাগের এক ভাগ = ১/২।"
+  },
+  {
+   "subject": "c3_math",
+   "chapter": 4,
+   "stem": "১ মিটার = কত সেন্টিমিটার?",
+   "options": [
+    "১০",
+    "১০০০",
+    "১০০",
+    "৫০"
+   ],
+   "correct": 2,
+   "explanation": "১ মিটার = ১০০ সেন্টিমিটার।"
+  },
+  {
+   "subject": "c3_sci",
+   "chapter": 0,
+   "stem": "নিচের কোনটি জীব?",
+   "options": [
+    "গাছ",
+    "পাথর",
+    "মাটি",
+    "পানি"
+   ],
+   "correct": 0,
+   "explanation": "গাছ বৃদ্ধি পায় ও খাদ্য তৈরি করে, তাই এটি জীব।"
+  },
+  {
+   "subject": "c3_sci",
+   "chapter": 0,
+   "stem": "নিচের কোনটি জড় বস্তু?",
+   "options": [
+    "গরু",
+    "বই",
+    "মাছ",
+    "পাখি"
+   ],
+   "correct": 1,
+   "explanation": "বই নিজে বাড়ে না বা খায় না, তাই এটি জড়।"
+  },
+  {
+   "subject": "c3_sci",
+   "chapter": 1,
+   "stem": "উদ্ভিদ কোন অঙ্গের সাহায্যে মাটি থেকে পানি শোষণ করে?",
+   "options": [
+    "পাতা",
+    "ফুল",
+    "মূল",
+    "ফল"
+   ],
+   "correct": 2,
+   "explanation": "মূল মাটি থেকে পানি ও খনিজ লবণ শোষণ করে।"
+  },
+  {
+   "subject": "c3_sci",
+   "chapter": 1,
+   "stem": "নিচের কোন প্রাণী ডিম পাড়ে?",
+   "options": [
+    "গরু",
+    "ছাগল",
+    "বিড়াল",
+    "মুরগি"
+   ],
+   "correct": 3,
+   "explanation": "মুরগি ডিম পাড়ে; গরু, ছাগল ও বিড়াল বাচ্চা জন্ম দেয়।"
+  },
+  {
+   "subject": "c3_sci",
+   "chapter": 2,
+   "stem": "পানি জমে বরফ হলে তা কোন অবস্থায় যায়?",
+   "options": [
+    "তরল",
+    "কঠিন",
+    "বায়বীয়",
+    "কোনোটিই নয়"
+   ],
+   "correct": 1,
+   "explanation": "বরফ পানির কঠিন অবস্থা।"
+  },
+  {
+   "subject": "c3_sci",
+   "chapter": 2,
+   "stem": "শ্বাস নেওয়ার সময় আমরা বাতাস থেকে কোন গ্যাস গ্রহণ করি?",
+   "options": [
+    "কার্বন ডাই-অক্সাইড",
+    "অক্সিজেন",
+    "নাইট্রোজেন",
+    "হাইড্রোজেন"
+   ],
+   "correct": 1,
+   "explanation": "আমরা অক্সিজেন গ্রহণ করি এবং কার্বন ডাই-অক্সাইড ত্যাগ করি।"
+  },
+  {
+   "subject": "c3_sci",
+   "chapter": 3,
+   "stem": "খাওয়ার আগে হাত ধোয়া উচিত কেন?",
+   "options": [
+    "হাত ঠান্ডা রাখতে",
+    "হাত শক্ত করতে",
+    "জীবাণু দূর করতে",
+    "খিদে বাড়াতে"
+   ],
+   "correct": 2,
+   "explanation": "সাবান দিয়ে হাত ধুলে রোগজীবাণু দূর হয়।"
+  },
+  {
+   "subject": "c3_sci",
+   "chapter": 3,
+   "stem": "আমরা কোন অঙ্গের সাহায্যে দেখি?",
+   "options": [
+    "কান",
+    "নাক",
+    "জিহ্বা",
+    "চোখ"
+   ],
+   "correct": 3,
+   "explanation": "চোখ দেখার ইন্দ্রিয়।"
+  },
+  {
+   "subject": "c3_sci",
+   "chapter": 4,
+   "stem": "নিচের কোনটি আলোর প্রাকৃতিক উৎস?",
+   "options": [
+    "সূর্য",
+    "মোমবাতি",
+    "বৈদ্যুতিক বাতি",
+    "টর্চ"
+   ],
+   "correct": 0,
+   "explanation": "সূর্য প্রাকৃতিক উৎস; বাকিগুলো মানুষের তৈরি।"
+  },
+  {
+   "subject": "c3_sci",
+   "chapter": 4,
+   "stem": "নিচের কোনটি তরল পদার্থ?",
+   "options": [
+    "লোহা",
+    "দুধ",
+    "কাঠ",
+    "বাতাস"
+   ],
+   "correct": 1,
+   "explanation": "দুধ তরল; লোহা ও কাঠ কঠিন, বাতাস বায়বীয়।"
+  },
+  {
+   "subject": "c3_bgs",
+   "chapter": 0,
+   "stem": "আমাদের সবচেয়ে কাছের সামাজিক প্রতিষ্ঠান কোনটি?",
+   "options": [
+    "পরিবার",
+    "বাজার",
+    "হাসপাতাল",
+    "থানা"
+   ],
+   "correct": 0,
+   "explanation": "পরিবারেই আমরা প্রথম বড় হই ও শিখি।"
+  },
+  {
+   "subject": "c3_bgs",
+   "chapter": 0,
+   "stem": "সাধারণত বিদ্যালয়ের প্রধান কে?",
+   "options": [
+    "দারোয়ান",
+    "প্রধান শিক্ষক",
+    "শ্রেণি ক্যাপ্টেন",
+    "অভিভাবক"
+   ],
+   "correct": 1,
+   "explanation": "প্রধান শিক্ষক বিদ্যালয় পরিচালনা করেন।"
+  },
+  {
+   "subject": "c3_bgs",
+   "chapter": 1,
+   "stem": "বাংলাদেশের রাজধানীর নাম কী?",
+   "options": [
+    "চট্টগ্রাম",
+    "খুলনা",
+    "ঢাকা",
+    "রাজশাহী"
+   ],
+   "correct": 2,
+   "explanation": "বাংলাদেশের রাজধানী ঢাকা।"
+  },
+  {
+   "subject": "c3_bgs",
+   "chapter": 1,
+   "stem": "বাংলাদেশে মোট কয়টি বিভাগ আছে?",
+   "options": [
+    "৬টি",
+    "৭টি",
+    "৬৪টি",
+    "৮টি"
+   ],
+   "correct": 3,
+   "explanation": "বাংলাদেশে ৮টি বিভাগ ও ৬৪টি জেলা আছে।"
+  },
+  {
+   "subject": "c3_bgs",
+   "chapter": 2,
+   "stem": "বাংলাদেশের জাতীয় ফুলের নাম কী?",
+   "options": [
+    "শাপলা",
+    "গোলাপ",
+    "জবা",
+    "রজনীগন্ধা"
+   ],
+   "correct": 0,
+   "explanation": "শাপলা বাংলাদেশের জাতীয় ফুল।"
+  },
+  {
+   "subject": "c3_bgs",
+   "chapter": 2,
+   "stem": "বাংলাদেশের জাতীয় ফল কোনটি?",
+   "options": [
+    "আম",
+    "কাঁঠাল",
+    "লিচু",
+    "কলা"
+   ],
+   "correct": 1,
+   "explanation": "কাঁঠাল বাংলাদেশের জাতীয় ফল।"
+  },
+  {
+   "subject": "c3_bgs",
+   "chapter": 3,
+   "stem": "বাংলাদেশের বিজয় দিবস কবে?",
+   "options": [
+    "২১শে ফেব্রুয়ারি",
+    "২৬শে মার্চ",
+    "১৬ই ডিসেম্বর",
+    "১৪ই এপ্রিল"
+   ],
+   "correct": 2,
+   "explanation": "১৯৭১ সালের ১৬ই ডিসেম্বর বাংলাদেশ বিজয় অর্জন করে।"
+  },
+  {
+   "subject": "c3_bgs",
+   "chapter": 3,
+   "stem": "আন্তর্জাতিক মাতৃভাষা দিবস কবে পালন করা হয়?",
+   "options": [
+    "২৬শে মার্চ",
+    "১৬ই ডিসেম্বর",
+    "১লা বৈশাখ",
+    "২১শে ফেব্রুয়ারি"
+   ],
+   "correct": 3,
+   "explanation": "ভাষাশহীদদের স্মরণে ২১শে ফেব্রুয়ারি আন্তর্জাতিক মাতৃভাষা দিবস।"
+  },
+  {
+   "subject": "c3_bgs",
+   "chapter": 4,
+   "stem": "পৃথিবীতে মোট কয়টি মহাদেশ আছে?",
+   "options": [
+    "৭টি",
+    "৫টি",
+    "৬টি",
+    "৮টি"
+   ],
+   "correct": 0,
+   "explanation": "পৃথিবীতে ৭টি মহাদেশ আছে।"
+  },
+  {
+   "subject": "c3_bgs",
+   "chapter": 4,
+   "stem": "বাংলাদেশ কোন মহাদেশে অবস্থিত?",
+   "options": [
+    "আফ্রিকা",
+    "এশিয়া",
+    "ইউরোপ",
+    "অস্ট্রেলিয়া"
+   ],
+   "correct": 1,
+   "explanation": "বাংলাদেশ দক্ষিণ এশিয়ার একটি দেশ।"
+  },
+  {
+   "subject": "c4_ban",
+   "chapter": 0,
+   "stem": "নিচের কোনটি স্বরধ্বনি?",
+   "options": [
+    "ক",
+    "ম",
+    "অ",
+    "প"
+   ],
+   "correct": 2,
+   "explanation": "অ স্বরধ্বনি; ক, ম, প ব্যঞ্জনধ্বনি।"
+  },
+  {
+   "subject": "c4_ban",
+   "chapter": 0,
+   "stem": "‘ং’ বর্ণটির নাম কী?",
+   "options": [
+    "বিসর্গ",
+    "চন্দ্রবিন্দু",
+    "খণ্ড-ত",
+    "অনুস্বার"
+   ],
+   "correct": 3,
+   "explanation": "‘ং’ হলো অনুস্বার, ‘ঃ’ বিসর্গ, ‘ঁ’ চন্দ্রবিন্দু।"
+  },
+  {
+   "subject": "c4_ban",
+   "chapter": 1,
+   "stem": "‘বাতাস’ শব্দের সমার্থক শব্দ কোনটি?",
+   "options": [
+    "পবন",
+    "জল",
+    "অনল",
+    "ধরা"
+   ],
+   "correct": 0,
+   "explanation": "পবন মানে বাতাস; জল পানি, অনল আগুন, ধরা পৃথিবী।"
+  },
+  {
+   "subject": "c4_ban",
+   "chapter": 1,
+   "stem": "‘আকাশ’ শব্দের সমার্থক শব্দ কোনটি?",
+   "options": [
+    "সাগর",
+    "গগন",
+    "ভূমি",
+    "বন"
+   ],
+   "correct": 1,
+   "explanation": "আকাশের সমার্থক গগন, অম্বর, নভ।"
+  },
+  {
+   "subject": "c4_ban",
+   "chapter": 2,
+   "stem": "‘জয়’ শব্দের বিপরীত শব্দ কোনটি?",
+   "options": [
+    "বিজয়",
+    "সাফল্য",
+    "পরাজয়",
+    "লাভ"
+   ],
+   "correct": 2,
+   "explanation": "জয়ের বিপরীত পরাজয়।"
+  },
+  {
+   "subject": "c4_ban",
+   "chapter": 2,
+   "stem": "‘সত্য’ শব্দের বিপরীত শব্দ কোনটি?",
+   "options": [
+    "সঠিক",
+    "সৎ",
+    "ন্যায়",
+    "মিথ্যা"
+   ],
+   "correct": 3,
+   "explanation": "সত্যের বিপরীত মিথ্যা।"
+  },
+  {
+   "subject": "c4_ban",
+   "chapter": 3,
+   "stem": "একই ধরনের কয়েকটি শব্দ পাশাপাশি বসলে মাঝে কোন চিহ্ন বসে?",
+   "options": [
+    "কমা",
+    "দাঁড়ি",
+    "প্রশ্নবোধক চিহ্ন",
+    "বিস্ময়সূচক চিহ্ন"
+   ],
+   "correct": 0,
+   "explanation": "যেমন: আম, জাম, কাঁঠাল পাকে গ্রীষ্মকালে।"
+  },
+  {
+   "subject": "c4_ban",
+   "chapter": 3,
+   "stem": "‘তুমি কেমন আছ’ — বাক্যটির শেষে কোন চিহ্ন বসবে?",
+   "options": [
+    "।",
+    "?",
+    "!",
+    ","
+   ],
+   "correct": 1,
+   "explanation": "এটি প্রশ্নবাচক বাক্য, তাই শেষে ‘?’ বসবে।"
+  },
+  {
+   "subject": "c4_ban",
+   "chapter": 4,
+   "stem": "‘বিদ্রোহী কবি’ নামে কে পরিচিত?",
+   "options": [
+    "রবীন্দ্রনাথ ঠাকুর",
+    "জসীমউদ্‌দীন",
+    "কাজী নজরুল ইসলাম",
+    "সুকুমার রায়"
+   ],
+   "correct": 2,
+   "explanation": "কাজী নজরুল ইসলাম বিদ্রোহী কবি ও বাংলাদেশের জাতীয় কবি।"
+  },
+  {
+   "subject": "c4_ban",
+   "chapter": 4,
+   "stem": "‘পল্লিকবি’ নামে পরিচিত কে?",
+   "options": [
+    "জীবনানন্দ দাশ",
+    "শামসুর রাহমান",
+    "সুকান্ত ভট্টাচার্য",
+    "জসীমউদ্‌দীন"
+   ],
+   "correct": 3,
+   "explanation": "গ্রামবাংলার জীবন নিয়ে লেখার জন্য জসীমউদ্‌দীনকে পল্লিকবি বলা হয়।"
+  },
+  {
+   "subject": "c4_eng",
+   "chapter": 0,
+   "stem": "Which word is a proper noun?",
+   "options": [
+    "city",
+    "Dhaka",
+    "river",
+    "boy"
+   ],
+   "correct": 1,
+   "explanation": "Dhaka is the name of a particular city, so it is a proper noun."
+  },
+  {
+   "subject": "c4_eng",
+   "chapter": 0,
+   "stem": "What is the plural of 'child'?",
+   "options": [
+    "childs",
+    "childes",
+    "children",
+    "childrens"
+   ],
+   "correct": 2,
+   "explanation": "'Child' has an irregular plural: children."
+  },
+  {
+   "subject": "c4_eng",
+   "chapter": 1,
+   "stem": "Rina and I ___ good friends.",
+   "options": [
+    "is",
+    "am",
+    "be",
+    "are"
+   ],
+   "correct": 3,
+   "explanation": "Two people (Rina and I) take 'are'."
+  },
+  {
+   "subject": "c4_eng",
+   "chapter": 1,
+   "stem": "Which pronoun can replace 'the book'?",
+   "options": [
+    "it",
+    "he",
+    "she",
+    "they"
+   ],
+   "correct": 0,
+   "explanation": "We use 'it' for one thing."
+  },
+  {
+   "subject": "c4_eng",
+   "chapter": 2,
+   "stem": "Which word is an adjective in 'The red ball is mine'?",
+   "options": [
+    "The",
+    "red",
+    "ball",
+    "mine"
+   ],
+   "correct": 1,
+   "explanation": "'Red' describes the ball, so it is an adjective."
+  },
+  {
+   "subject": "c4_eng",
+   "chapter": 2,
+   "stem": "The comparative form of 'tall' is ___.",
+   "options": [
+    "tallest",
+    "more tall",
+    "taller",
+    "tallier"
+   ],
+   "correct": 2,
+   "explanation": "tall → taller → tallest."
+  },
+  {
+   "subject": "c4_eng",
+   "chapter": 3,
+   "stem": "The cat is ___ the table. (It is below the table.)",
+   "options": [
+    "on",
+    "over",
+    "in",
+    "under"
+   ],
+   "correct": 3,
+   "explanation": "'Under' means below something."
+  },
+  {
+   "subject": "c4_eng",
+   "chapter": 3,
+   "stem": "I was born ___ 2016.",
+   "options": [
+    "in",
+    "on",
+    "at",
+    "by"
+   ],
+   "correct": 0,
+   "explanation": "We use 'in' with years: in 2016."
+  },
+  {
+   "subject": "c4_eng",
+   "chapter": 4,
+   "stem": "Which mark should end this sentence: 'Where do you live'",
+   "options": [
+    "Full stop (.)",
+    "Question mark (?)",
+    "Comma (,)",
+    "Exclamation mark (!)"
+   ],
+   "correct": 1,
+   "explanation": "It asks something, so it ends with a question mark: Where do you live?"
+  },
+  {
+   "subject": "c4_eng",
+   "chapter": 4,
+   "stem": "Which mark comes at the end of a statement?",
+   "options": [
+    "Question mark (?)",
+    "Comma (,)",
+    "Full stop (.)",
+    "Hyphen (-)"
+   ],
+   "correct": 2,
+   "explanation": "A statement ends with a full stop."
+  },
+  {
+   "subject": "c4_math",
+   "chapter": 0,
+   "stem": "৫২৩৮ সংখ্যায় ২-এর স্থানীয় মান কত?",
+   "options": [
+    "২",
+    "২০",
+    "২০০০",
+    "২০০"
+   ],
+   "correct": 3,
+   "explanation": "২ আছে শতকের ঘরে, তাই এর স্থানীয় মান ২০০।"
+  },
+  {
+   "subject": "c4_math",
+   "chapter": 0,
+   "stem": "সবচেয়ে বড় চার অঙ্কের সংখ্যা কোনটি?",
+   "options": [
+    "৯৯৯৯",
+    "৯০০০",
+    "৯৯৯০",
+    "১০০০০"
+   ],
+   "correct": 0,
+   "explanation": "চার অঙ্কের সবচেয়ে বড় সংখ্যা ৯৯৯৯।"
+  },
+  {
+   "subject": "c4_math",
+   "chapter": 1,
+   "stem": "১২৫ × ৪ = কত?",
+   "options": [
+    "৪০০",
+    "৫০০",
+    "৬০০",
+    "৪৫০"
+   ],
+   "correct": 1,
+   "explanation": "১২৫ × ৪ = ৫০০।"
+  },
+  {
+   "subject": "c4_math",
+   "chapter": 1,
+   "stem": "৭২ ÷ ৮ = কত?",
+   "options": [
+    "৮",
+    "৭",
+    "৯",
+    "১২"
+   ],
+   "correct": 2,
+   "explanation": "৮ × ৯ = ৭২, তাই ৭২ ÷ ৮ = ৯।"
+  },
+  {
+   "subject": "c4_math",
+   "chapter": 2,
+   "stem": "নিচের কোনটি ৬-এর গুণিতক?",
+   "options": [
+    "১৬",
+    "২০",
+    "২৬",
+    "২৪"
+   ],
+   "correct": 3,
+   "explanation": "৬ × ৪ = ২৪, তাই ২৪ হলো ৬-এর গুণিতক।"
+  },
+  {
+   "subject": "c4_math",
+   "chapter": 2,
+   "stem": "১২-এর গুণনীয়ক কয়টি?",
+   "options": [
+    "৬টি",
+    "৪টি",
+    "৫টি",
+    "১২টি"
+   ],
+   "correct": 0,
+   "explanation": "১২-এর গুণনীয়ক: ১, ২, ৩, ৪, ৬, ১২ — মোট ৬টি।"
+  },
+  {
+   "subject": "c4_math",
+   "chapter": 3,
+   "stem": "১/২ ও ২/৪ ভগ্নাংশ দুটির মধ্যে সম্পর্ক কী?",
+   "options": [
+    "১/২ বড়",
+    "সমান",
+    "২/৪ বড়",
+    "তুলনা করা যায় না"
+   ],
+   "correct": 1,
+   "explanation": "২/৪ কে লঘিষ্ঠ আকারে নিলে ১/২ হয়, তাই দুটি সমান।"
+  },
+  {
+   "subject": "c4_math",
+   "chapter": 3,
+   "stem": "৩/৭ + ২/৭ = কত?",
+   "options": [
+    "৫/১৪",
+    "১/৭",
+    "৫/৭",
+    "৬/৭"
+   ],
+   "correct": 2,
+   "explanation": "হর একই হলে লব যোগ হয়: (৩ + ২)/৭ = ৫/৭।"
+  },
+  {
+   "subject": "c4_math",
+   "chapter": 4,
+   "stem": "১ কিলোগ্রাম = কত গ্রাম?",
+   "options": [
+    "১০",
+    "১০০",
+    "১০০০০",
+    "১০০০"
+   ],
+   "correct": 3,
+   "explanation": "১ কিলোগ্রাম = ১০০০ গ্রাম।"
+  },
+  {
+   "subject": "c4_math",
+   "chapter": 4,
+   "stem": "একটি আয়তক্ষেত্রের দৈর্ঘ্য ৬ সেমি ও প্রস্থ ৪ সেমি হলে পরিসীমা কত?",
+   "options": [
+    "২০ সেমি",
+    "১০ সেমি",
+    "২৪ সেমি",
+    "১২ সেমি"
+   ],
+   "correct": 0,
+   "explanation": "পরিসীমা = ২ × (৬ + ৪) = ২০ সেমি।"
+  },
+  {
+   "subject": "c4_sci",
+   "chapter": 0,
+   "stem": "উদ্ভিদ ও প্রাণী যে পরিবেশে একসঙ্গে বাস করে, তার জড় উপাদান কোনটি?",
+   "options": [
+    "ঘাস",
+    "মাটি",
+    "ব্যাঙ",
+    "মাছ"
+   ],
+   "correct": 1,
+   "explanation": "মাটি, পানি, বাতাস জড় উপাদান; ঘাস, ব্যাঙ, মাছ জীব।"
+  },
+  {
+   "subject": "c4_sci",
+   "chapter": 0,
+   "stem": "নিচের কোনটি পরিবেশ দূষণের কারণ?",
+   "options": [
+    "গাছ লাগানো",
+    "পুকুর পরিষ্কার রাখা",
+    "যেখানে-সেখানে ময়লা ফেলা",
+    "ডাস্টবিন ব্যবহার করা"
+   ],
+   "correct": 2,
+   "explanation": "যেখানে-সেখানে ময়লা ফেললে মাটি, পানি ও বায়ু দূষিত হয়।"
+  },
+  {
+   "subject": "c4_sci",
+   "chapter": 1,
+   "stem": "উদ্ভিদ নিজের খাদ্য তৈরি করে কোন অঙ্গে?",
+   "options": [
+    "মূল",
+    "কাণ্ড",
+    "ফুল",
+    "পাতা"
+   ],
+   "correct": 3,
+   "explanation": "পাতা সূর্যের আলো ব্যবহার করে খাদ্য তৈরি করে (সালোকসংশ্লেষণ)।"
+  },
+  {
+   "subject": "c4_sci",
+   "chapter": 1,
+   "stem": "উদ্ভিদ খাদ্য তৈরির সময় বাতাসে কোন গ্যাস ছাড়ে?",
+   "options": [
+    "অক্সিজেন",
+    "কার্বন ডাই-অক্সাইড",
+    "নাইট্রোজেন",
+    "হিলিয়াম"
+   ],
+   "correct": 0,
+   "explanation": "সালোকসংশ্লেষণে উদ্ভিদ কার্বন ডাই-অক্সাইড নেয় ও অক্সিজেন ছাড়ে।"
+  },
+  {
+   "subject": "c4_sci",
+   "chapter": 2,
+   "stem": "নিচের কোন প্রাণীর মেরুদণ্ড নেই?",
+   "options": [
+    "মাছ",
+    "কেঁচো",
+    "ব্যাঙ",
+    "পাখি"
+   ],
+   "correct": 1,
+   "explanation": "কেঁচো অমেরুদণ্ডী প্রাণী।"
+  },
+  {
+   "subject": "c4_sci",
+   "chapter": 2,
+   "stem": "নিচের কোনটি তৃণভোজী প্রাণী?",
+   "options": [
+    "বাঘ",
+    "সিংহ",
+    "গরু",
+    "শিয়াল"
+   ],
+   "correct": 2,
+   "explanation": "গরু ঘাস ও লতাপাতা খায়, তাই এটি তৃণভোজী।"
+  },
+  {
+   "subject": "c4_sci",
+   "chapter": 3,
+   "stem": "পানিকে তাপ দিলে তা কোন অবস্থায় পরিণত হয়?",
+   "options": [
+    "বরফ",
+    "লবণ",
+    "মাটি",
+    "জলীয় বাষ্প"
+   ],
+   "correct": 3,
+   "explanation": "তাপে পানি বাষ্পীভূত হয়ে জলীয় বাষ্প হয়।"
+  },
+  {
+   "subject": "c4_sci",
+   "chapter": 3,
+   "stem": "নিচের কোনটি চুম্বক আকর্ষণ করে?",
+   "options": [
+    "লোহার পেরেক",
+    "কাঠ",
+    "প্লাস্টিক",
+    "কাগজ"
+   ],
+   "correct": 0,
+   "explanation": "চুম্বক লোহা, নিকেল ও কোবাল্টকে আকর্ষণ করে।"
+  },
+  {
+   "subject": "c4_sci",
+   "chapter": 4,
+   "stem": "শরীরের বৃদ্ধি ও ক্ষয়পূরণে কোন খাদ্য উপাদান প্রয়োজন?",
+   "options": [
+    "শর্করা",
+    "আমিষ",
+    "পানি",
+    "চর্বি"
+   ],
+   "correct": 1,
+   "explanation": "আমিষ (প্রোটিন) দেহের বৃদ্ধি ও ক্ষয়পূরণ করে।"
+  },
+  {
+   "subject": "c4_sci",
+   "chapter": 4,
+   "stem": "ভিটামিন ‘এ’-এর অভাবে কোন রোগ হয়?",
+   "options": [
+    "স্কার্ভি",
+    "রিকেটস",
+    "রাতকানা",
+    "গলগণ্ড"
+   ],
+   "correct": 2,
+   "explanation": "ভিটামিন ‘এ’-এর অভাবে রাতকানা রোগ হয়।"
+  },
+  {
+   "subject": "c4_bgs",
+   "chapter": 0,
+   "stem": "বাংলাদেশের দীর্ঘতম সমুদ্রসৈকত কোনটি?",
+   "options": [
+    "কুয়াকাটা",
+    "কক্সবাজার",
+    "পতেঙ্গা",
+    "ইনানী"
+   ],
+   "correct": 1,
+   "explanation": "কক্সবাজার সমুদ্রসৈকত বাংলাদেশের দীর্ঘতম সমুদ্রসৈকত।"
+  },
+  {
+   "subject": "c4_bgs",
+   "chapter": 0,
+   "stem": "বাংলাদেশের দক্ষিণে কী অবস্থিত?",
+   "options": [
+    "হিমালয় পর্বত",
+    "আরব সাগর",
+    "বঙ্গোপসাগর",
+    "ভারত মহাসাগরের দ্বীপ"
+   ],
+   "correct": 2,
+   "explanation": "বাংলাদেশের দক্ষিণে বঙ্গোপসাগর।"
+  },
+  {
+   "subject": "c4_bgs",
+   "chapter": 1,
+   "stem": "বাংলাদেশের মুক্তিযুদ্ধ কোন সালে হয়?",
+   "options": [
+    "১৯৪৭",
+    "১৯৫২",
+    "১৯৭৫",
+    "১৯৭১"
+   ],
+   "correct": 3,
+   "explanation": "১৯৭১ সালে নয় মাস মুক্তিযুদ্ধের পর বাংলাদেশ স্বাধীন হয়।"
+  },
+  {
+   "subject": "c4_bgs",
+   "chapter": 1,
+   "stem": "মুক্তিযুদ্ধ কত মাস ধরে চলেছিল?",
+   "options": [
+    "নয় মাস",
+    "ছয় মাস",
+    "বারো মাস",
+    "তিন মাস"
+   ],
+   "correct": 0,
+   "explanation": "মার্চ থেকে ডিসেম্বর ১৯৭১, মোট নয় মাস।"
+  },
+  {
+   "subject": "c4_bgs",
+   "chapter": 2,
+   "stem": "বাংলাদেশের স্বাধীনতা দিবস কবে?",
+   "options": [
+    "১৬ই ডিসেম্বর",
+    "২৬শে মার্চ",
+    "২১শে ফেব্রুয়ারি",
+    "১৪ই এপ্রিল"
+   ],
+   "correct": 1,
+   "explanation": "২৬শে মার্চ বাংলাদেশের স্বাধীনতা ও জাতীয় দিবস।"
+  },
+  {
+   "subject": "c4_bgs",
+   "chapter": 2,
+   "stem": "বাংলাদেশের জাতীয় পশু কোনটি?",
+   "options": [
+    "হাতি",
+    "হরিণ",
+    "রয়েল বেঙ্গল টাইগার",
+    "সিংহ"
+   ],
+   "correct": 2,
+   "explanation": "রয়েল বেঙ্গল টাইগার বাংলাদেশের জাতীয় পশু।"
+  },
+  {
+   "subject": "c4_bgs",
+   "chapter": 3,
+   "stem": "রাস্তা পার হওয়ার নিরাপদ স্থান কোনটি?",
+   "options": [
+    "রাস্তার মোড়ের মাঝখান",
+    "চলন্ত গাড়ির সামনে",
+    "ফুটপাতের কিনারা",
+    "জেব্রা ক্রসিং"
+   ],
+   "correct": 3,
+   "explanation": "জেব্রা ক্রসিং বা ফুটওভারব্রিজ দিয়ে রাস্তা পার হতে হয়।"
+  },
+  {
+   "subject": "c4_bgs",
+   "chapter": 3,
+   "stem": "ইউনিয়ন পরিষদের প্রধানকে কী বলা হয়?",
+   "options": [
+    "চেয়ারম্যান",
+    "মেয়র",
+    "জেলা প্রশাসক",
+    "সংসদ সদস্য"
+   ],
+   "correct": 0,
+   "explanation": "ইউনিয়ন পরিষদ পরিচালনা করেন নির্বাচিত চেয়ারম্যান।"
+  },
+  {
+   "subject": "c4_bgs",
+   "chapter": 4,
+   "stem": "পৃথিবীর সবচেয়ে বড় মহাদেশ কোনটি?",
+   "options": [
+    "আফ্রিকা",
+    "এশিয়া",
+    "ইউরোপ",
+    "উত্তর আমেরিকা"
+   ],
+   "correct": 1,
+   "explanation": "আয়তন ও জনসংখ্যা দুই দিক থেকেই এশিয়া সবচেয়ে বড় মহাদেশ।"
+  },
+  {
+   "subject": "c4_bgs",
+   "chapter": 4,
+   "stem": "পৃথিবীর সবচেয়ে বড় মহাসাগর কোনটি?",
+   "options": [
+    "আটলান্টিক মহাসাগর",
+    "ভারত মহাসাগর",
+    "প্রশান্ত মহাসাগর",
+    "উত্তর মহাসাগর"
+   ],
+   "correct": 2,
+   "explanation": "প্রশান্ত মহাসাগর পৃথিবীর বৃহত্তম মহাসাগর।"
+  },
+  {
+   "subject": "c5_ban",
+   "chapter": 0,
+   "stem": "বাংলা বর্ণমালায় মাত্রাহীন বর্ণ কয়টি?",
+   "options": [
+    "৮টি",
+    "১০টি",
+    "৩২টি",
+    "১১টি"
+   ],
+   "correct": 1,
+   "explanation": "এ, ঐ, ও, ঔ, ঙ, ঞ, ৎ, ং, ঃ, ঁ — এই ১০টি বর্ণে মাত্রা নেই।"
+  },
+  {
+   "subject": "c5_ban",
+   "chapter": 0,
+   "stem": "নিচের কোনটি মাত্রাহীন বর্ণ?",
+   "options": [
+    "ক",
+    "ম",
+    "এ",
+    "ত"
+   ],
+   "correct": 2,
+   "explanation": "‘এ’ বর্ণে মাত্রা নেই।"
+  },
+  {
+   "subject": "c5_ban",
+   "chapter": 1,
+   "stem": "‘চাঁদ’ শব্দের সমার্থক শব্দ কোনটি?",
+   "options": [
+    "রবি",
+    "তপন",
+    "ভানু",
+    "শশী"
+   ],
+   "correct": 3,
+   "explanation": "শশী মানে চাঁদ; রবি, তপন, ভানু মানে সূর্য।"
+  },
+  {
+   "subject": "c5_ban",
+   "chapter": 1,
+   "stem": "‘পৃথিবী’ শব্দের সমার্থক শব্দ কোনটি?",
+   "options": [
+    "ধরণী",
+    "অম্বর",
+    "সলিল",
+    "অনিল"
+   ],
+   "correct": 0,
+   "explanation": "ধরণী মানে পৃথিবী; অম্বর আকাশ, সলিল পানি, অনিল বাতাস।"
+  },
+  {
+   "subject": "c5_ban",
+   "chapter": 2,
+   "stem": "‘উন্নতি’ শব্দের বিপরীত শব্দ কোনটি?",
+   "options": [
+    "প্রগতি",
+    "অবনতি",
+    "বৃদ্ধি",
+    "উত্থান"
+   ],
+   "correct": 1,
+   "explanation": "উন্নতির বিপরীত অবনতি।"
+  },
+  {
+   "subject": "c5_ban",
+   "chapter": 2,
+   "stem": "‘প্রাচীন’ শব্দের বিপরীত শব্দ কোনটি?",
+   "options": [
+    "পুরাতন",
+    "আধুনিক যুগ",
+    "নবীন",
+    "অতীত"
+   ],
+   "correct": 2,
+   "explanation": "প্রাচীনের বিপরীত নবীন বা নতুন।"
+  },
+  {
+   "subject": "c5_ban",
+   "chapter": 3,
+   "stem": "যে বাক্যে মনের আবেগ প্রকাশ পায় তাকে কী বলে?",
+   "options": [
+    "প্রশ্নবাচক বাক্য",
+    "আদেশসূচক বাক্য",
+    "নির্দেশক বাক্য",
+    "বিস্ময়সূচক বাক্য"
+   ],
+   "correct": 3,
+   "explanation": "যেমন: ‘কী সুন্দর দৃশ্য!’ — এটি বিস্ময়সূচক বাক্য।"
+  },
+  {
+   "subject": "c5_ban",
+   "chapter": 3,
+   "stem": "‘বাড়ি যাও।’ — এটি কোন ধরনের বাক্য?",
+   "options": [
+    "আদেশসূচক",
+    "প্রশ্নবাচক",
+    "বিস্ময়সূচক",
+    "ইচ্ছাসূচক"
+   ],
+   "correct": 0,
+   "explanation": "আদেশ বা অনুরোধ বোঝায় বলে এটি আদেশসূচক বাক্য।"
+  },
+  {
+   "subject": "c5_ban",
+   "chapter": 4,
+   "stem": "বাংলাদেশের জাতীয় সংগীত ‘আমার সোনার বাংলা’ কে লিখেছেন?",
+   "options": [
+    "কাজী নজরুল ইসলাম",
+    "রবীন্দ্রনাথ ঠাকুর",
+    "জসীমউদ্‌দীন",
+    "দ্বিজেন্দ্রলাল রায়"
+   ],
+   "correct": 1,
+   "explanation": "জাতীয় সংগীতটি রবীন্দ্রনাথ ঠাকুরের লেখা।"
+  },
+  {
+   "subject": "c5_ban",
+   "chapter": 4,
+   "stem": "রবীন্দ্রনাথ ঠাকুর কোন গ্রন্থের জন্য নোবেল পুরস্কার পান?",
+   "options": [
+    "সোনার তরী",
+    "চিত্রা",
+    "গীতাঞ্জলি",
+    "বলাকা"
+   ],
+   "correct": 2,
+   "explanation": "১৯১৩ সালে ‘গীতাঞ্জলি’র (ইংরেজি অনুবাদ) জন্য তিনি নোবেল পান।"
+  },
+  {
+   "subject": "c5_eng",
+   "chapter": 0,
+   "stem": "Which of these is a collective noun?",
+   "options": [
+    "bird",
+    "flock",
+    "fly",
+    "sky"
+   ],
+   "correct": 1,
+   "explanation": "A 'flock' names a group, as in a flock of birds."
+  },
+  {
+   "subject": "c5_eng",
+   "chapter": 0,
+   "stem": "What is the plural of 'leaf'?",
+   "options": [
+    "leafs",
+    "leafes",
+    "leaves",
+    "leave"
+   ],
+   "correct": 2,
+   "explanation": "Many nouns ending in -f change to -ves: leaf → leaves."
+  },
+  {
+   "subject": "c5_eng",
+   "chapter": 1,
+   "stem": "Yesterday I ___ to the market.",
+   "options": [
+    "go",
+    "goes",
+    "going",
+    "went"
+   ],
+   "correct": 3,
+   "explanation": "'Yesterday' shows the past, and the past of 'go' is 'went'."
+  },
+  {
+   "subject": "c5_eng",
+   "chapter": 1,
+   "stem": "She is ___ a letter now.",
+   "options": [
+    "writing",
+    "write",
+    "writes",
+    "wrote"
+   ],
+   "correct": 0,
+   "explanation": "'Now' needs the present continuous: is writing."
+  },
+  {
+   "subject": "c5_eng",
+   "chapter": 2,
+   "stem": "The superlative form of 'good' is ___.",
+   "options": [
+    "gooder",
+    "best",
+    "better",
+    "most good"
+   ],
+   "correct": 1,
+   "explanation": "good → better → best."
+  },
+  {
+   "subject": "c5_eng",
+   "chapter": 2,
+   "stem": "Which word is an adjective?",
+   "options": [
+    "quickly",
+    "run",
+    "beautiful",
+    "they"
+   ],
+   "correct": 2,
+   "explanation": "'Beautiful' describes a noun, so it is an adjective."
+  },
+  {
+   "subject": "c5_eng",
+   "chapter": 3,
+   "stem": "He is ___ honest man.",
+   "options": [
+    "a",
+    "the",
+    "no article",
+    "an"
+   ],
+   "correct": 3,
+   "explanation": "'Honest' begins with a vowel sound (the h is silent), so we use 'an'."
+  },
+  {
+   "subject": "c5_eng",
+   "chapter": 3,
+   "stem": "We go to school ___ foot.",
+   "options": [
+    "on",
+    "by",
+    "in",
+    "at"
+   ],
+   "correct": 0,
+   "explanation": "We say 'on foot', but 'by bus' or 'by car'."
+  },
+  {
+   "subject": "c5_eng",
+   "chapter": 4,
+   "stem": "Which word is spelt correctly?",
+   "options": [
+    "beautifull",
+    "beautiful",
+    "beutiful",
+    "beatiful"
+   ],
+   "correct": 1,
+   "explanation": "The correct spelling is 'beautiful'."
+  },
+  {
+   "subject": "c5_eng",
+   "chapter": 4,
+   "stem": "Which word means the opposite of 'brave'?",
+   "options": [
+    "bold",
+    "strong",
+    "cowardly",
+    "clever"
+   ],
+   "correct": 2,
+   "explanation": "A brave person is not afraid; a cowardly person is."
+  },
+  {
+   "subject": "c5_math",
+   "chapter": 0,
+   "stem": "৩৪৫ × ২০ = কত?",
+   "options": [
+    "৬৯০",
+    "৬৯০০",
+    "৬৯০০০",
+    "৬৮০০"
+   ],
+   "correct": 1,
+   "explanation": "৩৪৫ × ২ = ৬৯০, তারপর × ১০ = ৬৯০০।"
+  },
+  {
+   "subject": "c5_math",
+   "chapter": 0,
+   "stem": "৯৬০ ÷ ১২ = কত?",
+   "options": [
+    "৭০",
+    "৯০",
+    "৮০",
+    "৮৫"
+   ],
+   "correct": 2,
+   "explanation": "১২ × ৮০ = ৯৬০।"
+  },
+  {
+   "subject": "c5_math",
+   "chapter": 1,
+   "stem": "১২ ও ১৮-এর গসাগু কত?",
+   "options": [
+    "৩",
+    "৯",
+    "৩৬",
+    "৬"
+   ],
+   "correct": 3,
+   "explanation": "দুটি সংখ্যাকে নিঃশেষে ভাগ করে এমন বৃহত্তম সংখ্যা ৬।"
+  },
+  {
+   "subject": "c5_math",
+   "chapter": 1,
+   "stem": "৪ ও ৬-এর লসাগু কত?",
+   "options": [
+    "১২",
+    "২",
+    "২৪",
+    "১০"
+   ],
+   "correct": 0,
+   "explanation": "৪ ও ৬ দিয়ে বিভাজ্য ক্ষুদ্রতম সংখ্যা ১২।"
+  },
+  {
+   "subject": "c5_math",
+   "chapter": 2,
+   "stem": "৩/৪ − ১/৪ = কত?",
+   "options": [
+    "২/৮",
+    "১/২",
+    "১/৪",
+    "৩/১৬"
+   ],
+   "correct": 1,
+   "explanation": "(৩ − ১)/৪ = ২/৪ = ১/২।"
+  },
+  {
+   "subject": "c5_math",
+   "chapter": 2,
+   "stem": "২/৩ ও ৩/৪-এর মধ্যে কোনটি বড়?",
+   "options": [
+    "২/৩",
+    "দুটি সমান",
+    "৩/৪",
+    "বলা যায় না"
+   ],
+   "correct": 2,
+   "explanation": "২/৩ = ৮/১২ এবং ৩/৪ = ৯/১২, তাই ৩/৪ বড়।"
+  },
+  {
+   "subject": "c5_math",
+   "chapter": 3,
+   "stem": "০.৫ কে সাধারণ ভগ্নাংশে লিখলে কী হয়?",
+   "options": [
+    "১/৫",
+    "৫/১",
+    "১/৫০",
+    "১/২"
+   ],
+   "correct": 3,
+   "explanation": "০.৫ = ৫/১০ = ১/২।"
+  },
+  {
+   "subject": "c5_math",
+   "chapter": 3,
+   "stem": "২.৫ + ১.২৫ = কত?",
+   "options": [
+    "৩.৭৫",
+    "৩.৫",
+    "৪.২৫",
+    "৩.৩০"
+   ],
+   "correct": 0,
+   "explanation": "২.৫০ + ১.২৫ = ৩.৭৫।"
+  },
+  {
+   "subject": "c5_math",
+   "chapter": 4,
+   "stem": "একটি ত্রিভুজের তিন কোণের সমষ্টি কত?",
+   "options": [
+    "৯০°",
+    "১৮০°",
+    "২৭০°",
+    "৩৬০°"
+   ],
+   "correct": 1,
+   "explanation": "যেকোনো ত্রিভুজের তিন কোণের সমষ্টি ১৮০°।"
+  },
+  {
+   "subject": "c5_math",
+   "chapter": 4,
+   "stem": "৫ সেমি বাহুবিশিষ্ট একটি বর্গক্ষেত্রের ক্ষেত্রফল কত?",
+   "options": [
+    "১০ বর্গসেমি",
+    "২০ বর্গসেমি",
+    "২৫ বর্গসেমি",
+    "৫০ বর্গসেমি"
+   ],
+   "correct": 2,
+   "explanation": "ক্ষেত্রফল = বাহু × বাহু = ৫ × ৫ = ২৫ বর্গসেমি।"
+  },
+  {
+   "subject": "c5_sci",
+   "chapter": 0,
+   "stem": "খাদ্যশৃঙ্খলে উৎপাদক কোনটি?",
+   "options": [
+    "ঘাসফড়িং",
+    "ব্যাঙ",
+    "সবুজ উদ্ভিদ",
+    "সাপ"
+   ],
+   "correct": 2,
+   "explanation": "সবুজ উদ্ভিদ নিজের খাদ্য নিজে তৈরি করে, তাই এটি উৎপাদক।"
+  },
+  {
+   "subject": "c5_sci",
+   "chapter": 0,
+   "stem": "অতিরিক্ত গাছ কাটলে পরিবেশের কী ক্ষতি হয়?",
+   "options": [
+    "বৃষ্টি বাড়ে",
+    "মাটি উর্বর হয়",
+    "বন্যপ্রাণী বাড়ে",
+    "বাতাসে অক্সিজেন কমে"
+   ],
+   "correct": 3,
+   "explanation": "গাছ অক্সিজেন দেয়; গাছ কমলে বাতাসে অক্সিজেন কমে ও কার্বন ডাই-অক্সাইড বাড়ে।"
+  },
+  {
+   "subject": "c5_sci",
+   "chapter": 1,
+   "stem": "পদার্থের কয়টি অবস্থা আমরা সাধারণত দেখি?",
+   "options": [
+    "৩টি",
+    "২টি",
+    "৪টি",
+    "৫টি"
+   ],
+   "correct": 0,
+   "explanation": "কঠিন, তরল ও বায়বীয় — এই তিন অবস্থা।"
+  },
+  {
+   "subject": "c5_sci",
+   "chapter": 1,
+   "stem": "নিচের কোনটি বায়বীয় পদার্থ?",
+   "options": [
+    "পানি",
+    "অক্সিজেন",
+    "লবণ",
+    "চিনি"
+   ],
+   "correct": 1,
+   "explanation": "অক্সিজেন একটি গ্যাস, অর্থাৎ বায়বীয় পদার্থ।"
+  },
+  {
+   "subject": "c5_sci",
+   "chapter": 2,
+   "stem": "শক্তির প্রধান প্রাকৃতিক উৎস কোনটি?",
+   "options": [
+    "ব্যাটারি",
+    "জেনারেটর",
+    "সূর্য",
+    "মোমবাতি"
+   ],
+   "correct": 2,
+   "explanation": "পৃথিবীর প্রায় সব শক্তির মূল উৎস সূর্য।"
+  },
+  {
+   "subject": "c5_sci",
+   "chapter": 2,
+   "stem": "বৈদ্যুতিক পাখা বিদ্যুৎশক্তিকে প্রধানত কোন শক্তিতে রূপান্তর করে?",
+   "options": [
+    "আলোকশক্তি",
+    "শব্দশক্তি",
+    "রাসায়নিক শক্তি",
+    "যান্ত্রিক শক্তি"
+   ],
+   "correct": 3,
+   "explanation": "পাখার ব্লেড ঘোরে, অর্থাৎ যান্ত্রিক (গতি) শক্তি তৈরি হয়।"
+  },
+  {
+   "subject": "c5_sci",
+   "chapter": 3,
+   "stem": "মানবদেহে রক্ত সঞ্চালন করে কোন অঙ্গ?",
+   "options": [
+    "হৃৎপিণ্ড",
+    "ফুসফুস",
+    "যকৃৎ",
+    "পাকস্থলী"
+   ],
+   "correct": 0,
+   "explanation": "হৃৎপিণ্ড পাম্পের মতো সারা দেহে রক্ত পাঠায়।"
+  },
+  {
+   "subject": "c5_sci",
+   "chapter": 3,
+   "stem": "আমরা কোন অঙ্গের সাহায্যে শ্বাস-প্রশ্বাস নিই?",
+   "options": [
+    "হৃৎপিণ্ড",
+    "ফুসফুস",
+    "বৃক্ক",
+    "মস্তিষ্ক"
+   ],
+   "correct": 1,
+   "explanation": "ফুসফুসে অক্সিজেন গ্রহণ ও কার্বন ডাই-অক্সাইড ত্যাগ হয়।"
+  },
+  {
+   "subject": "c5_sci",
+   "chapter": 4,
+   "stem": "পৃথিবী নিজ অক্ষে একবার ঘুরতে কত সময় লাগে?",
+   "options": [
+    "প্রায় ১২ ঘণ্টা",
+    "৩০ দিন",
+    "প্রায় ২৪ ঘণ্টা",
+    "৩৬৫ দিন"
+   ],
+   "correct": 2,
+   "explanation": "আহ্নিক গতিতে প্রায় ২৪ ঘণ্টায় একবার ঘোরে, ফলে দিন-রাত হয়।"
+  },
+  {
+   "subject": "c5_sci",
+   "chapter": 4,
+   "stem": "পৃথিবীর একমাত্র প্রাকৃতিক উপগ্রহ কোনটি?",
+   "options": [
+    "সূর্য",
+    "মঙ্গল",
+    "শুকতারা",
+    "চাঁদ"
+   ],
+   "correct": 3,
+   "explanation": "চাঁদ পৃথিবীর একমাত্র প্রাকৃতিক উপগ্রহ।"
+  },
+  {
+   "subject": "c5_bgs",
+   "chapter": 0,
+   "stem": "মুক্তিযুদ্ধের সময় বাংলাদেশকে কয়টি সেক্টরে ভাগ করা হয়েছিল?",
+   "options": [
+    "১১টি",
+    "৭টি",
+    "৯টি",
+    "১৪টি"
+   ],
+   "correct": 0,
+   "explanation": "যুদ্ধ পরিচালনার জন্য দেশকে ১১টি সেক্টরে ভাগ করা হয়।"
+  },
+  {
+   "subject": "c5_bgs",
+   "chapter": 0,
+   "stem": "মুক্তিযুদ্ধে অসামান্য বীরত্বের জন্য সর্বোচ্চ রাষ্ট্রীয় খেতাব কোনটি?",
+   "options": [
+    "বীর উত্তম",
+    "বীরশ্রেষ্ঠ",
+    "বীর বিক্রম",
+    "বীর প্রতীক"
+   ],
+   "correct": 1,
+   "explanation": "বীরশ্রেষ্ঠ সর্বোচ্চ খেতাব; সাতজন এ খেতাব পেয়েছেন।"
+  },
+  {
+   "subject": "c5_bgs",
+   "chapter": 1,
+   "stem": "বাংলাদেশের বৃহত্তম ম্যানগ্রোভ বন কোনটি?",
+   "options": [
+    "ভাওয়াল বন",
+    "মধুপুর বন",
+    "সুন্দরবন",
+    "লাউয়াছড়া বন"
+   ],
+   "correct": 2,
+   "explanation": "সুন্দরবন পৃথিবীর বৃহত্তম ম্যানগ্রোভ বন।"
+  },
+  {
+   "subject": "c5_bgs",
+   "chapter": 1,
+   "stem": "পদ্মা ও যমুনা নদী কোথায় মিলিত হয়েছে?",
+   "options": [
+    "চাঁদপুর",
+    "ভৈরব",
+    "সিরাজগঞ্জ",
+    "গোয়ালন্দ"
+   ],
+   "correct": 3,
+   "explanation": "পদ্মা ও যমুনা গোয়ালন্দের কাছে মিলিত হয়েছে।"
+  },
+  {
+   "subject": "c5_bgs",
+   "chapter": 2,
+   "stem": "বাংলা নববর্ষ কোন মাসের প্রথম দিনে পালিত হয়?",
+   "options": [
+    "বৈশাখ",
+    "চৈত্র",
+    "আষাঢ়",
+    "ফাল্গুন"
+   ],
+   "correct": 0,
+   "explanation": "পহেলা বৈশাখ বাংলা নববর্ষ।"
+  },
+  {
+   "subject": "c5_bgs",
+   "chapter": 2,
+   "stem": "বাংলাদেশের জাতীয় খেলা কোনটি?",
+   "options": [
+    "ক্রিকেট",
+    "কাবাডি",
+    "ফুটবল",
+    "দাবা"
+   ],
+   "correct": 1,
+   "explanation": "কাবাডি (হাডুডু) বাংলাদেশের জাতীয় খেলা।"
+  },
+  {
+   "subject": "c5_bgs",
+   "chapter": 3,
+   "stem": "নির্বাচনে ভোট দেওয়া একজন নাগরিকের কী?",
+   "options": [
+    "শুধু কর্তব্য",
+    "শাস্তি",
+    "অধিকার",
+    "ব্যবসা"
+   ],
+   "correct": 2,
+   "explanation": "ভোট দেওয়া নাগরিকের রাজনৈতিক অধিকার।"
+  },
+  {
+   "subject": "c5_bgs",
+   "chapter": 3,
+   "stem": "বাংলাদেশে ভোটার হওয়ার জন্য ন্যূনতম বয়স কত?",
+   "options": [
+    "১৬ বছর",
+    "২১ বছর",
+    "২৫ বছর",
+    "১৮ বছর"
+   ],
+   "correct": 3,
+   "explanation": "১৮ বছর বা তার বেশি বয়সী নাগরিক ভোটার হতে পারেন।"
+  },
+  {
+   "subject": "c5_bgs",
+   "chapter": 4,
+   "stem": "সার্ক (SAARC) কোন অঞ্চলের দেশগুলোর সংস্থা?",
+   "options": [
+    "দক্ষিণ এশিয়া",
+    "দক্ষিণ-পূর্ব এশিয়া",
+    "ইউরোপ",
+    "আফ্রিকা"
+   ],
+   "correct": 0,
+   "explanation": "সার্ক দক্ষিণ এশিয়ার আটটি দেশের আঞ্চলিক সহযোগিতা সংস্থা।"
+  },
+  {
+   "subject": "c5_bgs",
+   "chapter": 4,
+   "stem": "জাতিসংঘের সদর দপ্তর কোথায়?",
+   "options": [
+    "লন্ডন",
+    "নিউ ইয়র্ক",
+    "প্যারিস",
+    "জেনেভা"
+   ],
+   "correct": 1,
+   "explanation": "জাতিসংঘের সদর দপ্তর যুক্তরাষ্ট্রের নিউ ইয়র্কে।"
+  },
+  {
+   "subject": "c6_ban",
+   "chapter": 0,
+   "stem": "বাংলা ভাষার মৌলিক স্বরধ্বনি কয়টি?",
+   "options": [
+    "৫টি",
+    "১১টি",
+    "১৩টি",
+    "৭টি"
+   ],
+   "correct": 3,
+   "explanation": "মৌলিক স্বরধ্বনি ৭টি: ই, এ, অ্যা, আ, অ, ও, উ।"
+  },
+  {
+   "subject": "c6_ban",
+   "chapter": 0,
+   "stem": "নিচের কোনটি যৌগিক স্বরধ্বনির বর্ণ?",
+   "options": [
+    "ঐ",
+    "অ",
+    "আ",
+    "উ"
+   ],
+   "correct": 0,
+   "explanation": "ঐ (অ + ই) ও ঔ (অ + উ) যৌগিক স্বরধ্বনির বর্ণ।"
+  },
+  {
+   "subject": "c6_ban",
+   "chapter": 1,
+   "stem": "বাক্যে ব্যবহৃত শব্দকে কী বলে?",
+   "options": [
+    "বর্ণ",
+    "পদ",
+    "ধ্বনি",
+    "অক্ষর"
+   ],
+   "correct": 1,
+   "explanation": "শব্দ যখন বিভক্তি নিয়ে বাক্যে বসে, তখন তাকে পদ বলে।"
+  },
+  {
+   "subject": "c6_ban",
+   "chapter": 1,
+   "stem": "যে পদ দিয়ে কোনো কিছুর নাম বোঝায় তাকে কী বলে?",
+   "options": [
+    "বিশেষণ",
+    "সর্বনাম",
+    "বিশেষ্য",
+    "ক্রিয়া"
+   ],
+   "correct": 2,
+   "explanation": "নাম বোঝায় বিশেষ্য পদ, যেমন: ঢাকা, নদী, রহিম।"
+  },
+  {
+   "subject": "c6_ban",
+   "chapter": 2,
+   "stem": "‘অগ্নি’ শব্দের সমার্থক শব্দ কোনটি?",
+   "options": [
+    "অনিল",
+    "সলিল",
+    "নীর",
+    "অনল"
+   ],
+   "correct": 3,
+   "explanation": "অনল মানে আগুন; অনিল বাতাস, সলিল ও নীর মানে পানি।"
+  },
+  {
+   "subject": "c6_ban",
+   "chapter": 2,
+   "stem": "‘আদি’ শব্দের বিপরীত শব্দ কোনটি?",
+   "options": [
+    "অন্ত",
+    "আরম্ভ",
+    "প্রথম",
+    "মূল"
+   ],
+   "correct": 0,
+   "explanation": "আদি মানে শুরু, এর বিপরীত অন্ত (শেষ)।"
+  },
+  {
+   "subject": "c6_ban",
+   "chapter": 3,
+   "stem": "কোন বানানটি শুদ্ধ?",
+   "options": [
+    "মুহুর্ত",
+    "মুহূর্ত",
+    "মূহুর্ত",
+    "মূহূর্ত"
+   ],
+   "correct": 1,
+   "explanation": "শুদ্ধ বানান ‘মুহূর্ত’ — ম-এ হ্রস্ব উ-কার, হ-এ দীর্ঘ ঊ-কার।"
+  },
+  {
+   "subject": "c6_ban",
+   "chapter": 4,
+   "stem": "‘কবর’ কবিতাটি কার লেখা?",
+   "options": [
+    "কাজী নজরুল ইসলাম",
+    "রবীন্দ্রনাথ ঠাকুর",
+    "জসীমউদ্‌দীন",
+    "সুফিয়া কামাল"
+   ],
+   "correct": 2,
+   "explanation": "পল্লিকবি জসীমউদ্‌দীন ‘কবর’ কবিতার রচয়িতা।"
+  },
+  {
+   "subject": "c6_eng",
+   "chapter": 0,
+   "stem": "In 'She sings sweetly', which word is an adverb?",
+   "options": [
+    "sweetly",
+    "She",
+    "sings",
+    "none"
+   ],
+   "correct": 0,
+   "explanation": "'Sweetly' tells us how she sings, so it is an adverb."
+  },
+  {
+   "subject": "c6_eng",
+   "chapter": 0,
+   "stem": "Which word is a conjunction?",
+   "options": [
+    "under",
+    "and",
+    "happy",
+    "quickly"
+   ],
+   "correct": 1,
+   "explanation": "'And' joins words or sentences, so it is a conjunction."
+  },
+  {
+   "subject": "c6_eng",
+   "chapter": 1,
+   "stem": "He ___ football every Friday.",
+   "options": [
+    "play",
+    "played",
+    "plays",
+    "playing"
+   ],
+   "correct": 2,
+   "explanation": "A habit in the present takes the simple present: he plays."
+  },
+  {
+   "subject": "c6_eng",
+   "chapter": 1,
+   "stem": "They ___ the work yesterday.",
+   "options": [
+    "finish",
+    "finishes",
+    "will finish",
+    "finished"
+   ],
+   "correct": 3,
+   "explanation": "'Yesterday' needs the simple past: finished."
+  },
+  {
+   "subject": "c6_eng",
+   "chapter": 2,
+   "stem": "___ sun rises in the east.",
+   "options": [
+    "The",
+    "A",
+    "An",
+    "No article"
+   ],
+   "correct": 0,
+   "explanation": "There is only one sun, so we use 'the'."
+  },
+  {
+   "subject": "c6_eng",
+   "chapter": 2,
+   "stem": "The book is ___ the bag. (It is inside.)",
+   "options": [
+    "on",
+    "in",
+    "at",
+    "over"
+   ],
+   "correct": 1,
+   "explanation": "Inside something takes 'in'."
+  },
+  {
+   "subject": "c6_eng",
+   "chapter": 3,
+   "stem": "What is a synonym of 'big'?",
+   "options": [
+    "small",
+    "thin",
+    "large",
+    "short"
+   ],
+   "correct": 2,
+   "explanation": "'Large' means almost the same as 'big'."
+  },
+  {
+   "subject": "c6_eng",
+   "chapter": 3,
+   "stem": "What is the antonym of 'arrive'?",
+   "options": [
+    "reach",
+    "come",
+    "enter",
+    "depart"
+   ],
+   "correct": 3,
+   "explanation": "'Depart' (leave) is the opposite of 'arrive'."
+  },
+  {
+   "subject": "c6_math",
+   "chapter": 0,
+   "stem": "নিচের কোনটি মৌলিক সংখ্যা?",
+   "options": [
+    "৯",
+    "১৫",
+    "১৭",
+    "২১"
+   ],
+   "correct": 2,
+   "explanation": "১৭-এর গুণনীয়ক শুধু ১ ও ১৭, তাই এটি মৌলিক।"
+  },
+  {
+   "subject": "c6_math",
+   "chapter": 0,
+   "stem": "১ থেকে ২০ পর্যন্ত মৌলিক সংখ্যা কয়টি?",
+   "options": [
+    "৬টি",
+    "৭টি",
+    "৯টি",
+    "৮টি"
+   ],
+   "correct": 3,
+   "explanation": "২, ৩, ৫, ৭, ১১, ১৩, ১৭, ১৯ — মোট ৮টি।"
+  },
+  {
+   "subject": "c6_math",
+   "chapter": 1,
+   "stem": "০.২৫ কে শতকরায় প্রকাশ করলে কত হয়?",
+   "options": [
+    "২৫%",
+    "২.৫%",
+    "২৫০%",
+    "০.২৫%"
+   ],
+   "correct": 0,
+   "explanation": "০.২৫ × ১০০ = ২৫%।"
+  },
+  {
+   "subject": "c6_math",
+   "chapter": 1,
+   "stem": "১/৪ কে দশমিকে প্রকাশ করলে কী হয়?",
+   "options": [
+    "০.৪",
+    "০.২৫",
+    "০.১৪",
+    "২.৫"
+   ],
+   "correct": 1,
+   "explanation": "১ ÷ ৪ = ০.২৫।"
+  },
+  {
+   "subject": "c6_math",
+   "chapter": 2,
+   "stem": "২০০ টাকার ১০% কত টাকা?",
+   "options": [
+    "২ টাকা",
+    "১০ টাকা",
+    "২০ টাকা",
+    "১০০ টাকা"
+   ],
+   "correct": 2,
+   "explanation": "২০০ × ১০/১০০ = ২০ টাকা।"
+  },
+  {
+   "subject": "c6_math",
+   "chapter": 2,
+   "stem": "৬ : ৯ অনুপাতের লঘিষ্ঠ রূপ কোনটি?",
+   "options": [
+    "৩ : ২",
+    "১ : ৩",
+    "৬ : ৯",
+    "২ : ৩"
+   ],
+   "correct": 3,
+   "explanation": "দুই পক্ষকে ৩ দিয়ে ভাগ করলে ২ : ৩।"
+  },
+  {
+   "subject": "c6_math",
+   "chapter": 3,
+   "stem": "x + ৫ = ১২ হলে x = কত?",
+   "options": [
+    "৭",
+    "৫",
+    "১৭",
+    "৬০"
+   ],
+   "correct": 0,
+   "explanation": "x = ১২ − ৫ = ৭।"
+  },
+  {
+   "subject": "c6_math",
+   "chapter": 4,
+   "stem": "যে কোণের পরিমাপ ৯০° তাকে কী বলে?",
+   "options": [
+    "সূক্ষ্মকোণ",
+    "সমকোণ",
+    "স্থূলকোণ",
+    "সরলকোণ"
+   ],
+   "correct": 1,
+   "explanation": "৯০° কোণ সমকোণ; ৯০°-এর কম সূক্ষ্মকোণ, বেশি স্থূলকোণ।"
+  },
+  {
+   "subject": "c6_sci",
+   "chapter": 0,
+   "stem": "জীবজগতের প্রধান দুটি ভাগ কী কী?",
+   "options": [
+    "মাছ ও পাখি",
+    "জড় ও জীব",
+    "স্থল ও জল",
+    "উদ্ভিদ ও প্রাণী"
+   ],
+   "correct": 3,
+   "explanation": "জীবজগৎকে প্রধানত উদ্ভিদজগৎ ও প্রাণিজগতে ভাগ করা হয়।"
+  },
+  {
+   "subject": "c6_sci",
+   "chapter": 0,
+   "stem": "নিচের কোনটি স্তন্যপায়ী প্রাণী?",
+   "options": [
+    "তিমি",
+    "কাক",
+    "কুমির",
+    "রুই মাছ"
+   ],
+   "correct": 0,
+   "explanation": "তিমি সমুদ্রে থাকলেও বাচ্চাকে দুধ পান করায়, তাই স্তন্যপায়ী।"
+  },
+  {
+   "subject": "c6_sci",
+   "chapter": 1,
+   "stem": "জীবদেহের গঠন ও কাজের একক কী?",
+   "options": [
+    "টিস্যু",
+    "কোষ",
+    "অঙ্গ",
+    "অণু"
+   ],
+   "correct": 1,
+   "explanation": "কোষ জীবদেহের গঠন ও কাজের একক।"
+  },
+  {
+   "subject": "c6_sci",
+   "chapter": 1,
+   "stem": "উদ্ভিদকোষে খাদ্য তৈরিতে সাহায্যকারী সবুজ কণিকা কোনটি?",
+   "options": [
+    "মাইটোকন্ড্রিয়া",
+    "নিউক্লিয়াস",
+    "ক্লোরোপ্লাস্ট",
+    "কোষপ্রাচীর"
+   ],
+   "correct": 2,
+   "explanation": "ক্লোরোপ্লাস্টে থাকা ক্লোরোফিল সালোকসংশ্লেষণে আলো শোষণ করে।"
+  },
+  {
+   "subject": "c6_sci",
+   "chapter": 2,
+   "stem": "লবণ মেশানো পানি থেকে লবণ আলাদা করার সহজ উপায় কোনটি?",
+   "options": [
+    "ছাঁকন",
+    "চুম্বক ব্যবহার",
+    "ঝাঁকানো",
+    "বাষ্পীভবন"
+   ],
+   "correct": 3,
+   "explanation": "পানি বাষ্প হয়ে উড়ে যায়, পাত্রে লবণ থেকে যায়।"
+  },
+  {
+   "subject": "c6_sci",
+   "chapter": 3,
+   "stem": "আলো নিচের কোন মাধ্যমে সবচেয়ে দ্রুত চলে?",
+   "options": [
+    "শূন্য মাধ্যম",
+    "পানি",
+    "কাচ",
+    "তেল"
+   ],
+   "correct": 0,
+   "explanation": "শূন্য মাধ্যমে আলোর বেগ সর্বোচ্চ, প্রায় ৩ লক্ষ কিমি/সেকেন্ড।"
+  },
+  {
+   "subject": "c6_sci",
+   "chapter": 4,
+   "stem": "সৌরজগতের সবচেয়ে বড় গ্রহ কোনটি?",
+   "options": [
+    "পৃথিবী",
+    "বৃহস্পতি",
+    "শনি",
+    "মঙ্গল"
+   ],
+   "correct": 1,
+   "explanation": "বৃহস্পতি সৌরজগতের বৃহত্তম গ্রহ।"
+  },
+  {
+   "subject": "c6_sci",
+   "chapter": 4,
+   "stem": "সূর্যের সবচেয়ে কাছের গ্রহ কোনটি?",
+   "options": [
+    "শুক্র",
+    "পৃথিবী",
+    "বুধ",
+    "মঙ্গল"
+   ],
+   "correct": 2,
+   "explanation": "বুধ সূর্যের সবচেয়ে কাছের গ্রহ।"
+  },
+  {
+   "subject": "c6_bgs",
+   "chapter": 0,
+   "stem": "ভাষা আন্দোলন কোন সালে হয়?",
+   "options": [
+    "১৯৫২",
+    "১৯৪৭",
+    "১৯৬৬",
+    "১৯৭১"
+   ],
+   "correct": 0,
+   "explanation": "১৯৫২ সালের ২১শে ফেব্রুয়ারি বাংলা ভাষার দাবিতে আন্দোলন চরমে পৌঁছায়।"
+  },
+  {
+   "subject": "c6_bgs",
+   "chapter": 0,
+   "stem": "প্রাচীন বাংলার একটি জনপদের নাম কী?",
+   "options": [
+    "দিল্লি",
+    "পুণ্ড্র",
+    "মগধ সাম্রাজ্য",
+    "কাশ্মীর"
+   ],
+   "correct": 1,
+   "explanation": "পুণ্ড্র, বঙ্গ, গৌড়, সমতট, হরিকেল প্রাচীন বাংলার জনপদ।"
+  },
+  {
+   "subject": "c6_bgs",
+   "chapter": 1,
+   "stem": "বাংলাদেশের সর্বোচ্চ পর্বতশৃঙ্গ হিসেবে কোনটি পরিচিত?",
+   "options": [
+    "কেওক্রাডং",
+    "গারো পাহাড়",
+    "তাজিংডং (বিজয়)",
+    "চিম্বুক"
+   ],
+   "correct": 2,
+   "explanation": "সরকারি হিসেবে তাজিংডং (বিজয়) বাংলাদেশের সর্বোচ্চ শৃঙ্গ।"
+  },
+  {
+   "subject": "c6_bgs",
+   "chapter": 1,
+   "stem": "বাংলাদেশের জলবায়ু কেমন?",
+   "options": [
+    "মরু জলবায়ু",
+    "মেরু জলবায়ু",
+    "ভূমধ্যসাগরীয় জলবায়ু",
+    "মৌসুমি জলবায়ু"
+   ],
+   "correct": 3,
+   "explanation": "বাংলাদেশের জলবায়ু ক্রান্তীয় মৌসুমি।"
+  },
+  {
+   "subject": "c6_bgs",
+   "chapter": 2,
+   "stem": "বাংলাদেশে মোট কয়টি ঋতু?",
+   "options": [
+    "৬টি",
+    "৪টি",
+    "৫টি",
+    "১২টি"
+   ],
+   "correct": 0,
+   "explanation": "গ্রীষ্ম, বর্ষা, শরৎ, হেমন্ত, শীত ও বসন্ত — ছয় ঋতু।"
+  },
+  {
+   "subject": "c6_bgs",
+   "chapter": 2,
+   "stem": "পরিবার কোন ধরনের প্রতিষ্ঠান?",
+   "options": [
+    "রাজনৈতিক",
+    "সামাজিক",
+    "অর্থনৈতিক",
+    "আন্তর্জাতিক"
+   ],
+   "correct": 1,
+   "explanation": "পরিবার সমাজের মৌলিক সামাজিক প্রতিষ্ঠান।"
+  },
+  {
+   "subject": "c6_bgs",
+   "chapter": 3,
+   "stem": "জাতিসংঘ প্রতিষ্ঠিত হয় কোন সালে?",
+   "options": [
+    "১৯৩৯",
+    "১৯৫২",
+    "১৯৪৫",
+    "১৯৭১"
+   ],
+   "correct": 2,
+   "explanation": "১৯৪৫ সালের ২৪শে অক্টোবর জাতিসংঘ প্রতিষ্ঠিত হয়।"
+  },
+  {
+   "subject": "c6_bgs",
+   "chapter": 3,
+   "stem": "বাংলাদেশ জাতিসংঘের সদস্য হয় কোন সালে?",
+   "options": [
+    "১৯৭১",
+    "১৯৭২",
+    "১৯৭৬",
+    "১৯৭৪"
+   ],
+   "correct": 3,
+   "explanation": "১৯৭৪ সালের ১৭ই সেপ্টেম্বর বাংলাদেশ জাতিসংঘের সদস্য হয়।"
+  },
+  {
+   "subject": "c6_ict",
+   "chapter": 0,
+   "stem": "ICT-এর পূর্ণরূপ কী?",
+   "options": [
+    "Information and Communication Technology",
+    "Internet and Computer Technology",
+    "International Communication Technology",
+    "Information and Computer Training"
+   ],
+   "correct": 0,
+   "explanation": "ICT মানে Information and Communication Technology।"
+  },
+  {
+   "subject": "c6_ict",
+   "chapter": 0,
+   "stem": "নিচের কোনটি তথ্য ও যোগাযোগ প্রযুক্তির উপকরণ?",
+   "options": [
+    "কলম",
+    "মোবাইল ফোন",
+    "চেয়ার",
+    "বই"
+   ],
+   "correct": 1,
+   "explanation": "মোবাইল ফোন তথ্য আদান-প্রদানের ডিজিটাল যন্ত্র।"
+  },
+  {
+   "subject": "c6_ict",
+   "chapter": 1,
+   "stem": "কম্পিউটারের ‘মস্তিষ্ক’ বলা হয় কোন অংশকে?",
+   "options": [
+    "মনিটর",
+    "কিবোর্ড",
+    "সিপিইউ",
+    "মাউস"
+   ],
+   "correct": 2,
+   "explanation": "সিপিইউ (CPU) সব হিসাব ও নির্দেশ প্রক্রিয়া করে।"
+  },
+  {
+   "subject": "c6_ict",
+   "chapter": 1,
+   "stem": "নিচের কোনটি ইনপুট যন্ত্র?",
+   "options": [
+    "প্রিন্টার",
+    "মনিটর",
+    "স্পিকার",
+    "কিবোর্ড"
+   ],
+   "correct": 3,
+   "explanation": "কিবোর্ড দিয়ে কম্পিউটারে তথ্য দেওয়া হয়, তাই এটি ইনপুট যন্ত্র।"
+  },
+  {
+   "subject": "c6_ict",
+   "chapter": 1,
+   "stem": "নিচের কোনটি আউটপুট যন্ত্র?",
+   "options": [
+    "প্রিন্টার",
+    "মাউস",
+    "স্ক্যানার",
+    "মাইক্রোফোন"
+   ],
+   "correct": 0,
+   "explanation": "প্রিন্টার ফলাফল কাগজে ছাপে, তাই এটি আউটপুট যন্ত্র।"
+  },
+  {
+   "subject": "c6_ict",
+   "chapter": 2,
+   "stem": "অপরিচিত কারও সঙ্গে অনলাইনে কোন তথ্য শেয়ার করা উচিত নয়?",
+   "options": [
+    "প্রিয় রং",
+    "পাসওয়ার্ড",
+    "পছন্দের খেলা",
+    "প্রিয় বইয়ের নাম"
+   ],
+   "correct": 1,
+   "explanation": "পাসওয়ার্ড কখনো কাউকে জানানো উচিত নয়।"
+  },
+  {
+   "subject": "c6_ict",
+   "chapter": 2,
+   "stem": "WWW-এর পূর্ণরূপ কী?",
+   "options": [
+    "World Wire Web",
+    "Wide World Web",
+    "World Wide Web",
+    "Web World Wide"
+   ],
+   "correct": 2,
+   "explanation": "WWW মানে World Wide Web।"
+  },
+  {
+   "subject": "c6_ict",
+   "chapter": 3,
+   "stem": "নিচের কোনটি অপারেটিং সিস্টেম?",
+   "options": [
+    "MS Word",
+    "Google Chrome",
+    "Photoshop",
+    "Windows"
+   ],
+   "correct": 3,
+   "explanation": "Windows কম্পিউটার চালানোর অপারেটিং সিস্টেম; বাকিগুলো অ্যাপ্লিকেশন সফটওয়্যার।"
+  },
+  {
+   "subject": "c7_ban",
+   "chapter": 0,
+   "stem": "‘ক’ থেকে ‘ম’ পর্যন্ত ২৫টি বর্ণকে কী বলে?",
+   "options": [
+    "উষ্মবর্ণ",
+    "অন্তঃস্থ বর্ণ",
+    "স্পর্শবর্ণ",
+    "স্বরবর্ণ"
+   ],
+   "correct": 2,
+   "explanation": "ক থেকে ম পর্যন্ত ২৫টি স্পর্শবর্ণ।"
+  },
+  {
+   "subject": "c7_ban",
+   "chapter": 0,
+   "stem": "নিচের কোনটি উষ্মবর্ণ?",
+   "options": [
+    "ক",
+    "য",
+    "ম",
+    "শ"
+   ],
+   "correct": 3,
+   "explanation": "শ, ষ, স, হ উষ্মবর্ণ।"
+  },
+  {
+   "subject": "c7_ban",
+   "chapter": 1,
+   "stem": "উৎস অনুসারে ‘চাঁদ’ কোন শ্রেণির শব্দ?",
+   "options": [
+    "তদ্ভব",
+    "তৎসম",
+    "দেশি",
+    "বিদেশি"
+   ],
+   "correct": 0,
+   "explanation": "সংস্কৃত ‘চন্দ্র’ থেকে রূপ বদলে ‘চাঁদ’, তাই এটি তদ্ভব।"
+  },
+  {
+   "subject": "c7_ban",
+   "chapter": 1,
+   "stem": "‘চেয়ার’ কোন ভাষা থেকে আসা শব্দ?",
+   "options": [
+    "আরবি",
+    "ইংরেজি",
+    "ফারসি",
+    "পর্তুগিজ"
+   ],
+   "correct": 1,
+   "explanation": "‘চেয়ার’ ইংরেজি chair থেকে আসা বিদেশি শব্দ।"
+  },
+  {
+   "subject": "c7_ban",
+   "chapter": 2,
+   "stem": "‘বিদ্যালয়’ শব্দের সন্ধি বিচ্ছেদ কোনটি?",
+   "options": [
+    "বিদ্যা + লয়",
+    "বিদ + আলয়",
+    "বিদ্যা + আলয়",
+    "বিদ্য + আলয়"
+   ],
+   "correct": 2,
+   "explanation": "বিদ্যা + আলয় = বিদ্যালয় (আ + আ = আ)।"
+  },
+  {
+   "subject": "c7_ban",
+   "chapter": 2,
+   "stem": "‘মা-বাবা’ কোন সমাস?",
+   "options": [
+    "দ্বিগু",
+    "বহুব্রীহি",
+    "তৎপুরুষ",
+    "দ্বন্দ্ব"
+   ],
+   "correct": 3,
+   "explanation": "মা ও বাবা — উভয় পদের অর্থ প্রধান, তাই দ্বন্দ্ব সমাস।"
+  },
+  {
+   "subject": "c7_ban",
+   "chapter": 3,
+   "stem": "‘কূপমণ্ডূক’ বাগধারার অর্থ কী?",
+   "options": [
+    "সংকীর্ণমনা ব্যক্তি",
+    "অভিজ্ঞ লোক",
+    "সাহসী লোক",
+    "ভ্রমণপিপাসু"
+   ],
+   "correct": 0,
+   "explanation": "কুয়োর ব্যাঙের মতো যার জানাশোনা সীমিত — সংকীর্ণমনা।"
+  },
+  {
+   "subject": "c7_ban",
+   "chapter": 4,
+   "stem": "‘পথের পাঁচালী’ উপন্যাসের লেখক কে?",
+   "options": [
+    "শরৎচন্দ্র চট্টোপাধ্যায়",
+    "বিভূতিভূষণ বন্দ্যোপাধ্যায়",
+    "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+    "মানিক বন্দ্যোপাধ্যায়"
+   ],
+   "correct": 1,
+   "explanation": "‘পথের পাঁচালী’ বিভূতিভূষণ বন্দ্যোপাধ্যায়ের লেখা।"
+  },
+  {
+   "subject": "c7_eng",
+   "chapter": 0,
+   "stem": "Which word is a preposition?",
+   "options": [
+    "beautiful",
+    "slowly",
+    "they",
+    "between"
+   ],
+   "correct": 3,
+   "explanation": "'Between' shows the relation between things, so it is a preposition."
+  },
+  {
+   "subject": "c7_eng",
+   "chapter": 0,
+   "stem": "'Oh! What a lovely day!' — 'Oh' is a/an ___.",
+   "options": [
+    "interjection",
+    "noun",
+    "adverb",
+    "verb"
+   ],
+   "correct": 0,
+   "explanation": "Words that show sudden feeling, like 'oh' and 'alas', are interjections."
+  },
+  {
+   "subject": "c7_eng",
+   "chapter": 1,
+   "stem": "I ___ my homework already.",
+   "options": [
+    "finish",
+    "have finished",
+    "will finish",
+    "finishing"
+   ],
+   "correct": 1,
+   "explanation": "'Already' usually goes with the present perfect: have finished."
+  },
+  {
+   "subject": "c7_eng",
+   "chapter": 1,
+   "stem": "She ___ a novel when I came in.",
+   "options": [
+    "reads",
+    "has read",
+    "was reading",
+    "read"
+   ],
+   "correct": 2,
+   "explanation": "An action in progress in the past takes the past continuous: was reading."
+  },
+  {
+   "subject": "c7_eng",
+   "chapter": 2,
+   "stem": "Which of these is an imperative sentence?",
+   "options": [
+    "He is a doctor.",
+    "Where are you going?",
+    "What a fine day!",
+    "Shut the door."
+   ],
+   "correct": 3,
+   "explanation": "An imperative sentence gives an order or request."
+  },
+  {
+   "subject": "c7_eng",
+   "chapter": 2,
+   "stem": "Change to negative: 'He likes tea.'",
+   "options": [
+    "He does not like tea.",
+    "He not likes tea.",
+    "He do not like tea.",
+    "He does not likes tea."
+   ],
+   "correct": 0,
+   "explanation": "Use does not + base verb: He does not like tea."
+  },
+  {
+   "subject": "c7_eng",
+   "chapter": 3,
+   "stem": "What does 'diligent' mean?",
+   "options": [
+    "lazy",
+    "hard-working",
+    "angry",
+    "careless"
+   ],
+   "correct": 1,
+   "explanation": "A diligent person works hard and carefully."
+  },
+  {
+   "subject": "c7_eng",
+   "chapter": 3,
+   "stem": "Which word is the noun form of 'decide'?",
+   "options": [
+    "decisive",
+    "decided",
+    "decision",
+    "decidedly"
+   ],
+   "correct": 2,
+   "explanation": "decide (verb) → decision (noun)."
+  },
+  {
+   "subject": "c7_math",
+   "chapter": 0,
+   "stem": "(−৮) + ৫ = কত?",
+   "options": [
+    "৩",
+    "−৩",
+    "১৩",
+    "−১৩"
+   ],
+   "correct": 1,
+   "explanation": "−৮ + ৫ = −৩।"
+  },
+  {
+   "subject": "c7_math",
+   "chapter": 0,
+   "stem": "(−৪) × (−৩) = কত?",
+   "options": [
+    "−১২",
+    "−৭",
+    "১২",
+    "৭"
+   ],
+   "correct": 2,
+   "explanation": "দুটি ঋণাত্মক সংখ্যার গুণফল ধনাত্মক: ১২।"
+  },
+  {
+   "subject": "c7_math",
+   "chapter": 1,
+   "stem": "২ : ৩ = ৮ : x হলে x = কত?",
+   "options": [
+    "৯",
+    "১০",
+    "১৬",
+    "১২"
+   ],
+   "correct": 3,
+   "explanation": "২x = ৩ × ৮ = ২৪, তাই x = ১২।"
+  },
+  {
+   "subject": "c7_math",
+   "chapter": 1,
+   "stem": "একটি কাজ ৪ জন লোক ১০ দিনে করে। ৮ জন লোক কত দিনে করবে?",
+   "options": [
+    "৫ দিন",
+    "২০ দিন",
+    "৮ দিন",
+    "৪ দিন"
+   ],
+   "correct": 0,
+   "explanation": "লোক দ্বিগুণ হলে সময় অর্ধেক: ৪ × ১০ ÷ ৮ = ৫ দিন।"
+  },
+  {
+   "subject": "c7_math",
+   "chapter": 2,
+   "stem": "৩a + ২a − a = কত?",
+   "options": [
+    "৫a",
+    "৪a",
+    "৬a",
+    "৩a"
+   ],
+   "correct": 1,
+   "explanation": "৩ + ২ − ১ = ৪, তাই ৪a।"
+  },
+  {
+   "subject": "c7_math",
+   "chapter": 2,
+   "stem": "(a + b)² এর বিস্তৃত রূপ কোনটি?",
+   "options": [
+    "a² + b²",
+    "a² − ২ab + b²",
+    "a² + ২ab + b²",
+    "a² + ab + b²"
+   ],
+   "correct": 2,
+   "explanation": "(a + b)² = a² + ২ab + b²।"
+  },
+  {
+   "subject": "c7_math",
+   "chapter": 3,
+   "stem": "২x − ৩ = ৭ হলে x = কত?",
+   "options": [
+    "২",
+    "৪",
+    "১০",
+    "৫"
+   ],
+   "correct": 3,
+   "explanation": "২x = ১০, তাই x = ৫।"
+  },
+  {
+   "subject": "c7_math",
+   "chapter": 4,
+   "stem": "একটি বৃত্তের ব্যাসার্ধ ৭ সেমি হলে ব্যাস কত?",
+   "options": [
+    "১৪ সেমি",
+    "৩.৫ সেমি",
+    "৭ সেমি",
+    "২১ সেমি"
+   ],
+   "correct": 0,
+   "explanation": "ব্যাস = ২ × ব্যাসার্ধ = ১৪ সেমি।"
+  },
+  {
+   "subject": "c7_sci",
+   "chapter": 0,
+   "stem": "কোষের নিয়ন্ত্রণকেন্দ্র কোনটি?",
+   "options": [
+    "সাইটোপ্লাজম",
+    "নিউক্লিয়াস",
+    "কোষঝিল্লি",
+    "কোষগহ্বর"
+   ],
+   "correct": 1,
+   "explanation": "নিউক্লিয়াস কোষের সব কাজ নিয়ন্ত্রণ করে।"
+  },
+  {
+   "subject": "c7_sci",
+   "chapter": 0,
+   "stem": "কোষের ‘শক্তিঘর’ বলা হয় কোনটিকে?",
+   "options": [
+    "রাইবোসোম",
+    "গলগি বস্তু",
+    "মাইটোকন্ড্রিয়া",
+    "ক্লোরোপ্লাস্ট"
+   ],
+   "correct": 2,
+   "explanation": "মাইটোকন্ড্রিয়ায় শ্বসনের মাধ্যমে শক্তি তৈরি হয়।"
+  },
+  {
+   "subject": "c7_sci",
+   "chapter": 1,
+   "stem": "সালোকসংশ্লেষণে উদ্ভিদ কোন গ্যাস গ্রহণ করে?",
+   "options": [
+    "অক্সিজেন",
+    "নাইট্রোজেন",
+    "হাইড্রোজেন",
+    "কার্বন ডাই-অক্সাইড"
+   ],
+   "correct": 3,
+   "explanation": "উদ্ভিদ CO₂ ও পানি দিয়ে আলোর উপস্থিতিতে গ্লুকোজ তৈরি করে।"
+  },
+  {
+   "subject": "c7_sci",
+   "chapter": 2,
+   "stem": "পানির রাসায়নিক সংকেত কোনটি?",
+   "options": [
+    "H₂O",
+    "CO₂",
+    "O₂",
+    "NaCl"
+   ],
+   "correct": 0,
+   "explanation": "দুটি হাইড্রোজেন ও একটি অক্সিজেন পরমাণু মিলে পানি: H₂O।"
+  },
+  {
+   "subject": "c7_sci",
+   "chapter": 2,
+   "stem": "পরমাণুর কেন্দ্রে কী থাকে?",
+   "options": [
+    "ইলেকট্রন ও প্রোটন",
+    "প্রোটন ও নিউট্রন",
+    "শুধু ইলেকট্রন",
+    "ইলেকট্রন ও নিউট্রন"
+   ],
+   "correct": 1,
+   "explanation": "নিউক্লিয়াসে প্রোটন ও নিউট্রন থাকে; ইলেকট্রন চারপাশে ঘোরে।"
+  },
+  {
+   "subject": "c7_sci",
+   "chapter": 3,
+   "stem": "স্বাভাবিক বায়ুচাপে বিশুদ্ধ পানি কত ডিগ্রি সেলসিয়াসে ফোটে?",
+   "options": [
+    "০°",
+    "৫০°",
+    "১০০°",
+    "২১২°"
+   ],
+   "correct": 2,
+   "explanation": "বিশুদ্ধ পানি ১০০°C (২১২°F) তাপমাত্রায় ফোটে।"
+  },
+  {
+   "subject": "c7_sci",
+   "chapter": 4,
+   "stem": "শব্দ নিচের কোন মাধ্যমে চলতে পারে না?",
+   "options": [
+    "বাতাস",
+    "পানি",
+    "লোহা",
+    "শূন্যস্থান"
+   ],
+   "correct": 3,
+   "explanation": "শব্দ চলতে মাধ্যম লাগে; শূন্যস্থানে শব্দ চলে না।"
+  },
+  {
+   "subject": "c7_sci",
+   "chapter": 4,
+   "stem": "আলোর প্রতিফলন কোনটিতে সবচেয়ে ভালো দেখা যায়?",
+   "options": [
+    "মসৃণ আয়না",
+    "কাঠের বোর্ড",
+    "কালো কাপড়",
+    "খসখসে দেয়াল"
+   ],
+   "correct": 0,
+   "explanation": "মসৃণ ও চকচকে তলে নিয়মিত প্রতিফলন হয়।"
+  },
+  {
+   "subject": "c7_bgs",
+   "chapter": 0,
+   "stem": "ঐতিহাসিক ‘ছয় দফা’ কোন সালে ঘোষিত হয়?",
+   "options": [
+    "১৯৬৬",
+    "১৯৫২",
+    "১৯৬৯",
+    "১৯৭০"
+   ],
+   "correct": 0,
+   "explanation": "১৯৬৬ সালে বাঙালির স্বায়ত্তশাসনের দাবিতে ছয় দফা ঘোষিত হয়।"
+  },
+  {
+   "subject": "c7_bgs",
+   "chapter": 0,
+   "stem": "পলাশীর যুদ্ধ কোন সালে হয়েছিল?",
+   "options": [
+    "১৮৫৭",
+    "১৭৫৭",
+    "১৭৬৪",
+    "১৯০৫"
+   ],
+   "correct": 1,
+   "explanation": "১৭৫৭ সালে পলাশীর যুদ্ধে নবাব সিরাজউদ্দৌলা পরাজিত হন।"
+  },
+  {
+   "subject": "c7_bgs",
+   "chapter": 1,
+   "stem": "বাংলাদেশের অর্থনীতি প্রধানত কোন খাতের ওপর নির্ভরশীল ছিল?",
+   "options": [
+    "খনিজ তেল",
+    "পর্যটন",
+    "কৃষি",
+    "জাহাজ নির্মাণ"
+   ],
+   "correct": 2,
+   "explanation": "ঐতিহ্যগতভাবে কৃষি বাংলাদেশের অর্থনীতির মূল ভিত্তি।"
+  },
+  {
+   "subject": "c7_bgs",
+   "chapter": 1,
+   "stem": "বাংলাদেশের প্রধান রপ্তানি পণ্য কোনটি?",
+   "options": [
+    "চা",
+    "পাট",
+    "চামড়া",
+    "তৈরি পোশাক"
+   ],
+   "correct": 3,
+   "explanation": "রপ্তানি আয়ের সবচেয়ে বড় অংশ আসে তৈরি পোশাক খাত থেকে।"
+  },
+  {
+   "subject": "c7_bgs",
+   "chapter": 2,
+   "stem": "বায়ুদূষণের একটি প্রধান কারণ কোনটি?",
+   "options": [
+    "যানবাহনের কালো ধোঁয়া",
+    "বৃক্ষরোপণ",
+    "বৃষ্টি",
+    "সৌরশক্তি ব্যবহার"
+   ],
+   "correct": 0,
+   "explanation": "যানবাহন ও কলকারখানার ধোঁয়া বায়ুদূষণের প্রধান কারণ।"
+  },
+  {
+   "subject": "c7_bgs",
+   "chapter": 2,
+   "stem": "একটি দেশের মোট জনসংখ্যাকে আয়তন দিয়ে ভাগ করলে কী পাওয়া যায়?",
+   "options": [
+    "জন্মহার",
+    "জনসংখ্যার ঘনত্ব",
+    "মৃত্যুহার",
+    "সাক্ষরতার হার"
+   ],
+   "correct": 1,
+   "explanation": "প্রতি বর্গকিলোমিটারে গড়ে কতজন বাস করে, তা জনসংখ্যার ঘনত্ব।"
+  },
+  {
+   "subject": "c7_bgs",
+   "chapter": 3,
+   "stem": "পৃথিবীর দীর্ঘতম নদী হিসেবে কোনটি সাধারণত পরিচিত?",
+   "options": [
+    "আমাজন",
+    "মিসিসিপি",
+    "নীল নদ",
+    "ইয়াংসি"
+   ],
+   "correct": 2,
+   "explanation": "সাধারণত নীল নদকে পৃথিবীর দীর্ঘতম নদী ধরা হয়।"
+  },
+  {
+   "subject": "c7_bgs",
+   "chapter": 3,
+   "stem": "পৃথিবীর সর্বোচ্চ পর্বতশৃঙ্গ কোনটি?",
+   "options": [
+    "কাঞ্চনজঙ্ঘা",
+    "কে-টু",
+    "কিলিমানজারো",
+    "মাউন্ট এভারেস্ট"
+   ],
+   "correct": 3,
+   "explanation": "হিমালয়ের মাউন্ট এভারেস্ট পৃথিবীর সর্বোচ্চ শৃঙ্গ।"
+  },
+  {
+   "subject": "c7_ict",
+   "chapter": 0,
+   "stem": "কম্পিউটার কোন সংখ্যা পদ্ধতিতে কাজ করে?",
+   "options": [
+    "দশমিক",
+    "রোমান",
+    "বাইনারি",
+    "অক্টাল"
+   ],
+   "correct": 2,
+   "explanation": "কম্পিউটার ০ ও ১ — বাইনারি পদ্ধতিতে কাজ করে।"
+  },
+  {
+   "subject": "c7_ict",
+   "chapter": 0,
+   "stem": "নিচের কোনটি কম্পিউটারের ব্যবহার নয়?",
+   "options": [
+    "হিসাব করা",
+    "চিঠি লেখা",
+    "ছবি আঁকা",
+    "ভাত রান্না করা"
+   ],
+   "correct": 3,
+   "explanation": "কম্পিউটার নিজে রান্না করতে পারে না।"
+  },
+  {
+   "subject": "c7_ict",
+   "chapter": 1,
+   "stem": "RAM-এর পূর্ণরূপ কী?",
+   "options": [
+    "Random Access Memory",
+    "Read And Memory",
+    "Rapid Access Memory",
+    "Read Access Machine"
+   ],
+   "correct": 0,
+   "explanation": "RAM মানে Random Access Memory, যা অস্থায়ী মেমোরি।"
+  },
+  {
+   "subject": "c7_ict",
+   "chapter": 1,
+   "stem": "কম্পিউটার বন্ধ করলে কোন মেমোরির তথ্য মুছে যায়?",
+   "options": [
+    "হার্ডডিস্ক",
+    "RAM",
+    "ROM",
+    "পেনড্রাইভ"
+   ],
+   "correct": 1,
+   "explanation": "RAM অস্থায়ী মেমোরি; বিদ্যুৎ বন্ধ হলে তথ্য মুছে যায়।"
+  },
+  {
+   "subject": "c7_ict",
+   "chapter": 1,
+   "stem": "১ বাইট = কত বিট?",
+   "options": [
+    "৪ বিট",
+    "১০ বিট",
+    "৮ বিট",
+    "১৬ বিট"
+   ],
+   "correct": 2,
+   "explanation": "৮ বিটে ১ বাইট হয়।"
+  },
+  {
+   "subject": "c7_ict",
+   "chapter": 2,
+   "stem": "ইমেইল ঠিকানায় অবশ্যই কোন চিহ্ন থাকে?",
+   "options": [
+    "#",
+    "&",
+    "%",
+    "@"
+   ],
+   "correct": 3,
+   "explanation": "যেমন: name@example.com — ‘@’ চিহ্ন থাকতেই হবে।"
+  },
+  {
+   "subject": "c7_ict",
+   "chapter": 3,
+   "stem": "নিচের কোনটি শক্তিশালী পাসওয়ার্ড?",
+   "options": [
+    "Rk7#mq2!Lz",
+    "123456",
+    "password",
+    "আপনার নাম"
+   ],
+   "correct": 0,
+   "explanation": "বড়-ছোট অক্ষর, সংখ্যা ও চিহ্ন মিশিয়ে লম্বা পাসওয়ার্ড শক্তিশালী।"
+  },
+  {
+   "subject": "c7_ict",
+   "chapter": 3,
+   "stem": "কম্পিউটারের ক্ষতিকর প্রোগ্রামকে কী বলে?",
+   "options": [
+    "ব্রাউজার",
+    "ভাইরাস",
+    "ড্রাইভার",
+    "কম্পাইলার"
+   ],
+   "correct": 1,
+   "explanation": "ভাইরাস বা ম্যালওয়্যার কম্পিউটারের তথ্য ও কাজের ক্ষতি করে।"
+  },
+  {
+   "subject": "c8_ban",
+   "chapter": 0,
+   "stem": "কোন বানানটি শুদ্ধ?",
+   "options": [
+    "দূরাবস্থা",
+    "দুরাবস্থা",
+    "দুরবস্থা",
+    "দূরবস্থা"
+   ],
+   "correct": 2,
+   "explanation": "শুদ্ধ বানান ‘দুরবস্থা’ (দুর্ + অবস্থা)।"
+  },
+  {
+   "subject": "c8_ban",
+   "chapter": 0,
+   "stem": "নিচের কোন শব্দের বানান শুদ্ধ?",
+   "options": [
+    "সমিচীন",
+    "সমীচিন",
+    "সমিচিন",
+    "সমীচীন"
+   ],
+   "correct": 3,
+   "explanation": "শুদ্ধ বানান ‘সমীচীন’।"
+  },
+  {
+   "subject": "c8_ban",
+   "chapter": 1,
+   "stem": "‘সুন্দর ফুল’ — এখানে ‘সুন্দর’ কোন পদ?",
+   "options": [
+    "বিশেষণ",
+    "বিশেষ্য",
+    "ক্রিয়া",
+    "অব্যয়"
+   ],
+   "correct": 0,
+   "explanation": "‘সুন্দর’ ফুলের গুণ বোঝায়, তাই বিশেষণ।"
+  },
+  {
+   "subject": "c8_ban",
+   "chapter": 1,
+   "stem": "‘এবং’ কোন পদ?",
+   "options": [
+    "সর্বনাম",
+    "অব্যয়",
+    "বিশেষণ",
+    "ক্রিয়া"
+   ],
+   "correct": 1,
+   "explanation": "‘এবং’ দুটি পদ বা বাক্যকে যুক্ত করে; এটি অব্যয়।"
+  },
+  {
+   "subject": "c8_ban",
+   "chapter": 2,
+   "stem": "‘নীলাকাশ’ কোন সমাস?",
+   "options": [
+    "দ্বন্দ্ব",
+    "দ্বিগু",
+    "কর্মধারয়",
+    "অব্যয়ীভাব"
+   ],
+   "correct": 2,
+   "explanation": "নীল যে আকাশ = নীলাকাশ; বিশেষণ ও বিশেষ্যের সমাস, তাই কর্মধারয়।"
+  },
+  {
+   "subject": "c8_ban",
+   "chapter": 2,
+   "stem": "‘সূর্যোদয়’ শব্দের সন্ধি বিচ্ছেদ কোনটি?",
+   "options": [
+    "সূর্যো + দয়",
+    "সূর + উদয়",
+    "সূর্য + দয়",
+    "সূর্য + উদয়"
+   ],
+   "correct": 3,
+   "explanation": "সূর্য + উদয় = সূর্যোদয় (অ + উ = ও)।"
+  },
+  {
+   "subject": "c8_ban",
+   "chapter": 3,
+   "stem": "‘ঘোড়া ডিঙিয়ে ঘাস খাওয়া’ বাগধারার অর্থ কী?",
+   "options": [
+    "নিয়ম ভেঙে ঊর্ধ্বতনকে এড়িয়ে কাজ করা",
+    "খুব দ্রুত কাজ করা",
+    "অলস হওয়া",
+    "বেশি খাওয়া"
+   ],
+   "correct": 0,
+   "explanation": "মধ্যবর্তী কর্তৃপক্ষকে এড়িয়ে সরাসরি কিছু করা বোঝায়।"
+  },
+  {
+   "subject": "c8_ban",
+   "chapter": 4,
+   "stem": "‘বিদ্রোহী’ কবিতাটি কার লেখা?",
+   "options": [
+    "রবীন্দ্রনাথ ঠাকুর",
+    "কাজী নজরুল ইসলাম",
+    "জীবনানন্দ দাশ",
+    "সুকান্ত ভট্টাচার্য"
+   ],
+   "correct": 1,
+   "explanation": "‘বিদ্রোহী’ কাজী নজরুল ইসলামের বিখ্যাত কবিতা।"
+  },
+  {
+   "subject": "c8_eng",
+   "chapter": 0,
+   "stem": "In 'The boy who came here is my brother', 'who' is a ___.",
+   "options": [
+    "conjunction",
+    "relative pronoun",
+    "preposition",
+    "adverb"
+   ],
+   "correct": 1,
+   "explanation": "'Who' joins the clause to 'the boy', so it is a relative pronoun."
+  },
+  {
+   "subject": "c8_eng",
+   "chapter": 0,
+   "stem": "Which of these is an abstract noun?",
+   "options": [
+    "table",
+    "river",
+    "honesty",
+    "teacher"
+   ],
+   "correct": 2,
+   "explanation": "Honesty is a quality that we cannot see or touch."
+  },
+  {
+   "subject": "c8_eng",
+   "chapter": 1,
+   "stem": "Passive of 'Rahim writes a letter':",
+   "options": [
+    "A letter was written by Rahim.",
+    "A letter is wrote by Rahim.",
+    "A letter has written by Rahim.",
+    "A letter is written by Rahim."
+   ],
+   "correct": 3,
+   "explanation": "Simple present passive: is/am/are + past participle."
+  },
+  {
+   "subject": "c8_eng",
+   "chapter": 1,
+   "stem": "By next year, she ___ her studies.",
+   "options": [
+    "will have completed",
+    "completes",
+    "completed",
+    "has completed"
+   ],
+   "correct": 0,
+   "explanation": "An action finished before a future time takes the future perfect."
+  },
+  {
+   "subject": "c8_eng",
+   "chapter": 2,
+   "stem": "Indirect speech of: He said, \"I am ill.\"",
+   "options": [
+    "He said that he is ill.",
+    "He said that he was ill.",
+    "He said that I was ill.",
+    "He says that he was ill."
+   ],
+   "correct": 1,
+   "explanation": "With a past reporting verb, 'am' becomes 'was' and 'I' becomes 'he'."
+  },
+  {
+   "subject": "c8_eng",
+   "chapter": 2,
+   "stem": "'If it rains, we ___ stay at home.'",
+   "options": [
+    "would have",
+    "had",
+    "will",
+    "did"
+   ],
+   "correct": 2,
+   "explanation": "First conditional: if + present, will + verb."
+  },
+  {
+   "subject": "c8_eng",
+   "chapter": 3,
+   "stem": "What does 'abundant' mean?",
+   "options": [
+    "very little",
+    "expensive",
+    "broken",
+    "plentiful"
+   ],
+   "correct": 3,
+   "explanation": "Abundant means existing in large amounts."
+  },
+  {
+   "subject": "c8_eng",
+   "chapter": 3,
+   "stem": "Which word is the antonym of 'ancient'?",
+   "options": [
+    "modern",
+    "old",
+    "historic",
+    "aged"
+   ],
+   "correct": 0,
+   "explanation": "Ancient means very old; modern is its opposite."
+  },
+  {
+   "subject": "c8_math",
+   "chapter": 0,
+   "stem": "একটি কলম ৫০ টাকায় কিনে ৬০ টাকায় বিক্রি করলে শতকরা লাভ কত?",
+   "options": [
+    "১০%",
+    "১৫%",
+    "২৫%",
+    "২০%"
+   ],
+   "correct": 3,
+   "explanation": "লাভ ১০ টাকা; (১০ ÷ ৫০) × ১০০ = ২০%।"
+  },
+  {
+   "subject": "c8_math",
+   "chapter": 0,
+   "stem": "৫০০ টাকার ১২% কত টাকা?",
+   "options": [
+    "৬০ টাকা",
+    "৫০ টাকা",
+    "১২ টাকা",
+    "১২০ টাকা"
+   ],
+   "correct": 0,
+   "explanation": "৫০০ × ১২/১০০ = ৬০ টাকা।"
+  },
+  {
+   "subject": "c8_math",
+   "chapter": 1,
+   "stem": "a² − b² = কত?",
+   "options": [
+    "(a − b)²",
+    "(a + b)(a − b)",
+    "(a + b)²",
+    "a² + b² − ২ab"
+   ],
+   "correct": 1,
+   "explanation": "a² − b² = (a + b)(a − b)।"
+  },
+  {
+   "subject": "c8_math",
+   "chapter": 1,
+   "stem": "(x − ৩)² এর বিস্তৃত রূপ কোনটি?",
+   "options": [
+    "x² − ৯",
+    "x² + ৬x + ৯",
+    "x² − ৬x + ৯",
+    "x² − ৩x + ৯"
+   ],
+   "correct": 2,
+   "explanation": "(a − b)² = a² − ২ab + b², তাই x² − ৬x + ৯।"
+  },
+  {
+   "subject": "c8_math",
+   "chapter": 2,
+   "stem": "x + y = ১০ এবং x − y = ২ হলে x = কত?",
+   "options": [
+    "৪",
+    "৫",
+    "৮",
+    "৬"
+   ],
+   "correct": 3,
+   "explanation": "দুটি যোগ করে ২x = ১২, তাই x = ৬ (y = ৪)।"
+  },
+  {
+   "subject": "c8_math",
+   "chapter": 3,
+   "stem": "পিথাগোরাসের উপপাদ্য অনুযায়ী সমকোণী ত্রিভুজের বাহু দুটি ৩ ও ৪ সেমি হলে অতিভুজ কত?",
+   "options": [
+    "৫ সেমি",
+    "৬ সেমি",
+    "৭ সেমি",
+    "১২ সেমি"
+   ],
+   "correct": 0,
+   "explanation": "অতিভুজ² = ৩² + ৪² = ২৫, তাই অতিভুজ = ৫ সেমি।"
+  },
+  {
+   "subject": "c8_math",
+   "chapter": 3,
+   "stem": "চতুর্ভুজের চার কোণের সমষ্টি কত?",
+   "options": [
+    "১৮০°",
+    "৩৬০°",
+    "২৭০°",
+    "৫৪০°"
+   ],
+   "correct": 1,
+   "explanation": "যেকোনো চতুর্ভুজের চার কোণের সমষ্টি ৩৬০°।"
+  },
+  {
+   "subject": "c8_math",
+   "chapter": 4,
+   "stem": "২, ৪, ৬, ৮, ১০ সংখ্যাগুলোর গড় কত?",
+   "options": [
+    "৫",
+    "৭",
+    "৬",
+    "৩০"
+   ],
+   "correct": 2,
+   "explanation": "যোগফল ৩০, সংখ্যা ৫টি; গড় = ৩০ ÷ ৫ = ৬।"
+  },
+  {
+   "subject": "c8_sci",
+   "chapter": 0,
+   "stem": "নিচের কোনটি উভচর প্রাণী?",
+   "options": [
+    "সাপ",
+    "টিকটিকি",
+    "ব্যাঙ",
+    "কচ্ছপ"
+   ],
+   "correct": 2,
+   "explanation": "ব্যাঙ জীবনের একটি পর্যায় পানিতে, আরেকটি স্থলে কাটায় — উভচর।"
+  },
+  {
+   "subject": "c8_sci",
+   "chapter": 0,
+   "stem": "শ্রেণিবিন্যাসের মৌলিক একক কোনটি?",
+   "options": [
+    "গণ",
+    "গোত্র",
+    "পর্ব",
+    "প্রজাতি"
+   ],
+   "correct": 3,
+   "explanation": "প্রজাতি (species) শ্রেণিবিন্যাসের মৌলিক একক।"
+  },
+  {
+   "subject": "c8_sci",
+   "chapter": 1,
+   "stem": "মানবদেহের সবচেয়ে বড় গ্রন্থি কোনটি?",
+   "options": [
+    "যকৃৎ",
+    "অগ্ন্যাশয়",
+    "থাইরয়েড",
+    "পিটুইটারি"
+   ],
+   "correct": 0,
+   "explanation": "যকৃৎ মানবদেহের বৃহত্তম গ্রন্থি।"
+  },
+  {
+   "subject": "c8_sci",
+   "chapter": 1,
+   "stem": "রক্তের কোন কণিকা রোগ প্রতিরোধে সাহায্য করে?",
+   "options": [
+    "লোহিত কণিকা",
+    "শ্বেত কণিকা",
+    "অণুচক্রিকা",
+    "প্লাজমা"
+   ],
+   "correct": 1,
+   "explanation": "শ্বেত রক্তকণিকা জীবাণু ধ্বংস করে রোগ প্রতিরোধ করে।"
+  },
+  {
+   "subject": "c8_sci",
+   "chapter": 2,
+   "stem": "লেবুর রসে কোন এসিড থাকে?",
+   "options": [
+    "ল্যাকটিক এসিড",
+    "সালফিউরিক এসিড",
+    "সাইট্রিক এসিড",
+    "হাইড্রোক্লোরিক এসিড"
+   ],
+   "correct": 2,
+   "explanation": "লেবুজাতীয় ফলে সাইট্রিক এসিড থাকে।"
+  },
+  {
+   "subject": "c8_sci",
+   "chapter": 2,
+   "stem": "এসিড নীল লিটমাস কাগজকে কোন রঙে পরিবর্তন করে?",
+   "options": [
+    "সবুজ",
+    "হলুদ",
+    "কালো",
+    "লাল"
+   ],
+   "correct": 3,
+   "explanation": "এসিড নীল লিটমাসকে লাল করে; ক্ষারক লাল লিটমাসকে নীল করে।"
+  },
+  {
+   "subject": "c8_sci",
+   "chapter": 3,
+   "stem": "বিদ্যুৎ প্রবাহের একক কী?",
+   "options": [
+    "অ্যাম্পিয়ার",
+    "ভোল্ট",
+    "ওহম",
+    "ওয়াট"
+   ],
+   "correct": 0,
+   "explanation": "বিদ্যুৎ প্রবাহের একক অ্যাম্পিয়ার; বিভব পার্থক্যের ভোল্ট, রোধের ওহম।"
+  },
+  {
+   "subject": "c8_sci",
+   "chapter": 4,
+   "stem": "চাঁদের নিজস্ব আলো নেই; চাঁদ কোথা থেকে আলো পায়?",
+   "options": [
+    "পৃথিবী",
+    "সূর্য",
+    "তারা",
+    "নিজের আগুন থেকে"
+   ],
+   "correct": 1,
+   "explanation": "চাঁদ সূর্যের আলো প্রতিফলিত করে বলে উজ্জ্বল দেখায়।"
+  },
+  {
+   "subject": "c8_bgs",
+   "chapter": 0,
+   "stem": "মুজিবনগর সরকার কোন তারিখে শপথ গ্রহণ করে?",
+   "options": [
+    "২৬শে মার্চ ১৯৭১",
+    "১০ই এপ্রিল ১৯৭১",
+    "১৬ই ডিসেম্বর ১৯৭১",
+    "১৭ই এপ্রিল ১৯৭১"
+   ],
+   "correct": 3,
+   "explanation": "১০ই এপ্রিল সরকার গঠিত হয় এবং ১৭ই এপ্রিল ১৯৭১ মেহেরপুরের মুজিবনগরে শপথ নেয়।"
+  },
+  {
+   "subject": "c8_bgs",
+   "chapter": 0,
+   "stem": "১৯৭০ সালের নির্বাচনে কোন দল সংখ্যাগরিষ্ঠতা পায়?",
+   "options": [
+    "আওয়ামী লীগ",
+    "মুসলিম লীগ",
+    "পিপলস পার্টি",
+    "যুক্তফ্রন্ট"
+   ],
+   "correct": 0,
+   "explanation": "১৯৭০ সালের নির্বাচনে আওয়ামী লীগ নিরঙ্কুশ সংখ্যাগরিষ্ঠতা পায়।"
+  },
+  {
+   "subject": "c8_bgs",
+   "chapter": 1,
+   "stem": "বাংলাদেশের সংবিধান কবে থেকে কার্যকর হয়?",
+   "options": [
+    "২৬শে মার্চ ১৯৭২",
+    "১৬ই ডিসেম্বর ১৯৭২",
+    "৪ঠা নভেম্বর ১৯৭২",
+    "২১শে ফেব্রুয়ারি ১৯৭৩"
+   ],
+   "correct": 1,
+   "explanation": "সংবিধান ৪ঠা নভেম্বর ১৯৭২ গৃহীত হয় এবং ১৬ই ডিসেম্বর ১৯৭২ থেকে কার্যকর হয়।"
+  },
+  {
+   "subject": "c8_bgs",
+   "chapter": 1,
+   "stem": "বাংলাদেশের আইনসভার নাম কী?",
+   "options": [
+    "মন্ত্রিপরিষদ",
+    "সুপ্রিম কোর্ট",
+    "জাতীয় সংসদ",
+    "নির্বাচন কমিশন"
+   ],
+   "correct": 2,
+   "explanation": "জাতীয় সংসদ বাংলাদেশের আইন প্রণয়নকারী সংস্থা।"
+  },
+  {
+   "subject": "c8_bgs",
+   "chapter": 2,
+   "stem": "বাংলাদেশের মুদ্রার নাম কী?",
+   "options": [
+    "রুপি",
+    "ডলার",
+    "দিনার",
+    "টাকা"
+   ],
+   "correct": 3,
+   "explanation": "বাংলাদেশের মুদ্রা টাকা।"
+  },
+  {
+   "subject": "c8_bgs",
+   "chapter": 2,
+   "stem": "বাংলাদেশের কেন্দ্রীয় ব্যাংকের নাম কী?",
+   "options": [
+    "বাংলাদেশ ব্যাংক",
+    "সোনালী ব্যাংক",
+    "জনতা ব্যাংক",
+    "অগ্রণী ব্যাংক"
+   ],
+   "correct": 0,
+   "explanation": "বাংলাদেশ ব্যাংক দেশের কেন্দ্রীয় ব্যাংক।"
+  },
+  {
+   "subject": "c8_bgs",
+   "chapter": 3,
+   "stem": "জাতিসংঘের মহাসচিব প্রধানত কোন অঙ্গের প্রধান?",
+   "options": [
+    "সাধারণ পরিষদ",
+    "সচিবালয়",
+    "নিরাপত্তা পরিষদ",
+    "আন্তর্জাতিক আদালত"
+   ],
+   "correct": 1,
+   "explanation": "মহাসচিব জাতিসংঘের সচিবালয়ের প্রধান।"
+  },
+  {
+   "subject": "c8_bgs",
+   "chapter": 3,
+   "stem": "জাতিসংঘ নিরাপত্তা পরিষদের স্থায়ী সদস্য কয়টি দেশ?",
+   "options": [
+    "৩টি",
+    "১০টি",
+    "৫টি",
+    "১৫টি"
+   ],
+   "correct": 2,
+   "explanation": "যুক্তরাষ্ট্র, যুক্তরাজ্য, ফ্রান্স, রাশিয়া ও চীন — ৫টি স্থায়ী সদস্য।"
+  },
+  {
+   "subject": "c8_ict",
+   "chapter": 0,
+   "stem": "একাধিক কম্পিউটার যুক্ত করে তথ্য আদান-প্রদানের ব্যবস্থাকে কী বলে?",
+   "options": [
+    "প্রোগ্রাম",
+    "নেটওয়ার্ক",
+    "অপারেটিং সিস্টেম",
+    "ডেটাবেজ"
+   ],
+   "correct": 1,
+   "explanation": "পরস্পর যুক্ত কম্পিউটারের ব্যবস্থাকে কম্পিউটার নেটওয়ার্ক বলে।"
+  },
+  {
+   "subject": "c8_ict",
+   "chapter": 0,
+   "stem": "LAN-এর পূর্ণরূপ কী?",
+   "options": [
+    "Large Area Network",
+    "Long Access Network",
+    "Local Area Network",
+    "Line Area Network"
+   ],
+   "correct": 2,
+   "explanation": "LAN মানে Local Area Network — একটি ভবন বা প্রতিষ্ঠানের ভেতরের নেটওয়ার্ক।"
+  },
+  {
+   "subject": "c8_ict",
+   "chapter": 1,
+   "stem": "ওয়েবসাইট দেখার জন্য কোন সফটওয়্যার লাগে?",
+   "options": [
+    "স্প্রেডশিট",
+    "অ্যান্টিভাইরাস",
+    "কম্পাইলার",
+    "ওয়েব ব্রাউজার"
+   ],
+   "correct": 3,
+   "explanation": "Chrome, Firefox-এর মতো ওয়েব ব্রাউজার দিয়ে ওয়েবসাইট দেখা হয়।"
+  },
+  {
+   "subject": "c8_ict",
+   "chapter": 1,
+   "stem": "URL-এর পূর্ণরূপ কী?",
+   "options": [
+    "Uniform Resource Locator",
+    "Universal Resource Link",
+    "Uniform Record Locator",
+    "Unique Resource Link"
+   ],
+   "correct": 0,
+   "explanation": "URL মানে Uniform Resource Locator, অর্থাৎ ওয়েব ঠিকানা।"
+  },
+  {
+   "subject": "c8_ict",
+   "chapter": 2,
+   "stem": "নিচের কোনটি ওয়ার্ড প্রসেসিং সফটওয়্যার?",
+   "options": [
+    "MS Excel",
+    "MS Word",
+    "MS PowerPoint",
+    "MS Paint"
+   ],
+   "correct": 1,
+   "explanation": "লেখালেখি ও ডকুমেন্ট তৈরির জন্য MS Word ব্যবহার হয়।"
+  },
+  {
+   "subject": "c8_ict",
+   "chapter": 2,
+   "stem": "স্প্রেডশিটে A1 থেকে A5 সেলের যোগফল বের করার সূত্র কোনটি?",
+   "options": [
+    "=ADD(A1:A5)",
+    "=TOTAL(A1:A5)",
+    "=SUM(A1:A5)",
+    "=PLUS(A1:A5)"
+   ],
+   "correct": 2,
+   "explanation": "SUM ফাংশন দিয়ে একটি পরিসরের সংখ্যার যোগফল বের করা হয়।"
+  },
+  {
+   "subject": "c8_ict",
+   "chapter": 3,
+   "stem": "অন্যের লেখা বা ছবি অনুমতি ছাড়া নিজের নামে চালানোকে কী বলে?",
+   "options": [
+    "হ্যাকিং",
+    "ফিশিং",
+    "স্প্যামিং",
+    "প্লেজিয়ারিজম"
+   ],
+   "correct": 3,
+   "explanation": "অন্যের সৃষ্টিকর্ম নিজের বলে চালানো প্লেজিয়ারিজম বা কুম্ভিলকবৃত্তি।"
+  },
+  {
+   "subject": "c8_ict",
+   "chapter": 3,
+   "stem": "ভুয়া ইমেইল বা ওয়েবসাইট দিয়ে পাসওয়ার্ড চুরির চেষ্টাকে কী বলে?",
+   "options": [
+    "ফিশিং",
+    "ব্রাউজিং",
+    "আপলোডিং",
+    "ফরম্যাটিং"
+   ],
+   "correct": 0,
+   "explanation": "ফিশিংয়ে প্রতারকেরা বিশ্বাসযোগ্য সংস্থা সেজে তথ্য চুরি করে।"
+  }
+ ]
+}
