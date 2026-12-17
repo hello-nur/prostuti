@@ -33,6 +33,7 @@ type QuestionInput struct {
 	ExaminerNote string
 	CreatedBy    *int64
 	ReviewedBy   *int64
+	AIBatchID    *int64
 }
 
 type PartInput struct {
@@ -177,6 +178,7 @@ func CreateQuestion(ctx context.Context, in QuestionInput) (*models.Question, er
 		ExaminerNote: optional(in.ExaminerNote),
 		CreatedBy:    in.CreatedBy,
 		ReviewedBy:   in.ReviewedBy,
+		AIBatchID:    in.AIBatchID,
 	}
 
 	err := db.Transaction(ctx, func(ctx context.Context) error {

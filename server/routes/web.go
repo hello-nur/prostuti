@@ -91,6 +91,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 		route.Middleware(gate.FreshPassword{}, gate.Verified{}).Group(func(route *routing.Router) {
 			route.Get("/profile", profile.Edit).Name("profile.edit")
+			route.Post("/bookmarks", bookmarks.Store).Name("bookmarks.store").Middleware(middleware.ThrottlePerMinute(60).WithBucket("bookmarks"))
+			route.Delete("/bookmarks/{bookmark}", bookmarks.Destroy).Name("bookmarks.destroy")
 			route.Put("/profile", profile.Update).Name("profile.update")
 
 			staff := route.Middleware(gate.Staff{})
@@ -113,9 +115,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/bank", bank.Index).Name("bank.index")
 				route.Get("/creative", creative.Index).Name("creative.index")
 				route.Get("/bookmarks", bookmarks.Index).Name("bookmarks.index")
-				route.Post("/bookmarks", bookmarks.Store).Name("bookmarks.store").Middleware(middleware.ThrottlePerMinute(60).WithBucket("bookmarks"))
 				route.Put("/bookmarks/{bookmark}", bookmarks.Update).Name("bookmarks.update")
-				route.Delete("/bookmarks/{bookmark}", bookmarks.Destroy).Name("bookmarks.destroy")
 				route.Get("/progress", progress.Show).Name("progress.show")
 				route.Get("/ai-practice", aipractice.Create).Name("ai-practice.create")
 				route.Post("/ai-practice", aipractice.Store).Name("ai-practice.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("ai-practice"))

@@ -2,6 +2,8 @@
 package aidrafts
 
 import (
+	"go.laravel.com/date"
+	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/queue"
@@ -10,6 +12,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/catalog"
 	"app/jobs"
 	"app/models"
 	"app/services"
@@ -24,7 +27,11 @@ func Create(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	recent, err := model.Query[models.AIRequest]().OrderByDesc("id").Limit(30).Get(r)
+	batches, err := model.Query[models.AIBatch]().
+		With("chapter.subject").
+		WithQuery("requests", func(q *model.Builder[models.AIRequest]) *model.Builder[models.AIRequest] { return q.OrderBy("id") }).
+		OrderByDesc("id").
+		Paginate(r, r.Page(25))
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -36,7 +43,7 @@ func Create(r *web.Request) *web.Response {
 	return inertia.Render("Admin/AI/Create", inertia.Props{
 		"subjects":   subjects,
 		"chapters":   chapters,
-		"recent":     recent,
+		"batches":    batches,
 		"configured": client.Configured(),
 	})
 }
@@ -72,22 +79,89 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	user := models.CurrentUser(r)
+	batch := models.AIBatch{
+		UserID:     &user.ID,
+		ChapterID:  form.ChapterID,
+		Count:      form.Count,
+		Difficulty: form.Difficulty,
+		Language:   form.Language,
+		Status:     models.BatchQueued,
+	}
+	if err := model.Create(r, &batch); err != nil {
+		return web.Fail(err)
+	}
+
 	_, err = queue.Dispatch(r, jobs.GenerateDrafts{
 		ChapterID:  form.ChapterID,
 		Count:      form.Count,
 		Difficulty: form.Difficulty,
 		Language:   form.Language,
 		UserID:     &user.ID,
+		BatchID:    &batch.ID,
 	})
+	if err != nil {
+		message := err.Error()
+		_ = model.Update(r, &batch, db.Values{"status": models.BatchFailed, "error": &message, "finished_at": date.Now(r)})
+		return web.Fail(err)
+	}
+
+	if err := actions.Audit(r, "ai.drafts_requested", "chapter", form.ChapterID, map[string]any{"count": form.Count, "difficulty": form.Difficulty, "batch": batch.ID}); err != nil {
+		return web.Fail(err)
+	}
+
+	inertia.Flash(r, "toast", "The AI is writing the questions. The bell will tell you when they are ready.")
+
+	return web.Back()
+}
+
+func Show(r *web.Request) *web.Response {
+	batch, err := model.FromRoute[models.AIBatch](r, "batch")
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := model.Load(r, &batch, "chapter.subject"); err != nil {
+		return web.Fail(err)
+	}
+
+	calls, err := model.Query[models.AIRequest]().WhereEq("ai_batch_id", batch.ID).OrderBy("id").Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	questions, err := catalog.LoadBody(model.Query[models.Question]().WhereEq("ai_batch_id", batch.ID)).OrderBy("id").Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	if err := actions.Audit(r, "ai.drafts_requested", "chapter", form.ChapterID, map[string]any{"count": form.Count, "difficulty": form.Difficulty}); err != nil {
+	user := models.CurrentUser(r)
+	ids := make([]int64, len(questions))
+	for i, q := range questions {
+		ids[i] = q.ID
+	}
+	saved, err := catalog.Bookmarked(r, user.ID, ids)
+	if err != nil {
+		return web.Fail(err)
+	}
+	cards := make([]catalog.StudyCard, len(questions))
+	for i, q := range questions {
+		cards[i] = catalog.Card(r, q, saved)
+	}
+
+	if err := markSeen(r, &batch, user); err != nil {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "The AI is writing the questions. They will appear in the review queue in a minute or two.")
+	return inertia.Render("Admin/AI/Show", inertia.Props{
+		"batch":     batch,
+		"calls":     calls,
+		"questions": cards,
+	})
+}
 
-	return web.Back()
+// markSeen clears the bell's notice once the reviewer who asked opens a finished batch.
+func markSeen(r *web.Request, batch *models.AIBatch, user *models.User) error {
+	if !batch.Finished() || batch.SeenAt != nil || batch.UserID == nil || *batch.UserID != user.ID {
+		return nil
+	}
+
+	return model.Update(r, batch, db.Values{"seen_at": date.Now(r)})
 }

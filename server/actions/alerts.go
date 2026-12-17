@@ -2,6 +2,7 @@ package actions
 
 import (
 	"context"
+	"fmt"
 
 	"go.laravel.com/model"
 
@@ -40,7 +41,10 @@ func StaffAlerts(ctx context.Context, user *models.User) ([]StaffAlert, error) {
 		}})
 	}
 
-	alerts := []StaffAlert{}
+	alerts, err := finishedBatches(ctx, user)
+	if err != nil {
+		return nil, err
+	}
 	for _, c := range checks {
 		n, err := c.count()
 		if err != nil {
@@ -53,4 +57,42 @@ func StaffAlerts(ctx context.Context, user *models.User) ([]StaffAlert, error) {
 	}
 
 	return alerts, nil
+}
+
+// finishedBatches gives one alert for each AI batch the user asked for that finished since they last looked...
+func finishedBatches(ctx context.Context, user *models.User) ([]StaffAlert, error) {
+	alerts := []StaffAlert{}
+	if !user.CanReview() {
+		return alerts, nil
+	}
+
+	batches, err := model.Query[models.AIBatch]().
+		With("chapter").
+		WhereEq("user_id", user.ID).
+		WhereIn("status", []models.AIBatchStatus{models.BatchDone, models.BatchFailed}).
+		WhereNull("seen_at").
+		OrderByDesc("id").
+		Limit(10).
+		Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, b := range batches {
+		alerts = append(alerts, StaffAlert{Label: batchNotice(b), Count: 1, Href: fmt.Sprintf("/admin/ai/%d", b.ID)})
+	}
+
+	return alerts, nil
+}
+
+func batchNotice(b models.AIBatch) string {
+	chapter := "a chapter"
+	if b.Chapter != nil {
+		chapter = b.Chapter.Name
+	}
+	if b.Status == models.BatchFailed {
+		return fmt.Sprintf("AI questions failed: %s", chapter)
+	}
+
+	return fmt.Sprintf("AI wrote %d of %d questions: %s", b.Saved, b.Count, chapter)
 }

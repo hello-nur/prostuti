@@ -4,6 +4,7 @@ package ai
 import (
 	"cmp"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"regexp"
@@ -35,6 +36,7 @@ type Client struct {
 type Request struct {
 	Purpose     string
 	UserID      *int64
+	BatchID     *int64
 	System      string
 	Prompt      string
 	Temperature float64
@@ -204,8 +206,11 @@ func (c *Client) groq(ctx context.Context, model string, req Request) (string, i
 	if res.Status == 429 {
 		return "", 0, rateLimit(res)
 	}
+	if text, ok := rejectedJSON(res); ok {
+		return text, 0, nil
+	}
 	if res.Failed() {
-		return "", 0, fmt.Errorf("status %d: %s", res.Status, short(res.Text()))
+		return "", 0, failure(res)
 	}
 
 	type reply struct {
@@ -243,7 +248,7 @@ func (c *Client) gemini(ctx context.Context, model string, req Request) (string,
 		return "", 0, err
 	}
 	if res.Failed() {
-		return "", 0, fmt.Errorf("status %d: %s", res.Status, short(res.Text()))
+		return "", 0, failure(res)
 	}
 
 	type reply struct {
@@ -282,13 +287,14 @@ func (c *Client) gemini(ctx context.Context, model string, req Request) (string,
 
 func (c *Client) log(ctx context.Context, req Request, call call, started time.Time, tokens int, err error) {
 	entry := models.AIRequest{
-		UserID:   req.UserID,
-		Purpose:  req.Purpose,
-		Provider: call.provider,
-		Model:    call.model,
-		OK:       err == nil,
-		Millis:   int(date.Now(ctx).Sub(started).Milliseconds()),
-		Tokens:   tokens,
+		UserID:    req.UserID,
+		AIBatchID: req.BatchID,
+		Purpose:   req.Purpose,
+		Provider:  call.provider,
+		Model:     call.model,
+		OK:        err == nil,
+		Millis:    int(date.Now(ctx).Sub(started).Milliseconds()),
+		Tokens:    tokens,
 	}
 	if err != nil {
 		msg := short(err.Error())
@@ -296,6 +302,39 @@ func (c *Client) log(ctx context.Context, req Request, call call, started time.T
 	}
 
 	_ = model.Create(ctx, &entry)
+}
+
+// rejectedJSON returns the answer Groq refused because its own JSON check failed: the caller's check is more forgiving...
+func rejectedJSON(res *httpclient.Response) (string, bool) {
+	if res.Status != 400 {
+		return "", false
+	}
+
+	var body struct {
+		Error struct {
+			Code             string `json:"code"`
+			FailedGeneration string `json:"failed_generation"`
+		} `json:"error"`
+	}
+	if json.Unmarshal([]byte(res.Text()), &body) != nil || body.Error.Code != "json_validate_failed" {
+		return "", false
+	}
+
+	return body.Error.FailedGeneration, strings.TrimSpace(body.Error.FailedGeneration) != ""
+}
+
+// failure describes a failed reply by the provider's own message, when it gives one.
+func failure(res *httpclient.Response) error {
+	var body struct {
+		Error struct {
+			Message string `json:"message"`
+		} `json:"error"`
+	}
+	if json.Unmarshal([]byte(res.Text()), &body) == nil && body.Error.Message != "" {
+		return fmt.Errorf("status %d: %s", res.Status, short(body.Error.Message))
+	}
+
+	return fmt.Errorf("status %d: %s", res.Status, short(res.Text()))
 }
 
 func short(s string) string {

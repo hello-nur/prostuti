@@ -42,7 +42,7 @@ Write math with Unicode (×, ÷, √, ², π, θ), not LaTeX.`, level),
 		var out struct {
 			Reply string `json:"reply"`
 		}
-		if err := json.Unmarshal([]byte(stripFence(text)), &out); err != nil {
+		if err := decode(text, &out); err != nil {
 			return err
 		}
 		if strings.TrimSpace(out.Reply) == "" {

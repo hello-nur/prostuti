@@ -5,6 +5,7 @@ import (
 	"go.laravel.com/routing"
 
 	"app/gate"
+	"app/handlers/adminbookmarks"
 	"app/handlers/adminchapters"
 	"app/handlers/adminexams"
 	"app/handlers/adminhome"
@@ -19,6 +20,7 @@ import (
 	"app/handlers/adminsubjects"
 	"app/handlers/admintopics"
 	"app/handlers/admintracks"
+	"app/handlers/aibatchbookmarks"
 	"app/handlers/aidrafts"
 	"app/handlers/auditlogs"
 	"app/handlers/examquestions"
@@ -52,6 +54,10 @@ func Admin(route *routing.Router) {
 	reviewers.Put("/reports/{report}", adminreports.Update).Name("reports.update")
 	reviewers.Get("/ai", aidrafts.Create).Name("ai.create")
 	reviewers.Post("/ai", aidrafts.Store).Name("ai.store").Middleware(middleware.ThrottlePerMinute(6).WithBucket("ai-drafts"))
+	reviewers.Get("/ai/{batch}", aidrafts.Show).Name("ai.show")
+	reviewers.Post("/ai/{batch}/bookmarks", aibatchbookmarks.Store).Name("ai.bookmarks.store")
+	reviewers.Delete("/ai/{batch}/bookmarks", aibatchbookmarks.Destroy).Name("ai.bookmarks.destroy")
+	reviewers.Get("/saved", adminbookmarks.Index).Name("saved.index")
 
 	content := route.Middleware(gate.ContentManagers{})
 	content.Get("/imports/new", questionimports.Create).Name("imports.create")

@@ -17,6 +17,7 @@ export default function AdminLayout({ title, children }: { title: string; childr
         { href: '/admin/questions', label: 'Questions', icon: 'book', show: true },
         { href: '/admin/reports', label: 'Reports', icon: 'chart', show: user.can_review },
         { href: '/admin/ai', label: 'AI questions', icon: 'sparkles', show: user.can_review },
+        { href: '/admin/saved', label: 'Saved questions', icon: 'bookmark', show: user.can_review },
         { href: '/admin/imports/new', label: 'Import', icon: 'upload', show: user.can_manage_content },
         { href: '/admin/syllabus', label: 'Syllabus', icon: 'book', show: user.can_manage_content },
         { href: '/admin/exams', label: 'Exams', icon: 'calendar', show: user.can_manage_exams },
@@ -35,9 +36,9 @@ export default function AdminLayout({ title, children }: { title: string; childr
     };
 
     return (
-        <div className="min-h-dvh lg:grid lg:grid-cols-[240px_1fr]">
+        <div className="min-h-dvh lg:grid lg:grid-cols-[240px_1fr] print:block">
             <Head title={`${title} · Prostuti admin`} />
-            <aside className="border-b border-line bg-card lg:sticky lg:top-0 lg:h-dvh lg:self-start lg:overflow-y-auto lg:border-r lg:border-b-0">
+            <aside className="print:hidden border-b border-line bg-card lg:sticky lg:top-0 lg:h-dvh lg:self-start lg:overflow-y-auto lg:border-r lg:border-b-0">
                 <div className="flex items-center gap-2 p-5">
                     <Link href="/admin" className="flex items-center gap-2">
                         <Logo className="text-sm" />
@@ -66,7 +67,7 @@ export default function AdminLayout({ title, children }: { title: string; childr
             </aside>
             <div className="min-w-0">
                 <AdminHeader />
-                <main className="p-4 lg:p-8">{children}</main>
+                <main className="p-4 lg:p-8 print:p-0">{children}</main>
             </div>
             <Flash />
         </div>

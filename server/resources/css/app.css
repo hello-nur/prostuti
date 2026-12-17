@@ -78,6 +78,20 @@ body {
     @apply bg-bg text-ink;
 }
 
+/* Tailwind v4 leaves buttons with the arrow cursor; show the hand on everything clickable, as v3 did. */
+@layer base {
+    a[href],
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    select:not(:disabled),
+    summary,
+    label:has(input[type='checkbox'], input[type='radio']),
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
 @utility card {
     @apply rounded-2xl border border-line bg-card shadow-[0_1px_2px_rgb(0_0_0/.06),0_4px_14px_rgb(0_0_0/.05)];
 }

@@ -33,7 +33,7 @@ func (j PrepareAIPractice) Handle(ctx context.Context) error {
 	}
 
 	s := attempt.Settings.V
-	questions, err := writeChecked(ctx, order{s.ChapterIDs[0], s.Count, max(s.Difficulty, 1), s.Language, &attempt.UserID})
+	questions, err := writeChecked(ctx, order{s.ChapterIDs[0], s.Count, max(s.Difficulty, 1), s.Language, &attempt.UserID, nil})
 	if err != nil {
 		message := err.Error()
 		if len(message) > 480 {

@@ -66,6 +66,7 @@ type Question struct {
 	ExaminerNote  *string        `json:"examiner_note"`
 	CreatedBy     *int64         `json:"created_by"`
 	ReviewedBy    *int64         `json:"reviewed_by"`
+	AIBatchID     *int64         `json:"ai_batch_id" db:"ai_batch_id"`
 	ReportCount   int            `json:"report_count" db:",default"`
 	AnsweredCount int            `json:"answered_count" db:",default"`
 	CorrectCount  int            `json:"correct_count" db:",default"`

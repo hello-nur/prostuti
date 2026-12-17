@@ -1,0 +1,164 @@
+package feature_test
+
+import (
+	"errors"
+	"fmt"
+	"net/url"
+	"testing"
+
+	"go.laravel.com/db"
+	"go.laravel.com/httpclienttest"
+	"go.laravel.com/laraveltest"
+	"go.laravel.com/model"
+	"go.laravel.com/queuetest"
+
+	"app/database/factories"
+	"app/jobs"
+	"app/models"
+	"app/tests"
+)
+
+const batchStem = "A car covers 100 m in 20 s. What is its average speed?"
+
+func TestWritingQuestionsQueuesABatch(t *testing.T) {
+	client := tests.New(t)
+	queued := queuetest.New(client)
+	reviewer := client.Create(factories.Staff(models.Reviewer))
+	chapter := chapterOf(t, client, "ssc_phy", 2)
+
+	client.ActingAs(&reviewer).From("/admin/ai").Post("/admin/ai", url.Values{
+		"chapter_id": {id(chapter.ID)}, "count": {"5"}, "difficulty": {"3"}, "language": {"en"},
+	}).AssertRedirectBackWithoutErrors()
+
+	batch, err := model.Query[models.AIBatch]().WhereEq("user_id", reviewer.ID).First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if batch.Status != models.BatchQueued || batch.Count != 5 || batch.ChapterID != chapter.ID {
+		t.Fatalf("want a queued batch of 5, got %+v", batch)
+	}
+	queued.AssertPushed(func(job queuetest.Job[jobs.GenerateDrafts]) bool {
+		return job.Job.BatchID != nil && *job.Job.BatchID == batch.ID
+	})
+
+	client.ActingAs(&reviewer).Get("/admin/ai").AssertOK().
+		AssertProp("batches.total", 1).
+		AssertProp("batches.data.0.status", "queued")
+}
+
+func TestAFinishedBatchRingsTheBellUntilItIsOpened(t *testing.T) {
+	client := tests.New(t)
+	reviewer := client.Create(factories.Staff(models.Reviewer))
+	batch := writeBatch(t, client, &reviewer)
+	page := fmt.Sprintf("/admin/ai/%d", batch.ID)
+
+	client.AssertDatabaseHas("ai_batches", db.Values{"id": batch.ID, "status": "done", "saved": 1})
+	client.AssertDatabaseHas("ai_requests", db.Values{"ai_batch_id": batch.ID, "purpose": "write"})
+	client.AssertDatabaseHas("ai_requests", db.Values{"ai_batch_id": batch.ID, "purpose": "examine"})
+	client.AssertDatabaseHas("questions", db.Values{"ai_batch_id": batch.ID, "stem": batchStem, "status": "review"})
+
+	client.ActingAs(&reviewer).Get("/admin").AssertOK().
+		AssertProp("alerts.0.href", page).
+		AssertProp("alerts.0.count", 1)
+
+	client.ActingAs(&reviewer).Get(page).AssertOK().
+		AssertInertia("Admin/AI/Show").
+		AssertProp("batch.status", "done").
+		AssertProp("questions.0.stem", batchStem).
+		AssertProp("calls.0.purpose", "write")
+
+	client.ActingAs(&reviewer).Get("/admin").AssertOK().
+		AssertProp("alerts.0.href", "/admin/questions?status=review")
+}
+
+func TestAFailedBatchKeepsItsError(t *testing.T) {
+	client := tests.New(t)
+	reviewer := client.Create(factories.Staff(models.Reviewer))
+	batch := queuedBatch(t, client, &reviewer)
+
+	if err := (jobs.GenerateDrafts{BatchID: &batch.ID}).Failed(client.Context(), errors.New("the AI is down")); err != nil {
+		t.Fatal(err)
+	}
+
+	client.AssertDatabaseHas("ai_batches", db.Values{"id": batch.ID, "status": "failed", "error": "the AI is down"})
+	client.ActingAs(&reviewer).Get("/admin").AssertOK().
+		AssertProp("alerts.0.href", fmt.Sprintf("/admin/ai/%d", batch.ID))
+}
+
+func TestReviewersSaveAWholeBatchOrSingleQuestions(t *testing.T) {
+	client := tests.New(t)
+	reviewer := client.Create(factories.Staff(models.Reviewer))
+	batch := writeBatch(t, client, &reviewer)
+	page := fmt.Sprintf("/admin/ai/%d", batch.ID)
+	question, err := model.Query[models.Question]().WhereEq("ai_batch_id", batch.ID).First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	saved := db.Values{"user_id": reviewer.ID, "question_id": question.ID}
+
+	client.ActingAs(&reviewer).From(page).Post(page+"/bookmarks", nil).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("bookmarks", saved)
+	client.ActingAs(&reviewer).Get("/admin/saved").AssertOK().AssertProp("bookmarks.0.id", question.ID)
+
+	client.ActingAs(&reviewer).From(page).Delete(page + "/bookmarks").AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseMissing("bookmarks", saved)
+
+	client.ActingAs(&reviewer).From(page).Post("/bookmarks", url.Values{"question_id": {id(question.ID)}}).AssertRedirectBackWithoutErrors()
+	mark, err := model.Query[models.Bookmark]().WhereEq("user_id", reviewer.ID).WhereEq("question_id", question.ID).First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&reviewer).Get(page).AssertOK().AssertProp("questions.0.bookmark_id", mark.ID)
+}
+
+func queuedBatch(t *testing.T, client *laraveltest.Client, reviewer *models.User) models.AIBatch {
+	t.Helper()
+	batch := models.AIBatch{
+		UserID: &reviewer.ID, ChapterID: chapterOf(t, client, "ssc_phy", 2).ID,
+		Count: 1, Difficulty: 3, Language: "en", Status: models.BatchQueued,
+	}
+	if err := model.Create(client.Context(), &batch); err != nil {
+		t.Fatal(err)
+	}
+
+	return batch
+}
+
+// writeBatch runs a one-question batch against a fake AI that writes one question and confirms it.
+func writeBatch(t *testing.T, client *laraveltest.Client, reviewer *models.User) models.AIBatch {
+	t.Helper()
+	batch := queuedBatch(t, client, reviewer)
+	writer := `{"questions":[{"q":"` + batchStem + `","options":["5 m/s","2 m/s","20 m/s","50 m/s"],"answer":0,"answer_text":"5 m/s","explanation":"100 ÷ 20 = 5 m/s."}]}`
+	examiner := `{"results":[{"i":0,"correct":0,"subject_ok":true}]}`
+	httpclienttest.New(client).Respond("api.groq.com/*", httpclienttest.NewSequence(
+		groqReply(writer), groqReply(examiner),
+	).WhenEmpty(httpclienttest.Status(503)))
+
+	client.Attempt(jobs.GenerateDrafts{
+		ChapterID: batch.ChapterID, Count: 1, Difficulty: 3, Language: "en", UserID: &reviewer.ID, BatchID: &batch.ID,
+	}).AssertSucceeded()
+
+	return batch
+}
+
+func TestAnswersGroqRejectsAsBadJSONAreStillUsed(t *testing.T) {
+	client := tests.New(t)
+	reviewer := client.Create(factories.Staff(models.Reviewer))
+	batch := queuedBatch(t, client, &reviewer)
+	stem := "Read the statements:\ni) Speed is a scalar\nii) Velocity is a vector\nWhich is correct?"
+	writer := `{"questions":[{"q":"` + stem + `","options":["i only","ii only","i and ii","none"],"answer":2,"answer_text":"i and ii"}]}`
+	rejected := httpclienttest.JSON(map[string]any{"error": map[string]string{
+		"message": "Failed to validate JSON.", "code": "json_validate_failed", "failed_generation": writer,
+	}}).WithStatus(400)
+	examiner := `{"results":[{"i":0,"correct":2,"subject_ok":true}]}`
+	httpclienttest.New(client).Respond("api.groq.com/*", httpclienttest.NewSequence(
+		rejected, groqReply(examiner),
+	).WhenEmpty(httpclienttest.Status(503)))
+
+	client.Attempt(jobs.GenerateDrafts{
+		ChapterID: batch.ChapterID, Count: 1, Difficulty: 3, Language: "en", UserID: &reviewer.ID, BatchID: &batch.ID,
+	}).AssertSucceeded()
+
+	client.AssertDatabaseHas("questions", db.Values{"ai_batch_id": batch.ID, "stem": stem})
+	client.AssertDatabaseHas("ai_batches", db.Values{"id": batch.ID, "status": "done", "saved": 1})
+}

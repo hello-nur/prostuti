@@ -183,6 +183,37 @@ export function dhakaTime(iso: string, withDate = true): string {
     });
 }
 
+export interface AIRequest {
+    id: number;
+    purpose: string;
+    provider: string;
+    model: string;
+    ok: boolean;
+    millis: number;
+    tokens: number;
+    error: string | null;
+    created_at: string;
+}
+
+export type AIBatchStatus = 'queued' | 'running' | 'done' | 'failed';
+
+export interface AIBatch {
+    id: number;
+    user_id: number | null;
+    chapter_id: number;
+    count: number;
+    difficulty: number;
+    language: string;
+    status: AIBatchStatus;
+    saved: number;
+    error: string | null;
+    started_at: string | null;
+    finished_at: string | null;
+    created_at: string;
+    chapter?: Chapter & { subject?: Subject };
+    requests?: AIRequest[];
+}
+
 export interface Paginated<T> {
     data: T[];
     current_page: number;

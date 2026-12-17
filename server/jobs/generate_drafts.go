@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"go.laravel.com/date"
+	"go.laravel.com/db"
 	"go.laravel.com/model"
 	"go.laravel.com/queue"
 
@@ -23,6 +25,7 @@ type GenerateDrafts struct {
 	Difficulty int
 	Language   string
 	UserID     *int64
+	BatchID    *int64
 }
 
 func (GenerateDrafts) JobName() string { return "questions.generate-drafts" }
@@ -32,15 +35,47 @@ func (GenerateDrafts) JobOptions() queue.Options {
 }
 
 func (j GenerateDrafts) Handle(ctx context.Context) error {
-	_, err := j.Run(ctx)
-	return err
+	if err := j.mark(ctx, db.Values{"status": models.BatchRunning, "started_at": date.Now(ctx)}); err != nil {
+		return err
+	}
+
+	saved, err := j.Run(ctx)
+	if err != nil {
+		return err
+	}
+
+	return j.mark(ctx, db.Values{"status": models.BatchDone, "saved": saved, "finished_at": date.Now(ctx)})
+}
+
+// Failed records the error on the batch, keeping count of the questions saved before it failed.
+func (j GenerateDrafts) Failed(ctx context.Context, err error) error {
+	if j.BatchID == nil {
+		return nil
+	}
+
+	saved, countErr := model.Query[models.Question]().WhereEq("ai_batch_id", *j.BatchID).Count(ctx)
+	if countErr != nil {
+		return countErr
+	}
+
+	return j.mark(ctx, db.Values{"status": models.BatchFailed, "saved": saved, "error": err.Error(), "finished_at": date.Now(ctx)})
 }
 
 // Run returns how many drafts it saved.
 func (j GenerateDrafts) Run(ctx context.Context) (int, error) {
-	saved, err := writeChecked(ctx, order{j.ChapterID, j.Count, j.Difficulty, j.Language, j.UserID})
+	saved, err := writeChecked(ctx, order{j.ChapterID, j.Count, j.Difficulty, j.Language, j.UserID, j.BatchID})
 
 	return len(saved), err
+}
+
+func (j GenerateDrafts) mark(ctx context.Context, values db.Values) error {
+	if j.BatchID == nil {
+		return nil
+	}
+
+	_, err := model.Query[models.AIBatch]().WhereEq("id", *j.BatchID).Update(ctx, values)
+
+	return err
 }
 
 // An order asks for count checked questions about one chapter.
@@ -50,6 +85,7 @@ type order struct {
 	difficulty int
 	language   string
 	userID     *int64
+	batchID    *int64
 }
 
 // writeChecked has the AI write questions, drops near-duplicates, has a second AI solve them, and saves the confirmed ones for review.
@@ -83,7 +119,8 @@ func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
 
 	var saved []*models.Question
 	var lastErr error
-	for round := 0; round < 4 && len(saved) < o.count; round++ {
+	// rounds counts answers that came back and misses counts calls that failed on every model, so a flaky model can't use up the rounds...
+	for rounds, misses := 0, 0; rounds < 4 && misses < 4 && len(saved) < o.count; {
 		need := min(10, o.count-len(saved)+2)
 		drafts, err := client.Write(ctx, ai.Brief{
 			Subject:    chapter.Subject.NameEn,
@@ -94,14 +131,17 @@ func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
 			Language:   o.language,
 			Seen:       recent(existing, 25),
 			UserID:     o.userID,
+			BatchID:    o.batchID,
 		})
 		if errors.Is(err, ai.ErrBudget) {
 			return saved, err
 		}
 		if err != nil {
 			lastErr = err
+			misses++
 			continue
 		}
+		rounds++
 
 		var fresh []ai.Draft
 		for _, d := range drafts {
@@ -111,9 +151,10 @@ func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
 			}
 		}
 
-		checked, err := client.Examine(ctx, chapter.Subject.NameEn, fresh, o.userID)
+		checked, err := client.Examine(ctx, chapter.Subject.NameEn, fresh, o.userID, o.batchID)
 		if err != nil {
 			lastErr = err
+			misses++
 			continue
 		}
 
@@ -133,6 +174,7 @@ func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
 				Origin:       models.FromAI,
 				ExaminerNote: "A second AI solved it independently and agreed with the answer.",
 				CreatedBy:    o.userID,
+				AIBatchID:    o.batchID,
 			})
 			if err != nil {
 				lastErr = err

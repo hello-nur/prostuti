@@ -54,6 +54,7 @@ type Brief struct {
 	Language   string   // bn or en
 	Seen       []string // earlier questions of this chapter, to avoid repeats
 	UserID     *int64
+	BatchID    *int64
 }
 
 // Write asks the model for a list of new MCQs and keeps only ones whose answer is one of their options.
@@ -85,6 +86,7 @@ Variation code: %d.`,
 	text, err := c.JSON(ctx, Request{
 		Purpose:     "write",
 		UserID:      b.UserID,
+		BatchID:     b.BatchID,
 		System:      "You are an expert Bangladeshi teacher and board question setter for the NCTB curriculum. You write accurate, exam-style questions.",
 		Prompt:      prompt,
 		Temperature: 0.85,
@@ -111,7 +113,7 @@ Variation code: %d.`,
 }
 
 // Examine has a second model solve each draft on its own; only drafts whose key it confirms are returned.
-func (c *Client) Examine(ctx context.Context, subject string, drafts []Draft, userID *int64) ([]Draft, error) {
+func (c *Client) Examine(ctx context.Context, subject string, drafts []Draft, userID, batchID *int64) ([]Draft, error) {
 	if len(drafts) == 0 {
 		return nil, nil
 	}
@@ -138,6 +140,7 @@ func (c *Client) Examine(ctx context.Context, subject string, drafts []Draft, us
 	_, err := c.JSON(ctx, Request{
 		Purpose:     "examine",
 		UserID:      userID,
+		BatchID:     batchID,
 		System:      "You are a strict Bangladesh education-board examiner and subject expert (NCTB curriculum). Students will learn from these answer keys, so a wrong key harms them: work carefully and be honest.",
 		Prompt:      `Solve each MCQ below yourself, without assuming any answer is given. Return JSON {"results": [{"i": same number, "correct": 0-based index of the ONE correct option, or -1 if no option is correct, more than one could be argued correct, the question is factually wrong, or its wording is unclear, "subject_ok": true only if the question belongs to the given subject}]}.` + "\n" + string(list),
 		Temperature: 0,
@@ -147,7 +150,7 @@ func (c *Client) Examine(ctx context.Context, subject string, drafts []Draft, us
 		var out struct {
 			Results []verdict `json:"results"`
 		}
-		if err := json.Unmarshal([]byte(stripFence(text)), &out); err != nil {
+		if err := decode(text, &out); err != nil {
 			return err
 		}
 		if len(out.Results) == 0 {
@@ -179,12 +182,12 @@ func parseDrafts(text string) []Draft {
 	var wrapped struct {
 		Questions []Draft `json:"questions"`
 	}
-	if err := json.Unmarshal([]byte(stripFence(text)), &wrapped); err == nil && len(wrapped.Questions) > 0 {
+	if err := decode(text, &wrapped); err == nil && len(wrapped.Questions) > 0 {
 		return wrapped.Questions
 	}
 
 	var list []Draft
-	if err := json.Unmarshal([]byte(stripFence(text)), &list); err == nil {
+	if err := decode(text, &list); err == nil {
 		return list
 	}
 
@@ -235,9 +238,59 @@ func Normalize(s string) string {
 	return strings.ToLower(strings.Join(strings.Fields(s), " "))
 }
 
+// decode reads the JSON in a model's answer, mending what models often get wrong: words around it, and raw line breaks or stray backslashes inside strings.
+func decode(text string, v any) error {
+	text = stripFence(text)
+	if err := json.Unmarshal([]byte(text), v); err == nil {
+		return nil
+	}
+
+	return json.Unmarshal([]byte(mendStrings(text)), v)
+}
+
 func stripFence(text string) string {
 	text = strings.TrimSpace(text)
 	text = strings.TrimPrefix(text, "```json")
 	text = strings.TrimPrefix(text, "```")
-	return strings.TrimSpace(strings.TrimSuffix(text, "```"))
+	text = strings.TrimSpace(strings.TrimSuffix(text, "```"))
+
+	start, end := strings.IndexAny(text, "{["), strings.LastIndexAny(text, "}]")
+	if start >= 0 && end > start {
+		text = text[start : end+1]
+	}
+
+	return text
+}
+
+// mendStrings escapes raw control characters and lone backslashes inside JSON strings, which strict parsers reject.
+func mendStrings(text string) string {
+	var b strings.Builder
+	inString := false
+	for i := 0; i < len(text); i++ {
+		c := text[i]
+		switch {
+		case !inString:
+			inString = c == '"'
+			b.WriteByte(c)
+		case c == '"':
+			inString = false
+			b.WriteByte(c)
+		case c == '\\' && i+1 < len(text) && strings.IndexByte(`"\/bfnrtu`, text[i+1]) >= 0:
+			b.WriteByte(c)
+			b.WriteByte(text[i+1])
+			i++
+		case c == '\\':
+			b.WriteString(`\\`)
+		case c == '\n':
+			b.WriteString(`\n`)
+		case c == '\r':
+			b.WriteString(`\r`)
+		case c == '\t':
+			b.WriteString(`\t`)
+		default:
+			b.WriteByte(c)
+		}
+	}
+
+	return b.String()
 }
