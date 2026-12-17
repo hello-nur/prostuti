@@ -36,7 +36,8 @@ func Options() laravel.Options {
 			Health:    "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
-			m.Proxies = []string{"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"}
+			// Private networks cover Docker's Caddy; loopback covers nginx or Apache on the same server...
+			m.Proxies = []string{"127.0.0.0/8", "::1/128", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"}
 
 			// The app's browser preview calls /api from another origin; the API uses bearer tokens, not cookies.
 			m.Global.Append(middleware.HandleCORS{})
