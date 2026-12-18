@@ -314,7 +314,7 @@ function openDrawer() {
     it("💬", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") + "<hr>" +
     (serverUrl() ? (S.acct
       ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") + it("🎯", L("Quests & badges", "কোয়েস্ট ও ব্যাজ"), "go", "quests") + it("🤝", L("Friends & groups", "বন্ধু ও গ্রুপ"), "go", "friends") + it("🏫", L("School battle", "স্কুল প্রতিযোগিতা"), "go", "schools") + it("📝", L("Write & get marked", "লিখে মূল্যায়ন"), "go", "cqbank") + it("📷", L("Snap a question", "প্রশ্নের ছবি তোলো"), "go", "snap") + it("🧑‍🏫", L("My classes", "আমার ক্লাস"), "go", "classes") +
-        it("✉️", L("Inbox", "ইনবক্স") + (S.acct.inbox ? " (" + N(S.acct.inbox) + ")" : ""), "go", "inbox") + it("🔔", L("Notices", "নোটিশ") + (S.acct.unread ? " (" + N(S.acct.unread) + ")" : ""), "go", "notices") + it("👤", L("Account & sync", "অ্যাকাউন্ট ও সিঙ্ক"), "toAccount")
+        it("✉️", L("Inbox", "ইনবক্স") + (S.acct.inbox ? " (" + N(S.acct.inbox) + ")" : ""), "go", "inbox") + it("🔔", L("Notices", "নোটিশ") + (S.acct.unread ? " (" + N(S.acct.unread) + ")" : ""), "go", "notices") + it("📄", L("Circulars", "বিজ্ঞপ্তি"), "go", "circulars") + it("👤", L("Account & sync", "অ্যাকাউন্ট ও সিঙ্ক"), "toAccount")
       : it("👤", L("Sign in & sync", "সাইন ইন ও সিঙ্ক"), "toAccount")) + "<hr>" : "") +
     it("🎯", L("Change exam / class", "পরীক্ষা বা শ্রেণি বদলাও"), "editProfile") +
     it("অ/A", bn() ? "Switch to English" : "বাংলায় দেখো", "langFlip") +
@@ -2044,6 +2044,31 @@ ACT.inboxSave = async (d, b) => {
   const r = await api("PUT", "/me/notifications", { reminder_time: time, reminders: v("reminders") && !!time, news: v("news"), social: v("social"), classes: v("classes"), push: v("push"), email: v("email") });
   b.disabled = false;
   toast(r.status === 204 ? L("Saved ✓", "সংরক্ষিত ✓") : apiErr(r, "reminder_time"));
+};
+
+/* ---- circulars: open admission and job circulars for the student's group, kept for offline use ---- */
+VIEWS.circulars = function () {
+  const title = L("Circulars", "বিজ্ঞপ্তি");
+  if (!S.acct) return needAcct(title);
+  const list = S.circulars;
+  const day = 86400000;
+  const html = list == null ? '<div class="empty"><span class="spin"></span></div>'
+    : !list.length ? '<div class="empty"><div class="art">📄</div>' + L("No open circulars for your group right now.", "এই মুহূর্তে তোমার বিভাগের কোনো বিজ্ঞপ্তি নেই।") + "</div>"
+    : list.filter(c => Date.parse(c.deadline) > Date.now()).map(c => {
+      const left = Math.floor((Date.parse(c.deadline) - Date.now()) / day);
+      return '<div class="card"><span class="pill">' + (c.kind === "job" ? L("Job", "চাকরি") : L("Admission", "ভর্তি")) + '</span><b style="display:block;margin-top:6px">' + esc(bn() ? c.title_bn : c.title_en) + '</b><p class="small mute" style="margin:4px 0 0">' + esc(c.organisation) + " · " + L("Apply by ", "শেষ সময় ") + esc(fmtWhen(c.deadline)) + (left <= 3 ? ' · <b style="color:var(--warn,#b7791f)">' + L("closing soon", "শীঘ্রই শেষ") + "</b>" : "") + "</p>" +
+        '<div class="row" style="margin-top:8px;gap:8px"><button class="btn line" data-a="inboxOpen" data-u="' + esc(c.url) + '">' + L("Details", "বিস্তারিত") + '</button><button class="btn line" data-a="inboxOpen" data-u="' + esc(c.link) + '">' + L("Official ↗", "অফিসিয়াল ↗") + "</button></div></div>";
+    }).join("");
+  return {
+    title, nav: false, html,
+    after: () => {
+      api("GET", "/circulars").then(r => {
+        if (r.status === 200 && r.data) { S.circulars = r.data.circulars || []; save(); }
+        else if (S.circulars == null) { S.circulars = []; toast(apiErr(r)); }
+        const cur = stack[stack.length - 1]; if (cur && cur.v === "circulars" && list == null) render();
+      });
+    }
+  };
 };
 
 /* ---- notices ---- */

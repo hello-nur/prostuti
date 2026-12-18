@@ -94,6 +94,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/learn/{level}/{track}/routine", learn.Routine).Name("learn.routine")
 	route.Get("/learn/{level}/{track}/{subject}", learn.Subject).Name("learn.subject")
 	route.Get("/learn/{level}/{track}/{subject}/{chapter}", learn.Chapter).Name("learn.chapter")
+	route.Get("/circulars", learn.Circulars).Name("circulars.index")
+	route.Get("/circulars/{circular}", learn.Circular).Name("circulars.show")
 	route.Get("/sitemap.xml", sitemap.Show).Name("sitemap")
 	route.Get("/robots.txt", sitemap.Robots).Name("robots")
 	route.Get("/terms", page("Legal/Terms")).Name("terms")

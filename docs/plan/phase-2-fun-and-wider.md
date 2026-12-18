@@ -100,7 +100,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.9 Circular alerts
 
-- [ ] Done
+- [x] Done
 
 **Build:** `circulars` (kind: admission or job, title, organisation, apply_from, deadline, link, tracks). Students see circulars for their track and get a reminder 3 days before each deadline (task 2.6). Public pages for each circular (task 1.9).
 

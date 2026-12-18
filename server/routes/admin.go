@@ -11,6 +11,7 @@ import (
 	"app/handlers/adminbookmarks"
 	"app/handlers/admincampaigns"
 	"app/handlers/adminchapters"
+	"app/handlers/admincirculars"
 	"app/handlers/adminclasses"
 	"app/handlers/admincommunity"
 	"app/handlers/admincoverage"
@@ -184,6 +185,13 @@ func Admin(route *routing.Router) {
 		Index:   admincampaigns.Index,
 		Store:   admincampaigns.Store,
 		Destroy: admincampaigns.Destroy,
+	})
+
+	route.Middleware(gate.Can(permissions.CircularsManage)).Resource("circulars", routing.Resource{
+		Index:   admincirculars.Index,
+		Store:   admincirculars.Store,
+		Update:  admincirculars.Update,
+		Destroy: admincirculars.Destroy,
 	})
 
 	results := route.Middleware(gate.Can(permissions.ResultsManage))

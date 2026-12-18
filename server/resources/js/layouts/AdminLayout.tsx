@@ -51,6 +51,7 @@ export default function AdminLayout({ title, children }: { title: string; childr
             icon: 'book',
             show: has('classes.teach') || has('teachers.approve'),
         },
+        { href: '/admin/circulars', label: 'Circulars', icon: 'calendar', show: has('circulars.manage') },
         { href: '/admin/campaigns', label: 'Campaigns', icon: 'megaphone', show: has('notices.manage') },
         { href: '/admin/notifications', label: 'Notifications', icon: 'bell', show: has('notices.manage') },
         { href: '/admin/cq-answers', label: 'Written answers', icon: 'pen', show: has('classes.teach') },

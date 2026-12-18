@@ -1,5 +1,5 @@
 // Package sitemap tells search engines which public pages exist: the syllabus pages with published questions and the
-// exam routines, as each section's switch allows.
+// exam routines and circulars, as each section's switch allows.
 package sitemap
 
 import (
@@ -7,7 +7,9 @@ import (
 	"fmt"
 	"strings"
 
+	"go.laravel.com/date"
 	"go.laravel.com/db"
+	"go.laravel.com/model"
 	"go.laravel.com/urls"
 	"go.laravel.com/web"
 
@@ -71,6 +73,17 @@ func Show(r *web.Request) *web.Response {
 		}
 		for _, t := range tracks {
 			set.URLs = append(set.URLs, url{Loc: base + "/learn/" + t.Level + "/" + t.Track + "/routine"})
+		}
+	}
+	if cfg.Public.Circulars.On {
+		set.URLs = append(set.URLs, url{Loc: base + "/circulars"})
+		list, err := model.Query[models.Circular]().WhereEq("published", true).
+			WhereGt("deadline", date.Now(r).AddDate(0, -6, 0)).OrderByDesc("deadline").Limit(2000).Get(r)
+		if err != nil {
+			return web.Fail(err)
+		}
+		for _, c := range list {
+			set.URLs = append(set.URLs, url{Loc: base + c.Path()})
 		}
 	}
 

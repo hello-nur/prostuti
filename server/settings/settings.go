@@ -134,6 +134,8 @@ type Notifications struct {
 	ReminderTime string `json:"reminder_time"`
 	// StopAfterDays stops daily reminders to a student who has not practised for this many days.
 	StopAfterDays int `json:"stop_after_days"`
+	// CircularDays is how many days before a circular's deadline its students are reminded; 0 sends none.
+	CircularDays int `json:"circular_days"`
 	// Reminders are the daily reminder's wordings, one used each day in turn.
 	Reminders []Wording `json:"reminders"`
 
@@ -151,7 +153,7 @@ type Notifications struct {
 // DefaultNotifications are quiet hours from 10pm to 7am and a kind evening reminder at 7pm.
 func DefaultNotifications() Notifications {
 	return Notifications{
-		QuietStart: "22:00", QuietEnd: "07:00", ReminderTime: "19:00", StopAfterDays: 14,
+		QuietStart: "22:00", QuietEnd: "07:00", ReminderTime: "19:00", StopAfterDays: 14, CircularDays: 3,
 		Reminders: []Wording{
 			{En: "Today's questions are ready whenever you are.", Bn: "আজকের প্রশ্নগুলো তৈরি, যখন ইচ্ছা শুরু করো।"},
 			{En: "Five minutes of practice is a good day's work.", Bn: "পাঁচ মিনিটের অনুশীলনও দিনের ভালো কাজ।"},
@@ -217,8 +219,9 @@ func DefaultApp() AppVersions {
 
 // PublicPages switches each public section on or off and sets the words search results show for its main page.
 type PublicPages struct {
-	Learn    PublicSection `json:"learn"`
-	Routines PublicSection `json:"routines"`
+	Learn     PublicSection `json:"learn"`
+	Routines  PublicSection `json:"routines"`
+	Circulars PublicSection `json:"circulars"`
 }
 
 type PublicSection struct {
@@ -239,6 +242,11 @@ func DefaultPublic() PublicPages {
 			On:          true,
 			Title:       "Exam routines",
 			Description: "Exam routines for SSC, HSC, admission and job exams, with a countdown to the next paper.",
+		},
+		Circulars: PublicSection{
+			On:          true,
+			Title:       "Admission and job circulars",
+			Description: "University admission and government job circulars with deadlines and official links, and free practice for each exam.",
 		},
 	}
 }

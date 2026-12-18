@@ -11,6 +11,7 @@ interface Notifications {
     quiet_end: string;
     reminder_time: string;
     stop_after_days: number;
+    circular_days: number;
     reminders: Wording[];
     firebase_app_id: string;
     firebase_api_key: string;
@@ -32,6 +33,7 @@ export default function NotificationsPage({
         quiet_end: n.quiet_end,
         reminder_time: n.reminder_time,
         stop_after_days: n.stop_after_days,
+        circular_days: n.circular_days,
         reminders: n.reminders.length ? n.reminders : defaults.reminders,
         firebase_account: '',
         clear_firebase: false,
@@ -102,6 +104,19 @@ export default function NotificationsPage({
                             onChange={(e) => form.setData('stop_after_days', Number(e.target.value))}
                         />
                         <span className="text-xs text-mute">No daily reminders to a student away this long.</span>
+                    </label>
+                    <label className="block">
+                        <span className="font-medium">Circular reminder · বিজ্ঞপ্তির রিমাইন্ডার</span>
+                        <input
+                            type="number"
+                            min={0}
+                            max={30}
+                            className="field mt-1"
+                            value={form.data.circular_days}
+                            onChange={(e) => form.setData('circular_days', Number(e.target.value))}
+                        />
+                        <span className="text-xs text-mute">Days before a circular closes. 0: none.</span>
+                        {err('circular_days') && <span className="block text-bad">{err('circular_days')}</span>}
                     </label>
                 </section>
 

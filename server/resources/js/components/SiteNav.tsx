@@ -4,7 +4,8 @@ import Icon, { type IconName } from '@/components/Icon';
 import type { AuthUser } from '@/types';
 import { roleText } from '@/types';
 
-type Item = { href: string; label: string; hint: string; icon: IconName };
+// plain marks pages the server renders itself (not Inertia), which need a full page load.
+type Item = { href: string; label: string; hint: string; icon: IconName; plain?: boolean };
 type Group = { label: string; icon: IconName; ai?: boolean; items: Item[] };
 
 const home: Item = { href: '/dashboard', label: 'Home', hint: '', icon: 'home' };
@@ -46,6 +47,13 @@ const groups: Group[] = [
             },
             { href: '/results', label: 'Results', hint: 'Board, BCS and job results by roll', icon: 'award' },
             { href: '/notices', label: 'Notices', hint: 'Exam dates and announcements', icon: 'megaphone' },
+            {
+                href: '/circulars',
+                label: 'Circulars',
+                hint: 'Admission and job circulars for your group',
+                icon: 'calendar',
+                plain: true,
+            },
             {
                 href: '/current-affairs',
                 label: 'Current affairs',
@@ -127,8 +135,9 @@ const pillState = (active: boolean, open = false) =>
 export const focus = 'outline-none focus-visible:ring-2 focus-visible:ring-pri/40';
 
 function MenuItem({ item, active }: { item: Item; active: boolean }) {
+    const Tag = item.plain ? 'a' : Link;
     return (
-        <Link
+        <Tag
             href={item.href}
             aria-current={active ? 'page' : undefined}
             className={`flex items-start gap-3 rounded-xl px-3 py-2.5 ${focus} ${active ? 'bg-pri-soft' : 'hover:bg-pri-soft/60'}`}
@@ -140,7 +149,7 @@ function MenuItem({ item, active }: { item: Item; active: boolean }) {
                 <span className={`block text-sm font-semibold ${active ? 'text-pri' : 'text-ink'}`}>{item.label}</span>
                 <span className="block text-xs text-mute">{item.hint}</span>
             </span>
-        </Link>
+        </Tag>
     );
 }
 
