@@ -313,7 +313,7 @@ function openDrawer() {
     it("★", L("Bookmarks", "বুকমার্ক"), "bookmarks") +
     it("💬", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") + "<hr>" +
     (serverUrl() ? (S.acct
-      ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") + it("🎯", L("Quests & badges", "কোয়েস্ট ও ব্যাজ"), "go", "quests") + it("🤝", L("Friends & groups", "বন্ধু ও গ্রুপ"), "go", "friends") +
+      ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") + it("🎯", L("Quests & badges", "কোয়েস্ট ও ব্যাজ"), "go", "quests") + it("🤝", L("Friends & groups", "বন্ধু ও গ্রুপ"), "go", "friends") + it("🏫", L("School battle", "স্কুল প্রতিযোগিতা"), "go", "schools") +
         it("🔔", L("Notices", "নোটিশ") + (S.acct.unread ? " (" + N(S.acct.unread) + ")" : ""), "go", "notices") + it("👤", L("Account & sync", "অ্যাকাউন্ট ও সিঙ্ক"), "toAccount")
       : it("👤", L("Sign in & sync", "সাইন ইন ও সিঙ্ক"), "toAccount")) + "<hr>" : "") +
     it("🎯", L("Change exam / class", "পরীক্ষা বা শ্রেণি বদলাও"), "editProfile") +
@@ -2108,6 +2108,44 @@ ACT.grJoin = () => { const v = ($("#grCode") || {}).value || ""; if (v.trim()) f
 ACT.grNew = () => { const v = ($("#grName") || {}).value || ""; if (v.trim()) frDo("POST", "/groups", { name: v.trim(), weekly_goal: 500 }, L("Group started", "গ্রুপ খোলা হয়েছে"), "name"); };
 ACT.grLeave = d => ask(L("Leave this group?", "গ্রুপ ছেড়ে দেবে?"), "", L("Leave", "ছেড়ে দাও"), () => frDo("DELETE", "/groups/" + d.id));
 ACT.grReport = d => ask(L("Report this group?", "গ্রুপটি রিপোর্ট করবে?"), L("Our team will look at it.", "আমাদের টিম দেখবে।"), L("Report", "রিপোর্ট"), () => frDo("POST", "/groups/" + d.id + "/reports", {}, L("Thank you", "ধন্যবাদ")));
+
+/* ---- school battle: schools ranked by average XP per active student, the class battle inside the student's school,
+   and a search to pick the school ---- */
+let schoolCache = null;
+VIEWS.schools = function () {
+  const title = L("School battle", "স্কুল প্রতিযোগিতা");
+  if (!S.acct) return needAcct(title);
+  const d = schoolCache;
+  let html;
+  if (d == null) html = '<div class="empty"><span class="spin"></span></div>';
+  else if (d.error) html = '<div class="empty"><div class="art">📡</div>' + esc(d.error) + "</div>";
+  else {
+    html = '<div class="card">' + (d.school ? "<b>" + esc(bn() ? d.school.name_bn : d.school.name_en) + '</b><div class="small mute">' + (d.mine ? L("Rank ", "র‍্যাঙ্ক ") + N(d.mine.rank) + " · " + N(d.mine.avg_xp) + L(" XP average", " গড় XP") : L("Not ranked yet: " + d.min_active + " students need to practise this week.", "এখনো র‍্যাঙ্ক নেই: এই সপ্তাহে " + N(d.min_active) + " জনকে অনুশীলন করতে হবে।")) + "</div>"
+      : '<div class="small">' + L("Pick your school to play for it.", "তোমার স্কুল বেছে নাও।") + "</div>") +
+      '<div class="row" style="margin-top:8px"><input id="schQ" class="grow" placeholder="' + L("Search school or EIIN", "স্কুল বা EIIN খোঁজো") + '"><button class="btn line" data-a="schFind">' + L("Search", "খোঁজো") + '</button></div><div id="schList"></div></div>';
+    if (d.classes && d.classes.length) html += '<h3 style="margin:16px 4px 8px">' + L("Class battle", "ক্লাসের লড়াই") + '</h3><div class="list card" style="padding:0">' + d.classes.map((c, i) => '<div class="li"><span class="num">' + N(i + 1) + '</span><span class="t"><b>' + esc(bn() ? c.name_bn : c.name_en) + "</b><span>" + N(c.active) + L(" students", " জন") + "</span></span><b>" + N(c.avg_xp) + "</b></div>").join("") + "</div>";
+    html += '<h3 style="margin:16px 4px 8px">' + L("Top schools this week", "এই সপ্তাহের সেরা স্কুল") + "</h3>" + (d.ranks.length ? '<div class="list card" style="padding:0">' + d.ranks.map(r => '<div class="li"' + (d.mine && r.school_id === d.mine.school_id ? ' style="background:var(--pri-soft)"' : "") + '><span class="num">' + N(r.rank) + '</span><span class="t"><b>' + esc(bn() ? r.name_bn : r.name_en) + "</b><span>" + esc(r.district) + "</span></span><b>" + N(r.avg_xp) + "</b></div>").join("") + "</div>" : '<div class="empty">' + L("No school has enough active students yet.", "এখনো কোনো স্কুলে যথেষ্ট সক্রিয় শিক্ষার্থী নেই।") + "</div>") +
+      '<p class="tiny mute" style="text-align:center">' + L("Average XP per student who practised this week, so small schools can win.", "এই সপ্তাহে অনুশীলন করা শিক্ষার্থীদের গড় XP, তাই ছোট স্কুলও জিততে পারে।") + "</p>";
+  }
+  return {
+    title, nav: false, html,
+    after: () => {
+      if (d != null) return;
+      api("GET", "/school-battle").then(r => {
+        schoolCache = r.status === 200 && r.data ? r.data : { error: apiErr(r) };
+        const cur = stack[stack.length - 1]; if (cur && cur.v === "schools") render();
+        setTimeout(() => { schoolCache = null; }, 0);
+      });
+    }
+  };
+};
+ACT.schFind = async () => {
+  const q = ($("#schQ") || {}).value || ""; if (q.trim().length < 2) return;
+  const r = await api("GET", "/schools?q=" + encodeURIComponent(q.trim()));
+  const list = (r.data && r.data.schools) || [], box = $("#schList"); if (!box) return;
+  box.innerHTML = list.length ? list.map(x => '<button class="btn line block" style="margin-top:6px;text-align:left" data-a="schPick" data-id="' + x.id + '">' + esc(bn() ? x.name_bn : x.name_en) + ' <span class="tiny mute">' + esc(x.district) + "</span></button>").join("") : '<p class="small mute">' + L("No school found.", "কোনো স্কুল পাওয়া যায়নি।") + "</p>";
+};
+ACT.schPick = async d => { const r = await api("PUT", "/me/school", { school_id: Number(d.id) }); if (r.status === 204) { toast(L("School saved", "স্কুল সংরক্ষিত")); render(); } else toast(apiErr(r)); };
 
 /* ---- weekly league: about 30 students of the same group race for XP until Friday. Only the upper part of the table
    is listed, with the student's own line, percentile and personal best; moving down is never announced. ---- */

@@ -47,6 +47,7 @@ import (
 	"app/handlers/phoneverifications"
 	"app/handlers/placements"
 	"app/handlers/profile"
+	"app/handlers/profileschools"
 	"app/handlers/progress"
 	"app/handlers/quests"
 	"app/handlers/registrations"
@@ -55,6 +56,8 @@ import (
 	"app/handlers/resultchecks"
 	"app/handlers/results"
 	"app/handlers/savedresults"
+	"app/handlers/schoolbattles"
+	"app/handlers/schoolsearch"
 	"app/handlers/sessions"
 	"app/handlers/sharecards"
 	"app/handlers/sitemap"
@@ -127,6 +130,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Post("/bookmarks", bookmarks.Store).Name("bookmarks.store").Middleware(middleware.ThrottlePerMinute(60).WithBucket("bookmarks"))
 			route.Delete("/bookmarks/{bookmark}", bookmarks.Destroy).Name("bookmarks.destroy")
 			route.Put("/profile", profile.Update).Name("profile.update")
+			route.Put("/profile/school", profileschools.Update).Name("profile.school.update")
+			route.Get("/school-search", schoolsearch.Index).Name("school-search.index").Middleware(middleware.ThrottlePerMinute(60).WithBucket("school-search"))
 			route.Get("/account/export", accountexports.Show).Name("account.export").Middleware(middleware.ThrottlePerMinute(5).WithBucket("account-export"))
 			route.Post("/account/deletion", accountdeletions.Store).Name("account.deletion.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("account-deletion"))
 			route.Delete("/account/deletion", accountdeletions.Destroy).Name("account.deletion.destroy")
@@ -175,6 +180,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/leaderboard", leaderboard.Show).Name("leaderboard")
 				route.Get("/quests", quests.Index).Name("quests.index")
 				route.Get("/friends", friends.Index).Name("friends.index")
+				route.Get("/school-battle", schoolbattles.Index).Name("school-battle.index")
 				route.Post("/friends", friends.Store).Name("friends.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("friends"))
 				route.Put("/friends/{friend}", friends.Update).Name("friends.update")
 				route.Delete("/friends/{friend}", friends.Destroy).Name("friends.destroy")

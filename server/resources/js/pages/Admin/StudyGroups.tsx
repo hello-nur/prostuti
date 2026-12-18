@@ -17,7 +17,7 @@ export default function StudyGroups({
     community,
 }: {
     groups: Row[];
-    community: { challenges_per_day: number; group_size: number };
+    community: { challenges_per_day: number; group_size: number; school_min_active: number };
 }) {
     const form = useForm(community);
 
@@ -51,6 +51,15 @@ export default function StudyGroups({
                         className="field mt-1"
                         value={form.data.group_size}
                         onChange={(e) => form.setData('group_size', Number(e.target.value))}
+                    />
+                </label>
+                <label className="block">
+                    <span className="font-medium">Active students before a school is ranked</span>
+                    <input
+                        type="number"
+                        className="field mt-1"
+                        value={form.data.school_min_active}
+                        onChange={(e) => form.setData('school_min_active', Number(e.target.value))}
                     />
                 </label>
                 <div className="self-end">

@@ -155,7 +155,7 @@ func TestStudyGroupsShareAWeeklyGoalAndStaffRemoveReportedOnes(t *testing.T) {
 	client.ActingAs(&support).Delete(fmt.Sprintf("/admin/study-groups/%d", group.ID)).AssertForbidden()
 	client.ActingAs(&admin).Get("/admin/study-groups").AssertOK().AssertInertia("Admin/StudyGroups").
 		AssertProp("groups.0.reports", 1).AssertProp("groups.0.reasons", "rude name")
-	client.ActingAs(&admin).From("/admin/study-groups").Put("/admin/community", url.Values{"challenges_per_day": {"3"}, "group_size": {"15"}}).
+	client.ActingAs(&admin).From("/admin/study-groups").Put("/admin/community", url.Values{"challenges_per_day": {"3"}, "group_size": {"15"}, "school_min_active": {"3"}}).
 		AssertRedirectBackWithoutErrors()
 	client.ActingAs(&admin).From("/admin/study-groups").Delete(fmt.Sprintf("/admin/study-groups/%d", group.ID)).AssertRedirectBackWithoutErrors()
 	client.AssertDatabaseMissing("study_groups", db.Values{"id": group.ID})

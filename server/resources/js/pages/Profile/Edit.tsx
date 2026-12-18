@@ -1,9 +1,12 @@
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { type ReactNode, useState } from 'react';
 import Icon from '@/components/Icon';
+import SchoolPicker from '@/components/SchoolPicker';
 import SubjectArt from '@/components/SubjectArt';
 import AppLayout from '@/layouts/AppLayout';
 import type { EarnedBadge, Level, SharedProps, Track } from '@/types';
+
+type SchoolChoice = { id: number; name_en: string; name_bn: string; district: string; eiin: string | null };
 
 interface TrackSubject {
     slug: string;
@@ -37,6 +40,7 @@ export default function Edit({
     hasPassword,
     account,
     badges,
+    school,
 }: {
     levels: Level[];
     openTracks: string[];
@@ -46,6 +50,7 @@ export default function Edit({
     profile: Profile;
     account: Account;
     badges: EarnedBadge[];
+    school: SchoolChoice | null;
 }) {
     const user = usePage<SharedProps>().props.auth.user!;
     const form = useForm({
@@ -83,6 +88,14 @@ export default function Edit({
                     form.put('/profile');
                 }}
             >
+                {!first && (
+                    <section className="card mb-6 p-4" aria-labelledby="school">
+                        <h2 id="school" className="font-semibold">
+                            My school · আমার স্কুল
+                        </h2>
+                        <SchoolPicker current={school} />
+                    </section>
+                )}
                 {badges.length > 0 && (
                     <section className="card mb-6 p-4" aria-labelledby="badges">
                         <h2 id="badges" className="font-semibold">

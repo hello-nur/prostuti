@@ -14,9 +14,11 @@ type Student struct {
 	District      *string   `json:"district"`
 	GuardianPhone *string   `json:"guardian_phone"`
 	FriendCode    *string   `json:"friend_code"`
+	SchoolID      *int64    `json:"school_id"`
 	Findable      bool      `json:"findable" db:",default"`
 	CreatedAt     time.Time `json:"created_at"`
 	UpdatedAt     time.Time `json:"updated_at"`
 
-	User *User `json:"user,omitzero" model:"belongs_to"`
+	User   *User   `json:"user,omitzero" model:"belongs_to"`
+	School *School `json:"school,omitzero" model:"belongs_to"`
 }

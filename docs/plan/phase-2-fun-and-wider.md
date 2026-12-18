@@ -52,7 +52,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.4 Schools and school battles
 
-- [ ] Done
+- [x] Done
 
 **Build:** `schools` (name_en, name_bn, EIIN optional, type, district, upazila). Students pick their school from a search list (the free-text `institution` column on `students` stays for old data). Weekly school ranking by average XP per active student, not total, so small schools can win; class battles inside a school.
 

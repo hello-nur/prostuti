@@ -27,6 +27,7 @@ import (
 	"app/handlers/adminresults"
 	"app/handlers/adminroles"
 	"app/handlers/adminroutines"
+	"app/handlers/adminschools"
 	"app/handlers/adminsettings"
 	"app/handlers/adminstaff"
 	"app/handlers/adminstudents"
@@ -56,6 +57,8 @@ import (
 	"app/handlers/resultrolls"
 	"app/handlers/reviewercredit"
 	"app/handlers/reviewqueue"
+	"app/handlers/schoolimports"
+	"app/handlers/schoolmerges"
 	"app/handlers/smstests"
 	"app/handlers/staffpasswords"
 	"app/handlers/ticketreplies"
@@ -194,6 +197,16 @@ func Admin(route *routing.Router) {
 	community.Get("/study-groups", adminstudygroups.Index).Name("study-groups.index")
 	community.Delete("/study-groups/{study_group}", adminstudygroups.Destroy).Name("study-groups.destroy")
 	community.Put("/community", admincommunity.Update).Name("community.update")
+
+	schools := route.Middleware(gate.Can(permissions.SchoolsManage))
+	schools.Resource("schools", routing.Resource{
+		Index:   adminschools.Index,
+		Store:   adminschools.Store,
+		Update:  adminschools.Update,
+		Destroy: adminschools.Destroy,
+	})
+	schools.Post("/school-imports", schoolimports.Store).Name("school-imports.store")
+	schools.Post("/schools/{school}/merge", schoolmerges.Store).Name("schools.merge.store")
 
 	staff := route.Middleware(gate.Can(permissions.StaffManage))
 	staff.Get("/staff", adminstaff.Index).Name("staff.index")

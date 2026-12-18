@@ -73,6 +73,14 @@ func Edit(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	var school *models.School
+	if student.SchoolID != nil {
+		s, err := model.Find[models.School](r, *student.SchoolID)
+		if err != nil {
+			return web.Fail(err)
+		}
+		school = &s
+	}
 
 	return inertia.Render("Profile/Edit", inertia.Props{
 		"levels":     levels,
@@ -86,6 +94,7 @@ func Edit(r *web.Request) *web.Response {
 		"hasPassword": user.HasPassword(),
 		"account":     account,
 		"badges":      badges,
+		"school":      school,
 	})
 }
 

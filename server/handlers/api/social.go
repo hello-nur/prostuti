@@ -14,6 +14,9 @@ import (
 	"app/handlers/friendsettings"
 	"app/handlers/groupmembers"
 	"app/handlers/groupreports"
+	"app/handlers/profileschools"
+	"app/handlers/schoolbattles"
+	"app/handlers/schoolsearch"
 	"app/handlers/studygroups"
 	"app/models"
 )
@@ -154,4 +157,27 @@ func ReportGroup(r *web.Request) *web.Response {
 	}
 
 	return web.NoContent()
+}
+
+// Schools searches the schools list for the school picker.
+func Schools(r *web.Request) *web.Response {
+	return schoolsearch.Index(r)
+}
+
+func SetSchool(r *web.Request) *web.Response {
+	if resp := profileschools.Save(r, models.CurrentUser(r)); resp != nil {
+		return resp
+	}
+
+	return web.NoContent()
+}
+
+// SchoolBattle is this week's school ranking and the battle between the groups of the student's school.
+func SchoolBattle(r *web.Request) *web.Response {
+	data, err := schoolbattles.Data(r, models.CurrentUser(r))
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(data)
 }

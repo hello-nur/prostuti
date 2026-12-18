@@ -115,10 +115,12 @@ func (l Leagues) TierName(tier int) Tier {
 type Community struct {
 	ChallengesPerDay int `json:"challenges_per_day"`
 	GroupSize        int `json:"group_size"`
+	// SchoolMinActive is how many students of a school must be active in a week before it is ranked.
+	SchoolMinActive int `json:"school_min_active"`
 }
 
 func DefaultCommunity() Community {
-	return Community{ChallengesPerDay: 5, GroupSize: 20}
+	return Community{ChallengesPerDay: 5, GroupSize: 20, SchoolMinActive: 3}
 }
 
 // DefaultLeagues are leagues of 30 in five tiers, with 7 moving up and 5 moving down each week.
