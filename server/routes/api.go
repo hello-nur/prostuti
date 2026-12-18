@@ -14,6 +14,7 @@ import (
 // API serves the Android app under /api/v1.
 func API(route *routing.Router, cfg *config.Config) {
 	route.Get("/version", version)
+	route.Get("/help", api.Help).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-help"))
 	route.Get("/catalog", api.Catalog).Middleware(middleware.ThrottlePerMinute(30))
 	route.Get("/questions", api.Questions).Middleware(middleware.ThrottlePerMinute(60).WithBucket("api-questions"))
 	route.Post("/reports", api.Report).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-reports"))
@@ -53,6 +54,9 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Get("/me/results", api.MyResults)
 		route.Post("/me/results", api.SaveResult)
 		route.Delete("/me/results/{saved}", api.RemoveResult)
+		route.Get("/support", api.SupportTickets)
+		route.Post("/support", api.OpenSupportTicket).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-support"))
+		route.Post("/support/{ticket}/replies", api.ReplyToSupportTicket).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-support-replies"))
 		route.Post("/sync", api.Sync).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-sync"))
 	})
 }

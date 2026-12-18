@@ -9,6 +9,7 @@ import (
 	"app/handlers/adminchapters"
 	"app/handlers/admincoverage"
 	"app/handlers/adminexams"
+	"app/handlers/adminhelp"
 	"app/handlers/adminhome"
 	"app/handlers/adminlevels"
 	"app/handlers/adminnotices"
@@ -20,6 +21,7 @@ import (
 	"app/handlers/adminstaff"
 	"app/handlers/adminstudents"
 	"app/handlers/adminsubjects"
+	"app/handlers/admintickets"
 	"app/handlers/admintopics"
 	"app/handlers/admintracks"
 	"app/handlers/adminusers"
@@ -34,6 +36,7 @@ import (
 	"app/handlers/resultrolls"
 	"app/handlers/smstests"
 	"app/handlers/staffpasswords"
+	"app/handlers/ticketreplies"
 	"app/handlers/userblocks"
 	"app/handlers/userpasswords"
 	"app/handlers/userroles"
@@ -151,6 +154,21 @@ func Admin(route *routing.Router) {
 	settings.Get("/settings", adminsettings.Edit).Name("settings.edit")
 	settings.Put("/settings", adminsettings.Update).Name("settings.update")
 	settings.Post("/sms-tests", smstests.Store).Name("sms-tests.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("sms-tests"))
+
+	route.Middleware(gate.Can(permissions.HelpManage)).Resource("help-articles", routing.Resource{
+		Index:   adminhelp.Index,
+		Store:   adminhelp.Store,
+		Update:  adminhelp.Update,
+		Destroy: adminhelp.Destroy,
+	})
+
+	tickets := route.Middleware(gate.Can(permissions.SupportHandle))
+	tickets.Resource("tickets", routing.Resource{
+		Index:  admintickets.Index,
+		Show:   admintickets.Show,
+		Update: admintickets.Update,
+	})
+	tickets.Post("/tickets/{ticket}/replies", ticketreplies.Store).Name("tickets.replies.store")
 
 	route.Middleware(gate.Can(permissions.AuditView)).Get("/audit", auditlogs.Index).Name("audit.index")
 }

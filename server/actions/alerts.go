@@ -49,6 +49,11 @@ func StaffAlerts(ctx context.Context, user *models.User) ([]StaffAlert, error) {
 			return InQuestionScope(model.Query[models.Report]().WhereEq("status", models.ReportOpen), "question_id", scopes, everywhere).Count(ctx)
 		}})
 	}
+	if access.Can(permissions.SupportHandle, models.Anywhere) {
+		checks = append(checks, check{StaffAlert{Label: "Problem reports waiting for a reply", Href: "/admin/tickets?status=open"}, func() (int, error) {
+			return model.Query[models.SupportTicket]().WhereEq("status", models.TicketOpen).Count(ctx)
+		}})
+	}
 
 	alerts, err := finishedBatches(ctx, user)
 	if err != nil {

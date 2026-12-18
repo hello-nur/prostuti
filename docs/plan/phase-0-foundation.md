@@ -89,7 +89,7 @@ Read `README.md` in this folder first: its rules and definition of done apply to
 
 ### 0.5 Help centre and support tickets
 
-- [ ] Done
+- [x] Done
 
 **Build:**
 - `help_articles`: slug, category, title_en, title_bn, body_en, body_bn, published, sort.

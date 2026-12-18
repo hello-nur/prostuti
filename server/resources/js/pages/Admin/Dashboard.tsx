@@ -1,6 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
-import type { SharedProps } from '@/types';
+import { can, type SharedProps } from '@/types';
 
 interface Setup {
     ai: boolean;
@@ -76,6 +76,11 @@ export default function Dashboard({ byStatus, stats, setup, backup, health }: Pr
                     label="Published but too easy or hard"
                     value={stats.flagged}
                     href={user.can_review ? '/admin/questions?status=published&flag=too_hard' : undefined}
+                />
+                <Card
+                    label="New problem reports"
+                    value={stats.new_tickets}
+                    href={can(user, 'support.handle') ? '/admin/tickets?status=open' : undefined}
                 />
                 <Card label="Students" value={stats.students} />
                 <Card label="New sign-ups today" value={stats.new_students} />

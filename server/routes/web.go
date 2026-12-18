@@ -22,6 +22,7 @@ import (
 	"app/handlers/emailverifications"
 	"app/handlers/exams"
 	"app/handlers/examsittings"
+	"app/handlers/help"
 	"app/handlers/home"
 	"app/handlers/leaderboard"
 	"app/handlers/notices"
@@ -45,6 +46,8 @@ import (
 	"app/handlers/staffsessions"
 	"app/handlers/subjects"
 	"app/handlers/submissions"
+	"app/handlers/support"
+	"app/handlers/supportreplies"
 	"app/handlers/tutormessages"
 	"app/handlers/twofactor"
 	"app/handlers/twofactorchallenges"
@@ -55,6 +58,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", home.Show).Name("home")
 	route.Get("/privacy", page("Legal/Privacy")).Name("privacy")
 	route.Get("/terms", page("Legal/Terms")).Name("terms")
+	route.Get("/help", help.Index).Name("help.index")
 
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/login", sessions.Create).Name("login")
@@ -95,6 +99,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Post("/bookmarks", bookmarks.Store).Name("bookmarks.store").Middleware(middleware.ThrottlePerMinute(60).WithBucket("bookmarks"))
 			route.Delete("/bookmarks/{bookmark}", bookmarks.Destroy).Name("bookmarks.destroy")
 			route.Put("/profile", profile.Update).Name("profile.update")
+			route.Get("/support", support.Index).Name("support.index")
+			route.Post("/support", support.Store).Name("support.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("support"))
+			route.Post("/support/{ticket}/replies", supportreplies.Store).Name("support.replies.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("support-replies"))
 
 			staff := route.Middleware(gate.Can(permissions.DashboardView))
 			staff.Get("/two-factor", twofactor.Edit).Name("two-factor.edit")

@@ -283,3 +283,54 @@ export interface StudyCard {
     sources: string[] | null;
     bookmark_id: number | null;
 }
+
+export interface HelpArticle {
+    id: number;
+    slug: string;
+    category: string;
+    title_en: string;
+    title_bn: string;
+    body_en: string;
+    body_bn: string;
+    published: boolean;
+    sort: number;
+}
+
+export type TicketStatus = 'open' | 'waiting' | 'closed';
+
+export interface TicketCategory {
+    key: string;
+    en: string;
+    bn: string;
+}
+
+export interface TicketMessage {
+    id: number;
+    from_staff: boolean;
+    body: string;
+    created_at: string;
+    user?: { id: number; name: string };
+}
+
+export interface SupportTicket {
+    id: number;
+    user_id: number;
+    category: string;
+    message: string;
+    page: string | null;
+    app_version: string | null;
+    status: TicketStatus;
+    assigned_to: number | null;
+    closed_at: string | null;
+    created_at: string;
+    updated_at: string;
+    user?: { id: number; name: string; email: string | null; phone: string | null };
+    assignee?: { id: number; name: string };
+    messages?: TicketMessage[];
+}
+
+export const ticketStatusText: Record<TicketStatus, { en: string; bn: string }> = {
+    open: { en: 'Waiting for Prostuti', bn: 'প্রস্তুতির উত্তরের অপেক্ষায়' },
+    waiting: { en: 'Replied', bn: 'উত্তর দেওয়া হয়েছে' },
+    closed: { en: 'Closed', bn: 'বন্ধ' },
+};

@@ -1390,6 +1390,7 @@ VIEWS.settings = function () {
   const html =
     '<div class="card"><div class="row"><div class="grow"><b>' + esc(p.name || L("Student", "শিক্ষার্থী")) + '</b><div class="small mute">' + esc(examLabel()) + (p.board && !TGT(p.exam) ? " · " + esc(p.board) : "") + " · " + (p.version === "en" ? "English Version" : "বাংলা ভার্সন") + '</div></div><button class="btn ghost" data-a="editProfile">' + L("Edit", "সম্পাদনা") + "</button></div></div>" +
     (serverUrl() || !window.AndroidBridge ? '<button class="card row" style="width:100%;text-align:start" data-a="toAccount"><span class="grow"><b>' + L("Prostuti account", "প্রস্তুতি অ্যাকাউন্ট") + '</b><span class="small mute" style="display:block">' + (S.acct ? L("Signed in · last synced ", "সাইন ইন · শেষ সিঙ্ক ") + esc(agoText(S.lastSync)) : L("Sign in to sync progress and join live exams", "অগ্রগতি সিঙ্ক ও লাইভ পরীক্ষার জন্য সাইন ইন করো")) + '</span></span><span style="color:var(--pri);font-weight:600">›</span></button>' : "") +
+    (serverUrl() ? '<button class="card row" style="width:100%;text-align:start" data-a="go" data-v="support"><span class="grow"><b>' + L("Help & report a problem", "সাহায্য ও সমস্যা জানাও") + '</b><span class="small mute" style="display:block">' + L("Answers, and a message to the Prostuti team", "উত্তর, আর প্রস্তুতি টিমকে বার্তা") + "</span></span><span>›</span></button>" : "") +
     '<div class="card"><h2>' + L("Preferences", "পছন্দ") + "</h2>" +
     '<label class="f">' + L("App language", "অ্যাপের ভাষা") + '</label><div class="chips"><button class="chip ' + (!bn() ? "on" : "") + '" data-a="setS" data-k="lang" data-val="en">English</button><button class="chip ' + (bn() ? "on" : "") + '" data-a="setS" data-k="lang" data-val="bn">বাংলা</button></div>' +
     '<label class="f">' + L("Theme", "থিম") + '</label><div class="chips">' + [["system", L("Auto", "স্বয়ংক্রিয়")], ["light", L("Light", "লাইট")], ["dark", L("Dark", "ডার্ক")]].map(x => '<button class="chip ' + (st.theme === x[0] ? "on" : "") + '" data-a="setS" data-k="theme" data-val="' + x[0] + '">' + x[1] + "</button>").join("") + "</div>" +
@@ -1414,6 +1415,58 @@ VIEWS.settings = function () {
     title: L("Settings", "সেটিংস"), html, nav: false,
     after: () => document.querySelectorAll("[data-ch]").forEach(el => el.addEventListener("change", () => { S.settings[el.dataset.ch] = el.dataset.ch === "goal" ? Number(el.value) : el.value; save(); toast(L("Saved", "সংরক্ষিত")); }))
   };
+};
+/* ---- help and problem reports: articles from the server, tickets sent with the app version and screen ---- */
+let supportCache = null, helpCache = null;
+const APP_VERSION = "2.0";
+VIEWS.support = function () {
+  const title = L("Help & report a problem", "সাহায্য ও সমস্যা জানাও");
+  const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+  const help = helpCache, sup = supportCache;
+  const articles = help == null ? '<div class="empty"><span class="spin"></span></div>'
+    : help.error ? '<p class="small mute">' + esc(help.error) + "</p>"
+    : !help.length ? '<p class="small mute">' + L("No help articles yet.", "এখনো কোনো সাহায্য নিবন্ধ নেই।") + "</p>"
+    : help.map(a => '<details class="card"><summary><b>' + esc(bn() ? a.title_bn : a.title_en) + '</b></summary><p class="small" style="white-space:pre-line;margin:8px 0 0">' + esc(bn() ? a.body_bn : a.body_en) + "</p></details>").join("");
+  const cats = (sup && sup.categories) || [];
+  const status = t => t.status === "waiting" ? '<span class="pill">' + L("Replied", "উত্তর এসেছে") + "</span>" : t.status === "closed" ? '<span class="pill">' + L("Closed", "বন্ধ") + "</span>" : '<span class="pill a">' + L("Waiting", "অপেক্ষায়") + "</span>";
+  const tickets = !S.acct ? '<div class="empty"><div class="art">💬</div>' + L("Sign in to send a problem report and see replies.", "সমস্যা জানাতে ও উত্তর দেখতে সাইন ইন করো।") + '<p><button class="btn" data-a="toAccount">' + L("Sign in", "সাইন ইন") + "</button></p></div>"
+    : sup == null ? '<div class="empty"><span class="spin"></span></div>'
+    : sup.error ? '<p class="small mute">' + esc(sup.error) + "</p>"
+    : '<div class="card"><h2>' + L("Report a problem", "সমস্যা জানাও") + "</h2>" +
+      '<label class="f" for="tCat">' + L("What is it about?", "কী নিয়ে?") + '</label><select class="in" id="tCat"><option value="">' + L("Pick one", "একটি বেছে নাও") + "</option>" + cats.map(c => '<option value="' + esc(c.key) + '">' + esc(bn() ? c.bn : c.en) + "</option>").join("") + "</select>" +
+      '<label class="f" for="tMsg">' + L("What happened?", "কী হয়েছে?") + '</label><textarea class="in" id="tMsg" rows="4" maxlength="3000"></textarea>' +
+      '<button class="btn block" style="margin-top:10px" data-a="tSend">' + L("Send", "পাঠাও") + "</button></div>" +
+      (sup.tickets.length ? "<h2>" + L("Your reports", "তোমার রিপোর্ট") + "</h2>" : "") +
+      sup.tickets.map(t => '<div class="card"><div class="row" style="align-items:flex-start"><span class="grow small mute">' + esc(new Date(t.created_at).toLocaleDateString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "short" })) + "</span>" + status(t) + '</div><p class="small" style="white-space:pre-line;margin:6px 0">' + esc(t.message) + "</p>" +
+        (t.messages || []).map(m => '<div class="small" style="white-space:pre-line;padding:8px;border-radius:10px;margin-top:6px;background:' + (m.from_staff ? "var(--soft, #e6f2ee)" : "transparent") + '"><b class="tiny">' + (m.from_staff ? L("Prostuti team", "প্রস্তুতি টিম") : L("You", "তুমি")) + "</b><br>" + esc(m.body) + "</div>").join("") +
+        (t.status !== "closed" ? '<div class="row" style="margin-top:8px"><input class="in grow" id="tRe' + t.id + '" placeholder="' + esc(L("Write a reply", "উত্তর লেখো")) + '"><button class="btn line" data-a="tReply" data-id="' + t.id + '">' + L("Reply", "উত্তর") + "</button></div>" : "") + "</div>").join("");
+  const html = (offline ? '<div class="card small">' + L("You're offline. Help and reports need internet; practice still works.", "তুমি অফলাইনে আছ। সাহায্য ও রিপোর্টের জন্য ইন্টারনেট লাগবে; অনুশীলন চলবে।") + "</div>" : "") +
+    "<h2>" + L("Help", "সাহায্য") + "</h2>" + articles + tickets;
+  return {
+    title, nav: false, html,
+    after: () => {
+      const rerender = () => { const cur = stack[stack.length - 1]; if (cur && cur.v === "support") render(); };
+      if (help == null) api("GET", "/help").then(r => { helpCache = r.status === 200 && r.data ? (r.data.articles || []) : Object.assign([], { error: apiErr(r) }); rerender(); });
+      if (S.acct && sup == null) api("GET", "/support").then(r => { supportCache = r.status === 200 && r.data ? { tickets: r.data.tickets || [], categories: r.data.categories || [] } : { error: apiErr(r) }; rerender(); });
+    }
+  };
+};
+ACT.tSend = async () => {
+  const category = $("#tCat").value, message = $("#tMsg").value.trim();
+  if (!category) return toast(L("Pick what it is about", "কী নিয়ে তা বেছে নাও"));
+  if (message.length < 5) return toast(L("Write a few words about the problem", "সমস্যাটা নিয়ে কয়েকটি কথা লেখো"));
+  const from = stack.length > 1 ? stack[stack.length - 2].v : "";
+  const r = await api("POST", "/support", { category, message, page: from ? "app:" + from : "app:settings", app_version: (NB ? "android " : "web ") + APP_VERSION });
+  if (r.status !== 201) return toast(apiErr(r, "message"));
+  toast(L("Sent. We will reply here.", "পাঠানো হয়েছে। আমরা এখানেই উত্তর দেব।"));
+  supportCache = null; render();
+};
+ACT.tReply = async d => {
+  const el = $("#tRe" + d.id), body = el ? el.value.trim() : "";
+  if (!body) return;
+  const r = await api("POST", "/support/" + d.id + "/replies", { body });
+  if (r.status !== 201) return toast(apiErr(r, "body"));
+  supportCache = null; render();
 };
 ACT.setS = d => { S.settings[d.k] = d.val; save(); render(); };
 ACT.editProfile = () => { draft = Object.assign({}, S.profile); go("onboard", { step: 1 }); };
