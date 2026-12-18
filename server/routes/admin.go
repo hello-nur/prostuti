@@ -29,6 +29,7 @@ import (
 	"app/handlers/aibatchbookmarks"
 	"app/handlers/aidrafts"
 	"app/handlers/auditlogs"
+	"app/handlers/conceptcards"
 	"app/handlers/duplicatedismissals"
 	"app/handlers/exammerits"
 	"app/handlers/examquestions"
@@ -113,6 +114,8 @@ func Admin(route *routing.Router) {
 	syllabus.Post("/topics", admintopics.Store).Name("topics.store")
 	syllabus.Put("/topics/{topic}", admintopics.Update).Name("topics.update")
 	syllabus.Delete("/topics/{topic}", admintopics.Destroy).Name("topics.destroy")
+	syllabus.Post("/topics/{topic}/card", conceptcards.Store).Name("topics.card.store")
+	syllabus.Delete("/topics/{topic}/card", conceptcards.Destroy).Name("topics.card.destroy")
 	syllabus.Resource("mock-templates", routing.Resource{
 		Index:   adminmocktemplates.Index,
 		Store:   adminmocktemplates.Store,

@@ -74,6 +74,24 @@ type Topic struct {
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 
+	Card *ConceptCard `json:"card,omitzero" model:"has_one"`
+
 	QuestionsCount *int       `json:"questions_count,omitzero" model:"count"`
 	Questions      []Question `json:"-" model:"has_many"`
+}
+
+// ConceptCard is a topic's short revision card, shown before the topic's first practice and from Revise.
+type ConceptCard struct {
+	ID        int64     `json:"id"`
+	TopicID   int64     `json:"topic_id"`
+	BodyEn    string    `json:"body_en"`
+	BodyBn    string    `json:"body_bn"`
+	Formula   *string   `json:"formula"`
+	ImagePath *string   `json:"-"`
+	UpdatedBy *int64    `json:"updated_by"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+
+	// Image is the picture's public address, filled in by catalog.CardImages.
+	Image *string `json:"image" db:"-"`
 }

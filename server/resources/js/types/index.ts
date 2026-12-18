@@ -114,6 +114,7 @@ export interface Chapter {
 }
 
 export interface Topic {
+    card?: ConceptCard | null;
     id: number;
     chapter_id: number;
     name: string;
@@ -358,4 +359,21 @@ export interface MockTemplate {
     active: boolean;
     sort: number;
     track?: Track;
+}
+
+export interface ConceptCard {
+    id: number;
+    topic_id: number;
+    body_en: string;
+    body_bn: string;
+    formula: string | null;
+    image: string | null;
+    updated_at?: string;
+}
+
+/** A concept card with its topic and chapter, as subject pages list them. */
+export interface SubjectCard extends ConceptCard {
+    topic: string;
+    chapter_id: number;
+    chapter: number;
 }

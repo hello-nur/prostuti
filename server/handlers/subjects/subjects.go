@@ -20,8 +20,14 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	cards, err := catalog.SubjectCards(r, subject.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Subjects/Show", inertia.Props{
 		"subject":  subject,
 		"chapters": chapters,
+		"cards":    cards,
 	})
 }

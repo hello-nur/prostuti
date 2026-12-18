@@ -497,9 +497,24 @@ ACT.practiceCh = d => {
   if (!list.length) return aiGenerate(s, c, 10, "medium");
   startQuiz({ mode: "practice", title: SUB[s].ch[c], qs: list });
 };
+/* ---- concept cards: each topic's short idea and key formula, from the subject's offline pack ---- */
+const chCards = (s, c) => ((PACKS[s] && PACKS[s].cards) || []).filter(k => k[0] === c);
+function cardsHtml(list) {
+  return list.map(k => '<div class="card" style="margin:0 0 10px;border-color:var(--pri)"><div class="small mute">📖 ' + L("Concept card", "ধারণা কার্ড") + '</div><b>' + esc(k[1]) + "</b>" +
+    '<p style="margin:6px 0 0">' + esc(bn() ? k[3] : k[2]) + "</p>" +
+    '<p class="small mute" style="margin:6px 0 0">' + esc(bn() ? k[2] : k[3]) + "</p>" +
+    (k[4] ? '<p class="formula" style="margin:8px 0 0;text-align:center;font-weight:600">' + esc(k[4]) + "</p>" : "") + "</div>").join("");
+}
+ACT.chCards = d => {
+  const s = d.s, c = Number(d.c);
+  modal('<h2 style="margin:0 0 12px;font-size:19px">' + L("Revise", "রিভাইস") + ": " + esc(SUB[s].ch[c]) + "</h2>" + cardsHtml(chCards(s, c)) +
+    (d.start ? '<button class="btn block" data-a="chCardsDone" data-s="' + s + '" data-c="' + c + '">' + L("Start practice", "অনুশীলন শুরু করো") + "</button>" : ""));
+};
+ACT.chCardsDone = d => { S.cardsSeen = S.cardsSeen || {}; S.cardsSeen[d.s + "|" + d.c] = 1; save(); closeModal(); ACT.practiceCh(d); };
 ACT.chapter = d => {
-  const s = d.s, c = Number(d.c), n = pool(q => q.s === s && q.c === c).length;
+  const s = d.s, c = Number(d.c), n = pool(q => q.s === s && q.c === c).length, cards = chCards(s, c).length;
   modal('<div class="small mute">' + esc(sn(s)) + '</div><h2 style="margin:2px 0 14px;font-size:19px">' + esc(SUB[s].ch[c]) + "</h2>" +
+    (cards ? '<button class="btn block line" style="margin-bottom:8px" data-a="chCards" data-s="' + s + '" data-c="' + c + '">📖 ' + L("Revise concept cards", "ধারণা কার্ড রিভাইস") + " (" + N(cards) + ")</button>" : "") +
     (n ? '<button class="btn block" data-a="chPractice" data-s="' + s + '" data-c="' + c + '">' + L("Practice", "অনুশীলন") + " (" + qn(n) + ")</button>" : '<p class="small mute">' + L("No built-in questions for this chapter yet. Let AI make some!", "এই অধ্যায়ে এখনো প্রশ্ন নেই। AI দিয়ে তৈরি করো!") + "</p>") +
     '<div class="sec" style="margin-top:16px">✨ ' + L("Generate new MCQs with AI", "AI দিয়ে নতুন MCQ তৈরি") + "</div>" +
     '<label class="f" style="margin-top:4px">' + L("How many", "কতটি") + '</label><div class="chips" id="gN">' + [5, 10, 15, 20].map(x => '<button class="chip ' + (x === 10 ? "on" : "") + '" data-a="pickChip" data-g="gN" data-val="' + x + '">' + N(x) + "</button>").join("") + "</div>" +
@@ -513,7 +528,12 @@ ACT.chapter = d => {
 };
 ACT.pickChip = (d, b) => { const g = $("#" + d.g); g.querySelectorAll(".chip").forEach(x => x.classList.remove("on")); b.classList.add("on"); };
 const chipVal = id => { const b = $("#" + id + " .chip.on"); return b ? b.dataset.val : null; };
-ACT.chPractice = d => { closeModal(); ACT.practiceCh(d); };
+ACT.chPractice = d => {
+  closeModal();
+  // The first practice of a chapter opens with its concept cards.
+  if (chCards(d.s, Number(d.c)).length && !(S.cardsSeen || {})[d.s + "|" + d.c]) return ACT.chCards({ s: d.s, c: d.c, start: 1 });
+  ACT.practiceCh(d);
+};
 ACT.chGen = d => { const n = Number(chipVal("gN") || 10), df = chipVal("gD") || "medium"; closeModal(); aiGenerate(d.s, Number(d.c), n, df); };
 ACT.chCQ = d => { closeModal(); go("cq", { s: d.s, c: Number(d.c) }); };
 ACT.chAsk = d => {
@@ -1583,7 +1603,8 @@ async function syncPacks(force) {
     PACKS[sid] = {
       v: r.data.version,
       ch: (r.data.chapters || []).map(c => [c.number, c.name]),
-      q: (r.data.questions || []).map(x => [x.id, x.chapter - 1, x.q, x.options, x.answer, x.explanation || ""])
+      q: (r.data.questions || []).map(x => [x.id, x.chapter - 1, x.q, x.options, x.answer, x.explanation || ""]),
+      cards: (r.data.cards || []).map(k => [k.chapter - 1, k.topic, k.body_en, k.body_bn, k.formula || ""])
     };
     changed = true;
   }

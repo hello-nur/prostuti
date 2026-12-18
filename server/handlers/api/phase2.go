@@ -287,6 +287,19 @@ func Pack(r *web.Request) *web.Response {
 	if stamps[0].Changed != nil {
 		version = fmt.Sprintf("%d-%d", stamps[0].N, stamps[0].Changed.Unix())
 	}
+	cards, err := catalog.SubjectCards(r, subject.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if len(cards) > 0 {
+		latest := cards[0].UpdatedAt
+		for _, c := range cards {
+			if c.UpdatedAt.After(latest) {
+				latest = c.UpdatedAt
+			}
+		}
+		version += fmt.Sprintf("-c%d-%d", len(cards), latest.Unix())
+	}
 	if query.Version == version {
 		return web.JSON(map[string]any{"subject": subject.Slug, "version": version, "up_to_date": true})
 	}
@@ -328,7 +341,7 @@ func Pack(r *web.Request) *web.Response {
 		}
 		out = append(out, apiQuestion{
 			ID: q.ID, Subject: subject.Slug, Chapter: chapter, Question: q.Stem,
-			Options: options, Answer: answer, Explanation: q.Explanation, Difficulty: q.Difficulty, CheckedBy: credits[q.ID],
+			Options: options, Answer: answer, Explanation: q.Explanation, Difficulty: q.Difficulty, CheckedBy: credits[q.ID], TopicID: q.TopicID,
 		})
 	}
 
@@ -346,6 +359,7 @@ func Pack(r *web.Request) *web.Response {
 		"version":   version,
 		"chapters":  chs,
 		"questions": out,
+		"cards":     cards,
 	})
 }
 

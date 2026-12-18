@@ -1,10 +1,20 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/AppLayout';
+import ConceptCard from '@/components/ConceptCard';
 import SubjectArt from '@/components/SubjectArt';
-import type { Chapter, Subject } from '@/types';
+import type { Chapter, Subject, SubjectCard } from '@/types';
 
-export default function Show({ subject, chapters }: { subject: Subject; chapters: Chapter[] }) {
+export default function Show({
+    subject,
+    chapters,
+    cards = [],
+}: {
+    subject: Subject;
+    chapters: Chapter[];
+    cards?: SubjectCard[];
+}) {
+    const [revising, setRevising] = useState<number | null>(null);
     const [picked, setPicked] = useState<number[]>([]);
     const [count, setCount] = useState(10);
     const [busy, setBusy] = useState(false);
@@ -60,28 +70,53 @@ export default function Show({ subject, chapters }: { subject: Subject; chapters
             <ul className="card divide-y divide-line">
                 {chapters.map((c) => {
                     const empty = (c.questions_count ?? 0) === 0;
+                    const chapterCards = cards.filter((k) => k.chapter_id === c.id);
                     return (
-                        <li key={c.id} className="flex items-center gap-3 p-3">
-                            <input
-                                type="checkbox"
-                                aria-label={`Select ${c.name}`}
-                                disabled={empty}
-                                checked={picked.includes(c.id)}
-                                onChange={(e) =>
-                                    setPicked(e.target.checked ? [...picked, c.id] : picked.filter((x) => x !== c.id))
-                                }
-                                className="size-4 accent-[var(--color-pri)]"
-                            />
-                            <span className="w-7 shrink-0 text-sm text-mute">{c.number}</span>
-                            <span className="min-w-0 flex-1 text-sm">{c.name}</span>
-                            <span className="shrink-0 text-xs text-mute">{c.questions_count ?? 0} Q</span>
-                            <button
-                                className="btn-soft shrink-0 px-3 py-1.5"
-                                disabled={empty || busy}
-                                onClick={() => practise([c.id])}
-                            >
-                                Practise
-                            </button>
+                        <li key={c.id} className="p-3">
+                            <div className="flex items-center gap-3">
+                                <input
+                                    type="checkbox"
+                                    aria-label={`Select ${c.name}`}
+                                    disabled={empty}
+                                    checked={picked.includes(c.id)}
+                                    onChange={(e) =>
+                                        setPicked(
+                                            e.target.checked ? [...picked, c.id] : picked.filter((x) => x !== c.id),
+                                        )
+                                    }
+                                    className="size-4 accent-[var(--color-pri)]"
+                                />
+                                <span className="w-7 shrink-0 text-sm text-mute">{c.number}</span>
+                                <span className="min-w-0 flex-1 text-sm">{c.name}</span>
+                                <span className="shrink-0 text-xs text-mute">{c.questions_count ?? 0} Q</span>
+                                <button
+                                    className="btn-soft shrink-0 px-3 py-1.5"
+                                    disabled={empty || busy}
+                                    onClick={() => practise([c.id])}
+                                >
+                                    Practise
+                                </button>
+                            </div>
+                            {chapterCards.length > 0 && (
+                                <div className="mt-2 ml-14">
+                                    <button
+                                        type="button"
+                                        className="text-xs font-medium text-pri hover:underline"
+                                        aria-expanded={revising === c.id}
+                                        onClick={() => setRevising(revising === c.id ? null : c.id)}
+                                    >
+                                        📖 Revise {chapterCards.length} concept card{chapterCards.length > 1 ? 's' : ''}{' '}
+                                        · রিভাইস
+                                    </button>
+                                    {revising === c.id && (
+                                        <div className="mt-2 space-y-3">
+                                            {chapterCards.map((k) => (
+                                                <ConceptCard key={k.id} card={k} title={k.topic} />
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
                         </li>
                     );
                 })}

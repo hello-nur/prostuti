@@ -27,7 +27,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.2 Concept cards
 
-- [ ] Done
+- [x] Done
 
 **Build:** each topic (table `topics` exists) gets a short concept card: body in Bangla and English, an optional image, and a key formula. The card opens before the topic's first practice question and from a "Revise" button. Cards are included in the Android app's offline packs (`/api/v1/packs/{subject}`).
 

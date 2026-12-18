@@ -24,6 +24,7 @@ type SheetQuestion struct {
 	Stem        string        `json:"stem"`
 	Image       *string       `json:"image"`
 	Chapter     string        `json:"chapter"`
+	TopicID     *int64        `json:"topic_id"`
 	FromAI      bool          `json:"from_ai"`
 	Options     []SheetOption `json:"options"`
 	Chosen      *int64        `json:"chosen"`
@@ -62,7 +63,7 @@ func Sheet(ctx context.Context, attempt *models.Attempt, answers []models.Attemp
 
 		item := SheetQuestion{
 			ID: q.ID, Position: a.Position, Stem: q.Stem, Image: ImageURL(ctx, q.ImagePath),
-			FromAI: q.Origin == models.FromAI, Chosen: a.OptionID, BookmarkID: saved[q.ID],
+			FromAI: q.Origin == models.FromAI, Chosen: a.OptionID, BookmarkID: saved[q.ID], TopicID: q.TopicID,
 		}
 		if q.Chapter != nil {
 			item.Chapter = q.Chapter.Name
