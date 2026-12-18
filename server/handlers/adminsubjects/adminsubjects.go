@@ -19,6 +19,8 @@ type NewSubject struct {
 	NameBn string  `json:"name_bn"`
 	Icon   *string `json:"icon"`
 	Sort   int     `json:"sort"`
+	// Curriculum is optional so older forms keep working; it defaults to 2012.
+	Curriculum string `json:"curriculum"`
 }
 
 func (f *NewSubject) Rules() validation.Rules {
@@ -37,11 +39,20 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	subject := models.Subject{Slug: form.Slug, NameEn: form.NameEn, NameBn: form.NameBn, Icon: form.Icon, Sort: form.Sort}
+	if form.Curriculum == "" {
+		form.Curriculum = models.DefaultCurriculum
+	}
+	if ok, err := actions.AllowedCurriculum(r, form.Curriculum, models.DefaultCurriculum); err != nil {
+		return web.Fail(err)
+	} else if !ok {
+		return web.Invalid("curriculum", "Pick a curriculum listed in Settings.")
+	}
+
+	subject := models.Subject{Slug: form.Slug, NameEn: form.NameEn, NameBn: form.NameBn, Icon: form.Icon, Sort: form.Sort, Curriculum: form.Curriculum}
 	if err := model.Create(r, &subject); err != nil {
 		return web.Fail(err)
 	}
-	if err := actions.Audit(r, "syllabus.subject_added", "subject", subject.ID, map[string]any{"slug": subject.Slug, "name": subject.NameEn}); err != nil {
+	if err := actions.Audit(r, "syllabus.subject_added", "subject", subject.ID, map[string]any{"slug": subject.Slug, "name": subject.NameEn, "curriculum": subject.Curriculum}); err != nil {
 		return web.Fail(err)
 	}
 
@@ -55,6 +66,8 @@ type Change struct {
 	NameBn string  `json:"name_bn"`
 	Icon   *string `json:"icon"`
 	Sort   int     `json:"sort"`
+	// Curriculum left empty keeps the subject's current one.
+	Curriculum string `json:"curriculum"`
 }
 
 func (f *Change) Rules() validation.Rules {
@@ -76,8 +89,19 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	before := map[string]any{"name_en": subject.NameEn, "name_bn": subject.NameBn}
-	err = model.Update(r, &subject, db.Values{"name_en": form.NameEn, "name_bn": form.NameBn, "icon": form.Icon, "sort": form.Sort})
+	if form.Curriculum == "" {
+		form.Curriculum = subject.Curriculum
+	}
+	if ok, err := actions.AllowedCurriculum(r, form.Curriculum, subject.Curriculum); err != nil {
+		return web.Fail(err)
+	} else if !ok {
+		return web.Invalid("curriculum", "Pick a curriculum listed in Settings.")
+	}
+
+	before := map[string]any{"name_en": subject.NameEn, "name_bn": subject.NameBn, "curriculum": subject.Curriculum}
+	err = model.Update(r, &subject, db.Values{
+		"name_en": form.NameEn, "name_bn": form.NameBn, "icon": form.Icon, "sort": form.Sort, "curriculum": form.Curriculum,
+	})
 	if err != nil {
 		return web.Fail(err)
 	}

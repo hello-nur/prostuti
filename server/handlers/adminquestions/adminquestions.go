@@ -2,6 +2,7 @@ package adminquestions
 
 import (
 	"go.laravel.com/auth"
+	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -12,6 +13,7 @@ import (
 	"app/catalog"
 	"app/models"
 	"app/permissions"
+	"app/settings"
 )
 
 type Filters struct {
@@ -22,6 +24,12 @@ type Filters struct {
 	ChapterID int64  `json:"chapter_id"`
 	Origin    string `json:"origin"`
 	Search    string `json:"search"`
+	// Board, Year and Exam match where a past-paper question appeared (question_sources).
+	Board      string `json:"board"`
+	Year       int    `json:"year"`
+	Exam       string `json:"exam"`
+	Difficulty int    `json:"difficulty"`
+	Curriculum string `json:"curriculum"`
 }
 
 func Index(r *web.Request) *web.Response {
@@ -55,6 +63,17 @@ func Index(r *web.Request) *web.Response {
 	if filters.Search != "" {
 		q = q.WhereLike("stem", "%"+filters.Search+"%", false)
 	}
+	if filters.Difficulty != 0 {
+		q = q.WhereEq("difficulty", filters.Difficulty)
+	}
+	if filters.Curriculum != "" {
+		q = q.WhereRaw("chapter_id in (select id from chapters where curriculum = ?)", filters.Curriculum)
+	}
+	if filters.Board != "" || filters.Year != 0 || filters.Exam != "" {
+		q = q.WhereRaw(`id in (select question_id from question_sources
+			where (? = '' or board = ?) and (? = 0 or year = ?) and (? = '' or exam = ?))`,
+			filters.Board, filters.Board, filters.Year, filters.Year, filters.Exam, filters.Exam)
+	}
 	// Staff see their own questions and those in the subjects where they hold questions.view: a reviewer for SSC physics sees only those.
 	user := models.CurrentUser(r)
 	access, err := user.Access(r)
@@ -73,8 +92,18 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	sources, err := sourceChoices(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
 
 	return inertia.Render("Admin/Questions/Index", inertia.Props{
+		"sources":   sources,
+		"curricula": cfg.Curricula,
 		"questions": questions.Map(func(q models.Question) adminQuestion { return withImage(r, q) }),
 		"filters":   filters,
 		"subjects":  subjects,
@@ -328,6 +357,27 @@ func allowedStatuses(r *web.Request, user *models.User) []models.QuestionStatus 
 	}
 
 	return []models.QuestionStatus{models.Draft, models.InReview}
+}
+
+type choices struct {
+	Boards []string `json:"boards"`
+	Years  []int    `json:"years"`
+	Exams  []string `json:"exams"`
+}
+
+// sourceChoices lists the boards, years and exams that past-paper questions name, for the filter menus.
+func sourceChoices(r *web.Request) (choices, error) {
+	var c choices
+	var err error
+	if c.Boards, err = db.Select[string](r, "select distinct board from question_sources where board is not null and board <> '' order by board"); err != nil {
+		return c, err
+	}
+	if c.Years, err = db.Select[int](r, "select distinct year from question_sources where year is not null order by year desc"); err != nil {
+		return c, err
+	}
+	c.Exams, err = db.Select[string](r, "select distinct exam from question_sources where exam <> '' order by exam")
+
+	return c, err
 }
 
 func syllabus(r *web.Request) ([]models.Subject, []models.Chapter, error) {

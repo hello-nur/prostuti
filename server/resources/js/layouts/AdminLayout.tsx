@@ -31,6 +31,7 @@ export default function AdminLayout({ title, children }: { title: string; childr
         { href: '/admin/saved', label: 'Saved questions', icon: 'bookmark', show: has('ai.drafts') },
         { href: '/admin/imports/new', label: 'Import', icon: 'upload', show: has('questions.import') },
         { href: '/admin/syllabus', label: 'Syllabus', icon: 'book', show: has('syllabus.edit') },
+        { href: '/admin/coverage', label: 'Coverage', icon: 'chart', show: has('questions.view') },
         { href: '/admin/exams', label: 'Exams', icon: 'calendar', show: has('exams.manage') },
         { href: '/admin/results', label: 'Results', icon: 'award', show: has('results.manage') },
         { href: '/admin/notices', label: 'Notices', icon: 'megaphone', show: has('notices.manage') },

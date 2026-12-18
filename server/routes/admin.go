@@ -7,6 +7,7 @@ import (
 	"app/gate"
 	"app/handlers/adminbookmarks"
 	"app/handlers/adminchapters"
+	"app/handlers/admincoverage"
 	"app/handlers/adminexams"
 	"app/handlers/adminhome"
 	"app/handlers/adminlevels"
@@ -54,6 +55,8 @@ func Admin(route *routing.Router) {
 	})
 	questions.Post("/questions/{question}/image", questionimages.Store).Name("questions.image.store")
 	questions.Delete("/questions/{question}/image", questionimages.Destroy).Name("questions.image.destroy")
+
+	route.Middleware(gate.Can(permissions.QuestionsView)).Get("/coverage", admincoverage.Index).Name("coverage.index")
 
 	route.Middleware(gate.Can(permissions.QuestionsPublish)).Put("/question-statuses", questionstatuses.Update).Name("question-statuses.update")
 

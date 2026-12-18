@@ -21,4 +21,5 @@ var All = []db.Migration{
 	{Name: "2026_12_17_000002_create_ai_batches_table", Run: createAIBatchesTable},
 	{Name: "2026_12_18_000001_create_error_events_and_deploys_tables", Run: createErrorEventsAndDeploysTables},
 	{Name: "2026_12_18_000002_create_roles_and_permissions", Run: createRolesAndPermissions},
+	{Name: "2026_12_19_000001_add_curriculum_to_subjects_and_chapters", Run: addCurriculumToSubjectsAndChapters},
 }

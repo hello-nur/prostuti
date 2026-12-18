@@ -31,6 +31,8 @@ interface Settings {
     notice: string;
     alert_threshold: number;
     alert_contact: string;
+    curricula: string[] | null;
+    coverage_target: number;
 }
 
 type Secret = 'sms_api_key' | 'groq_key' | 'gemini_key';
@@ -66,6 +68,7 @@ export default function SettingsPage({
         android_client_ids: lines(settings.android_client_ids),
         groq_models: lines(settings.groq_models),
         gemini_models: lines(settings.gemini_models),
+        curricula: lines(settings.curricula),
         sms_api_key: '',
         groq_key: '',
         gemini_key: '',
@@ -79,6 +82,7 @@ export default function SettingsPage({
             android_client_ids: list(d.android_client_ids),
             groq_models: list(d.groq_models),
             gemini_models: list(d.gemini_models),
+            curricula: list(d.curricula),
         }));
         form.put('/admin/settings', {
             preserveScroll: true,
@@ -402,6 +406,35 @@ export default function SettingsPage({
                             onChange={(v) => setData('staff_session_minutes', v)}
                         />
                     </Field>
+                </Section>
+
+                <Section title="Content">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <Field
+                            label="Curricula"
+                            error={errors.curricula}
+                            help="NCTB curriculum years a subject or chapter can follow, one per line, such as 2012, 2027 and 2028."
+                        >
+                            <textarea
+                                className="field"
+                                rows={3}
+                                value={data.curricula}
+                                onChange={(e) => setData('curricula', e.target.value)}
+                            />
+                        </Field>
+                        <Field
+                            label="Questions per chapter"
+                            error={errors.coverage_target}
+                            help="The Coverage page marks a chapter green once it has this many published questions."
+                        >
+                            <NumberInput
+                                value={data.coverage_target}
+                                min={1}
+                                max={10_000}
+                                onChange={(v) => setData('coverage_target', v)}
+                            />
+                        </Field>
+                    </div>
                 </Section>
 
                 <Section title="Error alerts">

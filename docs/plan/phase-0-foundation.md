@@ -74,7 +74,7 @@ Read `README.md` in this folder first: its rules and definition of done apply to
 
 ### 0.4 Curriculum tags and content coverage
 
-- [ ] Done
+- [x] Done
 
 **Why:** NCTB revises textbooks for 2027 and plans a bigger change in 2028; questions must say which curriculum they follow. The team must see which chapters lack questions.
 

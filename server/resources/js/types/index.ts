@@ -98,6 +98,8 @@ export interface Subject {
     name_en: string;
     name_bn: string;
     icon: string | null;
+    /** NCTB curriculum year, such as "2012" or "2027". */
+    curriculum?: string;
     questions_count?: number;
 }
 
@@ -106,6 +108,7 @@ export interface Chapter {
     subject_id: number;
     number: number;
     name: string;
+    curriculum?: string;
     questions_count?: number;
     topics?: Topic[];
 }

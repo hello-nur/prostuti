@@ -56,6 +56,11 @@ type Settings struct {
 	// ResultSMSNumber is where students text "SSC DHA <roll> <year>" for a board result.
 	ResultSMSNumber string `json:"result_sms_number"`
 
+	// Curricula are the NCTB curriculum years a subject or chapter can follow.
+	Curricula []string `json:"curricula"`
+	// CoverageTarget is how many published questions each chapter should have; the coverage page colours chapters against it.
+	CoverageTarget int `json:"coverage_target"`
+
 	// AlertThreshold is how many server errors and failed jobs in five minutes send an alert; 0 turns alerts off.
 	AlertThreshold int `json:"alert_threshold"`
 	// AlertContact is an email or a mobile number for alerts; empty falls back to the support email, then phone.
@@ -92,6 +97,8 @@ func Defaults() Settings {
 		// New installs ask every staff member for an authenticator code. Installs that saved settings before keep their choice.
 		StaffTwoFactor:      true,
 		StaffSessionMinutes: 120,
+		Curricula:           []string{"2012", "2027", "2028"},
+		CoverageTarget:      30,
 	}
 }
 
@@ -135,6 +142,7 @@ func Save(ctx context.Context, s Settings, by *models.User) error {
 	s.AndroidClientIDs = clean(s.AndroidClientIDs)
 	s.GroqModels = clean(s.GroqModels)
 	s.GeminiModels = clean(s.GeminiModels)
+	s.Curricula = clean(s.Curricula)
 
 	plain, err := json.Marshal(s)
 	if err != nil {

@@ -11,6 +11,7 @@ import (
 
 	"app/actions"
 	"app/models"
+	"app/settings"
 )
 
 func Index(r *web.Request) *web.Response {
@@ -39,12 +40,19 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Admin/Syllabus", inertia.Props{"levels": levels, "subjects": subjects})
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Admin/Syllabus", inertia.Props{"levels": levels, "subjects": subjects, "curricula": cfg.Curricula})
 }
 
 type ChapterForm struct {
 	SubjectID int64  `json:"subject_id"`
 	Name      string `json:"name"`
+	// Curriculum left empty follows the subject.
+	Curriculum string `json:"curriculum"`
 }
 
 func (f *ChapterForm) Rules() validation.Rules {
@@ -60,6 +68,19 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	subject, err := model.Find[models.Subject](r, form.SubjectID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if form.Curriculum == "" {
+		form.Curriculum = subject.Curriculum
+	}
+	if ok, err := actions.AllowedCurriculum(r, form.Curriculum, subject.Curriculum); err != nil {
+		return web.Fail(err)
+	} else if !ok {
+		return web.Invalid("curriculum", "Pick a curriculum listed in Settings.")
+	}
+
 	last, err := model.Query[models.Chapter]().WhereEq("subject_id", form.SubjectID).Max[*int64](r, "number")
 	if err != nil {
 		return web.Fail(err)
@@ -69,11 +90,11 @@ func Store(r *web.Request) *web.Response {
 		next = int(*last) + 1
 	}
 
-	chapter := models.Chapter{SubjectID: form.SubjectID, Number: next, Name: form.Name}
+	chapter := models.Chapter{SubjectID: form.SubjectID, Number: next, Name: form.Name, Curriculum: form.Curriculum}
 	if err := model.Create(r, &chapter); err != nil {
 		return web.Fail(err)
 	}
-	if err := actions.Audit(r, "syllabus.chapter_added", "chapter", chapter.ID, map[string]any{"subject_id": form.SubjectID, "name": form.Name}); err != nil {
+	if err := actions.Audit(r, "syllabus.chapter_added", "chapter", chapter.ID, map[string]any{"subject_id": form.SubjectID, "name": form.Name, "curriculum": form.Curriculum}); err != nil {
 		return web.Fail(err)
 	}
 
@@ -84,6 +105,8 @@ func Store(r *web.Request) *web.Response {
 
 type Rename struct {
 	Name string `json:"name"`
+	// Curriculum left empty keeps the chapter's current one.
+	Curriculum string `json:"curriculum"`
 }
 
 func (f *Rename) Rules() validation.Rules {
@@ -101,15 +124,25 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	before := chapter.Name
-	if err := model.Update(r, &chapter, db.Values{"name": form.Name}); err != nil {
+	if form.Curriculum == "" {
+		form.Curriculum = chapter.Curriculum
+	}
+	if ok, err := actions.AllowedCurriculum(r, form.Curriculum, chapter.Curriculum); err != nil {
+		return web.Fail(err)
+	} else if !ok {
+		return web.Invalid("curriculum", "Pick a curriculum listed in Settings.")
+	}
+
+	before := map[string]any{"name": chapter.Name, "curriculum": chapter.Curriculum}
+	if err := model.Update(r, &chapter, db.Values{"name": form.Name, "curriculum": form.Curriculum}); err != nil {
 		return web.Fail(err)
 	}
-	if err := actions.Audit(r, "syllabus.chapter_renamed", "chapter", chapter.ID, map[string]any{"from": before, "to": form.Name}); err != nil {
+	after := map[string]any{"name": form.Name, "curriculum": form.Curriculum}
+	if err := actions.Audit(r, "syllabus.chapter_renamed", "chapter", chapter.ID, map[string]any{"from": before, "to": after}); err != nil {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Chapter renamed.")
+	inertia.Flash(r, "toast", "Chapter saved.")
 
 	return web.Back()
 }
