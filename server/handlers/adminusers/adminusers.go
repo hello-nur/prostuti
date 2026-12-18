@@ -1,0 +1,151 @@
+// Package adminusers is one list of every account (students, teachers and staff) with their roles, scopes and access.
+package adminusers
+
+import (
+	"go.laravel.com/inertia"
+	"go.laravel.com/model"
+	"go.laravel.com/web"
+
+	"app/actions"
+	"app/handlers/profile"
+	"app/models"
+	"app/permissions"
+)
+
+type Filters struct {
+	Search   string `json:"search"`
+	RoleID   int64  `json:"role_id"`
+	Level    string `json:"level"`
+	Track    string `json:"track"`
+	District string `json:"district"`
+	Blocked  bool   `json:"blocked"`
+}
+
+type listedUser struct {
+	models.User
+	Roles     []models.UserRole `json:"roles"`
+	TwoFactor bool              `json:"two_factor"`
+}
+
+func Index(r *web.Request) *web.Response {
+	filters, err := r.Query[Filters]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	me := models.CurrentUser(r)
+	access, err := me.Access(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	q := model.Query[models.User]().With("student")
+
+	// Staff managers see every staff account; students.view shows the students in its scope.
+	manageStaff := access.Can(permissions.StaffManage, models.Anywhere)
+	scopes, everywhere := access.Scopes(permissions.StudentsView)
+	seeStudents := everywhere || len(scopes) > 0
+	switch {
+	case manageStaff && !seeStudents:
+		q = q.WhereNe("role", models.StudentRole)
+	case !manageStaff:
+		q = actions.InStudentScope(q.WhereEq("role", models.StudentRole), "id", scopes, everywhere)
+	case !everywhere:
+		q = q.WhereGroup(func(q *model.Builder[models.User]) *model.Builder[models.User] {
+			return actions.InStudentScope(q.WhereEq("role", models.StudentRole), "id", scopes, false).OrWhereNe("role", models.StudentRole)
+		})
+	}
+
+	if filters.Search != "" {
+		like := "%" + filters.Search + "%"
+		q = q.WhereGroup(func(q *model.Builder[models.User]) *model.Builder[models.User] {
+			return q.WhereLike("name", like, false).OrWhereLike("email", like, false).OrWhereLike("phone", like, false)
+		})
+	}
+	if filters.RoleID != 0 {
+		q = q.WhereRaw("id in (select user_id from user_roles where role_id = ?)", filters.RoleID)
+	}
+	if filters.Level != "" || filters.Track != "" || filters.District != "" {
+		q = q.WhereHas("student", func(q *model.Builder[models.Student]) *model.Builder[models.Student] {
+			if filters.Level != "" {
+				q = q.WhereEq("level", filters.Level)
+			}
+			if filters.Track != "" {
+				q = q.WhereEq("track", filters.Track)
+			}
+			if filters.District != "" {
+				q = q.WhereEq("district", filters.District)
+			}
+			return q
+		})
+	}
+	if filters.Blocked {
+		q = q.WhereNotNull("blocked_at")
+	}
+
+	users, err := q.OrderByDesc("created_at").OrderByDesc("id").Paginate(r, r.Page(30))
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	ids := make([]int64, 0, len(users.Items()))
+	for _, u := range users.Items() {
+		ids = append(ids, u.ID)
+	}
+	held, err := model.Query[models.UserRole]().WhereIn("user_id", ids).OrderBy("role_id").Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	byUser := map[int64][]models.UserRole{}
+	for _, ur := range held {
+		byUser[ur.UserID] = append(byUser[ur.UserID], ur)
+	}
+
+	roles, err := model.Query[models.Role]().With("permissions").OrderByDesc("is_system").OrderBy("id").Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	type roleOption struct {
+		ID     int64    `json:"id"`
+		Slug   string   `json:"slug"`
+		NameEn string   `json:"name_en"`
+		NameBn string   `json:"name_bn"`
+		Keys   []string `json:"keys"`
+	}
+	options := make([]roleOption, len(roles))
+	for i, role := range roles {
+		options[i] = roleOption{ID: role.ID, Slug: role.Slug, NameEn: role.NameEn, NameBn: role.NameBn, Keys: role.Keys()}
+	}
+
+	levels, err := model.Query[models.Level]().
+		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] { return q.OrderBy("sort") }).
+		OrderBy("sort").
+		Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	subjects, err := model.Query[models.Subject]().OrderBy("sort").Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Admin/Users", inertia.Props{
+		"users": users.Map(func(u models.User) listedUser {
+			return listedUser{User: u, Roles: byUser[u.ID], TwoFactor: u.HasTwoFactor()}
+		}),
+		"filters":   filters,
+		"roles":     options,
+		"levels":    levels,
+		"subjects":  subjects,
+		"districts": profile.Districts,
+		"can": map[string]bool{
+			"assign":         manageStaff,
+			"block":          manageStaff || access.Can(permissions.StudentsBlock, models.Anywhere),
+			"password":       manageStaff || access.Can(permissions.StudentsEdit, models.Anywhere),
+			"super":          access.Super,
+			"students":       seeStudents,
+			"manage_roles":   access.Super,
+			"see_audit":      access.Can(permissions.AuditView, models.Anywhere),
+			"students_block": access.Can(permissions.StudentsBlock, models.Anywhere),
+		},
+	})
+}

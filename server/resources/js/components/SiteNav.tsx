@@ -238,7 +238,9 @@ export function AccountMenu({ user }: { user: AuthUser }) {
                         <div className="min-w-0">
                             <p className="truncate text-sm font-semibold">{user.name}</p>
                             <p className="truncate text-xs text-mute">
-                                {user.is_staff ? roleText[user.role] : (user.email ?? user.phone ?? 'Student')}
+                                {user.is_staff
+                                    ? user.role_names.join(', ') || roleText[user.role]
+                                    : (user.email ?? user.phone ?? 'Student')}
                             </p>
                         </div>
                     </div>

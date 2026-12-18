@@ -2,17 +2,16 @@
 package adminstudents
 
 import (
-	"go.laravel.com/date"
-	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
-	"app/actions"
+	"app/handlers/adminstaff"
 	"app/handlers/profile"
 	"app/models"
+	"app/permissions"
 )
 
 type Filters struct {
@@ -72,7 +71,7 @@ func Index(r *web.Request) *web.Response {
 		"filters":   filters,
 		"levels":    levels,
 		"districts": profile.Districts,
-		"roles":     models.Roles,
+		"roles":     models.LegacyRoles,
 	})
 }
 
@@ -96,21 +95,13 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-
-	values := db.Values{"role": form.Role, "blocked_at": nil}
-	if form.Blocked {
-		values["blocked_at"] = date.Now(r)
+	me := models.CurrentUser(r)
+	if form.Role != string(models.StudentRole) && !me.Can(r, permissions.StaffManage, models.Anywhere) {
+		return web.Invalid("role", "Only people who manage staff can give a staff role.")
 	}
-	if err := model.Update(r, &user, values); err != nil {
-		return web.Fail(err)
-	}
-
-	changes := map[string]any{"role": map[string]any{"from": models.StudentRole, "to": form.Role}, "blocked": form.Blocked}
-	if err := actions.Audit(r, "user.updated", "user", user.ID, changes); err != nil {
-		return web.Fail(err)
+	if form.Blocked != (user.BlockedAt != nil) && !me.Can(r, permissions.StudentsBlock, models.Anywhere) {
+		return web.Invalid("role", "You cannot block accounts.")
 	}
 
-	inertia.Flash(r, "toast", user.Name+" updated.")
-
-	return web.Back()
+	return adminstaff.ChangeAccount(r, &user, adminstaff.Change{Role: form.Role, Blocked: form.Blocked})
 }

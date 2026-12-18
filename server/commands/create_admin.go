@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/hash"
 	"go.laravel.com/model"
 
+	"app/actions"
 	"app/models"
 )
 
@@ -79,7 +80,10 @@ func (a *CreateAdmin) Run(ctx context.Context, c *console.Console) error {
 		if err := model.Update(ctx, &user, values); err != nil {
 			return err
 		}
-		c.Successf("%s is now an admin. Sign in at /staff/login.", email)
+		if err := actions.GrantOwner(ctx, &user); err != nil {
+			return err
+		}
+		c.Successf("%s is now an admin (Super admin). Sign in at /staff/login.", email)
 		return nil
 	}
 
@@ -87,7 +91,10 @@ func (a *CreateAdmin) Run(ctx context.Context, c *console.Console) error {
 	if err := model.Create(ctx, &user); err != nil {
 		return err
 	}
-	c.Successf("Admin %s created. Sign in at /staff/login.", email)
+	if err := actions.GrantOwner(ctx, &user); err != nil {
+		return err
+	}
+	c.Successf("Admin %s created. They are a Super admin: sign in at /staff/login.", email)
 
 	return nil
 }

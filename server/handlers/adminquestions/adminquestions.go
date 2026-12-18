@@ -11,6 +11,7 @@ import (
 	"app/actions"
 	"app/catalog"
 	"app/models"
+	"app/permissions"
 )
 
 type Filters struct {
@@ -54,9 +55,14 @@ func Index(r *web.Request) *web.Response {
 	if filters.Search != "" {
 		q = q.WhereLike("stem", "%"+filters.Search+"%", false)
 	}
-	if user := models.CurrentUser(r); !user.CanReview() {
-		q = q.WhereEq("created_by", user.ID)
+	// Staff see their own questions and those in the subjects where they hold questions.view: a reviewer for SSC physics sees only those.
+	user := models.CurrentUser(r)
+	access, err := user.Access(r)
+	if err != nil {
+		return web.Fail(err)
 	}
+	scopes, everywhere := access.Scopes(permissions.QuestionsView)
+	q = actions.OwnOrInSubjectScope(q, user.ID, "created_by", "subject_id", scopes, everywhere)
 
 	questions, err := q.OrderByDesc("updated_at").OrderByDesc("id").Paginate(r, r.Page(25))
 	if err != nil {
@@ -247,7 +253,7 @@ func editor(r *web.Request, question *models.Question, reports []models.Report) 
 		"topics":   topics,
 		"boards":   models.Boards,
 		"exams":    models.SourceExams,
-		"statuses": allowedStatuses(models.CurrentUser(r)),
+		"statuses": allowedStatuses(r, models.CurrentUser(r)),
 	})
 }
 
@@ -280,9 +286,17 @@ func input(r *web.Request, form QuestionForm, user *models.User) (actions.Questi
 		}
 	}
 
+	target, err := models.SubjectTarget(r, form.SubjectID)
+	if err != nil {
+		return actions.QuestionInput{}, web.Fail(err)
+	}
+	if !user.Can(r, permissions.QuestionsEdit, target) && !user.Can(r, permissions.QuestionsPublish, target) {
+		return actions.QuestionInput{}, web.Invalid("subject_id", "You cannot write questions for this subject.")
+	}
+
 	status := models.QuestionStatus(form.Status)
 	var reviewer *int64
-	if user.CanReview() {
+	if user.Can(r, permissions.QuestionsPublish, target) {
 		if status == models.Published {
 			reviewer = &user.ID
 		}
@@ -308,8 +322,8 @@ func input(r *web.Request, form QuestionForm, user *models.User) (actions.Questi
 	}, nil
 }
 
-func allowedStatuses(user *models.User) []models.QuestionStatus {
-	if user.CanReview() {
+func allowedStatuses(r *web.Request, user *models.User) []models.QuestionStatus {
+	if user.Can(r, permissions.QuestionsPublish, models.Anywhere) {
 		return models.QuestionStatuses
 	}
 

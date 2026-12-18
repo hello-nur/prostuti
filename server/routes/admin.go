@@ -14,12 +14,14 @@ import (
 	"app/handlers/adminquestions"
 	"app/handlers/adminreports"
 	"app/handlers/adminresults"
+	"app/handlers/adminroles"
 	"app/handlers/adminsettings"
 	"app/handlers/adminstaff"
 	"app/handlers/adminstudents"
 	"app/handlers/adminsubjects"
 	"app/handlers/admintopics"
 	"app/handlers/admintracks"
+	"app/handlers/adminusers"
 	"app/handlers/aibatchbookmarks"
 	"app/handlers/aidrafts"
 	"app/handlers/auditlogs"
@@ -31,13 +33,18 @@ import (
 	"app/handlers/resultrolls"
 	"app/handlers/smstests"
 	"app/handlers/staffpasswords"
+	"app/handlers/userblocks"
+	"app/handlers/userpasswords"
+	"app/handlers/userroles"
+	"app/permissions"
 )
 
-// Admin registers the admin panel. Every route needs staff; the rest need a reviewer, a content manager or an admin.
+// Admin registers the admin panel. Every route needs dashboard.view; each area also checks its own named permission.
 func Admin(route *routing.Router) {
 	route.Get("/", adminhome.Show).Name("home")
 
-	route.Resource("questions", routing.Resource{
+	questions := route.Middleware(gate.Can(permissions.QuestionsView, permissions.QuestionsEdit))
+	questions.Resource("questions", routing.Resource{
 		Index:   adminquestions.Index,
 		Create:  adminquestions.Create,
 		Store:   adminquestions.Store,
@@ -45,38 +52,43 @@ func Admin(route *routing.Router) {
 		Update:  adminquestions.Update,
 		Destroy: adminquestions.Destroy,
 	})
-	route.Post("/questions/{question}/image", questionimages.Store).Name("questions.image.store")
-	route.Delete("/questions/{question}/image", questionimages.Destroy).Name("questions.image.destroy")
+	questions.Post("/questions/{question}/image", questionimages.Store).Name("questions.image.store")
+	questions.Delete("/questions/{question}/image", questionimages.Destroy).Name("questions.image.destroy")
 
-	reviewers := route.Middleware(gate.Reviewers{})
-	reviewers.Put("/question-statuses", questionstatuses.Update).Name("question-statuses.update")
-	reviewers.Get("/reports", adminreports.Index).Name("reports.index")
-	reviewers.Put("/reports/{report}", adminreports.Update).Name("reports.update")
-	reviewers.Get("/ai", aidrafts.Create).Name("ai.create")
-	reviewers.Post("/ai", aidrafts.Store).Name("ai.store").Middleware(middleware.ThrottlePerMinute(6).WithBucket("ai-drafts"))
-	reviewers.Get("/ai/{batch}", aidrafts.Show).Name("ai.show")
-	reviewers.Post("/ai/{batch}/bookmarks", aibatchbookmarks.Store).Name("ai.bookmarks.store")
-	reviewers.Delete("/ai/{batch}/bookmarks", aibatchbookmarks.Destroy).Name("ai.bookmarks.destroy")
-	reviewers.Get("/saved", adminbookmarks.Index).Name("saved.index")
+	route.Middleware(gate.Can(permissions.QuestionsPublish)).Put("/question-statuses", questionstatuses.Update).Name("question-statuses.update")
 
-	content := route.Middleware(gate.ContentManagers{})
-	content.Get("/imports/new", questionimports.Create).Name("imports.create")
-	content.Post("/imports", questionimports.Store).Name("imports.store")
-	content.Get("/imports/template", questiontemplates.Show).Name("imports.template")
-	content.Get("/syllabus", adminchapters.Index).Name("syllabus")
-	content.Post("/levels", adminlevels.Store).Name("levels.store")
-	content.Put("/levels/{level}", adminlevels.Update).Name("levels.update")
-	content.Post("/tracks", admintracks.Store).Name("tracks.store")
-	content.Put("/tracks/{track}", admintracks.Update).Name("tracks.update")
-	content.Post("/subjects", adminsubjects.Store).Name("subjects.store")
-	content.Put("/subjects/{subject}", adminsubjects.Update).Name("subjects.update")
-	content.Post("/chapters", adminchapters.Store).Name("chapters.store")
-	content.Put("/chapters/{chapter}", adminchapters.Update).Name("chapters.update")
-	content.Post("/topics", admintopics.Store).Name("topics.store")
-	content.Put("/topics/{topic}", admintopics.Update).Name("topics.update")
-	content.Delete("/topics/{topic}", admintopics.Destroy).Name("topics.destroy")
+	reports := route.Middleware(gate.Can(permissions.ReportsHandle))
+	reports.Get("/reports", adminreports.Index).Name("reports.index")
+	reports.Put("/reports/{report}", adminreports.Update).Name("reports.update")
 
-	exams := route.Middleware(gate.ExamManagers{})
+	ai := route.Middleware(gate.Can(permissions.AIDrafts))
+	ai.Get("/ai", aidrafts.Create).Name("ai.create")
+	ai.Post("/ai", aidrafts.Store).Name("ai.store").Middleware(middleware.ThrottlePerMinute(6).WithBucket("ai-drafts"))
+	ai.Get("/ai/{batch}", aidrafts.Show).Name("ai.show")
+	ai.Post("/ai/{batch}/bookmarks", aibatchbookmarks.Store).Name("ai.bookmarks.store")
+	ai.Delete("/ai/{batch}/bookmarks", aibatchbookmarks.Destroy).Name("ai.bookmarks.destroy")
+	ai.Get("/saved", adminbookmarks.Index).Name("saved.index")
+
+	imports := route.Middleware(gate.Can(permissions.QuestionsImport))
+	imports.Get("/imports/new", questionimports.Create).Name("imports.create")
+	imports.Post("/imports", questionimports.Store).Name("imports.store")
+	imports.Get("/imports/template", questiontemplates.Show).Name("imports.template")
+
+	syllabus := route.Middleware(gate.Can(permissions.SyllabusEdit))
+	syllabus.Get("/syllabus", adminchapters.Index).Name("syllabus")
+	syllabus.Post("/levels", adminlevels.Store).Name("levels.store")
+	syllabus.Put("/levels/{level}", adminlevels.Update).Name("levels.update")
+	syllabus.Post("/tracks", admintracks.Store).Name("tracks.store")
+	syllabus.Put("/tracks/{track}", admintracks.Update).Name("tracks.update")
+	syllabus.Post("/subjects", adminsubjects.Store).Name("subjects.store")
+	syllabus.Put("/subjects/{subject}", adminsubjects.Update).Name("subjects.update")
+	syllabus.Post("/chapters", adminchapters.Store).Name("chapters.store")
+	syllabus.Put("/chapters/{chapter}", adminchapters.Update).Name("chapters.update")
+	syllabus.Post("/topics", admintopics.Store).Name("topics.store")
+	syllabus.Put("/topics/{topic}", admintopics.Update).Name("topics.update")
+	syllabus.Delete("/topics/{topic}", admintopics.Destroy).Name("topics.destroy")
+
+	exams := route.Middleware(gate.Can(permissions.ExamsManage))
 	exams.Resource("exams", routing.Resource{
 		Index:   adminexams.Index,
 		Create:  adminexams.Create,
@@ -88,30 +100,54 @@ func Admin(route *routing.Router) {
 	exams.Post("/exams/{exam}/questions", examquestions.Store).Name("exams.questions.store")
 	exams.Put("/exams/{exam}/questions/{question}", examquestions.Update).Name("exams.questions.update")
 	exams.Delete("/exams/{exam}/questions/{question}", examquestions.Destroy).Name("exams.questions.destroy")
-	exams.Resource("notices", routing.Resource{
+
+	route.Middleware(gate.Can(permissions.NoticesManage)).Resource("notices", routing.Resource{
 		Index:   adminnotices.Index,
 		Store:   adminnotices.Store,
 		Update:  adminnotices.Update,
 		Destroy: adminnotices.Destroy,
 	})
-	exams.Resource("results", routing.Resource{
+
+	results := route.Middleware(gate.Can(permissions.ResultsManage))
+	results.Resource("results", routing.Resource{
 		Index:   adminresults.Index,
 		Store:   adminresults.Store,
 		Edit:    adminresults.Edit,
 		Update:  adminresults.Update,
 		Destroy: adminresults.Destroy,
 	})
-	exams.Post("/results/{result}/rolls", resultrolls.Store).Name("results.rolls.store")
+	results.Post("/results/{result}/rolls", resultrolls.Store).Name("results.rolls.store")
 
-	admins := route.Middleware(gate.Admins{})
-	admins.Get("/students", adminstudents.Index).Name("students.index")
-	admins.Put("/students/{user}", adminstudents.Update).Name("students.update")
-	admins.Get("/staff", adminstaff.Index).Name("staff.index")
-	admins.Post("/staff", adminstaff.Store).Name("staff.store")
-	admins.Put("/staff/{user}", adminstaff.Update).Name("staff.update")
-	admins.Post("/staff/{user}/password", staffpasswords.Store).Name("staff.password.store")
-	admins.Get("/settings", adminsettings.Edit).Name("settings.edit")
-	admins.Put("/settings", adminsettings.Update).Name("settings.update")
-	admins.Post("/sms-tests", smstests.Store).Name("sms-tests.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("sms-tests"))
-	admins.Get("/audit", auditlogs.Index).Name("audit.index")
+	people := route.Middleware(gate.Can(permissions.StudentsView, permissions.StaffManage))
+	people.Get("/users", adminusers.Index).Name("users.index")
+	people.Post("/users/{user}/roles", userroles.Store).Name("users.roles.store")
+	people.Delete("/users/{user}/roles/{role}", userroles.Destroy).Name("users.roles.destroy")
+	people.Post("/users/{user}/block", userblocks.Store).Name("users.block.store")
+	people.Delete("/users/{user}/block", userblocks.Destroy).Name("users.block.destroy")
+	people.Post("/users/{user}/password", userpasswords.Store).Name("users.password.store")
+
+	students := route.Middleware(gate.Can(permissions.StudentsView))
+	students.Get("/students", adminstudents.Index).Name("students.index")
+	students.Put("/students/{user}", adminstudents.Update).Name("students.update")
+
+	staff := route.Middleware(gate.Can(permissions.StaffManage))
+	staff.Get("/staff", adminstaff.Index).Name("staff.index")
+	staff.Post("/staff", adminstaff.Store).Name("staff.store")
+	staff.Put("/staff/{user}", adminstaff.Update).Name("staff.update")
+	staff.Post("/staff/{user}/password", staffpasswords.Store).Name("staff.password.store")
+
+	roles := route.Middleware(gate.Can(permissions.RolesManage))
+	roles.Resource("roles", routing.Resource{
+		Index:   adminroles.Index,
+		Store:   adminroles.Store,
+		Update:  adminroles.Update,
+		Destroy: adminroles.Destroy,
+	})
+
+	settings := route.Middleware(gate.Can(permissions.SettingsEdit))
+	settings.Get("/settings", adminsettings.Edit).Name("settings.edit")
+	settings.Put("/settings", adminsettings.Update).Name("settings.update")
+	settings.Post("/sms-tests", smstests.Store).Name("sms-tests.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("sms-tests"))
+
+	route.Middleware(gate.Can(permissions.AuditView)).Get("/audit", auditlogs.Index).Name("audit.index")
 }

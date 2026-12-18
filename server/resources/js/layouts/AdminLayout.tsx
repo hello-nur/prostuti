@@ -4,29 +4,40 @@ import AdminHeader from '@/components/AdminHeader';
 import Flash from '@/components/Flash';
 import Logo from '@/components/Logo';
 import Icon, { type IconName } from '@/components/Icon';
-import type { SharedProps } from '@/types';
+import { can, type SharedProps } from '@/types';
 
 type MenuItem = { href: string; label: string; icon: IconName; show: boolean };
 
 export default function AdminLayout({ title, children }: { title: string; children: ReactNode }) {
     const user = usePage<SharedProps>().props.auth.user!;
     const { url } = usePage();
+    const has = (permission: string) => can(user, permission);
     const items: MenuItem[] = [
         { href: '/admin', label: 'Overview', icon: 'home', show: true },
-        { href: '/admin/questions?status=review', label: 'Review queue', icon: 'check', show: user.can_review },
-        { href: '/admin/questions', label: 'Questions', icon: 'book', show: true },
-        { href: '/admin/reports', label: 'Reports', icon: 'chart', show: user.can_review },
-        { href: '/admin/ai', label: 'AI questions', icon: 'sparkles', show: user.can_review },
-        { href: '/admin/saved', label: 'Saved questions', icon: 'bookmark', show: user.can_review },
-        { href: '/admin/imports/new', label: 'Import', icon: 'upload', show: user.can_manage_content },
-        { href: '/admin/syllabus', label: 'Syllabus', icon: 'book', show: user.can_manage_content },
-        { href: '/admin/exams', label: 'Exams', icon: 'calendar', show: user.can_manage_exams },
-        { href: '/admin/results', label: 'Results', icon: 'award', show: user.can_manage_exams },
-        { href: '/admin/notices', label: 'Notices', icon: 'megaphone', show: user.can_manage_exams },
-        { href: '/admin/students', label: 'Students', icon: 'user', show: user.is_admin },
-        { href: '/admin/staff', label: 'Staff', icon: 'user', show: user.is_admin },
-        { href: '/admin/settings', label: 'Settings', icon: 'lock', show: user.is_admin },
-        { href: '/admin/audit', label: 'Audit log', icon: 'check', show: user.is_admin },
+        {
+            href: '/admin/questions?status=review',
+            label: 'Review queue',
+            icon: 'check',
+            show: has('questions.publish'),
+        },
+        {
+            href: '/admin/questions',
+            label: 'Questions',
+            icon: 'book',
+            show: has('questions.view') || has('questions.edit'),
+        },
+        { href: '/admin/reports', label: 'Reports', icon: 'chart', show: has('reports.handle') },
+        { href: '/admin/ai', label: 'AI questions', icon: 'sparkles', show: has('ai.drafts') },
+        { href: '/admin/saved', label: 'Saved questions', icon: 'bookmark', show: has('ai.drafts') },
+        { href: '/admin/imports/new', label: 'Import', icon: 'upload', show: has('questions.import') },
+        { href: '/admin/syllabus', label: 'Syllabus', icon: 'book', show: has('syllabus.edit') },
+        { href: '/admin/exams', label: 'Exams', icon: 'calendar', show: has('exams.manage') },
+        { href: '/admin/results', label: 'Results', icon: 'award', show: has('results.manage') },
+        { href: '/admin/notices', label: 'Notices', icon: 'megaphone', show: has('notices.manage') },
+        { href: '/admin/users', label: 'Users', icon: 'user', show: has('students.view') || has('staff.manage') },
+        { href: '/admin/roles', label: 'Roles', icon: 'lock', show: has('roles.manage') },
+        { href: '/admin/settings', label: 'Settings', icon: 'lock', show: has('settings.edit') },
+        { href: '/admin/audit', label: 'Audit log', icon: 'check', show: has('audit.view') },
     ].filter((i): i is MenuItem => i.show);
 
     const active = (href: string) => {

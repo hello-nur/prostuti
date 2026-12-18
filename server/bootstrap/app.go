@@ -20,6 +20,7 @@ import (
 	"app/jobs"
 	"app/listeners"
 	"app/models"
+	"app/permissions"
 	"app/resources"
 	"app/routes"
 	"app/services"
@@ -68,22 +69,25 @@ func Options() laravel.Options {
 }
 
 type sharedUser struct {
-	ID           int64       `json:"id"`
-	Name         string      `json:"name"`
-	Email        *string     `json:"email"`
-	Phone        *string     `json:"phone"`
-	Avatar       *string     `json:"avatar"`
-	Role         models.Role `json:"role"`
-	Level        string      `json:"level"`
-	Track        string      `json:"track"`
-	HasPassword  bool        `json:"has_password"`
-	IsStaff      bool        `json:"is_staff"`
-	CanReview    bool        `json:"can_review"`
-	CanManage    bool        `json:"can_manage_content"`
-	CanExams     bool        `json:"can_manage_exams"`
-	IsAdmin      bool        `json:"is_admin"`
-	HasTwoFactor bool        `json:"has_two_factor"`
-	Unread       int         `json:"unread_notices"`
+	ID           int64             `json:"id"`
+	Name         string            `json:"name"`
+	Email        *string           `json:"email"`
+	Phone        *string           `json:"phone"`
+	Avatar       *string           `json:"avatar"`
+	Role         models.LegacyRole `json:"role"`
+	Level        string            `json:"level"`
+	Track        string            `json:"track"`
+	HasPassword  bool              `json:"has_password"`
+	IsStaff      bool              `json:"is_staff"`
+	CanReview    bool              `json:"can_review"`
+	CanManage    bool              `json:"can_manage_content"`
+	CanExams     bool              `json:"can_manage_exams"`
+	IsAdmin      bool              `json:"is_admin"`
+	HasTwoFactor bool              `json:"has_two_factor"`
+	Permissions  []string          `json:"permissions"`
+	IsSuper      bool              `json:"is_super_admin"`
+	RoleNames    []string          `json:"role_names"`
+	Unread       int               `json:"unread_notices"`
 }
 
 func share(r *web.Request) (inertia.Props, error) {
@@ -105,6 +109,18 @@ func share(r *web.Request) (inertia.Props, error) {
 		if err != nil {
 			return nil, err
 		}
+		access, err := user.Access(r)
+		if err != nil {
+			return nil, err
+		}
+		can := func(p string) bool { return access.Can(p, models.Anywhere) }
+		names := []string{}
+		for _, g := range access.Grants {
+			// Everyone starts with Student; staff headers name only the roles that give them work.
+			if g.Role != models.StudentRoleSlug || len(access.Grants) == 1 {
+				names = append(names, g.Name)
+			}
+		}
 		props["auth"] = map[string]any{"user": sharedUser{
 			ID:           user.ID,
 			Name:         user.Name,
@@ -116,11 +132,14 @@ func share(r *web.Request) (inertia.Props, error) {
 			Track:        user.TrackSlug(),
 			HasPassword:  user.HasPassword(),
 			IsStaff:      user.IsStaff(),
-			CanReview:    user.CanReview(),
-			CanManage:    user.CanManageContent(),
-			CanExams:     user.CanManageExams(),
-			IsAdmin:      user.Role == models.Admin,
+			CanReview:    can(permissions.QuestionsPublish),
+			CanManage:    can(permissions.SyllabusEdit),
+			CanExams:     can(permissions.ExamsManage),
+			IsAdmin:      can(permissions.SettingsEdit),
 			HasTwoFactor: user.HasTwoFactor(),
+			Permissions:  access.Keys(permissions.Keys()),
+			IsSuper:      access.Super,
+			RoleNames:    names,
 			Unread:       unread,
 		}}
 

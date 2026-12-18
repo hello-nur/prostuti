@@ -48,10 +48,12 @@ const list = (text: string) =>
         .filter(Boolean);
 
 export default function SettingsPage({
+    aiEditable,
     settings,
     secrets,
     env,
 }: {
+    aiEditable: boolean;
     settings: Settings;
     secrets: Record<Secret, string>;
     env: Env;
@@ -285,81 +287,94 @@ export default function SettingsPage({
                 </Section>
 
                 <Section title="AI for students">
-                    <Toggle
-                        label="AI practice and the AI tutor for students"
-                        checked={data.student_ai}
-                        onChange={(v) => setData('student_ai', v)}
-                    />
-                    <p className="text-xs text-mute">
-                        Keys saved here are used instead of the server's .env keys (now:{' '}
-                        {[env.groq_key && 'Groq', env.gemini_key && 'Gemini'].filter(Boolean).join(' and ') || 'none'}).
-                    </p>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        {secretField('groq_key', 'Groq API key', 'From console.groq.com. Tried first.')}
-                        {secretField('gemini_key', 'Gemini API key', 'From aistudio.google.com. Used when Groq fails.')}
-                        <Field
-                            label="Groq models"
-                            error={errors.groq_models}
-                            help={`One per line, best first. Empty uses: ${lines(env.groq_models) || 'the defaults'}`}
-                        >
-                            <textarea
-                                className="field font-mono text-xs"
-                                rows={2}
-                                value={data.groq_models}
-                                onChange={(e) => setData('groq_models', e.target.value)}
-                            />
-                        </Field>
-                        <Field
-                            label="Gemini models"
-                            error={errors.gemini_models}
-                            help={`One per line. Empty uses: ${lines(env.gemini) || 'the defaults'}`}
-                        >
-                            <textarea
-                                className="field font-mono text-xs"
-                                rows={2}
-                                value={data.gemini_models}
-                                onChange={(e) => setData('gemini_models', e.target.value)}
-                            />
-                        </Field>
-                    </div>
-                    <div className="grid gap-4 sm:grid-cols-3">
-                        <Field
-                            label="AI practice sets per student per day"
-                            error={errors.ai_practice_per_day}
-                            help="0 means no limit."
-                        >
-                            <NumberInput
-                                value={data.ai_practice_per_day}
-                                min={0}
-                                max={1000}
-                                onChange={(v) => setData('ai_practice_per_day', v)}
-                            />
-                        </Field>
-                        <Field
-                            label="Tutor questions per student per day"
-                            error={errors.tutor_per_day}
-                            help="0 means no limit."
-                        >
-                            <NumberInput
-                                value={data.tutor_per_day}
-                                min={0}
-                                max={1000}
-                                onChange={(v) => setData('tutor_per_day', v)}
-                            />
-                        </Field>
-                        <Field
-                            label="Monthly token budget"
-                            error={errors.ai_monthly_tokens}
-                            help="All AI stops for the month when reached. 0 means no budget."
-                        >
-                            <NumberInput
-                                value={data.ai_monthly_tokens}
-                                min={0}
-                                max={2_000_000_000}
-                                onChange={(v) => setData('ai_monthly_tokens', v)}
-                            />
-                        </Field>
-                    </div>
+                    <fieldset disabled={!aiEditable} className="space-y-4 disabled:opacity-60">
+                        {!aiEditable && (
+                            <p className="text-xs text-warn">
+                                Only roles with "Change AI keys and limits" can change these.
+                            </p>
+                        )}
+                        <Toggle
+                            label="AI practice and the AI tutor for students"
+                            checked={data.student_ai}
+                            onChange={(v) => setData('student_ai', v)}
+                        />
+                        <p className="text-xs text-mute">
+                            Keys saved here are used instead of the server's .env keys (now:{' '}
+                            {[env.groq_key && 'Groq', env.gemini_key && 'Gemini'].filter(Boolean).join(' and ') ||
+                                'none'}
+                            ).
+                        </p>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            {secretField('groq_key', 'Groq API key', 'From console.groq.com. Tried first.')}
+                            {secretField(
+                                'gemini_key',
+                                'Gemini API key',
+                                'From aistudio.google.com. Used when Groq fails.',
+                            )}
+                            <Field
+                                label="Groq models"
+                                error={errors.groq_models}
+                                help={`One per line, best first. Empty uses: ${lines(env.groq_models) || 'the defaults'}`}
+                            >
+                                <textarea
+                                    className="field font-mono text-xs"
+                                    rows={2}
+                                    value={data.groq_models}
+                                    onChange={(e) => setData('groq_models', e.target.value)}
+                                />
+                            </Field>
+                            <Field
+                                label="Gemini models"
+                                error={errors.gemini_models}
+                                help={`One per line. Empty uses: ${lines(env.gemini) || 'the defaults'}`}
+                            >
+                                <textarea
+                                    className="field font-mono text-xs"
+                                    rows={2}
+                                    value={data.gemini_models}
+                                    onChange={(e) => setData('gemini_models', e.target.value)}
+                                />
+                            </Field>
+                        </div>
+                        <div className="grid gap-4 sm:grid-cols-3">
+                            <Field
+                                label="AI practice sets per student per day"
+                                error={errors.ai_practice_per_day}
+                                help="0 means no limit."
+                            >
+                                <NumberInput
+                                    value={data.ai_practice_per_day}
+                                    min={0}
+                                    max={1000}
+                                    onChange={(v) => setData('ai_practice_per_day', v)}
+                                />
+                            </Field>
+                            <Field
+                                label="Tutor questions per student per day"
+                                error={errors.tutor_per_day}
+                                help="0 means no limit."
+                            >
+                                <NumberInput
+                                    value={data.tutor_per_day}
+                                    min={0}
+                                    max={1000}
+                                    onChange={(v) => setData('tutor_per_day', v)}
+                                />
+                            </Field>
+                            <Field
+                                label="Monthly token budget"
+                                error={errors.ai_monthly_tokens}
+                                help="All AI stops for the month when reached. 0 means no budget."
+                            >
+                                <NumberInput
+                                    value={data.ai_monthly_tokens}
+                                    min={0}
+                                    max={2_000_000_000}
+                                    onChange={(v) => setData('ai_monthly_tokens', v)}
+                                />
+                            </Field>
+                        </div>
+                    </fieldset>
                 </Section>
 
                 <Section title="Security">

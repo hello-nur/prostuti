@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/model"
 
 	"app/models"
+	"app/permissions"
 )
 
 // StaffAlert is a piece of work waiting for a staff member, shown under the admin header's bell.
@@ -22,22 +23,30 @@ func StaffAlerts(ctx context.Context, user *models.User) ([]StaffAlert, error) {
 		alert StaffAlert
 		count func() (int, error)
 	}
+	access, err := user.Access(ctx)
+	if err != nil {
+		return nil, err
+	}
 	var checks []check
-	if user.CanReview() {
+	if access.Can(permissions.QuestionsPublish, models.Anywhere) {
+		scopes, everywhere := access.Scopes(permissions.QuestionsPublish)
 		checks = append(checks,
 			check{StaffAlert{Label: "Questions waiting for review", Href: "/admin/questions?status=review"}, func() (int, error) {
-				return model.Query[models.Question]().WhereEq("status", models.InReview).Count(ctx)
-			}},
-			check{StaffAlert{Label: "Open reports from students", Href: "/admin/reports"}, func() (int, error) {
-				return model.Query[models.Report]().WhereEq("status", models.ReportOpen).Count(ctx)
+				return InSubjectScope(model.Query[models.Question]().WhereEq("status", models.InReview), "subject_id", scopes, everywhere).Count(ctx)
 			}},
 			check{StaffAlert{Label: "Questions almost everyone gets wrong", Href: "/admin/questions?flag=too_hard&status=published"}, func() (int, error) {
-				return model.Query[models.Question]().WhereEq("stats_flag", models.TooHard).WhereEq("status", models.Published).Count(ctx)
+				return InSubjectScope(model.Query[models.Question]().WhereEq("stats_flag", models.TooHard).WhereEq("status", models.Published), "subject_id", scopes, everywhere).Count(ctx)
 			}},
 		)
 	} else {
 		checks = append(checks, check{StaffAlert{Label: "Your questions sent back", Href: "/admin/questions?status=rejected"}, func() (int, error) {
 			return model.Query[models.Question]().WhereEq("created_by", user.ID).WhereEq("status", models.Rejected).Count(ctx)
+		}})
+	}
+	if access.Can(permissions.ReportsHandle, models.Anywhere) {
+		scopes, everywhere := access.Scopes(permissions.ReportsHandle)
+		checks = append(checks, check{StaffAlert{Label: "Open reports from students", Href: "/admin/reports"}, func() (int, error) {
+			return InQuestionScope(model.Query[models.Report]().WhereEq("status", models.ReportOpen), "question_id", scopes, everywhere).Count(ctx)
 		}})
 	}
 
@@ -62,7 +71,7 @@ func StaffAlerts(ctx context.Context, user *models.User) ([]StaffAlert, error) {
 // finishedBatches gives one alert for each AI batch the user asked for that finished since they last looked...
 func finishedBatches(ctx context.Context, user *models.User) ([]StaffAlert, error) {
 	alerts := []StaffAlert{}
-	if !user.CanReview() {
+	if !user.Can(ctx, permissions.AIDrafts, models.Anywhere) {
 		return alerts, nil
 	}
 

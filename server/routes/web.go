@@ -48,6 +48,7 @@ import (
 	"app/handlers/tutormessages"
 	"app/handlers/twofactor"
 	"app/handlers/twofactorchallenges"
+	"app/permissions"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
@@ -84,7 +85,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/email/verify", emailverifications.Create).Name("verification.notice")
 		route.Post("/email/verification-notification", emailverifications.Store).Middleware(middleware.ThrottlePerMinute(6).WithBucket("verification-resend"))
 		route.Get("/email/verify/{id}/{hash}", emailverifications.Show).Name("verification.verify").Middleware(middleware.ThrottlePerMinute(6).WithBucket("verification-verify"))
-		route.Middleware(gate.Staff{}).Group(func(staff *routing.Router) {
+		route.Middleware(gate.Can(permissions.DashboardView)).Group(func(staff *routing.Router) {
 			staff.Get("/password", passwords.Edit).Name("password.edit")
 			staff.Put("/password", passwords.Update).Name("password.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("passwords"))
 		})
@@ -95,7 +96,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Delete("/bookmarks/{bookmark}", bookmarks.Destroy).Name("bookmarks.destroy")
 			route.Put("/profile", profile.Update).Name("profile.update")
 
-			staff := route.Middleware(gate.Staff{})
+			staff := route.Middleware(gate.Can(permissions.DashboardView))
 			staff.Get("/two-factor", twofactor.Edit).Name("two-factor.edit")
 			staff.Put("/two-factor", twofactor.Update).Name("two-factor.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("two-factor"))
 			staff.Delete("/two-factor", twofactor.Destroy).Name("two-factor.destroy")
@@ -135,7 +136,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		})
 	})
 
-	Admin(route.Prefix("/admin").Name("admin.").Middleware(auth.Authenticate{}, gate.Staff{}, gate.FreshPassword{}, gate.TwoFactor{}))
+	Admin(route.Prefix("/admin").Name("admin.").Middleware(auth.Authenticate{}, gate.Can(permissions.DashboardView), gate.FreshPassword{}, gate.TwoFactor{}))
 
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)

@@ -1,8 +1,11 @@
 package factories
 
 import (
+	"context"
+
 	"go.laravel.com/factory"
 
+	"app/actions"
 	"app/models"
 )
 
@@ -28,8 +31,20 @@ var StudentProfile = factory.New(func(*factory.Faker) models.Student {
 var Student = User.HasOne("student", StudentProfile)
 
 // Staff is a staff member with role. Staff have no Student row unless a test adds one.
-func Staff(role models.Role) *factory.Factory[models.User] {
+func Staff(role models.LegacyRole) *factory.Factory[models.User] {
 	return User.State(func(_ *factory.Faker, user *models.User) {
 		user.Role = role
+	})
+}
+
+// SuperAdmin is an admin who also holds the Super admin role, like the owner.
+var SuperAdmin = Staff(models.Admin).AfterCreating(func(ctx context.Context, user *models.User) error {
+	return actions.GrantOwner(ctx, user)
+})
+
+// WithRole is a user who holds the named role, limited to scope, besides the Student role every account starts with.
+func WithRole(slug string, scope models.Scope) *factory.Factory[models.User] {
+	return User.AfterCreating(func(ctx context.Context, user *models.User) error {
+		return actions.AssignRole(ctx, user, slug, scope)
 	})
 }

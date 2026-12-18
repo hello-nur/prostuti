@@ -1,6 +1,7 @@
 package actions
 
 import (
+	"context"
 	"fmt"
 
 	"go.laravel.com/auth"
@@ -14,6 +15,11 @@ import (
 
 // Audit records an admin change: who did it, to what, and the values that changed.
 func Audit(r *web.Request, action, subjectType string, subjectID int64, changes map[string]any) error {
+	return AuditIn(r, r, action, subjectType, subjectID, changes)
+}
+
+// AuditIn records an admin change inside the transaction ctx carries.
+func AuditIn(ctx context.Context, r *web.Request, action, subjectType string, subjectID int64, changes map[string]any) error {
 	entry := models.AuditLog{Action: action}
 	if user := models.CurrentUser(r); user != nil {
 		entry.UserID = &user.ID
@@ -29,7 +35,7 @@ func Audit(r *web.Request, action, subjectType string, subjectID int64, changes 
 		entry.IP = &ip
 	}
 
-	if err := model.Create(r, &entry); err != nil {
+	if err := model.Create(ctx, &entry); err != nil {
 		return fmt.Errorf("audit %s: %w", action, err)
 	}
 
@@ -43,6 +49,11 @@ func Login(r *web.Request, user *models.User, remember bool, method string) erro
 	}
 	if err := model.Update(r, user, db.Values{"last_login_at": date.Now(r)}); err != nil {
 		return err
+	}
+	if IsOwner(r, user) && !user.IsSuperAdmin(r) {
+		if err := GrantOwner(r, user); err != nil {
+			return err
+		}
 	}
 	if !user.IsStaff() {
 		return nil
