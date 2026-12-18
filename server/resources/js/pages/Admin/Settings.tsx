@@ -34,6 +34,7 @@ interface Settings {
     curricula: string[] | null;
     coverage_target: number;
     quality_sample_percent: number;
+    delete_after_days: number;
 }
 
 type Secret = 'sms_api_key' | 'groq_key' | 'gemini_key';
@@ -405,6 +406,18 @@ export default function SettingsPage({
                             min={0}
                             max={10_080}
                             onChange={(v) => setData('staff_session_minutes', v)}
+                        />
+                    </Field>
+                    <Field
+                        label="Days to undo an account deletion · অ্যাকাউন্ট মুছে ফেলা ফেরানোর দিন"
+                        error={errors.delete_after_days}
+                        help="A student who deletes their account can undo it for this many days; then the account and its data are removed."
+                    >
+                        <NumberInput
+                            value={data.delete_after_days}
+                            min={1}
+                            max={90}
+                            onChange={(v) => setData('delete_after_days', v)}
                         />
                     </Field>
                 </Section>

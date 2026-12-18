@@ -80,6 +80,7 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.Curricula, rule.Max(10), rule.Each(rule.Regex(`^\s*[0-9A-Za-z-]{1,20}\s*$`))),
 		rule.Field(&f.CoverageTarget, rule.Between(0, 10_000)),
 		rule.Field(&f.QualitySamplePercent, rule.Between(0, 100)),
+		rule.Field(&f.DeleteAfterDays, rule.Between(0, 90)),
 		rule.Field(&f.Clear, rule.Each(rule.In(settings.Secrets...))),
 	)
 }
@@ -107,6 +108,9 @@ func Update(r *web.Request) *web.Response {
 	next.AlertContact = strings.TrimSpace(next.AlertContact)
 	if len(next.Curricula) == 0 {
 		next.Curricula = settings.Defaults().Curricula
+	}
+	if next.DeleteAfterDays == 0 {
+		next.DeleteAfterDays = settings.Defaults().DeleteAfterDays
 	}
 	if next.CoverageTarget == 0 {
 		next.CoverageTarget = settings.Defaults().CoverageTarget
@@ -217,6 +221,7 @@ func public(s settings.Settings) map[string]any {
 		"curricula":              s.Curricula,
 		"coverage_target":        s.CoverageTarget,
 		"quality_sample_percent": s.QualitySamplePercent,
+		"delete_after_days":      s.DeleteAfterDays,
 		"support_email":          s.SupportEmail,
 		"support_phone":          s.SupportPhone,
 		"notice":                 s.Notice,

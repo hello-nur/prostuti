@@ -11,6 +11,8 @@ import (
 	"go.laravel.com/web"
 
 	"app/gate"
+	"app/handlers/accountdeletions"
+	"app/handlers/accountexports"
 	"app/handlers/aipractice"
 	"app/handlers/answers"
 	"app/handlers/attemptexits"
@@ -114,6 +116,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Post("/bookmarks", bookmarks.Store).Name("bookmarks.store").Middleware(middleware.ThrottlePerMinute(60).WithBucket("bookmarks"))
 			route.Delete("/bookmarks/{bookmark}", bookmarks.Destroy).Name("bookmarks.destroy")
 			route.Put("/profile", profile.Update).Name("profile.update")
+			route.Get("/account/export", accountexports.Show).Name("account.export").Middleware(middleware.ThrottlePerMinute(5).WithBucket("account-export"))
+			route.Post("/account/deletion", accountdeletions.Store).Name("account.deletion.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("account-deletion"))
+			route.Delete("/account/deletion", accountdeletions.Destroy).Name("account.deletion.destroy")
 			route.Get("/support", support.Index).Name("support.index")
 			route.Post("/support", support.Store).Name("support.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("support"))
 			route.Post("/support/{ticket}/replies", supportreplies.Store).Name("support.replies.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("support-replies"))

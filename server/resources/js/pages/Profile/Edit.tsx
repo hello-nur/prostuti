@@ -1,4 +1,4 @@
-import { Link, useForm, usePage } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { type ReactNode, useState } from 'react';
 import Icon from '@/components/Icon';
 import SubjectArt from '@/components/SubjectArt';
@@ -10,6 +10,12 @@ interface TrackSubject {
     icon: string | null;
     name_en: string;
     name_bn: string;
+}
+
+interface Account {
+    can_delete: boolean;
+    deletes_on: string | null;
+    undo_days: number;
 }
 
 interface Profile {
@@ -29,6 +35,7 @@ export default function Edit({
     districts,
     profile,
     hasPassword,
+    account,
 }: {
     levels: Level[];
     openTracks: string[];
@@ -36,6 +43,7 @@ export default function Edit({
     districts: string[];
     hasPassword: boolean;
     profile: Profile;
+    account: Account;
 }) {
     const user = usePage<SharedProps>().props.auth.user!;
     const form = useForm({
@@ -303,7 +311,87 @@ export default function Edit({
                     </aside>
                 </div>
             </form>
+            {!first && <YourData account={account} />}
         </AppLayout>
+    );
+}
+
+function YourData({ account }: { account: Account }) {
+    const [confirming, setConfirming] = useState(false);
+    const on = account.deletes_on
+        ? new Date(account.deletes_on).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+        : null;
+
+    return (
+        <section id="your-data" className="card mx-auto mt-6 max-w-5xl p-5 sm:p-6" aria-labelledby="your-data-title">
+            <h2 id="your-data-title" className="text-lg font-semibold">
+                Your data · আপনার তথ্য
+            </h2>
+            <p className="mt-1 text-sm text-mute">
+                Download your profile, every test with your answers, and your XP as a file. Read how we use your data in
+                the{' '}
+                <Link href="/privacy" className="text-pri underline">
+                    privacy policy
+                </Link>
+                .
+            </p>
+            <a href="/account/export" className="btn-soft mt-3 inline-flex py-1.5" download>
+                <Icon name="upload" className="size-4 rotate-180" />
+                Download my data · আমার তথ্য ডাউনলোড
+            </a>
+
+            <h3 className="mt-6 font-semibold">Delete account · অ্যাকাউন্ট মুছুন</h3>
+            {!account.can_delete ? (
+                <p className="mt-1 text-sm text-mute">
+                    Staff accounts cannot delete themselves. Ask the site owner to remove your account.
+                </p>
+            ) : on ? (
+                <div className="mt-2 rounded-lg border border-bad/40 bg-bad-soft p-3 text-sm">
+                    <p>
+                        Your account and all its data will be deleted on <strong>{on}</strong>. আপনার অ্যাকাউন্ট {on} তারিখে
+                        মুছে যাবে।
+                    </p>
+                    <button
+                        type="button"
+                        className="btn-pri mt-2 py-1.5"
+                        onClick={() => router.delete('/account/deletion', { preserveScroll: true })}
+                    >
+                        Keep my account · অ্যাকাউন্ট রাখুন
+                    </button>
+                </div>
+            ) : (
+                <>
+                    <p className="mt-1 text-sm text-mute">
+                        Your tests, answers, XP, streak and bookmarks are removed {account.undo_days} days after you
+                        ask. Until then you can sign in and undo it. {account.undo_days} দিনের মধ্যে ফেরাতে পারবেন।
+                    </p>
+                    {confirming ? (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                            <button
+                                type="button"
+                                className="btn-bad py-1.5"
+                                onClick={() =>
+                                    router.post(
+                                        '/account/deletion',
+                                        {},
+                                        { preserveScroll: true, onFinish: () => setConfirming(false) },
+                                    )
+                                }
+                            >
+                                Yes, delete my account · হ্যাঁ, মুছে ফেলুন
+                            </button>
+                            <button type="button" className="btn-soft py-1.5" onClick={() => setConfirming(false)}>
+                                Cancel
+                            </button>
+                        </div>
+                    ) : (
+                        <button type="button" className="btn-soft mt-2 py-1.5" onClick={() => setConfirming(true)}>
+                            Delete my account · অ্যাকাউন্ট মুছুন
+                        </button>
+                    )}
+                </>
+            )}
+        </section>
     );
 }
 

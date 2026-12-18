@@ -141,7 +141,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.13 Account controls
 
-- [ ] Done
+- [x] Done
 
 **Build:** students can download their data (profile, attempts, answers, XP) as a file and delete their account (with a 7-day undo period); staff accounts cannot self-delete. Linked to the privacy policy.
 

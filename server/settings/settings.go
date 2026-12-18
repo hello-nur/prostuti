@@ -65,6 +65,9 @@ type Settings struct {
 	// QualitySamplePercent is the share of each group's published questions sent back to a second reviewer every month.
 	QualitySamplePercent int `json:"quality_sample_percent"`
 
+	// DeleteAfterDays is the undo period after a student asks to delete their account.
+	DeleteAfterDays int `json:"delete_after_days"`
+
 	// AlertThreshold is how many server errors and failed jobs in five minutes send an alert; 0 turns alerts off.
 	AlertThreshold int `json:"alert_threshold"`
 	// AlertContact is an email or a mobile number for alerts; empty falls back to the support email, then phone.
@@ -196,6 +199,7 @@ func Defaults() Settings {
 		CoverageTarget:       30,
 		QualitySamplePercent: 5,
 		AITakaPerMillion:     60,
+		DeleteAfterDays:      7,
 		Study:                DefaultStudy(),
 		Public:               DefaultPublic(),
 		App:                  DefaultApp(),

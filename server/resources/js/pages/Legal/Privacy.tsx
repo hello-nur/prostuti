@@ -2,7 +2,7 @@ import LegalPage from '@/components/LegalPage';
 
 export default function Privacy() {
     return (
-        <LegalPage title="Privacy policy" updated="16 December 2026">
+        <LegalPage title="Privacy policy" updated="18 December 2026">
             <p>
                 Prostuti is a free exam-preparation service for students in Bangladesh, on the web and in the Android
                 app. Many of our students are under 18, so we collect only what the service needs, and we never sell
@@ -69,8 +69,13 @@ export default function Privacy() {
                 <li>You can change your profile at any time on the Profile page.</li>
                 <li>You can remove saved results, bookmarks and your AI tutor history yourself.</li>
                 <li>
-                    You can ask us to delete your account and its data. We remove it within 30 days, except where the
-                    law requires us to keep something.
+                    You can download your data (profile, tests, answers and XP) as a file from{' '}
+                    <a href="/profile#your-data">Your data on the Profile page</a>.
+                </li>
+                <li>
+                    You can delete your account there too. You have 7 days to change your mind and undo it; then your
+                    account, tests, answers, XP and bookmarks are removed. Question reports you sent stay without your
+                    name. Staff accounts are removed by the site owner instead.
                 </li>
             </ul>
 
