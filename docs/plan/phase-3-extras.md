@@ -10,7 +10,7 @@ Read `README.md` and the earlier phase files first.
 
 ### 3.1 Technical tracks
 
-- [ ] Done
+- [x] Done
 
 **Build:** levels and tracks for SSC (Vocational), HSC (Vocational) and HSC (Business Management) under the Bangladesh Technical Education Board, and the 4-year Diploma in Engineering. Start with the shared general subjects (maths, physics, chemistry, English), then the biggest trades. Switch each track on only when the coverage target is met.
 

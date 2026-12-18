@@ -584,6 +584,178 @@
      "hidden": true
     }
    ]
+  },
+  {
+   "slug": "ssc-voc",
+   "name_en": "SSC (Vocational)",
+   "name_bn": "এসএসসি (ভোকেশনাল)",
+   "tracks": [
+    {
+     "slug": "ssc-voc-computer",
+     "name_en": "Computer and IT trade",
+     "name_bn": "কম্পিউটার ও আইটি ট্রেড",
+     "negative_mark": 0,
+     "subjects": [
+      "ban",
+      "eng",
+      "ssc_math",
+      "ssc_phy",
+      "ssc_che",
+      "voc_trade_computer"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "ssc-voc-electrical",
+     "name_en": "Electrical trade",
+     "name_bn": "ইলেকট্রিক্যাল ট্রেড",
+     "negative_mark": 0,
+     "subjects": [
+      "ban",
+      "eng",
+      "ssc_math",
+      "ssc_phy",
+      "ssc_che",
+      "voc_trade_electrical"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "ssc-voc-mechanics",
+     "name_en": "General Mechanics trade",
+     "name_bn": "জেনারেল মেকানিক্স ট্রেড",
+     "negative_mark": 0,
+     "subjects": [
+      "ban",
+      "eng",
+      "ssc_math",
+      "ssc_phy",
+      "ssc_che",
+      "voc_trade_mechanics"
+     ],
+     "hidden": true
+    }
+   ]
+  },
+  {
+   "slug": "hsc-voc",
+   "name_en": "HSC (Vocational)",
+   "name_bn": "এইচএসসি (ভোকেশনাল)",
+   "tracks": [
+    {
+     "slug": "hsc-voc-computer",
+     "name_en": "Computer trade",
+     "name_bn": "কম্পিউটার ট্রেড",
+     "negative_mark": 0,
+     "subjects": [
+      "ban",
+      "eng",
+      "hsc_phy",
+      "hsc_che",
+      "hvoc_trade_computer"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "hsc-voc-electrical",
+     "name_en": "Electrical trade",
+     "name_bn": "ইলেকট্রিক্যাল ট্রেড",
+     "negative_mark": 0,
+     "subjects": [
+      "ban",
+      "eng",
+      "hsc_phy",
+      "hsc_che",
+      "hvoc_trade_electrical"
+     ],
+     "hidden": true
+    }
+   ]
+  },
+  {
+   "slug": "hsc-bm",
+   "name_en": "HSC (Business Management)",
+   "name_bn": "এইচএসসি (ব্যবসায় ব্যবস্থাপনা)",
+   "tracks": [
+    {
+     "slug": "hsc-bm",
+     "name_en": "Business Management",
+     "name_bn": "ব্যবসায় ব্যবস্থাপনা",
+     "negative_mark": 0,
+     "subjects": [
+      "ban",
+      "eng",
+      "hbm_math",
+      "hbm_accounting",
+      "hbm_business",
+      "hbm_office"
+     ],
+     "hidden": true
+    }
+   ]
+  },
+  {
+   "slug": "diploma",
+   "name_en": "Diploma in Engineering",
+   "name_bn": "ডিপ্লোমা ইন ইঞ্জিনিয়ারিং",
+   "tracks": [
+    {
+     "slug": "diploma-computer",
+     "name_en": "Computer technology",
+     "name_bn": "কম্পিউটার টেকনোলজি",
+     "negative_mark": 0,
+     "subjects": [
+      "dip_math",
+      "dip_phy",
+      "dip_che",
+      "dip_eng",
+      "dip_cst"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "diploma-civil",
+     "name_en": "Civil technology",
+     "name_bn": "সিভিল টেকনোলজি",
+     "negative_mark": 0,
+     "subjects": [
+      "dip_math",
+      "dip_phy",
+      "dip_che",
+      "dip_eng",
+      "dip_civil"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "diploma-electrical",
+     "name_en": "Electrical technology",
+     "name_bn": "ইলেকট্রিক্যাল টেকনোলজি",
+     "negative_mark": 0,
+     "subjects": [
+      "dip_math",
+      "dip_phy",
+      "dip_che",
+      "dip_eng",
+      "dip_electrical"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "diploma-mechanical",
+     "name_en": "Mechanical technology",
+     "name_bn": "মেকানিক্যাল টেকনোলজি",
+     "negative_mark": 0,
+     "subjects": [
+      "dip_math",
+      "dip_phy",
+      "dip_che",
+      "dip_eng",
+      "dip_mechanical"
+     ],
+     "hidden": true
+    }
+   ]
   }
  ],
  "subjects": [
@@ -1851,6 +2023,247 @@
    "chapters": [
     "Task 1: describe a chart, map or process",
     "Task 2: essay"
+   ]
+  },
+  {
+   "slug": "voc_trade_computer",
+   "name_en": "Computer and Information Technology (trade)",
+   "name_bn": "কম্পিউটার ও ইনফরমেশন টেকনোলজি (ট্রেড)",
+   "icon": "💻",
+   "chapters": [
+    "Computer basics and safety",
+    "Operating systems and files",
+    "Word processing",
+    "Spreadsheets",
+    "Presentations",
+    "Networking and the internet",
+    "Hardware assembly and troubleshooting"
+   ]
+  },
+  {
+   "slug": "voc_trade_electrical",
+   "name_en": "General Electrical Works (trade)",
+   "name_bn": "জেনারেল ইলেকট্রিক্যাল ওয়ার্কস (ট্রেড)",
+   "icon": "🔌",
+   "chapters": [
+    "Electrical safety",
+    "Tools and materials",
+    "Ohm's law and circuits",
+    "House wiring",
+    "Earthing",
+    "Measuring instruments",
+    "Motors and transformers"
+   ]
+  },
+  {
+   "slug": "voc_trade_mechanics",
+   "name_en": "General Mechanics (trade)",
+   "name_bn": "জেনারেল মেকানিক্স (ট্রেড)",
+   "icon": "🔧",
+   "chapters": [
+    "Workshop safety",
+    "Measuring and marking",
+    "Hand tools and fitting",
+    "Drilling and lathe work",
+    "Welding basics",
+    "Fasteners and joints"
+   ]
+  },
+  {
+   "slug": "hvoc_trade_computer",
+   "name_en": "Computer Operation and Maintenance (trade)",
+   "name_bn": "কম্পিউটার অপারেশন অ্যান্ড মেইনটেন্যান্স (ট্রেড)",
+   "icon": "🖥",
+   "chapters": [
+    "Computer architecture",
+    "Operating system installation",
+    "Office applications",
+    "Databases",
+    "Networking and servers",
+    "Maintenance and troubleshooting",
+    "Web basics"
+   ]
+  },
+  {
+   "slug": "hvoc_trade_electrical",
+   "name_en": "Electrical Works and Maintenance (trade)",
+   "name_bn": "ইলেকট্রিক্যাল ওয়ার্কস অ্যান্ড মেইনটেন্যান্স (ট্রেড)",
+   "icon": "⚡",
+   "chapters": [
+    "AC and DC circuits",
+    "Industrial wiring",
+    "Motor control",
+    "Transformers",
+    "Generators",
+    "Electrical estimating"
+   ]
+  },
+  {
+   "slug": "hbm_accounting",
+   "name_en": "Accounting (Business Management)",
+   "name_bn": "হিসাববিজ্ঞান (ব্যবসায় ব্যবস্থাপনা)",
+   "icon": "📒",
+   "chapters": [
+    "Accounting basics",
+    "Journal and ledger",
+    "Trial balance",
+    "Final accounts",
+    "Cash book",
+    "Bank reconciliation"
+   ]
+  },
+  {
+   "slug": "hbm_business",
+   "name_en": "Business Organisation and Management",
+   "name_bn": "ব্যবসায় সংগঠন ও ব্যবস্থাপনা",
+   "icon": "🏢",
+   "chapters": [
+    "Forms of business",
+    "Management functions",
+    "Marketing",
+    "Human resources",
+    "Entrepreneurship",
+    "Banking and insurance"
+   ]
+  },
+  {
+   "slug": "hbm_office",
+   "name_en": "Computer Office Application",
+   "name_bn": "কম্পিউটার অফিস অ্যাপ্লিকেশন",
+   "icon": "🗂",
+   "chapters": [
+    "Typing and word processing",
+    "Spreadsheets for business",
+    "Presentations",
+    "Email and the internet",
+    "Office databases"
+   ]
+  },
+  {
+   "slug": "hbm_math",
+   "name_en": "Business Mathematics",
+   "name_bn": "ব্যবসায় গণিত",
+   "icon": "🧮",
+   "chapters": [
+    "Percentage and ratio",
+    "Interest",
+    "Profit and loss",
+    "Statistics basics",
+    "Sets and functions",
+    "Matrices"
+   ]
+  },
+  {
+   "slug": "dip_math",
+   "name_en": "Engineering Mathematics",
+   "name_bn": "ইঞ্জিনিয়ারিং ম্যাথমেটিক্স",
+   "icon": "📐",
+   "chapters": [
+    "Algebra",
+    "Trigonometry",
+    "Coordinate geometry",
+    "Differential calculus",
+    "Integral calculus",
+    "Vectors"
+   ]
+  },
+  {
+   "slug": "dip_phy",
+   "name_en": "Engineering Physics",
+   "name_bn": "ইঞ্জিনিয়ারিং ফিজিক্স",
+   "icon": "🔭",
+   "chapters": [
+    "Units and measurement",
+    "Motion and force",
+    "Work, energy and power",
+    "Heat",
+    "Waves and sound",
+    "Light",
+    "Electricity and magnetism"
+   ]
+  },
+  {
+   "slug": "dip_che",
+   "name_en": "Engineering Chemistry",
+   "name_bn": "ইঞ্জিনিয়ারিং কেমিস্ট্রি",
+   "icon": "⚗",
+   "chapters": [
+    "Atomic structure",
+    "Chemical bonds",
+    "Acids, bases and salts",
+    "Electrochemistry",
+    "Metals and corrosion",
+    "Water and fuels"
+   ]
+  },
+  {
+   "slug": "dip_eng",
+   "name_en": "Communicative English",
+   "name_bn": "কমিউনিকেটিভ ইংলিশ",
+   "icon": "🗣",
+   "chapters": [
+    "Grammar",
+    "Reading comprehension",
+    "Technical writing",
+    "Letters and emails",
+    "Speaking and presentations"
+   ]
+  },
+  {
+   "slug": "dip_cst",
+   "name_en": "Computer Science and Technology",
+   "name_bn": "কম্পিউটার সায়েন্স অ্যান্ড টেকনোলজি",
+   "icon": "💾",
+   "chapters": [
+    "Computer fundamentals",
+    "Programming in C",
+    "Data structures",
+    "Databases",
+    "Networking",
+    "Operating systems",
+    "Web development"
+   ]
+  },
+  {
+   "slug": "dip_civil",
+   "name_en": "Civil Technology",
+   "name_bn": "সিভিল টেকনোলজি",
+   "icon": "🏗",
+   "chapters": [
+    "Construction materials",
+    "Surveying",
+    "Building construction",
+    "Structural mechanics",
+    "Concrete",
+    "Estimating and costing"
+   ]
+  },
+  {
+   "slug": "dip_electrical",
+   "name_en": "Electrical Technology",
+   "name_bn": "ইলেকট্রিক্যাল টেকনোলজি",
+   "icon": "💡",
+   "chapters": [
+    "Basic electricity",
+    "DC and AC circuits",
+    "Electrical machines",
+    "Power systems",
+    "Measurements",
+    "Installation and wiring"
+   ]
+  },
+  {
+   "slug": "dip_mechanical",
+   "name_en": "Mechanical Technology",
+   "name_bn": "মেকানিক্যাল টেকনোলজি",
+   "icon": "⚙",
+   "chapters": [
+    "Engineering drawing",
+    "Workshop practice",
+    "Thermodynamics",
+    "Strength of materials",
+    "Machine elements",
+    "Manufacturing processes"
    ]
   }
  ]
