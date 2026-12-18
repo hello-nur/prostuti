@@ -1,0 +1,16 @@
+{{template "learn.layout" .}}
+
+{{define "content"}}
+<h1 class="text-2xl font-bold">{{.Subject.NameEn}} · <span lang="bn">{{.Subject.NameBn}}</span></h1>
+<p class="mt-1 text-mute">{{.Track.NameEn}} syllabus. Open a chapter for sample MCQs with answers and explanations.</p>
+<ol class="card mt-6 divide-y divide-line">
+    {{$base := print "/learn/" .Level.Slug "/" .Track.Slug "/" .Subject.Slug}}
+    {{range .Chapters}}
+        <li><a href="{{$base}}/{{.Number}}" class="flex items-center gap-3 p-4 hover:text-pri">
+            <span class="w-8 text-mute">{{.Number}}</span>
+            <span class="flex-1 font-medium">{{.Name}}</span>
+            <span class="text-sm text-mute">{{.Questions}} MCQ</span>
+        </a></li>
+    {{end}}
+</ol>
+{{end}}

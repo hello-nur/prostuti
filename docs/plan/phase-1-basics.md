@@ -101,7 +101,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.9 Public pages for Google
 
-- [ ] Done
+- [x] Done
 
 **Why:** today a search engine sees only the title "Prostuti"; students search Google for chapter MCQs.
 

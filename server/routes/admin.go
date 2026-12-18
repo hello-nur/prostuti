@@ -15,6 +15,7 @@ import (
 	"app/handlers/adminlevels"
 	"app/handlers/adminmocktemplates"
 	"app/handlers/adminnotices"
+	"app/handlers/adminpublicpages"
 	"app/handlers/adminquestions"
 	"app/handlers/adminreports"
 	"app/handlers/adminresults"
@@ -200,6 +201,8 @@ func Admin(route *routing.Router) {
 	settings.Put("/settings", adminsettings.Update).Name("settings.update")
 	settings.Get("/study-settings", adminstudysettings.Edit).Name("study-settings.edit")
 	settings.Put("/study-settings", adminstudysettings.Update).Name("study-settings.update")
+	settings.Get("/public-pages", adminpublicpages.Edit).Name("public-pages.edit")
+	settings.Put("/public-pages", adminpublicpages.Update).Name("public-pages.update")
 	settings.Post("/sms-tests", smstests.Store).Name("sms-tests.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("sms-tests"))
 
 	route.Middleware(gate.Can(permissions.HelpManage)).Resource("help-articles", routing.Resource{

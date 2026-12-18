@@ -1,0 +1,19 @@
+{{template "learn.layout" .}}
+
+{{define "content"}}
+<h1 class="text-2xl font-bold">{{.Track.NameEn}} exam routine · <span lang="bn">{{.Track.NameBn}} পরীক্ষার রুটিন</span></h1>
+<p class="mt-1 text-mute">Dates and times are Bangladesh time. Papers drop off once they start.</p>
+{{if .Papers}}
+<ol class="card mt-6 divide-y divide-line">
+    {{range .Papers}}
+        <li class="flex flex-wrap justify-between gap-2 p-4">
+            <span><b>{{.PaperNameEn}}</b> · <span lang="bn">{{.PaperNameBn}}</span></span>
+            <span class="text-mute">{{.When}}{{with .Link}} · <a href="{{.}}" rel="noopener" class="text-pri hover:underline">Official</a>{{end}}</span>
+        </li>
+    {{end}}
+</ol>
+{{else}}
+<p class="card mt-6 p-6 text-center text-mute">No upcoming papers have been announced yet.</p>
+{{end}}
+{{if .Learn}}<p class="mt-6"><a href="/learn/{{.Level.Slug}}/{{.Track.Slug}}" class="text-pri hover:underline">Practise {{.Track.NameEn}} subjects free →</a></p>{{end}}
+{{end}}

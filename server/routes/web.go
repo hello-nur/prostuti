@@ -27,6 +27,7 @@ import (
 	"app/handlers/help"
 	"app/handlers/home"
 	"app/handlers/leaderboard"
+	"app/handlers/learn"
 	"app/handlers/mistakes"
 	"app/handlers/notices"
 	"app/handlers/passwordcodes"
@@ -46,6 +47,7 @@ import (
 	"app/handlers/results"
 	"app/handlers/savedresults"
 	"app/handlers/sessions"
+	"app/handlers/sitemap"
 	"app/handlers/sociallogin"
 	"app/handlers/staffsessions"
 	"app/handlers/subjects"
@@ -62,6 +64,14 @@ import (
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", home.Show).Name("home")
 	route.Get("/privacy", page("Legal/Privacy")).Name("privacy")
+	route.Get("/learn", learn.Index).Name("learn.index")
+	route.Get("/learn/{level}", learn.Level).Name("learn.level")
+	route.Get("/learn/{level}/{track}", learn.Track).Name("learn.track")
+	route.Get("/learn/{level}/{track}/routine", learn.Routine).Name("learn.routine")
+	route.Get("/learn/{level}/{track}/{subject}", learn.Subject).Name("learn.subject")
+	route.Get("/learn/{level}/{track}/{subject}/{chapter}", learn.Chapter).Name("learn.chapter")
+	route.Get("/sitemap.xml", sitemap.Show).Name("sitemap")
+	route.Get("/robots.txt", sitemap.Robots).Name("robots")
 	route.Get("/terms", page("Legal/Terms")).Name("terms")
 	route.Get("/help", help.Index).Name("help.index")
 

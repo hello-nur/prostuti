@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <link rel="icon" href="/favicon.ico">
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700|hind-siliguri:400,500,600|anek-bangla:600,700,800">
+        {{head}}
+        {{vite "resources/css/app.css"}}
+    </head>
+    <body class="antialiased">
+        <header class="border-b border-line bg-card">
+            <nav class="mx-auto flex max-w-5xl items-center gap-4 px-4 py-3">
+                <a href="/" class="text-lg font-bold text-pri">Prostuti <span lang="bn">প্রস্তুতি</span></a>
+                <a href="/learn" class="text-sm text-mute hover:text-pri">Learn</a>
+                <span class="flex-1"></span>
+                {{if .SignedIn}}
+                    <a href="/dashboard" class="btn-pri px-4 py-2 text-sm">My home</a>
+                {{else}}
+                    <a href="/login" class="text-sm text-mute hover:text-pri">Sign in</a>
+                    <a href="/register" class="btn-pri px-4 py-2 text-sm">Join free</a>
+                {{end}}
+            </nav>
+        </header>
+        <main class="mx-auto max-w-5xl px-4 py-6">
+            {{if .Crumbs}}
+                <nav aria-label="Breadcrumb" class="mb-3 text-sm text-mute">
+                    {{range $i, $c := .Crumbs}}{{if $i}} › {{end}}<a href="{{$c.Href}}" class="hover:text-pri">{{$c.Name}}</a>{{end}}
+                </nav>
+            {{end}}
+            {{block "content" .}}{{end}}
+        </main>
+        <footer class="mx-auto max-w-5xl px-4 py-8 text-center text-xs text-mute">
+            Free exam preparation for Bangladeshi students · <span lang="bn">বাংলাদেশের শিক্ষার্থীদের জন্য ফ্রি পরীক্ষা প্রস্তুতি</span>
+            · <a href="/privacy" class="hover:text-pri">Privacy</a> · <a href="/terms" class="hover:text-pri">Terms</a>
+        </footer>
+    </body>
+</html>

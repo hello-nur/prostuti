@@ -70,6 +70,37 @@ type Settings struct {
 
 	// Study holds the Daily Dose, XP, streak, spaced review and mastery rules, edited on their own admin page.
 	Study Study `json:"study"`
+
+	// Public holds the pages anyone, including search engines, can read without signing in.
+	Public PublicPages `json:"public"`
+}
+
+// PublicPages switches each public section on or off and sets the words search results show for its main page.
+type PublicPages struct {
+	Learn    PublicSection `json:"learn"`
+	Routines PublicSection `json:"routines"`
+}
+
+type PublicSection struct {
+	On          bool   `json:"on"`
+	Title       string `json:"title"`
+	Description string `json:"description"`
+}
+
+// DefaultPublic opens both sections.
+func DefaultPublic() PublicPages {
+	return PublicPages{
+		Learn: PublicSection{
+			On:          true,
+			Title:       "Free MCQ practice for every class and exam",
+			Description: "Chapter-wise MCQs with answers and explanations for Class 1–8, SSC, HSC, admission and job exams. Practise free on Prostuti.",
+		},
+		Routines: PublicSection{
+			On:          true,
+			Title:       "Exam routines",
+			Description: "Exam routines for SSC, HSC, admission and job exams, with a countdown to the next paper.",
+		},
+	}
 }
 
 // Study is how daily practice is put together and rewarded.
@@ -147,6 +178,7 @@ func Defaults() Settings {
 		CoverageTarget:       30,
 		QualitySamplePercent: 5,
 		Study:                DefaultStudy(),
+		Public:               DefaultPublic(),
 	}
 }
 

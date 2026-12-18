@@ -97,6 +97,9 @@ export function SiteFooter() {
                             Create account
                         </Link>
                     )}
+                    <a href="/learn" className={link}>
+                        Free MCQs by chapter
+                    </a>
                     <Link href="/privacy" className={link}>
                         Privacy
                     </Link>
