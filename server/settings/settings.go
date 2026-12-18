@@ -46,6 +46,8 @@ type Settings struct {
 	AIPracticePerDay int      `json:"ai_practice_per_day"`
 	TutorPerDay      int      `json:"tutor_per_day"`
 	AIMonthlyTokens  int      `json:"ai_monthly_tokens"`
+	// AITakaPerMillion is what a million AI tokens cost in taka, for the success dashboard's cost estimate.
+	AITakaPerMillion float64 `json:"ai_taka_per_million"`
 
 	StaffTwoFactor bool `json:"staff_two_factor"`
 	// StaffSessionMinutes signs staff out after this many minutes without a request; 0 keeps them signed in like students.
@@ -193,6 +195,7 @@ func Defaults() Settings {
 		Curricula:            []string{"2012", "2027", "2028"},
 		CoverageTarget:       30,
 		QualitySamplePercent: 5,
+		AITakaPerMillion:     60,
 		Study:                DefaultStudy(),
 		Public:               DefaultPublic(),
 		App:                  DefaultApp(),

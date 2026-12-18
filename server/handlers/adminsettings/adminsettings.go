@@ -103,6 +103,7 @@ func Update(r *web.Request) *web.Response {
 	next.Study = old.Study
 	next.Public = old.Public
 	next.App = old.App
+	next.AITakaPerMillion = old.AITakaPerMillion
 	next.AlertContact = strings.TrimSpace(next.AlertContact)
 	if len(next.Curricula) == 0 {
 		next.Curricula = settings.Defaults().Curricula

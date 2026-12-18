@@ -1,4 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
+import { type MetricWeek, measures, weekLabel } from '@/components/SuccessMeasures';
 import AdminLayout from '@/layouts/AdminLayout';
 import { can, type SharedProps } from '@/types';
 
@@ -21,6 +22,8 @@ interface Props {
         last_deploy: { kind: 'deploy' | 'rollback'; commit: string | null; at: string } | null;
         errors_24h: { server_errors: number; failed_jobs: number };
     };
+    // success is the latest week of measures, only for staff who may see analytics.
+    success?: MetricWeek | null;
 }
 
 const statusLabel: Record<string, string> = {
@@ -31,7 +34,7 @@ const statusLabel: Record<string, string> = {
     rejected: 'Rejected',
 };
 
-export default function Dashboard({ byStatus, stats, setup, backup, health }: Props) {
+export default function Dashboard({ byStatus, stats, setup, backup, health, success }: Props) {
     const user = usePage<SharedProps>().props.auth.user!;
     const count = (s: string) => byStatus.find((b) => b.status === s)?.total ?? 0;
     const backupAge = backup ? (Date.now() - Date.parse(backup.at)) / 3_600_000 : null;
@@ -97,6 +100,29 @@ export default function Dashboard({ byStatus, stats, setup, backup, health }: Pr
                     }
                 />
             </div>
+
+            {success !== undefined && (
+                <>
+                    <h2 className="mt-8 mb-3 font-semibold">
+                        Last week{success ? ` · ${weekLabel(success)}` : ''}{' '}
+                        <Link href="/admin/success" className="text-sm font-normal text-pri">
+                            All weeks
+                        </Link>
+                    </h2>
+                    {success ? (
+                        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                            {measures.map((m) => (
+                                <div key={m.key} className="card p-4">
+                                    <p className="text-2xl font-bold">{m.show(success)}</p>
+                                    <p className="text-xs text-mute">{m.en}</p>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="card p-4 text-sm text-mute">Success measures appear after the first night.</p>
+                    )}
+                </>
+            )}
 
             {user.is_admin && (
                 <>

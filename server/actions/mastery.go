@@ -122,9 +122,25 @@ func saveMastery(ctx context.Context, rules settings.Study, userID, chapterID in
 
 	for level := models.Started; level <= m.Level; level++ {
 		ref := "level:" + strconv.FormatInt(chapterID, 10) + ":" + strconv.Itoa(level)
-		if err := AwardXP(ctx, userID, models.XPLevel, ref, rules.XPLevel, today); err != nil {
+		if err := awardLevel(ctx, userID, ref, rules.XPLevel, today); err != nil {
 			return err
 		}
+	}
+
+	return nil
+}
+
+// awardLevel pays XPLevel for a level reached. The event is kept even when the admin pays nothing for levels, because
+// the success dashboard counts chapters moved to Strong and Mastered from it.
+func awardLevel(ctx context.Context, userID int64, ref string, points int, day time.Time) error {
+	if points > 0 {
+		return AwardXP(ctx, userID, models.XPLevel, ref, points, day)
+	}
+	_, err := db.Table("xp_events").InsertOrIgnore(ctx, db.Values{
+		"user_id": userID, "kind": models.XPLevel, "ref": ref, "points": 0, "day": day, "created_at": date.Now(ctx),
+	})
+	if err != nil {
+		return fmt.Errorf("record level: %w", err)
 	}
 
 	return nil

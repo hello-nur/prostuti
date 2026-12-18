@@ -14,6 +14,7 @@ import (
 	"app/handlers/adminhelp"
 	"app/handlers/adminhome"
 	"app/handlers/adminlevels"
+	"app/handlers/adminmetricruns"
 	"app/handlers/adminmocktemplates"
 	"app/handlers/adminnotices"
 	"app/handlers/adminpublicpages"
@@ -27,6 +28,7 @@ import (
 	"app/handlers/adminstudents"
 	"app/handlers/adminstudysettings"
 	"app/handlers/adminsubjects"
+	"app/handlers/adminsuccess"
 	"app/handlers/admintickets"
 	"app/handlers/admintopics"
 	"app/handlers/admintracks"
@@ -197,7 +199,12 @@ func Admin(route *routing.Router) {
 		Destroy: adminroles.Destroy,
 	})
 
+	analytics := route.Middleware(gate.Can(permissions.AnalyticsView))
+	analytics.Get("/success", adminsuccess.Index).Name("success.index")
+	analytics.Post("/metric-runs", adminmetricruns.Store).Name("metric-runs.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("metric-runs"))
+
 	settings := route.Middleware(gate.Can(permissions.SettingsEdit))
+	settings.Put("/success", adminsuccess.Update).Name("success.update")
 	settings.Get("/settings", adminsettings.Edit).Name("settings.edit")
 	settings.Put("/settings", adminsettings.Update).Name("settings.update")
 	settings.Get("/study-settings", adminstudysettings.Edit).Name("study-settings.edit")

@@ -131,7 +131,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.12 Success dashboard
 
-- [ ] Done
+- [x] Done
 
 **Build:** the admin dashboard shows weekly: new students, day-7 return rate, share of weekly students with a 7-day streak, questions answered per active student per day, chapters moved to Strong or Mastered, reports per 1,000 answers, AI calls and estimated cost per weekly active student. Computed by a nightly job into a small `metrics_daily` table.
 
