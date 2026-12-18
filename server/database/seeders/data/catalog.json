@@ -245,6 +245,20 @@
       "job_mental"
      ],
      "hidden": true
+    },
+    {
+     "slug": "du-science-english",
+     "name_en": "DU Science unit (English version)",
+     "name_bn": "ঢাবি বিজ্ঞান ইউনিট (ইংরেজি ভার্সন)",
+     "negative_mark": 0.25,
+     "subjects": [
+      "al_phy",
+      "al_che",
+      "al_math",
+      "al_bio",
+      "eng"
+     ],
+     "hidden": true
     }
    ]
   },
@@ -752,6 +766,69 @@
       "dip_che",
       "dip_eng",
       "dip_mechanical"
+     ],
+     "hidden": true
+    }
+   ]
+  },
+  {
+   "slug": "o-a-level",
+   "name_en": "O and A Level",
+   "name_bn": "ও এবং এ লেভেল",
+   "tracks": [
+    {
+     "slug": "o-level-cambridge",
+     "name_en": "Cambridge O Level",
+     "name_bn": "ক্যামব্রিজ ও লেভেল",
+     "negative_mark": 0,
+     "subjects": [
+      "ol_math",
+      "ol_phy",
+      "ol_che",
+      "ol_bio",
+      "ol_eng"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "o-level-edexcel",
+     "name_en": "Pearson Edexcel International GCSE",
+     "name_bn": "পিয়ারসন এডেক্সেল আইজিসিএসই",
+     "negative_mark": 0,
+     "subjects": [
+      "ol_math",
+      "ol_phy",
+      "ol_che",
+      "ol_bio",
+      "ol_eng"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "a-level-cambridge",
+     "name_en": "Cambridge A Level",
+     "name_bn": "ক্যামব্রিজ এ লেভেল",
+     "negative_mark": 0,
+     "subjects": [
+      "al_math",
+      "al_phy",
+      "al_che",
+      "al_bio",
+      "al_eng"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "a-level-edexcel",
+     "name_en": "Pearson Edexcel International A Level",
+     "name_bn": "পিয়ারসন এডেক্সেল ইন্টারন্যাশনাল এ লেভেল",
+     "negative_mark": 0,
+     "subjects": [
+      "al_math",
+      "al_phy",
+      "al_che",
+      "al_bio",
+      "al_eng"
      ],
      "hidden": true
     }
@@ -2264,6 +2341,170 @@
     "Strength of materials",
     "Machine elements",
     "Manufacturing processes"
+   ]
+  },
+  {
+   "slug": "ol_math",
+   "name_en": "O Level Mathematics",
+   "name_bn": "ও লেভেল গণিত",
+   "icon": "➗",
+   "chapters": [
+    "Number",
+    "Algebra",
+    "Functions and graphs",
+    "Geometry",
+    "Mensuration",
+    "Trigonometry",
+    "Vectors and transformations",
+    "Probability",
+    "Statistics"
+   ]
+  },
+  {
+   "slug": "ol_phy",
+   "name_en": "O Level Physics",
+   "name_bn": "ও লেভেল পদার্থবিজ্ঞান",
+   "icon": "🧲",
+   "chapters": [
+    "Motion, forces and energy",
+    "Thermal physics",
+    "Waves",
+    "Electricity and magnetism",
+    "Nuclear physics",
+    "Space physics"
+   ]
+  },
+  {
+   "slug": "ol_che",
+   "name_en": "O Level Chemistry",
+   "name_bn": "ও লেভেল রসায়ন",
+   "icon": "🧪",
+   "chapters": [
+    "States of matter",
+    "Atoms, elements and compounds",
+    "Stoichiometry",
+    "Electrochemistry",
+    "Chemical energetics",
+    "Rates and equilibrium",
+    "Acids, bases and salts",
+    "The Periodic Table",
+    "Metals",
+    "Organic chemistry"
+   ]
+  },
+  {
+   "slug": "ol_bio",
+   "name_en": "O Level Biology",
+   "name_bn": "ও লেভেল জীববিজ্ঞান",
+   "icon": "🧬",
+   "chapters": [
+    "Cells",
+    "Movement in and out of cells",
+    "Biological molecules and enzymes",
+    "Plant nutrition",
+    "Human nutrition",
+    "Transport",
+    "Respiration and gas exchange",
+    "Coordination and response",
+    "Reproduction",
+    "Inheritance",
+    "Ecology"
+   ]
+  },
+  {
+   "slug": "ol_eng",
+   "name_en": "O Level English Language",
+   "name_bn": "ও লেভেল ইংরেজি ভাষা",
+   "icon": "📝",
+   "chapters": [
+    "Reading for meaning",
+    "Summary writing",
+    "Directed writing",
+    "Narrative and descriptive writing",
+    "Grammar and usage"
+   ]
+  },
+  {
+   "slug": "al_math",
+   "name_en": "A Level Mathematics",
+   "name_bn": "এ লেভেল গণিত",
+   "icon": "∫",
+   "chapters": [
+    "Pure: algebra and functions",
+    "Pure: coordinate geometry",
+    "Pure: sequences and series",
+    "Pure: trigonometry",
+    "Pure: differentiation",
+    "Pure: integration",
+    "Pure: vectors",
+    "Mechanics",
+    "Probability and statistics"
+   ]
+  },
+  {
+   "slug": "al_phy",
+   "name_en": "A Level Physics",
+   "name_bn": "এ লেভেল পদার্থবিজ্ঞান",
+   "icon": "⚛",
+   "chapters": [
+    "Measurements and kinematics",
+    "Dynamics and energy",
+    "Materials",
+    "Waves and superposition",
+    "Electricity",
+    "Circular motion and gravitation",
+    "Thermal physics",
+    "Fields",
+    "Quantum and nuclear physics"
+   ]
+  },
+  {
+   "slug": "al_che",
+   "name_en": "A Level Chemistry",
+   "name_bn": "এ লেভেল রসায়ন",
+   "icon": "🔬",
+   "chapters": [
+    "Atomic structure and bonding",
+    "Energetics",
+    "Kinetics and equilibrium",
+    "Redox and electrochemistry",
+    "Inorganic chemistry",
+    "Organic chemistry",
+    "Analysis and spectroscopy"
+   ]
+  },
+  {
+   "slug": "al_bio",
+   "name_en": "A Level Biology",
+   "name_bn": "এ লেভেল জীববিজ্ঞান",
+   "icon": "🌿",
+   "chapters": [
+    "Cell structure",
+    "Biological molecules",
+    "Enzymes",
+    "Cell membranes and transport",
+    "Cell division",
+    "Genetics and inheritance",
+    "Transport in plants and animals",
+    "Gas exchange",
+    "Infectious disease and immunity",
+    "Energy and respiration",
+    "Photosynthesis",
+    "Homeostasis",
+    "Ecology and evolution"
+   ]
+  },
+  {
+   "slug": "al_eng",
+   "name_en": "A Level English Language",
+   "name_bn": "এ লেভেল ইংরেজি ভাষা",
+   "icon": "📚",
+   "chapters": [
+    "Reading and analysis",
+    "Writing for audiences",
+    "Language change",
+    "Language and the self",
+    "Language acquisition"
    ]
   }
  ]

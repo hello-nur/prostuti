@@ -16,7 +16,7 @@ Read `README.md` and the earlier phase files first.
 
 ### 3.2 O and A Level
 
-- [ ] Done
+- [x] Done
 
 **Build:** English-medium tracks for Cambridge and Pearson Edexcel O Level (IGCSE) and A Level: Maths, Physics, Chemistry, Biology, English, in English and in past-paper style, with marks per part. Add an admission track for the DU Science unit's separate paper for English-medium students.
 

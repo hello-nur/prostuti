@@ -64,7 +64,7 @@ export default function StudyCardView({
                 </ol>
             )}
 
-            {card.type === 'cq' && card.parts && (
+            {(card.type === 'cq' || card.type === 'structured') && card.parts && (
                 <ol className="mt-3 space-y-3 text-sm">
                     {card.parts.map((p) => (
                         <li key={p.label}>
@@ -95,7 +95,11 @@ export default function StudyCardView({
                     className="text-sm font-medium text-pri hover:underline"
                     onClick={() => setShown(!shown)}
                 >
-                    {shown ? 'Hide answer' : card.type === 'cq' ? 'Show model answers' : 'Show answer'}
+                    {shown
+                        ? 'Hide answer'
+                        : card.type !== 'mcq' && card.parts?.length
+                          ? 'Show model answers'
+                          : 'Show answer'}
                 </button>
                 {children}
             </div>

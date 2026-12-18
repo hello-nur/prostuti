@@ -280,7 +280,7 @@ export interface CardPart {
 
 export interface StudyCard {
     id: number;
-    type: 'mcq' | 'cq';
+    type: 'mcq' | 'cq' | 'structured';
     stem: string;
     image: string | null;
     subject: string;

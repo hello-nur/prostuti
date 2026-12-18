@@ -21,15 +21,24 @@ export interface CQAnswerPart {
 }
 
 export const cqLetters = ['ক', 'খ', 'গ', 'ঘ'];
+export const structuredLetters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+
+/** partLabel names a part counted from 1: ক–ঘ for a creative question, (a)–(h) for a structured one. */
+export function partLabel(type: string | undefined, part: number): string {
+    if (type === 'structured') return `${structuredLetters[part - 1] ?? part})`;
+    return `${cqLetters[part - 1] ?? part})`;
+}
 
 /** One part of a marked creative answer: what the student wrote, the mark, what was missing and the model answer. */
 export function CQPartResult({
     info,
     part,
     answerId,
+    kind,
     children,
 }: {
     info: CQPartInfo;
+    kind?: string;
     part: CQAnswerPart | undefined;
     answerId: number;
     children?: React.ReactNode;
@@ -40,7 +49,7 @@ export function CQPartResult({
         <li className="card p-4">
             <div className="flex items-start gap-3">
                 <p className="min-w-0 flex-1">
-                    <span className="mr-2 font-semibold">{cqLetters[info.part - 1] ?? info.part})</span>
+                    <span className="mr-2 font-semibold">{partLabel(kind, info.part)}</span>
                     <MathText text={info.prompt} />
                 </p>
                 <span

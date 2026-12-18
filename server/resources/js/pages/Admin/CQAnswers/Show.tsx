@@ -46,7 +46,7 @@ export default function CQAnswerShow({
     student,
 }: {
     answer: { id: number; status: string };
-    question: { stem: string; parts: CQPartInfo[] };
+    question: { type: string; stem: string; parts: CQPartInfo[] };
     parts: CQAnswerPart[];
     total: number;
     max: number;
@@ -68,7 +68,7 @@ export default function CQAnswerShow({
                 {question.parts.map((p) => {
                     const part = parts.find((x) => x.cq_part_id === p.id);
                     return (
-                        <CQPartResult key={p.id} info={p} part={part} answerId={answer.id}>
+                        <CQPartResult key={p.id} info={p} kind={question.type} part={part} answerId={answer.id}>
                             {part && answer.status === 'marked' && (
                                 <Override answerId={answer.id} part={part} max={p.marks} />
                             )}

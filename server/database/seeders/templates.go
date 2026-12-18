@@ -35,6 +35,9 @@ var templates = []template{
 	{"agri-cluster", "agri", "Agriculture cluster admission (practice pattern)", "কৃষি গুচ্ছ ভর্তি (অনুশীলনের ধরন)", 60, 0.25, []part{
 		{"hsc_phy", 20}, {"hsc_che", 20}, {"hsc_bio", 20}, {"hsc_hmath", 20}, {"eng", 20},
 	}},
+	{"du-science-english", "du-science-english", "DU Science unit, English version (practice pattern)", "ঢাবি বিজ্ঞান ইউনিট, ইংরেজি ভার্সন (অনুশীলনের ধরন)", 45, 0.25, []part{
+		{"al_phy", 15}, {"al_che", 15}, {"al_math", 15}, {"al_bio", 15},
+	}},
 	{"iba-bba", "iba", "IBA BBA admission MCQ (practice pattern)", "আইবিএ বিবিএ ভর্তি এমসিকিউ (অনুশীলনের ধরন)", 60, 0.25, []part{
 		{"eng", 30}, {"job_math", 30}, {"job_mental", 20},
 	}},

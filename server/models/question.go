@@ -52,7 +52,18 @@ const (
 	Listening QuestionType = "listening"
 	// Writing is an IELTS Writing task: a prompt only, scored by the AI against the band criteria.
 	Writing QuestionType = "writing"
+	// Structured is a past-paper style written question, as in O and A Level: one to eight parts, (a) to (h), each
+	// with its own marks.
+	Structured QuestionType = "structured"
 )
+
+// WrittenTypes are answered in writing, part by part, and marked by the AI or a teacher.
+var WrittenTypes = []QuestionType{CQ, Structured}
+
+// IsWritten reports whether the type is answered in writing, part by part.
+func (t QuestionType) IsWritten() bool {
+	return slices.Contains(WrittenTypes, t)
+}
 
 // ChoiceTypes are answered by picking one option.
 var ChoiceTypes = []QuestionType{MCQ, Picture, TrueFalse, Listening}
@@ -61,7 +72,7 @@ var ChoiceTypes = []QuestionType{MCQ, Picture, TrueFalse, Listening}
 var AutoTypes = []QuestionType{MCQ, Picture, Match, Fill, TrueFalse, Order, Listening}
 
 // QuestionTypes are every type, for the editor and filters.
-var QuestionTypes = append([]QuestionType{CQ, Writing}, AutoTypes...)
+var QuestionTypes = append([]QuestionType{CQ, Structured, Writing}, AutoTypes...)
 
 // IsChoice reports whether the type is answered by picking one option.
 func (t QuestionType) IsChoice() bool {
@@ -70,6 +81,22 @@ func (t QuestionType) IsChoice() bool {
 
 // CQPartLabels are the four parts of a creative question, worth 1, 2, 3 and 4 marks.
 var CQPartLabels = []string{"ক", "খ", "গ", "ঘ"}
+
+// StructuredPartLabels label the parts of a structured question, as past papers do: (a) to (h).
+var StructuredPartLabels = []string{"a", "b", "c", "d", "e", "f", "g", "h"}
+
+// PartLabel names a written question's part, counted from 1 as parts are saved.
+func PartLabel(t QuestionType, part int) string {
+	labels := CQPartLabels
+	if t == Structured {
+		labels = StructuredPartLabels
+	}
+	if part < 1 || part > len(labels) {
+		return ""
+	}
+
+	return labels[part-1]
+}
 
 // Statistics flags, set nightly once enough students have answered a question...
 const (
@@ -157,7 +184,8 @@ type QuestionSource struct {
 var Boards = []string{"Dhaka", "Rajshahi", "Cumilla", "Jashore", "Chattogram", "Barishal", "Sylhet", "Dinajpur", "Mymensingh", "Madrasah", "Technical"}
 
 // SourceExams are the exams a question can come from.
-var SourceExams = []string{"SSC", "HSC", "Admission", "Test exam", "Other"}
+var SourceExams = []string{"SSC", "HSC", "Admission", "Test exam", "Cambridge O Level", "Edexcel International GCSE",
+	"Cambridge A Level", "Edexcel International A Level", "Other"}
 
 func (q *Question) CorrectOption() *QuestionOption {
 	for i := range q.Options {

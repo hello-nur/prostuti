@@ -12,6 +12,7 @@ export interface AdminOption {
 export type QuestionKind =
     | 'mcq'
     | 'cq'
+    | 'structured'
     | 'picture'
     | 'match'
     | 'fill'
@@ -23,6 +24,7 @@ export type QuestionKind =
 export const kindText: Record<QuestionKind, string> = {
     mcq: 'MCQ (4 options)',
     cq: 'Creative question (CQ)',
+    structured: 'Structured, past-paper style (O/A Level)',
     picture: 'Picture options',
     match: 'Match two lists',
     fill: 'Fill in the blank',
