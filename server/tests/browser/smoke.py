@@ -3,9 +3,14 @@
 Usage: pip install playwright && playwright install chromium && python tests/browser/smoke.py
 Env: BASE (default http://127.0.0.1:8000), ADMIN_EMAIL (an email listed in ADMIN_EMAILS, made admin by dev sign-in), OUT (screenshot folder).
 """
+import base64
+import hashlib
+import hmac
 import os
 import re
+import struct
 import sys
+import time
 
 from playwright.sync_api import sync_playwright, expect
 
@@ -33,6 +38,41 @@ def watch(page):
     page.on("pageerror", lambda e: errors.append(f"{page.url}: {e}"))
 
 
+# keys holds each staff member's authenticator key, set up the first time they reach the two-factor page.
+keys = {}
+
+
+def totp(key, at=None):
+    counter = int(at if at is not None else time.time()) // 30
+    digest = hmac.new(base64.b32decode(key), struct.pack(">Q", counter), hashlib.sha1).digest()
+    o = digest[-1] & 15
+    return "%06d" % ((struct.unpack(">I", digest[o:o + 4])[0] & 0x7FFFFFFF) % 1000000)
+
+
+def two_factor(page, email):
+    """Staff must use two-factor sign-in: set it up on their first sign-in, or answer the challenge after."""
+    page.wait_for_url(lambda url: "/login" not in url)
+    page.wait_for_load_state("networkidle")
+    if "/two-factor" not in page.url:
+        return
+    setup = "/challenge" not in page.url
+    if setup:
+        keys[email] = [re.search(r"Key: ([A-Z2-7]+)", page.inner_text("body")).group(1), None]
+    key, used = keys[email]
+    # Each code works once, so wait for the next one when this one was used already.
+    if used == int(time.time()) // 30:
+        time.sleep(31 - time.time() % 30)
+    keys[email][1] = int(time.time()) // 30
+    page.fill("input[name=code]", totp(key))
+    page.keyboard.press("Enter")
+    page.wait_for_load_state("networkidle")
+    if setup:
+        expect(page.get_by_text("Save your recovery codes")).to_be_visible()
+        page.goto(BASE + "/admin")
+    else:
+        page.wait_for_url(lambda url: "/two-factor" not in url)
+
+
 def dev_login(page, name, email):
     page.goto(BASE + "/login")
     page.fill("input[name=name]", name)
@@ -42,7 +82,7 @@ def dev_login(page, name, email):
 
 
 with sync_playwright() as p:
-    browser = p.chromium.launch()
+    browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None)
 
     # Guest pages, desktop and phone
     for label, viewport in [("desktop", {"width": 1280, "height": 800}), ("phone", {"width": 390, "height": 844})]:
@@ -62,6 +102,7 @@ with sync_playwright() as p:
     page.goto(BASE + "/login")
     shot(page, "02-login")
     dev_login(page, "Nur Owner", ADMIN)
+    two_factor(page, ADMIN)
     # Staff without a study profile land in the admin panel; the owner then picks a group to try the student pages.
     expect(page).to_have_url(re.compile(r"/admin$"))
     page.get_by_role("button", name="Your account").click()
@@ -296,6 +337,8 @@ with sync_playwright() as p:
     page.get_by_label("New password again").fill("Teacher@2026x")
     shot(page, "18f-staff-password")
     page.get_by_role("button", name="Save password").click()
+    page.wait_for_url(lambda url: not url.endswith("/password"))
+    two_factor(page, "teacher@prostuti.local")
     expect(page).to_have_url(re.compile(r"/admin$"))
     expect(page.get_by_role("heading", name="Overview")).to_be_visible()
     expect(page.get_by_role("link", name="Staff")).to_have_count(0)
@@ -309,6 +352,10 @@ with sync_playwright() as p:
     dev_login(page, "Karim", "karim@example.com")
     page.get_by_label("Business Studies").first.check()
     page.get_by_role("button", name=re.compile("^Save")).click()
+    # A new student is offered the placement test first, and can skip it.
+    expect(page).to_have_url(re.compile(r"/placement$"))
+    shot(page, "19b-student-placement")
+    page.get_by_role("link", name=re.compile("^Skip for now")).click()
     expect(page.get_by_text("Hello, Karim!")).to_be_visible()
     page.get_by_role("button", name="Your account").click()
     expect(page.get_by_role("link", name="Admin panel")).to_have_count(0)
