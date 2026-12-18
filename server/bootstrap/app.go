@@ -51,6 +51,8 @@ func Options() laravel.Options {
 				EncryptHistory: true,
 			})
 		},
+		Errors: web.Errors{Report: actions.RecordError},
+
 		Views: resources.Views,
 		Users: []laravel.UserProvider{laravel.Users[models.User](models.Users{})},
 

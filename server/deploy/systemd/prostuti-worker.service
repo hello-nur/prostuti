@@ -1,0 +1,15 @@
+# Example. Copy to /etc/systemd/system/ and run: systemctl daemon-reload && systemctl enable --now prostuti-worker
+[Unit]
+Description=Prostuti queue worker
+After=network.target postgresql.service
+
+[Service]
+User=prostuti
+WorkingDirectory=/opt/prostuti/server
+ExecStart=/opt/prostuti/server/prostuti queue:work
+Restart=always
+RestartSec=3
+TimeoutStopSec=300
+
+[Install]
+WantedBy=multi-user.target

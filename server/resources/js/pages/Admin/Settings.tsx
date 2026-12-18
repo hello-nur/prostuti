@@ -28,6 +28,8 @@ interface Settings {
     support_phone: string;
     result_sms_number: string;
     notice: string;
+    alert_threshold: number;
+    alert_contact: string;
 }
 
 type Secret = 'sms_api_key' | 'groq_key' | 'gemini_key';
@@ -387,6 +389,35 @@ export default function SettingsPage({
                     <p className="text-xs text-mute">
                         Staff without it are sent to set it up before they can open the admin panel.
                     </p>
+                </Section>
+
+                <Section title="Error alerts">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <Field
+                            label="Alert threshold"
+                            error={errors.alert_threshold}
+                            help="Server errors plus failed jobs in 5 minutes that send an alert. 0 turns alerts off."
+                        >
+                            <NumberInput
+                                value={data.alert_threshold}
+                                min={0}
+                                max={100_000}
+                                onChange={(v) => setData('alert_threshold', v)}
+                            />
+                        </Field>
+                        <Field
+                            label="Alert contact"
+                            error={errors.alert_contact}
+                            help="An email or a mobile number. Empty uses the support email, then the support phone."
+                        >
+                            <input
+                                className="field"
+                                placeholder="you@example.com or 01712345678"
+                                value={data.alert_contact}
+                                onChange={(e) => setData('alert_contact', e.target.value)}
+                            />
+                        </Field>
+                    </div>
                 </Section>
 
                 <Section title="Site">
