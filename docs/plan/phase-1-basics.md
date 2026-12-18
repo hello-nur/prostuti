@@ -81,7 +81,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.7 Placement test
 
-- [ ] Done
+- [x] Done
 
 **Build:** an optional 10-minute test after sign-up for the chosen track, spread across chapters, using published questions with known difficulty. The result sets initial mastery and the first Daily Dose chapters. Students can retake it from Progress.
 

@@ -19,6 +19,8 @@ const (
 	AIPractice AttemptMode = "ai"
 	// Daily is a Daily Dose: the day's short set of review, chapter and mixed questions.
 	Daily AttemptMode = "daily"
+	// Placement is the short timed test after sign-up that sets a student's first chapter levels.
+	Placement AttemptMode = "placement"
 )
 
 const (
@@ -90,7 +92,7 @@ func (a *Attempt) IsFinished() bool {
 
 // RevealsAtOnce reports whether each answer shows right after the student picks it.
 func (a *Attempt) RevealsAtOnce() bool {
-	return a.Mode != Mock && a.Mode != ExamMode
+	return a.Mode != Mock && a.Mode != ExamMode && a.Mode != Placement
 }
 
 func (a *Attempt) IsPreparing() bool {

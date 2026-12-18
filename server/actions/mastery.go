@@ -40,8 +40,8 @@ func RefreshMastery(ctx context.Context, userID int64, chapterIDs []int64) error
 		marks, err := db.Select[answerMark](ctx, `select q.topic_id, aa.is_correct, aa.answered_at
 			from attempt_answers aa join attempts a on a.id = aa.attempt_id join questions q on q.id = aa.question_id
 			where a.user_id = ? and q.chapter_id = ? and aa.is_correct is not null
-				and (a.mode not in (?, ?) or a.submitted_at is not null)
-			order by aa.answered_at desc nulls last, aa.id desc`, userID, chapterID, models.Mock, models.ExamMode)
+				and (a.mode not in (?, ?, ?) or a.submitted_at is not null)
+			order by aa.answered_at desc nulls last, aa.id desc`, userID, chapterID, models.Mock, models.ExamMode, models.Placement)
 		if err != nil {
 			return fmt.Errorf("load answers for mastery: %w", err)
 		}

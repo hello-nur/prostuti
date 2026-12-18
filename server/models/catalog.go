@@ -18,15 +18,18 @@ type Level struct {
 }
 
 type Track struct {
-	ID           int64     `json:"id"`
-	LevelID      int64     `json:"level_id"`
-	Slug         string    `json:"slug"`
-	NameEn       string    `json:"name_en"`
-	NameBn       string    `json:"name_bn"`
-	NegativeMark float64   `json:"negative_mark"`
-	Sort         int       `json:"sort"`
-	CreatedAt    time.Time `json:"created_at"`
-	UpdatedAt    time.Time `json:"updated_at"`
+	ID           int64   `json:"id"`
+	LevelID      int64   `json:"level_id"`
+	Slug         string  `json:"slug"`
+	NameEn       string  `json:"name_en"`
+	NameBn       string  `json:"name_bn"`
+	NegativeMark float64 `json:"negative_mark"`
+	Sort         int     `json:"sort"`
+	// PlacementCount and PlacementMinutes are the size and time of the group's placement test.
+	PlacementCount   int       `json:"placement_count" db:",default"`
+	PlacementMinutes int       `json:"placement_minutes" db:",default"`
+	CreatedAt        time.Time `json:"created_at"`
+	UpdatedAt        time.Time `json:"updated_at"`
 
 	Level    *Level    `json:"level,omitzero" model:"belongs_to"`
 	Subjects []Subject `json:"subjects,omitzero" model:"belongs_to_many"`

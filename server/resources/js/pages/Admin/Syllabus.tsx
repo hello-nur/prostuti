@@ -12,6 +12,8 @@ interface TrackRow {
     name_bn: string;
     negative_mark: number;
     sort: number;
+    placement_count: number;
+    placement_minutes: number;
     subjects?: Subject[];
 }
 
@@ -332,7 +334,50 @@ function TrackRowView({ track, subjects }: { track: TrackRow; subjects: SubjectR
                     </button>
                 </form>
             )}
+            {open && <PlacementForm track={track} />}
         </li>
+    );
+}
+
+function PlacementForm({ track }: { track: TrackRow }) {
+    const form = useForm({ placement_count: track.placement_count, placement_minutes: track.placement_minutes });
+
+    return (
+        <form
+            className="flex flex-wrap items-end gap-3 border-t border-line p-3 text-sm"
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.put(`/admin/tracks/${track.id}/placement`, save);
+            }}
+        >
+            <span className="w-full font-medium">Placement test · প্লেসমেন্ট টেস্ট</span>
+            <label className="flex items-center gap-2">
+                Questions
+                <input
+                    type="number"
+                    min={5}
+                    max={100}
+                    className="field w-24"
+                    value={form.data.placement_count}
+                    onChange={(e) => form.setData('placement_count', Number(e.target.value))}
+                />
+            </label>
+            <label className="flex items-center gap-2">
+                Minutes
+                <input
+                    type="number"
+                    min={2}
+                    max={60}
+                    className="field w-24"
+                    value={form.data.placement_minutes}
+                    onChange={(e) => form.setData('placement_minutes', Number(e.target.value))}
+                />
+            </label>
+            <button className="btn-soft py-2" disabled={!form.isDirty || form.processing}>
+                Save placement test
+            </button>
+            <Errors errors={form.errors} />
+        </form>
     );
 }
 

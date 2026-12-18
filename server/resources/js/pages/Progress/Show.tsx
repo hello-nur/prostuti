@@ -38,7 +38,12 @@ export default function Show({
 
     return (
         <AppLayout title="Progress">
-            <h1 className="text-2xl font-bold">Your progress</h1>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h1 className="text-2xl font-bold">Your progress</h1>
+                <Link href="/placement" className="btn-soft py-2">
+                    Take the placement test · প্লেসমেন্ট টেস্ট
+                </Link>
+            </div>
 
             <section className="mt-4 grid grid-cols-3 gap-3">
                 <Stat label="Tests taken" value={stats.tests} />

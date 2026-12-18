@@ -48,6 +48,7 @@ import (
 	"app/handlers/smstests"
 	"app/handlers/staffpasswords"
 	"app/handlers/ticketreplies"
+	"app/handlers/trackplacements"
 	"app/handlers/userblocks"
 	"app/handlers/userpasswords"
 	"app/handlers/userroles"
@@ -109,6 +110,7 @@ func Admin(route *routing.Router) {
 	syllabus.Put("/levels/{level}", adminlevels.Update).Name("levels.update")
 	syllabus.Post("/tracks", admintracks.Store).Name("tracks.store")
 	syllabus.Put("/tracks/{track}", admintracks.Update).Name("tracks.update")
+	syllabus.Put("/tracks/{track}/placement", trackplacements.Update).Name("tracks.placement.update")
 	syllabus.Post("/subjects", adminsubjects.Store).Name("subjects.store")
 	syllabus.Put("/subjects/{subject}", adminsubjects.Update).Name("subjects.update")
 	syllabus.Post("/chapters", adminchapters.Store).Name("chapters.store")

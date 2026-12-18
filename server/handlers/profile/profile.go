@@ -109,11 +109,20 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if err := Save(r, models.CurrentUser(r), form); err != nil {
+	user := models.CurrentUser(r)
+	hadProfile, err := model.Query[models.Student]().WhereEq("user_id", user.ID).WhereNotNull("track").Exists(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := Save(r, user, form); err != nil {
 		return web.Fail(err)
 	}
 
 	inertia.Flash(r, "toast", "Profile saved.")
+	// New students are offered the placement test; they can skip it.
+	if !hadProfile && !user.IsStaff() {
+		return web.RedirectRoute("placement.show")
+	}
 
 	return web.RedirectRoute("dashboard")
 }

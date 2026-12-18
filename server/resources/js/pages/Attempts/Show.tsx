@@ -66,7 +66,7 @@ export default function Show({
 }) {
     const finished = !!attempt.submitted_at;
     // Exam sittings work like mock tests: answers can change until submission and show only afterwards.
-    const mock = attempt.mode === 'mock' || attempt.mode === 'exam';
+    const mock = attempt.mode === 'mock' || attempt.mode === 'exam' || attempt.mode === 'placement';
     const waiting = finished && exam !== null && !exam.results_open;
     const answered = questions.filter((q) => q.chosen).length;
     const [saving, setSaving] = useState<number | null>(null);
@@ -188,6 +188,14 @@ export default function Show({
             {waiting && exam && <Waiting exam={exam} />}
             {finished && !waiting && <Result attempt={attempt} exam={exam} filter={filter} setFilter={setFilter} />}
             {!finished && !mock && <Progress attempt={attempt} />}
+            {attempt.mode === 'placement' && finished && (
+                <Link
+                    href="/progress"
+                    className="card mb-4 block p-4 text-center font-semibold text-ok hover:border-pri"
+                >
+                    Your chapter levels are set. See your map → · তোমার অধ্যায়ের মানচিত্র দেখো
+                </Link>
+            )}
             {attempt.mode === 'daily' && finished && (
                 <Link href="/today" className="card mb-4 block p-4 text-center font-semibold text-ok hover:border-pri">
                     Daily Dose done! See your streak → · আজকের ডোজ শেষ!

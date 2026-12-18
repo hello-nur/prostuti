@@ -123,7 +123,7 @@ export interface Topic {
 
 export interface Attempt {
     id: number;
-    mode: 'practice' | 'mock' | 'exam' | 'ai' | 'daily';
+    mode: 'practice' | 'mock' | 'exam' | 'ai' | 'daily' | 'placement';
     ai_status: 'pending' | 'ready' | 'failed' | null;
     ai_error: string | null;
     title: string;

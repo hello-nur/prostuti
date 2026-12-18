@@ -373,6 +373,9 @@ func afterSubmit(ctx context.Context, attempt *models.Attempt) error {
 	if err := reviewAttempt(ctx, attempt); err != nil {
 		return err
 	}
+	if attempt.Mode == models.Placement {
+		return place(ctx, attempt)
+	}
 	if err := RefreshAttemptMastery(ctx, attempt.ID, attempt.UserID); err != nil {
 		return err
 	}

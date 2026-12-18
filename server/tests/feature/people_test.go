@@ -210,7 +210,7 @@ func TestStudentsSaveAGuardianPhone(t *testing.T) {
 	as.Get("/dashboard").AssertRedirect("/profile")
 	as.From("/profile").Put("/profile", url.Values{"name": {"Mim"}, "track": {"ssc-science"}, "guardian_phone": {"12345"}}).
 		AssertRedirectBackWithErrors("guardian_phone")
-	as.Put("/profile", url.Values{"name": {"Mim"}, "track": {"ssc-science"}, "guardian_phone": {"01812-345678"}}).AssertRedirect("/dashboard")
+	as.Put("/profile", url.Values{"name": {"Mim"}, "track": {"ssc-science"}, "guardian_phone": {"01812-345678"}}).AssertRedirect("/placement")
 	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "track": "ssc-science", "guardian_phone": "+8801812345678"})
 	client.AssertDatabaseCount("students", 1)
 
