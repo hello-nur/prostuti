@@ -274,14 +274,14 @@ public class MainActivity extends Activity {
             // A photo of a handwritten answer or a book question: shrunk to 1600 px and sent to the page as JPEG.
             final Uri picked = uri;
             pool.execute(() -> {
-                String data = null;
+                String image = null;
                 if (picked != null) {
                     try {
-                        data = shrinkImage(picked);
+                        image = shrinkImage(picked);
                     } catch (Exception ignored) {
                     }
                 }
-                js("window.__imagePicked && window.__imagePicked(" + (data == null ? "null" : JSONObject.quote(data)) + ")");
+                js("window.__imagePicked && window.__imagePicked(" + (image == null ? "null" : JSONObject.quote(image)) + ")");
             });
             return;
         }
