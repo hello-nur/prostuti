@@ -1,0 +1,122 @@
+import { Link, useForm } from '@inertiajs/react';
+import { type CQPartInfo, cqLetters } from '@/components/CQMarks';
+import MathText from '@/components/MathText';
+import AppLayout from '@/layouts/AppLayout';
+
+type Key = 'answer_1' | 'answer_2' | 'answer_3' | 'answer_4';
+type ImageKey = 'image_1' | 'image_2' | 'image_3' | 'image_4';
+
+export default function Answer({
+    question,
+    image,
+    used,
+    limit,
+    closed,
+    past,
+}: {
+    question: { id: number; stem: string; parts: CQPartInfo[] };
+    image: string | null;
+    used: number;
+    limit: number;
+    closed: string;
+    past: { id: number; status: string; created_at: string }[];
+}) {
+    const form = useForm({
+        answer_1: '',
+        answer_2: '',
+        answer_3: '',
+        answer_4: '',
+        image_1: null as File | null,
+        image_2: null as File | null,
+        image_3: null as File | null,
+        image_4: null as File | null,
+    });
+
+    return (
+        <AppLayout title="Write your answer">
+            <Link href="/creative" className="text-sm text-pri hover:underline">
+                ← Creative questions
+            </Link>
+            <h1 className="mt-2 text-2xl font-bold">Write your answer · উত্তর লেখো</h1>
+            <p className="mt-1 text-sm text-mute">
+                Type each part, or write on paper and add a clear photo. The AI marks each part like a board examiner
+                and shows what was missing. {limit > 0 && `${Math.max(limit - used, 0)} of ${limit} left today.`}
+            </p>
+
+            <article className="card mt-4 p-5">
+                <p className="leading-relaxed">
+                    <MathText text={question.stem} />
+                </p>
+                {image && (
+                    <img
+                        src={image}
+                        alt="Picture for this question"
+                        className="mt-3 max-h-72 rounded-lg border border-line"
+                    />
+                )}
+            </article>
+
+            {closed ? (
+                <p className="card mt-4 p-4 text-sm">{closed}</p>
+            ) : (
+                <form
+                    className="mt-4 grid gap-4"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        form.post(`/creative/${question.id}/answers`, { forceFormData: true });
+                    }}
+                >
+                    {question.parts.map((p) => {
+                        const key = `answer_${p.part}` as Key;
+                        const img = `image_${p.part}` as ImageKey;
+                        return (
+                            <label key={p.id} className="card grid gap-2 p-4 text-sm">
+                                <span>
+                                    <b className="mr-2">{cqLetters[p.part - 1]})</b>
+                                    <MathText text={p.prompt} />
+                                    <span className="ml-2 text-xs text-mute">[{p.marks}]</span>
+                                </span>
+                                <textarea
+                                    className="field h-28"
+                                    value={form.data[key]}
+                                    onChange={(e) => form.setData(key, e.target.value)}
+                                    placeholder="Your answer · তোমার উত্তর"
+                                />
+                                <span className="flex flex-wrap items-center gap-2 text-xs text-mute">
+                                    Or a photo of your handwriting:
+                                    <input
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        capture="environment"
+                                        onChange={(e) => form.setData(img, e.target.files?.[0] ?? null)}
+                                    />
+                                </span>
+                                {form.errors[img] && <span className="text-xs text-bad">{form.errors[img]}</span>}
+                            </label>
+                        );
+                    })}
+                    {form.errors.answer_1 && <p className="text-sm text-bad">{form.errors.answer_1}</p>}
+                    <div>
+                        <button className="btn-pri" disabled={form.processing}>
+                            {form.processing ? 'Sending…' : 'Mark my answer · মূল্যায়ন করো'}
+                        </button>
+                    </div>
+                </form>
+            )}
+
+            {past.length > 0 && (
+                <p className="mt-6 text-sm text-mute">
+                    Earlier tries:{' '}
+                    {past.map((a, i) => (
+                        <span key={a.id}>
+                            {i > 0 && ' · '}
+                            <Link className="text-pri hover:underline" href={`/cq-answers/${a.id}`}>
+                                {new Date(a.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                            </Link>
+                        </span>
+                    ))}
+                </p>
+            )}
+        </AppLayout>
+    );
+}

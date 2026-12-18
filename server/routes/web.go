@@ -24,6 +24,7 @@ import (
 	"app/handlers/challenges"
 	"app/handlers/classes"
 	"app/handlers/classmembers"
+	"app/handlers/cqanswers"
 	"app/handlers/creative"
 	"app/handlers/currentaffairs"
 	"app/handlers/dashboard"
@@ -147,6 +148,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Post("/account/deletion", accountdeletions.Store).Name("account.deletion.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("account-deletion"))
 			route.Delete("/account/deletion", accountdeletions.Destroy).Name("account.deletion.destroy")
 			route.Get("/inbox", inbox.Index).Name("inbox.index")
+			route.Get("/cq-answers/{answer}/parts/{part}/image", cqanswers.Image).Name("cq-answers.image")
 			route.Put("/notification-prefs", notificationprefs.Update).Name("notification-prefs.update")
 			route.Post("/push-subscriptions", pushsubscriptions.Store).Name("push-subscriptions.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("push-subscriptions"))
 			route.Delete("/push-subscriptions", pushsubscriptions.Destroy).Name("push-subscriptions.destroy")
@@ -183,6 +185,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Post("/reports", reports.Store).Name("reports.store").Middleware(middleware.ThrottlePerMinute(10))
 				route.Get("/bank", bank.Index).Name("bank.index")
 				route.Get("/creative", creative.Index).Name("creative.index")
+				route.Get("/creative/{question}/answer", cqanswers.Create).Name("creative.answer")
+				route.Post("/creative/{question}/answers", cqanswers.Store).Name("creative.answers.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("cq-answers"))
+				route.Get("/cq-answers/{answer}", cqanswers.Show).Name("cq-answers.show")
 				route.Get("/bookmarks", bookmarks.Index).Name("bookmarks.index")
 				route.Put("/bookmarks/{bookmark}", bookmarks.Update).Name("bookmarks.update")
 				route.Get("/progress", progress.Show).Name("progress.show")

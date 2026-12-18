@@ -90,6 +90,30 @@ type Settings struct {
 
 	// Notifications holds quiet hours, the daily reminder's wording and the push keys.
 	Notifications Notifications `json:"notifications"`
+
+	// CQMarking sets how many written creative answers the AI marks for a student a day, its budget, and the rubric.
+	CQMarking CQMarking `json:"cq_marking"`
+}
+
+// CQMarking is the AI marking of written creative-question answers.
+type CQMarking struct {
+	// PerDay is how many answers a student may send for marking in 24 hours; 0 turns marking off.
+	PerDay int `json:"per_day"`
+	// MonthlyTokens caps the tokens marking may use in a month, inside the overall AI budget; 0 means no own cap.
+	MonthlyTokens int `json:"monthly_tokens"`
+	// Rubric is how each part is marked, sent to the AI; Subjects holds extra wording for some subjects, by slug.
+	Rubric   string            `json:"rubric"`
+	Subjects map[string]string `json:"subjects"`
+}
+
+// DefaultCQMarking is three answers a day, marked against the board's four levels.
+func DefaultCQMarking() CQMarking {
+	return CQMarking{PerDay: 3, Rubric: `Mark like a Bangladesh board examiner.
+ক (knowledge, 1 mark): 1 for the correct fact or definition, else 0.
+খ (comprehension, 2 marks): 1 for the right idea, 1 more for explaining it in the student's own words.
+গ (application, 3 marks): 1 for the idea, 1 for applying it to the stem's situation, 1 for a correct working or result.
+ঘ (higher ability, 4 marks): 1 for the idea, 1 for applying it, 1 for analysing, 1 for a justified conclusion or decision.
+Give credit for correct answers in other words or in either language. Never give more than a part's marks.`}
 }
 
 // Wording is one message in both languages.
@@ -298,6 +322,7 @@ func Defaults() Settings {
 		Leagues:              DefaultLeagues(),
 		Community:            DefaultCommunity(),
 		Notifications:        DefaultNotifications(),
+		CQMarking:            DefaultCQMarking(),
 	}
 }
 

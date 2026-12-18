@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import { FilterSelect } from '@/components/FilterBar';
 import Pager from '@/components/Pager';
 import StudyCardView from '@/components/StudyCardView';
@@ -30,7 +31,8 @@ export default function Index({
                 <div>
                     <h1 className="text-2xl font-bold">Creative questions (CQ)</h1>
                     <p className="mt-1 text-sm text-mute">
-                        Write your answer on paper first, then compare it with the model answer of each part.
+                        Write your answer on paper first, then compare it with the model answer of each part, or send it
+                        to be marked.
                     </p>
                 </div>
                 <button className="btn-soft py-2 print:hidden" onClick={() => window.print()}>
@@ -70,7 +72,14 @@ export default function Index({
             ) : (
                 <div className="mt-6 space-y-4">
                     {questions.data.map((q, i) => (
-                        <StudyCardView key={q.id} card={q} number={(questions.current_page - 1) * 10 + i + 1} />
+                        <StudyCardView key={q.id} card={q} number={(questions.current_page - 1) * 10 + i + 1}>
+                            <Link
+                                href={`/creative/${q.id}/answer`}
+                                className="text-sm font-medium text-pri hover:underline"
+                            >
+                                Write my answer, AI marks it · উত্তর লেখো
+                            </Link>
+                        </StudyCardView>
                     ))}
                 </div>
             )}

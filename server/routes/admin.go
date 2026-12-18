@@ -14,6 +14,8 @@ import (
 	"app/handlers/adminclasses"
 	"app/handlers/admincommunity"
 	"app/handlers/admincoverage"
+	"app/handlers/admincqanswers"
+	"app/handlers/admincqmarking"
 	"app/handlers/admincurrentaffairs"
 	"app/handlers/adminexams"
 	"app/handlers/adminhelp"
@@ -232,6 +234,12 @@ func Admin(route *routing.Router) {
 	teach := route.Middleware(gate.Can(permissions.ClassesTeach))
 	teach.Post("/classes/{class}/assignments", adminassignments.Store).Name("classes.assignments.store")
 	teach.Delete("/classes/{class}/assignments/{assignment}", adminassignments.Destroy).Name("classes.assignments.destroy")
+	teach.Get("/cq-answers", admincqanswers.Index).Name("cq-answers.index")
+	teach.Get("/cq-answers/{answer}", admincqanswers.Show).Name("cq-answers.show")
+	teach.Put("/cq-answers/{answer}/parts/{part}", admincqanswers.Update).Name("cq-answers.parts.update")
+	marking := route.Middleware(gate.Can(permissions.AISettings))
+	marking.Get("/cq-marking", admincqmarking.Edit).Name("cq-marking.edit")
+	marking.Put("/cq-marking", admincqmarking.Update).Name("cq-marking.update")
 	approvals := route.Middleware(gate.Can(permissions.TeachersApprove))
 	approvals.Get("/teachers", adminteachers.Index).Name("teachers.index")
 	approvals.Put("/teachers/{teacher}", adminteachers.Update).Name("teachers.update")

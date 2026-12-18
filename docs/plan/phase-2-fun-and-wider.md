@@ -82,7 +82,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.7 Written answer marking for creative questions
 
-- [ ] Done
+- [x] Done
 
 **Build:** for questions with `cq_parts`, the student types an answer or photographs a handwritten one for each part. The AI reads the photo, marks each part out of its marks against the model answer and a rubric (knowledge, comprehension, application, higher ability), explains what was missing, and shows the model answer. A teacher of the student's class can change the mark. Daily limits per student, from settings.
 

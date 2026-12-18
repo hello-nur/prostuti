@@ -4,6 +4,7 @@ package ai
 import (
 	"cmp"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -25,8 +26,10 @@ var (
 )
 
 type Client struct {
-	GroqKey      string
-	GroqModels   []string
+	GroqKey    string
+	GroqModels []string
+	// GroqVision are the Groq models that read photos; Groq's other models are skipped for requests with images.
+	GroqVision   []string
 	GeminiKey    string
 	GeminiModels []string
 	// MonthlyTokens caps the tokens all AI calls may use in a calendar month; 0 means no cap...
@@ -42,6 +45,14 @@ type Request struct {
 	Temperature float64
 	Reasoning   string // low, medium or high, for models that think...
 	Timeout     time.Duration
+	// Images are photos sent with the prompt, such as a handwritten answer, in the order the prompt names them.
+	Images []Image
+}
+
+// Image is one photo for a model that reads images.
+type Image struct {
+	MIME string
+	Data []byte
 }
 
 func (c *Client) Configured() bool {
@@ -61,7 +72,7 @@ func (c *Client) JSON(ctx context.Context, req Request, check func(text string) 
 	}
 
 	var errs []error
-	for _, call := range c.calls() {
+	for _, call := range c.calls(len(req.Images) > 0) {
 		for try := 0; try < 3; try++ {
 			started := date.Now(ctx)
 			text, tokens, err := call.run(ctx, req)
@@ -168,10 +179,14 @@ type call struct {
 	run      func(context.Context, Request) (string, int, error)
 }
 
-func (c *Client) calls() []call {
+func (c *Client) calls(images bool) []call {
 	var calls []call
+	groq := c.GroqModels
+	if images {
+		groq = c.GroqVision
+	}
 	if c.GroqKey != "" {
-		for _, m := range c.GroqModels {
+		for _, m := range groq {
 			calls = append(calls, call{"groq", m, func(ctx context.Context, req Request) (string, int, error) { return c.groq(ctx, m, req) }})
 		}
 	}
@@ -185,13 +200,23 @@ func (c *Client) calls() []call {
 }
 
 func (c *Client) groq(ctx context.Context, model string, req Request) (string, int, error) {
+	var user any = req.Prompt
+	if len(req.Images) > 0 {
+		parts := []map[string]any{{"type": "text", "text": req.Prompt}}
+		for _, img := range req.Images {
+			parts = append(parts, map[string]any{"type": "image_url", "image_url": map[string]string{
+				"url": "data:" + img.MIME + ";base64," + base64.StdEncoding.EncodeToString(img.Data),
+			}})
+		}
+		user = parts
+	}
 	body := map[string]any{
 		"model":           model,
 		"temperature":     req.Temperature,
 		"response_format": map[string]string{"type": "json_object"},
-		"messages": []map[string]string{
+		"messages": []map[string]any{
 			{"role": "system", "content": req.System},
-			{"role": "user", "content": req.Prompt},
+			{"role": "user", "content": user},
 		},
 	}
 	if req.Reasoning != "" && strings.HasPrefix(model, "openai/gpt-oss") {
@@ -238,7 +263,7 @@ func (c *Client) gemini(ctx context.Context, model string, req Request) (string,
 	config := map[string]any{"temperature": req.Temperature, "responseMimeType": "application/json"}
 	body := map[string]any{
 		"systemInstruction": map[string]any{"parts": []map[string]string{{"text": req.System}}},
-		"contents":          []map[string]any{{"role": "user", "parts": []map[string]string{{"text": req.Prompt}}}},
+		"contents":          []map[string]any{{"role": "user", "parts": geminiParts(req)}},
 		"generationConfig":  config,
 	}
 
@@ -283,6 +308,18 @@ func (c *Client) gemini(ctx context.Context, model string, req Request) (string,
 	}
 
 	return text.String(), tokens, nil
+}
+
+// geminiParts is the prompt followed by its photos.
+func geminiParts(req Request) []map[string]any {
+	parts := []map[string]any{{"text": req.Prompt}}
+	for _, img := range req.Images {
+		parts = append(parts, map[string]any{"inline_data": map[string]string{
+			"mime_type": img.MIME, "data": base64.StdEncoding.EncodeToString(img.Data),
+		}})
+	}
+
+	return parts
 }
 
 func (c *Client) log(ctx context.Context, req Request, call call, started time.Time, tokens int, err error) {

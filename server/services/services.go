@@ -26,6 +26,7 @@ func New(env *config.Env, app *laravel.App) Services {
 		EnvAI: ai.Client{
 			GroqKey:      env.String("GROQ_API_KEY", ""),
 			GroqModels:   list(env, "GROQ_MODELS", "openai/gpt-oss-120b", "openai/gpt-oss-20b"),
+			GroqVision:   list(env, "GROQ_VISION_MODELS", "meta-llama/llama-4-scout-17b-16e-instruct"),
 			GeminiKey:    env.String("GEMINI_API_KEY", ""),
 			GeminiModels: list(env, "GEMINI_MODELS", "gemini-flash-latest"),
 		},
@@ -52,6 +53,7 @@ func AI(ctx context.Context) (*ai.Client, error) {
 	return &ai.Client{
 		GroqKey:       cmp.Or(s.GroqKey, env.GroqKey),
 		GroqModels:    or(s.GroqModels, env.GroqModels),
+		GroqVision:    env.GroqVision,
 		GeminiKey:     cmp.Or(s.GeminiKey, env.GeminiKey),
 		GeminiModels:  or(s.GeminiModels, env.GeminiModels),
 		MonthlyTokens: s.AIMonthlyTokens,

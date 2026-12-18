@@ -38,6 +38,8 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Post("/attempts/{attempt}/exits", api.Exit).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-attempt-exits"))
 		route.Get("/board-questions", api.BoardQuestions)
 		route.Get("/creative-questions", api.CreativeQuestions)
+		route.Post("/creative-questions/{question}/answers", api.StartCQAnswer).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-cq-answers"))
+		route.Get("/cq-answers/{answer}", api.CQAnswer)
 		route.Get("/bookmarks", api.Bookmarks)
 		route.Post("/bookmarks", api.AddBookmark)
 		route.Put("/bookmarks/{bookmark}", api.UpdateBookmark)

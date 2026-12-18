@@ -313,7 +313,7 @@ function openDrawer() {
     it("★", L("Bookmarks", "বুকমার্ক"), "bookmarks") +
     it("💬", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") + "<hr>" +
     (serverUrl() ? (S.acct
-      ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") + it("🎯", L("Quests & badges", "কোয়েস্ট ও ব্যাজ"), "go", "quests") + it("🤝", L("Friends & groups", "বন্ধু ও গ্রুপ"), "go", "friends") + it("🏫", L("School battle", "স্কুল প্রতিযোগিতা"), "go", "schools") + it("🧑‍🏫", L("My classes", "আমার ক্লাস"), "go", "classes") +
+      ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") + it("🎯", L("Quests & badges", "কোয়েস্ট ও ব্যাজ"), "go", "quests") + it("🤝", L("Friends & groups", "বন্ধু ও গ্রুপ"), "go", "friends") + it("🏫", L("School battle", "স্কুল প্রতিযোগিতা"), "go", "schools") + it("📝", L("Write & get marked", "লিখে মূল্যায়ন"), "go", "cqbank") + it("🧑‍🏫", L("My classes", "আমার ক্লাস"), "go", "classes") +
         it("✉️", L("Inbox", "ইনবক্স") + (S.acct.inbox ? " (" + N(S.acct.inbox) + ")" : ""), "go", "inbox") + it("🔔", L("Notices", "নোটিশ") + (S.acct.unread ? " (" + N(S.acct.unread) + ")" : ""), "go", "notices") + it("👤", L("Account & sync", "অ্যাকাউন্ট ও সিঙ্ক"), "toAccount")
       : it("👤", L("Sign in & sync", "সাইন ইন ও সিঙ্ক"), "toAccount")) + "<hr>" : "") +
     it("🎯", L("Change exam / class", "পরীক্ষা বা শ্রেণি বদলাও"), "editProfile") +
@@ -1283,6 +1283,92 @@ ACT.cqPdf = () => {
     (d.parts || []).map(x => '<div class="q">' + esc(x.label) + ") " + esc(x.question) + '</div><div class="box">' + md(x.answer) + "</div>").join(""));
 };
 ACT.cqAgain = () => { const cur = stack[stack.length - 1]; replace("cq", { s: cur.p.s, c: cur.p.c }); };
+
+/* ---- written creative answers: bank CQs from the server; the student types or photographs each part and the AI
+   marks it against the model answer. Photos come from the phone's picker (AndroidBridge.pickImage). ---- */
+function pickPhoto(cb) {
+  if (NB && NB.pickImage) { window.__imagePicked = d => { window.__imagePicked = null; cb(d); }; NB.pickImage(); return; }
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0]; if (!f) return cb(null);
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      cb(c.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = () => cb(null); img.src = url;
+  };
+  inp.click();
+}
+let cqBankCache = null;
+VIEWS.cqbank = function () {
+  const title = L("Write & get marked", "লিখে মূল্যায়ন");
+  if (!S.acct) return needAcct(title);
+  const d = cqBankCache;
+  let html = '<p class="small mute" style="margin:0 4px 10px">' + L("Pick a creative question, write or photograph your answer to each part, and the AI marks it like a board examiner.", "একটি সৃজনশীল প্রশ্ন বেছে নাও, প্রতিটি অংশের উত্তর লেখো বা ছবি তোলো, এআই বোর্ডের পরীক্ষকের মতো নম্বর দেবে।") + "</p>";
+  if (d == null) html += '<div class="empty"><span class="spin"></span></div>';
+  else if (d.error) html += '<div class="empty"><div class="art">📡</div>' + esc(d.error) + "</div>";
+  else if (!d.list.length) html += '<div class="empty">' + L("No creative questions for your group yet.", "তোমার গ্রুপের জন্য এখনো সৃজনশীল প্রশ্ন নেই।") + "</div>";
+  else html += d.list.map((q, i) => '<button class="card" style="width:100%;text-align:start;display:block" data-a="cqWrite" data-i="' + i + '"><span class="tiny mute">' + esc(q.subject + " · " + q.chapter) + '</span><div class="small" style="margin-top:4px">' + esc(q.stem.length > 160 ? q.stem.slice(0, 160) + "…" : q.stem) + "</div></button>").join("");
+  return {
+    title, nav: false, html,
+    after: () => {
+      if (d != null) return;
+      api("GET", "/creative-questions").then(r => {
+        const page = r.data || {};
+        cqBankCache = r.status === 200 ? { list: page.data || page.items || [] } : { error: apiErr(r) };
+        const cur = stack[stack.length - 1]; if (cur && cur.v === "cqbank") render();
+      });
+    }
+  };
+};
+ACT.cqWrite = d => { const q = cqBankCache && cqBankCache.list[Number(d.i)]; if (q) go("cqwrite", { q, photos: {} }); };
+VIEWS.cqwrite = function (p) {
+  const q = p.q, title = L("Your answer", "তোমার উত্তর");
+  if (p.result) return cqResult(p.result, title);
+  const html = '<div class="card cq">' + md(q.stem) + (q.image ? '<img src="' + esc(q.image) + '" alt="" style="max-width:100%;margin-top:8px">' : "") + "</div>" +
+    (q.parts || []).map((x, i) => '<div class="card"><b>' + esc(x.label) + ") " + esc(x.prompt) + ' <span class="pill">' + N(x.marks) + '</span></b><textarea class="in" id="cqa' + (i + 1) + '" rows="4" style="margin-top:8px" placeholder="' + L("Your answer", "তোমার উত্তর") + '"></textarea>' +
+      '<button class="btn line" style="margin-top:6px" data-a="cqPhoto" data-n="' + (i + 1) + '">' + (p.photos[i + 1] ? "✅ " + L("Photo added", "ছবি যোগ হয়েছে") : "📷 " + L("Add a photo of your handwriting", "হাতের লেখার ছবি দাও")) + "</button></div>").join("") +
+    (p.sending ? '<div class="card row"><span class="spin"></span><b>' + L("Marking your answer…", "মূল্যায়ন হচ্ছে…") + "</b></div>" : '<button class="btn block" data-a="cqSend">' + L("Mark my answer", "মূল্যায়ন করো") + "</button>");
+  return { title, nav: false, html };
+};
+function cqResult(r, title) {
+  const share = r.max ? r.total / r.max : 0, byId = {};
+  (r.parts || []).forEach(x => { byId[x.cq_part_id] = x; });
+  let html = r.answer.status === "pending" ? '<div class="card row"><span class="spin"></span><b>' + L("Marking your answer…", "মূল্যায়ন হচ্ছে…") + "</b></div>"
+    : r.answer.status === "failed" ? '<div class="card">' + L("We could not mark this answer right now. It does not count against today's limit; please try again later.", "এখন মূল্যায়ন করা যায়নি। আজকের সীমায় গণনা হবে না, পরে আবার চেষ্টা করো।") + "</div>"
+    : '<div class="card"><div style="font-size:30px;font-weight:700">' + N(r.total) + ' <span class="small mute">/ ' + N(r.max) + '</span></div><p class="small">' + (share >= 0.8 ? L("Excellent work!", "চমৎকার!") : share >= 0.5 ? L("Good effort. Read what was missing and you will get there.", "ভালো চেষ্টা! কী বাদ ছিল দেখে নাও।") : L("Every answer you write makes the next one better. Start with the smallest part, compare it with the model answer, and try again.", "প্রতিটি উত্তর পরেরটিকে ভালো করে। ছোট অংশ দিয়ে শুরু করো, আদর্শ উত্তরের সাথে মেলাও, আবার চেষ্টা করো।")) + "</p></div>";
+  html += (r.question.parts || []).map(x => {
+    const a = byId[x.id], m = a ? (a.teacher_marks != null ? a.teacher_marks : a.ai_marks) : 0;
+    return '<div class="card"><b>' + esc(["ক", "খ", "গ", "ঘ"][x.part - 1] || x.part) + ") " + esc(x.prompt) + ' <span class="pill">' + N(m == null ? 0 : m) + " / " + N(x.marks) + "</span></b>" +
+      (a && a.missing ? '<p class="small"><b>' + L("Missing: ", "যা ছিল না: ") + "</b>" + esc(a.missing) + "</p>" : "") + (a && a.feedback ? '<p class="small mute">💡 ' + esc(a.feedback) + "</p>" : "") +
+      (x.model_answer ? '<details class="ans"><summary>' + L("Model answer", "আদর্শ উত্তর") + "</summary><div>" + md(x.model_answer) + "</div></details>" : "") + "</div>";
+  }).join("");
+  return { title, nav: false, html, after: () => { if (r.answer.status === "pending") setTimeout(cqPoll, 3000); } };
+}
+async function cqPoll() {
+  const cur = stack[stack.length - 1]; if (!cur || cur.v !== "cqwrite" || !cur.p.result) return;
+  const r = await api("GET", "/cq-answers/" + cur.p.result.answer.id);
+  if (r.status === 200 && r.data) { cur.p.result = r.data; render(); }
+}
+ACT.cqPhoto = d => {
+  const cur = stack[stack.length - 1];
+  pickPhoto(data => { if (data && cur && cur.v === "cqwrite") { cur.p.photos[Number(d.n)] = data; cur.p.answers = cqTyped(cur.p.q); render(); cqRefill(cur.p.answers); } });
+};
+const cqTyped = q => (q.parts || []).map((x, i) => (($("#cqa" + (i + 1)) || {}).value || ""));
+const cqRefill = vals => vals.forEach((v, i) => { const el = $("#cqa" + (i + 1)); if (el) el.value = v; });
+ACT.cqSend = async () => {
+  const cur = stack[stack.length - 1], p = cur.p, typed = cqTyped(p.q);
+  const parts = typed.map((t, i) => ({ part: i + 1, answer: t.trim(), image: p.photos[i + 1] || "" })).filter(x => x.answer || x.image);
+  if (!parts.length) { toast(L("Write or photograph at least one part.", "অন্তত একটি অংশ লেখো বা ছবি দাও।")); return; }
+  p.sending = true; render(); cqRefill(typed);
+  const r = await api("POST", "/creative-questions/" + p.q.id + "/answers", { parts });
+  p.sending = false;
+  if (r.status === 201 && r.data) { p.result = r.data; render(); window.scrollTo(0, 0); }
+  else { render(); cqRefill(typed); toast(apiErr(r, "answer_1")); }
+};
 
 /* ---------- AI Tutor (separate chats by subject / topic) ---------- */
 const curChat = () => S.chats.find(c => c.id === S.chatId) || null;

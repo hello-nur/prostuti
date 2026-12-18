@@ -57,7 +57,7 @@ public class MainActivity extends Activity {
     private static final String SERVER = BuildConfig.SERVER_URL.replaceAll("/+$", "");
     private static final String SERVER_API = SERVER.startsWith("https://") ? SERVER + "/api/v1/" : "";
 
-    private static final int REQ_SAVE = 41, REQ_OPEN = 42, REQ_PHONE = 43, REQ_NOTIFY = 44;
+    private static final int REQ_SAVE = 41, REQ_OPEN = 42, REQ_PHONE = 43, REQ_NOTIFY = 44, REQ_IMAGE = 45;
     private String pushUrl;              // the page a tapped notification asked to open
     private WebView web;
     private WebView printView;          // kept alive while Android prints it
@@ -234,6 +234,31 @@ public class MainActivity extends Activity {
         if (url != null) js("window.__pushOpen && window.__pushOpen(" + JSONObject.quote(url) + ")");
     }
 
+    private String shrinkImage(Uri uri) throws Exception {
+        android.graphics.BitmapFactory.Options bounds = new android.graphics.BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            android.graphics.BitmapFactory.decodeStream(in, null, bounds);
+        }
+        int sample = 1;
+        while (Math.max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 1600) sample *= 2;
+        android.graphics.BitmapFactory.Options opts = new android.graphics.BitmapFactory.Options();
+        opts.inSampleSize = sample;
+        android.graphics.Bitmap bmp;
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            bmp = android.graphics.BitmapFactory.decodeStream(in, null, opts);
+        }
+        if (bmp == null) return null;
+        int longest = Math.max(bmp.getWidth(), bmp.getHeight());
+        if (longest > 1600) {
+            float k = 1600f / longest;
+            bmp = android.graphics.Bitmap.createScaledBitmap(bmp, Math.round(bmp.getWidth() * k), Math.round(bmp.getHeight() * k), true);
+        }
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 82, out);
+        return "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+    }
+
     private void js(final String code) {
         runOnUiThread(() -> {
             if (web != null) web.evaluateJavascript(code, null);
@@ -245,6 +270,21 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         final Uri uri = (resultCode == RESULT_OK && data != null) ? data.getData() : null;
+        if (requestCode == REQ_IMAGE) {
+            // A photo of a handwritten answer or a book question: shrunk to 1600 px and sent to the page as JPEG.
+            final Uri picked = uri;
+            pool.execute(() -> {
+                String data = null;
+                if (picked != null) {
+                    try {
+                        data = shrinkImage(picked);
+                    } catch (Exception ignored) {
+                    }
+                }
+                js("window.__imagePicked && window.__imagePicked(" + (data == null ? "null" : JSONObject.quote(data)) + ")");
+            });
+            return;
+        }
         if (requestCode == REQ_PHONE) {
             // The picker grants access to the one contact the student chose; the app never reads the whole address book.
             String number = null;
@@ -403,6 +443,20 @@ public class MainActivity extends Activity {
             String url = pushUrl;
             pushUrl = null;
             return url == null ? "" : url;
+        }
+
+        /** Opens the gallery or camera picker; the photo arrives at window.__imagePicked as a JPEG data URL, or null. */
+        @SuppressWarnings("deprecation")
+        @JavascriptInterface
+        public void pickImage() {
+            runOnUiThread(() -> {
+                Intent pick = new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE);
+                try {
+                    startActivityForResult(Intent.createChooser(pick, "Photo"), REQ_IMAGE);
+                } catch (ActivityNotFoundException e) {
+                    js("window.__imagePicked && window.__imagePicked(null)");
+                }
+            });
         }
 
         @SuppressWarnings("deprecation")
