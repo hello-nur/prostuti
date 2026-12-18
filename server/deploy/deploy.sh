@@ -5,6 +5,8 @@ set -Eeuo pipefail
 
 APP_DIR="${APP_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:8000/up}"
+# A deploy started over SSH (deploy from GitHub) gets no login shell, so add the usual Go folder to PATH.
+export PATH="$PATH:/usr/local/go/bin"
 SERVICES=(prostuti-web prostuti-worker)
 
 step="starting"
