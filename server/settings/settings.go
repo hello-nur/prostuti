@@ -71,8 +71,24 @@ type Settings struct {
 	// Study holds the Daily Dose, XP, streak, spaced review and mastery rules, edited on their own admin page.
 	Study Study `json:"study"`
 
+	// App is the Android app's newest and oldest allowed version, by versionCode, and where to update it.
+	App AppVersions `json:"app"`
+
 	// Public holds the pages anyone, including search engines, can read without signing in.
 	Public PublicPages `json:"public"`
+}
+
+// AppVersions tells the app when an update is out, and below MinVersion asks it to update before going on.
+type AppVersions struct {
+	LatestVersion int    `json:"latest_version"`
+	LatestName    string `json:"latest_name"`
+	MinVersion    int    `json:"min_version"`
+	UpdateURL     string `json:"update_url"`
+}
+
+// DefaultApp points at the Play Store listing and blocks no version.
+func DefaultApp() AppVersions {
+	return AppVersions{UpdateURL: "https://play.google.com/store/apps/details?id=com.prostuti.app"}
 }
 
 // PublicPages switches each public section on or off and sets the words search results show for its main page.
@@ -179,6 +195,7 @@ func Defaults() Settings {
 		QualitySamplePercent: 5,
 		Study:                DefaultStudy(),
 		Public:               DefaultPublic(),
+		App:                  DefaultApp(),
 	}
 }
 

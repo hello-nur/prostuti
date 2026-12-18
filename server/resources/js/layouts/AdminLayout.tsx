@@ -47,6 +47,7 @@ export default function AdminLayout({ title, children }: { title: string; childr
         { href: '/admin/settings', label: 'Settings', icon: 'lock', show: has('settings.edit') },
         { href: '/admin/study-settings', label: 'Study settings', icon: 'timer', show: has('settings.edit') },
         { href: '/admin/public-pages', label: 'Public pages', icon: 'book', show: has('settings.edit') },
+        { href: '/admin/app', label: 'Android app', icon: 'upload', show: has('settings.edit') },
         { href: '/admin/audit', label: 'Audit log', icon: 'check', show: has('audit.view') },
     ].filter((i): i is MenuItem => i.show);
 

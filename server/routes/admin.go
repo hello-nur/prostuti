@@ -5,6 +5,7 @@ import (
 	"go.laravel.com/routing"
 
 	"app/gate"
+	"app/handlers/adminapp"
 	"app/handlers/adminbookmarks"
 	"app/handlers/adminchapters"
 	"app/handlers/admincoverage"
@@ -202,6 +203,8 @@ func Admin(route *routing.Router) {
 	settings.Get("/study-settings", adminstudysettings.Edit).Name("study-settings.edit")
 	settings.Put("/study-settings", adminstudysettings.Update).Name("study-settings.update")
 	settings.Get("/public-pages", adminpublicpages.Edit).Name("public-pages.edit")
+	settings.Get("/app", adminapp.Edit).Name("app.edit")
+	settings.Put("/app", adminapp.Update).Name("app.update")
 	settings.Put("/public-pages", adminpublicpages.Update).Name("public-pages.update")
 	settings.Post("/sms-tests", smstests.Store).Name("sms-tests.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("sms-tests"))
 

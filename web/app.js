@@ -431,7 +431,7 @@ VIEWS.home = function () {
       : days > 0 ? '<div class="row" style="align-items:flex-end;gap:8px;margin-top:6px"><span class="big">' + N(days) + '</span><span style="padding-bottom:6px">' + L("days left", "দিন বাকি") + '</span></div><div class="k" style="margin-top:4px">' + L("Exam starts", "পরীক্ষা শুরু") + " " + esc(new Date(ed + "T10:00:00").toLocaleDateString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric" })) + "</div>"
       : '<div style="font-size:22px;font-weight:700;margin:6px 0">' + L("Exam time — you've got this!", "পরীক্ষা চলছে — তুমি পারবে!") + "</div>") + "</div>" +
     (isAdmin() ? '<button class="card row" style="width:100%;border:2px dashed var(--amber);text-align:start" data-a="go" data-v="admin"><span class="pill a">ADMIN</span><span class="grow small">' + L("Viewing as ", "দেখছ: ") + "<b>" + esc(examLabel()) + '</b></span><span class="small" style="color:var(--pri);font-weight:600">' + L("Switch ›", "বদলাও ›") + "</span></button>" : "") +
-    homeServer() + routineCard() + doseCard() +
+    updateBanner() + homeServer() + routineCard() + doseCard() +
     '<div class="card row"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="' + ringR + '" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="' + ringR + '" fill="none" stroke="var(--pri)" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + ringC + '" stroke-dashoffset="' + ringC * (1 - ringP) + '" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">' + N(Math.round(ringP * 100)) + '%</text></svg>' +
     '<div class="grow"><b>' + esc(hello) + (p.name ? ", " + esc(p.name) : "") + '!</b><div class="small mute">' + L("Today", "আজ") + " " + N(done) + "/" + N(goal) + " " + L("questions", "প্রশ্ন") + " · 🔥 " + N(streak()) + " " + L("day streak", "দিনের ধারাবাহিকতা") + "</div></div></div>" +
     '<div class="qa">' +
@@ -1768,6 +1768,7 @@ async function syncAll(manual) {
     if (packs.failed) ok = false;
     await syncTemplates(manual);
     if (S.acct) { await syncMe(); if (S.acct && !(await syncAccount())) ok = false; if (S.acct) { try { await syncDose(); await syncMastery(); await syncRoutine(); } catch (e) { ok = false; } } }
+    await sendErrors().catch(() => {});
     if (ok) S.lastSync = Date.now();
     save();
   } finally { syncing = false; }
@@ -2030,6 +2031,60 @@ document.addEventListener("click", e => { // open web links outside the app
   if (window.AndroidBridge && window.AndroidBridge.openUrl) { e.preventDefault(); window.AndroidBridge.openUrl(a.href); }
 });
 render();
+/* ---- app version and error reports: "update available", a friendly stop below the minimum version, and crashes and
+   script errors sent to the server so the team can fix them ---- */
+const APP = (() => { try { return JSON.parse((window.AndroidBridge && AndroidBridge.appInfo && AndroidBridge.appInfo()) || "{}"); } catch (e) { return {}; } })();
+function reportError(kind, message, stack, source) {
+  S.errq = S.errq || [];
+  if (S.errq.length >= 20 || S.errq.some(e => e.message === String(message).slice(0, 1000))) return;
+  S.errq.push({ kind, message: String(message || "Error").slice(0, 1000), stack: String(stack || "").slice(0, 8000), source: String(source || "").slice(0, 300), app_version: APP.code || 0, version_name: APP.name || "", device: APP.device || navigator.userAgent.slice(0, 150) });
+  save();
+}
+async function sendErrors() {
+  if (!serverUrl()) return;
+  while ((S.errq || []).length) {
+    const r = await api("POST", "/client-errors", S.errq[0]);
+    if (r.status !== 201 && r.status !== 422) return;
+    S.errq.shift(); save();
+  }
+}
+window.addEventListener("error", e => reportError("js", e.message, e.error && e.error.stack, (e.filename || "") + ":" + (e.lineno || 0)));
+window.addEventListener("unhandledrejection", e => reportError("js", (e.reason && e.reason.message) || String(e.reason), e.reason && e.reason.stack, "promise"));
+(() => {
+  const crash = window.AndroidBridge && AndroidBridge.takeCrash ? AndroidBridge.takeCrash() : "";
+  if (crash) reportError("crash", crash.split("\n")[0], crash, "android");
+})();
+async function checkVersion() {
+  if (!serverUrl() || !APP.code) return;
+  const r = await api("GET", "/version");
+  if (r.status !== 200 || !r.data) return;
+  S.ver = { latest: r.data.latest_version || 0, name: r.data.latest_name || "", min: r.data.min_version || 0, url: r.data.update_url || "" };
+  save();
+  updateGate();
+}
+const updateUrl = () => (S.ver && S.ver.url) || "https://play.google.com/store/apps/details?id=com.prostuti.app";
+function updateGate() {
+  const v = S.ver; if (!v || !APP.code) return;
+  if (v.min && APP.code < v.min && !document.getElementById("updateGate")) {
+    const d = document.createElement("div");
+    d.id = "updateGate";
+    d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
+    d.style.cssText = "position:fixed;inset:0;z-index:9999;background:var(--bg,#F6F4EE);display:flex;align-items:center;justify-content:center;padding:24px";
+    d.innerHTML = '<div class="card" style="max-width:360px;text-align:center"><div style="font-size:44px" aria-hidden="true">⬆️</div><h2>' + L("Time to update Prostuti", "প্রস্তুতি আপডেট করো") + '</h2><p class="small mute">' +
+      L("This version is too old to keep your progress in step with the website. Update for free to carry on — your saved work stays on this phone.", "এই সংস্করণটি অনেক পুরনো। বিনা খরচে আপডেট করো — তোমার কাজ এই ফোনেই থাকবে।") +
+      '</p><button class="btn block" id="updateGo">' + L("Update now", "এখনই আপডেট করো") + "</button></div>";
+    document.body.appendChild(d);
+    $("#updateGo").onclick = () => window.AndroidBridge && AndroidBridge.openUrl ? AndroidBridge.openUrl(updateUrl()) : window.open(updateUrl(), "_blank");
+  }
+}
+function updateBanner() {
+  const v = S.ver;
+  if (!v || !APP.code || !(v.latest > APP.code)) return "";
+  return '<button class="card row" style="width:100%;text-align:start" data-a="appUpdate"><span style="font-size:22px" aria-hidden="true">⬆️</span><span class="grow"><b>' + L("Update available", "নতুন আপডেট এসেছে") + (v.name ? " · " + esc(v.name) : "") + '</b><span class="small mute" style="display:block">' + L("Get the newest Prostuti from Google Play", "Google Play থেকে নতুন প্রস্তুতি নাও") + '</span></span><span class="small" style="color:var(--pri);font-weight:600">›</span></button>';
+}
+ACT.appUpdate = () => window.AndroidBridge && AndroidBridge.openUrl ? AndroidBridge.openUrl(updateUrl()) : window.open(updateUrl(), "_blank");
+updateGate();
+setTimeout(() => { checkVersion().catch(() => {}); sendErrors().catch(() => {}); }, 2500);
 setTimeout(() => syncAll(false), 1500);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - (S.lastSync || 0) > 10 * 60000) syncAll(false); });
 })();

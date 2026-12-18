@@ -123,6 +123,9 @@ func SendErrorAlerts(ctx context.Context) error {
 	if _, err := db.Table("error_events").WhereLt("created_at", now.Add(-keepErrorsFor)).Delete(ctx); err != nil {
 		return err
 	}
+	if _, err := db.Table("client_errors").WhereLt("created_at", now.Add(-keepErrorsFor)).Delete(ctx); err != nil {
+		return err
+	}
 
 	cfg, err := settings.Get(ctx)
 	if err != nil {

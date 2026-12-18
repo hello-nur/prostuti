@@ -121,7 +121,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.11 Android app on Google Play
 
-- [ ] Done
+- [x] Done
 
 **Build:** build an Android App Bundle in `.github/workflows/build-apk.yml` alongside the APK, with the same signing key from GitHub secrets; store listing text in Bangla and English in `app/play/`; a privacy policy link to `/privacy`. Use `GET /api/v1/version` (exists) to show "update available" and, when admins set a minimum version, block very old versions with a friendly update screen. Send app crashes and JavaScript errors to `POST /api/v1/client-errors` and show them in admin.
 
