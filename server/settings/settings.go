@@ -81,6 +81,38 @@ type Settings struct {
 
 	// Public holds the pages anyone, including search engines, can read without signing in.
 	Public PublicPages `json:"public"`
+
+	// Leagues sets the size of weekly leagues, how many move up and down each Saturday, and the tiers' names.
+	Leagues Leagues `json:"leagues"`
+}
+
+// Leagues are the weekly XP leagues: Size students of one group and tier, the top Promote move up, the bottom Demote move down.
+type Leagues struct {
+	Size    int    `json:"size"`
+	Promote int    `json:"promote"`
+	Demote  int    `json:"demote"`
+	Tiers   []Tier `json:"tiers"`
+}
+
+type Tier struct {
+	En string `json:"en"`
+	Bn string `json:"bn"`
+}
+
+// TierName is the tier's name in English and Bangla, or the top tier's for a tier above the list.
+func (l Leagues) TierName(tier int) Tier {
+	if len(l.Tiers) == 0 {
+		return Tier{En: "League", Bn: "লিগ"}
+	}
+
+	return l.Tiers[max(0, min(tier, len(l.Tiers)-1))]
+}
+
+// DefaultLeagues are leagues of 30 in five tiers, with 7 moving up and 5 moving down each week.
+func DefaultLeagues() Leagues {
+	return Leagues{Size: 30, Promote: 7, Demote: 5, Tiers: []Tier{
+		{"Bronze", "ব্রোঞ্জ"}, {"Silver", "রুপা"}, {"Gold", "সোনা"}, {"Pearl", "মুক্তা"}, {"Diamond", "হীরা"},
+	}}
 }
 
 // AppVersions tells the app when an update is out, and below MinVersion asks it to update before going on.
@@ -203,6 +235,7 @@ func Defaults() Settings {
 		Study:                DefaultStudy(),
 		Public:               DefaultPublic(),
 		App:                  DefaultApp(),
+		Leagues:              DefaultLeagues(),
 	}
 }
 

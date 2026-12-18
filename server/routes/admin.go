@@ -13,6 +13,7 @@ import (
 	"app/handlers/adminexams"
 	"app/handlers/adminhelp"
 	"app/handlers/adminhome"
+	"app/handlers/adminleagues"
 	"app/handlers/adminlevels"
 	"app/handlers/adminmetricruns"
 	"app/handlers/adminmocktemplates"
@@ -209,6 +210,8 @@ func Admin(route *routing.Router) {
 	settings.Put("/settings", adminsettings.Update).Name("settings.update")
 	settings.Get("/study-settings", adminstudysettings.Edit).Name("study-settings.edit")
 	settings.Put("/study-settings", adminstudysettings.Update).Name("study-settings.update")
+	settings.Get("/leagues", adminleagues.Edit).Name("leagues.edit")
+	settings.Put("/leagues", adminleagues.Update).Name("leagues.update")
 	settings.Get("/public-pages", adminpublicpages.Edit).Name("public-pages.edit")
 	settings.Get("/app", adminapp.Edit).Name("app.edit")
 	settings.Put("/app", adminapp.Update).Name("app.update")

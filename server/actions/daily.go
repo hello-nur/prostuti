@@ -45,6 +45,9 @@ func AwardXP(ctx context.Context, userID int64, kind, ref string, points int, da
 	if err != nil {
 		return fmt.Errorf("award xp: %w", err)
 	}
+	if _, err := JoinLeague(ctx, userID); err != nil {
+		return fmt.Errorf("join league: %w", err)
+	}
 
 	return nil
 }

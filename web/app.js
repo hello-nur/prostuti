@@ -313,7 +313,7 @@ function openDrawer() {
     it("★", L("Bookmarks", "বুকমার্ক"), "bookmarks") +
     it("💬", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") + "<hr>" +
     (serverUrl() ? (S.acct
-      ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("Leaderboard", "লিডারবোর্ড"), "go", "ranks") +
+      ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") +
         it("🔔", L("Notices", "নোটিশ") + (S.acct.unread ? " (" + N(S.acct.unread) + ")" : ""), "go", "notices") + it("👤", L("Account & sync", "অ্যাকাউন্ট ও সিঙ্ক"), "toAccount")
       : it("👤", L("Sign in & sync", "সাইন ইন ও সিঙ্ক"), "toAccount")) + "<hr>" : "") +
     it("🎯", L("Change exam / class", "পরীক্ষা বা শ্রেণি বদলাও"), "editProfile") +
@@ -2022,6 +2022,40 @@ VIEWS.ranks = function (p) {
   };
 };
 ACT.exRanks = d => go("ranks", { exam: d.id, t: d.t });
+
+/* ---- weekly league: about 30 students of the same group race for XP until Friday. Only the upper part of the table
+   is listed, with the student's own line, percentile and personal best; moving down is never announced. ---- */
+let leagueCache = null;
+VIEWS.league = function () {
+  const title = L("My league", "আমার লিগ");
+  if (!S.acct) return needAcct(title);
+  const d = leagueCache, me = S.acct.user ? S.acct.user.id : 0;
+  let html;
+  if (d == null) html = '<div class="empty"><span class="spin"></span></div>';
+  else if (d.error) html = '<div class="empty"><div class="art">📡</div>' + esc(d.error) + "</div>";
+  else if (!d.league) html = '<div class="empty"><div class="art">🌱</div>' + L("Leagues are for Class 6 and up. Keep practising and watch your own XP grow!", "লিগ ষষ্ঠ শ্রেণি ও তার উপরের জন্য। অনুশীলন চালিয়ে যাও, নিজের XP বাড়তে দেখো!") + "</div>";
+  else {
+    const g = d.league;
+    html = (g.last_week ? '<div class="card" style="background:var(--pri-soft)"><b>🎉 ' + L("You moved up to " + esc(g.last_week.tier_en) + "!", "তুমি " + esc(g.last_week.tier_bn) + " লিগে উঠেছ!") + "</b></div>" : "") +
+      '<div class="card"><h2 style="margin:0">' + esc(bn() ? g.tier_bn : g.tier_en) + " " + L("league", "লিগ") + '</h2><p class="small mute" style="margin:4px 0 0">' +
+      L("The top " + g.promote + " move up on Saturday. Every right answer earns XP.", "শনিবার উপরের " + N(g.promote) + " জন পরের লিগে উঠবে। প্রতিটি সঠিক উত্তরে XP।") + "</p>" +
+      '<div class="stat"><div><b>' + N(g.mine.xp) + "</b><span>" + L("XP this week", "এই সপ্তাহের XP") + "</span></div><div><b>" + L("Top ", "সেরা ") + N(g.percentile) + "%</b><span>" + L("of your league", "লিগে") + "</span></div><div><b>" + N(g.best) + "</b><span>" + L("Personal best", "নিজের সেরা") + "</span></div></div></div>" +
+      '<div class="list card" style="padding:0">' + g.rows.map(r => '<div class="li"' + (r.user_id === me ? ' style="background:var(--pri-soft)"' : "") + '><span class="num">' + N(r.rank) + '</span><span class="t"><b>' + esc(r.name) + "</b><span>" + (!g.top_tier && r.rank <= g.promote ? L("▲ moving up", "▲ উপরে উঠছে") : "") + "</span></span><b>" + N(r.xp) + " XP</b></div>").join("") + "</div>" +
+      '<button class="btn line block" data-a="go" data-v="ranks">' + L("National board", "জাতীয় বোর্ড") + "</button>" +
+      '<p class="tiny mute" style="text-align:center">' + L("Every week is a fresh start.", "প্রতি সপ্তাহ নতুন শুরু।") + "</p>";
+  }
+  return {
+    title, nav: false, html,
+    after: () => {
+      if (d != null) return;
+      api("GET", "/league").then(r => {
+        leagueCache = r.status === 200 && r.data ? r.data : { error: r.status === 409 ? L("Pick your group in your profile first.", "আগে প্রোফাইলে তোমার বিভাগ বেছে নাও।") : apiErr(r) };
+        const cur = stack[stack.length - 1]; if (cur && cur.v === "league") render();
+        setTimeout(() => { leagueCache = null; }, 0);
+      });
+    }
+  };
+};
 
 /* ---------------- boot ---------------- */
 if (window.AndroidBridge) document.documentElement.classList.add("native");

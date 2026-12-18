@@ -22,7 +22,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.1 Weekly leagues
 
-- [ ] Done
+- [x] Done
 
 **Build:** `leagues` (tier, week_start), `league_members` (league_id, user_id, xp_week, rank). Each Saturday a scheduled job closes the week, moves the top 7 of each league up a tier and the bottom 5 down, and builds new leagues of about 30 students with the same level and track. The league is the default leaderboard view; the existing weekly leaderboard (`server/actions/exams.go`, `WeeklyRanks`) stays as the "national" view. API for the app.
 

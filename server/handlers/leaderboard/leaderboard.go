@@ -14,6 +14,8 @@ import (
 
 type Filters struct {
 	District string `json:"district"`
+	// View is "league" (the default) or "national", the weekly board of the whole group.
+	View string `json:"view"`
 }
 
 func Show(r *web.Request) *web.Response {
@@ -27,6 +29,19 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	if user.LevelSlug() == actions.YoungLevel {
+		// Class 1–5 students see only their own place, never other children's names.
+		ranks = []actions.RankRow{}
+	}
+	league, err := actions.LeagueStanding(r, user)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if filters.View != "national" && league != nil {
+		filters.View = "league"
+	} else {
+		filters.View = "national"
+	}
 
 	track, err := model.Query[models.Track]().WhereEq("slug", user.TrackSlug()).First(r)
 	if err != nil {
@@ -39,6 +54,7 @@ func Show(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Leaderboard", inertia.Props{
+		"league":       league,
 		"ranks":        ranks,
 		"mine":         mine,
 		"track":        track,

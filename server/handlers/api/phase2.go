@@ -145,6 +145,9 @@ func WeeklyLeaderboard(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	if user.LevelSlug() == actions.YoungLevel {
+		ranks = []actions.RankRow{}
+	}
 
 	return web.JSON(map[string]any{"ranks": ranks, "mine": mine, "week_started": actions.WeekStart(date.Now(r))})
 }
