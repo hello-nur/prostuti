@@ -60,7 +60,13 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	routine, err := actions.Routine(r, user.TrackSlug())
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Dashboard", inertia.Props{
+		"routine":  routine,
 		"due":      len(due),
 		"streak":   streak,
 		"xp":       xp,

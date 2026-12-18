@@ -71,11 +71,13 @@ type Chapter struct {
 }
 
 type Topic struct {
-	ID        int64     `json:"id"`
-	ChapterID int64     `json:"chapter_id"`
-	Name      string    `json:"name"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID        int64  `json:"id"`
+	ChapterID int64  `json:"chapter_id"`
+	Name      string `json:"name"`
+	// Month marks a current affairs topic with the first day of the month it covers.
+	Month     *time.Time `json:"month"`
+	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
 
 	Card *ConceptCard `json:"card,omitzero" model:"has_one"`
 

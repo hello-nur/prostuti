@@ -8,6 +8,7 @@ import (
 	"app/handlers/adminbookmarks"
 	"app/handlers/adminchapters"
 	"app/handlers/admincoverage"
+	"app/handlers/admincurrentaffairs"
 	"app/handlers/adminexams"
 	"app/handlers/adminhelp"
 	"app/handlers/adminhome"
@@ -18,6 +19,7 @@ import (
 	"app/handlers/adminreports"
 	"app/handlers/adminresults"
 	"app/handlers/adminroles"
+	"app/handlers/adminroutines"
 	"app/handlers/adminsettings"
 	"app/handlers/adminstaff"
 	"app/handlers/adminstudents"
@@ -111,6 +113,8 @@ func Admin(route *routing.Router) {
 	syllabus.Post("/tracks", admintracks.Store).Name("tracks.store")
 	syllabus.Put("/tracks/{track}", admintracks.Update).Name("tracks.update")
 	syllabus.Put("/tracks/{track}/placement", trackplacements.Update).Name("tracks.placement.update")
+	syllabus.Get("/current-affairs", admincurrentaffairs.Index).Name("current-affairs.index")
+	syllabus.Post("/current-affairs", admincurrentaffairs.Store).Name("current-affairs.store")
 	syllabus.Post("/subjects", adminsubjects.Store).Name("subjects.store")
 	syllabus.Put("/subjects/{subject}", adminsubjects.Update).Name("subjects.update")
 	syllabus.Post("/chapters", adminchapters.Store).Name("chapters.store")
@@ -137,6 +141,12 @@ func Admin(route *routing.Router) {
 		Destroy: adminexams.Destroy,
 	})
 	exams.Post("/exams/{exam}/merit", exammerits.Store).Name("exams.merit.store")
+	exams.Resource("routines", routing.Resource{
+		Index:   adminroutines.Index,
+		Store:   adminroutines.Store,
+		Update:  adminroutines.Update,
+		Destroy: adminroutines.Destroy,
+	})
 	exams.Post("/exams/{exam}/questions", examquestions.Store).Name("exams.questions.store")
 	exams.Put("/exams/{exam}/questions/{question}", examquestions.Update).Name("exams.questions.update")
 	exams.Delete("/exams/{exam}/questions/{question}", examquestions.Destroy).Name("exams.questions.destroy")

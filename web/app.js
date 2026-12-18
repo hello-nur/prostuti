@@ -431,7 +431,7 @@ VIEWS.home = function () {
       : days > 0 ? '<div class="row" style="align-items:flex-end;gap:8px;margin-top:6px"><span class="big">' + N(days) + '</span><span style="padding-bottom:6px">' + L("days left", "দিন বাকি") + '</span></div><div class="k" style="margin-top:4px">' + L("Exam starts", "পরীক্ষা শুরু") + " " + esc(new Date(ed + "T10:00:00").toLocaleDateString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric" })) + "</div>"
       : '<div style="font-size:22px;font-weight:700;margin:6px 0">' + L("Exam time — you've got this!", "পরীক্ষা চলছে — তুমি পারবে!") + "</div>") + "</div>" +
     (isAdmin() ? '<button class="card row" style="width:100%;border:2px dashed var(--amber);text-align:start" data-a="go" data-v="admin"><span class="pill a">ADMIN</span><span class="grow small">' + L("Viewing as ", "দেখছ: ") + "<b>" + esc(examLabel()) + '</b></span><span class="small" style="color:var(--pri);font-weight:600">' + L("Switch ›", "বদলাও ›") + "</span></button>" : "") +
-    homeServer() + doseCard() +
+    homeServer() + routineCard() + doseCard() +
     '<div class="card row"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="' + ringR + '" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="' + ringR + '" fill="none" stroke="var(--pri)" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + ringC + '" stroke-dashoffset="' + ringC * (1 - ringP) + '" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">' + N(Math.round(ringP * 100)) + '%</text></svg>' +
     '<div class="grow"><b>' + esc(hello) + (p.name ? ", " + esc(p.name) : "") + '!</b><div class="small mute">' + L("Today", "আজ") + " " + N(done) + "/" + N(goal) + " " + L("questions", "প্রশ্ন") + " · 🔥 " + N(streak()) + " " + L("day streak", "দিনের ধারাবাহিকতা") + "</div></div></div>" +
     '<div class="qa">' +
@@ -489,6 +489,18 @@ async function syncDose() {
   });
   Object.keys(S.dose).forEach(k => { if (k < bdDay(-8)) delete S.dose[k]; });
   reindex();
+}
+/* ---- exam routine: the group's next paper as a countdown, kept for offline use ---- */
+async function syncRoutine() {
+  const r = await api("GET", "/routine");
+  if (r.status === 200 && r.data) S.routine = r.data.papers || [];
+}
+function routineCard() {
+  const next = S.acct && (S.routine || []).find(p => Date.parse(p.starts_at) > Date.now());
+  if (!next) return "";
+  const left = Date.parse(next.starts_at) - Date.now(), days = Math.floor(left / 86400000), hours = Math.floor(left % 86400000 / 3600000);
+  const when = new Date(next.starts_at).toLocaleString(bn() ? "bn-BD" : "en-GB", { timeZone: "Asia/Dhaka", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  return '<div class="card row"><span style="font-size:22px;min-width:44px;text-align:center"><b>' + N(days) + '</b><span class="tiny mute" style="display:block">' + L("days", "দিন") + '</span></span><span class="grow"><span class="tiny mute">' + L("Next paper", "পরবর্তী পরীক্ষা") + "</span><b style=\"display:block\">" + esc(bn() ? next.paper_name_bn : next.paper_name_en) + '</b><span class="small mute">' + esc(when) + " · " + L(days + " days " + hours + " hours left", N(days) + " দিন " + N(hours) + " ঘণ্টা বাকি") + "</span></span></div>";
 }
 /* ---- mastery map: the server's level for each chapter, shown on the subject page when signed in ---- */
 async function syncMastery() {
@@ -1755,7 +1767,7 @@ async function syncAll(manual) {
     const packs = await syncPacks(manual);
     if (packs.failed) ok = false;
     await syncTemplates(manual);
-    if (S.acct) { await syncMe(); if (S.acct && !(await syncAccount())) ok = false; if (S.acct) { try { await syncDose(); await syncMastery(); } catch (e) { ok = false; } } }
+    if (S.acct) { await syncMe(); if (S.acct && !(await syncAccount())) ok = false; if (S.acct) { try { await syncDose(); await syncMastery(); await syncRoutine(); } catch (e) { ok = false; } } }
     if (ok) S.lastSync = Date.now();
     save();
   } finally { syncing = false; }

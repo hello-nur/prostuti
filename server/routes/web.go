@@ -18,6 +18,7 @@ import (
 	"app/handlers/bank"
 	"app/handlers/bookmarks"
 	"app/handlers/creative"
+	"app/handlers/currentaffairs"
 	"app/handlers/dashboard"
 	"app/handlers/devlogins"
 	"app/handlers/emailverifications"
@@ -119,6 +120,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/today", today.Show).Name("today.show")
 				route.Post("/today", today.Store).Name("today.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("today"))
 				route.Get("/mistakes", mistakes.Index).Name("mistakes.index")
+				route.Get("/current-affairs", currentaffairs.Index).Name("current-affairs.index")
 				route.Get("/placement", placements.Show).Name("placement.show")
 				route.Post("/placement", placements.Store).Name("placement.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("placement"))
 				route.Post("/mistakes", mistakes.Store).Name("mistakes.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("mistakes"))

@@ -61,6 +61,7 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Get("/daily", api.Daily).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-daily"))
 		route.Post("/daily/{day}/answers", api.DailyAnswers).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-daily-answers"))
 		route.Get("/mastery", api.Mastery).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-mastery"))
+		route.Get("/routine", api.Routine).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-routine"))
 		route.Post("/sync", api.Sync).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-sync"))
 	})
 }

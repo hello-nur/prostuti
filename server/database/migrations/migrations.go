@@ -31,4 +31,5 @@ var All = []db.Migration{
 	{Name: "2026_12_20_000004_create_review_items_table", Run: createReviewItemsTable},
 	{Name: "2026_12_20_000005_create_mastery_table", Run: createMasteryTable},
 	{Name: "2026_12_20_000006_add_placement_to_tracks", Run: addPlacementToTracks},
+	{Name: "2026_12_20_000007_create_exam_routines_and_current_affairs", Run: createExamRoutinesAndCurrentAffairs},
 }

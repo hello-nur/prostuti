@@ -91,7 +91,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.8 Exam routines, countdown and current affairs
 
-- [ ] Done
+- [x] Done
 
 **Build:** `exam_routines` (track_id, paper_name_en, paper_name_bn, starts_at, link): the dashboard and app show a countdown to the next paper and the full routine. Current affairs: a monthly topic under the job-exam subjects, filled by the content team, with its own 100-question practice set.
 

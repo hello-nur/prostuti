@@ -35,3 +35,17 @@ func Mastery(r *web.Request) *web.Response {
 
 	return web.JSON(map[string]any{"levels": models.LevelNames, "chapters": chapters, "subjects": subjects})
 }
+
+// Routine is the student's group's papers still to come, the next first, for the app's countdown.
+func Routine(r *web.Request) *web.Response {
+	user := models.CurrentUser(r)
+	if resp := needsProfile(user); resp != nil {
+		return resp
+	}
+	papers, err := actions.Routine(r, user.TrackSlug())
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(map[string]any{"papers": papers})
+}

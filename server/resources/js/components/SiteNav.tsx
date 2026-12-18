@@ -46,6 +46,12 @@ const groups: Group[] = [
             },
             { href: '/results', label: 'Results', hint: 'Board, BCS and job results by roll', icon: 'award' },
             { href: '/notices', label: 'Notices', hint: 'Exam dates and announcements', icon: 'megaphone' },
+            {
+                href: '/current-affairs',
+                label: 'Current affairs',
+                hint: 'Each month’s news, 100 questions a month',
+                icon: 'book',
+            },
         ],
     },
     {
