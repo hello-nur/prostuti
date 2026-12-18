@@ -110,7 +110,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.10 New question types
 
-- [ ] Done
+- [x] Done
 
 **Build:** editors in admin and renderers on the web and in the Android app for `picture` (image options), `match` (pair two lists), `fill` (type the missing word, with accepted answers), `truefalse`, `order` (put steps in order) and `listening` (audio clip plus MCQ). Audio and images are compressed and served from a CDN. All types work offline in the app and are marked on the server. Extend the `type` column values and the import template.
 

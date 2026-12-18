@@ -102,8 +102,13 @@ let SRVQ = [], TO_SRV = {}, FROM_SRV = {};
 const stemKey = (s, t) => s + "|" + String(t == null ? "" : t).replace(/\s+/g, " ").trim().toLowerCase();
 const BANK_BY_STEM = {};
 BANK.forEach(q => { BANK_BY_STEM[stemKey(q.s, q.q)] = q; });
+/* Other question types (picture, match, fill-in, true/false, order, listening) come in packs too, for apps that ask for
+   them. They live apart from the MCQ pool, which mock tests and the Daily Dose use, and have their own practice screen.
+   A type this app does not know is skipped. */
+const XTYPES = ["picture", "match", "fill", "truefalse", "order", "listening"];
+let XQ = [];
 function mergePacks() {
-  SRVQ = []; TO_SRV = {}; FROM_SRV = {};
+  SRVQ = []; TO_SRV = {}; FROM_SRV = {}; XQ = [];
   Object.keys(PACKS).forEach(sid => {
     const p = PACKS[sid], sub = SUB[sid]; if (!p || !sub) return;
     (p.ch || []).slice().sort((a, b) => a[0] - b[0]).forEach(c => { if (c[0] === sub.ch.length + 1) sub.ch.push(c[1]); });
@@ -115,6 +120,10 @@ function mergePacks() {
       const id = same ? same.id : "s" + sv;
       TO_SRV[id] = sv; FROM_SRV[sv] = id;
       if (!same) SRVQ.push({ id, s: sid, c, q, o, a, e: e || "", src: "server" });
+    });
+    (p.x || []).forEach(x => {
+      if (XTYPES.indexOf(x.t) < 0 || !(x.c >= 0 && x.c < sub.ch.length) || !Array.isArray(x.o) || !x.o.length) return;
+      XQ.push(Object.assign({ id: "x" + x.sv, s: sid }, x));
     });
   });
 }
@@ -314,7 +323,7 @@ function openDrawer() {
     it("💬", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") + "<hr>" +
     (serverUrl() ? (S.acct
       ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") + it("🎯", L("Quests & badges", "কোয়েস্ট ও ব্যাজ"), "go", "quests") + it("🤝", L("Friends & groups", "বন্ধু ও গ্রুপ"), "go", "friends") + it("🏫", L("School battle", "স্কুল প্রতিযোগিতা"), "go", "schools") + it("📝", L("Write & get marked", "লিখে মূল্যায়ন"), "go", "cqbank") + it("📷", L("Snap a question", "প্রশ্নের ছবি তোলো"), "go", "snap") + it("🧑‍🏫", L("My classes", "আমার ক্লাস"), "go", "classes") +
-        it("✉️", L("Inbox", "ইনবক্স") + (S.acct.inbox ? " (" + N(S.acct.inbox) + ")" : ""), "go", "inbox") + it("🔔", L("Notices", "নোটিশ") + (S.acct.unread ? " (" + N(S.acct.unread) + ")" : ""), "go", "notices") + it("📄", L("Circulars", "বিজ্ঞপ্তি"), "go", "circulars") + it("👤", L("Account & sync", "অ্যাকাউন্ট ও সিঙ্ক"), "toAccount")
+        it("✉️", L("Inbox", "ইনবক্স") + (S.acct.inbox ? " (" + N(S.acct.inbox) + ")" : ""), "go", "inbox") + it("🔔", L("Notices", "নোটিশ") + (S.acct.unread ? " (" + N(S.acct.unread) + ")" : ""), "go", "notices") + it("📄", L("Circulars", "বিজ্ঞপ্তি"), "go", "circulars") + it("🧩", L("More question types", "আরও ধরনের প্রশ্ন"), "go", "types") + it("👤", L("Account & sync", "অ্যাকাউন্ট ও সিঙ্ক"), "toAccount")
       : it("👤", L("Sign in & sync", "সাইন ইন ও সিঙ্ক"), "toAccount")) + "<hr>" : "") +
     it("🎯", L("Change exam / class", "পরীক্ষা বা শ্রেণি বদলাও"), "editProfile") +
     it("অ/A", bn() ? "Switch to English" : "বাংলায় দেখো", "langFlip") +
@@ -1818,7 +1827,7 @@ async function syncPacks(force) {
   if (!force && Date.now() - (S.packsAt || 0) < 6 * 3600000 && subs.every(sid => PACKS[sid])) return { changed, failed };
   for (const sid of subs) {
     const have = PACKS[sid];
-    const r = await api("GET", "/packs/" + encodeURIComponent(sid) + (have ? "?version=" + encodeURIComponent(have.v) : ""));
+    const r = await api("GET", "/packs/" + encodeURIComponent(sid) + "?types=" + XTYPES.join(",") + (have ? "&version=" + encodeURIComponent(have.v) : ""));
     if (r.status === 404) continue;
     if (r.status === 429) { limited = true; break; } // the rest wait for the next sync
     if (r.status !== 200 || !r.data) { failed++; continue; }
@@ -1826,7 +1835,8 @@ async function syncPacks(force) {
     PACKS[sid] = {
       v: r.data.version,
       ch: (r.data.chapters || []).map(c => [c.number, c.name]),
-      q: (r.data.questions || []).map(x => [x.id, x.chapter - 1, x.q, x.options, x.answer, x.explanation || ""]),
+      q: (r.data.questions || []).filter(x => !x.type || x.type === "mcq").map(x => [x.id, x.chapter - 1, x.q, x.options, x.answer, x.explanation || ""]),
+      x: (r.data.questions || []).filter(x => XTYPES.indexOf(x.type) >= 0).map(x => ({ sv: x.id, c: x.chapter - 1, t: x.type, q: x.q, o: x.options || [], a: x.answer, e: x.explanation || "", ids: x.option_ids || [], img: x.images || [], au: x.audio || "", pairs: x.pairs || [] })),
       cards: (r.data.cards || []).map(k => [k.chapter - 1, k.topic, k.body_en, k.body_bn, k.formula || ""])
     };
     changed = true;
@@ -2044,6 +2054,115 @@ ACT.inboxSave = async (d, b) => {
   const r = await api("PUT", "/me/notifications", { reminder_time: time, reminders: v("reminders") && !!time, news: v("news"), social: v("social"), classes: v("classes"), push: v("push"), email: v("email") });
   b.disabled = false;
   toast(r.status === 204 ? L("Saved ✓", "সংরক্ষিত ✓") : apiErr(r, "reminder_time"));
+};
+
+/* ---- more question types: picture, match, fill-in, true/false, order and listening, from the offline packs. Marked
+   here at once and again on the server when the answers sync. ---- */
+let xquiz = null;
+const xnorm = t => String(t || "").toLowerCase().replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/\s+/g, " ").trim().replace(/[।.,!?;:'"()\-]+$/, "");
+const XNAME = { picture: ["Picture", "ছবি"], match: ["Match", "মিলকরণ"], fill: ["Fill in", "শূন্যস্থান"], truefalse: ["True or false", "সত্য/মিথ্যা"], order: ["Put in order", "ক্রম সাজাও"], listening: ["Listening", "শোনা"] };
+VIEWS.types = function () {
+  const title = L("More question types", "আরও ধরনের প্রশ্ন");
+  if (xquiz) return xQuestion();
+  const subs = mySubs().map(sid => ({ sid, n: XQ.filter(x => x.s === sid).length })).filter(x => x.n);
+  const html = subs.length
+    ? '<p class="small mute">' + L("Pictures, matching, fill-in-the-blank, true or false, ordering and listening questions from your subjects. They work offline; pictures and sounds need the internet the first time.", "ছবি, মিলকরণ, শূন্যস্থান, সত্য/মিথ্যা, ক্রম সাজানো ও শোনার প্রশ্ন। অফলাইনে চলে; ছবি ও শব্দ প্রথমবার ইন্টারনেটে লোড হয়।") + '</p><div class="list">' +
+      subs.map(x => '<button class="li" data-a="xStart" data-s="' + esc(x.sid) + '"><span class="t"><b>' + esc(sn(x.sid)) + "</b><span>" + N(x.n) + " " + L("questions", "প্রশ্ন") + '</span></span><span class="pill">' + L("Start", "শুরু") + "</span></button>").join("") + "</div>"
+    : '<div class="empty"><div class="art">🧩</div>' + L("No questions of these kinds for your subjects yet. Sync to check for new ones.", "তোমার বিষয়ে এখনো এমন প্রশ্ন নেই। নতুন প্রশ্নের জন্য সিঙ্ক করো।") + "</div>";
+  return { title, nav: false, html };
+};
+ACT.xStart = d => {
+  const items = shuffle(XQ.filter(x => x.s === d.s)).slice(0, 15);
+  if (!items.length) return;
+  xquiz = { items, i: 0, done: {}, right: 0 };
+  xPrep(); render();
+};
+function xPrep() {
+  const x = xquiz.items[xquiz.i];
+  xquiz.ord = shuffle(x.o.map((_, k) => k));
+  if (x.o.length > 1 && xquiz.ord.every((v, k) => v === k)) xquiz.ord.push(xquiz.ord.shift());
+  xquiz.pairs = x.o.map(() => "");
+  xquiz.choices = shuffle(x.pairs || []);
+}
+function xQuestion() {
+  const x = xquiz.items[xquiz.i], res = xquiz.done[xquiz.i];
+  const name = XNAME[x.t] || ["", ""];
+  let html = '<div class="qhead"><span class="pill">' + N(xquiz.i + 1) + " / " + N(xquiz.items.length) + '</span><span class="small mute grow">' + esc(L(name[0], name[1])) + " · " + esc(SUB[x.s].ch[x.c] || "") + "</span></div>";
+  html += '<div class="qtext">' + mathHtml(x.q) + "</div>";
+  if (x.au) html += '<audio controls preload="none" src="' + esc(x.au) + '" style="width:100%;margin-bottom:10px"></audio>';
+  const tf = k => (x.t === "truefalse" ? [L("True", "সত্য"), L("False", "মিথ্যা")][k] : "");
+  if (x.t === "picture" || x.t === "truefalse" || x.t === "listening") {
+    x.o.forEach((o, k) => {
+      let cls = "";
+      if (res) { if (k === x.a) cls = "ok"; else if (k === res.choice) cls = "no"; }
+      html += '<button class="opt ' + cls + '" data-a="xPick" data-k="' + k + '" ' + (res ? "disabled" : "") + '><span class="b">' + "কখগঘ"[k] + '</span><span>' +
+        (x.img[k] ? '<img src="' + esc(x.img[k]) + '" alt="' + esc(o || L("Picture ", "ছবি ") + (k + 1)) + '" style="max-width:100%;max-height:160px;display:block;border-radius:8px">' : "") +
+        mathHtml(tf(k) || o) + "</span></button>";
+    });
+  } else if (x.t === "fill") {
+    html += '<input class="in" id="xFill" placeholder="' + esc(L("Type the missing word", "শূন্যস্থানের শব্দ লেখো")) + '" value="' + esc(res ? res.text : "") + '"' + (res ? " disabled" : "") + ">";
+    if (!res) html += '<button class="btn block" style="margin-top:8px" data-a="xCheck">' + L("Check", "যাচাই") + "</button>";
+    else html += '<p class="small">' + L("Accepted: ", "গ্রহণযোগ্য: ") + x.o.map(esc).join(", ") + "</p>";
+  } else if (x.t === "order") {
+    const ord = res ? res.ord : xquiz.ord;
+    html += ord.map((k, p) => '<div class="card row" style="padding:10px;margin:6px 0;' + (res ? "border-color:" + (k === p ? "var(--ok,#2f9e6e)" : "var(--bad,#d64545)") : "") + '"><b>' + N(p + 1) + '.</b><span class="grow">' + mathHtml(x.o[k]) + "</span>" +
+      (res ? "" : '<button class="btn line" data-a="xMove" data-p="' + p + '" data-d="-1" ' + (p ? "" : "disabled") + ' aria-label="Up">↑</button><button class="btn line" data-a="xMove" data-p="' + p + '" data-d="1" ' + (p < ord.length - 1 ? "" : "disabled") + ' aria-label="Down">↓</button>') + "</div>").join("");
+    if (!res) html += '<button class="btn block" data-a="xCheck">' + L("Check order", "ক্রম যাচাই") + "</button>";
+    else html += '<p class="small">' + L("Right order: ", "সঠিক ক্রম: ") + x.o.map((o, k) => N(k + 1) + ". " + esc(o)).join("  ") + "</p>";
+  } else if (x.t === "match") {
+    const picks = res ? res.pairs : xquiz.pairs;
+    html += x.o.map((o, k) => '<div class="card" style="padding:10px;margin:6px 0;' + (res ? "border-color:" + (xnorm(picks[k]) === xnorm(x.pairs[k]) ? "var(--ok,#2f9e6e)" : "var(--bad,#d64545)") : "") + '"><div>' + mathHtml(o) + '</div><select class="in" data-k="' + k + '" id="xm' + k + '"' + (res ? " disabled" : "") + '><option value="">' + L("Choose…", "বেছে নাও…") + "</option>" +
+      xquiz.choices.map(c => '<option' + (c === picks[k] ? " selected" : "") + ">" + esc(c) + "</option>").join("") + "</select>" +
+      (res && xnorm(picks[k]) !== xnorm(x.pairs[k]) ? '<div class="tiny" style="color:var(--ok,#2f9e6e)">→ ' + esc(x.pairs[k]) + "</div>" : "") + "</div>").join("");
+    if (!res) html += '<button class="btn block" data-a="xCheck">' + L("Check matches", "মিল যাচাই") + "</button>";
+  }
+  if (res) html += '<div class="explain"><b>' + (res.ok ? "✓ " + L("Correct!", "সঠিক!") : "✗ " + L("Not quite. Look at the right answer above.", "পুরোপুরি হয়নি। উপরে সঠিক উত্তর দেখো।")) + "</b>" + mathHtml(x.e) + "</div>";
+  const last = xquiz.i === xquiz.items.length - 1;
+  html += '<div class="footbar">' + (res ? (last ? '<button class="btn grow" data-a="xFinish">' + L("Finish", "শেষ করো") + "</button>" : '<button class="btn grow" data-a="xNext">' + L("Next", "পরবর্তী") + " ›</button>") : '<button class="btn line grow" data-a="xFinish">' + L("Stop", "থামো") + "</button>") + "</div>";
+  return { title: L("More question types", "আরও ধরনের প্রশ্ন"), nav: false, html };
+}
+function xRecord(x, ok, sent) {
+  xquiz.done[xquiz.i] = Object.assign({ ok }, sent.local);
+  if (ok) xquiz.right++;
+  const d = today(); S.stats.days[d] = (S.stats.days[d] || 0) + 1;
+  if (ok) { S.stats.right = S.stats.right || {}; S.stats.right[d] = (S.stats.right[d] || 0) + 1; }
+  if (S.acct) {
+    S.outbox.ans.push(Object.assign({ question_id: x.sv, answered_at: new Date().toISOString() }, sent.server));
+    if (S.outbox.ans.length > 3000) S.outbox.ans.splice(0, S.outbox.ans.length - 3000);
+  }
+  save(); render();
+}
+ACT.xPick = d => {
+  const x = xquiz.items[xquiz.i], k = +d.k;
+  if (xquiz.done[xquiz.i]) return;
+  xRecord(x, k === x.a, { local: { choice: k }, server: { choice: k } });
+};
+ACT.xMove = d => {
+  const p = +d.p, q = p + +d.d, o = xquiz.ord;
+  if (q < 0 || q >= o.length) return;
+  [o[p], o[q]] = [o[q], o[p]]; render();
+};
+ACT.xCheck = () => {
+  const x = xquiz.items[xquiz.i];
+  if (xquiz.done[xquiz.i]) return;
+  if (x.t === "fill") {
+    const text = (($("#xFill") || {}).value || "").trim();
+    if (!text) return toast(L("Type an answer first.", "আগে উত্তর লেখো।"));
+    xRecord(x, x.o.some(o => xnorm(o) === xnorm(text)), { local: { text }, server: { response: { text } } });
+  } else if (x.t === "order") {
+    const ord = xquiz.ord.slice();
+    xRecord(x, ord.every((k, p) => k === p), { local: { ord }, server: { response: { order: ord.map(k => x.ids[k]) } } });
+  } else if (x.t === "match") {
+    const pairs = x.o.map((_, k) => (($("#xm" + k) || {}).value || ""));
+    if (pairs.some(p => !p)) { xquiz.pairs = pairs; return toast(L("Match every item first.", "আগে সবগুলো মেলাও।")); }
+    xRecord(x, pairs.every((p, k) => xnorm(p) === xnorm(x.pairs[k])), { local: { pairs }, server: { response: { pairs } } });
+  }
+};
+ACT.xNext = () => { xquiz.i++; xPrep(); render(); };
+ACT.xFinish = () => {
+  const n = Object.keys(xquiz.done).length;
+  if (n) toast(L(N(xquiz.right) + " of " + N(n) + " right. Well done for practising!", N(n) + "টির মধ্যে " + N(xquiz.right) + "টি সঠিক। অনুশীলনের জন্য সাবাশ!"));
+  xquiz = null; render();
 };
 
 /* ---- circulars: open admission and job circulars for the student's group, kept for offline use ---- */

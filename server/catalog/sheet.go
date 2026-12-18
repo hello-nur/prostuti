@@ -2,6 +2,9 @@ package catalog
 
 import (
 	"context"
+	"math/rand/v2"
+	"net/url"
+	"reflect"
 	"slices"
 
 	"go.laravel.com/date"
@@ -10,27 +13,37 @@ import (
 	"go.laravel.com/storage"
 
 	"app/models"
+	"app/settings"
 )
 
 type SheetOption struct {
-	ID        int64  `json:"id"`
-	Text      string `json:"text"`
-	IsCorrect *bool  `json:"is_correct,omitempty"`
+	ID        int64   `json:"id"`
+	Text      string  `json:"text"`
+	Image     *string `json:"image,omitempty"`
+	IsCorrect *bool   `json:"is_correct,omitempty"`
+	// Match is the item this option pairs with, shown once the answer is revealed.
+	Match *string `json:"match,omitempty"`
 }
 
 type SheetQuestion struct {
-	ID          int64         `json:"id"`
-	Position    int           `json:"position"`
-	Stem        string        `json:"stem"`
-	Image       *string       `json:"image"`
-	Chapter     string        `json:"chapter"`
-	TopicID     *int64        `json:"topic_id"`
-	FromAI      bool          `json:"from_ai"`
-	Options     []SheetOption `json:"options"`
-	Chosen      *int64        `json:"chosen"`
-	IsCorrect   *bool         `json:"is_correct,omitempty"`
-	Explanation *string       `json:"explanation,omitempty"`
-	BookmarkID  *int64        `json:"bookmark_id"`
+	ID       int64               `json:"id"`
+	Type     models.QuestionType `json:"type"`
+	Position int                 `json:"position"`
+	Stem     string              `json:"stem"`
+	Image    *string             `json:"image"`
+	Audio    *string             `json:"audio,omitempty"`
+	// Pairs are a match question's second list, shuffled, for the student to pick from.
+	Pairs []string `json:"pairs,omitempty"`
+	// Response is what the student typed, arranged or paired.
+	Response    *models.Response `json:"response,omitempty"`
+	Chapter     string           `json:"chapter"`
+	TopicID     *int64           `json:"topic_id"`
+	FromAI      bool             `json:"from_ai"`
+	Options     []SheetOption    `json:"options"`
+	Chosen      *int64           `json:"chosen"`
+	IsCorrect   *bool            `json:"is_correct,omitempty"`
+	Explanation *string          `json:"explanation,omitempty"`
+	BookmarkID  *int64           `json:"bookmark_id"`
 	// CheckedBy names the reviewer who approved the question, when they chose to be credited.
 	CheckedBy *string `json:"checked_by,omitempty"`
 }
@@ -56,24 +69,45 @@ func Sheet(ctx context.Context, attempt *models.Attempt, answers []models.Attemp
 		return nil, err
 	}
 
+	link := MediaLinker(ctx)
 	sheet := make([]SheetQuestion, 0, len(answers))
 	for _, a := range answers {
 		q := a.Question
-		reveal := finished || (attempt.RevealsAtOnce() && a.OptionID != nil)
+		reveal := finished || (attempt.RevealsAtOnce() && a.AnsweredAt != nil)
 
 		item := SheetQuestion{
-			ID: q.ID, Position: a.Position, Stem: q.Stem, Image: ImageURL(ctx, q.ImagePath),
+			ID: q.ID, Type: q.Type, Position: a.Position, Stem: q.Stem, Image: link(q.ImagePath), Audio: link(q.AudioPath),
 			FromAI: q.Origin == models.FromAI, Chosen: a.OptionID, BookmarkID: saved[q.ID], TopicID: q.TopicID,
+		}
+		if a.Response != nil {
+			item.Response = &a.Response.V
 		}
 		if q.Chapter != nil {
 			item.Chapter = q.Chapter.Name
 		}
-		for _, o := range inOrder(q.Options, a.OptionOrder) {
-			opt := SheetOption{ID: o.ID, Text: o.Text}
+		options := inOrder(q.Options, a.OptionOrder)
+		if !reveal && q.Type == models.Order {
+			options = Shuffled(options, attempt.ID+q.ID)
+		}
+		for _, o := range options {
+			opt := SheetOption{ID: o.ID, Text: o.Text, Image: link(o.ImagePath)}
 			if reveal {
-				opt.IsCorrect = &o.IsCorrect
+				opt.IsCorrect, opt.Match = &o.IsCorrect, o.MatchText
 			}
 			item.Options = append(item.Options, opt)
+		}
+		switch q.Type {
+		case models.Fill:
+			// The options are the accepted answers.
+			if !reveal {
+				item.Options = nil
+			}
+		case models.Match:
+			for _, o := range Shuffled(q.Options, attempt.ID*7+q.ID) {
+				if o.MatchText != nil {
+					item.Pairs = append(item.Pairs, *o.MatchText)
+				}
+			}
 		}
 		if reveal {
 			item.IsCorrect = a.IsCorrect
@@ -86,6 +120,19 @@ func Sheet(ctx context.Context, attempt *models.Attempt, answers []models.Attemp
 	}
 
 	return sheet, nil
+}
+
+// Shuffled mixes items in an order fixed by seed, so a page shows the same order each time it loads, and never the
+// right order when there is more than one item.
+func Shuffled[T any](items []T, seed int64) []T {
+	out := slices.Clone(items)
+	rng := rand.New(rand.NewPCG(uint64(seed), 0x9e3779b97f4a7c15))
+	rng.Shuffle(len(out), func(i, j int) { out[i], out[j] = out[j], out[i] })
+	if len(out) > 1 && reflect.DeepEqual(out, items) {
+		out = append(out[1:], out[0])
+	}
+
+	return out
 }
 
 // SheetAnswers loads an attempt's questions in order, with what the sheet shows of each.
@@ -143,16 +190,33 @@ func Bookmarked(ctx context.Context, userID int64, questionIDs []int64) (map[int
 
 // ImageURL is the public address of a question's picture, or nil when it has none.
 func ImageURL(ctx context.Context, path *string) *string {
-	if path == nil || *path == "" {
-		return nil
+	return MediaLinker(ctx)(path)
+}
+
+// MediaLinker gives the public address of stored pictures and sound clips, through the media CDN when one is set.
+// Make one per request: it reads the settings once.
+func MediaLinker(ctx context.Context) func(path *string) *string {
+	base := ""
+	if cfg, err := settings.Get(ctx); err == nil {
+		base = cfg.MediaURL
 	}
 
-	link, err := storage.Use("public").URL(ctx, *path)
-	if err != nil {
-		return nil
-	}
+	return func(path *string) *string {
+		if path == nil || *path == "" {
+			return nil
+		}
+		link, err := storage.Use("public").URL(ctx, *path)
+		if err != nil {
+			return nil
+		}
+		if base != "" {
+			if u, err := url.Parse(link); err == nil {
+				link = base + u.Path
+			}
+		}
 
-	return &link
+		return &link
+	}
 }
 
 func byPosition(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {

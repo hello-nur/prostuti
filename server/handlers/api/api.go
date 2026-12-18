@@ -3,8 +3,10 @@ package api
 
 import (
 	"slices"
+	"strings"
 
 	"go.laravel.com/model"
+	"go.laravel.com/urls"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -159,6 +161,8 @@ type QuestionQuery struct {
 	Chapter int     `json:"chapter"`
 	Count   int     `json:"count"`
 	Exclude []int64 `json:"exclude"`
+	// Types lists the question types the app can show, comma separated; older apps send none and get MCQs only.
+	Types string `json:"types"`
 }
 
 func (f *QuestionQuery) Rules() validation.Rules {
@@ -180,6 +184,78 @@ type apiQuestion struct {
 	Difficulty  int      `json:"difficulty"`
 	CheckedBy   string   `json:"checked_by,omitempty"`
 	TopicID     *int64   `json:"topic_id,omitempty"`
+
+	// Type and the fields after it are sent only for types other than MCQ, to apps that asked for them.
+	Type      models.QuestionType `json:"type,omitempty"`
+	OptionIDs []int64             `json:"option_ids,omitempty"`
+	Images    []*string           `json:"images,omitempty"`
+	Audio     *string             `json:"audio,omitempty"`
+	Pairs     []string            `json:"pairs,omitempty"`
+}
+
+// askedTypes are the question types an app said it can show, MCQ always among them.
+func askedTypes(list string) []models.QuestionType {
+	out := []models.QuestionType{models.MCQ}
+	for _, t := range strings.Split(list, ",") {
+		t := models.QuestionType(strings.TrimSpace(t))
+		if t != models.MCQ && slices.Contains(models.AutoTypes, t) && !slices.Contains(out, t) {
+			out = append(out, t)
+		}
+	}
+
+	return out
+}
+
+// toAPI is a question as the app stores it: options in order, the right one's index, and for other types the extra
+// parts with absolute media links, so the app can show them offline once fetched.
+func toAPI(r *web.Request, link func(*string) *string, q models.Question, subject string) apiQuestion {
+	answer := -1
+	options := make([]string, len(q.Options))
+	for i, o := range q.Options {
+		options[i] = o.Text
+		if o.IsCorrect && answer < 0 && q.Type.IsChoice() {
+			answer = i
+		}
+	}
+	chapter := 0
+	if q.Chapter != nil {
+		chapter = q.Chapter.Number
+	}
+	out := apiQuestion{
+		ID: q.ID, Subject: subject, Chapter: chapter, Question: q.Stem,
+		Options: options, Answer: answer, Explanation: q.Explanation, Difficulty: q.Difficulty, TopicID: q.TopicID,
+	}
+	if q.Type == models.MCQ || q.Type == "" {
+		return out
+	}
+	out.Type = q.Type
+	abs := func(p *string) *string {
+		if u := link(p); u != nil {
+			full := absoluteURL(r, *u)
+			return &full
+		}
+		return nil
+	}
+	out.Audio = abs(q.AudioPath)
+	for _, o := range q.Options {
+		out.OptionIDs = append(out.OptionIDs, o.ID)
+		if q.Type == models.Picture {
+			out.Images = append(out.Images, abs(o.ImagePath))
+		}
+		if q.Type == models.Match && o.MatchText != nil {
+			out.Pairs = append(out.Pairs, *o.MatchText)
+		}
+	}
+
+	return out
+}
+
+func absoluteURL(r *web.Request, link string) string {
+	if strings.HasPrefix(link, "http://") || strings.HasPrefix(link, "https://") {
+		return link
+	}
+
+	return strings.TrimRight(urls.To(r, "/"), "/") + "/" + strings.TrimLeft(link, "/")
 }
 
 // Questions returns random published questions of a subject (and optionally one chapter), with answers for offline use.
@@ -200,7 +276,7 @@ func Questions(r *web.Request) *web.Response {
 	q := model.Query[models.Question]().
 		WhereEq("subject_id", subject.ID).
 		WhereEq("status", models.Published).
-		WhereEq("type", models.MCQ).
+		WhereIn("type", askedTypes(query.Types)).
 		With("chapter").
 		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 			return q.OrderBy("position")
@@ -221,20 +297,10 @@ func Questions(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	link := catalog.MediaLinker(r)
 	out := make([]apiQuestion, 0, len(questions))
 	for _, item := range questions {
-		answer := -1
-		options := make([]string, len(item.Options))
-		for i, o := range item.Options {
-			options[i] = o.Text
-			if o.IsCorrect {
-				answer = i
-			}
-		}
-		out = append(out, apiQuestion{
-			ID: item.ID, Subject: subject.Slug, Chapter: item.Chapter.Number, Question: item.Stem,
-			Options: options, Answer: answer, Explanation: item.Explanation, Difficulty: item.Difficulty,
-		})
+		out = append(out, toAPI(r, link, item, subject.Slug))
 	}
 
 	return web.JSON(map[string]any{"questions": out})

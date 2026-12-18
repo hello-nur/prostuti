@@ -59,6 +59,7 @@ import (
 	"app/handlers/qualitysamples"
 	"app/handlers/questionimages"
 	"app/handlers/questionimports"
+	"app/handlers/questionmedia"
 	"app/handlers/questionmerges"
 	"app/handlers/questionstatuses"
 	"app/handlers/questiontemplates"
@@ -93,6 +94,7 @@ func Admin(route *routing.Router) {
 	})
 	questions.Post("/questions/{question}/image", questionimages.Store).Name("questions.image.store")
 	questions.Delete("/questions/{question}/image", questionimages.Destroy).Name("questions.image.destroy")
+	questions.Post("/question-media", questionmedia.Store).Name("question-media.store").Middleware(middleware.ThrottlePerMinute(60).WithBucket("question-media"))
 
 	route.Middleware(gate.Can(permissions.QuestionsView)).Get("/coverage", admincoverage.Index).Name("coverage.index")
 

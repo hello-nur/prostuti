@@ -5,7 +5,22 @@ export interface AdminOption {
     position: number;
     text: string;
     is_correct: boolean;
+    image_path?: string | null;
+    match_text?: string | null;
 }
+
+export type QuestionKind = 'mcq' | 'cq' | 'picture' | 'match' | 'fill' | 'truefalse' | 'order' | 'listening';
+
+export const kindText: Record<QuestionKind, string> = {
+    mcq: 'MCQ (4 options)',
+    cq: 'Creative question (CQ)',
+    picture: 'Picture options',
+    match: 'Match two lists',
+    fill: 'Fill in the blank',
+    truefalse: 'True or false',
+    order: 'Put in order',
+    listening: 'Listening (sound + MCQ)',
+};
 
 export interface AdminPart {
     id: number;
@@ -26,12 +41,15 @@ export interface AdminSource {
 
 export interface AdminQuestion {
     id: number;
-    type: 'mcq' | 'cq';
+    type: QuestionKind;
     subject_id: number;
     chapter_id: number;
     topic_id: number | null;
     stem: string;
     image_url: string | null;
+    audio_url?: string | null;
+    audio_path?: string | null;
+    option_images?: (string | null)[];
     stats_flag: 'too_easy' | 'too_hard' | null;
     explanation: string | null;
     difficulty: number;

@@ -44,4 +44,5 @@ var All = []db.Migration{
 	{Name: "2026_12_21_000007_create_cq_answers_tables", Run: createCQAnswersTables},
 	{Name: "2026_12_21_000008_create_snaps_table", Run: createSnapsTable},
 	{Name: "2026_12_21_000009_create_circulars_table", Run: createCircularsTable},
+	{Name: "2026_12_21_000010_add_question_types", Run: addQuestionTypes},
 }

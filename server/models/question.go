@@ -38,7 +38,33 @@ type QuestionType string
 const (
 	MCQ QuestionType = "mcq"
 	CQ  QuestionType = "cq"
+	// Picture is an MCQ whose options are pictures.
+	Picture QuestionType = "picture"
+	// Match pairs each option with its MatchText from a shuffled second list.
+	Match QuestionType = "match"
+	// Fill is typed: the options are the accepted answers.
+	Fill QuestionType = "fill"
+	// TrueFalse has two options, True and False.
+	TrueFalse QuestionType = "truefalse"
+	// Order lists steps in their right order; students see them shuffled.
+	Order QuestionType = "order"
+	// Listening is an MCQ about a sound clip.
+	Listening QuestionType = "listening"
 )
+
+// ChoiceTypes are answered by picking one option.
+var ChoiceTypes = []QuestionType{MCQ, Picture, TrueFalse, Listening}
+
+// AutoTypes are every type the server marks by itself: all but creative questions.
+var AutoTypes = []QuestionType{MCQ, Picture, Match, Fill, TrueFalse, Order, Listening}
+
+// QuestionTypes are every type, for the editor and filters.
+var QuestionTypes = append([]QuestionType{CQ}, AutoTypes...)
+
+// IsChoice reports whether the type is answered by picking one option.
+func (t QuestionType) IsChoice() bool {
+	return slices.Contains(ChoiceTypes, t)
+}
 
 // CQPartLabels are the four parts of a creative question, worth 1, 2, 3 and 4 marks.
 var CQPartLabels = []string{"ক", "খ", "গ", "ঘ"}
@@ -66,6 +92,7 @@ type Question struct {
 	Origin        Origin         `json:"origin" db:",default"`
 	SourceNote    *string        `json:"source_note"`
 	ImagePath     *string        `json:"image_path"`
+	AudioPath     *string        `json:"audio_path"`
 	StatsFlag     *string        `json:"stats_flag"`
 	ExaminerNote  *string        `json:"examiner_note"`
 	CreatedBy     *int64         `json:"created_by"`
@@ -90,11 +117,13 @@ type Question struct {
 }
 
 type QuestionOption struct {
-	ID         int64  `json:"id"`
-	QuestionID int64  `json:"question_id"`
-	Position   int    `json:"position"`
-	Text       string `json:"text"`
-	IsCorrect  bool   `json:"is_correct"`
+	ID         int64   `json:"id"`
+	QuestionID int64   `json:"question_id"`
+	Position   int     `json:"position"`
+	Text       string  `json:"text"`
+	IsCorrect  bool    `json:"is_correct"`
+	ImagePath  *string `json:"image_path"`
+	MatchText  *string `json:"match_text"`
 }
 
 // CQPart is one part (ক খ গ ঘ) of a creative question.

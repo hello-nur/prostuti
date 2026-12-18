@@ -204,7 +204,7 @@ func DecayMastery(ctx context.Context) error {
 // attemptChapters lists the chapters an attempt's answered questions come from.
 func attemptChapters(ctx context.Context, attemptID int64) ([]int64, error) {
 	return db.Select[int64](ctx, `select distinct q.chapter_id from attempt_answers aa join questions q on q.id = aa.question_id
-		where aa.attempt_id = ? and aa.option_id is not null`, attemptID)
+		where aa.attempt_id = ? and aa.is_correct is not null`, attemptID)
 }
 
 // RefreshAttemptMastery refreshes the levels of every chapter an attempt touched.

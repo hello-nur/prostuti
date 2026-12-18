@@ -84,6 +84,8 @@ type AttemptAnswer struct {
 	AnsweredAt *time.Time `json:"answered_at"`
 	// OptionOrder is the order this student sees the options in, when the exam shuffles them.
 	OptionOrder *db.JSON[[]int64] `json:"-"`
+	// Response is a typed, arranged or paired answer, for questions not answered by picking one option.
+	Response *db.JSON[Response] `json:"response"`
 
 	Question *Question `json:"question,omitzero" model:"belongs_to"`
 }
@@ -117,4 +119,12 @@ func ViewAttempt(a *Attempt) auth.Ability[User] {
 
 		return nil
 	}
+}
+
+// Response is an answer given without picking one option: Order is the option IDs as the student arranged them, Pairs
+// the item matched with each option in its own order, and Text what they typed.
+type Response struct {
+	Order []int64  `json:"order,omitempty"`
+	Pairs []string `json:"pairs,omitempty"`
+	Text  string   `json:"text,omitempty"`
 }

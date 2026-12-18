@@ -94,6 +94,10 @@ type Settings struct {
 	// CQMarking sets how many written creative answers the AI marks for a student a day, its budget, and the rubric.
 	CQMarking CQMarking `json:"cq_marking"`
 
+	// MediaURL, when set, is the CDN address question pictures and sound clips are served from, such as
+	// https://cdn.example.com; the CDN fetches them from this site's /storage.
+	MediaURL string `json:"media_url"`
+
 	// SnapPerDay is how many photographed questions a student may have explained in 24 hours; 0 turns it off.
 	SnapPerDay int `json:"snap_per_day"`
 }
