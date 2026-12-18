@@ -1985,7 +1985,8 @@ async function syncMe() {
   S.acct.experiments = r.data.experiments || []; // A/B switches this student sees
   pushSetup();
   const want = trackSlug(), has = r.data.user && r.data.user.student && r.data.user.student.track;
-  if (want && (r.data.needs_profile || has !== want)) {
+  // A student moved to the group's new curriculum version (such as ssc-science-2028) is on the group they picked.
+  if (want && (r.data.needs_profile || (has !== want && String(has || "").indexOf(want + "-") !== 0))) {
     const u = await api("PUT", "/me", { name: P().name || r.data.user.name || "Student", track: want });
     if (u.status === 200 && u.data) { S.acct.user = u.data.user; S.acct.trackErr = ""; }
     else if (u.status === 422) S.acct.trackErr = apiErr(u, "track");

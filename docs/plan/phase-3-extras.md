@@ -56,7 +56,7 @@ Read `README.md` and the earlier phase files first.
 
 ### 3.7 Move to the 2028 curriculum
 
-- [ ] Done
+- [x] Done
 
 **Build:** add the 2028 curriculum as a parallel catalog version (task 0.4), map existing chapters and questions that still apply, and move each class to the new version in the year its students start it. Students only ever see their own version.
 

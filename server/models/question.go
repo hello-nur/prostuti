@@ -141,8 +141,10 @@ type Question struct {
 	DifficultyLogit *float64   `json:"difficulty_logit"`
 	Discrimination  *float64   `json:"discrimination"`
 	StatsAt         *time.Time `json:"stats_at"`
-	CreatedAt       time.Time  `json:"created_at"`
-	UpdatedAt       time.Time  `json:"updated_at"`
+	// CopiedFrom is the old curriculum's question this one was copied from.
+	CopiedFrom *int64    `json:"copied_from"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
 
 	Options  []QuestionOption `json:"options,omitzero" model:"has_many"`
 	Parts    []CQPart         `json:"parts,omitzero" model:"has_many"`

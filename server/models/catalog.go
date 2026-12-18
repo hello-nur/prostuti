@@ -31,9 +31,15 @@ type Track struct {
 	// Active groups are the ones students can pick; a new group stays hidden until its content target is met.
 	Active bool `json:"active" db:",default"`
 	// Adaptive Daily Doses pick questions just above each student's measured ability.
-	Adaptive  bool      `json:"adaptive" db:",default"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	Adaptive bool `json:"adaptive" db:",default"`
+	// Curriculum is the NCTB curriculum this version of the group follows.
+	Curriculum string `json:"curriculum" db:",default"`
+	// ReplacedBy is the group's version for the next curriculum; from MovesOn, students who pick this group start
+	// on it. Students already on this group stay.
+	ReplacedBy *int64     `json:"replaced_by"`
+	MovesOn    *time.Time `json:"moves_on"`
+	CreatedAt  time.Time  `json:"created_at"`
+	UpdatedAt  time.Time  `json:"updated_at"`
 
 	Level    *Level    `json:"level,omitzero" model:"belongs_to"`
 	Subjects []Subject `json:"subjects,omitzero" model:"belongs_to_many"`
@@ -125,4 +131,15 @@ type Video struct {
 	URL string `json:"url"`
 	// Embed is the address to put in a frame, for YouTube.
 	Embed string `json:"embed,omitempty"`
+}
+
+// ChapterMap records that an old curriculum chapter's questions were copied into a new curriculum's chapter.
+type ChapterMap struct {
+	ID            int64     `json:"id"`
+	FromChapterID int64     `json:"from_chapter_id"`
+	ToChapterID   int64     `json:"to_chapter_id"`
+	Copied        int       `json:"copied" db:",default"`
+	MappedBy      *int64    `json:"mapped_by"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
 }

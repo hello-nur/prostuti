@@ -42,7 +42,9 @@ export default function Edit({
     badges,
     school,
     parents,
+    picked,
 }: {
+    picked?: string;
     levels: Level[];
     openTracks: string[];
     subjects: Record<string, TrackSubject[]>;
@@ -57,7 +59,7 @@ export default function Edit({
     const user = usePage<SharedProps>().props.auth.user!;
     const form = useForm({
         name: user.name,
-        track: user.track,
+        track: picked || user.track,
         class_no: profile.class_no ? String(profile.class_no) : '',
         target_exam: profile.target_exam ?? '',
         institution: profile.institution ?? '',
@@ -75,7 +77,7 @@ export default function Edit({
 
     const levelOf = (slug: string) => levels.find((l) => l.tracks?.some((t) => t.slug === slug));
     const isOpen = (l: Level) => l.tracks?.some((t) => openTracks.includes(t.slug)) ?? false;
-    const [tab, setTab] = useState(() => (levelOf(user.track) ?? levels.find(isOpen) ?? levels[0])?.slug);
+    const [tab, setTab] = useState(() => (levelOf(picked || user.track) ?? levels.find(isOpen) ?? levels[0])?.slug);
     const shown = levels.find((l) => l.slug === tab);
     const chosenLevel = levelOf(form.data.track);
     const chosen = chosenLevel?.tracks?.find((t) => t.slug === form.data.track);

@@ -21,9 +21,19 @@ import (
 
 func Edit(r *web.Request) *web.Response {
 	levels, err := model.Query[models.Level]().
-		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] { return q.OrderBy("sort") }).
+		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] {
+			// A group's new curriculum version is not a choice of its own: students pick the group and the move day
+			// decides the version.
+			return q.WhereRaw("not exists (select 1 from tracks o where o.replaced_by = tracks.id)").OrderBy("sort")
+		}).
 		OrderBy("sort").
 		Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	// A student on a new version sees the group they picked chosen.
+	picked, err := db.Table("tracks").WhereRaw("replaced_by = (select id from tracks where slug = ?)", models.CurrentUser(r).TrackSlug()).
+		Pluck[string](r, "slug")
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -90,6 +100,7 @@ func Edit(r *web.Request) *web.Response {
 
 	return inertia.Render("Profile/Edit", inertia.Props{
 		"parents":    parents,
+		"picked":     slices.Concat(picked, []string{models.CurrentUser(r).TrackSlug()})[0],
 		"levels":     levels,
 		"openTracks": open,
 		"subjects":   subjects,
@@ -167,7 +178,16 @@ func Update(r *web.Request) *web.Response {
 
 // Save stores the user's name and their Student row, with the level of the group they picked.
 func Save(ctx context.Context, user *models.User, form UpdateProfile) error {
-	track, err := model.Query[models.Track]().With("level").WhereEq("slug", form.Track).First(ctx)
+	picked, err := model.Query[models.Track]().WhereEq("slug", form.Track).First(ctx)
+	if err != nil {
+		return err
+	}
+	// From a group's move day, new students start on its new curriculum version; students already on either stay.
+	joined, err := actions.JoinTrack(ctx, picked, user.TrackSlug())
+	if err != nil {
+		return err
+	}
+	track, err := model.Query[models.Track]().With("level").Find(ctx, joined.ID)
 	if err != nil {
 		return err
 	}

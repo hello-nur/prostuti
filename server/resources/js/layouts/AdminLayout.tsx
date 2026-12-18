@@ -33,6 +33,7 @@ export default function AdminLayout({ title, children }: { title: string; childr
             show: has('questions.import'),
         },
         { href: '/admin/syllabus', label: 'Syllabus', icon: 'book', show: has('syllabus.edit') },
+        { href: '/admin/curriculum', label: 'Curriculum versions', icon: 'calendar', show: has('syllabus.edit') },
         { href: '/admin/mock-templates', label: 'Mock templates', icon: 'timer', show: has('syllabus.edit') },
         { href: '/admin/current-affairs', label: 'Current affairs', icon: 'megaphone', show: has('syllabus.edit') },
         { href: '/admin/coverage', label: 'Coverage', icon: 'chart', show: has('questions.view') },

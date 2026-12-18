@@ -22,6 +22,7 @@ import (
 	"app/handlers/admincqanswers"
 	"app/handlers/admincqmarking"
 	"app/handlers/admincurrentaffairs"
+	"app/handlers/admincurriculum"
 	"app/handlers/adminexams"
 	"app/handlers/adminexperiments"
 	"app/handlers/adminhelp"
@@ -165,6 +166,10 @@ func Admin(route *routing.Router) {
 	syllabus.Delete("/topics/{topic}", admintopics.Destroy).Name("topics.destroy")
 	syllabus.Post("/topics/{topic}/card", conceptcards.Store).Name("topics.card.store")
 	syllabus.Delete("/topics/{topic}/card", conceptcards.Destroy).Name("topics.card.destroy")
+	syllabus.Get("/curriculum", admincurriculum.Index).Name("curriculum.index")
+	syllabus.Post("/tracks/{track}/versions", admincurriculum.Store).Name("tracks.versions.store")
+	syllabus.Put("/tracks/{track}/move", admincurriculum.Move).Name("tracks.move.update")
+	syllabus.Post("/chapter-maps", admincurriculum.Map).Name("chapter-maps.store")
 	syllabus.Post("/topics/{topic}/video", topicvideos.Store).Name("topics.video.store")
 	syllabus.Delete("/topics/{topic}/video", topicvideos.Destroy).Name("topics.video.destroy")
 	syllabus.Resource("mock-templates", routing.Resource{
