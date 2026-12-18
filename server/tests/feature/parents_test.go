@@ -114,7 +114,7 @@ func TestAnalystsExportSuccessMeasuresWithoutPersonalData(t *testing.T) {
 	}
 
 	for _, period := range []string{"weekly", "daily"} {
-		res := client.ActingAs(&analyst).Get("/admin/success/export?period=" + period).AssertOK().
+		res := client.ActingAs(&analyst).Get("/admin/success/export?period="+period).AssertOK().
 			AssertHeader("Content-Type", "text/csv; charset=utf-8")
 		body := res.Body
 		if !strings.Contains(body, "new_students") {
