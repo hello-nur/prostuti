@@ -1,0 +1,24 @@
+{
+    "name": "Prostuti · প্রস্তুতি",
+    "short_name": "Prostuti",
+    "description": "Free exam preparation for Bangladeshi students, from Class 1 to university admission and job exams.",
+    "lang": "en",
+    "start_url": "/dashboard?source=installed",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#3fbf8f",
+    "icons": [
+        { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "shortcuts": [
+        { "name": "Daily Dose", "url": "/today", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+        {
+            "name": "Practise offline",
+            "url": "/offline.html",
+            "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+        }
+    ]
+}

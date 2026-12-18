@@ -5,6 +5,22 @@ import ConceptCard from '@/components/ConceptCard';
 import SubjectArt from '@/components/SubjectArt';
 import type { Chapter, ChapterMastery, Subject, SubjectCard } from '@/types';
 
+// The subjects kept for offline practice; /offline.html reads the same list.
+const OFFLINE_KEY = 'prostuti.offline';
+
+function savedOffline(): { slug: string; name: string; name_bn: string; at: number }[] {
+    try {
+        return JSON.parse(localStorage.getItem(OFFLINE_KEY) ?? '[]') as {
+            slug: string;
+            name: string;
+            name_bn: string;
+            at: number;
+        }[];
+    } catch {
+        return [];
+    }
+}
+
 // Colours of the mastery levels, from not started to mastered.
 const levelStyle = [
     'border-line bg-card text-mute',
@@ -31,6 +47,23 @@ export default function Show({
     const [picked, setPicked] = useState<number[]>([]);
     const [count, setCount] = useState(10);
     const [busy, setBusy] = useState(false);
+    const [offline, setOffline] = useState<'idle' | 'saving' | 'saved' | 'failed'>(() =>
+        savedOffline().some((x) => x.slug === subject.slug) ? 'saved' : 'idle',
+    );
+
+    async function keepOffline() {
+        setOffline('saving');
+        try {
+            const res = await fetch(`/api/v1/packs/${subject.slug}`);
+            if (!res.ok) throw new Error(String(res.status));
+            const list = savedOffline().filter((x) => x.slug !== subject.slug);
+            list.push({ slug: subject.slug, name: subject.name_en, name_bn: subject.name_bn, at: Date.now() });
+            localStorage.setItem(OFFLINE_KEY, JSON.stringify(list));
+            setOffline('saved');
+        } catch {
+            setOffline('failed');
+        }
+    }
     const available = chapters.filter((c) => (c.questions_count ?? 0) > 0);
 
     function practise(chapterIds: number[]) {
@@ -51,7 +84,27 @@ export default function Show({
                         <p className="text-mute">{subject.name_bn}</p>
                     </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        className="btn-soft"
+                        disabled={offline === 'saving'}
+                        onClick={() => void keepOffline()}
+                        title="Keep this subject's questions on this device to practise without internet"
+                    >
+                        {offline === 'saved'
+                            ? '✓ Saved for offline · অফলাইনে আছে'
+                            : offline === 'saving'
+                              ? 'Saving…'
+                              : offline === 'failed'
+                                ? 'Could not save, try again'
+                                : '⬇ Download for offline · অফলাইনে রাখো'}
+                    </button>
+                    {offline === 'saved' && (
+                        <a href="/offline.html" className="text-sm text-pri hover:underline">
+                            Practise offline
+                        </a>
+                    )}
                     <label className="text-sm text-mute" htmlFor="count">
                         Questions
                     </label>

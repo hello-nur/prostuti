@@ -113,7 +113,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.10 Installable website
 
-- [ ] Done
+- [x] Done
 
 **Build:** a web app manifest and service worker so the website can be installed on iPhone and computers and keeps the student's downloaded subjects available offline (reusing `/api/v1/packs/{subject}`).
 

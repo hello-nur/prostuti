@@ -95,6 +95,7 @@ jobs:
           python -m playwright install --with-deps chromium
           python tests/browser/smoke.py
           python tests/browser/math.py
+          python tests/browser/offline.py
 
       - name: Logs
         if: always()

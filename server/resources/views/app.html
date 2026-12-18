@@ -4,6 +4,11 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <link rel="icon" href="/favicon.ico">
+        <link rel="manifest" href="/manifest.json">
+        <meta name="theme-color" content="#3fbf8f">
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="Prostuti">
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700|hind-siliguri:400,500,600|anek-bangla:600,700,800">
         {{viteReactRefresh}}
@@ -12,5 +17,6 @@
     </head>
     <body class="antialiased">
         {{.Body}}
+        <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));</script>
     </body>
 </html>
