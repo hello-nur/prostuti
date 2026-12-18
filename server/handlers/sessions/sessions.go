@@ -72,6 +72,9 @@ func Store(r *web.Request) *web.Response {
 		if err := rate.Hit(r, key, limit); err != nil {
 			return web.Fail(err)
 		}
+		if err := actions.AuditFailedStaffSignIn(r, login, "password"); err != nil {
+			return web.Fail(err)
+		}
 		return web.Invalid("login", "That number or email and password do not match an account.")
 	}
 	if err := rate.Clear(r, key); err != nil {

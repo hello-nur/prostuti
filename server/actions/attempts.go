@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"time"
 
 	"go.laravel.com/date"
@@ -29,6 +30,8 @@ type NewAttempt struct {
 	Count        int
 	Minutes      int
 	NegativeMark float64
+	// Template, when set, picks each subject's questions in the template's counts instead of Count across SubjectIDs.
+	Template *models.MockTemplate
 }
 
 // PublishedMCQs is the pool every practice and test draws from.
@@ -55,35 +58,37 @@ func FromBank(q *model.Builder[models.Question], board string, year int) *model.
 
 // StartAttempt picks published questions the student has not answered before when it can, and starts the clock for a mock test.
 func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*models.Attempt, error) {
-	base := PublishedMCQs()
-	switch {
-	case len(in.TopicIDs) > 0:
-		base = base.WhereIn("topic_id", in.TopicIDs)
-	case len(in.ChapterIDs) > 0:
-		base = base.WhereIn("chapter_id", in.ChapterIDs)
-	default:
-		base = base.WhereIn("subject_id", in.SubjectIDs)
-	}
-	if in.Difficulty > 0 {
-		base = base.WhereEq("difficulty", in.Difficulty)
-	}
-	base = FromBank(base, in.Board, in.Year)
-
-	answered := db.Table("attempt_answers").
-		Join("attempts", "attempts.id", "=", "attempt_answers.attempt_id").
-		WhereEq("attempts.user_id", user.ID).
-		Select("attempt_answers.question_id")
-
-	ids, err := base.WhereNotIn("id", answered).InRandomOrder().Limit(in.Count).Pluck[int64](ctx, "id")
-	if err != nil {
-		return nil, fmt.Errorf("pick new questions: %w", err)
-	}
-	if len(ids) < in.Count {
-		more, err := base.WhereNotIn("id", ids).InRandomOrder().Limit(in.Count - len(ids)).Pluck[int64](ctx, "id")
-		if err != nil {
-			return nil, fmt.Errorf("pick seen questions: %w", err)
+	var ids []int64
+	var parts []models.TemplatePart
+	if in.Template != nil {
+		parts = slices.Clone(in.Template.Distribution.V)
+		in.SubjectIDs, in.Count = nil, 0
+		for _, part := range parts {
+			picked, err := pickFresh(ctx, user, PublishedMCQs().WhereEq("subject_id", part.SubjectID), part.Count)
+			if err != nil {
+				return nil, err
+			}
+			ids = append(ids, picked...)
+			in.SubjectIDs = append(in.SubjectIDs, part.SubjectID)
+			in.Count += part.Count
 		}
-		ids = append(ids, more...)
+	} else {
+		base := PublishedMCQs()
+		switch {
+		case len(in.TopicIDs) > 0:
+			base = base.WhereIn("topic_id", in.TopicIDs)
+		case len(in.ChapterIDs) > 0:
+			base = base.WhereIn("chapter_id", in.ChapterIDs)
+		default:
+			base = base.WhereIn("subject_id", in.SubjectIDs)
+		}
+		if in.Difficulty > 0 {
+			base = base.WhereEq("difficulty", in.Difficulty)
+		}
+		var err error
+		if ids, err = pickFresh(ctx, user, FromBank(base, in.Board, in.Year), in.Count); err != nil {
+			return nil, err
+		}
 	}
 	if len(ids) == 0 {
 		return nil, ErrNoQuestions
@@ -97,7 +102,7 @@ func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*model
 		TrackID: in.TrackID,
 		Settings: db.JSON[models.AttemptSettings]{V: models.AttemptSettings{
 			SubjectIDs: in.SubjectIDs, ChapterIDs: in.ChapterIDs, TopicIDs: in.TopicIDs,
-			Count: in.Count, Difficulty: in.Difficulty, Board: in.Board, Year: in.Year,
+			Count: in.Count, Difficulty: in.Difficulty, Board: in.Board, Year: in.Year, Parts: parts,
 		}},
 		NegativeMark: in.NegativeMark,
 		StartedAt:    now,
@@ -110,7 +115,7 @@ func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*model
 		attempt.DeadlineAt = &deadline
 	}
 
-	err = db.Transaction(ctx, func(ctx context.Context) error {
+	err := db.Transaction(ctx, func(ctx context.Context) error {
 		if err := model.Create(ctx, &attempt); err != nil {
 			return err
 		}
@@ -127,6 +132,31 @@ func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*model
 	}
 
 	return &attempt, nil
+}
+
+// pickFresh picks count questions from base, those the student has not answered before first.
+func pickFresh(ctx context.Context, user *models.User, base *model.Builder[models.Question], count int) ([]int64, error) {
+	if count <= 0 {
+		return nil, nil
+	}
+	answered := db.Table("attempt_answers").
+		Join("attempts", "attempts.id", "=", "attempt_answers.attempt_id").
+		WhereEq("attempts.user_id", user.ID).
+		Select("attempt_answers.question_id")
+
+	ids, err := base.WhereNotIn("id", answered).InRandomOrder().Limit(count).Pluck[int64](ctx, "id")
+	if err != nil {
+		return nil, fmt.Errorf("pick new questions: %w", err)
+	}
+	if len(ids) < count {
+		more, err := base.WhereNotIn("id", ids).InRandomOrder().Limit(count - len(ids)).Pluck[int64](ctx, "id")
+		if err != nil {
+			return nil, fmt.Errorf("pick seen questions: %w", err)
+		}
+		ids = append(ids, more...)
+	}
+
+	return ids, nil
 }
 
 var (

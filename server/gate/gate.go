@@ -3,10 +3,14 @@ package gate
 
 import (
 	"strconv"
+	"time"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/date"
+	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/models"
 	"app/settings"
 )
@@ -112,6 +116,40 @@ func (TwoFactor) Handle(r *web.Request, next web.Next) *web.Response {
 	if cfg.StaffTwoFactor {
 		return web.RedirectRoute("two-factor.edit")
 	}
+
+	return next(r)
+}
+
+// StaffSession signs staff out once they have made no request for the minutes set in Settings, so a forgotten admin tab
+// on a shared computer does not stay open.
+type StaffSession struct{}
+
+func (StaffSession) Handle(r *web.Request, next web.Next) *web.Response {
+	user := models.CurrentUser(r)
+	if user == nil || !user.IsStaff() {
+		return next(r)
+	}
+
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	now := date.Now(r)
+	if cfg.StaffSessionMinutes > 0 {
+		seen, ok := r.Session().Value[int64](actions.StaffSeenAt)
+		if ok && now.Sub(time.Unix(seen, 0)) > time.Duration(cfg.StaffSessionMinutes)*time.Minute {
+			if err := actions.Audit(r, "staff.session_expired", "user", user.ID, map[string]any{"minutes": cfg.StaffSessionMinutes}); err != nil {
+				return web.Fail(err)
+			}
+			if err := auth.Logout(r); err != nil {
+				return web.Fail(err)
+			}
+			inertia.Flash(r, "toast", "You were signed out after a quiet spell. Sign in again.")
+
+			return web.RedirectRoute("staff.login")
+		}
+	}
+	r.Session().Put(actions.StaffSeenAt, now.Unix())
 
 	return next(r)
 }

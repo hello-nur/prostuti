@@ -47,12 +47,19 @@ type Settings struct {
 	TutorPerDay      int      `json:"tutor_per_day"`
 	AIMonthlyTokens  int      `json:"ai_monthly_tokens"`
 
-	StaffTwoFactor bool   `json:"staff_two_factor"`
-	SupportEmail   string `json:"support_email"`
-	SupportPhone   string `json:"support_phone"`
-	Notice         string `json:"notice"`
+	StaffTwoFactor bool `json:"staff_two_factor"`
+	// StaffSessionMinutes signs staff out after this many minutes without a request; 0 keeps them signed in like students.
+	StaffSessionMinutes int    `json:"staff_session_minutes"`
+	SupportEmail        string `json:"support_email"`
+	SupportPhone        string `json:"support_phone"`
+	Notice              string `json:"notice"`
 	// ResultSMSNumber is where students text "SSC DHA <roll> <year>" for a board result.
 	ResultSMSNumber string `json:"result_sms_number"`
+
+	// Curricula are the NCTB curriculum years a subject or chapter can follow.
+	Curricula []string `json:"curricula"`
+	// CoverageTarget is how many published questions each chapter should have; the coverage page colours chapters against it.
+	CoverageTarget int `json:"coverage_target"`
 
 	// AlertThreshold is how many server errors and failed jobs in five minutes send an alert; 0 turns alerts off.
 	AlertThreshold int `json:"alert_threshold"`
@@ -87,6 +94,11 @@ func Defaults() Settings {
 		TutorPerDay:      30,
 		ResultSMSNumber:  "16140",
 		AlertThreshold:   10,
+		// New installs ask every staff member for an authenticator code. Installs that saved settings before keep their choice.
+		StaffTwoFactor:      true,
+		StaffSessionMinutes: 120,
+		Curricula:           []string{"2012", "2027", "2028"},
+		CoverageTarget:      30,
 	}
 }
 
@@ -130,6 +142,7 @@ func Save(ctx context.Context, s Settings, by *models.User) error {
 	s.AndroidClientIDs = clean(s.AndroidClientIDs)
 	s.GroqModels = clean(s.GroqModels)
 	s.GeminiModels = clean(s.GeminiModels)
+	s.Curricula = clean(s.Curricula)
 
 	plain, err := json.Marshal(s)
 	if err != nil {

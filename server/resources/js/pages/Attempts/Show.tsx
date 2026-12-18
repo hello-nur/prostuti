@@ -11,6 +11,7 @@ interface ExamInfo {
     kind: 'mock' | 'live';
     ends_at: string | null;
     results_open: boolean;
+    merit_open?: boolean;
 }
 
 interface Option {
@@ -83,6 +84,22 @@ export default function Show({
 
     const shown = finished && filter === 'wrong' ? questions.filter((q) => q.is_correct !== true) : questions;
     const preparing = attempt.ai_status === 'pending';
+
+    // Exam managers see how often a student left an exam sitting's page, such as switching to another tab or app.
+    const sitting = exam !== null && !finished;
+    useEffect(() => {
+        if (!sitting) return;
+        const left = () => {
+            if (document.visibilityState === 'hidden')
+                router.post(
+                    `/tests/${attempt.id}/exits`,
+                    {},
+                    { preserveScroll: true, preserveState: true, async: true },
+                );
+        };
+        document.addEventListener('visibilitychange', left);
+        return () => document.removeEventListener('visibilitychange', left);
+    }, [sitting, attempt.id]);
 
     useEffect(() => {
         if (!preparing) return;
@@ -292,8 +309,9 @@ function Waiting({ exam }: { exam: ExamInfo }) {
         <section className="card mb-6 p-5" aria-live="polite">
             <h2 className="font-semibold">Answers submitted</h2>
             <p className="mt-1 text-sm text-mute">
-                This is a live exam, so your score, the right answers and the ranks open for everyone at the same time
-                {exam.ends_at ? `: ${dhakaTime(exam.ends_at)}` : ''}. You will find them here and on the exam page.
+                This is a live exam, so your score and the right answers open for everyone at the same time
+                {exam.ends_at ? `: ${dhakaTime(exam.ends_at)}` : ''}. Ranks follow when the merit list is published. You
+                will find them here and on the exam page.
             </p>
             <Link href={`/exams/${exam.id}`} className="btn-soft mt-4 inline-flex py-2">
                 Exam page

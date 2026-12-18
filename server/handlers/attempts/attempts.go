@@ -3,6 +3,7 @@ package attempts
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -57,12 +58,18 @@ func Create(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	templates, err := Templates(r, user)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Attempts/Create", inertia.Props{
-		"track":    track,
-		"subjects": subjects,
-		"chapters": chapters,
-		"topics":   topics,
-		"boards":   models.Boards,
+		"templates": templates,
+		"track":     track,
+		"subjects":  subjects,
+		"chapters":  chapters,
+		"topics":    topics,
+		"boards":    models.Boards,
 	})
 }
 
@@ -77,19 +84,21 @@ type NewAttempt struct {
 	Count      int     `json:"count"`
 	Minutes    int     `json:"minutes"`
 	Negative   bool    `json:"negative"`
+	// TemplateID starts a ready-made mock test with the template's subjects, counts, time and marking.
+	TemplateID int64 `json:"template_id"`
 }
 
 func (f *NewAttempt) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Mode, rule.Required, rule.In("practice", "mock")),
-		rule.Field(&f.SubjectIDs, rule.Required, rule.Max(12), rule.Each(model.Exists[models.Subject]())),
+		rule.Field(&f.Mode, rule.When(f.TemplateID == 0, rule.Required, rule.In("practice", "mock"))),
+		rule.Field(&f.SubjectIDs, rule.When(f.TemplateID == 0, rule.Required), rule.Max(12), rule.Each(model.Exists[models.Subject]())),
 		rule.Field(&f.ChapterIDs, rule.Max(60), rule.Each(model.Exists[models.Chapter]())),
 		rule.Field(&f.TopicIDs, rule.Max(60), rule.Each(model.Exists[models.Topic]())),
 		rule.Field(&f.Difficulty, rule.Between(0, 5)),
 		rule.Field(&f.Board, rule.When(f.Board != "", rule.In(models.Boards...))),
 		rule.Field(&f.Year, rule.When(f.Year != 0, rule.Between(1990, 2100))),
-		rule.Field(&f.Count, rule.Required, rule.Between(5, 100)),
-		rule.Field(&f.Minutes, rule.When(f.Mode == "mock", rule.Required, rule.Between(5, 180))),
+		rule.Field(&f.Count, rule.When(f.TemplateID == 0, rule.Required, rule.Between(5, 100))),
+		rule.Field(&f.Minutes, rule.When(f.Mode == "mock" && f.TemplateID == 0, rule.Required, rule.Between(5, 180))),
 	)
 }
 
@@ -101,6 +110,9 @@ func Store(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
 
 	attempt, err := Start(r, user, form)
+	if errors.Is(err, ErrNoTemplate) {
+		return web.Invalid("template_id", "This ready-made mock test is not available for your group.")
+	}
 	if errors.Is(err, actions.ErrNoQuestions) {
 		return web.Invalid("subject_ids", "There are no questions for this selection yet. Pick other chapters.")
 	}
@@ -111,8 +123,26 @@ func Store(r *web.Request) *web.Response {
 	return web.RedirectRoute("attempts.show", "attempt", attempt.ID)
 }
 
+// ErrNoTemplate means the mock template is switched off or not for the student's group.
+var ErrNoTemplate = errors.New("this ready-made mock test is not available")
+
+// Templates are the active mock templates for the student's group, and those for every group.
+func Templates(r *web.Request, user *models.User) ([]models.MockTemplate, error) {
+	return model.Query[models.MockTemplate]().
+		WhereEq("active", true).
+		WhereGroup(func(q *model.Builder[models.MockTemplate]) *model.Builder[models.MockTemplate] {
+			return q.WhereNull("track_id").OrWhereRelationEq("track", "slug", user.TrackSlug())
+		}).
+		OrderBy("sort").OrderBy("id").
+		Get(r)
+}
+
 // Start turns the builder form into a practice set or mock test, with the student's group's negative marking.
 func Start(r *web.Request, user *models.User, form NewAttempt) (*models.Attempt, error) {
+	if form.TemplateID != 0 {
+		return fromTemplate(r, user, form.TemplateID)
+	}
+
 	subjects, err := model.Query[models.Subject]().WhereIn("id", form.SubjectIDs).OrderBy("sort").Get(r)
 	if err != nil {
 		return nil, err
@@ -147,6 +177,23 @@ func Start(r *web.Request, user *models.User, form NewAttempt) (*models.Attempt,
 	return actions.StartAttempt(r, user, in)
 }
 
+// fromTemplate starts a mock test from a template. Later edits to the template change only tests started after them.
+func fromTemplate(r *web.Request, user *models.User, id int64) (*models.Attempt, error) {
+	templates, err := Templates(r, user)
+	if err != nil {
+		return nil, err
+	}
+	i := slices.IndexFunc(templates, func(t models.MockTemplate) bool { return t.ID == id })
+	if i < 0 {
+		return nil, ErrNoTemplate
+	}
+	t := templates[i]
+
+	return actions.StartAttempt(r, user, actions.NewAttempt{
+		Mode: models.Mock, Title: t.NameEn, TrackID: t.TrackID, Minutes: t.DurationMinutes, NegativeMark: t.NegativeMark, Template: &t,
+	})
+}
+
 func Show(r *web.Request) *web.Response {
 	attempt, err := model.FromRoute[models.Attempt](r, "attempt")
 	if err != nil {
@@ -160,6 +207,9 @@ func Show(r *web.Request) *web.Response {
 		if err := actions.Submit(r, &attempt); err != nil {
 			return web.Fail(err)
 		}
+	}
+	if err := actions.CheckDevice(&attempt, actions.DeviceID(r)); err != nil {
+		return web.RedirectRoute("exams.show", "exam", *attempt.ExamID)
 	}
 
 	answers, err := catalog.SheetAnswers(r, attempt.ID)
@@ -178,7 +228,7 @@ func Show(r *web.Request) *web.Response {
 			return web.Fail(err)
 		}
 		open := e.ResultsOpen(date.Now(r))
-		exam = &examInfo{ID: e.ID, Kind: e.Kind, EndsAt: e.EndsAt, ResultsOpen: open}
+		exam = &examInfo{ID: e.ID, Kind: e.Kind, EndsAt: e.EndsAt, ResultsOpen: open, MeritOpen: e.MeritOpen()}
 		catalog.HideScore(&attempt, open)
 	}
 
@@ -197,6 +247,7 @@ type examInfo struct {
 	Kind        models.ExamKind `json:"kind"`
 	EndsAt      *time.Time      `json:"ends_at"`
 	ResultsOpen bool            `json:"results_open"`
+	MeritOpen   bool            `json:"merit_open"`
 }
 
 func title(form NewAttempt, subjects []models.Subject) string {

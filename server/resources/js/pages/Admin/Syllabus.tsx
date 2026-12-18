@@ -27,7 +27,38 @@ type SubjectRow = Subject & { sort: number; chapters: (Chapter & { topics?: Topi
 
 const save = { preserveScroll: true, preserveState: true };
 
-export default function Syllabus({ levels, subjects }: { levels: LevelRow[]; subjects: SubjectRow[] }) {
+function CurriculumSelect({
+    value,
+    curricula,
+    onChange,
+    label,
+}: {
+    value: string;
+    curricula: string[];
+    onChange: (value: string) => void;
+    label: string;
+}) {
+    const options = curricula.includes(value) || !value ? curricula : [value, ...curricula];
+    return (
+        <select className="field w-auto" aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
+            {options.map((c) => (
+                <option key={c} value={c}>
+                    {c} curriculum
+                </option>
+            ))}
+        </select>
+    );
+}
+
+export default function Syllabus({
+    levels,
+    subjects,
+    curricula,
+}: {
+    levels: LevelRow[];
+    subjects: SubjectRow[];
+    curricula: string[] | null;
+}) {
     const [tab, setTab] = useState<'levels' | 'subjects'>('levels');
 
     return (
@@ -52,7 +83,11 @@ export default function Syllabus({ levels, subjects }: { levels: LevelRow[]; sub
                     </button>
                 ))}
             </div>
-            {tab === 'levels' ? <Levels levels={levels} subjects={subjects} /> : <Subjects subjects={subjects} />}
+            {tab === 'levels' ? (
+                <Levels levels={levels} subjects={subjects} />
+            ) : (
+                <Subjects subjects={subjects} curricula={curricula ?? []} />
+            )}
         </AdminLayout>
     );
 }
@@ -342,9 +377,16 @@ function SubjectPicker({
     );
 }
 
-function Subjects({ subjects }: { subjects: SubjectRow[] }) {
+function Subjects({ subjects, curricula }: { subjects: SubjectRow[]; curricula: string[] }) {
     const [open, setOpen] = useState<number | null>(null);
-    const add = useForm({ slug: '', name_en: '', name_bn: '', icon: '', sort: (subjects.at(-1)?.sort ?? 0) + 1 });
+    const add = useForm({
+        slug: '',
+        name_en: '',
+        name_bn: '',
+        icon: '',
+        sort: (subjects.at(-1)?.sort ?? 0) + 1,
+        curriculum: curricula[0] ?? '2012',
+    });
 
     return (
         <div className="mt-4 space-y-4">
@@ -363,12 +405,13 @@ function Subjects({ subjects }: { subjects: SubjectRow[] }) {
                                     {s.name_en} <span className="text-xs text-mute">({s.slug})</span>
                                 </span>
                                 <span className="text-xs text-mute">
-                                    {s.chapters.length} chapters · {s.questions_count ?? 0} questions
+                                    {s.chapters.length} chapters · {s.questions_count ?? 0} questions · {s.curriculum}{' '}
+                                    curriculum
                                 </span>
                             </span>
                             <span className="text-mute">{open === s.id ? '−' : '+'}</span>
                         </button>
-                        {open === s.id && <SubjectEditor subject={s} />}
+                        {open === s.id && <SubjectEditor subject={s} curricula={curricula} />}
                     </li>
                 ))}
             </ul>
@@ -406,6 +449,12 @@ function Subjects({ subjects }: { subjects: SubjectRow[] }) {
                         value={add.data.icon}
                         onChange={(e) => add.setData('icon', e.target.value)}
                     />
+                    <CurriculumSelect
+                        label="Curriculum"
+                        value={add.data.curriculum}
+                        curricula={curricula}
+                        onChange={(v) => add.setData('curriculum', v)}
+                    />
                 </div>
                 <Errors errors={add.errors} />
                 <button className="btn-pri" disabled={add.processing}>
@@ -417,12 +466,13 @@ function Subjects({ subjects }: { subjects: SubjectRow[] }) {
     );
 }
 
-function SubjectEditor({ subject }: { subject: SubjectRow }) {
+function SubjectEditor({ subject, curricula }: { subject: SubjectRow; curricula: string[] }) {
     const form = useForm({
         name_en: subject.name_en,
         name_bn: subject.name_bn,
         icon: subject.icon ?? '',
         sort: subject.sort,
+        curriculum: subject.curriculum ?? '2012',
     });
     const add = useForm({ subject_id: subject.id, name: '' });
 
@@ -461,6 +511,18 @@ function SubjectEditor({ subject }: { subject: SubjectRow }) {
                     value={form.data.sort}
                     onChange={(e) => form.setData('sort', Number(e.target.value))}
                 />
+                <CurriculumSelect
+                    label="Subject curriculum"
+                    value={form.data.curriculum}
+                    curricula={curricula}
+                    onChange={(v) => form.setData('curriculum', v)}
+                />
+                <CurriculumSelect
+                    label="Subject curriculum"
+                    value={form.data.curriculum}
+                    curricula={curricula}
+                    onChange={(v) => form.setData('curriculum', v)}
+                />
                 <button className="btn-soft py-2" disabled={!form.isDirty || form.processing}>
                     Save subject
                 </button>
@@ -469,7 +531,7 @@ function SubjectEditor({ subject }: { subject: SubjectRow }) {
 
             <div className="space-y-2">
                 {subject.chapters.map((c) => (
-                    <ChapterRow key={c.id} chapter={c} />
+                    <ChapterRow key={c.id} chapter={c} curricula={curricula} />
                 ))}
             </div>
             <form
@@ -493,8 +555,9 @@ function SubjectEditor({ subject }: { subject: SubjectRow }) {
     );
 }
 
-function ChapterRow({ chapter }: { chapter: Chapter & { topics?: Topic[] } }) {
+function ChapterRow({ chapter, curricula }: { chapter: Chapter & { topics?: Topic[] }; curricula: string[] }) {
     const [name, setName] = useState(chapter.name);
+    const [curriculum, setCurriculum] = useState(chapter.curriculum ?? '2012');
     const [open, setOpen] = useState(false);
     const add = useForm({ chapter_id: chapter.id, name: '' });
 
@@ -508,11 +571,17 @@ function ChapterRow({ chapter }: { chapter: Chapter & { topics?: Topic[] } }) {
                     onChange={(e) => setName(e.target.value)}
                     aria-label={`Chapter ${chapter.number} name`}
                 />
+                <CurriculumSelect
+                    label={`Chapter ${chapter.number} curriculum`}
+                    value={curriculum}
+                    curricula={curricula}
+                    onChange={setCurriculum}
+                />
                 <span className="w-14 shrink-0 text-right text-xs text-mute">{chapter.questions_count ?? 0} Q</span>
                 <button
                     className="btn-soft py-1.5"
-                    disabled={name === chapter.name || !name}
-                    onClick={() => router.put(`/admin/chapters/${chapter.id}`, { name }, save)}
+                    disabled={(name === chapter.name && curriculum === chapter.curriculum) || !name}
+                    onClick={() => router.put(`/admin/chapters/${chapter.id}`, { name, curriculum }, save)}
                 >
                     Save
                 </button>

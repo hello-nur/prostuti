@@ -17,6 +17,8 @@ export default function Show({
     ranks,
     mine,
     sat,
+    merit_open,
+    other_device,
 }: {
     exam: Exam;
     state: ExamState;
@@ -27,6 +29,8 @@ export default function Show({
     ranks: RankRow[] | null;
     mine: RankRow | null;
     sat: number;
+    merit_open: boolean;
+    other_device: boolean;
 }) {
     const chip = stateChip[state];
     const open = state === 'live' || state === 'open';
@@ -62,8 +66,29 @@ export default function Show({
                 )}
                 {state === 'upcoming' && exam.starts_at && <Countdown to={exam.starts_at} now={now} />}
 
+                {exam.kind === 'live' && open && !sitting && exam.entry_minutes && exam.starts_at ? (
+                    <p className="mt-2 text-sm text-warn">
+                        Begin within {exam.entry_minutes} minutes of opening, by{' '}
+                        {dhakaTime(new Date(Date.parse(exam.starts_at) + exam.entry_minutes * 60_000).toISOString())}. ·
+                        খোলার {exam.entry_minutes} মিনিটের মধ্যে শুরু করতে হবে।
+                    </p>
+                ) : null}
+
                 <div className="mt-5 flex flex-wrap items-center gap-3">
-                    {sitting ? (
+                    {other_device && sitting && !sitting.submitted_at ? (
+                        <div className="w-full rounded-xl bg-warn-soft p-4 text-sm text-warn">
+                            <p>
+                                This sitting is open on another phone or browser. Continue here and the other one stops.
+                                · পরীক্ষাটি অন্য ডিভাইসে খোলা। এখানে চালালে অন্যটি বন্ধ হবে।
+                            </p>
+                            <button
+                                className="btn-pri mt-3"
+                                onClick={() => router.post(`/exams/${exam.id}/sitting`, { take_over: true })}
+                            >
+                                Continue on this device
+                            </button>
+                        </div>
+                    ) : sitting ? (
                         <Link href={`/tests/${sitting.id}`} className="btn-pri">
                             {sitting.submitted_at ? 'Review your answers' : 'Continue your sitting'}
                         </Link>
@@ -118,8 +143,18 @@ export default function Show({
                     <RankTable ranks={ranks} mine={mine} showTime />
                 ) : (
                     <p className="card p-5 text-sm text-mute">
-                        Ranks and answers open for everyone when the exam ends
-                        {exam.ends_at ? `, at ${dhakaTime(exam.ends_at)}` : ''}.
+                        {state === 'ended' && !merit_open ? (
+                            <>
+                                Answers are open. Ranks appear when the merit list is published. · মেধাতালিকা প্রকাশের পর
+                                র‍্যাঙ্ক দেখা যাবে।
+                            </>
+                        ) : (
+                            <>
+                                Answers open when the exam ends
+                                {exam.ends_at ? `, at ${dhakaTime(exam.ends_at)}` : ''}; ranks when the merit list is
+                                published.
+                            </>
+                        )}
                     </p>
                 )}
             </section>

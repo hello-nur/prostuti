@@ -119,8 +119,10 @@ func Show(r *web.Request) *web.Response {
 		"sat":       0,
 	}
 
-	if exam.ResultsOpen(now) {
-		ranks, me, err := actions.ExamRanks(r, exam.ID, filters.District, user.ID, 50)
+	props["merit_open"] = exam.MeritOpen()
+	props["other_device"] = mine != nil && actions.CheckDevice(mine, actions.DeviceID(r)) != nil
+	if exam.ResultsOpen(now) && exam.MeritOpen() {
+		ranks, me, err := actions.Ranks(r, &exam, filters.District, user.ID, 50)
 		if err != nil {
 			return web.Fail(err)
 		}

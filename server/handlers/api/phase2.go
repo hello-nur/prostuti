@@ -76,7 +76,18 @@ func StartExam(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	attempt, err := actions.StartExam(r, user, &exam)
+	start, err := r.Validate[examStart]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	attempt, err := actions.StartExam(r, user, &exam, actions.DeviceID(r), start.TakeOver)
+	if errors.Is(err, actions.ErrOtherDevice) {
+		return web.JSON(map[string]string{"message": err.Error(), "code": "other_device"}).WithStatus(409)
+	}
+	if errors.Is(err, actions.ErrLateEntry) {
+		return web.JSON(map[string]string{"message": err.Error(), "code": "late_entry"}).WithStatus(409)
+	}
 	if errors.Is(err, actions.ErrExamClosed) || errors.Is(err, actions.ErrExamEmpty) {
 		return web.JSON(map[string]string{"message": err.Error()}).WithStatus(409)
 	}
@@ -85,6 +96,11 @@ func StartExam(r *web.Request) *web.Response {
 	}
 
 	return sheet(r, attempt, 201)
+}
+
+// examStart is the optional body of POST /exams/{exam}/start: take_over moves a one-device sitting to this phone.
+type examStart struct {
+	TakeOver bool `json:"take_over"`
 }
 
 type rankQuery struct {
@@ -102,11 +118,11 @@ func ExamLeaderboard(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if !exam.ResultsOpen(date.Now(r)) {
+	if !exam.ResultsOpen(date.Now(r)) || !exam.MeritOpen() {
 		return web.JSON(map[string]any{"open": false, "opens_at": exam.EndsAt, "ranks": []any{}, "mine": nil})
 	}
 
-	ranks, mine, err := actions.ExamRanks(r, exam.ID, query.District, user.ID, 100)
+	ranks, mine, err := actions.Ranks(r, &exam, query.District, user.ID, 100)
 	if err != nil {
 		return web.Fail(err)
 	}

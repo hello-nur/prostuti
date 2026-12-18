@@ -2,6 +2,9 @@ package models
 
 import "time"
 
+// DefaultCurriculum is the NCTB curriculum every subject and chapter followed before curricula were tagged.
+const DefaultCurriculum = "2012"
+
 type Level struct {
 	ID        int64     `json:"id"`
 	Slug      string    `json:"slug"`
@@ -30,14 +33,16 @@ type Track struct {
 }
 
 type Subject struct {
-	ID        int64     `json:"id"`
-	Slug      string    `json:"slug"`
-	NameEn    string    `json:"name_en"`
-	NameBn    string    `json:"name_bn"`
-	Icon      *string   `json:"icon"`
-	Sort      int       `json:"sort"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID     int64   `json:"id"`
+	Slug   string  `json:"slug"`
+	NameEn string  `json:"name_en"`
+	NameBn string  `json:"name_bn"`
+	Icon   *string `json:"icon"`
+	Sort   int     `json:"sort"`
+	// Curriculum is the NCTB curriculum year the subject follows, such as 2012 or 2027.
+	Curriculum string    `json:"curriculum" db:",default"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
 
 	Chapters []Chapter `json:"chapters,omitzero" model:"has_many"`
 	Tracks   []Track   `json:"tracks,omitzero" model:"belongs_to_many"`
@@ -47,12 +52,13 @@ type Subject struct {
 }
 
 type Chapter struct {
-	ID        int64     `json:"id"`
-	SubjectID int64     `json:"subject_id"`
-	Number    int       `json:"number"`
-	Name      string    `json:"name"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID         int64     `json:"id"`
+	SubjectID  int64     `json:"subject_id"`
+	Number     int       `json:"number"`
+	Name       string    `json:"name"`
+	Curriculum string    `json:"curriculum" db:",default"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
 
 	Subject *Subject `json:"subject,omitzero" model:"belongs_to"`
 	Topics  []Topic  `json:"topics,omitzero" model:"has_many"`

@@ -40,6 +40,10 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	if err := actions.CheckDevice(&attempt, actions.DeviceID(r)); err != nil {
+		inertia.Flash(r, "error", "This exam is open on another device. · পরীক্ষাটি অন্য ডিভাইসে খোলা।")
+		return web.RedirectRoute("exams.show", "exam", *attempt.ExamID)
+	}
 
 	_, err = actions.Answer(r, &attempt, question, form.OptionID)
 	switch {

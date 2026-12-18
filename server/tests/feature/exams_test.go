@@ -127,6 +127,10 @@ func TestStudentsSitALiveExamAndSeeRanksAfterItEnds(t *testing.T) {
 	client.ActingAs(&first).Get(path).AssertOK().AssertProp("state", "live").AssertProp("ranks", nil)
 
 	client.TravelTo(start.Add(61 * time.Minute))
+	// Answers open when the exam ends; ranks wait for an exam manager to publish the merit list.
+	client.ActingAs(&first).Get(path).AssertOK().AssertProp("state", "ended").AssertProp("ranks", nil).AssertProp("merit_open", false)
+	manager := client.Create(factories.WithRole(models.ExamManagerRole, models.Scope{}))
+	client.ActingAs(&manager).From("/admin/exams").Post(fmt.Sprintf("/admin/exams/%d/merit", exam.ID), nil).AssertRedirectBackWithoutErrors()
 	client.ActingAs(&first).Get(path).AssertOK().AssertProp("state", "ended").
 		AssertProp("ranks.0.user_id", first.ID).AssertProp("ranks.0.rank", 1).
 		AssertProp("ranks.1.user_id", second.ID).AssertProp("mine.correct", 5)

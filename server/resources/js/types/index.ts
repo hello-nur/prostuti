@@ -98,6 +98,8 @@ export interface Subject {
     name_en: string;
     name_bn: string;
     icon: string | null;
+    /** NCTB curriculum year, such as "2012" or "2027". */
+    curriculum?: string;
     questions_count?: number;
 }
 
@@ -106,6 +108,7 @@ export interface Chapter {
     subject_id: number;
     number: number;
     name: string;
+    curriculum?: string;
     questions_count?: number;
     topics?: Topic[];
 }
@@ -147,6 +150,11 @@ export interface Exam {
     starts_at: string | null;
     ends_at: string | null;
     status: 'draft' | 'published';
+    shuffle_questions?: boolean;
+    shuffle_options?: boolean;
+    entry_minutes?: number | null;
+    one_device?: boolean;
+    merit_published_at?: string | null;
     created_at: string;
     questions_count?: number;
     track?: Track | null;
@@ -279,4 +287,75 @@ export interface StudyCard {
     explanation: string | null;
     sources: string[] | null;
     bookmark_id: number | null;
+}
+
+export interface HelpArticle {
+    id: number;
+    slug: string;
+    category: string;
+    title_en: string;
+    title_bn: string;
+    body_en: string;
+    body_bn: string;
+    published: boolean;
+    sort: number;
+}
+
+export type TicketStatus = 'open' | 'waiting' | 'closed';
+
+export interface TicketCategory {
+    key: string;
+    en: string;
+    bn: string;
+}
+
+export interface TicketMessage {
+    id: number;
+    from_staff: boolean;
+    body: string;
+    created_at: string;
+    user?: { id: number; name: string };
+}
+
+export interface SupportTicket {
+    id: number;
+    user_id: number;
+    category: string;
+    message: string;
+    page: string | null;
+    app_version: string | null;
+    status: TicketStatus;
+    assigned_to: number | null;
+    closed_at: string | null;
+    created_at: string;
+    updated_at: string;
+    user?: { id: number; name: string; email: string | null; phone: string | null };
+    assignee?: { id: number; name: string };
+    messages?: TicketMessage[];
+}
+
+export const ticketStatusText: Record<TicketStatus, { en: string; bn: string }> = {
+    open: { en: 'Waiting for Prostuti', bn: 'প্রস্তুতির উত্তরের অপেক্ষায়' },
+    waiting: { en: 'Replied', bn: 'উত্তর দেওয়া হয়েছে' },
+    closed: { en: 'Closed', bn: 'বন্ধ' },
+};
+
+export interface TemplatePart {
+    subject_id: number;
+    count: number;
+}
+
+/** A ready-made mock test that matches a real paper's subject weights, such as the BCS preliminary. */
+export interface MockTemplate {
+    id: number;
+    slug: string | null;
+    track_id: number | null;
+    name_en: string;
+    name_bn: string;
+    duration_minutes: number;
+    negative_mark: number;
+    distribution: TemplatePart[];
+    active: boolean;
+    sort: number;
+    track?: Track;
 }

@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 import AppLayout from '@/layouts/AppLayout';
-import type { Chapter, Subject, Topic, Track } from '@/types';
+import type { Chapter, MockTemplate, Subject, Topic, Track } from '@/types';
 
 const levels = ['Any', 'Very easy', 'Easy', 'Medium', 'Hard', 'Very hard'];
 
@@ -11,13 +11,17 @@ export default function Create({
     chapters,
     topics,
     boards,
+    templates = [],
 }: {
     track: Track;
     subjects: Subject[];
     chapters: Chapter[];
     topics: Topic[];
     boards: string[];
+    templates?: MockTemplate[];
 }) {
+    const ready = useForm({ template_id: 0 });
+    const subjectName = useMemo(() => new Map(subjects.map((s) => [s.id, s.name_en])), [subjects]);
     const form = useForm({
         mode: 'mock',
         subject_ids: [] as number[],
@@ -94,6 +98,49 @@ export default function Create({
                     <p className="mt-1 text-sm text-mute">
                         Pick subjects. Open a subject to choose only some chapters; otherwise the whole subject is used.
                     </p>
+                    {templates.length > 0 && (
+                        <div className="mt-4">
+                            <p className="label">Real exam papers</p>
+                            <p className="mb-2 text-xs text-mute">
+                                Same number of questions from each subject as the real exam.
+                            </p>
+                            {ready.errors.template_id && (
+                                <p className="mb-2 text-sm text-bad">{ready.errors.template_id}</p>
+                            )}
+                            <ul className="grid gap-3 sm:grid-cols-2">
+                                {templates.map((t) => {
+                                    const n = t.distribution.reduce((m, p) => m + p.count, 0);
+                                    return (
+                                        <li key={t.id} className="card flex flex-col p-4">
+                                            <span className="font-semibold">{t.name_en}</span>
+                                            <span className="text-sm text-mute">{t.name_bn}</span>
+                                            <span className="mt-1 text-sm">
+                                                {n} questions · {t.duration_minutes} minutes ·{' '}
+                                                {t.negative_mark ? `−${t.negative_mark} per wrong` : 'no negative'}
+                                            </span>
+                                            <span className="mt-1 text-xs text-mute">
+                                                {t.distribution
+                                                    .map((p) => `${subjectName.get(p.subject_id) ?? ''} ${p.count}`)
+                                                    .join(' · ')}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                className="btn-pri mt-3 self-start"
+                                                disabled={ready.processing}
+                                                onClick={() => {
+                                                    ready.transform(() => ({ template_id: t.id }));
+                                                    ready.post('/tests');
+                                                }}
+                                            >
+                                                Start this paper
+                                            </button>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                            <p className="label mt-6">Or build your own</p>
+                        </div>
+                    )}
                     {form.errors.subject_ids && <p className="mt-3 text-sm text-bad">{form.errors.subject_ids}</p>}
                     <ul className="card mt-4 divide-y divide-line">
                         {subjects.map((s) => {

@@ -76,6 +76,9 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.ResultSMSNumber, rule.When(f.ResultSMSNumber != "", rule.Regex(`^\d{3,10}$`))),
 		rule.Field(&f.AlertThreshold, rule.Between(0, 100_000)),
 		rule.Field(&f.AlertContact, rule.Max(255)),
+		rule.Field(&f.StaffSessionMinutes, rule.Between(0, 7*24*60)),
+		rule.Field(&f.Curricula, rule.Max(10), rule.Each(rule.Regex(`^\s*[0-9A-Za-z-]{1,20}\s*$`))),
+		rule.Field(&f.CoverageTarget, rule.Between(0, 10_000)),
 		rule.Field(&f.Clear, rule.Each(rule.In(settings.Secrets...))),
 	)
 }
@@ -96,6 +99,12 @@ func Update(r *web.Request) *web.Response {
 		next = keepAI(next, old)
 	}
 	next.AlertContact = strings.TrimSpace(next.AlertContact)
+	if len(next.Curricula) == 0 {
+		next.Curricula = settings.Defaults().Curricula
+	}
+	if next.CoverageTarget == 0 {
+		next.CoverageTarget = settings.Defaults().CoverageTarget
+	}
 	if !validAlertContact(next.AlertContact) {
 		return web.Invalid("alert_contact", "Enter an email address or a Bangladeshi mobile number, such as 01712345678.")
 	}
@@ -177,33 +186,36 @@ func changes(old, next settings.Settings) map[string]any {
 // public is the settings without their secrets, as the page and the audit log see them.
 func public(s settings.Settings) map[string]any {
 	return map[string]any{
-		"google_login":        s.GoogleLogin,
-		"android_client_ids":  s.AndroidClientIDs,
-		"registration":        s.Registration,
-		"sms_verify":          s.SMSVerify,
-		"email_verify":        s.EmailVerify,
-		"phone_login":         s.PhoneLogin,
-		"sms_gateway":         s.SMSGateway,
-		"sms_url":             s.SMSURL,
-		"sms_method":          s.SMSMethod,
-		"sms_body":            s.SMSBody,
-		"sms_sender_id":       s.SMSSenderID,
-		"otp_message":         s.OTPMessage,
-		"otp_minutes":         s.OTPMinutes,
-		"otp_per_day":         s.OTPPerDay,
-		"student_ai":          s.StudentAI,
-		"groq_models":         s.GroqModels,
-		"gemini_models":       s.GeminiModels,
-		"ai_practice_per_day": s.AIPracticePerDay,
-		"tutor_per_day":       s.TutorPerDay,
-		"ai_monthly_tokens":   s.AIMonthlyTokens,
-		"staff_two_factor":    s.StaffTwoFactor,
-		"support_email":       s.SupportEmail,
-		"support_phone":       s.SupportPhone,
-		"notice":              s.Notice,
-		"result_sms_number":   s.ResultSMSNumber,
-		"alert_threshold":     s.AlertThreshold,
-		"alert_contact":       s.AlertContact,
+		"google_login":          s.GoogleLogin,
+		"android_client_ids":    s.AndroidClientIDs,
+		"registration":          s.Registration,
+		"sms_verify":            s.SMSVerify,
+		"email_verify":          s.EmailVerify,
+		"phone_login":           s.PhoneLogin,
+		"sms_gateway":           s.SMSGateway,
+		"sms_url":               s.SMSURL,
+		"sms_method":            s.SMSMethod,
+		"sms_body":              s.SMSBody,
+		"sms_sender_id":         s.SMSSenderID,
+		"otp_message":           s.OTPMessage,
+		"otp_minutes":           s.OTPMinutes,
+		"otp_per_day":           s.OTPPerDay,
+		"student_ai":            s.StudentAI,
+		"groq_models":           s.GroqModels,
+		"gemini_models":         s.GeminiModels,
+		"ai_practice_per_day":   s.AIPracticePerDay,
+		"tutor_per_day":         s.TutorPerDay,
+		"ai_monthly_tokens":     s.AIMonthlyTokens,
+		"staff_two_factor":      s.StaffTwoFactor,
+		"staff_session_minutes": s.StaffSessionMinutes,
+		"curricula":             s.Curricula,
+		"coverage_target":       s.CoverageTarget,
+		"support_email":         s.SupportEmail,
+		"support_phone":         s.SupportPhone,
+		"notice":                s.Notice,
+		"result_sms_number":     s.ResultSMSNumber,
+		"alert_threshold":       s.AlertThreshold,
+		"alert_contact":         s.AlertContact,
 	}
 }
 

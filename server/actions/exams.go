@@ -2,13 +2,17 @@ package actions
 
 import (
 	"context"
+	crand "crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
+	"math/rand/v2"
 	"time"
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
+	"go.laravel.com/web"
 
 	"app/models"
 )
@@ -16,13 +20,52 @@ import (
 var (
 	ErrExamClosed = errors.New("this exam is not open right now")
 	ErrExamEmpty  = errors.New("this exam has no questions yet")
+	ErrLateEntry  = errors.New("the time to begin this exam has passed")
+	// ErrOtherDevice means the sitting is open on another device; this one must take it over first.
+	ErrOtherDevice = errors.New("this exam is open on another device")
 )
 
+// DeviceID names the device a request comes from: the app's sign-in token, or the browser's session.
+func DeviceID(r *web.Request) string {
+	if token := r.BearerToken(); token != "" {
+		return "app:" + TokenHash(token)[:32]
+	}
+	if id, ok := r.Session().Value[string]("exam_device"); ok && id != "" {
+		return id
+	}
+	raw := make([]byte, 16)
+	_, _ = crand.Read(raw)
+	id := "web:" + hex.EncodeToString(raw)
+	r.Session().Put("exam_device", id)
+
+	return id
+}
+
+// CheckDevice refuses answers from any device but the one a one-device sitting belongs to.
+func CheckDevice(attempt *models.Attempt, device string) error {
+	if attempt.DeviceID != nil && *attempt.DeviceID != device && !attempt.IsFinished() {
+		return ErrOtherDevice
+	}
+
+	return nil
+}
+
 // StartExam gives the student their one sitting of an exam, creating it on the first visit. A sitting never runs past
-// the exam's end, so a student who starts late gets less time, as in a hall.
-func StartExam(ctx context.Context, user *models.User, exam *models.Exam) (*models.Attempt, error) {
+// the exam's end, so a student who starts late gets less time, as in a hall. On a one-device exam, coming back from
+// another device returns ErrOtherDevice with the sitting, unless takeOver moves the sitting here and ends the old one.
+func StartExam(ctx context.Context, user *models.User, exam *models.Exam, device string, takeOver bool) (*models.Attempt, error) {
 	existing, err := model.Query[models.Attempt]().WhereEq("exam_id", exam.ID).WhereEq("user_id", user.ID).First(ctx)
 	if err == nil {
+		if CheckDevice(&existing, device) == nil {
+			return &existing, nil
+		}
+		if !takeOver {
+			return &existing, ErrOtherDevice
+		}
+		if err := model.Update(ctx, &existing, db.Values{"device_id": device}); err != nil {
+			return nil, err
+		}
+
 		return &existing, nil
 	}
 	if !db.IsNotFound(err) {
@@ -33,6 +76,9 @@ func StartExam(ctx context.Context, user *models.User, exam *models.Exam) (*mode
 	if !exam.IsOpen(now) {
 		return nil, ErrExamClosed
 	}
+	if exam.EntryClosed(now) {
+		return nil, ErrLateEntry
+	}
 
 	ids, err := model.Query[models.ExamQuestion]().WhereEq("exam_id", exam.ID).OrderBy("position").Pluck[int64](ctx, "question_id")
 	if err != nil {
@@ -40,6 +86,15 @@ func StartExam(ctx context.Context, user *models.User, exam *models.Exam) (*mode
 	}
 	if len(ids) == 0 {
 		return nil, ErrExamEmpty
+	}
+	if exam.ShuffleQuestions {
+		rand.Shuffle(len(ids), func(i, j int) { ids[i], ids[j] = ids[j], ids[i] })
+	}
+	orders := map[int64][]int64{}
+	if exam.ShuffleOptions {
+		if orders, err = shuffledOptions(ctx, ids); err != nil {
+			return nil, err
+		}
 	}
 
 	deadline := now.Add(time.Duration(exam.DurationMinutes) * time.Minute)
@@ -61,6 +116,9 @@ func StartExam(ctx context.Context, user *models.User, exam *models.Exam) (*mode
 		DeadlineAt:      &deadline,
 		Total:           len(ids),
 	}
+	if exam.OneDevice {
+		attempt.DeviceID = &device
+	}
 
 	err = db.Transaction(ctx, func(ctx context.Context) error {
 		if err := model.Create(ctx, &attempt); err != nil {
@@ -69,7 +127,10 @@ func StartExam(ctx context.Context, user *models.User, exam *models.Exam) (*mode
 
 		rows := make([]db.Values, len(ids))
 		for i, id := range ids {
-			rows[i] = db.Values{"attempt_id": attempt.ID, "question_id": id, "position": i}
+			rows[i] = db.Values{"attempt_id": attempt.ID, "question_id": id, "position": i, "option_order": nil}
+			if order, ok := orders[id]; ok {
+				rows[i]["option_order"] = db.JSON[[]int64]{V: order}
+			}
 		}
 
 		return db.Table("attempt_answers").Insert(ctx, rows...)
@@ -79,6 +140,77 @@ func StartExam(ctx context.Context, user *models.User, exam *models.Exam) (*mode
 	}
 
 	return &attempt, nil
+}
+
+// shuffledOptions gives each question's option ids in a fresh random order.
+func shuffledOptions(ctx context.Context, questionIDs []int64) (map[int64][]int64, error) {
+	options, err := model.Query[models.QuestionOption]().WhereIn("question_id", questionIDs).OrderBy("position").Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	orders := map[int64][]int64{}
+	for _, o := range options {
+		orders[o.QuestionID] = append(orders[o.QuestionID], o.ID)
+	}
+	for _, order := range orders {
+		rand.Shuffle(len(order), func(i, j int) { order[i], order[j] = order[j], order[i] })
+	}
+
+	return orders, nil
+}
+
+// RecordExit counts one time the student left the exam screen during an unfinished exam sitting.
+func RecordExit(ctx context.Context, attempt *models.Attempt) error {
+	if attempt.ExamID == nil || attempt.IsFinished() {
+		return nil
+	}
+	_, err := db.Exec(ctx, "update attempts set exits = exits + 1 where id = ?", attempt.ID)
+
+	return err
+}
+
+// PublishMerit freezes the exam's ranks as they stand and shows them to students. Later changes never move them.
+func PublishMerit(ctx context.Context, exam *models.Exam, by *models.User) error {
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		if _, err := db.Table("exam_merits").WhereEq("exam_id", exam.ID).Delete(ctx); err != nil {
+			return err
+		}
+		_, err := db.Exec(ctx, `insert into exam_merits (exam_id, rank, user_id, name, district, score, correct, wrong, seconds)
+			select a.exam_id,
+				cast(rank() over (order by a.score desc, a.submitted_at - a.started_at asc) as integer),
+				a.user_id, u.name, s.district, a.score, a.correct, a.wrong,
+				cast(extract(epoch from (a.submitted_at - a.started_at)) as integer)
+			from attempts a
+			join users u on u.id = a.user_id
+			left join students s on s.user_id = a.user_id
+			where a.exam_id = ? and a.submitted_at is not null`, exam.ID)
+		if err != nil {
+			return err
+		}
+
+		return model.Update(ctx, exam, db.Values{"merit_published_at": date.Now(ctx), "merit_published_by": by.ID})
+	})
+}
+
+// MeritRanks reads a published merit list, nationwide or within one district, with the user's own line.
+// Within a district the ranks are counted again among that district's students.
+func MeritRanks(ctx context.Context, examID int64, district string, userID int64, top int) ([]RankRow, *RankRow, error) {
+	query := `with ranked as (
+		select user_id, name, district, score, correct, wrong, seconds,
+			case when ? = '' then rank
+				else cast(rank() over (order by score desc, seconds asc) as integer) end as rank
+		from exam_merits
+		where exam_id = ? and (? = '' or district = ?)
+	)
+	select rank, coalesce(user_id, 0) as user_id, name, district, score, correct, wrong, seconds from ranked
+	where rank <= ? or user_id = ? order by rank, name`
+
+	rows, err := db.Select[RankRow](ctx, query, district, examID, district, district, top, userID)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	return splitMine(rows, userID, top)
 }
 
 // SetExamQuestions replaces the exam's questions with ids, in that order.
@@ -123,6 +255,15 @@ func PickExamQuestions(ctx context.Context, exam *models.Exam, subjectIDs, chapt
 	have := db.Table("exam_questions").WhereEq("exam_id", exam.ID).Select("question_id")
 
 	return q.WhereNotIn("id", have).InRandomOrder().Limit(count).Pluck[int64](ctx, "id")
+}
+
+// Ranks reads an exam's leaderboard: the published, frozen merit list of a live exam, or a mock exam's ranks as they stand.
+func Ranks(ctx context.Context, exam *models.Exam, district string, userID int64, top int) ([]RankRow, *RankRow, error) {
+	if exam.Kind == models.LiveExam {
+		return MeritRanks(ctx, exam.ID, district, userID, top)
+	}
+
+	return ExamRanks(ctx, exam.ID, district, userID, top)
 }
 
 // RankRow is one line of a leaderboard.

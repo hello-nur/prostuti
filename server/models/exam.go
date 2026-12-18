@@ -35,9 +35,18 @@ type Exam struct {
 	StartsAt        *time.Time `json:"starts_at"`
 	EndsAt          *time.Time `json:"ends_at"`
 	Status          ExamStatus `json:"status" db:",default"`
-	CreatedBy       *int64     `json:"created_by"`
-	CreatedAt       time.Time  `json:"created_at"`
-	UpdatedAt       time.Time  `json:"updated_at"`
+	// ShuffleQuestions and ShuffleOptions give each student their own order; marking follows the option, not its place.
+	ShuffleQuestions bool `json:"shuffle_questions" db:",default"`
+	ShuffleOptions   bool `json:"shuffle_options" db:",default"`
+	// EntryMinutes is how long after the start a student may still begin a live exam; nil means until it ends.
+	EntryMinutes *int `json:"entry_minutes"`
+	// OneDevice lets a sitting answer from one device at a time; another device must take it over.
+	OneDevice        bool       `json:"one_device" db:",default"`
+	MeritPublishedAt *time.Time `json:"merit_published_at"`
+	MeritPublishedBy *int64     `json:"merit_published_by"`
+	CreatedBy        *int64     `json:"created_by"`
+	CreatedAt        time.Time  `json:"created_at"`
+	UpdatedAt        time.Time  `json:"updated_at"`
 
 	Track     *Track         `json:"track,omitzero" model:"belongs_to"`
 	Questions []ExamQuestion `json:"questions,omitzero" model:"has_many"`
@@ -64,6 +73,35 @@ func (e *Exam) IsOpen(now time.Time) bool {
 	}
 
 	return e.EndsAt == nil || now.Before(*e.EndsAt)
+}
+
+// EntryClosed reports whether it is too late to begin a live exam that limits late entry.
+func (e *Exam) EntryClosed(now time.Time) bool {
+	if e.Kind != LiveExam || e.EntryMinutes == nil || *e.EntryMinutes <= 0 || e.StartsAt == nil {
+		return false
+	}
+
+	return now.After(e.StartsAt.Add(time.Duration(*e.EntryMinutes) * time.Minute))
+}
+
+// MeritOpen reports whether students may see the exam's ranks: as they finish for mock exams, and for live exams only
+// once an exam manager has published the merit list.
+func (e *Exam) MeritOpen() bool {
+	return e.Kind != LiveExam || e.MeritPublishedAt != nil
+}
+
+// ExamMerit is one frozen line of a published merit list.
+type ExamMerit struct {
+	ID       int64   `json:"id"`
+	ExamID   int64   `json:"exam_id"`
+	Rank     int     `json:"rank"`
+	UserID   *int64  `json:"user_id"`
+	Name     string  `json:"name"`
+	District *string `json:"district"`
+	Score    float64 `json:"score"`
+	Correct  int     `json:"correct"`
+	Wrong    int     `json:"wrong"`
+	Seconds  int     `json:"seconds"`
 }
 
 // ResultsOpen reports whether answers and ranks can be shown: right away for mock exams, after the end for live ones.

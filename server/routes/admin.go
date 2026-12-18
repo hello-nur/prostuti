@@ -7,9 +7,12 @@ import (
 	"app/gate"
 	"app/handlers/adminbookmarks"
 	"app/handlers/adminchapters"
+	"app/handlers/admincoverage"
 	"app/handlers/adminexams"
+	"app/handlers/adminhelp"
 	"app/handlers/adminhome"
 	"app/handlers/adminlevels"
+	"app/handlers/adminmocktemplates"
 	"app/handlers/adminnotices"
 	"app/handlers/adminquestions"
 	"app/handlers/adminreports"
@@ -19,12 +22,14 @@ import (
 	"app/handlers/adminstaff"
 	"app/handlers/adminstudents"
 	"app/handlers/adminsubjects"
+	"app/handlers/admintickets"
 	"app/handlers/admintopics"
 	"app/handlers/admintracks"
 	"app/handlers/adminusers"
 	"app/handlers/aibatchbookmarks"
 	"app/handlers/aidrafts"
 	"app/handlers/auditlogs"
+	"app/handlers/exammerits"
 	"app/handlers/examquestions"
 	"app/handlers/questionimages"
 	"app/handlers/questionimports"
@@ -33,6 +38,7 @@ import (
 	"app/handlers/resultrolls"
 	"app/handlers/smstests"
 	"app/handlers/staffpasswords"
+	"app/handlers/ticketreplies"
 	"app/handlers/userblocks"
 	"app/handlers/userpasswords"
 	"app/handlers/userroles"
@@ -54,6 +60,8 @@ func Admin(route *routing.Router) {
 	})
 	questions.Post("/questions/{question}/image", questionimages.Store).Name("questions.image.store")
 	questions.Delete("/questions/{question}/image", questionimages.Destroy).Name("questions.image.destroy")
+
+	route.Middleware(gate.Can(permissions.QuestionsView)).Get("/coverage", admincoverage.Index).Name("coverage.index")
 
 	route.Middleware(gate.Can(permissions.QuestionsPublish)).Put("/question-statuses", questionstatuses.Update).Name("question-statuses.update")
 
@@ -87,6 +95,12 @@ func Admin(route *routing.Router) {
 	syllabus.Post("/topics", admintopics.Store).Name("topics.store")
 	syllabus.Put("/topics/{topic}", admintopics.Update).Name("topics.update")
 	syllabus.Delete("/topics/{topic}", admintopics.Destroy).Name("topics.destroy")
+	syllabus.Resource("mock-templates", routing.Resource{
+		Index:   adminmocktemplates.Index,
+		Store:   adminmocktemplates.Store,
+		Update:  adminmocktemplates.Update,
+		Destroy: adminmocktemplates.Destroy,
+	})
 
 	exams := route.Middleware(gate.Can(permissions.ExamsManage))
 	exams.Resource("exams", routing.Resource{
@@ -97,6 +111,7 @@ func Admin(route *routing.Router) {
 		Update:  adminexams.Update,
 		Destroy: adminexams.Destroy,
 	})
+	exams.Post("/exams/{exam}/merit", exammerits.Store).Name("exams.merit.store")
 	exams.Post("/exams/{exam}/questions", examquestions.Store).Name("exams.questions.store")
 	exams.Put("/exams/{exam}/questions/{question}", examquestions.Update).Name("exams.questions.update")
 	exams.Delete("/exams/{exam}/questions/{question}", examquestions.Destroy).Name("exams.questions.destroy")
@@ -148,6 +163,21 @@ func Admin(route *routing.Router) {
 	settings.Get("/settings", adminsettings.Edit).Name("settings.edit")
 	settings.Put("/settings", adminsettings.Update).Name("settings.update")
 	settings.Post("/sms-tests", smstests.Store).Name("sms-tests.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("sms-tests"))
+
+	route.Middleware(gate.Can(permissions.HelpManage)).Resource("help-articles", routing.Resource{
+		Index:   adminhelp.Index,
+		Store:   adminhelp.Store,
+		Update:  adminhelp.Update,
+		Destroy: adminhelp.Destroy,
+	})
+
+	tickets := route.Middleware(gate.Can(permissions.SupportHandle))
+	tickets.Resource("tickets", routing.Resource{
+		Index:  admintickets.Index,
+		Show:   admintickets.Show,
+		Update: admintickets.Update,
+	})
+	tickets.Post("/tickets/{ticket}/replies", ticketreplies.Store).Name("tickets.replies.store")
 
 	route.Middleware(gate.Can(permissions.AuditView)).Get("/audit", auditlogs.Index).Name("audit.index")
 }

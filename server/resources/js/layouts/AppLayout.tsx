@@ -39,6 +39,17 @@ export default function AppLayout({ title, children }: { title: string; children
                         {site.support_email && <a href={`mailto:${site.support_email}`}>{site.support_email}</a>}
                     </span>
                 )}
+                <Link href="/help" className="hover:text-ink">
+                    Help · সাহায্য
+                </Link>
+                {user && (
+                    <Link
+                        href={`/support?page=${encodeURIComponent(typeof window === 'undefined' ? '' : window.location.pathname)}`}
+                        className="font-medium text-pri hover:underline"
+                    >
+                        Report a problem · সমস্যা জানাও
+                    </Link>
+                )}
                 <Link href="/privacy" className="hover:text-ink">
                     Privacy policy
                 </Link>

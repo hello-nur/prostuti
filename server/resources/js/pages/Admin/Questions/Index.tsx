@@ -13,6 +13,11 @@ interface Filters {
     chapter_id: number;
     origin: string;
     search: string;
+    board: string;
+    year: number;
+    exam: string;
+    difficulty: number;
+    curriculum: string;
 }
 
 interface Props {
@@ -21,9 +26,11 @@ interface Props {
     subjects: Subject[];
     chapters: Chapter[];
     statuses: string[];
+    sources: { boards: string[] | null; years: number[] | null; exams: string[] | null };
+    curricula: string[] | null;
 }
 
-export default function Index({ questions, filters, subjects, chapters, statuses }: Props) {
+export default function Index({ questions, filters, subjects, chapters, statuses, sources, curricula }: Props) {
     const user = usePage<SharedProps>().props.auth.user!;
     const [selected, setSelected] = useState<number[]>([]);
     const [search, setSearch] = useState(filters.search ?? '');
@@ -126,6 +133,67 @@ export default function Index({ questions, filters, subjects, chapters, statuses
                     <option value="">All sources</option>
                     {['manual', 'ai', 'import', 'bank', 'board'].map((o) => (
                         <option key={o}>{o}</option>
+                    ))}
+                </select>
+                <select
+                    className="field"
+                    value={filters.difficulty || ''}
+                    onChange={(e) => apply({ difficulty: Number(e.target.value) })}
+                    aria-label="Difficulty"
+                >
+                    <option value="">Any difficulty</option>
+                    {[1, 2, 3, 4, 5].map((d) => (
+                        <option key={d} value={d}>
+                            Difficulty {d}
+                        </option>
+                    ))}
+                </select>
+                <select
+                    className="field"
+                    value={filters.curriculum ?? ''}
+                    onChange={(e) => apply({ curriculum: e.target.value })}
+                    aria-label="Curriculum"
+                >
+                    <option value="">Any curriculum</option>
+                    {(curricula ?? []).map((c) => (
+                        <option key={c} value={c}>
+                            Curriculum {c}
+                        </option>
+                    ))}
+                </select>
+                <select
+                    className="field"
+                    value={filters.exam ?? ''}
+                    onChange={(e) => apply({ exam: e.target.value })}
+                    aria-label="Past exam"
+                >
+                    <option value="">Any past exam</option>
+                    {(sources.exams ?? []).map((x) => (
+                        <option key={x}>{x}</option>
+                    ))}
+                </select>
+                <select
+                    className="field"
+                    value={filters.board ?? ''}
+                    onChange={(e) => apply({ board: e.target.value })}
+                    aria-label="Board"
+                >
+                    <option value="">Any board</option>
+                    {(sources.boards ?? []).map((b) => (
+                        <option key={b}>{b}</option>
+                    ))}
+                </select>
+                <select
+                    className="field"
+                    value={filters.year || ''}
+                    onChange={(e) => apply({ year: Number(e.target.value) })}
+                    aria-label="Year"
+                >
+                    <option value="">Any year</option>
+                    {(sources.years ?? []).map((y) => (
+                        <option key={y} value={y}>
+                            {y}
+                        </option>
                     ))}
                 </select>
                 <form

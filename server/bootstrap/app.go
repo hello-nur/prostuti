@@ -17,6 +17,7 @@ import (
 	"app/database/migrations"
 	"app/database/schema"
 	"app/database/seeders"
+	"app/gate"
 	"app/jobs"
 	"app/listeners"
 	"app/models"
@@ -44,6 +45,7 @@ func Options() laravel.Options {
 			m.Global.Append(middleware.HandleCORS{})
 
 			m.Web.Append(auth.Session[models.User]{})
+			m.Web.Append(gate.StaffSession{})
 
 			m.Web.Append(inertia.Middleware{
 				Share:          share,

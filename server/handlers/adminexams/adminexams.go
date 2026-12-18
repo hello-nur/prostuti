@@ -3,6 +3,7 @@ package adminexams
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"strings"
 	"time"
@@ -72,6 +73,12 @@ type Details struct {
 	NegativeMark    float64 `json:"negative_mark"`
 	StartsAt        string  `json:"starts_at"`
 	EndsAt          string  `json:"ends_at"`
+
+	ShuffleQuestions bool `json:"shuffle_questions"`
+	ShuffleOptions   bool `json:"shuffle_options"`
+	// EntryMinutes is how long after the start students may still begin; 0 lets them begin until the end.
+	EntryMinutes int  `json:"entry_minutes"`
+	OneDevice    bool `json:"one_device"`
 }
 
 func (f *Details) Rules() validation.Rules {
@@ -90,6 +97,7 @@ func (f *Details) fields() []validation.FieldRules {
 		rule.Field(&f.NegativeMark, rule.Between(0, 1)),
 		rule.Field(&f.StartsAt, rule.When(live, rule.Required), rule.When(f.StartsAt != "", rule.DateFormat(LocalTime))),
 		rule.Field(&f.EndsAt, rule.When(live, rule.Required), rule.When(f.EndsAt != "", rule.DateFormat(LocalTime))),
+		rule.Field(&f.EntryMinutes, rule.Between(0, 600)),
 	}
 }
 
@@ -101,17 +109,24 @@ func (f *Details) values() (db.Values, *web.Response) {
 	}
 
 	values := db.Values{
-		"title":            f.Title,
-		"description":      nilIfEmpty(f.Description),
-		"kind":             f.Kind,
-		"track_id":         nil,
-		"duration_minutes": f.DurationMinutes,
-		"negative_mark":    f.NegativeMark,
-		"starts_at":        starts,
-		"ends_at":          ends,
+		"title":             f.Title,
+		"description":       nilIfEmpty(f.Description),
+		"kind":              f.Kind,
+		"track_id":          nil,
+		"duration_minutes":  f.DurationMinutes,
+		"negative_mark":     f.NegativeMark,
+		"starts_at":         starts,
+		"ends_at":           ends,
+		"shuffle_questions": f.ShuffleQuestions,
+		"shuffle_options":   f.ShuffleOptions,
+		"entry_minutes":     nil,
+		"one_device":        f.OneDevice,
 	}
 	if f.TrackID != 0 {
 		values["track_id"] = f.TrackID
+	}
+	if f.EntryMinutes > 0 {
+		values["entry_minutes"] = f.EntryMinutes
 	}
 
 	return values, nil
@@ -192,6 +207,11 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	results, err := examSittings(r, exam.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	find, err := r.Query[Find]()
 	if err != nil {
 		return web.Fail(err)
@@ -215,6 +235,8 @@ func Edit(r *web.Request) *web.Response {
 		"subjects":  subjects,
 		"chapters":  chapters,
 		"sittings":  sittings[exam.ID],
+		"results":   results,
+		"ended":     exam.EndsAt != nil && !date.Now(r).Before(*exam.EndsAt),
 	})
 }
 
@@ -276,10 +298,15 @@ func Update(r *web.Request) *web.Response {
 	}
 
 	was := exam.Status
+	before := fairPlay(&exam)
 	if err := model.Update(r, &exam, values); err != nil {
 		return web.Fail(err)
 	}
-	if err := actions.Audit(r, "exam.updated", "exam", exam.ID, map[string]any{"status": map[string]any{"from": was, "to": exam.Status}}); err != nil {
+	changes := map[string]any{"status": map[string]any{"from": was, "to": exam.Status}}
+	if after := fairPlay(&exam); !maps.Equal(before, after) {
+		changes["fair_play"] = map[string]any{"from": before, "to": after}
+	}
+	if err := actions.Audit(r, "exam.updated", "exam", exam.ID, changes); err != nil {
 		return web.Fail(err)
 	}
 	if was != models.ExamPublished && exam.Status == models.ExamPublished && exam.Kind == models.LiveExam {
@@ -357,6 +384,44 @@ func (f *Details) fill(exam *models.Exam, values db.Values) {
 	exam.NegativeMark = f.NegativeMark
 	exam.StartsAt, _ = values["starts_at"].(*time.Time)
 	exam.EndsAt, _ = values["ends_at"].(*time.Time)
+	exam.ShuffleQuestions, exam.ShuffleOptions, exam.OneDevice = f.ShuffleQuestions, f.ShuffleOptions, f.OneDevice
+	if f.EntryMinutes > 0 {
+		exam.EntryMinutes = &f.EntryMinutes
+	}
+}
+
+// fairPlay is the exam's fair-play settings, as the audit log records them.
+func fairPlay(e *models.Exam) map[string]any {
+	entry := 0
+	if e.EntryMinutes != nil {
+		entry = *e.EntryMinutes
+	}
+
+	return map[string]any{
+		"shuffle_questions": e.ShuffleQuestions, "shuffle_options": e.ShuffleOptions, "entry_minutes": entry, "one_device": e.OneDevice,
+	}
+}
+
+type sittingRow struct {
+	UserID      int64      `json:"user_id" db:"user_id"`
+	Name        string     `json:"name" db:"name"`
+	Contact     *string    `json:"contact" db:"contact"`
+	StartedAt   time.Time  `json:"started_at" db:"started_at"`
+	SubmittedAt *time.Time `json:"submitted_at" db:"submitted_at"`
+	Score       float64    `json:"score" db:"score"`
+	Correct     int        `json:"correct" db:"correct"`
+	Wrong       int        `json:"wrong" db:"wrong"`
+	Exits       int        `json:"exits" db:"exits"`
+}
+
+// examSittings lists every student's sitting with their score and how often they left the exam screen.
+func examSittings(r *web.Request, examID int64) ([]sittingRow, error) {
+	return db.Select[sittingRow](r, `select a.user_id, u.name, coalesce(u.phone, u.email) as contact, a.started_at, a.submitted_at,
+			a.score, a.correct, a.wrong, a.exits
+		from attempts a join users u on u.id = a.user_id
+		where a.exam_id = ?
+		order by a.submitted_at is null, a.score desc, a.submitted_at - a.started_at asc
+		limit 500`, examID)
 }
 
 func sittingCounts(r *web.Request, ids []int64) (map[int64]int, error) {

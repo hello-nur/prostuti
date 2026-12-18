@@ -6,9 +6,24 @@ import (
 	"go.laravel.com/laraveltest"
 
 	"app/bootstrap"
+	"app/settings"
 )
 
+// New starts the app as an install that saved its settings before two-factor became the default for staff, so tests can
+// open the admin panel without an authenticator code. Fresh starts a brand-new install instead.
 func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
+	client := Fresh(t, with...)
+	saved := settings.Defaults()
+	saved.StaffTwoFactor = false
+	if err := settings.Save(client.Context(), saved, nil); err != nil {
+		t.Fatal(err)
+	}
+
+	return client
+}
+
+// Fresh starts the app as a new install with the default settings.
+func Fresh(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 	with = append([]laraveltest.Option{
 		laraveltest.Env(map[string]string{
 			"APP_ENV":              "testing",
@@ -29,7 +44,7 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 			"WORKFLOW_STORE":       "memory",
 		}),
 		laraveltest.RefreshDatabase,
-		laraveltest.SeedOnce("catalog", "bank", "school"),
+		laraveltest.SeedOnce("catalog", "bank", "school", "templates"),
 	}, with...)
 
 	return laraveltest.New(t, bootstrap.Options(), with...)

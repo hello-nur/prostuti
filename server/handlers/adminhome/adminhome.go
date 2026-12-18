@@ -70,6 +70,9 @@ func Show(r *web.Request) *web.Response {
 			return int(*n), err
 		},
 		"ai_tokens_month": func() (int, error) { return ai.MonthTokens(r) },
+		"new_tickets": func() (int, error) {
+			return model.Query[models.SupportTicket]().WhereEq("status", models.TicketOpen).Count(r)
+		},
 		"flagged": func() (int, error) {
 			return model.Query[models.Question]().WhereNotNull("stats_flag").WhereEq("status", models.Published).Count(r)
 		},

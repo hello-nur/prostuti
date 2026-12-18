@@ -18,6 +18,9 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	if err := actions.CheckDevice(&attempt, actions.DeviceID(r)); err != nil {
+		return web.RedirectRoute("exams.show", "exam", *attempt.ExamID)
+	}
 	if err := actions.Submit(r, &attempt); err != nil {
 		return web.Fail(err)
 	}

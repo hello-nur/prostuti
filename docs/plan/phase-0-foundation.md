@@ -66,7 +66,7 @@ Read `README.md` in this folder first: its rules and definition of done apply to
 
 ### 0.3 Staff security
 
-- [ ] Done
+- [x] Done
 
 **Build:** turn the existing staff two-factor requirement on by default for new installs; staff sessions expire after a period set in settings; record staff sign-ins and failed attempts in the audit log; show "last sign-in" on the Users screen.
 
@@ -74,7 +74,7 @@ Read `README.md` in this folder first: its rules and definition of done apply to
 
 ### 0.4 Curriculum tags and content coverage
 
-- [ ] Done
+- [x] Done
 
 **Why:** NCTB revises textbooks for 2027 and plans a bigger change in 2028; questions must say which curriculum they follow. The team must see which chapters lack questions.
 
@@ -89,7 +89,7 @@ Read `README.md` in this folder first: its rules and definition of done apply to
 
 ### 0.5 Help centre and support tickets
 
-- [ ] Done
+- [x] Done
 
 **Build:**
 - `help_articles`: slug, category, title_en, title_bn, body_en, body_bn, published, sort.
@@ -103,7 +103,7 @@ Read `README.md` in this folder first: its rules and definition of done apply to
 
 ### 0.6 Fair live exams
 
-- [ ] Done
+- [x] Done
 
 **Build:** per-exam settings: shuffle question order per student, shuffle options per student, entry window (minutes after start a student may still join), one active device per sitting (a new device must confirm and ends the old session), and a count of times the student left the exam screen (sent by the web page and the app). Merit list stays hidden until an exam manager publishes it; publishing freezes it.
 
@@ -113,7 +113,7 @@ Read `README.md` in this folder first: its rules and definition of done apply to
 
 ### 0.7 Mock templates (BCS 50th weights first)
 
-- [ ] Done
+- [x] Done
 
 **Why:** students trust a mock that matches the real paper. The 50th BCS preliminary is 200 marks: Bangla 30, English 30, Bangladesh affairs 25, International affairs 25, Geography and disaster management 10, General science 15, Computer and ICT 15, Mathematical reasoning 20, Mental ability 15, Ethics and good governance 15; 2 hours; −0.5 per wrong answer.
 
