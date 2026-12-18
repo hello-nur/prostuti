@@ -6,6 +6,9 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"time"
+
+	"go.laravel.com/date"
 
 	"go.laravel.com/db"
 	"go.laravel.com/model"
@@ -178,6 +181,7 @@ func CreateQuestion(ctx context.Context, in QuestionInput) (*models.Question, er
 		ExaminerNote: optional(in.ExaminerNote),
 		CreatedBy:    in.CreatedBy,
 		ReviewedBy:   in.ReviewedBy,
+		ReviewedAt:   reviewedAt(ctx, in.ReviewedBy),
 		AIBatchID:    in.AIBatchID,
 	}
 
@@ -213,6 +217,7 @@ func UpdateQuestion(ctx context.Context, q *models.Question, in QuestionInput) e
 			"status":      in.Status,
 			"source_note": optional(in.SourceNote),
 			"reviewed_by": in.ReviewedBy,
+			"reviewed_at": reviewedAt(ctx, in.ReviewedBy),
 		})
 		if err != nil {
 			return fmt.Errorf("update question: %w", err)
@@ -291,6 +296,14 @@ func saveOptions(ctx context.Context, q *models.Question, options []string, corr
 	}
 
 	return nil
+}
+
+func reviewedAt(ctx context.Context, reviewer *int64) *time.Time {
+	if reviewer == nil {
+		return nil
+	}
+
+	return new(date.Now(ctx))
 }
 
 func optional(s string) *string {

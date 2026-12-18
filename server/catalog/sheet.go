@@ -30,6 +30,8 @@ type SheetQuestion struct {
 	IsCorrect   *bool         `json:"is_correct,omitempty"`
 	Explanation *string       `json:"explanation,omitempty"`
 	BookmarkID  *int64        `json:"bookmark_id"`
+	// CheckedBy names the reviewer who approved the question, when they chose to be credited.
+	CheckedBy *string `json:"checked_by,omitempty"`
 }
 
 // Sheet hides answer keys until the student may see them: after each practice answer, after a mock is submitted, or
@@ -45,6 +47,10 @@ func Sheet(ctx context.Context, attempt *models.Attempt, answers []models.Attemp
 		ids[i] = a.QuestionID
 	}
 	saved, err := Bookmarked(ctx, attempt.UserID, ids)
+	if err != nil {
+		return nil, err
+	}
+	credits, err := CheckedBy(ctx, ids)
 	if err != nil {
 		return nil, err
 	}
@@ -71,6 +77,9 @@ func Sheet(ctx context.Context, attempt *models.Attempt, answers []models.Attemp
 		if reveal {
 			item.IsCorrect = a.IsCorrect
 			item.Explanation = q.Explanation
+			if name, ok := credits[q.ID]; ok {
+				item.CheckedBy = &name
+			}
 		}
 		sheet = append(sheet, item)
 	}
@@ -170,4 +179,22 @@ func ResultsVisible(ctx context.Context, attempt *models.Attempt) (bool, error) 
 	}
 
 	return exam.ResultsOpen(date.Now(ctx)), nil
+}
+
+// CheckedBy maps questions to the names of the reviewers who approved them and chose to be credited.
+func CheckedBy(ctx context.Context, questionIDs []int64) (map[int64]string, error) {
+	out := map[int64]string{}
+	if len(questionIDs) == 0 {
+		return out, nil
+	}
+	rows, err := db.Select[struct {
+		ID   int64  `db:"id"`
+		Name string `db:"name"`
+	}](ctx, `select q.id, u.name from questions q join users u on u.id = q.reviewed_by
+		where q.id = any(?) and u.reviewer_credit`, questionIDs)
+	for _, row := range rows {
+		out[row.ID] = row.Name
+	}
+
+	return out, err
 }

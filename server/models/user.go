@@ -65,6 +65,7 @@ type User struct {
 	TwoFactorConfirmedAt   *time.Time                 `json:"two_factor_confirmed_at"`
 	BlockedAt              *time.Time                 `json:"blocked_at"`
 	NoticesSeenAt          *time.Time                 `json:"-"`
+	ReviewerCredit         bool                       `json:"reviewer_credit" db:",default"`
 	CreatedAt              time.Time                  `json:"created_at"`
 	UpdatedAt              time.Time                  `json:"updated_at"`
 

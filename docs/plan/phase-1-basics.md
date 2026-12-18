@@ -12,7 +12,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.1 Content tools for reviewers
 
-- [ ] Done
+- [x] Done
 
 **Build:**
 - Paste-in past-paper import: paste text or upload a text-based PDF of a board, admission or BCS paper; the parser splits questions and options, shows a preview to fix, then saves them as `review` with `question_sources` filled (exam, board, year, institution, unit). The CSV import stays.

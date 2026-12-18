@@ -51,6 +51,15 @@ export interface AdminQuestion {
     subject?: Subject;
     chapter?: Chapter;
     creator?: { id: number; name: string } | null;
+    reviewed_at?: string | null;
+    merged_into?: number | null;
+}
+
+export interface Duplicate {
+    id: number;
+    stem: string;
+    status: string;
+    score: number;
 }
 
 export interface Report {

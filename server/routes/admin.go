@@ -29,13 +29,20 @@ import (
 	"app/handlers/aibatchbookmarks"
 	"app/handlers/aidrafts"
 	"app/handlers/auditlogs"
+	"app/handlers/duplicatedismissals"
 	"app/handlers/exammerits"
 	"app/handlers/examquestions"
+	"app/handlers/paperimports"
+	"app/handlers/paperpreviews"
+	"app/handlers/qualitysamples"
 	"app/handlers/questionimages"
 	"app/handlers/questionimports"
+	"app/handlers/questionmerges"
 	"app/handlers/questionstatuses"
 	"app/handlers/questiontemplates"
 	"app/handlers/resultrolls"
+	"app/handlers/reviewercredit"
+	"app/handlers/reviewqueue"
 	"app/handlers/smstests"
 	"app/handlers/staffpasswords"
 	"app/handlers/ticketreplies"
@@ -63,7 +70,15 @@ func Admin(route *routing.Router) {
 
 	route.Middleware(gate.Can(permissions.QuestionsView)).Get("/coverage", admincoverage.Index).Name("coverage.index")
 
-	route.Middleware(gate.Can(permissions.QuestionsPublish)).Put("/question-statuses", questionstatuses.Update).Name("question-statuses.update")
+	review := route.Middleware(gate.Can(permissions.QuestionsPublish))
+	review.Put("/question-statuses", questionstatuses.Update).Name("question-statuses.update")
+	review.Get("/review", reviewqueue.Index).Name("review.index")
+	review.Post("/questions/{question}/merge", questionmerges.Store).Name("questions.merge.store")
+	review.Post("/questions/{question}/keep", duplicatedismissals.Store).Name("questions.keep.store")
+	review.Put("/reviewer-credit", reviewercredit.Update).Name("reviewer-credit.update")
+	review.Get("/quality", qualitysamples.Index).Name("quality.index")
+	review.Post("/quality", qualitysamples.Store).Name("quality.store")
+	review.Put("/quality/{sample}", qualitysamples.Update).Name("quality.update")
 
 	reports := route.Middleware(gate.Can(permissions.ReportsHandle))
 	reports.Get("/reports", adminreports.Index).Name("reports.index")
@@ -81,6 +96,9 @@ func Admin(route *routing.Router) {
 	imports.Get("/imports/new", questionimports.Create).Name("imports.create")
 	imports.Post("/imports", questionimports.Store).Name("imports.store")
 	imports.Get("/imports/template", questiontemplates.Show).Name("imports.template")
+	imports.Get("/paper-imports/new", paperimports.Create).Name("paper-imports.create")
+	imports.Post("/paper-imports", paperimports.Store).Name("paper-imports.store")
+	imports.Post("/paper-previews", paperpreviews.Store).Name("paper-previews.store")
 
 	syllabus := route.Middleware(gate.Can(permissions.SyllabusEdit))
 	syllabus.Get("/syllabus", adminchapters.Index).Name("syllabus")

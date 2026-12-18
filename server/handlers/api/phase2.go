@@ -303,6 +303,15 @@ func Pack(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	ids := make([]int64, len(questions))
+	for i, q := range questions {
+		ids[i] = q.ID
+	}
+	credits, err := catalog.CheckedBy(r, ids)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	out := make([]apiQuestion, 0, len(questions))
 	for _, q := range questions {
 		answer := -1
@@ -319,7 +328,7 @@ func Pack(r *web.Request) *web.Response {
 		}
 		out = append(out, apiQuestion{
 			ID: q.ID, Subject: subject.Slug, Chapter: chapter, Question: q.Stem,
-			Options: options, Answer: answer, Explanation: q.Explanation, Difficulty: q.Difficulty,
+			Options: options, Answer: answer, Explanation: q.Explanation, Difficulty: q.Difficulty, CheckedBy: credits[q.ID],
 		})
 	}
 

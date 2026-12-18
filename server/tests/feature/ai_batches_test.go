@@ -68,7 +68,7 @@ func TestAFinishedBatchRingsTheBellUntilItIsOpened(t *testing.T) {
 		AssertProp("calls.0.purpose", "write")
 
 	client.ActingAs(&reviewer).Get("/admin").AssertOK().
-		AssertProp("alerts.0.href", "/admin/questions?status=review")
+		AssertProp("alerts.0.href", "/admin/review")
 }
 
 func TestAFailedBatchKeepsItsError(t *testing.T) {

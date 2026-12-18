@@ -60,6 +60,8 @@ type Settings struct {
 	Curricula []string `json:"curricula"`
 	// CoverageTarget is how many published questions each chapter should have; the coverage page colours chapters against it.
 	CoverageTarget int `json:"coverage_target"`
+	// QualitySamplePercent is the share of each group's published questions sent back to a second reviewer every month.
+	QualitySamplePercent int `json:"quality_sample_percent"`
 
 	// AlertThreshold is how many server errors and failed jobs in five minutes send an alert; 0 turns alerts off.
 	AlertThreshold int `json:"alert_threshold"`
@@ -95,10 +97,11 @@ func Defaults() Settings {
 		ResultSMSNumber:  "16140",
 		AlertThreshold:   10,
 		// New installs ask every staff member for an authenticator code. Installs that saved settings before keep their choice.
-		StaffTwoFactor:      true,
-		StaffSessionMinutes: 120,
-		Curricula:           []string{"2012", "2027", "2028"},
-		CoverageTarget:      30,
+		StaffTwoFactor:       true,
+		StaffSessionMinutes:  120,
+		Curricula:            []string{"2012", "2027", "2028"},
+		CoverageTarget:       30,
+		QualitySamplePercent: 5,
 	}
 }
 

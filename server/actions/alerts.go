@@ -31,7 +31,7 @@ func StaffAlerts(ctx context.Context, user *models.User) ([]StaffAlert, error) {
 	if access.Can(permissions.QuestionsPublish, models.Anywhere) {
 		scopes, everywhere := access.Scopes(permissions.QuestionsPublish)
 		checks = append(checks,
-			check{StaffAlert{Label: "Questions waiting for review", Href: "/admin/questions?status=review"}, func() (int, error) {
+			check{StaffAlert{Label: "Questions waiting for review", Href: "/admin/review"}, func() (int, error) {
 				return InSubjectScope(model.Query[models.Question]().WhereEq("status", models.InReview), "subject_id", scopes, everywhere).Count(ctx)
 			}},
 			check{StaffAlert{Label: "Questions almost everyone gets wrong", Href: "/admin/questions?flag=too_hard&status=published"}, func() (int, error) {

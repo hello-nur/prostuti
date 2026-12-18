@@ -32,6 +32,7 @@ interface Question {
     chosen: number | null;
     is_correct?: boolean | null;
     explanation?: string | null;
+    checked_by?: string | null;
 }
 
 const letters = ['ক', 'খ', 'গ', 'ঘ'];
@@ -244,6 +245,11 @@ export default function Show({
                                         {q.explanation && (
                                             <span className="mt-1 block text-ink">
                                                 <MathText text={q.explanation} />
+                                            </span>
+                                        )}
+                                        {q.checked_by && (
+                                            <span className="mt-1 block text-xs text-mute">
+                                                ✓ Checked by {q.checked_by} · যাচাই করেছেন {q.checked_by}
                                             </span>
                                         )}
                                     </p>
