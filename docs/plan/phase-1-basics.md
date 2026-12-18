@@ -37,7 +37,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.3 Maths and science notation
 
-- [ ] Done
+- [x] Done
 
 **Build:** support LaTeX between `$…$` (inline) and `$$…$$` (display) in question stems, options, explanations, CQ parts and concept cards, rendered with KaTeX on the website and in the Android app (`web/`, bundled locally so it works offline). The admin editor shows a live preview. Chemical formulas use the KaTeX `mhchem` extension.
 

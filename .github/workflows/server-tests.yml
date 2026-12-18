@@ -94,6 +94,7 @@ jobs:
           pip install playwright==1.48.0
           python -m playwright install --with-deps chromium
           python tests/browser/smoke.py
+          python tests/browser/math.py
 
       - name: Logs
         if: always()

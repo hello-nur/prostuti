@@ -501,9 +501,9 @@ ACT.practiceCh = d => {
 const chCards = (s, c) => ((PACKS[s] && PACKS[s].cards) || []).filter(k => k[0] === c);
 function cardsHtml(list) {
   return list.map(k => '<div class="card" style="margin:0 0 10px;border-color:var(--pri)"><div class="small mute">📖 ' + L("Concept card", "ধারণা কার্ড") + '</div><b>' + esc(k[1]) + "</b>" +
-    '<p style="margin:6px 0 0">' + esc(bn() ? k[3] : k[2]) + "</p>" +
-    '<p class="small mute" style="margin:6px 0 0">' + esc(bn() ? k[2] : k[3]) + "</p>" +
-    (k[4] ? '<p class="formula" style="margin:8px 0 0;text-align:center;font-weight:600">' + esc(k[4]) + "</p>" : "") + "</div>").join("");
+    '<p style="margin:6px 0 0">' + mathHtml(bn() ? k[3] : k[2]) + "</p>" +
+    '<p class="small mute" style="margin:6px 0 0">' + mathHtml(bn() ? k[2] : k[3]) + "</p>" +
+    (k[4] ? '<p class="formula" style="margin:8px 0 0;text-align:center;font-weight:600">' + mathHtml(k[4].indexOf("$") < 0 ? "$$" + k[4] + "$$" : k[4]) + "</p>" : "") + "</div>").join("");
 }
 ACT.chCards = d => {
   const s = d.s, c = Number(d.c);
@@ -785,16 +785,16 @@ VIEWS.quiz = function () {
     }).join("") + "</div>";
   }
   if (q.src === "ai") html += '<div class="tiny mute" style="margin-bottom:-6px">✨ ' + (q.uv ? L("AI question · not double-checked", "AI প্রশ্ন · দ্বিতীয়বার যাচাই হয়নি") : L("AI question · answer checked by a second AI", "AI প্রশ্ন · উত্তর দ্বিতীয় AI দিয়ে যাচাই করা")) + "</div>";
-  html += '<div class="qtext">' + esc(q.q) + "</div>";
+  html += '<div class="qtext">' + mathHtml(q.q) + "</div>";
   it.perm.forEach((oi, k) => {
     let cls = "";
     if (reveal) { if (oi === q.a) cls = "ok"; else if (k === chosen) cls = "no"; }
     else if (k === chosen) cls = "sel";
-    html += '<button class="opt ' + cls + '" data-a="qPick" data-k="' + k + '" ' + (reveal ? "disabled" : "") + '><span class="b">' + letter(k, q) + "</span><span>" + esc(q.o[oi]) + "</span></button>";
+    html += '<button class="opt ' + cls + '" data-a="qPick" data-k="' + k + '" ' + (reveal ? "disabled" : "") + '><span class="b">' + letter(k, q) + "</span><span>" + mathHtml(q.o[oi]) + "</span></button>";
   });
   if (reveal) {
     const ok = q.a === it.perm[chosen];
-    html += '<div class="explain"><b>' + (ok ? "✓ " + L("Correct!", "সঠিক!") : "✗ " + L("Correct answer: ", "সঠিক উত্তর: ") + letter(it.perm.indexOf(q.a), q)) + "</b>" + esc(q.e) + "</div>";
+    html += '<div class="explain"><b>' + (ok ? "✓ " + L("Correct!", "সঠিক!") : "✗ " + L("Correct answer: ", "সঠিক উত্তর: ") + letter(it.perm.indexOf(q.a), q)) + "</b>" + mathHtml(q.e) + "</div>";
     if (quiz.ai[quiz.i]) html += '<div class="card small" style="white-space:pre-wrap">' + (quiz.ai[quiz.i] === 1 ? '<span class="spin"></span>' : md(quiz.ai[quiz.i])) + "</div>";
     else html += '<button class="btn line block" style="margin-bottom:6px" data-a="qExplain">✨ ' + L("Explain in detail with AI", "AI দিয়ে বিস্তারিত ব্যাখ্যা") + "</button>";
   }
@@ -920,9 +920,9 @@ VIEWS.review = function (p) {
   const html = r.items.map((x, k) => {
     const q = BYID[x[0]]; if (!q) return "";
     const ch = x[2], ok = ch >= 0 && q.a === x[1][ch];
-    return '<div class="card"><div class="row small" style="margin-bottom:6px"><span class="pill ' + (ch < 0 ? "a" : ok ? "" : "r") + '">' + N(k + 1) + " · " + (ch < 0 ? L("Skipped", "বাদ") : ok ? L("Correct", "সঠিক") : L("Wrong", "ভুল")) + '</span><span class="mute grow" style="text-align:end">' + esc(sn(q.s)) + '</span></div><b style="display:block;margin-bottom:8px;white-space:pre-wrap">' + esc(q.q) + "</b>" +
-      x[1].map((oi, j) => '<div class="small" style="padding:4px 0;' + (oi === q.a ? "color:var(--ok);font-weight:700" : j === ch ? "color:var(--red);text-decoration:line-through" : "") + '">' + letter(j, q) + ") " + esc(q.o[oi]) + "</div>").join("") +
-      '<div class="explain small" style="margin-bottom:0">' + esc(q.e) + "</div></div>";
+    return '<div class="card"><div class="row small" style="margin-bottom:6px"><span class="pill ' + (ch < 0 ? "a" : ok ? "" : "r") + '">' + N(k + 1) + " · " + (ch < 0 ? L("Skipped", "বাদ") : ok ? L("Correct", "সঠিক") : L("Wrong", "ভুল")) + '</span><span class="mute grow" style="text-align:end">' + esc(sn(q.s)) + '</span></div><b style="display:block;margin-bottom:8px;white-space:pre-wrap">' + mathHtml(q.q) + "</b>" +
+      x[1].map((oi, j) => '<div class="small" style="padding:4px 0;' + (oi === q.a ? "color:var(--ok);font-weight:700" : j === ch ? "color:var(--red);text-decoration:line-through" : "") + '">' + letter(j, q) + ") " + mathHtml(q.o[oi]) + "</div>").join("") +
+      '<div class="explain small" style="margin-bottom:0">' + mathHtml(q.e) + "</div></div>";
   }).join("");
   return { title: L("Review", "পর্যালোচনা"), html: '<button class="btn line block" style="margin-bottom:12px" data-a="reviewPdf">📄 ' + L("Save questions & answers as PDF", "প্রশ্ন ও উত্তর PDF করো") + "</button>" + html, nav: false };
 };

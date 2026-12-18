@@ -1,3 +1,4 @@
+import MathText from '@/components/MathText';
 import { Link } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import Icon from '@/components/Icon';
@@ -64,7 +65,9 @@ export default function OmrSheet({ questions, className = '' }: { questions: Sam
             </header>
 
             <div key={q.id} className="animate-rise">
-                <p className="mt-4 text-[17px] leading-snug font-semibold sm:text-lg">{q.stem}</p>
+                <p className="mt-4 text-[17px] leading-snug font-semibold sm:text-lg">
+                    <MathText text={q.stem} />
+                </p>
 
                 <div role="group" aria-label="Answers" className="mt-4 space-y-2">
                     {q.options.map((option, i) => {
@@ -122,7 +125,7 @@ export default function OmrSheet({ questions, className = '' }: { questions: Sam
                             </p>
                             <p className="mt-1.5 text-sm leading-relaxed text-paper-mute">
                                 <span className="font-semibold text-paper-ink">ব্যাখ্যা · </span>
-                                {q.explanation}
+                                <MathText text={q.explanation} />
                             </p>
                         </div>
                     </div>

@@ -29,6 +29,8 @@ interface Source {
 }
 
 const letters = ['A', 'B', 'C', 'D'];
+const mathHelp =
+    'Maths: write LaTeX between $…$ (in a line) or $$…$$ (on its own line), such as $x^2$ or $\\frac{a}{b}$. Chemistry: $\\ce{H2SO4}$. LaTeX with a mistake shows as plain text.';
 const partLabels = ['ক', 'খ', 'গ', 'ঘ'];
 const partHints = ['Knowledge', 'Understanding', 'Application', 'Higher skills'];
 
@@ -75,7 +77,7 @@ export default function Edit({
     const subjectChapters = chapters.filter((c) => c.subject_id === Number(data.subject_id));
     const chapterTopics = topics.filter((t) => t.chapter_id === Number(data.chapter_id));
     const err = form.errors as Record<string, string | undefined>;
-    const [preview, setPreview] = useState(false);
+    const [preview, setPreview] = useState(true);
 
     const save = (e: React.FormEvent) => {
         e.preventDefault();
@@ -339,6 +341,12 @@ export default function Edit({
                                     ))}
                                 </ol>
                             )}
+                            {data.explanation && (
+                                <p className="mt-2 text-sm text-mute">
+                                    💡 <MathText text={data.explanation} />
+                                </p>
+                            )}
+                            <p className="mt-3 text-xs text-mute">{mathHelp}</p>
                         </div>
                     )}
 
