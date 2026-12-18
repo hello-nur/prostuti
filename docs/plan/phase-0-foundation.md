@@ -41,7 +41,7 @@ Read `README.md` in this folder first: its rules and definition of done apply to
 
 ### 0.2 Roles and permissions
 
-- [ ] Done
+- [x] Done
 
 **Why:** the owner must manage every account (students, teachers, staff) and decide exactly what each role can do, limited to chosen tracks, subjects, schools or districts.
 

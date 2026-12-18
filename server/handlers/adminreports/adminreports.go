@@ -11,6 +11,7 @@ import (
 
 	"app/actions"
 	"app/models"
+	"app/permissions"
 )
 
 type Filters struct {
@@ -26,7 +27,13 @@ func Index(r *web.Request) *web.Response {
 		filters.Status = string(models.ReportOpen)
 	}
 
-	reports, err := model.Query[models.Report]().
+	access, err := models.CurrentUser(r).Access(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	scopes, everywhere := access.Scopes(permissions.ReportsHandle)
+
+	reports, err := actions.InQuestionScope(model.Query[models.Report](), "question_id", scopes, everywhere).
 		WhereEq("status", filters.Status).
 		WithQuery("question.options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 			return q.OrderBy("position")
@@ -51,7 +58,12 @@ func (f *Resolution) Rules() validation.Rules {
 }
 
 func Update(r *web.Request) *web.Response {
-	report, err := model.FromRoute[models.Report](r, "report")
+	access, err := models.CurrentUser(r).Access(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	scopes, everywhere := access.Scopes(permissions.ReportsHandle)
+	report, err := actions.InQuestionScope(model.Query[models.Report](), "question_id", scopes, everywhere).FromRoute(r, "report")
 	if err != nil {
 		return web.Fail(err)
 	}

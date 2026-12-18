@@ -75,7 +75,10 @@ export default function Students({
     return (
         <AdminLayout title="Students">
             <h1 className="text-2xl font-bold">Students</h1>
-            <p className="mt-1 text-sm text-mute">Everyone who signed up to study. Staff are on the Staff page.</p>
+            <p className="mt-1 text-sm text-mute">
+                Everyone who signed up to study. Staff are on the Staff page. To give roles limited to a subject or
+                district, use <Link href="/admin/users">Users</Link>.
+            </p>
             <div className="mt-4 flex flex-wrap gap-2">
                 <form
                     className="min-w-48 flex-1"

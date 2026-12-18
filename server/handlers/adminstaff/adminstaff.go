@@ -93,7 +93,7 @@ func Index(r *web.Request) *web.Response {
 			return listedStaff{User: u, TwoFactor: u.HasTwoFactor(), HasPassword: u.HasPassword(), Work: work[u.ID]}
 		}),
 		"filters": filters,
-		"roles":   models.Roles,
+		"roles":   models.LegacyRoles,
 	})
 }
 
@@ -124,6 +124,14 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	role, err := actions.FindRole(r, form.Role)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := actions.MayGive(r, &role); err != nil {
+		return actions.Refused("role", err)
+	}
+
 	hashed, err := hash.Make(r, form.Password)
 	if err != nil {
 		return web.Fail(err)
@@ -134,7 +142,7 @@ func Store(r *web.Request) *web.Response {
 		Email:              &form.Email,
 		EmailVerifiedAt:    new(date.Now(r)),
 		Password:           &hashed,
-		Role:               models.Role(form.Role),
+		Role:               models.LegacyRole(form.Role),
 		MustChangePassword: true,
 	}
 	if err := model.Create(r, &user); err != nil {
@@ -160,6 +168,7 @@ func (f *Change) Rules() validation.Rules {
 }
 
 // Update changes a staff member's role (back to student too), blocks them, or turns off their two-factor when they lost their phone.
+// Picking a role here gives the user only that role, everywhere; the Users screen gives several roles with scopes.
 func Update(r *web.Request) *web.Response {
 	user, err := model.Query[models.User]().WhereNe("role", models.StudentRole).FromRoute(r, "user")
 	if err != nil {
@@ -170,26 +179,26 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if user.ID == models.CurrentUser(r).ID && (form.Role != string(models.Admin) || form.Blocked) {
+
+	return ChangeAccount(r, &user, form)
+}
+
+// ChangeAccount applies the older single-role form, shared with the Students page.
+func ChangeAccount(r *web.Request, user *models.User, form Change) *web.Response {
+	if user.ID == models.CurrentUser(r).ID && (form.Role != string(user.Role) || form.Blocked) {
 		return web.Invalid("role", "You cannot remove your own admin access.")
 	}
 
-	values := db.Values{"role": form.Role, "blocked_at": nil}
-	if form.Blocked {
-		values["blocked_at"] = date.Now(r)
+	var role *models.Role
+	if form.Role != string(user.Role) {
+		found, err := actions.FindRole(r, form.Role)
+		if err != nil {
+			return web.Fail(err)
+		}
+		role = &found
 	}
-	changes := map[string]any{"role": map[string]any{"from": user.Role, "to": form.Role}, "blocked": form.Blocked}
-	if form.ResetTwoFactor {
-		values["two_factor_secret"] = nil
-		values["two_factor_recovery_codes"] = nil
-		values["two_factor_confirmed_at"] = nil
-		changes["two_factor_reset"] = true
-	}
-	if err := model.Update(r, &user, values); err != nil {
-		return web.Fail(err)
-	}
-	if err := actions.Audit(r, "user.updated", "user", user.ID, changes); err != nil {
-		return web.Fail(err)
+	if err := actions.ChangeAccount(r, user, role, form.Blocked, form.ResetTwoFactor); err != nil {
+		return actions.Refused("role", err)
 	}
 
 	inertia.Flash(r, "toast", user.Name+" updated.")

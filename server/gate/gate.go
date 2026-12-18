@@ -61,48 +61,29 @@ func (FreshPassword) Handle(r *web.Request, next web.Next) *web.Response {
 	return next(r)
 }
 
-// Staff lets only staff roles into the admin panel.
-type Staff struct{}
-
-func (Staff) Handle(r *web.Request, next web.Next) *web.Response {
-	if err := auth.Authorize(r, models.AccessAdmin()); err != nil {
-		return web.Fail(err)
-	}
-
-	return next(r)
+// Can lets through users who hold at least one of the named permissions, in any scope. Handlers narrow lists and records to the scope.
+func Can(permissions ...string) web.Middleware {
+	return can(permissions)
 }
 
-// Reviewers lets only reviewers, content managers and admins through.
-type Reviewers struct{}
+type can []string
 
-func (Reviewers) Handle(r *web.Request, next web.Next) *web.Response {
-	if err := auth.Authorize(r, models.ReviewQuestions()); err != nil {
+func (c can) Handle(r *web.Request, next web.Next) *web.Response {
+	user := models.CurrentUser(r)
+	if user == nil {
+		return web.Fail(auth.ErrUnauthenticated)
+	}
+	access, err := user.Access(r)
+	if err != nil {
 		return web.Fail(err)
 	}
-
-	return next(r)
-}
-
-// ContentManagers lets only content managers and admins through.
-type ContentManagers struct{}
-
-func (ContentManagers) Handle(r *web.Request, next web.Next) *web.Response {
-	if err := auth.Authorize(r, models.ManageContent()); err != nil {
-		return web.Fail(err)
+	for _, p := range c {
+		if access.Can(p, models.Anywhere) {
+			return next(r)
+		}
 	}
 
-	return next(r)
-}
-
-// Admins lets only admins through.
-type Admins struct{}
-
-func (Admins) Handle(r *web.Request, next web.Next) *web.Response {
-	if err := auth.Authorize(r, models.ManageSite()); err != nil {
-		return web.Fail(err)
-	}
-
-	return next(r)
+	return web.Fail(auth.Allow(false))
 }
 
 // PassedTwoFactor is the session key that holds the ID of the user who entered their authenticator code...
@@ -130,17 +111,6 @@ func (TwoFactor) Handle(r *web.Request, next web.Next) *web.Response {
 	}
 	if cfg.StaffTwoFactor {
 		return web.RedirectRoute("two-factor.edit")
-	}
-
-	return next(r)
-}
-
-// ExamManagers lets only exam managers and admins through.
-type ExamManagers struct{}
-
-func (ExamManagers) Handle(r *web.Request, next web.Next) *web.Response {
-	if err := auth.Authorize(r, models.ManageExams()); err != nil {
-		return web.Fail(err)
 	}
 
 	return next(r)

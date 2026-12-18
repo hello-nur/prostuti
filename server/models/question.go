@@ -2,9 +2,13 @@ package models
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/db"
+
+	"app/permissions"
 )
 
 type QuestionStatus string
@@ -131,13 +135,66 @@ func (q *Question) CorrectOption() *QuestionOption {
 	return nil
 }
 
+// EditQuestion lets reviewers of the question's subject edit it; others with questions.edit may edit their own, or any in their
+// questions.view scope, until it is published.
 func EditQuestion(q *Question) auth.Ability[User] {
-	return func(_ context.Context, user *User) error {
-		if user.CanReview() {
+	return func(ctx context.Context, user *User) error {
+		access, err := user.Access(ctx)
+		if err != nil {
+			return err
+		}
+		target, err := SubjectTarget(ctx, q.SubjectID)
+		if err != nil {
+			return err
+		}
+		if access.Can(permissions.QuestionsPublish, target) {
 			return nil
 		}
 
 		own := q.CreatedBy != nil && *q.CreatedBy == user.ID
-		return auth.Allow(user.Role == Teacher && own && q.Status != Published)
+		return auth.Allow(access.Can(permissions.QuestionsEdit, target) && q.Status != Published &&
+			(own || access.Can(permissions.QuestionsView, target)))
 	}
+}
+
+// SubjectTarget is a subject with the tracks and levels that study it, for scope checks on its questions.
+func SubjectTarget(ctx context.Context, subjectID int64) (Target, error) {
+	rows, err := db.Select[struct {
+		Subject string  `db:"subject"`
+		Track   *string `db:"track"`
+		Level   *string `db:"level"`
+	}](ctx, `select s.slug as subject, t.slug as track, l.slug as level
+		from subjects s
+		left join subject_track st on st.subject_id = s.id
+		left join tracks t on t.id = st.track_id
+		left join levels l on l.id = t.level_id
+		where s.id = ?`, subjectID)
+	if err != nil {
+		return Target{}, err
+	}
+
+	var target Target
+	for _, row := range rows {
+		target.Subjects = appendNew(target.Subjects, row.Subject)
+		if row.Track != nil {
+			target.Tracks = appendNew(target.Tracks, *row.Track)
+		}
+		if row.Level != nil {
+			target.Levels = appendNew(target.Levels, *row.Level)
+		}
+	}
+	if len(target.Subjects) == 0 {
+		// An unknown subject matches no scope rather than every scope.
+		target.Subjects = []string{""}
+	}
+
+	return target, nil
+}
+
+func appendNew(list []string, v string) []string {
+	if slices.Contains(list, v) {
+		return list
+	}
+
+	return append(list, v)
 }

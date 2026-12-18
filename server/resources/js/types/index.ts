@@ -27,6 +27,36 @@ export interface AuthUser {
     is_admin: boolean;
     has_two_factor: boolean;
     unread_notices: number;
+    /** Named permissions the user holds in at least one scope, such as "questions.publish". */
+    permissions: string[];
+    is_super_admin: boolean;
+    /** English names of the user's roles. */
+    role_names: string[];
+}
+
+/** Whether the user holds a named permission anywhere. Lists and records are narrowed to their scope on the server. */
+export const can = (user: AuthUser, permission: string) => user.permissions.includes(permission);
+
+/** A role's limits: empty lists mean everywhere. */
+export interface Scope {
+    levels?: string[];
+    tracks?: string[];
+    subjects?: string[];
+    districts?: string[];
+    schools?: string[];
+}
+
+export interface PermissionInfo {
+    key: string;
+    group: string;
+    en: string;
+    bn: string;
+}
+
+export interface PermissionGroup {
+    key: string;
+    en: string;
+    bn: string;
 }
 
 /** Work waiting for a staff member, shown under the admin header's bell. */

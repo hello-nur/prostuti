@@ -2,8 +2,6 @@
 package staffpasswords
 
 import (
-	"go.laravel.com/db"
-	"go.laravel.com/hash"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -29,24 +27,12 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if user.ID == models.CurrentUser(r).ID {
-		return web.Invalid("password", "Change your own password from your profile.")
-	}
-
 	form, err := r.Validate[Temporary]()
 	if err != nil {
 		return web.Fail(err)
 	}
-
-	hashed, err := hash.Make(r, form.Password)
-	if err != nil {
-		return web.Fail(err)
-	}
-	if err := model.Update(r, &user, db.Values{"password": hashed, "must_change_password": true}); err != nil {
-		return web.Fail(err)
-	}
-	if err := actions.Audit(r, "staff.password_reset", "user", user.ID, nil); err != nil {
-		return web.Fail(err)
+	if err := actions.SetTemporaryPassword(r, &user, form.Password); err != nil {
+		return actions.Refused("password", err)
 	}
 
 	inertia.Flash(r, "toast", "Temporary password set. "+user.Name+" must choose a new one when they sign in.")

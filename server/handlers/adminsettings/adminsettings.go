@@ -12,6 +12,7 @@ import (
 
 	"app/actions"
 	"app/models"
+	"app/permissions"
 	"app/services"
 	"app/settings"
 	"app/smsgateway"
@@ -25,7 +26,8 @@ func Edit(r *web.Request) *web.Response {
 	env := services.From(r)
 
 	return inertia.Render("Admin/Settings", inertia.Props{
-		"settings": public(cfg),
+		"aiEditable": models.CurrentUser(r).Can(r, permissions.AISettings, models.Anywhere),
+		"settings":   public(cfg),
 		"secrets": map[string]string{
 			"sms_api_key": hint(cfg.SMSAPIKey),
 			"groq_key":    hint(cfg.GroqKey),
@@ -90,6 +92,9 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	next := keepSecrets(form.Settings, old, form.Clear)
+	if !user.Can(r, permissions.AISettings, models.Anywhere) {
+		next = keepAI(next, old)
+	}
 	next.AlertContact = strings.TrimSpace(next.AlertContact)
 	if !validAlertContact(next.AlertContact) {
 		return web.Invalid("alert_contact", "Enter an email address or a Bangladeshi mobile number, such as 01712345678.")
@@ -108,6 +113,16 @@ func Update(r *web.Request) *web.Response {
 	inertia.Flash(r, "toast", "Settings saved.")
 
 	return web.Back()
+}
+
+// keepAI leaves the AI keys and limits as they were, for staff who may change the other settings but not ai.settings.
+func keepAI(next, old settings.Settings) settings.Settings {
+	next.StudentAI = old.StudentAI
+	next.GroqKey, next.GeminiKey = old.GroqKey, old.GeminiKey
+	next.GroqModels, next.GeminiModels = old.GroqModels, old.GeminiModels
+	next.AIPracticePerDay, next.TutorPerDay, next.AIMonthlyTokens = old.AIPracticePerDay, old.TutorPerDay, old.AIMonthlyTokens
+
+	return next
 }
 
 func validAlertContact(contact string) bool {

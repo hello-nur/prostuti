@@ -17,6 +17,7 @@ import (
 
 	"app/actions"
 	"app/models"
+	"app/permissions"
 )
 
 // Columns are the sheet's columns in order. The last three are optional and mark a past board or admission question.
@@ -65,7 +66,12 @@ func Store(r *web.Request) *web.Response {
 
 	status := models.InReview
 	var reviewer *int64
-	if form.Publish && user.CanReview() {
+	access, err := user.Access(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	// An import can span subjects, so only reviewers of every subject publish straight away; others send rows to review.
+	if _, everywhere := access.Scopes(permissions.QuestionsPublish); form.Publish && everywhere {
 		status = models.Published
 		reviewer = &user.ID
 	}

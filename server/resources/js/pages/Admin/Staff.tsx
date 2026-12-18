@@ -77,7 +77,9 @@ export default function Staff({
                 <div>
                     <h1 className="text-2xl font-bold">Staff</h1>
                     <p className="mt-1 text-sm text-mute">
-                        Staff sign in at /staff/login with email and password, or with Google.
+                        Staff sign in at /staff/login with email and password, or with Google. Picking a role here gives
+                        only that role, everywhere; to give several roles or limit one to a subject, use{' '}
+                        <Link href="/admin/users">Users</Link>.
                     </p>
                 </div>
                 <button className="btn-pri" onClick={() => setAdding(!adding)}>

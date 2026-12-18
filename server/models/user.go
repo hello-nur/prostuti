@@ -12,23 +12,25 @@ import (
 	"go.laravel.com/mail"
 )
 
-type Role string
+// LegacyRole is the old single role kept in users.role so older app versions and the API keep working.
+// It is derived from the user's named roles (see actions.SyncLegacyRole) and never edited on its own.
+type LegacyRole string
 
 const (
-	StudentRole    Role = "student"
-	Teacher        Role = "teacher"
-	Reviewer       Role = "reviewer"
-	ExamManager    Role = "exam_manager"
-	ContentManager Role = "content_manager"
-	Admin          Role = "admin"
+	StudentRole    LegacyRole = "student"
+	Teacher        LegacyRole = "teacher"
+	Reviewer       LegacyRole = "reviewer"
+	ExamManager    LegacyRole = "exam_manager"
+	ContentManager LegacyRole = "content_manager"
+	Admin          LegacyRole = "admin"
 )
 
-var Roles = []Role{StudentRole, Teacher, Reviewer, ExamManager, ContentManager, Admin}
+var LegacyRoles = []LegacyRole{StudentRole, Teacher, Reviewer, ExamManager, ContentManager, Admin}
 
-// StaffRoles are the roles that open the admin panel.
-var StaffRoles = Roles[1:]
+// StaffRoles are the legacy roles that open the admin panel.
+var StaffRoles = LegacyRoles[1:]
 
-func roleNames(roles []Role) []string {
+func roleNames(roles []LegacyRole) []string {
 	names := make([]string, len(roles))
 	for i, role := range roles {
 		names[i] = string(role)
@@ -38,7 +40,7 @@ func roleNames(roles []Role) []string {
 }
 
 // RoleNames lists every role for an In rule.
-func RoleNames() []string { return roleNames(Roles) }
+func RoleNames() []string { return roleNames(LegacyRoles) }
 
 // StaffRoleNames lists the staff roles for an In rule.
 func StaffRoleNames() []string { return roleNames(StaffRoles) }
@@ -54,7 +56,7 @@ type User struct {
 	Provider               *social.Provider           `json:"-"`
 	ProviderID             *string                    `json:"-"`
 	Avatar                 *string                    `json:"avatar"`
-	Role                   Role                       `json:"role" db:",default"`
+	Role                   LegacyRole                 `json:"role" db:",default"`
 	PhoneVerifiedAt        *time.Time                 `json:"phone_verified_at"`
 	MustChangePassword     bool                       `json:"must_change_password"`
 	LastLoginAt            *time.Time                 `json:"last_login_at"`
@@ -67,6 +69,8 @@ type User struct {
 	UpdatedAt              time.Time                  `json:"updated_at"`
 
 	Student *Student `json:"student,omitzero" model:"has_one"`
+
+	access *Access
 }
 
 func CurrentUser(ctx context.Context) *User {
@@ -82,21 +86,9 @@ func (u *User) Contact() string {
 	return cmp.Or(deref(u.Email), deref(u.Phone))
 }
 
+// IsStaff reports whether the user holds a role that opens the admin panel, from the legacy column that mirrors their roles.
 func (u *User) IsStaff() bool {
-	return u.Role != StudentRole && slices.Contains(Roles, u.Role)
-}
-
-func (u *User) CanReview() bool {
-	return slices.Contains([]Role{Reviewer, ContentManager, Admin}, u.Role)
-}
-
-func (u *User) CanManageContent() bool {
-	return u.Role == ContentManager || u.Role == Admin
-}
-
-// CanManageExams covers exams, results and notices: the exam manager's job in the plan.
-func (u *User) CanManageExams() bool {
-	return u.Role == ExamManager || u.Role == Admin
+	return u.Role != StudentRole && slices.Contains(LegacyRoles, u.Role)
 }
 
 // HasProfile reports whether the user picked a class or exam group, which every study page depends on.
@@ -129,36 +121,6 @@ func (u *User) HasPassword() bool {
 
 func (u *User) HasTwoFactor() bool {
 	return u.TwoFactorConfirmedAt != nil && u.TwoFactorSecret != nil
-}
-
-func AccessAdmin() auth.Ability[User] {
-	return func(_ context.Context, user *User) error {
-		return auth.Allow(user.IsStaff())
-	}
-}
-
-func ReviewQuestions() auth.Ability[User] {
-	return func(_ context.Context, user *User) error {
-		return auth.Allow(user.CanReview())
-	}
-}
-
-func ManageContent() auth.Ability[User] {
-	return func(_ context.Context, user *User) error {
-		return auth.Allow(user.CanManageContent())
-	}
-}
-
-func ManageExams() auth.Ability[User] {
-	return func(_ context.Context, user *User) error {
-		return auth.Allow(user.CanManageExams())
-	}
-}
-
-func ManageSite() auth.Ability[User] {
-	return func(_ context.Context, user *User) error {
-		return auth.Allow(user.Role == Admin)
-	}
 }
 
 func deref(s *string) string {

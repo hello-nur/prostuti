@@ -81,13 +81,13 @@ func FindOrCreateUser(ctx context.Context, profile *social.Profile) (*models.Use
 	return &user, promote(ctx, &user)
 }
 
-// promote makes the owner's emails (ADMIN_EMAILS) admins, so the first admin needs no database edits.
+// promote makes the owner's emails (ADMIN_EMAILS) Super admins, so the first admin needs no database edits.
 func promote(ctx context.Context, user *models.User) error {
-	if user.Role == models.Admin || user.Email == nil || !slices.Contains(services.From(ctx).AdminEmails, strings.ToLower(*user.Email)) {
+	if !IsOwner(ctx, user) {
 		return nil
 	}
 
-	return model.Update(ctx, user, db.Values{"role": models.Admin})
+	return GrantOwner(ctx, user)
 }
 
 var (

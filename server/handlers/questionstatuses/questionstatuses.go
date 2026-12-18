@@ -13,6 +13,7 @@ import (
 
 	"app/actions"
 	"app/models"
+	"app/permissions"
 )
 
 type StatusChange struct {
@@ -33,6 +34,18 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+
+	access, err := models.CurrentUser(r).Access(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	// Reviewers limited to some subjects change only the questions in those subjects.
+	scopes, everywhere := access.Scopes(permissions.QuestionsPublish)
+	allowed, err := actions.InSubjectScope(model.Query[models.Question]().WhereIn("id", form.IDs), "subject_id", scopes, everywhere).Pluck[int64](r, "id")
+	if err != nil {
+		return web.Fail(err)
+	}
+	form.IDs = allowed
 
 	values := db.Values{"status": form.Status}
 	if form.Status == string(models.Published) {

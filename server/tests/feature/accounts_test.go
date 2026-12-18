@@ -87,7 +87,8 @@ func TestAdminsTurnPhoneSignInOn(t *testing.T) {
 
 func TestSettingsKeepSecretsOutOfThePage(t *testing.T) {
 	client := tests.New(t)
-	admin := client.Create(factories.Staff(models.Admin))
+	// AI keys need ai.settings, which only Super admin holds by default.
+	admin := client.Create(factories.SuperAdmin)
 	reviewer := client.Create(factories.Staff(models.Reviewer))
 
 	client.ActingAs(&reviewer).Get("/admin/settings").AssertForbidden()

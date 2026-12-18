@@ -105,7 +105,7 @@ function StaffMenu({ user }: { user: AuthUser }) {
                 <Avatar user={user} className="size-8" />
                 <span className="hidden text-left leading-tight md:block">
                     <span className="block max-w-40 truncate text-sm font-semibold">{user.name}</span>
-                    <span className="block text-xs text-mute">{roleText[user.role]}</span>
+                    <span className="block text-xs text-mute">{user.role_names.join(', ') || roleText[user.role]}</span>
                 </span>
                 <Icon name="chevron" className="size-4 text-mute" />
             </button>
@@ -114,7 +114,7 @@ function StaffMenu({ user }: { user: AuthUser }) {
                     <div className="border-b border-line px-3 pb-3 pt-2">
                         <p className="truncate text-sm font-semibold">{user.name}</p>
                         <p className="truncate text-xs text-mute">
-                            {roleText[user.role]}
+                            {user.role_names.join(', ') || roleText[user.role]}
                             {user.email ? ` · ${user.email}` : ''}
                         </p>
                     </div>
