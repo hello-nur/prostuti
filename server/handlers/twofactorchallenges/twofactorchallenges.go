@@ -15,6 +15,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/gate"
 	"app/models"
 	"app/twofactor"
@@ -56,6 +57,9 @@ func Store(r *web.Request) *web.Response {
 			return resp
 		}
 	} else if !twofactor.Valid(user.TwoFactorSecret.Value, form.Code, date.Now(r)) {
+		if err := actions.Audit(r, "staff.two_factor_failed", "user", user.ID, map[string]any{"method": "code"}); err != nil {
+			return web.Fail(err)
+		}
 		return web.Invalid("code", "That code is not right. Try the newest code in your app.")
 	}
 
@@ -74,6 +78,9 @@ func useRecoveryCode(r *web.Request, user *models.User, code string) *web.Respon
 	code = strings.ToLower(strings.TrimSpace(code))
 	i := slices.Index(codes, code)
 	if i < 0 {
+		if err := actions.Audit(r, "staff.two_factor_failed", "user", user.ID, map[string]any{"method": "recovery_code"}); err != nil {
+			return web.Fail(err)
+		}
 		return web.Invalid("recovery_code", "That recovery code is not right, or it was already used.")
 	}
 

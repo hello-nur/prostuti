@@ -66,7 +66,7 @@ Read `README.md` in this folder first: its rules and definition of done apply to
 
 ### 0.3 Staff security
 
-- [ ] Done
+- [x] Done
 
 **Build:** turn the existing staff two-factor requirement on by default for new installs; staff sessions expire after a period set in settings; record staff sign-ins and failed attempts in the audit log; show "last sign-in" on the Users screen.
 

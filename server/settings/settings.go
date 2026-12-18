@@ -47,10 +47,12 @@ type Settings struct {
 	TutorPerDay      int      `json:"tutor_per_day"`
 	AIMonthlyTokens  int      `json:"ai_monthly_tokens"`
 
-	StaffTwoFactor bool   `json:"staff_two_factor"`
-	SupportEmail   string `json:"support_email"`
-	SupportPhone   string `json:"support_phone"`
-	Notice         string `json:"notice"`
+	StaffTwoFactor bool `json:"staff_two_factor"`
+	// StaffSessionMinutes signs staff out after this many minutes without a request; 0 keeps them signed in like students.
+	StaffSessionMinutes int    `json:"staff_session_minutes"`
+	SupportEmail        string `json:"support_email"`
+	SupportPhone        string `json:"support_phone"`
+	Notice              string `json:"notice"`
 	// ResultSMSNumber is where students text "SSC DHA <roll> <year>" for a board result.
 	ResultSMSNumber string `json:"result_sms_number"`
 
@@ -87,6 +89,9 @@ func Defaults() Settings {
 		TutorPerDay:      30,
 		ResultSMSNumber:  "16140",
 		AlertThreshold:   10,
+		// New installs ask every staff member for an authenticator code. Installs that saved settings before keep their choice.
+		StaffTwoFactor:      true,
+		StaffSessionMinutes: 120,
 	}
 }
 

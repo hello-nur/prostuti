@@ -24,6 +24,7 @@ interface Settings {
     tutor_per_day: number;
     ai_monthly_tokens: number;
     staff_two_factor: boolean;
+    staff_session_minutes: number;
     support_email: string;
     support_phone: string;
     result_sms_number: string;
@@ -389,6 +390,18 @@ export default function SettingsPage({
                     <p className="text-xs text-mute">
                         Staff without it are sent to set it up before they can open the admin panel.
                     </p>
+                    <Field
+                        label="Staff session length (minutes)"
+                        error={errors.staff_session_minutes}
+                        help="Staff who make no request for this long are signed out and must sign in again. Staff are then never remembered on a device. 0 turns this off."
+                    >
+                        <NumberInput
+                            value={data.staff_session_minutes}
+                            min={0}
+                            max={10_080}
+                            onChange={(v) => setData('staff_session_minutes', v)}
+                        />
+                    </Field>
                 </Section>
 
                 <Section title="Error alerts">
