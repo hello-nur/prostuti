@@ -52,7 +52,9 @@ func Index(r *web.Request) *web.Response {
 		return web.Abort(404)
 	}
 	levels, err := model.Query[models.Level]().OrderBy("sort").
-		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] { return q.OrderBy("sort") }).Get(r)
+		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] {
+			return q.WhereEq("active", true).OrderBy("sort")
+		}).Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -86,7 +88,7 @@ func trackOf(r *web.Request) (models.Level, models.Track, bool, *web.Response) {
 	if err != nil {
 		return level, models.Track{}, false, web.Fail(err)
 	}
-	track, err := model.Query[models.Track]().WhereEq("level_id", level.ID).WhereEq("slug", r.PathValue("track")).First(r)
+	track, err := model.Query[models.Track]().WhereEq("level_id", level.ID).WhereEq("slug", r.PathValue("track")).WhereEq("active", true).First(r)
 	if db.IsNotFound(err) {
 		return level, track, false, web.Abort(404)
 	}
@@ -102,7 +104,9 @@ func Level(r *web.Request) *web.Response {
 		return web.Abort(404)
 	}
 	level, err := model.Query[models.Level]().WhereEq("slug", r.PathValue("level")).
-		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] { return q.OrderBy("sort") }).First(r)
+		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] {
+			return q.WhereEq("active", true).OrderBy("sort")
+		}).First(r)
 	if db.IsNotFound(err) {
 		return web.Abort(404)
 	}

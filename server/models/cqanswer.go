@@ -1,6 +1,10 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"go.laravel.com/db"
+)
 
 // CQAnswer is a student's written answer to a creative question, marked part by part.
 type CQAnswer struct {
@@ -56,4 +60,43 @@ func (p CQAnswerPart) Marks() *int {
 	}
 
 	return p.AIMarks
+}
+
+// IELTS writing statuses.
+const (
+	WritingPending = "pending"
+	WritingScored  = "scored"
+	WritingFailed  = "failed"
+)
+
+// Bands are the four public IELTS Writing criteria, each 0 to 9, and the overall band in half bands.
+type Bands struct {
+	Task      float64 `json:"task"`
+	Coherence float64 `json:"coherence"`
+	Lexical   float64 `json:"lexical"`
+	Grammar   float64 `json:"grammar"`
+	Overall   float64 `json:"overall"`
+}
+
+// IELTSWriting is a student's answer to an IELTS Writing task, with the AI's bands and feedback.
+type IELTSWriting struct {
+	ID         int64           `json:"id"`
+	UserID     int64           `json:"user_id"`
+	QuestionID int64           `json:"question_id"`
+	Task       int             `json:"task"`
+	Essay      string          `json:"essay"`
+	Words      int             `json:"words"`
+	Status     string          `json:"status" db:",default"`
+	Bands      *db.JSON[Bands] `json:"bands"`
+	FeedbackEn *string         `json:"feedback_en"`
+	FeedbackBn *string         `json:"feedback_bn"`
+	Error      *string         `json:"-"`
+	CreatedAt  time.Time       `json:"created_at"`
+	UpdatedAt  time.Time       `json:"updated_at"`
+
+	Question *Question `json:"question,omitzero" model:"belongs_to"`
+}
+
+func (IELTSWriting) TableName() string {
+	return "ielts_writings"
 }

@@ -14,18 +14,21 @@ export default function CQMarking({
     tokens_used,
     subjects,
     snap_per_day,
+    ielts_per_day = 2,
 }: {
     marking: Marking;
     defaults: Marking;
     tokens_used: number;
     subjects: { id: number; slug: string; name_en: string }[];
     snap_per_day: number;
+    ielts_per_day?: number;
 }) {
-    const form = useForm<Marking & { snap_per_day: number }>({
+    const form = useForm<Marking & { snap_per_day: number; ielts_per_day: number }>({
         ...marking,
         rubric: marking.rubric || defaults.rubric,
         subjects: marking.subjects ?? {},
         snap_per_day,
+        ielts_per_day,
     });
     const setSubject = (slug: string, text: string) =>
         form.setData('subjects', { ...form.data.subjects, [slug]: text });
@@ -74,6 +77,15 @@ export default function CQMarking({
                             className="field mt-1"
                             value={form.data.snap_per_day}
                             onChange={(e) => form.setData('snap_per_day', Number(e.target.value))}
+                        />
+                    </label>
+                    <label className="block">
+                        <span className="font-medium">IELTS Writing answers scored per student a day (0 = off)</span>
+                        <input
+                            type="number"
+                            className="field mt-1"
+                            value={form.data.ielts_per_day}
+                            onChange={(e) => form.setData('ielts_per_day', Number(e.target.value))}
                         />
                     </label>
                 </div>

@@ -98,6 +98,9 @@ func (in *QuestionInput) Check() error {
 		return in.checkOptions()
 	case models.CQ:
 		return in.checkParts()
+	case models.Writing:
+		in.Options, in.Parts = nil, nil
+		return nil
 	case models.Listening:
 		if strings.TrimSpace(in.AudioPath) == "" {
 			return errors.New("a listening question needs a sound clip")
@@ -331,7 +334,7 @@ func UpdateQuestion(ctx context.Context, q *models.Question, in QuestionInput) e
 
 // saveBody writes the options or parts and the sources. Options keep their IDs so students' past answers stay linked...
 func saveBody(ctx context.Context, q *models.Question, in QuestionInput) error {
-	if in.Type != models.CQ {
+	if in.Type != models.CQ && in.Type != models.Writing {
 		if err := saveOptions(ctx, q, in); err != nil {
 			return err
 		}

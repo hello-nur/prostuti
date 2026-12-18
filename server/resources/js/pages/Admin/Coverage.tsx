@@ -27,6 +27,8 @@ interface TrackRow {
     id: number;
     name_en: string;
     name_bn: string;
+    active: boolean;
+    gaps: number;
     subjects: SubjectRow[];
 }
 
@@ -42,6 +44,7 @@ interface Props {
     target: number;
     curricula: string[] | null;
     filters: { curriculum: string };
+    canSwitch?: boolean;
 }
 
 /** Green at the target, amber from half of it, red below half. */
@@ -51,7 +54,7 @@ function tone(published: number, target: number) {
     return 'bg-bad/15 text-bad';
 }
 
-export default function Coverage({ levels, target, curricula, filters }: Props) {
+export default function Coverage({ levels, target, curricula, filters, canSwitch = false }: Props) {
     const [open, setOpen] = useState<string | null>(null);
     const chapters = levels.flatMap((l) => l.tracks.flatMap((t) => t.subjects.flatMap((s) => s.chapters)));
     const unique = new Map(chapters.map((c) => [c.id, c]));
@@ -98,9 +101,42 @@ export default function Coverage({ levels, target, curricula, filters }: Props) 
                         <div className="mt-2 space-y-3">
                             {level.tracks.map((track) => (
                                 <div key={track.id} className="card p-4">
-                                    <h3 className="font-medium">
-                                        {track.name_en} <span className="text-mute">· {track.name_bn}</span>
-                                    </h3>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <h3 className="font-medium">
+                                            {track.name_en} <span className="text-mute">· {track.name_bn}</span>
+                                        </h3>
+                                        <span
+                                            className={`chip ${track.active ? 'bg-ok-soft text-ok' : 'bg-line text-mute'}`}
+                                        >
+                                            {track.active ? 'Open to students' : 'Hidden from students'}
+                                        </span>
+                                        {!track.active && track.gaps > 0 && (
+                                            <span className="text-xs text-mute">
+                                                {track.gaps} chapters below target
+                                            </span>
+                                        )}
+                                        {canSwitch && (
+                                            <button
+                                                type="button"
+                                                className="btn-soft ml-auto px-3 py-1 text-xs"
+                                                disabled={!track.active && track.gaps > 0}
+                                                title={
+                                                    !track.active && track.gaps > 0
+                                                        ? 'Every chapter needs the target number of published questions first.'
+                                                        : undefined
+                                                }
+                                                onClick={() =>
+                                                    router.put(
+                                                        `/admin/tracks/${track.id}/switch`,
+                                                        { active: !track.active },
+                                                        { preserveScroll: true },
+                                                    )
+                                                }
+                                            >
+                                                {track.active ? 'Hide' : 'Open to students'}
+                                            </button>
+                                        )}
+                                    </div>
                                     <ul className="mt-2 divide-y divide-line">
                                         {track.subjects.map((s) => {
                                             const key = `${track.id}-${s.id}`;

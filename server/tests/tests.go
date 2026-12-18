@@ -44,7 +44,7 @@ func Fresh(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 			"WORKFLOW_STORE":       "memory",
 		}),
 		laraveltest.RefreshDatabase,
-		laraveltest.SeedOnce("catalog", "bank", "school", "templates"),
+		laraveltest.SeedOnce("catalog", "bank", "school", "templates", "ielts"),
 	}, with...)
 
 	return laraveltest.New(t, bootstrap.Options(), with...)

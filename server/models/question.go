@@ -50,6 +50,8 @@ const (
 	Order QuestionType = "order"
 	// Listening is an MCQ about a sound clip.
 	Listening QuestionType = "listening"
+	// Writing is an IELTS Writing task: a prompt only, scored by the AI against the band criteria.
+	Writing QuestionType = "writing"
 )
 
 // ChoiceTypes are answered by picking one option.
@@ -59,7 +61,7 @@ var ChoiceTypes = []QuestionType{MCQ, Picture, TrueFalse, Listening}
 var AutoTypes = []QuestionType{MCQ, Picture, Match, Fill, TrueFalse, Order, Listening}
 
 // QuestionTypes are every type, for the editor and filters.
-var QuestionTypes = append([]QuestionType{CQ}, AutoTypes...)
+var QuestionTypes = append([]QuestionType{CQ, Writing}, AutoTypes...)
 
 // IsChoice reports whether the type is answered by picking one option.
 func (t QuestionType) IsChoice() bool {

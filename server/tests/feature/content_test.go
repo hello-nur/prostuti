@@ -294,9 +294,13 @@ func TestTheBankAddsOnlyQuestionsTheServerDoesNotHave(t *testing.T) {
 	if before < 500 {
 		t.Fatalf("the bank seeded %d questions, want the app's full bank including job questions", before)
 	}
+	total, err := model.Query[models.Question]().Count(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := seeders.Bank(ctx); err != nil {
 		t.Fatal(err)
 	}
-	client.AssertDatabaseCount("questions", before)
+	client.AssertDatabaseCount("questions", int(total))
 	client.AssertDatabaseHas("tracks", db.Values{"slug": "job-bcs", "negative_mark": 0.5})
 }

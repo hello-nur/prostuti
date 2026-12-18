@@ -19,6 +19,7 @@ var All = []laravel.Seeder{
 	{Name: "bank", Run: Bank, WithoutEvents: true},
 	{Name: "school", Run: School, WithoutEvents: true},
 	{Name: "templates", Run: Templates, WithoutEvents: true},
+	{Name: "ielts", Run: IELTS, WithoutEvents: true},
 }
 
 //go:embed data/catalog.json
@@ -41,6 +42,8 @@ type catalogFile struct {
 			NameBn       string   `json:"name_bn"`
 			NegativeMark float64  `json:"negative_mark"`
 			Subjects     []string `json:"subjects"`
+			// Hidden groups start switched off until their content target is met.
+			Hidden bool `json:"hidden"`
 		} `json:"tracks"`
 	} `json:"levels"`
 	Subjects []struct {
@@ -102,7 +105,7 @@ func Catalog(ctx context.Context) error {
 		for j, t := range l.Tracks {
 			track, created, err := model.FirstOrCreate[models.Track](ctx,
 				db.Values{"slug": t.Slug},
-				db.Values{"level_id": level.ID, "name_en": t.NameEn, "name_bn": t.NameBn, "negative_mark": t.NegativeMark, "sort": j},
+				db.Values{"level_id": level.ID, "name_en": t.NameEn, "name_bn": t.NameBn, "negative_mark": t.NegativeMark, "sort": j, "active": !t.Hidden},
 			)
 			if err != nil {
 				return fmt.Errorf("track %s: %w", t.Slug, err)

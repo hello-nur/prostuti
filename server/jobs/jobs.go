@@ -5,4 +5,5 @@ var All = []any{
 	PrepareAIPractice{},
 	MarkCQAnswer{},
 	SolveSnap{},
+	ScoreIELTSWriting{},
 }

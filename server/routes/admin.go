@@ -72,6 +72,7 @@ import (
 	"app/handlers/staffpasswords"
 	"app/handlers/ticketreplies"
 	"app/handlers/trackplacements"
+	"app/handlers/trackswitches"
 	"app/handlers/userblocks"
 	"app/handlers/userpasswords"
 	"app/handlers/userroles"
@@ -130,6 +131,7 @@ func Admin(route *routing.Router) {
 
 	syllabus := route.Middleware(gate.Can(permissions.SyllabusEdit))
 	syllabus.Get("/syllabus", adminchapters.Index).Name("syllabus")
+	syllabus.Put("/tracks/{track}/switch", trackswitches.Update).Name("tracks.switch.update")
 	syllabus.Post("/levels", adminlevels.Store).Name("levels.store")
 	syllabus.Put("/levels/{level}", adminlevels.Update).Name("levels.update")
 	syllabus.Post("/tracks", admintracks.Store).Name("tracks.store")

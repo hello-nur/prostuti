@@ -310,7 +310,7 @@ func editor(r *web.Request, question *models.Question, reports []models.Report) 
 // bodyField is where the editor shows a problem with the question's answer part.
 func bodyField(t models.QuestionType) string {
 	switch t {
-	case models.CQ, models.MCQ, "":
+	case models.CQ, models.MCQ, models.Writing, "":
 		return "stem"
 	case models.Listening:
 		return "audio"

@@ -98,6 +98,9 @@ type Settings struct {
 	// https://cdn.example.com; the CDN fetches them from this site's /storage.
 	MediaURL string `json:"media_url"`
 
+	// IELTSPerDay is how many IELTS Writing answers a student may have scored in 24 hours; 0 turns scoring off.
+	IELTSPerDay int `json:"ielts_per_day"`
+
 	// SnapPerDay is how many photographed questions a student may have explained in 24 hours; 0 turns it off.
 	SnapPerDay int `json:"snap_per_day"`
 }
@@ -339,6 +342,7 @@ func Defaults() Settings {
 		Notifications:        DefaultNotifications(),
 		CQMarking:            DefaultCQMarking(),
 		SnapPerDay:           5,
+		IELTSPerDay:          2,
 	}
 }
 

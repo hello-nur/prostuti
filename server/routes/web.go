@@ -38,6 +38,7 @@ import (
 	"app/handlers/groupreports"
 	"app/handlers/help"
 	"app/handlers/home"
+	"app/handlers/ieltswritings"
 	"app/handlers/inbox"
 	"app/handlers/leaderboard"
 	"app/handlers/learn"
@@ -195,6 +196,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Post("/snap", snaps.Store).Name("snap.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("snaps"))
 				route.Get("/snap/{snap}", snaps.Show).Name("snap.show")
 				route.Get("/snap/{snap}/photo", snaps.Photo).Name("snap.photo")
+				route.Get("/ielts/writing", ieltswritings.Index).Name("ielts.writing.index")
+				route.Post("/ielts/writing", ieltswritings.Store).Name("ielts.writing.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("ielts-writings"))
+				route.Get("/ielts/writing/{writing}", ieltswritings.Show).Name("ielts.writing.show")
 				route.Get("/bookmarks", bookmarks.Index).Name("bookmarks.index")
 				route.Put("/bookmarks/{bookmark}", bookmarks.Update).Name("bookmarks.update")
 				route.Get("/progress", progress.Show).Name("progress.show")

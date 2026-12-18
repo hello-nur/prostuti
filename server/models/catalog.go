@@ -26,10 +26,12 @@ type Track struct {
 	NegativeMark float64 `json:"negative_mark"`
 	Sort         int     `json:"sort"`
 	// PlacementCount and PlacementMinutes are the size and time of the group's placement test.
-	PlacementCount   int       `json:"placement_count" db:",default"`
-	PlacementMinutes int       `json:"placement_minutes" db:",default"`
-	CreatedAt        time.Time `json:"created_at"`
-	UpdatedAt        time.Time `json:"updated_at"`
+	PlacementCount   int `json:"placement_count" db:",default"`
+	PlacementMinutes int `json:"placement_minutes" db:",default"`
+	// Active groups are the ones students can pick; a new group stays hidden until its content target is met.
+	Active    bool      `json:"active" db:",default"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 
 	Level    *Level    `json:"level,omitzero" model:"belongs_to"`
 	Subjects []Subject `json:"subjects,omitzero" model:"belongs_to_many"`

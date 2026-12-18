@@ -118,7 +118,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.11 New tracks
 
-- [ ] Done
+- [x] Done
 
 **Build (catalog rows plus content, using `subject_track` to share subjects):**
 - Madrasah: Ebtedayi, Dakhil and Alim levels; new subjects Arabic, Quran and Tajwid, Hadith, Aqaid and Fiqh; general subjects shared with SSC and HSC.

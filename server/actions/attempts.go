@@ -71,7 +71,9 @@ func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*model
 		parts = slices.Clone(in.Template.Distribution.V)
 		in.SubjectIDs, in.Count = nil, 0
 		for _, part := range parts {
-			picked, err := pickFresh(ctx, user, PublishedMCQs().WhereEq("subject_id", part.SubjectID), part.Count)
+			// Ready-made tests take any pick-one question, so IELTS Listening tests get their sound clips.
+			pool := model.Query[models.Question]().WhereEq("status", models.Published).WhereIn("type", models.ChoiceTypes)
+			picked, err := pickFresh(ctx, user, pool.WhereEq("subject_id", part.SubjectID), part.Count)
 			if err != nil {
 				return nil, err
 			}

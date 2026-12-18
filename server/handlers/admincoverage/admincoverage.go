@@ -44,6 +44,8 @@ type trackRow struct {
 	ID       int64        `json:"id"`
 	NameEn   string       `json:"name_en"`
 	NameBn   string       `json:"name_bn"`
+	Active   bool         `json:"active"`
+	Gaps     int          `json:"gaps"`
 	Subjects []subjectRow `json:"subjects"`
 }
 
@@ -109,11 +111,15 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	gaps, err := actions.TrackGaps(r, cfg.CoverageTarget)
+	if err != nil {
+		return web.Fail(err)
+	}
 	tree := []levelRow{}
 	for _, l := range levels {
 		level := levelRow{ID: l.ID, NameEn: l.NameEn, NameBn: l.NameBn, Tracks: []trackRow{}}
 		for _, t := range l.Tracks {
-			track := trackRow{ID: t.ID, NameEn: t.NameEn, NameBn: t.NameBn, Subjects: []subjectRow{}}
+			track := trackRow{ID: t.ID, NameEn: t.NameEn, NameBn: t.NameBn, Active: t.Active, Gaps: gaps[t.ID], Subjects: []subjectRow{}}
 			for _, s := range t.Subjects {
 				if row, ok := rows[s.ID]; ok && len(row.Chapters) > 0 {
 					track.Subjects = append(track.Subjects, row)
@@ -128,7 +134,9 @@ func Index(r *web.Request) *web.Response {
 		}
 	}
 
+	user := models.CurrentUser(r)
 	return inertia.Render("Admin/Coverage", inertia.Props{
+		"canSwitch": user.Can(r, permissions.SyllabusEdit, models.Anywhere),
 		"levels":    tree,
 		"target":    cfg.CoverageTarget,
 		"curricula": cfg.Curricula,

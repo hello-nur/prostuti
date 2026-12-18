@@ -107,7 +107,7 @@ func Update(r *web.Request) *web.Response {
 	next.App = old.App
 	// Phase 2 areas have their own pages too.
 	next.Community, next.Leagues, next.Notifications = old.Community, old.Leagues, old.Notifications
-	next.CQMarking, next.SnapPerDay = old.CQMarking, old.SnapPerDay
+	next.CQMarking, next.SnapPerDay, next.IELTSPerDay = old.CQMarking, old.SnapPerDay, old.IELTSPerDay
 	next.MediaURL = strings.TrimRight(strings.TrimSpace(next.MediaURL), "/")
 	next.AITakaPerMillion = old.AITakaPerMillion
 	next.AlertContact = strings.TrimSpace(next.AlertContact)

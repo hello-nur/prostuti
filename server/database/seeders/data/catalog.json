@@ -219,6 +219,32 @@
       "ban",
       "eng"
      ]
+    },
+    {
+     "slug": "agri",
+     "name_en": "Agriculture cluster",
+     "name_bn": "কৃষি গুচ্ছ",
+     "negative_mark": 0.25,
+     "subjects": [
+      "hsc_phy",
+      "hsc_che",
+      "hsc_bio",
+      "hsc_hmath",
+      "eng"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "iba",
+     "name_en": "IBA (BBA)",
+     "name_bn": "আইবিএ (বিবিএ)",
+     "negative_mark": 0.25,
+     "subjects": [
+      "eng",
+      "job_math",
+      "job_mental"
+     ],
+     "hidden": true
     }
    ]
   },
@@ -419,6 +445,143 @@
       "c8_bgs",
       "c8_ict"
      ]
+    }
+   ]
+  },
+  {
+   "slug": "ebtedayi",
+   "name_en": "Ebtedayi (Madrasah)",
+   "name_bn": "ইবতেদায়ি (মাদরাসা)",
+   "tracks": [
+    {
+     "slug": "ebtedayi",
+     "name_en": "Ebtedayi",
+     "name_bn": "ইবতেদায়ি",
+     "negative_mark": 0,
+     "subjects": [
+      "ebt_arabic",
+      "ebt_quran",
+      "ebt_aqaid",
+      "c5_ban",
+      "c5_eng",
+      "c5_math",
+      "c5_sci",
+      "c5_bgs"
+     ],
+     "hidden": true
+    }
+   ]
+  },
+  {
+   "slug": "dakhil",
+   "name_en": "Dakhil (Madrasah)",
+   "name_bn": "দাখিল (মাদরাসা)",
+   "tracks": [
+    {
+     "slug": "dakhil",
+     "name_en": "Dakhil",
+     "name_bn": "দাখিল",
+     "negative_mark": 0,
+     "subjects": [
+      "dakhil_arabic",
+      "dakhil_quran",
+      "dakhil_hadith",
+      "dakhil_aqaid",
+      "ban",
+      "eng",
+      "ssc_math",
+      "ssc_ict",
+      "ssc_bgs"
+     ],
+     "hidden": true
+    }
+   ]
+  },
+  {
+   "slug": "alim",
+   "name_en": "Alim (Madrasah)",
+   "name_bn": "আলিম (মাদরাসা)",
+   "tracks": [
+    {
+     "slug": "alim",
+     "name_en": "Alim",
+     "name_bn": "আলিম",
+     "negative_mark": 0,
+     "subjects": [
+      "alim_arabic",
+      "alim_quran",
+      "alim_hadith",
+      "alim_aqaid",
+      "ban",
+      "eng",
+      "hsc_ict"
+     ],
+     "hidden": true
+    }
+   ]
+  },
+  {
+   "slug": "english",
+   "name_en": "English skills",
+   "name_bn": "ইংরেজি দক্ষতা",
+   "tracks": [
+    {
+     "slug": "english-school",
+     "name_en": "English for Class 1–8",
+     "name_bn": "ইংরেজি (১ম–৮ম শ্রেণি)",
+     "negative_mark": 0,
+     "subjects": [
+      "eng_grammar",
+      "eng_vocab",
+      "eng_reading",
+      "eng_spoken"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "english-ssc-hsc",
+     "name_en": "English for SSC and HSC",
+     "name_bn": "ইংরেজি (এসএসসি ও এইচএসসি)",
+     "negative_mark": 0,
+     "subjects": [
+      "eng_grammar",
+      "eng_vocab",
+      "eng_reading",
+      "eng_spoken"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "english-adult",
+     "name_en": "English for jobs and university",
+     "name_bn": "ইংরেজি (চাকরি ও বিশ্ববিদ্যালয়)",
+     "negative_mark": 0,
+     "subjects": [
+      "eng_grammar",
+      "eng_vocab",
+      "eng_reading",
+      "eng_spoken"
+     ],
+     "hidden": true
+    }
+   ]
+  },
+  {
+   "slug": "ielts",
+   "name_en": "IELTS",
+   "name_bn": "আইইএলটিএস",
+   "tracks": [
+    {
+     "slug": "ielts-academic",
+     "name_en": "IELTS Academic",
+     "name_bn": "আইইএলটিএস একাডেমিক",
+     "negative_mark": 0,
+     "subjects": [
+      "ielts_reading",
+      "ielts_listening",
+      "ielts_writing"
+     ],
+     "hidden": true
     }
    ]
   }
@@ -1442,6 +1605,253 @@
    "name_bn": "তথ্য ও যোগাযোগ প্রযুক্তি (৮ম শ্রেণি)",
    "icon": "⌨",
    "chapters": []
+  },
+  {
+   "slug": "ebt_arabic",
+   "name_en": "Arabic (Ebtedayi)",
+   "name_bn": "আরবি (ইবতেদায়ি)",
+   "icon": "ع",
+   "chapters": [
+    "Arabic letters (আরবি হরফ)",
+    "Harakat and reading (হরকত ও পঠন)",
+    "Everyday words (দৈনন্দিন শব্দ)",
+    "Short sentences (ছোট বাক্য)"
+   ]
+  },
+  {
+   "slug": "ebt_quran",
+   "name_en": "Quran and Tajwid (Ebtedayi)",
+   "name_bn": "কুরআন ও তাজবিদ (ইবতেদায়ি)",
+   "icon": "📖",
+   "chapters": [
+    "Makharij: where letters are said (মাখরাজ)",
+    "Sifat of letters (সিফাত)",
+    "Nun sakin and tanwin (নুন সাকিন ও তানবীন)",
+    "Mim sakin (মিম সাকিন)",
+    "Selected surahs (নির্বাচিত সূরা)"
+   ]
+  },
+  {
+   "slug": "ebt_aqaid",
+   "name_en": "Aqaid and Fiqh (Ebtedayi)",
+   "name_bn": "আকাইদ ও ফিকহ (ইবতেদায়ি)",
+   "icon": "🕌",
+   "chapters": [
+    "Tawhid (তাওহিদ)",
+    "Risalat (রিসালাত)",
+    "Akhirat (আখিরাত)",
+    "Taharat (তাহারাত)",
+    "Salat (সালাত)",
+    "Sawm (সাওম)"
+   ]
+  },
+  {
+   "slug": "dakhil_arabic",
+   "name_en": "Arabic (Dakhil)",
+   "name_bn": "আরবি (দাখিল)",
+   "icon": "ع",
+   "chapters": [
+    "Letters and reading (হরফ ও পঠন)",
+    "Vocabulary (শব্দভান্ডার)",
+    "Sarf: word forms (সরফ)",
+    "Nahw: sentence structure (নাহু)",
+    "Translation (অনুবাদ)",
+    "Reading comprehension (অনুধাবন)"
+   ]
+  },
+  {
+   "slug": "dakhil_quran",
+   "name_en": "Quran and Tajwid (Dakhil)",
+   "name_bn": "কুরআন ও তাজবিদ (দাখিল)",
+   "icon": "📖",
+   "chapters": [
+    "Makharij: where letters are said (মাখরাজ)",
+    "Sifat of letters (সিফাত)",
+    "Nun sakin and tanwin (নুন সাকিন ও তানবীন)",
+    "Mim sakin (মিম সাকিন)",
+    "Madd: lengthening (মাদ)",
+    "Waqf: stopping (ওয়াকফ)",
+    "Selected surahs (নির্বাচিত সূরা)"
+   ]
+  },
+  {
+   "slug": "dakhil_hadith",
+   "name_en": "Hadith (Dakhil)",
+   "name_bn": "হাদিস (দাখিল)",
+   "icon": "📜",
+   "chapters": [
+    "Introduction to Hadith (হাদিসের পরিচয়)",
+    "Iman: faith (ঈমান)",
+    "Taharat and Salat (তাহারাত ও সালাত)",
+    "Akhlaq: character (আখলাক)",
+    "Muamalat: dealings (মুয়ামালাত)"
+   ]
+  },
+  {
+   "slug": "dakhil_aqaid",
+   "name_en": "Aqaid and Fiqh (Dakhil)",
+   "name_bn": "আকাইদ ও ফিকহ (দাখিল)",
+   "icon": "🕌",
+   "chapters": [
+    "Tawhid (তাওহিদ)",
+    "Risalat (রিসালাত)",
+    "Akhirat (আখিরাত)",
+    "Taharat (তাহারাত)",
+    "Salat (সালাত)",
+    "Sawm (সাওম)",
+    "Zakat (যাকাত)",
+    "Hajj (হজ)"
+   ]
+  },
+  {
+   "slug": "alim_arabic",
+   "name_en": "Arabic (Alim)",
+   "name_bn": "আরবি (আলিম)",
+   "icon": "ع",
+   "chapters": [
+    "Letters and reading (হরফ ও পঠন)",
+    "Vocabulary (শব্দভান্ডার)",
+    "Sarf: word forms (সরফ)",
+    "Nahw: sentence structure (নাহু)",
+    "Translation (অনুবাদ)",
+    "Reading comprehension (অনুধাবন)"
+   ]
+  },
+  {
+   "slug": "alim_quran",
+   "name_en": "Quran and Tajwid (Alim)",
+   "name_bn": "কুরআন ও তাজবিদ (আলিম)",
+   "icon": "📖",
+   "chapters": [
+    "Makharij: where letters are said (মাখরাজ)",
+    "Sifat of letters (সিফাত)",
+    "Nun sakin and tanwin (নুন সাকিন ও তানবীন)",
+    "Mim sakin (মিম সাকিন)",
+    "Madd: lengthening (মাদ)",
+    "Waqf: stopping (ওয়াকফ)",
+    "Selected surahs (নির্বাচিত সূরা)"
+   ]
+  },
+  {
+   "slug": "alim_hadith",
+   "name_en": "Hadith (Alim)",
+   "name_bn": "হাদিস (আলিম)",
+   "icon": "📜",
+   "chapters": [
+    "Introduction to Hadith (হাদিসের পরিচয়)",
+    "Iman: faith (ঈমান)",
+    "Taharat and Salat (তাহারাত ও সালাত)",
+    "Akhlaq: character (আখলাক)",
+    "Muamalat: dealings (মুয়ামালাত)"
+   ]
+  },
+  {
+   "slug": "alim_aqaid",
+   "name_en": "Aqaid and Fiqh (Alim)",
+   "name_bn": "আকাইদ ও ফিকহ (আলিম)",
+   "icon": "🕌",
+   "chapters": [
+    "Tawhid (তাওহিদ)",
+    "Risalat (রিসালাত)",
+    "Akhirat (আখিরাত)",
+    "Taharat (তাহারাত)",
+    "Salat (সালাত)",
+    "Sawm (সাওম)",
+    "Zakat (যাকাত)",
+    "Hajj (হজ)"
+   ]
+  },
+  {
+   "slug": "eng_grammar",
+   "name_en": "English grammar",
+   "name_bn": "ইংরেজি গ্রামার",
+   "icon": "Aa",
+   "chapters": [
+    "Parts of speech",
+    "Tenses",
+    "Subject–verb agreement",
+    "Articles and prepositions",
+    "Voice",
+    "Narration",
+    "Transformation of sentences",
+    "Right form of verbs"
+   ]
+  },
+  {
+   "slug": "eng_vocab",
+   "name_en": "English vocabulary",
+   "name_bn": "ইংরেজি শব্দভান্ডার",
+   "icon": "📚",
+   "chapters": [
+    "Everyday words",
+    "Synonyms and antonyms",
+    "Phrases and idioms",
+    "Word formation",
+    "Spelling",
+    "One-word substitution"
+   ]
+  },
+  {
+   "slug": "eng_reading",
+   "name_en": "English reading",
+   "name_bn": "ইংরেজি রিডিং",
+   "icon": "📰",
+   "chapters": [
+    "Finding the main idea",
+    "Details and facts",
+    "Guessing word meaning",
+    "Inference",
+    "Ordering events"
+   ]
+  },
+  {
+   "slug": "eng_spoken",
+   "name_en": "Spoken English drills",
+   "name_bn": "স্পোকেন ইংলিশ",
+   "icon": "🗣",
+   "chapters": [
+    "Greetings and introductions",
+    "Asking and answering",
+    "Daily routines",
+    "Shopping and travel",
+    "Polite requests",
+    "Pronunciation and listening"
+   ]
+  },
+  {
+   "slug": "ielts_reading",
+   "name_en": "IELTS Reading",
+   "name_bn": "আইইএলটিএস রিডিং",
+   "icon": "📖",
+   "chapters": [
+    "True, False, Not Given",
+    "Matching headings",
+    "Multiple choice",
+    "Sentence and summary completion",
+    "Matching information"
+   ]
+  },
+  {
+   "slug": "ielts_listening",
+   "name_en": "IELTS Listening",
+   "name_bn": "আইইএলটিএস লিসেনিং",
+   "icon": "🎧",
+   "chapters": [
+    "Part 1: everyday conversation",
+    "Part 2: everyday talk",
+    "Part 3: study conversation",
+    "Part 4: academic talk"
+   ]
+  },
+  {
+   "slug": "ielts_writing",
+   "name_en": "IELTS Writing",
+   "name_bn": "আইইএলটিএস রাইটিং",
+   "icon": "✍",
+   "chapters": [
+    "Task 1: describe a chart, map or process",
+    "Task 2: essay"
+   ]
   }
  ]
 }

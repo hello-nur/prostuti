@@ -32,7 +32,7 @@ func Edit(r *web.Request) *web.Response {
 
 	return inertia.Render("Admin/CQMarking", inertia.Props{
 		"marking": cfg.CQMarking, "defaults": settings.DefaultCQMarking(), "tokens_used": used, "subjects": subjects,
-		"snap_per_day": cfg.SnapPerDay,
+		"snap_per_day": cfg.SnapPerDay, "ielts_per_day": cfg.IELTSPerDay,
 	})
 }
 
@@ -40,6 +40,8 @@ type Form struct {
 	settings.CQMarking `json:",inline"`
 	// SnapPerDay is the "snap a question" daily limit, set on the same page as the other photo features.
 	SnapPerDay int `json:"snap_per_day"`
+	// IELTSPerDay is the IELTS Writing scoring limit.
+	IELTSPerDay int `json:"ielts_per_day"`
 }
 
 func (f *Form) Rules() validation.Rules {
@@ -48,6 +50,7 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.MonthlyTokens, rule.Between(0, 1_000_000_000)),
 		rule.Field(&f.Rubric, rule.Required, rule.Max(4000)),
 		rule.Field(&f.SnapPerDay, rule.Between(0, 100)),
+		rule.Field(&f.IELTSPerDay, rule.Between(0, 50)),
 	)
 }
 
@@ -70,12 +73,12 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	old := map[string]any{"marking": cfg.CQMarking, "snap_per_day": cfg.SnapPerDay}
-	cfg.CQMarking, cfg.SnapPerDay = form.CQMarking, form.SnapPerDay
+	old := map[string]any{"marking": cfg.CQMarking, "snap_per_day": cfg.SnapPerDay, "ielts_per_day": cfg.IELTSPerDay}
+	cfg.CQMarking, cfg.SnapPerDay, cfg.IELTSPerDay = form.CQMarking, form.SnapPerDay, form.IELTSPerDay
 	if err := settings.Save(r, cfg, models.CurrentUser(r)); err != nil {
 		return web.Fail(err)
 	}
-	if err := actions.Audit(r, "settings.cq_marking_updated", "settings", 0, map[string]any{"from": old, "to": map[string]any{"marking": cfg.CQMarking, "snap_per_day": cfg.SnapPerDay}}); err != nil {
+	if err := actions.Audit(r, "settings.cq_marking_updated", "settings", 0, map[string]any{"from": old, "to": map[string]any{"marking": cfg.CQMarking, "snap_per_day": cfg.SnapPerDay, "ielts_per_day": cfg.IELTSPerDay}}); err != nil {
 		return web.Fail(err)
 	}
 	inertia.Flash(r, "toast", "Marking settings saved.")

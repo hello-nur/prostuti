@@ -51,7 +51,7 @@ type catalogChapter struct {
 func Catalog(r *web.Request) *web.Response {
 	levels, err := model.Query[models.Level]().
 		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] {
-			return q.OrderBy("sort").WithQuery("subjects", func(q *model.Builder[models.Subject]) *model.Builder[models.Subject] {
+			return q.WhereEq("active", true).OrderBy("sort").WithQuery("subjects", func(q *model.Builder[models.Subject]) *model.Builder[models.Subject] {
 				return q.OrderBy("subject_track.sort")
 			})
 		}).
@@ -98,7 +98,10 @@ func Catalog(r *web.Request) *web.Response {
 			}
 			level.Tracks = append(level.Tracks, track)
 		}
-		out.Levels = append(out.Levels, level)
+		// A level whose groups are all still hidden stays out, as older apps expect every level to have groups.
+		if len(level.Tracks) > 0 {
+			out.Levels = append(out.Levels, level)
+		}
 	}
 	for _, s := range subjects {
 		subject := catalogSubject{Slug: s.Slug, NameEn: s.NameEn, NameBn: s.NameBn, Icon: s.Icon}
@@ -140,6 +143,9 @@ func catalogTemplates(r *web.Request, subjects []models.Subject) ([]catalogTempl
 
 	out := make([]catalogTemplate, 0, len(list))
 	for _, t := range list {
+		if t.Track != nil && !t.Track.Active {
+			continue
+		}
 		item := catalogTemplate{
 			ID: t.ID, NameEn: t.NameEn, NameBn: t.NameBn, DurationMinutes: t.DurationMinutes,
 			NegativeMark: t.NegativeMark, Total: t.Total(), Parts: []catalogTemplatePart{},

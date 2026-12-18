@@ -9,7 +9,16 @@ export interface AdminOption {
     match_text?: string | null;
 }
 
-export type QuestionKind = 'mcq' | 'cq' | 'picture' | 'match' | 'fill' | 'truefalse' | 'order' | 'listening';
+export type QuestionKind =
+    | 'mcq'
+    | 'cq'
+    | 'picture'
+    | 'match'
+    | 'fill'
+    | 'truefalse'
+    | 'order'
+    | 'listening'
+    | 'writing';
 
 export const kindText: Record<QuestionKind, string> = {
     mcq: 'MCQ (4 options)',
@@ -20,6 +29,7 @@ export const kindText: Record<QuestionKind, string> = {
     truefalse: 'True or false',
     order: 'Put in order',
     listening: 'Listening (sound + MCQ)',
+    writing: 'IELTS Writing prompt',
 };
 
 export interface AdminPart {

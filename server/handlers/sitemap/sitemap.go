@@ -47,7 +47,7 @@ func Show(r *web.Request) *web.Response {
 		chapters, err := db.Select[chapterPath](r, `select distinct l.slug as level, t.slug as track, s.slug as subject, c.number
 			from questions q join chapters c on c.id = q.chapter_id join subjects s on s.id = c.subject_id
 			join subject_track st on st.subject_id = s.id join tracks t on t.id = st.track_id join levels l on l.id = t.level_id
-			where q.status = ? and q.type = ? order by 1, 2, 3, 4`, models.Published, models.MCQ)
+			where t.active and q.status = ? and q.type = ? order by 1, 2, 3, 4`, models.Published, models.MCQ)
 		if err != nil {
 			return web.Fail(err)
 		}
@@ -67,7 +67,7 @@ func Show(r *web.Request) *web.Response {
 	}
 	if cfg.Public.Routines.On {
 		tracks, err := db.Select[chapterPath](r, `select distinct l.slug as level, t.slug as track, '' as subject, 0 as number
-			from exam_routines er join tracks t on t.id = er.track_id join levels l on l.id = t.level_id order by 1, 2`)
+			from exam_routines er join tracks t on t.id = er.track_id join levels l on l.id = t.level_id where t.active order by 1, 2`)
 		if err != nil {
 			return web.Fail(err)
 		}

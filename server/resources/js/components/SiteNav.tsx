@@ -27,6 +27,12 @@ const groups: Group[] = [
         items: [
             { href: '/ai-practice', label: 'AI practice', hint: 'Fresh questions on one chapter', icon: 'sparkles' },
             { href: '/tutor', label: 'AI tutor', hint: 'Ask anything in your syllabus', icon: 'chat' },
+            {
+                href: '/ielts/writing',
+                label: 'IELTS Writing',
+                hint: 'Band scores and feedback on your essay',
+                icon: 'pen',
+            },
         ],
     },
     {

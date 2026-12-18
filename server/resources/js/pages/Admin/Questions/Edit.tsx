@@ -100,7 +100,7 @@ export default function Edit({
         form.transform((d) => ({
             ...d,
             topic_id: d.topic_id || null,
-            options: d.type === 'cq' ? [] : d.options,
+            options: d.type === 'cq' || d.type === 'writing' ? [] : d.options,
             images: d.type === 'picture' ? d.images : [],
             pairs: d.type === 'match' ? d.pairs : [],
             audio: d.type === 'listening' ? d.audio : '',
@@ -243,7 +243,13 @@ export default function Edit({
                         {err.stem && <p className="mt-1 text-sm text-bad">{err.stem}</p>}
                     </div>
 
-                    {data.type !== 'mcq' && data.type !== 'cq' ? (
+                    {data.type === 'writing' ? (
+                        <p className="rounded-lg bg-bg p-3 text-sm text-mute">
+                            Put this prompt in the IELTS Writing subject: chapter 1 for Task 1 (150 words, describe a
+                            chart or diagram; add the picture after saving), chapter 2 for Task 2 (250-word essay).
+                            Students’ answers are scored by AI against the four public band criteria.
+                        </p>
+                    ) : data.type !== 'mcq' && data.type !== 'cq' ? (
                         <QuestionTypeFields
                             data={data}
                             set={(change) => setData({ ...data, ...change })}
