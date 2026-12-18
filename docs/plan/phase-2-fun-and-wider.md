@@ -62,7 +62,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.5 Teachers and classes
 
-- [ ] Done
+- [x] Done
 
 **Build:** teacher sign-up with school and subject; an admin approves the account (role Teacher from task 0.2, scoped to their school). Teachers create classes with an invite code, assign practice sets, mocks or chapters with due dates, see each student's progress and mastery, and write questions that go to the normal review queue. Students see assignments in the app and on the web.
 

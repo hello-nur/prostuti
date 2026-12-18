@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/catalog"
 	"app/models"
 )
 
@@ -25,7 +26,7 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	subjects, err := model.Query[models.Subject]().With("chapters").OrderBy("sort").OrderBy("name_en").Get(r)
+	subjects, err := catalog.SubjectsWithChapters(r)
 	if err != nil {
 		return web.Fail(err)
 	}

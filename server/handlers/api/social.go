@@ -8,8 +8,11 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/handlers/assignmentattempts"
 	"app/handlers/challengeattempts"
 	"app/handlers/challenges"
+	"app/handlers/classes"
+	"app/handlers/classmembers"
 	"app/handlers/friends"
 	"app/handlers/friendsettings"
 	"app/handlers/groupmembers"
@@ -180,4 +183,33 @@ func SchoolBattle(r *web.Request) *web.Response {
 	}
 
 	return web.JSON(data)
+}
+
+// Classes lists the classes the student joined and their teachers' assignments.
+func Classes(r *web.Request) *web.Response {
+	data, err := classes.Data(r, models.CurrentUser(r))
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(data)
+}
+
+func JoinClass(r *web.Request) *web.Response {
+	class, resp := classmembers.Join(r, models.CurrentUser(r))
+	if resp != nil {
+		return resp
+	}
+
+	return web.JSON(map[string]any{"class": map[string]any{"id": class.ID, "name": class.Name}})
+}
+
+// StartAssignment starts or resumes the student's attempt at an assignment and returns its sheet.
+func StartAssignment(r *web.Request) *web.Response {
+	attempt, resp := assignmentattempts.Start(r, models.CurrentUser(r))
+	if resp != nil {
+		return resp
+	}
+
+	return sheet(r, attempt, 200)
 }

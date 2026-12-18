@@ -104,3 +104,8 @@ func AllTracks(ctx context.Context) ([]models.Track, error) {
 
 	return tracks, nil
 }
+
+// SubjectsWithChapters lists every subject with its chapters in order, for pickers in the admin panel.
+func SubjectsWithChapters(ctx context.Context) ([]models.Subject, error) {
+	return model.Query[models.Subject]().With("chapters").OrderBy("sort").OrderBy("name_en").Get(ctx)
+}

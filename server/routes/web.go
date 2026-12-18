@@ -15,12 +15,15 @@ import (
 	"app/handlers/accountexports"
 	"app/handlers/aipractice"
 	"app/handlers/answers"
+	"app/handlers/assignmentattempts"
 	"app/handlers/attemptexits"
 	"app/handlers/attempts"
 	"app/handlers/bank"
 	"app/handlers/bookmarks"
 	"app/handlers/challengeattempts"
 	"app/handlers/challenges"
+	"app/handlers/classes"
+	"app/handlers/classmembers"
 	"app/handlers/creative"
 	"app/handlers/currentaffairs"
 	"app/handlers/dashboard"
@@ -68,6 +71,7 @@ import (
 	"app/handlers/submissions"
 	"app/handlers/support"
 	"app/handlers/supportreplies"
+	"app/handlers/teaching"
 	"app/handlers/today"
 	"app/handlers/tutormessages"
 	"app/handlers/twofactor"
@@ -135,6 +139,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Get("/account/export", accountexports.Show).Name("account.export").Middleware(middleware.ThrottlePerMinute(5).WithBucket("account-export"))
 			route.Post("/account/deletion", accountdeletions.Store).Name("account.deletion.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("account-deletion"))
 			route.Delete("/account/deletion", accountdeletions.Destroy).Name("account.deletion.destroy")
+			route.Get("/teach", teaching.Create).Name("teach.create")
+			route.Post("/teach", teaching.Store).Name("teach.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("teach"))
 			route.Get("/support", support.Index).Name("support.index")
 			route.Post("/support", support.Store).Name("support.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("support"))
 			route.Post("/support/{ticket}/replies", supportreplies.Store).Name("support.replies.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("support-replies"))
@@ -181,6 +187,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/quests", quests.Index).Name("quests.index")
 				route.Get("/friends", friends.Index).Name("friends.index")
 				route.Get("/school-battle", schoolbattles.Index).Name("school-battle.index")
+				route.Get("/classes", classes.Index).Name("classes.index")
+				route.Post("/class-members", classmembers.Store).Name("class-members.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("class-joins"))
+				route.Post("/assignments/{assignment}/attempt", assignmentattempts.Store).Name("assignments.attempt.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("assignment-starts"))
 				route.Post("/friends", friends.Store).Name("friends.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("friends"))
 				route.Put("/friends/{friend}", friends.Update).Name("friends.update")
 				route.Delete("/friends/{friend}", friends.Destroy).Name("friends.destroy")

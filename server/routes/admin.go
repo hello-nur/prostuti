@@ -6,9 +6,11 @@ import (
 
 	"app/gate"
 	"app/handlers/adminapp"
+	"app/handlers/adminassignments"
 	"app/handlers/adminbadges"
 	"app/handlers/adminbookmarks"
 	"app/handlers/adminchapters"
+	"app/handlers/adminclasses"
 	"app/handlers/admincommunity"
 	"app/handlers/admincoverage"
 	"app/handlers/admincurrentaffairs"
@@ -35,6 +37,7 @@ import (
 	"app/handlers/adminstudysettings"
 	"app/handlers/adminsubjects"
 	"app/handlers/adminsuccess"
+	"app/handlers/adminteachers"
 	"app/handlers/admintickets"
 	"app/handlers/admintopics"
 	"app/handlers/admintracks"
@@ -207,6 +210,20 @@ func Admin(route *routing.Router) {
 	})
 	schools.Post("/school-imports", schoolimports.Store).Name("school-imports.store")
 	schools.Post("/schools/{school}/merge", schoolmerges.Store).Name("schools.merge.store")
+
+	classes := route.Middleware(gate.Can(permissions.ClassesTeach, permissions.TeachersApprove))
+	classes.Resource("classes", routing.Resource{
+		Index:   adminclasses.Index,
+		Store:   adminclasses.Store,
+		Show:    adminclasses.Show,
+		Destroy: adminclasses.Destroy,
+	})
+	teach := route.Middleware(gate.Can(permissions.ClassesTeach))
+	teach.Post("/classes/{class}/assignments", adminassignments.Store).Name("classes.assignments.store")
+	teach.Delete("/classes/{class}/assignments/{assignment}", adminassignments.Destroy).Name("classes.assignments.destroy")
+	approvals := route.Middleware(gate.Can(permissions.TeachersApprove))
+	approvals.Get("/teachers", adminteachers.Index).Name("teachers.index")
+	approvals.Put("/teachers/{teacher}", adminteachers.Update).Name("teachers.update")
 
 	staff := route.Middleware(gate.Can(permissions.StaffManage))
 	staff.Get("/staff", adminstaff.Index).Name("staff.index")

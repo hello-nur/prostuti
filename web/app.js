@@ -313,7 +313,7 @@ function openDrawer() {
     it("★", L("Bookmarks", "বুকমার্ক"), "bookmarks") +
     it("💬", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") + "<hr>" +
     (serverUrl() ? (S.acct
-      ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") + it("🎯", L("Quests & badges", "কোয়েস্ট ও ব্যাজ"), "go", "quests") + it("🤝", L("Friends & groups", "বন্ধু ও গ্রুপ"), "go", "friends") + it("🏫", L("School battle", "স্কুল প্রতিযোগিতা"), "go", "schools") +
+      ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") + it("🎯", L("Quests & badges", "কোয়েস্ট ও ব্যাজ"), "go", "quests") + it("🤝", L("Friends & groups", "বন্ধু ও গ্রুপ"), "go", "friends") + it("🏫", L("School battle", "স্কুল প্রতিযোগিতা"), "go", "schools") + it("🧑‍🏫", L("My classes", "আমার ক্লাস"), "go", "classes") +
         it("🔔", L("Notices", "নোটিশ") + (S.acct.unread ? " (" + N(S.acct.unread) + ")" : ""), "go", "notices") + it("👤", L("Account & sync", "অ্যাকাউন্ট ও সিঙ্ক"), "toAccount")
       : it("👤", L("Sign in & sync", "সাইন ইন ও সিঙ্ক"), "toAccount")) + "<hr>" : "") +
     it("🎯", L("Change exam / class", "পরীক্ষা বা শ্রেণি বদলাও"), "editProfile") +
@@ -2147,6 +2147,46 @@ ACT.schFind = async () => {
 };
 ACT.schPick = async d => { const r = await api("PUT", "/me/school", { school_id: Number(d.id) }); if (r.status === 204) { toast(L("School saved", "স্কুল সংরক্ষিত")); render(); } else toast(apiErr(r)); };
 
+
+/* ---- classes: join a teacher's class with its invite code and do the assignments it sets, soonest due first ---- */
+let classCache = null;
+VIEWS.classes = function () {
+  const title = L("My classes", "আমার ক্লাস");
+  if (!S.acct) return needAcct(title);
+  const d = classCache;
+  let html = '<div class="card"><div class="small">' + L("Got a code from your teacher? Join the class here.", "শিক্ষকের কাছ থেকে কোড পেয়েছ? এখানে ক্লাসে যোগ দাও।") +
+    '</div><div class="row" style="margin-top:8px"><input id="clCode" class="grow" maxlength="12" autocapitalize="characters" placeholder="' + L("Class code", "ক্লাস কোড") + '"><button class="btn" data-a="clJoin">' + L("Join", "যোগ দাও") + "</button></div></div>";
+  if (d == null) html += '<div class="empty"><span class="spin"></span></div>';
+  else if (d.error) html += '<div class="empty"><div class="art">📡</div>' + esc(d.error) + "</div>";
+  else {
+    if (d.classes.length) html += '<div class="small mute" style="margin:12px 4px">' + d.classes.map(c => esc(c.name) + (c.teacher ? " · " + esc(c.teacher) : "")).join("<br>") + "</div>";
+    html += '<h3 style="margin:16px 4px 8px">' + L("Assignments", "অ্যাসাইনমেন্ট") + "</h3>" + (d.assignments.length ? '<div class="list card" style="padding:0">' + d.assignments.map(a => {
+      const due = new Date(a.due_at), state = a.completed_at ? "✅ " + L("Done", "শেষ") : a.late ? L("Past due, you can still do it", "সময় পেরিয়েছে, এখনো করতে পারো") : L("Due ", "শেষ সময় ") + due.toLocaleString(bn() ? "bn-BD" : "en-GB", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+      return '<div class="li"><span class="t"><b>' + esc(a.title) + "</b><span>" + esc(a.class_name) + " · " + state + "</span></span>" +
+        (a.completed_at && a.kind !== "chapter" ? "" : '<button class="btn' + (a.completed_at ? " line" : " ghost") + '" data-a="clStart" data-id="' + a.id + '">' + L("Start", "শুরু") + "</button>") + "</div>";
+    }).join("") + "</div>" : '<div class="empty">' + L("No assignments yet.", "এখনো কোনো অ্যাসাইনমেন্ট নেই।") + "</div>");
+  }
+  return {
+    title, nav: false, html,
+    after: () => {
+      if (d != null) return;
+      api("GET", "/classes").then(r => {
+        classCache = r.status === 200 && r.data ? r.data : { error: apiErr(r) };
+        const cur = stack[stack.length - 1]; if (cur && cur.v === "classes") render();
+        setTimeout(() => { classCache = null; }, 0);
+      });
+    }
+  };
+};
+ACT.clJoin = async (d, b) => {
+  const code = (($("#clCode") || {}).value || "").trim(); if (!code) return;
+  b.disabled = true; const r = await api("POST", "/classes/join", { code }); b.disabled = false;
+  if (r.status === 200) { toast(L("Joined ", "যোগ দিয়েছ: ") + r.data.class.name); render(); } else toast(apiErr(r, "code"));
+};
+ACT.clStart = async (d, b) => {
+  b.disabled = true; const r = await api("POST", "/assignments/" + d.id + "/attempt"); b.disabled = false;
+  if (r.status === 200 && r.data && r.data.attempt) { examRun = null; useSheet(r.data); go("examrun", {}); } else toast(apiErr(r, "assignment"));
+};
 /* ---- weekly league: about 30 students of the same group race for XP until Friday. Only the upper part of the table
    is listed, with the student's own line, percentile and personal best; moving down is never announced. ---- */
 let leagueCache = null;
