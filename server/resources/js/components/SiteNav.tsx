@@ -62,6 +62,12 @@ const groups: Group[] = [
             { href: '/quests', label: 'Quests', hint: 'Goals, badges and pictures to share', icon: 'award' },
             { href: '/friends', label: 'Friends', hint: 'Challenges and study groups', icon: 'user' },
             { href: '/classes', label: 'My classes', hint: 'Homework from your teachers', icon: 'list' },
+            {
+                href: '/snap',
+                label: 'Snap a question',
+                hint: 'Photograph any question for a step-by-step answer',
+                icon: 'search',
+            },
             { href: '/school-battle', label: 'School battle', hint: 'Your school against the rest', icon: 'award' },
             { href: '/mistakes', label: 'My mistakes', hint: 'Wrong answers due for review today', icon: 'list' },
             { href: '/tests', label: 'My tests', hint: 'Every test you have taken', icon: 'list' },

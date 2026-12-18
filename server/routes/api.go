@@ -40,6 +40,8 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Get("/creative-questions", api.CreativeQuestions)
 		route.Post("/creative-questions/{question}/answers", api.StartCQAnswer).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-cq-answers"))
 		route.Get("/cq-answers/{answer}", api.CQAnswer)
+		route.Post("/snaps", api.StartSnap).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-snaps"))
+		route.Get("/snaps/{snap}", api.Snap)
 		route.Get("/bookmarks", api.Bookmarks)
 		route.Post("/bookmarks", api.AddBookmark)
 		route.Put("/bookmarks/{bookmark}", api.UpdateBookmark)

@@ -313,7 +313,7 @@ function openDrawer() {
     it("★", L("Bookmarks", "বুকমার্ক"), "bookmarks") +
     it("💬", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") + "<hr>" +
     (serverUrl() ? (S.acct
-      ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") + it("🎯", L("Quests & badges", "কোয়েস্ট ও ব্যাজ"), "go", "quests") + it("🤝", L("Friends & groups", "বন্ধু ও গ্রুপ"), "go", "friends") + it("🏫", L("School battle", "স্কুল প্রতিযোগিতা"), "go", "schools") + it("📝", L("Write & get marked", "লিখে মূল্যায়ন"), "go", "cqbank") + it("🧑‍🏫", L("My classes", "আমার ক্লাস"), "go", "classes") +
+      ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") + it("🎯", L("Quests & badges", "কোয়েস্ট ও ব্যাজ"), "go", "quests") + it("🤝", L("Friends & groups", "বন্ধু ও গ্রুপ"), "go", "friends") + it("🏫", L("School battle", "স্কুল প্রতিযোগিতা"), "go", "schools") + it("📝", L("Write & get marked", "লিখে মূল্যায়ন"), "go", "cqbank") + it("📷", L("Snap a question", "প্রশ্নের ছবি তোলো"), "go", "snap") + it("🧑‍🏫", L("My classes", "আমার ক্লাস"), "go", "classes") +
         it("✉️", L("Inbox", "ইনবক্স") + (S.acct.inbox ? " (" + N(S.acct.inbox) + ")" : ""), "go", "inbox") + it("🔔", L("Notices", "নোটিশ") + (S.acct.unread ? " (" + N(S.acct.unread) + ")" : ""), "go", "notices") + it("👤", L("Account & sync", "অ্যাকাউন্ট ও সিঙ্ক"), "toAccount")
       : it("👤", L("Sign in & sync", "সাইন ইন ও সিঙ্ক"), "toAccount")) + "<hr>" : "") +
     it("🎯", L("Change exam / class", "পরীক্ষা বা শ্রেণি বদলাও"), "editProfile") +
@@ -1368,6 +1368,47 @@ ACT.cqSend = async () => {
   p.sending = false;
   if (r.status === 201 && r.data) { p.result = r.data; render(); window.scrollTo(0, 0); }
   else { render(); cqRefill(typed); toast(apiErr(r, "answer_1")); }
+};
+
+/* ---- snap a question: photograph any question, get a step-by-step explanation and three similar questions ---- */
+VIEWS.snap = function (p) {
+  const title = L("Snap a question", "প্রশ্নের ছবি তোলো");
+  if (!S.acct) return needAcct(title);
+  const s = p.snap;
+  let html;
+  if (!s) {
+    html = '<div class="card"><p class="small" style="margin-top:0">' + L("Photograph a question from any book. You get the steps to solve it and three like it to practise.", "যেকোনো বইয়ের প্রশ্নের ছবি তোলো। সমাধানের ধাপ আর অনুশীলনের জন্য একই রকম তিনটি প্রশ্ন পাবে।") + "</p>" +
+      (p.photo ? '<img src="' + p.photo + '" alt="" style="max-width:100%;border-radius:12px;margin-bottom:8px">' : "") +
+      '<button class="btn line block" data-a="snapPick">📷 ' + (p.photo ? L("Choose another photo", "অন্য ছবি") : L("Take or choose a photo", "ছবি তোলো বা বেছে নাও")) + "</button>" +
+      '<div class="grid2" style="margin-top:10px"><button class="btn' + (p.lang === "en" ? " line" : "") + '" data-a="snapLang" data-l="bn">বাংলায়</button><button class="btn' + (p.lang === "en" ? "" : " line") + '" data-a="snapLang" data-l="en">In English</button></div>' +
+      (p.sending ? '<div class="row" style="margin-top:10px"><span class="spin"></span><b>' + L("Sending…", "পাঠানো হচ্ছে…") + "</b></div>" : '<button class="btn block" style="margin-top:10px" data-a="snapSend"' + (p.photo ? "" : " disabled") + ">" + L("Explain it", "ব্যাখ্যা করো") + "</button>") + "</div>";
+  } else if (s.status === "pending") html = '<div class="card row"><span class="spin"></span><b>' + L("Reading your question…", "তোমার প্রশ্ন পড়া হচ্ছে…") + "</b></div>";
+  else if (s.status === "failed") html = '<div class="card">' + L("We could not read a question in this photo. Try again with the page flat, in good light. It does not count against today's limit.", "এই ছবিতে প্রশ্ন পড়া যায়নি। পাতা সমান রেখে ভালো আলোয় আবার চেষ্টা করো। আজকের সীমায় গণনা হবে না।") + '</div><button class="btn block" data-a="snapNew">' + L("Try again", "আবার চেষ্টা") + "</button>";
+  else {
+    html = '<div class="card cq">' + (s.chapter ? '<div class="tiny mute">' + esc((s.subject ? s.subject.name_en + " · " : "") + s.chapter.number + ". " + s.chapter.name) + "</div>" : "") + "<b>" + esc(s.read || "") + "</b><h3>" + L("Step by step", "ধাপে ধাপে") + "</h3>" + md(s.steps || "") +
+      (s.answer ? '<p class="small" style="background:var(--pri-soft);padding:8px;border-radius:10px"><b>' + L("Answer: ", "উত্তর: ") + "</b>" + esc(s.answer) + "</p>" : "") + "</div>";
+    html += (s.similar || []).map((it, i) => '<div class="card"><div class="small"><b>' + N(i + 1) + ".</b> " + esc(it.stem) + ' <span class="pill' + (it.unreviewed ? " r" : "") + '">' + (it.unreviewed ? L("AI-made, not yet checked", "এআই-তৈরি, যাচাই হয়নি") : L("From the bank", "প্রশ্ন ব্যাংক")) + "</span></div>" +
+      it.options.map((o, j) => '<button class="btn line block" style="margin-top:6px;text-align:start' + (p.picked && p.picked[i] != null ? (j === it.answer ? ";border-color:var(--pri);background:var(--pri-soft)" : j === p.picked[i] ? ";border-color:var(--red)" : "") : "") + '" data-a="snapTry" data-i="' + i + '" data-j="' + j + '">' + esc(o) + "</button>").join("") +
+      (p.picked && p.picked[i] != null && it.explanation ? '<p class="small mute">💡 ' + esc(it.explanation) + "</p>" : "") + "</div>").join("");
+    html += '<button class="btn block" data-a="snapNew">📷 ' + L("Snap another", "আরেকটি") + "</button>";
+  }
+  return { title, nav: false, html, after: () => { if (s && s.status === "pending") setTimeout(snapPoll, 3000); } };
+};
+async function snapPoll() {
+  const cur = stack[stack.length - 1]; if (!cur || cur.v !== "snap" || !cur.p.snap) return;
+  const r = await api("GET", "/snaps/" + cur.p.snap.id);
+  if (r.status === 200 && r.data && r.data.snap) { cur.p.snap = r.data.snap; render(); }
+}
+ACT.snapPick = () => { const cur = stack[stack.length - 1]; pickPhoto(d => { if (d && cur.v === "snap") { cur.p.photo = d; render(); } }); };
+ACT.snapLang = d => { const cur = stack[stack.length - 1]; cur.p.lang = d.l; render(); };
+ACT.snapNew = () => replace("snap", { lang: (stack[stack.length - 1].p || {}).lang });
+ACT.snapTry = d => { const cur = stack[stack.length - 1]; cur.p.picked = cur.p.picked || {}; if (cur.p.picked[d.i] == null) { cur.p.picked[d.i] = Number(d.j); render(); } };
+ACT.snapSend = async () => {
+  const cur = stack[stack.length - 1], p = cur.p; if (!p.photo) return;
+  p.sending = true; render();
+  const r = await api("POST", "/snaps", { photo: p.photo, language: p.lang || (bn() ? "bn" : "en") });
+  p.sending = false;
+  if (r.status === 201 && r.data && r.data.snap) { p.snap = r.data.snap; render(); } else { render(); toast(apiErr(r, "photo")); }
 };
 
 /* ---------- AI Tutor (separate chats by subject / topic) ---------- */

@@ -68,6 +68,7 @@ import (
 	"app/handlers/sessions"
 	"app/handlers/sharecards"
 	"app/handlers/sitemap"
+	"app/handlers/snaps"
 	"app/handlers/sociallogin"
 	"app/handlers/staffsessions"
 	"app/handlers/studygroups"
@@ -188,6 +189,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/creative/{question}/answer", cqanswers.Create).Name("creative.answer")
 				route.Post("/creative/{question}/answers", cqanswers.Store).Name("creative.answers.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("cq-answers"))
 				route.Get("/cq-answers/{answer}", cqanswers.Show).Name("cq-answers.show")
+				route.Get("/snap", snaps.Index).Name("snap.index")
+				route.Post("/snap", snaps.Store).Name("snap.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("snaps"))
+				route.Get("/snap/{snap}", snaps.Show).Name("snap.show")
+				route.Get("/snap/{snap}/photo", snaps.Photo).Name("snap.photo")
 				route.Get("/bookmarks", bookmarks.Index).Name("bookmarks.index")
 				route.Put("/bookmarks/{bookmark}", bookmarks.Update).Name("bookmarks.update")
 				route.Get("/progress", progress.Show).Name("progress.show")

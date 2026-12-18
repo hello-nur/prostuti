@@ -13,23 +13,26 @@ export default function CQMarking({
     defaults,
     tokens_used,
     subjects,
+    snap_per_day,
 }: {
     marking: Marking;
     defaults: Marking;
     tokens_used: number;
     subjects: { id: number; slug: string; name_en: string }[];
+    snap_per_day: number;
 }) {
-    const form = useForm<Marking>({
+    const form = useForm<Marking & { snap_per_day: number }>({
         ...marking,
         rubric: marking.rubric || defaults.rubric,
         subjects: marking.subjects ?? {},
+        snap_per_day,
     });
     const setSubject = (slug: string, text: string) =>
         form.setData('subjects', { ...form.data.subjects, [slug]: text });
 
     return (
         <AdminLayout title="Written answer marking">
-            <h1 className="text-2xl font-bold">Written answer marking · লিখিত উত্তর মূল্যায়ন</h1>
+            <h1 className="text-2xl font-bold">Photo AI: written answers and snaps · ছবি থেকে এআই</h1>
             <p className="mt-1 text-sm text-mute">
                 Students type or photograph their creative answers and the AI marks each part against the model answer
                 and this rubric. Teachers can change a mark. This month marking used {tokens_used.toLocaleString()}{' '}
@@ -62,6 +65,15 @@ export default function CQMarking({
                             className="field mt-1"
                             value={form.data.monthly_tokens}
                             onChange={(e) => form.setData('monthly_tokens', Number(e.target.value))}
+                        />
+                    </label>
+                    <label className="block">
+                        <span className="font-medium">"Snap a question" photos per student a day (0 = off)</span>
+                        <input
+                            type="number"
+                            className="field mt-1"
+                            value={form.data.snap_per_day}
+                            onChange={(e) => form.setData('snap_per_day', Number(e.target.value))}
                         />
                     </label>
                 </div>

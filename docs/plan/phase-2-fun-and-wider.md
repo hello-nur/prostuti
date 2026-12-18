@@ -92,7 +92,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.8 Snap a question
 
-- [ ] Done
+- [x] Done
 
 **Build:** a student photographs a question from any book; the AI explains it step by step in Bangla or English and offers 3 similar questions, from the bank when it finds matching ones (same topic), otherwise AI-made and marked as unreviewed. Daily limits from settings.
 

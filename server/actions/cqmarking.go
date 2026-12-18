@@ -118,6 +118,11 @@ func StartCQAnswer(ctx context.Context, user *models.User, question models.Quest
 }
 
 func storeCQImage(ctx context.Context, userID int64, img ai.Image) (string, error) {
+	return storePrivateImage(ctx, "cq-answers", userID, img)
+}
+
+// storePrivateImage keeps a student's photo on the private disk under dir/userID.
+func storePrivateImage(ctx context.Context, dir string, userID int64, img ai.Image) (string, error) {
 	b := make([]byte, 12)
 	if _, err := rand.Read(b); err != nil {
 		return "", err
@@ -126,7 +131,7 @@ func storeCQImage(ctx context.Context, userID int64, img ai.Image) (string, erro
 	if ext == "" {
 		ext = ".jpg"
 	}
-	path := fmt.Sprintf("cq-answers/%d/%s%s", userID, hex.EncodeToString(b), ext)
+	path := fmt.Sprintf("%s/%d/%s%s", dir, userID, hex.EncodeToString(b), ext)
 
 	return path, storage.Use(CQDisk).Put(ctx, path, img.Data)
 }

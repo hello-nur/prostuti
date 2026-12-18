@@ -93,6 +93,9 @@ type Settings struct {
 
 	// CQMarking sets how many written creative answers the AI marks for a student a day, its budget, and the rubric.
 	CQMarking CQMarking `json:"cq_marking"`
+
+	// SnapPerDay is how many photographed questions a student may have explained in 24 hours; 0 turns it off.
+	SnapPerDay int `json:"snap_per_day"`
 }
 
 // CQMarking is the AI marking of written creative-question answers.
@@ -323,6 +326,7 @@ func Defaults() Settings {
 		Community:            DefaultCommunity(),
 		Notifications:        DefaultNotifications(),
 		CQMarking:            DefaultCQMarking(),
+		SnapPerDay:           5,
 	}
 }
 

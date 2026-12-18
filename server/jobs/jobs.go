@@ -4,4 +4,5 @@ var All = []any{
 	GenerateDrafts{},
 	PrepareAIPractice{},
 	MarkCQAnswer{},
+	SolveSnap{},
 }
