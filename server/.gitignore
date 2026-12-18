@@ -24,3 +24,10 @@ Thumbs.db
 /deploy/backups
 /deploy/local.secrets.env
 /app.exe~
+/prostuti
+/prostuti.new
+/prostuti.prev
+/prostuti.rollback
+/public/build.prev
+/public/build.rollback
+/.deploy-incomplete

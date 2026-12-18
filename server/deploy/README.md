@@ -1,0 +1,119 @@
+# Running Prostuti on the server
+
+Production runs without Docker at `/opt/prostuti/server`, as the `prostuti` user, with these systemd units (examples in [`systemd/`](systemd/)):
+
+| Unit | What it runs |
+| --- | --- |
+| `prostuti-web` | The website, admin panel and app API (`./prostuti`) |
+| `prostuti-worker` | Queued jobs (`./prostuti queue:work`) |
+| `prostuti-scheduler.timer` | Scheduled tasks every minute (`./prostuti schedule:run`), including error alerts every 5 minutes |
+| `prostuti-backup.timer` | The nightly backup (`deploy/backup.sh`) at 03:30 Bangladesh time |
+
+The Docker files in this folder (`docker-compose.yml`, `docker-compose.local.yml`) are a separate way to run Prostuti and are not used by the scripts below.
+
+## First install
+
+On a fresh Ubuntu or Debian server, as root:
+
+1. Install the tools: Git, Go (the version in `server/go.mod`), Node.js 22, PostgreSQL 16 and `curl`.
+2. Create the user and the database:
+
+    ```sh
+    useradd --system --create-home --home-dir /opt/prostuti prostuti
+    sudo -u postgres createuser prostuti --pwprompt
+    sudo -u postgres createdb prostuti --owner prostuti
+    ```
+
+3. Get the code and make the settings file:
+
+    ```sh
+    sudo -u prostuti git clone https://github.com/hello-nur/prostuti.git /opt/prostuti
+    cd /opt/prostuti/server
+    sudo -u prostuti cp .env.example .env
+    ```
+
+    In `.env` set at least `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `APP_KEY` (make one with `./prostuti key:generate --show` after the first build), `DATABASE_URL`, `ADMIN_EMAILS`, the mail settings (`MAIL_*`) and `BACKUP_DIR=/var/backups/prostuti`. Never commit `.env`.
+
+4. Make the backup folder:
+
+    ```sh
+    mkdir -p /var/backups/prostuti && chown prostuti: /var/backups/prostuti && chmod 750 /var/backups/prostuti
+    ```
+
+5. Let the `prostuti` user restart its own services, so it can deploy without a root password. Run `visudo -f /etc/sudoers.d/prostuti` and add:
+
+    ```text
+    prostuti ALL=(root) NOPASSWD: /usr/bin/systemctl restart prostuti-web prostuti-worker, /usr/bin/systemctl status --no-pager --lines=20 prostuti-web
+    ```
+
+6. Install the units and start everything:
+
+    ```sh
+    cp /opt/prostuti/server/deploy/systemd/* /etc/systemd/system/
+    systemctl daemon-reload
+    systemctl enable prostuti-web prostuti-worker
+    systemctl enable --now prostuti-scheduler.timer prostuti-backup.timer
+    sudo -u prostuti /opt/prostuti/server/deploy/deploy.sh
+    ```
+
+7. Put a web server with HTTPS (Caddy or nginx) in front of `127.0.0.1:8000`.
+8. Create the first admin: `sudo -u prostuti ./prostuti admin:create`.
+
+## Deploy
+
+```sh
+sudo -u prostuti /opt/prostuti/server/deploy/deploy.sh
+```
+
+It pulls the code, installs frontend packages, builds the server and the frontend, migrates and seeds the database, restarts `prostuti-web` and `prostuti-worker`, and checks that `/up` answers. It stops at the first failing step and prints `DEPLOY FAILED` with the step's name. When it finishes, the admin Overview shows the time and commit under **Site health**.
+
+Before it changes anything, it keeps the running version as `prostuti.prev` and `public/build.prev`. The new server is built beside the old one, so a build error leaves the live site untouched.
+
+Settings: `APP_DIR` (default: the folder above this script) and `HEALTH_URL` (default `http://127.0.0.1:8000/up`; change it if `SERVER_PORT` is not 8000).
+
+## Roll back
+
+```sh
+sudo -u prostuti /opt/prostuti/server/deploy/rollback.sh
+```
+
+It puts back `prostuti.prev` and `public/build.prev`, restarts both services and checks `/up`. The database is not changed: migrations only add, so the previous version works with the newer database. The code folder keeps the new commit, so fix the problem, push, and deploy again.
+
+If a deploy failed half way, the next deploy keeps the last good version for rollback instead of the half-built one.
+
+## Backups
+
+`deploy/backup.sh` writes a compressed `pg_dump` (`prostuti-YYYY-MM-DD-HHMM.dump`) and a copy of the uploaded pictures (`uploads-YYYY-MM-DD-HHMM.tar.gz`) to `BACKUP_DIR`, and deletes backups older than 14 days (`KEEP_DAYS`). It reads `DATABASE_URL` and `BACKUP_DIR` from `.env`. The admin Overview shows the newest `.dump` in `BACKUP_DIR` under **Site health**.
+
+Run one now: `sudo -u prostuti /opt/prostuti/server/deploy/backup.sh`. See when the next one runs: `systemctl list-timers prostuti-backup.timer`.
+
+Backups on the same disk do not survive losing the server. Copy `BACKUP_DIR` somewhere else too, for example with `rclone` to cloud storage once a day.
+
+## Restore from a backup
+
+Try a restore on a test database first, then on the real one.
+
+```sh
+# 1. A test database
+sudo -u postgres createdb prostuti_restore --owner prostuti
+pg_restore --no-owner --dbname=postgres://prostuti:PASSWORD@127.0.0.1/prostuti_restore /var/backups/prostuti/prostuti-2026-12-18-0330.dump
+psql postgres://prostuti:PASSWORD@127.0.0.1/prostuti_restore -c 'select count(*) from questions'
+
+# 2. The real database (stops the site while it runs)
+systemctl stop prostuti-web prostuti-worker prostuti-scheduler.timer
+pg_restore --no-owner --clean --if-exists --dbname=postgres://prostuti:PASSWORD@127.0.0.1/prostuti /var/backups/prostuti/prostuti-2026-12-18-0330.dump
+systemctl start prostuti-web prostuti-worker prostuti-scheduler.timer
+
+# Pictures
+sudo -u prostuti tar -xzf /var/backups/prostuti/uploads-2026-12-18-0330.tar.gz -C /opt/prostuti/server/storage/app/public
+```
+
+## Error alerts
+
+Every 5 minutes the scheduler counts server errors (pages and API calls that answered 500) and queued jobs that failed for good. When the count reaches **Alert threshold** in Admin → Settings, it sends an email or SMS, in Bangla and English, to **Alert contact** (or the support email, then the support phone, when it is empty). A threshold of 0 turns alerts off. Email alerts need the `MAIL_*` settings in `.env`; SMS alerts use the SMS gateway set in Admin → Settings.
+
+Server errors are kept for 30 days. The admin Overview shows the count for the last 24 hours.
+
+## Uptime monitor
+
+Alerts only work while the server runs. Add an outside monitor that checks `https://prostuti.tech/up` every few minutes and emails or texts you when it fails, for example with UptimeRobot, Better Stack or Healthchecks.io (all have free plans). Choose a monitor of type HTTP(S) that expects status 200.

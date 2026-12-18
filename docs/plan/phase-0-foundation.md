@@ -22,7 +22,7 @@ Read `README.md` in this folder first: its rules and definition of done apply to
 
 ### 0.1 Deploy script, backups and alerts
 
-- [ ] Done
+- [x] Done
 
 **Why:** updates have needed manual steps, and a missed restart broke the live site's styles.
 

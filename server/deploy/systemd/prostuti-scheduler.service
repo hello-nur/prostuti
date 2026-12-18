@@ -1,0 +1,9 @@
+# Runs due scheduled tasks (error alerts every 5 minutes, question stats at night). Started by prostuti-scheduler.timer.
+[Unit]
+Description=Prostuti scheduled tasks
+
+[Service]
+Type=oneshot
+User=prostuti
+WorkingDirectory=/opt/prostuti/server
+ExecStart=/opt/prostuti/server/prostuti schedule:run

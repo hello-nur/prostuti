@@ -17,6 +17,10 @@ interface Props {
     stats: Record<string, number>;
     setup: Setup;
     backup: { name: string; bytes: number; at: string } | null;
+    health: {
+        last_deploy: { kind: 'deploy' | 'rollback'; commit: string | null; at: string } | null;
+        errors_24h: { server_errors: number; failed_jobs: number };
+    };
 }
 
 const statusLabel: Record<string, string> = {
@@ -27,7 +31,7 @@ const statusLabel: Record<string, string> = {
     rejected: 'Rejected',
 };
 
-export default function Dashboard({ byStatus, stats, setup, backup }: Props) {
+export default function Dashboard({ byStatus, stats, setup, backup, health }: Props) {
     const user = usePage<SharedProps>().props.auth.user!;
     const count = (s: string) => byStatus.find((b) => b.status === s)?.total ?? 0;
     const backupAge = backup ? (Date.now() - Date.parse(backup.at)) / 3_600_000 : null;
@@ -44,14 +48,6 @@ export default function Dashboard({ byStatus, stats, setup, backup }: Props) {
         {
             ok: setup.two_factor,
             text: setup.two_factor ? 'Two-factor is required for staff' : 'Two-factor is optional for staff',
-        },
-        {
-            ok: backupAge !== null && backupAge < 36,
-            text: !setup.backups_known
-                ? 'The app cannot see the backup folder (set BACKUP_DIR)'
-                : backup
-                  ? `Last backup ${new Date(backup.at).toLocaleString('en-GB')} (${(backup.bytes / 1_048_576).toFixed(1)} MB)`
-                  : 'No backup found yet',
         },
     ];
 
@@ -99,6 +95,38 @@ export default function Dashboard({ byStatus, stats, setup, backup }: Props) {
 
             {user.is_admin && (
                 <>
+                    <h2 className="mt-8 mb-3 font-semibold">Site health</h2>
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                        <HealthCard
+                            label="Last deploy"
+                            ok={health.last_deploy !== null && health.last_deploy.kind === 'deploy'}
+                            value={health.last_deploy ? when(health.last_deploy.at) : 'Not recorded yet'}
+                            sub={
+                                health.last_deploy
+                                    ? `${health.last_deploy.kind === 'rollback' ? 'Rolled back' : 'Deployed'}${health.last_deploy.commit ? ` · ${health.last_deploy.commit}` : ''}`
+                                    : 'Run deploy/deploy.sh on the server'
+                            }
+                        />
+                        <HealthCard
+                            label="Last backup"
+                            ok={backupAge !== null && backupAge < 36}
+                            value={backup ? when(backup.at) : 'None found'}
+                            sub={
+                                backup
+                                    ? `${backup.name} · ${(backup.bytes / 1_048_576).toFixed(1)} MB`
+                                    : setup.backups_known
+                                      ? 'Check the backup timer'
+                                      : 'Set BACKUP_DIR so the app can see backups'
+                            }
+                        />
+                        <HealthCard
+                            label="Errors in the last 24 hours"
+                            ok={health.errors_24h.server_errors + health.errors_24h.failed_jobs === 0}
+                            value={(health.errors_24h.server_errors + health.errors_24h.failed_jobs).toLocaleString()}
+                            sub={`${health.errors_24h.server_errors} server errors · ${health.errors_24h.failed_jobs} failed jobs`}
+                        />
+                    </div>
+
                     <h2 className="mt-8 mb-3 font-semibold">Setup</h2>
                     <ul className="card divide-y divide-line">
                         {checks.map((c) => (
@@ -122,6 +150,23 @@ export default function Dashboard({ byStatus, stats, setup, backup }: Props) {
 function signInText(s: Setup): string {
     const ways = [s.google && 'Google', s.phone && 'phone code'].filter(Boolean);
     return ways.length ? `Students sign in with ${ways.join(' and ')}` : 'No sign-in method is on';
+}
+
+const when = (at: string) => new Date(at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+
+function HealthCard({ label, value, sub, ok }: { label: string; value: string; sub: string; ok: boolean }) {
+    return (
+        <div className="card p-4">
+            <p className="flex items-center gap-2 text-xs text-mute">
+                <span className={ok ? 'text-ok' : 'text-warn'} aria-hidden="true">
+                    {ok ? '✓' : '!'}
+                </span>
+                {label}
+            </p>
+            <p className="mt-1 text-lg font-bold">{value}</p>
+            <p className="mt-1 text-xs break-all text-mute">{sub}</p>
+        </div>
+    );
 }
 
 function Card({ label, value, href, sub }: { label: string; value: number; href?: string; sub?: string }) {

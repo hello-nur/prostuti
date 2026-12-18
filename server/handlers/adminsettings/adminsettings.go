@@ -14,6 +14,7 @@ import (
 	"app/models"
 	"app/services"
 	"app/settings"
+	"app/smsgateway"
 )
 
 func Edit(r *web.Request) *web.Response {
@@ -71,6 +72,8 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.SupportPhone, rule.Max(30)),
 		rule.Field(&f.Notice, rule.Max(300)),
 		rule.Field(&f.ResultSMSNumber, rule.When(f.ResultSMSNumber != "", rule.Regex(`^\d{3,10}$`))),
+		rule.Field(&f.AlertThreshold, rule.Between(0, 100_000)),
+		rule.Field(&f.AlertContact, rule.Max(255)),
 		rule.Field(&f.Clear, rule.Each(rule.In(settings.Secrets...))),
 	)
 }
@@ -87,6 +90,10 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	next := keepSecrets(form.Settings, old, form.Clear)
+	next.AlertContact = strings.TrimSpace(next.AlertContact)
+	if !validAlertContact(next.AlertContact) {
+		return web.Invalid("alert_contact", "Enter an email address or a Bangladeshi mobile number, such as 01712345678.")
+	}
 	if next.StaffTwoFactor && !user.HasTwoFactor() {
 		return web.Invalid("staff_two_factor", "Turn on two-factor for your own account first, so you are not locked out.")
 	}
@@ -101,6 +108,15 @@ func Update(r *web.Request) *web.Response {
 	inertia.Flash(r, "toast", "Settings saved.")
 
 	return web.Back()
+}
+
+func validAlertContact(contact string) bool {
+	if contact == "" || actions.IsEmail(contact) {
+		return true
+	}
+	_, err := smsgateway.Normalize(contact)
+
+	return err == nil
 }
 
 func keepSecrets(next, old settings.Settings, clear []string) settings.Settings {
@@ -171,6 +187,8 @@ func public(s settings.Settings) map[string]any {
 		"support_phone":       s.SupportPhone,
 		"notice":              s.Notice,
 		"result_sms_number":   s.ResultSMSNumber,
+		"alert_threshold":     s.AlertThreshold,
+		"alert_contact":       s.AlertContact,
 	}
 }
 
