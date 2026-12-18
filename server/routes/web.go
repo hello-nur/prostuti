@@ -38,6 +38,7 @@ import (
 	"app/handlers/groupreports"
 	"app/handlers/help"
 	"app/handlers/home"
+	"app/handlers/ieltsspeakings"
 	"app/handlers/ieltswritings"
 	"app/handlers/inbox"
 	"app/handlers/leaderboard"
@@ -202,6 +203,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/ielts/writing", ieltswritings.Index).Name("ielts.writing.index")
 				route.Post("/ielts/writing", ieltswritings.Store).Name("ielts.writing.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("ielts-writings"))
 				route.Get("/ielts/writing/{writing}", ieltswritings.Show).Name("ielts.writing.show")
+				route.Get("/ielts/speaking", ieltsspeakings.Index).Name("ielts.speaking.index")
+				route.Post("/ielts/speaking", ieltsspeakings.Store).Name("ielts.speaking.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("ielts-speakings"))
+				route.Get("/ielts/speaking/{speaking}", ieltsspeakings.Show).Name("ielts.speaking.show")
+				route.Post("/ielts/speaking/{speaking}/answers/{answer}/audio", ieltsspeakings.StoreAudio).Name("ielts.speaking.audio.store").Middleware(middleware.ThrottlePerMinute(30).WithBucket("ielts-speaking-audio"))
+				route.Get("/ielts/speaking/{speaking}/answers/{answer}/audio", ieltsspeakings.Audio).Name("ielts.speaking.audio")
+				route.Post("/ielts/speaking/{speaking}/submission", ieltsspeakings.StoreSubmission).Name("ielts.speaking.submission").Middleware(middleware.ThrottlePerMinute(5).WithBucket("ielts-speakings"))
+				route.Put("/ielts/speaking/{speaking}/keep", ieltsspeakings.Keep).Name("ielts.speaking.keep")
 				route.Get("/bookmarks", bookmarks.Index).Name("bookmarks.index")
 				route.Put("/bookmarks/{bookmark}", bookmarks.Update).Name("bookmarks.update")
 				route.Get("/progress", progress.Show).Name("progress.show")

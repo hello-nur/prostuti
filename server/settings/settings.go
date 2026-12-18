@@ -103,6 +103,12 @@ type Settings struct {
 
 	// IELTSPerDay is how many IELTS Writing answers a student may have scored in 24 hours; 0 turns scoring off.
 	IELTSPerDay int `json:"ielts_per_day"`
+	// SpeakingPerDay is how many IELTS Speaking tests a student may take in 24 hours; 0 turns the speaking partner off.
+	SpeakingPerDay int `json:"speaking_per_day"`
+	// SpeakingSeconds is the longest recording, in seconds, a student may send for one Speaking question.
+	SpeakingSeconds int `json:"speaking_seconds"`
+	// TranscribeModel is the Groq speech-to-text model that writes down Speaking answers.
+	TranscribeModel string `json:"transcribe_model"`
 
 	// SnapPerDay is how many photographed questions a student may have explained in 24 hours; 0 turns it off.
 	SnapPerDay int `json:"snap_per_day"`
@@ -357,6 +363,9 @@ func Defaults() Settings {
 		CQMarking:            DefaultCQMarking(),
 		SnapPerDay:           5,
 		IELTSPerDay:          2,
+		SpeakingPerDay:       1,
+		SpeakingSeconds:      150,
+		TranscribeModel:      "whisper-large-v3-turbo",
 	}
 }
 

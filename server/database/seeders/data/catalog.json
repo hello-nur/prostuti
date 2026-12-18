@@ -593,7 +593,8 @@
      "subjects": [
       "ielts_reading",
       "ielts_listening",
-      "ielts_writing"
+      "ielts_writing",
+      "ielts_speaking"
      ],
      "hidden": true
     }
@@ -2505,6 +2506,17 @@
     "Language change",
     "Language and the self",
     "Language acquisition"
+   ]
+  },
+  {
+   "slug": "ielts_speaking",
+   "name_en": "IELTS Speaking",
+   "name_bn": "আইইএলটিএস স্পিকিং",
+   "icon": "🎙",
+   "chapters": [
+    "Part 1: introduction and interview",
+    "Part 2: long turn (cue card)",
+    "Part 3: discussion"
    ]
   }
  ]

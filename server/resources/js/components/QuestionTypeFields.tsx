@@ -105,6 +105,7 @@ export default function QuestionTypeFields({
         cq: '',
         structured: '',
         writing: '',
+        speaking: '',
     }[data.type];
 
     return (

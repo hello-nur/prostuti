@@ -110,7 +110,7 @@ export default function Edit({
         form.transform((d) => ({
             ...d,
             topic_id: d.topic_id || null,
-            options: isWritten(d.type) || d.type === 'writing' ? [] : d.options,
+            options: isWritten(d.type) || d.type === 'writing' || d.type === 'speaking' ? [] : d.options,
             images: d.type === 'picture' ? d.images : [],
             pairs: d.type === 'match' ? d.pairs : [],
             audio: d.type === 'listening' ? d.audio : '',
@@ -263,7 +263,14 @@ export default function Edit({
                         {err.stem && <p className="mt-1 text-sm text-bad">{err.stem}</p>}
                     </div>
 
-                    {data.type === 'writing' ? (
+                    {data.type === 'speaking' ? (
+                        <p className="rounded-lg bg-bg p-3 text-sm text-mute">
+                            Put this question in the IELTS Speaking subject: chapter 1 for Part 1 (short interview
+                            questions), chapter 2 for Part 2 cue cards (write the points to cover and the timing),
+                            chapter 3 for Part 3 discussion questions. Students answer aloud; the AI estimates their
+                            bands.
+                        </p>
+                    ) : data.type === 'writing' ? (
                         <p className="rounded-lg bg-bg p-3 text-sm text-mute">
                             Put this prompt in the IELTS Writing subject: chapter 1 for Task 1 (150 words, describe a
                             chart or diagram; add the picture after saving), chapter 2 for Task 2 (250-word essay).

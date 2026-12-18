@@ -19,7 +19,8 @@ export type QuestionKind =
     | 'truefalse'
     | 'order'
     | 'listening'
-    | 'writing';
+    | 'writing'
+    | 'speaking';
 
 export const kindText: Record<QuestionKind, string> = {
     mcq: 'MCQ (4 options)',
@@ -32,6 +33,7 @@ export const kindText: Record<QuestionKind, string> = {
     order: 'Put in order',
     listening: 'Listening (sound + MCQ)',
     writing: 'IELTS Writing prompt',
+    speaking: 'IELTS Speaking question',
 };
 
 export interface AdminPart {

@@ -55,6 +55,8 @@ const (
 	// Structured is a past-paper style written question, as in O and A Level: one to eight parts, (a) to (h), each
 	// with its own marks.
 	Structured QuestionType = "structured"
+	// Speaking is an IELTS Speaking question: a prompt the student answers aloud, transcribed and scored by the AI.
+	Speaking QuestionType = "speaking"
 )
 
 // WrittenTypes are answered in writing, part by part, and marked by the AI or a teacher.
@@ -72,7 +74,7 @@ var ChoiceTypes = []QuestionType{MCQ, Picture, TrueFalse, Listening}
 var AutoTypes = []QuestionType{MCQ, Picture, Match, Fill, TrueFalse, Order, Listening}
 
 // QuestionTypes are every type, for the editor and filters.
-var QuestionTypes = append([]QuestionType{CQ, Structured, Writing}, AutoTypes...)
+var QuestionTypes = append([]QuestionType{CQ, Structured, Writing, Speaking}, AutoTypes...)
 
 // IsChoice reports whether the type is answered by picking one option.
 func (t QuestionType) IsChoice() bool {

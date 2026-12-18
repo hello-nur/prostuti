@@ -33,6 +33,12 @@ const groups: Group[] = [
                 hint: 'Band scores and feedback on your essay',
                 icon: 'pen',
             },
+            {
+                href: '/ielts/speaking',
+                label: 'IELTS Speaking',
+                hint: 'Speak, then get band estimates',
+                icon: 'mic',
+            },
         ],
     },
     {

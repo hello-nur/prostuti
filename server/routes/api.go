@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/routing"
 
 	"app/handlers/api"
+	"app/handlers/ieltsspeakings"
 	"app/handlers/pushsubscriptions"
 )
 
@@ -45,6 +46,11 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Get("/ielts-prompts", api.IELTSPrompts)
 		route.Post("/ielts-writings", api.StartIELTSWriting).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-ielts-writings"))
 		route.Get("/ielts-writings/{writing}", api.IELTSWriting)
+		route.Post("/ielts-speakings", api.StartSpeaking).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-ielts-speakings"))
+		route.Get("/ielts-speakings/{speaking}", api.Speaking)
+		route.Post("/ielts-speakings/{speaking}/answers/{answer}/audio", api.RecordSpeaking).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-ielts-speaking-audio"))
+		route.Post("/ielts-speakings/{speaking}/submission", api.SubmitSpeaking).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-ielts-speakings"))
+		route.Put("/ielts-speakings/{speaking}/keep", ieltsspeakings.Keep)
 		route.Get("/bookmarks", api.Bookmarks)
 		route.Post("/bookmarks", api.AddBookmark)
 		route.Put("/bookmarks/{bookmark}", api.UpdateBookmark)

@@ -22,7 +22,7 @@ Read `README.md` and the earlier phase files first.
 
 ### 3.3 AI speaking partner (IELTS)
 
-- [ ] Done
+- [x] Done
 
 **Build:** IELTS Speaking practice in three parts like the real test: the student records answers, a speech-to-text model (for example Whisper on Groq) transcribes them, and the AI gives band estimates for fluency, vocabulary, grammar and pronunciation with feedback in Bangla and English. Strict daily limits per student from settings; recordings deleted after scoring unless the student saves them.
 

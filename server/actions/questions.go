@@ -100,7 +100,7 @@ func (in *QuestionInput) Check() error {
 		return in.checkParts()
 	case models.Structured:
 		return in.checkStructuredParts()
-	case models.Writing:
+	case models.Writing, models.Speaking:
 		in.Options, in.Parts = nil, nil
 		return nil
 	case models.Listening:
@@ -358,7 +358,7 @@ func UpdateQuestion(ctx context.Context, q *models.Question, in QuestionInput) e
 
 // saveBody writes the options or parts and the sources. Options keep their IDs so students' past answers stay linked...
 func saveBody(ctx context.Context, q *models.Question, in QuestionInput) error {
-	if !in.Type.IsWritten() && in.Type != models.Writing {
+	if !in.Type.IsWritten() && in.Type != models.Writing && in.Type != models.Speaking {
 		if err := saveOptions(ctx, q, in); err != nil {
 			return err
 		}
