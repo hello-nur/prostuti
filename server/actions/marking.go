@@ -62,3 +62,13 @@ func Mark(q models.Question, r models.Response) (correct, valid bool) {
 
 	return false, false
 }
+
+// BanglaDigits writes the digits of s in Bangla.
+func BanglaDigits(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r >= '0' && r <= '9' {
+			return '০' + (r - '0')
+		}
+		return r
+	}, s)
+}

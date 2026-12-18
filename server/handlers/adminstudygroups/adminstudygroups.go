@@ -1,4 +1,5 @@
-// Package adminstudygroups lists study groups, the most reported first, so staff can remove harmful ones.
+// Package adminstudygroups lists study groups, the most reported first, so staff can remove harmful ones, with the
+// students other students reported.
 package adminstudygroups
 
 import (
@@ -8,7 +9,9 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/handlers/adminuserreports"
 	"app/models"
+	"app/permissions"
 	"app/settings"
 )
 
@@ -36,7 +39,18 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Admin/StudyGroups", inertia.Props{"groups": rows, "community": cfg.Community})
+	reports, err := adminuserreports.Open(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	me := models.CurrentUser(r)
+
+	return inertia.Render("Admin/StudyGroups", inertia.Props{
+		"groups":      rows,
+		"community":   cfg.Community,
+		"userReports": reports,
+		"canBlock":    me.Can(r, permissions.StudentsBlock, models.Anywhere),
+	})
 }
 
 func Destroy(r *web.Request) *web.Response {

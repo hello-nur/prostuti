@@ -198,10 +198,20 @@ type Community struct {
 	GroupSize        int `json:"group_size"`
 	// SchoolMinActive is how many students of a school must be active in a week before it is ranked.
 	SchoolMinActive int `json:"school_min_active"`
+	// BlockedWords are refused in students' names and group names. Words of three letters or fewer match only as a
+	// whole word, so a short word does not catch ordinary names.
+	BlockedWords []string `json:"blocked_words"`
 }
 
 func DefaultCommunity() Community {
-	return Community{ChallengesPerDay: 5, GroupSize: 20, SchoolMinActive: 3}
+	return Community{ChallengesPerDay: 5, GroupSize: 20, SchoolMinActive: 3, BlockedWords: DefaultBlockedWords()}
+}
+
+// DefaultBlockedWords is a short starting list of abuse in English, Bangla and Banglish; moderators add to it.
+func DefaultBlockedWords() []string {
+	return []string{"fuck", "shit", "bitch", "bastard", "porn", "sex", "nude", "rape", "slut", "whore", "dick",
+		"chod", "choda", "chudi", "magi", "khanki", "bokachoda", "harami", "kuttar bachcha", "shuorer bachcha",
+		"চোদ", "চুদ", "মাগি", "মাগী", "খানকি", "হারামি", "হারামজাদা", "কুত্তার বাচ্চা", "শুয়োরের বাচ্চা", "বোকাচোদা"}
 }
 
 // DefaultLeagues are leagues of 30 in five tiers, with 7 moving up and 5 moving down each week.

@@ -21,6 +21,7 @@ import (
 	"app/handlers/schoolbattles"
 	"app/handlers/schoolsearch"
 	"app/handlers/studygroups"
+	"app/handlers/userreports"
 	"app/models"
 )
 
@@ -156,6 +157,15 @@ func LeaveGroup(r *web.Request) *web.Response {
 
 func ReportGroup(r *web.Request) *web.Response {
 	if resp := groupreports.Report(r, models.CurrentUser(r)); resp != nil {
+		return resp
+	}
+
+	return web.NoContent()
+}
+
+// ReportUser reports another student the app user met in a group, challenge, class or as a friend.
+func ReportUser(r *web.Request) *web.Response {
+	if resp := userreports.Report(r, models.CurrentUser(r)); resp != nil {
 		return resp
 	}
 

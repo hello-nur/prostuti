@@ -11,6 +11,7 @@ import (
 	"app/handlers/adminbookmarks"
 	"app/handlers/admincampaigns"
 	"app/handlers/adminchapters"
+	"app/handlers/adminchaptersheets"
 	"app/handlers/admincirculars"
 	"app/handlers/adminclasses"
 	"app/handlers/admincommunity"
@@ -19,6 +20,7 @@ import (
 	"app/handlers/admincqmarking"
 	"app/handlers/admincurrentaffairs"
 	"app/handlers/adminexams"
+	"app/handlers/adminexperiments"
 	"app/handlers/adminhelp"
 	"app/handlers/adminhome"
 	"app/handlers/adminleagues"
@@ -46,6 +48,7 @@ import (
 	"app/handlers/admintickets"
 	"app/handlers/admintopics"
 	"app/handlers/admintracks"
+	"app/handlers/adminuserreports"
 	"app/handlers/adminusers"
 	"app/handlers/aibatchbookmarks"
 	"app/handlers/aidrafts"
@@ -143,6 +146,8 @@ func Admin(route *routing.Router) {
 	syllabus.Put("/subjects/{subject}", adminsubjects.Update).Name("subjects.update")
 	syllabus.Post("/chapters", adminchapters.Store).Name("chapters.store")
 	syllabus.Put("/chapters/{chapter}", adminchapters.Update).Name("chapters.update")
+	syllabus.Get("/chapters/{chapter}/sheet", adminchaptersheets.Edit).Name("chapters.sheet.edit")
+	syllabus.Put("/chapters/{chapter}/sheet", adminchaptersheets.Update).Name("chapters.sheet.update")
 	syllabus.Post("/topics", admintopics.Store).Name("topics.store")
 	syllabus.Put("/topics/{topic}", admintopics.Update).Name("topics.update")
 	syllabus.Delete("/topics/{topic}", admintopics.Destroy).Name("topics.destroy")
@@ -225,6 +230,7 @@ func Admin(route *routing.Router) {
 	community.Get("/study-groups", adminstudygroups.Index).Name("study-groups.index")
 	community.Delete("/study-groups/{study_group}", adminstudygroups.Destroy).Name("study-groups.destroy")
 	community.Put("/community", admincommunity.Update).Name("community.update")
+	community.Put("/user-reports/{user}", adminuserreports.Update).Name("user-reports.update")
 
 	schools := route.Middleware(gate.Can(permissions.SchoolsManage))
 	schools.Resource("schools", routing.Resource{
@@ -276,6 +282,11 @@ func Admin(route *routing.Router) {
 
 	settings := route.Middleware(gate.Can(permissions.SettingsEdit))
 	settings.Put("/success", adminsuccess.Update).Name("success.update")
+	settings.Resource("experiments", routing.Resource{
+		Store:   adminexperiments.Store,
+		Update:  adminexperiments.Update,
+		Destroy: adminexperiments.Destroy,
+	})
 	settings.Get("/settings", adminsettings.Edit).Name("settings.edit")
 	settings.Put("/settings", adminsettings.Update).Name("settings.update")
 	settings.Get("/study-settings", adminstudysettings.Edit).Name("study-settings.edit")

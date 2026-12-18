@@ -1,4 +1,5 @@
-import { router, useForm } from '@inertiajs/react';
+import { router, useForm, usePage } from '@inertiajs/react';
+import type { SharedProps } from '@/types';
 import AppLayout from '@/layouts/AppLayout';
 
 interface Friend {
@@ -32,6 +33,12 @@ interface Group {
     weekly_goal: number;
     week_xp: number;
     members: string[];
+    people: { id: number; name: string }[];
+}
+
+function reportUser(id: number, name: string, place: string) {
+    const reason = prompt(`Report ${name} to the Prostuti team? Tell us what happened (optional).`);
+    if (reason !== null) router.post(`/users/${id}/reports`, { reason, place }, { preserveScroll: true });
 }
 
 interface Subject {
@@ -62,6 +69,7 @@ export default function Friends({
     groups: Group[];
     subjects: Subject[];
 }) {
+    const { auth } = usePage<SharedProps>().props;
     const add = useForm({ code: '' });
     const challenge = useForm({ friend_id: friends[0]?.user_id ?? 0, subject_id: subjects[0]?.id ?? 0 });
     const group = useForm({ name: '', weekly_goal: 500 });
@@ -214,6 +222,12 @@ export default function Friends({
                     <li key={f.friendship_id} className="flex items-center p-3">
                         <span className="flex-1">{f.name}</span>
                         <button
+                            className="mr-3 text-xs text-mute hover:text-bad"
+                            onClick={() => reportUser(f.user_id, f.name, 'friends')}
+                        >
+                            Report
+                        </button>
+                        <button
                             className="text-xs text-mute hover:text-bad"
                             onClick={() =>
                                 confirm(`Remove ${f.name} from your friends?`) &&
@@ -244,7 +258,23 @@ export default function Friends({
                         <p className="mt-1">
                             {g.week_xp} / {g.weekly_goal} XP together this week
                         </p>
-                        <p className="mt-1 text-xs text-mute">{g.members.join(', ')}</p>
+                        <p className="mt-1 flex flex-wrap gap-x-2 text-xs text-mute">
+                            {g.people.map((m) => (
+                                <span key={m.id}>
+                                    {m.name}
+                                    {m.id !== auth.user?.id && (
+                                        <button
+                                            className="ml-0.5 hover:text-bad"
+                                            title={`Report ${m.name}`}
+                                            aria-label={`Report ${m.name}`}
+                                            onClick={() => reportUser(m.id, m.name, 'group')}
+                                        >
+                                            ⚑
+                                        </button>
+                                    )}
+                                </span>
+                            ))}
+                        </p>
                         <div className="mt-2 flex gap-3 text-xs">
                             <button
                                 className="text-mute hover:text-bad"

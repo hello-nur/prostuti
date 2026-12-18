@@ -1,4 +1,4 @@
-import { router, useForm } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 import ConceptCard from '@/components/ConceptCard';
@@ -634,6 +634,13 @@ function ChapterRow({ chapter, curricula }: { chapter: Chapter & { topics?: Topi
                 <button className="shrink-0 text-xs text-pri hover:underline" onClick={() => setOpen(!open)}>
                     {chapter.topics?.length ?? 0} topics
                 </button>
+                <Link
+                    href={`/admin/chapters/${chapter.id}/sheet`}
+                    className="shrink-0 text-xs text-pri hover:underline"
+                    title="One-page formula and summary sheet"
+                >
+                    {chapter.sheet_updated_at ? 'Sheet ✓' : 'Sheet'}
+                </Link>
             </div>
             {open && (
                 <div className="mt-2 space-y-1 pl-9">

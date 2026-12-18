@@ -1,4 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
+import { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 
 interface Row {
@@ -12,21 +13,108 @@ interface Row {
     reasons: string | null;
 }
 
+interface Reported {
+    reported_id: number;
+    name: string;
+    blocked: boolean;
+    reports: number;
+    reporters: number;
+    places: string | null;
+    reasons: string | null;
+    warnings: number;
+}
+
+function decide(r: Reported, action: 'warn' | 'block' | 'dismiss') {
+    const asks = {
+        warn: `Send ${r.name} a warning in their inbox? Add a short note if you like (optional).`,
+        block: `Block ${r.name}? They cannot sign in until someone unblocks them in Students.`,
+        dismiss: `Dismiss the reports about ${r.name}?`,
+    };
+    if (action === 'warn') {
+        const note = prompt(asks.warn);
+        if (note !== null)
+            router.put(`/admin/user-reports/${r.reported_id}`, { action, note }, { preserveScroll: true });
+        return;
+    }
+    if (confirm(asks[action])) router.put(`/admin/user-reports/${r.reported_id}`, { action }, { preserveScroll: true });
+}
+
 export default function StudyGroups({
     groups,
     community,
+    userReports,
+    canBlock,
 }: {
     groups: Row[];
-    community: { challenges_per_day: number; group_size: number; school_min_active: number };
+    community: {
+        challenges_per_day: number;
+        group_size: number;
+        school_min_active: number;
+        blocked_words: string[] | null;
+    };
+    userReports: Reported[];
+    canBlock: boolean;
 }) {
-    const form = useForm(community);
+    const form = useForm({ ...community, blocked_words: community.blocked_words ?? [] });
+    const [words, setWords] = useState((community.blocked_words ?? []).join('\n'));
 
     return (
         <AdminLayout title="Study groups">
-            <h1 className="text-2xl font-bold">Study groups and challenges · স্টাডি গ্রুপ ও চ্যালেঞ্জ</h1>
+            <h1 className="text-2xl font-bold">Community and moderation · কমিউনিটি ও মডারেশন</h1>
             <p className="mt-1 text-sm text-mute">
-                Groups students reported come first. Removing a group cannot be undone.
+                Students and groups that others reported come first. Removing a group cannot be undone.
             </p>
+
+            <h2 className="mt-6 text-lg font-semibold">Reported students · অভিযোগ পাওয়া শিক্ষার্থী</h2>
+            <table className="card mt-2 w-full text-sm">
+                <thead className="text-left text-mute">
+                    <tr>
+                        <th className="p-3">Student</th>
+                        <th className="p-3 text-right">Reports</th>
+                        <th className="p-3 text-right">Earlier warnings</th>
+                        <th className="p-3" />
+                    </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                    {userReports.map((r) => (
+                        <tr key={r.reported_id}>
+                            <td className="p-3">
+                                <b>{r.name}</b>
+                                {r.blocked && <span className="ml-2 text-xs text-bad">Blocked</span>}
+                                {r.places && <span className="block text-xs text-mute">Met in: {r.places}</span>}
+                                {r.reasons && <span className="block text-xs text-mute">{r.reasons}</span>}
+                            </td>
+                            <td className="p-3 text-right tabular-nums">
+                                {r.reports} from {r.reporters}
+                            </td>
+                            <td className="p-3 text-right tabular-nums">{r.warnings}</td>
+                            <td className="p-3 text-right whitespace-nowrap">
+                                <button className="btn-soft px-3 py-1.5" onClick={() => decide(r, 'warn')}>
+                                    Warn
+                                </button>
+                                {canBlock && !r.blocked && (
+                                    <button
+                                        className="btn-soft ml-2 px-3 py-1.5 text-bad"
+                                        onClick={() => decide(r, 'block')}
+                                    >
+                                        Block
+                                    </button>
+                                )}
+                                <button className="btn-soft ml-2 px-3 py-1.5" onClick={() => decide(r, 'dismiss')}>
+                                    Dismiss
+                                </button>
+                            </td>
+                        </tr>
+                    ))}
+                    {userReports.length === 0 && (
+                        <tr>
+                            <td colSpan={4} className="p-6 text-center text-mute">
+                                No open reports about students.
+                            </td>
+                        </tr>
+                    )}
+                </tbody>
+            </table>
 
             <form
                 className="card mt-6 grid gap-3 p-4 text-sm sm:grid-cols-3"
@@ -62,9 +150,30 @@ export default function StudyGroups({
                         onChange={(e) => form.setData('school_min_active', Number(e.target.value))}
                     />
                 </label>
+                <label className="block sm:col-span-3">
+                    <span className="font-medium">Words not allowed in names and group names · নামে যে শব্দ চলবে না</span>
+                    <span className="block text-xs text-mute">
+                        One per line. Case, spaces, dots and number-for-letter swaps (0 for o) are ignored. Words of
+                        three letters or fewer only match a whole word.
+                    </span>
+                    <textarea
+                        className="field mt-1 h-32 font-mono"
+                        value={words}
+                        onChange={(e) => {
+                            setWords(e.target.value);
+                            form.setData(
+                                'blocked_words',
+                                e.target.value
+                                    .split('\n')
+                                    .map((w) => w.trim())
+                                    .filter(Boolean),
+                            );
+                        }}
+                    />
+                </label>
                 <div className="self-end">
                     <button className="btn-pri" disabled={form.processing}>
-                        Save limits
+                        Save limits and words
                     </button>
                 </div>
                 {Object.values(form.errors).length > 0 && (

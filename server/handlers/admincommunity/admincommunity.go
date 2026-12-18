@@ -21,6 +21,7 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.ChallengesPerDay, rule.Between(0, 100)),
 		rule.Field(&f.GroupSize, rule.Required, rule.Between(2, 20)),
 		rule.Field(&f.SchoolMinActive, rule.Between(1, 1000)),
+		rule.Field(&f.BlockedWords, rule.Max(1000), rule.Each(rule.Required, rule.Max(60))),
 	)
 }
 

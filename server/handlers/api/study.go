@@ -37,7 +37,12 @@ func Me(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	experiments, err := actions.ExperimentsFor(r, user.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
 	resp["user"], resp["needs_profile"], resp["unread_notices"], resp["unread_inbox"] = user, !user.HasProfile(), unread, inbox
+	resp["experiments"] = experiments
 
 	return web.JSON(resp)
 }

@@ -58,7 +58,7 @@ export default function AdminLayout({ title, children }: { title: string; childr
         { href: '/admin/cq-marking', label: 'Answer marking', icon: 'pen', show: has('ai.settings') },
         { href: '/admin/teachers', label: 'Teachers', icon: 'user', show: has('teachers.approve') },
         { href: '/admin/schools', label: 'Schools', icon: 'book', show: has('schools.manage') },
-        { href: '/admin/study-groups', label: 'Study groups', icon: 'user', show: has('students.edit') },
+        { href: '/admin/study-groups', label: 'Community', icon: 'user', show: has('students.edit') },
         { href: '/admin/roles', label: 'Roles', icon: 'lock', show: has('roles.manage') },
         { href: '/admin/settings', label: 'Settings', icon: 'lock', show: has('settings.edit') },
         { href: '/admin/study-settings', label: 'Study settings', icon: 'timer', show: has('settings.edit') },

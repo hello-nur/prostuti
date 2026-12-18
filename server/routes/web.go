@@ -68,6 +68,7 @@ import (
 	"app/handlers/schoolsearch"
 	"app/handlers/sessions"
 	"app/handlers/sharecards"
+	"app/handlers/sheets"
 	"app/handlers/sitemap"
 	"app/handlers/snaps"
 	"app/handlers/sociallogin"
@@ -83,6 +84,7 @@ import (
 	"app/handlers/twofactor"
 	"app/handlers/twofactorchallenges"
 	"app/handlers/unsubscribes"
+	"app/handlers/userreports"
 	"app/permissions"
 )
 
@@ -95,6 +97,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/learn/{level}/{track}/routine", learn.Routine).Name("learn.routine")
 	route.Get("/learn/{level}/{track}/{subject}", learn.Subject).Name("learn.subject")
 	route.Get("/learn/{level}/{track}/{subject}/{chapter}", learn.Chapter).Name("learn.chapter")
+	route.Get("/sheets/{chapter}", sheets.Show).Name("sheets.show").Middleware(middleware.ThrottlePerMinute(30).WithBucket("sheets"))
 	route.Get("/circulars", learn.Circulars).Name("circulars.index")
 	route.Get("/circulars/{circular}", learn.Circular).Name("circulars.show")
 	route.Get("/sitemap.xml", sitemap.Show).Name("sitemap")
@@ -227,6 +230,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Delete("/groups/{group}", studygroups.Destroy).Name("groups.destroy")
 				route.Post("/group-members", groupmembers.Store).Name("group-members.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("group-joins"))
 				route.Post("/groups/{group}/reports", groupreports.Store).Name("groups.reports.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("group-reports"))
+				route.Post("/users/{user}/reports", userreports.Store).Name("users.reports.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("user-reports"))
 				route.Get("/notices", notices.Index).Name("notices.index")
 				route.Get("/results", results.Index).Name("results.index")
 				route.Post("/results/{result}/checks", resultchecks.Store).Name("results.checks.store").Middleware(middleware.ThrottlePerMinute(30).WithBucket("result-checks"))

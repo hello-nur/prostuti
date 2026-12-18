@@ -71,6 +71,7 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Post("/groups/join", api.JoinGroup).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-group-joins"))
 		route.Delete("/groups/{group}", api.LeaveGroup)
 		route.Post("/groups/{group}/reports", api.ReportGroup).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-group-reports"))
+		route.Post("/users/{user}/reports", api.ReportUser).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-user-reports"))
 		route.Get("/schools", api.Schools).Middleware(middleware.ThrottlePerMinute(60).WithBucket("api-schools"))
 		route.Put("/me/school", api.SetSchool)
 		route.Get("/school-battle", api.SchoolBattle).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-school-battle"))

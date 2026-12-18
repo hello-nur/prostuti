@@ -57,13 +57,17 @@ type Subject struct {
 }
 
 type Chapter struct {
-	ID         int64     `json:"id"`
-	SubjectID  int64     `json:"subject_id"`
-	Number     int       `json:"number"`
-	Name       string    `json:"name"`
-	Curriculum string    `json:"curriculum" db:",default"`
-	CreatedAt  time.Time `json:"created_at"`
-	UpdatedAt  time.Time `json:"updated_at"`
+	ID         int64  `json:"id"`
+	SubjectID  int64  `json:"subject_id"`
+	Number     int    `json:"number"`
+	Name       string `json:"name"`
+	Curriculum string `json:"curriculum" db:",default"`
+	// Sheet is the chapter's one-page formula and summary sheet in short Markdown; it stays out of JSON because
+	// chapter lists would carry every sheet.
+	Sheet          string     `json:"-" db:",default"`
+	SheetUpdatedAt *time.Time `json:"sheet_updated_at"`
+	CreatedAt      time.Time  `json:"created_at"`
+	UpdatedAt      time.Time  `json:"updated_at"`
 
 	Subject *Subject `json:"subject,omitzero" model:"belongs_to"`
 	Topics  []Topic  `json:"topics,omitzero" model:"has_many"`

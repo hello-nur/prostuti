@@ -332,8 +332,16 @@ func ChallengesOf(ctx context.Context, userID int64, only int64) ([]ChallengeVie
 type GroupView struct {
 	models.StudyGroup
 	Members []string `json:"members"`
-	WeekXP  int      `json:"week_xp"`
-	IsOwner bool     `json:"is_owner"`
+	// People are the members with their ids, so a student can report one.
+	People  []GroupPerson `json:"people"`
+	WeekXP  int           `json:"week_xp"`
+	IsOwner bool          `json:"is_owner"`
+}
+
+// GroupPerson is one member of a study group.
+type GroupPerson struct {
+	ID   int64  `json:"id" db:"id"`
+	Name string `json:"name" db:"name"`
 }
 
 // GroupsOf lists the study groups a student belongs to.
@@ -346,17 +354,21 @@ func GroupsOf(ctx context.Context, userID int64) ([]GroupView, error) {
 	week := LeagueWeek(date.Now(ctx))
 	out := make([]GroupView, len(groups))
 	for i, g := range groups {
-		names, err := db.Select[string](ctx, `select u.name from study_group_members m join users u on u.id = m.user_id
+		people, err := db.Select[GroupPerson](ctx, `select u.id, u.name from study_group_members m join users u on u.id = m.user_id
 			where m.study_group_id = ? order by m.id`, g.ID)
 		if err != nil {
 			return nil, err
+		}
+		names := make([]string, len(people))
+		for j, p := range people {
+			names[j] = p.Name
 		}
 		xp, err := db.Select[int](ctx, `select cast(coalesce(sum(x.points), 0) as integer) from xp_events x
 			join study_group_members m on m.user_id = x.user_id where m.study_group_id = ? and x.day >= ?`, g.ID, week)
 		if err != nil {
 			return nil, err
 		}
-		out[i] = GroupView{StudyGroup: g, Members: names, WeekXP: xp[0], IsOwner: g.OwnerID == userID}
+		out[i] = GroupView{StudyGroup: g, Members: names, People: people, WeekXP: xp[0], IsOwner: g.OwnerID == userID}
 	}
 
 	return out, nil
@@ -443,9 +455,4 @@ func cmpErr(err, fallback error) error {
 	}
 
 	return fallback
-}
-
-// BadName returns why a name or group name is refused, or "" when it is fine. Task 2.12 adds the word list admins edit.
-func BadName(ctx context.Context, name string) string {
-	return ""
 }

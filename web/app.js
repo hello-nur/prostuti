@@ -5,6 +5,29 @@ const C = window.CATALOG, SUB = C.SUBJECTS, AI = window.AI;
 const CFG = window.PROSTUTI_CONFIG || {};
 const KEY = "prostuti_v1";
 
+/* ---- several profiles on one phone (brothers and sisters sharing it): each keeps its own progress, sign-in and
+   settings under its own storage key, and a 4-digit PIN guards opening it. Question packs are shared. ---- */
+const PROF_KEY = "prostuti_profiles", UNLOCK_KEY = "prostuti_unlocked";
+const profKey = id => (id === "p0" ? KEY : KEY + "_" + id);
+function loadProfiles() {
+  try {
+    const j = JSON.parse(localStorage.getItem(PROF_KEY) || "null");
+    if (j && Array.isArray(j.list) && j.list.length && j.list.some(x => x.id === j.cur)) return j;
+  } catch (e) {}
+  return { list: [{ id: "p0", name: "", pin: "" }], cur: "p0" };
+}
+let PROFS = loadProfiles();
+const SKEY = profKey(PROFS.cur);
+function saveProfiles() { try { localStorage.setItem(PROF_KEY, JSON.stringify(PROFS)); } catch (e) {} }
+// A PIN is kept only as a hash. It keeps a sibling out of your progress; it is not a password.
+function pinHash(id, pin) {
+  let h = 2166136261 >>> 0;
+  const s = "prostuti:" + id + ":" + pin;
+  for (let round = 0; round < 500; round++) for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i) + round; h = Math.imul(h, 16777619) >>> 0; }
+  return h.toString(16);
+}
+let LOCKED = PROFS.list.length > 1 && (() => { try { return sessionStorage.getItem(UNLOCK_KEY) !== PROFS.cur; } catch (e) { return true; } })();
+
 /* ---------------- storage ---------------- */
 function defaults() {
   return {
@@ -19,7 +42,7 @@ function defaults() {
 function load() {
   let d = defaults();
   try {
-    const j = JSON.parse(localStorage.getItem(KEY) || "null");
+    const j = JSON.parse(localStorage.getItem(SKEY) || "null");
     if (j) { d = Object.assign(d, j); d.settings = Object.assign(defaults().settings, j.settings || {}); d.stats = Object.assign(defaults().stats, j.stats || {}); }
     if (!Array.isArray(d.chats)) d.chats = [];
     d.admin = Object.assign({ on: false, real: null, hash: "" }, d.admin || {});
@@ -41,7 +64,11 @@ function load() {
   return d;
 }
 let S = load();
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast(L("Storage is full — clear some AI questions in Settings.", "স্টোরেজ পূর্ণ — সেটিংস থেকে কিছু AI প্রশ্ন মুছুন।")); } }
+(() => { // keep the profile list's name in step with the profile itself
+  const me = PROFS.list.find(x => x.id === PROFS.cur);
+  if (me && S.profile && S.profile.name && me.name !== S.profile.name && PROFS.list.length > 1) { me.name = S.profile.name; saveProfiles(); }
+})();
+function save() { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) { toast(L("Storage is full — clear some AI questions in Settings.", "স্টোরেজ পূর্ণ — সেটিংস থেকে কিছু AI প্রশ্ন মুছুন।")); } }
 
 /* ---------------- helpers ---------------- */
 const $ = (s, r) => (r || document).querySelector(s);
@@ -274,7 +301,8 @@ function applyTheme() {
 }
 function render() {
   applyTheme();
-  if (!S.profile && (!stack.length || stack[0].v !== "onboard")) stack = [{ v: "onboard", p: { step: 0 } }];
+  if (LOCKED) stack = [{ v: "who", p: (stack[0] && stack[0].v === "who" && stack[0].p) || {} }]; // nothing else opens until a PIN is given
+  if (!LOCKED && !S.profile && (!stack.length || stack[0].v !== "onboard")) stack = [{ v: "onboard", p: { step: 0 } }];
   if (!stack.length) stack = [{ v: "home", p: {} }];
   const cur = stack[stack.length - 1];
   const V = VIEWS[cur.v] || VIEWS.home;
@@ -282,7 +310,7 @@ function render() {
   const tabs = [["home", L("Home", "হোম")], ["subjects", L("Subjects", "বিষয়")], ["mock", L("Mock Test", "মডেল টেস্ট")], ["tutor", L("AI Tutor", "AI শিক্ষক")], ["progress", L("Progress", "অগ্রগতি")]];
   const root = stack[0].v;
   const lead = stack.length > 1 || out.backBtn ? '<button class="iconbtn" data-a="back" aria-label="' + L("Back", "পেছনে") + '">‹</button>'
-    : S.profile && cur.v !== "onboard" ? '<button class="iconbtn" data-a="drawer" aria-label="' + L("Menu", "মেনু") + '">' + MENU + "</button>" : "";
+    : S.profile && cur.v !== "onboard" && cur.v !== "who" ? '<button class="iconbtn" data-a="drawer" aria-label="' + L("Menu", "মেনু") + '">' + MENU + "</button>" : "";
   $("#app").innerHTML =
     (out.top === false ? "" : '<header class="top">' + lead + "<h1>" + (out.title || "") + "</h1>" + (out.right || "") + "</header>") +
     '<main class="' + (out.nav === false ? "noNav" : "") + '">' + out.html + "</main>" +
@@ -358,7 +386,7 @@ const VIEWS = {};
 /* ---------- Onboarding ---------- */
 let draft = null;
 VIEWS.onboard = function (p) {
-  draft = draft || Object.assign({ name: "", exam: "", group: "", target: "", board: "Dhaka", year: "2027", version: "bn" }, S.profile || {});
+  draft = draft || Object.assign({ name: S.draftName || "", exam: "", group: "", target: "", board: "Dhaka", year: "2027", version: "bn" }, S.profile || {});
   const st = p.step || 0;
   const steps = '<div class="steps">' + [0, 1, 2, 3].map(i => '<i class="' + (i <= st ? "on" : "") + '"></i>').join("") + "</div>";
   let h = "";
@@ -594,6 +622,9 @@ ACT.practiceCh = d => {
 };
 /* ---- concept cards: each topic's short idea and key formula, from the subject's offline pack ---- */
 const chCards = (s, c) => ((PACKS[s] && PACKS[s].cards) || []).filter(k => k[0] === c);
+// The chapter's one-page formula and summary sheet, a PDF the phone opens or saves.
+const chSheet = (s, c) => { const x = ((PACKS[s] && PACKS[s].sheets) || []).find(k => k[0] === c); return x ? x[1] : ""; };
+ACT.chSheet = d => openLink(chSheet(d.s, Number(d.c)));
 function cardsHtml(list) {
   return list.map(k => '<div class="card" style="margin:0 0 10px;border-color:var(--pri)"><div class="small mute">📖 ' + L("Concept card", "ধারণা কার্ড") + '</div><b>' + esc(k[1]) + "</b>" +
     '<p style="margin:6px 0 0">' + mathHtml(bn() ? k[3] : k[2]) + "</p>" +
@@ -610,6 +641,7 @@ ACT.chapter = d => {
   const s = d.s, c = Number(d.c), n = pool(q => q.s === s && q.c === c).length, cards = chCards(s, c).length;
   modal('<div class="small mute">' + esc(sn(s)) + '</div><h2 style="margin:2px 0 14px;font-size:19px">' + esc(SUB[s].ch[c]) + "</h2>" +
     (cards ? '<button class="btn block line" style="margin-bottom:8px" data-a="chCards" data-s="' + s + '" data-c="' + c + '">📖 ' + L("Revise concept cards", "ধারণা কার্ড রিভাইস") + " (" + N(cards) + ")</button>" : "") +
+    (chSheet(s, c) ? '<button class="btn block line" style="margin-bottom:8px" data-a="chSheet" data-s="' + s + '" data-c="' + c + '">📄 ' + L("Formula sheet (PDF)", "সূত্র শিট (PDF)") + "</button>" : "") +
     (n ? '<button class="btn block" data-a="chPractice" data-s="' + s + '" data-c="' + c + '">' + L("Practice", "অনুশীলন") + " (" + qn(n) + ")</button>" : '<p class="small mute">' + L("No built-in questions for this chapter yet. Let AI make some!", "এই অধ্যায়ে এখনো প্রশ্ন নেই। AI দিয়ে তৈরি করো!") + "</p>") +
     '<div class="sec" style="margin-top:16px">✨ ' + L("Generate new MCQs with AI", "AI দিয়ে নতুন MCQ তৈরি") + "</div>" +
     '<label class="f" style="margin-top:4px">' + L("How many", "কতটি") + '</label><div class="chips" id="gN">' + [5, 10, 15, 20].map(x => '<button class="chip ' + (x === 10 ? "on" : "") + '" data-a="pickChip" data-g="gN" data-val="' + x + '">' + N(x) + "</button>").join("") + "</div>" +
@@ -1556,7 +1588,7 @@ function restoreFrom(text) {
   if (!st || !st.settings || !st.stats) return toast(L("This is not a Prostuti backup file.", "এটি Prostuti ব্যাকআপ ফাইল নয়।"));
   const when = j.t ? new Date(j.t).toLocaleString(bn() ? "bn-BD" : "en-GB") : "";
   ask(L("Restore this backup?", "এই ব্যাকআপ ফেরত আনবে?"), L("From " + when + ". Your current data on this phone will be replaced.", when + " তারিখের। এই ফোনের বর্তমান ডেটা বদলে যাবে।"), L("Restore", "ফেরত আনো"), () => {
-    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+    try { localStorage.setItem(SKEY, JSON.stringify(st)); } catch (e) {}
     S = load(); reindex(); stack = []; render(); toast(L("Backup restored ✓", "ব্যাকআপ ফেরত আনা হয়েছে ✓"));
   });
 }
@@ -1669,6 +1701,7 @@ VIEWS.settings = function () {
   const html =
     '<div class="card"><div class="row"><div class="grow"><b>' + esc(p.name || L("Student", "শিক্ষার্থী")) + '</b><div class="small mute">' + esc(examLabel()) + (p.board && !TGT(p.exam) ? " · " + esc(p.board) : "") + " · " + (p.version === "en" ? "English Version" : "বাংলা ভার্সন") + '</div></div><button class="btn ghost" data-a="editProfile">' + L("Edit", "সম্পাদনা") + "</button></div></div>" +
     (serverUrl() || !window.AndroidBridge ? '<button class="card row" style="width:100%;text-align:start" data-a="toAccount"><span class="grow"><b>' + L("Prostuti account", "প্রস্তুতি অ্যাকাউন্ট") + '</b><span class="small mute" style="display:block">' + (S.acct ? L("Signed in · last synced ", "সাইন ইন · শেষ সিঙ্ক ") + esc(agoText(S.lastSync)) : L("Sign in to sync progress and join live exams", "অগ্রগতি সিঙ্ক ও লাইভ পরীক্ষার জন্য সাইন ইন করো")) + '</span></span><span style="color:var(--pri);font-weight:600">›</span></button>' : "") +
+    '<button class="card row" style="width:100%;text-align:start" data-a="go" data-v="profiles"><span class="grow"><b>' + L("Profiles on this phone", "এই ফোনের প্রোফাইল") + '</b><span class="small mute" style="display:block">' + (PROFS.list.length > 1 ? N(PROFS.list.length) + " " + L("profiles · switch with a PIN", "টি প্রোফাইল · পিন দিয়ে বদলাও") : L("Share this phone with a brother or sister", "ভাই-বোনের সঙ্গে এই ফোন ভাগ করো")) + '</span></span><span>›</span></button>' +
     (serverUrl() ? '<button class="card row" style="width:100%;text-align:start" data-a="go" data-v="support"><span class="grow"><b>' + L("Help & report a problem", "সাহায্য ও সমস্যা জানাও") + '</b><span class="small mute" style="display:block">' + L("Answers, and a message to the Prostuti team", "উত্তর, আর প্রস্তুতি টিমকে বার্তা") + "</span></span><span>›</span></button>" : "") +
     '<div class="card"><h2>' + L("Preferences", "পছন্দ") + "</h2>" +
     '<label class="f">' + L("App language", "অ্যাপের ভাষা") + '</label><div class="chips"><button class="chip ' + (!bn() ? "on" : "") + '" data-a="setS" data-k="lang" data-val="en">English</button><button class="chip ' + (bn() ? "on" : "") + '" data-a="setS" data-k="lang" data-val="bn">বাংলা</button></div>' +
@@ -1693,6 +1726,88 @@ VIEWS.settings = function () {
   return {
     title: L("Settings", "সেটিংস"), html, nav: false,
     after: () => document.querySelectorAll("[data-ch]").forEach(el => el.addEventListener("change", () => { S.settings[el.dataset.ch] = el.dataset.ch === "goal" ? Number(el.value) : el.value; save(); toast(L("Saved", "সংরক্ষিত")); }))
+  };
+};
+/* ---- profiles on this phone: the "who is studying?" lock, switching with a PIN, adding and removing ---- */
+const profName = x => x.name || (x.id === PROFS.cur && P().name) || L("Student", "শিক্ষার্থী");
+function openProfile(id) {
+  PROFS.cur = id; saveProfiles();
+  try { sessionStorage.setItem(UNLOCK_KEY, id); } catch (e) {}
+  location.reload();
+}
+function pinField(id, label) {
+  return '<label class="f" for="' + id + '">' + label + '</label><input class="in" id="' + id + '" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">';
+}
+const pinOf = id => (($("#" + id) || {}).value || "").replace(/\D/g, "");
+VIEWS.who = function (p) {
+  const html = '<div class="card"><h2>' + L("Who is studying?", "কে পড়ছে?") + '</h2><p class="small mute" style="margin:0 0 10px">' +
+    L("Each person on this phone has their own progress. Pick yours and enter your PIN.", "এই ফোনে প্রত্যেকের নিজের অগ্রগতি আছে। তোমারটি বেছে নিয়ে পিন দাও।") + "</p>" +
+    PROFS.list.map(x => '<button class="card row" style="width:100%;text-align:start" data-a="whoPick" data-id="' + esc(x.id) + '"><span style="font-size:22px" aria-hidden="true">👤</span><span class="grow"><b>' + esc(profName(x)) + "</b></span>" + (p.id === x.id ? "" : "<span>›</span>") + "</button>" +
+      (p.id === x.id ? '<div class="card">' + (x.pin ? pinField("whoPin", L("4-digit PIN", "৪ সংখ্যার পিন")) : '<p class="small mute">' + L("This profile has no PIN yet.", "এই প্রোফাইলে এখনো পিন নেই।") + "</p>") +
+        '<div class="small" id="whoErr" style="color:var(--red);min-height:1.2em"></div><button class="btn block" data-a="whoOpen" data-id="' + esc(x.id) + '">' + L("Open", "খোলো") + "</button></div>" : "")).join("") + "</div>";
+  return { title: L("Prostuti", "প্রস্তুতি"), html, nav: false, after: () => { const i = $("#whoPin"); if (i) i.focus(); } };
+};
+ACT.whoPick = d => { stack = [{ v: "who", p: { id: d.id } }]; render(); };
+ACT.whoOpen = d => {
+  const x = PROFS.list.find(y => y.id === d.id); if (!x) return;
+  if (x.pin && pinHash(x.id, pinOf("whoPin")) !== x.pin) { $("#whoErr").textContent = L("Wrong PIN. Try again.", "ভুল পিন। আবার চেষ্টা করো।"); return; }
+  openProfile(x.id);
+};
+VIEWS.profiles = function () {
+  const me = PROFS.list.find(x => x.id === PROFS.cur);
+  const html = '<div class="card"><h2>' + L("Profiles on this phone", "এই ফোনের প্রোফাইল") + '</h2><p class="small mute" style="margin:0 0 10px">' +
+    L("Brothers, sisters or friends can share this phone. Each profile keeps its own progress, bookmarks and sign-in, and opens with its own 4-digit PIN.", "ভাই-বোন বা বন্ধুরা এই ফোন ভাগ করে ব্যবহার করতে পারে। প্রতিটি প্রোফাইলের নিজের অগ্রগতি, বুকমার্ক ও সাইন ইন থাকে, আর নিজের ৪ সংখ্যার পিন দিয়ে খোলে।") + "</p>" +
+    PROFS.list.map(x => '<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span class="grow"><b>' + esc(profName(x)) + "</b>" + (x.id === PROFS.cur ? ' <span class="small mute">· ' + L("you", "তুমি") + "</span>" : "") + (x.pin ? "" : ' <span class="small mute">· ' + L("no PIN", "পিন নেই") + "</span>") + "</span>" +
+      (x.id === PROFS.cur ? "" : '<button class="btn ghost" data-a="profSwitch">' + L("Switch", "বদলাও") + '</button><button class="btn line" style="color:var(--red);margin-inline-start:6px" data-a="profRemove" data-id="' + esc(x.id) + '">' + L("Remove", "সরাও") + "</button>") + "</div>").join("") + "</div>" +
+    '<div class="card"><h2>' + (me.pin ? L("Change your PIN", "তোমার পিন বদলাও") : L("Set your PIN", "তোমার পিন দাও")) + "</h2>" +
+    (me.pin ? pinField("pfOld", L("Current PIN", "বর্তমান পিন")) : "") + pinField("pfNew", L("New 4-digit PIN", "নতুন ৪ সংখ্যার পিন")) +
+    '<div class="small" id="pfErr" style="color:var(--red);min-height:1.2em"></div><button class="btn block" data-a="profPin">' + L("Save PIN", "পিন সংরক্ষণ") + "</button></div>" +
+    '<div class="card"><h2>' + L("Add a profile", "প্রোফাইল যোগ করো") + "</h2>" +
+    '<label class="f" for="pfName">' + L("Name", "নাম") + '</label><input class="in" id="pfName" maxlength="60" autocomplete="off">' +
+    pinField("pfAddPin", L("Their 4-digit PIN", "তার ৪ সংখ্যার পিন")) +
+    (me.pin ? "" : pinField("pfMine", L("Your own PIN first, so others cannot open your profile", "আগে তোমার নিজের পিন, যাতে অন্যরা তোমার প্রোফাইল খুলতে না পারে"))) +
+    '<div class="small" id="pfAddErr" style="color:var(--red);min-height:1.2em"></div><button class="btn block" data-a="profAdd">' + L("Add and open", "যোগ করে খোলো") + "</button></div>";
+  return { title: L("Profiles", "প্রোফাইল"), html, nav: false };
+};
+ACT.profSwitch = () => { try { sessionStorage.removeItem(UNLOCK_KEY); } catch (e) {} location.reload(); };
+ACT.profPin = () => {
+  const me = PROFS.list.find(x => x.id === PROFS.cur), err = $("#pfErr");
+  if (me.pin && pinHash(me.id, pinOf("pfOld")) !== me.pin) { err.textContent = L("Your current PIN is wrong.", "বর্তমান পিন ভুল।"); return; }
+  const pin = pinOf("pfNew");
+  if (pin.length !== 4) { err.textContent = L("Enter 4 digits.", "৪টি সংখ্যা দাও।"); return; }
+  me.pin = pinHash(me.id, pin); me.name = P().name || me.name; saveProfiles(); render(); toast(L("PIN saved ✓", "পিন সংরক্ষিত ✓"));
+};
+ACT.profAdd = () => {
+  const me = PROFS.list.find(x => x.id === PROFS.cur), err = $("#pfAddErr");
+  const name = ($("#pfName").value || "").trim(), pin = pinOf("pfAddPin");
+  if (!name) { err.textContent = L("Enter a name.", "একটি নাম দাও।"); return; }
+  if (pin.length !== 4) { err.textContent = L("Enter a 4-digit PIN for the new profile.", "নতুন প্রোফাইলের জন্য ৪ সংখ্যার পিন দাও।"); return; }
+  if (!me.pin) {
+    const mine = pinOf("pfMine");
+    if (mine.length !== 4) { err.textContent = L("Set your own 4-digit PIN first.", "আগে তোমার নিজের ৪ সংখ্যার পিন দাও।"); return; }
+    me.pin = pinHash(me.id, mine);
+  }
+  if (PROFS.list.length >= 6) { err.textContent = L("A phone can hold up to 6 profiles.", "একটি ফোনে সর্বোচ্চ ৬টি প্রোফাইল রাখা যায়।"); return; }
+  me.name = P().name || me.name;
+  const id = "p" + Date.now().toString(36);
+  PROFS.list.push({ id, name, pin: pinHash(id, pin) });
+  // The new profile starts fresh, with this phone's language and the name already filled in.
+  const fresh = defaults(); fresh.settings.lang = S.settings.lang; fresh.draftName = name;
+  try { localStorage.setItem(profKey(id), JSON.stringify(fresh)); } catch (e) {}
+  openProfile(id);
+};
+ACT.profRemove = d => {
+  const x = PROFS.list.find(y => y.id === d.id); if (!x) return;
+  modal('<h2 style="margin:0 0 6px;font-size:19px">' + esc(L("Remove " + profName(x) + "?", profName(x) + " সরাবে?")) + '</h2><p class="mute" style="margin:0 0 8px">' +
+    L("Their progress on this phone will be erased. Answers already synced stay in their account.", "এই ফোন থেকে তার অগ্রগতি মুছে যাবে। আগে সিঙ্ক হওয়া উত্তর তার অ্যাকাউন্টে থাকবে।") + "</p>" +
+    (x.pin ? pinField("rmPin", L("Their PIN", "তার পিন")) : "") + '<div class="small" id="rmErr" style="color:var(--red);min-height:1.2em"></div>' +
+    '<div class="row"><button class="btn line grow" data-a="closeModal">' + L("Cancel", "বাতিল") + '</button><button class="btn grow red" id="rmOk">' + L("Remove", "সরাও") + "</button></div>");
+  $("#rmOk").onclick = () => {
+    if (x.pin && pinHash(x.id, pinOf("rmPin")) !== x.pin) { $("#rmErr").textContent = L("Wrong PIN.", "ভুল পিন।"); return; }
+    closeModal();
+    PROFS.list = PROFS.list.filter(y => y.id !== x.id); saveProfiles();
+    try { localStorage.removeItem(profKey(x.id)); } catch (e) {}
+    render(); toast(L("Profile removed", "প্রোফাইল সরানো হয়েছে"));
   };
 };
 /* ---- help and problem reports: articles from the server, tickets sent with the app version and screen ---- */
@@ -1837,7 +1952,8 @@ async function syncPacks(force) {
       ch: (r.data.chapters || []).map(c => [c.number, c.name]),
       q: (r.data.questions || []).filter(x => !x.type || x.type === "mcq").map(x => [x.id, x.chapter - 1, x.q, x.options, x.answer, x.explanation || ""]),
       x: (r.data.questions || []).filter(x => XTYPES.indexOf(x.type) >= 0).map(x => ({ sv: x.id, c: x.chapter - 1, t: x.type, q: x.q, o: x.options || [], a: x.answer, e: x.explanation || "", ids: x.option_ids || [], img: x.images || [], au: x.audio || "", pairs: x.pairs || [] })),
-      cards: (r.data.cards || []).map(k => [k.chapter - 1, k.topic, k.body_en, k.body_bn, k.formula || ""])
+      cards: (r.data.cards || []).map(k => [k.chapter - 1, k.topic, k.body_en, k.body_bn, k.formula || ""]),
+      sheets: (r.data.chapters || []).filter(c => c.sheet).map(c => [c.number - 1, c.sheet])
     };
     changed = true;
   }
@@ -1863,6 +1979,7 @@ async function syncMe() {
   const r = await api("GET", "/me");
   if (r.status !== 200 || !r.data || !S.acct) return;
   S.acct.user = r.data.user; S.acct.unread = r.data.unread_notices || 0; S.acct.inbox = r.data.unread_inbox || 0;
+  S.acct.experiments = r.data.experiments || []; // A/B switches this student sees
   pushSetup();
   const want = trackSlug(), has = r.data.user && r.data.user.student && r.data.user.student.track;
   if (want && (r.data.needs_profile || has !== want)) {
@@ -2421,7 +2538,7 @@ VIEWS.friends = function () {
         : '<p class="small mute">' + L("Waiting for your friend to finish.", "বন্ধুর শেষ করার অপেক্ষা।") + "</p>") + "</div>").join("");
     if (d.friends.length) html += '<div class="card"><div class="row"><select id="frWho" class="grow">' + d.friends.map(f => '<option value="' + f.user_id + '">' + esc(f.name) + "</option>").join("") + '</select><select id="frSub" class="grow">' + d.subjects.map(x => '<option value="' + x.id + '">' + esc(bn() ? x.name_bn : x.name_en) + "</option>").join("") + '</select></div><button class="btn block" style="margin-top:8px" data-a="frChallenge">' + L("Challenge: 10 questions", "চ্যালেঞ্জ: ১০টি প্রশ্ন") + "</button></div>";
     else html += '<div class="empty">' + L("Add a friend to challenge them.", "চ্যালেঞ্জ করতে আগে বন্ধু যোগ করো।") + "</div>";
-    html += '<h3 style="margin:16px 4px 8px">' + L("Study groups", "স্টাডি গ্রুপ") + "</h3>" + d.groups.map(g => '<div class="card"><b>' + esc(g.name) + '</b><div class="tiny mute">' + L("Invite code ", "আমন্ত্রণ কোড ") + esc(g.invite_code) + " · " + N(g.members.length) + L(" members", " জন") + '</div><div class="bar" style="margin:8px 0"><i style="width:' + Math.min(100, Math.round(100 * g.week_xp / g.weekly_goal)) + '%"></i></div><div class="small">' + N(g.week_xp) + " / " + N(g.weekly_goal) + " XP " + L("this week", "এই সপ্তাহে") + '</div><div class="tiny mute">' + esc(g.members.join(", ")) + '</div><div class="row" style="margin-top:6px"><button class="btn line" data-a="grLeave" data-id="' + g.id + '">' + L("Leave", "ছেড়ে দাও") + '</button><button class="btn line" data-a="grReport" data-id="' + g.id + '">' + L("Report", "রিপোর্ট") + "</button></div></div>").join("") +
+    html += '<h3 style="margin:16px 4px 8px">' + L("Study groups", "স্টাডি গ্রুপ") + "</h3>" + d.groups.map(g => '<div class="card"><b>' + esc(g.name) + '</b><div class="tiny mute">' + L("Invite code ", "আমন্ত্রণ কোড ") + esc(g.invite_code) + " · " + N(g.members.length) + L(" members", " জন") + '</div><div class="bar" style="margin:8px 0"><i style="width:' + Math.min(100, Math.round(100 * g.week_xp / g.weekly_goal)) + '%"></i></div><div class="small">' + N(g.week_xp) + " / " + N(g.weekly_goal) + " XP " + L("this week", "এই সপ্তাহে") + '</div><div class="tiny mute">' + (g.people ? g.people.map(m => esc(m.name) + (S.acct && S.acct.user && m.id === S.acct.user.id ? "" : ' <button class="linkbtn" data-a="userReport" data-id="' + m.id + '" data-n="' + esc(m.name) + '" aria-label="' + L("Report ", "রিপোর্ট ") + esc(m.name) + '">⚑</button>')).join(", ") : esc(g.members.join(", "))) + '</div><div class="row" style="margin-top:6px"><button class="btn line" data-a="grLeave" data-id="' + g.id + '">' + L("Leave", "ছেড়ে দাও") + '</button><button class="btn line" data-a="grReport" data-id="' + g.id + '">' + L("Report", "রিপোর্ট") + "</button></div></div>").join("") +
       '<div class="card"><div class="row"><input id="grCode" class="grow" placeholder="' + L("Invite code", "আমন্ত্রণ কোড") + '" autocapitalize="characters"><button class="btn" data-a="grJoin">' + L("Join", "যোগ দাও") + '</button></div><div class="row" style="margin-top:8px"><input id="grName" class="grow" placeholder="' + L("New group name", "নতুন গ্রুপের নাম") + '"><button class="btn line" data-a="grNew">' + L("Start", "খোলো") + "</button></div></div>";
   }
   return {
@@ -2450,6 +2567,7 @@ ACT.frPlay = async (d, b) => { b.disabled = true; const r = d.mine ? await api("
 ACT.grJoin = () => { const v = ($("#grCode") || {}).value || ""; if (v.trim()) frDo("POST", "/groups/join", { code: v.trim() }, L("You joined the group", "গ্রুপে যোগ দিয়েছ"), "code"); };
 ACT.grNew = () => { const v = ($("#grName") || {}).value || ""; if (v.trim()) frDo("POST", "/groups", { name: v.trim(), weekly_goal: 500 }, L("Group started", "গ্রুপ খোলা হয়েছে"), "name"); };
 ACT.grLeave = d => ask(L("Leave this group?", "গ্রুপ ছেড়ে দেবে?"), "", L("Leave", "ছেড়ে দাও"), () => frDo("DELETE", "/groups/" + d.id));
+ACT.userReport = d => ask(L("Report " + d.n + "?", d.n + "-কে রিপোর্ট করবে?"), L("Tell the Prostuti team this student was unkind or unsafe. They will not know it was you.", "প্রস্তুতি টিমকে জানাও এই শিক্ষার্থী খারাপ বা অনিরাপদ আচরণ করেছে। সে জানবে না তুমি জানিয়েছ।"), L("Report", "রিপোর্ট"), () => frDo("POST", "/users/" + d.id + "/reports", { place: "group" }, L("Thank you. Our team will look into it.", "ধন্যবাদ, আমাদের টিম দেখবে।")));
 ACT.grReport = d => ask(L("Report this group?", "গ্রুপটি রিপোর্ট করবে?"), L("Our team will look at it.", "আমাদের টিম দেখবে।"), L("Report", "রিপোর্ট"), () => frDo("POST", "/groups/" + d.id + "/reports", {}, L("Thank you", "ধন্যবাদ")));
 
 /* ---- school battle: schools ranked by average XP per active student, the class battle inside the student's school,

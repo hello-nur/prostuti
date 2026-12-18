@@ -132,7 +132,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.12 Shared phones, formula sheets, moderation, experiments
 
-- [ ] Done
+- [x] Done
 
 **Build:**
 - Several profiles in one Android app, each with its own progress, switched with a 4-digit PIN.

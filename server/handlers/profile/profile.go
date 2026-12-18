@@ -110,7 +110,7 @@ type UpdateProfile struct {
 
 func (f *UpdateProfile) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Name, rule.Required, rule.Max(100)),
+		rule.Field(&f.Name, rule.Required, rule.Max(100), actions.NameRule),
 		rule.Field(&f.Track, rule.Required, model.Exists[models.Track]("slug"), rule.Func(func(ctx context.Context, field validation.Field) error {
 			open, err := catalog.OpenTracks(ctx)
 			if err != nil {

@@ -28,6 +28,7 @@ export interface AuthUser {
     has_two_factor: boolean;
     unread_notices: number;
     unread_inbox: number;
+    experiments: string[];
     /** Named permissions the user holds in at least one scope, such as "questions.publish". */
     permissions: string[];
     is_super_admin: boolean;
@@ -111,6 +112,7 @@ export interface Chapter {
     name: string;
     curriculum?: string;
     questions_count?: number;
+    sheet_updated_at?: string | null;
     topics?: Topic[];
 }
 

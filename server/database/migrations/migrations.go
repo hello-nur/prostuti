@@ -46,4 +46,5 @@ var All = []db.Migration{
 	{Name: "2026_12_21_000009_create_circulars_table", Run: createCircularsTable},
 	{Name: "2026_12_21_000010_add_question_types", Run: addQuestionTypes},
 	{Name: "2026_12_21_000011_add_tracks_switch_and_ielts_writing", Run: addTracksSwitchAndIELTSWriting},
+	{Name: "2026_12_21_000012_add_sheets_reports_and_experiments", Run: addSheetsReportsAndExperiments},
 }

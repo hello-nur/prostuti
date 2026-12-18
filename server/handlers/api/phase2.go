@@ -19,6 +19,7 @@ import (
 	"app/handlers/bookmarks"
 	"app/handlers/exams"
 	"app/handlers/savedresults"
+	"app/handlers/sheets"
 	"app/models"
 )
 
@@ -296,6 +297,14 @@ func Pack(r *web.Request) *web.Response {
 	if len(types) > 1 {
 		version += fmt.Sprintf("-t%d", len(types))
 	}
+	sheetStamps, err := db.Select[stamp](r, `select cast(count(*) as integer) as n, max(sheet_updated_at) as changed
+		from chapters where subject_id = ? and sheet_updated_at is not null`, subject.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if sheetStamps[0].Changed != nil {
+		version += fmt.Sprintf("-s%d-%d", sheetStamps[0].N, sheetStamps[0].Changed.Unix())
+	}
 	cards, err := catalog.SubjectCards(r, subject.ID)
 	if err != nil {
 		return web.Fail(err)
@@ -346,10 +355,16 @@ func Pack(r *web.Request) *web.Response {
 	type packChapter struct {
 		Number int    `json:"number"`
 		Name   string `json:"name"`
+		// Sheet is the address of the chapter's formula sheet PDF, when it has one.
+		Sheet *string `json:"sheet,omitempty"`
 	}
 	chs := make([]packChapter, len(chapters))
 	for i, c := range chapters {
 		chs[i] = packChapter{Number: c.Number, Name: c.Name}
+		if c.SheetUpdatedAt != nil {
+			u := absoluteURL(r, sheets.URL(c.ID))
+			chs[i].Sheet = &u
+		}
 	}
 
 	return web.JSON(map[string]any{
