@@ -3,6 +3,9 @@
 package admincosts
 
 import (
+	"cmp"
+	"slices"
+
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -43,6 +46,12 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	slices.SortStableFunc(tracks, func(a, b models.Track) int {
+		if a.Level == nil || b.Level == nil {
+			return 0
+		}
+		return cmp.Compare(a.Level.Sort, b.Level.Sort)
+	})
 	type option struct {
 		Slug  string `json:"slug"`
 		Name  string `json:"name"`
@@ -50,7 +59,11 @@ func Index(r *web.Request) *web.Response {
 	}
 	options := make([]option, len(tracks))
 	for i, t := range tracks {
-		options[i] = option{Slug: t.Slug, Name: t.NameEn, Young: t.Level != nil && t.Level.Slug == actions.YoungLevel}
+		options[i] = option{Slug: t.Slug, Name: t.NameEn}
+		if t.Level != nil {
+			options[i].Name = t.Level.NameEn + " · " + t.NameEn
+			options[i].Young = t.Level.Slug == actions.YoungLevel
+		}
 	}
 
 	return inertia.Render("Admin/Costs", inertia.Props{

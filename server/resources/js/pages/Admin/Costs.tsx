@@ -106,7 +106,8 @@ function SponsorRow({ sponsor, tracks, canEdit }: { sponsor: Sponsor; tracks: Tr
                         {sponsor.active ? 'Shown' : 'Hidden'}
                     </span>
                     <span className="block text-xs text-mute">
-                        {(sponsor.tracks ?? []).length} groups · {sponsor.link}
+                        {(sponsor.tracks ?? []).length === 1 ? '1 group' : `${(sponsor.tracks ?? []).length} groups`} ·{' '}
+                        {sponsor.link}
                     </span>
                 </span>
                 {canEdit && (
