@@ -29,7 +29,9 @@ export default function Dashboard({
     stats,
     streak,
     xp,
+    due,
 }: {
+    due: number;
     streak: StreakState;
     xp: XPState;
     live: Exam | null;
@@ -85,6 +87,11 @@ export default function Dashboard({
                 </span>
                 <span className="shrink-0 text-sm font-medium text-pri">{streak.done_today ? 'See' : 'Start →'}</span>
             </Link>
+            {due > 0 && (
+                <Link href="/mistakes" className="mt-2 block text-sm text-pri hover:underline">
+                    {due} mistake{due === 1 ? '' : 's'} due for review today · আজকের রিভিউ →
+                </Link>
+            )}
 
             {live && <LiveExam exam={live} />}
 

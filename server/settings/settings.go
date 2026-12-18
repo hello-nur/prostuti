@@ -87,6 +87,18 @@ type Study struct {
 	// FreezeAfter is the run of days that earns a streak freeze; MaxFreezes is how many a student can hold.
 	FreezeAfter int `json:"freeze_after"`
 	MaxFreezes  int `json:"max_freezes"`
+
+	// ReviewSteps are the gaps in days before a missed question comes back, one for each right answer in a row.
+	ReviewSteps []int `json:"review_steps"`
+}
+
+// Steps are the review gaps, or the defaults when none are saved.
+func (s Study) Steps() []int {
+	if len(s.ReviewSteps) == 0 {
+		return []int{1, 3, 7, 21}
+	}
+
+	return s.ReviewSteps
 }
 
 // SMSOn reports whether the site texts codes at all, for verifying numbers and for forgotten passwords.
@@ -132,6 +144,7 @@ func DefaultStudy() Study {
 		DailyCount: 10, ReviewShare: 50,
 		XPCorrect: 2, XPReview: 3, XPDaily: 20, XPMock: 30,
 		FreezeAfter: 7, MaxFreezes: 1,
+		ReviewSteps: []int{1, 3, 7, 21},
 	}
 }
 

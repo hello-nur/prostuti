@@ -26,6 +26,7 @@ import (
 	"app/handlers/help"
 	"app/handlers/home"
 	"app/handlers/leaderboard"
+	"app/handlers/mistakes"
 	"app/handlers/notices"
 	"app/handlers/passwordcodes"
 	"app/handlers/passwordresets"
@@ -116,6 +117,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/dashboard", dashboard.Show).Name("dashboard")
 				route.Get("/today", today.Show).Name("today.show")
 				route.Post("/today", today.Store).Name("today.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("today"))
+				route.Get("/mistakes", mistakes.Index).Name("mistakes.index")
+				route.Post("/mistakes", mistakes.Store).Name("mistakes.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("mistakes"))
 				route.Get("/subjects/{subject}", subjects.Show).Name("subjects.show")
 				route.Get("/tests", attempts.Index).Name("attempts.index")
 				route.Get("/tests/new", attempts.Create).Name("attempts.create")

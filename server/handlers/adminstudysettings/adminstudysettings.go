@@ -35,6 +35,7 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.XPMock, rule.Between(0, 1000)),
 		rule.Field(&f.FreezeAfter, rule.Between(0, 60)),
 		rule.Field(&f.MaxFreezes, rule.Between(0, 10)),
+		rule.Field(&f.ReviewSteps, rule.Max(8), rule.Each(rule.Between(1, 365))),
 	)
 }
 
@@ -43,12 +44,20 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	for i := 1; i < len(form.ReviewSteps); i++ {
+		if form.ReviewSteps[i] <= form.ReviewSteps[i-1] {
+			return web.Invalid("review_steps", "Each review gap must be longer than the one before, such as 1, 3, 7, 21.")
+		}
+	}
 	cfg, err := settings.Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 	old := cfg.Study
 	cfg.Study = form.Study
+	if len(cfg.Study.ReviewSteps) == 0 {
+		cfg.Study.ReviewSteps = old.Steps()
+	}
 
 	if err := settings.Save(r, cfg, models.CurrentUser(r)); err != nil {
 		return web.Fail(err)

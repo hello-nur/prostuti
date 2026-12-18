@@ -55,7 +55,13 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	due, err := actions.DueReviews(r, user.ID, 200)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Dashboard", inertia.Props{
+		"due":      len(due),
 		"streak":   streak,
 		"xp":       xp,
 		"live":     live,

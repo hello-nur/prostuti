@@ -61,7 +61,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.5 Spaced review
 
-- [ ] Done
+- [x] Done
 
 **Build:** `review_items` (user_id, question_id, step, due_on). A wrong answer in any mode (practice, Daily Dose, mock, exam after it ends) adds or resets the item at step 1. Steps are 1, 3, 7 and 21 days; a correct review moves to the next step; after step 4 the item is done. The mistakes page shows what is due today.
 

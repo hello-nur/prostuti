@@ -253,22 +253,6 @@ func nonEmpty(ids []int64) []int64 {
 	return ids
 }
 
-// DueReviews lists questions the student got wrong and has not yet answered right since, oldest mistake first.
-func DueReviews(ctx context.Context, userID int64, limit int) ([]int64, error) {
-	if limit <= 0 {
-		return nil, nil
-	}
-
-	return db.Select[int64](ctx, `select last.question_id from (
-			select distinct on (aa.question_id) aa.question_id, aa.is_correct, aa.answered_at
-			from attempt_answers aa join attempts a on a.id = aa.attempt_id
-			where a.user_id = ? and aa.is_correct is not null and a.mode <> ?
-			order by aa.question_id, aa.answered_at desc nulls last
-		) last join questions q on q.id = last.question_id
-		where not last.is_correct and q.status = ? and q.type = ?
-		order by last.answered_at limit ?`, userID, models.ExamMode, models.Published, models.MCQ, limit)
-}
-
 // NextChapters lists the chapters of the subjects in syllabus order, leaving out those the student is already strong in:
 // 80% or more right over at least 10 answers.
 func NextChapters(ctx context.Context, userID int64, subjectIDs []int64) ([]int64, error) {
@@ -331,6 +315,9 @@ func afterAnswer(ctx context.Context, attempt *models.Attempt, answer *models.At
 			return err
 		}
 	}
+	if _, err := Reviewed(ctx, attempt.UserID, answer.QuestionID, correct, day); err != nil {
+		return err
+	}
 	if attempt.Mode != models.Daily {
 		return nil
 	}
@@ -380,6 +367,9 @@ func afterSubmit(ctx context.Context, attempt *models.Attempt) error {
 	}
 	day := Today(ctx)
 	ref := "attempt:" + strconv.FormatInt(attempt.ID, 10)
+	if err := reviewAttempt(ctx, attempt); err != nil {
+		return err
+	}
 	if err := AwardXP(ctx, attempt.UserID, models.XPCorrect, ref, attempt.Correct*cfg.Study.XPCorrect, day); err != nil {
 		return err
 	}

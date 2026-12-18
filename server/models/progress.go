@@ -54,3 +54,16 @@ type DailySession struct {
 	CreatedAt   time.Time        `json:"created_at"`
 	UpdatedAt   time.Time        `json:"updated_at"`
 }
+
+// ReviewItem is a question a student got wrong, due again on DueOn. Step counts the right answers in a row since.
+type ReviewItem struct {
+	ID         int64      `json:"id"`
+	UserID     int64      `json:"user_id"`
+	QuestionID int64      `json:"question_id"`
+	Step       int        `json:"step" db:",default"`
+	DueOn      time.Time  `json:"due_on"`
+	DoneAt     *time.Time `json:"done_at"`
+	CreatedAt  time.Time  `json:"created_at"`
+	UpdatedAt  time.Time  `json:"updated_at"`
+	Question   *Question  `json:"question,omitzero" model:"belongs_to"`
+}

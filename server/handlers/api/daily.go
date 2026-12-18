@@ -11,6 +11,7 @@ import (
 
 	"app/actions"
 	"app/models"
+	"app/settings"
 )
 
 type doseSet struct {
@@ -50,6 +51,11 @@ func Daily(r *web.Request) *web.Response {
 	}
 	resp["day"] = today.Format(time.DateOnly)
 	resp["sets"] = sets
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	resp["review_steps"] = cfg.Study.Steps()
 
 	return web.JSON(resp)
 }

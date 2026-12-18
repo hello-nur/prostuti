@@ -52,6 +52,8 @@ func TestTheDailyDosePutsMistakesFirstThenTheNextChapter(t *testing.T) {
 		t.Fatalf("want 5 missed questions, got %v (%v)", missed, err)
 	}
 
+	// Mistakes come back the next day.
+	client.Travel(24 * time.Hour)
 	dose, err := actions.Dose(client.Context(), &student, actions.Today(client.Context()))
 	if err != nil {
 		t.Fatal(err)

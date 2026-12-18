@@ -163,10 +163,26 @@ function record(q, ok, choice) {
   ok ? a.c++ : a.w++; a.t = Date.now(); S.stats.ans[q.id] = a;
   const d = today(); S.stats.days[d] = (S.stats.days[d] || 0) + 1;
   if (ok) { S.stats.right = S.stats.right || {}; S.stats.right[d] = (S.stats.right[d] || 0) + 1; }
-  const mi = S.mis.indexOf(q.id);
-  if (!ok && mi < 0) S.mis.unshift(q.id);
-  if (ok && mi >= 0) S.mis.splice(mi, 1);
+  review(q.id, ok, d);
 }
+/* spaced review: a wrong answer comes back after 1, 3, 7 and 21 days (the server's gaps when signed in); right each
+   time and it leaves the mistakes list */
+const addDays = (k, n) => { const d = new Date(k + "T00:00:00"); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const revSteps = () => (S.srv && S.srv.steps) || [1, 3, 7, 21];
+function review(id, ok, day) {
+  S.rev = S.rev || {};
+  const mi = S.mis.indexOf(id), it = S.rev[id], steps = revSteps();
+  if (!ok) {
+    if (mi < 0) S.mis.unshift(id);
+    S.rev[id] = { s: 1, d: addDays(day, steps[0]) };
+    return;
+  }
+  if (!it) { if (mi >= 0) S.mis.splice(mi, 1); return; } // a mistake from before spaced review: right once is enough
+  if (it.d > day) return;
+  if (it.s >= steps.length) { delete S.rev[id]; if (mi >= 0) S.mis.splice(mi, 1); return; }
+  S.rev[id] = { s: it.s + 1, d: addDays(day, steps[it.s]) };
+}
+const dueIds = () => { const k = today(), r = S.rev || {}; return S.mis.filter(id => BYID[id] && (!r[id] || r[id].d <= k)); };
 function streak() {
   if (S.acct && S.srv && S.srv.streak) return S.srv.streak.current;
   let n = 0; const d = new Date();
@@ -423,7 +439,7 @@ VIEWS.home = function () {
     qaBtn("⏱", "#1a5fd0", L("Mock test", "মডেল টেস্ট"), "tabMock") +
     qaBtn("✨", "#7048e8", L("AI tutor", "AI শিক্ষক"), "tabTutor") +
     (p.exam === "JOB" ? qaBtn("📊", "#0ca678", L("Progress", "অগ্রগতি"), "tabProgress") : qaBtn("✍", "#0ca678", L("Creative (CQ)", "সৃজনশীল"), "pickCQ")) +
-    qaBtn("✗", "#e03131", L("Mistakes", "ভুলগুলো"), "mistakes", S.mis.length) +
+    qaBtn("✗", "#e03131", L("Mistakes", "ভুলগুলো"), "mistakes", dueIds().length) +
     qaBtn("★", "#f08c00", L("Bookmarks", "বুকমার্ক"), "bookmarks", S.bm.length) +
     qaBtn("💬", "#1098ad", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") +
     qaBtn("⚙", "#495057", L("Settings", "সেটিংস"), "toSettings") +
@@ -461,7 +477,7 @@ function doseAnswer(day, q, choice) {
 async function syncDose() {
   const r = await api("GET", "/daily");
   if (r.status !== 200 || !r.data) return;
-  S.srv = { streak: r.data.streak, xp: r.data.xp };
+  S.srv = { streak: r.data.streak, xp: r.data.xp, steps: r.data.review_steps };
   S.dose = S.dose || {};
   (r.data.sets || []).forEach(set => {
     const have = S.dose[set.day] || {};
@@ -995,10 +1011,18 @@ VIEWS.saved = function (p) {
   const ids = (p.kind === "bm" ? S.bm : S.mis).filter(id => BYID[id]);
   const title = p.kind === "bm" ? L("Bookmarks", "বুকমার্ক") : L("My mistakes", "আমার ভুলগুলো");
   if (!ids.length) return { title, html: '<div class="empty"><div class="art">' + (p.kind === "bm" ? "☆" : "✓") + "</div>" + (p.kind === "bm" ? L("Tap ☆ during practice to save hard questions here.", "অনুশীলনের সময় ☆ চাপলে কঠিন প্রশ্ন এখানে জমা হবে।") : L("No mistakes to fix. Wrong answers will appear here automatically.", "ঠিক করার মতো ভুল নেই। ভুল উত্তরগুলো এখানে নিজে থেকে আসবে।")) + "</div>" };
-  const html = '<div class="grid2" style="margin-bottom:12px"><button class="btn" data-a="practiceSaved" data-k="' + p.kind + '">' + L("Practice", "অনুশীলন") + " (" + N(Math.min(ids.length, 30)) + ')</button><button class="btn line" data-a="savedPdf" data-k="' + p.kind + '">📄 PDF</button></div>' +
-    '<div class="list">' + ids.slice(0, 100).map(id => { const q = BYID[id]; return '<div class="li"><span class="t"><b>' + esc(q.q) + "</b><span>" + esc(sn(q.s)) + " · ✓ " + esc(q.o[q.a]) + "</span></span></div>"; }).join("") + "</div>";
+  const due = p.kind === "mis" ? dueIds() : [], r = S.rev || {}, k = today();
+  const html = (p.kind === "mis" ? '<div class="card"><b>' + L("Due today: ", "আজকের রিভিউ: ") + N(due.length) + '</b><p class="small mute" style="margin:4px 0 10px">' + L("A wrong answer comes back after " + revSteps().join(", ") + " days. Get it right each time and it is learnt.", "ভুল প্রশ্ন " + revSteps().map(N).join(", ") + " দিন পরে আবার আসবে। প্রতিবার ঠিক করলে শেখা হয়ে যাবে।") + "</p>" +
+      (due.length ? '<button class="btn block" data-a="practiceDue">' + L("Review due questions", "এখন রিভিউ করো") + " (" + N(Math.min(due.length, 30)) + ")</button>" : '<p class="small" style="margin:0">' + L("Nothing due today ✓", "আজ কিছু বাকি নেই ✓") + "</p>") + "</div>" : "") +
+    '<div class="grid2" style="margin-bottom:12px"><button class="btn' + (p.kind === "mis" ? " line" : "") + '" data-a="practiceSaved" data-k="' + p.kind + '">' + L(p.kind === "mis" ? "Practise all" : "Practice", p.kind === "mis" ? "সব অনুশীলন" : "অনুশীলন") + " (" + N(Math.min(ids.length, 30)) + ')</button><button class="btn line" data-a="savedPdf" data-k="' + p.kind + '">📄 PDF</button></div>' +
+    '<div class="list">' + ids.slice(0, 100).map(id => {
+      const q = BYID[id], it = p.kind === "mis" && r[id];
+      const when = !it ? "" : it.d <= k ? ' · <b style="color:var(--pri)">' + L("due", "আজ") + "</b>" : " · " + L("back " + it.d.slice(5), N(it.d.slice(8)) + " তারিখে");
+      return '<div class="li"><span class="t"><b>' + esc(q.q) + "</b><span>" + esc(sn(q.s)) + " · ✓ " + esc(q.o[q.a]) + when + "</span></span></div>";
+    }).join("") + "</div>";
   return { title, html };
 };
+ACT.practiceDue = () => startQuiz({ mode: "practice", title: L("Review", "রিভিউ"), qs: dueIds().slice(0, 30).map(id => BYID[id]) });
 ACT.practiceSaved = d => {
   const ids = (d.k === "bm" ? S.bm : S.mis).filter(id => BYID[id]);
   startQuiz({ mode: "practice", title: d.k === "bm" ? L("Bookmarks", "বুকমার্ক") : L("My mistakes", "আমার ভুলগুলো"), qs: shuffle(ids).slice(0, 30).map(id => BYID[id]) });
@@ -1699,7 +1723,7 @@ async function syncAccount() {
   if (r.status !== 200 || !r.data) return false;
   ob.sending = null;
   doses.forEach(k => { S.dose[k].unsent = false; });
-  if (r.data.streak) S.srv = { streak: r.data.streak, xp: r.data.xp };
+  if (r.data.streak) S.srv = { streak: r.data.streak, xp: r.data.xp, steps: S.srv && S.srv.steps };
   sent.forEach(x => { if (ob.bm[x[0]] === x[1]) delete ob.bm[x[0]]; });
   (r.data.bookmarks || []).forEach(b => {
     const id = FROM_SRV[b.question_id];

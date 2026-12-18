@@ -45,8 +45,9 @@ const fields: { key: string; label: string; help: string; min: number; max: numb
 ];
 
 export default function StudySettings({ study, defaults }: { study: Study; defaults: Study }) {
-    const form = useForm<Study>({ ...study });
+    const form = useForm<Study>({ ...study, review_steps: (study.review_steps as number[] | null) ?? [1, 3, 7, 21] });
     const { data, setData, errors } = form;
+    const steps = data.review_steps as number[];
 
     return (
         <AdminLayout title="Study settings">
@@ -89,6 +90,30 @@ export default function StudySettings({ study, defaults }: { study: Study; defau
                                 {errors[f.key] && <span className="block text-bad">{errors[f.key]}</span>}
                             </label>
                         ))}
+                    <label className="block text-sm sm:col-span-2">
+                        <span className="font-medium">Spaced review gaps (days) · রিভিউয়ের বিরতি</span>
+                        <input
+                            className="field mt-1"
+                            inputMode="numeric"
+                            defaultValue={steps.join(', ')}
+                            onChange={(e) =>
+                                setData(
+                                    'review_steps',
+                                    e.target.value
+                                        .split(/[^0-9]+/)
+                                        .filter(Boolean)
+                                        .map(Number),
+                                )
+                            }
+                        />
+                        <span className="mt-1 block text-xs text-mute">
+                            A wrong answer comes back after the first gap; each right answer moves it to the next, and
+                            after the last it is learnt. Default {(defaults.review_steps as number[]).join(', ')}.
+                        </span>
+                        {(errors.review_steps || errors['review_steps.0']) && (
+                            <span className="block text-bad">{errors.review_steps || errors['review_steps.0']}</span>
+                        )}
+                    </label>
                 </div>
             </form>
         </AdminLayout>
