@@ -1,0 +1,40 @@
+{{template "learn.layout" .}}
+
+{{define "content"}}
+<div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+        <p class="text-sm text-mute">{{.Subject.NameEn}} · Chapter {{.Chapter.Number}}</p>
+        <h1 class="text-2xl font-bold">{{.Chapter.Name}} MCQ</h1>
+        <p class="mt-1 text-mute">{{.Total}} questions in this chapter. Here are {{len .Samples}} with answers and explanations.</p>
+    </div>
+    <a href="{{.Practise}}" class="btn-pri px-5 py-3">Practise free · <span lang="bn">ফ্রি অনুশীলন করো</span></a>
+</div>
+
+{{if .Chapter.Topics}}
+<section class="card mt-6 p-5">
+    <h2 class="font-semibold">Syllabus · <span lang="bn">সিলেবাস</span></h2>
+    <ul class="mt-2 list-disc pl-5 text-sm">
+        {{range .Chapter.Topics}}<li>{{.Name}}</li>{{end}}
+    </ul>
+</section>
+{{end}}
+
+<ol class="mt-6 space-y-4">
+    {{range $q := .Samples}}
+        <li class="card p-5">
+            <p class="font-medium"><span class="text-mute">{{$q.Number}}.</span> {{$q.Stem}}</p>
+            <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+                {{range $q.Options}}
+                    <li class="rounded-lg border px-3 py-2 text-sm {{if .Correct}}border-ok bg-ok-soft{{else}}border-line{{end}}">
+                        <b>{{.Letter}}.</b> {{.Text}}{{if .Correct}} <span class="font-semibold text-ok">✓ Answer</span>{{end}}
+                    </li>
+                {{end}}
+            </ul>
+            {{with $q.Explanation}}<p class="mt-3 text-sm text-mute"><b>Explanation:</b> {{.}}</p>{{end}}
+        </li>
+    {{end}}
+</ol>
+{{if not .Samples}}<p class="card mt-6 p-6 text-center text-mute">Questions for this chapter are coming soon.</p>{{end}}
+
+<p class="mt-8 text-center"><a href="{{.Practise}}" class="btn-pri px-5 py-3">Practise all {{.Total}} free · <span lang="bn">সব প্রশ্ন ফ্রি অনুশীলন</span></a></p>
+{{end}}

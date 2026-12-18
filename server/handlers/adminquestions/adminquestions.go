@@ -269,20 +269,26 @@ func editor(r *web.Request, question *models.Question, reports []models.Report) 
 	}
 
 	var shown *adminQuestion
+	duplicates := []actions.Duplicate{}
 	if question != nil {
 		q := withImage(r, *question)
 		shown = &q
+		if duplicates, err = actions.Duplicates(r, question.ChapterID, question.Stem, question.ID); err != nil {
+			return web.Fail(err)
+		}
 	}
 
 	return inertia.Render("Admin/Questions/Edit", inertia.Props{
-		"question": shown,
-		"reports":  reports,
-		"subjects": subjects,
-		"chapters": chapters,
-		"topics":   topics,
-		"boards":   models.Boards,
-		"exams":    models.SourceExams,
-		"statuses": allowedStatuses(r, models.CurrentUser(r)),
+		"question":   shown,
+		"reports":    reports,
+		"duplicates": duplicates,
+		"canReview":  question != nil && auth.Authorize(r, models.ReviewQuestion(question)) == nil,
+		"subjects":   subjects,
+		"chapters":   chapters,
+		"topics":     topics,
+		"boards":     models.Boards,
+		"exams":      models.SourceExams,
+		"statuses":   allowedStatuses(r, models.CurrentUser(r)),
 	})
 }
 

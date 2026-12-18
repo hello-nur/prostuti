@@ -1,7 +1,8 @@
 import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
-import type { Chapter, Subject, Topic } from '@/types';
+import ConceptCard from '@/components/ConceptCard';
+import type { Chapter, ConceptCard as ConceptCardType, Subject, Topic } from '@/types';
 
 interface TrackRow {
     id: number;
@@ -11,6 +12,8 @@ interface TrackRow {
     name_bn: string;
     negative_mark: number;
     sort: number;
+    placement_count: number;
+    placement_minutes: number;
     subjects?: Subject[];
 }
 
@@ -331,7 +334,50 @@ function TrackRowView({ track, subjects }: { track: TrackRow; subjects: SubjectR
                     </button>
                 </form>
             )}
+            {open && <PlacementForm track={track} />}
         </li>
+    );
+}
+
+function PlacementForm({ track }: { track: TrackRow }) {
+    const form = useForm({ placement_count: track.placement_count, placement_minutes: track.placement_minutes });
+
+    return (
+        <form
+            className="flex flex-wrap items-end gap-3 border-t border-line p-3 text-sm"
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.put(`/admin/tracks/${track.id}/placement`, save);
+            }}
+        >
+            <span className="w-full font-medium">Placement test · প্লেসমেন্ট টেস্ট</span>
+            <label className="flex items-center gap-2">
+                Questions
+                <input
+                    type="number"
+                    min={5}
+                    max={100}
+                    className="field w-24"
+                    value={form.data.placement_count}
+                    onChange={(e) => form.setData('placement_count', Number(e.target.value))}
+                />
+            </label>
+            <label className="flex items-center gap-2">
+                Minutes
+                <input
+                    type="number"
+                    min={2}
+                    max={60}
+                    className="field w-24"
+                    value={form.data.placement_minutes}
+                    onChange={(e) => form.setData('placement_minutes', Number(e.target.value))}
+                />
+            </label>
+            <button className="btn-soft py-2" disabled={!form.isDirty || form.processing}>
+                Save placement test
+            </button>
+            <Errors errors={form.errors} />
+        </form>
     );
 }
 
@@ -620,32 +666,154 @@ function ChapterRow({ chapter, curricula }: { chapter: Chapter & { topics?: Topi
 
 function TopicRow({ topic }: { topic: Topic }) {
     const [name, setName] = useState(topic.name);
+    const [editing, setEditing] = useState(false);
 
     return (
-        <div className="flex items-center gap-2 text-sm">
-            <input
-                className="field py-1.5"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                aria-label="Topic name"
-            />
-            <span className="w-14 shrink-0 text-right text-xs text-mute">{topic.questions_count ?? 0} Q</span>
-            <button
-                className="btn-soft py-1.5"
-                disabled={name === topic.name || !name}
-                onClick={() => router.put(`/admin/topics/${topic.id}`, { name }, save)}
-            >
-                Save
-            </button>
-            <button
-                className="text-xs text-mute hover:text-bad"
-                onClick={() => {
-                    if (window.confirm(`Remove the topic “${topic.name}”? Its questions stay in the chapter.`))
-                        router.delete(`/admin/topics/${topic.id}`, save);
-                }}
-            >
-                Remove
-            </button>
+        <div>
+            <div className="flex items-center gap-2 text-sm">
+                <input
+                    className="field py-1.5"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    aria-label="Topic name"
+                />
+                <span className="w-14 shrink-0 text-right text-xs text-mute">{topic.questions_count ?? 0} Q</span>
+                <button
+                    className="btn-soft py-1.5"
+                    disabled={name === topic.name || !name}
+                    onClick={() => router.put(`/admin/topics/${topic.id}`, { name }, save)}
+                >
+                    Save
+                </button>
+                <button
+                    className="text-xs text-mute hover:text-bad"
+                    onClick={() => {
+                        if (window.confirm(`Remove the topic “${topic.name}”? Its questions stay in the chapter.`))
+                            router.delete(`/admin/topics/${topic.id}`, save);
+                    }}
+                >
+                    Remove
+                </button>
+                <button
+                    className={`shrink-0 text-xs font-medium ${topic.card ? 'text-ok' : 'text-pri'} hover:underline`}
+                    aria-expanded={editing}
+                    onClick={() => setEditing(!editing)}
+                >
+                    {topic.card ? 'Card ✓' : 'Add card'}
+                </button>
+            </div>
+            {editing && <CardEditor topic={topic} onDone={() => setEditing(false)} />}
+        </div>
+    );
+}
+
+function CardEditor({ topic, onDone }: { topic: Topic; onDone: () => void }) {
+    const form = useForm<{
+        body_en: string;
+        body_bn: string;
+        formula: string;
+        image: File | null;
+        remove_image: boolean;
+    }>({
+        body_en: topic.card?.body_en ?? '',
+        body_bn: topic.card?.body_bn ?? '',
+        formula: topic.card?.formula ?? '',
+        image: null,
+        remove_image: false,
+    });
+    const { data, setData, errors } = form;
+    const preview: ConceptCardType = {
+        id: topic.card?.id ?? 0,
+        topic_id: topic.id,
+        body_en: data.body_en,
+        body_bn: data.body_bn,
+        formula: data.formula,
+        image: data.remove_image ? null : (topic.card?.image ?? null),
+    };
+
+    return (
+        <div className="mt-2 mb-4 grid gap-3 rounded-xl border border-line p-3 lg:grid-cols-2">
+            <div className="space-y-2 text-sm">
+                <label className="block">
+                    Bangla · বাংলা
+                    <textarea
+                        className="field mt-1"
+                        rows={4}
+                        value={data.body_bn}
+                        onChange={(e) => setData('body_bn', e.target.value)}
+                    />
+                </label>
+                <label className="block">
+                    English
+                    <textarea
+                        className="field mt-1"
+                        rows={4}
+                        value={data.body_en}
+                        onChange={(e) => setData('body_en', e.target.value)}
+                    />
+                </label>
+                <label className="block">
+                    Key formula in LaTeX, such as v = u + at
+                    <input
+                        className="field mt-1"
+                        value={data.formula}
+                        onChange={(e) => setData('formula', e.target.value)}
+                    />
+                </label>
+                <label className="block">
+                    Picture (optional)
+                    <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        className="field mt-1"
+                        onChange={(e) => setData('image', e.target.files?.[0] ?? null)}
+                    />
+                </label>
+                {topic.card?.image && (
+                    <label className="flex items-center gap-2 text-xs text-mute">
+                        <input
+                            type="checkbox"
+                            checked={data.remove_image}
+                            onChange={(e) => setData('remove_image', e.target.checked)}
+                        />
+                        Remove the picture
+                    </label>
+                )}
+                <Errors errors={errors} />
+                <div className="flex gap-2">
+                    <button
+                        className="btn-pri py-1.5"
+                        disabled={form.processing}
+                        onClick={() =>
+                            form.post(`/admin/topics/${topic.id}/card`, {
+                                forceFormData: true,
+                                preserveScroll: true,
+                                onSuccess: onDone,
+                            })
+                        }
+                    >
+                        Save card
+                    </button>
+                    {topic.card && (
+                        <button
+                            className="btn-soft py-1.5 text-bad"
+                            onClick={() => {
+                                if (window.confirm('Remove this concept card?'))
+                                    router.delete(`/admin/topics/${topic.id}/card`, {
+                                        preserveScroll: true,
+                                        onSuccess: onDone,
+                                    });
+                            }}
+                        >
+                            Remove card
+                        </button>
+                    )}
+                </div>
+            </div>
+            <div>
+                <p className="mb-1 text-xs text-mute">Preview: what students see</p>
+                <ConceptCard card={preview} title={topic.name} />
+            </div>
         </div>
     );
 }

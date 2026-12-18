@@ -1,0 +1,20 @@
+{{template "learn.layout" .}}
+
+{{define "content"}}
+<div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+        <h1 class="text-2xl font-bold">{{.Track.NameEn}} · <span lang="bn">{{.Track.NameBn}}</span></h1>
+        <p class="mt-1 text-mute">Every subject, chapter by chapter, with free MCQs.</p>
+    </div>
+    {{if .Routine}}<a href="/learn/{{.Level.Slug}}/{{.Track.Slug}}/routine" class="btn-soft px-4 py-2">Exam routine · <span lang="bn">রুটিন</span></a>{{end}}
+</div>
+<ul class="mt-6 grid gap-3 sm:grid-cols-2">
+    {{$base := print "/learn/" .Level.Slug "/" .Track.Slug}}
+    {{range .Subjects}}
+        <li class="card"><a href="{{$base}}/{{.Slug}}" class="block p-4 hover:text-pri">
+            <span class="block font-semibold">{{.NameEn}} · <span lang="bn">{{.NameBn}}</span></span>
+            <span class="text-sm text-mute">{{.Chapters}} chapters · {{.Questions}} questions</span>
+        </a></li>
+    {{end}}
+</ul>
+{{end}}

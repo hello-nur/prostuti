@@ -1,10 +1,11 @@
 import { Link, router, useForm } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
 import BookmarkButton from '@/components/BookmarkButton';
+import ConceptCard from '@/components/ConceptCard';
 import { round } from '@/components/format';
 import MathText from '@/components/MathText';
 import AppLayout from '@/layouts/AppLayout';
-import { dhakaTime, type Attempt } from '@/types';
+import { dhakaTime, type Attempt, type ConceptCard as Card } from '@/types';
 
 interface ExamInfo {
     id: number;
@@ -32,6 +33,8 @@ interface Question {
     chosen: number | null;
     is_correct?: boolean | null;
     explanation?: string | null;
+    checked_by?: string | null;
+    topic_id?: number | null;
 }
 
 const letters = ['ক', 'খ', 'গ', 'ঘ'];
@@ -50,7 +53,11 @@ export default function Show({
     questions,
     now,
     reasons,
+    cards = [],
+    fresh = [],
 }: {
+    cards?: Card[];
+    fresh?: number[];
     attempt: Attempt;
     exam: ExamInfo | null;
     questions: Question[];
@@ -59,12 +66,20 @@ export default function Show({
 }) {
     const finished = !!attempt.submitted_at;
     // Exam sittings work like mock tests: answers can change until submission and show only afterwards.
-    const mock = attempt.mode === 'mock' || attempt.mode === 'exam';
+    const mock = attempt.mode === 'mock' || attempt.mode === 'exam' || attempt.mode === 'placement';
     const waiting = finished && exam !== null && !exam.results_open;
     const answered = questions.filter((q) => q.chosen).length;
     const [saving, setSaving] = useState<number | null>(null);
     const [reporting, setReporting] = useState<Question | null>(null);
     const [filter, setFilter] = useState<'all' | 'wrong'>('all');
+    const [revising, setRevising] = useState<number | null>(null);
+    const cardOf = (topic?: number | null) => cards.find((c) => c.topic_id === topic);
+    // A topic the student has never practised opens with its card, above the topic's first question.
+    const firstOfTopic = new Map<number, number>();
+    questions.forEach((q) => {
+        if (q.topic_id && fresh.includes(q.topic_id) && !firstOfTopic.has(q.topic_id))
+            firstOfTopic.set(q.topic_id, q.id);
+    });
 
     const choose = (q: Question, option: Option) => {
         if (finished || (!mock && q.chosen)) return;
@@ -173,12 +188,48 @@ export default function Show({
             {waiting && exam && <Waiting exam={exam} />}
             {finished && !waiting && <Result attempt={attempt} exam={exam} filter={filter} setFilter={setFilter} />}
             {!finished && !mock && <Progress attempt={attempt} />}
+            {attempt.mode === 'placement' && finished && (
+                <Link
+                    href="/progress"
+                    className="card mb-4 block p-4 text-center font-semibold text-ok hover:border-pri"
+                >
+                    Your chapter levels are set. See your map → · তোমার অধ্যায়ের মানচিত্র দেখো
+                </Link>
+            )}
+            {attempt.mode === 'daily' && finished && (
+                <Link href="/today" className="card mb-4 block p-4 text-center font-semibold text-ok hover:border-pri">
+                    Daily Dose done! See your streak → · আজকের ডোজ শেষ!
+                </Link>
+            )}
 
             <ol className="space-y-4">
                 {shown.map((q) => {
                     const revealed = q.options.some((o) => o.is_correct !== undefined);
+                    const card = cardOf(q.topic_id);
+                    const opensTopic = !finished && card && firstOfTopic.get(card.topic_id) === q.id;
                     return (
                         <li key={q.id} id={`q${q.position + 1}`} className="card p-5">
+                            {opensTopic && (
+                                <div className="mb-4">
+                                    <ConceptCard card={card} title="New topic: read this first · আগে পড়ে নাও" />
+                                </div>
+                            )}
+                            {card && !opensTopic && (
+                                <div className="mb-2 text-right">
+                                    <button
+                                        type="button"
+                                        className="text-xs font-medium text-pri hover:underline"
+                                        onClick={() => setRevising(revising === q.id ? null : q.id)}
+                                    >
+                                        📖 Revise · রিভাইস
+                                    </button>
+                                    {revising === q.id && (
+                                        <div className="mt-2 text-left">
+                                            <ConceptCard card={card} />
+                                        </div>
+                                    )}
+                                </div>
+                            )}
                             <div className="flex gap-3">
                                 <span className="grid size-7 shrink-0 place-items-center rounded-full bg-pri-soft text-sm font-semibold text-pri">
                                     {q.position + 1}
@@ -244,6 +295,11 @@ export default function Show({
                                         {q.explanation && (
                                             <span className="mt-1 block text-ink">
                                                 <MathText text={q.explanation} />
+                                            </span>
+                                        )}
+                                        {q.checked_by && (
+                                            <span className="mt-1 block text-xs text-mute">
+                                                ✓ Checked by {q.checked_by} · যাচাই করেছেন {q.checked_by}
                                             </span>
                                         )}
                                     </p>

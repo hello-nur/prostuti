@@ -3,12 +3,21 @@ import { dateText, scoreText } from '@/components/format';
 import AppLayout from '@/layouts/AppLayout';
 import type { Attempt, Paginated } from '@/types';
 
-const modeText: Record<Attempt['mode'], string> = { practice: 'Practice', mock: 'Mock', exam: 'Exam', ai: 'AI' };
+const modeText: Record<Attempt['mode'], string> = {
+    practice: 'Practice',
+    mock: 'Mock',
+    exam: 'Exam',
+    ai: 'AI',
+    daily: 'Daily Dose',
+    placement: 'Placement',
+};
 const chip: Record<Attempt['mode'], string> = {
     practice: 'bg-pri-soft text-pri',
     mock: 'bg-warn-soft text-warn',
     exam: 'bg-ok-soft text-ok',
     ai: 'bg-pri-soft text-pri',
+    daily: 'bg-ok-soft text-ok',
+    placement: 'bg-warn-soft text-warn',
 };
 
 export default function Index({ attempts }: { attempts: Paginated<Attempt> }) {

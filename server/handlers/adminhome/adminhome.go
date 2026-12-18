@@ -16,6 +16,7 @@ import (
 	"app/actions"
 	"app/ai"
 	"app/models"
+	"app/permissions"
 	"app/services"
 	"app/settings"
 )
@@ -106,7 +107,7 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Admin/Dashboard", inertia.Props{
+	props := inertia.Props{
 		"health": map[string]any{
 			"last_deploy": deploy,
 			"errors_24h":  errors,
@@ -123,7 +124,20 @@ func Show(r *web.Request) *web.Response {
 			"backups_known": services.From(r).BackupDir != "",
 		},
 		"backup": latestBackup(services.From(r).BackupDir),
-	})
+	}
+	if models.CurrentUser(r).Can(r, permissions.AnalyticsView, models.Anywhere) {
+		weeks, err := actions.MetricWeeks(r, 1, cfg.AITakaPerMillion)
+		if err != nil {
+			return web.Fail(err)
+		}
+		var latest *actions.MetricWeek
+		if len(weeks) > 0 {
+			latest = &weeks[0]
+		}
+		props["success"] = latest
+	}
+
+	return inertia.Render("Admin/Dashboard", props)
 }
 
 // latestBackup reads the folder the nightly backup service writes to, when the app can see it.

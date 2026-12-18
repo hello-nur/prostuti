@@ -1,0 +1,333 @@
+// Package learn is the public syllabus anyone can read without signing in, rendered on the server so search engines see
+// it: level, group, subject and chapter pages, each chapter with sample questions and a button to practise free.
+package learn
+
+import (
+	"fmt"
+	"strconv"
+
+	"go.laravel.com/db"
+	"go.laravel.com/head"
+	"go.laravel.com/model"
+	"go.laravel.com/web"
+
+	"app/actions"
+	"app/models"
+	"app/settings"
+)
+
+// Samples is how many published questions a chapter page shows.
+const Samples = 10
+
+const titles = "%s · Prostuti"
+
+type crumb struct {
+	Name string
+	Href string
+}
+
+type page struct {
+	Crumbs   []crumb
+	SignedIn bool
+}
+
+// open reports whether the public syllabus is switched on, merging the section's own title when it is.
+func open(r *web.Request) (settings.PublicSection, bool) {
+	cfg, err := settings.Get(r)
+	if err != nil {
+		r.Report(err)
+		return settings.DefaultPublic().Learn, true
+	}
+
+	return cfg.Public.Learn, cfg.Public.Learn.On
+}
+
+func signedIn(r *web.Request) bool {
+	return models.CurrentUser(r) != nil
+}
+
+func Index(r *web.Request) *web.Response {
+	section, on := open(r)
+	if !on {
+		return web.Abort(404)
+	}
+	levels, err := model.Query[models.Level]().OrderBy("sort").
+		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] { return q.OrderBy("sort") }).Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	head.Merge(r, head.Head{Title: section.Title, TitleTemplate: titles, Description: section.Description})
+
+	return web.View("learn.index", struct {
+		page
+		Levels []models.Level
+	}{page{SignedIn: signedIn(r)}, levels})
+}
+
+type trackPage struct {
+	page
+	Level    models.Level
+	Track    models.Track
+	Subjects []subjectRow
+	Routine  bool
+}
+
+type subjectRow struct {
+	models.Subject
+	Chapters  int
+	Questions int
+}
+
+func trackOf(r *web.Request) (models.Level, models.Track, bool, *web.Response) {
+	level, err := model.Query[models.Level]().WhereEq("slug", r.PathValue("level")).First(r)
+	if db.IsNotFound(err) {
+		return level, models.Track{}, false, web.Abort(404)
+	}
+	if err != nil {
+		return level, models.Track{}, false, web.Fail(err)
+	}
+	track, err := model.Query[models.Track]().WhereEq("level_id", level.ID).WhereEq("slug", r.PathValue("track")).First(r)
+	if db.IsNotFound(err) {
+		return level, track, false, web.Abort(404)
+	}
+	if err != nil {
+		return level, track, false, web.Fail(err)
+	}
+
+	return level, track, true, nil
+}
+
+func Level(r *web.Request) *web.Response {
+	if _, on := open(r); !on {
+		return web.Abort(404)
+	}
+	level, err := model.Query[models.Level]().WhereEq("slug", r.PathValue("level")).
+		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] { return q.OrderBy("sort") }).First(r)
+	if db.IsNotFound(err) {
+		return web.Abort(404)
+	}
+	if err != nil {
+		return web.Fail(err)
+	}
+	head.Merge(r, head.Head{
+		Title: level.NameEn + " MCQ practice", TitleTemplate: titles,
+		Description: fmt.Sprintf("Free %s MCQs by group, subject and chapter, with answers and explanations. %s প্রস্তুতি।", level.NameEn, level.NameBn),
+	})
+
+	return web.View("learn.level", struct {
+		page
+		Level models.Level
+	}{page{SignedIn: signedIn(r), Crumbs: []crumb{{"Learn", "/learn"}}}, level})
+}
+
+func Track(r *web.Request) *web.Response {
+	if _, on := open(r); !on {
+		return web.Abort(404)
+	}
+	level, track, ok, resp := trackOf(r)
+	if !ok {
+		return resp
+	}
+	subjects, err := db.Select[subjectRow](r, `select s.*, cast(count(distinct c.id) as integer) as chapters,
+			cast(count(q.id) as integer) as questions
+		from subject_track st join subjects s on s.id = st.subject_id
+		left join chapters c on c.subject_id = s.id
+		left join questions q on q.chapter_id = c.id and q.status = ? and q.type = ?
+		where st.track_id = ? group by s.id, st.sort order by st.sort`, models.Published, models.MCQ, track.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	head.Merge(r, head.Head{
+		Title: track.NameEn + " MCQ by subject", TitleTemplate: titles,
+		Description: fmt.Sprintf("%s: chapter-wise MCQs for every subject, with answers and explanations. %s।", track.NameEn, track.NameBn),
+	})
+
+	return web.View("learn.track", trackPage{
+		page:  page{SignedIn: signedIn(r), Crumbs: []crumb{{"Learn", "/learn"}, {level.NameEn, "/learn/" + level.Slug}}},
+		Level: level, Track: track, Subjects: subjects, Routine: cfg.Public.Routines.On,
+	})
+}
+
+type chapterRow struct {
+	models.Chapter
+	Questions int
+}
+
+func subjectOf(r *web.Request, track models.Track) (models.Subject, *web.Response) {
+	subject, err := model.Query[models.Subject]().WhereEq("slug", r.PathValue("subject")).
+		WhereIn("id", db.Table("subject_track").WhereEq("track_id", track.ID).Select("subject_id")).First(r)
+	if db.IsNotFound(err) {
+		return subject, web.Abort(404)
+	}
+	if err != nil {
+		return subject, web.Fail(err)
+	}
+
+	return subject, nil
+}
+
+func Subject(r *web.Request) *web.Response {
+	if _, on := open(r); !on {
+		return web.Abort(404)
+	}
+	level, track, ok, resp := trackOf(r)
+	if !ok {
+		return resp
+	}
+	subject, resp := subjectOf(r, track)
+	if resp != nil {
+		return resp
+	}
+	chapters, err := db.Select[chapterRow](r, `select c.*, cast(count(q.id) as integer) as questions from chapters c
+		left join questions q on q.chapter_id = c.id and q.status = ? and q.type = ?
+		where c.subject_id = ? group by c.id order by c.number`, models.Published, models.MCQ, subject.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	head.Merge(r, head.Head{
+		Title: fmt.Sprintf("%s MCQ · %s", subject.NameEn, track.NameEn), TitleTemplate: titles,
+		Description: fmt.Sprintf("%s (%s) syllabus for %s with free chapter-wise MCQs, answers and explanations.", subject.NameEn, subject.NameBn, track.NameEn),
+	})
+
+	return web.View("learn.subject", struct {
+		page
+		Level    models.Level
+		Track    models.Track
+		Subject  models.Subject
+		Chapters []chapterRow
+	}{
+		page:  page{SignedIn: signedIn(r), Crumbs: []crumb{{"Learn", "/learn"}, {level.NameEn, "/learn/" + level.Slug}, {track.NameEn, "/learn/" + level.Slug + "/" + track.Slug}}},
+		Level: level, Track: track, Subject: subject, Chapters: chapters,
+	})
+}
+
+type sample struct {
+	Number      int
+	Stem        string
+	Options     []sampleOption
+	Explanation *string
+}
+
+type sampleOption struct {
+	Letter  string
+	Text    string
+	Correct bool
+}
+
+func Chapter(r *web.Request) *web.Response {
+	if _, on := open(r); !on {
+		return web.Abort(404)
+	}
+	level, track, ok, resp := trackOf(r)
+	if !ok {
+		return resp
+	}
+	subject, resp := subjectOf(r, track)
+	if resp != nil {
+		return resp
+	}
+	number, err := strconv.Atoi(r.PathValue("chapter"))
+	if err != nil {
+		return web.Abort(404)
+	}
+	chapter, err := model.Query[models.Chapter]().WhereEq("subject_id", subject.ID).WhereEq("number", number).
+		WithQuery("topics", func(q *model.Builder[models.Topic]) *model.Builder[models.Topic] { return q.OrderBy("id") }).First(r)
+	if db.IsNotFound(err) {
+		return web.Abort(404)
+	}
+	if err != nil {
+		return web.Fail(err)
+	}
+	questions, err := actions.PublishedMCQs().WhereEq("chapter_id", chapter.ID).
+		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
+			return q.OrderBy("position")
+		}).OrderBy("id").Limit(Samples).Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	total, err := actions.PublishedMCQs().WhereEq("chapter_id", chapter.ID).Count(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	samples := make([]sample, 0, len(questions))
+	for i, q := range questions {
+		s := sample{Number: i + 1, Stem: q.Stem, Explanation: q.Explanation}
+		for i, o := range q.Options {
+			s.Options = append(s.Options, sampleOption{Letter: string(rune('A' + i)), Text: o.Text, Correct: o.IsCorrect})
+		}
+		samples = append(samples, s)
+	}
+	head.Merge(r, head.Head{
+		Title: fmt.Sprintf("%s MCQ · %s %s", chapter.Name, subject.NameEn, track.NameEn), TitleTemplate: titles,
+		Description: fmt.Sprintf("%d MCQs on %s (%s, chapter %d) with answers and explanations. Practise free on Prostuti.", total, chapter.Name, subject.NameEn, chapter.Number),
+	})
+	practise := "/register"
+	if signedIn(r) {
+		practise = "/subjects/" + subject.Slug
+	}
+	base := "/learn/" + level.Slug + "/" + track.Slug
+
+	return web.View("learn.chapter", struct {
+		page
+		Level    models.Level
+		Track    models.Track
+		Subject  models.Subject
+		Chapter  models.Chapter
+		Samples  []sample
+		Total    int
+		Practise string
+	}{
+		page: page{SignedIn: signedIn(r), Crumbs: []crumb{
+			{"Learn", "/learn"}, {level.NameEn, "/learn/" + level.Slug}, {track.NameEn, base}, {subject.NameEn, base + "/" + subject.Slug},
+		}},
+		Level: level, Track: track, Subject: subject, Chapter: chapter, Samples: samples, Total: total, Practise: practise,
+	})
+}
+
+// Routine is a group's public exam routine: the papers still to come.
+func Routine(r *web.Request) *web.Response {
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !cfg.Public.Routines.On {
+		return web.Abort(404)
+	}
+	level, track, ok, resp := trackOf(r)
+	if !ok {
+		return resp
+	}
+	papers, err := actions.Routine(r, track.Slug)
+	if err != nil {
+		return web.Fail(err)
+	}
+	rows := make([]routineRow, len(papers))
+	for i, p := range papers {
+		rows[i] = routineRow{ExamRoutine: p, When: p.StartsAt.In(actions.Dhaka).Format("Mon 2 Jan 2006, 3:04 PM")}
+	}
+	head.Merge(r, head.Head{
+		Title: fmt.Sprintf("%s exam routine · %s", track.NameEn, cfg.Public.Routines.Title), TitleTemplate: titles,
+		Description: fmt.Sprintf("%s exam routine (%s): every paper with its date and time. %s", track.NameEn, track.NameBn, cfg.Public.Routines.Description),
+	})
+	base := "/learn/" + level.Slug + "/" + track.Slug
+
+	return web.View("learn.routine", struct {
+		page
+		Level  models.Level
+		Track  models.Track
+		Papers []routineRow
+		Learn  bool
+	}{
+		page:  page{SignedIn: signedIn(r), Crumbs: []crumb{{"Learn", "/learn"}, {level.NameEn, "/learn/" + level.Slug}, {track.NameEn, base}}},
+		Level: level, Track: track, Papers: rows, Learn: cfg.Public.Learn.On,
+	})
+}
+
+type routineRow struct {
+	models.ExamRoutine
+	When string
+}

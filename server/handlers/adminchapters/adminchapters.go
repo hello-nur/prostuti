@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/catalog"
 	"app/models"
 	"app/settings"
 )
@@ -30,7 +31,7 @@ func Index(r *web.Request) *web.Response {
 	subjects, err := model.Query[models.Subject]().
 		WithQuery("chapters", func(q *model.Builder[models.Chapter]) *model.Builder[models.Chapter] {
 			return q.OrderBy("number").WithCount("questions").WithQuery("topics", func(q *model.Builder[models.Topic]) *model.Builder[models.Topic] {
-				return q.OrderBy("name").WithCount("questions")
+				return q.OrderBy("name").WithCount("questions").With("card")
 			})
 		}).
 		WithCount("questions").
@@ -38,6 +39,16 @@ func Index(r *web.Request) *web.Response {
 		Get(r)
 	if err != nil {
 		return web.Fail(err)
+	}
+
+	for i := range subjects {
+		for j := range subjects[i].Chapters {
+			for _, t := range subjects[i].Chapters[j].Topics {
+				if t.Card != nil {
+					t.Card.Image = catalog.ImageURL(r, t.Card.ImagePath)
+				}
+			}
+		}
 	}
 
 	cfg, err := settings.Get(r)

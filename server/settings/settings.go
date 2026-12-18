@@ -46,6 +46,8 @@ type Settings struct {
 	AIPracticePerDay int      `json:"ai_practice_per_day"`
 	TutorPerDay      int      `json:"tutor_per_day"`
 	AIMonthlyTokens  int      `json:"ai_monthly_tokens"`
+	// AITakaPerMillion is what a million AI tokens cost in taka, for the success dashboard's cost estimate.
+	AITakaPerMillion float64 `json:"ai_taka_per_million"`
 
 	StaffTwoFactor bool `json:"staff_two_factor"`
 	// StaffSessionMinutes signs staff out after this many minutes without a request; 0 keeps them signed in like students.
@@ -60,11 +62,107 @@ type Settings struct {
 	Curricula []string `json:"curricula"`
 	// CoverageTarget is how many published questions each chapter should have; the coverage page colours chapters against it.
 	CoverageTarget int `json:"coverage_target"`
+	// QualitySamplePercent is the share of each group's published questions sent back to a second reviewer every month.
+	QualitySamplePercent int `json:"quality_sample_percent"`
+
+	// DeleteAfterDays is the undo period after a student asks to delete their account.
+	DeleteAfterDays int `json:"delete_after_days"`
 
 	// AlertThreshold is how many server errors and failed jobs in five minutes send an alert; 0 turns alerts off.
 	AlertThreshold int `json:"alert_threshold"`
 	// AlertContact is an email or a mobile number for alerts; empty falls back to the support email, then phone.
 	AlertContact string `json:"alert_contact"`
+
+	// Study holds the Daily Dose, XP, streak, spaced review and mastery rules, edited on their own admin page.
+	Study Study `json:"study"`
+
+	// App is the Android app's newest and oldest allowed version, by versionCode, and where to update it.
+	App AppVersions `json:"app"`
+
+	// Public holds the pages anyone, including search engines, can read without signing in.
+	Public PublicPages `json:"public"`
+}
+
+// AppVersions tells the app when an update is out, and below MinVersion asks it to update before going on.
+type AppVersions struct {
+	LatestVersion int    `json:"latest_version"`
+	LatestName    string `json:"latest_name"`
+	MinVersion    int    `json:"min_version"`
+	UpdateURL     string `json:"update_url"`
+}
+
+// DefaultApp points at the Play Store listing and blocks no version.
+func DefaultApp() AppVersions {
+	return AppVersions{UpdateURL: "https://play.google.com/store/apps/details?id=com.prostuti.app"}
+}
+
+// PublicPages switches each public section on or off and sets the words search results show for its main page.
+type PublicPages struct {
+	Learn    PublicSection `json:"learn"`
+	Routines PublicSection `json:"routines"`
+}
+
+type PublicSection struct {
+	On          bool   `json:"on"`
+	Title       string `json:"title"`
+	Description string `json:"description"`
+}
+
+// DefaultPublic opens both sections.
+func DefaultPublic() PublicPages {
+	return PublicPages{
+		Learn: PublicSection{
+			On:          true,
+			Title:       "Free MCQ practice for every class and exam",
+			Description: "Chapter-wise MCQs with answers and explanations for Class 1–8, SSC, HSC, admission and job exams. Practise free on Prostuti.",
+		},
+		Routines: PublicSection{
+			On:          true,
+			Title:       "Exam routines",
+			Description: "Exam routines for SSC, HSC, admission and job exams, with a countdown to the next paper.",
+		},
+	}
+}
+
+// Study is how daily practice is put together and rewarded.
+type Study struct {
+	// DailyCount is how many questions a Daily Dose has.
+	DailyCount int `json:"daily_count"`
+	// ReviewShare is the most of a Daily Dose, in percent, that due review questions may fill.
+	ReviewShare int `json:"review_share"`
+
+	XPCorrect int `json:"xp_correct"`
+	XPReview  int `json:"xp_review"`
+	XPDaily   int `json:"xp_daily"`
+	XPMock    int `json:"xp_mock"`
+
+	// FreezeAfter is the run of days that earns a streak freeze; MaxFreezes is how many a student can hold.
+	FreezeAfter int `json:"freeze_after"`
+	MaxFreezes  int `json:"max_freezes"`
+
+	// Mastery: answers before Practised; the score for Strong and Mastered over at least MasteryAnswers answers, on at
+	// least MasteryDays different days for Mastered; scores fall DecayPerWeek points a week once a chapter is left
+	// DecayAfterDays; XPLevel is paid for each level reached.
+	PractisedAfter int `json:"practised_after"`
+	StrongScore    int `json:"strong_score"`
+	MasteredScore  int `json:"mastered_score"`
+	MasteryAnswers int `json:"mastery_answers"`
+	MasteryDays    int `json:"mastery_days"`
+	DecayAfterDays int `json:"decay_after_days"`
+	DecayPerWeek   int `json:"decay_per_week"`
+	XPLevel        int `json:"xp_level"`
+
+	// ReviewSteps are the gaps in days before a missed question comes back, one for each right answer in a row.
+	ReviewSteps []int `json:"review_steps"`
+}
+
+// Steps are the review gaps, or the defaults when none are saved.
+func (s Study) Steps() []int {
+	if len(s.ReviewSteps) == 0 {
+		return []int{1, 3, 7, 21}
+	}
+
+	return s.ReviewSteps
 }
 
 // SMSOn reports whether the site texts codes at all, for verifying numbers and for forgotten passwords.
@@ -95,10 +193,28 @@ func Defaults() Settings {
 		ResultSMSNumber:  "16140",
 		AlertThreshold:   10,
 		// New installs ask every staff member for an authenticator code. Installs that saved settings before keep their choice.
-		StaffTwoFactor:      true,
-		StaffSessionMinutes: 120,
-		Curricula:           []string{"2012", "2027", "2028"},
-		CoverageTarget:      30,
+		StaffTwoFactor:       true,
+		StaffSessionMinutes:  120,
+		Curricula:            []string{"2012", "2027", "2028"},
+		CoverageTarget:       30,
+		QualitySamplePercent: 5,
+		AITakaPerMillion:     60,
+		DeleteAfterDays:      7,
+		Study:                DefaultStudy(),
+		Public:               DefaultPublic(),
+		App:                  DefaultApp(),
+	}
+}
+
+// DefaultStudy is ten questions a day, half of them at most review, and one streak freeze earned by a seven-day run.
+func DefaultStudy() Study {
+	return Study{
+		DailyCount: 10, ReviewShare: 50,
+		XPCorrect: 2, XPReview: 3, XPDaily: 20, XPMock: 30,
+		FreezeAfter: 7, MaxFreezes: 1,
+		ReviewSteps:    []int{1, 3, 7, 21},
+		PractisedAfter: 10, StrongScore: 70, MasteredScore: 80, MasteryAnswers: 10, MasteryDays: 2,
+		DecayAfterDays: 21, DecayPerWeek: 5, XPLevel: 15,
 	}
 }
 

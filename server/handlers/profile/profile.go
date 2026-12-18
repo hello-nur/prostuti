@@ -11,8 +11,10 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/catalog"
 	"app/models"
+	"app/settings"
 	"app/smsgateway"
 )
 
@@ -54,6 +56,20 @@ func Edit(r *web.Request) *web.Response {
 		student = *user.Student
 	}
 
+	account := map[string]any{"can_delete": !user.IsStaff(), "deletes_on": nil}
+	if user.DeleteRequestedAt != nil {
+		on, err := actions.DeletesOn(r, *user.DeleteRequestedAt)
+		if err != nil {
+			return web.Fail(err)
+		}
+		account["deletes_on"] = on
+	}
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	account["undo_days"] = cfg.DeleteAfterDays
+
 	return inertia.Render("Profile/Edit", inertia.Props{
 		"levels":     levels,
 		"openTracks": open,
@@ -64,6 +80,7 @@ func Edit(r *web.Request) *web.Response {
 			"target_exam": student.TargetExam, "guardian_phone": student.GuardianPhone,
 		},
 		"hasPassword": user.HasPassword(),
+		"account":     account,
 	})
 }
 
@@ -109,11 +126,20 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if err := Save(r, models.CurrentUser(r), form); err != nil {
+	user := models.CurrentUser(r)
+	hadProfile, err := model.Query[models.Student]().WhereEq("user_id", user.ID).WhereNotNull("track").Exists(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := Save(r, user, form); err != nil {
 		return web.Fail(err)
 	}
 
 	inertia.Flash(r, "toast", "Profile saved.")
+	// New students are offered the placement test; they can skip it.
+	if !hadProfile && !user.IsStaff() {
+		return web.RedirectRoute("placement.show")
+	}
 
 	return web.RedirectRoute("dashboard")
 }

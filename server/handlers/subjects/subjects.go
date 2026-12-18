@@ -5,6 +5,7 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/catalog"
 	"app/models"
 )
@@ -20,8 +21,25 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	cards, err := catalog.SubjectCards(r, subject.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	ids := make([]int64, len(chapters))
+	for i, c := range chapters {
+		ids[i] = c.ID
+	}
+	levels, err := actions.ChapterLevels(r, models.CurrentUser(r).ID, ids)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Subjects/Show", inertia.Props{
+		"mastery":  levels,
+		"levels":   models.LevelNames,
 		"subject":  subject,
 		"chapters": chapters,
+		"cards":    cards,
 	})
 }

@@ -120,7 +120,10 @@ function mergePacks() {
 }
 mergePacks();
 let BYID = {};
-function reindex() { BYID = {}; BANK.concat(SRVQ, S.ai).forEach(q => { BYID[q.id] = q; }); }
+function reindex() {
+  BYID = {}; BANK.concat(SRVQ, S.ai).forEach(q => { BYID[q.id] = q; });
+  Object.values(S.dose || {}).forEach(d => (d.qs || []).forEach(q => { if (!BYID[q.id]) BYID[q.id] = q; }));
+}
 reindex();
 const pool = (filter) => BANK.concat(SRVQ, S.ai).filter(q => S.reported.indexOf(q.id) < 0 && filter(q));
 
@@ -159,11 +162,29 @@ function record(q, ok, choice) {
   const a = S.stats.ans[q.id] || { c: 0, w: 0 };
   ok ? a.c++ : a.w++; a.t = Date.now(); S.stats.ans[q.id] = a;
   const d = today(); S.stats.days[d] = (S.stats.days[d] || 0) + 1;
-  const mi = S.mis.indexOf(q.id);
-  if (!ok && mi < 0) S.mis.unshift(q.id);
-  if (ok && mi >= 0) S.mis.splice(mi, 1);
+  if (ok) { S.stats.right = S.stats.right || {}; S.stats.right[d] = (S.stats.right[d] || 0) + 1; }
+  review(q.id, ok, d);
 }
+/* spaced review: a wrong answer comes back after 1, 3, 7 and 21 days (the server's gaps when signed in); right each
+   time and it leaves the mistakes list */
+const addDays = (k, n) => { const d = new Date(k + "T00:00:00"); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const revSteps = () => (S.srv && S.srv.steps) || [1, 3, 7, 21];
+function review(id, ok, day) {
+  S.rev = S.rev || {};
+  const mi = S.mis.indexOf(id), it = S.rev[id], steps = revSteps();
+  if (!ok) {
+    if (mi < 0) S.mis.unshift(id);
+    S.rev[id] = { s: 1, d: addDays(day, steps[0]) };
+    return;
+  }
+  if (!it) { if (mi >= 0) S.mis.splice(mi, 1); return; } // a mistake from before spaced review: right once is enough
+  if (it.d > day) return;
+  if (it.s >= steps.length) { delete S.rev[id]; if (mi >= 0) S.mis.splice(mi, 1); return; }
+  S.rev[id] = { s: it.s + 1, d: addDays(day, steps[it.s]) };
+}
+const dueIds = () => { const k = today(), r = S.rev || {}; return S.mis.filter(id => BYID[id] && (!r[id] || r[id].d <= k)); };
 function streak() {
+  if (S.acct && S.srv && S.srv.streak) return S.srv.streak.current;
   let n = 0; const d = new Date();
   if (!S.stats.days[today()]) d.setDate(d.getDate() - 1);
   for (;;) {
@@ -410,7 +431,7 @@ VIEWS.home = function () {
       : days > 0 ? '<div class="row" style="align-items:flex-end;gap:8px;margin-top:6px"><span class="big">' + N(days) + '</span><span style="padding-bottom:6px">' + L("days left", "দিন বাকি") + '</span></div><div class="k" style="margin-top:4px">' + L("Exam starts", "পরীক্ষা শুরু") + " " + esc(new Date(ed + "T10:00:00").toLocaleDateString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric" })) + "</div>"
       : '<div style="font-size:22px;font-weight:700;margin:6px 0">' + L("Exam time — you've got this!", "পরীক্ষা চলছে — তুমি পারবে!") + "</div>") + "</div>" +
     (isAdmin() ? '<button class="card row" style="width:100%;border:2px dashed var(--amber);text-align:start" data-a="go" data-v="admin"><span class="pill a">ADMIN</span><span class="grow small">' + L("Viewing as ", "দেখছ: ") + "<b>" + esc(examLabel()) + '</b></span><span class="small" style="color:var(--pri);font-weight:600">' + L("Switch ›", "বদলাও ›") + "</span></button>" : "") +
-    homeServer() +
+    updateBanner() + homeServer() + routineCard() + doseCard() +
     '<div class="card row"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="' + ringR + '" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="' + ringR + '" fill="none" stroke="var(--pri)" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + ringC + '" stroke-dashoffset="' + ringC * (1 - ringP) + '" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">' + N(Math.round(ringP * 100)) + '%</text></svg>' +
     '<div class="grow"><b>' + esc(hello) + (p.name ? ", " + esc(p.name) : "") + '!</b><div class="small mute">' + L("Today", "আজ") + " " + N(done) + "/" + N(goal) + " " + L("questions", "প্রশ্ন") + " · 🔥 " + N(streak()) + " " + L("day streak", "দিনের ধারাবাহিকতা") + "</div></div></div>" +
     '<div class="qa">' +
@@ -418,7 +439,7 @@ VIEWS.home = function () {
     qaBtn("⏱", "#1a5fd0", L("Mock test", "মডেল টেস্ট"), "tabMock") +
     qaBtn("✨", "#7048e8", L("AI tutor", "AI শিক্ষক"), "tabTutor") +
     (p.exam === "JOB" ? qaBtn("📊", "#0ca678", L("Progress", "অগ্রগতি"), "tabProgress") : qaBtn("✍", "#0ca678", L("Creative (CQ)", "সৃজনশীল"), "pickCQ")) +
-    qaBtn("✗", "#e03131", L("Mistakes", "ভুলগুলো"), "mistakes", S.mis.length) +
+    qaBtn("✗", "#e03131", L("Mistakes", "ভুলগুলো"), "mistakes", dueIds().length) +
     qaBtn("★", "#f08c00", L("Bookmarks", "বুকমার্ক"), "bookmarks", S.bm.length) +
     qaBtn("💬", "#1098ad", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") +
     qaBtn("⚙", "#495057", L("Settings", "সেটিংস"), "toSettings") +
@@ -430,6 +451,71 @@ VIEWS.home = function () {
     '<div class="stat"><div><b>' + N(totalAns) + "</b><span>" + L("answered", "উত্তর দিয়েছ") + "</span></div><div><b>" + N(pct(totalOk, totalAns)) + "%</b><span>" + L("accuracy", "সঠিকতা") + "</span></div><div><b>" + N(S.stats.history.length) + "</b><span>" + L("tests taken", "টেস্ট দিয়েছ") + "</span></div></div>";
   return { title: L("Prostuti", "প্রস্তুতি"), html };
 };
+/* ---- Daily Dose: the server's short daily set, cached for today and tomorrow so it works offline ---- */
+const bdDay = (plus) => new Date(Date.now() + 6 * 3600000 + (plus || 0) * 86400000).toISOString().slice(0, 10);
+function doseCard() {
+  const d = S.acct && S.dose && S.dose[bdDay()];
+  if (!d || !(d.qs || []).length) return "";
+  const xp = S.srv && S.srv.xp ? " · ⭐ " + N(S.srv.xp.total) + " XP" : "";
+  return '<button class="card row" style="width:100%;text-align:start" data-a="dose"><span style="font-size:24px" aria-hidden="true">🔥</span><span class="grow"><b>' +
+    (d.done ? L("Daily Dose done for today", "আজকের ডোজ শেষ") : L("Your Daily Dose", "আজকের ডোজ") + " · " + N(d.qs.length) + " " + L("questions", "প্রশ্ন")) +
+    '</b><span class="small mute" style="display:block">' + N(streak()) + " " + L("day streak", "দিনের ধারাবাহিকতা") + xp + "</span></span>" +
+    '<span class="small" style="color:var(--pri);font-weight:600">' + (d.done ? "✓" : L("Start ›", "শুরু ›")) + "</span></button>";
+}
+ACT.dose = () => {
+  const day = bdDay(), d = S.dose && S.dose[day];
+  if (!d) return;
+  if (d.done) return toast(L("Done for today — come back tomorrow!", "আজকের ডোজ শেষ — কাল আবার এসো!"));
+  startQuiz({ mode: "practice", title: L("Daily Dose", "আজকের ডোজ"), qs: d.qs.map(q => BYID[q.id] || q), meta: { dose: day } });
+};
+function doseAnswer(day, q, choice) {
+  const d = S.dose && S.dose[day]; if (!d) return;
+  const sv = TO_SRV[q.id] || (String(q.id)[0] === "d" ? Number(String(q.id).slice(1)) : null);
+  if (sv) { d.ans = d.ans || []; if (!d.ans.some(a => a.question_id === sv)) d.ans.push({ question_id: sv, choice: choice }); }
+  if ((d.ans || []).length >= d.qs.length) { d.done = true; d.unsent = true; }
+}
+async function syncDose() {
+  const r = await api("GET", "/daily");
+  if (r.status !== 200 || !r.data) return;
+  S.srv = { streak: r.data.streak, xp: r.data.xp, steps: r.data.review_steps };
+  S.dose = S.dose || {};
+  (r.data.sets || []).forEach(set => {
+    const have = S.dose[set.day] || {};
+    const qs = (set.questions || []).map(x => {
+      const local = FROM_SRV[x.id];
+      return local && BYID[local] ? { id: local } : { id: "d" + x.id, s: x.subject, c: x.chapter - 1, q: x.q, o: x.options, a: x.answer, e: x.explanation || "", src: "server" };
+    }).filter(q => q.id[0] !== "d" || (SUB[q.s] && Array.isArray(q.o) && q.o.length === 4));
+    S.dose[set.day] = { qs, done: set.finished || !!have.done, ans: have.ans || [], unsent: !!have.unsent && !set.finished };
+  });
+  Object.keys(S.dose).forEach(k => { if (k < bdDay(-8)) delete S.dose[k]; });
+  reindex();
+}
+/* ---- exam routine: the group's next paper as a countdown, kept for offline use ---- */
+async function syncRoutine() {
+  const r = await api("GET", "/routine");
+  if (r.status === 200 && r.data) S.routine = r.data.papers || [];
+}
+function routineCard() {
+  const next = S.acct && (S.routine || []).find(p => Date.parse(p.starts_at) > Date.now());
+  if (!next) return "";
+  const left = Date.parse(next.starts_at) - Date.now(), days = Math.floor(left / 86400000), hours = Math.floor(left % 86400000 / 3600000);
+  const when = new Date(next.starts_at).toLocaleString(bn() ? "bn-BD" : "en-GB", { timeZone: "Asia/Dhaka", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  return '<div class="card row"><span style="font-size:22px;min-width:44px;text-align:center"><b>' + N(days) + '</b><span class="tiny mute" style="display:block">' + L("days", "দিন") + '</span></span><span class="grow"><span class="tiny mute">' + L("Next paper", "পরবর্তী পরীক্ষা") + "</span><b style=\"display:block\">" + esc(bn() ? next.paper_name_bn : next.paper_name_en) + '</b><span class="small mute">' + esc(when) + " · " + L(days + " days " + hours + " hours left", N(days) + " দিন " + N(hours) + " ঘণ্টা বাকি") + "</span></span></div>";
+}
+/* ---- mastery map: the server's level for each chapter, shown on the subject page when signed in ---- */
+async function syncMastery() {
+  const r = await api("GET", "/mastery");
+  if (r.status !== 200 || !r.data) return;
+  const m = {};
+  (r.data.chapters || []).forEach(c => { m[c.subject + ":" + (c.chapter - 1)] = c.level; });
+  S.mast = { levels: r.data.levels || [], ch: m };
+}
+const LEVEL_PILL = ["", "", "a", "", ""];
+function levelPill(sub, i) {
+  const m = S.acct && S.mast, lv = m && m.ch[sub + ":" + i];
+  if (!lv || !m.levels[lv]) return "";
+  return ' <span class="pill ' + LEVEL_PILL[lv] + '">' + (lv === 4 ? "★ " : "") + esc(m.levels[lv][bn() ? 1 : 0]) + "</span>";
+}
 function homeServer() {
   if (!serverUrl()) return "";
   if (!S.acct) return '<button class="card row" style="width:100%;text-align:start" data-a="toAccount"><span style="font-size:22px" aria-hidden="true">🏆</span><span class="grow"><b>' + L("Join live exams", "লাইভ পরীক্ষায় অংশ নাও") + '</b><span class="small mute" style="display:block">' + L("Sign in free to sync across phones and see your rank", "ফ্রি সাইন ইন করে সব ফোনে সিঙ্ক করো ও র‍্যাঙ্ক দেখো") + '</span></span><span class="small" style="color:var(--pri);font-weight:600">›</span></button>';
@@ -481,7 +567,7 @@ VIEWS.subject = function (p) {
     '<div class="sec">' + L("Chapters", "অধ্যায়সমূহ") + '</div><div class="list">' +
     s.ch.map((c, i) => {
       const n = pool(q => q.s === p.id && q.c === i).length, cs = subStats(p.id, i);
-      return '<button class="li" data-a="chapter" data-s="' + p.id + '" data-c="' + i + '"><span class="num">' + N(i + 1) + '</span><span class="t"><b>' + esc(c) + "</b><span>" + (n ? qn(n) : L("AI questions only", "শুধু AI প্রশ্ন")) + (cs.n ? " · " + N(cs.p) + "% " + L("correct", "সঠিক") : "") + "</span></span>" + (cs.n ? '<span class="pill ' + (cs.p < 50 ? "r" : cs.p < 75 ? "a" : "") + '">' + N(cs.p) + "%</span>" : '<span class="mute">›</span>') + "</button>";
+      return '<button class="li" data-a="chapter" data-s="' + p.id + '" data-c="' + i + '"><span class="num">' + N(i + 1) + '</span><span class="t"><b>' + esc(c) + levelPill(p.id, i) + "</b><span>" + (n ? qn(n) : L("AI questions only", "শুধু AI প্রশ্ন")) + (cs.n ? " · " + N(cs.p) + "% " + L("correct", "সঠিক") : "") + "</span></span>" + (cs.n ? '<span class="pill ' + (cs.p < 50 ? "r" : cs.p < 75 ? "a" : "") + '">' + N(cs.p) + "%</span>" : '<span class="mute">›</span>') + "</button>";
     }).join("") + "</div>";
   return { title: esc(sn(p.id)), html };
 };
@@ -497,9 +583,24 @@ ACT.practiceCh = d => {
   if (!list.length) return aiGenerate(s, c, 10, "medium");
   startQuiz({ mode: "practice", title: SUB[s].ch[c], qs: list });
 };
+/* ---- concept cards: each topic's short idea and key formula, from the subject's offline pack ---- */
+const chCards = (s, c) => ((PACKS[s] && PACKS[s].cards) || []).filter(k => k[0] === c);
+function cardsHtml(list) {
+  return list.map(k => '<div class="card" style="margin:0 0 10px;border-color:var(--pri)"><div class="small mute">📖 ' + L("Concept card", "ধারণা কার্ড") + '</div><b>' + esc(k[1]) + "</b>" +
+    '<p style="margin:6px 0 0">' + mathHtml(bn() ? k[3] : k[2]) + "</p>" +
+    '<p class="small mute" style="margin:6px 0 0">' + mathHtml(bn() ? k[2] : k[3]) + "</p>" +
+    (k[4] ? '<p class="formula" style="margin:8px 0 0;text-align:center;font-weight:600">' + mathHtml(k[4].indexOf("$") < 0 ? "$$" + k[4] + "$$" : k[4]) + "</p>" : "") + "</div>").join("");
+}
+ACT.chCards = d => {
+  const s = d.s, c = Number(d.c);
+  modal('<h2 style="margin:0 0 12px;font-size:19px">' + L("Revise", "রিভাইস") + ": " + esc(SUB[s].ch[c]) + "</h2>" + cardsHtml(chCards(s, c)) +
+    (d.start ? '<button class="btn block" data-a="chCardsDone" data-s="' + s + '" data-c="' + c + '">' + L("Start practice", "অনুশীলন শুরু করো") + "</button>" : ""));
+};
+ACT.chCardsDone = d => { S.cardsSeen = S.cardsSeen || {}; S.cardsSeen[d.s + "|" + d.c] = 1; save(); closeModal(); ACT.practiceCh(d); };
 ACT.chapter = d => {
-  const s = d.s, c = Number(d.c), n = pool(q => q.s === s && q.c === c).length;
+  const s = d.s, c = Number(d.c), n = pool(q => q.s === s && q.c === c).length, cards = chCards(s, c).length;
   modal('<div class="small mute">' + esc(sn(s)) + '</div><h2 style="margin:2px 0 14px;font-size:19px">' + esc(SUB[s].ch[c]) + "</h2>" +
+    (cards ? '<button class="btn block line" style="margin-bottom:8px" data-a="chCards" data-s="' + s + '" data-c="' + c + '">📖 ' + L("Revise concept cards", "ধারণা কার্ড রিভাইস") + " (" + N(cards) + ")</button>" : "") +
     (n ? '<button class="btn block" data-a="chPractice" data-s="' + s + '" data-c="' + c + '">' + L("Practice", "অনুশীলন") + " (" + qn(n) + ")</button>" : '<p class="small mute">' + L("No built-in questions for this chapter yet. Let AI make some!", "এই অধ্যায়ে এখনো প্রশ্ন নেই। AI দিয়ে তৈরি করো!") + "</p>") +
     '<div class="sec" style="margin-top:16px">✨ ' + L("Generate new MCQs with AI", "AI দিয়ে নতুন MCQ তৈরি") + "</div>" +
     '<label class="f" style="margin-top:4px">' + L("How many", "কতটি") + '</label><div class="chips" id="gN">' + [5, 10, 15, 20].map(x => '<button class="chip ' + (x === 10 ? "on" : "") + '" data-a="pickChip" data-g="gN" data-val="' + x + '">' + N(x) + "</button>").join("") + "</div>" +
@@ -513,7 +614,12 @@ ACT.chapter = d => {
 };
 ACT.pickChip = (d, b) => { const g = $("#" + d.g); g.querySelectorAll(".chip").forEach(x => x.classList.remove("on")); b.classList.add("on"); };
 const chipVal = id => { const b = $("#" + id + " .chip.on"); return b ? b.dataset.val : null; };
-ACT.chPractice = d => { closeModal(); ACT.practiceCh(d); };
+ACT.chPractice = d => {
+  closeModal();
+  // The first practice of a chapter opens with its concept cards.
+  if (chCards(d.s, Number(d.c)).length && !(S.cardsSeen || {})[d.s + "|" + d.c]) return ACT.chCards({ s: d.s, c: d.c, start: 1 });
+  ACT.practiceCh(d);
+};
 ACT.chGen = d => { const n = Number(chipVal("gN") || 10), df = chipVal("gD") || "medium"; closeModal(); aiGenerate(d.s, Number(d.c), n, df); };
 ACT.chCQ = d => { closeModal(); go("cq", { s: d.s, c: Number(d.c) }); };
 ACT.chAsk = d => {
@@ -765,16 +871,16 @@ VIEWS.quiz = function () {
     }).join("") + "</div>";
   }
   if (q.src === "ai") html += '<div class="tiny mute" style="margin-bottom:-6px">✨ ' + (q.uv ? L("AI question · not double-checked", "AI প্রশ্ন · দ্বিতীয়বার যাচাই হয়নি") : L("AI question · answer checked by a second AI", "AI প্রশ্ন · উত্তর দ্বিতীয় AI দিয়ে যাচাই করা")) + "</div>";
-  html += '<div class="qtext">' + esc(q.q) + "</div>";
+  html += '<div class="qtext">' + mathHtml(q.q) + "</div>";
   it.perm.forEach((oi, k) => {
     let cls = "";
     if (reveal) { if (oi === q.a) cls = "ok"; else if (k === chosen) cls = "no"; }
     else if (k === chosen) cls = "sel";
-    html += '<button class="opt ' + cls + '" data-a="qPick" data-k="' + k + '" ' + (reveal ? "disabled" : "") + '><span class="b">' + letter(k, q) + "</span><span>" + esc(q.o[oi]) + "</span></button>";
+    html += '<button class="opt ' + cls + '" data-a="qPick" data-k="' + k + '" ' + (reveal ? "disabled" : "") + '><span class="b">' + letter(k, q) + "</span><span>" + mathHtml(q.o[oi]) + "</span></button>";
   });
   if (reveal) {
     const ok = q.a === it.perm[chosen];
-    html += '<div class="explain"><b>' + (ok ? "✓ " + L("Correct!", "সঠিক!") : "✗ " + L("Correct answer: ", "সঠিক উত্তর: ") + letter(it.perm.indexOf(q.a), q)) + "</b>" + esc(q.e) + "</div>";
+    html += '<div class="explain"><b>' + (ok ? "✓ " + L("Correct!", "সঠিক!") : "✗ " + L("Correct answer: ", "সঠিক উত্তর: ") + letter(it.perm.indexOf(q.a), q)) + "</b>" + mathHtml(q.e) + "</div>";
     if (quiz.ai[quiz.i]) html += '<div class="card small" style="white-space:pre-wrap">' + (quiz.ai[quiz.i] === 1 ? '<span class="spin"></span>' : md(quiz.ai[quiz.i])) + "</div>";
     else html += '<button class="btn line block" style="margin-bottom:6px" data-a="qExplain">✨ ' + L("Explain in detail with AI", "AI দিয়ে বিস্তারিত ব্যাখ্যা") + "</button>";
   }
@@ -799,7 +905,9 @@ ACT.qPick = d => {
     if (quiz.shown[quiz.i]) return;
     quiz.ans[quiz.i] = k; quiz.shown[quiz.i] = true;
     const it = quiz.items[quiz.i], q = BYID[it.id];
-    record(q, q.a === it.perm[k], it.perm[k]); save();
+    record(q, q.a === it.perm[k], it.perm[k]);
+    if (quiz.meta && quiz.meta.dose) doseAnswer(quiz.meta.dose, q, it.perm[k]);
+    save();
   } else {
     quiz.ans[quiz.i] = quiz.ans[quiz.i] === k ? undefined : k;
     if (quiz.ans[quiz.i] === undefined) delete quiz.ans[quiz.i];
@@ -900,9 +1008,9 @@ VIEWS.review = function (p) {
   const html = r.items.map((x, k) => {
     const q = BYID[x[0]]; if (!q) return "";
     const ch = x[2], ok = ch >= 0 && q.a === x[1][ch];
-    return '<div class="card"><div class="row small" style="margin-bottom:6px"><span class="pill ' + (ch < 0 ? "a" : ok ? "" : "r") + '">' + N(k + 1) + " · " + (ch < 0 ? L("Skipped", "বাদ") : ok ? L("Correct", "সঠিক") : L("Wrong", "ভুল")) + '</span><span class="mute grow" style="text-align:end">' + esc(sn(q.s)) + '</span></div><b style="display:block;margin-bottom:8px;white-space:pre-wrap">' + esc(q.q) + "</b>" +
-      x[1].map((oi, j) => '<div class="small" style="padding:4px 0;' + (oi === q.a ? "color:var(--ok);font-weight:700" : j === ch ? "color:var(--red);text-decoration:line-through" : "") + '">' + letter(j, q) + ") " + esc(q.o[oi]) + "</div>").join("") +
-      '<div class="explain small" style="margin-bottom:0">' + esc(q.e) + "</div></div>";
+    return '<div class="card"><div class="row small" style="margin-bottom:6px"><span class="pill ' + (ch < 0 ? "a" : ok ? "" : "r") + '">' + N(k + 1) + " · " + (ch < 0 ? L("Skipped", "বাদ") : ok ? L("Correct", "সঠিক") : L("Wrong", "ভুল")) + '</span><span class="mute grow" style="text-align:end">' + esc(sn(q.s)) + '</span></div><b style="display:block;margin-bottom:8px;white-space:pre-wrap">' + mathHtml(q.q) + "</b>" +
+      x[1].map((oi, j) => '<div class="small" style="padding:4px 0;' + (oi === q.a ? "color:var(--ok);font-weight:700" : j === ch ? "color:var(--red);text-decoration:line-through" : "") + '">' + letter(j, q) + ") " + mathHtml(q.o[oi]) + "</div>").join("") +
+      '<div class="explain small" style="margin-bottom:0">' + mathHtml(q.e) + "</div></div>";
   }).join("");
   return { title: L("Review", "পর্যালোচনা"), html: '<button class="btn line block" style="margin-bottom:12px" data-a="reviewPdf">📄 ' + L("Save questions & answers as PDF", "প্রশ্ন ও উত্তর PDF করো") + "</button>" + html, nav: false };
 };
@@ -929,10 +1037,18 @@ VIEWS.saved = function (p) {
   const ids = (p.kind === "bm" ? S.bm : S.mis).filter(id => BYID[id]);
   const title = p.kind === "bm" ? L("Bookmarks", "বুকমার্ক") : L("My mistakes", "আমার ভুলগুলো");
   if (!ids.length) return { title, html: '<div class="empty"><div class="art">' + (p.kind === "bm" ? "☆" : "✓") + "</div>" + (p.kind === "bm" ? L("Tap ☆ during practice to save hard questions here.", "অনুশীলনের সময় ☆ চাপলে কঠিন প্রশ্ন এখানে জমা হবে।") : L("No mistakes to fix. Wrong answers will appear here automatically.", "ঠিক করার মতো ভুল নেই। ভুল উত্তরগুলো এখানে নিজে থেকে আসবে।")) + "</div>" };
-  const html = '<div class="grid2" style="margin-bottom:12px"><button class="btn" data-a="practiceSaved" data-k="' + p.kind + '">' + L("Practice", "অনুশীলন") + " (" + N(Math.min(ids.length, 30)) + ')</button><button class="btn line" data-a="savedPdf" data-k="' + p.kind + '">📄 PDF</button></div>' +
-    '<div class="list">' + ids.slice(0, 100).map(id => { const q = BYID[id]; return '<div class="li"><span class="t"><b>' + esc(q.q) + "</b><span>" + esc(sn(q.s)) + " · ✓ " + esc(q.o[q.a]) + "</span></span></div>"; }).join("") + "</div>";
+  const due = p.kind === "mis" ? dueIds() : [], r = S.rev || {}, k = today();
+  const html = (p.kind === "mis" ? '<div class="card"><b>' + L("Due today: ", "আজকের রিভিউ: ") + N(due.length) + '</b><p class="small mute" style="margin:4px 0 10px">' + L("A wrong answer comes back after " + revSteps().join(", ") + " days. Get it right each time and it is learnt.", "ভুল প্রশ্ন " + revSteps().map(N).join(", ") + " দিন পরে আবার আসবে। প্রতিবার ঠিক করলে শেখা হয়ে যাবে।") + "</p>" +
+      (due.length ? '<button class="btn block" data-a="practiceDue">' + L("Review due questions", "এখন রিভিউ করো") + " (" + N(Math.min(due.length, 30)) + ")</button>" : '<p class="small" style="margin:0">' + L("Nothing due today ✓", "আজ কিছু বাকি নেই ✓") + "</p>") + "</div>" : "") +
+    '<div class="grid2" style="margin-bottom:12px"><button class="btn' + (p.kind === "mis" ? " line" : "") + '" data-a="practiceSaved" data-k="' + p.kind + '">' + L(p.kind === "mis" ? "Practise all" : "Practice", p.kind === "mis" ? "সব অনুশীলন" : "অনুশীলন") + " (" + N(Math.min(ids.length, 30)) + ')</button><button class="btn line" data-a="savedPdf" data-k="' + p.kind + '">📄 PDF</button></div>' +
+    '<div class="list">' + ids.slice(0, 100).map(id => {
+      const q = BYID[id], it = p.kind === "mis" && r[id];
+      const when = !it ? "" : it.d <= k ? ' · <b style="color:var(--pri)">' + L("due", "আজ") + "</b>" : " · " + L("back " + it.d.slice(5), N(it.d.slice(8)) + " তারিখে");
+      return '<div class="li"><span class="t"><b>' + esc(q.q) + "</b><span>" + esc(sn(q.s)) + " · ✓ " + esc(q.o[q.a]) + when + "</span></span></div>";
+    }).join("") + "</div>";
   return { title, html };
 };
+ACT.practiceDue = () => startQuiz({ mode: "practice", title: L("Review", "রিভিউ"), qs: dueIds().slice(0, 30).map(id => BYID[id]) });
 ACT.practiceSaved = d => {
   const ids = (d.k === "bm" ? S.bm : S.mis).filter(id => BYID[id]);
   startQuiz({ mode: "practice", title: d.k === "bm" ? L("Bookmarks", "বুকমার্ক") : L("My mistakes", "আমার ভুলগুলো"), qs: shuffle(ids).slice(0, 30).map(id => BYID[id]) });
@@ -1436,7 +1552,7 @@ VIEWS.settings = function () {
     '<p class="tiny mute" style="margin:0 0 12px">' + L("The backup file keeps your profile, progress, bookmarks, chats and AI keys — keep it private. Use it if you ever reinstall the app or change phones.", "ব্যাকআপ ফাইলে প্রোফাইল, অগ্রগতি, বুকমার্ক, চ্যাট ও AI কী থাকে — গোপন রাখো। অ্যাপ আবার ইনস্টল বা ফোন বদলালে এটি ব্যবহার করো।") + "</p>" +
     '<div class="grid2"><button class="btn line" data-a="clearAI" ' + (aiCount ? "" : "disabled") + ">" + L("Delete AI questions", "AI প্রশ্ন মুছো") + '</button><button class="btn line" style="color:var(--red)" data-a="resetAll">' + L("Reset everything", "সব রিসেট") + "</button></div></div>" +
     '<button class="btn line block" style="margin-bottom:12px" data-a="go" data-v="admin">🔐 ' + (isAdmin() ? L("Admin panel", "অ্যাডমিন প্যানেল") : L("Admin login", "অ্যাডমিন লগইন")) + "</button>" +
-    (serverUrl() ? '<p class="tiny" style="text-align:center"><button class="linkbtn" data-a="acPrivacy">' + L("Privacy policy", "গোপনীয়তা নীতি") + '</button> · <button class="linkbtn" data-a="acWeb" data-p="/terms">' + L("Terms", "শর্তাবলি") + "</button></p>" : "") +
+    (serverUrl() ? '<p class="tiny" style="text-align:center"><button class="linkbtn" data-a="acPrivacy">' + L("Privacy policy", "গোপনীয়তা নীতি") + '</button> · <button class="linkbtn" data-a="acWeb" data-p="/terms">' + L("Terms", "শর্তাবলি") + '</button> · <button class="linkbtn" data-a="acWeb" data-p="/profile#your-data">' + L("Download or delete my account data", "অ্যাকাউন্টের তথ্য ডাউনলোড বা মুছুন") + "</button></p>" : "") +
     '<p class="tiny mute" style="text-align:center">Prostuti v2.0 · ' + L("Built-in questions follow the NCTB syllabus; AI questions may occasionally contain mistakes — check with your textbook.", "বিল্ট-ইন প্রশ্ন NCTB সিলেবাস অনুযায়ী; AI প্রশ্নে মাঝে মাঝে ভুল থাকতে পারে — পাঠ্যবই মিলিয়ে নাও।") + "</p>";
   return {
     title: L("Settings", "সেটিংস"), html, nav: false,
@@ -1583,7 +1699,8 @@ async function syncPacks(force) {
     PACKS[sid] = {
       v: r.data.version,
       ch: (r.data.chapters || []).map(c => [c.number, c.name]),
-      q: (r.data.questions || []).map(x => [x.id, x.chapter - 1, x.q, x.options, x.answer, x.explanation || ""])
+      q: (r.data.questions || []).map(x => [x.id, x.chapter - 1, x.q, x.options, x.answer, x.explanation || ""]),
+      cards: (r.data.cards || []).map(k => [k.chapter - 1, k.topic, k.body_en, k.body_bn, k.formula || ""])
     };
     changed = true;
   }
@@ -1623,10 +1740,16 @@ async function syncAccount() {
   const sent = Object.keys(ob.bm).slice(0, 500).map(k => [k, ob.bm[k]]);
   const body = { bookmarks: sent.map(x => ({ question_id: Number(x[0]), removed: x[1] === "x" })) };
   if (ob.sending) { body.ref = ob.sending.ref; body.answers = ob.sending.answers; }
+  const doses = Object.keys(S.dose || {}).filter(k => S.dose[k].unsent && (S.dose[k].ans || []).length);
+  body.daily = doses.map(k => ({ day: k, answers: S.dose[k].ans }));
+  const right = S.stats.right || {};
+  body.days = Object.keys(S.stats.days).filter(k => k >= bdDay(-30)).map(k => ({ day: k, answered: S.stats.days[k], correct: right[k] || 0 }));
   const r = await api("POST", "/sync", body);
   if (r.status === 422) ob.sending = null; // a batch the server refuses would block every later sync
   if (r.status !== 200 || !r.data) return false;
   ob.sending = null;
+  doses.forEach(k => { S.dose[k].unsent = false; });
+  if (r.data.streak) S.srv = { streak: r.data.streak, xp: r.data.xp, steps: S.srv && S.srv.steps };
   sent.forEach(x => { if (ob.bm[x[0]] === x[1]) delete ob.bm[x[0]]; });
   (r.data.bookmarks || []).forEach(b => {
     const id = FROM_SRV[b.question_id];
@@ -1638,18 +1761,19 @@ let syncing = false;
 async function syncAll(manual) {
   if (syncing || !serverUrl() || !S.profile) return;
   syncing = true;
-  const before = packCount() + "/" + S.bm.length + "/" + ((S.acct && S.acct.unread) || 0);
+  const before = packCount() + "/" + S.bm.length + "/" + ((S.acct && S.acct.unread) || 0) + "/" + JSON.stringify(S.srv || null) + Object.keys(S.dose || {}).length;
   let ok = true;
   try {
     const packs = await syncPacks(manual);
     if (packs.failed) ok = false;
     await syncTemplates(manual);
-    if (S.acct) { await syncMe(); if (S.acct && !(await syncAccount())) ok = false; }
+    if (S.acct) { await syncMe(); if (S.acct && !(await syncAccount())) ok = false; if (S.acct) { try { await syncDose(); await syncMastery(); await syncRoutine(); } catch (e) { ok = false; } } }
+    await sendErrors().catch(() => {});
     if (ok) S.lastSync = Date.now();
     save();
   } finally { syncing = false; }
   if (manual) toast(ok ? L("Synced ✓", "সিঙ্ক হয়েছে ✓") : L("Could not reach Prostuti. Your work is safe and will sync later.", "প্রস্তুতি সার্ভারে পৌঁছানো যায়নি। তোমার কাজ নিরাপদ, পরে সিঙ্ক হবে।"));
-  const after = packCount() + "/" + S.bm.length + "/" + ((S.acct && S.acct.unread) || 0);
+  const after = packCount() + "/" + S.bm.length + "/" + ((S.acct && S.acct.unread) || 0) + "/" + JSON.stringify(S.srv || null) + Object.keys(S.dose || {}).length;
   const cur = stack[stack.length - 1];
   if ((manual || before !== after) && !modalOpen && cur && ["home", "settings", "account", "subjects", "subject"].indexOf(cur.v) >= 0) render();
 }
@@ -1907,6 +2031,60 @@ document.addEventListener("click", e => { // open web links outside the app
   if (window.AndroidBridge && window.AndroidBridge.openUrl) { e.preventDefault(); window.AndroidBridge.openUrl(a.href); }
 });
 render();
+/* ---- app version and error reports: "update available", a friendly stop below the minimum version, and crashes and
+   script errors sent to the server so the team can fix them ---- */
+const APP = (() => { try { return JSON.parse((window.AndroidBridge && AndroidBridge.appInfo && AndroidBridge.appInfo()) || "{}"); } catch (e) { return {}; } })();
+function reportError(kind, message, stack, source) {
+  S.errq = S.errq || [];
+  if (S.errq.length >= 20 || S.errq.some(e => e.message === String(message).slice(0, 1000))) return;
+  S.errq.push({ kind, message: String(message || "Error").slice(0, 1000), stack: String(stack || "").slice(0, 8000), source: String(source || "").slice(0, 300), app_version: APP.code || 0, version_name: APP.name || "", device: APP.device || navigator.userAgent.slice(0, 150) });
+  save();
+}
+async function sendErrors() {
+  if (!serverUrl()) return;
+  while ((S.errq || []).length) {
+    const r = await api("POST", "/client-errors", S.errq[0]);
+    if (r.status !== 201 && r.status !== 422) return;
+    S.errq.shift(); save();
+  }
+}
+window.addEventListener("error", e => reportError("js", e.message, e.error && e.error.stack, (e.filename || "") + ":" + (e.lineno || 0)));
+window.addEventListener("unhandledrejection", e => reportError("js", (e.reason && e.reason.message) || String(e.reason), e.reason && e.reason.stack, "promise"));
+(() => {
+  const crash = window.AndroidBridge && AndroidBridge.takeCrash ? AndroidBridge.takeCrash() : "";
+  if (crash) reportError("crash", crash.split("\n")[0], crash, "android");
+})();
+async function checkVersion() {
+  if (!serverUrl() || !APP.code) return;
+  const r = await api("GET", "/version");
+  if (r.status !== 200 || !r.data) return;
+  S.ver = { latest: r.data.latest_version || 0, name: r.data.latest_name || "", min: r.data.min_version || 0, url: r.data.update_url || "" };
+  save();
+  updateGate();
+}
+const updateUrl = () => (S.ver && S.ver.url) || "https://play.google.com/store/apps/details?id=com.prostuti.app";
+function updateGate() {
+  const v = S.ver; if (!v || !APP.code) return;
+  if (v.min && APP.code < v.min && !document.getElementById("updateGate")) {
+    const d = document.createElement("div");
+    d.id = "updateGate";
+    d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
+    d.style.cssText = "position:fixed;inset:0;z-index:9999;background:var(--bg,#F6F4EE);display:flex;align-items:center;justify-content:center;padding:24px";
+    d.innerHTML = '<div class="card" style="max-width:360px;text-align:center"><div style="font-size:44px" aria-hidden="true">⬆️</div><h2>' + L("Time to update Prostuti", "প্রস্তুতি আপডেট করো") + '</h2><p class="small mute">' +
+      L("This version is too old to keep your progress in step with the website. Update for free to carry on — your saved work stays on this phone.", "এই সংস্করণটি অনেক পুরনো। বিনা খরচে আপডেট করো — তোমার কাজ এই ফোনেই থাকবে।") +
+      '</p><button class="btn block" id="updateGo">' + L("Update now", "এখনই আপডেট করো") + "</button></div>";
+    document.body.appendChild(d);
+    $("#updateGo").onclick = () => window.AndroidBridge && AndroidBridge.openUrl ? AndroidBridge.openUrl(updateUrl()) : window.open(updateUrl(), "_blank");
+  }
+}
+function updateBanner() {
+  const v = S.ver;
+  if (!v || !APP.code || !(v.latest > APP.code)) return "";
+  return '<button class="card row" style="width:100%;text-align:start" data-a="appUpdate"><span style="font-size:22px" aria-hidden="true">⬆️</span><span class="grow"><b>' + L("Update available", "নতুন আপডেট এসেছে") + (v.name ? " · " + esc(v.name) : "") + '</b><span class="small mute" style="display:block">' + L("Get the newest Prostuti from Google Play", "Google Play থেকে নতুন প্রস্তুতি নাও") + '</span></span><span class="small" style="color:var(--pri);font-weight:600">›</span></button>';
+}
+ACT.appUpdate = () => window.AndroidBridge && AndroidBridge.openUrl ? AndroidBridge.openUrl(updateUrl()) : window.open(updateUrl(), "_blank");
+updateGate();
+setTimeout(() => { checkVersion().catch(() => {}); sendErrors().catch(() => {}); }, 2500);
 setTimeout(() => syncAll(false), 1500);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - (S.lastSync || 0) > 10 * 60000) syncAll(false); });
 })();

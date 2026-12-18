@@ -1,14 +1,17 @@
 import { Link, router, useForm } from '@inertiajs/react';
 import { useRef, useState } from 'react';
+import DuplicateList from '@/components/DuplicateList';
 import MathText from '@/components/MathText';
 import AdminLayout from '@/layouts/AdminLayout';
 import type { Chapter, Subject, Topic } from '@/types';
-import type { AdminQuestion, Report } from '@/types/admin';
+import type { AdminQuestion, Duplicate, Report } from '@/types/admin';
 import { flagText, reasonText, statusTone } from '@/types/admin';
 
 interface Props {
     question: AdminQuestion | null;
     reports?: Report[] | null;
+    duplicates: Duplicate[];
+    canReview: boolean;
     subjects: Subject[];
     chapters: Chapter[];
     topics: Topic[];
@@ -26,10 +29,23 @@ interface Source {
 }
 
 const letters = ['A', 'B', 'C', 'D'];
+const mathHelp =
+    'Maths: write LaTeX between $…$ (in a line) or $$…$$ (on its own line), such as $x^2$ or $\\frac{a}{b}$. Chemistry: $\\ce{H2SO4}$. LaTeX with a mistake shows as plain text.';
 const partLabels = ['ক', 'খ', 'গ', 'ঘ'];
 const partHints = ['Knowledge', 'Understanding', 'Application', 'Higher skills'];
 
-export default function Edit({ question, reports, subjects, chapters, topics, boards, exams, statuses }: Props) {
+export default function Edit({
+    question,
+    reports,
+    duplicates,
+    canReview,
+    subjects,
+    chapters,
+    topics,
+    boards,
+    exams,
+    statuses,
+}: Props) {
     const options = question?.options ?? [];
     const correct = options.findIndex((o) => o.is_correct);
     const form = useForm({
@@ -61,7 +77,7 @@ export default function Edit({ question, reports, subjects, chapters, topics, bo
     const subjectChapters = chapters.filter((c) => c.subject_id === Number(data.subject_id));
     const chapterTopics = topics.filter((t) => t.chapter_id === Number(data.chapter_id));
     const err = form.errors as Record<string, string | undefined>;
-    const [preview, setPreview] = useState(false);
+    const [preview, setPreview] = useState(true);
 
     const save = (e: React.FormEvent) => {
         e.preventDefault();
@@ -325,6 +341,12 @@ export default function Edit({ question, reports, subjects, chapters, topics, bo
                                     ))}
                                 </ol>
                             )}
+                            {data.explanation && (
+                                <p className="mt-2 text-sm text-mute">
+                                    💡 <MathText text={data.explanation} />
+                                </p>
+                            )}
+                            <p className="mt-3 text-xs text-mute">{mathHelp}</p>
                         </div>
                     )}
 
@@ -496,6 +518,18 @@ export default function Edit({ question, reports, subjects, chapters, topics, bo
                     ) : (
                         <p className="card p-4 text-sm text-mute">
                             Save the question first, then you can add a picture or diagram.
+                        </p>
+                    )}
+                    {question && (
+                        <DuplicateList questionId={question.id} duplicates={duplicates} canReview={canReview} />
+                    )}
+                    {question?.merged_into && (
+                        <p className="card p-4 text-sm text-mute">
+                            Merged into{' '}
+                            <Link href={`/admin/questions/${question.merged_into}/edit`} className="text-pri">
+                                #{question.merged_into}
+                            </Link>
+                            .
                         </p>
                     )}
                     {question && (

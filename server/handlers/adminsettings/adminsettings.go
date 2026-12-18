@@ -79,6 +79,8 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.StaffSessionMinutes, rule.Between(0, 7*24*60)),
 		rule.Field(&f.Curricula, rule.Max(10), rule.Each(rule.Regex(`^\s*[0-9A-Za-z-]{1,20}\s*$`))),
 		rule.Field(&f.CoverageTarget, rule.Between(0, 10_000)),
+		rule.Field(&f.QualitySamplePercent, rule.Between(0, 100)),
+		rule.Field(&f.DeleteAfterDays, rule.Between(0, 90)),
 		rule.Field(&f.Clear, rule.Each(rule.In(settings.Secrets...))),
 	)
 }
@@ -98,9 +100,17 @@ func Update(r *web.Request) *web.Response {
 	if !user.Can(r, permissions.AISettings, models.Anywhere) {
 		next = keepAI(next, old)
 	}
+	// The study rules have their own page; this form never sends them.
+	next.Study = old.Study
+	next.Public = old.Public
+	next.App = old.App
+	next.AITakaPerMillion = old.AITakaPerMillion
 	next.AlertContact = strings.TrimSpace(next.AlertContact)
 	if len(next.Curricula) == 0 {
 		next.Curricula = settings.Defaults().Curricula
+	}
+	if next.DeleteAfterDays == 0 {
+		next.DeleteAfterDays = settings.Defaults().DeleteAfterDays
 	}
 	if next.CoverageTarget == 0 {
 		next.CoverageTarget = settings.Defaults().CoverageTarget
@@ -186,36 +196,38 @@ func changes(old, next settings.Settings) map[string]any {
 // public is the settings without their secrets, as the page and the audit log see them.
 func public(s settings.Settings) map[string]any {
 	return map[string]any{
-		"google_login":          s.GoogleLogin,
-		"android_client_ids":    s.AndroidClientIDs,
-		"registration":          s.Registration,
-		"sms_verify":            s.SMSVerify,
-		"email_verify":          s.EmailVerify,
-		"phone_login":           s.PhoneLogin,
-		"sms_gateway":           s.SMSGateway,
-		"sms_url":               s.SMSURL,
-		"sms_method":            s.SMSMethod,
-		"sms_body":              s.SMSBody,
-		"sms_sender_id":         s.SMSSenderID,
-		"otp_message":           s.OTPMessage,
-		"otp_minutes":           s.OTPMinutes,
-		"otp_per_day":           s.OTPPerDay,
-		"student_ai":            s.StudentAI,
-		"groq_models":           s.GroqModels,
-		"gemini_models":         s.GeminiModels,
-		"ai_practice_per_day":   s.AIPracticePerDay,
-		"tutor_per_day":         s.TutorPerDay,
-		"ai_monthly_tokens":     s.AIMonthlyTokens,
-		"staff_two_factor":      s.StaffTwoFactor,
-		"staff_session_minutes": s.StaffSessionMinutes,
-		"curricula":             s.Curricula,
-		"coverage_target":       s.CoverageTarget,
-		"support_email":         s.SupportEmail,
-		"support_phone":         s.SupportPhone,
-		"notice":                s.Notice,
-		"result_sms_number":     s.ResultSMSNumber,
-		"alert_threshold":       s.AlertThreshold,
-		"alert_contact":         s.AlertContact,
+		"google_login":           s.GoogleLogin,
+		"android_client_ids":     s.AndroidClientIDs,
+		"registration":           s.Registration,
+		"sms_verify":             s.SMSVerify,
+		"email_verify":           s.EmailVerify,
+		"phone_login":            s.PhoneLogin,
+		"sms_gateway":            s.SMSGateway,
+		"sms_url":                s.SMSURL,
+		"sms_method":             s.SMSMethod,
+		"sms_body":               s.SMSBody,
+		"sms_sender_id":          s.SMSSenderID,
+		"otp_message":            s.OTPMessage,
+		"otp_minutes":            s.OTPMinutes,
+		"otp_per_day":            s.OTPPerDay,
+		"student_ai":             s.StudentAI,
+		"groq_models":            s.GroqModels,
+		"gemini_models":          s.GeminiModels,
+		"ai_practice_per_day":    s.AIPracticePerDay,
+		"tutor_per_day":          s.TutorPerDay,
+		"ai_monthly_tokens":      s.AIMonthlyTokens,
+		"staff_two_factor":       s.StaffTwoFactor,
+		"staff_session_minutes":  s.StaffSessionMinutes,
+		"curricula":              s.Curricula,
+		"coverage_target":        s.CoverageTarget,
+		"quality_sample_percent": s.QualitySamplePercent,
+		"delete_after_days":      s.DeleteAfterDays,
+		"support_email":          s.SupportEmail,
+		"support_phone":          s.SupportPhone,
+		"notice":                 s.Notice,
+		"result_sms_number":      s.ResultSMSNumber,
+		"alert_threshold":        s.AlertThreshold,
+		"alert_contact":          s.AlertContact,
 	}
 }
 

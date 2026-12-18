@@ -12,7 +12,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.1 Content tools for reviewers
 
-- [ ] Done
+- [x] Done
 
 **Build:**
 - Paste-in past-paper import: paste text or upload a text-based PDF of a board, admission or BCS paper; the parser splits questions and options, shows a preview to fix, then saves them as `review` with `question_sources` filled (exam, board, year, institution, unit). The CSV import stays.
@@ -27,7 +27,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.2 Concept cards
 
-- [ ] Done
+- [x] Done
 
 **Build:** each topic (table `topics` exists) gets a short concept card: body in Bangla and English, an optional image, and a key formula. The card opens before the topic's first practice question and from a "Revise" button. Cards are included in the Android app's offline packs (`/api/v1/packs/{subject}`).
 
@@ -37,7 +37,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.3 Maths and science notation
 
-- [ ] Done
+- [x] Done
 
 **Build:** support LaTeX between `$…$` (inline) and `$$…$$` (display) in question stems, options, explanations, CQ parts and concept cards, rendered with KaTeX on the website and in the Android app (`web/`, bundled locally so it works offline). The admin editor shows a live preview. Chemical formulas use the KaTeX `mhchem` extension.
 
@@ -45,7 +45,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.4 Daily Dose, XP and streak (one for app and web)
 
-- [ ] Done
+- [x] Done
 
 **Why:** the Android app has a local daily goal and streak; the website has none, and they are not shared.
 
@@ -61,7 +61,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.5 Spaced review
 
-- [ ] Done
+- [x] Done
 
 **Build:** `review_items` (user_id, question_id, step, due_on). A wrong answer in any mode (practice, Daily Dose, mock, exam after it ends) adds or resets the item at step 1. Steps are 1, 3, 7 and 21 days; a correct review moves to the next step; after step 4 the item is done. The mistakes page shows what is due today.
 
@@ -71,7 +71,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.6 Mastery map
 
-- [ ] Done
+- [x] Done
 
 **Build:** `mastery` (user_id, chapter_id, topic_id nullable, score, level, updated_at). Levels: Started, Practised, Strong, Mastered. Mastered needs 80% or more correct across at least 2 sessions on different days; scores fall slowly when a chapter is not practised for weeks. The subject page shows chapters as a map with their level; finishing a level gives XP. The Progress page shows mastered chapters per subject.
 
@@ -81,7 +81,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.7 Placement test
 
-- [ ] Done
+- [x] Done
 
 **Build:** an optional 10-minute test after sign-up for the chosen track, spread across chapters, using published questions with known difficulty. The result sets initial mastery and the first Daily Dose chapters. Students can retake it from Progress.
 
@@ -91,7 +91,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.8 Exam routines, countdown and current affairs
 
-- [ ] Done
+- [x] Done
 
 **Build:** `exam_routines` (track_id, paper_name_en, paper_name_bn, starts_at, link): the dashboard and app show a countdown to the next paper and the full routine. Current affairs: a monthly topic under the job-exam subjects, filled by the content team, with its own 100-question practice set.
 
@@ -101,7 +101,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.9 Public pages for Google
 
-- [ ] Done
+- [x] Done
 
 **Why:** today a search engine sees only the title "Prostuti"; students search Google for chapter MCQs.
 
@@ -113,7 +113,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.10 Installable website
 
-- [ ] Done
+- [x] Done
 
 **Build:** a web app manifest and service worker so the website can be installed on iPhone and computers and keeps the student's downloaded subjects available offline (reusing `/api/v1/packs/{subject}`).
 
@@ -121,7 +121,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.11 Android app on Google Play
 
-- [ ] Done
+- [x] Done
 
 **Build:** build an Android App Bundle in `.github/workflows/build-apk.yml` alongside the APK, with the same signing key from GitHub secrets; store listing text in Bangla and English in `app/play/`; a privacy policy link to `/privacy`. Use `GET /api/v1/version` (exists) to show "update available" and, when admins set a minimum version, block very old versions with a friendly update screen. Send app crashes and JavaScript errors to `POST /api/v1/client-errors` and show them in admin.
 
@@ -131,7 +131,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.12 Success dashboard
 
-- [ ] Done
+- [x] Done
 
 **Build:** the admin dashboard shows weekly: new students, day-7 return rate, share of weekly students with a 7-day streak, questions answered per active student per day, chapters moved to Strong or Mastered, reports per 1,000 answers, AI calls and estimated cost per weekly active student. Computed by a nightly job into a small `metrics_daily` table.
 
@@ -141,7 +141,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.13 Account controls
 
-- [ ] Done
+- [x] Done
 
 **Build:** students can download their data (profile, attempts, answers, XP) as a file and delete their account (with a 7-day undo period); staff accounts cannot self-delete. Linked to the privacy policy.
 

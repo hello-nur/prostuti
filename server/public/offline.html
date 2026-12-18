@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#3fbf8f" />
+        <link rel="manifest" href="/manifest.json" />
+        <link rel="icon" href="/icons/icon-192.png" />
+        <title>Practise offline · Prostuti</title>
+        <style>
+            :root {
+                --pri: #3fbf8f;
+                --ink: #1d2a26;
+                --mute: #66736f;
+                --line: #e3e8e6;
+                --ok: #1f9d6b;
+                --bad: #d9480f;
+                font-family: Inter, 'Hind Siliguri', system-ui, sans-serif;
+                color: var(--ink);
+            }
+            body {
+                margin: 0;
+                background: #f6f8f7;
+            }
+            main {
+                max-width: 640px;
+                margin: 0 auto;
+                padding: 16px;
+            }
+            h1 {
+                font-size: 22px;
+                margin: 8px 0 4px;
+            }
+            p {
+                line-height: 1.5;
+            }
+            .mute {
+                color: var(--mute);
+                font-size: 14px;
+            }
+            .card {
+                background: #fff;
+                border: 1px solid var(--line);
+                border-radius: 16px;
+                padding: 16px;
+                margin: 12px 0;
+            }
+            button {
+                font: inherit;
+                border-radius: 12px;
+                border: 1px solid var(--line);
+                background: #fff;
+                padding: 10px 14px;
+                cursor: pointer;
+                text-align: left;
+            }
+            .pri {
+                background: var(--pri);
+                border-color: var(--pri);
+                color: #fff;
+                font-weight: 600;
+            }
+            .row {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+                align-items: center;
+            }
+            .list button {
+                display: block;
+                width: 100%;
+                margin: 6px 0;
+            }
+            .opt.ok {
+                border-color: var(--ok);
+                background: #e6f7ef;
+            }
+            .opt.bad {
+                border-color: var(--bad);
+                background: #fdeee6;
+            }
+            .banner {
+                background: #fff4e0;
+                border: 1px solid #f5c26b;
+                border-radius: 12px;
+                padding: 10px 12px;
+                font-size: 14px;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <p class="banner" id="net">
+                You are offline. You can still practise the subjects you downloaded. · তুমি অফলাইনে আছো। ডাউনলোড করা বিষয়
+                অনুশীলন করতে পারো।
+            </p>
+            <h1>Practise offline · <span lang="bn">অফলাইনে অনুশীলন</span></h1>
+            <div id="view"></div>
+        </main>
+        <script>
+            (function () {
+                var view = document.getElementById('view');
+                var saved = [];
+                try {
+                    saved = JSON.parse(localStorage.getItem('prostuti.offline') || '[]');
+                } catch (e) {}
+                if (navigator.onLine)
+                    document.getElementById('net').textContent =
+                        'You are online. Open your home page any time. · তুমি অনলাইনে আছো।';
+
+                function esc(s) {
+                    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+                        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+                    });
+                }
+                function el(html) {
+                    view.innerHTML = html;
+                }
+
+                function home() {
+                    if (!saved.length) {
+                        el(
+                            '<div class="card"><p>No subjects downloaded yet. When you are online, open a subject and tap <b>Download for offline</b>.</p><p class="mute" lang="bn">এখনো কোনো বিষয় ডাউনলোড করা হয়নি। অনলাইনে থাকার সময় বিষয় খুলে “অফলাইনের জন্য ডাউনলোড” চাপো।</p><button class="pri" onclick="location.href=\'/dashboard\'">Home · হোম</button></div>',
+                        );
+                        return;
+                    }
+                    el(
+                        '<div class="card"><p class="mute">Downloaded subjects · ডাউনলোড করা বিষয়</p><div class="list">' +
+                            saved
+                                .map(function (s, i) {
+                                    return (
+                                        '<button data-i="' +
+                                        i +
+                                        '"><b>' +
+                                        esc(s.name) +
+                                        '</b><br><span class="mute">' +
+                                        esc(s.name_bn || '') +
+                                        '</span></button>'
+                                    );
+                                })
+                                .join('') +
+                            '</div></div>',
+                    );
+                    view.querySelectorAll('[data-i]').forEach(function (b) {
+                        b.onclick = function () {
+                            open(saved[+b.dataset.i]);
+                        };
+                    });
+                }
+
+                function open(s) {
+                    el('<p class="mute">Loading…</p>');
+                    fetch('/api/v1/packs/' + encodeURIComponent(s.slug))
+                        .then(function (r) {
+                            return r.json();
+                        })
+                        .then(function (pack) {
+                            if (!pack.questions || !pack.questions.length) throw new Error('empty');
+                            chapters(s, pack);
+                        })
+                        .catch(function () {
+                            el(
+                                '<div class="card"><p>This subject is not saved on this device yet. Download it again when you are online.</p><button onclick="location.reload()">Back</button></div>',
+                            );
+                        });
+                }
+
+                function chapters(s, pack) {
+                    var counts = {};
+                    pack.questions.forEach(function (q) {
+                        counts[q.chapter] = (counts[q.chapter] || 0) + 1;
+                    });
+                    el(
+                        '<div class="card"><div class="row"><button id="back">‹</button><b>' +
+                            esc(s.name) +
+                            '</b></div><div class="list">' +
+                            '<button class="pri" data-c="0">Mixed practice · সব অধ্যায় (' +
+                            pack.questions.length +
+                            ')</button>' +
+                            (pack.chapters || [])
+                                .filter(function (c) {
+                                    return counts[c.number];
+                                })
+                                .map(function (c) {
+                                    return (
+                                        '<button data-c="' +
+                                        c.number +
+                                        '">' +
+                                        c.number +
+                                        '. ' +
+                                        esc(c.name) +
+                                        ' <span class="mute">· ' +
+                                        counts[c.number] +
+                                        '</span></button>'
+                                    );
+                                })
+                                .join('') +
+                            '</div></div>',
+                    );
+                    document.getElementById('back').onclick = home;
+                    view.querySelectorAll('[data-c]').forEach(function (b) {
+                        b.onclick = function () {
+                            var c = +b.dataset.c;
+                            var pool = pack.questions.filter(function (q) {
+                                return !c || q.chapter === c;
+                            });
+                            pool.sort(function () {
+                                return Math.random() - 0.5;
+                            });
+                            quiz(s, pack, pool.slice(0, 10), 0, 0);
+                        };
+                    });
+                }
+
+                function quiz(s, pack, qs, i, right) {
+                    if (i >= qs.length) {
+                        el(
+                            '<div class="card"><h1>' +
+                                right +
+                                ' / ' +
+                                qs.length +
+                                '</h1><p>Well done! Your score stays on this device. · দারুণ!</p><div class="row"><button class="pri" id="again">Practise more</button><button id="home">Subjects</button></div></div>',
+                        );
+                        document.getElementById('again').onclick = function () {
+                            chapters(s, pack);
+                        };
+                        document.getElementById('home').onclick = home;
+                        return;
+                    }
+                    var q = qs[i];
+                    el(
+                        '<div class="card"><p class="mute">' +
+                            (i + 1) +
+                            ' / ' +
+                            qs.length +
+                            '</p><p><b>' +
+                            esc(q.q) +
+                            '</b></p><div class="list">' +
+                            q.options
+                                .map(function (o, k) {
+                                    return (
+                                        '<button class="opt" data-k="' +
+                                        k +
+                                        '">' +
+                                        'ABCD'[k] +
+                                        '. ' +
+                                        esc(o) +
+                                        '</button>'
+                                    );
+                                })
+                                .join('') +
+                            '</div><div id="after"></div></div>',
+                    );
+                    view.querySelectorAll('[data-k]').forEach(function (b) {
+                        b.onclick = function () {
+                            if (view.querySelector('.opt.ok')) return;
+                            var k = +b.dataset.k,
+                                ok = k === q.answer;
+                            view.querySelectorAll('[data-k]')[q.answer].classList.add('ok');
+                            if (!ok) b.classList.add('bad');
+                            document.getElementById('after').innerHTML =
+                                (q.explanation ? '<p class="mute">' + esc(q.explanation) + '</p>' : '') +
+                                '<button class="pri" id="next">Next ›</button>';
+                            document.getElementById('next').onclick = function () {
+                                quiz(s, pack, qs, i + 1, right + (ok ? 1 : 0));
+                            };
+                        };
+                    });
+                }
+
+                home();
+            })();
+        </script>
+    </body>
+</html>

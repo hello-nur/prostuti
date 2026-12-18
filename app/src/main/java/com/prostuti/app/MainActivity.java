@@ -7,6 +7,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
@@ -32,6 +33,8 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -63,6 +66,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        keepCrashes();
 
         boolean night = (getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
@@ -268,11 +272,50 @@ public class MainActivity extends Activity {
     }
 
     /** Methods callable from JavaScript as window.AndroidBridge.* */
+    /** Saves an uncaught crash so the page can report it on the next start, then lets Android close the app. */
+    private void keepCrashes() {
+        final Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
+        final SharedPreferences prefs = getSharedPreferences("prostuti", MODE_PRIVATE);
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
+            try {
+                StringWriter trace = new StringWriter();
+                error.printStackTrace(new PrintWriter(trace));
+                String text = trace.toString();
+                prefs.edit().putString("crash", text.length() > 8000 ? text.substring(0, 8000) : text).commit();
+            } catch (Throwable ignored) {
+            }
+            if (previous != null) previous.uncaughtException(thread, error);
+        });
+    }
+
     private class Bridge {
 
         @JavascriptInterface
         public void printHtml(final String title, final String html) {
             runOnUiThread(() -> MainActivity.this.printHtml(title, html));
+        }
+
+        /** The app's version code and name and the phone model, for update checks and error reports. */
+        @JavascriptInterface
+        public String appInfo() {
+            try {
+                JSONObject o = new JSONObject();
+                o.put("code", BuildConfig.VERSION_CODE);
+                o.put("name", BuildConfig.VERSION_NAME);
+                o.put("device", Build.MANUFACTURER + " " + Build.MODEL + " · Android " + Build.VERSION.RELEASE);
+                return o.toString();
+            } catch (Exception e) {
+                return "{}";
+            }
+        }
+
+        /** Returns the last saved crash once, then forgets it. */
+        @JavascriptInterface
+        public String takeCrash() {
+            SharedPreferences prefs = getSharedPreferences("prostuti", MODE_PRIVATE);
+            String crash = prefs.getString("crash", "");
+            if (!crash.isEmpty()) prefs.edit().remove("crash").apply();
+            return crash;
         }
 
         @JavascriptInterface

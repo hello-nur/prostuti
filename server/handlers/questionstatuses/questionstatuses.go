@@ -4,6 +4,7 @@ package questionstatuses
 import (
 	"fmt"
 
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -50,6 +51,7 @@ func Update(r *web.Request) *web.Response {
 	values := db.Values{"status": form.Status}
 	if form.Status == string(models.Published) {
 		values["reviewed_by"] = models.CurrentUser(r).ID
+		values["reviewed_at"] = date.Now(r)
 	}
 
 	changed, err := model.Query[models.Question]().WhereIn("id", form.IDs).Update(r, values)

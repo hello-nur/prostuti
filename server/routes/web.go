@@ -11,6 +11,8 @@ import (
 	"go.laravel.com/web"
 
 	"app/gate"
+	"app/handlers/accountdeletions"
+	"app/handlers/accountexports"
 	"app/handlers/aipractice"
 	"app/handlers/answers"
 	"app/handlers/attemptexits"
@@ -18,6 +20,7 @@ import (
 	"app/handlers/bank"
 	"app/handlers/bookmarks"
 	"app/handlers/creative"
+	"app/handlers/currentaffairs"
 	"app/handlers/dashboard"
 	"app/handlers/devlogins"
 	"app/handlers/emailverifications"
@@ -26,6 +29,8 @@ import (
 	"app/handlers/help"
 	"app/handlers/home"
 	"app/handlers/leaderboard"
+	"app/handlers/learn"
+	"app/handlers/mistakes"
 	"app/handlers/notices"
 	"app/handlers/passwordcodes"
 	"app/handlers/passwordresets"
@@ -34,6 +39,7 @@ import (
 	"app/handlers/phonelogins"
 	"app/handlers/phoneverificationcodes"
 	"app/handlers/phoneverifications"
+	"app/handlers/placements"
 	"app/handlers/profile"
 	"app/handlers/progress"
 	"app/handlers/registrations"
@@ -43,12 +49,14 @@ import (
 	"app/handlers/results"
 	"app/handlers/savedresults"
 	"app/handlers/sessions"
+	"app/handlers/sitemap"
 	"app/handlers/sociallogin"
 	"app/handlers/staffsessions"
 	"app/handlers/subjects"
 	"app/handlers/submissions"
 	"app/handlers/support"
 	"app/handlers/supportreplies"
+	"app/handlers/today"
 	"app/handlers/tutormessages"
 	"app/handlers/twofactor"
 	"app/handlers/twofactorchallenges"
@@ -58,6 +66,14 @@ import (
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", home.Show).Name("home")
 	route.Get("/privacy", page("Legal/Privacy")).Name("privacy")
+	route.Get("/learn", learn.Index).Name("learn.index")
+	route.Get("/learn/{level}", learn.Level).Name("learn.level")
+	route.Get("/learn/{level}/{track}", learn.Track).Name("learn.track")
+	route.Get("/learn/{level}/{track}/routine", learn.Routine).Name("learn.routine")
+	route.Get("/learn/{level}/{track}/{subject}", learn.Subject).Name("learn.subject")
+	route.Get("/learn/{level}/{track}/{subject}/{chapter}", learn.Chapter).Name("learn.chapter")
+	route.Get("/sitemap.xml", sitemap.Show).Name("sitemap")
+	route.Get("/robots.txt", sitemap.Robots).Name("robots")
 	route.Get("/terms", page("Legal/Terms")).Name("terms")
 	route.Get("/help", help.Index).Name("help.index")
 
@@ -100,6 +116,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Post("/bookmarks", bookmarks.Store).Name("bookmarks.store").Middleware(middleware.ThrottlePerMinute(60).WithBucket("bookmarks"))
 			route.Delete("/bookmarks/{bookmark}", bookmarks.Destroy).Name("bookmarks.destroy")
 			route.Put("/profile", profile.Update).Name("profile.update")
+			route.Get("/account/export", accountexports.Show).Name("account.export").Middleware(middleware.ThrottlePerMinute(5).WithBucket("account-export"))
+			route.Post("/account/deletion", accountdeletions.Store).Name("account.deletion.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("account-deletion"))
+			route.Delete("/account/deletion", accountdeletions.Destroy).Name("account.deletion.destroy")
 			route.Get("/support", support.Index).Name("support.index")
 			route.Post("/support", support.Store).Name("support.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("support"))
 			route.Post("/support/{ticket}/replies", supportreplies.Store).Name("support.replies.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("support-replies"))
@@ -113,6 +132,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 			route.Middleware(gate.HasProfile{}).Group(func(route *routing.Router) {
 				route.Get("/dashboard", dashboard.Show).Name("dashboard")
+				route.Get("/today", today.Show).Name("today.show")
+				route.Post("/today", today.Store).Name("today.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("today"))
+				route.Get("/mistakes", mistakes.Index).Name("mistakes.index")
+				route.Get("/current-affairs", currentaffairs.Index).Name("current-affairs.index")
+				route.Get("/placement", placements.Show).Name("placement.show")
+				route.Post("/placement", placements.Store).Name("placement.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("placement"))
+				route.Post("/mistakes", mistakes.Store).Name("mistakes.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("mistakes"))
 				route.Get("/subjects/{subject}", subjects.Show).Name("subjects.show")
 				route.Get("/tests", attempts.Index).Name("attempts.index")
 				route.Get("/tests/new", attempts.Create).Name("attempts.create")

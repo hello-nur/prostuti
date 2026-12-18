@@ -26,6 +26,9 @@ interface Account {
     blocked_at: string | null;
     last_login_at: string | null;
     two_factor: boolean;
+    streak: number;
+    best_streak: number;
+    xp: number;
     roles: Held[] | null;
     student?: { level: string | null; track: string | null; district: string | null; institution: string | null };
 }
@@ -45,6 +48,7 @@ interface Can {
     password: boolean;
     super: boolean;
     students: boolean;
+    streak?: boolean;
 }
 
 const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-GB') : 'never');
@@ -425,6 +429,30 @@ export default function Users({
                                         <>
                                             <span className="block">
                                                 {[u.student.level, u.student.track].filter(Boolean).join(' · ') || '–'}
+                                            </span>
+                                            <span className="block">
+                                                🔥 {u.streak} days (best {u.best_streak}) · {u.xp} XP
+                                                {can.streak && (
+                                                    <button
+                                                        className="ml-2 text-pri hover:underline"
+                                                        onClick={() => {
+                                                            const n = Number(
+                                                                window.prompt(
+                                                                    `Give ${u.name} a streak of how many days?`,
+                                                                    String(Math.max(u.best_streak, 1)),
+                                                                ),
+                                                            );
+                                                            if (n > 0)
+                                                                router.post(
+                                                                    `/admin/users/${u.id}/streak`,
+                                                                    { current: n },
+                                                                    { preserveScroll: true },
+                                                                );
+                                                        }}
+                                                    >
+                                                        Restore streak
+                                                    </button>
+                                                )}
                                             </span>
                                             <span className="block">
                                                 {[u.student.district, u.student.institution]

@@ -6,14 +6,14 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
-	"go.laravel.com/web"
 
 	"app/handlers/api"
 )
 
 // API serves the Android app under /api/v1.
 func API(route *routing.Router, cfg *config.Config) {
-	route.Get("/version", version)
+	route.Get("/version", api.Version(laravel.Version))
+	route.Post("/client-errors", api.ClientError).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-client-errors"))
 	route.Get("/help", api.Help).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-help"))
 	route.Get("/catalog", api.Catalog).Middleware(middleware.ThrottlePerMinute(30))
 	route.Get("/questions", api.Questions).Middleware(middleware.ThrottlePerMinute(60).WithBucket("api-questions"))
@@ -58,10 +58,10 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Get("/support", api.SupportTickets)
 		route.Post("/support", api.OpenSupportTicket).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-support"))
 		route.Post("/support/{ticket}/replies", api.ReplyToSupportTicket).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-support-replies"))
+		route.Get("/daily", api.Daily).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-daily"))
+		route.Post("/daily/{day}/answers", api.DailyAnswers).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-daily-answers"))
+		route.Get("/mastery", api.Mastery).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-mastery"))
+		route.Get("/routine", api.Routine).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-routine"))
 		route.Post("/sync", api.Sync).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-sync"))
 	})
-}
-
-func version(*web.Request) *web.Response {
-	return web.JSON(map[string]string{"app": "prostuti", "laravel": laravel.Version})
 }

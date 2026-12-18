@@ -46,12 +46,20 @@ const groups: Group[] = [
             },
             { href: '/results', label: 'Results', hint: 'Board, BCS and job results by roll', icon: 'award' },
             { href: '/notices', label: 'Notices', hint: 'Exam dates and announcements', icon: 'megaphone' },
+            {
+                href: '/current-affairs',
+                label: 'Current affairs',
+                hint: 'Each month’s news, 100 questions a month',
+                icon: 'book',
+            },
         ],
     },
     {
         label: 'My study',
         icon: 'chart',
         items: [
+            { href: '/today', label: 'Daily Dose', hint: 'Today’s short set and your streak', icon: 'check' },
+            { href: '/mistakes', label: 'My mistakes', hint: 'Wrong answers due for review today', icon: 'list' },
             { href: '/tests', label: 'My tests', hint: 'Every test you have taken', icon: 'list' },
             { href: '/progress', label: 'Progress', hint: 'Strong and weak chapters', icon: 'chart' },
             { href: '/bookmarks', label: 'Saved', hint: 'Questions you kept, with notes', icon: 'bookmark' },

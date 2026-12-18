@@ -116,22 +116,27 @@ func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*model
 	}
 
 	err := db.Transaction(ctx, func(ctx context.Context) error {
-		if err := model.Create(ctx, &attempt); err != nil {
-			return err
-		}
-
-		rows := make([]db.Values, len(ids))
-		for i, id := range ids {
-			rows[i] = db.Values{"attempt_id": attempt.ID, "question_id": id, "position": i}
-		}
-
-		return db.Table("attempt_answers").Insert(ctx, rows...)
+		return createAttempt(ctx, &attempt, ids)
 	})
 	if err != nil {
 		return nil, fmt.Errorf("start attempt: %w", err)
 	}
 
 	return &attempt, nil
+}
+
+// createAttempt saves the attempt with its questions in order, each still unanswered.
+func createAttempt(ctx context.Context, attempt *models.Attempt, ids []int64) error {
+	if err := model.Create(ctx, attempt); err != nil {
+		return err
+	}
+
+	rows := make([]db.Values, len(ids))
+	for i, id := range ids {
+		rows[i] = db.Values{"attempt_id": attempt.ID, "question_id": id, "position": i}
+	}
+
+	return db.Table("attempt_answers").Insert(ctx, rows...)
 }
 
 // pickFresh picks count questions from base, those the student has not answered before first.
@@ -214,6 +219,9 @@ func Answer(ctx context.Context, attempt *models.Attempt, questionID, optionID i
 		if err := Score(ctx, attempt); err != nil {
 			return nil, err
 		}
+		if err := afterAnswer(ctx, attempt, &answer, correct); err != nil {
+			return nil, err
+		}
 	}
 
 	return &answer, nil
@@ -244,8 +252,11 @@ func Submit(ctx context.Context, attempt *models.Attempt) error {
 		if err := Score(ctx, attempt); err != nil {
 			return err
 		}
+		if err := model.Update(ctx, attempt, db.Values{"submitted_at": date.Now(ctx)}); err != nil {
+			return err
+		}
 
-		return model.Update(ctx, attempt, db.Values{"submitted_at": date.Now(ctx)})
+		return afterSubmit(ctx, attempt)
 	})
 }
 

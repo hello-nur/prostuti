@@ -232,7 +232,25 @@ func Show(r *web.Request) *web.Response {
 		catalog.HideScore(&attempt, open)
 	}
 
+	cards, fresh := []models.ConceptCard{}, []int64{}
+	if attempt.Mode == models.Practice {
+		var topics []int64
+		for _, q := range sheet {
+			if q.TopicID != nil && !slices.Contains(topics, *q.TopicID) {
+				topics = append(topics, *q.TopicID)
+			}
+		}
+		if cards, err = catalog.Cards(r, topics); err != nil {
+			return web.Fail(err)
+		}
+		if fresh, err = catalog.FreshTopics(r, attempt.UserID, attempt.ID, topics); err != nil {
+			return web.Fail(err)
+		}
+	}
+
 	return inertia.Render("Attempts/Show", inertia.Props{
+		"cards":     cards,
+		"fresh":     fresh,
 		"exam":      exam,
 		"attempt":   attempt,
 		"questions": sheet,

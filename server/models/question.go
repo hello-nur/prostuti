@@ -70,6 +70,8 @@ type Question struct {
 	ExaminerNote  *string        `json:"examiner_note"`
 	CreatedBy     *int64         `json:"created_by"`
 	ReviewedBy    *int64         `json:"reviewed_by"`
+	ReviewedAt    *time.Time     `json:"reviewed_at"`
+	MergedInto    *int64         `json:"merged_into"`
 	AIBatchID     *int64         `json:"ai_batch_id" db:"ai_batch_id"`
 	ReportCount   int            `json:"report_count" db:",default"`
 	AnsweredCount int            `json:"answered_count" db:",default"`
@@ -77,13 +79,14 @@ type Question struct {
 	CreatedAt     time.Time      `json:"created_at"`
 	UpdatedAt     time.Time      `json:"updated_at"`
 
-	Options []QuestionOption `json:"options,omitzero" model:"has_many"`
-	Parts   []CQPart         `json:"parts,omitzero" model:"has_many"`
-	Sources []QuestionSource `json:"sources,omitzero" model:"has_many"`
-	Subject *Subject         `json:"subject,omitzero" model:"belongs_to"`
-	Chapter *Chapter         `json:"chapter,omitzero" model:"belongs_to"`
-	Topic   *Topic           `json:"topic,omitzero" model:"belongs_to"`
-	Creator *User            `json:"creator,omitzero" model:"belongs_to,foreign_key=created_by"`
+	Options  []QuestionOption `json:"options,omitzero" model:"has_many"`
+	Parts    []CQPart         `json:"parts,omitzero" model:"has_many"`
+	Sources  []QuestionSource `json:"sources,omitzero" model:"has_many"`
+	Subject  *Subject         `json:"subject,omitzero" model:"belongs_to"`
+	Chapter  *Chapter         `json:"chapter,omitzero" model:"belongs_to"`
+	Topic    *Topic           `json:"topic,omitzero" model:"belongs_to"`
+	Creator  *User            `json:"creator,omitzero" model:"belongs_to,foreign_key=created_by"`
+	Reviewer *User            `json:"reviewer,omitzero" model:"belongs_to,foreign_key=reviewed_by"`
 }
 
 type QuestionOption struct {
@@ -157,6 +160,18 @@ func EditQuestion(q *Question) auth.Ability[User] {
 	}
 }
 
+// ReviewQuestion lets reviewers act on questions of the subjects they review.
+func ReviewQuestion(q *Question) auth.Ability[User] {
+	return func(ctx context.Context, user *User) error {
+		target, err := SubjectTarget(ctx, q.SubjectID)
+		if err != nil {
+			return err
+		}
+
+		return auth.Allow(user.Can(ctx, permissions.QuestionsPublish, target))
+	}
+}
+
 // SubjectTarget is a subject with the tracks and levels that study it, for scope checks on its questions.
 func SubjectTarget(ctx context.Context, subjectID int64) (Target, error) {
 	rows, err := db.Select[struct {
@@ -197,4 +212,24 @@ func appendNew(list []string, v string) []string {
 	}
 
 	return append(list, v)
+}
+
+// QualitySample is a published question drawn each month for a second reviewer to check.
+type QualitySample struct {
+	ID               int64      `json:"id"`
+	QuestionID       int64      `json:"question_id"`
+	TrackID          *int64     `json:"track_id"`
+	Month            time.Time  `json:"month"`
+	FirstReviewerID  *int64     `json:"first_reviewer_id"`
+	SecondReviewerID *int64     `json:"second_reviewer_id"`
+	Verdict          string     `json:"verdict" db:",default"`
+	Note             *string    `json:"note"`
+	CheckedAt        *time.Time `json:"checked_at"`
+	CreatedAt        time.Time  `json:"created_at"`
+	UpdatedAt        time.Time  `json:"updated_at"`
+
+	Question       *Question `json:"question,omitzero" model:"belongs_to"`
+	Track          *Track    `json:"track,omitzero" model:"belongs_to"`
+	FirstReviewer  *User     `json:"first_reviewer,omitzero" model:"belongs_to,foreign_key=first_reviewer_id"`
+	SecondReviewer *User     `json:"second_reviewer,omitzero" model:"belongs_to,foreign_key=second_reviewer_id"`
 }

@@ -178,6 +178,8 @@ type apiQuestion struct {
 	Answer      int      `json:"answer"`
 	Explanation *string  `json:"explanation"`
 	Difficulty  int      `json:"difficulty"`
+	CheckedBy   string   `json:"checked_by,omitempty"`
+	TopicID     *int64   `json:"topic_id,omitempty"`
 }
 
 // Questions returns random published questions of a subject (and optionally one chapter), with answers for offline use.

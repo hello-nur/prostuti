@@ -114,6 +114,7 @@ export interface Chapter {
 }
 
 export interface Topic {
+    card?: ConceptCard | null;
     id: number;
     chapter_id: number;
     name: string;
@@ -122,7 +123,7 @@ export interface Topic {
 
 export interface Attempt {
     id: number;
-    mode: 'practice' | 'mock' | 'exam' | 'ai';
+    mode: 'practice' | 'mock' | 'exam' | 'ai' | 'daily' | 'placement';
     ai_status: 'pending' | 'ready' | 'failed' | null;
     ai_error: string | null;
     title: string;
@@ -358,4 +359,47 @@ export interface MockTemplate {
     active: boolean;
     sort: number;
     track?: Track;
+}
+
+export interface ConceptCard {
+    id: number;
+    topic_id: number;
+    body_en: string;
+    body_bn: string;
+    formula: string | null;
+    image: string | null;
+    updated_at?: string;
+}
+
+/** A concept card with its topic and chapter, as subject pages list them. */
+export interface SubjectCard extends ConceptCard {
+    topic: string;
+    chapter_id: number;
+    chapter: number;
+}
+
+export interface StreakState {
+    current: number;
+    best: number;
+    freezes: number;
+    last_active_on: string | null;
+    done_today: boolean;
+}
+
+export interface XPState {
+    total: number;
+    today: number;
+    week: number;
+}
+
+export interface ChapterMastery {
+    chapter_id: number;
+    topic_id: number | null;
+    answered: number;
+    correct: number;
+    accuracy: number;
+    score: number;
+    days: number;
+    level: number;
+    last_on: string | null;
 }

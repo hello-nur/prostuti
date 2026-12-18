@@ -1,0 +1,19 @@
+{{template "learn.layout" .}}
+
+{{define "content"}}
+<h1 class="text-2xl font-bold">Free MCQ practice · <span lang="bn">ফ্রি এমসিকিউ অনুশীলন</span></h1>
+<p class="mt-1 text-mute">Pick your class or exam to see the syllabus and sample questions with answers.</p>
+<div class="mt-6 grid gap-4 sm:grid-cols-2">
+    {{range .Levels}}
+        <section class="card p-5">
+            <h2 class="font-semibold"><a href="/learn/{{.Slug}}" class="hover:text-pri">{{.NameEn}} · <span lang="bn">{{.NameBn}}</span></a></h2>
+            <ul class="mt-2 space-y-1 text-sm">
+                {{$level := .Slug}}
+                {{range .Tracks}}
+                    <li><a href="/learn/{{$level}}/{{.Slug}}" class="text-pri hover:underline">{{.NameEn}}</a> <span class="text-mute" lang="bn">{{.NameBn}}</span></li>
+                {{end}}
+            </ul>
+        </section>
+    {{end}}
+</div>
+{{end}}

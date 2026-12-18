@@ -33,6 +33,8 @@ interface Settings {
     alert_contact: string;
     curricula: string[] | null;
     coverage_target: number;
+    quality_sample_percent: number;
+    delete_after_days: number;
 }
 
 type Secret = 'sms_api_key' | 'groq_key' | 'gemini_key';
@@ -406,6 +408,18 @@ export default function SettingsPage({
                             onChange={(v) => setData('staff_session_minutes', v)}
                         />
                     </Field>
+                    <Field
+                        label="Days to undo an account deletion · অ্যাকাউন্ট মুছে ফেলা ফেরানোর দিন"
+                        error={errors.delete_after_days}
+                        help="A student who deletes their account can undo it for this many days; then the account and its data are removed."
+                    >
+                        <NumberInput
+                            value={data.delete_after_days}
+                            min={1}
+                            max={90}
+                            onChange={(v) => setData('delete_after_days', v)}
+                        />
+                    </Field>
                 </Section>
 
                 <Section title="Content">
@@ -432,6 +446,18 @@ export default function SettingsPage({
                                 min={1}
                                 max={10_000}
                                 onChange={(v) => setData('coverage_target', v)}
+                            />
+                        </Field>
+                        <Field
+                            label="Quality sample (%) · মান যাচাই নমুনা"
+                            error={errors.quality_sample_percent}
+                            help="Each month this share of every group's published questions goes back to a second reviewer. 0 turns sampling off."
+                        >
+                            <NumberInput
+                                value={data.quality_sample_percent}
+                                min={0}
+                                max={100}
+                                onChange={(v) => setData('quality_sample_percent', v)}
                             />
                         </Field>
                     </div>

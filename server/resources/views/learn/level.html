@@ -1,0 +1,12 @@
+{{template "learn.layout" .}}
+
+{{define "content"}}
+<h1 class="text-2xl font-bold">{{.Level.NameEn}} MCQ · <span lang="bn">{{.Level.NameBn}}</span></h1>
+<p class="mt-1 text-mute">Choose your group.</p>
+<ul class="card mt-6 divide-y divide-line">
+    {{$level := .Level.Slug}}
+    {{range .Level.Tracks}}
+        <li><a href="/learn/{{$level}}/{{.Slug}}" class="flex justify-between p-4 hover:text-pri"><span class="font-medium">{{.NameEn}}</span><span class="text-mute" lang="bn">{{.NameBn}}</span></a></li>
+    {{end}}
+</ul>
+{{end}}

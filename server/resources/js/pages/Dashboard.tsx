@@ -1,6 +1,16 @@
 import { Link, usePage } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 import AppLayout from '@/layouts/AppLayout';
-import { dhakaTime, type Attempt, type Exam, type SharedProps, type Subject, type Track } from '@/types';
+import {
+    dhakaTime,
+    type Attempt,
+    type Exam,
+    type SharedProps,
+    type StreakState,
+    type Subject,
+    type Track,
+    type XPState,
+} from '@/types';
 import { scoreText } from '@/components/format';
 import Icon, { type IconName } from '@/components/Icon';
 import SubjectArt from '@/components/SubjectArt';
@@ -18,7 +28,15 @@ export default function Dashboard({
     subjects,
     recent,
     stats,
+    streak,
+    xp,
+    due,
+    routine = [],
 }: {
+    routine?: RoutinePaper[];
+    due: number;
+    streak: StreakState;
+    xp: XPState;
     live: Exam | null;
     track: Track;
     subjects: Subject[];
@@ -59,6 +77,26 @@ export default function Dashboard({
                     Start a mock test
                 </Link>
             </section>
+
+            <Link href="/today" className="card mt-6 flex items-center gap-4 p-4 hover:border-pri">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-warn-soft text-xl">🔥</span>
+                <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">
+                        {streak.done_today ? 'Daily Dose done for today' : 'Your Daily Dose is ready'} · আজকের ডোজ
+                    </span>
+                    <span className="block text-sm text-mute">
+                        {streak.current}-day streak · {xp.total} XP
+                    </span>
+                </span>
+                <span className="shrink-0 text-sm font-medium text-pri">{streak.done_today ? 'See' : 'Start →'}</span>
+            </Link>
+            {due > 0 && (
+                <Link href="/mistakes" className="mt-2 block text-sm text-pri hover:underline">
+                    {due} mistake{due === 1 ? '' : 's'} due for review today · আজকের রিভিউ →
+                </Link>
+            )}
+
+            {routine.length > 0 && <Countdown papers={routine} />}
 
             {live && <LiveExam exam={live} />}
 
@@ -166,5 +204,86 @@ function Stat({ label, value }: { label: string; value: string | number }) {
             <p className="text-2xl font-bold">{value}</p>
             <p className="text-xs text-mute">{label}</p>
         </div>
+    );
+}
+
+interface RoutinePaper {
+    id: number;
+    paper_name_en: string;
+    paper_name_bn: string;
+    starts_at: string;
+    link: string | null;
+}
+
+function Countdown({ papers }: { papers: RoutinePaper[] }) {
+    const [open, setOpen] = useState(false);
+    const [now, setNow] = useState(() => Date.now());
+    useEffect(() => {
+        const t = setInterval(() => setNow(Date.now()), 60_000);
+        return () => clearInterval(t);
+    }, []);
+    const next = papers[0];
+    const left = Math.max(0, Date.parse(next.starts_at) - now);
+    const days = Math.floor(left / 86_400_000);
+    const hours = Math.floor((left % 86_400_000) / 3_600_000);
+    const when = (iso: string) =>
+        new Date(iso).toLocaleString('en-GB', {
+            timeZone: 'Asia/Dhaka',
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+            hour: 'numeric',
+            minute: '2-digit',
+        });
+
+    return (
+        <section className="card mt-4 p-4">
+            <div className="flex flex-wrap items-center gap-4">
+                <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-pri-soft text-center leading-tight text-pri">
+                    <b className="text-xl">{days}</b>
+                    <span className="text-[10px]">days</span>
+                </span>
+                <span className="min-w-48 flex-1">
+                    <span className="block text-xs text-mute">Next paper · পরবর্তী পরীক্ষা</span>
+                    <span className="block font-semibold">
+                        {next.paper_name_en} · {next.paper_name_bn}
+                    </span>
+                    <span className="block text-sm text-mute">
+                        {when(next.starts_at)} · in {days} days {hours} hours
+                    </span>
+                </span>
+                {papers.length > 1 && (
+                    <button
+                        className="btn-soft w-full shrink-0 sm:w-auto"
+                        aria-expanded={open}
+                        onClick={() => setOpen(!open)}
+                    >
+                        Full routine · পূর্ণ রুটিন
+                    </button>
+                )}
+            </div>
+            {open && (
+                <ol className="mt-3 divide-y divide-line border-t border-line text-sm">
+                    {papers.map((p) => (
+                        <li key={p.id} className="flex justify-between gap-3 py-2">
+                            <span>
+                                {p.paper_name_en} · {p.paper_name_bn}
+                            </span>
+                            <span className="shrink-0 text-mute">{when(p.starts_at)}</span>
+                        </li>
+                    ))}
+                </ol>
+            )}
+            {next.link && (
+                <a
+                    href={next.link}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-2 inline-block text-xs text-pri hover:underline"
+                >
+                    Official routine ↗
+                </a>
+            )}
+        </section>
     );
 }

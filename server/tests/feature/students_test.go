@@ -30,7 +30,7 @@ func TestStudentsSignUpWithGoogleAndPickTheirExam(t *testing.T) {
 	client.Get("/profile").AssertOK().AssertInertia("Profile/Edit")
 
 	client.From("/profile").Put("/profile", url.Values{"name": {"Rahim"}, "track": {"nope"}}).AssertRedirectBackWithErrors("track")
-	client.Put("/profile", url.Values{"name": {"Rahim"}, "track": {"hsc-science"}, "district": {"Dhaka"}}).AssertRedirect("/dashboard")
+	client.Put("/profile", url.Values{"name": {"Rahim"}, "track": {"hsc-science"}, "district": {"Dhaka"}}).AssertRedirect("/placement")
 	client.AssertDatabaseHas("users", db.Values{"email": "rahim@example.com", "name": "Rahim"})
 	client.AssertDatabaseHas("students", db.Values{"level": "hsc", "track": "hsc-science", "district": "Dhaka"})
 

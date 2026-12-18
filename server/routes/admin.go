@@ -5,23 +5,30 @@ import (
 	"go.laravel.com/routing"
 
 	"app/gate"
+	"app/handlers/adminapp"
 	"app/handlers/adminbookmarks"
 	"app/handlers/adminchapters"
 	"app/handlers/admincoverage"
+	"app/handlers/admincurrentaffairs"
 	"app/handlers/adminexams"
 	"app/handlers/adminhelp"
 	"app/handlers/adminhome"
 	"app/handlers/adminlevels"
+	"app/handlers/adminmetricruns"
 	"app/handlers/adminmocktemplates"
 	"app/handlers/adminnotices"
+	"app/handlers/adminpublicpages"
 	"app/handlers/adminquestions"
 	"app/handlers/adminreports"
 	"app/handlers/adminresults"
 	"app/handlers/adminroles"
+	"app/handlers/adminroutines"
 	"app/handlers/adminsettings"
 	"app/handlers/adminstaff"
 	"app/handlers/adminstudents"
+	"app/handlers/adminstudysettings"
 	"app/handlers/adminsubjects"
+	"app/handlers/adminsuccess"
 	"app/handlers/admintickets"
 	"app/handlers/admintopics"
 	"app/handlers/admintracks"
@@ -29,19 +36,29 @@ import (
 	"app/handlers/aibatchbookmarks"
 	"app/handlers/aidrafts"
 	"app/handlers/auditlogs"
+	"app/handlers/conceptcards"
+	"app/handlers/duplicatedismissals"
 	"app/handlers/exammerits"
 	"app/handlers/examquestions"
+	"app/handlers/paperimports"
+	"app/handlers/paperpreviews"
+	"app/handlers/qualitysamples"
 	"app/handlers/questionimages"
 	"app/handlers/questionimports"
+	"app/handlers/questionmerges"
 	"app/handlers/questionstatuses"
 	"app/handlers/questiontemplates"
 	"app/handlers/resultrolls"
+	"app/handlers/reviewercredit"
+	"app/handlers/reviewqueue"
 	"app/handlers/smstests"
 	"app/handlers/staffpasswords"
 	"app/handlers/ticketreplies"
+	"app/handlers/trackplacements"
 	"app/handlers/userblocks"
 	"app/handlers/userpasswords"
 	"app/handlers/userroles"
+	"app/handlers/userstreaks"
 	"app/permissions"
 )
 
@@ -63,7 +80,15 @@ func Admin(route *routing.Router) {
 
 	route.Middleware(gate.Can(permissions.QuestionsView)).Get("/coverage", admincoverage.Index).Name("coverage.index")
 
-	route.Middleware(gate.Can(permissions.QuestionsPublish)).Put("/question-statuses", questionstatuses.Update).Name("question-statuses.update")
+	review := route.Middleware(gate.Can(permissions.QuestionsPublish))
+	review.Put("/question-statuses", questionstatuses.Update).Name("question-statuses.update")
+	review.Get("/review", reviewqueue.Index).Name("review.index")
+	review.Post("/questions/{question}/merge", questionmerges.Store).Name("questions.merge.store")
+	review.Post("/questions/{question}/keep", duplicatedismissals.Store).Name("questions.keep.store")
+	review.Put("/reviewer-credit", reviewercredit.Update).Name("reviewer-credit.update")
+	review.Get("/quality", qualitysamples.Index).Name("quality.index")
+	review.Post("/quality", qualitysamples.Store).Name("quality.store")
+	review.Put("/quality/{sample}", qualitysamples.Update).Name("quality.update")
 
 	reports := route.Middleware(gate.Can(permissions.ReportsHandle))
 	reports.Get("/reports", adminreports.Index).Name("reports.index")
@@ -81,6 +106,9 @@ func Admin(route *routing.Router) {
 	imports.Get("/imports/new", questionimports.Create).Name("imports.create")
 	imports.Post("/imports", questionimports.Store).Name("imports.store")
 	imports.Get("/imports/template", questiontemplates.Show).Name("imports.template")
+	imports.Get("/paper-imports/new", paperimports.Create).Name("paper-imports.create")
+	imports.Post("/paper-imports", paperimports.Store).Name("paper-imports.store")
+	imports.Post("/paper-previews", paperpreviews.Store).Name("paper-previews.store")
 
 	syllabus := route.Middleware(gate.Can(permissions.SyllabusEdit))
 	syllabus.Get("/syllabus", adminchapters.Index).Name("syllabus")
@@ -88,6 +116,9 @@ func Admin(route *routing.Router) {
 	syllabus.Put("/levels/{level}", adminlevels.Update).Name("levels.update")
 	syllabus.Post("/tracks", admintracks.Store).Name("tracks.store")
 	syllabus.Put("/tracks/{track}", admintracks.Update).Name("tracks.update")
+	syllabus.Put("/tracks/{track}/placement", trackplacements.Update).Name("tracks.placement.update")
+	syllabus.Get("/current-affairs", admincurrentaffairs.Index).Name("current-affairs.index")
+	syllabus.Post("/current-affairs", admincurrentaffairs.Store).Name("current-affairs.store")
 	syllabus.Post("/subjects", adminsubjects.Store).Name("subjects.store")
 	syllabus.Put("/subjects/{subject}", adminsubjects.Update).Name("subjects.update")
 	syllabus.Post("/chapters", adminchapters.Store).Name("chapters.store")
@@ -95,6 +126,8 @@ func Admin(route *routing.Router) {
 	syllabus.Post("/topics", admintopics.Store).Name("topics.store")
 	syllabus.Put("/topics/{topic}", admintopics.Update).Name("topics.update")
 	syllabus.Delete("/topics/{topic}", admintopics.Destroy).Name("topics.destroy")
+	syllabus.Post("/topics/{topic}/card", conceptcards.Store).Name("topics.card.store")
+	syllabus.Delete("/topics/{topic}/card", conceptcards.Destroy).Name("topics.card.destroy")
 	syllabus.Resource("mock-templates", routing.Resource{
 		Index:   adminmocktemplates.Index,
 		Store:   adminmocktemplates.Store,
@@ -112,6 +145,12 @@ func Admin(route *routing.Router) {
 		Destroy: adminexams.Destroy,
 	})
 	exams.Post("/exams/{exam}/merit", exammerits.Store).Name("exams.merit.store")
+	exams.Resource("routines", routing.Resource{
+		Index:   adminroutines.Index,
+		Store:   adminroutines.Store,
+		Update:  adminroutines.Update,
+		Destroy: adminroutines.Destroy,
+	})
 	exams.Post("/exams/{exam}/questions", examquestions.Store).Name("exams.questions.store")
 	exams.Put("/exams/{exam}/questions/{question}", examquestions.Update).Name("exams.questions.update")
 	exams.Delete("/exams/{exam}/questions/{question}", examquestions.Destroy).Name("exams.questions.destroy")
@@ -144,6 +183,7 @@ func Admin(route *routing.Router) {
 	students := route.Middleware(gate.Can(permissions.StudentsView))
 	students.Get("/students", adminstudents.Index).Name("students.index")
 	students.Put("/students/{user}", adminstudents.Update).Name("students.update")
+	students.Post("/users/{user}/streak", userstreaks.Store).Name("users.streak.store")
 
 	staff := route.Middleware(gate.Can(permissions.StaffManage))
 	staff.Get("/staff", adminstaff.Index).Name("staff.index")
@@ -159,9 +199,20 @@ func Admin(route *routing.Router) {
 		Destroy: adminroles.Destroy,
 	})
 
+	analytics := route.Middleware(gate.Can(permissions.AnalyticsView))
+	analytics.Get("/success", adminsuccess.Index).Name("success.index")
+	analytics.Post("/metric-runs", adminmetricruns.Store).Name("metric-runs.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("metric-runs"))
+
 	settings := route.Middleware(gate.Can(permissions.SettingsEdit))
+	settings.Put("/success", adminsuccess.Update).Name("success.update")
 	settings.Get("/settings", adminsettings.Edit).Name("settings.edit")
 	settings.Put("/settings", adminsettings.Update).Name("settings.update")
+	settings.Get("/study-settings", adminstudysettings.Edit).Name("study-settings.edit")
+	settings.Put("/study-settings", adminstudysettings.Update).Name("study-settings.update")
+	settings.Get("/public-pages", adminpublicpages.Edit).Name("public-pages.edit")
+	settings.Get("/app", adminapp.Edit).Name("app.edit")
+	settings.Put("/app", adminapp.Update).Name("app.update")
+	settings.Put("/public-pages", adminpublicpages.Update).Name("public-pages.update")
 	settings.Post("/sms-tests", smstests.Store).Name("sms-tests.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("sms-tests"))
 
 	route.Middleware(gate.Can(permissions.HelpManage)).Resource("help-articles", routing.Resource{

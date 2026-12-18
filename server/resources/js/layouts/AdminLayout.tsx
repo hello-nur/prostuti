@@ -14,12 +14,8 @@ export default function AdminLayout({ title, children }: { title: string; childr
     const has = (permission: string) => can(user, permission);
     const items: MenuItem[] = [
         { href: '/admin', label: 'Overview', icon: 'home', show: true },
-        {
-            href: '/admin/questions?status=review',
-            label: 'Review queue',
-            icon: 'check',
-            show: has('questions.publish'),
-        },
+        { href: '/admin/review', label: 'Review queue', icon: 'check', show: has('questions.publish') },
+        { href: '/admin/quality', label: 'Quality check', icon: 'award', show: has('questions.publish') },
         {
             href: '/admin/questions',
             label: 'Questions',
@@ -30,10 +26,19 @@ export default function AdminLayout({ title, children }: { title: string; childr
         { href: '/admin/ai', label: 'AI questions', icon: 'sparkles', show: has('ai.drafts') },
         { href: '/admin/saved', label: 'Saved questions', icon: 'bookmark', show: has('ai.drafts') },
         { href: '/admin/imports/new', label: 'Import', icon: 'upload', show: has('questions.import') },
+        {
+            href: '/admin/paper-imports/new',
+            label: 'Past paper import',
+            icon: 'upload',
+            show: has('questions.import'),
+        },
         { href: '/admin/syllabus', label: 'Syllabus', icon: 'book', show: has('syllabus.edit') },
         { href: '/admin/mock-templates', label: 'Mock templates', icon: 'timer', show: has('syllabus.edit') },
+        { href: '/admin/current-affairs', label: 'Current affairs', icon: 'megaphone', show: has('syllabus.edit') },
         { href: '/admin/coverage', label: 'Coverage', icon: 'chart', show: has('questions.view') },
+        { href: '/admin/success', label: 'Success measures', icon: 'chart', show: has('analytics.view') },
         { href: '/admin/exams', label: 'Exams', icon: 'calendar', show: has('exams.manage') },
+        { href: '/admin/routines', label: 'Exam routines', icon: 'calendar', show: has('exams.manage') },
         { href: '/admin/results', label: 'Results', icon: 'award', show: has('results.manage') },
         { href: '/admin/notices', label: 'Notices', icon: 'megaphone', show: has('notices.manage') },
         { href: '/admin/tickets', label: 'Problem reports', icon: 'chat', show: has('support.handle') },
@@ -41,13 +46,15 @@ export default function AdminLayout({ title, children }: { title: string; childr
         { href: '/admin/users', label: 'Users', icon: 'user', show: has('students.view') || has('staff.manage') },
         { href: '/admin/roles', label: 'Roles', icon: 'lock', show: has('roles.manage') },
         { href: '/admin/settings', label: 'Settings', icon: 'lock', show: has('settings.edit') },
+        { href: '/admin/study-settings', label: 'Study settings', icon: 'timer', show: has('settings.edit') },
+        { href: '/admin/public-pages', label: 'Public pages', icon: 'book', show: has('settings.edit') },
+        { href: '/admin/app', label: 'Android app', icon: 'upload', show: has('settings.edit') },
         { href: '/admin/audit', label: 'Audit log', icon: 'check', show: has('audit.view') },
     ].filter((i): i is MenuItem => i.show);
 
     const active = (href: string) => {
         if (href === '/admin') return url === '/admin';
-        if (href.includes('status=review')) return url.includes('status=review');
-        return url.startsWith(href.split('?')[0]) && !url.includes('status=review');
+        return url.startsWith(href.split('?')[0]);
     };
 
     return (

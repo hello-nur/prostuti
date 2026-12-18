@@ -287,6 +287,19 @@ func Pack(r *web.Request) *web.Response {
 	if stamps[0].Changed != nil {
 		version = fmt.Sprintf("%d-%d", stamps[0].N, stamps[0].Changed.Unix())
 	}
+	cards, err := catalog.SubjectCards(r, subject.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if len(cards) > 0 {
+		latest := cards[0].UpdatedAt
+		for _, c := range cards {
+			if c.UpdatedAt.After(latest) {
+				latest = c.UpdatedAt
+			}
+		}
+		version += fmt.Sprintf("-c%d-%d", len(cards), latest.Unix())
+	}
 	if query.Version == version {
 		return web.JSON(map[string]any{"subject": subject.Slug, "version": version, "up_to_date": true})
 	}
@@ -299,6 +312,15 @@ func Pack(r *web.Request) *web.Response {
 		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 			return q.OrderBy("position")
 		}).OrderBy("id").Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	ids := make([]int64, len(questions))
+	for i, q := range questions {
+		ids[i] = q.ID
+	}
+	credits, err := catalog.CheckedBy(r, ids)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -319,7 +341,7 @@ func Pack(r *web.Request) *web.Response {
 		}
 		out = append(out, apiQuestion{
 			ID: q.ID, Subject: subject.Slug, Chapter: chapter, Question: q.Stem,
-			Options: options, Answer: answer, Explanation: q.Explanation, Difficulty: q.Difficulty,
+			Options: options, Answer: answer, Explanation: q.Explanation, Difficulty: q.Difficulty, CheckedBy: credits[q.ID], TopicID: q.TopicID,
 		})
 	}
 
@@ -337,6 +359,7 @@ func Pack(r *web.Request) *web.Response {
 		"version":   version,
 		"chapters":  chs,
 		"questions": out,
+		"cards":     cards,
 	})
 }
 
@@ -352,11 +375,20 @@ type SyncAnswer struct {
 	AnsweredAt time.Time `json:"answered_at"`
 }
 
-// SyncBatch is what the app made offline: bookmark changes, and practice answers from offline packs under one ref.
+// SyncDose is one day's Daily Dose that the app answered offline.
+type SyncDose struct {
+	Day     string               `json:"day"`
+	Answers []actions.DoseAnswer `json:"answers"`
+}
+
+// SyncBatch is what the app made offline: bookmark changes, practice answers from offline packs under one ref, Daily Dose
+// answers, and the XP the app counted for each day.
 type SyncBatch struct {
-	Bookmarks []SyncBookmark `json:"bookmarks"`
-	Ref       string         `json:"ref"`
-	Answers   []SyncAnswer   `json:"answers"`
+	Bookmarks []SyncBookmark   `json:"bookmarks"`
+	Ref       string           `json:"ref"`
+	Answers   []SyncAnswer     `json:"answers"`
+	Daily     []SyncDose       `json:"daily"`
+	Days      []actions.AppDay `json:"days"`
 }
 
 func (f *SyncBatch) Rules() validation.Rules {
@@ -364,6 +396,8 @@ func (f *SyncBatch) Rules() validation.Rules {
 		rule.Field(&f.Bookmarks, rule.Max(500)),
 		rule.Field(&f.Ref, rule.When(len(f.Answers) > 0, rule.Required), rule.Max(64)),
 		rule.Field(&f.Answers, rule.Max(1000)),
+		rule.Field(&f.Daily, rule.Max(14)),
+		rule.Field(&f.Days, rule.Max(60)),
 	)
 }
 
@@ -408,6 +442,19 @@ func Sync(r *web.Request) *web.Response {
 		}
 	}
 
+	for _, dose := range form.Daily {
+		day, err := actions.ParseDay(dose.Day)
+		if err != nil || day.After(actions.Today(r)) || day.Before(actions.Today(r).AddDate(0, 0, -7)) || len(dose.Answers) > 100 {
+			continue
+		}
+		if _, err := actions.RecordDoseAnswers(r, user, day, dose.Answers); err != nil && !db.IsNotFound(err) {
+			return web.Fail(err)
+		}
+	}
+	if err := actions.MergeAppDays(r, user.ID, form.Days); err != nil {
+		return web.Fail(err)
+	}
+
 	marks, err := model.Query[models.Bookmark]().WhereEq("user_id", user.ID).OrderBy("id").Get(r)
 	if err != nil {
 		return web.Fail(err)
@@ -416,8 +463,13 @@ func Sync(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	resp, err := standing(r, user)
+	if err != nil {
+		return web.Fail(err)
+	}
+	resp["bookmarks"], resp["results"], resp["answers_recorded"] = marks, saved, recorded
 
-	return web.JSON(map[string]any{"bookmarks": marks, "results": saved, "answers_recorded": recorded})
+	return web.JSON(resp)
 }
 
 // recordOffline stores offline practice as one finished practice attempt, so progress and leaderboards count it.
@@ -488,7 +540,15 @@ func recordOffline(r *web.Request, user *models.User, ref string, answers []Sync
 			return err
 		}
 
-		return actions.Score(ctx, &attempt)
+		if err := actions.Score(ctx, &attempt); err != nil {
+			return err
+		}
+
+		if err := actions.ReviewOffline(ctx, attempt.ID); err != nil {
+			return err
+		}
+
+		return actions.RefreshAttemptMastery(ctx, attempt.ID, user.ID)
 	})
 
 	return len(rows), err
