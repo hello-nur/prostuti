@@ -82,6 +82,9 @@ type Settings struct {
 	// Public holds the pages anyone, including search engines, can read without signing in.
 	Public PublicPages `json:"public"`
 
+	// Community limits friends' challenges and study groups.
+	Community Community `json:"community"`
+
 	// Leagues sets the size of weekly leagues, how many move up and down each Saturday, and the tiers' names.
 	Leagues Leagues `json:"leagues"`
 }
@@ -106,6 +109,16 @@ func (l Leagues) TierName(tier int) Tier {
 	}
 
 	return l.Tiers[max(0, min(tier, len(l.Tiers)-1))]
+}
+
+// Community sets how many challenges a student may start a day and how many members a study group may have.
+type Community struct {
+	ChallengesPerDay int `json:"challenges_per_day"`
+	GroupSize        int `json:"group_size"`
+}
+
+func DefaultCommunity() Community {
+	return Community{ChallengesPerDay: 5, GroupSize: 20}
 }
 
 // DefaultLeagues are leagues of 30 in five tiers, with 7 moving up and 5 moving down each week.
@@ -236,6 +249,7 @@ func Defaults() Settings {
 		Public:               DefaultPublic(),
 		App:                  DefaultApp(),
 		Leagues:              DefaultLeagues(),
+		Community:            DefaultCommunity(),
 	}
 }
 

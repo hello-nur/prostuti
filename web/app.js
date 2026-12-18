@@ -313,7 +313,7 @@ function openDrawer() {
     it("★", L("Bookmarks", "বুকমার্ক"), "bookmarks") +
     it("💬", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") + "<hr>" +
     (serverUrl() ? (S.acct
-      ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") + it("🎯", L("Quests & badges", "কোয়েস্ট ও ব্যাজ"), "go", "quests") +
+      ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") + it("🎯", L("Quests & badges", "কোয়েস্ট ও ব্যাজ"), "go", "quests") + it("🤝", L("Friends & groups", "বন্ধু ও গ্রুপ"), "go", "friends") +
         it("🔔", L("Notices", "নোটিশ") + (S.acct.unread ? " (" + N(S.acct.unread) + ")" : ""), "go", "notices") + it("👤", L("Account & sync", "অ্যাকাউন্ট ও সিঙ্ক"), "toAccount")
       : it("👤", L("Sign in & sync", "সাইন ইন ও সিঙ্ক"), "toAccount")) + "<hr>" : "") +
     it("🎯", L("Change exam / class", "পরীক্ষা বা শ্রেণি বদলাও"), "editProfile") +
@@ -2053,6 +2053,61 @@ VIEWS.quests = function () {
   };
 };
 ACT.shareCard = d => { if (NB && NB.openUrl) NB.openUrl(d.u); else window.open(d.u, "_blank", "noopener"); };
+
+/* ---- friends: friend code, requests, challenges (the same 10 questions, played in the exam screen), study groups.
+   Friends see names only. A friend can also be found by picking one contact, if they agreed to be found. ---- */
+let friendCache = null;
+VIEWS.friends = function () {
+  const title = L("Friends", "বন্ধুরা");
+  if (!S.acct) return needAcct(title);
+  const d = friendCache;
+  let html;
+  if (d == null) html = '<div class="empty"><span class="spin"></span></div>';
+  else if (d.error) html = '<div class="empty"><div class="art">📡</div>' + esc(d.error) + "</div>";
+  else {
+    const row = (t, btns) => '<div class="li"><span class="t"><b>' + t + "</b></span>" + btns + "</div>";
+    html = '<div class="card"><div class="small mute">' + L("Your friend code", "তোমার ফ্রেন্ড কোড") + '</div><div style="font-size:28px;font-weight:800;letter-spacing:4px">' + esc(d.code) + "</div>" +
+      '<div class="row" style="margin-top:8px"><input id="fcode" class="grow" placeholder="' + L("Friend's code", "বন্ধুর কোড") + '" autocapitalize="characters"><button class="btn" data-a="frAdd">' + L("Add", "যোগ") + "</button></div>" +
+      (NB && NB.pickPhone ? '<button class="btn line block" style="margin-top:8px" data-a="frPick">📇 ' + L("Find a friend from contacts", "কন্টাক্ট থেকে বন্ধু খোঁজো") + "</button>" : "") +
+      '<label class="row small" style="margin-top:8px"><input type="checkbox" data-a="frFindable"' + (d.findable ? " checked" : "") + "> " + L("Let friends with my number find me", "যাদের কাছে আমার নম্বর আছে তারা আমাকে খুঁজে পাবে") + "</label></div>";
+    if (d.requests.length) html += '<div class="list card" style="padding:0">' + d.requests.map(f => row(esc(f.name) + " " + L("wants to be friends", "বন্ধু হতে চায়"), '<button class="btn" data-a="frAccept" data-id="' + f.friendship_id + '">' + L("Accept", "গ্রহণ") + "</button>")).join("") + "</div>";
+    html += '<h3 style="margin:16px 4px 8px">' + L("Challenges", "চ্যালেঞ্জ") + "</h3>";
+    html += d.challenges.map(c => '<div class="card"><div class="row"><b class="grow">' + esc(c.for_me ? c.theirs.name + L(" challenged you", " তোমাকে চ্যালেঞ্জ করেছে") : L("You challenged ", "তুমি চ্যালেঞ্জ করেছ ") + c.theirs.name) + '</b><span class="tiny mute">' + esc(bn() ? c.subject_bn : c.subject) + "</span></div>" +
+      (c.done ? '<div class="stat"><div><b>' + N(c.mine.correct) + "</b><span>" + L("You", "তুমি") + "</span></div><div><b>" + N(c.theirs.correct) + "</b><span>" + esc(c.theirs.name) + "</span></div></div>"
+        : !c.mine.finished ? '<button class="btn" style="margin-top:8px" data-a="frPlay" data-id="' + c.id + '" data-mine="' + (c.for_me ? "" : c.attempt_id) + '">' + (c.mine.started ? L("Continue", "চালিয়ে যাও") : L("Play", "খেলো")) + "</button>"
+        : '<p class="small mute">' + L("Waiting for your friend to finish.", "বন্ধুর শেষ করার অপেক্ষা।") + "</p>") + "</div>").join("");
+    if (d.friends.length) html += '<div class="card"><div class="row"><select id="frWho" class="grow">' + d.friends.map(f => '<option value="' + f.user_id + '">' + esc(f.name) + "</option>").join("") + '</select><select id="frSub" class="grow">' + d.subjects.map(x => '<option value="' + x.id + '">' + esc(bn() ? x.name_bn : x.name_en) + "</option>").join("") + '</select></div><button class="btn block" style="margin-top:8px" data-a="frChallenge">' + L("Challenge: 10 questions", "চ্যালেঞ্জ: ১০টি প্রশ্ন") + "</button></div>";
+    else html += '<div class="empty">' + L("Add a friend to challenge them.", "চ্যালেঞ্জ করতে আগে বন্ধু যোগ করো।") + "</div>";
+    html += '<h3 style="margin:16px 4px 8px">' + L("Study groups", "স্টাডি গ্রুপ") + "</h3>" + d.groups.map(g => '<div class="card"><b>' + esc(g.name) + '</b><div class="tiny mute">' + L("Invite code ", "আমন্ত্রণ কোড ") + esc(g.invite_code) + " · " + N(g.members.length) + L(" members", " জন") + '</div><div class="bar" style="margin:8px 0"><i style="width:' + Math.min(100, Math.round(100 * g.week_xp / g.weekly_goal)) + '%"></i></div><div class="small">' + N(g.week_xp) + " / " + N(g.weekly_goal) + " XP " + L("this week", "এই সপ্তাহে") + '</div><div class="tiny mute">' + esc(g.members.join(", ")) + '</div><div class="row" style="margin-top:6px"><button class="btn line" data-a="grLeave" data-id="' + g.id + '">' + L("Leave", "ছেড়ে দাও") + '</button><button class="btn line" data-a="grReport" data-id="' + g.id + '">' + L("Report", "রিপোর্ট") + "</button></div></div>").join("") +
+      '<div class="card"><div class="row"><input id="grCode" class="grow" placeholder="' + L("Invite code", "আমন্ত্রণ কোড") + '" autocapitalize="characters"><button class="btn" data-a="grJoin">' + L("Join", "যোগ দাও") + '</button></div><div class="row" style="margin-top:8px"><input id="grName" class="grow" placeholder="' + L("New group name", "নতুন গ্রুপের নাম") + '"><button class="btn line" data-a="grNew">' + L("Start", "খোলো") + "</button></div></div>";
+  }
+  return {
+    title, nav: false, html,
+    after: () => {
+      if (d != null) return;
+      api("GET", "/friends").then(r => {
+        friendCache = r.status === 200 && r.data ? r.data : { error: r.status === 409 ? L("Pick your group in your profile first.", "আগে প্রোফাইলে তোমার বিভাগ বেছে নাও।") : apiErr(r) };
+        const cur = stack[stack.length - 1]; if (cur && cur.v === "friends") render();
+        setTimeout(() => { friendCache = null; }, 0);
+      });
+    }
+  };
+};
+const frDo = async (method, path, body, ok, field) => {
+  const r = await api(method, path, body);
+  if (r.status >= 200 && r.status < 300) { if (ok) toast(ok); render(); return r; }
+  toast(apiErr(r, field)); return null;
+};
+ACT.frAdd = () => { const v = ($("#fcode") || {}).value || ""; if (v.trim()) frDo("POST", "/friends", { code: v.trim() }, L("Friend request sent", "বন্ধুত্বের অনুরোধ পাঠানো হয়েছে"), "code"); };
+ACT.frAccept = d => frDo("PUT", "/friends/" + d.id, null, L("You are now friends", "তোমরা এখন বন্ধু"));
+ACT.frFindable = (d, el) => frDo("PUT", "/me/findable", { findable: !!el.checked });
+ACT.frPick = () => { window.__phonePicked = async num => { if (!num) return; const r = await api("POST", "/friend-matches", { phones: [num] }); const f = r.data && r.data.students && r.data.students[0]; toast(f ? L(f.name + " is on Prostuti. Ask for their friend code!", f.name + " প্রস্তুতিতে আছে। তার ফ্রেন্ড কোড চেয়ে নাও!") : L("Not found. They may not have agreed to be found.", "পাওয়া যায়নি। হয়তো সে খুঁজে পাওয়ার অনুমতি দেয়নি।")); }; NB.pickPhone(); };
+ACT.frChallenge = async (d, b) => { b.disabled = true; const r = await api("POST", "/challenges", { friend_id: Number($("#frWho").value), subject_id: Number($("#frSub").value) }); b.disabled = false; if (r.status === 201 && r.data && r.data.attempt) { examRun = null; useSheet(r.data); go("examrun", {}); } else toast(apiErr(r, "friend_id")); };
+ACT.frPlay = async (d, b) => { b.disabled = true; const r = d.mine ? await api("GET", "/attempts/" + d.mine) : await api("POST", "/challenges/" + d.id + "/attempt"); b.disabled = false; if (r.status === 200 && r.data && r.data.attempt) { examRun = null; useSheet(r.data); go("examrun", {}); } else toast(apiErr(r)); };
+ACT.grJoin = () => { const v = ($("#grCode") || {}).value || ""; if (v.trim()) frDo("POST", "/groups/join", { code: v.trim() }, L("You joined the group", "গ্রুপে যোগ দিয়েছ"), "code"); };
+ACT.grNew = () => { const v = ($("#grName") || {}).value || ""; if (v.trim()) frDo("POST", "/groups", { name: v.trim(), weekly_goal: 500 }, L("Group started", "গ্রুপ খোলা হয়েছে"), "name"); };
+ACT.grLeave = d => ask(L("Leave this group?", "গ্রুপ ছেড়ে দেবে?"), "", L("Leave", "ছেড়ে দাও"), () => frDo("DELETE", "/groups/" + d.id));
+ACT.grReport = d => ask(L("Report this group?", "গ্রুপটি রিপোর্ট করবে?"), L("Our team will look at it.", "আমাদের টিম দেখবে।"), L("Report", "রিপোর্ট"), () => frDo("POST", "/groups/" + d.id + "/reports", {}, L("Thank you", "ধন্যবাদ")));
 
 /* ---- weekly league: about 30 students of the same group race for XP until Friday. Only the upper part of the table
    is listed, with the student's own line, percentile and personal best; moving down is never announced. ---- */

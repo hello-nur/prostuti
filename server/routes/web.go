@@ -19,6 +19,8 @@ import (
 	"app/handlers/attempts"
 	"app/handlers/bank"
 	"app/handlers/bookmarks"
+	"app/handlers/challengeattempts"
+	"app/handlers/challenges"
 	"app/handlers/creative"
 	"app/handlers/currentaffairs"
 	"app/handlers/dashboard"
@@ -26,6 +28,10 @@ import (
 	"app/handlers/emailverifications"
 	"app/handlers/exams"
 	"app/handlers/examsittings"
+	"app/handlers/friends"
+	"app/handlers/friendsettings"
+	"app/handlers/groupmembers"
+	"app/handlers/groupreports"
 	"app/handlers/help"
 	"app/handlers/home"
 	"app/handlers/leaderboard"
@@ -41,8 +47,8 @@ import (
 	"app/handlers/phoneverifications"
 	"app/handlers/placements"
 	"app/handlers/profile"
-	"app/handlers/quests"
 	"app/handlers/progress"
+	"app/handlers/quests"
 	"app/handlers/registrations"
 	"app/handlers/reports"
 	"app/handlers/resetlinks"
@@ -54,6 +60,7 @@ import (
 	"app/handlers/sitemap"
 	"app/handlers/sociallogin"
 	"app/handlers/staffsessions"
+	"app/handlers/studygroups"
 	"app/handlers/subjects"
 	"app/handlers/submissions"
 	"app/handlers/support"
@@ -167,6 +174,17 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Post("/exams/{exam}/sitting", examsittings.Store).Name("exams.sitting.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("exam-sittings"))
 				route.Get("/leaderboard", leaderboard.Show).Name("leaderboard")
 				route.Get("/quests", quests.Index).Name("quests.index")
+				route.Get("/friends", friends.Index).Name("friends.index")
+				route.Post("/friends", friends.Store).Name("friends.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("friends"))
+				route.Put("/friends/{friend}", friends.Update).Name("friends.update")
+				route.Delete("/friends/{friend}", friends.Destroy).Name("friends.destroy")
+				route.Put("/friend-settings", friendsettings.Update).Name("friend-settings.update")
+				route.Post("/challenges", challenges.Store).Name("challenges.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("challenges"))
+				route.Post("/challenges/{challenge}/attempt", challengeattempts.Store).Name("challenges.attempt.store")
+				route.Post("/groups", studygroups.Store).Name("groups.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("groups"))
+				route.Delete("/groups/{group}", studygroups.Destroy).Name("groups.destroy")
+				route.Post("/group-members", groupmembers.Store).Name("group-members.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("group-joins"))
+				route.Post("/groups/{group}/reports", groupreports.Store).Name("groups.reports.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("group-reports"))
 				route.Get("/notices", notices.Index).Name("notices.index")
 				route.Get("/results", results.Index).Name("results.index")
 				route.Post("/results/{result}/checks", resultchecks.Store).Name("results.checks.store").Middleware(middleware.ThrottlePerMinute(30).WithBucket("result-checks"))

@@ -42,7 +42,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.3 Friends and challenges
 
-- [ ] Done
+- [x] Done
 
 **Build:** add friends by a friend code or phone contact match (with consent); challenge a friend to the same 10 questions; each answers in their own time and both see the result. Study groups of up to 20 with a shared weekly goal.
 

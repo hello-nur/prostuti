@@ -1,0 +1,161 @@
+// Package friends shows a student's friend code, friends, requests, challenges and study groups, and adds friends by code.
+package friends
+
+import (
+	"errors"
+	"net/http"
+	"strings"
+
+	"go.laravel.com/db"
+	"go.laravel.com/inertia"
+	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+
+	"app/actions"
+	"app/catalog"
+	"app/models"
+)
+
+// Data is the friends page, shared with the app's API.
+func Data(r *web.Request, user *models.User) (map[string]any, error) {
+	code, err := actions.FriendCode(r, user.ID)
+	if err != nil {
+		return nil, err
+	}
+	friends, requests, err := actions.FriendsOf(r, user.ID)
+	if err != nil {
+		return nil, err
+	}
+	challenges, err := actions.ChallengesOf(r, user.ID, 0)
+	if err != nil {
+		return nil, err
+	}
+	groups, err := actions.GroupsOf(r, user.ID)
+	if err != nil {
+		return nil, err
+	}
+	_, subjects, err := catalog.TrackSubjects(r, user.TrackSlug())
+	if err != nil {
+		return nil, err
+	}
+	type subject struct {
+		ID     int64  `json:"id"`
+		NameEn string `json:"name_en"`
+		NameBn string `json:"name_bn"`
+	}
+	list := make([]subject, len(subjects))
+	for i, s := range subjects {
+		list[i] = subject{s.ID, s.NameEn, s.NameBn}
+	}
+
+	return map[string]any{
+		"code": code, "findable": user.Student.Findable, "friends": friends, "requests": requests,
+		"challenges": challenges, "groups": groups, "subjects": list,
+	}, nil
+}
+
+func Index(r *web.Request) *web.Response {
+	data, err := Data(r, models.CurrentUser(r))
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Friends", inertia.Props(data))
+}
+
+type Form struct {
+	Code string `json:"code"`
+}
+
+func (f *Form) Rules() validation.Rules {
+	return validation.For(f, rule.Field(&f.Code, rule.Required, rule.Max(12)))
+}
+
+// Add sends a request by friend code, for the website and the app.
+func Add(r *web.Request, user *models.User) (bool, *web.Response) {
+	form, err := r.Validate[Form]()
+	if err != nil {
+		return false, web.Fail(err)
+	}
+	accepted, err := actions.AddFriend(r, user.ID, strings.ToUpper(strings.TrimSpace(form.Code)))
+	if errors.Is(err, actions.ErrNoSuchCode) || errors.Is(err, actions.ErrSelf) {
+		return false, web.Invalid("code", err.Error())
+	}
+	if err != nil {
+		return false, web.Fail(err)
+	}
+
+	return accepted, nil
+}
+
+func Store(r *web.Request) *web.Response {
+	accepted, resp := Add(r, models.CurrentUser(r))
+	if resp != nil {
+		return resp
+	}
+	if accepted {
+		inertia.Flash(r, "toast", "You are now friends.")
+	} else {
+		inertia.Flash(r, "toast", "Friend request sent.")
+	}
+
+	return web.Back()
+}
+
+// Own finds a friendship the student is part of.
+func Own(r *web.Request, user *models.User) (models.Friendship, error) {
+	f, err := model.Query[models.Friendship]().WhereRaw("user_id = ? or friend_id = ?", user.ID, user.ID).FromRoute(r, "friend")
+	if err != nil {
+		return f, err
+	}
+
+	return f, nil
+}
+
+// Accept accepts a request sent to the student.
+func Accept(r *web.Request, user *models.User) *web.Response {
+	f, err := Own(r, user)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if f.FriendID != user.ID {
+		return web.Abort(http.StatusForbidden)
+	}
+	if _, err := db.Table("friendships").WhereEq("id", f.ID).WhereNull("accepted_at").Update(r, db.Values{"accepted_at": db.Raw("now()")}); err != nil {
+		return web.Fail(err)
+	}
+
+	return nil
+}
+
+func Update(r *web.Request) *web.Response {
+	if resp := Accept(r, models.CurrentUser(r)); resp != nil {
+		return resp
+	}
+	inertia.Flash(r, "toast", "You are now friends.")
+
+	return web.Back()
+}
+
+// Remove ends a friendship or turns down a request.
+func Remove(r *web.Request, user *models.User) *web.Response {
+	f, err := Own(r, user)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := model.Delete(r, &f); err != nil {
+		return web.Fail(err)
+	}
+
+	return nil
+}
+
+func Destroy(r *web.Request) *web.Response {
+	if resp := Remove(r, models.CurrentUser(r)); resp != nil {
+		return resp
+	}
+
+	return web.Back()
+}

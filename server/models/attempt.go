@@ -21,6 +21,8 @@ const (
 	Daily AttemptMode = "daily"
 	// Placement is the short timed test after sign-up that sets a student's first chapter levels.
 	Placement AttemptMode = "placement"
+	// Challenge is one friend's side of a ten-question challenge; it finishes when the last question is answered.
+	ChallengeMode AttemptMode = "challenge"
 )
 
 const (

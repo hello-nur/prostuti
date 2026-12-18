@@ -9,6 +9,7 @@ import (
 	"app/handlers/adminbadges"
 	"app/handlers/adminbookmarks"
 	"app/handlers/adminchapters"
+	"app/handlers/admincommunity"
 	"app/handlers/admincoverage"
 	"app/handlers/admincurrentaffairs"
 	"app/handlers/adminexams"
@@ -20,8 +21,8 @@ import (
 	"app/handlers/adminmocktemplates"
 	"app/handlers/adminnotices"
 	"app/handlers/adminpublicpages"
-	"app/handlers/adminquests"
 	"app/handlers/adminquestions"
+	"app/handlers/adminquests"
 	"app/handlers/adminreports"
 	"app/handlers/adminresults"
 	"app/handlers/adminroles"
@@ -29,6 +30,7 @@ import (
 	"app/handlers/adminsettings"
 	"app/handlers/adminstaff"
 	"app/handlers/adminstudents"
+	"app/handlers/adminstudygroups"
 	"app/handlers/adminstudysettings"
 	"app/handlers/adminsubjects"
 	"app/handlers/adminsuccess"
@@ -187,6 +189,11 @@ func Admin(route *routing.Router) {
 	students.Get("/students", adminstudents.Index).Name("students.index")
 	students.Put("/students/{user}", adminstudents.Update).Name("students.update")
 	students.Post("/users/{user}/streak", userstreaks.Store).Name("users.streak.store")
+
+	community := route.Middleware(gate.Can(permissions.StudentsEdit))
+	community.Get("/study-groups", adminstudygroups.Index).Name("study-groups.index")
+	community.Delete("/study-groups/{study_group}", adminstudygroups.Destroy).Name("study-groups.destroy")
+	community.Put("/community", admincommunity.Update).Name("community.update")
 
 	staff := route.Middleware(gate.Can(permissions.StaffManage))
 	staff.Get("/staff", adminstaff.Index).Name("staff.index")

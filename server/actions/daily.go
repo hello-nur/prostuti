@@ -327,13 +327,16 @@ func afterAnswer(ctx context.Context, attempt *models.Attempt, answer *models.At
 	if _, err := CheckQuests(ctx, attempt.UserID); err != nil {
 		return err
 	}
-	if attempt.Mode != models.Daily {
+	if attempt.Mode != models.Daily && attempt.Mode != models.ChallengeMode {
 		return nil
 	}
 
 	left, err := model.Query[models.AttemptAnswer]().WhereEq("attempt_id", attempt.ID).WhereNull("option_id").Count(ctx)
 	if err != nil || left > 0 {
 		return err
+	}
+	if attempt.Mode == models.ChallengeMode {
+		return Submit(ctx, attempt)
 	}
 
 	return finishDose(ctx, attempt)

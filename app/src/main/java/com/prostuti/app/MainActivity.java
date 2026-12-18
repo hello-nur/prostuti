@@ -54,7 +54,7 @@ public class MainActivity extends Activity {
     private static final String SERVER = BuildConfig.SERVER_URL.replaceAll("/+$", "");
     private static final String SERVER_API = SERVER.startsWith("https://") ? SERVER + "/api/v1/" : "";
 
-    private static final int REQ_SAVE = 41, REQ_OPEN = 42;
+    private static final int REQ_SAVE = 41, REQ_OPEN = 42, REQ_PHONE = 43;
     private WebView web;
     private WebView printView;          // kept alive while Android prints it
     private String pendingSave;         // backup text waiting for the user to pick a file
@@ -233,6 +233,19 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         final Uri uri = (resultCode == RESULT_OK && data != null) ? data.getData() : null;
+        if (requestCode == REQ_PHONE) {
+            // The picker grants access to the one contact the student chose; the app never reads the whole address book.
+            String number = null;
+            if (uri != null) {
+                try (android.database.Cursor c = getContentResolver().query(uri,
+                        new String[]{android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER}, null, null, null)) {
+                    if (c != null && c.moveToFirst()) number = c.getString(0);
+                } catch (Exception ignored) {
+                }
+            }
+            js("window.__phonePicked && window.__phonePicked(" + (number == null ? "null" : JSONObject.quote(number)) + ")");
+            return;
+        }
         if (requestCode == REQ_SAVE) {
             final String text = pendingSave;
             pendingSave = null;
@@ -350,6 +363,18 @@ public class MainActivity extends Activity {
         }
 
         @SuppressWarnings("deprecation")
+        @JavascriptInterface
+        public void pickPhone() {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_PICK, android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI);
+                try {
+                    startActivityForResult(i, REQ_PHONE);
+                } catch (ActivityNotFoundException e) {
+                    js("window.__phonePicked && window.__phonePicked(null)");
+                }
+            });
+        }
+
         @JavascriptInterface
         public void openFile() {
             runOnUiThread(() -> {

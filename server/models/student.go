@@ -13,6 +13,8 @@ type Student struct {
 	Institution   *string   `json:"institution"`
 	District      *string   `json:"district"`
 	GuardianPhone *string   `json:"guardian_phone"`
+	FriendCode    *string   `json:"friend_code"`
+	Findable      bool      `json:"findable" db:",default"`
 	CreatedAt     time.Time `json:"created_at"`
 	UpdatedAt     time.Time `json:"updated_at"`
 
