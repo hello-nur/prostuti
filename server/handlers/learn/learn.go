@@ -72,6 +72,8 @@ type trackPage struct {
 	Track    models.Track
 	Subjects []subjectRow
 	Routine  bool
+	// Sponsors are credited at the foot of the page, never on Class 1–5 pages.
+	Sponsors []models.Sponsor
 }
 
 type subjectRow struct {
@@ -145,6 +147,10 @@ func Track(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	sponsors, err := actions.SponsorsFor(r, level.Slug, track.Slug)
+	if err != nil {
+		return web.Fail(err)
+	}
 	head.Merge(r, head.Head{
 		Title: track.NameEn + " MCQ by subject", TitleTemplate: titles,
 		Description: fmt.Sprintf("%s: chapter-wise MCQs for every subject, with answers and explanations. %s।", track.NameEn, track.NameBn),
@@ -152,7 +158,7 @@ func Track(r *web.Request) *web.Response {
 
 	return web.View("learn.track", trackPage{
 		page:  page{SignedIn: signedIn(r), Crumbs: []crumb{{"Learn", "/learn"}, {level.NameEn, "/learn/" + level.Slug}}},
-		Level: level, Track: track, Subjects: subjects, Routine: cfg.Public.Routines.On,
+		Level: level, Track: track, Subjects: subjects, Routine: cfg.Public.Routines.On, Sponsors: sponsors,
 	})
 }
 

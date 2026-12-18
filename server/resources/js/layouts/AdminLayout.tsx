@@ -37,6 +37,7 @@ export default function AdminLayout({ title, children }: { title: string; childr
         { href: '/admin/current-affairs', label: 'Current affairs', icon: 'megaphone', show: has('syllabus.edit') },
         { href: '/admin/coverage', label: 'Coverage', icon: 'chart', show: has('questions.view') },
         { href: '/admin/success', label: 'Success measures', icon: 'chart', show: has('analytics.view') },
+        { href: '/admin/costs', label: 'Costs and sponsors', icon: 'chart', show: has('analytics.view') },
         { href: '/admin/exams', label: 'Exams', icon: 'calendar', show: has('exams.manage') },
         { href: '/admin/routines', label: 'Exam routines', icon: 'calendar', show: has('exams.manage') },
         { href: '/admin/results', label: 'Results', icon: 'award', show: has('results.manage') },

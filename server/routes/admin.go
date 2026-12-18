@@ -15,6 +15,7 @@ import (
 	"app/handlers/admincirculars"
 	"app/handlers/adminclasses"
 	"app/handlers/admincommunity"
+	"app/handlers/admincosts"
 	"app/handlers/admincoverage"
 	"app/handlers/admincqanswers"
 	"app/handlers/admincqmarking"
@@ -38,6 +39,7 @@ import (
 	"app/handlers/adminroutines"
 	"app/handlers/adminschools"
 	"app/handlers/adminsettings"
+	"app/handlers/adminsponsors"
 	"app/handlers/adminstaff"
 	"app/handlers/adminstudents"
 	"app/handlers/adminstudygroups"
@@ -278,10 +280,17 @@ func Admin(route *routing.Router) {
 
 	analytics := route.Middleware(gate.Can(permissions.AnalyticsView))
 	analytics.Get("/success", adminsuccess.Index).Name("success.index")
+	analytics.Get("/costs", admincosts.Index).Name("costs.index")
 	analytics.Post("/metric-runs", adminmetricruns.Store).Name("metric-runs.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("metric-runs"))
 
 	settings := route.Middleware(gate.Can(permissions.SettingsEdit))
 	settings.Put("/success", adminsuccess.Update).Name("success.update")
+	settings.Put("/costs", admincosts.Update).Name("costs.update")
+	settings.Resource("sponsors", routing.Resource{
+		Store:   adminsponsors.Store,
+		Update:  adminsponsors.Update,
+		Destroy: adminsponsors.Destroy,
+	})
 	settings.Resource("experiments", routing.Resource{
 		Store:   adminexperiments.Store,
 		Update:  adminexperiments.Update,

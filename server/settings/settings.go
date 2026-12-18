@@ -48,6 +48,9 @@ type Settings struct {
 	AIMonthlyTokens  int      `json:"ai_monthly_tokens"`
 	// AITakaPerMillion is what a million AI tokens cost in taka, for the success dashboard's cost estimate.
 	AITakaPerMillion float64 `json:"ai_taka_per_million"`
+	// SMSTaka is what one SMS part costs; ServerTakaPerMonth is the owner's monthly server bill, spread over the days.
+	SMSTaka            float64 `json:"sms_taka"`
+	ServerTakaPerMonth float64 `json:"server_taka_per_month"`
 
 	StaffTwoFactor bool `json:"staff_two_factor"`
 	// StaffSessionMinutes signs staff out after this many minutes without a request; 0 keeps them signed in like students.
@@ -343,6 +346,7 @@ func Defaults() Settings {
 		CoverageTarget:       30,
 		QualitySamplePercent: 5,
 		AITakaPerMillion:     60,
+		SMSTaka:              0.35,
 		DeleteAfterDays:      7,
 		Study:                DefaultStudy(),
 		Public:               DefaultPublic(),

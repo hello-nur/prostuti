@@ -144,7 +144,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.13 Cost dashboard and sponsors
 
-- [ ] Done
+- [x] Done
 
 **Build:** the admin dashboard shows daily cost by line: AI calls per feature (tokens × price set in settings), SMS sent (count × price), and a monthly server cost entered by the owner; cost per weekly active student. Sponsor credit: a track page can show "Supported by <sponsor>" (logo and link), never inside practice screens and never on Class 1–5 pages.
 

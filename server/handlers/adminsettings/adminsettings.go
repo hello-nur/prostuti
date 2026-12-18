@@ -109,7 +109,7 @@ func Update(r *web.Request) *web.Response {
 	next.Community, next.Leagues, next.Notifications = old.Community, old.Leagues, old.Notifications
 	next.CQMarking, next.SnapPerDay, next.IELTSPerDay = old.CQMarking, old.SnapPerDay, old.IELTSPerDay
 	next.MediaURL = strings.TrimRight(strings.TrimSpace(next.MediaURL), "/")
-	next.AITakaPerMillion = old.AITakaPerMillion
+	next.AITakaPerMillion, next.SMSTaka, next.ServerTakaPerMonth = old.AITakaPerMillion, old.SMSTaka, old.ServerTakaPerMonth
 	next.AlertContact = strings.TrimSpace(next.AlertContact)
 	if len(next.Curricula) == 0 {
 		next.Curricula = settings.Defaults().Curricula

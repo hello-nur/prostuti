@@ -35,7 +35,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	reply, err := smsgateway.Send(r, cfg, phone, "Prostuti test message: your SMS gateway works.")
+	reply, err := smsgateway.Send(r, cfg, smsgateway.PurposeTest, phone, "Prostuti test message: your SMS gateway works.")
 	if err != nil {
 		return web.Invalid("phone", err.Error())
 	}
