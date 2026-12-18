@@ -243,7 +243,7 @@ function Countdown({ papers }: { papers: RoutinePaper[] }) {
                     <b className="text-xl">{days}</b>
                     <span className="text-[10px]">days</span>
                 </span>
-                <span className="min-w-0 flex-1">
+                <span className="min-w-48 flex-1">
                     <span className="block text-xs text-mute">Next paper · পরবর্তী পরীক্ষা</span>
                     <span className="block font-semibold">
                         {next.paper_name_en} · {next.paper_name_bn}
@@ -253,7 +253,11 @@ function Countdown({ papers }: { papers: RoutinePaper[] }) {
                     </span>
                 </span>
                 {papers.length > 1 && (
-                    <button className="btn-soft shrink-0" aria-expanded={open} onClick={() => setOpen(!open)}>
+                    <button
+                        className="btn-soft w-full shrink-0 sm:w-auto"
+                        aria-expanded={open}
+                        onClick={() => setOpen(!open)}
+                    >
                         Full routine · পূর্ণ রুটিন
                     </button>
                 )}

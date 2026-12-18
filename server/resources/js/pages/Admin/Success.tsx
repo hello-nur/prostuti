@@ -37,7 +37,7 @@ export default function Success({
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b border-line text-left">
-                                <th className="p-3 font-medium">Measure · মাপকাঠি</th>
+                                <th className="min-w-56 p-3 font-medium">Measure · মাপকাঠি</th>
                                 {weeks.map((w) => (
                                     <th key={w.to} className="p-3 text-right font-medium whitespace-nowrap">
                                         {weekLabel(w)}
