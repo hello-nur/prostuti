@@ -48,7 +48,7 @@ Read `README.md` and the earlier phase files first.
 
 ### 3.6 Ask a teacher and video explainers
 
-- [ ] Done
+- [x] Done
 
 **Build:** a moderated question board per subject where approved teachers answer students' questions; answers can be turned into concept cards. Each topic can link a short video explainer (YouTube link or uploaded), shown under the concept card.
 

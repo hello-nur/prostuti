@@ -52,4 +52,5 @@ var All = []db.Migration{
 	{Name: "2026_12_22_000002_create_ielts_speakings_tables", Run: createIELTSSpeakingsTables},
 	{Name: "2026_12_22_000003_add_adaptive_difficulty", Run: addAdaptiveDifficulty},
 	{Name: "2026_12_22_000004_create_guardian_links", Run: createGuardianLinks},
+	{Name: "2026_12_22_000005_create_board_and_videos", Run: createBoardAndVideos},
 }

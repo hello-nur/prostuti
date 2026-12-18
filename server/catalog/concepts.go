@@ -18,8 +18,13 @@ func Cards(ctx context.Context, topicIDs []int64) ([]models.ConceptCard, error) 
 	if err != nil {
 		return nil, err
 	}
+	videos, err := TopicVideos(ctx, topicIDs)
+	if err != nil {
+		return nil, err
+	}
 	for i := range cards {
 		cards[i].Image = ImageURL(ctx, cards[i].ImagePath)
+		cards[i].Video = videos[cards[i].TopicID]
 	}
 
 	return cards, nil

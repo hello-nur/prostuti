@@ -49,6 +49,12 @@ export default function AdminLayout({ title, children }: { title: string; childr
         { href: '/admin/results', label: 'Results', icon: 'award', show: has('results.manage') },
         { href: '/admin/notices', label: 'Notices', icon: 'megaphone', show: has('notices.manage') },
         { href: '/admin/tickets', label: 'Problem reports', icon: 'chat', show: has('support.handle') },
+        {
+            href: '/admin/board',
+            label: 'Ask a teacher',
+            icon: 'chat',
+            show: has('support.handle') || has('classes.teach'),
+        },
         { href: '/admin/help-articles', label: 'Help articles', icon: 'book', show: has('help.manage') },
         { href: '/admin/quests', label: 'Quests and badges', icon: 'award', show: has('quests.manage') },
         { href: '/admin/users', label: 'Users', icon: 'user', show: has('students.view') || has('staff.manage') },

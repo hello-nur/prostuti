@@ -19,6 +19,7 @@ import (
 	"app/handlers/attemptexits"
 	"app/handlers/attempts"
 	"app/handlers/bank"
+	"app/handlers/board"
 	"app/handlers/bookmarks"
 	"app/handlers/challengeattempts"
 	"app/handlers/challenges"
@@ -219,6 +220,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/ielts/speaking/{speaking}/answers/{answer}/audio", ieltsspeakings.Audio).Name("ielts.speaking.audio")
 				route.Post("/ielts/speaking/{speaking}/submission", ieltsspeakings.StoreSubmission).Name("ielts.speaking.submission").Middleware(middleware.ThrottlePerMinute(5).WithBucket("ielts-speakings"))
 				route.Put("/ielts/speaking/{speaking}/keep", ieltsspeakings.Keep).Name("ielts.speaking.keep")
+				route.Get("/ask", board.Index).Name("ask.index")
+				route.Post("/ask", board.Store).Name("ask.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("ask"))
+				route.Get("/ask/{question}", board.Show).Name("ask.show")
 				route.Get("/bookmarks", bookmarks.Index).Name("bookmarks.index")
 				route.Put("/bookmarks/{bookmark}", bookmarks.Update).Name("bookmarks.update")
 				route.Get("/progress", progress.Show).Name("progress.show")

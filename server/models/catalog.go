@@ -83,9 +83,15 @@ type Topic struct {
 	ChapterID int64  `json:"chapter_id"`
 	Name      string `json:"name"`
 	// Month marks a current affairs topic with the first day of the month it covers.
-	Month     *time.Time `json:"month"`
-	CreatedAt time.Time  `json:"created_at"`
-	UpdatedAt time.Time  `json:"updated_at"`
+	Month *time.Time `json:"month"`
+	// VideoURL is the topic's YouTube explainer; VideoPath an uploaded explainer on the public disk.
+	VideoURL  *string   `json:"video_url"`
+	VideoPath *string   `json:"-"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+
+	// Video is the explainer to show, filled in by catalog.TopicVideo.
+	Video *Video `json:"video" db:"-"`
 
 	Card *ConceptCard `json:"card,omitzero" model:"has_one"`
 
@@ -107,4 +113,16 @@ type ConceptCard struct {
 
 	// Image is the picture's public address, filled in by catalog.CardImages.
 	Image *string `json:"image" db:"-"`
+	// Video is the topic's explainer, shown under the card, filled in by catalog.Cards.
+	Video *Video `json:"video" db:"-"`
+}
+
+// Video is a topic's short explainer: a YouTube video, embedded without tracking cookies, or an uploaded file.
+type Video struct {
+	// Kind is youtube or file.
+	Kind string `json:"kind"`
+	// URL is the page to watch it on (YouTube) or the file's public address.
+	URL string `json:"url"`
+	// Embed is the address to put in a frame, for YouTube.
+	Embed string `json:"embed,omitempty"`
 }

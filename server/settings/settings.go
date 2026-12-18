@@ -113,6 +113,9 @@ type Settings struct {
 	// Parents sets the weekly summary parents get about a linked child.
 	Parents Parents `json:"parents"`
 
+	// Board sets the Ask a teacher board and topic video uploads.
+	Board Board `json:"board"`
+
 	// Adaptive holds the thresholds of the nightly question statistics and adaptive Daily Dose picking.
 	Adaptive Adaptive `json:"adaptive"`
 
@@ -137,6 +140,18 @@ func DefaultParents() Parents {
 		SMSEn: "Prostuti: {name} this week: {streak}-day streak, {mastered} chapters mastered, {mocks} mock tests, {answers} questions. {link}",
 		SMSBn: "প্রস্তুতি: এ সপ্তাহে {name}: {streak} দিনের ধারা, {mastered}টি অধ্যায় আয়ত্ত, {mocks}টি মডেল টেস্ট, {answers}টি প্রশ্ন। {link}",
 	}
+}
+
+// Board sets how often students may ask on the Ask a teacher board, and how large an uploaded topic video may be.
+type Board struct {
+	// QuestionsPerDay is how many questions a student may ask in 24 hours; 0 closes the board to new questions.
+	QuestionsPerDay int `json:"questions_per_day"`
+	// VideoMB is the largest topic video, in megabytes, content managers may upload; longer explainers go on YouTube.
+	VideoMB int `json:"video_mb"`
+}
+
+func DefaultBoard() Board {
+	return Board{QuestionsPerDay: 3, VideoMB: 40}
 }
 
 // Adaptive sets the nightly question statistics and how far above a student's ability the Daily Dose aims.
@@ -411,6 +426,7 @@ func Defaults() Settings {
 		IELTSPerDay:          2,
 		Adaptive:             DefaultAdaptive(),
 		Parents:              DefaultParents(),
+		Board:                DefaultBoard(),
 		SpeakingPerDay:       1,
 		SpeakingSeconds:      150,
 		TranscribeModel:      "whisper-large-v3-turbo",

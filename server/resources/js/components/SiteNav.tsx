@@ -18,6 +18,7 @@ const groups: Group[] = [
         items: [
             { href: '/bank', label: 'Board questions', hint: 'Past SSC, HSC and admission MCQs', icon: 'book' },
             { href: '/creative', label: 'Creative questions', hint: 'CQ with model answers', icon: 'pen' },
+            { href: '/ask', label: 'Ask a teacher', hint: 'Teachers answer your questions', icon: 'chat' },
         ],
     },
     {

@@ -122,6 +122,15 @@ export interface Topic {
     chapter_id: number;
     name: string;
     questions_count?: number;
+    video_url?: string | null;
+    video?: Video | null;
+}
+
+/** A topic's short video explainer: YouTube, played without tracking cookies, or an uploaded file. */
+export interface Video {
+    kind: 'youtube' | 'file';
+    url: string;
+    embed?: string;
 }
 
 export interface Attempt {
@@ -371,6 +380,7 @@ export interface ConceptCard {
     body_bn: string;
     formula: string | null;
     image: string | null;
+    video?: Video | null;
     updated_at?: string;
 }
 

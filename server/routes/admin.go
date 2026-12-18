@@ -9,6 +9,7 @@ import (
 	"app/handlers/adminapp"
 	"app/handlers/adminassignments"
 	"app/handlers/adminbadges"
+	"app/handlers/adminboard"
 	"app/handlers/adminbookmarks"
 	"app/handlers/admincampaigns"
 	"app/handlers/adminchapters"
@@ -79,6 +80,7 @@ import (
 	"app/handlers/staffpasswords"
 	"app/handlers/successexports"
 	"app/handlers/ticketreplies"
+	"app/handlers/topicvideos"
 	"app/handlers/trackplacements"
 	"app/handlers/trackswitches"
 	"app/handlers/userblocks"
@@ -163,6 +165,8 @@ func Admin(route *routing.Router) {
 	syllabus.Delete("/topics/{topic}", admintopics.Destroy).Name("topics.destroy")
 	syllabus.Post("/topics/{topic}/card", conceptcards.Store).Name("topics.card.store")
 	syllabus.Delete("/topics/{topic}/card", conceptcards.Destroy).Name("topics.card.destroy")
+	syllabus.Post("/topics/{topic}/video", topicvideos.Store).Name("topics.video.store")
+	syllabus.Delete("/topics/{topic}/video", topicvideos.Destroy).Name("topics.video.destroy")
 	syllabus.Resource("mock-templates", routing.Resource{
 		Index:   adminmocktemplates.Index,
 		Store:   adminmocktemplates.Store,
@@ -333,6 +337,13 @@ func Admin(route *routing.Router) {
 		Update: admintickets.Update,
 	})
 	tickets.Post("/tickets/{ticket}/replies", ticketreplies.Store).Name("tickets.replies.store")
+
+	route.Middleware(gate.Can(permissions.SupportHandle, permissions.ClassesTeach)).Get("/board", adminboard.Index).Name("board.index")
+	tickets.Put("/board/{question}", adminboard.Update).Name("board.update")
+	tickets.Put("/board-answers/{answer}", adminboard.Hide).Name("board.answers.update")
+	tickets.Put("/board-settings", adminboard.Settings).Name("board.settings.update")
+	teach.Post("/board/{question}/answers", adminboard.Answer).Name("board.answers.store")
+	syllabus.Post("/board-answers/{answer}/card", adminboard.Card).Name("board.answers.card")
 
 	fun := route.Middleware(gate.Can(permissions.QuestsManage))
 	fun.Resource("quests", routing.Resource{

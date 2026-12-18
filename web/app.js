@@ -351,7 +351,7 @@ function openDrawer() {
     it("💬", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") + "<hr>" +
     (serverUrl() ? (S.acct
       ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") + it("🎯", L("Quests & badges", "কোয়েস্ট ও ব্যাজ"), "go", "quests") + it("🤝", L("Friends & groups", "বন্ধু ও গ্রুপ"), "go", "friends") + it("🏫", L("School battle", "স্কুল প্রতিযোগিতা"), "go", "schools") + it("📝", L("Write & get marked", "লিখে মূল্যায়ন"), "go", "cqbank") + it("📷", L("Snap a question", "প্রশ্নের ছবি তোলো"), "go", "snap") + it("🧑‍🏫", L("My classes", "আমার ক্লাস"), "go", "classes") +
-        it("✉️", L("Inbox", "ইনবক্স") + (S.acct.inbox ? " (" + N(S.acct.inbox) + ")" : ""), "go", "inbox") + it("🔔", L("Notices", "নোটিশ") + (S.acct.unread ? " (" + N(S.acct.unread) + ")" : ""), "go", "notices") + it("📄", L("Circulars", "বিজ্ঞপ্তি"), "go", "circulars") + it("🧩", L("More question types", "আরও ধরনের প্রশ্ন"), "go", "types") + it("✍️", L("IELTS Writing", "আইইএলটিএস রাইটিং"), "openWebPath", "/ielts/writing") + it("🎙", L("IELTS Speaking", "আইইএলটিএস স্পিকিং"), "openWebPath", "/ielts/speaking") + it("👪", L("For parents", "অভিভাবকদের জন্য"), "openWebPath", "/parent") + it("👤", L("Account & sync", "অ্যাকাউন্ট ও সিঙ্ক"), "toAccount")
+        it("✉️", L("Inbox", "ইনবক্স") + (S.acct.inbox ? " (" + N(S.acct.inbox) + ")" : ""), "go", "inbox") + it("🔔", L("Notices", "নোটিশ") + (S.acct.unread ? " (" + N(S.acct.unread) + ")" : ""), "go", "notices") + it("📄", L("Circulars", "বিজ্ঞপ্তি"), "go", "circulars") + it("🧩", L("More question types", "আরও ধরনের প্রশ্ন"), "go", "types") + it("✍️", L("IELTS Writing", "আইইএলটিএস রাইটিং"), "openWebPath", "/ielts/writing") + it("🎙", L("IELTS Speaking", "আইইএলটিএস স্পিকিং"), "openWebPath", "/ielts/speaking") + it("🙋", L("Ask a teacher", "শিক্ষককে প্রশ্ন"), "openWebPath", "/ask") + it("👪", L("For parents", "অভিভাবকদের জন্য"), "openWebPath", "/parent") + it("👤", L("Account & sync", "অ্যাকাউন্ট ও সিঙ্ক"), "toAccount")
       : it("👤", L("Sign in & sync", "সাইন ইন ও সিঙ্ক"), "toAccount")) + "<hr>" : "") +
     it("🎯", L("Change exam / class", "পরীক্ষা বা শ্রেণি বদলাও"), "editProfile") +
     it("অ/A", bn() ? "Switch to English" : "বাংলায় দেখো", "langFlip") +
@@ -625,11 +625,14 @@ const chCards = (s, c) => ((PACKS[s] && PACKS[s].cards) || []).filter(k => k[0] 
 // The chapter's one-page formula and summary sheet, a PDF the phone opens or saves.
 const chSheet = (s, c) => { const x = ((PACKS[s] && PACKS[s].sheets) || []).find(k => k[0] === c); return x ? x[1] : ""; };
 ACT.chSheet = d => openLink(chSheet(d.s, Number(d.c)));
+// A topic's video explainer opens outside the app (YouTube or the browser), so it streams only when asked.
+ACT.cardVideo = d => openLink(d.u);
 function cardsHtml(list) {
   return list.map(k => '<div class="card" style="margin:0 0 10px;border-color:var(--pri)"><div class="small mute">📖 ' + L("Concept card", "ধারণা কার্ড") + '</div><b>' + esc(k[1]) + "</b>" +
     '<p style="margin:6px 0 0">' + mathHtml(bn() ? k[3] : k[2]) + "</p>" +
     '<p class="small mute" style="margin:6px 0 0">' + mathHtml(bn() ? k[2] : k[3]) + "</p>" +
-    (k[4] ? '<p class="formula" style="margin:8px 0 0;text-align:center;font-weight:600">' + mathHtml(k[4].indexOf("$") < 0 ? "$$" + k[4] + "$$" : k[4]) + "</p>" : "") + "</div>").join("");
+    (k[4] ? '<p class="formula" style="margin:8px 0 0;text-align:center;font-weight:600">' + mathHtml(k[4].indexOf("$") < 0 ? "$$" + k[4] + "$$" : k[4]) + "</p>" : "") +
+    (k[5] ? '<button class="chip" style="margin-top:8px" data-a="cardVideo" data-u="' + esc(k[5]) + '">▶ ' + L("Watch the video explainer", "ভিডিও ব্যাখ্যা দেখো") + "</button>" : "") + "</div>").join("");
 }
 ACT.chCards = d => {
   const s = d.s, c = Number(d.c);
@@ -1952,7 +1955,7 @@ async function syncPacks(force) {
       ch: (r.data.chapters || []).map(c => [c.number, c.name]),
       q: (r.data.questions || []).filter(x => !x.type || x.type === "mcq").map(x => [x.id, x.chapter - 1, x.q, x.options, x.answer, x.explanation || ""]),
       x: (r.data.questions || []).filter(x => XTYPES.indexOf(x.type) >= 0).map(x => ({ sv: x.id, c: x.chapter - 1, t: x.type, q: x.q, o: x.options || [], a: x.answer, e: x.explanation || "", ids: x.option_ids || [], img: x.images || [], au: x.audio || "", pairs: x.pairs || [] })),
-      cards: (r.data.cards || []).map(k => [k.chapter - 1, k.topic, k.body_en, k.body_bn, k.formula || ""]),
+      cards: (r.data.cards || []).map(k => [k.chapter - 1, k.topic, k.body_en, k.body_bn, k.formula || "", (k.video && k.video.url) || ""]),
       sheets: (r.data.chapters || []).filter(c => c.sheet).map(c => [c.number - 1, c.sheet])
     };
     changed = true;
