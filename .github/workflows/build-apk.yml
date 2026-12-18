@@ -5,6 +5,8 @@ on:
     branches: [ main, master ]
     paths-ignore:
       - 'server/**'
+      - 'docs/**'
+      - 'CLAUDE.md'
       - '.github/workflows/server-*.yml'
   workflow_dispatch:
 
