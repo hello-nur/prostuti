@@ -113,7 +113,7 @@ Read `README.md` in this folder first: its rules and definition of done apply to
 
 ### 0.7 Mock templates (BCS 50th weights first)
 
-- [ ] Done
+- [x] Done
 
 **Why:** students trust a mock that matches the real paper. The 50th BCS preliminary is 200 marks: Bangla 30, English 30, Bangladesh affairs 25, International affairs 25, Geography and disaster management 10, General science 15, Computer and ICT 15, Mathematical reasoning 20, Mental ability 15, Ethics and good governance 15; 2 hours; −0.5 per wrong answer.
 

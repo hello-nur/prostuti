@@ -956,28 +956,51 @@ VIEWS.mocksetup = function (p) {
     ["🏛 " + L("BCS preliminary", "বিসিএস প্রিলিমিনারি"), L("200 questions · 2 hours · −0.5", "২০০ প্রশ্ন · ২ ঘণ্টা · −০.৫"), 200, 120, 0.5],
     ["🏦 " + L("Job exam (bank / govt)", "চাকরির পরীক্ষা (ব্যাংক / সরকারি)"), L("100 questions · 1 hour · −0.25", "১০০ প্রশ্ন · ১ ঘণ্টা · −০.২৫"), 100, 60, 0.25],
     ["📝 " + L("Practice set", "অনুশীলন সেট"), L("50 questions · 30 min · no negative", "৫০ প্রশ্ন · ৩০ মিনিট · নেগেটিভ নেই"), 50, 30, 0]);
+  const tpls = myTemplates();
+  const tplOn = m.tpl ? tpls.find(t => t.id === m.tpl) : null;
+  if (m.tpl && !tplOn) m.tpl = null;
   const avail = pool(q => m.subs.indexOf(q.s) >= 0).length;
   const srcs = [["auto", "✨ " + L("Saved + AI fills the rest", "সংরক্ষিত + বাকিটা AI")], ["bank", L("Saved only (offline)", "শুধু সংরক্ষিত (অফলাইন)")], ["ai", L("All new from AI", "সব নতুন AI প্রশ্ন")]];
   const note = m.src === "bank" ? L("Uses built-in and your saved AI questions — " + avail + " available for these subjects. Works offline.", "বিল্ট-ইন ও সংরক্ষিত AI প্রশ্ন — এই বিষয়গুলোতে " + N(avail) + "টি আছে। অফলাইনে চলে।")
     : m.src === "ai" ? L("AI writes a brand-new paper in batches of 10 (about 10–40 seconds). Needs internet.", "AI ১০টি করে নতুন প্রশ্নপত্র তৈরি করবে (প্রায় ১০–৪০ সেকেন্ড)। ইন্টারনেট লাগবে।")
     : L("Uses your " + avail + " saved questions first; AI writes any extra needed.", "আগে তোমার " + N(avail) + "টি সংরক্ষিত প্রশ্ন, বাকি প্রশ্ন AI তৈরি করবে।");
+  const timeText = x => (x >= 60 && x % 30 === 0 ? N(x / 60) + " " + L("hr", "ঘণ্টা") : N(x) + " " + L("min", "মিনিট"));
+  const qOpts = QN_OPTS.indexOf(m.n) < 0 ? QN_OPTS.concat(m.n).sort((a, b) => a - b) : QN_OPTS;
+  const tOpts = MIN_OPTS.indexOf(m.min) < 0 ? MIN_OPTS.concat(m.min).sort((a, b) => a - b) : MIN_OPTS;
   const html =
-    '<div class="sec" style="margin-top:4px">' + L("Format", "ফরম্যাট") + '</div><div class="list">' + presets.map(x => '<button class="li" data-a="mockPreset" data-n="' + x[2] + '" data-m="' + x[3] + '" data-g="' + x[4] + '"><span class="t"><b>' + x[0] + "</b><span>" + x[1] + "</span></span>" + (m.n === x[2] && m.min === x[3] && m.neg === x[4] ? '<span class="pill">✓</span>' : "") + "</button>").join("") + "</div>" +
+    (tpls.length ? '<div class="sec" style="margin-top:4px">' + L("Real exam papers", "আসল পরীক্ষার মতো") + '</div><div class="list">' + tpls.map(t => '<button class="li" data-a="mockTpl" data-i="' + t.id + '"><span class="t"><b>🏛 ' + esc(bn() ? t.name_bn : t.name_en) + "</b><span>" + N(t.total) + " " + L("questions", "প্রশ্ন") + " · " + timeText(t.duration_minutes) + " · " + (t.negative_mark ? "−" + N(t.negative_mark) : L("no negative", "নেগেটিভ নেই")) + "</span></span>" + (m.tpl === t.id ? '<span class="pill">✓</span>' : "") + "</button>").join("") + "</div>" +
+      (tplOn ? '<p class="tiny mute" style="margin:6px 2px 0">' + L("Questions per subject: ", "বিষয়ভিত্তিক প্রশ্ন: ") + tplOn.parts.map(x => esc(sn(x.subject)) + " " + N(x.count)).join(", ") + "</p>" : "") : "") +
+    '<div class="sec" style="margin-top:4px">' + L("Format", "ফরম্যাট") + '</div><div class="list">' + presets.map(x => '<button class="li" data-a="mockPreset" data-n="' + x[2] + '" data-m="' + x[3] + '" data-g="' + x[4] + '"><span class="t"><b>' + x[0] + "</b><span>" + x[1] + "</span></span>" + (!m.tpl && m.n === x[2] && m.min === x[3] && m.neg === x[4] ? '<span class="pill">✓</span>' : "") + "</button>").join("") + "</div>" +
     '<div class="sec">' + L("Subjects", "বিষয়") + '</div><div class="chips">' + mySubs().map(id => '<button class="chip ' + (m.subs.indexOf(id) >= 0 ? "on" : "") + '" data-a="mockSub2" data-s="' + id + '">' + esc(sn(id)) + "</button>").join("") + "</div>" +
-    '<div class="grid2" style="margin-top:6px"><div><label class="f" for="mN">' + L("Questions", "প্রশ্ন") + '</label><select class="in" id="mN">' + QN_OPTS.map(x => "<option " + (x === m.n ? "selected" : "") + ' value="' + x + '">' + N(x) + "</option>").join("") + "</select></div>" +
-    '<div><label class="f" for="mT">' + L("Time", "সময়") + '</label><select class="in" id="mT">' + MIN_OPTS.map(x => "<option " + (x === m.min ? "selected" : "") + ' value="' + x + '">' + (x >= 60 && x % 30 === 0 ? N(x / 60) + " " + L("hr", "ঘণ্টা") : N(x) + " " + L("min", "মিনিট")) + "</option>").join("") + "</select></div></div>" +
+    '<div class="grid2" style="margin-top:6px"><div><label class="f" for="mN">' + L("Questions", "প্রশ্ন") + '</label><select class="in" id="mN">' + qOpts.map(x => "<option " + (x === m.n ? "selected" : "") + ' value="' + x + '">' + N(x) + "</option>").join("") + "</select></div>" +
+    '<div><label class="f" for="mT">' + L("Time", "সময়") + '</label><select class="in" id="mT">' + tOpts.map(x => "<option " + (x === m.min ? "selected" : "") + ' value="' + x + '">' + timeText(x) + "</option>").join("") + "</select></div></div>" +
     '<label class="f" for="mG">' + L("Negative marking per wrong answer", "প্রতি ভুলে নেগেটিভ মার্ক") + '</label><select class="in" id="mG">' + [0, 0.25, 0.5].map(x => "<option " + (x === m.neg ? "selected" : "") + ' value="' + x + '">' + (x ? "−" + N(x) : L("None", "নেই")) + "</option>").join("") + "</select>" +
     '<label class="f">' + L("Questions from", "প্রশ্নের উৎস") + '</label><div class="chips" id="mS">' + srcs.map(x => '<button class="chip ' + (m.src === x[0] ? "on" : "") + '" data-a="mockSrc" data-v="' + x[0] + '">' + x[1] + "</button>").join("") + "</div>" +
     '<p class="tiny mute" style="margin:8px 0 0">' + note + "</p>" +
     '<button class="btn block" style="margin-top:18px" data-a="mockStart">' + L("Start mock test", "মডেল টেস্ট শুরু করো") + " · " + N(m.n) + " " + L("Q", "প্রশ্ন") + " · " + (m.min >= 60 && m.min % 30 === 0 ? N(m.min / 60) + " " + L("hr", "ঘণ্টা") : N(m.min) + " " + L("min", "মিনিট")) + "</button>";
   return { title: L("Mock Test", "মডেল টেস্ট"), html, after: () => ["#mN", "#mT", "#mG"].forEach(id => { const el = $(id); if (el) el.addEventListener("change", () => { mockRead(); render(); }); }) };
 };
-function mockRead() { const n = $("#mN"), t = $("#mT"), g = $("#mG"); if (n) mockCfg.n = Number(n.value); if (t) mockCfg.min = Number(t.value); if (g) mockCfg.neg = Number(g.value); }
-ACT.mockPreset = d => { mockCfg.n = Number(d.n); mockCfg.min = Number(d.m); mockCfg.neg = Number(d.g); render(); };
-ACT.mockSub2 = d => { mockRead(); const k = mockCfg.subs.indexOf(d.s); if (k >= 0) { if (mockCfg.subs.length > 1) mockCfg.subs.splice(k, 1); } else mockCfg.subs.push(d.s); render(); };
+function mockRead() {
+  const n = $("#mN"), t = $("#mT"), g = $("#mG"); if (n) mockCfg.n = Number(n.value); if (t) mockCfg.min = Number(t.value); if (g) mockCfg.neg = Number(g.value);
+  const tp = mockCfg.tpl && myTemplates().find(x => x.id === mockCfg.tpl); // changing the size, time or marking makes it an ordinary mock
+  if (tp && (tp.total !== mockCfg.n || tp.duration_minutes !== mockCfg.min || tp.negative_mark !== mockCfg.neg)) mockCfg.tpl = null;
+}
+// Ready-made papers from the server (such as the BCS preliminary's subject weights) for the student's exam. Cached for offline use;
+// a paper is shown only when the app knows every one of its subjects.
+function myTemplates() {
+  const want = trackSlug();
+  return (S.tpl || []).filter(t => (!t.track || t.track === want) && t.parts && t.parts.length && t.parts.every(x => SUB[x.subject]));
+}
+ACT.mockTpl = d => {
+  const t = myTemplates().find(x => x.id === Number(d.i)); if (!t) return;
+  Object.assign(mockCfg, { tpl: t.id, n: t.total, min: t.duration_minutes, neg: t.negative_mark, subs: t.parts.map(x => x.subject) }); render();
+};
+ACT.mockPreset = d => { mockCfg.tpl = null; mockCfg.n = Number(d.n); mockCfg.min = Number(d.m); mockCfg.neg = Number(d.g); render(); };
+ACT.mockSub2 = d => { mockRead(); mockCfg.tpl = null; const k = mockCfg.subs.indexOf(d.s); if (k >= 0) { if (mockCfg.subs.length > 1) mockCfg.subs.splice(k, 1); } else mockCfg.subs.push(d.s); render(); };
 ACT.mockSrc = d => { mockRead(); mockCfg.src = d.v; render(); };
-function bankPick(subs, n) { // spread evenly across subjects, unseen/wrong first
+function bankPick(subs, n, parts) { // spread evenly across subjects (or by a paper's per-subject counts), unseen/wrong first
   const per = {}; subs.forEach(s => { per[s] = smartPick(pool(q => q.s === s), 1000).reverse(); });
+  if (parts) return [].concat(...parts.map(x => (per[x.subject] || []).slice(-x.count).reverse()));
   const out = []; let added = true;
   while (out.length < n && added) { added = false; subs.forEach(s => { if (out.length < n && per[s].length) { out.push(per[s].pop()); added = true; } }); }
   return out;
@@ -1057,9 +1080,13 @@ async function aiMany(subsAll, need, neg, onProgress) {
 }
 ACT.mockStart = async () => {
   mockRead(); const m = mockCfg, n = m.n;
-  const title = L("Mock test", "মডেল টেস্ট") + (m.subs.length === 1 ? " · " + sn(m.subs[0]) : "");
-  let qs = m.src === "ai" ? [] : bankPick(m.subs, n);
+  const tpT = m.tpl ? myTemplates().find(x => x.id === m.tpl) : null;
+  const title = tpT ? (bn() ? tpT.name_bn : tpT.name_en) : L("Mock test", "মডেল টেস্ট") + (m.subs.length === 1 ? " · " + sn(m.subs[0]) : "");
+  const tp = m.tpl ? myTemplates().find(x => x.id === m.tpl) : null;
+  let qs = m.src === "ai" ? [] : bankPick(m.subs, n, tp && tp.parts);
   const need = n - qs.length;
+  // for a real-exam paper, AI writes only for the subjects that are short of their share
+  const aiSubs = tp ? tp.parts.filter(x => qs.filter(q => q.s === x.subject).length < x.count).map(x => x.subject) : m.subs;
   if (need > 0 && m.src !== "bank") {
     if (!hasAI()) {
       if (m.src === "ai" || !qs.length) { needKey(); return; }
@@ -1067,7 +1094,7 @@ ACT.mockStart = async () => {
     } else {
       busy(L("AI is writing " + need + " questions…", "AI " + N(need) + "টি প্রশ্ন তৈরি করছে…"));
       try {
-        const got = await aiMany(m.subs, need, m.neg, (k, t) => { const b = $("#busyMsg"); if (b) b.textContent = L("AI is writing and checking questions… " + k + " / " + t, "AI প্রশ্ন লিখছে ও যাচাই করছে… " + N(k) + " / " + N(t)); });
+        const got = await aiMany(aiSubs.length ? aiSubs : m.subs, need, m.neg, (k, t) => { const b = $("#busyMsg"); if (b) b.textContent = L("AI is writing and checking questions… " + k + " / " + t, "AI প্রশ্ন লিখছে ও যাচাই করছে… " + N(k) + " / " + N(t)); });
         S.ai = got.concat(S.ai).slice(0, 3000); reindex(); save();
         qs = qs.concat(got);
       } catch (e) { if (!qs.length) { closeModal(); return toast(aiErr(e)); } }
@@ -1567,6 +1594,14 @@ async function syncPacks(force) {
   }
   return { changed, failed };
 }
+/* ---- ready-made mock papers (admin-managed); kept for offline use, checked twice a day ---- */
+async function syncTemplates(force) {
+  if (!force && Date.now() - (S.tplAt || 0) < 12 * 3600000) return;
+  const r = await api("GET", "/catalog");
+  if (r.status !== 200 || !r.data) return;
+  S.tpl = (r.data.mock_templates || []).map(t => ({ id: t.id, track: t.track, name_en: t.name_en, name_bn: t.name_bn, duration_minutes: t.duration_minutes, negative_mark: t.negative_mark, total: t.total, parts: t.parts || [] }));
+  S.tplAt = Date.now();
+}
 const packCount = () => Object.values(PACKS).reduce((n, p) => n + ((p && p.q) || []).length, 0);
 
 /* ---- account: profile, notices badge, offline answers and bookmarks ---- */
@@ -1608,6 +1643,7 @@ async function syncAll(manual) {
   try {
     const packs = await syncPacks(manual);
     if (packs.failed) ok = false;
+    await syncTemplates(manual);
     if (S.acct) { await syncMe(); if (S.acct && !(await syncAccount())) ok = false; }
     if (ok) S.lastSync = Date.now();
     save();

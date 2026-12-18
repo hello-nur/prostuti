@@ -12,6 +12,7 @@ import (
 	"app/handlers/adminhelp"
 	"app/handlers/adminhome"
 	"app/handlers/adminlevels"
+	"app/handlers/adminmocktemplates"
 	"app/handlers/adminnotices"
 	"app/handlers/adminquestions"
 	"app/handlers/adminreports"
@@ -94,6 +95,12 @@ func Admin(route *routing.Router) {
 	syllabus.Post("/topics", admintopics.Store).Name("topics.store")
 	syllabus.Put("/topics/{topic}", admintopics.Update).Name("topics.update")
 	syllabus.Delete("/topics/{topic}", admintopics.Destroy).Name("topics.destroy")
+	syllabus.Resource("mock-templates", routing.Resource{
+		Index:   adminmocktemplates.Index,
+		Store:   adminmocktemplates.Store,
+		Update:  adminmocktemplates.Update,
+		Destroy: adminmocktemplates.Destroy,
+	})
 
 	exams := route.Middleware(gate.Can(permissions.ExamsManage))
 	exams.Resource("exams", routing.Resource{

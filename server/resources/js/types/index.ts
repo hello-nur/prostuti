@@ -339,3 +339,23 @@ export const ticketStatusText: Record<TicketStatus, { en: string; bn: string }> 
     waiting: { en: 'Replied', bn: 'উত্তর দেওয়া হয়েছে' },
     closed: { en: 'Closed', bn: 'বন্ধ' },
 };
+
+export interface TemplatePart {
+    subject_id: number;
+    count: number;
+}
+
+/** A ready-made mock test that matches a real paper's subject weights, such as the BCS preliminary. */
+export interface MockTemplate {
+    id: number;
+    slug: string | null;
+    track_id: number | null;
+    name_en: string;
+    name_bn: string;
+    duration_minutes: number;
+    negative_mark: number;
+    distribution: TemplatePart[];
+    active: boolean;
+    sort: number;
+    track?: Track;
+}

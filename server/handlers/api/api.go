@@ -76,10 +76,17 @@ func Catalog(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	templates, err := catalogTemplates(r, subjects)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	out := struct {
 		Levels   []catalogLevel   `json:"levels"`
 		Subjects []catalogSubject `json:"subjects"`
-	}{}
+		// MockTemplates are ready-made mock tests the app shows as presets; it keeps its own as an offline fallback.
+		MockTemplates []catalogTemplate `json:"mock_templates"`
+	}{MockTemplates: templates}
 	for _, l := range levels {
 		level := catalogLevel{Slug: l.Slug, NameEn: l.NameEn, NameBn: l.NameBn}
 		for _, t := range l.Tracks {
@@ -100,6 +107,51 @@ func Catalog(r *web.Request) *web.Response {
 	}
 
 	return web.JSON(out).WithHeader("Cache-Control", "public, max-age=300")
+}
+
+type catalogTemplatePart struct {
+	Subject string `json:"subject"`
+	Count   int    `json:"count"`
+}
+
+type catalogTemplate struct {
+	ID              int64                 `json:"id"`
+	Track           *string               `json:"track"`
+	NameEn          string                `json:"name_en"`
+	NameBn          string                `json:"name_bn"`
+	DurationMinutes int                   `json:"duration_minutes"`
+	NegativeMark    float64               `json:"negative_mark"`
+	Total           int                   `json:"total"`
+	Parts           []catalogTemplatePart `json:"parts"`
+}
+
+// catalogTemplates lists the active mock templates with group and subject slugs, which is how the app names them.
+func catalogTemplates(r *web.Request, subjects []models.Subject) ([]catalogTemplate, error) {
+	list, err := model.Query[models.MockTemplate]().With("track").WhereEq("active", true).OrderBy("sort").OrderBy("id").Get(r)
+	if err != nil {
+		return nil, err
+	}
+	slugs := make(map[int64]string, len(subjects))
+	for _, s := range subjects {
+		slugs[s.ID] = s.Slug
+	}
+
+	out := make([]catalogTemplate, 0, len(list))
+	for _, t := range list {
+		item := catalogTemplate{
+			ID: t.ID, NameEn: t.NameEn, NameBn: t.NameBn, DurationMinutes: t.DurationMinutes,
+			NegativeMark: t.NegativeMark, Total: t.Total(), Parts: []catalogTemplatePart{},
+		}
+		if t.Track != nil {
+			item.Track = &t.Track.Slug
+		}
+		for _, p := range t.Distribution.V {
+			item.Parts = append(item.Parts, catalogTemplatePart{Subject: slugs[p.SubjectID], Count: p.Count})
+		}
+		out = append(out, item)
+	}
+
+	return out, nil
 }
 
 type QuestionQuery struct {

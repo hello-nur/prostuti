@@ -80,6 +80,9 @@ func StartAttempt(r *web.Request) *web.Response {
 	}
 
 	attempt, err := attempts.Start(r, user, form)
+	if errors.Is(err, attempts.ErrNoTemplate) {
+		return web.Invalid("template_id", "This ready-made mock test is not available for your group.")
+	}
 	if errors.Is(err, actions.ErrNoQuestions) {
 		return web.Invalid("subject_ids", "There are no questions for this selection yet. Pick other chapters.")
 	}
