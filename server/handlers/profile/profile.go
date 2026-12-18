@@ -69,6 +69,10 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	account["undo_days"] = cfg.DeleteAfterDays
+	badges, err := actions.BadgesOf(r, user.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
 
 	return inertia.Render("Profile/Edit", inertia.Props{
 		"levels":     levels,
@@ -81,6 +85,7 @@ func Edit(r *web.Request) *web.Response {
 		},
 		"hasPassword": user.HasPassword(),
 		"account":     account,
+		"badges":      badges,
 	})
 }
 

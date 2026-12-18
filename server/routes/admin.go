@@ -6,6 +6,7 @@ import (
 
 	"app/gate"
 	"app/handlers/adminapp"
+	"app/handlers/adminbadges"
 	"app/handlers/adminbookmarks"
 	"app/handlers/adminchapters"
 	"app/handlers/admincoverage"
@@ -19,6 +20,7 @@ import (
 	"app/handlers/adminmocktemplates"
 	"app/handlers/adminnotices"
 	"app/handlers/adminpublicpages"
+	"app/handlers/adminquests"
 	"app/handlers/adminquestions"
 	"app/handlers/adminreports"
 	"app/handlers/adminresults"
@@ -232,6 +234,19 @@ func Admin(route *routing.Router) {
 		Update: admintickets.Update,
 	})
 	tickets.Post("/tickets/{ticket}/replies", ticketreplies.Store).Name("tickets.replies.store")
+
+	fun := route.Middleware(gate.Can(permissions.QuestsManage))
+	fun.Resource("quests", routing.Resource{
+		Index:   adminquests.Index,
+		Store:   adminquests.Store,
+		Update:  adminquests.Update,
+		Destroy: adminquests.Destroy,
+	})
+	fun.Resource("badges", routing.Resource{
+		Store:   adminbadges.Store,
+		Update:  adminbadges.Update,
+		Destroy: adminbadges.Destroy,
+	})
 
 	route.Middleware(gate.Can(permissions.AuditView)).Get("/audit", auditlogs.Index).Name("audit.index")
 }

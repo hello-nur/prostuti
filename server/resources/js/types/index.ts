@@ -403,3 +403,18 @@ export interface ChapterMastery {
     level: number;
     last_on: string | null;
 }
+
+export interface Badge {
+    id: number;
+    name_en: string;
+    name_bn: string;
+    description_en: string | null;
+    description_bn: string | null;
+    icon: string;
+}
+
+export interface EarnedBadge {
+    badge_id: number;
+    awarded_at: string;
+    badge?: Badge;
+}

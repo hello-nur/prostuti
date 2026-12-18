@@ -36,4 +36,5 @@ var All = []db.Migration{
 	{Name: "2026_12_20_000009_create_metrics_daily_table", Run: createMetricsDailyTable},
 	{Name: "2026_12_20_000010_add_delete_requested_at_to_users", Run: addDeleteRequestedAtToUsers},
 	{Name: "2026_12_21_000001_create_leagues_tables", Run: createLeaguesTables},
+	{Name: "2026_12_21_000002_create_quests_and_badges_tables", Run: createQuestsAndBadgesTables},
 }

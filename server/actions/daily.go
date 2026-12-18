@@ -324,6 +324,9 @@ func afterAnswer(ctx context.Context, attempt *models.Attempt, answer *models.At
 	if err := RefreshMastery(ctx, attempt.UserID, chapter); err != nil {
 		return err
 	}
+	if _, err := CheckQuests(ctx, attempt.UserID); err != nil {
+		return err
+	}
 	if attempt.Mode != models.Daily {
 		return nil
 	}
@@ -359,7 +362,12 @@ func finishDose(ctx context.Context, attempt *models.Attempt) error {
 		return err
 	}
 
-	return RecordActiveDay(ctx, attempt.UserID, session.Day)
+	if err := RecordActiveDay(ctx, attempt.UserID, session.Day); err != nil {
+		return err
+	}
+	_, err = CheckQuests(ctx, attempt.UserID)
+
+	return err
 }
 
 // afterSubmit pays XP for a finished mock or exam, whose answers count only once it is submitted.

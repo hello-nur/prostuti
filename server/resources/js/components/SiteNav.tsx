@@ -59,6 +59,7 @@ const groups: Group[] = [
         icon: 'chart',
         items: [
             { href: '/today', label: 'Daily Dose', hint: 'Today’s short set and your streak', icon: 'check' },
+            { href: '/quests', label: 'Quests', hint: 'Goals, badges and pictures to share', icon: 'award' },
             { href: '/mistakes', label: 'My mistakes', hint: 'Wrong answers due for review today', icon: 'list' },
             { href: '/tests', label: 'My tests', hint: 'Every test you have taken', icon: 'list' },
             { href: '/progress', label: 'Progress', hint: 'Strong and weak chapters', icon: 'chart' },

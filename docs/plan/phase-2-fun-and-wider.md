@@ -32,7 +32,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.2 Quests, badges and share cards
 
-- [ ] Done
+- [x] Done
 
 **Build:** a quest builder in admin: a goal made from tracked events (answer N questions in a chapter, finish N mocks, reach Mastered in a chapter, keep a streak of N days), a period (day, week, season), the reward in XP and an optional badge. Badges show on the profile. Share cards: the server draws a PNG ("30-day streak", "Physics mastered", a badge) with the Prostuti mark for students to share on Facebook and WhatsApp.
 

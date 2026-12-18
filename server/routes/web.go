@@ -41,6 +41,7 @@ import (
 	"app/handlers/phoneverifications"
 	"app/handlers/placements"
 	"app/handlers/profile"
+	"app/handlers/quests"
 	"app/handlers/progress"
 	"app/handlers/registrations"
 	"app/handlers/reports"
@@ -49,6 +50,7 @@ import (
 	"app/handlers/results"
 	"app/handlers/savedresults"
 	"app/handlers/sessions"
+	"app/handlers/sharecards"
 	"app/handlers/sitemap"
 	"app/handlers/sociallogin"
 	"app/handlers/staffsessions"
@@ -76,6 +78,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/robots.txt", sitemap.Robots).Name("robots")
 	route.Get("/terms", page("Legal/Terms")).Name("terms")
 	route.Get("/help", help.Index).Name("help.index")
+	route.Get("/cards/{user}/{kind}/{ref}", sharecards.Show).Name("cards.show").
+		Middleware(middleware.ValidateSignature{}, middleware.ThrottlePerMinute(60).WithBucket("share-cards"))
 
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/login", sessions.Create).Name("login")
@@ -162,6 +166,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/exams/{exam}", exams.Show).Name("exams.show")
 				route.Post("/exams/{exam}/sitting", examsittings.Store).Name("exams.sitting.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("exam-sittings"))
 				route.Get("/leaderboard", leaderboard.Show).Name("leaderboard")
+				route.Get("/quests", quests.Index).Name("quests.index")
 				route.Get("/notices", notices.Index).Name("notices.index")
 				route.Get("/results", results.Index).Name("results.index")
 				route.Post("/results/{result}/checks", resultchecks.Store).Name("results.checks.store").Middleware(middleware.ThrottlePerMinute(30).WithBucket("result-checks"))

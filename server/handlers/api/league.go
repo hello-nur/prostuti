@@ -4,6 +4,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/handlers/quests"
 	"app/models"
 )
 
@@ -20,4 +21,14 @@ func League(r *web.Request) *web.Response {
 	}
 
 	return web.JSON(map[string]any{"league": standing})
+}
+
+// Quests lists the student's running quests with progress, their badges and the pictures they can share.
+func Quests(r *web.Request) *web.Response {
+	data, err := quests.Data(r, models.CurrentUser(r))
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(data)
 }

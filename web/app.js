@@ -313,7 +313,7 @@ function openDrawer() {
     it("★", L("Bookmarks", "বুকমার্ক"), "bookmarks") +
     it("💬", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") + "<hr>" +
     (serverUrl() ? (S.acct
-      ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") +
+      ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") + it("🎯", L("Quests & badges", "কোয়েস্ট ও ব্যাজ"), "go", "quests") +
         it("🔔", L("Notices", "নোটিশ") + (S.acct.unread ? " (" + N(S.acct.unread) + ")" : ""), "go", "notices") + it("👤", L("Account & sync", "অ্যাকাউন্ট ও সিঙ্ক"), "toAccount")
       : it("👤", L("Sign in & sync", "সাইন ইন ও সিঙ্ক"), "toAccount")) + "<hr>" : "") +
     it("🎯", L("Change exam / class", "পরীক্ষা বা শ্রেণি বদলাও"), "editProfile") +
@@ -2022,6 +2022,37 @@ VIEWS.ranks = function (p) {
   };
 };
 ACT.exRanks = d => go("ranks", { exam: d.id, t: d.t });
+
+/* ---- quests: today's, this week's and the season's goals with progress, badges, and pictures to share ---- */
+let questCache = null;
+VIEWS.quests = function () {
+  const title = L("Quests", "কোয়েস্ট");
+  if (!S.acct) return needAcct(title);
+  const d = questCache;
+  let html;
+  if (d == null) html = '<div class="empty"><span class="spin"></span></div>';
+  else if (d.error) html = '<div class="empty"><div class="art">📡</div>' + esc(d.error) + "</div>";
+  else {
+    const per = { day: L("Today", "আজ"), week: L("This week", "এই সপ্তাহ"), season: L("Season", "মৌসুম") };
+    html = (d.quests || []).map(q => '<div class="card"' + (q.completed_at ? ' style="background:var(--pri-soft)"' : "") + '><div class="row"><b class="grow">' + esc(bn() ? q.title_bn : q.title_en) + '</b><span class="tiny mute">' + per[q.period] + "</span></div>" +
+      '<div class="bar" style="margin:8px 0"><i style="width:' + Math.round(100 * q.progress / q.target) + '%"></i></div><div class="row small"><span class="grow">' + N(q.progress) + " / " + N(q.target) + '</span><span class="mute">' + (q.completed_at ? L("Done!", "শেষ!") : "+" + N(q.xp) + " XP") + (q.badge ? " · " + esc(q.badge.icon) : "") + "</span></div></div>").join("") ||
+      '<div class="empty">' + L("No quests are running right now.", "এখন কোনো কোয়েস্ট চলছে না।") + "</div>";
+    if ((d.badges || []).length) html += '<h3 style="margin:16px 4px 8px">' + L("Badges", "ব্যাজ") + '</h3><div class="card">' + d.badges.map(b => '<span class="pill" style="margin:3px">' + esc(b.badge.icon) + " " + esc(bn() ? b.badge.name_bn : b.badge.name_en) + "</span>").join("") + "</div>";
+    if ((d.cards || []).length) html += '<h3 style="margin:16px 4px 8px">' + L("Share", "শেয়ার করো") + "</h3>" + d.cards.map(c => '<button class="btn line block" style="margin-bottom:6px" data-a="shareCard" data-u="' + esc(c.url) + '">📤 ' + esc(bn() ? c.title_bn : c.title_en) + "</button>").join("");
+  }
+  return {
+    title, nav: false, html,
+    after: () => {
+      if (d != null) return;
+      api("GET", "/quests").then(r => {
+        questCache = r.status === 200 && r.data ? r.data : { error: apiErr(r) };
+        const cur = stack[stack.length - 1]; if (cur && cur.v === "quests") render();
+        setTimeout(() => { questCache = null; }, 0);
+      });
+    }
+  };
+};
+ACT.shareCard = d => { if (NB && NB.openUrl) NB.openUrl(d.u); else window.open(d.u, "_blank", "noopener"); };
 
 /* ---- weekly league: about 30 students of the same group race for XP until Friday. Only the upper part of the table
    is listed, with the student's own line, percentile and personal best; moving down is never announced. ---- */

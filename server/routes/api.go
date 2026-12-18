@@ -49,6 +49,7 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Post("/exams/{exam}/start", api.StartExam).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-exam-start"))
 		route.Get("/exams/{exam}/leaderboard", api.ExamLeaderboard)
 		route.Get("/leaderboard", api.WeeklyLeaderboard)
+		route.Get("/quests", api.Quests).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-quests"))
 		route.Get("/league", api.League).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-league"))
 		route.Get("/notices", api.Notices)
 		route.Get("/results", api.Results)

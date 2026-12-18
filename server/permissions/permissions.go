@@ -39,6 +39,7 @@ const (
 	HelpManage       = "help.manage"
 	SupportHandle    = "support.handle"
 	AnalyticsView    = "analytics.view"
+	QuestsManage     = "quests.manage"
 )
 
 // Groups are the areas the Roles screen sorts its tick boxes into, in this order.
@@ -49,6 +50,7 @@ var Groups = []Group{
 	{Key: "exams", En: "Exams and results", Bn: "পরীক্ষা ও ফলাফল"},
 	{Key: "people", En: "Students and staff", Bn: "শিক্ষার্থী ও স্টাফ"},
 	{Key: "help", En: "Help and support", Bn: "সহায়তা"},
+	{Key: "fun", En: "Quests and community", Bn: "কোয়েস্ট ও কমিউনিটি"},
 	{Key: "site", En: "Site", Bn: "সাইট"},
 }
 
@@ -76,6 +78,7 @@ var All = []Permission{
 	{Key: AISettings, Group: "site", En: "Change AI keys and limits", Bn: "এআই কী ও সীমা পরিবর্তন"},
 	{Key: AuditView, Group: "site", En: "Read the audit log", Bn: "অডিট লগ দেখা"},
 	{Key: AnalyticsView, Group: "site", En: "See analytics", Bn: "অ্যানালিটিক্স দেখা"},
+	{Key: QuestsManage, Group: "fun", En: "Build quests and badges", Bn: "কোয়েস্ট ও ব্যাজ তৈরি"},
 }
 
 // Keys lists every permission key.

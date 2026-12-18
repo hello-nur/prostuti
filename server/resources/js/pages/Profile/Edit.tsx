@@ -3,7 +3,7 @@ import { type ReactNode, useState } from 'react';
 import Icon from '@/components/Icon';
 import SubjectArt from '@/components/SubjectArt';
 import AppLayout from '@/layouts/AppLayout';
-import type { Level, SharedProps, Track } from '@/types';
+import type { EarnedBadge, Level, SharedProps, Track } from '@/types';
 
 interface TrackSubject {
     slug: string;
@@ -36,6 +36,7 @@ export default function Edit({
     profile,
     hasPassword,
     account,
+    badges,
 }: {
     levels: Level[];
     openTracks: string[];
@@ -44,6 +45,7 @@ export default function Edit({
     hasPassword: boolean;
     profile: Profile;
     account: Account;
+    badges: EarnedBadge[];
 }) {
     const user = usePage<SharedProps>().props.auth.user!;
     const form = useForm({
@@ -81,6 +83,24 @@ export default function Edit({
                     form.put('/profile');
                 }}
             >
+                {badges.length > 0 && (
+                    <section className="card mb-6 p-4" aria-labelledby="badges">
+                        <h2 id="badges" className="font-semibold">
+                            Badges · ব্যাজ
+                        </h2>
+                        <ul className="mt-2 flex flex-wrap gap-2">
+                            {badges.map((b) => (
+                                <li
+                                    key={b.badge_id}
+                                    className="rounded-full bg-pri-soft px-3 py-1 text-sm"
+                                    title={b.badge?.description_en ?? ''}
+                                >
+                                    {b.badge?.icon} {b.badge?.name_en} · {b.badge?.name_bn}
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
                 <header className="mb-6">
                     <h1 className="text-3xl font-bold tracking-tight text-balance">
                         {first ? 'Welcome to Prostuti!' : 'Your profile'}

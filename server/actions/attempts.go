@@ -256,7 +256,12 @@ func Submit(ctx context.Context, attempt *models.Attempt) error {
 			return err
 		}
 
-		return afterSubmit(ctx, attempt)
+		if err := afterSubmit(ctx, attempt); err != nil {
+			return err
+		}
+		_, err := CheckQuests(ctx, attempt.UserID)
+
+		return err
 	})
 }
 
