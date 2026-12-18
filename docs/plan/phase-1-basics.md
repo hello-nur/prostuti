@@ -71,7 +71,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.6 Mastery map
 
-- [ ] Done
+- [x] Done
 
 **Build:** `mastery` (user_id, chapter_id, topic_id nullable, score, level, updated_at). Levels: Started, Practised, Strong, Mastered. Mastered needs 80% or more correct across at least 2 sessions on different days; scores fall slowly when a chapter is not practised for weeks. The subject page shows chapters as a map with their level; finishing a level gives XP. The Progress page shows mastered chapters per subject.
 

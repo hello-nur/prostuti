@@ -67,3 +67,36 @@ type ReviewItem struct {
 	UpdatedAt  time.Time  `json:"updated_at"`
 	Question   *Question  `json:"question,omitzero" model:"belongs_to"`
 }
+
+// Mastery levels, from first answer to mastered.
+const (
+	NotStarted = iota
+	Started
+	Practised
+	Strong
+	Mastered
+)
+
+// LevelNames are the mastery levels in English and Bangla, by level.
+var LevelNames = [][2]string{{"Not started", "শুরু হয়নি"}, {"Started", "শুরু"}, {"Practised", "অনুশীলিত"}, {"Strong", "দক্ষ"}, {"Mastered", "আয়ত্ত"}}
+
+// Mastery is how well a student knows a chapter, or one of its topics when TopicID is set.
+type Mastery struct {
+	ID        int64      `json:"-"`
+	UserID    int64      `json:"-"`
+	ChapterID int64      `json:"chapter_id"`
+	TopicID   *int64     `json:"topic_id"`
+	Answered  int        `json:"answered" db:",default"`
+	Correct   int        `json:"correct" db:",default"`
+	Accuracy  float64    `json:"accuracy" db:",default"`
+	Score     float64    `json:"score" db:",default"`
+	Days      int        `json:"days" db:",default"`
+	Level     int        `json:"level" db:",default"`
+	LastOn    *time.Time `json:"last_on"`
+	CreatedAt time.Time  `json:"-"`
+	UpdatedAt time.Time  `json:"updated_at"`
+}
+
+func (Mastery) TableName() string {
+	return "mastery"
+}

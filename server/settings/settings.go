@@ -88,6 +88,18 @@ type Study struct {
 	FreezeAfter int `json:"freeze_after"`
 	MaxFreezes  int `json:"max_freezes"`
 
+	// Mastery: answers before Practised; the score for Strong and Mastered over at least MasteryAnswers answers, on at
+	// least MasteryDays different days for Mastered; scores fall DecayPerWeek points a week once a chapter is left
+	// DecayAfterDays; XPLevel is paid for each level reached.
+	PractisedAfter int `json:"practised_after"`
+	StrongScore    int `json:"strong_score"`
+	MasteredScore  int `json:"mastered_score"`
+	MasteryAnswers int `json:"mastery_answers"`
+	MasteryDays    int `json:"mastery_days"`
+	DecayAfterDays int `json:"decay_after_days"`
+	DecayPerWeek   int `json:"decay_per_week"`
+	XPLevel        int `json:"xp_level"`
+
 	// ReviewSteps are the gaps in days before a missed question comes back, one for each right answer in a row.
 	ReviewSteps []int `json:"review_steps"`
 }
@@ -144,7 +156,9 @@ func DefaultStudy() Study {
 		DailyCount: 10, ReviewShare: 50,
 		XPCorrect: 2, XPReview: 3, XPDaily: 20, XPMock: 30,
 		FreezeAfter: 7, MaxFreezes: 1,
-		ReviewSteps: []int{1, 3, 7, 21},
+		ReviewSteps:    []int{1, 3, 7, 21},
+		PractisedAfter: 10, StrongScore: 70, MasteredScore: 80, MasteryAnswers: 10, MasteryDays: 2,
+		DecayAfterDays: 21, DecayPerWeek: 5, XPLevel: 15,
 	}
 }
 

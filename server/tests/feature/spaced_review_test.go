@@ -133,7 +133,8 @@ func TestAdminsSetTheReviewGaps(t *testing.T) {
 	admin := client.Create(factories.SuperAdmin)
 	form := url.Values{
 		"daily_count": {"10"}, "review_share": {"50"}, "xp_correct": {"2"}, "xp_review": {"3"},
-		"xp_daily": {"20"}, "xp_mock": {"30"}, "freeze_after": {"7"}, "max_freezes": {"1"},
+		"xp_daily": {"20"}, "xp_mock": {"30"}, "freeze_after": {"7"}, "max_freezes": {"1"}, "practised_after": {"10"}, "strong_score": {"70"},
+		"mastered_score": {"80"}, "mastery_answers": {"10"}, "mastery_days": {"2"}, "decay_after_days": {"21"}, "decay_per_week": {"5"}, "xp_level": {"15"},
 		"review_steps[0]": {"2"}, "review_steps[1]": {"1"},
 	}
 	client.ActingAs(&admin).From("/admin/study-settings").Put("/admin/study-settings", form).AssertRedirectBackWithErrors("review_steps")

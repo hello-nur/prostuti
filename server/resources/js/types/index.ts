@@ -391,3 +391,15 @@ export interface XPState {
     today: number;
     week: number;
 }
+
+export interface ChapterMastery {
+    chapter_id: number;
+    topic_id: number | null;
+    answered: number;
+    correct: number;
+    accuracy: number;
+    score: number;
+    days: number;
+    level: number;
+    last_on: string | null;
+}

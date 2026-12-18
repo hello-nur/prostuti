@@ -35,6 +35,14 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.XPMock, rule.Between(0, 1000)),
 		rule.Field(&f.FreezeAfter, rule.Between(0, 60)),
 		rule.Field(&f.MaxFreezes, rule.Between(0, 10)),
+		rule.Field(&f.PractisedAfter, rule.Between(1, 500)),
+		rule.Field(&f.StrongScore, rule.Between(1, 100)),
+		rule.Field(&f.MasteredScore, rule.Between(1, 100)),
+		rule.Field(&f.MasteryAnswers, rule.Between(1, 500)),
+		rule.Field(&f.MasteryDays, rule.Between(1, 30)),
+		rule.Field(&f.DecayAfterDays, rule.Between(1, 365)),
+		rule.Field(&f.DecayPerWeek, rule.Between(0, 50)),
+		rule.Field(&f.XPLevel, rule.Between(0, 1000)),
 		rule.Field(&f.ReviewSteps, rule.Max(8), rule.Each(rule.Between(1, 365))),
 	)
 }
@@ -57,6 +65,9 @@ func Update(r *web.Request) *web.Response {
 	cfg.Study = form.Study
 	if len(cfg.Study.ReviewSteps) == 0 {
 		cfg.Study.ReviewSteps = old.Steps()
+	}
+	if form.StrongScore > form.MasteredScore {
+		return web.Invalid("strong_score", "The score for Strong cannot be above the score for Mastered.")
 	}
 
 	if err := settings.Save(r, cfg, models.CurrentUser(r)); err != nil {

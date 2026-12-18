@@ -5,15 +5,21 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/catalog"
 	"app/models"
 )
 
 func Show(r *web.Request) *web.Response {
-	p, err := catalog.StudentProgress(r, models.CurrentUser(r).ID)
+	user := models.CurrentUser(r)
+	p, err := catalog.StudentProgress(r, user.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	mastery, err := actions.MasteryBySubject(r, user)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Progress/Show", inertia.Props{"progress": p, "weakAfter": catalog.WeakAfter})
+	return inertia.Render("Progress/Show", inertia.Props{"progress": p, "weakAfter": catalog.WeakAfter, "mastery": mastery})
 }

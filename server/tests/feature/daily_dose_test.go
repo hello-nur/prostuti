@@ -229,7 +229,8 @@ func TestAdminsTuneTheDailyDoseAndRestoreStreaks(t *testing.T) {
 	student := client.Create(factories.Student)
 	form := url.Values{
 		"daily_count": {"12"}, "review_share": {"40"}, "xp_correct": {"3"}, "xp_review": {"4"},
-		"xp_daily": {"25"}, "xp_mock": {"35"}, "freeze_after": {"5"}, "max_freezes": {"2"},
+		"xp_daily": {"25"}, "xp_mock": {"35"}, "freeze_after": {"5"}, "max_freezes": {"2"}, "practised_after": {"10"}, "strong_score": {"70"},
+		"mastered_score": {"80"}, "mastery_answers": {"10"}, "mastery_days": {"2"}, "decay_after_days": {"21"}, "decay_per_week": {"5"}, "xp_level": {"15"},
 	}
 
 	client.ActingAs(&reviewer).Get("/admin/study-settings").AssertForbidden()

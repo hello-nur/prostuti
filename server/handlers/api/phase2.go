@@ -544,7 +544,11 @@ func recordOffline(r *web.Request, user *models.User, ref string, answers []Sync
 			return err
 		}
 
-		return actions.ReviewOffline(ctx, attempt.ID)
+		if err := actions.ReviewOffline(ctx, attempt.ID); err != nil {
+			return err
+		}
+
+		return actions.RefreshAttemptMastery(ctx, attempt.ID, user.ID)
 	})
 
 	return len(rows), err

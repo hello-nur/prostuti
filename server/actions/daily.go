@@ -253,18 +253,14 @@ func nonEmpty(ids []int64) []int64 {
 	return ids
 }
 
-// NextChapters lists the chapters of the subjects in syllabus order, leaving out those the student is already strong in:
-// 80% or more right over at least 10 answers.
+// NextChapters lists the chapters of the subjects in syllabus order, leaving out those the student is already Strong in
+// or has Mastered.
 func NextChapters(ctx context.Context, userID int64, subjectIDs []int64) ([]int64, error) {
 	return db.Select[int64](ctx, `select c.id from chapters c
 		join unnest(cast(? as bigint[])) with ordinality as s(id, place) on s.id = c.subject_id
-		left join (
-			select q.chapter_id, count(*) as answered, count(*) filter (where aa.is_correct) as correct
-			from attempt_answers aa join attempts a on a.id = aa.attempt_id join questions q on q.id = aa.question_id
-			where a.user_id = ? and aa.is_correct is not null group by q.chapter_id
-		) done on done.chapter_id = c.id
-		where coalesce(done.answered, 0) < 10 or done.correct::float / done.answered < 0.8
-		order by s.place, c.number`, subjectIDs, userID)
+		left join mastery m on m.chapter_id = c.id and m.user_id = ? and m.topic_id is null
+		where coalesce(m.level, 0) < ?
+		order by s.place, c.number`, subjectIDs, userID, models.Strong)
 }
 
 // StartDose opens the attempt that answers a Daily Dose, or returns the one already open.
@@ -318,6 +314,13 @@ func afterAnswer(ctx context.Context, attempt *models.Attempt, answer *models.At
 	if _, err := Reviewed(ctx, attempt.UserID, answer.QuestionID, correct, day); err != nil {
 		return err
 	}
+	chapter, err := db.Select[int64](ctx, `select chapter_id from questions where id = ?`, answer.QuestionID)
+	if err != nil {
+		return err
+	}
+	if err := RefreshMastery(ctx, attempt.UserID, chapter); err != nil {
+		return err
+	}
 	if attempt.Mode != models.Daily {
 		return nil
 	}
@@ -368,6 +371,9 @@ func afterSubmit(ctx context.Context, attempt *models.Attempt) error {
 	day := Today(ctx)
 	ref := "attempt:" + strconv.FormatInt(attempt.ID, 10)
 	if err := reviewAttempt(ctx, attempt); err != nil {
+		return err
+	}
+	if err := RefreshAttemptMastery(ctx, attempt.ID, attempt.UserID); err != nil {
 		return err
 	}
 	if err := AwardXP(ctx, attempt.UserID, models.XPCorrect, ref, attempt.Correct*cfg.Study.XPCorrect, day); err != nil {

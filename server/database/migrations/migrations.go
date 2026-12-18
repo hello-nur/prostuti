@@ -29,4 +29,5 @@ var All = []db.Migration{
 	{Name: "2026_12_20_000002_create_concept_cards_table", Run: createConceptCardsTable},
 	{Name: "2026_12_20_000003_create_daily_dose_tables", Run: createDailyDoseTables},
 	{Name: "2026_12_20_000004_create_review_items_table", Run: createReviewItemsTable},
+	{Name: "2026_12_20_000005_create_mastery_table", Run: createMasteryTable},
 }

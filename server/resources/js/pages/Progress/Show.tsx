@@ -15,7 +15,25 @@ interface Progress {
     tests: { id: number; title: string; percent: number; submitted_at: string }[];
 }
 
-export default function Show({ progress, weakAfter }: { progress: Progress; weakAfter: number }) {
+interface SubjectMastery {
+    subject_id: number;
+    slug: string;
+    name_en: string;
+    name_bn: string;
+    chapters: number;
+    strong: number;
+    mastered: number;
+}
+
+export default function Show({
+    progress,
+    weakAfter,
+    mastery = [],
+}: {
+    progress: Progress;
+    weakAfter: number;
+    mastery?: SubjectMastery[];
+}) {
     const { stats } = progress;
 
     return (
@@ -27,6 +45,31 @@ export default function Show({ progress, weakAfter }: { progress: Progress; weak
                 <Stat label="Questions answered" value={stats.answered} />
                 <Stat label="Accuracy" value={stats.answered ? `${stats.accuracy}%` : '–'} />
             </section>
+
+            {mastery.length > 0 && (
+                <section className="card mt-6 p-5">
+                    <h2 className="font-semibold">Chapters mastered · আয়ত্ত করা অধ্যায়</h2>
+                    <p className="text-xs text-mute">
+                        Mastered means 80% or more right, practised on at least two different days.
+                    </p>
+                    <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                        {mastery.map((m) => (
+                            <li key={m.subject_id}>
+                                <Link
+                                    href={`/subjects/${m.slug}`}
+                                    className="flex justify-between text-sm hover:text-pri"
+                                >
+                                    <span>{m.name_en}</span>
+                                    <span className="text-mute">
+                                        ★ {m.mastered} · {m.strong} strong · of {m.chapters}
+                                    </span>
+                                </Link>
+                                <Bar percent={m.chapters ? Math.round((m.mastered / m.chapters) * 100) : 0} />
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
 
             {stats.answered === 0 ? (
                 <p className="card mt-6 p-6 text-center text-mute">

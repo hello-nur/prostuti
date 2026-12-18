@@ -490,6 +490,20 @@ async function syncDose() {
   Object.keys(S.dose).forEach(k => { if (k < bdDay(-8)) delete S.dose[k]; });
   reindex();
 }
+/* ---- mastery map: the server's level for each chapter, shown on the subject page when signed in ---- */
+async function syncMastery() {
+  const r = await api("GET", "/mastery");
+  if (r.status !== 200 || !r.data) return;
+  const m = {};
+  (r.data.chapters || []).forEach(c => { m[c.subject + ":" + (c.chapter - 1)] = c.level; });
+  S.mast = { levels: r.data.levels || [], ch: m };
+}
+const LEVEL_PILL = ["", "", "a", "", ""];
+function levelPill(sub, i) {
+  const m = S.acct && S.mast, lv = m && m.ch[sub + ":" + i];
+  if (!lv || !m.levels[lv]) return "";
+  return ' <span class="pill ' + LEVEL_PILL[lv] + '">' + (lv === 4 ? "★ " : "") + esc(m.levels[lv][bn() ? 1 : 0]) + "</span>";
+}
 function homeServer() {
   if (!serverUrl()) return "";
   if (!S.acct) return '<button class="card row" style="width:100%;text-align:start" data-a="toAccount"><span style="font-size:22px" aria-hidden="true">🏆</span><span class="grow"><b>' + L("Join live exams", "লাইভ পরীক্ষায় অংশ নাও") + '</b><span class="small mute" style="display:block">' + L("Sign in free to sync across phones and see your rank", "ফ্রি সাইন ইন করে সব ফোনে সিঙ্ক করো ও র‍্যাঙ্ক দেখো") + '</span></span><span class="small" style="color:var(--pri);font-weight:600">›</span></button>';
@@ -541,7 +555,7 @@ VIEWS.subject = function (p) {
     '<div class="sec">' + L("Chapters", "অধ্যায়সমূহ") + '</div><div class="list">' +
     s.ch.map((c, i) => {
       const n = pool(q => q.s === p.id && q.c === i).length, cs = subStats(p.id, i);
-      return '<button class="li" data-a="chapter" data-s="' + p.id + '" data-c="' + i + '"><span class="num">' + N(i + 1) + '</span><span class="t"><b>' + esc(c) + "</b><span>" + (n ? qn(n) : L("AI questions only", "শুধু AI প্রশ্ন")) + (cs.n ? " · " + N(cs.p) + "% " + L("correct", "সঠিক") : "") + "</span></span>" + (cs.n ? '<span class="pill ' + (cs.p < 50 ? "r" : cs.p < 75 ? "a" : "") + '">' + N(cs.p) + "%</span>" : '<span class="mute">›</span>') + "</button>";
+      return '<button class="li" data-a="chapter" data-s="' + p.id + '" data-c="' + i + '"><span class="num">' + N(i + 1) + '</span><span class="t"><b>' + esc(c) + levelPill(p.id, i) + "</b><span>" + (n ? qn(n) : L("AI questions only", "শুধু AI প্রশ্ন")) + (cs.n ? " · " + N(cs.p) + "% " + L("correct", "সঠিক") : "") + "</span></span>" + (cs.n ? '<span class="pill ' + (cs.p < 50 ? "r" : cs.p < 75 ? "a" : "") + '">' + N(cs.p) + "%</span>" : '<span class="mute">›</span>') + "</button>";
     }).join("") + "</div>";
   return { title: esc(sn(p.id)), html };
 };
@@ -1741,7 +1755,7 @@ async function syncAll(manual) {
     const packs = await syncPacks(manual);
     if (packs.failed) ok = false;
     await syncTemplates(manual);
-    if (S.acct) { await syncMe(); if (S.acct && !(await syncAccount())) ok = false; if (S.acct) { try { await syncDose(); } catch (e) { ok = false; } } }
+    if (S.acct) { await syncMe(); if (S.acct && !(await syncAccount())) ok = false; if (S.acct) { try { await syncDose(); await syncMastery(); } catch (e) { ok = false; } } }
     if (ok) S.lastSync = Date.now();
     save();
   } finally { syncing = false; }

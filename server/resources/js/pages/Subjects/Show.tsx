@@ -3,16 +3,29 @@ import { useState } from 'react';
 import AppLayout from '@/layouts/AppLayout';
 import ConceptCard from '@/components/ConceptCard';
 import SubjectArt from '@/components/SubjectArt';
-import type { Chapter, Subject, SubjectCard } from '@/types';
+import type { Chapter, ChapterMastery, Subject, SubjectCard } from '@/types';
+
+// Colours of the mastery levels, from not started to mastered.
+const levelStyle = [
+    'border-line bg-card text-mute',
+    'border-line bg-line text-ink',
+    'border-warn bg-warn-soft text-ink',
+    'border-pri bg-pri-soft text-pri',
+    'border-ok bg-ok text-white',
+];
 
 export default function Show({
     subject,
     chapters,
     cards = [],
+    mastery = {},
+    levels = [],
 }: {
     subject: Subject;
     chapters: Chapter[];
     cards?: SubjectCard[];
+    mastery?: Record<number, ChapterMastery>;
+    levels?: [string, string][];
 }) {
     const [revising, setRevising] = useState<number | null>(null);
     const [picked, setPicked] = useState<number[]>([]);
@@ -64,6 +77,39 @@ export default function Show({
                 </div>
             </div>
 
+            <section className="mt-6" aria-labelledby="map">
+                <h2 id="map" className="font-semibold">
+                    Your chapter map · অধ্যায়ের মানচিত্র
+                </h2>
+                <ol className="mt-3 grid grid-cols-6 gap-2 sm:grid-cols-10">
+                    {chapters.map((c) => {
+                        const level = mastery[c.id]?.level ?? 0;
+                        return (
+                            <li key={c.id}>
+                                <button
+                                    type="button"
+                                    title={`${c.number}. ${c.name}: ${levels[level]?.[0] ?? ''}`}
+                                    aria-label={`Chapter ${c.number}, ${levels[level]?.[0] ?? ''}`}
+                                    disabled={(c.questions_count ?? 0) === 0 || busy}
+                                    onClick={() => practise([c.id])}
+                                    className={`grid aspect-square w-full place-items-center rounded-lg border text-sm font-semibold ${levelStyle[level]}`}
+                                >
+                                    {level === 4 ? '★' : c.number}
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ol>
+                <ul className="mt-2 flex flex-wrap gap-3 text-xs text-mute">
+                    {levels.map((l, i) => (
+                        <li key={l[0]} className="flex items-center gap-1">
+                            <span className={`inline-block size-3 rounded border ${levelStyle[i]}`} />
+                            {l[0]} · {l[1]}
+                        </li>
+                    ))}
+                </ul>
+            </section>
+
             <p className="mt-6 mb-2 text-sm text-mute">
                 Tick chapters to practise them together, or tap a chapter to start right away.
             </p>
@@ -87,7 +133,16 @@ export default function Show({
                                     className="size-4 accent-[var(--color-pri)]"
                                 />
                                 <span className="w-7 shrink-0 text-sm text-mute">{c.number}</span>
-                                <span className="min-w-0 flex-1 text-sm">{c.name}</span>
+                                <span className="min-w-0 flex-1 text-sm">
+                                    {c.name}
+                                    {mastery[c.id] && (
+                                        <span
+                                            className={`ml-2 rounded-full border px-2 py-0.5 text-xs ${levelStyle[mastery[c.id].level]}`}
+                                        >
+                                            {levels[mastery[c.id].level]?.[0]} · {Math.round(mastery[c.id].score)}%
+                                        </span>
+                                    )}
+                                </span>
                                 <span className="shrink-0 text-xs text-mute">{c.questions_count ?? 0} Q</span>
                                 <button
                                     className="btn-soft shrink-0 px-3 py-1.5"

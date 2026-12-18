@@ -42,6 +42,56 @@ const fields: { key: string; label: string; help: string; min: number; max: numb
         max: 60,
     },
     { key: 'max_freezes', label: 'Most freezes a student can hold', help: 'Usually 1: one a week.', min: 0, max: 10 },
+    {
+        key: 'practised_after',
+        label: 'Answers for “Practised”',
+        help: 'Answers in a chapter before it shows as Practised.',
+        min: 1,
+        max: 500,
+    },
+    {
+        key: 'strong_score',
+        label: 'Score for “Strong” (%)',
+        help: 'Share right over the latest 30 answers.',
+        min: 1,
+        max: 100,
+    },
+    {
+        key: 'mastered_score',
+        label: 'Score for “Mastered” (%)',
+        help: 'Also needs practice on different days.',
+        min: 1,
+        max: 100,
+    },
+    {
+        key: 'mastery_answers',
+        label: 'Answers before Strong or Mastered',
+        help: 'So two lucky answers do not count as mastery.',
+        min: 1,
+        max: 500,
+    },
+    {
+        key: 'mastery_days',
+        label: 'Different days for “Mastered”',
+        help: 'Sessions on this many different days.',
+        min: 1,
+        max: 30,
+    },
+    {
+        key: 'decay_after_days',
+        label: 'Days before scores start to fall',
+        help: 'A chapter left alone this long starts losing points.',
+        min: 1,
+        max: 365,
+    },
+    {
+        key: 'decay_per_week',
+        label: 'Points lost per week after that',
+        help: '0 turns the fall off.',
+        min: 0,
+        max: 50,
+    },
+    { key: 'xp_level', label: 'XP per level reached', help: 'Paid once for each chapter level.', min: 0, max: 1000 },
 ];
 
 export default function StudySettings({ study, defaults }: { study: Study; defaults: Study }) {
