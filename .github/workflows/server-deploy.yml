@@ -1,0 +1,98 @@
+name: Deploy server
+
+# Deploys prostuti.tech after "Server tests" pass on main, or by hand from the Actions tab.
+# It connects over SSH with a deploy-only key. On the server that key can run nothing but
+# server/deploy/deploy.sh (see "Deploy from GitHub" in server/deploy/README.md).
+on:
+  workflow_run:
+    workflows: [ "Server tests" ]
+    types: [ completed ]
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time; a new one waits for the running one to finish.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://prostuti.tech
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+    steps:
+      - name: Check the deploy secrets
+        id: secrets
+        run: |
+          missing=""
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning::Not deployed: add these repository secrets first:$missing (Settings → Secrets and variables → Actions)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up SSH
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Run deploy.sh on the server
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          # The server's authorized_keys forces this key to run deploy.sh, so no command is sent.
+          ssh -i ~/.ssh/deploy_key \
+            -p "${DEPLOY_PORT:-22}" \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile=~/.ssh/known_hosts \
+            -o ServerAliveInterval=30 \
+            -o ConnectTimeout=20 \
+            "$DEPLOY_USER@$DEPLOY_HOST" 2>&1 | tee deploy.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" != "0" ]; then
+            failed_step=$(grep -o 'DEPLOY FAILED during: .*' deploy.log | sed 's/\x1b\[[0-9;]*m//g' | tail -n 1)
+            echo "::error::${failed_step:-The deploy did not finish (ssh exit $status).} Roll back on the server with: sudo -u prostuti /opt/prostuti/server/deploy/rollback.sh"
+            exit "$status"
+          fi
+
+      - name: Check https://prostuti.tech/up
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          for i in $(seq 1 10); do
+            if curl -fsS --max-time 10 https://prostuti.tech/up >/dev/null; then
+              echo "https://prostuti.tech/up answered."
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::The server deployed, but https://prostuti.tech/up does not answer from outside. Check the web server (Caddy or nginx) and HTTPS."
+          exit 1
+
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

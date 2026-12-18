@@ -71,6 +71,33 @@ Before it changes anything, it keeps the running version as `prostuti.prev` and 
 
 Settings: `APP_DIR` (default: the folder above this script) and `HEALTH_URL` (default `http://127.0.0.1:8000/up`; change it if `SERVER_PORT` is not 8000).
 
+## Deploy from GitHub
+
+`.github/workflows/server-deploy.yml` runs `deploy.sh` on the server after **Server tests** pass on `main`, and from the Actions tab (**Deploy server → Run workflow**). It logs in with a key that can only run `deploy.sh`. Until its secrets are set, it skips with a warning.
+
+1. On the server, as root, make sure the `prostuti` user has a shell (`usermod -s /bin/bash prostuti` if `getent passwd prostuti` ends in `nologin`), then make the key:
+
+    ```sh
+    ssh-keygen -t ed25519 -N '' -C github-deploy -f /root/prostuti-deploy-key
+    install -d -m 700 -o prostuti -g prostuti /opt/prostuti/.ssh
+    printf 'restrict,command="/opt/prostuti/server/deploy/deploy.sh" %s\n' "$(cat /root/prostuti-deploy-key.pub)" >> /opt/prostuti/.ssh/authorized_keys
+    chown prostuti: /opt/prostuti/.ssh/authorized_keys && chmod 600 /opt/prostuti/.ssh/authorized_keys
+    ```
+
+2. In GitHub, **Settings → Secrets and variables → Actions → New repository secret**, add:
+
+    | Secret | Value |
+    | --- | --- |
+    | `DEPLOY_HOST` | The server's IP address or host name |
+    | `DEPLOY_PORT` | The SSH port (leave it out for 22) |
+    | `DEPLOY_USER` | `prostuti` |
+    | `DEPLOY_SSH_KEY` | All of `/root/prostuti-deploy-key`, then delete that file from the server |
+    | `DEPLOY_KNOWN_HOSTS` | The output of `ssh-keyscan -p PORT HOST`, run from your own computer |
+
+3. Run **Deploy server** once from the Actions tab and check it turns green.
+
+A failed deploy shows red with the step that failed. Roll back as below.
+
 ## Roll back
 
 ```sh
