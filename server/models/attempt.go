@@ -49,15 +49,18 @@ type Attempt struct {
 	DeadlineAt      *time.Time               `json:"deadline_at"`
 	ExamID          *int64                   `json:"exam_id"`
 	ClientRef       *string                  `json:"-"`
-	SubmittedAt     *time.Time               `json:"submitted_at"`
-	Total           int                      `json:"total"`
-	Correct         int                      `json:"correct"`
-	Wrong           int                      `json:"wrong"`
-	Score           float64                  `json:"score"`
-	AIStatus        *string                  `json:"ai_status" db:"ai_status"`
-	AIError         *string                  `json:"ai_error" db:"ai_error"`
-	CreatedAt       time.Time                `json:"created_at"`
-	UpdatedAt       time.Time                `json:"updated_at"`
+	DeviceID        *string                  `json:"-"`
+	// Exits counts the times the student left the exam screen, as the web page or the app reported it.
+	Exits       int        `json:"exits" db:",default"`
+	SubmittedAt *time.Time `json:"submitted_at"`
+	Total       int        `json:"total"`
+	Correct     int        `json:"correct"`
+	Wrong       int        `json:"wrong"`
+	Score       float64    `json:"score"`
+	AIStatus    *string    `json:"ai_status" db:"ai_status"`
+	AIError     *string    `json:"ai_error" db:"ai_error"`
+	CreatedAt   time.Time  `json:"created_at"`
+	UpdatedAt   time.Time  `json:"updated_at"`
 
 	Answers []AttemptAnswer `json:"answers,omitzero" model:"has_many"`
 }
@@ -70,6 +73,8 @@ type AttemptAnswer struct {
 	OptionID   *int64     `json:"option_id"`
 	IsCorrect  *bool      `json:"is_correct"`
 	AnsweredAt *time.Time `json:"answered_at"`
+	// OptionOrder is the order this student sees the options in, when the exam shuffles them.
+	OptionOrder *db.JSON[[]int64] `json:"-"`
 
 	Question *Question `json:"question,omitzero" model:"belongs_to"`
 }

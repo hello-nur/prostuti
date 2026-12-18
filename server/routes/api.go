@@ -34,6 +34,7 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Get("/attempts/{attempt}", api.Attempt)
 		route.Put("/attempts/{attempt}/answers/{question}", api.Answer)
 		route.Post("/attempts/{attempt}/submission", api.Submit)
+		route.Post("/attempts/{attempt}/exits", api.Exit).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-attempt-exits"))
 		route.Get("/board-questions", api.BoardQuestions)
 		route.Get("/creative-questions", api.CreativeQuestions)
 		route.Get("/bookmarks", api.Bookmarks)

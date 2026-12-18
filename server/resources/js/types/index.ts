@@ -150,6 +150,11 @@ export interface Exam {
     starts_at: string | null;
     ends_at: string | null;
     status: 'draft' | 'published';
+    shuffle_questions?: boolean;
+    shuffle_options?: boolean;
+    entry_minutes?: number | null;
+    one_device?: boolean;
+    merit_published_at?: string | null;
     created_at: string;
     questions_count?: number;
     track?: Track | null;

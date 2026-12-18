@@ -23,4 +23,5 @@ var All = []db.Migration{
 	{Name: "2026_12_18_000002_create_roles_and_permissions", Run: createRolesAndPermissions},
 	{Name: "2026_12_19_000001_add_curriculum_to_subjects_and_chapters", Run: addCurriculumToSubjectsAndChapters},
 	{Name: "2026_12_19_000002_create_help_and_support_tables", Run: createHelpAndSupportTables},
+	{Name: "2026_12_19_000003_add_fair_play_to_exams", Run: addFairPlayToExams},
 }

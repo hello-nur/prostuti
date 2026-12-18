@@ -28,6 +28,7 @@ import (
 	"app/handlers/aibatchbookmarks"
 	"app/handlers/aidrafts"
 	"app/handlers/auditlogs"
+	"app/handlers/exammerits"
 	"app/handlers/examquestions"
 	"app/handlers/questionimages"
 	"app/handlers/questionimports"
@@ -103,6 +104,7 @@ func Admin(route *routing.Router) {
 		Update:  adminexams.Update,
 		Destroy: adminexams.Destroy,
 	})
+	exams.Post("/exams/{exam}/merit", exammerits.Store).Name("exams.merit.store")
 	exams.Post("/exams/{exam}/questions", examquestions.Store).Name("exams.questions.store")
 	exams.Put("/exams/{exam}/questions/{question}", examquestions.Update).Name("exams.questions.update")
 	exams.Delete("/exams/{exam}/questions/{question}", examquestions.Destroy).Name("exams.questions.destroy")

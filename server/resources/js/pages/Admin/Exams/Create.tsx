@@ -22,6 +22,10 @@ export default function Create({ tracks }: { tracks: Track[] }) {
                         negative_mark: 0.25,
                         starts_at: '',
                         ends_at: '',
+                        shuffle_questions: true,
+                        shuffle_options: true,
+                        entry_minutes: 0,
+                        one_device: false,
                     }}
                     tracks={tracks}
                     action="/admin/exams"

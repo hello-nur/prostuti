@@ -1751,13 +1751,23 @@ function useSheet(data) {
   const prev = examRun;
   examRun = { attempt: data.attempt, qs: data.questions || [], i: prev && prev.attempt.id === data.attempt.id ? prev.i : 0, busy: false };
 }
-ACT.exStart = async (d, b) => {
-  b.disabled = true;
-  const r = await api("POST", "/exams/" + d.id + "/start");
-  b.disabled = false;
+ACT.exStart = async (d, b, takeOver) => {
+  if (b) b.disabled = true;
+  const r = await api("POST", "/exams/" + d.id + "/start", takeOver ? { take_over: true } : undefined);
+  if (b) b.disabled = false;
+  const code = r.data && r.data.code;
+  if (r.status === 409 && code === "other_device") return ask(L("Open on another device", "অন্য ডিভাইসে খোলা"), L("This exam is open on another phone or browser. Continue here and the other one stops.", "পরীক্ষাটি অন্য ফোন বা ব্রাউজারে খোলা। এখানে চালালে অন্যটি বন্ধ হবে।"), L("Continue here", "এখানে চালাও"), () => ACT.exStart(d, null, true));
+  if (r.status === 409 && code === "late_entry") return toast(L("The time to begin this exam has passed.", "এই পরীক্ষায় ঢোকার সময় শেষ।"));
   if ((r.status !== 201 && r.status !== 200) || !r.data || !r.data.attempt) return toast(apiErr(r));
   examRun = null; useSheet(r.data); go("examrun", {});
 };
+/* Exam managers see how often a student left a live exam, such as switching to another app. */
+document.addEventListener("visibilitychange", () => {
+  const cur = stack[stack.length - 1];
+  if (document.visibilityState === "hidden" && examRun && !examRun.attempt.submitted_at && cur && cur.v === "examrun") api("POST", "/attempts/" + examRun.attempt.id + "/exits");
+});
+const otherDevice = r => r.status === 409 && r.data && r.data.code === "other_device";
+const leftForOtherDevice = () => { toast(L("This exam was opened on another device, so it stopped here.", "পরীক্ষাটি অন্য ডিভাইসে খোলা হয়েছে, তাই এখানে বন্ধ হলো।")); ACT.exDone(); };
 const examLeft = () => examRun && examRun.attempt.deadline_at ? Math.max(0, Math.floor((new Date(examRun.attempt.deadline_at).getTime() - (Date.now() + clockSkew)) / 1000)) : 0;
 function examTick() {
   const cur = stack[stack.length - 1];
@@ -1803,6 +1813,7 @@ ACT.exPick = async d => {
   const r = await api("PUT", "/attempts/" + examRun.attempt.id + "/answers/" + q.id, { option_id: opt });
   examRun.busy = false;
   if (r.status === 200 && r.data && r.data.attempt) useSheet(r.data);
+  else if (otherDevice(r)) return leftForOtherDevice();
   else { q.chosen = was; toast(apiErr(r, "option_id")); if (r.status === 409) return examSubmit(); }
   render();
 };
@@ -1812,6 +1823,7 @@ async function examSubmit() {
   const r = await api("POST", "/attempts/" + examRun.attempt.id + "/submission");
   examRun.busy = false;
   if (r.status === 200 && r.data && r.data.attempt) { useSheet(r.data); render(); window.scrollTo(0, 0); return; }
+  if (otherDevice(r)) return leftForOtherDevice();
   toast(apiErr(r));
 }
 ACT.exSubmit = () => {
@@ -1829,7 +1841,7 @@ VIEWS.ranks = function (p) {
   let html;
   if (d == null) html = '<div class="empty"><span class="spin"></span></div>';
   else if (d.error) html = '<div class="empty"><div class="art">📡</div>' + esc(d.error) + "</div>";
-  else if (d.open === false) html = '<div class="empty"><div class="art">⏳</div>' + L("Ranks open when the exam ends: ", "পরীক্ষা শেষ হলে র‍্যাঙ্ক খুলবে: ") + esc(fmtWhen(d.opens_at)) + "</div>";
+  else if (d.open === false) html = '<div class="empty"><div class="art">⏳</div>' + L("Ranks appear when the merit list is published after the exam ends: ", "পরীক্ষা শেষে মেধাতালিকা প্রকাশ হলে র‍্যাঙ্ক দেখা যাবে: ") + esc(fmtWhen(d.opens_at)) + "</div>";
   else {
     const row = r => '<div class="li"' + (r.user_id === me ? ' style="background:var(--pri-soft)"' : "") + '><span class="num">' + N(r.rank) + '</span><span class="t"><b>' + esc(r.name) + "</b><span>" + esc(r.district || "") + "</span></span><b>" + N(p.exam ? r.score : r.correct) + "</b></div>";
     const ranks = d.ranks || [];

@@ -2,8 +2,10 @@ package catalog
 
 import (
 	"context"
+	"slices"
 
 	"go.laravel.com/date"
+	"go.laravel.com/db"
 	"go.laravel.com/model"
 	"go.laravel.com/storage"
 
@@ -59,7 +61,7 @@ func Sheet(ctx context.Context, attempt *models.Attempt, answers []models.Attemp
 		if q.Chapter != nil {
 			item.Chapter = q.Chapter.Name
 		}
-		for _, o := range q.Options {
+		for _, o := range inOrder(q.Options, a.OptionOrder) {
 			opt := SheetOption{ID: o.ID, Text: o.Text}
 			if reveal {
 				opt.IsCorrect = &o.IsCorrect
@@ -77,6 +79,31 @@ func Sheet(ctx context.Context, attempt *models.Attempt, answers []models.Attemp
 }
 
 // SheetAnswers loads an attempt's questions in order, with what the sheet shows of each.
+// inOrder puts the options in the order this student was given, when the exam shuffled them.
+func inOrder(options []models.QuestionOption, order *db.JSON[[]int64]) []models.QuestionOption {
+	if order == nil || len(order.V) == 0 {
+		return options
+	}
+	place := make(map[int64]int, len(order.V))
+	for i, id := range order.V {
+		place[id] = i
+	}
+	sorted := slices.Clone(options)
+	slices.SortStableFunc(sorted, func(a, b models.QuestionOption) int {
+		pa, okA := place[a.ID]
+		pb, okB := place[b.ID]
+		if !okA {
+			pa = len(place) + a.Position
+		}
+		if !okB {
+			pb = len(place) + b.Position
+		}
+		return pa - pb
+	})
+
+	return sorted
+}
+
 func SheetAnswers(ctx context.Context, attemptID int64) ([]models.AttemptAnswer, error) {
 	return model.Query[models.AttemptAnswer]().
 		WhereEq("attempt_id", attemptID).

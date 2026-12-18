@@ -13,6 +13,7 @@ import (
 	"app/gate"
 	"app/handlers/aipractice"
 	"app/handlers/answers"
+	"app/handlers/attemptexits"
 	"app/handlers/attempts"
 	"app/handlers/bank"
 	"app/handlers/bookmarks"
@@ -119,6 +120,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/tests/{attempt}", attempts.Show).Name("attempts.show")
 				route.Put("/tests/{attempt}/answers/{question}", answers.Update).Name("answers.update")
 				route.Post("/tests/{attempt}/submission", submissions.Store).Name("submissions.store")
+				route.Post("/tests/{attempt}/exits", attemptexits.Store).Name("attempts.exits.store").Middleware(middleware.ThrottlePerMinute(30).WithBucket("attempt-exits"))
 				route.Post("/reports", reports.Store).Name("reports.store").Middleware(middleware.ThrottlePerMinute(10))
 				route.Get("/bank", bank.Index).Name("bank.index")
 				route.Get("/creative", creative.Index).Name("creative.index")

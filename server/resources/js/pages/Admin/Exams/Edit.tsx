@@ -27,6 +27,8 @@ export default function Edit({
     sittings,
     search,
     found,
+    results,
+    ended,
 }: {
     exam: Exam;
     starts_at: string;
@@ -38,6 +40,8 @@ export default function Edit({
     sittings: number;
     search: string;
     found: Item[];
+    results: Sitting[] | null;
+    ended: boolean;
 }) {
     const base = `/admin/exams/${exam.id}`;
     const remove = (item: Item) => router.delete(`${base}/questions/${item.question_id}`, { preserveScroll: true });
@@ -124,6 +128,8 @@ export default function Edit({
                         )}
                     </section>
 
+                    <Results exam={exam} results={results ?? []} ended={ended} />
+
                     <section>
                         <h2 className="mb-2 font-semibold">Settings</h2>
                         <ExamDetails
@@ -136,6 +142,10 @@ export default function Edit({
                                 negative_mark: exam.negative_mark,
                                 starts_at,
                                 ends_at,
+                                shuffle_questions: !!exam.shuffle_questions,
+                                shuffle_options: !!exam.shuffle_options,
+                                entry_minutes: exam.entry_minutes ?? 0,
+                                one_device: !!exam.one_device,
                                 status: exam.status,
                             }}
                             tracks={tracks}
@@ -157,6 +167,100 @@ export default function Edit({
                 </aside>
             </div>
         </AdminLayout>
+    );
+}
+
+interface Sitting {
+    user_id: number;
+    name: string;
+    contact: string | null;
+    started_at: string;
+    submitted_at: string | null;
+    score: number;
+    correct: number;
+    wrong: number;
+    exits: number;
+}
+
+/** Every sitting with its score and how often the student left the exam screen, and the merit list button. */
+function Results({ exam, results, ended }: { exam: Exam; results: Sitting[]; ended: boolean }) {
+    const publish = useForm({});
+    const live = exam.kind === 'live';
+
+    return (
+        <section>
+            <div className="mb-2 flex flex-wrap items-center gap-3">
+                <h2 className="flex-1 font-semibold">Results ({results.length})</h2>
+                {live && exam.merit_published_at && (
+                    <span className="chip bg-ok-soft text-ok">
+                        Merit list published {new Date(exam.merit_published_at).toLocaleString('en-GB')}
+                    </span>
+                )}
+                {live && !exam.merit_published_at && (
+                    <button
+                        className="btn-pri py-1.5"
+                        disabled={!ended || publish.processing}
+                        title={ended ? '' : 'Available when the exam closes'}
+                        onClick={() => {
+                            if (
+                                window.confirm(
+                                    'Publish the merit list? Students see their ranks, and it cannot change.',
+                                )
+                            )
+                                publish.post(`/admin/exams/${exam.id}/merit`, { preserveScroll: true });
+                        }}
+                    >
+                        Publish merit list
+                    </button>
+                )}
+            </div>
+            {publish.errors && 'merit' in publish.errors && (
+                <p className="mb-2 text-sm text-bad">{(publish.errors as Record<string, string>).merit}</p>
+            )}
+            {live && !exam.merit_published_at && (
+                <p className="mb-2 text-xs text-mute">
+                    Students see their answers when the exam closes, but no ranks until you publish the merit list.
+                    Publishing freezes it.
+                </p>
+            )}
+            {results.length === 0 ? (
+                <p className="card p-4 text-sm text-mute">Nobody has sat it yet.</p>
+            ) : (
+                <div className="card overflow-x-auto">
+                    <table className="w-full text-sm">
+                        <thead className="text-left text-xs text-mute">
+                            <tr>
+                                <th className="p-2">Student</th>
+                                <th className="p-2 text-right">Score</th>
+                                <th className="p-2 text-right">Right / wrong</th>
+                                <th className="p-2 text-right">Left the screen</th>
+                                <th className="p-2">Finished</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {results.map((s) => (
+                                <tr key={s.user_id} className="border-t border-line">
+                                    <td className="p-2">
+                                        {s.name}
+                                        <span className="block text-xs text-mute">{s.contact}</span>
+                                    </td>
+                                    <td className="p-2 text-right">{s.score}</td>
+                                    <td className="p-2 text-right">
+                                        {s.correct} / {s.wrong}
+                                    </td>
+                                    <td className={`p-2 text-right ${s.exits >= 3 ? 'font-semibold text-bad' : ''}`}>
+                                        {s.exits}
+                                    </td>
+                                    <td className="p-2 text-xs text-mute">
+                                        {s.submitted_at ? new Date(s.submitted_at).toLocaleString('en-GB') : 'Not yet'}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+        </section>
     );
 }
 

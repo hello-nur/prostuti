@@ -125,6 +125,9 @@ func Answer(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	if err := actions.CheckDevice(&attempt, actions.DeviceID(r)); err != nil {
+		return otherDevice(err)
+	}
 
 	_, err = actions.Answer(r, &attempt, question, form.OptionID)
 	switch {
@@ -144,11 +147,32 @@ func Submit(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	if err := actions.CheckDevice(&attempt, actions.DeviceID(r)); err != nil {
+		return otherDevice(err)
+	}
 	if err := actions.Submit(r, &attempt); err != nil {
 		return web.Fail(err)
 	}
 
 	return sheet(r, &attempt, 200)
+}
+
+// otherDevice answers 409 when a one-device exam sitting was taken over by another phone or browser.
+func otherDevice(err error) *web.Response {
+	return web.JSON(map[string]string{"message": err.Error(), "code": "other_device"}).WithStatus(409)
+}
+
+// Exit counts one time the student left the exam screen, as the app reports it.
+func Exit(r *web.Request) *web.Response {
+	attempt, err := ownAttempt(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := actions.RecordExit(r, &attempt); err != nil {
+		return web.Fail(err)
+	}
+
+	return web.NoContent()
 }
 
 func ownAttempt(r *web.Request) (models.Attempt, error) {

@@ -10,6 +10,11 @@ export interface ExamFields {
     negative_mark: number;
     starts_at: string;
     ends_at: string;
+    shuffle_questions: boolean;
+    shuffle_options: boolean;
+    /** Minutes after the start a student may still begin; 0 means until the end. */
+    entry_minutes: number;
+    one_device: boolean;
     status?: 'draft' | 'published';
 }
 
@@ -59,7 +64,11 @@ export default function ExamDetails({
                 <div className="grid gap-2 sm:grid-cols-2">
                     {(
                         [
-                            ['live', 'Live exam', 'Everyone sits it in a fixed window. Ranks open when it ends.'],
+                            [
+                                'live',
+                                'Live exam',
+                                'Everyone sits it in a fixed window. Answers open when it ends; ranks when you publish the merit list.',
+                            ],
                             [
                                 'mock',
                                 'Model test',
@@ -181,8 +190,47 @@ export default function ExamDetails({
                         A student who starts late still has to finish by the closing time. Keep the window a little
                         longer than the exam so everyone gets the full time.
                     </p>
+                    <div>
+                        <label className="label" htmlFor="exam-entry">
+                            Late entry (minutes after opening)
+                        </label>
+                        <input
+                            id="exam-entry"
+                            type="number"
+                            min={0}
+                            max={600}
+                            className="field"
+                            value={data.entry_minutes}
+                            onChange={(e) => setData('entry_minutes', Number(e.target.value))}
+                        />
+                        <p className="mt-1 text-xs text-mute">0 lets students begin any time until it closes.</p>
+                        {errors.entry_minutes && <p className="mt-1 text-sm text-bad">{errors.entry_minutes}</p>}
+                    </div>
                 </>
             )}
+
+            <fieldset className="space-y-2 sm:col-span-2">
+                <legend className="label">Fair play</legend>
+                {(
+                    [
+                        ['shuffle_questions', 'Shuffle the question order for each student'],
+                        ['shuffle_options', 'Shuffle the options of each question for each student'],
+                        [
+                            'one_device',
+                            'One device per sitting: a second phone or browser must take the sitting over, which stops the first',
+                        ],
+                    ] as const
+                ).map(([name, label]) => (
+                    <label key={name} className="flex items-center gap-2 text-sm">
+                        <input type="checkbox" checked={data[name]} onChange={(e) => setData(name, e.target.checked)} />
+                        {label}
+                    </label>
+                ))}
+                <p className="text-xs text-mute">
+                    Marking follows the chosen option, not its place, so shuffled sheets are marked the same. Times a
+                    student leaves the exam screen are counted on the results below.
+                </p>
+            </fieldset>
 
             <div className="sm:col-span-2">
                 <label className="label" htmlFor="exam-description">

@@ -161,6 +161,9 @@ func Show(r *web.Request) *web.Response {
 			return web.Fail(err)
 		}
 	}
+	if err := actions.CheckDevice(&attempt, actions.DeviceID(r)); err != nil {
+		return web.RedirectRoute("exams.show", "exam", *attempt.ExamID)
+	}
 
 	answers, err := catalog.SheetAnswers(r, attempt.ID)
 	if err != nil {
@@ -178,7 +181,7 @@ func Show(r *web.Request) *web.Response {
 			return web.Fail(err)
 		}
 		open := e.ResultsOpen(date.Now(r))
-		exam = &examInfo{ID: e.ID, Kind: e.Kind, EndsAt: e.EndsAt, ResultsOpen: open}
+		exam = &examInfo{ID: e.ID, Kind: e.Kind, EndsAt: e.EndsAt, ResultsOpen: open, MeritOpen: e.MeritOpen()}
 		catalog.HideScore(&attempt, open)
 	}
 
@@ -197,6 +200,7 @@ type examInfo struct {
 	Kind        models.ExamKind `json:"kind"`
 	EndsAt      *time.Time      `json:"ends_at"`
 	ResultsOpen bool            `json:"results_open"`
+	MeritOpen   bool            `json:"merit_open"`
 }
 
 func title(form NewAttempt, subjects []models.Subject) string {
