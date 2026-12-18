@@ -10,7 +10,8 @@ import (
 )
 
 func Schedule(ctx context.Context, s *schedule.Schedule) {
-	s.Call("flag-question-stats", actions.FlagQuestionStats).DailyAt("03:00")
+	// Question statistics, flags for reviewers and students' abilities, for adaptive Daily Doses.
+	s.Call("adaptive-estimates", actions.AdaptiveNightly).DailyAt("03:00").WithoutOverlapping()
 	// Bangladesh is UTC+6: 18:30 UTC is half past midnight there, so a new day's decay is in before students wake.
 	s.Call("mastery-decay", actions.DecayMastery).DailyAt("18:30").WithoutOverlapping()
 	// 18:45 UTC is quarter to one in Bangladesh: the day just ended is complete, and decay has run.

@@ -110,8 +110,32 @@ type Settings struct {
 	// TranscribeModel is the Groq speech-to-text model that writes down Speaking answers.
 	TranscribeModel string `json:"transcribe_model"`
 
+	// Adaptive holds the thresholds of the nightly question statistics and adaptive Daily Dose picking.
+	Adaptive Adaptive `json:"adaptive"`
+
 	// SnapPerDay is how many photographed questions a student may have explained in 24 hours; 0 turns it off.
 	SnapPerDay int `json:"snap_per_day"`
+}
+
+// Adaptive sets the nightly question statistics and how far above a student's ability the Daily Dose aims.
+type Adaptive struct {
+	// MinAnswers is how many answers a question needs before its statistics count.
+	MinAnswers int `json:"min_answers"`
+	// TooEasy and TooHard flag questions whose share of right answers is at least or at most these.
+	TooEasy float64 `json:"too_easy"`
+	TooHard float64 `json:"too_hard"`
+	// MinDiscrimination flags questions whose discrimination is below it: strong students get them wrong as often as
+	// weak ones.
+	MinDiscrimination float64 `json:"min_discrimination"`
+	// Above is how far above the student's ability, in logits, the Daily Dose aims: 0.5 gives about a 40% chance of a
+	// wrong answer, which is hard enough to stretch and easy enough to keep going.
+	Above float64 `json:"above"`
+	// AbilityDays is how many days of answers a student's ability is estimated from.
+	AbilityDays int `json:"ability_days"`
+}
+
+func DefaultAdaptive() Adaptive {
+	return Adaptive{MinAnswers: 30, TooEasy: 0.95, TooHard: 0.20, MinDiscrimination: 0, Above: 0.5, AbilityDays: 180}
 }
 
 // CQMarking is the AI marking of written creative-question answers.
@@ -363,6 +387,7 @@ func Defaults() Settings {
 		CQMarking:            DefaultCQMarking(),
 		SnapPerDay:           5,
 		IELTSPerDay:          2,
+		Adaptive:             DefaultAdaptive(),
 		SpeakingPerDay:       1,
 		SpeakingSeconds:      150,
 		TranscribeModel:      "whisper-large-v3-turbo",

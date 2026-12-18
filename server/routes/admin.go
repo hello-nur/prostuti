@@ -5,6 +5,7 @@ import (
 	"go.laravel.com/routing"
 
 	"app/gate"
+	"app/handlers/adminadaptive"
 	"app/handlers/adminapp"
 	"app/handlers/adminassignments"
 	"app/handlers/adminbadges"
@@ -103,6 +104,11 @@ func Admin(route *routing.Router) {
 	questions.Post("/question-media", questionmedia.Store).Name("question-media.store").Middleware(middleware.ThrottlePerMinute(60).WithBucket("question-media"))
 
 	route.Middleware(gate.Can(permissions.QuestionsView)).Get("/coverage", admincoverage.Index).Name("coverage.index")
+
+	route.Middleware(gate.Can(permissions.QuestionsPublish, permissions.AdaptiveManage)).Get("/adaptive", adminadaptive.Index).Name("adaptive.index")
+	adaptive := route.Middleware(gate.Can(permissions.AdaptiveManage))
+	adaptive.Put("/adaptive", adminadaptive.Update).Name("adaptive.update")
+	adaptive.Put("/tracks/{track}/adaptive", adminadaptive.UpdateTrack).Name("tracks.adaptive.update")
 
 	review := route.Middleware(gate.Can(permissions.QuestionsPublish))
 	review.Put("/question-statuses", questionstatuses.Update).Name("question-statuses.update")

@@ -104,6 +104,9 @@ func PartLabel(t QuestionType, part int) string {
 const (
 	TooEasy = "too_easy"
 	TooHard = "too_hard"
+	// StrongWrong marks a question that strong students get wrong as often as weak ones, or more: often a wrong key
+	// or an unclear question.
+	StrongWrong = "strong_wrong"
 )
 
 // Open reports at which a published question is hidden until a reviewer checks it...
@@ -134,8 +137,12 @@ type Question struct {
 	ReportCount   int            `json:"report_count" db:",default"`
 	AnsweredCount int            `json:"answered_count" db:",default"`
 	CorrectCount  int            `json:"correct_count" db:",default"`
-	CreatedAt     time.Time      `json:"created_at"`
-	UpdatedAt     time.Time      `json:"updated_at"`
+	// DifficultyLogit and Discrimination are measured nightly from students' answers once enough have answered.
+	DifficultyLogit *float64   `json:"difficulty_logit"`
+	Discrimination  *float64   `json:"discrimination"`
+	StatsAt         *time.Time `json:"stats_at"`
+	CreatedAt       time.Time  `json:"created_at"`
+	UpdatedAt       time.Time  `json:"updated_at"`
 
 	Options  []QuestionOption `json:"options,omitzero" model:"has_many"`
 	Parts    []CQPart         `json:"parts,omitzero" model:"has_many"`

@@ -86,6 +86,7 @@ export default function Index({ questions, filters, subjects, chapters, statuses
                     <option value="">Any answer rate</option>
                     <option value="too_easy">Almost everyone right</option>
                     <option value="too_hard">Almost everyone wrong</option>
+                    <option value="strong_wrong">Strong students get it wrong</option>
                 </select>
                 <select
                     className="field"

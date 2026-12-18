@@ -64,7 +64,9 @@ export interface AdminQuestion {
     audio_url?: string | null;
     audio_path?: string | null;
     option_images?: (string | null)[];
-    stats_flag: 'too_easy' | 'too_hard' | null;
+    stats_flag: 'too_easy' | 'too_hard' | 'strong_wrong' | null;
+    difficulty_logit?: number | null;
+    discrimination?: number | null;
     explanation: string | null;
     difficulty: number;
     language: string;
@@ -125,4 +127,5 @@ export const reasonText: Record<string, string> = {
 export const flagText: Record<string, string> = {
     too_easy: 'Almost everyone gets this right',
     too_hard: 'Almost everyone gets this wrong',
+    strong_wrong: 'Strong students get this wrong',
 };

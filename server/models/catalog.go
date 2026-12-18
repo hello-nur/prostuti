@@ -29,7 +29,9 @@ type Track struct {
 	PlacementCount   int `json:"placement_count" db:",default"`
 	PlacementMinutes int `json:"placement_minutes" db:",default"`
 	// Active groups are the ones students can pick; a new group stays hidden until its content target is met.
-	Active    bool      `json:"active" db:",default"`
+	Active bool `json:"active" db:",default"`
+	// Adaptive Daily Doses pick questions just above each student's measured ability.
+	Adaptive  bool      `json:"adaptive" db:",default"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 

@@ -456,30 +456,3 @@ func optional(s string) *string {
 
 	return &s
 }
-
-// Thresholds for the nightly statistics check: a question needs enough answers before its rate means anything...
-const (
-	StatsMinAnswers = 30
-	TooEasyRate     = 0.95
-	TooHardRate     = 0.20
-)
-
-// FlagQuestionStats marks published questions that nearly everyone, or nearly no one, answers correctly.
-func FlagQuestionStats(ctx context.Context) error {
-	rate := "correct_count::float / answered_count"
-	enough := func() *db.Query { return db.Table("questions").WhereGe("answered_count", StatsMinAnswers) }
-
-	return db.Transaction(ctx, func(ctx context.Context) error {
-		if _, err := db.Table("questions").WhereNotNull("stats_flag").Update(ctx, db.Values{"stats_flag": nil}); err != nil {
-			return fmt.Errorf("clear stats flags: %w", err)
-		}
-		if _, err := enough().WhereRaw(rate+" >= ?", TooEasyRate).Update(ctx, db.Values{"stats_flag": models.TooEasy}); err != nil {
-			return fmt.Errorf("flag easy questions: %w", err)
-		}
-		if _, err := enough().WhereRaw(rate+" <= ?", TooHardRate).Update(ctx, db.Values{"stats_flag": models.TooHard}); err != nil {
-			return fmt.Errorf("flag hard questions: %w", err)
-		}
-
-		return nil
-	})
-}

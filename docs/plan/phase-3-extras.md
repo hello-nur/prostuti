@@ -30,7 +30,7 @@ Read `README.md` and the earlier phase files first.
 
 ### 3.4 Adaptive difficulty
 
-- [ ] Done
+- [x] Done
 
 **Build:** questions already store `answered_count`, `correct_count`, `difficulty` and `stats_flag`. A nightly job estimates each question's difficulty and how well it separates strong from weak students; questions nearly everyone gets right or wrong, or that strong students get wrong, are flagged to reviewers. Each student gets an ability estimate per subject; the Daily Dose picks questions just above it.
 
