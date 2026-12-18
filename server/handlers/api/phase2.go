@@ -375,11 +375,20 @@ type SyncAnswer struct {
 	AnsweredAt time.Time `json:"answered_at"`
 }
 
-// SyncBatch is what the app made offline: bookmark changes, and practice answers from offline packs under one ref.
+// SyncDose is one day's Daily Dose that the app answered offline.
+type SyncDose struct {
+	Day     string               `json:"day"`
+	Answers []actions.DoseAnswer `json:"answers"`
+}
+
+// SyncBatch is what the app made offline: bookmark changes, practice answers from offline packs under one ref, Daily Dose
+// answers, and the XP the app counted for each day.
 type SyncBatch struct {
-	Bookmarks []SyncBookmark `json:"bookmarks"`
-	Ref       string         `json:"ref"`
-	Answers   []SyncAnswer   `json:"answers"`
+	Bookmarks []SyncBookmark   `json:"bookmarks"`
+	Ref       string           `json:"ref"`
+	Answers   []SyncAnswer     `json:"answers"`
+	Daily     []SyncDose       `json:"daily"`
+	Days      []actions.AppDay `json:"days"`
 }
 
 func (f *SyncBatch) Rules() validation.Rules {
@@ -387,6 +396,8 @@ func (f *SyncBatch) Rules() validation.Rules {
 		rule.Field(&f.Bookmarks, rule.Max(500)),
 		rule.Field(&f.Ref, rule.When(len(f.Answers) > 0, rule.Required), rule.Max(64)),
 		rule.Field(&f.Answers, rule.Max(1000)),
+		rule.Field(&f.Daily, rule.Max(14)),
+		rule.Field(&f.Days, rule.Max(60)),
 	)
 }
 
@@ -431,6 +442,19 @@ func Sync(r *web.Request) *web.Response {
 		}
 	}
 
+	for _, dose := range form.Daily {
+		day, err := actions.ParseDay(dose.Day)
+		if err != nil || day.After(actions.Today(r)) || day.Before(actions.Today(r).AddDate(0, 0, -7)) || len(dose.Answers) > 100 {
+			continue
+		}
+		if _, err := actions.RecordDoseAnswers(r, user, day, dose.Answers); err != nil && !db.IsNotFound(err) {
+			return web.Fail(err)
+		}
+	}
+	if err := actions.MergeAppDays(r, user.ID, form.Days); err != nil {
+		return web.Fail(err)
+	}
+
 	marks, err := model.Query[models.Bookmark]().WhereEq("user_id", user.ID).OrderBy("id").Get(r)
 	if err != nil {
 		return web.Fail(err)
@@ -439,8 +463,13 @@ func Sync(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	resp, err := standing(r, user)
+	if err != nil {
+		return web.Fail(err)
+	}
+	resp["bookmarks"], resp["results"], resp["answers_recorded"] = marks, saved, recorded
 
-	return web.JSON(map[string]any{"bookmarks": marks, "results": saved, "answers_recorded": recorded})
+	return web.JSON(resp)
 }
 
 // recordOffline stores offline practice as one finished practice attempt, so progress and leaderboards count it.

@@ -188,6 +188,11 @@ export default function Show({
             {waiting && exam && <Waiting exam={exam} />}
             {finished && !waiting && <Result attempt={attempt} exam={exam} filter={filter} setFilter={setFilter} />}
             {!finished && !mock && <Progress attempt={attempt} />}
+            {attempt.mode === 'daily' && finished && (
+                <Link href="/today" className="card mb-4 block p-4 text-center font-semibold text-ok hover:border-pri">
+                    Daily Dose done! See your streak → · আজকের ডোজ শেষ!
+                </Link>
+            )}
 
             <ol className="space-y-4">
                 {shown.map((q) => {

@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/catalog"
 	"app/handlers/exams"
 	"app/models"
@@ -45,7 +46,18 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	streak, err := actions.StreakOf(r, user.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	xp, err := actions.XPOf(r, user.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Dashboard", inertia.Props{
+		"streak":   streak,
+		"xp":       xp,
 		"live":     live,
 		"track":    track,
 		"subjects": subjects,

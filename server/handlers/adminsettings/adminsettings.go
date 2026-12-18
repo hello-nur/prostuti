@@ -99,6 +99,8 @@ func Update(r *web.Request) *web.Response {
 	if !user.Can(r, permissions.AISettings, models.Anywhere) {
 		next = keepAI(next, old)
 	}
+	// The study rules have their own page; this form never sends them.
+	next.Study = old.Study
 	next.AlertContact = strings.TrimSpace(next.AlertContact)
 	if len(next.Curricula) == 0 {
 		next.Curricula = settings.Defaults().Curricula

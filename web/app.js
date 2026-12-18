@@ -120,7 +120,10 @@ function mergePacks() {
 }
 mergePacks();
 let BYID = {};
-function reindex() { BYID = {}; BANK.concat(SRVQ, S.ai).forEach(q => { BYID[q.id] = q; }); }
+function reindex() {
+  BYID = {}; BANK.concat(SRVQ, S.ai).forEach(q => { BYID[q.id] = q; });
+  Object.values(S.dose || {}).forEach(d => (d.qs || []).forEach(q => { if (!BYID[q.id]) BYID[q.id] = q; }));
+}
 reindex();
 const pool = (filter) => BANK.concat(SRVQ, S.ai).filter(q => S.reported.indexOf(q.id) < 0 && filter(q));
 
@@ -159,11 +162,13 @@ function record(q, ok, choice) {
   const a = S.stats.ans[q.id] || { c: 0, w: 0 };
   ok ? a.c++ : a.w++; a.t = Date.now(); S.stats.ans[q.id] = a;
   const d = today(); S.stats.days[d] = (S.stats.days[d] || 0) + 1;
+  if (ok) { S.stats.right = S.stats.right || {}; S.stats.right[d] = (S.stats.right[d] || 0) + 1; }
   const mi = S.mis.indexOf(q.id);
   if (!ok && mi < 0) S.mis.unshift(q.id);
   if (ok && mi >= 0) S.mis.splice(mi, 1);
 }
 function streak() {
+  if (S.acct && S.srv && S.srv.streak) return S.srv.streak.current;
   let n = 0; const d = new Date();
   if (!S.stats.days[today()]) d.setDate(d.getDate() - 1);
   for (;;) {
@@ -410,7 +415,7 @@ VIEWS.home = function () {
       : days > 0 ? '<div class="row" style="align-items:flex-end;gap:8px;margin-top:6px"><span class="big">' + N(days) + '</span><span style="padding-bottom:6px">' + L("days left", "দিন বাকি") + '</span></div><div class="k" style="margin-top:4px">' + L("Exam starts", "পরীক্ষা শুরু") + " " + esc(new Date(ed + "T10:00:00").toLocaleDateString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric" })) + "</div>"
       : '<div style="font-size:22px;font-weight:700;margin:6px 0">' + L("Exam time — you've got this!", "পরীক্ষা চলছে — তুমি পারবে!") + "</div>") + "</div>" +
     (isAdmin() ? '<button class="card row" style="width:100%;border:2px dashed var(--amber);text-align:start" data-a="go" data-v="admin"><span class="pill a">ADMIN</span><span class="grow small">' + L("Viewing as ", "দেখছ: ") + "<b>" + esc(examLabel()) + '</b></span><span class="small" style="color:var(--pri);font-weight:600">' + L("Switch ›", "বদলাও ›") + "</span></button>" : "") +
-    homeServer() +
+    homeServer() + doseCard() +
     '<div class="card row"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="' + ringR + '" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="' + ringR + '" fill="none" stroke="var(--pri)" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + ringC + '" stroke-dashoffset="' + ringC * (1 - ringP) + '" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">' + N(Math.round(ringP * 100)) + '%</text></svg>' +
     '<div class="grow"><b>' + esc(hello) + (p.name ? ", " + esc(p.name) : "") + '!</b><div class="small mute">' + L("Today", "আজ") + " " + N(done) + "/" + N(goal) + " " + L("questions", "প্রশ্ন") + " · 🔥 " + N(streak()) + " " + L("day streak", "দিনের ধারাবাহিকতা") + "</div></div></div>" +
     '<div class="qa">' +
@@ -430,6 +435,45 @@ VIEWS.home = function () {
     '<div class="stat"><div><b>' + N(totalAns) + "</b><span>" + L("answered", "উত্তর দিয়েছ") + "</span></div><div><b>" + N(pct(totalOk, totalAns)) + "%</b><span>" + L("accuracy", "সঠিকতা") + "</span></div><div><b>" + N(S.stats.history.length) + "</b><span>" + L("tests taken", "টেস্ট দিয়েছ") + "</span></div></div>";
   return { title: L("Prostuti", "প্রস্তুতি"), html };
 };
+/* ---- Daily Dose: the server's short daily set, cached for today and tomorrow so it works offline ---- */
+const bdDay = (plus) => new Date(Date.now() + 6 * 3600000 + (plus || 0) * 86400000).toISOString().slice(0, 10);
+function doseCard() {
+  const d = S.acct && S.dose && S.dose[bdDay()];
+  if (!d || !(d.qs || []).length) return "";
+  const xp = S.srv && S.srv.xp ? " · ⭐ " + N(S.srv.xp.total) + " XP" : "";
+  return '<button class="card row" style="width:100%;text-align:start" data-a="dose"><span style="font-size:24px" aria-hidden="true">🔥</span><span class="grow"><b>' +
+    (d.done ? L("Daily Dose done for today", "আজকের ডোজ শেষ") : L("Your Daily Dose", "আজকের ডোজ") + " · " + N(d.qs.length) + " " + L("questions", "প্রশ্ন")) +
+    '</b><span class="small mute" style="display:block">' + N(streak()) + " " + L("day streak", "দিনের ধারাবাহিকতা") + xp + "</span></span>" +
+    '<span class="small" style="color:var(--pri);font-weight:600">' + (d.done ? "✓" : L("Start ›", "শুরু ›")) + "</span></button>";
+}
+ACT.dose = () => {
+  const day = bdDay(), d = S.dose && S.dose[day];
+  if (!d) return;
+  if (d.done) return toast(L("Done for today — come back tomorrow!", "আজকের ডোজ শেষ — কাল আবার এসো!"));
+  startQuiz({ mode: "practice", title: L("Daily Dose", "আজকের ডোজ"), qs: d.qs.map(q => BYID[q.id] || q), meta: { dose: day } });
+};
+function doseAnswer(day, q, choice) {
+  const d = S.dose && S.dose[day]; if (!d) return;
+  const sv = TO_SRV[q.id] || (String(q.id)[0] === "d" ? Number(String(q.id).slice(1)) : null);
+  if (sv) { d.ans = d.ans || []; if (!d.ans.some(a => a.question_id === sv)) d.ans.push({ question_id: sv, choice: choice }); }
+  if ((d.ans || []).length >= d.qs.length) { d.done = true; d.unsent = true; }
+}
+async function syncDose() {
+  const r = await api("GET", "/daily");
+  if (r.status !== 200 || !r.data) return;
+  S.srv = { streak: r.data.streak, xp: r.data.xp };
+  S.dose = S.dose || {};
+  (r.data.sets || []).forEach(set => {
+    const have = S.dose[set.day] || {};
+    const qs = (set.questions || []).map(x => {
+      const local = FROM_SRV[x.id];
+      return local && BYID[local] ? { id: local } : { id: "d" + x.id, s: x.subject, c: x.chapter - 1, q: x.q, o: x.options, a: x.answer, e: x.explanation || "", src: "server" };
+    }).filter(q => q.id[0] !== "d" || (SUB[q.s] && Array.isArray(q.o) && q.o.length === 4));
+    S.dose[set.day] = { qs, done: set.finished || !!have.done, ans: have.ans || [], unsent: !!have.unsent && !set.finished };
+  });
+  Object.keys(S.dose).forEach(k => { if (k < bdDay(-8)) delete S.dose[k]; });
+  reindex();
+}
 function homeServer() {
   if (!serverUrl()) return "";
   if (!S.acct) return '<button class="card row" style="width:100%;text-align:start" data-a="toAccount"><span style="font-size:22px" aria-hidden="true">🏆</span><span class="grow"><b>' + L("Join live exams", "লাইভ পরীক্ষায় অংশ নাও") + '</b><span class="small mute" style="display:block">' + L("Sign in free to sync across phones and see your rank", "ফ্রি সাইন ইন করে সব ফোনে সিঙ্ক করো ও র‍্যাঙ্ক দেখো") + '</span></span><span class="small" style="color:var(--pri);font-weight:600">›</span></button>';
@@ -819,7 +863,9 @@ ACT.qPick = d => {
     if (quiz.shown[quiz.i]) return;
     quiz.ans[quiz.i] = k; quiz.shown[quiz.i] = true;
     const it = quiz.items[quiz.i], q = BYID[it.id];
-    record(q, q.a === it.perm[k], it.perm[k]); save();
+    record(q, q.a === it.perm[k], it.perm[k]);
+    if (quiz.meta && quiz.meta.dose) doseAnswer(quiz.meta.dose, q, it.perm[k]);
+    save();
   } else {
     quiz.ans[quiz.i] = quiz.ans[quiz.i] === k ? undefined : k;
     if (quiz.ans[quiz.i] === undefined) delete quiz.ans[quiz.i];
@@ -1644,10 +1690,16 @@ async function syncAccount() {
   const sent = Object.keys(ob.bm).slice(0, 500).map(k => [k, ob.bm[k]]);
   const body = { bookmarks: sent.map(x => ({ question_id: Number(x[0]), removed: x[1] === "x" })) };
   if (ob.sending) { body.ref = ob.sending.ref; body.answers = ob.sending.answers; }
+  const doses = Object.keys(S.dose || {}).filter(k => S.dose[k].unsent && (S.dose[k].ans || []).length);
+  body.daily = doses.map(k => ({ day: k, answers: S.dose[k].ans }));
+  const right = S.stats.right || {};
+  body.days = Object.keys(S.stats.days).filter(k => k >= bdDay(-30)).map(k => ({ day: k, answered: S.stats.days[k], correct: right[k] || 0 }));
   const r = await api("POST", "/sync", body);
   if (r.status === 422) ob.sending = null; // a batch the server refuses would block every later sync
   if (r.status !== 200 || !r.data) return false;
   ob.sending = null;
+  doses.forEach(k => { S.dose[k].unsent = false; });
+  if (r.data.streak) S.srv = { streak: r.data.streak, xp: r.data.xp };
   sent.forEach(x => { if (ob.bm[x[0]] === x[1]) delete ob.bm[x[0]]; });
   (r.data.bookmarks || []).forEach(b => {
     const id = FROM_SRV[b.question_id];
@@ -1659,18 +1711,18 @@ let syncing = false;
 async function syncAll(manual) {
   if (syncing || !serverUrl() || !S.profile) return;
   syncing = true;
-  const before = packCount() + "/" + S.bm.length + "/" + ((S.acct && S.acct.unread) || 0);
+  const before = packCount() + "/" + S.bm.length + "/" + ((S.acct && S.acct.unread) || 0) + "/" + JSON.stringify(S.srv || null) + Object.keys(S.dose || {}).length;
   let ok = true;
   try {
     const packs = await syncPacks(manual);
     if (packs.failed) ok = false;
     await syncTemplates(manual);
-    if (S.acct) { await syncMe(); if (S.acct && !(await syncAccount())) ok = false; }
+    if (S.acct) { await syncMe(); if (S.acct && !(await syncAccount())) ok = false; if (S.acct) { try { await syncDose(); } catch (e) { ok = false; } } }
     if (ok) S.lastSync = Date.now();
     save();
   } finally { syncing = false; }
   if (manual) toast(ok ? L("Synced ✓", "সিঙ্ক হয়েছে ✓") : L("Could not reach Prostuti. Your work is safe and will sync later.", "প্রস্তুতি সার্ভারে পৌঁছানো যায়নি। তোমার কাজ নিরাপদ, পরে সিঙ্ক হবে।"));
-  const after = packCount() + "/" + S.bm.length + "/" + ((S.acct && S.acct.unread) || 0);
+  const after = packCount() + "/" + S.bm.length + "/" + ((S.acct && S.acct.unread) || 0) + "/" + JSON.stringify(S.srv || null) + Object.keys(S.dose || {}).length;
   const cur = stack[stack.length - 1];
   if ((manual || before !== after) && !modalOpen && cur && ["home", "settings", "account", "subjects", "subject"].indexOf(cur.v) >= 0) render();
 }

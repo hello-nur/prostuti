@@ -21,6 +21,7 @@ import (
 	"app/handlers/adminsettings"
 	"app/handlers/adminstaff"
 	"app/handlers/adminstudents"
+	"app/handlers/adminstudysettings"
 	"app/handlers/adminsubjects"
 	"app/handlers/admintickets"
 	"app/handlers/admintopics"
@@ -50,6 +51,7 @@ import (
 	"app/handlers/userblocks"
 	"app/handlers/userpasswords"
 	"app/handlers/userroles"
+	"app/handlers/userstreaks"
 	"app/permissions"
 )
 
@@ -165,6 +167,7 @@ func Admin(route *routing.Router) {
 	students := route.Middleware(gate.Can(permissions.StudentsView))
 	students.Get("/students", adminstudents.Index).Name("students.index")
 	students.Put("/students/{user}", adminstudents.Update).Name("students.update")
+	students.Post("/users/{user}/streak", userstreaks.Store).Name("users.streak.store")
 
 	staff := route.Middleware(gate.Can(permissions.StaffManage))
 	staff.Get("/staff", adminstaff.Index).Name("staff.index")
@@ -183,6 +186,8 @@ func Admin(route *routing.Router) {
 	settings := route.Middleware(gate.Can(permissions.SettingsEdit))
 	settings.Get("/settings", adminsettings.Edit).Name("settings.edit")
 	settings.Put("/settings", adminsettings.Update).Name("settings.update")
+	settings.Get("/study-settings", adminstudysettings.Edit).Name("study-settings.edit")
+	settings.Put("/study-settings", adminstudysettings.Update).Name("study-settings.update")
 	settings.Post("/sms-tests", smstests.Store).Name("sms-tests.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("sms-tests"))
 
 	route.Middleware(gate.Can(permissions.HelpManage)).Resource("help-articles", routing.Resource{

@@ -123,7 +123,7 @@ export interface Topic {
 
 export interface Attempt {
     id: number;
-    mode: 'practice' | 'mock' | 'exam' | 'ai';
+    mode: 'practice' | 'mock' | 'exam' | 'ai' | 'daily';
     ai_status: 'pending' | 'ready' | 'failed' | null;
     ai_error: string | null;
     title: string;
@@ -376,4 +376,18 @@ export interface SubjectCard extends ConceptCard {
     topic: string;
     chapter_id: number;
     chapter: number;
+}
+
+export interface StreakState {
+    current: number;
+    best: number;
+    freezes: number;
+    last_active_on: string | null;
+    done_today: boolean;
+}
+
+export interface XPState {
+    total: number;
+    today: number;
+    week: number;
 }

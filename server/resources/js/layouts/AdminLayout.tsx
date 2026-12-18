@@ -43,6 +43,7 @@ export default function AdminLayout({ title, children }: { title: string; childr
         { href: '/admin/users', label: 'Users', icon: 'user', show: has('students.view') || has('staff.manage') },
         { href: '/admin/roles', label: 'Roles', icon: 'lock', show: has('roles.manage') },
         { href: '/admin/settings', label: 'Settings', icon: 'lock', show: has('settings.edit') },
+        { href: '/admin/study-settings', label: 'Study settings', icon: 'timer', show: has('settings.edit') },
         { href: '/admin/audit', label: 'Audit log', icon: 'check', show: has('audit.view') },
     ].filter((i): i is MenuItem => i.show);
 

@@ -17,6 +17,8 @@ const (
 	ExamMode AttemptMode = "exam"
 	// AIPractice is practice on fresh questions the AI writes for the student...
 	AIPractice AttemptMode = "ai"
+	// Daily is a Daily Dose: the day's short set of review, chapter and mixed questions.
+	Daily AttemptMode = "daily"
 )
 
 const (

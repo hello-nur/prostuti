@@ -29,7 +29,13 @@ func Me(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.JSON(map[string]any{"user": user, "needs_profile": !user.HasProfile(), "unread_notices": unread})
+	resp, err := standing(r, user)
+	if err != nil {
+		return web.Fail(err)
+	}
+	resp["user"], resp["needs_profile"], resp["unread_notices"] = user, !user.HasProfile(), unread
+
+	return web.JSON(resp)
 }
 
 func UpdateMe(r *web.Request) *web.Response {

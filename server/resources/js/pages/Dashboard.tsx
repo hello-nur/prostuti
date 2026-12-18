@@ -1,6 +1,15 @@
 import { Link, usePage } from '@inertiajs/react';
 import AppLayout from '@/layouts/AppLayout';
-import { dhakaTime, type Attempt, type Exam, type SharedProps, type Subject, type Track } from '@/types';
+import {
+    dhakaTime,
+    type Attempt,
+    type Exam,
+    type SharedProps,
+    type StreakState,
+    type Subject,
+    type Track,
+    type XPState,
+} from '@/types';
 import { scoreText } from '@/components/format';
 import Icon, { type IconName } from '@/components/Icon';
 import SubjectArt from '@/components/SubjectArt';
@@ -18,7 +27,11 @@ export default function Dashboard({
     subjects,
     recent,
     stats,
+    streak,
+    xp,
 }: {
+    streak: StreakState;
+    xp: XPState;
     live: Exam | null;
     track: Track;
     subjects: Subject[];
@@ -59,6 +72,19 @@ export default function Dashboard({
                     Start a mock test
                 </Link>
             </section>
+
+            <Link href="/today" className="card mt-6 flex items-center gap-4 p-4 hover:border-pri">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-warn-soft text-xl">🔥</span>
+                <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">
+                        {streak.done_today ? 'Daily Dose done for today' : 'Your Daily Dose is ready'} · আজকের ডোজ
+                    </span>
+                    <span className="block text-sm text-mute">
+                        {streak.current}-day streak · {xp.total} XP
+                    </span>
+                </span>
+                <span className="shrink-0 text-sm font-medium text-pri">{streak.done_today ? 'See' : 'Start →'}</span>
+            </Link>
 
             {live && <LiveExam exam={live} />}
 

@@ -49,6 +49,7 @@ import (
 	"app/handlers/submissions"
 	"app/handlers/support"
 	"app/handlers/supportreplies"
+	"app/handlers/today"
 	"app/handlers/tutormessages"
 	"app/handlers/twofactor"
 	"app/handlers/twofactorchallenges"
@@ -113,6 +114,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 			route.Middleware(gate.HasProfile{}).Group(func(route *routing.Router) {
 				route.Get("/dashboard", dashboard.Show).Name("dashboard")
+				route.Get("/today", today.Show).Name("today.show")
+				route.Post("/today", today.Store).Name("today.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("today"))
 				route.Get("/subjects/{subject}", subjects.Show).Name("subjects.show")
 				route.Get("/tests", attempts.Index).Name("attempts.index")
 				route.Get("/tests/new", attempts.Create).Name("attempts.create")

@@ -45,7 +45,7 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 ### 1.4 Daily Dose, XP and streak (one for app and web)
 
-- [ ] Done
+- [x] Done
 
 **Why:** the Android app has a local daily goal and streak; the website has none, and they are not shared.
 

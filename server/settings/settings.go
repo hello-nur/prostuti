@@ -67,6 +67,26 @@ type Settings struct {
 	AlertThreshold int `json:"alert_threshold"`
 	// AlertContact is an email or a mobile number for alerts; empty falls back to the support email, then phone.
 	AlertContact string `json:"alert_contact"`
+
+	// Study holds the Daily Dose, XP, streak, spaced review and mastery rules, edited on their own admin page.
+	Study Study `json:"study"`
+}
+
+// Study is how daily practice is put together and rewarded.
+type Study struct {
+	// DailyCount is how many questions a Daily Dose has.
+	DailyCount int `json:"daily_count"`
+	// ReviewShare is the most of a Daily Dose, in percent, that due review questions may fill.
+	ReviewShare int `json:"review_share"`
+
+	XPCorrect int `json:"xp_correct"`
+	XPReview  int `json:"xp_review"`
+	XPDaily   int `json:"xp_daily"`
+	XPMock    int `json:"xp_mock"`
+
+	// FreezeAfter is the run of days that earns a streak freeze; MaxFreezes is how many a student can hold.
+	FreezeAfter int `json:"freeze_after"`
+	MaxFreezes  int `json:"max_freezes"`
 }
 
 // SMSOn reports whether the site texts codes at all, for verifying numbers and for forgotten passwords.
@@ -102,6 +122,16 @@ func Defaults() Settings {
 		Curricula:            []string{"2012", "2027", "2028"},
 		CoverageTarget:       30,
 		QualitySamplePercent: 5,
+		Study:                DefaultStudy(),
+	}
+}
+
+// DefaultStudy is ten questions a day, half of them at most review, and one streak freeze earned by a seven-day run.
+func DefaultStudy() Study {
+	return Study{
+		DailyCount: 10, ReviewShare: 50,
+		XPCorrect: 2, XPReview: 3, XPDaily: 20, XPMock: 30,
+		FreezeAfter: 7, MaxFreezes: 1,
 	}
 }
 

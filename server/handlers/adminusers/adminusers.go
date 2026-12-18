@@ -2,6 +2,9 @@
 package adminusers
 
 import (
+	"time"
+
+	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
@@ -25,6 +28,9 @@ type listedUser struct {
 	models.User
 	Roles     []models.UserRole `json:"roles"`
 	TwoFactor bool              `json:"two_factor"`
+	Streak    int               `json:"streak"`
+	BestRun   int               `json:"best_streak"`
+	XP        int               `json:"xp"`
 }
 
 func Index(r *web.Request) *web.Response {
@@ -128,9 +134,31 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	progress, err := db.Select[struct {
+		UserID  int64      `db:"user_id"`
+		Current int        `db:"current"`
+		Best    int        `db:"best"`
+		Last    *time.Time `db:"last_active_on"`
+		Freezes int        `db:"freezes"`
+		XP      int        `db:"xp"`
+	}](r, `select u.id as user_id, coalesce(s.current, 0) as current, coalesce(s.best, 0) as best, s.last_active_on,
+		coalesce(s.freezes, 0) as freezes, cast(coalesce((select sum(points) from xp_events x where x.user_id = u.id), 0) as integer) as xp
+		from users u left join streaks s on s.user_id = u.id where u.id = any(?)`, ids)
+	if err != nil {
+		return web.Fail(err)
+	}
+	today := actions.Today(r)
+	type standing struct{ streak, best, xp int }
+	byStanding := map[int64]standing{}
+	for _, p := range progress {
+		live := actions.LiveStreak(models.Streak{Current: p.Current, Best: p.Best, LastActiveOn: p.Last, Freezes: p.Freezes}, today)
+		byStanding[p.UserID] = standing{live.Current, p.Best, p.XP}
+	}
+
 	return inertia.Render("Admin/Users", inertia.Props{
 		"users": users.Map(func(u models.User) listedUser {
-			return listedUser{User: u, Roles: byUser[u.ID], TwoFactor: u.HasTwoFactor()}
+			s := byStanding[u.ID]
+			return listedUser{User: u, Roles: byUser[u.ID], TwoFactor: u.HasTwoFactor(), Streak: s.streak, BestRun: s.best, XP: s.xp}
 		}),
 		"filters":   filters,
 		"roles":     options,
@@ -146,6 +174,7 @@ func Index(r *web.Request) *web.Response {
 			"manage_roles":   access.Super,
 			"see_audit":      access.Can(permissions.AuditView, models.Anywhere),
 			"students_block": access.Can(permissions.StudentsBlock, models.Anywhere),
+			"streak":         manageStaff || access.Can(permissions.StudentsEdit, models.Anywhere),
 		},
 	})
 }
