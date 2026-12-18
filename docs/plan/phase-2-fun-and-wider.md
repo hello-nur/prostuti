@@ -72,7 +72,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.6 Notifications
 
-- [ ] Done
+- [x] Done
 
 **Build:** push for the Android app through Firebase Cloud Messaging and web push for the site, an in-app inbox, and email where the student gave one. Students choose a daily reminder time and which messages they get. Quiet hours respected. Admin campaigns target level, track, district or school and can be scheduled.
 

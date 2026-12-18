@@ -37,10 +37,12 @@ import (
 	"app/handlers/groupreports"
 	"app/handlers/help"
 	"app/handlers/home"
+	"app/handlers/inbox"
 	"app/handlers/leaderboard"
 	"app/handlers/learn"
 	"app/handlers/mistakes"
 	"app/handlers/notices"
+	"app/handlers/notificationprefs"
 	"app/handlers/passwordcodes"
 	"app/handlers/passwordresets"
 	"app/handlers/passwords"
@@ -52,6 +54,7 @@ import (
 	"app/handlers/profile"
 	"app/handlers/profileschools"
 	"app/handlers/progress"
+	"app/handlers/pushsubscriptions"
 	"app/handlers/quests"
 	"app/handlers/registrations"
 	"app/handlers/reports"
@@ -76,6 +79,7 @@ import (
 	"app/handlers/tutormessages"
 	"app/handlers/twofactor"
 	"app/handlers/twofactorchallenges"
+	"app/handlers/unsubscribes"
 	"app/permissions"
 )
 
@@ -94,6 +98,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/help", help.Index).Name("help.index")
 	route.Get("/cards/{user}/{kind}/{ref}", sharecards.Show).Name("cards.show").
 		Middleware(middleware.ValidateSignature{}, middleware.ThrottlePerMinute(60).WithBucket("share-cards"))
+
+	route.Get("/notifications/unsubscribe/{user}", unsubscribes.Show).Name("notifications.unsubscribe").
+		Middleware(middleware.ValidateSignature{}, middleware.ThrottlePerMinute(30).WithBucket("unsubscribes"))
 
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/login", sessions.Create).Name("login")
@@ -139,6 +146,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Get("/account/export", accountexports.Show).Name("account.export").Middleware(middleware.ThrottlePerMinute(5).WithBucket("account-export"))
 			route.Post("/account/deletion", accountdeletions.Store).Name("account.deletion.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("account-deletion"))
 			route.Delete("/account/deletion", accountdeletions.Destroy).Name("account.deletion.destroy")
+			route.Get("/inbox", inbox.Index).Name("inbox.index")
+			route.Put("/notification-prefs", notificationprefs.Update).Name("notification-prefs.update")
+			route.Post("/push-subscriptions", pushsubscriptions.Store).Name("push-subscriptions.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("push-subscriptions"))
+			route.Delete("/push-subscriptions", pushsubscriptions.Destroy).Name("push-subscriptions.destroy")
 			route.Get("/teach", teaching.Create).Name("teach.create")
 			route.Post("/teach", teaching.Store).Name("teach.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("teach"))
 			route.Get("/support", support.Index).Name("support.index")

@@ -314,7 +314,7 @@ function openDrawer() {
     it("💬", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") + "<hr>" +
     (serverUrl() ? (S.acct
       ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") + it("🎯", L("Quests & badges", "কোয়েস্ট ও ব্যাজ"), "go", "quests") + it("🤝", L("Friends & groups", "বন্ধু ও গ্রুপ"), "go", "friends") + it("🏫", L("School battle", "স্কুল প্রতিযোগিতা"), "go", "schools") + it("🧑‍🏫", L("My classes", "আমার ক্লাস"), "go", "classes") +
-        it("🔔", L("Notices", "নোটিশ") + (S.acct.unread ? " (" + N(S.acct.unread) + ")" : ""), "go", "notices") + it("👤", L("Account & sync", "অ্যাকাউন্ট ও সিঙ্ক"), "toAccount")
+        it("✉️", L("Inbox", "ইনবক্স") + (S.acct.inbox ? " (" + N(S.acct.inbox) + ")" : ""), "go", "inbox") + it("🔔", L("Notices", "নোটিশ") + (S.acct.unread ? " (" + N(S.acct.unread) + ")" : ""), "go", "notices") + it("👤", L("Account & sync", "অ্যাকাউন্ট ও সিঙ্ক"), "toAccount")
       : it("👤", L("Sign in & sync", "সাইন ইন ও সিঙ্ক"), "toAccount")) + "<hr>" : "") +
     it("🎯", L("Change exam / class", "পরীক্ষা বা শ্রেণি বদলাও"), "editProfile") +
     it("অ/A", bn() ? "Switch to English" : "বাংলায় দেখো", "langFlip") +
@@ -1725,7 +1725,8 @@ const packCount = () => Object.values(PACKS).reduce((n, p) => n + ((p && p.q) ||
 async function syncMe() {
   const r = await api("GET", "/me");
   if (r.status !== 200 || !r.data || !S.acct) return;
-  S.acct.user = r.data.user; S.acct.unread = r.data.unread_notices || 0;
+  S.acct.user = r.data.user; S.acct.unread = r.data.unread_notices || 0; S.acct.inbox = r.data.unread_inbox || 0;
+  pushSetup();
   const want = trackSlug(), has = r.data.user && r.data.user.student && r.data.user.student.track;
   if (want && (r.data.needs_profile || has !== want)) {
     const u = await api("PUT", "/me", { name: P().name || r.data.user.name || "Student", track: want });
@@ -1844,9 +1845,79 @@ ACT.acVerify = async (d, b) => {
 ACT.acSync = () => { toast(L("Syncing…", "সিঙ্ক হচ্ছে…")); syncAll(true); };
 ACT.acLogout = () => ask(L("Sign out?", "সাইন আউট করবে?"), L("Your progress on this phone stays. Answers not yet synced will not reach the website.", "এই ফোনের অগ্রগতি থাকবে। যে উত্তরগুলো এখনো সিঙ্ক হয়নি সেগুলো ওয়েবসাইটে যাবে না।"), L("Sign out", "সাইন আউট"), async () => {
   await syncAccount();
+  if (S.pushToken) { await api("DELETE", "/push-subscriptions", { token: S.pushToken }); S.pushToken = ""; S.pushSent = ""; }
   api("DELETE", "/auth/token");
   S.acct = null; S.outbox = { ans: [], bm: {}, sending: null }; save(); replace("account", {});
 }, true);
+
+/* ---- inbox: reminders, news from the team, friends and teachers, with what the student wants to get. Push
+   messages reach the phone through Firebase once the server has its settings; the inbox works without them. ---- */
+let inboxCache = null;
+const INBOX_ICON = { reminder: "⏰", news: "📣", social: "🤝", classes: "🧑‍🏫", account: "🔒" };
+const APP_PAGES = { "/friends": "friends", "/classes": "classes", "/exams": "exams", "/inbox": "inbox", "/quests": "quests", "/leaderboard": "league", "/school-battle": "schools", "/notices": "notices" };
+function openLink(u) {
+  if (!u) return;
+  if (/^https?:\/\//.test(u)) { if (NB && NB.openUrl) NB.openUrl(u); else window.open(u, "_blank", "noopener"); return; }
+  const path = u.split("?")[0];
+  if (path === "/practice" || path === "/today" || path === "/dashboard") { go("home"); return; }
+  if (APP_PAGES[path]) { go(APP_PAGES[path], {}); return; }
+  openWeb(u);
+}
+window.__pushOpen = u => { if (S.acct) openLink(u); };
+// Ask the phone for a push token once Firebase is set up on the server, and tell the server about it.
+let pushAsked = false;
+async function pushSetup() {
+  if (pushAsked || !NB || !NB.pushRegister || !S.acct) return;
+  pushAsked = true;
+  const opened = NB.pushOpened ? NB.pushOpened() : "";
+  if (opened) setTimeout(() => openLink(opened), 300);
+  const r = await api("GET", "/push-config");
+  if (r.status !== 200 || !r.data || !r.data.enabled) return;
+  window.__pushToken = async tok => {
+    if (!tok || !S.acct || tok === S.pushSent) return;
+    const s = await api("POST", "/push-subscriptions", { platform: "android", token: tok });
+    if (s.status === 204) { S.pushToken = tok; S.pushSent = tok; save(); }
+  };
+  NB.pushRegister(JSON.stringify(r.data));
+}
+VIEWS.inbox = function () {
+  const title = L("Inbox", "ইনবক্স");
+  if (!S.acct) return needAcct(title);
+  const d = inboxCache;
+  let html;
+  if (d == null) html = '<div class="empty"><span class="spin"></span></div>';
+  else if (d.error) html = '<div class="empty"><div class="art">📡</div>' + esc(d.error) + "</div>";
+  else {
+    html = d.messages.length ? d.messages.map(m => '<div class="card"' + (m.read_at ? "" : ' style="border-color:var(--pri)"') + '><div class="row" style="align-items:flex-start"><span aria-hidden="true" style="font-size:20px">' + (INBOX_ICON[m.kind] || "✉️") + '</span><b class="grow">' + esc(bn() ? m.title_bn : m.title_en) + '</b><span class="tiny mute">' + esc(fmtWhen(m.created_at)) + '</span></div><p class="small" style="white-space:pre-line;margin:6px 0 0">' + esc(bn() ? m.body_bn : m.body_en) + "</p>" +
+      (m.url ? '<button class="btn line" style="margin-top:8px" data-a="inboxOpen" data-u="' + esc(m.url) + '">' + L("Open ›", "খোলো ›") + "</button>" : "") + "</div>").join("")
+      : '<div class="empty"><div class="art">✉️</div>' + L("No messages yet.", "এখনো কোনো বার্তা নেই।") + "</div>";
+    const p = d.prefs, box = (k, t) => '<label class="row small" style="margin:6px 0"><input type="checkbox" id="ib_' + k + '"' + (p[k] ? " checked" : "") + "> " + t + "</label>";
+    html += '<h3 style="margin:18px 4px 8px">' + L("What you get", "কী পাবে") + '</h3><div class="card"><label class="f" for="ibTime">' + L("Daily reminder time", "প্রতিদিনের রিমাইন্ডারের সময়") + '</label><input class="in" type="time" id="ibTime" value="' + esc(p.reminder_time || "") + '"><p class="tiny mute" style="margin:4px 0 8px">' + L("Only on days you have not practised yet.", "যেদিন এখনো অনুশীলন করোনি শুধু সেদিন।") + "</p>" +
+      box("reminders", L("Daily reminder", "প্রতিদিনের রিমাইন্ডার")) + box("news", L("News and exams from Prostuti", "প্রস্তুতির খবর ও পরীক্ষা")) + box("social", L("Friends and challenges", "বন্ধু ও চ্যালেঞ্জ")) + box("classes", L("My teachers' assignments", "শিক্ষকের অ্যাসাইনমেন্ট")) +
+      box("push", L("Notifications on this phone", "এই ফোনে নোটিফিকেশন")) + box("email", L("Emails for news and assignments", "খবর ও অ্যাসাইনমেন্টের ইমেইল")) +
+      '<p class="tiny mute">' + L("Nothing arrives between " + d.quiet.start + " and " + d.quiet.end + ".", d.quiet.start + " থেকে " + d.quiet.end + " পর্যন্ত কিছু আসবে না।") + '</p><button class="btn block" data-a="inboxSave">' + L("Save", "সংরক্ষণ") + "</button></div>";
+  }
+  return {
+    title, nav: false, html,
+    after: () => {
+      if (d != null) return;
+      api("GET", "/inbox").then(r => {
+        inboxCache = r.status === 200 && r.data ? r.data : { error: apiErr(r) };
+        if (r.status === 200 && r.data.unread) { api("POST", "/inbox/read"); if (S.acct) { S.acct.inbox = 0; save(); } }
+        const cur = stack[stack.length - 1]; if (cur && cur.v === "inbox") render();
+        setTimeout(() => { inboxCache = null; }, 0);
+      });
+    }
+  };
+};
+ACT.inboxOpen = d => openLink(d.u);
+ACT.inboxSave = async (d, b) => {
+  const v = k => !!($("#ib_" + k) || {}).checked, time = (($("#ibTime") || {}).value || "");
+  b.disabled = true;
+  const r = await api("PUT", "/me/notifications", { reminder_time: time, reminders: v("reminders") && !!time, news: v("news"), social: v("social"), classes: v("classes"), push: v("push"), email: v("email") });
+  b.disabled = false;
+  toast(r.status === 204 ? L("Saved ✓", "সংরক্ষিত ✓") : apiErr(r, "reminder_time"));
+};
 
 /* ---- notices ---- */
 let noticeCache = null;

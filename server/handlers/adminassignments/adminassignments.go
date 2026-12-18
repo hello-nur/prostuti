@@ -2,9 +2,11 @@
 package adminassignments
 
 import (
+	"fmt"
 	"net/http"
 	"time"
 
+	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -74,6 +76,19 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if err := actions.Audit(r, "assignment.created", "assignment", a.ID, map[string]any{"class_id": class.ID, "title": a.Title, "due_at": due}); err != nil {
+		return web.Fail(err)
+	}
+	members, err := db.Table("classroom_members").WhereEq("classroom_id", class.ID).Pluck[int64](r, "user_id")
+	if err != nil {
+		return web.Fail(err)
+	}
+	when := due.Format("Mon 2 Jan, 3:04 PM")
+	err = actions.Notify(r, members, actions.Note{
+		Kind: models.NoteClasses, TitleEn: "New assignment: " + a.Title, TitleBn: "নতুন অ্যাসাইনমেন্ট: " + a.Title,
+		BodyEn: class.Name + " · due " + when, BodyBn: class.Name + " · শেষ সময় " + when, URL: "/classes",
+		Dedupe: fmt.Sprintf("assignment:%d", a.ID),
+	})
+	if err != nil {
 		return web.Fail(err)
 	}
 	inertia.Flash(r, "toast", "Assignment set.")

@@ -201,21 +201,31 @@ export function Avatar({ user, className = 'size-9' }: { user: AuthUser; classNa
 }
 
 /** The notice bell, with how many notices arrived since the student last opened the board. */
-export function NoticeBell({ count: unread }: { count: number }) {
-    const active = usePath() === '/notices';
-    // Opening the board marks everything read, though this page's shared props were counted just before.
+export function NoticeBell({
+    count: unread,
+    href = '/notices',
+    name = 'Notices',
+    icon = 'bell',
+}: {
+    count: number;
+    href?: string;
+    name?: string;
+    icon?: 'bell' | 'mail';
+}) {
+    const active = usePath() === href;
+    // Opening the page marks everything read, though this page's shared props were counted just before.
     const count = active ? 0 : unread;
-    const label = count > 0 ? `Notices, ${count} new` : 'Notices';
+    const label = count > 0 ? `${name}, ${count} new` : name;
 
     return (
         <Link
-            href="/notices"
+            href={href}
             aria-label={label}
             title={label}
             aria-current={active ? 'page' : undefined}
             className={`relative grid size-9 place-items-center rounded-full ${focus} ${active ? 'bg-pri-soft text-pri' : 'text-mute hover:bg-pri-soft/60 hover:text-ink'}`}
         >
-            <Icon name="bell" />
+            <Icon name={icon} />
             {count > 0 && (
                 <span className="absolute -right-0.5 -top-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-bad px-1 text-[10px] font-bold leading-none text-white">
                     {count > 9 ? '9+' : count}

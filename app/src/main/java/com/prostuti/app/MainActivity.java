@@ -8,6 +8,7 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
@@ -27,6 +28,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+
+import com.google.firebase.messaging.FirebaseMessaging;
 
 import org.json.JSONObject;
 
@@ -54,7 +57,8 @@ public class MainActivity extends Activity {
     private static final String SERVER = BuildConfig.SERVER_URL.replaceAll("/+$", "");
     private static final String SERVER_API = SERVER.startsWith("https://") ? SERVER + "/api/v1/" : "";
 
-    private static final int REQ_SAVE = 41, REQ_OPEN = 42, REQ_PHONE = 43;
+    private static final int REQ_SAVE = 41, REQ_OPEN = 42, REQ_PHONE = 43, REQ_NOTIFY = 44;
+    private String pushUrl;              // the page a tapped notification asked to open
     private WebView web;
     private WebView printView;          // kept alive while Android prints it
     private String pendingSave;         // backup text waiting for the user to pick a file
@@ -67,6 +71,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         keepCrashes();
+        pushUrl = getIntent() != null ? getIntent().getStringExtra("url") : null;
 
         boolean night = (getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
@@ -222,6 +227,13 @@ public class MainActivity extends Activity {
         printView.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null);
     }
 
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        String url = intent.getStringExtra("url");
+        if (url != null) js("window.__pushOpen && window.__pushOpen(" + JSONObject.quote(url) + ")");
+    }
+
     private void js(final String code) {
         runOnUiThread(() -> {
             if (web != null) web.evaluateJavascript(code, null);
@@ -360,6 +372,37 @@ public class MainActivity extends Activity {
                     js("window.__fileSaved && window.__fileSaved(false)");
                 }
             });
+        }
+
+        /** Starts push with the server's Firebase settings and hands the phone's token to window.__pushToken. */
+        @JavascriptInterface
+        public void pushRegister(final String config) {
+            runOnUiThread(() -> {
+                if (!Push.configure(MainActivity.this, config)) {
+                    js("window.__pushToken && window.__pushToken(null)");
+                    return;
+                }
+                if (Build.VERSION.SDK_INT >= 33
+                        && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTIFY);
+                }
+                try {
+                    FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+                        String token = task.isSuccessful() ? task.getResult() : null;
+                        js("window.__pushToken && window.__pushToken(" + (token == null ? "null" : JSONObject.quote(token)) + ")");
+                    });
+                } catch (Exception e) {
+                    js("window.__pushToken && window.__pushToken(null)");
+                }
+            });
+        }
+
+        /** The page a tapped notification opened the app with, once; empty otherwise. */
+        @JavascriptInterface
+        public String pushOpened() {
+            String url = pushUrl;
+            pushUrl = null;
+            return url == null ? "" : url;
         }
 
         @SuppressWarnings("deprecation")

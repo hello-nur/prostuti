@@ -87,6 +87,51 @@ type Settings struct {
 
 	// Leagues sets the size of weekly leagues, how many move up and down each Saturday, and the tiers' names.
 	Leagues Leagues `json:"leagues"`
+
+	// Notifications holds quiet hours, the daily reminder's wording and the push keys.
+	Notifications Notifications `json:"notifications"`
+}
+
+// Wording is one message in both languages.
+type Wording struct {
+	En string `json:"en"`
+	Bn string `json:"bn"`
+}
+
+// Notifications sets when messages may arrive and what the daily reminder says.
+type Notifications struct {
+	// QuietStart and QuietEnd are Bangladesh times, such as 22:00 and 07:00: push and email wait until quiet hours end.
+	QuietStart string `json:"quiet_start"`
+	QuietEnd   string `json:"quiet_end"`
+	// ReminderTime is the daily reminder for students who did not choose one; empty sends none until they do.
+	ReminderTime string `json:"reminder_time"`
+	// StopAfterDays stops daily reminders to a student who has not practised for this many days.
+	StopAfterDays int `json:"stop_after_days"`
+	// Reminders are the daily reminder's wordings, one used each day in turn.
+	Reminders []Wording `json:"reminders"`
+
+	// FirebaseAccount is the Firebase service account JSON that sends to the Android app. It is a secret.
+	FirebaseAccount string `json:"firebase_account"`
+	// FirebaseAppID, FirebaseAPIKey and FirebaseSenderID are the app's public Firebase settings, sent to the app.
+	FirebaseAppID    string `json:"firebase_app_id"`
+	FirebaseAPIKey   string `json:"firebase_api_key"`
+	FirebaseSenderID string `json:"firebase_sender_id"`
+	// VAPIDPublic and VAPIDPrivate identify this site to browsers' push services; made on first use.
+	VAPIDPublic  string `json:"vapid_public"`
+	VAPIDPrivate string `json:"vapid_private"`
+}
+
+// DefaultNotifications are quiet hours from 10pm to 7am and a kind evening reminder at 7pm.
+func DefaultNotifications() Notifications {
+	return Notifications{
+		QuietStart: "22:00", QuietEnd: "07:00", ReminderTime: "19:00", StopAfterDays: 14,
+		Reminders: []Wording{
+			{En: "Today's questions are ready whenever you are.", Bn: "আজকের প্রশ্নগুলো তৈরি, যখন ইচ্ছা শুরু করো।"},
+			{En: "Five minutes of practice is a good day's work.", Bn: "পাঁচ মিনিটের অনুশীলনও দিনের ভালো কাজ।"},
+			{En: "A fresh set of questions is waiting for you.", Bn: "তোমার জন্য নতুন প্রশ্ন অপেক্ষা করছে।"},
+			{En: "Small steps every day add up. Ready for today's?", Bn: "প্রতিদিনের ছোট পদক্ষেপ অনেক দূর নিয়ে যায়। আজকেরটা শুরু করবে?"},
+		},
+	}
 }
 
 // Leagues are the weekly XP leagues: Size students of one group and tier, the top Promote move up, the bottom Demote move down.
@@ -252,6 +297,7 @@ func Defaults() Settings {
 		App:                  DefaultApp(),
 		Leagues:              DefaultLeagues(),
 		Community:            DefaultCommunity(),
+		Notifications:        DefaultNotifications(),
 	}
 }
 

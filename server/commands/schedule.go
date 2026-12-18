@@ -20,4 +20,6 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 	// Friday 18:05 UTC is five past midnight on Saturday in Bangladesh, when the league week turns over.
 	s.Call("league-week", actions.CloseLeagueWeeks).WeeklyOn(time.Friday, "18:05").WithoutOverlapping()
 	s.Call("error-alerts", actions.SendErrorAlerts).EveryFiveMinutes().WithoutOverlapping()
+	// Campaigns that are due, daily reminders, then push and email for every message whose quiet hours are over.
+	s.Call("notifications", actions.NotificationsTick).EveryMinute().WithoutOverlapping()
 }

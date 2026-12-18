@@ -33,7 +33,11 @@ func Me(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	resp["user"], resp["needs_profile"], resp["unread_notices"] = user, !user.HasProfile(), unread
+	inbox, err := actions.UnreadInbox(r, user.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	resp["user"], resp["needs_profile"], resp["unread_notices"], resp["unread_inbox"] = user, !user.HasProfile(), unread, inbox
 
 	return web.JSON(resp)
 }

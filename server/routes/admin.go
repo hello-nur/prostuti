@@ -9,6 +9,7 @@ import (
 	"app/handlers/adminassignments"
 	"app/handlers/adminbadges"
 	"app/handlers/adminbookmarks"
+	"app/handlers/admincampaigns"
 	"app/handlers/adminchapters"
 	"app/handlers/adminclasses"
 	"app/handlers/admincommunity"
@@ -22,6 +23,7 @@ import (
 	"app/handlers/adminmetricruns"
 	"app/handlers/adminmocktemplates"
 	"app/handlers/adminnotices"
+	"app/handlers/adminnotifications"
 	"app/handlers/adminpublicpages"
 	"app/handlers/adminquestions"
 	"app/handlers/adminquests"
@@ -171,6 +173,15 @@ func Admin(route *routing.Router) {
 		Store:   adminnotices.Store,
 		Update:  adminnotices.Update,
 		Destroy: adminnotices.Destroy,
+	})
+	notify := route.Middleware(gate.Can(permissions.NoticesManage))
+	notify.Get("/notifications", adminnotifications.Edit).Name("notifications.edit")
+	notify.Put("/notifications", adminnotifications.Update).Name("notifications.update")
+	notify.Post("/campaigns/audience", admincampaigns.Audience).Name("campaigns.audience")
+	notify.Resource("campaigns", routing.Resource{
+		Index:   admincampaigns.Index,
+		Store:   admincampaigns.Store,
+		Destroy: admincampaigns.Destroy,
 	})
 
 	results := route.Middleware(gate.Can(permissions.ResultsManage))

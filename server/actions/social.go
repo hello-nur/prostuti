@@ -91,9 +91,20 @@ func AddFriend(ctx context.Context, userID int64, code string) (accepted bool, e
 	if err != nil || n == 1 {
 		return n == 1, err
 	}
-	_, err = db.Table("friendships").InsertOrIgnore(ctx, db.Values{"user_id": userID, "friend_id": friend.UserID, "created_at": now, "updated_at": now})
+	added, err := db.Table("friendships").InsertOrIgnore(ctx, db.Values{"user_id": userID, "friend_id": friend.UserID, "created_at": now, "updated_at": now})
+	if err != nil || added == 0 {
+		return false, err
+	}
+	me, err := model.Find[models.User](ctx, userID)
+	if err != nil {
+		return false, err
+	}
 
-	return false, err
+	return false, Notify(ctx, []int64{friend.UserID}, Note{
+		Kind: models.NoteSocial, TitleEn: "New friend request", TitleBn: "নতুন বন্ধুত্বের অনুরোধ",
+		BodyEn: me.Name + " wants to be your study friend.", BodyBn: me.Name + " তোমার পড়ার বন্ধু হতে চায়।", URL: "/friends",
+		Dedupe: fmt.Sprintf("friend:%d", userID),
+	})
 }
 
 // FriendsOf lists the student's friends, and the requests waiting for them to accept.
@@ -188,8 +199,14 @@ func StartChallenge(ctx context.Context, user *models.User, friendID, subjectID 
 	if err != nil {
 		return nil, nil, fmt.Errorf("start challenge: %w", err)
 	}
+	err = Notify(ctx, []int64{friendID}, Note{
+		Kind: models.NoteSocial, TitleEn: "You have a challenge", TitleBn: "তোমার জন্য একটি চ্যালেঞ্জ",
+		BodyEn: user.Name + " challenged you to 10 questions. Same questions, see who scores more!",
+		BodyBn: user.Name + " তোমাকে ১০টি প্রশ্নের চ্যালেঞ্জ দিয়েছে। একই প্রশ্ন, দেখো কে বেশি পায়!",
+		URL:    "/friends", Dedupe: fmt.Sprintf("challenge:%d", challenge.ID),
+	})
 
-	return &challenge, attempt, nil
+	return &challenge, attempt, err
 }
 
 // AcceptChallenge starts, or returns, the friend's side of a challenge.

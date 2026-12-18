@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/routing"
 
 	"app/handlers/api"
+	"app/handlers/pushsubscriptions"
 )
 
 // API serves the Android app under /api/v1.
@@ -69,6 +70,12 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Get("/classes", api.Classes).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-classes"))
 		route.Post("/classes/join", api.JoinClass).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-class-joins"))
 		route.Post("/assignments/{assignment}/attempt", api.StartAssignment).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-assignment-starts"))
+		route.Get("/inbox", api.Inbox).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-inbox"))
+		route.Post("/inbox/read", api.InboxRead)
+		route.Put("/me/notifications", api.NotificationPrefs)
+		route.Get("/push-config", api.PushConfig)
+		route.Post("/push-subscriptions", pushsubscriptions.Store).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-push-subscriptions"))
+		route.Delete("/push-subscriptions", pushsubscriptions.Destroy)
 		route.Get("/league", api.League).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-league"))
 		route.Get("/notices", api.Notices)
 		route.Get("/results", api.Results)

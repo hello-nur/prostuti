@@ -10,8 +10,8 @@ android {
         applicationId "com.prostuti.app"
         minSdk 24
         targetSdk 35
-        versionCode 12
-        versionName "2.1"
+        versionCode 13
+        versionName "2.2"
 
         // The Prostuti website the app syncs with. Set PROSTUTI_SERVER (a GitHub Actions variable, or an
         // environment variable when building locally) to point a build at another server; it must be https.
@@ -55,4 +55,11 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    // Push messages. Firebase is started from settings the server sends (see Push.java), so there is no
+    // google-services.json and no Google services Gradle plugin.
+    implementation platform('com.google.firebase:firebase-bom:33.7.0')
+    implementation 'com.google.firebase:firebase-messaging'
 }

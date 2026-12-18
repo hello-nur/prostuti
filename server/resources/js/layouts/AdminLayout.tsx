@@ -51,6 +51,8 @@ export default function AdminLayout({ title, children }: { title: string; childr
             icon: 'book',
             show: has('classes.teach') || has('teachers.approve'),
         },
+        { href: '/admin/campaigns', label: 'Campaigns', icon: 'megaphone', show: has('notices.manage') },
+        { href: '/admin/notifications', label: 'Notifications', icon: 'bell', show: has('notices.manage') },
         { href: '/admin/teachers', label: 'Teachers', icon: 'user', show: has('teachers.approve') },
         { href: '/admin/schools', label: 'Schools', icon: 'book', show: has('schools.manage') },
         { href: '/admin/study-groups', label: 'Study groups', icon: 'user', show: has('students.edit') },

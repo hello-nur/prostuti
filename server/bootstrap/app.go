@@ -92,6 +92,7 @@ type sharedUser struct {
 	IsSuper      bool              `json:"is_super_admin"`
 	RoleNames    []string          `json:"role_names"`
 	Unread       int               `json:"unread_notices"`
+	Inbox        int               `json:"unread_inbox"`
 }
 
 func share(r *web.Request) (inertia.Props, error) {
@@ -110,6 +111,10 @@ func share(r *web.Request) (inertia.Props, error) {
 
 	if user := models.CurrentUser(r); user != nil {
 		unread, err := actions.UnreadNotices(r, user)
+		if err != nil {
+			return nil, err
+		}
+		inbox, err := actions.UnreadInbox(r, user.ID)
 		if err != nil {
 			return nil, err
 		}
@@ -145,6 +150,7 @@ func share(r *web.Request) (inertia.Props, error) {
 			IsSuper:      access.Super,
 			RoleNames:    names,
 			Unread:       unread,
+			Inbox:        inbox,
 		}}
 
 		if user.IsStaff() && strings.HasPrefix(r.URL.Path, "/admin") {

@@ -23,6 +23,7 @@ export default function AppLayout({ title, children }: { title: string; children
                     {user && <DesktopNav />}
                     {user && (
                         <div className="ml-auto flex items-center gap-2">
+                            <NoticeBell count={user.unread_inbox} href="/inbox" name="Inbox" icon="mail" />
                             <NoticeBell count={user.unread_notices} />
                             <AccountMenu user={user} />
                         </div>

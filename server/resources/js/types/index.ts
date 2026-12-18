@@ -27,6 +27,7 @@ export interface AuthUser {
     is_admin: boolean;
     has_two_factor: boolean;
     unread_notices: number;
+    unread_inbox: number;
     /** Named permissions the user holds in at least one scope, such as "questions.publish". */
     permissions: string[];
     is_super_admin: boolean;
