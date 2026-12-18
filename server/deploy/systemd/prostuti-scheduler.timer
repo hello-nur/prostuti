@@ -1,0 +1,10 @@
+# Example. Copy with prostuti-scheduler.service and run: systemctl daemon-reload && systemctl enable --now prostuti-scheduler.timer
+[Unit]
+Description=Run Prostuti scheduled tasks every minute
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

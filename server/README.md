@@ -79,6 +79,8 @@ You need: a VPS with Ubuntu 24.04 (2 CPU, 4 GB RAM), a domain, and a Google acco
 
 **Update to a new version:** `cd prostuti && git pull && cd server/deploy && docker compose up -d --build`. Migrations run on every start; the syllabus seeder only adds missing rows and never overwrites your edits.
 
+**Without Docker:** the live site runs from `/opt/prostuti/server` with systemd. [`deploy/README.md`](deploy/README.md) covers first install, one-command deploy and rollback, nightly backups, restoring a backup, error alerts and an uptime monitor.
+
 **Cloudflare (optional, free):** add the domain to Cloudflare, keep the `A` record proxied, and set SSL mode to *Full (strict)*.
 
 ## Work on it on your computer

@@ -53,6 +53,11 @@ type Settings struct {
 	Notice         string `json:"notice"`
 	// ResultSMSNumber is where students text "SSC DHA <roll> <year>" for a board result.
 	ResultSMSNumber string `json:"result_sms_number"`
+
+	// AlertThreshold is how many server errors and failed jobs in five minutes send an alert; 0 turns alerts off.
+	AlertThreshold int `json:"alert_threshold"`
+	// AlertContact is an email or a mobile number for alerts; empty falls back to the support email, then phone.
+	AlertContact string `json:"alert_contact"`
 }
 
 // SMSOn reports whether the site texts codes at all, for verifying numbers and for forgotten passwords.
@@ -81,6 +86,7 @@ func Defaults() Settings {
 		AIPracticePerDay: 5,
 		TutorPerDay:      30,
 		ResultSMSNumber:  "16140",
+		AlertThreshold:   10,
 	}
 }
 

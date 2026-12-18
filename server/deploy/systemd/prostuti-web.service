@@ -1,0 +1,15 @@
+# Example. Copy to /etc/systemd/system/ and run: systemctl daemon-reload && systemctl enable --now prostuti-web
+[Unit]
+Description=Prostuti web app
+After=network.target postgresql.service
+
+[Service]
+User=prostuti
+WorkingDirectory=/opt/prostuti/server
+ExecStart=/opt/prostuti/server/prostuti
+Restart=always
+RestartSec=3
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

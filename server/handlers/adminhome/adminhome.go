@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/ai"
 	"app/models"
 	"app/services"
@@ -92,7 +93,21 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	now := date.Now(r)
+	errors, err := actions.CountErrors(r, now.Add(-24*time.Hour), now.Add(time.Second))
+	if err != nil {
+		return web.Fail(err)
+	}
+	deploy, err := actions.LastDeploy(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Admin/Dashboard", inertia.Props{
+		"health": map[string]any{
+			"last_deploy": deploy,
+			"errors_24h":  errors,
+		},
 		"byStatus": byStatus,
 		"stats":    stats,
 		"setup": map[string]any{
