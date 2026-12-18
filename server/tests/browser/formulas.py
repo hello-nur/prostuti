@@ -1,6 +1,6 @@
 """Browser check of maths and chemistry notation in the Android app's screens (web/), with the network turned off.
 
-Usage: pip install playwright && playwright install chromium && python tests/browser/math.py
+Usage: pip install playwright && playwright install chromium && python tests/browser/formulas.py
 Env: CHROMIUM, a Chrome binary to use instead of Playwright's own.
 """
 import os
