@@ -298,6 +298,10 @@ export function AccountMenu({ user }: { user: AuthUser }) {
                             <Icon name="user" className="size-5 text-mute" />
                             Profile and class
                         </Link>
+                        <Link href="/parent" className={`${row} text-ink hover:bg-pri-soft/60`}>
+                            <Icon name="user" className="size-5 text-mute" />
+                            For parents · অভিভাবক
+                        </Link>
                         {user.is_staff && (
                             <Link href="/admin" className={`${row} text-warn hover:bg-warn-soft`}>
                                 <Icon name="shield" className="size-5" />

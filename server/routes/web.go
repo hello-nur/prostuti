@@ -46,6 +46,8 @@ import (
 	"app/handlers/mistakes"
 	"app/handlers/notices"
 	"app/handlers/notificationprefs"
+	"app/handlers/parentcodes"
+	"app/handlers/parents"
 	"app/handlers/passwordcodes"
 	"app/handlers/passwordresets"
 	"app/handlers/passwords"
@@ -103,6 +105,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/circulars/{circular}", learn.Circular).Name("circulars.show")
 	route.Get("/sitemap.xml", sitemap.Show).Name("sitemap")
 	route.Get("/robots.txt", sitemap.Robots).Name("robots")
+	route.Get("/p/{token}", parents.Summary).Name("parent.summary").Middleware(middleware.ThrottlePerMinute(30).WithBucket("parent-summaries"))
 	route.Get("/terms", page("Legal/Terms")).Name("terms")
 	route.Get("/help", help.Index).Name("help.index")
 	route.Get("/cards/{user}/{kind}/{ref}", sharecards.Show).Name("cards.show").
@@ -162,6 +165,12 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Delete("/push-subscriptions", pushsubscriptions.Destroy).Name("push-subscriptions.destroy")
 			route.Get("/teach", teaching.Create).Name("teach.create")
 			route.Post("/teach", teaching.Store).Name("teach.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("teach"))
+			route.Get("/parent", parents.Index).Name("parent.index")
+			route.Post("/parent/children", parents.Store).Name("parent.children.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("parent-links"))
+			route.Put("/parent/children/{link}", parents.Update).Name("parent.children.update")
+			route.Delete("/parent/children/{link}", parents.Destroy).Name("parent.children.destroy")
+			route.Put("/parent-code", parentcodes.Update).Name("parent-code.update").Middleware(middleware.ThrottlePerMinute(5).WithBucket("parent-codes"))
+			route.Delete("/guardians/{link}", parentcodes.Destroy).Name("guardians.destroy")
 			route.Get("/support", support.Index).Name("support.index")
 			route.Post("/support", support.Store).Name("support.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("support"))
 			route.Post("/support/{ticket}/replies", supportreplies.Store).Name("support.replies.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("support-replies"))

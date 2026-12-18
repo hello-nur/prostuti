@@ -40,7 +40,7 @@ Read `README.md` and the earlier phase files first.
 
 ### 3.5 Parents and analysts
 
-- [ ] Done
+- [x] Done
 
 **Build:** parents link to a child with the child's code (the `guardian_phone` column on `students` exists); they get a read-only weekly summary (streak, chapters mastered, mocks) by SMS or a link, and never see other students. Analyst role (task 0.2) gets CSV exports of the success measures without personal data.
 

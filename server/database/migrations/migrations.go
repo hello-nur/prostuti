@@ -51,4 +51,5 @@ var All = []db.Migration{
 	{Name: "2026_12_22_000001_number_written_parts_from_one", Run: numberWrittenPartsFromOne},
 	{Name: "2026_12_22_000002_create_ielts_speakings_tables", Run: createIELTSSpeakingsTables},
 	{Name: "2026_12_22_000003_add_adaptive_difficulty", Run: addAdaptiveDifficulty},
+	{Name: "2026_12_22_000004_create_guardian_links", Run: createGuardianLinks},
 }

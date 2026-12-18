@@ -41,6 +41,7 @@ export default function Edit({
     account,
     badges,
     school,
+    parents,
 }: {
     levels: Level[];
     openTracks: string[];
@@ -49,6 +50,7 @@ export default function Edit({
     hasPassword: boolean;
     profile: Profile;
     account: Account;
+    parents?: ParentLinks;
     badges: EarnedBadge[];
     school: SchoolChoice | null;
 }) {
@@ -344,8 +346,60 @@ export default function Edit({
                     </aside>
                 </div>
             </form>
+            {!first && parents?.code && <ForParents parents={parents} />}
             {!first && <YourData account={account} />}
         </AppLayout>
+    );
+}
+
+interface ParentLinks {
+    code: string;
+    guardians: { link_id: number; name: string; since: string }[];
+}
+
+/** ForParents shows the code a parent types to follow the student, and the parents who already do. */
+function ForParents({ parents }: { parents: ParentLinks }) {
+    return (
+        <section className="card mx-auto mt-6 max-w-5xl p-5 sm:p-6" aria-labelledby="parents-title">
+            <h2 id="parents-title" className="text-lg font-semibold">
+                For your parents · অভিভাবকের জন্য
+            </h2>
+            <p className="mt-1 text-sm text-mute">
+                Give this code to a parent or guardian. After signing in at Prostuti, they type it on the “For parents”
+                page and see a weekly summary: your streak, chapters mastered and mock tests. They never see your
+                answers or messages. · এই কোড দিলে অভিভাবক সাপ্তাহিক সারাংশ দেখতে পারবেন।
+            </p>
+            <p className="mt-3 font-mono text-2xl font-bold tracking-widest">{parents.code}</p>
+            <button
+                type="button"
+                className="mt-2 text-sm text-pri hover:underline"
+                onClick={() => router.put('/parent-code', {}, { preserveScroll: true })}
+            >
+                Make a new code · নতুন কোড
+            </button>
+            {parents.guardians.length > 0 && (
+                <ul className="mt-4 divide-y divide-line text-sm">
+                    {parents.guardians.map((g) => (
+                        <li key={g.link_id} className="flex items-center justify-between py-2">
+                            <span>
+                                {g.name}{' '}
+                                <span className="text-mute">
+                                    since{' '}
+                                    {new Date(g.since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                                </span>
+                            </span>
+                            <button
+                                type="button"
+                                className="text-bad hover:underline"
+                                onClick={() => router.delete(`/guardians/${g.link_id}`, { preserveScroll: true })}
+                            >
+                                Remove · সরাও
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </section>
     );
 }
 

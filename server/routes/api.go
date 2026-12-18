@@ -9,6 +9,7 @@ import (
 
 	"app/handlers/api"
 	"app/handlers/ieltsspeakings"
+	"app/handlers/parentcodes"
 	"app/handlers/pushsubscriptions"
 )
 
@@ -30,6 +31,11 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Middleware(auth.Via(api.User), middleware.ThrottlePerMinute(120).WithBucket("api-user")).Group(func(route *routing.Router) {
 		route.Delete("/auth/token", api.Logout)
 		route.Get("/me", api.Me)
+		route.Get("/parent-code", parentcodes.Show)
+		route.Put("/parent-code", parentcodes.Update).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-parent-codes"))
+		route.Delete("/guardians/{link}", parentcodes.Destroy)
+		route.Get("/parent/children", api.ParentChildren)
+		route.Post("/parent/children", api.LinkChild).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-parent-links"))
 		route.Put("/me", api.UpdateMe)
 		route.Get("/attempts", api.Attempts)
 		route.Post("/attempts", api.StartAttempt).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-attempts"))

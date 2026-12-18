@@ -110,11 +110,33 @@ type Settings struct {
 	// TranscribeModel is the Groq speech-to-text model that writes down Speaking answers.
 	TranscribeModel string `json:"transcribe_model"`
 
+	// Parents sets the weekly summary parents get about a linked child.
+	Parents Parents `json:"parents"`
+
 	// Adaptive holds the thresholds of the nightly question statistics and adaptive Daily Dose picking.
 	Adaptive Adaptive `json:"adaptive"`
 
 	// SnapPerDay is how many photographed questions a student may have explained in 24 hours; 0 turns it off.
 	SnapPerDay int `json:"snap_per_day"`
+}
+
+// Parents sets what parents get about a linked child.
+type Parents struct {
+	// WeeklySMS sends the weekly summary by text message to parents who asked for it; the link always works.
+	WeeklySMS bool `json:"weekly_sms"`
+	// MaxChildren is how many children one parent account may follow.
+	MaxChildren int `json:"max_children"`
+	// SMSEn and SMSBn are the weekly text, with {name}, {streak}, {mastered}, {mocks}, {answers} and {link}.
+	SMSEn string `json:"sms_en"`
+	SMSBn string `json:"sms_bn"`
+}
+
+func DefaultParents() Parents {
+	return Parents{
+		WeeklySMS: true, MaxChildren: 5,
+		SMSEn: "Prostuti: {name} this week: {streak}-day streak, {mastered} chapters mastered, {mocks} mock tests, {answers} questions. {link}",
+		SMSBn: "প্রস্তুতি: এ সপ্তাহে {name}: {streak} দিনের ধারা, {mastered}টি অধ্যায় আয়ত্ত, {mocks}টি মডেল টেস্ট, {answers}টি প্রশ্ন। {link}",
+	}
 }
 
 // Adaptive sets the nightly question statistics and how far above a student's ability the Daily Dose aims.
@@ -388,6 +410,7 @@ func Defaults() Settings {
 		SnapPerDay:           5,
 		IELTSPerDay:          2,
 		Adaptive:             DefaultAdaptive(),
+		Parents:              DefaultParents(),
 		SpeakingPerDay:       1,
 		SpeakingSeconds:      150,
 		TranscribeModel:      "whisper-large-v3-turbo",

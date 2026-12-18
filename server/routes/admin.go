@@ -31,6 +31,7 @@ import (
 	"app/handlers/adminmocktemplates"
 	"app/handlers/adminnotices"
 	"app/handlers/adminnotifications"
+	"app/handlers/adminparents"
 	"app/handlers/adminpublicpages"
 	"app/handlers/adminquestions"
 	"app/handlers/adminquests"
@@ -76,6 +77,7 @@ import (
 	"app/handlers/schoolmerges"
 	"app/handlers/smstests"
 	"app/handlers/staffpasswords"
+	"app/handlers/successexports"
 	"app/handlers/ticketreplies"
 	"app/handlers/trackplacements"
 	"app/handlers/trackswitches"
@@ -287,11 +289,14 @@ func Admin(route *routing.Router) {
 	analytics := route.Middleware(gate.Can(permissions.AnalyticsView))
 	analytics.Get("/success", adminsuccess.Index).Name("success.index")
 	analytics.Get("/costs", admincosts.Index).Name("costs.index")
+	analytics.Get("/success/export", successexports.Show).Name("success.export").Middleware(middleware.ThrottlePerMinute(10).WithBucket("success-exports"))
 	analytics.Post("/metric-runs", adminmetricruns.Store).Name("metric-runs.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("metric-runs"))
 
 	settings := route.Middleware(gate.Can(permissions.SettingsEdit))
 	settings.Put("/success", adminsuccess.Update).Name("success.update")
 	settings.Put("/costs", admincosts.Update).Name("costs.update")
+	settings.Get("/parents", adminparents.Edit).Name("parents.edit")
+	settings.Put("/parents", adminparents.Update).Name("parents.update")
 	settings.Resource("sponsors", routing.Resource{
 		Store:   adminsponsors.Store,
 		Update:  adminsponsors.Update,

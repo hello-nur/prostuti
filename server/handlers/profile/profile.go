@@ -12,6 +12,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/handlers/parentcodes"
 	"app/catalog"
 	"app/models"
 	"app/settings"
@@ -82,7 +83,13 @@ func Edit(r *web.Request) *web.Response {
 		school = &s
 	}
 
+	parents, err := parentcodes.Data(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Profile/Edit", inertia.Props{
+		"parents":    parents,
 		"levels":     levels,
 		"openTracks": open,
 		"subjects":   subjects,
