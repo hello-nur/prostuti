@@ -30,6 +30,12 @@ export default function Success({
             >
                 Work out again now · এখনই হিসাব করুন
             </button>
+            <a href="/admin/success/export?period=weekly" className="btn-soft mt-4 ml-2">
+                Weekly CSV · সাপ্তাহিক CSV
+            </a>
+            <a href="/admin/success/export?period=daily" className="btn-soft mt-4 ml-2">
+                Daily CSV · দৈনিক CSV
+            </a>
 
             {weeks.length === 0 ? (
                 <p className="card mt-6 p-5 text-sm text-mute">

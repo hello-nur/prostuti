@@ -28,11 +28,11 @@ import (
 
 // creative is a published creative question with its parts.
 func creative(r *web.Request) (models.Question, error) {
-	return model.Query[models.Question]().With("parts").WhereEq("status", models.Published).WhereEq("type", models.CQ).FromRoute(r, "question")
+	return model.Query[models.Question]().With("parts").WhereEq("status", models.Published).WhereIn("type", models.WrittenTypes).FromRoute(r, "question")
 }
 
 func Create(r *web.Request) *web.Response {
-	question, err := catalog.LoadBody(model.Query[models.Question]()).WhereEq("status", models.Published).WhereEq("type", models.CQ).FromRoute(r, "question")
+	question, err := catalog.LoadBody(model.Query[models.Question]()).WhereEq("status", models.Published).WhereIn("type", models.WrittenTypes).FromRoute(r, "question")
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -65,26 +65,45 @@ func Create(r *web.Request) *web.Response {
 	})
 }
 
-// Form holds a typed answer and a photo for each of the four parts.
+// Form holds a typed answer and a photo for each part: four for a creative question, up to eight for a structured one.
 type Form struct {
 	Answer1 string      `json:"answer_1"`
 	Answer2 string      `json:"answer_2"`
 	Answer3 string      `json:"answer_3"`
 	Answer4 string      `json:"answer_4"`
+	Answer5 string      `json:"answer_5"`
+	Answer6 string      `json:"answer_6"`
+	Answer7 string      `json:"answer_7"`
+	Answer8 string      `json:"answer_8"`
 	Image1  *web.Upload `json:"image_1"`
 	Image2  *web.Upload `json:"image_2"`
 	Image3  *web.Upload `json:"image_3"`
 	Image4  *web.Upload `json:"image_4"`
+	Image5  *web.Upload `json:"image_5"`
+	Image6  *web.Upload `json:"image_6"`
+	Image7  *web.Upload `json:"image_7"`
+	Image8  *web.Upload `json:"image_8"`
 }
 
 func (f *Form) Rules() validation.Rules {
 	photo := []validation.Rule{rule.Mimes("jpg", "jpeg", "png", "webp"), rule.Max(6144)}
-	return validation.For(f,
-		rule.Field(&f.Answer1, rule.Max(5000)), rule.Field(&f.Answer2, rule.Max(5000)),
-		rule.Field(&f.Answer3, rule.Max(5000)), rule.Field(&f.Answer4, rule.Max(5000)),
-		rule.Field(&f.Image1, rule.When(f.Image1 != nil, photo...)), rule.Field(&f.Image2, rule.When(f.Image2 != nil, photo...)),
-		rule.Field(&f.Image3, rule.When(f.Image3 != nil, photo...)), rule.Field(&f.Image4, rule.When(f.Image4 != nil, photo...)),
-	)
+	var fields []validation.FieldRules
+	for _, a := range f.answers() {
+		fields = append(fields, rule.Field(a, rule.Max(5000)))
+	}
+	for _, img := range f.images() {
+		fields = append(fields, rule.Field(img, rule.When(*img != nil, photo...)))
+	}
+
+	return validation.For(f, fields...)
+}
+
+func (f *Form) answers() []*string {
+	return []*string{&f.Answer1, &f.Answer2, &f.Answer3, &f.Answer4, &f.Answer5, &f.Answer6, &f.Answer7, &f.Answer8}
+}
+
+func (f *Form) images() []**web.Upload {
+	return []**web.Upload{&f.Image1, &f.Image2, &f.Image3, &f.Image4, &f.Image5, &f.Image6, &f.Image7, &f.Image8}
 }
 
 func read(u *web.Upload) (*ai.Image, error) {
@@ -135,15 +154,15 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	images := map[int]*ai.Image{}
-	for i, u := range []*web.Upload{form.Image1, form.Image2, form.Image3, form.Image4} {
-		img, err := read(u)
+	answers, images := map[int]string{}, map[int]*ai.Image{}
+	for i, u := range form.images() {
+		img, err := read(*u)
 		if err != nil {
 			return web.Fail(err)
 		}
-		images[i+1] = img
+		images[i+1], answers[i+1] = img, *form.answers()[i]
 	}
-	answer, resp := Start(r, question, map[int]string{1: form.Answer1, 2: form.Answer2, 3: form.Answer3, 4: form.Answer4}, images)
+	answer, resp := Start(r, question, answers, images)
 	if resp != nil {
 		return resp
 	}

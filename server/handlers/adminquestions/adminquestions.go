@@ -158,7 +158,8 @@ func (f *QuestionForm) Rules() validation.Rules {
 		rule.Field(&f.Images, rule.Max(4), rule.Each(rule.Regex(`^questions/options/[0-9a-f]{24}\.jpg$`))),
 		rule.Field(&f.Pairs, rule.Max(6), rule.Each(rule.Max(500))),
 		rule.Field(&f.Audio, rule.When(f.Audio != "", rule.Regex(`^questions/audio/[0-9a-f]{24}\.(mp3|m4a|aac|ogg)$`))),
-		rule.Field(&f.Parts, rule.When(kind == models.CQ, rule.Required, rule.Size(len(models.CQPartLabels)))),
+		rule.Field(&f.Parts, rule.When(kind == models.CQ, rule.Required, rule.Size(len(models.CQPartLabels))),
+			rule.When(kind == models.Structured, rule.Required, rule.Max(len(models.StructuredPartLabels)))),
 		rule.Field(&f.Sources, rule.Max(10)),
 		rule.Field(&f.Explanation, rule.Max(4000)),
 		rule.Field(&f.Difficulty, rule.Required, rule.Between(1, 5)),
@@ -310,7 +311,7 @@ func editor(r *web.Request, question *models.Question, reports []models.Report) 
 // bodyField is where the editor shows a problem with the question's answer part.
 func bodyField(t models.QuestionType) string {
 	switch t {
-	case models.CQ, models.MCQ, models.Writing, "":
+	case models.CQ, models.Structured, models.MCQ, models.Writing, models.Speaking, "":
 		return "stem"
 	case models.Listening:
 		return "audio"

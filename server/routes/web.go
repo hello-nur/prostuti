@@ -19,6 +19,7 @@ import (
 	"app/handlers/attemptexits"
 	"app/handlers/attempts"
 	"app/handlers/bank"
+	"app/handlers/board"
 	"app/handlers/bookmarks"
 	"app/handlers/challengeattempts"
 	"app/handlers/challenges"
@@ -38,6 +39,7 @@ import (
 	"app/handlers/groupreports"
 	"app/handlers/help"
 	"app/handlers/home"
+	"app/handlers/ieltsspeakings"
 	"app/handlers/ieltswritings"
 	"app/handlers/inbox"
 	"app/handlers/leaderboard"
@@ -45,6 +47,8 @@ import (
 	"app/handlers/mistakes"
 	"app/handlers/notices"
 	"app/handlers/notificationprefs"
+	"app/handlers/parentcodes"
+	"app/handlers/parents"
 	"app/handlers/passwordcodes"
 	"app/handlers/passwordresets"
 	"app/handlers/passwords"
@@ -102,6 +106,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/circulars/{circular}", learn.Circular).Name("circulars.show")
 	route.Get("/sitemap.xml", sitemap.Show).Name("sitemap")
 	route.Get("/robots.txt", sitemap.Robots).Name("robots")
+	route.Get("/p/{token}", parents.Summary).Name("parent.summary").Middleware(middleware.ThrottlePerMinute(30).WithBucket("parent-summaries"))
 	route.Get("/terms", page("Legal/Terms")).Name("terms")
 	route.Get("/help", help.Index).Name("help.index")
 	route.Get("/cards/{user}/{kind}/{ref}", sharecards.Show).Name("cards.show").
@@ -161,6 +166,12 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Delete("/push-subscriptions", pushsubscriptions.Destroy).Name("push-subscriptions.destroy")
 			route.Get("/teach", teaching.Create).Name("teach.create")
 			route.Post("/teach", teaching.Store).Name("teach.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("teach"))
+			route.Get("/parent", parents.Index).Name("parent.index")
+			route.Post("/parent/children", parents.Store).Name("parent.children.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("parent-links"))
+			route.Put("/parent/children/{link}", parents.Update).Name("parent.children.update")
+			route.Delete("/parent/children/{link}", parents.Destroy).Name("parent.children.destroy")
+			route.Put("/parent-code", parentcodes.Update).Name("parent-code.update").Middleware(middleware.ThrottlePerMinute(5).WithBucket("parent-codes"))
+			route.Delete("/guardians/{link}", parentcodes.Destroy).Name("guardians.destroy")
 			route.Get("/support", support.Index).Name("support.index")
 			route.Post("/support", support.Store).Name("support.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("support"))
 			route.Post("/support/{ticket}/replies", supportreplies.Store).Name("support.replies.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("support-replies"))
@@ -202,6 +213,16 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/ielts/writing", ieltswritings.Index).Name("ielts.writing.index")
 				route.Post("/ielts/writing", ieltswritings.Store).Name("ielts.writing.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("ielts-writings"))
 				route.Get("/ielts/writing/{writing}", ieltswritings.Show).Name("ielts.writing.show")
+				route.Get("/ielts/speaking", ieltsspeakings.Index).Name("ielts.speaking.index")
+				route.Post("/ielts/speaking", ieltsspeakings.Store).Name("ielts.speaking.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("ielts-speakings"))
+				route.Get("/ielts/speaking/{speaking}", ieltsspeakings.Show).Name("ielts.speaking.show")
+				route.Post("/ielts/speaking/{speaking}/answers/{answer}/audio", ieltsspeakings.StoreAudio).Name("ielts.speaking.audio.store").Middleware(middleware.ThrottlePerMinute(30).WithBucket("ielts-speaking-audio"))
+				route.Get("/ielts/speaking/{speaking}/answers/{answer}/audio", ieltsspeakings.Audio).Name("ielts.speaking.audio")
+				route.Post("/ielts/speaking/{speaking}/submission", ieltsspeakings.StoreSubmission).Name("ielts.speaking.submission").Middleware(middleware.ThrottlePerMinute(5).WithBucket("ielts-speakings"))
+				route.Put("/ielts/speaking/{speaking}/keep", ieltsspeakings.Keep).Name("ielts.speaking.keep")
+				route.Get("/ask", board.Index).Name("ask.index")
+				route.Post("/ask", board.Store).Name("ask.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("ask"))
+				route.Get("/ask/{question}", board.Show).Name("ask.show")
 				route.Get("/bookmarks", bookmarks.Index).Name("bookmarks.index")
 				route.Put("/bookmarks/{bookmark}", bookmarks.Update).Name("bookmarks.update")
 				route.Get("/progress", progress.Show).Name("progress.show")

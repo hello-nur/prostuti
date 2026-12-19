@@ -1,0 +1,202 @@
+// Package board is the Ask a teacher board: students ask about their subjects, a moderator lets each question
+// through, and approved teachers answer. Students see approved questions and their own.
+package board
+
+import (
+	"errors"
+	"net/http"
+
+	"go.laravel.com/inertia"
+	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+
+	"app/actions"
+	"app/catalog"
+	"app/models"
+	"app/settings"
+)
+
+// Page is what the board shows a student: their track's subjects with chapters, the questions and how many asks
+// are left today.
+type Page struct {
+	Subjects []SubjectOption     `json:"subjects"`
+	Subject  *string             `json:"subject"`
+	Items    []actions.BoardItem `json:"items"`
+	Left     int                 `json:"left"`
+	PerDay   int                 `json:"per_day"`
+}
+
+type SubjectOption struct {
+	ID       int64           `json:"id"`
+	Slug     string          `json:"slug"`
+	NameEn   string          `json:"name_en"`
+	NameBn   string          `json:"name_bn"`
+	Chapters []ChapterOption `json:"chapters"`
+}
+
+type ChapterOption struct {
+	ID     int64  `json:"id"`
+	Number int    `json:"number"`
+	Name   string `json:"name"`
+}
+
+type filter struct {
+	Subject string `json:"subject"`
+}
+
+// Load builds the board for the signed-in student, for the website and the app.
+func Load(r *web.Request) (Page, error) {
+	user := models.CurrentUser(r)
+	f, err := r.Query[filter]()
+	if err != nil {
+		return Page{}, err
+	}
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return Page{}, err
+	}
+	page := Page{Subjects: []SubjectOption{}, PerDay: cfg.Board.QuestionsPerDay}
+	ids, err := subjectsOf(r, &page)
+	if err != nil {
+		return Page{}, err
+	}
+	shown := ids
+	for _, s := range page.Subjects {
+		if s.Slug == f.Subject {
+			shown = []int64{s.ID}
+			page.Subject = &s.Slug
+		}
+	}
+	if len(shown) == 0 {
+		page.Items = []actions.BoardItem{}
+	} else if page.Items, err = actions.BoardItems(r, actions.BoardFilter{SubjectIDs: shown, ForUser: user.ID}); err != nil {
+		return Page{}, err
+	}
+	asked, err := actions.AskedToday(r, user.ID)
+	if err != nil {
+		return Page{}, err
+	}
+	page.Left = max(0, cfg.Board.QuestionsPerDay-asked)
+
+	return page, nil
+}
+
+// subjectsOf fills the student's track subjects and their chapters, and returns their ids.
+func subjectsOf(r *web.Request, page *Page) ([]int64, error) {
+	_, subjects, err := catalog.TrackSubjects(r, models.CurrentUser(r).TrackSlug())
+	if err != nil {
+		return []int64{}, nil // no track yet: an empty board
+	}
+	ids := make([]int64, len(subjects))
+	for i, s := range subjects {
+		ids[i] = s.ID
+	}
+	chapters, err := model.Query[models.Chapter]().WhereIn("subject_id", ids).OrderBy("number").Get(r)
+	if err != nil {
+		return nil, err
+	}
+	for _, s := range subjects {
+		opt := SubjectOption{ID: s.ID, Slug: s.Slug, NameEn: s.NameEn, NameBn: s.NameBn, Chapters: []ChapterOption{}}
+		for _, c := range chapters {
+			if c.SubjectID == s.ID {
+				opt.Chapters = append(opt.Chapters, ChapterOption{ID: c.ID, Number: c.Number, Name: c.Name})
+			}
+		}
+		page.Subjects = append(page.Subjects, opt)
+	}
+
+	return ids, nil
+}
+
+func Index(r *web.Request) *web.Response {
+	page, err := Load(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Board/Index", inertia.Props{"board": page})
+}
+
+type AskForm struct {
+	SubjectID int64  `json:"subject_id"`
+	ChapterID *int64 `json:"chapter_id"`
+	Body      string `json:"body"`
+}
+
+func (f *AskForm) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.SubjectID, rule.Required),
+		rule.Field(&f.Body, rule.Required, rule.Min(15), rule.Max(1000)),
+	)
+}
+
+// Ask puts the student's question in the moderation queue, for the website and the app.
+func Ask(r *web.Request) (models.BoardQuestion, *web.Response) {
+	form, err := r.Validate[AskForm]()
+	if err != nil {
+		return models.BoardQuestion{}, web.Fail(err)
+	}
+	var page Page
+	ids, err := subjectsOf(r, &page)
+	if err != nil {
+		return models.BoardQuestion{}, web.Fail(err)
+	}
+	q, err := actions.AskBoard(r, models.CurrentUser(r), ids, actions.BoardAsk{SubjectID: form.SubjectID, ChapterID: form.ChapterID, Body: form.Body})
+	for field, known := range map[string][]error{
+		"body":       {actions.ErrBoardClosed, actions.ErrBoardLimit, actions.ErrBoardWords},
+		"subject_id": {actions.ErrBoardSubject},
+		"chapter_id": {actions.ErrBoardChapter},
+	} {
+		for _, e := range known {
+			if errors.Is(err, e) {
+				return models.BoardQuestion{}, web.Invalid(field, err.Error())
+			}
+		}
+	}
+	if err != nil {
+		return models.BoardQuestion{}, web.Fail(err)
+	}
+
+	return q, nil
+}
+
+func Store(r *web.Request) *web.Response {
+	if _, resp := Ask(r); resp != nil {
+		return resp
+	}
+	inertia.Flash(r, "toast", "Sent. A moderator checks it, then a teacher answers. · পাঠানো হয়েছে। যাচাইয়ের পর শিক্ষক উত্তর দেবেন।")
+
+	return web.Back()
+}
+
+// Item finds one question the student may see: an approved one or their own.
+func Item(r *web.Request) (actions.BoardItem, *web.Response) {
+	q, err := model.Query[models.BoardQuestion]().FromRoute(r, "question")
+	if err != nil {
+		return actions.BoardItem{}, web.Fail(err)
+	}
+	user := models.CurrentUser(r)
+	if q.Status != models.BoardApproved && q.UserID != user.ID {
+		return actions.BoardItem{}, web.Abort(http.StatusNotFound)
+	}
+	items, err := actions.BoardItems(r, actions.BoardFilter{ID: q.ID, ForUser: user.ID})
+	if err != nil {
+		return actions.BoardItem{}, web.Fail(err)
+	}
+	if len(items) == 0 {
+		return actions.BoardItem{}, web.Abort(http.StatusNotFound)
+	}
+
+	return items[0], nil
+}
+
+func Show(r *web.Request) *web.Response {
+	item, resp := Item(r)
+	if resp != nil {
+		return resp
+	}
+
+	return inertia.Render("Board/Show", inertia.Props{"item": item})
+}

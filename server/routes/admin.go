@@ -5,9 +5,11 @@ import (
 	"go.laravel.com/routing"
 
 	"app/gate"
+	"app/handlers/adminadaptive"
 	"app/handlers/adminapp"
 	"app/handlers/adminassignments"
 	"app/handlers/adminbadges"
+	"app/handlers/adminboard"
 	"app/handlers/adminbookmarks"
 	"app/handlers/admincampaigns"
 	"app/handlers/adminchapters"
@@ -20,6 +22,7 @@ import (
 	"app/handlers/admincqanswers"
 	"app/handlers/admincqmarking"
 	"app/handlers/admincurrentaffairs"
+	"app/handlers/admincurriculum"
 	"app/handlers/adminexams"
 	"app/handlers/adminexperiments"
 	"app/handlers/adminhelp"
@@ -30,6 +33,7 @@ import (
 	"app/handlers/adminmocktemplates"
 	"app/handlers/adminnotices"
 	"app/handlers/adminnotifications"
+	"app/handlers/adminparents"
 	"app/handlers/adminpublicpages"
 	"app/handlers/adminquestions"
 	"app/handlers/adminquests"
@@ -75,7 +79,9 @@ import (
 	"app/handlers/schoolmerges"
 	"app/handlers/smstests"
 	"app/handlers/staffpasswords"
+	"app/handlers/successexports"
 	"app/handlers/ticketreplies"
+	"app/handlers/topicvideos"
 	"app/handlers/trackplacements"
 	"app/handlers/trackswitches"
 	"app/handlers/userblocks"
@@ -103,6 +109,11 @@ func Admin(route *routing.Router) {
 	questions.Post("/question-media", questionmedia.Store).Name("question-media.store").Middleware(middleware.ThrottlePerMinute(60).WithBucket("question-media"))
 
 	route.Middleware(gate.Can(permissions.QuestionsView)).Get("/coverage", admincoverage.Index).Name("coverage.index")
+
+	route.Middleware(gate.Can(permissions.QuestionsPublish, permissions.AdaptiveManage)).Get("/adaptive", adminadaptive.Index).Name("adaptive.index")
+	adaptive := route.Middleware(gate.Can(permissions.AdaptiveManage))
+	adaptive.Put("/adaptive", adminadaptive.Update).Name("adaptive.update")
+	adaptive.Put("/tracks/{track}/adaptive", adminadaptive.UpdateTrack).Name("tracks.adaptive.update")
 
 	review := route.Middleware(gate.Can(permissions.QuestionsPublish))
 	review.Put("/question-statuses", questionstatuses.Update).Name("question-statuses.update")
@@ -155,6 +166,12 @@ func Admin(route *routing.Router) {
 	syllabus.Delete("/topics/{topic}", admintopics.Destroy).Name("topics.destroy")
 	syllabus.Post("/topics/{topic}/card", conceptcards.Store).Name("topics.card.store")
 	syllabus.Delete("/topics/{topic}/card", conceptcards.Destroy).Name("topics.card.destroy")
+	syllabus.Get("/curriculum", admincurriculum.Index).Name("curriculum.index")
+	syllabus.Post("/tracks/{track}/versions", admincurriculum.Store).Name("tracks.versions.store")
+	syllabus.Put("/tracks/{track}/move", admincurriculum.Move).Name("tracks.move.update")
+	syllabus.Post("/chapter-maps", admincurriculum.Map).Name("chapter-maps.store")
+	syllabus.Post("/topics/{topic}/video", topicvideos.Store).Name("topics.video.store")
+	syllabus.Delete("/topics/{topic}/video", topicvideos.Destroy).Name("topics.video.destroy")
 	syllabus.Resource("mock-templates", routing.Resource{
 		Index:   adminmocktemplates.Index,
 		Store:   adminmocktemplates.Store,
@@ -281,11 +298,14 @@ func Admin(route *routing.Router) {
 	analytics := route.Middleware(gate.Can(permissions.AnalyticsView))
 	analytics.Get("/success", adminsuccess.Index).Name("success.index")
 	analytics.Get("/costs", admincosts.Index).Name("costs.index")
+	analytics.Get("/success/export", successexports.Show).Name("success.export").Middleware(middleware.ThrottlePerMinute(10).WithBucket("success-exports"))
 	analytics.Post("/metric-runs", adminmetricruns.Store).Name("metric-runs.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("metric-runs"))
 
 	settings := route.Middleware(gate.Can(permissions.SettingsEdit))
 	settings.Put("/success", adminsuccess.Update).Name("success.update")
 	settings.Put("/costs", admincosts.Update).Name("costs.update")
+	settings.Get("/parents", adminparents.Edit).Name("parents.edit")
+	settings.Put("/parents", adminparents.Update).Name("parents.update")
 	settings.Resource("sponsors", routing.Resource{
 		Store:   adminsponsors.Store,
 		Update:  adminsponsors.Update,
@@ -322,6 +342,13 @@ func Admin(route *routing.Router) {
 		Update: admintickets.Update,
 	})
 	tickets.Post("/tickets/{ticket}/replies", ticketreplies.Store).Name("tickets.replies.store")
+
+	route.Middleware(gate.Can(permissions.SupportHandle, permissions.ClassesTeach)).Get("/board", adminboard.Index).Name("board.index")
+	tickets.Put("/board/{question}", adminboard.Update).Name("board.update")
+	tickets.Put("/board-answers/{answer}", adminboard.Hide).Name("board.answers.update")
+	tickets.Put("/board-settings", adminboard.Settings).Name("board.settings.update")
+	teach.Post("/board/{question}/answers", adminboard.Answer).Name("board.answers.store")
+	syllabus.Post("/board-answers/{answer}/card", adminboard.Card).Name("board.answers.card")
 
 	fun := route.Middleware(gate.Can(permissions.QuestsManage))
 	fun.Resource("quests", routing.Resource{

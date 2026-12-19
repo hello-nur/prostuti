@@ -18,6 +18,7 @@ const groups: Group[] = [
         items: [
             { href: '/bank', label: 'Board questions', hint: 'Past SSC, HSC and admission MCQs', icon: 'book' },
             { href: '/creative', label: 'Creative questions', hint: 'CQ with model answers', icon: 'pen' },
+            { href: '/ask', label: 'Ask a teacher', hint: 'Teachers answer your questions', icon: 'chat' },
         ],
     },
     {
@@ -32,6 +33,12 @@ const groups: Group[] = [
                 label: 'IELTS Writing',
                 hint: 'Band scores and feedback on your essay',
                 icon: 'pen',
+            },
+            {
+                href: '/ielts/speaking',
+                label: 'IELTS Speaking',
+                hint: 'Speak, then get band estimates',
+                icon: 'mic',
             },
         ],
     },
@@ -291,6 +298,10 @@ export function AccountMenu({ user }: { user: AuthUser }) {
                         <Link href="/profile" className={`${row} text-ink hover:bg-pri-soft/60`}>
                             <Icon name="user" className="size-5 text-mute" />
                             Profile and class
+                        </Link>
+                        <Link href="/parent" className={`${row} text-ink hover:bg-pri-soft/60`}>
+                            <Icon name="user" className="size-5 text-mute" />
+                            For parents · অভিভাবক
                         </Link>
                         {user.is_staff && (
                             <Link href="/admin" className={`${row} text-warn hover:bg-warn-soft`}>

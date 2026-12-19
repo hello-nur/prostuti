@@ -35,6 +35,9 @@ const mathHelp =
     'Maths: write LaTeX between $…$ (in a line) or $$…$$ (on its own line), such as $x^2$ or $\\frac{a}{b}$. Chemistry: $\\ce{H2SO4}$. LaTeX with a mistake shows as plain text.';
 const partLabels = ['ক', 'খ', 'গ', 'ঘ'];
 const partHints = ['Knowledge', 'Understanding', 'Application', 'Higher skills'];
+const structuredLabels = ['(a)', '(b)', '(c)', '(d)', '(e)', '(f)', '(g)', '(h)'];
+const cqParts = () => partLabels.map((_, i) => ({ prompt: '', model_answer: '', marks: i + 1 }));
+const isWritten = (t: string) => t === 'cq' || t === 'structured';
 
 export default function Edit({
     question,
@@ -72,10 +75,17 @@ export default function Edit({
         pairs: options.length ? options.map((o) => o.match_text ?? '') : fresh.pairs,
         audio: question?.audio_path ?? '',
         audio_url: question?.audio_url ?? '',
-        parts: partLabels.map((_, i) => {
-            const p = question?.parts?.[i];
-            return { prompt: p?.prompt ?? '', model_answer: p?.model_answer ?? '', marks: p?.marks ?? i + 1 };
-        }),
+        parts:
+            kind === 'structured'
+                ? (question?.parts ?? []).map((p) => ({
+                      prompt: p.prompt,
+                      model_answer: p.model_answer ?? '',
+                      marks: p.marks,
+                  }))
+                : partLabels.map((_, i) => {
+                      const p = question?.parts?.[i];
+                      return { prompt: p?.prompt ?? '', model_answer: p?.model_answer ?? '', marks: p?.marks ?? i + 1 };
+                  }),
         sources: (question?.sources ?? []).map((s): Source => ({
             exam: s.exam,
             board: s.board ?? '',
@@ -100,11 +110,11 @@ export default function Edit({
         form.transform((d) => ({
             ...d,
             topic_id: d.topic_id || null,
-            options: d.type === 'cq' || d.type === 'writing' ? [] : d.options,
+            options: isWritten(d.type) || d.type === 'writing' || d.type === 'speaking' ? [] : d.options,
             images: d.type === 'picture' ? d.images : [],
             pairs: d.type === 'match' ? d.pairs : [],
             audio: d.type === 'listening' ? d.audio : '',
-            parts: d.type === 'cq' ? d.parts : [],
+            parts: isWritten(d.type) ? d.parts : [],
             sources: d.sources.map((s) => ({ ...s, year: Number(s.year) || 0 })),
         }));
         if (question) form.put(`/admin/questions/${question.id}`, { preserveScroll: true });
@@ -141,7 +151,13 @@ export default function Edit({
                                 value={data.type}
                                 onChange={(e) => {
                                     const t = e.target.value as QuestionKind;
-                                    setData({ ...data, type: t, correct: 0, ...blankFor(t) });
+                                    const parts =
+                                        t === 'structured'
+                                            ? [{ prompt: '', model_answer: '', marks: 2 }]
+                                            : t === 'cq'
+                                              ? cqParts()
+                                              : data.parts;
+                                    setData({ ...data, type: t, correct: 0, parts, ...blankFor(t) });
                                 }}
                             >
                                 {(Object.keys(kindText) as QuestionKind[]).map((t) => (
@@ -219,7 +235,11 @@ export default function Edit({
                     <div>
                         <div className="flex items-center justify-between">
                             <label className="label" htmlFor="stem">
-                                {data.type === 'cq' ? 'Stimulus (উদ্দীপক)' : 'Question'}
+                                {data.type === 'cq'
+                                    ? 'Stimulus (উদ্দীপক)'
+                                    : data.type === 'structured'
+                                      ? 'Question (shared text, figure or data for every part)'
+                                      : 'Question'}
                             </label>
                             <button
                                 type="button"
@@ -243,13 +263,20 @@ export default function Edit({
                         {err.stem && <p className="mt-1 text-sm text-bad">{err.stem}</p>}
                     </div>
 
-                    {data.type === 'writing' ? (
+                    {data.type === 'speaking' ? (
+                        <p className="rounded-lg bg-bg p-3 text-sm text-mute">
+                            Put this question in the IELTS Speaking subject: chapter 1 for Part 1 (short interview
+                            questions), chapter 2 for Part 2 cue cards (write the points to cover and the timing),
+                            chapter 3 for Part 3 discussion questions. Students answer aloud; the AI estimates their
+                            bands.
+                        </p>
+                    ) : data.type === 'writing' ? (
                         <p className="rounded-lg bg-bg p-3 text-sm text-mute">
                             Put this prompt in the IELTS Writing subject: chapter 1 for Task 1 (150 words, describe a
                             chart or diagram; add the picture after saving), chapter 2 for Task 2 (250-word essay).
                             Students’ answers are scored by AI against the four public band criteria.
                         </p>
-                    ) : data.type !== 'mcq' && data.type !== 'cq' ? (
+                    ) : data.type !== 'mcq' && !isWritten(data.type) ? (
                         <QuestionTypeFields
                             data={data}
                             set={(change) => setData({ ...data, ...change })}
@@ -296,17 +323,43 @@ export default function Edit({
                     ) : (
                         <fieldset className="space-y-3">
                             <legend className="label">Parts</legend>
+                            {data.type === 'structured' && (
+                                <p className="text-xs text-mute">
+                                    Copy each part and its marks from the past paper. Students write their answers and
+                                    the AI marks each part out of its marks.
+                                </p>
+                            )}
                             {data.parts.map((p, i) => (
                                 <div key={i} className="rounded-lg border border-line p-3">
                                     <div className="flex items-center gap-2">
-                                        <span className="font-semibold">{partLabels[i]})</span>
-                                        <span className="text-xs text-mute">{partHints[i]}</span>
+                                        {data.type === 'structured' ? (
+                                            <span className="font-semibold">{structuredLabels[i]}</span>
+                                        ) : (
+                                            <>
+                                                <span className="font-semibold">{partLabels[i]})</span>
+                                                <span className="text-xs text-mute">{partHints[i]}</span>
+                                            </>
+                                        )}
+                                        {data.type === 'structured' && data.parts.length > 1 && (
+                                            <button
+                                                type="button"
+                                                className="text-xs text-bad hover:underline"
+                                                onClick={() =>
+                                                    setData(
+                                                        'parts',
+                                                        data.parts.filter((_, j) => j !== i),
+                                                    )
+                                                }
+                                            >
+                                                Remove
+                                            </button>
+                                        )}
                                         <label className="ml-auto flex items-center gap-1 text-xs text-mute">
                                             Marks
                                             <input
                                                 type="number"
                                                 min={1}
-                                                max={10}
+                                                max={data.type === 'structured' ? 20 : 10}
                                                 className="field w-16 py-1"
                                                 value={p.marks}
                                                 onChange={(e) =>
@@ -323,7 +376,7 @@ export default function Edit({
                                     <input
                                         className="field mt-2"
                                         placeholder="Question"
-                                        aria-label={`Part ${partLabels[i]} question`}
+                                        aria-label={`Part ${data.type === 'structured' ? structuredLabels[i] : partLabels[i]} question`}
                                         value={p.prompt}
                                         onChange={(e) =>
                                             setData(
@@ -338,7 +391,7 @@ export default function Edit({
                                         className="field mt-2"
                                         rows={2}
                                         placeholder="Model answer"
-                                        aria-label={`Part ${partLabels[i]} model answer`}
+                                        aria-label={`Part ${data.type === 'structured' ? structuredLabels[i] : partLabels[i]} model answer`}
                                         value={p.model_answer}
                                         onChange={(e) =>
                                             setData(
@@ -351,6 +404,17 @@ export default function Edit({
                                     />
                                 </div>
                             ))}
+                            {data.type === 'structured' && data.parts.length < structuredLabels.length && (
+                                <button
+                                    type="button"
+                                    className="text-sm text-pri hover:underline"
+                                    onClick={() =>
+                                        setData('parts', [...data.parts, { prompt: '', model_answer: '', marks: 2 }])
+                                    }
+                                >
+                                    + Add part
+                                </button>
+                            )}
                             {fieldError('parts') && <p className="text-sm text-bad">{fieldError('parts')}</p>}
                         </fieldset>
                     )}
@@ -359,7 +423,7 @@ export default function Edit({
                         <div className="rounded-lg bg-bg p-4">
                             <p className="mb-2 text-xs font-semibold text-mute">Preview</p>
                             <MathText text={data.stem} />
-                            {data.type !== 'cq' ? (
+                            {!isWritten(data.type) ? (
                                 <ol className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
                                     {data.options.map((o, i) => (
                                         <li key={i} className={i === data.correct ? 'font-semibold text-ok' : ''}>
@@ -371,7 +435,8 @@ export default function Edit({
                                 <ol className="mt-2 space-y-1 text-sm">
                                     {data.parts.map((p, i) => (
                                         <li key={i}>
-                                            {partLabels[i]}) <MathText text={p.prompt} />
+                                            {data.type === 'structured' ? structuredLabels[i] : `${partLabels[i]})`}{' '}
+                                            <MathText text={p.prompt} /> [{p.marks}]
                                         </li>
                                     ))}
                                 </ol>

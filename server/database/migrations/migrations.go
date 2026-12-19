@@ -48,4 +48,10 @@ var All = []db.Migration{
 	{Name: "2026_12_21_000011_add_tracks_switch_and_ielts_writing", Run: addTracksSwitchAndIELTSWriting},
 	{Name: "2026_12_21_000012_add_sheets_reports_and_experiments", Run: addSheetsReportsAndExperiments},
 	{Name: "2026_12_21_000013_create_sms_sends_and_sponsors", Run: createSMSSendsAndSponsors},
+	{Name: "2026_12_22_000001_number_written_parts_from_one", Run: numberWrittenPartsFromOne},
+	{Name: "2026_12_22_000002_create_ielts_speakings_tables", Run: createIELTSSpeakingsTables},
+	{Name: "2026_12_22_000003_add_adaptive_difficulty", Run: addAdaptiveDifficulty},
+	{Name: "2026_12_22_000004_create_guardian_links", Run: createGuardianLinks},
+	{Name: "2026_12_22_000005_create_board_and_videos", Run: createBoardAndVideos},
+	{Name: "2026_12_22_000006_add_curriculum_versions", Run: addCurriculumVersions},
 }

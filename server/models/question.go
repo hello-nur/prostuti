@@ -52,7 +52,20 @@ const (
 	Listening QuestionType = "listening"
 	// Writing is an IELTS Writing task: a prompt only, scored by the AI against the band criteria.
 	Writing QuestionType = "writing"
+	// Structured is a past-paper style written question, as in O and A Level: one to eight parts, (a) to (h), each
+	// with its own marks.
+	Structured QuestionType = "structured"
+	// Speaking is an IELTS Speaking question: a prompt the student answers aloud, transcribed and scored by the AI.
+	Speaking QuestionType = "speaking"
 )
+
+// WrittenTypes are answered in writing, part by part, and marked by the AI or a teacher.
+var WrittenTypes = []QuestionType{CQ, Structured}
+
+// IsWritten reports whether the type is answered in writing, part by part.
+func (t QuestionType) IsWritten() bool {
+	return slices.Contains(WrittenTypes, t)
+}
 
 // ChoiceTypes are answered by picking one option.
 var ChoiceTypes = []QuestionType{MCQ, Picture, TrueFalse, Listening}
@@ -61,7 +74,7 @@ var ChoiceTypes = []QuestionType{MCQ, Picture, TrueFalse, Listening}
 var AutoTypes = []QuestionType{MCQ, Picture, Match, Fill, TrueFalse, Order, Listening}
 
 // QuestionTypes are every type, for the editor and filters.
-var QuestionTypes = append([]QuestionType{CQ, Writing}, AutoTypes...)
+var QuestionTypes = append([]QuestionType{CQ, Structured, Writing, Speaking}, AutoTypes...)
 
 // IsChoice reports whether the type is answered by picking one option.
 func (t QuestionType) IsChoice() bool {
@@ -71,10 +84,29 @@ func (t QuestionType) IsChoice() bool {
 // CQPartLabels are the four parts of a creative question, worth 1, 2, 3 and 4 marks.
 var CQPartLabels = []string{"ক", "খ", "গ", "ঘ"}
 
+// StructuredPartLabels label the parts of a structured question, as past papers do: (a) to (h).
+var StructuredPartLabels = []string{"a", "b", "c", "d", "e", "f", "g", "h"}
+
+// PartLabel names a written question's part, counted from 1 as parts are saved.
+func PartLabel(t QuestionType, part int) string {
+	labels := CQPartLabels
+	if t == Structured {
+		labels = StructuredPartLabels
+	}
+	if part < 1 || part > len(labels) {
+		return ""
+	}
+
+	return labels[part-1]
+}
+
 // Statistics flags, set nightly once enough students have answered a question...
 const (
 	TooEasy = "too_easy"
 	TooHard = "too_hard"
+	// StrongWrong marks a question that strong students get wrong as often as weak ones, or more: often a wrong key
+	// or an unclear question.
+	StrongWrong = "strong_wrong"
 )
 
 // Open reports at which a published question is hidden until a reviewer checks it...
@@ -105,8 +137,14 @@ type Question struct {
 	ReportCount   int            `json:"report_count" db:",default"`
 	AnsweredCount int            `json:"answered_count" db:",default"`
 	CorrectCount  int            `json:"correct_count" db:",default"`
-	CreatedAt     time.Time      `json:"created_at"`
-	UpdatedAt     time.Time      `json:"updated_at"`
+	// DifficultyLogit and Discrimination are measured nightly from students' answers once enough have answered.
+	DifficultyLogit *float64   `json:"difficulty_logit"`
+	Discrimination  *float64   `json:"discrimination"`
+	StatsAt         *time.Time `json:"stats_at"`
+	// CopiedFrom is the old curriculum's question this one was copied from.
+	CopiedFrom *int64    `json:"copied_from"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
 
 	Options  []QuestionOption `json:"options,omitzero" model:"has_many"`
 	Parts    []CQPart         `json:"parts,omitzero" model:"has_many"`
@@ -157,7 +195,8 @@ type QuestionSource struct {
 var Boards = []string{"Dhaka", "Rajshahi", "Cumilla", "Jashore", "Chattogram", "Barishal", "Sylhet", "Dinajpur", "Mymensingh", "Madrasah", "Technical"}
 
 // SourceExams are the exams a question can come from.
-var SourceExams = []string{"SSC", "HSC", "Admission", "Test exam", "Other"}
+var SourceExams = []string{"SSC", "HSC", "Admission", "Test exam", "Cambridge O Level", "Edexcel International GCSE",
+	"Cambridge A Level", "Edexcel International A Level", "Other"}
 
 func (q *Question) CorrectOption() *QuestionOption {
 	for i := range q.Options {

@@ -8,6 +8,8 @@ import (
 	"go.laravel.com/routing"
 
 	"app/handlers/api"
+	"app/handlers/ieltsspeakings"
+	"app/handlers/parentcodes"
 	"app/handlers/pushsubscriptions"
 )
 
@@ -29,6 +31,11 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Middleware(auth.Via(api.User), middleware.ThrottlePerMinute(120).WithBucket("api-user")).Group(func(route *routing.Router) {
 		route.Delete("/auth/token", api.Logout)
 		route.Get("/me", api.Me)
+		route.Get("/parent-code", parentcodes.Show)
+		route.Put("/parent-code", parentcodes.Update).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-parent-codes"))
+		route.Delete("/guardians/{link}", parentcodes.Destroy)
+		route.Get("/parent/children", api.ParentChildren)
+		route.Post("/parent/children", api.LinkChild).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-parent-links"))
 		route.Put("/me", api.UpdateMe)
 		route.Get("/attempts", api.Attempts)
 		route.Post("/attempts", api.StartAttempt).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-attempts"))
@@ -37,6 +44,9 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Post("/attempts/{attempt}/submission", api.Submit)
 		route.Post("/attempts/{attempt}/exits", api.Exit).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-attempt-exits"))
 		route.Get("/board-questions", api.BoardQuestions)
+		route.Get("/ask", api.AskBoard)
+		route.Post("/ask", api.Ask).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-ask"))
+		route.Get("/ask/{question}", api.AskItem)
 		route.Get("/creative-questions", api.CreativeQuestions)
 		route.Post("/creative-questions/{question}/answers", api.StartCQAnswer).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-cq-answers"))
 		route.Get("/cq-answers/{answer}", api.CQAnswer)
@@ -45,6 +55,11 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Get("/ielts-prompts", api.IELTSPrompts)
 		route.Post("/ielts-writings", api.StartIELTSWriting).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-ielts-writings"))
 		route.Get("/ielts-writings/{writing}", api.IELTSWriting)
+		route.Post("/ielts-speakings", api.StartSpeaking).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-ielts-speakings"))
+		route.Get("/ielts-speakings/{speaking}", api.Speaking)
+		route.Post("/ielts-speakings/{speaking}/answers/{answer}/audio", api.RecordSpeaking).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-ielts-speaking-audio"))
+		route.Post("/ielts-speakings/{speaking}/submission", api.SubmitSpeaking).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-ielts-speakings"))
+		route.Put("/ielts-speakings/{speaking}/keep", ieltsspeakings.Keep)
 		route.Get("/bookmarks", api.Bookmarks)
 		route.Post("/bookmarks", api.AddBookmark)
 		route.Put("/bookmarks/{bookmark}", api.UpdateBookmark)

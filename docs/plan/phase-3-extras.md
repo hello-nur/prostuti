@@ -10,19 +10,19 @@ Read `README.md` and the earlier phase files first.
 
 ### 3.1 Technical tracks
 
-- [ ] Done
+- [x] Done
 
 **Build:** levels and tracks for SSC (Vocational), HSC (Vocational) and HSC (Business Management) under the Bangladesh Technical Education Board, and the 4-year Diploma in Engineering. Start with the shared general subjects (maths, physics, chemistry, English), then the biggest trades. Switch each track on only when the coverage target is met.
 
 ### 3.2 O and A Level
 
-- [ ] Done
+- [x] Done
 
 **Build:** English-medium tracks for Cambridge and Pearson Edexcel O Level (IGCSE) and A Level: Maths, Physics, Chemistry, Biology, English, in English and in past-paper style, with marks per part. Add an admission track for the DU Science unit's separate paper for English-medium students.
 
 ### 3.3 AI speaking partner (IELTS)
 
-- [ ] Done
+- [x] Done
 
 **Build:** IELTS Speaking practice in three parts like the real test: the student records answers, a speech-to-text model (for example Whisper on Groq) transcribes them, and the AI gives band estimates for fluency, vocabulary, grammar and pronunciation with feedback in Bangla and English. Strict daily limits per student from settings; recordings deleted after scoring unless the student saves them.
 
@@ -30,7 +30,7 @@ Read `README.md` and the earlier phase files first.
 
 ### 3.4 Adaptive difficulty
 
-- [ ] Done
+- [x] Done
 
 **Build:** questions already store `answered_count`, `correct_count`, `difficulty` and `stats_flag`. A nightly job estimates each question's difficulty and how well it separates strong from weak students; questions nearly everyone gets right or wrong, or that strong students get wrong, are flagged to reviewers. Each student gets an ability estimate per subject; the Daily Dose picks questions just above it.
 
@@ -40,7 +40,7 @@ Read `README.md` and the earlier phase files first.
 
 ### 3.5 Parents and analysts
 
-- [ ] Done
+- [x] Done
 
 **Build:** parents link to a child with the child's code (the `guardian_phone` column on `students` exists); they get a read-only weekly summary (streak, chapters mastered, mocks) by SMS or a link, and never see other students. Analyst role (task 0.2) gets CSV exports of the success measures without personal data.
 
@@ -48,7 +48,7 @@ Read `README.md` and the earlier phase files first.
 
 ### 3.6 Ask a teacher and video explainers
 
-- [ ] Done
+- [x] Done
 
 **Build:** a moderated question board per subject where approved teachers answer students' questions; answers can be turned into concept cards. Each topic can link a short video explainer (YouTube link or uploaded), shown under the concept card.
 
@@ -56,7 +56,7 @@ Read `README.md` and the earlier phase files first.
 
 ### 3.7 Move to the 2028 curriculum
 
-- [ ] Done
+- [x] Done
 
 **Build:** add the 2028 curriculum as a parallel catalog version (task 0.4), map existing chapters and questions that still apply, and move each class to the new version in the year its students start it. Students only ever see their own version.
 
