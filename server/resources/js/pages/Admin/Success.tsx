@@ -1,13 +1,16 @@
 import { router, useForm } from '@inertiajs/react';
 import { type MetricWeek, measures, weekLabel } from '@/components/SuccessMeasures';
+import Experiments, { type ExperimentResult } from '@/components/Experiments';
 import AdminLayout from '@/layouts/AdminLayout';
 
 export default function Success({
     weeks,
     takaPerMillion,
     canEditCost,
+    experiments,
 }: {
     weeks: MetricWeek[];
+    experiments: ExperimentResult[];
     takaPerMillion: number;
     canEditCost: boolean;
 }) {
@@ -93,6 +96,8 @@ export default function Success({
                     <p className="w-full text-xs text-mute">Used only for the cost estimate above.</p>
                 </form>
             )}
+
+            <Experiments results={experiments} canEdit={canEditCost} />
         </AdminLayout>
     );
 }

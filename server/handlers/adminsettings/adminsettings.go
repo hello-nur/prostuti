@@ -81,6 +81,7 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.CoverageTarget, rule.Between(0, 10_000)),
 		rule.Field(&f.QualitySamplePercent, rule.Between(0, 100)),
 		rule.Field(&f.DeleteAfterDays, rule.Between(0, 90)),
+		rule.Field(&f.MediaURL, rule.Max(300), rule.When(f.MediaURL != "", rule.URLSchemes("https"))),
 		rule.Field(&f.Clear, rule.Each(rule.In(settings.Secrets...))),
 	)
 }
@@ -104,7 +105,11 @@ func Update(r *web.Request) *web.Response {
 	next.Study = old.Study
 	next.Public = old.Public
 	next.App = old.App
-	next.AITakaPerMillion = old.AITakaPerMillion
+	// Phase 2 areas have their own pages too.
+	next.Community, next.Leagues, next.Notifications = old.Community, old.Leagues, old.Notifications
+	next.CQMarking, next.SnapPerDay, next.IELTSPerDay = old.CQMarking, old.SnapPerDay, old.IELTSPerDay
+	next.MediaURL = strings.TrimRight(strings.TrimSpace(next.MediaURL), "/")
+	next.AITakaPerMillion, next.SMSTaka, next.ServerTakaPerMonth = old.AITakaPerMillion, old.SMSTaka, old.ServerTakaPerMonth
 	next.AlertContact = strings.TrimSpace(next.AlertContact)
 	if len(next.Curricula) == 0 {
 		next.Curricula = settings.Defaults().Curricula
@@ -228,6 +233,7 @@ func public(s settings.Settings) map[string]any {
 		"result_sms_number":      s.ResultSMSNumber,
 		"alert_threshold":        s.AlertThreshold,
 		"alert_contact":          s.AlertContact,
+		"media_url":              s.MediaURL,
 	}
 }
 

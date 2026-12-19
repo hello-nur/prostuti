@@ -4,7 +4,8 @@ import Icon, { type IconName } from '@/components/Icon';
 import type { AuthUser } from '@/types';
 import { roleText } from '@/types';
 
-type Item = { href: string; label: string; hint: string; icon: IconName };
+// plain marks pages the server renders itself (not Inertia), which need a full page load.
+type Item = { href: string; label: string; hint: string; icon: IconName; plain?: boolean };
 type Group = { label: string; icon: IconName; ai?: boolean; items: Item[] };
 
 const home: Item = { href: '/dashboard', label: 'Home', hint: '', icon: 'home' };
@@ -26,6 +27,12 @@ const groups: Group[] = [
         items: [
             { href: '/ai-practice', label: 'AI practice', hint: 'Fresh questions on one chapter', icon: 'sparkles' },
             { href: '/tutor', label: 'AI tutor', hint: 'Ask anything in your syllabus', icon: 'chat' },
+            {
+                href: '/ielts/writing',
+                label: 'IELTS Writing',
+                hint: 'Band scores and feedback on your essay',
+                icon: 'pen',
+            },
         ],
     },
     {
@@ -47,6 +54,13 @@ const groups: Group[] = [
             { href: '/results', label: 'Results', hint: 'Board, BCS and job results by roll', icon: 'award' },
             { href: '/notices', label: 'Notices', hint: 'Exam dates and announcements', icon: 'megaphone' },
             {
+                href: '/circulars',
+                label: 'Circulars',
+                hint: 'Admission and job circulars for your group',
+                icon: 'calendar',
+                plain: true,
+            },
+            {
                 href: '/current-affairs',
                 label: 'Current affairs',
                 hint: 'Each month’s news, 100 questions a month',
@@ -59,6 +73,16 @@ const groups: Group[] = [
         icon: 'chart',
         items: [
             { href: '/today', label: 'Daily Dose', hint: 'Today’s short set and your streak', icon: 'check' },
+            { href: '/quests', label: 'Quests', hint: 'Goals, badges and pictures to share', icon: 'award' },
+            { href: '/friends', label: 'Friends', hint: 'Challenges and study groups', icon: 'user' },
+            { href: '/classes', label: 'My classes', hint: 'Homework from your teachers', icon: 'list' },
+            {
+                href: '/snap',
+                label: 'Snap a question',
+                hint: 'Photograph any question for a step-by-step answer',
+                icon: 'search',
+            },
+            { href: '/school-battle', label: 'School battle', hint: 'Your school against the rest', icon: 'award' },
             { href: '/mistakes', label: 'My mistakes', hint: 'Wrong answers due for review today', icon: 'list' },
             { href: '/tests', label: 'My tests', hint: 'Every test you have taken', icon: 'list' },
             { href: '/progress', label: 'Progress', hint: 'Strong and weak chapters', icon: 'chart' },
@@ -117,8 +141,9 @@ const pillState = (active: boolean, open = false) =>
 export const focus = 'outline-none focus-visible:ring-2 focus-visible:ring-pri/40';
 
 function MenuItem({ item, active }: { item: Item; active: boolean }) {
+    const Tag = item.plain ? 'a' : Link;
     return (
-        <Link
+        <Tag
             href={item.href}
             aria-current={active ? 'page' : undefined}
             className={`flex items-start gap-3 rounded-xl px-3 py-2.5 ${focus} ${active ? 'bg-pri-soft' : 'hover:bg-pri-soft/60'}`}
@@ -130,7 +155,7 @@ function MenuItem({ item, active }: { item: Item; active: boolean }) {
                 <span className={`block text-sm font-semibold ${active ? 'text-pri' : 'text-ink'}`}>{item.label}</span>
                 <span className="block text-xs text-mute">{item.hint}</span>
             </span>
-        </Link>
+        </Tag>
     );
 }
 
@@ -197,21 +222,31 @@ export function Avatar({ user, className = 'size-9' }: { user: AuthUser; classNa
 }
 
 /** The notice bell, with how many notices arrived since the student last opened the board. */
-export function NoticeBell({ count: unread }: { count: number }) {
-    const active = usePath() === '/notices';
-    // Opening the board marks everything read, though this page's shared props were counted just before.
+export function NoticeBell({
+    count: unread,
+    href = '/notices',
+    name = 'Notices',
+    icon = 'bell',
+}: {
+    count: number;
+    href?: string;
+    name?: string;
+    icon?: 'bell' | 'mail';
+}) {
+    const active = usePath() === href;
+    // Opening the page marks everything read, though this page's shared props were counted just before.
     const count = active ? 0 : unread;
-    const label = count > 0 ? `Notices, ${count} new` : 'Notices';
+    const label = count > 0 ? `${name}, ${count} new` : name;
 
     return (
         <Link
-            href="/notices"
+            href={href}
             aria-label={label}
             title={label}
             aria-current={active ? 'page' : undefined}
             className={`relative grid size-9 place-items-center rounded-full ${focus} ${active ? 'bg-pri-soft text-pri' : 'text-mute hover:bg-pri-soft/60 hover:text-ink'}`}
         >
-            <Icon name="bell" />
+            <Icon name={icon} />
             {count > 0 && (
                 <span className="absolute -right-0.5 -top-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-bad px-1 text-[10px] font-bold leading-none text-white">
                     {count > 9 ? '9+' : count}

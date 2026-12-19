@@ -11,6 +11,8 @@ import (
 	"strings"
 	"time"
 
+	"go.laravel.com/date"
+	"go.laravel.com/db"
 	"go.laravel.com/httpclient"
 	"go.laravel.com/sms"
 
@@ -32,8 +34,49 @@ func Normalize(phone string) (string, error) {
 	return "+88" + m[1], nil
 }
 
-// Send texts to a number in +880 form. It returns the gateway's reply so an admin can check a test message.
-func Send(ctx context.Context, cfg settings.Settings, to, text string) (string, error) {
+// Purposes of a text message, counted on the cost dashboard.
+const (
+	PurposeSignIn = "sign-in"
+	PurposeAlert  = "alert"
+	PurposeTest   = "test"
+)
+
+// Send texts to a number in +880 form and counts the message for the cost dashboard. It returns the gateway's reply so
+// an admin can check a test message.
+func Send(ctx context.Context, cfg settings.Settings, purpose, to, text string) (string, error) {
+	reply, err := send(ctx, cfg, to, text)
+	now := date.Now(ctx)
+	if logErr := db.Table("sms_sends").Insert(ctx, db.Values{
+		"purpose": purpose, "segments": Segments(text), "ok": err == nil, "created_at": now, "updated_at": now,
+	}); logErr != nil && err == nil {
+		err = fmt.Errorf("count SMS: %w", logErr)
+	}
+
+	return reply, err
+}
+
+// Segments is how many parts a gateway bills for a message: 160 plain letters in one part (153 each when split), or 70
+// Bangla or other Unicode letters (67 each when split).
+func Segments(text string) int {
+	n, unicode := 0, false
+	for _, r := range text {
+		n++
+		if r > 127 {
+			unicode = true
+		}
+	}
+	one, each := 160, 153
+	if unicode {
+		one, each = 70, 67
+	}
+	if n <= one {
+		return 1
+	}
+
+	return (n + each - 1) / each
+}
+
+func send(ctx context.Context, cfg settings.Settings, to, text string) (string, error) {
 	if cfg.SMSGateway != settings.HTTPGateway {
 		return "logged", sms.To(to).Send(ctx, text)
 	}

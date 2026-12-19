@@ -37,6 +37,8 @@ func (f *Section) Rules() validation.Rules {
 type Form struct {
 	Learn    Section `json:"learn"`
 	Routines Section `json:"routines"`
+	// Circulars is optional so a form from before circulars existed still saves.
+	Circulars *Section `json:"circulars"`
 }
 
 func (f *Form) Rules() validation.Rules {
@@ -53,7 +55,10 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	old := cfg.Public
-	cfg.Public = settings.PublicPages{Learn: settings.PublicSection(form.Learn), Routines: settings.PublicSection(form.Routines)}
+	cfg.Public = settings.PublicPages{Learn: settings.PublicSection(form.Learn), Routines: settings.PublicSection(form.Routines), Circulars: old.Circulars}
+	if form.Circulars != nil {
+		cfg.Public.Circulars = settings.PublicSection(*form.Circulars)
+	}
 	if err := settings.Save(r, cfg, models.CurrentUser(r)); err != nil {
 		return web.Fail(err)
 	}

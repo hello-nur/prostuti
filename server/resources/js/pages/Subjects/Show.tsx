@@ -197,6 +197,17 @@ export default function Show({
                                     )}
                                 </span>
                                 <span className="shrink-0 text-xs text-mute">{c.questions_count ?? 0} Q</span>
+                                {c.sheet_updated_at && (
+                                    <a
+                                        href={`/sheets/${c.id}`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="shrink-0 text-xs text-pri hover:underline"
+                                        title="Formula and summary sheet (PDF) · সূত্র শিট"
+                                    >
+                                        📄 Sheet
+                                    </a>
+                                )}
                                 <button
                                     className="btn-soft shrink-0 px-3 py-1.5"
                                     disabled={empty || busy}

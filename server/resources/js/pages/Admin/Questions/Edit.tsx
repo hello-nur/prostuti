@@ -1,11 +1,13 @@
 import { Link, router, useForm } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 import DuplicateList from '@/components/DuplicateList';
+import QuestionTypeFields, { blankFor } from '@/components/QuestionTypeFields';
 import MathText from '@/components/MathText';
 import AdminLayout from '@/layouts/AdminLayout';
 import type { Chapter, Subject, Topic } from '@/types';
 import type { AdminQuestion, Duplicate, Report } from '@/types/admin';
-import { flagText, reasonText, statusTone } from '@/types/admin';
+import type { QuestionKind } from '@/types/admin';
+import { flagText, kindText, reasonText, statusTone } from '@/types/admin';
 
 interface Props {
     question: AdminQuestion | null;
@@ -48,14 +50,28 @@ export default function Edit({
 }: Props) {
     const options = question?.options ?? [];
     const correct = options.findIndex((o) => o.is_correct);
+    const kind: QuestionKind = question?.type ?? 'mcq';
+    const fresh = blankFor(kind);
     const form = useForm({
-        type: question?.type ?? 'mcq',
+        type: kind,
         subject_id: question?.subject_id ?? 0,
         chapter_id: question?.chapter_id ?? 0,
         topic_id: question?.topic_id ?? 0,
         stem: question?.stem ?? '',
-        options: options.length === 4 ? options.map((o) => o.text) : ['', '', '', ''],
+        options:
+            kind === 'mcq'
+                ? options.length === 4
+                    ? options.map((o) => o.text)
+                    : ['', '', '', '']
+                : options.length
+                  ? options.map((o) => o.text)
+                  : fresh.options,
         correct: correct < 0 ? 0 : correct,
+        images: options.length ? options.map((o) => o.image_path ?? '') : fresh.images,
+        image_urls: options.length ? options.map((_, i) => question?.option_images?.[i] ?? '') : fresh.image_urls,
+        pairs: options.length ? options.map((o) => o.match_text ?? '') : fresh.pairs,
+        audio: question?.audio_path ?? '',
+        audio_url: question?.audio_url ?? '',
         parts: partLabels.map((_, i) => {
             const p = question?.parts?.[i];
             return { prompt: p?.prompt ?? '', model_answer: p?.model_answer ?? '', marks: p?.marks ?? i + 1 };
@@ -84,7 +100,10 @@ export default function Edit({
         form.transform((d) => ({
             ...d,
             topic_id: d.topic_id || null,
-            options: d.type === 'mcq' ? d.options : [],
+            options: d.type === 'cq' || d.type === 'writing' ? [] : d.options,
+            images: d.type === 'picture' ? d.images : [],
+            pairs: d.type === 'match' ? d.pairs : [],
+            audio: d.type === 'listening' ? d.audio : '',
             parts: d.type === 'cq' ? d.parts : [],
             sources: d.sources.map((s) => ({ ...s, year: Number(s.year) || 0 })),
         }));
@@ -115,24 +134,23 @@ export default function Edit({
             <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
                 <form onSubmit={save} className="card space-y-5 p-5">
                     {!question && (
-                        <div
-                            className="grid grid-cols-2 gap-1 rounded-xl bg-bg p-1 sm:w-96"
-                            role="radiogroup"
-                            aria-label="Question type"
-                        >
-                            {(['mcq', 'cq'] as const).map((t) => (
-                                <button
-                                    key={t}
-                                    type="button"
-                                    role="radio"
-                                    aria-checked={data.type === t}
-                                    onClick={() => setData('type', t)}
-                                    className={`rounded-lg py-2 text-sm font-medium ${data.type === t ? 'bg-card shadow-sm' : 'text-mute'}`}
-                                >
-                                    {t === 'mcq' ? 'MCQ (4 options)' : 'Creative question (CQ)'}
-                                </button>
-                            ))}
-                        </div>
+                        <label className="block sm:w-96">
+                            <span className="label">Question type</span>
+                            <select
+                                className="field"
+                                value={data.type}
+                                onChange={(e) => {
+                                    const t = e.target.value as QuestionKind;
+                                    setData({ ...data, type: t, correct: 0, ...blankFor(t) });
+                                }}
+                            >
+                                {(Object.keys(kindText) as QuestionKind[]).map((t) => (
+                                    <option key={t} value={t}>
+                                        {kindText[t]}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
                     )}
 
                     <div className="grid gap-4 sm:grid-cols-3">
@@ -201,7 +219,7 @@ export default function Edit({
                     <div>
                         <div className="flex items-center justify-between">
                             <label className="label" htmlFor="stem">
-                                {mcq ? 'Question' : 'Stimulus (উদ্দীপক)'}
+                                {data.type === 'cq' ? 'Stimulus (উদ্দীপক)' : 'Question'}
                             </label>
                             <button
                                 type="button"
@@ -225,7 +243,24 @@ export default function Edit({
                         {err.stem && <p className="mt-1 text-sm text-bad">{err.stem}</p>}
                     </div>
 
-                    {mcq ? (
+                    {data.type === 'writing' ? (
+                        <p className="rounded-lg bg-bg p-3 text-sm text-mute">
+                            Put this prompt in the IELTS Writing subject: chapter 1 for Task 1 (150 words, describe a
+                            chart or diagram; add the picture after saving), chapter 2 for Task 2 (250-word essay).
+                            Students’ answers are scored by AI against the four public band criteria.
+                        </p>
+                    ) : data.type !== 'mcq' && data.type !== 'cq' ? (
+                        <QuestionTypeFields
+                            data={data}
+                            set={(change) => setData({ ...data, ...change })}
+                            error={
+                                fieldError('options') ??
+                                fieldError('audio') ??
+                                fieldError('images') ??
+                                fieldError('pairs')
+                            }
+                        />
+                    ) : mcq ? (
                         <fieldset>
                             <legend className="label">Options (tick the correct one)</legend>
                             <div className="space-y-2">
@@ -324,7 +359,7 @@ export default function Edit({
                         <div className="rounded-lg bg-bg p-4">
                             <p className="mb-2 text-xs font-semibold text-mute">Preview</p>
                             <MathText text={data.stem} />
-                            {mcq ? (
+                            {data.type !== 'cq' ? (
                                 <ol className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
                                     {data.options.map((o, i) => (
                                         <li key={i} className={i === data.correct ? 'font-semibold text-ok' : ''}>

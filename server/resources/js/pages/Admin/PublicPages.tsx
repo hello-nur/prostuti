@@ -7,7 +7,7 @@ interface Section {
     description: string;
 }
 
-type Pages = { learn: Section; routines: Section };
+type Pages = { learn: Section; routines: Section; circulars: Section };
 
 const sections: { key: keyof Pages; label: string; help: string; href: string }[] = [
     {
@@ -21,6 +21,12 @@ const sections: { key: keyof Pages; label: string; help: string; href: string }[
         label: 'Exam routine pages',
         help: 'Each group’s upcoming papers, from Exam routines.',
         href: '/learn',
+    },
+    {
+        key: 'circulars',
+        label: 'Circular pages (/circulars)',
+        help: 'Open admission and job circulars, each with its own page.',
+        href: '/circulars',
     },
 ];
 

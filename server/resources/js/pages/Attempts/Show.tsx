@@ -1,5 +1,6 @@
 import { Link, router, useForm } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
+import AnswerByType, { type TypedResponse } from '@/components/AnswerByType';
 import BookmarkButton from '@/components/BookmarkButton';
 import ConceptCard from '@/components/ConceptCard';
 import { round } from '@/components/format';
@@ -18,11 +19,17 @@ interface ExamInfo {
 interface Option {
     id: number;
     text: string;
+    image?: string | null;
     is_correct?: boolean;
+    match?: string | null;
 }
 
 interface Question {
     id: number;
+    type: string;
+    audio?: string | null;
+    pairs?: string[] | null;
+    response?: TypedResponse | null;
     position: number;
     stem: string;
     image: string | null;
@@ -38,6 +45,10 @@ interface Question {
 }
 
 const letters = ['ক', 'খ', 'গ', 'ঘ'];
+const typed = ['match', 'order', 'fill'];
+const done = (q: Question) => !!q.chosen || !!q.response;
+const optionText = (q: Question, text: string) =>
+    q.type === 'truefalse' ? (text === 'True' ? 'True · সত্য' : 'False · মিথ্যা') : text;
 const reasonText: Record<string, string> = {
     wrong_answer: 'The marked answer is wrong',
     no_correct_option: 'No option is correct',
@@ -68,7 +79,7 @@ export default function Show({
     // Exam sittings work like mock tests: answers can change until submission and show only afterwards.
     const mock = attempt.mode === 'mock' || attempt.mode === 'exam' || attempt.mode === 'placement';
     const waiting = finished && exam !== null && !exam.results_open;
-    const answered = questions.filter((q) => q.chosen).length;
+    const answered = questions.filter(done).length;
     const [saving, setSaving] = useState<number | null>(null);
     const [reporting, setReporting] = useState<Question | null>(null);
     const [filter, setFilter] = useState<'all' | 'wrong'>('all');
@@ -82,11 +93,20 @@ export default function Show({
     });
 
     const choose = (q: Question, option: Option) => {
-        if (finished || (!mock && q.chosen)) return;
+        if (finished || (!mock && done(q))) return;
         setSaving(q.id);
         router.put(
             `/tests/${attempt.id}/answers/${q.id}`,
             { option_id: option.id },
+            { preserveScroll: true, preserveState: true, onFinish: () => setSaving(null) },
+        );
+    };
+    const respond = (q: Question, response: TypedResponse) => {
+        if (finished || (!mock && done(q))) return;
+        setSaving(q.id);
+        router.put(
+            `/tests/${attempt.id}/answers/${q.id}`,
+            { response: { ...response } },
             { preserveScroll: true, preserveState: true, onFinish: () => setSaving(null) },
         );
     };
@@ -205,6 +225,7 @@ export default function Show({
             <ol className="space-y-4">
                 {shown.map((q) => {
                     const revealed = q.options.some((o) => o.is_correct !== undefined);
+                    const locked = finished || (!mock && done(q)) || saving === q.id;
                     const card = cardOf(q.topic_id);
                     const opensTopic = !finished && card && firstOfTopic.get(card.topic_id) === q.id;
                     return (
@@ -238,6 +259,11 @@ export default function Show({
                                     <p className="leading-relaxed">
                                         <MathText text={q.stem} />
                                     </p>
+                                    {q.audio && (
+                                        <audio controls preload="none" src={q.audio} className="mt-3 w-full max-w-md">
+                                            <a href={q.audio}>Listen · শোনো</a>
+                                        </audio>
+                                    )}
                                     {q.image && (
                                         <img
                                             src={q.image}
@@ -259,39 +285,57 @@ export default function Show({
                                 </div>
                                 <BookmarkButton questionId={q.id} bookmarkId={q.bookmark_id} />
                             </div>
-                            <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                                {q.options.map((o, i) => {
-                                    const picked = q.chosen === o.id;
-                                    let tone = picked
-                                        ? 'border-pri bg-pri-soft'
-                                        : 'border-line bg-card hover:border-pri';
-                                    if (revealed && o.is_correct) tone = 'border-ok bg-ok-soft';
-                                    else if (revealed && picked) tone = 'border-bad bg-bad-soft';
-                                    else if (revealed) tone = 'border-line bg-card opacity-80';
-                                    const locked = finished || (!mock && !!q.chosen) || saving === q.id;
-                                    return (
-                                        <button
-                                            key={o.id}
-                                            disabled={locked}
-                                            onClick={() => choose(q, o)}
-                                            className={`flex items-start gap-3 rounded-xl border p-3 text-left text-sm transition disabled:cursor-default ${tone}`}
-                                        >
-                                            <span className="mt-px font-semibold text-mute">{letters[i]}</span>
-                                            <span className="flex-1">
-                                                <MathText text={o.text} />
-                                            </span>
-                                            {revealed && o.is_correct && <span className="text-ok">✓</span>}
-                                            {revealed && picked && !o.is_correct && <span className="text-bad">✗</span>}
-                                        </button>
-                                    );
-                                })}
-                            </div>
+                            {typed.includes(q.type) ? (
+                                <AnswerByType
+                                    key={`${q.id}-${revealed}`}
+                                    q={q}
+                                    revealed={revealed}
+                                    locked={locked}
+                                    onAnswer={(r) => respond(q, r)}
+                                />
+                            ) : (
+                                <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                                    {q.options.map((o, i) => {
+                                        const picked = q.chosen === o.id;
+                                        let tone = picked
+                                            ? 'border-pri bg-pri-soft'
+                                            : 'border-line bg-card hover:border-pri';
+                                        if (revealed && o.is_correct) tone = 'border-ok bg-ok-soft';
+                                        else if (revealed && picked) tone = 'border-bad bg-bad-soft';
+                                        else if (revealed) tone = 'border-line bg-card opacity-80';
+                                        return (
+                                            <button
+                                                key={o.id}
+                                                disabled={locked}
+                                                onClick={() => choose(q, o)}
+                                                className={`flex items-start gap-3 rounded-xl border p-3 text-left text-sm transition disabled:cursor-default ${tone}`}
+                                            >
+                                                <span className="mt-px font-semibold text-mute">{letters[i]}</span>
+                                                <span className="flex-1">
+                                                    {o.image && (
+                                                        <img
+                                                            src={o.image}
+                                                            alt={o.text || `Option ${letters[i]}`}
+                                                            className="mb-1 max-h-40 rounded-lg"
+                                                        />
+                                                    )}
+                                                    <MathText text={optionText(q, o.text)} />
+                                                </span>
+                                                {revealed && o.is_correct && <span className="text-ok">✓</span>}
+                                                {revealed && picked && !o.is_correct && (
+                                                    <span className="text-bad">✗</span>
+                                                )}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            )}
                             {revealed && (
                                 <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
                                     <p
-                                        className={`text-sm ${q.chosen ? (q.is_correct ? 'text-ok' : 'text-bad') : 'text-mute'}`}
+                                        className={`text-sm ${done(q) ? (q.is_correct ? 'text-ok' : 'text-bad') : 'text-mute'}`}
                                     >
-                                        {q.chosen ? (q.is_correct ? 'Correct!' : 'Not correct.') : 'Not answered.'}
+                                        {done(q) ? (q.is_correct ? 'Correct!' : 'Not correct.') : 'Not answered.'}
                                         {q.explanation && (
                                             <span className="mt-1 block text-ink">
                                                 <MathText text={q.explanation} />

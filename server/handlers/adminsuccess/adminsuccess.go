@@ -1,8 +1,10 @@
-// Package adminsuccess shows the weekly success measures and sets the AI price behind the cost estimate.
+// Package adminsuccess shows the weekly success measures, compares the two groups of each A/B switch, and sets the AI
+// price behind the cost estimate.
 package adminsuccess
 
 import (
 	"go.laravel.com/inertia"
+	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -26,8 +28,20 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	list, err := model.Query[models.Experiment]().OrderByDesc("active").OrderByDesc("id").Limit(30).Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	experiments := make([]actions.ExperimentResult, len(list))
+	for i, e := range list {
+		if experiments[i], err = actions.CompareExperiment(r, e); err != nil {
+			return web.Fail(err)
+		}
+	}
+
 	return inertia.Render("Admin/Success", inertia.Props{
 		"weeks":          weeks,
+		"experiments":    experiments,
 		"takaPerMillion": cfg.AITakaPerMillion,
 		"canEditCost":    models.CurrentUser(r).Can(r, permissions.SettingsEdit, models.Anywhere),
 	})

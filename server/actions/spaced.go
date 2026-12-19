@@ -26,10 +26,11 @@ func Reviewed(ctx context.Context, userID, questionID int64, correct bool, day t
 	now := date.Now(ctx)
 
 	if !correct {
+		// Only MCQs come back for review: the Daily Dose and the mistakes list show one-bubble questions.
 		_, err := db.Exec(ctx, `insert into review_items (user_id, question_id, step, due_on, created_at, updated_at)
-			values (?, ?, 1, ?, ?, ?)
+			select ?, id, 1, ?, ?, ? from questions where id = ? and type = ?
 			on conflict (user_id, question_id) do update set step = 1, due_on = excluded.due_on, done_at = null, updated_at = excluded.updated_at`,
-			userID, questionID, day.AddDate(0, 0, steps[0]), now, now)
+			userID, day.AddDate(0, 0, steps[0]), now, now, questionID, models.MCQ)
 		if err != nil {
 			return false, fmt.Errorf("schedule review: %w", err)
 		}

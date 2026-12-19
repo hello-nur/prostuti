@@ -150,7 +150,7 @@ func TextCode(ctx context.Context, phone, ip string) error {
 	if !strings.Contains(cfg.OTPMessage, "{code}") {
 		text = cfg.OTPMessage + " " + code
 	}
-	if _, err := smsgateway.Send(ctx, cfg, phone, text); err != nil {
+	if _, err := smsgateway.Send(ctx, cfg, smsgateway.PurposeSignIn, phone, text); err != nil {
 		return fmt.Errorf("send code: %w", err)
 	}
 

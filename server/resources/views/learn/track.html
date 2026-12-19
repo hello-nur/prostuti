@@ -17,4 +17,17 @@
         </a></li>
     {{end}}
 </ul>
+{{if .Sponsors}}
+<aside class="mt-10 border-t border-line pt-4 text-center text-sm text-mute" aria-label="Sponsors">
+    <p>Prostuti is free for every student. This group is supported by · <span lang="bn">সহায়তায়</span></p>
+    <ul class="mt-3 flex flex-wrap items-center justify-center gap-6">
+        {{range .Sponsors}}
+            <li><a href="{{.Link}}" rel="sponsored noopener" target="_blank" class="flex items-center gap-2 hover:text-pri">
+                {{if .Logo}}<img src="{{.Logo}}" alt="" class="h-8 w-auto" loading="lazy">{{end}}
+                <span>Supported by {{.Name}}</span>
+            </a></li>
+        {{end}}
+    </ul>
+</aside>
+{{end}}
 {{end}}

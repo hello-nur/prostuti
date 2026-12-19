@@ -69,6 +69,18 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	account["undo_days"] = cfg.DeleteAfterDays
+	badges, err := actions.BadgesOf(r, user.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	var school *models.School
+	if student.SchoolID != nil {
+		s, err := model.Find[models.School](r, *student.SchoolID)
+		if err != nil {
+			return web.Fail(err)
+		}
+		school = &s
+	}
 
 	return inertia.Render("Profile/Edit", inertia.Props{
 		"levels":     levels,
@@ -81,6 +93,8 @@ func Edit(r *web.Request) *web.Response {
 		},
 		"hasPassword": user.HasPassword(),
 		"account":     account,
+		"badges":      badges,
+		"school":      school,
 	})
 }
 
@@ -96,7 +110,7 @@ type UpdateProfile struct {
 
 func (f *UpdateProfile) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Name, rule.Required, rule.Max(100)),
+		rule.Field(&f.Name, rule.Required, rule.Max(100), actions.NameRule),
 		rule.Field(&f.Track, rule.Required, model.Exists[models.Track]("slug"), rule.Func(func(ctx context.Context, field validation.Field) error {
 			open, err := catalog.OpenTracks(ctx)
 			if err != nil {

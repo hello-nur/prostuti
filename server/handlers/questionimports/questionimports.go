@@ -20,8 +20,11 @@ import (
 	"app/permissions"
 )
 
-// Columns are the sheet's columns in order. The last three are optional and mark a past board or admission question.
-var Columns = []string{"subject", "chapter", "question", "option_a", "option_b", "option_c", "option_d", "answer", "explanation", "difficulty", "exam", "board", "year"}
+// Columns are the sheet's columns in order. Exam, board and year are optional and mark a past board or admission
+// question. Type is optional too and defaults to mcq: truefalse takes True or False as the answer; fill lists accepted
+// answers in the option columns; order lists the steps in their right order; match writes each pair as "left = right".
+// Picture and listening questions need uploads, so they are made in the editor.
+var Columns = []string{"subject", "chapter", "question", "option_a", "option_b", "option_c", "option_d", "answer", "explanation", "difficulty", "exam", "board", "year", "type"}
 
 func Create(r *web.Request) *web.Response {
 	return inertia.Render("Admin/Questions/Import", inertia.Props{"columns": Columns, "boards": models.Boards, "exams": models.SourceExams})
@@ -173,12 +176,49 @@ func parseRow(record []string, chapters map[chapterKey]models.Chapter) (actions.
 		return actions.QuestionInput{}, fmt.Errorf("no chapter %d in subject %q (use the subject code, like ssc_phy)", number, cell(0))
 	}
 
-	correct := strings.Index("ABCD", strings.ToUpper(cell(7)))
-	if n, err := strconv.Atoi(cell(7)); err == nil {
-		correct = n - 1
+	kind := models.QuestionType(strings.ToLower(cell(13)))
+	if kind == "" {
+		kind = models.MCQ
 	}
-	if correct < 0 || correct > 3 || cell(7) == "" {
-		return actions.QuestionInput{}, fmt.Errorf("answer must be A, B, C or D (or 1 to 4), got %q", cell(7))
+	options := []string{cell(3), cell(4), cell(5), cell(6)}
+	var pairs []string
+	correct := 0
+	switch kind {
+	case models.MCQ:
+		correct = strings.Index("ABCD", strings.ToUpper(cell(7)))
+		if n, err := strconv.Atoi(cell(7)); err == nil {
+			correct = n - 1
+		}
+		if correct < 0 || correct > 3 || cell(7) == "" {
+			return actions.QuestionInput{}, fmt.Errorf("answer must be A, B, C or D (or 1 to 4), got %q", cell(7))
+		}
+	case models.TrueFalse:
+		switch strings.ToLower(cell(7)) {
+		case "true", "t", "সত্য":
+			correct = 0
+		case "false", "f", "মিথ্যা":
+			correct = 1
+		default:
+			return actions.QuestionInput{}, fmt.Errorf("answer must be True or False, got %q", cell(7))
+		}
+	case models.Fill, models.Order:
+	case models.Match:
+		var left []string
+		for _, o := range options {
+			if o == "" {
+				continue
+			}
+			l, r, ok := strings.Cut(o, "=")
+			if !ok {
+				return actions.QuestionInput{}, fmt.Errorf("write each match pair as left = right, got %q", o)
+			}
+			left, pairs = append(left, strings.TrimSpace(l)), append(pairs, strings.TrimSpace(r))
+		}
+		options = left
+	case models.Picture, models.Listening:
+		return actions.QuestionInput{}, fmt.Errorf("%s questions need pictures or sound, so add them in the question editor", kind)
+	default:
+		return actions.QuestionInput{}, fmt.Errorf("type must be mcq, truefalse, fill, order or match, got %q", cell(13))
 	}
 
 	difficulty := 3
@@ -196,12 +236,13 @@ func parseRow(record []string, chapters map[chapterKey]models.Chapter) (actions.
 	}
 
 	return actions.QuestionInput{
-		Type:        models.MCQ,
+		Type:        kind,
+		Pairs:       pairs,
 		Sources:     sources,
 		SubjectID:   chapter.SubjectID,
 		ChapterID:   chapter.ID,
 		Stem:        cell(2),
-		Options:     []string{cell(3), cell(4), cell(5), cell(6)},
+		Options:     options,
 		Correct:     correct,
 		Explanation: cell(8),
 		Difficulty:  difficulty,

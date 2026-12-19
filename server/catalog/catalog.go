@@ -83,10 +83,10 @@ func StudentStats(ctx context.Context, userID int64) (Stats, error) {
 	return s, nil
 }
 
-// OpenTracks lists the slugs of groups that students can pick: those with at least one published question. New levels,
-// such as school classes, stay closed until content managers publish their first questions.
+// OpenTracks lists the slugs of groups that students can pick: those switched on with at least one published question.
+// New levels, such as school classes, stay closed until content managers publish their first questions.
 func OpenTracks(ctx context.Context) ([]string, error) {
-	return db.Table("tracks").
+	return db.Table("tracks").WhereEq("active", true).
 		WhereRaw(`exists (select 1 from subject_track st join questions q on q.subject_id = st.subject_id
 			where st.track_id = tracks.id and q.status = ?)`, models.Published).
 		Pluck[string](ctx, "slug")
@@ -103,4 +103,9 @@ func AllTracks(ctx context.Context) ([]models.Track, error) {
 	})
 
 	return tracks, nil
+}
+
+// SubjectsWithChapters lists every subject with its chapters in order, for pickers in the admin panel.
+func SubjectsWithChapters(ctx context.Context) ([]models.Subject, error) {
+	return model.Query[models.Subject]().With("chapters").OrderBy("sort").OrderBy("name_en").Get(ctx)
 }

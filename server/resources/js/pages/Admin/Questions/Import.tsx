@@ -72,6 +72,11 @@ export default function Import({ columns, boards, exams }: { columns: string[]; 
                     </tbody>
                 </table>
                 <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-mute">
+                    <li>
+                        type is optional (mcq when empty). truefalse: answer True or False. fill: the accepted answers
+                        in the option columns. order: the steps in their right order. match: each pair as “left =
+                        right”. Picture and listening questions are made in the question editor.
+                    </li>
                     <li>subject: the subject code shown in the Questions filter or the Syllabus page, like ssc_phy.</li>
                     <li>
                         chapter: the chapter number. answer: A, B, C or D (or 1 to 4). difficulty: 1 to 5, optional.

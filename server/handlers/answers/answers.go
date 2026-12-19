@@ -14,12 +14,17 @@ import (
 	"app/models"
 )
 
+// Choice is a picked option, or a response for questions answered by typing, arranging or pairing.
 type Choice struct {
-	OptionID int64 `json:"option_id"`
+	OptionID int64            `json:"option_id"`
+	Response *models.Response `json:"response"`
 }
 
 func (f *Choice) Rules() validation.Rules {
-	return validation.For(f, rule.Field(&f.OptionID, rule.Required))
+	return validation.For(f,
+		rule.Field(&f.OptionID, rule.When(f.Response == nil, rule.Required)),
+		rule.Field(&f.Response),
+	)
 }
 
 func Update(r *web.Request) *web.Response {
@@ -45,7 +50,11 @@ func Update(r *web.Request) *web.Response {
 		return web.RedirectRoute("exams.show", "exam", *attempt.ExamID)
 	}
 
-	_, err = actions.Answer(r, &attempt, question, form.OptionID)
+	if form.Response != nil {
+		_, err = actions.Respond(r, &attempt, question, *form.Response)
+	} else {
+		_, err = actions.Answer(r, &attempt, question, form.OptionID)
+	}
 	switch {
 	case errors.Is(err, actions.ErrFinished), errors.Is(err, actions.ErrTimeUp), errors.Is(err, actions.ErrPreparing):
 		inertia.Flash(r, "error", err.Error())

@@ -48,6 +48,9 @@ type Settings struct {
 	AIMonthlyTokens  int      `json:"ai_monthly_tokens"`
 	// AITakaPerMillion is what a million AI tokens cost in taka, for the success dashboard's cost estimate.
 	AITakaPerMillion float64 `json:"ai_taka_per_million"`
+	// SMSTaka is what one SMS part costs; ServerTakaPerMonth is the owner's monthly server bill, spread over the days.
+	SMSTaka            float64 `json:"sms_taka"`
+	ServerTakaPerMonth float64 `json:"server_taka_per_month"`
 
 	StaffTwoFactor bool `json:"staff_two_factor"`
 	// StaffSessionMinutes signs staff out after this many minutes without a request; 0 keeps them signed in like students.
@@ -81,6 +84,144 @@ type Settings struct {
 
 	// Public holds the pages anyone, including search engines, can read without signing in.
 	Public PublicPages `json:"public"`
+
+	// Community limits friends' challenges and study groups.
+	Community Community `json:"community"`
+
+	// Leagues sets the size of weekly leagues, how many move up and down each Saturday, and the tiers' names.
+	Leagues Leagues `json:"leagues"`
+
+	// Notifications holds quiet hours, the daily reminder's wording and the push keys.
+	Notifications Notifications `json:"notifications"`
+
+	// CQMarking sets how many written creative answers the AI marks for a student a day, its budget, and the rubric.
+	CQMarking CQMarking `json:"cq_marking"`
+
+	// MediaURL, when set, is the CDN address question pictures and sound clips are served from, such as
+	// https://cdn.example.com; the CDN fetches them from this site's /storage.
+	MediaURL string `json:"media_url"`
+
+	// IELTSPerDay is how many IELTS Writing answers a student may have scored in 24 hours; 0 turns scoring off.
+	IELTSPerDay int `json:"ielts_per_day"`
+
+	// SnapPerDay is how many photographed questions a student may have explained in 24 hours; 0 turns it off.
+	SnapPerDay int `json:"snap_per_day"`
+}
+
+// CQMarking is the AI marking of written creative-question answers.
+type CQMarking struct {
+	// PerDay is how many answers a student may send for marking in 24 hours; 0 turns marking off.
+	PerDay int `json:"per_day"`
+	// MonthlyTokens caps the tokens marking may use in a month, inside the overall AI budget; 0 means no own cap.
+	MonthlyTokens int `json:"monthly_tokens"`
+	// Rubric is how each part is marked, sent to the AI; Subjects holds extra wording for some subjects, by slug.
+	Rubric   string            `json:"rubric"`
+	Subjects map[string]string `json:"subjects"`
+}
+
+// DefaultCQMarking is three answers a day, marked against the board's four levels.
+func DefaultCQMarking() CQMarking {
+	return CQMarking{PerDay: 3, Rubric: `Mark like a Bangladesh board examiner.
+ক (knowledge, 1 mark): 1 for the correct fact or definition, else 0.
+খ (comprehension, 2 marks): 1 for the right idea, 1 more for explaining it in the student's own words.
+গ (application, 3 marks): 1 for the idea, 1 for applying it to the stem's situation, 1 for a correct working or result.
+ঘ (higher ability, 4 marks): 1 for the idea, 1 for applying it, 1 for analysing, 1 for a justified conclusion or decision.
+Give credit for correct answers in other words or in either language. Never give more than a part's marks.`}
+}
+
+// Wording is one message in both languages.
+type Wording struct {
+	En string `json:"en"`
+	Bn string `json:"bn"`
+}
+
+// Notifications sets when messages may arrive and what the daily reminder says.
+type Notifications struct {
+	// QuietStart and QuietEnd are Bangladesh times, such as 22:00 and 07:00: push and email wait until quiet hours end.
+	QuietStart string `json:"quiet_start"`
+	QuietEnd   string `json:"quiet_end"`
+	// ReminderTime is the daily reminder for students who did not choose one; empty sends none until they do.
+	ReminderTime string `json:"reminder_time"`
+	// StopAfterDays stops daily reminders to a student who has not practised for this many days.
+	StopAfterDays int `json:"stop_after_days"`
+	// CircularDays is how many days before a circular's deadline its students are reminded; 0 sends none.
+	CircularDays int `json:"circular_days"`
+	// Reminders are the daily reminder's wordings, one used each day in turn.
+	Reminders []Wording `json:"reminders"`
+
+	// FirebaseAccount is the Firebase service account JSON that sends to the Android app. It is a secret.
+	FirebaseAccount string `json:"firebase_account"`
+	// FirebaseAppID, FirebaseAPIKey and FirebaseSenderID are the app's public Firebase settings, sent to the app.
+	FirebaseAppID    string `json:"firebase_app_id"`
+	FirebaseAPIKey   string `json:"firebase_api_key"`
+	FirebaseSenderID string `json:"firebase_sender_id"`
+	// VAPIDPublic and VAPIDPrivate identify this site to browsers' push services; made on first use.
+	VAPIDPublic  string `json:"vapid_public"`
+	VAPIDPrivate string `json:"vapid_private"`
+}
+
+// DefaultNotifications are quiet hours from 10pm to 7am and a kind evening reminder at 7pm.
+func DefaultNotifications() Notifications {
+	return Notifications{
+		QuietStart: "22:00", QuietEnd: "07:00", ReminderTime: "19:00", StopAfterDays: 14, CircularDays: 3,
+		Reminders: []Wording{
+			{En: "Today's questions are ready whenever you are.", Bn: "আজকের প্রশ্নগুলো তৈরি, যখন ইচ্ছা শুরু করো।"},
+			{En: "Five minutes of practice is a good day's work.", Bn: "পাঁচ মিনিটের অনুশীলনও দিনের ভালো কাজ।"},
+			{En: "A fresh set of questions is waiting for you.", Bn: "তোমার জন্য নতুন প্রশ্ন অপেক্ষা করছে।"},
+			{En: "Small steps every day add up. Ready for today's?", Bn: "প্রতিদিনের ছোট পদক্ষেপ অনেক দূর নিয়ে যায়। আজকেরটা শুরু করবে?"},
+		},
+	}
+}
+
+// Leagues are the weekly XP leagues: Size students of one group and tier, the top Promote move up, the bottom Demote move down.
+type Leagues struct {
+	Size    int    `json:"size"`
+	Promote int    `json:"promote"`
+	Demote  int    `json:"demote"`
+	Tiers   []Tier `json:"tiers"`
+}
+
+type Tier struct {
+	En string `json:"en"`
+	Bn string `json:"bn"`
+}
+
+// TierName is the tier's name in English and Bangla, or the top tier's for a tier above the list.
+func (l Leagues) TierName(tier int) Tier {
+	if len(l.Tiers) == 0 {
+		return Tier{En: "League", Bn: "লিগ"}
+	}
+
+	return l.Tiers[max(0, min(tier, len(l.Tiers)-1))]
+}
+
+// Community sets how many challenges a student may start a day and how many members a study group may have.
+type Community struct {
+	ChallengesPerDay int `json:"challenges_per_day"`
+	GroupSize        int `json:"group_size"`
+	// SchoolMinActive is how many students of a school must be active in a week before it is ranked.
+	SchoolMinActive int `json:"school_min_active"`
+	// BlockedWords are refused in students' names and group names. Words of three letters or fewer match only as a
+	// whole word, so a short word does not catch ordinary names.
+	BlockedWords []string `json:"blocked_words"`
+}
+
+func DefaultCommunity() Community {
+	return Community{ChallengesPerDay: 5, GroupSize: 20, SchoolMinActive: 3, BlockedWords: DefaultBlockedWords()}
+}
+
+// DefaultBlockedWords is a short starting list of abuse in English, Bangla and Banglish; moderators add to it.
+func DefaultBlockedWords() []string {
+	return []string{"fuck", "shit", "bitch", "bastard", "porn", "sex", "nude", "rape", "slut", "whore", "dick",
+		"chod", "choda", "chudi", "magi", "khanki", "bokachoda", "harami", "kuttar bachcha", "shuorer bachcha",
+		"চোদ", "চুদ", "মাগি", "মাগী", "খানকি", "হারামি", "হারামজাদা", "কুত্তার বাচ্চা", "শুয়োরের বাচ্চা", "বোকাচোদা"}
+}
+
+// DefaultLeagues are leagues of 30 in five tiers, with 7 moving up and 5 moving down each week.
+func DefaultLeagues() Leagues {
+	return Leagues{Size: 30, Promote: 7, Demote: 5, Tiers: []Tier{
+		{"Bronze", "ব্রোঞ্জ"}, {"Silver", "রুপা"}, {"Gold", "সোনা"}, {"Pearl", "মুক্তা"}, {"Diamond", "হীরা"},
+	}}
 }
 
 // AppVersions tells the app when an update is out, and below MinVersion asks it to update before going on.
@@ -98,8 +239,9 @@ func DefaultApp() AppVersions {
 
 // PublicPages switches each public section on or off and sets the words search results show for its main page.
 type PublicPages struct {
-	Learn    PublicSection `json:"learn"`
-	Routines PublicSection `json:"routines"`
+	Learn     PublicSection `json:"learn"`
+	Routines  PublicSection `json:"routines"`
+	Circulars PublicSection `json:"circulars"`
 }
 
 type PublicSection struct {
@@ -120,6 +262,11 @@ func DefaultPublic() PublicPages {
 			On:          true,
 			Title:       "Exam routines",
 			Description: "Exam routines for SSC, HSC, admission and job exams, with a countdown to the next paper.",
+		},
+		Circulars: PublicSection{
+			On:          true,
+			Title:       "Admission and job circulars",
+			Description: "University admission and government job circulars with deadlines and official links, and free practice for each exam.",
 		},
 	}
 }
@@ -199,10 +346,17 @@ func Defaults() Settings {
 		CoverageTarget:       30,
 		QualitySamplePercent: 5,
 		AITakaPerMillion:     60,
+		SMSTaka:              0.35,
 		DeleteAfterDays:      7,
 		Study:                DefaultStudy(),
 		Public:               DefaultPublic(),
 		App:                  DefaultApp(),
+		Leagues:              DefaultLeagues(),
+		Community:            DefaultCommunity(),
+		Notifications:        DefaultNotifications(),
+		CQMarking:            DefaultCQMarking(),
+		SnapPerDay:           5,
+		IELTSPerDay:          2,
 	}
 }
 

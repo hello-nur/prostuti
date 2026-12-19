@@ -34,7 +34,14 @@ type NewAttempt struct {
 	Template *models.MockTemplate
 }
 
-// PublishedMCQs is the pool every practice and test draws from.
+// PracticePool is what chapter practice draws from: every type the server marks, since practice shows one question at a
+// time with its own way to answer.
+func PracticePool() *model.Builder[models.Question] {
+	return model.Query[models.Question]().WhereEq("status", models.Published).WhereIn("type", models.AutoTypes)
+}
+
+// PublishedMCQs is the pool tests, exams, the Daily Dose and challenges draw from: their answer sheets are one bubble
+// per question.
 func PublishedMCQs() *model.Builder[models.Question] {
 	return model.Query[models.Question]().WhereEq("status", models.Published).WhereEq("type", models.MCQ)
 }
@@ -64,7 +71,9 @@ func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*model
 		parts = slices.Clone(in.Template.Distribution.V)
 		in.SubjectIDs, in.Count = nil, 0
 		for _, part := range parts {
-			picked, err := pickFresh(ctx, user, PublishedMCQs().WhereEq("subject_id", part.SubjectID), part.Count)
+			// Ready-made tests take any pick-one question, so IELTS Listening tests get their sound clips.
+			pool := model.Query[models.Question]().WhereEq("status", models.Published).WhereIn("type", models.ChoiceTypes)
+			picked, err := pickFresh(ctx, user, pool.WhereEq("subject_id", part.SubjectID), part.Count)
 			if err != nil {
 				return nil, err
 			}
@@ -74,6 +83,9 @@ func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*model
 		}
 	} else {
 		base := PublishedMCQs()
+		if in.Mode == models.Practice {
+			base = PracticePool()
+		}
 		switch {
 		case len(in.TopicIDs) > 0:
 			base = base.WhereIn("topic_id", in.TopicIDs)
@@ -174,6 +186,53 @@ var (
 
 // Answer records the student's choice. Practice answers are final; mock answers may change until submission.
 func Answer(ctx context.Context, attempt *models.Attempt, questionID, optionID int64) (*models.AttemptAnswer, error) {
+	answer, err := answerable(ctx, attempt, questionID)
+	if err != nil {
+		return nil, err
+	}
+	option, err := model.Query[models.QuestionOption]().
+		WhereEq("question_id", questionID).
+		WhereEq("id", optionID).
+		First(ctx)
+	if db.IsNotFound(err) {
+		return nil, ErrBadOption
+	}
+	if err != nil {
+		return nil, err
+	}
+	question, err := model.Find[models.Question](ctx, questionID)
+	if err != nil {
+		return nil, err
+	}
+	if !question.Type.IsChoice() {
+		return nil, ErrBadOption
+	}
+
+	return answer, saveAnswer(ctx, attempt, answer, db.Values{"option_id": option.ID, "response": nil}, option.IsCorrect)
+}
+
+// Respond records a typed, arranged or paired answer to a match, order or fill question.
+func Respond(ctx context.Context, attempt *models.Attempt, questionID int64, response models.Response) (*models.AttemptAnswer, error) {
+	answer, err := answerable(ctx, attempt, questionID)
+	if err != nil {
+		return nil, err
+	}
+	question, err := model.Query[models.Question]().WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
+		return q.OrderBy("position")
+	}).Find(ctx, questionID)
+	if err != nil {
+		return nil, err
+	}
+	correct, valid := Mark(question, response)
+	if !valid {
+		return nil, ErrBadOption
+	}
+
+	return answer, saveAnswer(ctx, attempt, answer, db.Values{"option_id": nil, "response": db.JSON[models.Response]{V: response}}, correct)
+}
+
+// answerable finds the question's place in the attempt, if the attempt still takes answers to it.
+func answerable(ctx context.Context, attempt *models.Attempt, questionID int64) (*models.AttemptAnswer, error) {
 	if attempt.IsFinished() {
 		return nil, ErrFinished
 	}
@@ -191,40 +250,29 @@ func Answer(ctx context.Context, attempt *models.Attempt, questionID, optionID i
 	if err != nil {
 		return nil, err
 	}
-	if attempt.RevealsAtOnce() && answer.OptionID != nil {
+	if attempt.RevealsAtOnce() && answer.AnsweredAt != nil {
 		return nil, ErrAlreadyGiven
 	}
 
-	option, err := model.Query[models.QuestionOption]().
-		WhereEq("question_id", questionID).
-		WhereEq("id", optionID).
-		First(ctx)
-	if db.IsNotFound(err) {
-		return nil, ErrBadOption
-	}
-	if err != nil {
-		return nil, err
-	}
-
-	correct := option.IsCorrect
-	err = model.Update(ctx, &answer, db.Values{"option_id": option.ID, "is_correct": correct, "answered_at": date.Now(ctx)})
-	if err != nil {
-		return nil, err
-	}
-
-	if attempt.RevealsAtOnce() {
-		if err := countAnswer(ctx, questionID, correct); err != nil {
-			return nil, err
-		}
-		if err := Score(ctx, attempt); err != nil {
-			return nil, err
-		}
-		if err := afterAnswer(ctx, attempt, &answer, correct); err != nil {
-			return nil, err
-		}
-	}
-
 	return &answer, nil
+}
+
+func saveAnswer(ctx context.Context, attempt *models.Attempt, answer *models.AttemptAnswer, values db.Values, correct bool) error {
+	values["is_correct"], values["answered_at"] = correct, date.Now(ctx)
+	if err := model.Update(ctx, answer, values); err != nil {
+		return err
+	}
+	if !attempt.RevealsAtOnce() {
+		return nil
+	}
+	if err := countAnswer(ctx, answer.QuestionID, correct); err != nil {
+		return err
+	}
+	if err := Score(ctx, attempt); err != nil {
+		return err
+	}
+
+	return afterAnswer(ctx, attempt, answer, correct)
 }
 
 // Submit finishes the attempt and scores it with the attempt's negative marking.
@@ -237,7 +285,7 @@ func Submit(ctx context.Context, attempt *models.Attempt) error {
 		if !attempt.RevealsAtOnce() {
 			answers, err := model.Query[models.AttemptAnswer]().
 				WhereEq("attempt_id", attempt.ID).
-				WhereNotNull("option_id").
+				WhereNotNull("is_correct").
 				Get(ctx)
 			if err != nil {
 				return err
@@ -256,7 +304,12 @@ func Submit(ctx context.Context, attempt *models.Attempt) error {
 			return err
 		}
 
-		return afterSubmit(ctx, attempt)
+		if err := afterSubmit(ctx, attempt); err != nil {
+			return err
+		}
+		_, err := CheckQuests(ctx, attempt.UserID)
+
+		return err
 	})
 }
 

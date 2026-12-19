@@ -19,6 +19,7 @@ import (
 	"app/handlers/bookmarks"
 	"app/handlers/exams"
 	"app/handlers/savedresults"
+	"app/handlers/sheets"
 	"app/models"
 )
 
@@ -145,6 +146,9 @@ func WeeklyLeaderboard(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	if user.LevelSlug() == actions.YoungLevel {
+		ranks = []actions.RankRow{}
+	}
 
 	return web.JSON(map[string]any{"ranks": ranks, "mine": mine, "week_started": actions.WeekStart(date.Now(r))})
 }
@@ -260,6 +264,8 @@ func validRoll(roll string) bool {
 
 type packQuery struct {
 	Version string `json:"version"`
+	// Types lists the question types the app can show; older apps send none and get MCQs only.
+	Types string `json:"types"`
 }
 
 // Pack is a subject's whole published MCQ set for offline practice. Its version changes whenever a question does,
@@ -278,14 +284,26 @@ func Pack(r *web.Request) *web.Response {
 		N       int        `db:"n"`
 		Changed *time.Time `db:"changed"`
 	}
+	types := askedTypes(query.Types)
 	stamps, err := db.Select[stamp](r, `select cast(count(*) as integer) as n, max(updated_at) as changed
-		from questions where subject_id = ? and status = ? and type = ?`, subject.ID, models.Published, models.MCQ)
+		from questions where subject_id = ? and status = ? and type = any(?)`, subject.ID, models.Published, types)
 	if err != nil {
 		return web.Fail(err)
 	}
 	version := fmt.Sprintf("%d-0", stamps[0].N)
 	if stamps[0].Changed != nil {
 		version = fmt.Sprintf("%d-%d", stamps[0].N, stamps[0].Changed.Unix())
+	}
+	if len(types) > 1 {
+		version += fmt.Sprintf("-t%d", len(types))
+	}
+	sheetStamps, err := db.Select[stamp](r, `select cast(count(*) as integer) as n, max(sheet_updated_at) as changed
+		from chapters where subject_id = ? and sheet_updated_at is not null`, subject.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if sheetStamps[0].Changed != nil {
+		version += fmt.Sprintf("-s%d-%d", sheetStamps[0].N, sheetStamps[0].Changed.Unix())
 	}
 	cards, err := catalog.SubjectCards(r, subject.ID)
 	if err != nil {
@@ -308,7 +326,8 @@ func Pack(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	questions, err := actions.PublishedMCQs().WhereEq("subject_id", subject.ID).With("chapter").
+	questions, err := model.Query[models.Question]().WhereEq("status", models.Published).WhereIn("type", types).
+		WhereEq("subject_id", subject.ID).With("chapter").
 		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 			return q.OrderBy("position")
 		}).OrderBy("id").Get(r)
@@ -325,33 +344,27 @@ func Pack(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	link := catalog.MediaLinker(r)
 	out := make([]apiQuestion, 0, len(questions))
 	for _, q := range questions {
-		answer := -1
-		options := make([]string, len(q.Options))
-		for i, o := range q.Options {
-			options[i] = o.Text
-			if o.IsCorrect {
-				answer = i
-			}
-		}
-		chapter := 0
-		if q.Chapter != nil {
-			chapter = q.Chapter.Number
-		}
-		out = append(out, apiQuestion{
-			ID: q.ID, Subject: subject.Slug, Chapter: chapter, Question: q.Stem,
-			Options: options, Answer: answer, Explanation: q.Explanation, Difficulty: q.Difficulty, CheckedBy: credits[q.ID], TopicID: q.TopicID,
-		})
+		item := toAPI(r, link, q, subject.Slug)
+		item.CheckedBy = credits[q.ID]
+		out = append(out, item)
 	}
 
 	type packChapter struct {
 		Number int    `json:"number"`
 		Name   string `json:"name"`
+		// Sheet is the address of the chapter's formula sheet PDF, when it has one.
+		Sheet *string `json:"sheet,omitempty"`
 	}
 	chs := make([]packChapter, len(chapters))
 	for i, c := range chapters {
 		chs[i] = packChapter{Number: c.Number, Name: c.Name}
+		if c.SheetUpdatedAt != nil {
+			u := absoluteURL(r, sheets.URL(c.ID))
+			chs[i].Sheet = &u
+		}
 	}
 
 	return web.JSON(map[string]any{
@@ -370,9 +383,11 @@ type SyncBookmark struct {
 }
 
 type SyncAnswer struct {
-	QuestionID int64     `json:"question_id"`
-	Choice     int       `json:"choice"`
-	AnsweredAt time.Time `json:"answered_at"`
+	QuestionID int64 `json:"question_id"`
+	Choice     int   `json:"choice"`
+	// Response answers a match, order or fill question; the server marks it.
+	Response   *models.Response `json:"response"`
+	AnsweredAt time.Time        `json:"answered_at"`
 }
 
 // SyncDose is one day's Daily Dose that the app answered offline.
@@ -483,34 +498,55 @@ func recordOffline(r *web.Request, user *models.User, ref string, answers []Sync
 	for _, a := range answers {
 		ids = append(ids, a.QuestionID)
 	}
-	options, err := model.Query[models.QuestionOption]().WhereIn("question_id", ids).OrderBy("question_id").OrderBy("position").Get(r)
+	questions, err := model.Query[models.Question]().WhereIn("id", ids).WhereIn("type", models.AutoTypes).
+		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
+			return q.OrderBy("position")
+		}).Get(r)
 	if err != nil {
 		return 0, err
 	}
-	byQuestion := map[int64][]models.QuestionOption{}
-	for _, o := range options {
-		byQuestion[o.QuestionID] = append(byQuestion[o.QuestionID], o)
+	byID := map[int64]models.Question{}
+	for _, q := range questions {
+		byID[q.ID] = q
 	}
 
 	now := date.Now(r)
 	type row struct {
-		question, option int64
-		correct          bool
-		at               time.Time
+		question int64
+		option   *int64
+		response *models.Response
+		correct  bool
+		at       time.Time
 	}
 	var rows []row
 	seen := map[int64]bool{}
 	for _, a := range answers {
-		opts := byQuestion[a.QuestionID]
-		if seen[a.QuestionID] || a.Choice < 0 || a.Choice >= len(opts) {
+		q, ok := byID[a.QuestionID]
+		if !ok || seen[a.QuestionID] {
 			continue
 		}
-		seen[a.QuestionID] = true
-		at := a.AnsweredAt
-		if at.IsZero() || at.After(now) {
-			at = now
+		x := row{question: q.ID}
+		if q.Type.IsChoice() {
+			if a.Choice < 0 || a.Choice >= len(q.Options) {
+				continue
+			}
+			x.option, x.correct = &q.Options[a.Choice].ID, q.Options[a.Choice].IsCorrect
+		} else {
+			if a.Response == nil {
+				continue
+			}
+			correct, valid := actions.Mark(q, *a.Response)
+			if !valid {
+				continue
+			}
+			x.response, x.correct = a.Response, correct
 		}
-		rows = append(rows, row{a.QuestionID, opts[a.Choice].ID, opts[a.Choice].IsCorrect, at})
+		seen[a.QuestionID] = true
+		x.at = a.AnsweredAt
+		if x.at.IsZero() || x.at.After(now) {
+			x.at = now
+		}
+		rows = append(rows, x)
 	}
 	if len(rows) == 0 {
 		return 0, nil
@@ -534,7 +570,12 @@ func recordOffline(r *web.Request, user *models.User, ref string, answers []Sync
 		}
 		values := make([]db.Values, len(rows))
 		for i, x := range rows {
-			values[i] = db.Values{"attempt_id": attempt.ID, "question_id": x.question, "position": i, "option_id": x.option, "is_correct": x.correct, "answered_at": x.at}
+			var response any
+			if x.response != nil {
+				response = db.JSON[models.Response]{V: *x.response}
+			}
+			values[i] = db.Values{"attempt_id": attempt.ID, "question_id": x.question, "position": i, "option_id": x.option,
+				"response": response, "is_correct": x.correct, "answered_at": x.at}
 		}
 		if err := db.Table("attempt_answers").Insert(ctx, values...); err != nil {
 			return err

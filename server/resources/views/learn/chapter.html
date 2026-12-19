@@ -7,7 +7,10 @@
         <h1 class="text-2xl font-bold">{{.Chapter.Name}} MCQ</h1>
         <p class="mt-1 text-mute">{{.Total}} questions in this chapter. Here are {{len .Samples}} with answers and explanations.</p>
     </div>
-    <a href="{{.Practise}}" class="btn-pri px-5 py-3">Practise free · <span lang="bn">ফ্রি অনুশীলন করো</span></a>
+    <div class="flex flex-wrap gap-2">
+        {{if .Chapter.Sheet}}<a href="/sheets/{{.Chapter.ID}}" class="btn-soft px-5 py-3">Formula sheet (PDF) · <span lang="bn">সূত্র শিট</span></a>{{end}}
+        <a href="{{.Practise}}" class="btn-pri px-5 py-3">Practise free · <span lang="bn">ফ্রি অনুশীলন করো</span></a>
+    </div>
 </div>
 
 {{if .Chapter.Topics}}

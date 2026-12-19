@@ -83,3 +83,34 @@ self.addEventListener('fetch', (event) => {
         event.respondWith(fetch(req).catch(() => caches.match('/offline.html')));
     }
 });
+
+// Web push: show the message, and open its page when tapped.
+self.addEventListener('push', (event) => {
+    let data = {};
+    try {
+        data = event.data ? event.data.json() : {};
+    } catch {
+        data = { body: event.data ? event.data.text() : '' };
+    }
+    event.waitUntil(
+        self.registration.showNotification(data.title || 'প্রস্তুতি', {
+            body: data.body || '',
+            icon: '/icons/icon-192.png',
+            badge: '/icons/icon-192.png',
+            data: { url: data.url || '/inbox' },
+        }),
+    );
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const target = new URL(event.notification.data?.url || '/inbox', self.location.origin);
+    if (target.origin !== self.location.origin) return;
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((wins) => {
+            const open = wins.find((w) => w.url.startsWith(self.location.origin));
+            if (open) return open.navigate(target.href).then((w) => (w || open).focus());
+            return self.clients.openWindow(target.href);
+        }),
+    );
+});

@@ -164,7 +164,7 @@ func sendAlert(ctx context.Context, cfg settings.Settings, count ErrorCount, win
 	if err != nil {
 		return err
 	}
-	_, err = smsgateway.Send(ctx, cfg, phone, text)
+	_, err = smsgateway.Send(ctx, cfg, smsgateway.PurposeAlert, phone, text)
 
 	return err
 }

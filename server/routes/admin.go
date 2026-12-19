@@ -6,32 +6,51 @@ import (
 
 	"app/gate"
 	"app/handlers/adminapp"
+	"app/handlers/adminassignments"
+	"app/handlers/adminbadges"
 	"app/handlers/adminbookmarks"
+	"app/handlers/admincampaigns"
 	"app/handlers/adminchapters"
+	"app/handlers/adminchaptersheets"
+	"app/handlers/admincirculars"
+	"app/handlers/adminclasses"
+	"app/handlers/admincommunity"
+	"app/handlers/admincosts"
 	"app/handlers/admincoverage"
+	"app/handlers/admincqanswers"
+	"app/handlers/admincqmarking"
 	"app/handlers/admincurrentaffairs"
 	"app/handlers/adminexams"
+	"app/handlers/adminexperiments"
 	"app/handlers/adminhelp"
 	"app/handlers/adminhome"
+	"app/handlers/adminleagues"
 	"app/handlers/adminlevels"
 	"app/handlers/adminmetricruns"
 	"app/handlers/adminmocktemplates"
 	"app/handlers/adminnotices"
+	"app/handlers/adminnotifications"
 	"app/handlers/adminpublicpages"
 	"app/handlers/adminquestions"
+	"app/handlers/adminquests"
 	"app/handlers/adminreports"
 	"app/handlers/adminresults"
 	"app/handlers/adminroles"
 	"app/handlers/adminroutines"
+	"app/handlers/adminschools"
 	"app/handlers/adminsettings"
+	"app/handlers/adminsponsors"
 	"app/handlers/adminstaff"
 	"app/handlers/adminstudents"
+	"app/handlers/adminstudygroups"
 	"app/handlers/adminstudysettings"
 	"app/handlers/adminsubjects"
 	"app/handlers/adminsuccess"
+	"app/handlers/adminteachers"
 	"app/handlers/admintickets"
 	"app/handlers/admintopics"
 	"app/handlers/admintracks"
+	"app/handlers/adminuserreports"
 	"app/handlers/adminusers"
 	"app/handlers/aibatchbookmarks"
 	"app/handlers/aidrafts"
@@ -45,16 +64,20 @@ import (
 	"app/handlers/qualitysamples"
 	"app/handlers/questionimages"
 	"app/handlers/questionimports"
+	"app/handlers/questionmedia"
 	"app/handlers/questionmerges"
 	"app/handlers/questionstatuses"
 	"app/handlers/questiontemplates"
 	"app/handlers/resultrolls"
 	"app/handlers/reviewercredit"
 	"app/handlers/reviewqueue"
+	"app/handlers/schoolimports"
+	"app/handlers/schoolmerges"
 	"app/handlers/smstests"
 	"app/handlers/staffpasswords"
 	"app/handlers/ticketreplies"
 	"app/handlers/trackplacements"
+	"app/handlers/trackswitches"
 	"app/handlers/userblocks"
 	"app/handlers/userpasswords"
 	"app/handlers/userroles"
@@ -77,6 +100,7 @@ func Admin(route *routing.Router) {
 	})
 	questions.Post("/questions/{question}/image", questionimages.Store).Name("questions.image.store")
 	questions.Delete("/questions/{question}/image", questionimages.Destroy).Name("questions.image.destroy")
+	questions.Post("/question-media", questionmedia.Store).Name("question-media.store").Middleware(middleware.ThrottlePerMinute(60).WithBucket("question-media"))
 
 	route.Middleware(gate.Can(permissions.QuestionsView)).Get("/coverage", admincoverage.Index).Name("coverage.index")
 
@@ -112,6 +136,7 @@ func Admin(route *routing.Router) {
 
 	syllabus := route.Middleware(gate.Can(permissions.SyllabusEdit))
 	syllabus.Get("/syllabus", adminchapters.Index).Name("syllabus")
+	syllabus.Put("/tracks/{track}/switch", trackswitches.Update).Name("tracks.switch.update")
 	syllabus.Post("/levels", adminlevels.Store).Name("levels.store")
 	syllabus.Put("/levels/{level}", adminlevels.Update).Name("levels.update")
 	syllabus.Post("/tracks", admintracks.Store).Name("tracks.store")
@@ -123,6 +148,8 @@ func Admin(route *routing.Router) {
 	syllabus.Put("/subjects/{subject}", adminsubjects.Update).Name("subjects.update")
 	syllabus.Post("/chapters", adminchapters.Store).Name("chapters.store")
 	syllabus.Put("/chapters/{chapter}", adminchapters.Update).Name("chapters.update")
+	syllabus.Get("/chapters/{chapter}/sheet", adminchaptersheets.Edit).Name("chapters.sheet.edit")
+	syllabus.Put("/chapters/{chapter}/sheet", adminchaptersheets.Update).Name("chapters.sheet.update")
 	syllabus.Post("/topics", admintopics.Store).Name("topics.store")
 	syllabus.Put("/topics/{topic}", admintopics.Update).Name("topics.update")
 	syllabus.Delete("/topics/{topic}", admintopics.Destroy).Name("topics.destroy")
@@ -161,6 +188,22 @@ func Admin(route *routing.Router) {
 		Update:  adminnotices.Update,
 		Destroy: adminnotices.Destroy,
 	})
+	notify := route.Middleware(gate.Can(permissions.NoticesManage))
+	notify.Get("/notifications", adminnotifications.Edit).Name("notifications.edit")
+	notify.Put("/notifications", adminnotifications.Update).Name("notifications.update")
+	notify.Post("/campaigns/audience", admincampaigns.Audience).Name("campaigns.audience")
+	notify.Resource("campaigns", routing.Resource{
+		Index:   admincampaigns.Index,
+		Store:   admincampaigns.Store,
+		Destroy: admincampaigns.Destroy,
+	})
+
+	route.Middleware(gate.Can(permissions.CircularsManage)).Resource("circulars", routing.Resource{
+		Index:   admincirculars.Index,
+		Store:   admincirculars.Store,
+		Update:  admincirculars.Update,
+		Destroy: admincirculars.Destroy,
+	})
 
 	results := route.Middleware(gate.Can(permissions.ResultsManage))
 	results.Resource("results", routing.Resource{
@@ -185,6 +228,42 @@ func Admin(route *routing.Router) {
 	students.Put("/students/{user}", adminstudents.Update).Name("students.update")
 	students.Post("/users/{user}/streak", userstreaks.Store).Name("users.streak.store")
 
+	community := route.Middleware(gate.Can(permissions.StudentsEdit))
+	community.Get("/study-groups", adminstudygroups.Index).Name("study-groups.index")
+	community.Delete("/study-groups/{study_group}", adminstudygroups.Destroy).Name("study-groups.destroy")
+	community.Put("/community", admincommunity.Update).Name("community.update")
+	community.Put("/user-reports/{user}", adminuserreports.Update).Name("user-reports.update")
+
+	schools := route.Middleware(gate.Can(permissions.SchoolsManage))
+	schools.Resource("schools", routing.Resource{
+		Index:   adminschools.Index,
+		Store:   adminschools.Store,
+		Update:  adminschools.Update,
+		Destroy: adminschools.Destroy,
+	})
+	schools.Post("/school-imports", schoolimports.Store).Name("school-imports.store")
+	schools.Post("/schools/{school}/merge", schoolmerges.Store).Name("schools.merge.store")
+
+	classes := route.Middleware(gate.Can(permissions.ClassesTeach, permissions.TeachersApprove))
+	classes.Resource("classes", routing.Resource{
+		Index:   adminclasses.Index,
+		Store:   adminclasses.Store,
+		Show:    adminclasses.Show,
+		Destroy: adminclasses.Destroy,
+	})
+	teach := route.Middleware(gate.Can(permissions.ClassesTeach))
+	teach.Post("/classes/{class}/assignments", adminassignments.Store).Name("classes.assignments.store")
+	teach.Delete("/classes/{class}/assignments/{assignment}", adminassignments.Destroy).Name("classes.assignments.destroy")
+	teach.Get("/cq-answers", admincqanswers.Index).Name("cq-answers.index")
+	teach.Get("/cq-answers/{answer}", admincqanswers.Show).Name("cq-answers.show")
+	teach.Put("/cq-answers/{answer}/parts/{part}", admincqanswers.Update).Name("cq-answers.parts.update")
+	marking := route.Middleware(gate.Can(permissions.AISettings))
+	marking.Get("/cq-marking", admincqmarking.Edit).Name("cq-marking.edit")
+	marking.Put("/cq-marking", admincqmarking.Update).Name("cq-marking.update")
+	approvals := route.Middleware(gate.Can(permissions.TeachersApprove))
+	approvals.Get("/teachers", adminteachers.Index).Name("teachers.index")
+	approvals.Put("/teachers/{teacher}", adminteachers.Update).Name("teachers.update")
+
 	staff := route.Middleware(gate.Can(permissions.StaffManage))
 	staff.Get("/staff", adminstaff.Index).Name("staff.index")
 	staff.Post("/staff", adminstaff.Store).Name("staff.store")
@@ -201,14 +280,28 @@ func Admin(route *routing.Router) {
 
 	analytics := route.Middleware(gate.Can(permissions.AnalyticsView))
 	analytics.Get("/success", adminsuccess.Index).Name("success.index")
+	analytics.Get("/costs", admincosts.Index).Name("costs.index")
 	analytics.Post("/metric-runs", adminmetricruns.Store).Name("metric-runs.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("metric-runs"))
 
 	settings := route.Middleware(gate.Can(permissions.SettingsEdit))
 	settings.Put("/success", adminsuccess.Update).Name("success.update")
+	settings.Put("/costs", admincosts.Update).Name("costs.update")
+	settings.Resource("sponsors", routing.Resource{
+		Store:   adminsponsors.Store,
+		Update:  adminsponsors.Update,
+		Destroy: adminsponsors.Destroy,
+	})
+	settings.Resource("experiments", routing.Resource{
+		Store:   adminexperiments.Store,
+		Update:  adminexperiments.Update,
+		Destroy: adminexperiments.Destroy,
+	})
 	settings.Get("/settings", adminsettings.Edit).Name("settings.edit")
 	settings.Put("/settings", adminsettings.Update).Name("settings.update")
 	settings.Get("/study-settings", adminstudysettings.Edit).Name("study-settings.edit")
 	settings.Put("/study-settings", adminstudysettings.Update).Name("study-settings.update")
+	settings.Get("/leagues", adminleagues.Edit).Name("leagues.edit")
+	settings.Put("/leagues", adminleagues.Update).Name("leagues.update")
 	settings.Get("/public-pages", adminpublicpages.Edit).Name("public-pages.edit")
 	settings.Get("/app", adminapp.Edit).Name("app.edit")
 	settings.Put("/app", adminapp.Update).Name("app.update")
@@ -229,6 +322,19 @@ func Admin(route *routing.Router) {
 		Update: admintickets.Update,
 	})
 	tickets.Post("/tickets/{ticket}/replies", ticketreplies.Store).Name("tickets.replies.store")
+
+	fun := route.Middleware(gate.Can(permissions.QuestsManage))
+	fun.Resource("quests", routing.Resource{
+		Index:   adminquests.Index,
+		Store:   adminquests.Store,
+		Update:  adminquests.Update,
+		Destroy: adminquests.Destroy,
+	})
+	fun.Resource("badges", routing.Resource{
+		Store:   adminbadges.Store,
+		Update:  adminbadges.Update,
+		Destroy: adminbadges.Destroy,
+	})
 
 	route.Middleware(gate.Can(permissions.AuditView)).Get("/audit", auditlogs.Index).Name("audit.index")
 }

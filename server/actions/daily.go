@@ -45,6 +45,9 @@ func AwardXP(ctx context.Context, userID int64, kind, ref string, points int, da
 	if err != nil {
 		return fmt.Errorf("award xp: %w", err)
 	}
+	if _, err := JoinLeague(ctx, userID); err != nil {
+		return fmt.Errorf("join league: %w", err)
+	}
 
 	return nil
 }
@@ -321,13 +324,19 @@ func afterAnswer(ctx context.Context, attempt *models.Attempt, answer *models.At
 	if err := RefreshMastery(ctx, attempt.UserID, chapter); err != nil {
 		return err
 	}
-	if attempt.Mode != models.Daily {
+	if _, err := CheckQuests(ctx, attempt.UserID); err != nil {
+		return err
+	}
+	if attempt.Mode != models.Daily && attempt.Mode != models.ChallengeMode {
 		return nil
 	}
 
 	left, err := model.Query[models.AttemptAnswer]().WhereEq("attempt_id", attempt.ID).WhereNull("option_id").Count(ctx)
 	if err != nil || left > 0 {
 		return err
+	}
+	if attempt.Mode == models.ChallengeMode {
+		return Submit(ctx, attempt)
 	}
 
 	return finishDose(ctx, attempt)
@@ -356,7 +365,12 @@ func finishDose(ctx context.Context, attempt *models.Attempt) error {
 		return err
 	}
 
-	return RecordActiveDay(ctx, attempt.UserID, session.Day)
+	if err := RecordActiveDay(ctx, attempt.UserID, session.Day); err != nil {
+		return err
+	}
+	_, err = CheckQuests(ctx, attempt.UserID)
+
+	return err
 }
 
 // afterSubmit pays XP for a finished mock or exam, whose answers count only once it is submitted.

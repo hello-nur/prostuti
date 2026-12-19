@@ -22,7 +22,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.1 Weekly leagues
 
-- [ ] Done
+- [x] Done
 
 **Build:** `leagues` (tier, week_start), `league_members` (league_id, user_id, xp_week, rank). Each Saturday a scheduled job closes the week, moves the top 7 of each league up a tier and the bottom 5 down, and builds new leagues of about 30 students with the same level and track. The league is the default leaderboard view; the existing weekly leaderboard (`server/actions/exams.go`, `WeeklyRanks`) stays as the "national" view. API for the app.
 
@@ -32,7 +32,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.2 Quests, badges and share cards
 
-- [ ] Done
+- [x] Done
 
 **Build:** a quest builder in admin: a goal made from tracked events (answer N questions in a chapter, finish N mocks, reach Mastered in a chapter, keep a streak of N days), a period (day, week, season), the reward in XP and an optional badge. Badges show on the profile. Share cards: the server draws a PNG ("30-day streak", "Physics mastered", a badge) with the Prostuti mark for students to share on Facebook and WhatsApp.
 
@@ -42,7 +42,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.3 Friends and challenges
 
-- [ ] Done
+- [x] Done
 
 **Build:** add friends by a friend code or phone contact match (with consent); challenge a friend to the same 10 questions; each answers in their own time and both see the result. Study groups of up to 20 with a shared weekly goal.
 
@@ -52,7 +52,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.4 Schools and school battles
 
-- [ ] Done
+- [x] Done
 
 **Build:** `schools` (name_en, name_bn, EIIN optional, type, district, upazila). Students pick their school from a search list (the free-text `institution` column on `students` stays for old data). Weekly school ranking by average XP per active student, not total, so small schools can win; class battles inside a school.
 
@@ -62,7 +62,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.5 Teachers and classes
 
-- [ ] Done
+- [x] Done
 
 **Build:** teacher sign-up with school and subject; an admin approves the account (role Teacher from task 0.2, scoped to their school). Teachers create classes with an invite code, assign practice sets, mocks or chapters with due dates, see each student's progress and mastery, and write questions that go to the normal review queue. Students see assignments in the app and on the web.
 
@@ -72,7 +72,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.6 Notifications
 
-- [ ] Done
+- [x] Done
 
 **Build:** push for the Android app through Firebase Cloud Messaging and web push for the site, an in-app inbox, and email where the student gave one. Students choose a daily reminder time and which messages they get. Quiet hours respected. Admin campaigns target level, track, district or school and can be scheduled.
 
@@ -82,7 +82,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.7 Written answer marking for creative questions
 
-- [ ] Done
+- [x] Done
 
 **Build:** for questions with `cq_parts`, the student types an answer or photographs a handwritten one for each part. The AI reads the photo, marks each part out of its marks against the model answer and a rubric (knowledge, comprehension, application, higher ability), explains what was missing, and shows the model answer. A teacher of the student's class can change the mark. Daily limits per student, from settings.
 
@@ -92,7 +92,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.8 Snap a question
 
-- [ ] Done
+- [x] Done
 
 **Build:** a student photographs a question from any book; the AI explains it step by step in Bangla or English and offers 3 similar questions, from the bank when it finds matching ones (same topic), otherwise AI-made and marked as unreviewed. Daily limits from settings.
 
@@ -100,7 +100,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.9 Circular alerts
 
-- [ ] Done
+- [x] Done
 
 **Build:** `circulars` (kind: admission or job, title, organisation, apply_from, deadline, link, tracks). Students see circulars for their track and get a reminder 3 days before each deadline (task 2.6). Public pages for each circular (task 1.9).
 
@@ -110,7 +110,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.10 New question types
 
-- [ ] Done
+- [x] Done
 
 **Build:** editors in admin and renderers on the web and in the Android app for `picture` (image options), `match` (pair two lists), `fill` (type the missing word, with accepted answers), `truefalse`, `order` (put steps in order) and `listening` (audio clip plus MCQ). Audio and images are compressed and served from a CDN. All types work offline in the app and are marked on the server. Extend the `type` column values and the import template.
 
@@ -118,7 +118,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.11 New tracks
 
-- [ ] Done
+- [x] Done
 
 **Build (catalog rows plus content, using `subject_track` to share subjects):**
 - Madrasah: Ebtedayi, Dakhil and Alim levels; new subjects Arabic, Quran and Tajwid, Hadith, Aqaid and Fiqh; general subjects shared with SSC and HSC.
@@ -132,7 +132,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.12 Shared phones, formula sheets, moderation, experiments
 
-- [ ] Done
+- [x] Done
 
 **Build:**
 - Several profiles in one Android app, each with its own progress, switched with a 4-digit PIN.
@@ -144,7 +144,7 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 ### 2.13 Cost dashboard and sponsors
 
-- [ ] Done
+- [x] Done
 
 **Build:** the admin dashboard shows daily cost by line: AI calls per feature (tokens × price set in settings), SMS sent (count × price), and a monthly server cost entered by the owner; cost per weekly active student. Sponsor credit: a track page can show "Supported by <sponsor>" (logo and link), never inside practice screens and never on Class 1–5 pages.
 

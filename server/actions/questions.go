@@ -19,13 +19,19 @@ import (
 // QuestionInput is a complete question as typed by staff, imported, or written by AI:
 // an MCQ with four options, or a creative question (CQ) with four parts.
 type QuestionInput struct {
-	Type         models.QuestionType
-	SubjectID    int64
-	ChapterID    int64
-	TopicID      *int64
-	Stem         string
-	Options      []string
-	Correct      int
+	Type      models.QuestionType
+	SubjectID int64
+	ChapterID int64
+	TopicID   *int64
+	Stem      string
+	Options   []string
+	Correct   int
+	// OptionImages are the pictures of a picture question's options, as stored paths.
+	OptionImages []string
+	// Pairs are the items a match question pairs with each option, in the options' order.
+	Pairs []string
+	// AudioPath is a listening question's sound clip.
+	AudioPath    string
 	Parts        []PartInput
 	Sources      []SourceInput
 	Explanation  string
@@ -78,14 +84,110 @@ func (in *QuestionInput) Check() error {
 		return err
 	}
 
+	if in.Type != models.Picture {
+		in.OptionImages = nil
+	}
+	if in.Type != models.Match {
+		in.Pairs = nil
+	}
+	if in.Type != models.Listening {
+		in.AudioPath = ""
+	}
 	switch in.Type {
 	case models.MCQ:
 		return in.checkOptions()
 	case models.CQ:
 		return in.checkParts()
+	case models.Writing:
+		in.Options, in.Parts = nil, nil
+		return nil
+	case models.Listening:
+		if strings.TrimSpace(in.AudioPath) == "" {
+			return errors.New("a listening question needs a sound clip")
+		}
+		return in.checkOptions()
+	case models.TrueFalse:
+		if in.Correct < 0 || in.Correct > 1 {
+			return errors.New("the answer must be True or False")
+		}
+		in.Options = []string{"True", "False"}
+		return nil
+	case models.Picture:
+		return in.checkPictures()
+	case models.Match:
+		return in.checkPairs()
+	case models.Order:
+		return in.checkList("step", 3, 8)
+	case models.Fill:
+		return in.checkList("accepted answer", 1, 6)
 	default:
 		return fmt.Errorf("unknown question type %q", in.Type)
 	}
+}
+
+// checkPictures wants two to four options, each with a picture; their words are optional captions.
+func (in *QuestionInput) checkPictures() error {
+	n := len(in.OptionImages)
+	if n < 2 || n > 4 {
+		return fmt.Errorf("a picture question needs 2 to 4 pictures, got %d", n)
+	}
+	in.Options = append(in.Options, make([]string, max(0, n-len(in.Options)))...)[:n]
+	for i := range in.OptionImages {
+		in.Options[i] = strings.TrimSpace(in.Options[i])
+		if strings.TrimSpace(in.OptionImages[i]) == "" {
+			return fmt.Errorf("picture %d is missing", i+1)
+		}
+	}
+	if in.Correct < 0 || in.Correct >= n {
+		return errors.New("the correct answer must be one of the pictures")
+	}
+
+	return nil
+}
+
+// checkPairs wants three to six pairs, every item filled and none repeated on either side.
+func (in *QuestionInput) checkPairs() error {
+	if len(in.Options) != len(in.Pairs) || len(in.Options) < 3 || len(in.Options) > 6 {
+		return fmt.Errorf("a match question needs 3 to 6 complete pairs, got %d", min(len(in.Options), len(in.Pairs)))
+	}
+	left, right := map[string]bool{}, map[string]bool{}
+	for i := range in.Options {
+		in.Options[i], in.Pairs[i] = strings.TrimSpace(in.Options[i]), strings.TrimSpace(in.Pairs[i])
+		if in.Options[i] == "" || in.Pairs[i] == "" {
+			return fmt.Errorf("pair %d is not complete", i+1)
+		}
+		l, r := NormalizeAnswer(in.Options[i]), NormalizeAnswer(in.Pairs[i])
+		if left[l] || right[r] {
+			return fmt.Errorf("pair %d repeats an item", i+1)
+		}
+		left[l], right[r] = true, true
+	}
+
+	return nil
+}
+
+// checkList wants between least and most filled, distinct items, such as the steps of an order question.
+func (in *QuestionInput) checkList(what string, least, most int) error {
+	var items []string
+	seen := map[string]bool{}
+	for _, o := range in.Options {
+		o = strings.TrimSpace(o)
+		if o == "" {
+			continue
+		}
+		if key := NormalizeAnswer(o); seen[key] {
+			return fmt.Errorf("%s %q appears twice", what, o)
+		} else {
+			seen[key] = true
+		}
+		items = append(items, o)
+	}
+	if len(items) < least || len(items) > most {
+		return fmt.Errorf("needs %d to %d of %ss, got %d", least, most, what, len(items))
+	}
+	in.Options = items
+
+	return nil
 }
 
 func (in *QuestionInput) checkOptions() error {
@@ -154,6 +256,7 @@ func (in *QuestionInput) checkSources() error {
 func (in *QuestionInput) text() string {
 	parts := []string{in.Stem}
 	parts = append(parts, in.Options...)
+	parts = append(parts, in.Pairs...)
 	for _, p := range in.Parts {
 		parts = append(parts, p.Prompt)
 	}
@@ -183,6 +286,7 @@ func CreateQuestion(ctx context.Context, in QuestionInput) (*models.Question, er
 		ReviewedBy:   in.ReviewedBy,
 		ReviewedAt:   reviewedAt(ctx, in.ReviewedBy),
 		AIBatchID:    in.AIBatchID,
+		AudioPath:    optional(in.AudioPath),
 	}
 
 	err := db.Transaction(ctx, func(ctx context.Context) error {
@@ -218,6 +322,7 @@ func UpdateQuestion(ctx context.Context, q *models.Question, in QuestionInput) e
 			"source_note": optional(in.SourceNote),
 			"reviewed_by": in.ReviewedBy,
 			"reviewed_at": reviewedAt(ctx, in.ReviewedBy),
+			"audio_path":  optional(in.AudioPath),
 		})
 		if err != nil {
 			return fmt.Errorf("update question: %w", err)
@@ -229,8 +334,8 @@ func UpdateQuestion(ctx context.Context, q *models.Question, in QuestionInput) e
 
 // saveBody writes the options or parts and the sources. Options keep their IDs so students' past answers stay linked...
 func saveBody(ctx context.Context, q *models.Question, in QuestionInput) error {
-	if in.Type == models.MCQ {
-		if err := saveOptions(ctx, q, in.Options, in.Correct); err != nil {
+	if in.Type != models.CQ && in.Type != models.Writing {
+		if err := saveOptions(ctx, q, in); err != nil {
 			return err
 		}
 	} else if _, err := db.Table("question_options").WhereEq("question_id", q.ID).Delete(ctx); err != nil {
@@ -269,7 +374,7 @@ func saveBody(ctx context.Context, q *models.Question, in QuestionInput) error {
 	return nil
 }
 
-func saveOptions(ctx context.Context, q *models.Question, options []string, correct int) error {
+func saveOptions(ctx context.Context, q *models.Question, in QuestionInput) error {
 	existing, err := model.Query[models.QuestionOption]().WhereEq("question_id", q.ID).OrderBy("position").Get(ctx)
 	if err != nil {
 		return fmt.Errorf("load options: %w", err)
@@ -279,20 +384,33 @@ func saveOptions(ctx context.Context, q *models.Question, options []string, corr
 		byPosition[o.Position] = o
 	}
 
-	q.Options = make([]models.QuestionOption, len(options))
-	for i, text := range options {
+	q.Options = make([]models.QuestionOption, len(in.Options))
+	for i, text := range in.Options {
+		// Match, order and fill have no single right option: every row is part of the answer.
+		correct := i == in.Correct || !in.Type.IsChoice()
+		var image, match *string
+		if i < len(in.OptionImages) {
+			image = optional(in.OptionImages[i])
+		}
+		if i < len(in.Pairs) {
+			match = optional(in.Pairs[i])
+		}
+		values := db.Values{"text": text, "is_correct": correct, "image_path": image, "match_text": match}
 		if old, ok := byPosition[i]; ok {
-			if err := model.Update(ctx, &old, db.Values{"text": text, "is_correct": i == correct}); err != nil {
+			if err := model.Update(ctx, &old, values); err != nil {
 				return fmt.Errorf("update option: %w", err)
 			}
 			q.Options[i] = old
 			continue
 		}
 
-		q.Options[i] = models.QuestionOption{QuestionID: q.ID, Position: i, Text: text, IsCorrect: i == correct}
+		q.Options[i] = models.QuestionOption{QuestionID: q.ID, Position: i, Text: text, IsCorrect: correct, ImagePath: image, MatchText: match}
 		if err := model.Create(ctx, &q.Options[i]); err != nil {
 			return fmt.Errorf("create option: %w", err)
 		}
+	}
+	if _, err := db.Table("question_options").WhereEq("question_id", q.ID).WhereGe("position", len(in.Options)).Delete(ctx); err != nil {
+		return fmt.Errorf("drop extra options: %w", err)
 	}
 
 	return nil

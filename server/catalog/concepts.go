@@ -32,7 +32,7 @@ func FreshTopics(ctx context.Context, userID, attemptID int64, topicIDs []int64)
 	}
 	seen, err := db.Select[int64](ctx, `select distinct q.topic_id from attempt_answers aa
 		join attempts a on a.id = aa.attempt_id join questions q on q.id = aa.question_id
-		where a.user_id = ? and a.id <> ? and aa.option_id is not null and q.topic_id = any(?)`, userID, attemptID, topicIDs)
+		where a.user_id = ? and a.id <> ? and aa.answered_at is not null and q.topic_id = any(?)`, userID, attemptID, topicIDs)
 	if err != nil {
 		return nil, err
 	}

@@ -1,0 +1,22 @@
+{{template "learn.layout" .}}
+
+{{define "content"}}
+{{with .Circular}}
+<p class="text-sm font-semibold text-pri">{{.KindEn}} circular · <span lang="bn">{{.KindBn}}র বিজ্ঞপ্তি</span></p>
+<h1 class="mt-1 text-2xl font-bold">{{.TitleEn}}</h1>
+<p class="mt-1 text-lg" lang="bn">{{.TitleBn}}</p>
+<dl class="card mt-6 grid gap-3 p-5 text-sm sm:grid-cols-2">
+    <div><dt class="text-mute">Organisation · প্রতিষ্ঠান</dt><dd class="font-medium">{{.Organisation}}</dd></div>
+    {{if .ApplyFrom}}<div><dt class="text-mute">Applications open · আবেদন শুরু</dt><dd class="font-medium">{{.ApplyFrom}}</dd></div>{{end}}
+    <div><dt class="text-mute">Deadline · শেষ সময়</dt><dd class="font-medium">{{.Deadline}} (Bangladesh time)</dd></div>
+    <div><dt class="text-mute">Status · অবস্থা</dt><dd class="font-medium">
+        {{if .Closed}}Closed · বন্ধ{{else if .NotYet}}Not open yet · এখনো শুরু হয়নি{{else}}Open · চলছে{{end}}
+    </dd></div>
+</dl>
+{{with .Details}}<div class="card mt-4 whitespace-pre-line p-5 text-sm">{{.}}</div>{{end}}
+<p class="mt-6"><a href="{{.Link}}" rel="noopener nofollow" target="_blank" class="btn-pri px-5 py-2">Official circular · অফিসিয়াল বিজ্ঞপ্তি ↗</a></p>
+{{end}}
+{{if .Tracks}}<p class="mt-6 text-sm text-mute">For: {{range $i, $t := .Tracks}}{{if $i}}, {{end}}{{$t}}{{end}}</p>{{end}}
+{{if .Learn}}<p class="mt-4"><a href="/learn" class="text-pri hover:underline">Prepare for the exam with free practice →</a></p>{{end}}
+<p class="mt-2"><a href="/circulars" class="text-sm text-mute hover:text-pri">← All circulars</a></p>
+{{end}}

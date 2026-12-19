@@ -1,0 +1,90 @@
+import MathText from '@/components/MathText';
+
+export interface CQPartInfo {
+    id: number;
+    part: number;
+    prompt: string;
+    marks: number;
+    model_answer: string | null;
+}
+
+export interface CQAnswerPart {
+    id: number;
+    cq_part_id: number;
+    answer: string | null;
+    has_image: boolean;
+    ai_marks: number | null;
+    read: string | null;
+    missing: string | null;
+    feedback: string | null;
+    teacher_marks: number | null;
+}
+
+export const cqLetters = ['ক', 'খ', 'গ', 'ঘ'];
+
+/** One part of a marked creative answer: what the student wrote, the mark, what was missing and the model answer. */
+export function CQPartResult({
+    info,
+    part,
+    answerId,
+    children,
+}: {
+    info: CQPartInfo;
+    part: CQAnswerPart | undefined;
+    answerId: number;
+    children?: React.ReactNode;
+}) {
+    const marks = part ? (part.teacher_marks ?? part.ai_marks) : 0;
+
+    return (
+        <li className="card p-4">
+            <div className="flex items-start gap-3">
+                <p className="min-w-0 flex-1">
+                    <span className="mr-2 font-semibold">{cqLetters[info.part - 1] ?? info.part})</span>
+                    <MathText text={info.prompt} />
+                </p>
+                <span
+                    className={`chip shrink-0 ${marks === info.marks ? 'bg-ok-soft text-ok' : 'bg-pri-soft text-pri'}`}
+                    title={part?.teacher_marks != null ? 'Mark set by your teacher' : 'Mark given by the AI'}
+                >
+                    {marks ?? '–'} / {info.marks}
+                    {part?.teacher_marks != null && ' ✎'}
+                </span>
+            </div>
+            {!part ? (
+                <p className="mt-2 text-sm text-mute">Not answered · উত্তর দেওয়া হয়নি</p>
+            ) : (
+                <div className="mt-2 grid gap-2 text-sm">
+                    {part.has_image && (
+                        <a href={`/cq-answers/${answerId}/parts/${part.id}/image`} target="_blank" rel="noreferrer">
+                            <img
+                                src={`/cq-answers/${answerId}/parts/${part.id}/image`}
+                                alt="Photo of the handwritten answer"
+                                className="max-h-48 rounded-lg border border-line"
+                            />
+                        </a>
+                    )}
+                    {(part.answer || part.read) && (
+                        <p className="whitespace-pre-line rounded-lg bg-bg p-2">
+                            <span className="block text-xs text-mute">Your answer · তোমার উত্তর</span>
+                            {part.answer || part.read}
+                        </p>
+                    )}
+                    {part.missing && (
+                        <p>
+                            <b>Missing · যা ছিল না:</b> {part.missing}
+                        </p>
+                    )}
+                    {part.feedback && <p className="text-mute">💡 {part.feedback}</p>}
+                </div>
+            )}
+            {info.model_answer && (
+                <p className="mt-2 rounded-lg bg-ok-soft p-2 text-sm">
+                    <span className="block text-xs text-mute">Model answer · আদর্শ উত্তর</span>
+                    <MathText text={info.model_answer} />
+                </p>
+            )}
+            {children}
+        </li>
+    );
+}

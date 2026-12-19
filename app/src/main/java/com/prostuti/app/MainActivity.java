@@ -8,6 +8,7 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
@@ -27,6 +28,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+
+import com.google.firebase.messaging.FirebaseMessaging;
 
 import org.json.JSONObject;
 
@@ -54,7 +57,8 @@ public class MainActivity extends Activity {
     private static final String SERVER = BuildConfig.SERVER_URL.replaceAll("/+$", "");
     private static final String SERVER_API = SERVER.startsWith("https://") ? SERVER + "/api/v1/" : "";
 
-    private static final int REQ_SAVE = 41, REQ_OPEN = 42;
+    private static final int REQ_SAVE = 41, REQ_OPEN = 42, REQ_PHONE = 43, REQ_NOTIFY = 44, REQ_IMAGE = 45;
+    private String pushUrl;              // the page a tapped notification asked to open
     private WebView web;
     private WebView printView;          // kept alive while Android prints it
     private String pendingSave;         // backup text waiting for the user to pick a file
@@ -67,6 +71,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         keepCrashes();
+        pushUrl = getIntent() != null ? getIntent().getStringExtra("url") : null;
 
         boolean night = (getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
@@ -222,6 +227,38 @@ public class MainActivity extends Activity {
         printView.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null);
     }
 
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        String url = intent.getStringExtra("url");
+        if (url != null) js("window.__pushOpen && window.__pushOpen(" + JSONObject.quote(url) + ")");
+    }
+
+    private String shrinkImage(Uri uri) throws Exception {
+        android.graphics.BitmapFactory.Options bounds = new android.graphics.BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            android.graphics.BitmapFactory.decodeStream(in, null, bounds);
+        }
+        int sample = 1;
+        while (Math.max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 1600) sample *= 2;
+        android.graphics.BitmapFactory.Options opts = new android.graphics.BitmapFactory.Options();
+        opts.inSampleSize = sample;
+        android.graphics.Bitmap bmp;
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            bmp = android.graphics.BitmapFactory.decodeStream(in, null, opts);
+        }
+        if (bmp == null) return null;
+        int longest = Math.max(bmp.getWidth(), bmp.getHeight());
+        if (longest > 1600) {
+            float k = 1600f / longest;
+            bmp = android.graphics.Bitmap.createScaledBitmap(bmp, Math.round(bmp.getWidth() * k), Math.round(bmp.getHeight() * k), true);
+        }
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 82, out);
+        return "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+    }
+
     private void js(final String code) {
         runOnUiThread(() -> {
             if (web != null) web.evaluateJavascript(code, null);
@@ -233,6 +270,34 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         final Uri uri = (resultCode == RESULT_OK && data != null) ? data.getData() : null;
+        if (requestCode == REQ_IMAGE) {
+            // A photo of a handwritten answer or a book question: shrunk to 1600 px and sent to the page as JPEG.
+            final Uri picked = uri;
+            pool.execute(() -> {
+                String image = null;
+                if (picked != null) {
+                    try {
+                        image = shrinkImage(picked);
+                    } catch (Exception ignored) {
+                    }
+                }
+                js("window.__imagePicked && window.__imagePicked(" + (image == null ? "null" : JSONObject.quote(image)) + ")");
+            });
+            return;
+        }
+        if (requestCode == REQ_PHONE) {
+            // The picker grants access to the one contact the student chose; the app never reads the whole address book.
+            String number = null;
+            if (uri != null) {
+                try (android.database.Cursor c = getContentResolver().query(uri,
+                        new String[]{android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER}, null, null, null)) {
+                    if (c != null && c.moveToFirst()) number = c.getString(0);
+                } catch (Exception ignored) {
+                }
+            }
+            js("window.__phonePicked && window.__phonePicked(" + (number == null ? "null" : JSONObject.quote(number)) + ")");
+            return;
+        }
         if (requestCode == REQ_SAVE) {
             final String text = pendingSave;
             pendingSave = null;
@@ -349,7 +414,64 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Starts push with the server's Firebase settings and hands the phone's token to window.__pushToken. */
+        @JavascriptInterface
+        public void pushRegister(final String config) {
+            runOnUiThread(() -> {
+                if (!Push.configure(MainActivity.this, config)) {
+                    js("window.__pushToken && window.__pushToken(null)");
+                    return;
+                }
+                if (Build.VERSION.SDK_INT >= 33
+                        && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTIFY);
+                }
+                try {
+                    FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+                        String token = task.isSuccessful() ? task.getResult() : null;
+                        js("window.__pushToken && window.__pushToken(" + (token == null ? "null" : JSONObject.quote(token)) + ")");
+                    });
+                } catch (Exception e) {
+                    js("window.__pushToken && window.__pushToken(null)");
+                }
+            });
+        }
+
+        /** The page a tapped notification opened the app with, once; empty otherwise. */
+        @JavascriptInterface
+        public String pushOpened() {
+            String url = pushUrl;
+            pushUrl = null;
+            return url == null ? "" : url;
+        }
+
+        /** Opens the gallery or camera picker; the photo arrives at window.__imagePicked as a JPEG data URL, or null. */
         @SuppressWarnings("deprecation")
+        @JavascriptInterface
+        public void pickImage() {
+            runOnUiThread(() -> {
+                Intent pick = new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE);
+                try {
+                    startActivityForResult(Intent.createChooser(pick, "Photo"), REQ_IMAGE);
+                } catch (ActivityNotFoundException e) {
+                    js("window.__imagePicked && window.__imagePicked(null)");
+                }
+            });
+        }
+
+        @SuppressWarnings("deprecation")
+        @JavascriptInterface
+        public void pickPhone() {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_PICK, android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI);
+                try {
+                    startActivityForResult(i, REQ_PHONE);
+                } catch (ActivityNotFoundException e) {
+                    js("window.__phonePicked && window.__phonePicked(null)");
+                }
+            });
+        }
+
         @JavascriptInterface
         public void openFile() {
             runOnUiThread(() -> {

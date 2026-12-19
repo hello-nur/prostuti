@@ -26,10 +26,12 @@ type Track struct {
 	NegativeMark float64 `json:"negative_mark"`
 	Sort         int     `json:"sort"`
 	// PlacementCount and PlacementMinutes are the size and time of the group's placement test.
-	PlacementCount   int       `json:"placement_count" db:",default"`
-	PlacementMinutes int       `json:"placement_minutes" db:",default"`
-	CreatedAt        time.Time `json:"created_at"`
-	UpdatedAt        time.Time `json:"updated_at"`
+	PlacementCount   int `json:"placement_count" db:",default"`
+	PlacementMinutes int `json:"placement_minutes" db:",default"`
+	// Active groups are the ones students can pick; a new group stays hidden until its content target is met.
+	Active    bool      `json:"active" db:",default"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 
 	Level    *Level    `json:"level,omitzero" model:"belongs_to"`
 	Subjects []Subject `json:"subjects,omitzero" model:"belongs_to_many"`
@@ -55,13 +57,17 @@ type Subject struct {
 }
 
 type Chapter struct {
-	ID         int64     `json:"id"`
-	SubjectID  int64     `json:"subject_id"`
-	Number     int       `json:"number"`
-	Name       string    `json:"name"`
-	Curriculum string    `json:"curriculum" db:",default"`
-	CreatedAt  time.Time `json:"created_at"`
-	UpdatedAt  time.Time `json:"updated_at"`
+	ID         int64  `json:"id"`
+	SubjectID  int64  `json:"subject_id"`
+	Number     int    `json:"number"`
+	Name       string `json:"name"`
+	Curriculum string `json:"curriculum" db:",default"`
+	// Sheet is the chapter's one-page formula and summary sheet in short Markdown; it stays out of JSON because
+	// chapter lists would carry every sheet.
+	Sheet          string     `json:"-" db:",default"`
+	SheetUpdatedAt *time.Time `json:"sheet_updated_at"`
+	CreatedAt      time.Time  `json:"created_at"`
+	UpdatedAt      time.Time  `json:"updated_at"`
 
 	Subject *Subject `json:"subject,omitzero" model:"belongs_to"`
 	Topics  []Topic  `json:"topics,omitzero" model:"has_many"`

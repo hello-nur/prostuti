@@ -52,7 +52,9 @@ func Index(r *web.Request) *web.Response {
 		return web.Abort(404)
 	}
 	levels, err := model.Query[models.Level]().OrderBy("sort").
-		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] { return q.OrderBy("sort") }).Get(r)
+		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] {
+			return q.WhereEq("active", true).OrderBy("sort")
+		}).Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -70,6 +72,8 @@ type trackPage struct {
 	Track    models.Track
 	Subjects []subjectRow
 	Routine  bool
+	// Sponsors are credited at the foot of the page, never on Class 1–5 pages.
+	Sponsors []models.Sponsor
 }
 
 type subjectRow struct {
@@ -86,7 +90,7 @@ func trackOf(r *web.Request) (models.Level, models.Track, bool, *web.Response) {
 	if err != nil {
 		return level, models.Track{}, false, web.Fail(err)
 	}
-	track, err := model.Query[models.Track]().WhereEq("level_id", level.ID).WhereEq("slug", r.PathValue("track")).First(r)
+	track, err := model.Query[models.Track]().WhereEq("level_id", level.ID).WhereEq("slug", r.PathValue("track")).WhereEq("active", true).First(r)
 	if db.IsNotFound(err) {
 		return level, track, false, web.Abort(404)
 	}
@@ -102,7 +106,9 @@ func Level(r *web.Request) *web.Response {
 		return web.Abort(404)
 	}
 	level, err := model.Query[models.Level]().WhereEq("slug", r.PathValue("level")).
-		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] { return q.OrderBy("sort") }).First(r)
+		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] {
+			return q.WhereEq("active", true).OrderBy("sort")
+		}).First(r)
 	if db.IsNotFound(err) {
 		return web.Abort(404)
 	}
@@ -141,6 +147,10 @@ func Track(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	sponsors, err := actions.SponsorsFor(r, level.Slug, track.Slug)
+	if err != nil {
+		return web.Fail(err)
+	}
 	head.Merge(r, head.Head{
 		Title: track.NameEn + " MCQ by subject", TitleTemplate: titles,
 		Description: fmt.Sprintf("%s: chapter-wise MCQs for every subject, with answers and explanations. %s।", track.NameEn, track.NameBn),
@@ -148,7 +158,7 @@ func Track(r *web.Request) *web.Response {
 
 	return web.View("learn.track", trackPage{
 		page:  page{SignedIn: signedIn(r), Crumbs: []crumb{{"Learn", "/learn"}, {level.NameEn, "/learn/" + level.Slug}}},
-		Level: level, Track: track, Subjects: subjects, Routine: cfg.Public.Routines.On,
+		Level: level, Track: track, Subjects: subjects, Routine: cfg.Public.Routines.On, Sponsors: sponsors,
 	})
 }
 

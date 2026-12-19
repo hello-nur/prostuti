@@ -35,6 +35,7 @@ interface Settings {
     coverage_target: number;
     quality_sample_percent: number;
     delete_after_days: number;
+    media_url: string;
 }
 
 type Secret = 'sms_api_key' | 'groq_key' | 'gemini_key';
@@ -507,6 +508,18 @@ export default function SettingsPage({
                                 className="field"
                                 value={data.support_phone}
                                 onChange={(e) => setData('support_phone', e.target.value)}
+                            />
+                        </Field>
+                        <Field
+                            label="Media CDN address"
+                            error={errors.media_url}
+                            help="Optional. Question pictures and sound clips load from here, such as https://cdn.example.com. The CDN must fetch from this site’s /storage."
+                        >
+                            <input
+                                className="field"
+                                placeholder="https://"
+                                value={data.media_url ?? ''}
+                                onChange={(e) => setData('media_url', e.target.value)}
                             />
                         </Field>
                         <Field

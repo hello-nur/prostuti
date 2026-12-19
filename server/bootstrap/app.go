@@ -92,6 +92,9 @@ type sharedUser struct {
 	IsSuper      bool              `json:"is_super_admin"`
 	RoleNames    []string          `json:"role_names"`
 	Unread       int               `json:"unread_notices"`
+	Inbox        int               `json:"unread_inbox"`
+	// Experiments are the keys of the A/B switches this student sees.
+	Experiments []string `json:"experiments"`
 }
 
 func share(r *web.Request) (inertia.Props, error) {
@@ -113,7 +116,15 @@ func share(r *web.Request) (inertia.Props, error) {
 		if err != nil {
 			return nil, err
 		}
+		inbox, err := actions.UnreadInbox(r, user.ID)
+		if err != nil {
+			return nil, err
+		}
 		access, err := user.Access(r)
+		if err != nil {
+			return nil, err
+		}
+		experiments, err := actions.ExperimentsFor(r, user.ID)
 		if err != nil {
 			return nil, err
 		}
@@ -145,6 +156,8 @@ func share(r *web.Request) (inertia.Props, error) {
 			IsSuper:      access.Super,
 			RoleNames:    names,
 			Unread:       unread,
+			Inbox:        inbox,
+			Experiments:  experiments,
 		}}
 
 		if user.IsStaff() && strings.HasPrefix(r.URL.Path, "/admin") {

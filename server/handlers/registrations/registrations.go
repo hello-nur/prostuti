@@ -46,7 +46,7 @@ func (f *SignUp) Rules(r *web.Request) (validation.Rules, error) {
 	}
 
 	return validation.For(f,
-		rule.Field(&f.Name, rule.Required, rule.Max(100)),
+		rule.Field(&f.Name, rule.Required, rule.Max(100), actions.NameRule),
 		rule.Field(&f.Phone, rule.Required, rule.Max(20)),
 		rule.Field(&f.Email, rule.When(cfg.EmailVerify, rule.Required)),
 		rule.Field(&f.Email, rule.When(f.Email != "", rule.Email, rule.Max(255),

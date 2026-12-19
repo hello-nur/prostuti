@@ -1,0 +1,37 @@
+{{template "learn.layout" .}}
+
+{{define "content"}}
+<h1 class="text-2xl font-bold">Admission and job circulars · <span lang="bn">ভর্তি ও চাকরির বিজ্ঞপ্তি</span></h1>
+<p class="mt-1 text-mute">Open circulars, the one closing soonest first. Always check the official link before you apply.</p>
+<form method="get" action="/circulars" class="mt-4 flex flex-wrap items-end gap-2 text-sm">
+    <label class="block">
+        <span class="text-mute">Group · বিভাগ</span>
+        <select name="track" class="field mt-1">
+            <option value="all">All groups · সব</option>
+            {{range .Tracks}}<option value="{{.Slug}}"{{if .Selected}} selected{{end}}>{{.Name}}</option>{{end}}
+        </select>
+    </label>
+    <label class="block">
+        <span class="text-mute">Kind · ধরন</span>
+        <select name="kind" class="field mt-1">
+            <option value="">Both · দুটোই</option>
+            <option value="admission"{{if eq .Kind "admission"}} selected{{end}}>Admission · ভর্তি</option>
+            <option value="job"{{if eq .Kind "job"}} selected{{end}}>Job · চাকরি</option>
+        </select>
+    </label>
+    <button class="btn-soft px-4 py-2">Show · দেখাও</button>
+</form>
+{{if .Circulars}}
+<ul class="card mt-6 divide-y divide-line">
+    {{range .Circulars}}
+        <li class="p-4">
+            <a href="{{.Path}}" class="font-semibold hover:text-pri">{{.TitleEn}}</a>
+            <span class="block" lang="bn">{{.TitleBn}}</span>
+            <span class="mt-1 block text-sm text-mute">{{.KindEn}} · {{.Organisation}} · Apply by {{.Deadline}}{{if le .DaysLeft 3}} · <b class="text-warn">closing soon</b>{{end}}</span>
+        </li>
+    {{end}}
+</ul>
+{{else}}
+<p class="card mt-6 p-6 text-center text-mute">No open circulars for this choice right now. · <span lang="bn">এই মুহূর্তে কোনো বিজ্ঞপ্তি নেই।</span></p>
+{{end}}
+{{end}}

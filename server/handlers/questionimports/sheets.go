@@ -160,3 +160,8 @@ func columnIndex(ref string, fallback int) int {
 
 	return n - 1
 }
+
+// ReadRows reads every row of an uploaded CSV or .xlsx file, for other imports such as the schools list.
+func ReadRows(file *os.File, extension string) ([][]string, error) {
+	return readRows(file, extension)
+}
