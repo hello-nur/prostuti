@@ -2,6 +2,8 @@ package jobs
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"time"
 
 	"go.laravel.com/db"
@@ -20,7 +22,7 @@ type PrepareAIPractice struct {
 func (PrepareAIPractice) JobName() string { return "attempts.prepare-ai-practice" }
 
 func (PrepareAIPractice) JobOptions() queue.Options {
-	return queue.Options{Tries: 1, Timeout: 5 * time.Minute}
+	return queue.Options{Tries: 1, Timeout: 10 * time.Minute}
 }
 
 func (j PrepareAIPractice) Handle(ctx context.Context) error {
@@ -33,7 +35,7 @@ func (j PrepareAIPractice) Handle(ctx context.Context) error {
 	}
 
 	s := attempt.Settings.V
-	questions, err := writeChecked(ctx, order{s.ChapterIDs[0], s.Count, max(s.Difficulty, 1), s.Language, &attempt.UserID, nil})
+	questions, err := writePractice(ctx, s, &attempt.UserID)
 	if err != nil {
 		message := err.Error()
 		if len(message) > 480 {
@@ -53,4 +55,42 @@ func (j PrepareAIPractice) Handle(ctx context.Context) error {
 
 		return model.Update(ctx, &attempt, db.Values{"ai_status": models.AIReady, "total": len(questions)})
 	})
+}
+
+// writePractice spreads the request across the chosen chapters and writes each one.
+// A chapter that fails doesn't sink the whole set; whatever passed is still saved.
+func writePractice(ctx context.Context, s models.AttemptSettings, userID *int64) ([]*models.Question, error) {
+	per := make([]int, len(s.ChapterIDs))
+	for i := 0; i < s.Count; i++ {
+		per[i%len(s.ChapterIDs)]++
+	}
+	difficulty := s.Difficulty
+	if difficulty == 0 {
+		difficulty = 3 // "Any" for AI means board-standard questions, not easy.
+	}
+
+	var saved []*models.Question
+	var lastErr error
+	for i, chapterID := range s.ChapterIDs {
+		questions, err := writeChecked(ctx, order{
+			chapterID:  chapterID,
+			count:      per[i],
+			difficulty: difficulty,
+			language:   s.Language,
+			userID:     userID,
+		})
+		if err != nil {
+			lastErr = err
+			continue
+		}
+		saved = append(saved, questions...)
+	}
+
+	if len(saved) == 0 {
+		if lastErr != nil {
+			return nil, fmt.Errorf("no questions saved: %w", lastErr)
+		}
+		return nil, errors.New("the AI wrote no questions that passed the checks")
+	}
+	return saved, nil
 }

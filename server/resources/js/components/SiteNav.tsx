@@ -1,12 +1,27 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import Icon, { type IconName } from '@/components/Icon';
-import type { AuthUser } from '@/types';
+import type { AuthUser, SharedProps } from '@/types';
 import { roleText } from '@/types';
 
 // plain marks pages the server renders itself (not Inertia), which need a full page load.
-type Item = { href: string; label: string; hint: string; icon: IconName; plain?: boolean };
-type Group = { label: string; icon: IconName; ai?: boolean; items: Item[] };
+type Item = {
+    href: string;
+    label: string;
+    hint: string;
+    icon: IconName;
+    plain?: boolean;
+    /** Track categories that see this item. Empty means everyone in the group's categories. */
+    categories?: ('school' | 'board' | 'admission' | 'job' | 'ielts' | 'english')[];
+};
+type Group = {
+    label: string;
+    icon: IconName;
+    ai?: boolean;
+    /** Track categories that see this group. Empty means every logged-in student. */
+    categories?: ('school' | 'board' | 'admission' | 'job' | 'ielts' | 'english')[];
+    items: Item[];
+};
 
 const home: Item = { href: '/dashboard', label: 'Home', hint: '', icon: 'home' };
 const mock: Item = { href: '/tests/new', label: 'Mock test', hint: '', icon: 'timer' };
@@ -15,9 +30,22 @@ const groups: Group[] = [
     {
         label: 'Questions',
         icon: 'book',
+        categories: ['board', 'admission'],
         items: [
-            { href: '/bank', label: 'Board questions', hint: 'Past SSC, HSC and admission MCQs', icon: 'book' },
-            { href: '/creative', label: 'Creative questions', hint: 'CQ with model answers', icon: 'pen' },
+            {
+                href: '/bank',
+                label: 'Board questions',
+                hint: 'Past SSC, HSC and admission MCQs',
+                icon: 'book',
+                categories: ['board', 'admission'],
+            },
+            {
+                href: '/creative',
+                label: 'Creative questions',
+                hint: 'CQ with model answers',
+                icon: 'pen',
+                categories: ['board', 'admission'],
+            },
         ],
     },
     {
@@ -25,46 +53,76 @@ const groups: Group[] = [
         icon: 'sparkles',
         ai: true,
         items: [
-            { href: '/ai-practice', label: 'AI practice', hint: 'Fresh questions on one chapter', icon: 'sparkles' },
-            { href: '/tutor', label: 'AI tutor', hint: 'Ask anything in your syllabus', icon: 'chat' },
+            {
+                href: '/ai-practice',
+                label: 'AI practice',
+                hint: 'Fresh questions on one chapter',
+                icon: 'sparkles',
+                categories: ['board', 'admission', 'job'],
+            },
+            {
+                href: '/tutor',
+                label: 'AI tutor',
+                hint: 'Ask anything in your syllabus',
+                icon: 'chat',
+                categories: ['board', 'admission', 'job'],
+            },
             {
                 href: '/ielts/writing',
                 label: 'IELTS Writing',
                 hint: 'Band scores and feedback on your essay',
                 icon: 'pen',
+                categories: ['ielts'],
             },
         ],
     },
     {
         label: 'Exams',
         icon: 'trophy',
+        categories: ['board', 'admission', 'job'],
         items: [
             {
                 href: '/exams',
                 label: 'Live and model exams',
                 hint: 'Sit with everyone, see your rank',
                 icon: 'calendar',
+                categories: ['board', 'admission', 'job'],
             },
             {
                 href: '/leaderboard',
                 label: 'Leaderboard',
                 hint: 'This week in your group and district',
                 icon: 'trophy',
+                categories: ['board', 'admission', 'job'],
             },
-            { href: '/results', label: 'Results', hint: 'Board, BCS and job results by roll', icon: 'award' },
-            { href: '/notices', label: 'Notices', hint: 'Exam dates and announcements', icon: 'megaphone' },
+            {
+                href: '/results',
+                label: 'Results',
+                hint: 'Board, BCS and job results by roll',
+                icon: 'award',
+                categories: ['board', 'admission', 'job'],
+            },
+            {
+                href: '/notices',
+                label: 'Notices',
+                hint: 'Exam dates and announcements',
+                icon: 'megaphone',
+                categories: ['board', 'admission', 'job'],
+            },
             {
                 href: '/circulars',
                 label: 'Circulars',
                 hint: 'Admission and job circulars for your group',
                 icon: 'calendar',
                 plain: true,
+                categories: ['admission', 'job'],
             },
             {
                 href: '/current-affairs',
                 label: 'Current affairs',
                 hint: 'Each month’s news, 100 questions a month',
                 icon: 'book',
+                categories: ['job'],
             },
         ],
     },
@@ -75,14 +133,27 @@ const groups: Group[] = [
             { href: '/today', label: 'Daily Dose', hint: 'Today’s short set and your streak', icon: 'check' },
             { href: '/quests', label: 'Quests', hint: 'Goals, badges and pictures to share', icon: 'award' },
             { href: '/friends', label: 'Friends', hint: 'Challenges and study groups', icon: 'user' },
-            { href: '/classes', label: 'My classes', hint: 'Homework from your teachers', icon: 'list' },
+            {
+                href: '/classes',
+                label: 'My classes',
+                hint: 'Homework from your teachers',
+                icon: 'list',
+                categories: ['school'],
+            },
             {
                 href: '/snap',
                 label: 'Snap a question',
                 hint: 'Photograph any question for a step-by-step answer',
                 icon: 'search',
+                categories: ['school'],
             },
-            { href: '/school-battle', label: 'School battle', hint: 'Your school against the rest', icon: 'award' },
+            {
+                href: '/school-battle',
+                label: 'School battle',
+                hint: 'Your school against the rest',
+                icon: 'award',
+                categories: ['school'],
+            },
             { href: '/mistakes', label: 'My mistakes', hint: 'Wrong answers due for review today', icon: 'list' },
             { href: '/tests', label: 'My tests', hint: 'Every test you have taken', icon: 'list' },
             { href: '/progress', label: 'Progress', hint: 'Strong and weak chapters', icon: 'chart' },
@@ -95,6 +166,37 @@ function usePath() {
     return usePage().url.split('?')[0];
 }
 
+/** Map a track slug to its category: school, board, admission, job, ielts, english, or none. */
+function trackCategory(slug: string | null): 'school' | 'board' | 'admission' | 'job' | 'ielts' | 'english' | 'none' {
+    if (!slug) return 'none';
+    if (slug.startsWith('class-') || slug === 'primary' || slug === 'ebtedayi' || slug === 'dakhil' || slug === 'alim')
+        return 'school';
+    if (slug.startsWith('ssc-') || slug.startsWith('hsc-')) return 'board';
+    if (
+        slug.startsWith('du-') ||
+        slug === 'engg' ||
+        slug === 'med' ||
+        slug.startsWith('gst-') ||
+        slug === 'agri' ||
+        slug === 'iba'
+    )
+        return 'admission';
+    if (slug.startsWith('job-')) return 'job';
+    if (slug.startsWith('ielts-')) return 'ielts';
+    if (slug.startsWith('english-')) return 'english';
+    return 'none';
+}
+
+/** Whether a group or item is visible for the given track category. */
+function visibleFor(
+    categories: string[] | undefined,
+    cat: 'school' | 'board' | 'admission' | 'job' | 'ielts' | 'english' | 'none',
+) {
+    if (!categories || categories.length === 0) return true;
+    if (cat === 'none') return false;
+    return categories.includes(cat);
+}
+
 // A running test (/tests/12) belongs to My tests; the test builder (/tests/new) is Mock test.
 function isActive(path: string, href: string) {
     if (path === href) return true;
@@ -105,7 +207,14 @@ function isActive(path: string, href: string) {
 
 function useGroups() {
     const { studyAI } = usePage<{ studyAI: boolean }>().props;
-    return groups.filter((g) => !g.ai || studyAI);
+    const user = usePage<SharedProps>().props.auth.user;
+    const cat = trackCategory(user?.track ?? null);
+    return groups
+        .map((g) => ({
+            ...g,
+            items: g.items.filter((i) => visibleFor(i.categories, cat)),
+        }))
+        .filter((g) => g.items.length > 0 && visibleFor(g.categories, cat) && (!g.ai || studyAI));
 }
 
 /** Open state for a popover that closes on outside click, Escape and page change. */
@@ -331,16 +440,21 @@ export function TabBar() {
         };
     }, [sheet]);
 
-    const questions = groups[0].items;
+    const questionsGroup = all.find((g) => g.label === 'Questions');
+    const questions = questionsGroup ? questionsGroup.items : [];
     const tabs: { href: string; label: string; icon: IconName; active: boolean }[] = [
         { href: home.href, label: 'Home', icon: 'home', active: !sheet && isActive(path, home.href) },
         { href: mock.href, label: 'Mock test', icon: 'timer', active: !sheet && isActive(path, mock.href) },
-        {
-            href: '/bank',
-            label: 'Questions',
-            icon: 'book',
-            active: !sheet && questions.some((i) => isActive(path, i.href)),
-        },
+        ...(questions.length > 0
+            ? [
+                  {
+                      href: '/bank',
+                      label: 'Questions',
+                      icon: 'book' as IconName,
+                      active: !sheet && questions.some((i) => isActive(path, i.href)),
+                  },
+              ]
+            : []),
         { href: '/progress', label: 'Progress', icon: 'chart', active: !sheet && isActive(path, '/progress') },
     ];
     const moreActive =

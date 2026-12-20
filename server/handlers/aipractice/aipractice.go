@@ -71,7 +71,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	attempt, err := Start(r, models.CurrentUser(r), form)
+	attempt, err := Start(r, models.CurrentUser(r), []int64{form.ChapterID}, form.Count, form.Difficulty, form.Language)
 	if errors.Is(err, actions.ErrStudyAIOff) || errors.Is(err, actions.ErrAILimit) {
 		return web.Invalid("chapter_id", err.Error())
 	}
@@ -83,9 +83,9 @@ func Store(r *web.Request) *web.Response {
 }
 
 // Start creates the practice set and queues the AI to write it.
-func Start(r *web.Request, user *models.User, form Request) (*models.Attempt, error) {
+func Start(r *web.Request, user *models.User, chapterIDs []int64, count, difficulty int, language string) (*models.Attempt, error) {
 	attempt, err := actions.StartAIPractice(r, user, actions.AIPracticeRequest{
-		ChapterID: form.ChapterID, Count: form.Count, Difficulty: form.Difficulty, Language: form.Language,
+		ChapterIDs: chapterIDs, Count: count, Difficulty: difficulty, Language: language,
 	})
 	if err != nil {
 		return nil, err

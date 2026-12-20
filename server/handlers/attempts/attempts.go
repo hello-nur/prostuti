@@ -17,6 +17,7 @@ import (
 
 	"app/actions"
 	"app/catalog"
+	"app/handlers/aipractice"
 	"app/models"
 )
 
@@ -70,35 +71,67 @@ func Create(r *web.Request) *web.Response {
 		"chapters":  chapters,
 		"topics":    topics,
 		"boards":    models.Boards,
+		"category":  trackCategory(track.Slug),
 	})
+}
+
+// trackCategory maps a track slug to its category for the test builder UI.
+func trackCategory(slug string) string {
+	switch {
+	case strings.HasPrefix(slug, "class-") || slug == "primary" || slug == "ebtedayi" || slug == "dakhil" || slug == "alim":
+		return "school"
+	case strings.HasPrefix(slug, "ssc-") || strings.HasPrefix(slug, "hsc-"):
+		return "board"
+	case strings.HasPrefix(slug, "du-") || slug == "engg" || slug == "med" || strings.HasPrefix(slug, "gst-") || slug == "agri" || slug == "iba":
+		return "admission"
+	case strings.HasPrefix(slug, "job-"):
+		return "job"
+	case strings.HasPrefix(slug, "ielts-"):
+		return "ielts"
+	case strings.HasPrefix(slug, "english-"):
+		return "english"
+	default:
+		return "none"
+	}
 }
 
 type NewAttempt struct {
 	Mode       string  `json:"mode"`
+	Source     string  `json:"source"`
 	SubjectIDs []int64 `json:"subject_ids"`
 	ChapterIDs []int64 `json:"chapter_ids"`
 	TopicIDs   []int64 `json:"topic_ids"`
-	Difficulty int     `json:"difficulty"`
-	Board      string  `json:"board"`
-	Year       int     `json:"year"`
-	Count      int     `json:"count"`
-	Minutes    int     `json:"minutes"`
-	Negative   bool    `json:"negative"`
+	// AI mode: chapters to write fresh questions for, spread across the requested count.
+	AIChapterIDs []int64 `json:"ai_chapter_ids"`
+	AILanguage   string  `json:"ai_language"`
+	Difficulty   int     `json:"difficulty"`
+	Board        string  `json:"board"`
+	Year         int     `json:"year"`
+	Count        int     `json:"count"`
+	Minutes      int     `json:"minutes"`
+	Negative     bool    `json:"negative"`
 	// TemplateID starts a ready-made mock test with the template's subjects, counts, time and marking.
 	TemplateID int64 `json:"template_id"`
 }
 
 func (f *NewAttempt) Rules() validation.Rules {
+	source := f.Source
+	if source == "" {
+		source = "system"
+	}
 	return validation.For(f,
 		rule.Field(&f.Mode, rule.When(f.TemplateID == 0, rule.Required, rule.In("practice", "mock"))),
-		rule.Field(&f.SubjectIDs, rule.When(f.TemplateID == 0, rule.Required), rule.Max(12), rule.Each(model.Exists[models.Subject]())),
+		rule.Field(&f.Source, rule.When(source != "", rule.In("system", "ai"))),
+		rule.Field(&f.SubjectIDs, rule.When(source == "system" && f.TemplateID == 0, rule.Required), rule.Max(12), rule.Each(model.Exists[models.Subject]())),
 		rule.Field(&f.ChapterIDs, rule.Max(60), rule.Each(model.Exists[models.Chapter]())),
 		rule.Field(&f.TopicIDs, rule.Max(60), rule.Each(model.Exists[models.Topic]())),
+		rule.Field(&f.AIChapterIDs, rule.When(source == "ai" && f.TemplateID == 0, rule.Required, rule.Max(12), rule.Each(model.Exists[models.Chapter]()))),
+		rule.Field(&f.AILanguage, rule.When(source == "ai" && f.TemplateID == 0, rule.Required, rule.In("bn", "en"))),
 		rule.Field(&f.Difficulty, rule.Between(0, 5)),
 		rule.Field(&f.Board, rule.When(f.Board != "", rule.In(models.Boards...))),
 		rule.Field(&f.Year, rule.When(f.Year != 0, rule.Between(1990, 2100))),
 		rule.Field(&f.Count, rule.When(f.TemplateID == 0, rule.Required, rule.Between(5, 100))),
-		rule.Field(&f.Minutes, rule.When(f.Mode == "mock" && f.TemplateID == 0, rule.Required, rule.Between(5, 180))),
+		rule.Field(&f.Minutes, rule.When(f.Mode == "mock" && f.TemplateID == 0 && source != "ai", rule.Required, rule.Between(5, 180))),
 	)
 }
 
@@ -107,7 +140,22 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	if form.Source == "" {
+		form.Source = "system"
+	}
 	user := models.CurrentUser(r)
+
+	// AI-generated questions: create the attempt and queue the AI writer.
+	if form.Source == "ai" && form.TemplateID == 0 {
+		attempt, err := aipractice.Start(r, user, form.AIChapterIDs, form.Count, form.Difficulty, form.AILanguage)
+		if errors.Is(err, actions.ErrStudyAIOff) || errors.Is(err, actions.ErrAILimit) {
+			return web.Invalid("ai_chapter_ids", err.Error())
+		}
+		if err != nil {
+			return web.Fail(err)
+		}
+		return web.RedirectRoute("attempts.show", "attempt", attempt.ID)
+	}
 
 	attempt, err := Start(r, user, form)
 	if errors.Is(err, ErrNoTemplate) {

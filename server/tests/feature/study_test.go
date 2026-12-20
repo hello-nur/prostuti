@@ -129,6 +129,49 @@ func TestStudentsPracticeWithFreshAIQuestions(t *testing.T) {
 		AssertRedirectBackWithErrors("chapter_id")
 }
 
+func TestStudentsPracticeAcrossSubjectsWithAI(t *testing.T) {
+	client := tests.New(t)
+	student := client.Create(factories.Student)
+	physics := chapterOf(t, client, "ssc_phy", 1)
+	chemistry := chapterOf(t, client, "ssc_che", 1)
+
+	physicsWriter := `{"questions":[` +
+		`{"q":"Which quantity is conserved in a closed system?","options":["Energy","Temperature","Volume","Speed"],"answer":0,"answer_text":"Energy"},` +
+		`{"q":"If a force of 10 N acts on a 2 kg mass, what is the acceleration?","options":["5 m/s²","10 m/s²","20 m/s²","0.5 m/s²"],"answer":0,"answer_text":"5 m/s²"},` +
+		`{"q":"Which unit is used to measure electric current?","options":["Volt","Ohm","Ampere","Watt"],"answer":2,"answer_text":"Ampere"}]}`
+	physicsExaminer := `{"results":[{"i":0,"correct":0,"subject_ok":true},{"i":1,"correct":0,"subject_ok":true},{"i":2,"correct":2,"subject_ok":true}]}`
+	chemistryWriter := `{"questions":[` +
+		`{"q":"What is the chemical symbol for sodium?","options":["Na","S","Mg","Cl"],"answer":0,"answer_text":"Na"},` +
+		`{"q":"Which gas is used in welding?","options":["Oxygen","Hydrogen","Acetylene","Nitrogen"],"answer":2,"answer_text":"Acetylene"},` +
+		`{"q":"What is the pH of a neutral solution at 25 C?","options":["0","7","10","14"],"answer":1,"answer_text":"7"}]}`
+	chemistryExaminer := `{"results":[{"i":0,"correct":0,"subject_ok":true},{"i":1,"correct":2,"subject_ok":true},{"i":2,"correct":1,"subject_ok":true}]}`
+
+	httpclienttest.New(client).Respond("api.groq.com/*", httpclienttest.NewSequence(
+		groqReply(physicsWriter), groqReply(physicsExaminer),
+		groqReply(chemistryWriter), groqReply(chemistryExaminer),
+	).WhenEmpty(httpclienttest.Status(503)))
+
+	client.ActingAs(&student).From("/tests/new").Post("/tests", url.Values{
+		"mode":              {"mock"},
+		"source":            {"ai"},
+		"ai_chapter_ids[0]": {id(physics.ID)},
+		"ai_chapter_ids[1]": {id(chemistry.ID)},
+		"count":             {"5"},
+		"difficulty":        {"3"},
+		"ai_language":       {"en"},
+	}).AssertRedirectContains("/tests/")
+
+	attempt := latestAttempt(t, client, student.ID)
+	if attempt.Mode != models.AIPractice || attempt.AIStatus == nil || *attempt.AIStatus != models.AIReady || attempt.Total != 5 {
+		t.Fatalf("want a ready AI set of 5 across two chapters, got %+v", attempt)
+	}
+	if len(attempt.Settings.V.SubjectIDs) != 2 || len(attempt.Settings.V.ChapterIDs) != 2 {
+		t.Fatalf("want two subjects and two chapters, got %+v", attempt.Settings.V)
+	}
+	client.AssertDatabaseHas("questions", db.Values{"stem": "If a force of 10 N acts on a 2 kg mass, what is the acceleration?", "status": "review", "origin": "ai"})
+	client.AssertDatabaseHas("questions", db.Values{"stem": "What is the chemical symbol for sodium?", "status": "review", "origin": "ai"})
+}
+
 func TestStudentsAskTheAITutor(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.Student)

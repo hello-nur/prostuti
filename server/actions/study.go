@@ -23,7 +23,7 @@ var (
 )
 
 type AIPracticeRequest struct {
-	ChapterID  int64
+	ChapterIDs []int64
 	Count      int
 	Difficulty int
 	Language   string
@@ -44,18 +44,34 @@ func StartAIPractice(ctx context.Context, user *models.User, in AIPracticeReques
 		return nil, ErrAILimit
 	}
 
-	chapter, err := model.Query[models.Chapter]().With("subject").Find(ctx, in.ChapterID)
+	chapterIDs := uniqueIDs(in.ChapterIDs)
+	chapters, err := model.Query[models.Chapter]().With("subject").WhereIn("id", chapterIDs).Get(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if len(chapters) == 0 {
+		return nil, errors.New("choose a chapter first")
+	}
+
+	subjectIDs := make([]int64, 0, len(chapters))
+	names := make([]string, 0, len(chapters))
+	seenSubjects := make(map[int64]struct{}, len(chapters))
+	for _, c := range chapters {
+		if _, ok := seenSubjects[c.SubjectID]; ok {
+			continue
+		}
+		seenSubjects[c.SubjectID] = struct{}{}
+		subjectIDs = append(subjectIDs, c.SubjectID)
+		names = append(names, c.Subject.NameEn)
 	}
 
 	pending := models.AIPending
 	attempt := models.Attempt{
 		UserID: user.ID,
 		Mode:   models.AIPractice,
-		Title:  fmt.Sprintf("AI practice: %s, chapter %d", chapter.Subject.NameEn, chapter.Number),
+		Title:  fmt.Sprintf("AI practice: %s", strings.Join(names, ", ")),
 		Settings: db.JSON[models.AttemptSettings]{V: models.AttemptSettings{
-			SubjectIDs: []int64{chapter.SubjectID}, ChapterIDs: []int64{chapter.ID},
+			SubjectIDs: subjectIDs, ChapterIDs: chapterIDs,
 			Count: in.Count, Difficulty: in.Difficulty, Language: in.Language,
 		}},
 		StartedAt: date.Now(ctx),
@@ -66,6 +82,22 @@ func StartAIPractice(ctx context.Context, user *models.User, in AIPracticeReques
 	}
 
 	return &attempt, nil
+}
+
+func uniqueIDs(ids []int64) []int64 {
+	seen := make(map[int64]struct{}, len(ids))
+	out := make([]int64, 0, len(ids))
+	for _, id := range ids {
+		if id == 0 {
+			continue
+		}
+		if _, ok := seen[id]; ok {
+			continue
+		}
+		seen[id] = struct{}{}
+		out = append(out, id)
+	}
+	return out
 }
 
 // AIPracticeUsed counts the AI practice sets a student started in the last 24 hours. Sets the AI failed to write do not count.

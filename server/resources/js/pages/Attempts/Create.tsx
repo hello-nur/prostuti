@@ -12,6 +12,7 @@ export default function Create({
     topics,
     boards,
     templates = [],
+    category,
 }: {
     track: Track;
     subjects: Subject[];
@@ -19,14 +20,18 @@ export default function Create({
     topics: Topic[];
     boards: string[];
     templates?: MockTemplate[];
+    category?: string;
 }) {
     const ready = useForm({ template_id: 0 });
     const subjectName = useMemo(() => new Map(subjects.map((s) => [s.id, s.name_en])), [subjects]);
     const form = useForm({
         mode: 'mock',
+        source: 'system',
         subject_ids: [] as number[],
         chapter_ids: [] as number[],
         topic_ids: [] as number[],
+        ai_chapter_ids: [] as number[],
+        ai_language: 'bn',
         difficulty: 0,
         board: '',
         year: '',
@@ -36,6 +41,7 @@ export default function Create({
     });
     form.transform((data) => ({ ...data, year: data.year ? Number(data.year) : 0 }));
     const mock = form.data.mode === 'mock';
+    const ai = form.data.source === 'ai';
     const byChapter = useMemo(() => {
         const map = new Map<number, Topic[]>();
         topics.forEach((t) => map.set(t.chapter_id, [...(map.get(t.chapter_id) ?? []), t]));
@@ -78,6 +84,34 @@ export default function Create({
                 : form.data.topic_ids,
         });
     };
+    const toggleAIChapter = (id: number) =>
+        form.setData(
+            'ai_chapter_ids',
+            form.data.ai_chapter_ids.includes(id)
+                ? form.data.ai_chapter_ids.filter((x) => x !== id)
+                : [...form.data.ai_chapter_ids, id],
+        );
+    const setSource = (source: string) => {
+        if (source === 'ai') {
+            if (form.data.ai_chapter_ids.length === 0 && form.data.chapter_ids.length > 0) {
+                form.setData({ ...form.data, source, ai_chapter_ids: [...form.data.chapter_ids] });
+                return;
+            }
+        } else if (form.data.ai_chapter_ids.length > 0) {
+            const picked = form.data.ai_chapter_ids
+                .map((id) => chapters.find((c) => c.id === id))
+                .filter((c): c is Chapter => c !== undefined);
+            form.setData({
+                ...form.data,
+                source,
+                subject_ids: [...new Set(picked.map((c) => c.subject_id))],
+                chapter_ids: picked.map((c) => c.id),
+                topic_ids: [],
+            });
+            return;
+        }
+        form.setData('source', source);
+    };
     const pool = form.data.subject_ids.reduce((n, id) => {
         const own = bySubject.get(id) ?? [];
         const chosen = own.filter((c) => form.data.chapter_ids.includes(c.id));
@@ -96,7 +130,9 @@ export default function Create({
                 <section>
                     <h1 className="text-2xl font-bold">{mock ? 'New mock test' : 'New practice set'}</h1>
                     <p className="mt-1 text-sm text-mute">
-                        Pick subjects. Open a subject to choose only some chapters; otherwise the whole subject is used.
+                        {ai
+                            ? 'Pick chapters from one or more subjects. The AI writes fresh questions for the chapters you choose.'
+                            : 'Pick subjects. Open a subject to choose only some chapters; otherwise the whole subject is used.'}
                     </p>
                     {templates.length > 0 && (
                         <div className="mt-4">
@@ -142,61 +178,102 @@ export default function Create({
                         </div>
                     )}
                     {form.errors.subject_ids && <p className="mt-3 text-sm text-bad">{form.errors.subject_ids}</p>}
-                    <ul className="card mt-4 divide-y divide-line">
-                        {subjects.map((s) => {
-                            const own = bySubject.get(s.id) ?? [];
-                            const chosen = own.filter((c) => form.data.chapter_ids.includes(c.id)).length;
-                            return (
-                                <li key={s.id}>
-                                    <div className="flex items-center gap-3 p-3">
-                                        <input
-                                            type="checkbox"
-                                            aria-label={`Use ${s.name_en}`}
-                                            checked={form.data.subject_ids.includes(s.id)}
-                                            onChange={() => toggleSubject(s.id)}
-                                            className="size-4 accent-[var(--color-pri)]"
-                                        />
-                                        <span className="min-w-0 flex-1">
-                                            <span className="block text-sm font-medium">{s.name_en}</span>
-                                            <span className="block text-xs text-mute">
-                                                {s.questions_count ?? 0} questions ·{' '}
-                                                {chosen ? `${chosen} chapters chosen` : 'all chapters'}
-                                            </span>
-                                        </span>
-                                        <button
-                                            type="button"
-                                            className="text-sm text-pri hover:underline"
-                                            onClick={() => setOpen(open === s.id ? null : s.id)}
-                                        >
-                                            {open === s.id ? 'Hide chapters' : 'Chapters'}
-                                        </button>
-                                    </div>
-                                    {open === s.id && (
-                                        <div className="grid gap-1 bg-bg/60 px-10 pb-3 sm:grid-cols-2">
-                                            {own.map((c) => (
-                                                <label key={c.id} className="flex items-center gap-2 py-1 text-sm">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={form.data.chapter_ids.includes(c.id)}
-                                                        onChange={() => toggleChapter(c)}
-                                                        className="accent-[var(--color-pri)]"
-                                                    />
-                                                    <span className="truncate">
-                                                        {c.number}. {c.name}
-                                                    </span>
-                                                    <span className="ml-auto text-xs text-mute">
-                                                        {c.questions_count ?? 0}
-                                                    </span>
-                                                </label>
-                                            ))}
+                    {ai ? (
+                        <div className="card mt-4 p-3">
+                            <div className="flex items-baseline justify-between gap-3">
+                                <p className="label">Chapters</p>
+                                <p className="text-xs text-mute">{form.data.ai_chapter_ids.length} chosen</p>
+                            </div>
+                            <p className="mb-2 text-xs text-mute">
+                                Pick chapters from one or more subjects. The AI spreads your question count across them.
+                            </p>
+                            <div className="max-h-96 space-y-3 overflow-auto pr-1">
+                                {subjects.map((s) => {
+                                    const own = bySubject.get(s.id) ?? [];
+                                    if (own.length === 0) return null;
+                                    return (
+                                        <div key={s.id}>
+                                            <p className="text-sm font-medium">{s.name_en}</p>
+                                            <div className="grid gap-1 sm:grid-cols-2">
+                                                {own.map((c) => (
+                                                    <label key={c.id} className="flex items-center gap-2 py-1 text-sm">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={form.data.ai_chapter_ids.includes(c.id)}
+                                                            onChange={() => toggleAIChapter(c.id)}
+                                                            className="size-4 accent-[var(--color-pri)]"
+                                                        />
+                                                        <span className="truncate">
+                                                            {c.number}. {c.name}
+                                                        </span>
+                                                        <span className="ml-auto text-xs text-mute">
+                                                            {c.questions_count ?? 0}
+                                                        </span>
+                                                    </label>
+                                                ))}
+                                            </div>
                                         </div>
-                                    )}
-                                </li>
-                            );
-                        })}
-                    </ul>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    ) : (
+                        <ul className="card mt-4 divide-y divide-line">
+                            {subjects.map((s) => {
+                                const own = bySubject.get(s.id) ?? [];
+                                const chosen = own.filter((c) => form.data.chapter_ids.includes(c.id)).length;
+                                return (
+                                    <li key={s.id}>
+                                        <div className="flex items-center gap-3 p-3">
+                                            <input
+                                                type="checkbox"
+                                                aria-label={`Use ${s.name_en}`}
+                                                checked={form.data.subject_ids.includes(s.id)}
+                                                onChange={() => toggleSubject(s.id)}
+                                                className="size-4 accent-[var(--color-pri)]"
+                                            />
+                                            <span className="min-w-0 flex-1">
+                                                <span className="block text-sm font-medium">{s.name_en}</span>
+                                                <span className="block text-xs text-mute">
+                                                    {s.questions_count ?? 0} questions ·{' '}
+                                                    {chosen ? `${chosen} chapters chosen` : 'all chapters'}
+                                                </span>
+                                            </span>
+                                            <button
+                                                type="button"
+                                                className="text-sm text-pri hover:underline"
+                                                onClick={() => setOpen(open === s.id ? null : s.id)}
+                                            >
+                                                {open === s.id ? 'Hide chapters' : 'Chapters'}
+                                            </button>
+                                        </div>
+                                        {open === s.id && (
+                                            <div className="grid gap-1 bg-bg/60 px-10 pb-3 sm:grid-cols-2">
+                                                {own.map((c) => (
+                                                    <label key={c.id} className="flex items-center gap-2 py-1 text-sm">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={form.data.chapter_ids.includes(c.id)}
+                                                            onChange={() => toggleChapter(c)}
+                                                            className="accent-[var(--color-pri)]"
+                                                        />
+                                                        <span className="truncate">
+                                                            {c.number}. {c.name}
+                                                        </span>
+                                                        <span className="ml-auto text-xs text-mute">
+                                                            {c.questions_count ?? 0}
+                                                        </span>
+                                                    </label>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    )}
 
-                    {chosenTopics.length > 0 && (
+                    {!ai && chosenTopics.length > 0 && (
                         <div className="mt-4">
                             <p className="label">Topics (optional)</p>
                             <div className="flex flex-wrap gap-2">
@@ -248,6 +325,37 @@ export default function Create({
                             : 'The answer shows right after each question. No timer.'}
                     </p>
                     <div>
+                        <label className="label" htmlFor="source">
+                            Questions from
+                        </label>
+                        <select
+                            id="source"
+                            className="field"
+                            value={form.data.source}
+                            onChange={(e) => setSource(e.target.value)}
+                        >
+                            <option value="system">Question bank (system)</option>
+                            <option value="ai">AI-generated</option>
+                        </select>
+                        <p className="text-xs text-mute">
+                            {ai
+                                ? 'Fresh questions for the chapters you picked on the left, spread across them. A second AI checks every answer.'
+                                : 'Published questions from the question bank.'}
+                        </p>
+                        {ai && (
+                            <p className="text-xs text-mute">
+                                {form.data.ai_chapter_ids.length > 0
+                                    ? `${form.data.ai_chapter_ids.length} chapter${
+                                          form.data.ai_chapter_ids.length === 1 ? '' : 's'
+                                      } selected · ${form.data.count} questions.`
+                                    : 'Pick at least one chapter on the left.'}
+                            </p>
+                        )}
+                        {form.errors.ai_chapter_ids && (
+                            <p className="mt-1 text-sm text-bad">{form.errors.ai_chapter_ids}</p>
+                        )}
+                    </div>
+                    <div>
                         <label className="label" htmlFor="difficulty">
                             Difficulty
                         </label>
@@ -264,39 +372,59 @@ export default function Create({
                             ))}
                         </select>
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                        <div>
-                            <label className="label" htmlFor="board">
-                                Board
-                            </label>
-                            <select
-                                id="board"
-                                className="field"
-                                value={form.data.board}
-                                onChange={(e) => form.setData('board', e.target.value)}
-                            >
-                                <option value="">Any</option>
-                                {boards.map((b) => (
-                                    <option key={b}>{b}</option>
-                                ))}
-                            </select>
+                    {!ai && category === 'board' && (
+                        <div className="grid grid-cols-2 gap-2">
+                            <div>
+                                <label className="label" htmlFor="board">
+                                    Board
+                                </label>
+                                <select
+                                    id="board"
+                                    className="field"
+                                    value={form.data.board}
+                                    onChange={(e) => form.setData('board', e.target.value)}
+                                >
+                                    <option value="">Any</option>
+                                    {boards.map((b) => (
+                                        <option key={b}>{b}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="label" htmlFor="year">
+                                    Year
+                                </label>
+                                <input
+                                    id="year"
+                                    inputMode="numeric"
+                                    placeholder="Any"
+                                    className="field"
+                                    value={form.data.year}
+                                    onChange={(e) =>
+                                        form.setData('year', e.target.value.replace(/\D/g, '').slice(0, 4))
+                                    }
+                                />
+                            </div>
                         </div>
-                        <div>
-                            <label className="label" htmlFor="year">
-                                Year
-                            </label>
-                            <input
-                                id="year"
-                                inputMode="numeric"
-                                placeholder="Any"
-                                className="field"
-                                value={form.data.year}
-                                onChange={(e) => form.setData('year', e.target.value.replace(/\D/g, '').slice(0, 4))}
-                            />
-                        </div>
-                    </div>
+                    )}
                     {(form.data.board || form.data.year) && (
                         <p className="text-xs text-mute">Only past board questions match these filters.</p>
+                    )}
+                    {ai && (
+                        <div>
+                            <label className="label" htmlFor="ai_language">
+                                Language
+                            </label>
+                            <select
+                                id="ai_language"
+                                className="field"
+                                value={form.data.ai_language}
+                                onChange={(e) => form.setData('ai_language', e.target.value)}
+                            >
+                                <option value="bn">বাংলা</option>
+                                <option value="en">English</option>
+                            </select>
+                        </div>
                     )}
                     <div>
                         <label className="label" htmlFor="count">
@@ -314,7 +442,7 @@ export default function Create({
                         />
                         {form.errors.count && <p className="text-sm text-bad">{form.errors.count}</p>}
                     </div>
-                    {mock && (
+                    {!ai && mock && (
                         <div>
                             <label className="label" htmlFor="minutes">
                                 Time: {form.data.minutes} minutes
@@ -332,7 +460,7 @@ export default function Create({
                             {form.errors.minutes && <p className="text-sm text-bad">{form.errors.minutes}</p>}
                         </div>
                     )}
-                    {mock && (
+                    {!ai && mock && (
                         <label className="flex items-center gap-2 text-sm">
                             <input
                                 type="checkbox"
@@ -344,11 +472,23 @@ export default function Create({
                         </label>
                     )}
                     <p className="text-xs text-mute">
-                        {form.data.subject_ids.length
-                            ? `${pool} questions available${pool < form.data.count ? ', so the test will have fewer' : ''}.`
-                            : 'No subject chosen yet.'}
+                        {ai
+                            ? form.data.ai_chapter_ids.length > 0
+                                ? `${form.data.ai_chapter_ids.length} chapter${
+                                      form.data.ai_chapter_ids.length === 1 ? '' : 's'
+                                  } selected · ${form.data.count} questions requested.`
+                                : 'No chapter chosen yet.'
+                            : form.data.subject_ids.length
+                              ? `${pool} questions available${pool < form.data.count ? ', so the test will have fewer' : ''}.`
+                              : 'No subject chosen yet.'}
                     </p>
-                    <button className="btn-pri w-full" disabled={form.processing || form.data.subject_ids.length === 0}>
+                    <button
+                        className="btn-pri w-full"
+                        disabled={
+                            form.processing ||
+                            (ai ? form.data.ai_chapter_ids.length === 0 : form.data.subject_ids.length === 0)
+                        }
+                    >
                         {mock ? 'Start test' : 'Start practice'}
                     </button>
                 </aside>

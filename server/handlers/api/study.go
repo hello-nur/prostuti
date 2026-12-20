@@ -335,7 +335,7 @@ func AIQuestions(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	attempt, err := aipractice.Start(r, user, form)
+	attempt, err := aipractice.Start(r, user, []int64{form.ChapterID}, form.Count, form.Difficulty, form.Language)
 	if errors.Is(err, actions.ErrStudyAIOff) || errors.Is(err, actions.ErrAILimit) {
 		return web.JSON(map[string]string{"message": err.Error()}).WithStatus(429)
 	}
