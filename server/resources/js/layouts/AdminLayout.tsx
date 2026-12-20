@@ -24,6 +24,15 @@ export default function AdminLayout({ title, children }: { title: string; childr
     const has = (permission: string) => can(user, permission);
     const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
+    const dashboard: MenuCategory = {
+        key: 'dashboard',
+        label: 'Dashboard',
+        labelBn: 'ড্যাশবোর্ড',
+        icon: 'home',
+        items: [{ href: '/admin', label: 'Home', icon: 'home', show: true }],
+        collapsed: false,
+    };
+
     const categories = [
         {
             key: 'content',
@@ -150,7 +159,7 @@ export default function AdminLayout({ title, children }: { title: string; childr
         },
     ].map((c) => ({
         ...c,
-        collapsed: false,
+        collapsed: true,
         items: c.items.filter((i): i is MenuItem => i.show),
     })) as MenuCategory[];
 
@@ -165,63 +174,99 @@ export default function AdminLayout({ title, children }: { title: string; childr
     const isCategoryActive = (category: MenuCategory) => category.items.some((i) => active(i.href));
 
     const toggleCategory = (key: string) => {
-        setCollapsed((prev) => ({ ...prev, [key]: !prev[key] }));
+        setCollapsed((prev) => {
+            const next: Record<string, boolean> = {};
+            const wasOpen = !prev[key];
+
+            for (const c of categoryItems) {
+                next[c.key] = true;
+            }
+
+            if (!wasOpen) {
+                next[key] = false;
+            }
+
+            return next;
+        });
     };
+
+    const isDashboardActive = active('/admin');
 
     return (
         <div className="min-h-dvh lg:grid lg:grid-cols-[240px_1fr] print:block">
             <Head title={`${title} · Prostuti admin`} />
-            <aside className="print:hidden border-b border-line bg-card lg:sticky lg:top-0 lg:h-dvh lg:self-start lg:overflow-y-auto lg:border-r lg:border-b-0">
-                <div className="flex items-center gap-2 p-5">
+            <aside className="print:hidden border-r border-line bg-card lg:sticky lg:top-0 lg:h-dvh lg:self-start lg:overflow-y-auto">
+                <div className="flex items-center gap-2 p-5 border-b border-line">
                     <Link href="/admin" className="flex items-center gap-2">
                         <Logo className="text-sm" />
                     </Link>
                 </div>
-                <nav className="px-2 pb-4 lg:flex-col lg:overflow-visible gap-0.5">
+                <nav className="px-2 pb-6 lg:flex-col lg:overflow-visible">
+                    {/* Dashboard — always visible standalone, never a child */}
+                    <Link
+                        href="/admin"
+                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors ${
+                            isDashboardActive
+                                ? 'bg-pri text-pri-ink shadow-sm'
+                                : 'text-mute hover:bg-pri-soft hover:text-pri'
+                        }`}
+                    >
+                        <Icon
+                            name="home"
+                            className={`size-5 shrink-0 ${isDashboardActive ? 'text-pri-ink' : 'text-mute'}`}
+                        />
+                        <span className="flex-1 truncate">{dashboard.label}</span>
+                        <span className="text-xs font-medium text-mute">{dashboard.labelBn}</span>
+                    </Link>
+
+                    {/* Collapsible categories */}
                     {categoryItems.map((category) => {
-                        const isCatCollapsed = collapsed[category.key] ?? false;
+                        const isCatCollapsed = collapsed[category.key] ?? true;
                         const catActive = isCategoryActive(category);
+                        const showItems = !isCatCollapsed || catActive;
                         return (
-                            <div key={category.key} className="mb-1">
+                            <div key={category.key} className="my-1">
                                 <button
                                     type="button"
                                     onClick={() => toggleCategory(category.key)}
-                                    className={`flex w-full items-center gap-2.5 shrink-0 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
-                                        catActive || !isCatCollapsed
-                                            ? 'bg-pri-soft text-pri'
-                                            : 'text-mute hover:bg-pri-soft/60 hover:text-ink'
+                                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${
+                                        catActive || showItems
+                                            ? 'bg-pri-soft text-pri shadow-sm'
+                                            : 'text-mute hover:bg-pri-soft/50 hover:text-pri'
                                     }`}
                                 >
                                     <Icon
                                         name={category.icon}
-                                        className={`size-5 shrink-0 ${catActive || !isCatCollapsed ? 'text-pri' : 'text-mute'}`}
+                                        className={`size-5 shrink-0 ${catActive || showItems ? 'text-pri' : 'text-mute'}`}
                                     />
                                     <span className="flex-1 truncate">{category.label}</span>
-                                    <span className="text-xs text-mute">{category.labelBn}</span>
+                                    <span className="text-xs font-medium opacity-60">{category.labelBn}</span>
                                     <Icon
                                         name="chevron"
-                                        className={`size-4 shrink-0 text-mute transition-transform duration-200 ${isCatCollapsed ? '' : 'rotate-180'}`}
+                                        className={`size-4 shrink-0 text-mute transition-transform duration-200 ${
+                                            isCatCollapsed && !catActive ? '' : 'rotate-180'
+                                        }`}
                                     />
                                 </button>
-                                {!isCatCollapsed && (
-                                    <div className="ml-8 space-y-0.5">
+                                {showItems && (
+                                    <div className="ml-10 space-y-0.5 py-1">
                                         {category.items.map((i) => {
                                             const isActive = active(i.href);
                                             return (
                                                 <Link
                                                     key={i.href}
                                                     href={i.href}
-                                                    className={`flex items-center gap-2.5 shrink-0 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                                                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all ${
                                                         isActive
-                                                            ? 'bg-pri-soft text-pri'
-                                                            : 'text-mute hover:bg-pri-soft/60 hover:text-ink'
+                                                            ? 'bg-pri text-pri-ink shadow-sm'
+                                                            : 'text-mute hover:bg-pri-soft/40 hover:text-pri'
                                                     }`}
                                                 >
                                                     <Icon
                                                         name={i.icon}
-                                                        className={`size-5 shrink-0 ${isActive ? 'text-pri' : 'text-mute'}`}
+                                                        className={`size-4 shrink-0 ${isActive ? 'text-pri-ink' : 'text-mute'}`}
                                                     />
-                                                    {i.label}
+                                                    <span className="flex-1 truncate">{i.label}</span>
                                                 </Link>
                                             );
                                         })}
