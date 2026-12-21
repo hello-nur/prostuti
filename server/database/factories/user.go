@@ -15,6 +15,7 @@ var User = factory.New(func(fake *factory.Faker) models.User {
 		Email:           new(fake.Unique().Email()),
 		EmailVerifiedAt: new(fake.Now()),
 		Password:        new(fake.Password()),
+		TwoFactorPolicy: models.TwoFactorInherit,
 	}
 })
 

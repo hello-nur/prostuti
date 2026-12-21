@@ -7,6 +7,8 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/actions"
@@ -26,11 +28,12 @@ type Filters struct {
 
 type listedUser struct {
 	models.User
-	Roles     []models.UserRole `json:"roles"`
-	TwoFactor bool              `json:"two_factor"`
-	Streak    int               `json:"streak"`
-	BestRun   int               `json:"best_streak"`
-	XP        int               `json:"xp"`
+	Roles           []models.UserRole `json:"roles"`
+	TwoFactor       bool              `json:"two_factor"`
+	TwoFactorPolicy string            `json:"two_factor_policy"`
+	Streak          int               `json:"streak"`
+	BestRun         int               `json:"best_streak"`
+	XP              int               `json:"xp"`
 }
 
 func Index(r *web.Request) *web.Response {
@@ -158,7 +161,10 @@ func Index(r *web.Request) *web.Response {
 	return inertia.Render("Admin/Users", inertia.Props{
 		"users": users.Map(func(u models.User) listedUser {
 			s := byStanding[u.ID]
-			return listedUser{User: u, Roles: byUser[u.ID], TwoFactor: u.HasTwoFactor(), Streak: s.streak, BestRun: s.best, XP: s.xp}
+			return listedUser{
+				User: u, Roles: byUser[u.ID], TwoFactor: u.HasTwoFactor(), TwoFactorPolicy: u.TwoFactorPolicy,
+				Streak: s.streak, BestRun: s.best, XP: s.xp,
+			}
 		}),
 		"filters":   filters,
 		"roles":     options,
@@ -177,4 +183,45 @@ func Index(r *web.Request) *web.Response {
 			"streak":         manageStaff || access.Can(permissions.StudentsEdit, models.Anywhere),
 		},
 	})
+}
+
+type TwoFactorChange struct {
+	Policy         string `json:"two_factor_policy"`
+	ResetTwoFactor bool   `json:"reset_two_factor"`
+}
+
+func (f *TwoFactorChange) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Policy, rule.When(f.Policy != "", rule.In(models.TwoFactorInherit, models.TwoFactorRequired, models.TwoFactorOptional))),
+	)
+}
+
+func UpdateTwoFactor(r *web.Request) *web.Response {
+	if !models.CurrentUser(r).IsSuperAdmin(r) {
+		return web.Abort(403)
+	}
+
+	user, err := model.Query[models.User]().WhereNe("role", models.StudentRole).FromRoute(r, "user")
+	if err != nil {
+		return web.Fail(err)
+	}
+	form, err := r.Validate[TwoFactorChange]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	if form.Policy == "" && !form.ResetTwoFactor {
+		return web.Invalid("two_factor_policy", "Choose a two-factor policy or reset the authenticator.")
+	}
+
+	var policy *string
+	if form.Policy != "" {
+		policy = &form.Policy
+	}
+	if err := actions.ChangeAccount(r, &user, nil, user.BlockedAt != nil, form.ResetTwoFactor, policy); err != nil {
+		return actions.Refused("two_factor_policy", err)
+	}
+
+	inertia.Flash(r, "toast", user.Name+" two-factor settings updated.")
+
+	return web.Back()
 }

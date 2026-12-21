@@ -25,6 +25,12 @@ const (
 	Admin          LegacyRole = "admin"
 )
 
+const (
+	TwoFactorInherit  = "inherit"
+	TwoFactorRequired = "required"
+	TwoFactorOptional = "optional"
+)
+
 var LegacyRoles = []LegacyRole{StudentRole, Teacher, Reviewer, ExamManager, ContentManager, Admin}
 
 // StaffRoles are the legacy roles that open the admin panel.
@@ -63,6 +69,7 @@ type User struct {
 	TwoFactorSecret        *crypt.Encrypted[string]   `json:"-"`
 	TwoFactorRecoveryCodes *crypt.Encrypted[[]string] `json:"-"`
 	TwoFactorConfirmedAt   *time.Time                 `json:"two_factor_confirmed_at"`
+	TwoFactorPolicy        string                     `json:"-" db:",default"`
 	BlockedAt              *time.Time                 `json:"blocked_at"`
 	NoticesSeenAt          *time.Time                 `json:"-"`
 	ReviewerCredit         bool                       `json:"reviewer_credit" db:",default"`
@@ -123,6 +130,17 @@ func (u *User) HasPassword() bool {
 
 func (u *User) HasTwoFactor() bool {
 	return u.TwoFactorConfirmedAt != nil && u.TwoFactorSecret != nil
+}
+
+func (u *User) RequiresTwoFactor(global bool) bool {
+	switch u.TwoFactorPolicy {
+	case TwoFactorRequired:
+		return true
+	case TwoFactorOptional:
+		return false
+	default:
+		return global
+	}
 }
 
 func deref(s *string) string {

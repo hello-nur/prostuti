@@ -29,7 +29,7 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	props := inertia.Props{"enabled": user.HasTwoFactor(), "required": cfg.StaffTwoFactor}
+	props := inertia.Props{"enabled": user.HasTwoFactor(), "required": user.RequiresTwoFactor(cfg.StaffTwoFactor)}
 	if !user.HasTwoFactor() {
 		secret, ok := r.Session().Value[string](pendingSecret)
 		if !ok {
@@ -100,7 +100,13 @@ func Destroy(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if cfg.StaffTwoFactor && user.IsStaff() {
+	if user.HasTwoFactor() {
+		passed, _ := r.Session().Value[string](gate.PassedTwoFactor)
+		if passed != strconv.FormatInt(user.ID, 10) {
+			return web.RedirectRoute("two-factor.challenge")
+		}
+	}
+	if user.IsStaff() && user.RequiresTwoFactor(cfg.StaffTwoFactor) {
 		return web.Invalid("code", "Admins require two-factor sign-in for staff, so it cannot be turned off.")
 	}
 

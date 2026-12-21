@@ -1,8 +1,11 @@
 import { Form, Link, router, useForm, usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import Swal from 'sweetalert2';
+import 'sweetalert2/dist/sweetalert2.min.css';
 import Pager from '@/components/Pager';
 import AdminLayout from '@/layouts/AdminLayout';
-import type { Level, Paginated, Scope, SharedProps, Subject } from '@/types';
+import type { Level, Paginated, Role, Scope, SharedProps, Subject } from '@/types';
 
 interface RoleOption {
     id: number;
@@ -23,9 +26,11 @@ interface Account {
     name: string;
     email: string | null;
     phone: string | null;
+    role: Role;
     blocked_at: string | null;
     last_login_at: string | null;
     two_factor: boolean;
+    two_factor_policy: 'inherit' | 'required' | 'optional';
     streak: number;
     best_streak: number;
     xp: number;
@@ -52,6 +57,26 @@ interface Can {
 }
 
 const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-GB') : 'never');
+const confirmAction = (title: string, text: string, confirmButtonText: string, confirmButtonClass = 'btn-bad') =>
+    Swal.fire({
+        title,
+        text,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText,
+        cancelButtonText: 'Cancel',
+        reverseButtons: true,
+        buttonsStyling: false,
+        background: 'var(--color-card)',
+        color: 'var(--color-ink)',
+        customClass: {
+            popup: 'card',
+            title: 'text-ink',
+            htmlContainer: 'text-mute',
+            confirmButton: confirmButtonClass,
+            cancelButton: 'btn-soft',
+        },
+    });
 
 /** "Everywhere", or the scope's limits in one line, such as "SSC science · Physics". */
 function scopeText(scope: Scope, levels: Level[], subjects: Subject[]) {
@@ -78,22 +103,149 @@ function Multi({
     options: { value: string; label: string }[];
     onChange: (v: string[]) => void;
 }) {
+    const [expanded, setExpanded] = useState(false);
+    const [search, setSearch] = useState('');
+    const optionsId = useId();
+    const query = search.trim().toLowerCase();
+    const filteredOptions = options.filter((option) => option.label.toLowerCase().includes(query));
+    const selectedOptions = value.map((selected) => ({
+        value: selected,
+        label: options.find((option) => option.value === selected)?.label ?? selected,
+    }));
+    const closeOptions = () => {
+        setExpanded(false);
+        setSearch('');
+    };
+    const toggleOption = (selected: string) => {
+        onChange(value.includes(selected) ? value.filter((item) => item !== selected) : [...value, selected]);
+    };
+
     return (
-        <label className="block text-sm">
+        <div className="block text-sm">
             <span className="label">{label}</span>
-            <select
-                multiple
-                className="field h-28"
-                value={value}
-                onChange={(e) => onChange(Array.from(e.target.selectedOptions, (o) => o.value))}
+            {selectedOptions.length > 0 && (
+                <div className="mb-2 flex flex-wrap gap-1.5">
+                    {selectedOptions.map((option) => (
+                        <span key={option.value} className="chip inline-flex items-center gap-1 bg-pri-soft text-pri">
+                            {option.label}
+                            <button
+                                type="button"
+                                className="rounded-full px-1 font-bold hover:bg-pri/10"
+                                aria-label={`Remove ${option.label} from ${label}`}
+                                onClick={() => toggleOption(option.value)}
+                            >
+                                ×
+                            </button>
+                        </span>
+                    ))}
+                </div>
+            )}
+            <button
+                type="button"
+                className="field flex items-center justify-between gap-2 text-left"
+                aria-expanded={expanded}
+                aria-controls={optionsId}
+                onClick={() => (expanded ? closeOptions() : setExpanded(true))}
             >
-                {options.map((o) => (
-                    <option key={o.value} value={o.value}>
-                        {o.label}
-                    </option>
-                ))}
-            </select>
-        </label>
+                <span>{expanded ? 'Hide options' : value.length ? 'Select more' : 'Select options'}</span>
+                <span aria-hidden="true">{expanded ? '−' : '+'}</span>
+            </button>
+            {expanded && (
+                <div id={optionsId} className="mt-2 rounded-xl border border-line bg-card p-2">
+                    {options.length > 6 && (
+                        <input
+                            className="field"
+                            type="search"
+                            value={search}
+                            aria-label={`Search ${label}`}
+                            placeholder={`Search ${label.toLowerCase()}`}
+                            onChange={(event) => setSearch(event.target.value)}
+                        />
+                    )}
+                    <div className="mt-2 max-h-40 overflow-y-auto">
+                        {filteredOptions.length > 0 ? (
+                            filteredOptions.map((option) => (
+                                <label
+                                    key={option.value}
+                                    className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-pri-soft/50"
+                                >
+                                    <input
+                                        type="checkbox"
+                                        className="accent-pri"
+                                        checked={value.includes(option.value)}
+                                        onChange={() => toggleOption(option.value)}
+                                    />
+                                    <span className="min-w-0 break-words">{option.label}</span>
+                                </label>
+                            ))
+                        ) : (
+                            <p className="px-2 py-3 text-center text-xs text-mute">No matching options.</p>
+                        )}
+                    </div>
+                    <div className="mt-2 flex items-center justify-between border-t border-line pt-2">
+                        <span className="text-xs text-mute">{value.length} selected</span>
+                        <div className="flex gap-2">
+                            {value.length > 0 && (
+                                <button
+                                    type="button"
+                                    className="text-xs text-mute hover:text-ink"
+                                    onClick={() => onChange([])}
+                                >
+                                    Clear all
+                                </button>
+                            )}
+                            <button type="button" className="text-xs font-medium text-pri" onClick={closeOptions}>
+                                Done
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+function CenteredDialog({
+    title,
+    subtitle,
+    onClose,
+    children,
+}: {
+    title: string;
+    subtitle: string;
+    onClose: () => void;
+    children: ReactNode;
+}) {
+    const titleId = useId();
+
+    return createPortal(
+        <div
+            className="fixed inset-0 z-[60] grid place-items-center bg-black/50 p-4"
+            onMouseDown={(event) => {
+                if (event.target === event.currentTarget) onClose();
+            }}
+        >
+            <div
+                className="card max-h-[90vh] w-full max-w-3xl overflow-y-auto p-5"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+            >
+                <div className="flex items-start justify-between gap-4">
+                    <div>
+                        <h2 id={titleId} className="text-lg font-semibold">
+                            {title}
+                        </h2>
+                        <p className="mt-1 text-sm text-mute">{subtitle}</p>
+                    </div>
+                    <button type="button" className="btn-soft py-1.5" onClick={onClose}>
+                        Close
+                    </button>
+                </div>
+                {children}
+            </div>
+        </div>,
+        document.body,
     );
 }
 
@@ -123,7 +275,7 @@ function GiveRole({
 
     return (
         <form
-            className="mt-3 space-y-3 rounded-lg border border-line p-3"
+            className="mt-4 space-y-4"
             onSubmit={(e) => {
                 e.preventDefault();
                 form.transform((d) => ({
@@ -204,6 +356,42 @@ function GiveRole({
     );
 }
 
+function RestoreStreak({ account, onDone }: { account: Account; onDone: () => void }) {
+    const form = useForm({ current: Math.max(account.best_streak, 1) });
+
+    return (
+        <form
+            className="mt-4 space-y-4"
+            onSubmit={(event) => {
+                event.preventDefault();
+                form.post(`/admin/users/${account.id}/streak`, { preserveScroll: true, onSuccess: onDone });
+            }}
+        >
+            <label className="block text-sm">
+                <span className="label">Streak length in days</span>
+                <input
+                    className="field"
+                    type="number"
+                    min={1}
+                    max={3650}
+                    required
+                    value={form.data.current}
+                    onChange={(event) => form.setData('current', Number(event.target.value))}
+                />
+                {form.errors.current && <span className="mt-1 block text-bad">{form.errors.current}</span>}
+            </label>
+            <div className="flex justify-end gap-2">
+                <button type="button" className="btn-soft" onClick={onDone}>
+                    Cancel
+                </button>
+                <button className="btn-pri" disabled={form.processing}>
+                    Restore streak
+                </button>
+            </div>
+        </form>
+    );
+}
+
 export default function Users({
     users,
     filters,
@@ -223,11 +411,83 @@ export default function Users({
 }) {
     const page = usePage<SharedProps & { errors: Record<string, string> }>().props;
     const me = page.auth.user!;
-    const refused = page.errors.blocked || page.errors.role_id;
+    const refused = page.errors.blocked || page.errors.role_id || page.errors.two_factor_policy;
     const [search, setSearch] = useState(filters.search ?? '');
-    const [open, setOpen] = useState<number | null>(null);
-    const [passwordFor, setPasswordFor] = useState<number | null>(null);
+    const [roleFor, setRoleFor] = useState<Account | null>(null);
+    const [passwordFor, setPasswordFor] = useState<Account | null>(null);
+    const [streakFor, setStreakFor] = useState<Account | null>(null);
+    const [actionsFor, setActionsFor] = useState<number | null>(null);
+    const [actionAnchor, setActionAnchor] = useState<HTMLButtonElement | null>(null);
+    const [actionPosition, setActionPosition] = useState({ top: 0, left: 0 });
+    const actionMenuRef = useRef<HTMLDivElement>(null);
+    const actionMenuId = useId();
+    const dialogOpen = roleFor !== null || passwordFor !== null || streakFor !== null;
     const roleName = (id: number) => roles.find((r) => r.id === id)?.name_en ?? 'Role';
+    const canActOn = (u: Account) =>
+        can.assign ||
+        (u.id !== me.id && (can.password || can.block)) ||
+        (can.streak && !!u.student) ||
+        (can.super && u.role !== 'student');
+    const closeActions = () => {
+        setActionsFor(null);
+        setActionAnchor(null);
+    };
+    useEffect(() => {
+        if (actionsFor === null || !actionAnchor || !actionMenuRef.current) return;
+        const anchor = actionAnchor.getBoundingClientRect();
+        const menu = actionMenuRef.current.getBoundingClientRect();
+        const left = Math.max(8, Math.min(anchor.right - menu.width, window.innerWidth - menu.width - 8));
+        const top =
+            anchor.bottom + menu.height + 8 <= window.innerHeight
+                ? anchor.bottom + 4
+                : Math.max(8, anchor.top - menu.height - 4);
+        setActionPosition({ top, left });
+    }, [actionsFor, actionAnchor]);
+    useEffect(() => {
+        if (actionsFor === null) return;
+        const close = () => {
+            setActionsFor(null);
+            setActionAnchor(null);
+        };
+        const outside = (event: PointerEvent) => {
+            if (!(event.target instanceof Node)) return;
+            if (actionAnchor?.contains(event.target) || actionMenuRef.current?.contains(event.target)) return;
+            close();
+        };
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') close();
+        };
+        document.addEventListener('pointerdown', outside);
+        document.addEventListener('keydown', onKeyDown);
+        window.addEventListener('scroll', close, true);
+        window.addEventListener('resize', close);
+        return () => {
+            document.removeEventListener('pointerdown', outside);
+            document.removeEventListener('keydown', onKeyDown);
+            window.removeEventListener('scroll', close, true);
+            window.removeEventListener('resize', close);
+        };
+    }, [actionsFor, actionAnchor]);
+    useEffect(() => {
+        if (!dialogOpen) return;
+        const closeOnEscape = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                setRoleFor(null);
+                setPasswordFor(null);
+                setStreakFor(null);
+            }
+        };
+        document.addEventListener('keydown', closeOnEscape);
+        return () => document.removeEventListener('keydown', closeOnEscape);
+    }, [dialogOpen]);
+    useEffect(() => {
+        if (!roleFor) return;
+        const closeOnEscape = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') setRoleFor(null);
+        };
+        document.addEventListener('keydown', closeOnEscape);
+        return () => document.removeEventListener('keydown', closeOnEscape);
+    }, [roleFor]);
     const apply = (change: Partial<Filters>) => {
         const next = { ...filters, search, ...change };
         router.get(
@@ -251,8 +511,9 @@ export default function Users({
                 <div>
                     <h1 className="text-2xl font-bold">Users · ব্যবহারকারী</h1>
                     <p className="mt-1 text-sm text-mute">
-                        Students, teachers and staff in one list. Give roles with a scope, block accounts or set a
-                        temporary password.
+                        Students, teachers and staff in one list. Use each row's 3-dot Actions menu to manage roles,
+                        access, passwords and two-factor settings. Staff 2FA controls are Superadmin-only and do not
+                        apply to student accounts.
                     </p>
                 </div>
                 <div className="flex flex-wrap gap-2 text-sm">
@@ -355,7 +616,7 @@ export default function Users({
                             <th className="p-3">Name</th>
                             <th className="p-3">Roles and scope</th>
                             <th className="p-3">Study</th>
-                            <th className="p-3">Access</th>
+                            <th className="p-3">Actions</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
@@ -381,48 +642,9 @@ export default function Users({
                                                 <span className="text-xs text-mute">
                                                     {scopeText(h.scope, levels, subjects)}
                                                 </span>
-                                                {can.assign && (
-                                                    <button
-                                                        className="text-xs text-bad"
-                                                        aria-label={`Take ${roleName(h.role_id)} away from ${u.name}`}
-                                                        onClick={() => {
-                                                            if (
-                                                                window.confirm(
-                                                                    `Take ${roleName(h.role_id)} away from ${u.name}?`,
-                                                                )
-                                                            )
-                                                                router.delete(
-                                                                    `/admin/users/${u.id}/roles/${h.role_id}`,
-                                                                    {
-                                                                        preserveScroll: true,
-                                                                    },
-                                                                );
-                                                        }}
-                                                    >
-                                                        Remove
-                                                    </button>
-                                                )}
                                             </li>
                                         ))}
                                     </ul>
-                                    {can.assign && (
-                                        <button
-                                            className="mt-1 text-xs text-pri"
-                                            onClick={() => setOpen(open === u.id ? null : u.id)}
-                                        >
-                                            {open === u.id ? 'Close' : 'Give a role'}
-                                        </button>
-                                    )}
-                                    {open === u.id && (
-                                        <GiveRole
-                                            account={u}
-                                            roles={roles}
-                                            levels={levels}
-                                            subjects={subjects}
-                                            districts={districts}
-                                            onDone={() => setOpen(null)}
-                                        />
-                                    )}
                                 </td>
                                 <td className="p-3 text-xs text-mute">
                                     {u.student ? (
@@ -432,27 +654,6 @@ export default function Users({
                                             </span>
                                             <span className="block">
                                                 🔥 {u.streak} days (best {u.best_streak}) · {u.xp} XP
-                                                {can.streak && (
-                                                    <button
-                                                        className="ml-2 text-pri hover:underline"
-                                                        onClick={() => {
-                                                            const n = Number(
-                                                                window.prompt(
-                                                                    `Give ${u.name} a streak of how many days?`,
-                                                                    String(Math.max(u.best_streak, 1)),
-                                                                ),
-                                                            );
-                                                            if (n > 0)
-                                                                router.post(
-                                                                    `/admin/users/${u.id}/streak`,
-                                                                    { current: n },
-                                                                    { preserveScroll: true },
-                                                                );
-                                                        }}
-                                                    >
-                                                        Restore streak
-                                                    </button>
-                                                )}
                                             </span>
                                             <span className="block">
                                                 {[u.student.district, u.student.institution]
@@ -465,68 +666,216 @@ export default function Users({
                                     )}
                                 </td>
                                 <td className="p-3">
-                                    {u.id === me.id ? (
-                                        <span className="text-xs text-mute">This is you</span>
-                                    ) : (
-                                        <div className="flex flex-wrap gap-2">
-                                            {can.password && (
-                                                <button
-                                                    className="btn-soft py-1.5"
-                                                    onClick={() => setPasswordFor(passwordFor === u.id ? null : u.id)}
-                                                >
-                                                    Temporary password
-                                                </button>
-                                            )}
-                                            {can.block && (
-                                                <button
-                                                    className={
-                                                        u.blocked_at ? 'btn-soft py-1.5' : 'btn-soft py-1.5 text-bad'
+                                    {canActOn(u) ? (
+                                        <>
+                                            <button
+                                                type="button"
+                                                className="btn-soft grid size-9 place-items-center p-0"
+                                                aria-label={`Actions for ${u.name}`}
+                                                aria-expanded={actionsFor === u.id}
+                                                aria-controls={actionsFor === u.id ? actionMenuId : undefined}
+                                                onClick={(e) => {
+                                                    if (actionsFor === u.id) {
+                                                        closeActions();
+                                                        return;
                                                     }
-                                                    onClick={() =>
-                                                        u.blocked_at
-                                                            ? router.delete(`/admin/users/${u.id}/block`, {
-                                                                  preserveScroll: true,
-                                                              })
-                                                            : router.post(
-                                                                  `/admin/users/${u.id}/block`,
-                                                                  {},
-                                                                  { preserveScroll: true },
-                                                              )
-                                                    }
-                                                >
-                                                    {u.blocked_at ? 'Unblock' : 'Block'}
-                                                </button>
-                                            )}
-                                        </div>
-                                    )}
-                                    {passwordFor === u.id && (
-                                        <Form
-                                            action={`/admin/users/${u.id}/password`}
-                                            method="post"
-                                            className="mt-2 flex flex-wrap items-start gap-2"
-                                            options={{ preserveScroll: true }}
-                                            onSuccess={() => setPasswordFor(null)}
-                                        >
-                                            {({ errors, processing }) => (
-                                                <>
-                                                    <div>
-                                                        <input
-                                                            name="password"
-                                                            autoComplete="off"
-                                                            aria-label={`Temporary password for ${u.name}`}
-                                                            placeholder="At least 10 characters"
-                                                            className="field py-1.5 font-mono"
-                                                        />
-                                                        {errors.password && (
-                                                            <p className="mt-1 text-xs text-bad">{errors.password}</p>
+                                                    const rect = e.currentTarget.getBoundingClientRect();
+                                                    const width = 256;
+                                                    setActionAnchor(e.currentTarget);
+                                                    setActionPosition({
+                                                        top: rect.bottom + 4,
+                                                        left: Math.max(
+                                                            8,
+                                                            Math.min(rect.right - width, window.innerWidth - width - 8),
+                                                        ),
+                                                    });
+                                                    setActionsFor(u.id);
+                                                }}
+                                            >
+                                                <span aria-hidden="true" className="flex flex-col gap-0.5">
+                                                    <span className="size-1 rounded-full bg-current" />
+                                                    <span className="size-1 rounded-full bg-current" />
+                                                    <span className="size-1 rounded-full bg-current" />
+                                                </span>
+                                            </button>
+                                            {actionsFor === u.id &&
+                                                createPortal(
+                                                    <div
+                                                        id={actionMenuId}
+                                                        ref={actionMenuRef}
+                                                        style={{
+                                                            position: 'fixed',
+                                                            top: actionPosition.top,
+                                                            left: actionPosition.left,
+                                                        }}
+                                                        className="card z-50 max-h-[75vh] w-64 max-w-[calc(100vw-1rem)] space-y-3 overflow-y-auto p-3"
+                                                    >
+                                                        {can.assign && (
+                                                            <section className="space-y-2">
+                                                                <p className="text-xs font-semibold uppercase tracking-wide text-mute">
+                                                                    Roles
+                                                                </p>
+                                                                {(u.roles ?? []).map((h) => (
+                                                                    <button
+                                                                        key={h.id}
+                                                                        type="button"
+                                                                        className="block w-full text-left text-sm text-bad hover:underline"
+                                                                        onClick={async () => {
+                                                                            closeActions();
+                                                                            const result = await confirmAction(
+                                                                                'Remove this role?',
+                                                                                `Take ${roleName(h.role_id)} away from ${u.name}?`,
+                                                                                'Remove role',
+                                                                            );
+                                                                            if (result.isConfirmed) {
+                                                                                router.delete(
+                                                                                    `/admin/users/${u.id}/roles/${h.role_id}`,
+                                                                                    { preserveScroll: true },
+                                                                                );
+                                                                            }
+                                                                        }}
+                                                                    >
+                                                                        Remove {roleName(h.role_id)}
+                                                                    </button>
+                                                                ))}
+                                                                <button
+                                                                    type="button"
+                                                                    className="text-sm text-pri hover:underline"
+                                                                    onClick={() => {
+                                                                        closeActions();
+                                                                        setRoleFor(u);
+                                                                    }}
+                                                                >
+                                                                    Give a role
+                                                                </button>
+                                                            </section>
                                                         )}
-                                                    </div>
-                                                    <button className="btn-pri py-1.5" disabled={processing}>
-                                                        Set
-                                                    </button>
-                                                </>
-                                            )}
-                                        </Form>
+                                                        {can.streak && u.student && (
+                                                            <button
+                                                                type="button"
+                                                                className="block text-left text-sm text-pri hover:underline"
+                                                                onClick={() => {
+                                                                    closeActions();
+                                                                    setStreakFor(u);
+                                                                }}
+                                                            >
+                                                                Restore streak
+                                                            </button>
+                                                        )}
+                                                        {can.password && u.id !== me.id && (
+                                                            <button
+                                                                type="button"
+                                                                className="block text-left text-sm"
+                                                                onClick={() => {
+                                                                    closeActions();
+                                                                    setPasswordFor(u);
+                                                                }}
+                                                            >
+                                                                Temporary password
+                                                            </button>
+                                                        )}
+                                                        {can.block && u.id !== me.id && (
+                                                            <button
+                                                                type="button"
+                                                                className="block text-left text-sm text-bad"
+                                                                onClick={async () => {
+                                                                    closeActions();
+                                                                    const result = await confirmAction(
+                                                                        u.blocked_at
+                                                                            ? 'Unblock account?'
+                                                                            : 'Block account?',
+                                                                        u.blocked_at
+                                                                            ? `Allow ${u.name} to sign in again?`
+                                                                            : `Prevent ${u.name} from signing in?`,
+                                                                        u.blocked_at
+                                                                            ? 'Unblock account'
+                                                                            : 'Block account',
+                                                                        u.blocked_at ? 'btn-pri' : 'btn-bad',
+                                                                    );
+                                                                    if (!result.isConfirmed) return;
+                                                                    if (u.blocked_at) {
+                                                                        router.delete(`/admin/users/${u.id}/block`, {
+                                                                            preserveScroll: true,
+                                                                        });
+                                                                    } else {
+                                                                        router.post(
+                                                                            `/admin/users/${u.id}/block`,
+                                                                            {},
+                                                                            { preserveScroll: true },
+                                                                        );
+                                                                    }
+                                                                }}
+                                                            >
+                                                                {u.blocked_at ? 'Unblock account' : 'Block account'}
+                                                            </button>
+                                                        )}
+                                                        {can.super && u.role !== 'student' && (
+                                                            <section className="space-y-2 border-t border-line pt-3">
+                                                                <label className="block text-sm">
+                                                                    <span className="label">2FA policy</span>
+                                                                    <select
+                                                                        className="field"
+                                                                        aria-label={`Two-factor policy for ${u.name}`}
+                                                                        value={u.two_factor_policy}
+                                                                        onChange={(e) => {
+                                                                            closeActions();
+                                                                            router.put(
+                                                                                `/admin/users/${u.id}/two-factor`,
+                                                                                { two_factor_policy: e.target.value },
+                                                                                { preserveScroll: true },
+                                                                            );
+                                                                        }}
+                                                                    >
+                                                                        <option value="inherit">
+                                                                            Use global default
+                                                                        </option>
+                                                                        <option value="required">Required</option>
+                                                                        <option value="optional">Optional</option>
+                                                                    </select>
+                                                                </label>
+                                                                {u.two_factor && u.id !== me.id && (
+                                                                    <button
+                                                                        type="button"
+                                                                        className="block text-left text-sm text-bad"
+                                                                        onClick={async () => {
+                                                                            closeActions();
+                                                                            const result = await confirmAction(
+                                                                                'Reset two-factor authentication?',
+                                                                                `${u.name} will need to set it up again if their policy requires it.`,
+                                                                                'Reset 2FA',
+                                                                            );
+                                                                            if (result.isConfirmed) {
+                                                                                router.put(
+                                                                                    `/admin/users/${u.id}/two-factor`,
+                                                                                    { reset_two_factor: true },
+                                                                                    { preserveScroll: true },
+                                                                                );
+                                                                            }
+                                                                        }}
+                                                                    >
+                                                                        Reset 2FA
+                                                                    </button>
+                                                                )}
+                                                            </section>
+                                                        )}
+                                                        {can.super && u.role === 'student' && (
+                                                            <p className="border-t border-line pt-3 text-xs text-mute">
+                                                                Two-factor policy controls are for staff accounts.
+                                                            </p>
+                                                        )}
+                                                        {!can.super && u.role !== 'student' && (
+                                                            <p className="border-t border-line pt-3 text-xs text-mute">
+                                                                Only Superadmins can change staff 2FA settings.
+                                                            </p>
+                                                        )}
+                                                    </div>,
+                                                    document.body,
+                                                )}
+                                        </>
+                                    ) : (
+                                        <span className="text-xs text-mute">
+                                            {u.id === me.id ? 'This is you' : '–'}
+                                        </span>
                                     )}
                                 </td>
                             </tr>
@@ -536,6 +885,68 @@ export default function Users({
             </div>
             <p className="mt-3 text-sm text-mute">{users.total} accounts</p>
             <Pager page={users} />
+            {roleFor && (
+                <CenteredDialog title="Give a role" subtitle={`For ${roleFor.name}`} onClose={() => setRoleFor(null)}>
+                    <GiveRole
+                        account={roleFor}
+                        roles={roles}
+                        levels={levels}
+                        subjects={subjects}
+                        districts={districts}
+                        onDone={() => setRoleFor(null)}
+                    />
+                </CenteredDialog>
+            )}
+            {passwordFor && (
+                <CenteredDialog
+                    title="Temporary password"
+                    subtitle={`For ${passwordFor.name}`}
+                    onClose={() => setPasswordFor(null)}
+                >
+                    <Form
+                        action={`/admin/users/${passwordFor.id}/password`}
+                        method="post"
+                        className="mt-4 space-y-4"
+                        options={{ preserveScroll: true }}
+                        onSuccess={() => setPasswordFor(null)}
+                    >
+                        {({ errors, processing }) => (
+                            <>
+                                <label className="block text-sm">
+                                    <span className="label">Temporary password</span>
+                                    <input
+                                        name="password"
+                                        type="password"
+                                        autoComplete="new-password"
+                                        minLength={10}
+                                        required
+                                        placeholder="At least 10 characters"
+                                        className="field font-mono"
+                                    />
+                                </label>
+                                {errors.password && <p className="text-sm text-bad">{errors.password}</p>}
+                                <div className="flex justify-end gap-2">
+                                    <button type="button" className="btn-soft" onClick={() => setPasswordFor(null)}>
+                                        Cancel
+                                    </button>
+                                    <button className="btn-pri" disabled={processing}>
+                                        Set password
+                                    </button>
+                                </div>
+                            </>
+                        )}
+                    </Form>
+                </CenteredDialog>
+            )}
+            {streakFor && (
+                <CenteredDialog
+                    title="Restore streak"
+                    subtitle={`For ${streakFor.name}`}
+                    onClose={() => setStreakFor(null)}
+                >
+                    <RestoreStreak account={streakFor} onDone={() => setStreakFor(null)} />
+                </CenteredDialog>
+            )}
         </AdminLayout>
     );
 }

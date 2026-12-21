@@ -56,11 +56,13 @@ const list = (text: string) =>
         .filter(Boolean);
 
 export default function SettingsPage({
+    canManageTwoFactorPolicy,
     aiEditable,
     settings,
     secrets,
     env,
 }: {
+    canManageTwoFactorPolicy: boolean;
     aiEditable: boolean;
     settings: Settings;
     secrets: Record<Secret, string>;
@@ -388,14 +390,23 @@ export default function SettingsPage({
                 </Section>
 
                 <Section title="Security">
-                    <Toggle
-                        label="Require two-factor sign-in for all staff"
-                        checked={data.staff_two_factor}
-                        onChange={(v) => setData('staff_two_factor', v)}
-                        error={errors.staff_two_factor}
-                    />
+                    {canManageTwoFactorPolicy ? (
+                        <Toggle
+                            label="Require two-factor sign-in by default for staff"
+                            checked={data.staff_two_factor}
+                            onChange={(v) => setData('staff_two_factor', v)}
+                            error={errors.staff_two_factor}
+                        />
+                    ) : (
+                        <p className="text-sm">
+                            Staff two-factor default: {data.staff_two_factor ? 'required' : 'optional'}. Only Super
+                            admins can change it.
+                        </p>
+                    )}
                     <p className="text-xs text-mute">
-                        Staff without it are sent to set it up before they can open the admin panel.
+                        Staff without an authenticator must set one up before opening the admin panel when their
+                        effective policy is required. Super admins can override this per person in Admin → Staff.
+                        Enrolled authenticators remain active until the user turns one off or a Super admin resets it.
                     </p>
                     <Field
                         label="Staff session length (minutes)"

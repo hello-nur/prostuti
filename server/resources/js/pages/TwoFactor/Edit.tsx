@@ -36,7 +36,7 @@ export default function Edit({
 
                 {required && !enabled && (
                     <p className="rounded-lg bg-warn-soft p-3 text-sm text-warn">
-                        Admins require two-factor sign-in for staff. Set it up to open the admin panel.
+                        Your staff two-factor policy requires it. Set it up to open the admin panel.
                     </p>
                 )}
 

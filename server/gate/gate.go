@@ -113,7 +113,7 @@ func (TwoFactor) Handle(r *web.Request, next web.Next) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if cfg.StaffTwoFactor {
+	if user.RequiresTwoFactor(cfg.StaffTwoFactor) {
 		return web.RedirectRoute("two-factor.edit")
 	}
 

@@ -187,7 +187,7 @@ func TestStaffTurnOnTwoFactorAndAreAskedForACode(t *testing.T) {
 
 func TestAdminsCanRequireTwoFactorForStaff(t *testing.T) {
 	client := tests.New(t)
-	admin := client.Create(factories.Staff(models.Admin))
+	admin := client.Create(factories.SuperAdmin)
 	teacher := client.Create(factories.Staff(models.Teacher))
 
 	client.ActingAs(&admin).From("/admin/settings").Put("/admin/settings", settingsForm(map[string]string{"staff_two_factor": "true"})).
@@ -200,6 +200,99 @@ func TestAdminsCanRequireTwoFactorForStaff(t *testing.T) {
 	}
 	client.ActingAs(&teacher).Get("/admin/questions").AssertRedirect("/two-factor")
 	client.ActingAs(&teacher).Get("/two-factor").AssertOK().AssertProp("required", true)
+}
+
+func TestSuperAdminsCanOverrideTheGlobalTwoFactorPolicyPerStaffMember(t *testing.T) {
+	client := tests.New(t)
+	superAdmin := client.Create(factories.SuperAdmin)
+	admin := client.Create(factories.Staff(models.Admin))
+	optional := client.Create(factories.Staff(models.Teacher))
+	required := client.Create(factories.Staff(models.Reviewer))
+	inherited := client.Create(factories.Staff(models.ContentManager))
+
+	cfg := settings.Defaults()
+	cfg.StaffTwoFactor = true
+	if err := settings.Save(client.Context(), cfg, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := model.Update(client.Context(), &optional, db.Values{"two_factor_policy": models.TwoFactorOptional}); err != nil {
+		t.Fatal(err)
+	}
+	if err := model.Update(client.Context(), &required, db.Values{"two_factor_policy": models.TwoFactorRequired}); err != nil {
+		t.Fatal(err)
+	}
+
+	client.ActingAs(&optional).Get("/admin").AssertOK()
+	client.ActingAs(&required).Get("/admin").AssertRedirect("/two-factor")
+	client.ActingAs(&required).Get("/two-factor").AssertOK().AssertProp("required", true)
+
+	cfg.StaffTwoFactor = false
+	if err := settings.Save(client.Context(), cfg, nil); err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&inherited).Get("/admin").AssertOK()
+	client.ActingAs(&required).Get("/admin").AssertRedirect("/two-factor")
+
+	client.ActingAs(&superAdmin).From("/admin/users").Put("/admin/users/"+id(inherited.ID)+"/two-factor", url.Values{
+		"two_factor_policy": {"unexpected"},
+	}).AssertRedirectBackWithErrors("two_factor_policy")
+
+	client.ActingAs(&superAdmin).From("/admin/users").Put("/admin/users/"+id(inherited.ID)+"/two-factor", url.Values{
+		"two_factor_policy": {models.TwoFactorRequired},
+	}).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("users", db.Values{"id": inherited.ID, "two_factor_policy": models.TwoFactorRequired})
+
+	freshInherited, err := model.Find[models.User](client.Context(), inherited.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&freshInherited).Get("/admin").AssertRedirect("/two-factor")
+	client.ActingAs(&admin).Put("/admin/users/"+id(inherited.ID)+"/two-factor", url.Values{
+		"two_factor_policy": {models.TwoFactorOptional},
+	}).AssertForbidden()
+}
+
+func TestOnlySuperAdminsCanChangeTheGlobalTwoFactorPolicy(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.Staff(models.Admin))
+
+	client.ActingAs(&admin).Put("/admin/settings", settingsForm(map[string]string{
+		"staff_two_factor": "true",
+	})).AssertForbidden()
+
+	superAdmin := client.Create(factories.SuperAdmin)
+	client.ActingAs(&superAdmin).From("/admin/settings").Put("/admin/settings", settingsForm(map[string]string{
+		"staff_two_factor": "true",
+	})).AssertRedirectBackWithErrors("staff_two_factor")
+}
+
+func TestOptionalStaffCanDisableTwoFactorOnlyAfterPassingTheChallenge(t *testing.T) {
+	client := tests.New(t)
+	staff := client.Create(factories.Staff(models.Teacher))
+	secret, _ := twofactor.NewSecret()
+	if err := model.Update(client.Context(), &staff, db.Values{
+		"two_factor_policy":         models.TwoFactorOptional,
+		"two_factor_secret":         secret,
+		"two_factor_recovery_codes": []string{"aaaa-bbbb"},
+		"two_factor_confirmed_at":   time.Now(),
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	cfg := settings.Defaults()
+	cfg.StaffTwoFactor = true
+	if err := settings.Save(client.Context(), cfg, nil); err != nil {
+		t.Fatal(err)
+	}
+
+	client.ActingAs(&staff).Get("/two-factor").AssertOK().AssertProp("required", false)
+	client.NewBrowser().ActingAs(&staff).Delete("/two-factor").AssertRedirect("/two-factor/challenge")
+
+	browser := client.NewBrowser().ActingAs(&staff)
+	browser.Post("/two-factor/challenge", url.Values{"code": {totp(t, secret)}}).
+		AssertRedirect("/admin")
+	browser.Delete("/two-factor").AssertRedirect("/two-factor")
+	client.AssertDatabaseHas("users", db.Values{"id": staff.ID, "two_factor_confirmed_at": nil})
 }
 
 func TestAdminsResetAUsersTwoFactor(t *testing.T) {
@@ -218,6 +311,40 @@ func TestAdminsResetAUsersTwoFactor(t *testing.T) {
 	client.AssertDatabaseHas("users", db.Values{"id": teacher.ID, "role": "content_manager", "two_factor_confirmed_at": nil})
 	client.AssertDatabaseHas("audit_logs", db.Values{"action": "user.updated", "subject_id": teacher.ID})
 	client.ActingAs(&admin).Get("/admin/audit").AssertOK().AssertProp("logs.total", 1)
+}
+
+func TestSuperAdminsManageTwoFactorFromUsersActions(t *testing.T) {
+	client := tests.New(t)
+	superAdmin := client.Create(factories.SuperAdmin)
+	admin := client.Create(factories.Staff(models.Admin))
+	staff := client.Create(factories.Staff(models.Teacher))
+	secret, _ := twofactor.NewSecret()
+	if err := model.Update(client.Context(), &staff, db.Values{
+		"two_factor_secret":         secret,
+		"two_factor_recovery_codes": []string{"aaaa-bbbb"},
+		"two_factor_confirmed_at":   time.Now(),
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	client.ActingAs(&superAdmin).Get("/admin/users?search="+url.QueryEscape(*staff.Email)).
+		AssertOK().
+		AssertProp("can.super", true).
+		AssertProp("users.data.0.two_factor_policy", models.TwoFactorInherit)
+
+	client.ActingAs(&superAdmin).From("/admin/users").Put("/admin/users/"+id(staff.ID)+"/two-factor", url.Values{
+		"two_factor_policy": {models.TwoFactorOptional},
+	}).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("users", db.Values{"id": staff.ID, "two_factor_policy": models.TwoFactorOptional})
+
+	client.ActingAs(&superAdmin).From("/admin/users").Put("/admin/users/"+id(staff.ID)+"/two-factor", url.Values{
+		"reset_two_factor": {"true"},
+	}).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("users", db.Values{"id": staff.ID, "two_factor_confirmed_at": nil})
+
+	client.ActingAs(&admin).Put("/admin/users/"+id(staff.ID)+"/two-factor", url.Values{
+		"two_factor_policy": {models.TwoFactorRequired},
+	}).AssertForbidden()
 }
 
 // settingsForm is the settings page as saved with the defaults, with some fields changed.

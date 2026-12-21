@@ -222,6 +222,7 @@ func Admin(route *routing.Router) {
 	people.Post("/users/{user}/block", userblocks.Store).Name("users.block.store")
 	people.Delete("/users/{user}/block", userblocks.Destroy).Name("users.block.destroy")
 	people.Post("/users/{user}/password", userpasswords.Store).Name("users.password.store")
+	people.Put("/users/{user}/two-factor", adminusers.UpdateTwoFactor).Name("users.two-factor.update")
 
 	students := route.Middleware(gate.Can(permissions.StudentsView))
 	students.Get("/students", adminstudents.Index).Name("students.index")

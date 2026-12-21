@@ -239,8 +239,8 @@ func RevokeRole(r *web.Request, user *models.User, role *models.Role) error {
 }
 
 // ChangeAccount is the older Staff and Students pages' single form: it gives the user exactly one role everywhere (when role is
-// not nil), blocks or unblocks them, and can turn off their two-factor. It is audited once, with the roles before and after.
-func ChangeAccount(r *web.Request, user *models.User, role *models.Role, blocked, resetTwoFactor bool) error {
+// not nil), blocks or unblocks them, resets two-factor, or changes the staff two-factor policy. It is audited once.
+func ChangeAccount(r *web.Request, user *models.User, role *models.Role, blocked, resetTwoFactor bool, twoFactorPolicy *string) error {
 	if err := MayManage(r, user); err != nil {
 		return err
 	}
@@ -258,6 +258,10 @@ func ChangeAccount(r *web.Request, user *models.User, role *models.Role, blocked
 
 	extra := map[string]any{"blocked": blocked, "role": map[string]any{"from": user.Role}}
 	values := db.Values{"blocked_at": nil}
+	if twoFactorPolicy != nil && *twoFactorPolicy != user.TwoFactorPolicy {
+		values["two_factor_policy"] = *twoFactorPolicy
+		extra["two_factor_policy"] = map[string]any{"from": user.TwoFactorPolicy, "to": *twoFactorPolicy}
+	}
 	if blocked {
 		values["blocked_at"] = date.Now(r)
 		if user.BlockedAt != nil {
@@ -280,7 +284,14 @@ func ChangeAccount(r *web.Request, user *models.User, role *models.Role, blocked
 				return err
 			}
 		}
-		return model.Update(ctx, user, values)
+		if err := model.Update(ctx, user, values); err != nil {
+			return err
+		}
+		if twoFactorPolicy != nil {
+			user.TwoFactorPolicy = *twoFactorPolicy
+		}
+
+		return nil
 	})
 }
 

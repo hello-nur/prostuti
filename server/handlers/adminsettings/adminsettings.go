@@ -26,8 +26,9 @@ func Edit(r *web.Request) *web.Response {
 	env := services.From(r)
 
 	return inertia.Render("Admin/Settings", inertia.Props{
-		"aiEditable": models.CurrentUser(r).Can(r, permissions.AISettings, models.Anywhere),
-		"settings":   public(cfg),
+		"aiEditable":               models.CurrentUser(r).Can(r, permissions.AISettings, models.Anywhere),
+		"canManageTwoFactorPolicy": models.CurrentUser(r).IsSuperAdmin(r),
+		"settings":                 public(cfg),
 		"secrets": map[string]string{
 			"sms_api_key": hint(cfg.SMSAPIKey),
 			"groq_key":    hint(cfg.GroqKey),
@@ -100,6 +101,9 @@ func Update(r *web.Request) *web.Response {
 	next := keepSecrets(form.Settings, old, form.Clear)
 	if !user.Can(r, permissions.AISettings, models.Anywhere) {
 		next = keepAI(next, old)
+	}
+	if next.StaffTwoFactor != old.StaffTwoFactor && !user.IsSuperAdmin(r) {
+		return web.Abort(403)
 	}
 	// The study rules have their own page; this form never sends them.
 	next.Study = old.Study

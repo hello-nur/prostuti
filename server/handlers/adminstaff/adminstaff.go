@@ -167,7 +167,7 @@ func (f *Change) Rules() validation.Rules {
 	return validation.For(f, rule.Field(&f.Role, rule.Required, rule.In(models.RoleNames()...)))
 }
 
-// Update changes a staff member's role (back to student too), blocks them, or turns off their two-factor when they lost their phone.
+// Update changes a staff member's role (back to student too), blocks them, or updates their two-factor policy.
 // Picking a role here gives the user only that role, everywhere; the Users screen gives several roles with scopes.
 func Update(r *web.Request) *web.Response {
 	user, err := model.Query[models.User]().WhereNe("role", models.StudentRole).FromRoute(r, "user")
@@ -197,7 +197,7 @@ func ChangeAccount(r *web.Request, user *models.User, form Change) *web.Response
 		}
 		role = &found
 	}
-	if err := actions.ChangeAccount(r, user, role, form.Blocked, form.ResetTwoFactor); err != nil {
+	if err := actions.ChangeAccount(r, user, role, form.Blocked, form.ResetTwoFactor, nil); err != nil {
 		return actions.Refused("role", err)
 	}
 
