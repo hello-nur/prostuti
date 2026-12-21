@@ -435,11 +435,14 @@ ACT.obStep = d => {
   obCapture();
   const cur = stack[stack.length - 1]; const st = (cur.p.step || 0) + Number(d.d);
   if (st > 3) {
-    const first = !S.profile;
+    const first = !S.profile, locked = !(S.admin && S.admin.real) && accountTrack();
+    // A signed-in student's group changes only once an admin approves it, so the account's group stays in force.
+    const held = locked && trackSlug(draft) !== locked && (trackProfile(locked) || (S.profile && { exam: S.profile.exam, group: S.profile.group, target: S.profile.target }));
+    if (held) Object.assign(draft, held);
     S.profile = draft; draft = null;
     if (!first) S.settings.examDate = "";
     save(); stack = [{ v: "home", p: {} }]; render();
-    toast(L("All set! Good luck 🎯", "সব প্রস্তুত! শুভকামনা 🎯"));
+    toast(held ? L("Changing your study group needs admin approval. Request it with a reason from your profile on the Prostuti website.", "পড়ার গ্রুপ বদলাতে অ্যাডমিনের অনুমোদন লাগে। প্রস্তুতি ওয়েবসাইটে প্রোফাইল থেকে কারণসহ অনুরোধ করো।") : L("All set! Good luck 🎯", "সব প্রস্তুত! শুভকামনা 🎯"));
     syncAll(false); // new subjects' packs, and the group on the student's account
 
     return;
@@ -1981,13 +1984,29 @@ async function syncMe() {
   S.acct.user = r.data.user; S.acct.unread = r.data.unread_notices || 0; S.acct.inbox = r.data.unread_inbox || 0;
   S.acct.experiments = r.data.experiments || []; // A/B switches this student sees
   pushSetup();
-  const want = trackSlug(), has = r.data.user && r.data.user.student && r.data.user.student.track;
-  if (want && (r.data.needs_profile || has !== want)) {
+  if (S.admin && S.admin.real) return false; // the owner is previewing another group on this phone
+  const want = trackSlug(), has = accountTrack();
+  const change = r.data.study_change_request;
+  let moved = false;
+  if (want && r.data.needs_profile) {
     const u = await api("PUT", "/me", { name: P().name || r.data.user.name || "Student", track: want });
     if (u.status === 200 && u.data) { S.acct.user = u.data.user; S.acct.trackErr = ""; }
     else if (u.status === 422) S.acct.trackErr = apiErr(u, "track");
+    return false;
   }
+  // The account's group is the one in force: one picked on this phone, or still awaiting approval, does not count.
+  const held = has && has !== want && trackProfile(has);
+  if (held) { S.profile = Object.assign({}, S.profile, held); S.settings.examDate = ""; mockCfg = null; moved = true; }
+  const approved = moved && change && change.status === "approved" && change.to_track === has;
+  if (change && change.status === "pending") {
+    S.acct.trackErr = L("Your study change is waiting for admin approval. Your current subjects stay active until then.", "তোমার পড়ার গ্রুপ পরিবর্তনের অনুরোধ অনুমোদনের অপেক্ষায়। অনুমোদন না হওয়া পর্যন্ত বর্তমান বিষয়গুলো চালু থাকবে।");
+  } else if (has && has !== want && !approved) {
+    S.acct.trackErr = L("Your study group is managed on the Prostuti website. Open your profile there to request a change with a reason.", "তোমার পড়ার গ্রুপ প্রস্তুতি ওয়েবসাইট থেকে পরিচালিত হয়। কারণসহ পরিবর্তনের অনুরোধ করতে ওয়েবসাইটে প্রোফাইল খোলো।");
+  } else S.acct.trackErr = "";
+  return moved;
 }
+const accountTrack = () => (S.acct && S.acct.user && S.acct.user.student && S.acct.user.student.track) || "";
+const trackProfile = slug => { const x = SECTORS().find(s => trackSlug(s) === slug); return x ? { exam: x.exam, group: x.group, target: x.target } : null; };
 const devRef = () => "app-" + (S.acct && S.acct.user ? S.acct.user.id : 0) + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 async function syncAccount() {
   const ob = S.outbox;
@@ -2017,12 +2036,13 @@ async function syncAll(manual) {
   if (syncing || !serverUrl() || !S.profile) return;
   syncing = true;
   const before = packCount() + "/" + S.bm.length + "/" + ((S.acct && S.acct.unread) || 0) + "/" + JSON.stringify(S.srv || null) + Object.keys(S.dose || {}).length;
-  let ok = true;
+  let ok = true, moved = false;
   try {
     const packs = await syncPacks(manual);
     if (packs.failed) ok = false;
     await syncTemplates(manual);
-    if (S.acct) { await syncMe(); if (S.acct && !(await syncAccount())) ok = false; if (S.acct) { try { await syncDose(); await syncMastery(); await syncRoutine(); } catch (e) { ok = false; } } }
+    if (S.acct && await syncMe()) { moved = true; if ((await syncPacks(manual)).failed) ok = false; await syncTemplates(manual); }
+    if (S.acct) { if (!(await syncAccount())) ok = false; if (S.acct) { try { await syncDose(); await syncMastery(); await syncRoutine(); } catch (e) { ok = false; } } }
     await sendErrors().catch(() => {});
     if (ok) S.lastSync = Date.now();
     save();
@@ -2030,7 +2050,7 @@ async function syncAll(manual) {
   if (manual) toast(ok ? L("Synced ✓", "সিঙ্ক হয়েছে ✓") : L("Could not reach Prostuti. Your work is safe and will sync later.", "প্রস্তুতি সার্ভারে পৌঁছানো যায়নি। তোমার কাজ নিরাপদ, পরে সিঙ্ক হবে।"));
   const after = packCount() + "/" + S.bm.length + "/" + ((S.acct && S.acct.unread) || 0) + "/" + JSON.stringify(S.srv || null) + Object.keys(S.dose || {}).length;
   const cur = stack[stack.length - 1];
-  if ((manual || before !== after) && !modalOpen && cur && ["home", "settings", "account", "subjects", "subject"].indexOf(cur.v) >= 0) render();
+  if ((manual || moved || before !== after) && !modalOpen && cur && ["home", "settings", "account", "subjects", "subject"].indexOf(cur.v) >= 0) render();
 }
 const agoText = t => {
   if (!t) return L("never", "কখনো না");
@@ -2059,7 +2079,7 @@ VIEWS.account = function (p) {
   }
   const u = S.acct.user || {}, ob = S.outbox, waiting = ob.ans.length + (ob.sending ? ob.sending.answers.length : 0);
   const html = '<div class="card"><div class="row"><div class="grow"><b>' + esc(u.name || P().name || "") + '</b><div class="small mute">' + esc(u.phone || u.email || "") + '</div></div><span class="pill">' + L("Signed in", "সাইন ইন") + "</span></div>" +
-    (S.acct.trackErr ? '<p class="small" style="color:var(--amber);margin:8px 0 0">' + esc(S.acct.trackErr) + "</p>" : "") + "</div>" +
+    (S.acct.trackErr ? '<p class="small" style="color:var(--amber);margin:8px 0 0">' + esc(S.acct.trackErr) + '</p><button class="linkbtn" style="margin-top:8px" data-a="acWeb" data-p="/profile">' + L("Manage profile on the website", "ওয়েবসাইটে প্রোফাইল পরিচালনা") + "</button>" : "") + "</div>" +
     '<div class="card"><h2>' + L("Sync", "সিঙ্ক") + '</h2><p class="small mute" style="margin:0 0 10px">' + L("Last synced: ", "শেষ সিঙ্ক: ") + esc(agoText(S.lastSync)) + " · " + N(packCount()) + " " + L("questions from Prostuti", "প্রশ্ন প্রস্তুতি থেকে") + (waiting ? " · " + N(waiting) + " " + L("answers waiting to upload", "উত্তর আপলোডের অপেক্ষায়") : "") + '</p><button class="btn block" data-a="acSync">' + L("Sync now", "এখনই সিঙ্ক করো") + "</button></div>" +
     '<div class="list card" style="padding:0">' +
     '<button class="li" data-a="go" data-v="exams"><span class="t"><b>🏆 ' + L("Live exams", "লাইভ পরীক্ষা") + "</b><span>" + L("Sit national exams and see your rank", "জাতীয় পরীক্ষা দাও ও তোমার র‍্যাঙ্ক দেখো") + "</span></span>›</button>" +

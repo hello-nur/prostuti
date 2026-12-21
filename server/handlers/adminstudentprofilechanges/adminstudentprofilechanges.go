@@ -1,0 +1,163 @@
+package adminstudentprofilechanges
+
+import (
+	"context"
+	"errors"
+	"strings"
+
+	"go.laravel.com/date"
+	"go.laravel.com/db"
+	"go.laravel.com/inertia"
+	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+
+	"app/actions"
+	"app/models"
+	"app/permissions"
+)
+
+var (
+	errAlreadyReviewed = errors.New("study change request has already been reviewed")
+	errProfileChanged  = errors.New("student profile no longer matches the request")
+)
+
+func Index(r *web.Request) *web.Response {
+	requests, err := model.Query[models.StudentProfileChange]().
+		With("user").
+		WhereEq("status", models.StudentProfileChangePending).
+		OrderBy("created_at").
+		OrderBy("id").
+		Paginate(r, r.Page(30))
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	levels, err := model.Query[models.Level]().
+		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] { return q.OrderBy("sort") }).
+		OrderBy("sort").
+		Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Admin/StudentProfileChanges", inertia.Props{
+		"requests": requests,
+		"levels":   levels,
+	})
+}
+
+type Decision struct {
+	Status     string  `json:"status"`
+	ReviewNote *string `json:"review_note"`
+}
+
+func (f *Decision) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Status, rule.Required, rule.In(models.StudentProfileChangeApproved, models.StudentProfileChangeRejected)),
+		rule.Field(&f.ReviewNote, rule.Max(1000)),
+	)
+}
+
+func Update(r *web.Request) *web.Response {
+	change, err := model.FromRoute[models.StudentProfileChange](r, "change")
+	if err != nil {
+		return web.Fail(err)
+	}
+	user, err := model.Find[models.User](r, change.UserID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := actions.MayActOn(r, &user, permissions.StudentsEdit); err != nil {
+		return web.Fail(err)
+	}
+
+	form, err := r.Validate[Decision]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	note := ""
+	if form.ReviewNote != nil {
+		note = strings.TrimSpace(*form.ReviewNote)
+	}
+	if form.Status == models.StudentProfileChangeRejected && note == "" {
+		return web.Invalid("review_note", "Add a note explaining why this request was rejected.")
+	}
+
+	reviewer := models.CurrentUser(r)
+	reviewNote := (*string)(nil)
+	if note != "" {
+		reviewNote = &note
+	}
+	err = db.Transaction(r, func(ctx context.Context) error {
+		current, err := model.Query[models.StudentProfileChange]().
+			WhereEq("id", change.ID).
+			LockForUpdate().
+			First(ctx)
+		if err != nil {
+			return err
+		}
+		if current.Status != models.StudentProfileChangePending {
+			return errAlreadyReviewed
+		}
+
+		if form.Status == models.StudentProfileChangeApproved {
+			student, err := model.Query[models.Student]().
+				WhereEq("user_id", current.UserID).
+				LockForUpdate().
+				First(ctx)
+			if err != nil {
+				return err
+			}
+			if student.Track == nil || *student.Track != current.FromTrack || !sameClassNo(student.ClassNo, current.FromClassNo) {
+				return errProfileChanged
+			}
+			track, err := model.Query[models.Track]().
+				With("level").
+				WhereEq("slug", current.ToTrack).
+				First(ctx)
+			if err != nil {
+				return err
+			}
+			level, slug := track.Level.Slug, track.Slug
+			student.Level, student.Track, student.ClassNo = &level, &slug, current.ToClassNo
+			if err := model.Save(ctx, &student); err != nil {
+				return err
+			}
+		}
+
+		current.Status = form.Status
+		current.ReviewedBy = &reviewer.ID
+		current.ReviewNote = reviewNote
+		reviewedAt := date.Now(ctx)
+		current.ReviewedAt = &reviewedAt
+		if err := model.Save(ctx, &current); err != nil {
+			return err
+		}
+
+		return actions.AuditIn(ctx, r, "student.profile_change_"+form.Status, "student_profile_change", current.ID, map[string]any{
+			"user_id": current.UserID, "from_track": current.FromTrack, "from_class_no": current.FromClassNo,
+			"to_track": current.ToTrack, "to_class_no": current.ToClassNo, "review_note": reviewNote,
+		})
+	})
+	switch {
+	case errors.Is(err, errAlreadyReviewed):
+		return web.Invalid("status", "This study change request has already been reviewed.")
+	case errors.Is(err, errProfileChanged):
+		return web.Invalid("status", "The student's current study details changed. Ask them to submit a new request.")
+	case err != nil:
+		return web.Fail(err)
+	}
+
+	inertia.Flash(r, "toast", "Study change request "+form.Status+".")
+	return web.RedirectRoute("admin.student-profile-changes.index")
+}
+
+func sameClassNo(a, b *int) bool {
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+
+	return *a == *b
+}

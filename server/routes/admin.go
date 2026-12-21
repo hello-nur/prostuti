@@ -41,6 +41,7 @@ import (
 	"app/handlers/adminsettings"
 	"app/handlers/adminsponsors"
 	"app/handlers/adminstaff"
+	"app/handlers/adminstudentprofilechanges"
 	"app/handlers/adminstudents"
 	"app/handlers/adminstudygroups"
 	"app/handlers/adminstudysettings"
@@ -228,6 +229,10 @@ func Admin(route *routing.Router) {
 	students.Get("/students", adminstudents.Index).Name("students.index")
 	students.Put("/students/{user}", adminstudents.Update).Name("students.update")
 	students.Post("/users/{user}/streak", userstreaks.Store).Name("users.streak.store")
+
+	studyChanges := route.Middleware(gate.Can(permissions.StudentsEdit))
+	studyChanges.Get("/student-profile-changes", adminstudentprofilechanges.Index).Name("student-profile-changes.index")
+	studyChanges.Put("/student-profile-changes/{change}", adminstudentprofilechanges.Update).Name("student-profile-changes.update")
 
 	community := route.Middleware(gate.Can(permissions.StudentsEdit))
 	community.Get("/study-groups", adminstudygroups.Index).Name("study-groups.index")

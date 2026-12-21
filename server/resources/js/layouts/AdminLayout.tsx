@@ -114,6 +114,12 @@ export default function AdminLayout({ title, children }: { title: string; childr
                     icon: 'user',
                     show: has('students.view') || has('staff.manage'),
                 },
+                {
+                    href: '/admin/student-profile-changes',
+                    label: 'Study change requests',
+                    icon: 'book',
+                    show: has('students.edit'),
+                },
                 { href: '/admin/teachers', label: 'Teachers', icon: 'user', show: has('teachers.approve') },
                 {
                     href: '/admin/classes',

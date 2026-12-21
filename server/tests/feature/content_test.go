@@ -23,6 +23,7 @@ import (
 func TestContentManagersBuildANewLevel(t *testing.T) {
 	client := tests.New(t)
 	manager := client.Create(factories.Staff(models.ContentManager))
+	admin := client.Create(factories.Staff(models.Admin))
 	reviewer := client.Create(factories.Staff(models.Reviewer))
 
 	client.ActingAs(&reviewer).Get("/admin/syllabus").AssertForbidden()
@@ -61,7 +62,16 @@ func TestContentManagersBuildANewLevel(t *testing.T) {
 	client.ActingAs(&manager).Get("/admin/syllabus").AssertOK().AssertInertia("Admin/Syllabus")
 
 	student := client.Create(factories.Student)
-	client.ActingAs(&student).From("/profile").Put("/profile", url.Values{"name": {"Candidate"}, "track": {"bcs-preli"}}).AssertRedirect("/dashboard")
+	client.ActingAs(&student).From("/profile").Put("/profile", url.Values{
+		"name": {"Candidate"}, "track": {"bcs-preli"}, "reason": {"I am preparing for the BCS exam."},
+	}).AssertRedirect("/profile")
+	change, err := model.Query[models.StudentProfileChange]().WhereEq("user_id", student.ID).First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&admin).Put(fmt.Sprintf("/admin/student-profile-changes/%d", change.ID), url.Values{
+		"status": {"approved"},
+	}).AssertRedirect("/admin/student-profile-changes")
 	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "level": "bcs", "track": "bcs-preli"})
 }
 
@@ -242,6 +252,7 @@ func TestASchoolClassClosesWhileNoneOfItsQuestionsArePublished(t *testing.T) {
 	client := tests.New(t)
 	ctx := client.Context()
 	student := client.Create(factories.Student)
+	admin := client.Create(factories.Staff(models.Admin))
 	as := client.ActingAs(&student).From("/profile")
 
 	var classSix []int64
@@ -279,7 +290,17 @@ func TestASchoolClassClosesWhileNoneOfItsQuestionsArePublished(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	as.Put("/profile", url.Values{"name": {"Rafi"}, "track": {"class-6"}}).AssertRedirect("/dashboard")
+	as.Put("/profile", url.Values{
+		"name": {"Rafi"}, "track": {"class-6"}, "reason": {"I have moved to a school that follows the Class 6 curriculum."},
+	}).AssertRedirect("/profile")
+	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "track": "ssc-science"})
+	change, err := model.Query[models.StudentProfileChange]().WhereEq("user_id", student.ID).First(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&admin).Put(fmt.Sprintf("/admin/student-profile-changes/%d", change.ID), url.Values{
+		"status": {"approved"},
+	}).AssertRedirect("/admin/student-profile-changes")
 	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "level": "junior", "track": "class-6"})
 }
 

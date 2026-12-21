@@ -16,5 +16,5 @@ func TestStaffCanSeeProfileWithLevels(t *testing.T) {
 		AssertOK().
 		AssertInertia("Profile/Edit").
 		AssertProp("levels.0.slug", "ssc").
-		AssertProp("openTracks.0", "class-8")
+		AssertProp("openTracks.0", "ssc-science")
 }

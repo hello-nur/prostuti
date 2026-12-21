@@ -89,6 +89,7 @@ func OpenTracks(ctx context.Context) ([]string, error) {
 	return db.Table("tracks").WhereEq("active", true).
 		WhereRaw(`exists (select 1 from subject_track st join questions q on q.subject_id = st.subject_id
 			where st.track_id = tracks.id and q.status = ?)`, models.Published).
+		OrderBy("sort").OrderBy("id").
 		Pluck[string](ctx, "slug")
 }
 

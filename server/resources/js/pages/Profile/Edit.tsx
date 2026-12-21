@@ -29,6 +29,16 @@ interface Profile {
     guardian_phone: string | null;
 }
 
+interface StudyChange {
+    from_track: string;
+    from_class_no: number | null;
+    to_track: string;
+    to_class_no: number | null;
+    reason: string;
+    status: 'pending' | 'approved' | 'rejected';
+    review_note?: string | null;
+}
+
 const focusRing = 'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-pri/40';
 
 export default function Edit({
@@ -41,6 +51,7 @@ export default function Edit({
     account,
     badges,
     school,
+    studyChange,
 }: {
     levels: Level[];
     openTracks: string[];
@@ -51,6 +62,7 @@ export default function Edit({
     account: Account;
     badges: EarnedBadge[];
     school: SchoolChoice | null;
+    studyChange: StudyChange | null;
 }) {
     const user = usePage<SharedProps>().props.auth.user!;
     const form = useForm({
@@ -61,6 +73,7 @@ export default function Edit({
         institution: profile.institution ?? '',
         district: profile.district ?? '',
         guardian_phone: profile.guardian_phone ?? '',
+        reason: '',
     });
     form.transform((data) => ({
         ...data,
@@ -75,9 +88,23 @@ export default function Edit({
     const isOpen = (l: Level) => l.tracks?.some((t) => openTracks.includes(t.slug)) ?? false;
     const [tab, setTab] = useState(() => (levelOf(user.track) ?? levels.find(isOpen) ?? levels[0])?.slug);
     const shown = levels.find((l) => l.slug === tab);
+    const trackOf = (slug: string) => levels.flatMap((l) => l.tracks ?? []).find((t) => t.slug === slug);
+    const trackName = (slug: string) => trackOf(slug)?.name_en ?? slug;
     const chosenLevel = levelOf(form.data.track);
-    const chosen = chosenLevel?.tracks?.find((t) => t.slug === form.data.track);
     const first = !user.track;
+    const pending = studyChange?.status === 'pending';
+    const savedClass = profile.class_no ? String(profile.class_no) : '';
+    // Filling in a blank class is saved straight away; any other class or group change waits for an admin.
+    const studyChanged =
+        !first && (form.data.track !== user.track || (savedClass !== '' && form.data.class_no !== savedClass));
+    // The card shows the group the student studies now, never one an admin has not approved yet.
+    const activeSlug = studyChanged ? user.track : form.data.track;
+    const activeLevel = levelOf(activeSlug);
+    const active = trackOf(activeSlug);
+    const activeClass = studyChanged ? savedClass : form.data.class_no;
+    const requested = studyChanged
+        ? `${trackName(form.data.track)}${form.data.class_no ? ` · Class ${form.data.class_no}` : ''}`
+        : '';
 
     return (
         <AppLayout title="Your profile">
@@ -85,7 +112,21 @@ export default function Edit({
                 className="mx-auto max-w-5xl"
                 onSubmit={(e) => {
                     e.preventDefault();
-                    form.put('/profile');
+                    const submitted = form.data;
+                    form.put('/profile', {
+                        onSuccess: (page) => {
+                            if (page.component !== 'Profile/Edit') return;
+                            // Back to what the server saved, so a requested group is not left selected as if it were active.
+                            const props = page.props as unknown as SharedProps & { profile: Profile };
+                            const saved = {
+                                track: props.auth.user?.track ?? '',
+                                class_no: props.profile.class_no ? String(props.profile.class_no) : '',
+                                reason: '',
+                            };
+                            form.setData((data) => ({ ...data, ...saved }));
+                            form.setDefaults({ ...submitted, ...saved });
+                        },
+                    });
                 }}
             >
                 {!first && (
@@ -120,10 +161,47 @@ export default function Edit({
                     </h1>
                     <p className="mt-1.5 text-mute">
                         {first
-                            ? 'Pick what you are preparing for, and we will set up your subjects. You can change it any time.'
-                            : 'Choose what you are preparing for. You can change it any time.'}
+                            ? 'Pick what you are preparing for, and we will set up your subjects.'
+                            : 'Changes to your class or study group need admin approval. Other profile details can be updated anytime.'}
                     </p>
                 </header>
+
+                {studyChange && (
+                    <section
+                        className={`card mb-6 border-l-4 p-4 ${
+                            pending
+                                ? 'border-l-warn'
+                                : studyChange.status === 'approved'
+                                  ? 'border-l-ok'
+                                  : 'border-l-bad'
+                        }`}
+                        aria-labelledby="study-change-status"
+                    >
+                        <h2 id="study-change-status" className="font-semibold">
+                            Study change request ·{' '}
+                            {studyChange.status === 'pending'
+                                ? 'Awaiting admin approval'
+                                : studyChange.status === 'approved'
+                                  ? 'Approved'
+                                  : 'Rejected'}
+                        </h2>
+                        <p className="mt-1 text-sm text-mute">
+                            {trackName(studyChange.from_track)}
+                            {studyChange.from_class_no ? ` · Class ${studyChange.from_class_no}` : ''} →{' '}
+                            {trackName(studyChange.to_track)}
+                            {studyChange.to_class_no ? ` · Class ${studyChange.to_class_no}` : ''}
+                        </p>
+                        <p className="mt-2 text-sm">{studyChange.reason}</p>
+                        {studyChange.review_note && (
+                            <p className="mt-2 text-sm text-mute">Admin note: {studyChange.review_note}</p>
+                        )}
+                        {pending && (
+                            <p className="mt-2 text-sm text-warn">
+                                Your current class and subjects stay active until the request is approved.
+                            </p>
+                        )}
+                    </section>
+                )}
 
                 <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_330px] lg:items-start">
                     <div className="min-w-0 space-y-6">
@@ -149,6 +227,7 @@ export default function Edit({
                                                 role="tab"
                                                 aria-selected={on}
                                                 onClick={() => setTab(l.slug)}
+                                                disabled={pending}
                                                 className={`relative flex shrink-0 items-center gap-2 rounded-t-xl px-3.5 pt-2 pb-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-pri/40 ${
                                                     on ? 'text-pri' : 'text-mute hover:text-ink'
                                                 }`}
@@ -193,6 +272,7 @@ export default function Edit({
                                             subjects={subjects[t.slug] ?? []}
                                             open={openTracks.includes(t.slug)}
                                             checked={form.data.track === t.slug}
+                                            disabled={pending}
                                             onPick={() => form.setData('track', t.slug)}
                                         />
                                     ))}
@@ -222,6 +302,7 @@ export default function Edit({
                                     <select
                                         id="class_no"
                                         className="field"
+                                        disabled={pending}
                                         value={form.data.class_no}
                                         onChange={(e) => form.setData('class_no', e.target.value)}
                                     >
@@ -233,6 +314,24 @@ export default function Edit({
                                         ))}
                                     </select>
                                 </Field>
+                                {studyChanged && !pending && (
+                                    <Field
+                                        id="reason"
+                                        label="Why do you need this change?"
+                                        error={form.errors.reason}
+                                        wide
+                                    >
+                                        <textarea
+                                            id="reason"
+                                            className="field min-h-24"
+                                            maxLength={1000}
+                                            required
+                                            value={form.data.reason}
+                                            onChange={(e) => form.setData('reason', e.target.value)}
+                                            placeholder="Tell the admin why your class or study group should change."
+                                        />
+                                    </Field>
+                                )}
                                 <Field id="target_exam" label="Target exam" optional error={form.errors.target_exam}>
                                     <input
                                         id="target_exam"
@@ -293,11 +392,12 @@ export default function Edit({
                     <aside className="space-y-4 lg:sticky lg:top-20">
                         <StudyCard
                             name={form.data.name}
-                            level={chosenLevel}
-                            track={chosen}
-                            subjects={chosen ? (subjects[chosen.slug] ?? []) : []}
+                            level={activeLevel}
+                            track={active}
+                            subjects={active ? (subjects[active.slug] ?? []) : []}
+                            requested={requested}
                             details={[
-                                form.data.class_no ? `Class ${form.data.class_no}` : '',
+                                activeClass ? `Class ${activeClass}` : '',
                                 form.data.target_exam,
                                 form.data.institution,
                                 form.data.district,
@@ -307,7 +407,7 @@ export default function Edit({
                                 className="btn-pri w-full py-3 text-base"
                                 disabled={form.processing || !form.data.track}
                             >
-                                {first ? 'Save and start' : 'Save changes'}
+                                {first ? 'Save and start' : studyChanged ? 'Request study change' : 'Save changes'}
                             </button>
                             <p className="mt-2 text-center text-xs text-mute" aria-live="polite">
                                 {form.processing
@@ -483,12 +583,14 @@ function TrackOption({
     subjects,
     open,
     checked,
+    disabled,
     onPick,
 }: {
     track: Track;
     subjects: TrackSubject[];
     open: boolean;
     checked: boolean;
+    disabled: boolean;
     onPick: () => void;
 }) {
     const preview = subjects.slice(0, 3);
@@ -507,10 +609,10 @@ function TrackOption({
                 type="radio"
                 name="track"
                 value={track.slug}
-                disabled={!open}
+                disabled={!open || disabled}
                 checked={checked}
                 onChange={onPick}
-                className={`absolute inset-0 size-full appearance-none rounded-2xl opacity-0 ${open ? 'cursor-pointer' : 'cursor-not-allowed'}`}
+                className={`absolute inset-0 size-full appearance-none rounded-2xl opacity-0 ${open && !disabled ? 'cursor-pointer' : 'cursor-not-allowed'}`}
             />
             <Bubble filled={checked} />
             <span className={`min-w-0 flex-1 ${open ? '' : 'opacity-60'}`}>
@@ -539,6 +641,7 @@ function StudyCard({
     level,
     track,
     subjects,
+    requested,
     details,
     children,
 }: {
@@ -546,6 +649,7 @@ function StudyCard({
     level?: Level;
     track?: Track;
     subjects: TrackSubject[];
+    requested: string;
     details: string[];
     children: ReactNode;
 }) {
@@ -580,6 +684,11 @@ function StudyCard({
                     <p className="mt-0.5 text-sm text-mute">No group picked yet</p>
                 )}
                 {details.length > 0 && <p className="mt-2 text-sm text-mute">{details.join(' · ')}</p>}
+                {requested && (
+                    <p className="mt-2 rounded-lg bg-warn-soft px-2.5 py-1.5 text-sm text-warn">
+                        Requested: {requested}. Your subjects change only after an admin approves it.
+                    </p>
+                )}
 
                 {subjects.length > 0 && (
                     <div className="mt-4 border-t border-line pt-4">

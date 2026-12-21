@@ -33,6 +33,10 @@ func Me(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	studyChange, err := profile.LatestStudyChange(r, user.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
 	inbox, err := actions.UnreadInbox(r, user.ID)
 	if err != nil {
 		return web.Fail(err)
@@ -43,6 +47,7 @@ func Me(r *web.Request) *web.Response {
 	}
 	resp["user"], resp["needs_profile"], resp["unread_notices"], resp["unread_inbox"] = user, !user.HasProfile(), unread, inbox
 	resp["experiments"] = experiments
+	resp["study_change_request"] = studyChange
 
 	return web.JSON(resp)
 }
@@ -54,11 +59,19 @@ func UpdateMe(r *web.Request) *web.Response {
 	}
 
 	user := models.CurrentUser(r)
-	if err := profile.Save(r, user, form); err != nil {
+	requested, err := profile.Apply(r, user, form)
+	if err != nil {
+		return profile.AppFailure(err)
+	}
+	studyChange, err := profile.LatestStudyChange(r, user.ID)
+	if err != nil {
 		return web.Fail(err)
 	}
 
-	return web.JSON(map[string]any{"user": user, "needs_profile": false})
+	return web.JSON(map[string]any{
+		"user": user, "needs_profile": false,
+		"study_change_request": studyChange, "study_change_requested": requested,
+	})
 }
 
 // needsProfile answers 409 when the student has not picked a group, since every study page depends on it.

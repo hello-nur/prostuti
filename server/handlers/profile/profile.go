@@ -2,7 +2,9 @@ package profile
 
 import (
 	"context"
+	"errors"
 	"slices"
+	"strings"
 
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
@@ -81,6 +83,10 @@ func Edit(r *web.Request) *web.Response {
 		}
 		school = &s
 	}
+	studyChange, err := LatestStudyChange(r, user.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
 
 	return inertia.Render("Profile/Edit", inertia.Props{
 		"levels":     levels,
@@ -95,6 +101,7 @@ func Edit(r *web.Request) *web.Response {
 		"account":     account,
 		"badges":      badges,
 		"school":      school,
+		"studyChange": studyChange,
 	})
 }
 
@@ -106,6 +113,7 @@ type UpdateProfile struct {
 	Institution   *string `json:"institution"`
 	District      *string `json:"district"`
 	GuardianPhone *string `json:"guardian_phone"`
+	Reason        string  `json:"reason"`
 }
 
 func (f *UpdateProfile) Rules() validation.Rules {
@@ -125,6 +133,7 @@ func (f *UpdateProfile) Rules() validation.Rules {
 		rule.Field(&f.TargetExam, rule.Max(100)),
 		rule.Field(&f.Institution, rule.Max(150)),
 		rule.Field(&f.District, rule.In(Districts...)),
+		rule.Field(&f.Reason, rule.Max(1000)),
 		rule.Field(&f.GuardianPhone, rule.Max(20), rule.Func(func(_ context.Context, field validation.Field) error {
 			if _, err := smsgateway.Normalize(field.String()); err != nil {
 				return field.Fail("Enter an 11-digit mobile number, such as 01712345678.")
@@ -145,8 +154,13 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if err := Save(r, user, form); err != nil {
-		return web.Fail(err)
+	requested, err := Apply(r, user, form)
+	if err != nil {
+		return Failure(err)
+	}
+	if requested {
+		inertia.Flash(r, "toast", "Study change request sent to an admin for approval.")
+		return web.RedirectRoute("profile.edit")
 	}
 
 	inertia.Flash(r, "toast", "Profile saved.")
@@ -160,11 +174,151 @@ func Update(r *web.Request) *web.Response {
 
 // Save stores the user's name and their Student row, with the level of the group they picked.
 func Save(ctx context.Context, user *models.User, form UpdateProfile) error {
-	track, err := model.Query[models.Track]().With("level").WhereEq("slug", form.Track).First(ctx)
+	track, err := trackFor(ctx, form.Track)
 	if err != nil {
 		return err
 	}
 
+	level, slug := track.Level.Slug, track.Slug
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		return saveProfile(ctx, user, form, &level, &slug, form.ClassNo)
+	})
+}
+
+var (
+	errStudyChangeReasonRequired = errors.New("a reason is required for a study profile change")
+	errStudyChangePending        = errors.New("a study profile change request is already pending")
+)
+
+func Apply(r *web.Request, user *models.User, form UpdateProfile) (bool, error) {
+	if user.IsStaff() {
+		return false, Save(r, user, form)
+	}
+
+	requested := false
+	err := db.Transaction(r, func(ctx context.Context) error {
+		student, err := model.Query[models.Student]().
+			WhereEq("user_id", user.ID).
+			LockForUpdate().
+			First(ctx)
+		if db.IsNotFound(err) || (err == nil && student.Track == nil) {
+			track, err := trackFor(ctx, form.Track)
+			if err != nil {
+				return err
+			}
+			level, slug := track.Level.Slug, track.Slug
+			return saveProfile(ctx, user, form, &level, &slug, form.ClassNo)
+		}
+		if err != nil {
+			return err
+		}
+
+		sameTrack := *student.Track == form.Track
+		if sameTrack && sameClassNo(student.ClassNo, form.ClassNo) {
+			return saveProfile(ctx, user, form, student.Level, student.Track, form.ClassNo)
+		}
+
+		pending, err := model.Query[models.StudentProfileChange]().
+			WhereEq("user_id", user.ID).
+			WhereEq("status", models.StudentProfileChangePending).
+			Exists(ctx)
+		if err != nil {
+			return err
+		}
+		if pending {
+			return errStudyChangePending
+		}
+		// Filling in a class left blank is not a change of class, so it needs no approval.
+		if sameTrack && student.ClassNo == nil {
+			return saveProfile(ctx, user, form, student.Level, student.Track, form.ClassNo)
+		}
+		if strings.TrimSpace(form.Reason) == "" {
+			return errStudyChangeReasonRequired
+		}
+
+		track, err := trackFor(ctx, form.Track)
+		if err != nil {
+			return err
+		}
+		level, slug := track.Level.Slug, track.Slug
+		request := models.StudentProfileChange{
+			UserID:      user.ID,
+			FromTrack:   *student.Track,
+			FromClassNo: student.ClassNo,
+			ToTrack:     slug,
+			ToClassNo:   form.ClassNo,
+			Reason:      strings.TrimSpace(form.Reason),
+			Status:      models.StudentProfileChangePending,
+		}
+		if err := saveProfile(ctx, user, form, student.Level, student.Track, student.ClassNo); err != nil {
+			return err
+		}
+		if err := model.Create(ctx, &request); err != nil {
+			return err
+		}
+		if err := actions.AuditIn(ctx, r, "student.profile_change_requested", "student_profile_change", request.ID, map[string]any{
+			"from_track": request.FromTrack, "from_class_no": request.FromClassNo,
+			"to_level": level, "to_track": slug, "to_class_no": request.ToClassNo, "reason": request.Reason,
+		}); err != nil {
+			return err
+		}
+
+		requested = true
+		return nil
+	})
+
+	return requested, err
+}
+
+func Failure(err error) *web.Response {
+	switch {
+	case errors.Is(err, errStudyChangeReasonRequired):
+		return web.Invalid("reason", "Explain why you need to change your class or study group.")
+	case errors.Is(err, errStudyChangePending):
+		return web.Invalid("track", "You already have a pending study change request. Wait for an admin to review it.")
+	default:
+		return web.Fail(err)
+	}
+}
+
+// AppFailure is Failure for the app, which has no reason field and reads only the track error.
+func AppFailure(err error) *web.Response {
+	if errors.Is(err, errStudyChangeReasonRequired) {
+		return web.Invalid("track", "Changing your class or study group needs admin approval. Request it with a reason from your profile on the Prostuti website.")
+	}
+
+	return Failure(err)
+}
+
+func LatestStudyChange(ctx context.Context, userID int64) (*models.StudentProfileChange, error) {
+	change, err := model.Query[models.StudentProfileChange]().
+		WhereEq("user_id", userID).
+		Latest("created_at").
+		OrderByDesc("id").
+		First(ctx)
+	if err != nil {
+		if db.IsNotFound(err) {
+			return nil, nil
+		}
+		return nil, err
+	}
+
+	return &change, nil
+}
+
+func trackFor(ctx context.Context, slug string) (models.Track, error) {
+	return model.Query[models.Track]().With("level").WhereEq("slug", slug).First(ctx)
+}
+
+func sameClassNo(a, b *int) bool {
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+
+	return *a == *b
+}
+
+func saveProfile(ctx context.Context, user *models.User, form UpdateProfile, level, track *string, classNo *int) error {
 	guardian := form.GuardianPhone
 	if guardian != nil {
 		if phone, err := smsgateway.Normalize(*guardian); err == nil {
@@ -174,30 +328,28 @@ func Save(ctx context.Context, user *models.User, form UpdateProfile) error {
 		}
 	}
 
-	return db.Transaction(ctx, func(ctx context.Context) error {
-		if err := model.Update(ctx, user, db.Values{"name": form.Name}); err != nil {
-			return err
-		}
+	if err := model.Update(ctx, user, db.Values{"name": form.Name}); err != nil {
+		return err
+	}
 
-		student, _, err := model.UpdateOrCreate[models.Student](ctx,
-			db.Values{"user_id": user.ID},
-			db.Values{
-				"level":          track.Level.Slug,
-				"track":          track.Slug,
-				"class_no":       form.ClassNo,
-				"target_exam":    form.TargetExam,
-				"institution":    form.Institution,
-				"district":       form.District,
-				"guardian_phone": guardian,
-			},
-		)
-		if err != nil {
-			return err
-		}
-		user.Student = &student
+	student, _, err := model.UpdateOrCreate[models.Student](ctx,
+		db.Values{"user_id": user.ID},
+		db.Values{
+			"level":          level,
+			"track":          track,
+			"class_no":       classNo,
+			"target_exam":    form.TargetExam,
+			"institution":    form.Institution,
+			"district":       form.District,
+			"guardian_phone": guardian,
+		},
+	)
+	if err != nil {
+		return err
+	}
+	user.Student = &student
 
-		return nil
-	})
+	return nil
 }
 
 var Districts = []string{
