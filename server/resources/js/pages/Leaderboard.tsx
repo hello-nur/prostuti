@@ -147,6 +147,8 @@ function LeagueView({ league }: { league: Standing }) {
         timeZone: 'Asia/Dhaka',
         weekday: 'long',
         hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
     });
     return (
         <div>
@@ -154,8 +156,8 @@ function LeagueView({ league }: { league: Standing }) {
                 {league.tier_en} league · {league.tier_bn} লিগ
             </h1>
             <p className="mt-1 text-sm text-mute">
-                {league.members} students of your group race for XP until {ends}. The top {league.promote} move up a
-                league. Every right answer, Daily Dose and mock test earns XP.
+                {league.members} {league.members === 1 ? 'student' : 'students'} of your group race for XP until {ends}.
+                The top {league.promote} move up a league. Every right answer, Daily Dose and mock test earns XP.
             </p>
             {league.last_week && (
                 <p className="card mt-3 bg-ok-soft p-3 text-sm font-semibold">
@@ -168,7 +170,7 @@ function LeagueView({ league }: { league: Standing }) {
                     <span className="text-xs text-mute">XP this week · এই সপ্তাহে</span>
                 </div>
                 <div className="card p-3">
-                    <b className="block text-2xl">Top {league.percentile}%</b>
+                    <b className="block text-2xl">{league.mine.xp > 0 ? `Top ${league.percentile}%` : '–'}</b>
                     <span className="text-xs text-mute">of your league · লিগে</span>
                 </div>
                 <div className="card p-3">

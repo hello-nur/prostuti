@@ -189,6 +189,8 @@ func TestStudentsAskTheAITutor(t *testing.T) {
 		t.Fatal(err)
 	}
 	client.ActingAs(&student).From("/tutor").Post("/tutor/messages", url.Values{"message": {"And speed?"}}).AssertRedirectBackWithErrors("message")
+	client.ActingAs(&student).Get("/tutor").AssertOK().AssertProp("enabled", false)
+	client.ActingAs(&student).Get("/ai-practice").AssertOK().AssertProp("enabled", false)
 
 	client.ActingAs(&student).From("/tutor").Delete("/tutor/messages").AssertRedirectBack()
 	client.AssertDatabaseMissing("tutor_messages", db.Values{"user_id": student.ID})

@@ -52,6 +52,8 @@ export default function SchoolPicker({ current }: { current: School | null }) {
                 placeholder="Search by name or EIIN · নাম বা EIIN"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
+                // The picker sits inside the profile form: Enter here searches, it must not save the profile.
+                onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
                 aria-label="Search schools"
             />
             {found.length > 0 && (

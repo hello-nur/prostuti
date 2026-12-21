@@ -43,7 +43,7 @@ func Create(r *web.Request) *web.Response {
 		"track":    track,
 		"subjects": subjects,
 		"chapters": chapters,
-		"enabled":  cfg.StudentAI,
+		"enabled":  actions.StudyAIOn(r),
 		"limit":    cfg.AIPracticePerDay,
 		"used":     used,
 	})

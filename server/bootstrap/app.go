@@ -108,7 +108,7 @@ func share(r *web.Request) (inertia.Props, error) {
 		"status":  r.Session().Get("status"),
 		"auth":    map[string]any{"user": nil},
 		"site":    map[string]string{"notice": cfg.Notice, "support_email": cfg.SupportEmail, "support_phone": cfg.SupportPhone},
-		"studyAI": cfg.StudentAI,
+		"studyAI": actions.StudyAIOn(r),
 	}
 
 	if user := models.CurrentUser(r); user != nil {

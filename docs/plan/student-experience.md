@@ -1,0 +1,143 @@
+# Student experience — make the student portal friendly and consistent
+
+**Goal:** a student who has never used Prostuti signs up, knows what to do next on every screen, and comes back the next day. Every student screen looks and behaves like the same app, on a phone first.
+
+**Runs alongside:** phases 1–3. These tasks come before new features: Gate 2 and Gate 3 are both day-7 return rates, and those depend on the first week feeling easy.
+
+Read `README.md` first. Every rule there applies (admin first, two languages, app and web together, tests, Definition of done).
+
+## What the audit found (21 December 2026)
+
+The site was run locally with the seeded question bank. A new student was signed up and every student page was opened at phone size (390 × 844) and on a laptop (1366 × 850).
+
+**Fixed in the same pull request as this plan:**
+
+- My tests listed an opened but unanswered Daily Dose as "0/0 correct". It now says "Not started".
+- Home and Progress counted every opened set as a test taken, so a student who answered nothing saw "2 tests taken". Only sets with an answer, or submitted ones, count now.
+- Home said "Your Daily Dose is ready · Start" after the student had already started it. It now says "Finish your Daily Dose · Continue".
+- AI practice, the AI tutor and the AI tools on Home showed a working form when AI had no key or had spent its monthly budget, so students filled it in and got an error. They now show "turned off" whenever AI cannot answer.
+- The weekly league read "1 students … until Saturday, 00." and "Top 100%" with 0 XP. It now reads "1 student … until Saturday 12:00 am" and shows "–" until the student earns XP.
+- On a running test the title was cut to "Moc…" on phones. The title now has its own line.
+- On Your profile, the school picker sat above the page heading, and pressing Enter in its search box saved the whole profile form. The heading is first now, and Enter only searches.
+- The public Learn and Circulars pages wrapped the logo and the "My home" button onto two lines on phones.
+
+**Still open (the tasks below):**
+
+| # | What a student sees | Where |
+| --- | --- | --- |
+| 1 | Two different home pages: Home (`/dashboard`) and Daily Dose (`/today`) both show the streak, and Home's "Study" list repeats the menu. | Home, Daily Dose |
+| 2 | Text is doubled on most pages ("Inbox · ইনবক্স", "Save · সংরক্ষণ"), but some pages are English only (Exams, Board questions, CQ, AI practice, Saved questions, Home). Bangla subtitles are often 11–12 px and hard to read. | Everywhere |
+| 3 | During a timed mock test the tab bar and header stay active, so one tap leaves the test, and the tab bar highlights "More" instead of "Mock test". Submit uses the browser's confirm box. | Running test |
+| 4 | Signed-in students on Learn, Circulars and the 404 page get the public website header, not the app header and tab bar. | `/learn`, `/circulars`, errors |
+| 5 | Empty pages give no next step: "No tests yet", "No creative questions here yet", "No help articles yet", Exams says it has no exams twice. | Many |
+| 6 | Onboarding: the "I am preparing for" tabs scroll sideways and cut "BCS and jobs" off; seven "soon" groups are mixed in with the open ones; the tab bar shows four items here and five everywhere else. | First visit |
+| 7 | Progress reads "★ 0 · 0 strong · of 11" per subject; the week strip shows dots with no meaning. | Progress, Daily Dose |
+| 8 | Help has no articles at all, so new students cannot find out how streaks, XP, freezes or negative marking work. | Help |
+| 9 | The league shows a one-person table to the first students of a group. | Leaderboard |
+| 10 | Fonts load from fonts.bunny.net; where that host is slow or blocked, Bangla falls back to the system font. | Every page |
+
+## Tasks
+
+Do them in this order. S.1 to S.5 should be done before inviting students at scale.
+
+### S.1 First-run journey
+
+- [ ] Done
+
+**Build:** one guided path from sign-up to the first right answer. Onboarding shows the open groups as a grid that fits a phone (no sideways tabs) and puts groups that are not open yet under one "Coming soon" line. After saving, a "Getting started" card on Home lists four steps with ticks: choose your group, take the placement test (or skip), finish your first Daily Dose, pick your school. The card goes away when all are done or the student closes it. The tab bar is the same on every page, onboarding included.
+
+**Admin:** switch the card on or off and edit its step texts (Bangla and English) in Admin → Study settings.
+
+**Tests:** a new student sees the card; each step ticks itself; closing it is remembered. Browser check of onboarding at 360 px wide.
+
+### S.2 Focus mode for tests
+
+- [ ] Done
+
+**Build:** while a mock test, exam or placement test runs, hide the tab bar and the header menus, keep only the title, the timer, answered count and Submit. Add a question grid (tap a number to jump, answered ones filled). Leaving the page asks first. Replace `window.confirm` with an in-page dialog that says how many are unanswered and what negative marking will cost. Practice and the Daily Dose keep the normal layout. The tab bar highlights Mock test for a running mock.
+
+**Tests:** browser check that the tab bar is hidden during a mock and back after submitting; the dialog shows the right count.
+
+### S.3 One app header everywhere
+
+- [ ] Done
+
+**Build:** a signed-in student who opens `/learn`, `/circulars` or an error page gets the app header and tab bar, so they never seem to leave the app. Signed-out visitors keep the public pages unchanged (they are for search engines). Fix the tab bar's active tab for Daily Dose, My tests and a running test.
+
+**Tests:** signed-in and signed-out requests to `/learn` render the right header.
+
+### S.4 A shared page kit
+
+- [ ] Done
+
+**Build:** small shared components in `resources/js/components/`: `PageHeader` (title, one-line help, main action), `EmptyState` (icon, sentence, one button to the next step), `StatTile`, `Section`. Move every student page onto them, so headings, spacing and empty states match. Every empty state gets an action, for example "No tests yet" → "Start a mock test", "No saved questions" → "Practise a chapter". Remove the duplicate empty message on Exams.
+
+**Tests:** existing feature tests pass; browser check screenshots of all student pages at 390 px.
+
+### S.5 Hide what students cannot use
+
+- [ ] Done
+
+**Build:** a feature that is switched off, has no content for the student's group, or needs more people is hidden from menus instead of showing an empty page: AI tools when AI is off (the menu entries too, not only Home), Current affairs for school groups, the league until it has at least 5 students (show the national board instead), quests when none run. Admin keeps the switches; the thresholds live in settings.
+
+**Tests:** menus and pages for each case.
+
+### S.6 One language at a time
+
+- [ ] Done
+
+**Build:** students choose Bangla or English once (onboarding, profile and a switch in the account menu). Store it on the user, send it with `/api/v1/me` as a new field, and show student pages in that language only, instead of "English · বাংলা" side by side. Keep subject and chapter names in both where the board uses both. Move student text into one dictionary per language (`resources/js/lang/bn.ts`, `en.ts`) so nothing is translated twice. Bangla body text at least 15 px.
+
+**Admin:** default language for new students in settings.
+
+**Tests:** the preference saves and is returned by the API (older apps ignore the new field); a browser check of three pages in each language.
+
+### S.7 Merge Home and Daily Dose
+
+- [ ] Done
+
+**Build:** Home becomes the one place to start: the Daily Dose card (start, continue or done, with the streak), mistakes due today, the next live exam or board exam countdown, "continue where you left off" for an unfinished test, then subjects. `/today` keeps working but points to Home; the XP rules move to a Help article. Drop the "Study" list that repeats the menu.
+
+**Tests:** the Home props for a new, a started and a finished day; `/today` redirects.
+
+### S.8 Progress students can read
+
+- [ ] Done
+
+**Build:** per subject, "3 of 11 chapters mastered" with one bar, then weak chapters with a "Practise" button. The week strip shows a tick for done days and a snowflake for a freeze day. Explain "Strong" and "Mastered" once, under the heading.
+
+**Tests:** progress props with seeded answers.
+
+### S.9 Starter Help articles
+
+- [ ] Done
+
+**Build:** a seeder with ten short articles in both languages: what Prostuti is, choosing your group, Daily Dose and streaks, streak freezes, XP and leagues, mock tests and negative marking, saving and printing questions, reporting a wrong question, using the app offline, changing your group or password. Each student page links its article with a small "?" next to the heading.
+
+**Admin:** articles stay editable in Admin → Help.
+
+**Tests:** seeder runs twice without duplicates; links resolve.
+
+### S.10 Phone polish and fonts
+
+- [ ] Done
+
+**Build:** serve Inter and Hind Siliguri from the site itself instead of fonts.bunny.net; tap targets at least 44 px; check muted text contrast in light and dark themes; loading skeletons on pages that wait for data on slow connections.
+
+**Tests:** a browser check with the network throttled to "Slow 3G".
+
+### S.11 Same changes in the Android app
+
+- [ ] Done
+
+**Build:** bring S.1, S.2, S.6 and S.8 to the `web/` screens through `/api/v1`, using the same language preference and texts.
+
+**Tests:** open `web/index.html` at phone size, offline, as in the Definition of done.
+
+### S.12 Watch real students
+
+- [ ] Done
+
+**Build:** before inviting students at scale, sit with five students (two school, two SSC/HSC, one admission or job) and ask each to sign up and finish a Daily Dose without help. Write down where each one stops. Add the sign-up funnel to Admin → Success: signed up → saved profile → first answer → came back on day 2 → day 7.
+
+**Tests:** funnel counts on seeded users.

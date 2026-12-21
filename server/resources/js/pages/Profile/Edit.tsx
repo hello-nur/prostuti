@@ -129,6 +129,16 @@ export default function Edit({
                     });
                 }}
             >
+                <header className="mb-6">
+                    <h1 className="text-3xl font-bold tracking-tight text-balance">
+                        {first ? 'Welcome to Prostuti!' : 'Your profile'}
+                    </h1>
+                    <p className="mt-1.5 text-mute">
+                        {first
+                            ? 'Pick what you are preparing for, and we will set up your subjects.'
+                            : 'Changes to your class or study group need admin approval. Other profile details can be updated anytime.'}
+                    </p>
+                </header>
                 {!first && (
                     <section className="card mb-6 p-4" aria-labelledby="school">
                         <h2 id="school" className="font-semibold">
@@ -155,16 +165,6 @@ export default function Edit({
                         </ul>
                     </section>
                 )}
-                <header className="mb-6">
-                    <h1 className="text-3xl font-bold tracking-tight text-balance">
-                        {first ? 'Welcome to Prostuti!' : 'Your profile'}
-                    </h1>
-                    <p className="mt-1.5 text-mute">
-                        {first
-                            ? 'Pick what you are preparing for, and we will set up your subjects.'
-                            : 'Changes to your class or study group need admin approval. Other profile details can be updated anytime.'}
-                    </p>
-                </header>
 
                 {studyChange && (
                     <section

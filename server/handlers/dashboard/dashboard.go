@@ -55,6 +55,12 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	doseStarted, err := model.Query[models.DailySession]().
+		WhereEq("user_id", user.ID).WhereEq("day", actions.Today(r)).WhereNotNull("attempt_id").Exists(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	due, err := actions.DueReviews(r, user.ID, 200)
 	if err != nil {
 		return web.Fail(err)
@@ -66,14 +72,15 @@ func Show(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Dashboard", inertia.Props{
-		"routine":  routine,
-		"due":      len(due),
-		"streak":   streak,
-		"xp":       xp,
-		"live":     live,
-		"track":    track,
-		"subjects": subjects,
-		"recent":   recent,
-		"stats":    stats,
+		"routine":      routine,
+		"due":          len(due),
+		"streak":       streak,
+		"dose_started": doseStarted,
+		"xp":           xp,
+		"live":         live,
+		"track":        track,
+		"subjects":     subjects,
+		"recent":       recent,
+		"stats":        stats,
 	})
 }

@@ -249,3 +249,18 @@ func TestAdminsTuneTheDailyDoseAndRestoreStreaks(t *testing.T) {
 	}
 	client.AssertDatabaseHas("audit_logs", db.Values{"action": "student.streak_restored", "user_id": admin.ID})
 }
+
+func TestTheDashboardShowsAStartedDailyDoseAndCountsOnlyAnsweredTests(t *testing.T) {
+	client := tests.New(t)
+	client.TravelTo(time.Date(2026, 12, 20, 6, 0, 0, 0, time.UTC))
+	fillSubject(t, client, "ssc_phy", 20)
+	student := client.Create(factories.Student)
+
+	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("dose_started", false).AssertProp("stats.tests", 0.0)
+
+	client.ActingAs(&student).Post("/today", url.Values{})
+	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("dose_started", true).AssertProp("stats.tests", 0.0)
+
+	answerAll(t, client, &student, latestAttempt(t, client, student.ID), true)
+	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("stats.tests", 1.0)
+}
