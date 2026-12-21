@@ -14,16 +14,19 @@
     </head>
     <body class="antialiased">
         <header class="border-b border-line bg-card">
-            <nav class="mx-auto flex max-w-5xl items-center gap-4 px-4 py-3">
-                <a href="/" class="text-lg font-bold text-pri">Prostuti <span lang="bn">প্রস্তুতি</span></a>
-                <a href="/learn" class="text-sm text-mute hover:text-pri">Learn</a>
-                <a href="/circulars" class="text-sm text-mute hover:text-pri">Circulars</a>
+            <nav class="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3 sm:gap-4">
+                <a href="{{if .SignedIn}}/dashboard{{else}}/{{end}}" aria-label="Prostuti home" class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-bold tracking-tight">
+                    <span class="grid size-8 place-items-center rounded-lg bg-pri text-base text-pri-ink" lang="bn">প্র</span>
+                    <span class="hidden sm:inline">Prostuti <span class="font-normal text-mute" lang="bn">প্রস্তুতি</span></span>
+                </a>
+                <a href="/learn" class="whitespace-nowrap text-sm text-mute hover:text-pri">Learn</a>
+                <a href="/circulars" class="whitespace-nowrap text-sm text-mute hover:text-pri">Circulars</a>
                 <span class="flex-1"></span>
                 {{if .SignedIn}}
-                    <a href="/dashboard" class="btn-pri px-4 py-2 text-sm">My home</a>
+                    <a href="/dashboard" class="btn-pri whitespace-nowrap px-4 py-2 text-sm">My home</a>
                 {{else}}
-                    <a href="/login" class="text-sm text-mute hover:text-pri">Sign in</a>
-                    <a href="/register" class="btn-pri px-4 py-2 text-sm">Join free</a>
+                    <a href="/login" class="whitespace-nowrap text-sm text-mute hover:text-pri">Sign in</a>
+                    <a href="/register" class="btn-pri whitespace-nowrap px-4 py-2 text-sm">Join free</a>
                 {{end}}
             </nav>
         </header>

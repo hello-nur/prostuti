@@ -41,7 +41,7 @@ func Index(r *web.Request) *web.Response {
 
 	return inertia.Render("Tutor/Index", inertia.Props{
 		"messages": messages,
-		"enabled":  cfg.StudentAI,
+		"enabled":  actions.StudyAIOn(r),
 		"limit":    cfg.TutorPerDay,
 		"used":     asked,
 	})

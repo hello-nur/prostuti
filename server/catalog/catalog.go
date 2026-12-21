@@ -58,7 +58,11 @@ func StudentStats(ctx context.Context, userID int64) (Stats, error) {
 	var s Stats
 	var err error
 
-	s.Tests, err = model.Query[models.Attempt]().WhereEq("user_id", userID).Count(ctx)
+	// A set the student opened but never answered is not a test taken.
+	s.Tests, err = model.Query[models.Attempt]().WhereEq("user_id", userID).
+		WhereRaw(`(submitted_at is not null or exists (select 1 from attempt_answers aa
+			where aa.attempt_id = attempts.id and aa.is_correct is not null))`).
+		Count(ctx)
 	if err != nil {
 		return s, err
 	}

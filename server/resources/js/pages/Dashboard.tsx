@@ -31,9 +31,11 @@ export default function Dashboard({
     streak,
     xp,
     due,
+    dose_started = false,
     routine = [],
 }: {
     routine?: RoutinePaper[];
+    dose_started?: boolean;
     due: number;
     streak: StreakState;
     xp: XPState;
@@ -82,13 +84,20 @@ export default function Dashboard({
                 <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-warn-soft text-xl">🔥</span>
                 <span className="min-w-0 flex-1">
                     <span className="block font-semibold">
-                        {streak.done_today ? 'Daily Dose done for today' : 'Your Daily Dose is ready'} · আজকের ডোজ
+                        {streak.done_today
+                            ? 'Daily Dose done for today'
+                            : dose_started
+                              ? 'Finish your Daily Dose'
+                              : 'Your Daily Dose is ready'}{' '}
+                        · আজকের ডোজ
                     </span>
                     <span className="block text-sm text-mute">
                         {streak.current}-day streak · {xp.total} XP
                     </span>
                 </span>
-                <span className="shrink-0 text-sm font-medium text-pri">{streak.done_today ? 'See' : 'Start →'}</span>
+                <span className="shrink-0 text-sm font-medium text-pri">
+                    {streak.done_today ? 'See' : dose_started ? 'Continue →' : 'Start →'}
+                </span>
             </Link>
             {due > 0 && (
                 <Link href="/mistakes" className="mt-2 block text-sm text-pri hover:underline">

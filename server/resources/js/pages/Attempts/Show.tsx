@@ -113,7 +113,11 @@ export default function Show({
 
     const submit = () => {
         const left = questions.length - answered;
-        if (left > 0 && !window.confirm(`${left} questions are not answered. Submit anyway?`)) return;
+        if (
+            left > 0 &&
+            !window.confirm(`${left} ${left === 1 ? 'question is' : 'questions are'} not answered. Submit anyway?`)
+        )
+            return;
         router.post(`/tests/${attempt.id}/submission`);
     };
 
@@ -180,8 +184,8 @@ export default function Show({
         <AppLayout title={attempt.title}>
             <div className="sticky top-[57px] z-30 -mx-4 mb-4 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur print:static">
                 <div className="flex flex-wrap items-center gap-3">
-                    <h1 className="min-w-0 flex-1 truncate font-semibold">{attempt.title}</h1>
-                    <span className="text-sm text-mute">
+                    <h1 className="w-full truncate font-semibold sm:w-auto sm:min-w-0 sm:flex-1">{attempt.title}</h1>
+                    <span className="mr-auto text-sm text-mute sm:mr-0">
                         {answered}/{questions.length} answered
                     </span>
                     {mock && !finished && attempt.deadline_at && (

@@ -3,6 +3,7 @@ import type { Attempt } from '@/types';
 export function scoreText(a: Attempt): string {
     if (!a.submitted_at && (a.mode === 'mock' || a.mode === 'exam' || a.mode === 'placement')) return 'In progress';
     const answered = a.correct + a.wrong;
+    if (!a.submitted_at && answered === 0) return 'Not started';
     if (a.mode === 'practice' || a.mode === 'daily') return `${a.correct}/${answered || 0} correct`;
     return `${round(a.score)}/${a.total}`;
 }

@@ -175,6 +175,13 @@ func tutorReply(ctx context.Context, user *models.User) (string, error) {
 }
 
 // studyAI returns the settings when students may use AI now, or why they may not.
+// StudyAIOn reports whether students can use AI practice and the tutor right now: switched on, a key set and the
+// monthly budget not spent. Pages use it so a student never fills in a form that can only fail.
+func StudyAIOn(ctx context.Context) bool {
+	_, err := studyAI(ctx)
+	return err == nil
+}
+
 func studyAI(ctx context.Context) (settings.Settings, error) {
 	cfg, err := settings.Get(ctx)
 	if err != nil {
