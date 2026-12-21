@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"go.laravel.com/date"
@@ -25,13 +26,48 @@ var (
 	errProfileChanged  = errors.New("student profile no longer matches the request")
 )
 
+type Filters struct {
+	// Status is one of models.StudentProfileChangeStatuses or "all"; empty means pending.
+	Status string `json:"status"`
+	Search string `json:"search"`
+	// Track is the requested group's slug.
+	Track string `json:"track"`
+}
+
 func Index(r *web.Request) *web.Response {
-	requests, err := model.Query[models.StudentProfileChange]().
-		With("user").
+	filters, err := r.Query[Filters]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	if filters.Status != "all" && !slices.Contains(models.StudentProfileChangeStatuses, filters.Status) {
+		filters.Status = models.StudentProfileChangePending
+	}
+
+	q := model.Query[models.StudentProfileChange]().With("user", "reviewer")
+	if filters.Status != "all" {
+		q = q.WhereEq("status", filters.Status)
+	}
+	if filters.Track != "" {
+		q = q.WhereEq("to_track", filters.Track)
+	}
+	if filters.Search != "" {
+		like := "%" + filters.Search + "%"
+		q = q.WhereRaw("user_id in (select id from users where name ilike ? or email ilike ? or phone ilike ?)", like, like, like)
+	}
+	// Pending requests are a queue, oldest first; everything else is history, newest first.
+	if filters.Status == models.StudentProfileChangePending {
+		q = q.OrderBy("created_at").OrderBy("id")
+	} else {
+		q = q.OrderByDesc("created_at").OrderByDesc("id")
+	}
+	requests, err := q.Paginate(r, r.Page(20))
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	pending, err := model.Query[models.StudentProfileChange]().
 		WhereEq("status", models.StudentProfileChangePending).
-		OrderBy("created_at").
-		OrderBy("id").
-		Paginate(r, r.Page(30))
+		Count(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -51,6 +87,9 @@ func Index(r *web.Request) *web.Response {
 
 	return inertia.Render("Admin/StudentProfileChanges", inertia.Props{
 		"requests":   requests,
+		"filters":    filters,
+		"statuses":   models.StudentProfileChangeStatuses,
+		"pending":    pending,
 		"levels":     levels,
 		"freeLimit":  cfg.StudyChangeFreeLimit,
 		"windowDays": cfg.StudyChangeWindowDays,
@@ -164,6 +203,11 @@ func Update(r *web.Request) *web.Response {
 	}
 
 	inertia.Flash(r, "toast", "Study change request "+form.Status+".")
+	// The page sends its filters along, so the admin lands back on the same list.
+	if r.URL.RawQuery != "" {
+		return web.Redirect("/admin/student-profile-changes?" + r.URL.RawQuery)
+	}
+
 	return web.RedirectRoute("admin.student-profile-changes.index")
 }
 

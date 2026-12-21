@@ -27,4 +27,11 @@ type StudentProfileChange struct {
 	CreatedAt   time.Time  `json:"created_at"`
 	UpdatedAt   time.Time  `json:"updated_at"`
 	User        *User      `json:"user,omitzero" model:"belongs_to"`
+	Reviewer    *User      `json:"reviewer,omitzero" model:"belongs_to,foreign_key=reviewed_by"`
+}
+
+// StudentProfileChangeStatuses lists every status in the order admins filter by them.
+var StudentProfileChangeStatuses = []string{
+	StudentProfileChangePending, StudentProfileChangeApproved, StudentProfileChangeRejected,
+	StudentProfileChangeApplied, StudentProfileChangeCancelled,
 }

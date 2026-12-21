@@ -221,3 +221,47 @@ func TestAdminsSetTheFreeStudyChanges(t *testing.T) {
 	}
 	client.AssertDatabaseHas("audit_logs", db.Values{"action": "settings.updated", "user_id": admin.ID})
 }
+
+func TestAdminsFilterStudyChangeRequestsAndKeepTheirFiltersAfterADecision(t *testing.T) {
+	client := tests.New(t)
+	freeStudyChanges(t, client, 0)
+	admin := client.Create(factories.Staff(models.Admin))
+	science := client.Create(factories.Student)
+	business := client.Create(factories.Student)
+
+	client.ActingAs(&science).From("/profile").Put("/profile", url.Values{
+		"name": {"Science Student"}, "track": {"hsc-science"}, "reason": {"I need the HSC curriculum."},
+	}).AssertRedirect("/profile")
+	client.ActingAs(&business).From("/profile").Put("/profile", url.Values{
+		"name": {"Business Student"}, "track": {"hsc-business"}, "reason": {"I moved to the business group."},
+	}).AssertRedirect("/profile")
+	change := latestChange(t, client, science.ID)
+	as := client.ActingAs(&admin)
+
+	as.Get("/admin/student-profile-changes").
+		AssertOK().
+		AssertProp("filters.status", "pending").
+		AssertProp("pending", 2).
+		AssertProp("requests.total", 2)
+	as.Get("/admin/student-profile-changes?track=hsc-business").
+		AssertOK().
+		AssertProp("requests.total", 1).
+		AssertProp("requests.data.0.to_track", "hsc-business")
+	as.Get("/admin/student-profile-changes?search=Science").
+		AssertOK().
+		AssertProp("requests.total", 1).
+		AssertProp("requests.data.0.user.name", "Science Student")
+
+	as.Put(fmt.Sprintf("/admin/student-profile-changes/%d?search=Science", change.ID), url.Values{
+		"status": {"approved"},
+	}).AssertRedirect("/admin/student-profile-changes?search=Science")
+
+	as.Get("/admin/student-profile-changes").AssertOK().AssertProp("requests.total", 1).AssertProp("pending", 1)
+	as.Get("/admin/student-profile-changes?status=approved").
+		AssertOK().
+		AssertProp("requests.total", 1).
+		AssertProp("requests.data.0.status", "approved").
+		AssertProp("requests.data.0.reviewer.id", admin.ID)
+	as.Get("/admin/student-profile-changes?status=all").AssertOK().AssertProp("requests.total", 2)
+	as.Get("/admin/student-profile-changes?status=nonsense").AssertOK().AssertProp("filters.status", "pending")
+}
