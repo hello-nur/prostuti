@@ -1,0 +1,25 @@
+{
+  "upazilas": [
+    {"district": "dhaka", "slug": "dhaka_sadar", "name_en": "Dhaka Sadar", "name_bn": "ঢাকা সদর"},
+    {"district": "dhaka", "slug": "dhanmondi", "name_en": "Dhanmondi", "name_bn": "ধানমন্ডি"},
+    {"district": "dhaka", "slug": "ramna", "name_en": "Ramna", "name_bn": "রমনা"},
+    {"district": "dhaka", "slug": "motijheel", "name_en": "Motijheel", "name_bn": "মতিজহিল"},
+    {"district": "dhaka", "slug": "uttara", "name_en": "Uttara", "name_bn": "উত্তরা"},
+    {"district": "dhaka", "slug": "dhaka_cantonment", "name_en": "Dhaka Cantonment", "name_bn": "ঢাকা ক্যানটমেন্ট"},
+    {"district": "dhaka", "slug": "new_market", "name_en": "New Market", "name_bn": "নিউ মার্কেট"},
+    {"district": "dhaka", "slug": "lalbagh", "name_en": "Lalbagh", "name_bn": "লালবাগ"},
+    {"district": "gazipur", "slug": "gazipur_sadar", "name_en": "Gazipur Sadar", "name_bn": "গাজীপুর সদর"},
+    {"district": "narayanganj", "slug": "narayanganj_sadar", "name_en": "Narayanganj Sadar", "name_bn": "নারায়ণগঞ্জ সদর"},
+    {"district": "chittagong", "slug": "chandgaon", "name_en": "Chandgaon", "name_bn": "চন্দ্রগাঁও"},
+    {"district": "chittagong", "slug": "double_mooring", "name_en": "Double Mooring", "name_bn": "ডাবল মু어িং"},
+    {"district": "chittagong", "slug": "comilla_sadar", "name_en": "Comilla Sadar", "name_bn": "কুমিল্লা সদর"},
+    {"district": "rajshahi", "slug": "boalia", "name_en": "Boalia", "name_bn": "বোইলা"},
+    {"district": "rajshahi", "slug": "motihar", "name_en": "Motihar", "name_bn": "মতিহর"},
+    {"district": "khulna", "slug": "khalishpur", "name_en": "Khalishpur", "name_bn": "খালিশপুর"},
+    {"district": "jessore", "slug": "jessore_sadar", "name_en": "Jessore Sadar", "name_bn": "যশোর সদর"},
+    {"district": "sylhet", "slug": "sylhet_sadar", "name_en": "Sylhet Sadar", "name_bn": "সিলেট সদর"},
+    {"district": "barishal", "slug": "barishal_sadar", "name_en": "Barishal Sadar", "name_bn": "বরিশাল সদর"},
+    {"district": "rangpur", "slug": "rangpur_sadar", "name_en": "Rangpur Sadar", "name_bn": "রংপুর সদর"},
+    {"district": "mymensingh", "slug": "mymensingh_sadar", "name_en": "Mymensingh Sadar", "name_bn": "ময়মনসিংহ সদর"}
+  ]
+}

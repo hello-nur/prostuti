@@ -1,0 +1,12 @@
+{
+  "divisions": [
+    {"slug": "dhaka", "name_en": "Dhaka", "name_bn": "ঢাকা"},
+    {"slug": "chittagong", "name_en": "Chittagong", "name_bn": "চট্টগ্রাম"},
+    {"slug": "rajshahi", "name_en": "Rajshahi", "name_bn": "রাজশাহী"},
+    {"slug": "khulna", "name_en": "Khulna", "name_bn": "খুলনা"},
+    {"slug": "barishal", "name_en": "Barishal", "name_bn": "বরিশাল"},
+    {"slug": "sylhet", "name_en": "Sylhet", "name_bn": "সিলেট"},
+    {"slug": "rangpur", "name_en": "Rangpur", "name_bn": "রংপুর"},
+    {"slug": "mymensingh", "name_en": "Mymensingh", "name_bn": "ময়মনসিংহ"}
+  ]
+}

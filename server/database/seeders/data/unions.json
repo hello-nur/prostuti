@@ -1,0 +1,14 @@
+{
+  "unions": [
+    {"upazila": "dhaka_sadar", "slug": "ramna_union", "name_en": "Ramna Union", "name_bn": "রমনা ইউনিয়ন"},
+    {"upazila": "dhanmondi", "slug": "dhanmondi_union", "name_en": "Dhanmondi Union", "name_bn": "ধানমন্ডি ইউনিয়ন"},
+    {"upazila": "uttara", "slug": "uttara_union", "name_en": "Uttara Union", "name_bn": "উত্তরা ইউনিয়ন"},
+    {"upazila": "chandgaon", "slug": "chandgaon_union", "name_en": "Chandgaon Union", "name_bn": "চন্দ্রগাঁও ইউনিয়ন"},
+    {"upazila": "boalia", "slug": "boalia_union", "name_en": "Boalia Union", "name_bn": "বোইলা ইউনিয়ন"},
+    {"upazila": "khalishpur", "slug": "khalishpur_union", "name_en": "Khalishpur Union", "name_bn": "খালিশপুর ইউনিয়ন"},
+    {"upazila": "sylhet_sadar", "slug": "sylhet_sadar_union", "name_en": "Sylhet Sadar Union", "name_bn": "সিলেট সদর ইউনিয়ন"},
+    {"upazila": "barishal_sadar", "slug": "barishal_sadar_union", "name_en": "Barishal Sadar Union", "name_bn": "বরিশাল সদর ইউনিয়ন"},
+    {"upazila": "rangpur_sadar", "slug": "rangpur_sadar_union", "name_en": "Rangpur Sadar Union", "name_bn": "রংপুর সদর ইউনিয়ন"},
+    {"upazila": "mymensingh_sadar", "slug": "mymensingh_sadar_union", "name_en": "Mymensingh Sadar Union", "name_bn": "ময়মনসিংহ সদর ইউনিয়ন"}
+  ]
+}

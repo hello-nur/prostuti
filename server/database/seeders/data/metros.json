@@ -1,0 +1,16 @@
+{
+  "metros": [
+    {"slug": "dhaka_north", "name_en": "Dhaka North City Corporation", "name_bn": "ঢাকা উত্তর সিটি কর্পোরেশন"},
+    {"slug": "dhaka_south", "name_en": "Dhaka South City Corporation", "name_bn": "ঢাকা দক্ষিণ সিটি কর্পোরেশন"},
+    {"slug": "chittagong", "name_en": "Chittagong City Corporation", "name_bn": "চট্টগ্রাম সিটি কর্পোরেশন"},
+    {"slug": "rajshahi", "name_en": "Rajshahi City Corporation", "name_bn": "রাজশাহী সিটি কর্পোরেশন"},
+    {"slug": "khulna", "name_en": "Khulna City Corporation", "name_bn": "খুলনা সিটি কর্পোরেশন"},
+    {"slug": "barishal", "name_en": "Barishal City Corporation", "name_bn": "বরিশাল সিটি কর্পোরেশন"},
+    {"slug": "sylhet", "name_en": "Sylhet City Corporation", "name_bn": "সিলেট সিটি কর্পোরেশন"},
+    {"slug": "rangpur", "name_en": "Rangpur City Corporation", "name_bn": "রংপুর সিটি কর্পোরেশন"},
+    {"slug": "mymensingh", "name_en": "Mymensingh City Corporation", "name_bn": "ময়মনসিংহ সিটি কর্পোরেশন"},
+    {"slug": "comilla", "name_en": "Comilla City Corporation", "name_bn": "কুমিল্লা সিটি কর্পোরেশন"},
+    {"slug": "gazipur", "name_en": "Gazipur City Corporation", "name_bn": "গাজীপুর সিটি কর্পোরেশন"},
+    {"slug": "narayanganj", "name_en": "Narayanganj City Corporation", "name_bn": "নারায়ণগঞ্জ সিটি কর্পোরেশন"}
+  ]
+}
