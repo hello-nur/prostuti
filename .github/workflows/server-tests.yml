@@ -6,6 +6,11 @@ on:
     paths:
       - 'server/**'
       - '.github/workflows/server-tests.yml'
+  # Pull requests run the same checks, so a failing test shows up before the merge, not after it.
+  pull_request:
+    paths:
+      - 'server/**'
+      - '.github/workflows/server-tests.yml'
   workflow_dispatch:
 
 jobs:
