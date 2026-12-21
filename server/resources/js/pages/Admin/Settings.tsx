@@ -35,6 +35,8 @@ interface Settings {
     coverage_target: number;
     quality_sample_percent: number;
     delete_after_days: number;
+    study_change_free_limit: number;
+    study_change_window_days: number;
     media_url: string;
 }
 
@@ -432,6 +434,40 @@ export default function SettingsPage({
                             onChange={(v) => setData('delete_after_days', v)}
                         />
                     </Field>
+                </Section>
+
+                <Section title="Students changing their group">
+                    <p className="text-xs text-mute">
+                        Students can change their class or study group on their own this many times. After that, each
+                        change waits in People → Study change requests until an admin approves it, and the student gets
+                        a message either way. Staff accounts always change straight away.
+                    </p>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <Field
+                            label="Free changes · ফ্রি পরিবর্তন"
+                            error={errors.study_change_free_limit}
+                            help="0 sends every change to an admin."
+                        >
+                            <NumberInput
+                                value={data.study_change_free_limit}
+                                min={0}
+                                max={50}
+                                onChange={(v) => setData('study_change_free_limit', v)}
+                            />
+                        </Field>
+                        <Field
+                            label="Counted over (days) · কত দিনের মধ্যে"
+                            error={errors.study_change_window_days}
+                            help="Free changes made in this many days count toward the limit, such as 365 for a year. 0 counts every change ever."
+                        >
+                            <NumberInput
+                                value={data.study_change_window_days}
+                                min={0}
+                                max={3650}
+                                onChange={(v) => setData('study_change_window_days', v)}
+                            />
+                        </Field>
+                    </div>
                 </Section>
 
                 <Section title="Content">

@@ -205,7 +205,6 @@ func TestAdminsFindStudentsByGroupAndDistrict(t *testing.T) {
 func TestStudentsSaveAGuardianPhone(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.User)
-	admin := client.Create(factories.Staff(models.Admin))
 
 	as := client.ActingAs(&student)
 	as.Get("/dashboard").AssertRedirect("/profile")
@@ -216,17 +215,7 @@ func TestStudentsSaveAGuardianPhone(t *testing.T) {
 	client.AssertDatabaseCount("students", 1)
 
 	// Saving again updates the same row.
-	as.From("/profile").Put("/profile", url.Values{
-		"name": {"Mim"}, "track": {"hsc-science"}, "reason": {"I moved to a school that follows the HSC curriculum."},
-	}).AssertRedirect("/profile")
-	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "level": "ssc", "track": "ssc-science"})
-	change, err := model.Query[models.StudentProfileChange]().WhereEq("user_id", student.ID).First(client.Context())
-	if err != nil {
-		t.Fatal(err)
-	}
-	client.ActingAs(&admin).Put(fmt.Sprintf("/admin/student-profile-changes/%d", change.ID), url.Values{
-		"status": {"approved"},
-	}).AssertRedirect("/admin/student-profile-changes")
+	as.Put("/profile", url.Values{"name": {"Mim"}, "track": {"hsc-science"}}).AssertRedirect("/dashboard")
 	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "level": "hsc", "track": "hsc-science"})
 	client.AssertDatabaseCount("students", 1)
 }

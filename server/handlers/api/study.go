@@ -59,7 +59,7 @@ func UpdateMe(r *web.Request) *web.Response {
 	}
 
 	user := models.CurrentUser(r)
-	requested, err := profile.Apply(r, user, form)
+	outcome, err := profile.Apply(r, user, form)
 	if err != nil {
 		return profile.AppFailure(err)
 	}
@@ -70,7 +70,7 @@ func UpdateMe(r *web.Request) *web.Response {
 
 	return web.JSON(map[string]any{
 		"user": user, "needs_profile": false,
-		"study_change_request": studyChange, "study_change_requested": requested,
+		"study_change_request": studyChange, "study_change_requested": outcome == profile.Requested,
 	})
 }
 

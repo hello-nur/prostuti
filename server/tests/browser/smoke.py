@@ -380,7 +380,8 @@ with sync_playwright() as p:
     page.goto(BASE + "/exams")
     expect(page.get_by_text("Browser check model test")).to_be_visible()
     shot(page, "26-phone-exams")
-    page.goto(BASE + "/leaderboard")
+    # The leaderboard opens on the student's weekly league once they have one; the national board is one tap away.
+    page.goto(BASE + "/leaderboard?view=national")
     expect(page.get_by_role("heading", name="This week's leaderboard")).to_be_visible()
     shot(page, "27-phone-leaderboard")
     page.goto(BASE + "/results")

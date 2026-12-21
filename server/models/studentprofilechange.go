@@ -6,6 +6,10 @@ const (
 	StudentProfileChangePending  = "pending"
 	StudentProfileChangeApproved = "approved"
 	StudentProfileChangeRejected = "rejected"
+	// Applied is a change the student made on their own, within the free changes set in Settings.
+	StudentProfileChangeApplied = "applied"
+	// Cancelled is a request the student withdrew before an admin reviewed it.
+	StudentProfileChangeCancelled = "cancelled"
 )
 
 type StudentProfileChange struct {

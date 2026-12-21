@@ -222,6 +222,7 @@ func TestTheAppSignsInByPhoneAndTakesATest(t *testing.T) {
 	app.GetJSON("/api/v1/me").AssertOK().AssertJSONPath("needs_profile", true)
 	app.PostJSON("/api/v1/attempts", map[string]any{"mode": "practice"}).AssertConflict().AssertJSONPath("code", "profile_required")
 	app.PutJSON("/api/v1/me", map[string]any{"name": "Rafi", "track": "ssc-science", "class_no": 10}).AssertOK().AssertJSONPath("user.student.track", "ssc-science")
+	freeStudyChanges(t, client, 0)
 	app.PutJSON("/api/v1/me", map[string]any{"name": "Rafi", "track": "hsc-science", "class_no": 10}).AssertInvalid("track")
 	app.PutJSON("/api/v1/me", map[string]any{
 		"name": "Rafi", "track": "hsc-science", "class_no": 10, "reason": "I changed schools and need the HSC curriculum.",
