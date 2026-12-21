@@ -207,15 +207,16 @@ func TestStudentsSaveAGuardianPhone(t *testing.T) {
 	student := client.Create(factories.User)
 
 	as := client.ActingAs(&student)
-	as.Get("/dashboard").AssertRedirect("/profile")
-	as.From("/profile").Put("/profile", url.Values{"name": {"Mim"}, "track": {"ssc-science"}, "guardian_phone": {"12345"}}).
+	as.Get("/dashboard").AssertRedirect("/profile/class")
+	as.Put("/profile/class", url.Values{"track": {"ssc-science"}}).AssertRedirect("/placement")
+	as.From("/profile").Put("/profile", url.Values{"name": {"Mim"}, "guardian_phone": {"12345"}}).
 		AssertRedirectBackWithErrors("guardian_phone")
-	as.Put("/profile", url.Values{"name": {"Mim"}, "track": {"ssc-science"}, "guardian_phone": {"01812-345678"}}).AssertRedirect("/placement")
+	as.Put("/profile", url.Values{"name": {"Mim"}, "guardian_phone": {"01812-345678"}}).AssertRedirect("/profile")
 	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "track": "ssc-science", "guardian_phone": "+8801812345678"})
 	client.AssertDatabaseCount("students", 1)
 
 	// Saving again updates the same row.
-	as.Put("/profile", url.Values{"name": {"Mim"}, "track": {"hsc-science"}}).AssertRedirect("/dashboard")
+	as.Put("/profile/class", url.Values{"track": {"hsc-science"}}).AssertRedirect("/dashboard")
 	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "level": "hsc", "track": "hsc-science"})
 	client.AssertDatabaseCount("students", 1)
 }

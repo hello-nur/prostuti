@@ -22,39 +22,12 @@ import (
 	"app/smsgateway"
 )
 
+// Edit shows the student's own details. Their class and group have their own page, which new students see first.
 func Edit(r *web.Request) *web.Response {
-	levels, err := model.Query[models.Level]().
-		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] { return q.OrderBy("sort") }).
-		OrderBy("sort").
-		Get(r)
-	if err != nil {
-		return web.Fail(err)
-	}
-
-	open, err := catalog.OpenTracks(r)
-	if err != nil {
-		return web.Fail(err)
-	}
-
-	type trackSubject struct {
-		Track  string  `db:"track" json:"-"`
-		Slug   string  `db:"slug" json:"slug"`
-		Icon   *string `db:"icon" json:"icon"`
-		NameEn string  `db:"name_en" json:"name_en"`
-		NameBn string  `db:"name_bn" json:"name_bn"`
-	}
-	rows, err := db.Select[trackSubject](r, `select t.slug as track, s.slug, s.icon, s.name_en, s.name_bn
-		from subject_track st join tracks t on t.id = st.track_id join subjects s on s.id = st.subject_id
-		order by st.track_id, st.sort, s.id`)
-	if err != nil {
-		return web.Fail(err)
-	}
-	subjects := map[string][]trackSubject{}
-	for _, row := range rows {
-		subjects[row.Track] = append(subjects[row.Track], row)
-	}
-
 	user := models.CurrentUser(r)
+	if !user.HasProfile() && !user.IsStaff() {
+		return web.RedirectRoute("profile.class.edit")
+	}
 	student := models.Student{}
 	if user.Student != nil {
 		student = *user.Student
@@ -85,11 +58,7 @@ func Edit(r *web.Request) *web.Response {
 		}
 		school = &s
 	}
-	studyChange, err := LatestStudyChange(r, user.ID)
-	if err != nil {
-		return web.Fail(err)
-	}
-	studyRules, err := RulesFor(r, user)
+	study, err := studySummary(r, student)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -99,22 +68,103 @@ func Edit(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Profile/Edit", inertia.Props{
-		"levels":     levels,
-		"openTracks": open,
-		"subjects":   subjects,
-		"districts":  Districts,
-		"profile": map[string]any{
-			"institution": student.Institution, "district": student.District, "class_no": student.ClassNo,
-			"target_exam": student.TargetExam, "guardian_phone": student.GuardianPhone,
-		},
+		"districts":   Districts,
+		"profile":     Details(student),
+		"study":       study,
 		"hasPassword": user.HasPassword(),
 		"account":     account,
 		"badges":      badges,
 		"school":      school,
-		"studyChange": studyChange,
-		"studyRules":  studyRules,
 		"aiKeys":      aiKeys,
 	})
+}
+
+// Details are the student's own details, which they change on the profile page without any approval.
+func Details(student models.Student) map[string]any {
+	return map[string]any{
+		"institution": student.Institution, "district": student.District, "class_no": student.ClassNo,
+		"target_exam": student.TargetExam, "guardian_phone": student.GuardianPhone,
+	}
+}
+
+// studySummary names the student's group and level for the profile page, with whether a change waits for an admin.
+func studySummary(ctx context.Context, student models.Student) (map[string]any, error) {
+	summary := map[string]any{"track": nil, "level": nil, "class_no": student.ClassNo, "pending": false}
+	if student.Track == nil {
+		return summary, nil
+	}
+	track, err := trackFor(ctx, *student.Track)
+	if err != nil {
+		if db.IsNotFound(err) {
+			return summary, nil
+		}
+		return nil, err
+	}
+	summary["track"] = map[string]string{"name_en": track.NameEn, "name_bn": track.NameBn}
+	if track.Level != nil {
+		summary["level"] = map[string]string{"name_en": track.Level.NameEn, "name_bn": track.Level.NameBn}
+	}
+	pending, err := model.Query[models.StudentProfileChange]().
+		WhereEq("user_id", student.UserID).
+		WhereEq("status", models.StudentProfileChangePending).
+		Exists(ctx)
+	if err != nil {
+		return nil, err
+	}
+	summary["pending"] = pending
+
+	return summary, nil
+}
+
+// UpdateDetails is what the profile page saves. Class and group are saved on their own page, through Apply.
+type UpdateDetails struct {
+	Name          string  `json:"name"`
+	TargetExam    *string `json:"target_exam"`
+	Institution   *string `json:"institution"`
+	District      *string `json:"district"`
+	GuardianPhone *string `json:"guardian_phone"`
+}
+
+func (f *UpdateDetails) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Name, rule.Required, rule.Max(100), actions.NameRule),
+		rule.Field(&f.TargetExam, rule.Max(100)),
+		rule.Field(&f.Institution, rule.Max(150)),
+		rule.Field(&f.District, rule.In(Districts...)),
+		rule.Field(&f.GuardianPhone, rule.Max(20), guardianPhone),
+	)
+}
+
+func Update(r *web.Request) *web.Response {
+	form, err := r.Validate[UpdateDetails]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	user := models.CurrentUser(r)
+	err = db.Transaction(r, func(ctx context.Context) error {
+		if err := model.Update(ctx, user, db.Values{"name": form.Name}); err != nil {
+			return err
+		}
+		student, _, err := model.UpdateOrCreate[models.Student](ctx,
+			db.Values{"user_id": user.ID},
+			db.Values{
+				"target_exam":    form.TargetExam,
+				"institution":    form.Institution,
+				"district":       form.District,
+				"guardian_phone": normalizedPhone(form.GuardianPhone),
+			},
+		)
+		user.Student = &student
+		return err
+	})
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	inertia.Flash(r, "toast", "Profile saved. · প্রোফাইল সংরক্ষিত হয়েছে।")
+
+	return web.RedirectRoute("profile.edit")
 }
 
 type UpdateProfile struct {
@@ -131,61 +181,43 @@ type UpdateProfile struct {
 func (f *UpdateProfile) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Name, rule.Required, rule.Max(100), actions.NameRule),
-		rule.Field(&f.Track, rule.Required, model.Exists[models.Track]("slug"), rule.Func(func(ctx context.Context, field validation.Field) error {
-			open, err := catalog.OpenTracks(ctx)
-			if err != nil {
-				return err
-			}
-			if !slices.Contains(open, field.String()) {
-				return field.Fail("This class opens once its questions are ready. Pick another for now.")
-			}
-			return nil
-		})),
+		rule.Field(&f.Track, rule.Required, model.Exists[models.Track]("slug"), OpenTrack),
 		rule.Field(&f.ClassNo, rule.Between(1, 12)),
 		rule.Field(&f.TargetExam, rule.Max(100)),
 		rule.Field(&f.Institution, rule.Max(150)),
 		rule.Field(&f.District, rule.In(Districts...)),
 		rule.Field(&f.Reason, rule.Max(1000)),
-		rule.Field(&f.GuardianPhone, rule.Max(20), rule.Func(func(_ context.Context, field validation.Field) error {
-			if _, err := smsgateway.Normalize(field.String()); err != nil {
-				return field.Fail("Enter an 11-digit mobile number, such as 01712345678.")
-			}
-			return nil
-		})),
+		rule.Field(&f.GuardianPhone, rule.Max(20), guardianPhone),
 	)
 }
 
-func Update(r *web.Request) *web.Response {
-	form, err := r.Validate[UpdateProfile]()
+// OpenTrack accepts only a group whose questions are ready.
+var OpenTrack = rule.Func(func(ctx context.Context, field validation.Field) error {
+	open, err := catalog.OpenTracks(ctx)
 	if err != nil {
-		return web.Fail(err)
+		return err
+	}
+	if !slices.Contains(open, field.String()) {
+		return field.Fail("This class opens once its questions are ready. Pick another for now.")
+	}
+	return nil
+})
+
+var guardianPhone = rule.Func(func(_ context.Context, field validation.Field) error {
+	if _, err := smsgateway.Normalize(field.String()); err != nil {
+		return field.Fail("Enter an 11-digit mobile number, such as 01712345678.")
+	}
+	return nil
+})
+
+// ForStudent fills the student's saved name and details around a new class and group, so Apply changes only those.
+func ForStudent(user *models.User, track string, classNo *int, reason string) UpdateProfile {
+	form := UpdateProfile{Name: user.Name, Track: track, ClassNo: classNo, Reason: reason}
+	if s := user.Student; s != nil {
+		form.TargetExam, form.Institution, form.District, form.GuardianPhone = s.TargetExam, s.Institution, s.District, s.GuardianPhone
 	}
 
-	user := models.CurrentUser(r)
-	hadProfile, err := model.Query[models.Student]().WhereEq("user_id", user.ID).WhereNotNull("track").Exists(r)
-	if err != nil {
-		return web.Fail(err)
-	}
-	outcome, err := Apply(r, user, form)
-	if err != nil {
-		return Failure(err)
-	}
-	switch outcome {
-	case Requested:
-		inertia.Flash(r, "toast", "Request sent. Your current subjects stay until an admin approves it. · অনুরোধ পাঠানো হয়েছে।")
-		return web.RedirectRoute("profile.edit")
-	case Changed:
-		inertia.Flash(r, "toast", "Study group changed. Your subjects are updated. · পড়ার গ্রুপ বদলানো হয়েছে।")
-		return web.RedirectRoute("dashboard")
-	}
-
-	inertia.Flash(r, "toast", "Profile saved.")
-	// New students are offered the placement test; they can skip it.
-	if !hadProfile && !user.IsStaff() {
-		return web.RedirectRoute("placement.show")
-	}
-
-	return web.RedirectRoute("dashboard")
+	return form
 }
 
 // Save stores the user's name and their Student row, with the level of the group they picked.
@@ -391,15 +423,6 @@ func sameClassNo(a, b *int) bool {
 }
 
 func saveProfile(ctx context.Context, user *models.User, form UpdateProfile, level, track *string, classNo *int) error {
-	guardian := form.GuardianPhone
-	if guardian != nil {
-		if phone, err := smsgateway.Normalize(*guardian); err == nil {
-			guardian = &phone
-		} else {
-			guardian = nil
-		}
-	}
-
 	if err := model.Update(ctx, user, db.Values{"name": form.Name}); err != nil {
 		return err
 	}
@@ -413,7 +436,7 @@ func saveProfile(ctx context.Context, user *models.User, form UpdateProfile, lev
 			"target_exam":    form.TargetExam,
 			"institution":    form.Institution,
 			"district":       form.District,
-			"guardian_phone": guardian,
+			"guardian_phone": normalizedPhone(form.GuardianPhone),
 		},
 	)
 	if err != nil {
@@ -422,6 +445,19 @@ func saveProfile(ctx context.Context, user *models.User, form UpdateProfile, lev
 	user.Student = &student
 
 	return nil
+}
+
+// normalizedPhone stores a guardian's number in +880 form, or nothing when it is not a Bangladeshi mobile number.
+func normalizedPhone(phone *string) *string {
+	if phone == nil {
+		return nil
+	}
+	normal, err := smsgateway.Normalize(*phone)
+	if err != nil {
+		return nil
+	}
+
+	return &normal
 }
 
 var Districts = []string{

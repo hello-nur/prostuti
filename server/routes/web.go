@@ -56,6 +56,7 @@ import (
 	"app/handlers/placements"
 	"app/handlers/profile"
 	"app/handlers/profileaikeys"
+	"app/handlers/profileclasses"
 	"app/handlers/profileschools"
 	"app/handlers/progress"
 	"app/handlers/pushsubscriptions"
@@ -157,6 +158,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Post("/bookmarks", bookmarks.Store).Name("bookmarks.store").Middleware(middleware.ThrottlePerMinute(60).WithBucket("bookmarks"))
 			route.Delete("/bookmarks/{bookmark}", bookmarks.Destroy).Name("bookmarks.destroy")
 			route.Put("/profile", profile.Update).Name("profile.update")
+			route.Get("/profile/class", profileclasses.Edit).Name("profile.class.edit")
+			route.Put("/profile/class", profileclasses.Update).Name("profile.class.update")
 			route.Put("/profile/school", profileschools.Update).Name("profile.school.update")
 			route.Delete("/profile/study-change", studychanges.Destroy).Name("profile.study-change.destroy")
 			route.Put("/profile/ai-keys", profileaikeys.Update).Name("profile.ai-keys.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("ai-keys"))

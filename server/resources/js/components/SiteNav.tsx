@@ -399,7 +399,11 @@ export function AccountMenu({ user }: { user: AuthUser }) {
                     <div className="pt-1.5">
                         <Link href="/profile" className={`${row} text-ink hover:bg-pri-soft/60`}>
                             <Icon name="user" className="size-5 text-mute" />
-                            Profile and class
+                            Profile
+                        </Link>
+                        <Link href="/profile/class" className={`${row} text-ink hover:bg-pri-soft/60`}>
+                            <Icon name="book" className="size-5 text-mute" />
+                            Class and group
                         </Link>
                         {user.is_staff && (
                             <Link href="/admin" className={`${row} text-warn hover:bg-warn-soft`}>

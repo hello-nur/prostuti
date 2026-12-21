@@ -41,7 +41,7 @@ func TestStudentsRegisterWithTheirPhoneAndSignInWithAPassword(t *testing.T) {
 	client.From("/register").Post("/register", signUp("01712-345678")).AssertRedirect("/dashboard").AssertAuthenticated()
 	client.AssertDatabaseHas("users", db.Values{"phone": "+8801712345678", "name": "Rahim Uddin", "role": "student", "phone_verified_at": nil})
 	texts.AssertNothingSent()
-	client.Get("/dashboard").AssertRedirect("/profile")
+	client.Get("/dashboard").AssertRedirect("/profile/class")
 
 	guest := client.NewBrowser()
 	guest.From("/register").Post("/register", signUp("01712345678")).AssertRedirectBackWithErrors("phone")
@@ -83,7 +83,7 @@ func TestSMSVerificationHoldsNewStudentsUntilTheyTypeTheCode(t *testing.T) {
 	client.From("/verify-phone").Post("/verify-phone", url.Values{"code": {"000000"}}).AssertRedirectBackWithErrors("code")
 	client.From("/verify-phone").Post("/verify-phone", url.Values{"code": {lastCode(t, texts)}}).AssertRedirect("/dashboard")
 	client.AssertDatabaseMissing("users", db.Values{"phone": "+8801812345678", "phone_verified_at": nil})
-	client.Get("/dashboard").AssertRedirect("/profile")
+	client.Get("/dashboard").AssertRedirect("/profile/class")
 }
 
 func TestEmailVerificationAsksForAnEmailAndHoldsStudentsUntilTheyOpenTheLink(t *testing.T) {

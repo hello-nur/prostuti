@@ -69,7 +69,7 @@ export default function Dashboard({
                 <div>
                     <p className="text-sm text-mute">
                         {track.level?.name_en} · {track.name_en}{' '}
-                        <Link href="/profile" className="text-pri hover:underline">
+                        <Link href="/profile/class" className="text-pri hover:underline">
                             change
                         </Link>
                     </p>

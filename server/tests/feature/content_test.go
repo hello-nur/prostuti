@@ -62,7 +62,7 @@ func TestContentManagersBuildANewLevel(t *testing.T) {
 
 	student := client.Create(factories.Student)
 	// A student's first changes of group are their own free changes, with no admin needed.
-	client.ActingAs(&student).From("/profile").Put("/profile", url.Values{"name": {"Candidate"}, "track": {"bcs-preli"}}).
+	client.ActingAs(&student).From("/profile/class").Put("/profile/class", url.Values{"track": {"bcs-preli"}}).
 		AssertRedirect("/dashboard")
 	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "level": "bcs", "track": "bcs-preli"})
 }
@@ -223,7 +223,7 @@ func TestEverySchoolClassOpensWithTheStarterSet(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.Student)
 
-	client.ActingAs(&student).Get("/profile").AssertOK().
+	client.ActingAs(&student).Get("/profile/class").AssertOK().
 		AssertInertiaMatches(func(props *webtest.JSON) {
 			for class := 1; class <= 8; class++ {
 				props.Contains("openTracks", fmt.Sprintf("class-%d", class))
@@ -244,7 +244,7 @@ func TestASchoolClassClosesWhileNoneOfItsQuestionsArePublished(t *testing.T) {
 	client := tests.New(t)
 	ctx := client.Context()
 	student := client.Create(factories.Student)
-	as := client.ActingAs(&student).From("/profile")
+	as := client.ActingAs(&student).From("/profile/class")
 
 	var classSix []int64
 	for _, slug := range []string{"c6_ban", "c6_eng", "c6_math", "c6_sci", "c6_bgs", "c6_ict"} {
@@ -254,7 +254,7 @@ func TestASchoolClassClosesWhileNoneOfItsQuestionsArePublished(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	client.ActingAs(&student).Get("/profile").AssertOK().
+	client.ActingAs(&student).Get("/profile/class").AssertOK().
 		AssertInertiaMatches(func(props *webtest.JSON) {
 			props.Contains("openTracks", "ssc-science").Contains("openTracks", "class-5").
 				Where[[]any]("openTracks", func(open []any) bool {
@@ -266,7 +266,7 @@ func TestASchoolClassClosesWhileNoneOfItsQuestionsArePublished(t *testing.T) {
 				return true
 			})
 		})
-	as.Put("/profile", url.Values{"name": {"Rafi"}, "track": {"class-6"}}).AssertRedirectBackWithErrors("track")
+	as.Put("/profile/class", url.Values{"track": {"class-6"}}).AssertRedirectBackWithErrors("track")
 
 	bangla := subject(t, client, "c6_ban")
 	chapter, err := model.Query[models.Chapter]().WhereEq("subject_id", bangla.ID).WhereEq("number", 1).First(ctx)
@@ -281,7 +281,7 @@ func TestASchoolClassClosesWhileNoneOfItsQuestionsArePublished(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	as.Put("/profile", url.Values{"name": {"Rafi"}, "track": {"class-6"}}).AssertRedirect("/dashboard")
+	as.Put("/profile/class", url.Values{"track": {"class-6"}}).AssertRedirect("/dashboard")
 	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "level": "junior", "track": "class-6"})
 }
 

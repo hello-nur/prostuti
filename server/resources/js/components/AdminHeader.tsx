@@ -127,7 +127,7 @@ function StaffMenu({ user }: { user: AuthUser }) {
                             <Icon name="key" className="size-5 text-mute" />
                             {user.has_password ? 'Change password' : 'Add a password'}
                         </Link>
-                        <Link href={user.track ? '/dashboard' : '/profile'} className={row}>
+                        <Link href={user.track ? '/dashboard' : '/profile/class'} className={row}>
                             <Icon name="external" className="size-5 text-mute" />
                             Student site
                         </Link>

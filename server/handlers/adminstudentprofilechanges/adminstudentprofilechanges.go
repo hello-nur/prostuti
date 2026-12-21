@@ -226,7 +226,7 @@ func notifyStudent(ctx context.Context, change models.StudentProfileChange) erro
 		to = track.Level.NameEn + " " + track.NameEn
 	}
 	note := actions.Note{
-		Kind: models.NoteAccount, URL: "/profile", Dedupe: fmt.Sprintf("study-change:%d", change.ID),
+		Kind: models.NoteAccount, URL: "/profile/class", Dedupe: fmt.Sprintf("study-change:%d", change.ID),
 		TitleEn: "Study change approved", TitleBn: "পড়ার গ্রুপ পরিবর্তন অনুমোদিত",
 		BodyEn: "You now study " + to + ". Your subjects and mock tests are updated.",
 		BodyBn: "তোমার নতুন গ্রুপ: " + to + "। বিষয় ও মডেল টেস্ট হালনাগাদ হয়েছে।",

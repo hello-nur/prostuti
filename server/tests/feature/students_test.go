@@ -26,11 +26,13 @@ func TestStudentsSignUpWithGoogleAndPickTheirExam(t *testing.T) {
 	google.Get("/auth/google/callback").AssertRedirect("/dashboard")
 	client.AssertDatabaseHas("users", db.Values{"email": "rahim@example.com", "provider_id": "g-1", "role": "student"})
 
-	client.Get("/dashboard").AssertRedirect("/profile")
-	client.Get("/profile").AssertOK().AssertInertia("Profile/Edit")
+	client.Get("/dashboard").AssertRedirect("/profile/class")
+	client.Get("/profile").AssertRedirect("/profile/class")
+	client.Get("/profile/class").AssertOK().AssertInertia("Profile/Class")
 
-	client.From("/profile").Put("/profile", url.Values{"name": {"Rahim"}, "track": {"nope"}}).AssertRedirectBackWithErrors("track")
-	client.Put("/profile", url.Values{"name": {"Rahim"}, "track": {"hsc-science"}, "district": {"Dhaka"}}).AssertRedirect("/placement")
+	client.From("/profile/class").Put("/profile/class", url.Values{"track": {"nope"}}).AssertRedirectBackWithErrors("track")
+	client.Put("/profile/class", url.Values{"track": {"hsc-science"}}).AssertRedirect("/placement")
+	client.Put("/profile", url.Values{"name": {"Rahim"}, "district": {"Dhaka"}}).AssertRedirect("/profile")
 	client.AssertDatabaseHas("users", db.Values{"email": "rahim@example.com", "name": "Rahim"})
 	client.AssertDatabaseHas("students", db.Values{"level": "hsc", "track": "hsc-science", "district": "Dhaka"})
 

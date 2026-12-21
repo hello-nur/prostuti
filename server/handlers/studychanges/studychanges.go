@@ -45,5 +45,5 @@ func Destroy(r *web.Request) *web.Response {
 
 	inertia.Flash(r, "toast", "Request cancelled. · অনুরোধ বাতিল হয়েছে।")
 
-	return web.RedirectRoute("profile.edit")
+	return web.RedirectRoute("profile.class.edit")
 }

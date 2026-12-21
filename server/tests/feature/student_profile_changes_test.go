@@ -43,29 +43,29 @@ func TestStudentsChangeTheirGroupThemselvesUntilTheFreeChangesRunOut(t *testing.
 	client := tests.New(t)
 	freeStudyChanges(t, client, 2)
 	student := client.Create(factories.Student)
-	as := client.ActingAs(&student).From("/profile")
+	as := client.ActingAs(&student).From("/profile/class")
 
-	as.Get("/profile").AssertOK().AssertProp("studyRules.free_limit", 2).AssertProp("studyRules.left", 2)
+	as.Get("/profile/class").AssertOK().AssertProp("studyRules.free_limit", 2).AssertProp("studyRules.left", 2)
 
-	as.Put("/profile", url.Values{"name": {"Student"}, "track": {"hsc-science"}}).AssertRedirect("/dashboard")
+	as.Put("/profile/class", url.Values{"track": {"hsc-science"}}).AssertRedirect("/dashboard")
 	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "level": "hsc", "track": "hsc-science"})
 	client.AssertDatabaseHas("student_profile_changes", db.Values{"user_id": student.ID, "to_track": "hsc-science", "status": "applied"})
 	client.AssertDatabaseHas("audit_logs", db.Values{"action": "student.profile_changed", "user_id": student.ID})
 
-	as.Put("/profile", url.Values{"name": {"Student"}, "track": {"ssc-science"}}).AssertRedirect("/dashboard")
+	as.Put("/profile/class", url.Values{"track": {"ssc-science"}}).AssertRedirect("/dashboard")
 	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "track": "ssc-science"})
 
 	// Free changes are used up: the next one needs a reason and waits for an admin.
-	as.Get("/profile").AssertOK().AssertProp("studyRules.used", 2).AssertProp("studyRules.left", 0)
-	as.Put("/profile", url.Values{"name": {"Student"}, "track": {"hsc-science"}}).AssertRedirectBackWithErrors("reason")
-	as.Put("/profile", url.Values{"name": {"Student"}, "track": {"hsc-science"}, "reason": {"My school moved me to HSC."}}).
-		AssertRedirect("/profile")
+	as.Get("/profile/class").AssertOK().AssertProp("studyRules.used", 2).AssertProp("studyRules.left", 0)
+	as.Put("/profile/class", url.Values{"track": {"hsc-science"}}).AssertRedirectBackWithErrors("reason")
+	as.Put("/profile/class", url.Values{"track": {"hsc-science"}, "reason": {"My school moved me to HSC."}}).
+		AssertRedirect("/profile/class")
 	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "track": "ssc-science"})
-	as.Get("/profile").AssertOK().AssertProp("studyChange.status", "pending").AssertProp("auth.user.track", "ssc-science")
+	as.Get("/profile/class").AssertOK().AssertProp("studyChange.status", "pending").AssertProp("auth.user.track", "ssc-science")
 
 	// Other details still save straight away while the request waits.
-	as.Put("/profile", url.Values{"name": {"Student Two"}, "track": {"ssc-science"}, "district": {"Dhaka"}}).
-		AssertRedirect("/dashboard")
+	as.Put("/profile", url.Values{"name": {"Student Two"}, "district": {"Dhaka"}}).
+		AssertRedirect("/profile")
 	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "track": "ssc-science", "district": "Dhaka"})
 }
 
@@ -81,7 +81,7 @@ func TestFreeChangesFromBeforeThePeriodDoNotCount(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	client.ActingAs(&student).From("/profile").Put("/profile", url.Values{"name": {"Student"}, "track": {"hsc-science"}}).
+	client.ActingAs(&student).From("/profile/class").Put("/profile/class", url.Values{"track": {"hsc-science"}}).
 		AssertRedirect("/dashboard")
 	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "track": "hsc-science"})
 }
@@ -90,13 +90,13 @@ func TestStaffChangeTheirGroupStraightAway(t *testing.T) {
 	client := tests.New(t)
 	freeStudyChanges(t, client, 0)
 	admin := client.Create(factories.Staff(models.Admin))
-	as := client.ActingAs(&admin).From("/profile")
-	as.Put("/profile", url.Values{"name": {"Admin"}, "track": {"ssc-science"}}).AssertRedirect("/dashboard")
+	as := client.ActingAs(&admin).From("/profile/class")
+	as.Put("/profile/class", url.Values{"track": {"ssc-science"}}).AssertRedirect("/dashboard")
 
-	as.Put("/profile", url.Values{"name": {"Admin"}, "track": {"hsc-science"}}).AssertRedirect("/dashboard")
+	as.Put("/profile/class", url.Values{"track": {"hsc-science"}}).AssertRedirect("/dashboard")
 	client.AssertDatabaseHas("students", db.Values{"user_id": admin.ID, "track": "hsc-science"})
 	client.AssertDatabaseCount("student_profile_changes", 0)
-	as.Get("/profile").AssertOK().AssertProp("studyRules.staff", true)
+	as.Get("/profile/class").AssertOK().AssertProp("studyRules.staff", true)
 }
 
 func TestAdminsApproveARequestAndTheStudentIsTold(t *testing.T) {
@@ -104,12 +104,12 @@ func TestAdminsApproveARequestAndTheStudentIsTold(t *testing.T) {
 	freeStudyChanges(t, client, 0)
 	student := client.Create(factories.Student)
 	admin := client.Create(factories.Staff(models.Admin))
-	as := client.ActingAs(&student).From("/profile")
+	as := client.ActingAs(&student).From("/profile/class")
 
-	as.Put("/profile", url.Values{"name": {"Student"}, "track": {"hsc-science"}}).AssertRedirectBackWithErrors("reason")
-	as.Put("/profile", url.Values{
-		"name": {"Student"}, "track": {"hsc-science"}, "reason": {"I changed schools and need the HSC subjects."},
-	}).AssertRedirect("/profile")
+	as.Put("/profile/class", url.Values{"track": {"hsc-science"}}).AssertRedirectBackWithErrors("reason")
+	as.Put("/profile/class", url.Values{
+		"track": {"hsc-science"}, "reason": {"I changed schools and need the HSC subjects."},
+	}).AssertRedirect("/profile/class")
 	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "track": "ssc-science"})
 	change := latestChange(t, client, student.ID)
 	if change.Status != models.StudentProfileChangePending {
@@ -135,14 +135,14 @@ func TestStudentsFillInABlankClassWithoutApproval(t *testing.T) {
 	client := tests.New(t)
 	freeStudyChanges(t, client, 0)
 	student := client.Create(factories.Student)
-	as := client.ActingAs(&student).From("/profile")
+	as := client.ActingAs(&student).From("/profile/class")
 
-	as.Put("/profile", url.Values{"name": {"Student"}, "track": {"ssc-science"}, "class_no": {"9"}}).
+	as.Put("/profile/class", url.Values{"track": {"ssc-science"}, "class_no": {"9"}}).
 		AssertRedirect("/dashboard")
 	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "track": "ssc-science", "class_no": 9})
 	client.AssertDatabaseCount("student_profile_changes", 0)
 
-	as.Put("/profile", url.Values{"name": {"Student"}, "track": {"ssc-science"}, "class_no": {"10"}}).
+	as.Put("/profile/class", url.Values{"track": {"ssc-science"}, "class_no": {"10"}}).
 		AssertRedirectBackWithErrors("reason")
 	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "class_no": 9})
 }
@@ -152,13 +152,13 @@ func TestPendingStudyChangeBlocksDuplicatesAndRejectionKeepsTheCurrentGroup(t *t
 	freeStudyChanges(t, client, 0)
 	student := client.Create(factories.Student)
 	admin := client.Create(factories.Staff(models.Admin))
-	as := client.ActingAs(&student).From("/profile")
+	as := client.ActingAs(&student).From("/profile/class")
 
-	as.Put("/profile", url.Values{
-		"name": {"Student"}, "track": {"hsc-science"}, "reason": {"I need the HSC curriculum."},
-	}).AssertRedirect("/profile")
-	as.Put("/profile", url.Values{
-		"name": {"Student"}, "track": {"bcs-preli"}, "reason": {"I changed my exam plan."},
+	as.Put("/profile/class", url.Values{
+		"track": {"hsc-science"}, "reason": {"I need the HSC curriculum."},
+	}).AssertRedirect("/profile/class")
+	as.Put("/profile/class", url.Values{
+		"track": {"bcs-preli"}, "reason": {"I changed my exam plan."},
 	}).AssertRedirectBackWithErrors("track")
 
 	change := latestChange(t, client, student.ID)
@@ -174,7 +174,7 @@ func TestPendingStudyChangeBlocksDuplicatesAndRejectionKeepsTheCurrentGroup(t *t
 	client.AssertDatabaseHas("students", db.Values{"user_id": student.ID, "track": "ssc-science"})
 	client.AssertDatabaseHas("student_profile_changes", db.Values{"id": change.ID, "status": "rejected"})
 	client.AssertDatabaseHas("inbox_messages", db.Values{"user_id": student.ID, "title_en": "Study change not approved"})
-	client.ActingAs(&student).Get("/profile").
+	client.ActingAs(&student).Get("/profile/class").
 		AssertOK().
 		AssertProp("studyChange.status", "rejected").
 		AssertProp("studyChange.review_note", "Please submit your school document first.")
@@ -184,18 +184,18 @@ func TestStudentsCancelARequestAndAskForAnother(t *testing.T) {
 	client := tests.New(t)
 	freeStudyChanges(t, client, 0)
 	student := client.Create(factories.Student)
-	as := client.ActingAs(&student).From("/profile")
+	as := client.ActingAs(&student).From("/profile/class")
 
 	as.Delete("/profile/study-change").AssertRedirectBackWithErrors("track")
-	as.Put("/profile", url.Values{"name": {"Student"}, "track": {"hsc-science"}, "reason": {"Wrong pick."}}).
-		AssertRedirect("/profile")
-	as.Delete("/profile/study-change").AssertRedirect("/profile")
+	as.Put("/profile/class", url.Values{"track": {"hsc-science"}, "reason": {"Wrong pick."}}).
+		AssertRedirect("/profile/class")
+	as.Delete("/profile/study-change").AssertRedirect("/profile/class")
 	client.AssertDatabaseHas("student_profile_changes", db.Values{"user_id": student.ID, "status": "cancelled"})
 	client.AssertDatabaseHas("audit_logs", db.Values{"action": "student.profile_change_cancelled", "user_id": student.ID})
-	as.Get("/profile").AssertOK().AssertProp("studyChange", nil)
+	as.Get("/profile/class").AssertOK().AssertProp("studyChange", nil)
 
-	as.Put("/profile", url.Values{"name": {"Student"}, "track": {"hsc-business"}, "reason": {"I moved to the business group."}}).
-		AssertRedirect("/profile")
+	as.Put("/profile/class", url.Values{"track": {"hsc-business"}, "reason": {"I moved to the business group."}}).
+		AssertRedirect("/profile/class")
 	client.AssertDatabaseHas("student_profile_changes", db.Values{"user_id": student.ID, "to_track": "hsc-business", "status": "pending"})
 }
 
@@ -229,12 +229,12 @@ func TestAdminsFilterStudyChangeRequestsAndKeepTheirFiltersAfterADecision(t *tes
 	science := client.Create(factories.Student)
 	business := client.Create(factories.Student)
 
-	client.ActingAs(&science).From("/profile").Put("/profile", url.Values{
-		"name": {"Science Student"}, "track": {"hsc-science"}, "reason": {"I need the HSC curriculum."},
-	}).AssertRedirect("/profile")
-	client.ActingAs(&business).From("/profile").Put("/profile", url.Values{
-		"name": {"Business Student"}, "track": {"hsc-business"}, "reason": {"I moved to the business group."},
-	}).AssertRedirect("/profile")
+	client.ActingAs(&science).From("/profile/class").Put("/profile/class", url.Values{
+		"track": {"hsc-science"}, "reason": {"I need the HSC curriculum."},
+	}).AssertRedirect("/profile/class")
+	client.ActingAs(&business).From("/profile/class").Put("/profile/class", url.Values{
+		"track": {"hsc-business"}, "reason": {"I moved to the business group."},
+	}).AssertRedirect("/profile/class")
 	change := latestChange(t, client, science.ID)
 	as := client.ActingAs(&admin)
 

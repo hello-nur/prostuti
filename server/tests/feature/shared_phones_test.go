@@ -23,10 +23,10 @@ func TestFilteredNamesAreRefused(t *testing.T) {
 	student := client.Create(studentFrom("ssc-science", "Dhaka"))
 
 	as := client.ActingAs(&student).From("/profile")
-	as.Put("/profile", url.Values{"name": {"F.u.c.k Boy"}, "track": {"ssc-science"}}).AssertRedirectBackWithErrors("name")
-	as.Put("/profile", url.Values{"name": {"খানকি"}, "track": {"ssc-science"}}).AssertRedirectBackWithErrors("name")
+	as.Put("/profile", url.Values{"name": {"F.u.c.k Boy"}}).AssertRedirectBackWithErrors("name")
+	as.Put("/profile", url.Values{"name": {"খানকি"}}).AssertRedirectBackWithErrors("name")
 	// Short words match only on their own, so ordinary names that contain them still pass.
-	as.Put("/profile", url.Values{"name": {"Sussex Hassan"}, "track": {"ssc-science"}}).AssertRedirect("/dashboard")
+	as.Put("/profile", url.Values{"name": {"Sussex Hassan"}}).AssertRedirect("/profile")
 	client.ActingAs(&student).From("/friends").Post("/groups", url.Values{"name": {"sh1t squad"}, "weekly_goal": {"500"}}).AssertRedirectBackWithErrors("name")
 	tokenBrowser(t, client, &student).PutJSON("/api/v1/me", map[string]any{"name": "B1tch", "track": "ssc-science"}).
 		AssertUnprocessable().AssertJSONStructure(map[string]any{"errors": []any{"name"}})

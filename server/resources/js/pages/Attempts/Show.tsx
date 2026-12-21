@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import AnswerByType, { type TypedResponse } from '@/components/AnswerByType';
 import BookmarkButton from '@/components/BookmarkButton';
 import ConceptCard from '@/components/ConceptCard';
+import { confirmAction } from '@/components/confirm';
 import { round } from '@/components/format';
 import MathText from '@/components/MathText';
 import AppLayout from '@/layouts/AppLayout';
@@ -111,14 +112,25 @@ export default function Show({
         );
     };
 
-    const submit = () => {
+    const submit = async () => {
         const left = questions.length - answered;
-        if (
-            left > 0 &&
-            !window.confirm(`${left} ${left === 1 ? 'question is' : 'questions are'} not answered. Submit anyway?`)
-        )
-            return;
-        router.post(`/tests/${attempt.id}/submission`);
+        const sure = await confirmAction(
+            left > 0
+                ? {
+                      title: `${left} ${left === 1 ? 'question is' : 'questions are'} not answered`,
+                      text: `You answered ${answered} of ${questions.length}. Unanswered questions get no marks, and you cannot change your answers after you submit. · ${left}টি প্রশ্নের উত্তর দেওয়া হয়নি। তবুও জমা দেবে?`,
+                      confirm: 'Submit anyway',
+                      cancel: 'Keep answering',
+                  }
+                : {
+                      title: 'Submit your test?',
+                      text: 'You answered every question. You cannot change your answers after you submit. · পরীক্ষা জমা দেবে?',
+                      confirm: 'Submit',
+                      cancel: 'Check again',
+                      icon: 'question',
+                  },
+        );
+        if (sure) router.post(`/tests/${attempt.id}/submission`);
     };
 
     const shown = finished && filter === 'wrong' ? questions.filter((q) => q.is_correct !== true) : questions;

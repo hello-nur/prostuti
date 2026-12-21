@@ -20,7 +20,7 @@ func TestNewStudentsAreOfferedAPlacementTestTheyCanSkip(t *testing.T) {
 	fillSubject(t, client, "ssc_phy", 12)
 	newcomer := client.Create(factories.User)
 
-	client.ActingAs(&newcomer).From("/profile").Put("/profile", url.Values{"name": {"Mitu"}, "track": {"ssc-science"}}).AssertRedirect("/placement")
+	client.ActingAs(&newcomer).From("/profile/class").Put("/profile/class", url.Values{"track": {"ssc-science"}}).AssertRedirect("/placement")
 	newcomer, err := model.Query[models.User]().With("student").Find(client.Context(), newcomer.ID)
 	if err != nil {
 		t.Fatal(err)

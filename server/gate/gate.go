@@ -28,7 +28,7 @@ func (HasProfile) Handle(r *web.Request, next web.Next) *web.Response {
 		return web.RedirectRoute("admin.home")
 	}
 
-	return web.RedirectRoute("profile.edit")
+	return web.RedirectRoute("profile.class.edit")
 }
 
 // Verified sends students to verify their number or email first, when admins turned that on. Staff are never held back.

@@ -55,7 +55,7 @@ func TestStudentsSignInWithACodeTextedToTheirPhone(t *testing.T) {
 	client.From("/login/code").Post("/login/code", url.Values{"code": {lastCode(t, texts)}}).AssertRedirect("/dashboard").AssertAuthenticated()
 
 	client.AssertDatabaseHas("users", db.Values{"phone": "+8801712345678", "role": "student"})
-	client.Get("/dashboard").AssertRedirect("/profile")
+	client.Get("/dashboard").AssertRedirect("/profile/class")
 }
 
 func TestPhoneCodesAreLimited(t *testing.T) {
