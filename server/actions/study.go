@@ -11,7 +11,6 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
-	"app/ai"
 	"app/models"
 	"app/services"
 	"app/settings"
@@ -110,68 +109,6 @@ func AIPracticeUsed(ctx context.Context, userID int64) (int, error) {
 		Count(ctx)
 
 	return int(n), err
-}
-
-// AskTutor saves the student's message and the tutor's reply. A failed reply leaves no trace, so the student can ask again.
-func AskTutor(ctx context.Context, user *models.User, message string) (*models.TutorMessage, error) {
-	cfg, err := studyAI(ctx)
-	if err != nil {
-		return nil, err
-	}
-	asked, err := model.Query[models.TutorMessage]().
-		WhereEq("user_id", user.ID).
-		WhereEq("role", "user").
-		WhereGe("created_at", date.Now(ctx).Add(-24*time.Hour)).
-		Count(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if cfg.TutorPerDay > 0 && asked >= cfg.TutorPerDay {
-		return nil, ErrAILimit
-	}
-
-	question := models.TutorMessage{UserID: user.ID, Role: "user", Content: strings.TrimSpace(message)}
-	if err := model.Create(ctx, &question); err != nil {
-		return nil, err
-	}
-
-	reply, err := tutorReply(ctx, user)
-	if err != nil {
-		_ = model.Delete(ctx, &question)
-		return nil, err
-	}
-
-	answer := models.TutorMessage{UserID: user.ID, Role: "assistant", Content: reply}
-	if err := model.Create(ctx, &answer); err != nil {
-		return nil, err
-	}
-
-	return &answer, nil
-}
-
-func tutorReply(ctx context.Context, user *models.User) (string, error) {
-	recent, err := model.Query[models.TutorMessage]().WhereEq("user_id", user.ID).OrderByDesc("id").Limit(12).Get(ctx)
-	if err != nil {
-		return "", err
-	}
-	history := make([]ai.Turn, 0, len(recent))
-	for i := len(recent) - 1; i >= 0; i-- {
-		history = append(history, ai.Turn{Role: recent[i].Role, Content: recent[i].Content})
-	}
-
-	level := "secondary school"
-	if user.HasProfile() {
-		if track, err := model.Query[models.Track]().With("level").WhereEq("slug", user.TrackSlug()).First(ctx); err == nil {
-			level = track.Level.NameEn + " " + track.NameEn
-		}
-	}
-
-	client, err := services.AI(ctx)
-	if err != nil {
-		return "", err
-	}
-
-	return client.Tutor(ctx, level, history, &user.ID)
 }
 
 // studyAI returns the settings when students may use AI now, or why they may not.

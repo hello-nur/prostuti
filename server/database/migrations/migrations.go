@@ -50,4 +50,7 @@ var All = []db.Migration{
 	{Name: "2026_12_21_000013_create_sms_sends_and_sponsors", Run: createSMSSendsAndSponsors},
 	{Name: "2026_12_21_000014_add_two_factor_policy_to_users", Run: addTwoFactorPolicyToUsers},
 	{Name: "2026_12_21_000015_create_student_profile_changes", Run: createStudentProfileChanges},
+	{Name: "2026_12_21_000016_create_tutor_chats_and_ai_keys", Run: createTutorChatsAndAIKeys},
+	{Name: "2026_12_21_000017_add_uuid_to_tutor_chats", Run: addUUIDToTutorChats},
+	{Name: "2026_12_21_000018_add_sharing_to_tutor_chats", Run: addSharingToTutorChats},
 }

@@ -13,6 +13,7 @@ import (
 	"app/gate"
 	"app/handlers/accountdeletions"
 	"app/handlers/accountexports"
+	"app/handlers/aikeytests"
 	"app/handlers/aipractice"
 	"app/handlers/answers"
 	"app/handlers/assignmentattempts"
@@ -54,6 +55,7 @@ import (
 	"app/handlers/phoneverifications"
 	"app/handlers/placements"
 	"app/handlers/profile"
+	"app/handlers/profileaikeys"
 	"app/handlers/profileschools"
 	"app/handlers/progress"
 	"app/handlers/pushsubscriptions"
@@ -68,6 +70,7 @@ import (
 	"app/handlers/schoolsearch"
 	"app/handlers/sessions"
 	"app/handlers/sharecards"
+	"app/handlers/sharedtutorchats"
 	"app/handlers/sheets"
 	"app/handlers/sitemap"
 	"app/handlers/snaps"
@@ -81,7 +84,11 @@ import (
 	"app/handlers/supportreplies"
 	"app/handlers/teaching"
 	"app/handlers/today"
+	"app/handlers/tutorchats"
+	"app/handlers/tutorchatsends"
+	"app/handlers/tutorchatshares"
 	"app/handlers/tutormessages"
+	"app/handlers/tutorsaved"
 	"app/handlers/twofactor"
 	"app/handlers/twofactorchallenges"
 	"app/handlers/unsubscribes"
@@ -152,6 +159,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Put("/profile", profile.Update).Name("profile.update")
 			route.Put("/profile/school", profileschools.Update).Name("profile.school.update")
 			route.Delete("/profile/study-change", studychanges.Destroy).Name("profile.study-change.destroy")
+			route.Put("/profile/ai-keys", profileaikeys.Update).Name("profile.ai-keys.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("ai-keys"))
+			route.Delete("/profile/ai-keys/{provider}", profileaikeys.Destroy).Name("profile.ai-keys.destroy")
+			route.Post("/profile/ai-keys/test", aikeytests.Store).Name("profile.ai-keys.test").Middleware(middleware.ThrottlePerMinute(5).WithBucket("ai-key-tests"))
 			route.Get("/school-search", schoolsearch.Index).Name("school-search.index").Middleware(middleware.ThrottlePerMinute(60).WithBucket("school-search"))
 			route.Get("/account/export", accountexports.Show).Name("account.export").Middleware(middleware.ThrottlePerMinute(5).WithBucket("account-export"))
 			route.Post("/account/deletion", accountdeletions.Store).Name("account.deletion.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("account-deletion"))
@@ -209,9 +219,18 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/progress", progress.Show).Name("progress.show")
 				route.Get("/ai-practice", aipractice.Create).Name("ai-practice.create")
 				route.Post("/ai-practice", aipractice.Store).Name("ai-practice.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("ai-practice"))
-				route.Get("/tutor", tutormessages.Index).Name("tutor.index")
-				route.Post("/tutor/messages", tutormessages.Store).Name("tutor.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("tutor"))
-				route.Delete("/tutor/messages", tutormessages.Destroy).Name("tutor.destroy")
+				route.Get("/tutor", tutorchats.Index).Name("tutor.index")
+				route.Get("/tutor/saved", tutorsaved.Index).Name("tutor.saved")
+				route.Post("/tutor/chats", tutorchats.Store).Name("tutor.chats.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("tutor-chats"))
+				route.Put("/tutor/chats/{chat}", tutorchats.Update).Name("tutor.chats.update")
+				route.Delete("/tutor/chats/{chat}", tutorchats.Destroy).Name("tutor.chats.destroy")
+				route.Post("/tutor/chats/{chat}/share", tutorchatshares.Store).Name("tutor.chats.share.store")
+				route.Delete("/tutor/chats/{chat}/share", tutorchatshares.Destroy).Name("tutor.chats.share.destroy")
+				route.Post("/tutor/chats/{chat}/sends", tutorchatsends.Store).Name("tutor.chats.sends.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("tutor-chat-sends"))
+				route.Get("/tutor/shared/{token}", sharedtutorchats.Show).Name("tutor.shared.show")
+				route.Post("/tutor/shared/{token}/copy", sharedtutorchats.Store).Name("tutor.shared.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("tutor-shared-copies"))
+				route.Post("/tutor/chats/{chat}/messages", tutormessages.Store).Name("tutor.messages.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("tutor"))
+				route.Put("/tutor/messages/{message}", tutormessages.Update).Name("tutor.messages.update")
 				route.Get("/exams", exams.Index).Name("exams.index")
 				route.Get("/exams/{exam}", exams.Show).Name("exams.show")
 				route.Post("/exams/{exam}/sitting", examsittings.Store).Name("exams.sitting.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("exam-sittings"))

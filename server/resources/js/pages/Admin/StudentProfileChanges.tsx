@@ -93,7 +93,7 @@ async function confirmDecision(status: Decision, studentName: string, note = '')
     return result.isConfirmed ? String(result.value ?? '').trim() : null;
 }
 
-const DEFAULT_FILTERS: Filters = { status: 'pending', search: '', track: '' };
+const DEFAULT_FILTERS: Filters = { status: 'all', search: '', track: '' };
 const ALL_STATUSES = Object.keys(STATUS) as Status[];
 
 export default function StudentProfileChanges({
@@ -131,14 +131,14 @@ export default function StudentProfileChanges({
     const groupName = (slug: string, classNo: number | null) =>
         (tracks.find((track) => track.slug === slug)?.label ?? slug) + (classNo ? ` · Class ${classNo}` : '');
     const studentName = (request: Request) => request.user?.name ?? `Student #${request.user_id}`;
-    const filtered = filters.status !== 'pending' || !!filters.search || !!filters.track;
+    const filtered = filters.status !== 'all' || !!filters.search || !!filters.track;
 
     const apply = (change: Partial<Filters>) => {
         const next = { ...filters, search, ...change };
         router.get(
             PATH,
             {
-                status: next.status === 'pending' ? undefined : next.status,
+                status: next.status === 'all' ? undefined : next.status,
                 search: next.search || undefined,
                 track: next.track || undefined,
             },
@@ -258,12 +258,12 @@ export default function StudentProfileChanges({
                     value={filters.status}
                     onChange={(event) => apply({ status: event.target.value as Filters['status'] })}
                 >
+                    <option value="all">All requests</option>
                     {statuses.map((status) => (
                         <option key={status} value={status}>
                             {STATUS[status].label}
                         </option>
                     ))}
-                    <option value="all">All statuses</option>
                 </select>
                 <select
                     className="field w-auto"
@@ -288,7 +288,7 @@ export default function StudentProfileChanges({
                         className="btn-soft"
                         onClick={() => {
                             setSearch('');
-                            apply({ status: 'pending', search: '', track: '' });
+                            apply({ status: 'all', search: '', track: '' });
                         }}
                     >
                         Clear filters
@@ -313,7 +313,7 @@ export default function StudentProfileChanges({
                             <tr>
                                 <td colSpan={6} className="p-8 text-center">
                                     <p className="font-semibold">
-                                        {filtered ? 'No requests match these filters' : 'No pending requests'}
+                                        {filtered ? 'No requests match these filters' : 'No study change requests yet'}
                                     </p>
                                     <p className="mt-1 text-mute">
                                         {filtered

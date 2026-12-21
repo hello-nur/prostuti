@@ -374,7 +374,12 @@ func AskTutor(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	reply, err := actions.AskTutor(r, models.CurrentUser(r), form.Message)
+	user := models.CurrentUser(r)
+	chat, err := actions.LatestTutorChat(r, user.ID, true)
+	if err != nil {
+		return web.Fail(err)
+	}
+	reply, err := actions.AskTutor(r, user, chat, form.Message)
 	if errors.Is(err, actions.ErrStudyAIOff) || errors.Is(err, actions.ErrAILimit) {
 		return web.JSON(map[string]string{"message": err.Error()}).WithStatus(429)
 	}

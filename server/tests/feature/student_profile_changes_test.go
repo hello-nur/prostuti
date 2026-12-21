@@ -240,7 +240,7 @@ func TestAdminsFilterStudyChangeRequestsAndKeepTheirFiltersAfterADecision(t *tes
 
 	as.Get("/admin/student-profile-changes").
 		AssertOK().
-		AssertProp("filters.status", "pending").
+		AssertProp("filters.status", "all").
 		AssertProp("pending", 2).
 		AssertProp("requests.total", 2)
 	as.Get("/admin/student-profile-changes?track=hsc-business").
@@ -256,12 +256,18 @@ func TestAdminsFilterStudyChangeRequestsAndKeepTheirFiltersAfterADecision(t *tes
 		"status": {"approved"},
 	}).AssertRedirect("/admin/student-profile-changes?search=Science")
 
-	as.Get("/admin/student-profile-changes").AssertOK().AssertProp("requests.total", 1).AssertProp("pending", 1)
+	// Reviewed requests stay in the list, after the pending ones.
+	as.Get("/admin/student-profile-changes").
+		AssertOK().
+		AssertProp("requests.total", 2).
+		AssertProp("pending", 1).
+		AssertProp("requests.data.0.status", "pending").
+		AssertProp("requests.data.1.status", "approved")
+	as.Get("/admin/student-profile-changes?status=pending").AssertOK().AssertProp("requests.total", 1)
 	as.Get("/admin/student-profile-changes?status=approved").
 		AssertOK().
 		AssertProp("requests.total", 1).
 		AssertProp("requests.data.0.status", "approved").
 		AssertProp("requests.data.0.reviewer.id", admin.ID)
-	as.Get("/admin/student-profile-changes?status=all").AssertOK().AssertProp("requests.total", 2)
-	as.Get("/admin/student-profile-changes?status=nonsense").AssertOK().AssertProp("filters.status", "pending")
+	as.Get("/admin/student-profile-changes?status=nonsense").AssertOK().AssertProp("filters.status", "all")
 }

@@ -1,5 +1,6 @@
 import { Link, router, useForm, usePage } from '@inertiajs/react';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
+import AIKeySteps from '@/components/AIKeySteps';
 import Icon from '@/components/Icon';
 import SchoolPicker from '@/components/SchoolPicker';
 import SubjectArt from '@/components/SubjectArt';
@@ -39,6 +40,12 @@ interface StudyChange {
     review_note?: string | null;
 }
 
+/** Which AI keys are saved: each is the key's last four characters, or null. The keys themselves never reach the page. */
+interface AIKeyStatus {
+    groq: string | null;
+    gemini: string | null;
+}
+
 interface StudyRules {
     free_limit: number;
     window_days: number;
@@ -61,6 +68,7 @@ export default function Edit({
     school,
     studyChange,
     studyRules,
+    aiKeys,
 }: {
     levels: Level[];
     openTracks: string[];
@@ -73,6 +81,7 @@ export default function Edit({
     school: SchoolChoice | null;
     studyChange: StudyChange | null;
     studyRules: StudyRules;
+    aiKeys?: AIKeyStatus;
 }) {
     const user = usePage<SharedProps>().props.auth.user!;
     const form = useForm({
@@ -489,6 +498,7 @@ export default function Edit({
                     </aside>
                 </div>
             </form>
+            {!first && aiKeys && <AIKeys keys={aiKeys} />}
             {!first && <YourData account={account} />}
         </AppLayout>
     );
@@ -563,6 +573,156 @@ function ChangeNotice({
                 I understand what changes · আমি বুঝেছি
             </label>
         </section>
+    );
+}
+
+function AIKeys({ keys }: { keys: AIKeyStatus }) {
+    const form = useForm({ groq_key: '', gemini_key: '' });
+    const [testing, setTesting] = useState(false);
+    const errors = usePage<{ errors: Record<string, string> }>().props.errors;
+    const saved = keys.groq || keys.gemini;
+
+    useEffect(() => {
+        if (window.location.hash === '#ai-keys') document.getElementById('ai-keys')?.scrollIntoView();
+    }, []);
+
+    return (
+        <section
+            id="ai-keys"
+            className="card mx-auto mt-6 max-w-5xl scroll-mt-20 p-5 sm:p-6"
+            aria-labelledby="ai-keys-title"
+        >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 id="ai-keys-title" className="text-lg font-semibold">
+                        Your AI key (free) · তোমার AI কী
+                    </h2>
+                    <p className="mt-1 text-sm text-mute">
+                        Add your own free Groq or Google Gemini key and the{' '}
+                        <Link href="/tutor" className="text-pri underline">
+                            AI tutor
+                        </Link>{' '}
+                        uses it, with no daily limit. Without one you use Prostuti’s shared tutor, which has a daily
+                        limit.
+                    </p>
+                </div>
+                <span className={`chip ${saved ? 'bg-ok-soft text-ok' : 'bg-line text-mute'}`}>
+                    {saved ? 'Your key is on' : 'No key yet'}
+                </span>
+            </div>
+
+            <AIKeySteps />
+
+            <form
+                className="mt-5 grid gap-4 sm:grid-cols-2"
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    form.put('/profile/ai-keys', { preserveScroll: true, onSuccess: () => form.reset() });
+                }}
+            >
+                <KeyField
+                    id="groq-key"
+                    label="Groq API key"
+                    placeholder="gsk_…"
+                    saved={keys.groq}
+                    value={form.data.groq_key}
+                    error={form.errors.groq_key ?? errors.groq_key}
+                    onChange={(v) => form.setData('groq_key', v)}
+                    onRemove={() => router.delete('/profile/ai-keys/groq', { preserveScroll: true })}
+                />
+                <KeyField
+                    id="gemini-key"
+                    label="Google Gemini API key (optional backup)"
+                    placeholder="AIza…"
+                    saved={keys.gemini}
+                    value={form.data.gemini_key}
+                    error={form.errors.gemini_key}
+                    onChange={(v) => form.setData('gemini_key', v)}
+                    onRemove={() => router.delete('/profile/ai-keys/gemini', { preserveScroll: true })}
+                />
+                <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
+                    <button
+                        className="btn-pri"
+                        disabled={form.processing || (!form.data.groq_key.trim() && !form.data.gemini_key.trim())}
+                    >
+                        <Icon name="key" className="size-4" />
+                        Save key
+                    </button>
+                    {saved && (
+                        <button
+                            type="button"
+                            className="btn-soft"
+                            disabled={testing}
+                            onClick={() =>
+                                router.post(
+                                    '/profile/ai-keys/test',
+                                    {},
+                                    {
+                                        preserveScroll: true,
+                                        onStart: () => setTesting(true),
+                                        onFinish: () => setTesting(false),
+                                    },
+                                )
+                            }
+                        >
+                            {testing ? 'Testing…' : 'Test my key'}
+                        </button>
+                    )}
+                </div>
+            </form>
+            <p className="mt-3 text-xs text-mute">
+                Your key is stored encrypted and is never shown again, even to you. Prostuti sends it only to Groq or
+                Google, only for your tutor chats. You can remove it at any time.
+            </p>
+        </section>
+    );
+}
+
+function KeyField({
+    id,
+    label,
+    placeholder,
+    saved,
+    value,
+    error,
+    onChange,
+    onRemove,
+}: {
+    id: string;
+    label: string;
+    placeholder: string;
+    saved: string | null;
+    value: string;
+    error?: string;
+    onChange: (value: string) => void;
+    onRemove: () => void;
+}) {
+    return (
+        <div>
+            <label className="label" htmlFor={id}>
+                {label}
+            </label>
+            <input
+                id={id}
+                className="field font-mono"
+                type="password"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder={saved ? `Saved (${saved}) — paste a new key to replace it` : placeholder}
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+            />
+            {saved && (
+                <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ok">
+                    <Icon name="check" className="size-3.5" />
+                    Saved, ending {saved}
+                    <button type="button" className="text-bad underline" onClick={onRemove}>
+                        Remove
+                    </button>
+                </p>
+            )}
+            {error && <p className="mt-1 text-sm text-bad">{error}</p>}
+        </div>
     );
 }
 

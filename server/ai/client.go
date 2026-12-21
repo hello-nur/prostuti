@@ -34,6 +34,9 @@ type Client struct {
 	GeminiModels []string
 	// MonthlyTokens caps the tokens all AI calls may use in a calendar month; 0 means no cap...
 	MonthlyTokens int
+	// OwnKey means the keys are a student's own: their calls skip the site's monthly budget and are logged
+	// without tokens, so they never count as the site's AI cost.
+	OwnKey bool
 }
 
 type Request struct {
@@ -67,8 +70,10 @@ func (c *Client) JSON(ctx context.Context, req Request, check func(text string) 
 	if req.Timeout == 0 {
 		req.Timeout = 60 * time.Second
 	}
-	if over, err := c.OverBudget(ctx); err != nil || over {
-		return "", cmp.Or(err, ErrBudget)
+	if !c.OwnKey {
+		if over, err := c.OverBudget(ctx); err != nil || over {
+			return "", cmp.Or(err, ErrBudget)
+		}
 	}
 
 	var errs []error
@@ -332,6 +337,9 @@ func (c *Client) log(ctx context.Context, req Request, call call, started time.T
 		OK:        err == nil,
 		Millis:    int(date.Now(ctx).Sub(started).Milliseconds()),
 		Tokens:    tokens,
+	}
+	if c.OwnKey {
+		entry.Purpose, entry.Tokens = req.Purpose+"_own_key", 0
 	}
 	if err != nil {
 		msg := short(err.Error())

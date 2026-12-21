@@ -176,23 +176,34 @@ func TestStudentsAskTheAITutor(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.Student)
 	httpclienttest.New(client).Respond("api.groq.com/*", groqReply(`{"reply":"Velocity is speed in a given direction."}`))
+	as := client.ActingAs(&student)
 
-	client.ActingAs(&student).From("/tutor").Post("/tutor/messages", url.Values{"message": {"What is velocity?"}}).AssertRedirectBackWithoutErrors()
-	client.AssertDatabaseHas("tutor_messages", db.Values{"user_id": student.ID, "role": "user", "content": "What is velocity?"})
-	client.AssertDatabaseHas("tutor_messages", db.Values{"user_id": student.ID, "role": "assistant", "content": "Velocity is speed in a given direction."})
+	as.Post("/tutor/chats", url.Values{}).AssertRedirectContains("/tutor?chat=")
+	chat := latestTutorChat(t, client, student.ID)
+	tutorPath := fmt.Sprintf("/tutor?chat=%s", chat.UUID)
+	as.From(tutorPath).Post(fmt.Sprintf("/tutor/chats/%s/messages", chat.UUID), url.Values{"message": {"What is velocity?"}}).
+		AssertRedirect(tutorPath)
+	client.AssertDatabaseHas("tutor_messages", db.Values{"user_id": student.ID, "chat_id": chat.ID, "role": "user", "content": "What is velocity?"})
+	client.AssertDatabaseHas("tutor_messages", db.Values{"user_id": student.ID, "chat_id": chat.ID, "role": "assistant", "content": "Velocity is speed in a given direction."})
 	client.AssertDatabaseHas("ai_requests", db.Values{"purpose": "tutor", "ok": true})
-	client.ActingAs(&student).Get("/tutor").AssertOK().AssertProp("messages.1.role", "assistant")
+	// A chat started without a subject or topic is named after its first question.
+	client.AssertDatabaseHas("tutor_chats", db.Values{"id": chat.ID, "title": "What is velocity?"})
+	as.Get("/tutor").AssertOK().
+		AssertProp("chat.uuid", chat.UUID).
+		AssertProp("messages.1.role", "assistant").
+		AssertProp("ownKey", false).
+		AssertProp("used", 1)
 
 	off := settings.Defaults()
 	off.StudentAI = false
 	if err := settings.Save(client.Context(), off, nil); err != nil {
 		t.Fatal(err)
 	}
-	client.ActingAs(&student).From("/tutor").Post("/tutor/messages", url.Values{"message": {"And speed?"}}).AssertRedirectBackWithErrors("message")
-	client.ActingAs(&student).Get("/tutor").AssertOK().AssertProp("enabled", false)
-	client.ActingAs(&student).Get("/ai-practice").AssertOK().AssertProp("enabled", false)
+	as.From(tutorPath).Post(fmt.Sprintf("/tutor/chats/%s/messages", chat.UUID), url.Values{"message": {"And speed?"}}).AssertRedirectBackWithErrors("message")
+	as.Get("/tutor").AssertOK().AssertProp("enabled", false)
+	as.Get("/ai-practice").AssertOK().AssertProp("enabled", false)
 
-	client.ActingAs(&student).From("/tutor").Delete("/tutor/messages").AssertRedirectBack()
+	as.From(tutorPath).Delete(fmt.Sprintf("/tutor/chats/%s", chat.UUID)).AssertRedirect("/tutor")
 	client.AssertDatabaseMissing("tutor_messages", db.Values{"user_id": student.ID})
 }
 

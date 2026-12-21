@@ -16,6 +16,7 @@ import (
 
 	"app/actions"
 	"app/catalog"
+	"app/handlers/profileaikeys"
 	"app/models"
 	"app/settings"
 	"app/smsgateway"
@@ -92,6 +93,10 @@ func Edit(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	aiKeys, err := profileaikeys.Status(r, user.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
 
 	return inertia.Render("Profile/Edit", inertia.Props{
 		"levels":     levels,
@@ -108,6 +113,7 @@ func Edit(r *web.Request) *web.Response {
 		"school":      school,
 		"studyChange": studyChange,
 		"studyRules":  studyRules,
+		"aiKeys":      aiKeys,
 	})
 }
 

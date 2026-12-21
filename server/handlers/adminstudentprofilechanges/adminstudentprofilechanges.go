@@ -39,12 +39,15 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if filters.Status != "all" && !slices.Contains(models.StudentProfileChangeStatuses, filters.Status) {
-		filters.Status = models.StudentProfileChangePending
+	if !slices.Contains(models.StudentProfileChangeStatuses, filters.Status) {
+		filters.Status = "all"
 	}
 
+	// Self-made changes and withdrawn requests are not for review, so "all" means the requests sent to admins.
 	q := model.Query[models.StudentProfileChange]().With("user", "reviewer")
-	if filters.Status != "all" {
+	if filters.Status == "all" {
+		q = q.WhereIn("status", []string{models.StudentProfileChangePending, models.StudentProfileChangeApproved, models.StudentProfileChangeRejected})
+	} else {
 		q = q.WhereEq("status", filters.Status)
 	}
 	if filters.Track != "" {
@@ -54,10 +57,15 @@ func Index(r *web.Request) *web.Response {
 		like := "%" + filters.Search + "%"
 		q = q.WhereRaw("user_id in (select id from users where name ilike ? or email ilike ? or phone ilike ?)", like, like, like)
 	}
-	// Pending requests are a queue, oldest first; everything else is history, newest first.
-	if filters.Status == models.StudentProfileChangePending {
+	// Pending requests come first as a queue, oldest first; reviewed ones follow, newest first, and stay listed.
+	switch filters.Status {
+	case "all":
+		q = q.OrderByRaw("case when status = ? then 0 else 1 end", models.StudentProfileChangePending).
+			OrderByRaw("case when status = ? then created_at end asc", models.StudentProfileChangePending).
+			OrderByDesc("created_at").OrderByDesc("id")
+	case models.StudentProfileChangePending:
 		q = q.OrderBy("created_at").OrderBy("id")
-	} else {
+	default:
 		q = q.OrderByDesc("created_at").OrderByDesc("id")
 	}
 	requests, err := q.Paginate(r, r.Page(20))

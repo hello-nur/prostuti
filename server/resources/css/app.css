@@ -74,6 +74,13 @@
     }
 }
 
+/* Printed pages and saved PDFs are always dark ink on white paper, whatever theme is on screen. */
+@media print {
+    :root {
+        color-scheme: light;
+    }
+}
+
 body {
     @apply bg-bg text-ink;
 }
