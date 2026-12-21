@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -87,6 +88,10 @@ func Edit(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	studyRules, err := RulesFor(r, user)
+	if err != nil {
+		return web.Fail(err)
+	}
 
 	return inertia.Render("Profile/Edit", inertia.Props{
 		"levels":     levels,
@@ -102,6 +107,7 @@ func Edit(r *web.Request) *web.Response {
 		"badges":      badges,
 		"school":      school,
 		"studyChange": studyChange,
+		"studyRules":  studyRules,
 	})
 }
 
@@ -154,13 +160,17 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	requested, err := Apply(r, user, form)
+	outcome, err := Apply(r, user, form)
 	if err != nil {
 		return Failure(err)
 	}
-	if requested {
-		inertia.Flash(r, "toast", "Study change request sent to an admin for approval.")
+	switch outcome {
+	case Requested:
+		inertia.Flash(r, "toast", "Request sent. Your current subjects stay until an admin approves it. · অনুরোধ পাঠানো হয়েছে।")
 		return web.RedirectRoute("profile.edit")
+	case Changed:
+		inertia.Flash(r, "toast", "Study group changed. Your subjects are updated. · পড়ার গ্রুপ বদলানো হয়েছে।")
+		return web.RedirectRoute("dashboard")
 	}
 
 	inertia.Flash(r, "toast", "Profile saved.")
@@ -190,12 +200,24 @@ var (
 	errStudyChangePending        = errors.New("a study profile change request is already pending")
 )
 
-func Apply(r *web.Request, user *models.User, form UpdateProfile) (bool, error) {
+// What Apply did with a profile.
+const (
+	// Saved means the class and group did not change, or the student picked them for the first time.
+	Saved = "saved"
+	// Changed means the student changed their class or group themselves, using one of their free changes.
+	Changed = "changed"
+	// Requested means the change waits for an admin, and the current class and group stay until then.
+	Requested = "requested"
+)
+
+// Apply saves a profile. Staff change straight away. A student changes their class or group themselves while they
+// have free changes left (Settings); after that the change becomes a request an admin approves.
+func Apply(r *web.Request, user *models.User, form UpdateProfile) (string, error) {
 	if user.IsStaff() {
-		return false, Save(r, user, form)
+		return Saved, Save(r, user, form)
 	}
 
-	requested := false
+	outcome := Saved
 	err := db.Transaction(r, func(ctx context.Context) error {
 		student, err := model.Query[models.Student]().
 			WhereEq("user_id", user.ID).
@@ -232,7 +254,13 @@ func Apply(r *web.Request, user *models.User, form UpdateProfile) (bool, error) 
 		if sameTrack && student.ClassNo == nil {
 			return saveProfile(ctx, user, form, student.Level, student.Track, form.ClassNo)
 		}
-		if strings.TrimSpace(form.Reason) == "" {
+
+		rules, err := RulesFor(ctx, user)
+		if err != nil {
+			return err
+		}
+		reason := strings.TrimSpace(form.Reason)
+		if rules.Left == 0 && reason == "" {
 			return errStudyChangeReasonRequired
 		}
 
@@ -241,41 +269,76 @@ func Apply(r *web.Request, user *models.User, form UpdateProfile) (bool, error) 
 			return err
 		}
 		level, slug := track.Level.Slug, track.Slug
-		request := models.StudentProfileChange{
+		change := models.StudentProfileChange{
 			UserID:      user.ID,
 			FromTrack:   *student.Track,
 			FromClassNo: student.ClassNo,
 			ToTrack:     slug,
 			ToClassNo:   form.ClassNo,
-			Reason:      strings.TrimSpace(form.Reason),
+			Reason:      reason,
 			Status:      models.StudentProfileChangePending,
 		}
-		if err := saveProfile(ctx, user, form, student.Level, student.Track, student.ClassNo); err != nil {
+		action := "student.profile_change_requested"
+		outcome = Requested
+		if rules.Left > 0 {
+			change.Status, action, outcome = models.StudentProfileChangeApplied, "student.profile_changed", Changed
+			if err := saveProfile(ctx, user, form, &level, &slug, form.ClassNo); err != nil {
+				return err
+			}
+		} else if err := saveProfile(ctx, user, form, student.Level, student.Track, student.ClassNo); err != nil {
 			return err
 		}
-		if err := model.Create(ctx, &request); err != nil {
-			return err
-		}
-		if err := actions.AuditIn(ctx, r, "student.profile_change_requested", "student_profile_change", request.ID, map[string]any{
-			"from_track": request.FromTrack, "from_class_no": request.FromClassNo,
-			"to_level": level, "to_track": slug, "to_class_no": request.ToClassNo, "reason": request.Reason,
-		}); err != nil {
+		if err := model.Create(ctx, &change); err != nil {
 			return err
 		}
 
-		requested = true
-		return nil
+		return actions.AuditIn(ctx, r, action, "student_profile_change", change.ID, map[string]any{
+			"from_track": change.FromTrack, "from_class_no": change.FromClassNo,
+			"to_level": level, "to_track": slug, "to_class_no": change.ToClassNo, "reason": change.Reason,
+			"free_changes_left": max(rules.Left-1, 0),
+		})
 	})
 
-	return requested, err
+	return outcome, err
+}
+
+// StudyRules says how many class or group changes a student may still make without an admin.
+type StudyRules struct {
+	FreeLimit  int  `json:"free_limit"`
+	WindowDays int  `json:"window_days"`
+	Used       int  `json:"used"`
+	Left       int  `json:"left"`
+	Staff      bool `json:"staff"`
+}
+
+func RulesFor(ctx context.Context, user *models.User) (StudyRules, error) {
+	cfg, err := settings.Get(ctx)
+	if err != nil {
+		return StudyRules{}, err
+	}
+	rules := StudyRules{FreeLimit: cfg.StudyChangeFreeLimit, WindowDays: cfg.StudyChangeWindowDays, Staff: user.IsStaff()}
+	used := model.Query[models.StudentProfileChange]().
+		WhereEq("user_id", user.ID).
+		WhereEq("status", models.StudentProfileChangeApplied)
+	if rules.WindowDays > 0 {
+		used = used.WhereGt("created_at", date.Now(ctx).AddDate(0, 0, -rules.WindowDays))
+	}
+	n, err := used.Count(ctx)
+	if err != nil {
+		return StudyRules{}, err
+	}
+	rules.Used = int(n)
+	rules.Left = max(rules.FreeLimit-rules.Used, 0)
+
+	return rules, nil
 }
 
 func Failure(err error) *web.Response {
 	switch {
 	case errors.Is(err, errStudyChangeReasonRequired):
-		return web.Invalid("reason", "Explain why you need to change your class or study group.")
+		return web.Invalid("reason", "You have used your free changes. Tell the admin why you need this change.")
 	case errors.Is(err, errStudyChangePending):
-		return web.Invalid("track", "You already have a pending study change request. Wait for an admin to review it.")
+		return web.Invalid("track", "You already have a request waiting for an admin. Cancel it first to ask for a different change.")
 	default:
 		return web.Fail(err)
 	}
@@ -290,9 +353,12 @@ func AppFailure(err error) *web.Response {
 	return Failure(err)
 }
 
+// LatestStudyChange is the student's newest request: waiting, approved or rejected. Changes students made on their
+// own and requests they cancelled are left out, so the app (which knows only those three states) never sees them.
 func LatestStudyChange(ctx context.Context, userID int64) (*models.StudentProfileChange, error) {
 	change, err := model.Query[models.StudentProfileChange]().
 		WhereEq("user_id", userID).
+		WhereIn("status", []string{models.StudentProfileChangePending, models.StudentProfileChangeApproved, models.StudentProfileChangeRejected}).
 		Latest("created_at").
 		OrderByDesc("id").
 		First(ctx)

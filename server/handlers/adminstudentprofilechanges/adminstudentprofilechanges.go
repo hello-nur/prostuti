@@ -3,6 +3,7 @@ package adminstudentprofilechanges
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 
 	"go.laravel.com/date"
@@ -16,6 +17,7 @@ import (
 	"app/actions"
 	"app/models"
 	"app/permissions"
+	"app/settings"
 )
 
 var (
@@ -42,9 +44,16 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Admin/StudentProfileChanges", inertia.Props{
-		"requests": requests,
-		"levels":   levels,
+		"requests":   requests,
+		"levels":     levels,
+		"freeLimit":  cfg.StudyChangeFreeLimit,
+		"windowDays": cfg.StudyChangeWindowDays,
 	})
 }
 
@@ -136,6 +145,10 @@ func Update(r *web.Request) *web.Response {
 			return err
 		}
 
+		if err := notifyStudent(ctx, current); err != nil {
+			return err
+		}
+
 		return actions.AuditIn(ctx, r, "student.profile_change_"+form.Status, "student_profile_change", current.ID, map[string]any{
 			"user_id": current.UserID, "from_track": current.FromTrack, "from_class_no": current.FromClassNo,
 			"to_track": current.ToTrack, "to_class_no": current.ToClassNo, "review_note": reviewNote,
@@ -152,6 +165,35 @@ func Update(r *web.Request) *web.Response {
 
 	inertia.Flash(r, "toast", "Study change request "+form.Status+".")
 	return web.RedirectRoute("admin.student-profile-changes.index")
+}
+
+// notifyStudent tells the student, in their inbox and by push, what the admin decided.
+func notifyStudent(ctx context.Context, change models.StudentProfileChange) error {
+	to := change.ToTrack
+	if track, err := model.Query[models.Track]().With("level").WhereEq("slug", change.ToTrack).First(ctx); err == nil {
+		to = track.Level.NameEn + " " + track.NameEn
+	}
+	note := actions.Note{
+		Kind: models.NoteAccount, URL: "/profile", Dedupe: fmt.Sprintf("study-change:%d", change.ID),
+		TitleEn: "Study change approved", TitleBn: "পড়ার গ্রুপ পরিবর্তন অনুমোদিত",
+		BodyEn: "You now study " + to + ". Your subjects and mock tests are updated.",
+		BodyBn: "তোমার নতুন গ্রুপ: " + to + "। বিষয় ও মডেল টেস্ট হালনাগাদ হয়েছে।",
+	}
+	if change.Status == models.StudentProfileChangeRejected {
+		note.TitleEn, note.TitleBn = "Study change not approved", "পড়ার গ্রুপ পরিবর্তন অনুমোদিত হয়নি"
+		note.BodyEn = "Your subjects stay the same. Admin note: " + ptr(change.ReviewNote)
+		note.BodyBn = "তোমার বিষয় আগের মতোই থাকবে। অ্যাডমিনের নোট: " + ptr(change.ReviewNote)
+	}
+
+	return actions.Notify(ctx, []int64{change.UserID}, note)
+}
+
+func ptr(s *string) string {
+	if s == nil {
+		return ""
+	}
+
+	return *s
 }
 
 func sameClassNo(a, b *int) bool {

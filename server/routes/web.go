@@ -73,6 +73,7 @@ import (
 	"app/handlers/snaps"
 	"app/handlers/sociallogin"
 	"app/handlers/staffsessions"
+	"app/handlers/studychanges"
 	"app/handlers/studygroups"
 	"app/handlers/subjects"
 	"app/handlers/submissions"
@@ -150,6 +151,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Delete("/bookmarks/{bookmark}", bookmarks.Destroy).Name("bookmarks.destroy")
 			route.Put("/profile", profile.Update).Name("profile.update")
 			route.Put("/profile/school", profileschools.Update).Name("profile.school.update")
+			route.Delete("/profile/study-change", studychanges.Destroy).Name("profile.study-change.destroy")
 			route.Get("/school-search", schoolsearch.Index).Name("school-search.index").Middleware(middleware.ThrottlePerMinute(60).WithBucket("school-search"))
 			route.Get("/account/export", accountexports.Show).Name("account.export").Middleware(middleware.ThrottlePerMinute(5).WithBucket("account-export"))
 			route.Post("/account/deletion", accountdeletions.Store).Name("account.deletion.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("account-deletion"))

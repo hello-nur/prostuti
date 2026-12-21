@@ -39,6 +39,14 @@ interface StudyChange {
     review_note?: string | null;
 }
 
+interface StudyRules {
+    free_limit: number;
+    window_days: number;
+    used: number;
+    left: number;
+    staff: boolean;
+}
+
 const focusRing = 'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-pri/40';
 
 export default function Edit({
@@ -52,6 +60,7 @@ export default function Edit({
     badges,
     school,
     studyChange,
+    studyRules,
 }: {
     levels: Level[];
     openTracks: string[];
@@ -63,6 +72,7 @@ export default function Edit({
     badges: EarnedBadge[];
     school: SchoolChoice | null;
     studyChange: StudyChange | null;
+    studyRules: StudyRules;
 }) {
     const user = usePage<SharedProps>().props.auth.user!;
     const form = useForm({
@@ -97,12 +107,16 @@ export default function Edit({
     // Filling in a blank class is saved straight away; any other class or group change waits for an admin.
     const studyChanged =
         !first && (form.data.track !== user.track || (savedClass !== '' && form.data.class_no !== savedClass));
+    // Staff change straight away; a student uses a free change, or sends a request once those are used up.
+    const asStudent = studyChanged && !user.is_staff;
+    const needsAdmin = asStudent && studyRules.left === 0;
+    const [understood, setUnderstood] = useState(false);
     // The card shows the group the student studies now, never one an admin has not approved yet.
-    const activeSlug = studyChanged ? user.track : form.data.track;
+    const activeSlug = needsAdmin ? user.track : form.data.track;
     const activeLevel = levelOf(activeSlug);
     const active = trackOf(activeSlug);
-    const activeClass = studyChanged ? savedClass : form.data.class_no;
-    const requested = studyChanged
+    const activeClass = needsAdmin ? savedClass : form.data.class_no;
+    const requested = needsAdmin
         ? `${trackName(form.data.track)}${form.data.class_no ? ` · Class ${form.data.class_no}` : ''}`
         : '';
 
@@ -125,6 +139,7 @@ export default function Edit({
                             };
                             form.setData((data) => ({ ...data, ...saved }));
                             form.setDefaults({ ...submitted, ...saved });
+                            setUnderstood(false);
                         },
                     });
                 }}
@@ -136,7 +151,7 @@ export default function Edit({
                     <p className="mt-1.5 text-mute">
                         {first
                             ? 'Pick what you are preparing for, and we will set up your subjects.'
-                            : 'Changes to your class or study group need admin approval. Other profile details can be updated anytime.'}
+                            : rulesText(studyRules)}
                     </p>
                 </header>
                 {!first && (
@@ -196,9 +211,19 @@ export default function Edit({
                             <p className="mt-2 text-sm text-mute">Admin note: {studyChange.review_note}</p>
                         )}
                         {pending && (
-                            <p className="mt-2 text-sm text-warn">
-                                Your current class and subjects stay active until the request is approved.
-                            </p>
+                            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+                                <p className="text-sm text-warn">
+                                    Your current class and subjects stay active until the request is approved. · অনুমোদন
+                                    না হওয়া পর্যন্ত বর্তমান বিষয়গুলোই চালু থাকবে।
+                                </p>
+                                <button
+                                    type="button"
+                                    className="btn-soft py-1.5"
+                                    onClick={() => router.delete('/profile/study-change', { preserveScroll: true })}
+                                >
+                                    Cancel request · অনুরোধ বাতিল
+                                </button>
+                            </div>
                         )}
                     </section>
                 )}
@@ -281,6 +306,18 @@ export default function Edit({
                             </div>
                         </section>
 
+                        {asStudent && !pending && (
+                            <ChangeNotice
+                                to={
+                                    requested ||
+                                    `${trackName(form.data.track)}${form.data.class_no ? ` · Class ${form.data.class_no}` : ''}`
+                                }
+                                rules={studyRules}
+                                understood={understood}
+                                onUnderstood={setUnderstood}
+                            />
+                        )}
+
                         <section className="card p-5 sm:p-6" aria-labelledby="about">
                             <h2 id="about" className="text-lg font-semibold">
                                 About you
@@ -314,7 +351,7 @@ export default function Edit({
                                         ))}
                                     </select>
                                 </Field>
-                                {studyChanged && !pending && (
+                                {needsAdmin && !pending && (
                                     <Field
                                         id="reason"
                                         label="Why do you need this change?"
@@ -405,20 +442,28 @@ export default function Edit({
                         >
                             <button
                                 className="btn-pri w-full py-3 text-base"
-                                disabled={form.processing || !form.data.track}
+                                disabled={form.processing || !form.data.track || (asStudent && !understood)}
                             >
-                                {first ? 'Save and start' : studyChanged ? 'Request study change' : 'Save changes'}
+                                {first
+                                    ? 'Save and start'
+                                    : needsAdmin
+                                      ? 'Send request to admin'
+                                      : asStudent
+                                        ? 'Change my group'
+                                        : 'Save changes'}
                             </button>
                             <p className="mt-2 text-center text-xs text-mute" aria-live="polite">
                                 {form.processing
                                     ? 'Saving…'
-                                    : form.recentlySuccessful
-                                      ? 'Saved'
-                                      : form.isDirty
-                                        ? 'You have unsaved changes'
-                                        : first
-                                          ? 'Pick a group to continue'
-                                          : 'Everything is saved'}
+                                    : asStudent && !understood
+                                      ? 'Read what changes, then tick the box'
+                                      : form.recentlySuccessful
+                                        ? 'Saved'
+                                        : form.isDirty
+                                          ? 'You have unsaved changes'
+                                          : first
+                                            ? 'Pick a group to continue'
+                                            : 'Everything is saved'}
                             </p>
                         </StudyCard>
 
@@ -446,6 +491,78 @@ export default function Edit({
             </form>
             {!first && <YourData account={account} />}
         </AppLayout>
+    );
+}
+
+// How the free-change period reads in a sentence: "a year", "in 180 days", or nothing when changes never reset.
+const windowText = (days: number) => (days === 0 ? '' : days === 365 ? ' a year' : ` in ${days} days`);
+const sinceText = (days: number) => (days === 0 ? '' : days === 365 ? ' this past year' : ` in the last ${days} days`);
+
+function rulesText(rules: StudyRules) {
+    if (rules.staff) return 'Staff accounts change their group straight away, with no approval.';
+    if (rules.free_limit === 0)
+        return 'Each change of class or study group is checked by an admin first. Other details save straight away.';
+    return `You can change your class or study group yourself ${rules.free_limit === 1 ? 'once' : `${rules.free_limit} times`}${windowText(rules.window_days)} (${rules.left} left). After that an admin approves each change.`;
+}
+
+// ChangeNotice tells a student, before they switch group, what stays with their account and what follows the new group.
+function ChangeNotice({
+    to,
+    rules,
+    understood,
+    onUnderstood,
+}: {
+    to: string;
+    rules: StudyRules;
+    understood: boolean;
+    onUnderstood: (on: boolean) => void;
+}) {
+    const free = rules.left > 0;
+
+    return (
+        <section className="card border-l-4 border-l-warn p-5 sm:p-6" aria-labelledby="change-notice">
+            <h2 id="change-notice" className="text-lg font-semibold">
+                Before you change to {to} · পরিবর্তনের আগে জেনে নাও
+            </h2>
+            <p className="mt-1 text-sm">
+                {free
+                    ? `This uses 1 of your ${rules.free_limit} free changes. ${rules.left - 1} will be left after this. · এটি তোমার একটি ফ্রি পরিবর্তন খরচ করবে।`
+                    : `You have used all ${rules.free_limit} free changes${sinceText(rules.window_days)}, so an admin must approve this one. Until then nothing changes. · তোমার ফ্রি পরিবর্তন শেষ, তাই অ্যাডমিনের অনুমোদন লাগবে।`}
+            </p>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <div>
+                    <h3 className="text-sm font-semibold text-ok">Nothing is deleted · কিছুই মুছে যাবে না</h3>
+                    <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm">
+                        <li>Your XP, streak and badges</li>
+                        <li>Every test you took, with your answers</li>
+                        <li>Your mistakes list and saved questions</li>
+                        <li>Progress in subjects both groups share, such as Bangla, English and ICT</li>
+                        <li>Your school, friends and classes</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 className="text-sm font-semibold text-warn">What changes · যা বদলাবে</h3>
+                    <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm">
+                        <li>Your subjects, mock tests and exam routine follow the new group</li>
+                        <li>Daily Dose uses the new subjects from tomorrow; today's stays as it is</li>
+                        <li>You are ranked with the new group; your weekly league moves next week</li>
+                        <li>
+                            Progress in the old group's own subjects is hidden, not lost. It comes back if you switch
+                            back
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <label className="mt-4 flex items-start gap-2 text-sm font-medium">
+                <input
+                    type="checkbox"
+                    className="mt-0.5 size-4"
+                    checked={understood}
+                    onChange={(e) => onUnderstood(e.target.checked)}
+                />
+                I understand what changes · আমি বুঝেছি
+            </label>
+        </section>
     );
 }
 

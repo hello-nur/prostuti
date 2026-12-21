@@ -18,13 +18,32 @@ interface Request {
     user?: { id: number; name: string; email: string | null };
 }
 
-export default function StudentProfileChanges({ requests, levels }: { requests: Paginated<Request>; levels: Level[] }) {
+export default function StudentProfileChanges({
+    requests,
+    levels,
+    freeLimit,
+    windowDays,
+}: {
+    requests: Paginated<Request>;
+    levels: Level[];
+    freeLimit: number;
+    windowDays: number;
+}) {
     return (
         <AdminLayout title="Study change requests">
             <h1 className="text-2xl font-bold">Study change requests</h1>
             <p className="mt-1 text-sm text-mute">
                 Review a student’s reason before changing their class or study group. Their current subjects remain
-                active until approval.
+                active until approval, and they get a message when you approve or reject.
+            </p>
+            <p className="mt-1 text-sm text-mute">
+                {freeLimit === 0
+                    ? 'Every change comes here.'
+                    : `Students change on their own ${freeLimit} time${freeLimit === 1 ? '' : 's'}${windowDays === 0 ? '' : ` per ${windowDays} days`}; only later changes come here.`}{' '}
+                <a href="/admin/settings" className="text-pri underline">
+                    Change this in Settings
+                </a>
+                .
             </p>
 
             {requests.data.length === 0 ? (

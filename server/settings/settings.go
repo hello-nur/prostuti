@@ -106,6 +106,12 @@ type Settings struct {
 
 	// SnapPerDay is how many photographed questions a student may have explained in 24 hours; 0 turns it off.
 	SnapPerDay int `json:"snap_per_day"`
+
+	// StudyChangeFreeLimit is how many times a student may change their class or study group on their own within
+	// StudyChangeWindowDays (0 days counts every change ever); after that each change waits for an admin.
+	// A limit of 0 sends every change to an admin.
+	StudyChangeFreeLimit  int `json:"study_change_free_limit"`
+	StudyChangeWindowDays int `json:"study_change_window_days"`
 }
 
 // CQMarking is the AI marking of written creative-question answers.
@@ -357,6 +363,9 @@ func Defaults() Settings {
 		CQMarking:            DefaultCQMarking(),
 		SnapPerDay:           5,
 		IELTSPerDay:          2,
+		// A student who picked the wrong group, or moves up a class, fixes it a few times a year without waiting.
+		StudyChangeFreeLimit:  5,
+		StudyChangeWindowDays: 365,
 	}
 }
 
