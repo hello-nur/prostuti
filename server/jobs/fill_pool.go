@@ -149,7 +149,7 @@ func fill(ctx context.Context, batch *models.AIBatch) (int, error) {
 			// Each round asks about the next part, so questions cover the whole chapter.
 			brief.Facts = facts[(len(existing)/size+round)%len(facts)]
 		}
-		brief.Count, brief.Seen = size, recent(existing, 25)
+		brief.Count, brief.Seen = size, recent(ai.About(brief.Facts, existing), 25)
 
 		inputs, err := writePool(ctx, client, brief, batch.Type)
 		if errors.Is(err, ai.ErrBudget) {

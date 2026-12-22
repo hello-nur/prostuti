@@ -60,6 +60,17 @@ func poolBatch(t *testing.T, client *laraveltest.Client, kind models.QuestionTyp
 	return batch
 }
 
+// proof takes sentences from the saved text of Biology chapter 1, as the AI must for each question.
+func proof(t *testing.T, client *laraveltest.Client, n int) string {
+	t.Helper()
+	text, err := model.Query[models.ChapterReading]().WhereEq("chapter_id", versionedChapter(t, client, "ssc_bio", 1).ID).WhereEq("version", "bn").First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return string([]rune(text.Body)[n*60 : n*60+60])
+}
+
 func side(stem string, options ...string) map[string]any {
 	return map[string]any{"stem": stem, "options": options, "explanation": stem}
 }
@@ -74,10 +85,12 @@ func TestAPoolQuestionIsSavedInBothVersionsOnceASecondAIAgrees(t *testing.T) {
 	client := tests.New(t)
 	bn, en := "ভাইরাসের ক্ষেত্রে—\ni. এটি অকোষীয়\nii. এতে নিউক্লিক এসিড আছে\niii. এটি নিজে খাদ্য তৈরি করে\nনিচের কোনটি সঠিক?", "About a virus:\ni. it has no cell\nii. it has nucleic acid\niii. it makes its own food\nWhich is correct?"
 	wrong := "ছত্রাকের কোষপ্রাচীর সম্পর্কে—\ni. কাইটিন থাকে\nii. সেলুলোজ থাকে\niii. প্রোটিন নেই\nনিচের কোনটি সঠিক?"
-	batch := poolBatch(t, client, models.MCQ, 1,
+	invented := "প্রমাণ ছাড়া একটি প্রশ্ন—\ni. এক\nii. দুই\niii. তিন\nনিচের কোনটি সঠিক?"
+	batch := poolBatch(t, client, models.MCQ, 2,
 		map[string]any{"questions": []any{
-			map[string]any{"bn": side(wrong, statementsBn...), "en": side("About fungi:\ni. a\nii. b\niii. c\nWhich is correct?", statementsEn...), "answer": 1, "difficulty": 3},
-			map[string]any{"bn": side(bn, statementsBn...), "en": side(en, statementsEn...), "answer": 0, "difficulty": 4},
+			map[string]any{"bn": side(wrong, statementsBn...), "en": side("About fungi:\ni. a\nii. b\niii. c\nWhich is correct?", statementsEn...), "answer": 1, "difficulty": 3, "source": proof(t, client, 0)},
+			map[string]any{"bn": side(bn, statementsBn...), "en": side(en, statementsEn...), "answer": 0, "difficulty": 4, "source": proof(t, client, 1)},
+			map[string]any{"bn": side(invented, statementsBn...), "en": side(en, statementsEn...), "answer": 0, "source": "এই বাক্যটি বইয়ের কোথাও লেখা নেই, বানানো।"},
 			map[string]any{"bn": side("Not Bangla?", statementsBn...), "en": side(en, statementsEn...), "answer": 0},
 		}},
 		map[string]any{"results": []any{
@@ -96,6 +109,7 @@ func TestAPoolQuestionIsSavedInBothVersionsOnceASecondAIAgrees(t *testing.T) {
 		t.Fatalf("want the confirmed question in both versions, waiting for review, got %+v", q)
 	}
 	client.AssertDatabaseMissing("questions", db.Values{"stem": wrong})
+	client.AssertDatabaseMissing("questions", db.Values{"stem": invented})
 }
 
 func TestAPoolWritesCreativeQuestionsAndCanPublishThem(t *testing.T) {
@@ -149,8 +163,8 @@ func TestPoolsFillOnlySubjectsSwitchedOnAndNeverTwiceAtOnce(t *testing.T) {
 		}
 		seen[b.ChapterID] = true
 	}
-	if len(batches) != 14 {
-		t.Errorf("want one order for each of the 14 chapters, got %d", len(batches))
+	if len(batches) != 7 {
+		t.Errorf("want one order for each of the 7 chapters with a saved text, got %d", len(batches))
 	}
 }
 

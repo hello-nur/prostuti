@@ -158,7 +158,8 @@ export default function QuestionPools({
                                 Filling every subject: about {taka(everything)}. Counted at {cost.mcq.toLocaleString()}{' '}
                                 tokens a multiple-choice question and {cost.cq.toLocaleString()} a creative one,{' '}
                                 {cost.measured ? 'measured on this site' : 'from our trial'}, and{' '}
-                                {taka(taka_per_million)} a million tokens. Uses the saved targets.
+                                {taka(taka_per_million)} a million tokens. Uses the saved targets. A chapter is filled
+                                once it has a chapter text, published or draft.
                             </p>
                         </div>
                         <button className="btn-pri" disabled={form.processing}>
@@ -235,7 +236,7 @@ export default function QuestionPools({
                                                         </td>
                                                         <td className="p-2">{c.seen}</td>
                                                         <td className="p-2">
-                                                            {c.facts ? 'Chapter text' : 'Chapter name only'}
+                                                            {c.facts ? 'Chapter text' : 'No text yet, not filled'}
                                                         </td>
                                                         <td className="p-2 text-right whitespace-nowrap">
                                                             <button

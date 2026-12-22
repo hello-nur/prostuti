@@ -103,7 +103,8 @@ const (
 )
 
 // PlanPools lists what the subjects switched on still need, the chapters with the fewest questions first. A chapter that
-// is being written now, or whose last try failed within six hours, waits.
+// is being written now, or whose last try failed within six hours, waits. One without a saved text is left out: asked from its
+// name alone, the AI strays from the book.
 func PlanPools(ctx context.Context, limit int) ([]PoolOrder, error) {
 	cfg, err := settings.Get(ctx)
 	if err != nil {
@@ -139,6 +140,9 @@ func PlanPools(ctx context.Context, limit int) ([]PoolOrder, error) {
 		}
 	}
 	for _, c := range chapters {
+		if !c.Facts {
+			continue
+		}
 		add(c, models.MCQ, min(c.MissingMCQ(), poolMCQs))
 		add(c, models.CQ, min(c.MissingCQ(), poolCQs))
 	}

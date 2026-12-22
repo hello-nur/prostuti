@@ -62,7 +62,8 @@ jobs:
         run: go test -count=1 ./...
 
       - name: Real AI check (commits with [server-ai-test])
-        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[server-ai-test]')
+        # Also after a failed test, because a run asked for by hand is about what the AI writes.
+        if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[server-ai-test]')) }}
         env:
           REAL_GROQ_KEY: ${{ secrets.GROQ_API_KEY }}
           REAL_GEMINI_KEY: ${{ secrets.GEMINI_API_KEY }}

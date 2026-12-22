@@ -1,12 +1,14 @@
 package ai
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"math/rand/v2"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 )
@@ -34,6 +36,8 @@ type PoolBrief struct {
 
 // PoolMCQ is a multiple-choice question in one or both versions, sharing one answer.
 type PoolMCQ struct {
+	// Source is the sentence of the chapter's text that proves the answer.
+	Source     string       `json:"source"`
 	Bn         QuestionText `json:"bn"`
 	En         QuestionText `json:"en"`
 	Answer     int          `json:"answer"`
@@ -52,8 +56,9 @@ const poolRules = `Rules for EVERY question:
 2. Write your own sentences and situations. Never copy a sentence, an exercise or a stem from the textbook or a past paper.
 3. A question must make sense alone: never mention "the text", "the passage", "the chapter", a figure or a page.
 4. Never use LaTeX or backslashes. Write math with Unicode: ×, ·, θ, √, ², π, →.
-5. Bangla is the main version: write it first, in the terms and short sentences of Bangla-medium NCTB books and board papers (কোষ, not সেল; অঙ্গাণু, not অর্গানেল), with English only for symbols, units, formulas and scientific names. It must read as if a Bangladeshi teacher wrote it, never like a translation. Use Bangla digits in Bangla text.
-6. Names, foods, places and situations come from life in Bangladesh.`
+5. Bangla is the main version: think and write it first, exactly in the terms the Bangla textbook uses (কোষ not সেল, কোষপ্রাচীর not সেল ওয়াল, অঙ্গাণু not অর্গানেল, পর্দা or ঝিল্লি not মেমব্রেন, শ্রেণিবিন্যাস not ট্যাক্সোনমি, সালোকসংশ্লেষণ not ফটোসিন্থেসিস, আদিকোষী and প্রকৃতকোষী not প্রোক্যারিওটা and ইউক্যারিওটা, বংশবৃদ্ধি or প্রজনন not পুনরুৎপাদন). English is only for symbols, units, formulas and scientific names. Use Bangla digits. It must read as if a Bangladeshi teacher wrote it, never like a translation.
+6. Names, foods, places and situations come from life in Bangladesh, and are true to it: hilsa live in rivers and the sea, not in a village pond. Leave a situation out when it adds nothing.
+7. Test the subject itself. Adding up, percentages or shares of organisms, cells or people is arithmetic, not a question about a subject such as biology.`
 
 func (b PoolBrief) versions(shape string) (string, string) {
 	if b.Both {
@@ -83,14 +88,46 @@ func (b PoolBrief) seen() string {
 	return "\nThese questions already exist. Do NOT repeat them or ask the same thing in other words:\n- " + strings.Join(b.Seen, "\n- ")
 }
 
+// poolStyles are the kinds of multiple-choice question that board papers ask.
+var poolStyles = []string{
+	"a direct fact or term (কোনটি..., কাকে বলে, কাজ কী)",
+	"an example or non-example of an idea (কোনটি ... এর উদাহরণ)",
+	"three statements i, ii, iii, asking which are correct",
+	"why something happens, or what follows from it",
+	"the difference between two ideas that students mix up",
+	"a short real situation of 1 or 2 sentences in which the student must recognise the idea",
+}
+
+// calculates matches the subjects whose papers ask for calculations.
+var calculates = regexp.MustCompile(`(?i)math|physics|chemistry|science|account|financ|statistic|quantitative|engineering|economics`)
+
+const poolCalculation = "a calculation with a formula this subject teaches, with new numbers you choose; if this part has no formula, why something happens"
+
+// poolExamples show the voice of a good question. They come from no book or paper.
+const poolExamples = `
+Good questions sound like these:
+- রক্তের কোন কণিকা জীবাণু ধ্বংস করে? | লোহিত রক্তকণিকা / শ্বেত রক্তকণিকা / অণুচক্রিকা / রক্তরস
+- রাতুল লক্ষ করল, টবের গাছটি জানালার আলোর দিকে বেঁকে গেছে। এর কারণ কী? | আলোর বিপরীত পাশে অক্সিন বেশি জমা হওয়া / ...
+- উদ্ভিদকোষের ক্ষেত্রে— i. কোষপ্রাচীর থাকে ii. প্লাস্টিড থাকে iii. সেন্ট্রোজোম সব সময় থাকে। নিচের কোনটি সঠিক?
+Do not reuse them.
+`
+
 const poolWriter = "You are an expert Bangladeshi teacher and board question setter for the NCTB curriculum. You write accurate, natural, exam-style questions."
 
 // WritePoolMCQs writes multiple-choice questions and keeps those that are complete in every version asked for.
 func (c *Client) WritePoolMCQs(ctx context.Context, b PoolBrief) ([]PoolMCQ, error) {
 	var plan strings.Builder
+	styles := poolStyles
+	if calculates.MatchString(b.Subject) {
+		styles = append(slices.Clone(styles), poolCalculation)
+	}
 	first := rand.IntN(len(styles))
 	for i := range b.Count {
 		fmt.Fprintf(&plan, "%d. %s\n", i+1, styles[(i+first)%len(styles)])
+	}
+	source := ""
+	if b.Facts != "" {
+		source = `"source": "the sentence of the text that proves the answer, copied letter for letter", `
 	}
 	how, shape := b.versions(`{"stem": "...", "options": ["...", "...", "...", "..."], "explanation": "..."}`)
 	prompt := fmt.Sprintf(`Create exactly %d NEW multiple-choice questions for %s students, subject "%s", chapter "%s" only.
@@ -98,18 +135,18 @@ func (c *Client) WritePoolMCQs(ctx context.Context, b PoolBrief) ([]PoolMCQ, err
 Use a different idea for each question, in these styles, one per line:
 %s
 %s
-7. Exactly ONE of the 4 options is correct. The other 3 are plausible, similar in length, and definitely wrong. Solve the question yourself before you mark the answer.
-8. Never use "all of the above", "none of the above" or "both". A multi-statement question lists i, ii and iii on their own lines and ends with "নিচের কোনটি সঠিক?" / "Which is correct?", with the options "i ও ii", "i ও iii", "ii ও iii", "i, ii ও iii" ("i and ii" and so on in English).
-9. explanation is 1 to 3 sentences that teach why the answer is right.
-10. difficulty is 2 for easy, 3 for board standard, 4 for hard. Mix them, mostly 3.
+%s8. Exactly ONE of the 4 options is correct. The other 3 are of the same kind as the answer (four organelles, four scientists, four causes), similar in length, tempting to a student who half knows the topic, and definitely wrong. Solve the question yourself before you mark the answer.
+9. Never use "all of the above", "none of the above" or "both". A multi-statement question lists i, ii and iii on their own lines and ends with "নিচের কোনটি সঠিক?" / "Which is correct?", with the options "i ও ii", "i ও iii", "ii ও iii", "i, ii ও iii" ("i and ii" and so on in English).
+10. explanation is 1 to 3 sentences that teach why the answer is right. It never names an option by its place.
+11. difficulty is 2 for easy, 3 for board standard, 4 for hard. Mix them, mostly 3.
 %s
-Return JSON: {"questions": [{%s, "answer": 0-based index of the correct option, "difficulty": 3}]}. Options have no letter prefixes.%s
-Variation code: %d.`, b.Count, b.Level, b.Subject, b.Chapter, how, plan.String(), poolRules, b.facts(), shape, b.seen(), rand.IntN(1_000_000))
+Return JSON: {"questions": [{%s%s, "answer": 0-based index of the correct option, "difficulty": 3}]}. Options have no letter prefixes.%s
+Variation code: %d.`, b.Count, b.Level, b.Subject, b.Chapter, how, plan.String(), poolRules, poolExamples, b.facts(), source, shape, b.seen(), rand.IntN(1_000_000))
 
 	var out []PoolMCQ
 	_, err := c.JSON(ctx, Request{
 		Purpose: PoolWrite, BatchID: b.BatchID, System: poolWriter, Prompt: prompt,
-		Temperature: 0.8, Reasoning: "medium", Timeout: 120 * time.Second, Prefer: "gemini",
+		Temperature: 0.8, Reasoning: "medium", Timeout: 120 * time.Second, Prefer: "gemini", Careful: true,
 	}, func(text string) error {
 		var got struct {
 			Questions []PoolMCQ `json:"questions"`
@@ -118,8 +155,15 @@ Variation code: %d.`, b.Count, b.Level, b.Subject, b.Chapter, how, plan.String()
 			return err
 		}
 		out = nil
+		sources := map[string]bool{"": true}
 		for _, q := range got.Questions {
-			if b.usable(&q.Bn, &q.En, goodMCQ) && q.Answer >= 0 && q.Answer <= 3 {
+			// Two questions proven by one sentence ask the same thing.
+			source := Normalize(q.Source)
+			if b.Facts != "" && sources[source] {
+				continue
+			}
+			if b.usable(&q.Bn, &q.En, goodMCQ) && q.Answer >= 0 && q.Answer <= 3 && b.supports(q.Source) {
+				sources[source] = true
 				out = append(out, shuffled(q))
 			}
 		}
@@ -138,14 +182,15 @@ func (c *Client) WritePoolCQs(ctx context.Context, b PoolBrief) ([]PoolCQ, error
 	prompt := fmt.Sprintf(`Create exactly %d NEW creative questions (সৃজনশীল প্রশ্ন) for %s students, subject "%s", chapter "%s" only.
 %s
 %s
-7. stem (উদ্দীপক) is a new situation of 2 to 5 sentences. It gives what parts গ and ঘ need, without giving their answers away.
-8. There are exactly 4 parts, in this order:
+8. stem (উদ্দীপক) is a new, believable situation of 2 to 5 sentences, or a short conversation. It describes what is seen or done, and lets the student work out the idea behind it: it never names that idea, asks a question or lists what to find.
+9. There are exactly 4 parts, in this order:
    ক, 1 mark, knowledge: one definition or fact, answerable without the stem. Model answer: one sentence.
    খ, 2 marks, comprehension: explain an idea of the chapter, without the stem. Model answer: 2 to 4 sentences.
    গ, 3 marks, application: cannot be answered without the stem. Model answer: a paragraph that names the idea, explains it and ties it to the stem.
    ঘ, 4 marks, higher ability: analyse, compare or judge something in the stem. Model answer: a full argument that uses the stem and ends in a clear conclusion.
-9. Do not write the letters or the marks in the prompts.
-10. difficulty is 3 for board standard or 4 for hard.
+10. Prompts are short and in the voice of a board paper: "... কাকে বলে?", "... ব্যাখ্যা কর।", "উদ্দীপকের ... ব্যাখ্যা কর।", "... বিশ্লেষণ কর।" or "... যুক্তিসহ মতামত দাও।" Never করুন or দিন. Each prompt asks ONE thing. All four can be answered fully from this part of the chapter, without outside knowledge.
+11. Do not write the letters or the marks in the prompts.
+12. difficulty is 3 for board standard or 4 for hard.
 %s
 Return JSON: {"questions": [{%s, "difficulty": 3}]}.%s
 Variation code: %d.`, b.Count, b.Level, b.Subject, b.Chapter, how, poolRules, b.facts(), shape, b.seen(), rand.IntN(1_000_000))
@@ -153,7 +198,7 @@ Variation code: %d.`, b.Count, b.Level, b.Subject, b.Chapter, how, poolRules, b.
 	var out []PoolCQ
 	_, err := c.JSON(ctx, Request{
 		Purpose: PoolWrite, BatchID: b.BatchID, System: poolWriter, Prompt: prompt,
-		Temperature: 0.8, Reasoning: "medium", Timeout: 120 * time.Second, Prefer: "gemini",
+		Temperature: 0.8, Reasoning: "medium", Timeout: 120 * time.Second, Prefer: "gemini", Careful: true,
 	}, func(text string) error {
 		var got struct {
 			Questions []PoolCQ `json:"questions"`
@@ -176,11 +221,43 @@ Variation code: %d.`, b.Count, b.Level, b.Subject, b.Chapter, how, poolRules, b.
 	return out, err
 }
 
+// supports reports whether the sentence given as proof really stands in the chapter's text, allowing for small slips in
+// copying. A question whose proof was made up is not about this chapter.
+func (b PoolBrief) supports(source string) bool {
+	if b.Facts == "" {
+		return true
+	}
+	source = Normalize(marks.Replace(source))
+	if len([]rune(source)) < 12 {
+		return false
+	}
+	text := map[string]bool{}
+	for _, t := range trigrams(Normalize(marks.Replace(b.Facts))) {
+		text[t] = true
+	}
+	parts, found := trigrams(source), 0
+	for _, t := range parts {
+		if text[t] {
+			found++
+		}
+	}
+
+	return found*100 >= len(parts)*95
+}
+
+// marks takes out the signs of a formatted text, which models leave out when they copy.
+var marks = strings.NewReplacer("*", "", "#", "", ">", "", "|", " ", "- ", " ")
+
 // usable reports whether every version asked for is complete, and that Bangla is Bangla and English is English.
 func (b PoolBrief) usable(bn, en *QuestionText, good func(*QuestionText) bool) bool {
 	if b.Both || b.Only == "bn" {
-		if !good(bn) || !banglaLetters.MatchString(bn.Stem) {
+		if !good(bn) || !banglaLetters.MatchString(bn.Stem) || borrowed.MatchString(bn.Stem+" "+strings.Join(bn.Options, " ")) {
 			return false
+		}
+		for _, p := range bn.Parts {
+			if formal.MatchString(p.Prompt) || borrowed.MatchString(p.Prompt+" "+p.ModelAnswer) {
+				return false
+			}
 		}
 	}
 	if b.Both || b.Only == "en" {
@@ -197,6 +274,10 @@ var (
 	// aboutText catches questions that point at a text or figure the student cannot see.
 	aboutText = regexp.MustCompile(`(?i)according to the (text|passage|chapter)|(in|from) the (text|passage|figure|chapter)|(অধ্যায়|অধ্যায়|পাঠ্যাংশ|অনুচ্ছেদ|পাঠ্যবই)(টি)?(ের| অনুযায়ী| অনুযায়ী| অনুসারে)|চিত্রে`)
 	statement = regexp.MustCompile(`^[ivx]+([ ,]|$)`)
+	// borrowed catches English words in Bangla letters where the textbook has its own word.
+	borrowed = regexp.MustCompile(`(^|[^\p{Bengali}])(সেল ওয়াল|সেল মেমব্রেন|অর্গানেল|ট্যাক্সোনমি|ফটোসিন্থেসিস|প্রোক্যারিও|ইউক্যারিও|রেসপিরেশন|মেটাবলিজম)`)
+	// formal catches the polite form, which board papers never use to a student.
+	formal = regexp.MustCompile(`(করুন|দিন|লিখুন|বলুন)\s*[।?]?\s*$`)
 )
 
 func goodMCQ(q *QuestionText) bool {
@@ -295,9 +376,10 @@ func (c *Client) ExaminePoolMCQs(ctx context.Context, b PoolBrief, questions []P
 	}
 	list, _ := json.Marshal(items)
 	type verdict struct {
-		I       int  `json:"i"`
-		Correct int  `json:"correct"`
-		OK      bool `json:"ok"`
+		I       int    `json:"i"`
+		Correct int    `json:"correct"`
+		Problem string `json:"problem"`
+		OK      bool   `json:"ok"`
 	}
 	byIndex := map[int]verdict{}
 	_, err := c.JSON(ctx, Request{
@@ -305,10 +387,17 @@ func (c *Client) ExaminePoolMCQs(ctx context.Context, b PoolBrief, questions []P
 		Prompt: fmt.Sprintf(`Solve each multiple-choice question below yourself. No answer key is given.
 Subject "%s", chapter "%s", %s.
 %s
-Return JSON {"results": [{"i": same number, "correct": 0-based index of the ONE correct option, or -1 if none is correct or more than one could be argued correct, "ok": true or false}]}.
-"ok" is true only if all of these hold: every fact in it is right, it belongs to this subject and chapter, its wording is clear and natural, and its bn and en versions (when both are there) ask the same thing with the options in the same order.
+Return JSON {"results": [{"i": same number, "correct": 0-based index of the ONE correct option, or -1 if none is correct or more than one could be argued correct, "problem": "the worst fault in a few words, or empty", "ok": true or false}]}.
+"ok" is true only if ALL of these hold, and you would put the question on a real board paper:
+- every fact in it is right, and it tests this chapter, not arithmetic, general knowledge or common sense;
+- a student who has not studied could not pick the answer because it is longer, more exact or the only sensible one;
+- the situation, if there is one, is believable and is needed to answer;
+- the Bangla is natural, in textbook terms, with no English word written in Bangla letters where Bangla has its own, and does not read like a translation;
+- the bn and en versions (when both are there) ask the same thing with the options in the same order;
+- no other question in this list asks the same thing; if two do, turn down the weaker one.
+Expect to turn down some of them.
 %s`, b.Subject, b.Chapter, b.Level, b.reference(), list),
-		Temperature: 0, Reasoning: "medium", Timeout: 90 * time.Second,
+		Temperature: 0, Reasoning: "medium", Timeout: 90 * time.Second, Careful: true,
 	}, func(text string) error {
 		var got struct {
 			Results []verdict `json:"results"`
@@ -331,7 +420,7 @@ Return JSON {"results": [{"i": same number, "correct": 0-based index of the ONE 
 
 	var kept []PoolMCQ
 	for i, q := range questions {
-		if v, seen := byIndex[i]; seen && v.OK && v.Correct == q.Answer {
+		if v, seen := byIndex[i]; seen && v.OK && strings.TrimSpace(v.Problem) == "" && v.Correct == q.Answer {
 			kept = append(kept, q)
 		}
 	}
@@ -385,9 +474,9 @@ Subject "%s", chapter "%s", %s.
 %s
 Answer each part yourself first, then compare with its model answer.
 Return JSON {"results": [{"i": same number, "problem": "the worst fault, or empty", "ok": true or false}]}.
-"ok" is true only if all of these hold: every fact in the stem and the model answers is right; each model answer would get full marks; parts 3 and 4 need the stem; the stem does not give their answers away; it belongs to this subject and chapter; the wording is clear and natural; and the bn and en versions (when both are there) say the same thing.
+"ok" is true only if ALL of these hold, and you would put the question on a real board paper: every fact in the stem and the model answers is right, and the situation could really happen in Bangladesh; each prompt asks one thing; the whole question can be answered from this chapter; each model answer would get full marks; parts 3 and 4 need the stem; the stem does not give their answers away; it belongs to this subject and chapter; the Bangla is natural, in textbook terms and in the voice of a board paper; and the bn and en versions (when both are there) say the same thing.
 %s`, b.Subject, b.Chapter, b.Level, b.reference(), list),
-		Temperature: 0, Reasoning: "medium", Timeout: 90 * time.Second,
+		Temperature: 0, Reasoning: "medium", Timeout: 90 * time.Second, Careful: true,
 	}, func(text string) error {
 		var got struct {
 			Results []verdict `json:"results"`
@@ -416,4 +505,27 @@ Return JSON {"results": [{"i": same number, "problem": "the worst fault, or empt
 	}
 
 	return kept, nil
+}
+
+// About puts the questions that share the most words with a text first, so a writer is told of the ones it is most likely
+// to repeat.
+func About(text string, questions []string) []string {
+	words := map[string]bool{}
+	for _, w := range strings.Fields(Normalize(marks.Replace(text))) {
+		words[w] = true
+	}
+	share := make(map[string]float64, len(questions))
+	for _, q := range questions {
+		all, n := strings.Fields(Normalize(q)), 0
+		for _, w := range all {
+			if words[w] {
+				n++
+			}
+		}
+		share[q] = float64(n) / float64(max(1, len(all)))
+	}
+	out := slices.Clone(questions)
+	slices.SortStableFunc(out, func(a, b string) int { return cmp.Compare(share[b], share[a]) })
+
+	return out
 }
