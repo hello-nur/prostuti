@@ -24,8 +24,8 @@ import (
 )
 
 var (
-	ErrSpeakingOff       = errors.New("the IELTS Speaking partner is turned off right now")
-	ErrSpeakingNoPrompts = errors.New("there are not enough Speaking questions yet: each part needs at least one")
+	ErrSpeakingOff       = errors.New("IELTS Speaking practice is turned off right now. · আইইএলটিএস স্পিকিং অনুশীলন এখন বন্ধ আছে।")
+	ErrSpeakingNoPrompts = errors.New("We are still adding Speaking questions. Please come back soon. · স্পিকিং প্রশ্ন যোগ করা হচ্ছে, কিছুদিন পর আবার এসো।")
 	ErrSpeakingClosed    = errors.New("this test was already sent for scoring")
 	ErrSpeakingEmpty     = errors.New("record an answer to at least one question first")
 	ErrSpeakingTooLong   = errors.New("this recording is too long")
@@ -72,6 +72,22 @@ func SpeakingOpen(ctx context.Context, userID int64) (int, error) {
 	}
 
 	return cfg.SpeakingPerDay, nil
+}
+
+// SpeakingReady reports whether every part has a published question, which a test needs.
+func SpeakingReady(ctx context.Context) (bool, error) {
+	parts, err := IELTSParts(ctx)
+	if err != nil {
+		return false, err
+	}
+	ready := 0
+	for _, p := range parts {
+		if p.Type == models.Speaking && p.Published > 0 {
+			ready++
+		}
+	}
+
+	return ready == len(speakingParts), nil
 }
 
 // StartSpeaking picks the questions of a three-part test at random from the published Speaking questions.

@@ -52,6 +52,9 @@ func StaffAlerts(ctx context.Context, user *models.User) ([]StaffAlert, error) {
 	if access.Can(permissions.SupportHandle, models.Anywhere) {
 		checks = append(checks, check{StaffAlert{Label: "Problem reports waiting for a reply", Href: "/admin/tickets?status=open"}, func() (int, error) {
 			return model.Query[models.SupportTicket]().WhereEq("status", models.TicketOpen).Count(ctx)
+		}}, check{StaffAlert{Label: "Student questions waiting for a person", Href: "/admin/board?tab=pending"}, func() (int, error) {
+			return model.Query[models.BoardQuestion]().WhereEq("status", models.BoardPending).
+				WhereRaw("ai_status is distinct from ?", models.BoardAIWaiting).Count(ctx)
 		}})
 	}
 

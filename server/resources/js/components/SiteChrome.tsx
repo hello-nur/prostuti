@@ -100,6 +100,9 @@ export function SiteFooter() {
                     <a href="/learn" className={link}>
                         Free MCQs by chapter
                     </a>
+                    <Link href="/for-parents" className={link}>
+                        For parents · অভিভাবক
+                    </Link>
                     <Link href="/privacy" className={link}>
                         Privacy
                     </Link>

@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
 
 interface Marking {
@@ -14,38 +14,22 @@ export default function CQMarking({
     tokens_used,
     subjects,
     snap_per_day,
-    ielts_per_day = 2,
-    speaking_per_day = 1,
-    speaking_seconds = 150,
-    transcribe_model = 'whisper-large-v3-turbo',
 }: {
     marking: Marking;
     defaults: Marking;
     tokens_used: number;
     subjects: { id: number; slug: string; name_en: string }[];
     snap_per_day: number;
-    ielts_per_day?: number;
-    speaking_per_day?: number;
-    speaking_seconds?: number;
-    transcribe_model?: string;
 }) {
     const form = useForm<
         Marking & {
             snap_per_day: number;
-            ielts_per_day: number;
-            speaking_per_day: number;
-            speaking_seconds: number;
-            transcribe_model: string;
         }
     >({
         ...marking,
         rubric: marking.rubric || defaults.rubric,
         subjects: marking.subjects ?? {},
         snap_per_day,
-        ielts_per_day,
-        speaking_per_day,
-        speaking_seconds,
-        transcribe_model,
     });
     const setSubject = (slug: string, text: string) =>
         form.setData('subjects', { ...form.data.subjects, [slug]: text });
@@ -56,7 +40,11 @@ export default function CQMarking({
             <p className="mt-1 text-sm text-mute">
                 Students type or photograph their creative answers and the AI marks each part against the model answer
                 and this rubric. Teachers can change a mark. This month marking used {tokens_used.toLocaleString()}{' '}
-                tokens.
+                tokens. IELTS limits are on the{' '}
+                <Link href="/admin/ielts" className="text-pri hover:underline">
+                    IELTS practice
+                </Link>{' '}
+                page.
             </p>
             <form
                 className="mt-6 grid gap-4 text-sm"
@@ -95,52 +83,6 @@ export default function CQMarking({
                             value={form.data.snap_per_day}
                             onChange={(e) => form.setData('snap_per_day', Number(e.target.value))}
                         />
-                    </label>
-                    <label className="block">
-                        <span className="font-medium">IELTS Writing answers scored per student a day (0 = off)</span>
-                        <input
-                            type="number"
-                            className="field mt-1"
-                            value={form.data.ielts_per_day}
-                            onChange={(e) => form.setData('ielts_per_day', Number(e.target.value))}
-                        />
-                    </label>
-                    <label className="block">
-                        <span className="font-medium">
-                            IELTS Speaking tests per student a day (0 = off) · দিনে স্পিকিং টেস্ট
-                        </span>
-                        <input
-                            type="number"
-                            className="field mt-1"
-                            value={form.data.speaking_per_day}
-                            onChange={(e) => form.setData('speaking_per_day', Number(e.target.value))}
-                        />
-                        {form.errors.speaking_per_day && (
-                            <span className="text-xs text-bad">{form.errors.speaking_per_day}</span>
-                        )}
-                    </label>
-                    <label className="block">
-                        <span className="font-medium">Longest Speaking recording, in seconds (30–180)</span>
-                        <input
-                            type="number"
-                            className="field mt-1"
-                            value={form.data.speaking_seconds}
-                            onChange={(e) => form.setData('speaking_seconds', Number(e.target.value))}
-                        />
-                        {form.errors.speaking_seconds && (
-                            <span className="text-xs text-bad">{form.errors.speaking_seconds}</span>
-                        )}
-                    </label>
-                    <label className="block">
-                        <span className="font-medium">Speech-to-text model (Groq)</span>
-                        <input
-                            className="field mt-1"
-                            value={form.data.transcribe_model}
-                            onChange={(e) => form.setData('transcribe_model', e.target.value)}
-                        />
-                        <span className="text-xs text-mute">
-                            Recordings are deleted after scoring unless the student keeps them.
-                        </span>
                     </label>
                 </div>
                 <label className="card block p-4">

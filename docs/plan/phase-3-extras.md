@@ -52,6 +52,8 @@ Read `README.md` and the earlier phase files first.
 
 **Build:** a moderated question board per subject where approved teachers answer students' questions; answers can be turned into concept cards. Each topic can link a short video explainer (YouTube link or uploaded), shown under the concept card.
 
+**AI answers:** the AI tutor answers each new question and a second AI reading checks it; only a checked answer is shown, marked as AI. Unsure answers wait for staff as hidden drafts. Teachers can still answer, and correct or confirm an AI answer. Admins switch AI answers off on the same page.
+
 **Admin:** moderation queue (`support.handle`); video links on the Syllabus screen.
 
 ### 3.7 Move to the 2028 curriculum

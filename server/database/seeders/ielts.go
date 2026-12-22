@@ -17,6 +17,29 @@ var ieltsPrompts = []string{
 	"Many students in developing countries study abroad. What are the reasons for this, and what problems can it cause for their home countries?",
 }
 
+// ieltsReports are starter Writing Task 1 prompts with their made-up data in words, so they need no picture.
+var ieltsReports = []string{
+	`The table below shows how students in one city travelled to school in three years. The figures are percentages.
+
+Way of travelling: 2005 / 2015 / 2025
+Walking: 52 / 41 / 30
+Bicycle: 12 / 14 / 18
+Bus: 24 / 28 / 32
+Private car: 12 / 17 / 20
+
+Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.`,
+	`The process below shows how tea is made ready for sale.
+
+1. Leaves are picked by hand.
+2. They are spread out to dry for 12 to 18 hours.
+3. Machines roll the leaves to break them.
+4. The leaves rest in a cool, damp room and turn brown.
+5. Hot air dries them completely.
+6. The tea is sorted by size, tasted, packed and sent to shops.
+
+Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.`,
+}
+
 // speakingPrompts are starter IELTS Speaking questions for each part, so the speaking partner works before the content
 // team adds more.
 var speakingPrompts = map[int][]string{
@@ -55,12 +78,22 @@ func IELTS(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	chapter, err := model.Query[models.Chapter]().WhereEq("subject_id", subject.ID).WhereEq("number", 2).First(ctx)
+	for number, stems := range map[int][]string{1: ieltsReports, 2: ieltsPrompts} {
+		if err := writing(ctx, subject.ID, number, stems); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func writing(ctx context.Context, subjectID int64, number int, stems []string) error {
+	chapter, err := model.Query[models.Chapter]().WhereEq("subject_id", subjectID).WhereEq("number", number).First(ctx)
 	if err != nil {
 		return err
 	}
-	for _, stem := range ieltsPrompts {
-		have, err := model.Query[models.Question]().WhereEq("subject_id", subject.ID).WhereEq("stem", stem).Exists(ctx)
+	for _, stem := range stems {
+		have, err := model.Query[models.Question]().WhereEq("subject_id", subjectID).WhereEq("stem", stem).Exists(ctx)
 		if err != nil || have {
 			if err != nil {
 				return err
@@ -68,7 +101,7 @@ func IELTS(ctx context.Context) error {
 			continue
 		}
 		_, err = actions.CreateQuestion(ctx, actions.QuestionInput{
-			Type: models.Writing, SubjectID: subject.ID, ChapterID: chapter.ID, Stem: stem, Difficulty: 3,
+			Type: models.Writing, SubjectID: subjectID, ChapterID: chapter.ID, Stem: stem, Difficulty: 3,
 			Status: models.Published, Origin: models.FromManual, SourceNote: "Prostuti starter IELTS prompt",
 		})
 		if err != nil {

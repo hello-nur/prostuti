@@ -24,7 +24,13 @@ func Create(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	link, err := r.Query[ParentLink]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Auth/Register", inertia.Props{
+		"parent":      link.As == "parent",
 		"open":        cfg.Registration,
 		"emailNeeded": cfg.EmailVerify,
 		"smsVerify":   cfg.SMSVerify,
@@ -32,7 +38,13 @@ func Create(r *web.Request) *web.Response {
 	})
 }
 
+// ParentLink is how the parents' guide opens this page: ?as=parent makes an account that needs no class.
+type ParentLink struct {
+	As string `json:"as"`
+}
+
 type SignUp struct {
+	As       string `json:"as"`
 	Name     string `json:"name"`
 	Phone    string `json:"phone"`
 	Email    string `json:"email" transform:"lowercase"`
@@ -93,6 +105,11 @@ func Store(r *web.Request) *web.Response {
 	if err := model.Create(r, &user); err != nil {
 		return web.Fail(err)
 	}
+	if form.As == "parent" {
+		if err := actions.OpenParentAccount(r, &user); err != nil {
+			return web.Fail(err)
+		}
+	}
 	if err := actions.Login(r, &user, true, "password"); err != nil {
 		return web.Fail(err)
 	}
@@ -109,6 +126,10 @@ func Store(r *web.Request) *web.Response {
 		}
 	}
 	inertia.Flash(r, "toast", "Welcome to Prostuti!")
+
+	if form.As == "parent" {
+		return web.Redirect("/parent")
+	}
 
 	return web.Redirect("/dashboard")
 }

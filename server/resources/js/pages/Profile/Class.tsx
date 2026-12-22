@@ -135,6 +135,18 @@ export default function Class({
                             ? 'Pick what you are preparing for, and we will set up your subjects.'
                             : rulesText(studyRules)}
                     </p>
+                    {first && !user.is_staff && (
+                        <p className="mt-3 text-sm">
+                            Are you a parent, not a student? · আপনি কি অভিভাবক?{' '}
+                            <button
+                                type="button"
+                                className="font-semibold text-pri hover:underline"
+                                onClick={() => router.post('/parent/account')}
+                            >
+                                Follow my child instead
+                            </button>
+                        </p>
+                    )}
                 </header>
                 {!first && <ProfileTabs />}
 

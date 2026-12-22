@@ -1,4 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
+import ParentSteps from '@/components/ParentSteps';
 import AppLayout from '@/layouts/AppLayout';
 
 export interface ChildSummary {
@@ -52,16 +53,19 @@ export function SummaryCard({ child, children }: { child: ChildSummary; children
 
 export default function ParentIndex({
     children,
+    code,
     max,
     sms,
     hasPhone,
 }: {
     children: ChildSummary[];
+    /** The code from the link the child sent, or "". */
+    code: string;
     max: number;
     sms: boolean;
     hasPhone: boolean;
 }) {
-    const form = useForm({ code: '' });
+    const form = useForm({ code });
 
     return (
         <AppLayout title="For parents">
@@ -77,7 +81,7 @@ export default function ParentIndex({
                     className="card mt-6 flex flex-wrap items-end gap-3 p-4"
                     onSubmit={(e) => {
                         e.preventDefault();
-                        form.post('/parent/children', { onSuccess: () => form.reset() });
+                        form.post('/parent/children', { onSuccess: () => form.setData('code', '') });
                     }}
                 >
                     <label className="block grow text-sm">
@@ -98,7 +102,10 @@ export default function ParentIndex({
 
             <div className="mt-6 grid gap-4">
                 {children.length === 0 && (
-                    <p className="card p-6 text-center text-mute">No children linked yet. · এখনো কোনো সন্তান যুক্ত হয়নি।</p>
+                    <div className="card p-5 text-sm">
+                        <h2 className="font-semibold">How to get the code · কোড কোথায় পাবেন</h2>
+                        <ParentSteps />
+                    </div>
                 )}
                 {children.map((c) => (
                     <SummaryCard key={c.link_id} child={c}>

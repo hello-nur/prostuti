@@ -16,7 +16,7 @@ import (
 )
 
 // HasProfile sends students who have not picked their class or exam yet to the profile form.
-// Staff without a study profile go to the admin panel instead: they only need one to try the student pages.
+// A parent who only follows a child goes to the children page. Staff without a study profile go to the admin panel instead: they only need one to try the student pages.
 type HasProfile struct{}
 
 func (HasProfile) Handle(r *web.Request, next web.Next) *web.Response {
@@ -26,6 +26,9 @@ func (HasProfile) Handle(r *web.Request, next web.Next) *web.Response {
 	}
 	if user.IsStaff() {
 		return web.RedirectRoute("admin.home")
+	}
+	if user.IsParent {
+		return web.RedirectRoute("parent.index")
 	}
 
 	return web.RedirectRoute("profile.class.edit")

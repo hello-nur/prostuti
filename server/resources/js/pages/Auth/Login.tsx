@@ -36,6 +36,12 @@ export default function Login({
                         </p>
                     )}
                     <p>
+                        Are you a parent? · আপনি অভিভাবক?{' '}
+                        <Link href="/for-parents" className="text-pri underline-offset-4 hover:underline">
+                            See how to follow your child
+                        </Link>
+                    </p>
+                    <p>
                         Prostuti staff?{' '}
                         <Link href="/staff/login" className="text-pri underline-offset-4 hover:underline">
                             Staff sign-in

@@ -1,4 +1,5 @@
 import { Link, useForm } from '@inertiajs/react';
+import StaffIELTSLink from '@/components/StaffIELTSLink';
 import AppLayout from '@/layouts/AppLayout';
 
 interface Past {
@@ -43,7 +44,10 @@ export default function Speaking({
                         Continue your test · টেস্ট চালিয়ে যাও
                     </Link>
                 ) : closed ? (
-                    <p className="text-sm">{closed}</p>
+                    <>
+                        <p className="text-sm">{closed}</p>
+                        <StaffIELTSLink />
+                    </>
                 ) : (
                     <form
                         onSubmit={(e) => {

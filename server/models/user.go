@@ -72,10 +72,12 @@ type User struct {
 	TwoFactorPolicy        string                     `json:"-" db:",default"`
 	BlockedAt              *time.Time                 `json:"blocked_at"`
 	NoticesSeenAt          *time.Time                 `json:"-"`
-	ReviewerCredit         bool                       `json:"reviewer_credit" db:",default"`
-	DeleteRequestedAt      *time.Time                 `json:"delete_requested_at"`
-	CreatedAt              time.Time                  `json:"created_at"`
-	UpdatedAt              time.Time                  `json:"updated_at"`
+	// IsParent marks an account a parent opened to follow a child, which needs no class or group.
+	IsParent          bool       `json:"-" db:",default"`
+	ReviewerCredit    bool       `json:"reviewer_credit" db:",default"`
+	DeleteRequestedAt *time.Time `json:"delete_requested_at"`
+	CreatedAt         time.Time  `json:"created_at"`
+	UpdatedAt         time.Time  `json:"updated_at"`
 
 	Student *Student `json:"student,omitzero" model:"has_one"`
 

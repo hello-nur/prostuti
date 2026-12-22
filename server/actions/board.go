@@ -84,12 +84,18 @@ func AskBoard(ctx context.Context, user *models.User, subjectIDs []int64, ask Bo
 	return q, err
 }
 
-// BoardAnswerView is a teacher's answer as students and staff see it.
+// BoardAITutor is the name students see on the AI tutor's answers.
+const BoardAITutor = "Prostuti AI tutor"
+
+// BoardAnswerView is an answer as students and staff see it. TeacherID is 0 for the AI tutor's, and CheckedBy names the
+// teacher who checked it.
 type BoardAnswerView struct {
 	ID          int64     `db:"id" json:"id"`
 	QuestionID  int64     `db:"board_question_id" json:"question_id"`
 	Teacher     string    `db:"teacher" json:"teacher"`
 	TeacherID   int64     `db:"teacher_id" json:"teacher_id"`
+	ByAI        bool      `db:"by_ai" json:"by_ai"`
+	CheckedBy   *string   `db:"checked_by" json:"checked_by"`
 	Body        string    `db:"body" json:"body"`
 	Hidden      bool      `db:"hidden" json:"hidden"`
 	CardTopicID *int64    `db:"card_topic_id" json:"card_topic_id"`
@@ -98,21 +104,24 @@ type BoardAnswerView struct {
 
 // BoardItem is a board question with its subject, chapter and answers. Asker is the student's first name only.
 type BoardItem struct {
-	ID          int64             `db:"id" json:"id"`
-	UserID      int64             `db:"user_id" json:"-"`
-	Asker       string            `db:"asker" json:"asker"`
-	Mine        bool              `db:"-" json:"mine"`
-	SubjectID   int64             `db:"subject_id" json:"subject_id"`
-	Subject     string            `db:"subject" json:"subject"`
-	SubjectSlug string            `db:"subject_slug" json:"subject_slug"`
-	SubjectBn   string            `db:"subject_bn" json:"subject_bn"`
-	ChapterID   *int64            `db:"chapter_id" json:"chapter_id"`
-	Chapter     *string           `db:"chapter" json:"chapter"`
-	ChapterNo   *int              `db:"chapter_no" json:"chapter_no"`
-	Body        string            `db:"body" json:"body"`
-	Status      string            `db:"status" json:"status"`
-	CreatedAt   time.Time         `db:"created_at" json:"created_at"`
-	Answers     []BoardAnswerView `db:"-" json:"answers"`
+	ID          int64   `db:"id" json:"id"`
+	UserID      int64   `db:"user_id" json:"-"`
+	Asker       string  `db:"asker" json:"asker"`
+	Mine        bool    `db:"-" json:"mine"`
+	SubjectID   int64   `db:"subject_id" json:"subject_id"`
+	Subject     string  `db:"subject" json:"subject"`
+	SubjectSlug string  `db:"subject_slug" json:"subject_slug"`
+	SubjectBn   string  `db:"subject_bn" json:"subject_bn"`
+	ChapterID   *int64  `db:"chapter_id" json:"chapter_id"`
+	Chapter     *string `db:"chapter" json:"chapter"`
+	ChapterNo   *int    `db:"chapter_no" json:"chapter_no"`
+	Body        string  `db:"body" json:"body"`
+	Status      string  `db:"status" json:"status"`
+	AIStatus    *string `db:"ai_status" json:"ai_status"`
+	// AINote is for staff only: why the AI tutor did not answer.
+	AINote    *string           `db:"ai_note" json:"ai_note,omitempty"`
+	CreatedAt time.Time         `db:"created_at" json:"created_at"`
+	Answers   []BoardAnswerView `db:"-" json:"answers"`
 }
 
 // BoardFilter picks board questions. Zero fields don't filter.
@@ -165,7 +174,7 @@ func BoardItems(ctx context.Context, f BoardFilter) ([]BoardItem, error) {
 
 	items, err := db.Select[BoardItem](ctx, `select q.id, q.user_id, split_part(trim(u.name), ' ', 1) as asker,
 		q.subject_id, s.name_en as subject, s.slug as subject_slug, s.name_bn as subject_bn, q.chapter_id,
-		c.name as chapter, c.number as chapter_no, q.body, q.status, q.created_at
+		c.name as chapter, c.number as chapter_no, q.body, q.status, q.ai_status, q.ai_note, q.created_at
 		from board_questions q join users u on u.id = q.user_id join subjects s on s.id = q.subject_id
 		left join chapters c on c.id = q.chapter_id
 		where `+strings.Join(where, " and ")+` order by q.created_at desc, q.id desc limit ?`, args...)
@@ -181,10 +190,14 @@ func BoardItems(ctx context.Context, f BoardFilter) ([]BoardItem, error) {
 		ids[i] = items[i].ID
 		items[i].Answers = []BoardAnswerView{}
 		items[i].Mine = f.ForUser != 0 && items[i].UserID == f.ForUser
+		if f.ForUser != 0 {
+			items[i].AINote = nil
+		}
 	}
-	answers, err := db.Select[BoardAnswerView](ctx, `select a.id, a.board_question_id, u.name as teacher, a.teacher_id, a.body,
-		a.hidden, a.card_topic_id, a.created_at from board_answers a join users u on u.id = a.teacher_id
-		where a.board_question_id = any(?) and (? or not a.hidden) order by a.created_at, a.id`, ids, f.WithHidden)
+	answers, err := db.Select[BoardAnswerView](ctx, `select a.id, a.board_question_id, case when a.by_ai then ? else coalesce(u.name, '') end as teacher,
+		coalesce(a.teacher_id, 0) as teacher_id, a.by_ai, c.name as checked_by, a.body, a.hidden, a.card_topic_id, a.created_at
+		from board_answers a left join users u on u.id = a.teacher_id left join users c on c.id = a.checked_by
+		where a.board_question_id = any(?) and (? or not a.hidden) order by a.created_at, a.id`, BoardAITutor, ids, f.WithHidden)
 	if err != nil {
 		return nil, err
 	}

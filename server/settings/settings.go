@@ -110,6 +110,9 @@ type Settings struct {
 	// TranscribeModel is the Groq speech-to-text model that writes down Speaking answers.
 	TranscribeModel string `json:"transcribe_model"`
 
+	// IELTSForAll shows IELTS practice in the menu of every student from SSC up, not only those who picked IELTS.
+	IELTSForAll bool `json:"ielts_for_all"`
+
 	// Parents sets the weekly summary parents get about a linked child.
 	Parents Parents `json:"parents"`
 
@@ -152,12 +155,14 @@ func DefaultParents() Parents {
 type Board struct {
 	// QuestionsPerDay is how many questions a student may ask in 24 hours; 0 closes the board to new questions.
 	QuestionsPerDay int `json:"questions_per_day"`
+	// AIAnswers has the AI tutor answer new questions; teachers can still answer, and check what it wrote.
+	AIAnswers bool `json:"ai_answers"`
 	// VideoMB is the largest topic video, in megabytes, content managers may upload; longer explainers go on YouTube.
 	VideoMB int `json:"video_mb"`
 }
 
 func DefaultBoard() Board {
-	return Board{QuestionsPerDay: 3, VideoMB: 40}
+	return Board{QuestionsPerDay: 3, AIAnswers: true, VideoMB: 40}
 }
 
 // Adaptive sets the nightly question statistics and how far above a student's ability the Daily Dose aims.
@@ -436,6 +441,7 @@ func Defaults() Settings {
 		Adaptive:              DefaultAdaptive(),
 		Parents:               DefaultParents(),
 		Board:                 DefaultBoard(),
+		IELTSForAll:           true,
 		SpeakingPerDay:        1,
 		SpeakingSeconds:       150,
 		TranscribeModel:       "whisper-large-v3-turbo",

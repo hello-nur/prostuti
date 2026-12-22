@@ -21,6 +21,8 @@ export interface AuthUser {
     track: string;
     has_password: boolean;
     is_staff: boolean;
+    /** An account a parent opened to follow a child. */
+    is_parent: boolean;
     can_review: boolean;
     can_manage_content: boolean;
     can_manage_exams: boolean;
@@ -73,6 +75,8 @@ export interface SharedProps {
     auth: { user: AuthUser | null };
     site: { notice: string; support_email: string; support_phone: string };
     studyAI: boolean;
+    /** Whether every student from SSC up sees IELTS in the menu. */
+    ieltsForAll: boolean;
     [key: string]: unknown;
 }
 

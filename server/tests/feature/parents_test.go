@@ -143,3 +143,35 @@ func TestAdminsSetTheParentsSummary(t *testing.T) {
 	client.ActingAs(&admin).From("/admin/parents").Put("/admin/parents", form).AssertRedirectBackWithoutErrors()
 	client.AssertDatabaseHas("audit_logs", db.Values{"action": "settings.parents_updated", "user_id": admin.ID})
 }
+
+func TestParentsOpenTheirOwnAccountFromTheChildsLink(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+	child := client.Create(factories.Student)
+	code := client.ActingAs(&child).Get("/profile").AssertOK().Prop[string]("parents.code")
+
+	// The link a child sends works without signing in, and the parent never has to pick a class.
+	guest := client.NewBrowser()
+	guest.Get("/for-parents?code="+strings.ToLower(code)).AssertOK().AssertInertia("Parent/Guide").AssertProp("code", code)
+	guest.Get("/register?as=parent").AssertOK().AssertProp("parent", true)
+	guest.Post("/register", url.Values{"as": {"parent"}, "name": {"Karima Begum"}, "phone": {"01712345679"}, "password": {"a-good-password"}}).
+		AssertRedirect("/parent")
+	guest.Get("/parent").AssertOK().AssertProp("code", code)
+	guest.Get("/dashboard").AssertRedirect("/parent")
+	guest.From("/parent").Post("/parent/children", url.Values{"code": {code}}).AssertRedirectBackWithoutErrors()
+	guest.Get("/parent").AssertOK().AssertProp("code", "").AssertProp("children.0.name", strings.Fields(child.Name)[0])
+
+	// Someone who signed up as a student by mistake becomes a parent from the class page; a student does not.
+	stranger := client.Create(factories.User)
+	client.ActingAs(&stranger).Get("/dashboard").AssertRedirect("/profile/class")
+	client.ActingAs(&stranger).Post("/parent/account", url.Values{}).AssertRedirect("/parent")
+	client.ActingAs(&stranger).Get("/dashboard").AssertRedirect("/parent")
+	client.ActingAs(&child).Post("/parent/account", url.Values{}).AssertRedirect("/parent")
+	saved, err := model.Find[models.User](ctx, child.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if saved.IsParent {
+		t.Fatal("a student with a class was marked as a parent")
+	}
+}

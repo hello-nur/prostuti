@@ -5,6 +5,7 @@ package parents
 import (
 	"errors"
 	"net/http"
+	"strings"
 
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
@@ -36,7 +37,48 @@ func Children(r *web.Request) ([]actions.ChildSummary, error) {
 	return out, nil
 }
 
+// invited is the session key of the code in the link a child sent, kept while the parent signs in or signs up.
+const invited = "parent_code"
+
+type invite struct {
+	Code string `json:"code"`
+}
+
+// code is the child's code from the link the parent opened, or "".
+func code(r *web.Request) (string, error) {
+	link, err := r.Query[invite]()
+	if err != nil {
+		return "", err
+	}
+	if c := strings.ToUpper(strings.TrimSpace(link.Code)); c != "" && len(c) <= 12 {
+		r.Session().Put(invited, c)
+		return c, nil
+	}
+	saved, _ := r.Session().Value[string](invited)
+
+	return saved, nil
+}
+
+// Guide explains to anyone, signed in or not, how a parent follows a child. The link a child sends opens it with the
+// child's code.
+func Guide(r *web.Request) *web.Response {
+	c, err := code(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Parent/Guide", inertia.Props{"code": c, "registration": cfg.Registration, "sms": cfg.Parents.WeeklySMS})
+}
+
 func Index(r *web.Request) *web.Response {
+	c, err := code(r)
+	if err != nil {
+		return web.Fail(err)
+	}
 	children, err := Children(r)
 	if err != nil {
 		return web.Fail(err)
@@ -47,7 +89,7 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Parent/Index", inertia.Props{
-		"children": children, "max": cfg.Parents.MaxChildren, "sms": cfg.Parents.WeeklySMS,
+		"children": children, "code": c, "max": cfg.Parents.MaxChildren, "sms": cfg.Parents.WeeklySMS,
 		"hasPhone": models.CurrentUser(r).Phone != nil,
 	})
 }
@@ -83,6 +125,7 @@ func Store(r *web.Request) *web.Response {
 	if _, resp := Link(r); resp != nil {
 		return resp
 	}
+	r.Session().Forget(invited)
 	inertia.Flash(r, "toast", "Linked. · যুক্ত হয়েছে।")
 
 	return web.Back()

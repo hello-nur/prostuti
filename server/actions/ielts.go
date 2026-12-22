@@ -16,12 +16,45 @@ import (
 )
 
 var (
-	ErrIELTSOff      = errors.New("IELTS Writing scoring is turned off right now")
+	ErrIELTSOff      = errors.New("IELTS Writing scoring is turned off right now. · আইইএলটিএস রাইটিং স্কোরিং এখন বন্ধ আছে।")
 	ErrIELTSTooShort = errors.New("write at least 50 words so there is enough to score")
 )
 
 // IELTSSubject holds the Writing prompts: chapter 1 is Task 1, chapter 2 is Task 2.
 const IELTSSubject = "ielts_writing"
+
+// IELTSPart is one part of the Writing or Speaking practice with how many questions it has.
+type IELTSPart struct {
+	SubjectID int64               `db:"subject_id" json:"subject_id"`
+	ChapterID int64               `db:"chapter_id" json:"chapter_id"`
+	Slug      string              `db:"slug" json:"slug"`
+	Number    int                 `db:"number" json:"number"`
+	Name      string              `db:"name" json:"name"`
+	Published int                 `db:"published" json:"published"`
+	Waiting   int                 `db:"waiting" json:"waiting"`
+	Type      models.QuestionType `db:"-" json:"type"`
+}
+
+// IELTSParts counts the questions of each Writing task and Speaking part, in order. Waiting ones are drafts and
+// questions in review, which students do not get yet.
+func IELTSParts(ctx context.Context) ([]IELTSPart, error) {
+	parts, err := db.Select[IELTSPart](ctx, `select s.id as subject_id, c.id as chapter_id, s.slug, c.number, c.name,
+		cast(count(q.id) filter (where q.status = ?) as integer) as published,
+		cast(count(q.id) filter (where q.status in (?, ?)) as integer) as waiting
+		from subjects s join chapters c on c.subject_id = s.id
+		left join questions q on q.chapter_id = c.id and q.type = case when s.slug = ? then ? else ? end
+		where s.slug in (?, ?) group by s.id, c.id order by s.slug desc, c.number`,
+		models.Published, models.Draft, models.InReview, IELTSSubject, string(models.Writing), string(models.Speaking),
+		IELTSSubject, SpeakingSubject)
+	for i := range parts {
+		parts[i].Type = models.Speaking
+		if parts[i].Slug == IELTSSubject {
+			parts[i].Type = models.Writing
+		}
+	}
+
+	return parts, err
+}
 
 // IELTSPrompts are the published Writing prompts, Task 1 first.
 func IELTSPrompts(ctx context.Context) ([]models.Question, error) {

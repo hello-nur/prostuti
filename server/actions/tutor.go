@@ -130,14 +130,18 @@ func tutorReply(ctx context.Context, client *ai.Client, user *models.User, chat 
 		history = append(history, ai.Turn{Role: recent[i].Role, Content: recent[i].Content})
 	}
 
-	level := "secondary school"
+	return client.Tutor(ctx, studentLevel(ctx, user), tutorAbout(ctx, chat), history, &user.ID)
+}
+
+// studentLevel names what the student studies for the AI, such as "SSC Science".
+func studentLevel(ctx context.Context, user *models.User) string {
 	if user.HasProfile() {
 		if track, err := model.Query[models.Track]().With("level").WhereEq("slug", user.TrackSlug()).First(ctx); err == nil {
-			level = track.Level.NameEn + " " + track.NameEn
+			return track.Level.NameEn + " " + track.NameEn
 		}
 	}
 
-	return client.Tutor(ctx, level, tutorAbout(ctx, chat), history, &user.ID)
+	return "secondary school"
 }
 
 // tutorAbout is what the chat is about in words, such as "Physics — Vectors".

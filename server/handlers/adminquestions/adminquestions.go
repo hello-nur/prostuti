@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
+	"slices"
 
 	"app/actions"
 	"app/catalog"
@@ -138,11 +139,15 @@ func Create(r *web.Request) *web.Response {
 		}}
 	}
 
-	return editor(r, nil, nil, sources)
+	return editor(r, nil, nil, sources, link)
 }
 
+// PaperLink is what a link to the editor fills in for a new question: a paper, or a type with its subject and chapter.
 type PaperLink struct {
-	PaperID int64 `json:"paper_id"`
+	PaperID   int64  `json:"paper_id"`
+	Type      string `json:"type"`
+	SubjectID int64  `json:"subject_id"`
+	ChapterID int64  `json:"chapter_id"`
 }
 
 type QuestionForm struct {
@@ -245,7 +250,7 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return editor(r, &question, reports, nil)
+	return editor(r, &question, reports, nil, PaperLink{})
 }
 
 func Update(r *web.Request) *web.Response {
@@ -303,7 +308,10 @@ func Destroy(r *web.Request) *web.Response {
 	return web.RedirectRoute("admin.questions.index")
 }
 
-func editor(r *web.Request, question *models.Question, reports []models.Report, initialSources []actions.SourceInput) *web.Response {
+func editor(r *web.Request, question *models.Question, reports []models.Report, initialSources []actions.SourceInput, start PaperLink) *web.Response {
+	if !slices.Contains(models.QuestionTypes, models.QuestionType(start.Type)) {
+		start.Type = ""
+	}
 	subjects, chapters, err := syllabus(r)
 	if err != nil {
 		return web.Fail(err)
@@ -326,6 +334,7 @@ func editor(r *web.Request, question *models.Question, reports []models.Report, 
 	return inertia.Render("Admin/Questions/Edit", inertia.Props{
 		"question":       shown,
 		"initialSources": nonNilSources(initialSources),
+		"start":          start,
 		"reports":        reports,
 		"duplicates":     duplicates,
 		"canReview":      question != nil && auth.Authorize(r, models.ReviewQuestion(question)) == nil,
