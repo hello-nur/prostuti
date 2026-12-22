@@ -7,6 +7,9 @@ import type { Paginated, Subject } from '@/types';
 interface Paper {
     id: number;
     source_key: string;
+    name: string;
+    track: { name_en: string } | null;
+    published_at: string | null;
     exam: string;
     board: string | null;
     year: number | null;
@@ -47,13 +50,13 @@ export default function Index({
     };
 
     return (
-        <AdminLayout title="Board papers">
+        <AdminLayout title="Past papers">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold">Board papers</h1>
+                    <h1 className="text-2xl font-bold">Past papers · বিগত প্রশ্নপত্র</h1>
                     <p className="mt-1 text-sm text-mute">
-                        Manage source details and reuse rights. Questions are added separately and reviewed before
-                        students can see them.
+                        Add a paper and its reuse rights, add its questions, then publish it. Students then read,
+                        practise or sit the whole paper under Study → Past papers.
                     </p>
                 </div>
                 <Link href="/admin/question-papers/create" className="btn-pri">
@@ -129,6 +132,7 @@ export default function Index({
                             <th className="p-3">Subject</th>
                             <th className="p-3">Rights</th>
                             <th className="p-3">Questions</th>
+                            <th className="p-3">Students</th>
                             <th className="p-3">Actions</th>
                         </tr>
                     </thead>
@@ -140,19 +144,25 @@ export default function Index({
                                         href={`/admin/question-papers/${paper.id}`}
                                         className="font-medium text-pri hover:underline"
                                     >
-                                        {paper.source_key}
+                                        {paper.name}
                                     </Link>
-                                    <p className="mt-1 text-xs text-mute">
-                                        {[paper.board, paper.year, paper.paper_code].filter(Boolean).join(' · ') ||
-                                            'No paper code'}
-                                    </p>
+                                    <p className="mt-1 text-xs text-mute">{paper.source_key}</p>
                                 </td>
                                 <td className="p-3">{paper.exam}</td>
-                                <td className="p-3">{paper.subject?.name_en ?? '—'}</td>
+                                <td className="p-3">
+                                    {paper.subject?.name_en ?? `Several, ${paper.track?.name_en ?? 'every group'}`}
+                                </td>
                                 <td className="p-3">
                                     <span className="chip bg-line text-ink">{paper.rights_status}</span>
                                 </td>
                                 <td className="p-3">{paper.sources_count ?? 0}</td>
+                                <td className="p-3">
+                                    {paper.published_at ? (
+                                        <span className="chip bg-ok-soft text-ok">published</span>
+                                    ) : (
+                                        <span className="chip bg-line text-mute">hidden</span>
+                                    )}
+                                </td>
                                 <td className="p-3">
                                     <Link
                                         href={`/admin/question-papers/${paper.id}/edit`}
@@ -165,7 +175,7 @@ export default function Index({
                         ))}
                         {papers.data.length === 0 && (
                             <tr>
-                                <td colSpan={6} className="p-8 text-center text-mute">
+                                <td colSpan={7} className="p-8 text-center text-mute">
                                     No papers added yet. Add the source and rights evidence to start.
                                 </td>
                             </tr>

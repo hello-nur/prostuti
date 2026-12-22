@@ -214,12 +214,21 @@ const (
 )
 
 type QuestionPaper struct {
-	ID               int64             `json:"id"`
-	SourceKey        string            `json:"-"`
-	Exam             string            `json:"exam"`
-	Board            *string           `json:"board"`
-	Year             *int              `json:"year"`
-	SubjectID        int64             `json:"subject_id"`
+	ID        int64   `json:"id"`
+	SourceKey string  `json:"-"`
+	Exam      string  `json:"exam"`
+	Board     *string `json:"board"`
+	Year      *int    `json:"year"`
+	// SubjectID is nil for a paper across several subjects, which TrackID places in a group instead.
+	SubjectID   *int64  `json:"subject_id"`
+	TrackID     *int64  `json:"track_id"`
+	Institution *string `json:"institution"`
+	Unit        *string `json:"unit"`
+	NameEn      *string `json:"name_en"`
+	NameBn      *string `json:"name_bn"`
+	// DurationMinutes is the time the exam gave; without it students get a minute for each question.
+	DurationMinutes  *int              `json:"duration_minutes"`
+	NegativeMark     float64           `json:"negative_mark" db:",default"`
 	PaperCode        *string           `json:"paper_code"`
 	SourceURL        string            `json:"-"`
 	SourceHash       string            `json:"-"`
@@ -227,10 +236,13 @@ type QuestionPaper struct {
 	RightsReference  string            `json:"-"`
 	RightsStatus     PaperRightsStatus `json:"rights_status"`
 	RightsVerifiedAt *time.Time        `json:"rights_verified_at"`
-	CreatedAt        time.Time         `json:"created_at"`
-	UpdatedAt        time.Time         `json:"updated_at"`
+	// PublishedAt is when staff opened the whole paper to students, who see it while its rights are authorized.
+	PublishedAt *time.Time `json:"published_at"`
+	CreatedAt   time.Time  `json:"created_at"`
+	UpdatedAt   time.Time  `json:"updated_at"`
 
 	Subject      *Subject         `json:"subject,omitzero" model:"belongs_to"`
+	Track        *Track           `json:"track,omitzero" model:"belongs_to"`
 	Sources      []QuestionSource `json:"sources,omitzero" model:"has_many,foreign_key=paper_id"`
 	SourcesCount *int             `json:"sources_count,omitzero" model:"count"`
 }
@@ -240,7 +252,7 @@ var Boards = []string{"Dhaka", "Rajshahi", "Cumilla", "Jashore", "Chattogram", "
 
 // SourceExams are the exams a question can come from.
 var SourceExams = []string{"SSC", "HSC", "Admission", "Test exam", "Cambridge O Level", "Edexcel International GCSE",
-	"Cambridge A Level", "Edexcel International A Level", "Other"}
+	"Cambridge A Level", "Edexcel International A Level", "BCS", "Bank job", "Primary teacher", "NTRCA", "Other"}
 
 func (q *Question) CorrectOption() *QuestionOption {
 	for i := range q.Options {

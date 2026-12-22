@@ -127,16 +127,7 @@ func Create(r *web.Request) *web.Response {
 		if paper.RightsStatus != models.PaperRightsAuthorized {
 			return web.Invalid("paper_id", "Only authorized papers can be used to add questions.")
 		}
-		board, year := "", 0
-		if paper.Board != nil {
-			board = *paper.Board
-		}
-		if paper.Year != nil {
-			year = *paper.Year
-		}
-		sources = []actions.SourceInput{{
-			Exam: paper.Exam, Board: board, Year: year, PaperID: paper.ID,
-		}}
+		sources = []actions.SourceInput{actions.PaperSource(paper, "")}
 	}
 
 	return editor(r, nil, nil, sources, link)

@@ -58,6 +58,13 @@ var Pages = []Page{
 		},
 	},
 	{
+		Path: "/papers", En: "Past papers", Bn: "বিগত প্রশ্নপত্র", Who: older,
+		Rule: "A whole past paper is published for the group",
+		filled: func(ctx context.Context, track string) (bool, error) {
+			return actions.OpenPapers(track).Exists(ctx)
+		},
+	},
+	{
 		Path: "/creative", En: "Creative questions", Bn: "সৃজনশীল প্রশ্ন", Who: board,
 		Rule: "The group has a published written question",
 		filled: func(ctx context.Context, track string) (bool, error) {

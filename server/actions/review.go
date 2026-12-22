@@ -74,14 +74,19 @@ func Merge(ctx context.Context, duplicate, into *models.Question) error {
 	return db.Transaction(ctx, func(ctx context.Context) error {
 		_, err := db.Exec(ctx, `insert into question_sources (question_id, exam, board, year, institution, unit, paper_id, paper_item)
 			select ?, s.exam, s.board, s.year, s.institution, s.unit, s.paper_id, s.paper_item from question_sources s
-			where s.question_id = ? and not exists (
+			where s.question_id = ? and s.paper_item is null and not exists (
 				select 1 from question_sources k where k.question_id = ? and k.exam = s.exam
 				and k.board is not distinct from s.board and k.year is not distinct from s.year
 				and k.institution is not distinct from s.institution and k.unit is not distinct from s.unit
-				and k.paper_id is not distinct from s.paper_id and k.paper_item is not distinct from s.paper_item)`,
+				and k.paper_id is not distinct from s.paper_id)`,
 			into.ID, duplicate.ID, into.ID)
 		if err != nil {
-			return fmt.Errorf("move sources: %w", err)
+			return fmt.Errorf("copy sources: %w", err)
+		}
+		// A place on a paper belongs to one question, so it moves instead of being copied.
+		if _, err = db.Table("question_sources").WhereEq("question_id", duplicate.ID).WhereNotNull("paper_item").
+			Update(ctx, db.Values{"question_id": into.ID}); err != nil {
+			return fmt.Errorf("move paper places: %w", err)
 		}
 		_, err = db.Exec(ctx, `update bookmarks set question_id = ? where question_id = ?
 			and user_id not in (select user_id from bookmarks where question_id = ?)`, into.ID, duplicate.ID, into.ID)

@@ -57,8 +57,10 @@ type Attempt struct {
 	StartedAt       time.Time                `json:"started_at"`
 	DeadlineAt      *time.Time               `json:"deadline_at"`
 	ExamID          *int64                   `json:"exam_id"`
-	ClientRef       *string                  `json:"-"`
-	DeviceID        *string                  `json:"-"`
+	// PaperID is the past paper this attempt practises or sits.
+	PaperID   *int64  `json:"paper_id"`
+	ClientRef *string `json:"-"`
+	DeviceID  *string `json:"-"`
 	// Exits counts the times the student left the exam screen, as the web page or the app reported it.
 	Exits       int        `json:"exits" db:",default"`
 	SubmittedAt *time.Time `json:"submitted_at"`

@@ -1,4 +1,4 @@
-import { router, useForm, usePage } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import MathText from '@/components/MathText';
 import AdminLayout from '@/layouts/AdminLayout';
@@ -16,6 +16,8 @@ interface Parsed {
 }
 
 interface Item extends Parsed {
+    /** 0 is the chapter chosen for the whole import. */
+    chapter_id: number;
     merge_into: number;
 }
 
@@ -26,7 +28,10 @@ export default function PaperImport({
     chapters,
     boards,
     exams,
+    paper,
 }: {
+    /** The recorded paper the questions go on, when staff came from its page. */
+    paper: { id: number; name: string; subject_id: number | null } | null;
     subjects: Subject[];
     chapters: Chapter[];
     boards: string[];
@@ -44,7 +49,7 @@ export default function PaperImport({
         text: string;
         pdf: File | null;
     }>({
-        subject_id: '',
+        subject_id: paper?.subject_id ?? '',
         chapter_id: '',
         exam: 'SSC',
         board: '',
@@ -61,7 +66,7 @@ export default function PaperImport({
 
     useEffect(() => {
         if (Array.isArray(flash.paper)) {
-            setItems((flash.paper as Parsed[]).map((p) => ({ ...p, merge_into: 0 })));
+            setItems((flash.paper as Parsed[]).map((p) => ({ ...p, chapter_id: 0, merge_into: 0 })));
         }
     }, [flash.paper]);
 
@@ -78,6 +83,7 @@ export default function PaperImport({
             '/admin/paper-imports',
             {
                 chapter_id: data.chapter_id,
+                paper_id: paper?.id ?? 0,
                 source: {
                     exam: data.exam,
                     board: data.board,
@@ -86,6 +92,8 @@ export default function PaperImport({
                     unit: data.unit,
                 },
                 items: items.map((it) => ({
+                    number: it.number,
+                    chapter_id: it.chapter_id,
                     stem: it.stem,
                     options: it.options,
                     correct: it.correct,
@@ -101,13 +109,30 @@ export default function PaperImport({
 
     return (
         <AdminLayout title="Import a past paper">
-            <h1 className="text-2xl font-bold">Import a past paper · পুরনো প্রশ্ন আমদানি</h1>
+            {paper && (
+                <Link href={`/admin/question-papers/${paper.id}`} className="text-sm text-mute hover:text-ink">
+                    ← {paper.name}
+                </Link>
+            )}
+            <h1 className="text-2xl font-bold">
+                {paper ? `MCQs of ${paper.name}` : 'Import a past paper · পুরনো প্রশ্ন আমদানি'}
+            </h1>
             <p className="mt-1 max-w-2xl text-sm text-mute">
                 Paste the text of a board, admission or BCS paper, or upload a PDF that has text (not a scan). Each
                 question should start with its number, like “1.” or “১।”, and its options with (a) or (ক). Answers can
                 follow each question (“Ans: b”, “উত্তর: খ”) or come in an answer key at the end. You check every question
                 before anything is saved, and saved questions go to the review queue.
+                {paper && ' Each one keeps its number on the paper.'}
             </p>
+            {!paper && (
+                <p className="mt-2 max-w-2xl text-sm text-mute">
+                    To let students open the whole paper, add it in{' '}
+                    <Link href="/admin/question-papers" className="text-pri hover:underline">
+                        Past papers
+                    </Link>{' '}
+                    first and import from its page.
+                </p>
+            )}
 
             <form
                 className="card mt-4 grid gap-4 p-4 sm:grid-cols-2"
@@ -121,6 +146,7 @@ export default function PaperImport({
                     <select
                         className="field mt-1"
                         value={data.subject_id}
+                        disabled={paper?.subject_id != null}
                         onChange={(e) => {
                             setData((d) => ({ ...d, subject_id: Number(e.target.value), chapter_id: '' }));
                         }}
@@ -134,7 +160,7 @@ export default function PaperImport({
                     </select>
                 </label>
                 <label className="text-sm">
-                    Chapter
+                    {paper ? 'Chapter (you can change it for each question below)' : 'Chapter'}
                     <select
                         className="field mt-1"
                         value={data.chapter_id}
@@ -149,58 +175,66 @@ export default function PaperImport({
                     </select>
                     {errors.chapter_id && <span className="text-bad">{errors.chapter_id}</span>}
                 </label>
-                <label className="text-sm">
-                    Exam
-                    <select className="field mt-1" value={data.exam} onChange={(e) => setData('exam', e.target.value)}>
-                        {exams.map((x) => (
-                            <option key={x}>{x}</option>
-                        ))}
-                    </select>
-                </label>
-                <label className="text-sm">
-                    Board
-                    <select
-                        className="field mt-1"
-                        value={data.board}
-                        onChange={(e) => setData('board', e.target.value)}
-                    >
-                        <option value="">None</option>
-                        {boards.map((b) => (
-                            <option key={b}>{b}</option>
-                        ))}
-                    </select>
-                </label>
-                <label className="text-sm">
-                    Year
-                    <input
-                        type="number"
-                        className="field mt-1"
-                        value={data.year}
-                        min={1990}
-                        max={2100}
-                        onChange={(e) => setData('year', e.target.value === '' ? '' : Number(e.target.value))}
-                    />
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                    <label className="text-sm">
-                        Institution
-                        <input
-                            className="field mt-1"
-                            placeholder="DU, BUET, PSC…"
-                            value={data.institution}
-                            onChange={(e) => setData('institution', e.target.value)}
-                        />
-                    </label>
-                    <label className="text-sm">
-                        Unit
-                        <input
-                            className="field mt-1"
-                            placeholder="A, Ka…"
-                            value={data.unit}
-                            onChange={(e) => setData('unit', e.target.value)}
-                        />
-                    </label>
-                </div>
+                {!paper && (
+                    <>
+                        <label className="text-sm">
+                            Exam
+                            <select
+                                className="field mt-1"
+                                value={data.exam}
+                                onChange={(e) => setData('exam', e.target.value)}
+                            >
+                                {exams.map((x) => (
+                                    <option key={x}>{x}</option>
+                                ))}
+                            </select>
+                        </label>
+                        <label className="text-sm">
+                            Board
+                            <select
+                                className="field mt-1"
+                                value={data.board}
+                                onChange={(e) => setData('board', e.target.value)}
+                            >
+                                <option value="">None</option>
+                                {boards.map((b) => (
+                                    <option key={b}>{b}</option>
+                                ))}
+                            </select>
+                        </label>
+                        <label className="text-sm">
+                            Year
+                            <input
+                                type="number"
+                                className="field mt-1"
+                                value={data.year}
+                                min={1990}
+                                max={2100}
+                                onChange={(e) => setData('year', e.target.value === '' ? '' : Number(e.target.value))}
+                            />
+                        </label>
+                        <div className="grid grid-cols-2 gap-2">
+                            <label className="text-sm">
+                                Institution
+                                <input
+                                    className="field mt-1"
+                                    placeholder="DU, BUET, PSC…"
+                                    value={data.institution}
+                                    onChange={(e) => setData('institution', e.target.value)}
+                                />
+                            </label>
+                            <label className="text-sm">
+                                Unit
+                                <input
+                                    className="field mt-1"
+                                    placeholder="A, Ka…"
+                                    value={data.unit}
+                                    onChange={(e) => setData('unit', e.target.value)}
+                                />
+                            </label>
+                        </div>
+                    </>
+                )}
                 <label className="text-sm sm:col-span-2">
                     Paper text
                     <textarea
@@ -247,7 +281,35 @@ export default function PaperImport({
                     {items.map((it, i) => (
                         <div key={i} className={`card space-y-2 p-4 ${it.problems.length ? 'border-warn' : ''}`}>
                             <div className="flex items-center justify-between gap-2 text-xs text-mute">
-                                <span>Question {it.number}</span>
+                                <span className="flex flex-wrap items-center gap-2">
+                                    {paper ? (
+                                        <label className="flex items-center gap-1">
+                                            MCQ
+                                            <input
+                                                type="number"
+                                                min={1}
+                                                className="field w-20 py-1"
+                                                value={it.number}
+                                                onChange={(e) => update(i, { number: Number(e.target.value) })}
+                                            />
+                                        </label>
+                                    ) : (
+                                        `Question ${it.number}`
+                                    )}
+                                    {it.merge_into === 0 && (
+                                        <ChapterSelect
+                                            value={it.chapter_id}
+                                            subjects={
+                                                paper && paper.subject_id === null
+                                                    ? subjects
+                                                    : subjects.filter((s) => s.id === data.subject_id)
+                                            }
+                                            chapters={chapters}
+                                            same={chapterList.find((c) => c.id === data.chapter_id)?.name}
+                                            onChange={(chapter_id) => update(i, { chapter_id })}
+                                        />
+                                    )}
+                                </span>
                                 <button
                                     type="button"
                                     className="text-bad hover:underline"
@@ -326,5 +388,42 @@ export default function PaperImport({
                 </section>
             )}
         </AdminLayout>
+    );
+}
+
+/** ChapterSelect moves one question to its own chapter; papers across subjects list every subject's chapters. */
+function ChapterSelect({
+    value,
+    subjects,
+    chapters,
+    same,
+    onChange,
+}: {
+    value: number;
+    subjects: Subject[];
+    chapters: Chapter[];
+    same?: string;
+    onChange: (id: number) => void;
+}) {
+    return (
+        <select
+            className="field w-56 max-w-full py-1"
+            aria-label="Chapter of this question"
+            value={value}
+            onChange={(e) => onChange(Number(e.target.value))}
+        >
+            <option value={0}>{same ?? 'Chapter chosen above'}</option>
+            {subjects.map((s) => (
+                <optgroup key={s.id} label={s.name_en}>
+                    {chapters
+                        .filter((c) => c.subject_id === s.id)
+                        .map((c) => (
+                            <option key={c.id} value={c.id}>
+                                {c.number}. {c.name}
+                            </option>
+                        ))}
+                </optgroup>
+            ))}
+        </select>
     );
 }

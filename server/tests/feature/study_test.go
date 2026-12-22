@@ -369,7 +369,7 @@ func authorizedQuestionPaper(t *testing.T, ctx context.Context, subjectID int64,
 	verifiedAt := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	paper := models.QuestionPaper{
 		SourceKey: fmt.Sprintf("test-%s-%d-%s", board, year, key), Exam: "SSC", Board: &board, Year: &year,
-		SubjectID: subjectID, SourceURL: "https://example.test/authorized-paper.pdf",
+		SubjectID: &subjectID, SourceURL: "https://example.test/authorized-paper.pdf",
 		SourceHash: strings.Repeat("a", 64), RightsBasis: models.WrittenPermission,
 		RightsReference: "test authorization record", RightsStatus: models.PaperRightsAuthorized,
 		RightsVerifiedAt: &verifiedAt,
