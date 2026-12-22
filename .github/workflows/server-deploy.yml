@@ -1,13 +1,9 @@
 name: Deploy server
 
-# Deploys prostuti.tech after "Server tests" pass on main, or by hand from the Actions tab.
+# Deploys prostuti.tech only by hand: Actions tab, Deploy server, Run workflow. Merging to main does not deploy.
 # It connects over SSH with a deploy-only key. On the server that key can run nothing but
 # server/deploy/deploy.sh (see "Deploy from GitHub" in server/deploy/README.md).
 on:
-  workflow_run:
-    workflows: [ "Server tests" ]
-    types: [ completed ]
-    branches: [ main ]
   workflow_dispatch:
 
 permissions:
@@ -20,11 +16,6 @@ concurrency:
 
 jobs:
   deploy:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push' &&
-       github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
