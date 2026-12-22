@@ -57,7 +57,7 @@ func TestThePublicSyllabusIsPlainHTMLWithOnlyPublishedQuestions(t *testing.T) {
 		AssertSee(`lang="bn"`).
 		AssertDontSee("A secret question still in review?").
 		AssertDontSee(`data-page="app"`)
-	page.AssertSee("<title>" + chapter.Name + " MCQ")
+	page.AssertSee("<title>" + *chapter.NameBn + " (" + chapter.Name + ") MCQ")
 
 	student := client.Create(factories.Student)
 	client.ActingAs(&student).Get("/learn/ssc/ssc-science/ssc_phy/2").AssertOK().AssertSee(`href="/subjects/ssc_phy"`)

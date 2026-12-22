@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
+import { useVersion } from '@/components/VersionSwitch';
 import AppLayout from '@/layouts/AppLayout';
 import { say, t } from '@/lib/lang';
 import type { Chapter, Subject, Track } from '@/types';
@@ -21,7 +22,8 @@ export default function Create({
     used: number;
 }) {
     const [subjectId, setSubjectId] = useState(subjects[0]?.id ?? 0);
-    const form = useForm({ chapter_id: 0, count: 5, difficulty: 3, language: 'bn' });
+    const version = useVersion();
+    const form = useForm({ chapter_id: 0, count: 5, difficulty: 3, language: version as string });
     const own = useMemo(() => chapters.filter((c) => c.subject_id === subjectId), [chapters, subjectId]);
     const left = limit > 0 ? Math.max(0, limit - used) : null;
 

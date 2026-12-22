@@ -28,10 +28,11 @@ func StartPlacement(ctx context.Context, user *models.User) (*models.Attempt, er
 			select distinct on (q.chapter_id) q.id, c.number, st.sort
 			from questions q join chapters c on c.id = q.chapter_id join subject_track st on st.subject_id = q.subject_id
 			where st.track_id = ? and q.status = ? and q.type = ? and q.difficulty between 1 and 5
+				and `+models.VersionSQL("q")+`
 			order by q.chapter_id, abs(q.difficulty - 3), random()
 		) one
 		order by row_number() over (partition by sort order by number), sort
-		limit ?`, track.ID, models.Published, models.MCQ, max(track.PlacementCount, 1))
+		limit ?`, track.ID, models.Published, models.MCQ, user.Version(), max(track.PlacementCount, 1))
 	if err != nil {
 		return nil, fmt.Errorf("pick placement questions: %w", err)
 	}

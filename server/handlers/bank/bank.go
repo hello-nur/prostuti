@@ -27,7 +27,7 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	questions, err := catalog.LoadBody(catalog.BankQuestions(ids, filters)).
+	questions, err := catalog.LoadBody(catalog.BankQuestions(user.Version(), ids, filters)).
 		OrderByDesc("id").
 		Paginate(r, r.Page(20))
 	if err != nil {

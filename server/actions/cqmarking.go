@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 
 	"go.laravel.com/date"
@@ -155,7 +156,7 @@ func CQImage(ctx context.Context, path string) (ai.Image, error) {
 
 // MarkCQAnswer asks the AI to mark every part, keeping each mark between 0 and the part's marks.
 func MarkCQAnswer(ctx context.Context, answerID int64) error {
-	answer, err := model.Query[models.CQAnswer]().With("parts.part", "question.subject").Find(ctx, answerID)
+	answer, err := model.Query[models.CQAnswer]().With("parts.part", "question.subject", "question.translation", "question.parts").Find(ctx, answerID)
 	if err != nil {
 		return err
 	}
@@ -181,17 +182,27 @@ func MarkCQAnswer(ctx context.Context, answerID int64) error {
 		}
 	}
 
+	// Mark the question as the student read it, in their version.
+	student, err := model.Find[models.User](ctx, answer.UserID)
+	if err != nil {
+		return err
+	}
+	slices.SortFunc(answer.Question.Parts, func(a, b models.CQPart) int { return a.Part - b.Part })
+	question := answer.Question.In(student.Version())
+	texts := map[int]models.CQPart{}
+	for _, p := range question.Parts {
+		texts[p.Part] = p
+	}
+
 	var parts []ai.CQPart
 	var images []ai.Image
 	for _, p := range answer.Parts {
 		if p.Part == nil {
 			continue
 		}
-		in := ai.CQPart{Number: p.Part.Part, Prompt: p.Part.Prompt, Marks: p.Part.Marks, Answer: deref(p.Answer)}
+		in := ai.CQPart{Number: p.Part.Part, Prompt: texts[p.Part.Part].Prompt, Marks: p.Part.Marks, Answer: deref(p.Answer)}
 		in.Label = models.PartLabel(answer.Question.Type, p.Part.Part)
-		if p.Part.ModelAnswer != nil {
-			in.ModelAnswer = *p.Part.ModelAnswer
-		}
+		in.ModelAnswer = deref(texts[p.Part.Part].ModelAnswer)
 		if p.ImagePath != nil {
 			img, err := CQImage(ctx, *p.ImagePath)
 			if err != nil {
@@ -207,7 +218,7 @@ func MarkCQAnswer(ctx context.Context, answerID int64) error {
 	if err != nil {
 		return err
 	}
-	marks, err := client.MarkCQ(ctx, answer.Question.Stem, answer.Question.Language, rubric, parts, images, &answer.UserID)
+	marks, err := client.MarkCQ(ctx, question.Stem, question.Language, rubric, parts, images, &answer.UserID)
 	if err != nil {
 		return fail(err)
 	}

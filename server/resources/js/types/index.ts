@@ -20,6 +20,8 @@ export interface AuthUser {
     /** The student's level and group slugs, or "" before they pick one. */
     level: string;
     track: string;
+    /** The version of the curriculum they study in. */
+    study_version: 'bn' | 'en';
     has_password: boolean;
     is_staff: boolean;
     /** An account a parent opened to follow a child. */
@@ -111,6 +113,11 @@ export interface Subject {
     icon: string | null;
     /** NCTB curriculum year, such as "2012" or "2027". */
     curriculum?: string;
+    /** The Bangla and the English version share this subject as it is, such as English. */
+    one_version: boolean;
+    /** The official textbook's web address in each version. */
+    book_bn?: string | null;
+    book_en?: string | null;
     questions_count?: number;
 }
 
@@ -119,9 +126,14 @@ export interface Chapter {
     subject_id: number;
     number: number;
     name: string;
+    /** What each version calls the chapter, when that is not name. */
+    name_bn?: string | null;
+    name_en?: string | null;
     curriculum?: string;
     questions_count?: number;
     sheet_updated_at?: string | null;
+    /** Whether the reader has a text to open for the chapter. */
+    has_reading?: boolean;
     topics?: Topic[];
 }
 

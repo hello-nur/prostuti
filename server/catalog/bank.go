@@ -17,8 +17,8 @@ type BankFilters struct {
 	Year    int    `json:"year"`
 }
 
-// BankQuestions are the published past board and admission questions of the given subjects.
-func BankQuestions(subjectIDs []int64, f BankFilters) *model.Builder[models.Question] {
+// BankQuestions are the published past board and admission questions of the given subjects in a version.
+func BankQuestions(version string, subjectIDs []int64, f BankFilters) *model.Builder[models.Question] {
 	sources := db.Table("question_sources").
 		Join("question_papers", "question_papers.id", "=", "question_sources.paper_id").
 		WhereEq("question_papers.rights_status", models.PaperRightsAuthorized).
@@ -36,18 +36,18 @@ func BankQuestions(subjectIDs []int64, f BankFilters) *model.Builder[models.Ques
 		WhereIn("subject_id", subjectIDs).
 		WhereIn("id", sources)
 
-	return withChapter(q, f.Chapter)
+	return withChapter(models.InVersion(q, version), f.Chapter)
 }
 
 // CreativeQuestions are the published written questions of the given subjects: creative questions (CQ) and
 // past-paper style structured questions.
-func CreativeQuestions(subjectIDs []int64, f BankFilters) *model.Builder[models.Question] {
+func CreativeQuestions(version string, subjectIDs []int64, f BankFilters) *model.Builder[models.Question] {
 	q := model.Query[models.Question]().
 		WhereEq("status", models.Published).
 		WhereIn("type", models.WrittenTypes).
 		WhereIn("subject_id", subjectIDs)
 
-	return withChapter(q, f.Chapter)
+	return withChapter(models.InVersion(q, version), f.Chapter)
 }
 
 // LoadBody eager-loads what a student sees of a question: options or parts, sources and chapter.
@@ -55,7 +55,7 @@ func LoadBody(q *model.Builder[models.Question]) *model.Builder[models.Question]
 	return q.
 		WithQuery("options", byPosition).
 		WithQuery("parts", func(q *model.Builder[models.CQPart]) *model.Builder[models.CQPart] { return q.OrderBy("part") }).
-		With("sources", "chapter", "subject")
+		With("sources", "chapter", "subject", "translation")
 }
 
 // BankYears lists the years the bank has questions from for the given subjects, newest first.
@@ -68,6 +68,7 @@ func BankYears(ctx context.Context, subjectIDs []int64, board string) ([]int, er
 		WhereEq("questions.origin", models.FromBoard).
 		WhereEq("question_papers.rights_status", models.PaperRightsAuthorized).
 		WhereNotNull("question_sources.year").
+		WhereRaw(models.VersionSQL("questions"), models.StudyVersion(ctx)).
 		Distinct()
 	if board != "" {
 		q = q.WhereEq("question_sources.board", board)

@@ -1,0 +1,69 @@
+import { router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
+import { t } from '@/lib/lang';
+import type { SharedProps } from '@/types';
+
+type Version = 'bn' | 'en';
+
+/** The version of the curriculum the signed-in student studies in. */
+export const useVersion = (): Version => usePage<SharedProps>().props.auth.user?.study_version ?? 'bn';
+
+/** Changes the version, Bangla or English, that questions and chapters are shown in. Menus keep their own language. */
+export default function VersionSwitch({ className = '' }: { className?: string }) {
+    const version = useVersion();
+    const [busy, setBusy] = useState(false);
+    const choices: [Version, string][] = [
+        ['bn', t('Bangla version')],
+        ['en', t('English version')],
+    ];
+
+    return (
+        <div
+            role="group"
+            aria-label={t('Choose your version')}
+            className={`inline-flex shrink-0 rounded-xl bg-line/60 p-1 ${className}`}
+        >
+            {choices.map(([key, name]) => (
+                <button
+                    key={key}
+                    type="button"
+                    aria-pressed={key === version}
+                    disabled={busy}
+                    onClick={() =>
+                        key !== version &&
+                        router.put(
+                            '/study-version',
+                            { version: key },
+                            {
+                                preserveScroll: true,
+                                preserveState: true,
+                                onStart: () => setBusy(true),
+                                onFinish: () => setBusy(false),
+                            },
+                        )
+                    }
+                    className={`flex-1 rounded-lg px-3 py-1.5 text-sm font-semibold whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-pri/40 ${
+                        key === version ? 'bg-card text-pri shadow-sm' : 'text-mute hover:text-ink'
+                    }`}
+                >
+                    {name}
+                </button>
+            ))}
+        </div>
+    );
+}
+
+/** The version switch with a line that says what it changes, for the profile and the first steps. */
+export function VersionCard({ className = '' }: { className?: string }) {
+    return (
+        <section className={`card flex flex-wrap items-center justify-between gap-3 p-5 sm:px-6 ${className}`}>
+            <div className="min-w-0">
+                <h2 className="text-lg font-semibold">{t('Your version')}</h2>
+                <p className="mt-0.5 text-sm text-mute">
+                    {t('Questions, chapters and tests come in this version, like your textbooks.')}
+                </p>
+            </div>
+            <VersionSwitch />
+        </section>
+    );
+}

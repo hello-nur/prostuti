@@ -432,6 +432,7 @@ function Subjects({ subjects, curricula }: { subjects: SubjectRow[]; curricula: 
         icon: '',
         sort: (subjects.at(-1)?.sort ?? 0) + 1,
         curriculum: curricula[0] ?? '2012',
+        one_version: false,
     });
 
     return (
@@ -502,6 +503,14 @@ function Subjects({ subjects, curricula }: { subjects: SubjectRow[]; curricula: 
                         onChange={(v) => add.setData('curriculum', v)}
                     />
                 </div>
+                <label className="flex items-center gap-2 text-sm">
+                    <input
+                        type="checkbox"
+                        checked={add.data.one_version}
+                        onChange={(e) => add.setData('one_version', e.target.checked)}
+                    />
+                    Same in the Bangla and English versions, such as a language subject
+                </label>
                 <Errors errors={add.errors} />
                 <button className="btn-pri" disabled={add.processing}>
                     Add subject
@@ -519,6 +528,9 @@ function SubjectEditor({ subject, curricula }: { subject: SubjectRow; curricula:
         icon: subject.icon ?? '',
         sort: subject.sort,
         curriculum: subject.curriculum ?? '2012',
+        one_version: subject.one_version,
+        book_bn: subject.book_bn ?? '',
+        book_en: subject.book_en ?? '',
     });
     const add = useForm({ subject_id: subject.id, name: '' });
 
@@ -569,6 +581,25 @@ function SubjectEditor({ subject, curricula }: { subject: SubjectRow; curricula:
                     curricula={curricula}
                     onChange={(v) => form.setData('curriculum', v)}
                 />
+                {(['book_bn', 'book_en'] as const).map((k) => (
+                    <input
+                        key={k}
+                        className="field basis-full sm:basis-0 sm:grow"
+                        type="url"
+                        placeholder={`Textbook address, ${k === 'book_bn' ? 'Bangla' : 'English'} version (https://…)`}
+                        aria-label={`Textbook address, ${k === 'book_bn' ? 'Bangla' : 'English'} version`}
+                        value={form.data[k]}
+                        onChange={(e) => form.setData(k, e.target.value)}
+                    />
+                ))}
+                <label className="flex items-center gap-2 text-sm">
+                    <input
+                        type="checkbox"
+                        checked={form.data.one_version}
+                        onChange={(e) => form.setData('one_version', e.target.checked)}
+                    />
+                    Same in the Bangla and English versions
+                </label>
                 <button className="btn-soft py-2" disabled={!form.isDirty || form.processing}>
                     Save subject
                 </button>
@@ -604,6 +635,13 @@ function SubjectEditor({ subject, curricula }: { subject: SubjectRow; curricula:
 function ChapterRow({ chapter, curricula }: { chapter: Chapter & { topics?: Topic[] }; curricula: string[] }) {
     const [name, setName] = useState(chapter.name);
     const [curriculum, setCurriculum] = useState(chapter.curriculum ?? '2012');
+    const [nameBn, setNameBn] = useState(chapter.name_bn ?? '');
+    const [nameEn, setNameEn] = useState(chapter.name_en ?? '');
+    const same =
+        name === chapter.name &&
+        curriculum === chapter.curriculum &&
+        nameBn === (chapter.name_bn ?? '') &&
+        nameEn === (chapter.name_en ?? '');
     const [open, setOpen] = useState(false);
     const add = useForm({ chapter_id: chapter.id, name: '' });
 
@@ -626,8 +664,14 @@ function ChapterRow({ chapter, curricula }: { chapter: Chapter & { topics?: Topi
                 <span className="w-14 shrink-0 text-right text-xs text-mute">{chapter.questions_count ?? 0} Q</span>
                 <button
                     className="btn-soft py-1.5"
-                    disabled={(name === chapter.name && curriculum === chapter.curriculum) || !name}
-                    onClick={() => router.put(`/admin/chapters/${chapter.id}`, { name, curriculum }, save)}
+                    disabled={same || !name}
+                    onClick={() =>
+                        router.put(
+                            `/admin/chapters/${chapter.id}`,
+                            { name, curriculum, name_bn: nameBn, name_en: nameEn },
+                            save,
+                        )
+                    }
                 >
                     Save
                 </button>
@@ -635,12 +679,35 @@ function ChapterRow({ chapter, curricula }: { chapter: Chapter & { topics?: Topi
                     {chapter.topics?.length ?? 0} topics
                 </button>
                 <Link
+                    href={`/admin/chapters/${chapter.id}/reading`}
+                    className="shrink-0 text-xs text-pri hover:underline"
+                    title="The chapter students read page by page"
+                >
+                    Reading
+                </Link>
+                <Link
                     href={`/admin/chapters/${chapter.id}/sheet`}
                     className="shrink-0 text-xs text-pri hover:underline"
                     title="One-page formula and summary sheet"
                 >
                     {chapter.sheet_updated_at ? 'Sheet ✓' : 'Sheet'}
                 </Link>
+            </div>
+            <div className="mt-2 grid gap-2 pl-9 sm:grid-cols-2">
+                <input
+                    className="field py-1.5 text-sm"
+                    placeholder="Name in the Bangla version, if different"
+                    aria-label={`Chapter ${chapter.number} name in the Bangla version`}
+                    value={nameBn}
+                    onChange={(e) => setNameBn(e.target.value)}
+                />
+                <input
+                    className="field py-1.5 text-sm"
+                    placeholder="Name in the English version, if different"
+                    aria-label={`Chapter ${chapter.number} name in the English version`}
+                    value={nameEn}
+                    onChange={(e) => setNameEn(e.target.value)}
+                />
             </div>
             {open && (
                 <div className="mt-2 space-y-1 pl-9">

@@ -70,9 +70,10 @@ func Sheet(ctx context.Context, attempt *models.Attempt, answers []models.Attemp
 	}
 
 	link := MediaLinker(ctx)
+	version := models.StudyVersion(ctx)
 	sheet := make([]SheetQuestion, 0, len(answers))
 	for _, a := range answers {
-		q := a.Question
+		q := a.Question.In(version)
 		reveal := finished || (attempt.RevealsAtOnce() && a.AnsweredAt != nil)
 
 		item := SheetQuestion{
@@ -165,7 +166,7 @@ func SheetAnswers(ctx context.Context, attemptID int64) ([]models.AttemptAnswer,
 	return model.Query[models.AttemptAnswer]().
 		WhereEq("attempt_id", attemptID).
 		WithQuery("question.options", byPosition).
-		With("question.chapter").
+		With("question.chapter", "question.translation").
 		OrderBy("position").
 		Get(ctx)
 }

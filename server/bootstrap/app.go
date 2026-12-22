@@ -75,27 +75,29 @@ func Options() laravel.Options {
 }
 
 type sharedUser struct {
-	ID           int64             `json:"id"`
-	Name         string            `json:"name"`
-	Email        *string           `json:"email"`
-	Phone        *string           `json:"phone"`
-	Avatar       *string           `json:"avatar"`
-	Role         models.LegacyRole `json:"role"`
-	Level        string            `json:"level"`
-	Track        string            `json:"track"`
-	HasPassword  bool              `json:"has_password"`
-	IsStaff      bool              `json:"is_staff"`
-	IsParent     bool              `json:"is_parent"`
-	CanReview    bool              `json:"can_review"`
-	CanManage    bool              `json:"can_manage_content"`
-	CanExams     bool              `json:"can_manage_exams"`
-	IsAdmin      bool              `json:"is_admin"`
-	HasTwoFactor bool              `json:"has_two_factor"`
-	Permissions  []string          `json:"permissions"`
-	IsSuper      bool              `json:"is_super_admin"`
-	RoleNames    []string          `json:"role_names"`
-	Unread       int               `json:"unread_notices"`
-	Inbox        int               `json:"unread_inbox"`
+	ID     int64             `json:"id"`
+	Name   string            `json:"name"`
+	Email  *string           `json:"email"`
+	Phone  *string           `json:"phone"`
+	Avatar *string           `json:"avatar"`
+	Role   models.LegacyRole `json:"role"`
+	Level  string            `json:"level"`
+	Track  string            `json:"track"`
+	// StudyVersion is bn or en, the version of the curriculum they study in.
+	StudyVersion string   `json:"study_version"`
+	HasPassword  bool     `json:"has_password"`
+	IsStaff      bool     `json:"is_staff"`
+	IsParent     bool     `json:"is_parent"`
+	CanReview    bool     `json:"can_review"`
+	CanManage    bool     `json:"can_manage_content"`
+	CanExams     bool     `json:"can_manage_exams"`
+	IsAdmin      bool     `json:"is_admin"`
+	HasTwoFactor bool     `json:"has_two_factor"`
+	Permissions  []string `json:"permissions"`
+	IsSuper      bool     `json:"is_super_admin"`
+	RoleNames    []string `json:"role_names"`
+	Unread       int      `json:"unread_notices"`
+	Inbox        int      `json:"unread_inbox"`
 	// Experiments are the keys of the A/B switches this student sees.
 	Experiments []string `json:"experiments"`
 }
@@ -158,6 +160,7 @@ func share(r *web.Request) (inertia.Props, error) {
 			Role:         user.Role,
 			Level:        user.LevelSlug(),
 			Track:        user.TrackSlug(),
+			StudyVersion: user.Version(),
 			HasPassword:  user.HasPassword(),
 			IsStaff:      user.IsStaff(),
 			IsParent:     user.IsParent,

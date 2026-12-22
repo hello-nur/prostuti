@@ -96,6 +96,11 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	if snap.Chapter != nil {
+		chapter := snap.Chapter.In(models.StudyVersion(r))
+		snap.Chapter = &chapter
+	}
+
 	return inertia.Render("Snap/Show", inertia.Props{"snap": snap})
 }
 

@@ -37,8 +37,9 @@ type StudyCard struct {
 	BookmarkID  *int64              `json:"bookmark_id"`
 }
 
-// Card shapes a question loaded with LoadBody for a study page.
+// Card shapes a question loaded with LoadBody for a study page, in the reader's version.
 func Card(ctx context.Context, q models.Question, saved map[int64]*int64) StudyCard {
+	q = q.In(models.StudyVersion(ctx))
 	card := StudyCard{
 		ID: q.ID, Type: q.Type, Stem: q.Stem, Image: ImageURL(ctx, q.ImagePath), Difficulty: q.Difficulty,
 		Explanation: q.Explanation, BookmarkID: saved[q.ID], Options: []CardOption{}, Parts: []CardPart{}, Sources: []string{},

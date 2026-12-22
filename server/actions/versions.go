@@ -89,12 +89,12 @@ func subjectVersion(ctx context.Context, s models.Subject, curriculum string) (i
 	if !db.IsNotFound(err) {
 		return 0, err
 	}
-	version := models.Subject{Slug: slug, NameEn: s.NameEn, NameBn: s.NameBn, Icon: s.Icon, Sort: s.Sort, Curriculum: curriculum}
+	version := models.Subject{Slug: slug, NameEn: s.NameEn, NameBn: s.NameBn, Icon: s.Icon, Sort: s.Sort, Curriculum: curriculum, OneVersion: s.OneVersion}
 	if err := model.Create(ctx, &version); err != nil {
 		return 0, err
 	}
 	for _, c := range s.Chapters {
-		ch := models.Chapter{SubjectID: version.ID, Number: c.Number, Name: c.Name, Curriculum: curriculum}
+		ch := models.Chapter{SubjectID: version.ID, Number: c.Number, Name: c.Name, NameBn: c.NameBn, NameEn: c.NameEn, Curriculum: curriculum}
 		if err := model.Create(ctx, &ch); err != nil {
 			return 0, err
 		}
@@ -253,7 +253,7 @@ func copyQuestion(ctx context.Context, id int64, to models.Chapter, topics map[i
 	if err != nil {
 		return err
 	}
-	for _, child := range []string{"question_options", "cq_parts", "question_sources"} {
+	for _, child := range []string{"question_options", "cq_parts", "question_sources", "question_translations"} {
 		if err := copyChildren(ctx, child, id, rows[0]); err != nil {
 			return err
 		}

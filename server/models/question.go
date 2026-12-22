@@ -146,14 +146,16 @@ type Question struct {
 	CreatedAt  time.Time `json:"created_at"`
 	UpdatedAt  time.Time `json:"updated_at"`
 
-	Options  []QuestionOption `json:"options,omitzero" model:"has_many"`
-	Parts    []CQPart         `json:"parts,omitzero" model:"has_many"`
-	Sources  []QuestionSource `json:"sources,omitzero" model:"has_many"`
-	Subject  *Subject         `json:"subject,omitzero" model:"belongs_to"`
-	Chapter  *Chapter         `json:"chapter,omitzero" model:"belongs_to"`
-	Topic    *Topic           `json:"topic,omitzero" model:"belongs_to"`
-	Creator  *User            `json:"creator,omitzero" model:"belongs_to,foreign_key=created_by"`
-	Reviewer *User            `json:"reviewer,omitzero" model:"belongs_to,foreign_key=reviewed_by"`
+	Options []QuestionOption `json:"options,omitzero" model:"has_many"`
+	Parts   []CQPart         `json:"parts,omitzero" model:"has_many"`
+	Sources []QuestionSource `json:"sources,omitzero" model:"has_many"`
+	// Translation is the question in the other version, Bangla or English.
+	Translation *QuestionTranslation `json:"-" model:"has_one"`
+	Subject     *Subject             `json:"subject,omitzero" model:"belongs_to"`
+	Chapter     *Chapter             `json:"chapter,omitzero" model:"belongs_to"`
+	Topic       *Topic               `json:"topic,omitzero" model:"belongs_to"`
+	Creator     *User                `json:"creator,omitzero" model:"belongs_to,foreign_key=created_by"`
+	Reviewer    *User                `json:"reviewer,omitzero" model:"belongs_to,foreign_key=reviewed_by"`
 }
 
 type QuestionOption struct {

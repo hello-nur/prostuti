@@ -52,7 +52,7 @@ func Create(r *web.Request) *web.Response {
 	topics, err := model.Query[models.Topic]().
 		WhereIn("chapter_id", chapterIDs(chapters)).
 		WithCountQuery("questions", func(q *model.Builder[models.Question]) *model.Builder[models.Question] {
-			return q.WhereEq("status", models.Published).WhereEq("type", models.MCQ)
+			return models.InVersion(q.WhereEq("status", models.Published).WhereEq("type", models.MCQ), user.Version())
 		}).
 		OrderBy("name").
 		Get(r)

@@ -55,6 +55,15 @@ export interface AdminSource {
     paper_item: string | null;
 }
 
+/** A question's text in the other version, Bangla or English. */
+export interface QuestionVersion {
+    stem: string;
+    options: string[];
+    pairs: string[];
+    parts: { prompt: string; model_answer: string }[];
+    explanation: string | null;
+}
+
 export interface AdminQuestion {
     id: number;
     type: QuestionKind;
@@ -84,6 +93,7 @@ export interface AdminQuestion {
     options: AdminOption[] | null;
     parts?: AdminPart[] | null;
     sources?: AdminSource[] | null;
+    translation?: QuestionVersion | null;
     subject?: Subject;
     chapter?: Chapter;
     creator?: { id: number; name: string } | null;

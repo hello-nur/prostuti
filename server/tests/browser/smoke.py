@@ -145,8 +145,27 @@ with sync_playwright() as p:
     # Practice one chapter
     page.click("text=Physics")
     expect(page).to_have_url(re.compile(r"/subjects/ssc_phy$"))
+    # Questions and chapters come in the Bangla version until the student picks the English one.
+    expect(page.get_by_role("button", name="Bangla version")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("h3", has_text="গতি").first).to_be_visible()
+    page.get_by_role("button", name="English version").click()
+    expect(page.get_by_role("button", name="English version")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("h3", has_text="Motion")).to_be_visible()
+    step("A subject opens in the Bangla version and changes to the English version")
     shot(page, "05-subject")
-    for button in ["Read", "Practise", "Test"]:
+    # Read opens the chapter's page: Physics has the official textbook, Biology chapter 1 has our own text.
+    expect(page.locator("li", has_text="Motion").get_by_role("link", name="Read")).to_be_visible()
+    page.goto(BASE + "/subjects/ssc_bio")
+    page.locator("li", has_text="Practise").first.get_by_role("link", name="Read").click()
+    expect(page).to_have_url(re.compile(r"/read/\d+$"))
+    expect(page.locator("article").first.get_by_role("heading", level=1)).to_be_visible()
+    page.get_by_role("button", name="Next page").click()
+    page.get_by_role("button", name="Next page").click()
+    page.get_by_role("button", name="Contents").click()
+    shot(page, "05a-reader")
+    step("Read opens the chapter like a book and turns its pages")
+    page.goto(BASE + "/subjects/ssc_phy")
+    for button in ["Practise", "Test"]:
         expect(page.locator("li", has_text="Motion").get_by_role("button", name=button)).to_be_visible()
     page.locator("li", has_text="Motion").get_by_role("button", name="Practise").click()
     expect(page).to_have_url(re.compile(r"/tests/\d+$"))
@@ -253,6 +272,7 @@ with sync_playwright() as p:
         ("/admin/ai", "Write questions with AI", "15-admin-ai"),
         ("/admin/imports/new", "Import MCQs from Excel or CSV", "16-admin-import"),
         ("/admin/syllabus", "Syllabus", "17-admin-syllabus"),
+        ("/admin/reading", "Reading · পড়ার অধ্যায়", "17a-admin-reading"),
         ("/admin/students", "Students", "18-admin-students"),
         ("/admin/staff", "Staff", "18-admin-staff"),
         ("/admin/settings", "Settings", "18a-admin-settings"),

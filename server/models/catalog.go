@@ -53,9 +53,14 @@ type Subject struct {
 	Icon   *string `json:"icon"`
 	Sort   int     `json:"sort"`
 	// Curriculum is the NCTB curriculum year the subject follows, such as 2012 or 2027.
-	Curriculum string    `json:"curriculum" db:",default"`
-	CreatedAt  time.Time `json:"created_at"`
-	UpdatedAt  time.Time `json:"updated_at"`
+	Curriculum string `json:"curriculum" db:",default"`
+	// OneVersion marks a subject that the Bangla and the English version share as it is, such as English.
+	OneVersion bool `json:"one_version" db:",default"`
+	// BookBn and BookEn are the web addresses of the official textbook in each version.
+	BookBn    *string   `json:"book_bn"`
+	BookEn    *string   `json:"book_en"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 
 	Chapters []Chapter `json:"chapters,omitzero" model:"has_many"`
 	Tracks   []Track   `json:"tracks,omitzero" model:"belongs_to_many"`
@@ -65,17 +70,23 @@ type Subject struct {
 }
 
 type Chapter struct {
-	ID         int64  `json:"id"`
-	SubjectID  int64  `json:"subject_id"`
-	Number     int    `json:"number"`
-	Name       string `json:"name"`
-	Curriculum string `json:"curriculum" db:",default"`
+	ID        int64  `json:"id"`
+	SubjectID int64  `json:"subject_id"`
+	Number    int    `json:"number"`
+	Name      string `json:"name"`
+	// NameBn and NameEn name the chapter in that version when it differs from Name.
+	NameBn     *string `json:"name_bn,omitempty"`
+	NameEn     *string `json:"name_en,omitempty"`
+	Curriculum string  `json:"curriculum" db:",default"`
 	// Sheet is the chapter's one-page formula and summary sheet in short Markdown; it stays out of JSON because
 	// chapter lists would carry every sheet.
 	Sheet          string     `json:"-" db:",default"`
 	SheetUpdatedAt *time.Time `json:"sheet_updated_at"`
 	CreatedAt      time.Time  `json:"created_at"`
 	UpdatedAt      time.Time  `json:"updated_at"`
+
+	// HasReading is filled in by catalog.MarkReading: whether the reader has a text to open for the chapter.
+	HasReading bool `json:"has_reading" db:"-"`
 
 	Subject *Subject `json:"subject,omitzero" model:"belongs_to"`
 	Topics  []Topic  `json:"topics,omitzero" model:"has_many"`

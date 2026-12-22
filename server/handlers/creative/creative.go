@@ -29,9 +29,10 @@ func Index(r *web.Request) *web.Response {
 		if err != nil {
 			return web.Fail(err)
 		}
+		chapters = models.ChaptersIn(user.Version(), chapters)
 	}
 
-	questions, err := catalog.LoadBody(catalog.CreativeQuestions(ids, filters)).
+	questions, err := catalog.LoadBody(catalog.CreativeQuestions(user.Version(), ids, filters)).
 		OrderBy("chapter_id").
 		OrderByDesc("id").
 		Paginate(r, r.Page(10))

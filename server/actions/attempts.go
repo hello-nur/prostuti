@@ -151,11 +151,12 @@ func createAttempt(ctx context.Context, attempt *models.Attempt, ids []int64) er
 	return db.Table("attempt_answers").Insert(ctx, rows...)
 }
 
-// pickFresh picks count questions from base, those the student has not answered before first.
+// pickFresh picks count questions from base in the student's version, those they have not answered before first.
 func pickFresh(ctx context.Context, user *models.User, base *model.Builder[models.Question], count int) ([]int64, error) {
 	if count <= 0 {
 		return nil, nil
 	}
+	base = models.InVersion(base, user.Version())
 	answered := db.Table("attempt_answers").
 		Join("attempts", "attempts.id", "=", "attempt_answers.attempt_id").
 		WhereEq("attempts.user_id", user.ID).
@@ -219,11 +220,16 @@ func Respond(ctx context.Context, attempt *models.Attempt, questionID int64, res
 	}
 	question, err := model.Query[models.Question]().WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 		return q.OrderBy("position")
-	}).Find(ctx, questionID)
+	}).With("translation").Find(ctx, questionID)
 	if err != nil {
 		return nil, err
 	}
 	correct, valid := Mark(question, response)
+	if other := question.In(models.OtherVersion(question.Language)); !correct {
+		// An answer in the other version of the question counts too.
+		right, ok := Mark(other, response)
+		correct, valid = correct || right, valid || ok
+	}
 	if !valid {
 		return nil, ErrBadOption
 	}

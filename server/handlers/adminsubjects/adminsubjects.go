@@ -21,6 +21,8 @@ type NewSubject struct {
 	Sort   int     `json:"sort"`
 	// Curriculum is optional so older forms keep working; it defaults to 2012.
 	Curriculum string `json:"curriculum"`
+	// OneVersion is for subjects both versions share as they are, such as English.
+	OneVersion bool `json:"one_version"`
 }
 
 func (f *NewSubject) Rules() validation.Rules {
@@ -48,7 +50,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Invalid("curriculum", "Pick a curriculum listed in Settings.")
 	}
 
-	subject := models.Subject{Slug: form.Slug, NameEn: form.NameEn, NameBn: form.NameBn, Icon: form.Icon, Sort: form.Sort, Curriculum: form.Curriculum}
+	subject := models.Subject{Slug: form.Slug, NameEn: form.NameEn, NameBn: form.NameBn, Icon: form.Icon, Sort: form.Sort, Curriculum: form.Curriculum, OneVersion: form.OneVersion}
 	if err := model.Create(r, &subject); err != nil {
 		return web.Fail(err)
 	}
@@ -68,10 +70,17 @@ type Change struct {
 	Sort   int     `json:"sort"`
 	// Curriculum left empty keeps the subject's current one.
 	Curriculum string `json:"curriculum"`
+	// OneVersion left out keeps the subject's current choice.
+	OneVersion *bool `json:"one_version"`
+	// BookBn and BookEn are the textbook's web addresses. Left out they stay; empty removes them.
+	BookBn validation.Sometimes[*string] `json:"book_bn"`
+	BookEn validation.Sometimes[*string] `json:"book_en"`
 }
 
 func (f *Change) Rules() validation.Rules {
 	return validation.For(f,
+		rule.Field(&f.BookBn, rule.Max(500), rule.Regex(`^https://`)),
+		rule.Field(&f.BookEn, rule.Max(500), rule.Regex(`^https://`)),
 		rule.Field(&f.NameEn, rule.Required, rule.Max(100)),
 		rule.Field(&f.NameBn, rule.Required, rule.Max(100)),
 		rule.Field(&f.Icon, rule.Max(16)),
@@ -98,9 +107,14 @@ func Update(r *web.Request) *web.Response {
 		return web.Invalid("curriculum", "Pick a curriculum listed in Settings.")
 	}
 
-	before := map[string]any{"name_en": subject.NameEn, "name_bn": subject.NameBn, "curriculum": subject.Curriculum}
+	if form.OneVersion == nil {
+		form.OneVersion = &subject.OneVersion
+	}
+
+	before := map[string]any{"name_en": subject.NameEn, "name_bn": subject.NameBn, "curriculum": subject.Curriculum, "one_version": subject.OneVersion, "book_bn": subject.BookBn, "book_en": subject.BookEn}
 	err = model.Update(r, &subject, db.Values{
 		"name_en": form.NameEn, "name_bn": form.NameBn, "icon": form.Icon, "sort": form.Sort, "curriculum": form.Curriculum,
+		"one_version": *form.OneVersion, "book_bn": form.BookBn, "book_en": form.BookEn,
 	})
 	if err != nil {
 		return web.Fail(err)

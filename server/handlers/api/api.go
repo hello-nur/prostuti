@@ -213,8 +213,9 @@ func askedTypes(list string) []models.QuestionType {
 }
 
 // toAPI is a question as the app stores it: options in order, the right one's index, and for other types the extra
-// parts with absolute media links, so the app can show them offline once fetched.
+// parts with absolute media links, so the app can show them offline once fetched. Its text is in the student's version.
 func toAPI(r *web.Request, link func(*string) *string, q models.Question, subject string) apiQuestion {
+	q = q.In(models.StudyVersion(r))
 	answer := -1
 	options := make([]string, len(q.Options))
 	for i, o := range q.Options {
@@ -283,7 +284,7 @@ func Questions(r *web.Request) *web.Response {
 		WhereEq("subject_id", subject.ID).
 		WhereEq("status", models.Published).
 		WhereIn("type", askedTypes(query.Types)).
-		With("chapter").
+		With("chapter", "translation").
 		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 			return q.OrderBy("position")
 		})

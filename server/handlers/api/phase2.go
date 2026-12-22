@@ -327,7 +327,7 @@ func Pack(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	questions, err := model.Query[models.Question]().WhereEq("status", models.Published).WhereIn("type", types).
-		WhereEq("subject_id", subject.ID).With("chapter").
+		WhereEq("subject_id", subject.ID).With("chapter", "translation").
 		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 			return q.OrderBy("position")
 		}).OrderBy("id").Get(r)

@@ -190,6 +190,8 @@ func groqReply(content string) httpclienttest.Response {
 	})
 }
 
+// chapterOf finds a chapter and marks its subject as the same in both versions, so a test can write questions in either
+// language and every student sees them. Tests of the versions themselves use versionedChapter.
 func chapterOf(t *testing.T, client interface{ Context() context.Context }, subject string, number int) models.Chapter {
 	t.Helper()
 	s, err := model.Query[models.Subject]().WhereEq("slug", subject).First(client.Context())
@@ -198,6 +200,9 @@ func chapterOf(t *testing.T, client interface{ Context() context.Context }, subj
 	}
 	c, err := model.Query[models.Chapter]().WhereEq("subject_id", s.ID).WhereEq("number", number).First(client.Context())
 	if err != nil {
+		t.Fatal(err)
+	}
+	if err := model.Update(client.Context(), &s, db.Values{"one_version": true}); err != nil {
 		t.Fatal(err)
 	}
 

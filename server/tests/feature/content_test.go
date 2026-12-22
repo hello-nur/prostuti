@@ -312,6 +312,7 @@ func TestAuthorizedBoardPaperSeedsIdempotentlyIntoReview(t *testing.T) {
 	client := tests.New(t)
 	ctx := client.Context()
 	student := client.Create(factories.Student)
+	chapterOf(t, client, "ssc_phy", 1) // lets the English fixture question reach every student
 	seed := seeders.BoardPaperSeed{
 		SourceKey: "fixture-ssc-rajshahi-physics-2023",
 		Exam:      "SSC", Board: "Rajshahi", Year: 2023, Subject: "ssc_phy",

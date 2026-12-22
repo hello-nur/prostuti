@@ -41,6 +41,7 @@ import (
 	"app/handlers/adminquestionpapers"
 	"app/handlers/adminquestions"
 	"app/handlers/adminquests"
+	"app/handlers/adminreading"
 	"app/handlers/adminreports"
 	"app/handlers/adminresults"
 	"app/handlers/adminroles"
@@ -113,6 +114,8 @@ func Admin(route *routing.Router) {
 		Update:  adminquestions.Update,
 		Destroy: adminquestions.Destroy,
 	})
+	questions.Post("/questions/{question}/translation-draft", adminquestions.DraftTranslation).Name("questions.translation-draft.store").
+		Middleware(middleware.ThrottlePerMinute(20).WithBucket("translation-drafts"))
 	questions.Post("/questions/{question}/image", questionimages.Store).Name("questions.image.store")
 	questions.Delete("/questions/{question}/image", questionimages.Destroy).Name("questions.image.destroy")
 	questions.Post("/question-media", questionmedia.Store).Name("question-media.store").Middleware(middleware.ThrottlePerMinute(60).WithBucket("question-media"))
@@ -189,6 +192,9 @@ func Admin(route *routing.Router) {
 	syllabus.Put("/chapters/{chapter}", adminchapters.Update).Name("chapters.update")
 	syllabus.Get("/chapters/{chapter}/sheet", adminchaptersheets.Edit).Name("chapters.sheet.edit")
 	syllabus.Put("/chapters/{chapter}/sheet", adminchaptersheets.Update).Name("chapters.sheet.update")
+	syllabus.Get("/reading", adminreading.Index).Name("reading.index")
+	syllabus.Get("/chapters/{chapter}/reading", adminreading.Edit).Name("chapters.reading.edit")
+	syllabus.Put("/chapters/{chapter}/reading", adminreading.Update).Name("chapters.reading.update")
 	syllabus.Post("/topics", admintopics.Store).Name("topics.store")
 	syllabus.Put("/topics/{topic}", admintopics.Update).Name("topics.update")
 	syllabus.Delete("/topics/{topic}", admintopics.Destroy).Name("topics.destroy")

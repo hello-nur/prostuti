@@ -1,6 +1,7 @@
 import { Link, router, useForm } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 import DuplicateList from '@/components/DuplicateList';
+import OtherVersionFields from '@/components/OtherVersionFields';
 import QuestionTypeFields, { blankFor } from '@/components/QuestionTypeFields';
 import MathText from '@/components/MathText';
 import AdminLayout from '@/layouts/AdminLayout';
@@ -105,6 +106,13 @@ export default function Edit({
               }))
             : initialSources,
         explanation: question?.explanation ?? '',
+        translation: {
+            stem: question?.translation?.stem ?? '',
+            options: question?.translation?.options ?? [],
+            pairs: question?.translation?.pairs ?? [],
+            parts: question?.translation?.parts ?? [],
+            explanation: question?.translation?.explanation ?? '',
+        },
         difficulty: question?.difficulty ?? 3,
         status: question?.status ?? (statuses.includes('published') ? 'published' : 'review'),
         source_note: question?.source_note ?? '',
@@ -473,6 +481,16 @@ export default function Edit({
                             onChange={(e) => setData('explanation', e.target.value)}
                         />
                     </div>
+
+                    {!subjects.find((s) => s.id === Number(data.subject_id))?.one_version && (
+                        <OtherVersionFields
+                            questionId={question?.id}
+                            original={data}
+                            value={data.translation}
+                            onChange={(v) => setData('translation', v)}
+                            error={fieldError('translation')}
+                        />
+                    )}
 
                     <fieldset>
                         <legend className="label">Asked in past exams</legend>

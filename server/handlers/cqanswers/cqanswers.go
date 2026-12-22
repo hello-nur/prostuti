@@ -37,6 +37,7 @@ func Create(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	user := models.CurrentUser(r)
+	question = question.In(user.Version())
 	cfg, err := settings.Get(r)
 	if err != nil {
 		return web.Fail(err)
@@ -176,6 +177,7 @@ func Data(r *web.Request, answer models.CQAnswer) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
+	question = question.In(models.StudyVersion(r))
 	parts, err := model.Query[models.CQAnswerPart]().WhereEq("cq_answer_id", answer.ID).Get(r)
 	if err != nil {
 		return nil, err

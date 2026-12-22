@@ -54,7 +54,7 @@ var Pages = []Page{
 				return false, err
 			}
 
-			return catalog.BankQuestions(ids, catalog.BankFilters{}).Exists(ctx)
+			return catalog.BankQuestions(models.StudyVersion(ctx), ids, catalog.BankFilters{}).Exists(ctx)
 		},
 	},
 	{
@@ -73,7 +73,7 @@ var Pages = []Page{
 				return false, err
 			}
 
-			return catalog.CreativeQuestions(ids, catalog.BankFilters{}).Exists(ctx)
+			return catalog.CreativeQuestions(models.StudyVersion(ctx), ids, catalog.BankFilters{}).Exists(ctx)
 		},
 	},
 	{
