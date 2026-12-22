@@ -4,24 +4,44 @@ import { GoogleMark, PasswordField, PhoneField, SubmitButton, TextField } from '
 import type { SharedProps } from '@/types';
 
 export default function Register({
+    parent = false,
     open,
     emailNeeded,
     smsVerify,
     googleLogin,
 }: {
+    parent?: boolean;
     open: boolean;
     emailNeeded: boolean;
     smsVerify: boolean;
     googleLogin: boolean;
 }) {
     const { site } = usePage<SharedProps>().props;
+    const link = 'font-semibold text-pri underline-offset-4 hover:underline';
     const signIn = (
-        <p className="text-base text-ink">
-            Already have an account?{' '}
-            <Link href="/login" className="font-semibold text-pri underline-offset-4 hover:underline">
-                Sign in
-            </Link>
-        </p>
+        <div className="space-y-3">
+            <p className="text-base text-ink">
+                Already have an account?{' '}
+                <Link href={parent ? '/parent' : '/login'} className={link}>
+                    Sign in
+                </Link>
+            </p>
+            {parent ? (
+                <p>
+                    Are you a student?{' '}
+                    <Link href="/register" className={link}>
+                        Create a student account
+                    </Link>
+                </p>
+            ) : (
+                <p>
+                    Are you a parent? · আপনি অভিভাবক?{' '}
+                    <Link href="/for-parents" className={link}>
+                        Follow your child
+                    </Link>
+                </p>
+            )}
+        </div>
     );
 
     if (!open) {
@@ -42,14 +62,19 @@ export default function Register({
 
     return (
         <AuthShell
-            title="Create account"
-            titleBn="অ্যাকাউন্ট খুলুন"
-            lead="Free for every student. You only need your mobile number."
+            title={parent ? 'Parent account' : 'Create account'}
+            titleBn={parent ? 'অভিভাবকের অ্যাকাউন্ট' : 'অ্যাকাউন্ট খুলুন'}
+            lead={
+                parent
+                    ? 'Free. Use your own mobile number, not your child’s. Next you add your child with their code. · নিজের মোবাইল নম্বর দিন, সন্তানেরটি নয়।'
+                    : 'Free for every student. You only need your mobile number.'
+            }
             footer={signIn}
         >
             <Form action="/register" method="post" className="space-y-5" resetOnError={['password']}>
                 {({ errors, processing }) => (
                     <>
+                        {parent && <input type="hidden" name="as" value="parent" />}
                         <TextField
                             name="name"
                             label="Your name"
@@ -107,7 +132,7 @@ export default function Register({
                 )}
             </Form>
 
-            {googleLogin && (
+            {googleLogin && !parent && (
                 <>
                     <p className="my-6 flex items-center gap-3 text-xs font-medium text-mute uppercase">
                         <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />

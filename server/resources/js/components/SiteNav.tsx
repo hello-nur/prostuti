@@ -4,6 +4,8 @@ import Icon, { type IconName } from '@/components/Icon';
 import type { AuthUser, SharedProps } from '@/types';
 import { roleText } from '@/types';
 
+type Category = 'school' | 'board' | 'admission' | 'job' | 'ielts' | 'english';
+
 // plain marks pages the server renders itself (not Inertia), which need a full page load.
 type Item = {
     href: string;
@@ -12,19 +14,22 @@ type Item = {
     icon: IconName;
     plain?: boolean;
     /** Track categories that see this item. Empty means everyone in the group's categories. */
-    categories?: ('school' | 'board' | 'admission' | 'job' | 'ielts' | 'english')[];
+    categories?: Category[];
 };
 type Group = {
     label: string;
     icon: IconName;
     ai?: boolean;
     /** Track categories that see this group. Empty means every logged-in student. */
-    categories?: ('school' | 'board' | 'admission' | 'job' | 'ielts' | 'english')[];
+    categories?: Category[];
     items: Item[];
 };
 
 const home: Item = { href: '/dashboard', label: 'Home', hint: '', icon: 'home' };
 const mock: Item = { href: '/tests/new', label: 'Mock test', hint: '', icon: 'timer' };
+
+// Students from SSC up see IELTS too while the admin keeps it open to everyone; school classes never do.
+const olderStudents: Category[] = ['board', 'admission', 'job', 'english'];
 
 const groups: Group[] = [
     {
@@ -67,19 +72,25 @@ const groups: Group[] = [
                 icon: 'chat',
                 categories: ['board', 'admission', 'job'],
             },
+        ],
+    },
+    {
+        label: 'IELTS',
+        icon: 'mic',
+        ai: true,
+        categories: ['ielts', ...olderStudents],
+        items: [
             {
                 href: '/ielts/writing',
                 label: 'IELTS Writing',
-                hint: 'Band scores and feedback on your essay',
+                hint: 'Band scores and feedback on your essay · রাইটিং',
                 icon: 'pen',
-                categories: ['ielts'],
             },
             {
                 href: '/ielts/speaking',
                 label: 'IELTS Speaking',
-                hint: 'Speak, then get band estimates',
+                hint: 'Speak, then get band estimates · স্পিকিং',
                 icon: 'mic',
-                categories: ['ielts'],
             },
         ],
     },
@@ -140,7 +151,7 @@ const groups: Group[] = [
             { href: '/today', label: 'Daily Dose', hint: 'Today’s short set and your streak', icon: 'check' },
             { href: '/quests', label: 'Quests', hint: 'Goals, badges and pictures to share', icon: 'award' },
             { href: '/friends', label: 'Friends', hint: 'Challenges and study groups', icon: 'user' },
-            { href: '/ask', label: 'Ask a teacher', hint: 'Teachers answer your questions', icon: 'chat' },
+            { href: '/ask', label: 'Ask a question', hint: 'The AI tutor answers, teachers check', icon: 'chat' },
             {
                 href: '/classes',
                 label: 'My classes',
@@ -175,7 +186,7 @@ function usePath() {
 }
 
 /** Map a track slug to its category: school, board, admission, job, ielts, english, or none. */
-function trackCategory(slug: string | null): 'school' | 'board' | 'admission' | 'job' | 'ielts' | 'english' | 'none' {
+function trackCategory(slug: string | null): Category | 'none' {
     if (!slug) return 'none';
     if (slug.startsWith('class-') || slug === 'primary' || slug === 'ebtedayi' || slug === 'dakhil' || slug === 'alim')
         return 'school';
@@ -196,10 +207,7 @@ function trackCategory(slug: string | null): 'school' | 'board' | 'admission' | 
 }
 
 /** Whether a group or item is visible for the given track category. */
-function visibleFor(
-    categories: string[] | undefined,
-    cat: 'school' | 'board' | 'admission' | 'job' | 'ielts' | 'english' | 'none',
-) {
+function visibleFor(categories: string[] | undefined, cat: Category | 'none') {
     if (!categories || categories.length === 0) return true;
     if (cat === 'none') return false;
     return categories.includes(cat);
@@ -214,7 +222,7 @@ function isActive(path: string, href: string) {
 }
 
 function useGroups() {
-    const { studyAI } = usePage<{ studyAI: boolean }>().props;
+    const { studyAI, ieltsForAll } = usePage<SharedProps>().props;
     const user = usePage<SharedProps>().props.auth.user;
     const cat = trackCategory(user?.track ?? null);
     return groups
@@ -222,7 +230,8 @@ function useGroups() {
             ...g,
             items: g.items.filter((i) => visibleFor(i.categories, cat)),
         }))
-        .filter((g) => g.items.length > 0 && visibleFor(g.categories, cat) && (!g.ai || studyAI));
+        .filter((g) => g.items.length > 0 && visibleFor(g.categories, cat) && (!g.ai || studyAI))
+        .filter((g) => g.label !== 'IELTS' || ieltsForAll || cat === 'ielts');
 }
 
 /** Open state for a popover that closes on outside click, Escape and page change. */
@@ -305,9 +314,26 @@ function GroupMenu({ group }: { group: Group }) {
     );
 }
 
+/** A parent who has not picked a class sees only their children, not the study pages. */
+function useParentOnly() {
+    const user = usePage<SharedProps>().props.auth.user;
+    return !!user?.is_parent && !user.track;
+}
+
 export function DesktopNav() {
     const path = usePath();
     const shown = useGroups();
+    const parentOnly = useParentOnly();
+
+    if (parentOnly) {
+        return (
+            <nav aria-label="Main" className="flex items-center gap-1">
+                <Link href="/parent" className={`${pill} ${focus} ${pillState(isActive(path, '/parent'))}`}>
+                    My children · সন্তান
+                </Link>
+            </nav>
+        );
+    }
 
     return (
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
@@ -442,6 +468,7 @@ export function AccountMenu({ user }: { user: AuthUser }) {
 export function TabBar() {
     const path = usePath();
     const all = useGroups();
+    const parentOnly = useParentOnly();
     const [sheet, setSheet] = useState(false);
 
     useEffect(() => setSheet(false), [path]);
@@ -455,6 +482,8 @@ export function TabBar() {
             document.body.style.overflow = '';
         };
     }, [sheet]);
+
+    if (parentOnly) return null;
 
     const questionsGroup = all.find((g) => g.label === 'Questions');
     const questions = questionsGroup ? questionsGroup.items : [];

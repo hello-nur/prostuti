@@ -1,4 +1,5 @@
 import { useForm } from '@inertiajs/react';
+import ParentSteps from '@/components/ParentSteps';
 import AdminLayout from '@/layouts/AdminLayout';
 
 interface Parents {
@@ -26,6 +27,18 @@ export default function AdminParents({
                 Parents link to a child with the code on the child’s profile and get a read-only weekly summary. ·{' '}
                 {stats.parents} parents follow {stats.children} children; {stats.weekly_sms} weekly texts.
             </p>
+            <section className="card mt-6 p-5 text-sm">
+                <h2 className="font-semibold">How a parent gets access · অভিভাবক যেভাবে যুক্ত হন</h2>
+                <ParentSteps />
+                <p className="mt-3 text-mute">
+                    Send parents to{' '}
+                    <a href="/for-parents" target="_blank" rel="noreferrer" className="text-pri hover:underline">
+                        the parents’ guide
+                    </a>
+                    . You do not need to approve anyone: the child’s code is the permission. The child can remove a
+                    parent or make a new code on their profile, and a parent can stop following on their own page.
+                </p>
+            </section>
             <form
                 className="card mt-6 grid gap-4 p-5 text-sm"
                 onSubmit={(e) => {

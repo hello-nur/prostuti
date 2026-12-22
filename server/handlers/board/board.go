@@ -1,5 +1,6 @@
-// Package board is the Ask a teacher board: students ask about their subjects, a moderator lets each question
-// through, and approved teachers answer. Students see approved questions and their own.
+// Package board is the Ask board: students ask about their subjects, the AI tutor answers and checks its answer, and
+// teachers can answer too or correct it. What the AI cannot answer waits for a moderator. Students see approved
+// questions and their own.
 package board
 
 import (
@@ -8,12 +9,14 @@ import (
 
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/queue"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/actions"
 	"app/catalog"
+	"app/jobs"
 	"app/models"
 	"app/settings"
 )
@@ -26,6 +29,8 @@ type Page struct {
 	Items    []actions.BoardItem `json:"items"`
 	Left     int                 `json:"left"`
 	PerDay   int                 `json:"per_day"`
+	// AI is whether the AI tutor answers new questions right now.
+	AI bool `json:"ai"`
 }
 
 type SubjectOption struct {
@@ -57,7 +62,7 @@ func Load(r *web.Request) (Page, error) {
 	if err != nil {
 		return Page{}, err
 	}
-	page := Page{Subjects: []SubjectOption{}, PerDay: cfg.Board.QuestionsPerDay}
+	page := Page{Subjects: []SubjectOption{}, PerDay: cfg.Board.QuestionsPerDay, AI: actions.BoardAIOn(r)}
 	ids, err := subjectsOf(r, &page)
 	if err != nil {
 		return Page{}, err
@@ -132,7 +137,8 @@ func (f *AskForm) Rules() validation.Rules {
 	)
 }
 
-// Ask puts the student's question in the moderation queue, for the website and the app.
+// Ask saves the student's question and hands it to the AI tutor, or to the moderators when the tutor is off. The
+// website and the app both use it.
 func Ask(r *web.Request) (models.BoardQuestion, *web.Response) {
 	form, err := r.Validate[AskForm]()
 	if err != nil {
@@ -158,15 +164,34 @@ func Ask(r *web.Request) (models.BoardQuestion, *web.Response) {
 	if err != nil {
 		return models.BoardQuestion{}, web.Fail(err)
 	}
+	if actions.BoardAIOn(r) {
+		if err := AskAI(r, q.ID); err != nil {
+			return models.BoardQuestion{}, web.Fail(err)
+		}
+	}
 
 	return q, nil
+}
+
+// AskAI queues a question for the AI tutor.
+func AskAI(r *web.Request, questionID int64) error {
+	if err := actions.HandToBoardAI(r, questionID); err != nil {
+		return err
+	}
+	_, err := queue.Dispatch(r, jobs.AnswerBoardQuestion{QuestionID: questionID})
+
+	return err
 }
 
 func Store(r *web.Request) *web.Response {
 	if _, resp := Ask(r); resp != nil {
 		return resp
 	}
-	inertia.Flash(r, "toast", "Sent. A moderator checks it, then a teacher answers. · পাঠানো হয়েছে। যাচাইয়ের পর শিক্ষক উত্তর দেবেন।")
+	if actions.BoardAIOn(r) {
+		inertia.Flash(r, "toast", "Sent. The AI tutor is writing your answer. · পাঠানো হয়েছে। এআই টিউটর উত্তর লিখছে।")
+	} else {
+		inertia.Flash(r, "toast", "Sent. A moderator checks it, then a teacher answers. · পাঠানো হয়েছে। যাচাইয়ের পর শিক্ষক উত্তর দেবেন।")
+	}
 
 	return web.Back()
 }

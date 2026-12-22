@@ -1,4 +1,4 @@
-// Package adminboard is the staff side of the Ask a teacher board: moderators (support.handle) approve or reject
+// Package adminboard is the staff side of the Ask board, where the AI tutor answers first: moderators (support.handle) approve or reject
 // questions and hide answers, approved teachers (classes.teach) answer, and content managers (syllabus.edit) turn
 // a good answer into the topic's concept card.
 package adminboard
@@ -58,9 +58,9 @@ func Index(r *web.Request) *web.Response {
 		if !can["moderate"] {
 			return web.Abort(http.StatusForbidden)
 		}
-		items, err = actions.BoardItems(r, actions.BoardFilter{Status: models.BoardPending, Limit: 100})
+		items, err = actions.BoardItems(r, actions.BoardFilter{Status: models.BoardPending, WithHidden: true, Limit: 100})
 	case "answer":
-		items, err = actions.BoardItems(r, actions.BoardFilter{Status: models.BoardApproved, Unanswered: true, Limit: 100})
+		items, err = actions.BoardItems(r, actions.BoardFilter{Status: models.BoardApproved, Unanswered: true, WithHidden: true, Limit: 100})
 	default:
 		items, err = actions.BoardItems(r, actions.BoardFilter{Status: models.BoardApproved, WithHidden: true, Limit: 100})
 		if err == nil {
@@ -108,7 +108,7 @@ func Index(r *web.Request) *web.Response {
 
 	return inertia.Render("Admin/Board", inertia.Props{
 		"tab": tab, "items": items, "counts": counts[0], "can": can, "topics": topics,
-		"board": cfg.Board, "defaults": settings.DefaultBoard(),
+		"board": cfg.Board, "defaults": settings.DefaultBoard(), "ai_ready": actions.StudyAIOn(r),
 	})
 }
 
@@ -177,7 +177,8 @@ type HideForm struct {
 	Hidden bool `json:"hidden"`
 }
 
-// Hide hides an answer from students, or shows it again.
+// Hide hides an answer from students, or shows it again. Showing the AI tutor's draft on a question that still waits
+// also lets the question through, and tells the student.
 func Hide(r *web.Request) *web.Response {
 	answer, err := model.Query[models.BoardAnswer]().FromRoute(r, "answer")
 	if err != nil {
@@ -190,6 +191,11 @@ func Hide(r *web.Request) *web.Response {
 	if err := model.Update(r, &answer, db.Values{"hidden": form.Hidden, "updated_at": date.Now(r)}); err != nil {
 		return web.Fail(err)
 	}
+	if !form.Hidden {
+		if err := release(r, answer); err != nil {
+			return web.Fail(err)
+		}
+	}
 	action := "board.answer_shown"
 	if form.Hidden {
 		action = "board.answer_hidden"
@@ -199,6 +205,22 @@ func Hide(r *web.Request) *web.Response {
 	}
 
 	return web.Back()
+}
+
+// release approves the waiting question of an answer that staff chose to show.
+func release(r *web.Request, answer models.BoardAnswer) error {
+	q, err := model.Find[models.BoardQuestion](r, answer.BoardQuestionID)
+	if err != nil || q.Status != models.BoardPending {
+		return err
+	}
+	if err := actions.ModerateBoardQuestion(r, models.CurrentUser(r).ID, q, true); err != nil {
+		return err
+	}
+	if err := actions.Audit(r, "board.approved", "board_question", q.ID, map[string]any{"from": q.Status, "with_answer": answer.ID}); err != nil {
+		return err
+	}
+
+	return actions.NotifyBoardAI(r, q)
 }
 
 type CardForm struct {
@@ -277,7 +299,7 @@ func (f *SettingsForm) Rules() validation.Rules {
 	)
 }
 
-// Settings sets how many questions a student may ask a day and the largest topic video.
+// Settings sets whether the AI tutor answers, how many questions a student may ask a day and the largest topic video.
 func Settings(r *web.Request) *web.Response {
 	form, err := r.Validate[SettingsForm]()
 	if err != nil {

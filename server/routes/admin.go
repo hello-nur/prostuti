@@ -27,8 +27,10 @@ import (
 	"app/handlers/adminexperiments"
 	"app/handlers/adminhelp"
 	"app/handlers/adminhome"
+	"app/handlers/adminielts"
 	"app/handlers/adminleagues"
 	"app/handlers/adminlevels"
+	"app/handlers/adminmenu"
 	"app/handlers/adminmetricruns"
 	"app/handlers/adminmocktemplates"
 	"app/handlers/adminnotices"
@@ -61,10 +63,13 @@ import (
 	"app/handlers/aibatchbookmarks"
 	"app/handlers/aidrafts"
 	"app/handlers/auditlogs"
+	"app/handlers/boardaianswers"
+	"app/handlers/boardanswerchecks"
 	"app/handlers/conceptcards"
 	"app/handlers/duplicatedismissals"
 	"app/handlers/exammerits"
 	"app/handlers/examquestions"
+	"app/handlers/ieltsstarters"
 	"app/handlers/paperimports"
 	"app/handlers/paperpreviews"
 	"app/handlers/qualitysamples"
@@ -96,6 +101,7 @@ import (
 // Admin registers the admin panel. Every route needs dashboard.view; each area also checks its own named permission.
 func Admin(route *routing.Router) {
 	route.Get("/", adminhome.Show).Name("home")
+	route.Get("/menu", adminmenu.Index).Name("menu")
 
 	questions := route.Middleware(gate.Can(permissions.QuestionsView, permissions.QuestionsEdit))
 	questions.Resource("questions", routing.Resource{
@@ -126,6 +132,10 @@ func Admin(route *routing.Router) {
 	review.Get("/quality", qualitysamples.Index).Name("quality.index")
 	review.Post("/quality", qualitysamples.Store).Name("quality.store")
 	review.Put("/quality/{sample}", qualitysamples.Update).Name("quality.update")
+
+	route.Middleware(gate.Can(permissions.QuestionsView, permissions.AISettings)).Get("/ielts", adminielts.Index).Name("ielts.index")
+	route.Middleware(gate.Can(permissions.AISettings)).Put("/ielts", adminielts.Update).Name("ielts.update")
+	review.Post("/ielts/starters", ieltsstarters.Store).Name("ielts.starters.store").Middleware(middleware.ThrottlePerMinute(6).WithBucket("ielts-starters"))
 
 	reports := route.Middleware(gate.Can(permissions.ReportsHandle))
 	reports.Get("/reports", adminreports.Index).Name("reports.index")
@@ -366,6 +376,8 @@ func Admin(route *routing.Router) {
 	tickets.Put("/board-answers/{answer}", adminboard.Hide).Name("board.answers.update")
 	tickets.Put("/board-settings", adminboard.Settings).Name("board.settings.update")
 	teach.Post("/board/{question}/answers", adminboard.Answer).Name("board.answers.store")
+	teach.Put("/board-answers/{answer}/check", boardanswerchecks.Update).Name("board.answers.check")
+	tickets.Post("/board/{question}/ai-answer", boardaianswers.Store).Name("board.ai-answer.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("board-ai"))
 	syllabus.Post("/board-answers/{answer}/card", adminboard.Card).Name("board.answers.card")
 
 	fun := route.Middleware(gate.Can(permissions.QuestsManage))

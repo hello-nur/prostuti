@@ -7,7 +7,6 @@ import (
 	"slices"
 	"time"
 
-	"go.laravel.com/auth"
 	"go.laravel.com/cache"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
@@ -52,10 +51,6 @@ type catalog struct {
 }
 
 func Show(r *web.Request) *web.Response {
-	if auth.Check(r) {
-		return web.RedirectRoute("dashboard")
-	}
-
 	data, err := cache.Remember(r, "home:catalog", 10*time.Minute, load)
 	if err != nil {
 		return web.Fail(err)

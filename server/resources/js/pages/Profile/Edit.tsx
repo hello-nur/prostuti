@@ -386,6 +386,42 @@ interface ParentLinks {
     guardians: { link_id: number; name: string; since: string }[];
 }
 
+/** SendToParent shares the link that opens the parents' guide with the student's code filled in. */
+function SendToParent({ code }: { code: string }) {
+    const [copied, setCopied] = useState(false);
+    const [showLink, setShowLink] = useState(false);
+    const link = `${typeof window === 'undefined' ? '' : window.location.origin}/for-parents?code=${code}`;
+    const text = `প্রস্তুতিতে আমার পড়াশোনার সাপ্তাহিক সারাংশ দেখতে এই লিংকটি খুলুন: ${link}`;
+
+    return (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+            <a
+                href={`https://wa.me/?text=${encodeURIComponent(text)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-pri py-2"
+            >
+                Send on WhatsApp · পাঠাও
+            </a>
+            <button
+                type="button"
+                className="btn-soft py-2"
+                onClick={async () => {
+                    try {
+                        await navigator.clipboard.writeText(link);
+                        setCopied(true);
+                    } catch {
+                        setShowLink(true);
+                    }
+                }}
+            >
+                {copied ? 'Copied · কপি হয়েছে' : 'Copy link · লিংক কপি'}
+            </button>
+            {showLink && <p className="w-full text-sm break-all select-all">{link}</p>}
+        </div>
+    );
+}
+
 /** ForParents shows the code a parent types to follow the student, and the parents who already do. */
 function ForParents({ parents }: { parents: ParentLinks }) {
     return (
@@ -394,11 +430,13 @@ function ForParents({ parents }: { parents: ParentLinks }) {
                 For your parents · অভিভাবকের জন্য
             </h2>
             <p className="mt-1 text-sm text-mute">
-                Give this code to a parent or guardian. After signing in at Prostuti, they type it on the “For parents”
-                page and see a weekly summary: your streak, chapters mastered and mock tests. They never see your
-                answers or messages. · এই কোড দিলে অভিভাবক সাপ্তাহিক সারাংশ দেখতে পারবেন।
+                Send this link to a parent or guardian. It shows them how to open their own free account and add you.
+                They see a weekly summary: your streak, chapters mastered and mock tests, never your answers or
+                messages. · লিংকটি অভিভাবককে পাঠাও। তাঁরা নিজের অ্যাকাউন্ট খুলে তোমার সাপ্তাহিক সারাংশ দেখতে পারবেন।
             </p>
-            <p className="mt-3 font-mono text-2xl font-bold tracking-widest">{parents.code}</p>
+            <SendToParent code={parents.code} />
+            <p className="mt-4 text-sm text-mute">Or tell them this code · অথবা এই কোডটি বলো</p>
+            <p className="mt-1 font-mono text-2xl font-bold tracking-widest">{parents.code}</p>
             <button
                 type="button"
                 className="mt-2 text-sm text-pri hover:underline"

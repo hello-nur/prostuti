@@ -1,7 +1,7 @@
-import { Link, router, useForm } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
-import { type BoardAnswer, type BoardItem, when } from '@/components/board/types';
+import { type BoardAnswer, type BoardItem, isWriting, when } from '@/components/board/types';
 
 interface TopicOption {
     id: number;
@@ -14,6 +14,7 @@ interface TopicOption {
 
 interface Board {
     questions_per_day: number;
+    ai_answers: boolean;
     video_mb: number;
 }
 
@@ -27,6 +28,7 @@ export default function AdminBoard({
     topics,
     board,
     defaults,
+    ai_ready,
 }: {
     tab: Tab;
     items: BoardItem[];
@@ -35,7 +37,10 @@ export default function AdminBoard({
     topics: TopicOption[];
     board: Board;
     defaults: Board;
+    /** Whether the AI has a key, budget and is switched on. */
+    ai_ready: boolean;
 }) {
+    const errors = usePage<{ errors: Record<string, string> }>().props.errors;
     const tabs: [Tab, string, boolean][] = [
         ['pending', `To check (${counts.pending})`, can.moderate],
         ['answer', `To answer (${counts.answer})`, true],
@@ -43,12 +48,23 @@ export default function AdminBoard({
     ];
 
     return (
-        <AdminLayout title="Ask a teacher">
-            <h1 className="text-2xl font-bold">Ask a teacher · শিক্ষককে প্রশ্ন</h1>
+        <AdminLayout title="Student questions">
+            <h1 className="text-2xl font-bold">Student questions · শিক্ষার্থীর প্রশ্ন</h1>
             <p className="mt-1 text-sm text-mute">
-                Students ask about their subjects. Moderators let each question through or reject it; approved teachers
-                answer; a good answer can become the topic’s concept card.
+                Students ask on the “Ask a question” page. The AI tutor answers and a second AI reading checks it; a
+                checked answer goes straight to the student. Only what the AI is unsure about waits under “To check”.
+                Teachers can correct or confirm any AI answer, and a good answer can become the topic’s concept card.
             </p>
+            <p
+                className={`mt-3 rounded-lg p-3 text-sm ${board.ai_answers && ai_ready ? 'bg-ok-soft text-ok' : 'bg-warn-soft text-warn'}`}
+            >
+                {!board.ai_answers
+                    ? 'AI answers are off: every question waits here for a person.'
+                    : ai_ready
+                      ? 'The AI tutor is answering new questions.'
+                      : 'The AI tutor cannot answer now: check the AI key, the monthly budget and the student AI switch in Settings. Questions wait here meanwhile.'}
+            </p>
+            {errors.ai && <p className="mt-2 text-sm text-bad">{errors.ai}</p>}
 
             <div className="mt-4 flex gap-1 rounded-xl bg-card p-1 ring-1 ring-line" role="tablist">
                 {tabs
@@ -99,9 +115,19 @@ function Row({
                 {when(item.created_at)}
             </p>
             <p className="mt-2 whitespace-pre-line">{item.body}</p>
+            {isWriting(item) && <p className="mt-2 text-xs text-mute">The AI tutor is working on this now.</p>}
+            {item.ai_note && <p className="mt-2 text-xs text-warn">{item.ai_note}</p>}
 
+            {can.moderate && tab !== 'answered' && (
+                <button
+                    className="btn-soft mt-3 mr-2 py-1.5"
+                    onClick={() => router.post(`/admin/board/${item.id}/ai-answer`, {}, { preserveScroll: true })}
+                >
+                    {item.ai_status ? 'Ask the AI tutor again' : 'Let the AI tutor answer'}
+                </button>
+            )}
             {tab === 'pending' && (
-                <div className="mt-3 flex gap-2">
+                <div className="mt-3 inline-flex gap-2">
                     <button
                         className="btn-pri py-1.5"
                         onClick={() =>
@@ -164,15 +190,17 @@ function AnswerRow({
 }: {
     answer: BoardAnswer;
     item: BoardItem;
-    can: { moderate: boolean; card: boolean };
+    can: { moderate: boolean; answer: boolean; card: boolean };
     topics: TopicOption[];
 }) {
     const [carding, setCarding] = useState(false);
+    const [checking, setChecking] = useState(false);
 
     return (
         <div className={`mt-3 rounded-lg p-3 ${answer.hidden ? 'bg-bad-soft/40' : 'bg-pri-soft/40'}`}>
             <p className="text-xs font-semibold text-pri">
                 {answer.teacher} · {when(answer.created_at)}
+                {answer.checked_by && ` · checked by ${answer.checked_by}`}
                 {answer.hidden && ' · hidden from students'}
                 {answer.card_topic_id && ' · made into a concept card'}
             </p>
@@ -189,7 +217,16 @@ function AnswerRow({
                             )
                         }
                     >
-                        {answer.hidden ? 'Show to students' : 'Hide from students'}
+                        {!answer.hidden
+                            ? 'Hide from students'
+                            : item.status === 'pending'
+                              ? 'Approve and use this answer'
+                              : 'Show to students'}
+                    </button>
+                )}
+                {can.answer && answer.by_ai && item.status === 'approved' && (
+                    <button className="text-pri hover:underline" onClick={() => setChecking(!checking)}>
+                        {answer.checked_by ? 'Edit' : 'Correct or confirm'}
                     </button>
                 )}
                 {can.card && !answer.hidden && (
@@ -198,6 +235,7 @@ function AnswerRow({
                     </button>
                 )}
             </div>
+            {checking && <CheckForm answer={answer} onDone={() => setChecking(false)} />}
             {carding && (
                 <CardForm
                     answer={answer}
@@ -209,6 +247,35 @@ function AnswerRow({
                 />
             )}
         </div>
+    );
+}
+
+/** A teacher changes the AI tutor's answer, or saves it as it is, and students see that a teacher checked it. */
+function CheckForm({ answer, onDone }: { answer: BoardAnswer; onDone: () => void }) {
+    const form = useForm({ body: answer.body });
+
+    return (
+        <form
+            className="mt-2 grid gap-2"
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.put(`/admin/board-answers/${answer.id}/check`, { preserveScroll: true, onSuccess: onDone });
+            }}
+        >
+            <textarea
+                className="field"
+                rows={8}
+                aria-label="The answer"
+                value={form.data.body}
+                onChange={(e) => form.setData('body', e.target.value)}
+            />
+            {form.errors.body && <p className="text-bad">{form.errors.body}</p>}
+            <div>
+                <button className="btn-pri py-1.5" disabled={form.processing || form.data.body.length < 10}>
+                    Save as checked by me
+                </button>
+            </div>
+        </form>
     );
 }
 
@@ -290,12 +357,27 @@ function Settings({ board, defaults }: { board: Board; defaults: Board }) {
 
     return (
         <form
+            id="settings"
             className="card mt-8 grid gap-3 p-4 text-sm sm:grid-cols-3 sm:items-end"
             onSubmit={(e) => {
                 e.preventDefault();
                 form.put('/admin/board-settings', { preserveScroll: true });
             }}
         >
+            <label className="flex items-start gap-2 sm:col-span-3">
+                <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={form.data.ai_answers}
+                    onChange={(e) => form.setData('ai_answers', e.target.checked)}
+                />
+                <span>
+                    <span className="font-medium">The AI tutor answers new questions · এআই টিউটর উত্তর দেবে</span>
+                    <span className="block text-xs text-mute">
+                        Off: every question waits for a moderator and a teacher. Teachers can answer either way.
+                    </span>
+                </span>
+            </label>
             <label className="block">
                 Questions a student may ask a day (0 closes the board)
                 <input

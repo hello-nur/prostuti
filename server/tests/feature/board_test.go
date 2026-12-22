@@ -3,13 +3,16 @@ package feature_test
 import (
 	"fmt"
 	"net/url"
+	"strings"
 	"testing"
 
 	"go.laravel.com/db"
+	"go.laravel.com/httpclienttest"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
 	"go.laravel.com/webtest"
 
+	"app/actions"
 	"app/database/factories"
 	"app/models"
 	"app/settings"
@@ -26,6 +29,7 @@ func TestStudentsAskModeratorsApproveAndTeachersAnswer(t *testing.T) {
 	manager := client.Create(factories.WithRole(models.ContentManagerRole, models.Scope{}))
 	chapter := chapterOf(t, client, "ssc_phy", 2)
 	topic := topicWithQuestions(t, client, chapter, "Velocity", 0)
+	changeSettings(t, client, func(s *settings.Settings) { s.StaffTwoFactor, s.Board.AIAnswers = false, false })
 	ask := url.Values{"subject_id": {id(chapter.SubjectID)}, "chapter_id": {id(chapter.ID)},
 		"body": {"Why is velocity a vector but speed is not?"}}
 
@@ -99,6 +103,118 @@ func TestStudentsAskModeratorsApproveAndTeachersAnswer(t *testing.T) {
 	client.ActingAs(&manager).From("/admin/board").Post(cardPath, card).AssertRedirectBackWithoutErrors()
 	client.AssertDatabaseHas("concept_cards", db.Values{"topic_id": topic.ID, "body_en": "Velocity is speed in a direction.", "updated_by": manager.ID})
 	client.AssertDatabaseHas("board_answers", db.Values{"id": answer.ID, "card_topic_id": topic.ID})
+}
+
+func TestTheAITutorAnswersChecksAndLeavesDoubtsToPeople(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+	student := client.Create(factories.Student)
+	other := client.Create(factories.Student)
+	support := client.Create(factories.WithRole(models.SupportRole, models.Scope{}))
+	teacher := client.Create(factories.WithRole(models.TeacherRole, models.Scope{}))
+	chapter := chapterOf(t, client, "ssc_phy", 2)
+	fake := httpclienttest.New(client).Respond("api.groq.com/*", httpclienttest.NewSequence(
+		// The first answer fails the check, the second passes.
+		groqReply(`{"allowed":true,"sure":true,"answer":"The force is 5 N.","reason":""}`),
+		groqReply(`{"correct":false,"problem":"2 kg times 5 m/s² is 10 N, not 5 N."}`),
+		groqReply(`{"allowed":true,"sure":true,"answer":"F = ma = 2 × 5 = 10 N.","reason":""}`),
+		groqReply(`{"correct":true,"problem":""}`),
+		// Unsure: kept as a hidden draft.
+		groqReply(`{"allowed":true,"sure":false,"answer":"It may be 3 m.","reason":"The figure is missing."}`),
+		// Not about studies.
+		groqReply(`{"allowed":false,"sure":true,"answer":"","reason":"It asks for a phone number."}`),
+	))
+	ask := func(body string) models.BoardQuestion {
+		t.Helper()
+		client.ActingAs(&student).From("/ask").Post("/ask", url.Values{"subject_id": {id(chapter.SubjectID)}, "chapter_id": {id(chapter.ID)}, "body": {body}}).
+			AssertRedirectBackWithoutErrors()
+		q, err := model.Query[models.BoardQuestion]().WhereEq("user_id", student.ID).OrderByDesc("id").First(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		return q
+	}
+
+	q := ask("What force gives a 2 kg body an acceleration of 5 m/s²?")
+	if q.Status != models.BoardApproved || q.AIStatus == nil || *q.AIStatus != models.BoardAIAnswered {
+		t.Fatalf("after the check: status %q, AI %v", q.Status, q.AIStatus)
+	}
+	fake.AssertSent(func(r *httpclienttest.Request) bool {
+		return strings.Contains(string(r.Body), "refused by a checker") && strings.Contains(string(r.Body), "10 N, not 5 N")
+	})
+	client.ActingAs(&other).Get(fmt.Sprintf("/ask/%d", q.ID)).AssertOK().
+		AssertProp("item.answers.0.by_ai", true).AssertProp("item.answers.0.teacher", actions.BoardAITutor).
+		AssertProp("item.answers.0.body", "F = ma = 2 × 5 = 10 N.").AssertProp("item.answers.0.checked_by", nil)
+	tokenBrowser(t, client, &other).GetJSON(fmt.Sprintf("/api/v1/ask/%d", q.ID)).AssertOK().
+		AssertJSONPath("answers.0.teacher", actions.BoardAITutor).AssertJSONPath("answers.0.teacher_id", float64(0))
+	client.AssertDatabaseHas("inbox_messages", db.Values{"user_id": student.ID, "url": fmt.Sprintf("/ask/%d", q.ID)})
+
+	// A teacher corrects it, and students see who checked it; support staff may not.
+	answer, err := model.Query[models.BoardAnswer]().WhereEq("board_question_id", q.ID).First(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := fmt.Sprintf("/admin/board-answers/%d/check", answer.ID)
+	body := url.Values{"body": {"F = ma, so F = 2 × 5 = 10 N, along the acceleration."}}
+	client.ActingAs(&support).From("/admin/board").Put(check, body).AssertForbidden()
+	client.ActingAs(&teacher).From("/admin/board").Put(check, body).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("audit_logs", db.Values{"action": "board.answer_checked", "user_id": teacher.ID})
+	client.ActingAs(&other).Get(fmt.Sprintf("/ask/%d", q.ID)).AssertProp("item.answers.0.checked_by", teacher.Name).
+		AssertProp("item.answers.0.body", body.Get("body"))
+
+	// An unsure answer stays hidden until staff use it. Students do not see the reason or the draft.
+	unsure := ask("How far does the ball in the figure go?")
+	if unsure.Status != models.BoardPending || *unsure.AIStatus != models.BoardAIUnsure {
+		t.Fatalf("unsure question: status %q, AI %q", unsure.Status, *unsure.AIStatus)
+	}
+	client.ActingAs(&student).Get(fmt.Sprintf("/ask/%d", unsure.ID)).AssertOK().AssertProp("item.answers", []any{}).
+		AssertProp("item.ai_status", "unsure").AssertDontSee("The figure is missing")
+	client.ActingAs(&support).Get("/admin/board?tab=pending").AssertOK().AssertProp("items.0.answers.0.hidden", true).
+		AssertProp("items.0.ai_note", "The AI tutor was not sure: The figure is missing.")
+	draft, err := model.Query[models.BoardAnswer]().WhereEq("board_question_id", unsure.ID).First(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&support).From("/admin/board").Put(fmt.Sprintf("/admin/board-answers/%d", draft.ID), url.Values{"hidden": {"false"}}).
+		AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("board_questions", db.Values{"id": unsure.ID, "status": models.BoardApproved})
+	client.ActingAs(&other).Get(fmt.Sprintf("/ask/%d", unsure.ID)).AssertOK().AssertProp("item.answers.0.body", "It may be 3 m.")
+
+	// A question that does not belong on the board waits for a moderator with no draft.
+	private := ask("Can someone give me the number of a good tutor?")
+	if private.Status != models.BoardPending {
+		t.Fatalf("private question status = %q", private.Status)
+	}
+	client.AssertDatabaseMissing("board_answers", db.Values{"board_question_id": private.ID})
+}
+
+func TestStaffSendAWaitingQuestionToTheAITutor(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+	student := client.Create(factories.Student)
+	support := client.Create(factories.WithRole(models.SupportRole, models.Scope{}))
+	reviewer := client.Create(factories.WithRole(models.ReviewerRole, models.Scope{}))
+	chapter := chapterOf(t, client, "ssc_phy", 1)
+	changeSettings(t, client, func(s *settings.Settings) { s.StaffTwoFactor, s.Board.AIAnswers = false, false })
+	client.ActingAs(&student).Get("/ask").AssertOK().AssertProp("board.ai", false)
+	client.ActingAs(&student).From("/ask").Post("/ask", url.Values{"subject_id": {id(chapter.SubjectID)}, "body": {"What is the SI unit of force?"}}).
+		AssertRedirectBackWithoutErrors()
+	q, err := model.Query[models.BoardQuestion]().WhereEq("user_id", student.ID).First(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if q.AIStatus != nil || q.Status != models.BoardPending {
+		t.Fatalf("with AI answers off: status %q, AI %v", q.Status, q.AIStatus)
+	}
+
+	httpclienttest.New(client).Respond("api.groq.com/*", httpclienttest.NewSequence(
+		groqReply(`{"allowed":true,"sure":true,"answer":"The newton, N.","reason":""}`), groqReply(`{"correct":true,"problem":""}`)))
+	path := fmt.Sprintf("/admin/board/%d/ai-answer", q.ID)
+	client.ActingAs(&reviewer).From("/admin").Post(path, url.Values{}).AssertForbidden()
+	client.ActingAs(&support).From("/admin/board").Post(path, url.Values{}).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("audit_logs", db.Values{"action": "board.ai_asked", "user_id": support.ID})
+	client.AssertDatabaseHas("board_answers", db.Values{"board_question_id": q.ID, "by_ai": true, "hidden": false})
 }
 
 func TestTheBoardLimitsQuestionsADayAndRejectedOnesStayPrivate(t *testing.T) {

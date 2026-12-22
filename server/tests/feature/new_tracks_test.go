@@ -3,6 +3,7 @@ package feature_test
 import (
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 
@@ -96,6 +97,8 @@ func TestIELTSWritingIsScoredOnTheFourCriteriaWithinADailyLimit(t *testing.T) {
 	if err != nil || len(prompts) == 0 {
 		t.Fatalf("starter prompts = %d (%v)", len(prompts), err)
 	}
+	// Task 1 comes first; this test answers the essays of Task 2.
+	prompts = slices.DeleteFunc(prompts, func(q models.Question) bool { return q.Chapter.Number != 2 })
 	fake := httpclienttest.New(client).Respond("api.groq.com/*", httpclienttest.NewSequence(
 		groqReply(`{"task":6,"coherence":7,"lexical":6,"grammar":6,"feedback_en":"Clear position; add examples.","feedback_bn":"অবস্থান স্পষ্ট; উদাহরণ যোগ করো।"}`),
 		groqReply(`{"task":12,"coherence":7.4,"lexical":-1,"grammar":6,"feedback_en":"Odd.","feedback_bn":"অদ্ভুত।"}`),
@@ -126,7 +129,7 @@ func TestIELTSWritingIsScoredOnTheFourCriteriaWithinADailyLimit(t *testing.T) {
 
 	// A reply with bands outside 0 to 9 is refused and asked again; the app gets the same scoring.
 	app := tokenBrowser(t, client, &student)
-	app.GetJSON("/api/v1/ielts-prompts").AssertOK().AssertJSONPath("prompts.0.task", float64(2))
+	app.GetJSON("/api/v1/ielts-prompts").AssertOK().AssertJSONPath("prompts.0.task", float64(1))
 	res := app.PostJSON("/api/v1/ielts-writings", map[string]any{"question_id": prompts[1].ID, "essay": essay}).AssertCreated()
 	second := res.JSON[struct {
 		Writing struct {

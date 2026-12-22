@@ -83,6 +83,7 @@ type sharedUser struct {
 	Track        string            `json:"track"`
 	HasPassword  bool              `json:"has_password"`
 	IsStaff      bool              `json:"is_staff"`
+	IsParent     bool              `json:"is_parent"`
 	CanReview    bool              `json:"can_review"`
 	CanManage    bool              `json:"can_manage_content"`
 	CanExams     bool              `json:"can_manage_exams"`
@@ -104,11 +105,12 @@ func share(r *web.Request) (inertia.Props, error) {
 	}
 
 	props := inertia.Props{
-		"name":    config.From(r).App.Name,
-		"status":  r.Session().Get("status"),
-		"auth":    map[string]any{"user": nil},
-		"site":    map[string]string{"notice": cfg.Notice, "support_email": cfg.SupportEmail, "support_phone": cfg.SupportPhone},
-		"studyAI": actions.StudyAIOn(r),
+		"name":        config.From(r).App.Name,
+		"status":      r.Session().Get("status"),
+		"auth":        map[string]any{"user": nil},
+		"site":        map[string]string{"notice": cfg.Notice, "support_email": cfg.SupportEmail, "support_phone": cfg.SupportPhone},
+		"studyAI":     actions.StudyAIOn(r),
+		"ieltsForAll": cfg.IELTSForAll,
 	}
 
 	if user := models.CurrentUser(r); user != nil {
@@ -147,6 +149,7 @@ func share(r *web.Request) (inertia.Props, error) {
 			Track:        user.TrackSlug(),
 			HasPassword:  user.HasPassword(),
 			IsStaff:      user.IsStaff(),
+			IsParent:     user.IsParent,
 			CanReview:    can(permissions.QuestionsPublish),
 			CanManage:    can(permissions.SyllabusEdit),
 			CanExams:     can(permissions.ExamsManage),

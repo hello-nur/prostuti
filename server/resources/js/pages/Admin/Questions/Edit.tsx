@@ -21,6 +21,8 @@ interface Props {
     exams: string[];
     statuses: string[];
     initialSources: Source[];
+    /** What the link to a new question filled in: its type, subject and chapter. */
+    start: { type: QuestionKind | ''; subject_id: number; chapter_id: number };
 }
 
 interface Source {
@@ -54,15 +56,16 @@ export default function Edit({
     exams,
     statuses,
     initialSources,
+    start,
 }: Props) {
     const options = question?.options ?? [];
     const correct = options.findIndex((o) => o.is_correct);
-    const kind: QuestionKind = question?.type ?? 'mcq';
+    const kind: QuestionKind = question?.type ?? (start.type || 'mcq');
     const fresh = blankFor(kind);
     const form = useForm({
         type: kind,
-        subject_id: question?.subject_id ?? 0,
-        chapter_id: question?.chapter_id ?? 0,
+        subject_id: question?.subject_id ?? start.subject_id,
+        chapter_id: question?.chapter_id ?? start.chapter_id,
         topic_id: question?.topic_id ?? 0,
         stem: question?.stem ?? '',
         options:

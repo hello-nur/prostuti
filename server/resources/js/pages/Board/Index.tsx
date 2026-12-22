@@ -2,6 +2,7 @@ import { Link, useForm } from '@inertiajs/react';
 import AppLayout from '@/layouts/AppLayout';
 import ItemCard from '@/components/board/ItemCard';
 import type { BoardItem } from '@/components/board/types';
+import { useWritingRefresh } from '@/components/board/useWritingRefresh';
 
 interface Chapter {
     id: number;
@@ -23,6 +24,8 @@ interface Page {
     items: BoardItem[];
     left: number;
     per_day: number;
+    /** Whether the AI tutor answers new questions right now. */
+    ai: boolean;
 }
 
 export default function BoardIndex({ board }: { board: Page }) {
@@ -34,12 +37,15 @@ export default function BoardIndex({ board }: { board: Page }) {
     });
     const chosen = board.subjects.find((s) => s.id === form.data.subject_id);
 
+    useWritingRefresh(board.items);
+
     return (
-        <AppLayout title="Ask a teacher">
-            <h1 className="text-2xl font-bold">Ask a teacher · শিক্ষককে প্রশ্ন করো</h1>
+        <AppLayout title="Ask a question">
+            <h1 className="text-2xl font-bold">Ask a question · প্রশ্ন করো</h1>
             <p className="mt-1 text-sm text-mute">
-                Stuck on something? Ask about any of your subjects. A moderator checks each question, then an approved
-                teacher answers it here for everyone. · আটকে গেলে প্রশ্ন করো; যাচাইয়ের পর শিক্ষক উত্তর দেবেন।
+                {board.ai
+                    ? 'Stuck on something? The AI tutor answers in a minute or two, and a second reading checks the answer first. Everyone who studies the subject can read it, and teachers can correct it. · আটকে গেলে প্রশ্ন করো; এআই টিউটর উত্তর লিখে যাচাই করে দেখাবে, শিক্ষক চাইলে সংশোধন করবেন।'
+                    : 'Stuck on something? Ask about any of your subjects. A moderator checks each question, then an approved teacher answers it here for everyone. · আটকে গেলে প্রশ্ন করো; যাচাইয়ের পর শিক্ষক উত্তর দেবেন।'}
             </p>
 
             {board.subjects.length === 0 ? (

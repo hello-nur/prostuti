@@ -48,6 +48,7 @@ import (
 	"app/handlers/mistakes"
 	"app/handlers/notices"
 	"app/handlers/notificationprefs"
+	"app/handlers/parentaccounts"
 	"app/handlers/parentcodes"
 	"app/handlers/parents"
 	"app/handlers/passwordcodes"
@@ -116,6 +117,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/sitemap.xml", sitemap.Show).Name("sitemap")
 	route.Get("/robots.txt", sitemap.Robots).Name("robots")
 	route.Get("/p/{token}", parents.Summary).Name("parent.summary").Middleware(middleware.ThrottlePerMinute(30).WithBucket("parent-summaries"))
+	route.Get("/for-parents", parents.Guide).Name("parent.guide")
 	route.Get("/terms", page("Legal/Terms")).Name("terms")
 	route.Get("/help", help.Index).Name("help.index")
 	route.Get("/cards/{user}/{kind}/{ref}", sharecards.Show).Name("cards.show").
@@ -182,6 +184,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Get("/teach", teaching.Create).Name("teach.create")
 			route.Post("/teach", teaching.Store).Name("teach.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("teach"))
 			route.Get("/parent", parents.Index).Name("parent.index")
+			route.Post("/parent/account", parentaccounts.Store).Name("parent.account.store")
 			route.Post("/parent/children", parents.Store).Name("parent.children.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("parent-links"))
 			route.Put("/parent/children/{link}", parents.Update).Name("parent.children.update")
 			route.Delete("/parent/children/{link}", parents.Destroy).Name("parent.children.destroy")

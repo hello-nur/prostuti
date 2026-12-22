@@ -1,4 +1,5 @@
 import { Link, useForm } from '@inertiajs/react';
+import StaffIELTSLink from '@/components/StaffIELTSLink';
 import AppLayout from '@/layouts/AppLayout';
 
 interface Prompt {
@@ -45,7 +46,14 @@ export default function Writing({
             </p>
 
             {prompts.length === 0 ? (
-                <p className="card mt-6 p-6 text-center text-mute">No Writing tasks yet. · এখনো কোনো রাইটিং টাস্ক নেই।</p>
+                <div className="card mt-6 p-6 text-center">
+                    <p className="font-semibold">Writing tasks are coming soon · রাইটিং টাস্ক শিগগিরই আসছে</p>
+                    <p className="mt-1 text-sm text-mute">
+                        We are still adding tasks. Please come back in a few days. · টাস্ক যোগ করা হচ্ছে, কয়েক দিন পর আবার
+                        এসো।
+                    </p>
+                    <StaffIELTSLink />
+                </div>
             ) : (
                 <form
                     className="card mt-6 space-y-4 p-5"

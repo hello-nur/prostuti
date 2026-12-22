@@ -105,7 +105,10 @@ function CountUp({ to, run }: { to: number; run: boolean }) {
     return <>{value.toLocaleString('en-IN')}</>;
 }
 
+const useSignedIn = () => !!usePage<SharedProps>().props.auth.user;
+
 function Hero({ samples }: { samples: SampleQuestion[] }) {
+    const signedIn = useSignedIn();
     const hero = photo('student-home', '(min-width: 1024px) 34rem, 100vw');
 
     return (
@@ -126,16 +129,22 @@ function Hero({ samples }: { samples: SampleQuestion[] }) {
                     </span>
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8 animate-rise [animation-delay:240ms]">
-                    <Link id="start" href="/register" className="btn-omr group px-6 py-3.5 text-base">
-                        Create free account
+                    <Link
+                        id="start"
+                        href={signedIn ? '/dashboard' : '/register'}
+                        className="btn-omr group px-6 py-3.5 text-base"
+                    >
+                        {signedIn ? 'Go to my dashboard' : 'Create free account'}
                         <Icon name="arrow" className="size-4 transition group-hover:translate-x-0.5" />
                     </Link>
-                    <Link
-                        href="/login"
-                        className="btn border border-band-ink/30 px-6 py-3.5 text-base text-band-ink hover:bg-white/10"
-                    >
-                        Sign in
-                    </Link>
+                    {!signedIn && (
+                        <Link
+                            href="/login"
+                            className="btn border border-band-ink/30 px-6 py-3.5 text-base text-band-ink hover:bg-white/10"
+                        >
+                            Sign in
+                        </Link>
+                    )}
                 </div>
                 <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-band-mute animate-rise [animation-delay:300ms] max-sm:hidden">
                     {['Sign up with your mobile number', 'বাংলা ও English', 'No subscription'].map((t) => (
@@ -217,6 +226,7 @@ function Classes({ levels }: { levels: Level[] }) {
     const sorted = [...levels].sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug));
     const [active, setActive] = useState(sorted.find((l) => l.slug === 'ssc')?.slug ?? sorted[0]?.slug);
     const level = sorted.find((l) => l.slug === active);
+    const signedIn = useSignedIn();
     const tabs = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -324,8 +334,10 @@ function Classes({ levels }: { levels: Level[] }) {
                     )}
 
                     <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-                        <Link href="/register" className="btn-omr group px-5 py-3">
-                            Start practising {level.name.en.replace(/ \(.*\)/, '')}
+                        <Link href={signedIn ? '/dashboard' : '/register'} className="btn-omr group px-5 py-3">
+                            {signedIn
+                                ? 'Continue practising'
+                                : `Start practising ${level.name.en.replace(/ \(.*\)/, '')}`}
                             <Icon name="arrow" className="size-4 transition group-hover:translate-x-0.5" />
                         </Link>
                         <span className="text-sm text-mute">
@@ -679,6 +691,7 @@ function Inside({ studyAI }: { studyAI: boolean }) {
 }
 
 function Close() {
+    const signedIn = useSignedIn();
     const img = photo('student-college', '(min-width: 1024px) 28rem, 100vw');
 
     return (
@@ -690,17 +703,23 @@ function Close() {
                     </h2>
                     <p className="mt-4 font-display text-2xl font-semibold">Free for every student in Bangladesh.</p>
                     <p className="mt-3 max-w-lg text-lg leading-relaxed text-mute">
-                        No subscription and no card. Create your account with your mobile number and start with the
-                        chapter you are studying today.
+                        {signedIn
+                            ? 'No subscription and no card. Continue with the chapter you are studying today.'
+                            : 'No subscription and no card. Create your account with your mobile number and start with the chapter you are studying today.'}
                     </p>
                     <div className="mt-8 flex flex-wrap gap-3">
-                        <Link href="/register" className="btn-omr group px-6 py-3.5 text-base">
-                            Create free account
+                        <Link
+                            href={signedIn ? '/dashboard' : '/register'}
+                            className="btn-omr group px-6 py-3.5 text-base"
+                        >
+                            {signedIn ? 'Go to my dashboard' : 'Create free account'}
                             <Icon name="arrow" className="size-4 transition group-hover:translate-x-0.5" />
                         </Link>
-                        <Link href="/login" className="btn-soft px-6 py-3.5 text-base">
-                            I already have an account
-                        </Link>
+                        {!signedIn && (
+                            <Link href="/login" className="btn-soft px-6 py-3.5 text-base">
+                                I already have an account
+                            </Link>
+                        )}
                     </div>
                 </div>
                 <img

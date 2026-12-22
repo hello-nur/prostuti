@@ -1,6 +1,7 @@
 import MathText from '@/components/MathText';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import type { SharedProps } from '@/types';
 import Icon from '@/components/Icon';
 
 export interface SampleQuestion {
@@ -20,6 +21,7 @@ const bn = (n: number) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬
  * then the sheet shows the right answer and its explanation, as the app does after every answer.
  */
 export default function OmrSheet({ questions, className = '' }: { questions: SampleQuestion[]; className?: string }) {
+    const signedIn = !!usePage<SharedProps>().props.auth.user;
     const [index, setIndex] = useState(0);
     const [picked, setPicked] = useState<number | null>(null);
     const [revealed, setRevealed] = useState(false);
@@ -158,7 +160,7 @@ export default function OmrSheet({ questions, className = '' }: { questions: Sam
                     </button>
                 )}
                 {done && (
-                    <Link href="/register" className="btn-omr animate-rise px-4 py-2">
+                    <Link href={signedIn ? '/dashboard' : '/register'} className="btn-omr animate-rise px-4 py-2">
                         {right}/{questions.length} right · Keep going free
                     </Link>
                 )}

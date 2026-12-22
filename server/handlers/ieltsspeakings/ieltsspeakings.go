@@ -56,6 +56,10 @@ func Index(r *web.Request) *web.Response {
 	closed := ""
 	if why != nil {
 		closed = why.Error()
+	} else if ready, err := actions.SpeakingReady(r); err != nil {
+		return web.Fail(err)
+	} else if !ready {
+		closed = actions.ErrSpeakingNoPrompts.Error()
 	}
 
 	return inertia.Render("IELTS/Speaking", inertia.Props{"past": past, "current": current, "used": used, "limit": limit, "closed": closed})

@@ -56,7 +56,12 @@ export default function Dashboard({ byStatus, stats, setup, backup, health, succ
 
     return (
         <AdminLayout title="Overview">
-            <h1 className="text-2xl font-bold">Overview</h1>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h1 className="text-2xl font-bold">Overview</h1>
+                <Link href="/admin/menu" className="btn-soft py-1.5 text-sm">
+                    See all admin pages · সব পাতা
+                </Link>
+            </div>
 
             <h2 className="mt-6 mb-3 font-semibold">Question bank</h2>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-5">

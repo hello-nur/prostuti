@@ -105,8 +105,21 @@ func LinkChild(ctx context.Context, guardian *models.User, code string) (*models
 	if err := model.Create(ctx, &link); err != nil {
 		return nil, err
 	}
+	if err := OpenParentAccount(ctx, guardian); err != nil {
+		return nil, err
+	}
 
 	return &link, nil
+}
+
+// OpenParentAccount marks an account without a class as a parent's, so it opens on the children page. Students and staff
+// who follow a child keep their own home page.
+func OpenParentAccount(ctx context.Context, user *models.User) error {
+	if user.IsParent || user.HasProfile() || user.IsStaff() {
+		return nil
+	}
+
+	return model.Update(ctx, user, db.Values{"is_parent": true})
 }
 
 // ChildSummary is everything a parent sees about a child: no answers, messages, friends or contact details.
