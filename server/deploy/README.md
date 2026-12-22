@@ -73,7 +73,7 @@ Settings: `APP_DIR` (default: the folder above this script) and `HEALTH_URL` (de
 
 ## Deploy from GitHub
 
-`.github/workflows/server-deploy.yml` runs `deploy.sh` on the server after **Server tests** pass on `main`, and from the Actions tab (**Deploy server → Run workflow**). It logs in with a key that can only run `deploy.sh`. Until its secrets are set, it skips with a warning.
+`.github/workflows/server-deploy.yml` runs `deploy.sh` on the server when you start it from the Actions tab (**Deploy server → Run workflow**). Merging to `main` does not deploy; check that **Server tests** passed first. It logs in with a key that can only run `deploy.sh`. Until its secrets are set, it skips with a warning.
 
 1. On the server, as root, make sure the `prostuti` user has a shell (`usermod -s /bin/bash prostuti` if `getent passwd prostuti` ends in `nologin`), then make the key:
 
