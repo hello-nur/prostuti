@@ -1,11 +1,13 @@
 package feature_test
 
 import (
+	"context"
 	"fmt"
 	"net/url"
 	"strings"
 	"testing"
 
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/httpclienttest"
 	"go.laravel.com/model"
@@ -16,16 +18,145 @@ import (
 	"app/tests"
 )
 
-func TestAStudentReadsAChapterInTheirVersion(t *testing.T) {
+// noBookPages takes the textbook pages away from every chapter of a subject.
+func noBookPages(t *testing.T, client interface{ Context() context.Context }, subjectID int64) {
+	t.Helper()
+	_, err := db.Table("chapters").WhereEq("subject_id", subjectID).Update(client.Context(),
+		db.Values{"book_bn_from": nil, "book_bn_to": nil, "book_en_from": nil, "book_en_to": nil})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestReadOpensOnlyTheChaptersPagesOfTheTextbook(t *testing.T) {
+	client := tests.New(t)
+	student := client.Create(factories.Student)
+	bio := subject(t, client, "ssc_bio")
+	cells := versionedChapter(t, client, "ssc_bio", 2)
+	path := fmt.Sprintf("/read/%d", cells.ID)
+
+	client.ActingAs(&student).Get("/subjects/ssc_bio").AssertOK().
+		AssertProp("chapters.0.has_reading", true).AssertProp("chapters.13.has_reading", true)
+	client.ActingAs(&student).Get(path).AssertOK().
+		AssertProp("book.version", "bn").AssertProp("book.url", *bio.BookBn).
+		AssertProp("book.from", 22).AssertProp("book.to", 54).AssertProp("after.has_reading", true).
+		// Our own text of this chapter is only a draft.
+		AssertProp("text", nil)
+	student.StudyVersion = "en"
+	client.ActingAs(&student).Get(path).AssertOK().
+		AssertProp("book.version", "en").AssertProp("book.from", 21).AssertProp("book.to", 52)
+
+	// With the pages known in one version only, the student still gets that book.
+	if err := model.Update(client.Context(), &cells, db.Values{"book_en_from": nil, "book_en_to": nil}); err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&student).Get(path).AssertOK().AssertProp("book.version", "bn").AssertProp("book.from", 22)
+}
+
+func TestChaptersFollowTheTextbookAndTheAppKeepsItsNumbers(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+	type reply struct {
+		Questions []struct {
+			Chapter int `json:"chapter"`
+		} `json:"questions"`
+	}
+
+	// The book's chapter 16 was chapter 14 in the starter list, which is how the app knows it.
+	mensuration := versionedChapter(t, client, "ssc_math", 16)
+	if mensuration.Name != "Mensuration" || mensuration.ForApp() != 14 || mensuration.BookBnFrom == nil || *mensuration.BookBnFrom != 299 {
+		t.Fatalf("got %+v", mensuration)
+	}
+	n, err := model.Query[models.Question]().WhereEq("chapter_id", mensuration.ID).Count(ctx)
+	if err != nil || n == 0 {
+		t.Fatalf("the chapter lost its questions: %d, %v", n, err)
+	}
+	for _, q := range client.GetJSON("/api/v1/questions?subject=ssc_math&chapter=14&count=5").AssertOK().JSON[reply]().Questions {
+		if q.Chapter != 14 {
+			t.Fatalf("the app got chapter %d for 14", q.Chapter)
+		}
+	}
+	// A starter chapter that the book does not have comes after the book's.
+	extra := versionedChapter(t, client, "ssc_phy", 14)
+	if extra.Name != "Physics to Save Life" || extra.BookBnFrom != nil {
+		t.Fatalf("got %+v", extra)
+	}
+
+	// Seeding again changes neither the list nor what staff set.
+	before, _ := db.Table("chapters").Count(ctx)
+	if err := model.Update(ctx, &mensuration, db.Values{"book_bn_from": 7, "book_pages_at": date.Now(ctx)}); err != nil {
+		t.Fatal(err)
+	}
+	for _, seed := range []func(context.Context) error{seeders.Catalog, seeders.Bank, seeders.School, seeders.Versions, seeders.BookChapters} {
+		if err := seed(ctx); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if after, _ := db.Table("chapters").Count(ctx); after != before {
+		t.Fatalf("seeding again went from %d to %d chapters", before, after)
+	}
+	client.AssertDatabaseHas("chapters", db.Values{"id": mensuration.ID, "number": 16, "app_number": 14, "book_bn_from": 7})
+}
+
+func TestEveryStarterChapterPageIsInOrder(t *testing.T) {
+	client := tests.New(t)
+	bad, err := db.Select[string](client.Context(), `select s.slug || ' ' || c.number from (
+			select *, lag(book_bn_to) over w as bn_before, lag(book_en_to) over w as en_before
+			from chapters window w as (partition by subject_id order by number)
+		) c join subjects s on s.id = c.subject_id
+		where c.book_bn_from > c.book_bn_to or c.book_bn_from <= c.bn_before
+			or c.book_en_from > c.book_en_to or c.book_en_from <= c.en_before`)
+	if err != nil || len(bad) > 0 {
+		t.Fatalf("chapters with wrong pages: %v (%v)", bad, err)
+	}
+}
+
+func TestStaffSetTheTextbookPagesOfASubject(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.SuperAdmin)
+	student := client.Create(factories.Student)
+	bio := subject(t, client, "ssc_bio")
+	first, second := versionedChapter(t, client, "ssc_bio", 1), versionedChapter(t, client, "ssc_bio", 2)
+	path := fmt.Sprintf("/admin/subjects/%d/pages", bio.ID)
+	row := func(id int64, from, to any) map[string]any {
+		return map[string]any{"id": id, "bn_from": from, "bn_to": to, "en_from": nil, "en_to": nil}
+	}
+	body := func(rows ...map[string]any) map[string]any { return map[string]any{"chapters": rows} }
+
+	client.ActingAs(&student).Get(path).AssertForbidden()
+	client.ActingAs(&student).PutJSON(path, body(row(first.ID, 1, 2))).AssertForbidden()
+	client.ActingAs(&admin).Get(path).AssertOK().AssertProp("chapters.1.bn_from", 22)
+
+	client.ActingAs(&admin).From(path).PutJSON(path, body(row(first.ID, 8, 20), row(second.ID, nil, nil)))
+	client.AssertDatabaseHas("chapters", db.Values{"id": first.ID, "book_bn_from": 8, "book_bn_to": 20, "book_en_from": nil})
+	client.AssertDatabaseHas("chapters", db.Values{"id": second.ID, "book_bn_from": nil})
+	client.AssertDatabaseHas("audit_logs", db.Values{"action": "syllabus.book_pages_updated"})
+	client.ActingAs(&student).Get("/subjects/ssc_bio").AssertOK().AssertProp("chapters.1.has_reading", false)
+	// Seeding later does not bring back what staff took away.
+	if err := seeders.BookChapters(client.Context()); err != nil {
+		t.Fatal(err)
+	}
+	client.AssertDatabaseHas("chapters", db.Values{"id": second.ID, "book_bn_from": nil})
+
+	// One page without the other, a chapter that ends before it starts and another subject's chapter change nothing.
+	other := versionedChapter(t, client, "ssc_phy", 1)
+	for _, wrong := range []map[string]any{row(first.ID, 9, nil), row(first.ID, 9, 3), row(first.ID, 0, 3), row(other.ID, 1, 2)} {
+		client.ActingAs(&admin).From(path).PutJSON(path, body(wrong)).AssertUnprocessable()
+	}
+	client.AssertDatabaseHas("chapters", db.Values{"id": first.ID, "book_bn_from": 8, "book_bn_to": 20})
+}
+
+func TestAStudentReadsOurTextWhenThereAreNoBookPages(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.Student)
 	chapter := versionedChapter(t, client, "ssc_bio", 1)
+	noBookPages(t, client, chapter.SubjectID)
 	path := fmt.Sprintf("/read/%d", chapter.ID)
 
 	client.ActingAs(&student).Get("/subjects/ssc_bio").AssertOK().
 		AssertProp("chapters.0.has_reading", true).AssertProp("chapters.1.has_reading", false)
 	client.ActingAs(&student).Get(path).AssertOK().
-		AssertProp("text.version", "bn").AssertProp("chapter.name", *chapter.NameBn).
+		AssertProp("book", nil).AssertProp("text.version", "bn").AssertProp("chapter.name", *chapter.NameBn).
 		AssertProp("before", nil).AssertProp("after.number", 2)
 
 	student.StudyVersion = "en"
@@ -120,6 +251,7 @@ func TestStaffWriteAChapter(t *testing.T) {
 	admin := client.Create(factories.SuperAdmin)
 	student := client.Create(factories.Student)
 	chapter := versionedChapter(t, client, "ssc_bio", 2)
+	noBookPages(t, client, chapter.SubjectID)
 	path := fmt.Sprintf("/admin/chapters/%d/reading", chapter.ID)
 
 	client.ActingAs(&student).Get("/admin/reading").AssertForbidden()
@@ -149,6 +281,9 @@ func TestStaffSetATextbookAddress(t *testing.T) {
 
 	client.ActingAs(&admin).From("/admin/syllabus").Put(path, form).AssertRedirectBackWithoutErrors()
 	client.AssertDatabaseHas("subjects", db.Values{"id": bio.ID, "book_bn": nil, "book_en": "https://example.com/b.pdf", "book_en_mb": nil})
+	// The page numbers belonged to the old files.
+	client.AssertDatabaseMissing("chapters", db.Values{"subject_id": bio.ID, "book_bn_from": 6})
+	client.AssertDatabaseMissing("chapters", db.Values{"subject_id": bio.ID, "book_en_from": 6})
 	form.Set("book_en", "javascript:alert(1)")
 	client.ActingAs(&admin).From("/admin/syllabus").Put(path, form).AssertRedirectBackWithErrors("book_en")
 }

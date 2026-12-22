@@ -12,6 +12,8 @@ interface Row {
     name: string;
     bn: State;
     en: State;
+    bn_pages: boolean;
+    en_pages: boolean;
 }
 
 const tone: Record<State, string> = {
@@ -20,12 +22,13 @@ const tone: Record<State, string> = {
     '': 'bg-line text-mute',
 };
 
-/** Every chapter with the state of its reading text, so staff see what is still missing. */
+/** Every chapter with its textbook pages and reading text, so staff see what is still missing. */
 export default function Index({ subjects, chapters }: { subjects: Subject[]; chapters: Row[] }) {
     const [search, setSearch] = useState('');
     const [open, setOpen] = useState<number | null>(null);
     const rows = (id: number) => chapters.filter((c) => c.subject_id === id);
     const ready = (list: Row[], v: 'bn' | 'en') => list.filter((c) => c[v] === 'published').length;
+    const paged = (list: Row[], v: 'bn' | 'en') => list.filter((c) => c[`${v}_pages`]).length;
     const wanted = search.trim().toLowerCase();
     const shown = subjects.filter((s) => `${s.name_en} ${s.name_bn} ${s.slug}`.toLowerCase().includes(wanted));
     const books = subjects.filter((s) => s.book_bn || s.book_en).length;
@@ -34,13 +37,14 @@ export default function Index({ subjects, chapters }: { subjects: Subject[]; cha
         <AdminLayout title="Reading">
             <h1 className="text-2xl font-bold">Reading · পড়ার অধ্যায়</h1>
             <p className="mt-1 text-sm text-mute">
-                The chapters students open with the Read button. A chapter without a text has no Read button. Full
-                textbooks are apart, in the Books menu: set their addresses in Syllabus and show or hide the menu in
-                Student portal.
+                Read opens the chapter&apos;s own pages of the NCTB textbook. Open a subject and press Textbook pages to
+                enter or correct them. A chapter without pages opens our own text when it has one, and has no Read
+                button otherwise. Set the textbooks&apos; addresses in Syllabus.
             </p>
             <p className="mt-3 text-sm">
-                Written: <b>{ready(chapters, 'bn')}</b> in Bangla and <b>{ready(chapters, 'en')}</b> in English, of{' '}
-                {chapters.length} chapters. <b>{books}</b> of {subjects.length} subjects have a textbook address.
+                Textbook pages are set for <b>{paged(chapters, 'bn')}</b> chapters in Bangla and{' '}
+                <b>{paged(chapters, 'en')}</b> in English, of {chapters.length}. <b>{books}</b> of {subjects.length}{' '}
+                subjects have a textbook address.
             </p>
             <input
                 className="field mt-4 max-w-sm"
@@ -64,7 +68,8 @@ export default function Index({ subjects, chapters }: { subjects: Subject[]; cha
                                     {s.name_en} <span className="text-xs text-mute">({s.slug})</span>
                                 </span>
                                 <span className="text-sm text-mute">
-                                    Bangla {ready(list, 'bn')}/{list.length} · English {ready(list, 'en')}/{list.length}
+                                    Pages: Bangla {paged(list, 'bn')}/{list.length} · English {paged(list, 'en')}/
+                                    {list.length}
                                 </span>
                                 <span
                                     className={`chip ${s.book_bn || s.book_en ? 'bg-ok-soft text-ok' : 'bg-line text-mute'}`}
@@ -74,6 +79,15 @@ export default function Index({ subjects, chapters }: { subjects: Subject[]; cha
                             </button>
                             {open === s.id && (
                                 <ul className="space-y-1 bg-bg/60 px-3 pb-3">
+                                    <li className="flex flex-wrap items-center gap-3 py-2">
+                                        <Link href={`/admin/subjects/${s.id}/pages`} className="btn-pri">
+                                            Textbook pages
+                                        </Link>
+                                        <span className="text-sm text-mute">
+                                            Our own texts: Bangla {ready(list, 'bn')}, English {ready(list, 'en')}.
+                                            Press a chapter to edit its text.
+                                        </span>
+                                    </li>
                                     {list.map((c) => (
                                         <li key={c.id}>
                                             <Link
@@ -83,11 +97,20 @@ export default function Index({ subjects, chapters }: { subjects: Subject[]; cha
                                                 <span className="min-w-40 flex-1">
                                                     {c.number}. {c.name}
                                                 </span>
+                                                {(['bn', 'en'] as const).map((v) => (
+                                                    <span
+                                                        key={v}
+                                                        className={`chip ${c[`${v}_pages`] ? 'bg-ok-soft text-ok' : 'bg-line text-mute'}`}
+                                                    >
+                                                        {v === 'bn' ? 'Bangla' : 'English'} book:{' '}
+                                                        {c[`${v}_pages`] ? 'pages set' : 'no pages'}
+                                                    </span>
+                                                ))}
                                                 <span className={`chip ${tone[c.bn]}`}>
-                                                    Bangla: {c.bn || 'missing'}
+                                                    Bangla text: {c.bn || 'none'}
                                                 </span>
                                                 <span className={`chip ${tone[c.en]}`}>
-                                                    English: {c.en || 'missing'}
+                                                    English text: {c.en || 'none'}
                                                 </span>
                                             </Link>
                                         </li>

@@ -139,7 +139,7 @@ func doseQuestions(r *web.Request, ids []int64) ([]apiQuestion, error) {
 			item.Subject = q.Subject.Slug
 		}
 		if q.Chapter != nil {
-			item.Chapter = q.Chapter.Number
+			item.Chapter = q.Chapter.ForApp()
 		}
 		out = append(out, item)
 	}

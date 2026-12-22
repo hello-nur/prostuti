@@ -54,6 +54,8 @@ export default function Show({
 }) {
     const name = say(subject.name_en, subject.name_bn);
     const [reading, setReading] = useState<number | null>(null);
+    // Once most chapters open from the textbook, one that does not is an extra the book does not have.
+    const fromBook = chapters.filter((c) => c.has_reading).length > chapters.length / 2;
     const [several, setSeveral] = useState(false);
     const [picked, setPicked] = useState<number[]>([]);
     const [count, setCount] = useState(10);
@@ -302,6 +304,9 @@ export default function Show({
                                                           say(...(levels[level] ?? ['Not started', 'শুরু হয়নি'])),
                                                           c.questions_count,
                                                       )}
+                                                {fromBook && !c.has_reading && (
+                                                    <> · {t('Questions only, not in the textbook')}</>
+                                                )}
                                             </p>
                                         </div>
                                         {level > 0 && (

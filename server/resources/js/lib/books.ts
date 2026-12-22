@@ -5,6 +5,12 @@ export interface Book {
     mb: number;
 }
 
+/** A chapter's pages in one book, counted from the first page of the PDF. */
+export interface BookPages extends Book {
+    from: number;
+    to: number;
+}
+
 export interface Shelf {
     slug: string;
     name_en: string;
@@ -17,7 +23,7 @@ export interface Shelf {
 /** Google Drive asks to download a PDF of this many megabytes instead of showing it. */
 const TOO_LARGE = 100;
 
-const driveId = (url: string) => url.match(/^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)/)?.[1];
+export const driveId = (url: string) => url.match(/^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)/)?.[1];
 
 /** The address that shows a book page by page inside the site, or "" when it can only be opened or downloaded. */
 export function previewOf(book: Book): string {

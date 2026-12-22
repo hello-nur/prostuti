@@ -1,6 +1,9 @@
 package models
 
-import "time"
+import (
+	"regexp"
+	"time"
+)
 
 // ChapterReading is the text of a chapter that students read like a book, in one version. Body is short Markdown: the
 // opening comes first, "## " starts a section on a new page and "---" turns the page inside a section.
@@ -46,3 +49,54 @@ func (s Subject) Books(version string) []Book {
 
 	return books
 }
+
+// driveFile matches a Google Drive file, the only kind of book the site can show page by page.
+var driveFile = regexp.MustCompile(`^https://drive\.google\.com/file/d/([\w-]+)`)
+
+// DriveID is the book's file on Google Drive, or "".
+func (b Book) DriveID() string {
+	if m := driveFile.FindStringSubmatch(b.URL); m != nil {
+		return m[1]
+	}
+
+	return ""
+}
+
+// BookPages are a chapter's pages in one textbook file, counted from the first page of the PDF.
+type BookPages struct {
+	Book
+	From int `json:"from"`
+	To   int `json:"to"`
+}
+
+// BookPages is where the chapter is in the subject's textbook: in the given version's book when its pages are known
+// there, else in the other version's, else nil.
+func (c Chapter) BookPages(s Subject, version string) *BookPages {
+	shared := s.OneVersion || s.BookBn != nil && s.BookEn != nil && *s.BookBn == *s.BookEn
+	for _, b := range s.Books(version) {
+		if b.DriveID() == "" {
+			continue
+		}
+		from, to := c.BookBnFrom, c.BookBnTo
+		if b.Version == EnglishVersion && !(shared && c.BookEnFrom == nil) {
+			from, to = c.BookEnFrom, c.BookEnTo
+		}
+		if from != nil && to != nil {
+			return &BookPages{Book: b, From: *from, To: *to}
+		}
+	}
+
+	return nil
+}
+
+// ForApp is the chapter's number in the Android app, whose own chapter list keeps the numbers it was released with.
+func (c Chapter) ForApp() int {
+	if c.AppNumber != nil {
+		return *c.AppNumber
+	}
+
+	return c.Number
+}
+
+// AppNumberSQL is ForApp for queries on the chapters table.
+const AppNumberSQL = "coalesce(app_number, number)"

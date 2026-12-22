@@ -1,13 +1,16 @@
 import { Link, router } from '@inertiajs/react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import BookPaper, { BookFont } from '@/components/BookPaper';
 import ConceptCard from '@/components/ConceptCard';
 import Icon from '@/components/Icon';
 import VersionSwitch, { useVersion } from '@/components/VersionSwitch';
 import AppLayout from '@/layouts/AppLayout';
 import { bookPages } from '@/lib/bookText';
+import type { BookPages } from '@/lib/books';
 import { say, t } from '@/lib/lang';
 import type { Chapter, Subject, SubjectCard } from '@/types';
+
+const PdfBook = lazy(() => import('@/components/PdfBook'));
 
 interface Neighbour {
     id: number;
@@ -54,6 +57,7 @@ function useSpread(): boolean {
 
 export default function Show({
     chapter,
+    book,
     text,
     cards,
     questions,
@@ -61,7 +65,9 @@ export default function Show({
     after,
 }: {
     chapter: Chapter & { subject: Subject };
-    /** The chapter's text, in the student's version when it is ready; null while it is being written. */
+    /** The chapter's pages in the NCTB textbook; null while they are not known. */
+    book: BookPages | null;
+    /** Our own text, for a chapter without textbook pages. */
     text: { version: 'bn' | 'en'; body: string } | null;
     cards: SubjectCard[];
     questions: number;
@@ -90,7 +96,27 @@ export default function Show({
                 {!subject.one_version && <VersionSwitch />}
             </div>
 
-            {text ? (
+            {book ? (
+                <>
+                    <h1 className="mt-4 text-2xl font-bold">{title}</h1>
+                    {book.version !== version && !subject.one_version && (
+                        <p className="mt-4 rounded-lg bg-warn-soft px-4 py-2 text-sm text-warn">
+                            {version === 'bn'
+                                ? t('This chapter opens from the English book for now.')
+                                : t('This chapter opens from the Bangla book for now.')}
+                        </p>
+                    )}
+                    <Suspense fallback={<p className="mt-6 text-mute">{t('Opening the book…')}</p>}>
+                        <PdfBook
+                            key={`${chapter.id}-${book.url}`}
+                            slug={subject.slug}
+                            book={book}
+                            from={book.from}
+                            to={book.to}
+                        />
+                    </Suspense>
+                </>
+            ) : text ? (
                 <>
                     {text.version !== version && !subject.one_version && (
                         <p className="mt-4 rounded-lg bg-warn-soft px-4 py-2 text-sm text-warn">
@@ -105,7 +131,7 @@ export default function Show({
                 <section className="card mt-4 p-8 text-center">
                     <h1 className="text-2xl font-bold">{title}</h1>
                     <p className="mt-2 text-mute">
-                        {t('This chapter is being written. You can practise its questions now.')}
+                        {t('This chapter cannot be read here yet. You can practise its questions now.')}
                     </p>
                 </section>
             )}

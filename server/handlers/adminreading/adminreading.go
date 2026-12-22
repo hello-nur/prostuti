@@ -26,9 +26,12 @@ type row struct {
 	// Bn and En are "published", "draft" or "" when the version has no text.
 	Bn string `db:"bn" json:"bn"`
 	En string `db:"en" json:"en"`
+	// BnPages and EnPages tell whether the chapter's pages in that textbook are set.
+	BnPages bool `db:"bn_pages" json:"bn_pages"`
+	EnPages bool `db:"en_pages" json:"en_pages"`
 }
 
-// Index lists every chapter with the state of its text in both versions, and each subject's textbook.
+// Index lists every chapter with the state of its textbook pages and its text in both versions.
 func Index(r *web.Request) *web.Response {
 	subjects, err := model.Query[models.Subject]().
 		WhereRaw("exists (select 1 from chapters c where c.subject_id = subjects.id)").OrderBy("sort").Get(r)
@@ -37,7 +40,8 @@ func Index(r *web.Request) *web.Response {
 	}
 	rows, err := db.Select[row](r, `select c.id, c.subject_id, c.number, c.name,
 			coalesce(max(case when t.version = 'bn' then case when t.published then 'published' else 'draft' end end), '') as bn,
-			coalesce(max(case when t.version = 'en' then case when t.published then 'published' else 'draft' end end), '') as en
+			coalesce(max(case when t.version = 'en' then case when t.published then 'published' else 'draft' end end), '') as en,
+			c.book_bn_from is not null as bn_pages, c.book_en_from is not null as en_pages
 		from chapters c left join chapter_readings t on t.chapter_id = c.id
 		group by c.id order by c.subject_id, c.number`)
 	if err != nil {

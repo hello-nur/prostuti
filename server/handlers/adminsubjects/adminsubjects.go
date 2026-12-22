@@ -2,6 +2,8 @@
 package adminsubjects
 
 import (
+	"context"
+
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -115,16 +117,26 @@ func Update(r *web.Request) *web.Response {
 		"name_en": form.NameEn, "name_bn": form.NameBn, "icon": form.Icon, "sort": form.Sort, "curriculum": form.Curriculum,
 		"one_version": *form.OneVersion, "book_bn": form.BookBn, "book_en": form.BookEn,
 	}
-	// A new address is another file, so the old file's size no longer holds.
+	before := map[string]any{"name_en": subject.NameEn, "name_bn": subject.NameBn, "curriculum": subject.Curriculum, "one_version": subject.OneVersion, "book_bn": subject.BookBn, "book_en": subject.BookEn}
+	// A new address is another file, so the old size no longer holds, nor do the page numbers: showing them in another one would open the wrong chapter.
+	forget := db.Values{}
 	if form.BookBn.Present && value(form.BookBn.Value) != value(subject.BookBn) {
 		changes["book_bn_mb"] = nil
+		forget["book_bn_from"], forget["book_bn_to"] = nil, nil
 	}
 	if form.BookEn.Present && value(form.BookEn.Value) != value(subject.BookEn) {
 		changes["book_en_mb"] = nil
+		forget["book_en_from"], forget["book_en_to"] = nil, nil
 	}
+	err = db.Transaction(r, func(ctx context.Context) error {
+		if len(forget) > 0 {
+			if _, err := db.Table("chapters").WhereEq("subject_id", subject.ID).Update(ctx, forget); err != nil {
+				return err
+			}
+		}
 
-	before := map[string]any{"name_en": subject.NameEn, "name_bn": subject.NameBn, "curriculum": subject.Curriculum, "one_version": subject.OneVersion, "book_bn": subject.BookBn, "book_en": subject.BookEn}
-	err = model.Update(r, &subject, changes)
+		return model.Update(ctx, &subject, changes)
+	})
 	if err != nil {
 		return web.Fail(err)
 	}

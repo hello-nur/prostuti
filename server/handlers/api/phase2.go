@@ -322,7 +322,7 @@ func Pack(r *web.Request) *web.Response {
 		return web.JSON(map[string]any{"subject": subject.Slug, "version": version, "up_to_date": true})
 	}
 
-	chapters, err := model.Query[models.Chapter]().WhereEq("subject_id", subject.ID).OrderBy("number").Get(r)
+	chapters, err := model.Query[models.Chapter]().WhereEq("subject_id", subject.ID).OrderByRaw(models.AppNumberSQL).Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -360,7 +360,7 @@ func Pack(r *web.Request) *web.Response {
 	}
 	chs := make([]packChapter, len(chapters))
 	for i, c := range chapters {
-		chs[i] = packChapter{Number: c.Number, Name: c.Name}
+		chs[i] = packChapter{Number: c.ForApp(), Name: c.Name}
 		if c.SheetUpdatedAt != nil {
 			u := absoluteURL(r, sheets.URL(c.ID))
 			chs[i].Sheet = &u

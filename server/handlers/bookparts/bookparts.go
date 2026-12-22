@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"regexp"
 	"strings"
 	"time"
 
@@ -21,8 +20,6 @@ import (
 
 // MaxPart is the largest part one request may ask for, in bytes.
 const MaxPart = 2 << 20
-
-var driveFile = regexp.MustCompile(`^https://drive\.google\.com/file/d/([\w-]+)`)
 
 // Part asks for the bytes from From up to and including To.
 type Part struct {
@@ -53,8 +50,8 @@ func Show(r *web.Request) *web.Response {
 	}
 	file := ""
 	for _, b := range subject.Books(part.Version) {
-		if m := driveFile.FindStringSubmatch(b.URL); b.Version == part.Version && m != nil {
-			file = m[1]
+		if b.Version == part.Version {
+			file = b.DriveID()
 		}
 	}
 	if file == "" {

@@ -104,15 +104,18 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 ### S.6c Read a chapter like the book
 
-- [ ] Reader, admin page and SSC Biology chapter 1. The other chapters follow once the first is approved.
+- [x] Read opens a chapter's own pages of the NCTB textbook.
+- [ ] Page numbers of the books that `book_chapters.json` does not have yet.
 
-**Build:** Read opens the chapter as a book: an opening page, sections in the textbook's order, page numbers, contents, text size, one page on a phone and two side by side on a computer. It always opens at the first page, offers "Continue from page" for the last page read, and follows the student's version. Section numbers follow the textbook. A chapter that is not written yet has no Read button. The full NCTB textbook is over 100 MB, so it is never loaded in a chapter. Textbooks have their own Books menu, which previews a book page by page from NCTB's Google Drive; Drive cannot preview a file over 100 MB, so the site shows those itself, fetching only the parts a page needs and storing nothing. Staff show or hide the menu in Student portal.
+**Build:** Read shows the chapter's pages of NCTB's own PDF inside the site, from its first to its last page, counted from 1. It never downloads the whole book: a page needs a few hundred kilobytes, fetched in small parts straight from NCTB's Google Drive, or through our server when a browser cannot. Nothing is stored. It always opens at the chapter's first page, offers "Continue from page" for the last page read, and follows the student's version, or opens the other version's book when only that one is known. A chapter without pages opens our own text when it has a published one, and has no Read button otherwise. Full textbooks keep their own Books menu.
 
-**Rights:** NCTB books are copyrighted, so chapter texts are written in our own words with our own drawings or free ones. Never paste a book's text or pictures.
+**Chapters:** a subject's chapters follow the contents page of its book, in number and name. `chapters.book_bn_from`, `book_bn_to`, `book_en_from` and `book_en_to` count from the first page of the PDF, not as printed. A starter chapter that the book does not have keeps its questions and comes last. The Android app keeps the numbers it was released with, in `chapters.app_number`.
 
-**Admin:** Reading lists every chapter and what is missing, with an editor and a preview for each version. Textbook addresses are set in Syllabus. Starter texts live in `server/database/seeders/data/reading/<subject>/<chapter>.<version>.md`.
+**Rights:** NCTB books are copyrighted, so we never keep or convert a copy. Our own chapter texts are in our own words with our own drawings or free ones.
 
-**Tests:** the reader, versions, drafts, the textbook address, the seeder and permissions.
+**Admin:** Reading shows which chapters have pages; Textbook pages sets a whole subject at once, with a preview. A new textbook address clears that book's page numbers. Starter pages live in `server/database/seeders/data/book_chapters.json` and never replace what staff set. Starter texts live in `server/database/seeders/data/reading/<subject>/<chapter>.<version>.md`; only the ones in `checkedReadings` are published.
+
+**Tests:** the pages, versions, own texts, chapter numbers for the website and the app, the seeder, the admin page and permissions.
 
 ### S.7 Merge Home and Daily Dose
 
