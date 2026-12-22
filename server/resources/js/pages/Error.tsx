@@ -1,6 +1,9 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
+import AdminLayout from '@/layouts/AdminLayout';
+import AppLayout from '@/layouts/AppLayout';
 import { t } from '@/lib/lang';
+import type { SharedProps } from '@/types';
 
 interface Props {
     error: {
@@ -18,21 +21,46 @@ const text: Record<number, string> = {
     503: t('Prostuti is being updated. Please come back in a few minutes.'),
 };
 
+function Message({ error, home }: Props & { home: string }) {
+    return (
+        <div className="mx-auto max-w-md py-12 text-center">
+            <p className="font-display text-7xl leading-none font-extrabold text-omr-ink tabular-nums">
+                {error.status}
+            </p>
+            <p className="mt-5 font-display text-2xl font-bold">{text[error.status] ?? error.message}</p>
+            <Link href={home} className="btn-omr mt-8 px-6 py-3">
+                {t('Go to the home page')}
+            </Link>
+        </div>
+    );
+}
+
+/** An error keeps the header of the part of the site the person was in: admin, student or public. */
 export default function Error({ error }: Props) {
+    const { url, props } = usePage<Partial<SharedProps>>();
+    const user = props.auth?.user;
+
+    if (user?.is_staff && /^\/admin(\/|\?|$)/.test(url)) {
+        return (
+            <AdminLayout title={String(error.status)}>
+                <Message error={error} home="/admin" />
+            </AdminLayout>
+        );
+    }
+    if (user) {
+        return (
+            <AppLayout title={String(error.status)}>
+                <Message error={error} home="/dashboard" />
+            </AppLayout>
+        );
+    }
+
     return (
         <div className="flex min-h-dvh flex-col">
             <Head title={t('{0} · Prostuti', error.status)} />
             <SiteHeader />
-            <main className="grid flex-1 place-items-center px-5 py-20">
-                <div className="max-w-md text-center">
-                    <p className="font-display text-7xl leading-none font-extrabold text-omr-ink tabular-nums">
-                        {error.status}
-                    </p>
-                    <p className="mt-5 font-display text-2xl font-bold">{text[error.status] ?? error.message}</p>
-                    <Link href="/" className="btn-omr mt-8 px-6 py-3">
-                        {t('Go to the home page')}
-                    </Link>
-                </div>
+            <main className="grid flex-1 place-items-center px-5 py-8">
+                <Message error={error} home="/" />
             </main>
             <SiteFooter />
         </div>
