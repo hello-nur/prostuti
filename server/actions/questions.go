@@ -412,6 +412,27 @@ func saveBody(ctx context.Context, q *models.Question, in QuestionInput) error {
 	return nil
 }
 
+// AddToPaper notes that a question already in the bank also appeared on the paper.
+func AddToPaper(ctx context.Context, q models.Question, paper models.QuestionPaper, item string) error {
+	s := PaperSource(paper, strings.TrimSpace(item))
+	if err := validatePaperSource(ctx, q.SubjectID, s); err != nil {
+		return err
+	}
+	on, err := model.Query[models.QuestionSource]().WhereEq("paper_id", paper.ID).WhereEq("question_id", q.ID).WhereNotNull("paper_item").Exists(ctx)
+	if err != nil {
+		return err
+	}
+	if on {
+		return errors.New("the question is already on this paper")
+	}
+	source := models.QuestionSource{
+		QuestionID: q.ID, Exam: s.Exam, Board: optional(s.Board), Year: paper.Year, Institution: optional(s.Institution),
+		Unit: optional(s.Unit), PaperID: &paper.ID, PaperItem: &s.PaperItem,
+	}
+
+	return model.Create(ctx, &source)
+}
+
 func validatePaperSource(ctx context.Context, subjectID int64, source SourceInput) error {
 	if source.PaperID == 0 {
 		return nil
@@ -424,16 +445,17 @@ func validatePaperSource(ctx context.Context, subjectID int64, source SourceInpu
 	if err != nil {
 		return fmt.Errorf("load source paper: %w", err)
 	}
-	board, year := "", 0
-	if paper.Board != nil {
-		board = *paper.Board
-	}
-	if paper.Year != nil {
-		year = *paper.Year
-	}
-	if paper.RightsStatus != models.PaperRightsAuthorized || paper.SubjectID != subjectID ||
-		paper.Exam != source.Exam || board != source.Board || year != source.Year {
+	from := PaperSource(paper, source.PaperItem)
+	if paper.RightsStatus != models.PaperRightsAuthorized || (paper.SubjectID != nil && *paper.SubjectID != subjectID) ||
+		from.Exam != source.Exam || from.Board != source.Board || from.Year != source.Year {
 		return fmt.Errorf("source paper does not match this question or is not authorized")
+	}
+	taken, err := model.Query[models.QuestionSource]().WhereEq("paper_id", paper.ID).WhereEq("paper_item", source.PaperItem).Exists(ctx)
+	if err != nil {
+		return fmt.Errorf("check paper item: %w", err)
+	}
+	if taken {
+		return fmt.Errorf("%s is already on this paper", source.PaperItem)
 	}
 
 	return nil

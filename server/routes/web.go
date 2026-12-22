@@ -51,6 +51,7 @@ import (
 	"app/handlers/mistakes"
 	"app/handlers/notices"
 	"app/handlers/notificationprefs"
+	"app/handlers/papers"
 	"app/handlers/parentaccounts"
 	"app/handlers/parentcodes"
 	"app/handlers/parents"
@@ -266,6 +267,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/exams", exams.Index).Name("exams.index")
 				route.Get("/exams/{exam}", exams.Show).Name("exams.show")
 				route.Post("/exams/{exam}/sitting", examsittings.Store).Name("exams.sitting.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("exam-sittings"))
+				route.Get("/papers", papers.Index).Name("papers.index")
+				route.Get("/papers/{paper}", papers.Show).Name("papers.show")
+				route.Post("/papers/{paper}/attempts", papers.Start).Name("papers.attempts.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("paper-starts"))
 				route.Get("/leaderboard", leaderboard.Show).Name("leaderboard")
 				route.Get("/quests", quests.Index).Name("quests.index")
 				route.Get("/friends", friends.Index).Name("friends.index")

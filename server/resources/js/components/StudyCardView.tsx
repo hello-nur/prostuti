@@ -14,7 +14,8 @@ export default function StudyCardView({
     children,
 }: {
     card: StudyCard;
-    number?: number;
+    /** The question’s place in the list, or its name on a paper, such as "MCQ 12". */
+    number?: number | string;
     open?: boolean;
     children?: React.ReactNode;
 }) {
@@ -23,7 +24,9 @@ export default function StudyCardView({
     return (
         <article className="card break-inside-avoid p-5">
             <div className="flex flex-wrap items-center gap-2 text-xs text-mute">
-                {number !== undefined && <span className="font-semibold text-pri">{number}.</span>}
+                {number !== undefined && (
+                    <span className="font-semibold text-pri">{typeof number === 'number' ? `${number}.` : number}</span>
+                )}
                 <span>
                     {card.subject} · {card.chapter}
                 </span>
@@ -48,7 +51,7 @@ export default function StudyCardView({
                 />
             )}
 
-            {card.type === 'mcq' && card.options && (
+            {(card.type === 'mcq' || card.type === 'truefalse') && card.options && (
                 <ol className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
                     {card.options.map((o, i) => (
                         <li
@@ -96,11 +99,7 @@ export default function StudyCardView({
                     className="text-sm font-medium text-pri hover:underline"
                     onClick={() => setShown(!shown)}
                 >
-                    {shown
-                        ? t('Hide answer')
-                        : card.type !== 'mcq' && card.parts?.length
-                          ? t('Show model answers')
-                          : t('Show answer')}
+                    {shown ? t('Hide answer') : card.parts?.length ? t('Show model answers') : t('Show answer')}
                 </button>
                 {children}
             </div>

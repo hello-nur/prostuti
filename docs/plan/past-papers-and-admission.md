@@ -16,9 +16,13 @@ Step 2 of the website upgrade. Website only: the Android app follows once the we
 
 ### P.2 Whole past papers
 
-- [ ] Done
+- [x] Done
 
-**Build:** choose an exam, a board or university and a year, then read the paper, practise it, or sit it with a timer. Only papers whose reuse the owner has approved are published.
+**Build:** at `/papers`, choose an exam, a board or university and a year, then read the paper, practise it, or sit it with a timer. Questions keep the paper's own order. Only papers with authorized reuse rights, a published switch and an approved question show. A paper belongs to one subject, or to a group when it covers several subjects (a university unit, BCS, bank).
+
+**Admin:** Past papers (details, time, negative marks, rights, questions and their places, publish or hide) and Past paper import from the paper's page, with a chapter for each question. Student portal shows or hides the menu page.
+
+**Tests:** choices, order, timed sitting and score, going back to an unfinished test, hiding, papers across subjects, import, places and merging.
 
 ### P.3 Public past-paper pages
 

@@ -77,8 +77,8 @@ const categories: AdminCategory[] = [
             },
             {
                 href: '/admin/question-papers',
-                label: 'Board papers',
-                hint: 'The papers questions come from, and their permission',
+                label: 'Past papers',
+                hint: 'Whole past papers, their questions and reuse rights',
                 icon: 'book',
                 needs: ['questions.import', 'questions.publish'],
             },

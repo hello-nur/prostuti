@@ -208,7 +208,7 @@ func findOrCreateQuestionPaper(ctx context.Context, seed BoardPaperSeed, subject
 
 	year := seed.Year
 	paper := models.QuestionPaper{
-		SourceKey: seed.SourceKey, Exam: seed.Exam, Board: optionalPaperText(seed.Board), Year: &year, SubjectID: subjectID,
+		SourceKey: seed.SourceKey, Exam: seed.Exam, Board: optionalPaperText(seed.Board), Year: &year, SubjectID: &subjectID,
 		PaperCode: optionalPaperText(seed.PaperCode), SourceURL: seed.SourceURL, SourceHash: seed.SourceHash,
 		RightsBasis: seed.RightsBasis, RightsReference: seed.RightsReference,
 		RightsStatus: models.PaperRightsAuthorized, RightsVerifiedAt: &seed.RightsVerifiedAt,
@@ -234,7 +234,7 @@ func findOrCreateQuestionPaper(ctx context.Context, seed BoardPaperSeed, subject
 
 func sameQuestionPaper(a, b models.QuestionPaper) bool {
 	return a.SourceKey == b.SourceKey && a.Exam == b.Exam && sameOptionalText(a.Board, b.Board) &&
-		sameOptionalInt(a.Year, b.Year) && a.SubjectID == b.SubjectID && sameOptionalText(a.PaperCode, b.PaperCode) &&
+		sameOptionalInt(a.Year, b.Year) && sameOptionalID(a.SubjectID, b.SubjectID) && sameOptionalText(a.PaperCode, b.PaperCode) &&
 		a.SourceURL == b.SourceURL && a.SourceHash == b.SourceHash && a.RightsBasis == b.RightsBasis &&
 		a.RightsReference == b.RightsReference && a.RightsStatus == b.RightsStatus &&
 		a.RightsVerifiedAt != nil && b.RightsVerifiedAt != nil && a.RightsVerifiedAt.Equal(*b.RightsVerifiedAt)
@@ -255,6 +255,14 @@ func optionalPaperText(value string) *string {
 	}
 
 	return &value
+}
+
+func sameOptionalID(a, b *int64) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+
+	return *a == *b
 }
 
 func sameOptionalText(a, b *string) bool {

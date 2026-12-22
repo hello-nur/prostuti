@@ -56,6 +56,14 @@ const groups: Group[] = [
                 categories: ['board', 'admission'],
             },
             {
+                href: '/papers',
+                label: t('Past papers'),
+                hint: t('Whole papers to read, practise or sit'),
+                icon: 'book',
+                tone: 'blue',
+                categories: ['board', 'admission', 'job'],
+            },
+            {
                 href: '/creative',
                 label: t('Creative questions'),
                 hint: t('CQ with model answers'),

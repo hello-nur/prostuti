@@ -649,6 +649,10 @@ function Result({
                     <Link href={`/exams/${exam.id}`} className="btn-pri py-2">
                         {t('See your rank')}
                     </Link>
+                ) : attempt.paper_id ? (
+                    <Link href={`/papers/${attempt.paper_id}`} className="btn-pri py-2">
+                        {t('Back to the paper')}
+                    </Link>
                 ) : (
                     <Link href="/tests/new" className="btn-soft py-2">
                         {t('New mock test')}

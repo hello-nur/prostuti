@@ -159,6 +159,7 @@ export interface Attempt {
     score: number;
     created_at: string;
     exam_id?: number | null;
+    paper_id?: number | null;
 }
 
 export interface Exam {
@@ -316,7 +317,7 @@ export interface CardPart {
 
 export interface StudyCard {
     id: number;
-    type: 'mcq' | 'cq' | 'structured';
+    type: 'mcq' | 'cq' | 'structured' | 'truefalse';
     stem: string;
     image: string | null;
     subject: string;
@@ -327,6 +328,23 @@ export interface StudyCard {
     explanation: string | null;
     sources: string[] | null;
     bookmark_id: number | null;
+}
+
+/** PastPaper is a whole past paper that students can read, practise or sit. */
+export interface PastPaper {
+    id: number;
+    title_en: string;
+    title_bn: string;
+    exam: string;
+    board: string | null;
+    institution: string | null;
+    unit: string | null;
+    year: number | null;
+    subject: Subject | null;
+    minutes: number;
+    negative_mark: number;
+    counts: { mcq: number; written: number };
+    best: { score: number; total: number } | null;
 }
 
 export interface HelpArticle {

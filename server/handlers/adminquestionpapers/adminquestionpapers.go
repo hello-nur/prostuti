@@ -1,6 +1,10 @@
 package adminquestionpapers
 
 import (
+	"errors"
+	"fmt"
+	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -12,6 +16,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/catalog"
 	"app/models"
 	"app/permissions"
 )
@@ -39,13 +44,16 @@ func (f *Filters) Rules() validation.Rules {
 type listedPaper struct {
 	ID           int64                    `json:"id"`
 	SourceKey    string                   `json:"source_key"`
+	Name         string                   `json:"name"`
 	Exam         string                   `json:"exam"`
 	Board        *string                  `json:"board"`
 	Year         *int                     `json:"year"`
 	PaperCode    *string                  `json:"paper_code"`
 	RightsStatus models.PaperRightsStatus `json:"rights_status"`
 	Subject      *models.Subject          `json:"subject"`
+	Track        *models.Track            `json:"track"`
 	SourcesCount *int                     `json:"sources_count"`
+	PublishedAt  *time.Time               `json:"published_at"`
 }
 
 func Index(r *web.Request) *web.Response {
@@ -58,11 +66,12 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	query = query.With("subject").WithCount("sources")
+	query = query.With("subject", "track").WithCount("sources")
 	if filters.Search != "" {
 		like := "%" + strings.TrimSpace(filters.Search) + "%"
 		query = query.WhereGroup(func(q *model.Builder[models.QuestionPaper]) *model.Builder[models.QuestionPaper] {
-			return q.WhereLike("source_key", like, false).OrWhereLike("paper_code", like, false)
+			return q.WhereLike("source_key", like, false).OrWhereLike("paper_code", like, false).
+				OrWhereLike("name_en", like, false).OrWhereLike("name_bn", like, false).OrWhereLike("institution", like, false)
 		})
 	}
 	if filters.Exam != "" {
@@ -89,8 +98,10 @@ func Index(r *web.Request) *web.Response {
 
 	return inertia.Render("Admin/QuestionPapers/Index", inertia.Props{
 		"papers": papers.WithQueryString().Map(func(p models.QuestionPaper) listedPaper {
+			name, _ := actions.PaperName(p)
+
 			return listedPaper{
-				ID: p.ID, SourceKey: p.SourceKey, Exam: p.Exam, Board: p.Board, Year: p.Year,
+				ID: p.ID, SourceKey: p.SourceKey, Name: name, Track: p.Track, PublishedAt: p.PublishedAt, Exam: p.Exam, Board: p.Board, Year: p.Year,
 				PaperCode: p.PaperCode, RightsStatus: p.RightsStatus, Subject: p.Subject,
 				SourcesCount: p.SourcesCount,
 			}
@@ -120,13 +131,14 @@ func Store(r *web.Request) *web.Response {
 	if invalid := canManageRightsStatus(r, form.SubjectID, models.PaperRightsPending, models.PaperRightsStatus(values["rights_status"].(string))); invalid != nil {
 		return invalid
 	}
-	exists, err := model.Query[models.QuestionPaper]().WhereEq("source_key", values["source_key"]).Exists(r)
+	key, err := freeKey(r, &form)
 	if err != nil {
 		return web.Fail(err)
 	}
-	if exists {
+	if key == "" {
 		return web.Invalid("source_key", "This source key is already in use.")
 	}
+	values["source_key"] = key
 
 	paper := models.QuestionPaper{}
 	form.fill(&paper, values)
@@ -150,7 +162,7 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	paper, err := query.
-		With("subject").
+		With("subject", "track").
 		WithQuery("sources", func(q *model.Builder[models.QuestionSource]) *model.Builder[models.QuestionSource] {
 			return q.With("question.subject", "question.chapter").OrderBy("id")
 		}).
@@ -160,9 +172,21 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	slices.SortStableFunc(paper.Sources, func(a, b models.QuestionSource) int {
+		return actions.ComparePaperItems(itemOf(a), itemOf(b))
+	})
+	target, err := paperTarget(r, subjectID(paper))
+	if err != nil {
+		return web.Fail(err)
+	}
+	user := models.CurrentUser(r)
+	canPublish := user.Can(r, permissions.QuestionsPublish, target)
+
 	return inertia.Render("Admin/QuestionPapers/Show", inertia.Props{
 		"paper":           viewPaper(&paper),
 		"canAddQuestions": paper.RightsStatus == models.PaperRightsAuthorized,
+		"canImport":       paper.RightsStatus == models.PaperRightsAuthorized && user.Can(r, permissions.QuestionsImport, target),
+		"canPublish":      canPublish,
 	})
 }
 
@@ -211,8 +235,9 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if sourceCount > 0 && (form.Exam != paper.Exam || !sameText(form.Board, paper.Board) ||
-		form.Year != valueInt(paper.Year) || form.SubjectID != paper.SubjectID) {
-		return web.Invalid("exam", "Exam, board, year, and subject cannot change after questions are linked to this paper.")
+		form.Year != valueInt(paper.Year) || form.SubjectID != subjectID(paper) ||
+		!sameText(form.Institution, paper.Institution) || !sameText(form.Unit, paper.Unit)) {
+		return web.Invalid("exam", "Exam, board, university, unit, year, and subject cannot change after questions are linked to this paper.")
 	}
 
 	if err := model.Update(r, &paper, values); err != nil {
@@ -242,16 +267,33 @@ type PaperForm struct {
 	RightsReference  string `json:"rights_reference"`
 	RightsStatus     string `json:"rights_status"`
 	RightsVerifiedAt string `json:"rights_verified_at"`
+
+	// Whole marks a paper across several subjects, which has no SubjectID; TrackID then says whose it is.
+	Whole           bool    `json:"whole"`
+	TrackID         int64   `json:"track_id"`
+	Institution     string  `json:"institution"`
+	Unit            string  `json:"unit"`
+	NameEn          string  `json:"name_en"`
+	NameBn          string  `json:"name_bn"`
+	DurationMinutes int     `json:"duration_minutes"`
+	NegativeMark    float64 `json:"negative_mark"`
 }
 
 func (f *PaperForm) Rules() validation.Rules {
 	boardRequired := f.Exam == "SSC" || f.Exam == "HSC"
 	return validation.For(f,
-		rule.Field(&f.SourceKey, rule.Required, rule.Max(120)),
+		rule.Field(&f.SourceKey, rule.Max(120)),
 		rule.Field(&f.Exam, rule.Required, rule.In(models.SourceExams...)),
 		rule.Field(&f.Board, rule.When(boardRequired, rule.Required), rule.When(f.Board != "", rule.In(models.Boards...))),
 		rule.Field(&f.Year, rule.Required, rule.Between(1990, 2100)),
-		rule.Field(&f.SubjectID, rule.Required, model.Exists[models.Subject]()),
+		rule.Field(&f.SubjectID, rule.When(!f.Whole, rule.Required, model.Exists[models.Subject]())),
+		rule.Field(&f.TrackID, rule.When(f.TrackID != 0, model.Exists[models.Track]())),
+		rule.Field(&f.Institution, rule.When(f.Exam == "Admission", rule.Required), rule.Max(150)),
+		rule.Field(&f.Unit, rule.Max(40)),
+		rule.Field(&f.NameEn, rule.Max(200)),
+		rule.Field(&f.NameBn, rule.Max(200)),
+		rule.Field(&f.DurationMinutes, rule.Between(0, 600)),
+		rule.Field(&f.NegativeMark, rule.Between(0, 5)),
 		rule.Field(&f.PaperCode, rule.Max(100)),
 		rule.Field(&f.SourceURL, rule.Required, rule.Max(1000), rule.URLSchemes("https", "http")),
 		rule.Field(&f.SourceHash, rule.Required, rule.Regex(`^[a-fA-F0-9]{64}$`)),
@@ -283,21 +325,34 @@ func (f *PaperForm) values() (db.Values, *web.Response) {
 		verifiedAt = &value
 	}
 
-	var board, paperCode *string
-	if strings.TrimSpace(f.Board) != "" {
-		board = stringPointer(strings.TrimSpace(f.Board))
+	var subject, track *int64
+	if f.Whole {
+		f.SubjectID = 0
+		if f.TrackID != 0 {
+			track = &f.TrackID
+		}
+	} else {
+		subject = &f.SubjectID
 	}
-	if strings.TrimSpace(f.PaperCode) != "" {
-		paperCode = stringPointer(strings.TrimSpace(f.PaperCode))
+	var minutes *int
+	if f.DurationMinutes > 0 {
+		minutes = &f.DurationMinutes
 	}
 
 	return db.Values{
 		"source_key":         strings.TrimSpace(f.SourceKey),
 		"exam":               strings.TrimSpace(f.Exam),
-		"board":              board,
+		"board":              textPointer(f.Board),
+		"institution":        textPointer(f.Institution),
+		"unit":               textPointer(f.Unit),
 		"year":               f.Year,
-		"subject_id":         f.SubjectID,
-		"paper_code":         paperCode,
+		"subject_id":         subject,
+		"track_id":           track,
+		"name_en":            textPointer(f.NameEn),
+		"name_bn":            textPointer(f.NameBn),
+		"duration_minutes":   minutes,
+		"negative_mark":      f.NegativeMark,
+		"paper_code":         textPointer(f.PaperCode),
 		"source_url":         strings.TrimSpace(f.SourceURL),
 		"source_hash":        strings.ToLower(strings.TrimSpace(f.SourceHash)),
 		"rights_basis":       f.RightsBasis,
@@ -312,7 +367,14 @@ func (f *PaperForm) fill(paper *models.QuestionPaper, values db.Values) {
 	paper.Exam = values["exam"].(string)
 	paper.Board = values["board"].(*string)
 	paper.Year = intPointer(values["year"].(int))
-	paper.SubjectID = values["subject_id"].(int64)
+	paper.SubjectID = values["subject_id"].(*int64)
+	paper.TrackID = values["track_id"].(*int64)
+	paper.Institution = values["institution"].(*string)
+	paper.Unit = values["unit"].(*string)
+	paper.NameEn = values["name_en"].(*string)
+	paper.NameBn = values["name_bn"].(*string)
+	paper.DurationMinutes = values["duration_minutes"].(*int)
+	paper.NegativeMark = values["negative_mark"].(float64)
 	paper.PaperCode = values["paper_code"].(*string)
 	paper.SourceURL = values["source_url"].(string)
 	paper.SourceHash = values["source_hash"].(string)
@@ -328,7 +390,18 @@ type paperView struct {
 	Exam             string                   `json:"exam"`
 	Board            *string                  `json:"board"`
 	Year             *int                     `json:"year"`
-	SubjectID        int64                    `json:"subject_id"`
+	SubjectID        *int64                   `json:"subject_id"`
+	TrackID          *int64                   `json:"track_id"`
+	Institution      *string                  `json:"institution"`
+	Unit             *string                  `json:"unit"`
+	NameEn           *string                  `json:"name_en"`
+	NameBn           *string                  `json:"name_bn"`
+	TitleEn          string                   `json:"title_en"`
+	TitleBn          string                   `json:"title_bn"`
+	DurationMinutes  *int                     `json:"duration_minutes"`
+	NegativeMark     float64                  `json:"negative_mark"`
+	PublishedAt      *time.Time               `json:"published_at"`
+	Track            *models.Track            `json:"track,omitempty"`
 	PaperCode        *string                  `json:"paper_code"`
 	SourceURL        string                   `json:"source_url"`
 	SourceHash       string                   `json:"source_hash"`
@@ -357,7 +430,20 @@ func renderForm(r *web.Request, paper *models.QuestionPaper) *web.Response {
 			canPublishSubjectIDs = append(canPublishSubjectIDs, subject.ID)
 		}
 	}
+	tracks, err := catalog.AllTracks(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	_, everywhere, err := userScopes(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Admin/QuestionPapers/Edit", inertia.Props{
+		"tracks": tracks,
+		// Papers across several subjects belong to no one subject, so only staff of every subject manage them.
+		"canManageWhole":       everywhere,
+		"canPublishWhole":      user.Can(r, permissions.QuestionsPublish, noSubject),
 		"paper":                viewPaper(paper),
 		"subjects":             subjects,
 		"exams":                models.SourceExams,
@@ -421,7 +507,11 @@ func viewPaper(paper *models.QuestionPaper) *paperView {
 	if paper == nil {
 		return nil
 	}
+	titleEn, titleBn := actions.PaperName(*paper)
 	out := &paperView{
+		TrackID: paper.TrackID, Institution: paper.Institution, Unit: paper.Unit, NameEn: paper.NameEn, NameBn: paper.NameBn,
+		TitleEn: titleEn, TitleBn: titleBn, DurationMinutes: paper.DurationMinutes, NegativeMark: paper.NegativeMark,
+		PublishedAt: paper.PublishedAt, Track: paper.Track,
 		ID: paper.ID, SourceKey: paper.SourceKey, Exam: paper.Exam, Board: paper.Board, Year: paper.Year,
 		SubjectID: paper.SubjectID, PaperCode: paper.PaperCode, SourceURL: paper.SourceURL,
 		SourceHash: paper.SourceHash, RightsBasis: paper.RightsBasis, RightsReference: paper.RightsReference,
@@ -444,7 +534,7 @@ func canManageRightsStatus(r *web.Request, subjectID int64, current, next models
 }
 
 func canManageRights(r *web.Request, subjectID int64) *web.Response {
-	target, err := models.SubjectTarget(r, subjectID)
+	target, err := paperTarget(r, subjectID)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -464,7 +554,7 @@ func sameTime(value, current *time.Time) bool {
 }
 
 func canManageSubject(r *web.Request, subjectID int64) *web.Response {
-	target, err := models.SubjectTarget(r, subjectID)
+	target, err := paperTarget(r, subjectID)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -504,8 +594,216 @@ func valueInt(value *int) int {
 	return *value
 }
 
-func stringPointer(value string) *string {
+func textPointer(value string) *string {
+	if value = strings.TrimSpace(value); value == "" {
+		return nil
+	}
+
 	return &value
+}
+
+func itemOf(s models.QuestionSource) string {
+	if s.PaperItem == nil {
+		return ""
+	}
+
+	return *s.PaperItem
+}
+
+func subjectID(paper models.QuestionPaper) int64 {
+	if paper.SubjectID == nil {
+		return 0
+	}
+
+	return *paper.SubjectID
+}
+
+// noSubject matches no scope, so only staff who hold a permission everywhere pass a check on it.
+var noSubject = models.Target{Subjects: []string{""}}
+
+func paperTarget(r *web.Request, subjectID int64) (models.Target, error) {
+	if subjectID == 0 {
+		return noSubject, nil
+	}
+
+	return models.SubjectTarget(r, subjectID)
+}
+
+// freeKey is the key staff typed, or one made from the paper's details; "" when the typed key is taken.
+func freeKey(r *web.Request, form *PaperForm) (string, error) {
+	typed := strings.TrimSpace(form.SourceKey)
+	base := typed
+	if base == "" {
+		parts := []string{form.Exam, form.Board, form.Institution, form.Unit}
+		if !form.Whole {
+			subject, err := model.Find[models.Subject](r, form.SubjectID)
+			if err != nil {
+				return "", err
+			}
+			parts = append(parts, subject.Slug)
+		}
+		base = actions.Slugify(strings.Join(append(parts, form.PaperCode, strconv.Itoa(form.Year)), " "), 110)
+	}
+	for n := 1; ; n++ {
+		key := base
+		if n > 1 {
+			key = fmt.Sprintf("%s-%d", base, n)
+		}
+		taken, err := model.Query[models.QuestionPaper]().WhereEq("source_key", key).Exists(r)
+		if err != nil {
+			return "", err
+		}
+		if !taken {
+			return key, nil
+		}
+		if typed != "" {
+			return "", nil
+		}
+	}
+}
+
+// Publish opens a whole paper to students.
+func Publish(r *web.Request) *web.Response {
+	paper, invalid := publishable(r)
+	if invalid != nil {
+		return invalid
+	}
+	switch err := actions.PublishPaper(r, &paper); {
+	case errors.Is(err, actions.ErrPaperRights):
+		return web.Invalid("paper", "Authorize the paper's reuse rights first.")
+	case errors.Is(err, actions.ErrPaperEmpty):
+		return web.Invalid("paper", "Approve at least one of the paper's questions first.")
+	case err != nil:
+		return web.Fail(err)
+	}
+
+	return published(r, &paper, "question_paper.published", "Students can open this paper now.")
+}
+
+// Unpublish takes a whole paper back from students. Its questions stay in chapter practice.
+func Unpublish(r *web.Request) *web.Response {
+	paper, invalid := publishable(r)
+	if invalid != nil {
+		return invalid
+	}
+	if err := model.Update(r, &paper, db.Values{"published_at": nil}); err != nil {
+		return web.Fail(err)
+	}
+
+	return published(r, &paper, "question_paper.unpublished", "Students no longer see this paper.")
+}
+
+func publishable(r *web.Request) (models.QuestionPaper, *web.Response) {
+	paper, err := scopedPaper(r)
+	if err != nil {
+		return paper, web.Fail(err)
+	}
+
+	return paper, canManageRights(r, subjectID(paper))
+}
+
+func published(r *web.Request, paper *models.QuestionPaper, action, toast string) *web.Response {
+	if err := actions.Audit(r, action, "question_paper", paper.ID, map[string]any{"source_key": paper.SourceKey}); err != nil {
+		return web.Fail(err)
+	}
+	inertia.Flash(r, "toast", toast)
+
+	return web.Back()
+}
+
+// PlaceForm says where on the paper a question stands, such as "MCQ 12".
+type PlaceForm struct {
+	QuestionID int64  `json:"question_id"`
+	Item       string `json:"item"`
+}
+
+func (f *PlaceForm) Rules() validation.Rules {
+	return validation.For(f, rule.Field(&f.Item, rule.Required, rule.Max(40)))
+}
+
+// AddQuestion puts a question that is already in the bank on the paper.
+func AddQuestion(r *web.Request) *web.Response {
+	paper, err := scopedPaper(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	form, err := r.Validate[PlaceForm]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	question, err := model.Find[models.Question](r, form.QuestionID)
+	if db.IsNotFound(err) {
+		return web.Invalid("question_id", "There is no question with this number.")
+	}
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := actions.AddToPaper(r, question, paper, form.Item); err != nil {
+		return web.Invalid("item", "This question could not be added: "+err.Error()+".")
+	}
+
+	return placed(r, paper, "question_paper.question_added", question.ID, form.Item, "Question added to the paper.")
+}
+
+// MoveQuestion changes a question's place on the paper.
+func MoveQuestion(r *web.Request) *web.Response {
+	paper, source, invalid := placedSource(r)
+	if invalid != nil {
+		return invalid
+	}
+	form, err := r.Validate[PlaceForm]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	item := strings.TrimSpace(form.Item)
+	taken, err := model.Query[models.QuestionSource]().WhereEq("paper_id", paper.ID).WhereEq("paper_item", item).WhereNe("id", source.ID).Exists(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if taken {
+		return web.Invalid("item", item+" is already on this paper.")
+	}
+	if err := model.Update(r, &source, db.Values{"paper_item": item}); err != nil {
+		return web.Fail(err)
+	}
+
+	return placed(r, paper, "question_paper.question_moved", source.QuestionID, item, "Place saved.")
+}
+
+// RemoveQuestion takes a question off the paper. The question itself stays in the bank.
+func RemoveQuestion(r *web.Request) *web.Response {
+	paper, source, invalid := placedSource(r)
+	if invalid != nil {
+		return invalid
+	}
+	if err := model.Delete(r, &source); err != nil {
+		return web.Fail(err)
+	}
+
+	return placed(r, paper, "question_paper.question_removed", source.QuestionID, itemOf(source), "Question taken off the paper.")
+}
+
+func placedSource(r *web.Request) (models.QuestionPaper, models.QuestionSource, *web.Response) {
+	paper, err := scopedPaper(r)
+	if err != nil {
+		return paper, models.QuestionSource{}, web.Fail(err)
+	}
+	source, err := model.Query[models.QuestionSource]().WhereEq("paper_id", paper.ID).FromRoute(r, "source")
+	if err != nil {
+		return paper, source, web.Fail(err)
+	}
+
+	return paper, source, nil
+}
+
+func placed(r *web.Request, paper models.QuestionPaper, action string, questionID int64, item, toast string) *web.Response {
+	err := actions.Audit(r, action, "question_paper", paper.ID, map[string]any{"question_id": questionID, "item": item})
+	if err != nil {
+		return web.Fail(err)
+	}
+	inertia.Flash(r, "toast", toast)
+
+	return web.Back()
 }
 
 func intPointer(value int) *int {

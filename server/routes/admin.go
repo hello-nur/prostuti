@@ -167,6 +167,11 @@ func Admin(route *routing.Router) {
 		Edit:   adminquestionpapers.Edit,
 		Update: adminquestionpapers.Update,
 	})
+	papers.Post("/question-papers/{question_paper}/publication", adminquestionpapers.Publish).Name("question-papers.publication.store")
+	papers.Delete("/question-papers/{question_paper}/publication", adminquestionpapers.Unpublish).Name("question-papers.publication.destroy")
+	papers.Post("/question-papers/{question_paper}/questions", adminquestionpapers.AddQuestion).Name("question-papers.questions.store")
+	papers.Put("/question-papers/{question_paper}/questions/{source}", adminquestionpapers.MoveQuestion).Name("question-papers.questions.update")
+	papers.Delete("/question-papers/{question_paper}/questions/{source}", adminquestionpapers.RemoveQuestion).Name("question-papers.questions.destroy")
 
 	syllabus := route.Middleware(gate.Can(permissions.SyllabusEdit))
 	syllabus.Get("/syllabus", adminchapters.Index).Name("syllabus")

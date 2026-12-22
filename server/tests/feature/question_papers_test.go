@@ -106,7 +106,7 @@ func TestStaffWithoutPublishPermissionCannotAuthorizePaperRights(t *testing.T) {
 	chapter := chapterOf(t, client, "ssc_phy", 1)
 	paper := models.QuestionPaper{
 		SourceKey: "rights-review-test", Exam: "SSC", Board: str("Dhaka"), Year: intRef(2023),
-		SubjectID: chapter.SubjectID, SourceURL: "https://example.test/paper.pdf",
+		SubjectID: &chapter.SubjectID, SourceURL: "https://example.test/paper.pdf",
 		SourceHash: strings.Repeat("b", 64), RightsBasis: models.WrittenPermission,
 		RightsReference: "permission evidence", RightsStatus: models.PaperRightsPending,
 	}
