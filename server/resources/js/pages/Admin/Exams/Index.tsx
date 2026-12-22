@@ -1,77 +1,174 @@
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
+import { useState } from 'react';
 import Pager from '@/components/Pager';
+import ExamStatus from '@/components/ExamStatus';
 import AdminLayout from '@/layouts/AdminLayout';
-import { dhakaTime, type Exam, type Paginated } from '@/types';
+import { dhakaTime, type Exam, type Paginated, type Track } from '@/types';
 
 interface Listed extends Exam {
     sittings: number;
 }
 
-function stage(e: Listed, now: string) {
-    if (e.status === 'draft') return { text: 'Draft', tone: 'bg-line text-mute' };
-    if (e.kind === 'mock') return { text: 'Open', tone: 'bg-ok-soft text-ok' };
-    if (e.starts_at && Date.parse(now) < Date.parse(e.starts_at))
-        return { text: 'Scheduled', tone: 'bg-warn-soft text-warn' };
-    if (e.ends_at && Date.parse(now) >= Date.parse(e.ends_at)) return { text: 'Ended', tone: 'bg-line text-mute' };
-    return { text: 'Live now', tone: 'bg-bad-soft text-bad' };
+interface Filters {
+    search: string;
+    status: string;
+    kind: string;
+    track_id: number;
 }
 
-export default function Index({ exams, now }: { exams: Paginated<Listed>; now: string }) {
+export default function Index({
+    exams,
+    now,
+    filters,
+    tracks,
+}: {
+    exams: Paginated<Listed>;
+    now: string;
+    filters: Filters;
+    tracks: Track[];
+}) {
+    const [search, setSearch] = useState(filters.search ?? '');
+    const apply = (changes: Partial<Filters>) => {
+        const next = { ...filters, ...changes };
+        const query = Object.fromEntries(Object.entries(next).filter(([, value]) => value !== '' && value !== 0));
+        router.get('/admin/exams', query, { preserveState: true, replace: true });
+    };
+
     return (
         <AdminLayout title="Exams">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 className="text-2xl font-bold">Exams</h1>
-                    <p className="mt-1 text-sm text-mute">Live exams at a fixed time, and model tests open any time.</p>
+                    <p className="mt-1 text-sm text-mute">
+                        Search and filter exams by schedule, type, or student group.
+                    </p>
                 </div>
                 <Link href="/admin/exams/create" className="btn-pri">
                     New exam
                 </Link>
             </div>
 
-            {exams.data.length === 0 ? (
-                <p className="card mt-6 p-6 text-center text-mute">No exams yet. Build the first one.</p>
-            ) : (
-                <div className="card mt-6 overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                        <thead className="text-mute">
+            <form
+                className="card mt-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[minmax(14rem,2fr)_repeat(3,minmax(10rem,1fr))_auto]"
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    apply({ search });
+                }}
+            >
+                <input
+                    className="field"
+                    type="search"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder="Search title, instructions, or group"
+                    aria-label="Search exams"
+                />
+                <select
+                    className="field"
+                    value={filters.status}
+                    onChange={(event) => apply({ status: event.target.value })}
+                    aria-label="Filter by status"
+                >
+                    <option value="">All statuses</option>
+                    <option value="draft">Draft</option>
+                    <option value="open">Open</option>
+                    <option value="waiting">Waiting</option>
+                    <option value="running">Running</option>
+                    <option value="completed">Completed</option>
+                </select>
+                <select
+                    className="field"
+                    value={filters.kind}
+                    onChange={(event) => apply({ kind: event.target.value })}
+                    aria-label="Filter by type"
+                >
+                    <option value="">All types</option>
+                    <option value="live">Live exam</option>
+                    <option value="mock">Model test</option>
+                </select>
+                <select
+                    className="field"
+                    value={filters.track_id || ''}
+                    onChange={(event) => apply({ track_id: Number(event.target.value) })}
+                    aria-label="Filter by student group"
+                >
+                    <option value="">All groups</option>
+                    {tracks.map((track) => (
+                        <option key={track.id} value={track.id}>
+                            {track.level?.name_en} · {track.name_en}
+                        </option>
+                    ))}
+                </select>
+                <button className="btn-soft">Search</button>
+            </form>
+
+            <div className="card mt-4 overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                    <thead className="text-mute">
+                        <tr>
+                            <th className="p-3">Exam</th>
+                            <th className="p-3">Schedule</th>
+                            <th className="p-3">Status</th>
+                            <th className="p-3 text-right">Sat</th>
+                            <th className="p-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                        {exams.data.length === 0 && (
                             <tr>
-                                <th className="p-3">Exam</th>
-                                <th className="p-3">When</th>
-                                <th className="p-3 text-right">Questions</th>
-                                <th className="p-3 text-right">Sat</th>
+                                <td colSpan={5} className="p-6 text-center text-mute">
+                                    No exams match these filters.
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody className="divide-y divide-line">
-                            {exams.data.map((e) => {
-                                const s = stage(e, now);
-                                return (
-                                    <tr key={e.id}>
-                                        <td className="p-3">
+                        )}
+                        {exams.data.map((exam) => (
+                            <tr key={exam.id}>
+                                <td className="p-3">
+                                    <p className="font-medium">{exam.title}</p>
+                                    <span className="mt-1 block text-xs text-mute">
+                                        {exam.kind === 'live' ? 'Live exam' : 'Model test'} ·{' '}
+                                        {exam.track?.name_en ?? 'Every student'} · {exam.duration_minutes} min ·{' '}
+                                        {exam.questions_count ?? 0} questions
+                                    </span>
+                                </td>
+                                <td className="p-3 text-xs text-mute">
+                                    {exam.starts_at
+                                        ? `${dhakaTime(exam.starts_at)}${exam.ends_at ? ` – ${dhakaTime(exam.ends_at)}` : ''}`
+                                        : 'Any time'}
+                                </td>
+                                <td className="p-3">
+                                    <ExamStatus exam={exam} now={now} />
+                                </td>
+                                <td className="p-3 text-right tabular-nums">{exam.sittings}</td>
+                                <td className="p-3 text-right">
+                                    <details className="relative inline-block text-left">
+                                        <summary
+                                            className="btn-soft inline-flex size-9 cursor-pointer list-none items-center justify-center px-0"
+                                            aria-label={`Actions for ${exam.title}`}
+                                        >
+                                            ⋮
+                                        </summary>
+                                        <div className="absolute right-0 z-10 mt-1 min-w-32 rounded-xl border border-line bg-card p-1 text-ink shadow-lg">
                                             <Link
-                                                href={`/admin/exams/${e.id}/edit`}
-                                                className="font-medium hover:text-pri"
+                                                href={`/admin/exams/${exam.id}`}
+                                                className="block rounded-lg px-3 py-2 text-left text-sm hover:bg-pri-soft"
                                             >
-                                                {e.title}
+                                                Details
                                             </Link>
-                                            <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-mute">
-                                                <span className={`chip ${s.tone}`}>{s.text}</span>
-                                                {e.kind === 'live' ? 'Live' : 'Model test'} ·{' '}
-                                                {e.track?.name_en ?? 'Every student'} · {e.duration_minutes} min
-                                            </span>
-                                        </td>
-                                        <td className="p-3 text-xs text-mute">
-                                            {e.starts_at ? dhakaTime(e.starts_at) : 'Any time'}
-                                        </td>
-                                        <td className="p-3 text-right tabular-nums">{e.questions_count ?? 0}</td>
-                                        <td className="p-3 text-right tabular-nums">{e.sittings}</td>
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
-                </div>
-            )}
+                                            <Link
+                                                href={`/admin/exams/${exam.id}/edit`}
+                                                className="block rounded-lg px-3 py-2 text-left text-sm hover:bg-pri-soft"
+                                            >
+                                                Edit
+                                            </Link>
+                                        </div>
+                                    </details>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
             <Pager page={exams} />
         </AdminLayout>
     );

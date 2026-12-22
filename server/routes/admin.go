@@ -166,6 +166,7 @@ func Admin(route *routing.Router) {
 	exams := route.Middleware(gate.Can(permissions.ExamsManage))
 	exams.Resource("exams", routing.Resource{
 		Index:   adminexams.Index,
+		Show:    adminexams.Show,
 		Create:  adminexams.Create,
 		Store:   adminexams.Store,
 		Edit:    adminexams.Edit,

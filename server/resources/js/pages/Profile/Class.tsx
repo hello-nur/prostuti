@@ -55,6 +55,13 @@ export default function Class({
     studyRules: StudyRules;
 }) {
     const user = usePage<SharedProps>().props.auth.user!;
+    const levelOf = (slug: string) => levels.find((l) => l.tracks?.some((t) => t.slug === slug));
+    const classNumbersForTrack = (slug: string) => {
+        const level = levelOf(slug)?.slug;
+        if (level === 'ssc') return [9, 10];
+        if (level === 'hsc') return [11, 12];
+        return [];
+    };
     const form = useForm({
         track: user.track,
         class_no: profile.class_no ? String(profile.class_no) : '',
@@ -62,13 +69,14 @@ export default function Class({
     });
     form.transform((data) => ({ ...data, class_no: data.class_no ? Number(data.class_no) : null }));
 
-    const levelOf = (slug: string) => levels.find((l) => l.tracks?.some((t) => t.slug === slug));
     const isOpen = (l: Level) => l.tracks?.some((t) => openTracks.includes(t.slug)) ?? false;
     const [tab, setTab] = useState(() => (levelOf(user.track) ?? levels.find(isOpen) ?? levels[0])?.slug);
     const shown = levels.find((l) => l.slug === tab);
     const trackOf = (slug: string) => levels.flatMap((l) => l.tracks ?? []).find((t) => t.slug === slug);
     const trackName = (slug: string) => trackOf(slug)?.name_en ?? slug;
     const chosenLevel = levelOf(form.data.track);
+    const classOptions = classNumbersForTrack(form.data.track);
+    const showClassField = classOptions.length > 0;
     const first = !user.track;
     const pending = studyChange?.status === 'pending';
     const savedClass = profile.class_no ? String(profile.class_no) : '';
@@ -83,9 +91,11 @@ export default function Class({
     const activeSlug = needsAdmin ? user.track : form.data.track;
     const activeLevel = levelOf(activeSlug);
     const active = trackOf(activeSlug);
-    const activeClass = needsAdmin ? savedClass : form.data.class_no;
+    const activeClassValue = needsAdmin ? savedClass : form.data.class_no;
+    const activeClass = classNumbersForTrack(activeSlug).includes(Number(activeClassValue)) ? activeClassValue : '';
+    const requestedClass = classOptions.includes(Number(form.data.class_no)) ? form.data.class_no : '';
     const requested = needsAdmin
-        ? `${trackName(form.data.track)}${form.data.class_no ? ` · Class ${form.data.class_no}` : ''}`
+        ? `${trackName(form.data.track)}${requestedClass ? ` · Class ${requestedClass}` : ''}`
         : '';
 
     return (
@@ -240,7 +250,17 @@ export default function Class({
                                             open={openTracks.includes(t.slug)}
                                             checked={form.data.track === t.slug}
                                             disabled={pending}
-                                            onPick={() => form.setData('track', t.slug)}
+                                            onPick={() =>
+                                                form.setData({
+                                                    ...form.data,
+                                                    track: t.slug,
+                                                    class_no: classNumbersForTrack(t.slug).includes(
+                                                        Number(form.data.class_no),
+                                                    )
+                                                        ? form.data.class_no
+                                                        : '',
+                                                })
+                                            }
                                         />
                                     ))}
                                 </div>
@@ -248,22 +268,24 @@ export default function Class({
                             </div>
 
                             <div className="grid gap-x-4 gap-y-5 border-t border-line p-5 sm:grid-cols-2 sm:p-6">
-                                <Field id="class_no" label="Class" optional error={form.errors.class_no}>
-                                    <select
-                                        id="class_no"
-                                        className="field"
-                                        disabled={pending}
-                                        value={form.data.class_no}
-                                        onChange={(e) => form.setData('class_no', e.target.value)}
-                                    >
-                                        <option value="">Choose…</option>
-                                        {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
-                                            <option key={n} value={n}>
-                                                Class {n}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </Field>
+                                {showClassField && (
+                                    <Field id="class_no" label="Class" optional error={form.errors.class_no}>
+                                        <select
+                                            id="class_no"
+                                            className="field"
+                                            disabled={pending}
+                                            value={form.data.class_no}
+                                            onChange={(e) => form.setData('class_no', e.target.value)}
+                                        >
+                                            <option value="">Choose…</option>
+                                            {classOptions.map((n) => (
+                                                <option key={n} value={n}>
+                                                    Class {n}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </Field>
+                                )}
                                 {needsAdmin && !pending && (
                                     <Field
                                         id="reason"
@@ -289,7 +311,7 @@ export default function Class({
                             <ChangeNotice
                                 to={
                                     requested ||
-                                    `${trackName(form.data.track)}${form.data.class_no ? ` · Class ${form.data.class_no}` : ''}`
+                                    `${trackName(form.data.track)}${requestedClass ? ` · Class ${requestedClass}` : ''}`
                                 }
                                 rules={studyRules}
                                 understood={understood}

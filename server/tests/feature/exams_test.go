@@ -81,6 +81,64 @@ func TestExamManagersBuildAndPublishAnExam(t *testing.T) {
 	client.AssertDatabaseHas("notices", db.Values{"title": "SSC Physics weekly", "level": "ssc"})
 }
 
+func TestExamManagersFilterExamsByStageAndViewDetails(t *testing.T) {
+	client := tests.New(t)
+	manager := client.Create(factories.Staff(models.ExamManager))
+	teacher := client.Create(factories.Staff(models.Teacher))
+	track := trackOf(t, client, "ssc-science")
+	now := time.Date(2026, 12, 22, 4, 0, 0, 0, time.UTC)
+	client.TravelTo(now)
+
+	createExam := func(title, description string, kind models.ExamKind, status models.ExamStatus, starts, ends *time.Time) models.Exam {
+		t.Helper()
+		exam := models.Exam{
+			Title: title, Description: &description, Kind: kind, TrackID: &track.ID,
+			DurationMinutes: 30, Status: status, StartsAt: starts, EndsAt: ends,
+		}
+		if err := model.Create(client.Context(), &exam); err != nil {
+			t.Fatal(err)
+		}
+		return exam
+	}
+
+	waitingStart, waitingEnd := now.Add(time.Hour), now.Add(2*time.Hour)
+	runningStart, runningEnd := now.Add(-time.Hour), now.Add(time.Hour)
+	completedStart, completedEnd := now.Add(-2*time.Hour), now.Add(-time.Hour)
+	waiting := createExam("SSC science weekly", "", models.LiveExam, models.ExamPublished, &waitingStart, &waitingEnd)
+	running := createExam("SSC physics practice", "Mechanics review", models.LiveExam, models.ExamPublished, &runningStart, &runningEnd)
+	completed := createExam("SSC chemistry review", "", models.LiveExam, models.ExamPublished, &completedStart, &completedEnd)
+	open := createExam("SSC model test", "", models.MockExam, models.ExamPublished, nil, nil)
+	createExam("Draft exam", "", models.LiveExam, models.ExamDraft, &waitingStart, &waitingEnd)
+
+	as := client.ActingAs(&manager)
+	as.Get("/admin/exams?status=waiting").
+		AssertOK().
+		AssertInertia("Admin/Exams/Index").
+		AssertProp("filters.status", "waiting").
+		AssertProp("exams.total", 1).
+		AssertProp("exams.data.0.id", waiting.ID)
+	as.Get("/admin/exams?status=running&search=Mechanics&kind=live&track_id="+id(track.ID)).
+		AssertOK().
+		AssertProp("filters.search", "Mechanics").
+		AssertProp("exams.total", 1).
+		AssertProp("exams.data.0.id", running.ID)
+	as.Get("/admin/exams?status=completed").
+		AssertOK().
+		AssertProp("exams.data.0.id", completed.ID)
+	as.Get("/admin/exams?status=open").
+		AssertOK().
+		AssertProp("exams.data.0.id", open.ID)
+
+	path := fmt.Sprintf("/admin/exams/%d", running.ID)
+	as.Get(path).
+		AssertOK().
+		AssertInertia("Admin/Exams/Show").
+		AssertProp("exam.title", running.Title).
+		AssertProp("exam.questions_count", 0).
+		AssertProp("sittings", 0)
+	client.ActingAs(&teacher).Get(path).AssertForbidden()
+}
+
 func TestStudentsSitALiveExamAndSeeRanksAfterItEnds(t *testing.T) {
 	client := tests.New(t)
 	start := time.Date(2026, 12, 20, 4, 0, 0, 0, time.UTC)
@@ -97,7 +155,15 @@ func TestStudentsSitALiveExamAndSeeRanksAfterItEnds(t *testing.T) {
 	client.ActingAs(&first).Get("/exams").AssertOK().AssertInertia("Exams/Index").AssertProp("exams.0.state", "upcoming")
 	client.ActingAs(&first).Get("/dashboard").AssertOK().AssertProp("live.id", exam.ID)
 	client.ActingAs(&hsc).Get("/dashboard").AssertOK().AssertProp("live", nil)
-	client.ActingAs(&hsc).Get(path).AssertNotFound()
+	client.ActingAs(&hsc).Get("/exams").AssertOK().
+		AssertProp("exams.0.id", exam.ID).
+		AssertProp("exams.0.eligible", false).
+		AssertProp("exams.0.track.level.name_en", "SSC")
+	client.ActingAs(&hsc).Get(path).AssertOK().
+		AssertProp("eligible", false).
+		AssertProp("exam.track.level.name_en", "SSC")
+	client.ActingAs(&hsc).Post(path+"/sitting", nil).AssertNotFound()
+	client.AssertDatabaseCount("attempts", 0)
 
 	client.ActingAs(&first).From(path).Post(path+"/sitting", nil).AssertRedirect(path)
 	client.AssertDatabaseCount("attempts", 0)
@@ -134,6 +200,7 @@ func TestStudentsSitALiveExamAndSeeRanksAfterItEnds(t *testing.T) {
 	client.ActingAs(&first).Get(path).AssertOK().AssertProp("state", "ended").
 		AssertProp("ranks.0.user_id", first.ID).AssertProp("ranks.0.rank", 1).
 		AssertProp("ranks.1.user_id", second.ID).AssertProp("mine.correct", 5)
+	client.ActingAs(&hsc).Get(path).AssertOK().AssertProp("eligible", false).AssertProp("ranks", nil)
 	client.ActingAs(&first).Get(fmt.Sprintf("/tests/%d", sitting.ID)).AssertOK().
 		AssertProp("exam.results_open", true).AssertProp("attempt.score", 5)
 	client.ActingAs(&first).Get(path + "?district=Sylhet").AssertOK().AssertInertiaMatches(func(props *webtest.JSON) {

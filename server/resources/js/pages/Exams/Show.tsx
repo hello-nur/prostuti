@@ -19,6 +19,7 @@ export default function Show({
     sat,
     merit_open,
     other_device,
+    eligible,
 }: {
     exam: Exam;
     state: ExamState;
@@ -31,10 +32,13 @@ export default function Show({
     sat: number;
     merit_open: boolean;
     other_device: boolean;
+    eligible: boolean;
 }) {
     const chip = stateChip[state];
     const open = state === 'live' || state === 'open';
     const start = () => router.post(`/exams/${exam.id}/sitting`);
+    const targetGroup =
+        [exam.track?.level?.name_en, exam.track?.name_en].filter(Boolean).join(' · ') || 'another study group';
 
     return (
         <AppLayout title={exam.title}>
@@ -45,7 +49,7 @@ export default function Show({
             <section className="card mt-3 p-5">
                 <div className="flex flex-wrap items-center gap-2">
                     <span className={`chip ${chip.tone}`}>{chip.text}</span>
-                    {exam.track && <span className="text-xs text-mute">{exam.track.name_en}</span>}
+                    {exam.track && <span className="text-xs text-mute">{targetGroup}</span>}
                 </div>
                 <h1 className="mt-2 text-2xl font-bold">{exam.title}</h1>
                 {exam.description && <p className="mt-2 whitespace-pre-line text-sm">{exam.description}</p>}
@@ -66,7 +70,14 @@ export default function Show({
                 )}
                 {state === 'upcoming' && exam.starts_at && <Countdown to={exam.starts_at} now={now} />}
 
-                {exam.kind === 'live' && open && !sitting && exam.entry_minutes && exam.starts_at ? (
+                {!eligible && (
+                    <p className="mt-3 rounded-xl bg-warn-soft p-3 text-sm text-warn">
+                        This exam is for {targetGroup}. You can view its details, but only students in that group can
+                        start it or see its results.
+                    </p>
+                )}
+
+                {eligible && exam.kind === 'live' && open && !sitting && exam.entry_minutes && exam.starts_at ? (
                     <p className="mt-2 text-sm text-warn">
                         Begin within {exam.entry_minutes} minutes of opening, by{' '}
                         {dhakaTime(new Date(Date.parse(exam.starts_at) + exam.entry_minutes * 60_000).toISOString())}. ·
@@ -92,12 +103,12 @@ export default function Show({
                         <Link href={`/tests/${sitting.id}`} className="btn-pri">
                             {sitting.submitted_at ? 'Review your answers' : 'Continue your sitting'}
                         </Link>
-                    ) : open ? (
+                    ) : open && eligible ? (
                         <button className="btn-pri" onClick={start}>
                             Start the exam
                         </button>
                     ) : null}
-                    {!sitting && open && exam.kind === 'live' && (
+                    {!sitting && open && eligible && exam.kind === 'live' && (
                         <p className="text-xs text-mute">
                             You get one sitting. The clock does not stop, and it ends when the exam closes.
                         </p>
@@ -143,7 +154,9 @@ export default function Show({
                     <RankTable ranks={ranks} mine={mine} showTime />
                 ) : (
                     <p className="card p-5 text-sm text-mute">
-                        {state === 'ended' && !merit_open ? (
+                        {!eligible ? (
+                            <>Results are only available to students preparing for {targetGroup}.</>
+                        ) : state === 'ended' && !merit_open ? (
                             <>
                                 Answers are open. Ranks appear when the merit list is published. · মেধাতালিকা প্রকাশের পর
                                 র‍্যাঙ্ক দেখা যাবে।
