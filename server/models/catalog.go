@@ -57,8 +57,11 @@ type Subject struct {
 	// OneVersion marks a subject that the Bangla and the English version share as it is, such as English.
 	OneVersion bool `json:"one_version" db:",default"`
 	// BookBn and BookEn are the web addresses of the official textbook in each version.
-	BookBn    *string   `json:"book_bn"`
-	BookEn    *string   `json:"book_en"`
+	BookBn *string `json:"book_bn"`
+	BookEn *string `json:"book_en"`
+	// BookBnMB and BookEnMB are the files' sizes in megabytes, empty when not known.
+	BookBnMB  *int      `json:"book_bn_mb" db:"book_bn_mb"`
+	BookEnMB  *int      `json:"book_en_mb" db:"book_en_mb"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 

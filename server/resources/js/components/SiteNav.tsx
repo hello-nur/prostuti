@@ -48,6 +48,13 @@ const groups: Group[] = [
                 tone: 'green',
             },
             {
+                href: '/books',
+                label: t('Books'),
+                hint: t('NCTB textbooks of your class'),
+                icon: 'book',
+                tone: 'amber',
+            },
+            {
                 href: '/bank',
                 label: t('Board questions'),
                 hint: t('Past SSC, HSC and admission MCQs'),

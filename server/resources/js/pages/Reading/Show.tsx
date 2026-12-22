@@ -5,7 +5,7 @@ import ConceptCard from '@/components/ConceptCard';
 import Icon from '@/components/Icon';
 import VersionSwitch, { useVersion } from '@/components/VersionSwitch';
 import AppLayout from '@/layouts/AppLayout';
-import { bookPages, drivePreview } from '@/lib/bookText';
+import { bookPages } from '@/lib/bookText';
 import { say, t } from '@/lib/lang';
 import type { Chapter, Subject, SubjectCard } from '@/types';
 
@@ -54,7 +54,6 @@ function useSpread(): boolean {
 export default function Show({
     chapter,
     text,
-    book,
     cards,
     questions,
     before,
@@ -63,8 +62,6 @@ export default function Show({
     chapter: Chapter & { subject: Subject };
     /** The chapter's text, in the student's version when it is ready; null while it is being written. */
     text: { version: 'bn' | 'en'; body: string } | null;
-    /** The official textbook's web address, or "". */
-    book: string;
     cards: SubjectCard[];
     questions: number;
     before: Neighbour | null;
@@ -72,7 +69,6 @@ export default function Show({
 }) {
     const version = useVersion();
     const subject = chapter.subject;
-    const [tab, setTab] = useState<'chapter' | 'book'>(text ? 'chapter' : 'book');
     const title = `${chapter.number}. ${chapter.name}`;
     const [busy, setBusy] = useState(false);
     const start = (data: Record<string, string | number | number[]>) =>
@@ -93,26 +89,7 @@ export default function Show({
                 {!subject.one_version && <VersionSwitch />}
             </div>
 
-            {text && book && (
-                <div className="mt-4 flex gap-1 rounded-xl bg-line/60 p-1 sm:max-w-md" role="tablist">
-                    {(['chapter', 'book'] as const).map((k) => (
-                        <button
-                            key={k}
-                            type="button"
-                            role="tab"
-                            aria-selected={tab === k}
-                            onClick={() => setTab(k)}
-                            className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-pri/40 ${
-                                tab === k ? 'bg-card text-pri shadow-sm' : 'text-mute hover:text-ink'
-                            }`}
-                        >
-                            {k === 'chapter' ? t('Read the chapter') : t('NCTB textbook')}
-                        </button>
-                    ))}
-                </div>
-            )}
-
-            {text && tab === 'chapter' ? (
+            {text ? (
                 <>
                     {text.version !== version && !subject.one_version && (
                         <p className="mt-4 rounded-lg bg-warn-soft px-4 py-2 text-sm text-warn">
@@ -124,7 +101,12 @@ export default function Show({
                     <Reader key={`${chapter.id}-${text.version}`} chapter={chapter} text={text} />
                 </>
             ) : (
-                <Textbook title={title} book={book} written={text !== null} />
+                <section className="card mt-4 p-8 text-center">
+                    <h1 className="text-2xl font-bold">{title}</h1>
+                    <p className="mt-2 text-mute">
+                        {t('This chapter is being written. You can practise its questions now.')}
+                    </p>
+                </section>
             )}
 
             <section className="mt-8 grid gap-3 sm:grid-cols-3" aria-label={t('After reading')}>
@@ -160,8 +142,8 @@ export default function Show({
             )}
 
             <nav className="mt-8 grid grid-cols-2 gap-3" aria-label={t('Other chapters')}>
-                {before ? <ChapterLink to={before} label={t('Previous chapter')} /> : <span />}
-                {after && <ChapterLink to={after} label={t('Next chapter')} end />}
+                {before?.has_reading ? <ChapterLink to={before} label={t('Previous chapter')} /> : <span />}
+                {after?.has_reading && <ChapterLink to={after} label={t('Next chapter')} end />}
             </nav>
         </AppLayout>
     );
@@ -350,51 +332,5 @@ function ContentsRow({ name, page, on, onClick }: { name: string; page: string; 
             <span>{name}</span>
             <span className="text-mute">{page}</span>
         </button>
-    );
-}
-
-/** NCTB's own book, shown from its official address. Prostuti keeps no copy of it. */
-function Textbook({ title, book, written }: { title: string; book: string; written: boolean }) {
-    const preview = drivePreview(book);
-
-    return (
-        <section className="card mt-4 p-5">
-            <h1 className="text-2xl font-bold">{title}</h1>
-            {!written && (
-                <p className="mt-1 text-mute">
-                    {book
-                        ? t(
-                              'Our own pages for this chapter are being written. Until then, read it in the NCTB textbook.',
-                          )
-                        : t('Notes for this chapter are coming soon.')}
-                </p>
-            )}
-            {book && (
-                <>
-                    <div className="mt-3 flex flex-wrap items-center gap-3">
-                        <a href={book} target="_blank" rel="noreferrer" className="btn-soft">
-                            {t('Open in a new tab')} ↗
-                        </a>
-                        <p className="text-sm text-mute">
-                            {t('This is the whole book. Scroll to the chapter you want.')}
-                        </p>
-                    </div>
-                    {preview && (
-                        <iframe
-                            src={preview}
-                            title={t('NCTB textbook')}
-                            className="mt-4 h-[75dvh] w-full rounded-lg border border-line bg-paper"
-                            allow="fullscreen"
-                            allowFullScreen
-                        />
-                    )}
-                    <p className="mt-2 text-xs text-mute">
-                        {t(
-                            'Published by the National Curriculum and Textbook Board (NCTB), from its official address.',
-                        )}
-                    </p>
-                </>
-            )}
-        </section>
     );
 }

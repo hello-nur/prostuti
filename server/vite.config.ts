@@ -1,3 +1,4 @@
+import { cpSync } from 'node:fs';
 import inertia from '@inertiajs/vite';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
@@ -24,6 +25,11 @@ export default defineConfig({
         inertia(),
         react(),
         tailwindcss(),
+        // The decoders pdf.js loads when a scanned textbook needs them.
+        {
+            name: 'pdf-decoders',
+            closeBundle: () => cpSync('node_modules/pdfjs-dist/wasm', 'public/build/pdf-wasm', { recursive: true }),
+        },
     ]),
     server: {
         host: 'localhost',

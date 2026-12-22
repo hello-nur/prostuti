@@ -34,8 +34,9 @@ export default function Index({ subjects, chapters }: { subjects: Subject[]; cha
         <AdminLayout title="Reading">
             <h1 className="text-2xl font-bold">Reading · পড়ার অধ্যায়</h1>
             <p className="mt-1 text-sm text-mute">
-                The chapters students open with the Read button. A chapter without a text opens the subject&apos;s
-                official textbook instead. Set a textbook&apos;s address in Syllabus.
+                The chapters students open with the Read button. A chapter without a text has no Read button. Full
+                textbooks are apart, in the Books menu: set their addresses in Syllabus and show or hide the menu in
+                Student portal.
             </p>
             <p className="mt-3 text-sm">
                 Written: <b>{ready(chapters, 'bn')}</b> in Bangla and <b>{ready(chapters, 'en')}</b> in English, of{' '}

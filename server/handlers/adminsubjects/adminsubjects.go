@@ -111,11 +111,20 @@ func Update(r *web.Request) *web.Response {
 		form.OneVersion = &subject.OneVersion
 	}
 
-	before := map[string]any{"name_en": subject.NameEn, "name_bn": subject.NameBn, "curriculum": subject.Curriculum, "one_version": subject.OneVersion, "book_bn": subject.BookBn, "book_en": subject.BookEn}
-	err = model.Update(r, &subject, db.Values{
+	changes := db.Values{
 		"name_en": form.NameEn, "name_bn": form.NameBn, "icon": form.Icon, "sort": form.Sort, "curriculum": form.Curriculum,
 		"one_version": *form.OneVersion, "book_bn": form.BookBn, "book_en": form.BookEn,
-	})
+	}
+	// A new address is another file, so the old file's size no longer holds.
+	if form.BookBn.Present && value(form.BookBn.Value) != value(subject.BookBn) {
+		changes["book_bn_mb"] = nil
+	}
+	if form.BookEn.Present && value(form.BookEn.Value) != value(subject.BookEn) {
+		changes["book_en_mb"] = nil
+	}
+
+	before := map[string]any{"name_en": subject.NameEn, "name_bn": subject.NameBn, "curriculum": subject.Curriculum, "one_version": subject.OneVersion, "book_bn": subject.BookBn, "book_en": subject.BookEn}
+	err = model.Update(r, &subject, changes)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -126,4 +135,12 @@ func Update(r *web.Request) *web.Response {
 	inertia.Flash(r, "toast", "Subject saved.")
 
 	return web.Back()
+}
+
+func value(s *string) string {
+	if s == nil {
+		return ""
+	}
+
+	return *s
 }

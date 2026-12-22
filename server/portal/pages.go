@@ -46,6 +46,14 @@ const (
 // Help are always there.
 var Pages = []Page{
 	{
+		Path: "/books", En: "Books", Bn: "পাঠ্যবই", Who: everyone, Rule: "A subject of the group has a textbook",
+		filled: func(ctx context.Context, track string) (bool, error) {
+			_, subjects, err := catalog.TrackSubjects(ctx, track)
+
+			return slices.ContainsFunc(subjects, func(s models.Subject) bool { return len(s.Books(models.BanglaVersion)) > 0 }), err
+		},
+	},
+	{
 		Path: "/bank", En: "Board questions", Bn: "বোর্ড প্রশ্ন", Who: board,
 		Rule: "The group has a published past question from an approved paper",
 		filled: func(ctx context.Context, track string) (bool, error) {

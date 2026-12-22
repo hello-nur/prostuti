@@ -43,15 +43,12 @@ export default function Show({
     cards = [],
     mastery = {},
     levels = [],
-    book = '',
 }: {
     subject: Subject;
     chapters: Chapter[];
     cards?: SubjectCard[];
     mastery?: Record<number, ChapterMastery>;
     levels?: [string, string][];
-    /** The official textbook's web address, or "". */
-    book?: string;
 }) {
     const name = say(subject.name_en, subject.name_bn);
     const [reading, setReading] = useState<number | null>(null);
@@ -207,7 +204,6 @@ export default function Show({
                             const empty = (c.questions_count ?? 0) === 0;
                             const own = cards.filter((k) => k.chapter_id === c.id);
                             const readable = own.length > 0 || !!c.sheet_updated_at;
-                            const inBook = c.has_reading || (!readable && !!book);
                             const level = levelOf(c);
                             const score = Math.round(mastery[c.id]?.score ?? 0);
 
@@ -263,24 +259,25 @@ export default function Show({
                                         </div>
                                     )}
                                     {!several && (
-                                        <div className="mt-3 grid grid-cols-3 gap-2">
-                                            {inBook ? (
+                                        <div
+                                            className={`mt-3 grid gap-2 ${c.has_reading || readable ? 'grid-cols-3' : 'grid-cols-2'}`}
+                                        >
+                                            {c.has_reading ? (
                                                 <Link href={`/read/${c.id}`} className={action}>
                                                     <Icon name="book" className="size-5" />
                                                     <span>{t('Read')}</span>
                                                 </Link>
-                                            ) : (
+                                            ) : readable ? (
                                                 <button
                                                     type="button"
                                                     className={action}
-                                                    disabled={!readable}
                                                     aria-expanded={reading === c.id}
                                                     onClick={() => setReading(reading === c.id ? null : c.id)}
                                                 >
                                                     <Icon name="book" className="size-5" />
                                                     <span>{t('Read')}</span>
                                                 </button>
-                                            )}
+                                            ) : null}
                                             <button
                                                 type="button"
                                                 className={action}
@@ -300,11 +297,6 @@ export default function Show({
                                                 <span>{t('Test')}</span>
                                             </button>
                                         </div>
-                                    )}
-                                    {!several && !readable && !inBook && !empty && (
-                                        <p className="mt-2 text-[13px] text-mute">
-                                            {t('Notes for this chapter are coming soon.')}
-                                        </p>
                                     )}
                                     {!several && reading === c.id && (
                                         <div className="mt-4 space-y-3 border-t border-line pt-4">

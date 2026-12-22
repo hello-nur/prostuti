@@ -1403,8 +1403,6 @@ export const bn = {
     'Questions, chapters and tests come in this version, like your textbooks.':
         'প্রশ্ন, অধ্যায় ও পরীক্ষা তোমার পাঠ্যবইয়ের মতো এই ভার্সনে আসবে।',
     'Questions in': 'প্রশ্নের ভার্সন',
-    'Read the chapter': 'অধ্যায় পড়ো',
-    'NCTB textbook': 'এনসিটিবি পাঠ্যবই',
     'This chapter is only in English for now. The Bangla version is being written.':
         'এই অধ্যায়টি আপাতত শুধু ইংরেজিতে আছে। বাংলা ভার্সন লেখা হচ্ছে।',
     'This chapter is only in Bangla for now. The English version is being written.':
@@ -1422,10 +1420,25 @@ export const bn = {
     'Smaller text': 'লেখা ছোট করো',
     'Larger text': 'লেখা বড় করো',
     'You reached the end of this chapter. Try some questions now.': 'অধ্যায় পড়া শেষ। এবার কিছু প্রশ্নের উত্তর দিয়ে দেখো।',
-    'Our own pages for this chapter are being written. Until then, read it in the NCTB textbook.':
-        'এই অধ্যায়ের নিজস্ব পাতাগুলো লেখা হচ্ছে। ততদিন এনসিটিবি পাঠ্যবই থেকে পড়ো।',
+    'This chapter is being written. You can practise its questions now.':
+        'এই অধ্যায়টি লেখা হচ্ছে। এখন এর প্রশ্নগুলো অনুশীলন করতে পারো।',
+    Books: 'পাঠ্যবই',
+    'NCTB textbooks of your class': 'তোমার শ্রেণির এনসিটিবি বই',
+    'The official NCTB textbooks of your subjects. A book opens only when you press it.':
+        'তোমার বিষয়গুলোর অফিসিয়াল এনসিটিবি পাঠ্যবই। চাপ দিলে তবেই বই খুলবে।',
+    'Textbooks for your class will be added here.': 'তোমার শ্রেণির পাঠ্যবই এখানে যোগ করা হবে।',
+    '{0} MB': '{0} এমবি',
     'Open in a new tab': 'নতুন ট্যাবে খোলো',
-    'This is the whole book. Scroll to the chapter you want.': 'এখানে পুরো বইটি আছে। তোমার অধ্যায় পর্যন্ত নিচে নামো।',
-    'Published by the National Curriculum and Textbook Board (NCTB), from its official address.':
-        'জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড (এনসিটিবি) প্রকাশিত, তাদের অফিসিয়াল ঠিকানা থেকে।',
+    'All books': 'সব বই',
+    'Open in Google Drive': 'গুগল ড্রাইভে খোলো',
+    'Opening the book…': 'বই খোলা হচ্ছে…',
+    'Go to page': 'পাতায় যাও',
+    'of {0}': '/ {0}',
+    Smaller: 'ছোট করো',
+    Larger: 'বড় করো',
+    'This page could not be loaded. Check your internet and try again.': 'পাতাটি আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করো।',
+    'From the National Curriculum and Textbook Board (NCTB). Only the pages you open are loaded.':
+        'জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড (এনসিটিবি) থেকে। শুধু যে পাতা খোলো সেটিই লোড হয়।',
+    'From the National Curriculum and Textbook Board (NCTB). Pages load as you scroll.':
+        'জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড (এনসিটিবি) থেকে। নিচে নামলে পাতা আসতে থাকবে।',
 } as const;

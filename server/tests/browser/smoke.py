@@ -153,8 +153,8 @@ with sync_playwright() as p:
     expect(page.locator("h3", has_text="Motion")).to_be_visible()
     step("A subject opens in the Bangla version and changes to the English version")
     shot(page, "05-subject")
-    # Read opens the chapter's page: Physics has the official textbook, Biology chapter 1 has our own text.
-    expect(page.locator("li", has_text="Motion").get_by_role("link", name="Read")).to_be_visible()
+    # Read opens a chapter that is written, such as Biology chapter 1; a chapter still to be written has no Read.
+    expect(page.locator("li", has_text="Motion").get_by_text("Read", exact=True)).to_have_count(0)
     page.goto(BASE + "/subjects/ssc_bio")
     page.locator("li", has_text="Practise").first.get_by_role("link", name="Read").click()
     expect(page).to_have_url(re.compile(r"/read/\d+$"))
@@ -164,6 +164,9 @@ with sync_playwright() as p:
     page.get_by_role("button", name="Contents").click()
     shot(page, "05a-reader")
     step("Read opens the chapter like a book and turns its pages")
+    page.goto(BASE + "/books")
+    expect(page.get_by_role("heading", name="Books", exact=True)).to_be_visible()
+    shot(page, "05b-books")
     page.goto(BASE + "/subjects/ssc_phy")
     for button in ["Practise", "Test"]:
         expect(page.locator("li", has_text="Motion").get_by_role("button", name=button)).to_be_visible()

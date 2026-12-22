@@ -45,6 +45,5 @@ func Show(r *web.Request) *web.Response {
 		"subject":  subject,
 		"chapters": chapters,
 		"cards":    cards,
-		"book":     subject.Book(models.StudyVersion(r)),
 	})
 }
