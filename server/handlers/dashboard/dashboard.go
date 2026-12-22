@@ -109,7 +109,14 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	exam, err := actions.NextFollowedExam(r, user.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	props := inertia.Props{
+		"exam":       exam,
+		"today":      today.Format(time.DateOnly),
 		"routine":    routine,
 		"due":        len(due),
 		"streak":     streak,

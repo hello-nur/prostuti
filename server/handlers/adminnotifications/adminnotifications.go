@@ -37,6 +37,7 @@ type Form struct {
 	ReminderTime     string             `json:"reminder_time"`
 	StopAfterDays    int                `json:"stop_after_days"`
 	CircularDays     int                `json:"circular_days"`
+	ExamDays         *int               `json:"exam_days"`
 	Reminders        []settings.Wording `json:"reminders"`
 	FirebaseAccount  string             `json:"firebase_account"`
 	ClearFirebase    bool               `json:"clear_firebase"`
@@ -52,6 +53,7 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.ReminderTime, rule.When(f.ReminderTime != "", rule.DateFormat("15:04"))),
 		rule.Field(&f.StopAfterDays, rule.Between(1, 365)),
 		rule.Field(&f.CircularDays, rule.Between(0, 30)),
+		rule.Field(&f.ExamDays, rule.Between(0, 30)),
 		rule.Field(&f.Reminders, rule.Required, rule.Max(30)),
 		rule.Field(&f.FirebaseAccount, rule.Max(10000)),
 		rule.Field(&f.ClearFirebase),
@@ -79,6 +81,9 @@ func Update(r *web.Request) *web.Response {
 	next := old
 	next.QuietStart, next.QuietEnd, next.ReminderTime = form.QuietStart, form.QuietEnd, form.ReminderTime
 	next.StopAfterDays, next.Reminders, next.CircularDays = form.StopAfterDays, form.Reminders, form.CircularDays
+	if form.ExamDays != nil {
+		next.ExamDays = *form.ExamDays
+	}
 	next.FirebaseAppID = strings.TrimSpace(form.FirebaseAppID)
 	next.FirebaseAPIKey = strings.TrimSpace(form.FirebaseAPIKey)
 	next.FirebaseSenderID = strings.TrimSpace(form.FirebaseSenderID)

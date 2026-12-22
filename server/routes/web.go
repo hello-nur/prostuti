@@ -32,6 +32,7 @@ import (
 	"app/handlers/dashboard"
 	"app/handlers/devlogins"
 	"app/handlers/emailverifications"
+	"app/handlers/examcalendar"
 	"app/handlers/exams"
 	"app/handlers/examsittings"
 	"app/handlers/friends"
@@ -284,6 +285,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Post("/groups/{group}/reports", groupreports.Store).Name("groups.reports.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("group-reports"))
 				route.Post("/users/{user}/reports", userreports.Store).Name("users.reports.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("user-reports"))
 				route.Get("/notices", notices.Index).Name("notices.index")
+				route.Get("/exam-calendar", examcalendar.Index).Name("exam-calendar.index")
+				route.Post("/exam-calendar/{circular}/follow", examcalendar.Store).Name("exam-calendar.follow").Middleware(middleware.ThrottlePerMinute(60).WithBucket("exam-follows"))
+				route.Delete("/exam-calendar/{circular}/follow", examcalendar.Destroy).Name("exam-calendar.unfollow")
 				route.Get("/results", results.Index).Name("results.index")
 				route.Post("/results/{result}/checks", resultchecks.Store).Name("results.checks.store").Middleware(middleware.ThrottlePerMinute(30).WithBucket("result-checks"))
 				route.Post("/my-results", savedresults.Store).Name("my-results.store").Middleware(middleware.ThrottlePerMinute(30).WithBucket("my-results"))

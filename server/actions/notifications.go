@@ -402,7 +402,7 @@ func Subscribe(ctx context.Context, userID int64, platform, endpoint string, key
 
 // NotificationsTick runs every minute: campaigns that are due, daily reminders, then delivery.
 func NotificationsTick(ctx context.Context) error {
-	return errors.Join(SendDueCampaigns(ctx), SendReminders(ctx), SendCircularReminders(ctx), DeliverNotifications(ctx))
+	return errors.Join(SendDueCampaigns(ctx), SendReminders(ctx), SendCircularReminders(ctx), SendExamReminders(ctx), DeliverNotifications(ctx))
 }
 
 // Inbox is a student's latest messages, newest first, with how many are unread.

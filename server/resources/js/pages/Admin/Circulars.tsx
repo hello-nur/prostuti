@@ -13,6 +13,11 @@ interface Circular {
     details: string | null;
     apply_from: string | null;
     deadline: string;
+    admit_card_on: string | null;
+    exam_on: string | null;
+    exam_time: string | null;
+    result_on: string | null;
+    dates_tentative: boolean;
     link: string;
     tracks: string[];
     published: boolean;
@@ -34,20 +39,35 @@ function bdTime(iso: string): string {
     });
 }
 
-export default function Circulars({ circulars, levels, now }: { circulars: Circular[]; levels: Level[]; now: string }) {
+const day = (iso: string) =>
+    new Date(iso).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
+
+export default function Circulars({
+    circulars,
+    levels,
+    now,
+    followers,
+}: {
+    circulars: Circular[];
+    levels: Level[];
+    now: string;
+    followers: Record<string, number>;
+}) {
     const [editing, setEditing] = useState<number | null>(null);
+    const [copied, setCopied] = useState<Circular | undefined>();
     const names = new Map(levels.flatMap((l) => (l.tracks ?? []).map((t) => [t.slug, `${l.name_en} · ${t.name_en}`])));
 
     return (
-        <AdminLayout title="Circulars">
-            <h1 className="text-2xl font-bold">Circulars · ভর্তি ও চাকরির বিজ্ঞপ্তি</h1>
+        <AdminLayout title="Circulars and exam dates">
+            <h1 className="text-2xl font-bold">Circulars and exam dates · বিজ্ঞপ্তি ও পরীক্ষার তারিখ</h1>
             <p className="mt-1 text-sm text-mute">
                 Admission and job circulars. Students of the chosen groups see them in the app and on the website, and
                 get one reminder before the deadline (set the number of days under Notifications). Each published
-                circular also gets a public page at /circulars.
+                circular also gets a public page at /circulars. The dates you add also show on the students&apos; Exam
+                calendar, where they follow the exams they will sit. Followers are told when you change an exam date.
             </p>
 
-            <CircularForm levels={levels} />
+            <CircularForm key={copied?.id ?? 'new'} levels={levels} copy={copied} />
 
             <ul className="card mt-6 divide-y divide-line text-sm">
                 {circulars.map((c) => {
@@ -55,12 +75,19 @@ export default function Circulars({ circulars, levels, now }: { circulars: Circu
                     return (
                         <li key={c.id} className="p-3">
                             <div className="flex flex-wrap items-center gap-3">
-                                <span className={`min-w-0 flex-1 ${closed ? 'text-mute' : ''}`}>
+                                <span
+                                    className={`min-w-0 basis-full sm:flex-1 sm:basis-0 ${closed ? 'text-mute' : ''}`}
+                                >
                                     <b>{c.title_en}</b> · {c.title_bn}
                                     <span className="block text-xs text-mute">
                                         {c.kind === 'job' ? 'Job' : 'Admission'} · {c.organisation} · closes{' '}
                                         {bdTime(c.deadline)}
                                         {closed && ' (closed)'}
+                                        {c.exam_on &&
+                                            ` · exam ${day(c.exam_on)}${c.exam_time ? `, ${c.exam_time}` : ''}`}
+                                        {c.exam_on && c.dates_tentative && ' (may change)'}
+                                        {!c.exam_on && ' · no exam date'}
+                                        {(followers[c.id] ?? 0) > 0 && ` · ${followers[c.id]} following`}
                                         {!c.published && ' · hidden'} ·{' '}
                                         {c.tracks.length
                                             ? c.tracks.map((s) => names.get(s) ?? s).join(', ')
@@ -84,10 +111,21 @@ export default function Circulars({ circulars, levels, now }: { circulars: Circu
                                     Edit
                                 </button>
                                 <button
+                                    className="btn-soft px-3 py-1.5"
+                                    title="Fill the form above with these details, for another unit or post"
+                                    onClick={() => {
+                                        setCopied({ ...c });
+                                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                                    }}
+                                >
+                                    Copy
+                                </button>
+                                <button
                                     className="btn-soft px-3 py-1.5 text-bad"
                                     onClick={() =>
-                                        confirm(`Remove ${c.title_en}?`) &&
-                                        router.delete(`/admin/circulars/${c.id}`, { preserveScroll: true })
+                                        confirm(
+                                            `Remove ${c.title_en}?${followers[c.id] ? ` ${followers[c.id]} students follow it.` : ''}`,
+                                        ) && router.delete(`/admin/circulars/${c.id}`, { preserveScroll: true })
                                     }
                                 >
                                     Remove
@@ -105,19 +143,48 @@ export default function Circulars({ circulars, levels, now }: { circulars: Circu
     );
 }
 
-function CircularForm({ levels, circular, onDone }: { levels: Level[]; circular?: Circular; onDone?: () => void }) {
+function CircularForm({
+    levels,
+    circular,
+    copy,
+    onDone,
+}: {
+    levels: Level[];
+    circular?: Circular;
+    /** Details to start a new circular from. */
+    copy?: Circular;
+    onDone?: () => void;
+}) {
+    const from = circular ?? copy;
     const form = useForm({
-        kind: circular?.kind ?? 'admission',
-        title_en: circular?.title_en ?? '',
-        title_bn: circular?.title_bn ?? '',
-        organisation: circular?.organisation ?? '',
-        details: circular?.details ?? '',
-        apply_from: circular?.apply_from?.slice(0, 10) ?? '',
-        deadline: circular ? localInput(circular.deadline) : '',
-        link: circular?.link ?? '',
-        tracks: circular?.tracks ?? ([] as string[]),
-        published: circular?.published ?? true,
+        kind: from?.kind ?? 'admission',
+        title_en: from?.title_en ?? '',
+        title_bn: from?.title_bn ?? '',
+        organisation: from?.organisation ?? '',
+        details: from?.details ?? '',
+        apply_from: from?.apply_from?.slice(0, 10) ?? '',
+        deadline: from ? localInput(from.deadline) : '',
+        admit_card_on: from?.admit_card_on?.slice(0, 10) ?? '',
+        exam_on: from?.exam_on?.slice(0, 10) ?? '',
+        exam_time: from?.exam_time ?? '',
+        result_on: from?.result_on?.slice(0, 10) ?? '',
+        dates_tentative: from?.dates_tentative ?? false,
+        link: from?.link ?? '',
+        tracks: from?.tracks ?? ([] as string[]),
+        published: from?.published ?? true,
     });
+    const date = (key: 'apply_from' | 'admit_card_on' | 'exam_on' | 'result_on', label: string) => (
+        <label className="block">
+            <span className="font-medium">{label}</span>
+            <input
+                type="date"
+                className="field mt-1"
+                value={form.data[key]}
+                onChange={(e) => form.setData(key, e.target.value)}
+            />
+            {err[key] && <span className="text-bad">{err[key]}</span>}
+        </label>
+    );
     const err = form.errors as Record<string, string | undefined>;
     const text = (key: 'title_en' | 'title_bn' | 'organisation' | 'link', label: string, placeholder: string) => (
         <label className="block">
@@ -156,16 +223,7 @@ function CircularForm({ levels, circular, onDone }: { levels: Level[]; circular?
             {text('organisation', 'Organisation · প্রতিষ্ঠান', 'University of Dhaka')}
             {text('title_en', 'Title (English)', 'DU admission 2026–27, Ka unit')}
             {text('title_bn', 'Title (Bangla)', 'ঢাবি ভর্তি ২০২৬–২৭, ক ইউনিট')}
-            <label className="block">
-                <span className="font-medium">Applications open · আবেদন শুরু</span>
-                <input
-                    type="date"
-                    className="field mt-1"
-                    value={form.data.apply_from}
-                    onChange={(e) => form.setData('apply_from', e.target.value)}
-                />
-                {err.apply_from && <span className="text-bad">{err.apply_from}</span>}
-            </label>
+            {date('apply_from', 'Applications open · আবেদন শুরু')}
             <label className="block">
                 <span className="font-medium">Deadline (Bangladesh time) · শেষ সময়</span>
                 <input
@@ -175,6 +233,29 @@ function CircularForm({ levels, circular, onDone }: { levels: Level[]; circular?
                     onChange={(e) => form.setData('deadline', e.target.value)}
                 />
                 {err.deadline && <span className="text-bad">{err.deadline}</span>}
+            </label>
+            {date('admit_card_on', 'Admit card from · প্রবেশপত্র')}
+            {date('exam_on', 'Exam day · পরীক্ষার দিন')}
+            <label className="block">
+                <span className="font-medium">Exam time (Bangladesh time) · পরীক্ষার সময়</span>
+                <input
+                    type="time"
+                    className="field mt-1"
+                    value={form.data.exam_time}
+                    onChange={(e) => form.setData('exam_time', e.target.value)}
+                />
+                <span className="text-xs text-mute">Leave dates and time empty until they are announced.</span>
+                {err.exam_time && <span className="block text-bad">{err.exam_time}</span>}
+            </label>
+            {date('result_on', 'Result day · ফলাফলের দিন')}
+            <label className="flex items-center gap-2 sm:col-span-2">
+                <input
+                    type="checkbox"
+                    className="size-4 accent-[var(--color-pri)]"
+                    checked={form.data.dates_tentative}
+                    onChange={(e) => form.setData('dates_tentative', e.target.checked)}
+                />
+                These dates may still change · তারিখ বদলাতে পারে
             </label>
             {text('link', 'Official link', 'https://')}
             <label className="block">
@@ -206,7 +287,7 @@ function CircularForm({ levels, circular, onDone }: { levels: Level[]; circular?
                 <textarea
                     className="field mt-1"
                     rows={3}
-                    placeholder="Eligibility, fee, exam date…"
+                    placeholder="Eligibility, fee, marks, seats…"
                     value={form.data.details}
                     onChange={(e) => form.setData('details', e.target.value)}
                 />

@@ -263,6 +263,8 @@ type Notifications struct {
 	StopAfterDays int `json:"stop_after_days"`
 	// CircularDays is how many days before a circular's deadline its students are reminded; 0 sends none.
 	CircularDays int `json:"circular_days"`
+	// ExamDays is how many days before an exam its followers are reminded, and again the day before; 0 sends none.
+	ExamDays int `json:"exam_days"`
 	// Reminders are the daily reminder's wordings, one used each day in turn.
 	Reminders []Wording `json:"reminders"`
 
@@ -280,7 +282,7 @@ type Notifications struct {
 // DefaultNotifications are quiet hours from 10pm to 7am and a kind evening reminder at 7pm.
 func DefaultNotifications() Notifications {
 	return Notifications{
-		QuietStart: "22:00", QuietEnd: "07:00", ReminderTime: "19:00", StopAfterDays: 14, CircularDays: 3,
+		QuietStart: "22:00", QuietEnd: "07:00", ReminderTime: "19:00", StopAfterDays: 14, CircularDays: 3, ExamDays: 7,
 		Reminders: []Wording{
 			{En: "Today's questions are ready whenever you are.", Bn: "আজকের প্রশ্নগুলো তৈরি, যখন ইচ্ছা শুরু করো।"},
 			{En: "Five minutes of practice is a good day's work.", Bn: "পাঁচ মিনিটের অনুশীলনও দিনের ভালো কাজ।"},

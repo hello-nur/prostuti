@@ -9,10 +9,14 @@
     <div><dt class="text-mute">Organisation · প্রতিষ্ঠান</dt><dd class="font-medium">{{.Organisation}}</dd></div>
     {{if .ApplyFrom}}<div><dt class="text-mute">Applications open · আবেদন শুরু</dt><dd class="font-medium">{{.ApplyFrom}}</dd></div>{{end}}
     <div><dt class="text-mute">Deadline · শেষ সময়</dt><dd class="font-medium">{{.Deadline}} (Bangladesh time)</dd></div>
+    {{if .AdmitCard}}<div><dt class="text-mute">Admit card from · প্রবেশপত্র</dt><dd class="font-medium">{{.AdmitCard}}</dd></div>{{end}}
+    {{if .Exam}}<div><dt class="text-mute">Exam · পরীক্ষা</dt><dd class="font-medium">{{.Exam}}</dd></div>{{end}}
+    {{if .Result}}<div><dt class="text-mute">Result · ফলাফল</dt><dd class="font-medium">{{.Result}}</dd></div>{{end}}
     <div><dt class="text-mute">Status · অবস্থা</dt><dd class="font-medium">
         {{if .Closed}}Closed · বন্ধ{{else if .NotYet}}Not open yet · এখনো শুরু হয়নি{{else}}Open · চলছে{{end}}
     </dd></div>
 </dl>
+{{if .DatesTentative}}<p class="mt-2 text-sm text-warn">These dates may still change. · <span lang="bn">তারিখ বদলাতে পারে।</span></p>{{end}}
 {{with .Details}}<div class="card mt-4 whitespace-pre-line p-5 text-sm">{{.}}</div>{{end}}
 <p class="mt-6"><a href="{{.Link}}" rel="noopener nofollow" target="_blank" class="btn-pri px-5 py-2">Official circular · অফিসিয়াল বিজ্ঞপ্তি ↗</a></p>
 {{end}}

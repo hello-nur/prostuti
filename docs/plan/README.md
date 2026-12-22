@@ -15,6 +15,8 @@ Full plan with research, reasons and sources: https://claude.ai/artifact/6Lov514
 
 Alongside every phase: [student-experience.md](student-experience.md), the work that makes the student portal friendly and consistent. Do its tasks S.1–S.5 before inviting students at scale.
 
+Then [past-papers-and-admission.md](past-papers-and-admission.md): the exam calendar, whole past papers, their public pages and NCTB book links.
+
 - **Gate 1:** deploys, backups and roles work; every staff account uses two-factor sign-in.
 - **Gate 2:** SSC and HSC chapters have 30 reviewed questions each; 25% of new students come back on day 7.
 - **Gate 3:** 35% of new students come back on day 7; 20% of weekly students keep a 7-day streak.
