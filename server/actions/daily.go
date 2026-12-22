@@ -206,7 +206,8 @@ func Dose(ctx context.Context, user *models.User, day time.Time) (*models.DailyS
 }
 
 // composeDose picks due review questions first, then questions from the next chapters the student has not mastered,
-// then one mixed question from the whole group.
+// then one mixed question from the whole group. In a group with adaptive picking on, new questions are the ones just
+// above the student's measured ability in their subject.
 func composeDose(ctx context.Context, user *models.User, rules settings.Study) ([]int64, error) {
 	n := max(rules.DailyCount, 1)
 	subjects, err := db.Select[int64](ctx, `select st.subject_id from subject_track st join tracks t on t.id = st.track_id
@@ -216,6 +217,10 @@ func composeDose(ctx context.Context, user *models.User, rules settings.Study) (
 	}
 	if len(subjects) == 0 {
 		return nil, nil
+	}
+	pick, err := dosePicker(ctx, user)
+	if err != nil {
+		return nil, err
 	}
 
 	reviewMax := int(math.Ceil(float64(n) * float64(rules.ReviewShare) / 100))
@@ -232,19 +237,69 @@ func composeDose(ctx context.Context, user *models.User, rules settings.Study) (
 		if len(ids) >= n-1 {
 			break
 		}
-		more, err := pickFresh(ctx, user, PublishedMCQs().WhereEq("chapter_id", chapter).WhereNotIn("id", nonEmpty(ids)), n-1-len(ids))
+		picked := ids
+		more, err := pick(func() *model.Builder[models.Question] {
+			return PublishedMCQs().WhereEq("chapter_id", chapter).WhereNotIn("id", nonEmpty(picked))
+		}, n-1-len(ids), chapterSubject(ctx, chapter))
 		if err != nil {
 			return nil, err
 		}
 		ids = append(ids, more...)
 	}
 
-	mixed, err := pickFresh(ctx, user, PublishedMCQs().WhereIn("subject_id", subjects).WhereNotIn("id", nonEmpty(ids)), n-len(ids))
+	picked := ids
+	mixed, err := pick(func() *model.Builder[models.Question] {
+		return PublishedMCQs().WhereIn("subject_id", subjects).WhereNotIn("id", nonEmpty(picked))
+	}, n-len(ids), 0)
 	if err != nil {
 		return nil, err
 	}
 
 	return append(ids, mixed...), nil
+}
+
+// dosePicker returns how the Daily Dose picks new questions: at random, or near the student's ability in the subject
+// when the group has adaptive picking on and the student has an estimate there.
+func dosePicker(ctx context.Context, user *models.User) (func(base func() *model.Builder[models.Question], count int, subject int64) ([]int64, error), error) {
+	random := func(base func() *model.Builder[models.Question], count int, _ int64) ([]int64, error) {
+		return pickFresh(ctx, user, base(), count)
+	}
+	adaptive, err := db.Table("tracks").WhereEq("slug", user.TrackSlug()).WhereEq("adaptive", true).Exists(ctx)
+	if err != nil || !adaptive {
+		return random, err
+	}
+	cfg, err := settings.Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	abilities, err := Abilities(ctx, user.ID)
+	if err != nil || len(abilities) == 0 {
+		return random, err
+	}
+	overall := 0.0
+	for _, theta := range abilities {
+		overall += theta
+	}
+	overall /= float64(len(abilities))
+
+	return func(base func() *model.Builder[models.Question], count int, subject int64) ([]int64, error) {
+		theta, ok := abilities[subject]
+		if !ok {
+			theta = overall
+		}
+
+		return pickNear(ctx, user, base, count, theta+cfg.Adaptive.Above)
+	}, nil
+}
+
+// chapterSubject is the chapter's subject, or 0 when it cannot be read.
+func chapterSubject(ctx context.Context, chapter int64) int64 {
+	id, err := db.Table("chapters").WhereEq("id", chapter).Value[int64](ctx, "subject_id")
+	if err != nil {
+		return 0
+	}
+
+	return id
 }
 
 // nonEmpty keeps a WhereNotIn valid when nothing is picked yet.

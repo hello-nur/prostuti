@@ -29,9 +29,17 @@ type Track struct {
 	PlacementCount   int `json:"placement_count" db:",default"`
 	PlacementMinutes int `json:"placement_minutes" db:",default"`
 	// Active groups are the ones students can pick; a new group stays hidden until its content target is met.
-	Active    bool      `json:"active" db:",default"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	Active bool `json:"active" db:",default"`
+	// Adaptive Daily Doses pick questions just above each student's measured ability.
+	Adaptive bool `json:"adaptive" db:",default"`
+	// Curriculum is the NCTB curriculum this version of the group follows.
+	Curriculum string `json:"curriculum" db:",default"`
+	// ReplacedBy is the group's version for the next curriculum; from MovesOn, students who pick this group start
+	// on it. Students already on this group stay.
+	ReplacedBy *int64     `json:"replaced_by"`
+	MovesOn    *time.Time `json:"moves_on"`
+	CreatedAt  time.Time  `json:"created_at"`
+	UpdatedAt  time.Time  `json:"updated_at"`
 
 	Level    *Level    `json:"level,omitzero" model:"belongs_to"`
 	Subjects []Subject `json:"subjects,omitzero" model:"belongs_to_many"`
@@ -81,9 +89,15 @@ type Topic struct {
 	ChapterID int64  `json:"chapter_id"`
 	Name      string `json:"name"`
 	// Month marks a current affairs topic with the first day of the month it covers.
-	Month     *time.Time `json:"month"`
-	CreatedAt time.Time  `json:"created_at"`
-	UpdatedAt time.Time  `json:"updated_at"`
+	Month *time.Time `json:"month"`
+	// VideoURL is the topic's YouTube explainer; VideoPath an uploaded explainer on the public disk.
+	VideoURL  *string   `json:"video_url"`
+	VideoPath *string   `json:"-"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+
+	// Video is the explainer to show, filled in by catalog.TopicVideo.
+	Video *Video `json:"video" db:"-"`
 
 	Card *ConceptCard `json:"card,omitzero" model:"has_one"`
 
@@ -105,4 +119,27 @@ type ConceptCard struct {
 
 	// Image is the picture's public address, filled in by catalog.CardImages.
 	Image *string `json:"image" db:"-"`
+	// Video is the topic's explainer, shown under the card, filled in by catalog.Cards.
+	Video *Video `json:"video" db:"-"`
+}
+
+// Video is a topic's short explainer: a YouTube video, embedded without tracking cookies, or an uploaded file.
+type Video struct {
+	// Kind is youtube or file.
+	Kind string `json:"kind"`
+	// URL is the page to watch it on (YouTube) or the file's public address.
+	URL string `json:"url"`
+	// Embed is the address to put in a frame, for YouTube.
+	Embed string `json:"embed,omitempty"`
+}
+
+// ChapterMap records that an old curriculum chapter's questions were copied into a new curriculum's chapter.
+type ChapterMap struct {
+	ID            int64     `json:"id"`
+	FromChapterID int64     `json:"from_chapter_id"`
+	ToChapterID   int64     `json:"to_chapter_id"`
+	Copied        int       `json:"copied" db:",default"`
+	MappedBy      *int64    `json:"mapped_by"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
 }

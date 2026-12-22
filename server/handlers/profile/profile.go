@@ -16,6 +16,7 @@ import (
 
 	"app/actions"
 	"app/catalog"
+	"app/handlers/parentcodes"
 	"app/handlers/profileaikeys"
 	"app/models"
 	"app/settings"
@@ -67,7 +68,13 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	parents, err := parentcodes.Data(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Profile/Edit", inertia.Props{
+		"parents":     parents,
 		"districts":   Districts,
 		"profile":     Details(student),
 		"study":       study,
@@ -222,7 +229,7 @@ func ForStudent(user *models.User, track string, classNo *int, reason string) Up
 
 // Save stores the user's name and their Student row, with the level of the group they picked.
 func Save(ctx context.Context, user *models.User, form UpdateProfile) error {
-	track, err := trackFor(ctx, form.Track)
+	track, err := joinedTrack(ctx, form.Track, user.TrackSlug())
 	if err != nil {
 		return err
 	}
@@ -262,7 +269,7 @@ func Apply(r *web.Request, user *models.User, form UpdateProfile) (string, error
 			LockForUpdate().
 			First(ctx)
 		if db.IsNotFound(err) || (err == nil && student.Track == nil) {
-			track, err := trackFor(ctx, form.Track)
+			track, err := joinedTrack(ctx, form.Track, "")
 			if err != nil {
 				return err
 			}
@@ -273,7 +280,11 @@ func Apply(r *web.Request, user *models.User, form UpdateProfile) (string, error
 			return err
 		}
 
-		sameTrack := *student.Track == form.Track
+		track, err := joinedTrack(ctx, form.Track, *student.Track)
+		if err != nil {
+			return err
+		}
+		sameTrack := *student.Track == track.Slug
 		if sameTrack && sameClassNo(student.ClassNo, form.ClassNo) {
 			return saveProfile(ctx, user, form, student.Level, student.Track, form.ClassNo)
 		}
@@ -302,10 +313,6 @@ func Apply(r *web.Request, user *models.User, form UpdateProfile) (string, error
 			return errStudyChangeReasonRequired
 		}
 
-		track, err := trackFor(ctx, form.Track)
-		if err != nil {
-			return err
-		}
 		level, slug := track.Level.Slug, track.Slug
 		change := models.StudentProfileChange{
 			UserID:      user.ID,
@@ -408,6 +415,21 @@ func LatestStudyChange(ctx context.Context, userID int64) (*models.StudentProfil
 	}
 
 	return &change, nil
+}
+
+// joinedTrack is the group a student who picks slug studies, with its level. From a group's move day, new students
+// start on its new curriculum version; students already on either version stay.
+func joinedTrack(ctx context.Context, slug, current string) (models.Track, error) {
+	picked, err := trackFor(ctx, slug)
+	if err != nil {
+		return picked, err
+	}
+	joined, err := actions.JoinTrack(ctx, picked, current)
+	if err != nil {
+		return joined, err
+	}
+
+	return trackFor(ctx, joined.Slug)
 }
 
 func trackFor(ctx context.Context, slug string) (models.Track, error) {

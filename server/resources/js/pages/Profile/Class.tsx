@@ -40,6 +40,7 @@ interface StudyRules {
 const focusRing = 'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-pri/40';
 
 export default function Class({
+    picked,
     levels,
     openTracks,
     subjects,
@@ -47,6 +48,8 @@ export default function Class({
     studyChange,
     studyRules,
 }: {
+    /** The group the student picked, also when they study its new curriculum version. */
+    picked: string;
     levels: Level[];
     openTracks: string[];
     subjects: Record<string, TrackSubject[]>;
@@ -63,32 +66,34 @@ export default function Class({
         return [];
     };
     const form = useForm({
-        track: user.track,
+        track: picked,
         class_no: profile.class_no ? String(profile.class_no) : '',
         reason: '',
     });
     form.transform((data) => ({ ...data, class_no: data.class_no ? Number(data.class_no) : null }));
 
     const isOpen = (l: Level) => l.tracks?.some((t) => openTracks.includes(t.slug)) ?? false;
-    const [tab, setTab] = useState(() => (levelOf(user.track) ?? levels.find(isOpen) ?? levels[0])?.slug);
+    const [tab, setTab] = useState(() => (levelOf(picked) ?? levels.find(isOpen) ?? levels[0])?.slug);
     const shown = levels.find((l) => l.slug === tab);
-    const trackOf = (slug: string) => levels.flatMap((l) => l.tracks ?? []).find((t) => t.slug === slug);
+    // A new curriculum version (such as ssc-science-2028) goes by the name of its group.
+    const trackOf = (slug: string) =>
+        levels.flatMap((l) => l.tracks ?? []).find((t) => t.slug === slug || t.slug === slug.replace(/-\d{4}$/, ''));
     const trackName = (slug: string) => trackOf(slug)?.name_en ?? slug;
     const chosenLevel = levelOf(form.data.track);
     const classOptions = classNumbersForTrack(form.data.track);
     const showClassField = classOptions.length > 0;
-    const first = !user.track;
+    const first = !picked;
     const pending = studyChange?.status === 'pending';
     const savedClass = profile.class_no ? String(profile.class_no) : '';
     // Filling in a blank class is saved straight away; any other class or group change waits for an admin.
     const studyChanged =
-        !first && (form.data.track !== user.track || (savedClass !== '' && form.data.class_no !== savedClass));
+        !first && (form.data.track !== picked || (savedClass !== '' && form.data.class_no !== savedClass));
     // Staff change straight away; a student uses a free change, or sends a request once those are used up.
     const asStudent = studyChanged && !user.is_staff;
     const needsAdmin = asStudent && studyRules.left === 0;
     const [understood, setUnderstood] = useState(false);
     // The card shows the group the student studies now, never one an admin has not approved yet.
-    const activeSlug = needsAdmin ? user.track : form.data.track;
+    const activeSlug = needsAdmin ? picked : form.data.track;
     const activeLevel = levelOf(activeSlug);
     const active = trackOf(activeSlug);
     const activeClassValue = needsAdmin ? savedClass : form.data.class_no;
@@ -108,9 +113,9 @@ export default function Class({
                         onSuccess: (page) => {
                             if (page.component !== 'Profile/Class') return;
                             // Back to what the server saved, so a requested group is not left selected as if it were active.
-                            const props = page.props as unknown as SharedProps & { profile: Details };
+                            const props = page.props as unknown as { picked: string; profile: Details };
                             const saved = {
-                                track: props.auth.user?.track ?? '',
+                                track: props.picked,
                                 class_no: props.profile.class_no ? String(props.profile.class_no) : '',
                                 reason: '',
                             };

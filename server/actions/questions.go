@@ -100,7 +100,9 @@ func (in *QuestionInput) Check() error {
 		return in.checkOptions()
 	case models.CQ:
 		return in.checkParts()
-	case models.Writing:
+	case models.Structured:
+		return in.checkStructuredParts()
+	case models.Writing, models.Speaking:
 		in.Options, in.Parts = nil, nil
 		return nil
 	case models.Listening:
@@ -239,6 +241,28 @@ func (in *QuestionInput) checkParts() error {
 	return nil
 }
 
+// checkStructuredParts takes one to eight parts, each with the marks the past paper gives it.
+func (in *QuestionInput) checkStructuredParts() error {
+	if len(in.Parts) == 0 || len(in.Parts) > len(models.StructuredPartLabels) {
+		return fmt.Errorf("a structured question needs 1 to %d parts, got %d", len(models.StructuredPartLabels), len(in.Parts))
+	}
+
+	for i := range in.Parts {
+		p := &in.Parts[i]
+		p.Prompt = strings.TrimSpace(p.Prompt)
+		p.ModelAnswer = strings.TrimSpace(p.ModelAnswer)
+		if p.Prompt == "" {
+			return fmt.Errorf("part %s has no question", models.StructuredPartLabels[i])
+		}
+		if p.Marks < 1 || p.Marks > 20 {
+			return fmt.Errorf("part %s needs 1 to 20 marks", models.StructuredPartLabels[i])
+		}
+	}
+	in.Options = nil
+
+	return nil
+}
+
 func (in *QuestionInput) checkSources() error {
 	for i := range in.Sources {
 		s := &in.Sources[i]
@@ -340,7 +364,7 @@ func UpdateQuestion(ctx context.Context, q *models.Question, in QuestionInput) e
 
 // saveBody writes the options or parts and the sources. Options keep their IDs so students' past answers stay linked...
 func saveBody(ctx context.Context, q *models.Question, in QuestionInput) error {
-	if in.Type != models.CQ && in.Type != models.Writing {
+	if !in.Type.IsWritten() && in.Type != models.Writing && in.Type != models.Speaking {
 		if err := saveOptions(ctx, q, in); err != nil {
 			return err
 		}
@@ -353,7 +377,7 @@ func saveBody(ctx context.Context, q *models.Question, in QuestionInput) error {
 	}
 	q.Parts = nil
 	for i, p := range in.Parts {
-		part := models.CQPart{QuestionID: q.ID, Part: i, Prompt: p.Prompt, ModelAnswer: optional(p.ModelAnswer), Marks: p.Marks}
+		part := models.CQPart{QuestionID: q.ID, Part: i + 1, Prompt: p.Prompt, ModelAnswer: optional(p.ModelAnswer), Marks: p.Marks}
 		if err := model.Create(ctx, &part); err != nil {
 			return fmt.Errorf("create part: %w", err)
 		}
@@ -472,31 +496,4 @@ func optional(s string) *string {
 	}
 
 	return &s
-}
-
-// Thresholds for the nightly statistics check: a question needs enough answers before its rate means anything...
-const (
-	StatsMinAnswers = 30
-	TooEasyRate     = 0.95
-	TooHardRate     = 0.20
-)
-
-// FlagQuestionStats marks published questions that nearly everyone, or nearly no one, answers correctly.
-func FlagQuestionStats(ctx context.Context) error {
-	rate := "correct_count::float / answered_count"
-	enough := func() *db.Query { return db.Table("questions").WhereGe("answered_count", StatsMinAnswers) }
-
-	return db.Transaction(ctx, func(ctx context.Context) error {
-		if _, err := db.Table("questions").WhereNotNull("stats_flag").Update(ctx, db.Values{"stats_flag": nil}); err != nil {
-			return fmt.Errorf("clear stats flags: %w", err)
-		}
-		if _, err := enough().WhereRaw(rate+" >= ?", TooEasyRate).Update(ctx, db.Values{"stats_flag": models.TooEasy}); err != nil {
-			return fmt.Errorf("flag easy questions: %w", err)
-		}
-		if _, err := enough().WhereRaw(rate+" <= ?", TooHardRate).Update(ctx, db.Values{"stats_flag": models.TooHard}); err != nil {
-			return fmt.Errorf("flag hard questions: %w", err)
-		}
-
-		return nil
-	})
 }

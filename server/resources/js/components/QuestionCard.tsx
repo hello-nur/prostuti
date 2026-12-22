@@ -17,6 +17,7 @@ export default function QuestionCard({ q, children }: { q: AdminQuestion; childr
                 </span>
                 <span className="text-mute">· {q.origin}</span>
                 {q.type === 'cq' && <span className="chip bg-pri-soft text-pri">CQ</span>}
+                {q.type === 'structured' && <span className="chip bg-pri-soft text-pri">Structured</span>}
                 {q.stats_flag && <span className="chip bg-warn-soft text-warn">{flagText[q.stats_flag]}</span>}
                 {q.sources?.map((s) => (
                     <span key={s.id} className="chip bg-line text-mute">
@@ -34,11 +35,12 @@ export default function QuestionCard({ q, children }: { q: AdminQuestion; childr
                 <MathText text={q.stem} />
             </p>
             {q.image_url && <img src={q.image_url} alt="" className="mt-2 max-h-40 rounded-lg border border-line" />}
-            {q.type === 'cq' ? (
+            {q.type === 'cq' || q.type === 'structured' ? (
                 <ol className="mt-2 space-y-1 text-sm text-mute">
                     {q.parts?.map((p, i) => (
                         <li key={p.id}>
-                            {partLabels[i]}) <MathText text={p.prompt} /> [{p.marks}]
+                            {q.type === 'cq' ? `${partLabels[i]})` : `(${'abcdefgh'[i]})`} <MathText text={p.prompt} />{' '}
+                            [{p.marks}]
                         </li>
                     ))}
                 </ol>

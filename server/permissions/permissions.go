@@ -44,6 +44,7 @@ const (
 	TeachersApprove  = "teachers.approve"
 	ClassesTeach     = "classes.teach"
 	CircularsManage  = "circulars.manage"
+	AdaptiveManage   = "adaptive.manage"
 )
 
 // Groups are the areas the Roles screen sorts its tick boxes into, in this order.
@@ -87,6 +88,7 @@ var All = []Permission{
 	{Key: TeachersApprove, Group: "people", En: "Approve teachers and see every class", Bn: "শিক্ষক অনুমোদন ও সব ক্লাস দেখা"},
 	{Key: ClassesTeach, Group: "people", En: "Run own classes and set homework", Bn: "নিজের ক্লাস চালানো ও কাজ দেওয়া"},
 	{Key: CircularsManage, Group: "exams", En: "Post admission and job circulars", Bn: "ভর্তি ও চাকরির বিজ্ঞপ্তি প্রকাশ"},
+	{Key: AdaptiveManage, Group: "questions", En: "Tune adaptive difficulty and switch it on per group", Bn: "অ্যাডাপ্টিভ কাঠিন্য ঠিক করা ও বিভাগে চালু করা"},
 }
 
 // Keys lists every permission key.

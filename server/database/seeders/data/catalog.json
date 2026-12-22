@@ -245,6 +245,20 @@
       "job_mental"
      ],
      "hidden": true
+    },
+    {
+     "slug": "du-science-english",
+     "name_en": "DU Science unit (English version)",
+     "name_bn": "ঢাবি বিজ্ঞান ইউনিট (ইংরেজি ভার্সন)",
+     "negative_mark": 0.25,
+     "subjects": [
+      "al_phy",
+      "al_che",
+      "al_math",
+      "al_bio",
+      "eng"
+     ],
+     "hidden": true
     }
    ]
   },
@@ -579,7 +593,243 @@
      "subjects": [
       "ielts_reading",
       "ielts_listening",
-      "ielts_writing"
+      "ielts_writing",
+      "ielts_speaking"
+     ],
+     "hidden": true
+    }
+   ]
+  },
+  {
+   "slug": "ssc-voc",
+   "name_en": "SSC (Vocational)",
+   "name_bn": "এসএসসি (ভোকেশনাল)",
+   "tracks": [
+    {
+     "slug": "ssc-voc-computer",
+     "name_en": "Computer and IT trade",
+     "name_bn": "কম্পিউটার ও আইটি ট্রেড",
+     "negative_mark": 0,
+     "subjects": [
+      "ban",
+      "eng",
+      "ssc_math",
+      "ssc_phy",
+      "ssc_che",
+      "voc_trade_computer"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "ssc-voc-electrical",
+     "name_en": "Electrical trade",
+     "name_bn": "ইলেকট্রিক্যাল ট্রেড",
+     "negative_mark": 0,
+     "subjects": [
+      "ban",
+      "eng",
+      "ssc_math",
+      "ssc_phy",
+      "ssc_che",
+      "voc_trade_electrical"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "ssc-voc-mechanics",
+     "name_en": "General Mechanics trade",
+     "name_bn": "জেনারেল মেকানিক্স ট্রেড",
+     "negative_mark": 0,
+     "subjects": [
+      "ban",
+      "eng",
+      "ssc_math",
+      "ssc_phy",
+      "ssc_che",
+      "voc_trade_mechanics"
+     ],
+     "hidden": true
+    }
+   ]
+  },
+  {
+   "slug": "hsc-voc",
+   "name_en": "HSC (Vocational)",
+   "name_bn": "এইচএসসি (ভোকেশনাল)",
+   "tracks": [
+    {
+     "slug": "hsc-voc-computer",
+     "name_en": "Computer trade",
+     "name_bn": "কম্পিউটার ট্রেড",
+     "negative_mark": 0,
+     "subjects": [
+      "ban",
+      "eng",
+      "hsc_phy",
+      "hsc_che",
+      "hvoc_trade_computer"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "hsc-voc-electrical",
+     "name_en": "Electrical trade",
+     "name_bn": "ইলেকট্রিক্যাল ট্রেড",
+     "negative_mark": 0,
+     "subjects": [
+      "ban",
+      "eng",
+      "hsc_phy",
+      "hsc_che",
+      "hvoc_trade_electrical"
+     ],
+     "hidden": true
+    }
+   ]
+  },
+  {
+   "slug": "hsc-bm",
+   "name_en": "HSC (Business Management)",
+   "name_bn": "এইচএসসি (ব্যবসায় ব্যবস্থাপনা)",
+   "tracks": [
+    {
+     "slug": "hsc-bm",
+     "name_en": "Business Management",
+     "name_bn": "ব্যবসায় ব্যবস্থাপনা",
+     "negative_mark": 0,
+     "subjects": [
+      "ban",
+      "eng",
+      "hbm_math",
+      "hbm_accounting",
+      "hbm_business",
+      "hbm_office"
+     ],
+     "hidden": true
+    }
+   ]
+  },
+  {
+   "slug": "diploma",
+   "name_en": "Diploma in Engineering",
+   "name_bn": "ডিপ্লোমা ইন ইঞ্জিনিয়ারিং",
+   "tracks": [
+    {
+     "slug": "diploma-computer",
+     "name_en": "Computer technology",
+     "name_bn": "কম্পিউটার টেকনোলজি",
+     "negative_mark": 0,
+     "subjects": [
+      "dip_math",
+      "dip_phy",
+      "dip_che",
+      "dip_eng",
+      "dip_cst"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "diploma-civil",
+     "name_en": "Civil technology",
+     "name_bn": "সিভিল টেকনোলজি",
+     "negative_mark": 0,
+     "subjects": [
+      "dip_math",
+      "dip_phy",
+      "dip_che",
+      "dip_eng",
+      "dip_civil"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "diploma-electrical",
+     "name_en": "Electrical technology",
+     "name_bn": "ইলেকট্রিক্যাল টেকনোলজি",
+     "negative_mark": 0,
+     "subjects": [
+      "dip_math",
+      "dip_phy",
+      "dip_che",
+      "dip_eng",
+      "dip_electrical"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "diploma-mechanical",
+     "name_en": "Mechanical technology",
+     "name_bn": "মেকানিক্যাল টেকনোলজি",
+     "negative_mark": 0,
+     "subjects": [
+      "dip_math",
+      "dip_phy",
+      "dip_che",
+      "dip_eng",
+      "dip_mechanical"
+     ],
+     "hidden": true
+    }
+   ]
+  },
+  {
+   "slug": "o-a-level",
+   "name_en": "O and A Level",
+   "name_bn": "ও এবং এ লেভেল",
+   "tracks": [
+    {
+     "slug": "o-level-cambridge",
+     "name_en": "Cambridge O Level",
+     "name_bn": "ক্যামব্রিজ ও লেভেল",
+     "negative_mark": 0,
+     "subjects": [
+      "ol_math",
+      "ol_phy",
+      "ol_che",
+      "ol_bio",
+      "ol_eng"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "o-level-edexcel",
+     "name_en": "Pearson Edexcel International GCSE",
+     "name_bn": "পিয়ারসন এডেক্সেল আইজিসিএসই",
+     "negative_mark": 0,
+     "subjects": [
+      "ol_math",
+      "ol_phy",
+      "ol_che",
+      "ol_bio",
+      "ol_eng"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "a-level-cambridge",
+     "name_en": "Cambridge A Level",
+     "name_bn": "ক্যামব্রিজ এ লেভেল",
+     "negative_mark": 0,
+     "subjects": [
+      "al_math",
+      "al_phy",
+      "al_che",
+      "al_bio",
+      "al_eng"
+     ],
+     "hidden": true
+    },
+    {
+     "slug": "a-level-edexcel",
+     "name_en": "Pearson Edexcel International A Level",
+     "name_bn": "পিয়ারসন এডেক্সেল ইন্টারন্যাশনাল এ লেভেল",
+     "negative_mark": 0,
+     "subjects": [
+      "al_math",
+      "al_phy",
+      "al_che",
+      "al_bio",
+      "al_eng"
      ],
      "hidden": true
     }
@@ -1851,6 +2101,422 @@
    "chapters": [
     "Task 1: describe a chart, map or process",
     "Task 2: essay"
+   ]
+  },
+  {
+   "slug": "voc_trade_computer",
+   "name_en": "Computer and Information Technology (trade)",
+   "name_bn": "কম্পিউটার ও ইনফরমেশন টেকনোলজি (ট্রেড)",
+   "icon": "💻",
+   "chapters": [
+    "Computer basics and safety",
+    "Operating systems and files",
+    "Word processing",
+    "Spreadsheets",
+    "Presentations",
+    "Networking and the internet",
+    "Hardware assembly and troubleshooting"
+   ]
+  },
+  {
+   "slug": "voc_trade_electrical",
+   "name_en": "General Electrical Works (trade)",
+   "name_bn": "জেনারেল ইলেকট্রিক্যাল ওয়ার্কস (ট্রেড)",
+   "icon": "🔌",
+   "chapters": [
+    "Electrical safety",
+    "Tools and materials",
+    "Ohm's law and circuits",
+    "House wiring",
+    "Earthing",
+    "Measuring instruments",
+    "Motors and transformers"
+   ]
+  },
+  {
+   "slug": "voc_trade_mechanics",
+   "name_en": "General Mechanics (trade)",
+   "name_bn": "জেনারেল মেকানিক্স (ট্রেড)",
+   "icon": "🔧",
+   "chapters": [
+    "Workshop safety",
+    "Measuring and marking",
+    "Hand tools and fitting",
+    "Drilling and lathe work",
+    "Welding basics",
+    "Fasteners and joints"
+   ]
+  },
+  {
+   "slug": "hvoc_trade_computer",
+   "name_en": "Computer Operation and Maintenance (trade)",
+   "name_bn": "কম্পিউটার অপারেশন অ্যান্ড মেইনটেন্যান্স (ট্রেড)",
+   "icon": "🖥",
+   "chapters": [
+    "Computer architecture",
+    "Operating system installation",
+    "Office applications",
+    "Databases",
+    "Networking and servers",
+    "Maintenance and troubleshooting",
+    "Web basics"
+   ]
+  },
+  {
+   "slug": "hvoc_trade_electrical",
+   "name_en": "Electrical Works and Maintenance (trade)",
+   "name_bn": "ইলেকট্রিক্যাল ওয়ার্কস অ্যান্ড মেইনটেন্যান্স (ট্রেড)",
+   "icon": "⚡",
+   "chapters": [
+    "AC and DC circuits",
+    "Industrial wiring",
+    "Motor control",
+    "Transformers",
+    "Generators",
+    "Electrical estimating"
+   ]
+  },
+  {
+   "slug": "hbm_accounting",
+   "name_en": "Accounting (Business Management)",
+   "name_bn": "হিসাববিজ্ঞান (ব্যবসায় ব্যবস্থাপনা)",
+   "icon": "📒",
+   "chapters": [
+    "Accounting basics",
+    "Journal and ledger",
+    "Trial balance",
+    "Final accounts",
+    "Cash book",
+    "Bank reconciliation"
+   ]
+  },
+  {
+   "slug": "hbm_business",
+   "name_en": "Business Organisation and Management",
+   "name_bn": "ব্যবসায় সংগঠন ও ব্যবস্থাপনা",
+   "icon": "🏢",
+   "chapters": [
+    "Forms of business",
+    "Management functions",
+    "Marketing",
+    "Human resources",
+    "Entrepreneurship",
+    "Banking and insurance"
+   ]
+  },
+  {
+   "slug": "hbm_office",
+   "name_en": "Computer Office Application",
+   "name_bn": "কম্পিউটার অফিস অ্যাপ্লিকেশন",
+   "icon": "🗂",
+   "chapters": [
+    "Typing and word processing",
+    "Spreadsheets for business",
+    "Presentations",
+    "Email and the internet",
+    "Office databases"
+   ]
+  },
+  {
+   "slug": "hbm_math",
+   "name_en": "Business Mathematics",
+   "name_bn": "ব্যবসায় গণিত",
+   "icon": "🧮",
+   "chapters": [
+    "Percentage and ratio",
+    "Interest",
+    "Profit and loss",
+    "Statistics basics",
+    "Sets and functions",
+    "Matrices"
+   ]
+  },
+  {
+   "slug": "dip_math",
+   "name_en": "Engineering Mathematics",
+   "name_bn": "ইঞ্জিনিয়ারিং ম্যাথমেটিক্স",
+   "icon": "📐",
+   "chapters": [
+    "Algebra",
+    "Trigonometry",
+    "Coordinate geometry",
+    "Differential calculus",
+    "Integral calculus",
+    "Vectors"
+   ]
+  },
+  {
+   "slug": "dip_phy",
+   "name_en": "Engineering Physics",
+   "name_bn": "ইঞ্জিনিয়ারিং ফিজিক্স",
+   "icon": "🔭",
+   "chapters": [
+    "Units and measurement",
+    "Motion and force",
+    "Work, energy and power",
+    "Heat",
+    "Waves and sound",
+    "Light",
+    "Electricity and magnetism"
+   ]
+  },
+  {
+   "slug": "dip_che",
+   "name_en": "Engineering Chemistry",
+   "name_bn": "ইঞ্জিনিয়ারিং কেমিস্ট্রি",
+   "icon": "⚗",
+   "chapters": [
+    "Atomic structure",
+    "Chemical bonds",
+    "Acids, bases and salts",
+    "Electrochemistry",
+    "Metals and corrosion",
+    "Water and fuels"
+   ]
+  },
+  {
+   "slug": "dip_eng",
+   "name_en": "Communicative English",
+   "name_bn": "কমিউনিকেটিভ ইংলিশ",
+   "icon": "🗣",
+   "chapters": [
+    "Grammar",
+    "Reading comprehension",
+    "Technical writing",
+    "Letters and emails",
+    "Speaking and presentations"
+   ]
+  },
+  {
+   "slug": "dip_cst",
+   "name_en": "Computer Science and Technology",
+   "name_bn": "কম্পিউটার সায়েন্স অ্যান্ড টেকনোলজি",
+   "icon": "💾",
+   "chapters": [
+    "Computer fundamentals",
+    "Programming in C",
+    "Data structures",
+    "Databases",
+    "Networking",
+    "Operating systems",
+    "Web development"
+   ]
+  },
+  {
+   "slug": "dip_civil",
+   "name_en": "Civil Technology",
+   "name_bn": "সিভিল টেকনোলজি",
+   "icon": "🏗",
+   "chapters": [
+    "Construction materials",
+    "Surveying",
+    "Building construction",
+    "Structural mechanics",
+    "Concrete",
+    "Estimating and costing"
+   ]
+  },
+  {
+   "slug": "dip_electrical",
+   "name_en": "Electrical Technology",
+   "name_bn": "ইলেকট্রিক্যাল টেকনোলজি",
+   "icon": "💡",
+   "chapters": [
+    "Basic electricity",
+    "DC and AC circuits",
+    "Electrical machines",
+    "Power systems",
+    "Measurements",
+    "Installation and wiring"
+   ]
+  },
+  {
+   "slug": "dip_mechanical",
+   "name_en": "Mechanical Technology",
+   "name_bn": "মেকানিক্যাল টেকনোলজি",
+   "icon": "⚙",
+   "chapters": [
+    "Engineering drawing",
+    "Workshop practice",
+    "Thermodynamics",
+    "Strength of materials",
+    "Machine elements",
+    "Manufacturing processes"
+   ]
+  },
+  {
+   "slug": "ol_math",
+   "name_en": "O Level Mathematics",
+   "name_bn": "ও লেভেল গণিত",
+   "icon": "➗",
+   "chapters": [
+    "Number",
+    "Algebra",
+    "Functions and graphs",
+    "Geometry",
+    "Mensuration",
+    "Trigonometry",
+    "Vectors and transformations",
+    "Probability",
+    "Statistics"
+   ]
+  },
+  {
+   "slug": "ol_phy",
+   "name_en": "O Level Physics",
+   "name_bn": "ও লেভেল পদার্থবিজ্ঞান",
+   "icon": "🧲",
+   "chapters": [
+    "Motion, forces and energy",
+    "Thermal physics",
+    "Waves",
+    "Electricity and magnetism",
+    "Nuclear physics",
+    "Space physics"
+   ]
+  },
+  {
+   "slug": "ol_che",
+   "name_en": "O Level Chemistry",
+   "name_bn": "ও লেভেল রসায়ন",
+   "icon": "🧪",
+   "chapters": [
+    "States of matter",
+    "Atoms, elements and compounds",
+    "Stoichiometry",
+    "Electrochemistry",
+    "Chemical energetics",
+    "Rates and equilibrium",
+    "Acids, bases and salts",
+    "The Periodic Table",
+    "Metals",
+    "Organic chemistry"
+   ]
+  },
+  {
+   "slug": "ol_bio",
+   "name_en": "O Level Biology",
+   "name_bn": "ও লেভেল জীববিজ্ঞান",
+   "icon": "🧬",
+   "chapters": [
+    "Cells",
+    "Movement in and out of cells",
+    "Biological molecules and enzymes",
+    "Plant nutrition",
+    "Human nutrition",
+    "Transport",
+    "Respiration and gas exchange",
+    "Coordination and response",
+    "Reproduction",
+    "Inheritance",
+    "Ecology"
+   ]
+  },
+  {
+   "slug": "ol_eng",
+   "name_en": "O Level English Language",
+   "name_bn": "ও লেভেল ইংরেজি ভাষা",
+   "icon": "📝",
+   "chapters": [
+    "Reading for meaning",
+    "Summary writing",
+    "Directed writing",
+    "Narrative and descriptive writing",
+    "Grammar and usage"
+   ]
+  },
+  {
+   "slug": "al_math",
+   "name_en": "A Level Mathematics",
+   "name_bn": "এ লেভেল গণিত",
+   "icon": "∫",
+   "chapters": [
+    "Pure: algebra and functions",
+    "Pure: coordinate geometry",
+    "Pure: sequences and series",
+    "Pure: trigonometry",
+    "Pure: differentiation",
+    "Pure: integration",
+    "Pure: vectors",
+    "Mechanics",
+    "Probability and statistics"
+   ]
+  },
+  {
+   "slug": "al_phy",
+   "name_en": "A Level Physics",
+   "name_bn": "এ লেভেল পদার্থবিজ্ঞান",
+   "icon": "⚛",
+   "chapters": [
+    "Measurements and kinematics",
+    "Dynamics and energy",
+    "Materials",
+    "Waves and superposition",
+    "Electricity",
+    "Circular motion and gravitation",
+    "Thermal physics",
+    "Fields",
+    "Quantum and nuclear physics"
+   ]
+  },
+  {
+   "slug": "al_che",
+   "name_en": "A Level Chemistry",
+   "name_bn": "এ লেভেল রসায়ন",
+   "icon": "🔬",
+   "chapters": [
+    "Atomic structure and bonding",
+    "Energetics",
+    "Kinetics and equilibrium",
+    "Redox and electrochemistry",
+    "Inorganic chemistry",
+    "Organic chemistry",
+    "Analysis and spectroscopy"
+   ]
+  },
+  {
+   "slug": "al_bio",
+   "name_en": "A Level Biology",
+   "name_bn": "এ লেভেল জীববিজ্ঞান",
+   "icon": "🌿",
+   "chapters": [
+    "Cell structure",
+    "Biological molecules",
+    "Enzymes",
+    "Cell membranes and transport",
+    "Cell division",
+    "Genetics and inheritance",
+    "Transport in plants and animals",
+    "Gas exchange",
+    "Infectious disease and immunity",
+    "Energy and respiration",
+    "Photosynthesis",
+    "Homeostasis",
+    "Ecology and evolution"
+   ]
+  },
+  {
+   "slug": "al_eng",
+   "name_en": "A Level English Language",
+   "name_bn": "এ লেভেল ইংরেজি ভাষা",
+   "icon": "📚",
+   "chapters": [
+    "Reading and analysis",
+    "Writing for audiences",
+    "Language change",
+    "Language and the self",
+    "Language acquisition"
+   ]
+  },
+  {
+   "slug": "ielts_speaking",
+   "name_en": "IELTS Speaking",
+   "name_bn": "আইইএলটিএস স্পিকিং",
+   "icon": "🎙",
+   "chapters": [
+    "Part 1: introduction and interview",
+    "Part 2: long turn (cue card)",
+    "Part 3: discussion"
    ]
   }
  ]

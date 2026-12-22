@@ -23,12 +23,12 @@ type CQForm struct {
 }
 
 func (f *CQForm) Rules() validation.Rules {
-	return validation.For(f, rule.Field(&f.Parts, rule.Required, rule.Max(4)))
+	return validation.For(f, rule.Field(&f.Parts, rule.Required, rule.Max(len(models.StructuredPartLabels))))
 }
 
 // StartCQAnswer sends a student's answers to a creative question for marking and returns the answer to poll.
 func StartCQAnswer(r *web.Request) *web.Response {
-	question, err := model.Query[models.Question]().With("parts").WhereEq("status", models.Published).WhereEq("type", models.CQ).FromRoute(r, "question")
+	question, err := model.Query[models.Question]().With("parts").WhereEq("status", models.Published).WhereIn("type", models.WrittenTypes).FromRoute(r, "question")
 	if err != nil {
 		return web.Fail(err)
 	}

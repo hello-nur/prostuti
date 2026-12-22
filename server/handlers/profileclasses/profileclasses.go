@@ -17,7 +17,11 @@ import (
 
 func Edit(r *web.Request) *web.Response {
 	levels, err := model.Query[models.Level]().
-		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] { return q.OrderBy("sort") }).
+		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] {
+			// A group's new curriculum version is not a choice of its own: students pick the group and the move day
+			// decides the version.
+			return q.WhereRaw("not exists (select 1 from tracks o where o.replaced_by = tracks.id)").OrderBy("sort")
+		}).
 		OrderBy("sort").
 		Get(r)
 	if err != nil {
@@ -51,6 +55,15 @@ func Edit(r *web.Request) *web.Response {
 	if user.Student != nil {
 		student = *user.Student
 	}
+	// A student on a new version sees the group they picked chosen.
+	picked := user.TrackSlug()
+	groups, err := db.Table("tracks").WhereRaw("replaced_by = (select id from tracks where slug = ?)", picked).Pluck[string](r, "slug")
+	if err != nil {
+		return web.Fail(err)
+	}
+	if len(groups) > 0 {
+		picked = groups[0]
+	}
 	studyChange, err := profile.LatestStudyChange(r, user.ID)
 	if err != nil {
 		return web.Fail(err)
@@ -61,6 +74,7 @@ func Edit(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Profile/Class", inertia.Props{
+		"picked":      picked,
 		"levels":      levels,
 		"openTracks":  open,
 		"subjects":    subjects,

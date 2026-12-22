@@ -39,6 +39,8 @@ const (
 	PurposeSignIn = "sign-in"
 	PurposeAlert  = "alert"
 	PurposeTest   = "test"
+	// PurposeParents is the weekly summary a parent asked for about their child.
+	PurposeParents = "parents"
 )
 
 // Send texts to a number in +880 form and counts the message for the cost dashboard. It returns the gateway's reply so

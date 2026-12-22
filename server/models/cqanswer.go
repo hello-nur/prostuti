@@ -100,3 +100,59 @@ type IELTSWriting struct {
 func (IELTSWriting) TableName() string {
 	return "ielts_writings"
 }
+
+// IELTS Speaking statuses: the student records answers, then the AI transcribes and scores them.
+const (
+	SpeakingRecording = "recording"
+	SpeakingPending   = "pending"
+	SpeakingScored    = "scored"
+	SpeakingFailed    = "failed"
+)
+
+// SpeakingBands are the four public IELTS Speaking criteria, each 0 to 9, and the overall band in half bands.
+type SpeakingBands struct {
+	Fluency       float64 `json:"fluency"`
+	Lexical       float64 `json:"lexical"`
+	Grammar       float64 `json:"grammar"`
+	Pronunciation float64 `json:"pronunciation"`
+	Overall       float64 `json:"overall"`
+}
+
+// IELTSSpeaking is one Speaking practice test in three parts, like the real test.
+type IELTSSpeaking struct {
+	ID         int64                   `json:"id"`
+	UserID     int64                   `json:"user_id"`
+	Status     string                  `json:"status" db:",default"`
+	Keep       bool                    `json:"keep" db:",default"`
+	Bands      *db.JSON[SpeakingBands] `json:"bands"`
+	FeedbackEn *string                 `json:"feedback_en"`
+	FeedbackBn *string                 `json:"feedback_bn"`
+	Error      *string                 `json:"-"`
+	ScoredAt   *time.Time              `json:"scored_at"`
+	CreatedAt  time.Time               `json:"created_at"`
+	UpdatedAt  time.Time               `json:"updated_at"`
+
+	Answers []SpeakingAnswer `json:"answers,omitzero" model:"has_many,foreign_key=ielts_speaking_id"`
+}
+
+func (IELTSSpeaking) TableName() string { return "ielts_speakings" }
+
+// SpeakingAnswer is one question of a Speaking test with the student's recording and its transcript.
+type SpeakingAnswer struct {
+	ID              int64     `json:"id"`
+	IELTSSpeakingID int64     `json:"ielts_speaking_id" db:"ielts_speaking_id"`
+	QuestionID      int64     `json:"question_id"`
+	Part            int       `json:"part"`
+	Position        int       `json:"position"`
+	AudioPath       *string   `json:"-"`
+	Transcript      *string   `json:"transcript"`
+	Seconds         float64   `json:"seconds" db:",default"`
+	CreatedAt       time.Time `json:"created_at"`
+	UpdatedAt       time.Time `json:"updated_at"`
+
+	// Recorded tells the page an answer has a recording without giving its private path.
+	Recorded bool      `json:"recorded" db:"-"`
+	Question *Question `json:"question,omitzero" model:"belongs_to"`
+}
+
+func (SpeakingAnswer) TableName() string { return "ielts_speaking_answers" }

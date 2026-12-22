@@ -1,10 +1,12 @@
 import { Link, useForm } from '@inertiajs/react';
-import { type CQPartInfo, cqLetters } from '@/components/CQMarks';
+import { type CQPartInfo, partLabel } from '@/components/CQMarks';
 import MathText from '@/components/MathText';
 import AppLayout from '@/layouts/AppLayout';
 
-type Key = 'answer_1' | 'answer_2' | 'answer_3' | 'answer_4';
-type ImageKey = 'image_1' | 'image_2' | 'image_3' | 'image_4';
+const numbers = [1, 2, 3, 4, 5, 6, 7, 8] as const;
+type Key = `answer_${(typeof numbers)[number]}`;
+type ImageKey = `image_${(typeof numbers)[number]}`;
+type Fields = Record<Key, string> & Record<ImageKey, File | null>;
 
 export default function Answer({
     question,
@@ -14,23 +16,21 @@ export default function Answer({
     closed,
     past,
 }: {
-    question: { id: number; stem: string; parts: CQPartInfo[] };
+    question: { id: number; type: string; stem: string; parts: CQPartInfo[] };
     image: string | null;
     used: number;
     limit: number;
     closed: string;
     past: { id: number; status: string; created_at: string }[];
 }) {
-    const form = useForm({
-        answer_1: '',
-        answer_2: '',
-        answer_3: '',
-        answer_4: '',
-        image_1: null as File | null,
-        image_2: null as File | null,
-        image_3: null as File | null,
-        image_4: null as File | null,
-    });
+    const form = useForm<Fields>(
+        Object.fromEntries(
+            numbers.flatMap((n) => [
+                [`answer_${n}`, ''],
+                [`image_${n}`, null],
+            ]),
+        ) as Fields,
+    );
 
     return (
         <AppLayout title="Write your answer">
@@ -72,7 +72,7 @@ export default function Answer({
                         return (
                             <label key={p.id} className="card grid gap-2 p-4 text-sm">
                                 <span>
-                                    <b className="mr-2">{cqLetters[p.part - 1]})</b>
+                                    <b className="mr-2">{partLabel(question.type, p.part)}</b>
                                     <MathText text={p.prompt} />
                                     <span className="ml-2 text-xs text-mute">[{p.marks}]</span>
                                 </span>

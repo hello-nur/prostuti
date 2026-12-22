@@ -6,4 +6,5 @@ var All = []any{
 	MarkCQAnswer{},
 	SolveSnap{},
 	ScoreIELTSWriting{},
+	ScoreIELTSSpeaking{},
 }

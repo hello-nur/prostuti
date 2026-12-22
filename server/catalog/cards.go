@@ -53,10 +53,7 @@ func Card(ctx context.Context, q models.Question, saved map[int64]*int64) StudyC
 		card.Options = append(card.Options, CardOption{ID: o.ID, Text: o.Text, IsCorrect: o.IsCorrect})
 	}
 	for _, p := range q.Parts {
-		label := ""
-		if p.Part < len(models.CQPartLabels) {
-			label = models.CQPartLabels[p.Part]
-		}
+		label := models.PartLabel(q.Type, p.Part)
 		card.Parts = append(card.Parts, CardPart{Label: label, Prompt: p.Prompt, ModelAnswer: p.ModelAnswer, Marks: p.Marks})
 	}
 	for _, s := range q.Sources {
