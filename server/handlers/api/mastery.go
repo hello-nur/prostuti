@@ -22,9 +22,9 @@ func Mastery(r *web.Request) *web.Response {
 	if resp := needsProfile(user); resp != nil {
 		return resp
 	}
-	chapters, err := db.Select[chapterLevel](r, `select s.slug as subject, c.number as chapter, m.level, m.score
+	chapters, err := db.Select[chapterLevel](r, `select s.slug as subject, coalesce(c.app_number, c.number) as chapter, m.level, m.score
 		from mastery m join chapters c on c.id = m.chapter_id join subjects s on s.id = c.subject_id
-		where m.user_id = ? and m.topic_id is null order by s.id, c.number`, user.ID)
+		where m.user_id = ? and m.topic_id is null order by s.id, coalesce(c.app_number, c.number)`, user.ID)
 	if err != nil {
 		return web.Fail(err)
 	}

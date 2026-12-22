@@ -21,6 +21,7 @@ var All = []laravel.Seeder{
 	{Name: "school", Run: School, WithoutEvents: true},
 	{Name: "versions", Run: Versions, WithoutEvents: true},
 	{Name: "reading", Run: Reading, WithoutEvents: true},
+	{Name: "book_chapters", Run: BookChapters, WithoutEvents: true},
 	{Name: "templates", Run: Templates, WithoutEvents: true},
 	{Name: "ielts", Run: IELTS, WithoutEvents: true},
 }
@@ -184,7 +185,7 @@ func addQuestions(ctx context.Context, questions []bankQuestion, note string) er
 	}
 	chapterIDs := map[string]models.Chapter{}
 	for _, c := range chapters {
-		chapterIDs[fmt.Sprintf("%s/%d", c.Subject.Slug, c.Number)] = c
+		chapterIDs[fmt.Sprintf("%s/%d", c.Subject.Slug, c.ForApp())] = c
 	}
 
 	var present []struct {

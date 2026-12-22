@@ -1,4 +1,4 @@
-// Package reading shows a chapter as a book the student reads page by page.
+// Package reading opens a chapter: its own pages of the NCTB textbook, or our text while the pages are not known.
 package reading
 
 import (
@@ -32,7 +32,7 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if err := catalog.MarkReading(r, chapters); err != nil {
+	if err := catalog.MarkReading(r, *chapter.Subject, chapters); err != nil {
 		return web.Fail(err)
 	}
 	cards, err := catalog.SubjectCards(r, chapter.SubjectID)
@@ -65,6 +65,7 @@ func Show(r *web.Request) *web.Response {
 
 	return inertia.Render("Reading/Show", inertia.Props{
 		"chapter":   chapter.In(version),
+		"book":      chapter.BookPages(*chapter.Subject, version),
 		"text":      text,
 		"cards":     own,
 		"questions": questions,

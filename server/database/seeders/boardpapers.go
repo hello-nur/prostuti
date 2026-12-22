@@ -83,7 +83,7 @@ func SeedBoardPaper(ctx context.Context, seed BoardPaperSeed) error {
 		for _, item := range seed.Questions {
 			chapter, err := model.Query[models.Chapter]().
 				WhereEq("subject_id", subject.ID).
-				WhereEq("number", item.Chapter).
+				WhereRaw(models.AppNumberSQL+" = ?", item.Chapter).
 				First(ctx)
 			if err != nil {
 				return fmt.Errorf("find chapter %s %d: %w", seed.Subject, item.Chapter, err)

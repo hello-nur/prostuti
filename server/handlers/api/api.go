@@ -63,7 +63,7 @@ func Catalog(r *web.Request) *web.Response {
 
 	subjects, err := model.Query[models.Subject]().
 		WithQuery("chapters", func(q *model.Builder[models.Chapter]) *model.Builder[models.Chapter] {
-			return q.OrderBy("number").WithCountQuery("questions", func(q *model.Builder[models.Question]) *model.Builder[models.Question] {
+			return q.OrderByRaw(models.AppNumberSQL).WithCountQuery("questions", func(q *model.Builder[models.Question]) *model.Builder[models.Question] {
 				return q.WhereEq("status", models.Published)
 			})
 		}).
@@ -106,7 +106,7 @@ func Catalog(r *web.Request) *web.Response {
 	for _, s := range subjects {
 		subject := catalogSubject{Slug: s.Slug, NameEn: s.NameEn, NameBn: s.NameBn, Icon: s.Icon}
 		for _, c := range s.Chapters {
-			subject.Chapters = append(subject.Chapters, catalogChapter{Number: c.Number, Name: c.Name, Questions: deref(c.QuestionsCount)})
+			subject.Chapters = append(subject.Chapters, catalogChapter{Number: c.ForApp(), Name: c.Name, Questions: deref(c.QuestionsCount)})
 		}
 		out.Subjects = append(out.Subjects, subject)
 	}
@@ -226,7 +226,7 @@ func toAPI(r *web.Request, link func(*string) *string, q models.Question, subjec
 	}
 	chapter := 0
 	if q.Chapter != nil {
-		chapter = q.Chapter.Number
+		chapter = q.Chapter.ForApp()
 	}
 	out := apiQuestion{
 		ID: q.ID, Subject: subject, Chapter: chapter, Question: q.Stem,
@@ -289,7 +289,7 @@ func Questions(r *web.Request) *web.Response {
 			return q.OrderBy("position")
 		})
 	if query.Chapter > 0 {
-		chapter, err := model.Query[models.Chapter]().WhereEq("subject_id", subject.ID).WhereEq("number", query.Chapter).First(r)
+		chapter, err := model.Query[models.Chapter]().WhereEq("subject_id", subject.ID).WhereRaw(models.AppNumberSQL+" = ?", query.Chapter).First(r)
 		if err != nil {
 			return web.Fail(err)
 		}

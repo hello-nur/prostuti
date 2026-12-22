@@ -21,7 +21,7 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if err := catalog.MarkReading(r, chapters); err != nil {
+	if err := catalog.MarkReading(r, subject, chapters); err != nil {
 		return web.Fail(err)
 	}
 
