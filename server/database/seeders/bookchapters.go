@@ -109,6 +109,10 @@ func followBook(ctx context.Context, subject models.Subject, starter []string, b
 	if _, err := db.Exec(ctx, "update chapters set app_number = number, number = number + ? where subject_id = ?", away, subject.ID); err != nil {
 		return err
 	}
+	// An update writes only what differs from the model, so the models must hold the moved numbers.
+	for i := range chapters {
+		chapters[i].Number += away
+	}
 	bangla := len(starter) > 0 && bengali.MatchString(starter[0])
 	for i, b := range book {
 		names := db.Values{"name": b.En, "name_bn": b.Bn, "name_en": nil}
