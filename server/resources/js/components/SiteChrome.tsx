@@ -24,7 +24,7 @@ export function SiteHeader() {
         <header className="relative z-10 bg-band text-band-ink">
             <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
                 <Link
-                    href={user ? '/dashboard' : '/'}
+                    href="/"
                     aria-label="Prostuti home"
                     className="rounded-lg focus-visible:outline-2 focus-visible:outline-band-ink"
                 >

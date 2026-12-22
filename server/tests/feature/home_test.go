@@ -28,9 +28,9 @@ func TestTheFrontPageCountsTheBankAndOffersRealQuestions(t *testing.T) {
 	}
 }
 
-func TestSignedInStudentsSkipTheFrontPage(t *testing.T) {
+func TestSignedInStudentsCanOpenTheFrontPage(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.Student)
 
-	client.ActingAs(&student).Get("/").AssertRedirect("/dashboard")
+	client.ActingAs(&student).Get("/").AssertOK().AssertInertia("Home")
 }
