@@ -96,7 +96,7 @@ jobs:
           ADMIN_EMAIL: admin@prostuti.local
           OUT: ${{ github.workspace }}/shots
         run: |
-          pip install playwright==1.48.0
+          pip install playwright==1.63.0
           python -m playwright install --with-deps chromium
           python tests/browser/smoke.py
           python tests/browser/formulas.py

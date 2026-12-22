@@ -67,9 +67,9 @@ func TestStudentsKeepTutorChatsBySubjectAndBookmarkThem(t *testing.T) {
 		AssertProp("saved", 1)
 	as.Get("/tutor/saved").AssertOK().
 		AssertInertia("Tutor/Saved").
-		AssertProp("answers.0.question", "What is a vector?").
-		AssertProp("answers.0.answer", "A vector has size and direction.").
-		AssertProp("answers.0.chat_title", "Physics — Vectors")
+		AssertProp("answers.data.0.question", "What is a vector?").
+		AssertProp("answers.data.0.answer", "A vector has size and direction.").
+		AssertProp("answers.data.0.chat_title", "Physics — Vectors")
 
 	as.Put(fmt.Sprintf("/tutor/chats/%s", chat.UUID), url.Values{"title": {"Vectors revision"}}).AssertRedirectBackWithoutErrors()
 	client.AssertDatabaseHas("tutor_chats", db.Values{"id": chat.ID, "title": "Vectors revision"})

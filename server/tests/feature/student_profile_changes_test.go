@@ -120,7 +120,7 @@ func TestAdminsApproveARequestAndTheStudentIsTold(t *testing.T) {
 		AssertOK().
 		AssertInertia("Admin/StudentProfileChanges").
 		AssertProp("requests.total", 1).
-		AssertProp("requests.data.0.user.name", "Student").
+		AssertProp("requests.data.0.user.name", student.Name).
 		AssertProp("freeLimit", 0)
 	client.ActingAs(&admin).Put(fmt.Sprintf("/admin/student-profile-changes/%d", change.ID), url.Values{
 		"status": {"approved"},
@@ -226,8 +226,8 @@ func TestAdminsFilterStudyChangeRequestsAndKeepTheirFiltersAfterADecision(t *tes
 	client := tests.New(t)
 	freeStudyChanges(t, client, 0)
 	admin := client.Create(factories.Staff(models.Admin))
-	science := client.Create(factories.Student)
-	business := client.Create(factories.Student)
+	science := client.Create(factories.Student, func(u *models.User) { u.Name = "Science Student" })
+	business := client.Create(factories.Student, func(u *models.User) { u.Name = "Business Student" })
 
 	client.ActingAs(&science).From("/profile/class").Put("/profile/class", url.Values{
 		"track": {"hsc-science"}, "reason": {"I need the HSC curriculum."},
