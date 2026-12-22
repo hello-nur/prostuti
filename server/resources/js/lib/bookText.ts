@@ -109,9 +109,3 @@ export function bookPages(body: string): BookPage[] {
 
     return pages;
 }
-
-/** The page a Google Drive file can be shown on inside another page, or "" for other addresses. */
-export function drivePreview(url: string): string {
-    const id = url.match(/^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)/)?.[1];
-    return id ? `https://drive.google.com/file/d/${id}/preview` : '';
-}

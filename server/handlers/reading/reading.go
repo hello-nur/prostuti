@@ -66,7 +66,6 @@ func Show(r *web.Request) *web.Response {
 	return inertia.Render("Reading/Show", inertia.Props{
 		"chapter":   chapter.In(version),
 		"text":      text,
-		"book":      chapter.Subject.Book(version),
 		"cards":     own,
 		"questions": questions,
 		"before":    before,

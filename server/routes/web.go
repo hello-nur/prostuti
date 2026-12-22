@@ -22,6 +22,8 @@ import (
 	"app/handlers/bank"
 	"app/handlers/board"
 	"app/handlers/bookmarks"
+	"app/handlers/bookparts"
+	"app/handlers/books"
 	"app/handlers/challengeattempts"
 	"app/handlers/challenges"
 	"app/handlers/classes"
@@ -220,6 +222,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Post("/placement", placements.Store).Name("placement.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("placement"))
 				route.Post("/mistakes", mistakes.Store).Name("mistakes.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("mistakes"))
 				route.Get("/subjects/{subject}", subjects.Show).Name("subjects.show")
+				route.Get("/books", books.Index).Name("books.index")
+				route.Get("/books/{subject}", books.Show).Name("books.show")
+				route.Get("/books/{subject}/part", bookparts.Show).Name("books.part").Middleware(middleware.ThrottlePerMinute(900).WithBucket("book-parts"))
 				route.Get("/read/{chapter}", reading.Show).Name("reading.show")
 				route.Get("/tests", attempts.Index).Name("attempts.index")
 				route.Get("/tests/new", attempts.Create).Name("attempts.create")

@@ -91,7 +91,7 @@ func TestTheMenuHidesPagesWithNothingForTheStudent(t *testing.T) {
 			t.Fatalf("want %s hidden while it is empty, got %v", path, list)
 		}
 	}
-	for _, path := range []string{"/friends", "/results", "/ask", "/tutor", "/ielts/writing"} {
+	for _, path := range []string{"/books", "/friends", "/results", "/ask", "/tutor", "/ielts/writing"} {
 		if slices.Contains(list, path) {
 			t.Fatalf("want %s shown, got %v", path, list)
 		}
@@ -131,7 +131,7 @@ func TestAdminsManageTheStudentPortal(t *testing.T) {
 
 	client.ActingAs(&reviewer).Get("/admin/student-portal").AssertForbidden()
 	client.ActingAs(&admin).Get("/admin/student-portal").AssertOK().AssertInertia("Admin/StudentPortal").
-		AssertProp("portal.getting_started", true).AssertProp("pages.0.path", "/bank").AssertProp("portal.league_min", 5)
+		AssertProp("portal.getting_started", true).AssertProp("pages.0.path", "/books").AssertProp("portal.league_min", 5)
 
 	form := settings.DefaultPortal()
 	form.StepDose = settings.Wording{En: "Do ten questions", Bn: "দশটি প্রশ্ন করো"}

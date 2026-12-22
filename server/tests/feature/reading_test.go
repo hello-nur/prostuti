@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"go.laravel.com/db"
+	"go.laravel.com/httpclienttest"
 	"go.laravel.com/model"
 
 	"app/database/factories"
@@ -43,17 +44,48 @@ func TestAStudentReadsAChapterInTheirVersion(t *testing.T) {
 	client.ActingAs(&student).Get("/subjects/ssc_bio").AssertOK().AssertProp("chapters.0.has_reading", false)
 }
 
-func TestAChapterWithoutATextOpensTheOfficialTextbook(t *testing.T) {
+func TestTheBooksMenuHasTheTextbooksOfTheStudentsSubjects(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.Student)
 	bio := subject(t, client, "ssc_bio")
-	if bio.BookBn == nil || !strings.HasPrefix(*bio.BookBn, "https://") || bio.BookEn == nil {
-		t.Fatal("Biology has no textbook address")
+	if bio.BookBn == nil || !strings.HasPrefix(*bio.BookBn, "https://") || bio.BookEn == nil || bio.BookBnMB == nil {
+		t.Fatal("Biology has no textbook address or size")
 	}
-	path := fmt.Sprintf("/read/%d", versionedChapter(t, client, "ssc_bio", 2).ID)
-	client.ActingAs(&student).Get(path).AssertOK().AssertProp("text", nil).AssertProp("book", *bio.BookBn)
+
+	client.ActingAs(&student).Get("/books").AssertOK().AssertProp("subjects.0.books.0.version", "bn")
+	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().
+		AssertProp("subject.books.0.url", *bio.BookBn).AssertProp("subject.books.0.mb", *bio.BookBnMB).
+		AssertProp("subject.books.1.url", *bio.BookEn)
 	student.StudyVersion = "en"
-	client.ActingAs(&student).Get(path).AssertOK().AssertProp("book", *bio.BookEn)
+	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().AssertProp("subject.books.0.url", *bio.BookEn)
+
+	// A book that both versions share is listed once.
+	bangla := subject(t, client, "c6_ban")
+	if n := len(bangla.Books("bn")); n != 1 {
+		t.Fatalf("want one shared book, got %d", n)
+	}
+	client.ActingAs(&student).Get("/books/none").AssertNotFound()
+}
+
+func TestALargeTextbookIsReadInParts(t *testing.T) {
+	client := tests.New(t)
+	student := client.Create(factories.Student)
+	http := httpclienttest.New(client)
+	http.Respond("drive.usercontent.google.com/*", httpclienttest.NewSequence(
+		httpclienttest.Text("").WithStatus(206).WithBody([]byte("%PDF")).
+			WithHeader("Content-Type", "application/pdf").WithHeader("Content-Range", "bytes 0-3/107753405"),
+		httpclienttest.Text("<html>Too many users have viewed this file</html>"),
+	))
+
+	path := "/books/ssc_bio/part?version=bn&from=0&to=3"
+	client.ActingAs(&student).Get(path).AssertOK().AssertHeader("X-Book-Range", "bytes 0-3/107753405").AssertSee("%PDF")
+	http.AssertSent(func(r *httpclienttest.Request) bool { return r.HasHeader("Range", "bytes=0-3") })
+	client.ActingAs(&student).Get(path).AssertStatus(502)
+
+	// The whole book cannot be taken at once, and a subject without a book has nothing to pass on.
+	client.ActingAs(&student).Get("/books/ssc_bio/part?version=bn&from=0&to=107753404").AssertStatus(416)
+	client.ActingAs(&student).Get("/books/job_bcs_none/part?version=bn&from=0&to=3").AssertNotFound()
+	http.AssertSentCount(2)
 }
 
 func TestSeedingReadingAgainKeepsWhatStaffWrote(t *testing.T) {
@@ -61,7 +93,12 @@ func TestSeedingReadingAgainKeepsWhatStaffWrote(t *testing.T) {
 	ctx := client.Context()
 	chapter := versionedChapter(t, client, "ssc_bio", 1)
 	bio := subject(t, client, "ssc_bio")
-	if _, err := db.Table("chapter_readings").WhereEq("chapter_id", chapter.ID).WhereEq("version", "bn").Update(ctx, db.Values{"body": "নতুন লেখা"}); err != nil {
+	admin := client.Create(factories.SuperAdmin)
+	// An older starter text that nobody changed is brought up to date.
+	if _, err := db.Table("chapter_readings").WhereEq("chapter_id", chapter.ID).WhereEq("version", "en").Update(ctx, db.Values{"body": "Old text"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Table("chapter_readings").WhereEq("chapter_id", chapter.ID).WhereEq("version", "bn").Update(ctx, db.Values{"body": "নতুন লেখা", "updated_by": admin.ID}); err != nil {
 		t.Fatal(err)
 	}
 	if err := model.Update(ctx, &bio, db.Values{"book_bn": "https://example.com/book.pdf"}); err != nil {
@@ -71,6 +108,7 @@ func TestSeedingReadingAgainKeepsWhatStaffWrote(t *testing.T) {
 		t.Fatal(err)
 	}
 	client.AssertDatabaseHas("chapter_readings", db.Values{"chapter_id": chapter.ID, "version": "bn", "body": "নতুন লেখা"})
+	client.AssertDatabaseMissing("chapter_readings", db.Values{"chapter_id": chapter.ID, "body": "Old text"})
 	client.AssertDatabaseHas("subjects", db.Values{"id": bio.ID, "book_bn": "https://example.com/book.pdf"})
 }
 
@@ -107,7 +145,7 @@ func TestStaffSetATextbookAddress(t *testing.T) {
 	form := url.Values{"name_en": {bio.NameEn}, "name_bn": {bio.NameBn}, "book_bn": {""}, "book_en": {"https://example.com/b.pdf"}}
 
 	client.ActingAs(&admin).From("/admin/syllabus").Put(path, form).AssertRedirectBackWithoutErrors()
-	client.AssertDatabaseHas("subjects", db.Values{"id": bio.ID, "book_bn": nil, "book_en": "https://example.com/b.pdf"})
+	client.AssertDatabaseHas("subjects", db.Values{"id": bio.ID, "book_bn": nil, "book_en": "https://example.com/b.pdf", "book_en_mb": nil})
 	form.Set("book_en", "javascript:alert(1)")
 	client.ActingAs(&admin).From("/admin/syllabus").Put(path, form).AssertRedirectBackWithErrors("book_en")
 }

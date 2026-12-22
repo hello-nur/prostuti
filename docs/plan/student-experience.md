@@ -106,7 +106,7 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 - [ ] Reader, admin page and SSC Biology chapter 1. The other chapters follow once the first is approved.
 
-**Build:** Read opens the chapter as a book: an opening page, sections in the textbook's order, page numbers, contents, text size, one page on a phone and two side by side on a computer. It remembers the page and follows the student's version. NCTB's official textbook opens beside it from NCTB's own address, and stands in for chapters not written yet.
+**Build:** Read opens the chapter as a book: an opening page, sections in the textbook's order, page numbers, contents, text size, one page on a phone and two side by side on a computer. It always opens at the first page, offers "Continue from page" for the last page read, and follows the student's version. Section numbers follow the textbook. A chapter that is not written yet has no Read button. The full NCTB textbook is over 100 MB, so it is never loaded in a chapter. Textbooks have their own Books menu, which previews a book page by page from NCTB's Google Drive; Drive cannot preview a file over 100 MB, so the site shows those itself, fetching only the parts a page needs and storing nothing. Staff show or hide the menu in Student portal.
 
 **Rights:** NCTB books are copyrighted, so chapter texts are written in our own words with our own drawings or free ones. Never paste a book's text or pictures.
 

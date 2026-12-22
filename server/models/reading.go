@@ -15,17 +15,34 @@ type ChapterReading struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
-// Book is the address of the subject's textbook in the given version, or in the other one when only that is known.
-func (s Subject) Book(version string) string {
-	first, second := s.BookBn, s.BookEn
-	if version == EnglishVersion {
-		first, second = second, first
-	}
-	for _, address := range []*string{first, second} {
-		if address != nil {
-			return *address
+// Book is a subject's official textbook in one version.
+type Book struct {
+	Version string `json:"version"`
+	URL     string `json:"url"`
+	// MB is the file's size in megabytes, 0 when it is not known.
+	MB int `json:"mb"`
+}
+
+// Books are the subject's textbooks, the given version's first. A book that both versions share comes once.
+func (s Subject) Books(version string) []Book {
+	books := []Book{}
+	add := func(version string, address *string, mb *int) {
+		if address == nil || *address == "" || len(books) > 0 && books[0].URL == *address {
+			return
 		}
+		b := Book{Version: version, URL: *address}
+		if mb != nil {
+			b.MB = *mb
+		}
+		books = append(books, b)
+	}
+	if version == EnglishVersion {
+		add(EnglishVersion, s.BookEn, s.BookEnMB)
+		add(BanglaVersion, s.BookBn, s.BookBnMB)
+	} else {
+		add(BanglaVersion, s.BookBn, s.BookBnMB)
+		add(EnglishVersion, s.BookEn, s.BookEnMB)
 	}
 
-	return ""
+	return books
 }

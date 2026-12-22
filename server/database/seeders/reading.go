@@ -26,11 +26,14 @@ var booksJSON []byte
 //go:embed data/reading
 var readingFiles embed.FS
 
-// Reading adds the textbook addresses and the chapter texts that are missing. It never changes one that is there.
+// Reading adds the textbook addresses and the chapter texts that are missing, and brings a starter text up to date while
+// no staff member has changed it. It never changes what staff wrote.
 func Reading(ctx context.Context) error {
 	var books map[string]struct {
-		Bn string `json:"bn"`
-		En string `json:"en"`
+		Bn   string `json:"bn"`
+		En   string `json:"en"`
+		BnMB int    `json:"bn_mb"`
+		EnMB int    `json:"en_mb"`
 	}
 	if err := json.Unmarshal(booksJSON, &books); err != nil {
 		return fmt.Errorf("read books: %w", err)
@@ -40,6 +43,14 @@ func Reading(ctx context.Context) error {
 			Update(ctx, db.Values{"book_bn": b.Bn, "book_en": b.En})
 		if err != nil {
 			return fmt.Errorf("book of %s: %w", slug, err)
+		}
+		// The sizes belong to these files only, not to an address that staff chose.
+		_, err = db.Exec(ctx, `update subjects set
+				book_bn_mb = case when book_bn = ? then ? else book_bn_mb end,
+				book_en_mb = case when book_en = ? then ? else book_en_mb end
+			where slug = ?`, b.Bn, b.BnMB, b.En, b.EnMB, slug)
+		if err != nil {
+			return fmt.Errorf("book size of %s: %w", slug, err)
 		}
 	}
 
@@ -62,10 +73,14 @@ func Reading(ctx context.Context) error {
 		if err != nil {
 			return fmt.Errorf("chapter %s %d: %w", slug, n, err)
 		}
-		_, _, err = model.FirstOrCreate[models.ChapterReading](ctx,
+		text := strings.TrimSpace(string(body))
+		reading, created, err := model.FirstOrCreate[models.ChapterReading](ctx,
 			db.Values{"chapter_id": chapter.ID, "version": version},
-			db.Values{"body": strings.TrimSpace(string(body)), "published": true})
+			db.Values{"body": text, "published": true})
+		if err != nil || created || reading.UpdatedBy != nil || reading.Body == text {
+			return err
+		}
 
-		return err
+		return model.Update(ctx, &reading, db.Values{"body": text})
 	})
 }

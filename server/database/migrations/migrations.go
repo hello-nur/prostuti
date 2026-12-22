@@ -74,4 +74,5 @@ var All = []db.Migration{
 	{Name: "2026_12_22_000011_make_question_papers_whole", Run: makeQuestionPapersWhole},
 	{Name: "2026_12_22_000012_add_study_versions", Run: addStudyVersions},
 	{Name: "2026_12_22_000013_add_reading", Run: addReading},
+	{Name: "2026_12_22_000014_add_book_sizes_to_subjects", Run: addBookSizesToSubjects},
 }
