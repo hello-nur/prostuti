@@ -1,6 +1,7 @@
 import MathText from '@/components/MathText';
 import { Link, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import { say, t } from '@/lib/lang';
 import type { SharedProps } from '@/types';
 import Icon from '@/components/Icon';
 
@@ -14,7 +15,6 @@ export interface SampleQuestion {
 }
 
 const letters = ['ক', 'খ', 'গ', 'ঘ', 'ঙ'];
-const bn = (n: number) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
 
 /**
  * A real question on an OMR answer sheet. Choosing an option fills its bubble like a pencil mark,
@@ -52,18 +52,16 @@ export default function OmrSheet({ questions, className = '' }: { questions: Sam
 
     return (
         <section
-            aria-label="Try a real Prostuti question"
+            aria-label={t('Try a real Prostuti question')}
             className={`relative rounded-[22px] bg-paper py-5 pr-5 pl-10 text-paper-ink shadow-[0_30px_60px_-24px_rgb(0_0_0/.6),0_2px_6px_rgb(0_0_0/.12)] sm:pr-6 sm:pl-11 ${className}`}
         >
             <span aria-hidden="true" className="timing-marks absolute top-6 bottom-6 left-3.5 w-2.5" />
 
             <header className="flex items-center justify-between gap-3 border-b-2 border-omr-ink/70 pb-2.5 text-[12px] font-semibold text-omr-ink">
                 <span className="shrink-0 tracking-wide whitespace-nowrap uppercase">
-                    প্রশ্ন {bn(index + 1)}/{bn(questions.length)} · Try one
+                    {t('Try one: question {0} of {1}', index + 1, questions.length)}
                 </span>
-                <span className="min-w-0 truncate text-right normal-case" title={q.subject.en}>
-                    {q.subject.bn}
-                </span>
+                <span className="min-w-0 truncate text-right normal-case">{say(q.subject.en, q.subject.bn)}</span>
             </header>
 
             <div key={q.id} className="animate-rise">
@@ -71,7 +69,7 @@ export default function OmrSheet({ questions, className = '' }: { questions: Sam
                     <MathText text={q.stem} />
                 </p>
 
-                <div role="group" aria-label="Answers" className="mt-4 space-y-2">
+                <div role="group" aria-label={t('Answers')} className="mt-4 space-y-2">
                     {q.options.map((option, i) => {
                         const chosen = picked === i;
                         const isRight = revealed && i === q.correct;
@@ -118,15 +116,15 @@ export default function OmrSheet({ questions, className = '' }: { questions: Sam
                         <div className="mt-4 rounded-xl border border-dashed border-paper-ink/25 p-3.5">
                             <p aria-live="polite" className="text-sm font-semibold">
                                 {picked === q.correct ? (
-                                    <span className="text-[#0b5d45]">ঠিক উত্তর! Correct.</span>
+                                    <span className="text-[#0b5d45]">{t('Correct!')}</span>
                                 ) : (
                                     <span className="text-omr-ink">
-                                        সঠিক উত্তর {letters[q.correct]}. The right answer is {letters[q.correct]}.
+                                        {t('The right answer is {0}.', letters[q.correct])}
                                     </span>
                                 )}
                             </p>
                             <p className="mt-1.5 text-sm leading-relaxed text-paper-mute">
-                                <span className="font-semibold text-paper-ink">ব্যাখ্যা · </span>
+                                <span className="font-semibold text-paper-ink">{t('Explanation')}: </span>
                                 <MathText text={q.explanation} />
                             </p>
                         </div>
@@ -135,7 +133,7 @@ export default function OmrSheet({ questions, className = '' }: { questions: Sam
             </div>
 
             <footer className="mt-4 flex min-h-11 items-center justify-between gap-3">
-                <span className="flex gap-1.5" aria-label={`${right} right out of ${score.length} answered`}>
+                <span className="flex gap-1.5" aria-label={t('{0} right out of {1} answered', right, score.length)}>
                     {questions.map((item, i) => (
                         <span
                             key={item.id}
@@ -155,16 +153,16 @@ export default function OmrSheet({ questions, className = '' }: { questions: Sam
                         onClick={next}
                         className="btn animate-rise bg-paper-ink px-4 py-2 text-paper hover:bg-graphite"
                     >
-                        Next question
+                        {t('Next question')}
                         <Icon name="arrow" className="size-4" />
                     </button>
                 )}
                 {done && (
                     <Link href={signedIn ? '/dashboard' : '/register'} className="btn-omr animate-rise px-4 py-2">
-                        {right}/{questions.length} right · Keep going free
+                        {t('{0}/{1} right · Keep going free', right, questions.length)}
                     </Link>
                 )}
-                {!revealed && <span className="text-xs text-paper-mute">Tap an answer · উত্তর বেছে নাও</span>}
+                {!revealed && <span className="text-xs text-paper-mute">{t('Tap an answer')}</span>}
             </footer>
         </section>
     );

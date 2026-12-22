@@ -1,5 +1,6 @@
 import { router, useForm } from '@inertiajs/react';
 import EmptyState from '@/components/EmptyState';
+import { dateLocale, say, t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
 
 interface AssignmentState {
@@ -13,11 +14,11 @@ interface AssignmentState {
     completed_at: string | null;
     late: boolean;
     chapter?: { name: string };
-    subject?: { name_en: string };
+    subject?: { name_en: string; name_bn: string };
 }
 
 const when = (iso: string) =>
-    new Date(iso).toLocaleString('en-GB', {
+    new Date(iso).toLocaleString(dateLocale, {
         timeZone: 'Asia/Dhaka',
         weekday: 'short',
         day: 'numeric',
@@ -36,8 +37,8 @@ export default function Classes({
     const join = useForm({ code: '' });
 
     return (
-        <AppLayout title="My classes">
-            <h1 className="text-2xl font-bold">My classes · আমার ক্লাস</h1>
+        <AppLayout title={t('My classes')}>
+            <h1 className="text-2xl font-bold">{t('My classes')}</h1>
             <form
                 className="card mt-4 flex gap-2 p-4"
                 onSubmit={(e) => {
@@ -47,12 +48,12 @@ export default function Classes({
             >
                 <input
                     className="field"
-                    placeholder="Class code from your teacher · শিক্ষকের দেওয়া কোড"
+                    placeholder={t('Class code from your teacher')}
                     value={join.data.code}
                     onChange={(e) => join.setData('code', e.target.value)}
                 />
                 <button className="btn-pri" disabled={join.processing}>
-                    Join
+                    {t('Join')}
                 </button>
             </form>
             {join.errors.code && <p className="mt-1 text-sm text-bad">{join.errors.code}</p>}
@@ -61,24 +62,29 @@ export default function Classes({
                 <p className="mt-3 text-sm text-mute">{classes.map((c) => `${c.name} (${c.teacher})`).join(' · ')}</p>
             )}
 
-            <h2 className="mt-6 text-lg font-semibold">Assignments · বাড়ির কাজ</h2>
+            <h2 className="mt-6 text-lg font-semibold">{t('Assignments')}</h2>
             <ul className="card mt-2 divide-y divide-line text-sm">
                 {assignments.map((a) => (
                     <li key={a.id} className="flex flex-wrap items-center gap-3 p-3">
                         <span className="min-w-0 flex-1">
                             <b>{a.title}</b>
                             <span className="block text-xs text-mute">
-                                {a.class_name} · {a.chapter?.name ?? a.subject?.name_en} · due {when(a.due_at)}
+                                {t(
+                                    '{0} · {1} · due {2}',
+                                    a.class_name,
+                                    a.chapter?.name ?? say(a.subject?.name_en, a.subject?.name_bn),
+                                    when(a.due_at),
+                                )}
                             </span>
                         </span>
                         {a.completed_at ? (
-                            <span className="text-ok">Done ✓</span>
+                            <span className="text-ok">{t('Done ✓')}</span>
                         ) : (
                             <button
                                 className={a.late ? 'btn-soft px-3 py-1.5' : 'btn-pri px-3 py-1.5'}
                                 onClick={() => router.post(`/assignments/${a.id}/attempt`)}
                             >
-                                {a.late ? 'Start (late)' : 'Start'}
+                                {a.late ? t('Start (late)') : t('Start')}
                             </button>
                         )}
                     </li>
@@ -87,10 +93,9 @@ export default function Classes({
                     <li>
                         <EmptyState
                             icon="list"
-                            text="No homework right now. Join a class with the code your teacher gives you."
-                            bn="এখন কোনো কাজ নেই। শিক্ষকের দেওয়া কোড দিয়ে ক্লাসে যোগ দাও।"
+                            text={t('No homework right now. Join a class with the code your teacher gives you.')}
                             href="/dashboard#subjects"
-                            action="Practise a chapter · অনুশীলন করো"
+                            action={t('Practise a chapter')}
                             className="border-0"
                         />
                     </li>

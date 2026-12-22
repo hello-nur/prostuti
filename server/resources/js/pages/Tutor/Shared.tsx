@@ -1,6 +1,7 @@
 import { Link, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import AIText from '@/components/AIText';
+import { dateLocale, t } from '@/lib/lang';
 import Icon from '@/components/Icon';
 import MathText from '@/components/MathText';
 import AppLayout from '@/layouts/AppLayout';
@@ -43,16 +44,16 @@ export default function Shared({
         };
     }, [printing]);
 
-    const about = [subject || 'General chat', topic].filter((part) => part && part !== title).join(' · ');
+    const about = [subject || t('General chat'), topic].filter((part) => part && part !== title).join(' · ');
 
     return (
-        <AppLayout title={`${title} · Shared tutor chat`}>
+        <AppLayout title={t('{0} · Shared tutor chat', title)}>
             <div className="mx-auto max-w-3xl">
                 <p className="text-sm text-mute">
                     <Icon name="chat" className="mr-1 inline size-4 align-[-3px] text-pri" />
-                    {mine ? 'You shared this chat' : `${sharedBy} shared this AI tutor chat with you`}
+                    {mine ? t('You shared this chat') : t('{0} shared this AI tutor chat with you', sharedBy)}
                     {sharedAt &&
-                        ` · ${new Date(sharedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`}
+                        ` · ${new Date(sharedAt).toLocaleDateString(dateLocale, { day: 'numeric', month: 'short', year: 'numeric' })}`}
                 </p>
                 <h1 className="mt-1 text-2xl font-bold break-words">{title}</h1>
                 {about && <p className="mt-1 text-sm text-mute">{about}</p>}
@@ -60,7 +61,7 @@ export default function Shared({
                 <div className="mt-4 flex flex-wrap gap-2 print:hidden">
                     {mine ? (
                         <Link href="/tutor" className="btn-soft">
-                            Back to my chats
+                            {t('Back to my chats')}
                         </Link>
                     ) : (
                         <button
@@ -76,7 +77,7 @@ export default function Shared({
                             }
                         >
                             <Icon name="plus" className="size-4" />
-                            {saving ? 'Saving…' : 'Save a copy to my chats'}
+                            {saving ? t('Saving…') : t('Save a copy to my chats')}
                         </button>
                     )}
                     <button
@@ -86,23 +87,25 @@ export default function Shared({
                         onClick={() => setPrinting(true)}
                     >
                         <Icon name="upload" className="size-4 rotate-180" />
-                        Save as PDF
+                        {t('Save as PDF')}
                     </button>
                 </div>
                 {mine ? (
                     <p className="mt-2 text-xs text-mute print:hidden">
-                        This is how friends see your chat. Stop sharing from the chat’s Share button.
+                        {t('This is how friends see your chat. Stop sharing from the chat’s Share button.')}
                     </p>
                 ) : (
                     <p className="mt-2 text-xs text-mute print:hidden">
-                        A copy goes to your own AI tutor chats, so you can keep asking about it. {sharedBy} never sees
-                        what you ask.
+                        {t(
+                            'A copy goes to your own AI tutor chats, so you can keep asking about it. {0} never sees what you ask.',
+                            sharedBy,
+                        )}
                     </p>
                 )}
 
                 <div className="mt-6 space-y-4">
                     {messages.length === 0 && (
-                        <p className="card p-6 text-center text-sm text-mute">This chat has no messages yet.</p>
+                        <p className="card p-6 text-center text-sm text-mute">{t('This chat has no messages yet.')}</p>
                     )}
                     {messages.map((m, i) =>
                         m.role === 'user' ? (
@@ -124,7 +127,7 @@ export default function Shared({
                 </div>
 
                 <p className="mt-6 hidden border-t border-black pt-2 text-xs print:block">
-                    Made with Prostuti. AI answers may contain mistakes — check with your textbook.
+                    {t('Made with Prostuti. AI answers may contain mistakes — check with your textbook.')}
                 </p>
             </div>
         </AppLayout>

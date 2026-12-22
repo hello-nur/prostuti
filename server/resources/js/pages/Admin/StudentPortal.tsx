@@ -16,6 +16,7 @@ interface Portal {
     step_school: Wording;
     pages: Record<string, Mode>;
     league_min: number;
+    language: string;
 }
 
 interface MenuPage {
@@ -83,6 +84,26 @@ export default function StudentPortal({
                         Save
                     </button>
                 </div>
+
+                <section className="card p-5">
+                    <label className="block text-sm">
+                        <span className="block font-medium">Language for new students · নতুন শিক্ষার্থীর ভাষা</span>
+                        <select
+                            className="field mt-1 max-w-60"
+                            value={data.language}
+                            onChange={(e) => setData('language', e.target.value)}
+                        >
+                            <option value="bn">বাংলা (Bangla)</option>
+                            <option value="en">English</option>
+                        </select>
+                        <span className="mt-1 block text-mute">
+                            Student, parent and sign-in pages open in this language until the person picks one
+                            themselves, on the sign-in page, in the account menu or on their profile. The admin panel
+                            stays in English.
+                        </span>
+                        {errors.language && <span className="block text-bad">{errors.language}</span>}
+                    </label>
+                </section>
 
                 <section className="card p-5" aria-labelledby="menu-pages">
                     <h2 id="menu-pages" className="font-semibold">

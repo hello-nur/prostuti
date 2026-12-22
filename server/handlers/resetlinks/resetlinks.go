@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 )
 
@@ -56,7 +57,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Your new password is saved.")
+	lang.Flash(r, "toast", "Your new password is saved.")
 
 	return web.Redirect("/dashboard")
 }

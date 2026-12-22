@@ -14,6 +14,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 )
 
@@ -56,7 +57,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Your number is verified.")
+	lang.Flash(r, "toast", "Your number is verified.")
 
 	return auth.RedirectIntended("/dashboard")
 }

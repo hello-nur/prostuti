@@ -69,4 +69,5 @@ var All = []db.Migration{
 	{Name: "2026_12_22_000006_add_curriculum_versions", Run: addCurriculumVersions},
 	{Name: "2026_12_22_000007_add_ai_answers_and_parent_accounts", Run: addAIAnswersAndParentAccounts},
 	{Name: "2026_12_22_000008_add_guide_closed_at_to_students", Run: addGuideClosedAtToStudents},
+	{Name: "2026_12_22_000009_add_language_to_users", Run: addLanguageToUsers},
 }

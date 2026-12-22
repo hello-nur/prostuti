@@ -1,6 +1,7 @@
 import { Link, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import MathText from '@/components/MathText';
+import { say, t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
 
 interface Item {
@@ -19,7 +20,7 @@ interface Snap {
     steps: string | null;
     answer: string | null;
     similar: Item[] | null;
-    subject?: { name_en: string };
+    subject?: { name_en: string; name_bn: string };
     chapter?: { number: number; name: string };
 }
 
@@ -36,12 +37,12 @@ function Practice({ item, n }: { item: Item; n: number }) {
                 {item.unreviewed ? (
                     <span
                         className="chip bg-warn-soft text-warn"
-                        title="Written by the AI just now; no teacher has checked it yet."
+                        title={t('Written by the AI just now; no teacher has checked it yet.')}
                     >
-                        AI-made, not yet checked · যাচাই করা হয়নি
+                        {t('AI-made, not yet checked')}
                     </span>
                 ) : (
-                    <span className="chip bg-ok-soft text-ok">From the question bank · প্রশ্ন ব্যাংক</span>
+                    <span className="chip bg-ok-soft text-ok">{t('From the question bank')}</span>
                 )}
             </p>
             <ol className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -86,46 +87,52 @@ export default function SnapShow({ snap }: { snap: Snap }) {
     });
 
     return (
-        <AppLayout title="Snap a question">
+        <AppLayout title={t('Snap a question')}>
             <Link href="/snap" className="text-sm text-pri hover:underline">
-                ← Snap another
+                {t('← Snap another')}
             </Link>
             <div className="mt-3 grid gap-4 md:grid-cols-[220px_1fr]">
                 <img
                     src={`/snap/${snap.id}/photo`}
-                    alt="Your photo"
+                    alt={t('Your photo')}
                     className="max-h-72 rounded-lg border border-line"
                 />
                 <div>
                     {pending && (
                         <p className="card p-4 text-sm">
-                            <span className="mr-2 inline-block animate-spin">⏳</span>Reading your question… · তোমার প্রশ্ন
-                            পড়া হচ্ছে…
+                            <span className="mr-2 inline-block animate-spin">⏳</span>
+                            {t('Reading your question…')}
                         </p>
                     )}
                     {snap.status === 'failed' && (
                         <p className="card p-4 text-sm">
-                            We could not read a question in this photo. Try again with the page flat, in good light, and
-                            the question filling the picture. It does not count against today's limit.
+                            {t(
+                                "We could not read a question in this photo. Try again with the page flat, in good light, and the question filling the picture. It does not count against today's limit.",
+                            )}
                         </p>
                     )}
                     {snap.status === 'done' && (
                         <article className="card p-4 text-sm">
                             {snap.chapter && (
                                 <p className="text-xs text-mute">
-                                    {snap.subject?.name_en} · Chapter {snap.chapter.number}: {snap.chapter.name}
+                                    {t(
+                                        '{0} · Chapter {1}: {2}',
+                                        say(snap.subject?.name_en, snap.subject?.name_bn),
+                                        snap.chapter.number,
+                                        snap.chapter.name,
+                                    )}
                                 </p>
                             )}
                             <p className="mt-1 font-medium">
                                 <MathText text={snap.read ?? ''} />
                             </p>
-                            <h2 className="mt-4 font-semibold">Step by step · ধাপে ধাপে</h2>
+                            <h2 className="mt-4 font-semibold">{t('Step by step')}</h2>
                             <div className="mt-1 whitespace-pre-line">
                                 <MathText text={snap.steps ?? ''} />
                             </div>
                             {snap.answer && (
                                 <p className="mt-3 rounded-lg bg-ok-soft p-2">
-                                    <b>Answer · উত্তর:</b> <MathText text={snap.answer} />
+                                    <b>{t('Answer')}:</b> <MathText text={snap.answer} />
                                 </p>
                             )}
                         </article>
@@ -134,7 +141,7 @@ export default function SnapShow({ snap }: { snap: Snap }) {
             </div>
             {snap.status === 'done' && (snap.similar?.length ?? 0) > 0 && (
                 <>
-                    <h2 className="mt-6 text-lg font-semibold">Try three like it · একই রকম তিনটি</h2>
+                    <h2 className="mt-6 text-lg font-semibold">{t('Try three like it')}</h2>
                     <ol className="mt-2 grid gap-3">
                         {snap.similar?.map((it, i) => (
                             <Practice key={i} item={it} n={i + 1} />

@@ -1,12 +1,13 @@
+import { dateLocale, t } from '@/lib/lang';
 export type Role = 'student' | 'teacher' | 'reviewer' | 'exam_manager' | 'content_manager' | 'admin';
 
 export const roleText: Record<Role, string> = {
-    student: 'Student',
-    teacher: 'Teacher',
-    reviewer: 'Reviewer',
-    exam_manager: 'Exam manager',
-    content_manager: 'Content manager',
-    admin: 'Admin',
+    student: t('Student'),
+    teacher: t('Teacher'),
+    reviewer: t('Reviewer'),
+    exam_manager: t('Exam manager'),
+    content_manager: t('Content manager'),
+    admin: t('Admin'),
 };
 
 export interface AuthUser {
@@ -72,6 +73,8 @@ export interface StaffAlert {
 
 export interface SharedProps {
     name: string;
+    /** The language this page is written in: 'bn' or 'en'. */
+    lang: string;
     auth: { user: AuthUser | null };
     site: { notice: string; support_email: string; support_phone: string };
     studyAI: boolean;
@@ -223,16 +226,16 @@ export interface SavedResult {
 }
 
 export const resultKindText: Record<string, string> = {
-    board: 'Board exam',
-    bpsc: 'BCS',
-    job: 'Government job',
-    admission: 'University admission',
-    other: 'Other',
+    board: t('Board exam'),
+    bpsc: t('BCS'),
+    job: t('Government job'),
+    admission: t('University admission'),
+    other: t('Other'),
 };
 
 /** Dhaka time for exam windows, whatever the reader's device is set to. */
 export function dhakaTime(iso: string, withDate = true): string {
-    return new Date(iso).toLocaleString('en-GB', {
+    return new Date(iso).toLocaleString(dateLocale, {
         timeZone: 'Asia/Dhaka',
         ...(withDate ? { weekday: 'short', day: 'numeric', month: 'short' } : {}),
         hour: 'numeric',
@@ -353,10 +356,10 @@ export interface SupportTicket {
     messages?: TicketMessage[];
 }
 
-export const ticketStatusText: Record<TicketStatus, { en: string; bn: string }> = {
-    open: { en: 'Waiting for Prostuti', bn: 'প্রস্তুতির উত্তরের অপেক্ষায়' },
-    waiting: { en: 'Replied', bn: 'উত্তর দেওয়া হয়েছে' },
-    closed: { en: 'Closed', bn: 'বন্ধ' },
+export const ticketStatusText: Record<TicketStatus, string> = {
+    open: t('Waiting for Prostuti'),
+    waiting: t('Replied'),
+    closed: t('Closed'),
 };
 
 export interface TemplatePart {

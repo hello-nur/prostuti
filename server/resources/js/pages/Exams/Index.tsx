@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { round } from '@/components/format';
+import { say, t } from '@/lib/lang';
 import Icon from '@/components/Icon';
 import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
@@ -14,10 +15,10 @@ interface Listed extends Exam {
 }
 
 export const stateChip: Record<ExamState, { text: string; tone: string }> = {
-    live: { text: 'Live now', tone: 'bg-bad-soft text-bad' },
-    upcoming: { text: 'Upcoming', tone: 'bg-warn-soft text-warn' },
-    ended: { text: 'Ended', tone: 'bg-line text-mute' },
-    open: { text: 'Model test', tone: 'bg-pri-soft text-pri' },
+    live: { text: t('Live now'), tone: 'bg-bad-soft text-bad' },
+    upcoming: { text: t('Upcoming'), tone: 'bg-warn-soft text-warn' },
+    ended: { text: t('Ended'), tone: 'bg-line text-mute' },
+    open: { text: t('Model test'), tone: 'bg-pri-soft text-pri' },
 };
 
 export default function Index({ exams }: { exams: Listed[] }) {
@@ -26,36 +27,37 @@ export default function Index({ exams }: { exams: Listed[] }) {
     const past = exams.filter((e) => e.state === 'ended');
 
     return (
-        <AppLayout title="Exams">
+        <AppLayout title={t('Exams')}>
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold">Exams</h1>
+                    <h1 className="text-2xl font-bold">{t('Exams')}</h1>
                     <p className="mt-1 text-sm text-mute">
-                        Live exams run once, at the same time for everyone. Model tests are open whenever you are ready.
+                        {t(
+                            'Live exams run once, at the same time for everyone. Model tests are open whenever you are ready.',
+                        )}
                     </p>
                 </div>
                 <Link href="/leaderboard" className="btn-soft py-2">
-                    <Icon name="trophy" className="size-4" /> This week's leaderboard
+                    <Icon name="trophy" className="size-4" /> {t("This week's leaderboard")}
                 </Link>
             </div>
 
             {exams.length === 0 && (
                 <EmptyState
                     icon="calendar"
-                    text="No exams for your group yet. New live exams are announced in Notices."
-                    bn="তোমার বিভাগের জন্য এখনো পরীক্ষা নেই। নতুন পরীক্ষা নোটিশে জানানো হবে।"
+                    text={t('No exams for your group yet. New live exams are announced in Notices.')}
                     href="/tests/new"
-                    action="Make your own mock test · নিজে টেস্ট বানাও"
+                    action={t('Make your own mock test')}
                 />
             )}
 
             <Section
-                title="Live exams"
+                title={t('Live exams')}
                 exams={live}
-                empty={exams.length > 0 ? 'No live exam is scheduled right now.' : undefined}
+                empty={exams.length > 0 ? t('No live exam is scheduled right now.') : undefined}
             />
-            <Section title="Model tests" exams={models} />
-            <Section title="Past live exams" exams={past} />
+            <Section title={t('Model tests')} exams={models} />
+            <Section title={t('Past live exams')} exams={past} />
         </AppLayout>
     );
 }
@@ -91,16 +93,22 @@ function ExamCard({ exam }: { exam: Listed }) {
                 <span className={`chip ${chip.tone}`}>{chip.text}</span>
                 {exam.track && (
                     <span className="truncate text-xs text-mute">
-                        {exam.track.level?.name_en ? `${exam.track.level.name_en} · ` : ''}
-                        {exam.track.name_en}
+                        {exam.track.level?.name_en
+                            ? `${say(exam.track.level.name_en, exam.track.level.name_bn)} · `
+                            : ''}
+                        {say(exam.track.name_en, exam.track.name_bn)}
                     </span>
                 )}
-                {!exam.eligible && <span className="chip bg-warn-soft text-warn">Other group</span>}
+                {!exam.eligible && <span className="chip bg-warn-soft text-warn">{t('Other group')}</span>}
             </div>
             <h3 className="font-semibold leading-snug">{exam.title}</h3>
             <p className="text-sm text-mute">
-                {exam.questions_count ?? 0} questions · {exam.duration_minutes} minutes
-                {exam.negative_mark > 0 && ` · −${exam.negative_mark} per wrong answer`}
+                {t(
+                    '{0} questions · {1} minutes{2}',
+                    exam.questions_count ?? 0,
+                    exam.duration_minutes,
+                    exam.negative_mark > 0 && ' ' + t('· −{0} per wrong answer', exam.negative_mark),
+                )}
             </p>
             {exam.kind === 'live' && exam.starts_at && (
                 <p className="text-sm">
@@ -111,18 +119,18 @@ function ExamCard({ exam }: { exam: Listed }) {
             )}
             <p className="mt-auto pt-1 text-sm font-medium text-pri">
                 {!exam.eligible
-                    ? 'View details →'
+                    ? t('View details →')
                     : sat
                       ? sat.submitted_at
                           ? exam.state === 'live'
-                              ? 'Submitted · rank opens when it ends'
-                              : `Your score ${round(sat.score)}/${sat.total} · see rank`
-                          : 'Continue your sitting →'
+                              ? t('Submitted · rank opens when it ends')
+                              : t('Your score {0}/{1} · see rank', round(sat.score), sat.total)
+                          : t('Continue your sitting →')
                       : exam.state === 'upcoming'
-                        ? 'Details'
+                        ? t('Details')
                         : exam.state === 'ended'
-                          ? 'See ranks'
-                          : 'Start →'}
+                          ? t('See ranks')
+                          : t('Start →')}
             </p>
         </Link>
     );

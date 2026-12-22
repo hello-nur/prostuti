@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 )
 
@@ -68,7 +69,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Thanks. We got your report and will reply here. · রিপোর্ট পেয়েছি, এখানেই উত্তর দেব।")
+	lang.Flash(r, "toast", "Thanks. We got your report and will reply here. · রিপোর্ট পেয়েছি, এখানেই উত্তর দেব।")
 
 	return web.RedirectRoute("support.index")
 }

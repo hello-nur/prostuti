@@ -9,6 +9,7 @@ import (
 
 	"app/actions"
 	"app/database/factories"
+	"app/lang"
 	"app/models"
 	"app/settings"
 	"app/tests"
@@ -26,7 +27,7 @@ func TestStaffFillAndLimitIELTSPractice(t *testing.T) {
 	if _, err := model.Query[models.Question]().WhereIn("type", []models.QuestionType{models.Writing, models.Speaking}).Delete(ctx); err != nil {
 		t.Fatal(err)
 	}
-	client.ActingAs(&student).Get("/ielts/speaking").AssertOK().AssertProp("closed", actions.ErrSpeakingNoPrompts.Error())
+	client.ActingAs(&student).Get("/ielts/speaking").AssertOK().AssertProp("closed", lang.In(lang.Bangla, actions.ErrSpeakingNoPrompts.Error()))
 	client.ActingAs(&student).Get("/ielts/writing").AssertOK().AssertProp("prompts", []any{})
 
 	client.ActingAs(&support).Get("/admin/ielts").AssertForbidden()

@@ -3,9 +3,9 @@ package friendsettings
 
 import (
 	"go.laravel.com/db"
-	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
+	"app/lang"
 	"app/models"
 )
 
@@ -30,7 +30,7 @@ func Update(r *web.Request) *web.Response {
 	if resp := Save(r, models.CurrentUser(r)); resp != nil {
 		return resp
 	}
-	inertia.Flash(r, "toast", "Saved.")
+	lang.Flash(r, "toast", "Saved.")
 
 	return web.Back()
 }

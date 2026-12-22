@@ -1,10 +1,11 @@
 import { Link, router, useForm } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AnswerByType, { type TypedResponse } from '@/components/AnswerByType';
+import { t } from '@/lib/lang';
 import BookmarkButton from '@/components/BookmarkButton';
 import ConceptCard from '@/components/ConceptCard';
 import { confirmAction } from '@/components/confirm';
-import { round } from '@/components/format';
+import { round, testTitle } from '@/components/format';
 import Icon from '@/components/Icon';
 import MathText from '@/components/MathText';
 import AppLayout from '@/layouts/AppLayout';
@@ -50,14 +51,14 @@ const letters = ['ক', 'খ', 'গ', 'ঘ'];
 const typed = ['match', 'order', 'fill'];
 const done = (q: Question) => !!q.chosen || !!q.response;
 const optionText = (q: Question, text: string) =>
-    q.type === 'truefalse' ? (text === 'True' ? 'True · সত্য' : 'False · মিথ্যা') : text;
+    q.type === 'truefalse' ? (text === 'True' ? t('True') : t('False')) : text;
 const reasonText: Record<string, string> = {
-    wrong_answer: 'The marked answer is wrong',
-    no_correct_option: 'No option is correct',
-    unclear: 'The question is unclear',
-    typo: 'Spelling or typing mistake',
-    out_of_syllabus: 'Not in the syllabus',
-    other: 'Something else',
+    wrong_answer: t('The marked answer is wrong'),
+    no_correct_option: t('No option is correct'),
+    unclear: t('The question is unclear'),
+    typo: t('Spelling or typing mistake'),
+    out_of_syllabus: t('Not in the syllabus'),
+    other: t('Something else'),
 };
 
 export default function Show({
@@ -166,21 +167,29 @@ export default function Show({
         const left = questions.length - answered;
         const penalty =
             attempt.negative_mark > 0
-                ? ` A wrong answer takes off ${attempt.negative_mark} marks; a blank one takes off nothing.`
+                ? t('A wrong answer takes off {0} marks; a blank one takes off nothing.', attempt.negative_mark)
                 : '';
         const sure = await confirmAction(
             left > 0
                 ? {
-                      title: `${left} ${left === 1 ? 'question is' : 'questions are'} not answered`,
-                      text: `You answered ${answered} of ${questions.length}. Unanswered questions get no marks, and you cannot change your answers after you submit.${penalty} · ${left}টি প্রশ্নের উত্তর দেওয়া হয়নি। তবুও জমা দেবে?`,
-                      confirm: 'Submit anyway',
-                      cancel: 'Keep answering',
+                      title: left === 1 ? t('1 question is not answered') : t('{0} questions are not answered', left),
+                      text: t(
+                          'You answered {0} of {1}. Unanswered questions get no marks, and you cannot change your answers after you submit. {2}',
+                          answered,
+                          questions.length,
+                          penalty,
+                      ),
+                      confirm: t('Submit anyway'),
+                      cancel: t('Keep answering'),
                   }
                 : {
-                      title: 'Submit your test?',
-                      text: `You answered every question. You cannot change your answers after you submit.${penalty} · পরীক্ষা জমা দেবে?`,
-                      confirm: 'Submit',
-                      cancel: 'Check again',
+                      title: t('Submit your test?'),
+                      text: t(
+                          'You answered every question. You cannot change your answers after you submit. {0}',
+                          penalty,
+                      ),
+                      confirm: t('Submit'),
+                      cancel: t('Check again'),
                       icon: 'question',
                   },
         );
@@ -189,12 +198,12 @@ export default function Show({
 
     const leave = async () => {
         const sure = await confirmAction({
-            title: 'Leave the test?',
+            title: t('Leave the test?'),
             text: attempt.deadline_at
-                ? 'Your answers are saved, but the timer keeps running. You can go on from Home until time is up. · উত্তর সেভ থাকবে, কিন্তু সময় চলতে থাকবে।'
-                : 'Your answers are saved. You can go on from Home. · উত্তর সেভ থাকবে।',
-            confirm: 'Leave',
-            cancel: 'Stay in the test',
+                ? t('Your answers are saved, but the timer keeps running. You can go on from Home until time is up.')
+                : t('Your answers are saved. You can go on from Home.'),
+            confirm: t('Leave'),
+            cancel: t('Stay in the test'),
         });
         if (sure) afterAnswers(() => router.visit(exam ? `/exams/${exam.id}` : '/dashboard'));
     };
@@ -234,29 +243,32 @@ export default function Show({
 
     if (preparing || attempt.ai_status === 'failed') {
         return (
-            <AppLayout title={attempt.title}>
+            <AppLayout title={testTitle(attempt.title)}>
                 <section className="card mx-auto max-w-md p-6 text-center" aria-live="polite">
                     {preparing ? (
                         <>
                             <div className="mx-auto size-10 animate-spin rounded-full border-4 border-pri-soft border-t-pri" />
-                            <h1 className="mt-4 font-semibold">Writing your questions…</h1>
+                            <h1 className="mt-4 font-semibold">{t('Writing your questions…')}</h1>
                             <p className="mt-1 text-sm text-mute">
-                                The AI writes them and a second check confirms every answer. This takes up to a minute.
+                                {t(
+                                    'The AI writes them and a second check confirms every answer. This takes up to a minute.',
+                                )}
                             </p>
                         </>
                     ) : (
                         <>
-                            <h1 className="font-semibold text-bad">The AI could not write this set</h1>
+                            <h1 className="font-semibold text-bad">{t('The AI could not write this set')}</h1>
                             <p className="mt-1 text-sm text-mute">
-                                It did not count against your daily limit. Try again in a few minutes, or practise from
-                                the question bank.
+                                {t(
+                                    'It did not count against your daily limit. Try again in a few minutes, or practise from the question bank.',
+                                )}
                             </p>
                             <div className="mt-4 flex justify-center gap-2">
                                 <Link href="/ai-practice" className="btn-pri py-2">
-                                    Try again
+                                    {t('Try again')}
                                 </Link>
                                 <Link href="/tests/new" className="btn-soft py-2">
-                                    Question bank
+                                    {t('Question bank')}
                                 </Link>
                             </div>
                         </>
@@ -267,15 +279,17 @@ export default function Show({
     }
 
     return (
-        <AppLayout title={attempt.title} focus={focus}>
+        <AppLayout title={testTitle(attempt.title)} focus={focus}>
             <div
                 className={`sticky z-30 -mx-4 mb-4 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur print:static ${focus ? 'top-0' : 'top-[57px]'}`}
             >
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                    <h1 className="w-full truncate font-semibold sm:w-auto sm:min-w-0 sm:flex-1">{attempt.title}</h1>
+                    <h1 className="w-full truncate font-semibold sm:w-auto sm:min-w-0 sm:flex-1">
+                        {testTitle(attempt.title)}
+                    </h1>
                     <span className="mr-auto text-sm text-mute sm:mr-0">
                         {answered}/{questions.length}
-                        <span className={focus ? 'max-sm:sr-only' : ''}> answered</span>
+                        <span className={focus ? 'max-sm:sr-only' : ''}> {t('answered')}</span>
                     </span>
                     {mock && !finished && attempt.deadline_at && (
                         <Timer deadline={attempt.deadline_at} now={now} onEnd={() => router.reload()} />
@@ -287,8 +301,8 @@ export default function Show({
                                 className="btn-soft px-3 py-2"
                                 aria-expanded={grid}
                                 aria-controls="question-grid"
-                                aria-label="All questions"
-                                title="All questions · সব প্রশ্ন"
+                                aria-label={t('All questions')}
+                                title={t('All questions')}
                                 onClick={() => setGrid(!grid)}
                             >
                                 <Icon name="grid" />
@@ -296,20 +310,20 @@ export default function Show({
                             <button
                                 type="button"
                                 className="btn-soft px-3 py-2"
-                                aria-label="Leave the test"
-                                title="Leave the test · বের হও"
+                                aria-label={t('Leave the test')}
+                                title={t('Leave the test')}
                                 onClick={() => void leave()}
                             >
                                 <Icon name="logout" />
                             </button>
                             <button className="btn-pri py-2" onClick={submit}>
-                                Submit
+                                {t('Submit')}
                             </button>
                         </>
                     )}
                     {finished && (
                         <button className="btn-soft py-2 print:hidden" onClick={() => window.print()}>
-                            Print
+                            {t('Print')}
                         </button>
                     )}
                     {!mock && !finished && answered === questions.length && (
@@ -317,7 +331,7 @@ export default function Show({
                             className="btn-pri py-2"
                             onClick={() => afterAnswers(() => router.post(`/tests/${attempt.id}/submission`))}
                         >
-                            Finish
+                            {t('Finish')}
                         </button>
                     )}
                 </div>
@@ -332,7 +346,11 @@ export default function Show({
                                         setGrid(false);
                                         document.getElementById(`q${q.position + 1}`)?.scrollIntoView();
                                     }}
-                                    aria-label={`Question ${q.position + 1}, ${done(q) ? 'answered' : 'not answered'}`}
+                                    aria-label={t(
+                                        'Question {0}, {1}',
+                                        q.position + 1,
+                                        done(q) ? 'answered' : t('not answered'),
+                                    )}
                                     className={`grid h-11 place-items-center rounded-lg border text-sm font-semibold ${
                                         done(q) ? 'border-pri bg-pri text-pri-ink' : 'border-line bg-card text-ink'
                                     }`}
@@ -342,7 +360,7 @@ export default function Show({
                             ))}
                         </div>
                         <p className="mt-2 text-sm text-mute">
-                            Filled numbers are answered. Tap a number to go there. · নম্বরে চাপ দিলে সেই প্রশ্নে যাবে।
+                            {t('Filled numbers are answered. Tap a number to go there.')}
                         </p>
                     </div>
                 )}
@@ -356,7 +374,7 @@ export default function Show({
                     href="/progress"
                     className="card mb-4 block p-4 text-center font-semibold text-ok hover:border-pri"
                 >
-                    Your chapter levels are set. See your map → · তোমার অধ্যায়ের মানচিত্র দেখো
+                    {t('Your chapter levels are set. See your map →')}
                 </Link>
             )}
             {attempt.mode === 'daily' && finished && (
@@ -364,7 +382,7 @@ export default function Show({
                     href="/dashboard"
                     className="card mb-4 block p-4 text-center font-semibold text-ok hover:border-pri"
                 >
-                    Daily Dose done! See your streak → · আজকের ডোজ শেষ!
+                    {t('Daily Dose done! See your streak →')}
                 </Link>
             )}
 
@@ -378,7 +396,7 @@ export default function Show({
                         <li key={q.id} id={`q${q.position + 1}`} className="card scroll-mt-32 p-5">
                             {opensTopic && (
                                 <div className="mb-4">
-                                    <ConceptCard card={card} title="New topic: read this first · আগে পড়ে নাও" />
+                                    <ConceptCard card={card} title={t('New topic: read this first')} />
                                 </div>
                             )}
                             {card && !opensTopic && (
@@ -388,7 +406,7 @@ export default function Show({
                                         className="text-xs font-medium text-pri hover:underline"
                                         onClick={() => setRevising(revising === q.id ? null : q.id)}
                                     >
-                                        📖 Revise · রিভাইস
+                                        {t('📖 Revise')}
                                     </button>
                                     {revising === q.id && (
                                         <div className="mt-2 text-left">
@@ -407,13 +425,13 @@ export default function Show({
                                     </p>
                                     {q.audio && (
                                         <audio controls preload="none" src={q.audio} className="mt-3 w-full max-w-md">
-                                            <a href={q.audio}>Listen · শোনো</a>
+                                            <a href={q.audio}>{t('Listen')}</a>
                                         </audio>
                                     )}
                                     {q.image && (
                                         <img
                                             src={q.image}
-                                            alt={`Picture for question ${q.position + 1}`}
+                                            alt={t('Picture for question {0}', q.position + 1)}
                                             className="mt-3 max-h-72 rounded-lg border border-line"
                                         />
                                     )}
@@ -422,9 +440,11 @@ export default function Show({
                                         {q.from_ai && (
                                             <span
                                                 className="chip bg-warn-soft text-warn"
-                                                title="Written by AI and checked by a second AI. Teachers have not reviewed it yet."
+                                                title={t(
+                                                    'Written by AI and checked by a second AI. Teachers have not reviewed it yet.',
+                                                )}
                                             >
-                                                AI-written
+                                                {t('AI-written')}
                                             </span>
                                         )}
                                     </p>
@@ -461,7 +481,7 @@ export default function Show({
                                                     {o.image && (
                                                         <img
                                                             src={o.image}
-                                                            alt={o.text || `Option ${letters[i]}`}
+                                                            alt={o.text || t('Option {0}', letters[i])}
                                                             className="mb-1 max-h-40 rounded-lg"
                                                         />
                                                     )}
@@ -481,7 +501,11 @@ export default function Show({
                                     <p
                                         className={`text-sm ${done(q) ? (q.is_correct ? 'text-ok' : 'text-bad') : 'text-mute'}`}
                                     >
-                                        {done(q) ? (q.is_correct ? 'Correct!' : 'Not correct.') : 'Not answered.'}
+                                        {done(q)
+                                            ? q.is_correct
+                                                ? t('Correct!')
+                                                : t('Not correct.')
+                                            : t('Not answered.')}
                                         {q.explanation && (
                                             <span className="mt-1 block text-ink">
                                                 <MathText text={q.explanation} />
@@ -489,7 +513,7 @@ export default function Show({
                                         )}
                                         {q.checked_by && (
                                             <span className="mt-1 block text-xs text-mute">
-                                                ✓ Checked by {q.checked_by} · যাচাই করেছেন {q.checked_by}
+                                                {t('✓ Checked by {0}', q.checked_by)}
                                             </span>
                                         )}
                                     </p>
@@ -497,7 +521,7 @@ export default function Show({
                                         className="text-xs text-mute hover:text-bad print:hidden"
                                         onClick={() => setReporting(q)}
                                     >
-                                        Report a mistake
+                                        {t('Report a mistake')}
                                     </button>
                                 </div>
                             )}
@@ -544,8 +568,10 @@ function Progress({ attempt }: { attempt: Attempt }) {
     const done = attempt.correct + attempt.wrong;
     return (
         <p className="mb-4 text-sm text-mute">
-            Practice: the answer shows right after you choose.{' '}
-            {done > 0 && `So far ${attempt.correct} of ${done} correct.`}
+            {t(
+                'Practice: the answer shows right after you choose. {0}',
+                done > 0 && t('So far {0} of {1} correct.', attempt.correct, done),
+            )}
         </p>
     );
 }
@@ -553,14 +579,15 @@ function Progress({ attempt }: { attempt: Attempt }) {
 function Waiting({ exam }: { exam: ExamInfo }) {
     return (
         <section className="card mb-6 p-5" aria-live="polite">
-            <h2 className="font-semibold">Answers submitted</h2>
+            <h2 className="font-semibold">{t('Answers submitted')}</h2>
             <p className="mt-1 text-sm text-mute">
-                This is a live exam, so your score and the right answers open for everyone at the same time
-                {exam.ends_at ? `: ${dhakaTime(exam.ends_at)}` : ''}. Ranks follow when the merit list is published. You
-                will find them here and on the exam page.
+                {t(
+                    'This is a live exam, so your score and the right answers open for everyone at the same time{0}. Ranks follow when the merit list is published. You will find them here and on the exam page.',
+                    exam.ends_at ? `: ${dhakaTime(exam.ends_at)}` : '',
+                )}
             </p>
             <Link href={`/exams/${exam.id}`} className="btn-soft mt-4 inline-flex py-2">
-                Exam page
+                {t('Exam page')}
             </Link>
         </section>
     );
@@ -583,29 +610,29 @@ function Result({
         <section className="card mb-6 p-5">
             <div className="flex flex-wrap items-center gap-6">
                 <div>
-                    <p className="text-sm text-mute">Your score</p>
+                    <p className="text-sm text-mute">{t('Your score')}</p>
                     <p className="text-4xl font-bold">
                         {round(attempt.score)}
                         <span className="text-lg font-normal text-mute">/{attempt.total}</span>
                     </p>
                 </div>
                 <div className="flex gap-4 text-sm">
-                    <span className="text-ok">✓ {attempt.correct} correct</span>
-                    <span className="text-bad">✗ {attempt.wrong} wrong</span>
-                    <span className="text-mute">– {skipped} skipped</span>
+                    <span className="text-ok">{t('✓ {0} correct', attempt.correct)}</span>
+                    <span className="text-bad">{t('✗ {0} wrong', attempt.wrong)}</span>
+                    <span className="text-mute">{t('– {0} skipped', skipped)}</span>
                 </div>
                 <div className="ml-auto flex gap-2">
                     <button
                         className={filter === 'all' ? 'btn-pri py-2' : 'btn-soft py-2'}
                         onClick={() => setFilter('all')}
                     >
-                        All
+                        {t('All')}
                     </button>
                     <button
                         className={filter === 'wrong' ? 'btn-pri py-2' : 'btn-soft py-2'}
                         onClick={() => setFilter('wrong')}
                     >
-                        Mistakes only
+                        {t('Mistakes only')}
                     </button>
                 </div>
             </div>
@@ -614,21 +641,21 @@ function Result({
             </div>
             {attempt.negative_mark > 0 && (
                 <p className="mt-2 text-xs text-mute">
-                    Negative marking: {attempt.negative_mark} for each wrong answer.
+                    {t('Negative marking: {0} for each wrong answer.', attempt.negative_mark)}
                 </p>
             )}
             <div className="mt-4 flex flex-wrap gap-2">
                 {exam ? (
                     <Link href={`/exams/${exam.id}`} className="btn-pri py-2">
-                        See your rank
+                        {t('See your rank')}
                     </Link>
                 ) : (
                     <Link href="/tests/new" className="btn-soft py-2">
-                        New mock test
+                        {t('New mock test')}
                     </Link>
                 )}
                 <Link href="/dashboard" className="btn-soft py-2">
-                    Home
+                    {t('Home')}
                 </Link>
             </div>
         </section>
@@ -653,7 +680,7 @@ function ReportDialog({ question, reasons, onClose }: { question: Question; reas
                 }}
             >
                 <h2 id="report-title" className="font-semibold">
-                    Report question {question.position + 1}
+                    {t('Report question {0}', question.position + 1)}
                 </h2>
                 <select
                     className="field"
@@ -669,16 +696,16 @@ function ReportDialog({ question, reasons, onClose }: { question: Question; reas
                 <textarea
                     className="field"
                     rows={3}
-                    placeholder="What is wrong? (optional)"
+                    placeholder={t('What is wrong? (optional)')}
                     value={form.data.note}
                     onChange={(e) => form.setData('note', e.target.value)}
                 />
                 <div className="flex justify-end gap-2">
                     <button type="button" className="btn-soft" onClick={onClose}>
-                        Cancel
+                        {t('Cancel')}
                     </button>
                     <button className="btn-bad" disabled={form.processing}>
-                        Send report
+                        {t('Send report')}
                     </button>
                 </div>
             </form>

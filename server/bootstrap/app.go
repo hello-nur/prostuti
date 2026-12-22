@@ -19,6 +19,7 @@ import (
 	"app/database/seeders"
 	"app/gate"
 	"app/jobs"
+	"app/lang"
 	"app/listeners"
 	"app/models"
 	"app/permissions"
@@ -112,6 +113,8 @@ func share(r *web.Request) (inertia.Props, error) {
 		"site":        map[string]string{"notice": cfg.Notice, "support_email": cfg.SupportEmail, "support_phone": cfg.SupportPhone},
 		"studyAI":     actions.StudyAIOn(r),
 		"ieltsForAll": cfg.IELTSForAll,
+		"lang":        lang.Of(r),
+		"errors":      inertia.Always(lang.Errors(r)),
 	}
 
 	if user := models.CurrentUser(r); user != nil {

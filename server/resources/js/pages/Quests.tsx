@@ -1,4 +1,5 @@
 import EmptyState from '@/components/EmptyState';
+import { say, t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
 import type { Badge, EarnedBadge } from '@/types';
 
@@ -25,9 +26,9 @@ interface Card {
 }
 
 const periodName: Record<string, string> = {
-    day: 'Today · আজ',
-    week: 'This week · এই সপ্তাহ',
-    season: 'Season · মৌসুম',
+    day: t('Today'),
+    week: t('This week'),
+    season: t('Season'),
 };
 
 export default function Quests({
@@ -40,7 +41,7 @@ export default function Quests({
     cards: Card[];
 }) {
     const share = async (c: Card) => {
-        const text = `${c.title_en} on Prostuti`;
+        const text = t('{0} on Prostuti', say(c.title_en, c.title_bn));
         if (navigator.share) {
             try {
                 const blob = await (await fetch(c.url)).blob();
@@ -59,10 +60,10 @@ export default function Quests({
     };
 
     return (
-        <AppLayout title="Quests">
-            <h1 className="text-2xl font-bold">Quests · কোয়েস্ট</h1>
+        <AppLayout title={t('Quests')}>
+            <h1 className="text-2xl font-bold">{t('Quests')}</h1>
             <p className="mt-1 text-sm text-mute">
-                Small goals for today, this week and the season. Each one pays XP, and some give a badge.
+                {t('Small goals for today, this week and the season. Each one pays XP, and some give a badge.')}
             </p>
 
             <ul className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -72,8 +73,7 @@ export default function Quests({
                         <li key={q.id} className={`card p-4 ${q.completed_at ? 'bg-ok-soft' : ''}`}>
                             <div className="flex items-start gap-2">
                                 <span className="min-w-0 flex-1">
-                                    <b className="block">{q.title_en}</b>
-                                    <span className="block text-sm text-mute">{q.title_bn}</span>
+                                    <b className="block">{say(q.title_en, q.title_bn)}</b>
                                 </span>
                                 <span className="text-xs text-mute">{periodName[q.period]}</span>
                             </div>
@@ -82,7 +82,7 @@ export default function Quests({
                                 role="progressbar"
                                 aria-valuenow={q.progress}
                                 aria-valuemax={q.target}
-                                aria-label={q.title_en}
+                                aria-label={say(q.title_en, q.title_bn)}
                             >
                                 <div className="h-full bg-pri" style={{ width: `${pct}%` }} />
                             </div>
@@ -91,8 +91,8 @@ export default function Quests({
                                     {q.progress} / {q.target}
                                 </span>
                                 <span className="text-mute">
-                                    {q.completed_at ? 'Done! · শেষ!' : `+${q.xp} XP`}
-                                    {q.badge && ` · ${q.badge.icon} ${q.badge.name_en}`}
+                                    {q.completed_at ? t('Done!') : t('+{0} XP', q.xp)}
+                                    {q.badge && ` · ${q.badge.icon} ${say(q.badge.name_en, q.badge.name_bn)}`}
                                 </span>
                             </p>
                         </li>
@@ -102,24 +102,23 @@ export default function Quests({
                     <li className="sm:col-span-full">
                         <EmptyState
                             icon="award"
-                            text="No quests are running right now. Your Daily Dose still earns XP."
-                            bn="এখন কোনো কোয়েস্ট চলছে না। ডেইলি ডোজ করলেও XP পাবে।"
+                            text={t('No quests are running right now. Your Daily Dose still earns XP.')}
                             href="/dashboard"
-                            action="Do today’s Daily Dose · আজকের ডোজ"
+                            action={t('Do today’s Daily Dose')}
                             className=""
                         />
                     </li>
                 )}
             </ul>
 
-            <h2 className="mt-8 text-lg font-semibold">Badges · ব্যাজ</h2>
+            <h2 className="mt-8 text-lg font-semibold">{t('Badges')}</h2>
             {badges.length === 0 ? (
-                <p className="mt-2 text-sm text-mute">Finish quests to earn badges. · কোয়েস্ট শেষ করে ব্যাজ জেতো।</p>
+                <p className="mt-2 text-sm text-mute">{t('Finish quests to earn badges.')}</p>
             ) : (
                 <ul className="mt-2 flex flex-wrap gap-2">
                     {badges.map((b) => (
                         <li key={b.badge_id} className="rounded-full bg-pri-soft px-3 py-1 text-sm">
-                            {b.badge?.icon} {b.badge?.name_en} · {b.badge?.name_bn}
+                            {b.badge?.icon} {say(b.badge?.name_en, b.badge?.name_bn)}
                         </li>
                     ))}
                 </ul>
@@ -127,17 +126,24 @@ export default function Quests({
 
             {cards.length > 0 && (
                 <>
-                    <h2 className="mt-8 text-lg font-semibold">Share · শেয়ার করো</h2>
-                    <p className="text-sm text-mute">A picture of what you achieved, for Facebook or WhatsApp.</p>
+                    <h2 className="mt-8 text-lg font-semibold">{t('Share')}</h2>
+                    <p className="text-sm text-mute">
+                        {t('A picture of what you achieved, for Facebook or WhatsApp.')}
+                    </p>
                     <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                         {cards.map((c) => (
                             <li key={`${c.kind}-${c.ref}`} className="card overflow-hidden">
-                                <img src={c.url} alt={c.title_en} className="aspect-square w-full" loading="lazy" />
+                                <img
+                                    src={c.url}
+                                    alt={say(c.title_en, c.title_bn)}
+                                    className="aspect-square w-full"
+                                    loading="lazy"
+                                />
                                 <button
                                     className="btn-soft m-2 w-[calc(100%-1rem)] py-1.5 text-sm"
                                     onClick={() => share(c)}
                                 >
-                                    Share
+                                    {t('Share')}
                                 </button>
                             </li>
                         ))}

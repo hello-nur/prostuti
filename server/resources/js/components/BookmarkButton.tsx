@@ -1,3 +1,4 @@
+import { t } from '@/lib/lang';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -20,7 +21,7 @@ export default function BookmarkButton({ questionId, bookmarkId }: { questionId:
             aria-pressed={saved}
             className={`text-xs font-medium print:hidden ${saved ? 'text-warn' : 'text-mute hover:text-warn'}`}
         >
-            {saved ? '★ Saved' : '☆ Save'}
+            {saved ? t('★ Saved') : t('☆ Save')}
         </button>
     );
 }

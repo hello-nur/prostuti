@@ -4,11 +4,11 @@ package examsittings
 import (
 	"errors"
 
-	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
 	"app/actions"
 	"app/handlers/exams"
+	"app/lang"
 	"app/models"
 )
 
@@ -34,14 +34,14 @@ func Store(r *web.Request) *web.Response {
 	case err == nil:
 		return web.RedirectRoute("attempts.show", "attempt", attempt.ID)
 	case errors.Is(err, actions.ErrOtherDevice):
-		inertia.Flash(r, "toast", "This exam is open on another device. Take it over here to continue; the other device stops. · পরীক্ষাটি অন্য ডিভাইসে খোলা।")
+		lang.Flash(r, "toast", "This exam is open on another device. Take it over here to continue; the other device stops. · পরীক্ষাটি অন্য ডিভাইসে খোলা।")
 		return web.RedirectRoute("exams.show", "exam", exam.ID)
 	case errors.Is(err, actions.ErrLateEntry):
-		inertia.Flash(r, "toast", "The time to begin this exam has passed. · পরীক্ষায় ঢোকার সময় শেষ।")
+		lang.Flash(r, "toast", "The time to begin this exam has passed. · পরীক্ষায় ঢোকার সময় শেষ।")
 	case errors.Is(err, actions.ErrExamClosed):
-		inertia.Flash(r, "toast", "This exam is not open right now.")
+		lang.Flash(r, "toast", "This exam is not open right now.")
 	case errors.Is(err, actions.ErrExamEmpty):
-		inertia.Flash(r, "toast", "This exam has no questions yet.")
+		lang.Flash(r, "toast", "This exam has no questions yet.")
 	default:
 		return web.Fail(err)
 	}

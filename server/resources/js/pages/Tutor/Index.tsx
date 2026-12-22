@@ -2,6 +2,7 @@ import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import AIText from '@/components/AIText';
+import { dateLocale, say, t } from '@/lib/lang';
 import Icon from '@/components/Icon';
 import MathText from '@/components/MathText';
 import AIKeySteps from '@/components/AIKeySteps';
@@ -45,14 +46,14 @@ interface Subject {
 }
 
 const SUGGESTIONS = [
-    "Explain Newton's third law with an everyday example",
-    'সালোকসংশ্লেষণ কীভাবে হয়?',
-    'Make me a 7-day study routine',
-    'How do I write a good answer to a creative question?',
+    t("Explain Newton's third law with an everyday example"),
+    t('How does photosynthesis work?'),
+    t('Make me a 7-day study routine'),
+    t('How do I write a good answer to a creative question?'),
 ];
 
 const dateText = (iso: string) =>
-    new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    new Date(iso).toLocaleString(dateLocale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 export default function Index({
     chats,
@@ -89,7 +90,10 @@ export default function Index({
     const end = useRef<HTMLDivElement>(null);
     const input = useRef<HTMLTextAreaElement>(null);
     const left = !ownKey && limit > 0 ? Math.max(0, limit - used) : null;
-    const subjectName = (slug: string | null) => subjects.find((s) => s.slug === slug)?.name_en ?? slug ?? '';
+    const subjectName = (slug: string | null) => {
+        const subject = subjects.find((s) => s.slug === slug);
+        return subject ? say(subject.name_en, subject.name_bn) : (slug ?? '');
+    };
     const shown = onlyBookmarked ? chats.filter((c) => c.bookmarked) : chats;
     const busy = form.processing || asking !== '';
 
@@ -117,7 +121,7 @@ export default function Index({
             {
                 preserveScroll: true,
                 onSuccess: () => form.reset(),
-                onError: (errors) => form.setError('message', errors.message ?? 'Something went wrong.'),
+                onError: (errors) => form.setError('message', errors.message ?? t('Something went wrong.')),
                 onFinish: () => setAsking(''),
             },
         );
@@ -161,7 +165,7 @@ export default function Index({
         );
 
     const deleteChat = (c: Chat) => {
-        if (!window.confirm(`Delete “${c.title}”? Its messages are removed for good.`)) return;
+        if (!window.confirm(t('Delete “{0}”? Its messages are removed for good.', c.title))) return;
         router.delete(`/tutor/chats/${c.uuid}`);
     };
 
@@ -172,15 +176,15 @@ export default function Index({
             .find((m) => m.role === 'user');
 
     return (
-        <AppLayout title={chat ? `${chat.title} · AI tutor` : 'AI tutor'}>
+        <AppLayout title={chat ? t('{0} · AI tutor', chat.title) : t('AI tutor')}>
             <div className="grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start print:block">
                 {/* Chat list: a drawer on phones, a sidebar on wide screens. */}
                 {/* Stays in view on wide screens while the chat scrolls. */}
-                <aside className="print:hidden lg:sticky lg:top-20 lg:self-start" aria-label="Your chats">
+                <aside className="print:hidden lg:sticky lg:top-20 lg:self-start" aria-label={t('Your chats')}>
                     <div className="flex gap-2 lg:block">
                         <button type="button" className="btn-pri flex-1 lg:w-full" onClick={() => setNewChatOpen(true)}>
                             <Icon name="plus" className="size-4" />
-                            New chat · নতুন চ্যাট
+                            {t('New chat')}
                         </button>
                         <button
                             type="button"
@@ -189,24 +193,24 @@ export default function Index({
                             onClick={() => setListOpen((open) => !open)}
                         >
                             <Icon name="list" className="size-4" />
-                            Chats ({chats.length})
+                            {t('Chats ({0})', chats.length)}
                         </button>
                     </div>
                     <div className={`${listOpen ? 'block' : 'hidden'} mt-3 lg:block`}>
                         <div className="flex items-center gap-1 rounded-xl bg-line/50 p-1 text-sm" role="group">
                             <FilterButton on={!onlyBookmarked} onClick={() => setOnlyBookmarked(false)}>
-                                All
+                                {t('All')}
                             </FilterButton>
                             <FilterButton on={onlyBookmarked} onClick={() => setOnlyBookmarked(true)}>
-                                Bookmarked
+                                {t('Bookmarked')}
                             </FilterButton>
                         </div>
                         <ul className="mt-2 max-h-[60vh] space-y-1 overflow-y-auto lg:max-h-[calc(100dvh-16rem)]">
                             {shown.length === 0 && (
                                 <li className="px-2 py-4 text-center text-sm text-mute">
                                     {onlyBookmarked
-                                        ? 'No bookmarked chats. Tap the bookmark on a chat to keep it here.'
-                                        : 'No chats yet. Ask your first question.'}
+                                        ? t('No bookmarked chats. Tap the bookmark on a chat to keep it here.')
+                                        : t('No chats yet. Ask your first question.')}
                                 </li>
                             )}
                             {shown.map((c) => (
@@ -224,11 +228,11 @@ export default function Index({
                                             <span className="block truncate font-medium">{c.title}</span>
                                             <span className="block truncate text-xs text-mute">
                                                 {[
-                                                    c.subject ? subjectName(c.subject) : 'General',
-                                                    `${c.messages} messages`,
+                                                    c.subject ? subjectName(c.subject) : t('General'),
+                                                    t('{0} messages', c.messages),
                                                     dateText(c.updated_at),
                                                 ]
-                                                    .concat(c.shared ? ['Shared'] : [])
+                                                    .concat(c.shared ? [t('Shared')] : [])
                                                     .filter(Boolean)
                                                     .join(' · ')}
                                             </span>
@@ -245,7 +249,7 @@ export default function Index({
                         </ul>
                         <Link href="/tutor/saved" className="btn-soft mt-3 w-full">
                             <Icon name="bookmark" className="size-4" />
-                            Saved answers ({saved})
+                            {t('Saved answers ({0})', saved)}
                         </Link>
                     </div>
                 </aside>
@@ -253,10 +257,14 @@ export default function Index({
                 <section className="min-w-0" aria-labelledby="chat-title">
                     {/* Printed header: only on paper or in the PDF. */}
                     <div className="hidden print:block">
-                        <p className="text-sm">Prostuti · AI tutor</p>
+                        <p className="text-sm">{t('Prostuti · AI tutor')}</p>
                         <p className="text-xs">
                             {user.name} ·{' '}
-                            {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+                            {new Date().toLocaleDateString(dateLocale, {
+                                day: 'numeric',
+                                month: 'long',
+                                year: 'numeric',
+                            })}
                         </p>
                     </div>
 
@@ -266,15 +274,17 @@ export default function Index({
                                 <RenameForm chat={chat} onDone={() => setRenaming(false)} />
                             ) : (
                                 <h1 id="chat-title" className="text-2xl font-bold break-words">
-                                    {chat ? chat.title : 'AI tutor · AI শিক্ষক'}
+                                    {chat ? chat.title : t('AI tutor')}
                                 </h1>
                             )}
                             <p className="mt-1 text-sm text-mute">
                                 {chat
-                                    ? [chat.subject ? subjectName(chat.subject) : 'General chat', chat.topic]
+                                    ? [chat.subject ? subjectName(chat.subject) : t('General chat'), chat.topic]
                                           .filter((part) => part && part !== chat.title)
                                           .join(' · ')
-                                    : 'Ask about anything in your syllabus, in Bangla or English. Keep each subject or topic in its own chat.'}
+                                    : t(
+                                          'Ask about anything in your syllabus, in Bangla or English. Keep each subject or topic in its own chat.',
+                                      )}
                             </p>
                         </div>
                         {chat && (
@@ -289,7 +299,7 @@ export default function Index({
                                         name="bookmark"
                                         className={`size-4 ${chat.bookmarked ? 'fill-current' : ''}`}
                                     />
-                                    {chat.bookmarked ? 'Bookmarked' : 'Bookmark'}
+                                    {chat.bookmarked ? t('Bookmarked') : t('Bookmark')}
                                 </button>
                                 <button
                                     type="button"
@@ -298,7 +308,7 @@ export default function Index({
                                     onClick={() => setShareOpen(true)}
                                 >
                                     <Icon name="external" className="size-4" />
-                                    {chat.share_token ? 'Shared' : 'Share'}
+                                    {chat.share_token ? t('Shared') : t('Share')}
                                 </button>
                                 <button
                                     type="button"
@@ -307,18 +317,18 @@ export default function Index({
                                     onClick={() => setPrinting('chat')}
                                 >
                                     <Icon name="upload" className="size-4 rotate-180" />
-                                    Save chat as PDF
+                                    {t('Save chat as PDF')}
                                 </button>
                                 <button type="button" className="btn-soft py-1.5" onClick={() => setRenaming(true)}>
                                     <Icon name="pen" className="size-4" />
-                                    Rename
+                                    {t('Rename')}
                                 </button>
                                 <button
                                     type="button"
                                     className="btn-soft py-1.5 text-bad"
                                     onClick={() => deleteChat(chat)}
                                 >
-                                    Delete
+                                    {t('Delete')}
                                 </button>
                             </div>
                         )}
@@ -331,12 +341,14 @@ export default function Index({
                             {!ownKey && (
                                 <p className="mt-4 rounded-xl bg-pri-soft/60 px-4 py-3 text-sm print:hidden">
                                     <Icon name="key" className="mr-1 inline size-4 align-[-3px] text-pri" />
-                                    You are using Prostuti’s shared tutor
-                                    {left !== null ? `: ${left} of ${limit} questions left today` : ''}.{' '}
+                                    {t(
+                                        'You are using Prostuti’s shared tutor{0}.',
+                                        left !== null ? t(': {0} of {1} questions left today', left, limit) : '',
+                                    )}{' '}
                                     <Link href="/profile#ai-keys" className="font-medium text-pri underline">
-                                        Add your own free Groq or Gemini key
+                                        {t('Add your own free Groq or Gemini key')}
                                     </Link>{' '}
-                                    for no daily limit.
+                                    {t('for no daily limit.')}
                                 </p>
                             )}
 
@@ -344,9 +356,9 @@ export default function Index({
                                 {messages.length === 0 && !asking && (
                                     <div className="card p-6 text-center print:hidden">
                                         <Icon name="chat" className="mx-auto size-8 text-pri" />
-                                        <p className="mt-2 font-semibold">What do you want to learn?</p>
+                                        <p className="mt-2 font-semibold">{t('What do you want to learn?')}</p>
                                         <p className="mt-1 text-sm text-mute">
-                                            Ask in Bangla, English or Banglish. The tutor explains step by step.
+                                            {t('Ask in Bangla, English or Banglish. The tutor explains step by step.')}
                                         </p>
                                         <div className="mt-4 flex flex-wrap justify-center gap-2">
                                             {SUGGESTIONS.map((s) => (
@@ -380,7 +392,7 @@ export default function Index({
                                                 partOfPrint ? '' : 'print:hidden'
                                             }`}
                                         >
-                                            <span className="sr-only">You asked: </span>
+                                            <span className="sr-only">{t('You asked:')}</span>
                                             <MathText text={m.content} />
                                         </div>
                                     ) : (
@@ -401,7 +413,7 @@ export default function Index({
                                                         name="bookmark"
                                                         className={`size-4 ${m.bookmarked ? 'fill-current' : ''}`}
                                                     />
-                                                    {m.bookmarked ? 'Saved' : 'Save'}
+                                                    {m.bookmarked ? t('Saved') : t('Save')}
                                                 </AnswerAction>
                                                 <AnswerAction onClick={() => setPrinting(m.id)}>
                                                     <Icon name="upload" className="size-4 rotate-180" />
@@ -419,7 +431,7 @@ export default function Index({
                                             {asking}
                                         </div>
                                         <div className="card w-fit px-4 py-3 text-sm text-mute print:hidden">
-                                            <span className="inline-block animate-pulse">Thinking…</span>
+                                            <span className="inline-block animate-pulse">{t('Thinking…')}</span>
                                         </div>
                                     </>
                                 )}
@@ -427,7 +439,7 @@ export default function Index({
                             </div>
 
                             <p className="mt-6 hidden border-t border-black pt-2 text-xs print:block">
-                                Made with Prostuti. AI answers may contain mistakes — check with your textbook.
+                                {t('Made with Prostuti. AI answers may contain mistakes — check with your textbook.')}
                             </p>
 
                             <form
@@ -443,11 +455,11 @@ export default function Index({
                                         className="field min-h-12 resize-none"
                                         rows={2}
                                         maxLength={2000}
-                                        aria-label="Your question"
+                                        aria-label={t('Your question')}
                                         placeholder={
                                             chat?.subject || chat?.topic
-                                                ? `Ask about ${chat.topic || subjectName(chat.subject)}…`
-                                                : 'Type your question…'
+                                                ? t('Ask about {0}…', chat.topic || subjectName(chat.subject))
+                                                : t('Type your question…')
                                         }
                                         value={form.data.message}
                                         onChange={(e) => form.setData('message', e.target.value)}
@@ -459,14 +471,16 @@ export default function Index({
                                         }}
                                     />
                                     <button className="btn-pri self-end" disabled={busy || left === 0}>
-                                        Ask
+                                        {t('Ask')}
                                     </button>
                                 </div>
                                 {form.errors.message && <p className="mt-1 text-sm text-bad">{form.errors.message}</p>}
                                 <p className="mt-1 text-xs text-mute">
-                                    Enter to send, Shift + Enter for a new line.
-                                    {left !== null && ` ${left} questions left today.`}
-                                    {ownKey && ' Using your own AI key.'}
+                                    {t(
+                                        'Enter to send, Shift + Enter for a new line.{0}{1}',
+                                        left !== null && t('{0} questions left today.', left),
+                                        ownKey && t('Using your own AI key.'),
+                                    )}
                                 </p>
                             </form>
                         </>
@@ -509,7 +523,7 @@ function ShareChat({ chat, friends, onClose }: { chat: Chat; friends: Friend[]; 
     const [copied, setCopied] = useState(false);
     const [busy, setBusy] = useState(false);
     const link = chat.share_token ? `${window.location.origin}/tutor/shared/${chat.share_token}` : '';
-    const message = `Look at this Prostuti AI tutor chat: ${chat.title}`;
+    const message = t('Look at this Prostuti AI tutor chat: {0}', chat.title);
     const visit = { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) };
 
     useEffect(() => {
@@ -530,29 +544,31 @@ function ShareChat({ chat, friends, onClose }: { chat: Chat; friends: Friend[]; 
             <div className="card w-full max-w-lg p-5" role="dialog" aria-modal="true" aria-labelledby={titleId}>
                 <div className="flex items-start justify-between gap-3">
                     <h2 id={titleId} className="text-lg font-semibold">
-                        Share with friends · বন্ধুদের সাথে শেয়ার
+                        {t('Share with friends')}
                     </h2>
-                    <button type="button" className="btn-soft py-1" onClick={onClose} aria-label="Close">
+                    <button type="button" className="btn-soft py-1" onClick={onClose} aria-label={t('Close')}>
                         <Icon name="close" className="size-4" />
                     </button>
                 </div>
 
                 <section className="mt-3" aria-labelledby={`${titleId}-friends`}>
                     <h3 id={`${titleId}-friends`} className="text-sm font-semibold">
-                        Send to your Prostuti friends
+                        {t('Send to your Prostuti friends')}
                     </h3>
                     {friends.length === 0 ? (
                         <p className="mt-1 text-sm text-mute">
-                            You have no Prostuti friends yet.{' '}
+                            {t('You have no Prostuti friends yet.')}{' '}
                             <Link href="/friends" className="font-medium text-pri underline">
-                                Add friends
+                                {t('Add friends')}
                             </Link>{' '}
-                            with their friend code, then send them your chats.
+                            {t('with their friend code, then send them your chats.')}
                         </p>
                     ) : (
                         <>
                             <p className="mt-1 text-sm text-mute">
-                                They get it in their inbox and on their phone, and can save a copy to keep asking.
+                                {t(
+                                    'They get it in their inbox and on their phone, and can save a copy to keep asking.',
+                                )}
                             </p>
                             <ul className="mt-2 max-h-48 space-y-1 overflow-y-auto rounded-xl border border-line p-1">
                                 {friends.map((f) => (
@@ -579,23 +595,23 @@ function ShareChat({ chat, friends, onClose }: { chat: Chat; friends: Friend[]; 
                                 onClick={send}
                             >
                                 {sending
-                                    ? 'Sending…'
+                                    ? t('Sending…')
                                     : picked.length === 0
-                                      ? 'Pick friends to send to'
-                                      : `Send to ${picked.length} friend${picked.length === 1 ? '' : 's'}`}
+                                      ? t('Pick friends to send to')
+                                      : t('Send to {0} friend{1}', picked.length, picked.length === 1 ? '' : 's')}
                             </button>
                             {sendError && <p className="mt-1 text-sm text-bad">{sendError}</p>}
                         </>
                     )}
                 </section>
 
-                <h3 className="mt-5 border-t border-line pt-4 text-sm font-semibold">Or share a link</h3>
+                <h3 className="mt-5 border-t border-line pt-4 text-sm font-semibold">{t('Or share a link')}</h3>
                 {!link ? (
                     <>
                         <p className="mt-2 text-sm text-mute">
-                            Make a link to this chat. Friends who open it see the questions and answers, read-only, with
-                            only your first name. They can save a copy to their own chats and keep asking. You can stop
-                            sharing at any time.
+                            {t(
+                                'Make a link to this chat. Friends who open it see the questions and answers, read-only, with only your first name. They can save a copy to their own chats and keep asking. You can stop sharing at any time.',
+                            )}
                         </p>
                         <button
                             type="button"
@@ -603,21 +619,22 @@ function ShareChat({ chat, friends, onClose }: { chat: Chat; friends: Friend[]; 
                             disabled={busy}
                             onClick={() => router.post(`/tutor/chats/${chat.uuid}/share`, {}, visit)}
                         >
-                            Create share link
+                            {t('Create share link')}
                         </button>
                     </>
                 ) : (
                     <>
                         <p className="mt-2 text-sm text-mute">
-                            Anyone signed in to Prostuti with this link can read this chat. New messages you add are
-                            shared too.
+                            {t(
+                                'Anyone signed in to Prostuti with this link can read this chat. New messages you add are shared too.',
+                            )}
                         </p>
                         <div className="mt-4 flex gap-2">
                             <input
                                 className="field font-mono text-xs"
                                 readOnly
                                 value={link}
-                                aria-label="Share link"
+                                aria-label={t('Share link')}
                                 onFocus={(e) => e.target.select()}
                             />
                             <button
@@ -630,7 +647,7 @@ function ShareChat({ chat, friends, onClose }: { chat: Chat; friends: Friend[]; 
                                     })
                                 }
                             >
-                                {copied ? 'Copied' : 'Copy'}
+                                {copied ? t('Copied') : t('Copy')}
                             </button>
                         </div>
                         <div className="mt-3 grid gap-2 sm:grid-cols-3">
@@ -640,7 +657,7 @@ function ShareChat({ chat, friends, onClose }: { chat: Chat; friends: Friend[]; 
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
-                                WhatsApp
+                                {t('WhatsApp')}
                             </a>
                             <a
                                 className="btn-soft"
@@ -648,7 +665,7 @@ function ShareChat({ chat, friends, onClose }: { chat: Chat; friends: Friend[]; 
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
-                                Facebook
+                                {t('Facebook')}
                             </a>
                             {typeof navigator.share === 'function' ? (
                                 <button
@@ -658,14 +675,14 @@ function ShareChat({ chat, friends, onClose }: { chat: Chat; friends: Friend[]; 
                                         navigator.share({ title: chat.title, text: message, url: link }).catch(() => {})
                                     }
                                 >
-                                    More…
+                                    {t('More…')}
                                 </button>
                             ) : (
                                 <a
                                     className="btn-soft"
                                     href={`mailto:?subject=${encodeURIComponent(chat.title)}&body=${encodeURIComponent(`${message}\n${link}`)}`}
                                 >
-                                    Email
+                                    {t('Email')}
                                 </a>
                             )}
                         </div>
@@ -675,7 +692,7 @@ function ShareChat({ chat, friends, onClose }: { chat: Chat; friends: Friend[]; 
                             disabled={busy}
                             onClick={() => router.delete(`/tutor/chats/${chat.uuid}/share`, visit)}
                         >
-                            Stop sharing (the link and the chats you sent friends stop opening)
+                            {t('Stop sharing (the link and the chats you sent friends stop opening)')}
                         </button>
                     </>
                 )}
@@ -734,7 +751,7 @@ function CopyButton({ text }: { text: string }) {
             }
         >
             <Icon name={copied ? 'check' : 'list'} className="size-4" />
-            {copied ? 'Copied' : 'Copy'}
+            {copied ? t('Copied') : t('Copy')}
         </AnswerAction>
     );
 }
@@ -752,7 +769,7 @@ function RenameForm({ chat, onDone }: { chat: Chat; onDone: () => void }) {
         >
             <input
                 className="field w-72 max-w-full"
-                aria-label="Chat name"
+                aria-label={t('Chat name')}
                 maxLength={120}
                 autoFocus
                 value={form.data.title}
@@ -760,10 +777,10 @@ function RenameForm({ chat, onDone }: { chat: Chat; onDone: () => void }) {
                 onKeyDown={(e) => e.key === 'Escape' && onDone()}
             />
             <button className="btn-pri py-2" disabled={form.processing}>
-                Save
+                {t('Save')}
             </button>
             <button type="button" className="btn-soft py-2" onClick={onDone}>
-                Cancel
+                {t('Cancel')}
             </button>
             {form.errors.title && <p className="w-full text-sm text-bad">{form.errors.title}</p>}
         </form>
@@ -796,16 +813,16 @@ function NewChat({ subjects, onClose }: { subjects: Subject[]; onClose: () => vo
                 }}
             >
                 <h2 id={titleId} className="text-lg font-semibold">
-                    New chat · নতুন চ্যাট
+                    {t('New chat')}
                 </h2>
                 <p className="mt-1 text-sm text-mute">
-                    Keep each subject or topic in its own chat, so the tutor stays on it and you find it later.
+                    {t('Keep each subject or topic in its own chat, so the tutor stays on it and you find it later.')}
                 </p>
 
                 <fieldset className="mt-4">
-                    <legend className="label">Subject</legend>
+                    <legend className="label">{t('Subject')}</legend>
                     <div className="flex flex-wrap gap-2">
-                        {[{ slug: '', name_en: 'General', name_bn: 'সাধারণ' }, ...subjects].map((s) => (
+                        {[{ slug: '', name_en: t('General'), name_bn: t('General') }, ...subjects].map((s) => (
                             <label
                                 key={s.slug || 'general'}
                                 className={`chip cursor-pointer border py-1.5 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-pri/40 ${
@@ -821,7 +838,7 @@ function NewChat({ subjects, onClose }: { subjects: Subject[]; onClose: () => vo
                                     checked={form.data.subject === s.slug}
                                     onChange={() => form.setData('subject', s.slug)}
                                 />
-                                {s.name_en}
+                                {say(s.name_en, s.name_bn)}
                             </label>
                         ))}
                     </div>
@@ -830,12 +847,12 @@ function NewChat({ subjects, onClose }: { subjects: Subject[]; onClose: () => vo
 
                 <label className="mt-4 block">
                     <span className="label">
-                        Topic <span className="font-normal text-mute">(optional)</span>
+                        {t('Topic')} <span className="font-normal text-mute">{t('(optional)')}</span>
                     </span>
                     <input
                         className="field"
                         maxLength={120}
-                        placeholder="e.g. Vectors, Organic chemistry, Exam routine"
+                        placeholder={t('e.g. Vectors, Organic chemistry, Exam routine')}
                         value={form.data.topic}
                         onChange={(e) => form.setData('topic', e.target.value)}
                     />
@@ -844,10 +861,10 @@ function NewChat({ subjects, onClose }: { subjects: Subject[]; onClose: () => vo
 
                 <div className="mt-5 flex justify-end gap-2">
                     <button type="button" className="btn-soft" onClick={onClose}>
-                        Cancel
+                        {t('Cancel')}
                     </button>
                     <button className="btn-pri" disabled={form.processing}>
-                        Start chat
+                        {t('Start chat')}
                     </button>
                 </div>
             </form>
@@ -860,15 +877,16 @@ function NewChat({ subjects, onClose }: { subjects: Subject[]; onClose: () => vo
 function KeyGuide() {
     return (
         <div className="card mt-6 p-6">
-            <h2 className="text-lg font-semibold">Turn on your AI tutor (free) · তোমার AI শিক্ষক চালু করো</h2>
+            <h2 className="text-lg font-semibold">{t('Turn on your AI tutor (free)')}</h2>
             <p className="mt-1 text-sm text-mute">
-                The shared tutor is off right now. Add your own free AI key once and the tutor works for you, with no
-                daily limit.
+                {t(
+                    'The shared tutor is off right now. Add your own free AI key once and the tutor works for you, with no daily limit.',
+                )}
             </p>
             <AIKeySteps />
             <Link href="/profile#ai-keys" className="btn-pri mt-4">
                 <Icon name="key" className="size-4" />
-                Add my key
+                {t('Add my key')}
             </Link>
         </div>
     );

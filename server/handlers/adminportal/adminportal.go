@@ -12,6 +12,7 @@ import (
 
 	"app/actions"
 	"app/catalog"
+	"app/lang"
 	"app/models"
 	"app/portal"
 	"app/settings"
@@ -68,7 +69,7 @@ type Form struct {
 }
 
 func (f *Form) Rules() validation.Rules {
-	return validation.For(f, rule.Field(&f.LeagueMin, rule.Between(1, 50)))
+	return validation.For(f, rule.Field(&f.LeagueMin, rule.Between(1, 50)), rule.Field(&f.Language, rule.Required, rule.In(lang.Languages...)))
 }
 
 func Update(r *web.Request) *web.Response {

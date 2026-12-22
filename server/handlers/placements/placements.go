@@ -11,6 +11,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 )
 
@@ -46,7 +47,7 @@ func Store(r *web.Request) *web.Response {
 
 	attempt, err := actions.StartPlacement(r, user)
 	if errors.Is(err, actions.ErrNoPlacement) {
-		inertia.Flash(r, "error", "There are no questions for your group yet. · তোমার বিভাগে এখনো প্রশ্ন নেই।")
+		lang.Flash(r, "error", "There are no questions for your group yet. · তোমার বিভাগে এখনো প্রশ্ন নেই।")
 		return web.Back()
 	}
 	if err != nil {

@@ -5,12 +5,12 @@ import (
 	"errors"
 	"strings"
 
-	"go.laravel.com/inertia"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 )
 
@@ -48,7 +48,7 @@ func Store(r *web.Request) *web.Response {
 	if resp != nil {
 		return resp
 	}
-	inertia.Flash(r, "toast", "You joined "+group.Name+".")
+	lang.Flash(r, "toast", "You joined "+group.Name+".")
 
 	return web.Back()
 }

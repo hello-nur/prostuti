@@ -1,6 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { type ReactNode, useEffect, useState } from 'react';
 import AIText from '@/components/AIText';
+import { dateLocale, say, t } from '@/lib/lang';
 import Icon from '@/components/Icon';
 import MathText from '@/components/MathText';
 import Pager from '@/components/Pager';
@@ -23,7 +24,7 @@ interface Filters {
 }
 
 const day = (iso: string) =>
-    new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    new Date(iso).toLocaleDateString(dateLocale, { day: 'numeric', month: 'short', year: 'numeric' });
 
 export default function Saved({
     answers: given,
@@ -33,7 +34,7 @@ export default function Saved({
     // A server started before search was added sends a plain list and no filters; the page still shows it.
     answers: Paginated<SavedAnswer> | SavedAnswer[];
     filters?: Filters;
-    subjects?: { slug: string; name_en: string }[];
+    subjects?: { slug: string; name_en: string; name_bn: string }[];
 }) {
     const user = usePage<SharedProps>().props.auth.user!;
     const [search, setSearch] = useState(filters.search ?? '');
@@ -45,7 +46,10 @@ export default function Saved({
     const rows = answers.data;
     const filtered = !!filters.search || !!filters.subject;
     const allOpen = rows.length > 0 && rows.every((a) => open.includes(a.id));
-    const subjectName = (slug: string | null) => subjects.find((s) => s.slug === slug)?.name_en ?? 'General';
+    const subjectName = (slug: string | null) => {
+        const subject = subjects?.find((s) => s.slug === slug);
+        return subject ? say(subject.name_en, subject.name_bn) : t('General');
+    };
 
     useEffect(() => {
         if (printing === null) return;
@@ -70,25 +74,25 @@ export default function Saved({
     const toggle = (id: number) => setOpen((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
 
     const unsave = (a: SavedAnswer) => {
-        if (!window.confirm('Remove this answer from your saved answers? It stays in its chat.')) return;
+        if (!window.confirm(t('Remove this answer from your saved answers? It stays in its chat.'))) return;
         router.put(`/tutor/messages/${a.id}`, { bookmarked: false }, { preserveScroll: true, preserveState: true });
     };
 
     return (
-        <AppLayout title="Saved answers · AI tutor">
+        <AppLayout title={t('Saved answers · AI tutor')}>
             <div className="mx-auto max-w-4xl">
                 <Link href="/tutor" className="text-sm text-pri hover:underline print:hidden">
-                    ← Back to the AI tutor
+                    {t('← Back to the AI tutor')}
                 </Link>
                 <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <h1 className="text-2xl font-bold">Saved answers · সংরক্ষিত উত্তর</h1>
+                        <h1 className="text-2xl font-bold">{t('Saved answers')}</h1>
                         <p className="mt-1 text-sm text-mute print:text-black">
                             <span className="hidden print:inline">
-                                Prostuti · {user.name} · {day(new Date().toISOString())}
+                                {t('Prostuti · {0} · {1}', user.name, day(new Date().toISOString()))}
                             </span>
                             <span className="print:hidden">
-                                Tutor answers you saved. Tap a question to read its answer.
+                                {t('Tutor answers you saved. Tap a question to read its answer.')}
                             </span>
                         </p>
                     </div>
@@ -99,11 +103,11 @@ export default function Saved({
                                 className="btn-soft"
                                 onClick={() => setOpen(allOpen ? [] : rows.map((a) => a.id))}
                             >
-                                {allOpen ? 'Collapse all' : 'Expand all'}
+                                {allOpen ? t('Collapse all') : t('Expand all')}
                             </button>
                             <button type="button" className="btn-soft" onClick={() => setPrinting('all')}>
                                 <Icon name="upload" className="size-4 rotate-180" />
-                                Save page as PDF
+                                {t('Save page as PDF')}
                             </button>
                         </div>
                     )}
@@ -118,7 +122,7 @@ export default function Saved({
                         }}
                     >
                         <label className="relative block">
-                            <span className="sr-only">Search saved answers</span>
+                            <span className="sr-only">{t('Search saved answers')}</span>
                             <Icon
                                 name="search"
                                 className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-mute"
@@ -126,7 +130,7 @@ export default function Saved({
                             <input
                                 className="field pl-9"
                                 type="search"
-                                placeholder="Search questions, answers or chat names… (press Enter)"
+                                placeholder={t('Search questions, answers or chat names… (press Enter)')}
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                             />
@@ -135,14 +139,14 @@ export default function Saved({
                     {subjects.length > 0 && (
                         <select
                             className="field w-auto"
-                            aria-label="Filter by subject"
+                            aria-label={t('Filter by subject')}
                             value={filters.subject ?? ''}
                             onChange={(e) => apply({ subject: e.target.value })}
                         >
-                            <option value="">All subjects</option>
+                            <option value="">{t('All subjects')}</option>
                             {subjects.map((s) => (
                                 <option key={s.slug} value={s.slug}>
-                                    {s.name_en}
+                                    {say(s.name_en, s.name_bn)}
                                 </option>
                             ))}
                         </select>
@@ -156,7 +160,7 @@ export default function Saved({
                                 apply({ search: '', subject: '' });
                             }}
                         >
-                            Clear
+                            {t('Clear')}
                         </button>
                     )}
                 </div>
@@ -165,29 +169,33 @@ export default function Saved({
                     <div className="card mt-6 p-8 text-center">
                         <Icon name={filtered ? 'search' : 'bookmark'} className="mx-auto size-8 text-pri" />
                         <p className="mt-2 font-semibold">
-                            {filtered ? 'Nothing matches your search' : 'No saved answers yet'}
+                            {filtered ? t('Nothing matches your search') : t('No saved answers yet')}
                         </p>
                         <p className="mt-1 text-sm text-mute">
                             {filtered
-                                ? 'Try other words, or clear the search.'
-                                : 'In a tutor chat, press “Save” under an answer to keep it here.'}
+                                ? t('Try other words, or clear the search.')
+                                : t('In a tutor chat, press “Save” under an answer to keep it here.')}
                         </p>
                     </div>
                 ) : (
                     <>
                         <p className="mt-4 text-sm text-mute print:hidden">
-                            {answers.total} saved answer{answers.total === 1 ? '' : 's'}
-                            {filtered ? ' found' : ''}
+                            {t(
+                                '{0} saved answer{1}{2}',
+                                answers.total,
+                                answers.total === 1 ? '' : 's',
+                                filtered ? t('found') : '',
+                            )}
                         </p>
                         <div className="card mt-2 overflow-hidden print:border-0">
                             <div
                                 className="hidden grid-cols-[minmax(0,1fr)_11rem_7rem_6.5rem] gap-3 border-b border-line px-4 py-2 text-xs font-medium tracking-wide text-mute uppercase md:grid print:hidden"
                                 aria-hidden="true"
                             >
-                                <span>Question</span>
-                                <span>Chat</span>
-                                <span>Saved</span>
-                                <span className="text-right">Actions</span>
+                                <span>{t('Question')}</span>
+                                <span>{t('Chat')}</span>
+                                <span>{t('Saved')}</span>
+                                <span className="text-right">{t('Actions')}</span>
                             </div>
                             <ul className="divide-y divide-line">
                                 {rows.map((a) => {
@@ -237,10 +245,13 @@ export default function Saved({
                                                     {day(a.created_at)}
                                                 </span>
                                                 <span className="flex justify-end gap-1 print:hidden">
-                                                    <RowAction label="Save as PDF" onClick={() => setPrinting(a.id)}>
+                                                    <RowAction
+                                                        label={t('Save as PDF')}
+                                                        onClick={() => setPrinting(a.id)}
+                                                    >
                                                         <Icon name="upload" className="size-4 rotate-180" />
                                                     </RowAction>
-                                                    <RowAction label="Unsave" onClick={() => unsave(a)} danger>
+                                                    <RowAction label={t('Unsave')} onClick={() => unsave(a)} danger>
                                                         <Icon name="bookmark" className="size-4 fill-current" />
                                                     </RowAction>
                                                 </span>
@@ -256,7 +267,7 @@ export default function Saved({
                                                         className="btn-soft py-1.5"
                                                     >
                                                         <Icon name="chat" className="size-4" />
-                                                        Open chat
+                                                        {t('Open chat')}
                                                     </Link>
                                                     <button
                                                         type="button"
@@ -264,7 +275,7 @@ export default function Saved({
                                                         onClick={() => unsave(a)}
                                                     >
                                                         <Icon name="bookmark" className="size-4" />
-                                                        Unsave
+                                                        {t('Unsave')}
                                                     </button>
                                                 </div>
                                             </div>
@@ -278,7 +289,7 @@ export default function Saved({
                 )}
 
                 <p className="mt-6 hidden border-t border-black pt-2 text-xs print:block">
-                    Made with Prostuti. AI answers may contain mistakes — check with your textbook.
+                    {t('Made with Prostuti. AI answers may contain mistakes — check with your textbook.')}
                 </p>
             </div>
         </AppLayout>

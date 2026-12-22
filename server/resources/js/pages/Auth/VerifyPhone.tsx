@@ -1,5 +1,6 @@
 import { Form, Link } from '@inertiajs/react';
 import AuthShell from '@/components/AuthShell';
+import { t } from '@/lib/lang';
 import { CodeField, FieldError, SubmitButton } from '@/components/AuthFields';
 
 export default function VerifyPhone({ phone }: { phone: string }) {
@@ -7,17 +8,17 @@ export default function VerifyPhone({ phone }: { phone: string }) {
 
     return (
         <AuthShell
-            title="Confirm your number"
-            titleBn="নম্বর যাচাই"
+            title={t('Confirm your number')}
+
             lead={
                 <>
-                    We texted a 6-digit code to <span className="font-semibold text-ink">{local}</span>. Type it to
-                    start studying.
+                    {t('We texted a 6-digit code to')} <span className="font-semibold text-ink">{local}</span>
+                    {t('. Type it to start studying.')}
                 </>
             }
             footer={
                 <Link href="/logout" method="post" as="button" className="hover:text-ink">
-                    Wrong number? Sign out
+                    {t('Wrong number? Sign out')}
                 </Link>
             }
         >
@@ -25,7 +26,7 @@ export default function VerifyPhone({ phone }: { phone: string }) {
                 {({ errors, processing }) => (
                     <>
                         <CodeField error={errors.code} />
-                        <SubmitButton processing={processing}>Confirm</SubmitButton>
+                        <SubmitButton processing={processing}>{t('Confirm')}</SubmitButton>
                     </>
                 )}
             </Form>
@@ -36,7 +37,7 @@ export default function VerifyPhone({ phone }: { phone: string }) {
                             className="text-sm font-medium text-pri underline-offset-4 hover:underline disabled:opacity-50"
                             disabled={processing}
                         >
-                            Didn’t get it? Send a new code
+                            {t('Didn’t get it? Send a new code')}
                         </button>
                         <FieldError message={errors.code} />
                     </>

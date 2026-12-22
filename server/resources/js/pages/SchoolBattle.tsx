@@ -1,5 +1,7 @@
+import { place } from '@/lang/places';
 import { Link } from '@inertiajs/react';
 import AppLayout from '@/layouts/AppLayout';
+import { say, t } from '@/lib/lang';
 
 interface SchoolRank {
     rank: number;
@@ -35,51 +37,52 @@ export default function SchoolBattle({
     young: boolean;
 }) {
     return (
-        <AppLayout title="School battle">
-            <h1 className="text-2xl font-bold">School battle · স্কুল প্রতিযোগিতা</h1>
+        <AppLayout title={t('School battle')}>
+            <h1 className="text-2xl font-bold">{t('School battle')}</h1>
             <p className="mt-1 text-sm text-mute">
-                Schools are ranked by the average XP of their students who practised this week, not the total, so a
-                small school can beat a big one. A school needs {min_active} active students to be ranked. It starts
-                again each Saturday.
+                {t(
+                    'Schools are ranked by the average XP of their students who practised this week, not the total, so a small school can beat a big one. A school needs {0} active students to be ranked. It starts again each Saturday.',
+                    min_active,
+                )}
             </p>
 
             {!school ? (
                 <p className="card mt-4 p-4 text-sm">
                     <Link href="/profile" className="text-pri hover:underline">
-                        Pick your school in your profile
+                        {t('Pick your school in your profile')}
                     </Link>{' '}
-                    to play for it.
+                    {t('to play for it.')}
                 </p>
             ) : (
                 <div className="card mt-4 p-4">
-                    <b>{school.name_en}</b> · {school.name_bn}
+                    <b>{say(school.name_en, school.name_bn)}</b>
                     <p className="text-sm text-mute">
                         {mine
-                            ? `Rank ${mine.rank} · ${mine.avg_xp} XP average from ${mine.active} students`
-                            : `Not ranked yet: ${min_active} students need to practise this week.`}
+                            ? t('Rank {0} · {1} XP average from {2} students', mine.rank, mine.avg_xp, mine.active)
+                            : t('Not ranked yet: {0} students need to practise this week.', min_active)}
                     </p>
                 </div>
             )}
 
             {classes.length > 0 && !young && (
                 <>
-                    <h2 className="mt-6 text-lg font-semibold">Class battle · ক্লাসের লড়াই</h2>
+                    <h2 className="mt-6 text-lg font-semibold">{t('Class battle')}</h2>
                     <ol className="card mt-2 divide-y divide-line text-sm">
                         {classes.map((c, i) => (
                             <li key={c.track} className="flex gap-3 p-3">
                                 <span className="w-5 text-mute">{i + 1}</span>
                                 <span className="flex-1">
-                                    {c.name_en} · {c.name_bn}
-                                    <span className="block text-xs text-mute">{c.active} students</span>
+                                    {say(c.name_en, c.name_bn)}
+                                    <span className="block text-xs text-mute">{t('{0} students', c.active)}</span>
                                 </span>
-                                <span className="tabular-nums">{c.avg_xp} XP</span>
+                                <span className="tabular-nums">{t('{0} XP', c.avg_xp)}</span>
                             </li>
                         ))}
                     </ol>
                 </>
             )}
 
-            <h2 className="mt-6 text-lg font-semibold">Top schools this week · সেরা স্কুল</h2>
+            <h2 className="mt-6 text-lg font-semibold">{t('Top schools this week')}</h2>
             <ol className="card mt-2 divide-y divide-line text-sm">
                 {ranks.map((r) => (
                     <li
@@ -90,13 +93,15 @@ export default function SchoolBattle({
                         <span className="min-w-0 flex-1">
                             <span className="block truncate">{r.name_en}</span>
                             <span className="block text-xs text-mute">
-                                {r.district} · {r.active} students
+                                {t('{0} · {1} students', place(r.district), r.active)}
                             </span>
                         </span>
-                        <span className="tabular-nums">{r.avg_xp} XP</span>
+                        <span className="tabular-nums">{t('{0} XP', r.avg_xp)}</span>
                     </li>
                 ))}
-                {ranks.length === 0 && <li className="p-5 text-mute">No school has enough active students yet.</li>}
+                {ranks.length === 0 && (
+                    <li className="p-5 text-mute">{t('No school has enough active students yet.')}</li>
+                )}
             </ol>
         </AppLayout>
     );

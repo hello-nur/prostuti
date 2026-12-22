@@ -1,6 +1,7 @@
 import { Form, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import AuthShell from '@/components/AuthShell';
+import { t } from '@/lib/lang';
 import { FieldError, GoogleMark, PasswordField, PhoneField, SubmitButton, TextField } from '@/components/AuthFields';
 import Icon from '@/components/Icon';
 
@@ -19,32 +20,32 @@ export default function Login({
 
     return (
         <AuthShell
-            title="Sign in"
-            titleBn="সাইন ইন"
-            lead="Welcome back. Use the mobile number or email you registered with."
+            title={t('Sign in')}
+
+            lead={t('Welcome back. Use the mobile number or email you registered with.')}
             footer={
                 <div className="space-y-3">
                     {registration && (
                         <p className="text-base text-ink">
-                            New to Prostuti?{' '}
+                            {t('New to Prostuti?')}{' '}
                             <Link
                                 href="/register"
                                 className="font-semibold text-pri underline-offset-4 hover:underline"
                             >
-                                Create a free account
+                                {t('Create a free account')}
                             </Link>
                         </p>
                     )}
                     <p>
-                        Are you a parent? · আপনি অভিভাবক?{' '}
+                        {t('Are you a parent?')}{' '}
                         <Link href="/for-parents" className="text-pri underline-offset-4 hover:underline">
-                            See how to follow your child
+                            {t('See how to follow your child')}
                         </Link>
                     </p>
                     <p>
-                        Prostuti staff?{' '}
+                        {t('Prostuti staff?')}{' '}
                         <Link href="/staff/login" className="text-pri underline-offset-4 hover:underline">
-                            Staff sign-in
+                            {t('Staff sign-in')}
                         </Link>
                     </p>
                 </div>
@@ -56,18 +57,18 @@ export default function Login({
                         <>
                             <PhoneField
                                 name="phone"
-                                label="Mobile number"
+                                label={t('Mobile number')}
                                 error={errors.phone}
-                                hint="We will text you a 6-digit code."
+                                hint={t('We will text you a 6-digit code.')}
                                 autoFocus
                             />
-                            <SubmitButton processing={processing}>Send me a code</SubmitButton>
+                            <SubmitButton processing={processing}>{t('Send me a code')}</SubmitButton>
                             <button
                                 type="button"
                                 onClick={() => setWithCode(false)}
                                 className="w-full text-center text-sm font-medium text-pri underline-offset-4 hover:underline"
                             >
-                                Use my password instead
+                                {t('Use my password instead')}
                             </button>
                         </>
                     )}
@@ -78,22 +79,22 @@ export default function Login({
                         <>
                             <TextField
                                 name="login"
-                                label="Mobile number or email"
+                                label={t('Mobile number or email')}
                                 autoComplete="username"
-                                placeholder="01XXXXXXXXX"
+                                placeholder={t('01XXXXXXXXX')}
                                 error={errors.login}
                                 autoFocus
                             />
                             <PasswordField
                                 name="password"
-                                label="Password"
+                                label={t('Password')}
                                 error={errors.password}
                                 aside={
                                     <Link
                                         href="/forgot-password"
                                         className="text-sm font-medium text-pri underline-offset-4 hover:underline"
                                     >
-                                        Forgot password?
+                                        {t('Forgot password?')}
                                     </Link>
                                 }
                             />
@@ -105,9 +106,9 @@ export default function Login({
                                     defaultChecked
                                     className="size-4 accent-[var(--color-pri)]"
                                 />
-                                Keep me signed in on this device
+                                {t('Keep me signed in on this device')}
                             </label>
-                            <SubmitButton processing={processing}>Sign in</SubmitButton>
+                            <SubmitButton processing={processing}>{t('Sign in')}</SubmitButton>
                         </>
                     )}
                 </Form>
@@ -116,19 +117,19 @@ export default function Login({
             {(googleLogin || (phoneLogin && !withCode)) && (
                 <>
                     <p className="my-6 flex items-center gap-3 text-xs font-medium text-mute uppercase">
-                        <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
+                        <span className="h-px flex-1 bg-line" /> {t('or')} <span className="h-px flex-1 bg-line" />
                     </p>
                     <div className="space-y-3">
                         {googleLogin && (
                             <a href="/auth/google/redirect" className="btn-soft w-full py-3">
                                 <GoogleMark />
-                                Continue with Google
+                                {t('Continue with Google')}
                             </a>
                         )}
                         {phoneLogin && !withCode && (
                             <button type="button" onClick={() => setWithCode(true)} className="btn-soft w-full py-3">
                                 <Icon name="phone" className="size-5" />
-                                Sign in with an SMS code
+                                {t('Sign in with an SMS code')}
                             </button>
                         )}
                     </div>
@@ -144,13 +145,19 @@ export default function Login({
                     {({ errors, processing }) => (
                         <div className="space-y-3">
                             <p className="text-xs font-semibold text-warn">
-                                Local test sign-in (only on your own computer)
+                                {t('Local test sign-in (only on your own computer)')}
                             </p>
-                            <input name="name" placeholder="Name" aria-label="Name" className="field" />
-                            <input name="email" type="email" placeholder="Email" aria-label="Email" className="field" />
+                            <input name="name" placeholder={t('Name')} aria-label={t('Name')} className="field" />
+                            <input
+                                name="email"
+                                type="email"
+                                placeholder={t('Email')}
+                                aria-label={t('Email')}
+                                className="field"
+                            />
                             <FieldError message={errors.name ?? errors.email} />
                             <button className="btn-soft w-full" disabled={processing}>
-                                Sign in for testing
+                                {t('Sign in for testing')}
                             </button>
                         </div>
                     )}

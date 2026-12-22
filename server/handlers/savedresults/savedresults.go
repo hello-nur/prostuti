@@ -3,12 +3,12 @@ package savedresults
 
 import (
 	"go.laravel.com/auth"
-	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/lang"
 	"app/models"
 )
 
@@ -38,7 +38,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Saved to My results.")
+	lang.Flash(r, "toast", "Saved to My results.")
 
 	return web.Back()
 }
@@ -55,7 +55,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Removed from My results.")
+	lang.Flash(r, "toast", "Removed from My results.")
 
 	return web.Back()
 }

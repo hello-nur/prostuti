@@ -72,6 +72,12 @@
     --tabbar: 0px;
 }
 
+/* Bangla letters have more strokes than Latin ones at the same size, so body text is 15 px or more and captions grow too. */
+html[lang='bn'] {
+    --text-xs: 0.8125rem;
+    --text-sm: 0.9375rem;
+}
+
 @media (width < 64rem) {
     :root {
         --tabbar: calc(4rem + env(safe-area-inset-bottom));

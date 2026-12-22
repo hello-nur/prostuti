@@ -57,6 +57,9 @@ def totp(secret):
 
 def dev_login(page, name, email):
     page.goto(BASE + "/login")
+    # Pages open in Bangla; this check reads the English ones.
+    page.get_by_role("button", name="English", exact=True).click()
+    expect(page.locator("html")).to_have_attribute("lang", "en")
     page.fill("input[name=name]", name)
     page.fill("input[name=email]", email)
     page.click("text=Sign in for testing")
@@ -140,7 +143,7 @@ with sync_playwright() as p:
     expect(rafi.get_by_role("button", name=re.compile("Watch the video explainer"))).to_be_visible()
     shot(rafi, "3.6-concept-card-video")
     rafi.goto(BASE + "/ask")
-    rafi.get_by_label(re.compile("^Subject ·")).select_option(value=sql("select id from subjects where slug = 'ssc_phy'"))
+    rafi.get_by_label(re.compile("^Subject")).select_option(value=sql("select id from subjects where slug = 'ssc_phy'"))
     rafi.get_by_label(re.compile("^Your question")).fill("Why is velocity a vector when speed is not? Both measure how fast.")
     rafi.get_by_role("button", name=re.compile("^Ask")).click()
     expect(rafi.get_by_role("status")).to_contain_text("Sent")

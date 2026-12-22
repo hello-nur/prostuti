@@ -15,6 +15,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 	"app/settings"
 )
@@ -126,7 +127,7 @@ func Store(r *web.Request) *web.Response {
 		return resp
 	}
 	r.Session().Forget(invited)
-	inertia.Flash(r, "toast", "Linked. · যুক্ত হয়েছে।")
+	lang.Flash(r, "toast", "Linked. · যুক্ত হয়েছে।")
 
 	return web.Back()
 }

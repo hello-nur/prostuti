@@ -1,5 +1,6 @@
 import { Form, Link, usePage } from '@inertiajs/react';
 import AuthShell from '@/components/AuthShell';
+import { t } from '@/lib/lang';
 import { SubmitButton, TextField } from '@/components/AuthFields';
 import Icon from '@/components/Icon';
 import type { SharedProps } from '@/types';
@@ -12,18 +13,16 @@ export default function ForgotPassword({ bySMS, byEmail }: { bySMS: boolean; byE
             className="inline-flex items-center gap-1.5 font-medium text-pri underline-offset-4 hover:underline"
         >
             <Icon name="arrow" className="size-4 rotate-180" />
-            Back to sign in
+            {t('Back to sign in')}
         </Link>
     );
 
     if (!bySMS && !byEmail) {
         return (
-            <AuthShell title="Forgot password" titleBn="পাসওয়ার্ড ভুলে গেছেন?" footer={back}>
+            <AuthShell title={t('Forgot password')} footer={back}>
                 <div className="rounded-2xl border border-line bg-card p-5">
-                    <p className="font-semibold">Ask Prostuti support to reset it.</p>
-                    <p className="mt-1 text-sm text-mute">
-                        আপনার পাসওয়ার্ড রিসেট করতে সাপোর্টে যোগাযোগ করুন। Tell them the mobile number you registered with.
-                    </p>
+                    <p className="font-semibold">{t('Ask Prostuti support to reset it.')}</p>
+                    <p className="mt-1 text-sm text-mute">{t('Tell them the mobile number you registered with.')}</p>
                     {(site.support_phone || site.support_email) && (
                         <ul className="mt-4 space-y-2 text-sm">
                             {site.support_phone && (
@@ -55,16 +54,16 @@ export default function ForgotPassword({ bySMS, byEmail }: { bySMS: boolean; byE
         );
     }
 
-    const what = bySMS && byEmail ? 'Mobile number or email' : bySMS ? 'Mobile number' : 'Email';
+    const what = bySMS && byEmail ? t('Mobile number or email') : bySMS ? t('Mobile number') : t('Email');
     const lead =
         bySMS && byEmail
-            ? 'Enter your mobile number and we will text a code, or your email and we will send a link.'
+            ? t('Enter your mobile number and we will text a code, or your email and we will send a link.')
             : bySMS
-              ? 'Enter your mobile number and we will text you a 6-digit code.'
-              : 'Enter your email and we will send you a link to choose a new password.';
+              ? t('Enter your mobile number and we will text you a 6-digit code.')
+              : t('Enter your email and we will send you a link to choose a new password.');
 
     return (
-        <AuthShell title="Forgot password" titleBn="পাসওয়ার্ড ভুলে গেছেন?" lead={lead} footer={back}>
+        <AuthShell title={t('Forgot password')} lead={lead} footer={back}>
             <Form action="/forgot-password" method="post" className="space-y-5">
                 {({ errors, processing }) => (
                     <>
@@ -78,7 +77,7 @@ export default function ForgotPassword({ bySMS, byEmail }: { bySMS: boolean; byE
                             autoFocus
                         />
                         <SubmitButton processing={processing}>
-                            {bySMS ? 'Send me a code' : 'Send me a link'}
+                            {bySMS ? t('Send me a code') : t('Send me a link')}
                         </SubmitButton>
                     </>
                 )}

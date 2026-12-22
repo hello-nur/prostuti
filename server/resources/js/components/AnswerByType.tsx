@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import MathText from '@/components/MathText';
+import { t } from '@/lib/lang';
 
 export interface TypedOption {
     id: number;
@@ -56,17 +57,17 @@ function Fill({ q, revealed, locked, onAnswer }: Props) {
             >
                 <input
                     className="field flex-1"
-                    aria-label="Your answer"
-                    placeholder="Type the missing word · শূন্যস্থানের শব্দ লেখো"
+                    aria-label={t('Your answer')}
+                    placeholder={t('Type the missing word')}
                     value={text}
                     disabled={locked}
                     onChange={(e) => setText(e.target.value)}
                 />
-                {!locked && <button className="btn-pri px-4 py-2">Check</button>}
+                {!locked && <button className="btn-pri px-4 py-2">{t('Check')}</button>}
             </form>
             {revealed && (
                 <p className="text-sm text-mute">
-                    Accepted answers · গ্রহণযোগ্য উত্তর:{' '}
+                    {t('Accepted answers')}:{' '}
                     {q.options.map((o) => (
                         <b key={o.id} className="mr-2 text-ok">
                             {o.text}
@@ -113,7 +114,7 @@ function Order({ q, revealed, locked, onAnswer }: Props) {
                                     <button
                                         type="button"
                                         className="btn-soft px-2 py-1"
-                                        aria-label="Move up"
+                                        aria-label={t('Move up')}
                                         disabled={i === 0}
                                         onClick={() => move(i, -1)}
                                     >
@@ -122,7 +123,7 @@ function Order({ q, revealed, locked, onAnswer }: Props) {
                                     <button
                                         type="button"
                                         className="btn-soft px-2 py-1"
-                                        aria-label="Move down"
+                                        aria-label={t('Move down')}
                                         disabled={i === order.length - 1}
                                         onClick={() => move(i, 1)}
                                     >
@@ -136,12 +137,12 @@ function Order({ q, revealed, locked, onAnswer }: Props) {
             </ol>
             {!locked && (
                 <button className="btn-pri px-4 py-2" onClick={() => onAnswer({ order })}>
-                    Check order · ক্রম যাচাই
+                    {t('Check order')}
                 </button>
             )}
             {revealed && (
                 <p className="text-sm text-mute">
-                    Right order · সঠিক ক্রম: {q.options.map((o, i) => `${i + 1}. ${o.text}`).join('  ')}
+                    {t('Right order: {0}', q.options.map((o, i) => `${i + 1}. ${o.text}`).join('  '))}
                 </p>
             )}
         </div>
@@ -170,12 +171,12 @@ function Match({ q, revealed, locked, onAnswer }: Props) {
                         <span>
                             <select
                                 className="field"
-                                aria-label={`Match for ${o.text}`}
+                                aria-label={t('Match for {0}', o.text)}
                                 value={pairs[i]}
                                 disabled={locked}
                                 onChange={(e) => setPairs(pairs.map((p, j) => (j === i ? e.target.value : p)))}
                             >
-                                <option value="">Choose… · বেছে নাও</option>
+                                <option value="">{t('Choose…')}</option>
                                 {choices.map((c) => (
                                     <option key={c} value={c}>
                                         {c}
@@ -189,7 +190,7 @@ function Match({ q, revealed, locked, onAnswer }: Props) {
             })}
             {!locked && (
                 <button className="btn-pri px-4 py-2" disabled={!complete} onClick={() => onAnswer({ pairs })}>
-                    Check matches · মিল যাচাই
+                    {t('Check matches')}
                 </button>
             )}
         </div>

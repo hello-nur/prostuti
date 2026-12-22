@@ -1,21 +1,26 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
 import Flash from '@/components/Flash';
+import { t } from '@/lib/lang';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
 
 export default function Edit({ hasPassword, mustChange }: { hasPassword: boolean; mustChange: boolean }) {
     return (
         <div className="flex min-h-dvh flex-col">
-            <Head title="Password · Prostuti" />
+            <Head title={t('Password · Prostuti')} />
             <SiteHeader />
             <main className="grid flex-1 place-items-center px-4 py-14">
                 <div className="card w-full max-w-sm p-6">
                     <h1 className="text-xl font-semibold">
-                        {mustChange ? 'Choose your own password' : hasPassword ? 'Change password' : 'Add a password'}
+                        {mustChange
+                            ? t('Choose your own password')
+                            : hasPassword
+                              ? t('Change password')
+                              : t('Add a password')}
                     </h1>
                     <p className="mt-1 text-sm text-mute">
                         {mustChange
-                            ? 'You signed in with a temporary password. Replace it before you continue.'
-                            : 'Use at least 10 characters. Changing it signs you out on your other devices.'}
+                            ? t('You signed in with a temporary password. Replace it before you continue.')
+                            : t('Use at least 10 characters. Changing it signs you out on your other devices.')}
                     </p>
                     <Form
                         action="/password"
@@ -30,7 +35,7 @@ export default function Edit({ hasPassword, mustChange }: { hasPassword: boolean
                                 {hasPassword && (
                                     <div>
                                         <label htmlFor="current_password" className="label">
-                                            {mustChange ? 'Temporary password' : 'Current password'}
+                                            {mustChange ? t('Temporary password') : t('Current password')}
                                         </label>
                                         <input
                                             id="current_password"
@@ -47,7 +52,7 @@ export default function Edit({ hasPassword, mustChange }: { hasPassword: boolean
                                 )}
                                 <div>
                                     <label htmlFor="password" className="label">
-                                        New password
+                                        {t('New password')}
                                     </label>
                                     <input
                                         id="password"
@@ -61,7 +66,7 @@ export default function Edit({ hasPassword, mustChange }: { hasPassword: boolean
                                 </div>
                                 <div>
                                     <label htmlFor="password_confirmation" className="label">
-                                        New password again
+                                        {t('New password again')}
                                     </label>
                                     <input
                                         id="password_confirmation"
@@ -72,19 +77,19 @@ export default function Edit({ hasPassword, mustChange }: { hasPassword: boolean
                                     />
                                 </div>
                                 <button className="btn-pri w-full py-3" disabled={processing}>
-                                    Save password
+                                    {t('Save password')}
                                 </button>
                             </>
                         )}
                     </Form>
                     <div className="mt-4 flex justify-between text-sm">
-                        {mustChange ? <span /> : <Link href="/admin">← Back</Link>}
+                        {mustChange ? <span /> : <Link href="/admin">{t('← Back')}</Link>}
                         <button
                             type="button"
                             className="text-mute hover:text-bad"
                             onClick={() => router.post('/logout')}
                         >
-                            Sign out
+                            {t('Sign out')}
                         </button>
                     </div>
                 </div>

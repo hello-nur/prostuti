@@ -5,13 +5,13 @@ import (
 	"errors"
 
 	"go.laravel.com/db"
-	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 )
 
@@ -51,7 +51,7 @@ func Store(r *web.Request) *web.Response {
 	if _, resp := Create(r, models.CurrentUser(r)); resp != nil {
 		return resp
 	}
-	inertia.Flash(r, "toast", "Group started. Share its invite code with friends.")
+	lang.Flash(r, "toast", "Group started. Share its invite code with friends.")
 
 	return web.Back()
 }
@@ -74,7 +74,7 @@ func Destroy(r *web.Request) *web.Response {
 	if resp := Leave(r, models.CurrentUser(r)); resp != nil {
 		return resp
 	}
-	inertia.Flash(r, "toast", "You left the group.")
+	lang.Flash(r, "toast", "You left the group.")
 
 	return web.Back()
 }

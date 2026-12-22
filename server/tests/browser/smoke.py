@@ -73,8 +73,16 @@ def two_factor(page, email):
         page.wait_for_url(lambda url: "/two-factor" not in url)
 
 
+def in_english(page):
+    """Pages open in Bangla. These checks read the English ones, so choose English on the sign-in page like a student does."""
+    page.get_by_role("button", name="English", exact=True).click()
+    expect(page.locator("html")).to_have_attribute("lang", "en")
+    expect(page.get_by_role("button", name="English", exact=True)).to_have_attribute("aria-pressed", "true")
+
+
 def dev_login(page, name, email):
     page.goto(BASE + "/login")
+    in_english(page)
     page.fill("input[name=name]", name)
     page.fill("input[name=email]", email)
     page.click("text=Sign in for testing")
@@ -92,8 +100,11 @@ with sync_playwright() as p:
         page.goto(BASE + "/")
         expect(page.get_by_role("heading", name="পড়ো, অনুশীলন করো")).to_be_visible()
         shot(page, f"01-home-{label}")
+        in_english(page)
+        expect(page.get_by_role("heading", name="Read, practise,")).to_be_visible()
+        shot(page, f"01-home-{label}-en")
         ctx.close()
-    step("Home page renders on desktop and phone")
+    step("Home page renders on desktop and phone, in Bangla first and in English when chosen")
 
     # Owner signs in, sets profile
     ctx = browser.new_context(viewport={"width": 1280, "height": 860})
@@ -199,7 +210,7 @@ with sync_playwright() as p:
         ("/creative", "Creative questions (CQ)", "10b-creative"),
         ("/progress", "Your progress", "10d-progress"),
         ("/ai-practice", "AI practice", "10e-ai-practice"),
-        ("/tutor", "AI tutor · AI শিক্ষক", "10f-tutor"),
+        ("/tutor", "AI tutor", "10f-tutor"),
     ]:
         page.goto(BASE + path)
         expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
@@ -339,6 +350,7 @@ with sync_playwright() as p:
     page = ctx.new_page()
     watch(page)
     page.goto(BASE + "/login")
+    in_english(page)
     page.get_by_role("main").get_by_role("link", name="Staff sign-in").click()
     expect(page).to_have_url(re.compile(r"/staff/login$"))
     page.get_by_label("Email", exact=True).fill("teacher@prostuti.local")
@@ -415,6 +427,32 @@ with sync_playwright() as p:
     expect(page.get_by_text("SSC DHA 123456")).to_be_visible()
     shot(page, "28-phone-results")
     step("Phone: exams, leaderboard, roll search with My results, and the board SMS helper")
+
+    # One language at a time: three pages in English, then the same three in Bangla after choosing it on the profile.
+    bangla = re.compile("[\u0980-\u09ff]{3,}")
+    pages = [("/tests", "My tests"), ("/mistakes", "My mistakes"), ("/leaderboard?view=national", "This week's leaderboard")]
+    for path, heading in pages:
+        page.goto(BASE + path)
+        expect(page.locator("html")).to_have_attribute("lang", "en")
+        expect(page.get_by_role("heading", level=1)).to_have_text(heading)
+        expect(page.get_by_role("heading", level=1)).not_to_have_text(bangla)
+    page.goto(BASE + "/profile")
+    page.get_by_role("button", name="বাংলা", exact=True).click()
+    expect(page.locator("html")).to_have_attribute("lang", "bn")
+    shot(page, "28a-phone-profile-bangla")
+    for path, heading in pages:
+        page.goto(BASE + path)
+        expect(page.locator("html")).to_have_attribute("lang", "bn")
+        expect(page.get_by_role("heading", level=1)).to_have_text(bangla)
+        expect(page.get_by_text(heading, exact=True)).to_have_count(0)
+        shot(page, f"28b-phone{path.split('?')[0].replace('/', '-')}-bangla")
+    page.goto(BASE + "/profile")
+    page.locator("#target_exam").fill("SSC 2027")
+    page.get_by_role("button", name="তথ্য সংরক্ষণ করো").click()
+    expect(page.get_by_role("status")).to_have_text(bangla)
+    page.get_by_role("button", name="English", exact=True).click()
+    expect(page.locator("html")).to_have_attribute("lang", "en")
+    step("Three pages and a message show in one language, English or Bangla, as the student chose")
 
     page.goto(BASE + "/privacy")
     expect(page.get_by_role("heading", name="Privacy policy")).to_be_visible()

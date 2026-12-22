@@ -1,9 +1,10 @@
 import { useForm } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 import AppLayout from '@/layouts/AppLayout';
+import { say, t } from '@/lib/lang';
 import type { Chapter, Subject, Track } from '@/types';
 
-const levels = ['Very easy', 'Easy', 'Medium', 'Hard', 'Very hard'];
+const levels = [t('Very easy'), t('Easy'), t('Medium'), t('Hard'), t('Very hard')];
 
 export default function Create({
     subjects,
@@ -25,16 +26,17 @@ export default function Create({
     const left = limit > 0 ? Math.max(0, limit - used) : null;
 
     return (
-        <AppLayout title="AI practice">
+        <AppLayout title={t('AI practice')}>
             <div className="mx-auto max-w-xl">
-                <h1 className="text-2xl font-bold">AI practice</h1>
+                <h1 className="text-2xl font-bold">{t('AI practice')}</h1>
                 <p className="mt-1 text-sm text-mute">
-                    Get a fresh set of questions on one chapter, written for you. A second AI checks every answer before
-                    you see it, and teachers review them later.
+                    {t(
+                        'Get a fresh set of questions on one chapter, written for you. A second AI checks every answer before you see it, and teachers review them later.',
+                    )}
                 </p>
 
                 {!enabled ? (
-                    <p className="card mt-6 p-6 text-center text-mute">AI practice is turned off right now.</p>
+                    <p className="card mt-6 p-6 text-center text-mute">{t('AI practice is turned off right now.')}</p>
                 ) : (
                     <form
                         className="card mt-6 space-y-4 p-5"
@@ -45,7 +47,7 @@ export default function Create({
                     >
                         <div>
                             <label className="label" htmlFor="subject">
-                                Subject
+                                {t('Subject')}
                             </label>
                             <select
                                 id="subject"
@@ -58,14 +60,14 @@ export default function Create({
                             >
                                 {subjects.map((s) => (
                                     <option key={s.id} value={s.id}>
-                                        {s.name_en} · {s.name_bn}
+                                        {say(s.name_en, s.name_bn)}
                                     </option>
                                 ))}
                             </select>
                         </div>
                         <div>
                             <label className="label" htmlFor="chapter">
-                                Chapter
+                                {t('Chapter')}
                             </label>
                             <select
                                 id="chapter"
@@ -73,7 +75,7 @@ export default function Create({
                                 value={form.data.chapter_id}
                                 onChange={(e) => form.setData('chapter_id', Number(e.target.value))}
                             >
-                                <option value={0}>Choose a chapter…</option>
+                                <option value={0}>{t('Choose a chapter…')}</option>
                                 {own.map((c) => (
                                     <option key={c.id} value={c.id}>
                                         {c.number}. {c.name}
@@ -87,7 +89,7 @@ export default function Create({
                         <div className="grid gap-4 sm:grid-cols-3">
                             <div>
                                 <label className="label" htmlFor="count">
-                                    Questions
+                                    {t('Questions')}
                                 </label>
                                 <select
                                     id="count"
@@ -102,7 +104,7 @@ export default function Create({
                             </div>
                             <div>
                                 <label className="label" htmlFor="difficulty">
-                                    Difficulty
+                                    {t('Difficulty')}
                                 </label>
                                 <select
                                     id="difficulty"
@@ -119,7 +121,7 @@ export default function Create({
                             </div>
                             <div>
                                 <label className="label" htmlFor="language">
-                                    Language
+                                    {t('Language')}
                                 </label>
                                 <select
                                     id="language"
@@ -128,19 +130,19 @@ export default function Create({
                                     onChange={(e) => form.setData('language', e.target.value)}
                                 >
                                     <option value="bn">বাংলা</option>
-                                    <option value="en">English</option>
+                                    <option value="en">{t('English')}</option>
                                 </select>
                             </div>
                         </div>
                         <div className="flex items-center justify-between gap-3">
                             <p className="text-xs text-mute">
-                                {left === null ? 'No daily limit.' : `${left} of ${limit} sets left today.`}
+                                {left === null ? t('No daily limit.') : t('{0} of {1} sets left today.', left, limit)}
                             </p>
                             <button
                                 className="btn-pri"
                                 disabled={form.processing || !form.data.chapter_id || left === 0}
                             >
-                                Write my questions
+                                {t('Write my questions')}
                             </button>
                         </div>
                     </form>

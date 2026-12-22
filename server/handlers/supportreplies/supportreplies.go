@@ -2,13 +2,13 @@
 package supportreplies
 
 import (
-	"go.laravel.com/inertia"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/actions"
 	"app/handlers/support"
+	"app/lang"
 	"app/models"
 )
 
@@ -33,7 +33,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Reply sent. · উত্তর পাঠানো হয়েছে।")
+	lang.Flash(r, "toast", "Reply sent. · উত্তর পাঠানো হয়েছে।")
 
 	return web.Back()
 }

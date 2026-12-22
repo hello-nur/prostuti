@@ -12,6 +12,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 	"app/services"
 	"app/settings"
@@ -73,7 +74,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if !cfg.Registration {
-		inertia.Flash(r, "error", "New accounts are closed for now. Please try again later.")
+		lang.Flash(r, "error", "New accounts are closed for now. Please try again later.")
 		return web.RedirectRoute("register")
 	}
 
@@ -117,7 +118,7 @@ func Store(r *web.Request) *web.Response {
 	if cfg.SMSVerify {
 		if err := actions.TextCode(r, phone, r.IP()); err != nil {
 			r.Report(err)
-			inertia.Flash(r, "error", "We could not send the SMS yet. Tap “Send a new code” in a minute.")
+			lang.Flash(r, "error", "We could not send the SMS yet. Tap “Send a new code” in a minute.")
 		}
 	}
 	if cfg.EmailVerify {
@@ -125,7 +126,7 @@ func Store(r *web.Request) *web.Response {
 			return web.Fail(err)
 		}
 	}
-	inertia.Flash(r, "toast", "Welcome to Prostuti!")
+	lang.Flash(r, "toast", "Welcome to Prostuti!")
 
 	if form.As == "parent" {
 		return web.Redirect("/parent")

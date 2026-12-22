@@ -4,10 +4,10 @@ package today
 import (
 	"errors"
 
-	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 )
 
@@ -21,7 +21,7 @@ func Store(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
 	session, err := actions.Dose(r, user, actions.Today(r))
 	if errors.Is(err, actions.ErrNoDose) {
-		inertia.Flash(r, "error", "There are no questions for your group yet. · তোমার বিভাগে এখনো প্রশ্ন নেই।")
+		lang.Flash(r, "error", "There are no questions for your group yet. · তোমার বিভাগে এখনো প্রশ্ন নেই।")
 		return web.Back()
 	}
 	if err != nil {
@@ -32,7 +32,7 @@ func Store(r *web.Request) *web.Response {
 	}
 	attempt, err := actions.StartDose(r, user, session)
 	if errors.Is(err, actions.ErrNoDose) {
-		inertia.Flash(r, "error", "Today's questions were taken down. Try practice instead.")
+		lang.Flash(r, "error", "Today's questions were taken down. Try practice instead.")
 		return web.Back()
 	}
 	if err != nil {

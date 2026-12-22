@@ -84,7 +84,7 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 ### S.6 One language at a time
 
-- [ ] Done
+- [x] Done for the website. The app's screens follow in S.11. The English sentence in a page is its key, so `en.ts` is not needed; `resources/js/lang/bn.ts` holds the Bangla and `server/lang` the messages.
 
 **Build:** students choose Bangla or English once (onboarding, profile and a switch in the account menu). Store it on the user, send it with `/api/v1/me` as a new field, and show student pages in that language only, instead of "English · বাংলা" side by side. Keep subject and chapter names in both where the board uses both. Move student text into one dictionary per language (`resources/js/lang/bn.ts`, `en.ts`) so nothing is translated twice. Bangla body text at least 15 px.
 

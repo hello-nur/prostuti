@@ -4,10 +4,10 @@ package accountdeletions
 import (
 	"errors"
 
-	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 )
 
@@ -23,7 +23,7 @@ func Store(r *web.Request) *web.Response {
 	if err := actions.Audit(r, "account.deletion_requested", "user", user.ID, map[string]any{"deletes_on": on}); err != nil {
 		return web.Fail(err)
 	}
-	inertia.Flash(r, "toast", "Your account will be deleted on "+on.In(actions.Dhaka).Format("2 January")+". You can undo it until then.")
+	lang.Flash(r, "toast", "Your account will be deleted on "+lang.Day(r, on)+". You can undo it until then.")
 
 	return web.Back()
 }
@@ -39,7 +39,7 @@ func Destroy(r *web.Request) *web.Response {
 	if err := actions.Audit(r, "account.deletion_cancelled", "user", user.ID, nil); err != nil {
 		return web.Fail(err)
 	}
-	inertia.Flash(r, "toast", "Your account is kept.")
+	lang.Flash(r, "toast", "Your account is kept.")
 
 	return web.Back()
 }

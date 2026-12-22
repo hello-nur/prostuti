@@ -1,5 +1,6 @@
 import { Link, useForm } from '@inertiajs/react';
 import StaffIELTSLink from '@/components/StaffIELTSLink';
+import { dateLocale, t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
 
 interface Past {
@@ -25,23 +26,23 @@ export default function Speaking({
     const form = useForm({});
 
     return (
-        <AppLayout title="IELTS Speaking">
-            <h1 className="text-2xl font-bold">IELTS Speaking · আইইএলটিএস স্পিকিং</h1>
+        <AppLayout title={t('IELTS Speaking')}>
+            <h1 className="text-2xl font-bold">{t('IELTS Speaking')}</h1>
             <p className="mt-1 text-sm text-mute">
-                A practice test in three parts like the real one: a short interview, a one-to-two minute talk from a cue
-                card, and a discussion. Answer each question aloud. A speech-to-text model writes down what you said and
-                the AI estimates your bands for fluency, vocabulary, grammar and pronunciation. It is practice guidance,
-                not an official score. · {used}/{limit} today
+                {t(
+                    'A practice test in three parts like the real one: a short interview, a one-to-two minute talk from a cue card, and a discussion. Answer each question aloud. A speech-to-text model writes down what you said and the AI estimates your bands for fluency, vocabulary, grammar and pronunciation. It is practice guidance, not an official score. · {0}/{1} today',
+                    used,
+                    limit,
+                )}
             </p>
             <p className="mt-2 text-sm text-mute">
-                তিন অংশের অনুশীলন টেস্ট: প্রতিটি প্রশ্নের উত্তর মুখে বলো। এআই তোমার ফ্লুয়েন্সি, শব্দভান্ডার, ব্যাকরণ ও উচ্চারণের আনুমানিক
-                ব্যান্ড দেবে। স্কোর করার পর রেকর্ডিং মুছে ফেলা হয়, যদি না তুমি রাখতে চাও।
+                {t('Recordings are deleted once they are scored, unless you choose to keep them.')}
             </p>
 
             <div className="card mt-6 p-5">
                 {current ? (
                     <Link href={`/ielts/speaking/${current}`} className="btn-pri">
-                        Continue your test · টেস্ট চালিয়ে যাও
+                        {t('Continue your test')}
                     </Link>
                 ) : closed ? (
                     <>
@@ -56,7 +57,7 @@ export default function Speaking({
                         }}
                     >
                         <button className="btn-pri" disabled={form.processing}>
-                            Start a Speaking test · স্পিকিং টেস্ট শুরু করো
+                            {t('Start a Speaking test')}
                         </button>
                         {(form.errors as Record<string, string>).test && (
                             <p className="mt-2 text-sm text-bad">{(form.errors as Record<string, string>).test}</p>
@@ -67,22 +68,26 @@ export default function Speaking({
 
             {past.length > 0 && (
                 <section className="mt-6">
-                    <h2 className="font-semibold">Your tests · তোমার টেস্ট</h2>
+                    <h2 className="font-semibold">{t('Your tests')}</h2>
                     <ul className="mt-2 grid gap-2">
-                        {past.map((t) => (
-                            <li key={t.id}>
+                        {past.map((test) => (
+                            <li key={test.id}>
                                 <Link
-                                    href={`/ielts/speaking/${t.id}`}
+                                    href={`/ielts/speaking/${test.id}`}
                                     className="card flex justify-between p-3 text-sm"
                                 >
                                     <span>
-                                        {new Date(t.created_at).toLocaleDateString('en-GB', {
+                                        {new Date(test.created_at).toLocaleDateString(dateLocale, {
                                             day: 'numeric',
                                             month: 'short',
                                         })}
                                     </span>
                                     <span className="font-semibold">
-                                        {t.bands ? `Band ${t.bands.overall}` : t.status}
+                                        {test.bands
+                                            ? t('Band {0}', test.bands.overall)
+                                            : test.status === 'failed'
+                                              ? t('Could not score')
+                                              : t('Scoring…')}
                                     </span>
                                 </Link>
                             </li>

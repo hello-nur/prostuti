@@ -1,3 +1,4 @@
+import { t } from '@/lib/lang';
 import Swal, { type SweetAlertIcon } from 'sweetalert2';
 import 'sweetalert2/dist/sweetalert2.min.css';
 
@@ -6,7 +7,7 @@ export async function confirmAction({
     title,
     text,
     confirm,
-    cancel = 'Cancel',
+    cancel = t('Cancel'),
     icon = 'warning',
     tone = 'pri',
 }: {

@@ -6,13 +6,13 @@ import (
 	"strings"
 
 	"go.laravel.com/crypt"
-	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 )
 
@@ -87,7 +87,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "AI key saved. Your tutor now uses it, with no daily limit.")
+	lang.Flash(r, "toast", "AI key saved. Your tutor now uses it, with no daily limit.")
 	return web.Back()
 }
 
@@ -111,7 +111,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "AI key removed.")
+	lang.Flash(r, "toast", "AI key removed.")
 	return web.Back()
 }
 

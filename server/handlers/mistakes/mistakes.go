@@ -12,6 +12,7 @@ import (
 
 	"app/actions"
 	"app/catalog"
+	"app/lang"
 	"app/models"
 	"app/settings"
 )
@@ -77,7 +78,7 @@ func Index(r *web.Request) *web.Response {
 func Store(r *web.Request) *web.Response {
 	attempt, err := actions.StartReview(r, models.CurrentUser(r), 20)
 	if errors.Is(err, actions.ErrNoQuestions) {
-		inertia.Flash(r, "toast", "Nothing is due today. · আজ কিছু রিভিউ বাকি নেই।")
+		lang.Flash(r, "toast", "Nothing is due today. · আজ কিছু রিভিউ বাকি নেই।")
 		return web.Back()
 	}
 	if err != nil {

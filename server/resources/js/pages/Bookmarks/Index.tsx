@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import StudyCardView from '@/components/StudyCardView';
+import { t } from '@/lib/lang';
 import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
 import type { StudyCard } from '@/types';
@@ -9,17 +10,17 @@ type Saved = StudyCard & { note: string | null };
 
 export default function Index({ bookmarks }: { bookmarks: Saved[] }) {
     return (
-        <AppLayout title="Saved questions">
+        <AppLayout title={t('Saved questions')}>
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold">Saved questions</h1>
+                    <h1 className="text-2xl font-bold">{t('Saved questions')}</h1>
                     <p className="mt-1 text-sm text-mute">
-                        {bookmarks.length} saved. Add a note to remember why, then print them for revision.
+                        {t('{0} saved. Add a note to remember why, then print them for revision.', bookmarks.length)}
                     </p>
                 </div>
                 {bookmarks.length > 0 && (
                     <button className="btn-soft py-2 print:hidden" onClick={() => window.print()}>
-                        Print or save as PDF
+                        {t('Print or save as PDF')}
                     </button>
                 )}
             </div>
@@ -27,10 +28,9 @@ export default function Index({ bookmarks }: { bookmarks: Saved[] }) {
             {bookmarks.length === 0 ? (
                 <EmptyState
                     icon="bookmark"
-                    text="Nothing saved yet. Tap ☆ Save on any question to keep it here."
-                    bn="এখনো কিছু সংরক্ষণ করোনি। যেকোনো প্রশ্নে ☆ Save চাপলে এখানে থাকবে।"
+                    text={t('Nothing saved yet. Tap ☆ Save on any question to keep it here.')}
                     href="/dashboard#subjects"
-                    action="Practise a chapter · অনুশীলন করো"
+                    action={t('Practise a chapter')}
                 />
             ) : (
                 <div className="mt-6 space-y-4">
@@ -58,7 +58,7 @@ function Note({ id, note }: { id: number; note: string | null }) {
                     className="text-pri hover:underline print:hidden"
                     onClick={() => setEditing(true)}
                 >
-                    {note ? 'Edit note' : 'Add note'}
+                    {note ? t('Edit note') : t('Add note')}
                 </button>
             </span>
         );
@@ -81,10 +81,10 @@ function Note({ id, note }: { id: number; note: string | null }) {
                 value={text}
                 maxLength={2000}
                 autoFocus
-                aria-label="Note"
+                aria-label={t('Note')}
                 onChange={(e) => setText(e.target.value)}
             />
-            <button className="btn-pri py-1.5">Save</button>
+            <button className="btn-pri py-1.5">{t('Save')}</button>
         </form>
     );
 }

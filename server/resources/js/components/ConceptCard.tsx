@@ -1,21 +1,19 @@
 import { type ReactNode, useState } from 'react';
 import MathText from '@/components/MathText';
+import { say, t } from '@/lib/lang';
 import type { ConceptCard as Card, Video } from '@/types';
 
-// A topic's concept card: the idea in Bangla and English, a picture and the key formula.
+// A topic's concept card: the idea, a picture and the key formula.
 export default function ConceptCard({ card, title, children }: { card: Card; title?: string; children?: ReactNode }) {
     const formula = card.formula?.trim();
     const shown = formula && (formula.includes('$') ? formula : '$$' + formula + '$$');
 
     return (
         <div className="rounded-2xl border border-pri/30 bg-pri-soft/40 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-pri">Concept card · ধারণা কার্ড</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-pri">{t('Concept card')}</p>
             {title && <h3 className="mt-1 font-semibold">{title}</h3>}
-            <p className="mt-2 text-sm" lang="bn">
-                <MathText text={card.body_bn} />
-            </p>
-            <p className="mt-2 text-sm text-mute" lang="en">
-                <MathText text={card.body_en} />
+            <p className="mt-2 text-sm">
+                <MathText text={say(card.body_en, card.body_bn)} />
             </p>
             {card.image && <img src={card.image} alt="" className="mt-3 max-h-56 rounded-lg border border-line" />}
             {shown && (
@@ -36,7 +34,7 @@ export function VideoExplainer({ video }: { video: Video }) {
     if (video.kind === 'file') {
         return (
             <div className="mt-3">
-                <p className="mb-1 text-xs font-semibold text-pri">Video explainer · ভিডিও ব্যাখ্যা</p>
+                <p className="mb-1 text-xs font-semibold text-pri">{t('Video explainer')}</p>
                 <video
                     src={video.url}
                     controls
@@ -53,7 +51,7 @@ export function VideoExplainer({ video }: { video: Video }) {
                 <div className="aspect-video overflow-hidden rounded-lg border border-line">
                     <iframe
                         src={video.embed + '?autoplay=1&rel=0'}
-                        title="Video explainer"
+                        title={t('Video explainer')}
                         className="h-full w-full"
                         allow="autoplay; encrypted-media; picture-in-picture"
                         allowFullScreen
@@ -61,7 +59,7 @@ export function VideoExplainer({ video }: { video: Video }) {
                 </div>
             ) : (
                 <button type="button" className="btn-soft py-1.5 text-sm" onClick={() => setOpen(true)}>
-                    ▶ Watch the video explainer · ভিডিও ব্যাখ্যা দেখো
+                    {t('▶ Watch the video explainer')}
                 </button>
             )}
         </div>

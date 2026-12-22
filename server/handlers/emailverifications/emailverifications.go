@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/urls"
 	"go.laravel.com/web"
 
+	"app/lang"
 	"app/models"
 )
 
@@ -33,7 +34,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "We sent you a new link.")
+	lang.Flash(r, "toast", "We sent you a new link.")
 
 	return web.Back()
 }
@@ -44,13 +45,13 @@ func Show(r *web.Request) *web.Response {
 	switch {
 	case errors.Is(err, urls.ErrExpired), errors.Is(err, urls.ErrInvalidSignature),
 		errors.Is(err, auth.ErrInvalidVerificationLink):
-		inertia.Flash(r, "error", "That link has expired or is not right. Ask for a new one.")
+		lang.Flash(r, "error", "That link has expired or is not right. Ask for a new one.")
 		return web.RedirectRoute("verification.notice")
 	case err != nil:
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Your email is verified.")
+	lang.Flash(r, "toast", "Your email is verified.")
 
 	return auth.RedirectIntended("/dashboard")
 }

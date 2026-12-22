@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import EmptyState from '@/components/EmptyState';
+import { t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
 
 interface Topic {
@@ -29,35 +30,37 @@ export default function CurrentAffairs({ topics, setSize }: { topics: Topic[]; s
     }
 
     return (
-        <AppLayout title="Current affairs">
-            <h1 className="text-2xl font-bold">Current affairs · সাম্প্রতিক বিষয়াবলি</h1>
+        <AppLayout title={t('Current affairs')}>
+            <h1 className="text-2xl font-bold">{t('Current affairs')}</h1>
             <p className="mt-1 text-sm text-mute">
-                Each month’s news for BCS, bank and other job exams, with a practice set of up to {setSize} questions.
+                {t(
+                    'Each month’s news for BCS, bank and other job exams, with a practice set of up to {0} questions.',
+                    setSize,
+                )}
             </p>
             {topics.length === 0 ? (
                 <EmptyState
                     icon="megaphone"
-                    text="No months yet for your group. Current affairs are for job exams."
-                    bn="তোমার বিভাগের জন্য এখনো কিছু নেই। এটি চাকরির পরীক্ষার জন্য।"
+                    text={t('No months yet for your group. Current affairs are for job exams.')}
                     href="/dashboard#subjects"
-                    action="Practise a chapter · অনুশীলন করো"
+                    action={t('Practise a chapter')}
                 />
             ) : (
                 <ul className="card mt-6 divide-y divide-line">
-                    {topics.map((t) => (
-                        <li key={t.topic_id} className="flex flex-wrap items-center gap-3 p-4">
+                    {topics.map((topic) => (
+                        <li key={topic.topic_id} className="flex flex-wrap items-center gap-3 p-4">
                             <span className="min-w-0 flex-1">
-                                <span className="block font-semibold">{t.name}</span>
+                                <span className="block font-semibold">{topic.name}</span>
                                 <span className="text-sm text-mute">
-                                    {t.subject} · {t.questions} questions
+                                    {t('{0} · {1} questions', topic.subject, topic.questions)}
                                 </span>
                             </span>
                             <button
                                 className="btn-pri"
-                                disabled={busy || t.questions === 0}
-                                onClick={() => practise(t)}
+                                disabled={busy || topic.questions === 0}
+                                onClick={() => practise(topic)}
                             >
-                                Practise {Math.min(setSize, t.questions)} · অনুশীলন
+                                {t('Practise {0}', Math.min(setSize, topic.questions))}
                             </button>
                         </li>
                     ))}

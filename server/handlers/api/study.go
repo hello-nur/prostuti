@@ -18,6 +18,7 @@ import (
 	"app/handlers/bookmarks"
 	"app/handlers/profile"
 	"app/handlers/tutormessages"
+	"app/lang"
 	"app/models"
 )
 
@@ -47,6 +48,7 @@ func Me(r *web.Request) *web.Response {
 	}
 	resp["user"], resp["needs_profile"], resp["unread_notices"], resp["unread_inbox"] = user, !user.HasProfile(), unread, inbox
 	resp["experiments"] = experiments
+	resp["language"] = lang.Of(r)
 	resp["study_change_request"] = studyChange
 
 	return web.JSON(resp)

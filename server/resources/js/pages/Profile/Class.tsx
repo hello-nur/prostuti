@@ -1,6 +1,9 @@
+import LanguageSwitch from '@/components/LanguageSwitch';
+import { place } from '@/lang/places';
 import { router, useForm, usePage } from '@inertiajs/react';
 import { type ReactNode, useState } from 'react';
 import { Field, ProfileTabs, shortName } from '@/components/ProfileParts';
+import { say, t } from '@/lib/lang';
 import SubjectArt from '@/components/SubjectArt';
 import AppLayout from '@/layouts/AppLayout';
 import type { Level, SharedProps, Track } from '@/types';
@@ -79,7 +82,7 @@ export default function Class({
     // A new curriculum version (such as ssc-science-2028) goes by the name of its group.
     const trackOf = (slug: string) =>
         levels.flatMap((l) => l.tracks ?? []).find((t) => t.slug === slug || t.slug === slug.replace(/-\d{4}$/, ''));
-    const trackName = (slug: string) => trackOf(slug)?.name_en ?? slug;
+    const trackName = (slug: string) => say(trackOf(slug)?.name_en, trackOf(slug)?.name_bn) || slug;
     const chosenLevel = levelOf(form.data.track);
     const classOptions = classNumbersForTrack(form.data.track);
     const showClassField = classOptions.length > 0;
@@ -101,11 +104,11 @@ export default function Class({
     const activeClass = classNumbersForTrack(activeSlug).includes(Number(activeClassValue)) ? activeClassValue : '';
     const requestedClass = classOptions.includes(Number(form.data.class_no)) ? form.data.class_no : '';
     const requested = needsAdmin
-        ? `${trackName(form.data.track)}${requestedClass ? ` · Class ${requestedClass}` : ''}`
+        ? `${trackName(form.data.track)}${requestedClass ? ' ' + t('· Class {0}', requestedClass) : ''}`
         : '';
 
     return (
-        <AppLayout title={first ? 'Welcome to Prostuti' : 'Class and group'}>
+        <AppLayout title={first ? t('Welcome to Prostuti') : t('Class and group')}>
             <form
                 className="mx-auto max-w-5xl"
                 onSubmit={(e) => {
@@ -127,24 +130,30 @@ export default function Class({
                     });
                 }}
             >
+                {first && (
+                    <div className="card mb-6 flex flex-wrap items-center justify-between gap-3 p-4">
+                        <p className="font-semibold">{t('Choose your language')}</p>
+                        <LanguageSwitch />
+                    </div>
+                )}
                 <header className="mb-6">
                     <h1 className="text-3xl font-bold tracking-tight text-balance">
-                        {first ? 'Welcome to Prostuti!' : 'Class and group'}
+                        {first ? t('Welcome to Prostuti!') : t('Class and group')}
                     </h1>
                     <p className="mt-1.5 text-mute">
                         {first
-                            ? 'Pick what you are preparing for, and we will set up your subjects.'
+                            ? t('Pick what you are preparing for, and we will set up your subjects.')
                             : rulesText(studyRules)}
                     </p>
                     {first && !user.is_staff && (
                         <p className="mt-3 text-sm">
-                            Are you a parent, not a student? · আপনি কি অভিভাবক?{' '}
+                            {t('Are you a parent, not a student?')}{' '}
                             <button
                                 type="button"
                                 className="font-semibold text-pri hover:underline"
                                 onClick={() => router.post('/parent/account')}
                             >
-                                Follow my child instead
+                                {t('Follow my child instead')}
                             </button>
                         </p>
                     )}
@@ -163,35 +172,36 @@ export default function Class({
                         aria-labelledby="study-change-status"
                     >
                         <h2 id="study-change-status" className="font-semibold">
-                            Study change request ·{' '}
-                            {studyChange.status === 'pending'
-                                ? 'Awaiting admin approval'
-                                : studyChange.status === 'approved'
-                                  ? 'Approved'
-                                  : 'Rejected'}
+                            {t(
+                                'Study change request · {0}',
+                                studyChange.status === 'pending'
+                                    ? t('Awaiting admin approval')
+                                    : studyChange.status === 'approved'
+                                      ? t('Approved')
+                                      : t('Rejected'),
+                            )}
                         </h2>
                         <p className="mt-1 text-sm text-mute">
                             {trackName(studyChange.from_track)}
-                            {studyChange.from_class_no ? ` · Class ${studyChange.from_class_no}` : ''} →{' '}
+                            {studyChange.from_class_no ? ' ' + t('· Class {0}', studyChange.from_class_no) : ''} →{' '}
                             {trackName(studyChange.to_track)}
-                            {studyChange.to_class_no ? ` · Class ${studyChange.to_class_no}` : ''}
+                            {studyChange.to_class_no ? ' ' + t('· Class {0}', studyChange.to_class_no) : ''}
                         </p>
                         <p className="mt-2 text-sm">{studyChange.reason}</p>
                         {studyChange.review_note && (
-                            <p className="mt-2 text-sm text-mute">Admin note: {studyChange.review_note}</p>
+                            <p className="mt-2 text-sm text-mute">{t('Admin note: {0}', studyChange.review_note)}</p>
                         )}
                         {pending && (
                             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
                                 <p className="text-sm text-warn">
-                                    Your current class and subjects stay active until the request is approved. · অনুমোদন
-                                    না হওয়া পর্যন্ত বর্তমান বিষয়গুলোই চালু থাকবে।
+                                    {t('Your current class and subjects stay active until the request is approved.')}
                                 </p>
                                 <button
                                     type="button"
                                     className="btn-soft py-1.5"
                                     onClick={() => router.delete('/profile/study-change', { preserveScroll: true })}
                                 >
-                                    Cancel request · অনুরোধ বাতিল
+                                    {t('Cancel request')}
                                 </button>
                             </div>
                         )}
@@ -203,15 +213,15 @@ export default function Class({
                         <section className="card overflow-hidden" aria-labelledby="preparing">
                             <div className="border-b border-line p-5 pb-0 sm:p-6 sm:pb-0">
                                 <h2 id="preparing" className="text-lg font-semibold">
-                                    I am preparing for
+                                    {t('I am preparing for')}
                                 </h2>
                                 <p className="mt-0.5 text-sm text-mute">
-                                    Your group decides your subjects and mock tests.
+                                    {t('Your group decides your subjects and mock tests.')}
                                 </p>
                                 <div
                                     className="mt-4 grid grid-cols-2 gap-2 pb-5 sm:grid-cols-3 sm:pb-6"
                                     role="tablist"
-                                    aria-label="Level"
+                                    aria-label={t('Level')}
                                 >
                                     {levels
                                         .filter((l) => isOpen(l) || l.slug === chosenLevel?.slug)
@@ -233,35 +243,33 @@ export default function Class({
                                                     }`}
                                                 >
                                                     <span className="flex items-center gap-1.5 font-semibold leading-tight">
-                                                        {shortName(l.name_en)}
+                                                        {shortName(say(l.name_en, l.name_bn))}
                                                         {holds && (
                                                             <>
                                                                 <span
                                                                     className="size-2 rounded-full bg-pri"
                                                                     aria-hidden="true"
                                                                 />
-                                                                <span className="sr-only">(your group)</span>
+                                                                <span className="sr-only">{t('(your group)')}</span>
                                                             </>
                                                         )}
                                                     </span>
-                                                    <span className="text-sm leading-tight text-mute">{l.name_bn}</span>
                                                 </button>
                                             );
                                         })}
                                 </div>
                                 {soon.length > 0 && (
                                     <p className="pb-5 text-sm text-mute">
-                                        Coming soon · শিগগিরই আসছে: {soon.map((l) => shortName(l.name_en)).join(', ')}
+                                        {t(
+                                            'Coming soon: {0}',
+                                            soon.map((l) => shortName(say(l.name_en, l.name_bn))).join(', '),
+                                        )}
                                     </p>
                                 )}
                             </div>
 
                             <div className="border-t border-line p-5 sm:p-6" role="tabpanel">
-                                {shown && (
-                                    <p className="mb-3 text-sm text-mute">
-                                        {shown.name_en} · {shown.name_bn}
-                                    </p>
-                                )}
+                                {shown && <p className="mb-3 text-sm text-mute">{say(shown.name_en, shown.name_bn)}</p>}
                                 <div className="grid gap-3 sm:grid-cols-2">
                                     {shown?.tracks?.map((t) => (
                                         <TrackOption
@@ -290,7 +298,7 @@ export default function Class({
 
                             <div className="grid gap-x-4 gap-y-5 border-t border-line p-5 empty:hidden sm:grid-cols-2 sm:p-6">
                                 {showClassField && (
-                                    <Field id="class_no" label="Class" optional error={form.errors.class_no}>
+                                    <Field id="class_no" label={t('Class')} optional error={form.errors.class_no}>
                                         <select
                                             id="class_no"
                                             className="field"
@@ -298,10 +306,10 @@ export default function Class({
                                             value={form.data.class_no}
                                             onChange={(e) => form.setData('class_no', e.target.value)}
                                         >
-                                            <option value="">Choose…</option>
+                                            <option value="">{t('Choose…')}</option>
                                             {classOptions.map((n) => (
                                                 <option key={n} value={n}>
-                                                    Class {n}
+                                                    {t('Class {0}', n)}
                                                 </option>
                                             ))}
                                         </select>
@@ -310,7 +318,7 @@ export default function Class({
                                 {needsAdmin && !pending && (
                                     <Field
                                         id="reason"
-                                        label="Why do you need this change?"
+                                        label={t('Why do you need this change?')}
                                         error={form.errors.reason}
                                         wide
                                     >
@@ -321,7 +329,9 @@ export default function Class({
                                             required
                                             value={form.data.reason}
                                             onChange={(e) => form.setData('reason', e.target.value)}
-                                            placeholder="Tell the admin why your class or study group should change."
+                                            placeholder={t(
+                                                'Tell the admin why your class or study group should change.',
+                                            )}
                                         />
                                     </Field>
                                 )}
@@ -332,7 +342,7 @@ export default function Class({
                             <ChangeNotice
                                 to={
                                     requested ||
-                                    `${trackName(form.data.track)}${requestedClass ? ` · Class ${requestedClass}` : ''}`
+                                    `${trackName(form.data.track)}${requestedClass ? ' ' + t('· Class {0}', requestedClass) : ''}`
                                 }
                                 rules={studyRules}
                                 understood={understood}
@@ -349,10 +359,10 @@ export default function Class({
                             subjects={active ? (subjects[active.slug] ?? []) : []}
                             requested={requested}
                             details={[
-                                activeClass ? `Class ${activeClass}` : '',
+                                activeClass ? t('Class {0}', activeClass) : '',
                                 profile.target_exam ?? '',
                                 profile.institution ?? '',
-                                profile.district ?? '',
+                                profile.district ? place(profile.district) : '',
                             ].filter(Boolean)}
                         >
                             <button
@@ -365,25 +375,25 @@ export default function Class({
                                 }
                             >
                                 {first
-                                    ? 'Save and start'
+                                    ? t('Save and start')
                                     : needsAdmin
-                                      ? 'Send request to admin'
+                                      ? t('Send request to admin')
                                       : asStudent
-                                        ? 'Change my group'
-                                        : 'Save class'}
+                                        ? t('Change my group')
+                                        : t('Save class')}
                             </button>
                             <p className="mt-2 text-center text-xs text-mute" aria-live="polite">
                                 {form.processing
-                                    ? 'Saving…'
+                                    ? t('Saving…')
                                     : asStudent && !understood
-                                      ? 'Read what changes, then tick the box'
+                                      ? t('Read what changes, then tick the box')
                                       : form.recentlySuccessful
-                                        ? 'Saved'
+                                        ? t('Saved')
                                         : form.isDirty
-                                          ? 'You have unsaved changes'
+                                          ? t('You have unsaved changes')
                                           : first
-                                            ? 'Pick a group to continue'
-                                            : 'Everything is saved'}
+                                            ? t('Pick a group to continue')
+                                            : t('Everything is saved')}
                             </p>
                         </StudyCard>
                     </aside>
@@ -394,14 +404,20 @@ export default function Class({
 }
 
 // How the free-change period reads in a sentence: "a year", "in 180 days", or nothing when changes never reset.
-const windowText = (days: number) => (days === 0 ? '' : days === 365 ? ' a year' : ` in ${days} days`);
-const sinceText = (days: number) => (days === 0 ? '' : days === 365 ? ' this past year' : ` in the last ${days} days`);
+const windowText = (days: number) => (days === 0 ? '' : days === 365 ? t('a year') : t('in {0} days', days));
+const sinceText = (days: number) =>
+    days === 0 ? '' : days === 365 ? t('this past year') : t('in the last {0} days', days);
 
 function rulesText(rules: StudyRules) {
-    if (rules.staff) return 'Staff accounts change their group straight away, with no approval.';
+    if (rules.staff) return t('Staff accounts change their group straight away, with no approval.');
     if (rules.free_limit === 0)
-        return 'Each change of class or study group is checked by an admin first. Other details save straight away.';
-    return `You can change your class or study group yourself ${rules.free_limit === 1 ? 'once' : `${rules.free_limit} times`}${windowText(rules.window_days)} (${rules.left} left). After that an admin approves each change.`;
+        return t('Each change of class or study group is checked by an admin first. Other details save straight away.');
+    return t(
+        'You can change your class or study group yourself {0} {1} ({2} left). After that an admin approves each change.',
+        rules.free_limit === 1 ? t('once') : t('{0} times', rules.free_limit),
+        windowText(rules.window_days),
+        rules.left,
+    );
 }
 
 // ChangeNotice tells a student, before they switch group, what stays with their account and what follows the new group.
@@ -421,33 +437,42 @@ function ChangeNotice({
     return (
         <section className="card border-l-4 border-l-warn p-5 sm:p-6" aria-labelledby="change-notice">
             <h2 id="change-notice" className="text-lg font-semibold">
-                Before you change to {to} · পরিবর্তনের আগে জেনে নাও
+                {t('Before you change to {0}', to)}
             </h2>
             <p className="mt-1 text-sm">
                 {free
-                    ? `This uses 1 of your ${rules.free_limit} free changes. ${rules.left - 1} will be left after this. · এটি তোমার একটি ফ্রি পরিবর্তন খরচ করবে।`
-                    : `You have used all ${rules.free_limit} free changes${sinceText(rules.window_days)}, so an admin must approve this one. Until then nothing changes. · তোমার ফ্রি পরিবর্তন শেষ, তাই অ্যাডমিনের অনুমোদন লাগবে।`}
+                    ? t(
+                          'This uses 1 of your {0} free changes. {1} will be left after this.',
+                          rules.free_limit,
+                          rules.left - 1,
+                      )
+                    : t(
+                          'You have used all {0} free changes {1}, so an admin must approve this one. Until then nothing changes.',
+                          rules.free_limit,
+                          sinceText(rules.window_days),
+                      )}
             </p>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
-                    <h3 className="text-sm font-semibold text-ok">Nothing is deleted · কিছুই মুছে যাবে না</h3>
+                    <h3 className="text-sm font-semibold text-ok">{t('Nothing is deleted')}</h3>
                     <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm">
-                        <li>Your XP, streak and badges</li>
-                        <li>Every test you took, with your answers</li>
-                        <li>Your mistakes list and saved questions</li>
-                        <li>Progress in subjects both groups share, such as Bangla, English and ICT</li>
-                        <li>Your school, friends and classes</li>
+                        <li>{t('Your XP, streak and badges')}</li>
+                        <li>{t('Every test you took, with your answers')}</li>
+                        <li>{t('Your mistakes list and saved questions')}</li>
+                        <li>{t('Progress in subjects both groups share, such as Bangla, English and ICT')}</li>
+                        <li>{t('Your school, friends and classes')}</li>
                     </ul>
                 </div>
                 <div>
-                    <h3 className="text-sm font-semibold text-warn">What changes · যা বদলাবে</h3>
+                    <h3 className="text-sm font-semibold text-warn">{t('What changes')}</h3>
                     <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm">
-                        <li>Your subjects, mock tests and exam routine follow the new group</li>
-                        <li>Daily Dose uses the new subjects from tomorrow; today's stays as it is</li>
-                        <li>You are ranked with the new group; your weekly league moves next week</li>
+                        <li>{t('Your subjects, mock tests and exam routine follow the new group')}</li>
+                        <li>{t("Daily Dose uses the new subjects from tomorrow; today's stays as it is")}</li>
+                        <li>{t('You are ranked with the new group; your weekly league moves next week')}</li>
                         <li>
-                            Progress in the old group's own subjects is hidden, not lost. It comes back if you switch
-                            back
+                            {t(
+                                "Progress in the old group's own subjects is hidden, not lost. It comes back if you switch back",
+                            )}
                         </li>
                     </ul>
                 </div>
@@ -459,7 +484,7 @@ function ChangeNotice({
                     checked={understood}
                     onChange={(e) => onUnderstood(e.target.checked)}
                 />
-                I understand what changes · আমি বুঝেছি
+                {t('I understand what changes')}
             </label>
         </section>
     );
@@ -521,10 +546,9 @@ function TrackOption({
             />
             <Bubble filled={checked} />
             <span className={`min-w-0 flex-1 ${open ? '' : 'opacity-60'}`}>
-                <span className="block font-semibold leading-snug">{track.name_en}</span>
-                <span className="block text-sm leading-snug text-mute">{track.name_bn}</span>
+                <span className="block font-semibold leading-snug">{say(track.name_en, track.name_bn)}</span>
                 <span className="mt-1 block text-xs text-mute">
-                    {open ? `${subjects.length} subjects` : 'Questions coming soon'}
+                    {open ? t('{0} subjects', subjects.length) : t('Questions coming soon')}
                 </span>
             </span>
             {open && preview.length > 0 && (
@@ -571,45 +595,44 @@ function StudyCard({
                         />
                     ))}
                 </div>
-                <p className="text-sm font-medium opacity-80">Prostuti · প্রস্তুতি</p>
+                <p className="text-sm font-medium opacity-80">{t('Prostuti')}</p>
             </div>
             <div className="relative -mt-10 px-5 pb-5">
                 <span className="grid size-16 place-items-center rounded-full border-4 border-card bg-pri-soft text-2xl font-bold text-pri">
                     {(name.trim() || '?').slice(0, 1).toUpperCase()}
                 </span>
-                <p className="mt-2 truncate text-xl font-bold">{name.trim() || 'Your name'}</p>
+                <p className="mt-2 truncate text-xl font-bold">{name.trim() || t('Your name')}</p>
                 {track && level ? (
                     <p className="mt-0.5 text-sm">
                         <span className="font-medium">
-                            {shortName(level.name_en)} · {track.name_en}
+                            {shortName(say(level.name_en, level.name_bn))} · {say(track.name_en, track.name_bn)}
                         </span>
-                        <span className="block text-mute">{track.name_bn}</span>
                     </p>
                 ) : (
-                    <p className="mt-0.5 text-sm text-mute">No group picked yet</p>
+                    <p className="mt-0.5 text-sm text-mute">{t('No group picked yet')}</p>
                 )}
                 {details.length > 0 && <p className="mt-2 text-sm text-mute">{details.join(' · ')}</p>}
                 {requested && (
                     <p className="mt-2 rounded-lg bg-warn-soft px-2.5 py-1.5 text-sm text-warn">
-                        Requested: {requested}. Your subjects change only after an admin approves it.
+                        {t('Requested: {0}. Your subjects change only after an admin approves it.', requested)}
                     </p>
                 )}
 
                 {subjects.length > 0 && (
                     <div className="mt-4 border-t border-line pt-4">
-                        <p className="mb-2 text-sm font-medium">Your subjects</p>
+                        <p className="mb-2 text-sm font-medium">{t('Your subjects')}</p>
                         <ul className="grid grid-cols-4 gap-1.5">
                             {subjects.slice(0, 8).map((s) => (
-                                <li key={s.slug} title={s.name_en} className="text-center">
+                                <li key={s.slug} title={say(s.name_en, s.name_bn)} className="text-center">
                                     <SubjectArt slug={s.slug} icon={s.icon} className="mx-auto aspect-4/3 w-full" />
                                     <span className="mt-0.5 block truncate text-[11px] leading-tight text-mute">
-                                        {shortName(s.name_en)}
+                                        {shortName(say(s.name_en, s.name_bn))}
                                     </span>
                                 </li>
                             ))}
                         </ul>
                         {subjects.length > 8 && (
-                            <p className="mt-1.5 text-xs text-mute">and {subjects.length - 8} more</p>
+                            <p className="mt-1.5 text-xs text-mute">{t('and {0} more', subjects.length - 8)}</p>
                         )}
                     </div>
                 )}

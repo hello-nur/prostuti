@@ -1,6 +1,9 @@
+import LanguageSwitch from '@/components/LanguageSwitch';
+import { place } from '@/lang/places';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import AIKeySteps from '@/components/AIKeySteps';
+import { dateLocale, say, t } from '@/lib/lang';
 import Icon from '@/components/Icon';
 import { Field, ProfileTabs, shortName } from '@/components/ProfileParts';
 import SchoolPicker from '@/components/SchoolPicker';
@@ -77,18 +80,27 @@ export default function Edit({
     }));
 
     return (
-        <AppLayout title="Your profile">
+        <AppLayout title={t('Your profile')}>
             <div className="mx-auto max-w-5xl">
                 <header className="mb-6">
-                    <h1 className="text-3xl font-bold tracking-tight text-balance">Your profile</h1>
+                    <h1 className="text-3xl font-bold tracking-tight text-balance">{t('Your profile')}</h1>
                     <p className="mt-1.5 text-mute">
-                        Your name and details. They save straight away, with no approval.
+                        {t('Your name and details. They save straight away, with no approval.')}
                     </p>
                 </header>
                 <ProfileTabs />
 
                 <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_330px] lg:items-start">
                     <div className="min-w-0 space-y-6">
+                        <section className="card flex flex-wrap items-center justify-between gap-3 p-5 sm:px-6">
+                            <div>
+                                <h2 className="text-lg font-semibold">{t('Language')}</h2>
+                                <p className="mt-0.5 text-sm text-mute">
+                                    {t('Every page and message is shown in this language.')}
+                                </p>
+                            </div>
+                            <LanguageSwitch />
+                        </section>
                         <form
                             className="card p-5 sm:p-6"
                             aria-labelledby="about"
@@ -101,13 +113,13 @@ export default function Edit({
                             }}
                         >
                             <h2 id="about" className="text-lg font-semibold">
-                                About you · তোমার তথ্য
+                                {t('About you')}
                             </h2>
                             <p className="mt-0.5 text-sm text-mute">
-                                Only your name is needed. Your district puts you on the district leaderboards.
+                                {t('Only your name is needed. Your district puts you on the district leaderboards.')}
                             </p>
                             <div className="mt-5 grid gap-x-4 gap-y-5 sm:grid-cols-2">
-                                <Field id="name" label="Your name" error={form.errors.name} wide>
+                                <Field id="name" label={t('Your name')} error={form.errors.name} wide>
                                     <input
                                         id="name"
                                         className="field"
@@ -116,18 +128,23 @@ export default function Edit({
                                         onChange={(e) => form.setData('name', e.target.value)}
                                     />
                                 </Field>
-                                <Field id="target_exam" label="Target exam" optional error={form.errors.target_exam}>
+                                <Field
+                                    id="target_exam"
+                                    label={t('Target exam')}
+                                    optional
+                                    error={form.errors.target_exam}
+                                >
                                     <input
                                         id="target_exam"
                                         className="field"
-                                        placeholder="SSC 2027, DU admission, 46th BCS…"
+                                        placeholder={t('SSC 2027, DU admission, 46th BCS…')}
                                         value={form.data.target_exam}
                                         onChange={(e) => form.setData('target_exam', e.target.value)}
                                     />
                                 </Field>
                                 <Field
                                     id="institution"
-                                    label="School or college"
+                                    label={t('School or college')}
                                     optional
                                     error={form.errors.institution}
                                 >
@@ -139,22 +156,24 @@ export default function Edit({
                                         onChange={(e) => form.setData('institution', e.target.value)}
                                     />
                                 </Field>
-                                <Field id="district" label="District" optional error={form.errors.district}>
+                                <Field id="district" label={t('District')} optional error={form.errors.district}>
                                     <select
                                         id="district"
                                         className="field"
                                         value={form.data.district}
                                         onChange={(e) => form.setData('district', e.target.value)}
                                     >
-                                        <option value="">Choose…</option>
+                                        <option value="">{t('Choose…')}</option>
                                         {districts.map((d) => (
-                                            <option key={d}>{d}</option>
+                                            <option key={d} value={d}>
+                                                {place(d)}
+                                            </option>
                                         ))}
                                     </select>
                                 </Field>
                                 <Field
                                     id="guardian_phone"
-                                    label="Guardian's mobile"
+                                    label={t("Guardian's mobile")}
                                     optional
                                     error={form.errors.guardian_phone}
                                 >
@@ -164,7 +183,7 @@ export default function Edit({
                                         inputMode="tel"
                                         autoComplete="off"
                                         className="field"
-                                        placeholder="01XXXXXXXXX"
+                                        placeholder={t('01XXXXXXXXX')}
                                         value={form.data.guardian_phone}
                                         onChange={(e) => form.setData('guardian_phone', e.target.value)}
                                     />
@@ -172,23 +191,23 @@ export default function Edit({
                             </div>
                             <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
                                 <button className="btn-pri" disabled={form.processing || !form.isDirty}>
-                                    Save details
+                                    {t('Save details')}
                                 </button>
                                 <span className="text-sm text-mute" aria-live="polite">
                                     {form.processing
-                                        ? 'Saving…'
+                                        ? t('Saving…')
                                         : form.recentlySuccessful
-                                          ? 'Saved'
+                                          ? t('Saved')
                                           : form.isDirty
-                                            ? 'You have unsaved changes'
-                                            : 'Everything is saved'}
+                                            ? t('You have unsaved changes')
+                                            : t('Everything is saved')}
                                 </span>
                             </div>
                         </form>
 
                         <section className="card p-5 sm:p-6" aria-labelledby="school">
                             <h2 id="school" className="text-lg font-semibold">
-                                My school · আমার স্কুল
+                                {t('My school')}
                             </h2>
                             <SchoolPicker current={school} />
                         </section>
@@ -196,16 +215,16 @@ export default function Edit({
                         {badges.length > 0 && (
                             <section className="card p-5 sm:p-6" aria-labelledby="badges">
                                 <h2 id="badges" className="text-lg font-semibold">
-                                    Badges · ব্যাজ
+                                    {t('Badges')}
                                 </h2>
                                 <ul className="mt-3 flex flex-wrap gap-2">
                                     {badges.map((b) => (
                                         <li
                                             key={b.badge_id}
                                             className="rounded-full bg-pri-soft px-3 py-1 text-sm"
-                                            title={b.badge?.description_en ?? ''}
+                                            title={say(b.badge?.description_en, b.badge?.description_bn)}
                                         >
-                                            {b.badge?.icon} {b.badge?.name_en} · {b.badge?.name_bn}
+                                            {b.badge?.icon} {say(b.badge?.name_en, b.badge?.name_bn)}
                                         </li>
                                     ))}
                                 </ul>
@@ -218,19 +237,21 @@ export default function Edit({
 
                         {user.is_staff && (
                             <div className="card p-4 text-sm">
-                                <p className="font-medium">Staff account</p>
+                                <p className="font-medium">{t('Staff account')}</p>
                                 <p className="mt-1 text-mute">
-                                    You only need a group to try the student pages. Two-factor sign-in is{' '}
-                                    {user.has_two_factor ? 'on' : 'off'}.
+                                    {t(
+                                        'You only need a group to try the student pages. Two-factor sign-in is {0}.',
+                                        user.has_two_factor ? t('on') : t('off'),
+                                    )}
                                 </p>
                                 <div className="mt-3 flex flex-wrap gap-2">
                                     <Link href="/two-factor" className="btn-soft py-1.5">
                                         <Icon name="shield" className="size-4" />
-                                        {user.has_two_factor ? 'Two-factor' : 'Set up two-factor'}
+                                        {user.has_two_factor ? t('Two-factor') : t('Set up two-factor')}
                                     </Link>
                                     <Link href="/password" className="btn-soft py-1.5">
                                         <Icon name="key" className="size-4" />
-                                        {hasPassword ? 'Password' : 'Add a password'}
+                                        {hasPassword ? t('Password') : t('Add a password')}
                                     </Link>
                                 </div>
                             </div>
@@ -254,26 +275,26 @@ function StudySummary({ name, study }: { name: string; study?: Study }) {
                     {(name.trim() || '?').slice(0, 1).toUpperCase()}
                 </span>
                 <div className="min-w-0">
-                    <p className="truncate text-lg font-bold">{name.trim() || 'Your name'}</p>
+                    <p className="truncate text-lg font-bold">{name.trim() || t('Your name')}</p>
                     {study?.track ? (
                         <p className="text-sm text-mute">
-                            {study.level ? `${shortName(study.level.name_en)} · ` : ''}
-                            {study.track.name_en}
-                            {study.class_no ? ` · Class ${study.class_no}` : ''}
+                            {study.level ? `${shortName(say(study.level.name_en, study.level.name_bn))} · ` : ''}
+                            {say(study.track.name_en, study.track.name_bn)}
+                            {study.class_no ? ` ${t('· Class {0}', study.class_no)}` : ''}
                         </p>
                     ) : (
-                        <p className="text-sm text-mute">No group picked yet</p>
+                        <p className="text-sm text-mute">{t('No group picked yet')}</p>
                     )}
                 </div>
             </div>
             {study?.pending && (
                 <p className="mt-3 rounded-lg bg-warn-soft px-2.5 py-1.5 text-sm text-warn">
-                    A change of class or group is waiting for an admin.
+                    {t('A change of class or group is waiting for an admin.')}
                 </p>
             )}
             <Link href="/profile/class" className="btn-soft mt-4 w-full justify-center">
                 <Icon name="book" className="size-4" />
-                {study?.track ? 'Change class or group' : 'Pick your class and group'}
+                {study?.track ? t('Change class or group') : t('Pick your class and group')}
             </Link>
         </div>
     );
@@ -298,19 +319,20 @@ function AIKeys({ keys }: { keys: AIKeyStatus }) {
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 id="ai-keys-title" className="text-lg font-semibold">
-                        Your AI key (free) · তোমার AI কী
+                        {t('Your AI key (free)')}
                     </h2>
                     <p className="mt-1 text-sm text-mute">
-                        Add your own free Groq or Google Gemini key and the{' '}
+                        {t('Add your own free Groq or Google Gemini key and the')}{' '}
                         <Link href="/tutor" className="text-pri underline">
-                            AI tutor
+                            {t('AI tutor')}
                         </Link>{' '}
-                        uses it, with no daily limit. Without one you use Prostuti’s shared tutor, which has a daily
-                        limit.
+                        {t(
+                            'uses it, with no daily limit. Without one you use Prostuti’s shared tutor, which has a daily limit.',
+                        )}
                     </p>
                 </div>
                 <span className={`chip ${saved ? 'bg-ok-soft text-ok' : 'bg-line text-mute'}`}>
-                    {saved ? 'Your key is on' : 'No key yet'}
+                    {saved ? t('Your key is on') : t('No key yet')}
                 </span>
             </div>
 
@@ -325,7 +347,7 @@ function AIKeys({ keys }: { keys: AIKeyStatus }) {
             >
                 <KeyField
                     id="groq-key"
-                    label="Groq API key"
+                    label={t('Groq API key')}
                     placeholder="gsk_…"
                     saved={keys.groq}
                     value={form.data.groq_key}
@@ -335,7 +357,7 @@ function AIKeys({ keys }: { keys: AIKeyStatus }) {
                 />
                 <KeyField
                     id="gemini-key"
-                    label="Google Gemini API key (optional backup)"
+                    label={t('Google Gemini API key (optional backup)')}
                     placeholder="AIza…"
                     saved={keys.gemini}
                     value={form.data.gemini_key}
@@ -349,7 +371,7 @@ function AIKeys({ keys }: { keys: AIKeyStatus }) {
                         disabled={form.processing || (!form.data.groq_key.trim() && !form.data.gemini_key.trim())}
                     >
                         <Icon name="key" className="size-4" />
-                        Save key
+                        {t('Save key')}
                     </button>
                     {saved && (
                         <button
@@ -368,14 +390,15 @@ function AIKeys({ keys }: { keys: AIKeyStatus }) {
                                 )
                             }
                         >
-                            {testing ? 'Testing…' : 'Test my key'}
+                            {testing ? t('Testing…') : t('Test my key')}
                         </button>
                     )}
                 </div>
             </form>
             <p className="mt-3 text-xs text-mute">
-                Your key is stored encrypted and is never shown again, even to you. Prostuti sends it only to Groq or
-                Google, only for your tutor chats. You can remove it at any time.
+                {t(
+                    'Your key is stored encrypted and is never shown again, even to you. Prostuti sends it only to Groq or Google, only for your tutor chats. You can remove it at any time.',
+                )}
             </p>
         </section>
     );
@@ -391,7 +414,7 @@ function SendToParent({ code }: { code: string }) {
     const [copied, setCopied] = useState(false);
     const [showLink, setShowLink] = useState(false);
     const link = `${typeof window === 'undefined' ? '' : window.location.origin}/for-parents?code=${code}`;
-    const text = `প্রস্তুতিতে আমার পড়াশোনার সাপ্তাহিক সারাংশ দেখতে এই লিংকটি খুলুন: ${link}`;
+    const text = t('Open this link to see a weekly summary of my study on Prostuti: {0}', link);
 
     return (
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -401,7 +424,7 @@ function SendToParent({ code }: { code: string }) {
                 rel="noreferrer"
                 className="btn-pri py-2"
             >
-                Send on WhatsApp · পাঠাও
+                {t('Send on WhatsApp')}
             </a>
             <button
                 type="button"
@@ -415,7 +438,7 @@ function SendToParent({ code }: { code: string }) {
                     }
                 }}
             >
-                {copied ? 'Copied · কপি হয়েছে' : 'Copy link · লিংক কপি'}
+                {copied ? t('Copied') : t('Copy link')}
             </button>
             {showLink && <p className="w-full text-sm break-all select-all">{link}</p>}
         </div>
@@ -427,22 +450,22 @@ function ForParents({ parents }: { parents: ParentLinks }) {
     return (
         <section className="card mx-auto mt-6 max-w-5xl p-5 sm:p-6" aria-labelledby="parents-title">
             <h2 id="parents-title" className="text-lg font-semibold">
-                For your parents · অভিভাবকের জন্য
+                {t('For your parents')}
             </h2>
             <p className="mt-1 text-sm text-mute">
-                Send this link to a parent or guardian. It shows them how to open their own free account and add you.
-                They see a weekly summary: your streak, chapters mastered and mock tests, never your answers or
-                messages. · লিংকটি অভিভাবককে পাঠাও। তাঁরা নিজের অ্যাকাউন্ট খুলে তোমার সাপ্তাহিক সারাংশ দেখতে পারবেন।
+                {t(
+                    'Send this link to a parent or guardian. It shows them how to open their own free account and add you. They see a weekly summary: your streak, chapters mastered and mock tests, never your answers or messages.',
+                )}
             </p>
             <SendToParent code={parents.code} />
-            <p className="mt-4 text-sm text-mute">Or tell them this code · অথবা এই কোডটি বলো</p>
+            <p className="mt-4 text-sm text-mute">{t('Or tell them this code')}</p>
             <p className="mt-1 font-mono text-2xl font-bold tracking-widest">{parents.code}</p>
             <button
                 type="button"
                 className="mt-2 text-sm text-pri hover:underline"
                 onClick={() => router.put('/parent-code', {}, { preserveScroll: true })}
             >
-                Make a new code · নতুন কোড
+                {t('Make a new code')}
             </button>
             {parents.guardians.length > 0 && (
                 <ul className="mt-4 divide-y divide-line text-sm">
@@ -451,8 +474,13 @@ function ForParents({ parents }: { parents: ParentLinks }) {
                             <span>
                                 {g.name}{' '}
                                 <span className="text-mute">
-                                    since{' '}
-                                    {new Date(g.since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                                    {t(
+                                        'since {0}',
+                                        new Date(g.since).toLocaleDateString(dateLocale, {
+                                            day: 'numeric',
+                                            month: 'short',
+                                        }),
+                                    )}
                                 </span>
                             </span>
                             <button
@@ -460,7 +488,7 @@ function ForParents({ parents }: { parents: ParentLinks }) {
                                 className="text-bad hover:underline"
                                 onClick={() => router.delete(`/guardians/${g.link_id}`, { preserveScroll: true })}
                             >
-                                Remove · সরাও
+                                {t('Remove')}
                             </button>
                         </li>
                     ))}
@@ -500,16 +528,16 @@ function KeyField({
                 type="password"
                 autoComplete="off"
                 spellCheck={false}
-                placeholder={saved ? `Saved (${saved}) — paste a new key to replace it` : placeholder}
+                placeholder={saved ? t('Saved ({0}) — paste a new key to replace it', saved) : placeholder}
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
             />
             {saved && (
                 <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ok">
                     <Icon name="check" className="size-3.5" />
-                    Saved, ending {saved}
+                    {t('Saved, ending {0}', saved)}
                     <button type="button" className="text-bad underline" onClick={onRemove}>
-                        Remove
+                        {t('Remove')}
                     </button>
                 </p>
             )}
@@ -521,51 +549,52 @@ function KeyField({
 function YourData({ account }: { account: Account }) {
     const [confirming, setConfirming] = useState(false);
     const on = account.deletes_on
-        ? new Date(account.deletes_on).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+        ? new Date(account.deletes_on).toLocaleDateString(dateLocale, {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+          })
         : null;
 
     return (
         <section id="your-data" className="card mx-auto mt-6 max-w-5xl p-5 sm:p-6" aria-labelledby="your-data-title">
             <h2 id="your-data-title" className="text-lg font-semibold">
-                Your data · আপনার তথ্য
+                {t('Your data')}
             </h2>
             <p className="mt-1 text-sm text-mute">
-                Download your profile, every test with your answers, and your XP as a file. Read how we use your data in
-                the{' '}
+                {t('Download your profile, every test with your answers, and your XP as a file.')}{' '}
                 <Link href="/privacy" className="text-pri underline">
-                    privacy policy
+                    {t('How we use your data')}
                 </Link>
-                .
             </p>
             <a href="/account/export" className="btn-soft mt-3 inline-flex py-1.5" download>
                 <Icon name="upload" className="size-4 rotate-180" />
-                Download my data · আমার তথ্য ডাউনলোড
+                {t('Download my data')}
             </a>
 
-            <h3 className="mt-6 font-semibold">Delete account · অ্যাকাউন্ট মুছুন</h3>
+            <h3 className="mt-6 font-semibold">{t('Delete account')}</h3>
             {!account.can_delete ? (
                 <p className="mt-1 text-sm text-mute">
-                    Staff accounts cannot delete themselves. Ask the site owner to remove your account.
+                    {t('Staff accounts cannot delete themselves. Ask the site owner to remove your account.')}
                 </p>
             ) : on ? (
                 <div className="mt-2 rounded-lg border border-bad/40 bg-bad-soft p-3 text-sm">
-                    <p>
-                        Your account and all its data will be deleted on <strong>{on}</strong>. আপনার অ্যাকাউন্ট {on} তারিখে
-                        মুছে যাবে।
-                    </p>
+                    <p>{t('Your account and all its data will be deleted on {0}.', on)}</p>
                     <button
                         type="button"
                         className="btn-pri mt-2 py-1.5"
                         onClick={() => router.delete('/account/deletion', { preserveScroll: true })}
                     >
-                        Keep my account · অ্যাকাউন্ট রাখুন
+                        {t('Keep my account')}
                     </button>
                 </div>
             ) : (
                 <>
                     <p className="mt-1 text-sm text-mute">
-                        Your tests, answers, XP, streak and bookmarks are removed {account.undo_days} days after you
-                        ask. Until then you can sign in and undo it. {account.undo_days} দিনের মধ্যে ফেরাতে পারবেন।
+                        {t(
+                            'Your tests, answers, XP, streak and bookmarks are removed {0} days after you ask. Until then you can sign in and undo it.',
+                            account.undo_days,
+                        )}
                     </p>
                     {confirming ? (
                         <div className="mt-2 flex flex-wrap gap-2">
@@ -580,15 +609,15 @@ function YourData({ account }: { account: Account }) {
                                     )
                                 }
                             >
-                                Yes, delete my account · হ্যাঁ, মুছে ফেলুন
+                                {t('Yes, delete my account')}
                             </button>
                             <button type="button" className="btn-soft py-1.5" onClick={() => setConfirming(false)}>
-                                Cancel
+                                {t('Cancel')}
                             </button>
                         </div>
                     ) : (
                         <button type="button" className="btn-soft mt-2 py-1.5" onClick={() => setConfirming(true)}>
-                            Delete my account · অ্যাকাউন্ট মুছুন
+                            {t('Delete my account')}
                         </button>
                     )}
                 </>

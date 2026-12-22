@@ -1,5 +1,6 @@
 import { router, useForm, usePage } from '@inertiajs/react';
 import type { SharedProps } from '@/types';
+import { say, t } from '@/lib/lang';
 import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
 
@@ -38,7 +39,7 @@ interface Group {
 }
 
 function reportUser(id: number, name: string, place: string) {
-    const reason = prompt(`Report ${name} to the Prostuti team? Tell us what happened (optional).`);
+    const reason = prompt(t('Report {0} to the Prostuti team? Tell us what happened (optional).', name));
     if (reason !== null) router.post(`/users/${id}/reports`, { reason, place }, { preserveScroll: true });
 }
 
@@ -77,14 +78,14 @@ export default function Friends({
     const join = useForm({ code: '' });
 
     return (
-        <AppLayout title="Friends">
-            <h1 className="text-2xl font-bold">Friends · বন্ধুরা</h1>
+        <AppLayout title={t('Friends')}>
+            <h1 className="text-2xl font-bold">{t('Friends')}</h1>
 
             <section className="card mt-4 p-4">
-                <p className="text-sm text-mute">Your friend code · তোমার ফ্রেন্ড কোড</p>
+                <p className="text-sm text-mute">{t('Your friend code')}</p>
                 <p className="text-3xl font-bold tracking-widest">{code}</p>
                 <p className="mt-1 text-xs text-mute">
-                    Give it to friends so they can add you. Friends see only your name, never your phone number.
+                    {t('Give it to friends so they can add you. Friends see only your name, never your phone number.')}
                 </p>
                 <form
                     className="mt-3 flex gap-2"
@@ -95,12 +96,12 @@ export default function Friends({
                 >
                     <input
                         className="field"
-                        placeholder="Friend's code · বন্ধুর কোড"
+                        placeholder={t("Friend's code")}
                         value={add.data.code}
                         onChange={(e) => add.setData('code', e.target.value)}
                     />
                     <button className="btn-pri" disabled={add.processing}>
-                        Add
+                        {t('Add')}
                     </button>
                 </form>
                 <Errors errors={add.errors} />
@@ -112,7 +113,7 @@ export default function Friends({
                             router.put('/friend-settings', { findable: e.target.checked }, { preserveScroll: true })
                         }
                     />
-                    Let friends who have my number in their contacts find me in the app
+                    {t('Let friends who have my number in their contacts find me in the app')}
                 </label>
             </section>
 
@@ -121,28 +122,28 @@ export default function Friends({
                     {requests.map((f) => (
                         <div key={f.friendship_id} className="flex items-center gap-2 p-3 text-sm">
                             <span className="flex-1">
-                                <b>{f.name}</b> wants to be friends
+                                <b>{f.name}</b> {t('wants to be friends')}
                             </span>
                             <button
                                 className="btn-pri px-3 py-1.5"
                                 onClick={() => router.put(`/friends/${f.friendship_id}`, {}, { preserveScroll: true })}
                             >
-                                Accept
+                                {t('Accept')}
                             </button>
                             <button
                                 className="btn-soft px-3 py-1.5"
                                 onClick={() => router.delete(`/friends/${f.friendship_id}`, { preserveScroll: true })}
                             >
-                                No thanks
+                                {t('No thanks')}
                             </button>
                         </div>
                     ))}
                 </section>
             )}
 
-            <h2 className="mt-6 text-lg font-semibold">Challenge a friend · চ্যালেঞ্জ</h2>
+            <h2 className="mt-6 text-lg font-semibold">{t('Challenge a friend')}</h2>
             {friends.length === 0 ? (
-                <p className="text-sm text-mute">Add a friend to challenge them to the same 10 questions.</p>
+                <p className="text-sm text-mute">{t('Add a friend to challenge them to the same 10 questions.')}</p>
             ) : (
                 <form
                     className="card mt-2 grid gap-2 p-4 sm:grid-cols-[1fr_1fr_auto]"
@@ -153,7 +154,7 @@ export default function Friends({
                 >
                     <select
                         className="field"
-                        aria-label="Friend"
+                        aria-label={t('Friend')}
                         value={challenge.data.friend_id}
                         onChange={(e) => challenge.setData('friend_id', Number(e.target.value))}
                     >
@@ -165,18 +166,18 @@ export default function Friends({
                     </select>
                     <select
                         className="field"
-                        aria-label="Subject"
+                        aria-label={t('Subject')}
                         value={challenge.data.subject_id}
                         onChange={(e) => challenge.setData('subject_id', Number(e.target.value))}
                     >
                         {subjects.map((s) => (
                             <option key={s.id} value={s.id}>
-                                {s.name_en} · {s.name_bn}
+                                {say(s.name_en, s.name_bn)}
                             </option>
                         ))}
                     </select>
                     <button className="btn-pri" disabled={challenge.processing}>
-                        Start 10 questions
+                        {t('Start 10 questions')}
                     </button>
                     <div className="sm:col-span-3">
                         <Errors errors={challenge.errors} />
@@ -190,34 +191,36 @@ export default function Friends({
                         <li key={c.id} className="flex flex-wrap items-center gap-2 p-3">
                             <span className="min-w-0 flex-1">
                                 <b>
-                                    {c.for_me ? `${c.theirs.name} challenged you` : `You challenged ${c.theirs.name}`}
+                                    {c.for_me
+                                        ? t('{0} challenged you', c.theirs.name)
+                                        : t('You challenged {0}', c.theirs.name)}
                                 </b>
                                 <span className="block text-xs text-mute">{c.subject}</span>
                             </span>
                             {c.done ? (
                                 <span>
-                                    You {c.mine.correct}/10 · {c.theirs.name} {c.theirs.correct}/10
+                                    {t('You {0}/10 · {1} {2}/10', c.mine.correct, c.theirs.name, c.theirs.correct)}
                                 </span>
                             ) : !c.mine.started ? (
                                 <button
                                     className="btn-pri px-3 py-1.5"
                                     onClick={() => router.post(`/challenges/${c.id}/attempt`)}
                                 >
-                                    Play
+                                    {t('Play')}
                                 </button>
                             ) : !c.mine.finished && c.attempt_id ? (
                                 <a className="btn-soft px-3 py-1.5" href={`/tests/${c.attempt_id}`}>
-                                    Continue
+                                    {t('Continue')}
                                 </a>
                             ) : (
-                                <span className="text-mute">Waiting for {c.theirs.name} · অপেক্ষা</span>
+                                <span className="text-mute">{t('Waiting for {0}', c.theirs.name)}</span>
                             )}
                         </li>
                     ))}
                 </ul>
             )}
 
-            <h2 className="mt-6 text-lg font-semibold">Friends · বন্ধুরা</h2>
+            <h2 className="mt-6 text-lg font-semibold">{t('Friends')}</h2>
             <ul className="card mt-2 divide-y divide-line text-sm">
                 {friends.map((f) => (
                     <li key={f.friendship_id} className="flex items-center p-3">
@@ -226,16 +229,16 @@ export default function Friends({
                             className="mr-3 text-xs text-mute hover:text-bad"
                             onClick={() => reportUser(f.user_id, f.name, 'friends')}
                         >
-                            Report
+                            {t('Report')}
                         </button>
                         <button
                             className="text-xs text-mute hover:text-bad"
                             onClick={() =>
-                                confirm(`Remove ${f.name} from your friends?`) &&
+                                confirm(t('Remove {0} from your friends?', f.name)) &&
                                 router.delete(`/friends/${f.friendship_id}`, { preserveScroll: true })
                             }
                         >
-                            Remove
+                            {t('Remove')}
                         </button>
                     </li>
                 ))}
@@ -243,21 +246,21 @@ export default function Friends({
                     <li>
                         <EmptyState
                             icon="user"
-                            text="No friends yet. Send your friend code to a classmate to start."
-                            bn="এখনো কোনো বন্ধু নেই। উপরের কোডটি সহপাঠীকে পাঠাও।"
+                            text={t('No friends yet. Send your friend code to a classmate to start.')}
                             className="border-0"
                         />
                     </li>
                 )}
             </ul>
 
-            <h2 className="mt-6 text-lg font-semibold">Study groups · স্টাডি গ্রুপ</h2>
+            <h2 className="mt-6 text-lg font-semibold">{t('Study groups')}</h2>
             <ul className="mt-2 grid gap-3 sm:grid-cols-2">
                 {groups.map((g) => (
                     <li key={g.id} className="card p-4 text-sm">
                         <b className="text-base">{g.name}</b>
                         <p className="text-xs text-mute">
-                            Invite code <b className="tracking-widest">{g.invite_code}</b> · {g.members.length} members
+                            {t('Invite code')} <b className="tracking-widest">{g.invite_code}</b>{' '}
+                            {t('· {0} members', g.members.length)}
                         </p>
                         <div className="mt-2 h-2 overflow-hidden rounded-full bg-line">
                             <div
@@ -265,9 +268,7 @@ export default function Friends({
                                 style={{ width: `${Math.min(100, Math.round((g.week_xp / g.weekly_goal) * 100))}%` }}
                             />
                         </div>
-                        <p className="mt-1">
-                            {g.week_xp} / {g.weekly_goal} XP together this week
-                        </p>
+                        <p className="mt-1">{t('{0} / {1} XP together this week', g.week_xp, g.weekly_goal)}</p>
                         <p className="mt-1 flex flex-wrap gap-x-2 text-xs text-mute">
                             {g.people.map((m) => (
                                 <span key={m.id}>
@@ -275,8 +276,8 @@ export default function Friends({
                                     {m.id !== auth.user?.id && (
                                         <button
                                             className="ml-0.5 hover:text-bad"
-                                            title={`Report ${m.name}`}
-                                            aria-label={`Report ${m.name}`}
+                                            title={t('Report {0}', m.name)}
+                                            aria-label={t('Report {0}', m.name)}
                                             onClick={() => reportUser(m.id, m.name, 'group')}
                                         >
                                             ⚑
@@ -289,21 +290,21 @@ export default function Friends({
                             <button
                                 className="text-mute hover:text-bad"
                                 onClick={() =>
-                                    confirm(`Leave ${g.name}?`) &&
+                                    confirm(t('Leave {0}?', g.name)) &&
                                     router.delete(`/groups/${g.id}`, { preserveScroll: true })
                                 }
                             >
-                                Leave
+                                {t('Leave')}
                             </button>
                             <button
                                 className="text-mute hover:text-bad"
                                 onClick={() => {
-                                    const reason = prompt('What is wrong with this group? (optional)');
+                                    const reason = prompt(t('What is wrong with this group? (optional)'));
                                     if (reason !== null)
                                         router.post(`/groups/${g.id}/reports`, { reason }, { preserveScroll: true });
                                 }}
                             >
-                                Report
+                                {t('Report')}
                             </button>
                         </div>
                     </li>
@@ -317,15 +318,15 @@ export default function Friends({
                         group.post('/groups', { preserveScroll: true, onSuccess: () => group.reset() });
                     }}
                 >
-                    <b>Start a group · গ্রুপ খোলো</b>
+                    <b>{t('Start a group')}</b>
                     <input
                         className="field mt-2"
-                        placeholder="Group name"
+                        placeholder={t('Group name')}
                         value={group.data.name}
                         onChange={(e) => group.setData('name', e.target.value)}
                     />
                     <label className="mt-2 block">
-                        Weekly XP goal
+                        {t('Weekly XP goal')}
                         <input
                             type="number"
                             className="field mt-1"
@@ -334,7 +335,7 @@ export default function Friends({
                         />
                     </label>
                     <button className="btn-pri mt-2" disabled={group.processing}>
-                        Start
+                        {t('Start')}
                     </button>
                     <Errors errors={group.errors} />
                 </form>
@@ -345,15 +346,15 @@ export default function Friends({
                         join.post('/group-members', { preserveScroll: true, onSuccess: () => join.reset() });
                     }}
                 >
-                    <b>Join with a code · কোড দিয়ে যোগ দাও</b>
+                    <b>{t('Join with a code')}</b>
                     <input
                         className="field mt-2"
-                        placeholder="Invite code"
+                        placeholder={t('Invite code')}
                         value={join.data.code}
                         onChange={(e) => join.setData('code', e.target.value)}
                     />
                     <button className="btn-pri mt-2" disabled={join.processing}>
-                        Join
+                        {t('Join')}
                     </button>
                     <Errors errors={join.errors} />
                 </form>

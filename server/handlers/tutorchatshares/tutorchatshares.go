@@ -4,11 +4,11 @@ package tutorchatshares
 import (
 	"go.laravel.com/date"
 	"go.laravel.com/db"
-	"go.laravel.com/inertia"
 	"go.laravel.com/str"
 	"go.laravel.com/web"
 
 	"app/handlers/tutorchats"
+	"app/lang"
 )
 
 // Store makes a share link for the chat, or keeps the one it already has.
@@ -24,7 +24,7 @@ func Store(r *web.Request) *web.Response {
 		}
 	}
 
-	inertia.Flash(r, "toast", "Share link ready. Anyone you send it to can read this chat.")
+	lang.Flash(r, "toast", "Share link ready. Anyone you send it to can read this chat.")
 	return web.Back()
 }
 
@@ -38,6 +38,6 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Sharing stopped. The old link no longer works.")
+	lang.Flash(r, "toast", "Sharing stopped. The old link no longer works.")
 	return web.Back()
 }

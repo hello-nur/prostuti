@@ -11,6 +11,7 @@ import (
 
 	"app/actions"
 	"app/ai"
+	"app/lang"
 	"app/models"
 	"app/services"
 )
@@ -40,10 +41,10 @@ func Store(r *web.Request) *web.Response {
 		}, nil)
 		if err != nil {
 			failed = true
-			lines = append(lines, name+": "+reason(err))
+			lines = append(lines, name+": "+lang.Text(r, reason(err)))
 			return
 		}
-		lines = append(lines, name+": working ("+time.Since(started).Round(100*time.Millisecond).String()+")")
+		lines = append(lines, name+": "+lang.Text(r, "working")+" ("+time.Since(started).Round(100*time.Millisecond).String()+")")
 	}
 	if key.Groq() != "" {
 		try("Groq", ai.Client{GroqKey: key.Groq(), GroqModels: site.GroqModels})

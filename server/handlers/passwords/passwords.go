@@ -12,6 +12,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 )
 
@@ -85,7 +86,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Password saved.")
+	lang.Flash(r, "toast", "Password saved.")
 	if user.IsStaff() {
 		return web.RedirectRoute("admin.home")
 	}
