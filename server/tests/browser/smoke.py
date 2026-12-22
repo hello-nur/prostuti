@@ -426,7 +426,7 @@ with sync_playwright() as p:
     step("The notice bell shows new notices and clears after reading them")
 
     page.goto(BASE + "/exam-calendar?groups=all")
-    expect(page.get_by_text("Browser check admission")).to_be_visible()
+    expect(page.get_by_role("heading", name="Browser check admission")).to_be_visible()
     page.get_by_role("button", name="I will sit this").click()
     expect(page.get_by_text("Your next exam")).to_be_visible()
     shot(page, "25a-phone-exam-calendar")

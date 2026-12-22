@@ -28,7 +28,8 @@ export default function ExamCalendar({
     const following = exams.filter((e) => e.following);
     const shown = mine ? following : exams;
     const ahead = (e: CalendarExam) => !!e.exam_on && daysTo(e.exam_on, today) >= 0;
-    const next = following.find(ahead) ?? exams.find(ahead);
+    // With every group listed, the nearest exam may be another group's, so only a followed one is shown on top.
+    const next = following.find(ahead) ?? (all ? undefined : exams.find(ahead));
     const months = new Map<string, CalendarExam[]>();
     for (const e of shown.filter(ahead)) {
         const month = e.exam_on!.slice(0, 7);
