@@ -53,4 +53,6 @@ var All = []db.Migration{
 	{Name: "2026_12_21_000016_create_tutor_chats_and_ai_keys", Run: createTutorChatsAndAIKeys},
 	{Name: "2026_12_21_000017_add_uuid_to_tutor_chats", Run: addUUIDToTutorChats},
 	{Name: "2026_12_21_000018_add_sharing_to_tutor_chats", Run: addSharingToTutorChats},
+	{Name: "2026_12_22_000001_create_question_papers_table", Run: createQuestionPapersTable},
+	{Name: "2026_12_22_000002_add_paper_id_to_question_sources", Run: addPaperIDToQuestionSources},
 }

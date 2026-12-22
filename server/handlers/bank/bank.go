@@ -22,7 +22,7 @@ func Index(r *web.Request) *web.Response {
 	}
 	ids, chosen := catalog.PickSubject(subjects, filters.Subject)
 
-	years, err := catalog.BankYears(r, ids)
+	years, err := catalog.BankYears(r, ids, filters.Board)
 	if err != nil {
 		return web.Fail(err)
 	}

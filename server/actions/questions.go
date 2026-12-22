@@ -57,6 +57,8 @@ type SourceInput struct {
 	Year        int    `json:"year"`
 	Institution string `json:"institution"`
 	Unit        string `json:"unit"`
+	PaperID     int64  `json:"paper_id"`
+	PaperItem   string `json:"paper_item"`
 }
 
 var bengali = regexp.MustCompile(`\p{Bengali}`)
@@ -242,11 +244,15 @@ func (in *QuestionInput) checkSources() error {
 		s := &in.Sources[i]
 		s.Exam, s.Board = strings.TrimSpace(s.Exam), strings.TrimSpace(s.Board)
 		s.Institution, s.Unit = strings.TrimSpace(s.Institution), strings.TrimSpace(s.Unit)
+		s.PaperItem = strings.TrimSpace(s.PaperItem)
 		if s.Exam == "" {
 			return fmt.Errorf("source %d needs an exam, such as SSC", i+1)
 		}
 		if s.Year != 0 && (s.Year < 1990 || s.Year > 2100) {
 			return fmt.Errorf("source %d has an impossible year %d", i+1, s.Year)
+		}
+		if s.PaperID == 0 && s.PaperItem != "" {
+			return fmt.Errorf("source %d needs a linked paper for its item number", i+1)
 		}
 	}
 
@@ -359,8 +365,16 @@ func saveBody(ctx context.Context, q *models.Question, in QuestionInput) error {
 	}
 	q.Sources = nil
 	for _, s := range in.Sources {
+		if err := validatePaperSource(ctx, in.SubjectID, s); err != nil {
+			return err
+		}
+
 		source := models.QuestionSource{
 			QuestionID: q.ID, Exam: s.Exam, Board: optional(s.Board), Institution: optional(s.Institution), Unit: optional(s.Unit),
+			PaperItem: optional(s.PaperItem),
+		}
+		if s.PaperID != 0 {
+			source.PaperID = &s.PaperID
 		}
 		if s.Year != 0 {
 			source.Year = &s.Year
@@ -369,6 +383,33 @@ func saveBody(ctx context.Context, q *models.Question, in QuestionInput) error {
 			return fmt.Errorf("create source: %w", err)
 		}
 		q.Sources = append(q.Sources, source)
+	}
+
+	return nil
+}
+
+func validatePaperSource(ctx context.Context, subjectID int64, source SourceInput) error {
+	if source.PaperID == 0 {
+		return nil
+	}
+	if source.PaperItem == "" {
+		return fmt.Errorf("paper-linked sources need an item number")
+	}
+
+	paper, err := model.Find[models.QuestionPaper](ctx, source.PaperID)
+	if err != nil {
+		return fmt.Errorf("load source paper: %w", err)
+	}
+	board, year := "", 0
+	if paper.Board != nil {
+		board = *paper.Board
+	}
+	if paper.Year != nil {
+		year = *paper.Year
+	}
+	if paper.RightsStatus != models.PaperRightsAuthorized || paper.SubjectID != subjectID ||
+		paper.Exam != source.Exam || board != source.Board || year != source.Year {
+		return fmt.Errorf("source paper does not match this question or is not authorized")
 	}
 
 	return nil

@@ -4,7 +4,9 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"strings"
 	"testing"
+	"time"
 
 	"go.laravel.com/db"
 	"go.laravel.com/httpclienttest"
@@ -29,8 +31,42 @@ func TestStudentsFilterPastBoardQuestions(t *testing.T) {
 	client.ActingAs(&student).Get("/bank").AssertOK().AssertInertia("Bank/Index").
 		AssertProp("questions.total", 2).AssertProp("years", []any{2023.0, 2022.0})
 	client.ActingAs(&student).Get("/bank?board=Dhaka").AssertProp("questions.total", 1).
-		AssertProp("questions.data.0.sources", []any{"SSC Dhaka Board 2023"})
+		AssertProp("questions.data.0.sources", []any{"SSC Dhaka Board 2023"}).
+		AssertProp("years", []any{2023.0})
 	client.ActingAs(&student).Get("/bank?board=Dhaka&year=2022").AssertProp("questions.total", 0)
+}
+
+func TestPastBoardBankExcludesAIQuestionsEvenWhenTheyHaveSourceMetadata(t *testing.T) {
+	client := tests.New(t)
+	student := client.Create(factories.Student)
+	chapter := chapterOf(t, client, "ssc_phy", 1)
+	paper := authorizedQuestionPaper(t, client.Context(), chapter.SubjectID, "Rajshahi", 2023, "ai-question")
+	_, err := actions.CreateQuestion(client.Context(), actions.QuestionInput{
+		Type: models.MCQ, SubjectID: chapter.SubjectID, ChapterID: chapter.ID,
+		Stem: "AI-generated question with a claimed board source?", Options: []string{"one", "two", "three", "four"},
+		Status: models.Published, Origin: models.FromAI,
+		Sources: []actions.SourceInput{{Exam: "SSC", Board: "Rajshahi", Year: 2023, PaperID: paper.ID, PaperItem: "1"}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	pendingPaper := authorizedQuestionPaper(t, client.Context(), chapter.SubjectID, "Rajshahi", 2023, "pending-question")
+	_, err = actions.CreateQuestion(client.Context(), actions.QuestionInput{
+		Type: models.MCQ, SubjectID: chapter.SubjectID, ChapterID: chapter.ID,
+		Stem: "Synthetic board question from a paper whose permission was revoked?", Options: []string{"one", "two", "three", "four"},
+		Status: models.Published, Origin: models.FromBoard,
+		Sources: []actions.SourceInput{{Exam: "SSC", Board: "Rajshahi", Year: 2023, PaperID: pendingPaper.ID, PaperItem: "1"}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := model.Update(client.Context(), &pendingPaper, db.Values{"rights_status": models.PaperRightsPending}); err != nil {
+		t.Fatal(err)
+	}
+
+	client.ActingAs(&student).Get("/bank?board=Rajshahi").
+		AssertProp("questions.total", 0).
+		AssertProp("years", []any{})
 }
 
 func TestCreativeQuestionsShowTheirFourParts(t *testing.T) {
@@ -313,18 +349,36 @@ func TestTheAppSignsInWithGoogle(t *testing.T) {
 
 func boardQuestion(t *testing.T, client interface{ Context() context.Context }, chapter models.Chapter, board string, year int) *models.Question {
 	t.Helper()
+	paper := authorizedQuestionPaper(t, client.Context(), chapter.SubjectID, board, year, fmt.Sprintf("%s-%d", board, year))
 	q, err := actions.CreateQuestion(client.Context(), actions.QuestionInput{
 		Type: models.MCQ, SubjectID: chapter.SubjectID, ChapterID: chapter.ID,
 		Stem:    fmt.Sprintf("A %s board %d question about motion?", board, year),
 		Options: []string{"one", "two", "three", "four"}, Difficulty: 3,
 		Status: models.Published, Origin: models.FromBoard,
-		Sources: []actions.SourceInput{{Exam: "SSC", Board: board, Year: year}},
+		Sources: []actions.SourceInput{{Exam: "SSC", Board: board, Year: year, PaperID: paper.ID, PaperItem: "1"}},
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	return q
+}
+
+func authorizedQuestionPaper(t *testing.T, ctx context.Context, subjectID int64, board string, year int, key string) models.QuestionPaper {
+	t.Helper()
+	verifiedAt := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	paper := models.QuestionPaper{
+		SourceKey: fmt.Sprintf("test-%s-%d-%s", board, year, key), Exam: "SSC", Board: &board, Year: &year,
+		SubjectID: subjectID, SourceURL: "https://example.test/authorized-paper.pdf",
+		SourceHash: strings.Repeat("a", 64), RightsBasis: models.WrittenPermission,
+		RightsReference: "test authorization record", RightsStatus: models.PaperRightsAuthorized,
+		RightsVerifiedAt: &verifiedAt,
+	}
+	if err := model.Create(ctx, &paper); err != nil {
+		t.Fatal(err)
+	}
+
+	return paper
 }
 
 func firstQuestion(t *testing.T, client interface{ Context() context.Context }) models.Question {

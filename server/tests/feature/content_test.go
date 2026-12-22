@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"go.laravel.com/db"
 	"go.laravel.com/laraveltest"
@@ -305,4 +306,61 @@ func TestTheBankAddsOnlyQuestionsTheServerDoesNotHave(t *testing.T) {
 	}
 	client.AssertDatabaseCount("questions", int(total))
 	client.AssertDatabaseHas("tracks", db.Values{"slug": "job-bcs", "negative_mark": 0.5})
+}
+
+func TestAuthorizedBoardPaperSeedsIdempotentlyIntoReview(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+	student := client.Create(factories.Student)
+	seed := seeders.BoardPaperSeed{
+		SourceKey: "fixture-ssc-rajshahi-physics-2023",
+		Exam:      "SSC", Board: "Rajshahi", Year: 2023, Subject: "ssc_phy",
+		PaperCode: "Fixture paper", SourceURL: "https://example.test/authorized-paper.pdf",
+		SourceHash: strings.Repeat("a", 64), RightsBasis: models.WrittenPermission,
+		RightsReference:  "fixture permission record",
+		RightsVerifiedAt: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
+		Questions: []seeders.BoardQuestionSeed{{
+			Item: "MCQ 1", Chapter: 1, Type: models.MCQ,
+			Stem: "Synthetic fixture question?", Options: []string{"one", "two", "three", "four"}, Correct: 1,
+		}},
+	}
+	invalid := seed
+	invalid.RightsBasis = ""
+	if err := seeders.SeedBoardPaper(ctx, invalid); err == nil {
+		t.Fatal("expected paper seed to require a rights basis")
+	}
+	client.AssertDatabaseCount("question_papers", 0)
+	questionsBefore, err := model.Query[models.Question]().Count(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := seeders.SeedBoardPaper(ctx, seed); err != nil {
+		t.Fatal(err)
+	}
+	if err := seeders.SeedBoardPaper(ctx, seed); err != nil {
+		t.Fatal(err)
+	}
+	client.AssertDatabaseCount("question_papers", 1)
+	client.AssertDatabaseCount("questions", int(questionsBefore+1))
+	client.AssertDatabaseHas("question_sources", db.Values{"paper_item": "MCQ 1"})
+
+	question, err := model.Query[models.Question]().With("sources").WhereEq("stem", seed.Questions[0].Stem).First(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if question.Status != models.InReview || question.Origin != models.FromBoard ||
+		len(question.Sources) != 1 || question.Sources[0].PaperID == nil || question.Sources[0].PaperItem == nil {
+		t.Fatalf("expected a review question linked to its paper, got %+v", question)
+	}
+	client.ActingAs(&student).Get("/bank?board=Rajshahi").
+		AssertProp("questions.total", 0).
+		AssertProp("years", []any{})
+
+	if err := model.Update(ctx, &question, db.Values{"status": models.Published}); err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&student).Get("/bank?board=Rajshahi").
+		AssertProp("questions.total", 1).
+		AssertProp("years", []any{2023.0})
 }

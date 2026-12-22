@@ -29,13 +29,71 @@ type listedExam struct {
 	Sittings int `json:"sittings"`
 }
 
+type Filters struct {
+	Search  string `json:"search"`
+	Status  string `json:"status"`
+	Kind    string `json:"kind"`
+	TrackID int64  `json:"track_id"`
+}
+
+func (f *Filters) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Search, rule.Max(100)),
+		rule.Field(&f.Status, rule.When(f.Status != "", rule.In("draft", "open", "waiting", "running", "completed"))),
+		rule.Field(&f.Kind, rule.When(f.Kind != "", rule.In(string(models.LiveExam), string(models.MockExam)))),
+		rule.Field(&f.TrackID, rule.Min(0)),
+	)
+}
+
 func Index(r *web.Request) *web.Response {
-	exams, err := model.Query[models.Exam]().
+	filters, err := r.Query[Filters]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	now := date.Now(r)
+
+	query := model.Query[models.Exam]().
 		With("track").
-		WithCount("questions").
-		Latest("created_at").
-		OrderByDesc("id").
-		Paginate(r, r.Page(30))
+		WithCount("questions")
+	search := strings.TrimSpace(filters.Search)
+	if search != "" {
+		like := "%" + search + "%"
+		query = query.WhereGroup(func(q *model.Builder[models.Exam]) *model.Builder[models.Exam] {
+			return q.WhereLike("title", like, false).
+				OrWhereLike("description", like, false).
+				OrWhereRaw(`track_id in (
+					select t.id from tracks t join levels l on l.id = t.level_id
+					where t.name_en ilike ? or t.name_bn ilike ? or l.name_en ilike ? or l.name_bn ilike ?
+				)`, like, like, like, like)
+		})
+	}
+	if filters.Kind != "" {
+		query = query.WhereEq("kind", filters.Kind)
+	}
+	if filters.TrackID != 0 {
+		query = query.WhereEq("track_id", filters.TrackID)
+	}
+	switch filters.Status {
+	case "draft":
+		query = query.WhereEq("status", models.ExamDraft)
+	case "open":
+		query = query.WhereEq("status", models.ExamPublished).WhereEq("kind", models.MockExam)
+	case "waiting":
+		query = query.WhereEq("status", models.ExamPublished).
+			WhereEq("kind", models.LiveExam).
+			WhereGt("starts_at", now)
+	case "running":
+		query = query.WhereEq("status", models.ExamPublished).
+			WhereEq("kind", models.LiveExam).
+			WhereRaw("(starts_at is null or starts_at <= ?)", now).
+			WhereRaw("(ends_at is null or ends_at > ?)", now)
+	case "completed":
+		query = query.WhereEq("status", models.ExamPublished).
+			WhereEq("kind", models.LiveExam).
+			WhereLe("ends_at", now)
+	}
+
+	exams, err := query.Latest("created_at").OrderByDesc("id").Paginate(r, r.Page(30))
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -48,10 +106,16 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	tracks, err := catalog.AllTracks(r)
+	if err != nil {
+		return web.Fail(err)
+	}
 
 	return inertia.Render("Admin/Exams/Index", inertia.Props{
-		"exams": exams.Map(func(e models.Exam) listedExam { return listedExam{Exam: e, Sittings: sittings[e.ID]} }),
-		"now":   date.Now(r),
+		"exams":   exams.WithQueryString().Map(func(e models.Exam) listedExam { return listedExam{Exam: e, Sittings: sittings[e.ID]} }),
+		"filters": filters,
+		"tracks":  tracks,
+		"now":     now,
 	})
 }
 
@@ -166,19 +230,35 @@ type examQuestion struct {
 	Status     string `json:"status"`
 }
 
+func Show(r *web.Request) *web.Response {
+	exam, err := model.Query[models.Exam]().With("track").WithCount("questions").FromRoute(r, "exam")
+	if err != nil {
+		return web.Fail(err)
+	}
+	questions, err := examQuestions(r, exam.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	sittings, err := sittingCounts(r, []int64{exam.ID})
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Admin/Exams/Show", inertia.Props{
+		"exam":      exam,
+		"questions": questions,
+		"sittings":  sittings[exam.ID],
+		"now":       date.Now(r),
+	})
+}
+
 func Edit(r *web.Request) *web.Response {
 	exam, err := model.Query[models.Exam]().With("track").FromRoute(r, "exam")
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	questions, err := db.Select[examQuestion](r, `select eq.id, eq.position, q.id as question_id, q.stem, s.name_en as subject,
-			c.name as chapter, q.difficulty, q.status
-		from exam_questions eq
-		join questions q on q.id = eq.question_id
-		join subjects s on s.id = q.subject_id
-		join chapters c on c.id = q.chapter_id
-		where eq.exam_id = ? order by eq.position, eq.id`, exam.ID)
+	questions, err := examQuestions(r, exam.ID)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -238,6 +318,16 @@ func Edit(r *web.Request) *web.Response {
 		"results":   results,
 		"ended":     exam.EndsAt != nil && !date.Now(r).Before(*exam.EndsAt),
 	})
+}
+
+func examQuestions(r *web.Request, examID int64) ([]examQuestion, error) {
+	return db.Select[examQuestion](r, `select eq.id, eq.position, q.id as question_id, q.stem, s.name_en as subject,
+			c.name as chapter, q.difficulty, q.status
+		from exam_questions eq
+		join questions q on q.id = eq.question_id
+		join subjects s on s.id = q.subject_id
+		join chapters c on c.id = q.chapter_id
+		where eq.exam_id = ? order by eq.position, eq.id`, examID)
 }
 
 type Find struct {

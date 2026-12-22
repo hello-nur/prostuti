@@ -31,6 +31,7 @@ import (
 	"app/handlers/adminnotices"
 	"app/handlers/adminnotifications"
 	"app/handlers/adminpublicpages"
+	"app/handlers/adminquestionpapers"
 	"app/handlers/adminquestions"
 	"app/handlers/adminquests"
 	"app/handlers/adminreports"
@@ -135,6 +136,16 @@ func Admin(route *routing.Router) {
 	imports.Post("/paper-imports", paperimports.Store).Name("paper-imports.store")
 	imports.Post("/paper-previews", paperpreviews.Store).Name("paper-previews.store")
 
+	papers := route.Middleware(gate.Can(permissions.QuestionsImport, permissions.QuestionsPublish))
+	papers.Resource("question-papers", routing.Resource{
+		Index: adminquestionpapers.Index,
+		Show: adminquestionpapers.Show,
+		Create: adminquestionpapers.Create,
+		Store: adminquestionpapers.Store,
+		Edit: adminquestionpapers.Edit,
+		Update: adminquestionpapers.Update,
+	})
+
 	syllabus := route.Middleware(gate.Can(permissions.SyllabusEdit))
 	syllabus.Get("/syllabus", adminchapters.Index).Name("syllabus")
 	syllabus.Put("/tracks/{track}/switch", trackswitches.Update).Name("tracks.switch.update")
@@ -166,6 +177,7 @@ func Admin(route *routing.Router) {
 	exams := route.Middleware(gate.Can(permissions.ExamsManage))
 	exams.Resource("exams", routing.Resource{
 		Index:   adminexams.Index,
+		Show:    adminexams.Show,
 		Create:  adminexams.Create,
 		Store:   adminexams.Store,
 		Edit:    adminexams.Edit,

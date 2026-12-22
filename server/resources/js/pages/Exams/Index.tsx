@@ -9,6 +9,7 @@ export type ExamState = 'upcoming' | 'live' | 'ended' | 'open';
 interface Listed extends Exam {
     state: ExamState;
     sitting: Attempt | null;
+    eligible: boolean;
 }
 
 export const stateChip: Record<ExamState, { text: string; tone: string }> = {
@@ -79,7 +80,13 @@ function ExamCard({ exam }: { exam: Listed }) {
         <Link href={`/exams/${exam.id}`} className="card flex h-full flex-col gap-2 p-4 hover:border-pri">
             <div className="flex items-center gap-2">
                 <span className={`chip ${chip.tone}`}>{chip.text}</span>
-                {exam.track && <span className="truncate text-xs text-mute">{exam.track.name_en}</span>}
+                {exam.track && (
+                    <span className="truncate text-xs text-mute">
+                        {exam.track.level?.name_en ? `${exam.track.level.name_en} · ` : ''}
+                        {exam.track.name_en}
+                    </span>
+                )}
+                {!exam.eligible && <span className="chip bg-warn-soft text-warn">Other group</span>}
             </div>
             <h3 className="font-semibold leading-snug">{exam.title}</h3>
             <p className="text-sm text-mute">
@@ -94,17 +101,19 @@ function ExamCard({ exam }: { exam: Listed }) {
                 </p>
             )}
             <p className="mt-auto pt-1 text-sm font-medium text-pri">
-                {sat
-                    ? sat.submitted_at
-                        ? exam.state === 'live'
-                            ? 'Submitted · rank opens when it ends'
-                            : `Your score ${round(sat.score)}/${sat.total} · see rank`
-                        : 'Continue your sitting →'
-                    : exam.state === 'upcoming'
-                      ? 'Details'
-                      : exam.state === 'ended'
-                        ? 'See ranks'
-                        : 'Start →'}
+                {!exam.eligible
+                    ? 'View details →'
+                    : sat
+                      ? sat.submitted_at
+                          ? exam.state === 'live'
+                              ? 'Submitted · rank opens when it ends'
+                              : `Your score ${round(sat.score)}/${sat.total} · see rank`
+                          : 'Continue your sitting →'
+                      : exam.state === 'upcoming'
+                        ? 'Details'
+                        : exam.state === 'ended'
+                          ? 'See ranks'
+                          : 'Start →'}
             </p>
         </Link>
     );

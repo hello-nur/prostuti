@@ -17,13 +17,19 @@ import (
 
 type listedExam struct {
 	models.Exam
-	State   string          `json:"state"`
-	Sitting *models.Attempt `json:"sitting"`
+	State    string          `json:"state"`
+	Sitting  *models.Attempt `json:"sitting"`
+	Eligible bool            `json:"eligible"`
 }
 
-// Visible are the published exams for everyone or for the student's group.
+// Published returns every exam students may browse.
+func Published(r *web.Request) *model.Builder[models.Exam] {
+	return model.Query[models.Exam]().WhereEq("status", models.ExamPublished)
+}
+
+// Visible returns the published exams a student may enter.
 func Visible(r *web.Request, user *models.User) *model.Builder[models.Exam] {
-	q := model.Query[models.Exam]().WhereEq("status", models.ExamPublished)
+	q := Published(r)
 	if user.Role != models.StudentRole {
 		return q
 	}
@@ -31,6 +37,14 @@ func Visible(r *web.Request, user *models.User) *model.Builder[models.Exam] {
 	return q.WhereGroup(func(q *model.Builder[models.Exam]) *model.Builder[models.Exam] {
 		return q.WhereNull("track_id").OrWhereRelationEq("track", "slug", user.TrackSlug())
 	})
+}
+
+func Eligible(user *models.User, exam *models.Exam) bool {
+	if user.Role != models.StudentRole || exam.TrackID == nil {
+		return true
+	}
+
+	return exam.Track != nil && exam.Track.Slug == user.TrackSlug()
 }
 
 // State names where an exam stands for students: upcoming, live, ended, or open for a mock exam.
@@ -51,7 +65,7 @@ func Index(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
 	now := date.Now(r)
 
-	list, err := Visible(r, user).With("track").WithCount("questions").
+	list, err := Published(r).With("track.level").WithCount("questions").
 		OrderByRaw("case when kind = 'live' then 0 else 1 end").
 		OrderByDesc("starts_at").OrderByDesc("id").
 		Limit(100).Get(r)
@@ -76,7 +90,7 @@ func Index(r *web.Request) *web.Response {
 
 	exams := make([]listedExam, len(list))
 	for i, e := range list {
-		exams[i] = listedExam{Exam: e, State: State(&e, now), Sitting: sittings[e.ID]}
+		exams[i] = listedExam{Exam: e, State: State(&e, now), Sitting: sittings[e.ID], Eligible: Eligible(user, &e)}
 	}
 
 	return inertia.Render("Exams/Index", inertia.Props{"exams": exams, "now": now})
@@ -88,7 +102,7 @@ type Filters struct {
 
 func Show(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
-	exam, err := Visible(r, user).With("track").WithCount("questions").FromRoute(r, "exam")
+	exam, err := Published(r).With("track.level").WithCount("questions").FromRoute(r, "exam")
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -110,6 +124,7 @@ func Show(r *web.Request) *web.Response {
 	props := inertia.Props{
 		"exam":      exam,
 		"state":     State(&exam, now),
+		"eligible":  Eligible(user, &exam),
 		"sitting":   mine,
 		"now":       now,
 		"filters":   filters,
@@ -121,7 +136,7 @@ func Show(r *web.Request) *web.Response {
 
 	props["merit_open"] = exam.MeritOpen()
 	props["other_device"] = mine != nil && actions.CheckDevice(mine, actions.DeviceID(r)) != nil
-	if exam.ResultsOpen(now) && exam.MeritOpen() {
+	if Eligible(user, &exam) && exam.ResultsOpen(now) && exam.MeritOpen() {
 		ranks, me, err := actions.Ranks(r, &exam, filters.District, user.ID, 50)
 		if err != nil {
 			return web.Fail(err)

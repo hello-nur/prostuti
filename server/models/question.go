@@ -151,6 +151,50 @@ type QuestionSource struct {
 	Year        *int    `json:"year"`
 	Institution *string `json:"institution"`
 	Unit        *string `json:"unit"`
+	PaperID     *int64  `json:"paper_id"`
+	PaperItem   *string `json:"paper_item"`
+
+	Paper    *QuestionPaper `json:"paper,omitzero" model:"belongs_to,foreign_key=paper_id"`
+	Question *Question      `json:"question,omitzero" model:"belongs_to"`
+}
+
+type PaperRightsBasis string
+
+const (
+	OpenLicense       PaperRightsBasis = "open_license"
+	WrittenPermission PaperRightsBasis = "written_permission"
+	PublicDomain      PaperRightsBasis = "public_domain"
+	RightsHolderOwned PaperRightsBasis = "rights_holder_owned"
+)
+
+type PaperRightsStatus string
+
+const (
+	PaperRightsPending    PaperRightsStatus = "pending"
+	PaperRightsAuthorized PaperRightsStatus = "authorized"
+	PaperRightsDenied     PaperRightsStatus = "denied"
+)
+
+type QuestionPaper struct {
+	ID               int64             `json:"id"`
+	SourceKey        string            `json:"-"`
+	Exam             string            `json:"exam"`
+	Board            *string           `json:"board"`
+	Year             *int              `json:"year"`
+	SubjectID        int64             `json:"subject_id"`
+	PaperCode        *string           `json:"paper_code"`
+	SourceURL        string            `json:"-"`
+	SourceHash       string            `json:"-"`
+	RightsBasis      PaperRightsBasis  `json:"rights_basis"`
+	RightsReference  string            `json:"-"`
+	RightsStatus     PaperRightsStatus `json:"rights_status"`
+	RightsVerifiedAt *time.Time        `json:"rights_verified_at"`
+	CreatedAt        time.Time         `json:"created_at"`
+	UpdatedAt        time.Time         `json:"updated_at"`
+
+	Subject      *Subject         `json:"subject,omitzero" model:"belongs_to"`
+	Sources      []QuestionSource `json:"sources,omitzero" model:"has_many,foreign_key=paper_id"`
+	SourcesCount *int             `json:"sources_count,omitzero" model:"count"`
 }
 
 // Boards are the education boards whose past questions the bank keeps.

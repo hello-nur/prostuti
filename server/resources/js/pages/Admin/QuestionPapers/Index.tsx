@@ -1,0 +1,179 @@
+import { Link, router } from '@inertiajs/react';
+import { useState } from 'react';
+import Pager from '@/components/Pager';
+import AdminLayout from '@/layouts/AdminLayout';
+import type { Paginated, Subject } from '@/types';
+
+interface Paper {
+    id: number;
+    source_key: string;
+    exam: string;
+    board: string | null;
+    year: number | null;
+    paper_code: string | null;
+    rights_status: string;
+    subject: Subject | null;
+    sources_count: number | null;
+}
+
+interface Filters {
+    search: string;
+    exam: string;
+    board: string;
+    status: string;
+    subject_id: number;
+}
+
+export default function Index({
+    papers,
+    filters,
+    subjects,
+    exams,
+    boards,
+    rightsStatuses,
+}: {
+    papers: Paginated<Paper>;
+    filters: Filters;
+    subjects: Subject[];
+    exams: string[];
+    boards: string[];
+    rightsStatuses: string[];
+}) {
+    const [search, setSearch] = useState(filters.search ?? '');
+    const apply = (changes: Partial<Filters>) => {
+        const next = { ...filters, ...changes };
+        const query = Object.fromEntries(Object.entries(next).filter(([, value]) => value !== '' && value !== 0));
+        router.get('/admin/question-papers', query, { preserveState: true, replace: true });
+    };
+
+    return (
+        <AdminLayout title="Board papers">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 className="text-2xl font-bold">Board papers</h1>
+                    <p className="mt-1 text-sm text-mute">
+                        Manage source details and reuse rights. Questions are added separately and reviewed before
+                        students can see them.
+                    </p>
+                </div>
+                <Link href="/admin/question-papers/create" className="btn-pri">
+                    Add paper
+                </Link>
+            </div>
+
+            <form
+                className="card mt-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5"
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    apply({ search });
+                }}
+            >
+                <input
+                    className="field"
+                    type="search"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder="Search source key or paper"
+                    aria-label="Search papers"
+                />
+                <select
+                    className="field"
+                    value={filters.exam}
+                    onChange={(event) => apply({ exam: event.target.value })}
+                >
+                    <option value="">All exams</option>
+                    {exams.map((exam) => (
+                        <option key={exam}>{exam}</option>
+                    ))}
+                </select>
+                <select
+                    className="field"
+                    value={filters.board}
+                    onChange={(event) => apply({ board: event.target.value })}
+                >
+                    <option value="">All boards</option>
+                    {boards.map((board) => (
+                        <option key={board}>{board}</option>
+                    ))}
+                </select>
+                <select
+                    className="field"
+                    value={filters.status}
+                    onChange={(event) => apply({ status: event.target.value })}
+                >
+                    <option value="">All rights statuses</option>
+                    {rightsStatuses.map((status) => (
+                        <option key={status}>{status}</option>
+                    ))}
+                </select>
+                <select
+                    className="field"
+                    value={filters.subject_id || ''}
+                    onChange={(event) => apply({ subject_id: Number(event.target.value) })}
+                >
+                    <option value="">All subjects</option>
+                    {subjects.map((subject) => (
+                        <option key={subject.id} value={subject.id}>
+                            {subject.name_en} ({subject.slug})
+                        </option>
+                    ))}
+                </select>
+            </form>
+
+            <div className="card mt-4 overflow-x-auto">
+                <table className="w-full min-w-[760px] text-left text-sm">
+                    <thead className="border-b border-line text-xs uppercase text-mute">
+                        <tr>
+                            <th className="p-3">Paper</th>
+                            <th className="p-3">Exam</th>
+                            <th className="p-3">Subject</th>
+                            <th className="p-3">Rights</th>
+                            <th className="p-3">Questions</th>
+                            <th className="p-3">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                        {papers.data.map((paper) => (
+                            <tr key={paper.id} className="align-top">
+                                <td className="p-3">
+                                    <Link
+                                        href={`/admin/question-papers/${paper.id}`}
+                                        className="font-medium text-pri hover:underline"
+                                    >
+                                        {paper.source_key}
+                                    </Link>
+                                    <p className="mt-1 text-xs text-mute">
+                                        {[paper.board, paper.year, paper.paper_code].filter(Boolean).join(' · ') ||
+                                            'No paper code'}
+                                    </p>
+                                </td>
+                                <td className="p-3">{paper.exam}</td>
+                                <td className="p-3">{paper.subject?.name_en ?? '—'}</td>
+                                <td className="p-3">
+                                    <span className="chip bg-line text-ink">{paper.rights_status}</span>
+                                </td>
+                                <td className="p-3">{paper.sources_count ?? 0}</td>
+                                <td className="p-3">
+                                    <Link
+                                        href={`/admin/question-papers/${paper.id}/edit`}
+                                        className="text-pri hover:underline"
+                                    >
+                                        Edit
+                                    </Link>
+                                </td>
+                            </tr>
+                        ))}
+                        {papers.data.length === 0 && (
+                            <tr>
+                                <td colSpan={6} className="p-8 text-center text-mute">
+                                    No papers added yet. Add the source and rights evidence to start.
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+            </div>
+            <Pager page={papers} />
+        </AdminLayout>
+    );
+}
