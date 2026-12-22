@@ -2,8 +2,6 @@
 package adminchapters
 
 import (
-	"strings"
-
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -126,8 +124,8 @@ type Rename struct {
 	Name string `json:"name"`
 	// NameBn and NameEn are what the Bangla and the English version call the chapter. Left out they stay as they are;
 	// empty means the version uses Name.
-	NameBn *string `json:"name_bn"`
-	NameEn *string `json:"name_en"`
+	NameBn validation.Sometimes[*string] `json:"name_bn"`
+	NameEn validation.Sometimes[*string] `json:"name_en"`
 	// Curriculum left empty keeps the chapter's current one.
 	Curriculum string `json:"curriculum"`
 }
@@ -161,7 +159,7 @@ func Update(r *web.Request) *web.Response {
 	}
 
 	before := map[string]any{"name": chapter.Name, "name_bn": chapter.NameBn, "name_en": chapter.NameEn, "curriculum": chapter.Curriculum}
-	after := map[string]any{"name": form.Name, "name_bn": versionName(form.NameBn, chapter.NameBn), "name_en": versionName(form.NameEn, chapter.NameEn), "curriculum": form.Curriculum}
+	after := map[string]any{"name": form.Name, "name_bn": form.NameBn, "name_en": form.NameEn, "curriculum": form.Curriculum}
 	if err := model.Update(r, &chapter, db.Values(after)); err != nil {
 		return web.Fail(err)
 	}
@@ -172,17 +170,4 @@ func Update(r *web.Request) *web.Response {
 	inertia.Flash(r, "toast", "Chapter saved.")
 
 	return web.Back()
-}
-
-// versionName is the new name for one version: the old one when the form left it out, none when it was emptied.
-func versionName(sent, old *string) *string {
-	if sent == nil {
-		return old
-	}
-	name := strings.TrimSpace(*sent)
-	if name == "" {
-		return nil
-	}
-
-	return &name
 }

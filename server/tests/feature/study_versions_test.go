@@ -195,6 +195,8 @@ func TestStaffNameChaptersAndMarkSharedSubjects(t *testing.T) {
 	client.AssertDatabaseHas("chapters", db.Values{"id": chapter.ID, "name_bn": "গতি ও বেগ", "name_en": nil})
 	client.ActingAs(&admin).From("/admin/syllabus").Put(path, url.Values{"name": {"Motion"}}).AssertRedirectBackWithoutErrors()
 	client.AssertDatabaseHas("chapters", db.Values{"id": chapter.ID, "name_bn": "গতি ও বেগ"})
+	client.ActingAs(&admin).From("/admin/syllabus").Put(path, url.Values{"name": {"Motion"}, "name_bn": {""}}).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("chapters", db.Values{"id": chapter.ID, "name_bn": nil})
 
 	physics := subject(t, client, "ssc_phy")
 	client.ActingAs(&admin).From("/admin/syllabus").Put(fmt.Sprintf("/admin/subjects/%d", physics.ID),
