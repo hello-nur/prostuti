@@ -21,13 +21,28 @@
     </label>
     <button class="btn-soft px-4 py-2">Show · দেখাও</button>
 </form>
+{{if .Upcoming}}
+<section class="mt-6" aria-labelledby="exam-dates">
+    <h2 id="exam-dates" class="text-lg font-semibold">Exam dates · <span lang="bn">পরীক্ষার তারিখ</span></h2>
+    <ul class="card mt-2 divide-y divide-line">
+        {{range .Upcoming}}
+            <li class="flex flex-wrap items-baseline justify-between gap-x-4 p-4">
+                <a href="{{.Path}}" class="font-semibold hover:text-pri">{{.TitleEn}} <span class="block font-normal" lang="bn">{{.TitleBn}}</span></a>
+                <span class="text-sm">{{.Exam}}{{if .DatesTentative}} <span class="text-warn">(may change · বদলাতে পারে)</span>{{end}}</span>
+            </li>
+        {{end}}
+    </ul>
+    <p class="mt-2 text-sm"><a href="{{if .SignedIn}}/exam-calendar{{else}}/register{{end}}" class="text-pri hover:underline">Get a reminder before your exam · <span lang="bn">পরীক্ষার আগে রিমাইন্ডার নাও</span> →</a></p>
+</section>
+<h2 class="mt-8 text-lg font-semibold">Open for applications · <span lang="bn">আবেদন চলছে</span></h2>
+{{end}}
 {{if .Circulars}}
-<ul class="card mt-6 divide-y divide-line">
+<ul class="card mt-2 divide-y divide-line">
     {{range .Circulars}}
         <li class="p-4">
             <a href="{{.Path}}" class="font-semibold hover:text-pri">{{.TitleEn}}</a>
             <span class="block" lang="bn">{{.TitleBn}}</span>
-            <span class="mt-1 block text-sm text-mute">{{.KindEn}} · {{.Organisation}} · Apply by {{.Deadline}}{{if le .DaysLeft 3}} · <b class="text-warn">closing soon</b>{{end}}</span>
+            <span class="mt-1 block text-sm text-mute">{{.KindEn}} · {{.Organisation}} · Apply by {{.Deadline}}{{if le .DaysLeft 3}} · <b class="text-warn">closing soon</b>{{end}}{{if .Exam}} · Exam {{.Exam}}{{end}}</span>
         </li>
     {{end}}
 </ul>

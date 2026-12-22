@@ -6,6 +6,7 @@ import {
     dhakaTime,
     type Attempt,
     type Exam,
+    type ExamDates,
     type SharedProps,
     type StreakState,
     type Subject,
@@ -13,6 +14,7 @@ import {
     type XPState,
 } from '@/types';
 import { scoreText, testTitle } from '@/components/format';
+import { daysTo, showDay, showTime } from '@/components/examDates';
 import EmptyState from '@/components/EmptyState';
 import Icon from '@/components/Icon';
 import SubjectArt from '@/components/SubjectArt';
@@ -58,6 +60,8 @@ interface Stats {
 
 export default function Dashboard({
     live,
+    exam,
+    today,
     track,
     subjects,
     recent,
@@ -84,6 +88,8 @@ export default function Dashboard({
     streak: StreakState;
     xp: XPState;
     live: Exam | null;
+    exam: ExamDates | null;
+    today: string;
     track: Track;
     subjects: Subject[];
     recent: Attempt[];
@@ -146,6 +152,8 @@ export default function Dashboard({
                     <span className="shrink-0 text-sm font-medium text-pri">{t('Review →')}</span>
                 </Link>
             )}
+
+            {exam && <NextExam exam={exam} today={today} />}
 
             {routine.length > 0 && <Countdown papers={routine} />}
 
@@ -402,6 +410,31 @@ function DailyDose({
                 </ul>
             </details>
         </section>
+    );
+}
+
+/** How long is left to the next exam the student follows on the exam calendar. */
+function NextExam({ exam, today }: { exam: ExamDates; today: string }) {
+    const days = daysTo(exam.exam_on!, today);
+
+    return (
+        <Link href="/exam-calendar" className="card mt-4 flex items-center gap-4 p-4 hover:border-pri">
+            <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-grape-soft text-center leading-tight text-grape">
+                <span>
+                    <b className="block text-xl tabular-nums">{days}</b>
+                    <span className="block text-[11px]">{days === 1 ? t('day') : t('days')}</span>
+                </span>
+            </span>
+            <span className="min-w-0 flex-1">
+                <span className="block text-sm text-mute">{t('Your next exam')}</span>
+                <span className="block font-semibold">{say(exam.title_en, exam.title_bn)}</span>
+                <span className="block text-sm text-mute">
+                    {showDay(exam.exam_on!, { weekday: 'short', day: 'numeric', month: 'short' })}
+                    {exam.exam_time && `, ${showTime(exam.exam_time)}`}
+                </span>
+            </span>
+            <Icon name="arrow" className="size-5 shrink-0 text-pri" />
+        </Link>
     );
 }
 

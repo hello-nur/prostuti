@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
@@ -25,6 +26,9 @@ type circularRow struct {
 	NotYet    bool
 	KindEn    string
 	KindBn    string
+	AdmitCard string
+	Exam      string
+	Result    string
 }
 
 func circularRowOf(r *web.Request, c models.Circular) circularRow {
@@ -40,6 +44,20 @@ func circularRowOf(r *web.Request, c models.Circular) circularRow {
 	if c.ApplyFrom != nil {
 		row.ApplyFrom = c.ApplyFrom.Format("2 Jan 2006")
 		row.NotYet = actions.Today(r).Before(*c.ApplyFrom)
+	}
+	if c.AdmitCardOn != nil {
+		row.AdmitCard = c.AdmitCardOn.Format("Mon 2 Jan 2006")
+	}
+	if c.ExamOn != nil {
+		row.Exam = c.ExamOn.Format("Mon 2 Jan 2006")
+		if c.ExamTime != nil {
+			if at, err := time.Parse("15:04", *c.ExamTime); err == nil {
+				row.Exam += at.Format(", 3:04 PM")
+			}
+		}
+	}
+	if c.ResultOn != nil {
+		row.Result = c.ResultOn.Format("Mon 2 Jan 2006")
 	}
 
 	return row
@@ -83,6 +101,16 @@ func Circulars(r *web.Request) *web.Response {
 	for i, c := range list {
 		rows[i] = circularRowOf(r, c)
 	}
+	calendar, err := actions.ExamCalendar(r, 0, track)
+	if err != nil {
+		return web.Fail(err)
+	}
+	upcoming := []circularRow{}
+	for _, e := range calendar {
+		if e.ExamOn != nil && !e.ExamOn.Before(actions.Today(r)) && (kind == "" || e.Kind == kind) {
+			upcoming = append(upcoming, circularRowOf(r, e.Circular))
+		}
+	}
 	tracks, err := db.Select[struct {
 		Slug  string
 		Level string
@@ -100,10 +128,11 @@ func Circulars(r *web.Request) *web.Response {
 	return web.View("learn.circulars", struct {
 		page
 		Circulars []circularRow
+		Upcoming  []circularRow
 		Tracks    []trackOption
 		Track     string
 		Kind      string
-	}{page{SignedIn: signedIn(r)}, rows, options, track, kind})
+	}{page{SignedIn: signedIn(r)}, rows, upcoming, options, track, kind})
 }
 
 // Circular is one circular's public page: dates, who it is for, and the official link.

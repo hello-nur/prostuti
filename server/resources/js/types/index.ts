@@ -243,6 +243,24 @@ export function dhakaTime(iso: string, withDate = true): string {
     });
 }
 
+/** An admission or job exam with its dates. Days are midnight UTC of the day in Bangladesh; exam_time is like "10:00". */
+export interface ExamDates {
+    id: number;
+    kind: 'admission' | 'job';
+    title_en: string;
+    title_bn: string;
+    organisation: string;
+    slug: string;
+    apply_from: string | null;
+    deadline: string;
+    admit_card_on: string | null;
+    exam_on: string | null;
+    exam_time: string | null;
+    result_on: string | null;
+    dates_tentative: boolean;
+    link: string;
+}
+
 export interface AIRequest {
     id: number;
     purpose: string;

@@ -12,6 +12,7 @@ interface Notifications {
     reminder_time: string;
     stop_after_days: number;
     circular_days: number;
+    exam_days: number;
     reminders: Wording[];
     firebase_app_id: string;
     firebase_api_key: string;
@@ -34,6 +35,7 @@ export default function NotificationsPage({
         reminder_time: n.reminder_time,
         stop_after_days: n.stop_after_days,
         circular_days: n.circular_days,
+        exam_days: n.exam_days,
         reminders: n.reminders.length ? n.reminders : defaults.reminders,
         firebase_account: '',
         clear_firebase: false,
@@ -117,6 +119,22 @@ export default function NotificationsPage({
                         />
                         <span className="text-xs text-mute">Days before a circular closes. 0: none.</span>
                         {err('circular_days') && <span className="block text-bad">{err('circular_days')}</span>}
+                    </label>
+                    <label className="block">
+                        <span className="font-medium">Exam reminder · পরীক্ষার রিমাইন্ডার</span>
+                        <input
+                            type="number"
+                            min={0}
+                            max={30}
+                            className="field mt-1"
+                            value={form.data.exam_days}
+                            onChange={(e) => form.setData('exam_days', Number(e.target.value))}
+                        />
+                        <span className="text-xs text-mute">
+                            Days before an exam a student follows, and again the day before. They also hear about the
+                            admit card and the result. 0: none.
+                        </span>
+                        {err('exam_days') && <span className="block text-bad">{err('exam_days')}</span>}
                     </label>
                 </section>
 

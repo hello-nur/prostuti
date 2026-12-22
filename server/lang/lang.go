@@ -99,13 +99,11 @@ func Errors(r *web.Request) inertia.Func {
 	}
 }
 
-var months = [...]string{"জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"}
-
 // Day writes a day in Bangladesh time, such as "2 January" or "2 জানুয়ারি".
 func Day(r *web.Request, at time.Time) string {
 	at = at.In(actions.Dhaka)
 	if Of(r) == Bangla {
-		return at.Format("2 ") + months[at.Month()-1]
+		return actions.BanglaDay(at)
 	}
 
 	return at.Format("2 January")

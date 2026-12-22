@@ -228,7 +228,7 @@ const categories: AdminCategory[] = [
             {
                 href: '/admin/circulars',
                 label: 'Circulars',
-                hint: 'Admission and job circulars with deadlines',
+                hint: 'Admission and job circulars, deadlines and exam dates',
                 icon: 'calendar',
                 needs: ['circulars.manage'],
             },

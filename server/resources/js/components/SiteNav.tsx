@@ -184,6 +184,14 @@ const groups: Group[] = [
                 categories: ['board', 'admission', 'job'],
             },
             {
+                href: '/exam-calendar',
+                label: t('Exam calendar'),
+                hint: t('Admission and job exam dates, with reminders'),
+                icon: 'calendar',
+                tone: 'purple',
+                categories: ['board', 'admission', 'job'],
+            },
+            {
                 href: '/tests',
                 label: t('My tests'),
                 hint: t('Every test you have taken'),

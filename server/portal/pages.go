@@ -130,6 +130,15 @@ var Pages = []Page{
 				}).Exists(ctx)
 		},
 	},
+	{
+		Path: "/exam-calendar", En: "Exam calendar", Bn: "পরীক্ষার ক্যালেন্ডার", Who: older,
+		Rule: "A circular for the group has an exam date or is open for applications",
+		filled: func(ctx context.Context, track string) (bool, error) {
+			list, err := actions.ExamCalendar(ctx, 0, track)
+
+			return len(list) > 0, err
+		},
+	},
 	{Path: "/results", En: "Results", Bn: "ফলাফল", Who: older, Rule: "Always, as it links to the official result sites"},
 	{Path: "/notices", En: "Notices", Bn: "নোটিশ", Who: older, Rule: "Always"},
 	{
