@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import Pager from '@/components/Pager';
+import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
 import type { Notice, Paginated } from '@/types';
 
@@ -12,7 +13,13 @@ export default function Notices({ notices, seen_at }: { notices: Paginated<Notic
             <p className="mt-1 text-sm text-mute">Exam dates, results and changes to the routine.</p>
 
             {notices.data.length === 0 ? (
-                <p className="card mt-6 p-6 text-center text-mute">No notices yet.</p>
+                <EmptyState
+                    icon="megaphone"
+                    text="No notices yet. Exam dates and announcements will show here."
+                    bn="এখনো কোনো নোটিশ নেই। পরীক্ষার তারিখ ও ঘোষণা এখানে আসবে।"
+                    href="/dashboard"
+                    action="Go to Home · হোমে যাও"
+                />
             ) : (
                 <ul className="mt-6 space-y-3">
                     {notices.data.map((n) => (

@@ -36,6 +36,7 @@ import (
 	"app/handlers/adminnotices"
 	"app/handlers/adminnotifications"
 	"app/handlers/adminparents"
+	"app/handlers/adminportal"
 	"app/handlers/adminpublicpages"
 	"app/handlers/adminquestionpapers"
 	"app/handlers/adminquestions"
@@ -348,6 +349,8 @@ func Admin(route *routing.Router) {
 	settings.Put("/settings", adminsettings.Update).Name("settings.update")
 	settings.Get("/study-settings", adminstudysettings.Edit).Name("study-settings.edit")
 	settings.Put("/study-settings", adminstudysettings.Update).Name("study-settings.update")
+	settings.Get("/student-portal", adminportal.Edit).Name("student-portal.edit")
+	settings.Put("/student-portal", adminportal.Update).Name("student-portal.update")
 	settings.Get("/leagues", adminleagues.Edit).Name("leagues.edit")
 	settings.Put("/leagues", adminleagues.Update).Name("leagues.update")
 	settings.Get("/public-pages", adminpublicpages.Edit).Name("public-pages.edit")

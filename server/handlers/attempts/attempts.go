@@ -80,7 +80,7 @@ func trackCategory(slug string) string {
 	switch {
 	case strings.HasPrefix(slug, "class-") || slug == "primary" || slug == "ebtedayi" || slug == "dakhil" || slug == "alim":
 		return "school"
-	case strings.HasPrefix(slug, "ssc-") || strings.HasPrefix(slug, "hsc-"):
+	case slices.ContainsFunc([]string{"ssc-", "hsc-", "diploma-", "o-level-", "a-level-"}, func(p string) bool { return strings.HasPrefix(slug, p) }):
 		return "board"
 	case strings.HasPrefix(slug, "du-") || slug == "engg" || slug == "med" || strings.HasPrefix(slug, "gst-") || slug == "agri" || slug == "iba":
 		return "admission"

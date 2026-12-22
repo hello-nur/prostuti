@@ -1,5 +1,6 @@
 import { router, useForm, usePage } from '@inertiajs/react';
 import type { SharedProps } from '@/types';
+import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
 
 interface Friend {
@@ -238,7 +239,16 @@ export default function Friends({
                         </button>
                     </li>
                 ))}
-                {friends.length === 0 && <li className="p-4 text-mute">No friends yet.</li>}
+                {friends.length === 0 && (
+                    <li>
+                        <EmptyState
+                            icon="user"
+                            text="No friends yet. Send your friend code to a classmate to start."
+                            bn="এখনো কোনো বন্ধু নেই। উপরের কোডটি সহপাঠীকে পাঠাও।"
+                            className="border-0"
+                        />
+                    </li>
+                )}
             </ul>
 
             <h2 className="mt-6 text-lg font-semibold">Study groups · স্টাডি গ্রুপ</h2>

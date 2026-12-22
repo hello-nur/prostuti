@@ -1,10 +1,11 @@
 import { Link, router, useForm } from '@inertiajs/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import AnswerByType, { type TypedResponse } from '@/components/AnswerByType';
 import BookmarkButton from '@/components/BookmarkButton';
 import ConceptCard from '@/components/ConceptCard';
 import { confirmAction } from '@/components/confirm';
 import { round } from '@/components/format';
+import Icon from '@/components/Icon';
 import MathText from '@/components/MathText';
 import AppLayout from '@/layouts/AppLayout';
 import { dhakaTime, type Attempt, type ConceptCard as Card } from '@/types';
@@ -62,7 +63,7 @@ const reasonText: Record<string, string> = {
 export default function Show({
     attempt,
     exam,
-    questions,
+    questions: saved,
     now,
     reasons,
     cards = [],
@@ -79,9 +80,33 @@ export default function Show({
     const finished = !!attempt.submitted_at;
     // Exam sittings work like mock tests: answers can change until submission and show only afterwards.
     const mock = attempt.mode === 'mock' || attempt.mode === 'exam' || attempt.mode === 'placement';
+    // A running test hides the menus, so nothing pulls the student away. Practice and the Daily Dose keep them.
+    const focus = mock && !finished;
+    const [grid, setGrid] = useState(false);
     const waiting = finished && exam !== null && !exam.results_open;
+    // Choices still on their way to the server, by question, so a tap shows at once.
+    const [pending, setPending] = useState<Record<number, number>>({});
+    const questions = saved.map((q) => (pending[q.id] ? { ...q, chosen: pending[q.id] } : q));
     const answered = questions.filter(done).length;
     const [saving, setSaving] = useState<number | null>(null);
+    // Answers go out one at a time and in order: a new visit would cancel one still being saved, and lose it.
+    const queue = useRef<((next: () => void) => void)[]>([]);
+    const sending = useRef(false);
+    const pump = () => {
+        const job = queue.current.shift();
+        sending.current = !!job;
+        job?.(pump);
+    };
+    const enqueue = (job: (next: () => void) => void) => {
+        queue.current.push(job);
+        if (!sending.current) pump();
+    };
+    // For a visit that leaves the test: it waits for the answers before it.
+    const afterAnswers = (visit: () => void) =>
+        enqueue((next) => {
+            visit();
+            next();
+        });
     const [reporting, setReporting] = useState<Question | null>(null);
     const [filter, setFilter] = useState<'all' | 'wrong'>('all');
     const [revising, setRevising] = useState<number | null>(null);
@@ -95,43 +120,92 @@ export default function Show({
 
     const choose = (q: Question, option: Option) => {
         if (finished || (!mock && done(q))) return;
-        setSaving(q.id);
-        router.put(
-            `/tests/${attempt.id}/answers/${q.id}`,
-            { option_id: option.id },
-            { preserveScroll: true, preserveState: true, onFinish: () => setSaving(null) },
+        setPending((p) => ({ ...p, [q.id]: option.id }));
+        enqueue((next) =>
+            router.put(
+                `/tests/${attempt.id}/answers/${q.id}`,
+                { option_id: option.id },
+                {
+                    async: true,
+                    preserveScroll: true,
+                    preserveState: true,
+                    onFinish: () => {
+                        // Keep a newer choice for the same question, which is still waiting to be saved.
+                        setPending((p) =>
+                            p[q.id] === option.id
+                                ? Object.fromEntries(Object.entries(p).filter(([id]) => Number(id) !== q.id))
+                                : p,
+                        );
+                        next();
+                    },
+                },
+            ),
         );
     };
     const respond = (q: Question, response: TypedResponse) => {
         if (finished || (!mock && done(q))) return;
         setSaving(q.id);
-        router.put(
-            `/tests/${attempt.id}/answers/${q.id}`,
-            { response: { ...response } },
-            { preserveScroll: true, preserveState: true, onFinish: () => setSaving(null) },
+        enqueue((next) =>
+            router.put(
+                `/tests/${attempt.id}/answers/${q.id}`,
+                { response: { ...response } },
+                {
+                    async: true,
+                    preserveScroll: true,
+                    preserveState: true,
+                    onFinish: () => {
+                        setSaving(null);
+                        next();
+                    },
+                },
+            ),
         );
     };
 
     const submit = async () => {
         const left = questions.length - answered;
+        const penalty =
+            attempt.negative_mark > 0
+                ? ` A wrong answer takes off ${attempt.negative_mark} marks; a blank one takes off nothing.`
+                : '';
         const sure = await confirmAction(
             left > 0
                 ? {
                       title: `${left} ${left === 1 ? 'question is' : 'questions are'} not answered`,
-                      text: `You answered ${answered} of ${questions.length}. Unanswered questions get no marks, and you cannot change your answers after you submit. · ${left}টি প্রশ্নের উত্তর দেওয়া হয়নি। তবুও জমা দেবে?`,
+                      text: `You answered ${answered} of ${questions.length}. Unanswered questions get no marks, and you cannot change your answers after you submit.${penalty} · ${left}টি প্রশ্নের উত্তর দেওয়া হয়নি। তবুও জমা দেবে?`,
                       confirm: 'Submit anyway',
                       cancel: 'Keep answering',
                   }
                 : {
                       title: 'Submit your test?',
-                      text: 'You answered every question. You cannot change your answers after you submit. · পরীক্ষা জমা দেবে?',
+                      text: `You answered every question. You cannot change your answers after you submit.${penalty} · পরীক্ষা জমা দেবে?`,
                       confirm: 'Submit',
                       cancel: 'Check again',
                       icon: 'question',
                   },
         );
-        if (sure) router.post(`/tests/${attempt.id}/submission`);
+        if (sure) afterAnswers(() => router.post(`/tests/${attempt.id}/submission`));
     };
+
+    const leave = async () => {
+        const sure = await confirmAction({
+            title: 'Leave the test?',
+            text: attempt.deadline_at
+                ? 'Your answers are saved, but the timer keeps running. You can go on from Home until time is up. · উত্তর সেভ থাকবে, কিন্তু সময় চলতে থাকবে।'
+                : 'Your answers are saved. You can go on from Home. · উত্তর সেভ থাকবে।',
+            confirm: 'Leave',
+            cancel: 'Stay in the test',
+        });
+        if (sure) afterAnswers(() => router.visit(exam ? `/exams/${exam.id}` : '/dashboard'));
+    };
+
+    // Closing or reloading the tab during a test asks first.
+    useEffect(() => {
+        if (!focus) return;
+        const ask = (e: BeforeUnloadEvent) => e.preventDefault();
+        window.addEventListener('beforeunload', ask);
+        return () => window.removeEventListener('beforeunload', ask);
+    }, [focus]);
 
     const shown = finished && filter === 'wrong' ? questions.filter((q) => q.is_correct !== true) : questions;
     const preparing = attempt.ai_status === 'pending';
@@ -193,20 +267,45 @@ export default function Show({
     }
 
     return (
-        <AppLayout title={attempt.title}>
-            <div className="sticky top-[57px] z-30 -mx-4 mb-4 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur print:static">
-                <div className="flex flex-wrap items-center gap-3">
+        <AppLayout title={attempt.title} focus={focus}>
+            <div
+                className={`sticky z-30 -mx-4 mb-4 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur print:static ${focus ? 'top-0' : 'top-[57px]'}`}
+            >
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     <h1 className="w-full truncate font-semibold sm:w-auto sm:min-w-0 sm:flex-1">{attempt.title}</h1>
                     <span className="mr-auto text-sm text-mute sm:mr-0">
-                        {answered}/{questions.length} answered
+                        {answered}/{questions.length}
+                        <span className={focus ? 'max-sm:sr-only' : ''}> answered</span>
                     </span>
                     {mock && !finished && attempt.deadline_at && (
                         <Timer deadline={attempt.deadline_at} now={now} onEnd={() => router.reload()} />
                     )}
-                    {mock && !finished && (
-                        <button className="btn-pri py-2" onClick={submit}>
-                            Submit
-                        </button>
+                    {focus && (
+                        <>
+                            <button
+                                type="button"
+                                className="btn-soft px-3 py-2"
+                                aria-expanded={grid}
+                                aria-controls="question-grid"
+                                aria-label="All questions"
+                                title="All questions · সব প্রশ্ন"
+                                onClick={() => setGrid(!grid)}
+                            >
+                                <Icon name="grid" />
+                            </button>
+                            <button
+                                type="button"
+                                className="btn-soft px-3 py-2"
+                                aria-label="Leave the test"
+                                title="Leave the test · বের হও"
+                                onClick={() => void leave()}
+                            >
+                                <Icon name="logout" />
+                            </button>
+                            <button className="btn-pri py-2" onClick={submit}>
+                                Submit
+                            </button>
+                        </>
                     )}
                     {finished && (
                         <button className="btn-soft py-2 print:hidden" onClick={() => window.print()}>
@@ -214,11 +313,39 @@ export default function Show({
                         </button>
                     )}
                     {!mock && !finished && answered === questions.length && (
-                        <button className="btn-pri py-2" onClick={() => router.post(`/tests/${attempt.id}/submission`)}>
+                        <button
+                            className="btn-pri py-2"
+                            onClick={() => afterAnswers(() => router.post(`/tests/${attempt.id}/submission`))}
+                        >
                             Finish
                         </button>
                     )}
                 </div>
+                {focus && grid && (
+                    <div id="question-grid" className="mt-3">
+                        <div className="grid max-h-[45dvh] grid-cols-6 gap-2 overflow-y-auto p-0.5 sm:grid-cols-10">
+                            {questions.map((q) => (
+                                <button
+                                    key={q.id}
+                                    type="button"
+                                    onClick={() => {
+                                        setGrid(false);
+                                        document.getElementById(`q${q.position + 1}`)?.scrollIntoView();
+                                    }}
+                                    aria-label={`Question ${q.position + 1}, ${done(q) ? 'answered' : 'not answered'}`}
+                                    className={`grid h-11 place-items-center rounded-lg border text-sm font-semibold ${
+                                        done(q) ? 'border-pri bg-pri text-pri-ink' : 'border-line bg-card text-ink'
+                                    }`}
+                                >
+                                    {q.position + 1}
+                                </button>
+                            ))}
+                        </div>
+                        <p className="mt-2 text-sm text-mute">
+                            Filled numbers are answered. Tap a number to go there. · নম্বরে চাপ দিলে সেই প্রশ্নে যাবে।
+                        </p>
+                    </div>
+                )}
             </div>
 
             {waiting && exam && <Waiting exam={exam} />}
@@ -233,7 +360,10 @@ export default function Show({
                 </Link>
             )}
             {attempt.mode === 'daily' && finished && (
-                <Link href="/today" className="card mb-4 block p-4 text-center font-semibold text-ok hover:border-pri">
+                <Link
+                    href="/dashboard"
+                    className="card mb-4 block p-4 text-center font-semibold text-ok hover:border-pri"
+                >
                     Daily Dose done! See your streak → · আজকের ডোজ শেষ!
                 </Link>
             )}
@@ -245,7 +375,7 @@ export default function Show({
                     const card = cardOf(q.topic_id);
                     const opensTopic = !finished && card && firstOfTopic.get(card.topic_id) === q.id;
                     return (
-                        <li key={q.id} id={`q${q.position + 1}`} className="card p-5">
+                        <li key={q.id} id={`q${q.position + 1}`} className="card scroll-mt-32 p-5">
                             {opensTopic && (
                                 <div className="mb-4">
                                     <ConceptCard card={card} title="New topic: read this first · আগে পড়ে নাও" />

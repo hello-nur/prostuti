@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { FilterSelect } from '@/components/FilterBar';
 import Pager from '@/components/Pager';
 import StudyCardView from '@/components/StudyCardView';
+import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
 import type { Chapter, Paginated, StudyCard, Subject } from '@/types';
 
@@ -68,7 +69,13 @@ export default function Index({
             </div>
 
             {questions.data.length === 0 ? (
-                <p className="card mt-6 p-6 text-center text-mute">No creative questions here yet.</p>
+                <EmptyState
+                    icon="pen"
+                    text="No creative questions here yet. Try another subject or chapter."
+                    bn="এখানে এখনো সৃজনশীল প্রশ্ন নেই। অন্য বিষয় বা অধ্যায় দেখো।"
+                    href="/dashboard#subjects"
+                    action="Practise a chapter · অনুশীলন করো"
+                />
             ) : (
                 <div className="mt-6 space-y-4">
                     {questions.data.map((q, i) => (

@@ -42,7 +42,7 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 ### S.1 First-run journey
 
-- [ ] Done
+- [x] Done. The checklist's texts and switch are in Admin → Student portal. The menu waits until a group is picked, so onboarding shows one thing to do.
 
 **Build:** one guided path from sign-up to the first right answer. Onboarding shows the open groups as a grid that fits a phone (no sideways tabs) and puts groups that are not open yet under one "Coming soon" line. After saving, a "Getting started" card on Home lists four steps with ticks: choose your group, take the placement test (or skip), finish your first Daily Dose, pick your school. The card goes away when all are done or the student closes it. The tab bar is the same on every page, onboarding included.
 
@@ -52,7 +52,7 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 ### S.2 Focus mode for tests
 
-- [ ] Done
+- [x] Done
 
 **Build:** while a mock test, exam or placement test runs, hide the tab bar and the header menus, keep only the title, the timer, answered count and Submit. Add a question grid (tap a number to jump, answered ones filled). Leaving the page asks first. Replace `window.confirm` with an in-page dialog that says how many are unanswered and what negative marking will cost. Practice and the Daily Dose keep the normal layout. The tab bar highlights Mock test for a running mock.
 
@@ -68,7 +68,7 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 ### S.4 A shared page kit
 
-- [ ] Done
+- [ ] Done. Started: `EmptyState` is on every student page that can be empty; the other shared parts remain.
 
 **Build:** small shared components in `resources/js/components/`: `PageHeader` (title, one-line help, main action), `EmptyState` (icon, sentence, one button to the next step), `StatTile`, `Section`. Move every student page onto them, so headings, spacing and empty states match. Every empty state gets an action, for example "No tests yet" → "Start a mock test", "No saved questions" → "Practise a chapter". Remove the duplicate empty message on Exams.
 
@@ -76,7 +76,7 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 ### S.5 Hide what students cannot use
 
-- [ ] Done
+- [x] Done. Admin → Student portal has a switch for each menu page (automatic, always show, always hide) and the smallest league to show.
 
 **Build:** a feature that is switched off, has no content for the student's group, or needs more people is hidden from menus instead of showing an empty page: AI tools when AI is off (the menu entries too, not only Home), Current affairs for school groups, the league until it has at least 5 students (show the national board instead), quests when none run. Admin keeps the switches; the thresholds live in settings.
 
@@ -94,7 +94,7 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 ### S.7 Merge Home and Daily Dose
 
-- [ ] Done
+- [x] Done. The XP rules open under the Daily Dose on Home until the Help articles (S.9) exist.
 
 **Build:** Home becomes the one place to start: the Daily Dose card (start, continue or done, with the streak), mistakes due today, the next live exam or board exam countdown, "continue where you left off" for an unfinished test, then subjects. `/today` keeps working but points to Home; the XP rules move to a Help article. Drop the "Study" list that repeats the menu.
 

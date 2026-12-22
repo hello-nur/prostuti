@@ -1,3 +1,4 @@
+import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
 import type { Badge, EarnedBadge } from '@/types';
 
@@ -98,7 +99,16 @@ export default function Quests({
                     );
                 })}
                 {quests.length === 0 && (
-                    <li className="card p-5 text-sm text-mute">No quests are running right now.</li>
+                    <li className="sm:col-span-full">
+                        <EmptyState
+                            icon="award"
+                            text="No quests are running right now. Your Daily Dose still earns XP."
+                            bn="এখন কোনো কোয়েস্ট চলছে না। ডেইলি ডোজ করলেও XP পাবে।"
+                            href="/dashboard"
+                            action="Do today’s Daily Dose · আজকের ডোজ"
+                            className=""
+                        />
+                    </li>
                 )}
             </ul>
 

@@ -15,11 +15,13 @@ type Student struct {
 	GuardianPhone *string `json:"guardian_phone"`
 	FriendCode    *string `json:"friend_code"`
 	// ParentCode is what the student gives a parent to link to them; it stays out of JSON.
-	ParentCode *string   `json:"-"`
-	SchoolID   *int64    `json:"school_id"`
-	Findable   bool      `json:"findable" db:",default"`
-	CreatedAt  time.Time `json:"created_at"`
-	UpdatedAt  time.Time `json:"updated_at"`
+	ParentCode *string `json:"-"`
+	SchoolID   *int64  `json:"school_id"`
+	Findable   bool    `json:"findable" db:",default"`
+	// GuideClosedAt is when the student closed Home's checklist for new students.
+	GuideClosedAt *time.Time `json:"-"`
+	CreatedAt     time.Time  `json:"created_at"`
+	UpdatedAt     time.Time  `json:"updated_at"`
 
 	User   *User   `json:"user,omitzero" model:"belongs_to"`
 	School *School `json:"school,omitzero" model:"belongs_to"`

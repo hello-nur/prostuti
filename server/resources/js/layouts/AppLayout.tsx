@@ -5,9 +5,28 @@ import Logo from '@/components/Logo';
 import { AccountMenu, DesktopNav, NoticeBell, TabBar } from '@/components/SiteNav';
 import type { SharedProps } from '@/types';
 
-export default function AppLayout({ title, children }: { title: string; children: ReactNode }) {
+export default function AppLayout({
+    title,
+    children,
+    focus = false,
+}: {
+    title: string;
+    children: ReactNode;
+    /** Hides the header, menu and footer, for a running test. */
+    focus?: boolean;
+}) {
     const { auth, site } = usePage<SharedProps>().props;
     const user = auth.user;
+
+    if (focus) {
+        return (
+            <div className="min-h-dvh">
+                <Head title={`${title} · Prostuti`} />
+                <main className="mx-auto max-w-3xl px-4 pb-10">{children}</main>
+                <Flash />
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-dvh pb-[var(--tabbar)] lg:pb-0">

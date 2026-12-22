@@ -1,5 +1,6 @@
 import { Form } from '@inertiajs/react';
 import MathText from '@/components/MathText';
+import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
 import type { StudyCard } from '@/types';
 
@@ -56,9 +57,14 @@ export default function Mistakes({
 
             <h2 className="mt-8 mb-3 font-semibold">Due today · আজকের রিভিউ</h2>
             {due.length === 0 ? (
-                <p className="card p-6 text-center text-mute">
-                    Nothing is due today. Wrong answers from practice, the Daily Dose, mocks and exams come back here.
-                </p>
+                <EmptyState
+                    icon="check"
+                    text="Nothing is due today. Questions you get wrong come back here."
+                    bn="আজ কোনো রিভিউ নেই। যে প্রশ্ন ভুল হবে, তা এখানে ফিরে আসবে।"
+                    href="/dashboard#subjects"
+                    action="Practise a chapter · অনুশীলন করো"
+                    className=""
+                />
             ) : (
                 <ol className="card divide-y divide-line">
                     {due.map((q) => (

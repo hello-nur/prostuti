@@ -370,6 +370,13 @@ const categories: AdminCategory[] = [
                 needs: ['settings.edit'],
             },
             {
+                href: '/admin/student-portal',
+                label: 'Student portal',
+                hint: 'What students see in their menu, and the first-visit checklist',
+                icon: 'home',
+                needs: ['settings.edit'],
+            },
+            {
                 href: '/admin/study-settings',
                 label: 'Study settings',
                 hint: 'Daily Dose, points, streak and mastery rules',

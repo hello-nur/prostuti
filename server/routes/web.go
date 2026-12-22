@@ -36,6 +36,7 @@ import (
 	"app/handlers/examsittings"
 	"app/handlers/friends"
 	"app/handlers/friendsettings"
+	"app/handlers/gettingstarted"
 	"app/handlers/groupmembers"
 	"app/handlers/groupreports"
 	"app/handlers/help"
@@ -203,6 +204,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 			route.Middleware(gate.HasProfile{}).Group(func(route *routing.Router) {
 				route.Get("/dashboard", dashboard.Show).Name("dashboard")
+				route.Delete("/getting-started", gettingstarted.Destroy).Name("getting-started.destroy")
 				route.Get("/today", today.Show).Name("today.show")
 				route.Post("/today", today.Store).Name("today.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("today"))
 				route.Get("/mistakes", mistakes.Index).Name("mistakes.index")

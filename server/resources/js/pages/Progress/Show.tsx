@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { dateText } from '@/components/format';
+import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
 
 interface Score {
@@ -108,7 +109,14 @@ export default function Show({
                             Your lowest scores, from chapters with at least {weakAfter} answers.
                         </p>
                         {progress.weak.length === 0 ? (
-                            <p className="mt-3 text-sm text-mute">Not enough answers yet.</p>
+                            <EmptyState
+                                icon="chart"
+                                text="Not enough answers yet to find your weak chapters."
+                                bn="দুর্বল অধ্যায় বের করতে আরও কিছু প্রশ্নের উত্তর দাও।"
+                                href="/dashboard#subjects"
+                                action="Practise a chapter · অনুশীলন করো"
+                                className="border-0"
+                            />
                         ) : (
                             <ul className="mt-3 divide-y divide-line">
                                 {progress.weak.map((c) => (

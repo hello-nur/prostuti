@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { round } from '@/components/format';
 import Icon from '@/components/Icon';
+import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
 import { dhakaTime, type Attempt, type Exam } from '@/types';
 
@@ -39,12 +40,20 @@ export default function Index({ exams }: { exams: Listed[] }) {
             </div>
 
             {exams.length === 0 && (
-                <p className="card mt-6 p-6 text-center text-mute">
-                    No exams for your group yet. Watch the notices: new live exams are announced there.
-                </p>
+                <EmptyState
+                    icon="calendar"
+                    text="No exams for your group yet. New live exams are announced in Notices."
+                    bn="তোমার বিভাগের জন্য এখনো পরীক্ষা নেই। নতুন পরীক্ষা নোটিশে জানানো হবে।"
+                    href="/tests/new"
+                    action="Make your own mock test · নিজে টেস্ট বানাও"
+                />
             )}
 
-            <Section title="Live exams" exams={live} empty="No live exam is scheduled right now." />
+            <Section
+                title="Live exams"
+                exams={live}
+                empty={exams.length > 0 ? 'No live exam is scheduled right now.' : undefined}
+            />
             <Section title="Model tests" exams={models} />
             <Section title="Past live exams" exams={past} />
         </AppLayout>
