@@ -19,16 +19,20 @@ type BankFilters struct {
 
 // BankQuestions are the published past board and admission questions of the given subjects.
 func BankQuestions(subjectIDs []int64, f BankFilters) *model.Builder[models.Question] {
-	sources := db.Table("question_sources").Select("question_id")
+	sources := db.Table("question_sources").
+		Join("question_papers", "question_papers.id", "=", "question_sources.paper_id").
+		WhereEq("question_papers.rights_status", models.PaperRightsAuthorized).
+		Select("question_sources.question_id")
 	if f.Board != "" {
-		sources = sources.WhereEq("board", f.Board)
+		sources = sources.WhereEq("question_sources.board", f.Board)
 	}
 	if f.Year != 0 {
-		sources = sources.WhereEq("year", f.Year)
+		sources = sources.WhereEq("question_sources.year", f.Year)
 	}
 
 	q := model.Query[models.Question]().
 		WhereEq("status", models.Published).
+		WhereEq("origin", models.FromBoard).
 		WhereIn("subject_id", subjectIDs).
 		WhereIn("id", sources)
 
@@ -54,15 +58,21 @@ func LoadBody(q *model.Builder[models.Question]) *model.Builder[models.Question]
 }
 
 // BankYears lists the years the bank has questions from for the given subjects, newest first.
-func BankYears(ctx context.Context, subjectIDs []int64) ([]int, error) {
-	return db.Table("question_sources").
+func BankYears(ctx context.Context, subjectIDs []int64, board string) ([]int, error) {
+	q := db.Table("question_sources").
 		Join("questions", "questions.id", "=", "question_sources.question_id").
+		Join("question_papers", "question_papers.id", "=", "question_sources.paper_id").
 		WhereIn("questions.subject_id", subjectIDs).
 		WhereEq("questions.status", models.Published).
+		WhereEq("questions.origin", models.FromBoard).
+		WhereEq("question_papers.rights_status", models.PaperRightsAuthorized).
 		WhereNotNull("question_sources.year").
-		Distinct().
-		OrderByDesc("question_sources.year").
-		Pluck[int](ctx, "question_sources.year")
+		Distinct()
+	if board != "" {
+		q = q.WhereEq("question_sources.board", board)
+	}
+
+	return q.OrderByDesc("question_sources.year").Pluck[int](ctx, "question_sources.year")
 }
 
 func withChapter(q *model.Builder[models.Question], chapter int) *model.Builder[models.Question] {

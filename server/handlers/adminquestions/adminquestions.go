@@ -113,7 +113,36 @@ func Index(r *web.Request) *web.Response {
 }
 
 func Create(r *web.Request) *web.Response {
-	return editor(r, nil, nil)
+	link, err := r.Query[PaperLink]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	var sources []actions.SourceInput
+	if link.PaperID != 0 {
+		paper, err := model.Find[models.QuestionPaper](r, link.PaperID)
+		if err != nil {
+			return web.Fail(err)
+		}
+		if paper.RightsStatus != models.PaperRightsAuthorized {
+			return web.Invalid("paper_id", "Only authorized papers can be used to add questions.")
+		}
+		board, year := "", 0
+		if paper.Board != nil {
+			board = *paper.Board
+		}
+		if paper.Year != nil {
+			year = *paper.Year
+		}
+		sources = []actions.SourceInput{{
+			Exam: paper.Exam, Board: board, Year: year, PaperID: paper.ID,
+		}}
+	}
+
+	return editor(r, nil, nil, sources)
+}
+
+type PaperLink struct {
+	PaperID int64 `json:"paper_id"`
 }
 
 type QuestionForm struct {
@@ -215,7 +244,7 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return editor(r, &question, reports)
+	return editor(r, &question, reports, nil)
 }
 
 func Update(r *web.Request) *web.Response {
@@ -273,7 +302,7 @@ func Destroy(r *web.Request) *web.Response {
 	return web.RedirectRoute("admin.questions.index")
 }
 
-func editor(r *web.Request, question *models.Question, reports []models.Report) *web.Response {
+func editor(r *web.Request, question *models.Question, reports []models.Report, initialSources []actions.SourceInput) *web.Response {
 	subjects, chapters, err := syllabus(r)
 	if err != nil {
 		return web.Fail(err)
@@ -295,6 +324,7 @@ func editor(r *web.Request, question *models.Question, reports []models.Report) 
 
 	return inertia.Render("Admin/Questions/Edit", inertia.Props{
 		"question":   shown,
+		"initialSources": nonNilSources(initialSources),
 		"reports":    reports,
 		"duplicates": duplicates,
 		"canReview":  question != nil && auth.Authorize(r, models.ReviewQuestion(question)) == nil,
@@ -305,6 +335,14 @@ func editor(r *web.Request, question *models.Question, reports []models.Report) 
 		"exams":      models.SourceExams,
 		"statuses":   allowedStatuses(r, models.CurrentUser(r)),
 	})
+}
+
+func nonNilSources(sources []actions.SourceInput) []actions.SourceInput {
+	if sources == nil {
+		return []actions.SourceInput{}
+	}
+
+	return sources
 }
 
 // bodyField is where the editor shows a problem with the question's answer part.

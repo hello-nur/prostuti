@@ -20,6 +20,7 @@ interface Props {
     boards: string[];
     exams: string[];
     statuses: string[];
+    initialSources: Source[];
 }
 
 interface Source {
@@ -28,6 +29,8 @@ interface Source {
     year: number | '';
     institution: string;
     unit: string;
+    paper_id: number | null;
+    paper_item: string | null;
 }
 
 const letters = ['A', 'B', 'C', 'D'];
@@ -47,6 +50,7 @@ export default function Edit({
     boards,
     exams,
     statuses,
+    initialSources,
 }: Props) {
     const options = question?.options ?? [];
     const correct = options.findIndex((o) => o.is_correct);
@@ -76,13 +80,17 @@ export default function Edit({
             const p = question?.parts?.[i];
             return { prompt: p?.prompt ?? '', model_answer: p?.model_answer ?? '', marks: p?.marks ?? i + 1 };
         }),
-        sources: (question?.sources ?? []).map((s): Source => ({
-            exam: s.exam,
-            board: s.board ?? '',
-            year: s.year ?? '',
-            institution: s.institution ?? '',
-            unit: s.unit ?? '',
-        })),
+        sources: question
+            ? (question.sources ?? []).map((s): Source => ({
+                  exam: s.exam,
+                  board: s.board ?? '',
+                  year: s.year ?? '',
+                  institution: s.institution ?? '',
+                  unit: s.unit ?? '',
+                  paper_id: s.paper_id,
+                  paper_item: s.paper_item,
+              }))
+            : initialSources,
         explanation: question?.explanation ?? '',
         difficulty: question?.difficulty ?? 3,
         status: question?.status ?? (statuses.includes('published') ? 'published' : 'review'),
@@ -402,7 +410,7 @@ export default function Edit({
                         <legend className="label">Asked in past exams</legend>
                         <div className="space-y-2">
                             {data.sources.map((s, i) => (
-                                <div key={i} className="grid gap-2 sm:grid-cols-[1fr_1fr_90px_1fr_80px_auto]">
+                                <div key={i} className="grid gap-2 sm:grid-cols-[1fr_1fr_90px_1fr_80px_1fr_auto]">
                                     <select
                                         className="field"
                                         aria-label="Exam"
@@ -452,6 +460,14 @@ export default function Edit({
                                         value={s.unit}
                                         onChange={(e) => setSource(i, { unit: e.target.value })}
                                     />
+                                    <input
+                                        className="field"
+                                        aria-label="Paper item"
+                                        placeholder={s.paper_id ? 'Paper item *' : 'Paper item'}
+                                        required={Boolean(s.paper_id)}
+                                        value={s.paper_item ?? ''}
+                                        onChange={(e) => setSource(i, { paper_item: e.target.value || null })}
+                                    />
                                     <button
                                         type="button"
                                         className="text-sm text-mute hover:text-bad"
@@ -468,13 +484,26 @@ export default function Edit({
                             ))}
                         </div>
                         {fieldError('sources') && <p className="mt-1 text-sm text-bad">{fieldError('sources')}</p>}
+                        {data.sources.some((s) => s.paper_id) && (
+                            <p className="mt-1 text-xs text-mute">
+                                Paper-linked questions need the matching item label (for example, MCQ 1 or CQ 3).
+                            </p>
+                        )}
                         <button
                             type="button"
                             className="mt-2 text-sm text-pri hover:underline"
                             onClick={() =>
                                 setData('sources', [
                                     ...data.sources,
-                                    { exam: exams[0], board: '', year: '', institution: '', unit: '' },
+                                    {
+                                        exam: exams[0],
+                                        board: '',
+                                        year: '',
+                                        institution: '',
+                                        unit: '',
+                                        paper_id: null,
+                                        paper_item: null,
+                                    },
                                 ])
                             }
                         >

@@ -47,6 +47,8 @@ export interface AdminSource {
     year: number | null;
     institution: string | null;
     unit: string | null;
+    paper_id: number | null;
+    paper_item: string | null;
 }
 
 export interface AdminQuestion {

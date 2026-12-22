@@ -57,6 +57,12 @@ export default function AdminLayout({ title, children }: { title: string; childr
                     icon: 'upload',
                     show: has('questions.import'),
                 },
+                {
+                    href: '/admin/question-papers',
+                    label: 'Board papers',
+                    icon: 'book',
+                    show: has('questions.import') || has('questions.publish'),
+                },
                 { href: '/admin/syllabus', label: 'Syllabus', icon: 'book', show: has('syllabus.edit') },
             ],
         },

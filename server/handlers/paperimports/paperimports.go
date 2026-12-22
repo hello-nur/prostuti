@@ -95,7 +95,10 @@ func Store(r *web.Request) *web.Response {
 		return web.Invalid("chapter_id", "You cannot import questions for this subject.")
 	}
 
-	source := actions.SourceInput(form.Source)
+	source := actions.SourceInput{
+		Exam: form.Source.Exam, Board: form.Source.Board, Year: form.Source.Year,
+		Institution: form.Source.Institution, Unit: form.Source.Unit,
+	}
 	var create []actions.QuestionInput
 	var merges []int64
 	for i, item := range form.Items {

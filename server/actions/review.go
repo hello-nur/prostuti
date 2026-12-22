@@ -72,12 +72,13 @@ func KeepApart(ctx context.Context, a, b int64, by *models.User) error {
 // with a pointer to the one kept. Students' past answers keep pointing at the old question, so their history stays whole.
 func Merge(ctx context.Context, duplicate, into *models.Question) error {
 	return db.Transaction(ctx, func(ctx context.Context) error {
-		_, err := db.Exec(ctx, `insert into question_sources (question_id, exam, board, year, institution, unit)
-			select ?, s.exam, s.board, s.year, s.institution, s.unit from question_sources s
+		_, err := db.Exec(ctx, `insert into question_sources (question_id, exam, board, year, institution, unit, paper_id, paper_item)
+			select ?, s.exam, s.board, s.year, s.institution, s.unit, s.paper_id, s.paper_item from question_sources s
 			where s.question_id = ? and not exists (
 				select 1 from question_sources k where k.question_id = ? and k.exam = s.exam
 				and k.board is not distinct from s.board and k.year is not distinct from s.year
-				and k.institution is not distinct from s.institution and k.unit is not distinct from s.unit)`,
+				and k.institution is not distinct from s.institution and k.unit is not distinct from s.unit
+				and k.paper_id is not distinct from s.paper_id and k.paper_item is not distinct from s.paper_item)`,
 			into.ID, duplicate.ID, into.ID)
 		if err != nil {
 			return fmt.Errorf("move sources: %w", err)
