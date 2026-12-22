@@ -75,10 +75,13 @@ def student(browser, name, email):
     page = ctx.new_page()
     watch(page)
     dev_login(page, name, email)
-    if page.url.endswith("/profile"):
+    if page.url.endswith("/profile/class"):
         page.get_by_label("Science").first.check()
+        page.get_by_role("button", name="Save and start").click()
+        page.wait_for_load_state("networkidle")
+        page.goto(BASE + "/profile")
         page.get_by_label("District").select_option("Dhaka")
-        page.get_by_role("button", name=re.compile("^Save")).click()
+        page.get_by_role("button", name="Save details").click()
         page.wait_for_load_state("networkidle")
     return page
 
@@ -144,7 +147,7 @@ with sync_playwright() as p:
     rafi = student(browser, "Rafi", "rafi.p2@example.com")
     rafi.goto(BASE + "/profile")
     rafi.get_by_label("Your name").fill("F.u.c.k Boy")
-    rafi.get_by_role("button", name=re.compile("^Save")).click()
+    rafi.get_by_role("button", name="Save details").click()
     expect(rafi.get_by_text("Please choose another name")).to_be_visible()
     step("A blocked word in a name is refused")
 
