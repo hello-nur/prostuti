@@ -26,9 +26,9 @@ var driveFile = regexp.MustCompile(`^https://drive\.google\.com/file/d/([\w-]+)`
 
 // Part asks for the bytes from From up to and including To.
 type Part struct {
-	Version string `query:"version"`
-	From    int64  `query:"from"`
-	To      int64  `query:"to"`
+	Version string `json:"version"`
+	From    int64  `json:"from"`
+	To      int64  `json:"to"`
 }
 
 func (p *Part) Rules() validation.Rules {
