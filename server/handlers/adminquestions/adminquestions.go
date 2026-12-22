@@ -323,17 +323,17 @@ func editor(r *web.Request, question *models.Question, reports []models.Report, 
 	}
 
 	return inertia.Render("Admin/Questions/Edit", inertia.Props{
-		"question":   shown,
+		"question":       shown,
 		"initialSources": nonNilSources(initialSources),
-		"reports":    reports,
-		"duplicates": duplicates,
-		"canReview":  question != nil && auth.Authorize(r, models.ReviewQuestion(question)) == nil,
-		"subjects":   subjects,
-		"chapters":   chapters,
-		"topics":     topics,
-		"boards":     models.Boards,
-		"exams":      models.SourceExams,
-		"statuses":   allowedStatuses(r, models.CurrentUser(r)),
+		"reports":        reports,
+		"duplicates":     duplicates,
+		"canReview":      question != nil && auth.Authorize(r, models.ReviewQuestion(question)) == nil,
+		"subjects":       subjects,
+		"chapters":       chapters,
+		"topics":         topics,
+		"boards":         models.Boards,
+		"exams":          models.SourceExams,
+		"statuses":       allowedStatuses(r, models.CurrentUser(r)),
 	})
 }
 

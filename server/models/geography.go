@@ -24,9 +24,9 @@ type District struct {
 	CreatedAt  time.Time `json:"created_at"`
 	UpdatedAt  time.Time `json:"updated_at"`
 
-	Division *Division   `json:"division,omitzero" model:"belongs_to"`
-	Upazilas []Upazila   `json:"upazilas,omitzero" model:"has_many"`
-	Schools  []School    `json:"schools,omitzero" model:"has_many"`
+	Division *Division `json:"division,omitzero" model:"belongs_to"`
+	Upazilas []Upazila `json:"upazilas,omitzero" model:"has_many"`
+	Schools  []School  `json:"schools,omitzero" model:"has_many"`
 }
 
 // Upazila (thana) is a sub-district administrative unit.
@@ -58,13 +58,13 @@ type Metro struct {
 
 // Union is the smallest rural administrative unit under an upazila.
 type Union struct {
-	ID         int64     `json:"id"`
-	UpazilaID  int64     `json:"upazila_id"`
-	NameEn     string    `json:"name_en"`
-	NameBn     string    `json:"name_bn"`
-	Slug       string    `json:"slug"`
-	CreatedAt  time.Time `json:"created_at"`
-	UpdatedAt  time.Time `json:"updated_at"`
+	ID        int64     `json:"id"`
+	UpazilaID int64     `json:"upazila_id"`
+	NameEn    string    `json:"name_en"`
+	NameBn    string    `json:"name_bn"`
+	Slug      string    `json:"slug"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 
 	Upazila *Upazila `json:"upazila,omitzero" model:"belongs_to"`
 	Schools []School `json:"schools,omitzero" model:"has_many"`

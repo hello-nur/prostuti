@@ -53,6 +53,12 @@ var All = []db.Migration{
 	{Name: "2026_12_21_000016_create_tutor_chats_and_ai_keys", Run: createTutorChatsAndAIKeys},
 	{Name: "2026_12_21_000017_add_uuid_to_tutor_chats", Run: addUUIDToTutorChats},
 	{Name: "2026_12_21_000018_add_sharing_to_tutor_chats", Run: addSharingToTutorChats},
+	{Name: "2026_12_21_000019_create_divisions_table", Run: createDivisionsTable},
+	{Name: "2026_12_21_000020_create_districts_table", Run: createDistrictsTable},
+	{Name: "2026_12_21_000021_create_upazilas_table", Run: createUpazilasTable},
+	{Name: "2026_12_21_000022_create_metros_table", Run: createMetrosTable},
+	{Name: "2026_12_21_000023_create_unions_table", Run: createUnionsTable},
+	{Name: "2026_12_21_000024_add_geo_foreign_keys_to_schools", Run: addGeoForeignKeysToSchools},
 	{Name: "2026_12_22_000001_create_question_papers_table", Run: createQuestionPapersTable},
 	{Name: "2026_12_22_000002_add_paper_id_to_question_sources", Run: addPaperIDToQuestionSources},
 }

@@ -138,11 +138,11 @@ func Admin(route *routing.Router) {
 
 	papers := route.Middleware(gate.Can(permissions.QuestionsImport, permissions.QuestionsPublish))
 	papers.Resource("question-papers", routing.Resource{
-		Index: adminquestionpapers.Index,
-		Show: adminquestionpapers.Show,
+		Index:  adminquestionpapers.Index,
+		Show:   adminquestionpapers.Show,
 		Create: adminquestionpapers.Create,
-		Store: adminquestionpapers.Store,
-		Edit: adminquestionpapers.Edit,
+		Store:  adminquestionpapers.Store,
+		Edit:   adminquestionpapers.Edit,
 		Update: adminquestionpapers.Update,
 	})
 

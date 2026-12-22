@@ -107,13 +107,18 @@ with sync_playwright() as p:
     expect(page).to_have_url(re.compile(r"/admin$"))
     page.get_by_role("button", name="Your account").click()
     page.get_by_role("link", name="Student site").click()
-    expect(page).to_have_url(re.compile(r"/profile$"))
+    expect(page).to_have_url(re.compile(r"/profile/class$"))
     expect(page.get_by_text("Welcome to Prostuti!")).to_be_visible()
     page.get_by_label("Science").first.check()  # SSC science
-    page.get_by_label("District").select_option("Dhaka")
-    shot(page, "03-profile")
-    page.get_by_role("button", name=re.compile("^Save")).click()
+    shot(page, "03-profile-class")
+    page.get_by_role("button", name="Save and start").click()
     expect(page).to_have_url(re.compile(r"/dashboard$"))
+    page.goto(BASE + "/profile")
+    page.get_by_label("District").select_option("Dhaka")
+    page.get_by_role("button", name="Save details").click()
+    expect(page.get_by_role("status")).to_contain_text("Profile saved")
+    shot(page, "03-profile")
+    page.goto(BASE + "/dashboard")
     expect(page.get_by_text("Hello, Nur!")).to_be_visible()
     page.get_by_role("button", name="Your account").click()
     expect(page.get_by_role("link", name="Admin panel")).to_be_visible()
@@ -168,8 +173,8 @@ with sync_playwright() as p:
     expect(page.get_by_text(f"5/{total} answered")).to_be_visible()
     expect(cards.first.locator("text=✓")).to_have_count(0)  # keys hidden during the test
     shot(page, "08-mock-running")
-    page.once("dialog", lambda d: d.accept())
     page.get_by_role("button", name="Submit").click()
+    page.get_by_role("dialog").get_by_role("button", name="Submit anyway").click()
     expect(page.get_by_text("Your score")).to_be_visible()
     shot(page, "09-mock-result")
     page.get_by_role("button", name="Mistakes only").click()
@@ -185,7 +190,7 @@ with sync_playwright() as p:
         ("/creative", "Creative questions (CQ)", "10b-creative"),
         ("/progress", "Your progress", "10d-progress"),
         ("/ai-practice", "AI practice", "10e-ai-practice"),
-        ("/tutor", "AI tutor", "10f-tutor"),
+        ("/tutor", "AI tutor · AI শিক্ষক", "10f-tutor"),
     ]:
         page.goto(BASE + path)
         expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
@@ -312,6 +317,7 @@ with sync_playwright() as p:
         cards.nth(i).locator(OPTION).first.click()
         page.wait_for_load_state("networkidle")
     page.get_by_role("button", name="Submit").click()
+    page.get_by_role("dialog").get_by_role("button", name="Submit", exact=True).click()
     expect(page.get_by_text("Your score")).to_be_visible()
     page.get_by_role("link", name="See your rank").click()
     expect(page.get_by_role("cell", name=re.compile("Nur Owner"))).to_be_visible()
