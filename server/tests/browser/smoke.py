@@ -447,6 +447,7 @@ with sync_playwright() as p:
         expect(page.get_by_text(heading, exact=True)).to_have_count(0)
         shot(page, f"28b-phone{path.split('?')[0].replace('/', '-')}-bangla")
     page.goto(BASE + "/profile")
+    page.locator("#target_exam").fill("SSC 2027")
     page.get_by_role("button", name="তথ্য সংরক্ষণ করো").click()
     expect(page.get_by_role("status")).to_have_text(bangla)
     page.get_by_role("button", name="English", exact=True).click()

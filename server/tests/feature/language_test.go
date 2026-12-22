@@ -72,12 +72,12 @@ func TestMessagesComeInTheStudentsLanguage(t *testing.T) {
 	}
 
 	saves("প্রোফাইল সংরক্ষিত হয়েছে।")
-	client.ActingAs(&student).From("/profile").Put("/profile", url.Values{"name": {""}})
-	client.ActingAs(&student).Get("/profile").AssertProp("errors.name", lang.In(lang.Bangla, "The name field is required."))
+	client.ActingAs(&student).From("/profile").Put("/profile", url.Values{"name": {""}}).
+		AssertProp("errors.name", lang.In(lang.Bangla, "The name field is required."))
 
 	english := "en"
 	student.Language = &english
 	saves("Profile saved.")
-	client.ActingAs(&student).From("/profile").Put("/profile", url.Values{"name": {""}})
-	client.ActingAs(&student).Get("/profile").AssertProp("errors.name", "The name field is required.")
+	client.ActingAs(&student).From("/profile").Put("/profile", url.Values{"name": {""}}).
+		AssertProp("errors.name", "The name field is required.")
 }
