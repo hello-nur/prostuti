@@ -41,6 +41,7 @@ import (
 	"app/handlers/adminquestionpapers"
 	"app/handlers/adminquestions"
 	"app/handlers/adminquests"
+	"app/handlers/adminreading"
 	"app/handlers/adminreports"
 	"app/handlers/adminresults"
 	"app/handlers/adminroles"
@@ -191,6 +192,9 @@ func Admin(route *routing.Router) {
 	syllabus.Put("/chapters/{chapter}", adminchapters.Update).Name("chapters.update")
 	syllabus.Get("/chapters/{chapter}/sheet", adminchaptersheets.Edit).Name("chapters.sheet.edit")
 	syllabus.Put("/chapters/{chapter}/sheet", adminchaptersheets.Update).Name("chapters.sheet.update")
+	syllabus.Get("/reading", adminreading.Index).Name("reading.index")
+	syllabus.Get("/chapters/{chapter}/reading", adminreading.Edit).Name("chapters.reading.edit")
+	syllabus.Put("/chapters/{chapter}/reading", adminreading.Update).Name("chapters.reading.update")
 	syllabus.Post("/topics", admintopics.Store).Name("topics.store")
 	syllabus.Put("/topics/{topic}", admintopics.Update).Name("topics.update")
 	syllabus.Delete("/topics/{topic}", admintopics.Destroy).Name("topics.destroy")

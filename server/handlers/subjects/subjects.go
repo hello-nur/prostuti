@@ -21,6 +21,10 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	if err := catalog.MarkReading(r, chapters); err != nil {
+		return web.Fail(err)
+	}
+
 	cards, err := catalog.SubjectCards(r, subject.ID)
 	if err != nil {
 		return web.Fail(err)
@@ -41,5 +45,6 @@ func Show(r *web.Request) *web.Response {
 		"subject":  subject,
 		"chapters": chapters,
 		"cards":    cards,
+		"book":     subject.Book(models.StudyVersion(r)),
 	})
 }

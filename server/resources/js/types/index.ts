@@ -115,6 +115,9 @@ export interface Subject {
     curriculum?: string;
     /** The Bangla and the English version share this subject as it is, such as English. */
     one_version: boolean;
+    /** The official textbook's web address in each version. */
+    book_bn?: string | null;
+    book_en?: string | null;
     questions_count?: number;
 }
 
@@ -129,6 +132,8 @@ export interface Chapter {
     curriculum?: string;
     questions_count?: number;
     sheet_updated_at?: string | null;
+    /** Whether the reader has a text to open for the chapter. */
+    has_reading?: boolean;
     topics?: Topic[];
 }
 

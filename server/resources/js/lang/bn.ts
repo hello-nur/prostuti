@@ -1403,4 +1403,29 @@ export const bn = {
     'Questions, chapters and tests come in this version, like your textbooks.':
         'প্রশ্ন, অধ্যায় ও পরীক্ষা তোমার পাঠ্যবইয়ের মতো এই ভার্সনে আসবে।',
     'Questions in': 'প্রশ্নের ভার্সন',
+    'Read the chapter': 'অধ্যায় পড়ো',
+    'NCTB textbook': 'এনসিটিবি পাঠ্যবই',
+    'This chapter is only in English for now. The Bangla version is being written.':
+        'এই অধ্যায়টি আপাতত শুধু ইংরেজিতে আছে। বাংলা ভার্সন লেখা হচ্ছে।',
+    'This chapter is only in Bangla for now. The English version is being written.':
+        'এই অধ্যায়টি আপাতত শুধু বাংলায় আছে। ইংরেজি ভার্সন লেখা হচ্ছে।',
+    'After reading': 'পড়া শেষে',
+    'Practise this chapter': 'এই অধ্যায় অনুশীলন করো',
+    'Take a chapter test': 'অধ্যায়ের পরীক্ষা দাও',
+    'Other chapters': 'অন্য অধ্যায়',
+    'Previous chapter': 'আগের অধ্যায়',
+    'Next chapter': 'পরের অধ্যায়',
+    'Previous page': 'আগের পাতা',
+    'Next page': 'পরের পাতা',
+    Contents: 'সূচিপত্র',
+    'Text size': 'লেখার আকার',
+    'Smaller text': 'লেখা ছোট করো',
+    'Larger text': 'লেখা বড় করো',
+    'You reached the end of this chapter. Try some questions now.': 'অধ্যায় পড়া শেষ। এবার কিছু প্রশ্নের উত্তর দিয়ে দেখো।',
+    'Our own pages for this chapter are being written. Until then, read it in the NCTB textbook.':
+        'এই অধ্যায়ের নিজস্ব পাতাগুলো লেখা হচ্ছে। ততদিন এনসিটিবি পাঠ্যবই থেকে পড়ো।',
+    'Open in a new tab': 'নতুন ট্যাবে খোলো',
+    'This is the whole book. Scroll to the chapter you want.': 'এখানে পুরো বইটি আছে। তোমার অধ্যায় পর্যন্ত নিচে নামো।',
+    'Published by the National Curriculum and Textbook Board (NCTB), from its official address.':
+        'জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড (এনসিটিবি) প্রকাশিত, তাদের অফিসিয়াল ঠিকানা থেকে।',
 } as const;

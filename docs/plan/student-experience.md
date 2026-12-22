@@ -102,6 +102,18 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 **Tests:** the default, switching, the filter, results, marking and the editor.
 
+### S.6c Read a chapter like the book
+
+- [ ] Reader, admin page and SSC Biology chapter 1. The other chapters follow once the first is approved.
+
+**Build:** Read opens the chapter as a book: an opening page, sections in the textbook's order, page numbers, contents, text size, one page on a phone and two side by side on a computer. It remembers the page and follows the student's version. NCTB's official textbook opens beside it from NCTB's own address, and stands in for chapters not written yet.
+
+**Rights:** NCTB books are copyrighted, so chapter texts are written in our own words with our own drawings or free ones. Never paste a book's text or pictures.
+
+**Admin:** Reading lists every chapter and what is missing, with an editor and a preview for each version. Textbook addresses are set in Syllabus. Starter texts live in `server/database/seeders/data/reading/<subject>/<chapter>.<version>.md`.
+
+**Tests:** the reader, versions, drafts, the textbook address, the seeder and permissions.
+
 ### S.7 Merge Home and Daily Dose
 
 - [x] Done. The XP rules open under the Daily Dose on Home until the Help articles (S.9) exist.

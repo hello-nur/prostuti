@@ -90,6 +90,13 @@ const categories: AdminCategory[] = [
                 needs: ['syllabus.edit'],
             },
             {
+                href: '/admin/reading',
+                label: 'Reading',
+                hint: 'Write the chapters students read and see which are missing',
+                icon: 'book',
+                needs: ['syllabus.edit'],
+            },
+            {
                 href: '/admin/coverage',
                 label: 'Coverage',
                 hint: 'Chapters short of questions; open or hide a group',

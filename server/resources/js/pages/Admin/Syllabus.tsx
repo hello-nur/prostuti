@@ -529,6 +529,8 @@ function SubjectEditor({ subject, curricula }: { subject: SubjectRow; curricula:
         sort: subject.sort,
         curriculum: subject.curriculum ?? '2012',
         one_version: subject.one_version,
+        book_bn: subject.book_bn ?? '',
+        book_en: subject.book_en ?? '',
     });
     const add = useForm({ subject_id: subject.id, name: '' });
 
@@ -579,6 +581,17 @@ function SubjectEditor({ subject, curricula }: { subject: SubjectRow; curricula:
                     curricula={curricula}
                     onChange={(v) => form.setData('curriculum', v)}
                 />
+                {(['book_bn', 'book_en'] as const).map((k) => (
+                    <input
+                        key={k}
+                        className="field basis-full sm:basis-0 sm:grow"
+                        type="url"
+                        placeholder={`Textbook address, ${k === 'book_bn' ? 'Bangla' : 'English'} version (https://…)`}
+                        aria-label={`Textbook address, ${k === 'book_bn' ? 'Bangla' : 'English'} version`}
+                        value={form.data[k]}
+                        onChange={(e) => form.setData(k, e.target.value)}
+                    />
+                ))}
                 <label className="flex items-center gap-2 text-sm">
                     <input
                         type="checkbox"
@@ -665,6 +678,13 @@ function ChapterRow({ chapter, curricula }: { chapter: Chapter & { topics?: Topi
                 <button className="shrink-0 text-xs text-pri hover:underline" onClick={() => setOpen(!open)}>
                     {chapter.topics?.length ?? 0} topics
                 </button>
+                <Link
+                    href={`/admin/chapters/${chapter.id}/reading`}
+                    className="shrink-0 text-xs text-pri hover:underline"
+                    title="The chapter students read page by page"
+                >
+                    Reading
+                </Link>
                 <Link
                     href={`/admin/chapters/${chapter.id}/sheet`}
                     className="shrink-0 text-xs text-pri hover:underline"

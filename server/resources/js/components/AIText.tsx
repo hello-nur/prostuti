@@ -98,12 +98,16 @@ function blocks(text: string): Block[] {
     return out;
 }
 
-const inline = /(\*\*[^*]+\*\*|`[^`]+`|(?<![\w*])\*[^*\s][^*]*\*(?![\w*]))/g;
+const inline = /(\*\*(?:[^*]|\*[^*]+\*)+\*\*|`[^`]+`|(?<![\w*])\*[^*\s][^*]*\*(?![\w*]))/g;
 
-function Inline({ text }: { text: string }) {
+export function Inline({ text }: { text: string }) {
     const parts: ReactNode[] = text.split(inline).map((part, i) => {
         if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
-            return <strong key={i}>{mathOrText(part.slice(2, -2))}</strong>;
+            return (
+                <strong key={i}>
+                    <Inline text={part.slice(2, -2)} />
+                </strong>
+            );
         }
         if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
             return (

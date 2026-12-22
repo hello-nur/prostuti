@@ -55,9 +55,12 @@ type Subject struct {
 	// Curriculum is the NCTB curriculum year the subject follows, such as 2012 or 2027.
 	Curriculum string `json:"curriculum" db:",default"`
 	// OneVersion marks a subject that the Bangla and the English version share as it is, such as English.
-	OneVersion bool      `json:"one_version" db:",default"`
-	CreatedAt  time.Time `json:"created_at"`
-	UpdatedAt  time.Time `json:"updated_at"`
+	OneVersion bool `json:"one_version" db:",default"`
+	// BookBn and BookEn are the web addresses of the official textbook in each version.
+	BookBn    *string   `json:"book_bn"`
+	BookEn    *string   `json:"book_en"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 
 	Chapters []Chapter `json:"chapters,omitzero" model:"has_many"`
 	Tracks   []Track   `json:"tracks,omitzero" model:"belongs_to_many"`
@@ -81,6 +84,9 @@ type Chapter struct {
 	SheetUpdatedAt *time.Time `json:"sheet_updated_at"`
 	CreatedAt      time.Time  `json:"created_at"`
 	UpdatedAt      time.Time  `json:"updated_at"`
+
+	// HasReading is filled in by catalog.MarkReading: whether the reader has a text to open for the chapter.
+	HasReading bool `json:"has_reading" db:"-"`
 
 	Subject *Subject `json:"subject,omitzero" model:"belongs_to"`
 	Topics  []Topic  `json:"topics,omitzero" model:"has_many"`

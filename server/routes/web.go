@@ -70,6 +70,7 @@ import (
 	"app/handlers/progress"
 	"app/handlers/pushsubscriptions"
 	"app/handlers/quests"
+	"app/handlers/reading"
 	"app/handlers/registrations"
 	"app/handlers/reports"
 	"app/handlers/resetlinks"
@@ -219,6 +220,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Post("/placement", placements.Store).Name("placement.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("placement"))
 				route.Post("/mistakes", mistakes.Store).Name("mistakes.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("mistakes"))
 				route.Get("/subjects/{subject}", subjects.Show).Name("subjects.show")
+				route.Get("/read/{chapter}", reading.Show).Name("reading.show")
 				route.Get("/tests", attempts.Index).Name("attempts.index")
 				route.Get("/tests/new", attempts.Create).Name("attempts.create")
 				route.Post("/tests", attempts.Store).Name("attempts.store").Middleware(middleware.ThrottlePerMinute(30))

@@ -1,4 +1,4 @@
-import { router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/AppLayout';
 import { language, say, t } from '@/lib/lang';
@@ -43,12 +43,15 @@ export default function Show({
     cards = [],
     mastery = {},
     levels = [],
+    book = '',
 }: {
     subject: Subject;
     chapters: Chapter[];
     cards?: SubjectCard[];
     mastery?: Record<number, ChapterMastery>;
     levels?: [string, string][];
+    /** The official textbook's web address, or "". */
+    book?: string;
 }) {
     const name = say(subject.name_en, subject.name_bn);
     const [reading, setReading] = useState<number | null>(null);
@@ -204,6 +207,7 @@ export default function Show({
                             const empty = (c.questions_count ?? 0) === 0;
                             const own = cards.filter((k) => k.chapter_id === c.id);
                             const readable = own.length > 0 || !!c.sheet_updated_at;
+                            const inBook = c.has_reading || (!readable && !!book);
                             const level = levelOf(c);
                             const score = Math.round(mastery[c.id]?.score ?? 0);
 
@@ -260,16 +264,23 @@ export default function Show({
                                     )}
                                     {!several && (
                                         <div className="mt-3 grid grid-cols-3 gap-2">
-                                            <button
-                                                type="button"
-                                                className={action}
-                                                disabled={!readable}
-                                                aria-expanded={reading === c.id}
-                                                onClick={() => setReading(reading === c.id ? null : c.id)}
-                                            >
-                                                <Icon name="book" className="size-5" />
-                                                <span>{t('Read')}</span>
-                                            </button>
+                                            {inBook ? (
+                                                <Link href={`/read/${c.id}`} className={action}>
+                                                    <Icon name="book" className="size-5" />
+                                                    <span>{t('Read')}</span>
+                                                </Link>
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    className={action}
+                                                    disabled={!readable}
+                                                    aria-expanded={reading === c.id}
+                                                    onClick={() => setReading(reading === c.id ? null : c.id)}
+                                                >
+                                                    <Icon name="book" className="size-5" />
+                                                    <span>{t('Read')}</span>
+                                                </button>
+                                            )}
                                             <button
                                                 type="button"
                                                 className={action}
@@ -290,7 +301,7 @@ export default function Show({
                                             </button>
                                         </div>
                                     )}
-                                    {!several && !readable && !empty && (
+                                    {!several && !readable && !inBook && !empty && (
                                         <p className="mt-2 text-[13px] text-mute">
                                             {t('Notes for this chapter are coming soon.')}
                                         </p>
