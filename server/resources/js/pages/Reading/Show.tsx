@@ -18,7 +18,8 @@ interface Neighbour {
 
 const banglaDigits = (n: number) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
 const sizes = [16, 18, 20, 23];
-const placeKey = (chapter: number, version: string) => `prostuti.read.${chapter}.${version}`;
+// The page count is part of the key, so a place kept for an older text is forgotten when the text changes.
+const placeKey = (chapter: number, version: string, pages: number) => `prostuti.read.${chapter}.${version}.${pages}`;
 const SIZE_KEY = 'prostuti.read.size';
 
 function remembered(key: string, fallback: number): number {
@@ -169,8 +170,9 @@ function Reader({
     text: { version: 'bn' | 'en'; body: string };
 }) {
     const pages = useMemo(() => bookPages(text.body), [text.body]);
-    const key = placeKey(chapter.id, text.version);
-    const [at, setAt] = useState(() => Math.min(remembered(key, 0), Math.max(0, pages.length - 1)));
+    const key = placeKey(chapter.id, text.version, pages.length);
+    const [at, setAt] = useState(0);
+    const [kept, setKept] = useState(() => Math.min(remembered(key, 0), Math.max(0, pages.length - 1)));
     const [size, setSize] = useState(() => Math.min(remembered(SIZE_KEY, 1), sizes.length - 1));
     const [contents, setContents] = useState(false);
     const spread = useSpread();
@@ -186,6 +188,7 @@ function Reader({
             const page = Math.max(0, Math.min(pages.length - 1, to));
             setAt(page);
             remember(key, page);
+            setKept(0);
             setContents(false);
             top.current?.scrollIntoView({ block: 'start' });
         },
@@ -230,6 +233,11 @@ function Reader({
 
     return (
         <div ref={top} className="mt-4 scroll-mt-16" lang={text.version}>
+            {kept >= step && (
+                <button type="button" className="btn-soft mb-3 w-full py-3 sm:w-auto" onClick={() => go(kept)}>
+                    {t('Continue from page {0}', digits(kept + 1))}
+                </button>
+            )}
             <div className="relative flex items-center justify-between gap-2 text-sm">
                 <button
                     type="button"

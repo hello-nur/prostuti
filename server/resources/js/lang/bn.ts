@@ -1414,6 +1414,7 @@ export const bn = {
     'Previous chapter': 'আগের অধ্যায়',
     'Next chapter': 'পরের অধ্যায়',
     'Previous page': 'আগের পাতা',
+    'Continue from page {0}': '{0} পাতা থেকে পড়া চালিয়ে যাও',
     'Next page': 'পরের পাতা',
     Contents: 'সূচিপত্র',
     'Text size': 'লেখার আকার',
