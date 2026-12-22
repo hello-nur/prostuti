@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
 
 interface Message {
@@ -130,7 +131,14 @@ export default function Inbox({
             <h1 className="text-2xl font-bold">Inbox · ইনবক্স</h1>
 
             {messages.length === 0 ? (
-                <p className="card mt-4 p-6 text-center text-mute">No messages yet. · এখনো কোনো বার্তা নেই।</p>
+                <EmptyState
+                    icon="mail"
+                    text="No messages yet. Reminders, challenges and results arrive here."
+                    bn="এখনো কোনো বার্তা নেই। রিমাইন্ডার, চ্যালেঞ্জ ও ফলাফল এখানে আসবে।"
+                    href="/dashboard"
+                    action="Go to Home · হোমে যাও"
+                    className="mt-4"
+                />
             ) : (
                 <ul className="card mt-4 divide-y divide-line">
                     {messages.map((m) => (

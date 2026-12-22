@@ -50,6 +50,7 @@ func TestStudentsJoinALeagueOfTheirGroupWhenTheyEarnXP(t *testing.T) {
 	ctx := client.Context()
 	cfg, _ := settings.Get(ctx)
 	cfg.Leagues.Size = 3
+	cfg.Portal.LeagueMin = 3
 	if err := settings.Save(ctx, cfg, nil); err != nil {
 		t.Fatal(err)
 	}

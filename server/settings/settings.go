@@ -113,6 +113,9 @@ type Settings struct {
 	// IELTSForAll shows IELTS practice in the menu of every student from SSC up, not only those who picked IELTS.
 	IELTSForAll bool `json:"ielts_for_all"`
 
+	// Portal sets what a student's menu and Home show: the new student's checklist and which pages hide while empty.
+	Portal Portal `json:"portal"`
+
 	// Parents sets the weekly summary parents get about a linked child.
 	Parents Parents `json:"parents"`
 
@@ -130,6 +133,39 @@ type Settings struct {
 	// A limit of 0 sends every change to an admin.
 	StudyChangeFreeLimit  int `json:"study_change_free_limit"`
 	StudyChangeWindowDays int `json:"study_change_window_days"`
+}
+
+// How a student menu page is shown: hidden while it has nothing for the student, always shown, or always hidden.
+const (
+	PageAuto = "auto"
+	PageShow = "show"
+	PageHide = "hide"
+)
+
+// Portal sets the student portal's Home checklist and menu.
+type Portal struct {
+	// GettingStarted shows new students a short checklist on Home until they finish or close it.
+	GettingStarted bool `json:"getting_started"`
+	// The checklist's steps, in order.
+	StepGroup     Wording `json:"step_group"`
+	StepPlacement Wording `json:"step_placement"`
+	StepDose      Wording `json:"step_dose"`
+	StepSchool    Wording `json:"step_school"`
+	// Pages is how each menu page is shown, by its address; a page not listed is PageAuto.
+	Pages map[string]string `json:"pages"`
+	// LeagueMin is how many students a weekly league needs before it is shown; smaller ones show the national board.
+	LeagueMin int `json:"league_min"`
+}
+
+func DefaultPortal() Portal {
+	return Portal{
+		GettingStarted: true,
+		StepGroup:      Wording{En: "Choose your class or exam", Bn: "শ্রেণি বা পরীক্ষা বেছে নাও"},
+		StepPlacement:  Wording{En: "Take the short level test", Bn: "ছোট একটি টেস্ট দিয়ে নিজের অবস্থান জানো"},
+		StepDose:       Wording{En: "Finish your first Daily Dose", Bn: "প্রথম ডেইলি ডোজ শেষ করো"},
+		StepSchool:     Wording{En: "Add your school or college", Bn: "তোমার স্কুল বা কলেজ যোগ করো"},
+		LeagueMin:      5,
+	}
 }
 
 // Parents sets what parents get about a linked child.
@@ -439,6 +475,7 @@ func Defaults() Settings {
 		StudyChangeFreeLimit:  5,
 		StudyChangeWindowDays: 365,
 		Adaptive:              DefaultAdaptive(),
+		Portal:                DefaultPortal(),
 		Parents:               DefaultParents(),
 		Board:                 DefaultBoard(),
 		IELTSForAll:           true,

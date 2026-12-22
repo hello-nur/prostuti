@@ -22,6 +22,7 @@ import (
 	"app/listeners"
 	"app/models"
 	"app/permissions"
+	"app/portal"
 	"app/resources"
 	"app/routes"
 	"app/services"
@@ -125,6 +126,13 @@ func share(r *web.Request) (inertia.Props, error) {
 		access, err := user.Access(r)
 		if err != nil {
 			return nil, err
+		}
+		if user.HasProfile() && !strings.HasPrefix(r.URL.Path, "/admin") {
+			hidden, err := portal.Hidden(r, user.TrackSlug())
+			if err != nil {
+				return nil, err
+			}
+			props["hiddenPages"] = hidden
 		}
 		experiments, err := actions.ExperimentsFor(r, user.ID)
 		if err != nil {

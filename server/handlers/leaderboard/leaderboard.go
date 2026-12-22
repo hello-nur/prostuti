@@ -10,6 +10,7 @@ import (
 	"app/actions"
 	"app/handlers/profile"
 	"app/models"
+	"app/settings"
 )
 
 type Filters struct {
@@ -36,6 +37,14 @@ func Show(r *web.Request) *web.Response {
 	league, err := actions.LeagueStanding(r, user)
 	if err != nil {
 		return web.Fail(err)
+	}
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if league != nil && league.Members < cfg.Portal.LeagueMin {
+		// A table of one or two students is no race, so a small league waits behind the national board.
+		league = nil
 	}
 	if filters.View != "national" && league != nil {
 		filters.View = "league"

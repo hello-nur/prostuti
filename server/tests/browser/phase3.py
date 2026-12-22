@@ -136,7 +136,7 @@ with sync_playwright() as p:
     rafi = student(browser, "Rafi", "rafi.p3@example.com")
     rafi.goto(BASE + "/subjects/ssc_phy")
     rafi.wait_for_load_state("networkidle")
-    rafi.get_by_role("button", name=re.compile("Revise 1 concept card")).click()
+    rafi.locator("button:not([disabled])", has_text="Read").first.click()
     expect(rafi.get_by_role("button", name=re.compile("Watch the video explainer"))).to_be_visible()
     shot(rafi, "3.6-concept-card-video")
     rafi.goto(BASE + "/ask")

@@ -75,6 +75,7 @@ export default function Class({
     const isOpen = (l: Level) => l.tracks?.some((t) => openTracks.includes(t.slug)) ?? false;
     const [tab, setTab] = useState(() => (levelOf(picked) ?? levels.find(isOpen) ?? levels[0])?.slug);
     const shown = levels.find((l) => l.slug === tab);
+    const soon = levels.filter((l) => !isOpen(l) && l.slug !== levelOf(picked)?.slug);
     // A new curriculum version (such as ssc-science-2028) goes by the name of its group.
     const trackOf = (slug: string) =>
         levels.flatMap((l) => l.tracks ?? []).find((t) => t.slug === slug || t.slug === slug.replace(/-\d{4}$/, ''));
@@ -208,51 +209,54 @@ export default function Class({
                                     Your group decides your subjects and mock tests.
                                 </p>
                                 <div
-                                    className="-mx-5 mt-4 flex gap-1 overflow-x-auto px-5 sm:-mx-6 sm:px-6"
+                                    className="mt-4 grid grid-cols-2 gap-2 pb-5 sm:grid-cols-3 sm:pb-6"
                                     role="tablist"
+                                    aria-label="Level"
                                 >
-                                    {levels.map((l) => {
-                                        const on = l.slug === tab;
-                                        const holds = chosenLevel?.slug === l.slug;
-                                        return (
-                                            <button
-                                                key={l.slug}
-                                                type="button"
-                                                role="tab"
-                                                aria-selected={on}
-                                                onClick={() => setTab(l.slug)}
-                                                disabled={pending}
-                                                className={`relative flex shrink-0 items-center gap-2 rounded-t-xl px-3.5 pt-2 pb-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-pri/40 ${
-                                                    on ? 'text-pri' : 'text-mute hover:text-ink'
-                                                }`}
-                                            >
-                                                {holds && (
-                                                    <>
-                                                        <span
-                                                            className="size-2 rounded-full bg-pri"
-                                                            aria-hidden="true"
-                                                        />
-                                                        <span className="sr-only">Your group:</span>
-                                                    </>
-                                                )}
-                                                <span className="leading-tight">
-                                                    {shortName(l.name_en)}
-                                                    {!isOpen(l) && (
-                                                        <span className="ml-1.5 text-xs font-normal text-warn">
-                                                            soon
-                                                        </span>
-                                                    )}
-                                                </span>
-                                                {on && (
-                                                    <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-pri" />
-                                                )}
-                                            </button>
-                                        );
-                                    })}
+                                    {levels
+                                        .filter((l) => isOpen(l) || l.slug === chosenLevel?.slug)
+                                        .map((l) => {
+                                            const on = l.slug === tab;
+                                            const holds = chosenLevel?.slug === l.slug;
+                                            return (
+                                                <button
+                                                    key={l.slug}
+                                                    type="button"
+                                                    role="tab"
+                                                    aria-selected={on}
+                                                    onClick={() => setTab(l.slug)}
+                                                    disabled={pending}
+                                                    className={`flex min-h-14 flex-col justify-center rounded-xl border px-3 py-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-pri/40 ${
+                                                        on
+                                                            ? 'border-pri bg-pri-soft text-pri'
+                                                            : 'border-line hover:border-pri/60'
+                                                    }`}
+                                                >
+                                                    <span className="flex items-center gap-1.5 font-semibold leading-tight">
+                                                        {shortName(l.name_en)}
+                                                        {holds && (
+                                                            <>
+                                                                <span
+                                                                    className="size-2 rounded-full bg-pri"
+                                                                    aria-hidden="true"
+                                                                />
+                                                                <span className="sr-only">(your group)</span>
+                                                            </>
+                                                        )}
+                                                    </span>
+                                                    <span className="text-sm leading-tight text-mute">{l.name_bn}</span>
+                                                </button>
+                                            );
+                                        })}
                                 </div>
+                                {soon.length > 0 && (
+                                    <p className="pb-5 text-sm text-mute">
+                                        Coming soon · শিগগিরই আসছে: {soon.map((l) => shortName(l.name_en)).join(', ')}
+                                    </p>
+                                )}
                             </div>
 
-                            <div className="p-5 sm:p-6" role="tabpanel">
+                            <div className="border-t border-line p-5 sm:p-6" role="tabpanel">
                                 {shown && (
                                     <p className="mb-3 text-sm text-mute">
                                         {shown.name_en} · {shown.name_bn}
@@ -284,7 +288,7 @@ export default function Class({
                                 {form.errors.track && <p className="mt-3 text-sm text-bad">{form.errors.track}</p>}
                             </div>
 
-                            <div className="grid gap-x-4 gap-y-5 border-t border-line p-5 sm:grid-cols-2 sm:p-6">
+                            <div className="grid gap-x-4 gap-y-5 border-t border-line p-5 empty:hidden sm:grid-cols-2 sm:p-6">
                                 {showClassField && (
                                     <Field id="class_no" label="Class" optional error={form.errors.class_no}>
                                         <select

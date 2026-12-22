@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import StudyCardView from '@/components/StudyCardView';
+import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
 import type { StudyCard } from '@/types';
 
@@ -24,9 +25,13 @@ export default function Index({ bookmarks }: { bookmarks: Saved[] }) {
             </div>
 
             {bookmarks.length === 0 ? (
-                <p className="card mt-6 p-6 text-center text-mute">
-                    Tap ☆ Save on any question in a test, the board questions or the creative questions to keep it here.
-                </p>
+                <EmptyState
+                    icon="bookmark"
+                    text="Nothing saved yet. Tap ☆ Save on any question to keep it here."
+                    bn="এখনো কিছু সংরক্ষণ করোনি। যেকোনো প্রশ্নে ☆ Save চাপলে এখানে থাকবে।"
+                    href="/dashboard#subjects"
+                    action="Practise a chapter · অনুশীলন করো"
+                />
             ) : (
                 <div className="mt-6 space-y-4">
                     {bookmarks.map((b, i) => (

@@ -23,6 +23,10 @@
     --color-ok-soft: light-dark(#e2f5ea, #123322);
     --color-warn: light-dark(#b26a00, #f2b14c);
     --color-warn-soft: light-dark(#fff2db, #35290f);
+    --color-sky: light-dark(#1f5fc4, #86b4ff);
+    --color-sky-soft: light-dark(#e6eeff, #17273f);
+    --color-grape: light-dark(#6a3fc0, #c0a2f7);
+    --color-grape-soft: light-dark(#f1eaff, #2a1f42);
 
     /* The front page and sign-in pages: a board-exam green band, OMR answer-sheet paper and its vermilion ink. */
     --color-band: light-dark(#0b5d45, #0c3328);

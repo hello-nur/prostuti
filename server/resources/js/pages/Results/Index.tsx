@@ -1,6 +1,7 @@
 import { Form, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import Icon from '@/components/Icon';
+import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
 import { resultKindText, type ResultSource, type SavedResult } from '@/types';
 
@@ -45,9 +46,12 @@ export default function Index({
                     <section>
                         <h2 className="mb-3 text-lg font-semibold">Published results</h2>
                         {sources.length === 0 ? (
-                            <p className="card p-5 text-sm text-mute">
-                                No results published yet. You will get a notice when one is out.
-                            </p>
+                            <EmptyState
+                                icon="award"
+                                text="No results published yet. You will get a notice when one is out."
+                                bn="এখনো কোনো ফলাফল প্রকাশ হয়নি। প্রকাশ হলে নোটিশ পাবে।"
+                                className=""
+                            />
                         ) : (
                             <ul className="space-y-3">
                                 {sources.map((s) => (

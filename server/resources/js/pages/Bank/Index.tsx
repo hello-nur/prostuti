@@ -1,6 +1,7 @@
 import { FilterSelect } from '@/components/FilterBar';
 import Pager from '@/components/Pager';
 import StudyCardView from '@/components/StudyCardView';
+import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
 import type { Paginated, StudyCard, Subject } from '@/types';
 
@@ -64,9 +65,13 @@ export default function Index({
             </div>
 
             {questions.data.length === 0 ? (
-                <p className="card mt-6 p-6 text-center text-mute">
-                    No past questions match yet. Teachers are adding more every week.
-                </p>
+                <EmptyState
+                    icon="list"
+                    text="No past questions here yet. Try another subject, board or year."
+                    bn="এখানে এখনো বোর্ড প্রশ্ন নেই। অন্য বিষয়, বোর্ড বা সাল দেখো।"
+                    href="/dashboard#subjects"
+                    action="Practise a chapter · অনুশীলন করো"
+                />
             ) : (
                 <div className="mt-6 space-y-4">
                     {questions.data.map((q, i) => (

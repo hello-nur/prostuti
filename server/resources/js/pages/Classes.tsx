@@ -1,4 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
+import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
 
 interface AssignmentState {
@@ -82,7 +83,18 @@ export default function Classes({
                         )}
                     </li>
                 ))}
-                {assignments.length === 0 && <li className="p-5 text-mute">No assignments yet.</li>}
+                {assignments.length === 0 && (
+                    <li>
+                        <EmptyState
+                            icon="list"
+                            text="No homework right now. Join a class with the code your teacher gives you."
+                            bn="এখন কোনো কাজ নেই। শিক্ষকের দেওয়া কোড দিয়ে ক্লাসে যোগ দাও।"
+                            href="/dashboard#subjects"
+                            action="Practise a chapter · অনুশীলন করো"
+                            className="border-0"
+                        />
+                    </li>
+                )}
             </ul>
         </AppLayout>
     );

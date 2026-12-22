@@ -89,7 +89,8 @@ func TestFinishingTheDailyDosePaysXPAndGrowsTheStreak(t *testing.T) {
 	fillSubject(t, client, "ssc_phy", 20)
 	student := client.Create(factories.Student)
 
-	client.ActingAs(&student).Get("/today").AssertOK().AssertInertia("Today").AssertProp("streak.current", 0)
+	client.ActingAs(&student).Get("/today").AssertRedirect("/dashboard")
+	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("streak.current", 0).AssertProp("week.6.done", false)
 	client.ActingAs(&student).Post("/today", url.Values{})
 	attempt := latestAttempt(t, client, student.ID)
 	if attempt.Mode != models.Daily || attempt.Total != 10 {
@@ -114,7 +115,8 @@ func TestFinishingTheDailyDosePaysXPAndGrowsTheStreak(t *testing.T) {
 	if got := xpTotal(t, client, student.ID, models.XPDaily); got != 20 {
 		t.Fatalf("want the day's points once, got %d", got)
 	}
-	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("streak.current", 1)
+	client.ActingAs(&student).Get("/dashboard").AssertOK().
+		AssertProp("streak.current", 1).AssertProp("dose.finished", true).AssertProp("dose.answered", 10.0).AssertProp("week.6.done", true)
 }
 
 func TestStreakFreezesAndBangladeshDays(t *testing.T) {
@@ -256,11 +258,26 @@ func TestTheDashboardShowsAStartedDailyDoseAndCountsOnlyAnsweredTests(t *testing
 	fillSubject(t, client, "ssc_phy", 20)
 	student := client.Create(factories.Student)
 
-	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("dose_started", false).AssertProp("stats.tests", 0.0)
+	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("dose.started", false).AssertProp("unfinished", nil).AssertProp("stats.tests", 0.0)
 
 	client.ActingAs(&student).Post("/today", url.Values{})
-	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("dose_started", true).AssertProp("stats.tests", 0.0)
+	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("dose.started", true).AssertProp("unfinished", nil).AssertProp("stats.tests", 0.0)
 
 	answerAll(t, client, &student, latestAttempt(t, client, student.ID), true)
 	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("stats.tests", 1.0)
+}
+
+func TestHomeOffersTheUnfinishedTestToContinue(t *testing.T) {
+	client := tests.New(t)
+	client.TravelTo(time.Date(2026, 12, 20, 6, 0, 0, 0, time.UTC))
+	fillSubject(t, client, "ssc_phy", 20)
+	student := client.Create(factories.Student)
+
+	client.ActingAs(&student).Post("/placement", nil)
+	test := latestAttempt(t, client, student.ID)
+	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("unfinished.id", float64(test.ID))
+
+	// Once its time is up there is nothing to continue.
+	client.TravelTo(time.Date(2026, 12, 20, 12, 0, 0, 0, time.UTC))
+	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("unfinished", nil)
 }

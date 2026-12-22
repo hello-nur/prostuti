@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
 
 interface Topic {
@@ -34,9 +35,13 @@ export default function CurrentAffairs({ topics, setSize }: { topics: Topic[]; s
                 Each month’s news for BCS, bank and other job exams, with a practice set of up to {setSize} questions.
             </p>
             {topics.length === 0 ? (
-                <p className="card mt-6 p-6 text-center text-mute">
-                    No months yet for your group. Current affairs are for the job-exam groups. · এখনো কিছু নেই।
-                </p>
+                <EmptyState
+                    icon="megaphone"
+                    text="No months yet for your group. Current affairs are for job exams."
+                    bn="তোমার বিভাগের জন্য এখনো কিছু নেই। এটি চাকরির পরীক্ষার জন্য।"
+                    href="/dashboard#subjects"
+                    action="Practise a chapter · অনুশীলন করো"
+                />
             ) : (
                 <ul className="card mt-6 divide-y divide-line">
                     {topics.map((t) => (

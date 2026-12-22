@@ -152,7 +152,8 @@ with sync_playwright() as p:
     step("A blocked word in a name is refused")
 
     rafi.goto(BASE + "/subjects/ssc_phy")
-    expect(rafi.get_by_role("link", name=re.compile("Sheet"))).to_be_visible()
+    rafi.locator("button:not([disabled])", has_text="Read").first.click()
+    expect(rafi.get_by_role("link", name=re.compile("summary sheet"))).to_be_visible()
     expect(rafi.get_by_text("Green Bank")).to_have_count(0)
     shot(rafi, "p2-12-subject-sheet")
     rafi.goto(BASE + "/friends")

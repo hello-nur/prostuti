@@ -77,6 +77,8 @@ export interface SharedProps {
     studyAI: boolean;
     /** Whether every student from SSC up sees IELTS in the menu. */
     ieltsForAll: boolean;
+    /** Menu pages with nothing for this student's group, or hidden by an admin. */
+    hiddenPages?: string[];
     [key: string]: unknown;
 }
 

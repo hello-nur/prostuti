@@ -1,7 +1,9 @@
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/AppLayout';
 import ConceptCard from '@/components/ConceptCard';
+import EmptyState from '@/components/EmptyState';
+import Icon from '@/components/Icon';
 import SubjectArt from '@/components/SubjectArt';
 import type { Chapter, ChapterMastery, Subject, SubjectCard } from '@/types';
 
@@ -30,6 +32,9 @@ const levelStyle = [
     'border-ok bg-ok text-white',
 ];
 
+const action =
+    'flex flex-col items-center gap-1 rounded-xl bg-pri-soft px-2 py-2.5 text-center text-sm leading-tight font-semibold text-pri outline-none transition hover:bg-pri hover:text-pri-ink focus-visible:ring-2 focus-visible:ring-pri/40 disabled:pointer-events-none disabled:bg-line/60 disabled:text-mute sm:flex-row sm:justify-center sm:gap-2 sm:text-left';
+
 export default function Show({
     subject,
     chapters,
@@ -43,7 +48,8 @@ export default function Show({
     mastery?: Record<number, ChapterMastery>;
     levels?: [string, string][];
 }) {
-    const [revising, setRevising] = useState<number | null>(null);
+    const [reading, setReading] = useState<number | null>(null);
+    const [several, setSeveral] = useState(false);
     const [picked, setPicked] = useState<number[]>([]);
     const [count, setCount] = useState(10);
     const [busy, setBusy] = useState(false);
@@ -64,27 +70,77 @@ export default function Show({
             setOffline('failed');
         }
     }
+    const errors = usePage<{ errors: Record<string, string> }>().props.errors;
     const available = chapters.filter((c) => (c.questions_count ?? 0) > 0);
+    const levelOf = (c: Chapter) => mastery[c.id]?.level ?? 0;
+    const strong = chapters.filter((c) => levelOf(c) >= 3).length;
+    // The first chapter that is not strong yet is where to go on.
+    const next = available.find((c) => levelOf(c) < 3);
 
-    function practise(chapterIds: number[]) {
+    const start = (data: Record<string, string | number | number[]>) =>
         router.post(
             '/tests',
-            { mode: 'practice', subject_ids: [subject.id], chapter_ids: chapterIds, count },
-            { onStart: () => setBusy(true), onFinish: () => setBusy(false) },
+            { subject_ids: [subject.id], ...data },
+            { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) },
         );
-    }
+    const practise = (chapterIds: number[]) => start({ mode: 'practice', chapter_ids: chapterIds, count });
+    // A chapter test is timed, one minute a question, and shows the answers at the end.
+    const test = (c: Chapter) => {
+        const n = Math.max(5, Math.min(count, c.questions_count ?? 0));
+        start({ mode: 'mock', chapter_ids: [c.id], count: n, minutes: n });
+    };
 
     return (
         <AppLayout title={subject.name_en}>
-            <div className="flex flex-wrap items-end justify-between gap-4">
-                <div className="flex items-center gap-3">
-                    <SubjectArt slug={subject.slug} icon={subject.icon} className="h-18 w-24" />
-                    <div>
+            <section className="card p-5">
+                <div className="flex items-center gap-4">
+                    <SubjectArt slug={subject.slug} icon={subject.icon} className="h-18 w-24 shrink-0" />
+                    <div className="min-w-0 flex-1">
                         <h1 className="text-2xl font-bold">{subject.name_en}</h1>
                         <p className="text-mute">{subject.name_bn}</p>
                     </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
+                    <div
+                        className="h-full rounded-full bg-ok"
+                        style={{ width: `${chapters.length ? Math.round((strong / chapters.length) * 100) : 0}%` }}
+                    />
+                </div>
+                <p className="mt-1.5 text-sm text-mute">
+                    {strong} of {chapters.length} chapters strong · {chapters.length}টির মধ্যে {strong}টি অধ্যায়ে ভালো
+                </p>
+                {next && (
+                    <button
+                        type="button"
+                        className="btn-pri mt-4 w-full py-3 text-base sm:w-auto"
+                        disabled={busy}
+                        onClick={() => practise([next.id])}
+                    >
+                        {levelOf(next) === 0 ? 'Start' : 'Go on'}: {next.number}. {next.name}
+                    </button>
+                )}
+                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+                    <label className="text-sm text-mute" htmlFor="count">
+                        Questions at a time · কয়টি প্রশ্ন
+                    </label>
+                    <select
+                        id="count"
+                        className="field w-auto"
+                        value={count}
+                        onChange={(e) => setCount(Number(e.target.value))}
+                    >
+                        {[5, 10, 20, 30].map((n) => (
+                            <option key={n}>{n}</option>
+                        ))}
+                    </select>
+                    <button
+                        type="button"
+                        className="btn-soft"
+                        disabled={busy || available.length === 0}
+                        onClick={() => practise([])}
+                    >
+                        Practise whole subject · পুরো বিষয়
+                    </button>
                     <button
                         type="button"
                         className="btn-soft"
@@ -105,141 +161,171 @@ export default function Show({
                             Practise offline
                         </a>
                     )}
-                    <label className="text-sm text-mute" htmlFor="count">
-                        Questions
-                    </label>
-                    <select
-                        id="count"
-                        className="field w-auto"
-                        value={count}
-                        onChange={(e) => setCount(Number(e.target.value))}
-                    >
-                        {[5, 10, 20, 30].map((n) => (
-                            <option key={n}>{n}</option>
-                        ))}
-                    </select>
-                    <button
-                        className="btn-pri"
-                        disabled={busy || available.length === 0}
-                        onClick={() => practise(picked)}
-                    >
-                        {picked.length
-                            ? `Practise ${picked.length} chapter${picked.length > 1 ? 's' : ''}`
-                            : 'Practise whole subject'}
-                    </button>
                 </div>
-            </div>
-
-            <section className="mt-6" aria-labelledby="map">
-                <h2 id="map" className="font-semibold">
-                    Your chapter map · অধ্যায়ের মানচিত্র
-                </h2>
-                <ol className="mt-3 grid grid-cols-6 gap-2 sm:grid-cols-10">
-                    {chapters.map((c) => {
-                        const level = mastery[c.id]?.level ?? 0;
-                        return (
-                            <li key={c.id}>
-                                <button
-                                    type="button"
-                                    title={`${c.number}. ${c.name}: ${levels[level]?.[0] ?? ''}`}
-                                    aria-label={`Chapter ${c.number}, ${levels[level]?.[0] ?? ''}`}
-                                    disabled={(c.questions_count ?? 0) === 0 || busy}
-                                    onClick={() => practise([c.id])}
-                                    className={`grid aspect-square w-full place-items-center rounded-lg border text-sm font-semibold ${levelStyle[level]}`}
-                                >
-                                    {level === 4 ? '★' : c.number}
-                                </button>
-                            </li>
-                        );
-                    })}
-                </ol>
-                <ul className="mt-2 flex flex-wrap gap-3 text-xs text-mute">
-                    {levels.map((l, i) => (
-                        <li key={l[0]} className="flex items-center gap-1">
-                            <span className={`inline-block size-3 rounded border ${levelStyle[i]}`} />
-                            {l[0]} · {l[1]}
-                        </li>
-                    ))}
-                </ul>
+                {errors.subject_ids && <p className="mt-3 text-sm text-bad">{errors.subject_ids}</p>}
             </section>
 
-            <p className="mt-6 mb-2 text-sm text-mute">
-                Tick chapters to practise them together, or tap a chapter to start right away.
-            </p>
-            <ul className="card divide-y divide-line">
-                {chapters.map((c) => {
-                    const empty = (c.questions_count ?? 0) === 0;
-                    const chapterCards = cards.filter((k) => k.chapter_id === c.id);
-                    return (
-                        <li key={c.id} className="p-3">
-                            <div className="flex items-center gap-3">
-                                <input
-                                    type="checkbox"
-                                    aria-label={`Select ${c.name}`}
-                                    disabled={empty}
-                                    checked={picked.includes(c.id)}
-                                    onChange={(e) =>
-                                        setPicked(
-                                            e.target.checked ? [...picked, c.id] : picked.filter((x) => x !== c.id),
-                                        )
-                                    }
-                                    className="size-4 accent-[var(--color-pri)]"
-                                />
-                                <span className="w-7 shrink-0 text-sm text-mute">{c.number}</span>
-                                <span className="min-w-0 flex-1 text-sm">
-                                    {c.name}
-                                    {mastery[c.id] && (
+            {chapters.length === 0 ? (
+                <EmptyState
+                    text="The chapters of this subject are being added."
+                    bn="এই বিষয়ের অধ্যায়গুলো যোগ করা হচ্ছে।"
+                    href="/dashboard"
+                    action="Other subjects · অন্য বিষয়"
+                />
+            ) : (
+                <>
+                    <div className="mt-8 mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="text-lg font-semibold">Chapters · অধ্যায়</h2>
+                        {available.length > 1 && (
+                            <button
+                                type="button"
+                                className="btn-soft"
+                                aria-expanded={several}
+                                onClick={() => {
+                                    setSeveral(!several);
+                                    setPicked([]);
+                                }}
+                            >
+                                {several ? 'Cancel · বাতিল' : 'Practise several together · একসাথে কয়েকটি'}
+                            </button>
+                        )}
+                    </div>
+                    <ul className="space-y-3">
+                        {chapters.map((c) => {
+                            const empty = (c.questions_count ?? 0) === 0;
+                            const own = cards.filter((k) => k.chapter_id === c.id);
+                            const readable = own.length > 0 || !!c.sheet_updated_at;
+                            const level = levelOf(c);
+                            const score = Math.round(mastery[c.id]?.score ?? 0);
+
+                            return (
+                                <li key={c.id} className="card p-4">
+                                    <div className="flex items-center gap-3">
+                                        {several && (
+                                            <input
+                                                type="checkbox"
+                                                aria-label={`Select ${c.name}`}
+                                                disabled={empty}
+                                                checked={picked.includes(c.id)}
+                                                onChange={(e) =>
+                                                    setPicked(
+                                                        e.target.checked
+                                                            ? [...picked, c.id]
+                                                            : picked.filter((x) => x !== c.id),
+                                                    )
+                                                }
+                                                className="size-5 shrink-0 accent-[var(--color-pri)]"
+                                            />
+                                        )}
                                         <span
-                                            className={`ml-2 rounded-full border px-2 py-0.5 text-xs ${levelStyle[mastery[c.id].level]}`}
+                                            className={`grid size-11 shrink-0 place-items-center rounded-xl border font-bold ${levelStyle[level]}`}
                                         >
-                                            {levels[mastery[c.id].level]?.[0]} · {Math.round(mastery[c.id].score)}%
+                                            {level === 4 ? '★' : c.number}
                                         </span>
+                                        <div className="min-w-0 flex-1">
+                                            <h3 className="font-semibold leading-snug">{c.name}</h3>
+                                            <p className="text-sm text-mute">
+                                                {empty
+                                                    ? 'Questions coming soon · প্রশ্ন আসছে'
+                                                    : `${levels[level]?.[0] ?? 'Not started'} · ${levels[level]?.[1] ?? ''} · ${c.questions_count} questions`}
+                                            </p>
+                                        </div>
+                                        {level > 0 && (
+                                            <span className="shrink-0 text-sm font-semibold text-mute">{score}%</span>
+                                        )}
+                                    </div>
+                                    {level > 0 && (
+                                        <div
+                                            className="mt-3 h-1.5 overflow-hidden rounded-full bg-line"
+                                            aria-hidden="true"
+                                        >
+                                            <div
+                                                className={`h-full rounded-full ${level >= 3 ? 'bg-ok' : 'bg-warn'}`}
+                                                style={{ width: `${score}%` }}
+                                            />
+                                        </div>
                                     )}
-                                </span>
-                                <span className="shrink-0 text-xs text-mute">{c.questions_count ?? 0} Q</span>
-                                {c.sheet_updated_at && (
-                                    <a
-                                        href={`/sheets/${c.id}`}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="shrink-0 text-xs text-pri hover:underline"
-                                        title="Formula and summary sheet (PDF) · সূত্র শিট"
-                                    >
-                                        📄 Sheet
-                                    </a>
-                                )}
-                                <button
-                                    className="btn-soft shrink-0 px-3 py-1.5"
-                                    disabled={empty || busy}
-                                    onClick={() => practise([c.id])}
-                                >
-                                    Practise
-                                </button>
-                            </div>
-                            {chapterCards.length > 0 && (
-                                <div className="mt-2 ml-14">
-                                    <button
-                                        type="button"
-                                        className="text-xs font-medium text-pri hover:underline"
-                                        aria-expanded={revising === c.id}
-                                        onClick={() => setRevising(revising === c.id ? null : c.id)}
-                                    >
-                                        📖 Revise {chapterCards.length} concept card{chapterCards.length > 1 ? 's' : ''}{' '}
-                                        · রিভাইস
-                                    </button>
-                                    {revising === c.id && (
-                                        <div className="mt-2 space-y-3">
-                                            {chapterCards.map((k) => (
+                                    {!several && (
+                                        <div className="mt-3 grid grid-cols-3 gap-2">
+                                            <button
+                                                type="button"
+                                                className={action}
+                                                disabled={!readable}
+                                                aria-expanded={reading === c.id}
+                                                onClick={() => setReading(reading === c.id ? null : c.id)}
+                                            >
+                                                <Icon name="book" className="size-5" />
+                                                <span>
+                                                    Read<span className="block text-[13px] font-normal">পড়ো</span>
+                                                </span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className={action}
+                                                disabled={empty || busy}
+                                                onClick={() => practise([c.id])}
+                                            >
+                                                <Icon name="pen" className="size-5" />
+                                                <span>
+                                                    Practise
+                                                    <span className="block text-[13px] font-normal">অনুশীলন</span>
+                                                </span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className={action}
+                                                disabled={empty || busy}
+                                                onClick={() => test(c)}
+                                            >
+                                                <Icon name="timer" className="size-5" />
+                                                <span>
+                                                    Test<span className="block text-[13px] font-normal">পরীক্ষা</span>
+                                                </span>
+                                            </button>
+                                        </div>
+                                    )}
+                                    {!several && !readable && !empty && (
+                                        <p className="mt-2 text-[13px] text-mute">
+                                            Notes for this chapter are coming soon. · নোট শিগগিরই আসছে।
+                                        </p>
+                                    )}
+                                    {!several && reading === c.id && (
+                                        <div className="mt-4 space-y-3 border-t border-line pt-4">
+                                            {c.sheet_updated_at && (
+                                                <a
+                                                    href={`/sheets/${c.id}`}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="btn-soft w-full"
+                                                >
+                                                    📄 Formula and summary sheet (PDF) · সূত্র শিট
+                                                </a>
+                                            )}
+                                            {own.map((k) => (
                                                 <ConceptCard key={k.id} card={k} title={k.topic} />
                                             ))}
                                         </div>
                                     )}
-                                </div>
-                            )}
-                        </li>
-                    );
-                })}
-            </ul>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                    {several && (
+                        <div className="sticky bottom-[calc(var(--tabbar)+0.75rem)] z-20 mt-4 lg:bottom-4">
+                            <button
+                                type="button"
+                                className="btn-pri w-full py-3 text-base shadow-lg"
+                                disabled={busy || picked.length === 0}
+                                onClick={() => practise(picked)}
+                            >
+                                {picked.length === 0
+                                    ? 'Tick the chapters you want · অধ্যায় বেছে নাও'
+                                    : `Practise ${picked.length} chapter${picked.length > 1 ? 's' : ''} · অনুশীলন`}
+                            </button>
+                        </div>
+                    )}
+                </>
+            )}
         </AppLayout>
     );
 }

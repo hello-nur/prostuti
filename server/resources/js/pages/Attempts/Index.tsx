@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { dateText, scoreText } from '@/components/format';
+import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
 import type { Attempt, Paginated } from '@/types';
 
@@ -30,9 +31,13 @@ export default function Index({ attempts }: { attempts: Paginated<Attempt> }) {
                 </Link>
             </div>
             {attempts.data.length === 0 ? (
-                <p className="card mt-6 p-6 text-center text-mute">
-                    No tests yet. Start one from a subject or the mock test page.
-                </p>
+                <EmptyState
+                    icon="timer"
+                    text="You have not taken a test yet. Your scores will be kept here."
+                    bn="এখনো কোনো পরীক্ষা দাওনি। তোমার ফলাফল এখানে থাকবে।"
+                    href="/tests/new"
+                    action="Start a mock test · মডেল টেস্ট দাও"
+                />
             ) : (
                 <ul className="card mt-6 divide-y divide-line">
                     {attempts.data.map((a) => (
