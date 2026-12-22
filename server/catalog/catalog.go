@@ -12,9 +12,13 @@ import (
 	"app/models"
 )
 
-// published counts the questions students can practise: published MCQs.
-func published(q *model.Builder[models.Question]) *model.Builder[models.Question] {
-	return q.WhereEq("status", models.Published).WhereEq("type", models.MCQ)
+// published counts the questions the reader can practise: published MCQs in their version.
+func published(ctx context.Context) func(q *model.Builder[models.Question]) *model.Builder[models.Question] {
+	version := models.StudyVersion(ctx)
+
+	return func(q *model.Builder[models.Question]) *model.Builder[models.Question] {
+		return models.InVersion(q.WhereEq("status", models.Published).WhereEq("type", models.MCQ), version)
+	}
 }
 
 // TrackSubjects returns a track and its subjects in syllabus order, each with its published question count.
@@ -28,7 +32,7 @@ func TrackSubjects(ctx context.Context, slug string) (*models.Track, []models.Su
 		Join("subject_track", "subject_track.subject_id", "=", "subjects.id").
 		WhereEq("subject_track.track_id", track.ID).
 		OrderBy("subject_track.sort").
-		WithCountQuery("questions", published).
+		WithCountQuery("questions", published(ctx)).
 		Get(ctx)
 	if err != nil {
 		return nil, nil, err
@@ -37,14 +41,16 @@ func TrackSubjects(ctx context.Context, slug string) (*models.Track, []models.Su
 	return &track, subjects, nil
 }
 
-// SubjectChapters returns chapters in order with their published question counts.
+// SubjectChapters returns chapters in order, named in the reader's version, with their published question counts.
 func SubjectChapters(ctx context.Context, subjectIDs []int64) ([]models.Chapter, error) {
-	return model.Query[models.Chapter]().
+	chapters, err := model.Query[models.Chapter]().
 		WhereIn("subject_id", subjectIDs).
-		WithCountQuery("questions", published).
+		WithCountQuery("questions", published(ctx)).
 		OrderBy("subject_id").
 		OrderBy("number").
 		Get(ctx)
+
+	return models.ChaptersIn(models.StudyVersion(ctx), chapters), err
 }
 
 type Stats struct {

@@ -1,6 +1,7 @@
 import { place } from '@/lang/places';
 import { useForm } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
+import { useVersion } from '@/components/VersionSwitch';
 import AppLayout from '@/layouts/AppLayout';
 import { say, t } from '@/lib/lang';
 import type { Chapter, MockTemplate, Subject, Topic, Track } from '@/types';
@@ -26,6 +27,7 @@ export default function Create({
 }) {
     const ready = useForm({ template_id: 0 });
     const subjectName = useMemo(() => new Map(subjects.map((s) => [s.id, say(s.name_en, s.name_bn)])), [subjects]);
+    const version = useVersion();
     const form = useForm({
         mode: 'mock',
         source: 'system',
@@ -33,7 +35,7 @@ export default function Create({
         chapter_ids: [] as number[],
         topic_ids: [] as number[],
         ai_chapter_ids: [] as number[],
-        ai_language: 'bn',
+        ai_language: version as string,
         difficulty: 0,
         board: '',
         year: '',

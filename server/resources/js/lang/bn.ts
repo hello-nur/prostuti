@@ -1396,4 +1396,11 @@ export const bn = {
     'The paper': 'প্রশ্নপত্র',
     'Hide all answers': 'সব উত্তর লুকাও',
     'Show all answers': 'সব উত্তর দেখাও',
+    'Bangla version': 'বাংলা ভার্সন',
+    'English version': 'ইংরেজি ভার্সন',
+    'Choose your version': 'তোমার ভার্সন বেছে নাও',
+    'Your version': 'তোমার ভার্সন',
+    'Questions, chapters and tests come in this version, like your textbooks.':
+        'প্রশ্ন, অধ্যায় ও পরীক্ষা তোমার পাঠ্যবইয়ের মতো এই ভার্সনে আসবে।',
+    'Questions in': 'প্রশ্নের ভার্সন',
 } as const;

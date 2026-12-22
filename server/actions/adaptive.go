@@ -182,7 +182,7 @@ func pickNear(ctx context.Context, user *models.User, base func() *model.Builder
 		Join("attempts", "attempts.id", "=", "attempt_answers.attempt_id").
 		WhereEq("attempts.user_id", user.ID).
 		Select("attempt_answers.question_id")
-	ids, err := base().WhereNotIn("id", answered).OrderByRaw("abs("+fallbackLogit+" - ?) + random() * 0.3", target).
+	ids, err := models.InVersion(base(), user.Version()).WhereNotIn("id", answered).OrderByRaw("abs("+fallbackLogit+" - ?) + random() * 0.3", target).
 		Limit(count).Pluck[int64](ctx, "id")
 	if err != nil {
 		return nil, fmt.Errorf("pick questions near ability: %w", err)

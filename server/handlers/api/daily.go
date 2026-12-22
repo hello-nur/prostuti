@@ -108,7 +108,7 @@ func standing(r *web.Request, user *models.User) (map[string]any, error) {
 }
 
 func doseQuestions(r *web.Request, ids []int64) ([]apiQuestion, error) {
-	questions, err := actions.PublishedMCQs().WhereIn("id", ids).With("chapter", "subject").
+	questions, err := actions.PublishedMCQs().WhereIn("id", ids).With("chapter", "subject", "translation").
 		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 			return q.OrderBy("position")
 		}).Get(r)
@@ -117,7 +117,7 @@ func doseQuestions(r *web.Request, ids []int64) ([]apiQuestion, error) {
 	}
 	byID := map[int64]models.Question{}
 	for _, q := range questions {
-		byID[q.ID] = q
+		byID[q.ID] = q.In(models.StudyVersion(r))
 	}
 
 	out := make([]apiQuestion, 0, len(ids))

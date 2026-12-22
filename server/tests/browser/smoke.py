@@ -145,6 +145,13 @@ with sync_playwright() as p:
     # Practice one chapter
     page.click("text=Physics")
     expect(page).to_have_url(re.compile(r"/subjects/ssc_phy$"))
+    # Questions and chapters come in the Bangla version until the student picks the English one.
+    expect(page.get_by_role("button", name="Bangla version")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("h3", has_text="গতি").first).to_be_visible()
+    page.get_by_role("button", name="English version").click()
+    expect(page.get_by_role("button", name="English version")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("h3", has_text="Motion")).to_be_visible()
+    step("A subject opens in the Bangla version and changes to the English version")
     shot(page, "05-subject")
     for button in ["Read", "Practise", "Test"]:
         expect(page.locator("li", has_text="Motion").get_by_role("button", name=button)).to_be_visible()

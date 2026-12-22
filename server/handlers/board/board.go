@@ -103,6 +103,7 @@ func subjectsOf(r *web.Request, page *Page) ([]int64, error) {
 	if err != nil {
 		return nil, err
 	}
+	chapters = models.ChaptersIn(models.StudyVersion(r), chapters)
 	for _, s := range subjects {
 		opt := SubjectOption{ID: s.ID, Slug: s.Slug, NameEn: s.NameEn, NameBn: s.NameBn, Chapters: []ChapterOption{}}
 		for _, c := range chapters {

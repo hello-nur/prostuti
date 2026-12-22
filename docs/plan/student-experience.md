@@ -92,6 +92,16 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 **Tests:** the preference saves and is returned by the API (older apps ignore the new field); a browser check of three pages in each language.
 
+### S.6b Bangla version and English version
+
+- [x] Done
+
+**Build:** each student studies in the Bangla or the English version of the curriculum, Bangla by default, chosen on the first screen, the profile or the subject page. It is separate from the menu language. A question keeps one answer key and has its text in both versions; chapters have a name for each. Practice, tests, Daily Dose, the bank, saved questions and mistakes come in the student's version, and new questions without that version wait until staff add it. Subjects such as Bangla, English and the job exams are the same in both.
+
+**Admin:** the question editor has an "other version" part with an AI draft button, the question list finds questions that lack a version, and the syllabus page sets chapter names and the "same in both versions" tick.
+
+**Tests:** the default, switching, the filter, results, marking and the editor.
+
 ### S.7 Merge Home and Daily Dose
 
 - [x] Done. The XP rules open under the Daily Dose on Home until the Help articles (S.9) exist.

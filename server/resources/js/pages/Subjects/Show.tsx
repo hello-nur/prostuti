@@ -6,6 +6,7 @@ import ConceptCard from '@/components/ConceptCard';
 import EmptyState from '@/components/EmptyState';
 import Icon from '@/components/Icon';
 import SubjectArt from '@/components/SubjectArt';
+import VersionSwitch from '@/components/VersionSwitch';
 import type { Chapter, ChapterMastery, Subject, SubjectCard } from '@/types';
 
 // The subjects kept for offline practice; /offline.html reads the same list.
@@ -105,6 +106,12 @@ export default function Show({
                         )}
                     </div>
                 </div>
+                {!subject.one_version && (
+                    <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+                        <span className="text-sm text-mute">{t('Questions in')}</span>
+                        <VersionSwitch />
+                    </div>
+                )}
                 <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
                     <div
                         className="h-full rounded-full bg-ok"

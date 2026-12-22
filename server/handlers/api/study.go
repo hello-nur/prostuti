@@ -249,7 +249,7 @@ func CreativeQuestions(r *web.Request) *web.Response {
 	return bank(r, catalog.CreativeQuestions)
 }
 
-func bank(r *web.Request, pick func([]int64, catalog.BankFilters) *model.Builder[models.Question]) *web.Response {
+func bank(r *web.Request, pick func(string, []int64, catalog.BankFilters) *model.Builder[models.Question]) *web.Response {
 	user := models.CurrentUser(r)
 	if resp := needsProfile(user); resp != nil {
 		return resp
@@ -265,7 +265,7 @@ func bank(r *web.Request, pick func([]int64, catalog.BankFilters) *model.Builder
 	}
 	ids, _ := catalog.PickSubject(subjects, filters.Subject)
 
-	questions, err := catalog.LoadBody(pick(ids, filters)).OrderByDesc("id").Paginate(r, r.Page(20))
+	questions, err := catalog.LoadBody(pick(user.Version(), ids, filters)).OrderByDesc("id").Paginate(r, r.Page(20))
 	if err != nil {
 		return web.Fail(err)
 	}

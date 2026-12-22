@@ -43,6 +43,9 @@ type QuestionInput struct {
 	CreatedBy    *int64
 	ReviewedBy   *int64
 	AIBatchID    *int64
+	// Translation is the question in the other version; nil leaves the saved one alone.
+	Translation  *TranslationInput
+	TranslatedBy *int64
 }
 
 type PartInput struct {
@@ -409,7 +412,7 @@ func saveBody(ctx context.Context, q *models.Question, in QuestionInput) error {
 		q.Sources = append(q.Sources, source)
 	}
 
-	return nil
+	return saveTranslation(ctx, q, in)
 }
 
 // AddToPaper notes that a question already in the bank also appeared on the paper.

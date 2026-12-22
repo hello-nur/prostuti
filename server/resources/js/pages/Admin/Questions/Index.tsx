@@ -18,6 +18,8 @@ interface Filters {
     exam: string;
     difficulty: number;
     curriculum: string;
+    /** The version, bn or en, that questions still lack. */
+    missing: string;
 }
 
 interface Props {
@@ -162,6 +164,16 @@ export default function Index({ questions, filters, subjects, chapters, statuses
                             Curriculum {c}
                         </option>
                     ))}
+                </select>
+                <select
+                    className="field"
+                    value={filters.missing ?? ''}
+                    onChange={(e) => apply({ missing: e.target.value })}
+                    aria-label="Version"
+                >
+                    <option value="">Any version</option>
+                    <option value="bn">No Bangla version yet</option>
+                    <option value="en">No English version yet</option>
                 </select>
                 <select
                     className="field"

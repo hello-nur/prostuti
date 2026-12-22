@@ -43,7 +43,7 @@ func Create(r *web.Request) *web.Response {
 	return inertia.Render("AIPractice/Create", inertia.Props{
 		"track":    track,
 		"subjects": subjects,
-		"chapters": chapters,
+		"chapters": models.ChaptersIn(user.Version(), chapters),
 		"enabled":  actions.StudyAIOn(r),
 		"limit":    cfg.AIPracticePerDay,
 		"used":     used,

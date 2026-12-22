@@ -138,8 +138,8 @@ func Track(r *web.Request) *web.Response {
 			cast(count(q.id) as integer) as questions
 		from subject_track st join subjects s on s.id = st.subject_id
 		left join chapters c on c.subject_id = s.id
-		left join questions q on q.chapter_id = c.id and q.status = ? and q.type = ?
-		where st.track_id = ? group by s.id, st.sort order by st.sort`, models.Published, models.MCQ, track.ID)
+		left join questions q on q.chapter_id = c.id and q.status = ? and q.type = ? and `+models.VersionSQL("q")+`
+		where st.track_id = ? group by s.id, st.sort order by st.sort`, models.Published, models.MCQ, models.StudyVersion(r), track.ID)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -192,11 +192,15 @@ func Subject(r *web.Request) *web.Response {
 	if resp != nil {
 		return resp
 	}
+	version := models.StudyVersion(r)
 	chapters, err := db.Select[chapterRow](r, `select c.*, cast(count(q.id) as integer) as questions from chapters c
-		left join questions q on q.chapter_id = c.id and q.status = ? and q.type = ?
-		where c.subject_id = ? group by c.id order by c.number`, models.Published, models.MCQ, subject.ID)
+		left join questions q on q.chapter_id = c.id and q.status = ? and q.type = ? and `+models.VersionSQL("q")+`
+		where c.subject_id = ? group by c.id order by c.number`, models.Published, models.MCQ, version, subject.ID)
 	if err != nil {
 		return web.Fail(err)
+	}
+	for i := range chapters {
+		chapters[i].Name = chapters[i].BothNames(version)
 	}
 	head.Merge(r, head.Head{
 		Title: fmt.Sprintf("%s MCQ · %s", subject.NameEn, track.NameEn), TitleTemplate: titles,
@@ -252,19 +256,22 @@ func Chapter(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	questions, err := actions.PublishedMCQs().WhereEq("chapter_id", chapter.ID).
+	version := models.StudyVersion(r)
+	chapter.Name = chapter.BothNames(version)
+	questions, err := models.InVersion(actions.PublishedMCQs(), version).WhereEq("chapter_id", chapter.ID).With("translation").
 		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 			return q.OrderBy("position")
 		}).OrderBy("id").Limit(Samples).Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
-	total, err := actions.PublishedMCQs().WhereEq("chapter_id", chapter.ID).Count(r)
+	total, err := models.InVersion(actions.PublishedMCQs(), version).WhereEq("chapter_id", chapter.ID).Count(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 	samples := make([]sample, 0, len(questions))
 	for i, q := range questions {
+		q = q.In(version)
 		s := sample{Number: i + 1, Stem: q.Stem, Explanation: q.Explanation}
 		for i, o := range q.Options {
 			s.Options = append(s.Options, sampleOption{Letter: string(rune('A' + i)), Text: o.Text, Correct: o.IsCorrect})

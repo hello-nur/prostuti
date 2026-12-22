@@ -126,8 +126,12 @@ func load(ctx context.Context) (catalog, error) {
 
 // tryQuestions picks a few short published MCQs with an explanation, so visitors answer real ones before signing up.
 func tryQuestions(ctx context.Context) ([]Sample, error) {
-	questions, err := model.Query[models.Question]().
-		With("options", "subject").
+	version := models.StudyVersion(ctx)
+	questions, err := models.InVersion(model.Query[models.Question](), version).
+		With("subject", "translation").
+		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
+			return q.OrderBy("position")
+		}).
 		WhereEq("status", models.Published).
 		WhereEq("type", models.MCQ).
 		WhereNotNull("explanation").
@@ -141,7 +145,8 @@ func tryQuestions(ctx context.Context) ([]Sample, error) {
 
 	samples := []Sample{}
 	for _, q := range questions {
-		if len(q.Options) < 2 || q.Subject == nil {
+		q = q.In(version)
+		if len(q.Options) < 2 || q.Subject == nil || q.Explanation == nil {
 			continue
 		}
 		opts := slices.SortedFunc(slices.Values(q.Options), func(a, b models.QuestionOption) int { return cmp.Compare(a.Position, b.Position) })

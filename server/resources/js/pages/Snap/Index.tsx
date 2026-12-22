@@ -1,4 +1,5 @@
 import { Link, useForm } from '@inertiajs/react';
+import { useVersion } from '@/components/VersionSwitch';
 import AppLayout from '@/layouts/AppLayout';
 import { dateLocale, t } from '@/lib/lang';
 
@@ -20,7 +21,8 @@ export default function SnapIndex({
     limit: number;
     closed: string;
 }) {
-    const form = useForm({ photo: null as File | null, language: 'bn' });
+    const version = useVersion();
+    const form = useForm({ photo: null as File | null, language: version as string });
 
     return (
         <AppLayout title={t('Snap a question')}>

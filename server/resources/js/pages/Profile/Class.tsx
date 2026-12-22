@@ -1,4 +1,5 @@
 import LanguageSwitch from '@/components/LanguageSwitch';
+import { VersionCard } from '@/components/VersionSwitch';
 import { place } from '@/lang/places';
 import { router, useForm, usePage } from '@inertiajs/react';
 import { type ReactNode, useState } from 'react';
@@ -159,6 +160,8 @@ export default function Class({
                     )}
                 </header>
                 {!first && <ProfileTabs />}
+
+                <VersionCard className="mb-6" />
 
                 {studyChange && (
                     <section

@@ -3,6 +3,7 @@ package actions
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sort"
 	"time"
 
@@ -114,7 +115,7 @@ func SolveSnap(ctx context.Context, snapID int64) error {
 			return err
 		}
 		values["chapter_id"], values["subject_id"] = chapter.ID, chapter.SubjectID
-		items, err = bankLike(ctx, chapter.ID, res.Read, 3)
+		items, err = bankLike(ctx, chapter.ID, snap.Language, res.Read, 3)
 		if err != nil {
 			return err
 		}
@@ -161,13 +162,21 @@ func snapChapters(ctx context.Context, user *models.User) (string, []ai.SnapChap
 	return level, out, nil
 }
 
-// bankLike picks the published multiple-choice questions of a chapter whose wording is closest to text.
-func bankLike(ctx context.Context, chapterID int64, text string, n int) ([]models.SnapItem, error) {
-	list, err := model.Query[models.Question]().With("options").WhereEq("chapter_id", chapterID).
+// bankLike picks the published multiple-choice questions of a chapter in language whose wording is closest to text.
+func bankLike(ctx context.Context, chapterID int64, language, text string, n int) ([]models.SnapItem, error) {
+	list, err := model.Query[models.Question]().With("translation").
+		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
+			return q.OrderBy("position")
+		}).
+		WhereEq("chapter_id", chapterID).
 		WhereEq("status", models.Published).WhereEq("type", models.MCQ).OrderByDesc("id").Limit(300).Get(ctx)
 	if err != nil {
 		return nil, err
 	}
+	for i := range list {
+		list[i] = list[i].In(language)
+	}
+	list = slices.DeleteFunc(list, func(q models.Question) bool { return q.Language != language })
 	sort.SliceStable(list, func(i, j int) bool { return ai.Similarity(list[i].Stem, text) > ai.Similarity(list[j].Stem, text) })
 	var out []models.SnapItem
 	for _, q := range list {

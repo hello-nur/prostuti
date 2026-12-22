@@ -31,6 +31,8 @@ type Filters struct {
 	Exam       string `json:"exam"`
 	Difficulty int    `json:"difficulty"`
 	Curriculum string `json:"curriculum"`
+	// Missing is bn or en: questions that students of that version cannot see yet.
+	Missing string `json:"missing"`
 }
 
 func Index(r *web.Request) *web.Response {
@@ -69,6 +71,9 @@ func Index(r *web.Request) *web.Response {
 	}
 	if filters.Curriculum != "" {
 		q = q.WhereRaw("chapter_id in (select id from chapters where curriculum = ?)", filters.Curriculum)
+	}
+	if slices.Contains(models.StudyVersions, filters.Missing) {
+		q = q.WhereRaw("not "+models.VersionSQL("questions"), filters.Missing)
 	}
 	if filters.Board != "" || filters.Year != 0 || filters.Exam != "" {
 		q = q.WhereRaw(`id in (select question_id from question_sources
@@ -158,6 +163,8 @@ type QuestionForm struct {
 	Difficulty  int                   `json:"difficulty"`
 	Status      string                `json:"status"`
 	SourceNote  *string               `json:"source_note"`
+	// Translation is the question in the other version. Left out, the saved one stays.
+	Translation *actions.TranslationInput `json:"translation"`
 }
 
 func (f *QuestionForm) Rules() validation.Rules {
@@ -210,6 +217,9 @@ func Store(r *web.Request) *web.Response {
 	}
 	in.CreatedBy = &user.ID
 
+	if err := in.CheckTranslation(); err != nil {
+		return web.Invalid("translation", err.Error())
+	}
 	q, err := actions.CreateQuestion(r, in)
 	if err != nil {
 		return web.Invalid(bodyField(in.Type), err.Error())
@@ -227,7 +237,7 @@ func Edit(r *web.Request) *web.Response {
 	question, err := model.Query[models.Question]().
 		WithQuery("options", byPosition).
 		WithQuery("parts", byPart).
-		With("creator", "sources").
+		With("creator", "sources", "translation").
 		FromRoute(r, "question")
 	if err != nil {
 		return web.Fail(err)
@@ -263,12 +273,15 @@ func Update(r *web.Request) *web.Response {
 		return resp
 	}
 
+	if err := in.CheckTranslation(); err != nil {
+		return web.Invalid("translation", err.Error())
+	}
 	before := map[string]any{"status": question.Status, "stem": question.Stem}
 	if err := actions.UpdateQuestion(r, &question, in); err != nil {
 		return web.Invalid(bodyField(in.Type), err.Error())
 	}
 	if err := actions.Audit(r, "question.updated", "question", question.ID, map[string]any{
-		"from": before, "to": map[string]any{"status": in.Status, "stem": in.Stem},
+		"from": before, "to": map[string]any{"status": in.Status, "stem": in.Stem}, "both_versions": in.Translation != nil && in.Translation.Stem != "",
 	}); err != nil {
 		return web.Fail(err)
 	}
@@ -364,11 +377,13 @@ type adminQuestion struct {
 	ImageURL     *string   `json:"image_url"`
 	AudioURL     *string   `json:"audio_url"`
 	OptionImages []*string `json:"option_images"`
+	// Translation is the question in the other version, for the editor.
+	Translation *models.QuestionTranslation `json:"translation"`
 }
 
 func withImage(r *web.Request, q models.Question) adminQuestion {
 	link := catalog.MediaLinker(r)
-	out := adminQuestion{Question: q, ImageURL: link(q.ImagePath), AudioURL: link(q.AudioPath), OptionImages: []*string{}}
+	out := adminQuestion{Question: q, ImageURL: link(q.ImagePath), AudioURL: link(q.AudioPath), OptionImages: []*string{}, Translation: q.Translation}
 	for _, o := range q.Options {
 		out.OptionImages = append(out.OptionImages, link(o.ImagePath))
 	}
@@ -431,6 +446,8 @@ func input(r *web.Request, form QuestionForm, user *models.User) (actions.Questi
 		Status:       status,
 		SourceNote:   deref(form.SourceNote),
 		ReviewedBy:   reviewer,
+		Translation:  form.Translation,
+		TranslatedBy: &user.ID,
 	}, nil
 }
 
@@ -487,4 +504,26 @@ func deref(s *string) string {
 	}
 
 	return *s
+}
+
+// DraftTranslation answers with the saved question written in its other version by AI. The editor fills it in for a
+// person to check; nothing is saved here.
+func DraftTranslation(r *web.Request) *web.Response {
+	question, err := model.Query[models.Question]().
+		WithQuery("options", byPosition).
+		WithQuery("parts", byPart).
+		With("subject").
+		FromRoute(r, "question")
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := auth.Authorize(r, models.EditQuestion(&question)); err != nil {
+		return web.Fail(err)
+	}
+	draft, err := actions.DraftTranslation(r, question, models.CurrentUser(r).ID)
+	if err != nil {
+		return web.Invalid("translation", "The AI could not write it: "+err.Error())
+	}
+
+	return web.JSON(draft)
 }

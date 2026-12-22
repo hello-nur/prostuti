@@ -201,6 +201,10 @@ func StudentAssignments(ctx context.Context, userID int64) ([]AssignmentState, e
 
 	out := make([]AssignmentState, len(list))
 	for i, a := range list {
+		if a.Chapter != nil {
+			chapter := a.Chapter.In(models.StudyVersion(ctx))
+			a.Chapter = &chapter
+		}
 		done, err := completion(ctx, a, userID)
 		if err != nil {
 			return nil, err

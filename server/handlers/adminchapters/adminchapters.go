@@ -2,6 +2,8 @@
 package adminchapters
 
 import (
+	"strings"
+
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -122,12 +124,20 @@ func Store(r *web.Request) *web.Response {
 
 type Rename struct {
 	Name string `json:"name"`
+	// NameBn and NameEn are what the Bangla and the English version call the chapter. Left out they stay as they are;
+	// empty means the version uses Name.
+	NameBn *string `json:"name_bn"`
+	NameEn *string `json:"name_en"`
 	// Curriculum left empty keeps the chapter's current one.
 	Curriculum string `json:"curriculum"`
 }
 
 func (f *Rename) Rules() validation.Rules {
-	return validation.For(f, rule.Field(&f.Name, rule.Required, rule.Max(200)))
+	return validation.For(f,
+		rule.Field(&f.Name, rule.Required, rule.Max(200)),
+		rule.Field(&f.NameBn, rule.Max(200)),
+		rule.Field(&f.NameEn, rule.Max(200)),
+	)
 }
 
 func Update(r *web.Request) *web.Response {
@@ -150,11 +160,11 @@ func Update(r *web.Request) *web.Response {
 		return web.Invalid("curriculum", "Pick a curriculum listed in Settings.")
 	}
 
-	before := map[string]any{"name": chapter.Name, "curriculum": chapter.Curriculum}
-	if err := model.Update(r, &chapter, db.Values{"name": form.Name, "curriculum": form.Curriculum}); err != nil {
+	before := map[string]any{"name": chapter.Name, "name_bn": chapter.NameBn, "name_en": chapter.NameEn, "curriculum": chapter.Curriculum}
+	after := map[string]any{"name": form.Name, "name_bn": versionName(form.NameBn, chapter.NameBn), "name_en": versionName(form.NameEn, chapter.NameEn), "curriculum": form.Curriculum}
+	if err := model.Update(r, &chapter, db.Values(after)); err != nil {
 		return web.Fail(err)
 	}
-	after := map[string]any{"name": form.Name, "curriculum": form.Curriculum}
 	if err := actions.Audit(r, "syllabus.chapter_renamed", "chapter", chapter.ID, map[string]any{"from": before, "to": after}); err != nil {
 		return web.Fail(err)
 	}
@@ -162,4 +172,17 @@ func Update(r *web.Request) *web.Response {
 	inertia.Flash(r, "toast", "Chapter saved.")
 
 	return web.Back()
+}
+
+// versionName is the new name for one version: the old one when the form left it out, none when it was emptied.
+func versionName(sent, old *string) *string {
+	if sent == nil {
+		return old
+	}
+	name := strings.TrimSpace(*sent)
+	if name == "" {
+		return nil
+	}
+
+	return &name
 }

@@ -174,7 +174,7 @@ func BoardItems(ctx context.Context, f BoardFilter) ([]BoardItem, error) {
 
 	items, err := db.Select[BoardItem](ctx, `select q.id, q.user_id, split_part(trim(u.name), ' ', 1) as asker,
 		q.subject_id, s.name_en as subject, s.slug as subject_slug, s.name_bn as subject_bn, q.chapter_id,
-		c.name as chapter, c.number as chapter_no, q.body, q.status, q.ai_status, q.ai_note, q.created_at
+		`+models.ChapterNameSQL(models.StudyVersion(ctx), "c")+` as chapter, c.number as chapter_no, q.body, q.status, q.ai_status, q.ai_note, q.created_at
 		from board_questions q join users u on u.id = q.user_id join subjects s on s.id = q.subject_id
 		left join chapters c on c.id = q.chapter_id
 		where `+strings.Join(where, " and ")+` order by q.created_at desc, q.id desc limit ?`, args...)

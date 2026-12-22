@@ -76,7 +76,9 @@ type User struct {
 	IsParent       bool `json:"-" db:",default"`
 	ReviewerCredit bool `json:"reviewer_credit" db:",default"`
 	// Language is bn or en, the one language this person reads the site in; nil follows the admin's default.
-	Language          *string    `json:"-"`
+	Language *string `json:"-"`
+	// StudyVersion is bn or en, the version of the curriculum this student studies in.
+	StudyVersion      string     `json:"-" db:",default"`
 	DeleteRequestedAt *time.Time `json:"delete_requested_at"`
 	CreatedAt         time.Time  `json:"created_at"`
 	UpdatedAt         time.Time  `json:"updated_at"`
@@ -125,6 +127,11 @@ func (u *User) LevelSlug() string {
 	}
 
 	return deref(u.Student.Level)
+}
+
+// Version is the version of the curriculum the user studies in, Bangla unless they chose English.
+func (u *User) Version() string {
+	return cmp.Or(u.StudyVersion, BanglaVersion)
 }
 
 // HasPassword reports whether the user can sign in with a password.

@@ -113,6 +113,8 @@ func Admin(route *routing.Router) {
 		Update:  adminquestions.Update,
 		Destroy: adminquestions.Destroy,
 	})
+	questions.Post("/questions/{question}/translation-draft", adminquestions.DraftTranslation).Name("questions.translation-draft.store").
+		Middleware(middleware.ThrottlePerMinute(20).WithBucket("translation-drafts"))
 	questions.Post("/questions/{question}/image", questionimages.Store).Name("questions.image.store")
 	questions.Delete("/questions/{question}/image", questionimages.Destroy).Name("questions.image.destroy")
 	questions.Post("/question-media", questionmedia.Store).Name("question-media.store").Middleware(middleware.ThrottlePerMinute(60).WithBucket("question-media"))

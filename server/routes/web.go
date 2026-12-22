@@ -88,6 +88,7 @@ import (
 	"app/handlers/staffsessions"
 	"app/handlers/studychanges"
 	"app/handlers/studygroups"
+	"app/handlers/studyversions"
 	"app/handlers/subjects"
 	"app/handlers/submissions"
 	"app/handlers/support"
@@ -170,6 +171,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Post("/bookmarks", bookmarks.Store).Name("bookmarks.store").Middleware(middleware.ThrottlePerMinute(60).WithBucket("bookmarks"))
 			route.Delete("/bookmarks/{bookmark}", bookmarks.Destroy).Name("bookmarks.destroy")
 			route.Put("/profile", profile.Update).Name("profile.update")
+			route.Put("/study-version", studyversions.Update).Name("study-version.update").Middleware(middleware.ThrottlePerMinute(20).WithBucket("study-versions"))
 			route.Get("/profile/class", profileclasses.Edit).Name("profile.class.edit")
 			route.Put("/profile/class", profileclasses.Update).Name("profile.class.update")
 			route.Put("/profile/school", profileschools.Update).Name("profile.school.update")

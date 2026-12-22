@@ -1,4 +1,5 @@
 import LanguageSwitch from '@/components/LanguageSwitch';
+import { VersionCard } from '@/components/VersionSwitch';
 import { place } from '@/lang/places';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
@@ -101,6 +102,7 @@ export default function Edit({
                             </div>
                             <LanguageSwitch />
                         </section>
+                        <VersionCard />
                         <form
                             className="card p-5 sm:p-6"
                             aria-labelledby="about"

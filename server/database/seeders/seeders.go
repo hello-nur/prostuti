@@ -19,6 +19,7 @@ var All = []laravel.Seeder{
 	{Name: "bank", Run: Bank, WithoutEvents: true},
 	{Name: "board_papers", Run: BoardPapers, WithoutEvents: true},
 	{Name: "school", Run: School, WithoutEvents: true},
+	{Name: "versions", Run: Versions, WithoutEvents: true},
 	{Name: "templates", Run: Templates, WithoutEvents: true},
 	{Name: "ielts", Run: IELTS, WithoutEvents: true},
 }
@@ -76,7 +77,7 @@ func Catalog(ctx context.Context) error {
 	for i, s := range file.Subjects {
 		subject, _, err := model.FirstOrCreate[models.Subject](ctx,
 			db.Values{"slug": s.Slug},
-			db.Values{"name_en": s.NameEn, "name_bn": s.NameBn, "icon": s.Icon, "sort": i},
+			db.Values{"name_en": s.NameEn, "name_bn": s.NameBn, "icon": s.Icon, "sort": i, "one_version": !twoVersions.MatchString(s.Slug)},
 		)
 		if err != nil {
 			return fmt.Errorf("subject %s: %w", s.Slug, err)

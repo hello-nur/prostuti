@@ -82,9 +82,10 @@ func StudentProgress(ctx context.Context, userID int64) (Progress, error) {
 	err = answered().
 		Join("chapters", "chapters.id", "=", "questions.chapter_id").
 		Join("subjects", "subjects.id", "=", "chapters.subject_id").
-		Select("chapters.id as chapter_id", "subjects.name_en as subject", "chapters.number", "chapters.name").
+		Select("chapters.id as chapter_id", "subjects.name_en as subject", "chapters.number").
+		SelectRaw(models.ChapterNameSQL(models.StudyVersion(ctx), "chapters")+" as name").
 		SelectRaw(tally).
-		GroupBy("chapters.id", "subjects.name_en", "chapters.number", "chapters.name").
+		GroupBy("chapters.id", "subjects.name_en", "chapters.number").
 		HavingRaw("count(*) >= ?", WeakAfter).
 		OrderByRaw("sum(case when attempt_answers.is_correct then 1 else 0 end)::float / count(*)").
 		Limit(6).
