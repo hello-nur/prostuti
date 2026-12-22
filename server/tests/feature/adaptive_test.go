@@ -30,7 +30,7 @@ func sandbox(t *testing.T, client *laraveltest.Client, slug string) (models.Trac
 	if err := model.Create(ctx, &track); err != nil {
 		t.Fatal(err)
 	}
-	subject := models.Subject{Slug: slug + "_subject", NameEn: slug, NameBn: slug}
+	subject := models.Subject{OneVersion: true, Slug: slug + "_subject", NameEn: slug, NameBn: slug}
 	if err := model.Create(ctx, &subject); err != nil {
 		t.Fatal(err)
 	}

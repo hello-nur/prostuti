@@ -164,7 +164,31 @@ type QuestionForm struct {
 	Status      string                `json:"status"`
 	SourceNote  *string               `json:"source_note"`
 	// Translation is the question in the other version. Left out, the saved one stays.
-	Translation *actions.TranslationInput `json:"translation"`
+	Translation *TranslationForm `json:"translation"`
+}
+
+// TranslationForm is the other version as the editor sends it. Blank boxes arrive as null, so the lists take null.
+type TranslationForm struct {
+	Stem        string                  `json:"stem"`
+	Options     []*string               `json:"options"`
+	Pairs       []*string               `json:"pairs"`
+	Parts       []models.TranslatedPart `json:"parts"`
+	Explanation string                  `json:"explanation"`
+}
+
+func (f *TranslationForm) input() *actions.TranslationInput {
+	if f == nil {
+		return nil
+	}
+	in := actions.TranslationInput{Stem: f.Stem, Parts: f.Parts, Explanation: f.Explanation}
+	for _, o := range f.Options {
+		in.Options = append(in.Options, deref(o))
+	}
+	for _, p := range f.Pairs {
+		in.Pairs = append(in.Pairs, deref(p))
+	}
+
+	return &in
 }
 
 func (f *QuestionForm) Rules() validation.Rules {
@@ -446,7 +470,7 @@ func input(r *web.Request, form QuestionForm, user *models.User) (actions.Questi
 		Status:       status,
 		SourceNote:   deref(form.SourceNote),
 		ReviewedBy:   reviewer,
-		Translation:  form.Translation,
+		Translation:  form.Translation.input(),
 		TranslatedBy: &user.ID,
 	}, nil
 }
