@@ -45,7 +45,8 @@ with sync_playwright() as p:
     if "/profile" in page.url:
         page.get_by_label("Science").first.check()  # SSC science
         page.get_by_role("button", name=re.compile("^Save")).click()
-        page.wait_for_load_state("networkidle")
+        # Leaving before the save finishes would cancel it and send the student back to the class page.
+        page.wait_for_url(re.compile(r"/dashboard$"))
     step("Student signed in")
 
     page.goto(BASE + "/subjects/ssc_phy")
