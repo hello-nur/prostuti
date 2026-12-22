@@ -39,7 +39,13 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	creative, err := catalog.CreativeCounts(r, subject.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Subjects/Show", inertia.Props{
+		"creative": creative,
 		"mastery":  levels,
 		"levels":   models.LevelNames,
 		"subject":  subject,

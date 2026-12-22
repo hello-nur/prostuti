@@ -60,6 +60,7 @@ type AIBatch struct {
 	ID         int64         `json:"id"`
 	UserID     *int64        `json:"user_id"`
 	ChapterID  int64         `json:"chapter_id"`
+	Type       QuestionType  `json:"type" db:",default"`
 	Count      int           `json:"count"`
 	Difficulty int           `json:"difficulty"`
 	Language   string        `json:"language"`

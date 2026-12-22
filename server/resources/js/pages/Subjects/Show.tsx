@@ -6,8 +6,8 @@ import ConceptCard from '@/components/ConceptCard';
 import EmptyState from '@/components/EmptyState';
 import Icon from '@/components/Icon';
 import SubjectArt from '@/components/SubjectArt';
-import VersionSwitch from '@/components/VersionSwitch';
-import type { Chapter, ChapterMastery, Subject, SubjectCard } from '@/types';
+import VersionSwitch, { useVersion } from '@/components/VersionSwitch';
+import type { Chapter, ChapterMastery, SharedProps, Subject, SubjectCard } from '@/types';
 
 // The subjects kept for offline practice; /offline.html reads the same list.
 const OFFLINE_KEY = 'prostuti.offline';
@@ -43,12 +43,14 @@ export default function Show({
     cards = [],
     mastery = {},
     levels = [],
+    creative = {},
 }: {
     subject: Subject;
     chapters: Chapter[];
     cards?: SubjectCard[];
     mastery?: Record<number, ChapterMastery>;
     levels?: [string, string][];
+    creative?: Record<number, number>;
 }) {
     const name = say(subject.name_en, subject.name_bn);
     const [reading, setReading] = useState<number | null>(null);
@@ -56,6 +58,9 @@ export default function Show({
     const [picked, setPicked] = useState<number[]>([]);
     const [count, setCount] = useState(10);
     const [busy, setBusy] = useState(false);
+    const [ai, setAI] = useState(false);
+    const version = useVersion();
+    const { studyAI } = usePage<SharedProps>().props;
     const [offline, setOffline] = useState<'idle' | 'saving' | 'saved' | 'failed'>(() =>
         savedOffline().some((x) => x.slug === subject.slug) ? 'saved' : 'idle',
     );
@@ -86,9 +91,24 @@ export default function Show({
             { subject_ids: [subject.id], ...data },
             { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) },
         );
-    const practise = (chapterIds: number[]) => start({ mode: 'practice', chapter_ids: chapterIds, count });
+    // The AI writes a small set at a time, so the student does not wait long.
+    const aiCount = Math.min(count, 10);
+    const ask = (chapterIds: number[], more: Record<string, string | number>) =>
+        start({
+            source: 'ai',
+            ai_chapter_ids: chapterIds,
+            ai_language: version,
+            difficulty: 3,
+            count: aiCount,
+            ...more,
+        });
+    const practise = (chapterIds: number[]) =>
+        ai && chapterIds.length > 0
+            ? ask(chapterIds.slice(0, 5), { mode: 'practice' })
+            : start({ mode: 'practice', chapter_ids: chapterIds, count });
     // A chapter test is timed, one minute a question, and shows the answers at the end.
     const test = (c: Chapter) => {
+        if (ai) return ask([c.id], { mode: 'mock', minutes: aiCount });
         const n = Math.max(5, Math.min(count, c.questions_count ?? 0));
         start({ mode: 'mock', chapter_ids: [c.id], count: n, minutes: n });
     };
@@ -172,6 +192,47 @@ export default function Show({
                         </a>
                     )}
                 </div>
+                {studyAI && (
+                    <fieldset className="mt-4 border-t border-line pt-4">
+                        <legend className="sr-only">{t('Where the questions come from')}</legend>
+                        <div className="grid gap-2 sm:grid-cols-2">
+                            {[
+                                {
+                                    on: false,
+                                    name: t('Chosen for you'),
+                                    text: t(
+                                        'New questions first, with mistakes that are due again, at your level. Starts at once.',
+                                    ),
+                                },
+                                {
+                                    on: true,
+                                    name: t('Made by AI'),
+                                    text: t(
+                                        'AI writes up to 10 brand new questions. Takes about a minute, with a daily limit.',
+                                    ),
+                                },
+                            ].map((o) => (
+                                <label
+                                    key={o.name}
+                                    className={`flex cursor-pointer items-start gap-2 rounded-xl border p-3 text-sm ${ai === o.on ? 'border-pri bg-pri-soft' : 'border-line'}`}
+                                >
+                                    <input
+                                        type="radio"
+                                        name="source"
+                                        className="mt-0.5 size-4 accent-[var(--color-pri)]"
+                                        checked={ai === o.on}
+                                        onChange={() => setAI(o.on)}
+                                    />
+                                    <span>
+                                        <span className="font-semibold">{o.name}</span>
+                                        <span className="block text-mute">{o.text}</span>
+                                    </span>
+                                </label>
+                            ))}
+                        </div>
+                    </fieldset>
+                )}
+                {errors.ai_chapter_ids && <p className="mt-3 text-sm text-bad">{errors.ai_chapter_ids}</p>}
                 {errors.subject_ids && <p className="mt-3 text-sm text-bad">{errors.subject_ids}</p>}
             </section>
 
@@ -281,7 +342,7 @@ export default function Show({
                                             <button
                                                 type="button"
                                                 className={action}
-                                                disabled={empty || busy}
+                                                disabled={(empty && !ai) || busy}
                                                 onClick={() => practise([c.id])}
                                             >
                                                 <Icon name="pen" className="size-5" />
@@ -290,13 +351,21 @@ export default function Show({
                                             <button
                                                 type="button"
                                                 className={action}
-                                                disabled={empty || busy}
+                                                disabled={(empty && !ai) || busy}
                                                 onClick={() => test(c)}
                                             >
                                                 <Icon name="timer" className="size-5" />
                                                 <span>{t('Test')}</span>
                                             </button>
                                         </div>
+                                    )}
+                                    {!several && (creative[c.id] ?? 0) > 0 && (
+                                        <Link
+                                            href={`/creative?subject=${subject.slug}&chapter=${c.number}`}
+                                            className="mt-3 inline-block text-sm font-medium text-pri hover:underline"
+                                        >
+                                            {t('Creative questions (CQ)')}: {creative[c.id]}
+                                        </Link>
                                     )}
                                     {!several && reading === c.id && (
                                         <div className="mt-4 space-y-3 border-t border-line pt-4">

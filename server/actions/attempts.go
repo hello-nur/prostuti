@@ -98,7 +98,13 @@ func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*model
 			base = base.WhereEq("difficulty", in.Difficulty)
 		}
 		var err error
-		if ids, err = pickFresh(ctx, user, FromBank(base, in.Board, in.Year), in.Count); err != nil {
+		if in.Difficulty > 0 || in.Board != "" || in.Year != 0 {
+			// The student narrowed the set themselves, so it is not balanced for them.
+			ids, err = pickFresh(ctx, user, FromBank(base, in.Board, in.Year), in.Count)
+		} else {
+			ids, err = composeSet(ctx, user, base, in.Mode, in.Count)
+		}
+		if err != nil {
 			return nil, err
 		}
 	}
@@ -167,7 +173,11 @@ func pickFresh(ctx context.Context, user *models.User, base *model.Builder[model
 		return nil, fmt.Errorf("pick new questions: %w", err)
 	}
 	if len(ids) < count {
-		more, err := base.WhereNotIn("id", ids).InRandomOrder().Limit(count - len(ids)).Pluck[int64](ctx, "id")
+		// Every question was seen: take the ones seen longest ago, so a set never repeats the last one while others are left.
+		more, err := base.WhereNotIn("id", ids).
+			OrderByRaw(`(select max(aa.id) from attempt_answers aa join attempts a on a.id = aa.attempt_id
+				where a.user_id = ? and aa.question_id = questions.id)`, user.ID).
+			Limit(count - len(ids)).Pluck[int64](ctx, "id")
 		if err != nil {
 			return nil, fmt.Errorf("pick seen questions: %w", err)
 		}

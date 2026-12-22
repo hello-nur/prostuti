@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"time"
 
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 	"go.laravel.com/queue"
@@ -53,7 +54,14 @@ func (j PrepareAIPractice) Handle(ctx context.Context) error {
 			return err
 		}
 
-		return model.Update(ctx, &attempt, db.Values{"ai_status": models.AIReady, "total": len(questions)})
+		values := db.Values{"ai_status": models.AIReady, "total": len(questions)}
+		if attempt.DurationSeconds != nil {
+			now := date.Now(ctx)
+			values["started_at"] = now
+			values["deadline_at"] = now.Add(time.Duration(*attempt.DurationSeconds) * time.Second)
+		}
+
+		return model.Update(ctx, &attempt, values)
 	})
 }
 

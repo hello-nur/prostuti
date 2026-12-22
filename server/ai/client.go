@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -47,7 +48,9 @@ type Request struct {
 	Prompt      string
 	Temperature float64
 	Reasoning   string // low, medium or high, for models that think...
-	Timeout     time.Duration
+	// Prefer is the provider to ask first when both have a key, so one can check what the other wrote.
+	Prefer  string
+	Timeout time.Duration
 	// Images are photos sent with the prompt, such as a handwritten answer, in the order the prompt names them.
 	Images []Image
 }
@@ -77,7 +80,7 @@ func (c *Client) JSON(ctx context.Context, req Request, check func(text string) 
 	}
 
 	var errs []error
-	for _, call := range c.calls(len(req.Images) > 0) {
+	for _, call := range preferred(c.calls(len(req.Images) > 0), req.Prefer) {
 		for try := 0; try < 3; try++ {
 			started := date.Now(ctx)
 			text, tokens, err := call.run(ctx, req)
@@ -200,6 +203,23 @@ func (c *Client) calls(images bool) []call {
 			calls = append(calls, call{"gemini", m, func(ctx context.Context, req Request) (string, int, error) { return c.gemini(ctx, m, req) }})
 		}
 	}
+
+	return calls
+}
+
+// preferred moves the calls of one provider to the front, keeping each provider's own order.
+func preferred(calls []call, provider string) []call {
+	slices.SortStableFunc(calls, func(a, b call) int {
+		switch {
+		case a.provider == b.provider:
+			return 0
+		case a.provider == provider:
+			return -1
+		case b.provider == provider:
+			return 1
+		}
+		return 0
+	})
 
 	return calls
 }

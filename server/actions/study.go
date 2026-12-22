@@ -26,6 +26,8 @@ type AIPracticeRequest struct {
 	Count      int
 	Difficulty int
 	Language   string
+	// Minutes makes it a timed test, whose clock starts when the questions are ready; 0 is practice.
+	Minutes int
 	// BanglaTitle names the set by its subjects' Bangla names.
 	BanglaTitle bool
 }
@@ -82,6 +84,11 @@ func StartAIPractice(ctx context.Context, user *models.User, in AIPracticeReques
 		StartedAt: date.Now(ctx),
 		AIStatus:  &pending,
 	}
+	if in.Minutes > 0 {
+		seconds := in.Minutes * 60
+		attempt.Mode, attempt.DurationSeconds = models.Mock, &seconds
+		attempt.Title = fmt.Sprintf("AI test: %s", strings.Join(names, ", "))
+	}
 	if err := model.Create(ctx, &attempt); err != nil {
 		return nil, fmt.Errorf("start AI practice: %w", err)
 	}
@@ -105,11 +112,11 @@ func uniqueIDs(ids []int64) []int64 {
 	return out
 }
 
-// AIPracticeUsed counts the AI practice sets a student started in the last 24 hours. Sets the AI failed to write do not count.
+// AIPracticeUsed counts the AI sets, practice and tests, that a student started in the last 24 hours. Sets the AI failed to write do not count.
 func AIPracticeUsed(ctx context.Context, userID int64) (int, error) {
 	n, err := model.Query[models.Attempt]().
 		WhereEq("user_id", userID).
-		WhereEq("mode", models.AIPractice).
+		WhereNotNull("ai_status").
 		WhereNe("ai_status", models.AIFailed).
 		WhereGe("created_at", date.Now(ctx).Add(-24*time.Hour)).
 		Count(ctx)

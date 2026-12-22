@@ -1442,4 +1442,11 @@ export const bn = {
         'জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড (এনসিটিবি) থেকে। শুধু যে পাতা খোলো সেটিই লোড হয়।',
     'From the National Curriculum and Textbook Board (NCTB). Pages load as you scroll.':
         'জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড (এনসিটিবি) থেকে। নিচে নামলে পাতা আসতে থাকবে।',
+    'Where the questions come from': 'প্রশ্ন কোথা থেকে আসবে',
+    'Chosen for you': 'তোমার জন্য বাছাই',
+    'New questions first, with mistakes that are due again, at your level. Starts at once.':
+        'আগে নতুন প্রশ্ন, সঙ্গে আবার দেখার সময় হওয়া ভুলগুলো, তোমার মান অনুযায়ী। সঙ্গে সঙ্গে শুরু হয়।',
+    'Made by AI': 'AI দিয়ে তৈরি',
+    'AI writes up to 10 brand new questions. Takes about a minute, with a daily limit.':
+        'AI একদম নতুন সর্বোচ্চ ১০টি প্রশ্ন লেখে। প্রায় এক মিনিট লাগে, দিনে সীমিত বার।',
 } as const;

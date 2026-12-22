@@ -1,0 +1,214 @@
+package actions
+
+import (
+	"context"
+	"fmt"
+	"math"
+	"slices"
+	"time"
+
+	"go.laravel.com/date"
+	"go.laravel.com/db"
+	"go.laravel.com/model"
+
+	"app/ai"
+	"app/models"
+	"app/services"
+	"app/settings"
+)
+
+// PoolChapter is how well stocked one chapter is.
+type PoolChapter struct {
+	ID        int64  `json:"id" db:"id"`
+	SubjectID int64  `json:"subject_id" db:"subject_id"`
+	Subject   string `json:"subject" db:"subject"`
+	Number    int    `json:"number" db:"number"`
+	Name      string `json:"name" db:"name"`
+	// MCQ and CQ are the questions students can get; the Waiting ones are with a reviewer.
+	MCQ        int `json:"mcq" db:"mcq"`
+	MCQWaiting int `json:"mcq_waiting" db:"mcq_waiting"`
+	CQ         int `json:"cq" db:"cq"`
+	CQWaiting  int `json:"cq_waiting" db:"cq_waiting"`
+	// Seen is the most questions that one recent student of the chapter has met.
+	Seen int `json:"seen" db:"seen"`
+	// Facts tells whether the chapter has a saved text for the AI to ask from.
+	Facts bool `json:"facts" db:"facts"`
+	// MCQGoal and CQGoal are how many the chapter should have now.
+	MCQGoal int `json:"mcq_goal" db:"-"`
+	CQGoal  int `json:"cq_goal" db:"-"`
+}
+
+// MissingMCQ and MissingCQ are the questions still to write; ones waiting for a reviewer count as written.
+func (c PoolChapter) MissingMCQ() int { return max(0, c.MCQGoal-c.MCQ-c.MCQWaiting) }
+func (c PoolChapter) MissingCQ() int  { return max(0, c.CQGoal-c.CQ-c.CQWaiting) }
+
+// recentDays is how long a student's practice in a chapter keeps its pool growing ahead of them.
+const recentDays = 14
+
+// PoolChapters reports the stock of every chapter of the subjects with these slugs. A question counts when students
+// of the Bangla version, the default, see it.
+func PoolChapters(ctx context.Context, slugs []string, p settings.Pool) ([]PoolChapter, error) {
+	if len(slugs) == 0 {
+		return []PoolChapter{}, nil
+	}
+	rows, err := db.Select[PoolChapter](ctx, `with counts as (
+			select q.chapter_id,
+				count(*) filter (where q.type = 'mcq' and q.status = 'published') as mcq,
+				count(*) filter (where q.type = 'mcq' and q.status = 'review') as mcq_waiting,
+				count(*) filter (where q.type = 'cq' and q.status = 'published') as cq,
+				count(*) filter (where q.type = 'cq' and q.status = 'review') as cq_waiting
+			from questions q where q.merged_into is null and `+models.VersionSQL("q")+` group by q.chapter_id
+		), met as (
+			select q.chapter_id, a.user_id, count(distinct q.id) as n
+			from attempt_answers aa join attempts a on a.id = aa.attempt_id join questions q on q.id = aa.question_id
+			where q.type = 'mcq' and q.status = 'published'
+			group by q.chapter_id, a.user_id having max(a.created_at) >= ?
+		), keenest as (select chapter_id, max(n) as n from met group by chapter_id)
+		select c.id, c.subject_id, s.slug as subject, c.number, `+models.ChapterNameSQL(models.BanglaVersion, "c")+` as name,
+			cast(coalesce(n.mcq, 0) as integer) as mcq, cast(coalesce(n.mcq_waiting, 0) as integer) as mcq_waiting,
+			cast(coalesce(n.cq, 0) as integer) as cq, cast(coalesce(n.cq_waiting, 0) as integer) as cq_waiting,
+			cast(coalesce(k.n, 0) as integer) as seen,
+			exists (select 1 from chapter_readings r where r.chapter_id = c.id) as facts
+		from chapters c join subjects s on s.id = c.subject_id
+		left join counts n on n.chapter_id = c.id left join keenest k on k.chapter_id = c.id
+		where s.slug = any(cast(? as text[])) order by s.sort, s.id, c.number`,
+		models.BanglaVersion, date.Now(ctx).AddDate(0, 0, -recentDays), slugs)
+	if err != nil {
+		return nil, fmt.Errorf("load question pools: %w", err)
+	}
+	for i := range rows {
+		rows[i].MCQGoal = PoolGoal(p, rows[i].Seen)
+		rows[i].CQGoal = p.CQ
+	}
+
+	return rows, nil
+}
+
+// PoolGoal is how many multiple-choice questions a chapter should have when its keenest student has met seen of them.
+func PoolGoal(p settings.Pool, seen int) int {
+	return min(max(p.MCQ, seen+p.Ahead), max(p.Most, p.MCQ))
+}
+
+// PoolOrder asks for some questions of one type for a chapter.
+type PoolOrder struct {
+	ChapterID int64
+	Type      models.QuestionType
+	Count     int
+}
+
+// Largest orders: each stays well inside a job's time limit, and a later one asks for the rest.
+const (
+	poolMCQs = 20
+	poolCQs  = 5
+)
+
+// PlanPools lists what the subjects switched on still need, the chapters with the fewest questions first. A chapter that
+// is being written now, or whose last try failed within six hours, waits.
+func PlanPools(ctx context.Context, limit int) ([]PoolOrder, error) {
+	cfg, err := settings.Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if len(cfg.Pool.Subjects) == 0 {
+		return nil, nil
+	}
+	client, err := services.AI(ctx)
+	if err != nil || !client.Configured() {
+		return nil, err
+	}
+	if over, err := PoolOverBudget(ctx, client, cfg.Pool); err != nil || over {
+		return nil, err
+	}
+	chapters, err := PoolChapters(ctx, cfg.Pool.Subjects, cfg.Pool)
+	if err != nil {
+		return nil, err
+	}
+	now := date.Now(ctx)
+	busy, err := db.Select[string](ctx, `select distinct chapter_id || ':' || type from ai_batches
+		where (status in ('queued', 'running') and created_at >= ?) or (status = 'failed' and created_at >= ?)`,
+		now.Add(-2*time.Hour), now.Add(-6*time.Hour))
+	if err != nil {
+		return nil, fmt.Errorf("load running batches: %w", err)
+	}
+
+	var orders []PoolOrder
+	slices.SortStableFunc(chapters, func(a, b PoolChapter) int { return a.MCQ + a.MCQWaiting - b.MCQ - b.MCQWaiting })
+	add := func(c PoolChapter, t models.QuestionType, count int) {
+		if count > 0 && len(orders) < limit && !slices.Contains(busy, fmt.Sprintf("%d:%s", c.ID, t)) {
+			orders = append(orders, PoolOrder{c.ID, t, count})
+		}
+	}
+	for _, c := range chapters {
+		add(c, models.MCQ, min(c.MissingMCQ(), poolMCQs))
+		add(c, models.CQ, min(c.MissingCQ(), poolCQs))
+	}
+
+	return orders, nil
+}
+
+// PoolMonthTokens is what filling pools used this month.
+func PoolMonthTokens(ctx context.Context) (int, error) {
+	now := date.Now(ctx)
+	start := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location())
+	used, err := model.Query[models.AIRequest]().WhereIn("purpose", []string{ai.PoolWrite, ai.PoolExamine}).
+		WhereGe("created_at", start).Sum[*int64](ctx, "tokens")
+	if err != nil || used == nil {
+		return 0, err
+	}
+
+	return int(*used), nil
+}
+
+// PoolOverBudget reports whether pools must stop for this month, by their own cap or the site's.
+func PoolOverBudget(ctx context.Context, client *ai.Client, p settings.Pool) (bool, error) {
+	if over, err := client.OverBudget(ctx); err != nil || over {
+		return over, err
+	}
+	if p.MonthlyTokens <= 0 {
+		return false, nil
+	}
+	used, err := PoolMonthTokens(ctx)
+
+	return used >= p.MonthlyTokens, err
+}
+
+// PoolCost is the tokens one saved question costs, by type, with the ones that failed the check included.
+type PoolCost struct {
+	MCQ int `json:"mcq"`
+	CQ  int `json:"cq"`
+	// Measured is false until enough questions were written here to know; the numbers then come from our trial.
+	Measured bool `json:"measured"`
+}
+
+// trialCost is what a saved question cost in the SSC Biology trial.
+var trialCost = PoolCost{MCQ: 3000, CQ: 9000}
+
+// MeasurePoolCost works out the cost of a saved question from the last 90 days.
+func MeasurePoolCost(ctx context.Context) (PoolCost, error) {
+	rows, err := db.Select[struct {
+		Type   string `db:"type"`
+		Saved  int64  `db:"saved"`
+		Tokens int64  `db:"tokens"`
+	}](ctx, `select b.type, cast(sum(b.saved) as bigint) as saved, cast(sum(r.tokens) as bigint) as tokens
+		from ai_batches b join (select ai_batch_id, sum(tokens) as tokens from ai_requests where purpose in (?, ?)
+			group by ai_batch_id) r on r.ai_batch_id = b.id
+		where b.created_at >= ? group by b.type`, ai.PoolWrite, ai.PoolExamine, date.Now(ctx).AddDate(0, 0, -90))
+	if err != nil {
+		return PoolCost{}, fmt.Errorf("measure pool cost: %w", err)
+	}
+	cost := trialCost
+	for _, r := range rows {
+		each := 0
+		if r.Saved > 0 {
+			each = int(math.Round(float64(r.Tokens) / float64(r.Saved)))
+		}
+		switch {
+		case r.Type == string(models.MCQ) && r.Saved >= 40:
+			cost.MCQ, cost.Measured = each, true
+		case r.Type == string(models.CQ) && r.Saved >= 10:
+			cost.CQ = each
+		}
+	}
+
+	return cost, nil
+}

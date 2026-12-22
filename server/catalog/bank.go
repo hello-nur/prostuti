@@ -50,6 +50,22 @@ func CreativeQuestions(version string, subjectIDs []int64, f BankFilters) *model
 	return withChapter(models.InVersion(q, version), f.Chapter)
 }
 
+// CreativeCounts are how many written questions of the subject the reader can answer, by chapter.
+func CreativeCounts(ctx context.Context, subjectID int64) (map[int64]int, error) {
+	rows, err := db.Select[struct {
+		ChapterID int64 `db:"chapter_id"`
+		N         int   `db:"n"`
+	}](ctx, `select q.chapter_id, cast(count(*) as integer) as n from questions q
+		where q.subject_id = ? and q.status = ? and q.type = any(cast(? as text[])) and `+models.VersionSQL("q")+` group by q.chapter_id`,
+		subjectID, models.Published, models.WrittenTypes, models.StudyVersion(ctx))
+	out := map[int64]int{}
+	for _, r := range rows {
+		out[r.ChapterID] = r.N
+	}
+
+	return out, err
+}
+
 // LoadBody eager-loads what a student sees of a question: options or parts, sources and chapter.
 func LoadBody(q *model.Builder[models.Question]) *model.Builder[models.Question] {
 	return q.

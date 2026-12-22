@@ -1,0 +1,301 @@
+import { Link, router, useForm } from '@inertiajs/react';
+import { useMemo, useState } from 'react';
+import { batchTitle, StatusChip } from '@/components/AIBatchParts';
+import { dateText } from '@/components/format';
+import AdminLayout from '@/layouts/AdminLayout';
+import type { AIBatch } from '@/types';
+
+interface Pool {
+    subjects: string[];
+    mcq: number;
+    cq: number;
+    ahead: number;
+    most: number;
+    publish: boolean;
+    monthly_tokens: number;
+}
+
+interface PoolChapter {
+    id: number;
+    number: number;
+    name: string;
+    mcq: number;
+    mcq_waiting: number;
+    cq: number;
+    cq_waiting: number;
+    seen: number;
+    facts: boolean;
+    mcq_goal: number;
+    cq_goal: number;
+}
+
+interface SubjectPool {
+    slug: string;
+    name_en: string;
+    name_bn: string;
+    on: boolean;
+    chapters: PoolChapter[];
+    missing_mcq: number;
+    missing_cq: number;
+    waiting: number;
+}
+
+const taka = (v: number) => '৳' + (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(2));
+
+export default function QuestionPools({
+    pool,
+    subjects,
+    cost,
+    tokens_used,
+    taka_per_million,
+    configured,
+    batches,
+}: {
+    pool: Pool;
+    subjects: SubjectPool[];
+    cost: { mcq: number; cq: number; measured: boolean };
+    tokens_used: number;
+    taka_per_million: number;
+    configured: boolean;
+    batches: AIBatch[];
+}) {
+    const form = useForm<Pool>(pool);
+    const [open, setOpen] = useState<string | null>(null);
+    const [search, setSearch] = useState('');
+    const priceOf = (s: SubjectPool) =>
+        ((s.missing_mcq * cost.mcq + s.missing_cq * cost.cq) / 1_000_000) * taka_per_million;
+    const total = useMemo(
+        () => subjects.filter((s) => form.data.subjects.includes(s.slug)).reduce((n, s) => n + priceOf(s), 0),
+        [subjects, form.data.subjects, cost, taka_per_million],
+    );
+    const everything = subjects.reduce((n, s) => n + priceOf(s), 0);
+    const shown = subjects.filter((s) =>
+        `${s.name_en} ${s.name_bn} ${s.slug}`.toLowerCase().includes(search.trim().toLowerCase()),
+    );
+    const toggle = (slug: string) =>
+        form.setData(
+            'subjects',
+            form.data.subjects.includes(slug)
+                ? form.data.subjects.filter((x) => x !== slug)
+                : [...form.data.subjects, slug],
+        );
+    const number = (key: 'mcq' | 'cq' | 'ahead' | 'most' | 'monthly_tokens', label: string, hint: string) => (
+        <label className="block">
+            <span className="font-medium">{label}</span>
+            <input
+                type="number"
+                min={0}
+                className="field mt-1"
+                value={form.data[key]}
+                onChange={(e) => form.setData(key, Number(e.target.value))}
+            />
+            <span className="mt-1 block text-xs text-mute">{hint}</span>
+            {form.errors[key] && <span className="text-xs text-bad">{form.errors[key]}</span>}
+        </label>
+    );
+    const write = (chapter: number, type: 'mcq' | 'cq') =>
+        router.post(`/admin/question-pools/${chapter}`, { type }, { preserveScroll: true });
+
+    return (
+        <AdminLayout title="Question pools">
+            <h1 className="text-2xl font-bold">Question pools · প্রশ্নভান্ডার</h1>
+            <p className="mt-1 max-w-3xl text-sm text-mute">
+                For the subjects you switch on, the AI writes new questions for each chapter in Bangla and English, a
+                second AI checks them, and they are saved. Students' sets come from these saved questions, so practice
+                itself costs nothing. A chapter grows when its keenest student is running out.
+            </p>
+            {!configured && (
+                <p className="card mt-4 border-warn bg-warn-soft p-4 text-sm text-warn">
+                    No AI key is set. Add a Groq or Gemini key in{' '}
+                    <Link href="/admin/settings" className="underline">
+                        Settings
+                    </Link>
+                    .
+                </p>
+            )}
+
+            <form
+                className="mt-6 grid gap-4 text-sm"
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    form.put('/admin/question-pools', { preserveScroll: true });
+                }}
+            >
+                <div className="card grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {number('mcq', 'Multiple-choice questions a chapter', 'How many each chapter starts with.')}
+                    {number('cq', 'Creative questions a chapter', 'Each has four parts with model answers.')}
+                    {number('ahead', 'Keep ahead', 'Unseen questions the keenest student should still have.')}
+                    {number('most', 'Most a chapter can hold', 'A chapter stops growing here.')}
+                    {number(
+                        'monthly_tokens',
+                        'Monthly token limit (0 = only the overall AI budget)',
+                        `Used this month: ${tokens_used.toLocaleString()} tokens, about ${taka((tokens_used / 1_000_000) * taka_per_million)}.`,
+                    )}
+                    <label className="flex items-start gap-2 self-start pt-6">
+                        <input
+                            type="checkbox"
+                            className="mt-0.5 size-4 accent-[var(--color-pri)]"
+                            checked={form.data.publish}
+                            onChange={(e) => form.setData('publish', e.target.checked)}
+                        />
+                        <span>
+                            <span className="font-medium">Show to students after the AI check</span>
+                            <span className="mt-1 block text-xs text-mute">
+                                Off: questions wait in the review queue until a person publishes them.
+                            </span>
+                        </span>
+                    </label>
+                </div>
+
+                <div className="card p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <p className="font-medium">
+                                Filling the {form.data.subjects.length} ticked{' '}
+                                {form.data.subjects.length === 1 ? 'subject' : 'subjects'}: about {taka(total)}
+                            </p>
+                            <p className="text-xs text-mute">
+                                Filling every subject: about {taka(everything)}. Counted at {cost.mcq.toLocaleString()}{' '}
+                                tokens a multiple-choice question and {cost.cq.toLocaleString()} a creative one,{' '}
+                                {cost.measured ? 'measured on this site' : 'from our trial'}, and{' '}
+                                {taka(taka_per_million)} a million tokens. Uses the saved targets.
+                            </p>
+                        </div>
+                        <button className="btn-pri" disabled={form.processing}>
+                            Save
+                        </button>
+                    </div>
+                    <input
+                        type="search"
+                        className="field mt-4"
+                        placeholder="Find a subject"
+                        aria-label="Find a subject"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
+                    <ul className="mt-2 divide-y divide-line">
+                        {shown.map((s) => (
+                            <li key={s.slug} className="py-2">
+                                <div className="flex flex-wrap items-center gap-3">
+                                    <label className="flex min-w-0 flex-1 items-center gap-2">
+                                        <input
+                                            type="checkbox"
+                                            className="size-4 accent-[var(--color-pri)]"
+                                            checked={form.data.subjects.includes(s.slug)}
+                                            onChange={() => toggle(s.slug)}
+                                        />
+                                        <span className="truncate font-medium">
+                                            {s.name_en} · {s.name_bn}{' '}
+                                            <span className="text-xs text-mute">({s.slug})</span>
+                                        </span>
+                                    </label>
+                                    <span className="text-xs text-mute">
+                                        {s.missing_mcq + s.missing_cq === 0
+                                            ? 'Full'
+                                            : `${s.missing_mcq} + ${s.missing_cq} CQ to write, ${taka(priceOf(s))}`}
+                                        {s.waiting > 0 && ` · ${s.waiting} to review`}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        className="text-pri hover:underline"
+                                        aria-expanded={open === s.slug}
+                                        onClick={() => setOpen(open === s.slug ? null : s.slug)}
+                                    >
+                                        {open === s.slug ? 'Hide' : `${s.chapters.length} chapters`}
+                                    </button>
+                                </div>
+                                {open === s.slug && (
+                                    <div className="mt-2 overflow-x-auto">
+                                        <table className="w-full text-left">
+                                            <thead className="text-xs text-mute">
+                                                <tr>
+                                                    <th className="p-2">Chapter</th>
+                                                    <th className="p-2">MCQ</th>
+                                                    <th className="p-2">CQ</th>
+                                                    <th className="p-2">Keenest student has met</th>
+                                                    <th className="p-2">Written from</th>
+                                                    <th className="p-2" />
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-line">
+                                                {s.chapters.map((c) => (
+                                                    <tr key={c.id}>
+                                                        <td className="p-2">
+                                                            {c.number}. {c.name}
+                                                        </td>
+                                                        <td className="p-2 whitespace-nowrap">
+                                                            <Stock
+                                                                have={c.mcq}
+                                                                goal={c.mcq_goal}
+                                                                wait={c.mcq_waiting}
+                                                            />
+                                                        </td>
+                                                        <td className="p-2 whitespace-nowrap">
+                                                            <Stock have={c.cq} goal={c.cq_goal} wait={c.cq_waiting} />
+                                                        </td>
+                                                        <td className="p-2">{c.seen}</td>
+                                                        <td className="p-2">
+                                                            {c.facts ? 'Chapter text' : 'Chapter name only'}
+                                                        </td>
+                                                        <td className="p-2 text-right whitespace-nowrap">
+                                                            <button
+                                                                type="button"
+                                                                className="text-pri hover:underline disabled:text-mute"
+                                                                disabled={!configured}
+                                                                onClick={() => write(c.id, 'mcq')}
+                                                            >
+                                                                Write 12 MCQ
+                                                            </button>
+                                                            {' · '}
+                                                            <button
+                                                                type="button"
+                                                                className="text-pri hover:underline disabled:text-mute"
+                                                                disabled={!configured}
+                                                                onClick={() => write(c.id, 'cq')}
+                                                            >
+                                                                2 CQ
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </form>
+
+            {batches.length > 0 && (
+                <>
+                    <h2 className="mt-8 mb-2 font-semibold">Latest automatic writing</h2>
+                    <ul className="card divide-y divide-line text-sm">
+                        {batches.map((b) => (
+                            <li key={b.id} className="flex flex-wrap items-center gap-3 p-3">
+                                <span className="text-mute">{dateText(b.created_at)}</span>
+                                <Link href={`/admin/ai/${b.id}`} className="min-w-0 flex-1 text-pri hover:underline">
+                                    {batchTitle(b)}
+                                </Link>
+                                <span>
+                                    {b.saved} of {b.count} {b.type === 'cq' ? 'CQ' : 'MCQ'}
+                                </span>
+                                <StatusChip batch={b} />
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            )}
+        </AdminLayout>
+    );
+}
+
+function Stock({ have, goal, wait }: { have: number; goal: number; wait: number }) {
+    return (
+        <>
+            <span className={have >= goal ? 'text-ok' : 'text-warn'}>{have}</span> / {goal}
+            {wait > 0 && <span className="text-xs text-mute"> (+{wait} to review)</span>}
+        </>
+    );
+}
