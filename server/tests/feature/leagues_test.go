@@ -99,6 +99,7 @@ func TestTheWeekCloseMovesTheTopUpAndTheBottomDownQuietly(t *testing.T) {
 	ctx := client.Context()
 	cfg, _ := settings.Get(ctx)
 	cfg.Leagues.Size, cfg.Leagues.Promote, cfg.Leagues.Demote = 10, 2, 2
+	cfg.Portal.LeagueMin = 1
 	if err := settings.Save(ctx, cfg, nil); err != nil {
 		t.Fatal(err)
 	}

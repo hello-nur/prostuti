@@ -109,7 +109,7 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Dashboard", inertia.Props{
+	props := inertia.Props{
 		"routine":    routine,
 		"due":        len(due),
 		"streak":     streak,
@@ -117,7 +117,7 @@ func Show(r *web.Request) *web.Response {
 		"week":       week,
 		"rules":      cfg.Study,
 		"unfinished": unfinished,
-		"guide":      guide,
+		"guide":      nil,
 		"mastery":    mastery,
 		"xp":         xp,
 		"live":       live,
@@ -125,7 +125,13 @@ func Show(r *web.Request) *web.Response {
 		"subjects":   subjects,
 		"recent":     recent,
 		"stats":      stats,
-	})
+	}
+	// An empty list would still draw the checklist's card, so it is null unless there are steps to show.
+	if len(guide) > 0 {
+		props["guide"] = guide
+	}
+
+	return inertia.Render("Dashboard", props)
 }
 
 // doseOf tells how far the student is with the day's Daily Dose; before it is made, total is the usual size.
