@@ -46,6 +46,7 @@ func TestAStudentReadsAChapterInTheirVersion(t *testing.T) {
 
 func TestTheBooksMenuHasTheTextbooksOfTheStudentsSubjects(t *testing.T) {
 	client := tests.New(t)
+	client.Get("/books").AssertRedirect("/login")
 	student := client.Create(factories.Student)
 	bio := subject(t, client, "ssc_bio")
 	if bio.BookBn == nil || !strings.HasPrefix(*bio.BookBn, "https://") || bio.BookEn == nil || bio.BookBnMB == nil {
@@ -65,6 +66,8 @@ func TestTheBooksMenuHasTheTextbooksOfTheStudentsSubjects(t *testing.T) {
 		t.Fatalf("want one shared book, got %d", n)
 	}
 	client.ActingAs(&student).Get("/books/none").AssertNotFound()
+	// A page that does not exist still knows who is signed in, so it keeps the student's header.
+	client.ActingAs(&student).Get("/no-such-page").AssertNotFound().AssertProp("auth.user.id", student.ID)
 }
 
 func TestALargeTextbookIsReadInParts(t *testing.T) {
