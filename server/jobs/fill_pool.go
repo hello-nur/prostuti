@@ -94,7 +94,7 @@ func (j FillPool) Failed(ctx context.Context, err error) error {
 }
 
 // perRound is how many questions one call writes: small enough for a free AI plan's limit on tokens a minute.
-var perRound = map[models.QuestionType]int{models.MCQ: 6, models.CQ: 2}
+var perRound = map[models.QuestionType]int{models.MCQ: 4, models.CQ: 1}
 
 func fill(ctx context.Context, batch *models.AIBatch) (int, error) {
 	client, err := services.AI(ctx)
@@ -149,7 +149,7 @@ func fill(ctx context.Context, batch *models.AIBatch) (int, error) {
 			// Each round asks about the next part, so questions cover the whole chapter.
 			brief.Facts = facts[(len(existing)/size+round)%len(facts)]
 		}
-		brief.Count, brief.Seen = size, recent(ai.About(brief.Facts, existing), 25)
+		brief.Count, brief.Seen = size, recent(ai.About(brief.Facts, existing), 12)
 
 		inputs, err := writePool(ctx, client, brief, batch.Type)
 		if errors.Is(err, ai.ErrBudget) {
@@ -248,7 +248,7 @@ func poolInput(b ai.PoolBrief, t models.QuestionType, bn, en ai.QuestionText, di
 }
 
 // factsSize is about how many letters of the chapter go with one call.
-const factsSize = 5000
+const factsSize = 3000
 
 // chapterFacts is the chapter's saved text in parts, whether or not students can read it. The Bangla text comes first,
 // because its terms are the ones most students meet.

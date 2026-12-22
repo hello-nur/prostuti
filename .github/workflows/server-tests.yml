@@ -12,11 +12,15 @@ on:
       - 'server/**'
       - '.github/workflows/server-tests.yml'
   workflow_dispatch:
+    inputs:
+      ai_test:
+        description: Name of the real AI test to run (all by default)
+        default: TestRealAI
 
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: server
@@ -67,7 +71,8 @@ jobs:
         env:
           REAL_GROQ_KEY: ${{ secrets.GROQ_API_KEY }}
           REAL_GEMINI_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: go test -count=1 -v -timeout 15m -run TestRealAI ./tests/feature
+          AI_TEST: ${{ inputs.ai_test || 'TestRealAI' }}
+        run: go test -count=1 -v -timeout 25m -run "$AI_TEST" ./tests/feature
 
       - name: Docker image builds
         run: docker build -t prostuti-server .

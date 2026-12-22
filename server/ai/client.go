@@ -53,7 +53,9 @@ type Request struct {
 	// Careful is for work done ahead of time, where quality matters more than speed: it uses only each provider's best
 	// model, and waits for a rate limit to clear instead of moving to a weaker one.
 	Careful bool
-	Timeout time.Duration
+	// MaxTokens is the longest answer, its thinking included. Groq cuts long answers short unless it is set.
+	MaxTokens int
+	Timeout   time.Duration
 	// Images are photos sent with the prompt, such as a handwritten answer, in the order the prompt names them.
 	Images []Image
 }
@@ -268,6 +270,9 @@ func (c *Client) groq(ctx context.Context, model string, req Request) (string, i
 	}
 	if req.Reasoning != "" && strings.HasPrefix(model, "openai/gpt-oss") {
 		body["reasoning_effort"] = req.Reasoning
+	}
+	if req.MaxTokens > 0 {
+		body["max_completion_tokens"] = req.MaxTokens
 	}
 
 	res, err := httpclient.Token(c.GroqKey).Timeout(req.Timeout).JSON(body).

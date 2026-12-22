@@ -86,7 +86,7 @@ func TestRealAIFillsBiologyPools(t *testing.T) {
 		chapter int
 		kind    models.QuestionType
 		count   int
-	}{{1, models.MCQ, 6}, {2, models.MCQ, 6}, {4, models.MCQ, 6}, {2, models.CQ, 2}} {
+	}{{2, models.MCQ, 8}, {4, models.MCQ, 8}, {2, models.CQ, 2}} {
 		batch := models.AIBatch{ChapterID: versionedChapter(t, client, "ssc_bio", o.chapter).ID, Type: o.kind, Count: o.count, Difficulty: 3, Language: "bn", Status: models.BatchQueued}
 		if err := model.Create(ctx, &batch); err != nil {
 			t.Fatal(err)

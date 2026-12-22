@@ -137,7 +137,7 @@ Use a different idea for each question, in these styles, one per line:
 %s
 %s8. Exactly ONE of the 4 options is correct. The other 3 are of the same kind as the answer (four organelles, four scientists, four causes), similar in length, tempting to a student who half knows the topic, and definitely wrong. Solve the question yourself before you mark the answer.
 9. Never use "all of the above", "none of the above" or "both". A multi-statement question lists i, ii and iii on their own lines and ends with "নিচের কোনটি সঠিক?" / "Which is correct?", with the options "i ও ii", "i ও iii", "ii ও iii", "i, ii ও iii" ("i and ii" and so on in English).
-10. explanation is 1 to 3 sentences that teach why the answer is right. It never names an option by its place.
+10. explanation is 1 to 3 sentences that teach why the answer is right. It never names an option by its place or mentions a text, book or chapter.
 11. difficulty is 2 for easy, 3 for board standard, 4 for hard. Mix them, mostly 3.
 %s
 Return JSON: {"questions": [{%s%s, "answer": 0-based index of the correct option, "difficulty": 3}]}. Options have no letter prefixes.%s
@@ -146,17 +146,15 @@ Variation code: %d.`, b.Count, b.Level, b.Subject, b.Chapter, how, plan.String()
 	var out []PoolMCQ
 	_, err := c.JSON(ctx, Request{
 		Purpose: PoolWrite, BatchID: b.BatchID, System: poolWriter, Prompt: prompt,
-		Temperature: 0.8, Reasoning: "medium", Timeout: 120 * time.Second, Prefer: "gemini", Careful: true,
+		Temperature: 0.8, Reasoning: "medium", Timeout: 120 * time.Second, Prefer: "gemini", Careful: true, MaxTokens: 4200,
 	}, func(text string) error {
-		var got struct {
-			Questions []PoolMCQ `json:"questions"`
-		}
-		if err := decode(text, &got); err != nil {
+		got, err := decodeList[PoolMCQ](text, "questions")
+		if err != nil {
 			return err
 		}
 		out = nil
 		sources := map[string]bool{"": true}
-		for _, q := range got.Questions {
+		for _, q := range got {
 			// Two questions proven by one sentence ask the same thing.
 			source := Normalize(q.Source)
 			if b.Facts != "" && sources[source] {
@@ -198,16 +196,14 @@ Variation code: %d.`, b.Count, b.Level, b.Subject, b.Chapter, how, poolRules, b.
 	var out []PoolCQ
 	_, err := c.JSON(ctx, Request{
 		Purpose: PoolWrite, BatchID: b.BatchID, System: poolWriter, Prompt: prompt,
-		Temperature: 0.8, Reasoning: "medium", Timeout: 120 * time.Second, Prefer: "gemini", Careful: true,
+		Temperature: 0.8, Reasoning: "medium", Timeout: 120 * time.Second, Prefer: "gemini", Careful: true, MaxTokens: 4200,
 	}, func(text string) error {
-		var got struct {
-			Questions []PoolCQ `json:"questions"`
-		}
-		if err := decode(text, &got); err != nil {
+		got, err := decodeList[PoolCQ](text, "questions")
+		if err != nil {
 			return err
 		}
 		out = nil
-		for _, q := range got.Questions {
+		for _, q := range got {
 			if b.usable(&q.Bn, &q.En, goodCQ) {
 				out = append(out, q)
 			}
@@ -219,6 +215,19 @@ Variation code: %d.`, b.Count, b.Level, b.Subject, b.Chapter, how, poolRules, b.
 	})
 
 	return out, err
+}
+
+// decodeList reads the list under a key; models sometimes send the bare list.
+func decodeList[T any](text, key string) ([]T, error) {
+	if strings.HasPrefix(strings.TrimSpace(text), "[") {
+		text = `{"` + key + `": ` + text + `}`
+	}
+	var got map[string][]T
+	if err := decode(text, &got); err != nil {
+		return nil, err
+	}
+
+	return got[key], nil
 }
 
 // supports reports whether the sentence given as proof really stands in the chapter's text, allowing for small slips in
@@ -272,8 +281,11 @@ func (b PoolBrief) usable(bn, en *QuestionText, good func(*QuestionText) bool) b
 var (
 	banglaLetters = regexp.MustCompile(`\p{Bengali}`)
 	// aboutText catches questions that point at a text or figure the student cannot see.
-	aboutText = regexp.MustCompile(`(?i)according to the (text|passage|chapter)|(in|from) the (text|passage|figure|chapter)|(অধ্যায়|অধ্যায়|পাঠ্যাংশ|অনুচ্ছেদ|পাঠ্যবই)(টি)?(ের| অনুযায়ী| অনুযায়ী| অনুসারে)|চিত্রে`)
+	aboutText = regexp.MustCompile(`(?i)\bthe (text|passage|textbook)\b|(in|from|according to) the (figure|chapter)|টেক্সট|পাঠ্যে|(অধ্যায়|অধ্যায়|পাঠ্যাংশ|অনুচ্ছেদ|পাঠ্যবই)(টি)?(ের| অনুযায়ী| অনুযায়ী| অনুসারে)|চিত্রে`)
 	statement = regexp.MustCompile(`^[ivx]+([ ,]|$)`)
+	// statementMark and asksWhich find the lines of a multi-statement question, so each stands on its own line.
+	statementMark = regexp.MustCompile(`[\s,;]*\(?\b(i{1,3})[).]\s*`)
+	asksWhich     = regexp.MustCompile(`\s*(নিচের কোনটি সঠিক|Which (of the following )?is correct)`)
 	// borrowed catches English words in Bangla letters where the textbook has its own word.
 	borrowed = regexp.MustCompile(`(^|[^\p{Bengali}])(সেল ওয়াল|সেল মেমব্রেন|অর্গানেল|ট্যাক্সোনমি|ফটোসিন্থেসিস|প্রোক্যারিও|ইউক্যারিও|রেসপিরেশন|মেটাবলিজম)`)
 	// formal catches the polite form, which board papers never use to a student.
@@ -282,8 +294,11 @@ var (
 
 func goodMCQ(q *QuestionText) bool {
 	d, ok := consistent(Draft{Question: q.Stem, Options: q.Options})
-	if !ok || aboutText.MatchString(d.Question) || strings.Contains(q.Explanation, `\`) || strings.TrimSpace(q.Explanation) == "" {
+	if !ok || aboutText.MatchString(d.Question) || aboutText.MatchString(q.Explanation) || strings.Contains(q.Explanation, `\`) || strings.TrimSpace(q.Explanation) == "" {
 		return false
+	}
+	if statement.MatchString(d.Options[0]) {
+		d.Question = strings.TrimSpace(asksWhich.ReplaceAllString(statementMark.ReplaceAllString(d.Question, "\n$1. "), "\n$1"))
 	}
 	q.Stem, q.Options, q.Explanation = d.Question, d.Options, strings.TrimSpace(q.Explanation)
 
@@ -397,19 +412,17 @@ Return JSON {"results": [{"i": same number, "correct": 0-based index of the ONE 
 - no other question in this list asks the same thing; if two do, turn down the weaker one.
 Expect to turn down some of them.
 %s`, b.Subject, b.Chapter, b.Level, b.reference(), list),
-		Temperature: 0, Reasoning: "medium", Timeout: 90 * time.Second, Careful: true,
+		Temperature: 0, Reasoning: "medium", Timeout: 90 * time.Second, Careful: true, MaxTokens: 3000,
 	}, func(text string) error {
-		var got struct {
-			Results []verdict `json:"results"`
-		}
-		if err := decode(text, &got); err != nil {
+		got, err := decodeList[verdict](text, "results")
+		if err != nil {
 			return err
 		}
-		if len(got.Results) == 0 {
+		if len(got) == 0 {
 			return errors.New("no verdicts")
 		}
 		clear(byIndex)
-		for _, v := range got.Results {
+		for _, v := range got {
 			byIndex[v.I] = v
 		}
 		return nil
@@ -476,19 +489,17 @@ Answer each part yourself first, then compare with its model answer.
 Return JSON {"results": [{"i": same number, "problem": "the worst fault, or empty", "ok": true or false}]}.
 "ok" is true only if ALL of these hold, and you would put the question on a real board paper: every fact in the stem and the model answers is right, and the situation could really happen in Bangladesh; each prompt asks one thing; the whole question can be answered from this chapter; each model answer would get full marks; parts 3 and 4 need the stem; the stem does not give their answers away; it belongs to this subject and chapter; the Bangla is natural, in textbook terms and in the voice of a board paper; and the bn and en versions (when both are there) say the same thing.
 %s`, b.Subject, b.Chapter, b.Level, b.reference(), list),
-		Temperature: 0, Reasoning: "medium", Timeout: 90 * time.Second, Careful: true,
+		Temperature: 0, Reasoning: "medium", Timeout: 90 * time.Second, Careful: true, MaxTokens: 3000,
 	}, func(text string) error {
-		var got struct {
-			Results []verdict `json:"results"`
-		}
-		if err := decode(text, &got); err != nil {
+		got, err := decodeList[verdict](text, "results")
+		if err != nil {
 			return err
 		}
-		if len(got.Results) == 0 {
+		if len(got) == 0 {
 			return errors.New("no verdicts")
 		}
 		clear(good)
-		for _, v := range got.Results {
+		for _, v := range got {
 			good[v.I] = v.OK && strings.TrimSpace(v.Problem) == ""
 		}
 		return nil
