@@ -103,7 +103,9 @@ export default function QuestionTypeFields({
             'Upload the sound clip (MP3, M4A or OGG, up to 3 MB), then write four options and tick the right one.',
         mcq: '',
         cq: '',
+        structured: '',
         writing: '',
+        speaking: '',
     }[data.type];
 
     return (

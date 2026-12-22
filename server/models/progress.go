@@ -100,3 +100,14 @@ type Mastery struct {
 func (Mastery) TableName() string {
 	return "mastery"
 }
+
+// Ability is a student's measured ability in one subject, on the same scale as questions' DifficultyLogit.
+type Ability struct {
+	ID        int64     `json:"id"`
+	UserID    int64     `json:"user_id"`
+	SubjectID int64     `json:"subject_id"`
+	Theta     float64   `json:"theta"`
+	Answered  int       `json:"answered"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}

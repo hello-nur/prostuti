@@ -39,11 +39,12 @@ func BankQuestions(subjectIDs []int64, f BankFilters) *model.Builder[models.Ques
 	return withChapter(q, f.Chapter)
 }
 
-// CreativeQuestions are the published creative questions (CQ) of the given subjects.
+// CreativeQuestions are the published written questions of the given subjects: creative questions (CQ) and
+// past-paper style structured questions.
 func CreativeQuestions(subjectIDs []int64, f BankFilters) *model.Builder[models.Question] {
 	q := model.Query[models.Question]().
 		WhereEq("status", models.Published).
-		WhereEq("type", models.CQ).
+		WhereIn("type", models.WrittenTypes).
 		WhereIn("subject_id", subjectIDs)
 
 	return withChapter(q, f.Chapter)

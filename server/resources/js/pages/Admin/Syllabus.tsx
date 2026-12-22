@@ -1,7 +1,7 @@
-import { Link, router, useForm } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
-import ConceptCard from '@/components/ConceptCard';
+import ConceptCard, { VideoExplainer } from '@/components/ConceptCard';
 import type { Chapter, ConceptCard as ConceptCardType, Subject, Topic } from '@/types';
 
 interface TrackRow {
@@ -674,6 +674,7 @@ function ChapterRow({ chapter, curricula }: { chapter: Chapter & { topics?: Topi
 function TopicRow({ topic }: { topic: Topic }) {
     const [name, setName] = useState(topic.name);
     const [editing, setEditing] = useState(false);
+    const [video, setVideo] = useState(false);
 
     return (
         <div>
@@ -708,8 +709,16 @@ function TopicRow({ topic }: { topic: Topic }) {
                 >
                     {topic.card ? 'Card ✓' : 'Add card'}
                 </button>
+                <button
+                    className={`shrink-0 text-xs font-medium ${topic.video ? 'text-ok' : 'text-pri'} hover:underline`}
+                    aria-expanded={video}
+                    onClick={() => setVideo(!video)}
+                >
+                    {topic.video ? 'Video ✓' : 'Add video'}
+                </button>
             </div>
             {editing && <CardEditor topic={topic} onDone={() => setEditing(false)} />}
+            {video && <VideoEditor topic={topic} onDone={() => setVideo(false)} />}
         </div>
     );
 }
@@ -736,6 +745,7 @@ function CardEditor({ topic, onDone }: { topic: Topic; onDone: () => void }) {
         body_bn: data.body_bn,
         formula: data.formula,
         image: data.remove_image ? null : (topic.card?.image ?? null),
+        video: topic.video ?? null,
     };
 
     return (
@@ -820,6 +830,84 @@ function CardEditor({ topic, onDone }: { topic: Topic; onDone: () => void }) {
             <div>
                 <p className="mb-1 text-xs text-mute">Preview: what students see</p>
                 <ConceptCard card={preview} title={topic.name} />
+            </div>
+        </div>
+    );
+}
+
+function VideoEditor({ topic, onDone }: { topic: Topic; onDone: () => void }) {
+    const { videoMB } = usePage<{ videoMB: number }>().props;
+    const form = useForm<{ video_url: string; file: File | null }>({ video_url: topic.video_url ?? '', file: null });
+    const { data, setData, errors } = form;
+
+    return (
+        <div className="mt-2 mb-4 grid gap-3 rounded-xl border border-line p-3 lg:grid-cols-2">
+            <div className="space-y-2 text-sm">
+                <p className="text-xs text-mute">
+                    A short explainer students see under the concept card. Paste a YouTube link, or upload an MP4 or
+                    WebM file up to {videoMB} MB. An upload replaces a link, and a link replaces an upload.
+                </p>
+                <label className="block">
+                    YouTube link
+                    <input
+                        className="field mt-1"
+                        placeholder="https://youtu.be/…"
+                        value={data.video_url}
+                        onChange={(e) => setData('video_url', e.target.value)}
+                    />
+                </label>
+                <label className="block">
+                    Or upload a video
+                    <input
+                        type="file"
+                        accept="video/mp4,video/webm"
+                        className="field mt-1"
+                        onChange={(e) => setData('file', e.target.files?.[0] ?? null)}
+                    />
+                </label>
+                <Errors errors={errors} />
+                <div className="flex gap-2">
+                    <button
+                        className="btn-pri py-1.5"
+                        disabled={form.processing || (!data.video_url && !data.file)}
+                        onClick={() =>
+                            form.post(`/admin/topics/${topic.id}/video`, {
+                                forceFormData: true,
+                                preserveScroll: true,
+                                onSuccess: onDone,
+                            })
+                        }
+                    >
+                        {form.progress ? `Uploading ${form.progress.percentage ?? 0}%` : 'Save video'}
+                    </button>
+                    {topic.video && (
+                        <button
+                            className="btn-soft py-1.5 text-bad"
+                            onClick={() => {
+                                if (window.confirm('Remove this video?'))
+                                    router.delete(`/admin/topics/${topic.id}/video`, {
+                                        preserveScroll: true,
+                                        onSuccess: onDone,
+                                    });
+                            }}
+                        >
+                            Remove video
+                        </button>
+                    )}
+                </div>
+            </div>
+            <div>
+                <p className="mb-1 text-xs text-mute">What students see now</p>
+                {topic.video ? (
+                    <VideoExplainer video={topic.video} />
+                ) : (
+                    <p className="text-sm text-mute">No video yet.</p>
+                )}
+                {!topic.card && (
+                    <p className="mt-2 text-xs text-warn">
+                        Students see the video under the topic’s concept card, so add a card too.
+                    </p>
+                )}
             </div>
         </div>
     );

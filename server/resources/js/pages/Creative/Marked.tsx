@@ -13,7 +13,7 @@ export default function Marked({
     max,
 }: {
     answer: { id: number; status: string };
-    question: { id: number; stem: string; parts: CQPartInfo[] };
+    question: { id: number; type: string; stem: string; parts: CQPartInfo[] };
     image: string | null;
     parts: CQAnswerPart[];
     total: number;
@@ -77,6 +77,7 @@ export default function Marked({
                     <CQPartResult
                         key={p.id}
                         info={p}
+                        kind={question.type}
                         part={parts.find((x) => x.cq_part_id === p.id)}
                         answerId={answer.id}
                     />

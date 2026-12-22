@@ -64,6 +64,18 @@ export default function AdminLayout({ title, children }: { title: string; childr
                     show: has('questions.import') || has('questions.publish'),
                 },
                 { href: '/admin/syllabus', label: 'Syllabus', icon: 'book', show: has('syllabus.edit') },
+                {
+                    href: '/admin/curriculum',
+                    label: 'Curriculum versions',
+                    icon: 'calendar',
+                    show: has('syllabus.edit'),
+                },
+                {
+                    href: '/admin/adaptive',
+                    label: 'Adaptive difficulty',
+                    icon: 'chart',
+                    show: has('questions.publish') || has('adaptive.manage'),
+                },
             ],
         },
         {
@@ -103,6 +115,13 @@ export default function AdminLayout({ title, children }: { title: string; childr
             items: [
                 { href: '/admin/notices', label: 'Notices', icon: 'megaphone', show: has('notices.manage') },
                 { href: '/admin/tickets', label: 'Problem reports', icon: 'chat', show: has('support.handle') },
+                {
+                    href: '/admin/board',
+                    label: 'Ask a teacher',
+                    icon: 'chat',
+                    show: has('support.handle') || has('classes.teach'),
+                },
+                { href: '/admin/circulars', label: 'Circulars', icon: 'calendar', show: has('circulars.manage') },
                 { href: '/admin/help-articles', label: 'Help articles', icon: 'book', show: has('help.manage') },
                 { href: '/admin/campaigns', label: 'Campaigns', icon: 'megaphone', show: has('notices.manage') },
                 { href: '/admin/notifications', label: 'Notifications', icon: 'bell', show: has('notices.manage') },
@@ -165,6 +184,7 @@ export default function AdminLayout({ title, children }: { title: string; childr
                 { href: '/admin/study-settings', label: 'Study settings', icon: 'timer', show: has('settings.edit') },
                 { href: '/admin/leagues', label: 'Leagues', icon: 'award', show: has('settings.edit') },
                 { href: '/admin/public-pages', label: 'Public pages', icon: 'book', show: has('settings.edit') },
+                { href: '/admin/parents', label: 'Parents', icon: 'user', show: has('settings.edit') },
                 { href: '/admin/app', label: 'Android app', icon: 'upload', show: has('settings.edit') },
                 { href: '/admin/audit', label: 'Audit log', icon: 'check', show: has('audit.view') },
             ],

@@ -103,6 +103,21 @@ type Settings struct {
 
 	// IELTSPerDay is how many IELTS Writing answers a student may have scored in 24 hours; 0 turns scoring off.
 	IELTSPerDay int `json:"ielts_per_day"`
+	// SpeakingPerDay is how many IELTS Speaking tests a student may take in 24 hours; 0 turns the speaking partner off.
+	SpeakingPerDay int `json:"speaking_per_day"`
+	// SpeakingSeconds is the longest recording, in seconds, a student may send for one Speaking question.
+	SpeakingSeconds int `json:"speaking_seconds"`
+	// TranscribeModel is the Groq speech-to-text model that writes down Speaking answers.
+	TranscribeModel string `json:"transcribe_model"`
+
+	// Parents sets the weekly summary parents get about a linked child.
+	Parents Parents `json:"parents"`
+
+	// Board sets the Ask a teacher board and topic video uploads.
+	Board Board `json:"board"`
+
+	// Adaptive holds the thresholds of the nightly question statistics and adaptive Daily Dose picking.
+	Adaptive Adaptive `json:"adaptive"`
 
 	// SnapPerDay is how many photographed questions a student may have explained in 24 hours; 0 turns it off.
 	SnapPerDay int `json:"snap_per_day"`
@@ -112,6 +127,58 @@ type Settings struct {
 	// A limit of 0 sends every change to an admin.
 	StudyChangeFreeLimit  int `json:"study_change_free_limit"`
 	StudyChangeWindowDays int `json:"study_change_window_days"`
+}
+
+// Parents sets what parents get about a linked child.
+type Parents struct {
+	// WeeklySMS sends the weekly summary by text message to parents who asked for it; the link always works.
+	WeeklySMS bool `json:"weekly_sms"`
+	// MaxChildren is how many children one parent account may follow.
+	MaxChildren int `json:"max_children"`
+	// SMSEn and SMSBn are the weekly text, with {name}, {streak}, {mastered}, {mocks}, {answers} and {link}.
+	SMSEn string `json:"sms_en"`
+	SMSBn string `json:"sms_bn"`
+}
+
+func DefaultParents() Parents {
+	return Parents{
+		WeeklySMS: true, MaxChildren: 5,
+		SMSEn: "Prostuti: {name} this week: {streak}-day streak, {mastered} chapters mastered, {mocks} mock tests, {answers} questions. {link}",
+		SMSBn: "প্রস্তুতি: এ সপ্তাহে {name}: {streak} দিনের ধারা, {mastered}টি অধ্যায় আয়ত্ত, {mocks}টি মডেল টেস্ট, {answers}টি প্রশ্ন। {link}",
+	}
+}
+
+// Board sets how often students may ask on the Ask a teacher board, and how large an uploaded topic video may be.
+type Board struct {
+	// QuestionsPerDay is how many questions a student may ask in 24 hours; 0 closes the board to new questions.
+	QuestionsPerDay int `json:"questions_per_day"`
+	// VideoMB is the largest topic video, in megabytes, content managers may upload; longer explainers go on YouTube.
+	VideoMB int `json:"video_mb"`
+}
+
+func DefaultBoard() Board {
+	return Board{QuestionsPerDay: 3, VideoMB: 40}
+}
+
+// Adaptive sets the nightly question statistics and how far above a student's ability the Daily Dose aims.
+type Adaptive struct {
+	// MinAnswers is how many answers a question needs before its statistics count.
+	MinAnswers int `json:"min_answers"`
+	// TooEasy and TooHard flag questions whose share of right answers is at least or at most these.
+	TooEasy float64 `json:"too_easy"`
+	TooHard float64 `json:"too_hard"`
+	// MinDiscrimination flags questions whose discrimination is below it: strong students get them wrong as often as
+	// weak ones.
+	MinDiscrimination float64 `json:"min_discrimination"`
+	// Above is how far above the student's ability, in logits, the Daily Dose aims: 0.5 gives about a 40% chance of a
+	// wrong answer, which is hard enough to stretch and easy enough to keep going.
+	Above float64 `json:"above"`
+	// AbilityDays is how many days of answers a student's ability is estimated from.
+	AbilityDays int `json:"ability_days"`
+}
+
+func DefaultAdaptive() Adaptive {
+	return Adaptive{MinAnswers: 30, TooEasy: 0.95, TooHard: 0.20, MinDiscrimination: 0, Above: 0.5, AbilityDays: 180}
 }
 
 // CQMarking is the AI marking of written creative-question answers.
@@ -366,6 +433,12 @@ func Defaults() Settings {
 		// A student who picked the wrong group, or moves up a class, fixes it a few times a year without waiting.
 		StudyChangeFreeLimit:  5,
 		StudyChangeWindowDays: 365,
+		Adaptive:              DefaultAdaptive(),
+		Parents:               DefaultParents(),
+		Board:                 DefaultBoard(),
+		SpeakingPerDay:        1,
+		SpeakingSeconds:       150,
+		TranscribeModel:       "whisper-large-v3-turbo",
 	}
 }
 

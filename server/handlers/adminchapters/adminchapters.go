@@ -41,11 +41,16 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	link := catalog.MediaLinker(r)
 	for i := range subjects {
 		for j := range subjects[i].Chapters {
-			for _, t := range subjects[i].Chapters[j].Topics {
+			topics := subjects[i].Chapters[j].Topics
+			for k := range topics {
+				t := &topics[k]
+				t.Video = catalog.TopicVideo(link, t.VideoURL, t.VideoPath)
 				if t.Card != nil {
-					t.Card.Image = catalog.ImageURL(r, t.Card.ImagePath)
+					t.Card.Image = link(t.Card.ImagePath)
+					t.Card.Video = t.Video
 				}
 			}
 		}
@@ -56,7 +61,8 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Admin/Syllabus", inertia.Props{"levels": levels, "subjects": subjects, "curricula": cfg.Curricula})
+	return inertia.Render("Admin/Syllabus", inertia.Props{"levels": levels, "subjects": subjects, "curricula": cfg.Curricula,
+		"videoMB": cfg.Board.VideoMB})
 }
 
 type ChapterForm struct {

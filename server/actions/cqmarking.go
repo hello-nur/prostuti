@@ -188,9 +188,7 @@ func MarkCQAnswer(ctx context.Context, answerID int64) error {
 			continue
 		}
 		in := ai.CQPart{Number: p.Part.Part, Prompt: p.Part.Prompt, Marks: p.Part.Marks, Answer: deref(p.Answer)}
-		if p.Part.Part >= 1 && p.Part.Part <= len(models.CQPartLabels) {
-			in.Label = models.CQPartLabels[p.Part.Part-1]
-		}
+		in.Label = models.PartLabel(answer.Question.Type, p.Part.Part)
 		if p.Part.ModelAnswer != nil {
 			in.ModelAnswer = *p.Part.ModelAnswer
 		}

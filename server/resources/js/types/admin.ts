@@ -12,17 +12,20 @@ export interface AdminOption {
 export type QuestionKind =
     | 'mcq'
     | 'cq'
+    | 'structured'
     | 'picture'
     | 'match'
     | 'fill'
     | 'truefalse'
     | 'order'
     | 'listening'
-    | 'writing';
+    | 'writing'
+    | 'speaking';
 
 export const kindText: Record<QuestionKind, string> = {
     mcq: 'MCQ (4 options)',
     cq: 'Creative question (CQ)',
+    structured: 'Structured, past-paper style (O/A Level)',
     picture: 'Picture options',
     match: 'Match two lists',
     fill: 'Fill in the blank',
@@ -30,6 +33,7 @@ export const kindText: Record<QuestionKind, string> = {
     order: 'Put in order',
     listening: 'Listening (sound + MCQ)',
     writing: 'IELTS Writing prompt',
+    speaking: 'IELTS Speaking question',
 };
 
 export interface AdminPart {
@@ -62,7 +66,9 @@ export interface AdminQuestion {
     audio_url?: string | null;
     audio_path?: string | null;
     option_images?: (string | null)[];
-    stats_flag: 'too_easy' | 'too_hard' | null;
+    stats_flag: 'too_easy' | 'too_hard' | 'strong_wrong' | null;
+    difficulty_logit?: number | null;
+    discrimination?: number | null;
     explanation: string | null;
     difficulty: number;
     language: string;
@@ -123,4 +129,5 @@ export const reasonText: Record<string, string> = {
 export const flagText: Record<string, string> = {
     too_easy: 'Almost everyone gets this right',
     too_hard: 'Almost everyone gets this wrong',
+    strong_wrong: 'Strong students get this wrong',
 };

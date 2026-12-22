@@ -74,6 +74,13 @@ const groups: Group[] = [
                 icon: 'pen',
                 categories: ['ielts'],
             },
+            {
+                href: '/ielts/speaking',
+                label: 'IELTS Speaking',
+                hint: 'Speak, then get band estimates',
+                icon: 'mic',
+                categories: ['ielts'],
+            },
         ],
     },
     {
@@ -133,6 +140,7 @@ const groups: Group[] = [
             { href: '/today', label: 'Daily Dose', hint: 'Today’s short set and your streak', icon: 'check' },
             { href: '/quests', label: 'Quests', hint: 'Goals, badges and pictures to share', icon: 'award' },
             { href: '/friends', label: 'Friends', hint: 'Challenges and study groups', icon: 'user' },
+            { href: '/ask', label: 'Ask a teacher', hint: 'Teachers answer your questions', icon: 'chat' },
             {
                 href: '/classes',
                 label: 'My classes',
@@ -171,7 +179,7 @@ function trackCategory(slug: string | null): 'school' | 'board' | 'admission' | 
     if (!slug) return 'none';
     if (slug.startsWith('class-') || slug === 'primary' || slug === 'ebtedayi' || slug === 'dakhil' || slug === 'alim')
         return 'school';
-    if (slug.startsWith('ssc-') || slug.startsWith('hsc-')) return 'board';
+    if (/^(ssc|hsc|diploma|o-level|a-level)-/.test(slug)) return 'board';
     if (
         slug.startsWith('du-') ||
         slug === 'engg' ||
@@ -404,6 +412,10 @@ export function AccountMenu({ user }: { user: AuthUser }) {
                         <Link href="/profile/class" className={`${row} text-ink hover:bg-pri-soft/60`}>
                             <Icon name="book" className="size-5 text-mute" />
                             Class and group
+                        </Link>
+                        <Link href="/parent" className={`${row} text-ink hover:bg-pri-soft/60`}>
+                            <Icon name="user" className="size-5 text-mute" />
+                            For parents · অভিভাবক
                         </Link>
                         {user.is_staff && (
                             <Link href="/admin" className={`${row} text-warn hover:bg-warn-soft`}>
