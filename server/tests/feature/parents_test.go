@@ -165,6 +165,10 @@ func TestParentsOpenTheirOwnAccountFromTheChildsLink(t *testing.T) {
 	stranger := client.Create(factories.User)
 	client.ActingAs(&stranger).Get("/dashboard").AssertRedirect("/profile/class")
 	client.ActingAs(&stranger).Post("/parent/account", url.Values{}).AssertRedirect("/parent")
+	stranger, err := model.Find[models.User](ctx, stranger.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
 	client.ActingAs(&stranger).Get("/dashboard").AssertRedirect("/parent")
 	client.ActingAs(&child).Post("/parent/account", url.Values{}).AssertRedirect("/parent")
 	saved, err := model.Find[models.User](ctx, child.ID)

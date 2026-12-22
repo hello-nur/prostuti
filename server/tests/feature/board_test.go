@@ -29,7 +29,7 @@ func TestStudentsAskModeratorsApproveAndTeachersAnswer(t *testing.T) {
 	manager := client.Create(factories.WithRole(models.ContentManagerRole, models.Scope{}))
 	chapter := chapterOf(t, client, "ssc_phy", 2)
 	topic := topicWithQuestions(t, client, chapter, "Velocity", 0)
-	changeSettings(t, client, func(s *settings.Settings) { s.Board.AIAnswers = false })
+	changeSettings(t, client, func(s *settings.Settings) { s.StaffTwoFactor, s.Board.AIAnswers = false, false })
 	ask := url.Values{"subject_id": {id(chapter.SubjectID)}, "chapter_id": {id(chapter.ID)},
 		"body": {"Why is velocity a vector but speed is not?"}}
 
@@ -196,7 +196,7 @@ func TestStaffSendAWaitingQuestionToTheAITutor(t *testing.T) {
 	support := client.Create(factories.WithRole(models.SupportRole, models.Scope{}))
 	reviewer := client.Create(factories.WithRole(models.ReviewerRole, models.Scope{}))
 	chapter := chapterOf(t, client, "ssc_phy", 1)
-	changeSettings(t, client, func(s *settings.Settings) { s.Board.AIAnswers = false })
+	changeSettings(t, client, func(s *settings.Settings) { s.StaffTwoFactor, s.Board.AIAnswers = false, false })
 	client.ActingAs(&student).Get("/ask").AssertOK().AssertProp("board.ai", false)
 	client.ActingAs(&student).From("/ask").Post("/ask", url.Values{"subject_id": {id(chapter.SubjectID)}, "body": {"What is the SI unit of force?"}}).
 		AssertRedirectBackWithoutErrors()

@@ -18,7 +18,8 @@ func TestStaffFillAndLimitIELTSPractice(t *testing.T) {
 	client := tests.New(t)
 	ctx := client.Context()
 	student := client.Create(factories.Student)
-	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	admin := client.Create(factories.SuperAdmin)
+	manager := client.Create(factories.WithRole(models.ContentManagerRole, models.Scope{}))
 	support := client.Create(factories.WithRole(models.SupportRole, models.Scope{}))
 
 	// With no questions the student pages say so kindly instead of offering a test that cannot start.
@@ -48,6 +49,9 @@ func TestStaffFillAndLimitIELTSPractice(t *testing.T) {
 		AssertOK().AssertProp("start.type", "speaking").AssertProp("start.chapter_id", speaking.ID)
 
 	form := url.Values{"ielts_per_day": {"4"}, "speaking_per_day": {"2"}, "speaking_seconds": {"10"}, "transcribe_model": {"whisper-large-v3"}, "ielts_for_all": {"false"}}
+	// Content managers fill the parts; only staff who may change AI limits set these.
+	client.ActingAs(&manager).Get("/admin/ielts").AssertOK().AssertProp("can.limits", false)
+	client.ActingAs(&manager).From("/admin/ielts").Put("/admin/ielts", form).AssertForbidden()
 	client.ActingAs(&admin).From("/admin/ielts").Put("/admin/ielts", form).AssertRedirectBackWithErrors("speaking_seconds")
 	form.Set("speaking_seconds", "120")
 	client.ActingAs(&admin).From("/admin/ielts").Put("/admin/ielts", form).AssertRedirectBackWithoutErrors()
