@@ -1,6 +1,7 @@
 import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/AppLayout';
+import { language, say, t } from '@/lib/lang';
 import ConceptCard from '@/components/ConceptCard';
 import EmptyState from '@/components/EmptyState';
 import Icon from '@/components/Icon';
@@ -48,6 +49,7 @@ export default function Show({
     mastery?: Record<number, ChapterMastery>;
     levels?: [string, string][];
 }) {
+    const name = say(subject.name_en, subject.name_bn);
     const [reading, setReading] = useState<number | null>(null);
     const [several, setSeveral] = useState(false);
     const [picked, setPicked] = useState<number[]>([]);
@@ -91,13 +93,16 @@ export default function Show({
     };
 
     return (
-        <AppLayout title={subject.name_en}>
+        <AppLayout title={name}>
             <section className="card p-5">
                 <div className="flex items-center gap-4">
                     <SubjectArt slug={subject.slug} icon={subject.icon} className="h-18 w-24 shrink-0" />
                     <div className="min-w-0 flex-1">
-                        <h1 className="text-2xl font-bold">{subject.name_en}</h1>
-                        <p className="text-mute">{subject.name_bn}</p>
+                        <h1 className="text-2xl font-bold">{name}</h1>
+                        {/* The board prints both names, so students meet the other one here. */}
+                        {subject.name_en !== subject.name_bn && (
+                            <p className="text-mute">{language === 'bn' ? subject.name_en : subject.name_bn}</p>
+                        )}
                     </div>
                 </div>
                 <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
@@ -106,9 +111,7 @@ export default function Show({
                         style={{ width: `${chapters.length ? Math.round((strong / chapters.length) * 100) : 0}%` }}
                     />
                 </div>
-                <p className="mt-1.5 text-sm text-mute">
-                    {strong} of {chapters.length} chapters strong · {chapters.length}টির মধ্যে {strong}টি অধ্যায়ে ভালো
-                </p>
+                <p className="mt-1.5 text-sm text-mute">{t('{0} of {1} chapters strong', strong, chapters.length)}</p>
                 {next && (
                     <button
                         type="button"
@@ -116,12 +119,12 @@ export default function Show({
                         disabled={busy}
                         onClick={() => practise([next.id])}
                     >
-                        {levelOf(next) === 0 ? 'Start' : 'Go on'}: {next.number}. {next.name}
+                        {levelOf(next) === 0 ? t('Start') : t('Go on')}: {next.number}. {next.name}
                     </button>
                 )}
                 <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
                     <label className="text-sm text-mute" htmlFor="count">
-                        Questions at a time · কয়টি প্রশ্ন
+                        {t('Questions at a time')}
                     </label>
                     <select
                         id="count"
@@ -139,26 +142,26 @@ export default function Show({
                         disabled={busy || available.length === 0}
                         onClick={() => practise([])}
                     >
-                        Practise whole subject · পুরো বিষয়
+                        {t('Practise whole subject')}
                     </button>
                     <button
                         type="button"
                         className="btn-soft"
                         disabled={offline === 'saving'}
                         onClick={() => void keepOffline()}
-                        title="Keep this subject's questions on this device to practise without internet"
+                        title={t("Keep this subject's questions on this device to practise without internet")}
                     >
                         {offline === 'saved'
-                            ? '✓ Saved for offline · অফলাইনে আছে'
+                            ? t('✓ Saved for offline')
                             : offline === 'saving'
-                              ? 'Saving…'
+                              ? t('Saving…')
                               : offline === 'failed'
-                                ? 'Could not save, try again'
-                                : '⬇ Download for offline · অফলাইনে রাখো'}
+                                ? t('Could not save, try again')
+                                : t('⬇ Download for offline')}
                     </button>
                     {offline === 'saved' && (
                         <a href="/offline.html" className="text-sm text-pri hover:underline">
-                            Practise offline
+                            {t('Practise offline')}
                         </a>
                     )}
                 </div>
@@ -167,15 +170,14 @@ export default function Show({
 
             {chapters.length === 0 ? (
                 <EmptyState
-                    text="The chapters of this subject are being added."
-                    bn="এই বিষয়ের অধ্যায়গুলো যোগ করা হচ্ছে।"
+                    text={t('The chapters of this subject are being added.')}
                     href="/dashboard"
-                    action="Other subjects · অন্য বিষয়"
+                    action={t('Other subjects')}
                 />
             ) : (
                 <>
                     <div className="mt-8 mb-3 flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="text-lg font-semibold">Chapters · অধ্যায়</h2>
+                        <h2 className="text-lg font-semibold">{t('Chapters')}</h2>
                         {available.length > 1 && (
                             <button
                                 type="button"
@@ -186,7 +188,7 @@ export default function Show({
                                     setPicked([]);
                                 }}
                             >
-                                {several ? 'Cancel · বাতিল' : 'Practise several together · একসাথে কয়েকটি'}
+                                {several ? t('Cancel') : t('Practise several together')}
                             </button>
                         )}
                     </div>
@@ -204,7 +206,7 @@ export default function Show({
                                         {several && (
                                             <input
                                                 type="checkbox"
-                                                aria-label={`Select ${c.name}`}
+                                                aria-label={t('Select {0}', c.name)}
                                                 disabled={empty}
                                                 checked={picked.includes(c.id)}
                                                 onChange={(e) =>
@@ -226,8 +228,12 @@ export default function Show({
                                             <h3 className="font-semibold leading-snug">{c.name}</h3>
                                             <p className="text-sm text-mute">
                                                 {empty
-                                                    ? 'Questions coming soon · প্রশ্ন আসছে'
-                                                    : `${levels[level]?.[0] ?? 'Not started'} · ${levels[level]?.[1] ?? ''} · ${c.questions_count} questions`}
+                                                    ? t('Questions coming soon')
+                                                    : t(
+                                                          '{0} · {1} questions',
+                                                          say(...(levels[level] ?? ['Not started', 'শুরু হয়নি'])),
+                                                          c.questions_count,
+                                                      )}
                                             </p>
                                         </div>
                                         {level > 0 && (
@@ -255,9 +261,7 @@ export default function Show({
                                                 onClick={() => setReading(reading === c.id ? null : c.id)}
                                             >
                                                 <Icon name="book" className="size-5" />
-                                                <span>
-                                                    Read<span className="block text-[13px] font-normal">পড়ো</span>
-                                                </span>
+                                                <span>{t('Read')}</span>
                                             </button>
                                             <button
                                                 type="button"
@@ -266,10 +270,7 @@ export default function Show({
                                                 onClick={() => practise([c.id])}
                                             >
                                                 <Icon name="pen" className="size-5" />
-                                                <span>
-                                                    Practise
-                                                    <span className="block text-[13px] font-normal">অনুশীলন</span>
-                                                </span>
+                                                <span>{t('Practise')}</span>
                                             </button>
                                             <button
                                                 type="button"
@@ -278,15 +279,13 @@ export default function Show({
                                                 onClick={() => test(c)}
                                             >
                                                 <Icon name="timer" className="size-5" />
-                                                <span>
-                                                    Test<span className="block text-[13px] font-normal">পরীক্ষা</span>
-                                                </span>
+                                                <span>{t('Test')}</span>
                                             </button>
                                         </div>
                                     )}
                                     {!several && !readable && !empty && (
                                         <p className="mt-2 text-[13px] text-mute">
-                                            Notes for this chapter are coming soon. · নোট শিগগিরই আসছে।
+                                            {t('Notes for this chapter are coming soon.')}
                                         </p>
                                     )}
                                     {!several && reading === c.id && (
@@ -298,7 +297,7 @@ export default function Show({
                                                     rel="noreferrer"
                                                     className="btn-soft w-full"
                                                 >
-                                                    📄 Formula and summary sheet (PDF) · সূত্র শিট
+                                                    {t('📄 Formula and summary sheet (PDF)')}
                                                 </a>
                                             )}
                                             {own.map((k) => (
@@ -319,8 +318,8 @@ export default function Show({
                                 onClick={() => practise(picked)}
                             >
                                 {picked.length === 0
-                                    ? 'Tick the chapters you want · অধ্যায় বেছে নাও'
-                                    : `Practise ${picked.length} chapter${picked.length > 1 ? 's' : ''} · অনুশীলন`}
+                                    ? t('Tick the chapters you want')
+                                    : t('Practise {0} chapter{1}', picked.length, picked.length > 1 ? 's' : '')}
                             </button>
                         </div>
                     )}

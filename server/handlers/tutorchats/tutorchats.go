@@ -15,6 +15,7 @@ import (
 
 	"app/actions"
 	"app/catalog"
+	"app/lang"
 	"app/models"
 )
 
@@ -236,7 +237,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Chat deleted.")
+	lang.Flash(r, "toast", "Chat deleted.")
 	return web.RedirectRoute("tutor.index")
 }
 

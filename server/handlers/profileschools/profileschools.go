@@ -3,12 +3,12 @@ package profileschools
 
 import (
 	"go.laravel.com/db"
-	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/lang"
 	"app/models"
 )
 
@@ -37,7 +37,7 @@ func Update(r *web.Request) *web.Response {
 	if resp := Save(r, models.CurrentUser(r)); resp != nil {
 		return resp
 	}
-	inertia.Flash(r, "toast", "School saved.")
+	lang.Flash(r, "toast", "School saved.")
 
 	return web.Back()
 }

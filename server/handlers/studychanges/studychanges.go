@@ -6,11 +6,11 @@ import (
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
-	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 )
 
@@ -43,7 +43,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Request cancelled. · অনুরোধ বাতিল হয়েছে।")
+	lang.Flash(r, "toast", "Request cancelled. · অনুরোধ বাতিল হয়েছে।")
 
 	return web.RedirectRoute("profile.class.edit")
 }

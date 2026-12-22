@@ -26,6 +26,8 @@ type AIPracticeRequest struct {
 	Count      int
 	Difficulty int
 	Language   string
+	// BanglaTitle names the set by its subjects' Bangla names.
+	BanglaTitle bool
 }
 
 // StartAIPractice creates an AI practice set that waits for the AI to write its questions.
@@ -61,6 +63,10 @@ func StartAIPractice(ctx context.Context, user *models.User, in AIPracticeReques
 		}
 		seenSubjects[c.SubjectID] = struct{}{}
 		subjectIDs = append(subjectIDs, c.SubjectID)
+		if in.BanglaTitle && c.Subject.NameBn != "" {
+			names = append(names, c.Subject.NameBn)
+			continue
+		}
 		names = append(names, c.Subject.NameEn)
 	}
 

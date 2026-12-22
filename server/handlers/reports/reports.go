@@ -1,13 +1,13 @@
 package reports
 
 import (
-	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 )
 
@@ -36,7 +36,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Thanks! A reviewer will check this question.")
+	lang.Flash(r, "toast", "Thanks! A reviewer will check this question.")
 
 	return web.Back()
 }

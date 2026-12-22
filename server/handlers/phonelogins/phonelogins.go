@@ -12,6 +12,7 @@ import (
 
 	"app/actions"
 	"app/handlers/phonecodes"
+	"app/lang"
 )
 
 func Create(r *web.Request) *web.Response {
@@ -50,7 +51,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if user.BlockedAt != nil {
-		inertia.Flash(r, "error", "This account is blocked. Contact Prostuti support.")
+		lang.Flash(r, "error", "This account is blocked. Contact Prostuti support.")
 		return web.RedirectRoute("login")
 	}
 

@@ -17,6 +17,7 @@ import (
 	"app/actions"
 	"app/catalog"
 	"app/jobs"
+	"app/lang"
 	"app/models"
 	"app/settings"
 )
@@ -188,9 +189,9 @@ func Store(r *web.Request) *web.Response {
 		return resp
 	}
 	if actions.BoardAIOn(r) {
-		inertia.Flash(r, "toast", "Sent. The AI tutor is writing your answer. · পাঠানো হয়েছে। এআই টিউটর উত্তর লিখছে।")
+		lang.Flash(r, "toast", "Sent. The AI tutor is writing your answer. · পাঠানো হয়েছে। এআই টিউটর উত্তর লিখছে।")
 	} else {
-		inertia.Flash(r, "toast", "Sent. A moderator checks it, then a teacher answers. · পাঠানো হয়েছে। যাচাইয়ের পর শিক্ষক উত্তর দেবেন।")
+		lang.Flash(r, "toast", "Sent. A moderator checks it, then a teacher answers. · পাঠানো হয়েছে। যাচাইয়ের পর শিক্ষক উত্তর দেবেন।")
 	}
 
 	return web.Back()

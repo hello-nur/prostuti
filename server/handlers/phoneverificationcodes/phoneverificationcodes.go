@@ -5,10 +5,10 @@ import (
 	"errors"
 
 	"go.laravel.com/auth"
-	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 )
 
@@ -27,7 +27,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Invalid("code", "We could not send the SMS right now. Try again in a few minutes.")
 	}
 
-	inertia.Flash(r, "toast", "We sent you a new code.")
+	lang.Flash(r, "toast", "We sent you a new code.")
 
 	return web.Back()
 }

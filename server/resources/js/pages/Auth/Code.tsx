@@ -1,5 +1,6 @@
 import { Form, Link } from '@inertiajs/react';
 import AuthShell from '@/components/AuthShell';
+import { t } from '@/lib/lang';
 import { CodeField, FieldError, SubmitButton } from '@/components/AuthFields';
 
 export default function Code({ phone }: { phone: string }) {
@@ -7,16 +8,16 @@ export default function Code({ phone }: { phone: string }) {
 
     return (
         <AuthShell
-            title="Enter the code"
-            titleBn="কোড লিখুন"
+            title={t('Enter the code')}
+
             lead={
                 <>
-                    We sent a 6-digit code by SMS to <span className="font-semibold text-ink">{local}</span>.
+                    {t('We sent a 6-digit code by SMS to')} <span className="font-semibold text-ink">{local}</span>.
                 </>
             }
             footer={
                 <Link href="/login" className="hover:text-ink">
-                    Use another number
+                    {t('Use another number')}
                 </Link>
             }
         >
@@ -24,7 +25,7 @@ export default function Code({ phone }: { phone: string }) {
                 {({ errors, processing }) => (
                     <>
                         <CodeField error={errors.code} />
-                        <SubmitButton processing={processing}>Sign in</SubmitButton>
+                        <SubmitButton processing={processing}>{t('Sign in')}</SubmitButton>
                     </>
                 )}
             </Form>
@@ -36,7 +37,7 @@ export default function Code({ phone }: { phone: string }) {
                             className="text-sm font-medium text-pri underline-offset-4 hover:underline disabled:opacity-50"
                             disabled={processing}
                         >
-                            Didn’t get it? Send a new code
+                            {t('Didn’t get it? Send a new code')}
                         </button>
                         <FieldError message={errors.phone} />
                     </>

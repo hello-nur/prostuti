@@ -69,6 +69,9 @@ with sync_playwright() as p:
     admin = browser.new_context(viewport={"width": 1280, "height": 860}).new_page()
     watch(admin)
     admin.goto(BASE + "/login")
+    # Pages open in Bangla; this check reads the English ones.
+    admin.get_by_role("button", name="English", exact=True).click()
+    expect(admin.locator("html")).to_have_attribute("lang", "en")
     admin.fill("input[name=name]", "Nur Owner")
     admin.fill("input[name=email]", ADMIN)
     admin.click("text=Sign in for testing")

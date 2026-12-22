@@ -15,6 +15,7 @@ import (
 
 	"app/actions"
 	"app/catalog"
+	"app/lang"
 	"app/models"
 )
 
@@ -96,9 +97,9 @@ func Store(r *web.Request) *web.Response {
 		return resp
 	}
 	if accepted {
-		inertia.Flash(r, "toast", "You are now friends.")
+		lang.Flash(r, "toast", "You are now friends.")
 	} else {
-		inertia.Flash(r, "toast", "Friend request sent.")
+		lang.Flash(r, "toast", "Friend request sent.")
 	}
 
 	return web.Back()
@@ -134,7 +135,7 @@ func Update(r *web.Request) *web.Response {
 	if resp := Accept(r, models.CurrentUser(r)); resp != nil {
 		return resp
 	}
-	inertia.Flash(r, "toast", "You are now friends.")
+	lang.Flash(r, "toast", "You are now friends.")
 
 	return web.Back()
 }

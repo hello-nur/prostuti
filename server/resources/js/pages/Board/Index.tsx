@@ -1,5 +1,6 @@
 import { Link, useForm } from '@inertiajs/react';
 import AppLayout from '@/layouts/AppLayout';
+import { say, t } from '@/lib/lang';
 import ItemCard from '@/components/board/ItemCard';
 import type { BoardItem } from '@/components/board/types';
 import { useWritingRefresh } from '@/components/board/useWritingRefresh';
@@ -40,20 +41,22 @@ export default function BoardIndex({ board }: { board: Page }) {
     useWritingRefresh(board.items);
 
     return (
-        <AppLayout title="Ask a question">
-            <h1 className="text-2xl font-bold">Ask a question · প্রশ্ন করো</h1>
+        <AppLayout title={t('Ask a question')}>
+            <h1 className="text-2xl font-bold">{t('Ask a question')}</h1>
             <p className="mt-1 text-sm text-mute">
                 {board.ai
-                    ? 'Stuck on something? The AI tutor answers in a minute or two, and a second reading checks the answer first. Everyone who studies the subject can read it, and teachers can correct it. · আটকে গেলে প্রশ্ন করো; এআই টিউটর উত্তর লিখে যাচাই করে দেখাবে, শিক্ষক চাইলে সংশোধন করবেন।'
-                    : 'Stuck on something? Ask about any of your subjects. A moderator checks each question, then an approved teacher answers it here for everyone. · আটকে গেলে প্রশ্ন করো; যাচাইয়ের পর শিক্ষক উত্তর দেবেন।'}
+                    ? t(
+                          'Stuck on something? The AI tutor answers in a minute or two, and a second reading checks the answer first. Everyone who studies the subject can read it, and teachers can correct it.',
+                      )
+                    : t(
+                          'Stuck on something? Ask about any of your subjects. A moderator checks each question, then an approved teacher answers it here for everyone.',
+                      )}
             </p>
 
             {board.subjects.length === 0 ? (
-                <p className="card mt-4 p-4 text-sm">Choose your class or exam on your profile first.</p>
+                <p className="card mt-4 p-4 text-sm">{t('Choose your class or exam on your profile first.')}</p>
             ) : board.per_day === 0 ? (
-                <p className="card mt-4 p-4 text-sm">
-                    The board is not taking new questions just now. · এখন নতুন প্রশ্ন নেওয়া হচ্ছে না।
-                </p>
+                <p className="card mt-4 p-4 text-sm">{t('The board is not taking new questions just now.')}</p>
             ) : (
                 <form
                     className="card mt-4 grid gap-3 p-4 text-sm"
@@ -64,7 +67,7 @@ export default function BoardIndex({ board }: { board: Page }) {
                 >
                     <div className="grid gap-3 sm:grid-cols-2">
                         <label className="block">
-                            Subject · বিষয়
+                            {t('Subject')}
                             <select
                                 className="field mt-1"
                                 value={form.data.subject_id}
@@ -78,13 +81,13 @@ export default function BoardIndex({ board }: { board: Page }) {
                             >
                                 {board.subjects.map((s) => (
                                     <option key={s.id} value={s.id}>
-                                        {s.name_en} · {s.name_bn}
+                                        {say(s.name_en, s.name_bn)}
                                     </option>
                                 ))}
                             </select>
                         </label>
                         <label className="block">
-                            Chapter (optional) · অধ্যায়
+                            {t('Chapter (optional)')}
                             <select
                                 className="field mt-1"
                                 value={form.data.chapter_id ?? ''}
@@ -92,7 +95,7 @@ export default function BoardIndex({ board }: { board: Page }) {
                                     form.setData('chapter_id', e.target.value ? Number(e.target.value) : null)
                                 }
                             >
-                                <option value="">Any chapter</option>
+                                <option value="">{t('Any chapter')}</option>
                                 {chosen?.chapters.map((c) => (
                                     <option key={c.id} value={c.id}>
                                         {c.number}. {c.name}
@@ -102,14 +105,14 @@ export default function BoardIndex({ board }: { board: Page }) {
                         </label>
                     </div>
                     <label className="block">
-                        Your question · তোমার প্রশ্ন
+                        {t('Your question')}
                         <textarea
                             className="field mt-1"
                             rows={4}
                             maxLength={1000}
                             value={form.data.body}
                             onChange={(e) => form.setData('body', e.target.value)}
-                            placeholder="Write the question and what you tried. · প্রশ্ন আর তুমি কী চেষ্টা করেছ লেখো।"
+                            placeholder={t('Write the question and what you tried.')}
                         />
                     </label>
                     {Object.values(form.errors).map((e) => (
@@ -122,19 +125,19 @@ export default function BoardIndex({ board }: { board: Page }) {
                             className="btn-pri"
                             disabled={form.processing || board.left === 0 || form.data.body.length < 15}
                         >
-                            Ask · পাঠাও
+                            {t('Ask')}
                         </button>
                         <span className="text-xs text-mute">
-                            {board.left} of {board.per_day} left today · আজ বাকি {board.left}
+                            {t('{0} of {1} left today', board.left, board.per_day, board.left)}
                         </span>
                     </div>
                 </form>
             )}
 
             {board.subjects.length > 1 && (
-                <nav className="mt-6 flex flex-wrap gap-2 text-sm" aria-label="Subjects">
+                <nav className="mt-6 flex flex-wrap gap-2 text-sm" aria-label={t('Subjects')}>
                     <Link href="/ask" className={`chip ${board.subject ? '' : 'bg-pri text-white'}`}>
-                        All subjects
+                        {t('All subjects')}
                     </Link>
                     {board.subjects.map((s) => (
                         <Link
@@ -142,7 +145,7 @@ export default function BoardIndex({ board }: { board: Page }) {
                             href={`/ask?subject=${s.slug}`}
                             className={`chip ${board.subject === s.slug ? 'bg-pri text-white' : ''}`}
                         >
-                            {s.name_en}
+                            {say(s.name_en, s.name_bn)}
                         </Link>
                     ))}
                 </nav>
@@ -150,7 +153,7 @@ export default function BoardIndex({ board }: { board: Page }) {
 
             <div className="mt-4 space-y-3">
                 {board.items.length === 0 ? (
-                    <p className="text-sm text-mute">No questions yet. Be the first to ask. · এখনো কোনো প্রশ্ন নেই।</p>
+                    <p className="text-sm text-mute">{t('No questions yet. Be the first to ask.')}</p>
                 ) : (
                     board.items.map((item) => <ItemCard key={item.id} item={item} />)
                 )}

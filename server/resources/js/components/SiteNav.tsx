@@ -1,6 +1,8 @@
+import LanguageSwitch from '@/components/LanguageSwitch';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import Icon, { type IconName } from '@/components/Icon';
+import { t } from '@/lib/lang';
 import type { AuthUser, SharedProps } from '@/types';
 import { roleText } from '@/types';
 
@@ -9,7 +11,6 @@ type Tone = 'green' | 'amber' | 'red' | 'blue' | 'purple';
 type Item = {
     href: string;
     label: string;
-    bn: string;
     hint: string;
     icon: IconName;
     tone: Tone;
@@ -20,7 +21,7 @@ type Item = {
     /** Track categories that see this item. Empty means every signed-in student. */
     categories?: Category[];
 };
-type Group = { label: string; bn: string; icon: IconName; items: Item[] };
+type Group = { label: string; icon: IconName; items: Item[] };
 
 const tones: Record<Tone, string> = {
     green: 'bg-pri-soft text-pri',
@@ -36,58 +37,51 @@ const olderStudents: Category[] = ['board', 'admission', 'job', 'english'];
 // Every student page sits under one of these four places; Home is beside them.
 const groups: Group[] = [
     {
-        label: 'Study',
-        bn: 'পড়াশোনা',
+        label: t('Study'),
         icon: 'book',
         items: [
             {
                 href: '/dashboard#subjects',
-                label: 'Subjects',
-                bn: 'বিষয়',
-                hint: 'Chapters to read and practise',
+                label: t('Subjects'),
+                hint: t('Chapters to read and practise'),
                 icon: 'book',
                 tone: 'green',
             },
             {
                 href: '/bank',
-                label: 'Board questions',
-                bn: 'বোর্ড প্রশ্ন',
-                hint: 'Past SSC, HSC and admission MCQs',
+                label: t('Board questions'),
+                hint: t('Past SSC, HSC and admission MCQs'),
                 icon: 'list',
                 tone: 'blue',
                 categories: ['board', 'admission'],
             },
             {
                 href: '/creative',
-                label: 'Creative questions',
-                bn: 'সৃজনশীল প্রশ্ন',
-                hint: 'CQ with model answers',
+                label: t('Creative questions'),
+                hint: t('CQ with model answers'),
                 icon: 'pen',
                 tone: 'purple',
                 categories: ['board', 'admission'],
             },
             {
                 href: '/tutor',
-                label: 'AI tutor',
-                bn: 'AI শিক্ষক',
-                hint: 'Ask anything in your syllabus',
+                label: t('AI tutor'),
+                hint: t('Ask anything in your syllabus'),
                 icon: 'chat',
                 tone: 'amber',
                 categories: ['board', 'admission', 'job'],
             },
             {
                 href: '/ask',
-                label: 'Ask a question',
-                bn: 'প্রশ্ন করো',
-                hint: 'The AI tutor answers, teachers check',
+                label: t('Ask a question'),
+                hint: t('The AI tutor answers, teachers check'),
                 icon: 'chat',
                 tone: 'green',
             },
             {
                 href: '/ielts/writing',
-                label: 'IELTS Writing',
-                bn: 'IELTS রাইটিং',
-                hint: 'Band scores and feedback on your essay',
+                label: t('IELTS Writing'),
+                hint: t('Band scores and feedback on your essay'),
                 icon: 'pen',
                 tone: 'purple',
                 ielts: true,
@@ -95,9 +89,8 @@ const groups: Group[] = [
             },
             {
                 href: '/ielts/speaking',
-                label: 'IELTS Speaking',
-                bn: 'IELTS স্পিকিং',
-                hint: 'Speak, then get band estimates',
+                label: t('IELTS Speaking'),
+                hint: t('Speak, then get band estimates'),
                 icon: 'mic',
                 tone: 'red',
                 ielts: true,
@@ -105,18 +98,16 @@ const groups: Group[] = [
             },
             {
                 href: '/snap',
-                label: 'Snap a question',
-                bn: 'ছবি তুলে প্রশ্ন',
-                hint: 'Photograph any question for a step-by-step answer',
+                label: t('Snap a question'),
+                hint: t('Photograph any question for a step-by-step answer'),
                 icon: 'search',
                 tone: 'blue',
                 categories: ['school'],
             },
             {
                 href: '/current-affairs',
-                label: 'Current affairs',
-                bn: 'সাম্প্রতিক ঘটনা',
-                hint: 'Each month’s news, 100 questions a month',
+                label: t('Current affairs'),
+                hint: t('Each month’s news, 100 questions a month'),
                 icon: 'megaphone',
                 tone: 'red',
                 categories: ['job'],
@@ -124,56 +115,49 @@ const groups: Group[] = [
         ],
     },
     {
-        label: 'Practise',
-        bn: 'অনুশীলন',
+        label: t('Practise'),
         icon: 'pen',
         items: [
             {
                 href: '/mistakes',
-                label: 'My mistakes',
-                bn: 'আমার ভুল',
-                hint: 'Wrong answers due for review today',
+                label: t('My mistakes'),
+                hint: t('Wrong answers due for review today'),
                 icon: 'refresh',
                 tone: 'red',
             },
             {
                 href: '/ai-practice',
-                label: 'AI practice',
-                bn: 'AI অনুশীলন',
-                hint: 'Fresh questions on one chapter',
+                label: t('AI practice'),
+                hint: t('Fresh questions on one chapter'),
                 icon: 'sparkles',
                 tone: 'purple',
                 categories: ['board', 'admission', 'job'],
             },
             {
                 href: '/bookmarks',
-                label: 'Saved',
-                bn: 'সংরক্ষিত',
-                hint: 'Questions you kept, with notes',
+                label: t('Saved'),
+                hint: t('Questions you kept, with notes'),
                 icon: 'bookmark',
                 tone: 'blue',
             },
             {
                 href: '/friends',
-                label: 'Friends',
-                bn: 'বন্ধু',
-                hint: 'Challenges and study groups',
+                label: t('Friends'),
+                hint: t('Challenges and study groups'),
                 icon: 'user',
                 tone: 'green',
             },
             {
                 href: '/quests',
-                label: 'Quests',
-                bn: 'লক্ষ্য ও ব্যাজ',
-                hint: 'Goals, badges and pictures to share',
+                label: t('Quests'),
+                hint: t('Goals, badges and pictures to share'),
                 icon: 'award',
                 tone: 'amber',
             },
             {
                 href: '/school-battle',
-                label: 'School battle',
-                bn: 'স্কুলের লড়াই',
-                hint: 'Your school against the rest',
+                label: t('School battle'),
+                hint: t('Your school against the rest'),
                 icon: 'trophy',
                 tone: 'red',
                 categories: ['school'],
@@ -181,58 +165,51 @@ const groups: Group[] = [
         ],
     },
     {
-        label: 'Exams',
-        bn: 'পরীক্ষা',
+        label: t('Exams'),
         icon: 'timer',
         items: [
             {
                 href: '/tests/new',
-                label: 'Mock test',
-                bn: 'মডেল টেস্ট',
-                hint: 'Timed, with negative marking',
+                label: t('Mock test'),
+                hint: t('Timed, with negative marking'),
                 icon: 'timer',
                 tone: 'green',
             },
             {
                 href: '/exams',
-                label: 'Live and model exams',
-                bn: 'লাইভ পরীক্ষা',
-                hint: 'Sit with everyone, see your rank',
+                label: t('Live and model exams'),
+                hint: t('Sit with everyone, see your rank'),
                 icon: 'calendar',
                 tone: 'red',
                 categories: ['board', 'admission', 'job'],
             },
             {
                 href: '/tests',
-                label: 'My tests',
-                bn: 'আমার পরীক্ষা',
-                hint: 'Every test you have taken',
+                label: t('My tests'),
+                hint: t('Every test you have taken'),
                 icon: 'list',
                 tone: 'blue',
             },
             {
                 href: '/results',
-                label: 'Results',
-                bn: 'ফলাফল',
-                hint: 'Board, BCS and job results by roll',
+                label: t('Results'),
+                hint: t('Board, BCS and job results by roll'),
                 icon: 'award',
                 tone: 'amber',
                 categories: ['board', 'admission', 'job'],
             },
             {
                 href: '/notices',
-                label: 'Notices',
-                bn: 'নোটিশ',
-                hint: 'Exam dates and announcements',
+                label: t('Notices'),
+                hint: t('Exam dates and announcements'),
                 icon: 'megaphone',
                 tone: 'blue',
                 categories: ['board', 'admission', 'job'],
             },
             {
                 href: '/circulars',
-                label: 'Circulars',
-                bn: 'বিজ্ঞপ্তি',
-                hint: 'Admission and job circulars for your group',
+                label: t('Circulars'),
+                hint: t('Admission and job circulars for your group'),
                 icon: 'list',
                 tone: 'purple',
                 plain: true,
@@ -241,49 +218,43 @@ const groups: Group[] = [
         ],
     },
     {
-        label: 'Me',
-        bn: 'আমি',
+        label: t('Me'),
         icon: 'user',
         items: [
             {
                 href: '/progress',
-                label: 'Progress',
-                bn: 'অগ্রগতি',
-                hint: 'Strong and weak chapters',
+                label: t('Progress'),
+                hint: t('Strong and weak chapters'),
                 icon: 'chart',
                 tone: 'green',
             },
             {
                 href: '/leaderboard',
-                label: 'Leaderboard',
-                bn: 'লিডারবোর্ড',
-                hint: 'This week in your group and district',
+                label: t('Leaderboard'),
+                hint: t('This week in your group and district'),
                 icon: 'trophy',
                 tone: 'amber',
                 categories: ['board', 'admission', 'job'],
             },
             {
                 href: '/classes',
-                label: 'My classes',
-                bn: 'আমার ক্লাস',
-                hint: 'Homework from your teachers',
+                label: t('My classes'),
+                hint: t('Homework from your teachers'),
                 icon: 'book',
                 tone: 'purple',
                 categories: ['school'],
             },
             {
                 href: '/profile',
-                label: 'Profile',
-                bn: 'প্রোফাইল',
-                hint: 'Your details, class and group',
+                label: t('Profile'),
+                hint: t('Your details, class and group'),
                 icon: 'user',
                 tone: 'red',
             },
             {
                 href: '/help',
-                label: 'Help',
-                bn: 'সাহায্য',
-                hint: 'How Prostuti works',
+                label: t('Help'),
+                hint: t('How Prostuti works'),
                 icon: 'chat',
                 tone: 'purple',
             },
@@ -390,9 +361,7 @@ function MenuItem({ item, active, onSelect }: { item: Item; active: boolean; onS
                 <Icon name={item.icon} />
             </span>
             <span className="min-w-0">
-                <span className={`block text-sm font-semibold ${active ? 'text-pri' : 'text-ink'}`}>
-                    {item.label} · {item.bn}
-                </span>
+                <span className={`block text-sm font-semibold ${active ? 'text-pri' : 'text-ink'}`}>{item.label}</span>
                 <span className="block text-xs text-mute">{item.hint}</span>
             </span>
         </Tag>
@@ -413,7 +382,6 @@ function MenuTile({ item, active, onSelect }: { item: Item; active: boolean; onS
                 <Icon name={item.icon} className="size-7" />
             </span>
             <span className="text-sm font-semibold leading-tight">{item.label}</span>
-            <span className="text-[13px] leading-tight text-mute">{item.bn}</span>
         </Tag>
     );
 }
@@ -469,9 +437,9 @@ export function DesktopNav() {
 
     if (parentOnly) {
         return (
-            <nav aria-label="Main" className="flex items-center gap-1">
+            <nav aria-label={t('Main')} className="flex items-center gap-1">
                 <Link href="/parent" className={`${pill} ${focus} ${pillState(isActive(path, '/parent'))}`}>
-                    My children · সন্তান
+                    {t('My children')}
                 </Link>
             </nav>
         );
@@ -479,13 +447,13 @@ export function DesktopNav() {
     if (noGroup) return null;
 
     return (
-        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label={t('Main')} className="hidden items-center gap-1 lg:flex">
             <Link
                 href="/dashboard"
                 aria-current={path === '/dashboard' ? 'page' : undefined}
                 className={`${pill} ${focus} ${pillState(path === '/dashboard')}`}
             >
-                Home
+                {t('Home')}
             </Link>
             {shown.map((g) => (
                 <GroupMenu key={g.label} group={g} />
@@ -508,7 +476,7 @@ export function Avatar({ user, className = 'size-9' }: { user: AuthUser; classNa
 export function NoticeBell({
     count: unread,
     href = '/notices',
-    name = 'Notices',
+    name = t('Notices'),
     icon = 'bell',
 }: {
     count: number;
@@ -519,7 +487,7 @@ export function NoticeBell({
     const active = usePath() === href;
     // Opening the page marks everything read, though this page's shared props were counted just before.
     const count = active ? 0 : unread;
-    const label = count > 0 ? `${name}, ${count} new` : name;
+    const label = count > 0 ? t('{0}, {1} new', name, count) : name;
 
     return (
         <Link
@@ -550,7 +518,7 @@ export function AccountMenu({ user }: { user: AuthUser }) {
                 type="button"
                 aria-expanded={open}
                 aria-controls={id}
-                aria-label="Your account"
+                aria-label={t('Your account')}
                 onClick={() => setOpen(!open)}
                 className={`flex items-center gap-1 rounded-full p-0.5 ${focus} ${open ? 'ring-2 ring-pri/40' : ''}`}
             >
@@ -566,27 +534,31 @@ export function AccountMenu({ user }: { user: AuthUser }) {
                             <p className="truncate text-xs text-mute">
                                 {user.is_staff
                                     ? user.role_names.join(', ') || roleText[user.role]
-                                    : (user.email ?? user.phone ?? 'Student')}
+                                    : (user.email ?? user.phone ?? t('Student'))}
                             </p>
                         </div>
+                    </div>
+
+                    <div className="border-b border-line p-2">
+                        <LanguageSwitch className="flex" />
                     </div>
                     <div className="pt-1.5">
                         <Link href="/profile" className={`${row} text-ink hover:bg-pri-soft/60`}>
                             <Icon name="user" className="size-5 text-mute" />
-                            Profile
+                            {t('Profile')}
                         </Link>
                         <Link href="/profile/class" className={`${row} text-ink hover:bg-pri-soft/60`}>
                             <Icon name="book" className="size-5 text-mute" />
-                            Class and group
+                            {t('Class and group')}
                         </Link>
                         <Link href="/parent" className={`${row} text-ink hover:bg-pri-soft/60`}>
                             <Icon name="user" className="size-5 text-mute" />
-                            For parents · অভিভাবক
+                            {t('For parents')}
                         </Link>
                         {user.is_staff && (
                             <Link href="/admin" className={`${row} text-warn hover:bg-warn-soft`}>
                                 <Icon name="shield" className="size-5" />
-                                Admin panel
+                                {t('Admin panel')}
                             </Link>
                         )}
                         <button
@@ -595,7 +567,7 @@ export function AccountMenu({ user }: { user: AuthUser }) {
                             className={`${row} text-bad hover:bg-bad-soft`}
                         >
                             <Icon name="logout" className="size-5" />
-                            Sign out
+                            {t('Sign out')}
                         </button>
                     </div>
                 </div>
@@ -636,7 +608,7 @@ export function TabBar() {
     return (
         <>
             <nav
-                aria-label="Main"
+                aria-label={t('Main')}
                 className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden"
             >
                 <div className="mx-auto flex h-16 max-w-xl">
@@ -649,7 +621,7 @@ export function TabBar() {
                         <span className={bubble(onHome)}>
                             <Icon name="home" />
                         </span>
-                        <span>Home</span>
+                        <span>{t('Home')}</span>
                     </Link>
                     {all.map((g) => {
                         const active = sheet ? sheet === g.label : g.items.some((i) => isActive(path, i.href));
@@ -675,18 +647,16 @@ export function TabBar() {
                     className="fixed inset-0 z-30 lg:hidden"
                     role="dialog"
                     aria-modal="true"
-                    aria-label={`${open.label} pages`}
+                    aria-label={t('{0} pages', open.label)}
                 >
                     <button
                         type="button"
-                        aria-label="Close"
+                        aria-label={t('Close')}
                         className="absolute inset-0 bg-black/40"
                         onClick={() => setSheet(null)}
                     />
                     <div className="absolute inset-x-0 bottom-[var(--tabbar)] mx-auto max-h-[75dvh] max-w-xl overflow-y-auto rounded-t-2xl border border-b-0 border-line bg-card p-3 pb-4 shadow-[0_-8px_30px_rgb(0_0_0/.18)]">
-                        <h2 className="px-2 pb-2 pt-1 font-semibold">
-                            {open.label} · {open.bn}
-                        </h2>
+                        <h2 className="px-2 pb-2 pt-1 font-semibold">{open.label}</h2>
                         <div className="grid grid-cols-3 gap-1">
                             {open.items.map((i) => (
                                 <MenuTile

@@ -16,6 +16,7 @@ import (
 
 	"app/actions"
 	"app/handlers/passwordresets"
+	"app/lang"
 	"app/models"
 )
 
@@ -81,7 +82,7 @@ func Store(r *web.Request) *web.Response {
 	}
 	r.Session().Forget(passwordresets.SessionKey)
 
-	inertia.Flash(r, "toast", "Your new password is saved.")
+	lang.Flash(r, "toast", "Your new password is saved.")
 
 	return web.Redirect("/dashboard")
 }

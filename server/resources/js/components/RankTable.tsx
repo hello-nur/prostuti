@@ -1,5 +1,7 @@
+import { place } from '@/lang/places';
 import { usePage } from '@inertiajs/react';
 import { round } from '@/components/format';
+import { t } from '@/lib/lang';
 import type { RankRow, SharedProps } from '@/types';
 
 function duration(seconds: number) {
@@ -14,7 +16,7 @@ export default function RankTable({
     ranks,
     mine,
     showTime = false,
-    unit = 'Score',
+    unit = t('Score'),
 }: {
     ranks: RankRow[];
     mine: RankRow | null;
@@ -25,7 +27,7 @@ export default function RankTable({
     const outside = mine && !ranks.some((r) => r.user_id === mine.user_id);
 
     if (ranks.length === 0) {
-        return <p className="card p-5 text-sm text-mute">Nobody here yet. Be the first.</p>;
+        return <p className="card p-5 text-sm text-mute">{t('Nobody here yet. Be the first.')}</p>;
     }
 
     const row = (r: RankRow) => (
@@ -40,9 +42,11 @@ export default function RankTable({
             <td className="max-w-0 py-2.5 pr-2">
                 <span className="block truncate">
                     {r.name}
-                    {r.user_id === me && <span className="ml-1 text-xs font-normal text-pri">(you)</span>}
+                    {r.user_id === me && <span className="ml-1 text-xs font-normal text-pri">{t('(you)')}</span>}
                 </span>
-                {r.district && <span className="block truncate text-xs font-normal text-mute">{r.district}</span>}
+                {r.district && (
+                    <span className="block truncate text-xs font-normal text-mute">{place(r.district)}</span>
+                )}
             </td>
             <td className="py-2.5 pr-2 text-right tabular-nums">{round(r.score)}</td>
             <td className="hidden py-2.5 pr-2 text-right text-sm tabular-nums text-mute sm:table-cell">
@@ -59,11 +63,13 @@ export default function RankTable({
             <table className="w-full table-fixed text-sm">
                 <thead className="border-b border-line text-left text-xs text-mute">
                     <tr>
-                        <th className="w-14 py-2 pl-4 font-medium">Rank</th>
-                        <th className="py-2 font-medium">Student</th>
+                        <th className="w-14 py-2 pl-4 font-medium">{t('Rank')}</th>
+                        <th className="py-2 font-medium">{t('Student')}</th>
                         <th className="w-20 py-2 pr-2 text-right font-medium">{unit}</th>
-                        <th className="hidden w-28 py-2 pr-2 text-right font-medium sm:table-cell">Right / wrong</th>
-                        {showTime && <th className="w-20 py-2 pr-4 text-right font-medium">Time</th>}
+                        <th className="hidden w-28 py-2 pr-2 text-right font-medium sm:table-cell">
+                            {t('Right / wrong')}
+                        </th>
+                        {showTime && <th className="w-20 py-2 pr-4 text-right font-medium">{t('Time')}</th>}
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-line">

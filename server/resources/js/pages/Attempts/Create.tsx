@@ -1,9 +1,11 @@
+import { place } from '@/lang/places';
 import { useForm } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 import AppLayout from '@/layouts/AppLayout';
+import { say, t } from '@/lib/lang';
 import type { Chapter, MockTemplate, Subject, Topic, Track } from '@/types';
 
-const levels = ['Any', 'Very easy', 'Easy', 'Medium', 'Hard', 'Very hard'];
+const levels = [t('Any'), t('Very easy'), t('Easy'), t('Medium'), t('Hard'), t('Very hard')];
 
 export default function Create({
     track,
@@ -23,7 +25,7 @@ export default function Create({
     category?: string;
 }) {
     const ready = useForm({ template_id: 0 });
-    const subjectName = useMemo(() => new Map(subjects.map((s) => [s.id, s.name_en])), [subjects]);
+    const subjectName = useMemo(() => new Map(subjects.map((s) => [s.id, say(s.name_en, s.name_bn)])), [subjects]);
     const form = useForm({
         mode: 'mock',
         source: 'system',
@@ -119,7 +121,7 @@ export default function Create({
     }, 0);
 
     return (
-        <AppLayout title={mock ? 'New mock test' : 'New practice set'}>
+        <AppLayout title={mock ? t('New mock test') : t('New practice set')}>
             <form
                 onSubmit={(e) => {
                     e.preventDefault();
@@ -128,34 +130,43 @@ export default function Create({
                 className="grid gap-6 lg:grid-cols-[1fr_320px]"
             >
                 <section>
-                    <h1 className="text-2xl font-bold">{mock ? 'New mock test' : 'New practice set'}</h1>
+                    <h1 className="text-2xl font-bold">{mock ? t('New mock test') : t('New practice set')}</h1>
                     <p className="mt-1 text-sm text-mute">
                         {ai
-                            ? 'Pick chapters from one or more subjects. The AI writes fresh questions for the chapters you choose.'
-                            : 'Pick subjects. Open a subject to choose only some chapters; otherwise the whole subject is used.'}
+                            ? t(
+                                  'Pick chapters from one or more subjects. The AI writes fresh questions for the chapters you choose.',
+                              )
+                            : t(
+                                  'Pick subjects. Open a subject to choose only some chapters; otherwise the whole subject is used.',
+                              )}
                     </p>
                     {templates.length > 0 && (
                         <div className="mt-4">
-                            <p className="label">Real exam papers</p>
+                            <p className="label">{t('Real exam papers')}</p>
                             <p className="mb-2 text-xs text-mute">
-                                Same number of questions from each subject as the real exam.
+                                {t('Same number of questions from each subject as the real exam.')}
                             </p>
                             {ready.errors.template_id && (
                                 <p className="mb-2 text-sm text-bad">{ready.errors.template_id}</p>
                             )}
                             <ul className="grid gap-3 sm:grid-cols-2">
-                                {templates.map((t) => {
-                                    const n = t.distribution.reduce((m, p) => m + p.count, 0);
+                                {templates.map((paper) => {
+                                    const n = paper.distribution.reduce((m, p) => m + p.count, 0);
                                     return (
-                                        <li key={t.id} className="card flex flex-col p-4">
-                                            <span className="font-semibold">{t.name_en}</span>
-                                            <span className="text-sm text-mute">{t.name_bn}</span>
+                                        <li key={paper.id} className="card flex flex-col p-4">
+                                            <span className="font-semibold">{say(paper.name_en, paper.name_bn)}</span>
                                             <span className="mt-1 text-sm">
-                                                {n} questions · {t.duration_minutes} minutes ·{' '}
-                                                {t.negative_mark ? `−${t.negative_mark} per wrong` : 'no negative'}
+                                                {t(
+                                                    '{0} questions · {1} minutes · {2}',
+                                                    n,
+                                                    paper.duration_minutes,
+                                                    paper.negative_mark
+                                                        ? t('−{0} per wrong', paper.negative_mark)
+                                                        : t('no negative'),
+                                                )}
                                             </span>
                                             <span className="mt-1 text-xs text-mute">
-                                                {t.distribution
+                                                {paper.distribution
                                                     .map((p) => `${subjectName.get(p.subject_id) ?? ''} ${p.count}`)
                                                     .join(' · ')}
                                             </span>
@@ -164,28 +175,30 @@ export default function Create({
                                                 className="btn-pri mt-3 self-start"
                                                 disabled={ready.processing}
                                                 onClick={() => {
-                                                    ready.transform(() => ({ template_id: t.id }));
+                                                    ready.transform(() => ({ template_id: paper.id }));
                                                     ready.post('/tests');
                                                 }}
                                             >
-                                                Start this paper
+                                                {t('Start this paper')}
                                             </button>
                                         </li>
                                     );
                                 })}
                             </ul>
-                            <p className="label mt-6">Or build your own</p>
+                            <p className="label mt-6">{t('Or build your own')}</p>
                         </div>
                     )}
                     {form.errors.subject_ids && <p className="mt-3 text-sm text-bad">{form.errors.subject_ids}</p>}
                     {ai ? (
                         <div className="card mt-4 p-3">
                             <div className="flex items-baseline justify-between gap-3">
-                                <p className="label">Chapters</p>
-                                <p className="text-xs text-mute">{form.data.ai_chapter_ids.length} chosen</p>
+                                <p className="label">{t('Chapters')}</p>
+                                <p className="text-xs text-mute">{t('{0} chosen', form.data.ai_chapter_ids.length)}</p>
                             </div>
                             <p className="mb-2 text-xs text-mute">
-                                Pick chapters from one or more subjects. The AI spreads your question count across them.
+                                {t(
+                                    'Pick chapters from one or more subjects. The AI spreads your question count across them.',
+                                )}
                             </p>
                             <div className="max-h-96 space-y-3 overflow-auto pr-1">
                                 {subjects.map((s) => {
@@ -193,7 +206,7 @@ export default function Create({
                                     if (own.length === 0) return null;
                                     return (
                                         <div key={s.id}>
-                                            <p className="text-sm font-medium">{s.name_en}</p>
+                                            <p className="text-sm font-medium">{say(s.name_en, s.name_bn)}</p>
                                             <div className="grid gap-1 sm:grid-cols-2">
                                                 {own.map((c) => (
                                                     <label key={c.id} className="flex items-center gap-2 py-1 text-sm">
@@ -227,16 +240,21 @@ export default function Create({
                                         <div className="flex items-center gap-3 p-3">
                                             <input
                                                 type="checkbox"
-                                                aria-label={`Use ${s.name_en}`}
+                                                aria-label={t('Use {0}', say(s.name_en, s.name_bn))}
                                                 checked={form.data.subject_ids.includes(s.id)}
                                                 onChange={() => toggleSubject(s.id)}
                                                 className="size-4 accent-[var(--color-pri)]"
                                             />
                                             <span className="min-w-0 flex-1">
-                                                <span className="block text-sm font-medium">{s.name_en}</span>
+                                                <span className="block text-sm font-medium">
+                                                    {say(s.name_en, s.name_bn)}
+                                                </span>
                                                 <span className="block text-xs text-mute">
-                                                    {s.questions_count ?? 0} questions ·{' '}
-                                                    {chosen ? `${chosen} chapters chosen` : 'all chapters'}
+                                                    {t(
+                                                        '{0} questions · {1}',
+                                                        s.questions_count ?? 0,
+                                                        chosen ? t('{0} chapters chosen', chosen) : t('all chapters'),
+                                                    )}
                                                 </span>
                                             </span>
                                             <button
@@ -244,7 +262,7 @@ export default function Create({
                                                 className="text-sm text-pri hover:underline"
                                                 onClick={() => setOpen(open === s.id ? null : s.id)}
                                             >
-                                                {open === s.id ? 'Hide chapters' : 'Chapters'}
+                                                {open === s.id ? t('Hide chapters') : t('Chapters')}
                                             </button>
                                         </div>
                                         {open === s.id && (
@@ -275,7 +293,7 @@ export default function Create({
 
                     {!ai && chosenTopics.length > 0 && (
                         <div className="mt-4">
-                            <p className="label">Topics (optional)</p>
+                            <p className="label">{t('Topics (optional)')}</p>
                             <div className="flex flex-wrap gap-2">
                                 {chosenTopics.map((t) => (
                                     <button
@@ -298,11 +316,11 @@ export default function Create({
                 </section>
 
                 <aside className="card h-fit space-y-4 p-5 lg:sticky lg:top-24">
-                    <h2 className="font-semibold">Settings</h2>
+                    <h2 className="font-semibold">{t('Settings')}</h2>
                     <div
                         className="grid grid-cols-2 gap-1 rounded-xl bg-bg p-1"
                         role="radiogroup"
-                        aria-label="Kind of test"
+                        aria-label={t('Kind of test')}
                     >
                         {(['mock', 'practice'] as const).map((m) => (
                             <button
@@ -315,18 +333,18 @@ export default function Create({
                                     form.data.mode === m ? 'bg-card shadow-sm' : 'text-mute'
                                 }`}
                             >
-                                {m === 'mock' ? 'Timed mock' : 'Practice'}
+                                {m === 'mock' ? t('Timed mock') : t('Practice')}
                             </button>
                         ))}
                     </div>
                     <p className="text-xs text-mute">
                         {mock
-                            ? 'Answers show after you submit, like a real exam.'
-                            : 'The answer shows right after each question. No timer.'}
+                            ? t('Answers show after you submit, like a real exam.')
+                            : t('The answer shows right after each question. No timer.')}
                     </p>
                     <div>
                         <label className="label" htmlFor="source">
-                            Questions from
+                            {t('Questions from')}
                         </label>
                         <select
                             id="source"
@@ -334,21 +352,26 @@ export default function Create({
                             value={form.data.source}
                             onChange={(e) => setSource(e.target.value)}
                         >
-                            <option value="system">Question bank (system)</option>
-                            <option value="ai">AI-generated</option>
+                            <option value="system">{t('Question bank (system)')}</option>
+                            <option value="ai">{t('AI-generated')}</option>
                         </select>
                         <p className="text-xs text-mute">
                             {ai
-                                ? 'Fresh questions for the chapters you picked on the left, spread across them. A second AI checks every answer.'
-                                : 'Published questions from the question bank.'}
+                                ? t(
+                                      'Fresh questions for the chapters you picked on the left, spread across them. A second AI checks every answer.',
+                                  )
+                                : t('Published questions from the question bank.')}
                         </p>
                         {ai && (
                             <p className="text-xs text-mute">
                                 {form.data.ai_chapter_ids.length > 0
-                                    ? `${form.data.ai_chapter_ids.length} chapter${
-                                          form.data.ai_chapter_ids.length === 1 ? '' : 's'
-                                      } selected · ${form.data.count} questions.`
-                                    : 'Pick at least one chapter on the left.'}
+                                    ? t(
+                                          '{0} chapter{1} selected · {2} questions.',
+                                          form.data.ai_chapter_ids.length,
+                                          form.data.ai_chapter_ids.length === 1 ? '' : 's',
+                                          form.data.count,
+                                      )
+                                    : t('Pick at least one chapter on the left.')}
                             </p>
                         )}
                         {form.errors.ai_chapter_ids && (
@@ -357,7 +380,7 @@ export default function Create({
                     </div>
                     <div>
                         <label className="label" htmlFor="difficulty">
-                            Difficulty
+                            {t('Difficulty')}
                         </label>
                         <select
                             id="difficulty"
@@ -376,7 +399,7 @@ export default function Create({
                         <div className="grid grid-cols-2 gap-2">
                             <div>
                                 <label className="label" htmlFor="board">
-                                    Board
+                                    {t('Board')}
                                 </label>
                                 <select
                                     id="board"
@@ -384,20 +407,22 @@ export default function Create({
                                     value={form.data.board}
                                     onChange={(e) => form.setData('board', e.target.value)}
                                 >
-                                    <option value="">Any</option>
+                                    <option value="">{t('Any')}</option>
                                     {boards.map((b) => (
-                                        <option key={b}>{b}</option>
+                                        <option key={b} value={b}>
+                                            {place(b)}
+                                        </option>
                                     ))}
                                 </select>
                             </div>
                             <div>
                                 <label className="label" htmlFor="year">
-                                    Year
+                                    {t('Year')}
                                 </label>
                                 <input
                                     id="year"
                                     inputMode="numeric"
-                                    placeholder="Any"
+                                    placeholder={t('Any')}
                                     className="field"
                                     value={form.data.year}
                                     onChange={(e) =>
@@ -408,12 +433,12 @@ export default function Create({
                         </div>
                     )}
                     {(form.data.board || form.data.year) && (
-                        <p className="text-xs text-mute">Only past board questions match these filters.</p>
+                        <p className="text-xs text-mute">{t('Only past board questions match these filters.')}</p>
                     )}
                     {ai && (
                         <div>
                             <label className="label" htmlFor="ai_language">
-                                Language
+                                {t('Language')}
                             </label>
                             <select
                                 id="ai_language"
@@ -422,13 +447,13 @@ export default function Create({
                                 onChange={(e) => form.setData('ai_language', e.target.value)}
                             >
                                 <option value="bn">বাংলা</option>
-                                <option value="en">English</option>
+                                <option value="en">{t('English')}</option>
                             </select>
                         </div>
                     )}
                     <div>
                         <label className="label" htmlFor="count">
-                            Questions: {form.data.count}
+                            {t('Questions: {0}', form.data.count)}
                         </label>
                         <input
                             id="count"
@@ -445,7 +470,7 @@ export default function Create({
                     {!ai && mock && (
                         <div>
                             <label className="label" htmlFor="minutes">
-                                Time: {form.data.minutes} minutes
+                                {t('Time: {0} minutes', form.data.minutes)}
                             </label>
                             <input
                                 id="minutes"
@@ -468,19 +493,26 @@ export default function Create({
                                 onChange={(e) => form.setData('negative', e.target.checked)}
                                 className="accent-[var(--color-pri)]"
                             />
-                            Negative marking ({track.negative_mark || 0.25} per wrong answer)
+                            {t('Negative marking ({0} per wrong answer)', track.negative_mark || 0.25)}
                         </label>
                     )}
                     <p className="text-xs text-mute">
                         {ai
                             ? form.data.ai_chapter_ids.length > 0
-                                ? `${form.data.ai_chapter_ids.length} chapter${
-                                      form.data.ai_chapter_ids.length === 1 ? '' : 's'
-                                  } selected · ${form.data.count} questions requested.`
-                                : 'No chapter chosen yet.'
+                                ? t(
+                                      '{0} chapter{1} selected · {2} questions requested.',
+                                      form.data.ai_chapter_ids.length,
+                                      form.data.ai_chapter_ids.length === 1 ? '' : 's',
+                                      form.data.count,
+                                  )
+                                : t('No chapter chosen yet.')
                             : form.data.subject_ids.length
-                              ? `${pool} questions available${pool < form.data.count ? ', so the test will have fewer' : ''}.`
-                              : 'No subject chosen yet.'}
+                              ? t(
+                                    '{0} questions available{1}.',
+                                    pool,
+                                    pool < form.data.count ? t(', so the test will have fewer') : '',
+                                )
+                              : t('No subject chosen yet.')}
                     </p>
                     <button
                         className="btn-pri w-full"
@@ -489,7 +521,7 @@ export default function Create({
                             (ai ? form.data.ai_chapter_ids.length === 0 : form.data.subject_ids.length === 0)
                         }
                     >
-                        {mock ? 'Start test' : 'Start practice'}
+                        {mock ? t('Start test') : t('Start practice')}
                     </button>
                 </aside>
             </form>

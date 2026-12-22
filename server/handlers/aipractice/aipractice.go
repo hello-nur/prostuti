@@ -14,6 +14,7 @@ import (
 	"app/actions"
 	"app/catalog"
 	"app/jobs"
+	"app/lang"
 	"app/models"
 	"app/settings"
 )
@@ -86,6 +87,7 @@ func Store(r *web.Request) *web.Response {
 func Start(r *web.Request, user *models.User, chapterIDs []int64, count, difficulty int, language string) (*models.Attempt, error) {
 	attempt, err := actions.StartAIPractice(r, user, actions.AIPracticeRequest{
 		ChapterIDs: chapterIDs, Count: count, Difficulty: difficulty, Language: language,
+		BanglaTitle: lang.BanglaPage(r),
 	})
 	if err != nil {
 		return nil, err

@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import EmptyState from '@/components/EmptyState';
+import { dateLocale, say, t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
 
 interface Message {
@@ -34,7 +35,7 @@ const kinds: Record<string, string> = {
 };
 
 const when = (iso: string) =>
-    new Date(iso).toLocaleString('en-GB', {
+    new Date(iso).toLocaleString(dateLocale, {
         timeZone: 'Asia/Dhaka',
         day: 'numeric',
         month: 'short',
@@ -88,20 +89,19 @@ function BrowserPush({ vapid }: { vapid: string }) {
         }
     };
 
-    if (state === 'unsupported') return <p className="text-sm text-mute">This browser cannot show notifications.</p>;
+    if (state === 'unsupported')
+        return <p className="text-sm text-mute">{t('This browser cannot show notifications.')}</p>;
     if (state === 'blocked')
         return (
             <p className="text-sm text-mute">
-                Notifications are blocked for this site. Allow them in your browser's site settings. · ব্রাউজারের সেটিংসে
-                নোটিফিকেশন চালু করো।
+                {t("Notifications are blocked for this site. Allow them in your browser's site settings.")}
             </p>
         );
-    if (state === 'on')
-        return <p className="text-sm text-ok">✓ This browser gets notifications. · এই ব্রাউজারে নোটিফিকেশন চালু।</p>;
+    if (state === 'on') return <p className="text-sm text-ok">{t('✓ This browser gets notifications.')}</p>;
 
     return (
         <button type="button" className="btn-pri" onClick={turnOn} disabled={state === 'working'}>
-            Turn on notifications in this browser · নোটিফিকেশন চালু করো
+            {t('Turn on notifications in this browser')}
         </button>
     );
 }
@@ -127,16 +127,15 @@ export default function Inbox({
     );
 
     return (
-        <AppLayout title="Inbox">
-            <h1 className="text-2xl font-bold">Inbox · ইনবক্স</h1>
+        <AppLayout title={t('Inbox')}>
+            <h1 className="text-2xl font-bold">{t('Inbox')}</h1>
 
             {messages.length === 0 ? (
                 <EmptyState
                     icon="mail"
-                    text="No messages yet. Reminders, challenges and results arrive here."
-                    bn="এখনো কোনো বার্তা নেই। রিমাইন্ডার, চ্যালেঞ্জ ও ফলাফল এখানে আসবে।"
+                    text={t('No messages yet. Reminders, challenges and results arrive here.')}
                     href="/dashboard"
-                    action="Go to Home · হোমে যাও"
+                    action={t('Go to Home')}
                     className="mt-4"
                 />
             ) : (
@@ -147,18 +146,15 @@ export default function Inbox({
                                 {kinds[m.kind] ?? '✉️'}
                             </span>
                             <span className="min-w-0 flex-1">
-                                <b className="block">{m.title_bn}</b>
-                                <span className="block text-sm">{m.body_bn}</span>
-                                <span className="mt-1 block text-xs text-mute">
-                                    {m.title_en} · {m.body_en}
-                                </span>
+                                <b className="block">{say(m.title_en, m.title_bn)}</b>
+                                <span className="block text-sm">{say(m.body_en, m.body_bn)}</span>
                                 <span className="mt-1 block text-xs text-mute">
                                     {when(m.created_at)}
                                     {m.url && (
                                         <>
                                             {' · '}
                                             <a className="font-medium text-pri hover:underline" href={m.url}>
-                                                Open · খোলো
+                                                {t('Open')}
                                             </a>
                                         </>
                                     )}
@@ -169,7 +165,7 @@ export default function Inbox({
                 </ul>
             )}
 
-            <h2 className="mt-8 text-lg font-semibold">What you get · কী পাবে</h2>
+            <h2 className="mt-8 text-lg font-semibold">{t('What you get')}</h2>
             <form
                 className="card mt-2 grid gap-3 p-4"
                 onSubmit={(e) => {
@@ -178,7 +174,7 @@ export default function Inbox({
                 }}
             >
                 <label className="grid gap-1 text-sm">
-                    Daily reminder time · প্রতিদিনের রিমাইন্ডার
+                    {t('Daily reminder time')}
                     <input
                         type="time"
                         className="field w-40"
@@ -186,25 +182,23 @@ export default function Inbox({
                         onChange={(e) => form.setData('reminder_time', e.target.value)}
                     />
                     <span className="text-xs text-mute">
-                        Only on days you have not practised yet. Leave empty for no reminder. · যেদিন এখনো অনুশীলন করোনি
-                        শুধু সেদিন।
+                        {t('Only on days you have not practised yet. Leave empty for no reminder.')}
                     </span>
                     {form.errors.reminder_time && <span className="text-xs text-bad">{form.errors.reminder_time}</span>}
                 </label>
-                {toggle('reminders', 'Daily reminder · প্রতিদিনের রিমাইন্ডার')}
-                {toggle('news', 'News and exams from Prostuti · প্রস্তুতির খবর ও পরীক্ষা')}
-                {toggle('social', 'Friends and challenges · বন্ধু ও চ্যালেঞ্জ')}
-                {toggle('classes', "My teachers' assignments · শিক্ষকের অ্যাসাইনমেন্ট")}
+                {toggle('reminders', t('Daily reminder'))}
+                {toggle('news', t('News and exams from Prostuti'))}
+                {toggle('social', t('Friends and challenges'))}
+                {toggle('classes', t("My teachers' assignments"))}
                 <hr className="border-line" />
-                {toggle('push', 'Phone and browser notifications · ফোন ও ব্রাউজারে নোটিফিকেশন')}
-                {toggle('email', 'Emails for news and assignments · খবর ও অ্যাসাইনমেন্টের ইমেইল')}
+                {toggle('push', t('Phone and browser notifications'))}
+                {toggle('email', t('Emails for news and assignments'))}
                 <p className="text-xs text-mute">
-                    Nothing arrives between {quiet.start} and {quiet.end}; it waits until morning. · {quiet.start} থেকে{' '}
-                    {quiet.end} পর্যন্ত কিছু আসবে না।
+                    {t('Nothing arrives between {0} and {1}; it waits until morning.', quiet.start, quiet.end)}
                 </p>
                 <div>
                     <button className="btn-pri" disabled={form.processing}>
-                        Save · সংরক্ষণ
+                        {t('Save')}
                     </button>
                 </div>
             </form>

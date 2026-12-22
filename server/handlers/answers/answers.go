@@ -4,13 +4,13 @@ import (
 	"errors"
 
 	"go.laravel.com/auth"
-	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 )
 
@@ -46,7 +46,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if err := actions.CheckDevice(&attempt, actions.DeviceID(r)); err != nil {
-		inertia.Flash(r, "error", "This exam is open on another device. · পরীক্ষাটি অন্য ডিভাইসে খোলা।")
+		lang.Flash(r, "error", "This exam is open on another device. · পরীক্ষাটি অন্য ডিভাইসে খোলা।")
 		return web.RedirectRoute("exams.show", "exam", *attempt.ExamID)
 	}
 
@@ -57,7 +57,7 @@ func Update(r *web.Request) *web.Response {
 	}
 	switch {
 	case errors.Is(err, actions.ErrFinished), errors.Is(err, actions.ErrTimeUp), errors.Is(err, actions.ErrPreparing):
-		inertia.Flash(r, "error", err.Error())
+		lang.Flash(r, "error", err.Error())
 	case errors.Is(err, actions.ErrAlreadyGiven), errors.Is(err, actions.ErrBadOption):
 		return web.Invalid("option_id", err.Error())
 	case err != nil:

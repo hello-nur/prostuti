@@ -8,7 +8,6 @@ import (
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
-	"go.laravel.com/inertia"
 	"go.laravel.com/str"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
@@ -16,6 +15,7 @@ import (
 
 	"app/actions"
 	"app/handlers/tutorchats"
+	"app/lang"
 	"app/models"
 )
 
@@ -80,6 +80,6 @@ func Store(r *web.Request) *web.Response {
 	if len(to) > 1 {
 		sent = fmt.Sprintf("%d friends", len(to))
 	}
-	inertia.Flash(r, "toast", "Sent to "+sent+". They’ll find it in their inbox.")
+	lang.Flash(r, "toast", "Sent to "+sent+". They’ll find it in their inbox.")
 	return web.Back()
 }

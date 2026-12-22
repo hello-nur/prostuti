@@ -1,6 +1,8 @@
+import { place } from '@/lang/places';
 import { Link, router } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
 import { round } from '@/components/format';
+import { say, t } from '@/lib/lang';
 import Icon from '@/components/Icon';
 import RankTable from '@/components/RankTable';
 import AppLayout from '@/layouts/AppLayout';
@@ -38,12 +40,14 @@ export default function Show({
     const open = state === 'live' || state === 'open';
     const start = () => router.post(`/exams/${exam.id}/sitting`);
     const targetGroup =
-        [exam.track?.level?.name_en, exam.track?.name_en].filter(Boolean).join(' · ') || 'another study group';
+        [say(exam.track?.level?.name_en, exam.track?.level?.name_bn), say(exam.track?.name_en, exam.track?.name_bn)]
+            .filter(Boolean)
+            .join(' · ') || t('another study group');
 
     return (
         <AppLayout title={exam.title}>
             <Link href="/exams" className="text-sm text-mute hover:text-ink">
-                ← All exams
+                {t('← All exams')}
             </Link>
 
             <section className="card mt-3 p-5">
@@ -55,33 +59,43 @@ export default function Show({
                 {exam.description && <p className="mt-2 whitespace-pre-line text-sm">{exam.description}</p>}
 
                 <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-                    <Fact label="Questions" value={exam.questions_count ?? 0} />
-                    <Fact label="Time" value={`${exam.duration_minutes} min`} />
-                    <Fact label="Wrong answer" value={exam.negative_mark > 0 ? `−${exam.negative_mark}` : 'No cut'} />
-                    <Fact label="Finished" value={sat} />
+                    <Fact label={t('Questions')} value={exam.questions_count ?? 0} />
+                    <Fact label={t('Time')} value={t('{0} min', exam.duration_minutes)} />
+                    <Fact
+                        label={t('Wrong answer')}
+                        value={exam.negative_mark > 0 ? `−${exam.negative_mark}` : t('No cut')}
+                    />
+                    <Fact label={t('Finished')} value={sat} />
                 </dl>
 
                 {exam.kind === 'live' && exam.starts_at && (
                     <p className="mt-4 text-sm">
                         <Icon name="calendar" className="mr-1 inline size-4 align-[-3px] text-mute" />
-                        Opens {dhakaTime(exam.starts_at)}
-                        {exam.ends_at && `, closes ${dhakaTime(exam.ends_at)}`} (Bangladesh time)
+                        {t(
+                            'Opens {0}{1} (Bangladesh time)',
+                            dhakaTime(exam.starts_at),
+                            exam.ends_at && t(', closes {0}', dhakaTime(exam.ends_at)),
+                        )}
                     </p>
                 )}
                 {state === 'upcoming' && exam.starts_at && <Countdown to={exam.starts_at} now={now} />}
 
                 {!eligible && (
                     <p className="mt-3 rounded-xl bg-warn-soft p-3 text-sm text-warn">
-                        This exam is for {targetGroup}. You can view its details, but only students in that group can
-                        start it or see its results.
+                        {t(
+                            'This exam is for {0}. You can view its details, but only students in that group can start it or see its results.',
+                            targetGroup,
+                        )}
                     </p>
                 )}
 
                 {eligible && exam.kind === 'live' && open && !sitting && exam.entry_minutes && exam.starts_at ? (
                     <p className="mt-2 text-sm text-warn">
-                        Begin within {exam.entry_minutes} minutes of opening, by{' '}
-                        {dhakaTime(new Date(Date.parse(exam.starts_at) + exam.entry_minutes * 60_000).toISOString())}. ·
-                        খোলার {exam.entry_minutes} মিনিটের মধ্যে শুরু করতে হবে।
+                        {t(
+                            'Begin within {0} minutes of opening, by {1}.',
+                            exam.entry_minutes,
+                            dhakaTime(new Date(Date.parse(exam.starts_at) + exam.entry_minutes * 60_000).toISOString()),
+                        )}
                     </p>
                 ) : null}
 
@@ -89,37 +103,38 @@ export default function Show({
                     {other_device && sitting && !sitting.submitted_at ? (
                         <div className="w-full rounded-xl bg-warn-soft p-4 text-sm text-warn">
                             <p>
-                                This sitting is open on another phone or browser. Continue here and the other one stops.
-                                · পরীক্ষাটি অন্য ডিভাইসে খোলা। এখানে চালালে অন্যটি বন্ধ হবে।
+                                {t(
+                                    'This sitting is open on another phone or browser. Continue here and the other one stops.',
+                                )}
                             </p>
                             <button
                                 className="btn-pri mt-3"
                                 onClick={() => router.post(`/exams/${exam.id}/sitting`, { take_over: true })}
                             >
-                                Continue on this device
+                                {t('Continue on this device')}
                             </button>
                         </div>
                     ) : sitting ? (
                         <Link href={`/tests/${sitting.id}`} className="btn-pri">
-                            {sitting.submitted_at ? 'Review your answers' : 'Continue your sitting'}
+                            {sitting.submitted_at ? t('Review your answers') : t('Continue your sitting')}
                         </Link>
                     ) : open && eligible ? (
                         <button className="btn-pri" onClick={start}>
-                            Start the exam
+                            {t('Start the exam')}
                         </button>
                     ) : null}
                     {!sitting && open && eligible && exam.kind === 'live' && (
                         <p className="text-xs text-mute">
-                            You get one sitting. The clock does not stop, and it ends when the exam closes.
+                            {t('You get one sitting. The clock does not stop, and it ends when the exam closes.')}
                         </p>
                     )}
                     {sitting?.submitted_at && ranks && (
                         <p className="text-sm">
-                            Your score <strong>{round(sitting.score)}</strong>/{sitting.total}
+                            {t('Your score')} <strong>{round(sitting.score)}</strong>/{sitting.total}
                             {mine && (
                                 <>
                                     {' '}
-                                    · rank <strong>{mine.rank}</strong>
+                                    {t('· rank')} <strong>{mine.rank}</strong>
                                 </>
                             )}
                         </p>
@@ -129,11 +144,11 @@ export default function Show({
 
             <section className="mt-6">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="text-lg font-semibold">Ranks</h2>
+                    <h2 className="text-lg font-semibold">{t('Ranks')}</h2>
                     {ranks && (
                         <select
                             className="field w-auto"
-                            aria-label="Rank within a district"
+                            aria-label={t('Rank within a district')}
                             value={filters.district ?? ''}
                             onChange={(e) =>
                                 router.get(
@@ -143,9 +158,11 @@ export default function Show({
                                 )
                             }
                         >
-                            <option value="">Nationwide</option>
+                            <option value="">{t('Nationwide')}</option>
                             {districts.map((d) => (
-                                <option key={d}>{d}</option>
+                                <option key={d} value={d}>
+                                    {place(d)}
+                                </option>
                             ))}
                         </select>
                     )}
@@ -155,17 +172,15 @@ export default function Show({
                 ) : (
                     <p className="card p-5 text-sm text-mute">
                         {!eligible ? (
-                            <>Results are only available to students preparing for {targetGroup}.</>
+                            <>{t('Results are only available to students preparing for {0}.', targetGroup)}</>
                         ) : state === 'ended' && !merit_open ? (
-                            <>
-                                Answers are open. Ranks appear when the merit list is published. · মেধাতালিকা প্রকাশের পর
-                                র‍্যাঙ্ক দেখা যাবে।
-                            </>
+                            <>{t('Answers are open. Ranks appear when the merit list is published.')}</>
                         ) : (
                             <>
-                                Answers open when the exam ends
-                                {exam.ends_at ? `, at ${dhakaTime(exam.ends_at)}` : ''}; ranks when the merit list is
-                                published.
+                                {t(
+                                    'Answers open when the exam ends{0}; ranks when the merit list is published.',
+                                    exam.ends_at ? t(', at {0}', dhakaTime(exam.ends_at)) : '',
+                                )}
                             </>
                         )}
                     </p>
@@ -208,7 +223,7 @@ function Countdown({ to, now }: { to: string; now: string }) {
 
     return (
         <p className="mt-2 text-sm text-mute" aria-live="off">
-            Starts in{' '}
+            {t('Starts in')}{' '}
             <span className="font-mono font-semibold text-ink">
                 {d > 0 && `${d}d `}
                 {h}h {String(m).padStart(2, '0')}m {String(s).padStart(2, '0')}s

@@ -1,5 +1,7 @@
+import { place } from '@/lang/places';
 import { Link, router } from '@inertiajs/react';
 import RankTable from '@/components/RankTable';
+import { dateLocale, say, t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
 import type { RankRow, Track } from '@/types';
 
@@ -52,7 +54,7 @@ export default function Leaderboard({
             { preserveScroll: true, preserveState: true },
         );
     const showView = (v: string) => router.get('/leaderboard', { view: v }, { preserveScroll: true });
-    const since = new Date(week_started).toLocaleDateString('en-GB', {
+    const since = new Date(week_started).toLocaleDateString(dateLocale, {
         timeZone: 'Asia/Dhaka',
         weekday: 'long',
         day: 'numeric',
@@ -60,20 +62,20 @@ export default function Leaderboard({
     });
 
     return (
-        <AppLayout title="Leaderboard">
+        <AppLayout title={t('Leaderboard')}>
             {league && (
-                <div className="mb-4 flex gap-2" role="group" aria-label="Which board">
+                <div className="mb-4 flex gap-2" role="group" aria-label={t('Which board')}>
                     <button
                         className={filters.view === 'league' ? 'btn-pri py-2' : 'btn-soft py-2'}
                         onClick={() => showView('league')}
                     >
-                        My league · আমার লিগ
+                        {t('My league')}
                     </button>
                     <button
                         className={filters.view === 'national' ? 'btn-pri py-2' : 'btn-soft py-2'}
                         onClick={() => showView('national')}
                     >
-                        National · জাতীয়
+                        {t('National')}
                     </button>
                 </div>
             )}
@@ -84,57 +86,62 @@ export default function Leaderboard({
     function National() {
         return (
             <>
-                <h1 className="text-2xl font-bold">This week's leaderboard</h1>
+                <h1 className="text-2xl font-bold">{t("This week's leaderboard")}</h1>
                 <p className="mt-1 text-sm text-mute">
-                    {track.name_en} students ranked by correct answers since {since}. Every practice set, mock test and
-                    exam counts. It starts again each Saturday.
+                    {t(
+                        '{0} students ranked by correct answers since {1}. Every practice set, mock test and exam counts. It starts again each Saturday.',
+                        say(track.name_en, track.name_bn),
+                        since,
+                    )}
                 </p>
 
-                <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Where to rank">
+                <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={t('Where to rank')}>
                     <button className={district === '' ? 'btn-pri py-2' : 'btn-soft py-2'} onClick={() => pick('')}>
-                        Nationwide
+                        {t('Nationwide')}
                     </button>
                     {my_district && (
                         <button
                             className={district === my_district ? 'btn-pri py-2' : 'btn-soft py-2'}
                             onClick={() => pick(my_district)}
                         >
-                            {my_district}
+                            {place(my_district)}
                         </button>
                     )}
                     <select
                         className="field w-auto"
-                        aria-label="Another district"
+                        aria-label={t('Another district')}
                         value={district && district !== my_district ? district : ''}
                         onChange={(e) => pick(e.target.value)}
                     >
-                        <option value="">Another district…</option>
+                        <option value="">{t('Another district…')}</option>
                         {districts.map((d) => (
-                            <option key={d}>{d}</option>
+                            <option key={d} value={d}>
+                                {place(d)}
+                            </option>
                         ))}
                     </select>
                 </div>
 
                 <div className="mt-4">
-                    <RankTable ranks={ranks} mine={mine} unit="Correct" />
+                    <RankTable ranks={ranks} mine={mine} unit={t('Correct')} />
                 </div>
 
                 {!mine && (
                     <p className="mt-4 text-sm text-mute">
-                        You are not on the board this week yet.{' '}
+                        {t('You are not on the board this week yet.')}{' '}
                         <Link href="/tests/new" className="text-pri hover:underline">
-                            Answer a few questions
+                            {t('Answer a few questions')}
                         </Link>{' '}
-                        to join.
+                        {t('to join.')}
                     </p>
                 )}
                 {!my_district && (
                     <p className="mt-2 text-xs text-mute">
-                        Add your district in{' '}
+                        {t('Add your district in')}{' '}
                         <Link href="/profile" className="text-pri hover:underline">
-                            Profile
+                            {t('Profile')}
                         </Link>{' '}
-                        to see where you stand near home.
+                        {t('to see where you stand near home.')}
                     </p>
                 )}
             </>
@@ -143,7 +150,7 @@ export default function Leaderboard({
 }
 
 function LeagueView({ league }: { league: Standing }) {
-    const ends = new Date(league.ends_at).toLocaleString('en-GB', {
+    const ends = new Date(league.ends_at).toLocaleString(dateLocale, {
         timeZone: 'Asia/Dhaka',
         weekday: 'long',
         hour: 'numeric',
@@ -152,30 +159,33 @@ function LeagueView({ league }: { league: Standing }) {
     });
     return (
         <div>
-            <h1 className="text-2xl font-bold">
-                {league.tier_en} league · {league.tier_bn} লিগ
-            </h1>
+            <h1 className="text-2xl font-bold">{t('{0} league', say(league.tier_en, league.tier_bn))}</h1>
             <p className="mt-1 text-sm text-mute">
-                {league.members} {league.members === 1 ? 'student' : 'students'} of your group race for XP until {ends}.
-                The top {league.promote} move up a league. Every right answer, Daily Dose and mock test earns XP.
+                {t(
+                    '{0} {1} of your group race for XP until {2}. The top {3} move up a league. Every right answer, Daily Dose and mock test earns XP.',
+                    league.members,
+                    league.members === 1 ? 'student' : 'students',
+                    ends,
+                    league.promote,
+                )}
             </p>
             {league.last_week && (
                 <p className="card mt-3 bg-ok-soft p-3 text-sm font-semibold">
-                    You moved up to {league.last_week.tier_en} · তুমি {league.last_week.tier_bn} লিগে উঠেছ!
+                    {t('You moved up to {0}', say(league.last_week.tier_en, league.last_week.tier_bn))}
                 </p>
             )}
             <div className="mt-4 grid grid-cols-3 gap-3 text-center">
                 <div className="card p-3">
                     <b className="block text-2xl">{league.mine.xp}</b>
-                    <span className="text-xs text-mute">XP this week · এই সপ্তাহে</span>
+                    <span className="text-xs text-mute">{t('XP this week')}</span>
                 </div>
                 <div className="card p-3">
-                    <b className="block text-2xl">{league.mine.xp > 0 ? `Top ${league.percentile}%` : '–'}</b>
-                    <span className="text-xs text-mute">of your league · লিগে</span>
+                    <b className="block text-2xl">{league.mine.xp > 0 ? t('Top {0}%', league.percentile) : '–'}</b>
+                    <span className="text-xs text-mute">{t('of your league')}</span>
                 </div>
                 <div className="card p-3">
                     <b className="block text-2xl">{league.best}</b>
-                    <span className="text-xs text-mute">Personal best · সেরা সপ্তাহ</span>
+                    <span className="text-xs text-mute">{t('Personal best')}</span>
                 </div>
             </div>
             <ol className="card mt-4 divide-y divide-line text-sm">
@@ -188,15 +198,15 @@ function LeagueView({ league }: { league: Standing }) {
                         <span className="min-w-0 flex-1 truncate">
                             {r.name}
                             {!league.top_tier && r.rank <= league.promote && (
-                                <span className="ml-2 text-xs text-ok">▲ moving up</span>
+                                <span className="ml-2 text-xs text-ok">{t('▲ moving up')}</span>
                             )}
                         </span>
-                        <span className="tabular-nums">{r.xp} XP</span>
+                        <span className="tabular-nums">{t('{0} XP', r.xp)}</span>
                     </li>
                 ))}
             </ol>
             <p className="mt-3 text-xs text-mute">
-                Only the upper part of each league is listed. Every week is a fresh start · প্রতি সপ্তাহ নতুন শুরু।
+                {t('Only the upper part of each league is listed. Every week is a fresh start')}
             </p>
         </div>
     );

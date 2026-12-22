@@ -1,6 +1,7 @@
 import { Link, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import AppLayout from '@/layouts/AppLayout';
+import { say, t } from '@/lib/lang';
 
 interface Answer {
     id: number;
@@ -23,9 +24,9 @@ interface Test {
 }
 
 const partNames: Record<number, string> = {
-    1: 'Part 1: interview · পর্ব ১: সাক্ষাৎকার',
-    2: 'Part 2: long turn · পর্ব ২: কিউ কার্ড',
-    3: 'Part 3: discussion · পর্ব ৩: আলোচনা',
+    1: t('Part 1: interview'),
+    2: t('Part 2: long turn'),
+    3: t('Part 3: discussion'),
 };
 
 /** Recorder records one answer in the browser and sends it as soon as the student stops. */
@@ -61,7 +62,7 @@ function Recorder({ test, answer, maxSeconds }: { test: Test; answer: Answer; ma
                     {
                         forceFormData: true,
                         preserveScroll: true,
-                        onError: (errors) => setProblem(Object.values(errors)[0] ?? 'Could not send the recording.'),
+                        onError: (errors) => setProblem(Object.values(errors)[0] ?? t('Could not send the recording.')),
                         onFinish: () => setState('idle'),
                     },
                 );
@@ -71,7 +72,7 @@ function Recorder({ test, answer, maxSeconds }: { test: Test; answer: Answer; ma
             r.start();
             setState('recording');
         } catch {
-            setProblem('Allow the microphone to record your answer. · উত্তর রেকর্ড করতে মাইক্রোফোন চালু করো।');
+            setProblem(t('Allow the microphone to record your answer.'));
         }
     };
 
@@ -79,14 +80,14 @@ function Recorder({ test, answer, maxSeconds }: { test: Test; answer: Answer; ma
         <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
             {state === 'recording' ? (
                 <button type="button" className="btn-pri" onClick={() => recorder.current?.stop()}>
-                    ■ Stop · থামাও ({seconds}s / {maxSeconds}s)
+                    {t('■ Stop ({0}s / {1}s)', seconds, maxSeconds)}
                 </button>
             ) : (
                 <button type="button" className="btn" disabled={state === 'sending'} onClick={start}>
-                    🎙 {answer.recorded ? 'Record again · আবার রেকর্ড' : 'Record answer · উত্তর রেকর্ড করো'}
+                    🎙 {answer.recorded ? t('Record again') : t('Record answer')}
                 </button>
             )}
-            {state === 'sending' && <span className="text-mute">Saving… · সংরক্ষণ হচ্ছে…</span>}
+            {state === 'sending' && <span className="text-mute">{t('Saving…')}</span>}
             {answer.recorded && state === 'idle' && (
                 <audio controls src={`/ielts/speaking/${test.id}/answers/${answer.id}/audio`} className="h-9" />
             )}
@@ -114,26 +115,28 @@ export default function SpeakingTest({ test, max_seconds }: { test: Test; max_se
         : [];
 
     return (
-        <AppLayout title="IELTS Speaking test">
+        <AppLayout title={t('IELTS Speaking test')}>
             <Link href="/ielts/speaking" className="text-sm text-mute hover:text-ink">
-                ← IELTS Speaking
+                {t('← IELTS Speaking')}
             </Link>
-            <h1 className="mt-2 text-2xl font-bold">Speaking test · স্পিকিং টেস্ট</h1>
+            <h1 className="mt-2 text-2xl font-bold">{t('Speaking test')}</h1>
 
             {test.status === 'pending' && (
                 <p className="card mt-6 p-6 text-center text-mute">
-                    Listening to your answers and scoring them… this takes a minute or two. · স্কোর করা হচ্ছে…
+                    {t('Listening to your answers and scoring them… this takes a minute or two.')}
                 </p>
             )}
             {test.status === 'failed' && (
                 <p className="card mt-6 p-6 text-center text-bad">
-                    The AI could not score this test. It does not count towards today’s limit, so please try again.
+                    {t(
+                        'The AI could not score this test. It does not count towards today’s limit, so please try again.',
+                    )}
                 </p>
             )}
             {test.bands && (
                 <section className="card mt-6 p-5">
                     <p className="text-center">
-                        <span className="text-sm text-mute">Estimated overall band · আনুমানিক ব্যান্ড</span>
+                        <span className="text-sm text-mute">{t('Estimated overall band')}</span>
                         <span className="block text-5xl font-bold text-pri">{test.bands.overall}</span>
                     </p>
                     <dl className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -144,8 +147,9 @@ export default function SpeakingTest({ test, max_seconds }: { test: Test; max_se
                             </div>
                         ))}
                     </dl>
-                    {test.feedback_en && <p className="mt-4 text-sm whitespace-pre-line">{test.feedback_en}</p>}
-                    {test.feedback_bn && <p className="mt-2 text-sm whitespace-pre-line">{test.feedback_bn}</p>}
+                    {test.feedback_en && (
+                        <p className="mt-4 text-sm whitespace-pre-line">{say(test.feedback_en, test.feedback_bn)}</p>
+                    )}
                 </section>
             )}
 
@@ -167,7 +171,7 @@ export default function SpeakingTest({ test, max_seconds }: { test: Test; max_se
                         {a.transcript !== null && (
                             <p className="mt-2 rounded-lg bg-bg p-3 text-sm">
                                 <span className="text-xs text-mute">
-                                    What the AI heard ({Math.round(a.seconds)}s) · এআই যা শুনেছে:
+                                    {t('What the AI heard ({0}s)', Math.round(a.seconds))}
                                 </span>
                                 <br />
                                 {a.transcript || '—'}
@@ -192,7 +196,7 @@ export default function SpeakingTest({ test, max_seconds }: { test: Test; max_se
                                 );
                         }}
                     />
-                    Keep my recordings after scoring · স্কোরের পরও রেকর্ডিং রাখো
+                    {t('Keep my recordings after scoring')}
                 </label>
                 {recording && (
                     <div>
@@ -207,7 +211,7 @@ export default function SpeakingTest({ test, max_seconds }: { test: Test; max_se
                                 )
                             }
                         >
-                            Score my answers · স্কোর করো
+                            {t('Score my answers')}
                         </button>
                         {problem && <p className="mt-2 text-bad">{problem}</p>}
                     </div>

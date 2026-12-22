@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 )
 
@@ -60,7 +61,7 @@ func Store(r *web.Request) *web.Response {
 	if err := actions.ApplyToTeach(r, user.ID, form.SchoolID, form.SubjectID, form.Note); err != nil {
 		return web.Fail(err)
 	}
-	inertia.Flash(r, "toast", "Thank you. We will check your details and open your teacher tools.")
+	lang.Flash(r, "toast", "Thank you. We will check your details and open your teacher tools.")
 
 	return web.Back()
 }

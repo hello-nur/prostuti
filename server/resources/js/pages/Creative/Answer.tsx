@@ -1,5 +1,6 @@
 import { Link, useForm } from '@inertiajs/react';
 import { type CQPartInfo, partLabel } from '@/components/CQMarks';
+import { dateLocale, t } from '@/lib/lang';
 import MathText from '@/components/MathText';
 import AppLayout from '@/layouts/AppLayout';
 
@@ -33,14 +34,16 @@ export default function Answer({
     );
 
     return (
-        <AppLayout title="Write your answer">
+        <AppLayout title={t('Write your answer')}>
             <Link href="/creative" className="text-sm text-pri hover:underline">
-                ← Creative questions
+                {t('← Creative questions')}
             </Link>
-            <h1 className="mt-2 text-2xl font-bold">Write your answer · উত্তর লেখো</h1>
+            <h1 className="mt-2 text-2xl font-bold">{t('Write your answer')}</h1>
             <p className="mt-1 text-sm text-mute">
-                Type each part, or write on paper and add a clear photo. The AI marks each part like a board examiner
-                and shows what was missing. {limit > 0 && `${Math.max(limit - used, 0)} of ${limit} left today.`}
+                {t(
+                    'Type each part, or write on paper and add a clear photo. The AI marks each part like a board examiner and shows what was missing. {0}',
+                    limit > 0 && t('{0} of {1} left today.', Math.max(limit - used, 0), limit),
+                )}
             </p>
 
             <article className="card mt-4 p-5">
@@ -50,7 +53,7 @@ export default function Answer({
                 {image && (
                     <img
                         src={image}
-                        alt="Picture for this question"
+                        alt={t('Picture for this question')}
                         className="mt-3 max-h-72 rounded-lg border border-line"
                     />
                 )}
@@ -80,10 +83,10 @@ export default function Answer({
                                     className="field h-28"
                                     value={form.data[key]}
                                     onChange={(e) => form.setData(key, e.target.value)}
-                                    placeholder="Your answer · তোমার উত্তর"
+                                    placeholder={t('Your answer')}
                                 />
                                 <span className="flex flex-wrap items-center gap-2 text-xs text-mute">
-                                    Or a photo of your handwriting:
+                                    {t('Or a photo of your handwriting:')}
                                     <input
                                         type="file"
                                         accept="image/jpeg,image/png,image/webp"
@@ -98,7 +101,7 @@ export default function Answer({
                     {form.errors.answer_1 && <p className="text-sm text-bad">{form.errors.answer_1}</p>}
                     <div>
                         <button className="btn-pri" disabled={form.processing}>
-                            {form.processing ? 'Sending…' : 'Mark my answer · মূল্যায়ন করো'}
+                            {form.processing ? t('Sending…') : t('Mark my answer')}
                         </button>
                     </div>
                 </form>
@@ -106,12 +109,15 @@ export default function Answer({
 
             {past.length > 0 && (
                 <p className="mt-6 text-sm text-mute">
-                    Earlier tries:{' '}
+                    {t('Earlier tries:')}{' '}
                     {past.map((a, i) => (
                         <span key={a.id}>
                             {i > 0 && ' · '}
                             <Link className="text-pri hover:underline" href={`/cq-answers/${a.id}`}>
-                                {new Date(a.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                                {new Date(a.created_at).toLocaleDateString(dateLocale, {
+                                    day: 'numeric',
+                                    month: 'short',
+                                })}
                             </Link>
                         </span>
                     ))}

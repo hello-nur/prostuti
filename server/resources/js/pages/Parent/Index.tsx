@@ -1,5 +1,6 @@
 import { router, useForm } from '@inertiajs/react';
 import ParentSteps from '@/components/ParentSteps';
+import { t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
 
 export interface ChildSummary {
@@ -21,14 +22,14 @@ export interface ChildSummary {
 
 /** SummaryCard is one child's week, read-only. */
 export function SummaryCard({ child, children }: { child: ChildSummary; children?: React.ReactNode }) {
-    const stats: [string, string, number | string][] = [
-        ['Streak', 'ধারাবাহিকতা', `${child.streak} days`],
-        ['Days studied this week', 'এ সপ্তাহে পড়ার দিন', `${child.days_active} / 7`],
-        ['Chapters mastered', 'আয়ত্ত অধ্যায়', child.mastered],
-        ['Chapters strong', 'দক্ষ অধ্যায়', child.strong],
-        ['Mock tests this week', 'এ সপ্তাহে মডেল টেস্ট', child.mocks],
-        ['Questions this week', 'এ সপ্তাহে প্রশ্ন', child.answers],
-        ['Right this week', 'এ সপ্তাহে সঠিক', `${child.accuracy}%`],
+    const stats: [string, number | string][] = [
+        [t('Streak'), t('{0} days', child.streak)],
+        [t('Days studied this week'), `${child.days_active} / 7`],
+        [t('Chapters mastered'), child.mastered],
+        [t('Chapters strong'), child.strong],
+        [t('Mock tests this week'), child.mocks],
+        [t('Questions this week'), child.answers],
+        [t('Right this week'), `${child.accuracy}%`],
     ];
 
     return (
@@ -37,11 +38,9 @@ export function SummaryCard({ child, children }: { child: ChildSummary; children
                 {child.name} <span className="text-sm font-normal text-mute">{child.group}</span>
             </h2>
             <dl className="mt-3 grid gap-2 sm:grid-cols-2">
-                {stats.map(([en, bn, value]) => (
-                    <div key={en} className="flex justify-between rounded-lg bg-bg p-3 text-sm">
-                        <dt>
-                            {en} · {bn}
-                        </dt>
+                {stats.map(([label, value]) => (
+                    <div key={label} className="flex justify-between rounded-lg bg-bg p-3 text-sm">
+                        <dt>{label}</dt>
                         <dd className="font-semibold">{value}</dd>
                     </div>
                 ))}
@@ -68,12 +67,12 @@ export default function ParentIndex({
     const form = useForm({ code });
 
     return (
-        <AppLayout title="For parents">
-            <h1 className="text-2xl font-bold">For parents · অভিভাবকদের জন্য</h1>
+        <AppLayout title={t('For parents')}>
+            <h1 className="text-2xl font-bold">{t('For parents')}</h1>
             <p className="mt-1 text-sm text-mute">
-                Follow your child’s study with the code on their Prostuti profile page. You see a weekly summary only:
-                streak, chapters mastered and mock tests, never their answers, messages or other students. · সন্তানের
-                প্রোফাইলের কোড দিয়ে সাপ্তাহিক সারাংশ দেখুন।
+                {t(
+                    'Follow your child’s study with the code on their Prostuti profile page. You see a weekly summary only: streak, chapters mastered and mock tests, never their answers, messages or other students.',
+                )}
             </p>
 
             {children.length < max && (
@@ -85,7 +84,7 @@ export default function ParentIndex({
                     }}
                 >
                     <label className="block grow text-sm">
-                        <span className="font-medium">Your child’s code · সন্তানের কোড</span>
+                        <span className="font-medium">{t('Your child’s code')}</span>
                         <input
                             className="field mt-1 font-mono uppercase"
                             value={form.data.code}
@@ -95,7 +94,7 @@ export default function ParentIndex({
                         {form.errors.code && <span className="text-xs text-bad">{form.errors.code}</span>}
                     </label>
                     <button className="btn-pri" disabled={form.processing}>
-                        Link · যুক্ত করুন
+                        {t('Link')}
                     </button>
                 </form>
             )}
@@ -103,7 +102,7 @@ export default function ParentIndex({
             <div className="mt-6 grid gap-4">
                 {children.length === 0 && (
                     <div className="card p-5 text-sm">
-                        <h2 className="font-semibold">How to get the code · কোড কোথায় পাবেন</h2>
+                        <h2 className="font-semibold">{t('How to get the code')}</h2>
                         <ParentSteps />
                     </div>
                 )}
@@ -124,14 +123,16 @@ export default function ParentIndex({
                                             )
                                         }
                                     />
-                                    Weekly text message · সাপ্তাহিক এসএমএস
-                                    {!hasPhone && <span className="text-xs text-mute">(add a phone number first)</span>}
+                                    {t('Weekly text message')}
+                                    {!hasPhone && (
+                                        <span className="text-xs text-mute">{t('(add a phone number first)')}</span>
+                                    )}
                                 </label>
                             )}
                             {sms && c.weekly_sms && (
                                 <select
                                     className="field w-auto py-1"
-                                    aria-label="Text message language"
+                                    aria-label={t('Text message language')}
                                     value={c.sms_language}
                                     onChange={(e) =>
                                         router.put(
@@ -142,18 +143,18 @@ export default function ParentIndex({
                                     }
                                 >
                                     <option value="bn">বাংলা</option>
-                                    <option value="en">English</option>
+                                    <option value="en">{t('English')}</option>
                                 </select>
                             )}
                             <a href={c.summary_link} className="text-pri hover:underline">
-                                Private summary link · ব্যক্তিগত লিংক
+                                {t('Private summary link')}
                             </a>
                             <button
                                 type="button"
                                 className="text-bad hover:underline"
                                 onClick={() => router.delete(`/parent/children/${c.link_id}`, { preserveScroll: true })}
                             >
-                                Stop following · বাদ দিন
+                                {t('Stop following')}
                             </button>
                         </div>
                     </SummaryCard>

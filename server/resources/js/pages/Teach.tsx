@@ -1,6 +1,8 @@
+import { place } from '@/lang/places';
 import { useForm } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import AppLayout from '@/layouts/AppLayout';
+import { say, t } from '@/lib/lang';
 
 interface Application {
     status: string;
@@ -20,7 +22,7 @@ export default function Teach({
         note: '',
     });
     const [q, setQ] = useState('');
-    const [found, setFound] = useState<{ id: number; name_en: string; district: string }[]>([]);
+    const [found, setFound] = useState<{ id: number; name_en: string; name_bn: string; district: string }[]>([]);
     const [schoolName, setSchoolName] = useState('');
 
     useEffect(() => {
@@ -35,18 +37,19 @@ export default function Teach({
     }, [q]);
 
     const status: Record<string, string> = {
-        pending: 'We are checking your details. · আমরা তোমার তথ্য যাচাই করছি।',
-        approved: 'You are an approved teacher. Open your classes from the admin panel. · তুমি অনুমোদিত শিক্ষক।',
-        rejected: 'We could not approve this application. You can apply again with your school details.',
+        pending: t('We are checking your details.'),
+        approved: t('You are an approved teacher. Open your classes from the admin panel.'),
+        rejected: t('We could not approve this application. You can apply again with your school details.'),
     };
 
     return (
-        <AppLayout title="Teach on Prostuti">
+        <AppLayout title={t('Teach on Prostuti')}>
             <div className="mx-auto max-w-xl">
-                <h1 className="text-2xl font-bold">Teach on Prostuti · শিক্ষক হিসেবে যোগ দিন</h1>
+                <h1 className="text-2xl font-bold">{t('Teach on Prostuti')}</h1>
                 <p className="mt-1 text-sm text-mute">
-                    Teachers open classes with an invite code, set practice and mock tests with due dates, follow every
-                    student&apos;s progress and write questions for review. It is free.
+                    {t(
+                        'Teachers open classes with an invite code, set practice and mock tests with due dates, follow every student’s progress and write questions for review. It is free.',
+                    )}
                 </p>
                 {application && <p className="card mt-4 p-4 text-sm">{status[application.status]}</p>}
                 {application?.status !== 'approved' && (
@@ -58,10 +61,10 @@ export default function Teach({
                         }}
                     >
                         <label className="block">
-                            <span className="font-medium">Your school · তোমার স্কুল</span>
+                            <span className="font-medium">{t('Your school')}</span>
                             <input
                                 className="field mt-1"
-                                placeholder="Search by name or EIIN"
+                                placeholder={t('Search by name or EIIN')}
                                 value={schoolName || q}
                                 onChange={(e) => {
                                     setSchoolName('');
@@ -79,17 +82,18 @@ export default function Teach({
                                             className="w-full p-2 text-left hover:bg-pri-soft"
                                             onClick={() => {
                                                 form.setData('school_id', s.id);
-                                                setSchoolName(s.name_en);
+                                                setSchoolName(say(s.name_en, s.name_bn));
                                             }}
                                         >
-                                            {s.name_en} <span className="text-xs text-mute">{s.district}</span>
+                                            {say(s.name_en, s.name_bn)}{' '}
+                                            <span className="text-xs text-mute">{place(s.district)}</span>
                                         </button>
                                     </li>
                                 ))}
                             </ul>
                         )}
                         <label className="block">
-                            <span className="font-medium">Subject you teach · বিষয়</span>
+                            <span className="font-medium">{t('Subject you teach')}</span>
                             <select
                                 className="field mt-1"
                                 value={form.data.subject_id ?? ''}
@@ -100,13 +104,13 @@ export default function Teach({
                                 <option value="">—</option>
                                 {subjects.map((s) => (
                                     <option key={s.id} value={s.id}>
-                                        {s.name_en} · {s.name_bn}
+                                        {say(s.name_en, s.name_bn)}
                                     </option>
                                 ))}
                             </select>
                         </label>
                         <label className="block">
-                            <span className="font-medium">Anything we should know (optional)</span>
+                            <span className="font-medium">{t('Anything we should know (optional)')}</span>
                             <textarea
                                 className="field mt-1"
                                 rows={3}
@@ -118,7 +122,7 @@ export default function Teach({
                             <p className="text-bad">{Object.values(form.errors).join(' ')}</p>
                         )}
                         <button className="btn-pri" disabled={form.processing || !form.data.school_id}>
-                            Apply · আবেদন করো
+                            {t('Apply')}
                         </button>
                     </form>
                 )}

@@ -1,6 +1,7 @@
 import { Link, router } from '@inertiajs/react';
 import { useEffect } from 'react';
 import AppLayout from '@/layouts/AppLayout';
+import { say, t } from '@/lib/lang';
 
 interface Writing {
     id: number;
@@ -30,27 +31,27 @@ export default function Result({ writing: w }: { writing: Writing }) {
         : [];
 
     return (
-        <AppLayout title="IELTS Writing result">
+        <AppLayout title={t('IELTS Writing result')}>
             <Link href="/ielts/writing" className="text-sm text-mute hover:text-ink">
-                ← IELTS Writing
+                {t('← IELTS Writing')}
             </Link>
-            <h1 className="mt-2 text-2xl font-bold">
-                Task {w.task} · {w.words} words
-            </h1>
+            <h1 className="mt-2 text-2xl font-bold">{t('Task {0} · {1} words', w.task, w.words)}</h1>
             {w.status === 'pending' && (
                 <p className="card mt-6 p-6 text-center text-mute">
-                    Scoring your answer… this takes about a minute. · স্কোর করা হচ্ছে…
+                    {t('Scoring your answer… this takes about a minute.')}
                 </p>
             )}
             {w.status === 'failed' && (
                 <p className="card mt-6 p-6 text-center text-bad">
-                    The AI could not score this answer. It does not count towards today’s limit, so please try again.
+                    {t(
+                        'The AI could not score this answer. It does not count towards today’s limit, so please try again.',
+                    )}
                 </p>
             )}
             {w.bands && (
                 <section className="card mt-6 p-5">
                     <p className="text-center">
-                        <span className="text-sm text-mute">Estimated overall band · আনুমানিক ব্যান্ড</span>
+                        <span className="text-sm text-mute">{t('Estimated overall band')}</span>
                         <span className="block text-5xl font-bold text-pri">{w.bands.overall}</span>
                     </p>
                     <dl className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -61,19 +62,16 @@ export default function Result({ writing: w }: { writing: Writing }) {
                             </div>
                         ))}
                     </dl>
-                    {w.feedback_en && <p className="mt-4 text-sm whitespace-pre-line">{w.feedback_en}</p>}
-                    {w.feedback_bn && (
-                        <p className="mt-3 text-sm whitespace-pre-line" lang="bn">
-                            {w.feedback_bn}
-                        </p>
+                    {w.feedback_en && (
+                        <p className="mt-4 text-sm whitespace-pre-line">{say(w.feedback_en, w.feedback_bn)}</p>
                     )}
                     <p className="mt-3 text-xs text-mute">
-                        Practice guidance from AI, not an official IELTS score. · এটি অনুশীলনের জন্য, অফিসিয়াল স্কোর নয়।
+                        {t('Practice guidance from AI, not an official IELTS score.')}
                     </p>
                 </section>
             )}
             <details className="card mt-4 p-4 text-sm">
-                <summary className="cursor-pointer font-medium">Your answer and the task</summary>
+                <summary className="cursor-pointer font-medium">{t('Your answer and the task')}</summary>
                 <p className="mt-2 text-mute whitespace-pre-line">{w.question?.stem}</p>
                 <p className="mt-3 whitespace-pre-line">{w.essay}</p>
             </details>

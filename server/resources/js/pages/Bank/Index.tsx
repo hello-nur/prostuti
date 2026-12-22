@@ -1,4 +1,6 @@
+import { place } from '@/lang/places';
 import { FilterSelect } from '@/components/FilterBar';
+import { say, t } from '@/lib/lang';
 import Pager from '@/components/Pager';
 import StudyCardView from '@/components/StudyCardView';
 import EmptyState from '@/components/EmptyState';
@@ -28,36 +30,38 @@ export default function Index({
     const query = { ...filters };
 
     return (
-        <AppLayout title="Board questions">
+        <AppLayout title={t('Board questions')}>
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold">Past board questions</h1>
+                    <h1 className="text-2xl font-bold">{t('Past board questions')}</h1>
                     <p className="mt-1 text-sm text-mute">
-                        MCQs from earlier SSC, HSC and admission exams. {questions.total} found.
+                        {t('MCQs from earlier SSC, HSC and admission exams. {0} found.', questions.total)}
                     </p>
                 </div>
                 <button className="btn-soft py-2 print:hidden" onClick={() => window.print()}>
-                    Print or save as PDF
+                    {t('Print or save as PDF')}
                 </button>
             </div>
 
             <div className="mt-4 grid gap-3 sm:grid-cols-3 print:hidden">
-                <FilterSelect label="Subject" name="subject" value={filters.subject} path="/bank" filters={query}>
-                    <option value="">All subjects</option>
+                <FilterSelect label={t('Subject')} name="subject" value={filters.subject} path="/bank" filters={query}>
+                    <option value="">{t('All subjects')}</option>
                     {subjects.map((s) => (
                         <option key={s.id} value={s.slug}>
-                            {s.name_en}
+                            {say(s.name_en, s.name_bn)}
                         </option>
                     ))}
                 </FilterSelect>
-                <FilterSelect label="Board" name="board" value={filters.board} path="/bank" filters={query}>
-                    <option value="">All boards</option>
+                <FilterSelect label={t('Board')} name="board" value={filters.board} path="/bank" filters={query}>
+                    <option value="">{t('All boards')}</option>
                     {boards.map((b) => (
-                        <option key={b}>{b}</option>
+                        <option key={b} value={b}>
+                            {place(b)}
+                        </option>
                     ))}
                 </FilterSelect>
-                <FilterSelect label="Year" name="year" value={filters.year} path="/bank" filters={query}>
-                    <option value="">All years</option>
+                <FilterSelect label={t('Year')} name="year" value={filters.year} path="/bank" filters={query}>
+                    <option value="">{t('All years')}</option>
                     {years.map((y) => (
                         <option key={y}>{y}</option>
                     ))}
@@ -67,10 +71,9 @@ export default function Index({
             {questions.data.length === 0 ? (
                 <EmptyState
                     icon="list"
-                    text="No past questions here yet. Try another subject, board or year."
-                    bn="এখানে এখনো বোর্ড প্রশ্ন নেই। অন্য বিষয়, বোর্ড বা সাল দেখো।"
+                    text={t('No past questions here yet. Try another subject, board or year.')}
                     href="/dashboard#subjects"
-                    action="Practise a chapter · অনুশীলন করো"
+                    action={t('Practise a chapter')}
                 />
             ) : (
                 <div className="mt-6 space-y-4">

@@ -1,5 +1,6 @@
 import { type ReactNode, useId, useState } from 'react';
 import Icon from '@/components/Icon';
+import { t } from '@/lib/lang';
 
 const box =
     'flex items-center rounded-xl border border-line bg-card transition focus-within:border-pri focus-within:ring-2 focus-within:ring-pri/20 has-[[aria-invalid=true]]:border-bad';
@@ -91,7 +92,7 @@ export function PhoneField(props: FieldProps) {
                     type="tel"
                     inputMode="tel"
                     autoComplete="tel-national"
-                    placeholder="01XXXXXXXXX"
+                    placeholder={t('01XXXXXXXXX')}
                     maxLength={16}
                     defaultValue={props.defaultValue}
                     autoFocus={props.autoFocus}
@@ -130,7 +131,7 @@ export function PasswordField({ autoComplete = 'current-password', ...props }: F
                 <button
                     type="button"
                     onClick={() => setShown((s) => !s)}
-                    aria-label={shown ? 'Hide password' : 'Show password'}
+                    aria-label={shown ? t('Hide password') : t('Show password')}
                     aria-pressed={shown}
                     className="mr-1 grid size-10 shrink-0 place-items-center rounded-lg text-mute transition hover:bg-pri-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-pri"
                 >
@@ -150,7 +151,7 @@ export function CodeField({ error, autoFocus = true }: { error?: string; autoFoc
     return (
         <div>
             <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-ink">
-                6-digit code <span className="font-normal text-mute">· কোড</span>
+                {t('6-digit code')}
             </label>
             <input
                 id={id}

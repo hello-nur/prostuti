@@ -15,6 +15,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 	"app/settings"
 )
@@ -103,7 +104,7 @@ func byLink(r *web.Request, email string) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "If that email has an account, we sent it a link. Check your inbox.")
+	lang.Flash(r, "toast", "If that email has an account, we sent it a link. Check your inbox.")
 
 	return web.Back()
 }

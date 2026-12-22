@@ -3,13 +3,13 @@ package groupreports
 
 import (
 	"go.laravel.com/db"
-	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 )
 
@@ -43,7 +43,7 @@ func Store(r *web.Request) *web.Response {
 	if resp := Report(r, models.CurrentUser(r)); resp != nil {
 		return resp
 	}
-	inertia.Flash(r, "toast", "Thank you. Our team will look at this group.")
+	lang.Flash(r, "toast", "Thank you. Our team will look at this group.")
 
 	return web.Back()
 }

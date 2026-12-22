@@ -1,4 +1,5 @@
 import MathText from '@/components/MathText';
+import { t } from '@/lib/lang';
 
 export interface CQPartInfo {
     id: number;
@@ -54,34 +55,34 @@ export function CQPartResult({
                 </p>
                 <span
                     className={`chip shrink-0 ${marks === info.marks ? 'bg-ok-soft text-ok' : 'bg-pri-soft text-pri'}`}
-                    title={part?.teacher_marks != null ? 'Mark set by your teacher' : 'Mark given by the AI'}
+                    title={part?.teacher_marks != null ? t('Mark set by your teacher') : t('Mark given by the AI')}
                 >
                     {marks ?? '–'} / {info.marks}
                     {part?.teacher_marks != null && ' ✎'}
                 </span>
             </div>
             {!part ? (
-                <p className="mt-2 text-sm text-mute">Not answered · উত্তর দেওয়া হয়নি</p>
+                <p className="mt-2 text-sm text-mute">{t('Not answered')}</p>
             ) : (
                 <div className="mt-2 grid gap-2 text-sm">
                     {part.has_image && (
                         <a href={`/cq-answers/${answerId}/parts/${part.id}/image`} target="_blank" rel="noreferrer">
                             <img
                                 src={`/cq-answers/${answerId}/parts/${part.id}/image`}
-                                alt="Photo of the handwritten answer"
+                                alt={t('Photo of the handwritten answer')}
                                 className="max-h-48 rounded-lg border border-line"
                             />
                         </a>
                     )}
                     {(part.answer || part.read) && (
                         <p className="whitespace-pre-line rounded-lg bg-bg p-2">
-                            <span className="block text-xs text-mute">Your answer · তোমার উত্তর</span>
+                            <span className="block text-xs text-mute">{t('Your answer')}</span>
                             {part.answer || part.read}
                         </p>
                     )}
                     {part.missing && (
                         <p>
-                            <b>Missing · যা ছিল না:</b> {part.missing}
+                            <b>{t('Missing')}:</b> {part.missing}
                         </p>
                     )}
                     {part.feedback && <p className="text-mute">💡 {part.feedback}</p>}
@@ -89,7 +90,7 @@ export function CQPartResult({
             )}
             {info.model_answer && (
                 <p className="mt-2 rounded-lg bg-ok-soft p-2 text-sm">
-                    <span className="block text-xs text-mute">Model answer · আদর্শ উত্তর</span>
+                    <span className="block text-xs text-mute">{t('Model answer')}</span>
                     <MathText text={info.model_answer} />
                 </p>
             )}

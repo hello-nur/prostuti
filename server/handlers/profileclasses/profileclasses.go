@@ -12,6 +12,7 @@ import (
 
 	"app/catalog"
 	"app/handlers/profile"
+	"app/lang"
 	"app/models"
 )
 
@@ -112,14 +113,14 @@ func Update(r *web.Request) *web.Response {
 	}
 	switch outcome {
 	case profile.Requested:
-		inertia.Flash(r, "toast", "Request sent. Your current subjects stay until an admin approves it. · অনুরোধ পাঠানো হয়েছে।")
+		lang.Flash(r, "toast", "Request sent. Your current subjects stay until an admin approves it. · অনুরোধ পাঠানো হয়েছে।")
 		return web.RedirectRoute("profile.class.edit")
 	case profile.Changed:
-		inertia.Flash(r, "toast", "Study group changed. Your subjects are updated. · পড়ার গ্রুপ বদলানো হয়েছে।")
+		lang.Flash(r, "toast", "Study group changed. Your subjects are updated. · পড়ার গ্রুপ বদলানো হয়েছে।")
 		return web.RedirectRoute("dashboard")
 	}
 
-	inertia.Flash(r, "toast", "Class saved. · ক্লাস সংরক্ষিত হয়েছে।")
+	lang.Flash(r, "toast", "Class saved. · ক্লাস সংরক্ষিত হয়েছে।")
 	// New students are offered the placement test; they can skip it.
 	if first && !user.IsStaff() {
 		return web.RedirectRoute("placement.show")

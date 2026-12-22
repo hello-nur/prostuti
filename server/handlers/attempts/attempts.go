@@ -18,6 +18,7 @@ import (
 	"app/actions"
 	"app/catalog"
 	"app/handlers/aipractice"
+	"app/lang"
 	"app/models"
 )
 
@@ -206,7 +207,7 @@ func Start(r *web.Request, user *models.User, form NewAttempt) (*models.Attempt,
 		Year:       form.Year,
 		Count:      form.Count,
 		Minutes:    form.Minutes,
-		Title:      title(form, subjects),
+		Title:      title(form, subjects, lang.BanglaPage(r)),
 	}
 
 	if user.HasProfile() {
@@ -316,9 +317,13 @@ type examInfo struct {
 	MeritOpen   bool            `json:"merit_open"`
 }
 
-func title(form NewAttempt, subjects []models.Subject) string {
+func title(form NewAttempt, subjects []models.Subject, bangla bool) string {
 	names := make([]string, 0, len(subjects))
 	for _, s := range subjects {
+		if bangla && s.NameBn != "" {
+			names = append(names, s.NameBn)
+			continue
+		}
 		names = append(names, s.NameEn)
 	}
 

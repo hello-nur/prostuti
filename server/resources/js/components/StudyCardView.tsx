@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import BookmarkButton from '@/components/BookmarkButton';
+import { t } from '@/lib/lang';
 import MathText from '@/components/MathText';
 import type { StudyCard } from '@/types';
 
@@ -42,7 +43,7 @@ export default function StudyCardView({
             {card.image && (
                 <img
                     src={card.image}
-                    alt="Picture for this question"
+                    alt={t('Picture for this question')}
                     className="mt-3 max-h-72 rounded-lg border border-line"
                 />
             )}
@@ -96,10 +97,10 @@ export default function StudyCardView({
                     onClick={() => setShown(!shown)}
                 >
                     {shown
-                        ? 'Hide answer'
+                        ? t('Hide answer')
                         : card.type !== 'mcq' && card.parts?.length
-                          ? 'Show model answers'
-                          : 'Show answer'}
+                          ? t('Show model answers')
+                          : t('Show answer')}
                 </button>
                 {children}
             </div>

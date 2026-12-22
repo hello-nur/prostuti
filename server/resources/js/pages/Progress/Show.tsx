@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { dateText } from '@/components/format';
+import { say, t } from '@/lib/lang';
 import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
 
@@ -38,25 +39,25 @@ export default function Show({
     const { stats } = progress;
 
     return (
-        <AppLayout title="Progress">
+        <AppLayout title={t('Progress')}>
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="text-2xl font-bold">Your progress</h1>
+                <h1 className="text-2xl font-bold">{t('Your progress')}</h1>
                 <Link href="/placement" className="btn-soft py-2">
-                    Take the placement test · প্লেসমেন্ট টেস্ট
+                    {t('Take the placement test')}
                 </Link>
             </div>
 
             <section className="mt-4 grid grid-cols-3 gap-3">
-                <Stat label="Tests taken" value={stats.tests} />
-                <Stat label="Questions answered" value={stats.answered} />
-                <Stat label="Accuracy" value={stats.answered ? `${stats.accuracy}%` : '–'} />
+                <Stat label={t('Tests taken')} value={stats.tests} />
+                <Stat label={t('Questions answered')} value={stats.answered} />
+                <Stat label={t('Accuracy')} value={stats.answered ? `${stats.accuracy}%` : '–'} />
             </section>
 
             {mastery.length > 0 && (
                 <section className="card mt-6 p-5">
-                    <h2 className="font-semibold">Chapters mastered · আয়ত্ত করা অধ্যায়</h2>
+                    <h2 className="font-semibold">{t('Chapters mastered')}</h2>
                     <p className="text-xs text-mute">
-                        Mastered means 80% or more right, practised on at least two different days.
+                        {t('Mastered means 80% or more right, practised on at least two different days.')}
                     </p>
                     <ul className="mt-3 grid gap-3 sm:grid-cols-2">
                         {mastery.map((m) => (
@@ -65,9 +66,9 @@ export default function Show({
                                     href={`/subjects/${m.slug}`}
                                     className="flex justify-between text-sm hover:text-pri"
                                 >
-                                    <span>{m.name_en}</span>
+                                    <span>{say(m.name_en, m.name_bn)}</span>
                                     <span className="text-mute">
-                                        ★ {m.mastered} · {m.strong} strong · of {m.chapters}
+                                        {t('★ {0} · {1} strong · of {2}', m.mastered, m.strong, m.chapters)}
                                     </span>
                                 </Link>
                                 <Bar percent={m.chapters ? Math.round((m.mastered / m.chapters) * 100) : 0} />
@@ -79,23 +80,21 @@ export default function Show({
 
             {stats.answered === 0 ? (
                 <p className="card mt-6 p-6 text-center text-mute">
-                    Answer a few questions and your strong and weak areas will show here.{' '}
+                    {t('Answer a few questions and your strong and weak areas will show here.')}{' '}
                     <Link href="/tests/new" className="text-pri hover:underline">
-                        Start a test
+                        {t('Start a test')}
                     </Link>
                 </p>
             ) : (
                 <div className="mt-6 grid gap-6 lg:grid-cols-2">
                     <section className="card p-5">
-                        <h2 className="font-semibold">By subject</h2>
+                        <h2 className="font-semibold">{t('By subject')}</h2>
                         <ul className="mt-3 space-y-3">
                             {progress.subjects.map((s) => (
                                 <li key={s.subject_id}>
                                     <div className="flex justify-between text-sm">
-                                        <span>{s.name_en}</span>
-                                        <span className="text-mute">
-                                            {s.accuracy}% of {s.answered}
-                                        </span>
+                                        <span>{say(s.name_en, s.name_bn)}</span>
+                                        <span className="text-mute">{t('{0}% of {1}', s.accuracy, s.answered)}</span>
                                     </div>
                                     <Bar percent={s.accuracy} />
                                 </li>
@@ -104,17 +103,16 @@ export default function Show({
                     </section>
 
                     <section className="card p-5">
-                        <h2 className="font-semibold">Chapters to work on</h2>
+                        <h2 className="font-semibold">{t('Chapters to work on')}</h2>
                         <p className="text-xs text-mute">
-                            Your lowest scores, from chapters with at least {weakAfter} answers.
+                            {t('Your lowest scores, from chapters with at least {0} answers.', weakAfter)}
                         </p>
                         {progress.weak.length === 0 ? (
                             <EmptyState
                                 icon="chart"
-                                text="Not enough answers yet to find your weak chapters."
-                                bn="দুর্বল অধ্যায় বের করতে আরও কিছু প্রশ্নের উত্তর দাও।"
+                                text={t('Not enough answers yet to find your weak chapters.')}
                                 href="/dashboard#subjects"
-                                action="Practise a chapter · অনুশীলন করো"
+                                action={t('Practise a chapter')}
                                 className="border-0"
                             />
                         ) : (
@@ -143,26 +141,31 @@ export default function Show({
 
                     {progress.tests.length > 0 && (
                         <section className="card p-5 lg:col-span-2">
-                            <h2 className="font-semibold">Mock test scores</h2>
+                            <h2 className="font-semibold">{t('Mock test scores')}</h2>
                             <div
                                 className="mt-4 flex h-40 items-end gap-2"
                                 role="list"
-                                aria-label="Recent mock test scores"
+                                aria-label={t('Recent mock test scores')}
                             >
-                                {progress.tests.map((t) => (
+                                {progress.tests.map((test) => (
                                     <Link
-                                        key={t.id}
-                                        href={`/tests/${t.id}`}
+                                        key={test.id}
+                                        href={`/tests/${test.id}`}
                                         role="listitem"
-                                        title={`${t.title}: ${t.percent}% on ${dateText(t.submitted_at)}`}
+                                        title={t(
+                                            '{0}: {1}% on {2}',
+                                            test.title,
+                                            test.percent,
+                                            dateText(test.submitted_at),
+                                        )}
                                         className="flex h-full min-w-6 flex-1 flex-col justify-end"
                                     >
                                         <span className="mb-1 text-center text-[10px] text-mute">
-                                            {Math.round(t.percent)}
+                                            {Math.round(test.percent)}
                                         </span>
                                         <span
                                             className="rounded-t bg-pri hover:opacity-80"
-                                            style={{ height: `${Math.max(2, t.percent)}%` }}
+                                            style={{ height: `${Math.max(2, test.percent)}%` }}
                                         />
                                     </Link>
                                 ))}

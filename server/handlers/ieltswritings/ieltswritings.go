@@ -16,6 +16,7 @@ import (
 	"app/actions"
 	"app/catalog"
 	"app/jobs"
+	"app/lang"
 	"app/models"
 )
 
@@ -62,7 +63,7 @@ func Index(r *web.Request) *web.Response {
 	limit, open := actions.IELTSOpen(r, user.ID)
 	closed := ""
 	if open != nil {
-		closed = open.Error()
+		closed = lang.Text(r, open.Error())
 	}
 
 	return inertia.Render("IELTS/Writing", inertia.Props{"prompts": prompts, "past": past, "used": used, "limit": limit, "closed": closed})

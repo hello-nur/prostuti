@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import OmrSheet, { type SampleQuestion } from '@/components/OmrSheet';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
+import { say, t } from '@/lib/lang';
 import type { SharedProps } from '@/types';
 
 interface Name {
@@ -30,22 +31,25 @@ const order = ['primary', 'junior', 'ssc', 'hsc', 'admission', 'jobs'];
 const levelPhoto: Record<string, { src: string; alt: string }> = {
     primary: {
         src: 'students-class',
-        alt: 'Three schoolboys at a classroom bench laughing together at a question on a phone',
+        alt: t('Three schoolboys at a classroom bench laughing together at a question on a phone'),
     },
     junior: {
         src: 'students-class',
-        alt: 'Three schoolboys at a classroom bench laughing together at a question on a phone',
+        alt: t('Three schoolboys at a classroom bench laughing together at a question on a phone'),
     },
     ssc: {
         src: 'students-library',
-        alt: 'Two Class 10 students studying together in a school library, one checking an answer on a phone',
+        alt: t('Two Class 10 students studying together in a school library, one checking an answer on a phone'),
     },
-    hsc: { src: 'student-college', alt: 'A college student practising questions on his phone on the college steps' },
+    hsc: { src: 'student-college', alt: t('A college student practising questions on his phone on the college steps') },
     admission: {
         src: 'student-college',
-        alt: 'A college student practising questions on his phone on the college steps',
+        alt: t('A college student practising questions on his phone on the college steps'),
     },
-    jobs: { src: 'student-college', alt: 'A college student practising questions on his phone on the college steps' },
+    jobs: {
+        src: 'student-college',
+        alt: t('A college student practising questions on his phone on the college steps'),
+    },
 };
 
 function photo(name: string, sizes: string) {
@@ -93,9 +97,9 @@ function CountUp({ to, run }: { to: number; run: boolean }) {
         let frame = 0;
         const start = performance.now();
         const tick = (now: number) => {
-            const t = Math.min(1, (now - start) / 1400);
-            setValue(Math.round(to * (1 - (1 - t) ** 4)));
-            if (t < 1) frame = requestAnimationFrame(tick);
+            const part = Math.min(1, (now - start) / 1400);
+            setValue(Math.round(to * (1 - (1 - part) ** 4)));
+            if (part < 1) frame = requestAnimationFrame(tick);
         };
         setValue(0);
         frame = requestAnimationFrame(tick);
@@ -115,17 +119,19 @@ function Hero({ samples }: { samples: SampleQuestion[] }) {
         <section className="mx-auto grid max-w-6xl items-center gap-x-12 gap-y-12 px-5 pt-4 pb-28 sm:px-8 sm:pt-6 lg:grid-cols-[1.32fr_1fr] lg:pt-14 lg:pb-52">
             <div>
                 <h1 className="font-display text-[clamp(2.3rem,9.4vw,4rem)] leading-[1.02] font-extrabold tracking-[-0.02em]">
-                    <span className="block animate-rise">পড়ো, অনুশীলন করো,</span>
-                    <span className="block animate-rise text-[#ffd9cc] [animation-delay:90ms]">এগিয়ে যাও।</span>
+                    <span className="block animate-rise">{t('Read, practise,')}</span>
+                    <span className="block animate-rise text-[#ffd9cc] [animation-delay:90ms]">{t('move ahead.')}</span>
                 </h1>
                 <p className="mt-3 font-display text-[clamp(1.5rem,2.6vw,2rem)] sm:mt-5 leading-tight font-semibold text-band-ink/90 animate-rise [animation-delay:120ms]">
-                    Practise every chapter. Free.
+                    {t('Practise every chapter. Free.')}
                 </p>
                 <p className="mt-4 max-w-[34rem] text-lg leading-relaxed text-band-mute animate-rise [animation-delay:180ms]">
-                    Board-style MCQs with the answer and its explanation the moment you choose.
+                    {t('Board-style MCQs with the answer and its explanation the moment you choose.')}
                     <span className="max-sm:hidden">
                         {' '}
-                        Mock tests, creative questions and live exams for Class 1 to HSC, admission and job exams.
+                        {t(
+                            'Mock tests, creative questions and live exams for Class 1 to HSC, admission and job exams.',
+                        )}
                     </span>
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8 animate-rise [animation-delay:240ms]">
@@ -134,7 +140,7 @@ function Hero({ samples }: { samples: SampleQuestion[] }) {
                         href={signedIn ? '/dashboard' : '/register'}
                         className="btn-omr group px-6 py-3.5 text-base"
                     >
-                        {signedIn ? 'Go to my dashboard' : 'Create free account'}
+                        {signedIn ? t('Go to my dashboard') : t('Create free account')}
                         <Icon name="arrow" className="size-4 transition group-hover:translate-x-0.5" />
                     </Link>
                     {!signedIn && (
@@ -142,15 +148,15 @@ function Hero({ samples }: { samples: SampleQuestion[] }) {
                             href="/login"
                             className="btn border border-band-ink/30 px-6 py-3.5 text-base text-band-ink hover:bg-white/10"
                         >
-                            Sign in
+                            {t('Sign in')}
                         </Link>
                     )}
                 </div>
                 <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-band-mute animate-rise [animation-delay:300ms] max-sm:hidden">
-                    {['Sign up with your mobile number', 'বাংলা ও English', 'No subscription'].map((t) => (
-                        <li key={t} className="flex items-center gap-2">
+                    {[t('Sign up with your mobile number'), 'বাংলা ও English', t('No subscription')].map((point) => (
+                        <li key={point} className="flex items-center gap-2">
                             <Icon name="check" className="size-4 text-[#ffb59f]" />
-                            {t}
+                            {point}
                         </li>
                     ))}
                 </ul>
@@ -159,7 +165,9 @@ function Hero({ samples }: { samples: SampleQuestion[] }) {
             <div className="relative lg:pl-6">
                 <img
                     {...hero}
-                    alt="A schoolgirl in uniform smiling as she answers practice questions on her phone at her study table"
+                    alt={t(
+                        'A schoolgirl in uniform smiling as she answers practice questions on her phone at her study table',
+                    )}
                     width={1400}
                     height={1400}
                     fetchPriority="high"
@@ -178,31 +186,30 @@ function Hero({ samples }: { samples: SampleQuestion[] }) {
 
 function Ledger({ stats }: { stats: Stats }) {
     const [ref, seen] = useInView<HTMLDivElement>();
-    const cells: { value: number; en: string; bn: string }[] = [
-        { value: stats.questions, en: 'Reviewed questions', bn: 'যাচাই করা প্রশ্ন' },
-        { value: stats.chapters, en: 'Chapters', bn: 'অধ্যায়' },
-        { value: stats.subjects, en: 'Subjects', bn: 'বিষয়' },
-        { value: stats.levels, en: 'Levels', bn: 'স্তর' },
+    const cells: { value: number; name: string }[] = [
+        { value: stats.questions, name: t('Reviewed questions') },
+        { value: stats.chapters, name: t('Chapters') },
+        { value: stats.subjects, name: t('Subjects') },
+        { value: stats.levels, name: t('Levels') },
     ];
 
     return (
-        <section aria-label="What Prostuti covers" className="relative z-10 mx-auto -mt-12 max-w-6xl px-5 sm:px-8">
+        <section aria-label={t('What Prostuti covers')} className="relative z-10 mx-auto -mt-12 max-w-6xl px-5 sm:px-8">
             <div
                 ref={ref}
                 className="rounded-3xl border border-line bg-card px-6 pt-5 pb-3 shadow-[0_24px_60px_-30px_rgb(0_0_0/.35)] sm:px-8"
             >
                 <p className="border-b-2 border-omr-ink/70 pb-2.5 text-[11px] font-semibold tracking-wide text-omr-ink uppercase">
-                    প্রশ্নব্যাংক · The question bank today
+                    {t('The question bank today')}
                 </p>
                 <dl className="mt-2 grid gap-x-12 sm:grid-cols-2">
                     {cells.map((c) => (
                         <div
-                            key={c.en}
+                            key={c.name}
                             className="flex items-baseline gap-3 border-b border-line py-3.5 last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0"
                         >
                             <dt className="min-w-0">
-                                <span className="font-semibold text-ink">{c.en}</span>
-                                <span className="block text-sm text-mute sm:ml-2 sm:inline">{c.bn}</span>
+                                <span className="font-semibold text-ink">{c.name}</span>
                             </dt>
                             <span
                                 aria-hidden="true"
@@ -216,7 +223,7 @@ function Ledger({ stats }: { stats: Stats }) {
                 </dl>
             </div>
             <p className="mt-3 text-center text-xs text-mute">
-                Counted live from the question bank. Levels run from Class 1 to BCS.
+                {t('Counted live from the question bank. Levels run from Class 1 to BCS.')}
             </p>
         </section>
     );
@@ -246,15 +253,15 @@ function Classes({ levels }: { levels: Level[] }) {
         <section id="classes" className="mx-auto max-w-6xl scroll-mt-6 px-5 pt-24 pb-16 sm:px-8 lg:pt-32 lg:pb-24">
             <div className="max-w-2xl">
                 <h2 className="font-display text-[clamp(2rem,4.4vw,3.25rem)] leading-[1.05] font-bold tracking-tight">
-                    তোমার ক্লাস বেছে নাও।
-                    <span className="block text-mute">One account, Class 1 to BCS.</span>
+                    {t('Choose your class.')}
+                    <span className="block text-mute">{t('One account, Class 1 to BCS.')}</span>
                 </h2>
             </div>
 
             <div
                 ref={tabs}
                 role="tablist"
-                aria-label="Levels"
+                aria-label={t('Levels')}
                 className="-mx-5 mt-10 flex overflow-x-auto border-b border-line px-5 [scrollbar-width:none] sm:mx-0 sm:px-0"
             >
                 {sorted.map((l) => {
@@ -286,8 +293,7 @@ function Classes({ levels }: { levels: Level[] }) {
                                     on ? 'border-graphite bg-graphite' : 'border-omr-ink/60'
                                 }`}
                             />
-                            {l.name.en.replace(/ \(.*\)/, '')}
-                            <span className="font-normal text-mute">{l.name.bn.replace(/ \(.*\)/, '')}</span>
+                            {say(l.name.en, l.name.bn).replace(/ \(.*\)/, '')}
                         </button>
                     );
                 })}
@@ -300,19 +306,17 @@ function Classes({ levels }: { levels: Level[] }) {
                 className="mt-8 grid grid-cols-1 gap-8 rounded-[28px] border border-line bg-card p-6 sm:p-8 lg:grid-cols-[1.35fr_1fr] lg:p-10"
             >
                 <div key={level.slug} className="min-w-0 animate-rise">
-                    <p className="font-display text-3xl leading-tight font-bold">{level.name.bn}</p>
-                    <p className="text-mute">{level.name.en}</p>
+                    <p className="font-display text-3xl leading-tight font-bold">{say(level.name.en, level.name.bn)}</p>
 
                     {level.groups.length > 1 && (
                         <p className="mt-5 border-y border-line py-2.5 text-sm">
                             <span className="mr-3 block text-[11px] font-semibold tracking-wide whitespace-nowrap text-omr-ink uppercase sm:inline">
-                                Groups · বিভাগ
+                                {t('Groups')}
                             </span>
                             {level.groups.map((g, i) => (
                                 <span key={g.en}>
                                     {i > 0 && <span className="mx-2 text-mute">·</span>}
-                                    <span className="font-medium">{g.bn}</span>{' '}
-                                    <span className="text-mute">{g.en}</span>
+                                    <span className="font-medium">{say(g.en, g.bn)}</span>
                                 </span>
                             ))}
                         </p>
@@ -324,26 +328,27 @@ function Classes({ levels }: { levels: Level[] }) {
                                 key={s.en}
                                 className="flex items-baseline justify-between gap-3 border-b border-line py-2.5"
                             >
-                                <span className="min-w-0 flex-1 font-medium text-pretty">{s.bn}</span>
-                                <span className="max-w-[55%] text-right text-xs text-pretty text-mute">{s.en}</span>
+                                <span className="min-w-0 flex-1 font-medium text-pretty">{say(s.en, s.bn)}</span>
                             </li>
                         ))}
                     </ul>
                     {level.subjects.length > 14 && (
-                        <p className="mt-3 text-sm text-mute">and {level.subjects.length - 14} more subjects</p>
+                        <p className="mt-3 text-sm text-mute">
+                            {t('and {0} more subjects', level.subjects.length - 14)}
+                        </p>
                     )}
 
                     <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
                         <Link href={signedIn ? '/dashboard' : '/register'} className="btn-omr group px-5 py-3">
                             {signedIn
-                                ? 'Continue practising'
-                                : `Start practising ${level.name.en.replace(/ \(.*\)/, '')}`}
+                                ? t('Continue practising')
+                                : t('Start practising {0}', say(level.name.en, level.name.bn).replace(/ \(.*\)/, ''))}
                             <Icon name="arrow" className="size-4 transition group-hover:translate-x-0.5" />
                         </Link>
                         <span className="text-sm text-mute">
                             {level.questions > 0
-                                ? `${level.questions.toLocaleString('en-IN')} reviewed questions so far`
-                                : 'Questions are being added'}
+                                ? t('{0} reviewed questions so far', level.questions.toLocaleString('en-IN'))
+                                : t('Questions are being added')}
                         </span>
                     </div>
                 </div>
@@ -363,10 +368,16 @@ function Classes({ levels }: { levels: Level[] }) {
 }
 
 const trail: { title: string; text: string }[] = [
-    { title: 'Written or imported', text: 'Teachers add questions with four options and an explanation.' },
-    { title: 'Checked by a reviewer', text: 'A second teacher checks the answer, the wording and the explanation.' },
-    { title: 'Published to students', text: 'Only checked questions reach practice, mock tests and exams.' },
-    { title: 'Reported, then fixed', text: 'Spot a mistake? Report it in one tap and it goes back to a reviewer.' },
+    { title: t('Written or imported'), text: t('Teachers add questions with four options and an explanation.') },
+    {
+        title: t('Checked by a reviewer'),
+        text: t('A second teacher checks the answer, the wording and the explanation.'),
+    },
+    { title: t('Published to students'), text: t('Only checked questions reach practice, mock tests and exams.') },
+    {
+        title: t('Reported, then fixed'),
+        text: t('Spot a mistake? Report it in one tap and it goes back to a reviewer.'),
+    },
 ];
 
 function Checked() {
@@ -377,7 +388,7 @@ function Checked() {
             <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:py-32">
                 <img
                     {...img}
-                    alt="A teacher in a green saree checking printed multiple-choice questions with a red pen"
+                    alt={t('A teacher in a green saree checking printed multiple-choice questions with a red pen')}
                     loading="lazy"
                     width={900}
                     height={900}
@@ -385,11 +396,12 @@ function Checked() {
                 />
                 <div>
                     <h2 className="font-display text-[clamp(2rem,4.4vw,3.25rem)] leading-[1.05] font-bold tracking-tight">
-                        প্রতিটি প্রশ্ন শিক্ষকের হাতে যাচাই করা।
+                        {t('Every question, checked by a teacher.')}
                     </h2>
                     <p className="mt-4 max-w-xl text-lg leading-relaxed text-mute">
-                        Every question is checked by a teacher before you see it, so you practise the right answer, not
-                        a guess.
+                        {t(
+                            'A teacher checks each one before you see it, so you practise the right answer, not a guess.',
+                        )}
                     </p>
                     <ol className="relative mt-10 space-y-7 before:absolute before:top-2 before:bottom-2 before:left-[11px] before:w-0.5 before:bg-line">
                         {trail.map((step, i) => (
@@ -416,13 +428,11 @@ function Checked() {
 
 function Plate({
     title,
-    bnTitle,
     text,
     children,
     className = '',
 }: {
     title: string;
-    bnTitle: string;
     text: string;
     children?: ReactNode;
     className?: string;
@@ -431,10 +441,7 @@ function Plate({
         <article
             className={`flex flex-col rounded-[26px] bg-band-deep/80 p-6 ring-1 ring-white/10 sm:p-7 ${className}`}
         >
-            <h3 className="font-display text-xl leading-tight font-bold text-band-ink">
-                {bnTitle}
-                <span className="mt-0.5 block font-sans text-sm font-semibold text-band-mute">{title}</span>
-            </h3>
+            <h3 className="font-display text-xl leading-tight font-bold text-band-ink">{title}</h3>
             <p className="mt-4 leading-relaxed text-band-mute">{text}</p>
             {children && <div className="mt-6 flex-1">{children}</div>}
         </article>
@@ -445,7 +452,7 @@ function Sample({ children }: { children: ReactNode }) {
     return (
         <div className="relative h-full rounded-2xl bg-paper p-4 text-paper-ink">
             <span className="absolute top-3 right-3 text-[10px] font-semibold tracking-wide text-paper-mute uppercase">
-                Example
+                {t('Example')}
             </span>
             {children}
         </div>
@@ -459,28 +466,26 @@ function Inside({ studyAI }: { studyAI: boolean }) {
         <section id="inside" className="scroll-mt-6 bg-band text-band-ink">
             <div className="mx-auto max-w-6xl px-5 py-24 sm:px-8 lg:py-32">
                 <h2 className="max-w-3xl font-display text-[clamp(2rem,4.4vw,3.25rem)] leading-[1.05] font-bold tracking-tight">
-                    পরীক্ষার আগে যা যা লাগে, সব এক জায়গায়।
+                    {t('Everything you need before the exam, in one place.')}
                 </h2>
-                <p className="mt-4 max-w-2xl text-lg text-band-mute">
-                    Everything you need before the exam, in one place.
-                </p>
 
                 <div className="mt-12 grid gap-4 md:grid-cols-6">
                     <Plate
-                        title="Timed mock tests"
-                        bnTitle="মডেল টেস্ট"
-                        text="Pick subjects and chapters, set the time and negative marking, then see every answer explained."
+                        title={t('Timed mock tests')}
+                        text={t(
+                            'Pick subjects and chapters, set the time and negative marking, then see every answer explained.',
+                        )}
                         className="md:col-span-4 md:row-span-2"
                     >
                         <Sample>
                             <div className="flex flex-wrap items-end justify-between gap-4">
                                 <div>
-                                    <p className="text-xs font-semibold text-paper-mute uppercase">Time left</p>
+                                    <p className="text-xs font-semibold text-paper-mute uppercase">{t('Time left')}</p>
                                     <p className="font-display text-5xl font-bold tabular-nums">24:51</p>
                                 </div>
                                 <div className="text-right text-sm">
-                                    <p className="font-semibold text-omr-ink">−0.25 for a wrong answer</p>
-                                    <p className="text-paper-mute">Physics · Chapters 1–3 · 30 questions</p>
+                                    <p className="font-semibold text-omr-ink">{t('−0.25 for a wrong answer')}</p>
+                                    <p className="text-paper-mute">{t('Physics · Chapters 1–3 · 30 questions')}</p>
                                 </div>
                             </div>
                             <ol
@@ -515,19 +520,18 @@ function Inside({ studyAI }: { studyAI: boolean }) {
                                     );
                                 })}
                             </ol>
-                            <p className="mt-4 text-xs text-paper-mute">17 of 30 answered</p>
+                            <p className="mt-4 text-xs text-paper-mute">{t('17 of 30 answered')}</p>
                         </Sample>
                     </Plate>
 
                     <Plate
-                        title="Chapter practice"
-                        bnTitle="অধ্যায়ভিত্তিক অনুশীলন"
-                        text="One chapter at a time, with the answer and explanation right after you choose."
+                        title={t('Chapter practice')}
+                        text={t('One chapter at a time, with the answer and explanation right after you choose.')}
                         className="md:col-span-2"
                     >
                         <Sample>
-                            <p className="pr-14 text-sm font-semibold">গতি · Motion</p>
-                            <p className="text-xs text-paper-mute">Physics · Chapter 2</p>
+                            <p className="pr-14 text-sm font-semibold">{say('Motion', 'গতি')}</p>
+                            <p className="text-xs text-paper-mute">{t('Physics · Chapter 2')}</p>
                             <div className="mt-3 flex flex-wrap gap-1" aria-hidden="true">
                                 {Array.from({ length: 12 }, (_, i) => (
                                     <span
@@ -538,21 +542,20 @@ function Inside({ studyAI }: { studyAI: boolean }) {
                                     />
                                 ))}
                             </div>
-                            <p className="mt-2 text-xs text-paper-mute">8 of 12 done · 7 right</p>
+                            <p className="mt-2 text-xs text-paper-mute">{t('8 of 12 done · 7 right')}</p>
                         </Sample>
                     </Plate>
                     <Plate
-                        title="Creative questions"
-                        bnTitle="সৃজনশীল প্রশ্ন (CQ)"
-                        text="Board-style CQs with model answers to compare with yours."
+                        title={t('Creative questions')}
+                        text={t('Board-style CQs with model answers to compare with yours.')}
                         className="md:col-span-2"
                     >
                         <ul className="space-y-1.5 text-sm">
                             {[
-                                ['ক', 'জ্ঞানমূলক', 1],
-                                ['খ', 'অনুধাবনমূলক', 2],
-                                ['গ', 'প্রয়োগমূলক', 3],
-                                ['ঘ', 'উচ্চতর দক্ষতা', 4],
+                                ['ক', t('Knowledge'), 1],
+                                ['খ', t('Understanding'), 2],
+                                ['গ', t('Application'), 3],
+                                ['ঘ', t('Higher skills'), 4],
                             ].map(([part, name, marks]) => (
                                 <li key={part} className="flex items-center gap-2.5 border-b border-white/10 pb-1.5">
                                     <span className="grid size-6 place-items-center rounded-full border border-[#ffb59f] text-xs text-[#ffb59f]">
@@ -568,41 +571,44 @@ function Inside({ studyAI }: { studyAI: boolean }) {
                     <article className="relative overflow-hidden rounded-[26px] md:col-span-3 md:row-span-2">
                         <img
                             {...kids}
-                            alt="Three schoolboys at a classroom bench laughing together at a question on a phone"
+                            alt={t('Three schoolboys at a classroom bench laughing together at a question on a phone')}
                             loading="lazy"
                             width={900}
                             height={900}
                             className="h-full min-h-72 w-full object-cover"
                         />
                         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-6 pt-20">
-                            <p className="font-display text-2xl font-bold">একসাথে পড়ো, একসাথে এগোও।</p>
+                            <p className="font-display text-2xl font-bold">
+                                {t('Study together, move ahead together.')}
+                            </p>
                             <p className="mt-1 text-band-mute">
-                                Live exams with ranks, so the whole class can practise together.
+                                {t('Live exams with ranks, so the whole class can practise together.')}
                             </p>
                         </div>
                     </article>
 
                     <Plate
-                        title="Live exams and ranks"
-                        bnTitle="লাইভ পরীক্ষা ও র‍্যাংক"
-                        text="Sit scheduled model exams with everyone, then see your place in the exam and weekly ranks."
+                        title={t('Live exams and ranks')}
+                        text={t(
+                            'Sit scheduled model exams with everyone, then see your place in the exam and weekly ranks.',
+                        )}
                         className="md:col-span-3"
                     >
                         <Sample>
                             <p className="pr-14 text-xs font-semibold text-paper-mute uppercase">
-                                SSC model test 4 · Rank
+                                {t('SSC model test 4 · Rank')}
                             </p>
                             <ol className="mt-2 text-sm tabular-nums">
                                 {[
-                                    [1, 'Roll 104', '48.75'],
-                                    [2, 'Roll 031', '47.50'],
-                                    [3, 'Roll 212', '46.25'],
-                                    [14, 'You', '41.00'],
+                                    [1, t('Roll {0}', 104), '48.75'],
+                                    [2, t('Roll {0}', '031'), '47.50'],
+                                    [3, t('Roll {0}', 212), '46.25'],
+                                    [14, t('You'), '41.00'],
                                 ].map(([place, who, marks]) => (
                                     <li
                                         key={place}
                                         className={`flex items-baseline gap-3 border-b border-paper-ink/10 py-1.5 last:border-b-0 ${
-                                            who === 'You' ? 'font-semibold text-omr-ink' : ''
+                                            place === 14 ? 'font-semibold text-omr-ink' : ''
                                         }`}
                                     >
                                         <span className="w-6 text-right">{place}</span>
@@ -614,13 +620,12 @@ function Inside({ studyAI }: { studyAI: boolean }) {
                         </Sample>
                     </Plate>
                     <Plate
-                        title="Board results"
-                        bnTitle="বোর্ড রেজাল্ট"
-                        text="Check SSC and HSC results with your roll, and save them to your account."
+                        title={t('Board results')}
+                        text={t('Check SSC and HSC results with your roll, and save them to your account.')}
                         className="md:col-span-3"
                     >
                         <Sample>
-                            <p className="pr-14 text-xs font-semibold text-paper-mute uppercase">Roll number</p>
+                            <p className="pr-14 text-xs font-semibold text-paper-mute uppercase">{t('Roll number')}</p>
                             <div className="mt-1.5 flex gap-1" aria-hidden="true">
                                 {'482915'.split('').map((d, i) => (
                                     <span
@@ -632,7 +637,7 @@ function Inside({ studyAI }: { studyAI: boolean }) {
                                 ))}
                             </div>
                             <p className="mt-3 flex items-baseline justify-between border-t border-paper-ink/10 pt-2 text-sm">
-                                <span className="text-paper-mute">SSC 2026 · Dhaka board</span>
+                                <span className="text-paper-mute">{t('SSC 2026 · Dhaka board')}</span>
                                 <span className="font-semibold">
                                     GPA <span className="font-display text-xl tabular-nums">5.00</span>
                                 </span>
@@ -642,34 +647,38 @@ function Inside({ studyAI }: { studyAI: boolean }) {
 
                     {studyAI && (
                         <Plate
-                            title="AI tutor and AI practice"
-                            bnTitle="এআই টিউটর"
-                            text="Ask about a topic you find hard, or get a fresh set of practice questions on it."
+                            title={t('AI tutor and AI practice')}
+                            text={t('Ask about a topic you find hard, or get a fresh set of practice questions on it.')}
                             className="md:col-span-3"
                         >
                             <Sample>
                                 <p className="max-w-[85%] rounded-2xl rounded-br-md bg-[#e1f1e8] px-3.5 py-2 text-sm">
-                                    ত্বরণ কী? সহজ করে বুঝিয়ে দাও।
+                                    {say('What is acceleration? Explain it simply.', 'ত্বরণ কী? সহজ করে বুঝিয়ে দাও।')}
                                 </p>
                                 <p className="mt-2 ml-auto max-w-[90%] rounded-2xl rounded-bl-md border border-paper-ink/10 px-3.5 py-2 text-sm text-paper-mute">
-                                    সময়ের সাথে বেগ কত দ্রুত বদলায়, সেটাই ত্বরণ। a = (v − u) / t
+                                    {say(
+                                        'How fast velocity changes with time.',
+                                        'সময়ের সাথে বেগ কত দ্রুত বদলায়, সেটাই ত্বরণ।',
+                                    )}{' '}
+                                    a = (v − u) / t
                                 </p>
                             </Sample>
                         </Plate>
                     )}
                     <Plate
-                        title="Works offline on Android"
-                        bnTitle="ইন্টারনেট ছাড়াও"
-                        text="The Prostuti Android app keeps practising without internet and syncs your answers to the same account when you are back online."
+                        title={t('Works offline on Android')}
+                        text={t(
+                            'The Prostuti Android app keeps practising without internet and syncs your answers to the same account when you are back online.',
+                        )}
                         className={studyAI ? 'md:col-span-3' : 'md:col-span-6'}
                     >
                         <Sample>
                             <p className="flex items-center gap-2 pr-14 text-sm font-semibold">
                                 <Icon name="offline" className="size-4 text-omr-ink" />
-                                No internet
+                                {t('No internet')}
                             </p>
                             <p className="mt-2 flex items-center justify-between gap-3 border-t border-paper-ink/10 pt-2 text-sm">
-                                <span>3 answers waiting to sync</span>
+                                <span>{t('3 answers waiting to sync')}</span>
                                 <span className="flex gap-1" aria-hidden="true">
                                     {[0, 1, 2].map((i) => (
                                         <span
@@ -680,7 +689,7 @@ function Inside({ studyAI }: { studyAI: boolean }) {
                                 </span>
                             </p>
                             <p className="mt-1 text-xs text-paper-mute">
-                                They are saved to your account when you are back online.
+                                {t('They are saved to your account when you are back online.')}
                             </p>
                         </Sample>
                     </Plate>
@@ -699,32 +708,36 @@ function Close() {
             <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
                 <div>
                     <h2 className="font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-[1] font-extrabold tracking-tight">
-                        সম্পূর্ণ বিনামূল্যে।
+                        {t('Completely free.')}
                     </h2>
-                    <p className="mt-4 font-display text-2xl font-semibold">Free for every student in Bangladesh.</p>
+                    <p className="mt-4 font-display text-2xl font-semibold">
+                        {t('Free for every student in Bangladesh.')}
+                    </p>
                     <p className="mt-3 max-w-lg text-lg leading-relaxed text-mute">
                         {signedIn
-                            ? 'No subscription and no card. Continue with the chapter you are studying today.'
-                            : 'No subscription and no card. Create your account with your mobile number and start with the chapter you are studying today.'}
+                            ? t('No subscription and no card. Continue with the chapter you are studying today.')
+                            : t(
+                                  'No subscription and no card. Create your account with your mobile number and start with the chapter you are studying today.',
+                              )}
                     </p>
                     <div className="mt-8 flex flex-wrap gap-3">
                         <Link
                             href={signedIn ? '/dashboard' : '/register'}
                             className="btn-omr group px-6 py-3.5 text-base"
                         >
-                            {signedIn ? 'Go to my dashboard' : 'Create free account'}
+                            {signedIn ? t('Go to my dashboard') : t('Create free account')}
                             <Icon name="arrow" className="size-4 transition group-hover:translate-x-0.5" />
                         </Link>
                         {!signedIn && (
                             <Link href="/login" className="btn-soft px-6 py-3.5 text-base">
-                                I already have an account
+                                {t('I already have an account')}
                             </Link>
                         )}
                     </div>
                 </div>
                 <img
                     {...img}
-                    alt="A college student practising questions on his phone on the steps of his college"
+                    alt={t('A college student practising questions on his phone on the steps of his college')}
                     loading="lazy"
                     width={900}
                     height={900}
@@ -748,10 +761,12 @@ export default function Home({
 
     return (
         <div className="min-h-dvh overflow-x-clip">
-            <Head title="Prostuti · Free practice for Class 1 to HSC, admission and job exams">
+            <Head title={t('Prostuti · Free practice for Class 1 to HSC, admission and job exams')}>
                 <meta
                     name="description"
-                    content="Free MCQ practice, mock tests and creative questions for Bangladeshi students, from Class 1 to HSC, university admission and BCS. Every question checked by a teacher."
+                    content={t(
+                        'Free MCQ practice, mock tests and creative questions for Bangladeshi students, from Class 1 to HSC, university admission and BCS. Every question checked by a teacher.',
+                    )}
                 />
             </Head>
             <div className="relative bg-band text-band-ink">

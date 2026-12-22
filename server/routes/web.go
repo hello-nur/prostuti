@@ -44,6 +44,7 @@ import (
 	"app/handlers/ieltsspeakings"
 	"app/handlers/ieltswritings"
 	"app/handlers/inbox"
+	"app/handlers/languages"
 	"app/handlers/leaderboard"
 	"app/handlers/learn"
 	"app/handlers/mistakes"
@@ -120,6 +121,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/p/{token}", parents.Summary).Name("parent.summary").Middleware(middleware.ThrottlePerMinute(30).WithBucket("parent-summaries"))
 	route.Get("/for-parents", parents.Guide).Name("parent.guide")
 	route.Get("/terms", page("Legal/Terms")).Name("terms")
+	route.Put("/language", languages.Update).Name("language.update").Middleware(middleware.ThrottlePerMinute(20).WithBucket("languages"))
 	route.Get("/help", help.Index).Name("help.index")
 	route.Get("/cards/{user}/{kind}/{ref}", sharecards.Show).Name("cards.show").
 		Middleware(middleware.ValidateSignature{}, middleware.ThrottlePerMinute(60).WithBucket("share-cards"))

@@ -2,7 +2,7 @@
    Question packs (/api/v1/packs/...) are kept after each download; built assets are kept as they load; a page that
    cannot load offline falls back to /offline.html, which practises from the kept packs. Signed-in pages are never
    stored, so nothing personal stays on a shared computer. */
-const SHELL = 'prostuti-shell-v1';
+const SHELL = 'prostuti-shell-v2';
 const PACKS = 'prostuti-packs-v1';
 const ASSETS = 'prostuti-assets-v1';
 const KEEP = [SHELL, PACKS, ASSETS];

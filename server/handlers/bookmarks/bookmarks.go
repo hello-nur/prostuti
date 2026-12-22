@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/catalog"
+	"app/lang"
 	"app/models"
 )
 
@@ -108,7 +109,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Note saved.")
+	lang.Flash(r, "toast", "Note saved.")
 
 	return web.Back()
 }

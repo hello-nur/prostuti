@@ -18,6 +18,7 @@ import (
 	"app/catalog"
 	"app/handlers/parentcodes"
 	"app/handlers/profileaikeys"
+	"app/lang"
 	"app/models"
 	"app/settings"
 	"app/smsgateway"
@@ -169,7 +170,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Profile saved. · প্রোফাইল সংরক্ষিত হয়েছে।")
+	lang.Flash(r, "toast", "Profile saved. · প্রোফাইল সংরক্ষিত হয়েছে।")
 
 	return web.RedirectRoute("profile.edit")
 }

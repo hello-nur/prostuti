@@ -1,5 +1,6 @@
 import { Link, useForm } from '@inertiajs/react';
 import StaffIELTSLink from '@/components/StaffIELTSLink';
+import { t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
 
 interface Prompt {
@@ -37,20 +38,21 @@ export default function Writing({
     const need = chosen?.task === 1 ? 150 : 250;
 
     return (
-        <AppLayout title="IELTS Writing">
-            <h1 className="text-2xl font-bold">IELTS Writing · আইইএলটিএস রাইটিং</h1>
+        <AppLayout title={t('IELTS Writing')}>
+            <h1 className="text-2xl font-bold">{t('IELTS Writing')}</h1>
             <p className="mt-1 text-sm text-mute">
-                Write your answer and the AI scores it against the four public band criteria: Task Achievement or
-                Response, Coherence and Cohesion, Lexical Resource, and Grammatical Range and Accuracy. It is practice
-                guidance, not an official score. · {used}/{limit} today
+                {t(
+                    'Write your answer and the AI scores it against the four public band criteria: Task Achievement or Response, Coherence and Cohesion, Lexical Resource, and Grammatical Range and Accuracy. It is practice guidance, not an official score. · {0}/{1} today',
+                    used,
+                    limit,
+                )}
             </p>
 
             {prompts.length === 0 ? (
                 <div className="card mt-6 p-6 text-center">
-                    <p className="font-semibold">Writing tasks are coming soon · রাইটিং টাস্ক শিগগিরই আসছে</p>
+                    <p className="font-semibold">{t('Writing tasks are coming soon')}</p>
                     <p className="mt-1 text-sm text-mute">
-                        We are still adding tasks. Please come back in a few days. · টাস্ক যোগ করা হচ্ছে, কয়েক দিন পর আবার
-                        এসো।
+                        {t('We are still adding tasks. Please come back in a few days.')}
                     </p>
                     <StaffIELTSLink />
                 </div>
@@ -63,7 +65,7 @@ export default function Writing({
                     }}
                 >
                     <label className="block text-sm">
-                        <span className="font-medium">Task · টাস্ক</span>
+                        <span className="font-medium">{t('Task')}</span>
                         <select
                             className="field mt-1"
                             value={form.data.question_id}
@@ -71,8 +73,7 @@ export default function Writing({
                         >
                             {prompts.map((p) => (
                                 <option key={p.id} value={p.id}>
-                                    Task {p.task}: {p.stem.slice(0, 80)}
-                                    {p.stem.length > 80 ? '…' : ''}
+                                    {t('Task {0}: {1}{2}', p.task, p.stem.slice(0, 80), p.stem.length > 80 ? '…' : '')}
                                 </option>
                             ))}
                         </select>
@@ -81,32 +82,32 @@ export default function Writing({
                         <div className="rounded-lg bg-bg p-4 text-sm whitespace-pre-line">
                             {chosen.stem}
                             {chosen.image && (
-                                <img src={chosen.image} alt="Task 1 chart" className="mt-3 max-h-80 rounded-lg" />
+                                <img src={chosen.image} alt={t('Task 1 chart')} className="mt-3 max-h-80 rounded-lg" />
                             )}
                         </div>
                     )}
                     <label className="block text-sm">
-                        <span className="font-medium">Your answer · তোমার উত্তর</span>
+                        <span className="font-medium">{t('Your answer')}</span>
                         <textarea
                             className="field mt-1 h-72"
                             value={form.data.essay}
                             onChange={(e) => form.setData('essay', e.target.value)}
                         />
                         <span className={`text-xs ${words < need ? 'text-warn' : 'text-ok'}`}>
-                            {words} words · aim for at least {need}
+                            {t('{0} words · aim for at least {1}', words, need)}
                         </span>
                         {form.errors.essay && <span className="block text-bad">{form.errors.essay}</span>}
                     </label>
                     {closed && <p className="text-sm text-warn">{closed}</p>}
                     <button className="btn-pri px-5 py-2" disabled={form.processing || !!closed}>
-                        Score my answer · স্কোর দেখাও
+                        {t('Score my answer')}
                     </button>
                 </form>
             )}
 
             {past.length > 0 && (
                 <section className="mt-8">
-                    <h2 className="font-semibold">Your answers · তোমার উত্তরগুলো</h2>
+                    <h2 className="font-semibold">{t('Your answers')}</h2>
                     <ul className="card mt-2 divide-y divide-line text-sm">
                         {past.map((w) => (
                             <li key={w.id}>
@@ -114,15 +115,13 @@ export default function Writing({
                                     href={`/ielts/writing/${w.id}`}
                                     className="flex justify-between p-3 hover:bg-pri-soft/40"
                                 >
-                                    <span>
-                                        Task {w.task} · {w.words} words
-                                    </span>
+                                    <span>{t('Task {0} · {1} words', w.task, w.words)}</span>
                                     <span className="font-semibold">
                                         {w.status === 'scored'
-                                            ? `Band ${w.bands?.overall}`
+                                            ? t('Band {0}', w.bands?.overall)
                                             : w.status === 'failed'
-                                              ? 'Could not score'
-                                              : 'Scoring…'}
+                                              ? t('Could not score')
+                                              : t('Scoring…')}
                                     </span>
                                 </Link>
                             </li>

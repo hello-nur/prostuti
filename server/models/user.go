@@ -73,8 +73,10 @@ type User struct {
 	BlockedAt              *time.Time                 `json:"blocked_at"`
 	NoticesSeenAt          *time.Time                 `json:"-"`
 	// IsParent marks an account a parent opened to follow a child, which needs no class or group.
-	IsParent          bool       `json:"-" db:",default"`
-	ReviewerCredit    bool       `json:"reviewer_credit" db:",default"`
+	IsParent       bool `json:"-" db:",default"`
+	ReviewerCredit bool `json:"reviewer_credit" db:",default"`
+	// Language is bn or en, the one language this person reads the site in; nil follows the admin's default.
+	Language          *string    `json:"-"`
 	DeleteRequestedAt *time.Time `json:"delete_requested_at"`
 	CreatedAt         time.Time  `json:"created_at"`
 	UpdatedAt         time.Time  `json:"updated_at"`

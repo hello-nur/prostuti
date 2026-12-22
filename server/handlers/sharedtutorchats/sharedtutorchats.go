@@ -11,6 +11,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/tutorchats"
+	"app/lang"
 	"app/models"
 )
 
@@ -87,7 +88,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Saved to your chats. Ask the tutor anything about it.")
+	lang.Flash(r, "toast", "Saved to your chats. Ask the tutor anything about it.")
 	return web.Redirect("/tutor?chat=" + copied.UUID)
 }
 

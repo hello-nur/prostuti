@@ -5,11 +5,11 @@ import (
 	"time"
 
 	"go.laravel.com/db"
-	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 )
 
@@ -58,7 +58,7 @@ func Update(r *web.Request) *web.Response {
 		}
 		return web.JSON(data)
 	}
-	inertia.Flash(r, "toast", "New parent code made. · নতুন কোড তৈরি হয়েছে।")
+	lang.Flash(r, "toast", "New parent code made. · নতুন কোড তৈরি হয়েছে।")
 
 	return web.Back()
 }

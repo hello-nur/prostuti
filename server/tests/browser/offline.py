@@ -37,6 +37,9 @@ with sync_playwright() as p:
     step("Manifest is served with a 512px icon")
 
     page.goto(BASE + "/login")
+    # Pages open in Bangla; this check reads the English ones.
+    page.get_by_role("button", name="English", exact=True).click()
+    expect(page.locator("html")).to_have_attribute("lang", "en")
     page.fill("input[name=name]", "Offline Student")
     page.fill("input[name=email]", "offline@student.test")
     page.click("text=Sign in for testing")

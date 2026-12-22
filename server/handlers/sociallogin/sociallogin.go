@@ -6,10 +6,10 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/auth/social"
-	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/settings"
 )
 
@@ -41,11 +41,11 @@ func Callback(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if user == nil {
-		inertia.Flash(r, "error", "Google did not confirm your email address, so we could not sign you in.")
+		lang.Flash(r, "error", "Google did not confirm your email address, so we could not sign you in.")
 		return web.RedirectRoute("login")
 	}
 	if user.BlockedAt != nil {
-		inertia.Flash(r, "error", "This account is blocked. Contact Prostuti support.")
+		lang.Flash(r, "error", "This account is blocked. Contact Prostuti support.")
 		return web.RedirectRoute("login")
 	}
 
@@ -63,7 +63,7 @@ func guard(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if !cfg.GoogleLogin {
-		inertia.Flash(r, "error", "Google sign-in is turned off. Use your phone number instead.")
+		lang.Flash(r, "error", "Google sign-in is turned off. Use your phone number instead.")
 		return web.RedirectRoute("login")
 	}
 

@@ -19,6 +19,7 @@ import (
 
 	"app/actions"
 	"app/jobs"
+	"app/lang"
 	"app/models"
 	"app/settings"
 )
@@ -55,11 +56,11 @@ func Index(r *web.Request) *web.Response {
 	limit, why := actions.SpeakingOpen(r, user.ID)
 	closed := ""
 	if why != nil {
-		closed = why.Error()
+		closed = lang.Text(r, why.Error())
 	} else if ready, err := actions.SpeakingReady(r); err != nil {
 		return web.Fail(err)
 	} else if !ready {
-		closed = actions.ErrSpeakingNoPrompts.Error()
+		closed = lang.Text(r, actions.ErrSpeakingNoPrompts.Error())
 	}
 
 	return inertia.Render("IELTS/Speaking", inertia.Props{"past": past, "current": current, "used": used, "limit": limit, "closed": closed})

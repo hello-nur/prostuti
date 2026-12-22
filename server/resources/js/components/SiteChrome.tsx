@@ -1,5 +1,7 @@
+import LanguageSwitch from '@/components/LanguageSwitch';
 import { Link, router, usePage } from '@inertiajs/react';
 import Logo from '@/components/Logo';
+import { t } from '@/lib/lang';
 import type { SharedProps } from '@/types';
 
 function useShared() {
@@ -9,9 +11,9 @@ function useShared() {
 }
 
 const sections = [
-    { href: '/#classes', label: 'Classes' },
-    { href: '/#checked', label: 'Teachers' },
-    { href: '/#inside', label: 'What’s inside' },
+    { href: '/#classes', label: t('Classes') },
+    { href: '/#checked', label: t('Teachers') },
+    { href: '/#inside', label: t('What’s inside') },
 ];
 
 /** The public site header on the green band, shared by the front page, sign-in pages, legal pages and errors. */
@@ -22,16 +24,16 @@ export function SiteHeader() {
 
     return (
         <header className="relative z-10 bg-band text-band-ink">
-            <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
+            <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-5 sm:gap-4 sm:px-8">
                 <Link
                     href="/"
-                    aria-label="Prostuti home"
+                    aria-label={t('Prostuti home')}
                     className="rounded-lg focus-visible:outline-2 focus-visible:outline-band-ink"
                 >
                     <Logo onBand />
                 </Link>
                 <nav
-                    aria-label="Sections"
+                    aria-label={t('Sections')}
                     className="hidden items-center gap-7 text-sm font-medium text-band-mute md:flex"
                 >
                     {sections.map((s) => (
@@ -40,17 +42,18 @@ export function SiteHeader() {
                         </a>
                     ))}
                 </nav>
+                {!path.startsWith('/staff') && <LanguageSwitch onBand className="ml-auto md:ml-0" />}
                 {user ? (
                     <div className="flex items-center gap-2">
                         <button
                             type="button"
                             onClick={() => router.post('/logout')}
-                            className="rounded-xl px-3 py-2 text-sm font-semibold text-band-ink transition hover:bg-white/10"
+                            className="rounded-xl px-1.5 py-2 text-sm font-semibold whitespace-nowrap text-band-ink sm:px-3 transition hover:bg-white/10"
                         >
-                            Sign out
+                            {t('Sign out')}
                         </button>
                         <Link href="/dashboard" className="btn-paper">
-                            Dashboard
+                            {t('Dashboard')}
                         </Link>
                     </div>
                 ) : (
@@ -58,14 +61,14 @@ export function SiteHeader() {
                         {signIn && (
                             <Link
                                 href="/login"
-                                className="rounded-xl px-3 py-2 text-sm font-semibold text-band-ink transition hover:bg-white/10"
+                                className="rounded-xl px-1.5 py-2 text-sm font-semibold whitespace-nowrap text-band-ink sm:px-3 transition hover:bg-white/10"
                             >
-                                Sign in
+                                {t('Sign in')}
                             </Link>
                         )}
                         {register && (
-                            <Link href="/register" className={`btn-paper ${signIn ? 'hidden sm:inline-flex' : ''}`}>
-                                Create account
+                            <Link href="/register" className="btn-paper hidden sm:inline-flex">
+                                {t('Create account')}
                             </Link>
                         )}
                     </div>
@@ -85,48 +88,48 @@ export function SiteFooter() {
             <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-12 sm:px-8 md:flex-row md:items-start md:justify-between">
                 <div>
                     <Logo onBand className="text-band-ink" />
-                    <p className="mt-3 max-w-xs text-sm">Free exam preparation for students in Bangladesh.</p>
+                    <p className="mt-3 max-w-xs text-sm">{t('Free exam preparation for students in Bangladesh.')}</p>
                 </div>
-                <nav aria-label="Footer" className="grid grid-cols-2 gap-x-12 gap-y-2 text-sm">
+                <nav aria-label={t('Footer')} className="grid grid-cols-2 gap-x-12 gap-y-2 text-sm">
                     {user ? (
                         <Link href="/dashboard" className={link}>
-                            Dashboard
+                            {t('Dashboard')}
                         </Link>
                     ) : (
                         <Link href="/register" className={link}>
-                            Create account
+                            {t('Create account')}
                         </Link>
                     )}
                     <a href="/learn" className={link}>
-                        Free MCQs by chapter
+                        {t('Free MCQs by chapter')}
                     </a>
                     <Link href="/for-parents" className={link}>
-                        For parents · অভিভাবক
+                        {t('For parents')}
                     </Link>
                     <Link href="/privacy" className={link}>
-                        Privacy
+                        {t('Privacy')}
                     </Link>
                     {user ? (
                         <Link href="/profile" className={link}>
-                            Profile
+                            {t('Profile')}
                         </Link>
                     ) : (
                         <Link href="/login" className={link}>
-                            Sign in
+                            {t('Sign in')}
                         </Link>
                     )}
                     <Link href="/terms" className={link}>
-                        Terms
+                        {t('Terms')}
                     </Link>
                     {!user && (
                         <Link href="/staff/login" className={link}>
-                            Staff sign-in
+                            {t('Staff sign-in')}
                         </Link>
                     )}
                 </nav>
                 {(site?.support_phone || site?.support_email) && (
                     <div className="text-sm">
-                        <p className="font-semibold text-band-ink">Need help?</p>
+                        <p className="font-semibold text-band-ink">{t('Need help?')}</p>
                         {site.support_phone && (
                             <a href={`tel:${site.support_phone}`} className={`mt-1 block ${link}`}>
                                 {site.support_phone}
@@ -141,7 +144,7 @@ export function SiteFooter() {
                 )}
             </div>
             <p className="border-t border-white/10 py-5 text-center text-xs">
-                © {new Date().getFullYear()} Prostuti · প্রস্তুতি
+                {t('© {0} Prostuti', new Date().getFullYear())}
             </p>
         </footer>
     );

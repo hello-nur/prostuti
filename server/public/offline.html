@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="bn">
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -90,28 +90,42 @@
     </head>
     <body>
         <main>
-            <p class="banner" id="net">
-                You are offline. You can still practise the subjects you downloaded. · তুমি অফলাইনে আছো। ডাউনলোড করা বিষয়
-                অনুশীলন করতে পারো।
-            </p>
-            <h1>Practise offline · <span lang="bn">অফলাইনে অনুশীলন</span></h1>
+            <p class="banner" id="net">তুমি অফলাইনে আছো। ডাউনলোড করা বিষয় অনুশীলন করতে পারো।</p>
+            <h1 id="title">অফলাইনে অনুশীলন</h1>
             <div id="view"></div>
         </main>
         <script>
             (function () {
                 var view = document.getElementById('view');
                 var saved = [];
+                // The website keeps the student's language here, because no server can tell it while offline.
+                var english = false;
+                try {
+                    english = localStorage.getItem('prostuti.language') === 'en';
+                } catch (e) {}
+                function say(en, bn) {
+                    return english ? en : bn;
+                }
+                document.documentElement.lang = say('en', 'bn');
+                document.title = say('Practise offline · Prostuti', 'অফলাইনে অনুশীলন · প্রস্তুতি');
+                document.getElementById('title').textContent = say('Practise offline', 'অফলাইনে অনুশীলন');
                 try {
                     saved = JSON.parse(localStorage.getItem('prostuti.offline') || '[]');
                 } catch (e) {}
-                if (navigator.onLine)
-                    document.getElementById('net').textContent =
-                        'You are online. Open your home page any time. · তুমি অনলাইনে আছো।';
+                document.getElementById('net').textContent = navigator.onLine
+                    ? say('You are online. Open your home page any time.', 'তুমি অনলাইনে আছো। যেকোনো সময় হোমে যেতে পারো।')
+                    : say(
+                          'You are offline. You can still practise the subjects you downloaded.',
+                          'তুমি অফলাইনে আছো। ডাউনলোড করা বিষয় অনুশীলন করতে পারো।',
+                      );
 
                 function esc(s) {
                     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
                         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
                     });
+                }
+                function name(s) {
+                    return say(s.name, s.name_bn || s.name);
                 }
                 function el(html) {
                     view.innerHTML = html;
@@ -120,23 +134,24 @@
                 function home() {
                     if (!saved.length) {
                         el(
-                            '<div class="card"><p>No subjects downloaded yet. When you are online, open a subject and tap <b>Download for offline</b>.</p><p class="mute" lang="bn">এখনো কোনো বিষয় ডাউনলোড করা হয়নি। অনলাইনে থাকার সময় বিষয় খুলে “অফলাইনের জন্য ডাউনলোড” চাপো।</p><button class="pri" onclick="location.href=\'/dashboard\'">Home · হোম</button></div>',
+                            '<div class="card"><p>' +
+                                say(
+                                    'No subjects downloaded yet. When you are online, open a subject and tap <b>Download for offline</b>.',
+                                    'এখনো কোনো বিষয় ডাউনলোড করা হয়নি। অনলাইনে থাকার সময় বিষয় খুলে <b>অফলাইনে রাখো</b> চাপো।',
+                                ) +
+                                '</p><button class="pri" onclick="location.href=\'/dashboard\'">' +
+                                say('Home', 'হোম') +
+                                '</button></div>',
                         );
                         return;
                     }
                     el(
-                        '<div class="card"><p class="mute">Downloaded subjects · ডাউনলোড করা বিষয়</p><div class="list">' +
+                        '<div class="card"><p class="mute">' +
+                            say('Downloaded subjects', 'ডাউনলোড করা বিষয়') +
+                            '</p><div class="list">' +
                             saved
                                 .map(function (s, i) {
-                                    return (
-                                        '<button data-i="' +
-                                        i +
-                                        '"><b>' +
-                                        esc(s.name) +
-                                        '</b><br><span class="mute">' +
-                                        esc(s.name_bn || '') +
-                                        '</span></button>'
-                                    );
+                                    return '<button data-i="' + i + '"><b>' + esc(name(s)) + '</b></button>';
                                 })
                                 .join('') +
                             '</div></div>',
@@ -149,7 +164,7 @@
                 }
 
                 function open(s) {
-                    el('<p class="mute">Loading…</p>');
+                    el('<p class="mute">' + say('Loading…', 'লোড হচ্ছে…') + '</p>');
                     fetch('/api/v1/packs/' + encodeURIComponent(s.slug))
                         .then(function (r) {
                             return r.json();
@@ -160,7 +175,14 @@
                         })
                         .catch(function () {
                             el(
-                                '<div class="card"><p>This subject is not saved on this device yet. Download it again when you are online.</p><button onclick="location.reload()">Back</button></div>',
+                                '<div class="card"><p>' +
+                                    say(
+                                        'This subject is not saved on this device yet. Download it again when you are online.',
+                                        'বিষয়টি এই ফোনে রাখা নেই। অনলাইনে এলে আবার ডাউনলোড করো।',
+                                    ) +
+                                    '</p><button onclick="location.reload()">' +
+                                    say('Back', 'ফিরে যাও') +
+                                    '</button></div>',
                             );
                         });
                 }
@@ -172,9 +194,11 @@
                     });
                     el(
                         '<div class="card"><div class="row"><button id="back">‹</button><b>' +
-                            esc(s.name) +
+                            esc(name(s)) +
                             '</b></div><div class="list">' +
-                            '<button class="pri" data-c="0">Mixed practice · সব অধ্যায় (' +
+                            '<button class="pri" data-c="0">' +
+                            say('Mixed practice', 'সব অধ্যায় মিলিয়ে') +
+                            ' (' +
                             pack.questions.length +
                             ')</button>' +
                             (pack.chapters || [])
@@ -219,7 +243,13 @@
                                 right +
                                 ' / ' +
                                 qs.length +
-                                '</h1><p>Well done! Your score stays on this device. · দারুণ!</p><div class="row"><button class="pri" id="again">Practise more</button><button id="home">Subjects</button></div></div>',
+                                '</h1><p>' +
+                                say('Well done! Your score stays on this device.', 'দারুণ! স্কোর শুধু এই ফোনেই থাকবে।') +
+                                '</p><div class="row"><button class="pri" id="again">' +
+                                say('Practise more', 'আরও অনুশীলন') +
+                                '</button><button id="home">' +
+                                say('Subjects', 'বিষয়') +
+                                '</button></div></div>',
                         );
                         document.getElementById('again').onclick = function () {
                             chapters(s, pack);
@@ -242,7 +272,7 @@
                                         '<button class="opt" data-k="' +
                                         k +
                                         '">' +
-                                        'ABCD'[k] +
+                                        say('ABCD', 'কখগঘ')[k] +
                                         '. ' +
                                         esc(o) +
                                         '</button>'
@@ -260,7 +290,9 @@
                             if (!ok) b.classList.add('bad');
                             document.getElementById('after').innerHTML =
                                 (q.explanation ? '<p class="mute">' + esc(q.explanation) + '</p>' : '') +
-                                '<button class="pri" id="next">Next ›</button>';
+                                '<button class="pri" id="next">' +
+                                say('Next', 'পরেরটি') +
+                                ' ›</button>';
                             document.getElementById('next').onclick = function () {
                                 quiz(s, pack, qs, i + 1, right + (ok ? 1 : 0));
                             };

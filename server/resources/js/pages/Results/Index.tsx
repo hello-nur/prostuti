@@ -1,6 +1,8 @@
+import { place } from '@/lang/places';
 import { Form, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import Icon from '@/components/Icon';
+import { dateLocale, t } from '@/lib/lang';
 import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
 import { resultKindText, type ResultSource, type SavedResult } from '@/types';
@@ -15,8 +17,8 @@ interface Check {
     outcome: 'passed' | 'not_found';
 }
 
-const exams = ['SSC', 'HSC', 'Dakhil', 'Alim', 'JSC'];
-const outcomeText: Record<string, string> = { passed: 'Passed', not_found: 'Roll not in the list' };
+const exams = ['SSC', 'HSC', 'Dakhil', 'Alim', 'JSC'] as const;
+const outcomeText: Record<string, string> = { passed: t('Passed'), not_found: t('Roll not in the list') };
 
 export default function Index({
     sources,
@@ -35,21 +37,22 @@ export default function Index({
     const check = (flash as { check?: Check }).check ?? null;
 
     return (
-        <AppLayout title="Results">
-            <h1 className="text-2xl font-bold">Results</h1>
+        <AppLayout title={t('Results')}>
+            <h1 className="text-2xl font-bold">{t('Results')}</h1>
             <p className="mt-1 text-sm text-mute">
-                Every result here comes from its official source. Prostuti never copies results from unofficial sites.
+                {t(
+                    'Every result here comes from its official source. Prostuti never copies results from unofficial sites.',
+                )}
             </p>
 
             <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
                 <div className="min-w-0 space-y-6">
                     <section>
-                        <h2 className="mb-3 text-lg font-semibold">Published results</h2>
+                        <h2 className="mb-3 text-lg font-semibold">{t('Published results')}</h2>
                         {sources.length === 0 ? (
                             <EmptyState
                                 icon="award"
-                                text="No results published yet. You will get a notice when one is out."
-                                bn="এখনো কোনো ফলাফল প্রকাশ হয়নি। প্রকাশ হলে নোটিশ পাবে।"
+                                text={t('No results published yet. You will get a notice when one is out.')}
                                 className=""
                             />
                         ) : (
@@ -79,13 +82,15 @@ function Source({ source, check }: { source: Listed; check: Check | null }) {
                 <span className="chip bg-pri-soft text-pri">{resultKindText[source.kind] ?? source.kind}</span>
                 {source.result_date && (
                     <span>
-                        Result date{' '}
-                        {new Date(source.result_date).toLocaleDateString('en-GB', {
-                            timeZone: 'Asia/Dhaka',
-                            day: 'numeric',
-                            month: 'long',
-                            year: 'numeric',
-                        })}
+                        {t(
+                            'Result date {0}',
+                            new Date(source.result_date).toLocaleDateString(dateLocale, {
+                                timeZone: 'Asia/Dhaka',
+                                day: 'numeric',
+                                month: 'long',
+                                year: 'numeric',
+                            }),
+                        )}
                     </span>
                 )}
             </div>
@@ -103,20 +108,20 @@ function Source({ source, check }: { source: Listed; check: Check | null }) {
                         <>
                             <div className="min-w-40 flex-1">
                                 <label className="sr-only" htmlFor={`roll-${source.id}`}>
-                                    Roll number
+                                    {t('Roll number')}
                                 </label>
                                 <input
                                     id={`roll-${source.id}`}
                                     name="roll"
                                     inputMode="numeric"
                                     autoComplete="off"
-                                    placeholder="Your roll number"
+                                    placeholder={t('Your roll number')}
                                     className="field"
                                 />
                                 {errors.roll && <p className="mt-1 text-sm text-bad">{errors.roll}</p>}
                             </div>
                             <button className="btn-pri" disabled={processing}>
-                                Check
+                                {t('Check')}
                             </button>
                         </>
                     )}
@@ -127,22 +132,25 @@ function Source({ source, check }: { source: Listed; check: Check | null }) {
                     role="status"
                     className={`mt-3 rounded-xl p-3 text-sm font-medium ${check.outcome === 'passed' ? 'bg-ok-soft text-ok' : 'bg-warn-soft text-warn'}`}
                 >
-                    Roll {check.roll}:{' '}
-                    {check.outcome === 'passed'
-                        ? 'passed. Congratulations!'
-                        : 'not in this list. Check the number, and confirm with the official PDF.'}
+                    {t(
+                        'Roll {0}: {1}',
+                        check.roll,
+                        check.outcome === 'passed'
+                            ? t('passed. Congratulations!')
+                            : t('not in this list. Check the number, and confirm with the official PDF.'),
+                    )}
                 </p>
             )}
 
             <div className="mt-4 flex flex-wrap gap-2 text-sm">
                 {source.official_url && (
                     <a href={source.official_url} target="_blank" rel="noopener noreferrer" className="btn-soft py-2">
-                        Official page ↗
+                        {t('Official page ↗')}
                     </a>
                 )}
                 {source.pdf_url && (
                     <a href={source.pdf_url} target="_blank" rel="noopener noreferrer" className="btn-soft py-2">
-                        Result PDF ↗
+                        {t('Result PDF ↗')}
                     </a>
                 )}
             </div>
@@ -159,7 +167,7 @@ function BoardHelper({
     boards: { code: string; name: string }[];
     number: string;
 }) {
-    const [exam, setExam] = useState('SSC');
+    const [exam, setExam] = useState<string>('SSC');
     const [board, setBoard] = useState('DHA');
     const [roll, setRoll] = useState('');
     const [year, setYear] = useState(String(new Date().getFullYear()));
@@ -169,33 +177,36 @@ function BoardHelper({
 
     return (
         <section className="card p-5">
-            <h2 className="text-lg font-semibold">SSC, HSC and equivalent results</h2>
+            <h2 className="text-lg font-semibold">{t('SSC, HSC and equivalent results')}</h2>
             <p className="mt-1 text-sm text-mute">
-                The education boards publish these on their own site, which asks you to type a small code. Prostuti
-                never fills that in for you. Here is the quickest way to check.
+                {t(
+                    'The education boards publish these on their own site, which asks you to type a small code. Prostuti never fills that in for you. Here is the quickest way to check.',
+                )}
             </p>
 
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <label className="text-sm">
-                    <span className="label">Exam</span>
+                    <span className="label">{t('Exam')}</span>
                     <select className="field" value={exam} onChange={(e) => setExam(e.target.value)}>
                         {exams.map((x) => (
-                            <option key={x}>{x}</option>
-                        ))}
-                    </select>
-                </label>
-                <label className="text-sm">
-                    <span className="label">Board</span>
-                    <select className="field" value={board} onChange={(e) => setBoard(e.target.value)}>
-                        {boards.map((b) => (
-                            <option key={b.code} value={b.code}>
-                                {b.name}
+                            <option key={x} value={x}>
+                                {t(x)}
                             </option>
                         ))}
                     </select>
                 </label>
                 <label className="text-sm">
-                    <span className="label">Roll</span>
+                    <span className="label">{t('Board')}</span>
+                    <select className="field" value={board} onChange={(e) => setBoard(e.target.value)}>
+                        {boards.map((b) => (
+                            <option key={b.code} value={b.code}>
+                                {place(b.name)}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+                <label className="text-sm">
+                    <span className="label">{t('Roll')}</span>
                     <input
                         className="field"
                         inputMode="numeric"
@@ -204,7 +215,7 @@ function BoardHelper({
                     />
                 </label>
                 <label className="text-sm">
-                    <span className="label">Year</span>
+                    <span className="label">{t('Year')}</span>
                     <input
                         className="field"
                         inputMode="numeric"
@@ -216,9 +227,15 @@ function BoardHelper({
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-xl bg-bg p-4">
-                    <p className="text-sm font-semibold">1. On the board's site</p>
+                    <p className="text-sm font-semibold">{t("1. On the board's site")}</p>
                     <p className="mt-1 text-xs text-mute">
-                        Choose {exam}, {year}, {boardName}, type roll {roll || 'your roll'} and the code shown.
+                        {t(
+                            'Choose {0}, {1}, {2}, type roll {3} and the code shown.',
+                            exam,
+                            year,
+                            boardName,
+                            roll || t('your roll'),
+                        )}
                     </p>
                     <div className="mt-3 flex flex-col gap-2">
                         {sites.map((s) => (
@@ -235,15 +252,15 @@ function BoardHelper({
                     </div>
                 </div>
                 <div className="rounded-xl bg-bg p-4">
-                    <p className="text-sm font-semibold">2. Or by SMS (GPA only)</p>
+                    <p className="text-sm font-semibold">{t('2. Or by SMS (GPA only)')}</p>
                     <p className="mt-2 rounded-lg border border-line bg-card px-3 py-2 font-mono text-sm">{sms}</p>
-                    <p className="mt-1 text-xs text-mute">Send to {number}. Normal SMS charges apply.</p>
+                    <p className="mt-1 text-xs text-mute">{t('Send to {0}. Normal SMS charges apply.', number)}</p>
                     {roll && (
                         <a
                             href={`sms:${number}?body=${encodeURIComponent(sms)}`}
                             className="btn-soft mt-3 inline-flex py-2 lg:hidden"
                         >
-                            Open in messages
+                            {t('Open in messages')}
                         </a>
                     )}
                 </div>
@@ -262,17 +279,17 @@ function BoardHelper({
                         <input type="hidden" name="title" value={`${exam} ${year}, ${boardName} board`} />
                         <input type="hidden" name="roll" value={roll} />
                         <label className="min-w-40 flex-1 text-sm">
-                            <span className="label">Got your result? Save it</span>
+                            <span className="label">{t('Got your result? Save it')}</span>
                             <input
                                 name="outcome"
                                 className="field"
-                                placeholder="For example GPA 5.00"
+                                placeholder={t('For example GPA 5.00')}
                                 value={outcome}
                                 onChange={(e) => setOutcome(e.target.value)}
                             />
                         </label>
                         <button className="btn-soft" disabled={processing || !roll || !outcome}>
-                            Save to My results
+                            {t('Save to My results')}
                         </button>
                         {(errors.roll || errors.outcome) && (
                             <p className="w-full text-sm text-bad">{errors.roll ?? errors.outcome}</p>
@@ -288,15 +305,17 @@ function MyResults({ saved }: { saved: SavedResult[] }) {
     return (
         <aside className="card h-fit p-5 print:border-0 print:shadow-none lg:sticky lg:top-20">
             <div className="flex items-center justify-between gap-2">
-                <h2 className="font-semibold">My results</h2>
+                <h2 className="font-semibold">{t('My results')}</h2>
                 {saved.length > 0 && (
                     <button className="text-sm text-pri hover:underline print:hidden" onClick={() => window.print()}>
-                        Save as PDF
+                        {t('Save as PDF')}
                     </button>
                 )}
             </div>
             {saved.length === 0 ? (
-                <p className="mt-2 text-sm text-mute">Results you check or save appear here, on phone and web.</p>
+                <p className="mt-2 text-sm text-mute">
+                    {t('Results you check or save appear here, on phone and web.')}
+                </p>
             ) : (
                 <ul className="mt-3 divide-y divide-line">
                     {saved.map((r) => (
@@ -305,12 +324,12 @@ function MyResults({ saved }: { saved: SavedResult[] }) {
                             <div className="min-w-0 flex-1">
                                 <p className="text-sm font-medium">{r.title}</p>
                                 <p className="text-xs text-mute">
-                                    Roll {r.roll} · {outcomeText[r.outcome] ?? r.outcome}
+                                    {t('Roll {0} · {1}', r.roll, outcomeText[r.outcome] ?? r.outcome)}
                                 </p>
                             </div>
                             <button
                                 className="text-xs text-mute hover:text-bad print:hidden"
-                                aria-label={`Remove ${r.title}`}
+                                aria-label={t('Remove {0}', r.title)}
                                 onClick={() => router.delete(`/my-results/${r.id}`, { preserveScroll: true })}
                             >
                                 <Icon name="close" className="size-4" />
