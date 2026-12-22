@@ -1,5 +1,5 @@
 import { Link, router, useForm } from '@inertiajs/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import AnswerByType, { type TypedResponse } from '@/components/AnswerByType';
 import BookmarkButton from '@/components/BookmarkButton';
 import ConceptCard from '@/components/ConceptCard';
@@ -63,7 +63,7 @@ const reasonText: Record<string, string> = {
 export default function Show({
     attempt,
     exam,
-    questions,
+    questions: saved,
     now,
     reasons,
     cards = [],
@@ -84,8 +84,29 @@ export default function Show({
     const focus = mock && !finished;
     const [grid, setGrid] = useState(false);
     const waiting = finished && exam !== null && !exam.results_open;
+    // Choices still on their way to the server, by question, so a tap shows at once.
+    const [pending, setPending] = useState<Record<number, number>>({});
+    const questions = saved.map((q) => (pending[q.id] ? { ...q, chosen: pending[q.id] } : q));
     const answered = questions.filter(done).length;
     const [saving, setSaving] = useState<number | null>(null);
+    // Answers go out one at a time and in order: a new visit would cancel one still being saved, and lose it.
+    const queue = useRef<((next: () => void) => void)[]>([]);
+    const sending = useRef(false);
+    const pump = () => {
+        const job = queue.current.shift();
+        sending.current = !!job;
+        job?.(pump);
+    };
+    const enqueue = (job: (next: () => void) => void) => {
+        queue.current.push(job);
+        if (!sending.current) pump();
+    };
+    // For a visit that leaves the test: it waits for the answers before it.
+    const afterAnswers = (visit: () => void) =>
+        enqueue((next) => {
+            visit();
+            next();
+        });
     const [reporting, setReporting] = useState<Question | null>(null);
     const [filter, setFilter] = useState<'all' | 'wrong'>('all');
     const [revising, setRevising] = useState<number | null>(null);
@@ -99,20 +120,45 @@ export default function Show({
 
     const choose = (q: Question, option: Option) => {
         if (finished || (!mock && done(q))) return;
-        setSaving(q.id);
-        router.put(
-            `/tests/${attempt.id}/answers/${q.id}`,
-            { option_id: option.id },
-            { preserveScroll: true, preserveState: true, onFinish: () => setSaving(null) },
+        setPending((p) => ({ ...p, [q.id]: option.id }));
+        enqueue((next) =>
+            router.put(
+                `/tests/${attempt.id}/answers/${q.id}`,
+                { option_id: option.id },
+                {
+                    async: true,
+                    preserveScroll: true,
+                    preserveState: true,
+                    onFinish: () => {
+                        // Keep a newer choice for the same question, which is still waiting to be saved.
+                        setPending((p) =>
+                            p[q.id] === option.id
+                                ? Object.fromEntries(Object.entries(p).filter(([id]) => Number(id) !== q.id))
+                                : p,
+                        );
+                        next();
+                    },
+                },
+            ),
         );
     };
     const respond = (q: Question, response: TypedResponse) => {
         if (finished || (!mock && done(q))) return;
         setSaving(q.id);
-        router.put(
-            `/tests/${attempt.id}/answers/${q.id}`,
-            { response: { ...response } },
-            { preserveScroll: true, preserveState: true, onFinish: () => setSaving(null) },
+        enqueue((next) =>
+            router.put(
+                `/tests/${attempt.id}/answers/${q.id}`,
+                { response: { ...response } },
+                {
+                    async: true,
+                    preserveScroll: true,
+                    preserveState: true,
+                    onFinish: () => {
+                        setSaving(null);
+                        next();
+                    },
+                },
+            ),
         );
     };
 
@@ -138,7 +184,7 @@ export default function Show({
                       icon: 'question',
                   },
         );
-        if (sure) router.post(`/tests/${attempt.id}/submission`);
+        if (sure) afterAnswers(() => router.post(`/tests/${attempt.id}/submission`));
     };
 
     const leave = async () => {
@@ -150,7 +196,7 @@ export default function Show({
             confirm: 'Leave',
             cancel: 'Stay in the test',
         });
-        if (sure) router.visit(exam ? `/exams/${exam.id}` : '/dashboard');
+        if (sure) afterAnswers(() => router.visit(exam ? `/exams/${exam.id}` : '/dashboard'));
     };
 
     // Closing or reloading the tab during a test asks first.
@@ -267,7 +313,10 @@ export default function Show({
                         </button>
                     )}
                     {!mock && !finished && answered === questions.length && (
-                        <button className="btn-pri py-2" onClick={() => router.post(`/tests/${attempt.id}/submission`)}>
+                        <button
+                            className="btn-pri py-2"
+                            onClick={() => afterAnswers(() => router.post(`/tests/${attempt.id}/submission`))}
+                        >
                             Finish
                         </button>
                     )}
