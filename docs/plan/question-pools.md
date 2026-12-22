@@ -19,12 +19,14 @@ The student chooses on the subject page.
 
 Admin → Question pools (`ai.settings`) switches subjects on. Every ten minutes the scheduler orders questions for the chapters that are short of their goal (`server/actions/pools.go`), and the queue writes them (`server/jobs/fill_pool.go`):
 
-1. The AI writes multiple-choice or creative questions in Bangla and English, from the chapter's saved text when it has one.
-2. Code drops incomplete ones, ones that point at a text or figure, and near-duplicates.
-3. A second AI answers each without seeing the key. Only questions where both agree are saved.
+1. The AI writes multiple-choice or creative questions in Bangla and English from the chapter's saved text, published or draft. A chapter without one is not filled. Each multiple-choice question comes with the sentence that proves its answer.
+2. Code drops incomplete ones, ones whose proof is not in the text, ones that point at a text or figure, English words in Bangla letters, and near-duplicates.
+3. A second AI call answers each without seeing the key. Only questions where both agree are saved.
 4. They wait in the review queue, or go straight to students when "Show to students after the AI check" is on.
 
 A chapter's goal grows when a student of the last 14 days has fewer unseen questions than "Keep ahead". The monthly token limit stops everything.
+
+Pools use only Groq when it has a key, because Gemini Flash costs about ten times as much. Groq's free plan allows 200,000 tokens a day, about 45 questions, and students' own AI practice and the tutor share it.
 
 The server needs both `queue:work` and `schedule:work` running.
 

@@ -50,6 +50,8 @@ type Request struct {
 	Reasoning   string // low, medium or high, for models that think...
 	// Prefer is the provider to ask first when both have a key, so one can check what the other wrote.
 	Prefer string
+	// Only keeps to the Prefer provider when it has a key, so big jobs never move to a dearer one by themselves.
+	Only bool
 	// Careful is for work done ahead of time, where quality matters more than speed: it uses only each provider's best
 	// model, and waits for a rate limit to clear instead of moving to a weaker one.
 	Careful bool
@@ -87,6 +89,9 @@ func (c *Client) JSON(ctx context.Context, req Request, check func(text string) 
 	var errs []error
 	longest := MaxWait
 	calls := preferred(c.calls(len(req.Images) > 0), req.Prefer)
+	if req.Only && len(calls) > 0 && calls[0].provider == req.Prefer {
+		calls = slices.DeleteFunc(calls, func(c call) bool { return c.provider != req.Prefer })
+	}
 	if req.Careful {
 		longest, calls = carefulWait, best(calls)
 	}

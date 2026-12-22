@@ -146,7 +146,7 @@ Variation code: %d.`, b.Count, b.Level, b.Subject, b.Chapter, how, plan.String()
 	var out []PoolMCQ
 	_, err := c.JSON(ctx, Request{
 		Purpose: PoolWrite, BatchID: b.BatchID, System: poolWriter, Prompt: prompt,
-		Temperature: 0.8, Reasoning: "medium", Timeout: 120 * time.Second, Prefer: "gemini", Careful: true, MaxTokens: 4200,
+		Temperature: 0.8, Reasoning: "medium", Timeout: 120 * time.Second, Prefer: "groq", Only: true, Careful: true, MaxTokens: 4200,
 	}, func(text string) error {
 		got, err := decodeList[PoolMCQ](text, "questions")
 		if err != nil {
@@ -196,7 +196,7 @@ Variation code: %d.`, b.Count, b.Level, b.Subject, b.Chapter, how, poolRules, b.
 	var out []PoolCQ
 	_, err := c.JSON(ctx, Request{
 		Purpose: PoolWrite, BatchID: b.BatchID, System: poolWriter, Prompt: prompt,
-		Temperature: 0.8, Reasoning: "medium", Timeout: 120 * time.Second, Prefer: "gemini", Careful: true, MaxTokens: 4200,
+		Temperature: 0.8, Reasoning: "medium", Timeout: 120 * time.Second, Prefer: "groq", Only: true, Careful: true, MaxTokens: 4200,
 	}, func(text string) error {
 		got, err := decodeList[PoolCQ](text, "questions")
 		if err != nil {
@@ -412,7 +412,7 @@ Return JSON {"results": [{"i": same number, "correct": 0-based index of the ONE 
 - no other question in this list asks the same thing; if two do, turn down the weaker one.
 Expect to turn down some of them.
 %s`, b.Subject, b.Chapter, b.Level, b.reference(), list),
-		Temperature: 0, Reasoning: "medium", Timeout: 90 * time.Second, Careful: true, MaxTokens: 3000,
+		Temperature: 0, Reasoning: "medium", Timeout: 90 * time.Second, Only: true, Careful: true, MaxTokens: 3000,
 	}, func(text string) error {
 		got, err := decodeList[verdict](text, "results")
 		if err != nil {
@@ -489,7 +489,7 @@ Answer each part yourself first, then compare with its model answer.
 Return JSON {"results": [{"i": same number, "problem": "the worst fault, or empty", "ok": true or false}]}.
 "ok" is true only if ALL of these hold, and you would put the question on a real board paper: every fact in the stem and the model answers is right, and the situation could really happen in Bangladesh; each prompt asks one thing; the whole question can be answered from this chapter; each model answer would get full marks; parts 3 and 4 need the stem; the stem does not give their answers away; it belongs to this subject and chapter; the Bangla is natural, in textbook terms and in the voice of a board paper; and the bn and en versions (when both are there) say the same thing.
 %s`, b.Subject, b.Chapter, b.Level, b.reference(), list),
-		Temperature: 0, Reasoning: "medium", Timeout: 90 * time.Second, Careful: true, MaxTokens: 3000,
+		Temperature: 0, Reasoning: "medium", Timeout: 90 * time.Second, Only: true, Careful: true, MaxTokens: 3000,
 	}, func(text string) error {
 		got, err := decodeList[verdict](text, "results")
 		if err != nil {

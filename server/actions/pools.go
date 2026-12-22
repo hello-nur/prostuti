@@ -184,8 +184,9 @@ type PoolCost struct {
 	Measured bool `json:"measured"`
 }
 
-// trialCost is what a saved question cost in the SSC Biology trial.
-var trialCost = PoolCost{MCQ: 3000, CQ: 9000}
+// trialCost comes from the SSC Biology trials, on the high side: they saved 22 multiple-choice questions at 2,700 to 7,300
+// tokens each and one creative question at 17,000.
+var trialCost = PoolCost{MCQ: 4500, CQ: 15000}
 
 // MeasurePoolCost works out the cost of a saved question from the last 90 days.
 func MeasurePoolCost(ctx context.Context) (PoolCost, error) {
