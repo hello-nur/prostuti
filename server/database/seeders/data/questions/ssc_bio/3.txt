@@ -1,0 +1,675 @@
+# mcq 2
+যে কোষটি বিভাজিত হয়, তাকে কী বলে?
+* মাতৃকোষ
+- অপত্য কোষ
+- জননকোষ
+- জাইগোট
+= বিভাজিত হওয়া কোষটি মাতৃকোষ, আর বিভাজনের ফলে তৈরি নতুন কোষগুলো অপত্য কোষ।
+---
+What is the cell that divides called?
+* Mother cell
+- Daughter cell
+- Gamete
+- Zygote
+= The cell that divides is the mother cell, and the new cells formed are daughter cells.
+
+# mcq 2
+অ্যামাইটোসিস দেখা যায় কোন জীবে?
+* ইস্ট
+- আমগাছ
+- মানুষ
+- ব্যাঙ
+= ব্যাকটেরিয়া, ইস্ট ও অ্যামিবার মতো এককোষী জীবে অ্যামাইটোসিস হয়।
+---
+In which organism is amitosis seen?
+* Yeast
+- Mango tree
+- Human
+- Frog
+= Amitosis takes place in unicellular organisms such as bacteria, yeast and Amoeba.
+
+# mcq 3
+অ্যামাইটোসিসকে প্রত্যক্ষ কোষ বিভাজন বলা হয় কেন?
+* জটিল পর্যায় ছাড়াই নিউক্লিয়াস ও সাইটোপ্লাজম সরাসরি ভাগ হয়
+- খালি চোখে এই বিভাজন সরাসরি দেখা যায়
+- ক্রোমোজোম সংখ্যা সরাসরি অর্ধেক হয়ে যায়
+- মাতৃকোষ থেকে সরাসরি চারটি কোষ তৈরি হয়
+= অ্যামাইটোসিসে মাঝখানে কোনো জটিল পর্যায় থাকে না। নিউক্লিয়াস ও সাইটোপ্লাজম সরাসরি দুই ভাগ হয়ে দুটি কোষ হয়।
+---
+Why is amitosis called direct cell division?
+* The nucleus and cytoplasm divide directly, without complex stages
+- The division can be seen directly with the naked eye
+- The number of chromosomes is directly halved
+- Four cells form directly from the mother cell
+= Amitosis has no complex stages in between. The nucleus and cytoplasm divide directly in two and form two cells.
+
+# mcq 3
+অ্যামাইটোসিসে নিউক্লিয়াসটি বিভক্ত হওয়ার আগে কোন আকার নেয়?
+* ডাম্বেলের মতো
+- তারার মতো
+- V অক্ষরের মতো
+- জালের মতো
+= নিউক্লিয়াসটি প্রথমে লম্বা হয় এবং মাঝখানে সরু হয়ে ডাম্বেলের আকার নেয়। পরে মাঝ বরাবর ভাগ হয়ে দুটি নিউক্লিয়াস হয়।
+---
+What shape does the nucleus take before it splits in amitosis?
+* Like a dumb-bell
+- Like a star
+- Like the letter V
+- Like a net
+= The nucleus first becomes long and narrows in the middle, like a dumb-bell. Then it splits at the middle into two nuclei.
+
+# mcq 2
+মাইটোসিসকে আর কী নামে ডাকা হয়?
+* সমীকরণিক বিভাজন
+- হ্রাসমূলক বিভাজন
+- প্রত্যক্ষ বিভাজন
+- দ্বিবিভাজন
+= মাইটোসিসে অপত্য কোষের ক্রোমোজোম সংখ্যা মাতৃকোষের সমান থাকে, তাই একে সমীকরণিক বিভাজন বলে।
+---
+What is another name for mitosis?
+* Equational division
+- Reductional division
+- Direct division
+- Binary fission
+= In mitosis the daughter cells have the same number of chromosomes as the mother cell, so it is called equational division.
+
+# mcq 3
+উদ্ভিদের কোন অংশে মাইটোসিস ঘটে?
+* মূলের আগার ভাজক টিস্যুতে
+- পরিণত কাণ্ডের স্থায়ী টিস্যুতে
+- পরিণত সিভকোষে
+- পরাগধানীর রেণু মাতৃকোষে
+= কাণ্ড ও মূলের আগা, ভ্রূণমুকুল, ভ্রূণমূল ও মুকুলের ভাজক টিস্যুতে মাইটোসিস হয়। স্থায়ী টিস্যুর কোষ বিভাজিত হয় না।
+---
+In which part of a plant does mitosis take place?
+* In the meristematic tissue of the root tip
+- In the permanent tissue of a mature stem
+- In mature sieve cells
+- In the spore mother cells of the anther
+= Mitosis takes place in the meristematic tissue of stem and root tips, plumule, radicle and buds. Cells of permanent tissue do not divide.
+
+# mcq 3
+মানুষের দেহের কোন কোষে মাইটোসিস হয়?
+* ত্বকের কোষে
+- স্নায়ুকোষে
+- পরিণত লোহিত রক্তকণিকায়
+- অণুচক্রিকায়
+= ত্বকের কোষ দেহকোষ এবং তা মাইটোসিসে বিভাজিত হয়। স্নায়ুকোষ, পরিণত লোহিত রক্তকণিকা ও অণুচক্রিকায় মাইটোসিস হয় না।
+---
+In which cells of the human body does mitosis take place?
+* Skin cells
+- Nerve cells
+- Mature red blood cells
+- Platelets
+= Skin cells are somatic cells and divide by mitosis. Mitosis does not take place in nerve cells, mature red blood cells or platelets.
+
+# mcq 2
+নিউক্লিয়াসের বিভাজনকে কী বলে?
+* ক্যারিওকাইনেসিস
+- সাইটোকাইনেসিস
+- ইন্টারফেজ
+- অ্যামাইটোসিস
+= নিউক্লিয়াসের বিভাজন ক্যারিওকাইনেসিস এবং সাইটোপ্লাজমের বিভাজন সাইটোকাইনেসিস।
+---
+What is the division of the nucleus called?
+* Karyokinesis
+- Cytokinesis
+- Interphase
+- Amitosis
+= The division of the nucleus is karyokinesis, and that of the cytoplasm is cytokinesis.
+
+# mcq 3
+বিভাজন শুরুর আগে নিউক্লিয়াস DNA-এর অনুলিপি তৈরিসহ নানা প্রস্তুতি নেয়। এই অবস্থার নাম কী?
+* ইন্টারফেজ
+- প্রোফেজ
+- মেটাফেজ
+- টেলোফেজ
+= বিভাজনের আগের প্রস্তুতিমূলক অবস্থাকে ইন্টারফেজ বলে।
+---
+Before division begins the nucleus makes preparations, such as copying its DNA. What is this state called?
+* Interphase
+- Prophase
+- Metaphase
+- Telophase
+= The state of preparation before division is called interphase.
+
+# mcq 3
+মাইটোসিসের পর্যায়গুলোর সঠিক ক্রম কোনটি?
+* প্রোফেজ → প্রো-মেটাফেজ → মেটাফেজ → অ্যানাফেজ → টেলোফেজ
+- প্রোফেজ → মেটাফেজ → প্রো-মেটাফেজ → অ্যানাফেজ → টেলোফেজ
+- প্রোফেজ → প্রো-মেটাফেজ → অ্যানাফেজ → মেটাফেজ → টেলোফেজ
+- টেলোফেজ → অ্যানাফেজ → মেটাফেজ → প্রো-মেটাফেজ → প্রোফেজ
+= ক্রোমোজোম আগে দৃশ্যমান হয়, এরপর স্পিন্ডল হয়, ক্রোমোজোম মাঝে সাজে, দুই মেরুতে যায় এবং শেষে দুটি নিউক্লিয়াস হয়।
+---
+Which is the correct order of the stages of mitosis?
+* Prophase → Pro-metaphase → Metaphase → Anaphase → Telophase
+- Prophase → Metaphase → Pro-metaphase → Anaphase → Telophase
+- Prophase → Pro-metaphase → Anaphase → Metaphase → Telophase
+- Telophase → Anaphase → Metaphase → Pro-metaphase → Prophase
+= The chromosomes appear first, then the spindle forms, the chromosomes line up in the middle, move to the poles, and at last there are two nuclei.
+
+# mcq 3
+প্রোফেজ পর্যায়ে ক্রোমোজোম খাটো ও মোটা হতে থাকে কেন?
+* ক্রোমোজোম থেকে পানি কমে যায়
+- ক্রোমোজোম পানি শোষণ করে
+- ক্রোমোজোমের সংখ্যা অর্ধেক হয়
+- সেন্ট্রোমিয়ার দুই ভাগ হয়
+= প্রোফেজে ক্রোমোজোমের জলবিয়োজন ঘটে। তাই তা খাটো ও মোটা হয় এবং অণুবীক্ষণ যন্ত্রে দেখা যায়।
+---
+Why do the chromosomes become shorter and thicker in prophase?
+* They lose water
+- They take in water
+- Their number is halved
+- The centromeres divide in two
+= In prophase the chromosomes lose water. So they become short and thick and can be seen under a microscope.
+
+# mcq 2
+স্পিন্ডল যন্ত্র তৈরি হয় কোন পর্যায়ে?
+* প্রো-মেটাফেজ
+- অ্যানাফেজ
+- টেলোফেজ
+- ইন্টারফেজ
+= প্রো-মেটাফেজের শুরুতে প্রোটিনের তন্তু দিয়ে দুই মেরুযুক্ত স্পিন্ডল যন্ত্র তৈরি হয়।
+---
+In which stage does the spindle form?
+* Pro-metaphase
+- Anaphase
+- Telophase
+- Interphase
+= At the start of pro-metaphase a spindle with two poles forms from protein fibres.
+
+# mcq 3
+ক্রোমোজোমের কোন অংশ আকর্ষণ তন্তুর সঙ্গে যুক্ত হয়?
+* সেন্ট্রোমিয়ার
+- বাহু
+- ক্রোমাটিডের আগা
+- নিউক্লিওলাস
+= প্রতিটি ক্রোমোজোমের সেন্ট্রোমিয়ার স্পিন্ডলের নির্দিষ্ট তন্তুর সঙ্গে যুক্ত হয়। এই তন্তুকে আকর্ষণ তন্তু বলে।
+---
+Which part of a chromosome attaches to a traction fibre?
+* Centromere
+- Arm
+- Tip of the chromatid
+- Nucleolus
+= The centromere of each chromosome attaches to certain fibres of the spindle, called traction fibres.
+
+# mcq 3
+কোনো জীবের কোষে ক্রোমোজোম গোনার জন্য কোন পর্যায় সবচেয়ে সুবিধাজনক?
+* মেটাফেজ
+- প্রোফেজ
+- টেলোফেজ
+- ইন্টারফেজ
+= মেটাফেজে ক্রোমোজোম সবচেয়ে খাটো ও মোটা হয় এবং বিষুবীয় অঞ্চলে সাজানো থাকে, তাই গোনা সহজ।
+---
+Which stage is most convenient for counting the chromosomes in the cells of an organism?
+* Metaphase
+- Prophase
+- Telophase
+- Interphase
+= In metaphase the chromosomes are shortest and thickest and lie in line at the equator, so they are easy to count.
+
+# mcq 2
+মাইটোসিসের কোন পর্যায়ে ক্রোমোজোমগুলো বিষুবীয় অঞ্চলে সাজানো থাকে?
+* মেটাফেজ
+- অ্যানাফেজ
+- প্রোফেজ
+- টেলোফেজ
+= মেটাফেজে সব ক্রোমোজোম দুই মেরুর মাঝখানে বিষুবীয় অঞ্চলে অবস্থান করে।
+---
+In which stage of mitosis do the chromosomes lie in line at the equator?
+* Metaphase
+- Anaphase
+- Prophase
+- Telophase
+= In metaphase all the chromosomes lie at the equator, midway between the two poles.
+
+# mcq 3
+অ্যানাফেজ পর্যায়ে কী ঘটে?
+* অপত্য ক্রোমোজোম দুই মেরুর দিকে যায়
+- নিউক্লিয়ার পর্দা আবার তৈরি হয়
+- স্পিন্ডল যন্ত্র তৈরি হতে শুরু করে
+- কোষপ্লেট গঠিত হয়
+= অ্যানাফেজে সেন্ট্রোমিয়ার ভাগ হয়ে ক্রোমাটিড আলাদা হয়। প্রতিটি তখন অপত্য ক্রোমোজোম হয়ে বিপরীত মেরুর দিকে যায়।
+---
+What happens in anaphase?
+* The daughter chromosomes move to the two poles
+- The nuclear membrane forms again
+- The spindle begins to form
+- A cell plate forms
+= In anaphase the centromeres divide and the chromatids separate. Each is then a daughter chromosome and moves to an opposite pole.
+
+# mcq 4
+অ্যানাফেজে ক্রোমোজোমকে V, L, J বা I অক্ষরের মতো দেখায়। এই আকার কিসের ওপর নির্ভর করে?
+* সেন্ট্রোমিয়ারের অবস্থান
+- ক্রোমোজোমের সংখ্যা
+- কোষের আকার
+- জিনের সংখ্যা
+= মেরুর দিকে যাওয়ার সময় সেন্ট্রোমিয়ার আগে থাকে এবং বাহু পেছনে থাকে। তাই সেন্ট্রোমিয়ার কোথায় আছে তার ওপর আকার নির্ভর করে।
+---
+In anaphase chromosomes look like the letters V, L, J or I. On what does this shape depend?
+* The position of the centromere
+- The number of chromosomes
+- The size of the cell
+- The number of genes
+= On the way to the pole the centromere leads and the arms trail behind. So the shape depends on where the centromere is.
+
+# mcq 3
+কোন পর্যায়ে নিউক্লিওলাস ও নিউক্লিয়ার পর্দা আবার দেখা দেয়?
+* টেলোফেজ
+- মেটাফেজ
+- অ্যানাফেজ
+- প্রো-মেটাফেজ
+= টেলোফেজে প্রোফেজের উল্টো ঘটনা ঘটে। দুই মেরুতে নিউক্লিওলাস ও নিউক্লিয়ার পর্দা ফিরে এসে দুটি নিউক্লিয়াস হয়।
+---
+In which stage do the nucleolus and nuclear membrane appear again?
+* Telophase
+- Metaphase
+- Anaphase
+- Pro-metaphase
+= In telophase the events of prophase happen in reverse. A nucleolus and a nuclear membrane return at each pole and there are two nuclei.
+
+# mcq 3
+উদ্ভিদকোষে সাইটোকাইনেসিস কীভাবে ঘটে?
+* বিষুবীয় অঞ্চলে কোষপ্লেট তৈরি হয়ে
+- কোষঝিল্লি দুই পাশ থেকে ভেতরে ঢুকে
+- অ্যাস্টার-রে তৈরি হয়ে
+- নিউক্লিয়াস ডাম্বেল আকার নিয়ে
+= উদ্ভিদকোষের বিষুবীয় অঞ্চলে কোষপ্লেট তৈরি হয় এবং তার ওপর সেলুলোজ জমে কোষপ্রাচীর হয়। প্রাণিকোষে কোষঝিল্লি ভেতরে ঢুকে কোষ ভাগ হয়।
+---
+How does cytokinesis take place in a plant cell?
+* A cell plate forms at the equator
+- The cell membrane sinks inwards from both sides
+- Aster rays are formed
+- The nucleus takes the shape of a dumb-bell
+= In a plant cell a cell plate forms at the equator, and cellulose laid on it makes a cell wall. In an animal cell the membrane sinks inwards and divides the cell.
+
+# mcq 4
+একটি কোষে ক্যারিওকাইনেসিস হলো, কিন্তু সাইটোকাইনেসিস হলো না। ফলে কী হবে?
+* একটি কোষে দুটি নিউক্লিয়াস থাকবে
+- দুটি কোষে একটি করে নিউক্লিয়াস থাকবে
+- একটি কোষে কোনো নিউক্লিয়াস থাকবে না
+- চারটি কোষ তৈরি হবে
+= ক্যারিওকাইনেসিসে নিউক্লিয়াস দুটি হয়। সাইটোপ্লাজম ভাগ না হলে দুটি নিউক্লিয়াসই একই কোষে থেকে যায়।
+---
+Karyokinesis took place in a cell but cytokinesis did not. What will be the result?
+* One cell with two nuclei
+- Two cells with one nucleus each
+- One cell with no nucleus
+- Four cells
+= Karyokinesis makes two nuclei. If the cytoplasm does not divide, both nuclei stay in the same cell.
+
+# mcq 2
+কোনো দেহকোষে ২০টি ক্রোমোজোম আছে। মাইটোসিসের পর প্রতিটি অপত্য কোষে কয়টি ক্রোমোজোম থাকবে?
+* ২০টি
+- ১০টি
+- ৪০টি
+- ৫টি
+= মাইটোসিসে অপত্য কোষের ক্রোমোজোম সংখ্যা মাতৃকোষের সমান থাকে।
+---
+A somatic cell has 20 chromosomes. How many will each daughter cell have after mitosis?
+* 20
+- 10
+- 40
+- 5
+= In mitosis the daughter cells have the same number of chromosomes as the mother cell.
+
+# mcq 3
+একটি কোষ পরপর তিনবার মাইটোসিসে বিভাজিত হলে মোট কয়টি কোষ হবে?
+* ৮টি
+- ৬টি
+- ৩টি
+- ১২টি
+= প্রতিবার কোষের সংখ্যা দ্বিগুণ হয়: ১ → ২ → ৪ → ৮।
+---
+How many cells will there be if one cell and its daughters divide by mitosis three times in a row?
+* 8
+- 6
+- 3
+- 12
+= The number of cells doubles each time: 1 → 2 → 4 → 8.
+
+# mcq 3
+মাইটোসিসের ফলে—
+i. দেহের বৃদ্ধি ঘটে
+ii. ক্ষতস্থান পূরণ হয়
+iii. ক্রোমোজোম সংখ্যা অর্ধেক হয়
+নিচের কোনটি সঠিক?
+* i ও ii
+- i ও iii
+- ii ও iii
+- i, ii ও iii
+= মাইটোসিস নতুন কোষ তৈরি করে দেহ বাড়ায় ও ক্ষত পূরণ করে। ক্রোমোজোম সংখ্যা অর্ধেক হয় মিয়োসিসে।
+---
+As a result of mitosis—
+i. the body grows
+ii. wounds are filled
+iii. the number of chromosomes is halved
+Which is correct?
+* i and ii
+- i and iii
+- ii and iii
+- i, ii and iii
+= Mitosis makes new cells, which make the body grow and fill wounds. The number of chromosomes is halved in meiosis.
+
+# mcq 2
+অনিয়ন্ত্রিত মাইটোসিসের ফলে কী তৈরি হতে পারে?
+* টিউমার
+- জাইগোট
+- স্পোর
+- গ্যামেট
+= মাইটোসিসের নিয়ন্ত্রণ নষ্ট হলে কোষ অস্বাভাবিকভাবে বেড়ে টিউমার হতে পারে। প্রাণঘাতী টিউমারই ক্যান্সার।
+---
+What may form as a result of uncontrolled mitosis?
+* Tumour
+- Zygote
+- Spore
+- Gamete
+= If the control of mitosis is lost, cells increase abnormally and may form a tumour. A deadly tumour is cancer.
+
+# mcq 4
+হিউম্যান প্যাপিলোমা ভাইরাসের E6 ও E7 জিন কীভাবে জরায়ুমুখের টিউমার সৃষ্টিতে ভূমিকা রাখে?
+* কোষ বিভাজন নিয়ন্ত্রণকারী প্রোটিন অণুকে সরিয়ে দেয়
+- ক্রোমোজোম সংখ্যা অর্ধেক করে দেয়
+- কোষের শ্বসন বন্ধ করে দেয়
+- স্পিন্ডল যন্ত্র তৈরি হতে দেয় না
+= এই দুই জিন এমন প্রোটিন তৈরি করে যা কোষ বিভাজনের নিয়ন্ত্রক প্রোটিনকে স্থানচ্যুত করে। ফলে বিভাজন অনিয়ন্ত্রিত হয়ে পড়ে।
+---
+How do the genes E6 and E7 of the human papilloma virus play a part in tumours of the cervix?
+* They displace the proteins that control cell division
+- They halve the number of chromosomes
+- They stop the respiration of the cell
+- They keep the spindle from forming
+= These two genes make proteins that displace the proteins controlling cell division. So the division becomes uncontrolled.
+
+# mcq 2
+মিয়োসিসে একটি মাতৃকোষ থেকে কয়টি অপত্য কোষ হয়?
+* ৪টি
+- ২টি
+- ৩টি
+- ৮টি
+= মিয়োসিসে নিউক্লিয়াস পরপর দুইবার বিভাজিত হয়, তাই একটি মাতৃকোষ থেকে চারটি কোষ হয়।
+---
+How many daughter cells form from one mother cell in meiosis?
+* 4
+- 2
+- 3
+- 8
+= In meiosis the nucleus divides twice in a row, so one mother cell gives four cells.
+
+# mcq 3
+মিয়োসিসে নিউক্লিয়াস ও ক্রোমোজোম যথাক্রমে কতবার বিভাজিত হয়?
+* দুইবার ও একবার
+- একবার ও দুইবার
+- একবার ও একবার
+- দুইবার ও দুইবার
+= মিয়োসিসে নিউক্লিয়াস দুইবার কিন্তু ক্রোমোজোম একবার বিভাজিত হয়, তাই অপত্য কোষে ক্রোমোজোম অর্ধেক হয়।
+---
+How many times do the nucleus and the chromosomes divide in meiosis, in this order?
+* Twice and once
+- Once and twice
+- Once and once
+- Twice and twice
+= In meiosis the nucleus divides twice but the chromosomes only once, so the daughter cells have half the chromosomes.
+
+# mcq 3
+সপুষ্পক উদ্ভিদের কোথায় মিয়োসিস হয়?
+* পরাগধানী ও ডিম্বকে
+- কাণ্ড ও মূলের আগায়
+- ভ্রূণমুকুল ও ভ্রূণমূলে
+- পাতা ও মুকুলে
+= সপুষ্পক উদ্ভিদের পরাগধানী ও ডিম্বকে জনন মাতৃকোষ থাকে, সেখানে মিয়োসিস হয়। বাকি স্থানগুলোতে মাইটোসিস হয়।
+---
+Where does meiosis take place in a flowering plant?
+* In the anthers and ovules
+- At the tips of stems and roots
+- In the plumule and radicle
+- In leaves and buds
+= The germ mother cells of a flowering plant are in its anthers and ovules, where meiosis takes place. In the other places mitosis takes place.
+
+# mcq 4
+কোন জীবে জাইগোটে মিয়োসিস ঘটে?
+* হ্যাপ্লয়েড উদ্ভিদে
+- আবৃতবীজী উদ্ভিদে
+- মানুষে
+- উচ্চশ্রেণির প্রাণীতে
+= হ্যাপ্লয়েড উদ্ভিদের দেহ n সংখ্যক ক্রোমোজোমের। জাইগোট 2n হওয়ায় তাতে মিয়োসিস হয়ে আবার হ্যাপ্লয়েড দেহ তৈরি হয়।
+---
+In which organisms does meiosis take place in the zygote?
+* Haploid plants
+- Angiosperms
+- Humans
+- Higher animals
+= The body of a haploid plant has n chromosomes. The zygote is 2n, so meiosis takes place in it and a haploid body forms again.
+
+# mcq 2
+মানুষের শুক্রাণুতে ক্রোমোজোমের সংখ্যা কত?
+* ২৩
+- ৪৬
+- ৯২
+- ২২
+= মানুষের দেহকোষে ৪৬টি ক্রোমোজোম। মিয়োসিসের ফলে শুক্রাণু ও ডিম্বাণুতে তা অর্ধেক, অর্থাৎ ২৩টি হয়।
+---
+How many chromosomes are there in a human sperm?
+* 23
+- 46
+- 92
+- 22
+= A human somatic cell has 46 chromosomes. By meiosis the sperm and the ovum have half of this, that is 23.
+
+# mcq 4
+একটি উদ্ভিদের পরাগরেণুতে ৭টি ক্রোমোজোম আছে। এর পাতার কোষে কয়টি ক্রোমোজোম থাকবে?
+* ১৪টি
+- ৭টি
+- ২৮টি
+- ২১টি
+= পরাগরেণু হ্যাপ্লয়েড (n = ৭)। পাতার কোষ দেহকোষ, তাই ডিপ্লয়েড (2n = ১৪)।
+---
+A pollen grain of a plant has 7 chromosomes. How many will a cell of its leaf have?
+* 14
+- 7
+- 28
+- 21
+= A pollen grain is haploid (n = 7). A leaf cell is a somatic cell, so it is diploid (2n = 14).
+
+# mcq 3
+জীবের যৌন জননে মিয়োসিস না হলে কী ঘটত?
+* প্রতি প্রজন্মে ক্রোমোজোম সংখ্যা দ্বিগুণ হতো
+- প্রতি প্রজন্মে ক্রোমোজোম সংখ্যা অর্ধেক হতো
+- ক্রোমোজোম সংখ্যা একই থাকত
+- দেহকোষের বৃদ্ধি বন্ধ হয়ে যেত
+= জননকোষে দেহকোষের সমান ক্রোমোজোম থাকলে দুটির মিলনে সংখ্যা দ্বিগুণ হতো। মিয়োসিস সংখ্যাটি অর্ধেক করে এই সমস্যা ঠেকায়।
+---
+What would happen in sexual reproduction without meiosis?
+* The number of chromosomes would double in every generation
+- The number of chromosomes would be halved in every generation
+- The number of chromosomes would stay the same
+- Somatic cells would stop growing
+= If gametes had as many chromosomes as somatic cells, the number would double when two of them join. Meiosis halves the number and prevents this.
+
+# mcq 3
+একই মা-বাবার সন্তানদের মধ্যেও পার্থক্য দেখা যায়। এর একটি কারণ কী?
+* মিয়োসিসের সময় জিনের বিনিময় ঘটে
+- মাইটোসিসে ক্রোমোজোম সংখ্যা বদলায়
+- সন্তানদের ক্রোমোজোম সংখ্যা ভিন্ন হয়
+- জাইগোটে অ্যামাইটোসিস ঘটে
+= মিয়োসিসের সময় জোড়া ক্রোমোজোমের মধ্যে জিনের বিনিময় হয়। তাই প্রতিটি জননকোষের গুণ আলাদা হয় এবং সন্তানদের মধ্যে বৈচিত্র্য আসে।
+---
+Even children of the same parents differ. What is one reason?
+* Genes are exchanged during meiosis
+- The number of chromosomes changes in mitosis
+- The children have different numbers of chromosomes
+- Amitosis takes place in the zygote
+= During meiosis paired chromosomes exchange genes. So each gamete is different, and this brings variety among the children.
+
+# mcq 3
+মিয়োসিস-২ বিভাজনটি কোন বিভাজনের মতো?
+* মাইটোসিস
+- অ্যামাইটোসিস
+- মিয়োসিস-১
+- দ্বিবিভাজন
+= মিয়োসিস-১ এ ক্রোমোজোম সংখ্যা অর্ধেক হয়ে যায়। মিয়োসিস-২ মাইটোসিসের মতো, এতে সংখ্যা আর কমে না।
+---
+Which division does meiosis-2 resemble?
+* Mitosis
+- Amitosis
+- Meiosis-1
+- Binary fission
+= The number of chromosomes is halved in meiosis-1. Meiosis-2 is like mitosis, and the number does not fall again.
+
+# mcq 4
+মাইটোসিস ও মিয়োসিসের তুলনায়—
+i. মাইটোসিসের অপত্য কোষ মাতৃকোষের মতো
+ii. মিয়োসিসের অপত্য কোষ মাতৃকোষ থেকে ভিন্ন
+iii. দুটিতেই ক্রোমোজোম একবার বিভাজিত হয়
+নিচের কোনটি সঠিক?
+- i ও ii
+- i ও iii
+- ii ও iii
+* i, ii ও iii
+= তিনটিই সঠিক। দুই বিভাজনেই ক্রোমোজোম একবার বিভাজিত হয়, কিন্তু মিয়োসিসে নিউক্লিয়াস দুইবার বিভাজিত হওয়ায় সংখ্যা অর্ধেক হয়।
+---
+Comparing mitosis and meiosis—
+i. the daughter cells of mitosis are like the mother cell
+ii. the daughter cells of meiosis differ from the mother cell
+iii. the chromosomes divide once in both
+Which is correct?
+- i and ii
+- i and iii
+- ii and iii
+* i, ii and iii
+= All three are right. The chromosomes divide once in both, but in meiosis the nucleus divides twice, so the number is halved.
+
+# mcq 3
+টিকটিকির কাটা লেজ আবার গজায়। এর জন্য কোন বিভাজন দায়ী?
+* মাইটোসিস
+- মিয়োসিস
+- অ্যামাইটোসিস
+- মিয়োসিস-১
+= হারানো অংশ পূরণ হয় দেহকোষের মাইটোসিসে তৈরি নতুন কোষ দিয়ে।
+---
+The cut tail of a house lizard grows again. Which division is responsible?
+* Mitosis
+- Meiosis
+- Amitosis
+- Meiosis-1
+= A lost part is replaced by new cells formed by the mitosis of somatic cells.
+
+# mcq 2
+কোষ বিভাজনের সময় একটি ক্রোমোজোম লম্বালম্বি ভাগ হয়ে যে দুটি অংশ হয়, তার প্রতিটিকে কী বলে?
+* ক্রোমাটিড
+- সেন্ট্রোমিয়ার
+- সেন্ট্রিওল
+- ক্রোমোপ্লাস্ট
+= প্রোফেজে প্রতিটি ক্রোমোজোম সেন্ট্রোমিয়ার ছাড়া লম্বালম্বি দুটি ক্রোমাটিডে ভাগ হয়।
+---
+During cell division a chromosome splits lengthwise into two parts. What is each part called?
+* Chromatid
+- Centromere
+- Centriole
+- Chromoplast
+= In prophase each chromosome splits lengthwise, except at the centromere, into two chromatids.
+
+# cq 3
+শিক্ষক পেঁয়াজের মূলের আগার স্লাইড দেখালেন। তিশা একটি কোষে দেখল ক্রোমোজোমগুলো মাঝখানে সারি বেঁধে আছে। আরেকটি কোষে দেখল ক্রোমোজোমগুলো V ও L অক্ষরের মতো হয়ে দুই বিপরীত দিকে সরে যাচ্ছে।
+? সাইটোকাইনেসিস কাকে বলে?
+> কোষ বিভাজনের সময় সাইটোপ্লাজমের বিভাজনকে সাইটোকাইনেসিস বলে।
+? মাইটোসিসকে সমীকরণিক বিভাজন বলা হয় কেন?
+> মাইটোসিসে নিউক্লিয়াস ও ক্রোমোজোম দুটিই একবার করে বিভাজিত হয়। ফলে দুটি অপত্য কোষেই ক্রোমোজোমের সংখ্যা ও গুণ মাতৃকোষের সমান থাকে। এই সমতার জন্য একে সমীকরণিক বিভাজন বলে।
+? তিশার দেখা দ্বিতীয় কোষটি কোন পর্যায়ে আছে? ব্যাখ্যা কর।
+> দ্বিতীয় কোষটি অ্যানাফেজ পর্যায়ে আছে। এ পর্যায়ে প্রতিটি সেন্ট্রোমিয়ার দুই ভাগ হয় এবং ক্রোমাটিড দুটি আলাদা হয়ে অপত্য ক্রোমোজোম হয়। অর্ধেক অপত্য ক্রোমোজোম এক মেরুর দিকে, বাকি অর্ধেক অন্য মেরুর দিকে যায়। যাওয়ার সময় সেন্ট্রোমিয়ার আগে ও বাহু পেছনে থাকে, তাই এদের V, L, J বা I অক্ষরের মতো দেখায়। তিশার দেখা কোষে ঠিক এ ঘটনাই ঘটছে।
+? স্লাইডের জন্য শিক্ষক কাণ্ডের পরিণত অংশ না নিয়ে মূলের আগা নিলেন কেন? যুক্তিসহ বিশ্লেষণ কর।
+> মাইটোসিসের পর্যায় দেখতে হলে এমন জায়গা দরকার যেখানে কোষ সক্রিয়ভাবে বিভাজিত হচ্ছে। উদ্ভিদে এমন কোষ থাকে ভাজক টিস্যুতে, যা মূল ও কাণ্ডের আগা, ভ্রূণমুকুল, ভ্রূণমূল ও মুকুলে পাওয়া যায়। মূলের আগায় একসঙ্গে অনেক কোষ বিভাজিত হয় বলে একই স্লাইডে বিভিন্ন পর্যায় দেখা যায়; তিশাও দুটি কোষে মেটাফেজ ও অ্যানাফেজ দেখেছে। কাণ্ডের পরিণত অংশে থাকে স্থায়ী টিস্যু। স্থায়ী টিস্যুর কোষ বিভাজিত হয় না, তাই সেখানে ক্রোমোজোম আলাদা করে দেখা যেত না। আবার পেঁয়াজের মূল সহজে গজানো যায় এবং নরম বলে স্লাইড তৈরিও সহজ। সুতরাং মূলের আগা বেছে নেওয়া সঠিক ছিল।
+---
+The teacher showed a slide of an onion root tip. In one cell Tisha saw the chromosomes lined up in the middle. In another she saw chromosomes shaped like the letters V and L moving away in two opposite directions.
+? What is cytokinesis?
+> The division of the cytoplasm during cell division is called cytokinesis.
+? Why is mitosis called equational division?
+> In mitosis both the nucleus and the chromosomes divide once. So both daughter cells have the same number and quality of chromosomes as the mother cell. Because of this equality it is called equational division.
+? In which stage is the second cell that Tisha saw? Explain.
+> The second cell is in anaphase. In this stage each centromere divides in two, and the two chromatids separate and become daughter chromosomes. Half of them go to one pole and half to the other. On the way the centromere leads and the arms trail behind, so they look like the letters V, L, J or I. This is just what is happening in the cell Tisha saw.
+? Why did the teacher take the root tip and not the mature part of the stem for the slide? Analyse with reasons.
+> To see the stages of mitosis we need a place where cells are actively dividing. In plants such cells are in meristematic tissue, found at the tips of roots and stems, the plumule, the radicle and buds. Many cells divide at once in the root tip, so different stages can be seen on one slide; Tisha saw metaphase and anaphase in two cells. The mature part of the stem has permanent tissue. Its cells do not divide, so separate chromosomes could not have been seen there. Besides, onion roots are easy to grow and soft, so a slide is easy to make. So choosing the root tip was right.
+
+# cq 4
+একটি প্রাণীর দেহকোষে ৩৬টি ক্রোমোজোম আছে। এর ত্বকের কোষে A বিভাজন এবং শুক্রাশয়ের কোষে B বিভাজন ঘটে। B-এর ফলে তৈরি কোষ আরেকটি প্রাণীর একই রকম কোষের সঙ্গে মিলে জাইগোট গঠন করে।
+? ইন্টারফেজ কী?
+> বিভাজন শুরুর আগে নিউক্লিয়াসের প্রস্তুতিমূলক অবস্থাকে ইন্টারফেজ বলে।
+? স্নায়ুকোষ একবার নষ্ট হলে সহজে পূরণ হয় না কেন?
+> দেহের ক্ষয়পূরণ হয় মাইটোসিসে তৈরি নতুন কোষ দিয়ে। কিন্তু প্রাণীর স্নায়ুকোষে মাইটোসিস হয় না। তাই নষ্ট হওয়া স্নায়ুকোষের জায়গায় নতুন স্নায়ুকোষ সহজে তৈরি হয় না।
+? A ও B বিভাজনের ফলে তৈরি প্রতিটি কোষে কয়টি করে ক্রোমোজোম থাকবে? ব্যাখ্যা কর।
+> A হলো মাইটোসিস, কারণ তা ত্বকের দেহকোষে ঘটে। মাইটোসিসে ক্রোমোজোম সংখ্যা মাতৃকোষের সমান থাকে, তাই প্রতিটি কোষে ৩৬টি ক্রোমোজোম থাকবে। B হলো মিয়োসিস, কারণ তা শুক্রাশয়ের জনন মাতৃকোষে ঘটে। মিয়োসিসে নিউক্লিয়াস দুইবার কিন্তু ক্রোমোজোম একবার বিভাজিত হয়, তাই ক্রোমোজোম সংখ্যা অর্ধেক হয়। তাই প্রতিটি কোষে ৩৬ ÷ ২ = ১৮টি ক্রোমোজোম থাকবে।
+? প্রজাতিটির ক্রোমোজোম সংখ্যা ঠিক রাখতে A ও B দুটি বিভাজনেরই প্রয়োজন—উক্তিটি বিশ্লেষণ কর।
+> প্রাণীটির দেহকোষে ক্রোমোজোম ৩৬টি। B বা মিয়োসিসের ফলে শুক্রাণু ও ডিম্বাণুতে ১৮টি করে ক্রোমোজোম থাকে। দুটির মিলনে জাইগোটে আবার ১৮ + ১৮ = ৩৬টি হয়। মিয়োসিস না হলে জাইগোটে হতো ৭২টি, পরের প্রজন্মে ১৪৪টি, অর্থাৎ প্রতি প্রজন্মে সংখ্যা দ্বিগুণ হতো। তবে শুধু জাইগোটে সংখ্যা ঠিক থাকলেই চলে না। একটিমাত্র জাইগোট থেকে পুরো দেহ গড়ে ওঠে A বা মাইটোসিসের মাধ্যমে, আর মাইটোসিসে প্রতিটি নতুন কোষ একই ৩৬টি ক্রোমোজোম পায়। এ কারণে দেহের সব দেহকোষে সংখ্যা ও গুণ একই থাকে। অর্থাৎ B প্রজন্ম থেকে প্রজন্মে আর A এক দেহের ভেতরে ক্রোমোজোম সংখ্যা ঠিক রাখে। সুতরাং উক্তিটি যথার্থ।
+---
+The somatic cells of an animal have 36 chromosomes. Division A takes place in its skin cells and division B in the cells of its testes. A cell formed by B joins a similar cell of another animal to form a zygote.
+? What is interphase?
+> The state in which the nucleus prepares itself before division is called interphase.
+? Why are destroyed nerve cells not easily replaced?
+> The body is repaired by new cells formed by mitosis. But mitosis does not take place in the nerve cells of animals. So new nerve cells do not easily form in place of those destroyed.
+? How many chromosomes will there be in each cell formed by divisions A and B? Explain.
+> A is mitosis, as it takes place in the somatic cells of the skin. In mitosis the number of chromosomes stays the same as in the mother cell, so each cell will have 36. B is meiosis, as it takes place in the germ mother cells of the testes. In meiosis the nucleus divides twice but the chromosomes only once, so the number is halved. So each cell will have 36 ÷ 2 = 18 chromosomes.
+? "Both A and B are needed to keep the number of chromosomes of the species the same." Analyse the statement.
+> The somatic cells of the animal have 36 chromosomes. By B, meiosis, the sperm and the ovum have 18 each. When they join, the zygote has 18 + 18 = 36 again. Without meiosis the zygote would have 72 and the next generation 144, doubling in every generation. But it is not enough for the number to be right in the zygote alone. The whole body is built from a single zygote by A, mitosis, in which every new cell receives the same 36 chromosomes. So all the somatic cells of the body have the same number and quality. B thus keeps the number the same from generation to generation, and A within one body. The statement is therefore true.
+
+# cq 3
+জরিনা খালার জরায়ুমুখে একটি অস্বাভাবিক পিণ্ড ধরা পড়ল। চিকিৎসক বললেন, কোষ বিভাজনের নিয়ন্ত্রণ নষ্ট হওয়ায় এটি হয়েছে এবং একটি ভাইরাস এর জন্য দায়ী হতে পারে। তিনি পরিবারের কিশোরীদের টিকা নেওয়ার পরামর্শ দিলেন।
+? টিউমার কী?
+> অনিয়ন্ত্রিত মাইটোসিসের ফলে কোষ অস্বাভাবিকভাবে বেড়ে যে পিণ্ড হয়, তাকে টিউমার বলে।
+? প্রাণিকোষ ও উদ্ভিদকোষের সাইটোকাইনেসিস আলাদা হয় কেন?
+> উদ্ভিদকোষের বাইরে শক্ত কোষপ্রাচীর থাকে, তাই কোষঝিল্লি ভেতরের দিকে ঢুকে কোষ ভাগ করতে পারে না। সেখানে মাঝখানে কোষপ্লেট তৈরি হয়ে নতুন প্রাচীর হয়। প্রাণিকোষে প্রাচীর নেই, তাই কোষঝিল্লি দুই পাশ থেকে ভেতরে ঢুকে কোষকে ভাগ করে।
+? উদ্দীপকের ভাইরাসটি কীভাবে পিণ্ড সৃষ্টি করতে পারে? ব্যাখ্যা কর।
+> উদ্দীপকের ভাইরাসটি হিউম্যান প্যাপিলোমা ভাইরাস। এর E6 ও E7 নামের দুটি জিন আছে। এই জিন দুটি এমন প্রোটিন তৈরি করে, যা কোষ বিভাজনের নিয়ন্ত্রণকারী প্রোটিন অণুকে সরিয়ে দেয়। তখন মাইটোসিস আর ঠিক সময়ে থামে না, কোষ একটানা বাড়তে থাকে। এভাবে জরায়ুমুখে অস্বাভাবিক কোষ জমে জরিনা খালার মতো পিণ্ড বা টিউমার হতে পারে।
+? যে বিভাজন আমাদের বাঁচিয়ে রাখে, সেটিই আবার রোগের কারণ হতে পারে—উদ্দীপকের আলোকে বিশ্লেষণ কর।
+> উদ্দীপকে মাইটোসিস বিভাজনের কথা বলা হয়েছে। নিয়ন্ত্রিত মাইটোসিস ছাড়া আমাদের বেঁচে থাকা সম্ভব নয়। একটি জাইগোট থেকে পুরো দেহ গড়া, শিশুর বড় হওয়া, কাটা জায়গা জোড়া লাগা এবং মরে যাওয়া কোষের বদলে নতুন কোষ তৈরি সবই মাইটোসিসের কাজ। এসব ক্ষেত্রে যতটা দরকার ততটা কোষ তৈরি হয়ে বিভাজন থেমে যায়। কিন্তু ভাইরাস, রাসায়নিক পদার্থ বা বিকিরণের প্রভাবে এই নিয়ন্ত্রণ নষ্ট হতে পারে। তখন কোষ অকারণে বাড়তে থাকে এবং টিউমার হয়, যেমনটি জরিনা খালার হয়েছে। সব টিউমার ক্ষতিকর নয়, তবে প্রাণঘাতী টিউমারই ক্যান্সার। অর্থাৎ সমস্যা মাইটোসিসে নয়, এর নিয়ন্ত্রণ হারানোয়। তাই টিকা নেওয়া, তামাক এড়ানো এবং অস্বাভাবিক পিণ্ড দেখলে দ্রুত চিকিৎসকের কাছে যাওয়া দরকার।
+---
+An abnormal lump was found in the cervix of Aunt Zarina. The doctor said that it had formed because the control of cell division was lost, and that a virus might be responsible. The doctor advised the teenage girls of the family to be vaccinated.
+? What is a tumour?
+> The lump formed when cells increase abnormally by uncontrolled mitosis is called a tumour.
+? Why does cytokinesis differ in animal and plant cells?
+> A plant cell has a firm cell wall outside, so the cell membrane cannot sink inwards to divide the cell. A cell plate forms in the middle instead and makes a new wall. An animal cell has no wall, so its membrane sinks inwards from both sides and divides the cell.
+? How can the virus in the stem cause the lump? Explain.
+> The virus in the stem is the human papilloma virus. It has two genes called E6 and E7. These genes make proteins that displace the proteins controlling cell division. Then mitosis no longer stops in time and the cells go on increasing. In this way abnormal cells may gather in the cervix and form a lump or tumour like that of Aunt Zarina.
+? "The division that keeps us alive can also cause disease." Analyse in the light of the stem.
+> The stem speaks of mitosis. Without controlled mitosis we could not live. Building the whole body from one zygote, the growth of a child, the healing of a cut and replacing dead cells are all the work of mitosis. In these cases as many cells form as are needed and the division then stops. But a virus, chemicals or radiation may destroy this control. Then cells increase without need and a tumour forms, as happened to Aunt Zarina. Not every tumour is harmful, but a deadly tumour is cancer. So the problem is not mitosis but the loss of its control. We should therefore be vaccinated, avoid tobacco and see a doctor quickly if an abnormal lump appears.
+
+# cq 3
+কোষ বিভাজনের একটি মডেল বানাতে গিয়ে আরিফ চারটি রঙিন সুতার ক্রোমোজোম নিল। প্রথম মডেলে সে একটি কোষ থেকে দুটি কোষ দেখাল, প্রতিটিতে চারটি সুতা। দ্বিতীয় মডেলে একটি কোষ থেকে চারটি কোষ দেখাল, প্রতিটিতে দুটি সুতা।
+? সেন্ট্রোমিয়ারের সঙ্গে যুক্ত স্পিন্ডল তন্তুকে কী বলে?
+> সেন্ট্রোমিয়ারের সঙ্গে যুক্ত স্পিন্ডল তন্তুকে আকর্ষণ তন্তু বা ক্রোমোজোমাল তন্তু বলে।
+? টেলোফেজকে প্রোফেজের উল্টো পর্যায় বলা যায় কেন?
+> প্রোফেজে ক্রোমোজোম পানি হারিয়ে খাটো ও মোটা হয় এবং পরে নিউক্লিয়ার পর্দা মিলিয়ে যেতে থাকে। টেলোফেজে ক্রোমোজোম পানি নিয়ে আবার সরু ও লম্বা হয়ে জালিকা গঠন করে। এ সময় নিউক্লিয়ার পর্দা ও নিউক্লিওলাস ফিরে আসে। তাই টেলোফেজকে প্রোফেজের উল্টো বলা যায়।
+? আরিফের দ্বিতীয় মডেলের বিভাজনটি দেহের কোথায় ঘটে এবং কেন সেখানে ঘটে? ব্যাখ্যা কর।
+> দ্বিতীয় মডেলটি মিয়োসিসের, কারণ একটি কোষ থেকে চারটি কোষ হয়েছে এবং ক্রোমোজোম চারটি থেকে কমে দুটি হয়েছে। মানুষসহ উচ্চশ্রেণির প্রাণীর শুক্রাশয় ও ডিম্বাশয়ের জনন মাতৃকোষে মিয়োসিস হয়। সেখানে শুক্রাণু ও ডিম্বাণু তৈরি হয়। এ দুটি কোষ মিলে জাইগোট গঠন করে, তাই মিলনের আগে এদের ক্রোমোজোম সংখ্যা অর্ধেক হওয়া দরকার।
+? দেহের বৃদ্ধির জন্য প্রথম মডেলের বিভাজনই উপযুক্ত, দ্বিতীয়টি নয়—উক্তিটির যৌক্তিকতা বিশ্লেষণ কর।
+> প্রথম মডেলটি মাইটোসিসের, কারণ দুটি অপত্য কোষেই মাতৃকোষের সমান চারটি ক্রোমোজোম আছে। দেহের বৃদ্ধির জন্য এমন কোষ দরকার, যা আগের কোষের মতোই কাজ করতে পারে। মাইটোসিসে অপত্য কোষের ক্রোমোজোমের সংখ্যা ও গুণ একই থাকে, তাই ত্বকের কোষ থেকে ত্বকের কোষই হয় এবং এই বিভাজন বারবার চলতে পারে। দ্বিতীয় মডেল মিয়োসিসের, যেখানে প্রতিটি কোষ পেয়েছে দুটি ক্রোমোজোম। দেহকোষে মিয়োসিস হলে নতুন কোষে জিনের পুরো সেট থাকত না এবং জিন বিনিময়ের ফলে কোষগুলো একে অন্যের থেকে আলাদাও হতো। তখন টিস্যু ঠিকমতো কাজ করতে পারত না। মিয়োসিসের উপযুক্ত কাজ হলো জননকোষ তৈরি ও বৈচিত্র্য আনা। সুতরাং উক্তিটি যৌক্তিক।
+---
+To make a model of cell division, Arif took four chromosomes of coloured thread. In the first model he showed two cells from one cell, with four threads in each. In the second he showed four cells from one cell, with two threads in each.
+? What is the spindle fibre attached to a centromere called?
+> The spindle fibre attached to a centromere is called a traction fibre or chromosomal fibre.
+? Why can telophase be called the reverse of prophase?
+> In prophase the chromosomes lose water and become short and thick, and later the nuclear membrane begins to disappear. In telophase the chromosomes take in water, become thin and long again and form a network. The nuclear membrane and nucleolus return. So telophase can be called the reverse of prophase.
+? Where in the body does the division of Arif's second model take place, and why there? Explain.
+> The second model shows meiosis, because one cell gave four cells and the chromosomes fell from four to two. In humans and other higher animals meiosis takes place in the germ mother cells of the testes and ovaries. Sperm and ova form there. These two cells join to form a zygote, so their number of chromosomes must be halved before they join.
+? "For the growth of the body the division of the first model is suitable, not that of the second." Analyse whether the statement is reasonable.
+> The first model shows mitosis, because both daughter cells have four chromosomes, like the mother cell. Growth needs cells that can work just as the earlier cells did. In mitosis the number and quality of the chromosomes stay the same, so skin cells give skin cells, and the division can go on again and again. The second model shows meiosis, in which each cell received two chromosomes. If somatic cells divided by meiosis, the new cells would not have the full set of genes, and because genes are exchanged they would also differ from one another. Then the tissues could not work properly. The proper work of meiosis is to make gametes and bring variety. So the statement is reasonable.
+
+# cq 3
+কৃষক হাসেম আলী আখের কাণ্ডের টুকরা মাটিতে পুঁতে নতুন গাছ পান, সব গাছ মূল গাছের মতোই হয়। তাঁর পাশের জমিতে ভুট্টার বীজ থেকে হওয়া গাছগুলোর উচ্চতা ও দানায় কিছু পার্থক্য দেখা যায়।
+? অপত্য কোষ কাকে বলে?
+> কোষ বিভাজনের ফলে মাতৃকোষ থেকে তৈরি নতুন কোষকে অপত্য কোষ বলে।
+? মেটাফেজে ক্রোমোজোম সবচেয়ে স্পষ্ট দেখা যায় কেন?
+> মেটাফেজে ক্রোমোজোম সবচেয়ে খাটো ও মোটা হয়। তা ছাড়া সব ক্রোমোজোম বিষুবীয় অঞ্চলে এক সারিতে থাকে এবং নিউক্লিয়ার পর্দা থাকে না। তাই এ পর্যায়ে এদের স্পষ্ট দেখা ও গোনা যায়।
+? হাসেম আলীর আখগাছগুলো মূল গাছের মতো হয় কেন? ব্যাখ্যা কর।
+> হাসেম আলী কাণ্ডের টুকরা থেকে গাছ তৈরি করেছেন, এটি অঙ্গজ জনন। কাণ্ডের টুকরার কোষ মাইটোসিসে বিভাজিত হয়ে নতুন মূল, কাণ্ড ও পাতা তৈরি করে। মাইটোসিসে প্রতিটি অপত্য কোষে ক্রোমোজোমের সংখ্যা ও গুণ মাতৃকোষের সমান থাকে। এখানে অন্য গাছের কোনো কোষের সঙ্গে মিলনও ঘটে না। তাই নতুন আখগাছগুলো মূল গাছের মতোই হয়।
+? ভুট্টাগাছের পার্থক্য প্রজাতিটির টিকে থাকার জন্য দরকারি হতে পারে কি? বিশ্লেষণ কর।
+> ভুট্টার বীজ তৈরি হয় যৌন জননের মাধ্যমে। এর আগে পরাগধানী ও ডিম্বকে মিয়োসিস হয়। মিয়োসিসের সময় জোড়া ক্রোমোজোমের মধ্যে জিনের বিনিময় ঘটে, তাই প্রতিটি জননকোষের গুণ আলাদা হয়। এমন দুটি জননকোষের মিলনে হওয়া গাছেও পার্থক্য দেখা যায়। এই পার্থক্য প্রজাতির জন্য উপকারী হতে পারে। যেমন খরা বা নতুন কোনো রোগ দেখা দিলে সব গাছ একই রকম হলে সবই মারা যেতে পারে, যেমনটি আখের ক্ষেত্রে ঘটতে পারে। কিন্তু গাছগুলোর মধ্যে বৈচিত্র্য থাকলে কিছু গাছের হয়তো সেই অবস্থা সহ্য করার গুণ থাকবে এবং তারা বেঁচে থেকে বংশ রক্ষা করবে। তবে কৃষকের জন্য একই রকম ফলন পেতে আখের পদ্ধতিটি সুবিধাজনক। সুতরাং প্রজাতির দীর্ঘদিন টিকে থাকার জন্য ভুট্টাগাছের পার্থক্য দরকারি।
+---
+The farmer Hashem Ali plants pieces of sugar cane stem in the soil and gets new plants, all just like the original. In the field beside his, plants grown from maize seeds show some difference in height and grain.
+? What is a daughter cell?
+> A new cell formed from a mother cell by cell division is called a daughter cell.
+? Why are chromosomes seen most clearly in metaphase?
+> In metaphase the chromosomes are shortest and thickest. They also lie in one line at the equator, and there is no nuclear membrane. So they can be seen and counted clearly in this stage.
+? Why are Hashem Ali's sugar cane plants like the original? Explain.
+> Hashem Ali grew plants from pieces of stem, which is vegetative reproduction. The cells of the piece divide by mitosis and form new roots, stem and leaves. In mitosis each daughter cell has the same number and quality of chromosomes as the mother cell. There is also no union with a cell of another plant. So the new sugar cane plants are just like the original.
+? Could the differences among the maize plants be useful for the survival of the species? Analyse.
+> Maize seeds form by sexual reproduction. Before this, meiosis takes place in the anthers and ovules. During meiosis paired chromosomes exchange genes, so each gamete is different. Plants formed by the union of two such gametes therefore differ too. This difference can help the species. For example, if a drought or a new disease comes and all the plants are alike, all of them may die, as could happen with the sugar cane. But if there is variety, some plants may have the quality to bear it, and they will live and keep the line going. For the farmer, though, the method used for sugar cane is convenient for an even yield. So the differences among the maize plants are useful for the long survival of the species.

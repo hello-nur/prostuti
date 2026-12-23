@@ -1,0 +1,679 @@
+# mcq 2
+কোনটিকে ফ্লুইড অব লাইফ বলা হয়?
+* পানি
+- রক্ত
+- কোষরস
+- লালা
+= প্রোটোপ্লাজমের প্রায় ৯০ শতাংশ পানি। পানি ছাড়া প্রোটোপ্লাজম সজীব থাকে না, তাই পানিকে ফ্লুইড অব লাইফ বলে।
+---
+What is called the fluid of life?
+* Water
+- Blood
+- Sap
+- Saliva
+= About 90 per cent of protoplasm is water. Protoplasm cannot stay alive without it, so water is called the fluid of life.
+
+# mcq 3
+শুকনো কাঠের দরজা বর্ষায় ফুলে শক্ত হয়ে আটকে যায়। এর কারণ কোন প্রক্রিয়া?
+* ইমবাইবিশন
+- প্রস্বেদন
+- সক্রিয় শোষণ
+- রস উত্তোলন
+= কাঠের সেলুলোজ হাইড্রোফিলিক পদার্থ। তা পানি শুষে ফুলে ওঠে, একে ইমবাইবিশন বলে।
+---
+In the rains a dry wooden door swells and sticks. Which process causes this?
+* Imbibition
+- Transpiration
+- Active absorption
+- Ascent of sap
+= The cellulose of wood is a water-loving substance. It soaks up water and swells, which is called imbibition.
+
+# mcq 2
+অভিস্রবণে কোনটি অবশ্যই থাকতে হয়?
+* বৈষম্যভেদ্য পর্দা
+- আলো
+- ATP
+- ক্লোরোফিল
+= বৈষম্যভেদ্য পর্দা দিয়ে আলাদা করা দুটি দ্রবণের মধ্যেই অভিস্রবণ ঘটে। ব্যাপনে এমন পর্দা লাগে না।
+---
+Which must be present for osmosis?
+* A selectively permeable membrane
+- Light
+- ATP
+- Chlorophyll
+= Osmosis takes place between two solutions separated by a selectively permeable membrane. Diffusion needs no such membrane.
+
+# mcq 3
+কিশমিশকে ঘন চিনির সিরাপে রাখলে কী হবে?
+* পানি বেরিয়ে কুঁচকে যাবে
+- পানি ঢুকে ফুলে উঠবে
+- চিনি ঢুকে ফেটে যাবে
+- কোনো পরিবর্তন হবে না
+= অভিস্রবণে পানি কম ঘন দ্রবণ থেকে বেশি ঘন দ্রবণের দিকে যায়। সিরাপ বেশি ঘন, তাই কিশমিশ থেকে পানি বেরিয়ে যায়।
+---
+What will happen to raisins kept in thick sugar syrup?
+* Water will leave and they will shrink
+- Water will enter and they will swell
+- Sugar will enter and they will burst
+- Nothing will change
+= In osmosis water moves from the weaker solution to the stronger one. The syrup is stronger, so water leaves the raisins.
+
+# mcq 3
+অভিস্রবণের মাধ্যমে ঘটে—
+i. মূলরোমের পানি শোষণ
+ii. ঘরে সুগন্ধি ছড়ানো
+iii. পানিতে ভেজা কিশমিশ ফুলে ওঠা
+নিচের কোনটি সঠিক?
+- i ও ii
+* i ও iii
+- ii ও iii
+- i, ii ও iii
+= সুগন্ধি ছড়ায় ব্যাপনে, সেখানে কোনো পর্দা লাগে না। বাকি দুটি অভিস্রবণ।
+---
+Osmosis causes—
+i. root hairs to take in water
+ii. perfume to spread in a room
+iii. raisins to swell in water
+Which is correct?
+- i and ii
+* i and iii
+- ii and iii
+- i, ii and iii
+= Perfume spreads by diffusion, which needs no membrane. The other two are osmosis.
+
+# mcq 4
+মাটিতে আয়নের ঘনত্ব কম, তবু মূল তা শোষণ করছে। মূলের কোষে শ্বসন বন্ধ করলে শোষণ কমে গেল। এটি কোন শোষণ?
+* সক্রিয় শোষণ
+- নিষ্ক্রিয় শোষণ
+- ইমবাইবিশন
+- কোষান্তর অভিস্রবণ
+= সক্রিয় শোষণে শ্বসনে তৈরি ATP লাগে। এতে কম ঘন দ্রবণ থেকেও আয়ন টেনে নেওয়া যায়।
+---
+The soil has a low concentration of an ion, yet the root absorbs it. When respiration in the root cells is stopped, absorption falls. Which kind of absorption is this?
+* Active absorption
+- Passive absorption
+- Imbibition
+- Cell to cell osmosis
+= Active absorption uses the ATP made in respiration. With it ions can be drawn in even from a weak solution.
+
+# mcq 2
+পাতায় তৈরি শর্করা কোন অংশ দিয়ে গাছের অন্য অঙ্গে যায়?
+* ফ্লোয়েমের সিভনল
+- জাইলেমের ভেসেল
+- জাইলেমের ট্রাকিড
+- লেন্টিসেল
+= ফ্লোয়েমের সিভনল দিয়ে খাদ্য মূল, কাণ্ড, ফুল ও ফলে যায়। জাইলেম বহন করে পানি ও খনিজ লবণ।
+---
+Through which part does carbohydrate made in leaves go to the other organs of a plant?
+* The sieve tubes of phloem
+- The vessels of xylem
+- The tracheids of xylem
+- Lenticels
+= Food goes to roots, stems, flowers and fruits through the sieve tubes of phloem. Xylem carries water and minerals.
+
+# mcq 3
+শীতকালে গাছে খাদ্য পরিবহন ধীর হয়ে যায় কেন?
+* সিভপ্লেটের ছিদ্রে ক্যালোজ জমে
+- জাইলেমের পানি বরফ হয়ে যায়
+- পাতার ক্লোরোফিল বেড়ে যায়
+- মূলরোম ফ্লোয়েমে বদলে যায়
+= শীতে সিভপ্লেটের ছিদ্রে ক্যালোজ জমে পথ সরু হয়। গ্রীষ্মে তা গলে গেলে পরিবহন আবার স্বাভাবিক হয়।
+---
+Why does the transport of food in plants slow down in winter?
+* Callose collects in the holes of the sieve plates
+- The water in xylem turns to ice
+- The chlorophyll of leaves increases
+- Root hairs turn into phloem
+= In winter callose collects in the holes of the sieve plates and narrows the way. In summer it dissolves and transport is normal again.
+
+# mcq 4
+জাইলেমে পানির স্তম্ভ অনেক উঁচুতে উঠলেও ছিঁড়ে যায় না। এর প্রধান কারণ কী?
+* পানির অণুর সংসক্তি ও আসঞ্জন
+- ফ্লোয়েমের চাপ
+- ক্যালোজের আঠালো ভাব
+- রক্ষীকোষের স্ফীতি
+= পানির অণুগুলো পরস্পরকে এবং নলের দেয়ালকে আঁকড়ে ধরে থাকে, তাই প্রস্বেদন টানে স্তম্ভটি ছেঁড়ে না।
+---
+The column of water in xylem does not break even when it rises very high. What is the main reason?
+* The cohesion and adhesion of water molecules
+- The pressure of phloem
+- The stickiness of callose
+- The swelling of guard cells
+= Water molecules hold on to each other and to the wall of the tube, so the column does not break under the transpiration pull.
+
+# mcq 2
+কোন ধরনের প্রস্বেদনে সবচেয়ে বেশি পানি বের হয়?
+* পত্ররন্ধ্রীয়
+- ত্বকীয়
+- লেন্টিকুলার
+- মূলজ
+= মোট প্রস্বেদনের ৯০ থেকে ৯৫ শতাংশ ঘটে পত্ররন্ধ্র দিয়ে।
+---
+In which kind of transpiration does the most water leave?
+* Stomatal
+- Cuticular
+- Lenticular
+- Root
+= Of all transpiration, 90 to 95 per cent takes place through the stomata.
+
+# mcq 3
+পত্ররন্ধ্র কখন খোলে?
+* রক্ষীকোষ পানিতে ফুলে উঠলে
+- রক্ষীকোষ শিথিল হলে
+- পাতা শুকিয়ে গেলে
+- কিউটিকল পুরু হলে
+= রক্ষীকোষ পানি নিয়ে স্ফীত হলে রন্ধ্র খোলে, পানি হারিয়ে শিথিল হলে বন্ধ হয়।
+---
+When does a stoma open?
+* When the guard cells swell with water
+- When the guard cells go limp
+- When the leaf dries
+- When the cuticle grows thick
+= When the guard cells fill with water and swell the pore opens. When they lose water and go limp it closes.
+
+# mcq 3
+কোন দিনে গাছে প্রস্বেদন সবচেয়ে বেশি হবে?
+* রোদেলা, শুষ্ক ও বাতাস বয়
+- মেঘলা, আর্দ্র ও বাতাস নেই
+- বৃষ্টিভেজা ও ঠান্ডা
+- কুয়াশাচ্ছন্ন ও শীতল
+= তাপমাত্রা, আলো ও বাতাস বাড়লে প্রস্বেদন বাড়ে, আর বাতাসে জলীয় বাষ্প বেশি থাকলে কমে।
+---
+On which day will transpiration be highest?
+* Sunny, dry and windy
+- Cloudy, humid and still
+- Rainy and cold
+- Foggy and cool
+= Transpiration rises with temperature, light and wind, and falls when the air holds more water vapour.
+
+# mcq 3
+চারা অন্য জায়গায় লাগানোর সময় কিছু পাতা ছেঁটে দেওয়া হয় কেন?
+* প্রস্বেদন কমিয়ে পানির অপচয় রোধ করতে
+- সালোকসংশ্লেষণ বাড়াতে
+- মূলরোম দ্রুত ঝরিয়ে ফেলতে
+- ফ্লোয়েম বন্ধ করে দিতে
+= তোলার সময় অনেক মূলরোম নষ্ট হয়, তাই পানি শোষণ কমে। পাতা কমালে প্রস্বেদনও কমে এবং চারা নেতিয়ে পড়ে না।
+---
+Why are some leaves trimmed when a seedling is moved to another place?
+* To cut transpiration and save water
+- To increase photosynthesis
+- To shed the root hairs quickly
+- To shut off the phloem
+= Many root hairs are damaged when a seedling is lifted, so less water is absorbed. Fewer leaves mean less transpiration, and the seedling does not droop.
+
+# mcq 4
+প্রস্বেদনকে প্রয়োজনীয় ক্ষতি বলা হয়, কারণ—
+i. এটি পানি ওপরে তোলার টান তৈরি করে
+ii. এটি পাতাকে ঠান্ডা রাখে
+iii. শোষণের চেয়ে বেশি হলে গাছ নেতিয়ে পড়ে
+নিচের কোনটি সঠিক?
+- i ও ii
+- i ও iii
+- ii ও iii
+* i, ii ও iii
+= প্রথম দুটি প্রস্বেদনের উপকার, তৃতীয়টি এর ক্ষতি। উপকার ও ক্ষতি দুটিই আছে বলে এর এমন নাম।
+---
+Transpiration is called a necessary evil because—
+i. it makes the pull that raises water
+ii. it keeps the leaf cool
+iii. the plant droops if it is greater than absorption
+Which is correct?
+- i and ii
+- i and iii
+- ii and iii
+* i, ii and iii
+= The first two are its benefits and the third its harm. It has this name because it has both.
+
+# mcq 3
+মানুষের রক্ত সংবহনতন্ত্রকে বদ্ধ বলা হয় কেন?
+* রক্ত সব সময় হৃৎপিণ্ড ও রক্তবাহিকার মধ্যে থাকে
+- রক্ত শুধু হৃৎপিণ্ডে জমা থাকে
+- রক্ত সরাসরি দেহগহ্বরে মেশে
+- রক্ত দিনে একবার ঘোরে
+= মানুষের রক্ত বাহিকার বাইরে এসে সরাসরি দেহগহ্বরে মেশে না, তাই এটি বদ্ধ সংবহনতন্ত্র।
+---
+Why is the human circulatory system called closed?
+* Blood always stays inside the heart and vessels
+- Blood is stored only in the heart
+- Blood mixes directly in the body cavity
+- Blood goes round once a day
+= Human blood does not leave the vessels and enter the body cavity directly, so the system is closed.
+
+# mcq 2
+রক্তের কত শতাংশ রক্তরস?
+* ৫৫
+- ২৫
+- ৪৫
+- ৯০
+= রক্তের প্রায় ৫৫ শতাংশ রক্তরস এবং বাকি প্রায় ৪৫ শতাংশ রক্তকণিকা।
+---
+What per cent of blood is plasma?
+* 55
+- 25
+- 45
+- 90
+= About 55 per cent of blood is plasma, and the other 45 per cent or so is blood cells.
+
+# mcq 2
+রক্তের লাল রঙের কারণ কী?
+* হিমোগ্লোবিন
+- ফাইব্রিনোজেন
+- হেপারিন
+- অ্যালবুমিন
+= লোহিত রক্তকণিকায় লৌহযুক্ত আমিষ হিমোগ্লোবিন থাকে, তাই রক্ত লাল।
+---
+What makes blood red?
+* Haemoglobin
+- Fibrinogen
+- Heparin
+- Albumin
+= Red blood cells contain haemoglobin, a protein with iron, so blood is red.
+
+# mcq 3
+কোন রক্তকণিকা অ্যান্টিবডি তৈরি করে?
+* লিম্ফোসাইট
+- নিউট্রোফিল
+- লোহিত রক্তকণিকা
+- অণুচক্রিকা
+= লিম্ফোসাইট অ্যান্টিবডি তৈরি করে রোগ প্রতিরোধ করে। নিউট্রোফিল জীবাণু গিলে ফেলে।
+---
+Which blood cells make antibodies?
+* Lymphocytes
+- Neutrophils
+- Red blood cells
+- Platelets
+= Lymphocytes make antibodies and so resist disease. Neutrophils swallow germs.
+
+# mcq 3
+শ্বেত রক্তকণিকা ক্ষণপদ দিয়ে জীবাণু ঘিরে গিলে ফেলে। এ প্রক্রিয়ার নাম কী?
+* ফ্যাগোসাইটোসিস
+- ইমবাইবিশন
+- সিস্টোল
+- লিউকোসাইটোসিস
+= জীবাণু ঘিরে গিলে ফেলাকে ফ্যাগোসাইটোসিস বলে। লিউকোসাইটোসিস হলো শ্বেত রক্তকণিকার সংখ্যা বেড়ে যাওয়া।
+---
+A white blood cell surrounds a germ with pseudopodia and swallows it. What is this called?
+* Phagocytosis
+- Imbibition
+- Systole
+- Leucocytosis
+= Surrounding and swallowing a germ is phagocytosis. Leucocytosis is a rise in the number of white cells.
+
+# mcq 4
+রক্ত জমাট বাঁধার সঠিক ক্রম কোনটি?
+* থ্রম্বোপ্লাস্টিন → থ্রম্বিন → ফাইব্রিন
+- ফাইব্রিন → থ্রম্বিন → থ্রম্বোপ্লাস্টিন
+- থ্রম্বিন → থ্রম্বোপ্লাস্টিন → ফাইব্রিন
+- থ্রম্বোপ্লাস্টিন → ফাইব্রিন → থ্রম্বিন
+= অণুচক্রিকার থ্রম্বোপ্লাস্টিন প্রোথ্রম্বিনকে থ্রম্বিন করে, থ্রম্বিন ফাইব্রিনোজেনকে ফাইব্রিন করে। ফাইব্রিনের জালে রক্তকণিকা আটকে জমাট বাঁধে।
+---
+Which is the right order in the clotting of blood?
+* Thromboplastin → thrombin → fibrin
+- Fibrin → thrombin → thromboplastin
+- Thrombin → thromboplastin → fibrin
+- Thromboplastin → fibrin → thrombin
+= Thromboplastin from platelets turns prothrombin into thrombin, and thrombin turns fibrinogen into fibrin. Blood cells are caught in the net of fibrin and a clot forms.
+
+# mcq 3
+ডেঙ্গু রোগীর ত্বকের নিচে রক্তক্ষরণ হচ্ছে। তার রক্তে কোনটি কমে গেছে?
+* অণুচক্রিকা
+- গ্লুকোজ
+- হেপারিন
+- কোলেস্টেরল
+= অণুচক্রিকা রক্ত জমাট বাঁধায়। ডেঙ্গুতে এটি কমে গেলে ত্বকের নিচে রক্তক্ষরণ হয়, একে পারপুরা বলে।
+---
+A patient with dengue is bleeding under the skin. What has fallen in the blood?
+* Platelets
+- Glucose
+- Heparin
+- Cholesterol
+= Platelets clot the blood. When they fall in dengue there is bleeding under the skin, which is called purpura.
+
+# mcq 3
+কোনটি বংশগত রক্তের রোগ?
+* থ্যালাসেমিয়া
+- পারপুরা
+- লিউকোসাইটোসিস
+- বাতজ্বর
+= থ্যালাসেমিয়া বাবা-মায়ের কাছ থেকে সন্তানে আসে। এতে হিমোগ্লোবিন ঠিকমতো তৈরি হয় না।
+---
+Which is an inherited disease of blood?
+* Thalassemia
+- Purpura
+- Leucocytosis
+- Rheumatic fever
+= Thalassemia passes from parents to children. In it haemoglobin does not form properly.
+
+# mcq 3
+A গ্রুপের রক্তে কোন অ্যান্টিজেন ও অ্যান্টিবডি থাকে?
+* অ্যান্টিজেন A ও অ্যান্টিবডি b
+- অ্যান্টিজেন A ও অ্যান্টিবডি a
+- অ্যান্টিজেন B ও অ্যান্টিবডি a
+- অ্যান্টিজেন B ও অ্যান্টিবডি b
+= A গ্রুপের লোহিত কণিকায় A অ্যান্টিজেন এবং রক্তরসে b অ্যান্টিবডি থাকে। একই রক্তে A ও a একসঙ্গে থাকে না।
+---
+Which antigen and antibody are in blood of group A?
+* Antigen A and antibody b
+- Antigen A and antibody a
+- Antigen B and antibody a
+- Antigen B and antibody b
+= Group A has antigen A on its red cells and antibody b in its plasma. A and a are not found together in the same blood.
+
+# mcq 4
+তত্ত্ব অনুযায়ী B গ্রুপের একজন রোগী কোন কোন গ্রুপের রক্ত নিতে পারেন?
+* B ও O
+- B ও AB
+- A ও B
+- AB ও O
+= B গ্রুপের রক্তরসে a অ্যান্টিবডি থাকে, তাই A বা AB গ্রুপের রক্ত নিলে লোহিত কণিকা জমাট বেঁধে যাবে। বাস্তবে একই গ্রুপের রক্ত পরীক্ষা করে দেওয়া হয়।
+---
+In theory, from which groups can a patient of group B take blood?
+* B and O
+- B and AB
+- A and B
+- AB and O
+= The plasma of group B has antibody a, so red cells from group A or AB would clump. In practice blood of the same group is tested and given.
+
+# mcq 3
+কাকে সর্বজনীন গ্রহীতা বলা হয় এবং কেন?
+* AB গ্রুপ, রক্তরসে a বা b অ্যান্টিবডি নেই
+- O গ্রুপ, কণিকায় অ্যান্টিজেন নেই
+- A গ্রুপ, রক্তরসে b অ্যান্টিবডি আছে
+- B গ্রুপ, কণিকায় B অ্যান্টিজেন আছে
+= AB গ্রুপের রক্তরসে a বা b অ্যান্টিবডি থাকে না, তাই অন্য গ্রুপের কণিকাকে জমাট বাঁধায় না।
+---
+Who is called the universal recipient, and why?
+* Group AB, as its plasma has no antibody a or b
+- Group O, as its cells have no antigen
+- Group A, as its plasma has antibody b
+- Group B, as its cells have antigen B
+= The plasma of group AB has no antibody a or b, so it does not clump the cells of other groups.
+
+# mcq 2
+মানুষের হৃৎপিণ্ডে কয়টি প্রকোষ্ঠ আছে?
+* ৪টি
+- ২টি
+- ৩টি
+- ৬টি
+= ওপরে দুটি অলিন্দ ও নিচে দুটি নিলয়, মোট চারটি প্রকোষ্ঠ।
+---
+How many chambers does the human heart have?
+* 4
+- 2
+- 3
+- 6
+= There are two atria above and two ventricles below, four chambers in all.
+
+# mcq 3
+ডান অলিন্দ ও ডান নিলয়ের মাঝে কোন কপাটিকা থাকে?
+* ট্রাইকাসপিড
+- বাইকাসপিড
+- অর্ধচন্দ্রাকার
+- পেরিকার্ডিয়াম
+= ডান দিকে তিন পাল্লার ট্রাইকাসপিড, বাম দিকে দুই পাল্লার বাইকাসপিড কপাটিকা থাকে।
+---
+Which valve lies between the right atrium and the right ventricle?
+* Tricuspid
+- Bicuspid
+- Semilunar
+- Pericardium
+= On the right is the tricuspid valve with three flaps, and on the left the bicuspid valve with two.
+
+# mcq 3
+পেরিকার্ডিয়ামের দুই স্তরের মাঝের তরলের কাজ কী?
+* স্পন্দনের সময় ঘর্ষণ কমানো
+- হৃৎপেশিতে অক্সিজেন দেওয়া
+- রক্ত জমাট বাঁধানো
+- রক্তকণিকা তৈরি করা
+= হৃৎপিণ্ড দ্বিস্তরী পর্দা পেরিকার্ডিয়ামে ঢাকা। মাঝের তরল স্পন্দনের সময় ঘর্ষণ থেকে রক্ষা করে।
+---
+What is the work of the fluid between the two layers of the pericardium?
+* To reduce friction as the heart beats
+- To give oxygen to the heart muscle
+- To clot the blood
+- To make blood cells
+= The heart is covered by a double membrane, the pericardium. The fluid between its layers prevents friction as the heart beats.
+
+# mcq 4
+বাম নিলয়ের প্রাচীর ডান নিলয়ের চেয়ে পুরু হওয়ার সুবিধা কী?
+* বেশি চাপে সারা দেহে রক্ত পাঠাতে পারে
+- ফুসফুসে বেশি রক্ত জমা রাখতে পারে
+- CO₂যুক্ত রক্ত ধরে রাখতে পারে
+- কপাটিকা ছাড়াই কাজ করতে পারে
+= ডান নিলয় রক্ত পাঠায় কাছের ফুসফুসে, আর বাম নিলয় মহাধমনি দিয়ে সারা দেহে। তাই বাম নিলয়ের পেশি বেশি শক্তিশালী।
+---
+What is the benefit of the left ventricle having a thicker wall than the right?
+* It can send blood to the whole body at higher pressure
+- It can store more blood in the lungs
+- It can hold blood with CO₂
+- It can work without valves
+= The right ventricle sends blood to the lungs nearby, and the left sends it through the aorta to the whole body. So the muscle of the left ventricle is stronger.
+
+# mcq 3
+কোন ধমনি CO₂যুক্ত রক্ত বহন করে?
+* ফুসফুসীয় ধমনি
+- মহাধমনি
+- করোনারি ধমনি
+- কবজির ধমনি
+= ডান নিলয় থেকে CO₂যুক্ত রক্ত ফুসফুসীয় ধমনি দিয়ে ফুসফুসে যায়। বাকি ধমনিগুলো O₂যুক্ত রক্ত বহন করে।
+---
+Which artery carries blood with CO₂?
+* Pulmonary artery
+- Aorta
+- Coronary artery
+- Artery of the wrist
+= Blood with CO₂ goes from the right ventricle to the lungs through the pulmonary artery. The other arteries carry blood with O₂.
+
+# mcq 3
+একটি রক্তবাহিকার প্রাচীর পাতলা, ভিতরের গহ্বর বড় এবং কপাটিকা আছে। এটি কী?
+* শিরা
+- ধমনি
+- কৈশিকনালি
+- মহাধমনি
+= শিরার প্রাচীর পাতলা, গহ্বর বড় এবং কপাটিকা থাকে। ধমনির প্রাচীর পুরু ও স্থিতিস্থাপক, কপাটিকা নেই।
+---
+A blood vessel has a thin wall, a wide space inside and valves. What is it?
+* A vein
+- An artery
+- A capillary
+- The aorta
+= A vein has a thin wall, a wide space and valves. An artery has a thick, elastic wall and no valves.
+
+# mcq 2
+একজন সুস্থ প্রাপ্তবয়স্ক মানুষের হৃৎপিণ্ড মিনিটে গড়ে কতবার স্পন্দিত হয়?
+* ৭২
+- ৩২
+- ১২০
+- ১৫০
+= সুস্থ প্রাপ্তবয়স্ক মানুষের হৃৎস্পন্দন মিনিটে ৬০ থেকে ১০০ বার, গড়ে ৭২ বার।
+---
+How many times a minute does the heart of a healthy adult beat on average?
+* 72
+- 32
+- 120
+- 150
+= The heart of a healthy adult beats 60 to 100 times a minute, 72 on average.
+
+# mcq 3
+রক্তচাপ ১৩০/৮৫ লেখা থাকলে ১৩০ দিয়ে কী বোঝায়?
+* হৃৎপিণ্ড সংকোচনের সময়ের চাপ
+- হৃৎপিণ্ড প্রসারণের সময়ের চাপ
+- মিনিটে নাড়ির স্পন্দন
+- রক্তে গ্লুকোজের পরিমাণ
+= ওপরের সংখ্যাটি সিস্টোলিক চাপ, যা হৃৎপিণ্ডের সংকোচনের সময় হয়। নিচেরটি ডায়াস্টোলিক চাপ।
+---
+If blood pressure is written 130/85, what does 130 show?
+* The pressure while the heart contracts
+- The pressure while the heart relaxes
+- The beats of the pulse in a minute
+- The amount of glucose in the blood
+= The first number is the systolic pressure, while the heart contracts. The second is the diastolic pressure.
+
+# mcq 2
+রক্তচাপ মাপার যন্ত্রের নাম কী?
+* স্ফিগমোম্যানোমিটার
+- স্টেথোস্কোপ
+- থার্মোমিটার
+- মাইক্রোস্কোপ
+= রক্তচাপ মাপা হয় স্ফিগমোম্যানোমিটার দিয়ে। স্টেথোস্কোপ দিয়ে হৃৎস্পন্দনের শব্দ শোনা যায়।
+---
+What is the instrument for measuring blood pressure called?
+* Sphygmomanometer
+- Stethoscope
+- Thermometer
+- Microscope
+= Blood pressure is measured with a sphygmomanometer. A stethoscope lets us hear the sound of the heart.
+
+# mcq 3
+HDL-কে ভালো কোলেস্টেরল বলা হয় কেন?
+* জমে থাকা কোলেস্টেরল সরাতে সাহায্য করে
+- ধমনির গায়ে জমে তা শক্ত করে
+- রক্তে অক্সিজেন বহন করে
+- রক্ত দ্রুত জমাট বাঁধায়
+= HDL জমে থাকা কোলেস্টেরল সরাতে সাহায্য করে। LDL বেশি হলে ধমনির গায়ে জমে, তাই সেটি খারাপ কোলেস্টেরল।
+---
+Why is HDL called good cholesterol?
+* It helps remove cholesterol that has collected
+- It collects on arteries and hardens them
+- It carries oxygen in the blood
+- It clots blood quickly
+= HDL helps remove cholesterol that has collected. Too much LDL collects on artery walls, so it is bad cholesterol.
+
+# mcq 4
+কারও করোনারি ধমনি চর্বি জমে বন্ধ হয়ে গেলে সবচেয়ে আগে কোন ক্ষতি হবে?
+* হৃৎপেশির একটি অংশ অক্সিজেন পাবে না
+- ফুসফুসে গ্যাস বিনিময় থেমে যাবে
+- অস্থিমজ্জা রক্তকণিকা তৈরি করবে না
+- কিডনিতে পাথর জমবে
+= করোনারি ধমনি হৃৎপেশিতে রক্ত জোগায়। এটি বন্ধ হলে পেশির ওই অংশ ক্ষতিগ্রস্ত হয়, এটিই হার্ট অ্যাটাক।
+---
+If fat blocks a coronary artery, which harm comes first?
+* Part of the heart muscle gets no oxygen
+- The exchange of gases in the lungs stops
+- Bone marrow makes no blood cells
+- Stones form in the kidneys
+= Coronary arteries supply blood to the heart muscle. When one is blocked that part of the muscle is damaged, which is a heart attack.
+
+# mcq 3
+গলাব্যথা অবহেলা করলে বাতজ্বর হতে পারে। এতে হৃৎপিণ্ডের কোন অংশের স্থায়ী ক্ষতি হতে পারে?
+* কপাটিকা
+- মহাধমনি
+- পেরিকার্ডিয়াম
+- করোনারি ধমনি
+= Streptococcus ব্যাকটেরিয়ার গলার সংক্রমণ ঠিকমতো না সারলে বাতজ্বর হয়। এতে হৃৎপিণ্ডের কপাটিকা স্থায়ীভাবে নষ্ট হতে পারে।
+---
+A neglected sore throat may lead to rheumatic fever. Which part of the heart may be harmed for life?
+* The valves
+- The aorta
+- The pericardium
+- The coronary arteries
+= Rheumatic fever comes when a throat infection by Streptococcus bacteria is not treated properly. It may damage the valves of the heart for life.
+
+# cq 3
+রুমি একটি দোপাটি গাছের কাণ্ড লাল রং মেশানো পানিতে ডুবিয়ে রাখল। কয়েক ঘণ্টা পর কাণ্ড কেটে দেখল, ভিতরে লাল দাগ। সে আরেকটি একই রকম গাছের সব পাতায় ভেসলিন মাখিয়ে একই পরীক্ষা করল। এবার রং অনেক কম উঠল।
+? ব্যাপন কাকে বলে?
+> বেশি ঘনত্বের স্থান থেকে কম ঘনত্বের স্থানে অণুর ছড়িয়ে পড়াকে ব্যাপন বলে।
+? খনিজ লবণ শোষণে শক্তির দরকার হয় কেন?
+> মাটির পানিতে অনেক আয়নের ঘনত্ব মূলের কোষের চেয়ে কম থাকে। তখন আয়ন নিজে থেকে কোষে ঢোকে না, ঘনত্বের বিপরীতে টেনে আনতে হয়। এ কাজে বিপাকীয় শক্তি ATP লাগে, একে সক্রিয় শোষণ বলে।
+? প্রথম গাছের কাণ্ডে লাল দাগ কোথায় এবং কেন দেখা গেল? ব্যাখ্যা কর।
+> লাল দাগ দেখা গেছে কাণ্ডের জাইলেম টিস্যুতে। উদ্ভিদে পানি ও তাতে দ্রবীভূত খনিজ লবণ জাইলেমের ভেসেল ও ট্রাকিড দিয়ে ওপরে ওঠে। রং পানিতে মিশে থাকায় পানির সঙ্গে রংও একই পথে উঠেছে। তাই কাটা কাণ্ডে শুধু পরিবহন নালিগুলো লাল দেখায়।
+? দ্বিতীয় গাছে রং কম ওঠার কারণ থেকে রস উত্তোলনে পাতার ভূমিকা মূল্যায়ন কর।
+> ভেসলিন পাতার পত্ররন্ধ্র ও কিউটিকল ঢেকে দেওয়ায় দ্বিতীয় গাছে প্রস্বেদন প্রায় বন্ধ হয়ে গেছে। মোট প্রস্বেদনের ৯০ থেকে ৯৫ শতাংশই ঘটে পত্ররন্ধ্র দিয়ে। পাতা থেকে পানি বাষ্প হয়ে বেরোলে পাতার কোষে পানি কমে এবং জাইলেমের পানিতে টান পড়ে। সংসক্তি ও আসঞ্জনের কারণে পানির স্তম্ভ না ছিঁড়ে ওপরে উঠে আসে। ভেসলিন দেওয়া গাছে এই টান তৈরি হয়নি, তাই রঙিন পানি কম উঠেছে। তবে কিছুটা রং উঠেছে, কারণ কৈশিক শক্তি অল্প পানি তুলতে পারে এবং কাণ্ড থেকেও সামান্য প্রস্বেদন হয়। দুটি গাছে একমাত্র পার্থক্য ছিল পাতার ভেসলিন, তাই ফলাফলের পার্থক্যও এর কারণেই হয়েছে। সুতরাং রস উত্তোলনের প্রধান শক্তি আসে পাতার প্রস্বেদন টান থেকে।
+---
+Rumi stood the stem of a balsam plant in water mixed with red colour. After some hours Rumi cut the stem and saw red marks inside. Rumi repeated the test on a similar plant with Vaseline on all its leaves. This time much less colour rose.
+? What is diffusion?
+> The spreading of molecules from a place of high concentration to a place of low concentration is called diffusion.
+? Why is energy needed to absorb minerals?
+> The concentration of many ions is lower in soil water than in the root cells. Then the ions do not enter the cells by themselves and have to be drawn in against the concentration. This needs metabolic energy, ATP, and is called active absorption.
+? Where in the stem of the first plant were the red marks seen, and why? Explain.
+> The red marks were in the xylem tissue of the stem. In a plant, water and the minerals dissolved in it rise through the vessels and tracheids of xylem. As the colour was mixed in the water, it rose by the same way. So in the cut stem only the transporting tubes look red.
+? From the reason why less colour rose in the second plant, evaluate the role of leaves in the ascent of sap.
+> The Vaseline covered the stomata and cuticle of the leaves, so transpiration almost stopped in the second plant. Of all transpiration, 90 to 95 per cent takes place through the stomata. When water leaves the leaf as vapour, the water in the leaf cells falls and the water in the xylem is pulled. Because of cohesion and adhesion the column of water rises without breaking. In the plant with Vaseline this pull did not form, so less coloured water rose. Some colour still rose, because capillary force can raise a little water and the stem also transpires slightly. The only difference between the two plants was the Vaseline on the leaves, so it is what made the results differ. So the main force in the ascent of sap comes from the transpiration pull of the leaves.
+
+# cq 4
+সড়ক দুর্ঘটনায় আহত সোহেলের জরুরি রক্ত দরকার। তার রক্তের গ্রুপ A⁺। তার তিন বন্ধুর গ্রুপ: নাঈম B⁺, ইমন O⁺ এবং রাকিব AB⁺।
+? অ্যান্টিজেন কোথায় থাকে?
+> রক্তের গ্রুপ নির্ধারণকারী A ও B অ্যান্টিজেন লোহিত রক্তকণিকার ঝিল্লিতে থাকে।
+? রক্ত দেওয়ার আগে রক্ত পরীক্ষা করতে হয় কেন?
+> দাতার রক্তে HIV, হেপাটাইটিস বি ও সি, সিফিলিস বা ম্যালেরিয়ার জীবাণু থাকলে তা গ্রহীতার দেহে চলে যেতে পারে। আবার গ্রুপ না মিললে রোগীর মৃত্যুও হতে পারে। তাই রক্ত দেওয়ার আগে জীবাণু ও গ্রুপ দুটিই পরীক্ষা করতে হয়।
+? সোহেলকে নাঈমের রক্ত দেওয়া যাবে না কেন? ব্যাখ্যা কর।
+> সোহেলের গ্রুপ A, তার রক্তরসে b অ্যান্টিবডি আছে। নাঈমের গ্রুপ B, তার লোহিত কণিকায় B অ্যান্টিজেন আছে। নাঈমের রক্ত দিলে সোহেলের b অ্যান্টিবডি নাঈমের কণিকার B অ্যান্টিজেনের সঙ্গে বিক্রিয়া করবে। তখন লোহিত কণিকাগুলো জমাট বেঁধে রক্তনালি বন্ধ করে দিতে পারে এবং সোহেলের মৃত্যু হতে পারে।
+? ইমন ও রাকিবের মধ্যে কে সোহেলের জন্য উপযুক্ত দাতা? যুক্তিসহ বিশ্লেষণ কর।
+> দুজনের মধ্যে ইমন উপযুক্ত। ইমনের গ্রুপ O, তার লোহিত কণিকায় A বা B কোনো অ্যান্টিজেন নেই। তাই সোহেলের b অ্যান্টিবডি ইমনের কণিকাকে আক্রমণ করবে না। রাকিবের গ্রুপ AB, তার কণিকায় A ও B দুটি অ্যান্টিজেনই আছে। তার B অ্যান্টিজেনের সঙ্গে সোহেলের b অ্যান্টিবডি বিক্রিয়া করে কণিকা জমাট বাঁধাবে, তাই রাকিবের রক্ত দেওয়া যাবে না। Rh ফ্যাক্টরের দিক থেকে তিনজনই পজিটিভ, এতে কোনো সমস্যা নেই। তবে O গ্রুপকে সর্বজনীন দাতা বলা হলেও এর রক্তরসে a ও b অ্যান্টিবডি থাকে। তাই সবচেয়ে নিরাপদ হলো A⁺ গ্রুপের দাতা খোঁজা। তা না পাওয়া গেলে জরুরি অবস্থায় চিকিৎসকের তত্ত্বাবধানে পরীক্ষা করে ইমনের রক্ত দেওয়া যেতে পারে। সুতরাং উদ্দীপকের বন্ধুদের মধ্যে ইমনই একমাত্র সম্ভাব্য দাতা।
+---
+Sohel is hurt in a road accident and needs blood at once. Sohel's blood group is A⁺. The groups of three friends are: Naim B⁺, Emon O⁺ and Rakib AB⁺.
+? Where are antigens found?
+> The antigens A and B, which decide the blood group, are on the membrane of red blood cells.
+? Why must blood be tested before it is given?
+> If the donor's blood has the germs of HIV, hepatitis B and C, syphilis or malaria, they can pass into the body of the person who takes it. The patient may also die if the groups do not match. So both germs and group must be tested before blood is given.
+? Why can Sohel not be given Naim's blood? Explain.
+> Sohel's group is A, so the plasma has antibody b. Naim's group is B, so the red cells have antigen B. If Naim's blood is given, Sohel's antibody b will react with the antigen B on Naim's cells. The red cells may then clump and block the blood vessels, and Sohel may die.
+? Which of Emon and Rakib is the suitable donor for Sohel? Analyse with reasons.
+> Of the two, Emon is suitable. Emon's group is O, so the red cells have neither antigen A nor B. So Sohel's antibody b will not attack Emon's cells. Rakib's group is AB, so the cells have both antigens A and B. Sohel's antibody b would react with antigen B and clump the cells, so Rakib's blood cannot be given. In Rh factor all of them are positive, so there is no problem there. But though O is called the universal donor, its plasma has antibodies a and b. So the safest thing is to look for a donor of group A⁺. If none is found, in an emergency Emon's blood may be given after tests under a doctor's care. So among these friends Emon is the only possible donor.
+
+# cq 3
+হাসান সাহেব ৫২ বছর বয়সী ব্যাংক কর্মকর্তা। তিনি ধূমপান করেন, পাতে কাঁচা লবণ খান এবং হাঁটেন না। কয়েক দিন ধরে মাপা রক্তচাপ ১৬০/১০০। এক সকালে তাঁর বুকের বাম পাশে তীব্র চাপ শুরু হলো, ব্যথা বাম হাতে ছড়াল এবং তিনি ঘামতে লাগলেন।
+? ডায়াস্টোল কাকে বলে?
+> হৃৎপিণ্ডের প্রসারণকে ডায়াস্টোল বলে।
+? উচ্চ রক্তচাপকে নীরব ঘাতক বলা হয় কেন?
+> উচ্চ রক্তচাপে অনেক সময় কোনো লক্ষণ দেখা যায় না, তাই রোগী টের পান না। ভিতরে ভিতরে এটি হৃৎপিণ্ড, মস্তিষ্ক, কিডনি ও চোখের ক্ষতি করে। হঠাৎ স্ট্রোক বা হৃদরোগে মৃত্যু হতে পারে, তাই একে নীরব ঘাতক বলে।
+? হাসান সাহেবের সেই সকালের অবস্থাটি ব্যাখ্যা কর।
+> লক্ষণগুলো হার্ট অ্যাটাকের। হৃৎপেশিতে রক্ত জোগায় করোনারি ধমনি। এর ভিতরে চর্বি জমলে বা রক্ত জমাট বাঁধলে রক্ত চলাচল বন্ধ হয়ে যায়। তখন হৃৎপেশির ওই অংশ অক্সিজেন পায় না এবং ক্ষতিগ্রস্ত হতে থাকে। এ কারণেই বুকে তীব্র চাপ, বাম হাতে ব্যথা ও ঘাম হয়েছে। তাঁকে নাড়াচাড়া না করিয়ে দ্রুত হাসপাতালে নিতে হবে।
+? জীবনযাপন বদলালে হাসান সাহেব কি এ অবস্থা এড়াতে পারতেন? যুক্তিসহ মতামত দাও।
+> আমার মতে, জীবনযাপন বদলালে তাঁর ঝুঁকি অনেক কমত, যদিও একেবারে শূন্য হতো না। তাঁর রক্তচাপ ১৬০/১০০, যা উচ্চ রক্তচাপের সীমা ১৪০/৯০-এর চেয়ে বেশি। কাঁচা লবণ রক্তচাপ বাড়ায়, তাই পাতে লবণ বাদ দিলে চাপ কমত। ধূমপান রক্তনালির ক্ষতি করে এবং হৃদরোগের ঝুঁকি বাড়ায়, এটি ছাড়া জরুরি ছিল। প্রতিদিন হাঁটলে ওজন ও রক্তচাপ ঠিক থাকে এবং LDL কমে, ফলে ধমনিতে চর্বি কম জমে। নিয়মিত রক্তচাপ মেপে চিকিৎসকের ওষুধ খেলে বিপদ আগেই ধরা পড়ত। তবে বংশগতি ও বয়সের মতো কিছু কারণ মানুষের হাতে নেই, তাই নিয়ম মেনেও কারও কারও হৃদরোগ হয়। তবু তাঁর বেশির ভাগ ঝুঁকিই ছিল অভ্যাসজনিত। সুতরাং সময়মতো অভ্যাস বদলালে তিনি সম্ভবত এ অবস্থা এড়াতে বা পিছিয়ে দিতে পারতেন।
+---
+Mr Hasan is a bank officer aged 52. He smokes, adds raw salt to his food and does not walk. Measured over several days, his blood pressure is 160/100. One morning he felt strong pressure on the left of his chest, the pain spread to his left arm and he began to sweat.
+? What is diastole?
+> The relaxation of the heart is called diastole.
+? Why is high blood pressure called a silent killer?
+> High blood pressure often shows no signs, so the patient does not notice it. Inside, it harms the heart, brain, kidneys and eyes. Sudden death may come from a stroke or heart disease, so it is called a silent killer.
+? Explain Mr Hasan's condition that morning.
+> The signs are those of a heart attack. Coronary arteries supply blood to the heart muscle. If fat collects or blood clots inside one, the flow of blood stops. That part of the heart muscle then gets no oxygen and begins to be damaged. This caused the strong pressure in the chest, the pain in the left arm and the sweating. He must be kept still and taken to hospital fast.
+? Could Mr Hasan have avoided this by changing the way he lived? Give your opinion with reasons.
+> In my opinion a change would have cut his risk a great deal, though not to zero. His blood pressure is 160/100, above the limit of 140/90 for high blood pressure. Raw salt raises blood pressure, so leaving it out would have lowered it. Smoking harms blood vessels and raises the risk of heart disease, so he needed to give it up. Walking every day keeps weight and blood pressure right and lowers LDL, so less fat collects in the arteries. Measuring his blood pressure regularly and taking a doctor's medicine would have shown the danger earlier. But some causes, such as heredity and age, are not in our hands, so some people get heart disease even when they follow the rules. Still, most of his risks came from habits. So with a change of habits in time he could probably have avoided or delayed this.
+
+# cq 3
+P: বাহিকার প্রাচীর পুরু ও স্থিতিস্থাপক, কপাটিকা নেই
+Q: বাহিকার প্রাচীর পাতলা, কপাটিকা আছে
+R: চুলের মতো সরু বাহিকা, প্রাচীর এক কোষ পুরু
+? রক্তচাপ কাকে বলে?
+> প্রবাহিত রক্ত ধমনির প্রাচীরে যে চাপ দেয়, তাকে রক্তচাপ বলে।
+? হৃৎপিণ্ডে কপাটিকা থাকা দরকার কেন?
+> কপাটিকা রক্তকে শুধু এক দিকে যেতে দেয়। নিলয় সংকুচিত হলে ট্রাইকাসপিড ও বাইকাসপিড কপাটিকা বন্ধ হয়ে রক্তকে অলিন্দে ফিরতে দেয় না। কপাটিকা না থাকলে রক্ত উল্টো দিকে গিয়ে সঞ্চালন ব্যাহত হতো।
+? P ও Q বাহিকার গঠন তাদের কাজের সঙ্গে কীভাবে মানানসই? ব্যাখ্যা কর।
+> P হলো ধমনি, এটি হৃৎপিণ্ড থেকে রক্ত দেহে নেয়। নিলয়ের সংকোচনে রক্ত বেশি চাপে বের হয়, তাই পুরু ও স্থিতিস্থাপক প্রাচীর সেই চাপ সহ্য করে। Q হলো শিরা, এটি দেহ থেকে রক্ত হৃৎপিণ্ডে ফেরায়। এখানে রক্তের চাপ কম, তাই পাতলা প্রাচীরেই চলে। কম চাপে, বিশেষ করে পা থেকে ওপরে ওঠার সময়, রক্ত যেন পিছিয়ে না যায় সে জন্য কপাটিকা থাকে।
+? R না থাকলে P ও Q থাকা সত্ত্বেও দেহকোষ বাঁচত না—উক্তিটি বিশ্লেষণ কর।
+> R হলো কৈশিকনালি, যা ধমনি ও শিরাকে যুক্ত করে। ধমনি O₂ ও খাদ্য বহন করে, কিন্তু এর পুরু প্রাচীর ভেদ করে এগুলো কোষে যেতে পারে না। শিরা CO₂ ও বর্জ্য ফিরিয়ে নেয়, কিন্তু কোষ থেকে সরাসরি তা সংগ্রহ করে না। কৈশিকনালির প্রাচীর মাত্র এক কোষ পুরু এবং এগুলো দেহের প্রায় সব কোষের কাছে ছড়িয়ে থাকে। তাই ব্যাপনের মাধ্যমে O₂ ও খাদ্য রক্ত থেকে কোষে এবং CO₂ ও বর্জ্য কোষ থেকে রক্তে সহজে যেতে পারে। R না থাকলে কোষ O₂ পেত না, সবাত শ্বসন বন্ধ হতো এবং ATP তৈরি প্রায় থেমে যেত। আবার CO₂ ও বর্জ্য জমে কোষ বিষাক্ত হয়ে পড়ত। ধমনি ও শিরার মধ্যে সংযোগও থাকত না, ফলে রক্ত হৃৎপিণ্ডে ফিরত না। সুতরাং ধমনি ও শিরা শুধু পরিবহনের পথ, আসল আদান-প্রদান হয় কৈশিকনালিতে, তাই উক্তিটি সঠিক।
+---
+P: a vessel with a thick, elastic wall and no valves
+Q: a vessel with a thin wall and valves
+R: a vessel as fine as hair, with a wall one cell thick
+? What is blood pressure?
+> The pressure of flowing blood on the walls of arteries is called blood pressure.
+? Why does the heart need valves?
+> Valves let blood go one way only. When the ventricles contract, the tricuspid and bicuspid valves close and do not let blood go back to the atria. Without valves blood would flow backwards and circulation would be disturbed.
+? How does the structure of vessels P and Q suit their work? Explain.
+> P is an artery, which takes blood from the heart to the body. When the ventricles contract blood leaves at high pressure, and the thick, elastic wall bears that pressure. Q is a vein, which brings blood from the body back to the heart. The pressure of blood is low here, so a thin wall is enough. The valves stop blood from slipping back at this low pressure, above all as it climbs from the legs.
+? "Without R the cells of the body would not live, even with P and Q." Analyse the statement.
+> R is a capillary, which joins arteries and veins. Arteries carry O₂ and food, but these cannot pass through their thick walls to the cells. Veins take back CO₂ and waste, but do not collect them straight from the cells. The wall of a capillary is only one cell thick, and capillaries spread close to almost every cell of the body. So by diffusion O₂ and food pass easily from blood to cells, and CO₂ and waste from cells to blood. Without R the cells would get no O₂, aerobic respiration would stop and almost no ATP would be made. CO₂ and waste would also build up and poison the cells. There would be no link between arteries and veins either, so blood would not return to the heart. So arteries and veins are only the roads, and the real exchange takes place in the capillaries, which makes the statement right.
+
+# cq 3
+আট বছরের মিতুর এক মাস ধরে বারবার জ্বর হচ্ছে, মাড়ি থেকে রক্ত পড়ছে এবং ত্বকে লাল দাগ দেখা দিচ্ছে। রক্ত পরীক্ষায় দেখা গেল, শ্বেত রক্তকণিকা প্রতি ঘন মিলিমিটারে ২ লাখ, লোহিত রক্তকণিকা ও অণুচক্রিকা অনেক কম।
+? রক্তরস কী?
+> রক্তের হালকা হলুদ রঙের তরল অংশকে রক্তরস বলে।
+? লোহিত রক্তকণিকা বেশিদিন বাঁচে না, তবু রক্তে এর সংখ্যা মোটামুটি ঠিক থাকে কেন?
+> লোহিত রক্তকণিকা প্রায় ১২০ দিন বাঁচে। পুরোনো কণিকা নষ্ট হওয়ার সঙ্গে সঙ্গে হাড়ের লাল অস্থিমজ্জায় নতুন কণিকা তৈরি হতে থাকে। ভাঙা ও তৈরির এই ভারসাম্যের জন্য সংখ্যা মোটামুটি একই থাকে।
+? মিতুর মাড়ি থেকে রক্ত পড়া সহজে বন্ধ হচ্ছে না কেন? ব্যাখ্যা কর।
+> মিতুর রক্তে অণুচক্রিকা অনেক কমে গেছে। রক্তনালি কেটে গেলে অণুচক্রিকা ভেঙে থ্রম্বোপ্লাস্টিন বের করে। এটি ক্যালসিয়ামের সাহায্যে প্রোথ্রম্বিনকে থ্রম্বিনে বদলায়, আর থ্রম্বিন ফাইব্রিনোজেনকে ফাইব্রিনের জালে পরিণত করে। অণুচক্রিকা কম থাকায় এই ধারাটি ঠিকমতো শুরু হচ্ছে না। তাই রক্ত জমাট বাঁধতে দেরি হচ্ছে এবং রক্তপাত বন্ধ হচ্ছে না।
+? মিতুর শ্বেত রক্তকণিকা এত বেশি, তবু সে বারবার জ্বরে ভুগছে কেন? রোগটির চিকিৎসাসহ বিশ্লেষণ কর।
+> মিতুর লক্ষণ ও পরীক্ষার ফল লিউকেমিয়া বা রক্তের ক্যান্সারের ইঙ্গিত দেয়। সুস্থ মানুষের প্রতি ঘন মিলিমিটার রক্তে শ্বেত কণিকা থাকে ৪ থেকে ১০ হাজার, মিতুর আছে ২ লাখ। শ্বেত কণিকা রোগ প্রতিরোধ করে, তাই বেশি হলে সুরক্ষা বাড়ার কথা মনে হতে পারে। কিন্তু লিউকেমিয়ায় অস্থিমজ্জা অপরিণত শ্বেত কণিকা তৈরি করে। এগুলো জীবাণু গিলতে বা ঠিকমতো অ্যান্টিবডি তৈরি করতে পারে না। ফলে সংখ্যায় বেশি হলেও দেহ জীবাণুর কাছে দুর্বল থাকে এবং বারবার জ্বর হয়। অস্বাভাবিক কোষে মজ্জা ভরে যাওয়ায় লোহিত কণিকা ও অণুচক্রিকাও কম তৈরি হয়, এতে দুর্বলতা ও রক্তপাত দেখা দেয়। এর চিকিৎসা হলো কেমোথেরাপি, প্রয়োজনে রেডিওথেরাপি ও অস্থিমজ্জা প্রতিস্থাপন। তাড়াতাড়ি ধরা পড়লে অনেক রোগী সুস্থ হয়, তাই দেরি না করে বিশেষজ্ঞ চিকিৎসকের কাছে যাওয়া জরুরি। সুতরাং রোগ প্রতিরোধে কণিকার সংখ্যার চেয়ে সেগুলোর কার্যক্ষমতা বেশি গুরুত্বপূর্ণ।
+---
+Mitu, aged eight, has had fever again and again for a month, with bleeding gums and red patches on the skin. A blood test shows 200 thousand white cells per cubic millimetre, while red cells and platelets are very low.
+? What is plasma?
+> The pale yellow fluid part of blood is called plasma.
+? Red blood cells do not live long. Why does their number in the blood stay about the same?
+> Red blood cells live about 120 days. As old cells are destroyed, new ones keep forming in the red marrow of bones. Because of this balance between breaking and making, the number stays about the same.
+? Why does the bleeding from Mitu's gums not stop easily? Explain.
+> The platelets in Mitu's blood have fallen a great deal. When a blood vessel is cut, platelets break and release thromboplastin. With the help of calcium it changes prothrombin into thrombin, and thrombin changes fibrinogen into a net of fibrin. With few platelets this chain does not start properly. So the blood takes long to clot and the bleeding does not stop.
+? Mitu has so many white blood cells. Why does the fever keep coming back? Analyse, with the treatment of the disease.
+> Mitu's signs and test point to leukaemia, or blood cancer. A healthy person has 4 to 10 thousand white cells per cubic millimetre of blood, and Mitu has 200 thousand. White cells resist disease, so more of them may seem to give more protection. But in leukaemia the bone marrow makes immature white cells. They cannot swallow germs or make antibodies properly. So though they are many, the body stays weak against germs and fever comes again and again. As the marrow fills with abnormal cells, fewer red cells and platelets are made too, which brings weakness and bleeding. The treatment is chemotherapy, and if needed radiotherapy and a bone marrow transplant. Many patients recover when it is found early, so it is urgent to see a specialist without delay. So in resisting disease, how well the cells work matters more than their number.

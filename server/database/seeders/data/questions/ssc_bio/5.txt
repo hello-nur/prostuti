@@ -1,0 +1,690 @@
+# mcq 2
+কোনটি উদ্ভিদের মাইক্রো উপাদান?
+* দস্তা
+- নাইট্রোজেন
+- পটাশিয়াম
+- ফসফরাস
+= দস্তা খুব সামান্য পরিমাণে লাগে, তাই এটি মাইক্রো উপাদান। বাকি তিনটি বেশি পরিমাণে লাগে।
+---
+Which is a micronutrient of plants?
+* Zinc
+- Nitrogen
+- Potassium
+- Phosphorus
+= Zinc is needed in a tiny amount, so it is a micronutrient. The other three are needed in large amounts.
+
+# mcq 2
+ক্লোরোফিলের অভাবে পাতা হলদে হয়ে যাওয়াকে কী বলে?
+* ক্লোরোসিস
+- রিকেটস
+- পেরিস্ট্যালসিস
+- অভিস্রবণ
+= নাইট্রোজেনের অভাবে ক্লোরোফিল কমে পাতা হলদে হয়। এই অবস্থার নাম ক্লোরোসিস।
+---
+What is the yellowing of leaves from a lack of chlorophyll called?
+* Chlorosis
+- Rickets
+- Peristalsis
+- Osmosis
+= A shortage of nitrogen lowers chlorophyll and leaves turn yellow. This condition is chlorosis.
+
+# mcq 3
+উদ্ভিদের মূল মাটি থেকে খনিজ উপাদান কী রূপে শোষণ করে?
+* আয়ন
+- পরমাণু
+- গ্যাস
+- অ্যামাইনো অ্যাসিড
+= মূল Ca²⁺, Mg²⁺, NO₃⁻ ও K⁺-এর মতো আয়ন হিসেবে খনিজ উপাদান শোষণ করে।
+---
+In what form do plant roots take in minerals from the soil?
+* Ions
+- Atoms
+- Gases
+- Amino acids
+= Roots take in minerals as ions, such as Ca²⁺, Mg²⁺, NO₃⁻ and K⁺.
+
+# mcq 3
+পত্ররন্ধ্র খোলা ও বন্ধ হওয়ায় কোন উপাদান ভূমিকা রাখে?
+* পটাশিয়াম
+- বোরন
+- সালফার
+- লোহা
+= পটাশিয়াম পত্ররন্ধ্র খোলা-বন্ধ হওয়া এবং পানি শোষণে সাহায্য করে।
+---
+Which element plays a part in the opening and closing of stomata?
+* Potassium
+- Boron
+- Sulphur
+- Iron
+= Potassium helps stomata open and close and helps the plant take in water.
+
+# mcq 3
+একটি গাছের পাতা বেগুনি হয়ে যাচ্ছে, ফুল ও ফল ঝরে পড়ছে এবং গাছটি খর্বাকার। কোন উপাদানের অভাব হয়েছে?
+* ফসফরাস
+- নাইট্রোজেন
+- ম্যাগনেসিয়াম
+- ক্যালসিয়াম
+= পাতা বেগুনি হওয়া, পাতা-ফুল-ফল ঝরে পড়া ও গাছ খর্ব হওয়া ফসফরাসের অভাবের লক্ষণ।
+---
+The leaves of a plant are turning purple, its flowers and fruits are falling and it is stunted. Which element is short?
+* Phosphorus
+- Nitrogen
+- Magnesium
+- Calcium
+= Purple leaves, falling leaves, flowers and fruits, and stunted growth are signs of a shortage of phosphorus.
+
+# mcq 4
+একটি গাছের পাতার শিরাগুলো সবুজ আছে, কিন্তু শিরার মাঝের অংশ হলদে। কোন উপাদানের অভাব সবচেয়ে সম্ভাব্য?
+* ম্যাগনেসিয়াম
+- পটাশিয়াম
+- ফসফরাস
+- বোরন
+= ম্যাগনেসিয়াম ক্লোরোফিলের অংশ। এর অভাবে শিরার মাঝের অংশ হলদে হয়। পটাশিয়ামের অভাবে হলদে হয় পাতার আগা ও কিনারা।
+---
+The veins of a leaf are still green but the parts between them are yellow. Which element is most likely short?
+* Magnesium
+- Potassium
+- Phosphorus
+- Boron
+= Magnesium is part of chlorophyll. When it is short the parts between veins turn yellow. When potassium is short the tips and edges turn yellow.
+
+# mcq 2
+কোন তিনটি খাদ্য উপাদান দেহে শক্তি জোগায়?
+* শর্করা, আমিষ ও স্নেহ
+- ভিটামিন, পানি ও শর্করা
+- খনিজ লবণ, আমিষ ও পানি
+- স্নেহ, ভিটামিন ও খনিজ লবণ
+= শর্করা, আমিষ ও স্নেহ জারিত হয়ে শক্তি দেয়। ভিটামিন, খনিজ লবণ ও পানি শক্তি দেয় না, তবে দেহের জন্য দরকারি।
+---
+Which three components of food give the body energy?
+* Carbohydrate, protein and fat
+- Vitamins, water and carbohydrate
+- Mineral salts, protein and water
+- Fat, vitamins and mineral salts
+= Carbohydrate, protein and fat are oxidised to give energy. Vitamins, mineral salts and water give none, but the body needs them.
+
+# mcq 3
+কোনটি প্রাণিজ উৎসের শর্করা?
+* ল্যাকটোজ
+- সেলুলোজ
+- সুক্রোজ
+- শ্বেতসার
+= দুধে ল্যাকটোজ থাকে। শ্বেতসার, সুক্রোজ ও সেলুলোজ আসে উদ্ভিদ থেকে।
+---
+Which carbohydrate comes from animals?
+* Lactose
+- Cellulose
+- Sucrose
+- Starch
+= Lactose is found in milk. Starch, sucrose and cellulose come from plants.
+
+# mcq 4
+শুধু ভাত না খেয়ে চাল-ডালের খিচুড়ি খেলে আমিষের মান বাড়ে কেন?
+* একটির ঘাটতি থাকা অ্যামাইনো অ্যাসিড অন্যটি পূরণ করে
+- ডাল চালের শ্বেতসারকে আমিষে বদলে দেয়
+- রান্নায় নতুন অ্যামাইনো অ্যাসিড তৈরি হয়
+- চাল ডালের আমিষকে স্নেহে বদলে দেয়
+= উদ্ভিজ্জ আমিষে সাধারণত কিছু অপরিহার্য অ্যামাইনো অ্যাসিড কম থাকে। চাল ও ডাল একসঙ্গে খেলে একটির ঘাটতি অন্যটি মেটায়।
+---
+Why does eating khichuri of rice and lentils give better protein than eating rice alone?
+* Each supplies amino acids that the other lacks
+- Lentils turn the starch of rice into protein
+- New amino acids are made in cooking
+- Rice turns the protein of lentils into fat
+= Plant proteins usually lack some essential amino acids. When rice and lentils are eaten together, one makes up for what the other lacks.
+
+# mcq 3
+অপরিহার্য অ্যামাইনো অ্যাসিড খাদ্য থেকেই পেতে হয় কেন?
+* দেহ এগুলো তৈরি করতে পারে না
+- এগুলো শুধু উদ্ভিদে থাকে
+- এগুলো সবচেয়ে বেশি শক্তি দেয়
+- এগুলো হজম হয় না
+= ২০ ধরনের অ্যামাইনো অ্যাসিডের মধ্যে ৮টি মানবদেহ তৈরি করতে পারে না, তাই এগুলো খাদ্যে থাকা জরুরি।
+---
+Why must essential amino acids come from food?
+* The body cannot make them
+- They are found only in plants
+- They give the most energy
+- They are not digested
+= Of the 20 kinds of amino acids, the human body cannot make 8, so they must be in food.
+
+# mcq 3
+কোন ভিটামিনগুলো স্নেহে দ্রবণীয়?
+* A, D, E ও K
+- A, B, C ও D
+- B কমপ্লেক্স ও C
+- C, D, E ও K
+= A, D, E ও K স্নেহে দ্রবণীয়, B কমপ্লেক্স ও C পানিতে দ্রবণীয়।
+---
+Which vitamins are soluble in fat?
+* A, D, E and K
+- A, B, C and D
+- B complex and C
+- C, D, E and K
+= A, D, E and K are soluble in fat, while the B complex and C are soluble in water.
+
+# mcq 2
+সন্ধ্যার কম আলোয় শিশুটি ঠিকমতো দেখতে পায় না। তার কোন ভিটামিনের অভাব হতে পারে?
+* ভিটামিন A
+- ভিটামিন C
+- ভিটামিন D
+- ভিটামিন K
+= ভিটামিন A-এর অভাবে রাতকানা হয়। এতে কম আলোয় দেখতে কষ্ট হয়।
+---
+A child cannot see well in the dim light of evening. Which vitamin may be short?
+* Vitamin A
+- Vitamin C
+- Vitamin D
+- Vitamin K
+= A shortage of vitamin A causes night blindness, in which it is hard to see in dim light.
+
+# mcq 3
+কেটে গেলে রক্ত সহজে জমাট বাঁধছে না। কোন ভিটামিনের অভাবে এমন হতে পারে?
+* K
+- E
+- C
+- A
+= ভিটামিন K রক্ত জমাট বাঁধতে সাহায্য করে। সবুজ পাতা ও যকৃতে এটি পাওয়া যায়।
+---
+Blood does not clot easily after a cut. A shortage of which vitamin may cause this?
+* K
+- E
+- C
+- A
+= Vitamin K helps blood to clot. It is found in green leaves and liver.
+
+# mcq 3
+পেয়ারা বা আমলকী রান্না না করে কাঁচা খাওয়া ভালো কেন?
+* তাপে ভিটামিন C নষ্ট হয়
+- তাপে আঁশ বেড়ে যায়
+- কাঁচা ফলে আমিষ বেশি থাকে
+- তাপে লৌহ উড়ে যায়
+= ভিটামিন C তাপে নষ্ট হয়ে যায়, তাই এ ধরনের ফল কাঁচা ও টাটকা খাওয়াই ভালো।
+---
+Why is it better to eat guava or amla raw than cooked?
+* Heat destroys vitamin C
+- Heat increases the fibre
+- Raw fruit has more protein
+- Heat drives off the iron
+= Vitamin C is destroyed by heat, so such fruit is best eaten raw and fresh.
+
+# mcq 2
+হিমোগ্লোবিন তৈরিতে কোন খনিজ লাগে?
+* লৌহ
+- আয়োডিন
+- ক্যালসিয়াম
+- সোডিয়াম
+= লৌহ রক্তের হিমোগ্লোবিনের উপাদান। এর অভাবে রক্তশূন্যতা হয়।
+---
+Which mineral is needed to make haemoglobin?
+* Iron
+- Iodine
+- Calcium
+- Sodium
+= Iron is part of the haemoglobin of blood. Its shortage causes anaemia.
+
+# mcq 3
+আঁশযুক্ত খাবার হজম হয় না, তবু খাওয়া দরকার কেন?
+* মল নরম রেখে কোষ্ঠকাঠিন্য কমায়
+- দেহে সবচেয়ে বেশি শক্তি দেয়
+- হরমোন তৈরি করে
+- রক্তে অক্সিজেন বহন করে
+= আঁশ মল নরম রাখে, কোষ্ঠকাঠিন্য ও অর্শের ঝুঁকি কমায় এবং ওজন ঠিক রাখতে সাহায্য করে।
+---
+Fibre is not digested, so why do we need to eat it?
+* It keeps stool soft and lowers constipation
+- It gives the body the most energy
+- It makes hormones
+- It carries oxygen in the blood
+= Fibre keeps stool soft, lowers the risk of constipation and piles and helps to keep weight right.
+
+# mcq 3
+শিশুর পা ধনুকের মতো বেঁকে যাচ্ছে এবং গাঁট ফুলে গেছে। এ রোগ প্রতিরোধে কী করা উচিত?
+* দুধ, ডিম ও মৃদু রোদ
+- আয়োডিনযুক্ত লবণ
+- ভাত ও আলু বেশি খাওয়া
+- অ্যান্টিবায়োটিক সেবন
+= এগুলো রিকেটসের লক্ষণ। ভিটামিন D ও ক্যালসিয়ামের অভাবে এটি হয়, জীবাণুর কারণে নয়।
+---
+A child's legs are bending like bows and the joints are swollen. What helps to prevent this disease?
+* Milk, eggs and gentle sunlight
+- Iodised salt
+- More rice and potato
+- Taking antibiotics
+= These are signs of rickets. It is caused by a shortage of vitamin D and calcium, not by germs.
+
+# mcq 4
+ক্রেটিনিজম ও গলগণ্ড দুটি রোগই প্রতিরোধ করতে কোনটি সবচেয়ে কার্যকর?
+* আয়োডিনযুক্ত লবণ খাওয়া
+- ভিটামিন A ক্যাপসুল খাওয়া
+- কৃমির ওষুধ খাওয়া
+- বেশি করে ডাল খাওয়া
+= দুটি রোগের কারণই আয়োডিনের অভাব। তাই আয়োডিনযুক্ত লবণ ও সামুদ্রিক মাছ খেলে দুটিই প্রতিরোধ করা যায়।
+---
+Which works best to prevent both cretinism and goitre?
+* Eating iodised salt
+- Taking vitamin A capsules
+- Taking worm medicine
+- Eating more lentils
+= Both are caused by a lack of iodine. So iodised salt and sea fish prevent both.
+
+# mcq 2
+১ গ্রাম স্নেহ থেকে কত কিলোক্যালরি শক্তি পাওয়া যায়?
+* ৯
+- ৪
+- ৭
+- ১৭
+= ১ গ্রাম শর্করা বা আমিষ থেকে ৪ কিলোক্যালরি, আর ১ গ্রাম স্নেহ থেকে ৯ কিলোক্যালরি পাওয়া যায়।
+---
+How many kilocalories does 1 gram of fat give?
+* 9
+- 4
+- 7
+- 17
+= One gram of carbohydrate or protein gives 4 kilocalories, and one gram of fat gives 9.
+
+# mcq 4
+একটি নাশতায় ৫০ গ্রাম শর্করা, ১০ গ্রাম আমিষ ও ১০ গ্রাম স্নেহ আছে। মোট শক্তি কত কিলোক্যালরি?
+* ৩৩০
+- ২৮০
+- ৩৭০
+- ৬৩০
+= (৫০ × ৪) + (১০ × ৪) + (১০ × ৯) = ২০০ + ৪০ + ৯০ = ৩৩০ কিলোক্যালরি।
+---
+A breakfast has 50 g of carbohydrate, 10 g of protein and 10 g of fat. How many kilocalories does it give in all?
+* 330
+- 280
+- 370
+- 630
+= (50 × 4) + (10 × 4) + (10 × 9) = 200 + 40 + 90 = 330 kilocalories.
+
+# mcq 3
+১০০ কিলোক্যালরি প্রায় কত কিলোজুলের সমান?
+* ৪২০
+- ৪২
+- ২৪
+- ১০০০
+= ১ কিলোক্যালরি প্রায় ৪.২ কিলোজুল, তাই ১০০ × ৪.২ = ৪২০ কিলোজুল।
+---
+About how many kilojoules are equal to 100 kilocalories?
+* 420
+- 42
+- 24
+- 1000
+= One kilocalorie is about 4.2 kilojoules, so 100 × 4.2 = 420 kilojoules.
+
+# mcq 3
+বিএমআর বলতে কী বোঝায়?
+* পূর্ণ বিশ্রামে দেহের প্রয়োজনীয় শক্তি
+- উচ্চতার তুলনায় ওজনের মান
+- দৌড়ানোর সময় খরচ হওয়া শক্তি
+- দিনে খাওয়া খাদ্যের মোট ওজন
+= পূর্ণ বিশ্রামেও হৃৎপিণ্ড, ফুসফুস ও মস্তিষ্ক চলে। এ জন্য যে শক্তি লাগে তা-ই বিএমআর। উচ্চতা ও ওজনের সম্পর্ক দেখায় বিএমআই।
+---
+What does BMR mean?
+* The energy the body needs at complete rest
+- The measure of weight against height
+- The energy spent in running
+- The total weight of food eaten in a day
+= Even at complete rest the heart, lungs and brain work. The energy this needs is BMR. BMI is what relates weight to height.
+
+# mcq 4
+একজন প্রাপ্তবয়স্কের ওজন ৭২ কেজি ও উচ্চতা ১.৬ মিটার। তাঁর বিএমআই প্রায় কত?
+* ২৮.১
+- ২২.৫
+- ৪৫.০
+- ১৮.৪
+= বিএমআই = ৭২ ÷ (১.৬ × ১.৬) = ৭২ ÷ ২.৫৬ = ২৮.১। এটি ২৫ থেকে ২৯.৯-এর মধ্যে, অর্থাৎ ওজন স্বাভাবিকের চেয়ে বেশি।
+---
+An adult weighs 72 kg and is 1.6 metres tall. What is their BMI, about?
+* 28.1
+- 22.5
+- 45.0
+- 18.4
+= BMI = 72 ÷ (1.6 × 1.6) = 72 ÷ 2.56 = 28.1. It lies between 25 and 29.9, which is overweight.
+
+# mcq 2
+কাঁচা ফল দ্রুত পাকাতে ক্ষতিকর কোন রাসায়নিক ব্যবহার করা হয়?
+* ক্যালসিয়াম কার্বাইড
+- সোডিয়াম বেনজোয়েট
+- ভিনেগার
+- ক্যালসিয়াম প্রোপিওনেট
+= ক্যালসিয়াম কার্বাইড দিয়ে পাকানো ফল খেলে পেটের পীড়া ও স্নায়ুর ক্ষতি হতে পারে। বাকি তিনটি নির্দিষ্ট মাত্রায় অনুমোদিত সংরক্ষক।
+---
+Which harmful chemical is used to ripen green fruit fast?
+* Calcium carbide
+- Sodium benzoate
+- Vinegar
+- Calcium propionate
+= Fruit ripened with calcium carbide can cause stomach illness and damage to nerves. The other three are preservatives permitted in fixed amounts.
+
+# mcq 3
+খাদ্য সংরক্ষণে অনুমোদিত—
+i. আচারে ভিনেগার
+ii. মাছে ফরমালিন
+iii. পাউরুটিতে ক্যালসিয়াম প্রোপিওনেট
+নিচের কোনটি সঠিক?
+- i ও ii
+* i ও iii
+- ii ও iii
+- i, ii ও iii
+= ভিনেগার ও ক্যালসিয়াম প্রোপিওনেট নির্দিষ্ট মাত্রায় অনুমোদিত। ফরমালিন খাদ্যে দেওয়া ক্ষতিকর ও বেআইনি।
+---
+Permitted in preserving food are—
+i. vinegar in pickles
+ii. formalin on fish
+iii. calcium propionate in bread
+Which is correct?
+- i and ii
+* i and iii
+- ii and iii
+- i, ii and iii
+= Vinegar and calcium propionate are permitted in fixed amounts. Adding formalin to food is harmful and against the law.
+
+# mcq 2
+মানবদেহের সবচেয়ে শক্ত অংশ কোনটি?
+* এনামেল
+- ডেন্টিন
+- সিমেন্ট
+- দন্তমজ্জা
+= দাঁতের মুকুটের ওপরের আবরণ এনামেল, এটিই দেহের সবচেয়ে শক্ত অংশ।
+---
+Which is the hardest part of the human body?
+* Enamel
+- Dentine
+- Cement
+- Pulp
+= Enamel, the cover of the crown of a tooth, is the hardest part of the body.
+
+# mcq 3
+মাংস ছিঁড়তে কোন দাঁত সবচেয়ে বেশি কাজে লাগে?
+* ছেদন
+- কর্তন
+- অগ্রপেষণ
+- পেষণ
+= ছেদন দাঁত খাদ্য ছেঁড়ে, কর্তন দাঁত কাটে এবং অগ্রপেষণ ও পেষণ দাঁত চিবায় ও পেষে।
+---
+Which teeth are most useful for tearing meat?
+* Canines
+- Incisors
+- Premolars
+- Molars
+= Canines tear food, incisors cut it, and premolars and molars chew and grind it.
+
+# mcq 2
+মানবদেহের সবচেয়ে বড় গ্রন্থি কোনটি?
+* যকৃৎ
+- অগ্ন্যাশয়
+- লালাগ্রন্থি
+- থাইরয়েড গ্রন্থি
+= যকৃৎ দেহের সবচেয়ে বড় গ্রন্থি। এটি মধ্যচ্ছদার নিচে, পাকস্থলীর ডান পাশে থাকে।
+---
+Which is the largest gland of the human body?
+* Liver
+- Pancreas
+- Salivary gland
+- Thyroid gland
+= The liver is the largest gland of the body. It lies below the diaphragm, to the right of the stomach.
+
+# mcq 3
+অগ্ন্যাশয়কে মিশ্র গ্রন্থি বলা হয় কেন?
+* এটি উৎসেচক ও হরমোন দুটিই তৈরি করে
+- এটি পিত্তরস ও লালা দুটিই তৈরি করে
+- এটি যকৃৎ ও পাকস্থলীর সঙ্গে যুক্ত
+- এটি দুই জায়গায় থাকে
+= অগ্ন্যাশয় রসে ট্রিপসিন, লাইপেজ ও অ্যামাইলেজ থাকে, আবার এটি ইনসুলিন ও গ্লুকাগন হরমোনও তৈরি করে।
+---
+Why is the pancreas called a mixed gland?
+* It makes both enzymes and hormones
+- It makes both bile and saliva
+- It is joined to the liver and the stomach
+- It lies in two places
+= Pancreatic juice has trypsin, lipase and amylase, and the pancreas also makes the hormones insulin and glucagon.
+
+# mcq 3
+মুড়ি অনেকক্ষণ চিবালে মিষ্টি লাগে কেন?
+* টায়ালিন শ্বেতসারকে মলটোজে ভাঙে
+- পেপসিন আমিষকে পেপটোনে ভাঙে
+- লাইপেজ স্নেহকে ভেঙে ফেলে
+- লালায় গ্লুকোজ থাকে
+= লালার টায়ালিন মুড়ির শ্বেতসার ভেঙে মলটোজ নামের শর্করা তৈরি করে, যা মিষ্টি।
+---
+Why does puffed rice taste sweet when it is chewed for long?
+* Ptyalin breaks starch into maltose
+- Pepsin breaks protein into peptones
+- Lipase breaks fat down
+- Saliva has glucose in it
+= Ptyalin in saliva breaks the starch of puffed rice into a sugar called maltose, which is sweet.
+
+# mcq 2
+অন্ননালির ঢেউয়ের মতো সংকোচন-প্রসারণে খাদ্য নিচে নামে। এর নাম কী?
+* পেরিস্ট্যালসিস
+- শোষণ
+- আত্তীকরণ
+- প্রস্বেদন
+= অন্ননালির পেশির ঢেউয়ের মতো নড়াচড়াকে পেরিস্ট্যালসিস বলে। এতে খাদ্য পাকস্থলীতে পৌঁছায়।
+---
+Food moves down by wave-like contractions of the oesophagus. What is this called?
+* Peristalsis
+- Absorption
+- Assimilation
+- Transpiration
+= The wave-like movement of the muscles of the oesophagus is peristalsis. It takes food to the stomach.
+
+# mcq 4
+কারও পাকস্থলীতে হাইড্রোক্লোরিক অ্যাসিড তৈরি না হলে কোন সমস্যাটি সরাসরি দেখা দেবে?
+* পেপসিনোজেন সক্রিয় হবে না
+- টায়ালিন তৈরি হবে না
+- পিত্তরস তৈরি বন্ধ হবে
+- ভিলাই খাদ্য শোষণ করবে না
+= হাইড্রোক্লোরিক অ্যাসিড নিষ্ক্রিয় পেপসিনোজেনকে সক্রিয় পেপসিনে বদলায় এবং জীবাণু মারে। এটি না থাকলে পাকস্থলীতে আমিষ পরিপাক ব্যাহত হয়।
+---
+If the stomach made no hydrochloric acid, which problem would follow directly?
+* Pepsinogen would not become active
+- Ptyalin would not be made
+- The making of bile would stop
+- Villi would not absorb food
+= Hydrochloric acid turns inactive pepsinogen into active pepsin and kills germs. Without it, the digestion of protein in the stomach suffers.
+
+# mcq 3
+পিত্তরসে কোনো উৎসেচক নেই। তবু স্নেহ পরিপাকে এটি দরকার কেন?
+* স্নেহকে ছোট ছোট দানায় ভাঙে
+- স্নেহকে গ্লুকোজে বদলায়
+- স্নেহকে সরাসরি রক্তে পাঠায়
+- লাইপেজকে নষ্ট করে
+= পিত্তরস স্নেহকে ক্ষুদ্র দানায় পরিণত করে এবং খাদ্যের অম্লভাব দূর করে। এতে লাইপেজ সহজে কাজ করতে পারে।
+---
+Bile has no enzyme. Why is it still needed to digest fat?
+* It breaks fat into small drops
+- It turns fat into glucose
+- It sends fat straight into the blood
+- It destroys lipase
+= Bile breaks fat into tiny drops and removes the acidity of food. This lets lipase work easily.
+
+# mcq 3
+কোন জোড়াটি সঠিক?
+* লাইপেজ — স্নেহ
+- ট্রিপসিন — শ্বেতসার
+- অ্যামাইলেজ — আমিষ
+- পেপসিন — স্নেহ
+= লাইপেজ স্নেহকে ফ্যাটি অ্যাসিড ও গ্লিসারলে ভাঙে। ট্রিপসিন ও পেপসিন কাজ করে আমিষে, অ্যামাইলেজ শ্বেতসারে।
+---
+Which pair is right?
+* Lipase — fat
+- Trypsin — starch
+- Amylase — protein
+- Pepsin — fat
+= Lipase breaks fat into fatty acids and glycerol. Trypsin and pepsin act on protein, and amylase on starch.
+
+# mcq 3
+পরিপাক হওয়া খাদ্য প্রধানত কোথায় শোষিত হয়?
+* ক্ষুদ্রান্ত্রের ভিলাইয়ে
+- পাকস্থলীর প্রাচীরে
+- অন্ননালিতে
+- মলাশয়ে
+= ক্ষুদ্রান্ত্রের ভিতরে আঙুলের মতো অসংখ্য ভিলাই থাকে। এতে শোষণের তল অনেক বেড়ে যায়।
+---
+Where is digested food mainly absorbed?
+* In the villi of the small intestine
+- In the wall of the stomach
+- In the oesophagus
+- In the rectum
+= Inside the small intestine there are countless finger-like villi. They make the absorbing surface much larger.
+
+# mcq 4
+কোনো কারণে ভিলাইগুলো নষ্ট হয়ে গেলে রোগী প্রচুর খেয়েও দুর্বল হয়ে পড়ে। এর মূল কারণ কোনটি?
+* শোষণের তল কমে যায়
+- দাঁত খাদ্য চিবাতে পারে না
+- পাকস্থলীতে কাইম তৈরি হয় না
+- যকৃৎ গ্লাইকোজেন তৈরি করে না
+= খাদ্য পরিপাক হলেও ভিলাই না থাকলে তা রক্তে ঢুকতে পারে না। তাই কোষ পুষ্টি পায় না।
+---
+If the villi are damaged, a patient grows weak even after eating a lot. What is the main reason?
+* The absorbing surface becomes smaller
+- The teeth cannot chew food
+- No chyme forms in the stomach
+- The liver makes no glycogen
+= Even when food is digested, it cannot enter the blood without villi. So the cells get no nutrition.
+
+# mcq 3
+নাভির কাছ থেকে শুরু হয়ে তলপেটের ডান দিকে তীব্র ব্যথা ও বমি হচ্ছে। কোন রোগের সম্ভাবনা বেশি?
+* অ্যাপেন্ডিসাইটিস
+- কোষ্ঠকাঠিন্য
+- আমাশয়
+- গলগণ্ড
+= অ্যাপেনডিক্সে সংক্রমণ হলে এমন ব্যথা হয়। দেরি না করে হাসপাতালে যেতে হবে, অস্ত্রোপচার লাগতে পারে।
+---
+Sharp pain starts near the navel and moves to the lower right of the belly, with vomiting. Which disease is most likely?
+* Appendicitis
+- Constipation
+- Dysentery
+- Goitre
+= Infection of the appendix gives such pain. The patient must go to hospital at once, and surgery may be needed.
+
+# mcq 3
+ডায়রিয়ায় রোগীকে খাবার স্যালাইন দেওয়া হয় কেন?
+* দেহের পানি ও লবণের ঘাটতি পূরণ করতে
+- অন্ত্রের জীবাণু মেরে ফেলতে
+- কৃমি বের করে দিতে
+- মল শক্ত করার ওষুধ হিসেবে
+= ডায়রিয়ায় দেহ থেকে পানি ও লবণ বেরিয়ে যায়, যা প্রাণঘাতী হতে পারে। স্যালাইন জীবাণু মারে না, এই ঘাটতি পূরণ করে।
+---
+Why is a patient with diarrhoea given oral saline?
+* To make up the water and salts the body loses
+- To kill the germs in the intestine
+- To drive out worms
+- As a medicine to harden the stool
+= In diarrhoea the body loses water and salts, which can be fatal. Saline does not kill germs, it makes up this loss.
+
+# cq 3
+নবম শ্রেণির তানিয়া অল্প কাজেই হাঁপিয়ে ওঠে, মাথা ঘোরে এবং তার চোখ ও নখ ফ্যাকাশে। সে খাবারের সঙ্গে সঙ্গে চা খায় এবং শাক খেতে চায় না। চিকিৎসক তাকে কচুশাক, কাঁচকলা ও কলিজা খেতে এবং শাকের সঙ্গে লেবু নিতে বললেন।
+? সুষম খাদ্য কাকে বলে?
+> যে খাদ্যে দেহের প্রয়োজন অনুযায়ী ছয়টি উপাদানই সঠিক পরিমাণে থাকে, তাকে সুষম খাদ্য বলে।
+? ভিটামিন শক্তি দেয় না, তবু দেহের জন্য দরকারি কেন?
+> ভিটামিন দেহের বিপাক, দৃষ্টিশক্তি, রক্ত জমাট বাঁধা ও রোগ প্রতিরোধের মতো কাজে সাহায্য করে। খুব অল্প লাগে, কিন্তু অভাব হলে রাতকানা, স্কার্ভি বা রিকেটসের মতো রোগ হয়। তাই শক্তি না দিলেও ভিটামিন দরকারি।
+? তানিয়ার রোগটি কী এবং কেন হয়েছে? ব্যাখ্যা কর।
+> তানিয়ার রক্তশূন্যতা হয়েছে। দুর্বলতা, মাথা ঘোরা, অল্প কাজে হাঁপিয়ে ওঠা এবং চোখ ও নখ ফ্যাকাশে হওয়া এর লক্ষণ। লৌহ, ফলিক অ্যাসিড বা ভিটামিন B₁₂-এর অভাবে রক্তে হিমোগ্লোবিন কমে গেলে এ রোগ হয়। তানিয়া শাক খায় না, তাই তার খাদ্যে লৌহ কম। খাওয়ার সঙ্গে সঙ্গে চা খাওয়ায় যেটুকু লৌহ থাকে তার শোষণও কমে যায়।
+? চিকিৎসকের পরামর্শ তানিয়ার জন্য কতটা উপযোগী? বিশ্লেষণ কর।
+> পরামর্শটি তানিয়ার জন্য উপযোগী, কারণ এতে রোগের মূল কারণ দূর হয়। কচুশাক, কাঁচকলা ও কলিজা লৌহের ভালো উৎস। লৌহ হিমোগ্লোবিন তৈরি করে, আর হিমোগ্লোবিন কোষে অক্সিজেন পৌঁছায়। হিমোগ্লোবিন বাড়লে কোষে বেশি শক্তি তৈরি হবে এবং দুর্বলতা ও হাঁপিয়ে ওঠা কমবে। লেবুতে ভিটামিন C আছে, যা শাকের লৌহ শোষণে সাহায্য করে। তবে শুধু খাদ্যতালিকা বদলালেই হবে না, খাওয়ার পরপর চা খাওয়ার অভ্যাসও ছাড়তে হবে, নইলে লৌহ শোষণ কম হবে। কৃমির কারণেও রক্তশূন্যতা হতে পারে, তাই চিকিৎসকের পরামর্শে পরীক্ষা ও প্রয়োজনে কৃমির ওষুধ নেওয়া উচিত। এসব একসঙ্গে মেনে চললে তানিয়া সুস্থ হয়ে উঠবে।
+---
+Tania of Class 9 is breathless after little work and feels dizzy, and the eyes and nails are pale. Tania drinks tea right after meals and does not like leafy vegetables. The doctor advised arum leaves, green bananas and liver, with lemon on the leaves.
+? What is a balanced diet?
+> Food that has all six components in the amounts the body needs is called a balanced diet.
+? Vitamins give no energy. Why does the body still need them?
+> Vitamins help in work such as metabolism, sight, clotting of blood and resisting disease. Very little is needed, but a shortage causes diseases such as night blindness, scurvy or rickets. So vitamins are needed even though they give no energy.
+? What is Tania's disease and why has it happened? Explain.
+> Tania has anaemia. Weakness, dizziness, breathlessness after little work and pale eyes and nails are its signs. It happens when a shortage of iron, folic acid or vitamin B₁₂ lowers the haemoglobin of blood. Tania does not eat leafy vegetables, so there is little iron in the diet. Drinking tea right after meals also lowers the absorption of the little iron there is.
+? How suitable is the doctor's advice for Tania? Analyse.
+> The advice suits Tania, because it removes the root of the disease. Arum leaves, green bananas and liver are good sources of iron. Iron makes haemoglobin, and haemoglobin takes oxygen to cells. With more haemoglobin the cells will make more energy, and the weakness and breathlessness will lessen. Lemon has vitamin C, which helps the body absorb the iron of leaves. But changing the diet alone is not enough. The habit of drinking tea right after meals must also go, or less iron will be absorbed. Worms can also cause anaemia, so Tania should be tested and take worm medicine if a doctor advises it. Following all this together, Tania will recover.
+
+# cq 4
+রাতুল দুপুরে ভাত, মাছ ও ডাল খেল। তার খাবারে ছিল ১২০ গ্রাম শর্করা, ৩০ গ্রাম আমিষ ও ১৫ গ্রাম স্নেহ। খাবারটি পৌষ্টিকনালির মুখগহ্বর, পাকস্থলী ও ক্ষুদ্রান্ত্র পার হয়ে রক্তে মিশল।
+? পরিপাক কাকে বলে?
+> যে প্রক্রিয়ায় জটিল ও অদ্রবণীয় খাদ্য উৎসেচকের সাহায্যে ভেঙে সরল, দ্রবণীয় ও শোষণযোগ্য খাদ্যে পরিণত হয়, তাকে পরিপাক বলে।
+? যকৃৎকে জীবন রসায়ন গবেষণাগার বলা হয় কেন?
+> যকৃতে পিত্তরস তৈরি, গ্লাইকোজেন জমা, বাড়তি অ্যামাইনো অ্যাসিড থেকে ইউরিয়া তৈরি, রক্তরসের আমিষ তৈরি ও বিষাক্ত পদার্থ নিষ্ক্রিয় করার মতো অনেক রাসায়নিক কাজ হয়। এত ধরনের বিক্রিয়া ঘটে বলেই একে জীবন রসায়ন গবেষণাগার বলা হয়।
+? রাতুলের দুপুরের খাবার থেকে কত কিলোক্যালরি শক্তি পাওয়া যাবে? নির্ণয় কর।
+> ১ গ্রাম শর্করা থেকে ৪, আমিষ থেকে ৪ এবং স্নেহ থেকে ৯ কিলোক্যালরি শক্তি পাওয়া যায়। শর্করা থেকে ১২০ × ৪ = ৪৮০ কিলোক্যালরি। আমিষ থেকে ৩০ × ৪ = ১২০ কিলোক্যালরি। স্নেহ থেকে ১৫ × ৯ = ১৩৫ কিলোক্যালরি। মোট ৪৮০ + ১২০ + ১৩৫ = ৭৩৫ কিলোক্যালরি।
+? ভাত ও মাছের প্রধান উপাদান দুটির পরিপাক কি একই স্থানে শুরু ও শেষ হয়? বিশ্লেষণ কর।
+> না, দুটির পরিপাক আলাদা স্থানে শুরু হয়, তবে শেষ হয় একই স্থানে। ভাতের প্রধান উপাদান শর্করা, এর পরিপাক শুরু হয় মুখগহ্বরে। লালার টায়ালিন শ্বেতসার ভেঙে মলটোজ করে। পাকস্থলীর অম্লীয় পরিবেশে শর্করার তেমন পরিপাক হয় না। ক্ষুদ্রান্ত্রে অ্যামাইলেজ বাকি শ্বেতসারকে মলটোজে এবং মলটেজ মলটোজকে গ্লুকোজে পরিণত করে। মাছের প্রধান উপাদান আমিষ, মুখে এর কোনো পরিবর্তন হয় না। এর পরিপাক শুরু হয় পাকস্থলীতে, যেখানে হাইড্রোক্লোরিক অ্যাসিডে সক্রিয় হওয়া পেপসিন আমিষকে পেপটোনে ভাঙে। ক্ষুদ্রান্ত্রে ট্রিপসিন পেপটোনকে অ্যামাইনো অ্যাসিড ও সরল পেপটাইডে ভাঙে। সুতরাং শর্করার পরিপাক শুরু হয় মুখে, আমিষের পাকস্থলীতে, আর দুটিই শেষ হয় ক্ষুদ্রান্ত্রে।
+---
+Ratul had rice, fish and lentils for lunch. The meal had 120 g of carbohydrate, 30 g of protein and 15 g of fat. It passed through the mouth cavity, stomach and small intestine and mixed with the blood.
+? What is digestion?
+> The process in which complex, insoluble food is broken down by enzymes into simple, soluble food that can be absorbed is called digestion.
+? Why is the liver called the laboratory of life?
+> The liver does much chemical work, such as making bile, storing glycogen, making urea from extra amino acids, making the proteins of plasma and making poisons harmless. It is called the laboratory of life because so many kinds of reaction happen in it.
+? How many kilocalories will Ratul get from this lunch? Work it out.
+> One gram of carbohydrate gives 4 kilocalories, protein 4 and fat 9. From carbohydrate 120 × 4 = 480 kilocalories. From protein 30 × 4 = 120 kilocalories. From fat 15 × 9 = 135 kilocalories. In all 480 + 120 + 135 = 735 kilocalories.
+? Do the main components of rice and fish begin and finish digestion in the same places? Analyse.
+> No. They begin in different places but finish in the same one. The main component of rice is carbohydrate, whose digestion begins in the mouth cavity. Ptyalin in saliva breaks starch into maltose. In the acid of the stomach carbohydrate is hardly digested. In the small intestine amylase turns the rest of the starch into maltose, and maltase turns maltose into glucose. The main component of fish is protein, which does not change in the mouth. Its digestion begins in the stomach, where pepsin, made active by hydrochloric acid, breaks protein into peptones. In the small intestine trypsin breaks peptones into amino acids and simple peptides. So the digestion of carbohydrate begins in the mouth and that of protein in the stomach, and both finish in the small intestine.
+
+# cq 3
+কৃষক সালাম মিয়ার তিনটি জমিতে সমস্যা দেখা দিয়েছে। ক জমিতে পাতা হলদে হয়ে গাছের বৃদ্ধি কমে গেছে। খ জমিতে পাতা বেগুনি হচ্ছে ও ফুল ঝরে পড়ছে। গ জমিতে পাতার আগা ও কিনারা হলদে হয়ে মরে যাচ্ছে।
+? মাইক্রো উপাদান কাকে বলে?
+> যেসব অত্যাবশ্যকীয় পুষ্টি উপাদান উদ্ভিদের খুব সামান্য পরিমাণে লাগে, সেগুলোকে মাইক্রো উপাদান বলে।
+? বোরনের অভাবে গাছে ফলন কমে যায় কেন?
+> বোরন কোষ বিভাজন ও চিনি পরিবহনে সাহায্য করে। এর অভাবে গাছের বর্ধনশীল অগ্রভাগ মরে যায় এবং ফুলের কুঁড়ি ঠিকমতো জন্মায় না। কুঁড়ি না হলে ফলও হয় না, তাই ফলন কমে।
+? ক জমির গাছের সমস্যাটি ব্যাখ্যা কর।
+> ক জমিতে নাইট্রোজেনের অভাব হয়েছে। নাইট্রোজেন ক্লোরোফিল, আমিষ ও নিউক্লিক অ্যাসিডের উপাদান। এর অভাবে ক্লোরোফিল কম তৈরি হয় এবং সবুজ রং কমে পাতা হলদে হয়, একে ক্লোরোসিস বলে। ক্লোরোফিল কম হলে সালোকসংশ্লেষণও কমে, আবার আমিষ কম হলে নতুন কোষ কম তৈরি হয়। তাই গাছের বৃদ্ধি কমে গেছে।
+? তিনটি জমিতে একই সার দিলে কি সমস্যার সমাধান হবে? যুক্তিসহ মতামত দাও।
+> শুধু একটি উপাদানের একই সার দিলে তিন জমির সমস্যার সমাধান হবে না। কারণ তিন জমিতে তিনটি আলাদা উপাদানের অভাব। ক জমিতে পাতা হলদে ও বৃদ্ধি কম, এটি নাইট্রোজেনের অভাব, তাই ইউরিয়ার মতো নাইট্রোজেন সার দরকার। খ জমিতে পাতা বেগুনি ও ফুল ঝরা ফসফরাসের অভাবের লক্ষণ, এখানে টিএসপির মতো ফসফেট সার লাগবে। গ জমিতে পাতার আগা ও কিনারা মরে যাওয়া পটাশিয়ামের অভাব দেখায়, এখানে পটাশ সার দিতে হবে। সব জমিতে শুধু ইউরিয়া দিলে খ ও গ জমির ঘাটতি থেকেই যাবে, আর অতিরিক্ত সারে খরচ বাড়বে ও মাটির ক্ষতি হতে পারে। তবে লক্ষণ দেখে অনুমান ভুলও হতে পারে, তাই আগে মাটি পরীক্ষা করে নেওয়া ভালো। আমার মতে, পরীক্ষার ফল দেখে প্রতিটি জমিতে আলাদা মাত্রায় সার দেওয়াই সঠিক সমাধান।
+---
+Three fields of the farmer Salam Mia have problems. In field A leaves have turned yellow and growth has slowed. In field B leaves are turning purple and flowers are falling. In field C the tips and edges of leaves are turning yellow and dying.
+? What are micronutrients?
+> The essential nutrients that plants need in very small amounts are called micronutrients.
+? Why does a shortage of boron lower the yield of a plant?
+> Boron helps cell division and the transport of sugar. When it is short the growing tips die and flower buds do not form properly. Without buds there is no fruit, so the yield falls.
+? Explain the problem of the plants in field A.
+> Field A is short of nitrogen. Nitrogen is part of chlorophyll, protein and nucleic acids. Without enough of it less chlorophyll is made, the green colour fades and leaves turn yellow, which is called chlorosis. With less chlorophyll there is less photosynthesis, and with less protein fewer new cells form. So growth has slowed.
+? Will using the same fertiliser on all three fields solve the problem? Give your opinion with reasons.
+> The same fertiliser, supplying only one element, will not solve the problems of all three fields, because each lacks a different element. Yellow leaves and slow growth in field A show a lack of nitrogen, so it needs a nitrogen fertiliser such as urea. Purple leaves and falling flowers in field B are signs of a lack of phosphorus, so it needs a phosphate fertiliser such as TSP. Dying tips and edges in field C show a lack of potassium, so it needs potash. If only urea is used everywhere, the shortages of B and C will remain, while too much fertiliser raises the cost and may harm the soil. But judging from signs alone can be wrong, so it is better to test the soil first. In my opinion the right answer is to give each field its own fertiliser in its own amount after the test.
+
+# cq 4
+তিন প্রাপ্তবয়স্ক বন্ধুর তথ্য:
+কামাল: ওজন ৫০ কেজি, উচ্চতা ১.৭ মিটার
+শফিক: ওজন ৬৪ কেজি, উচ্চতা ১.৬ মিটার
+জহির: ওজন ৮১ কেজি, উচ্চতা ১.৫ মিটার
+জহির প্রায়ই ফাস্টফুড খান এবং সারা দিন বসে কাজ করেন।
+? ১ ক্যালরি কাকে বলে?
+> ১ গ্রাম পানির তাপমাত্রা ১ °C বাড়াতে যে তাপ লাগে, তাকে ১ ক্যালরি বলে।
+? বিশ্রামের সময়ও দেহে শক্তি লাগে কেন?
+> বিশ্রামের সময়ও হৃৎপিণ্ড, ফুসফুস ও মস্তিষ্ক কাজ করে এবং দেহের তাপমাত্রা ঠিক রাখতে হয়। এসব কাজের জন্য শক্তি দরকার। এই শক্তির হিসাবকেই বিএমআর বলে।
+? শফিকের বিএমআই নির্ণয় করে তাঁর ওজন সম্পর্কে মন্তব্য কর।
+> বিএমআই = ওজন (কেজি) ÷ উচ্চতা (মিটার)²। শফিকের বিএমআই = ৬৪ ÷ (১.৬ × ১.৬) = ৬৪ ÷ ২.৫৬ = ২৫। বিএমআই ২৫ থেকে ২৯.৯ হলে ওজন স্বাভাবিকের চেয়ে বেশি ধরা হয়। শফিকের মান এই সীমার একেবারে শুরুতে। তাই নিয়মিত ব্যায়াম করে ওজন সামান্য কমালেই তিনি স্বাভাবিক সীমায় চলে আসবেন।
+? কামাল ও জহিরের খাদ্যাভ্যাসে কি একই পরিবর্তন দরকার? বিএমআইয়ের আলোকে বিশ্লেষণ কর।
+> দুজনের জন্য একই পরিবর্তন ঠিক হবে না। কামালের বিএমআই = ৫০ ÷ (১.৭ × ১.৭) = ৫০ ÷ ২.৮৯ = প্রায় ১৭.৩। এটি ১৮.৫-এর কম, অর্থাৎ তাঁর ওজন কম। জহিরের বিএমআই = ৮১ ÷ (১.৫ × ১.৫) = ৮১ ÷ ২.২৫ = ৩৬। এটি ৩৫ থেকে ৩৯.৯-এর মধ্যে, অর্থাৎ দ্বিতীয় স্তরের স্থূলতা। কামালকে পরিমিত পরিমাণে বেশি শক্তির সুষম খাদ্য, যেমন ভাত, ডাল, মাছ, ডিম ও দুধ খেয়ে ওজন বাড়াতে হবে। জহিরকে ফাস্টফুড ছাড়তে হবে, কারণ এতে চর্বি, চিনি ও লবণ বেশি। তাঁকে শাকসবজি ও আঁশযুক্ত খাবার বাড়াতে হবে, নিয়মিত হাঁটতে হবে এবং চিকিৎসকের পরামর্শ নিতে হবে। তবে দুজনেরই নির্দিষ্ট সময়ে সুষম খাদ্য ও পর্যাপ্ত ঘুম দরকার। সুতরাং একজনের দরকার শক্তি গ্রহণ বাড়ানো, অন্যজনের কমানো।
+---
+Facts about three adult friends:
+Kamal: weight 50 kg, height 1.7 metres
+Shafiq: weight 64 kg, height 1.6 metres
+Zahir: weight 81 kg, height 1.5 metres
+Zahir often eats fast food and sits at work all day.
+? What is 1 calorie?
+> The heat needed to raise the temperature of 1 gram of water by 1 °C is called 1 calorie.
+? Why does the body need energy even at rest?
+> Even at rest the heart, lungs and brain work and the body must stay warm. This work needs energy. The measure of this energy is called BMR.
+? Work out Shafiq's BMI and comment on the weight.
+> BMI = weight (kg) ÷ height (metres)². Shafiq's BMI = 64 ÷ (1.6 × 1.6) = 64 ÷ 2.56 = 25. A BMI of 25 to 29.9 is taken as overweight. Shafiq is at the very start of this range. So with regular exercise and a small loss of weight Shafiq will come into the normal range.
+? Do Kamal and Zahir need the same change in their eating habits? Analyse in the light of BMI.
+> The same change will not suit both. Kamal's BMI = 50 ÷ (1.7 × 1.7) = 50 ÷ 2.89 = about 17.3. This is below 18.5, so Kamal is underweight. Zahir's BMI = 81 ÷ (1.5 × 1.5) = 81 ÷ 2.25 = 36. This is between 35 and 39.9, which is the second level of obesity. Kamal should gain weight with a balanced diet of more energy, such as rice, lentils, fish, eggs and milk, in proper amounts. Zahir must give up fast food, because it has much fat, sugar and salt. Zahir should eat more vegetables and fibre, walk regularly and ask a doctor. But both need a balanced diet at regular times and enough sleep. So one needs to take in more energy and the other less.
+
+# cq 3
+এক গ্রামে বন্যার পর অনেকের দিনে চার-পাঁচবার পাতলা পায়খানা হতে লাগল। স্বাস্থ্যকর্মী ছয় মাসের একটি শিশুর মাকে স্যালাইন খাওয়াতে ও বুকের দুধ চালিয়ে যেতে বললেন। আরেকজনের মলে রক্ত ও শ্লেষ্মা দেখে তাঁকে হাসপাতালে পাঠালেন।
+? ভিলাই কী?
+> ক্ষুদ্রান্ত্রের ভিতরের প্রাচীরে আঙুলের মতো যে অসংখ্য প্রবর্ধক খাদ্য শোষণ করে, সেগুলোকে ভিলাই বলে।
+? বৃহদন্ত্রে পরিপাক হয় না, তবু এর কাজ গুরুত্বপূর্ণ কেন?
+> বৃহদন্ত্রে খাদ্যের অবশিষ্ট অংশ থেকে পানি ও কিছু লবণ শোষিত হয়। এতে দেহের পানি রক্ষা পায় এবং মল তৈরি হয়। এ কাজ ব্যাহত হলে দেহ থেকে বেশি পানি বেরিয়ে যায়।
+? স্বাস্থ্যকর্মী শিশুটির মাকে এমন পরামর্শ দিলেন কেন? ব্যাখ্যা কর।
+> শিশুটির ডায়রিয়া হয়েছে। এতে দেহ থেকে দ্রুত পানি ও লবণ বেরিয়ে যায়, আর ছোট শিশুর দেহে পানির ঘাটতি তাড়াতাড়ি মারাত্মক হয়। স্যালাইন সেই পানি ও লবণ ফিরিয়ে দেয়। বুকের দুধ শিশুকে পানি, পুষ্টি ও রোগ প্রতিরোধের শক্তি দেয়। এটি বন্ধ করলে শিশু আরও দুর্বল হয়ে পড়ত। তাই দুটিই চালিয়ে যেতে বলা হয়েছে।
+? গ্রামটিতে এ ধরনের রোগ ছড়ানো ঠেকাতে কী কী পদক্ষেপ নেওয়া যায়? বিশ্লেষণ কর।
+> বন্যার পর খাওয়ার পানি মলমূত্র ও জীবাণুতে দূষিত হয়, এ থেকেই ডায়রিয়া ও আমাশয় ছড়ায়। তাই প্রথম কাজ নিরাপদ পানি নিশ্চিত করা, অর্থাৎ পানি ফুটিয়ে বা পানি বিশুদ্ধকরণ বড়ি দিয়ে খাওয়া এবং ডুবে যাওয়া নলকূপ পরিষ্কার না করে ব্যবহার না করা। দ্বিতীয়ত, স্বাস্থ্যসম্মত পায়খানা ব্যবহার করতে হবে, যাতে মলের জীবাণু পানিতে না মেশে। তৃতীয়ত, খাওয়ার আগে ও পায়খানার পরে সাবান দিয়ে হাত ধুতে হবে। চতুর্থত, বাসি ও খোলা খাবার না খেয়ে খাবার ঢেকে রাখতে হবে। এসবের পাশাপাশি ঘরে ঘরে স্যালাইন রাখা এবং মলে রক্ত, বারবার বমি বা চোখ বসে গেলে দ্রুত হাসপাতালে নেওয়ার কথা সবাইকে জানাতে হবে। প্রথম চারটি পদক্ষেপ রোগ ছড়ানো ঠেকায়, আর শেষটি মৃত্যু কমায়। সবাই মিলে এগুলো মানলে তবেই গ্রামটি নিরাপদ হবে।
+---
+After a flood many people of a village had loose stool four or five times a day. A health worker told the mother of a six-month-old baby to give saline and go on breastfeeding. Another person, whose stool had blood and mucus, was sent to hospital.
+? What are villi?
+> The countless finger-like projections on the inner wall of the small intestine that absorb food are called villi.
+? No digestion takes place in the large intestine. Why is its work still important?
+> The large intestine absorbs water and some salts from what is left of the food. This saves the water of the body and forms stool. If this work is disturbed, the body loses much more water.
+? Why did the health worker give the baby's mother this advice? Explain.
+> The baby has diarrhoea. In it the body quickly loses water and salts, and in a small baby the loss of water soon becomes deadly. Saline gives back that water and salt. Breast milk gives the baby water, nutrition and protection from disease. Without it the baby would grow weaker. So the mother was told to go on with both.
+? What steps can be taken to stop such diseases from spreading in the village? Analyse.
+> After a flood drinking water is polluted with waste and germs, and from this diarrhoea and dysentery spread. So the first task is to make sure of safe water: drinking it boiled or treated with purifying tablets, and not using a flooded tube well before it is cleaned. Second, sanitary toilets must be used, so that germs from stool do not mix with water. Third, hands must be washed with soap before eating and after using the toilet. Fourth, stale and open food should be avoided and food kept covered. Along with these, every home should keep saline, and everyone should know to go to hospital quickly if there is blood in the stool, repeated vomiting or sunken eyes. The first four steps stop the disease from spreading and the last reduces deaths. The village will be safe only if everyone follows them together.

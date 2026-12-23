@@ -30,6 +30,10 @@ Pools use only Groq when it has a key, because Gemini Flash costs about ten time
 
 The server needs both `queue:work` and `schedule:work` running.
 
+## Questions written by Claude
+
+SSC Biology chapters 1 to 7 start with questions Claude wrote from the chapter texts, about 37 multiple-choice and 5 creative ones each. They are text files in `server/database/seeders/data/questions/<subject>/<chapter>.txt`; the format is described in `server/database/seeders/writtenquestions.go`. Merging the pull request is the review: `db:seed`, which every deploy runs, publishes the ones the database never had, so an edit made in the admin panel stays. To change one after it is live, edit it in the admin panel: rewording a question in the file adds a second one.
+
 ## Next
 
 - [ ] Write from the pages of the official book for chapters without a saved text, once each chapter's first and last page are set.
