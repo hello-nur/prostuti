@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/look"
 	"app/models"
 	"app/settings"
@@ -31,6 +32,10 @@ type crumb struct {
 type page struct {
 	Crumbs   []crumb
 	SignedIn bool
+	// Bangla shows the signed-in student's menu in Bangla, as on their other pages.
+	Bangla bool
+	// Place is the student menu place these pages belong to, lit in the menu: study or exams.
+	Place string
 	// Theme is auto, light or dark, as on the student pages.
 	Theme string
 }
@@ -67,7 +72,7 @@ func Index(r *web.Request) *web.Response {
 	return web.View("learn.index", struct {
 		page
 		Levels []models.Level
-	}{page{SignedIn: signedIn(r), Theme: look.Theme(r)}, levels})
+	}{page{SignedIn: signedIn(r), Theme: look.Theme(r), Bangla: lang.Of(r) == lang.Bangla, Place: "study"}, levels})
 }
 
 type trackPage struct {
@@ -127,7 +132,7 @@ func Level(r *web.Request) *web.Response {
 	return web.View("learn.level", struct {
 		page
 		Level models.Level
-	}{page{SignedIn: signedIn(r), Theme: look.Theme(r), Crumbs: []crumb{{"Learn", "/learn"}}}, level})
+	}{page{SignedIn: signedIn(r), Theme: look.Theme(r), Bangla: lang.Of(r) == lang.Bangla, Place: "study", Crumbs: []crumb{{"Learn", "/learn"}}}, level})
 }
 
 func Track(r *web.Request) *web.Response {
@@ -161,7 +166,7 @@ func Track(r *web.Request) *web.Response {
 	})
 
 	return web.View("learn.track", trackPage{
-		page:  page{SignedIn: signedIn(r), Theme: look.Theme(r), Crumbs: []crumb{{"Learn", "/learn"}, {level.NameEn, "/learn/" + level.Slug}}},
+		page:  page{SignedIn: signedIn(r), Theme: look.Theme(r), Bangla: lang.Of(r) == lang.Bangla, Place: "study", Crumbs: []crumb{{"Learn", "/learn"}, {level.NameEn, "/learn/" + level.Slug}}},
 		Level: level, Track: track, Subjects: subjects, Routine: cfg.Public.Routines.On, Sponsors: sponsors,
 	})
 }
@@ -218,7 +223,7 @@ func Subject(r *web.Request) *web.Response {
 		Subject  models.Subject
 		Chapters []chapterRow
 	}{
-		page:  page{SignedIn: signedIn(r), Theme: look.Theme(r), Crumbs: []crumb{{"Learn", "/learn"}, {level.NameEn, "/learn/" + level.Slug}, {track.NameEn, "/learn/" + level.Slug + "/" + track.Slug}}},
+		page:  page{SignedIn: signedIn(r), Theme: look.Theme(r), Bangla: lang.Of(r) == lang.Bangla, Place: "study", Crumbs: []crumb{{"Learn", "/learn"}, {level.NameEn, "/learn/" + level.Slug}, {track.NameEn, "/learn/" + level.Slug + "/" + track.Slug}}},
 		Level: level, Track: track, Subject: subject, Chapters: chapters,
 	})
 }
@@ -302,7 +307,7 @@ func Chapter(r *web.Request) *web.Response {
 		Total    int
 		Practise string
 	}{
-		page: page{SignedIn: signedIn(r), Theme: look.Theme(r), Crumbs: []crumb{
+		page: page{SignedIn: signedIn(r), Theme: look.Theme(r), Bangla: lang.Of(r) == lang.Bangla, Place: "study", Crumbs: []crumb{
 			{"Learn", "/learn"}, {level.NameEn, "/learn/" + level.Slug}, {track.NameEn, base}, {subject.NameEn, base + "/" + subject.Slug},
 		}},
 		Level: level, Track: track, Subject: subject, Chapter: chapter, Samples: samples, Total: total, Practise: practise,
@@ -355,7 +360,7 @@ func Routine(r *web.Request) *web.Response {
 		Sources []routineSource
 		Learn   bool
 	}{
-		page:  page{SignedIn: signedIn(r), Theme: look.Theme(r), Crumbs: []crumb{{"Learn", "/learn"}, {level.NameEn, "/learn/" + level.Slug}, {track.NameEn, base}}},
+		page:  page{SignedIn: signedIn(r), Theme: look.Theme(r), Bangla: lang.Of(r) == lang.Bangla, Place: "study", Crumbs: []crumb{{"Learn", "/learn"}, {level.NameEn, "/learn/" + level.Slug}, {track.NameEn, base}}},
 		Level: level, Track: track, Papers: rows, Sources: sources, Learn: cfg.Public.Learn.On,
 	})
 }
