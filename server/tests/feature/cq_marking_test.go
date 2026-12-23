@@ -98,6 +98,50 @@ func TestWrittenAnswersAreMarkedAndNeverAboveAPartsMarks(t *testing.T) {
 	client.ActingAs(&other).Get(fmt.Sprintf("/cq-answers/%d", answer.ID)).AssertNotFound()
 }
 
+func TestTheCreativeListShowsWhatTheStudentGotForEachQuestion(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+	student, other := client.Create(factories.Student), client.Create(factories.Student)
+	q := creativeQuestion(t, client)
+	answer := func(user models.User, status string, marks ...int) models.CQAnswer {
+		t.Helper()
+		a := models.CQAnswer{UserID: user.ID, QuestionID: q.ID, Status: status}
+		if err := model.Create(ctx, &a); err != nil {
+			t.Fatal(err)
+		}
+		for i, m := range marks {
+			if err := model.Create(ctx, &models.CQAnswerPart{CQAnswerID: a.ID, CQPartID: q.Parts[i].ID, AIMarks: &m}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return a
+	}
+	page := func() *webtest.Response {
+		t.Helper()
+		return client.ActingAs(&student).Get("/creative?subject=ssc_phy&chapter=2").AssertOK()
+	}
+	key := fmt.Sprintf("results.%d", q.ID)
+
+	answer(other, models.CQMarked, 1, 2)
+	page().AssertProp("results", map[string]any{})
+
+	answer(student, models.CQMarked, 1)
+	latest := answer(student, models.CQMarked, 1, 2, 2)
+	// The newest answer counts, and one that could not be marked does not hide it.
+	answer(student, models.CQFailed)
+	page().AssertProp(key+".answer_id", latest.ID).AssertProp(key+".marks", 5).AssertProp(key+".out_of", 10)
+
+	teacherMark := 3
+	part, err := model.Query[models.CQAnswerPart]().WhereEq("cq_answer_id", latest.ID).WhereEq("cq_part_id", q.Parts[2].ID).First(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := model.Update(ctx, &part, db.Values{"teacher_marks": teacherMark}); err != nil {
+		t.Fatal(err)
+	}
+	page().AssertProp(key+".marks", 6)
+}
+
 func TestMarkingLimitsAndTeacherOverrides(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk("local"))
 	ctx := client.Context()

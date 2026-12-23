@@ -1,4 +1,4 @@
-import { Link, router, useForm } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AnswerByType, { type TypedResponse } from '@/components/AnswerByType';
 import { t } from '@/lib/lang';
@@ -8,6 +8,26 @@ import { confirmAction } from '@/components/confirm';
 import { round, testTitle } from '@/components/format';
 import Icon from '@/components/Icon';
 import MathText from '@/components/MathText';
+import {
+    type ListedQuestion,
+    MarkStrip,
+    QuestionDrawer,
+    QuestionListButton,
+    QuestionSide,
+    QuestionSteps,
+} from '@/components/QuestionList';
+import {
+    Bubble,
+    type BubbleState,
+    optionColumns,
+    optionLetters as letters,
+    optionTone,
+    QuestionSheetCard,
+    QuestionStem,
+    QuestionTop,
+} from '@/components/QuestionParts';
+import ReportDialog from '@/components/ReportDialog';
+import { ReportButton } from '@/components/StudyCardView';
 import AppLayout from '@/layouts/AppLayout';
 import { dhakaTime, type Attempt, type ConceptCard as Card } from '@/types';
 
@@ -47,19 +67,17 @@ interface Question {
     topic_id?: number | null;
 }
 
-const letters = ['ক', 'খ', 'গ', 'ঘ'];
 const typed = ['match', 'order', 'fill'];
 const done = (q: Question) => !!q.chosen || !!q.response;
 const optionText = (q: Question, text: string) =>
     q.type === 'truefalse' ? (text === 'True' ? t('True') : t('False')) : text;
-const reasonText: Record<string, string> = {
-    wrong_answer: t('The marked answer is wrong'),
-    no_correct_option: t('No option is correct'),
-    unclear: t('The question is unclear'),
-    typo: t('Spelling or typing mistake'),
-    out_of_syllabus: t('Not in the syllabus'),
-    other: t('Something else'),
-};
+const listed = (q: Question): ListedQuestion => ({
+    id: q.id,
+    number: q.position + 1,
+    stem: q.stem,
+    mark: !done(q) ? 'open' : typeof q.is_correct === 'boolean' ? (q.is_correct ? 'right' : 'wrong') : 'answered',
+    bookmark_id: q.bookmark_id,
+});
 
 export default function Show({
     attempt,
@@ -83,7 +101,7 @@ export default function Show({
     const mock = attempt.mode === 'mock' || attempt.mode === 'exam' || attempt.mode === 'placement';
     // A running test hides the menus, so nothing pulls the student away. Practice and the Daily Dose keep them.
     const focus = mock && !finished;
-    const [grid, setGrid] = useState(false);
+    const [listOpen, setListOpen] = useState(false);
     const waiting = finished && exam !== null && !exam.results_open;
     // Choices still on their way to the server, by question, so a tap shows at once.
     const [pending, setPending] = useState<Record<number, number>>({});
@@ -111,6 +129,26 @@ export default function Show({
     const [reporting, setReporting] = useState<Question | null>(null);
     const [filter, setFilter] = useState<'all' | 'wrong'>('all');
     const [revising, setRevising] = useState<number | null>(null);
+    // Practice shows one question at a time and opens at the first one without an answer. A test is one long paper.
+    const single = !mock && !finished;
+    const [currentId, setCurrentId] = useState<number | null>(null);
+    const [firstOpen] = useState(() => saved.find((q) => !done(q))?.id);
+    const at = Math.max(
+        0,
+        questions.findIndex((q) => q.id === (currentId ?? firstOpen)),
+    );
+    const list = questions.map(listed);
+    const goTo = (id: number) => {
+        setListOpen(false);
+        setCurrentId(id);
+        if (!single) setFilter('all');
+        // The question may only now be drawn, and an open list holds the page still until it closes.
+        setTimeout(() => {
+            const card = document.getElementById(`question-${id}`);
+            if (single && card && card.getBoundingClientRect().top >= 0) return;
+            card?.scrollIntoView();
+        });
+    };
     const cardOf = (topic?: number | null) => cards.find((c) => c.topic_id === topic);
     // A topic the student has never practised opens with its card, above the topic's first question.
     const firstOfTopic = new Map<number, number>();
@@ -278,259 +316,269 @@ export default function Show({
         );
     }
 
+    const finish = () => afterAnswers(() => router.post(`/tests/${attempt.id}/submission`));
+    const following = questions[at + 1] ?? questions.find((q) => !done(q) && q.id !== questions[at]?.id);
+    const complete = answered === questions.length;
+    const listProps = {
+        questions: list,
+        current: single ? questions[at]?.id : undefined,
+        onPick: goTo,
+        graded: !focus && !waiting,
+    };
+
     return (
-        <AppLayout title={testTitle(attempt.title)} focus={focus}>
-            <div
-                className={`sticky z-30 -mx-4 mb-4 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur print:static ${focus ? 'top-0' : 'top-[57px]'}`}
-            >
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                    <h1 className="w-full truncate font-semibold sm:w-auto sm:min-w-0 sm:flex-1">
-                        {testTitle(attempt.title)}
-                    </h1>
-                    <span className="mr-auto text-sm text-mute sm:mr-0">
-                        {answered}/{questions.length}
-                        <span className={focus ? 'max-sm:sr-only' : ''}> {t('answered')}</span>
-                    </span>
-                    {mock && !finished && attempt.deadline_at && (
-                        <Timer deadline={attempt.deadline_at} now={now} onEnd={() => router.reload()} />
-                    )}
-                    {focus && (
-                        <>
-                            <button
-                                type="button"
-                                className="btn-soft px-3 py-2"
-                                aria-expanded={grid}
-                                aria-controls="question-grid"
-                                aria-label={t('All questions')}
-                                title={t('All questions')}
-                                onClick={() => setGrid(!grid)}
+        <AppLayout title={testTitle(attempt.title)} focus={focus} wide={!focus}>
+            <div className={focus ? '' : 'gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] print:block'}>
+                <div className="min-w-0">
+                    <div
+                        className={`sticky z-20 -mx-4 mb-4 bg-bg/95 px-4 py-3 backdrop-blur print:static ${focus ? 'top-0' : 'top-16 lg:mx-0 lg:px-0'}`}
+                    >
+                        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                            <h1
+                                className={`truncate text-lg font-semibold ${focus ? 'w-full sm:w-auto sm:min-w-0 sm:flex-1' : 'min-w-0 flex-1'}`}
                             >
-                                <Icon name="grid" />
-                            </button>
-                            <button
-                                type="button"
-                                className="btn-soft px-3 py-2"
-                                aria-label={t('Leave the test')}
-                                title={t('Leave the test')}
-                                onClick={() => void leave()}
-                            >
-                                <Icon name="logout" />
-                            </button>
-                            <button className="btn-pri py-2" onClick={submit}>
-                                {t('Submit')}
-                            </button>
-                        </>
-                    )}
-                    {finished && (
-                        <button className="btn-soft py-2 print:hidden" onClick={() => window.print()}>
-                            {t('Print')}
-                        </button>
-                    )}
-                    {!mock && !finished && answered === questions.length && (
-                        <button
-                            className="btn-pri py-2"
-                            onClick={() => afterAnswers(() => router.post(`/tests/${attempt.id}/submission`))}
-                        >
-                            {t('Finish')}
-                        </button>
-                    )}
-                </div>
-                {focus && grid && (
-                    <div id="question-grid" className="mt-3">
-                        <div className="grid max-h-[45dvh] grid-cols-6 gap-2 overflow-y-auto p-0.5 sm:grid-cols-10">
-                            {questions.map((q) => (
-                                <button
-                                    key={q.id}
-                                    type="button"
-                                    onClick={() => {
-                                        setGrid(false);
-                                        document.getElementById(`q${q.position + 1}`)?.scrollIntoView();
-                                    }}
-                                    aria-label={t(
-                                        'Question {0}, {1}',
-                                        q.position + 1,
-                                        done(q) ? 'answered' : t('not answered'),
-                                    )}
-                                    className={`grid h-11 place-items-center rounded-lg border text-sm font-semibold ${
-                                        done(q) ? 'border-pri bg-pri text-pri-ink' : 'border-line bg-card text-ink'
-                                    }`}
-                                >
-                                    {q.position + 1}
-                                </button>
-                            ))}
-                        </div>
-                        <p className="mt-2 text-sm text-mute">
-                            {t('Filled numbers are answered. Tap a number to go there.')}
-                        </p>
-                    </div>
-                )}
-            </div>
-
-            {waiting && exam && <Waiting exam={exam} />}
-            {finished && !waiting && <Result attempt={attempt} exam={exam} filter={filter} setFilter={setFilter} />}
-            {!finished && !mock && <Progress attempt={attempt} />}
-            {attempt.mode === 'placement' && finished && (
-                <Link
-                    href="/progress"
-                    className="card mb-4 block p-4 text-center font-semibold text-ok hover:border-pri"
-                >
-                    {t('Your chapter levels are set. See your map →')}
-                </Link>
-            )}
-            {attempt.mode === 'daily' && finished && (
-                <Link
-                    href="/dashboard"
-                    className="card mb-4 block p-4 text-center font-semibold text-ok hover:border-pri"
-                >
-                    {t('Daily Dose done! See your streak →')}
-                </Link>
-            )}
-
-            <ol className="space-y-4">
-                {shown.map((q) => {
-                    const revealed = q.options.some((o) => o.is_correct !== undefined);
-                    const locked = finished || (!mock && done(q)) || saving === q.id;
-                    const card = cardOf(q.topic_id);
-                    const opensTopic = !finished && card && firstOfTopic.get(card.topic_id) === q.id;
-                    return (
-                        <li key={q.id} id={`q${q.position + 1}`} className="card scroll-mt-32 p-5">
-                            {opensTopic && (
-                                <div className="mb-4">
-                                    <ConceptCard card={card} title={t('New topic: read this first')} />
-                                </div>
+                                {testTitle(attempt.title)}
+                            </h1>
+                            {focus && (
+                                <span className="mr-auto text-sm text-mute sm:mr-0">
+                                    {answered}/{questions.length}
+                                    <span className="max-sm:sr-only"> {t('answered')}</span>
+                                </span>
                             )}
-                            {card && !opensTopic && (
-                                <div className="mb-2 text-right">
+                            {mock && !finished && attempt.deadline_at && (
+                                <Timer deadline={attempt.deadline_at} now={now} onEnd={() => router.reload()} />
+                            )}
+                            <QuestionListButton
+                                className={focus ? '' : 'order-last lg:hidden'}
+                                onClick={() => setListOpen(true)}
+                            />
+                            {focus && (
+                                <>
                                     <button
                                         type="button"
-                                        className="text-xs font-medium text-pri hover:underline"
-                                        onClick={() => setRevising(revising === q.id ? null : q.id)}
+                                        className="btn-soft px-3 py-2"
+                                        aria-label={t('Leave the test')}
+                                        title={t('Leave the test')}
+                                        onClick={() => void leave()}
                                     >
-                                        {t('📖 Revise')}
+                                        <Icon name="logout" />
                                     </button>
-                                    {revising === q.id && (
-                                        <div className="mt-2 text-left">
-                                            <ConceptCard card={card} />
+                                    <button className="btn-pri py-2" onClick={submit}>
+                                        {t('Submit')}
+                                    </button>
+                                </>
+                            )}
+                            {finished && (
+                                <button className="btn-soft py-2 print:hidden" onClick={() => window.print()}>
+                                    {t('Print')}
+                                </button>
+                            )}
+                            {single && complete && (
+                                <button className="btn-pri py-2" onClick={finish}>
+                                    {t('Finish')}
+                                </button>
+                            )}
+                        </div>
+                        <div className="mt-2 flex items-center gap-3 print:hidden">
+                            {single && (
+                                <p className="shrink-0 text-sm text-mute" aria-live="polite">
+                                    {t('Question {0} of {1}', at + 1, questions.length)}
+                                </p>
+                            )}
+                            <MarkStrip questions={list} current={listProps.current} />
+                        </div>
+                    </div>
+
+                    {waiting && exam && <Waiting exam={exam} />}
+                    {finished && !waiting && (
+                        <Result attempt={attempt} exam={exam} filter={filter} setFilter={setFilter} />
+                    )}
+                    {attempt.mode === 'placement' && finished && (
+                        <Link
+                            href="/progress"
+                            className="card mb-4 block p-4 text-center font-semibold text-ok hover:border-pri"
+                        >
+                            {t('Your chapter levels are set. See your map →')}
+                        </Link>
+                    )}
+                    {attempt.mode === 'daily' && finished && (
+                        <Link
+                            href="/dashboard"
+                            className="card mb-4 block p-4 text-center font-semibold text-ok hover:border-pri"
+                        >
+                            {t('Daily Dose done! See your streak →')}
+                        </Link>
+                    )}
+
+                    <ol className="space-y-4">
+                        {shown.map((q) => {
+                            const revealed = q.options.some((o) => o.is_correct !== undefined);
+                            const locked = finished || (!mock && done(q)) || saving === q.id;
+                            const card = cardOf(q.topic_id);
+                            const opensTopic = !finished && card && firstOfTopic.get(card.topic_id) === q.id;
+                            return (
+                                <li
+                                    key={q.id}
+                                    id={`question-${q.id}`}
+                                    className={`scroll-mt-40 ${single && q.id !== questions[at]?.id ? 'hidden print:block' : ''}`}
+                                >
+                                    {opensTopic && (
+                                        <div className="mb-4">
+                                            <ConceptCard card={card} title={t('New topic: read this first')} />
                                         </div>
                                     )}
-                                </div>
-                            )}
-                            <div className="flex gap-3">
-                                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-pri-soft text-sm font-semibold text-pri">
-                                    {q.position + 1}
-                                </span>
-                                <div className="min-w-0 flex-1">
-                                    <p className="leading-relaxed">
-                                        <MathText text={q.stem} />
-                                    </p>
-                                    {q.audio && (
-                                        <audio controls preload="none" src={q.audio} className="mt-3 w-full max-w-md">
-                                            <a href={q.audio}>{t('Listen')}</a>
-                                        </audio>
-                                    )}
-                                    {q.image && (
-                                        <img
-                                            src={q.image}
-                                            alt={t('Picture for question {0}', q.position + 1)}
-                                            className="mt-3 max-h-72 rounded-lg border border-line"
-                                        />
-                                    )}
-                                    <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-mute">
-                                        {q.chapter}
-                                        {q.from_ai && (
-                                            <span
-                                                className="chip bg-warn-soft text-warn"
-                                                title={t(
-                                                    'Written by AI and checked by a second AI. Teachers have not reviewed it yet.',
-                                                )}
-                                            >
-                                                {t('AI-written')}
-                                            </span>
-                                        )}
-                                    </p>
-                                </div>
-                                <BookmarkButton questionId={q.id} bookmarkId={q.bookmark_id} />
-                            </div>
-                            {typed.includes(q.type) ? (
-                                <AnswerByType
-                                    key={`${q.id}-${revealed}`}
-                                    q={q}
-                                    revealed={revealed}
-                                    locked={locked}
-                                    onAnswer={(r) => respond(q, r)}
-                                />
-                            ) : (
-                                <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                                    {q.options.map((o, i) => {
-                                        const picked = q.chosen === o.id;
-                                        let tone = picked
-                                            ? 'border-pri bg-pri-soft'
-                                            : 'border-line bg-card hover:border-pri';
-                                        if (revealed && o.is_correct) tone = 'border-ok bg-ok-soft';
-                                        else if (revealed && picked) tone = 'border-bad bg-bad-soft';
-                                        else if (revealed) tone = 'border-line bg-card opacity-80';
-                                        return (
-                                            <button
-                                                key={o.id}
-                                                disabled={locked}
-                                                onClick={() => choose(q, o)}
-                                                className={`flex items-start gap-3 rounded-xl border p-3 text-left text-sm transition disabled:cursor-default ${tone}`}
-                                            >
-                                                <span className="mt-px font-semibold text-mute">{letters[i]}</span>
-                                                <span className="flex-1">
-                                                    {o.image && (
-                                                        <img
-                                                            src={o.image}
-                                                            alt={o.text || t('Option {0}', letters[i])}
-                                                            className="mb-1 max-h-40 rounded-lg"
-                                                        />
+                                    <QuestionSheetCard>
+                                        <QuestionTop
+                                            number={q.position + 1}
+                                            action={
+                                                <BookmarkButton round questionId={q.id} bookmarkId={q.bookmark_id} />
+                                            }
+                                        >
+                                            {q.chapter}
+                                            {q.from_ai && (
+                                                <span
+                                                    className="chip bg-warn-soft text-warn"
+                                                    title={t(
+                                                        'Written by AI and checked by a second AI. Teachers have not reviewed it yet.',
                                                     )}
-                                                    <MathText text={optionText(q, o.text)} />
+                                                >
+                                                    {t('AI-written')}
                                                 </span>
-                                                {revealed && o.is_correct && <span className="text-ok">✓</span>}
-                                                {revealed && picked && !o.is_correct && (
-                                                    <span className="text-bad">✗</span>
+                                            )}
+                                        </QuestionTop>
+                                        <QuestionStem
+                                            text={q.stem}
+                                            image={q.image}
+                                            alt={t('Picture for question {0}', q.position + 1)}
+                                        />
+                                        {q.audio && (
+                                            <audio
+                                                controls
+                                                preload="none"
+                                                src={q.audio}
+                                                className="mt-3 w-full max-w-md"
+                                            >
+                                                <a href={q.audio}>{t('Listen')}</a>
+                                            </audio>
+                                        )}
+                                        {typed.includes(q.type) ? (
+                                            <AnswerByType
+                                                key={`${q.id}-${revealed}`}
+                                                q={q}
+                                                revealed={revealed}
+                                                locked={locked}
+                                                onAnswer={(r) => respond(q, r)}
+                                            />
+                                        ) : (
+                                            <div className={`mt-5 grid gap-2.5 ${optionColumns(q.options)}`}>
+                                                {q.options.map((o, i) => {
+                                                    const picked = q.chosen === o.id;
+                                                    let state: BubbleState = picked ? 'filled' : 'empty';
+                                                    if (revealed && o.is_correct) state = 'right';
+                                                    else if (revealed && picked) state = 'wrong';
+                                                    return (
+                                                        <button
+                                                            key={o.id}
+                                                            type="button"
+                                                            disabled={locked}
+                                                            data-state={state}
+                                                            onClick={() => choose(q, o)}
+                                                            className={`group flex items-center gap-3 rounded-2xl border-2 p-2.5 text-left transition outline-none enabled:hover:border-omr focus-visible:ring-2 focus-visible:ring-pri/40 disabled:cursor-default ${optionTone(state, revealed)}`}
+                                                        >
+                                                            <Bubble state={state}>{letters[i]}</Bubble>
+                                                            <span className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden py-0.5">
+                                                                {o.image && (
+                                                                    <img
+                                                                        src={o.image}
+                                                                        alt={o.text || t('Option {0}', letters[i])}
+                                                                        className="mb-1 max-h-40 rounded-lg bg-white"
+                                                                    />
+                                                                )}
+                                                                <MathText text={optionText(q, o.text)} />
+                                                            </span>
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                        )}
+                                        {revealed && (
+                                            <div
+                                                aria-live="polite"
+                                                className={`mt-4 rounded-2xl p-4 ${
+                                                    !done(q) ? 'bg-bg' : q.is_correct ? 'bg-ok-soft' : 'bg-bad-soft'
+                                                }`}
+                                            >
+                                                <p
+                                                    className={`font-semibold ${
+                                                        !done(q) ? 'text-mute' : q.is_correct ? 'text-ok' : 'text-bad'
+                                                    }`}
+                                                >
+                                                    {done(q)
+                                                        ? q.is_correct
+                                                            ? t('Correct!')
+                                                            : t('Not correct.')
+                                                        : t('Not answered.')}
+                                                </p>
+                                                {q.explanation && (
+                                                    <div className="mt-1 overflow-x-auto overflow-y-hidden leading-relaxed">
+                                                        <MathText text={q.explanation} />
+                                                    </div>
                                                 )}
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            )}
-                            {revealed && (
-                                <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
-                                    <p
-                                        className={`text-sm ${done(q) ? (q.is_correct ? 'text-ok' : 'text-bad') : 'text-mute'}`}
-                                    >
-                                        {done(q)
-                                            ? q.is_correct
-                                                ? t('Correct!')
-                                                : t('Not correct.')
-                                            : t('Not answered.')}
-                                        {q.explanation && (
-                                            <span className="mt-1 block text-ink">
-                                                <MathText text={q.explanation} />
-                                            </span>
+                                                {q.checked_by && (
+                                                    <p className="mt-2 text-xs text-mute">
+                                                        {t('✓ Checked by {0}', q.checked_by)}
+                                                    </p>
+                                                )}
+                                            </div>
                                         )}
-                                        {q.checked_by && (
-                                            <span className="mt-1 block text-xs text-mute">
-                                                {t('✓ Checked by {0}', q.checked_by)}
-                                            </span>
+                                        {((card && !opensTopic) || revealed) && (
+                                            <div className="mt-3 flex flex-wrap items-center gap-3 print:hidden">
+                                                {card && !opensTopic && (
+                                                    <button
+                                                        type="button"
+                                                        aria-expanded={revising === q.id}
+                                                        className="min-h-11 text-sm font-medium text-pri hover:underline"
+                                                        onClick={() => setRevising(revising === q.id ? null : q.id)}
+                                                    >
+                                                        {t('📖 Revise')}
+                                                    </button>
+                                                )}
+                                                {revealed && <ReportButton onClick={() => setReporting(q)} />}
+                                            </div>
                                         )}
-                                    </p>
-                                    <button
-                                        className="text-xs text-mute hover:text-bad print:hidden"
-                                        onClick={() => setReporting(q)}
-                                    >
-                                        {t('Report a mistake')}
-                                    </button>
-                                </div>
-                            )}
-                        </li>
-                    );
-                })}
-            </ol>
+                                        {card && revising === q.id && <ConceptCard card={card} />}
+                                    </QuestionSheetCard>
+                                </li>
+                            );
+                        })}
+                    </ol>
 
-            {reporting && <ReportDialog question={reporting} reasons={reasons} onClose={() => setReporting(null)} />}
+                    {single && (
+                        <QuestionSteps
+                            onPrevious={at > 0 ? () => goTo(questions[at - 1].id) : undefined}
+                            onNext={following ? () => goTo(following.id) : complete ? finish : undefined}
+                            next={
+                                questions[at + 1]
+                                    ? t('Next question')
+                                    : complete
+                                      ? t('Finish')
+                                      : t('Go to an unanswered question')
+                            }
+                        />
+                    )}
+                </div>
+                {!focus && <QuestionSide {...listProps} />}
+            </div>
+
+            {listOpen && <QuestionDrawer {...listProps} onClose={() => setListOpen(false)} />}
+            {reporting && (
+                <ReportDialog
+                    questionId={reporting.id}
+                    number={reporting.position + 1}
+                    reasons={reasons}
+                    onClose={() => setReporting(null)}
+                />
+            )}
         </AppLayout>
     );
 }
@@ -561,18 +609,6 @@ function Timer({ deadline, now, onEnd }: { deadline: string; now: string; onEnd:
         >
             ⏱ {m}:{s}
         </span>
-    );
-}
-
-function Progress({ attempt }: { attempt: Attempt }) {
-    const done = attempt.correct + attempt.wrong;
-    return (
-        <p className="mb-4 text-sm text-mute">
-            {t(
-                'Practice: the answer shows right after you choose. {0}',
-                done > 0 && t('So far {0} of {1} correct.', attempt.correct, done),
-            )}
-        </p>
     );
 }
 
@@ -663,56 +699,5 @@ function Result({
                 </Link>
             </div>
         </section>
-    );
-}
-
-function ReportDialog({ question, reasons, onClose }: { question: Question; reasons: string[]; onClose: () => void }) {
-    const form = useForm({ question_id: question.id, reason: 'wrong_answer', note: '' });
-
-    return (
-        <div
-            className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="report-title"
-        >
-            <form
-                className="card w-full max-w-md space-y-4 p-5"
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    form.post('/reports', { preserveScroll: true, onSuccess: onClose });
-                }}
-            >
-                <h2 id="report-title" className="font-semibold">
-                    {t('Report question {0}', question.position + 1)}
-                </h2>
-                <select
-                    className="field"
-                    value={form.data.reason}
-                    onChange={(e) => form.setData('reason', e.target.value)}
-                >
-                    {reasons.map((r) => (
-                        <option key={r} value={r}>
-                            {reasonText[r] ?? r}
-                        </option>
-                    ))}
-                </select>
-                <textarea
-                    className="field"
-                    rows={3}
-                    placeholder={t('What is wrong? (optional)')}
-                    value={form.data.note}
-                    onChange={(e) => form.setData('note', e.target.value)}
-                />
-                <div className="flex justify-end gap-2">
-                    <button type="button" className="btn-soft" onClick={onClose}>
-                        {t('Cancel')}
-                    </button>
-                    <button className="btn-bad" disabled={form.processing}>
-                        {t('Send report')}
-                    </button>
-                </div>
-            </form>
-        </div>
     );
 }

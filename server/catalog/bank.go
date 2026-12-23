@@ -66,6 +66,34 @@ func CreativeCounts(ctx context.Context, subjectID int64) (map[int64]int, error)
 	return out, err
 }
 
+// WrittenResult is a student's latest answer to a written question, with its marks once it is marked.
+type WrittenResult struct {
+	QuestionID int64  `json:"-" db:"question_id"`
+	AnswerID   int64  `json:"answer_id" db:"answer_id"`
+	Status     string `json:"status" db:"status"`
+	Marks      int    `json:"marks" db:"marks"`
+	OutOf      int    `json:"out_of" db:"out_of"`
+}
+
+// WrittenResults maps each of the questions the user has answered to their latest answer. An answer that could not be
+// marked does not count.
+func WrittenResults(ctx context.Context, userID int64, questionIDs []int64) (map[int64]WrittenResult, error) {
+	out := map[int64]WrittenResult{}
+	if len(questionIDs) == 0 {
+		return out, nil
+	}
+	rows, err := db.Select[WrittenResult](ctx, `select distinct on (a.question_id) a.question_id, a.id as answer_id, a.status,
+		cast((select coalesce(sum(coalesce(p.teacher_marks, p.ai_marks)), 0) from cq_answer_parts p where p.cq_answer_id = a.id) as integer) as marks,
+		cast((select coalesce(sum(p.marks), 0) from cq_parts p where p.question_id = a.question_id) as integer) as out_of
+		from cq_answers a where a.user_id = ? and a.question_id = any(?) and a.status <> ?
+		order by a.question_id, a.id desc`, userID, questionIDs, models.CQFailed)
+	for _, row := range rows {
+		out[row.QuestionID] = row
+	}
+
+	return out, err
+}
+
 // LoadBody eager-loads what a student sees of a question: options or parts, sources and chapter.
 func LoadBody(q *model.Builder[models.Question]) *model.Builder[models.Question] {
 	return q.

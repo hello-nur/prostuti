@@ -338,6 +338,7 @@ export interface StudyCard {
     stem: string;
     image: string | null;
     subject: string;
+    subject_bn: string;
     chapter: string;
     difficulty: number;
     options: CardOption[] | null;

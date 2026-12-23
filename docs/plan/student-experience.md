@@ -181,3 +181,11 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 **Admin:** Student portal has the theme a new visitor sees first.
 
 **Tests:** theme, picture, password, number with and without codes, and the top three in `server/tests/feature/look_test.go`; the profile parts, picture and dark theme in the browser check.
+
+### S.14 Question screens that look like an answer sheet
+
+- [x] Done. Website only; the Android app keeps its screens until S.11.
+
+**Build:** an MCQ sits on an answer-sheet card with OMR bubbles for its options, and a creative question shows its marks and opens its model answers one part at a time. Practice, the Daily Dose and creative questions show one question at a time, with previous and next buttons and the arrow keys. A running test and a finished set stay one long page. Every set has a question list, beside the question on a computer and over the page elsewhere: each row has its number, right, wrong or answered, a preview with its formulas drawn, and a bookmark. The list can show only what is left, wrong or saved. A creative question in it shows the marks the student's last answer got.
+
+**Tests:** marks in the creative list in `server/tests/feature/cq_marking_test.go`; moving between questions and the list in the browser check.
