@@ -1,0 +1,1563 @@
+{
+ "units": [
+  {
+   "slug": "du-a",
+   "university": "ঢাকা বিশ্ববিদ্যালয়",
+   "short": "ঢাবি",
+   "name": "A ইউনিট (বিজ্ঞান)",
+   "institution": "DU",
+   "subjects": [
+    "hsc_phy",
+    "hsc_che",
+    "hsc_hmath",
+    "hsc_bio",
+    "ban",
+    "eng"
+   ],
+   "tracks": [
+    "hsc-science",
+    "du-a",
+    "gst-sci",
+    "med",
+    "agri"
+   ],
+   "questions": 60,
+   "minutes": 60,
+   "negative_mark": 0.25,
+   "link": "https://admission.eis.du.ac.bd",
+   "papers": [
+    {
+     "session": "2026-27",
+     "questions": 90,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/du-a-unit-2026-27"
+    },
+    {
+     "session": "2025-26",
+     "questions": 90,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/du-a-unit-2025-26"
+    },
+    {
+     "session": "2024-25",
+     "questions": 112,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/du-a-unit-2024-25"
+    },
+    {
+     "session": "2023-24",
+     "questions": 112,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/du-a-unit-2023-24"
+    },
+    {
+     "session": "2022-23",
+     "questions": 112,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/du-a-unit-2022-23"
+    },
+    {
+     "session": "2021-22",
+     "questions": 111,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/du-a-unit-2021-22"
+    },
+    {
+     "session": "2020-21",
+     "questions": 114,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/du-a-unit-2020-21"
+    }
+   ],
+   "unit": "A",
+   "source_name": "Admission Circular BD",
+   "source_link": "https://admissioncircular.bd/question-solution/du-a-unit-2025-26"
+  },
+  {
+   "slug": "du-b",
+   "university": "ঢাকা বিশ্ববিদ্যালয়",
+   "short": "ঢাবি",
+   "name": "B ইউনিট (কলা, আইন ও সামাজিক বিজ্ঞান)",
+   "institution": "DU",
+   "subjects": [
+    "ban",
+    "eng",
+    "gk_bd",
+    "gk_int"
+   ],
+   "tracks": [
+    "hsc-humanities",
+    "du-b",
+    "gst-arts"
+   ],
+   "questions": 60,
+   "minutes": 60,
+   "negative_mark": 0.25,
+   "link": "https://admission.eis.du.ac.bd",
+   "papers": [
+    {
+     "session": "2025-26",
+     "questions": 60,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/du-b-unit-2025-26"
+    },
+    {
+     "session": "2024-25",
+     "questions": 66,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/du-b-unit-2024-25"
+    },
+    {
+     "session": "2023-24",
+     "questions": 67,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/du-b-unit-2023-24"
+    },
+    {
+     "session": "2022-23",
+     "questions": 66,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/du-b-unit-2022-23"
+    },
+    {
+     "session": "2021-22",
+     "questions": 66,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/du-b-unit-2021-22"
+    },
+    {
+     "session": "2020-21",
+     "questions": 66,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/du-b-unit-2020-21"
+    }
+   ],
+   "unit": "B",
+   "source_name": "Admission Circular BD",
+   "source_link": "https://admissioncircular.bd/question-solution/du-b-unit-2025-26"
+  },
+  {
+   "slug": "du-c",
+   "university": "ঢাকা বিশ্ববিদ্যালয়",
+   "short": "ঢাবি",
+   "name": "C ইউনিট (ব্যবসায় শিক্ষা)",
+   "institution": "DU",
+   "subjects": [
+    "hsc_acc",
+    "hsc_bom",
+    "hsc_fin",
+    "hsc_mkt",
+    "ban",
+    "eng"
+   ],
+   "tracks": [
+    "hsc-business",
+    "du-c",
+    "gst-bus"
+   ],
+   "questions": 60,
+   "minutes": 60,
+   "negative_mark": 0.25,
+   "link": "https://admission.eis.du.ac.bd",
+   "papers": [
+    {
+     "session": "2025-26",
+     "questions": 72,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/du-c-unit-2025-26"
+    },
+    {
+     "session": "2024-25",
+     "questions": 80,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/du-c-unit-2024-25"
+    },
+    {
+     "session": "2023-24",
+     "questions": 80,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/du-c-unit-2023-24"
+    },
+    {
+     "session": "2022-23",
+     "questions": 80,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/du-c-unit-2022-23"
+    },
+    {
+     "session": "2021-22",
+     "questions": 80,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/du-c-unit-2021-22"
+    },
+    {
+     "session": "2020-21",
+     "questions": 82,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/du-c-unit-2020-21"
+    }
+   ],
+   "unit": "C",
+   "source_name": "Admission Circular BD",
+   "source_link": "https://admissioncircular.bd/question-solution/du-c-unit-2025-26"
+  },
+  {
+   "slug": "du-iba",
+   "university": "ঢাকা বিশ্ববিদ্যালয়",
+   "short": "ঢাবি",
+   "name": "আইবিএ (বিবিএ)",
+   "institution": "IBA",
+   "subjects": [
+    "eng",
+    "job_math",
+    "job_mental"
+   ],
+   "tracks": [
+    "hsc-science",
+    "hsc-business",
+    "hsc-humanities",
+    "iba"
+   ],
+   "questions": 60,
+   "minutes": 60,
+   "negative_mark": 0.25,
+   "link": "https://admission.eis.du.ac.bd",
+   "papers": []
+  },
+  {
+   "slug": "ru-a",
+   "university": "রাজশাহী বিশ্ববিদ্যালয়",
+   "short": "রাবি",
+   "name": "A ইউনিট (মানবিক)",
+   "institution": "RU",
+   "subjects": [
+    "ban",
+    "eng",
+    "gk_bd",
+    "gk_int"
+   ],
+   "tracks": [
+    "hsc-humanities",
+    "du-b",
+    "gst-arts"
+   ],
+   "questions": 80,
+   "minutes": 60,
+   "negative_mark": 0.2,
+   "link": "https://admission.ru.ac.bd",
+   "papers": [
+    {
+     "session": "2025-26",
+     "questions": 160,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/ru-a-unit-2025-26"
+    },
+    {
+     "session": "2024-25",
+     "questions": 157,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/ru-a-unit-2024-25"
+    },
+    {
+     "session": "2023-24",
+     "questions": 308,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/ru-a-unit-2023-24"
+    },
+    {
+     "session": "2022-23",
+     "questions": 320,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/ru-a-unit-2022-23"
+    },
+    {
+     "session": "2021-22",
+     "questions": 320,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/ru-a-unit-2021-22"
+    },
+    {
+     "session": "2020-21",
+     "questions": 240,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/ru-a-unit-2020-21"
+    }
+   ],
+   "unit": "A",
+   "source_name": "Admission Circular BD",
+   "source_link": "https://admissioncircular.bd/question-solution/ru-a-unit-2025-26"
+  },
+  {
+   "slug": "ru-b",
+   "university": "রাজশাহী বিশ্ববিদ্যালয়",
+   "short": "রাবি",
+   "name": "B ইউনিট (বাণিজ্য)",
+   "institution": "RU",
+   "subjects": [
+    "hsc_acc",
+    "hsc_bom",
+    "hsc_fin",
+    "hsc_mkt",
+    "ban",
+    "eng"
+   ],
+   "tracks": [
+    "hsc-business",
+    "du-c",
+    "gst-bus"
+   ],
+   "questions": 80,
+   "minutes": 60,
+   "negative_mark": 0.2,
+   "link": "https://admission.ru.ac.bd",
+   "papers": [
+    {
+     "session": "2025-26",
+     "questions": 89,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/ru-b-unit-2025-26"
+    },
+    {
+     "session": "2024-25",
+     "questions": 92,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/ru-b-unit-2024-25"
+    },
+    {
+     "session": "2023-24",
+     "questions": 80,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/ru-b-unit-2023-24"
+    },
+    {
+     "session": "2022-23",
+     "questions": 80,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/ru-b-unit-2022-23"
+    },
+    {
+     "session": "2021-22",
+     "questions": 80,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/ru-b-unit-2021-22"
+    },
+    {
+     "session": "2020-21",
+     "questions": 80,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/ru-b-unit-2020-21"
+    }
+   ],
+   "unit": "B",
+   "source_name": "Admission Circular BD",
+   "source_link": "https://admissioncircular.bd/question-solution/ru-b-unit-2025-26"
+  },
+  {
+   "slug": "ru-c",
+   "university": "রাজশাহী বিশ্ববিদ্যালয়",
+   "short": "রাবি",
+   "name": "C ইউনিট (বিজ্ঞান)",
+   "institution": "RU",
+   "subjects": [
+    "hsc_phy",
+    "hsc_che",
+    "hsc_ict",
+    "hsc_hmath",
+    "hsc_bio"
+   ],
+   "tracks": [
+    "hsc-science",
+    "du-a",
+    "gst-sci",
+    "med",
+    "agri"
+   ],
+   "questions": 80,
+   "minutes": 60,
+   "negative_mark": 0.2,
+   "link": "https://admission.ru.ac.bd",
+   "papers": [
+    {
+     "session": "2025-26",
+     "questions": 260,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/ru-c-unit-2025-26"
+    },
+    {
+     "session": "2024-25",
+     "questions": 260,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/ru-c-unit-2024-25"
+    },
+    {
+     "session": "2023-24",
+     "questions": 130,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/ru-c-unit-2023-24"
+    },
+    {
+     "session": "2022-23",
+     "questions": 260,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/ru-c-unit-2022-23"
+    },
+    {
+     "session": "2021-22",
+     "questions": 260,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/ru-c-unit-2021-22"
+    },
+    {
+     "session": "2020-21",
+     "questions": 260,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/ru-c-unit-2020-21"
+    }
+   ],
+   "unit": "C",
+   "source_name": "Admission Circular BD",
+   "source_link": "https://admissioncircular.bd/question-solution/ru-c-unit-2025-26"
+  },
+  {
+   "slug": "cu-a",
+   "university": "চট্টগ্রাম বিশ্ববিদ্যালয়",
+   "short": "চবি",
+   "name": "A ইউনিট (বিজ্ঞান)",
+   "institution": "CU",
+   "subjects": [
+    "hsc_phy",
+    "hsc_che",
+    "hsc_hmath",
+    "hsc_bio",
+    "eng"
+   ],
+   "tracks": [
+    "hsc-science",
+    "du-a",
+    "gst-sci",
+    "med",
+    "agri"
+   ],
+   "questions": 100,
+   "minutes": 60,
+   "negative_mark": 0.25,
+   "link": "https://admission.cu.ac.bd",
+   "papers": [
+    {
+     "session": "2025-26",
+     "questions": 120,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/cu-a-unit-2025-26"
+    }
+   ],
+   "unit": "A",
+   "source_name": "Admission Circular BD",
+   "source_link": "https://admissioncircular.bd/question-solution/cu-a-unit-2025-26"
+  },
+  {
+   "slug": "cu-b",
+   "university": "চট্টগ্রাম বিশ্ববিদ্যালয়",
+   "short": "চবি",
+   "name": "B ইউনিট (কলা ও মানববিদ্যা)",
+   "institution": "CU",
+   "subjects": [
+    "ban",
+    "eng",
+    "gk_bd",
+    "gk_int"
+   ],
+   "tracks": [
+    "hsc-humanities",
+    "du-b",
+    "gst-arts"
+   ],
+   "questions": 100,
+   "minutes": 60,
+   "negative_mark": 0.25,
+   "link": "https://admission.cu.ac.bd",
+   "papers": [
+    {
+     "session": "2025-26",
+     "questions": 98,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/cu-b-unit-2025-26"
+    },
+    {
+     "session": "2021-22",
+     "questions": 200,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/cu-b-unit-2021-22"
+    },
+    {
+     "session": "2020-21",
+     "questions": 300,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/cu-b-unit-2020-21"
+    }
+   ],
+   "unit": "B",
+   "source_name": "Admission Circular BD",
+   "source_link": "https://admissioncircular.bd/question-solution/cu-b-unit-2025-26"
+  },
+  {
+   "slug": "cu-c",
+   "university": "চট্টগ্রাম বিশ্ববিদ্যালয়",
+   "short": "চবি",
+   "name": "C ইউনিট (ব্যবসায় প্রশাসন)",
+   "institution": "CU",
+   "subjects": [
+    "eng",
+    "job_mental"
+   ],
+   "tracks": [
+    "hsc-business",
+    "du-c",
+    "gst-bus"
+   ],
+   "questions": 60,
+   "minutes": 60,
+   "negative_mark": 0.25,
+   "link": "https://admission.cu.ac.bd",
+   "papers": [
+    {
+     "session": "2025-26",
+     "questions": 61,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/cu-c-unit-2025-26"
+    }
+   ],
+   "unit": "C",
+   "source_name": "Admission Circular BD",
+   "source_link": "https://admissioncircular.bd/question-solution/cu-c-unit-2025-26"
+  },
+  {
+   "slug": "cu-d",
+   "university": "চট্টগ্রাম বিশ্ববিদ্যালয়",
+   "short": "চবি",
+   "name": "D ইউনিট (সম্মিলিত)",
+   "institution": "CU",
+   "subjects": [
+    "ban",
+    "eng",
+    "gk_bd",
+    "gk_int",
+    "job_mental",
+    "hsc_hmath",
+    "hsc_eco"
+   ],
+   "tracks": [
+    "hsc-science",
+    "hsc-business",
+    "hsc-humanities",
+    "du-a",
+    "du-b",
+    "du-c",
+    "gst-sci",
+    "gst-arts",
+    "gst-bus"
+   ],
+   "questions": 100,
+   "minutes": 60,
+   "negative_mark": 0.25,
+   "link": "https://admission.cu.ac.bd",
+   "papers": [
+    {
+     "session": "2025-26",
+     "questions": 139,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/cu-d-unit-2025-26"
+    },
+    {
+     "session": "2021-22",
+     "questions": 280,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/cu-d-unit-2021-22"
+    },
+    {
+     "session": "2020-21",
+     "questions": 560,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/cu-d-unit-2020-21"
+    }
+   ],
+   "unit": "D",
+   "source_name": "Admission Circular BD",
+   "source_link": "https://admissioncircular.bd/question-solution/cu-d-unit-2025-26"
+  },
+  {
+   "slug": "jnu-a",
+   "university": "জগন্নাথ বিশ্ববিদ্যালয়",
+   "short": "জবি",
+   "name": "A ইউনিট (বিজ্ঞান)",
+   "institution": "JnU",
+   "subjects": [
+    "hsc_phy",
+    "hsc_che",
+    "hsc_hmath",
+    "hsc_bio"
+   ],
+   "tracks": [
+    "hsc-science",
+    "du-a",
+    "gst-sci",
+    "med",
+    "agri"
+   ],
+   "questions": 72,
+   "minutes": 60,
+   "negative_mark": 0.25,
+   "link": "https://jnuadmission.com",
+   "papers": [
+    {
+     "session": "2025-26",
+     "questions": 128,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/jnu-a-unit-2025-26"
+    },
+    {
+     "session": "2024-25",
+     "title": "শিফট ১",
+     "questions": 48,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/jnu-a-unit-2024-25-shift-1"
+    },
+    {
+     "session": "2024-25",
+     "title": "শিফট ২",
+     "questions": 48,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/jnu-a-unit-2024-25-shift-2"
+    },
+    {
+     "session": "2024-25",
+     "title": "শিফট ৩",
+     "questions": 48,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/jnu-a-unit-2024-25-shift-3"
+    }
+   ],
+   "unit": "A",
+   "source_name": "Admission Circular BD",
+   "source_link": "https://admissioncircular.bd/question-solution/jnu-a-unit-2025-26"
+  },
+  {
+   "slug": "jnu-b",
+   "university": "জগন্নাথ বিশ্ববিদ্যালয়",
+   "short": "জবি",
+   "name": "B ইউনিট (কলা ও আইন)",
+   "institution": "JnU",
+   "subjects": [
+    "ban",
+    "eng",
+    "gk_bd",
+    "gk_int"
+   ],
+   "tracks": [
+    "hsc-humanities",
+    "du-b",
+    "gst-arts"
+   ],
+   "questions": 72,
+   "minutes": 60,
+   "negative_mark": 0.25,
+   "link": "https://jnuadmission.com",
+   "papers": [
+    {
+     "session": "2025-26",
+     "questions": 96,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/jnu-b-unit-2025-26"
+    },
+    {
+     "session": "2024-25",
+     "title": "শিফট ১",
+     "questions": 36,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/jnu-b-unit-2024-25-shift-1"
+    },
+    {
+     "session": "2024-25",
+     "title": "শিফট ২",
+     "questions": 36,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/jnu-b-unit-2024-25-shift-2"
+    },
+    {
+     "session": "2024-25",
+     "title": "শিফট ৩",
+     "questions": 36,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/jnu-b-unit-2024-25-shift-3"
+    }
+   ],
+   "unit": "B",
+   "source_name": "Admission Circular BD",
+   "source_link": "https://admissioncircular.bd/question-solution/jnu-b-unit-2025-26"
+  },
+  {
+   "slug": "jnu-c",
+   "university": "জগন্নাথ বিশ্ববিদ্যালয়",
+   "short": "জবি",
+   "name": "C ইউনিট (বাণিজ্য)",
+   "institution": "JnU",
+   "subjects": [
+    "eng",
+    "hsc_acc",
+    "hsc_bom",
+    "job_mental"
+   ],
+   "tracks": [
+    "hsc-business",
+    "du-c",
+    "gst-bus"
+   ],
+   "questions": 72,
+   "minutes": 60,
+   "negative_mark": 0.25,
+   "link": "https://jnuadmission.com",
+   "papers": [
+    {
+     "session": "2025-26",
+     "title": "বাণিজ্য শাখা",
+     "questions": 92,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/jnu-c-unit-2025-26-commerce"
+    },
+    {
+     "session": "2025-26",
+     "title": "অন্য শাখা",
+     "questions": 92,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/jnu-c-unit-2025-26-non-commerce"
+    },
+    {
+     "session": "2024-25",
+     "title": "শিফট ১",
+     "questions": 36,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/jnu-c-unit-2024-25-shift-1"
+    },
+    {
+     "session": "2024-25",
+     "title": "শিফট ২",
+     "questions": 36,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/jnu-c-unit-2024-25-shift-2"
+    }
+   ],
+   "unit": "C",
+   "source_name": "Admission Circular BD",
+   "source_link": "https://admissioncircular.bd/question-solution/jnu-c-unit-2025-26-commerce"
+  },
+  {
+   "slug": "jnu-d",
+   "university": "জগন্নাথ বিশ্ববিদ্যালয়",
+   "short": "জবি",
+   "name": "D ইউনিট (সামাজিক বিজ্ঞান)",
+   "institution": "JnU",
+   "subjects": [
+    "ban",
+    "eng",
+    "gk_bd",
+    "gk_int"
+   ],
+   "tracks": [
+    "hsc-science",
+    "hsc-business",
+    "hsc-humanities",
+    "du-a",
+    "du-b",
+    "du-c",
+    "gst-sci",
+    "gst-arts",
+    "gst-bus"
+   ],
+   "questions": 72,
+   "minutes": 60,
+   "negative_mark": 0.25,
+   "link": "https://jnuadmission.com",
+   "papers": [
+    {
+     "session": "2025-26",
+     "questions": 96,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/jnu-d-unit-2025-26"
+    },
+    {
+     "session": "2024-25",
+     "title": "শিফট ১",
+     "questions": 24,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/jnu-d-unit-2024-25-shift-1"
+    },
+    {
+     "session": "2024-25",
+     "title": "শিফট ৩",
+     "questions": 36,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/jnu-d-unit-2024-25-shift-3"
+    }
+   ],
+   "unit": "D",
+   "source_name": "Admission Circular BD",
+   "source_link": "https://admissioncircular.bd/question-solution/jnu-d-unit-2025-26"
+  },
+  {
+   "slug": "gst-a",
+   "university": "গুচ্ছভুক্ত সাধারণ এবং বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়",
+   "short": "গুচ্ছ",
+   "name": "A ইউনিট (বিজ্ঞান)",
+   "institution": "GST",
+   "subjects": [
+    "hsc_phy",
+    "hsc_che",
+    "hsc_hmath",
+    "hsc_bio",
+    "ban",
+    "eng"
+   ],
+   "tracks": [
+    "hsc-science",
+    "du-a",
+    "gst-sci",
+    "med",
+    "agri"
+   ],
+   "questions": 100,
+   "minutes": 60,
+   "negative_mark": 0.25,
+   "link": "https://gstadmission.ac.bd",
+   "papers": [
+    {
+     "session": "2025-26",
+     "questions": 150,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/gst-a-unit-2025-26"
+    },
+    {
+     "session": "2024-25",
+     "questions": 150,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/gst-a-unit-2024-25"
+    },
+    {
+     "session": "2023-24",
+     "questions": 149,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/gst-a-unit-2023-24"
+    },
+    {
+     "session": "2022-23",
+     "questions": 150,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/gst-a-unit-2022-23"
+    },
+    {
+     "session": "2021-22",
+     "questions": 150,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/gst-a-unit-2021-22"
+    },
+    {
+     "session": "2020-21",
+     "questions": 120,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/gst-a-unit-2020-21"
+    }
+   ],
+   "unit": "A",
+   "source_name": "Admission Circular BD",
+   "source_link": "https://admissioncircular.bd/question-solution/gst-a-unit-2025-26"
+  },
+  {
+   "slug": "gst-b",
+   "university": "গুচ্ছভুক্ত সাধারণ এবং বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়",
+   "short": "গুচ্ছ",
+   "name": "B ইউনিট (মানবিক)",
+   "institution": "GST",
+   "subjects": [
+    "ban",
+    "eng",
+    "gk_bd",
+    "gk_int"
+   ],
+   "tracks": [
+    "hsc-humanities",
+    "du-b",
+    "gst-arts"
+   ],
+   "questions": 100,
+   "minutes": 60,
+   "negative_mark": 0.25,
+   "link": "https://gstadmission.ac.bd",
+   "papers": [
+    {
+     "session": "2025-26",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/gst-b-unit-2025-26"
+    },
+    {
+     "session": "2024-25",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/gst-b-unit-2024-25"
+    },
+    {
+     "session": "2023-24",
+     "questions": 90,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/gst-b-unit-2023-24"
+    },
+    {
+     "session": "2022-23",
+     "questions": 97,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/gst-b-unit-2022-23"
+    },
+    {
+     "session": "2021-22",
+     "questions": 96,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/gst-b-unit-2021-22"
+    },
+    {
+     "session": "2020-21",
+     "questions": 96,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/gst-b-unit-2020-21"
+    }
+   ],
+   "unit": "B",
+   "source_name": "Admission Circular BD",
+   "source_link": "https://admissioncircular.bd/question-solution/gst-b-unit-2025-26"
+  },
+  {
+   "slug": "gst-c",
+   "university": "গুচ্ছভুক্ত সাধারণ এবং বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়",
+   "short": "গুচ্ছ",
+   "name": "C ইউনিট (বাণিজ্য)",
+   "institution": "GST",
+   "subjects": [
+    "hsc_acc",
+    "hsc_bom",
+    "ban",
+    "eng"
+   ],
+   "tracks": [
+    "hsc-business",
+    "du-c",
+    "gst-bus"
+   ],
+   "questions": 100,
+   "minutes": 60,
+   "negative_mark": 0.25,
+   "link": "https://gstadmission.ac.bd",
+   "papers": [
+    {
+     "session": "2025-26",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/gst-c-unit-2025-26"
+    },
+    {
+     "session": "2024-25",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/gst-c-unit-2024-25"
+    },
+    {
+     "session": "2023-24",
+     "questions": 95,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/gst-c-unit-2023-24"
+    },
+    {
+     "session": "2022-23",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/gst-c-unit-2022-23"
+    },
+    {
+     "session": "2021-22",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/gst-c-unit-2021-22"
+    },
+    {
+     "session": "2020-21",
+     "questions": 99,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/gst-c-unit-2020-21"
+    }
+   ],
+   "unit": "C",
+   "source_name": "Admission Circular BD",
+   "source_link": "https://admissioncircular.bd/question-solution/gst-c-unit-2025-26"
+  },
+  {
+   "slug": "buet",
+   "university": "বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয়",
+   "short": "বুয়েট",
+   "name": "প্রকৌশল ও আরবান প্ল্যানিং",
+   "institution": "BUET",
+   "subjects": [
+    "hsc_phy",
+    "hsc_che",
+    "hsc_hmath"
+   ],
+   "tracks": [
+    "hsc-science",
+    "engg"
+   ],
+   "questions": 100,
+   "minutes": 60,
+   "negative_mark": 0.25,
+   "link": "https://ugadmission.buet.ac.bd",
+   "papers": [
+    {
+     "title": "সব বছরের বহুনির্বাচনি প্রশ্ন",
+     "source_name": "Satt Academy",
+     "link": "https://sattacademy.com/ques-bank/buet/mcq"
+    }
+   ]
+  },
+  {
+   "slug": "kuet",
+   "university": "খুলনা প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়",
+   "short": "কুয়েট",
+   "name": "প্রকৌশল ও বিজ্ঞান",
+   "institution": "KUET",
+   "subjects": [
+    "hsc_phy",
+    "hsc_che",
+    "hsc_hmath",
+    "eng"
+   ],
+   "tracks": [
+    "hsc-science",
+    "engg"
+   ],
+   "questions": 100,
+   "minutes": 60,
+   "negative_mark": 0,
+   "link": "https://admission.kuet.ac.bd",
+   "papers": [
+    {
+     "session": "2024-25",
+     "questions": 100,
+     "source_name": "Satt Academy",
+     "link": "https://sattacademy.com/khulna-university-of-engineering-technology-kuet-session-2024-2025-11-01-2025/all/mcq-questions"
+    },
+    {
+     "title": "সব বছরের বহুনির্বাচনি প্রশ্ন",
+     "source_name": "Satt Academy",
+     "link": "https://sattacademy.com/ques-bank/kuet/mcq"
+    },
+    {
+     "title": "প্রকৌশল গুচ্ছের বহুনির্বাচনি প্রশ্ন",
+     "source_name": "Satt Academy",
+     "link": "https://sattacademy.com/ques-bank/engineering-cluster-admission-test/mcq"
+    }
+   ],
+   "source_name": "Satt Academy",
+   "source_link": "https://sattacademy.com/khulna-university-of-engineering-technology-kuet-session-2024-2025-11-01-2025/all/mcq-questions"
+  },
+  {
+   "slug": "ruet",
+   "university": "রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়",
+   "short": "রুয়েট",
+   "name": "প্রকৌশল",
+   "institution": "RUET",
+   "subjects": [
+    "hsc_phy",
+    "hsc_che",
+    "hsc_hmath",
+    "eng"
+   ],
+   "tracks": [
+    "hsc-science",
+    "engg"
+   ],
+   "questions": 100,
+   "minutes": 60,
+   "negative_mark": 0,
+   "link": "https://admission.ruet.ac.bd",
+   "papers": [
+    {
+     "title": "সব বছরের বহুনির্বাচনি প্রশ্ন",
+     "source_name": "Satt Academy",
+     "link": "https://sattacademy.com/ques-bank/ruet/mcq"
+    }
+   ],
+   "source_name": "Satt Academy",
+   "source_link": "https://sattacademy.com/ques-bank/ruet/mcq"
+  },
+  {
+   "slug": "cuet",
+   "university": "চট্টগ্রাম প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়",
+   "short": "চুয়েট",
+   "name": "প্রকৌশল",
+   "institution": "CUET",
+   "subjects": [
+    "hsc_phy",
+    "hsc_che",
+    "hsc_hmath",
+    "eng"
+   ],
+   "tracks": [
+    "hsc-science",
+    "engg"
+   ],
+   "questions": 100,
+   "minutes": 60,
+   "negative_mark": 0,
+   "link": "https://www.cuet.ac.bd",
+   "papers": [
+    {
+     "title": "সব বছরের বহুনির্বাচনি প্রশ্ন",
+     "source_name": "Satt Academy",
+     "link": "https://sattacademy.com/ques-bank/cuet/mcq"
+    }
+   ],
+   "source_name": "Satt Academy",
+   "source_link": "https://sattacademy.com/ques-bank/cuet/mcq"
+  },
+  {
+   "slug": "medical",
+   "university": "মেডিকেল ও ডেন্টাল কলেজ",
+   "short": "মেডিকেল",
+   "name": "এমবিবিএস ও বিডিএস",
+   "institution": "Medical",
+   "subjects": [
+    "hsc_bio",
+    "hsc_che",
+    "hsc_phy",
+    "eng",
+    "gk_bd",
+    "gk_int"
+   ],
+   "tracks": [
+    "hsc-science",
+    "med"
+   ],
+   "questions": 100,
+   "minutes": 60,
+   "negative_mark": 0.25,
+   "link": "https://dgme.gov.bd",
+   "papers": [
+    {
+     "session": "2025-26",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/mbbs-2025-26"
+    },
+    {
+     "session": "2024-25",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/mbbs-2024-25"
+    },
+    {
+     "session": "2023-24",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/mbbs-2023-24"
+    },
+    {
+     "session": "2022-23",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/mbbs-2022-23"
+    },
+    {
+     "session": "2021-22",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/mbbs-2021-22"
+    },
+    {
+     "session": "2020-21",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/mbbs-2020-21"
+    },
+    {
+     "session": "2019-20",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/mbbs-2019-20"
+    },
+    {
+     "session": "2018-19",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/mbbs-2018-19"
+    },
+    {
+     "session": "2017-18",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/mbbs-2017-18"
+    },
+    {
+     "session": "2016-17",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/mbbs-2016-17"
+    },
+    {
+     "session": "2015-16",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/mbbs-2015-16"
+    },
+    {
+     "session": "2014-15",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/mbbs-2014-15"
+    }
+   ],
+   "source_name": "Admission Circular BD",
+   "source_link": "https://admissioncircular.bd/question-solution/mbbs-2025-26"
+  },
+  {
+   "slug": "agriculture",
+   "university": "কৃষি গুচ্ছভুক্ত বিশ্ববিদ্যালয়",
+   "short": "কৃষি গুচ্ছ",
+   "name": "কৃষি ও কৃষিপ্রধান বিষয়",
+   "institution": "Agriculture",
+   "subjects": [
+    "hsc_bio",
+    "hsc_che",
+    "hsc_phy",
+    "hsc_hmath",
+    "eng"
+   ],
+   "tracks": [
+    "hsc-science",
+    "agri"
+   ],
+   "questions": 100,
+   "minutes": 60,
+   "negative_mark": 0.25,
+   "link": "https://acas.edu.bd",
+   "papers": [
+    {
+     "session": "2025-26",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/acas-agri-cluster-2025-26"
+    },
+    {
+     "session": "2024-25",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/acas-agri-cluster-2024-25"
+    },
+    {
+     "session": "2023-24",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/acas-agri-cluster-2023-24"
+    },
+    {
+     "session": "2022-23",
+     "questions": 99,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/acas-agri-cluster-2022-23"
+    },
+    {
+     "session": "2021-22",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/acas-agri-cluster-2021-22"
+    },
+    {
+     "session": "2020-21",
+     "questions": 100,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/acas-agri-cluster-2020-21"
+    },
+    {
+     "session": "2019-20",
+     "questions": 99,
+     "source_name": "Admission Circular BD",
+     "link": "https://admissioncircular.bd/question-solution/acas-agri-cluster-2019-20"
+    }
+   ],
+   "source_name": "Admission Circular BD",
+   "source_link": "https://admissioncircular.bd/question-solution/acas-agri-cluster-2025-26"
+  }
+ ],
+ "circulars": [
+  {
+   "key": "du-a-2026-27",
+   "title_en": "DU A unit (Science), 2026-27",
+   "title_bn": "ঢাবি A ইউনিট (বিজ্ঞান), ২০২৬-২৭",
+   "organisation": "ঢাকা বিশ্ববিদ্যালয়",
+   "details": "তারিখগুলো বিশ্ববিদ্যালয়ের নিজের ভর্তি ওয়েবসাইট থেকে ২৩ ডিসেম্বর ২০২৬ তারিখে নেওয়া। আবেদন বা পরীক্ষায় যাওয়ার আগে ওয়েবসাইটটি আবার দেখে নাও।",
+   "deadline": "2026-11-28T23:59",
+   "exam_on": "2026-12-12",
+   "link": "https://admission.eis.du.ac.bd",
+   "tracks": [
+    "hsc-science",
+    "du-a",
+    "gst-sci",
+    "med",
+    "agri"
+   ],
+   "unit": "du-a",
+   "apply_from": "2026-11-11",
+   "exam_time": "11:00"
+  },
+  {
+   "key": "du-b-2026-27",
+   "title_en": "DU B unit (Arts), 2026-27",
+   "title_bn": "ঢাবি B ইউনিট (কলা), ২০২৬-২৭",
+   "organisation": "ঢাকা বিশ্ববিদ্যালয়",
+   "details": "তারিখগুলো বিশ্ববিদ্যালয়ের নিজের ভর্তি ওয়েবসাইট থেকে ২৩ ডিসেম্বর ২০২৬ তারিখে নেওয়া। আবেদন বা পরীক্ষায় যাওয়ার আগে ওয়েবসাইটটি আবার দেখে নাও।",
+   "deadline": "2026-11-28T23:59",
+   "exam_on": "2026-12-19",
+   "link": "https://admission.eis.du.ac.bd",
+   "tracks": [
+    "hsc-humanities",
+    "du-b",
+    "gst-arts"
+   ],
+   "unit": "du-b",
+   "apply_from": "2026-11-11",
+   "exam_time": "11:00"
+  },
+  {
+   "key": "du-c-2026-27",
+   "title_en": "DU C unit (Business), 2026-27",
+   "title_bn": "ঢাবি C ইউনিট (ব্যবসায় শিক্ষা), ২০২৬-২৭",
+   "organisation": "ঢাকা বিশ্ববিদ্যালয়",
+   "details": "তারিখগুলো বিশ্ববিদ্যালয়ের নিজের ভর্তি ওয়েবসাইট থেকে ২৩ ডিসেম্বর ২০২৬ তারিখে নেওয়া। আবেদন বা পরীক্ষায় যাওয়ার আগে ওয়েবসাইটটি আবার দেখে নাও।",
+   "deadline": "2026-11-28T23:59",
+   "exam_on": "2026-12-26",
+   "link": "https://admission.eis.du.ac.bd",
+   "tracks": [
+    "hsc-business",
+    "du-c",
+    "gst-bus"
+   ],
+   "unit": "du-c",
+   "apply_from": "2026-11-11",
+   "exam_time": "11:00",
+   "admit_card_on": "2026-12-07"
+  },
+  {
+   "key": "du-fine-arts-2026-27",
+   "title_en": "DU Fine Arts unit, 2026-27",
+   "title_bn": "ঢাবি চারুকলা ইউনিট, ২০২৬-২৭",
+   "organisation": "ঢাকা বিশ্ববিদ্যালয়",
+   "details": "তারিখগুলো বিশ্ববিদ্যালয়ের নিজের ভর্তি ওয়েবসাইট থেকে ২৩ ডিসেম্বর ২০২৬ তারিখে নেওয়া। আবেদন বা পরীক্ষায় যাওয়ার আগে ওয়েবসাইটটি আবার দেখে নাও।",
+   "deadline": "2026-11-28T23:59",
+   "exam_on": "2026-12-22",
+   "link": "https://admission.eis.du.ac.bd",
+   "tracks": [
+    "hsc-science",
+    "hsc-business",
+    "hsc-humanities",
+    "du-a",
+    "du-b",
+    "du-c",
+    "gst-sci",
+    "gst-arts",
+    "gst-bus"
+   ],
+   "apply_from": "2026-11-11"
+  },
+  {
+   "key": "ru-a-2026-27",
+   "title_en": "RU A unit, 2026-27",
+   "title_bn": "রাবি A ইউনিট, ২০২৬-২৭",
+   "organisation": "রাজশাহী বিশ্ববিদ্যালয়",
+   "details": "তারিখগুলো বিশ্ববিদ্যালয়ের নিজের ভর্তি ওয়েবসাইট থেকে ২৩ ডিসেম্বর ২০২৬ তারিখে নেওয়া। আবেদন বা পরীক্ষায় যাওয়ার আগে ওয়েবসাইটটি আবার দেখে নাও।",
+   "deadline": "2026-11-30T23:59",
+   "exam_on": "2027-02-20",
+   "link": "https://admission.ru.ac.bd",
+   "tracks": [
+    "hsc-humanities",
+    "du-b",
+    "gst-arts"
+   ],
+   "unit": "ru-a",
+   "apply_from": "2026-11-15"
+  },
+  {
+   "key": "ru-b-2026-27",
+   "title_en": "RU B unit, 2026-27",
+   "title_bn": "রাবি B ইউনিট, ২০২৬-২৭",
+   "organisation": "রাজশাহী বিশ্ববিদ্যালয়",
+   "details": "তারিখগুলো বিশ্ববিদ্যালয়ের নিজের ভর্তি ওয়েবসাইট থেকে ২৩ ডিসেম্বর ২০২৬ তারিখে নেওয়া। আবেদন বা পরীক্ষায় যাওয়ার আগে ওয়েবসাইটটি আবার দেখে নাও।",
+   "deadline": "2026-11-30T23:59",
+   "exam_on": "2027-02-12",
+   "link": "https://admission.ru.ac.bd",
+   "tracks": [
+    "hsc-business",
+    "du-c",
+    "gst-bus"
+   ],
+   "unit": "ru-b",
+   "apply_from": "2026-11-15"
+  },
+  {
+   "key": "ru-c-2026-27",
+   "title_en": "RU C unit, 2026-27",
+   "title_bn": "রাবি C ইউনিট, ২০২৬-২৭",
+   "organisation": "রাজশাহী বিশ্ববিদ্যালয়",
+   "details": "তারিখগুলো বিশ্ববিদ্যালয়ের নিজের ভর্তি ওয়েবসাইট থেকে ২৩ ডিসেম্বর ২০২৬ তারিখে নেওয়া। আবেদন বা পরীক্ষায় যাওয়ার আগে ওয়েবসাইটটি আবার দেখে নাও।",
+   "deadline": "2026-11-30T23:59",
+   "exam_on": "2027-02-13",
+   "link": "https://admission.ru.ac.bd",
+   "tracks": [
+    "hsc-science",
+    "du-a",
+    "gst-sci",
+    "med",
+    "agri"
+   ],
+   "unit": "ru-c",
+   "apply_from": "2026-11-15"
+  },
+  {
+   "key": "jnu-a-2026-27",
+   "title_en": "JnU A unit, 2026-27",
+   "title_bn": "জবি A ইউনিট, ২০২৬-২৭",
+   "organisation": "জগন্নাথ বিশ্ববিদ্যালয়",
+   "details": "আবেদনের শেষ সময় হিসেবে ফি জমার শেষ সময়টি দেওয়া। তারিখগুলো বিশ্ববিদ্যালয়ের নিজের ভর্তি ওয়েবসাইট থেকে ২৩ ডিসেম্বর ২০২৬ তারিখে নেওয়া। আবেদন বা পরীক্ষায় যাওয়ার আগে ওয়েবসাইটটি আবার দেখে নাও।",
+   "deadline": "2026-12-11T23:59",
+   "exam_on": "2027-01-01",
+   "link": "https://jnuadmission.com",
+   "tracks": [
+    "hsc-science",
+    "du-a",
+    "gst-sci",
+    "med",
+    "agri"
+   ],
+   "unit": "jnu-a",
+   "exam_time": "10:00",
+   "admit_card_on": "2026-12-18"
+  },
+  {
+   "key": "jnu-b-2026-27",
+   "title_en": "JnU B unit, 2026-27",
+   "title_bn": "জবি B ইউনিট, ২০২৬-২৭",
+   "organisation": "জগন্নাথ বিশ্ববিদ্যালয়",
+   "details": "আবেদনের শেষ সময় হিসেবে ফি জমার শেষ সময়টি দেওয়া। তারিখগুলো বিশ্ববিদ্যালয়ের নিজের ভর্তি ওয়েবসাইট থেকে ২৩ ডিসেম্বর ২০২৬ তারিখে নেওয়া। আবেদন বা পরীক্ষায় যাওয়ার আগে ওয়েবসাইটটি আবার দেখে নাও।",
+   "deadline": "2026-12-11T23:59",
+   "exam_on": "2027-01-15",
+   "link": "https://jnuadmission.com",
+   "tracks": [
+    "hsc-humanities",
+    "du-b",
+    "gst-arts"
+   ],
+   "unit": "jnu-b",
+   "exam_time": "10:00"
+  },
+  {
+   "key": "jnu-c-2026-27",
+   "title_en": "JnU C unit, 2026-27",
+   "title_bn": "জবি C ইউনিট, ২০২৬-২৭",
+   "organisation": "জগন্নাথ বিশ্ববিদ্যালয়",
+   "details": "আবেদনের শেষ সময় হিসেবে ফি জমার শেষ সময়টি দেওয়া। তারিখগুলো বিশ্ববিদ্যালয়ের নিজের ভর্তি ওয়েবসাইট থেকে ২৩ ডিসেম্বর ২০২৬ তারিখে নেওয়া। আবেদন বা পরীক্ষায় যাওয়ার আগে ওয়েবসাইটটি আবার দেখে নাও।",
+   "deadline": "2026-12-11T23:59",
+   "exam_on": "2027-01-22",
+   "link": "https://jnuadmission.com",
+   "tracks": [
+    "hsc-business",
+    "du-c",
+    "gst-bus"
+   ],
+   "unit": "jnu-c",
+   "exam_time": "10:00"
+  },
+  {
+   "key": "jnu-d-2026-27",
+   "title_en": "JnU D unit, 2026-27",
+   "title_bn": "জবি D ইউনিট, ২০২৬-২৭",
+   "organisation": "জগন্নাথ বিশ্ববিদ্যালয়",
+   "details": "আবেদনের শেষ সময় হিসেবে ফি জমার শেষ সময়টি দেওয়া। তারিখগুলো বিশ্ববিদ্যালয়ের নিজের ভর্তি ওয়েবসাইট থেকে ২৩ ডিসেম্বর ২০২৬ তারিখে নেওয়া। আবেদন বা পরীক্ষায় যাওয়ার আগে ওয়েবসাইটটি আবার দেখে নাও।",
+   "deadline": "2026-12-11T23:59",
+   "exam_on": "2027-01-23",
+   "link": "https://jnuadmission.com",
+   "tracks": [
+    "hsc-science",
+    "hsc-business",
+    "hsc-humanities",
+    "du-a",
+    "du-b",
+    "du-c",
+    "gst-sci",
+    "gst-arts",
+    "gst-bus"
+   ],
+   "unit": "jnu-d",
+   "exam_time": "10:00"
+  },
+  {
+   "key": "jnu-e-2026-27",
+   "title_en": "JnU E unit, 2026-27",
+   "title_bn": "জবি E ইউনিট, ২০২৬-২৭",
+   "organisation": "জগন্নাথ বিশ্ববিদ্যালয়",
+   "details": "আবেদনের শেষ সময় হিসেবে ফি জমার শেষ সময়টি দেওয়া। তারিখগুলো বিশ্ববিদ্যালয়ের নিজের ভর্তি ওয়েবসাইট থেকে ২৩ ডিসেম্বর ২০২৬ তারিখে নেওয়া। আবেদন বা পরীক্ষায় যাওয়ার আগে ওয়েবসাইটটি আবার দেখে নাও।",
+   "deadline": "2026-12-11T23:59",
+   "exam_on": "2027-01-08",
+   "link": "https://jnuadmission.com",
+   "tracks": [
+    "hsc-science",
+    "hsc-business",
+    "hsc-humanities",
+    "du-a",
+    "du-b",
+    "du-c",
+    "gst-sci",
+    "gst-arts",
+    "gst-bus"
+   ],
+   "exam_time": "10:00"
+  },
+  {
+   "key": "kuet-2026-27",
+   "title_en": "KUET admission test, 2026-27",
+   "title_bn": "কুয়েট ভর্তি পরীক্ষা, ২০২৬-২৭",
+   "organisation": "খুলনা প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়",
+   "details": "তারিখগুলো বিশ্ববিদ্যালয়ের নিজের ভর্তি ওয়েবসাইট থেকে ২৩ ডিসেম্বর ২০২৬ তারিখে নেওয়া। আবেদন বা পরীক্ষায় যাওয়ার আগে ওয়েবসাইটটি আবার দেখে নাও।",
+   "deadline": "2026-12-10T23:59",
+   "exam_on": "2027-01-08",
+   "link": "https://admission.kuet.ac.bd",
+   "tracks": [
+    "hsc-science",
+    "engg"
+   ],
+   "unit": "kuet",
+   "result_on": "2027-01-21"
+  },
+  {
+   "key": "ruet-2026-27",
+   "title_en": "RUET admission test, 2026-27",
+   "title_bn": "রুয়েট ভর্তি পরীক্ষা, ২০২৬-২৭",
+   "organisation": "রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়",
+   "details": "ফলাফলের তারিখ সম্ভাব্য। তারিখগুলো বিশ্ববিদ্যালয়ের নিজের ভর্তি ওয়েবসাইট থেকে ২৩ ডিসেম্বর ২০২৬ তারিখে নেওয়া। আবেদন বা পরীক্ষায় যাওয়ার আগে ওয়েবসাইটটি আবার দেখে নাও।",
+   "deadline": "2027-01-07T17:00",
+   "exam_on": "2027-01-28",
+   "link": "https://admission.ruet.ac.bd",
+   "tracks": [
+    "hsc-science",
+    "engg"
+   ],
+   "unit": "ruet",
+   "apply_from": "2026-12-12",
+   "exam_time": "09:30",
+   "admit_card_on": "2027-01-20",
+   "result_on": "2027-02-08",
+   "dates_tentative": true
+  }
+ ]
+}

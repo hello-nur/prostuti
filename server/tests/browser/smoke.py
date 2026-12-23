@@ -477,7 +477,7 @@ with sync_playwright() as p:
 
     page.goto(BASE + "/exam-calendar?groups=all")
     expect(page.get_by_role("heading", name="Browser check admission")).to_be_visible()
-    page.get_by_role("button", name="I will sit this").click()
+    page.get_by_role("listitem").filter(has_text="Browser check admission").get_by_role("button", name="I will sit this").click()
     expect(page.get_by_text("Your next exam")).to_be_visible()
     shot(page, "25a-phone-exam-calendar")
     page.goto(BASE + "/dashboard")

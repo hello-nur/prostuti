@@ -1,6 +1,7 @@
 package catalog
 
 import (
+	"cmp"
 	"context"
 	"math/rand/v2"
 	"net/url"
@@ -70,7 +71,7 @@ func Sheet(ctx context.Context, attempt *models.Attempt, answers []models.Attemp
 	}
 
 	link := MediaLinker(ctx)
-	version := models.StudyVersion(ctx)
+	version := cmp.Or(attempt.Settings.V.Version, models.StudyVersion(ctx))
 	sheet := make([]SheetQuestion, 0, len(answers))
 	for _, a := range answers {
 		q := a.Question.In(version)

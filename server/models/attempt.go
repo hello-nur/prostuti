@@ -40,6 +40,8 @@ type AttemptSettings struct {
 	Board      string  `json:"board,omitempty"`
 	Year       int     `json:"year,omitempty"`
 	Language   string  `json:"language,omitempty"`
+	// Version is the version the whole set is shown in, when that is not the student's own: admission is Bangla only.
+	Version string `json:"version,omitempty"`
 	// TemplateID is the mock template the test was built from, with its counts as they were then.
 	TemplateID int64          `json:"template_id,omitempty"`
 	Parts      []TemplatePart `json:"parts,omitempty"`

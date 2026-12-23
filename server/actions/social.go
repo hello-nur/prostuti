@@ -172,7 +172,7 @@ func StartChallenge(ctx context.Context, user *models.User, friendID, subjectID 
 		return nil, nil, ErrChallengeLimit
 	}
 
-	ids, err := pickFresh(ctx, user, PublishedMCQs().WhereEq("subject_id", subjectID), 10)
+	ids, err := pickFresh(ctx, user, user.Version(), PublishedMCQs().WhereEq("subject_id", subjectID), 10)
 	if err != nil {
 		return nil, nil, err
 	}

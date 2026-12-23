@@ -17,6 +17,7 @@ const shared: Record<string, string> = {
     '/admin/ai': '/ai-practice',
     '/admin/syllabus': '/dashboard#subjects',
     '/admin/exams': '/exams',
+    '/admin/admission': '/admission',
     '/admin/question-papers': '/papers',
     '/admin/users': '/friends',
     '/admin/board': '/ask',

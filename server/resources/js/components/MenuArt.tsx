@@ -7,6 +7,14 @@ const pictures: Record<string, string> = {
         '<rect x="16" y="31" width="36" height="6" rx="2" fill="#fff"/>' +
         '<rect x="9" y="14" width="42" height="12" rx="3" fill="#ffb627"/>' +
         '<rect x="13" y="17" width="34" height="6" rx="2" fill="#fff"/>',
+    '/admission':
+        '<path d="M8 26 32 9l24 17z" fill="#8a5cf0"/>' +
+        '<rect x="11" y="28" width="42" height="24" fill="#f1eaff"/>' +
+        '<path d="M17 29v22M27 29v22M37 29v22M47 29v22" stroke="#cbb8f7" stroke-width="5"/>' +
+        '<rect x="7" y="50" width="50" height="7" rx="3" fill="#5a3aa8"/>' +
+        '<circle cx="32" cy="20" r="3.5" fill="#fff"/>' +
+        '<circle cx="48" cy="46" r="10" fill="#22b07d"/>' +
+        '<path d="M43.5 46l3 3.5 6-6.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
     '/books':
         '<rect x="12" y="7" width="40" height="50" rx="6" fill="#178a5e"/>' +
         '<rect x="12" y="7" width="9" height="50" rx="4" fill="#0f6b48"/>' +
