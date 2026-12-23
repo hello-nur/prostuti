@@ -107,13 +107,15 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 ### S.6c Read a chapter like the book
 
 - [x] Read opens a chapter's own pages of the NCTB textbook.
+- [x] A subject without page numbers opens its full book, marked as the full book.
 - [ ] Page numbers of the books that `book_chapters.json` does not have yet.
+- [ ] Later: our own copies of the books on the server, so that reading does not depend on Google Drive's limits.
 
-**Build:** Read shows the chapter's pages of NCTB's own PDF inside the site, from its first to its last page, counted from 1. It never downloads the whole book: a page needs a few hundred kilobytes, fetched in small parts straight from NCTB's Google Drive, or through our server when a browser cannot. Nothing is stored. When Google Drive holds a book back because too many people opened it, Read says so and offers to try again. It always opens at the chapter's first page, offers "Continue from page" for the last page read, and follows the student's version, or opens the other version's book when only that one is known. A chapter without pages opens our own text when it has a published one, and has no Read button otherwise. Full textbooks keep their own Books menu.
+**Build:** Read shows the chapter's pages of NCTB's own PDF inside the site, from its first to its last page, counted from 1. It never downloads the whole book: a page needs a few hundred kilobytes, fetched in small parts straight from NCTB's Google Drive, or through our server when a browser cannot. Nothing is stored. When Google Drive holds a book back because too many people opened it, Read says so and offers to try again. It always opens at the chapter's first page, offers "Continue from page" for the last page read, and follows the student's version, or opens the other version's book when only that one is known. A chapter without pages opens our own text when it has a published one. Otherwise its button says "Full book" and opens the subject's whole textbook in Google Drive's viewer, and the subject page says that reading by chapter is coming. Full textbooks keep their own Books menu.
 
 **Chapters:** a subject's chapters follow the contents page of its book, in number and name. `chapters.book_bn_from`, `book_bn_to`, `book_en_from` and `book_en_to` count from the first page of the PDF, not as printed. A starter chapter that the book does not have keeps its questions and comes last. The Android app keeps the numbers it was released with, in `chapters.app_number`.
 
-**Rights:** NCTB books are copyrighted, so we never keep or convert a copy. Our own chapter texts are in our own words with our own drawings or free ones.
+**Rights:** NCTB books are copyrighted, so for now we keep no copy and ask NCTB before we do. Our own chapter texts are in our own words with our own drawings or free ones.
 
 **Admin:** Reading shows which chapters have pages; Textbook pages sets a whole subject at once, with a preview. A new textbook address clears that book's page numbers. Starter pages live in `server/database/seeders/data/book_chapters.json` and never replace what staff set. Starter texts live in `server/database/seeders/data/reading/<subject>/<chapter>.<version>.md`; only the ones in `checkedReadings` are published.
 

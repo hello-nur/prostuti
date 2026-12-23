@@ -197,6 +197,11 @@ func TestTheBooksMenuHasTheTextbooksOfTheStudentsSubjects(t *testing.T) {
 		t.Fatalf("want one shared book, got %d", n)
 	}
 	client.ActingAs(&student).Get("/books/none").AssertNotFound()
+
+	// A subject without page numbers still leads to its whole book.
+	client.ActingAs(&student).Get("/subjects/c6_sci").AssertOK().
+		AssertProp("subject.book_bn", *subject(t, client, "c6_sci").BookBn).AssertProp("chapters.0.has_reading", false)
+	client.ActingAs(&student).Get("/books/c6_sci").AssertOK().AssertProp("subject.books.0.version", "bn")
 	// A page that does not exist still knows who is signed in, so it keeps the student's header.
 	client.ActingAs(&student).Get("/no-such-page").AssertNotFound().AssertProp("auth.user.id", student.ID)
 }
