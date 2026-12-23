@@ -79,4 +79,5 @@ var All = []db.Migration{
 	{Name: "2026_12_23_000001_add_book_pages_to_chapters", Run: addBookPagesToChapters},
 	{Name: "2026_12_23_000002_add_look_to_users", Run: addLookToUsers},
 	{Name: "2026_12_23_000003_create_official_items", Run: createOfficialItems},
+	{Name: "2026_12_23_000004_add_sources_to_exam_routines", Run: addSourcesToExamRoutines},
 }

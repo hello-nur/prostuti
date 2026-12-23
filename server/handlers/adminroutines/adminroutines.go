@@ -39,6 +39,8 @@ type Form struct {
 	PaperNameBn string `json:"paper_name_bn"`
 	StartsAt    string `json:"starts_at"`
 	Link        string `json:"link"`
+	SourceName  string `json:"source_name"`
+	SourceLink  string `json:"source_link"`
 }
 
 func (f *Form) Rules() validation.Rules {
@@ -48,17 +50,26 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.PaperNameBn, rule.Required, rule.Max(150)),
 		rule.Field(&f.StartsAt, rule.Required, rule.DateFormat(LocalTime)),
 		rule.Field(&f.Link, rule.Max(500), rule.When(f.Link != "", rule.URLSchemes("https", "http"))),
+		rule.Field(&f.SourceName, rule.Max(150), rule.When(f.SourceLink != "", rule.Required)),
+		rule.Field(&f.SourceLink, rule.Max(500), rule.When(f.SourceLink != "", rule.URLSchemes("https", "http"))),
 	)
 }
 
 func (f *Form) values() db.Values {
 	starts, _ := time.ParseInLocation(LocalTime, f.StartsAt, actions.Dhaka)
-	var link *string
-	if f.Link != "" {
-		link = &f.Link
+
+	return db.Values{
+		"track_id": f.TrackID, "paper_name_en": f.PaperNameEn, "paper_name_bn": f.PaperNameBn, "starts_at": starts,
+		"link": filled(f.Link), "source_name": filled(f.SourceName), "source_link": filled(f.SourceLink),
+	}
+}
+
+func filled(s string) *string {
+	if s == "" {
+		return nil
 	}
 
-	return db.Values{"track_id": f.TrackID, "paper_name_en": f.PaperNameEn, "paper_name_bn": f.PaperNameBn, "starts_at": starts, "link": link}
+	return &s
 }
 
 func Store(r *web.Request) *web.Response {
@@ -69,7 +80,7 @@ func Store(r *web.Request) *web.Response {
 	v := form.values()
 	paper := models.ExamRoutine{
 		TrackID: form.TrackID, PaperNameEn: form.PaperNameEn, PaperNameBn: form.PaperNameBn,
-		StartsAt: v["starts_at"].(time.Time), Link: v["link"].(*string),
+		StartsAt: v["starts_at"].(time.Time), Link: filled(form.Link), SourceName: filled(form.SourceName), SourceLink: filled(form.SourceLink),
 	}
 	if err := model.Create(r, &paper); err != nil {
 		return web.Fail(err)

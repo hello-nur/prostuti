@@ -97,9 +97,7 @@ export default function Official({
 
             {filters.kind === 'question' && (
                 <p className="mt-4 rounded-xl bg-pri-soft px-4 py-3 text-sm">
-                    {t(
-                        'Sample answers and marking guides are from the boards. Most of their question papers come without answers.',
-                    )}{' '}
+                    {t('The boards publish most question papers without answers.')}{' '}
                     <Link href="/papers" className="font-medium text-pri hover:underline">
                         {t('Papers with answers on Prostuti')} →
                     </Link>

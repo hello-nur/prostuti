@@ -4,6 +4,7 @@ package learn
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 
 	"go.laravel.com/db"
@@ -326,8 +327,18 @@ func Routine(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	rows := make([]routineRow, len(papers))
+	sources := []routineSource{}
 	for i, p := range papers {
 		rows[i] = routineRow{ExamRoutine: p, When: p.StartsAt.In(actions.Dhaka).Format("Mon 2 Jan 2006, 3:04 PM")}
+		if p.SourceName != nil {
+			from := routineSource{Name: *p.SourceName}
+			if p.SourceLink != nil {
+				from.Link = *p.SourceLink
+			}
+			if !slices.Contains(sources, from) {
+				sources = append(sources, from)
+			}
+		}
 	}
 	head.Merge(r, head.Head{
 		Title: fmt.Sprintf("%s exam routine · %s", track.NameEn, cfg.Public.Routines.Title), TitleTemplate: titles,
@@ -340,12 +351,16 @@ func Routine(r *web.Request) *web.Response {
 		Level  models.Level
 		Track  models.Track
 		Papers []routineRow
-		Learn  bool
+		// Sources are where the dates were collected from, each once.
+		Sources []routineSource
+		Learn   bool
 	}{
 		page:  page{SignedIn: signedIn(r), Theme: look.Theme(r), Crumbs: []crumb{{"Learn", "/learn"}, {level.NameEn, "/learn/" + level.Slug}, {track.NameEn, base}}},
-		Level: level, Track: track, Papers: rows, Learn: cfg.Public.Learn.On,
+		Level: level, Track: track, Papers: rows, Sources: sources, Learn: cfg.Public.Learn.On,
 	})
 }
+
+type routineSource struct{ Name, Link string }
 
 type routineRow struct {
 	models.ExamRoutine

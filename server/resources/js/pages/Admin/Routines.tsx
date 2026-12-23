@@ -10,6 +10,8 @@ interface Paper {
     paper_name_bn: string;
     starts_at: string;
     link: string | null;
+    source_name: string | null;
+    source_link: string | null;
     track?: Track;
 }
 
@@ -73,6 +75,7 @@ export default function Routines({ routines, tracks, now }: { routines: Paper[];
                                 <b>{p.paper_name_en}</b> · {p.paper_name_bn}
                                 <span className="block text-xs text-mute">
                                     {p.track?.name_en} · {bdTime(p.starts_at)}
+                                    {p.source_name && ` · from ${p.source_name}`}
                                 </span>
                             </span>
                             <button
@@ -107,6 +110,8 @@ function PaperForm({ tracks, paper, onDone }: { tracks: Track[]; paper?: Paper; 
         paper_name_bn: paper?.paper_name_bn ?? '',
         starts_at: paper ? localInput(paper.starts_at) : '',
         link: paper?.link ?? '',
+        source_name: paper?.source_name ?? '',
+        source_link: paper?.source_link ?? '',
     });
 
     return (
@@ -167,6 +172,24 @@ function PaperForm({ tracks, paper, onDone }: { tracks: Track[]; paper?: Paper; 
                     placeholder="https://"
                     value={form.data.link}
                     onChange={(e) => form.setData('link', e.target.value)}
+                />
+            </label>
+            <label className="block">
+                <span className="font-medium">Where the date came from (students see this)</span>
+                <input
+                    className="field mt-1"
+                    placeholder="Dhaka Board notice, 24 August 2026"
+                    value={form.data.source_name}
+                    onChange={(e) => form.setData('source_name', e.target.value)}
+                />
+            </label>
+            <label className="block">
+                <span className="font-medium">Link to that page (optional)</span>
+                <input
+                    className="field mt-1"
+                    placeholder="https://"
+                    value={form.data.source_link}
+                    onChange={(e) => form.setData('source_link', e.target.value)}
                 />
             </label>
             {Object.values(form.errors).length > 0 && (

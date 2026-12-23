@@ -17,7 +17,9 @@ type OfficialSource struct {
 	// Collect is off for sites that programs cannot read; students get a link to them instead.
 	Collect bool `json:"collect"`
 	Active  bool `json:"active"`
-	Sort    int  `json:"sort"`
+	// HideGuides keeps marking guides, which boards write for examiners, out of the students' list.
+	HideGuides bool `json:"hide_guides"`
+	Sort       int  `json:"sort"`
 	// Problem is why the last check found nothing; nil when it worked.
 	CheckedAt *time.Time `json:"checked_at"`
 	Problem   *string    `json:"problem"`

@@ -25,6 +25,7 @@ var All = []laravel.Seeder{
 	{Name: "written_questions", Run: WrittenQuestions, WithoutEvents: true},
 	{Name: "templates", Run: Templates, WithoutEvents: true},
 	{Name: "ielts", Run: IELTS, WithoutEvents: true},
+	{Name: "exam_routines", Run: ExamRoutines, WithoutEvents: true},
 	{Name: "help", Run: Help, WithoutEvents: true},
 }
 

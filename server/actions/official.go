@@ -129,7 +129,8 @@ func keepOfficial(ctx context.Context, source *models.OfficialSource, entries []
 		hash := sha256.Sum256([]byte(e.Link))
 		rows = append(rows, db.Values{
 			"source_id": source.ID, "kind": kind, "title": e.Title, "link": e.Link, "link_hash": hex.EncodeToString(hash[:]),
-			"levels": db.JSON[[]string]{V: levels}, "year": year, "published_on": on, "created_at": now, "updated_at": now,
+			"levels": db.JSON[[]string]{V: levels}, "year": year, "published_on": on, "hidden": source.HideGuides && official.IsGuide(e.Title),
+			"created_at": now, "updated_at": now,
 		})
 	}
 	if len(rows) == 0 {

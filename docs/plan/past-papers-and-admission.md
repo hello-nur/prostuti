@@ -40,7 +40,7 @@ Step 2 of the website upgrade. Website only: the Android app follows once the we
 
 - [x] Done
 
-**Build:** at `/official`, students see what the education boards publish: notices, exam routines, and question papers with any official sample answers. The server reads the boards' own pages every three hours and keeps only titles and links; files open on the official site. A student sees their own class's items and can show every class. Sites that programs cannot read are listed as links.
+**Build:** at `/official`, students see what the education boards publish: notices, exam routines, and question papers with any official sample answers. The server reads the boards' own pages every three hours and keeps only titles and links; files open on the official site. A student sees their own class's items and can show every class. Sites that programs cannot read are listed as links. Marking guides written for examiners are hidden unless staff show them for that source.
 
 **Admin:** Board notices (which pages are read, check one now, why a page failed, hide an item or move it to another tab). Only `.gov.bd` pages can be added.
 

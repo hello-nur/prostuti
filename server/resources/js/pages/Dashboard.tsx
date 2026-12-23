@@ -687,6 +687,8 @@ interface RoutinePaper {
     paper_name_bn: string;
     starts_at: string;
     link: string | null;
+    source_name: string | null;
+    source_link: string | null;
 }
 
 function Countdown({ papers }: { papers: RoutinePaper[] }) {
@@ -744,15 +746,31 @@ function Countdown({ papers }: { papers: RoutinePaper[] }) {
                     ))}
                 </ol>
             )}
-            {next.link && (
-                <a
-                    href={next.link}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-2 inline-block text-xs text-pri hover:underline"
-                >
-                    {t('Official routine ↗')}
-                </a>
+            {(next.link || next.source_name) && (
+                <p className="mt-2 flex flex-wrap gap-x-3 text-xs text-mute">
+                    {next.link && (
+                        <a href={next.link} target="_blank" rel="noreferrer" className="text-pri hover:underline">
+                            {t('Official routine ↗')}
+                        </a>
+                    )}
+                    {next.source_name && (
+                        <span>
+                            {t('Dates from:')}{' '}
+                            {next.source_link ? (
+                                <a
+                                    href={next.source_link}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="text-pri hover:underline"
+                                >
+                                    {next.source_name}
+                                </a>
+                            ) : (
+                                next.source_name
+                            )}
+                        </span>
+                    )}
+                </p>
             )}
         </section>
     );
