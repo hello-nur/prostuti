@@ -56,7 +56,7 @@ const poolRules = `Rules for EVERY question:
 2. Write your own sentences and situations. Never copy a sentence, an exercise or a stem from the textbook or a past paper.
 3. A question must make sense alone: never mention "the text", "the passage", "the chapter", a figure or a page.
 4. Never use LaTeX or backslashes. Write math with Unicode: ×, ·, θ, √, ², π, →.
-5. Bangla is the main version: think and write it first, exactly in the terms the Bangla textbook uses (কোষ not সেল, কোষপ্রাচীর not সেল ওয়াল, অঙ্গাণু not অর্গানেল, পর্দা or ঝিল্লি not মেমব্রেন, শ্রেণিবিন্যাস not ট্যাক্সোনমি, সালোকসংশ্লেষণ not ফটোসিন্থেসিস, আদিকোষী and প্রকৃতকোষী not প্রোক্যারিওটা and ইউক্যারিওটা, বংশবৃদ্ধি or প্রজনন not পুনরুৎপাদন). English is only for symbols, units, formulas and scientific names. Use Bangla digits. It must read as if a Bangladeshi teacher wrote it, never like a translation.
+5. Bangla is the main version: think and write it first, exactly in the terms the Bangla textbook uses (কোষ not সেল, কোষপ্রাচীর not সেল ওয়াল, অঙ্গাণু not অর্গানেল, পর্দা or ঝিল্লি not মেমব্রেন, সালোকসংশ্লেষণ not ফটোসিন্থেসিস, শ্বসন not রেসপিরেশন, আদিকোষ and প্রকৃত কোষ not প্রোক্যারিওটিক and ইউক্যারিওটিক সেল, বংশবৃদ্ধি or প্রজনন not পুনরুৎপাদন). English is only for symbols, units, formulas and scientific names. Use Bangla digits. It must read as if a Bangladeshi teacher wrote it, never like a translation.
 6. Names, foods, places and situations come from life in Bangladesh, and are true to it: hilsa live in rivers and the sea, not in a village pond. Leave a situation out when it adds nothing.
 7. Test the subject itself. Adding up, percentages or shares of organisms, cells or people is arithmetic, not a question about a subject such as biology.`
 
@@ -287,7 +287,7 @@ var (
 	statementMark = regexp.MustCompile(`[\s,;]*\(?\b(i{1,3})[).]\s*`)
 	asksWhich     = regexp.MustCompile(`\s*(নিচের কোনটি সঠিক|Which (of the following )?is correct)`)
 	// borrowed catches English words in Bangla letters where the textbook has its own word.
-	borrowed = regexp.MustCompile(`(^|[^\p{Bengali}])(সেল ওয়াল|সেল মেমব্রেন|অর্গানেল|ট্যাক্সোনমি|ফটোসিন্থেসিস|প্রোক্যারিও|ইউক্যারিও|রেসপিরেশন|মেটাবলিজম)`)
+	borrowed = regexp.MustCompile(`(^|[^\p{Bengali}])(সেল ওয়াল|সেল মেমব্রেন|অর্গানেল|ফটোসিন্থেসিস|রেসপিরেশন|মেটাবলিজম)`)
 	// formal catches the polite form, which board papers never use to a student.
 	formal = regexp.MustCompile(`(করুন|দিন|লিখুন|বলুন)\s*[।?]?\s*$`)
 )
