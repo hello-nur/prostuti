@@ -121,6 +121,7 @@ export const bn = {
     'Next paper': 'পরবর্তী পরীক্ষা',
     '{0} · in {1} days {2} hours': '{0} · আর {1} দিন {2} ঘণ্টা',
     'Full routine': 'পূর্ণ রুটিন',
+    'Dates from:': 'তারিখের উৎস:',
     'Official routine ↗': 'অফিসিয়াল রুটিন ↗',
     'Go on': 'চালিয়ে যাও',
     'Questions at a time': 'একবারে কয়টি প্রশ্ন',
@@ -1529,8 +1530,7 @@ export const bn = {
     'Every site': 'সব সাইট',
     'Only my class': 'শুধু আমার শ্রেণি',
     'Show every class': 'সব শ্রেণি দেখাও',
-    'Sample answers and marking guides are from the boards. Most of their question papers come without answers.':
-        'নমুনা উত্তর ও নম্বর প্রদান নির্দেশিকা বোর্ডের দেওয়া। বেশির ভাগ প্রশ্নপত্র বোর্ড উত্তর ছাড়া প্রকাশ করে।',
+    'The boards publish most question papers without answers.': 'বেশির ভাগ প্রশ্নপত্র বোর্ড উত্তর ছাড়া প্রকাশ করে।',
     'Papers with answers on Prostuti': 'প্রস্তুতিতে উত্তরসহ প্রশ্নপত্র',
     'Nothing here yet. We look at the official sites every few hours.':
         'এখানে এখনো কিছু নেই। আমরা কয়েক ঘণ্টা পরপর অফিসিয়াল সাইট দেখি।',

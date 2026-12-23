@@ -505,6 +505,7 @@ export interface OfficialSource {
     kind: '' | OfficialKind;
     collect: boolean;
     active: boolean;
+    hide_guides: boolean;
     checked_at: string | null;
     problem: string | null;
 }

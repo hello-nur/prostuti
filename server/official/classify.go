@@ -55,6 +55,14 @@ var (
 // boardNames is what the boards call themselves, which says nothing about the class a notice is for.
 var boardNames = strings.NewReplacer(Clean("মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড"), "", Clean("মাধ্যমিক ও উচ্চমাধ্যমিক শিক্ষা বোর্ড"), "")
 
+// GuidePattern finds marking guides by their title. It works in Go and, without regard to case, in PostgreSQL.
+const GuidePattern = "rubric|নমুনা উত্তর"
+
+var guide = regexp.MustCompile("(?i)" + GuidePattern)
+
+// IsGuide reports whether a title names a marking guide or sample answers, which boards write for their examiners.
+func IsGuide(title string) bool { return guide.MatchString(Clean(title)) }
+
 func plain(title string) string { return strings.ToLower(boardNames.Replace(Clean(title))) }
 
 func has(title string, list []string) bool {

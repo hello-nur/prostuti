@@ -71,6 +71,31 @@ func TestASourceThatCannotBeReadSaysWhy(t *testing.T) {
 	}
 }
 
+func TestMarkingGuidesStayHiddenUntilStaffShowThem(t *testing.T) {
+	client := tests.New(t)
+	client.TravelTo(dhakaTime(2026, 12, 23, 12, 0))
+	source := oneSource(t, client)
+	if err := model.Update(client.Context(), &source, db.Values{"hide_guides": true}); err != nil {
+		t.Fatal(err)
+	}
+	httpclienttest.New(client).Respond("test.gov.bd/*", httpclienttest.Text(`<table>
+<tr><td>HSC 2026 Sociology 2nd paper Rubrics</td><td><a href="/g.pdf">PDF</a></td><td>20-12-2026</td></tr>
+<tr><td>এইচএসসি ২০২৬ বাংলা নমুনা উত্তর</td><td><a href="/h.pdf">PDF</a></td><td>20-12-2026</td></tr>
+<tr><td>এইচএসসি ২০২৬ নমুনা প্রশ্ন</td><td><a href="/q.pdf">PDF</a></td><td>20-12-2026</td></tr></table>`))
+	if added, err := actions.CheckOfficialSource(client.Context(), &source); err != nil || added != 3 {
+		t.Fatalf("want 3 items, got %d (%v)", added, err)
+	}
+	student := client.Create(studentFrom("hsc-science", "Dhaka"))
+	client.ActingAs(&student).Get("/official?kind=question").AssertProp("items.total", 1).
+		AssertProp("items.data.0.link", "https://test.gov.bd/q.pdf")
+
+	manager := client.Create(factories.WithRole(models.ExamManagerRole, models.Scope{}))
+	client.ActingAs(&manager).From("/admin/official").Put("/admin/official/sources/"+strconv.FormatInt(source.ID, 10), url.Values{
+		"name_en": {source.NameEn}, "name_bn": {source.NameBn}, "url": {source.URL}, "collect": {"1"}, "active": {"1"}, "hide_guides": {"0"},
+	}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&student).Get("/official?kind=question").AssertProp("items.total", 3)
+}
+
 func TestStaffManageOfficialSources(t *testing.T) {
 	client := tests.New(t)
 	source := oneSource(t, client)

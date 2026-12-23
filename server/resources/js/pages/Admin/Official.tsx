@@ -11,10 +11,11 @@ interface Fields {
     kind: '' | OfficialKind;
     collect: boolean;
     active: boolean;
+    hide_guides: boolean;
 }
 
 const kinds: Record<OfficialKind, string> = { notice: 'Notice', routine: 'Exam routine', question: 'Question paper' };
-const blank: Fields = { name_en: '', name_bn: '', url: '', kind: '', collect: true, active: true };
+const blank: Fields = { name_en: '', name_bn: '', url: '', kind: '', collect: true, active: true, hide_guides: true };
 
 export default function Official({ sources, items }: { sources: OfficialSource[]; items: Paginated<OfficialItem> }) {
     const [editing, setEditing] = useState<OfficialSource | null>(null);
@@ -28,7 +29,7 @@ export default function Official({ sources, items }: { sources: OfficialSource[]
                 on the official site.
             </p>
 
-            <div className="mt-4 grid gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
+            <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
                 <SourceForm key={editing?.id ?? 'new'} source={editing} onDone={() => setEditing(null)} />
                 <ul className="card h-fit divide-y divide-line text-sm">
                     {sources.map((s) => (
@@ -151,6 +152,7 @@ function SourceForm({ source, onDone }: { source: OfficialSource | null; onDone:
                   kind: source.kind,
                   collect: source.collect,
                   active: source.active,
+                  hide_guides: source.hide_guides,
               }
             : blank,
     );
@@ -213,6 +215,14 @@ function SourceForm({ source, onDone }: { source: OfficialSource | null; onDone:
             <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={data.active} onChange={(e) => setData('active', e.target.checked)} />
                 Show to students
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+                <input
+                    type="checkbox"
+                    checked={data.hide_guides}
+                    onChange={(e) => setData('hide_guides', e.target.checked)}
+                />
+                Hide marking guides and sample answers written for examiners
             </label>
             <div className="flex gap-2">
                 <button className="btn-pri flex-1" disabled={processing}>
