@@ -1,0 +1,87 @@
+package feature_test
+
+import (
+	"fmt"
+	"net/url"
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	"go.laravel.com/laraveltest"
+	"go.laravel.com/model"
+
+	"app/actions"
+	"app/database/factories"
+	"app/jobs"
+	"app/models"
+	"app/tests"
+)
+
+// TestRealAISpeed times what a student waits for: AI sets of two sizes and a tutor chat that refers back to a long
+// answer. It prints everything, so a person can judge the questions and compare runs.
+func TestRealAISpeed(t *testing.T) {
+	groq := os.Getenv("REAL_GROQ_KEY")
+	if groq == "" {
+		t.Skip("set REAL_GROQ_KEY to run against the real AI")
+	}
+	client := tests.New(t, laraveltest.Env(map[string]string{"GROQ_API_KEY": groq, "GEMINI_API_KEY": os.Getenv("REAL_GEMINI_KEY")}))
+	student := client.Create(factories.Student)
+	ctx := client.Context()
+
+	for _, c := range []struct {
+		subject                    string
+		chapter, count, difficulty int
+		language                   string
+	}{{"ssc_phy", 2, 5, 5, "bn"}, {"ssc_che", 3, 10, 1, "en"}} {
+		attempt, err := actions.StartAIPractice(ctx, &student, actions.AIPracticeRequest{
+			ChapterIDs: []int64{chapterOf(t, client, c.subject, c.chapter).ID}, Count: c.count, Difficulty: c.difficulty, Language: c.language,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		started := time.Now()
+		client.Attempt(jobs.PrepareAIPractice{AttemptID: attempt.ID})
+		took := time.Since(started)
+		done, err := model.Find[models.Attempt](ctx, attempt.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("SET %s difficulty %d: %d of %d questions in %.1fs, status %s", c.subject, c.difficulty, done.Total, c.count, took.Seconds(), *done.AIStatus)
+		answers, err := model.Query[models.AttemptAnswer]().WhereEq("attempt_id", attempt.ID).With("question").OrderBy("position").Get(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, a := range answers {
+			t.Logf("  %d. %s", a.Position+1, a.Question.Stem)
+		}
+	}
+
+	as := client.ActingAs(&student).From("/tutor")
+	as.Post("/tutor/chats", url.Values{"subject": {"ssc_phy"}, "topic": {"গতি"}}).AssertRedirectContains("/tutor?chat=")
+	chat := latestTutorChat(t, client, student.ID)
+	for _, ask := range []string{"গতি অধ্যায় থেকে আমাকে ২৫টি ছোট প্রশ্ন দাও, উত্তর ছাড়া", "এই ২৫টি প্রশ্নের উত্তর দাও"} {
+		started := time.Now()
+		as.Post(fmt.Sprintf("/tutor/chats/%s/messages", chat.UUID), url.Values{"message": {ask}})
+		t.Logf("TUTOR %q took %.1fs", ask, time.Since(started).Seconds())
+	}
+	messages, err := model.Query[models.TutorMessage]().WhereEq("chat_id", chat.ID).OrderBy("id").Get(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range messages {
+		t.Logf("%s:\n%s", strings.ToUpper(m.Role), m.Content)
+	}
+
+	requests, err := model.Query[models.AIRequest]().OrderBy("id").Get(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range requests {
+		problem := "ok"
+		if r.Error != nil {
+			problem = *r.Error
+		}
+		t.Logf("AI call: %s %s %s %dms %d tokens %s", r.Purpose, r.Provider, r.Model, r.Millis, r.Tokens, problem)
+	}
+}
