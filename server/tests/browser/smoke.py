@@ -566,6 +566,8 @@ with sync_playwright() as p:
     expect(page.get_by_role("status")).to_contain_text("Profile saved")
     page.get_by_role("button", name="Switch to dark").click()
     expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+    # The page turns dark at once; the button changes when the choice is saved, and leaving before that would lose it.
+    expect(page.get_by_role("button", name="Switch to light")).to_be_visible()
     page.goto(BASE + "/dashboard")
     expect(page.locator("html")).to_have_attribute("data-theme", "dark")
     shot(page, "28d-phone-dashboard-dark")

@@ -75,6 +75,7 @@ var All = []db.Migration{
 	{Name: "2026_12_22_000012_add_study_versions", Run: addStudyVersions},
 	{Name: "2026_12_22_000013_add_reading", Run: addReading},
 	{Name: "2026_12_22_000014_add_book_sizes_to_subjects", Run: addBookSizesToSubjects},
+	{Name: "2026_12_22_000015_add_ai_set_times_and_key_use", Run: addAISetTimesAndKeyUse},
 	{Name: "2026_12_23_000001_add_type_to_ai_batches", Run: addTypeToAIBatches},
 	{Name: "2026_12_23_000001_add_book_pages_to_chapters", Run: addBookPagesToChapters},
 	{Name: "2026_12_23_000002_add_look_to_users", Run: addLookToUsers},
@@ -82,5 +83,4 @@ var All = []db.Migration{
 	{Name: "2026_12_23_000004_add_sources_to_exam_routines", Run: addSourcesToExamRoutines},
 	{Name: "2026_12_23_000005_create_paper_links", Run: createPaperLinks},
 	{Name: "2026_12_23_000006_create_admission_units", Run: createAdmissionUnits},
-	{Name: "2026_12_23_000010_add_ai_set_times_and_key_use", Run: addAISetTimesAndKeyUse},
 }
