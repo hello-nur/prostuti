@@ -15,8 +15,8 @@ func TestWrittenQuestionsAreCompleteAndNeverRepeat(t *testing.T) {
 	stems := map[string][]string{}
 	for _, q := range all {
 		in := q.Input
-		if in.Difficulty < 2 || in.Difficulty > 4 || in.Translation == nil {
-			t.Errorf("%s %d: difficulty %d or no English: %q", q.Subject, q.Chapter, in.Difficulty, in.Stem)
+		if in.Difficulty < 2 || in.Difficulty > 4 {
+			t.Errorf("%s %d: difficulty %d: %q", q.Subject, q.Chapter, in.Difficulty, in.Stem)
 		}
 		key := q.Subject + string(in.Type)
 		if ai.TooSimilar(in.Stem, stems[key]) {

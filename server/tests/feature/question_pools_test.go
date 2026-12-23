@@ -81,7 +81,7 @@ var (
 	statementsEn = []string{"i and ii", "i and iii", "ii and iii", "i, ii and iii"}
 )
 
-func TestAPoolQuestionIsSavedInBothVersionsOnceASecondAIAgrees(t *testing.T) {
+func TestAPoolQuestionIsSavedInBanglaOnceASecondAIAgrees(t *testing.T) {
 	client := tests.New(t)
 	bn, en := "ভাইরাসের ক্ষেত্রে—\ni. এটি অকোষীয়\nii. এতে নিউক্লিক এসিড আছে\niii. এটি নিজে খাদ্য তৈরি করে\nনিচের কোনটি সঠিক?", "About a virus:\ni. it has no cell\nii. it has nucleic acid\niii. it makes its own food\nWhich is correct?"
 	wrong := "ছত্রাকের কোষপ্রাচীর সম্পর্কে—\ni. কাইটিন থাকে\nii. সেলুলোজ থাকে\niii. প্রোটিন নেই\nনিচের কোনটি সঠিক?"
@@ -105,8 +105,8 @@ func TestAPoolQuestionIsSavedInBothVersionsOnceASecondAIAgrees(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if q.Stem != bn || q.Language != "bn" || q.Status != models.InReview || q.Difficulty != 4 || q.Translation == nil || q.Translation.Stem != en {
-		t.Fatalf("want the confirmed question in both versions, waiting for review, got %+v", q)
+	if q.Stem != bn || q.Language != "bn" || q.Status != models.InReview || q.Difficulty != 4 || q.Translation != nil {
+		t.Fatalf("want the confirmed question in Bangla, waiting for review, got %+v", q)
 	}
 	client.AssertDatabaseMissing("questions", db.Values{"stem": wrong})
 	client.AssertDatabaseMissing("questions", db.Values{"stem": invented})

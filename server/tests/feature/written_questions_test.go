@@ -32,8 +32,8 @@ func TestWrittenQuestionsAreLoadedOnceAndStaffChangesStay(t *testing.T) {
 		t.Fatalf("want all %d questions saved, got %d", len(written), len(saved))
 	}
 	for _, q := range saved {
-		if q.Status != models.Published || q.Language != "bn" || q.Translation == nil {
-			t.Fatalf("want a published question in both versions, got %+v", q)
+		if q.Status != models.Published || q.Language != "bn" {
+			t.Fatalf("want a published Bangla question, got %+v", q)
 		}
 	}
 
