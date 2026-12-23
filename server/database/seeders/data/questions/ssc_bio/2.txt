@@ -1,0 +1,711 @@
+# mcq 2
+কোনটি আদিকোষের উদাহরণ?
+* ব্যাকটেরিয়া
+- অ্যামিবা
+- ইস্ট
+- পেঁয়াজের কোষ
+= ব্যাকটেরিয়ার নিউক্লিয়াস সুগঠিত নয়, তাই এটি আদিকোষ। বাকিগুলো প্রকৃত কোষ।
+---
+Which is an example of a prokaryotic cell?
+* Bacterium
+- Amoeba
+- Yeast
+- Onion cell
+= The nucleus of a bacterium is not well formed, so it is a prokaryotic cell. The others are eukaryotic.
+
+# mcq 3
+প্রকৃত কোষের ক্রোমোজোমে DNA-এর সঙ্গে কোন প্রোটিন থাকে?
+* হিস্টোন
+- অ্যাকটিন
+- টিউবিউলিন
+- হিমোগ্লোবিন
+= প্রকৃত কোষের ক্রোমোজোমে DNA, হিস্টোন প্রোটিন ও অন্যান্য উপাদান থাকে। আদিকোষের ক্রোমোজোমে শুধু DNA থাকে।
+---
+Which protein is found with DNA in the chromosomes of a eukaryotic cell?
+* Histone
+- Actin
+- Tubulin
+- Haemoglobin
+= The chromosomes of a eukaryotic cell have DNA, histone protein and other components. Those of a prokaryotic cell have only DNA.
+
+# mcq 3
+জননকোষে ক্রোমোজোমের সংখ্যা জনন মাতৃকোষের তুলনায় কেমন?
+* অর্ধেক
+- সমান
+- দ্বিগুণ
+- চার গুণ
+= জনন মাতৃকোষ মিয়োসিস প্রক্রিয়ায় বিভাজিত হয়ে জননকোষ তৈরি করে, তাই ক্রোমোজোম সংখ্যা অর্ধেক হয়।
+---
+How does the number of chromosomes in a gamete compare with that in the germ mother cell?
+* Half
+- Equal
+- Double
+- Four times
+= A germ mother cell divides by meiosis to form gametes, so the number of chromosomes becomes half.
+
+# mcq 2
+পুং ও স্ত্রী জননকোষের মিলনে গঠিত প্রথম কোষকে কী বলে?
+* জাইগোট
+- গ্যামেট
+- ভ্রূণ
+- দেহকোষ
+= দুটি জননকোষের মিলনে জাইগোট হয়। জাইগোট বারবার বিভাজিত হয়ে জীবদেহ গড়ে।
+---
+What is the first cell formed by the union of a male and a female gamete called?
+* Zygote
+- Gamete
+- Embryo
+- Somatic cell
+= The union of two gametes forms the zygote. The zygote divides again and again to build the body.
+
+# mcq 2
+ছত্রাকের কোষপ্রাচীর কী দিয়ে তৈরি?
+* কাইটিন
+- সেলুলোজ
+- লিগনিন
+- পেকটিন
+= ছত্রাকের কোষপ্রাচীর কাইটিনের। সেলুলোজ, লিগনিন ও পেকটিন উদ্ভিদকোষের প্রাচীরে থাকে।
+---
+What is the cell wall of fungi made of?
+* Chitin
+- Cellulose
+- Lignin
+- Pectin
+= The cell wall of fungi is made of chitin. Cellulose, lignin and pectin are found in the wall of plant cells.
+
+# mcq 3
+পাশাপাশি দুটি উদ্ভিদকোষের মধ্যে সংযোগ রক্ষা করে কোনটি?
+* প্লাজমোডেজমাটা
+- মাইক্রোভিলাই
+- ক্রিস্টি
+- অ্যাস্টার-রে
+= কোষপ্রাচীরের ভেতর দিয়ে যাওয়া প্লাজমোডেজমাটা নামের সূক্ষ্ম সুতা পাশের কোষের সঙ্গে সংযোগ রাখে।
+---
+What keeps two neighbouring plant cells connected?
+* Plasmodesmata
+- Microvilli
+- Cristae
+- Aster rays
+= Fine threads called plasmodesmata pass through the cell wall and link a cell with its neighbours.
+
+# mcq 2
+কোষঝিল্লির ভাঁজকে কী বলে?
+* মাইক্রোভিলাই
+- ক্রিস্টি
+- গ্রানা
+- কূপ
+= কোষঝিল্লির ভাঁজ মাইক্রোভিলাই। ক্রিস্টি হলো মাইটোকন্ড্রিয়ার ভেতরের ঝিল্লির ভাঁজ।
+---
+What are the folds of the plasma membrane called?
+* Microvilli
+- Cristae
+- Grana
+- Pits
+= The folds of the plasma membrane are microvilli. Cristae are the folds of the inner membrane of a mitochondrion.
+
+# mcq 4
+কোষঝিল্লিকে বৈষম্যভেদ্য পর্দা বলা হয় কেন?
+* কিছু পদার্থকে যেতে দেয়, কিছুকে দেয় না
+- সব পদার্থকে সমানভাবে যেতে দেয়
+- কোনো পদার্থকেই যেতে দেয় না
+- শুধু কোষের ভেতর থেকে বাইরে যেতে দেয়
+= বৈষম্যভেদ্য পর্দার ভেতর দিয়ে বাছাই করা পদার্থ চলাচল করে। এভাবে কোষঝিল্লি পানি ও খনিজ লবণের চলাচল নিয়ন্ত্রণ করে।
+---
+Why is the plasma membrane called selectively permeable?
+* It lets some substances through and keeps others out
+- It lets all substances through equally
+- It lets no substance through
+- It lets substances pass only from inside to outside
+= Only selected substances pass through such a membrane. In this way the plasma membrane controls the movement of water and mineral salts.
+
+# mcq 3
+প্রোটোপ্লাজম থেকে নিউক্লিয়াস বাদ দিলে যা থাকে, তাকে কী বলে?
+* সাইটোপ্লাজম
+- নিউক্লিওপ্লাজম
+- কোষরস
+- ম্যাট্রিক্স
+= নিউক্লিয়াস ছাড়া প্রোটোপ্লাজমের বাকি অংশ সাইটোপ্লাজম।
+---
+What remains when the nucleus is left out of the protoplasm?
+* Cytoplasm
+- Nucleoplasm
+- Cell sap
+- Matrix
+= The protoplasm without the nucleus is the cytoplasm.
+
+# mcq 3
+অক্সিজোম কোথায় থাকে?
+* মাইটোকন্ড্রিয়ার ক্রিস্টির গায়ে
+- ক্লোরোপ্লাস্টের গ্রানায়
+- অমসৃণ এন্ডোপ্লাজমিক রেটিকুলামের গায়ে
+- নিউক্লিয়ার ঝিল্লিতে
+= মাইটোকন্ড্রিয়ার ক্রিস্টির গায়ে বৃন্তযুক্ত গোলাকার অক্সিজোম থাকে, যেখানে উৎসেচক সাজানো থাকে।
+---
+Where are oxisomes found?
+* On the cristae of mitochondria
+- In the grana of chloroplasts
+- On the rough endoplasmic reticulum
+- In the nuclear membrane
+= Oxisomes are stalked round bodies on the cristae of mitochondria, where enzymes are arranged.
+
+# mcq 4
+শ্বসনের কোন ধাপটি মাইটোকন্ড্রিয়ার বাইরে ঘটে?
+* গ্লাইকোলাইসিস
+- ক্রেবস চক্র
+- অ্যাসিটাইল কো-এ সৃষ্টি
+- ইলেকট্রন প্রবাহ তন্ত্র
+= শ্বসনের চারটি ধাপের মধ্যে প্রথম ধাপ গ্লাইকোলাইসিস সাইটোপ্লাজমে ঘটে। বাকি তিনটি ঘটে মাইটোকন্ড্রিয়ায়।
+---
+Which step of respiration takes place outside the mitochondria?
+* Glycolysis
+- Krebs cycle
+- Formation of acetyl Co-A
+- Electron transport system
+= Of the four steps of respiration, the first, glycolysis, takes place in the cytoplasm. The other three take place in the mitochondria.
+
+# mcq 3
+ক্লোরোপ্লাস্টের কোন অংশ সূর্যের আলো আটকে রাসায়নিক শক্তিতে পরিণত করে?
+* গ্রানা
+- স্ট্রোমা
+- ম্যাট্রিক্স
+- ক্রিস্টি
+= গ্রানা সূর্যের আলো আবদ্ধ করে রাসায়নিক শক্তিতে রূপান্তর করে। স্ট্রোমায় সেই শক্তি দিয়ে শর্করা তৈরি হয়।
+---
+Which part of a chloroplast traps sunlight and turns it into chemical energy?
+* Grana
+- Stroma
+- Matrix
+- Cristae
+= The grana trap sunlight and turn it into chemical energy. In the stroma that energy is used to make sugar.
+
+# mcq 2
+গাজরের মূল কমলা রঙের হয় কোন প্লাস্টিডের জন্য?
+* ক্রোমোপ্লাস্ট
+- ক্লোরোপ্লাস্ট
+- লিউকোপ্লাস্ট
+- কোনোটির জন্য নয়, কোষগহ্বরের জন্য
+= ক্রোমোপ্লাস্টে ক্যারোটিন নামের কমলা রঞ্জক থাকে, তাই গাজর কমলা দেখায়।
+---
+Which plastid makes the root of a carrot orange?
+* Chromoplast
+- Chloroplast
+- Leucoplast
+- No plastid, but the vacuole
+= Chromoplasts contain the orange pigment carotene, so a carrot looks orange.
+
+# mcq 4
+মাটির নিচের একটি আলু কিছুদিন রোদে রাখার পর সবুজ হয়ে গেল। কোন পরিবর্তনের জন্য এমন হলো?
+* লিউকোপ্লাস্ট থেকে ক্লোরোপ্লাস্ট
+- ক্রোমোপ্লাস্ট থেকে লিউকোপ্লাস্ট
+- ক্লোরোপ্লাস্ট থেকে ক্রোমোপ্লাস্ট
+- লাইসোজোম থেকে ক্লোরোপ্লাস্ট
+= আলো না পাওয়া অংশে বর্ণহীন লিউকোপ্লাস্ট থাকে। আলো পেলে তা ক্লোরোপ্লাস্টে রূপান্তরিত হতে পারে, তাই আলুটি সবুজ হয়েছে।
+---
+A potato from under the ground turned green after some days in the sun. Which change caused this?
+* Leucoplast to chloroplast
+- Chromoplast to leucoplast
+- Chloroplast to chromoplast
+- Lysosome to chloroplast
+= Parts that get no light have colourless leucoplasts. In light they can change into chloroplasts, so the potato turned green.
+
+# mcq 3
+কোষ থেকে হরমোন নিঃসরণ ও প্রোটিন সঞ্চয়ে কাজ করে কোন অঙ্গাণু?
+* গলজি বস্তু
+- লাইসোজোম
+- রাইবোজোম
+- সেন্ট্রোজোম
+= গলজি বস্তু হরমোনসহ বিভিন্ন পদার্থ নিঃসরণ করে এবং প্রোটিন সঞ্চয় করে রাখে।
+---
+Which organelle secretes hormones from the cell and stores protein?
+* Golgi body
+- Lysosome
+- Ribosome
+- Centrosome
+= The Golgi body secretes hormones and other substances and stores protein.
+
+# mcq 3
+এন্ডোপ্লাজমিক রেটিকুলাম অমসৃণ দেখায় কিসের উপস্থিতির জন্য?
+* রাইবোজোম
+- লাইসোজোম
+- অক্সিজোম
+- ক্রোমোজোম
+= যে এন্ডোপ্লাজমিক রেটিকুলামের গায়ে রাইবোজোম লেগে থাকে, তা অমসৃণ। রাইবোজোম না থাকলে মসৃণ।
+---
+The presence of what makes endoplasmic reticulum look rough?
+* Ribosomes
+- Lysosomes
+- Oxisomes
+- Chromosomes
+= Endoplasmic reticulum with ribosomes attached is rough. Without ribosomes it is smooth.
+
+# mcq 3
+লাইসোজোমকে "আত্মঘাতী থলে" বলা হয় কেন?
+* এর উৎসেচক বেরিয়ে কোষকেই হজম করে ফেলতে পারে
+- এটি কোষে জীবাণু ঢুকতে সাহায্য করে
+- এটি কোষ বিভাজন বন্ধ করে দেয়
+- এটি কোষের সব শক্তি খরচ করে ফেলে
+= অক্সিজেনের অভাব হলে বা পর্দা ক্ষতিগ্রস্ত হলে লাইসোজোমের উৎসেচক বেরিয়ে এসে কোষটিকেই হজম করে ফেলতে পারে।
+---
+Why is a lysosome called a "suicide bag"?
+* Its enzymes may escape and digest the cell itself
+- It helps germs to enter the cell
+- It stops the cell from dividing
+- It uses up all the energy of the cell
+= If the cell lacks oxygen or the membrane is damaged, the enzymes of the lysosome may escape and digest the cell itself.
+
+# mcq 2
+কোষ বিভাজনের সময় অ্যাস্টার-রে তৈরি করে কোনটি?
+* সেন্ট্রোজোম
+- রাইবোজোম
+- নিউক্লিওলাস
+- গলজি বস্তু
+= প্রাণিকোষের সেন্ট্রোজোম কোষ বিভাজনের সময় অ্যাস্টার-রে তৈরি করে এবং স্পিন্ডল গঠনে সাহায্য করে।
+---
+Which structure forms aster rays during cell division?
+* Centrosome
+- Ribosome
+- Nucleolus
+- Golgi body
+= The centrosome of an animal cell forms aster rays during cell division and helps to build the spindle.
+
+# mcq 3
+পরিণত অবস্থায় কোন কোষে নিউক্লিয়াস থাকে না?
+* মানুষের লোহিত রক্তকণিকা
+- মানুষের শ্বেত রক্তকণিকা
+- উদ্ভিদের সঙ্গীকোষ
+- উদ্ভিদের প্যারেনকাইমা কোষ
+= মানুষের পরিণত লোহিত রক্তকণিকা ও উদ্ভিদের পরিণত সিভকোষে নিউক্লিয়াস থাকে না।
+---
+Which cell has no nucleus when mature?
+* Human red blood cell
+- Human white blood cell
+- Companion cell of a plant
+- Parenchyma cell of a plant
+= Mature human red blood cells and mature sieve cells of plants have no nucleus.
+
+# mcq 3
+রাইবোজোম তৈরি হয় নিউক্লিয়াসের কোন অংশে?
+* নিউক্লিওলাস
+- নিউক্লিয়ার রন্ধ্র
+- ক্রোমাটিন জালিকা
+- নিউক্লিয়ার ঝিল্লি
+= নিউক্লিওলাস RNA ও প্রোটিন দিয়ে গঠিত এবং এটি রাইবোজোম তৈরি করে।
+---
+In which part of the nucleus are ribosomes made?
+* Nucleolus
+- Nuclear pore
+- Chromatin reticulum
+- Nuclear membrane
+= The nucleolus is made of RNA and protein, and it makes ribosomes.
+
+# mcq 3
+প্রাণিকোষে সাধারণত—
+i. সেন্ট্রোজোম থাকে
+ii. সঞ্চিত খাদ্য গ্লাইকোজেন
+iii. বড় কোষগহ্বর থাকে
+নিচের কোনটি সঠিক?
+* i ও ii
+- i ও iii
+- ii ও iii
+- i, ii ও iii
+= প্রাণিকোষে সেন্ট্রোজোম থাকে এবং খাদ্য গ্লাইকোজেন হিসেবে জমা হয়। বড় কোষগহ্বর উদ্ভিদকোষের বৈশিষ্ট্য।
+---
+In an animal cell there is usually—
+i. a centrosome
+ii. glycogen as stored food
+iii. a large vacuole
+Which is correct?
+* i and ii
+- i and iii
+- ii and iii
+- i, ii and iii
+= An animal cell has a centrosome and stores food as glycogen. A large vacuole is a feature of plant cells.
+
+# mcq 4
+কোনো কোষে কোষপ্রাচীর ও রাইবোজোম আছে, কিন্তু মাইটোকন্ড্রিয়া ও নিউক্লিয়ার ঝিল্লি নেই। কোষটি কার হতে পারে?
+* ব্যাকটেরিয়ার
+- আমগাছের
+- অ্যামিবার
+- মাশরুমের
+= মাইটোকন্ড্রিয়া ও নিউক্লিয়ার ঝিল্লি না থাকা আদিকোষের বৈশিষ্ট্য। দেওয়া জীবগুলোর মধ্যে শুধু ব্যাকটেরিয়াই আদিকোষী।
+---
+A cell has a cell wall and ribosomes but no mitochondria or nuclear membrane. Whose cell could it be?
+* A bacterium's
+- A mango tree's
+- An Amoeba's
+- A mushroom's
+= The absence of mitochondria and a nuclear membrane marks a prokaryotic cell. Of these organisms only the bacterium is prokaryotic.
+
+# mcq 2
+মূল ও কাণ্ডের আগায় কোন টিস্যু থাকে?
+* ভাজক টিস্যু
+- স্থায়ী টিস্যু
+- জটিল টিস্যু
+- স্ক্লেরেনকাইমা টিস্যু
+= ভাজক টিস্যুর কোষ বিভাজিত হতে পারে। মূল ও কাণ্ডের আগায় থেকে এরা উদ্ভিদকে লম্বায় বাড়ায়।
+---
+Which tissue is found at the tips of roots and stems?
+* Meristematic tissue
+- Permanent tissue
+- Complex tissue
+- Sclerenchyma tissue
+= The cells of meristematic tissue can divide. Lying at the tips of roots and stems, they make the plant grow longer.
+
+# mcq 3
+কচুরিপানা পানিতে ভেসে থাকতে পারে কোন টিস্যুর জন্য?
+* অ্যারেনকাইমা
+- ক্লোরেনকাইমা
+- কোলেনকাইমা
+- স্ক্লেরেনকাইমা
+= জলজ উদ্ভিদের প্যারেনকাইমায় বড় বড় বায়ুকুঠুরি থাকে, একে অ্যারেনকাইমা বলে। এই বাতাস উদ্ভিদকে ভাসিয়ে রাখে।
+---
+Which tissue lets water hyacinth float on water?
+* Aerenchyma
+- Chlorenchyma
+- Collenchyma
+- Sclerenchyma
+= The parenchyma of water plants has large air spaces and is called aerenchyma. The air keeps the plant afloat.
+
+# mcq 3
+ঝোড়ো বাতাসে লাউয়ের কচি ডগা নুয়ে পড়ে, কিন্তু ভাঙে না। কোন টিস্যু এর কারণ?
+* কোলেনকাইমা
+- স্ক্লেরেনকাইমা
+- জাইলেম
+- ভাজক টিস্যু
+= কোলেনকাইমা কচি কাণ্ডকে নমনীয় দৃঢ়তা দেয়, তাই তা বাঁকলেও ভাঙে না।
+---
+In a strong wind the young shoot of a bottle gourd bends but does not break. Which tissue is the reason?
+* Collenchyma
+- Sclerenchyma
+- Xylem
+- Meristematic tissue
+= Collenchyma gives a young stem flexible support, so it bends without breaking.
+
+# mcq 2
+পেয়ারা বা নাশপাতি খাওয়ার সময় দাঁতে যে শক্ত দানা লাগে, তা কী?
+* স্ক্লেরাইড
+- ট্রাকিড
+- সিভকোষ
+- ক্রোমোপ্লাস্ট
+= স্ক্লেরাইড খাটো, শক্ত ও লিগনিনযুক্ত কোষ। একে স্টোন সেলও বলে।
+---
+What are the hard grains felt between the teeth when eating a guava or a pear?
+* Sclereids
+- Tracheids
+- Sieve cells
+- Chromoplasts
+= Sclereids are short, hard, lignified cells. They are also called stone cells.
+
+# mcq 4
+পরিণত স্ক্লেরেনকাইমা কোষ মৃত হলেও উদ্ভিদের কাজে লাগে কেন?
+* লিগনিনযুক্ত পুরু প্রাচীর দৃঢ়তা দেয়
+- কোষে প্রচুর খাদ্য জমা থাকে
+- কোষগুলো দ্রুত বিভাজিত হয়
+- কোষে ক্লোরোপ্লাস্ট থাকে
+= পরিণত স্ক্লেরেনকাইমা কোষে প্রোটোপ্লাজম থাকে না। কিন্তু লিগনিনযুক্ত পুরু প্রাচীর থেকে যায়, যা উদ্ভিদকে শক্তি দেয়।
+---
+Mature sclerenchyma cells are dead. Why are they still useful to the plant?
+* Their thick lignified walls give strength
+- They store a lot of food
+- They divide quickly
+- They have chloroplasts
+= Mature sclerenchyma cells have no protoplasm. But their thick walls with lignin remain and give the plant strength.
+
+# mcq 2
+জাইলেম টিস্যুর অংশ কোনটি?
+* ভেসেল
+- সিভকোষ
+- সঙ্গীকোষ
+- বাস্ট ফাইবার
+= ভেসেল জাইলেমের কোষ। সিভকোষ, সঙ্গীকোষ ও বাস্ট ফাইবার ফ্লোয়েমের অংশ।
+---
+Which is a part of xylem tissue?
+* Vessel
+- Sieve cell
+- Companion cell
+- Bast fibre
+= Vessels are cells of xylem. Sieve cells, companion cells and bast fibres are parts of phloem.
+
+# mcq 3
+পাটের আঁশ উদ্ভিদের কোন টিস্যু থেকে পাওয়া যায়?
+* ফ্লোয়েম
+- জাইলেম
+- কোলেনকাইমা
+- ভাজক টিস্যু
+= পাটের আঁশ হলো বাস্ট ফাইবার, যা ফ্লোয়েম টিস্যুর স্ক্লেরেনকাইমা কোষ দিয়ে তৈরি।
+---
+From which tissue of the plant does jute fibre come?
+* Phloem
+- Xylem
+- Collenchyma
+- Meristematic tissue
+= Jute fibre is bast fibre, made of the sclerenchyma cells of phloem.
+
+# mcq 4
+সিভকোষের কাজ আংশিক নিয়ন্ত্রণ করে সঙ্গীকোষ। এর প্রধান কারণ কী?
+* পরিণত সিভকোষে নিউক্লিয়াস নেই
+- সিভকোষে সাইটোপ্লাজম নেই
+- সিভকোষের প্রাচীর লিগনিনযুক্ত
+- সঙ্গীকোষে নিউক্লিয়াস নেই
+= নিউক্লিয়াস কোষের সব কাজ নিয়ন্ত্রণ করে। পরিণত সিভকোষে তা না থাকায় পাশের সঙ্গীকোষের বড় নিউক্লিয়াস সেই কাজ আংশিকভাবে করে।
+---
+Companion cells partly control the work of sieve cells. What is the main reason?
+* Mature sieve cells have no nucleus
+- Sieve cells have no cytoplasm
+- The walls of sieve cells are lignified
+- Companion cells have no nucleus
+= The nucleus controls all the work of a cell. Mature sieve cells have none, so the large nucleus of the companion cell beside them partly does this work.
+
+# mcq 3
+বৃক্কের বোম্যান্স ক্যাপসুলের প্রাচীরে কোন ধরনের আবরণী টিস্যু থাকে?
+* আঁইশাকার
+- ঘনাকার
+- স্তম্ভাকার
+- স্ট্র্যাটিফাইড
+= বোম্যান্স ক্যাপসুলের প্রাচীরের কোষগুলো মাছের আঁইশের মতো চ্যাপ্টা। এরা আবরণ দেয় ও ছাঁকার কাজ করে।
+---
+Which type of epithelial tissue is in the wall of Bowman's capsule in the kidney?
+* Squamous
+- Cuboidal
+- Columnar
+- Stratified
+= The cells in the wall of Bowman's capsule are flat like fish scales. They cover and filter.
+
+# mcq 3
+শ্বাসনালির আবরণী টিস্যু দেখতে বহুস্তর মনে হলেও আসলে একস্তরী। এর নাম কী?
+* সিউডো-স্ট্র্যাটিফাইড
+- স্ট্র্যাটিফাইড
+- ঘনাকার
+- ফাইব্রাস
+= এই টিস্যুর সব কোষ ভিত্তিপর্দার ওপর এক স্তরে থাকে, কিন্তু উচ্চতা ভিন্ন হওয়ায় বহুস্তর মনে হয়।
+---
+The epithelium of the trachea looks many-layered but has only one layer. What is it called?
+* Pseudostratified
+- Stratified
+- Cuboidal
+- Fibrous
+= All the cells of this tissue stand in one layer on the basement membrane. As they differ in height, they look like many layers.
+
+# mcq 2
+কোনটি তরল যোজক টিস্যু?
+* লসিকা
+- কোমলাস্থি
+- অস্থি
+- হৃৎপেশি
+= তরল যোজক টিস্যুর মাতৃকা তরল। রক্ত ও লসিকা এর দুটি ধরন।
+---
+Which is a fluid connective tissue?
+* Lymph
+- Cartilage
+- Bone
+- Cardiac muscle
+= The matrix of fluid connective tissue is liquid. Blood and lymph are its two forms.
+
+# mcq 3
+হাত কেটে গেলে রক্ত জমাট বেঁধে রক্তপাত বন্ধ হয়। এ কাজে প্রধান ভূমিকা কার?
+* অণুচক্রিকা
+- লোহিত রক্তকণিকা
+- শ্বেত রক্তকণিকা
+- লসিকা
+= অণুচক্রিকা রক্ত জমাট বাঁধতে সাহায্য করে। লোহিত কণিকা অক্সিজেন বহন করে এবং শ্বেত কণিকা জীবাণু ধ্বংস করে।
+---
+When a hand is cut, the blood clots and the bleeding stops. What plays the main part in this?
+* Platelets
+- Red blood cells
+- White blood cells
+- Lymph
+= Platelets help blood to clot. Red cells carry oxygen and white cells destroy germs.
+
+# mcq 3
+হৃৎপেশি সম্পর্কে—
+i. আড়াআড়ি ডোরা আছে
+ii. ইচ্ছামতো সংকোচন করা যায় না
+iii. শুধু হৃৎপিণ্ডে পাওয়া যায়
+নিচের কোনটি সঠিক?
+- i ও ii
+- i ও iii
+- ii ও iii
+* i, ii ও iii
+= হৃৎপেশির গঠন ঐচ্ছিক পেশির মতো ডোরাকাটা, কিন্তু কাজ অনৈচ্ছিক পেশির মতো। এটি শুধু হৃৎপিণ্ডে থাকে।
+---
+About cardiac muscle—
+i. it has cross stripes
+ii. it cannot be contracted at will
+iii. it is found only in the heart
+Which is correct?
+- i and ii
+- i and iii
+- ii and iii
+* i, ii and iii
+= Cardiac muscle is striped like voluntary muscle but works like involuntary muscle. It is found only in the heart.
+
+# mcq 2
+অনৈচ্ছিক পেশি কোথায় থাকে?
+* খাদ্যনালির প্রাচীরে
+- হাতে
+- পায়ে
+- কানের লতিতে
+= রক্তনালি ও পৌষ্টিকনালির প্রাচীরে অনৈচ্ছিক পেশি থাকে। হাত ও পায়ের পেশি ঐচ্ছিক।
+---
+Where is involuntary muscle found?
+* In the wall of the food canal
+- In the arms
+- In the legs
+- In the ear lobe
+= Involuntary muscle is found in the walls of blood vessels and the food canal. The muscles of the arms and legs are voluntary.
+
+# mcq 2
+একটি নিউরনের অ্যাক্সন ও আরেকটি নিউরনের ডেনড্রাইটের সংযোগস্থলকে কী বলে?
+* সিন্যাপস
+- কোষদেহ
+- সেন্ট্রিওল
+- সিভপ্লেট
+= উদ্দীপনা এক নিউরনের অ্যাক্সন থেকে সিন্যাপস পার হয়ে পরের নিউরনের ডেনড্রাইটে যায়।
+---
+What is the junction between the axon of one neuron and a dendrite of another called?
+* Synapse
+- Cell body
+- Centriole
+- Sieve plate
+= A stimulus passes from the axon of one neuron across the synapse to a dendrite of the next.
+
+# mcq 4
+আঘাতে নষ্ট হওয়া স্নায়ুকোষ কোষ বিভাজনের মাধ্যমে পূরণ হয় না কেন?
+* পরিণত নিউরনের সেন্ট্রিওল নিষ্ক্রিয়
+- নিউরনে নিউক্লিয়াস থাকে না
+- নিউরনে সাইটোপ্লাজম থাকে না
+- নিউরনের ডেনড্রাইট খুব ছোট
+= প্রাণিকোষ বিভাজনে সেন্ট্রিওলের ভূমিকা আছে। পরিণত নিউরনের সেন্ট্রিওল সক্রিয় নয়, তাই নিউরন বিভাজিত হয় না।
+---
+Why are nerve cells destroyed by injury not replaced by cell division?
+* The centriole of a mature neuron is not active
+- A neuron has no nucleus
+- A neuron has no cytoplasm
+- The dendrites of a neuron are very short
+= Centrioles play a part in the division of animal cells. Those of a mature neuron are not active, so a neuron does not divide.
+
+# mcq 3
+অণুবীক্ষণ যন্ত্রের অভিনেত্র 10X এবং অভিলক্ষ্য 45X হলে বস্তুকে কত গুণ বড় দেখাবে?
+* ৪৫০ গুণ
+- ৫৫ গুণ
+- ৩৫ গুণ
+- ৪৫০০ গুণ
+= মোট বিবর্ধন = অভিনেত্রের ক্ষমতা × অভিলক্ষ্যের ক্ষমতা = ১০ × ৪৫ = ৪৫০ গুণ।
+---
+The eyepiece of a microscope is 10X and the objective is 45X. How many times larger will an object look?
+* 450 times
+- 55 times
+- 35 times
+- 4500 times
+= Total magnification = power of the eyepiece × power of the objective = 10 × 45 = 450 times.
+
+# cq 3
+ব্যবহারিক ক্লাসে মিম দুটি স্লাইড দেখল। প্রথম স্লাইডে আয়তাকার কোষগুলো ইটের দেয়ালের মতো পাশাপাশি সাজানো, প্রতিটির চারপাশে শক্ত আবরণ। দ্বিতীয় স্লাইডে একটি স্বচ্ছ কোষ ক্ষণপদ বের করে ধীরে চলছে।
+? কোষগহ্বরের ভেতরের তরলকে কী বলে?
+> কোষগহ্বরের ভেতরের তরলকে কোষরস বলে।
+? মাইটোকন্ড্রিয়াকে কোষের শক্তিঘর বলা হয় কেন?
+> শ্বসনের চারটি ধাপের মধ্যে প্রথমটি ছাড়া বাকি তিনটি মাইটোকন্ড্রিয়ায় ঘটে। এসব ধাপেই কোষের বেশির ভাগ শক্তি উৎপন্ন হয়। এই শক্তি দিয়ে কোষের সব কাজ চলে, তাই মাইটোকন্ড্রিয়াকে শক্তিঘর বলা হয়।
+? প্রথম স্লাইডের কোষের শক্ত আবরণটির গঠন ও কাজ ব্যাখ্যা কর।
+> প্রথম স্লাইডের কোষ পেঁয়াজের মতো কোনো উদ্ভিদের, আর এর শক্ত আবরণটি কোষপ্রাচীর। এটি জড় আবরণ এবং এতে সেলুলোজ, হেমিসেলুলোজ, লিগনিন, পেকটিন ও সুবেরিন থাকে। প্রথমে প্রাথমিক প্রাচীর হয়, পরে কোনো কোনো কোষে তার ওপর গৌণ প্রাচীর জমা হয়। কোষপ্রাচীর কোষকে দৃঢ়তা দেয়, কোষের আকার ঠিক রাখে এবং পানি ও খনিজ লবণ চলাচলে সাহায্য করে। প্লাজমোডেজমাটা দিয়ে এটি পাশের কোষের সঙ্গে সংযোগও রাখে।
+? উদ্দীপকের কোষ দুটির গঠনে মিলের চেয়ে অমিল বেশি—উক্তিটি বিশ্লেষণ কর।
+> প্রথম কোষটি উদ্ভিদকোষ এবং দ্বিতীয়টি অ্যামিবার কোষ। দুটিই প্রকৃত কোষ, তাই দুটিতেই কোষঝিল্লি, সুগঠিত নিউক্লিয়াস, মাইটোকন্ড্রিয়া, রাইবোজোম ও এন্ডোপ্লাজমিক রেটিকুলাম আছে। এগুলো বেঁচে থাকার মূল কাজের জন্য দরকার। তবে প্রথম কোষে কোষপ্রাচীর আছে বলে তার আকার নির্দিষ্ট, দ্বিতীয় কোষে তা নেই বলে আকার বদলায় ও ক্ষণপদ বের হতে পারে। প্রথম কোষে বড় কোষগহ্বর থাকায় নিউক্লিয়াস এক পাশে থাকে, দ্বিতীয় কোষে এমন বড় গহ্বর নেই। উদ্ভিদকোষে প্লাস্টিড থাকে, অ্যামিবায় থাকে না। অর্থাৎ বাইরে থেকে দেখা বৈশিষ্ট্যে অমিল বেশি, কিন্তু মূল অঙ্গাণুতে মিলও অনেক। সুতরাং আকার, আবরণ ও খাদ্য তৈরির দিক থেকে উক্তিটি ঠিক হলেও মূল গঠনের দিক থেকে পুরোপুরি ঠিক নয়।
+---
+In a practical class Mim looked at two slides. In the first, rectangular cells lay side by side like bricks in a wall, each with a firm covering around it. In the second, a clear cell was moving slowly by pushing out pseudopodia.
+? What is the fluid inside a vacuole called?
+> The fluid inside a vacuole is called cell sap.
+? Why is the mitochondrion called the powerhouse of the cell?
+> Of the four steps of respiration, all except the first take place in the mitochondria. Most of the energy of the cell is made in these steps. This energy runs all the work of the cell, so the mitochondrion is called its powerhouse.
+? Explain the structure and work of the firm covering of the cells in the first slide.
+> The cells of the first slide are plant cells, such as those of an onion, and the firm covering is the cell wall. It is non-living and contains cellulose, hemicellulose, lignin, pectin and suberin. The primary wall forms first, and in some cells a secondary wall is laid over it. The cell wall gives the cell strength, keeps its shape and helps water and minerals to move. It is also linked with neighbouring cells through plasmodesmata.
+? "The two cells of the stem differ in structure more than they agree." Analyse the statement.
+> The first is a plant cell and the second is the cell of an Amoeba. Both are eukaryotic, so both have a plasma membrane, a well-formed nucleus, mitochondria, ribosomes and endoplasmic reticulum. These are needed for the basic work of life. But the first has a cell wall and so a fixed shape, while the second has none, so its shape changes and pseudopodia can come out. The first has a large vacuole that pushes the nucleus to one side; the second has no such large vacuole. Plant cells have plastids and Amoeba has none. So they differ a lot in the features seen from outside, but agree in many basic organelles. The statement is therefore right about shape, covering and making food, but not wholly right about the basic structure.
+
+# cq 3
+সজীব একটি পাটগাছের কাণ্ড পানিতে পচিয়ে লম্বা আঁশ আলাদা করল। তার বোন কাণ্ডের আড়াআড়ি পাতলা টুকরা অণুবীক্ষণ যন্ত্রে দেখে বলল, "এখানে দুই ধরনের নালি আছে। একটি দিয়ে পানি ওপরে ওঠে, আরেকটি দিয়ে পাতার তৈরি খাবার সব জায়গায় যায়।"
+? টিস্যু কাকে বলে?
+> একই উৎস থেকে আসা এক বা একাধিক ধরনের যে কোষগুচ্ছ একই ধরনের কাজ করে, তাকে টিস্যু বলে।
+? কোলেনকাইমা কচি কাণ্ডের জন্য উপযোগী কেন?
+> কোলেনকাইমার কোষ সজীব ও লম্বাটে এবং এর কোণে সেলুলোজ ও পেকটিন জমা থাকে। এতে কাণ্ড দৃঢ়তা পায়, আবার নমনীয়ও থাকে। তাই বাতাসে কচি কাণ্ড বেঁকে গেলেও ভাঙে না।
+? সজীবের আলাদা করা আঁশ কোন টিস্যুর? এর বৈশিষ্ট্য ব্যাখ্যা কর।
+> সজীবের আলাদা করা আঁশ ফ্লোয়েম টিস্যুর বাস্ট ফাইবার। এগুলো স্ক্লেরেনকাইমা কোষ দিয়ে তৈরি। কোষগুলো খুব লম্বা, দুই প্রান্ত সরু এবং প্রাচীর লিগনিনযুক্ত ও পুরু। পরিণত অবস্থায় কোষে প্রোটোপ্লাজম থাকে না, তাই এরা মৃত। এই গঠনের জন্য পাটের আঁশ শক্ত ও টেকসই হয় এবং উদ্ভিদকে দৃঢ়তা দেয়।
+? উদ্দীপকের নালি দুটির মধ্যে গঠন ও কাজের তুলনা কর।
+> যে নালি দিয়ে পানি ওঠে তা জাইলেম, আর যেটি দিয়ে তৈরি খাবার যায় তা ফ্লোয়েম। দুটিই জটিল টিস্যু এবং একসঙ্গে পরিবহন টিস্যুগুচ্ছ গঠন করে। জাইলেমের প্রধান কোষ ট্রাকিড ও ভেসেল। ভেসেলের কোষগুলোর মাঝের প্রাচীর গলে লম্বা নলের মতো পথ হয়, যা দিয়ে মূল থেকে পাতার দিকে পানি ও খনিজ লবণ যায়। ফ্লোয়েমের প্রধান কোষ সিভকোষ ও সঙ্গীকোষ। সিভকোষের মাঝের প্রাচীরে চালুনির মতো ছিদ্র থাকে, যাকে সিভপ্লেট বলে; এর ভেতর দিয়ে পাতার তৈরি খাবার উদ্ভিদের সব অংশে যায়। জাইলেম মূলত ওপরের দিকে বহন করে, ফ্লোয়েম দুই দিকেই বহন করতে পারে। দুটির গঠন আলাদা হলেও একটি কাঁচামাল আনে, অন্যটি তৈরি খাবার পৌঁছে দেয়। তাই উদ্ভিদের বেঁচে থাকার জন্য দুটিই সমান দরকারি।
+---
+Sajib rotted the stem of a jute plant in water and separated the long fibres. His sister looked at a thin cross-section of the stem under a microscope and said, "There are two kinds of channels here. Water rises through one, and the food made in the leaves goes everywhere through the other."
+? What is a tissue?
+> A group of cells of one or more types that come from the same origin and do the same kind of work is called a tissue.
+? Why is collenchyma suited to a young stem?
+> The cells of collenchyma are living and long, with cellulose and pectin collected at the corners. This gives the stem strength and keeps it flexible. So a young stem bends in the wind without breaking.
+? From which tissue are the fibres that Sajib separated? Explain their features.
+> The fibres are bast fibres of phloem tissue. They are made of sclerenchyma cells. The cells are very long with narrow ends, and their walls are thick and contain lignin. Mature cells have no protoplasm, so they are dead. Because of this structure jute fibre is strong and lasting, and it gives the plant strength.
+? Compare the structure and work of the two channels of the stem.
+> The channel through which water rises is xylem, and the one that carries prepared food is phloem. Both are complex tissues and together they form a vascular bundle. The main cells of xylem are tracheids and vessels. The walls between vessel cells dissolve to form a long pipe, through which water and minerals go from the root towards the leaves. The main cells of phloem are sieve cells and companion cells. The wall between sieve cells has holes like a sieve and is called a sieve plate; through it the food made in the leaves goes to all parts of the plant. Xylem carries mainly upwards, while phloem can carry both ways. Their structures differ, but one brings the raw materials and the other delivers the prepared food. So both are equally necessary for the life of the plant.
+
+# cq 3
+ফুটবল খেলতে গিয়ে রাফির হাঁটু ছড়ে গেল। প্রথমে রক্ত বের হলো, কয়েক মিনিট পর জমাট বেঁধে গেল। ডাক্তার বললেন, "রক্তের একটি কণিকা রক্তপাত থামিয়েছে, আরেকটি এখন জীবাণুর সঙ্গে লড়ছে।"
+? সিন্যাপস কী?
+> একটি নিউরনের অ্যাক্সন ও অন্য নিউরনের ডেনড্রাইটের সংযোগস্থলকে সিন্যাপস বলে।
+? হৃৎপেশিকে অনৈচ্ছিক পেশি বলা যায় কেন?
+> হৃৎপেশির সংকোচন ও প্রসারণ আমাদের ইচ্ছার ওপর নির্ভর করে না। ভ্রূণ অবস্থায় হৃৎপিণ্ড তৈরি হওয়ার পর থেকে মৃত্যু পর্যন্ত এটি নিজের ছন্দে চলতে থাকে। তাই গঠনে ঐচ্ছিক পেশির মতো হলেও কাজে এটি অনৈচ্ছিক।
+? ডাক্তার যে দুটি কণিকার কথা বলেছেন, তাদের কাজ ব্যাখ্যা কর।
+> ডাক্তার অণুচক্রিকা ও শ্বেত রক্তকণিকার কথা বলেছেন। দেহের কোথাও কেটে গেলে অণুচক্রিকা রক্ত জমাট বাঁধতে সাহায্য করে। তাই রাফির হাঁটুর রক্তপাত কয়েক মিনিটে থেমে গেছে। কাটা জায়গা দিয়ে জীবাণু ঢুকতে পারে, শ্বেত রক্তকণিকা সেই জীবাণু ধ্বংস করে। এভাবে দুটি কণিকাই রাফির দেহকে রক্ষা করছে।
+? উদ্দীপকের টিস্যুটি তরল হলেও একে যোজক টিস্যু বলা হয় কেন? যুক্তিসহ বিশ্লেষণ কর।
+> উদ্দীপকের টিস্যুটি রক্ত। যোজক টিস্যুর মূল বৈশিষ্ট্য হলো এতে কোষের সংখ্যা কম এবং কোষের মাঝখানের পদার্থ বা মাতৃকার পরিমাণ বেশি। এই মাতৃকা তরল, আঁশযুক্ত বা কঠিন হতে পারে। রক্তের মাতৃকা হলো রক্তরস, যা রক্তের প্রায় ৫৫ ভাগ এবং যার বেশির ভাগই পানি। এর মধ্যে লোহিত কণিকা, শ্বেত কণিকা ও অণুচক্রিকা ভেসে থাকে, অর্থাৎ অনেকখানি মাতৃকার মধ্যে কোষ ছড়িয়ে আছে। আবার রক্ত সারা দেহে ঘুরে অক্সিজেন, খাদ্য ও বর্জ্য পরিবহন করে, এভাবে দেহের সব অঙ্গের মধ্যে সংযোগ রাখে। অস্থির মাতৃকা কঠিন আর রক্তের মাতৃকা তরল, কিন্তু গঠনের মূল নিয়ম একই। সুতরাং তরল হলেও রক্ত একটি যোজক টিস্যু।
+---
+While playing football Rafi grazed his knee. At first it bled, and after a few minutes the blood clotted. The doctor said, "One kind of blood cell has stopped the bleeding, and another is now fighting the germs."
+? What is a synapse?
+> The junction between the axon of one neuron and a dendrite of another is called a synapse.
+? Why can cardiac muscle be called involuntary?
+> The contraction and relaxation of cardiac muscle do not depend on our will. From the time the heart forms in the embryo until death it goes on in its own rhythm. So although it is built like voluntary muscle, it works as involuntary muscle.
+? Explain the work of the two kinds of cells the doctor spoke of.
+> The doctor spoke of platelets and white blood cells. When the body is cut, platelets help the blood to clot. So the bleeding from Rafi's knee stopped in a few minutes. Germs can enter through the wound, and white blood cells destroy them. In this way both are protecting Rafi's body.
+? The tissue in the stem is a liquid. Why is it still called a connective tissue? Analyse with reasons.
+> The tissue in the stem is blood. The main feature of connective tissue is that it has few cells and much matrix, the material between the cells. This matrix may be liquid, fibrous or solid. The matrix of blood is plasma, which is about 55% of blood and is mostly water. Red cells, white cells and platelets float in it, so the cells are spread through a large amount of matrix. Blood also goes round the whole body carrying oxygen, food and wastes, and so it links all the organs. The matrix of bone is solid and that of blood is liquid, but the basic plan is the same. So blood is a connective tissue even though it is a liquid.
+
+# cq 4
+শিক্ষক বোর্ডে লিখলেন—
+P: এখানে অ্যামিনো অ্যাসিড যুক্ত হয়ে প্রোটিন তৈরি হয়।
+Q: এর পর্দা ফেটে গেলে কোষ নিজেই হজম হয়ে যেতে পারে।
+R: এটি কোষের সব কাজ নিয়ন্ত্রণ করে।
+? প্রোটোপ্লাজম কী?
+> কোষঝিল্লির ভেতরের জেলির মতো আঠালো, অর্ধস্বচ্ছ সজীব পদার্থকে প্রোটোপ্লাজম বলে।
+? লিউকোপ্লাস্ট উদ্ভিদের মূলে পাওয়া যায় কেন?
+> লিউকোপ্লাস্ট বর্ণহীন প্লাস্টিড এবং উদ্ভিদের যেসব অংশে আলো পৌঁছায় না সেখানে থাকে। মূল মাটির নিচে থাকে বলে আলো পায় না। সেখানে লিউকোপ্লাস্ট খাদ্য সঞ্চয় করে।
+? Q অঙ্গাণুটি কোষকে কীভাবে রক্ষা করে? ব্যাখ্যা কর।
+> Q অঙ্গাণুটি লাইসোজোম। এর ভেতরে শক্তিশালী হজমকারী উৎসেচক একটি পর্দা দিয়ে আলাদা করে রাখা থাকে। কোষে কোনো জীবাণু ঢুকলে লাইসোজোমের উৎসেচক তাকে হজম করে ধ্বংস করে। এভাবে এটি কোষকে রোগ থেকে রক্ষা করে। তবে অক্সিজেনের অভাবে বা আঘাতে পর্দা নষ্ট হলে এই উৎসেচকই কোষটিকে হজম করে ফেলতে পারে, তাই পর্দাটি অক্ষত থাকা জরুরি।
+? R না থাকলে P-এর কাজও একসময় বন্ধ হয়ে যাবে কি? বিশ্লেষণ কর।
+> R হলো নিউক্লিয়াস এবং P হলো রাইবোজোম। রাইবোজোমে অ্যামিনো অ্যাসিড যুক্ত হয়ে প্রোটিন তৈরি হয়। কিন্তু রাইবোজোম তৈরি হয় নিউক্লিয়াসের ভেতরের নিউক্লিওলাসে। আবার নিউক্লিয়াসের ক্রোমোজোমে থাকা জিন কোষের বৈশিষ্ট্য ও কাজ নিয়ন্ত্রণ করে, তাই কোন প্রোটিন তৈরি হবে সেই নির্দেশও আসে নিউক্লিয়াস থেকে। প্রকৃত কোষে নিউক্লিয়াস না থাকলে নতুন রাইবোজোম তৈরি হবে না এবং নতুন নির্দেশও আসবে না। আগে থেকে থাকা রাইবোজোম কিছুদিন কাজ করতে পারে, কিন্তু একসময় প্রোটিন তৈরি বন্ধ হয়ে যাবে। যেমন মানুষের পরিণত লোহিত রক্তকণিকায় নিউক্লিয়াস নেই, তাই তা বেশি দিন বাঁচে না। সুতরাং R না থাকলে P-এর কাজও একসময় বন্ধ হয়ে যাবে।
+---
+The teacher wrote on the board—
+P: Amino acids are joined here to make protein.
+Q: If its membrane bursts, the cell may digest itself.
+R: It controls all the activities of the cell.
+? What is protoplasm?
+> The jelly-like, sticky, translucent living substance inside the plasma membrane is called protoplasm.
+? Why are leucoplasts found in the roots of plants?
+> Leucoplasts are colourless plastids found in the parts of a plant that light does not reach. Roots lie under the soil and get no light. There the leucoplasts store food.
+? How does organelle Q protect the cell? Explain.
+> Organelle Q is the lysosome. Strong digestive enzymes are kept inside it, separated by a membrane. When a germ enters the cell, the enzymes of the lysosome digest and destroy it. In this way it protects the cell from disease. But if the membrane is damaged by lack of oxygen or injury, the same enzymes may digest the cell, so the membrane must stay whole.
+? Without R, would the work of P also stop in time? Analyse.
+> R is the nucleus and P is the ribosome. Amino acids are joined in ribosomes to make protein. But ribosomes are made in the nucleolus, inside the nucleus. Again, the genes on the chromosomes of the nucleus control the features and work of the cell, so the instructions for which protein to make also come from the nucleus. In a eukaryotic cell without a nucleus no new ribosomes would form and no new instructions would come. The ribosomes already present could work for a while, but in time the making of protein would stop. For example, a mature human red blood cell has no nucleus, and so it does not live long. So without R the work of P would also stop in time.
+
+# cq 3
+গরম চায়ের কাপে হাত লাগতেই নাবিলা ঝট করে হাত সরিয়ে নিল। একটু পরে সে খেয়াল করল, হাত নাড়ানো তার ইচ্ছায় হলেও খাবার হজমের সময় পেটের নড়াচড়া তার ইচ্ছায় হয় না।
+? অঙ্গ কাকে বলে?
+> এক বা একাধিক টিস্যু মিলে নির্দিষ্ট কাজ করলে তাকে অঙ্গ বলে।
+? অন্তঃক্ষরা গ্রন্থির হরমোন সারা দেহে পৌঁছায় কীভাবে?
+> অন্তঃক্ষরা গ্রন্থির কোনো নালি নেই। তাই এর হরমোন সরাসরি রক্তে মেশে। রক্ত সারা দেহে চলাচল করে বলে হরমোনও দেহের সব জায়গায় পৌঁছে যায়।
+? নাবিলার হাতের গরমের অনুভূতি এক নিউরন থেকে অন্য নিউরনে কীভাবে যায়? ব্যাখ্যা কর।
+> নিউরনের তিনটি অংশ আছে: কোষদেহ, ডেনড্রাইট ও অ্যাক্সন। গরমের উদ্দীপনা প্রথমে ডেনড্রাইট গ্রহণ করে কোষদেহের দিকে নিয়ে যায়। সেখান থেকে লম্বা অ্যাক্সন তা পরের নিউরনের দিকে বহন করে। একটি নিউরনের অ্যাক্সন ও পরের নিউরনের ডেনড্রাইটের সংযোগস্থল সিন্যাপস; উদ্দীপনা এই পথ পার হয়ে পরের নিউরনে যায়। এভাবে নিউরন থেকে নিউরনে উদ্দীপনা পৌঁছায় বলেই নাবিলা হাত সরাতে পেরেছে।
+? উদ্দীপকের দুই ধরনের নড়াচড়ার জন্য দায়ী পেশির তুলনামূলক আলোচনা কর।
+> নাবিলার হাত নাড়ায় ঐচ্ছিক পেশি, আর পেটের নড়াচড়া করায় অনৈচ্ছিক পেশি। দুটিই পেশি টিস্যু, ভ্রূণের মেসোডার্ম থেকে তৈরি হয় এবং সংকুচিত ও প্রসারিত হতে পারে। ঐচ্ছিক পেশির কোষ নলাকার, একাধিক নিউক্লিয়াসযুক্ত এবং এতে আড়াআড়ি ডোরা থাকে। অনৈচ্ছিক পেশির কোষ মাকু আকৃতির, নিউক্লিয়াস একটি এবং ডোরা থাকে না। ঐচ্ছিক পেশি হাত ও পায়ে থাকে এবং আমাদের ইচ্ছায় চলে, তাই আমরা হাঁটতে, লিখতে ও ধরতে পারি। অনৈচ্ছিক পেশি রক্তনালি ও পৌষ্টিকনালিতে থাকে এবং নিজে থেকেই চলে। খাবার হজমের মতো কাজ সব সময় মনে রেখে করা সম্ভব নয়, তাই এ পেশির নিজে থেকে চলা দেহের জন্য সুবিধাজনক। সুতরাং গঠন ও নিয়ন্ত্রণে পার্থক্য থাকলেও দুটি পেশিই দেহের জন্য অপরিহার্য।
+---
+As soon as her hand touched a hot cup of tea, Nabila pulled it away. A little later she noticed that she moves her hand at will, but the movements of her belly while digesting food do not depend on her will.
+? What is an organ?
+> When one or more tissues together do a particular job, they form an organ.
+? How do the hormones of endocrine glands reach the whole body?
+> Endocrine glands have no ducts. So their hormones enter the blood directly. As blood goes round the whole body, the hormones reach every part of it.
+? How does the feeling of heat in Nabila's hand pass from one neuron to another? Explain.
+> A neuron has three parts: the cell body, dendrites and the axon. The dendrites first receive the stimulus of heat and bring it towards the cell body. From there the long axon carries it towards the next neuron. The junction between the axon of one neuron and a dendrite of the next is a synapse, and the stimulus crosses it to reach the next neuron. As the stimulus passed from neuron to neuron in this way, Nabila could move her hand away.
+? Compare the muscles responsible for the two kinds of movement in the stem.
+> Voluntary muscle moves Nabila's hand, and involuntary muscle moves her belly. Both are muscular tissue, develop from the mesoderm of the embryo, and can contract and relax. The cells of voluntary muscle are cylindrical, have many nuclei and show cross stripes. The cells of involuntary muscle are spindle-shaped, have one nucleus and no stripes. Voluntary muscle is found in the arms and legs and works at our will, so we can walk, write and hold things. Involuntary muscle is found in blood vessels and the food canal and works by itself. We could not keep in mind work such as digestion all the time, so it helps the body that this muscle works on its own. So although they differ in structure and control, both muscles are essential for the body.

@@ -1,0 +1,662 @@
+# mcq 2
+পৃথিবীতে শক্তির প্রধান উৎস কী?
+* সূর্য
+- ATP
+- গ্লুকোজ
+- অক্সিজেন
+= সবুজ উদ্ভিদ সূর্যের আলো থেকে শক্তি নিয়ে শর্করায় জমা করে। অন্য জীব সেই শক্তিই খাদ্য থেকে পায়।
+---
+What is the main source of energy on Earth?
+* The Sun
+- ATP
+- Glucose
+- Oxygen
+= Green plants take energy from sunlight and store it in carbohydrate. Other organisms get this same energy from food.
+
+# mcq 3
+অ্যাডিনোসিনের সঙ্গে দুটি ফসফেট যুক্ত থাকলে তাকে কী বলে?
+* ADP
+- AMP
+- ATP
+- NADP
+= অ্যাডিনোসিনের সঙ্গে একটি ফসফেট থাকলে AMP, দুটি থাকলে ADP এবং তিনটি থাকলে ATP।
+---
+What is adenosine with two phosphates called?
+* ADP
+- AMP
+- ATP
+- NADP
+= Adenosine with one phosphate is AMP, with two ADP and with three ATP.
+
+# mcq 3
+অ্যাডিনোসিন কোন দুটি উপাদান দিয়ে গঠিত?
+* অ্যাডিনিন ও রাইবোজ শর্করা
+- অ্যাডিনিন ও ফসফেট
+- রাইবোজ শর্করা ও ফসফেট
+- গ্লুকোজ ও অ্যাডিনিন
+= অ্যাডিনিন ক্ষারক ও পাঁচ কার্বনের রাইবোজ শর্করা মিলে অ্যাডিনোসিন হয়। এর সঙ্গে ফসফেট যুক্ত হলে AMP, ADP বা ATP হয়।
+---
+Which two components make up adenosine?
+* Adenine and ribose sugar
+- Adenine and phosphate
+- Ribose sugar and phosphate
+- Glucose and adenine
+= The base adenine and the five-carbon sugar ribose make adenosine. When phosphate joins it, AMP, ADP or ATP forms.
+
+# mcq 3
+আলোর সাহায্যে ADP-এর সঙ্গে ফসফেট যুক্ত হয়ে ATP তৈরির প্রক্রিয়াকে কী বলে?
+* ফটোফসফোরাইলেশন
+- পানির সালোক বিভাজন
+- গ্লাইকোলাইসিস
+- বিজারণ
+= ফসফেট যুক্ত হওয়াকে ফসফোরাইলেশন বলে। আলোর শক্তিতে তা ঘটলে ফটোফসফোরাইলেশন।
+---
+What is the making of ATP by joining phosphate to ADP with the help of light called?
+* Photophosphorylation
+- Photolysis of water
+- Glycolysis
+- Reduction
+= The addition of phosphate is phosphorylation. When light supplies the energy, it is photophosphorylation.
+
+# mcq 4
+ATP-কে জৈবমুদ্রা বলা হয় কেন?
+* এর শক্তি কোষের যেকোনো কাজে খরচ করা যায়
+- এটি কোষে দীর্ঘদিন প্রচুর জমা থাকে
+- এটি শুধু উদ্ভিদকোষে তৈরি হয়
+- এটি এক কোষ থেকে অন্য কোষে কেনাবেচা হয়
+= টাকা যেমন যেকোনো দোকানে খরচ করা যায়, ATP-এর শক্তিও তেমনি কোষের সব কাজে লাগে।
+---
+Why is ATP called the energy coin of life?
+* Its energy can be spent on any work of the cell
+- A lot of it is stored in the cell for a long time
+- It is made only in plant cells
+- It is traded from one cell to another
+= As money can be spent in any shop, the energy of ATP can be used for all the work of the cell.
+
+# mcq 2
+সালোকসংশ্লেষণে উপজাত হিসেবে কোন গ্যাস বের হয়?
+* অক্সিজেন
+- কার্বন ডাইঅক্সাইড
+- নাইট্রোজেন
+- মিথেন
+= সালোকসংশ্লেষণে পানি ভেঙে অক্সিজেন বের হয়।
+---
+Which gas comes out as a by-product of photosynthesis?
+* Oxygen
+- Carbon dioxide
+- Nitrogen
+- Methane
+= In photosynthesis water breaks down and oxygen comes out.
+
+# mcq 2
+সালোকসংশ্লেষণের প্রধান স্থান কোনটি?
+* পাতার মেসোফিল টিস্যু
+- মূলের ভাজক টিস্যু
+- কাণ্ডের জাইলেম টিস্যু
+- ফুলের পাপড়ি
+= পাতার মেসোফিল টিস্যুর কোষে প্রচুর ক্লোরোপ্লাস্ট থাকে, তাই সালোকসংশ্লেষণ মূলত সেখানেই ঘটে।
+---
+Which is the main place of photosynthesis?
+* The mesophyll tissue of leaves
+- The meristematic tissue of roots
+- The xylem tissue of stems
+- The petals of flowers
+= The cells of mesophyll tissue have many chloroplasts, so photosynthesis takes place mainly there.
+
+# mcq 4
+জলজ উদ্ভিদে সালোকসংশ্লেষণের হার স্থলজ উদ্ভিদের চেয়ে বেশি কেন?
+* বাতাসের চেয়ে পানিতে CO₂ বেশি থাকে
+- পানিতে আলো বেশি পৌঁছায়
+- জলজ উদ্ভিদে ক্লোরোফিল লাগে না
+- পানিতে অক্সিজেন একেবারে থাকে না
+= বাতাসে CO₂ মাত্র প্রায় ০.০৪%, পানিতে দ্রবীভূত CO₂-এর পরিমাণ এর চেয়ে বেশি। কাঁচামাল বেশি পাওয়ায় হারও বেশি হয়।
+---
+Why is the rate of photosynthesis higher in water plants than in land plants?
+* Water holds more CO₂ than air
+- More light reaches into water
+- Water plants do not need chlorophyll
+- There is no oxygen at all in water
+= Air has only about 0.04% CO₂, while more of it is dissolved in water. With more raw material the rate is higher.
+
+# mcq 3
+সালোকসংশ্লেষণ একটি জারণ-বিজারণ প্রক্রিয়া। এতে কোনটি জারিত হয়?
+* H₂O
+- CO₂
+- NADP
+- O₂
+= সালোকসংশ্লেষণে পানি জারিত হয় এবং CO₂ বিজারিত হয়।
+---
+Photosynthesis is an oxidation-reduction process. Which substance is oxidised in it?
+* H₂O
+- CO₂
+- NADP
+- O₂
+= In photosynthesis water is oxidised and CO₂ is reduced.
+
+# mcq 3
+সালোকসংশ্লেষণের আলোকনির্ভর পর্যায়ে কী তৈরি হয়?
+* ATP ও NADPH + H⁺
+- গ্লুকোজ ও CO₂
+- পাইরুভিক অ্যাসিড ও ATP
+- অক্সালো অ্যাসিটিক অ্যাসিড ও পানি
+= আলোকনির্ভর পর্যায়ে আলোর শক্তি রাসায়নিক শক্তি হয়ে ATP ও NADPH + H⁺-এ জমা হয়।
+---
+What is formed in the light-dependent phase of photosynthesis?
+* ATP and NADPH + H⁺
+- Glucose and CO₂
+- Pyruvic acid and ATP
+- Oxaloacetic acid and water
+= In the light-dependent phase the energy of light becomes chemical energy and is stored in ATP and NADPH + H⁺.
+
+# mcq 3
+ATP ও NADPH + H⁺-কে একত্রে কী বলে?
+* আত্তীকরণ শক্তি
+- শ্বসনিক বস্তু
+- জীবনীশক্তিবিদ্যা
+- জৈব অনুঘটক
+= পরের পর্যায়ে CO₂ আত্তীকরণের শক্তি এরা জোগায়, তাই এদের আত্তীকরণ শক্তি বলে।
+---
+What are ATP and NADPH + H⁺ together called?
+* Assimilatory power
+- Respiratory substrate
+- Bioenergetics
+- Biological catalyst
+= They supply the energy to assimilate CO₂ in the next phase, so they are called assimilatory power.
+
+# mcq 3
+পানির সালোক বিভাজনে উৎপন্ন হয়—
+i. অক্সিজেন
+ii. প্রোটন ও ইলেকট্রন
+iii. কার্বন ডাইঅক্সাইড
+নিচের কোনটি সঠিক?
+* i ও ii
+- i ও iii
+- ii ও iii
+- i, ii ও iii
+= আলো ও ক্লোরোফিলের সাহায্যে পানি ভেঙে অক্সিজেন, প্রোটন ও ইলেকট্রন হয়। পানিতে কার্বন নেই, তাই CO₂ তৈরি হয় না।
+---
+The photolysis of water gives—
+i. oxygen
+ii. protons and electrons
+iii. carbon dioxide
+Which is correct?
+* i and ii
+- i and iii
+- ii and iii
+- i, ii and iii
+= With light and chlorophyll, water breaks into oxygen, protons and electrons. Water has no carbon, so no CO₂ forms.
+
+# mcq 4
+ক্যালভিন চক্রকে C₃ গতিপথ বলা হয় কেন?
+* প্রথম স্থায়ী পদার্থটি ৩ কার্বনের
+- এতে তিনটি ATP খরচ হয়
+- এটি তিনটি ধাপে শেষ হয়
+- এতে তিন অণু গ্লুকোজ তৈরি হয়
+= এই চক্রের প্রথম স্থায়ী পদার্থ ৩-ফসফোগ্লিসারিক অ্যাসিড, এতে তিনটি কার্বন থাকে।
+---
+Why is the Calvin cycle called the C₃ pathway?
+* The first stable product has 3 carbons
+- Three ATP are spent in it
+- It ends in three steps
+- Three molecules of glucose form in it
+= The first stable product of this cycle is 3-phosphoglyceric acid, which has three carbons.
+
+# mcq 3
+ক্যালভিন চক্রে CO₂ প্রথমে কার সঙ্গে যুক্ত হয়?
+* রাইবুলোজ-১,৫-ডাইফসফেট
+- ৩-ফসফোগ্লিসারিক অ্যাসিড
+- অক্সালো অ্যাসিটিক অ্যাসিড
+- পাইরুভিক অ্যাসিড
+= CO₂ পাঁচ কার্বনের রাইবুলোজ-১,৫-ডাইফসফেটের সঙ্গে যুক্ত হয়ে ছয় কার্বনের একটি অস্থায়ী পদার্থ তৈরি করে।
+---
+What does CO₂ first join in the Calvin cycle?
+* Ribulose-1,5-diphosphate
+- 3-phosphoglyceric acid
+- Oxaloacetic acid
+- Pyruvic acid
+= CO₂ joins the 5-carbon ribulose-1,5-diphosphate to form an unstable 6-carbon compound.
+
+# mcq 2
+কোনটি C₄ উদ্ভিদ?
+* আখ
+- ধান
+- আম
+- গোলআলু
+= ভুট্টা, আখ, মুথাঘাস ও Amaranthus C₄ উদ্ভিদ। বেশির ভাগ উদ্ভিদ C₃ গতিপথ ব্যবহার করে।
+---
+Which is a C₄ plant?
+* Sugar cane
+- Rice
+- Mango
+- Potato
+= Maize, sugar cane, mutha grass and Amaranthus are C₄ plants. Most plants use the C₃ pathway.
+
+# mcq 3
+হ্যাচ ও স্ল্যাক চক্রের প্রথম স্থায়ী পদার্থ কোনটি?
+* অক্সালো অ্যাসিটিক অ্যাসিড
+- ৩-ফসফোগ্লিসারিক অ্যাসিড
+- ল্যাকটিক অ্যাসিড
+- অ্যাসিটাইল কো-এ
+= এটি চার কার্বনের পদার্থ, তাই এই চক্রকে C₄ গতিপথও বলে।
+---
+What is the first stable product of the Hatch and Slack cycle?
+* Oxaloacetic acid
+- 3-phosphoglyceric acid
+- Lactic acid
+- Acetyl Co-A
+= It has four carbons, so this cycle is also called the C₄ pathway.
+
+# mcq 2
+কোন একক রঙের আলোয় সালোকসংশ্লেষণ সবচেয়ে ভালো হয়?
+* লাল
+- সবুজ
+- হলুদ
+- কমলা
+= একক আলো হিসেবে লাল আলো সবচেয়ে কার্যকর। সবুজ ও হলুদ আলোয় সালোকসংশ্লেষণ ভালো হয় না।
+---
+In which single colour of light does photosynthesis go best?
+* Red
+- Green
+- Yellow
+- Orange
+= Of single colours red light works best. Photosynthesis goes poorly in green and yellow light.
+
+# mcq 3
+বিকেলের দিকে সালোকসংশ্লেষণের হার কিছুটা কমে যায়। এর একটি কারণ কী?
+* পাতায় শর্করা জমে যায়
+- পাতায় CO₂ জমে যায়
+- ক্লোরোফিল দ্বিগুণ হয়ে যায়
+- মূল পানি শোষণ বন্ধ করে দেয়
+= সারা দিনে তৈরি শর্করা পাতা থেকে সরে যেতে না পারলে জমে যায় এবং প্রক্রিয়াটিকে ধীর করে।
+---
+The rate of photosynthesis falls a little in the afternoon. What is one reason?
+* Carbohydrate piles up in the leaf
+- CO₂ piles up in the leaf
+- Chlorophyll doubles
+- The roots stop taking in water
+= If the carbohydrate made during the day is not carried away, it piles up in the leaf and slows the process.
+
+# mcq 4
+একটি টবের গাছের নতুন পাতা হলদে হয়ে যাচ্ছে। মাটিতে কোন উপাদান দুটির অভাবে ক্লোরোফিল তৈরি কমে যেতে পারে?
+* নাইট্রোজেন ও ম্যাগনেসিয়াম
+- ক্যালসিয়াম ও সোডিয়াম
+- অক্সিজেন ও হাইড্রোজেন
+- ক্লোরিন ও আয়োডিন
+= ক্লোরোফিল গঠনে নাইট্রোজেন ও ম্যাগনেসিয়াম লাগে। এদের অভাবে পাতা হলদে হয় এবং সালোকসংশ্লেষণ কমে।
+---
+The leaves of a potted plant are turning yellow. A lack of which two elements in the soil can reduce the making of chlorophyll?
+* Nitrogen and magnesium
+- Calcium and sodium
+- Oxygen and hydrogen
+- Chlorine and iodine
+= Nitrogen and magnesium are needed to build chlorophyll. Without them leaves turn yellow and photosynthesis falls.
+
+# mcq 3
+দীর্ঘদিন বৃষ্টি না হলে গাছে সালোকসংশ্লেষণ কমে যায় কেন?
+* পত্ররন্ধ্র বন্ধ হয়ে CO₂ কম ঢোকে
+- বাতাসে CO₂ শেষ হয়ে যায়
+- সূর্যের আলোয় লাল রং থাকে না
+- গাছের শ্বসন পুরোপুরি বন্ধ হয়ে যায়
+= পানির অভাবে পত্ররন্ধ্র বন্ধ হয়ে যায় এবং উৎসেচকের কাজও কমে। তাই CO₂ কম ঢোকে ও হার কমে।
+---
+Why does photosynthesis fall in plants when there is no rain for long?
+* Stomata close and less CO₂ enters
+- The air runs out of CO₂
+- Sunlight no longer has red light
+- The respiration of the plant stops completely
+= Without enough water stomata close and enzymes work less. So less CO₂ enters and the rate falls.
+
+# mcq 3
+সালোকসংশ্লেষণের জন্য সবচেয়ে উপযোগী তাপমাত্রা কোনটি?
+* ২২–৩৫ °C
+- ০–১০ °C
+- ৪৫–৫৫ °C
+- ১০–১৫ °C
+= ২২ থেকে ৩৫ °C তাপমাত্রায় সালোকসংশ্লেষণ ভালো হয়। ০ °C-এর কাছে বা ৪৫ °C-এর ওপরে তা প্রায় বন্ধ হয়ে যায়।
+---
+Which temperature suits photosynthesis best?
+* 22–35 °C
+- 0–10 °C
+- 45–55 °C
+- 10–15 °C
+= Photosynthesis goes well at 22 to 35 °C. Near 0 °C or above 45 °C it almost stops.
+
+# mcq 3
+আলোর পরীক্ষায় গাছটিকে প্রথমে ৪৮ ঘণ্টা অন্ধকারে রাখা হয় কেন?
+* পাতার আগের শ্বেতসার শেষ করতে
+- পাতার ক্লোরোফিল নষ্ট করতে
+- পাতায় বেশি পানি জমাতে
+- পত্ররন্ধ্র খোলা রাখতে
+= আগের শ্বেতসার থেকে গেলে পরীক্ষায় তৈরি নতুন শ্বেতসার আলাদা করে বোঝা যাবে না।
+---
+In the experiment on light, why is the plant first kept in the dark for 48 hours?
+* To use up the starch already in its leaves
+- To destroy the chlorophyll of its leaves
+- To gather more water in its leaves
+- To keep the stomata open
+= If the old starch stayed, the new starch formed during the experiment could not be told apart.
+
+# mcq 3
+পাতাবাহারের দুই রঙের একটি পাতা ক্লোরোফিল সরিয়ে আয়োডিনে ডোবানো হলো। শুধু আগের সবুজ অংশ নীলচে কালো হলো। এতে কী প্রমাণিত হয়?
+* ক্লোরোফিল ছাড়া শ্বেতসার তৈরি হয় না
+- আলো ছাড়া শ্বেতসার তৈরি হয় না
+- শ্বসনে তাপ বের হয়
+- আয়োডিন ক্লোরোফিল তৈরি করে
+= আয়োডিন শ্বেতসারকে নীলচে কালো করে। শুধু সবুজ অংশে শ্বেতসার পাওয়ায় বোঝা যায় ক্লোরোফিল দরকার।
+---
+A two-coloured croton leaf had its chlorophyll removed and was dipped in iodine. Only the parts that had been green turned blue-black. What does this prove?
+* Starch does not form without chlorophyll
+- Starch does not form without light
+- Respiration gives out heat
+- Iodine makes chlorophyll
+= Iodine turns starch blue-black. As starch was found only in the green parts, chlorophyll is needed.
+
+# mcq 2
+শ্বসন কখন ঘটে?
+* দিনরাত সব সময়
+- শুধু দিনে
+- শুধু রাতে
+- শুধু আলোর উপস্থিতিতে
+= প্রতিটি সজীব কোষে দিনরাত শ্বসন চলে। এতে আলোর দরকার হয় না।
+---
+When does respiration take place?
+* Day and night, all the time
+- Only by day
+- Only at night
+- Only when there is light
+= Respiration goes on day and night in every living cell. It does not need light.
+
+# mcq 3
+উদ্ভিদের কোন অংশে শ্বসনের হার সবচেয়ে বেশি?
+* অঙ্কুরিত বীজে
+- পুরোনো কাণ্ডে
+- শুকনো বীজে
+- পরিণত পাতায়
+= যেসব অংশ দ্রুত বাড়ে, যেমন অঙ্কুরিত বীজ, মুকুল এবং মূল ও কাণ্ডের আগা, সেখানে শ্বসনের হার বেশি।
+---
+In which part of a plant is the rate of respiration highest?
+* Germinating seeds
+- An old stem
+- Dry seeds
+- Mature leaves
+= The rate is high in fast-growing parts, such as germinating seeds, buds and the tips of roots and stems.
+
+# mcq 2
+সবাত ও অবাত উভয় শ্বসনের প্রথম ধাপ কোনটি?
+* গ্লাইকোলাইসিস
+- ক্রেবস চক্র
+- অ্যাসিটাইল কো-এ সৃষ্টি
+- ইলেকট্রন প্রবাহ তন্ত্র
+= গ্লাইকোলাইসিসে অক্সিজেন লাগে না, তাই এটি দুই ধরনের শ্বসনেরই প্রথম ধাপ।
+---
+Which is the first step of both aerobic and anaerobic respiration?
+* Glycolysis
+- Krebs cycle
+- Formation of acetyl Co-A
+- Electron transport system
+= Glycolysis needs no oxygen, so it is the first step of both kinds of respiration.
+
+# mcq 3
+এক অণু গ্লুকোজ থেকে গ্লাইকোলাইসিসে কয় অণু পাইরুভিক অ্যাসিড তৈরি হয়?
+* ২
+- ১
+- ৪
+- ৬
+= ছয় কার্বনের এক অণু গ্লুকোজ ভেঙে তিন কার্বনের দুই অণু পাইরুভিক অ্যাসিড হয়।
+---
+How many molecules of pyruvic acid form from one molecule of glucose in glycolysis?
+* 2
+- 1
+- 4
+- 6
+= One 6-carbon molecule of glucose breaks into two 3-carbon molecules of pyruvic acid.
+
+# mcq 3
+সবাত শ্বসনের কোন ধাপে সবচেয়ে বেশি ATP তৈরি হয়?
+* ইলেকট্রন প্রবাহ তন্ত্র
+- গ্লাইকোলাইসিস
+- অ্যাসিটাইল কো-এ সৃষ্টি
+- ক্রেবস চক্র
+= আগের ধাপগুলোতে তৈরি NADH + H⁺ ও FADH₂ ইলেকট্রন প্রবাহ তন্ত্রে জারিত হয়ে বেশির ভাগ ATP তৈরি করে।
+---
+In which step of aerobic respiration is most of the ATP made?
+* Electron transport system
+- Glycolysis
+- Formation of acetyl Co-A
+- Krebs cycle
+= The NADH + H⁺ and FADH₂ formed in the earlier steps are oxidised in the electron transport system and give most of the ATP.
+
+# mcq 2
+অবাত শ্বসনে এক অণু গ্লুকোজ থেকে মোট কয়টি ATP লাভ হয়?
+* ২টি
+- ৪টি
+- ৮টি
+- ৩৮টি
+= গ্লাইকোলাইসিসে ৪টি ATP তৈরি হয়, ২টি খরচ হয়, তাই লাভ থাকে ২টি। সবাত শ্বসনে পাওয়া যায় ৩৮টি।
+---
+How many ATP are gained in all from one molecule of glucose in anaerobic respiration?
+* 2
+- 4
+- 8
+- 38
+= Four ATP form in glycolysis and two are spent, so the gain is two. Aerobic respiration gives 38.
+
+# mcq 4
+ক্রেবস চক্রে এক অণু গ্লুকোজের জন্য ৬ অণু NADH + H⁺, ২ অণু FADH₂ ও ২ অণু GTP হয়। এ থেকে মোট কত ATP পাওয়া যায়?
+* ২৪
+- ১০
+- ১৮
+- ৩৮
+= NADH + H⁺ থেকে ৬ × ৩ = ১৮, FADH₂ থেকে ২ × ২ = ৪ এবং GTP থেকে ২ × ১ = ২; মোট ২৪।
+---
+In the Krebs cycle one molecule of glucose gives 6 NADH + H⁺, 2 FADH₂ and 2 GTP. How many ATP come from these in all?
+* 24
+- 10
+- 18
+- 38
+= NADH + H⁺ gives 6 × 3 = 18, FADH₂ gives 2 × 2 = 4 and GTP gives 2 × 1 = 2, which makes 24.
+
+# mcq 3
+একটানা জোরে দৌড়ালে পায়ের পেশিতে ব্যথা হয়। পেশিকোষে কোন পদার্থ জমার সঙ্গে এর সম্পর্ক আছে?
+* ল্যাকটিক অ্যাসিড
+- ইথাইল অ্যালকোহল
+- অক্সালো অ্যাসিটিক অ্যাসিড
+- শ্বেতসার
+= জোরে দৌড়ানোর সময় পেশিতে অক্সিজেনের ঘাটতি হলে অবাত শ্বসন হয় এবং ল্যাকটিক অ্যাসিড তৈরি হয়।
+---
+Running hard without a rest makes the leg muscles ache. This is linked with the build-up of which substance in muscle cells?
+* Lactic acid
+- Ethyl alcohol
+- Oxaloacetic acid
+- Starch
+= When the muscles run short of oxygen in hard running, anaerobic respiration takes place and lactic acid forms.
+
+# mcq 3
+পাউরুটি তৈরির সময় ময়দার খামিরে ইস্ট মেশালে খামির ফুলে ওঠে কেন?
+* ইস্টের শ্বসনে CO₂ বের হয়
+- ইস্টের সালোকসংশ্লেষণে O₂ বের হয়
+- ইস্ট ময়দার পানি শুষে নেয়
+- ইস্ট ল্যাকটিক অ্যাসিড তৈরি করে
+= ইস্টের অবাত শ্বসনে ইথাইল অ্যালকোহল ও CO₂ হয়। CO₂-এর বুদ্‌বুদ খামিরকে ফুলিয়ে তোলে।
+---
+Why does dough rise when yeast is mixed into it to make bread?
+* The respiration of yeast gives out CO₂
+- The photosynthesis of yeast gives out O₂
+- Yeast takes up the water of the flour
+- Yeast makes lactic acid
+= The anaerobic respiration of yeast gives ethyl alcohol and CO₂. The bubbles of CO₂ make the dough rise.
+
+# mcq 2
+দুধ থেকে দই তৈরিতে কোন জীব কাজ করে?
+* ল্যাকটিক অ্যাসিড ব্যাকটেরিয়া
+- ইস্ট
+- অ্যামিবা
+- নীলাভ সবুজ শৈবাল
+= ল্যাকটিক অ্যাসিড ব্যাকটেরিয়ার অবাত শ্বসনে ল্যাকটিক অ্যাসিড তৈরি হয়, তাতে দুধ জমে দই হয়।
+---
+Which organism works to turn milk into curd?
+* Lactic acid bacteria
+- Yeast
+- Amoeba
+- Blue-green algae
+= The anaerobic respiration of lactic acid bacteria makes lactic acid, which sets milk into curd.
+
+# mcq 4
+সালোকসংশ্লেষণ ও শ্বসনের তুলনায়—
+i. প্রথমটিতে শুষ্ক ওজন বাড়ে, দ্বিতীয়টিতে কমে
+ii. প্রথমটিতে শক্তি সঞ্চিত হয়, দ্বিতীয়টিতে বের হয়
+iii. দুটিই শুধু সবুজ কোষে ঘটে
+নিচের কোনটি সঠিক?
+* i ও ii
+- i ও iii
+- ii ও iii
+- i, ii ও iii
+= সালোকসংশ্লেষণ সবুজ কোষে ঘটে, কিন্তু শ্বসন ঘটে প্রতিটি সজীব কোষে। তাই iii ঠিক নয়।
+---
+Comparing photosynthesis and respiration—
+i. dry weight increases in the first and decreases in the second
+ii. energy is stored in the first and released in the second
+iii. both take place only in green cells
+Which is correct?
+* i and ii
+- i and iii
+- ii and iii
+- i, ii and iii
+= Photosynthesis takes place in green cells, but respiration in every living cell. So iii is not right.
+
+# mcq 3
+শ্বসনের তাপের পরীক্ষায় দ্বিতীয় ফ্লাস্কের অঙ্কুরিত ছোলা সেদ্ধ করে নেওয়া হয় কেন?
+* কোষ মেরে শ্বসন বন্ধ করতে
+- ছোলা দ্রুত অঙ্কুরিত করতে
+- ছোলায় বেশি অক্সিজেন ঢোকাতে
+- থার্মোমিটারকে জীবাণুমুক্ত করতে
+= মৃত বীজে শ্বসন হয় না, তাই তাপও বের হয় না। এর সঙ্গে তুলনা করেই বোঝা যায় তাপ আসে সজীব বীজের শ্বসন থেকে।
+---
+In the experiment on the heat of respiration, why are the germinated gram seeds of the second flask boiled?
+* To kill the cells and stop respiration
+- To make the seeds germinate faster
+- To let more oxygen into the seeds
+- To free the thermometer of germs
+= Dead seeds do not respire, so they give out no heat. Comparing with them shows that the heat comes from the respiration of living seeds.
+
+# mcq 2
+শ্বসনে যেসব বস্তু জারিত হয়, তাদের কী বলে?
+* শ্বসনিক বস্তু
+- উৎসেচক
+- আত্তীকরণ শক্তি
+- উপজাত
+= শর্করা, প্রোটিন, চর্বি ও জৈব অ্যাসিড শ্বসনিক বস্তু। এগুলো জারিত হয়ে শক্তি দেয়।
+---
+What are the substances oxidised in respiration called?
+* Respiratory substrates
+- Enzymes
+- Assimilatory power
+- By-products
+= Carbohydrate, protein, fat and organic acids are respiratory substrates. They are oxidised to give energy.
+
+# cq 3
+সাদিয়া একটি টবের গাছ ৪৮ ঘণ্টা অন্ধকারে রাখল। এরপর একটি পাতার মাঝখান কালো কাগজে ঢেকে গাছটিকে এক ঘণ্টা রোদে রাখল। পাতাটি সেদ্ধ করে ইথানলে বর্ণহীন করল এবং আয়োডিন দ্রবণে ডুবাল। ঢাকা অংশ ছাড়া পুরো পাতা নীলচে কালো হলো।
+? ফোটন কী?
+> আলোর কণিকাকে ফোটন বলে।
+? সালোকসংশ্লেষণকে জারণ-বিজারণ প্রক্রিয়া বলা হয় কেন?
+> সালোকসংশ্লেষণে পানি থেকে ইলেকট্রন বেরিয়ে যায়, অর্থাৎ পানি জারিত হয়ে অক্সিজেন দেয়। অন্যদিকে CO₂ বিজারিত হয়ে শর্করা তৈরি করে। জারণ ও বিজারণ একসঙ্গে ঘটে বলে একে জারণ-বিজারণ প্রক্রিয়া বলা হয়।
+? সাদিয়ার পাতার ঢাকা অংশের রং বদলায়নি কেন? ব্যাখ্যা কর।
+> আয়োডিন শ্বেতসারের সংস্পর্শে এলে নীলচে কালো রং দেয়। গাছটি ৪৮ ঘণ্টা অন্ধকারে থাকায় পাতার আগের শ্বেতসার শেষ হয়ে গিয়েছিল। রোদে রাখার পর খোলা অংশে আলো পড়ে সালোকসংশ্লেষণ হয়েছে এবং নতুন শ্বেতসার জমেছে। ঢাকা অংশে আলো পৌঁছায়নি, তাই সেখানে শ্বেতসার তৈরি হয়নি। এ জন্যই ঢাকা অংশের রং বদলায়নি।
+? গাছটিকে শুরুতে অন্ধকারে না রাখলে পরীক্ষার সিদ্ধান্ত নির্ভরযোগ্য হতো কি? বিশ্লেষণ কর।
+> সিদ্ধান্ত নির্ভরযোগ্য হতো না। পরীক্ষাটির উদ্দেশ্য হলো দেখা, শ্বেতসার তৈরিতে আলো লাগে কি না। এ জন্য পরীক্ষার শুরুতে পাতায় কোনো শ্বেতসার না থাকা দরকার। স্বাভাবিক অবস্থায় গাছ দিনের বেলা শ্বেতসার তৈরি করে পাতায় জমায়। গাছটিকে অন্ধকারে না রাখলে ঢাকা অংশেও আগের শ্বেতসার থেকে যেত। তখন আয়োডিনে পুরো পাতাই নীলচে কালো হতো এবং মনে হতো আলো ছাড়াও শ্বেতসার তৈরি হয়, যা ভুল। ৪৮ ঘণ্টা অন্ধকারে সালোকসংশ্লেষণ বন্ধ থাকে, কিন্তু শ্বসন চলে, তাই জমা শ্বেতসার ফুরিয়ে যায়। এরপর যে শ্বেতসার পাওয়া যায় তা পরীক্ষার সময়ই তৈরি। সুতরাং অন্ধকারে রাখার ধাপটি সঠিক সিদ্ধান্তের জন্য অপরিহার্য।
+---
+Sadia kept a potted plant in the dark for 48 hours. Then she covered the middle of a leaf with black paper and kept the plant in the sun for an hour. She boiled the leaf, removed its colour in ethanol and dipped it in iodine solution. The whole leaf turned blue-black except the covered part.
+? What is a photon?
+> A particle of light is called a photon.
+? Why is photosynthesis called an oxidation-reduction process?
+> In photosynthesis electrons leave water, that is, water is oxidised and gives oxygen. On the other hand CO₂ is reduced to make carbohydrate. As oxidation and reduction take place together, it is called an oxidation-reduction process.
+? Why did the covered part of Sadia's leaf not change colour? Explain.
+> Iodine gives a blue-black colour when it meets starch. As the plant had been in the dark for 48 hours, the old starch in the leaf was used up. In the sun, light fell on the open part, photosynthesis took place and new starch gathered there. No light reached the covered part, so no starch formed. That is why the covered part did not change colour.
+? Would the conclusion of the experiment be reliable if the plant had not first been kept in the dark? Analyse.
+> The conclusion would not be reliable. The aim is to see whether light is needed to make starch. So the leaf must have no starch at the start. Normally a plant makes starch by day and stores it in its leaves. If the plant had not been kept in the dark, old starch would have stayed in the covered part too. Then the whole leaf would turn blue-black in iodine, and it would seem that starch forms without light, which is wrong. During 48 hours in the dark there is no photosynthesis but respiration goes on, so the stored starch is used up. Any starch found after that was made during the experiment. So keeping the plant in the dark is essential for a right conclusion.
+
+# cq 4
+P: গ্লুকোজ + O₂ → CO₂ + H₂O + প্রচুর শক্তি
+Q: গ্লুকোজ → ইথাইল অ্যালকোহল + CO₂ + সামান্য শক্তি
+? ATP-এর পূর্ণরূপ কী?
+> ATP-এর পূর্ণরূপ অ্যাডিনোসিন ট্রাইফসফেট।
+? শ্বসনের হার কচি কোষে বেশি হয় কেন?
+> কচি কোষ, বিশেষ করে ভাজক টিস্যুর কোষ দ্রুত বিভাজিত হয় ও বাড়ে। এ কাজে প্রচুর শক্তি লাগে। সেই শক্তি জোগাতে কচি কোষে শ্বসনও দ্রুত চলে।
+? Q প্রক্রিয়াটির ধাপগুলো ব্যাখ্যা কর।
+> Q হলো ইস্টের মতো জীবের অবাত শ্বসন, যা কোষের সাইটোপ্লাজমে দুটি ধাপে ঘটে। প্রথম ধাপে গ্লুকোজের অসম্পূর্ণ জারণ হয়, যা গ্লাইকোলাইসিসের মতোই। এতে এক অণু গ্লুকোজ থেকে দুই অণু পাইরুভিক অ্যাসিড, দুই অণু NADH + H⁺ এবং দুটি ATP লাভ হয়। দ্বিতীয় ধাপে উৎসেচকের সাহায্যে পাইরুভিক অ্যাসিডের অসম্পূর্ণ জারণ হয়ে ইথাইল অ্যালকোহল ও CO₂ তৈরি হয়।
+? P ও Q-তে উৎপন্ন শক্তির পরিমাণে এত পার্থক্য হয় কেন? হিসাবসহ বিশ্লেষণ কর।
+> P হলো সবাত শ্বসন, এতে গ্লুকোজ অক্সিজেনে সম্পূর্ণ জারিত হয়। Q অবাত শ্বসন, এতে জারণ আংশিক। সবাত শ্বসনে গ্লাইকোলাইসিস থেকে ৮টি, অ্যাসিটাইল কো-এ সৃষ্টি থেকে ৬টি এবং ক্রেবস চক্র থেকে ২৪টি, মোট ৩৮টি ATP পাওয়া যায়। এর বেশির ভাগ আসে NADH + H⁺ ও FADH₂ ইলেকট্রন প্রবাহ তন্ত্রে জারিত হওয়ার ফলে, আর সেখানে শেষ ধাপে অক্সিজেন লাগে। Q-তে অক্সিজেন নেই, তাই ক্রেবস চক্র ও ইলেকট্রন প্রবাহ তন্ত্র চলে না। শুধু গ্লাইকোলাইসিসের ৪টি ATP থেকে খরচের ২টি বাদ দিয়ে ২টি লাভ থাকে। গ্লুকোজের বাকি শক্তি ইথাইল অ্যালকোহলের মধ্যেই থেকে যায়। অর্থাৎ একই গ্লুকোজ থেকে P-তে Q-এর ১৯ গুণ ATP হয়। তাই মানুষের মতো বড় প্রাণীর বেঁচে থাকার জন্য P প্রক্রিয়া দরকার।
+---
+P: glucose + O₂ → CO₂ + H₂O + much energy
+Q: glucose → ethyl alcohol + CO₂ + a little energy
+? What is the full form of ATP?
+> The full form of ATP is adenosine triphosphate.
+? Why is the rate of respiration high in young cells?
+> Young cells, above all those of meristematic tissue, divide and grow quickly. This work needs a lot of energy. To supply it, respiration also goes on quickly in young cells.
+? Explain the steps of process Q.
+> Q is the anaerobic respiration of organisms such as yeast, which takes place in the cytoplasm in two steps. In the first, glucose is incompletely oxidised, just as in glycolysis. One molecule of glucose gives two molecules of pyruvic acid, two of NADH + H⁺ and a gain of two ATP. In the second, enzymes incompletely oxidise the pyruvic acid to ethyl alcohol and CO₂.
+? Why do P and Q differ so much in the energy they give? Analyse with a calculation.
+> P is aerobic respiration, in which glucose is completely oxidised with oxygen. Q is anaerobic respiration, in which oxidation is partial. Aerobic respiration gives 8 ATP from glycolysis, 6 from the formation of acetyl Co-A and 24 from the Krebs cycle, 38 in all. Most of this comes from oxidising NADH + H⁺ and FADH₂ in the electron transport system, whose last step needs oxygen. In Q there is no oxygen, so the Krebs cycle and the electron transport system do not run. Only the 4 ATP of glycolysis less the 2 spent, that is 2, are gained. The rest of the energy of glucose stays in the ethyl alcohol. So from the same glucose P gives 19 times as much ATP as Q. That is why large animals such as humans need process P to live.
+
+# cq 3
+রহিম চাচা একই জমির দুই পাশে ধান ও ভুট্টা চাষ করেন। কৃষি কর্মকর্তা বললেন, ভুট্টায় CO₂ আত্তীকরণের দুটি চক্র একসঙ্গে চলে, ধানে চলে একটি। তিনি পরামর্শ দিলেন, গাছগুলোর মাঝে ফাঁক রাখতে এবং ইউরিয়া সার দিতে।
+? সালোকসংশ্লেষণ কাকে বলে?
+> যে প্রক্রিয়ায় সবুজ উদ্ভিদ সূর্যের আলো ও ক্লোরোফিলের সাহায্যে CO₂ ও পানি থেকে শর্করা তৈরি করে, তাকে সালোকসংশ্লেষণ বলে।
+? আলোকনিরপেক্ষ পর্যায় দিনের বেলাতেও চলে কেন?
+> এ পর্যায়ে আলোর সরাসরি দরকার নেই, কিন্তু আলো থাকলে কোনো বাধাও নেই। এতে যে ATP ও NADPH + H⁺ লাগে, তা আসে আলোকনির্ভর পর্যায় থেকে। দিনে এগুলো তৈরি হতে থাকে বলে এ পর্যায়ও দিনে চলে।
+? ধানগাছে CO₂ আত্তীকরণের চক্রটি ব্যাখ্যা কর।
+> ধান C₃ উদ্ভিদ, এতে ক্যালভিন চক্র চলে। প্রথমে CO₂ পাঁচ কার্বনের রাইবুলোজ-১,৫-ডাইফসফেটের সঙ্গে যুক্ত হয়ে ছয় কার্বনের অস্থায়ী কিটো অ্যাসিড তৈরি করে। তা সঙ্গে সঙ্গে ভেঙে দুই অণু ৩-ফসফোগ্লিসারিক অ্যাসিড হয়। ATP ও NADPH + H⁺ ব্যবহার করে তা থেকে ৩-ফসফোগ্লিসারালডিহাইড ও ডাইহাইড্রোক্সি অ্যাসিটোন ফসফেট হয়। এর কিছু অংশ থেকে শর্করা এবং বাকি অংশ থেকে আবার রাইবুলোজ-১,৫-ডাইফসফেট তৈরি হয়ে চক্রটি চলতে থাকে।
+? কর্মকর্তার দুটি পরামর্শ ফলন বাড়াতে কীভাবে সাহায্য করবে? সালোকসংশ্লেষণের আলোকে বিশ্লেষণ কর।
+> ফলন নির্ভর করে গাছ কতটা শর্করা তৈরি করে জমা করতে পারে তার ওপর, অর্থাৎ সালোকসংশ্লেষণের ওপর। প্রথম পরামর্শ গাছের মাঝে ফাঁক রাখা। ঘন করে লাগালে ওপরের পাতা নিচের পাতাকে ঢেকে ফেলে, আলো কম পৌঁছায়। ফাঁক থাকলে বেশি পাতা আলো পায় এবং বাতাস চলাচল করায় CO₂-ও সহজে পাওয়া যায়। আলো থেকেই ATP ও NADPH + H⁺ তৈরি হয়, তাই আলো বেশি পেলে শর্করাও বেশি হয়। দ্বিতীয় পরামর্শ ইউরিয়া সার, যা নাইট্রোজেন জোগায়। ক্লোরোফিল ও উৎসেচক তৈরিতে নাইট্রোজেন লাগে। এর অভাবে পাতা হলদে হয় ও আলো শোষণ কমে। তবে পানি ও ম্যাগনেসিয়ামের মতো অন্য উপাদানও ঠিক থাকতে হবে। সুতরাং পরামর্শ দুটি আলো, CO₂ ও ক্লোরোফিলের জোগান বাড়িয়ে ফলন বাড়াতে সাহায্য করবে।
+---
+Uncle Rahim grows rice and maize on two sides of the same field. The agriculture officer said that two cycles of CO₂ assimilation run together in maize but only one in rice. The officer advised leaving gaps between the plants and applying urea.
+? What is photosynthesis?
+> The process in which green plants make carbohydrate from CO₂ and water with the help of sunlight and chlorophyll is called photosynthesis.
+? Why does the light-independent phase also run by day?
+> This phase does not need light directly, but light does not hinder it either. The ATP and NADPH + H⁺ it needs come from the light-dependent phase. As these keep forming by day, this phase also runs by day.
+? Explain the cycle of CO₂ assimilation in the rice plant.
+> Rice is a C₃ plant, in which the Calvin cycle runs. First CO₂ joins the 5-carbon ribulose-1,5-diphosphate to form an unstable 6-carbon keto acid. This breaks at once into two molecules of 3-phosphoglyceric acid. Using ATP and NADPH + H⁺ it becomes 3-phosphoglyceraldehyde and dihydroxyacetone phosphate. Some of these make carbohydrate and the rest make ribulose-1,5-diphosphate again, so the cycle goes on.
+? How will the two pieces of advice help to raise the yield? Analyse in the light of photosynthesis.
+> Yield depends on how much carbohydrate the plant can make and store, that is, on photosynthesis. The first advice is to leave gaps between plants. If they are planted close, the upper leaves cover the lower ones and less light reaches them. With gaps more leaves get light, and as air moves freely CO₂ is easily available too. ATP and NADPH + H⁺ are made from light, so more light means more carbohydrate. The second advice is urea, which supplies nitrogen. Nitrogen is needed to make chlorophyll and enzymes. Without it leaves turn yellow and absorb less light. But other things, such as water and magnesium, must also be right. So the two pieces of advice will help to raise the yield by increasing the supply of light, CO₂ and chlorophyll.
+
+# cq 3
+বিজ্ঞান মেলায় নাফিস দুটি থার্মোফ্লাস্ক দেখাল। A ফ্লাস্কে অঙ্কুরিত ছোলা, B ফ্লাস্কে সেদ্ধ করা অঙ্কুরিত ছোলা। দুটিতেই থার্মোমিটার লাগানো। পরদিন দেখা গেল একটি ফ্লাস্কের তাপমাত্রা বেড়েছে, অন্যটির একই আছে।
+? গ্লাইকোলাইসিস কী?
+> যে প্রক্রিয়ায় এক অণু গ্লুকোজ ভেঙে দুই অণু পাইরুভিক অ্যাসিড তৈরি হয়, তাকে গ্লাইকোলাইসিস বলে।
+? রাতে গাছের নিচে ঘুমানো ঠিক নয় কেন?
+> রাতে আলো না থাকায় গাছে সালোকসংশ্লেষণ হয় না, কিন্তু শ্বসন চলে। শ্বসনে গাছ অক্সিজেন নেয় ও CO₂ ছাড়ে। তাই বড় ঘন গাছের নিচে বাতাসে অক্সিজেন কিছুটা কম ও CO₂ বেশি থাকতে পারে, যা শ্বাস নেওয়ার জন্য ভালো নয়।
+? কোন ফ্লাস্কের তাপমাত্রা বেড়েছে এবং কেন? ব্যাখ্যা কর।
+> A ফ্লাস্কের তাপমাত্রা বেড়েছে। এতে সজীব অঙ্কুরিত ছোলা ছিল, যেখানে শ্বসন দ্রুত চলে। শ্বসনে সঞ্চিত খাদ্য জারিত হয়ে শক্তি বের হয়। এর কিছু অংশ ATP-তে জমা হয়, বাকিটা তাপ হিসেবে বেরিয়ে আসে। থার্মোফ্লাস্ক থেকে তাপ সহজে বাইরে যেতে পারে না, তাই ভেতরের তাপমাত্রা বেড়েছে। B ফ্লাস্কের ছোলা মৃত, তাতে শ্বসন হয়নি।
+? B ফ্লাস্কটি না রাখলেও কি নাফিসের পরীক্ষা সম্পূর্ণ হতো? যুক্তিসহ মতামত দাও।
+> B ফ্লাস্ক না রাখলে পরীক্ষা সম্পূর্ণ হতো না। পরীক্ষার উদ্দেশ্য হলো দেখানো যে শ্বসনে তাপ বের হয়। শুধু A ফ্লাস্ক থাকলে তাপমাত্রা বাড়ার অন্য কারণও ভাবা যেত, যেমন ঘরের গরম বা ফ্লাস্কের কোনো প্রভাব। B ফ্লাস্কে সবকিছু A-এর মতোই, একই পরিমাণ ছোলা, একই রকম ফ্লাস্ক ও থার্মোমিটার। পার্থক্য একটাই, B-এর ছোলা সেদ্ধ করায় তার কোষ মৃত। তাই A-এর তাপমাত্রা বাড়ল অথচ B-এর বাড়ল না, এর একমাত্র কারণ সজীব কোষের শ্বসন। তবে সেদ্ধ ছোলায় জীবাণু জন্মালে তার শ্বসনেও তাপ হতে পারে, তাই B-এর ছোলা জীবাণুমুক্ত রাখাও জরুরি। সুতরাং তুলনার জন্য B ফ্লাস্ক রাখা অপরিহার্য।
+---
+At a science fair Nafis showed two thermos flasks. Flask A held germinated gram seeds, and flask B germinated gram seeds that had been boiled. Each had a thermometer. Next day the temperature of one flask had risen and that of the other was the same.
+? What is glycolysis?
+> The process in which one molecule of glucose breaks into two molecules of pyruvic acid is called glycolysis.
+? Why is it not good to sleep under a tree at night?
+> At night there is no light, so the tree does not carry out photosynthesis, but its respiration goes on. In respiration it takes in oxygen and gives out CO₂. So under a large dense tree the air may have a little less oxygen and more CO₂, which is not good for breathing.
+? In which flask did the temperature rise, and why? Explain.
+> The temperature rose in flask A. It held living germinated seeds, in which respiration goes on quickly. In respiration stored food is oxidised and energy is released. Some of it is stored in ATP and the rest comes out as heat. Heat cannot easily leave a thermos flask, so the temperature inside rose. The seeds in flask B were dead and did not respire.
+? Would Nafis's experiment be complete without flask B? Give your opinion with reasons.
+> It would not be complete without flask B. The aim is to show that respiration gives out heat. With flask A alone, other reasons for the rise could be thought of, such as the warmth of the room or some effect of the flask. In flask B everything is the same as in A: the same amount of gram, the same kind of flask and thermometer. The only difference is that the seeds of B were boiled, so their cells are dead. So the only reason why the temperature rose in A and not in B is the respiration of living cells. But if germs grow on the boiled seeds, their respiration may also give heat, so the seeds of B must be kept free of germs. So flask B is essential for the comparison.
+
+# cq 3
+একটি এলাকায় ইটভাটা ও নতুন রাস্তার জন্য কয়েক হাজার গাছ কাটা হলো। কয়েক বছর পর এলাকার শিক্ষার্থীরা একটি পোস্টারে লিখল, "গাছ ও মানুষ একে অন্যের শ্বাস।"
+? জীবনীশক্তি কাকে বলে?
+> যে শক্তি দিয়ে জীবদেহের কাজকর্ম চলে, তাকে জীবনীশক্তি বলে।
+? খুব তীব্র আলোয় সালোকসংশ্লেষণের হার কমে যায় কেন?
+> আলো বাড়লে একটি সীমা পর্যন্ত সালোকসংশ্লেষণের হার বাড়ে। কিন্তু খুব তীব্র আলোয় ক্লোরোফিল নষ্ট হয়ে যায়। তখন আলো শোষণ কমে, তাই হারও কমে।
+? "গাছ ও মানুষ একে অন্যের শ্বাস"—কথাটি গ্যাসের আদান-প্রদানের আলোকে ব্যাখ্যা কর।
+> মানুষ শ্বসনে অক্সিজেন নেয় এবং CO₂ ছাড়ে। গাছ সালোকসংশ্লেষণে সেই CO₂ নিয়ে শর্করা তৈরি করে এবং অক্সিজেন ছাড়ে। অর্থাৎ মানুষের ছাড়া গ্যাস গাছের কাঁচামাল, আর গাছের ছাড়া গ্যাস মানুষের শ্বাসের জন্য দরকারি। এভাবে একজনের বর্জ্য অন্যজনের প্রয়োজন মেটায়। এই আদান-প্রদানের কথাই পোস্টারে বলা হয়েছে।
+? গাছ কাটার ফলে এলাকাটির বাতাস ও খাদ্যের ওপর কী প্রভাব পড়তে পারে? বিশ্লেষণ কর।
+> সব জীব শ্বসনে অক্সিজেন নেয় ও CO₂ ছাড়ে, ইটভাটায় জ্বালানি পোড়ালেও অক্সিজেন খরচ হয় ও CO₂ বাড়ে। গাছ সালোকসংশ্লেষণে CO₂ শোষণ করে অক্সিজেন ফিরিয়ে দেয়, এতে বাতাসে গ্যাসের ভারসাম্য থাকে। হাজার হাজার গাছ কেটে ফেলায় CO₂ শোষণ কমে গেছে, আবার ইটভাটা থেকে CO₂ বাড়ছে। ফলে এলাকায় গ্যাসের ভারসাম্য নষ্ট হতে পারে এবং গরমও বাড়তে পারে। খাদ্যের দিক থেকেও ক্ষতি হয়। সূর্যের শক্তি খাদ্যে জমা হওয়ার একমাত্র বড় পথ সালোকসংশ্লেষণ। গাছ কমলে ফল কমে, পাখি ও অন্য প্রাণীর খাদ্য কমে এবং তাদের ওপর নির্ভর করা প্রাণীরাও সংকটে পড়ে। কাঠ, ওষুধ ও ছায়াও কমে যায়। তাই যত গাছ কাটা হয়েছে তার চেয়ে বেশি গাছ লাগানো ও যত্ন নেওয়া দরকার।
+---
+In one area thousands of trees were cut down for brick kilns and a new road. Some years later the students of the area wrote on a poster, "Trees and people are each other's breath."
+? What is bioenergy?
+> The energy that drives the activities of a living body is called bioenergy.
+? Why does the rate of photosynthesis fall in very strong light?
+> As light increases the rate of photosynthesis rises up to a limit. But very strong light destroys chlorophyll. Then less light is absorbed, so the rate falls.
+? "Trees and people are each other's breath." Explain this in the light of the exchange of gases.
+> People take in oxygen and give out CO₂ in respiration. Trees take in that CO₂ in photosynthesis, make carbohydrate and give out oxygen. So the gas people give out is raw material for trees, and the gas trees give out is needed for people to breathe. In this way the waste of one meets the need of the other. This exchange is what the poster speaks of.
+? What effect may the cutting of trees have on the air and food of the area? Analyse.
+> All organisms take in oxygen and give out CO₂ in respiration, and burning fuel in brick kilns also uses oxygen and adds CO₂. Trees absorb CO₂ in photosynthesis and give back oxygen, which keeps the gases of the air in balance. As thousands of trees were cut down, less CO₂ is absorbed, while the kilns add more. So the balance of gases in the area may be upset and the heat may increase. Food suffers too. Photosynthesis is the only great way in which the energy of the Sun is stored in food. With fewer trees there is less fruit, less food for birds and other animals, and trouble for the animals that depend on them. There is also less timber, medicine and shade. So more trees must be planted and cared for than were cut down.

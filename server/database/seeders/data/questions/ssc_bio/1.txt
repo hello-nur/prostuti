@@ -1,0 +1,690 @@
+# mcq 2
+গ্রিক শব্দ logos-এর অর্থ কী?
+* জ্ঞান
+- জীবন
+- প্রাণী
+- প্রকৃতি
+= Biology শব্দটি এসেছে গ্রিক bios (জীবন) ও logos (জ্ঞান) থেকে।
+---
+What does the Greek word logos mean?
+* Knowledge
+- Life
+- Animal
+- Nature
+= The word Biology comes from the Greek bios (life) and logos (knowledge).
+
+# mcq 2
+কোনটি ভৌত জীববিজ্ঞানের শাখা?
+* কোষবিদ্যা
+- কীটতত্ত্ব
+- মৎস্যবিজ্ঞান
+- বনবিজ্ঞান
+= কোষবিদ্যায় কোষের গঠন, কাজ ও বিভাজনের তত্ত্বীয় দিক আলোচনা করা হয়, তাই এটি ভৌত শাখা। বাকি তিনটি ফলিত শাখা।
+---
+Which is a branch of physical biology?
+* Cytology
+- Entomology
+- Fisheries
+- Forestry
+= Cytology deals with the theory of how a cell is built, works and divides, so it is a physical branch. The other three are applied branches.
+
+# mcq 2
+জীববিজ্ঞানের জ্ঞানকে মানুষের কাজে লাগায় কোন শাখাটি?
+* জীবপরিসংখ্যানবিদ্যা
+- ভ্রূণবিদ্যা
+- হিস্টোলজি
+- বাস্তুবিদ্যা
+= জীবপরিসংখ্যানবিদ্যায় জীব সম্পর্কে পাওয়া সংখ্যাগত তথ্য কাজে লাগানো হয়, তাই এটি ফলিত শাখা। বাকি তিনটি ভৌত শাখা।
+---
+Which branch puts the knowledge of biology to practical use?
+* Biostatistics
+- Embryology
+- Histology
+- Ecology
+= Biostatistics puts numbers collected about living things to use, so it is an applied branch. The other three are physical branches.
+
+# mcq 2
+টিস্যুর গঠন, বিন্যাস ও কাজ নিয়ে আলোচনা করা হয় কোন শাখায়?
+* হিস্টোলজি
+- কোষবিদ্যা
+- অঙ্গসংস্থান
+- শারীরবিদ্যা
+= অণুবীক্ষণ যন্ত্রে দেখা টিস্যুর গঠন, বিন্যাস ও কাজ হিস্টোলজির আলোচ্য বিষয়।
+---
+Which branch deals with the structure, arrangement and work of tissues?
+* Histology
+- Cytology
+- Morphology
+- Physiology
+= Histology studies the structure, arrangement and work of tissues as seen under a microscope.
+
+# mcq 3
+রেচন, শ্বসন ও সালোকসংশ্লেষণ জীববিজ্ঞানের কোন শাখার আলোচ্য বিষয়?
+* শারীরবিদ্যা
+- অঙ্গসংস্থান
+- বাস্তুবিদ্যা
+- বংশগতিবিদ্যা
+= জীবদেহের বিভিন্ন অঙ্গের জৈবরাসায়নিক কাজ শারীরবিদ্যায় আলোচনা করা হয়। রেচন, শ্বসন ও সালোকসংশ্লেষণ এমন কাজ।
+---
+Excretion, respiration and photosynthesis are the subject of which branch of biology?
+* Physiology
+- Morphology
+- Ecology
+- Genetics
+= Physiology deals with the biochemical work of the organs of a living body. Excretion, respiration and photosynthesis are such work.
+
+# mcq 3
+মহেশখালীতে মাটি খুঁড়ে একটি প্রাচীন শামুকের জীবাশ্ম পাওয়া গেল। এটি নিয়ে গবেষণা করবেন কোন শাখার বিজ্ঞানী?
+* জীবাশ্মবিজ্ঞান
+- জীবভূগোল
+- মৃত্তিকাবিজ্ঞান
+- সামুদ্রিক জীববিজ্ঞান
+= প্রাগৈতিহাসিক জীব এবং তাদের জীবাশ্ম নিয়ে আলোচনা করে জীবাশ্মবিজ্ঞান।
+---
+The fossil of an ancient snail was dug up in Maheshkhali. A scientist of which branch will study it?
+* Palaeontology
+- Biogeography
+- Soil Science
+- Marine Biology
+= Palaeontology deals with prehistoric organisms and their fossils.
+
+# mcq 3
+ডেঙ্গু ভাইরাস শনাক্ত করা এবং এডিস মশা দমন করা যথাক্রমে কোন দুটি শাখার কাজ?
+* অণুজীববিজ্ঞান ও কীটতত্ত্ব
+- কীটতত্ত্ব ও অণুজীববিজ্ঞান
+- পরজীবীবিদ্যা ও বন্য প্রাণিবিদ্যা
+- প্রাণরসায়ন ও বাস্তুবিদ্যা
+= ভাইরাস একটি অণুজীব, তাই এর শনাক্তকরণ অণুজীববিজ্ঞানের কাজ। মশা একটি পতঙ্গ, তাই এর দমন কীটতত্ত্বের কাজ।
+---
+Identifying the dengue virus and controlling the Aedes mosquito are the work of which two branches, in this order?
+* Microbiology and Entomology
+- Entomology and Microbiology
+- Parasitology and Wildlife
+- Biochemistry and Ecology
+= A virus is a microbe, so identifying it belongs to microbiology. A mosquito is an insect, so controlling it belongs to entomology.
+
+# mcq 3
+অন্তঃক্ষরা গ্রন্থির হরমোন নিয়ে আলোচনা করে কোন শাখা?
+* এন্ডোক্রাইনোলজি
+- এন্টোমোলজি
+- ফার্মেসি
+- হিস্টোলজি
+= এন্ডোক্রাইনোলজিতে অন্তঃক্ষরা গ্রন্থি, তার হরমোন ও হরমোনের কাজ আলোচনা করা হয়।
+---
+Which branch deals with the hormones of ductless glands?
+* Endocrinology
+- Entomology
+- Pharmacy
+- Histology
+= Endocrinology deals with ductless glands, their hormones and what the hormones do.
+
+# mcq 4
+একজন গবেষক কম্পিউটারের সাহায্যে ধানের DNA-এর তথ্য বিশ্লেষণ করছেন। তাঁর কাজটি কোন শাখার?
+* বায়োইনফরমেটিকস
+- জীবপরিসংখ্যানবিদ্যা
+- জিনপ্রযুক্তি
+- বংশগতিবিদ্যা
+= কম্পিউটার প্রযুক্তি দিয়ে DNA-এর মতো জৈবিক তথ্যের বিশ্লেষণ বায়োইনফরমেটিকসের কাজ। তিনি জিন বদলাচ্ছেন না, তাই এটি জিনপ্রযুক্তি নয়।
+---
+A researcher is analysing data on the DNA of rice with a computer. To which branch does this work belong?
+* Bioinformatics
+- Biostatistics
+- Genetic Engineering
+- Genetics
+= Analysing biological data such as DNA with computer technology is bioinformatics. The researcher is not changing a gene, so it is not genetic engineering.
+
+# mcq 3
+ফলিত জীববিজ্ঞানের শাখা—
+i. জীবপ্রযুক্তি
+ii. পরজীবীবিদ্যা
+iii. বিবর্তনবিদ্যা
+নিচের কোনটি সঠিক?
+* i ও ii
+- i ও iii
+- ii ও iii
+- i, ii ও iii
+= জীবপ্রযুক্তি ও পরজীবীবিদ্যা ফলিত শাখা। বিবর্তনবিদ্যা জীবের তত্ত্বীয় দিক নিয়ে আলোচনা করে, তাই এটি ভৌত শাখা।
+---
+Branches of applied biology are—
+i. Biotechnology
+ii. Parasitology
+iii. Evolution
+Which is correct?
+* i and ii
+- i and iii
+- ii and iii
+- i, ii and iii
+= Biotechnology and parasitology are applied branches. Evolution deals with the theory of life, so it is a physical branch.
+
+# mcq 2
+পারস্পরিক মিল ও অমিলের ভিত্তিতে জীবকে দলে সাজানোর পদ্ধতিকে কী বলে?
+* শ্রেণিবিন্যাস
+- দ্বিপদ নামকরণ
+- অভিযোজন
+- বিবর্তন
+= মিল ও অমিল দেখে জীবকে বিভিন্ন দলে সাজানোর পদ্ধতিই শ্রেণিবিন্যাস। দ্বিপদ নামকরণ হলো দুটি পদ দিয়ে জীবের নাম দেওয়া।
+---
+What is the method of arranging organisms in groups by their similarities and differences called?
+* Classification
+- Binomial nomenclature
+- Adaptation
+- Evolution
+= Arranging organisms in groups by likeness and difference is classification. Binomial nomenclature is naming an organism with two words.
+
+# mcq 2
+জীবজগৎকে প্রথম উদ্ভিদজগৎ ও প্রাণিজগতে ভাগ করেন কে?
+* ক্যারোলাস লিনিয়াস
+- আর এইচ হুইটেকার
+- মারগুলিস
+- অ্যারিস্টটল
+= সুইডেনের বিজ্ঞানী ক্যারোলাস লিনিয়াস প্রথম জীবজগৎকে এই দুই ভাগে ভাগ করেন।
+---
+Who first divided the living world into the plant kingdom and the animal kingdom?
+* Carolus Linnaeus
+- R. H. Whittaker
+- Margulis
+- Aristotle
+= The Swedish scientist Carolus Linnaeus was the first to divide the living world into these two kingdoms.
+
+# mcq 2
+আর এইচ হুইটেকার কত সালে জীবজগৎকে পাঁচটি রাজ্যে ভাগ করার প্রস্তাব দেন?
+* ১৯৬৯
+- ১৯৭৪
+- ১৭৫৩
+- ২০০৪
+= হুইটেকার ১৯৬৯ সালে পাঁচ রাজ্যের প্রস্তাব দেন। ১৯৭৪ সালে মারগুলিস এই পদ্ধতিকে আরও বিস্তৃত করেন।
+---
+In which year did R. H. Whittaker propose dividing the living world into five kingdoms?
+* 1969
+- 1974
+- 1753
+- 2004
+= Whittaker proposed five kingdoms in 1969. Margulis extended the system in 1974.
+
+# mcq 3
+জীবজগৎকে দুটি সুপার কিংডমে সাজান কে?
+* মারগুলিস
+- হুইটেকার
+- লিনিয়াস
+- টমাস ক্যাভালিয়ার-স্মিথ
+= মারগুলিস ১৯৭৪ সালে পাঁচটি রাজ্যকে প্রোক্যারিওটা ও ইউক্যারিওটা নামের দুটি সুপার কিংডমে সাজান।
+---
+Who arranged the living world in two super kingdoms?
+* Margulis
+- Whittaker
+- Linnaeus
+- Thomas Cavalier-Smith
+= In 1974 Margulis arranged the five kingdoms in two super kingdoms, Prokaryota and Eukaryota.
+
+# mcq 4
+টমাস ক্যাভালিয়ার-স্মিথের পদ্ধতিতে রাজ্যের সংখ্যা ছয় হওয়ার কারণ কী?
+* প্রোটিস্টাকে দুটি রাজ্যে ভাগ করা হয়েছে
+- মনেরাকে দুটি রাজ্যে ভাগ করা হয়েছে
+- ভাইরাসকে আলাদা রাজ্য ধরা হয়েছে
+- ফানজাইকে প্লানটি থেকে আলাদা করা হয়েছে
+= তিনি প্রোটিস্টাকে ভেঙে দুটি রাজ্য করেন, তাই পাঁচ থেকে রাজ্য হয় ছয়টি। মনেরার শুধু নাম বদলে ব্যাকটেরিয়া রাজ্য রাখা হয়।
+---
+Why are there six kingdoms in the system of Thomas Cavalier-Smith?
+* Protista was divided into two kingdoms
+- Monera was divided into two kingdoms
+- Viruses were taken as a separate kingdom
+- Fungi were separated from Plantae
+= He split Protista in two, so five kingdoms became six. Monera was only renamed the Bacteria kingdom.
+
+# mcq 2
+কোন রাজ্যের জীবের কোষে সুগঠিত নিউক্লিয়াস নেই?
+* মনেরা
+- প্রোটিস্টা
+- ফানজাই
+- প্লানটি
+= মনেরা রাজ্যের জীব আদিকোষী। এদের কোষে নিউক্লিওলাস ও নিউক্লিয়ার পর্দা থাকে না।
+---
+In which kingdom do the cells have no well-formed nucleus?
+* Monera
+- Protista
+- Fungi
+- Plantae
+= Members of Monera are prokaryotic. Their cells have no nucleolus and no nuclear membrane.
+
+# mcq 3
+মনেরা রাজ্যের জীবের কোষে কোন অঙ্গাণুটি পাওয়া যায়?
+* রাইবোজোম
+- মাইটোকন্ড্রিয়া
+- প্লাস্টিড
+- এন্ডোপ্লাজমিক রেটিকুলাম
+= আদিকোষে মাইটোকন্ড্রিয়া, প্লাস্টিড ও এন্ডোপ্লাজমিক রেটিকুলাম নেই, তবে রাইবোজোম আছে।
+---
+Which organelle is found in the cells of Monera?
+* Ribosome
+- Mitochondrion
+- Plastid
+- Endoplasmic reticulum
+= Prokaryotic cells have no mitochondria, plastids or endoplasmic reticulum, but they do have ribosomes.
+
+# mcq 2
+নীলাভ সবুজ শৈবাল কোন রাজ্যের জীব?
+* মনেরা
+- প্রোটিস্টা
+- প্লানটি
+- ফানজাই
+= নীলাভ সবুজ শৈবাল (Nostoc) আদিকোষী, তাই নামে শৈবাল হলেও এটি মনেরা রাজ্যের অন্তর্ভুক্ত।
+---
+To which kingdom do blue-green algae belong?
+* Monera
+- Protista
+- Plantae
+- Fungi
+= Blue-green algae (Nostoc) are prokaryotic, so although they are called algae they belong to Monera.
+
+# mcq 3
+ব্যাকটেরিয়ার কোষ বিভাজন হয় কোন প্রক্রিয়ায়?
+* দ্বিবিভাজন
+- মাইটোসিস
+- মিয়োসিস
+- কনজুগেশন
+= মনেরা রাজ্যের জীবের কোষ দ্বিবিভাজন প্রক্রিয়ায় বিভাজিত হয়।
+---
+By which process do the cells of bacteria divide?
+* Binary fission
+- Mitosis
+- Meiosis
+- Conjugation
+= The cells of Monera divide by binary fission.
+
+# mcq 3
+প্রোটিস্টা রাজ্যের জীবে যৌন প্রজনন ঘটে কীভাবে?
+* কনজুগেশনের মাধ্যমে
+- হ্যাপ্লয়েড স্পোরের মাধ্যমে
+- দ্বিবিভাজনের মাধ্যমে
+- ভ্রূণ তৈরির মাধ্যমে
+= প্রোটিস্টায় মাইটোসিসের মাধ্যমে অযৌন এবং কনজুগেশনের মাধ্যমে যৌন প্রজনন ঘটে। এদের ভ্রূণ তৈরি হয় না।
+---
+How does sexual reproduction take place in Protista?
+* By conjugation
+- By haploid spores
+- By binary fission
+- By forming an embryo
+= Protists reproduce asexually by mitosis and sexually by conjugation. They form no embryo.
+
+# mcq 2
+কোনটি প্রোটিস্টা রাজ্যের জীব?
+* ডায়াটম
+- ইস্ট
+- মস
+- নস্টক
+= ডায়াটম প্রোটিস্টা রাজ্যের। ইস্ট ছত্রাক, মস প্লানটি এবং নস্টক মনেরা রাজ্যের জীব।
+---
+Which organism belongs to Protista?
+* Diatom
+- Yeast
+- Moss
+- Nostoc
+= A diatom belongs to Protista. Yeast is a fungus, moss belongs to Plantae and Nostoc to Monera.
+
+# mcq 3
+ভেজা পাউরুটিতে জন্মানো একটি জীবের কোষপ্রাচীর কাইটিনের, কিন্তু কোষে ক্লোরোপ্লাস্ট নেই। জীবটি কীভাবে খাদ্য নেয়?
+* শোষণ করে
+- সালোকসংশ্লেষণ করে
+- গিলে হজম করে
+- ক্ষণপদ দিয়ে ধরে
+= কাইটিনের কোষপ্রাচীর ছত্রাকের বৈশিষ্ট্য। ক্লোরোপ্লাস্ট না থাকায় ছত্রাক শোষণ করে খাদ্য নেয়।
+---
+An organism growing on damp bread has a cell wall of chitin but no chloroplasts. How does it get its food?
+* By absorbing it
+- By photosynthesis
+- By swallowing and digesting it
+- By catching it with pseudopodia
+= A cell wall of chitin is a feature of fungi. Having no chloroplasts, fungi absorb their food.
+
+# mcq 3
+ছত্রাক বংশবৃদ্ধি করে কিসের মাধ্যমে?
+* হ্যাপ্লয়েড স্পোর
+- ডিপ্লয়েড ভ্রূণ
+- বীজ
+- দ্বিবিভাজন
+= ফানজাই রাজ্যের জীব হ্যাপ্লয়েড স্পোরের মাধ্যমে বংশবৃদ্ধি করে।
+---
+By what do fungi reproduce?
+* Haploid spores
+- Diploid embryos
+- Seeds
+- Binary fission
+= Members of the kingdom Fungi reproduce by haploid spores.
+
+# mcq 3
+কোন উদ্ভিদে পরিবহন টিস্যু নেই?
+* মস
+- ফার্ন
+- সাইকাস
+- আম
+= মস ব্রায়োফাইটার অন্তর্ভুক্ত, এদের পরিবহন টিস্যু নেই। ফার্ন, সাইকাস ও আম ট্রাকিওফাইটা, এদের পরিবহন টিস্যু আছে।
+---
+Which plant has no vascular tissue?
+* Moss
+- Fern
+- Cycas
+- Mango
+= Moss belongs to Bryophyta, which has no vascular tissue. Ferns, Cycas and mango are tracheophytes and have it.
+
+# mcq 3
+অ্যানিমেলিয়া রাজ্যের জীবের কোষে কোনটি থাকে না?
+* কোষপ্রাচীর
+- কোষঝিল্লি
+- নিউক্লিয়াস
+- মাইটোকন্ড্রিয়া
+= প্রাণীর কোষে কোষপ্রাচীর, প্লাস্টিড ও কোষগহ্বর থাকে না।
+---
+What is absent from the cells of Animalia?
+* Cell wall
+- Cell membrane
+- Nucleus
+- Mitochondria
+= The cells of animals have no cell wall, plastids or cell vacuoles.
+
+# mcq 4
+প্রাণীরা পরভোজী হওয়ার কারণ কী?
+* কোষে প্লাস্টিড নেই
+- দেহ বহুকোষী
+- কোষে কোষপ্রাচীর নেই
+- দেহে জটিল টিস্যুতন্ত্র আছে
+= প্লাস্টিড না থাকায় প্রাণী সালোকসংশ্লেষণ করে নিজের খাদ্য তৈরি করতে পারে না। তাই খাদ্যের জন্য অন্য জীবের ওপর নির্ভর করে।
+---
+Why are animals heterotrophic?
+* Their cells have no plastids
+- Their bodies are multicellular
+- Their cells have no cell wall
+- Their bodies have complex tissue systems
+= Without plastids animals cannot make their own food by photosynthesis. So they depend on other organisms for food.
+
+# mcq 4
+অ্যামিবা ও ব্যাকটেরিয়া দুটিই এককোষী হলেও ভিন্ন সুপার কিংডমে রাখা হয় কেন?
+* অ্যামিবার নিউক্লিয়াস সুগঠিত, ব্যাকটেরিয়ার নয়
+- অ্যামিবা চলতে পারে, ব্যাকটেরিয়া পারে না
+- অ্যামিবার রাইবোজোম আছে, ব্যাকটেরিয়ার নেই
+- অ্যামিবা পানিতে থাকে, ব্যাকটেরিয়া মাটিতে
+= সুপার কিংডম ভাগ হয় নিউক্লিয়াসের গঠন দেখে। অ্যামিবা প্রকৃতকোষী, ব্যাকটেরিয়া আদিকোষী।
+---
+Amoeba and bacteria are both unicellular. Why are they placed in different super kingdoms?
+* The nucleus of Amoeba is well formed, that of bacteria is not
+- Amoeba can move, bacteria cannot
+- Amoeba has ribosomes, bacteria do not
+- Amoeba lives in water, bacteria in soil
+= The super kingdoms are divided by the structure of the nucleus. Amoeba is eukaryotic and bacteria are prokaryotic.
+
+# mcq 3
+প্রোটিস্টা রাজ্যের জীবের ক্ষেত্রে—
+i. নিউক্লিয়াস সুগঠিত
+ii. কোষে সব ধরনের অঙ্গাণু থাকে
+iii. ভ্রূণ তৈরি হয়
+নিচের কোনটি সঠিক?
+* i ও ii
+- i ও iii
+- ii ও iii
+- i, ii ও iii
+= প্রোটিস্টা প্রকৃতকোষী এবং এদের কোষে সব ধরনের অঙ্গাণু থাকে। তবে এদের ভ্রূণ তৈরি হয় না।
+---
+In Protista—
+i. the nucleus is well formed
+ii. the cell has all kinds of organelles
+iii. an embryo is formed
+Which is correct?
+* i and ii
+- i and iii
+- ii and iii
+- i, ii and iii
+= Protists are eukaryotic and their cells have all kinds of organelles. But they form no embryo.
+
+# mcq 2
+শ্রেণিবিন্যাসের আন্তর্জাতিক নিয়মে প্রধান ধাপ কয়টি?
+* ৭টি
+- ৫টি
+- ৬টি
+- ৯টি
+= প্রধান সাতটি ধাপ হলো জগৎ, পর্ব, শ্রেণি, বর্গ, গোত্র, গণ ও প্রজাতি।
+---
+How many main steps of classification are there by international rules?
+* 7
+- 5
+- 6
+- 9
+= The seven main steps are kingdom, phylum, class, order, family, genus and species.
+
+# mcq 3
+শ্রেণিবিন্যাসের ধাপগুলোর সঠিক ক্রম কোনটি?
+* পর্ব → শ্রেণি → বর্গ → গোত্র
+- শ্রেণি → পর্ব → গোত্র → বর্গ
+- পর্ব → বর্গ → শ্রেণি → গোত্র
+- পর্ব → শ্রেণি → গোত্র → বর্গ
+= বড় দল থেকে ছোট দলের ক্রম: জগৎ, পর্ব, শ্রেণি, বর্গ, গোত্র, গণ, প্রজাতি।
+---
+Which is the correct order of the steps of classification?
+* Phylum → Class → Order → Family
+- Class → Phylum → Family → Order
+- Phylum → Order → Class → Family
+- Phylum → Class → Family → Order
+= From larger to smaller groups the order is kingdom, phylum, class, order, family, genus, species.
+
+# mcq 4
+শ্রেণিবিন্যাসে জগৎ থেকে প্রজাতির দিকে নামতে থাকলে কী ঘটে?
+* জীবের সংখ্যা কমে, মিল বাড়ে
+- জীবের সংখ্যা বাড়ে, মিল কমে
+- জীবের সংখ্যা ও মিল দুটিই বাড়ে
+- জীবের সংখ্যা ও মিল দুটিই কমে
+= উপরের ধাপে জীব বেশি কিন্তু মিল কম। যত নিচে নামা যায়, দল তত ছোট হয় এবং সদস্যদের মধ্যে মিল তত বাড়ে।
+---
+What happens as we go down from kingdom to species in classification?
+* The number of organisms falls and the similarity grows
+- The number of organisms grows and the similarity falls
+- Both the number and the similarity grow
+- Both the number and the similarity fall
+= A higher step has more organisms with less in common. Lower down, the groups are smaller and their members more alike.
+
+# mcq 3
+মানুষ কোন বর্গের প্রাণী?
+* Primates
+- Mammalia
+- Chordata
+- Hominidae
+= মানুষের বর্গ Primates। Chordata পর্ব, Mammalia শ্রেণি এবং Hominidae গোত্র।
+---
+To which order do humans belong?
+* Primates
+- Mammalia
+- Chordata
+- Hominidae
+= The order of humans is Primates. Chordata is the phylum, Mammalia the class and Hominidae the family.
+
+# mcq 3
+কোন বৈশিষ্ট্যের কারণে মানুষকে Mammalia শ্রেণিতে রাখা হয়?
+* বাচ্চা মায়ের দুধ খায় ও দেহে লোম আছে
+- জীবনের কোনো পর্যায়ে নটোকর্ড থাকে
+- দুই পায়ে সোজা হয়ে হাঁটে
+- আঁকড়ে ধরার মতো হাত আছে
+= মায়ের দুধ খাওয়া ও দেহে লোম থাকা Mammalia শ্রেণির বৈশিষ্ট্য। নটোকর্ড Chordata পর্বের, আঁকড়ে ধরার হাত Primates বর্গের বৈশিষ্ট্য।
+---
+Because of which feature are humans placed in the class Mammalia?
+* The young feed on mother's milk and the body has hair
+- A notochord is present at some stage of life
+- They walk upright on two legs
+- They have hands that can grasp
+= Feeding on mother's milk and having hair are features of Mammalia. A notochord marks the phylum Chordata, and grasping hands the order Primates.
+
+# mcq 2
+ইলিশ মাছের বৈজ্ঞানিক নাম কোনটি?
+* Tenualosa ilisha
+- Copsychus saularis
+- Periplaneta americana
+- Apis indica
+= ইলিশের বৈজ্ঞানিক নাম Tenualosa ilisha। Copsychus saularis দোয়েল, Periplaneta americana আরশোলা এবং Apis indica মৌমাছি।
+---
+What is the scientific name of hilsa?
+* Tenualosa ilisha
+- Copsychus saularis
+- Periplaneta americana
+- Apis indica
+= Hilsa is Tenualosa ilisha. Copsychus saularis is the magpie-robin, Periplaneta americana the cockroach and Apis indica the honey bee.
+
+# mcq 3
+গোলআলুর বৈজ্ঞানিক নাম Solanum tuberosum। এখানে Solanum কী নির্দেশ করে?
+* গণ
+- প্রজাতি
+- গোত্র
+- নামকরণকারী বিজ্ঞানী
+= দ্বিপদ নামের প্রথম অংশ গণ নাম এবং দ্বিতীয় অংশ প্রজাতিক নাম।
+---
+The scientific name of the potato is Solanum tuberosum. What does Solanum stand for here?
+* Genus
+- Species
+- Family
+- The scientist who named it
+= The first part of a binomial name is the genus and the second part is the species.
+
+# mcq 3
+হাতে লেখার সময় দ্বিপদ নাম কীভাবে লিখতে হয়?
+* গণ ও প্রজাতিক নামের নিচে আলাদা দাগ দিয়ে
+- পুরো নামের নিচে একটানা দাগ দিয়ে
+- দুটি অংশই বড় হাতের অক্ষরে
+- দুটি অংশের মাঝে হাইফেন দিয়ে
+= ছাপা হলে নাম ইটালিক হয়। হাতে লিখলে গণ ও প্রজাতিক নামের নিচে আলাদা আলাদা দাগ দিতে হয়।
+---
+How should a binomial name be written by hand?
+* With separate lines under the genus and the species
+- With one unbroken line under the whole name
+- With both parts in capital letters
+- With a hyphen between the two parts
+= In print the name is in italics. In handwriting the genus and the species are underlined separately.
+
+# mcq 4
+Homo sapiens L., 1758—এখানে L. ও 1758 কী বোঝায়?
+* নামকরণকারী বিজ্ঞানী ও নাম দেওয়ার সাল
+- প্রাণীর দেশ ও আবিষ্কারের সাল
+- ভাষা ও বই প্রকাশের সাল
+- উপপ্রজাতি ও সংরক্ষণের সাল
+= নামের শেষে নামকরণকারীর নাম সংক্ষেপে এবং নাম দেওয়ার সাল লেখা যায়। L. দিয়ে লিনিয়াসকে বোঝানো হয়েছে।
+---
+Homo sapiens L., 1758: what do L. and 1758 stand for?
+* The scientist who gave the name and the year it was given
+- The country of the animal and the year of discovery
+- The language and the year a book came out
+- The subspecies and the year of conservation
+= The short name of the person who gave the name and the year may be added at the end. L. stands for Linnaeus.
+
+# mcq 4
+দুজন বিজ্ঞানী ভিন্ন সময়ে একই উদ্ভিদের দুটি বৈধ বৈজ্ঞানিক নাম দিলেন। কোন নামটি গ্রহণ করা হবে?
+* আগে দেওয়া নামটি
+- পরে দেওয়া নামটি
+- বেশি পরিচিত নামটি
+- দুটি নাম জোড়া দিয়ে নতুন নাম
+= একই জীবের একাধিক নাম দেওয়া হলে সবার আগে দেওয়া বৈধ নামটিই গ্রহণ করা হয়।
+---
+Two scientists gave the same plant two valid scientific names at different times. Which name will be accepted?
+* The one given earlier
+- The one given later
+- The better known one
+- A new name joining the two
+= If an organism has been given several names, the earliest valid name is accepted.
+
+# cq 3
+সাফওয়ান অণুবীক্ষণ যন্ত্রে দুটি জীব দেখল। প্রথমটির কোষে রাইবোজোম আছে, কিন্তু নিউক্লিয়াসের কোনো পর্দা নেই। দ্বিতীয়টি এককোষী, এর নিউক্লিয়াস সুগঠিত এবং এটি আঙুলের মতো অংশ বের করে চলাচল করে।
+? ট্যাক্সন কাকে বলে?
+> শ্রেণিবিন্যাসের প্রতিটি ধাপকে ট্যাক্সন বলে।
+? মাশরুম নিজের খাদ্য নিজে তৈরি করতে পারে না কেন?
+> মাশরুম ফানজাই রাজ্যের জীব এবং এর কোষে ক্লোরোপ্লাস্ট নেই। ক্লোরোপ্লাস্ট না থাকায় এটি সালোকসংশ্লেষণ করতে পারে না। তাই মাশরুম মৃত জৈব পদার্থ থেকে শোষণ করে খাদ্য নেয়।
+? উদ্দীপকের দ্বিতীয় জীবটি কোন রাজ্যের? ব্যাখ্যা কর।
+> দ্বিতীয় জীবটি প্রোটিস্টা রাজ্যের। এই রাজ্যের জীবের নিউক্লিয়াস নিউক্লিয়ার পর্দা দিয়ে ঘেরা ও সুগঠিত, এবং এরা এককোষী বা বহুকোষী হতে পারে। উদ্দীপকের জীবটি এককোষী, এর নিউক্লিয়াস সুগঠিত এবং এটি আঙুলের মতো ক্ষণপদ বের করে চলে, যা অ্যামিবার বৈশিষ্ট্য। অ্যামিবা প্রোটিস্টা রাজ্যের জীব, তাই দ্বিতীয় জীবটিও এই রাজ্যের।
+? উদ্দীপকের জীব দুটিকে একই সুপার কিংডমে রাখা যায় কি? যুক্তিসহ মতামত দাও।
+> জীব দুটিকে একই সুপার কিংডমে রাখা যায় না। মারগুলিসের পদ্ধতিতে নিউক্লিয়াসের গঠন দেখে জীবজগৎকে প্রোক্যারিওটা ও ইউক্যারিওটা নামের দুটি সুপার কিংডমে ভাগ করা হয়। প্রথম জীবটির কোষে রাইবোজোম থাকলেও নিউক্লিয়াসের পর্দা নেই, অর্থাৎ এটি আদিকোষী। তাই এটি প্রোক্যারিওটার মনেরা রাজ্যের। দ্বিতীয় জীবটির নিউক্লিয়াস সুগঠিত, অর্থাৎ এটি প্রকৃতকোষী। তাই এটি ইউক্যারিওটার প্রোটিস্টা রাজ্যের। দুটি জীবই খুব ছোট হলেও কোষের মূল গঠন আলাদা। সুতরাং এদের দুটি ভিন্ন সুপার কিংডমে রাখাই যুক্তিসঙ্গত।
+---
+Safwan saw two organisms under a microscope. The cell of the first has ribosomes, but its nucleus has no membrane. The second is unicellular, has a well-formed nucleus and moves by putting out finger-like parts.
+? What is a taxon?
+> Each step of classification is called a taxon.
+? Why can a mushroom not make its own food?
+> A mushroom belongs to the kingdom Fungi, and its cells have no chloroplasts. Without chloroplasts it cannot carry out photosynthesis. So it absorbs its food from dead organic matter.
+? To which kingdom does the second organism of the stem belong? Explain.
+> The second organism belongs to Protista. Members of this kingdom have a well-formed nucleus enclosed by a nuclear membrane, and may be unicellular or multicellular. The organism in the stem is unicellular, has a well-formed nucleus and moves by finger-like pseudopodia, which are features of Amoeba. Amoeba belongs to Protista, so the second organism does too.
+? Can the two organisms of the stem be placed in the same super kingdom? Give your opinion with reasons.
+> They cannot be placed in the same super kingdom. In the system of Margulis the living world is divided by the structure of the nucleus into two super kingdoms, Prokaryota and Eukaryota. The first organism has ribosomes but no nuclear membrane, so it is prokaryotic. It belongs to the kingdom Monera of Prokaryota. The second has a well-formed nucleus, so it is eukaryotic. It belongs to the kingdom Protista of Eukaryota. Both are very small, but the basic structure of their cells differs. So it is reasonable to place them in two different super kingdoms.
+
+# cq 3
+তানিশা নানাবাড়িতে গিয়ে একটি ফলকে "গয়া" নামে ডাকতে শুনল, অথচ সে ফলটিকে "পেয়ারা" নামে চেনে। বিদেশে থাকা তার মামা ফলটির নাম বললেন "guava"। তানিশার জীববিজ্ঞান শিক্ষক বললেন, সারা পৃথিবীর বিজ্ঞানীরা ফলটির একটিই নাম ব্যবহার করেন।
+? ICZN-এর পূর্ণরূপ কী?
+> ICZN-এর পূর্ণরূপ International Code of Zoological Nomenclature।
+? প্রজাতি শ্রেণিবিন্যাসের সবচেয়ে নিচের ধাপ হওয়ায় এর সদস্যদের মধ্যে মিল কেমন হয়? ব্যাখ্যা কর।
+> প্রজাতির সদস্যদের মধ্যে মিল সবচেয়ে বেশি। শ্রেণিবিন্যাসে উপরের ধাপ থেকে যত নিচে নামা যায়, দলে জীবের সংখ্যা তত কমে এবং মিল তত বাড়ে। প্রজাতি প্রধান সাতটি ধাপের শেষ ধাপ, তাই এর সদস্যরা পরস্পরের সবচেয়ে কাছাকাছি।
+? শিক্ষকের বলা নামটি লেখার নিয়মগুলো ব্যাখ্যা কর।
+> শিক্ষক ফলটির বৈজ্ঞানিক নামের কথা বলেছেন, যা দ্বিপদ নামকরণ পদ্ধতিতে দেওয়া হয়। এই নাম ল্যাটিন ভাষায় বা ল্যাটিনের মতো করে লিখতে হয়। নামের দুটি অংশ থাকে, প্রথমে গণ ও পরে প্রজাতি। গণ নামের প্রথম অক্ষর বড় হয়, বাকি সব অক্ষর ছোট। ছাপার সময় নামটি ইটালিক হয় এবং হাতে লিখলে দুটি অংশের নিচে আলাদা দাগ দিতে হয়।
+? উদ্দীপকের ঘটনাটি বৈজ্ঞানিক নামের গুরুত্ব কীভাবে তুলে ধরে? বিশ্লেষণ কর।
+> উদ্দীপকে একই ফলের তিনটি নাম পাওয়া যায়: গয়া, পেয়ারা ও guava। একই দেশের দুই এলাকাতেই ফলটির নাম আলাদা, অন্য দেশে তা আরও আলাদা। শুধু স্থানীয় নাম ব্যবহার করলে এক এলাকার মানুষ অন্য এলাকার মানুষের কথা বুঝতে পারে না, একই জীবকে ভিন্ন জীব বলে ভুলও হতে পারে। বৈজ্ঞানিক নাম এই সমস্যা দূর করে। আন্তর্জাতিক নিয়মে দেওয়া এই নাম প্রতিটি জীবের জন্য অনন্য এবং সারা পৃথিবীতে একই। তাই এক দেশের বিজ্ঞানীর গবেষণা অন্য দেশের বিজ্ঞানী সহজে বুঝতে ও কাজে লাগাতে পারেন। গণ নামটি থেকে জীবটির নিকট আত্মীয় কারা, সে ধারণাও পাওয়া যায়। সুতরাং জীবকে নির্ভুলভাবে চেনা ও জানার জন্য বৈজ্ঞানিক নাম অপরিহার্য।
+---
+At her grandparents' home Tanisha heard a fruit called "goya", though she knows it as "peyara". Her uncle, who lives abroad, called it "guava". Her biology teacher said that scientists all over the world use only one name for the fruit.
+? What is the full form of ICZN?
+> The full form of ICZN is International Code of Zoological Nomenclature.
+? The species is the lowest step of classification. How alike are its members? Explain.
+> The members of a species are the most alike. As we go down the steps of classification, the number of organisms in a group falls and their similarity grows. The species is the last of the seven main steps, so its members are closest to one another.
+? Explain the rules for writing the name the teacher spoke of.
+> The teacher spoke of the scientific name of the fruit, which is given by binomial nomenclature. It is written in Latin or in the form of Latin. It has two parts, first the genus and then the species. The genus begins with a capital letter and all other letters are small. In print the name is in italics, and in handwriting the two parts are underlined separately.
+? How does the event in the stem show the importance of scientific names? Analyse.
+> In the stem one fruit has three names: goya, peyara and guava. The name differs even between two areas of one country, and differs again abroad. If only local names were used, people of one area would not understand those of another, and one organism could be mistaken for several. A scientific name removes this problem. Given by international rules, it is unique to each organism and the same all over the world. So the research of a scientist in one country can be understood and used by scientists in another. The genus also tells us which organisms are its close relatives. So scientific names are essential for identifying and knowing organisms without error.
+
+# cq 3
+কৃষি মেলায় চারটি স্টল ছিল। প্রথম স্টলে পোকা দমনের উপায়, দ্বিতীয় স্টলে পুকুরে মাছ চাষ, তৃতীয় স্টলে কোষ বিভাজনের মডেল এবং চতুর্থ স্টলে মা-বাবার বৈশিষ্ট্য সন্তানে যাওয়ার নিয়ম দেখানো হচ্ছিল।
+? জীববিজ্ঞানের জনক কে?
+> গ্রিক দার্শনিক অ্যারিস্টটল জীববিজ্ঞানের জনক।
+? জীববিজ্ঞান বুঝতে রসায়নের জ্ঞান দরকার হয় কেন?
+> জীবের দেহও অণু ও পরমাণু দিয়ে তৈরি, তাই রসায়নের নিয়ম জীবদেহেও খাটে। জীবদেহে সব সময় নানা রাসায়নিক বিক্রিয়া চলে। এসব কাজ বুঝতে হলে রসায়নের জ্ঞান দরকার।
+? প্রথম ও দ্বিতীয় স্টলের বিষয় জীববিজ্ঞানের কোন কোন শাখার? ব্যাখ্যা কর।
+> প্রথম স্টলের বিষয় কীটতত্ত্ব। এই শাখায় কীটপতঙ্গের জীবন, উপকার, ক্ষতি ও দমন নিয়ে আলোচনা করা হয়, আর স্টলটিতে পোকা দমনের উপায় দেখানো হচ্ছিল। দ্বিতীয় স্টলের বিষয় মৎস্যবিজ্ঞান। এই শাখায় মাছ, মাছের উৎপাদন, আহরণ, ব্যবস্থাপনা ও সংরক্ষণ আলোচনা করা হয়, আর স্টলটিতে মাছ চাষ দেখানো হচ্ছিল। দুটি শাখাই জীববিজ্ঞানের জ্ঞানকে মানুষের কাজে লাগায়, তাই এরা ফলিত জীববিজ্ঞানের অন্তর্ভুক্ত।
+? "তৃতীয় ও চতুর্থ স্টলের জ্ঞান ছাড়া প্রথম ও দ্বিতীয় স্টলের উন্নতি সম্ভব নয়"—উক্তিটি বিশ্লেষণ কর।
+> তৃতীয় স্টলের বিষয় কোষবিদ্যা এবং চতুর্থ স্টলের বিষয় বংশগতিবিদ্যা। দুটিই ভৌত জীববিজ্ঞানের শাখা, যেখানে জীবের তত্ত্বীয় দিক আলোচনা করা হয়। প্রথম ও দ্বিতীয় স্টলের বিষয় কীটতত্ত্ব ও মৎস্যবিজ্ঞান, যা ফলিত শাখা। ফলিত শাখায় তত্ত্বীয় জ্ঞানকেই কাজে লাগানো হয়। যেমন, মা-বাবার বৈশিষ্ট্য কীভাবে সন্তানে যায় তা জানলে দ্রুত বাড়ে এমন মাছ বেছে নিয়ে উন্নত জাত তৈরি করা যায়। আবার পোকার কোষ কীভাবে কাজ করে ও বিভাজিত হয় তা জানলে তার বংশবৃদ্ধি থামানোর উপায় বের করা সহজ হয়। অর্থাৎ ভৌত শাখা ভিত্তি গড়ে দেয় আর ফলিত শাখা তার ওপর দাঁড়িয়ে মানুষের উপকার করে। সুতরাং উক্তিটি যথার্থ।
+---
+There were four stalls at an agricultural fair. The first showed ways to control insects, the second fish farming in ponds, the third a model of cell division, and the fourth how the features of parents pass to their children.
+? Who is the father of biology?
+> The Greek philosopher Aristotle is the father of biology.
+? Why is knowledge of chemistry needed to understand biology?
+> The bodies of living things are also made of atoms and molecules, so the laws of chemistry work inside them too. Many chemical reactions go on in a living body all the time. To understand them we need chemistry.
+? To which branches of biology do the first and second stalls belong? Explain.
+> The first stall belongs to entomology. This branch deals with the life, benefits, harm and control of insects, and the stall showed how to control insects. The second belongs to fisheries. This branch deals with fish and their production, catching, management and conservation, and the stall showed fish farming. Both branches put the knowledge of biology to use for people, so they belong to applied biology.
+? "Without the knowledge of the third and fourth stalls, the first and second could not improve." Analyse the statement.
+> The third stall is about cytology and the fourth about genetics. Both are branches of physical biology, which deals with the theory of life. The first and second stalls are about entomology and fisheries, which are applied branches. Applied branches put theory to use. For example, knowing how features pass from parents to young lets us select fast-growing fish and breed better varieties. Again, knowing how the cells of an insect work and divide makes it easier to find ways to stop it multiplying. So physical branches lay the foundation, and applied branches stand on it to help people. The statement is therefore true.
+
+# cq 4
+ক ও খ দুটি প্রাণী। ক-এর জীবনের কোনো এক পর্যায়ে নটোকর্ড থাকে, দেহ লোমে ঢাকা এবং বাচ্চা মায়ের দুধ খায়। খ-ও একই রকম, তবে তার হাত আঁকড়ে ধরার মতো, মস্তিষ্ক দেহের তুলনায় বড় এবং সে দুই পায়ে সোজা হয়ে হাঁটে।
+? শ্রেণিবিন্যাসের সবচেয়ে বড় ধাপ কোনটি?
+> শ্রেণিবিন্যাসের সবচেয়ে বড় ধাপ জগৎ বা রাজ্য।
+? শ্রেণিবিন্যাসের ধাপগুলোকে একটির ভেতরে আরেকটি রাখা বাক্সের সঙ্গে তুলনা করা হয় কেন?
+> প্রতিটি বড় ধাপের ভেতরে তার চেয়ে ছোট ধাপগুলো থাকে। যেমন জগতের ভেতরে পর্ব, পর্বের ভেতরে শ্রেণি। তাই ছোট দলের সব জীবই বড় দলেরও সদস্য, যেমন ছোট বাক্স বড় বাক্সের ভেতরে থাকে। এই সাজানোকে নেস্টেড হায়ারার্কি বলে।
+? ক প্রাণীটি কোন পর্ব ও শ্রেণির অন্তর্ভুক্ত? ব্যাখ্যা কর।
+> ক প্রাণীটি Chordata পর্বের Mammalia শ্রেণির অন্তর্ভুক্ত। যেসব প্রাণীর জীবনের কোনো এক পর্যায়ে নটোকর্ড থাকে, তারা Chordata পর্বের; ক-এর এই বৈশিষ্ট্য আছে। আবার যাদের দেহে লোম আছে এবং বাচ্চা মায়ের দুধ খায়, তারা Mammalia শ্রেণির; ক-এর এই দুটি বৈশিষ্ট্যও আছে। তাই প্রাণীটির পর্ব Chordata এবং শ্রেণি Mammalia।
+? ক ও খ-এর মধ্যে কোন ধাপ পর্যন্ত মিল আছে এবং কোথা থেকে পার্থক্য শুরু হয়েছে? বিশ্লেষণ কর।
+> ক ও খ দুটিই প্রাণী, তাই দুটিরই রাজ্য Animalia। দুটিরই নটোকর্ড থাকে, তাই পর্ব Chordata। দুটিরই দেহে লোম আছে এবং বাচ্চা মায়ের দুধ খায়, তাই শ্রেণি Mammalia। অর্থাৎ উদ্দীপকের তথ্য অনুযায়ী শ্রেণি পর্যন্ত এদের মিল আছে। এরপর খ-এর হাত আঁকড়ে ধরার মতো, যা Primates বর্গের বৈশিষ্ট্য; ক-এর এমন হাতের কথা বলা হয়নি। আবার বড় মস্তিষ্ক ও দুই পায়ে সোজা হয়ে হাঁটা Homo গণের বৈশিষ্ট্য, যা শুধু খ-এর আছে। তাই পার্থক্য শুরু হয়েছে বর্গ থেকে, আর পরের ধাপগুলোতে তা আরও বেড়েছে। সুতরাং ক ও খ একই শ্রেণির হলেও ভিন্ন বর্গের প্রাণী, এবং খ সম্ভবত মানুষ।
+---
+A and B are two animals. A has a notochord at some stage of life, its body is covered with hair and its young feed on mother's milk. B is the same, but it has hands that can grasp, a large brain for its body, and walks upright on two legs.
+? Which is the largest step of classification?
+> The largest step of classification is the kingdom.
+? Why are the steps of classification compared to boxes placed one inside another?
+> Every larger step holds the smaller steps inside it. For example, a phylum lies inside a kingdom and a class inside a phylum. So every organism of a small group is also a member of the larger one, as a small box lies inside a big one. This arrangement is called a nested hierarchy.
+? To which phylum and class does animal A belong? Explain.
+> Animal A belongs to the class Mammalia of the phylum Chordata. Animals with a notochord at some stage of life belong to Chordata, and A has this feature. Animals whose bodies have hair and whose young feed on mother's milk belong to Mammalia, and A has these two features as well. So its phylum is Chordata and its class is Mammalia.
+? Up to which step are A and B alike, and where does the difference begin? Analyse.
+> Both A and B are animals, so the kingdom of both is Animalia. Both have a notochord, so the phylum is Chordata. Both have hair and feed their young on milk, so the class is Mammalia. So by the information in the stem they are alike up to the class. After that, B has hands that can grasp, a feature of the order Primates, while no such hands are mentioned for A. A large brain and upright walking on two legs are features of the genus Homo, which only B has. So the difference begins at the order and grows in the later steps. Therefore A and B are of the same class but of different orders, and B is probably a human.
+
+# cq 3
+নিলয় বনে তিনটি জীব দেখে খাতায় লিখল। ১ নম্বর: মাটিতে জন্মায়, সবুজ নয়, কোষপ্রাচীর কাইটিনের। ২ নম্বর: সবুজ, নরম ও ছোট, দেহে পরিবহন টিস্যু নেই। ৩ নম্বর: বড় গাছ, পরিবহন টিস্যু আছে এবং ফলের ভেতরে বীজ থাকে।
+? দ্বিপদ নামকরণ কাকে বলে?
+> গণ ও প্রজাতি এই দুটি পদ দিয়ে জীবের বৈজ্ঞানিক নাম দেওয়ার পদ্ধতিকে দ্বিপদ নামকরণ বলে।
+? ব্যাকটেরিয়াকে উদ্ভিদ বা প্রাণী কোনো রাজ্যেই রাখা হয় না কেন?
+> ব্যাকটেরিয়া আদিকোষী, এর কোষে সুগঠিত নিউক্লিয়াস নেই। উদ্ভিদ ও প্রাণী দুটিই প্রকৃতকোষী। কোষের এই মূল পার্থক্যের জন্য ব্যাকটেরিয়াকে আলাদা রাজ্য মনেরাতে রাখা হয়।
+? নিলয়ের দেখা ২ ও ৩ নম্বর জীব প্লানটি রাজ্যের কোন কোন ভাগের? ব্যাখ্যা কর।
+> প্লানটি রাজ্যের প্রধান দুটি ভাগ ব্রায়োফাইটা ও ট্রাকিওফাইটা। পরিবহন টিস্যু আছে কি না, তা দেখে এই ভাগ করা হয়। ২ নম্বর জীবটি সবুজ ও ছোট এবং এর পরিবহন টিস্যু নেই, তাই এটি ব্রায়োফাইটা, যেমন মস। ৩ নম্বর জীবটির পরিবহন টিস্যু আছে, তাই এটি ট্রাকিওফাইটা। এর ফলের ভেতরে বীজ থাকে বলে এটি আবৃতবীজী উদ্ভিদ, যেমন আম।
+? ১ নম্বর জীবটি মাটিতে জন্মালেও তাকে উদ্ভিদ বলা যায় কি? যুক্তিসহ মতামত দাও।
+> ১ নম্বর জীবটিকে উদ্ভিদ বলা যায় না। এটি মাটিতে জন্মায় বলে দেখতে উদ্ভিদের মতো মনে হতে পারে, কিন্তু রাজ্য ঠিক হয় কোষের গঠন ও খাদ্য নেওয়ার ধরন দেখে। জীবটি সবুজ নয়, অর্থাৎ এতে ক্লোরোফিল নেই। তাই এটি সালোকসংশ্লেষণ করতে পারে না, খাদ্য শোষণ করে নেয়। প্লানটি রাজ্যের জীব সালোকসংশ্লেষণ করে নিজের খাদ্য তৈরি করে। আবার এর কোষপ্রাচীর কাইটিনের, যা ফানজাই রাজ্যের বৈশিষ্ট্য; উদ্ভিদের কোষপ্রাচীর প্রধানত সেলুলোজের। এ ছাড়া ছত্রাকের বংশবৃদ্ধি হয় হ্যাপ্লয়েড স্পোরের মাধ্যমে, এদের ভ্রূণ তৈরি হয় না। সুতরাং জীবটি উদ্ভিদ নয়, এটি ছত্রাক, যেমন মাশরুম।
+---
+Niloy saw three organisms in a forest and wrote in his notebook. No. 1: grows on the ground, is not green, cell wall of chitin. No. 2: green, soft and small, no vascular tissue. No. 3: a large tree, has vascular tissue, and its seeds are inside a fruit.
+? What is binomial nomenclature?
+> Giving an organism a scientific name made of two words, the genus and the species, is called binomial nomenclature.
+? Why are bacteria placed in neither the plant nor the animal kingdom?
+> Bacteria are prokaryotic: their cells have no well-formed nucleus. Both plants and animals are eukaryotic. Because of this basic difference in the cell, bacteria are placed in a separate kingdom, Monera.
+? To which divisions of Plantae do organisms 2 and 3 seen by Niloy belong? Explain.
+> The two main divisions of Plantae are Bryophyta and Tracheophyta. They are divided by whether vascular tissue is present. Organism 2 is green and small and has no vascular tissue, so it is a bryophyte, such as moss. Organism 3 has vascular tissue, so it is a tracheophyte. As its seeds are inside a fruit, it is an angiosperm, such as mango.
+? Organism 1 grows on the ground. Can it be called a plant? Give your opinion with reasons.
+> Organism 1 cannot be called a plant. As it grows on the ground it may look like one, but a kingdom is decided by the structure of the cell and the way of getting food. The organism is not green, so it has no chlorophyll. It cannot carry out photosynthesis and absorbs its food, while members of Plantae make their own food by photosynthesis. Its cell wall is of chitin, which is a feature of Fungi; the cell wall of plants is mainly cellulose. Besides, fungi reproduce by haploid spores and form no embryo. So the organism is not a plant but a fungus, such as a mushroom.
