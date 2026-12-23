@@ -13,7 +13,15 @@ The student chooses on the subject page.
 3. Difficulty in practice follows the student's level in the chapter, from 40% easy and 10% hard for a new chapter to 10% easy and 50% hard for a mastered one, easy ones first. A test is 30% easy, 50% standard and 20% hard.
 4. When no new question is left, earlier mistakes come first, then the ones met longest ago.
 
-**Made by AI**: the AI writes up to 10 questions for the student, inside the daily AI practice limit in Settings. A test's clock starts when they are ready. The questions also go to the review queue.
+**Made by AI** (`server/jobs/write_set.go`), up to 10 questions from the AI practice page and 30 from the test page, inside the daily AI practice limit in Settings. A student who lets their own key be used for sets has no daily limit.
+
+1. AI-checked questions of the same chapter, difficulty and language that the student has not met go in at once.
+2. The AI writes the rest in batches of 5, up to three side by side. A second call solves each question without its key and says how hard it is. A wrong key or a clear miss in difficulty is dropped.
+3. A practice opens with its first questions while the rest are written. A test shows its progress, and its clock starts when it is ready.
+4. After 4 minutes the set goes out with what it has, filled up from the question bank at the same difficulty. The page says so when it is short.
+5. The new questions also go to the review queue.
+
+Photos are only copied into text by the photo model, one at a time, because Groq's free plan refuses photo calls that could write over 1,000 tokens. A text model then explains or marks.
 
 ## How a chapter stays stocked
 
@@ -26,9 +34,9 @@ Admin → Question pools (`ai.settings`) switches subjects on. Every ten minutes
 
 A chapter's goal grows when a student of the last 14 days has fewer unseen questions than "Keep ahead". The monthly token limit stops everything.
 
-Pools use only Groq when it has a key, because Gemini Flash costs about ten times as much. Groq's free plan allows 200,000 tokens a day, about 45 questions, and students' own AI practice and the tutor share it.
+Pools use only Groq when it has a key, because Gemini Flash costs about ten times as much. Groq's free plan allows 200,000 tokens a day, about 45 questions, and students' own AI practice and the tutor share it. So pools stop for the day at "Daily token limit" (100,000 to begin with), order at most two chapters at a time, and wait while a student's set is being made.
 
-The server needs both `queue:work` and `schedule:work` running.
+The server needs both `queue:work` and `schedule:work` running. A plain `queue:work` runs six jobs at once and takes students' jobs first (`server/main.go`).
 
 ## Reading the textbook
 

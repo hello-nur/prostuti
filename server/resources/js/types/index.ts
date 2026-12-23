@@ -73,6 +73,8 @@ export interface StaffAlert {
     label: string;
     count: number;
     href: string;
+    /** How many came since this person last marked it read. */
+    new: number;
 }
 
 export interface SharedProps {
@@ -164,6 +166,7 @@ export interface Attempt {
     ai_status: 'pending' | 'ready' | 'failed' | null;
     ai_error: string | null;
     title: string;
+    settings?: { count: number; difficulty: number };
     duration_seconds: number | null;
     negative_mark: number;
     started_at: string;
@@ -391,6 +394,41 @@ export interface TicketMessage {
     body: string;
     created_at: string;
     user?: { id: number; name: string };
+}
+
+/** The person who sent a report, for the staff who answer it. */
+export interface Reporter {
+    id: number;
+    name: string;
+    email: string | null;
+    email_verified: boolean;
+    phone: string | null;
+    phone_verified: boolean;
+    avatar: string | null;
+    avatar_icon: string | null;
+    roles: string[];
+    is_parent: boolean;
+    blocked: boolean;
+    joined_at: string;
+    last_login_at: string | null;
+    reports: number;
+    others: { id: number; message: string; status: TicketStatus; created_at: string }[] | null;
+    /** Null for someone who does not study, or a student this staff member may not see. */
+    study: {
+        level_en: string | null;
+        level_bn: string | null;
+        track_en: string | null;
+        track_bn: string | null;
+        school: string | null;
+        district: string | null;
+        target_exam: string | null;
+        version: 'bn' | 'en';
+        tests: number;
+        xp: number;
+        streak: number;
+        last_studied: string | null;
+    } | null;
+    can_open: boolean;
 }
 
 export interface SupportTicket {

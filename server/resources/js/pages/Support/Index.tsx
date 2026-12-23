@@ -1,4 +1,5 @@
 import { useForm } from '@inertiajs/react';
+import { useEffect } from 'react';
 import Pager from '@/components/Pager';
 import { dateLocale, say, t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
@@ -21,6 +22,12 @@ export default function SupportIndex({
         const c = categories.find((c) => c.key === key);
         return c ? say(c.en, c.bn) : key;
     };
+
+    // A notification about an answer opens this page at that report.
+    useEffect(() => {
+        const id = new URLSearchParams(window.location.search).get('ticket');
+        if (id) document.getElementById(`ticket-${id}`)?.scrollIntoView({ block: 'center' });
+    }, []);
 
     return (
         <AppLayout title={t('Report a problem')}>
@@ -86,7 +93,7 @@ function Ticket({ ticket, label }: { ticket: SupportTicket; label: string }) {
     const status = ticketStatusText[ticket.status];
 
     return (
-        <li className="card p-4">
+        <li id={`ticket-${ticket.id}`} className="card p-4">
             <div className="flex flex-wrap items-center gap-2 text-xs text-mute">
                 <span
                     className={`chip ${ticket.status === 'waiting' ? 'bg-ok-soft text-ok' : ticket.status === 'open' ? 'bg-warn-soft text-warn' : 'bg-line text-mute'}`}

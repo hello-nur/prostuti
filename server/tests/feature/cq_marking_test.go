@@ -54,11 +54,11 @@ func TestWrittenAnswersAreMarkedAndNeverAboveAPartsMarks(t *testing.T) {
 	other := client.Create(factories.Student)
 	q := creativeQuestion(t, client)
 
-	fake := httpclienttest.New(client).Respond("api.groq.com/*", cqMarks(
+	fake := httpclienttest.New(client).Respond("api.groq.com/*", httpclienttest.NewSequence(groqReply("It has no direction"), cqMarks(
 		`{"part":1,"read":"Speed with direction","marks":5,"missing":"","feedback":"Well done."}`,
 		`{"part":2,"read":"It has no direction","marks":2,"missing":"","feedback":"Good."}`,
 		`{"part":3,"read":"a = 20/5","marks":-1,"missing":"The unit m/s²","feedback":"Write the unit."}`,
-	))
+	)))
 
 	client.ActingAs(&student).Get(fmt.Sprintf("/creative/%d/answer", q.ID)).AssertOK().AssertInertia("Creative/Answer").
 		AssertProp("limit", 3).AssertProp("question.parts.0.model_answer", nil)
@@ -75,7 +75,11 @@ func TestWrittenAnswersAreMarkedAndNeverAboveAPartsMarks(t *testing.T) {
 	}
 	fake.AssertSent(func(r *httpclienttest.Request) bool {
 		body := string(r.Body)
-		return strings.Contains(body, "meta-llama/llama-4-scout") && strings.Contains(body, `"image_url"`) && strings.Contains(body, "Find the acceleration.")
+		return strings.Contains(body, "qwen/qwen3.8-27b") && strings.Contains(body, `"image_url"`)
+	})
+	fake.AssertSent(func(r *httpclienttest.Request) bool {
+		body := string(r.Body)
+		return strings.Contains(body, "It has no direction") && strings.Contains(body, "Find the acceleration.") && !strings.Contains(body, `"image_url"`)
 	})
 
 	show := client.ActingAs(&student).Get(fmt.Sprintf("/cq-answers/%d", answer.ID)).AssertOK().AssertInertia("Creative/Marked").

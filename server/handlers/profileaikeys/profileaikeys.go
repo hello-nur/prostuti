@@ -1,4 +1,4 @@
-// Package profileaikeys saves the student's own Groq or Gemini key for the AI tutor. Keys are stored encrypted and
+// Package profileaikeys saves the student's own Groq or Gemini key for the AI tutor and, when they say so, their AI sets. Keys are stored encrypted and
 // never sent back to the browser: the profile only shows whether each one is set.
 package profileaikeys
 
@@ -28,7 +28,7 @@ func Status(r *web.Request, userID int64) (map[string]any, error) {
 		return nil, err
 	}
 
-	return map[string]any{"groq": hint(key.Groq()), "gemini": hint(key.Gemini())}, nil
+	return map[string]any{"groq": hint(key.Groq()), "gemini": hint(key.Gemini()), "for_sets": key.ForSets}, nil
 }
 
 func hint(key string) *string {
@@ -43,6 +43,8 @@ func hint(key string) *string {
 type Keys struct {
 	GroqKey   *string `json:"groq_key"`
 	GeminiKey *string `json:"gemini_key"`
+	// ForSets lets the key write the student's AI practice sets and tests too; left out, it stays as it was.
+	ForSets *bool `json:"for_sets"`
 }
 
 func (f *Keys) Rules() validation.Rules {
@@ -59,9 +61,6 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	groq, gemini := clean(form.GroqKey), clean(form.GeminiKey)
-	if groq == "" && gemini == "" {
-		return web.Invalid("groq_key", "Paste a Groq or Gemini key first.")
-	}
 	// The two keys look different, and a key pasted in the wrong box would only fail later with a confusing error.
 	if strings.HasPrefix(groq, "AIza") {
 		return web.Invalid("groq_key", "This looks like a Google Gemini key. Paste it in the Gemini box.")
@@ -75,6 +74,13 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	onlyUse := groq == "" && gemini == ""
+	if onlyUse && (key.ID == 0 || form.ForSets == nil) {
+		return web.Invalid("groq_key", "Paste a Groq or Gemini key first.")
+	}
+	if form.ForSets != nil {
+		key.ForSets = *form.ForSets
+	}
 	if groq != "" {
 		v := crypt.NewEncrypted(groq)
 		key.GroqKey = &v
@@ -87,7 +93,13 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	lang.Flash(r, "toast", "AI key saved. Your tutor now uses it, with no daily limit.")
+	message := "AI key saved. Your tutor now uses it, with no daily limit."
+	if onlyUse {
+		message = "Saved."
+	} else if key.ForSets {
+		message = "AI key saved. Your tutor, AI practice and AI tests now use it, with no daily limit."
+	}
+	lang.Flash(r, "toast", message)
 	return web.Back()
 }
 

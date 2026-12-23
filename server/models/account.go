@@ -101,15 +101,18 @@ func NewTutorChat(userID int64) TutorChat {
 	return TutorChat{UserID: userID, UUID: str.UUID(), Title: NewTutorChatTitle}
 }
 
-// AIKey is a student's own Groq or Gemini key, used for their tutor chats instead of the site's key.
+// AIKey is a student's own Groq or Gemini key, used for their tutor chats, and their AI sets when they say so,
+// instead of the site's key.
 // Keys are stored encrypted and never sent back to the browser.
 type AIKey struct {
 	ID        int64                    `json:"-"`
 	UserID    int64                    `json:"-"`
 	GroqKey   *crypt.Encrypted[string] `json:"-"`
 	GeminiKey *crypt.Encrypted[string] `json:"-"`
-	CreatedAt time.Time                `json:"-"`
-	UpdatedAt time.Time                `json:"-"`
+	// ForSets lets the key also write the student's own AI practice sets and tests.
+	ForSets   bool      `json:"-" db:",default"`
+	CreatedAt time.Time `json:"-"`
+	UpdatedAt time.Time `json:"-"`
 }
 
 func (AIKey) TableName() string { return "ai_keys" }

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 )
@@ -29,12 +30,22 @@ var styles = []string{
 	"comparison or difference between two ideas",
 }
 
+// difficulties say what a question of each level asks of the student. The names are the ones students pick from.
 var difficulties = map[int]string{
-	1: "easy, knowledge-level",
-	2: "easy to medium",
-	3: "board-exam standard (mix of knowledge, comprehension and application)",
-	4: "hard, above board standard",
-	5: "hard, admission-test standard with tricky but fair distractors",
+	1: "VERY EASY: recall of one basic term, fact or unit that every student of the chapter knows. One step, no calculation beyond a single simple operation",
+	2: "EASY: one idea of the chapter understood, or one formula used directly with friendly numbers",
+	3: "MEDIUM, the standard of a board exam: apply an idea to a new case, or a calculation of two steps",
+	4: "HARD, above a board exam: join two ideas of the chapter, or a calculation of three or more steps. A question that only asks for a definition or a fact is NOT hard",
+	5: "VERY HARD, the standard of a competitive admission test: several ideas or steps together, a special case or a common misconception, and wrong options that are the results of typical mistakes. A question that asks for a definition, a name or a single fact is NOT allowed",
+}
+
+// hardStyles replace the styles that only ask for a fact, for the two hardest levels.
+var hardStyles = []string{
+	"a problem of several steps, with numbers you choose that work out cleanly (if the topic has no calculation, a case that needs two ideas together)",
+	"multi-statement board format: three statements i, ii, iii in the question that need reasoning, asking which are correct, with the four combinations as options",
+	"what changes, and by how much or why, when one condition of a situation changes",
+	"a situation in which a common misconception gives a tempting wrong answer",
+	"comparison of two cases that must both be worked out",
 }
 
 type Draft struct {
@@ -51,10 +62,28 @@ type Brief struct {
 	Chapter    string
 	Count      int
 	Difficulty int
-	Language   string   // bn or en
-	Seen       []string // earlier questions of this chapter, to avoid repeats
-	UserID     *int64
-	BatchID    *int64
+	Language   string // bn or en
+	// AnyLanguage is for subjects such as English, whose questions may be in another language than the student's.
+	AnyLanguage bool
+	// Facts is a part of the chapter's own text to ask about, when it has one.
+	Facts string
+	// Part is the place of this call among several for the same chapter, so that each asks about something else.
+	Part    int
+	Seen    []string // earlier questions of this chapter, to avoid repeats
+	UserID  *int64
+	BatchID *int64
+}
+
+// parts of a chapter that calls made side by side ask about.
+var chapterParts = []string{"the first third", "the last third", "the middle third"}
+
+// reasoning is more for hard questions, which must be worked out; easy ones come quicker with less.
+func (b Brief) reasoning() string {
+	if b.Difficulty >= 4 {
+		return "medium"
+	}
+
+	return "low"
 }
 
 // Write asks the model for a list of new MCQs and keeps only ones whose answer is one of their options.
@@ -64,36 +93,49 @@ func (c *Client) Write(ctx context.Context, b Brief) ([]Draft, error) {
 		language = `Bangla, exactly as in Bangla-medium NCTB textbooks and board question papers: use the textbook's Bangla terms (for example কোষ, not সেল; অঙ্গাণু, not অর্গানেল; প্রতিলিপন, not রেপ্লিকেশন), keep English only where the textbook does (symbols, units, formulas), and use short, natural board-style sentences. Multi-statement questions end with "নিচের কোনটি সঠিক?" and the options are "i ও ii", "i ও iii", "ii ও iii", "i, ii ও iii".`
 	}
 
+	kinds := styles
+	if b.Difficulty >= 4 {
+		kinds = hardStyles
+	}
 	var plan strings.Builder
+	first := rand.IntN(len(kinds))
 	for i := range b.Count {
-		fmt.Fprintf(&plan, "%d. %s\n", i+1, styles[(i+rand.IntN(len(styles)))%len(styles)])
+		fmt.Fprintf(&plan, "%d. %s\n", i+1, kinds[(i+first)%len(kinds)])
 	}
 
+	about := "Use a different subtopic of the chapter for each question, mostly from " + chapterParts[b.Part%len(chapterParts)] + " of the chapter."
+	if b.Facts != "" {
+		about = "Ask about a different idea of this part of the chapter each time. Take facts and terms from it, never its sentences, and never mention the text:\n<<<\n" + b.Facts + "\n>>>"
+	}
 	seen := ""
 	if len(b.Seen) > 0 {
 		seen = "\nThese questions already exist. Do NOT repeat them or ask the same thing in other words:\n- " + strings.Join(b.Seen, "\n- ")
 	}
 
-	prompt := fmt.Sprintf(`Create exactly %d NEW %s multiple-choice questions for %s students, subject "%s", chapter "%s" only.
+	prompt := fmt.Sprintf(`Create exactly %d NEW multiple-choice questions for %s students, subject "%s", chapter "%s" only. Every question must belong to this subject and this chapter.
+Difficulty of EVERY question: %s.
 Language: %s
-Use a different subtopic of the chapter for each question, in these styles, one per line:
+%s
+Styles, one per question:
 %s
 %s
-Return JSON: {"questions": [{"q": "...", "options": ["...", "...", "...", "..."], "answer": 0, "answer_text": "...", "explanation": "1 to 3 sentences stating the fact that makes it correct"}]}. Options have no letter prefixes. Vary the position of the correct answer.%s
+Return JSON: {"questions": [{"q": "...", "options": ["...", "...", "...", "..."], "answer": 0, "answer_text": "...", "explanation": "1 or 2 sentences that show why it is correct, with the working of a calculation"}]}. answer is the 0-based place of the correct option. Options have no letter prefixes. Vary the position of the correct answer. Before you finish, count the questions: there must be %d.%s
 Variation code: %d.`,
-		b.Count, difficulties[b.Difficulty], b.Level, b.Subject, b.Chapter, language, plan.String(), rules, seen, rand.IntN(1_000_000))
+		b.Count, b.Level, b.Subject, b.Chapter, difficulties[b.Difficulty], language, about, plan.String(), rules, b.Count, seen, rand.IntN(1_000_000))
 
 	text, err := c.JSON(ctx, Request{
 		Purpose:     "write",
 		UserID:      b.UserID,
 		BatchID:     b.BatchID,
-		System:      "You are an expert Bangladeshi teacher and board question setter for the NCTB curriculum. You write accurate, exam-style questions.",
+		System:      "You are an expert Bangladeshi teacher and board question setter for the NCTB curriculum. You write accurate, exam-style questions at exactly the difficulty asked for.",
 		Prompt:      prompt,
-		Temperature: 0.85,
-		Reasoning:   "medium",
-		Timeout:     90 * time.Second,
+		Schema:      draftSchema,
+		Temperature: 0.7,
+		Reasoning:   b.reasoning(),
+		Timeout:     60 * time.Second,
+		MaxTokens:   3800,
 	}, func(text string) error {
-		if len(parseDrafts(text)) == 0 {
+		if len(b.usable(parseDrafts(text))) == 0 {
 			return errors.New("no usable questions in the answer")
 		}
 		return nil
@@ -102,53 +144,106 @@ Variation code: %d.`,
 		return nil, err
 	}
 
+	return b.usable(parseDrafts(text)), nil
+}
+
+// usable keeps the complete drafts that are in the language asked for.
+func (b Brief) usable(drafts []Draft) []Draft {
 	var out []Draft
-	for _, d := range parseDrafts(text) {
-		if d, ok := consistent(d); ok {
+	for _, d := range drafts {
+		d, ok := consistent(d)
+		if ok && (b.AnyLanguage || b.inLanguage(d)) {
 			out = append(out, d)
 		}
 	}
 
-	return out, nil
+	return out
 }
 
-// Examine has a second model solve each draft on its own; only drafts whose key it confirms are returned.
-func (c *Client) Examine(ctx context.Context, subject string, drafts []Draft, userID, batchID *int64) ([]Draft, error) {
+// Verdict is the examiner's own solution of one draft.
+type Verdict struct {
+	I         int  `json:"i"`
+	Correct   int  `json:"correct"`
+	SubjectOK bool `json:"subject_ok"`
+	// Level is how hard the examiner finds it, 1 to 5, or 0 when it did not say.
+	Level int `json:"level"`
+}
+
+// englishSentence is an option written in English words, not a formula, a unit or a scientific name of two words.
+var englishSentence = regexp.MustCompile(`(?:[A-Za-z]{2,}[ ,]+){2,}[A-Za-z]{2,}`)
+
+func (b Brief) inLanguage(d Draft) bool {
+	bangla := b.Language == "bn"
+	if banglaLetters.MatchString(d.Question) != bangla {
+		return false
+	}
+
+	return !slices.ContainsFunc(d.Options, func(o string) bool {
+		if bangla {
+			return !banglaLetters.MatchString(o) && englishSentence.MatchString(o)
+		}
+		return banglaLetters.MatchString(o)
+	})
+}
+
+// Examine has the AI solve each draft without seeing its key; only drafts whose key it confirms, and which are about as
+// hard as asked, are returned.
+func (c *Client) Examine(ctx context.Context, b Brief, drafts []Draft) ([]Draft, error) {
+	verdicts, err := c.Solve(ctx, b, drafts)
+	if err != nil {
+		return nil, err
+	}
+
+	byIndex := map[int]Verdict{}
+	for _, v := range verdicts {
+		byIndex[v.I] = v
+	}
+
+	var kept []Draft
+	for i, d := range drafts {
+		if v, ok := byIndex[i]; ok && v.SubjectOK && v.Correct == d.Answer && b.levelFits(v.Level) {
+			kept = append(kept, d)
+		}
+	}
+
+	return kept, nil
+}
+
+// Solve asks the AI for its own answer to each draft, and how hard it was.
+func (c *Client) Solve(ctx context.Context, b Brief, drafts []Draft) ([]Verdict, error) {
 	if len(drafts) == 0 {
 		return nil, nil
 	}
 
 	type item struct {
 		I       int      `json:"i"`
-		Subject string   `json:"subject"`
 		Q       string   `json:"q"`
 		Options []string `json:"options"`
 	}
 	items := make([]item, len(drafts))
 	for i, d := range drafts {
-		items[i] = item{i, subject, d.Question, d.Options}
+		items[i] = item{i, d.Question, d.Options}
 	}
 	list, _ := json.Marshal(items)
 
-	type verdict struct {
-		I         int  `json:"i"`
-		Correct   int  `json:"correct"`
-		SubjectOK bool `json:"subject_ok"`
-	}
-	var verdicts []verdict
+	var verdicts []Verdict
 
 	_, err := c.JSON(ctx, Request{
-		Purpose:     "examine",
-		UserID:      userID,
-		BatchID:     batchID,
-		System:      "You are a strict Bangladesh education-board examiner and subject expert (NCTB curriculum). Students will learn from these answer keys, so a wrong key harms them: work carefully and be honest.",
-		Prompt:      `Solve each MCQ below yourself, without assuming any answer is given. Return JSON {"results": [{"i": same number, "correct": 0-based index of the ONE correct option, or -1 if no option is correct, more than one could be argued correct, the question is factually wrong, or its wording is unclear, "subject_ok": true only if the question belongs to the given subject}]}.` + "\n" + string(list),
+		Purpose: "examine",
+		UserID:  b.UserID,
+		BatchID: b.BatchID,
+		System:  "You are a strict Bangladesh education-board examiner and subject expert (NCTB curriculum). Students will learn from these answer keys, so a wrong key harms them: work carefully and be honest.",
+		Prompt: fmt.Sprintf(`Solve each MCQ below yourself, without assuming any answer is given. They are meant for %s students, subject "%s", chapter "%s".
+Return JSON {"results": [{"i": same number, "correct": 0-based index of the ONE correct option, or -1 if no option is correct, more than one could be argued correct, the question is factually wrong, or its wording is unclear, "subject_ok": true only if the question belongs to the given subject, "level": how hard it is for these students, from 1 (recall of a basic fact) through 3 (board exam) to 5 (competitive admission test)}]}, one entry for each question.
+%s`, b.Level, b.Subject, b.Chapter, list),
+		Schema:      verdictSchema,
 		Temperature: 0,
 		Reasoning:   "medium",
-		Timeout:     60 * time.Second,
+		Timeout:     45 * time.Second,
+		MaxTokens:   3000,
 	}, func(text string) error {
 		var out struct {
-			Results []verdict `json:"results"`
+			Results []Verdict `json:"results"`
 		}
 		if err := decode(text, &out); err != nil {
 			return err
@@ -159,23 +254,48 @@ func (c *Client) Examine(ctx context.Context, subject string, drafts []Draft, us
 		verdicts = out.Results
 		return nil
 	})
-	if err != nil {
-		return nil, err
-	}
 
-	byIndex := map[int]verdict{}
-	for _, v := range verdicts {
-		byIndex[v.I] = v
-	}
+	return verdicts, err
+}
 
-	var kept []Draft
-	for i, d := range drafts {
-		if v, ok := byIndex[i]; ok && v.SubjectOK && v.Correct == d.Answer {
-			kept = append(kept, d)
-		}
+// levelFits turns down only clear misses, because judging difficulty is never exact: AI examiners rate even long
+// problems low, so for a hard set only plain recall is too easy.
+func (b Brief) levelFits(level int) bool {
+	switch {
+	case level == 0 || b.Difficulty == 0:
+		return true
+	case b.Difficulty >= 4:
+		return level >= 2
+	default:
+		return level <= b.Difficulty+1
 	}
+}
 
-	return kept, nil
+// Schemas hold models that can to the exact fields.
+var (
+	draftSchema = object(map[string]any{"questions": list(object(map[string]any{
+		"q": kind("string"), "options": list(kind("string")), "answer": kind("integer"),
+		"answer_text": kind("string"), "explanation": kind("string"),
+	}))})
+	verdictSchema = object(map[string]any{"results": list(object(map[string]any{
+		"i": kind("integer"), "correct": kind("integer"), "subject_ok": kind("boolean"), "level": kind("integer"),
+	}))})
+)
+
+func kind(name string) map[string]any { return map[string]any{"type": name} }
+
+func list(items map[string]any) map[string]any {
+	return map[string]any{"type": "array", "items": items}
+}
+
+func object(properties map[string]any) map[string]any {
+	required := make([]string, 0, len(properties))
+	for name := range properties {
+		required = append(required, name)
+	}
+	slices.Sort(required)
+
+	return map[string]any{"type": "object", "properties": properties, "required": required, "additionalProperties": false}
 }
 
 func parseDrafts(text string) []Draft {
@@ -189,6 +309,13 @@ func parseDrafts(text string) []Draft {
 	var list []Draft
 	if err := decode(text, &list); err == nil {
 		return list
+	}
+
+	// An answer cut off at its longest length still has whole questions before the cut.
+	if end := strings.LastIndex(text, "},"); end > 0 {
+		if err := decode(text[:end+1]+"]}", &wrapped); err == nil {
+			return wrapped.Questions
+		}
 	}
 
 	return nil

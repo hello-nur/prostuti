@@ -1,15 +1,18 @@
 import { Link, useForm } from '@inertiajs/react';
+import ReporterCard from '@/components/ReporterCard';
 import AdminLayout from '@/layouts/AdminLayout';
-import type { SupportTicket, TicketCategory } from '@/types';
+import type { Reporter, SupportTicket, TicketCategory } from '@/types';
 import { statusChip, statusName } from './Index';
 
 export default function TicketShow({
     ticket,
+    reporter,
     categories,
     statuses,
     staff,
 }: {
     ticket: SupportTicket;
+    reporter: Reporter;
     categories: TicketCategory[];
     statuses: string[];
     staff: { id: number; name: string }[] | null;
@@ -58,7 +61,7 @@ export default function TicketShow({
                         <textarea
                             className="field"
                             rows={4}
-                            placeholder="Reply to the student. They see it under Report a problem."
+                            placeholder="Write a reply. They get a notification and see it under Report a problem."
                             value={reply.data.body}
                             onChange={(e) => reply.setData('body', e.target.value)}
                         />
@@ -70,18 +73,11 @@ export default function TicketShow({
                 </div>
 
                 <aside className="space-y-3">
+                    <ReporterCard reporter={reporter} />
                     <dl className="card space-y-2 p-4 text-sm">
                         <div>
                             <dt className="text-xs text-mute">Category</dt>
                             <dd>{category ? `${category.en} · ${category.bn}` : ticket.category}</dd>
-                        </div>
-                        <div>
-                            <dt className="text-xs text-mute">Student</dt>
-                            <dd>
-                                {ticket.user?.name}
-                                <br />
-                                <span className="text-mute">{ticket.user?.phone ?? ticket.user?.email}</span>
-                            </dd>
                         </div>
                         {ticket.page && (
                             <div>

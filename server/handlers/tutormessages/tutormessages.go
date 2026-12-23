@@ -11,7 +11,9 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/ai"
 	"app/handlers/tutorchats"
+	"app/lang"
 	"app/models"
 )
 
@@ -43,16 +45,61 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	_, err = actions.AskTutor(r, models.CurrentUser(r), &chat, form.Message)
+	_, err = actions.AskTutor(r, models.CurrentUser(r), &chat, form.Message, nil)
 	if errors.Is(err, actions.ErrStudyAIOff) || errors.Is(err, actions.ErrAILimit) {
 		return web.Invalid("message", err.Error())
 	}
 	if err != nil {
 		r.Report(err)
-		return web.Invalid("message", "The tutor could not answer right now. Try again in a minute.")
+		return web.Invalid("message", tutorFailure(err))
 	}
 
 	return web.Back()
+}
+
+// Stream asks the tutor and sends the answer while it is being written: "update" events carry its next piece, "restart"
+// means it begins again, "done" that it is saved in the chat, and "failed" why there is none.
+func Stream(r *web.Request) *web.Response {
+	chat, err := tutorchats.Own(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	form, err := r.Validate[Message]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.StreamEvents(func(send func(web.Event) error) error {
+		// A student who leaves gets the answer when they come back, so a broken connection does not stop the tutor.
+		_, err := actions.AskTutor(r, models.CurrentUser(r), &chat, form.Message, func(piece string) {
+			if piece == "" {
+				_ = send(web.Event{Name: "restart", Data: "{}"})
+				return
+			}
+			_ = send(web.Event{Data: map[string]string{"text": piece}})
+		})
+		switch {
+		case errors.Is(err, actions.ErrStudyAIOff), errors.Is(err, actions.ErrAILimit):
+			_ = send(web.Event{Name: "failed", Data: map[string]string{"message": lang.Text(r, err.Error())}})
+		case err != nil:
+			r.Report(err)
+			_ = send(web.Event{Name: "failed", Data: map[string]string{"message": lang.Text(r, tutorFailure(err))}})
+		default:
+			_ = send(web.Event{Name: "done", Data: "{}"})
+		}
+
+		return nil
+	}).WithHeader("X-Accel-Buffering", "no")
+}
+
+// tutorFailure tells a student whose limit is used up apart from a tutor that is down.
+func tutorFailure(err error) string {
+	var limited *ai.RateLimited
+	if errors.As(err, &limited) {
+		return "The AI is at its limit right now. Try again in a minute, or add your own free key on your profile."
+	}
+
+	return "The tutor could not answer right now. Try again in a minute."
 }
 
 type Bookmark struct {

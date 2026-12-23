@@ -29,8 +29,8 @@ func New(env *config.Env, app *laravel.App) Services {
 	return Services{
 		EnvAI: ai.Client{
 			GroqKey:      env.String("GROQ_API_KEY", ""),
-			GroqModels:   list(env, "GROQ_MODELS", "openai/gpt-oss-120b", "openai/gpt-oss-20b"),
-			GroqVision:   list(env, "GROQ_VISION_MODELS", "meta-llama/llama-4-scout-17b-16e-instruct"),
+			GroqModels:   list(env, "GROQ_MODELS", "openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"),
+			GroqVision:   list(env, "GROQ_VISION_MODELS", "qwen/qwen3.8-27b"),
 			GeminiKey:    env.String("GEMINI_API_KEY", ""),
 			GeminiModels: list(env, "GEMINI_MODELS", "gemini-flash-latest"),
 			// The model that reads textbook pages handles many of them, so it is chosen apart from the one students use.

@@ -611,7 +611,13 @@ export function SideMenu() {
     );
 }
 
-export function Avatar({ user, className = 'size-9' }: { user: AuthUser; className?: string }) {
+export function Avatar({
+    user,
+    className = 'size-9',
+}: {
+    user: Pick<AuthUser, 'name' | 'avatar' | 'avatar_icon'>;
+    className?: string;
+}) {
     if (user.avatar_icon) return <AvatarArt icon={user.avatar_icon} className={className} />;
     return user.avatar ? (
         <img src={user.avatar} alt="" className={`${className} rounded-full`} referrerPolicy="no-referrer" />
@@ -619,41 +625,6 @@ export function Avatar({ user, className = 'size-9' }: { user: AuthUser; classNa
         <span className={`${className} grid place-items-center rounded-full bg-pri-soft font-semibold text-pri`}>
             {user.name.slice(0, 1).toUpperCase()}
         </span>
-    );
-}
-
-/** The notice bell, with how many notices arrived since the student last opened the board. */
-export function NoticeBell({
-    count: unread,
-    href = '/notices',
-    name = t('Notices'),
-    icon = 'bell',
-}: {
-    count: number;
-    href?: string;
-    name?: string;
-    icon?: 'bell' | 'mail';
-}) {
-    const active = usePath() === href;
-    // Opening the page marks everything read, though this page's shared props were counted just before.
-    const count = active ? 0 : unread;
-    const label = count > 0 ? t('{0}, {1} new', name, count) : name;
-
-    return (
-        <Link
-            href={href}
-            aria-label={label}
-            title={label}
-            aria-current={active ? 'page' : undefined}
-            className={`relative grid size-9 place-items-center rounded-full ${focus} ${active ? 'bg-pri-soft text-pri' : 'text-mute hover:bg-pri-soft/60 hover:text-ink'}`}
-        >
-            <Icon name={icon} />
-            {count > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-bad px-1 text-[10px] font-bold leading-none text-white">
-                    {count > 9 ? '9+' : count}
-                </span>
-            )}
-        </Link>
     );
 }
 

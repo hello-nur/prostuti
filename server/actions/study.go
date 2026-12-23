@@ -35,16 +35,18 @@ type AIPracticeRequest struct {
 // StartAIPractice creates an AI practice set that waits for the AI to write its questions.
 // The caller queues jobs.PrepareAIPractice for it.
 func StartAIPractice(ctx context.Context, user *models.User, in AIPracticeRequest) (*models.Attempt, error) {
-	cfg, err := studyAI(ctx)
+	access, err := SetAccess(ctx, user)
 	if err != nil {
 		return nil, err
 	}
-	used, err := AIPracticeUsed(ctx, user.ID)
-	if err != nil {
-		return nil, err
-	}
-	if cfg.AIPracticePerDay > 0 && used >= cfg.AIPracticePerDay {
-		return nil, ErrAILimit
+	if access.Limit > 0 {
+		used, err := AIPracticeUsed(ctx, user.ID)
+		if err != nil {
+			return nil, err
+		}
+		if used >= access.Limit {
+			return nil, ErrAILimit
+		}
 	}
 
 	chapterIDs := uniqueIDs(in.ChapterIDs)

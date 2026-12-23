@@ -11,6 +11,7 @@ import (
 	"app/handlers/adminapp"
 	"app/handlers/adminassignments"
 	"app/handlers/adminbadges"
+	"app/handlers/adminbell"
 	"app/handlers/adminboard"
 	"app/handlers/adminbookmarks"
 	"app/handlers/adminbooknotes"
@@ -111,6 +112,9 @@ import (
 // Admin registers the admin panel. Every route needs dashboard.view; each area also checks its own named permission.
 func Admin(route *routing.Router) {
 	route.Get("/", adminhome.Show).Name("home")
+	route.Get("/inbox", adminbell.Index).Name("inbox.index")
+	route.Get("/bell", adminbell.Show).Name("bell.show").Middleware(middleware.ThrottlePerMinute(60).WithBucket("admin-bell"))
+	route.Put("/bell", adminbell.Update).Name("bell.update")
 	route.Get("/menu", adminmenu.Index).Name("menu")
 
 	questions := route.Middleware(gate.Can(permissions.QuestionsView, permissions.QuestionsEdit))

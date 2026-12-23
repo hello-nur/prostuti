@@ -170,8 +170,22 @@ export const bn = {
     Leave: 'বের হও',
     'Stay in the test': 'পরীক্ষায় থাকো',
     'Writing your questions…': 'তোমার প্রশ্ন লেখা হচ্ছে…',
-    'The AI writes them and a second check confirms every answer. This takes up to a minute.':
-        'AI প্রশ্ন লেখে, তারপর দ্বিতীয়বার প্রতিটি উত্তর যাচাই করা হয়। সর্বোচ্চ এক মিনিট লাগতে পারে।',
+    'The AI writes them and a second check confirms every answer. You can leave this page: the set waits for you in My tests.':
+        'AI প্রশ্ন লেখে, তারপর দ্বিতীয়বার প্রতিটি উত্তর যাচাই করা হয়। চাইলে এই পাতা ছেড়ে যেতে পারো, সেটটি “আমার পরীক্ষা”-তে থাকবে।',
+    'The clock starts when all the questions are ready.': 'সব প্রশ্ন তৈরি হলে তবেই সময় গোনা শুরু হবে।',
+    'Start now. More questions are on their way.': 'এখনই শুরু করো। আরও প্রশ্ন আসছে।',
+    '{0} questions': '{0}টি প্রশ্ন',
+    'The connection broke. If the answer is not here in a minute, ask again.':
+        'সংযোগ কেটে গেছে। এক মিনিটের মধ্যে উত্তর না এলে আবার জিজ্ঞেস করো।',
+    'Questions ready': 'তৈরি প্রশ্ন',
+    '{0} of {1} ready': '{1}টির মধ্যে {0}টি তৈরি',
+    'Waiting for its turn': 'পালার অপেক্ষায়',
+    'about {0} seconds left': 'আর প্রায় {0} সেকেন্ড',
+    'about {0} minutes left': 'আর প্রায় {0} মিনিট',
+    'You asked for {0} questions. The AI had {1} that passed its check.':
+        'তুমি {0}টি প্রশ্ন চেয়েছিলে। যাচাইয়ে টিকেছে {1}টি।',
+    'The free AI limit is used up for now. This set did not count against your daily limit. Try again later, or practise from the question bank.':
+        'ফ্রি AI-এর সীমা আপাতত শেষ। এই সেটটি তোমার দৈনিক সীমায় ধরা হয়নি। পরে আবার চেষ্টা করো, অথবা প্রশ্ন ব্যাংক থেকে অনুশীলন করো।',
     'The AI could not write this set': 'AI এই সেটটি লিখতে পারেনি',
     'It did not count against your daily limit. Try again in a few minutes, or practise from the question bank.':
         'এটি তোমার দৈনিক সীমা থেকে কাটা হয়নি। কয়েক মিনিট পর আবার চেষ্টা করো, অথবা প্রশ্ন ব্যাংক থেকে অনুশীলন করো।',
@@ -260,8 +274,8 @@ export const bn = {
     'Questions from': 'প্রশ্ন কোথা থেকে আসবে',
     'Question bank (system)': 'প্রশ্ন ব্যাংক',
     'AI-generated': 'AI-এর লেখা',
-    'Fresh questions for the chapters you picked on the left, spread across them. A second AI checks every answer.':
-        'বাছাই করা অধ্যায়গুলোর নতুন প্রশ্ন, সব অধ্যায়ে ভাগ করা। দ্বিতীয় একটি AI প্রতিটি উত্তর যাচাই করে।',
+    'AI-written questions you have not seen, spread across the chapters you picked. A second AI checks every answer. Up to {0} at a time.':
+        'AI-এর লেখা প্রশ্ন যা তুমি আগে দেখোনি, বাছাই করা অধ্যায়গুলোতে ভাগ করা। দ্বিতীয় একটি AI প্রতিটি উত্তর যাচাই করে। একবারে সর্বোচ্চ {0}টি।',
     'Published questions from the question bank.': 'প্রশ্ন ব্যাংকের প্রকাশিত প্রশ্ন।',
     '{0} chapter{1} selected · {2} questions.': '{0}টি অধ্যায় বাছাই করা · {2}টি প্রশ্ন।',
     'Pick at least one chapter on the left.': 'অন্তত একটি অধ্যায় বেছে নাও।',
@@ -395,8 +409,11 @@ export const bn = {
     'Save key': 'কী সংরক্ষণ করো',
     'Testing…': 'যাচাই হচ্ছে…',
     'Test my key': 'আমার কী যাচাই করো',
-    'Your key is stored encrypted and is never shown again, even to you. Prostuti sends it only to Groq or Google, only for your tutor chats. You can remove it at any time.':
-        'তোমার কী এনক্রিপ্ট করে রাখা হয় এবং আর কখনো দেখানো হয় না, তোমাকেও না। প্রস্তুতি এটি শুধু তোমার AI শিক্ষকের চ্যাটের জন্য Groq বা Google-এ পাঠায়। যেকোনো সময় সরিয়ে ফেলতে পারো।',
+    'Your key is stored encrypted and is never shown again, even to you. Prostuti sends it only to Groq or Google, only for what you switched on here. You can remove it at any time.':
+        'তোমার কী এনক্রিপ্ট করে রাখা হয় এবং আর কখনো দেখানো হয় না, তোমাকেও না। তুমি এখানে যা চালু করেছ শুধু তার জন্যই প্রস্তুতি এটি Groq বা Google-এ পাঠায়। যেকোনো সময় সরিয়ে ফেলতে পারো।',
+    'Use my key for AI practice and AI tests too': 'AI অনুশীলন ও AI টেস্টেও আমার কী ব্যবহার করো',
+    'Your sets no longer wait behind other students’ and have no daily limit. The tutor always uses your key.':
+        'তোমার সেট আর অন্য শিক্ষার্থীদের পেছনে অপেক্ষা করবে না, দৈনিক সীমাও থাকবে না। শিক্ষক সব সময় তোমার কী ব্যবহার করে।',
     'Send on WhatsApp': 'হোয়াটসঅ্যাপে পাঠাও',
     Copied: 'কপি হয়েছে',
     'Copy link': 'লিংক কপি করো',
@@ -667,8 +684,9 @@ export const bn = {
     'Finish quests to earn badges.': 'কোয়েস্ট শেষ করে ব্যাজ জেতো।',
     Share: 'শেয়ার করো',
     'A picture of what you achieved, for Facebook or WhatsApp.': 'তোমার অর্জনের ছবি, ফেসবুক বা হোয়াটসঅ্যাপে দেওয়ার জন্য।',
-    'Get a fresh set of questions on one chapter, written for you. A second AI checks every answer before you see it, and teachers review them later.':
-        'একটি অধ্যায়ের নতুন প্রশ্নের সেট নাও, তোমার জন্যই লেখা। তুমি দেখার আগে দ্বিতীয় একটি AI প্রতিটি উত্তর যাচাই করে, পরে শিক্ষকেরাও দেখেন।',
+    'Get a set of AI-written questions you have not seen, on one chapter. Checked ones we already have come at once and the AI writes the rest. A second AI checks every answer, and teachers review them later.':
+        'একটি অধ্যায়ের AI-এর লেখা এমন প্রশ্ন নাও যা তুমি আগে দেখোনি। যাচাই করা যেগুলো আছে সেগুলো সাথে সাথে আসে, বাকিটা AI লেখে। দ্বিতীয় একটি AI প্রতিটি উত্তর যাচাই করে, পরে শিক্ষকেরাও দেখেন।',
+    'Using your own AI key, with no daily limit.': 'তোমার নিজের AI কী ব্যবহার হচ্ছে, দৈনিক সীমা ছাড়া।',
     'AI practice is turned off right now.': 'AI অনুশীলন এখন বন্ধ আছে।',
     'Choose a chapter…': 'অধ্যায় বেছে নাও…',
     'No daily limit.': 'দৈনিক কোনো সীমা নেই।',
@@ -755,9 +773,17 @@ export const bn = {
         'এই সাইটের নোটিফিকেশন বন্ধ করা আছে। ব্রাউজারের সাইট সেটিংসে গিয়ে চালু করো।',
     '✓ This browser gets notifications.': '✓ এই ব্রাউজারে নোটিফিকেশন আসে।',
     'Turn on notifications in this browser': 'এই ব্রাউজারে নোটিফিকেশন চালু করো',
-    Inbox: 'ইনবক্স',
-    'No messages yet. Reminders, challenges and results arrive here.':
-        'এখনো কোনো বার্তা নেই। রিমাইন্ডার, চ্যালেঞ্জ ও ফলাফল এখানে আসবে।',
+    Notifications: 'নোটিফিকেশন',
+    'Mark all as read': 'সব পড়া হয়েছে',
+    'Mark as read': 'পড়া হয়েছে',
+    'Mark as unread': 'পড়া হয়নি',
+    Unread: 'না পড়া',
+    '{0} new': 'নতুন {0}টি',
+    'Waiting for you': 'করা বাকি',
+    'See all notifications': 'সব নোটিফিকেশন দেখো',
+    'No notifications yet.': 'এখনো কোনো নোটিফিকেশন নেই।',
+    'You have read everything.': 'সব পড়া হয়ে গেছে।',
+    'That did not work. Check your internet and try again.': 'কাজটি হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করো।',
     Open: 'খোলো',
     'What you get': 'কী পাবে',
     'Daily reminder time': 'প্রতিদিনের রিমাইন্ডারের সময়',

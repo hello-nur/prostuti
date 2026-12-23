@@ -128,6 +128,9 @@ func Attempt(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	if _, err := actions.CloseStaleAISet(r, &attempt); err != nil {
+		return web.Fail(err)
+	}
 	if !attempt.IsFinished() && attempt.IsExpired(date.Now(r)) {
 		if err := actions.Submit(r, &attempt); err != nil {
 			return web.Fail(err)
@@ -183,7 +186,11 @@ func Submit(r *web.Request) *web.Response {
 	if err := actions.CheckDevice(&attempt, actions.DeviceID(r)); err != nil {
 		return otherDevice(err)
 	}
-	if err := actions.Submit(r, &attempt); err != nil {
+	err = actions.Submit(r, &attempt)
+	if errors.Is(err, actions.ErrPreparing) {
+		return web.JSON(map[string]string{"message": err.Error()}).WithStatus(409)
+	}
+	if err != nil {
 		return web.Fail(err)
 	}
 
@@ -222,8 +229,11 @@ func sheet(r *web.Request, attempt *models.Attempt, status int) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	answers, err := catalog.SheetAnswers(r, fresh.ID)
-	if err != nil {
+	answers := []models.AttemptAnswer{}
+	if fresh.IsPreparing() {
+		// The app waits for the whole set, as it always has.
+		fresh.Total = 0
+	} else if answers, err = catalog.SheetAnswers(r, fresh.ID); err != nil {
 		return web.Fail(err)
 	}
 	questions, err := catalog.Sheet(r, &fresh, answers)
@@ -381,7 +391,7 @@ func AskTutor(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	reply, err := actions.AskTutor(r, user, chat, form.Message)
+	reply, err := actions.AskTutor(r, user, chat, form.Message, nil)
 	if errors.Is(err, actions.ErrStudyAIOff) || errors.Is(err, actions.ErrAILimit) {
 		return web.JSON(map[string]string{"message": err.Error()}).WithStatus(429)
 	}

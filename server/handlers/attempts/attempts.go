@@ -73,6 +73,7 @@ func Create(r *web.Request) *web.Response {
 		"topics":    topics,
 		"boards":    models.Boards,
 		"category":  trackCategory(track.Slug),
+		"mostAI":    MostFromAI,
 	})
 }
 
@@ -115,10 +116,17 @@ type NewAttempt struct {
 	TemplateID int64 `json:"template_id"`
 }
 
+// MostFromAI is the largest set the AI writes at once. More would take many minutes on a free AI plan.
+const MostFromAI = 30
+
 func (f *NewAttempt) Rules() validation.Rules {
 	source := f.Source
 	if source == "" {
 		source = "system"
+	}
+	most := 100
+	if source == "ai" && f.TemplateID == 0 {
+		most = MostFromAI
 	}
 	return validation.For(f,
 		rule.Field(&f.Mode, rule.When(f.TemplateID == 0, rule.Required, rule.In("practice", "mock"))),
@@ -131,7 +139,7 @@ func (f *NewAttempt) Rules() validation.Rules {
 		rule.Field(&f.Difficulty, rule.Between(0, 5)),
 		rule.Field(&f.Board, rule.When(f.Board != "", rule.In(models.Boards...))),
 		rule.Field(&f.Year, rule.When(f.Year != 0, rule.Between(1990, 2100))),
-		rule.Field(&f.Count, rule.When(f.TemplateID == 0, rule.Required, rule.Between(5, 100))),
+		rule.Field(&f.Count, rule.When(f.TemplateID == 0, rule.Required, rule.Between(5, most))),
 		rule.Field(&f.Minutes, rule.When(f.Mode == "mock" && f.TemplateID == 0 && source != "ai", rule.Required, rule.Between(5, 180))),
 	)
 }
@@ -256,6 +264,11 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	if closed, err := actions.CloseStaleAISet(r, &attempt); err != nil {
+		return web.Fail(err)
+	} else if closed {
+		return web.RedirectRoute("attempts.show", "attempt", attempt.ID)
+	}
 	if !attempt.IsFinished() && attempt.IsExpired(date.Now(r)) {
 		if err := actions.Submit(r, &attempt); err != nil {
 			return web.Fail(err)
@@ -265,9 +278,18 @@ func Show(r *web.Request) *web.Response {
 		return web.RedirectRoute("exams.show", "exam", *attempt.ExamID)
 	}
 
-	answers, err := catalog.SheetAnswers(r, attempt.ID)
-	if err != nil {
-		return web.Fail(err)
+	var writing *actions.SetProgress
+	if attempt.IsPreparing() {
+		if writing, err = actions.ProgressOf(r, &attempt); err != nil {
+			return web.Fail(err)
+		}
+	}
+	answers := []models.AttemptAnswer{}
+	// A test shows no question before its clock starts.
+	if writing == nil || attempt.RevealsAtOnce() {
+		if answers, err = catalog.SheetAnswers(r, attempt.ID); err != nil {
+			return web.Fail(err)
+		}
 	}
 	sheet, err := catalog.Sheet(r, &attempt, answers)
 	if err != nil {
@@ -305,6 +327,7 @@ func Show(r *web.Request) *web.Response {
 		"cards":     cards,
 		"fresh":     fresh,
 		"exam":      exam,
+		"writing":   writing,
 		"attempt":   attempt,
 		"questions": sheet,
 		"now":       date.Now(r),

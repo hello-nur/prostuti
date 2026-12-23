@@ -466,7 +466,8 @@ with sync_playwright() as p:
     expect(page.get_by_role("link", name="Admin panel")).to_have_count(0)
     page.keyboard.press("Escape")
     shot(page, "19-student-phone-dashboard")
-    expect(page.get_by_role("link", name=re.compile(r"Notices, \d+ new"))).to_be_visible()
+    bell = page.get_by_role("banner").get_by_role("button", name=re.compile("^Notifications"))
+    expect(bell).to_have_accessible_name(re.compile(r"^Notifications, \d+ new$"))
     # The checklist for new students stays closed once closed.
     expect(page.get_by_role("heading", name=re.compile("^Getting started"))).to_be_visible()
     page.get_by_role("button", name="Close getting started").click()
@@ -483,11 +484,13 @@ with sync_playwright() as p:
     expect(page).to_have_url(re.compile(r"/dashboard$"))
     step("Phone menu: tab bar and its sheets open the right pages")
 
-    page.get_by_role("link", name=re.compile(r"Notices, \d+ new")).click()
+    bell.click()
+    shot(page, "25a-phone-bell")
+    page.get_by_role("link", name=re.compile(r"^Notices")).click()
     expect(page.get_by_text("Browser check notice")).to_be_visible()
     shot(page, "25-phone-notices")
-    expect(page.get_by_role("link", name="Notices", exact=True)).to_be_visible()
-    step("The notice bell shows new notices and clears after reading them")
+    expect(bell).to_have_accessible_name("Notifications")
+    step("The bell shows new notices and clears after reading them")
 
     page.goto(BASE + "/exam-calendar?groups=all")
     expect(page.get_by_role("heading", name="Browser check admission")).to_be_visible()
@@ -566,6 +569,8 @@ with sync_playwright() as p:
     expect(page.get_by_role("status")).to_contain_text("Profile saved")
     page.get_by_role("button", name="Switch to dark").click()
     expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+    # The page turns dark at once; the button changes when the choice is saved, and leaving before that would lose it.
+    expect(page.get_by_role("button", name="Switch to light")).to_be_visible()
     page.goto(BASE + "/dashboard")
     expect(page.locator("html")).to_have_attribute("data-theme", "dark")
     shot(page, "28d-phone-dashboard-dark")

@@ -17,7 +17,7 @@ type AnswerBoardQuestion struct {
 func (AnswerBoardQuestion) JobName() string { return "board-questions.answer" }
 
 func (AnswerBoardQuestion) JobOptions() queue.Options {
-	return queue.Options{Tries: 1, Timeout: 8 * time.Minute}
+	return queue.Options{Queue: StudentQueue, Tries: 1, Timeout: 8 * time.Minute}
 }
 
 func (j AnswerBoardQuestion) Handle(ctx context.Context) error {

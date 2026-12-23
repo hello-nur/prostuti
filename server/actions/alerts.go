@@ -3,7 +3,10 @@ package actions
 import (
 	"context"
 	"fmt"
+	"strings"
 
+	"go.laravel.com/date"
+	"go.laravel.com/db"
 	"go.laravel.com/model"
 
 	"app/models"
@@ -15,10 +18,13 @@ type StaffAlert struct {
 	Label string `json:"label"`
 	Count int    `json:"count"`
 	Href  string `json:"href"`
+	// New is how many came since the staff member last marked the alert read.
+	New int `json:"new"`
 }
 
-// StaffAlerts lists what is waiting for this staff member, leaving out anything with nothing waiting.
-func StaffAlerts(ctx context.Context, user *models.User) ([]StaffAlert, error) {
+// StaffAlerts lists what is waiting for this staff member, leaving out anything with nothing waiting. The alert that leads
+// to the page at the address they are on counts as read; at is empty when they are not on a page.
+func StaffAlerts(ctx context.Context, user *models.User, at string) ([]StaffAlert, error) {
 	type check struct {
 		alert StaffAlert
 		count func() (int, error)
@@ -62,19 +68,84 @@ func StaffAlerts(ctx context.Context, user *models.User) ([]StaffAlert, error) {
 	if err != nil {
 		return nil, err
 	}
+	read, err := alertsRead(ctx, user.ID)
+	if err != nil {
+		return nil, err
+	}
 	for _, c := range checks {
 		n, err := c.count()
 		if err != nil {
 			return nil, err
 		}
+		// When some of the work they saw is done, what comes next must count as new.
+		if seen := read[c.alert.Href]; n < seen || (c.alert.Href == at && n > seen) {
+			if err := saveAlertRead(ctx, user.ID, c.alert.Href, n); err != nil {
+				return nil, err
+			}
+			read[c.alert.Href] = n
+		}
 		if n > 0 {
-			c.alert.Count = n
+			c.alert.Count, c.alert.New = n, n-read[c.alert.Href]
 			alerts = append(alerts, c.alert)
 		}
 	}
 
 	return alerts, nil
 }
+
+// ReadAlerts marks the staff member's alerts read as they stand now. The work stays listed as waiting until someone does
+// it; only the bell's number goes down.
+func ReadAlerts(ctx context.Context, user *models.User) error {
+	alerts, err := StaffAlerts(ctx, user, "")
+	if err != nil {
+		return err
+	}
+	for _, a := range alerts {
+		if a.New == 0 {
+			continue
+		}
+		if id, ok := strings.CutPrefix(a.Href, batchPath); ok {
+			// A finished AI batch is news rather than work, so once read it leaves the list.
+			_, err = db.Table("ai_batches").WhereEq("user_id", user.ID).WhereEq("id", id).Update(ctx, db.Values{"seen_at": date.Now(ctx)})
+		} else {
+			err = saveAlertRead(ctx, user.ID, a.Href, a.Count)
+		}
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+// alertsRead is how much of each alert the staff member has seen, by the alert's address.
+func alertsRead(ctx context.Context, userID int64) (map[string]int, error) {
+	rows, err := db.Select[struct {
+		Alert string `db:"alert"`
+		Count int    `db:"count"`
+	}](ctx, `select alert, count from staff_alert_reads where user_id = ?`, userID)
+	if err != nil {
+		return nil, err
+	}
+	read := make(map[string]int, len(rows))
+	for _, r := range rows {
+		read[r.Alert] = r.Count
+	}
+
+	return read, nil
+}
+
+func saveAlertRead(ctx context.Context, userID int64, href string, count int) error {
+	now := date.Now(ctx)
+	_, err := db.Table("staff_alert_reads").Upsert(ctx, []db.Values{{
+		"user_id": userID, "alert": href, "count": count, "created_at": now, "updated_at": now,
+	}}, []string{"user_id", "alert"}, []string{"count", "updated_at"})
+
+	return err
+}
+
+// batchPath is where an AI batch opens, before its number.
+const batchPath = "/admin/ai/"
 
 // finishedBatches gives one alert for each AI batch the user asked for that finished since they last looked...
 func finishedBatches(ctx context.Context, user *models.User) ([]StaffAlert, error) {
@@ -96,7 +167,7 @@ func finishedBatches(ctx context.Context, user *models.User) ([]StaffAlert, erro
 	}
 
 	for _, b := range batches {
-		alerts = append(alerts, StaffAlert{Label: batchNotice(b), Count: 1, Href: fmt.Sprintf("/admin/ai/%d", b.ID)})
+		alerts = append(alerts, StaffAlert{Label: batchNotice(b), Count: 1, New: 1, Href: fmt.Sprintf("%s%d", batchPath, b.ID)})
 	}
 
 	return alerts, nil

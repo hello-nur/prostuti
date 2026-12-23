@@ -17,7 +17,7 @@ type MarkCQAnswer struct {
 func (MarkCQAnswer) JobName() string { return "cq-answers.mark" }
 
 func (MarkCQAnswer) JobOptions() queue.Options {
-	return queue.Options{Tries: 1, Timeout: 5 * time.Minute}
+	return queue.Options{Queue: StudentQueue, Tries: 1, Timeout: 5 * time.Minute}
 }
 
 func (j MarkCQAnswer) Handle(ctx context.Context) error {

@@ -11,3 +11,9 @@ var All = []any{
 	ScoreIELTSSpeaking{},
 	AnswerBoardQuestion{},
 }
+
+// StudentQueue holds the work a student is waiting for. The worker takes it before anything else.
+const StudentQueue = "students"
+
+// Queues are what the worker serves, the most urgent first.
+var Queues = []string{StudentQueue, "default"}

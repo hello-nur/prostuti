@@ -246,11 +246,13 @@ type Pool struct {
 	Publish bool `json:"publish"`
 	// MonthlyTokens caps the tokens pools may use in a month, inside the overall AI budget; 0 means no own cap.
 	MonthlyTokens int `json:"monthly_tokens"`
+	// DailyTokens leaves the rest of the AI provider's daily limit to students; 0 means no daily cap.
+	DailyTokens int `json:"daily_tokens"`
 }
 
 // DefaultPool stocks 40 multiple-choice and 5 creative questions a chapter, for no subject until an admin picks some.
 func DefaultPool() Pool {
-	return Pool{Subjects: []string{}, MCQ: 40, CQ: 5, Ahead: 20, Most: 200, MonthlyTokens: 5_000_000}
+	return Pool{Subjects: []string{}, MCQ: 40, CQ: 5, Ahead: 20, Most: 200, MonthlyTokens: 5_000_000, DailyTokens: 100_000}
 }
 
 // CQMarking is the AI marking of written creative-question answers.

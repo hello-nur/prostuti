@@ -47,3 +47,8 @@ export function testTitle(title: string): string {
     const challenge = /^Challenge (with|from) (.+)$/.exec(title);
     return challenge ? t('Challenge: {0}', challenge[2]) : title;
 }
+
+/** The names of question difficulties 1 to 5, as students pick them. */
+export const difficultyNames = [t('Very easy'), t('Easy'), t('Medium'), t('Hard'), t('Very hard')];
+
+export const difficultyName = (level: number) => difficultyNames[level - 1] ?? '';

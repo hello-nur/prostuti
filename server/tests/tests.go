@@ -6,6 +6,7 @@ import (
 	"go.laravel.com/laraveltest"
 
 	"app/bootstrap"
+	"app/jobs"
 	"app/settings"
 )
 
@@ -46,6 +47,8 @@ func Fresh(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 		laraveltest.RefreshDatabase,
 		laraveltest.SeedOnce("catalog", "bank", "school", "versions", "reading", "book_chapters", "templates", "ielts"),
 	}, with...)
+
+	jobs.SetWriters = 1
 
 	return laraveltest.New(t, bootstrap.Options(), with...)
 }

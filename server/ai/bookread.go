@@ -58,7 +58,7 @@ Return JSON: {"sections": [{"title": "the topic", "facts": ["...", "..."]}]}, in
 	var notes strings.Builder
 	_, err := reader.JSON(ctx, Request{
 		Purpose: PoolRead, System: "You are a careful Bangladeshi subject teacher who reads scanned textbook pages exactly.", Prompt: prompt,
-		Temperature: 0.1, Timeout: 4 * time.Minute, Careful: true, Images: []Image{{MIME: "application/pdf", Data: pdf}},
+		Temperature: 0.1, Reasoning: "low", Timeout: 4 * time.Minute, Careful: true, Images: []Image{{MIME: "application/pdf", Data: pdf}},
 	}, func(text string) error {
 		type section struct {
 			Title string   `json:"title"`
