@@ -26,6 +26,7 @@ const titleStart: [RegExp, () => string][] = [
     [/^Practice: /, () => `${t('Practice')}: `],
     [/^Mock test: /, () => `${t('Mock test')}: `],
     [/^AI practice: /, () => `${t('AI practice')}: `],
+    [/^AI test: /, () => `${t('AI test')}: `],
     [/^Daily Dose /, () => `${t('Daily Dose')} `],
     [/^Review /, () => `${t('Review')} `],
     [/^Placement test$/, () => t('Placement test')],

@@ -63,29 +63,52 @@ func AddToAISet(ctx context.Context, attemptID, questionID int64) (bool, error) 
 	return open, err
 }
 
-// CloseAISet ends the making of a set: it is ready with the questions it has, and a test's clock starts now. A set
-// without any has failed, for the reason given.
+// CloseAISet ends the making of a set: it is ready with the questions it has. A set without any has failed, for the reason
+// given. The student is told, since they may be on another page; a test's clock starts when they open it.
 func CloseAISet(ctx context.Context, attemptID int64, reason error) error {
 	attempt, err := model.Find[models.Attempt](ctx, attemptID)
 	if err != nil || !attempt.IsPreparing() {
 		return err
 	}
-	now := date.Now(ctx)
-	values := db.Values{"ai_status": models.AIReady, "ai_ready_at": now}
+	values := db.Values{"ai_status": models.AIReady, "ai_ready_at": date.Now(ctx)}
 	if reason != nil {
 		message := []rune(reason.Error())
 		values["ai_error"] = string(message[:min(len(message), 480)])
 	}
-	switch {
-	case attempt.Total == 0:
+	if attempt.Total == 0 {
 		values["ai_status"] = models.AIFailed
-	case attempt.DurationSeconds != nil:
-		values["started_at"] = now
-		values["deadline_at"] = now.Add(time.Duration(*attempt.DurationSeconds) * time.Second)
 	}
-	_, err = db.Table("attempts").WhereEq("id", attemptID).WhereEq("ai_status", models.AIPending).Update(ctx, values)
+	n, err := db.Table("attempts").WhereEq("id", attemptID).WhereEq("ai_status", models.AIPending).Update(ctx, values)
+	if err == nil && n > 0 && attempt.SubmittedAt == nil {
+		tellAIDone(ctx, attempt.UserID, AISet, attempt.ID, aiURL(AISet, attempt.ID), attempt.Title, attempt.Total == 0)
+	}
 
 	return err
+}
+
+// OpenAISet is called when a student opens a set that is no longer being made: its notification counts as read, and the
+// clock of a test starts now.
+func OpenAISet(ctx context.Context, attempt *models.Attempt) error {
+	if attempt.AIStatus == nil || attempt.IsPreparing() {
+		return nil
+	}
+	if *attempt.AIStatus == models.AIReady && attempt.DurationSeconds != nil && attempt.DeadlineAt == nil && !attempt.IsFinished() {
+		now := date.Now(ctx)
+		deadline := now.Add(time.Duration(*attempt.DurationSeconds) * time.Second)
+		// Only the first of two tabs starts the clock.
+		n, err := db.Table("attempts").WhereEq("id", attempt.ID).WhereNull("deadline_at").
+			Update(ctx, db.Values{"started_at": now, "deadline_at": deadline})
+		if err != nil {
+			return err
+		}
+		if n > 0 {
+			attempt.StartedAt, attempt.DeadlineAt = now, &deadline
+		} else if err := model.Refresh(ctx, attempt); err != nil {
+			return err
+		}
+	}
+
+	return ReadMessagesFor(ctx, attempt.UserID, aiURL(AISet, attempt.ID))
 }
 
 // CloseStaleAISet closes a set nothing works on any more, such as after a restart of the server, and reports whether it did.
@@ -103,6 +126,8 @@ type SetProgress struct {
 	Count int `json:"count"`
 	// Started is false while the set waits for its turn.
 	Started bool `json:"started"`
+	// Ahead is how many requests, of any student, start before this one.
+	Ahead int `json:"ahead"`
 	// SecondsLeft is worked out from how fast this set goes, or from the latest sets before it has begun to come in.
 	SecondsLeft int `json:"seconds_left"`
 	// Chapters names what this set is about, so two sets being made side by side can be told apart.
@@ -144,8 +169,13 @@ func ProgressOf(ctx context.Context, attempt *models.Attempt) (*SetProgress, err
 	} else {
 		left -= elapsed
 	}
+	if !p.Started {
+		if p.Ahead, err = aheadOf(ctx, attempt.CreatedAt); err != nil {
+			return nil, err
+		}
+	}
 	// The AI stops at SetWriting, and writing and checking a batch never takes less than a few seconds.
-	p.SecondsLeft = int(math.Ceil(max(min(left, SetWriting.Seconds()-elapsed), 5)))
+	p.SecondsLeft = int(math.Ceil(max(min(left, SetWriting.Seconds()-elapsed), 5) + queueWait(p.Ahead)))
 
 	return p, nil
 }

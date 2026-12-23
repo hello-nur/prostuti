@@ -5,15 +5,38 @@ import (
 	"strings"
 )
 
-// Reason turns a provider's error into words a student can act on.
-func Reason(err error) string {
-	msg := strings.ToLower(err.Error())
-	var limited *RateLimited
+// What went wrong with a provider, as far as a student can do something about it.
+const (
+	ProblemLimit = "limit"
+	ProblemKey   = "key"
+	ProblemOther = "other"
+)
+
+// Problem sorts the text of a provider's error.
+func Problem(message string) string {
+	msg := strings.ToLower(message)
 	switch {
-	case errors.As(err, &limited), strings.Contains(msg, "status 429"), strings.Contains(msg, "rate limited"):
-		return "the free limit is used up for now. Try again in a minute"
+	case strings.Contains(msg, "status 429"), strings.Contains(msg, "rate limited"):
+		return ProblemLimit
 	case strings.Contains(msg, "status 401"), strings.Contains(msg, "status 403"),
 		strings.Contains(msg, "invalid api key"), strings.Contains(msg, "api key not valid"), strings.Contains(msg, "api_key_invalid"):
+		return ProblemKey
+	default:
+		return ProblemOther
+	}
+}
+
+// Reason turns a provider's error into words a student can act on.
+func Reason(err error) string {
+	var limited *RateLimited
+	problem := Problem(err.Error())
+	if errors.As(err, &limited) {
+		problem = ProblemLimit
+	}
+	switch problem {
+	case ProblemLimit:
+		return "the free limit is used up for now. Try again in a minute"
+	case ProblemKey:
 		return "the key is not valid. Copy it again from the website and save it"
 	default:
 		return "could not reach the service. Try again in a minute"

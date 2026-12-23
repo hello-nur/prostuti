@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/ai"
 	"app/handlers/cqanswers"
 	"app/models"
@@ -70,6 +71,12 @@ func CQAnswer(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	data, err := cqanswers.Data(r, answer)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	data["wait"], data["problem"], err = actions.AIPage(r, actions.AIMarking, answer.ID, answer.UserID, answer.Status, answer.CreatedAt,
+		answer.AIStartedAt, answer.Error)
 	if err != nil {
 		return web.Fail(err)
 	}

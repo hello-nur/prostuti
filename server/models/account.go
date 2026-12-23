@@ -109,10 +109,8 @@ type AIKey struct {
 	UserID    int64                    `json:"-"`
 	GroqKey   *crypt.Encrypted[string] `json:"-"`
 	GeminiKey *crypt.Encrypted[string] `json:"-"`
-	// ForSets lets the key also write the student's own AI practice sets and tests.
-	ForSets   bool      `json:"-" db:",default"`
-	CreatedAt time.Time `json:"-"`
-	UpdatedAt time.Time `json:"-"`
+	CreatedAt time.Time                `json:"-"`
+	UpdatedAt time.Time                `json:"-"`
 }
 
 func (AIKey) TableName() string { return "ai_keys" }

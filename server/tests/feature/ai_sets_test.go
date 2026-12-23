@@ -20,7 +20,6 @@ import (
 	"app/database/factories"
 	"app/jobs"
 	"app/models"
-	"app/settings"
 	"app/tests"
 )
 
@@ -81,6 +80,15 @@ func writingAI(t *testing.T, level int) httpclienttest.Answer {
 	})
 }
 
+// giveKey saves a student's own Groq key, which AI on their account needs.
+func giveKey(t *testing.T, client *laraveltest.Client, userID int64) {
+	t.Helper()
+	key := crypt.NewEncrypted("gsk_own")
+	if err := model.Create(client.Context(), &models.AIKey{UserID: userID, GroqKey: &key}); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func askForSet(client *laraveltest.Client, student *models.User, chapter models.Chapter, count, difficulty string) {
 	client.ActingAs(student).From("/ai-practice").
 		Post("/ai-practice", url.Values{"chapter_id": {id(chapter.ID)}, "count": {count}, "difficulty": {difficulty}, "language": {"en"}}).
@@ -90,6 +98,7 @@ func askForSet(client *laraveltest.Client, student *models.User, chapter models.
 func TestAnAISetTakesSavedQuestionsFirstAndWritesOnlyTheRest(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.Student)
+	giveKey(t, client, student.ID)
 	chapter := chapterOf(t, client, "ssc_phy", 2)
 	fake := httpclienttest.New(client).Respond("api.groq.com/*", writingAI(t, 5))
 	for i := range 3 {
@@ -129,6 +138,7 @@ func TestAnAISetTakesSavedQuestionsFirstAndWritesOnlyTheRest(t *testing.T) {
 func TestAHardSetTurnsDownEasyQuestions(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.Student)
+	giveKey(t, client, student.ID)
 	chapter := chapterOf(t, client, "ssc_phy", 2)
 	httpclienttest.New(client).Respond("api.groq.com/*", writingAI(t, 1))
 	if _, err := db.Table("questions").WhereEq("chapter_id", chapter.ID).Update(client.Context(), db.Values{"difficulty": 1}); err != nil {
@@ -144,6 +154,7 @@ func TestAHardSetTurnsDownEasyQuestions(t *testing.T) {
 func TestSetsMadeSideBySideKeepToTheirOwnPages(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.Student)
+	giveKey(t, client, student.ID)
 	physics, chemistry := chapterOf(t, client, "ssc_phy", 2), chapterOf(t, client, "ssc_che", 3)
 	queued := queuetest.New(client)
 	askForSet(client, &student, physics, "5", "4")
@@ -193,6 +204,7 @@ func TestSetsMadeSideBySideKeepToTheirOwnPages(t *testing.T) {
 func TestATimedAITestHidesItsQuestionsUntilTheClockStarts(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.Student)
+	giveKey(t, client, student.ID)
 	chapter := chapterOf(t, client, "ssc_phy", 2)
 	queuetest.New(client)
 	test := func(count string) *webtest.Response {
@@ -214,44 +226,19 @@ func TestATimedAITestHidesItsQuestionsUntilTheClockStarts(t *testing.T) {
 	if err := actions.CloseAISet(client.Context(), attempt.ID, nil); err != nil {
 		t.Fatal(err)
 	}
+	// The student may be on another page by now, so the clock waits for them.
+	if ready := latestAttempt(t, client, student.ID); ready.DeadlineAt != nil {
+		t.Errorf("want no clock before the student opens the test, got %s", ready.DeadlineAt)
+	}
 	if at := client.ActingAs(&student).Get(page).AssertOK().AssertProp("questions.0.id", q.ID).Prop[string]("attempt.deadline_at"); at == "" {
 		t.Error("want the clock to run")
 	}
 }
 
-func TestAStudentsOwnKeyWritesTheirSetsOnlyWhenTheySaySo(t *testing.T) {
-	client := tests.New(t)
-	student := client.Create(factories.Student)
-	chapter := chapterOf(t, client, "ssc_phy", 2)
-	fake := httpclienttest.New(client).Respond("api.groq.com/*", writingAI(t, 3))
-	cfg := settings.Defaults()
-	cfg.AIPracticePerDay = 1
-	if err := settings.Save(client.Context(), cfg, nil); err != nil {
-		t.Fatal(err)
-	}
-	// A key from before the choice existed was given for the tutor only.
-	key := crypt.NewEncrypted("gsk_own")
-	if err := model.Create(client.Context(), &models.AIKey{UserID: student.ID, GroqKey: &key}); err != nil {
-		t.Fatal(err)
-	}
-	mine := func(r *httpclienttest.Request) bool { return r.HasHeader("Authorization", "Bearer gsk_own") }
-	askForSet(client, &student, chapter, "3", "3")
-	fake.AssertNotSent(mine)
-
-	as := client.ActingAs(&student).From("/profile")
-	as.Get("/profile").AssertOK().AssertProp("aiKeys.for_sets", false)
-	as.Put("/profile/ai-keys", url.Values{"for_sets": {"true"}}).AssertRedirectBackWithoutErrors()
-	as.Get("/profile").AssertOK().AssertProp("aiKeys.for_sets", true).AssertProp("aiKeys.groq", "…_own")
-	client.ActingAs(&student).Get("/ai-practice").AssertOK().AssertProp("ownKey", true).AssertProp("limit", 0)
-	// Past the site's daily limit, on their own key.
-	askForSet(client, &student, chapter, "5", "3")
-	fake.AssertSent(mine)
-	client.AssertDatabaseHas("ai_requests", db.Values{"purpose": "write_own_key", "tokens": 0})
-}
-
 func TestABusyModelHandsOverToTheNextAtOnce(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.Student)
+	giveKey(t, client, student.ID)
 	busy := httpclienttest.JSON(map[string]any{"error": map[string]string{"message": "Rate limit reached. Please try again in 25s."}}).WithStatus(429)
 	httpclienttest.New(client).Respond("api.groq.com/*", httpclienttest.NewSequence(busy, groqReply("Speed has no direction.")))
 	as := client.ActingAs(&student).From("/tutor")
@@ -269,6 +256,7 @@ func TestABusyModelHandsOverToTheNextAtOnce(t *testing.T) {
 func TestTheTutorSeesItsOwnEarlierAnswersAndStreamsTheNext(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.Student)
+	giveKey(t, client, student.ID)
 	var questions strings.Builder
 	for i := range 25 {
 		fmt.Fprintf(&questions, "%d. Question about %s\n", i+1, words[i%len(words)])

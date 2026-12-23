@@ -1,7 +1,9 @@
-import { Link, useForm } from '@inertiajs/react';
+import { Link, useForm, usePage } from '@inertiajs/react';
+import { AIKeyNeeded } from '@/components/AIHelp';
 import StaffIELTSLink from '@/components/StaffIELTSLink';
 import { dateLocale, t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
+import type { SharedProps } from '@/types';
 
 interface Past {
     id: number;
@@ -16,13 +18,17 @@ export default function Speaking({
     used,
     limit,
     closed,
+    ready,
 }: {
     past: Past[];
     current: number | null;
     used: number;
     limit: number;
     closed: string;
+    ready: boolean;
 }) {
+    // With no questions yet, a key would not help.
+    const needsKey = usePage<SharedProps>().props.aiState === 'needs_key' && ready;
     const form = useForm({});
 
     return (
@@ -30,16 +36,16 @@ export default function Speaking({
             <h1 className="text-2xl font-bold">{t('IELTS Speaking')}</h1>
             <p className="mt-1 text-sm text-mute">
                 {t(
-                    'A practice test in three parts like the real one: a short interview, a one-to-two minute talk from a cue card, and a discussion. Answer each question aloud. A speech-to-text model writes down what you said and the AI estimates your bands for fluency, vocabulary, grammar and pronunciation. It is practice guidance, not an official score. · {0}/{1} today',
-                    used,
-                    limit,
+                    'A practice test in three parts like the real one: a short interview, a one-to-two minute talk from a cue card, and a discussion. Answer each question aloud. A speech-to-text model writes down what you said and the AI estimates your bands for fluency, vocabulary, grammar and pronunciation. It is practice guidance, not an official score.',
                 )}
+                {limit > 0 && ` · ${t('{0}/{1} today', used, limit)}`}
             </p>
             <p className="mt-2 text-sm text-mute">
                 {t('Recordings are deleted once they are scored, unless you choose to keep them.')}
             </p>
 
-            <div className="card mt-6 p-5">
+            {needsKey && <AIKeyNeeded />}
+            <div className={`card mt-6 p-5 ${needsKey ? 'hidden' : ''}`}>
                 {current ? (
                     <Link href={`/ielts/speaking/${current}`} className="btn-pri">
                         {t('Continue your test')}

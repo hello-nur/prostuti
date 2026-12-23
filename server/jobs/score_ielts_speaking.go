@@ -23,3 +23,8 @@ func (ScoreIELTSSpeaking) JobOptions() queue.Options {
 func (j ScoreIELTSSpeaking) Handle(ctx context.Context) error {
 	return actions.ScoreSpeaking(ctx, j.SpeakingID)
 }
+
+// Failed ends the request when the job was cut off, so its page never waits forever.
+func (j ScoreIELTSSpeaking) Failed(ctx context.Context, err error) error {
+	return actions.FailAI(ctx, actions.AISpeaking, j.SpeakingID, err)
+}

@@ -1,10 +1,11 @@
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
+import { AIKeyNeeded } from '@/components/AIHelp';
 import { difficultyNames as levels } from '@/components/format';
 import { useVersion } from '@/components/VersionSwitch';
 import AppLayout from '@/layouts/AppLayout';
 import { say, t } from '@/lib/lang';
-import type { Chapter, Subject, Track } from '@/types';
+import type { Chapter, SharedProps, Subject, Track } from '@/types';
 
 export default function Create({
     subjects,
@@ -22,6 +23,7 @@ export default function Create({
     limit: number;
     used: number;
 }) {
+    const { aiState } = usePage<SharedProps>().props;
     const [subjectId, setSubjectId] = useState(subjects[0]?.id ?? 0);
     const version = useVersion();
     const form = useForm({ chapter_id: 0, count: 5, difficulty: 3, language: version as string });
@@ -38,7 +40,9 @@ export default function Create({
                     )}
                 </p>
 
-                {!enabled ? (
+                {aiState === 'needs_key' ? (
+                    <AIKeyNeeded />
+                ) : !enabled ? (
                     <p className="card mt-6 p-6 text-center text-mute">{t('AI practice is turned off right now.')}</p>
                 ) : (
                     <form

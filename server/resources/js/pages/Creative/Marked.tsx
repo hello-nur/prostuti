@@ -1,9 +1,11 @@
 import { Link, router } from '@inertiajs/react';
 import { useEffect } from 'react';
+import { AIFailed, AIWaiting } from '@/components/AIHelp';
 import { type CQAnswerPart, CQPartResult, type CQPartInfo } from '@/components/CQMarks';
 import { t } from '@/lib/lang';
 import MathText from '@/components/MathText';
 import AppLayout from '@/layouts/AppLayout';
+import type { AITask } from '@/types';
 
 export default function Marked({
     answer,
@@ -12,6 +14,8 @@ export default function Marked({
     parts,
     total,
     max,
+    wait = null,
+    problem = '',
 }: {
     answer: { id: number; status: string };
     question: { id: number; type: string; stem: string; parts: CQPartInfo[] };
@@ -19,6 +23,8 @@ export default function Marked({
     parts: CQAnswerPart[];
     total: number;
     max: number;
+    wait?: AITask | null;
+    problem?: string;
 }) {
     const pending = answer.status === 'pending';
     useEffect(() => {
@@ -35,18 +41,13 @@ export default function Marked({
             </Link>
             <h1 className="mt-2 text-2xl font-bold">{t('Your answer')}</h1>
 
-            {pending && (
-                <p className="card mt-4 p-4 text-sm">
-                    <span className="mr-2 inline-block animate-spin">⏳</span>
-                    {t('Marking your answer… this takes under a minute.')}
-                </p>
-            )}
+            {pending && <AIWaiting title={t('Marking your answer…')} wait={wait} />}
             {answer.status === 'failed' && (
-                <p className="card mt-4 p-4 text-sm">
-                    {t(
-                        "We could not mark this answer right now, and it does not count against today's limit. Please try again later.",
-                    )}
-                </p>
+                <AIFailed problem={problem} text={t('We could not mark this answer. Please try again in a minute.')}>
+                    <Link href={`/creative/${question.id}/answer`} className="btn-soft">
+                        {t('Try again')}
+                    </Link>
+                </AIFailed>
             )}
             {answer.status === 'marked' && (
                 <div className="card mt-4 p-4">

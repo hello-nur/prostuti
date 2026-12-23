@@ -13,11 +13,13 @@ The student chooses on the subject page.
 3. Difficulty in practice follows the student's level in the chapter, from 40% easy and 10% hard for a new chapter to 10% easy and 50% hard for a mastered one, easy ones first. A test is 30% easy, 50% standard and 20% hard.
 4. When no new question is left, earlier mistakes come first, then the ones met longest ago.
 
-**Made by AI** (`server/jobs/write_set.go`), up to 10 questions from the AI practice page and 30 from the test page, inside the daily AI practice limit in Settings. A student who lets their own key be used for sets has no daily limit.
+**Waiting.** Everything a student asks the AI for (sets, photos, marking, IELTS scores, tutor answers) is in one list, `server/actions/aiqueue.go`. Every page shows it with the place in the queue and the time left, so the student can leave. When a request is done or has failed they get a notification, which counts as read once they open the page. The clock of an AI test starts when they open it.
+
+**Made by AI** (`server/jobs/write_set.go`), up to 10 questions from the AI practice page and 30 from the test page, on the student's own Groq key (`server/actions/aiaccess.go`). Without one nothing is sent to AI, and the page shows how to get a free key. There is no daily limit on an own key. An admin can share the site's key with students in Settings → AI for students; it is off to begin with, and the daily limits there count only for it.
 
 1. AI-checked questions of the same chapter, difficulty and language that the student has not met go in at once.
-2. The AI writes the rest in batches of 5, up to three side by side. A second call solves each question without its key and says how hard it is. A wrong key or a clear miss in difficulty is dropped.
-3. A practice opens with its first questions while the rest are written. A test shows its progress, and its clock starts when it is ready.
+2. The AI writes the rest in batches of 3 to 5, up to three side by side. A second call solves each question without its key and says how hard it is. A wrong key or a clear miss in difficulty is dropped.
+3. A practice opens with its first questions while the rest are written. A test shows its progress first.
 4. After 4 minutes the set goes out with what it has, filled up from the question bank at the same difficulty. The page says so when it is short.
 5. The new questions also go to the review queue.
 
@@ -34,7 +36,7 @@ Admin → Question pools (`ai.settings`) switches subjects on. Every ten minutes
 
 A chapter's goal grows when a student of the last 14 days has fewer unseen questions than "Keep ahead". The monthly token limit stops everything.
 
-Pools use only Groq when it has a key, because Gemini Flash costs about ten times as much. Groq's free plan allows 200,000 tokens a day, about 45 questions, and students' own AI practice and the tutor share it. So pools stop for the day at "Daily token limit" (100,000 to begin with), order at most two chapters at a time, and wait while a student's set is being made.
+Pools use only Groq when it has a key, because Gemini Flash costs about ten times as much. Groq's free plan allows 200,000 tokens a day, about 45 questions, and students share it only while the site's key is shared with them. So pools stop for the day at "Daily token limit" (100,000 to begin with), order at most two chapters at a time, and wait while a student's set is being made.
 
 The server needs both `queue:work` and `schedule:work` running. A plain `queue:work` runs six jobs at once and takes students' jobs first (`server/main.go`).
 

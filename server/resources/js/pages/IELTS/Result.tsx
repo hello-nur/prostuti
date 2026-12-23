@@ -1,6 +1,8 @@
 import { Link, router } from '@inertiajs/react';
 import { useEffect } from 'react';
+import { AIFailed, AIWaiting } from '@/components/AIHelp';
 import AppLayout from '@/layouts/AppLayout';
+import type { AITask } from '@/types';
 import { say, t } from '@/lib/lang';
 
 interface Writing {
@@ -15,7 +17,15 @@ interface Writing {
     question?: { stem: string };
 }
 
-export default function Result({ writing: w }: { writing: Writing }) {
+export default function Result({
+    writing: w,
+    wait,
+    problem,
+}: {
+    writing: Writing;
+    wait: AITask | null;
+    problem: string;
+}) {
     useEffect(() => {
         if (w.status !== 'pending') return;
         const t = setTimeout(() => router.reload(), 3000);
@@ -36,17 +46,16 @@ export default function Result({ writing: w }: { writing: Writing }) {
                 {t('← IELTS Writing')}
             </Link>
             <h1 className="mt-2 text-2xl font-bold">{t('Task {0} · {1} words', w.task, w.words)}</h1>
-            {w.status === 'pending' && (
-                <p className="card mt-6 p-6 text-center text-mute">
-                    {t('Scoring your answer… this takes about a minute.')}
-                </p>
-            )}
+            {w.status === 'pending' && <AIWaiting title={t('Scoring your answer…')} wait={wait} />}
             {w.status === 'failed' && (
-                <p className="card mt-6 p-6 text-center text-bad">
-                    {t(
-                        'The AI could not score this answer. It does not count towards today’s limit, so please try again.',
-                    )}
-                </p>
+                <AIFailed
+                    problem={problem}
+                    text={t('The AI could not score this answer. Please try again in a minute.')}
+                >
+                    <Link href="/ielts/writing" className="btn-soft">
+                        {t('Try again')}
+                    </Link>
+                </AIFailed>
             )}
             {w.bands && (
                 <section className="card mt-6 p-5">

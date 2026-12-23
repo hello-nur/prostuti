@@ -1,5 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import AIQueue from '@/components/AIQueue';
 import Bell from '@/components/Bell';
 import Flash from '@/components/Flash';
 import { t } from '@/lib/lang';
@@ -91,6 +92,7 @@ export default function AppLayout({
                 </Link>
             </footer>
             {user && <TabBar />}
+            {user && <AIQueue />}
             <Flash />
         </div>
     );

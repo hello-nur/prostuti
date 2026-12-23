@@ -23,3 +23,8 @@ func (SolveSnap) JobOptions() queue.Options {
 func (j SolveSnap) Handle(ctx context.Context) error {
 	return actions.SolveSnap(ctx, j.SnapID)
 }
+
+// Failed ends the request when the job was cut off, so its page never waits forever.
+func (j SolveSnap) Failed(ctx context.Context, err error) error {
+	return actions.FailAI(ctx, actions.AISnap, j.SnapID, err)
+}

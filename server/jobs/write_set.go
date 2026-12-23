@@ -14,9 +14,13 @@ import (
 	"app/models"
 )
 
-// setBatch is how many questions one call writes: small enough for a free AI plan's limit on tokens a minute, and
-// quick enough that a waiting student sees the count go up.
-const setBatch = 5
+// setBatch is the most questions one call writes: small enough for a free AI plan's limit on tokens a minute, and
+// quick enough that a waiting student sees the count go up. A small set is split over its writers instead, since a call
+// takes about as long as the questions it writes; leastBatch keeps the instructions from costing more than the questions.
+const (
+	setBatch   = 5
+	leastBatch = 3
+)
 
 // SetWriters is how many calls write one set side by side. Tests use one, because they share a database transaction.
 var SetWriters = 3
@@ -35,7 +39,9 @@ type setChapter struct {
 }
 
 type setWriter struct {
-	client     *ai.Client
+	client *ai.Client
+	// batch is how many questions one call writes for this set.
+	batch      int
 	attempt    *models.Attempt
 	difficulty int
 	language   string
@@ -126,11 +132,7 @@ func (w *setWriter) add(ctx context.Context, c *setChapter, questionID int64) er
 }
 
 func (w *setWriter) write(ctx context.Context) error {
-	student, err := model.Query[models.User]().With("student").Find(ctx, w.attempt.UserID)
-	if err != nil {
-		return err
-	}
-	access, err := actions.SetAccess(ctx, &student)
+	access, _, err := actions.StudentAI(ctx, w.attempt.UserID)
 	if err != nil {
 		return err
 	}
@@ -146,8 +148,9 @@ func (w *setWriter) write(ctx context.Context) error {
 
 	ctx, cancel := context.WithTimeout(ctx, actions.SetWriting)
 	defer cancel()
+	w.batch = min(setBatch, max(leastBatch, (w.missing()+SetWriters-1)/SetWriters))
 	var writers sync.WaitGroup
-	for range min(SetWriters, (w.missing()+setBatch-1)/setBatch) {
+	for range min(SetWriters, (w.missing()+w.batch-1)/w.batch) {
 		writers.Go(func() {
 			for {
 				c, n, part := w.next()
@@ -191,14 +194,14 @@ func (w *setWriter) next() (*setChapter, int, int) {
 	most := 0
 	for _, c := range w.chapters {
 		left := c.want - c.got - c.writing
-		if left > most && c.calls < 3*(c.want/setBatch+1) {
+		if left > most && c.calls < 3*(c.want/w.batch+1) {
 			pick, most = c, left
 		}
 	}
 	if pick == nil {
 		return nil, 0, 0
 	}
-	n := min(setBatch, most)
+	n := min(w.batch, most)
 	pick.writing += n
 	pick.calls++
 

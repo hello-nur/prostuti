@@ -20,6 +20,7 @@ interface Settings {
     otp_minutes: number;
     otp_per_day: number;
     student_ai: boolean;
+    share_site_ai: boolean;
     groq_models: string[] | null;
     gemini_models: string[] | null;
     ai_practice_per_day: number;
@@ -102,6 +103,7 @@ const sections = [
         icon: 'sparkles',
         fields: [
             'student_ai',
+            'share_site_ai',
             'groq_key',
             'gemini_key',
             'groq_models',
@@ -442,6 +444,16 @@ export default function SettingsPage({
                                 checked={data.student_ai}
                                 onChange={(v) => setData('student_ai', v)}
                             />
+                            <Toggle
+                                label="Let students without their own key use the site's key"
+                                checked={data.share_site_ai}
+                                onChange={(v) => setData('share_site_ai', v)}
+                            />
+                            <p className="text-xs text-mute">
+                                Off: each student adds a free Groq key on their profile, and only that key runs AI for
+                                them. On: a student without a key uses the keys below, within the daily limits. The keys
+                                below always run staff work, such as writing questions.
+                            </p>
                             <p className="text-xs text-mute">
                                 Keys saved here are used instead of the server's .env keys (now:{' '}
                                 {[env.groq_key && 'Groq', env.gemini_key && 'Gemini'].filter(Boolean).join(' and ') ||

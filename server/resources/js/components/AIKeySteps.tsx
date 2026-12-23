@@ -1,43 +1,26 @@
 import Icon from '@/components/Icon';
 import { t } from '@/lib/lang';
 
-/** How to get a free Groq key (recommended) or a Gemini key. Shared with the profile page. */
+/** How to get a free Groq key. Shown on the profile and wherever AI needs one. */
 export default function AIKeySteps() {
     return (
-        <div className="mt-4 space-y-3 text-sm">
-            <div>
-                <p className="font-semibold">{t('Recommended: Groq (fast, free)')}</p>
-                <ol className="mt-1 list-decimal space-y-1 pl-5">
-                    <li>
-                        {t('First open')}{' '}
-                        <a
-                            href="https://console.groq.com/keys"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-medium text-pri underline"
-                        >
-                            console.groq.com/keys
-                            <Icon name="external" className="ml-0.5 inline size-3.5 align-[-2px]" />
-                        </a>{' '}
-                        {t('and sign in with Google')}
-                    </li>
-                    <li>{t('Click “Create API Key”, give it any name, and copy the key (it starts with gsk_)')}</li>
-                    <li>{t('Paste it in the Groq box under “Your AI key” on your profile, and press Save')}</li>
-                </ol>
-            </div>
-            <p className="text-mute">
-                {t('Optional backup: a Google Gemini key (starts with AIza) from')}{' '}
+        <ol className="mt-4 list-decimal space-y-1.5 pl-5 text-sm">
+            <li>
+                {t('First open')}{' '}
                 <a
-                    href="https://aistudio.google.com/apikey"
+                    href="https://console.groq.com/keys"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-medium text-pri underline"
                 >
-                    aistudio.google.com/apikey
+                    console.groq.com/keys
                     <Icon name="external" className="ml-0.5 inline size-3.5 align-[-2px]" />
-                </a>
-                {t('. The tutor uses Groq first and switches to Gemini when Groq is busy.')}
-            </p>
-        </div>
+                </a>{' '}
+                {t('and sign in with Google')}
+            </li>
+            <li>{t('Click “Create API Key”, give it any name, and copy the key (it starts with gsk_)')}</li>
+            <li>{t('Paste it in the Groq box under “Your AI key” on your profile, and press Save')}</li>
+            <li className="text-mute">{t('If you are under 18, ask a parent to make the key with you.')}</li>
+        </ol>
     );
 }

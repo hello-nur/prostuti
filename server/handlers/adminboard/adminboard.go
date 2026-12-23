@@ -108,7 +108,7 @@ func Index(r *web.Request) *web.Response {
 
 	return inertia.Render("Admin/Board", inertia.Props{
 		"tab": tab, "items": items, "counts": counts[0], "can": can, "topics": topics,
-		"board": cfg.Board, "defaults": settings.DefaultBoard(), "ai_ready": actions.StudyAIOn(r),
+		"board": cfg.Board, "defaults": settings.DefaultBoard(), "ai_ready": actions.SiteAIOn(r),
 	})
 }
 

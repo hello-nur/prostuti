@@ -263,6 +263,7 @@ func TestPracticeBringsBackDueMistakesButATestDoesNot(t *testing.T) {
 func TestAnAITestStartsItsClockWhenTheQuestionsAreReady(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.Student)
+	giveKey(t, client, student.ID)
 	chapter := chapterOf(t, client, "ssc_phy", 2)
 	stems := []string{"What does a speedometer show?", "Which quantity has a direction?", "How far does light go in a year?", "Why does a dropped ball speed up?", "When is a body at rest?"}
 	var questions, verdicts []string

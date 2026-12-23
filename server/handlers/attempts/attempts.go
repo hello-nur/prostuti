@@ -269,6 +269,11 @@ func Show(r *web.Request) *web.Response {
 	} else if closed {
 		return web.RedirectRoute("attempts.show", "attempt", attempt.ID)
 	}
+	if attempt.UserID == models.CurrentUser(r).ID {
+		if err := actions.OpenAISet(r, &attempt); err != nil {
+			return web.Fail(err)
+		}
+	}
 	if !attempt.IsFinished() && attempt.IsExpired(date.Now(r)) {
 		if err := actions.Submit(r, &attempt); err != nil {
 			return web.Fail(err)
@@ -328,6 +333,7 @@ func Show(r *web.Request) *web.Response {
 		"fresh":     fresh,
 		"exam":      exam,
 		"writing":   writing,
+		"problem":   actions.AIProblem(attempt.AIError),
 		"attempt":   attempt,
 		"questions": sheet,
 		"now":       date.Now(r),

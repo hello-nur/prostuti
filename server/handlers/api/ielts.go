@@ -3,6 +3,7 @@ package api
 import (
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/handlers/ieltswritings"
 )
 
@@ -36,5 +37,10 @@ func IELTSWriting(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.JSON(map[string]any{"writing": w})
+	wait, problem, err := actions.AIPage(r, actions.AIWriting, w.ID, w.UserID, w.Status, w.CreatedAt, w.AIStartedAt, w.Error)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(map[string]any{"writing": w, "wait": wait, "problem": problem})
 }

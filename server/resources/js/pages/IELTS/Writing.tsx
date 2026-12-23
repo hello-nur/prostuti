@@ -1,7 +1,9 @@
-import { Link, useForm } from '@inertiajs/react';
+import { Link, useForm, usePage } from '@inertiajs/react';
+import { AIKeyNeeded } from '@/components/AIHelp';
 import StaffIELTSLink from '@/components/StaffIELTSLink';
 import { t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
+import type { SharedProps } from '@/types';
 
 interface Prompt {
     id: number;
@@ -32,6 +34,7 @@ export default function Writing({
     limit: number;
     closed: string;
 }) {
+    const { aiState } = usePage<SharedProps>().props;
     const form = useForm({ question_id: prompts[0]?.id ?? 0, essay: '' });
     const chosen = prompts.find((p) => p.id === form.data.question_id);
     const words = form.data.essay.trim() ? form.data.essay.trim().split(/\s+/).length : 0;
@@ -42,10 +45,9 @@ export default function Writing({
             <h1 className="text-2xl font-bold">{t('IELTS Writing')}</h1>
             <p className="mt-1 text-sm text-mute">
                 {t(
-                    'Write your answer and the AI scores it against the four public band criteria: Task Achievement or Response, Coherence and Cohesion, Lexical Resource, and Grammatical Range and Accuracy. It is practice guidance, not an official score. · {0}/{1} today',
-                    used,
-                    limit,
+                    'Write your answer and the AI scores it against the four public band criteria: Task Achievement or Response, Coherence and Cohesion, Lexical Resource, and Grammatical Range and Accuracy. It is practice guidance, not an official score.',
                 )}
+                {limit > 0 && ` · ${t('{0}/{1} today', used, limit)}`}
             </p>
 
             {prompts.length === 0 ? (
@@ -56,6 +58,8 @@ export default function Writing({
                     </p>
                     <StaffIELTSLink />
                 </div>
+            ) : aiState === 'needs_key' ? (
+                <AIKeyNeeded />
             ) : (
                 <form
                     className="card mt-6 space-y-4 p-5"
