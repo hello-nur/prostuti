@@ -351,7 +351,7 @@ function openDrawer() {
     it("💬", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") + "<hr>" +
     (serverUrl() ? (S.acct
       ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") + it("🎯", L("Quests & badges", "কোয়েস্ট ও ব্যাজ"), "go", "quests") + it("🤝", L("Friends & groups", "বন্ধু ও গ্রুপ"), "go", "friends") + it("🏫", L("School battle", "স্কুল প্রতিযোগিতা"), "go", "schools") + it("📝", L("Write & get marked", "লিখে মূল্যায়ন"), "go", "cqbank") + it("📷", L("Snap a question", "প্রশ্নের ছবি তোলো"), "go", "snap") + it("🧑‍🏫", L("My classes", "আমার ক্লাস"), "go", "classes") +
-        it("✉️", L("Inbox", "ইনবক্স") + (S.acct.inbox ? " (" + N(S.acct.inbox) + ")" : ""), "go", "inbox") + it("🔔", L("Notices", "নোটিশ") + (S.acct.unread ? " (" + N(S.acct.unread) + ")" : ""), "go", "notices") + it("📄", L("Circulars", "বিজ্ঞপ্তি"), "go", "circulars") + it("🧩", L("More question types", "আরও ধরনের প্রশ্ন"), "go", "types") + it("✍️", L("IELTS Writing", "আইইএলটিএস রাইটিং"), "openWebPath", "/ielts/writing") + it("🎙", L("IELTS Speaking", "আইইএলটিএস স্পিকিং"), "openWebPath", "/ielts/speaking") + it("🙋", L("Ask a teacher", "শিক্ষককে প্রশ্ন"), "openWebPath", "/ask") + it("👪", L("For parents", "অভিভাবকদের জন্য"), "openWebPath", "/parent") + it("👤", L("Account & sync", "অ্যাকাউন্ট ও সিঙ্ক"), "toAccount")
+        it("✉️", L("Notifications", "নোটিফিকেশন") + (S.acct.inbox ? " (" + N(S.acct.inbox) + ")" : ""), "go", "inbox") + it("🔔", L("Notices", "নোটিশ") + (S.acct.unread ? " (" + N(S.acct.unread) + ")" : ""), "go", "notices") + it("📄", L("Circulars", "বিজ্ঞপ্তি"), "go", "circulars") + it("🧩", L("More question types", "আরও ধরনের প্রশ্ন"), "go", "types") + it("✍️", L("IELTS Writing", "আইইএলটিএস রাইটিং"), "openWebPath", "/ielts/writing") + it("🎙", L("IELTS Speaking", "আইইএলটিএস স্পিকিং"), "openWebPath", "/ielts/speaking") + it("🙋", L("Ask a teacher", "শিক্ষককে প্রশ্ন"), "openWebPath", "/ask") + it("👪", L("For parents", "অভিভাবকদের জন্য"), "openWebPath", "/parent") + it("👤", L("Account & sync", "অ্যাকাউন্ট ও সিঙ্ক"), "toAccount")
       : it("👤", L("Sign in & sync", "সাইন ইন ও সিঙ্ক"), "toAccount")) + "<hr>" : "") +
     it("🎯", L("Change exam / class", "পরীক্ষা বা শ্রেণি বদলাও"), "editProfile") +
     it("অ/A", bn() ? "Switch to English" : "বাংলায় দেখো", "langFlip") +
@@ -2132,14 +2132,15 @@ ACT.acLogout = () => ask(L("Sign out?", "সাইন আউট করবে?"),
 
 /* ---- inbox: reminders, news from the team, friends and teachers, with what the student wants to get. Push
    messages reach the phone through Firebase once the server has its settings; the inbox works without them. ---- */
-let inboxCache = null;
-const INBOX_ICON = { reminder: "⏰", news: "📣", social: "🤝", classes: "🧑‍🏫", account: "🔒" };
-const APP_PAGES = { "/friends": "friends", "/classes": "classes", "/exams": "exams", "/inbox": "inbox", "/quests": "quests", "/leaderboard": "league", "/school-battle": "schools", "/notices": "notices" };
+let inboxCache = null, inboxFor = null;
+const INBOX_ICON = { reminder: "⏰", news: "📣", social: "🤝", classes: "🧑‍🏫", account: "🔒", support: "💬", staff: "💬" };
+const APP_PAGES = { "/friends": "friends", "/classes": "classes", "/exams": "exams", "/inbox": "inbox", "/quests": "quests", "/leaderboard": "league", "/school-battle": "schools", "/notices": "notices", "/support": "support" };
 function openLink(u) {
   if (!u) return;
   if (/^https?:\/\//.test(u)) { if (NB && NB.openUrl) NB.openUrl(u); else window.open(u, "_blank", "noopener"); return; }
   const path = u.split("?")[0];
   if (path === "/practice" || path === "/today" || path === "/dashboard") { go("home"); return; }
+  if (path === "/support") supportCache = null; // the new answer is not in the kept list
   if (APP_PAGES[path]) { go(APP_PAGES[path], {}); return; }
   openWeb(u);
 }
@@ -2161,16 +2162,20 @@ async function pushSetup() {
   NB.pushRegister(JSON.stringify(r.data));
 }
 VIEWS.inbox = function () {
-  const title = L("Inbox", "ইনবক্স");
+  const title = L("Notifications", "নোটিফিকেশন");
   if (!S.acct) return needAcct(title);
+  // Each new visit asks the server again; going back to the list after opening a message keeps it.
+  const visit = stack[stack.length - 1];
+  if (inboxFor !== visit) { inboxFor = visit; inboxCache = null; }
   const d = inboxCache;
   let html;
   if (d == null) html = '<div class="empty"><span class="spin"></span></div>';
   else if (d.error) html = '<div class="empty"><div class="art">📡</div>' + esc(d.error) + "</div>";
   else {
-    html = d.messages.length ? d.messages.map(m => '<div class="card"' + (m.read_at ? "" : ' style="border-color:var(--pri)"') + '><div class="row" style="align-items:flex-start"><span aria-hidden="true" style="font-size:20px">' + (INBOX_ICON[m.kind] || "✉️") + '</span><b class="grow">' + esc(bn() ? m.title_bn : m.title_en) + '</b><span class="tiny mute">' + esc(fmtWhen(m.created_at)) + '</span></div><p class="small" style="white-space:pre-line;margin:6px 0 0">' + esc(bn() ? m.body_bn : m.body_en) + "</p>" +
-      (m.url ? '<button class="btn line" style="margin-top:8px" data-a="inboxOpen" data-u="' + esc(m.url) + '">' + L("Open ›", "খোলো ›") + "</button>" : "") + "</div>").join("")
-      : '<div class="empty"><div class="art">✉️</div>' + L("No messages yet.", "এখনো কোনো বার্তা নেই।") + "</div>";
+    html = (d.unread ? '<div class="row" style="margin-bottom:8px"><span class="grow small mute">' + L(N(d.unread) + " unread", N(d.unread) + "টি পড়া হয়নি") + '</span><button class="btn line" data-a="inboxAll">' + L("Mark all as read", "সব পড়া হয়েছে") + "</button></div>" : "") + (d.messages.length ? d.messages.map(m => '<div class="card"' + (m.read_at ? "" : ' style="border-color:var(--pri)"') + '><div class="row" style="align-items:flex-start"><span aria-hidden="true" style="font-size:20px">' + (INBOX_ICON[m.kind] || "✉️") + '</span><b class="grow">' + esc(bn() ? m.title_bn : m.title_en) + '</b><span class="tiny mute">' + esc(fmtWhen(m.created_at)) + '</span></div><p class="small" style="white-space:pre-line;margin:6px 0 0">' + esc(bn() ? m.body_bn : m.body_en) + "</p>" +
+      '<div class="row" style="margin-top:8px;gap:8px">' + (m.url ? '<button class="btn line" data-a="inboxOpen" data-id="' + m.id + '" data-u="' + esc(m.url) + '">' + L("Open ›", "খোলো ›") + "</button>" : "") +
+      '<button class="btn line" data-a="inboxMark" data-id="' + m.id + '">' + (m.read_at ? L("Mark as unread", "পড়া হয়নি") : L("Mark as read", "পড়া হয়েছে")) + "</button></div></div>").join("")
+      : '<div class="empty"><div class="art">✉️</div>' + L("No notifications yet.", "এখনো কোনো নোটিফিকেশন নেই।") + "</div>");
     const p = d.prefs, box = (k, t) => '<label class="row small" style="margin:6px 0"><input type="checkbox" id="ib_' + k + '"' + (p[k] ? " checked" : "") + "> " + t + "</label>";
     html += '<h3 style="margin:18px 4px 8px">' + L("What you get", "কী পাবে") + '</h3><div class="card"><label class="f" for="ibTime">' + L("Daily reminder time", "প্রতিদিনের রিমাইন্ডারের সময়") + '</label><input class="in" type="time" id="ibTime" value="' + esc(p.reminder_time || "") + '"><p class="tiny mute" style="margin:4px 0 8px">' + L("Only on days you have not practised yet.", "যেদিন এখনো অনুশীলন করোনি শুধু সেদিন।") + "</p>" +
       box("reminders", L("Daily reminder", "প্রতিদিনের রিমাইন্ডার")) + box("news", L("News and exams from Prostuti", "প্রস্তুতির খবর ও পরীক্ষা")) + box("social", L("Friends and challenges", "বন্ধু ও চ্যালেঞ্জ")) + box("classes", L("My teachers' assignments", "শিক্ষকের অ্যাসাইনমেন্ট")) +
@@ -2183,14 +2188,32 @@ VIEWS.inbox = function () {
       if (d != null) return;
       api("GET", "/inbox").then(r => {
         inboxCache = r.status === 200 && r.data ? r.data : { error: apiErr(r) };
-        if (r.status === 200 && r.data.unread) { api("POST", "/inbox/read"); if (S.acct) { S.acct.inbox = 0; save(); } }
+        if (!inboxCache.error) inboxCount(inboxCache.unread);
         const cur = stack[stack.length - 1]; if (cur && cur.v === "inbox") render();
-        setTimeout(() => { inboxCache = null; }, 0);
       });
     }
   };
 };
-ACT.inboxOpen = d => openLink(d.u);
+function inboxCount(n) {
+  if (inboxCache && !inboxCache.error) inboxCache.unread = n;
+  if (S.acct) { S.acct.inbox = n; save(); }
+}
+async function inboxRead(id, read) {
+  const r = await api("PUT", "/inbox/" + id, { read });
+  if (r.status !== 200) return toast(apiErr(r));
+  const m = inboxCache && (inboxCache.messages || []).find(x => x.id === +id);
+  if (m) m.read_at = read ? new Date().toISOString() : null;
+  inboxCount(r.data.unread);
+  const cur = stack[stack.length - 1]; if (cur && cur.v === "inbox") render();
+}
+ACT.inboxMark = d => { const m = inboxCache && inboxCache.messages.find(x => x.id === +d.id); if (m) inboxRead(m.id, !m.read_at); };
+ACT.inboxAll = async () => {
+  const r = await api("POST", "/inbox/read");
+  if (r.status !== 204) return toast(apiErr(r));
+  inboxCache.messages.forEach(m => { m.read_at = m.read_at || new Date().toISOString(); });
+  inboxCount(0); render();
+};
+ACT.inboxOpen = d => { if (d.id) inboxRead(d.id, true); openLink(d.u); };
 ACT.openWebPath = d => openWeb(d.v);
 ACT.inboxSave = async (d, b) => {
   const v = k => !!($("#ib_" + k) || {}).checked, time = (($("#ibTime") || {}).value || "");

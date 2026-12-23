@@ -83,8 +83,17 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	reporter, err := reporterOf(r, &ticket)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := actions.ReadMessagesFor(r, models.CurrentUser(r).ID, actions.AdminTicketPage(ticket.ID)); err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Admin/Tickets/Show", inertia.Props{
 		"ticket":     ticket,
+		"reporter":   reporter,
 		"categories": models.TicketCategories,
 		"statuses":   models.TicketStatuses,
 		"staff":      staff,

@@ -21,6 +21,7 @@ import (
 	"app/handlers/attemptexits"
 	"app/handlers/attempts"
 	"app/handlers/bank"
+	"app/handlers/bell"
 	"app/handlers/board"
 	"app/handlers/bookmarks"
 	"app/handlers/bookparts"
@@ -197,6 +198,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Post("/account/deletion", accountdeletions.Store).Name("account.deletion.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("account-deletion"))
 			route.Delete("/account/deletion", accountdeletions.Destroy).Name("account.deletion.destroy")
 			route.Get("/inbox", inbox.Index).Name("inbox.index")
+			route.Get("/inbox/{message}", inbox.Show).Name("inbox.show")
+			route.Put("/inbox/{message}", inbox.Update).Name("inbox.update")
+			route.Get("/bell", bell.Show).Name("bell.show").Middleware(middleware.ThrottlePerMinute(60).WithBucket("bell"))
+			route.Put("/bell", bell.Update).Name("bell.update")
 			route.Get("/cq-answers/{answer}/parts/{part}/image", cqanswers.Image).Name("cq-answers.image")
 			route.Put("/notification-prefs", notificationprefs.Update).Name("notification-prefs.update")
 			route.Post("/push-subscriptions", pushsubscriptions.Store).Name("push-subscriptions.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("push-subscriptions"))

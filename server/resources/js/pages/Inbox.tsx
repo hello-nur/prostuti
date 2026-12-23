@@ -1,20 +1,9 @@
 import { useForm } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
-import EmptyState from '@/components/EmptyState';
-import { dateLocale, say, t } from '@/lib/lang';
+import NotificationPage, { type NotificationPageProps } from '@/components/NotificationPage';
+import { t } from '@/lib/lang';
+import { send } from '@/lib/notifications';
 import AppLayout from '@/layouts/AppLayout';
-
-interface Message {
-    id: number;
-    kind: string;
-    title_en: string;
-    title_bn: string;
-    body_en: string;
-    body_bn: string;
-    url: string | null;
-    read_at: string | null;
-    created_at: string;
-}
 
 interface Prefs {
     reminder_time: string | null;
@@ -26,32 +15,10 @@ interface Prefs {
     email: boolean;
 }
 
-const kinds: Record<string, string> = {
-    reminder: '⏰',
-    news: '📣',
-    social: '🤝',
-    classes: '🧑‍🏫',
-    account: '🔒',
-};
-
-const when = (iso: string) =>
-    new Date(iso).toLocaleString(dateLocale, {
-        timeZone: 'Asia/Dhaka',
-        day: 'numeric',
-        month: 'short',
-        hour: 'numeric',
-        minute: '2-digit',
-    });
-
 /** The base64url VAPID key as the bytes PushManager.subscribe wants. */
 function keyBytes(key: string) {
     const raw = atob((key + '='.repeat((4 - (key.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
     return Uint8Array.from(raw, (c) => c.charCodeAt(0));
-}
-
-function xsrf() {
-    const hit = document.cookie.split('; ').find((c) => c.startsWith('XSRF-TOKEN='));
-    return hit ? decodeURIComponent(hit.slice('XSRF-TOKEN='.length)) : '';
 }
 
 type BrowserState = 'unsupported' | 'off' | 'on' | 'blocked' | 'working';
@@ -78,12 +45,12 @@ function BrowserPush({ vapid }: { vapid: string }) {
                 applicationServerKey: keyBytes(vapid),
             });
             const json = sub.toJSON();
-            const res = await fetch('/push-subscriptions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-XSRF-TOKEN': xsrf() },
-                body: JSON.stringify({ platform: 'web', token: json.endpoint, keys: json.keys }),
+            const saved = await send('POST', '/push-subscriptions', {
+                platform: 'web',
+                token: json.endpoint,
+                keys: json.keys,
             });
-            setState(res.ok ? 'on' : 'off');
+            setState(saved ? 'on' : 'off');
         } catch {
             setState(Notification.permission === 'denied' ? 'blocked' : 'off');
         }
@@ -108,12 +75,12 @@ function BrowserPush({ vapid }: { vapid: string }) {
 
 export default function Inbox({
     messages,
+    unread,
+    show,
     prefs,
     quiet,
     vapid_public,
-}: {
-    messages: Message[];
-    unread: number;
+}: NotificationPageProps & {
     prefs: Prefs;
     quiet: { start: string; end: string };
     vapid_public: string;
@@ -127,43 +94,8 @@ export default function Inbox({
     );
 
     return (
-        <AppLayout title={t('Inbox')}>
-            <h1 className="text-2xl font-bold">{t('Inbox')}</h1>
-
-            {messages.length === 0 ? (
-                <EmptyState
-                    icon="mail"
-                    text={t('No messages yet. Reminders, challenges and results arrive here.')}
-                    href="/dashboard"
-                    action={t('Go to Home')}
-                    className="mt-4"
-                />
-            ) : (
-                <ul className="card mt-4 divide-y divide-line">
-                    {messages.map((m) => (
-                        <li key={m.id} className={`flex gap-3 p-4 ${m.read_at ? '' : 'bg-pri-soft/40'}`}>
-                            <span aria-hidden className="text-xl">
-                                {kinds[m.kind] ?? '✉️'}
-                            </span>
-                            <span className="min-w-0 flex-1">
-                                <b className="block">{say(m.title_en, m.title_bn)}</b>
-                                <span className="block text-sm">{say(m.body_en, m.body_bn)}</span>
-                                <span className="mt-1 block text-xs text-mute">
-                                    {when(m.created_at)}
-                                    {m.url && (
-                                        <>
-                                            {' · '}
-                                            <a className="font-medium text-pri hover:underline" href={m.url}>
-                                                {t('Open')}
-                                            </a>
-                                        </>
-                                    )}
-                                </span>
-                            </span>
-                        </li>
-                    ))}
-                </ul>
-            )}
+        <AppLayout title={t('Notifications')}>
+            <NotificationPage messages={messages} unread={unread} show={show} home="/dashboard" />
 
             <h2 className="mt-8 text-lg font-semibold">{t('What you get')}</h2>
             <form
