@@ -131,7 +131,7 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 ### S.8 Progress students can read
 
-- [ ] Done
+- [x] Done. Progress shows each subject as "3 of 11 chapters mastered" with one bar, explains Strong and Mastered with the numbers set in Admin → Study settings, and lists the weakest chapters with a Practise button. Home's week shows ❄ on a day a streak freeze saved.
 
 **Build:** per subject, "3 of 11 chapters mastered" with one bar, then weak chapters with a "Practise" button. The week strip shows a tick for done days and a snowflake for a freeze day. Explain "Strong" and "Mastered" once, under the heading.
 
@@ -139,7 +139,7 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 ### S.9 Starter Help articles
 
-- [ ] Done
+- [x] Done. `database/seeders/help.go` adds ten articles to an empty help centre; Help has search and opens an article from `/help#slug`. "?" links sit on Mock test, the league and Saved questions, and "More in Help" under the streak rules on Home.
 
 **Build:** a seeder with ten short articles in both languages: what Prostuti is, choosing your group, Daily Dose and streaks, streak freezes, XP and leagues, mock tests and negative marking, saving and printing questions, reporting a wrong question, using the app offline, changing your group or password. Each student page links its article with a small "?" next to the heading.
 
@@ -149,7 +149,7 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 ### S.10 Phone polish and fonts
 
-- [ ] Done
+- [ ] Done. Started: fonts come from the site itself (`@fontsource` packages), and buttons and fields are at least 44 px tall on touch screens with 16 px text in fields. Loading skeletons and the slow-connection check remain.
 
 **Build:** serve Inter and Hind Siliguri from the site itself instead of fonts.bunny.net; tap targets at least 44 px; check muted text contrast in light and dark themes; loading skeletons on pages that wait for data on slow connections.
 

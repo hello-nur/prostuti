@@ -1,4 +1,5 @@
 import { place } from '@/lang/places';
+import HelpLink from '@/components/HelpLink';
 import { useForm } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 import { useVersion } from '@/components/VersionSwitch';
@@ -132,7 +133,10 @@ export default function Create({
                 className="grid gap-6 lg:grid-cols-[1fr_320px]"
             >
                 <section>
-                    <h1 className="text-2xl font-bold">{mock ? t('New mock test') : t('New practice set')}</h1>
+                    <h1 className="flex items-center gap-1 text-2xl font-bold">
+                        {mock ? t('New mock test') : t('New practice set')}
+                        {mock && <HelpLink article="mock-tests" />}
+                    </h1>
                     <p className="mt-1 text-sm text-mute">
                         {ai
                             ? t(

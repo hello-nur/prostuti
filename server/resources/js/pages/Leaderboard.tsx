@@ -1,4 +1,5 @@
 import { place } from '@/lang/places';
+import HelpLink from '@/components/HelpLink';
 import { Link, router } from '@inertiajs/react';
 import RankTable from '@/components/RankTable';
 import { dateLocale, say, t } from '@/lib/lang';
@@ -159,7 +160,10 @@ function LeagueView({ league }: { league: Standing }) {
     });
     return (
         <div>
-            <h1 className="text-2xl font-bold">{t('{0} league', say(league.tier_en, league.tier_bn))}</h1>
+            <h1 className="flex items-center gap-1 text-2xl font-bold">
+                {t('{0} league', say(league.tier_en, league.tier_bn))}
+                <HelpLink article="xp-and-leagues" />
+            </h1>
             <p className="mt-1 text-sm text-mute">
                 {t(
                     '{0} {1} of your group race for XP until {2}. The top {3} move up a league. Every right answer, Daily Dose and mock test earns XP.',

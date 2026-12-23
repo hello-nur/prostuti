@@ -247,7 +247,28 @@ func TestStudentsSeeTheirProgress(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.Student)
 
-	client.ActingAs(&student).Get("/progress").AssertOK().AssertInertia("Progress/Show").AssertProp("progress.stats.answered", 0.0)
+	client.ActingAs(&student).Get("/progress").AssertOK().AssertInertia("Progress/Show").
+		AssertProp("progress.stats.answered", 0.0).
+		AssertProp("rules.mastered_score", 80).
+		AssertProp("rules.mastery_days", 2)
+}
+
+func TestProgressListsWeakChaptersReadyToPractise(t *testing.T) {
+	client := tests.New(t)
+	fillSubject(t, client, "ssc_phy", 10)
+	student := client.Create(factories.Student)
+	physics := subject(t, client, "ssc_phy")
+	chapter := chapterOf(t, client, "ssc_phy", 1)
+
+	client.ActingAs(&student).Post("/tests", url.Values{
+		"mode": {"practice"}, "subject_ids[0]": {id(physics.ID)}, "chapter_ids[0]": {id(chapter.ID)}, "count": {"10"},
+	})
+	answerAll(t, client, &student, latestAttempt(t, client, student.ID), false)
+
+	client.ActingAs(&student).Get("/progress").AssertOK().
+		AssertProp("progress.weak.0.chapter_id", float64(chapter.ID)).
+		AssertProp("progress.weak.0.subject_id", float64(physics.ID)).
+		AssertProp("progress.weak.0.accuracy", 0.0)
 }
 
 func TestTheAppSignsInByPhoneAndTakesATest(t *testing.T) {
