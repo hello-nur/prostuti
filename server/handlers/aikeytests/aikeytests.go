@@ -2,7 +2,6 @@
 package aikeytests
 
 import (
-	"errors"
 	"strings"
 	"time"
 
@@ -41,7 +40,7 @@ func Store(r *web.Request) *web.Response {
 		}, nil)
 		if err != nil {
 			failed = true
-			lines = append(lines, name+": "+lang.Text(r, reason(err)))
+			lines = append(lines, name+": "+lang.Text(r, ai.Reason(err)))
 			return
 		}
 		lines = append(lines, name+": "+lang.Text(r, "working")+" ("+time.Since(started).Round(100*time.Millisecond).String()+")")
@@ -61,19 +60,4 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	return web.Back()
-}
-
-// reason turns a provider's error into words a student can act on.
-func reason(err error) string {
-	msg := strings.ToLower(err.Error())
-	var limited *ai.RateLimited
-	switch {
-	case strings.Contains(msg, "status 401"), strings.Contains(msg, "status 403"),
-		strings.Contains(msg, "invalid api key"), strings.Contains(msg, "api key not valid"), strings.Contains(msg, "api_key_invalid"):
-		return "the key is not valid. Copy it again from the website and save it"
-	case errors.As(err, &limited), strings.Contains(msg, "status 429"):
-		return "the free limit is used up for now. Try again in a minute"
-	default:
-		return "could not reach the service. Try again in a minute"
-	}
 }

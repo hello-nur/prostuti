@@ -17,7 +17,7 @@ type SolveSnap struct {
 func (SolveSnap) JobName() string { return "snaps.solve" }
 
 func (SolveSnap) JobOptions() queue.Options {
-	return queue.Options{Tries: 1, Timeout: 5 * time.Minute}
+	return queue.Options{Queue: StudentQueue, Tries: 1, Timeout: 5 * time.Minute}
 }
 
 func (j SolveSnap) Handle(ctx context.Context) error {

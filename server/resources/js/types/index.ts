@@ -164,6 +164,7 @@ export interface Attempt {
     ai_status: 'pending' | 'ready' | 'failed' | null;
     ai_error: string | null;
     title: string;
+    settings?: { count: number; difficulty: number };
     duration_seconds: number | null;
     negative_mark: number;
     started_at: string;

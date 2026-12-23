@@ -75,7 +75,7 @@ func TestWrittenAnswersAreMarkedAndNeverAboveAPartsMarks(t *testing.T) {
 	}
 	fake.AssertSent(func(r *httpclienttest.Request) bool {
 		body := string(r.Body)
-		return strings.Contains(body, "meta-llama/llama-4-scout") && strings.Contains(body, `"image_url"`) && strings.Contains(body, "Find the acceleration.")
+		return strings.Contains(body, "qwen/qwen3.8-27b") && strings.Contains(body, `"image_url"`) && strings.Contains(body, "Find the acceleration.")
 	})
 
 	show := client.ActingAs(&student).Get(fmt.Sprintf("/cq-answers/%d", answer.ID)).AssertOK().AssertInertia("Creative/Marked").

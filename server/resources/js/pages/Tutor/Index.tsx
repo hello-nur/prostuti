@@ -55,6 +55,57 @@ const SUGGESTIONS = [
 const dateText = (iso: string) =>
     new Date(iso).toLocaleString(dateLocale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
+/** Asks the tutor and passes the answer on as it grows. It returns what went wrong, or '' once the answer is saved. */
+async function streamAnswer(chatId: string, message: string, onText: (text: string) => void): Promise<string> {
+    const lost = t('The connection broke. If the answer is not here in a minute, ask again.');
+    try {
+        const token = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+        const res = await fetch(`/tutor/chats/${chatId}/replies`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+                'X-XSRF-TOKEN': token ? decodeURIComponent(token[1]) : '',
+            },
+            body: JSON.stringify({ message }),
+        });
+        if (!res.ok || !res.body) {
+            const body = (await res.json().catch(() => null)) as { message?: string } | null;
+            return res.status === 422 && body?.message ? body.message : t('Something went wrong.');
+        }
+        const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+        let waiting = '';
+        let text = '';
+        for (;;) {
+            const { done, value } = await reader.read();
+            if (done) return lost;
+            waiting += value;
+            const events = waiting.split('\n\n');
+            waiting = events.pop() ?? '';
+            for (const event of events) {
+                const lines = event.split('\n');
+                const name = lines
+                    .find((l) => l.startsWith('event:'))
+                    ?.slice(6)
+                    .trim();
+                const data = lines
+                    .filter((l) => l.startsWith('data:'))
+                    .map((l) => l.slice(5))
+                    .join('\n');
+                if (name === 'done') return '';
+                if (name === 'failed')
+                    return (JSON.parse(data) as { message?: string }).message ?? t('Something went wrong.');
+                if (name === 'restart') text = '';
+                else if (name === 'update' && data.trim().startsWith('{'))
+                    text += (JSON.parse(data) as { text?: string }).text ?? '';
+                onText(text);
+            }
+        }
+    } catch {
+        return lost;
+    }
+}
+
 export default function Index({
     chats,
     chat,
@@ -81,6 +132,10 @@ export default function Index({
     const user = usePage<SharedProps>().props.auth.user!;
     const form = useForm({ message: '' });
     const [asking, setAsking] = useState('');
+    // The answer so far, while the tutor writes it.
+    const [answer, setAnswer] = useState('');
+    const openChat = useRef(chat?.uuid);
+    openChat.current = chat?.uuid;
     const [newChatOpen, setNewChatOpen] = useState(false);
     const [listOpen, setListOpen] = useState(false);
     const [onlyBookmarked, setOnlyBookmarked] = useState(false);
@@ -100,7 +155,7 @@ export default function Index({
     // Braces matter: newer browsers return a Promise from scrollIntoView, and an effect may only return a cleanup.
     useEffect(() => {
         end.current?.scrollIntoView({ block: 'end' });
-    }, [messages.length, asking, chat?.uuid]);
+    }, [messages.length, asking, answer, chat?.uuid]);
 
     useEffect(() => {
         if (printing === null) return;
@@ -113,18 +168,28 @@ export default function Index({
         };
     }, [printing]);
 
-    const ask = (text: string, chatId: string) => {
+    const ask = async (text: string, chatId: string) => {
         setAsking(text);
-        router.post(
-            `/tutor/chats/${chatId}/messages`,
-            { message: text },
-            {
-                preserveScroll: true,
-                onSuccess: () => form.reset(),
-                onError: (errors) => form.setError('message', errors.message ?? t('Something went wrong.')),
-                onFinish: () => setAsking(''),
+        setAnswer('');
+        const failed = await streamAnswer(chatId, text, setAnswer);
+        if (failed) {
+            form.setError('message', failed);
+            setAsking('');
+            setAnswer('');
+            return;
+        }
+        form.reset();
+        // The student may have opened another chat or page meanwhile: the answer waits in its own chat.
+        if (openChat.current !== chatId) {
+            setAsking('');
+            return;
+        }
+        router.reload({
+            onFinish: () => {
+                setAsking('');
+                setAnswer('');
             },
-        );
+        });
     };
 
     const send = (text = form.data.message) => {
@@ -132,7 +197,7 @@ export default function Index({
         if (!message || busy) return;
         form.clearErrors();
         form.setData('message', message);
-        if (chat) return ask(message, chat.uuid);
+        if (chat) return void ask(message, chat.uuid);
         // With no chat yet, the first question starts one.
         setAsking(message);
         router.post(
@@ -142,8 +207,10 @@ export default function Index({
                 preserveScroll: true,
                 onSuccess: (page) => {
                     const created = (page.props as { chat?: Chat | null }).chat;
-                    if (created) ask(message, created.uuid);
-                    else setAsking('');
+                    if (created) {
+                        openChat.current = created.uuid;
+                        void ask(message, created.uuid);
+                    } else setAsking('');
                 },
                 onError: () => setAsking(''),
             },
@@ -430,9 +497,18 @@ export default function Index({
                                         <div className="ml-auto w-fit max-w-[85%] rounded-2xl bg-pri/80 px-4 py-3 text-sm text-pri-ink print:hidden">
                                             {asking}
                                         </div>
-                                        <div className="card w-fit px-4 py-3 text-sm text-mute print:hidden">
-                                            <span className="inline-block animate-pulse">{t('Thinking…')}</span>
-                                        </div>
+                                        {answer ? (
+                                            <article
+                                                aria-busy="true"
+                                                className="card max-w-[92%] px-4 py-3 text-sm leading-relaxed print:hidden"
+                                            >
+                                                <AIText text={answer} />
+                                            </article>
+                                        ) : (
+                                            <div className="card w-fit px-4 py-3 text-sm text-mute print:hidden">
+                                                <span className="inline-block animate-pulse">{t('Thinking…')}</span>
+                                            </div>
+                                        )}
                                     </>
                                 )}
                                 <div ref={end} />

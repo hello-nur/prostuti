@@ -62,6 +62,7 @@ Only help with study questions; if the photo shows anything else, return the emp
 		Temperature: 0.3,
 		Reasoning:   "medium",
 		Timeout:     90 * time.Second,
+		MaxTokens:   3000,
 		Images:      []Image{photo},
 	}, func(text string) error {
 		var got SnapResult

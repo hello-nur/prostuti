@@ -5,7 +5,7 @@ import { t } from '@/lib/lang';
 import BookmarkButton from '@/components/BookmarkButton';
 import ConceptCard from '@/components/ConceptCard';
 import { confirmAction } from '@/components/confirm';
-import { round, testTitle } from '@/components/format';
+import { difficultyName, round, testTitle } from '@/components/format';
 import Icon from '@/components/Icon';
 import MathText from '@/components/MathText';
 import {
@@ -67,6 +67,15 @@ interface Question {
     topic_id?: number | null;
 }
 
+/** Writing is how far the AI is with this set, while it makes it. */
+interface Writing {
+    ready: number;
+    count: number;
+    started: boolean;
+    seconds_left: number;
+    chapters: string[] | null;
+}
+
 const typed = ['match', 'order', 'fill'];
 const done = (q: Question) => !!q.chosen || !!q.response;
 const optionText = (q: Question, text: string) =>
@@ -87,7 +96,9 @@ export default function Show({
     reasons,
     cards = [],
     fresh = [],
+    writing = null,
 }: {
+    writing?: Writing | null;
     cards?: Card[];
     fresh?: number[];
     attempt: Attempt;
@@ -273,33 +284,51 @@ export default function Show({
         return () => document.removeEventListener('visibilitychange', left);
     }, [sitting, attempt.id]);
 
+    // Browsers slow the timers of a tab in the background, so coming back to it asks at once.
     useEffect(() => {
         if (!preparing) return;
-        const id = setInterval(() => router.reload({ only: ['attempt', 'questions'] }), 3000);
-        return () => clearInterval(id);
+        const look = () => router.reload({ only: ['attempt', 'questions', 'writing', 'now'] });
+        const back = () => document.visibilityState === 'visible' && look();
+        const id = setInterval(look, 2000);
+        document.addEventListener('visibilitychange', back);
+        return () => {
+            clearInterval(id);
+            document.removeEventListener('visibilitychange', back);
+        };
     }, [preparing]);
 
-    if (preparing || attempt.ai_status === 'failed') {
+    // Practice begins with the first questions while the AI writes the rest.
+    if ((preparing && questions.length === 0) || attempt.ai_status === 'failed') {
         return (
             <AppLayout title={testTitle(attempt.title)}>
                 <section className="card mx-auto max-w-md p-6 text-center" aria-live="polite">
                     {preparing ? (
                         <>
-                            <div className="mx-auto size-10 animate-spin rounded-full border-4 border-pri-soft border-t-pri" />
-                            <h1 className="mt-4 font-semibold">{t('Writing your questions…')}</h1>
-                            <p className="mt-1 text-sm text-mute">
+                            <h1 className="font-semibold">{t('Writing your questions…')}</h1>
+                            {writing && <RequestedSet attempt={attempt} writing={writing} />}
+                            {writing && <WritingProgress writing={writing} />}
+                            <p className="mt-3 text-sm text-mute">
                                 {t(
-                                    'The AI writes them and a second check confirms every answer. This takes up to a minute.',
+                                    'The AI writes them and a second check confirms every answer. You can leave this page: the set waits for you in My tests.',
                                 )}
                             </p>
+                            {mock && (
+                                <p className="mt-1 text-sm text-mute">
+                                    {t('The clock starts when all the questions are ready.')}
+                                </p>
+                            )}
                         </>
                     ) : (
                         <>
                             <h1 className="font-semibold text-bad">{t('The AI could not write this set')}</h1>
                             <p className="mt-1 text-sm text-mute">
-                                {t(
-                                    'It did not count against your daily limit. Try again in a few minutes, or practise from the question bank.',
-                                )}
+                                {/rate limited|status 429|budget/.test(attempt.ai_error ?? '')
+                                    ? t(
+                                          'The free AI limit is used up for now. This set did not count against your daily limit. Try again later, or practise from the question bank.',
+                                      )
+                                    : t(
+                                          'It did not count against your daily limit. Try again in a few minutes, or practise from the question bank.',
+                                      )}
                             </p>
                             <div className="mt-4 flex justify-center gap-2">
                                 <Link href="/ai-practice" className="btn-pri py-2">
@@ -318,7 +347,9 @@ export default function Show({
 
     const finish = () => afterAnswers(() => router.post(`/tests/${attempt.id}/submission`));
     const following = questions[at + 1] ?? questions.find((q) => !done(q) && q.id !== questions[at]?.id);
-    const complete = answered === questions.length;
+    const complete = !preparing && answered === questions.length;
+    // The AI may bring fewer than the student asked for; the page says so instead of leaving them to count.
+    const short = attempt.ai_status === 'ready' ? (attempt.settings?.count ?? 0) - questions.length : 0;
     const listProps = {
         questions: list,
         current: single ? questions[at]?.id : undefined,
@@ -389,6 +420,21 @@ export default function Show({
                         </div>
                     </div>
 
+                    {preparing && writing && (
+                        <div className="card mb-4 p-4 print:hidden">
+                            <p className="text-sm font-medium">{t('Start now. More questions are on their way.')}</p>
+                            <WritingProgress writing={writing} />
+                        </div>
+                    )}
+                    {short > 0 && !finished && (
+                        <p className="card mb-4 p-4 text-sm print:hidden">
+                            {t(
+                                'You asked for {0} questions. The AI had {1} that passed its check.',
+                                attempt.settings?.count,
+                                questions.length,
+                            )}
+                        </p>
+                    )}
                     {waiting && exam && <Waiting exam={exam} />}
                     {finished && !waiting && (
                         <Result attempt={attempt} exam={exam} filter={filter} setFilter={setFilter} />
@@ -580,6 +626,53 @@ export default function Show({
                 />
             )}
         </AppLayout>
+    );
+}
+
+/** RequestedSet repeats what the student asked for, so sets open in two tabs are not mixed up. */
+function RequestedSet({ attempt, writing }: { attempt: Attempt; writing: Writing }) {
+    const chapters = writing.chapters ?? [];
+    const shown = chapters.slice(0, 3).join(', ');
+    return (
+        <p className="mt-1 text-sm">
+            {testTitle(attempt.title)}
+            {shown && ` · ${shown}`}
+            {chapters.length > 3 && ` ${t('and {0} more', chapters.length - 3)}`}
+            <br />
+            {t('{0} questions', writing.count)}
+            {!!attempt.settings?.difficulty && ` · ${difficultyName(attempt.settings.difficulty)}`}
+        </p>
+    );
+}
+
+function WritingProgress({ writing }: { writing: Writing }) {
+    const left = writing.seconds_left;
+    const share = Math.round((writing.ready / Math.max(1, writing.count)) * 100);
+    return (
+        <div className="mt-3" aria-live="polite">
+            <div
+                className="h-2 overflow-hidden rounded-full bg-pri-soft"
+                role="progressbar"
+                aria-label={t('Questions ready')}
+                aria-valuemin={0}
+                aria-valuemax={writing.count}
+                aria-valuenow={writing.ready}
+            >
+                <div
+                    className="h-full animate-pulse rounded-full bg-pri transition-[width] duration-700"
+                    style={{ width: `${Math.max(4, share)}%` }}
+                />
+            </div>
+            <p className="mt-2 text-sm">
+                {t('{0} of {1} ready', writing.ready, writing.count)}
+                {' · '}
+                {!writing.started
+                    ? t('Waiting for its turn')
+                    : left < 60
+                      ? t('about {0} seconds left', Math.ceil(left / 5) * 5)
+                      : t('about {0} minutes left', Math.ceil(left / 60))}
+            </p>
+        </div>
     );
 }
 

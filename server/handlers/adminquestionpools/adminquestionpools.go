@@ -100,6 +100,7 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.Ahead, rule.Between(0, 200)),
 		rule.Field(&f.Most, rule.Between(0, 2000)),
 		rule.Field(&f.MonthlyTokens, rule.Between(0, 1_000_000_000)),
+		rule.Field(&f.DailyTokens, rule.Between(0, 100_000_000)),
 	)
 }
 

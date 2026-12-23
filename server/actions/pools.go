@@ -1,7 +1,9 @@
 package actions
 
 import (
+	"cmp"
 	"context"
+	"errors"
 	"fmt"
 	"math"
 	"slices"
@@ -110,7 +112,7 @@ func PlanPools(ctx context.Context, limit int) ([]PoolOrder, error) {
 	if err != nil {
 		return nil, err
 	}
-	if len(cfg.Pool.Subjects) == 0 {
+	if len(cfg.Pool.Subjects) == 0 || limit <= 0 {
 		return nil, nil
 	}
 	client, err := services.AI(ctx)
@@ -118,6 +120,9 @@ func PlanPools(ctx context.Context, limit int) ([]PoolOrder, error) {
 		return nil, err
 	}
 	if over, err := PoolOverBudget(ctx, client, cfg.Pool); err != nil || over {
+		return nil, err
+	}
+	if spent, err := poolDaySpent(ctx, cfg.Pool); err != nil || spent {
 		return nil, err
 	}
 	chapters, err := PoolChapters(ctx, cfg.Pool.Subjects, cfg.Pool)
@@ -153,7 +158,11 @@ func PlanPools(ctx context.Context, limit int) ([]PoolOrder, error) {
 // PoolMonthTokens is what filling pools used this month.
 func PoolMonthTokens(ctx context.Context) (int, error) {
 	now := date.Now(ctx)
-	start := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location())
+
+	return poolTokensSince(ctx, time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location()))
+}
+
+func poolTokensSince(ctx context.Context, start time.Time) (int, error) {
 	used, err := model.Query[models.AIRequest]().WhereIn("purpose", []string{ai.PoolWrite, ai.PoolExamine}).
 		WhereGe("created_at", start).Sum[*int64](ctx, "tokens")
 	if err != nil || used == nil {
@@ -174,6 +183,42 @@ func PoolOverBudget(ctx context.Context, client *ai.Client, p settings.Pool) (bo
 	used, err := PoolMonthTokens(ctx)
 
 	return used >= p.MonthlyTokens, err
+}
+
+// ErrPoolDay means pools have used their share of the day.
+var ErrPoolDay = errors.New("the pools' share of today's AI tokens is used up: they go on when it frees up")
+
+func poolDaySpent(ctx context.Context, p settings.Pool) (bool, error) {
+	if p.DailyTokens <= 0 {
+		return false, nil
+	}
+	used, err := poolTokensSince(ctx, date.Now(ctx).Add(-24*time.Hour))
+
+	return used >= p.DailyTokens, err
+}
+
+// studentsFirst is the longest one round of a pool holds back for students, who share its AI limit.
+const studentsFirst = 2 * time.Minute
+
+// PoolTurn returns once a pool may ask the AI for its next questions: while a student waits for an AI set, it holds back.
+func PoolTurn(ctx context.Context, p settings.Pool) error {
+	if spent, err := poolDaySpent(ctx, p); err != nil || spent {
+		return cmp.Or(err, ErrPoolDay)
+	}
+	for waited := time.Duration(0); waited < studentsFirst; waited += 5 * time.Second {
+		busy, err := model.Query[models.Attempt]().WhereEq("ai_status", models.AIPending).
+			WhereGe("created_at", date.Now(ctx).Add(-SetLongest)).Exists(ctx)
+		if err != nil || !busy {
+			return err
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(5 * time.Second):
+		}
+	}
+
+	return nil
 }
 
 // PoolCost is the tokens one saved question costs, by type, with the ones that failed the check included.

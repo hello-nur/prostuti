@@ -17,7 +17,9 @@ export default function Create({
     boards,
     templates = [],
     category,
+    mostAI = 30,
 }: {
+    mostAI?: number;
     track: Track;
     subjects: Subject[];
     chapters: Chapter[];
@@ -98,10 +100,13 @@ export default function Create({
         );
     const setSource = (source: string) => {
         if (source === 'ai') {
+            const count = Math.min(form.data.count, mostAI);
             if (form.data.ai_chapter_ids.length === 0 && form.data.chapter_ids.length > 0) {
-                form.setData({ ...form.data, source, ai_chapter_ids: [...form.data.chapter_ids] });
+                form.setData({ ...form.data, source, count, ai_chapter_ids: [...form.data.chapter_ids] });
                 return;
             }
+            form.setData({ ...form.data, source, count });
+            return;
         } else if (form.data.ai_chapter_ids.length > 0) {
             const picked = form.data.ai_chapter_ids
                 .map((id) => chapters.find((c) => c.id === id))
@@ -364,7 +369,8 @@ export default function Create({
                         <p className="text-xs text-mute">
                             {ai
                                 ? t(
-                                      'Fresh questions for the chapters you picked on the left, spread across them. A second AI checks every answer.',
+                                      'AI-written questions you have not seen, spread across the chapters you picked. A second AI checks every answer. Up to {0} at a time.',
+                                      mostAI,
                                   )
                                 : t('Published questions from the question bank.')}
                         </p>
@@ -465,7 +471,7 @@ export default function Create({
                             id="count"
                             type="range"
                             min={5}
-                            max={100}
+                            max={ai ? mostAI : 100}
                             step={5}
                             value={form.data.count}
                             onChange={(e) => form.setData('count', Number(e.target.value))}
@@ -473,7 +479,7 @@ export default function Create({
                         />
                         {form.errors.count && <p className="text-sm text-bad">{form.errors.count}</p>}
                     </div>
-                    {!ai && mock && (
+                    {mock && (
                         <div>
                             <label className="label" htmlFor="minutes">
                                 {t('Time: {0} minutes', form.data.minutes)}

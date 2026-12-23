@@ -30,9 +30,49 @@ type CQMark struct {
 	Feedback string `json:"feedback"`
 }
 
+// photosPerCall is the most photos one call reads: Groq's photo model takes three, and two leave room for the rest of
+// the question under its free limit a minute.
+const photosPerCall = 2
+
 // MarkCQ marks a student's answers to a creative question against the model answers and the rubric. Marks are
-// returned as the AI gave them; the caller keeps each within its part's marks.
+// returned as the AI gave them; the caller keeps each within its part's marks. Answers with many photos are marked in turns.
 func (c *Client) MarkCQ(ctx context.Context, stem, language, rubric string, parts []CQPart, images []Image, userID *int64) ([]CQMark, error) {
+	if len(images) <= photosPerCall {
+		return c.markCQ(ctx, stem, language, rubric, parts, images, userID)
+	}
+
+	var out []CQMark
+	var some []CQPart
+	var photos []Image
+	mark := func() error {
+		if len(some) == 0 {
+			return nil
+		}
+		marks, err := c.markCQ(ctx, stem, language, rubric, some, photos, userID)
+		out, some, photos = append(out, marks...), nil, nil
+		return err
+	}
+	for _, p := range parts {
+		if p.Photo > 0 {
+			if len(photos) == photosPerCall {
+				if err := mark(); err != nil {
+					return nil, err
+				}
+			}
+			photos = append(photos, images[p.Photo-1])
+			p.Photo = len(photos)
+		}
+		some = append(some, p)
+	}
+
+	if err := mark(); err != nil {
+		return nil, err
+	}
+
+	return out, nil
+}
+
+func (c *Client) markCQ(ctx context.Context, stem, language, rubric string, parts []CQPart, images []Image, userID *int64) ([]CQMark, error) {
 	in, _ := json.Marshal(parts)
 	lang := "Bangla"
 	if language == "en" {

@@ -12,9 +12,11 @@ import (
 	"go.laravel.com/model"
 
 	"app/actions"
+	"app/ai"
 	"app/database/factories"
 	"app/jobs"
 	"app/models"
+	"app/services"
 	"app/tests"
 )
 
@@ -40,6 +42,7 @@ func TestRealAISpeed(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		jobs.SetWriters = 1
 		started := time.Now()
 		client.Attempt(jobs.PrepareAIPractice{AttemptID: attempt.ID})
 		took := time.Since(started)
@@ -48,12 +51,17 @@ func TestRealAISpeed(t *testing.T) {
 			t.Fatal(err)
 		}
 		t.Logf("SET %s difficulty %d: %d of %d questions in %.1fs, status %s", c.subject, c.difficulty, done.Total, c.count, took.Seconds(), *done.AIStatus)
-		answers, err := model.Query[models.AttemptAnswer]().WhereEq("attempt_id", attempt.ID).With("question").OrderBy("position").Get(ctx)
+		answers, err := model.Query[models.AttemptAnswer]().WhereEq("attempt_id", attempt.ID).With("question.options").OrderBy("position").Get(ctx)
 		if err != nil {
 			t.Fatal(err)
 		}
 		for _, a := range answers {
 			t.Logf("  %d. %s", a.Position+1, a.Question.Stem)
+			for _, o := range a.Question.Options {
+				if o.IsCorrect {
+					t.Logf("     = %s", o.Text)
+				}
+			}
 		}
 	}
 
@@ -72,6 +80,18 @@ func TestRealAISpeed(t *testing.T) {
 	for _, m := range messages {
 		t.Logf("%s:\n%s", strings.ToUpper(m.Role), m.Content)
 	}
+
+	photo, err := os.ReadFile("testdata/question.png")
+	if err != nil {
+		t.Fatal(err)
+	}
+	site, err := services.AI(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	started := time.Now()
+	snap, err := site.ExplainSnap(ctx, "SSC Science", "bn", nil, ai.Image{MIME: "image/png", Data: photo}, &student.ID)
+	t.Logf("PHOTO took %.1fs, error %v\nread: %s\nanswer: %s\n%d similar", time.Since(started).Seconds(), err, snap.Read, snap.Answer, len(snap.Similar))
 
 	requests, err := model.Query[models.AIRequest]().OrderBy("id").Get(ctx)
 	if err != nil {

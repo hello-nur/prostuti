@@ -147,7 +147,18 @@ func TestPoolsFillOnlySubjectsSwitchedOnAndNeverTwiceAtOnce(t *testing.T) {
 
 	poolOn(t, client, func(p *settings.Pool) { p.MCQ, p.CQ, p.Ahead = 10, 0, 0 })
 	for range 4 {
-		if err := jobs.TopUpPools(client.Context()); err != nil {
+		// Only two are ordered while others wait, so students' own work never stands behind a long line.
+		for range 2 {
+			if err := jobs.TopUpPools(client.Context()); err != nil {
+				t.Fatal(err)
+			}
+		}
+		waiting := model.Query[models.AIBatch]().WhereEq("status", models.BatchQueued)
+		if n, err := waiting.Count(client.Context()); err != nil || n > 2 {
+			t.Fatalf("want at most 2 orders waiting, got %d (%v)", n, err)
+		}
+		// These chapters failed, so they are left alone for six hours.
+		if _, err := waiting.Update(client.Context(), db.Values{"status": models.BatchFailed}); err != nil {
 			t.Fatal(err)
 		}
 	}

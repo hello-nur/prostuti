@@ -263,7 +263,8 @@ func answerable(ctx context.Context, attempt *models.Attempt, questionID int64) 
 	if attempt.IsExpired(date.Now(ctx)) {
 		return nil, ErrTimeUp
 	}
-	if attempt.IsPreparing() {
+	// Practice can begin with the first questions while the AI writes the rest; a test waits for its clock.
+	if attempt.IsPreparing() && !attempt.RevealsAtOnce() {
 		return nil, ErrPreparing
 	}
 
@@ -303,6 +304,9 @@ func saveAnswer(ctx context.Context, attempt *models.Attempt, answer *models.Att
 func Submit(ctx context.Context, attempt *models.Attempt) error {
 	if attempt.IsFinished() {
 		return nil
+	}
+	if attempt.IsPreparing() {
+		return ErrPreparing
 	}
 
 	return db.Transaction(ctx, func(ctx context.Context) error {

@@ -82,4 +82,5 @@ var All = []db.Migration{
 	{Name: "2026_12_23_000004_add_sources_to_exam_routines", Run: addSourcesToExamRoutines},
 	{Name: "2026_12_23_000005_create_paper_links", Run: createPaperLinks},
 	{Name: "2026_12_23_000006_create_admission_units", Run: createAdmissionUnits},
+	{Name: "2026_12_23_000010_add_ai_set_times_and_key_use", Run: addAISetTimesAndKeyUse},
 }
