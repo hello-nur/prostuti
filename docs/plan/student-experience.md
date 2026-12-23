@@ -60,7 +60,7 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 ### S.3 One app header everywhere
 
-- [ ] Done
+- [x] Done. Signed-in students on Learn and Circulars get the app's bottom menu in their language, with Study or Exams lit; error pages already used the app layout. Every student page lights its menu place, including the book reader, a practice set, a mock and an exam.
 
 **Build:** a signed-in student who opens `/learn`, `/circulars` or an error page gets the app header and tab bar, so they never seem to leave the app. Signed-out visitors keep the public pages unchanged (they are for search engines). Fix the tab bar's active tab for Daily Dose, My tests and a running test.
 
@@ -149,7 +149,7 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 ### S.10 Phone polish and fonts
 
-- [ ] Done. Started: fonts come from the site itself (`@fontsource` packages), and buttons and fields are at least 44 px tall on touch screens with 16 px text in fields. Loading skeletons and the slow-connection check remain.
+- [x] Done. Fonts come from the site itself (`@fontsource`), buttons and fields are at least 44 px on touch screens with 16 px text in fields, and a page that takes longer than 0.4 s to open shows a grey outline of the page instead of the old one standing still.
 
 **Build:** serve Inter and Hind Siliguri from the site itself instead of fonts.bunny.net; tap targets at least 44 px; check muted text contrast in light and dark themes; loading skeletons on pages that wait for data on slow connections.
 

@@ -147,3 +147,13 @@ func TestHomeShowsTheTopThreeOfAFullLeague(t *testing.T) {
 	client.ActingAs(&students[3]).Get("/dashboard").AssertOK().AssertProp("top.2.rank", float64(3)).
 		AssertProp("top.0.name", students[0].Name).AssertProp("top.0.xp", float64(30))
 }
+
+func TestSignedInStudentsKeepTheirMenuOnTheLearnAndCircularPages(t *testing.T) {
+	client := tests.New(t)
+	student := client.Create(factories.Student)
+
+	client.ActingAs(&student).Get("/learn").AssertOK().AssertSee(`href="/dashboard#subjects" aria-current="page"`)
+	client.ActingAs(&student).Get("/circulars").AssertOK().AssertSee(`href="/tests/new" aria-current="page"`)
+
+	client.NewBrowser().Get("/learn").AssertOK().AssertDontSee(`href="/progress"`)
+}

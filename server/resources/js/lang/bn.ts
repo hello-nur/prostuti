@@ -1571,4 +1571,5 @@ export const bn = {
     'Being marked': 'মূল্যায়ন চলছে',
     'See my marks': 'আমার নম্বর দেখো',
     'Next questions': 'পরের প্রশ্নগুলো',
+    'Loading…': 'লোড হচ্ছে…',
 } as const;

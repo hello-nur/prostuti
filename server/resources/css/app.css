@@ -16,6 +16,7 @@
 @import '@fontsource/anek-bangla/bengali-800.css';
 
 @source '../js';
+@source '../views';
 
 @source not '../../storage';
 
