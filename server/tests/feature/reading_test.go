@@ -188,6 +188,10 @@ func TestTheBooksMenuHasTheTextbooksOfTheStudentsSubjects(t *testing.T) {
 	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().
 		AssertProp("subject.books.0.url", *bio.BookBn).AssertProp("subject.books.0.mb", *bio.BookBnMB).
 		AssertProp("subject.books.1.url", *bio.BookEn)
+	// A subject without page numbers still leads to its whole book.
+	client.ActingAs(&student).Get("/subjects/c6_sci").AssertOK().
+		AssertProp("subject.book_bn", *subject(t, client, "c6_sci").BookBn).AssertProp("chapters.0.has_reading", false)
+	client.ActingAs(&student).Get("/books/c6_sci").AssertOK().AssertProp("subject.books.0.version", "bn")
 	student.StudyVersion = "en"
 	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().AssertProp("subject.books.0.url", *bio.BookEn)
 

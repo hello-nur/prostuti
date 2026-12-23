@@ -133,6 +133,11 @@ export default function Show({
                     <p className="mt-2 text-mute">
                         {t('This chapter cannot be read here yet. You can practise its questions now.')}
                     </p>
+                    {(subject.book_bn || subject.book_en) && (
+                        <Link href={`/books/${subject.slug}`} className="btn-soft mt-4">
+                            {t('Open the full NCTB textbook')}
+                        </Link>
+                    )}
                 </section>
             )}
 
