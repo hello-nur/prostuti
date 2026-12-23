@@ -1441,6 +1441,8 @@ export const bn = {
     'of {0}': '/ {0}',
     Smaller: 'ছোট করো',
     Larger: 'বড় করো',
+    'Too many people are reading this book on Google Drive right now. Try again in a while.':
+        'এই বইটি এখন গুগল ড্রাইভে অনেকে একসাথে পড়ছে। কিছুক্ষণ পর আবার চেষ্টা করো।',
     'This page could not be loaded. Check your internet and try again.': 'পাতাটি আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করো।',
     'From the National Curriculum and Textbook Board (NCTB). Only the pages you open are loaded.':
         'জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড (এনসিটিবি) থেকে। শুধু যে পাতা খোলো সেটিই লোড হয়।',
