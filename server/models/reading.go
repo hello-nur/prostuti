@@ -18,6 +18,27 @@ type ChapterReading struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
+// ChapterNote is what the AI noted down, in its own words, from the chapter's pages of the textbook. Questions are written
+// from it. It is never shown to students or staff.
+type ChapterNote struct {
+	ID        int64         `json:"-"`
+	ChapterID int64         `json:"-"`
+	BookURL   string        `json:"-"`
+	FromPage  int           `json:"-"`
+	ToPage    int           `json:"-"`
+	ReadTo    int           `json:"-"`
+	Body      string        `json:"-"`
+	Status    AIBatchStatus `json:"-" db:",default"`
+	Error     *string       `json:"-"`
+	CreatedAt time.Time     `json:"-"`
+	UpdatedAt time.Time     `json:"-"`
+}
+
+// Of reports whether the notes come from these pages, and not from pages set before.
+func (n ChapterNote) Of(p BookPages) bool {
+	return n.BookURL == p.URL && n.FromPage == p.From && n.ToPage == p.To
+}
+
 // Book is a subject's official textbook in one version.
 type Book struct {
 	Version string `json:"version"`
@@ -87,6 +108,17 @@ func (c Chapter) BookPages(s Subject, version string) *BookPages {
 	}
 
 	return nil
+}
+
+// QuestionPages are the textbook pages that questions for the chapter are written from, or nil: the Bangla book's, or the
+// only book's in a subject that has one version.
+func (c Chapter) QuestionPages(s Subject) *BookPages {
+	p := c.BookPages(s, BanglaVersion)
+	if p == nil || p.Version != BanglaVersion && !s.OneVersion {
+		return nil
+	}
+
+	return p
 }
 
 // ForApp is the chapter's number in the Android app, whose own chapter list keeps the numbers it was released with.

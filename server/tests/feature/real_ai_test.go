@@ -2,6 +2,7 @@ package feature_test
 
 import (
 	"os"
+	"strings"
 	"testing"
 
 	"go.laravel.com/laraveltest"
@@ -81,57 +82,101 @@ func TestRealAIFillsBiologyPools(t *testing.T) {
 		t.Skip("set REAL_GROQ_KEY or REAL_GEMINI_KEY to run against the real AI")
 	}
 	client := tests.New(t, laraveltest.Env(map[string]string{"GROQ_API_KEY": groq, "GEMINI_API_KEY": gemini}))
-	ctx := client.Context()
 	for _, o := range []struct {
 		chapter int
 		kind    models.QuestionType
 		count   int
 	}{{2, models.MCQ, 8}, {4, models.MCQ, 8}, {2, models.CQ, 2}} {
-		batch := models.AIBatch{ChapterID: versionedChapter(t, client, "ssc_bio", o.chapter).ID, Type: o.kind, Count: o.count, Difficulty: 3, Language: "bn", Status: models.BatchQueued}
-		if err := model.Create(ctx, &batch); err != nil {
-			t.Fatal(err)
-		}
-		client.Attempt(jobs.FillPool{BatchID: batch.ID}).AssertSucceeded()
-		batch, err := model.Query[models.AIBatch]().With("requests").Find(ctx, batch.ID)
-		if err != nil {
-			t.Fatal(err)
-		}
-		tokens := 0
-		for _, r := range batch.Requests {
-			tokens += r.Tokens
-			problem := ""
-			if r.Error != nil {
-				problem = *r.Error
+		writeAndPrint(t, client, versionedChapter(t, client, "ssc_bio", o.chapter), o.kind, o.count)
+	}
+}
+
+// writeAndPrint fills one batch and prints each question with its key, and what the batch cost.
+func writeAndPrint(t *testing.T, client *laraveltest.Client, chapter models.Chapter, kind models.QuestionType, count int) {
+	t.Helper()
+	ctx := client.Context()
+	batch := models.AIBatch{ChapterID: chapter.ID, Type: kind, Count: count, Difficulty: 3, Language: "bn", Status: models.BatchQueued}
+	if err := model.Create(ctx, &batch); err != nil {
+		t.Fatal(err)
+	}
+	client.Attempt(jobs.FillPool{BatchID: batch.ID}).AssertSucceeded()
+	batch, err := model.Query[models.AIBatch]().With("requests").Find(ctx, batch.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tokens := logRequests(t, batch.Requests)
+	t.Logf("POOL chapter %d %s: %d of %d saved, %d tokens", chapter.Number, kind, batch.Saved, batch.Count, tokens)
+	if batch.Saved == 0 {
+		t.Errorf("chapter %d %s: nothing was saved", chapter.Number, kind)
+	}
+	questions, err := model.Query[models.Question]().WhereEq("ai_batch_id", batch.ID).WithQuery("options", byPosition).
+		With("parts").OrderBy("id").Get(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range questions {
+		t.Logf("Q%d (difficulty %d): %s", q.ID, q.Difficulty, q.Stem)
+		for _, opt := range q.Options {
+			mark := " "
+			if opt.IsCorrect {
+				mark = "✓"
 			}
-			t.Logf("AI call: %s %s %s %dms %d tokens %s", r.Purpose, r.Provider, r.Model, r.Millis, r.Tokens, problem)
+			t.Logf("   %s %s", mark, opt.Text)
 		}
-		t.Logf("POOL chapter %d %s: %d of %d saved, %d tokens", o.chapter, o.kind, batch.Saved, batch.Count, tokens)
-		if batch.Saved == 0 {
-			t.Errorf("chapter %d %s: nothing was saved", o.chapter, o.kind)
+		for _, p := range q.Parts {
+			t.Logf("   %d. %s\n      → %s", p.Part, p.Prompt, *p.ModelAnswer)
 		}
-		questions, err := model.Query[models.Question]().WhereEq("ai_batch_id", batch.ID).WithQuery("options", byPosition).
-			With("parts", "translation").OrderBy("id").Get(ctx)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, q := range questions {
-			for _, v := range models.StudyVersions {
-				shown := q.In(v)
-				t.Logf("Q%d %s (difficulty %d): %s", q.ID, v, q.Difficulty, shown.Stem)
-				for _, opt := range shown.Options {
-					mark := " "
-					if opt.IsCorrect {
-						mark = "✓"
-					}
-					t.Logf("   %s %s", mark, opt.Text)
-				}
-				for _, p := range shown.Parts {
-					t.Logf("   %d. %s\n      → %s", p.Part, p.Prompt, *p.ModelAnswer)
-				}
-				if shown.Explanation != nil {
-					t.Logf("   = %s", *shown.Explanation)
-				}
-			}
+		if q.Explanation != nil {
+			t.Logf("   = %s", *q.Explanation)
 		}
 	}
+}
+
+// logRequests prints each AI call and returns the tokens they used together.
+func logRequests(t *testing.T, requests []models.AIRequest) int {
+	t.Helper()
+	tokens := 0
+	for _, r := range requests {
+		tokens += r.Tokens
+		problem := ""
+		if r.Error != nil {
+			problem = *r.Error
+		}
+		t.Logf("AI call: %s %s %s %dms %d tokens %s", r.Purpose, r.Provider, r.Model, r.Millis, r.Tokens, problem)
+	}
+
+	return tokens
+}
+
+// TestRealAIReadsAChapterOfTheBook has the real AI read SSC Chemistry chapter 4 in the textbook on Google Drive and write
+// questions from its notes, and prints the questions and the cost of both. The notes stay out of the log.
+func TestRealAIReadsAChapterOfTheBook(t *testing.T) {
+	groq, gemini := os.Getenv("REAL_GROQ_KEY"), os.Getenv("REAL_GEMINI_KEY")
+	if gemini == "" {
+		t.Skip("set REAL_GEMINI_KEY to read a book with the real AI")
+	}
+	client := tests.New(t, laraveltest.Env(map[string]string{
+		"GROQ_API_KEY": groq, "GEMINI_API_KEY": gemini, "GEMINI_READING_MODELS": os.Getenv("GEMINI_READING_MODELS"), "BOOKS_DIR": t.TempDir(),
+	}))
+	ctx := client.Context()
+	chapter, err := model.Query[models.Chapter]().With("subject").Find(ctx, versionedChapter(t, client, "ssc_che", 4).ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := jobs.QueueReading(ctx, chapter); err != nil {
+		t.Fatal(err)
+	}
+	requests, err := model.Query[models.AIRequest]().OrderBy("id").Get(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("READING took %d tokens", logRequests(t, requests))
+	note := noteOf(t, client, chapter)
+	if note.Status != models.BatchDone {
+		t.Fatalf("pages %d to %d were not read: read up to %d: %s", note.FromPage, note.ToPage, note.ReadTo, *note.Error)
+	}
+	t.Logf("BOOK pages %d to %d: %d letters of notes in %d topics", note.FromPage, note.ToPage, len([]rune(note.Body)), strings.Count(note.Body, "## "))
+
+	writeAndPrint(t, client, chapter, models.MCQ, 16)
+	writeAndPrint(t, client, chapter, models.CQ, 2)
 }

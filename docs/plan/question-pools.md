@@ -19,7 +19,7 @@ The student chooses on the subject page.
 
 Admin → Question pools (`ai.settings`) switches subjects on. Every ten minutes the scheduler orders questions for the chapters that are short of their goal (`server/actions/pools.go`), and the queue writes them (`server/jobs/fill_pool.go`):
 
-1. The AI writes multiple-choice or creative questions in Bangla from the chapter's saved text, published or draft. English is off (`poolsInBothVersions` in the same file) until it is written from NCTB's English books, not translated from the Bangla. A chapter without one is not filled. Each multiple-choice question comes with the sentence that proves its answer.
+1. The AI writes multiple-choice or creative questions in Bangla from the chapter's saved text, published or draft, or else from the AI's notes on its textbook pages (below). English is off (`poolsInBothVersions` in the same file) until it is written from NCTB's English books, not translated from the Bangla. A chapter with neither is not filled. Each multiple-choice question comes with the sentence that proves its answer.
 2. Code drops incomplete ones, ones whose proof is not in the text, ones that point at a text or figure, English words in Bangla letters, and near-duplicates.
 3. A second AI call answers each without seeing the key. Only questions where both agree are saved.
 4. They wait in the review queue, or go straight to students when "Show to students after the AI check" is on.
@@ -30,10 +30,26 @@ Pools use only Groq when it has a key, because Gemini Flash costs about ten time
 
 The server needs both `queue:work` and `schedule:work` running.
 
+## Reading the textbook
+
+The same mechanism works for every subject whose book is on Google Drive and whose chapters have their first and last page set (Admin → Reading → pages). When a subject is switched on and a chapter has no saved text, `server/jobs/read_book.go` does this once for the chapter:
+
+1. The server downloads the book from Google Drive and cuts out the chapter's pages (`server/books/books.go`). The file is deleted after two days.
+2. Gemini reads six pages at a time and notes down the facts in its own words. Exercises are left out.
+3. The notes are kept in `chapter_notes`. Neither students nor staff see them, and the book's own text is never saved, because NCTB owns it.
+
+One chapter is read at a time. A reading that was cut off goes on from the last page read, and one that failed is tried again after six hours: Google Drive refuses a book for a day when it was opened too often. "Read now" and "Read again" in Admin → Question pools read a chapter by hand. New page numbers for a chapter remove its notes, so it is read again.
+
+Reading needs a Gemini key. `GEMINI_READING_MODELS` in `.env` picks the model, apart from the one students use, and `BOOKS_DIR` where the book is kept meanwhile. Its tokens count in the pools' monthly limit.
+
+Trial with the real AI: run **Server tests** by hand in GitHub Actions with `ai_test` set to `TestRealAIReadsAChapterOfTheBook`.
+
 ## Questions written by Claude
 
 SSC Biology chapters 1 to 14 start with questions Claude wrote, 1 to 7 from the chapter texts and 8 to 14 checked against the NCTB book, about 36 multiple-choice and 5 creative ones each. Chapters 8 to 14 are in Bangla only, so students of the English version do not see them yet. They are text files in `server/database/seeders/data/questions/<subject>/<chapter>.txt`; the format is described in `server/database/seeders/writtenquestions.go`. Merging the pull request is the review: `db:seed`, which every deploy runs, publishes the ones the database never had, so an edit made in the admin panel stays. To change one after it is live, edit it in the admin panel: rewording a question in the file adds a second one.
 
 ## Next
 
-- [ ] Write from the pages of the official book for chapters without a saved text, once each chapter's first and last page are set.
+- [x] Write from the pages of the official book for chapters without a saved text, once each chapter's first and last page are set.
+- [ ] Set the first and last page of every chapter in the subjects that do not have them yet.
+- [ ] English questions for Class 1 to 12, read from NCTB's English books.

@@ -33,6 +33,8 @@ type Client struct {
 	GroqVision   []string
 	GeminiKey    string
 	GeminiModels []string
+	// GeminiReaders are the Gemini models that read textbook pages.
+	GeminiReaders []string
 	// MonthlyTokens caps the tokens all AI calls may use in a calendar month; 0 means no cap...
 	MonthlyTokens int
 	// OwnKey means the keys are a student's own: their calls skip the site's monthly budget and are logged
@@ -62,7 +64,7 @@ type Request struct {
 	Images []Image
 }
 
-// Image is one photo for a model that reads images.
+// Image is one photo for a model that reads images, or for Gemini also some pages of a PDF.
 type Image struct {
 	MIME string
 	Data []byte
@@ -165,7 +167,7 @@ func (e *RateLimited) Error() string {
 	return fmt.Sprintf("rate limited, retry in %s: %s", e.Wait.Round(time.Second), e.Message)
 }
 
-var retryIn = regexp.MustCompile(`try again in ([0-9.]+)(ms|s)`)
+var retryIn = regexp.MustCompile(`(?:try again|retry) in ([0-9.]+)(ms|s)`)
 
 func rateLimit(res *httpclient.Response) error {
 	wait := time.Duration(0)
@@ -324,10 +326,17 @@ func (c *Client) gemini(ctx context.Context, model string, req Request) (string,
 		"generationConfig":  config,
 	}
 
-	res, err := httpclient.Header("x-goog-api-key", c.GeminiKey).Timeout(min(req.Timeout, 45*time.Second)).JSON(body).
+	timeout := min(req.Timeout, 45*time.Second)
+	if req.Careful {
+		timeout = req.Timeout
+	}
+	res, err := httpclient.Header("x-goog-api-key", c.GeminiKey).Timeout(timeout).JSON(body).
 		Post(ctx, "https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent")
 	if err != nil {
 		return "", 0, err
+	}
+	if res.Status == 429 && req.Careful {
+		return "", 0, rateLimit(res)
 	}
 	if res.Failed() {
 		return "", 0, failure(res)

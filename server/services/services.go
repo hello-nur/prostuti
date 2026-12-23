@@ -3,6 +3,8 @@ package services
 import (
 	"cmp"
 	"context"
+	"os"
+	"path/filepath"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
@@ -19,6 +21,8 @@ type Services struct {
 	GoogleReady bool
 	GoogleID    string
 	BackupDir   string
+	// BooksDir holds textbooks for a day or two while the AI reads their chapters.
+	BooksDir string
 }
 
 func New(env *config.Env, app *laravel.App) Services {
@@ -29,12 +33,15 @@ func New(env *config.Env, app *laravel.App) Services {
 			GroqVision:   list(env, "GROQ_VISION_MODELS", "meta-llama/llama-4-scout-17b-16e-instruct"),
 			GeminiKey:    env.String("GEMINI_API_KEY", ""),
 			GeminiModels: list(env, "GEMINI_MODELS", "gemini-flash-latest"),
+			// The model that reads textbook pages handles many of them, so it is chosen apart from the one students use.
+			GeminiReaders: list(env, "GEMINI_READING_MODELS", "gemini-flash-latest"),
 		},
 		AdminEmails: env.List("ADMIN_EMAILS"),
 		DevLogin:    env.Bool("DEV_LOGIN", false) && env.String("APP_ENV", "production") == "local",
 		GoogleReady: env.String("GOOGLE_CLIENT_ID", "") != "" && env.String("GOOGLE_CLIENT_SECRET", "") != "",
 		GoogleID:    env.String("GOOGLE_CLIENT_ID", ""),
 		BackupDir:   env.String("BACKUP_DIR", ""),
+		BooksDir:    env.String("BOOKS_DIR", filepath.Join(os.TempDir(), "prostuti-books")),
 	}
 }
 
@@ -56,6 +63,7 @@ func AI(ctx context.Context) (*ai.Client, error) {
 		GroqVision:    env.GroqVision,
 		GeminiKey:     cmp.Or(s.GeminiKey, env.GeminiKey),
 		GeminiModels:  or(s.GeminiModels, env.GeminiModels),
+		GeminiReaders: env.GeminiReaders,
 		MonthlyTokens: s.AIMonthlyTokens,
 	}, nil
 }
