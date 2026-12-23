@@ -1405,8 +1405,8 @@ export const bn = {
     'Questions in': 'প্রশ্নের ভার্সন',
     'This chapter is only in English for now. The Bangla version is being written.':
         'এই অধ্যায়টি আপাতত শুধু ইংরেজিতে আছে। বাংলা ভার্সন লেখা হচ্ছে।',
-    'This chapter is only in Bangla for now. The English version is being written.':
-        'এই অধ্যায়টি আপাতত শুধু বাংলায় আছে। ইংরেজি ভার্সন লেখা হচ্ছে।',
+    'This chapter is only in Bangla for now. The English version will come later.':
+        'এই অধ্যায়টি আপাতত শুধু বাংলায় আছে। ইংরেজি ভার্সন পরে আসবে।',
     'After reading': 'পড়া শেষে',
     'Practise this chapter': 'এই অধ্যায় অনুশীলন করো',
     'Take a chapter test': 'অধ্যায়ের পরীক্ষা দাও',

@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { lazy, Suspense, useState } from 'react';
 import EmptyState from '@/components/EmptyState';
+import { useHasVersions } from '@/components/VersionSwitch';
 import AppLayout from '@/layouts/AppLayout';
 import { previewOf, readHere, type Shelf } from '@/lib/books';
 import { say, t } from '@/lib/lang';
@@ -10,6 +11,7 @@ const PdfBook = lazy(() => import('@/components/PdfBook'));
 
 export default function Show({ subject }: { subject: Shelf }) {
     const [at, setAt] = useState(0);
+    const hasVersions = useHasVersions();
     const name = say(subject.name_en, subject.name_bn);
     const book = subject.books[at];
     const preview = book ? previewOf(book) : '';
@@ -21,7 +23,7 @@ export default function Show({ subject }: { subject: Shelf }) {
             </Link>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
                 <h1 className="text-2xl font-bold">{name}</h1>
-                {subject.books.length > 1 && (
+                {subject.books.length > 1 && hasVersions && (
                     <div className="flex gap-1 rounded-xl bg-line/60 p-1">
                         {subject.books.map((b, i) => (
                             <button

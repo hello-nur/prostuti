@@ -98,6 +98,8 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 **Build:** each student studies in the Bangla or the English version of the curriculum, Bangla by default, chosen on the first screen, the profile or the subject page. It is separate from the menu language. A question keeps one answer key and has its text in both versions; chapters have a name for each. Practice, tests, Daily Dose, the bank, saved questions and mistakes come in the student's version, and new questions without that version wait until staff add it. Subjects such as Bangla, English and the job exams are the same in both.
 
+**Who has it:** only Class 1 to 12 (primary, junior, SSC and HSC) can choose the English version. Every other group, such as job exams, BCS and admission, studies in Bangla and sees no switch. NCTB's English textbooks have the same chapters in the same order as its Bangla ones, but their own wording and page numbers. So English text is taken from or checked against NCTB's English book, never only translated from ours. Bangla comes first.
+
 **Admin:** the question editor has an "other version" part with an AI draft button, the question list finds questions that lack a version, and the syllabus page sets chapter names and the "same in both versions" tick.
 
 **Tests:** the default, switching, the filter, results, marking and the editor.

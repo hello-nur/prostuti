@@ -161,8 +161,6 @@ export default function Class({
                 </header>
                 {!first && <ProfileTabs />}
 
-                <VersionCard className="mb-6" />
-
                 {studyChange && (
                     <section
                         className={`card mb-6 border-l-4 p-4 ${
@@ -340,6 +338,8 @@ export default function Class({
                                 )}
                             </div>
                         </section>
+
+                        {(chosenLevel || !first) && <VersionCard level={chosenLevel?.slug} />}
 
                         {asStudent && !pending && (
                             <ChangeNotice

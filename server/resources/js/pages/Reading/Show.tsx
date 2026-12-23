@@ -122,7 +122,7 @@ export default function Show({
                         <p className="mt-4 rounded-lg bg-warn-soft px-4 py-2 text-sm text-warn">
                             {version === 'bn'
                                 ? t('This chapter is only in English for now. The Bangla version is being written.')
-                                : t('This chapter is only in Bangla for now. The English version is being written.')}
+                                : t('This chapter is only in Bangla for now. The English version will come later.')}
                         </p>
                     )}
                     <Reader key={`${chapter.id}-${text.version}`} chapter={chapter} text={text} />

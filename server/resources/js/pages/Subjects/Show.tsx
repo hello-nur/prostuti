@@ -6,7 +6,7 @@ import ConceptCard from '@/components/ConceptCard';
 import EmptyState from '@/components/EmptyState';
 import Icon from '@/components/Icon';
 import SubjectArt from '@/components/SubjectArt';
-import VersionSwitch, { useVersion } from '@/components/VersionSwitch';
+import VersionSwitch, { useHasVersions, useVersion } from '@/components/VersionSwitch';
 import type { Chapter, ChapterMastery, SharedProps, Subject, SubjectCard } from '@/types';
 
 // The subjects kept for offline practice; /offline.html reads the same list.
@@ -62,6 +62,7 @@ export default function Show({
     const [busy, setBusy] = useState(false);
     const [ai, setAI] = useState(false);
     const version = useVersion();
+    const hasVersions = useHasVersions();
     const { studyAI } = usePage<SharedProps>().props;
     const [offline, setOffline] = useState<'idle' | 'saving' | 'saved' | 'failed'>(() =>
         savedOffline().some((x) => x.slug === subject.slug) ? 'saved' : 'idle',
@@ -128,7 +129,7 @@ export default function Show({
                         )}
                     </div>
                 </div>
-                {!subject.one_version && (
+                {!subject.one_version && hasVersions && (
                     <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
                         <span className="text-sm text-mute">{t('Questions in')}</span>
                         <VersionSwitch />

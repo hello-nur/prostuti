@@ -8,10 +8,24 @@ type Version = 'bn' | 'en';
 /** The version of the curriculum the signed-in student studies in. */
 export const useVersion = (): Version => usePage<SharedProps>().props.auth.user?.study_version ?? 'bn';
 
-/** Changes the version, Bangla or English, that questions and chapters are shown in. Menus keep their own language. */
+// The levels NCTB has an English version for, Class 1 to 12, as in models/version.go.
+const englishLevels = ['primary', 'junior', 'ssc', 'hsc'];
+
+/** Whether the student can choose a version: in Class 1 to 12, or before they pick a group. */
+export function useHasVersions(): boolean {
+    const level = usePage<SharedProps>().props.auth.user?.level;
+    return !level || englishLevels.includes(level);
+}
+
+/**
+ * Changes the version, Bangla or English, that questions and chapters are shown in. Menus keep their own language.
+ * It draws nothing for groups that have one version, such as job exams and admission.
+ */
 export default function VersionSwitch({ className = '' }: { className?: string }) {
     const version = useVersion();
+    const offered = useHasVersions();
     const [busy, setBusy] = useState(false);
+    if (!offered) return null;
     const choices: [Version, string][] = [
         ['bn', t('Bangla version')],
         ['en', t('English version')],
@@ -53,8 +67,14 @@ export default function VersionSwitch({ className = '' }: { className?: string }
     );
 }
 
-/** The version switch with a line that says what it changes, for the profile and the first steps. */
-export function VersionCard({ className = '' }: { className?: string }) {
+/**
+ * The version switch with a line that says what it changes, for the profile and the first steps. Give the level being
+ * picked where it is not saved yet.
+ */
+export function VersionCard({ level, className = '' }: { level?: string; className?: string }) {
+    const offered = useHasVersions();
+    if (!offered || (level && !englishLevels.includes(level))) return null;
+
     return (
         <section className={`card flex flex-wrap items-center justify-between gap-3 p-5 sm:px-6 ${className}`}>
             <div className="min-w-0">
