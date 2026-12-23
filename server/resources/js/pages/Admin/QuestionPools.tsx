@@ -100,7 +100,7 @@ export default function QuestionPools({
         <AdminLayout title="Question pools">
             <h1 className="text-2xl font-bold">Question pools · প্রশ্নভান্ডার</h1>
             <p className="mt-1 max-w-3xl text-sm text-mute">
-                For the subjects you switch on, the AI writes new questions for each chapter in Bangla and English, a
+                For the subjects you switch on, the AI writes new questions for each chapter in Bangla, a
                 second AI checks them, and they are saved. Students' sets come from these saved questions, so practice
                 itself costs nothing. A chapter grows when its keenest student is running out.
             </p>

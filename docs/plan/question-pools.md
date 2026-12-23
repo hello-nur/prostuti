@@ -19,7 +19,7 @@ The student chooses on the subject page.
 
 Admin → Question pools (`ai.settings`) switches subjects on. Every ten minutes the scheduler orders questions for the chapters that are short of their goal (`server/actions/pools.go`), and the queue writes them (`server/jobs/fill_pool.go`):
 
-1. The AI writes multiple-choice or creative questions in Bangla and English from the chapter's saved text, published or draft. A chapter without one is not filled. Each multiple-choice question comes with the sentence that proves its answer.
+1. The AI writes multiple-choice or creative questions in Bangla from the chapter's saved text, published or draft. English is off (`poolsInBothVersions` in the same file) until it is written from NCTB's English books, not translated from the Bangla. A chapter without one is not filled. Each multiple-choice question comes with the sentence that proves its answer.
 2. Code drops incomplete ones, ones whose proof is not in the text, ones that point at a text or figure, English words in Bangla letters, and near-duplicates.
 3. A second AI call answers each without seeing the key. Only questions where both agree are saved.
 4. They wait in the review queue, or go straight to students when "Show to students after the AI check" is on.
@@ -32,7 +32,7 @@ The server needs both `queue:work` and `schedule:work` running.
 
 ## Questions written by Claude
 
-SSC Biology chapters 1 to 7 start with questions Claude wrote from the chapter texts, about 37 multiple-choice and 5 creative ones each. They are text files in `server/database/seeders/data/questions/<subject>/<chapter>.txt`; the format is described in `server/database/seeders/writtenquestions.go`. Merging the pull request is the review: `db:seed`, which every deploy runs, publishes the ones the database never had, so an edit made in the admin panel stays. To change one after it is live, edit it in the admin panel: rewording a question in the file adds a second one.
+SSC Biology chapters 1 to 14 start with questions Claude wrote, 1 to 7 from the chapter texts and 8 to 14 checked against the NCTB book, about 36 multiple-choice and 5 creative ones each. Chapters 8 to 14 are in Bangla only, so students of the English version do not see them yet. They are text files in `server/database/seeders/data/questions/<subject>/<chapter>.txt`; the format is described in `server/database/seeders/writtenquestions.go`. Merging the pull request is the review: `db:seed`, which every deploy runs, publishes the ones the database never had, so an edit made in the admin panel stays. To change one after it is live, edit it in the admin panel: rewording a question in the file adds a second one.
 
 ## Next
 

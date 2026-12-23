@@ -19,7 +19,7 @@ import (
 )
 
 // writtenFiles hold the questions written for a chapter, as subject/chapter.txt. A blank line ends a question. Each starts
-// with "# mcq" or "# cq" and its difficulty, then the Bangla version, a line with "---", and the English version:
+// with "# mcq" or "# cq" and its difficulty, then the Bangla version. A line with "---" and the English version may follow:
 //
 //	# mcq 3
 //	the question, on one or more lines
@@ -35,7 +35,7 @@ import (
 //go:embed data/questions
 var writtenFiles embed.FS
 
-// WrittenQuestion is one question of these files in both versions.
+// WrittenQuestion is one question of these files.
 type WrittenQuestion struct {
 	Subject string
 	Chapter int
@@ -88,17 +88,18 @@ func readWritten(block string) (actions.QuestionInput, error) {
 	if err != nil {
 		return actions.QuestionInput{}, err
 	}
-	first, second, ok := strings.Cut(rest, "\n---\n")
-	if !ok {
-		return actions.QuestionInput{}, fmt.Errorf("no English version")
-	}
+	first, second, both := strings.Cut(rest, "\n---\n")
 	bn, en := readSide(first), readSide(second)
-	for _, s := range []writtenSide{bn, en} {
+	sides := []writtenSide{bn}
+	if both {
+		sides = append(sides, en)
+	}
+	for _, s := range sides {
 		if s.stem == "" || kind == models.MCQ && (len(s.options) != 4 || s.right < 0 || s.explanation == "") || kind == models.CQ && len(s.parts) != 4 {
 			return actions.QuestionInput{}, fmt.Errorf("incomplete: %q", s.stem)
 		}
 	}
-	if kind == models.MCQ && bn.right != en.right {
+	if both && kind == models.MCQ && bn.right != en.right {
 		return actions.QuestionInput{}, fmt.Errorf("the versions mark different answers: %q", bn.stem)
 	}
 	in := actions.QuestionInput{Type: kind, Stem: bn.stem, Explanation: bn.explanation, Difficulty: difficulty}
@@ -113,13 +114,18 @@ func readWritten(block string) (actions.QuestionInput, error) {
 			order = rand.New(rand.NewPCG(stemHash(bn.stem), 0)).Perm(4)
 		}
 		for to, from := range order {
-			in.Options, tr.Options = append(in.Options, bn.options[from]), append(tr.Options, en.options[from])
+			in.Options = append(in.Options, bn.options[from])
+			if both {
+				tr.Options = append(tr.Options, en.options[from])
+			}
 			if from == bn.right {
 				in.Correct = to
 			}
 		}
 	}
-	in.Translation = &tr
+	if both {
+		in.Translation = &tr
+	}
 
 	return in, in.CheckTranslation()
 }

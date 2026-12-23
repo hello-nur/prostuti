@@ -19,7 +19,7 @@ import (
 	"app/settings"
 )
 
-// FillPool writes the questions of one pool batch: each is written in both versions, then a second AI checks it.
+// FillPool writes the questions of one pool batch: each is written, then a second AI checks it.
 type FillPool struct {
 	BatchID int64
 }
@@ -93,6 +93,10 @@ func (j FillPool) Failed(ctx context.Context, err error) error {
 	return GenerateDrafts{BatchID: &j.BatchID}.Failed(ctx, err)
 }
 
+// poolsInBothVersions also writes each question in English for subjects that have an English version. It is off until the
+// English side is written from NCTB's English books: a translation of the Bangla is not good enough for students.
+const poolsInBothVersions = false
+
 // perRound is how many questions one call writes: small enough for a free AI plan's limit on tokens a minute.
 var perRound = map[models.QuestionType]int{models.MCQ: 4, models.CQ: 1}
 
@@ -126,9 +130,13 @@ func fill(ctx context.Context, batch *models.AIBatch) (int, error) {
 		return 0, err
 	}
 
+	only := actions.Language(chapter.Name)
+	if !chapter.Subject.OneVersion {
+		only = models.BanglaVersion
+	}
 	brief := ai.PoolBrief{
 		Subject: chapter.Subject.NameEn, Level: level, Chapter: chapter.BothNames(models.EnglishVersion),
-		Both: !chapter.Subject.OneVersion, Only: actions.Language(chapter.Name), BatchID: &batch.ID,
+		Both: poolsInBothVersions && !chapter.Subject.OneVersion, Only: only, BatchID: &batch.ID,
 	}
 	status := models.InReview
 	if cfg.Pool.Publish {
