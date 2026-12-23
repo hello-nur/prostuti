@@ -1,16 +1,19 @@
-// Package bookparts passes on small parts of a large textbook file, so a student reads it page by page. Google Drive
-// does not preview PDFs over 100 MB. Nothing is stored: the book stays with its publisher.
+// Package bookparts passes on small parts of a large textbook file, so a student reads it page by page without loading
+// all of it. The parts come from our own copy when we keep one, else from the publisher's file on Google Drive.
 package bookparts
 
 import (
 	"errors"
 	"fmt"
+	"io"
+	"io/fs"
 	"net/http"
 	"strings"
 	"time"
 
 	"go.laravel.com/httpclient"
 	"go.laravel.com/model"
+	"go.laravel.com/storage"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -48,12 +51,16 @@ func Show(r *web.Request) *web.Response {
 	if part.To < part.From || part.To-part.From >= MaxPart {
 		return web.Abort(http.StatusRequestedRangeNotSatisfiable)
 	}
-	file := ""
-	for _, b := range subject.Books(part.Version) {
-		if b.Version == part.Version {
-			file = b.DriveID()
-		}
+	books := subject.Books(part.Version)
+	if len(books) == 0 || books[0].Version != part.Version {
+		return web.Abort(http.StatusNotFound)
 	}
+	if res, err := fromCopy(r, subject.BookCopy(part.Version), part); err != nil {
+		return web.Fail(err)
+	} else if res != nil {
+		return res
+	}
+	file := books[0].DriveID()
 	if file == "" {
 		return web.Abort(http.StatusNotFound)
 	}
@@ -74,8 +81,37 @@ func Show(r *web.Request) *web.Response {
 		return web.Abort(http.StatusBadGateway)
 	}
 
-	return web.Text(string(res.Body)).
+	return bytes(res.Body, res.Header.Get("Content-Range"))
+}
+
+// fromCopy answers with the part of our own copy, or nil when we keep none.
+func fromCopy(r *web.Request, path string, part Part) (*web.Response, error) {
+	file, err := storage.ReadStream(r, path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+	last := min(part.To, file.Size-1)
+	if part.From > last {
+		return web.Abort(http.StatusRequestedRangeNotSatisfiable), nil
+	}
+	if _, err := file.Seek(part.From, io.SeekStart); err != nil {
+		return nil, err
+	}
+	body := make([]byte, last-part.From+1)
+	if _, err := io.ReadFull(file, body); err != nil {
+		return nil, err
+	}
+
+	return bytes(body, fmt.Sprintf("bytes %d-%d/%d", part.From, last, file.Size)), nil
+}
+
+func bytes(body []byte, span string) *web.Response {
+	return web.Text(string(body)).
 		WithHeader("Content-Type", "application/octet-stream").
-		WithHeader("X-Book-Range", res.Header.Get("Content-Range")).
+		WithHeader("X-Book-Range", span).
 		WithHeader("Cache-Control", "private, max-age=604800")
 }

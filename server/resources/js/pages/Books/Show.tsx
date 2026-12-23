@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { lazy, Suspense, useState } from 'react';
 import EmptyState from '@/components/EmptyState';
+import SubjectBar from '@/components/SubjectBar';
 import { useHasVersions } from '@/components/VersionSwitch';
 import AppLayout from '@/layouts/AppLayout';
 import { previewOf, readHere, type Shelf } from '@/lib/books';
@@ -9,7 +10,7 @@ import { say, t } from '@/lib/lang';
 // The PDF reader is large, so only the books that need it load it.
 const PdfBook = lazy(() => import('@/components/PdfBook'));
 
-export default function Show({ subject }: { subject: Shelf }) {
+export default function Show({ subject, subjects }: { subject: Shelf; subjects: Shelf[] }) {
     const [at, setAt] = useState(0);
     const hasVersions = useHasVersions();
     const name = say(subject.name_en, subject.name_bn);
@@ -18,6 +19,7 @@ export default function Show({ subject }: { subject: Shelf }) {
 
     return (
         <AppLayout title={name}>
+            <SubjectBar subjects={subjects} current={subject.slug} base="/books" />
             <Link href="/books" className="text-sm font-semibold text-pri hover:underline">
                 ← {t('All books')}
             </Link>

@@ -3,6 +3,7 @@ package routes
 import (
 	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
+	"go.laravel.com/web"
 
 	"app/gate"
 	"app/handlers/adminadaptive"
@@ -60,6 +61,7 @@ import (
 	"app/handlers/adminsubjects"
 	"app/handlers/adminsuccess"
 	"app/handlers/adminteachers"
+	"app/handlers/admintextbooks"
 	"app/handlers/admintickets"
 	"app/handlers/admintopics"
 	"app/handlers/admintracks"
@@ -196,6 +198,11 @@ func Admin(route *routing.Router) {
 	syllabus.Get("/chapters/{chapter}/sheet", adminchaptersheets.Edit).Name("chapters.sheet.edit")
 	syllabus.Put("/chapters/{chapter}/sheet", adminchaptersheets.Update).Name("chapters.sheet.update")
 	syllabus.Get("/reading", adminreading.Index).Name("reading.index")
+	syllabus.Get("/textbooks", admintextbooks.Index).Name("textbooks.index")
+	// A textbook is far larger than the usual upload limit.
+	syllabus.Post("/textbooks/{subject}/{version}", admintextbooks.Store).Name("textbooks.store").
+		Limits(web.Limits{Uploads: (admintextbooks.MaxMB + 1) << 20})
+	syllabus.Delete("/textbooks/{subject}/{version}", admintextbooks.Destroy).Name("textbooks.destroy")
 	syllabus.Get("/subjects/{subject}/pages", adminbookpages.Edit).Name("subjects.pages.edit")
 	syllabus.Put("/subjects/{subject}/pages", adminbookpages.Update).Name("subjects.pages.update")
 	syllabus.Get("/chapters/{chapter}/reading", adminreading.Edit).Name("chapters.reading.edit")

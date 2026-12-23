@@ -10,7 +10,10 @@ import (
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/httpclienttest"
+	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
+	"go.laravel.com/storage"
+	"go.laravel.com/webtest"
 
 	"app/database/factories"
 	"app/database/seeders"
@@ -192,6 +195,9 @@ func TestTheBooksMenuHasTheTextbooksOfTheStudentsSubjects(t *testing.T) {
 	client.ActingAs(&student).Get("/subjects/c6_sci").AssertOK().
 		AssertProp("subject.book_bn", *subject(t, client, "c6_sci").BookBn).AssertProp("chapters.0.has_reading", false)
 	client.ActingAs(&student).Get("/books/c6_sci").AssertOK().AssertProp("subject.books.0.version", "bn")
+	// The other subjects are beside the open one, to switch without going back.
+	client.ActingAs(&student).Get("/books/ssc_bio").AssertProp("subjects.0.slug", "ssc_math")
+	client.ActingAs(&student).Get("/subjects/ssc_bio").AssertOK().AssertProp("subjects.0.slug", "ban")
 	student.StudyVersion = "en"
 	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().AssertProp("subject.books.0.url", *bio.BookEn)
 
@@ -224,6 +230,63 @@ func TestALargeTextbookIsReadInParts(t *testing.T) {
 	client.ActingAs(&student).Get("/books/ssc_bio/part?version=bn&from=0&to=107753404").AssertStatus(416)
 	client.ActingAs(&student).Get("/books/job_bcs_none/part?version=bn&from=0&to=3").AssertNotFound()
 	http.AssertSentCount(2)
+}
+
+func TestABookKeptOnTheServerOpensWithoutGoogleDrive(t *testing.T) {
+	client := tests.New(t, laraveltest.FakeDisk("local"))
+	disk := client.Disk("local")
+	student := client.Create(factories.Student)
+	admin := client.Create(factories.SuperAdmin)
+	bio := subject(t, client, "ssc_bio")
+	http := httpclienttest.New(client)
+	address := fmt.Sprintf("/admin/textbooks/%d/bn", bio.ID)
+	pdf := "%PDF-1.7 the whole book"
+
+	client.ActingAs(&student).Get("/admin/textbooks").AssertForbidden()
+	client.ActingAs(&student).Upload(address, nil, webtest.File{Field: "file", Name: "bio.pdf", Content: []byte(pdf)}).AssertForbidden()
+	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().AssertProp("subject.books.0.copy", "")
+
+	page := client.ActingAs(&admin).From("/admin/textbooks")
+	page.Upload(address, nil, webtest.File{Field: "file", Name: "bio.pdf", Content: []byte("not a book")}).AssertRedirectBackWithErrors("file")
+	client.ActingAs(&admin).From("/admin/textbooks").Upload(address, nil, webtest.File{Field: "file", Name: "Secondary Biology.pdf", Content: []byte(pdf)}).
+		AssertRedirectBackWithoutErrors()
+	disk.AssertExists("books/ssc_bio-bn.pdf")
+	client.AssertDatabaseHas("audit_logs", db.Values{"action": "syllabus.textbook_copied", "user_id": admin.ID})
+	client.ActingAs(&admin).Get("/admin/textbooks").AssertOK().AssertInertia("Admin/Reading/Textbooks")
+	client.ActingAs(&admin).Post(fmt.Sprintf("/admin/textbooks/%d/fr", bio.ID), nil).AssertNotFound()
+
+	path := "/books/ssc_bio/part?version=bn"
+	client.ActingAs(&student).Get(path+"&from=0&to=4").AssertOK().AssertHeader("X-Book-Range", fmt.Sprintf("bytes 0-4/%d", len(pdf))).AssertSee("%PDF-")
+	client.ActingAs(&student).Get(path+"&from=19&to=65535").AssertOK().
+		AssertHeader("X-Book-Range", fmt.Sprintf("bytes 19-%d/%d", len(pdf)-1, len(pdf))).AssertSee("book")
+	client.ActingAs(&student).Get(path + "&from=500&to=600").AssertStatus(416)
+	http.AssertNothingSent()
+	kept := func(name string) bool { return name != "" }
+	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().AssertInertiaMatches(func(props *webtest.JSON) {
+		props.Where("subject.books.0.copy", kept).Etc()
+	})
+	client.ActingAs(&student).Get(fmt.Sprintf("/read/%d", versionedChapter(t, client, "ssc_bio", 2).ID)).AssertOK().AssertInertiaMatches(func(props *webtest.JSON) {
+		props.Where("book.copy", kept).Etc()
+	})
+
+	// A copy of an old file is not shown under a new address, and staff can remove one.
+	client.ActingAs(&admin).From("/admin/textbooks").Delete(address).AssertRedirectBackWithoutErrors()
+	disk.AssertMissing("books/ssc_bio-bn.pdf")
+	for _, file := range []string{"books/ssc_bio-bn.pdf", "books/ssc_bio-en.pdf"} {
+		if err := storage.Put(client.Context(), file, []byte(pdf)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	client.ActingAs(&admin).From("/admin/syllabus").Put(fmt.Sprintf("/admin/subjects/%d", bio.ID), url.Values{
+		"name_en": {bio.NameEn}, "name_bn": {bio.NameBn}, "sort": {fmt.Sprint(bio.Sort)}, "book_bn": {"https://drive.google.com/file/d/new/view"}, "book_en": {*bio.BookEn},
+	}).AssertRedirectBackWithoutErrors()
+	disk.AssertMissing("books/ssc_bio-bn.pdf")
+	disk.AssertExists("books/ssc_bio-en.pdf")
+
+	// Both versions of a shared book open the one file.
+	if name := subject(t, client, "c6_ban").BookFile("en"); name != "c6_ban-bn.pdf" {
+		t.Fatalf("want one file for the shared book, got %s", name)
+	}
 }
 
 func TestSeedingReadingAgainKeepsWhatStaffWrote(t *testing.T) {

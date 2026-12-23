@@ -16,6 +16,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/catalog"
 	"app/models"
 )
 
@@ -46,13 +47,17 @@ func Edit(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	books, err := catalog.Books(r, subject, models.BanglaVersion)
+	if err != nil {
+		return web.Fail(err)
+	}
 	rows := make([]row, len(chapters))
 	for i, c := range chapters {
 		rows[i] = row{pages{c.ID, c.BookBnFrom, c.BookBnTo, c.BookEnFrom, c.BookEnTo}, c.Number, c.BothNames(models.EnglishVersion), c.BookPagesAt}
 	}
 
 	return inertia.Render("Admin/Reading/Pages", inertia.Props{
-		"subject": subject, "books": subject.Books(models.BanglaVersion), "chapters": rows, "max": MaxPage,
+		"subject": subject, "books": books, "chapters": rows, "max": MaxPage,
 	})
 }
 
