@@ -43,7 +43,8 @@ with sync_playwright() as p:
     page.fill("input[name=name]", "Offline Student")
     page.fill("input[name=email]", "offline@student.test")
     page.click("text=Sign in for testing")
-    page.wait_for_load_state("networkidle")
+    # Opening Home before the sign-in has finished would cancel it.
+    page.wait_for_url(lambda url: "/login" not in url)
     page.goto(BASE + "/dashboard")
     if "/profile" in page.url:
         page.get_by_label("Science").first.check()  # SSC science
