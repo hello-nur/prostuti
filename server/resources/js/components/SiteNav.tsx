@@ -1,7 +1,9 @@
 import LanguageSwitch from '@/components/LanguageSwitch';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useId, useRef, useState } from 'react';
+import AvatarArt from '@/components/AvatarArt';
 import Icon, { type IconName } from '@/components/Icon';
+import MenuArt, { hasMenuArt } from '@/components/MenuArt';
 import { t } from '@/lib/lang';
 import type { AuthUser, SharedProps } from '@/types';
 import { roleText } from '@/types';
@@ -285,6 +287,22 @@ const groups: Group[] = [
     },
 ];
 
+// What Home offers first, best first; a student sees the first few that their group has.
+const quickPages = [
+    '/tests/new',
+    '/mistakes',
+    '/bank',
+    '/books',
+    '/tutor',
+    '/current-affairs',
+    '/ielts/writing',
+    '/snap',
+    '/friends',
+    '/quests',
+    '/bookmarks',
+    '/ask',
+];
+
 function usePath() {
     return usePage().url.split(/[?#]/)[0];
 }
@@ -361,86 +379,89 @@ export function usePopover() {
     return { open, setOpen, ref };
 }
 
-const pill =
-    'inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors';
-const pillState = (active: boolean, open = false) =>
-    active
-        ? 'bg-pri-soft text-pri'
-        : open
-          ? 'bg-pri-soft/60 text-ink'
-          : 'text-mute hover:bg-pri-soft/60 hover:text-ink';
 export const focus = 'outline-none focus-visible:ring-2 focus-visible:ring-pri/40';
 
-function MenuItem({ item, active, onSelect }: { item: Item; active: boolean; onSelect: () => void }) {
-    const Tag = item.plain ? 'a' : Link;
-    return (
-        <Tag
-            href={item.href}
-            onClick={onSelect}
-            aria-current={active ? 'page' : undefined}
-            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${focus} ${active ? 'bg-pri-soft' : 'hover:bg-pri-soft/60'}`}
-        >
-            <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${tones[item.tone]}`}>
-                <Icon name={item.icon} />
-            </span>
-            <span className="min-w-0">
-                <span className={`block text-sm font-semibold ${active ? 'text-pri' : 'text-ink'}`}>{item.label}</span>
-                <span className="block text-xs text-mute">{item.hint}</span>
-            </span>
-        </Tag>
-    );
-}
-
-/** A large colour tile for the phone sheets. */
-function MenuTile({ item, active, onSelect }: { item: Item; active: boolean; onSelect: () => void }) {
-    const Tag = item.plain ? 'a' : Link;
-    return (
-        <Tag
-            href={item.href}
-            onClick={onSelect}
-            aria-current={active ? 'page' : undefined}
-            className={`flex flex-col items-center gap-1.5 rounded-2xl px-1 py-3 text-center ${focus} ${active ? 'bg-pri-soft' : 'active:bg-pri-soft/60'}`}
-        >
-            <span className={`grid size-14 place-items-center rounded-2xl ${tones[item.tone]}`}>
-                <Icon name={item.icon} className="size-7" />
-            </span>
-            <span className="text-sm font-semibold leading-tight">{item.label}</span>
-        </Tag>
-    );
-}
-
-function GroupMenu({ group }: { group: Group }) {
-    const { open, setOpen, ref } = usePopover();
+/** A group's pages: the first four as large pictures, the rest as short rows. */
+function GroupPages({ group, onSelect }: { group: Group; onSelect: () => void }) {
     const path = usePath();
-    const id = useId();
-    const active = group.items.some((i) => isActive(path, i.href));
+    const link = (item: Item) => ({
+        href: item.href,
+        onClick: onSelect,
+        'aria-current': isActive(path, item.href) ? ('page' as const) : undefined,
+    });
+    const main = group.items.slice(0, 4);
+    const more = group.items.slice(4);
 
     return (
-        <div ref={ref} className="relative">
-            <button
-                type="button"
-                aria-expanded={open}
-                aria-controls={id}
-                onClick={() => setOpen(!open)}
-                className={`${pill} ${focus} ${pillState(active, open)}`}
-            >
-                {group.label}
-                <Icon name="chevron" className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} />
-            </button>
-            {open && (
-                <div id={id} className="card absolute left-0 top-full z-50 mt-2 w-80 p-1.5">
-                    {group.items.map((i) => (
-                        <MenuItem
+        <>
+            <div className="grid grid-cols-2 gap-2.5">
+                {main.map((i) => {
+                    const Tag = i.plain ? 'a' : Link;
+                    return (
+                        <Tag
                             key={i.href}
-                            item={i}
-                            active={isActive(path, i.href)}
-                            onSelect={() => setOpen(false)}
-                        />
-                    ))}
-                </div>
+                            {...link(i)}
+                            className={`flex flex-col gap-1 rounded-2xl border p-3 transition-colors ${focus} ${
+                                isActive(path, i.href)
+                                    ? 'border-pri bg-pri-soft'
+                                    : 'border-transparent bg-bg hover:border-pri/50'
+                            }`}
+                        >
+                            <Picture item={i} />
+                            <span className="mt-0.5 font-semibold leading-tight">{i.label}</span>
+                            <span className="text-xs text-mute">{i.hint}</span>
+                        </Tag>
+                    );
+                })}
+            </div>
+            {more.length > 0 && (
+                <ul className="mt-2.5 divide-y divide-line">
+                    {more.map((i) => {
+                        const Tag = i.plain ? 'a' : Link;
+                        return (
+                            <li key={i.href}>
+                                <Tag
+                                    {...link(i)}
+                                    className={`flex min-h-12 items-center gap-3 rounded-lg px-2 text-sm font-semibold ${focus} ${
+                                        isActive(path, i.href) ? 'text-pri' : 'hover:text-pri'
+                                    }`}
+                                >
+                                    <Picture item={i} small />
+                                    {i.label}
+                                    <Icon name="chevron" className="ml-auto size-4 -rotate-90 text-mute" />
+                                </Tag>
+                            </li>
+                        );
+                    })}
+                </ul>
             )}
-        </div>
+        </>
     );
+}
+
+function Picture({ item, small = false }: { item: Item; small?: boolean }) {
+    if (hasMenuArt(item.href)) return <MenuArt href={item.href} className={small ? 'size-8' : 'size-13'} />;
+    return (
+        <span
+            className={`grid shrink-0 place-items-center ${small ? 'size-8 rounded-lg' : 'size-13 rounded-2xl'} ${tones[item.tone]}`}
+        >
+            <Icon name={item.icon} className={small ? 'size-5' : 'size-7'} />
+        </span>
+    );
+}
+
+/** The first pages of the menu to offer on Home, without the ones hidden from this student. */
+export function useQuickPages(count: number) {
+    const shown = useGroups().flatMap((g) => g.items);
+    return quickPages
+        .map((href) => shown.find((i) => i.href === href))
+        .filter((i) => i !== undefined)
+        .slice(0, count);
+}
+
+/** Whether a page is in this student's menu. */
+export function useInMenu(href: string) {
+    return useGroups().some((g) => g.items.some((i) => i.href === href));
 }
 
 /** A parent who has not picked a class sees only their children, not the study pages. */
@@ -452,40 +473,104 @@ function useParentOnly() {
 /** Every study page needs a class or exam group, so the menu waits until one is picked. */
 const useNoGroup = () => !usePage<SharedProps>().props.auth.user?.track;
 
-export function DesktopNav() {
-    const path = usePath();
-    const shown = useGroups();
-    const parentOnly = useParentOnly();
-    const noGroup = useNoGroup();
+/** Whether the menu is drawn, which the layout leaves room for. */
+export function useHasMenu() {
+    const user = usePage<SharedProps>().props.auth.user;
+    return !!user?.track;
+}
 
-    if (parentOnly) {
-        return (
-            <nav aria-label={t('Main')} className="flex items-center gap-1">
-                <Link href="/parent" className={`${pill} ${focus} ${pillState(isActive(path, '/parent'))}`}>
-                    {t('My children')}
-                </Link>
-            </nav>
-        );
-    }
-    if (noGroup) return null;
+const place = (active: boolean) =>
+    `flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${focus} ${
+        active ? 'text-pri' : 'text-mute hover:text-ink'
+    }`;
+const bubble = (active: boolean) =>
+    `grid h-8 w-13 place-items-center rounded-full transition-colors ${active ? 'bg-pri-soft' : ''}`;
+
+/** The one link a parent account needs; it has no study menu. */
+export function ParentNav() {
+    const path = usePath();
+    if (!useParentOnly()) return null;
 
     return (
-        <nav aria-label={t('Main')} className="hidden items-center gap-1 lg:flex">
+        <nav aria-label={t('Main')}>
             <Link
-                href="/dashboard"
-                aria-current={path === '/dashboard' ? 'page' : undefined}
-                className={`${pill} ${focus} ${pillState(path === '/dashboard')}`}
+                href="/parent"
+                className={`rounded-lg px-3 py-2 text-sm font-medium ${focus} ${
+                    isActive(path, '/parent') ? 'bg-pri-soft text-pri' : 'text-mute hover:text-ink'
+                }`}
             >
-                {t('Home')}
+                {t('My children')}
             </Link>
-            {shown.map((g) => (
-                <GroupMenu key={g.label} group={g} />
-            ))}
         </nav>
     );
 }
 
+/** Computer navigation: Home and the four places down the left side, each opening its pages beside it. */
+export function SideMenu() {
+    const path = usePath();
+    const shown = useGroups();
+    const { open, setOpen, ref } = usePopover();
+    const [name, setName] = useState('');
+    const id = useId();
+    const group = open ? shown.find((g) => g.label === name) : undefined;
+    const onHome = !group && path === '/dashboard';
+    const spot = 'h-17 w-full flex-none';
+
+    if (!useHasMenu()) return null;
+
+    return (
+        <div ref={ref} className="hidden lg:block print:hidden">
+            <nav
+                aria-label={t('Main')}
+                className="fixed inset-y-0 left-0 z-40 flex w-24 flex-col gap-2 border-r border-line bg-card pt-5"
+            >
+                <Link
+                    href="/dashboard"
+                    onClick={() => setOpen(false)}
+                    aria-current={onHome ? 'page' : undefined}
+                    className={`${place(onHome)} ${spot}`}
+                >
+                    <span className={bubble(onHome)}>
+                        <Icon name="home" className="size-6" />
+                    </span>
+                    {t('Home')}
+                </Link>
+                {shown.map((g) => {
+                    const active = group ? group === g : !onHome && g.items.some((i) => isActive(path, i.href));
+                    return (
+                        <button
+                            key={g.label}
+                            type="button"
+                            aria-expanded={group === g}
+                            aria-controls={id}
+                            onClick={() => {
+                                setOpen(group !== g);
+                                setName(g.label);
+                            }}
+                            className={`${place(active)} ${spot}`}
+                        >
+                            <span className={bubble(active)}>
+                                <Icon name={g.icon} className="size-6" />
+                            </span>
+                            {g.label}
+                        </button>
+                    );
+                })}
+            </nav>
+            <div id={id}>
+                {group && (
+                    <div className="fixed top-4 left-26 z-50 max-h-[calc(100dvh-2rem)] w-100 overflow-y-auto rounded-3xl border border-line bg-card p-4 shadow-[0_12px_40px_rgb(0_0_0/.22)]">
+                        <h2 className="px-1 pb-3 font-display text-xl font-bold">{group.label}</h2>
+                        <GroupPages group={group} onSelect={() => setOpen(false)} />
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
+
 export function Avatar({ user, className = 'size-9' }: { user: AuthUser; className?: string }) {
+    if (user.avatar_icon) return <AvatarArt icon={user.avatar_icon} className={className} />;
     return user.avatar ? (
         <img src={user.avatar} alt="" className={`${className} rounded-full`} referrerPolicy="no-referrer" />
     ) : (
@@ -570,6 +655,10 @@ export function AccountMenu({ user }: { user: AuthUser }) {
                             <Icon name="user" className="size-5 text-mute" />
                             {t('Profile')}
                         </Link>
+                        <Link href="/profile?section=look" className={`${row} text-ink hover:bg-pri-soft/60`}>
+                            <Icon name="sun" className="size-5 text-mute" />
+                            {t('Theme and language')}
+                        </Link>
                         <Link href="/profile/class" className={`${row} text-ink hover:bg-pri-soft/60`}>
                             <Icon name="book" className="size-5 text-mute" />
                             {t('Class and group')}
@@ -621,11 +710,6 @@ export function TabBar() {
 
     if (noGroup) return null;
 
-    const tab = (active: boolean) =>
-        `flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium ${focus} ${
-            active ? 'text-pri' : 'text-mute'
-        }`;
-    const bubble = (active: boolean) => `grid h-7 w-12 place-items-center rounded-full ${active ? 'bg-pri-soft' : ''}`;
     const onHome = !sheet && path === '/dashboard';
 
     return (
@@ -639,7 +723,7 @@ export function TabBar() {
                         href="/dashboard"
                         onClick={() => setSheet(null)}
                         aria-current={onHome ? 'page' : undefined}
-                        className={tab(onHome)}
+                        className={place(onHome)}
                     >
                         <span className={bubble(onHome)}>
                             <Icon name="home" />
@@ -654,7 +738,7 @@ export function TabBar() {
                                 type="button"
                                 aria-expanded={sheet === g.label}
                                 onClick={() => setSheet(sheet === g.label ? null : g.label)}
-                                className={tab(active)}
+                                className={place(active)}
                             >
                                 <span className={bubble(active)}>
                                     <Icon name={g.icon} />
@@ -674,22 +758,24 @@ export function TabBar() {
                 >
                     <button
                         type="button"
-                        aria-label={t('Close')}
+                        tabIndex={-1}
+                        aria-hidden="true"
                         className="absolute inset-0 bg-black/40"
                         onClick={() => setSheet(null)}
                     />
-                    <div className="absolute inset-x-0 bottom-[var(--tabbar)] mx-auto max-h-[75dvh] max-w-xl overflow-y-auto rounded-t-2xl border border-b-0 border-line bg-card p-3 pb-4 shadow-[0_-8px_30px_rgb(0_0_0/.18)]">
-                        <h2 className="px-2 pb-2 pt-1 font-semibold">{open.label}</h2>
-                        <div className="grid grid-cols-3 gap-1">
-                            {open.items.map((i) => (
-                                <MenuTile
-                                    key={i.href}
-                                    item={i}
-                                    active={isActive(path, i.href)}
-                                    onSelect={() => setSheet(null)}
-                                />
-                            ))}
+                    <div className="absolute inset-x-0 bottom-[var(--tabbar)] mx-auto max-h-[78dvh] max-w-xl overflow-y-auto rounded-t-3xl bg-card p-4 shadow-[0_-8px_30px_rgb(0_0_0/.18)]">
+                        <div className="flex items-center justify-between pb-3 pl-1">
+                            <h2 className="font-display text-2xl font-bold">{open.label}</h2>
+                            <button
+                                type="button"
+                                aria-label={t('Close')}
+                                onClick={() => setSheet(null)}
+                                className={`grid size-11 place-items-center rounded-full border border-line text-mute hover:text-ink ${focus}`}
+                            >
+                                <Icon name="close" />
+                            </button>
                         </div>
+                        <GroupPages group={open} onSelect={() => setSheet(null)} />
                     </div>
                 </div>
             )}

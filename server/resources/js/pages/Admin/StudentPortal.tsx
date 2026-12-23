@@ -17,6 +17,7 @@ interface Portal {
     pages: Record<string, Mode>;
     league_min: number;
     language: string;
+    theme: string;
 }
 
 interface MenuPage {
@@ -102,6 +103,22 @@ export default function StudentPortal({
                             stays in English.
                         </span>
                         {errors.language && <span className="block text-bad">{errors.language}</span>}
+                    </label>
+                    <label className="mt-4 block text-sm">
+                        <span className="block font-medium">Light or dark for new students · নতুন শিক্ষার্থীর থিম</span>
+                        <select
+                            className="field mt-1 max-w-60"
+                            value={data.theme || 'auto'}
+                            onChange={(e) => setData('theme', e.target.value)}
+                        >
+                            <option value="auto">Same as their phone or computer</option>
+                            <option value="light">Light</option>
+                            <option value="dark">Dark</option>
+                        </select>
+                        <span className="mt-1 block text-mute">
+                            Used until the person presses the light or dark button or picks a theme on their profile.
+                        </span>
+                        {errors.theme && <span className="block text-bad">{errors.theme}</span>}
                     </label>
                 </section>
 

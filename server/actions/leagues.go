@@ -116,18 +116,41 @@ type LeagueRow struct {
 	UserID int64  `json:"user_id"`
 	Name   string `json:"name"`
 	XP     int    `json:"xp"`
+	// AvatarIcon is the drawn picture the student picked, or nil.
+	AvatarIcon *string `json:"avatar_icon"`
 }
 
 // LeagueTable ranks a league's members by XP earned since the week began; ties go to whoever joined first.
 func LeagueTable(ctx context.Context, leagueID int64, week time.Time) ([]LeagueRow, error) {
 	return db.Select[LeagueRow](ctx, `select cast(row_number() over (order by coalesce(sum(x.points), 0) desc, m.id) as integer) as rank,
-			m.user_id, u.name, cast(coalesce(sum(x.points), 0) as integer) as xp
+			m.user_id, u.name, cast(coalesce(sum(x.points), 0) as integer) as xp, u.avatar_icon
 		from league_members m
 		join users u on u.id = m.user_id
 		left join xp_events x on x.user_id = m.user_id and x.day >= ? and x.day < ?
 		where m.league_id = ?
-		group by m.id, m.user_id, u.name
+		group by m.id, m.user_id, u.name, u.avatar_icon
 		order by rank`, week, week.AddDate(0, 0, 7), leagueID)
+}
+
+// WeekTop is the best three of the student's league this week, for Home. It is empty until the league has as many
+// students as the leaderboard needs and three of them earned XP. Looking does not put the student in a league.
+func WeekTop(ctx context.Context, userID int64, least int) ([]LeagueRow, error) {
+	mine, err := model.Query[models.LeagueMember]().WhereEq("user_id", userID).WhereEq("week_start", LeagueWeek(date.Now(ctx))).First(ctx)
+	if db.IsNotFound(err) {
+		return []LeagueRow{}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	rows, err := LeagueTable(ctx, mine.LeagueID, mine.WeekStart)
+	if err != nil {
+		return nil, err
+	}
+	if len(rows) < max(least, 3) || rows[2].XP == 0 {
+		return []LeagueRow{}, nil
+	}
+
+	return rows[:3], nil
 }
 
 // Standing is what a student sees of their league: the upper part of the table and their own line, never the bottom.

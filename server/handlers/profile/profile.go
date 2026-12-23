@@ -18,7 +18,9 @@ import (
 	"app/catalog"
 	"app/handlers/parentcodes"
 	"app/handlers/profileaikeys"
+	"app/handlers/profilephones"
 	"app/lang"
+	"app/look"
 	"app/models"
 	"app/settings"
 	"app/smsgateway"
@@ -80,6 +82,10 @@ func Edit(r *web.Request) *web.Response {
 		"profile":     Details(student),
 		"study":       study,
 		"hasPassword": user.HasPassword(),
+		"smsOn":       cfg.SMSOn(),
+		"newPhone":    profilephones.Waiting(r),
+		"avatars":     look.Avatars,
+		"theme":       look.Theme(r),
 		"account":     account,
 		"badges":      badges,
 		"school":      school,
@@ -131,6 +137,8 @@ type UpdateDetails struct {
 	Institution   *string `json:"institution"`
 	District      *string `json:"district"`
 	GuardianPhone *string `json:"guardian_phone"`
+	// AvatarIcon is left as it is when missing, and cleared by NoAvatar.
+	AvatarIcon *string `json:"avatar_icon"`
 }
 
 func (f *UpdateDetails) Rules() validation.Rules {
@@ -140,6 +148,7 @@ func (f *UpdateDetails) Rules() validation.Rules {
 		rule.Field(&f.Institution, rule.Max(150)),
 		rule.Field(&f.District, rule.In(Districts...)),
 		rule.Field(&f.GuardianPhone, rule.Max(20), guardianPhone),
+		rule.Field(&f.AvatarIcon, rule.In(append([]string{look.NoAvatar}, look.Avatars...)...)),
 	)
 }
 
@@ -151,7 +160,14 @@ func Update(r *web.Request) *web.Response {
 
 	user := models.CurrentUser(r)
 	err = db.Transaction(r, func(ctx context.Context) error {
-		if err := model.Update(ctx, user, db.Values{"name": form.Name}); err != nil {
+		account := db.Values{"name": form.Name}
+		if form.AvatarIcon != nil {
+			account["avatar_icon"] = form.AvatarIcon
+			if *form.AvatarIcon == look.NoAvatar {
+				account["avatar_icon"] = nil
+			}
+		}
+		if err := model.Update(ctx, user, account); err != nil {
 			return err
 		}
 		student, _, err := model.UpdateOrCreate[models.Student](ctx,

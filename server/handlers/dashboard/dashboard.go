@@ -114,7 +114,16 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	// A student who moved to Class 1–5 may still be in this week's league, but sees no other children's names.
+	top := []actions.LeagueRow{}
+	if user.LevelSlug() != actions.YoungLevel {
+		if top, err = actions.WeekTop(r, user.ID, cfg.Portal.LeagueMin); err != nil {
+			return web.Fail(err)
+		}
+	}
+
 	props := inertia.Props{
+		"top":        top,
 		"exam":       exam,
 		"today":      today.Format(time.DateOnly),
 		"routine":    routine,

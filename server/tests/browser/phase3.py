@@ -82,7 +82,7 @@ def student(browser, name, email):
         page.get_by_label("Science").first.check()
         page.get_by_role("button", name="Save and start").click()
         page.wait_for_load_state("networkidle")
-        page.goto(BASE + "/profile")
+        page.goto(BASE + "/profile?section=info")
         page.get_by_label("District").select_option("Dhaka")
         page.get_by_role("button", name="Save details").click()
         page.wait_for_load_state("networkidle")
@@ -178,7 +178,7 @@ with sync_playwright() as p:
     step("IELTS Speaking opens")
 
     # 3.5: a parent links with the child's code and opens the weekly summary.
-    rafi.goto(BASE + "/profile")
+    rafi.goto(BASE + "/profile?section=parents")
     code = rafi.locator("p.font-mono.tracking-widest").first.inner_text().strip()
     shot(rafi, "3.5-profile-parent-code")
     parent = browser.new_context(viewport={"width": 390, "height": 844}).new_page()

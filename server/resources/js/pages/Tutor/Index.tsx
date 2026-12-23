@@ -345,7 +345,7 @@ export default function Index({
                                         'You are using Prostuti’s shared tutor{0}.',
                                         left !== null ? t(': {0} of {1} questions left today', left, limit) : '',
                                     )}{' '}
-                                    <Link href="/profile#ai-keys" className="font-medium text-pri underline">
+                                    <Link href="/profile?section=ai" className="font-medium text-pri underline">
                                         {t('Add your own free Groq or Gemini key')}
                                     </Link>{' '}
                                     {t('for no daily limit.')}
@@ -884,7 +884,7 @@ function KeyGuide() {
                 )}
             </p>
             <AIKeySteps />
-            <Link href="/profile#ai-keys" className="btn-pri mt-4">
+            <Link href="/profile?section=ai" className="btn-pri mt-4">
                 <Icon name="key" className="size-4" />
                 {t('Add my key')}
             </Link>

@@ -9,14 +9,14 @@
 @theme {
     --font-sans: 'Inter', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif, 'Noto Color Emoji';
     --font-display: 'Anek Bangla', 'Hind Siliguri', 'Inter', ui-sans-serif, sans-serif;
-    --color-bg: light-dark(#f6f4ee, #0d1512);
-    --color-card: light-dark(#ffffff, #16211d);
-    --color-ink: light-dark(#14201b, #e8efe9);
-    --color-mute: light-dark(#5d6b64, #94a59c);
-    --color-line: light-dark(#e3e0d6, #26342e);
-    --color-pri: light-dark(#0b5d45, #3fbf8f);
+    --color-bg: light-dark(#eef5f1, #0b1411);
+    --color-card: light-dark(#ffffff, #15211c);
+    --color-ink: light-dark(#12241c, #eaf3ee);
+    --color-mute: light-dark(#53655d, #a3b5ac);
+    --color-line: light-dark(#d8e4dd, #263730);
+    --color-pri: light-dark(#0b6b4e, #4fd0a0);
     --color-pri-ink: light-dark(#ffffff, #06140f);
-    --color-pri-soft: light-dark(#e3f1ea, #143a2d);
+    --color-pri-soft: light-dark(#dcf1e7, #173a2d);
     --color-bad: light-dark(#d62839, #ff6b78);
     --color-bad-soft: light-dark(#fde7e9, #3a1a1e);
     --color-ok: light-dark(#178a50, #4fd38c);
@@ -27,6 +27,12 @@
     --color-sky-soft: light-dark(#e6eeff, #17273f);
     --color-grape: light-dark(#6a3fc0, #c0a2f7);
     --color-grape-soft: light-dark(#f1eaff, #2a1f42);
+
+    /* Home's Daily Dose card: a green board with sunny yellow marks, in both themes. */
+    --color-board: light-dark(#0b5d45, #0f4434);
+    --color-board-mute: #d3e9de;
+    --color-sun: #ffc542;
+    --color-sun-ink: #2c1e00;
 
     /* The front page and sign-in pages: a board-exam green band, OMR answer-sheet paper and its vermilion ink. */
     --color-band: light-dark(#0b5d45, #0c3328);
@@ -72,6 +78,15 @@
     --tabbar: 0px;
 }
 
+/* The person's own choice wins over the phone or computer; auto leaves it to them. */
+:root[data-theme='light'] {
+    color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+}
+
 /* Bangla letters have more strokes than Latin ones at the same size, so body text is 15 px or more and captions grow too. */
 html[lang='bn'] {
     --text-xs: 0.8125rem;
@@ -86,7 +101,8 @@ html[lang='bn'] {
 
 /* Printed pages and saved PDFs are always dark ink on white paper, whatever theme is on screen. */
 @media print {
-    :root {
+    :root,
+    :root[data-theme] {
         color-scheme: light;
     }
 }
@@ -110,7 +126,7 @@ body {
 }
 
 @utility card {
-    @apply rounded-2xl border border-line bg-card shadow-[0_1px_2px_rgb(0_0_0/.06),0_4px_14px_rgb(0_0_0/.05)];
+    @apply rounded-2xl border border-line bg-card shadow-[0_2px_0_var(--color-line)];
 }
 
 @utility btn {
@@ -159,6 +175,15 @@ body {
     background-image: repeating-linear-gradient(to bottom, var(--color-paper-ink) 0 6px, transparent 6px 22px);
     background-size: 10px 100%;
     background-repeat: no-repeat;
+}
+
+/* Headings on the student pages. Anek Bangla sets its words close together, so Bangla gets a little more room. */
+.student :is(h1, h2) {
+    font-family: var(--font-display);
+}
+
+html[lang='bn'] :is(.font-display, .student :is(h1, h2)) {
+    word-spacing: 0.12em;
 }
 
 ::selection {

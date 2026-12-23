@@ -149,6 +149,8 @@ const (
 type Portal struct {
 	// Language is bn or en: what everyone who has not chosen a language reads the site in.
 	Language string `json:"language"`
+	// Theme is auto, light or dark: what everyone who has not chosen sees.
+	Theme string `json:"theme"`
 	// GettingStarted shows new students a short checklist on Home until they finish or close it.
 	GettingStarted bool `json:"getting_started"`
 	// The checklist's steps, in order.
@@ -165,6 +167,7 @@ type Portal struct {
 func DefaultPortal() Portal {
 	return Portal{
 		Language:       "bn",
+		Theme:          "auto",
 		GettingStarted: true,
 		StepGroup:      Wording{En: "Choose your class or exam", Bn: "শ্রেণি বা পরীক্ষা বেছে নাও"},
 		StepPlacement:  Wording{En: "Take the short level test", Bn: "ছোট একটি টেস্ট দিয়ে নিজের অবস্থান জানো"},

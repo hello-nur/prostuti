@@ -16,6 +16,9 @@ if (!/^\/(admin|staff|two-factor)(\/|$)/.test(window.location.pathname)) {
 router.on('navigate', ({ detail }) => {
     const next = detail.page.props.lang;
     if (typeof next === 'string' && next !== language) window.location.reload();
+    // Signing in brings the account's own light or dark choice.
+    const theme = detail.page.props.theme;
+    if (typeof theme === 'string') document.documentElement.dataset.theme = theme;
 });
 
 void createInertiaApp({

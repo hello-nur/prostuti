@@ -48,7 +48,7 @@ export function SiteHeader() {
                         <button
                             type="button"
                             onClick={() => router.post('/logout')}
-                            className="rounded-xl px-1.5 py-2 text-sm font-semibold whitespace-nowrap text-band-ink sm:px-3 transition hover:bg-white/10"
+                            className="hidden rounded-xl px-3 py-2 text-sm font-semibold whitespace-nowrap text-band-ink transition sm:block hover:bg-white/10"
                         >
                             {t('Sign out')}
                         </button>
