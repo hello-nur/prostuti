@@ -152,7 +152,7 @@ func (b Brief) usable(drafts []Draft) []Draft {
 	var out []Draft
 	for _, d := range drafts {
 		d, ok := consistent(d)
-		if ok && (b.AnyLanguage || banglaLetters.MatchString(d.Question) == (b.Language == "bn")) {
+		if ok && (b.AnyLanguage || b.inLanguage(d)) {
 			out = append(out, d)
 		}
 	}
@@ -167,6 +167,23 @@ type Verdict struct {
 	SubjectOK bool `json:"subject_ok"`
 	// Level is how hard the examiner finds it, 1 to 5, or 0 when it did not say.
 	Level int `json:"level"`
+}
+
+// englishSentence is an option written in English words, not a formula, a unit or a scientific name of two words.
+var englishSentence = regexp.MustCompile(`(?:[A-Za-z]{2,}[ ,]+){2,}[A-Za-z]{2,}`)
+
+func (b Brief) inLanguage(d Draft) bool {
+	bangla := b.Language == "bn"
+	if banglaLetters.MatchString(d.Question) != bangla {
+		return false
+	}
+
+	return !slices.ContainsFunc(d.Options, func(o string) bool {
+		if bangla {
+			return !banglaLetters.MatchString(o) && englishSentence.MatchString(o)
+		}
+		return banglaLetters.MatchString(o)
+	})
 }
 
 // Examine has the AI solve each draft without seeing its key; only drafts whose key it confirms, and which are about as
@@ -241,13 +258,14 @@ Return JSON {"results": [{"i": same number, "correct": 0-based index of the ONE 
 	return verdicts, err
 }
 
-// levelFits turns down only clear misses, because judging difficulty is never exact.
+// levelFits turns down only clear misses, because judging difficulty is never exact: AI examiners rate even long
+// problems low, so for a hard set only plain recall is too easy.
 func (b Brief) levelFits(level int) bool {
 	switch {
 	case level == 0 || b.Difficulty == 0:
 		return true
 	case b.Difficulty >= 4:
-		return level >= b.Difficulty-1
+		return level >= 2
 	default:
 		return level <= b.Difficulty+1
 	}
