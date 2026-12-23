@@ -148,7 +148,11 @@ func Store(r *web.Request) *web.Response {
 
 	// AI-generated questions: create the attempt and queue the AI writer.
 	if form.Source == "ai" && form.TemplateID == 0 {
-		attempt, err := aipractice.Start(r, user, form.AIChapterIDs, form.Count, form.Difficulty, form.AILanguage)
+		minutes := 0
+		if form.Mode == "mock" {
+			minutes = min(max(form.Minutes, 0), 180)
+		}
+		attempt, err := aipractice.Start(r, user, form.AIChapterIDs, form.Count, form.Difficulty, form.AILanguage, minutes)
 		if errors.Is(err, actions.ErrStudyAIOff) || errors.Is(err, actions.ErrAILimit) {
 			return web.Invalid("ai_chapter_ids", err.Error())
 		}

@@ -154,6 +154,13 @@ const categories: AdminCategory[] = [
                 needs: ['classes.teach'],
             },
             {
+                href: '/admin/question-pools',
+                label: 'Question pools',
+                hint: 'AI keeps chapters stocked with new questions: subjects, targets and cost',
+                icon: 'grid',
+                needs: ['ai.settings'],
+            },
+            {
                 href: '/admin/cq-marking',
                 label: 'AI marking and snaps',
                 hint: 'Rubric and daily limits for creative answers and photos',

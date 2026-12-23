@@ -43,6 +43,8 @@ interface TrackOption {
 const features: Record<string, string> = {
     write: 'AI question writing',
     examine: 'AI answer checking',
+    'pool-write': 'Question pools: writing',
+    'pool-examine': 'Question pools: checking',
     tutor: 'AI tutor',
     'cq-marking': 'Creative answer marking',
     snap: 'Snap a question',

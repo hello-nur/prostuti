@@ -33,6 +33,8 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	questions, err := catalog.LoadBody(catalog.CreativeQuestions(user.Version(), ids, filters)).
+		// Questions the student has not answered yet come first, so there is something new on top.
+		OrderByRaw("exists (select 1 from cq_answers ca where ca.question_id = questions.id and ca.user_id = ?)", user.ID).
 		OrderBy("chapter_id").
 		OrderByDesc("id").
 		Paginate(r, r.Page(10))

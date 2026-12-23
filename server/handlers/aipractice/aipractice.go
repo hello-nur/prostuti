@@ -72,7 +72,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	attempt, err := Start(r, models.CurrentUser(r), []int64{form.ChapterID}, form.Count, form.Difficulty, form.Language)
+	attempt, err := Start(r, models.CurrentUser(r), []int64{form.ChapterID}, form.Count, form.Difficulty, form.Language, 0)
 	if errors.Is(err, actions.ErrStudyAIOff) || errors.Is(err, actions.ErrAILimit) {
 		return web.Invalid("chapter_id", err.Error())
 	}
@@ -83,10 +83,10 @@ func Store(r *web.Request) *web.Response {
 	return web.RedirectRoute("attempts.show", "attempt", attempt.ID)
 }
 
-// Start creates the practice set and queues the AI to write it.
-func Start(r *web.Request, user *models.User, chapterIDs []int64, count, difficulty int, language string) (*models.Attempt, error) {
+// Start creates the practice set, or a timed test when minutes is not 0, and queues the AI to write it.
+func Start(r *web.Request, user *models.User, chapterIDs []int64, count, difficulty int, language string, minutes int) (*models.Attempt, error) {
 	attempt, err := actions.StartAIPractice(r, user, actions.AIPracticeRequest{
-		ChapterIDs: chapterIDs, Count: count, Difficulty: difficulty, Language: language,
+		ChapterIDs: chapterIDs, Count: count, Difficulty: difficulty, Language: language, Minutes: minutes,
 		BanglaTitle: lang.BanglaPage(r),
 	})
 	if err != nil {

@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -47,7 +48,16 @@ type Request struct {
 	Prompt      string
 	Temperature float64
 	Reasoning   string // low, medium or high, for models that think...
-	Timeout     time.Duration
+	// Prefer is the provider to ask first when both have a key, so one can check what the other wrote.
+	Prefer string
+	// Only keeps to the Prefer provider when it has a key, so big jobs never move to a dearer one by themselves.
+	Only bool
+	// Careful is for work done ahead of time, where quality matters more than speed: it uses only each provider's best
+	// model, and waits for a rate limit to clear instead of moving to a weaker one.
+	Careful bool
+	// MaxTokens is the longest answer, its thinking included. Groq cuts long answers short unless it is set.
+	MaxTokens int
+	Timeout   time.Duration
 	// Images are photos sent with the prompt, such as a handwritten answer, in the order the prompt names them.
 	Images []Image
 }
@@ -77,7 +87,15 @@ func (c *Client) JSON(ctx context.Context, req Request, check func(text string) 
 	}
 
 	var errs []error
-	for _, call := range c.calls(len(req.Images) > 0) {
+	longest := MaxWait
+	calls := preferred(c.calls(len(req.Images) > 0), req.Prefer)
+	if req.Only && len(calls) > 0 && calls[0].provider == req.Prefer {
+		calls = slices.DeleteFunc(calls, func(c call) bool { return c.provider != req.Prefer })
+	}
+	if req.Careful {
+		longest, calls = carefulWait, best(calls)
+	}
+	for _, call := range calls {
 		for try := 0; try < 3; try++ {
 			started := date.Now(ctx)
 			text, tokens, err := call.run(ctx, req)
@@ -90,7 +108,7 @@ func (c *Client) JSON(ctx context.Context, req Request, check func(text string) 
 			}
 
 			var limited *RateLimited
-			if errors.As(err, &limited) && limited.Wait <= MaxWait && wait(ctx, limited.Wait+500*time.Millisecond) {
+			if errors.As(err, &limited) && limited.Wait <= longest && wait(ctx, limited.Wait+500*time.Millisecond) {
 				continue
 			}
 			errs = append(errs, fmt.Errorf("%s %s: %w", call.provider, call.model, err))
@@ -133,6 +151,9 @@ func MonthTokens(ctx context.Context) (int, error) {
 
 // MaxWait is the longest the client waits for a rate limit to clear before trying the next model...
 const MaxWait = 30 * time.Second
+
+// ...and carefulWait is the longest for work that is not in a hurry: enough for a limit counted by the minute.
+const carefulWait = 70 * time.Second
 
 // RateLimited means the provider asked us to come back after Wait.
 type RateLimited struct {
@@ -204,6 +225,34 @@ func (c *Client) calls(images bool) []call {
 	return calls
 }
 
+// preferred moves the calls of one provider to the front, keeping each provider's own order.
+func preferred(calls []call, provider string) []call {
+	slices.SortStableFunc(calls, func(a, b call) int {
+		switch {
+		case a.provider == b.provider:
+			return 0
+		case a.provider == provider:
+			return -1
+		case b.provider == provider:
+			return 1
+		}
+		return 0
+	})
+
+	return calls
+}
+
+// best keeps the first model of each provider.
+func best(calls []call) []call {
+	seen := map[string]bool{}
+
+	return slices.DeleteFunc(calls, func(c call) bool {
+		again := seen[c.provider]
+		seen[c.provider] = true
+		return again
+	})
+}
+
 func (c *Client) groq(ctx context.Context, model string, req Request) (string, int, error) {
 	var user any = req.Prompt
 	if len(req.Images) > 0 {
@@ -226,6 +275,9 @@ func (c *Client) groq(ctx context.Context, model string, req Request) (string, i
 	}
 	if req.Reasoning != "" && strings.HasPrefix(model, "openai/gpt-oss") {
 		body["reasoning_effort"] = req.Reasoning
+	}
+	if req.MaxTokens > 0 {
+		body["max_completion_tokens"] = req.MaxTokens
 	}
 
 	res, err := httpclient.Token(c.GroqKey).Timeout(req.Timeout).JSON(body).

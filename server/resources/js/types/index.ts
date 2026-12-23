@@ -292,6 +292,7 @@ export interface AIBatch {
     id: number;
     user_id: number | null;
     chapter_id: number;
+    type?: string;
     count: number;
     difficulty: number;
     language: string;
