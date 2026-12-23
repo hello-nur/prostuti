@@ -94,12 +94,15 @@ func TestSettingsKeepSecretsOutOfThePage(t *testing.T) {
 	client.ActingAs(&reviewer).Get("/admin/settings").AssertForbidden()
 
 	client.ActingAs(&admin).From("/admin/settings").
-		Put("/admin/settings", settingsForm(map[string]string{"sms_api_key": "very-secret-sms-key", "groq_key": "gsk_live_secret"})).
+		Put("/admin/settings", settingsForm(map[string]string{"sms_api_key": "very-secret-sms-key", "groq_key": "gsk_live_secret", "share_site_ai": "true"})).
 		AssertRedirectBackWithoutErrors()
 
 	saved, err := settings.Get(client.Context())
 	if err != nil {
 		t.Fatal(err)
+	}
+	if !saved.ShareSiteAI {
+		t.Error("want the site's key shared with students once an admin says so")
 	}
 	if saved.SMSAPIKey != "very-secret-sms-key" || saved.GroqKey != "gsk_live_secret" {
 		t.Fatalf("secrets were not saved: %+v", saved)

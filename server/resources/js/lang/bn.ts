@@ -1600,7 +1600,7 @@ export const bn = {
     'IELTS Writing score': 'IELTS Writing স্কোর',
     'IELTS Speaking score': 'IELTS Speaking স্কোর',
     'AI tutor: {0}': 'AI শিক্ষক: {0}',
-    'AI is working on 1 request': 'AI ১টি কাজ করছে',
+    'AI is working on 1 request': 'AI 1টি কাজ করছে',
     'AI is working on {0} requests': 'AI {0}টি কাজ করছে',
     'It could not write this set. Try again in a few minutes, or practise from the question bank.':
         'এই সেটটি লেখা যায়নি। কয়েক মিনিট পর আবার চেষ্টা করো, অথবা প্রশ্ন ব্যাংক থেকে অনুশীলন করো।',
@@ -1628,4 +1628,5 @@ export const bn = {
         'তোমার কী এনক্রিপ্ট করে রাখা হয় এবং আর কখনো দেখানো হয় না, তোমাকেও না। প্রস্তুতি এটি শুধু Groq-এ পাঠায়, শুধু তুমি AI-কে যা করতে বলো তার জন্য। যেকোনো সময় সরিয়ে দিতে পারো।',
     'Add your own free Groq key': 'নিজের ফ্রি Groq কী যোগ করো',
     '{0}/{1} today': 'আজ {0}/{1}',
+    'AI test': 'AI টেস্ট',
 } as const;

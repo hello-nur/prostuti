@@ -290,13 +290,7 @@ func TestAnAITestStartsItsClockWhenTheQuestionsAreReady(t *testing.T) {
 	client.ActingAs(&student).From("/subjects/ssc_phy").Post("/tests", url.Values{
 		"mode": {"mock"}, "source": {"ai"}, "ai_chapter_ids[0]": {id(chapter.ID)}, "ai_language": {"en"}, "count": {"5"}, "difficulty": {"3"}, "minutes": {"5"},
 	}).AssertRedirectContains("/tests/")
-	// The student may be on another page when the test is ready, so the clock waits for them to open it.
 	attempt := latestAttempt(t, client, student.ID)
-	if attempt.DeadlineAt != nil {
-		t.Fatalf("want no clock before the student opens the test, got %+v", attempt)
-	}
-	client.ActingAs(&student).Get("/tests/" + id(attempt.ID)).AssertOK()
-	attempt = latestAttempt(t, client, student.ID)
 	if attempt.Mode != models.Mock || attempt.Total != 5 || attempt.DeadlineAt == nil || attempt.DeadlineAt.Sub(attempt.StartedAt) != 5*time.Minute {
 		t.Fatalf("want a ready five-minute test, got %+v", attempt)
 	}

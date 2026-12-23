@@ -226,6 +226,10 @@ func TestATimedAITestHidesItsQuestionsUntilTheClockStarts(t *testing.T) {
 	if err := actions.CloseAISet(client.Context(), attempt.ID, nil); err != nil {
 		t.Fatal(err)
 	}
+	// The student may be on another page by now, so the clock waits for them.
+	if ready := latestAttempt(t, client, student.ID); ready.DeadlineAt != nil {
+		t.Errorf("want no clock before the student opens the test, got %s", ready.DeadlineAt)
+	}
 	if at := client.ActingAs(&student).Get(page).AssertOK().AssertProp("questions.0.id", q.ID).Prop[string]("attempt.deadline_at"); at == "" {
 		t.Error("want the clock to run")
 	}
