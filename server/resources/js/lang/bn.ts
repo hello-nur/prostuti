@@ -97,6 +97,7 @@ export const bn = {
     'Close getting started': 'শুরুর ধাপগুলো বন্ধ করো',
     '(you can skip this)': '(চাইলে বাদ দিতে পারো)',
     'not done': 'বাকি আছে',
+    'saved by a streak freeze': 'স্ট্রিক ফ্রিজ দিয়ে বাঁচানো',
     'Daily Dose': 'ডেইলি ডোজ',
     'Done for today! Come back tomorrow to keep your streak.': 'আজকের কাজ শেষ! স্ট্রিক ধরে রাখতে কাল আবার এসো।',
     '{0} of {1} answered': '{1}টির মধ্যে {0}টির উত্তর দেওয়া হয়েছে',
@@ -1539,4 +1540,22 @@ export const bn = {
     'Official sites': 'অফিসিয়াল সাইট',
     'We cannot collect from some of these sites. Open them to see everything.':
         'এর কিছু সাইট থেকে আমরা নিতে পারি না। সব দেখতে সাইটটি খোলো।',
+    'How far you have come in each subject, and what to practise next.':
+        'প্রতিটি বিষয়ে তুমি কতদূর এগিয়েছ, আর এরপর কী অনুশীলন করবে।',
+    'Right answers': 'সঠিক উত্তর',
+    Mastered: 'আয়ত্ত',
+    Strong: 'দক্ষ',
+    '{0}% or more right over your last {1} answers, on at least {2} different days.':
+        'শেষ {1}টি উত্তরে {0}% বা তার বেশি সঠিক, অন্তত {2}টি আলাদা দিনে।',
+    '{0}% or more right over your last {1} answers.': 'শেষ {1}টি উত্তরে {0}% বা তার বেশি সঠিক।',
+    '{0} of {1} chapters mastered': '{1}টির মধ্যে {0}টি অধ্যায় আয়ত্ত',
+    '{0} strong': '{0}টি দক্ষ',
+    '{0}% right · {1} answers': '{0}% সঠিক · {1}টি উত্তর',
+    'Not started yet': 'এখনো শুরু হয়নি',
+    'Practise these next': 'এরপর এগুলো অনুশীলন করো',
+    'Starting…': 'শুরু হচ্ছে…',
+    'Search help': 'সাহায্যে খোঁজো',
+    'No article matches. Try another word.': 'কোনো লেখা মেলেনি। অন্য শব্দ দিয়ে খোঁজো।',
+    'Help with this page': 'এই পাতার সাহায্য',
+    'More in Help': 'সাহায্যে আরও পড়ো',
 } as const;

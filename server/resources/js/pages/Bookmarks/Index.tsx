@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react';
+import HelpLink from '@/components/HelpLink';
 import { useState } from 'react';
 import StudyCardView from '@/components/StudyCardView';
 import { t } from '@/lib/lang';
@@ -13,7 +14,10 @@ export default function Index({ bookmarks }: { bookmarks: Saved[] }) {
         <AppLayout title={t('Saved questions')}>
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold">{t('Saved questions')}</h1>
+                    <h1 className="flex items-center gap-1 text-2xl font-bold">
+                        {t('Saved questions')}
+                        <HelpLink article="saving-questions" />
+                    </h1>
                     <p className="mt-1 text-sm text-mute">
                         {t('{0} saved. Add a note to remember why, then print them for revision.', bookmarks.length)}
                     </p>
