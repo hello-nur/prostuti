@@ -38,6 +38,7 @@ import (
 	"app/handlers/adminnotices"
 	"app/handlers/adminnotifications"
 	"app/handlers/adminofficial"
+	"app/handlers/adminpaperlinks"
 	"app/handlers/adminparents"
 	"app/handlers/adminportal"
 	"app/handlers/adminpublicpages"
@@ -253,6 +254,8 @@ func Admin(route *routing.Router) {
 	notify.Delete("/official/sources/{source}", adminofficial.Destroy).Name("official.sources.destroy")
 	notify.Post("/official/sources/{source}/check", adminofficial.Check).Name("official.sources.check").Middleware(middleware.ThrottlePerMinute(10).WithBucket("official-checks"))
 	notify.Put("/official/items/{item}", adminofficial.UpdateItem).Name("official.items.update")
+	notify.Post("/official/papers", adminpaperlinks.Store).Name("official.papers.store")
+	notify.Put("/official/papers/{paper}", adminpaperlinks.Update).Name("official.papers.update")
 	notify.Get("/notifications", adminnotifications.Edit).Name("notifications.edit")
 	notify.Put("/notifications", adminnotifications.Update).Name("notifications.update")
 	notify.Post("/campaigns/audience", admincampaigns.Audience).Name("campaigns.audience")

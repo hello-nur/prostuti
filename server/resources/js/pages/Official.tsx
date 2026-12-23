@@ -2,9 +2,10 @@ import { Link, router } from '@inertiajs/react';
 import EmptyState from '@/components/EmptyState';
 import Icon from '@/components/Icon';
 import Pager from '@/components/Pager';
+import PaperLinks from '@/components/PaperLinks';
 import AppLayout from '@/layouts/AppLayout';
 import { dateLocale, say, t } from '@/lib/lang';
-import type { OfficialItem, OfficialKind, OfficialSource, Paginated } from '@/types';
+import type { OfficialItem, OfficialKind, OfficialSource, Paginated, PaperLink } from '@/types';
 
 interface Filters {
     kind: OfficialKind;
@@ -20,12 +21,14 @@ const tabs: { kind: OfficialKind; label: () => string }[] = [
 
 export default function Official({
     items,
+    papers,
     counts,
     sources,
     filters,
     narrow,
 }: {
     items: Paginated<OfficialItem>;
+    papers: PaperLink[];
     counts: Record<OfficialKind, number>;
     sources: OfficialSource[];
     filters: Filters;
@@ -48,7 +51,7 @@ export default function Official({
             <h1 className="text-2xl font-bold">{t('Board notices and routines')}</h1>
             <p className="mt-1 text-mute">
                 {t(
-                    'Collected from the official sites of the education boards and NCTB. Each one opens on its own site.',
+                    'Collected from the education boards, NCTB and other study sites. Each one names its source and opens there.',
                 )}
             </p>
 
@@ -120,14 +123,20 @@ export default function Official({
                         </a>
                     ))}
 
-            {items.data.length === 0 ? (
+            <PaperLinks papers={papers} />
+            {papers.length > 0 && items.data.length > 0 && (
+                <h2 className="mt-8 text-lg font-bold">{t('From the boards')}</h2>
+            )}
+
+            {items.data.length === 0 && papers.length === 0 && (
                 <EmptyState
                     icon="list"
                     text={t('Nothing here yet. We look at the official sites every few hours.')}
                     href="/notices"
                     action={t('See our notices')}
                 />
-            ) : (
+            )}
+            {items.data.length > 0 && (
                 <ul className="mt-4 grid gap-3">
                     {items.data.map((item) => (
                         <li key={item.id}>
