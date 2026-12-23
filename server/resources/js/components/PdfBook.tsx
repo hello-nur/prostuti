@@ -232,6 +232,11 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
                         ? t('Too many people are reading this book on Google Drive right now. Try again in a while.')
                         : t('This page could not be loaded. Check your internet and try again.')}
                 </p>
+                {to !== undefined && (
+                    <p className="mt-2 text-sm text-mute">
+                        {t('In the full book, this chapter is on pages {0} to {1} of the PDF.', first, to)}
+                    </p>
+                )}
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
                     <button
                         type="button"
@@ -245,7 +250,7 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
                         {t('Try again')}
                     </button>
                     <a href={book.url} target="_blank" rel="noreferrer" className="btn-soft">
-                        {t('Open in Google Drive')} ↗
+                        {t('Open the full book in Google Drive')} ↗
                     </a>
                 </div>
             </div>
