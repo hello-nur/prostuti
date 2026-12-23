@@ -5,6 +5,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/handlers/cqanswers"
 	"app/handlers/snaps"
 )
@@ -44,11 +45,17 @@ func StartSnap(r *web.Request) *web.Response {
 	return web.JSON(map[string]any{"snap": snap}).WithStatus(201)
 }
 
+// Snap also tells the app how long is left, or what went wrong.
 func Snap(r *web.Request) *web.Response {
 	snap, err := snaps.Own(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	return web.JSON(map[string]any{"snap": snap})
+	wait, problem, err := actions.AIPage(r, actions.AISnap, snap.ID, snap.UserID, snap.Status, snap.CreatedAt, snap.AIStartedAt, snap.Error)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(map[string]any{"snap": snap, "wait": wait, "problem": problem})
 }

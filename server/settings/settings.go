@@ -38,7 +38,9 @@ type Settings struct {
 	OTPMinutes  int    `json:"otp_minutes"`
 	OTPPerDay   int    `json:"otp_per_day"`
 
-	StudentAI        bool     `json:"student_ai"`
+	StudentAI bool `json:"student_ai"`
+	// ShareSiteAI lets students without a key of their own use the site's, within the daily limits.
+	ShareSiteAI      bool     `json:"share_site_ai"`
 	GroqKey          string   `json:"groq_key"`
 	GeminiKey        string   `json:"gemini_key"`
 	GroqModels       []string `json:"groq_models"`

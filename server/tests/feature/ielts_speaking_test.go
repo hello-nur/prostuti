@@ -43,6 +43,7 @@ func speakingTest(t *testing.T, client *laraveltest.Client, user models.User) (m
 
 func TestSpeakingPartnerTranscribesScoresAndDeletesRecordings(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk("local"))
+	shareSiteAI(t, client)
 	student := client.Create(factories.Student)
 	other := client.Create(factories.Student)
 
@@ -111,6 +112,7 @@ func TestSpeakingRecordingsAreKeptWhenTheStudentSavesThem(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk("local"))
 	ctx := client.Context()
 	cfg := settings.Defaults()
+	cfg.ShareSiteAI = true
 	cfg.StaffTwoFactor, cfg.SpeakingPerDay = false, 3
 	if err := settings.Save(ctx, cfg, nil); err != nil {
 		t.Fatal(err)

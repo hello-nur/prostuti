@@ -108,13 +108,13 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 - [x] Read opens a chapter's own pages of the NCTB textbook.
 - [x] A subject without page numbers opens its full book, marked as the full book.
-- [ ] Page numbers of the books that `book_chapters.json` does not have yet.
+- [x] Page numbers of every NCTB textbook we link, in both versions: 54 subjects, from Class 1 to HSC ICT.
 - [x] A row of subjects on every book and subject page, to switch without going back.
 - [x] Our own copy of a book, when its file is on the server, so that reading does not depend on Google Drive's limits.
 
 **Build:** Read shows the chapter's pages of NCTB's own PDF inside the site, from its first to its last page, counted from 1. It never downloads the whole book: a page needs a few hundred kilobytes, fetched in small parts straight from NCTB's Google Drive, or through our server when a browser cannot. When the book's file is in `storage/app/private/books`, for example `ssc_bio-bn.pdf`, everything comes from that copy instead and Google Drive is not asked. When Google Drive holds a book back because too many people opened it, Read says so and offers to try again. It always opens at the chapter's first page, offers "Continue from page" for the last page read, and follows the student's version, or opens the other version's book when only that one is known. A chapter without pages opens our own text when it has a published one. Otherwise its button says "Full book" and opens the subject's whole textbook in Google Drive's viewer, and the subject page says that reading by chapter is coming. Full textbooks keep their own Books menu.
 
-**Chapters:** a subject's chapters follow the contents page of its book, in number and name. `chapters.book_bn_from`, `book_bn_to`, `book_en_from` and `book_en_to` count from the first page of the PDF, not as printed. A starter chapter that the book does not have keeps its questions and comes last. The Android app keeps the numbers it was released with, in `chapters.app_number`.
+**Chapters:** a subject's chapters follow the contents page of its book, in number and name. In Class 1 to 8, Bangla and English have one book for both versions, so their chapters have one name. `chapters.book_bn_from`, `book_bn_to`, `book_en_from` and `book_en_to` count from the first page of the PDF, not as printed. They were checked against the pages themselves, because a contents page can be wrong. A starter chapter that the book does not have keeps its questions and comes last. The Android app keeps the numbers it was released with, in `chapters.app_number`.
 
 **Rights:** the books are NCTB's. Every page of a book names NCTB as its source and links to its original file. Whether to keep copies is the owner's decision, made book by book in Admin → Textbook files. Our own chapter texts are in our own words with our own drawings or free ones.
 

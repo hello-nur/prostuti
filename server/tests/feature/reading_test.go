@@ -114,6 +114,36 @@ func TestEveryStarterChapterPageIsInOrder(t *testing.T) {
 	}
 }
 
+func TestEveryTextbookOpensByChapter(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+	closed, err := db.Select[string](ctx, `select s.slug from subjects s
+		where s.book_bn is not null and not exists (select 1 from chapters c where c.subject_id = s.id and c.book_bn_from is not null)
+			or s.book_en <> s.book_bn and not exists (select 1 from chapters c where c.subject_id = s.id and c.book_en_from is not null)`)
+	if err != nil || len(closed) > 0 {
+		t.Fatalf("subjects whose book has no pages: %v (%v)", closed, err)
+	}
+
+	// A book that both versions share names its chapters once and opens at the same page for everyone.
+	student := client.Create(factories.Student)
+	for slug, name := range map[string]string{"c6_ban": "মিনু", "c7_eng": "My Study Guide"} {
+		second := versionedChapter(t, client, slug, 2)
+		if second.Name != name || second.NameBn != nil || second.NameEn != nil {
+			t.Errorf("%s: got %+v", slug, second)
+		}
+		for _, version := range models.StudyVersions {
+			student.StudyVersion = version
+			client.ActingAs(&student).Get(fmt.Sprintf("/read/%d", second.ID)).AssertOK().
+				AssertProp("chapter.name", name).AssertProp("book.from", *second.BookBnFrom)
+		}
+	}
+
+	// The starter questions stay under a chapter of the same topic, or after the book's chapters when it has none.
+	if last := versionedChapter(t, client, "c7_eng", 10); last.Name != "Parts of Speech" || last.ForApp() != 1 || last.BookBnFrom != nil {
+		t.Errorf("got %+v", last)
+	}
+}
+
 func TestStaffSetTheTextbookPagesOfASubject(t *testing.T) {
 	client := tests.New(t)
 	admin := client.Create(factories.SuperAdmin)
@@ -192,6 +222,7 @@ func TestTheBooksMenuHasTheTextbooksOfTheStudentsSubjects(t *testing.T) {
 		AssertProp("subject.books.0.url", *bio.BookBn).AssertProp("subject.books.0.mb", *bio.BookBnMB).
 		AssertProp("subject.books.1.url", *bio.BookEn)
 	// A subject without page numbers still leads to its whole book.
+	noBookPages(t, client, subject(t, client, "c6_sci").ID)
 	client.ActingAs(&student).Get("/subjects/c6_sci").AssertOK().
 		AssertProp("subject.book_bn", *subject(t, client, "c6_sci").BookBn).AssertProp("chapters.0.has_reading", false)
 	client.ActingAs(&student).Get("/books/c6_sci").AssertOK().AssertProp("subject.books.0.version", "bn")

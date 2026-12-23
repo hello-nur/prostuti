@@ -131,6 +131,7 @@ func TestStudentsBookmarkQuestionsWithNotes(t *testing.T) {
 
 func TestStudentsPracticeWithFreshAIQuestions(t *testing.T) {
 	client := tests.New(t)
+	shareSiteAI(t, client)
 	student := client.Create(factories.Student)
 	chapter := chapterOf(t, client, "ssc_phy", 2)
 
@@ -157,6 +158,7 @@ func TestStudentsPracticeWithFreshAIQuestions(t *testing.T) {
 	client.AssertDatabaseHas("questions", db.Values{"stem": "Which of these is a vector quantity?", "status": "review", "origin": "ai"})
 
 	limited := settings.Defaults()
+	limited.ShareSiteAI = true
 	limited.AIPracticePerDay = 1
 	if err := settings.Save(client.Context(), limited, nil); err != nil {
 		t.Fatal(err)
@@ -168,6 +170,7 @@ func TestStudentsPracticeWithFreshAIQuestions(t *testing.T) {
 
 func TestStudentsPracticeAcrossSubjectsWithAI(t *testing.T) {
 	client := tests.New(t)
+	shareSiteAI(t, client)
 	student := client.Create(factories.Student)
 	physics := chapterOf(t, client, "ssc_phy", 1)
 	chemistry := chapterOf(t, client, "ssc_che", 1)
@@ -211,6 +214,7 @@ func TestStudentsPracticeAcrossSubjectsWithAI(t *testing.T) {
 
 func TestStudentsAskTheAITutor(t *testing.T) {
 	client := tests.New(t)
+	shareSiteAI(t, client)
 	student := client.Create(factories.Student)
 	httpclienttest.New(client).Respond("api.groq.com/*", groqReply(`{"reply":"Velocity is speed in a given direction."}`))
 	as := client.ActingAs(&student)
@@ -232,6 +236,7 @@ func TestStudentsAskTheAITutor(t *testing.T) {
 		AssertProp("used", 1)
 
 	off := settings.Defaults()
+	off.ShareSiteAI = true
 	off.StudentAI = false
 	if err := settings.Save(client.Context(), off, nil); err != nil {
 		t.Fatal(err)

@@ -3,6 +3,7 @@ import { VersionCard } from '@/components/VersionSwitch';
 import { place } from '@/lang/places';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import { AskSupport } from '@/components/AIHelp';
 import AIKeySteps from '@/components/AIKeySteps';
 import { dateLocale, say, t } from '@/lib/lang';
 import Icon, { type IconName } from '@/components/Icon';
@@ -44,7 +45,6 @@ interface Study {
 interface AIKeyStatus {
     groq: string | null;
     gemini: string | null;
-    for_sets: boolean;
 }
 
 type Section = 'info' | 'look' | 'parents' | 'password' | 'ai' | 'data';
@@ -629,9 +629,8 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
 }
 
 function AIKeys({ keys }: { keys: AIKeyStatus }) {
-    const saved = keys.groq || keys.gemini;
-    // A key saved before this choice existed was for the tutor only, so it stays so until its owner says otherwise.
-    const form = useForm({ groq_key: '', gemini_key: '', for_sets: saved ? keys.for_sets : true });
+    const saved = keys.groq;
+    const form = useForm({ groq_key: '' });
     const [testing, setTesting] = useState(false);
     const errors = usePage<{ errors: Record<string, string> }>().props.errors;
 
@@ -643,12 +642,8 @@ function AIKeys({ keys }: { keys: AIKeyStatus }) {
                         {t('Your AI key (free)')}
                     </h2>
                     <p className="mt-1 text-sm text-mute">
-                        {t('Add your own free Groq or Google Gemini key and the')}{' '}
-                        <Link href="/tutor" className="text-pri underline">
-                            {t('AI tutor')}
-                        </Link>{' '}
                         {t(
-                            'uses it, with no daily limit. Without one you use Prostuti’s shared tutor, which has a daily limit.',
+                            'Every AI feature on your account runs on this key: the tutor, AI practice and tests, photo questions, answer marking and IELTS. It works for you only, and Prostuti sets no daily limit on it.',
                         )}
                     </p>
                 </div>
@@ -660,12 +655,12 @@ function AIKeys({ keys }: { keys: AIKeyStatus }) {
             <AIKeySteps />
 
             <form
-                className="mt-5 grid gap-4 sm:grid-cols-2"
+                className="mt-5 grid gap-4"
                 onSubmit={(e) => {
                     e.preventDefault();
                     form.put('/profile/ai-keys', {
                         preserveScroll: true,
-                        onSuccess: () => form.reset('groq_key', 'gemini_key'),
+                        onSuccess: () => form.reset(),
                     });
                 }}
             >
@@ -679,42 +674,20 @@ function AIKeys({ keys }: { keys: AIKeyStatus }) {
                     onChange={(v) => form.setData('groq_key', v)}
                     onRemove={() => router.delete('/profile/ai-keys/groq', { preserveScroll: true })}
                 />
-                <KeyField
-                    id="gemini-key"
-                    label={t('Google Gemini API key (optional backup)')}
-                    placeholder="AIza…"
-                    saved={keys.gemini}
-                    value={form.data.gemini_key}
-                    error={form.errors.gemini_key}
-                    onChange={(v) => form.setData('gemini_key', v)}
-                    onRemove={() => router.delete('/profile/ai-keys/gemini', { preserveScroll: true })}
-                />
-                <label className="flex items-start gap-2 text-sm sm:col-span-2">
-                    <input
-                        type="checkbox"
-                        className="mt-0.5 size-4 accent-[var(--color-pri)]"
-                        checked={form.data.for_sets}
-                        onChange={(e) => {
-                            const on = e.target.checked;
-                            form.setData('for_sets', on);
-                            // With a key saved, the choice counts at once.
-                            if (saved) router.put('/profile/ai-keys', { for_sets: on }, { preserveScroll: true });
-                        }}
-                    />
-                    <span>
-                        <span className="font-medium">{t('Use my key for AI practice and AI tests too')}</span>
-                        <span className="block text-mute">
-                            {t(
-                                'Your sets no longer wait behind other students’ and have no daily limit. The tutor always uses your key.',
-                            )}
-                        </span>
-                    </span>
-                </label>
-                <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
-                    <button
-                        className="btn-pri"
-                        disabled={form.processing || (!form.data.groq_key.trim() && !form.data.gemini_key.trim())}
-                    >
+                {keys.gemini && (
+                    <p className="text-sm text-mute">
+                        {t('Your saved Gemini key ({0}) is no longer used.', keys.gemini)}{' '}
+                        <button
+                            type="button"
+                            className="text-bad underline"
+                            onClick={() => router.delete('/profile/ai-keys/gemini', { preserveScroll: true })}
+                        >
+                            {t('Remove')}
+                        </button>
+                    </p>
+                )}
+                <div className="flex flex-wrap items-center gap-2">
+                    <button className="btn-pri" disabled={form.processing || !form.data.groq_key.trim()}>
                         <Icon name="key" className="size-4" />
                         {t('Save key')}
                     </button>
@@ -742,8 +715,9 @@ function AIKeys({ keys }: { keys: AIKeyStatus }) {
             </form>
             <p className="mt-3 text-xs text-mute">
                 {t(
-                    'Your key is stored encrypted and is never shown again, even to you. Prostuti sends it only to Groq or Google, only for what you switched on here. You can remove it at any time.',
-                )}
+                    'Your key is stored encrypted and is never shown again, even to you. Prostuti sends it only to Groq, only for what you ask AI to do. You can remove it at any time.',
+                )}{' '}
+                <AskSupport className="inline-flex items-center gap-1 font-medium text-pri underline" />
             </p>
         </section>
     );

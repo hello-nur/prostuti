@@ -1,11 +1,12 @@
 import { place } from '@/lang/places';
+import { AIKeyNeeded } from '@/components/AIHelp';
 import HelpLink from '@/components/HelpLink';
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 import { useVersion } from '@/components/VersionSwitch';
 import AppLayout from '@/layouts/AppLayout';
 import { say, t } from '@/lib/lang';
-import type { Chapter, MockTemplate, Subject, Topic, Track } from '@/types';
+import type { Chapter, MockTemplate, SharedProps, Subject, Topic, Track } from '@/types';
 
 const levels = [t('Any'), t('Very easy'), t('Easy'), t('Medium'), t('Hard'), t('Very hard')];
 
@@ -49,6 +50,7 @@ export default function Create({
     form.transform((data) => ({ ...data, year: data.year ? Number(data.year) : 0 }));
     const mock = form.data.mode === 'mock';
     const ai = form.data.source === 'ai';
+    const needsKey = usePage<SharedProps>().props.aiState === 'needs_key';
     const byChapter = useMemo(() => {
         const map = new Map<number, Topic[]>();
         topics.forEach((t) => map.set(t.chapter_id, [...(map.get(t.chapter_id) ?? []), t]));
@@ -200,7 +202,9 @@ export default function Create({
                         </div>
                     )}
                     {form.errors.subject_ids && <p className="mt-3 text-sm text-bad">{form.errors.subject_ids}</p>}
-                    {ai ? (
+                    {ai && needsKey ? (
+                        <AIKeyNeeded className="mt-4" />
+                    ) : ai ? (
                         <div className="card mt-4 p-3">
                             <div className="flex items-baseline justify-between gap-3">
                                 <p className="label">{t('Chapters')}</p>
@@ -530,7 +534,9 @@ export default function Create({
                         className="btn-pri w-full"
                         disabled={
                             form.processing ||
-                            (ai ? form.data.ai_chapter_ids.length === 0 : form.data.subject_ids.length === 0)
+                            (ai
+                                ? needsKey || form.data.ai_chapter_ids.length === 0
+                                : form.data.subject_ids.length === 0)
                         }
                     >
                         {mock ? t('Start test') : t('Start practice')}

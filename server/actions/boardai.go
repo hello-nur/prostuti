@@ -17,10 +17,10 @@ import (
 // boardTries is how many times the AI tutor may write an answer before a person takes over.
 const boardTries = 2
 
-// BoardAIOn reports whether the AI tutor answers new board questions right now: switched on for the board, with
-// student AI on, a key set and budget left.
-func BoardAIOn(ctx context.Context) bool {
-	cfg, err := studyAI(ctx)
+// BoardAIOn reports whether the AI tutor answers this student's new board questions right now: switched on for the
+// board, and with AI for the student. Their other questions go to a teacher.
+func BoardAIOn(ctx context.Context, userID int64) bool {
+	_, cfg, err := StudentAI(ctx, userID)
 
 	return err == nil && cfg.Board.AIAnswers
 }
@@ -35,8 +35,9 @@ func HandToBoardAI(ctx context.Context, questionID int64) error {
 }
 
 // AnswerBoardWithAI has the AI tutor answer a waiting question. A second reading checks the answer, and only one that
-// passes is shown to students. Anything else is kept as a hidden draft for staff, with the reason.
-func AnswerBoardWithAI(ctx context.Context, questionID int64) error {
+// passes is shown to students. Anything else is kept as a hidden draft for staff, with the reason. It runs on the
+// student's own AI, or on the site's key when staff asked for the answer.
+func AnswerBoardWithAI(ctx context.Context, questionID int64, byStaff bool) error {
 	q, err := model.Find[models.BoardQuestion](ctx, questionID)
 	if db.IsNotFound(err) {
 		return nil
@@ -47,12 +48,17 @@ func AnswerBoardWithAI(ctx context.Context, questionID int64) error {
 	if q.AIStatus == nil || *q.AIStatus != models.BoardAIWaiting {
 		return nil
 	}
-	if _, err := studyAI(ctx); err != nil {
-		return settleBoardAI(ctx, q, models.BoardAIFailed, err.Error(), "")
-	}
-	client, err := services.AI(ctx)
-	if err != nil {
-		return err
+	var client *ai.Client
+	if byStaff {
+		if client, err = services.AI(ctx); err != nil {
+			return err
+		}
+	} else {
+		access, _, err := StudentAI(ctx, q.UserID)
+		if err != nil {
+			return settleBoardAI(ctx, q, models.BoardAIFailed, err.Error(), "")
+		}
+		client = access.Client
 	}
 	items, err := BoardItems(ctx, BoardFilter{ID: q.ID})
 	if err != nil {

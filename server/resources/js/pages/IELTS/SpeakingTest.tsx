@@ -1,6 +1,8 @@
 import { Link, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
+import { AIFailed, AIWaiting } from '@/components/AIHelp';
 import AppLayout from '@/layouts/AppLayout';
+import type { AITask } from '@/types';
 import { say, t } from '@/lib/lang';
 
 interface Answer {
@@ -96,7 +98,17 @@ function Recorder({ test, answer, maxSeconds }: { test: Test; answer: Answer; ma
     );
 }
 
-export default function SpeakingTest({ test, max_seconds }: { test: Test; max_seconds: number }) {
+export default function SpeakingTest({
+    test,
+    max_seconds,
+    wait,
+    problem: failure,
+}: {
+    test: Test;
+    max_seconds: number;
+    wait: AITask | null;
+    problem: string;
+}) {
     const [keep, setKeep] = useState(test.keep);
     const [problem, setProblem] = useState('');
     useEffect(() => {
@@ -122,16 +134,14 @@ export default function SpeakingTest({ test, max_seconds }: { test: Test; max_se
             <h1 className="mt-2 text-2xl font-bold">{t('Speaking test')}</h1>
 
             {test.status === 'pending' && (
-                <p className="card mt-6 p-6 text-center text-mute">
-                    {t('Listening to your answers and scoring them… this takes a minute or two.')}
-                </p>
+                <AIWaiting title={t('Listening to your answers and scoring them…')} wait={wait} />
             )}
             {test.status === 'failed' && (
-                <p className="card mt-6 p-6 text-center text-bad">
-                    {t(
-                        'The AI could not score this test. It does not count towards today’s limit, so please try again.',
-                    )}
-                </p>
+                <AIFailed problem={failure} text={t('The AI could not score this test. Please try again in a minute.')}>
+                    <Link href="/ielts/speaking" className="btn-soft">
+                        {t('Try again')}
+                    </Link>
+                </AIFailed>
             )}
             {test.bands && (
                 <section className="card mt-6 p-5">

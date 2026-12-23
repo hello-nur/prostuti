@@ -107,6 +107,7 @@ func TestStudentsAskModeratorsApproveAndTeachersAnswer(t *testing.T) {
 
 func TestTheAITutorAnswersChecksAndLeavesDoubtsToPeople(t *testing.T) {
 	client := tests.New(t)
+	shareSiteAI(t, client)
 	ctx := client.Context()
 	student := client.Create(factories.Student)
 	other := client.Create(factories.Student)

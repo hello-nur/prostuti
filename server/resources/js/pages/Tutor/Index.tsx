@@ -5,7 +5,7 @@ import AIText from '@/components/AIText';
 import { dateLocale, say, t } from '@/lib/lang';
 import Icon from '@/components/Icon';
 import MathText from '@/components/MathText';
-import AIKeySteps from '@/components/AIKeySteps';
+import { AIKeyNeeded, AskSupport } from '@/components/AIHelp';
 import AppLayout from '@/layouts/AppLayout';
 import type { SharedProps } from '@/types';
 
@@ -56,7 +56,12 @@ const dateText = (iso: string) =>
     new Date(iso).toLocaleString(dateLocale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 /** Asks the tutor and passes the answer on as it grows. It returns what went wrong, or '' once the answer is saved. */
-async function streamAnswer(chatId: string, message: string, onText: (text: string) => void): Promise<string> {
+async function streamAnswer(
+    chatId: string,
+    message: string,
+    onText: (text: string) => void,
+    signal: AbortSignal,
+): Promise<string> {
     const lost = t('The connection broke. If the answer is not here in a minute, ask again.');
     try {
         const token = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
@@ -68,6 +73,7 @@ async function streamAnswer(chatId: string, message: string, onText: (text: stri
                 'X-XSRF-TOKEN': token ? decodeURIComponent(token[1]) : '',
             },
             body: JSON.stringify({ message }),
+            signal,
         });
         if (!res.ok || !res.body) {
             const body = (await res.json().catch(() => null)) as { message?: string } | null;
@@ -129,13 +135,18 @@ export default function Index({
     saved: number;
     friends?: Friend[];
 }) {
-    const user = usePage<SharedProps>().props.auth.user!;
+    const { auth, aiState, aiPending } = usePage<SharedProps>().props;
+    const user = auth.user!;
     const form = useForm({ message: '' });
     const [asking, setAsking] = useState('');
     // The answer so far, while the tutor writes it.
     const [answer, setAnswer] = useState('');
-    const openChat = useRef(chat?.uuid);
-    openChat.current = chat?.uuid;
+    // Leaving the chat closes the connection. The tutor writes on, and the server then sends a notification.
+    const stream = useRef<{ chat: string; stop: AbortController } | null>(null);
+    useEffect(() => {
+        if (stream.current && stream.current.chat !== chat?.uuid) stream.current.stop.abort();
+    }, [chat?.uuid]);
+    useEffect(() => () => stream.current?.stop.abort(), []);
     const [newChatOpen, setNewChatOpen] = useState(false);
     const [listOpen, setListOpen] = useState(false);
     const [onlyBookmarked, setOnlyBookmarked] = useState(false);
@@ -172,18 +183,20 @@ export default function Index({
         setAsking(text);
         setAnswer('');
         form.setData('message', '');
-        const failed = await streamAnswer(chatId, text, setAnswer);
+        const stop = new AbortController();
+        stream.current = { chat: chatId, stop };
+        const failed = await streamAnswer(chatId, text, setAnswer, stop.signal);
+        if (stop.signal.aborted) {
+            setAsking('');
+            setAnswer('');
+            return;
+        }
         if (failed) {
             // The question goes back in the box, unless the student is already typing the next one.
             form.setData((data) => ({ ...data, message: data.message || text }));
             form.setError('message', failed);
             setAsking('');
             setAnswer('');
-            return;
-        }
-        // The student may have opened another chat or page meanwhile: the answer waits in its own chat.
-        if (openChat.current !== chatId) {
-            setAsking('');
             return;
         }
         router.reload({
@@ -210,7 +223,6 @@ export default function Index({
                 onSuccess: (page) => {
                     const created = (page.props as { chat?: Chat | null }).chat;
                     if (created) {
-                        openChat.current = created.uuid;
                         void ask(message, created.uuid);
                     } else setAsking('');
                 },
@@ -403,8 +415,10 @@ export default function Index({
                         )}
                     </header>
 
-                    {!enabled ? (
-                        <KeyGuide />
+                    {aiState === 'needs_key' ? (
+                        <AIKeyNeeded />
+                    ) : !enabled ? (
+                        <p className="card mt-6 p-6 text-center text-mute">{t('AI is turned off right now')}</p>
                     ) : (
                         <>
                             {!ownKey && (
@@ -415,7 +429,7 @@ export default function Index({
                                         left !== null ? t(': {0} of {1} questions left today', left, limit) : '',
                                     )}{' '}
                                     <Link href="/profile?section=ai" className="font-medium text-pri underline">
-                                        {t('Add your own free Groq or Gemini key')}
+                                        {t('Add your own free Groq key')}
                                     </Link>{' '}
                                     {t('for no daily limit.')}
                                 </p>
@@ -513,6 +527,11 @@ export default function Index({
                                         )}
                                     </>
                                 )}
+                                {!asking && (aiPending ?? 0) > 0 && messages.at(-1)?.role === 'user' && (
+                                    <div className="card w-fit px-4 py-3 text-sm text-mute print:hidden">
+                                        <span className="inline-block animate-pulse">{t('Thinking…')}</span>
+                                    </div>
+                                )}
                                 <div ref={end} />
                             </div>
 
@@ -552,7 +571,12 @@ export default function Index({
                                         {t('Ask')}
                                     </button>
                                 </div>
-                                {form.errors.message && <p className="mt-1 text-sm text-bad">{form.errors.message}</p>}
+                                {form.errors.message && (
+                                    <p className="mt-1 text-sm text-bad">
+                                        {form.errors.message}{' '}
+                                        <AskSupport className="inline-flex items-center gap-1 font-medium text-pri underline" />
+                                    </p>
+                                )}
                                 <p className="mt-1 text-xs text-mute">
                                     {t(
                                         'Enter to send, Shift + Enter for a new line.{0}{1}',
@@ -952,20 +976,3 @@ function NewChat({ subjects, onClose }: { subjects: Subject[]; onClose: () => vo
 }
 
 /** Shown when the shared tutor is off and the student has no key of their own. */
-function KeyGuide() {
-    return (
-        <div className="card mt-6 p-6">
-            <h2 className="text-lg font-semibold">{t('Turn on your AI tutor (free)')}</h2>
-            <p className="mt-1 text-sm text-mute">
-                {t(
-                    'The shared tutor is off right now. Add your own free AI key once and the tutor works for you, with no daily limit.',
-                )}
-            </p>
-            <AIKeySteps />
-            <Link href="/profile?section=ai" className="btn-pri mt-4">
-                <Icon name="key" className="size-4" />
-                {t('Add my key')}
-            </Link>
-        </div>
-    );
-}

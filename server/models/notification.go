@@ -17,6 +17,8 @@ const (
 	NoteSupport = "support"
 	// NoteStaff is work for one staff member, such as an answer on a report assigned to them.
 	NoteStaff = "staff"
+	// NoteAI says that something the student asked the AI for is ready.
+	NoteAI = "ai"
 )
 
 // PushSubscription is one phone (a Firebase token) or browser (a web push endpoint) that receives notifications.

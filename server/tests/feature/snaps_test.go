@@ -49,6 +49,7 @@ func publishedMCQ(t *testing.T, client *laraveltest.Client, chapter models.Chapt
 
 func TestSnapsExplainAPhotoAndPreferBankQuestions(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk("local"))
+	shareSiteAI(t, client)
 	student := client.Create(factories.Student)
 	other := client.Create(factories.Student)
 	chapter := chapterOf(t, client, "ssc_phy", 2)
@@ -101,6 +102,7 @@ func TestSnapsHaveADailyLimit(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk("local"))
 	student := client.Create(factories.Student)
 	cfg := settings.Defaults()
+	cfg.ShareSiteAI = true
 	cfg.SnapPerDay = 1
 	if err := settings.Save(client.Context(), cfg, nil); err != nil {
 		t.Fatal(err)

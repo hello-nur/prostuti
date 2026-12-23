@@ -32,6 +32,8 @@ type Page struct {
 	PerDay   int                 `json:"per_day"`
 	// AI is whether the AI tutor answers new questions right now.
 	AI bool `json:"ai"`
+	// NeedsKey is whether it would, if the student had an AI key of their own.
+	NeedsKey bool `json:"needs_key"`
 }
 
 type SubjectOption struct {
@@ -63,7 +65,14 @@ func Load(r *web.Request) (Page, error) {
 	if err != nil {
 		return Page{}, err
 	}
-	page := Page{Subjects: []SubjectOption{}, PerDay: cfg.Board.QuestionsPerDay, AI: actions.BoardAIOn(r)}
+	page := Page{Subjects: []SubjectOption{}, PerDay: cfg.Board.QuestionsPerDay, AI: actions.BoardAIOn(r, user.ID)}
+	if cfg.Board.AIAnswers && !page.AI {
+		state, err := actions.AIState(r, user.ID)
+		if err != nil {
+			return Page{}, err
+		}
+		page.NeedsKey = state == actions.AINeedsKey
+	}
 	ids, err := subjectsOf(r, &page)
 	if err != nil {
 		return Page{}, err
@@ -166,8 +175,8 @@ func Ask(r *web.Request) (models.BoardQuestion, *web.Response) {
 	if err != nil {
 		return models.BoardQuestion{}, web.Fail(err)
 	}
-	if actions.BoardAIOn(r) {
-		if err := AskAI(r, q.ID); err != nil {
+	if actions.BoardAIOn(r, q.UserID) {
+		if err := AskAI(r, q.ID, false); err != nil {
 			return models.BoardQuestion{}, web.Fail(err)
 		}
 	}
@@ -175,12 +184,12 @@ func Ask(r *web.Request) (models.BoardQuestion, *web.Response) {
 	return q, nil
 }
 
-// AskAI queues a question for the AI tutor.
-func AskAI(r *web.Request, questionID int64) error {
+// AskAI queues a question for the AI tutor, on the student's own AI or, for staff, the site's key.
+func AskAI(r *web.Request, questionID int64, byStaff bool) error {
 	if err := actions.HandToBoardAI(r, questionID); err != nil {
 		return err
 	}
-	_, err := queue.Dispatch(r, jobs.AnswerBoardQuestion{QuestionID: questionID})
+	_, err := queue.Dispatch(r, jobs.AnswerBoardQuestion{QuestionID: questionID, ByStaff: byStaff})
 
 	return err
 }
@@ -189,7 +198,7 @@ func Store(r *web.Request) *web.Response {
 	if _, resp := Ask(r); resp != nil {
 		return resp
 	}
-	if actions.BoardAIOn(r) {
+	if actions.BoardAIOn(r, models.CurrentUser(r).ID) {
 		lang.Flash(r, "toast", "Sent. The AI tutor is writing your answer. · পাঠানো হয়েছে। এআই টিউটর উত্তর লিখছে।")
 	} else {
 		lang.Flash(r, "toast", "Sent. A moderator checks it, then a teacher answers. · পাঠানো হয়েছে। যাচাইয়ের পর শিক্ষক উত্তর দেবেন।")

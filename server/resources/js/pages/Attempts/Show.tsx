@@ -1,5 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { AIFailed, LeaveNote, progressOf } from '@/components/AIHelp';
 import AnswerByType, { type TypedResponse } from '@/components/AnswerByType';
 import { t } from '@/lib/lang';
 import BookmarkButton from '@/components/BookmarkButton';
@@ -72,6 +73,7 @@ interface Writing {
     ready: number;
     count: number;
     started: boolean;
+    ahead: number;
     seconds_left: number;
     chapters: string[] | null;
 }
@@ -97,7 +99,9 @@ export default function Show({
     cards = [],
     fresh = [],
     writing = null,
+    problem = '',
 }: {
+    problem?: string;
     writing?: Writing | null;
     cards?: Card[];
     fresh?: number[];
@@ -287,7 +291,7 @@ export default function Show({
     // Browsers slow the timers of a tab in the background, so coming back to it asks at once.
     useEffect(() => {
         if (!preparing) return;
-        const look = () => router.reload({ only: ['attempt', 'questions', 'writing', 'now'] });
+        const look = () => router.reload({ only: ['attempt', 'questions', 'writing', 'now', 'problem'] });
         const back = () => document.visibilityState === 'visible' && look();
         const id = setInterval(look, 2000);
         document.addEventListener('visibilitychange', back);
@@ -298,7 +302,25 @@ export default function Show({
     }, [preparing]);
 
     // Practice begins with the first questions while the AI writes the rest.
-    if ((preparing && questions.length === 0) || attempt.ai_status === 'failed') {
+    if (attempt.ai_status === 'failed') {
+        return (
+            <AppLayout title={testTitle(attempt.title)}>
+                <div className="mx-auto max-w-xl">
+                    <AIFailed
+                        problem={problem}
+                        text={t(
+                            'It could not write this set. Try again in a few minutes, or practise from the question bank.',
+                        )}
+                    >
+                        <Link href={mock ? '/tests/new' : '/ai-practice'} className="btn-soft">
+                            {t('Try again')}
+                        </Link>
+                    </AIFailed>
+                </div>
+            </AppLayout>
+        );
+    }
+    if (preparing && questions.length === 0) {
         return (
             <AppLayout title={testTitle(attempt.title)}>
                 <section className="card mx-auto max-w-md p-6 text-center" aria-live="polite">
@@ -307,39 +329,14 @@ export default function Show({
                             <h1 className="font-semibold">{t('Writing your questions…')}</h1>
                             {writing && <RequestedSet attempt={attempt} writing={writing} />}
                             {writing && <WritingProgress writing={writing} />}
-                            <p className="mt-3 text-sm text-mute">
-                                {t(
-                                    'The AI writes them and a second check confirms every answer. You can leave this page: the set waits for you in My tests.',
-                                )}
-                            </p>
+                            <LeaveNote />
                             {mock && (
                                 <p className="mt-1 text-sm text-mute">
-                                    {t('The clock starts when all the questions are ready.')}
+                                    {t('The clock starts when the questions are ready and you open the test.')}
                                 </p>
                             )}
                         </>
-                    ) : (
-                        <>
-                            <h1 className="font-semibold text-bad">{t('The AI could not write this set')}</h1>
-                            <p className="mt-1 text-sm text-mute">
-                                {/rate limited|status 429|budget/.test(attempt.ai_error ?? '')
-                                    ? t(
-                                          'The free AI limit is used up for now. This set did not count against your daily limit. Try again later, or practise from the question bank.',
-                                      )
-                                    : t(
-                                          'It did not count against your daily limit. Try again in a few minutes, or practise from the question bank.',
-                                      )}
-                            </p>
-                            <div className="mt-4 flex justify-center gap-2">
-                                <Link href="/ai-practice" className="btn-pri py-2">
-                                    {t('Try again')}
-                                </Link>
-                                <Link href="/tests/new" className="btn-soft py-2">
-                                    {t('Question bank')}
-                                </Link>
-                            </div>
-                        </>
-                    )}
+                    ) : null}
                 </section>
             </AppLayout>
         );
@@ -432,7 +429,8 @@ export default function Show({
                                 'You asked for {0} questions. The AI had {1} that passed its check.',
                                 attempt.settings?.count,
                                 questions.length,
-                            )}
+                            )}{' '}
+                            {problem === 'limit' && t('Your free Groq limit ran out before the rest.')}
                         </p>
                     )}
                     {waiting && exam && <Waiting exam={exam} />}
@@ -646,7 +644,6 @@ function RequestedSet({ attempt, writing }: { attempt: Attempt; writing: Writing
 }
 
 function WritingProgress({ writing }: { writing: Writing }) {
-    const left = writing.seconds_left;
     const share = Math.round((writing.ready / Math.max(1, writing.count)) * 100);
     return (
         <div className="mt-3" aria-live="polite">
@@ -666,11 +663,7 @@ function WritingProgress({ writing }: { writing: Writing }) {
             <p className="mt-2 text-sm">
                 {t('{0} of {1} ready', writing.ready, writing.count)}
                 {' · '}
-                {!writing.started
-                    ? t('Waiting for its turn')
-                    : left < 60
-                      ? t('about {0} seconds left', Math.ceil(left / 5) * 5)
-                      : t('about {0} minutes left', Math.ceil(left / 60))}
+                {progressOf(writing)}
             </p>
         </div>
     );

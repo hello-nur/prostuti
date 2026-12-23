@@ -55,15 +55,17 @@ func Index(r *web.Request) *web.Response {
 	}
 	limit, why := actions.SpeakingOpen(r, user.ID)
 	closed := ""
-	if why != nil {
-		closed = lang.Text(r, why.Error())
-	} else if ready, err := actions.SpeakingReady(r); err != nil {
+	ready, err := actions.SpeakingReady(r)
+	if err != nil {
 		return web.Fail(err)
-	} else if !ready {
+	}
+	if !ready {
 		closed = lang.Text(r, actions.ErrSpeakingNoPrompts.Error())
+	} else if why != nil {
+		closed = lang.Text(r, why.Error())
 	}
 
-	return inertia.Render("IELTS/Speaking", inertia.Props{"past": past, "current": current, "used": used, "limit": limit, "closed": closed})
+	return inertia.Render("IELTS/Speaking", inertia.Props{"past": past, "current": current, "used": used, "limit": limit, "closed": closed, "ready": ready})
 }
 
 // Start begins a test, for the website and the app.
@@ -116,6 +118,12 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	data, err := Data(r, test)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	data["wait"], data["problem"], err = actions.AIPage(r, actions.AISpeaking, test.ID, test.UserID, test.Status, test.UpdatedAt,
+		test.AIStartedAt, test.Error)
 	if err != nil {
 		return web.Fail(err)
 	}

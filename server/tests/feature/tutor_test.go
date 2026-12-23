@@ -29,6 +29,7 @@ func latestTutorChat(t *testing.T, client *laraveltest.Client, userID int64) mod
 
 func TestStudentsKeepTutorChatsBySubjectAndBookmarkThem(t *testing.T) {
 	client := tests.New(t)
+	shareSiteAI(t, client)
 	student := client.Create(factories.Student)
 	other := client.Create(factories.Student)
 	fake := httpclienttest.New(client)
@@ -92,6 +93,7 @@ func TestStudentsUseTheirOwnAIKeyForTheTutor(t *testing.T) {
 	as := client.ActingAs(&student).From("/profile")
 
 	cfg := settings.Defaults()
+	cfg.ShareSiteAI = true
 	cfg.TutorPerDay = 1
 	if err := settings.Save(client.Context(), cfg, nil); err != nil {
 		t.Fatal(err)
@@ -128,6 +130,7 @@ func TestStudentsUseTheirOwnAIKeyForTheTutor(t *testing.T) {
 
 func TestTheAppTutorAPIKeepsItsShape(t *testing.T) {
 	client := tests.New(t)
+	shareSiteAI(t, client)
 	student := client.Create(factories.Student)
 	httpclienttest.New(client).Respond("api.groq.com/*", groqReply(`{"reply":"Photosynthesis makes food from light."}`))
 	app := tokenBrowser(t, client, &student)

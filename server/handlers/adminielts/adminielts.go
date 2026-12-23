@@ -93,7 +93,7 @@ func Index(r *web.Request) *web.Response {
 
 	return inertia.Render("Admin/IELTS", inertia.Props{
 		"parts": parts, "limits": limits(cfg), "uses": uses, "group": ielts,
-		"ai": map[string]bool{"on": actions.StudyAIOn(r), "speech": client.GroqKey != ""},
+		"ai": map[string]bool{"on": actions.StudyAIOn(r), "speech": !cfg.ShareSiteAI || client.GroqKey != ""},
 		"can": map[string]bool{
 			"add": can(permissions.QuestionsEdit), "load": can(permissions.QuestionsPublish),
 			"limits": can(permissions.AISettings), "settings": can(permissions.SettingsEdit),

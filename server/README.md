@@ -39,7 +39,7 @@ Most switches live in the admin panel, not in `.env`, and apply within a minute:
 
 - **Sign-in:** Google on or off, Android app client IDs, phone sign-in on or off.
 - **SMS and codes:** the SMS gateway (log only, or your BD provider's HTTP API with `{phone}`, `{phone_local}`, `{message}`, `{api_key}`, `{sender_id}` placeholders), the code message, how long a code works, and how many codes a number may get per day. Use **Send a test SMS** after saving. Phone sign-in starts **off**: turn it on once the gateway works.
-- **AI for students:** on or off, Groq and Gemini keys and models (used instead of the `.env` keys), daily limits per student, and a monthly token budget that stops all AI when reached.
+- **AI for students:** on or off, Groq and Gemini keys and models (used instead of the `.env` keys), daily limits per student, and a monthly token budget that stops the site's AI when reached. Each student's AI runs on the free Groq key they save on their own profile, with no daily limit. **Let students without their own key use the site's key** is off to begin with; the site's keys then run only staff work.
 - **Security:** set the default two-factor policy for staff. Super admins can override it per person in **Admin → Users → Actions** (`Inherit`, `Required` or `Optional`); staff can turn their own authenticator on or off from **Two-factor** in the account menu when their policy is optional. Turning off the default does not disable authenticators already enrolled.
 - **Site:** support email and phone, and a notice shown to every student.
 

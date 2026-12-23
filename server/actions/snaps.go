@@ -2,6 +2,7 @@ package actions
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"sort"
@@ -14,8 +15,9 @@ import (
 	"app/ai"
 	"app/catalog"
 	"app/models"
-	"app/services"
 )
+
+var errNothingRead = errors.New("no question could be read in the photo")
 
 // SnapsUsed counts the photos a student sent in the last 24 hours, failed ones aside.
 func SnapsUsed(ctx context.Context, userID int64) (int, error) {
@@ -25,24 +27,25 @@ func SnapsUsed(ctx context.Context, userID int64) (int, error) {
 	return int(n), err
 }
 
-// SnapOpen returns the daily limit when a student may send a photo now, or why not.
+// SnapOpen returns the daily limit (0 for none) when a student may send a photo now, or why not.
 func SnapOpen(ctx context.Context, userID int64) (int, error) {
-	cfg, err := studyAI(ctx)
+	access, cfg, err := StudentAI(ctx, userID)
 	if err != nil {
-		return cfg.SnapPerDay, err
+		return 0, err
 	}
 	if cfg.SnapPerDay <= 0 {
 		return 0, ErrStudyAIOff
 	}
-	used, err := SnapsUsed(ctx, userID)
-	if err != nil {
-		return cfg.SnapPerDay, err
+	limit := access.limited(cfg.SnapPerDay)
+	if limit == 0 {
+		return 0, nil
 	}
-	if used >= cfg.SnapPerDay {
-		return cfg.SnapPerDay, ErrAILimit
+	used, err := SnapsUsed(ctx, userID)
+	if err == nil && used >= limit {
+		err = ErrAILimit
 	}
 
-	return cfg.SnapPerDay, nil
+	return limit, err
 }
 
 // StartSnap keeps the photo; jobs.SolveSnap then explains it.
@@ -72,13 +75,10 @@ func SolveSnap(ctx context.Context, snapID int64) error {
 	if snap.Status != models.SnapPending {
 		return nil
 	}
-	fail := func(err error) error {
-		message := err.Error()
-		if len(message) > 480 {
-			message = message[:480] + "…"
-		}
-		return model.Update(ctx, &snap, db.Values{"status": models.SnapFailed, "error": message})
+	if err := startAI(ctx, AISnap, snap.ID); err != nil {
+		return err
 	}
+	fail := func(err error) error { return endAI(ctx, AISnap, snap.ID, snap.UserID, nil, err) }
 	user, err := model.Query[models.User]().With("student").Find(ctx, snap.UserID)
 	if err != nil {
 		return err
@@ -91,16 +91,16 @@ func SolveSnap(ctx context.Context, snapID int64) error {
 	if err != nil {
 		return fail(err)
 	}
-	client, err := services.AI(ctx)
+	access, _, err := StudentAI(ctx, user.ID)
 	if err != nil {
-		return err
+		return fail(err)
 	}
-	res, err := client.ExplainSnap(ctx, level, snap.Language, chapters, photo, &user.ID)
+	res, err := access.Client.ExplainSnap(ctx, level, snap.Language, chapters, photo, &user.ID)
 	if err != nil {
 		return fail(err)
 	}
 	if res.Read == "" {
-		return fail(fmt.Errorf("no question could be read in the photo"))
+		return fail(errNothingRead)
 	}
 
 	values := db.Values{"status": models.SnapDone, "read": res.Read, "steps": res.Steps, "answer": res.Answer}
@@ -128,7 +128,7 @@ func SolveSnap(ctx context.Context, snapID int64) error {
 	}
 	values["similar"] = db.JSON[[]models.SnapItem]{V: items}
 
-	return model.Update(ctx, &snap, values)
+	return endAI(ctx, AISnap, snap.ID, snap.UserID, values, nil)
 }
 
 // snapChapters lists the chapters of the student's subjects, and names their level for the AI.

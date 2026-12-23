@@ -1,8 +1,10 @@
 import { Link, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import { AIFailed, AIWaiting } from '@/components/AIHelp';
 import MathText from '@/components/MathText';
 import { say, t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
+import type { AITask } from '@/types';
 
 interface Item {
     question_id?: number;
@@ -78,7 +80,7 @@ function Practice({ item, n }: { item: Item; n: number }) {
     );
 }
 
-export default function SnapShow({ snap }: { snap: Snap }) {
+export default function SnapShow({ snap, wait, problem }: { snap: Snap; wait: AITask | null; problem: string }) {
     const pending = snap.status === 'pending';
     useEffect(() => {
         if (!pending) return;
@@ -98,18 +100,22 @@ export default function SnapShow({ snap }: { snap: Snap }) {
                     className="max-h-72 rounded-lg border border-line"
                 />
                 <div>
-                    {pending && (
-                        <p className="card p-4 text-sm">
-                            <span className="mr-2 inline-block animate-spin">⏳</span>
-                            {t('Reading your question…')}
-                        </p>
-                    )}
+                    {pending && <AIWaiting title={t('Reading your question…')} wait={wait} />}
                     {snap.status === 'failed' && (
-                        <p className="card p-4 text-sm">
-                            {t(
-                                "We could not read a question in this photo. Try again with the page flat, in good light, and the question filling the picture. It does not count against today's limit.",
-                            )}
-                        </p>
+                        <AIFailed
+                            problem={problem}
+                            text={
+                                problem === 'photo'
+                                    ? t(
+                                          'We could not read a question in this photo. Try again with the page flat, in good light, and the question filling the picture.',
+                                      )
+                                    : t('Please try again in a minute.')
+                            }
+                        >
+                            <Link href="/snap" className="btn-soft">
+                                {t('Try again')}
+                            </Link>
+                        </AIFailed>
                     )}
                     {snap.status === 'done' && (
                         <article className="card p-4 text-sm">

@@ -1,9 +1,11 @@
-import { Link, useForm } from '@inertiajs/react';
+import { Link, useForm, usePage } from '@inertiajs/react';
+import { AIKeyNeeded } from '@/components/AIHelp';
 import { type CQPartInfo, partLabel } from '@/components/CQMarks';
 import { dateLocale, t } from '@/lib/lang';
 import { Bubble, QuestionSheetCard, QuestionStem } from '@/components/QuestionParts';
 import MathText from '@/components/MathText';
 import AppLayout from '@/layouts/AppLayout';
+import type { SharedProps } from '@/types';
 
 const numbers = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 type Key = `answer_${(typeof numbers)[number]}`;
@@ -25,6 +27,7 @@ export default function Answer({
     closed: string;
     past: { id: number; status: string; created_at: string }[];
 }) {
+    const { aiState } = usePage<SharedProps>().props;
     const form = useForm<Fields>(
         Object.fromEntries(
             numbers.flatMap((n) => [
@@ -53,7 +56,9 @@ export default function Answer({
                 </QuestionSheetCard>
             </article>
 
-            {closed ? (
+            {aiState === 'needs_key' ? (
+                <AIKeyNeeded />
+            ) : closed ? (
                 <p className="card mt-4 p-4 text-sm">{closed}</p>
             ) : (
                 <form

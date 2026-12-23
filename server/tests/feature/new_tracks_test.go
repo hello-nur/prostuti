@@ -91,6 +91,7 @@ func TestNewTracksStayHiddenUntilTheirContentTargetIsMet(t *testing.T) {
 
 func TestIELTSWritingIsScoredOnTheFourCriteriaWithinADailyLimit(t *testing.T) {
 	client := tests.New(t)
+	shareSiteAI(t, client)
 	ctx := client.Context()
 	student := client.Create(factories.Student)
 	prompts, err := actions.IELTSPrompts(ctx)

@@ -170,25 +170,16 @@ export const bn = {
     Leave: 'বের হও',
     'Stay in the test': 'পরীক্ষায় থাকো',
     'Writing your questions…': 'তোমার প্রশ্ন লেখা হচ্ছে…',
-    'The AI writes them and a second check confirms every answer. You can leave this page: the set waits for you in My tests.':
-        'AI প্রশ্ন লেখে, তারপর দ্বিতীয়বার প্রতিটি উত্তর যাচাই করা হয়। চাইলে এই পাতা ছেড়ে যেতে পারো, সেটটি “আমার পরীক্ষা”-তে থাকবে।',
-    'The clock starts when all the questions are ready.': 'সব প্রশ্ন তৈরি হলে তবেই সময় গোনা শুরু হবে।',
     'Start now. More questions are on their way.': 'এখনই শুরু করো। আরও প্রশ্ন আসছে।',
     '{0} questions': '{0}টি প্রশ্ন',
     'The connection broke. If the answer is not here in a minute, ask again.':
         'সংযোগ কেটে গেছে। এক মিনিটের মধ্যে উত্তর না এলে আবার জিজ্ঞেস করো।',
     'Questions ready': 'তৈরি প্রশ্ন',
     '{0} of {1} ready': '{1}টির মধ্যে {0}টি তৈরি',
-    'Waiting for its turn': 'পালার অপেক্ষায়',
     'about {0} seconds left': 'আর প্রায় {0} সেকেন্ড',
     'about {0} minutes left': 'আর প্রায় {0} মিনিট',
     'You asked for {0} questions. The AI had {1} that passed its check.':
         'তুমি {0}টি প্রশ্ন চেয়েছিলে। যাচাইয়ে টিকেছে {1}টি।',
-    'The free AI limit is used up for now. This set did not count against your daily limit. Try again later, or practise from the question bank.':
-        'ফ্রি AI-এর সীমা আপাতত শেষ। এই সেটটি তোমার দৈনিক সীমায় ধরা হয়নি। পরে আবার চেষ্টা করো, অথবা প্রশ্ন ব্যাংক থেকে অনুশীলন করো।',
-    'The AI could not write this set': 'AI এই সেটটি লিখতে পারেনি',
-    'It did not count against your daily limit. Try again in a few minutes, or practise from the question bank.':
-        'এটি তোমার দৈনিক সীমা থেকে কাটা হয়নি। কয়েক মিনিট পর আবার চেষ্টা করো, অথবা প্রশ্ন ব্যাংক থেকে অনুশীলন করো।',
     'Try again': 'আবার চেষ্টা করো',
     'Question bank': 'প্রশ্ন ব্যাংক',
     answered: 'উত্তর দেওয়া হয়েছে',
@@ -399,21 +390,12 @@ export const bn = {
     'Change class or group': 'ক্লাস বা বিভাগ বদলাও',
     'Pick your class and group': 'তোমার ক্লাস ও বিভাগ বেছে নাও',
     'Your AI key (free)': 'তোমার AI কী (ফ্রি)',
-    'Add your own free Groq or Google Gemini key and the': 'তোমার নিজের ফ্রি Groq বা Google Gemini কী দাও, তাহলে',
-    'uses it, with no daily limit. Without one you use Prostuti’s shared tutor, which has a daily limit.':
-        'সেটি ব্যবহার করবে, দৈনিক কোনো সীমা থাকবে না। কী না দিলে প্রস্তুতির সবার জন্য রাখা শিক্ষক ব্যবহার করবে, যার দৈনিক সীমা আছে।',
     'Your key is on': 'তোমার কী চালু আছে',
     'No key yet': 'এখনো কোনো কী নেই',
     'Groq API key': 'Groq API কী',
-    'Google Gemini API key (optional backup)': 'Google Gemini API কী (বাড়তি, না দিলেও চলবে)',
     'Save key': 'কী সংরক্ষণ করো',
     'Testing…': 'যাচাই হচ্ছে…',
     'Test my key': 'আমার কী যাচাই করো',
-    'Your key is stored encrypted and is never shown again, even to you. Prostuti sends it only to Groq or Google, only for what you switched on here. You can remove it at any time.':
-        'তোমার কী এনক্রিপ্ট করে রাখা হয় এবং আর কখনো দেখানো হয় না, তোমাকেও না। তুমি এখানে যা চালু করেছ শুধু তার জন্যই প্রস্তুতি এটি Groq বা Google-এ পাঠায়। যেকোনো সময় সরিয়ে ফেলতে পারো।',
-    'Use my key for AI practice and AI tests too': 'AI অনুশীলন ও AI টেস্টেও আমার কী ব্যবহার করো',
-    'Your sets no longer wait behind other students’ and have no daily limit. The tutor always uses your key.':
-        'তোমার সেট আর অন্য শিক্ষার্থীদের পেছনে অপেক্ষা করবে না, দৈনিক সীমাও থাকবে না। শিক্ষক সব সময় তোমার কী ব্যবহার করে।',
     'Send on WhatsApp': 'হোয়াটসঅ্যাপে পাঠাও',
     Copied: 'কপি হয়েছে',
     'Copy link': 'লিংক কপি করো',
@@ -474,9 +456,6 @@ export const bn = {
     'Your marked answer': 'তোমার উত্তরের মূল্যায়ন',
     '← Try again': '← আবার চেষ্টা করো',
     'Your answer': 'তোমার উত্তর',
-    'Marking your answer… this takes under a minute.': 'তোমার উত্তর মূল্যায়ন হচ্ছে… এক মিনিটের কম লাগবে।',
-    "We could not mark this answer right now, and it does not count against today's limit. Please try again later.":
-        'এখন উত্তরটি মূল্যায়ন করা যায়নি, আর এটি আজকের সীমা থেকে কাটা হবে না। পরে আবার চেষ্টা করো।',
     'Excellent work!': 'চমৎকার!',
     'Good effort. Read what was missing below and you will get there.':
         'ভালো চেষ্টা! নিচে দেখো কী বাদ গেছে, তাহলেই পেরে যাবে।',
@@ -514,8 +493,6 @@ export const bn = {
     '← Snap another': '← আরেকটি ছবি তোলো',
     'Your photo': 'তোমার ছবি',
     'Reading your question…': 'তোমার প্রশ্ন পড়া হচ্ছে…',
-    "We could not read a question in this photo. Try again with the page flat, in good light, and the question filling the picture. It does not count against today's limit.":
-        'এই ছবিতে কোনো প্রশ্ন পড়া যায়নি। পাতা সমান রেখে, ভালো আলোয়, প্রশ্নটি পুরো ছবি জুড়ে রেখে আবার চেষ্টা করো। এটি আজকের সীমা থেকে কাটা হবে না।',
     '{0} · Chapter {1}: {2}': '{0} · অধ্যায় {1}: {2}',
     'Step by step': 'ধাপে ধাপে',
     Answer: 'উত্তর',
@@ -523,14 +500,11 @@ export const bn = {
     'IELTS Writing result': 'IELTS রাইটিং ফলাফল',
     '← IELTS Writing': '← IELTS রাইটিং',
     'Task {0} · {1} words': 'টাস্ক {0} · {1} শব্দ',
-    'Scoring your answer… this takes about a minute.': 'তোমার উত্তরের স্কোর করা হচ্ছে… প্রায় এক মিনিট লাগবে।',
-    'The AI could not score this answer. It does not count towards today’s limit, so please try again.':
-        'AI এই উত্তরের স্কোর দিতে পারেনি। এটি আজকের সীমা থেকে কাটা হবে না, তাই আবার চেষ্টা করো।',
     'Estimated overall band': 'আনুমানিক মোট ব্যান্ড',
     'Practice guidance from AI, not an official IELTS score.': 'এটি AI-এর দেওয়া অনুশীলনের ধারণা, অফিসিয়াল IELTS স্কোর নয়।',
     'Your answer and the task': 'তোমার উত্তর ও টাস্ক',
-    'A practice test in three parts like the real one: a short interview, a one-to-two minute talk from a cue card, and a discussion. Answer each question aloud. A speech-to-text model writes down what you said and the AI estimates your bands for fluency, vocabulary, grammar and pronunciation. It is practice guidance, not an official score. · {0}/{1} today':
-        'আসল পরীক্ষার মতো তিন অংশের অনুশীলন টেস্ট: ছোট একটি সাক্ষাৎকার, কিউ কার্ড দেখে এক-দুই মিনিট কথা, আর একটি আলোচনা। প্রতিটি প্রশ্নের উত্তর মুখে বলো। তুমি যা বললে তা লেখায় রূপ নেয়, আর AI তোমার ফ্লুয়েন্সি, শব্দভান্ডার, ব্যাকরণ ও উচ্চারণের আনুমানিক ব্যান্ড দেয়। এটি অনুশীলনের জন্য, অফিসিয়াল স্কোর নয়। · আজ {0}/{1}',
+    'A practice test in three parts like the real one: a short interview, a one-to-two minute talk from a cue card, and a discussion. Answer each question aloud. A speech-to-text model writes down what you said and the AI estimates your bands for fluency, vocabulary, grammar and pronunciation. It is practice guidance, not an official score.':
+        'আসল পরীক্ষার মতো তিন অংশের অনুশীলন টেস্ট: ছোট একটি সাক্ষাৎকার, কিউ কার্ড দেখে এক-দুই মিনিট কথা, আর একটি আলোচনা। প্রতিটি প্রশ্নের উত্তর মুখে বলো। তুমি যা বললে তা লেখায় রূপ নেয়, আর AI তোমার ফ্লুয়েন্সি, শব্দভান্ডার, ব্যাকরণ ও উচ্চারণের আনুমানিক ব্যান্ড দেয়। এটি অনুশীলনের জন্য, অফিসিয়াল স্কোর নয়।',
     'Continue your test': 'টেস্ট চালিয়ে যাও',
     'Start a Speaking test': 'স্পিকিং টেস্ট শুরু করো',
     'Your tests': 'তোমার টেস্ট',
@@ -545,15 +519,11 @@ export const bn = {
     'IELTS Speaking test': 'IELTS স্পিকিং টেস্ট',
     '← IELTS Speaking': '← IELTS স্পিকিং',
     'Speaking test': 'স্পিকিং টেস্ট',
-    'Listening to your answers and scoring them… this takes a minute or two.':
-        'তোমার উত্তর শুনে স্কোর করা হচ্ছে… এক-দুই মিনিট লাগবে।',
-    'The AI could not score this test. It does not count towards today’s limit, so please try again.':
-        'AI এই টেস্টের স্কোর দিতে পারেনি। এটি আজকের সীমা থেকে কাটা হবে না, তাই আবার চেষ্টা করো।',
     'What the AI heard ({0}s)': 'AI যা শুনেছে ({0} সেকেন্ড)',
     'Keep my recordings after scoring': 'স্কোরের পরও রেকর্ডিং রাখো',
     'Score my answers': 'আমার উত্তরের স্কোর দাও',
-    'Write your answer and the AI scores it against the four public band criteria: Task Achievement or Response, Coherence and Cohesion, Lexical Resource, and Grammatical Range and Accuracy. It is practice guidance, not an official score. · {0}/{1} today':
-        'উত্তর লেখো, AI প্রকাশিত চারটি ব্যান্ড মানদণ্ডে স্কোর দেবে: Task Achievement বা Response, Coherence and Cohesion, Lexical Resource, এবং Grammatical Range and Accuracy। এটি অনুশীলনের জন্য, অফিসিয়াল স্কোর নয়। · আজ {0}/{1}',
+    'Write your answer and the AI scores it against the four public band criteria: Task Achievement or Response, Coherence and Cohesion, Lexical Resource, and Grammatical Range and Accuracy. It is practice guidance, not an official score.':
+        'উত্তর লেখো, AI প্রকাশিত চারটি ব্যান্ড মানদণ্ডে স্কোর দেবে: Task Achievement বা Response, Coherence and Cohesion, Lexical Resource, এবং Grammatical Range and Accuracy। এটি অনুশীলনের জন্য, অফিসিয়াল স্কোর নয়।',
     'Writing tasks are coming soon': 'রাইটিং টাস্ক শিগগিরই আসছে',
     'We are still adding tasks. Please come back in a few days.': 'টাস্ক যোগ করা হচ্ছে, কয়েক দিন পর আবার এসো।',
     Task: 'টাস্ক',
@@ -897,7 +867,6 @@ export const bn = {
     Delete: 'মুছে ফেলো',
     ': {0} of {1} questions left today': ': আজ {1}টির মধ্যে {0}টি প্রশ্ন বাকি',
     'You are using Prostuti’s shared tutor{0}.': 'তুমি প্রস্তুতির সবার জন্য রাখা শিক্ষক ব্যবহার করছ{0}।',
-    'Add your own free Groq or Gemini key': 'নিজের ফ্রি Groq বা Gemini কী যোগ করো',
     'for no daily limit.': ', তাহলে দৈনিক সীমা থাকবে না।',
     'What do you want to learn?': 'কী শিখতে চাও?',
     'Ask in Bangla, English or Banglish. The tutor explains step by step.':
@@ -942,9 +911,6 @@ export const bn = {
     '(optional)': '(না দিলেও চলবে)',
     'e.g. Vectors, Organic chemistry, Exam routine': 'যেমন ভেক্টর, জৈব রসায়ন, পরীক্ষার রুটিন',
     'Start chat': 'চ্যাট শুরু করো',
-    'Turn on your AI tutor (free)': 'তোমার AI শিক্ষক চালু করো (ফ্রি)',
-    'The shared tutor is off right now. Add your own free AI key once and the tutor works for you, with no daily limit.':
-        'সবার জন্য রাখা শিক্ষক এখন বন্ধ আছে। নিজের ফ্রি AI কী একবার যোগ করো, তাহলে শিক্ষক তোমার জন্য চালু থাকবে, দৈনিক সীমা ছাড়া।',
     'Add my key': 'আমার কী যোগ করি',
     'Remove this answer from your saved answers? It stays in its chat.':
         'এই উত্তরটি সংরক্ষিত উত্তর থেকে সরাবে? চ্যাটে এটি থেকে যাবে।',
@@ -982,16 +948,11 @@ export const bn = {
     'A copy goes to your own AI tutor chats, so you can keep asking about it. {0} never sees what you ask.':
         'একটি কপি তোমার নিজের চ্যাটে থাকবে, যাতে তুমি এ নিয়ে আরও প্রশ্ন করতে পারো। তুমি কী জিজ্ঞেস করো তা {0} কখনো দেখবে না।',
     'This chat has no messages yet.': 'এই চ্যাটে এখনো কোনো বার্তা নেই।',
-    'Recommended: Groq (fast, free)': 'আমাদের পরামর্শ: Groq (দ্রুত, ফ্রি)',
     'and sign in with Google': 'খুলে Google দিয়ে সাইন ইন করো',
     'Click “Create API Key”, give it any name, and copy the key (it starts with gsk_)':
         '“Create API Key” চাপো, যেকোনো নাম দাও, তারপর কী-টি কপি করো (শুরু হয় gsk_ দিয়ে)',
     'Paste it in the Groq box under “Your AI key” on your profile, and press Save':
         'প্রোফাইলে “তোমার AI কী” অংশের Groq ঘরে পেস্ট করে সংরক্ষণ চাপো',
-    'Optional backup: a Google Gemini key (starts with AIza) from':
-        'বাড়তি একটি Google Gemini কী (শুরু হয় AIza দিয়ে), চাইলে নাও এখান থেকে:',
-    '. The tutor uses Groq first and switches to Gemini when Groq is busy.':
-        '। শিক্ষক আগে Groq ব্যবহার করে, Groq ব্যস্ত থাকলে Gemini-তে যায়।',
     'Type the missing word': 'শূন্যস্থানের শব্দ লেখো',
     'Accepted answers': 'গ্রহণযোগ্য উত্তর',
     'Move up': 'উপরে নাও',
@@ -1611,4 +1572,61 @@ export const bn = {
     'See my marks': 'আমার নম্বর দেখো',
     'Next questions': 'পরের প্রশ্নগুলো',
     'Loading…': 'লোড হচ্ছে…',
+
+    // AI on the student's own key
+    'Message support': 'সাপোর্টকে মেসেজ করো',
+    'AI needs your own free key': 'AI চালাতে তোমার নিজের ফ্রি কী লাগবে',
+    'A key lets AI work on your account only. It is free, takes about two minutes, and you do it once. Until then nothing is sent to AI, and the question bank works as always.':
+        'এই কী দিয়ে শুধু তোমার অ্যাকাউন্টে AI চলবে। এটি ফ্রি, প্রায় দুই মিনিট লাগে, আর একবারই করতে হয়। তার আগে AI-তে কিছুই পাঠানো হবে না। প্রশ্ন ব্যাংক আগের মতোই চলবে।',
+    'Stuck on a step? Message support and we will help you.': 'কোনো ধাপে আটকে গেছ? সাপোর্টকে মেসেজ করো, আমরা সাহায্য করব।',
+    'Your Groq key did not work': 'তোমার Groq কী কাজ করেনি',
+    'Groq says this key is not valid. It may have been deleted. Make a new one and save it on your profile.':
+        'Groq বলছে এই কী ঠিক নয়। হয়তো মুছে ফেলা হয়েছে। নতুন একটি কী বানিয়ে প্রোফাইলে সংরক্ষণ করো।',
+    'Your free Groq limit is used up for now': 'তোমার ফ্রি Groq সীমা আপাতত শেষ',
+    'Groq gives each key a free amount per minute and per day. Try again in a few minutes. If it still says this, try again tomorrow.':
+        'Groq প্রতিটি কী-তে প্রতি মিনিটে ও প্রতিদিন নির্দিষ্ট পরিমাণ ফ্রি দেয়। কয়েক মিনিট পর আবার চেষ্টা করো। তখনও না হলে কাল চেষ্টা করো।',
+    'AI is turned off right now': 'AI এখন বন্ধ আছে',
+    'Please try again later. The question bank works as always.': 'পরে আবার চেষ্টা করো। প্রশ্ন ব্যাংক আগের মতোই চলছে।',
+    'The AI could not do this': 'AI এটি করতে পারেনি',
+    'Change my key': 'কী বদলাও',
+    'Working on it': 'কাজ চলছে',
+    '{0} before you in the queue': 'লাইনে তোমার আগে {0}টি',
+    'You are next': 'এবার তোমার পালা',
+    'You can leave this page and keep studying. We will tell you when it is ready.':
+        'এই পাতা ছেড়ে পড়া চালিয়ে যেতে পারো। তৈরি হলে আমরা জানাব।',
+    'If you are under 18, ask a parent to make the key with you.': 'বয়স ১৮-এর কম হলে মা-বাবাকে সঙ্গে নিয়ে কী বানাও।',
+    'Photo question': 'ছবির প্রশ্ন',
+    'Marking your written answer': 'তোমার লিখিত উত্তরে নম্বর দেওয়া',
+    'IELTS Writing score': 'IELTS Writing স্কোর',
+    'IELTS Speaking score': 'IELTS Speaking স্কোর',
+    'AI tutor: {0}': 'AI শিক্ষক: {0}',
+    'AI is working on 1 request': 'AI 1টি কাজ করছে',
+    'AI is working on {0} requests': 'AI {0}টি কাজ করছে',
+    'It could not write this set. Try again in a few minutes, or practise from the question bank.':
+        'এই সেটটি লেখা যায়নি। কয়েক মিনিট পর আবার চেষ্টা করো, অথবা প্রশ্ন ব্যাংক থেকে অনুশীলন করো।',
+    'The clock starts when the questions are ready and you open the test.':
+        'প্রশ্ন তৈরি হলে আর তুমি পরীক্ষাটি খুললে সময় গোনা শুরু হবে।',
+    'Your free Groq limit ran out before the rest.': 'বাকিগুলোর আগেই তোমার ফ্রি Groq সীমা শেষ হয়ে গেছে।',
+    'Want an answer in a minute or two? With your own free Groq key, the AI tutor answers you here.':
+        'এক-দুই মিনিটে উত্তর চাও? নিজের ফ্রি Groq কী দিলে AI শিক্ষক এখানেই উত্তর দেবে।',
+    'Marking your answer…': 'তোমার উত্তরে নম্বর দেওয়া হচ্ছে…',
+    'We could not mark this answer. Please try again in a minute.':
+        'এই উত্তরে নম্বর দেওয়া যায়নি। এক মিনিট পর আবার চেষ্টা করো।',
+    'Scoring your answer…': 'তোমার উত্তর স্কোর করা হচ্ছে…',
+    'The AI could not score this answer. Please try again in a minute.':
+        'AI এই উত্তর স্কোর করতে পারেনি। এক মিনিট পর আবার চেষ্টা করো।',
+    'Listening to your answers and scoring them…': 'তোমার উত্তর শুনে স্কোর করা হচ্ছে…',
+    'The AI could not score this test. Please try again in a minute.':
+        'AI এই পরীক্ষা স্কোর করতে পারেনি। এক মিনিট পর আবার চেষ্টা করো।',
+    'Please try again in a minute.': 'এক মিনিট পর আবার চেষ্টা করো।',
+    'We could not read a question in this photo. Try again with the page flat, in good light, and the question filling the picture.':
+        'এই ছবিতে কোনো প্রশ্ন পড়া যায়নি। পাতা সমান রেখে, ভালো আলোয়, শুধু প্রশ্নটি বড় করে আবার ছবি তোলো।',
+    'Every AI feature on your account runs on this key: the tutor, AI practice and tests, photo questions, answer marking and IELTS. It works for you only, and Prostuti sets no daily limit on it.':
+        'তোমার অ্যাকাউন্টের সব AI এই কী দিয়ে চলে: শিক্ষক, AI অনুশীলন ও পরীক্ষা, ছবির প্রশ্ন, উত্তরে নম্বর দেওয়া আর IELTS। এটি শুধু তোমার জন্য কাজ করে, আর প্রস্তুতি এতে কোনো দৈনিক সীমা রাখে না।',
+    'Your saved Gemini key ({0}) is no longer used.': 'তোমার সংরক্ষিত Gemini কী ({0}) আর ব্যবহার হয় না।',
+    'Your key is stored encrypted and is never shown again, even to you. Prostuti sends it only to Groq, only for what you ask AI to do. You can remove it at any time.':
+        'তোমার কী এনক্রিপ্ট করে রাখা হয় এবং আর কখনো দেখানো হয় না, তোমাকেও না। প্রস্তুতি এটি শুধু Groq-এ পাঠায়, শুধু তুমি AI-কে যা করতে বলো তার জন্য। যেকোনো সময় সরিয়ে দিতে পারো।',
+    'Add your own free Groq key': 'নিজের ফ্রি Groq কী যোগ করো',
+    '{0}/{1} today': 'আজ {0}/{1}',
+    'AI test': 'AI টেস্ট',
 } as const;

@@ -86,11 +86,28 @@ export interface SharedProps {
     auth: { user: AuthUser | null };
     site: { notice: string; support_email: string; support_phone: string };
     studyAI: boolean;
+    /** For a signed-in student: AI is off for everyone, needs a key of their own first, or works. */
+    aiState?: 'off' | 'needs_key' | 'on';
+    /** How many requests the AI is still working on for them. */
+    aiPending?: number;
     /** Whether every student from SSC up sees IELTS in the menu. */
     ieltsForAll: boolean;
     /** Menu pages with nothing for this student's group, or hidden by an admin. */
     hiddenPages?: string[];
     [key: string]: unknown;
+}
+
+/** One request the AI is working on, or will when its turn comes. */
+export interface AITask {
+    kind: string;
+    title: string;
+    url: string;
+    started: boolean;
+    /** Requests of any student that start before this one. */
+    ahead: number;
+    ready: number;
+    count: number;
+    seconds_left: number;
 }
 
 export interface Level {

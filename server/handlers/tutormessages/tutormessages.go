@@ -92,11 +92,13 @@ func Stream(r *web.Request) *web.Response {
 	}).WithHeader("X-Accel-Buffering", "no")
 }
 
-// tutorFailure tells a student whose limit is used up apart from a tutor that is down.
+// tutorFailure tells a student apart a used-up limit, a key that does not work, and a tutor that is down.
 func tutorFailure(err error) string {
-	var limited *ai.RateLimited
-	if errors.As(err, &limited) {
-		return "The AI is at its limit right now. Try again in a minute, or add your own free key on your profile."
+	switch ai.Problem(err.Error()) {
+	case ai.ProblemLimit:
+		return "Your free Groq limit is used up for now. Try again in a minute."
+	case ai.ProblemKey:
+		return "Your Groq key did not work. Check it on your profile."
 	}
 
 	return "The tutor could not answer right now. Try again in a minute."

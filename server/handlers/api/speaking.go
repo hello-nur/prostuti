@@ -5,6 +5,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/handlers/ieltsspeakings"
 )
 
@@ -28,6 +29,12 @@ func Speaking(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	data, err := ieltsspeakings.Data(r, test)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	data["wait"], data["problem"], err = actions.AIPage(r, actions.AISpeaking, test.ID, test.UserID, test.Status, test.UpdatedAt,
+		test.AIStartedAt, test.Error)
 	if err != nil {
 		return web.Fail(err)
 	}

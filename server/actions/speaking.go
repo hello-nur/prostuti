@@ -19,7 +19,6 @@ import (
 
 	"app/ai"
 	"app/models"
-	"app/services"
 	"app/settings"
 )
 
@@ -54,24 +53,25 @@ func SpeakingUsed(ctx context.Context, userID int64) (int, error) {
 	return int(n), err
 }
 
-// SpeakingOpen returns the daily limit when a student may start a test now, or why not.
+// SpeakingOpen returns the daily limit (0 for none) when a student may start a test now, or why not.
 func SpeakingOpen(ctx context.Context, userID int64) (int, error) {
-	cfg, err := studyAI(ctx)
+	access, cfg, err := StudentAI(ctx, userID)
 	if err != nil {
-		return cfg.SpeakingPerDay, err
+		return 0, err
 	}
 	if cfg.SpeakingPerDay <= 0 {
 		return 0, ErrSpeakingOff
 	}
-	used, err := SpeakingUsed(ctx, userID)
-	if err != nil {
-		return cfg.SpeakingPerDay, err
+	limit := access.limited(cfg.SpeakingPerDay)
+	if limit == 0 {
+		return 0, nil
 	}
-	if used >= cfg.SpeakingPerDay {
-		return cfg.SpeakingPerDay, ErrAILimit
+	used, err := SpeakingUsed(ctx, userID)
+	if err == nil && used >= limit {
+		err = ErrAILimit
 	}
 
-	return cfg.SpeakingPerDay, nil
+	return limit, err
 }
 
 // SpeakingReady reports whether every part has a published question, which a test needs.
@@ -222,13 +222,11 @@ func ScoreSpeaking(ctx context.Context, id int64) error {
 	if test.Status != models.SpeakingPending {
 		return nil
 	}
-	scoreErr := scoreSpeaking(ctx, test)
-	if scoreErr != nil {
-		message := scoreErr.Error()
-		if len(message) > 480 {
-			message = message[:480] + "…"
-		}
-		if err := model.Update(ctx, &test, db.Values{"status": models.SpeakingFailed, "error": message}); err != nil {
+	if err := startAI(ctx, AISpeaking, test.ID); err != nil {
+		return err
+	}
+	if err := scoreSpeaking(ctx, test); err != nil {
+		if err := endAI(ctx, AISpeaking, test.ID, test.UserID, nil, err); err != nil {
 			return err
 		}
 	}
@@ -240,14 +238,11 @@ func ScoreSpeaking(ctx context.Context, id int64) error {
 }
 
 func scoreSpeaking(ctx context.Context, test models.IELTSSpeaking) error {
-	cfg, err := settings.Get(ctx)
+	access, cfg, err := StudentAI(ctx, test.UserID)
 	if err != nil {
 		return err
 	}
-	client, err := services.AI(ctx)
-	if err != nil {
-		return err
-	}
+	client := access.Client
 	answers, err := model.Query[models.SpeakingAnswer]().With("question").WhereEq("ielts_speaking_id", test.ID).OrderBy("position").Get(ctx)
 	if err != nil {
 		return err
@@ -288,10 +283,10 @@ func scoreSpeaking(ctx context.Context, test models.IELTSSpeaking) error {
 	b := models.SpeakingBands{Fluency: band(got.Fluency), Lexical: band(got.Lexical), Grammar: band(got.Grammar), Pronunciation: band(got.Pronunciation)}
 	b.Overall = OverallBand(b.Fluency, b.Lexical, b.Grammar, b.Pronunciation)
 
-	return model.Update(ctx, &test, db.Values{
+	return endAI(ctx, AISpeaking, test.ID, test.UserID, db.Values{
 		"status": models.SpeakingScored, "bands": db.JSON[models.SpeakingBands]{V: b},
 		"feedback_en": got.FeedbackEn, "feedback_bn": got.FeedbackBn, "scored_at": date.Now(ctx),
-	})
+	}, nil)
 }
 
 // AudioKind names a recording's format from its first bytes, so a file's name or claimed type cannot mislead.

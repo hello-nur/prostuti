@@ -1,7 +1,9 @@
-import { Link, useForm } from '@inertiajs/react';
+import { Link, useForm, usePage } from '@inertiajs/react';
+import { AIKeyNeeded } from '@/components/AIHelp';
 import { useVersion } from '@/components/VersionSwitch';
 import AppLayout from '@/layouts/AppLayout';
 import { dateLocale, t } from '@/lib/lang';
+import type { SharedProps } from '@/types';
 
 interface Snap {
     id: number;
@@ -21,6 +23,7 @@ export default function SnapIndex({
     limit: number;
     closed: string;
 }) {
+    const { aiState } = usePage<SharedProps>().props;
     const version = useVersion();
     const form = useForm({ photo: null as File | null, language: version as string });
 
@@ -34,7 +37,9 @@ export default function SnapIndex({
                 )}
             </p>
 
-            {closed ? (
+            {aiState === 'needs_key' ? (
+                <AIKeyNeeded />
+            ) : closed ? (
                 <p className="card mt-4 p-4 text-sm">{closed}</p>
             ) : (
                 <form
