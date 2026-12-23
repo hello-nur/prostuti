@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
 	"go.laravel.com/queuetest"
+	"go.laravel.com/storage"
 
 	"app/actions"
 	"app/database/factories"
@@ -154,6 +155,25 @@ func TestAReadingThatWasCutOffGoesOnFromThere(t *testing.T) {
 	}
 	// The book is downloaded once and each page read once, apart from the failed call.
 	http.AssertSentCount(4)
+}
+
+func TestOurOwnCopyOfTheBookIsReadBeforeGoogleDrive(t *testing.T) {
+	client := withReader(t)
+	ctx := client.Context()
+	chapter := periodicTable(t, client)
+	client.Disk("local")
+	if err := storage.Put(ctx, chapter.Subject.BookCopy("bn"), blankBook(12)); err != nil {
+		t.Fatal(err)
+	}
+	http := httpclienttest.New(client).
+		Respond("generativelanguage.googleapis.com/*", httpclienttest.NewSequence(geminiNotes("পর্যায়"), geminiNotes("গ্রুপ")))
+	if err := jobs.QueueReading(ctx, chapter); err != nil {
+		t.Fatal(err)
+	}
+	if note := noteOf(t, client, chapter); note.Status != models.BatchDone {
+		t.Fatalf("want the copy read, got %+v (%v)", note, note.Error)
+	}
+	http.AssertNotSent(func(r *httpclienttest.Request) bool { return strings.Contains(r.URL, "drive.usercontent") })
 }
 
 func TestABookThatGoogleDriveRefusesIsTriedAgainLater(t *testing.T) {

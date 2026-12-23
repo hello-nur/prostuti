@@ -281,3 +281,37 @@ func TestHomeOffersTheUnfinishedTestToContinue(t *testing.T) {
 	client.TravelTo(time.Date(2026, 12, 20, 12, 0, 0, 0, time.UTC))
 	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("unfinished", nil)
 }
+
+func TestHomeMarksADaySavedByAStreakFreeze(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+	student := client.Create(factories.Student)
+	day1 := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	finish := func(d time.Time) {
+		t.Helper()
+		now := d.Add(8 * time.Hour)
+		if err := model.Create(ctx, &models.DailySession{UserID: student.ID, Day: d, FinishedAt: &now}); err != nil {
+			t.Fatal(err)
+		}
+		if err := actions.RecordActiveDay(ctx, student.ID, d); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// Seven days earn a freeze; day 8 is missed and saved by it; day 9 is done.
+	for i := range 7 {
+		finish(day1.AddDate(0, 0, i))
+	}
+	finish(day1.AddDate(0, 0, 8))
+	client.TravelTo(day1.AddDate(0, 0, 9).Add(6 * time.Hour))
+
+	// The week ends today, day 10: day 8 (index 4) was frozen, day 9 (index 5) done, today (index 6) not yet.
+	client.ActingAs(&student).Get("/dashboard").AssertOK().
+		AssertProp("week.3.done", true).
+		AssertProp("week.4.done", false).
+		AssertProp("week.4.frozen", true).
+		AssertProp("week.5.done", true).
+		AssertProp("week.5.frozen", false).
+		AssertProp("week.6.done", false).
+		AssertProp("week.6.frozen", false)
+}

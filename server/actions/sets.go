@@ -56,8 +56,8 @@ type candidate struct {
 // rest are questions the student has never met, shared among the chapters with more from the weaker ones, in a
 // difficulty mix that suits their level. A test has only new questions, shared evenly and mixed like a board paper.
 // When new questions run out, past mistakes come first and then the ones met longest ago.
-func composeSet(ctx context.Context, user *models.User, base *model.Builder[models.Question], mode models.AttemptMode, count int) ([]int64, error) {
-	ids, err := models.InVersion(base, user.Version()).Pluck[int64](ctx, "id")
+func composeSet(ctx context.Context, user *models.User, version string, base *model.Builder[models.Question], mode models.AttemptMode, count int) ([]int64, error) {
+	ids, err := models.InVersion(base, version).Pluck[int64](ctx, "id")
 	if err != nil {
 		return nil, fmt.Errorf("load questions for a set: %w", err)
 	}

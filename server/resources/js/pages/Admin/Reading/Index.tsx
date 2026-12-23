@@ -44,7 +44,10 @@ export default function Index({ subjects, chapters }: { subjects: Subject[]; cha
             <p className="mt-3 text-sm">
                 Textbook pages are set for <b>{paged(chapters, 'bn')}</b> chapters in Bangla and{' '}
                 <b>{paged(chapters, 'en')}</b> in English, of {chapters.length}. <b>{books}</b> of {subjects.length}{' '}
-                subjects have a textbook address.
+                subjects have a textbook address.{' '}
+                <Link href="/admin/textbooks" className="font-semibold text-pri hover:underline">
+                    Textbook files on this server
+                </Link>
             </p>
             <input
                 className="field mt-4 max-w-sm"

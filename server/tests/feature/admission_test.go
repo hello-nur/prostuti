@@ -1,0 +1,249 @@
+package feature_test
+
+import (
+	"fmt"
+	"net/url"
+	"slices"
+	"testing"
+
+	"go.laravel.com/db"
+	"go.laravel.com/laraveltest"
+	"go.laravel.com/model"
+
+	"app/catalog"
+	"app/database/factories"
+	"app/database/seeders"
+	"app/models"
+	"app/portal"
+	"app/tests"
+)
+
+// withAdmission starts the app on the day the exam dates were checked, with the units and dates a deploy adds.
+func withAdmission(t *testing.T) *laraveltest.Client {
+	t.Helper()
+	client := tests.New(t)
+	client.TravelTo(dhakaTime(2026, 12, 23, 12, 0))
+	if err := seeders.Admission(client.Context()); err != nil {
+		t.Fatal(err)
+	}
+
+	return client
+}
+
+func admissionUnit(t *testing.T, client *laraveltest.Client, slug string) models.AdmissionUnit {
+	t.Helper()
+	u, err := model.Query[models.AdmissionUnit]().With("papers").WhereEq("slug", slug).First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return u
+}
+
+func latestSet(t *testing.T, client *laraveltest.Client) models.Attempt {
+	t.Helper()
+	a, err := model.Query[models.Attempt]().With("answers.question").OrderByDesc("id").First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return a
+}
+
+func TestEveryAdmissionUnitHasSubjectsAndASourceForItsPapers(t *testing.T) {
+	client := withAdmission(t)
+	ctx := client.Context()
+	units, err := model.Query[models.AdmissionUnit]().With("papers").Get(ctx)
+	if err != nil || len(units) < 20 {
+		t.Fatalf("%d units, %v", len(units), err)
+	}
+	for _, u := range units {
+		found, err := model.Query[models.Subject]().WhereIn("slug", u.Subjects.V).Count(ctx)
+		if err != nil || found != len(u.Subjects.V) || found == 0 {
+			t.Errorf("%s: %d of %v exist, %v", u.Slug, found, u.Subjects.V, err)
+		}
+		tracks, err := model.Query[models.Track]().WhereIn("slug", u.Tracks.V).Count(ctx)
+		if err != nil || tracks != len(u.Tracks.V) || tracks == 0 {
+			t.Errorf("%s: %d of %v exist, %v", u.Slug, tracks, u.Tracks.V, err)
+		}
+		for _, p := range u.Papers {
+			if link, err := url.Parse(p.Link); err != nil || link.Scheme != "https" || p.SourceName == "" || p.Session == nil && p.Title == nil {
+				t.Errorf("%s: paper %+v", u.Slug, p)
+			}
+		}
+	}
+
+	// A second deploy adds nothing and keeps what staff changed or removed.
+	papers, _ := db.Table("admission_papers").Count(ctx)
+	du := admissionUnit(t, client, "du-a")
+	if err := model.Update(ctx, &du, db.Values{"name": "নতুন নাম"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := model.Update(ctx, &du.Papers[0], db.Values{"link": "https://example.test/moved"}); err != nil {
+		t.Fatal(err)
+	}
+	removed := circularNamed(t, client, "RUET admission test, 2026-27")
+	if err := model.Delete(ctx, &removed); err != nil {
+		t.Fatal(err)
+	}
+	dates, _ := db.Table("circulars").Count(ctx)
+	if err := seeders.Admission(ctx); err != nil {
+		t.Fatal(err)
+	}
+	client.AssertDatabaseCount("admission_papers", papers)
+	client.AssertDatabaseCount("circulars", dates)
+	client.AssertDatabaseHas("admission_units", db.Values{"slug": "du-a", "name": "নতুন নাম"})
+}
+
+func TestAnExamStaffAlreadyTypedIsNotAddedTwice(t *testing.T) {
+	client := tests.New(t)
+	client.TravelTo(dhakaTime(2026, 12, 1, 12, 0))
+	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	typed := examCircular("RUET by staff", "2027-01-07T17:00", "2027-01-28")
+	typed.Set("link", "https://admission.ruet.ac.bd/notice")
+	client.ActingAs(&admin).From("/admin/circulars").Post("/admin/circulars", typed).AssertRedirectBackWithoutErrors()
+	if err := seeders.Admission(client.Context()); err != nil {
+		t.Fatal(err)
+	}
+	client.AssertDatabaseMissing("circulars", db.Values{"title_en": "RUET admission test, 2026-27"})
+	client.AssertDatabaseHas("circulars", db.Values{"title_en": "KUET admission test, 2026-27"})
+}
+
+func TestAnHSCStudentPreparesForAUnit(t *testing.T) {
+	client := withAdmission(t)
+	ctx := client.Context()
+	student := client.Create(studentFrom("hsc-science", "Dhaka"))
+	// An English version student still gets admission in Bangla.
+	if err := model.Update(ctx, &student, db.Values{"study_version": "en"}); err != nil {
+		t.Fatal(err)
+	}
+	as := client.ActingAs(&student).From("/admission/du-a")
+
+	client.ActingAs(&student).Get("/admission").AssertOK().AssertInertia("Admission/Index").
+		AssertProp("units.0.slug", "du-a").AssertProp("units.0.fits", true).AssertProp("units.1.fits", false).
+		AssertProp("today", "2026-12-23").AssertSee("KUET admission test, 2026-27")
+	page := client.ActingAs(&student).Get("/admission/du-a").AssertOK().AssertInertia("Admission/Show")
+	page.AssertProp("subjects.0.slug", "hsc_phy").AssertProp("exams.0.title_en", "DU A unit (Science), 2026-27").
+		AssertDontSee("DU B unit").AssertProp("links.0.session", "2026-27").AssertSee("Admission Circular BD")
+
+	physics, chemistry := subject(t, client, "hsc_phy"), subject(t, client, "hsc_che")
+	chapter := versionedChapter(t, client, "hsc_phy", 11)
+	practice := url.Values{"mode": {"practice"}, "parts[0][subject_id]": {id(physics.ID)}, "parts[0][count]": {"5"}, "parts[0][chapter_ids][0]": {id(chapter.ID)}}
+	as.Post("/admission/du-a/attempts", practice).AssertRedirectContains("/tests/")
+	attempt := latestSet(t, client)
+	if attempt.Mode != models.Practice || attempt.Settings.V.Version != "bn" || attempt.Total == 0 {
+		t.Fatalf("practice %+v", attempt)
+	}
+	for _, a := range attempt.Answers {
+		if a.Question.ChapterID != chapter.ID {
+			t.Errorf("question of chapter %d", a.Question.ChapterID)
+		}
+	}
+	answers, err := catalog.SheetAnswers(ctx, attempt.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stem := answers[0].Question.In("bn").Stem
+	if !banglaText.MatchString(stem) {
+		t.Fatalf("no Bangla in %q", stem)
+	}
+	client.ActingAs(&student).Get(fmt.Sprintf("/tests/%d", attempt.ID)).AssertOK().AssertProp("questions.0.stem", stem)
+
+	mock := url.Values{
+		"mode": {"mock"}, "minutes": {"25"}, "negative_mark": {"0.5"},
+		"parts[0][subject_id]": {id(physics.ID)}, "parts[0][count]": {"4"}, "parts[0][chapter_ids][0]": {id(chapter.ID)},
+		"parts[1][subject_id]": {id(chemistry.ID)}, "parts[1][count]": {"6"},
+	}
+	as.Post("/admission/du-a/attempts", mock).AssertRedirectContains("/tests/")
+	attempt = latestSet(t, client)
+	count := map[int64]int{}
+	for _, a := range attempt.Answers {
+		count[a.Question.SubjectID]++
+	}
+	if attempt.Mode != models.Mock || attempt.Total != 10 || count[physics.ID] != 4 || count[chemistry.ID] != 6 ||
+		attempt.NegativeMark != 0.5 || *attempt.DurationSeconds != 25*60 || attempt.DeadlineAt == nil {
+		t.Fatalf("mock %+v with %v", attempt, count)
+	}
+	if attempt.Title != "ঢাবি A ইউনিট (বিজ্ঞান): মক টেস্ট" {
+		t.Errorf("title %q", attempt.Title)
+	}
+}
+
+func TestAdmissionSetsMustFitTheUnit(t *testing.T) {
+	client := withAdmission(t)
+	student := client.Create(studentFrom("hsc-science", "Dhaka"))
+	physics, accounting := subject(t, client, "hsc_phy"), subject(t, client, "hsc_acc")
+	other := versionedChapter(t, client, "hsc_che", 1)
+	good := func() url.Values {
+		return url.Values{"mode": {"mock"}, "minutes": {"30"}, "parts[0][subject_id]": {id(physics.ID)}, "parts[0][count]": {"5"}}
+	}
+	for name, change := range map[string]struct{ key, value, field string }{
+		"a subject of another unit":    {"parts[0][subject_id]", id(accounting.ID), "parts"},
+		"a chapter of another subject": {"parts[0][chapter_ids][0]", id(other.ID), "parts"},
+		"too many questions":           {"parts[0][count]", "101", "parts"},
+		"no questions":                 {"parts[0][count]", "0", "parts"},
+		"too long":                     {"minutes", "181", "minutes"},
+		"too harsh":                    {"negative_mark", "2", "negative_mark"},
+		"an unknown kind":              {"mode", "exam", "mode"},
+	} {
+		t.Log(name)
+		form := good()
+		form.Set(change.key, change.value)
+		client.ActingAs(&student).From("/admission/du-a").Post("/admission/du-a/attempts", form).AssertRedirectBackWithErrors(change.field)
+	}
+	client.AssertDatabaseCount("attempts", 0)
+	client.ActingAs(&student).Get("/admission/nowhere").AssertNotFound()
+}
+
+func TestAdmissionIsInTheMenuOfHSCAndAdmissionStudentsOnly(t *testing.T) {
+	client := withAdmission(t)
+	for track, hidden := range map[string]bool{"hsc-science": false, "hsc-humanities": false, "du-a": false, "ssc-science": true, "class-8": true, "job-bcs": true} {
+		list, err := portal.Hidden(client.Context(), track)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if slices.Contains(list, "/admission") != hidden {
+			t.Errorf("%s: hidden %v", track, !hidden)
+		}
+	}
+}
+
+func TestStaffKeepTheAdmissionUnits(t *testing.T) {
+	client := withAdmission(t)
+	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	student := client.Create(studentFrom("hsc-science", "Dhaka"))
+	client.ActingAs(&student).Get("/admin/admission").AssertForbidden()
+	client.ActingAs(&admin).Get("/admin/admission").AssertOK().AssertInertia("Admin/Admission").AssertProp("units.0.slug", "du-a")
+
+	as := client.ActingAs(&admin).From("/admin/admission")
+	form := url.Values{
+		"university": {"শাহজালাল বিশ্ববিদ্যালয়"}, "short": {"শাবিপ্রবি"}, "name": {"A ইউনিট"}, "institution": {"SUST"}, "unit": {"A"},
+		"subjects[0]": {"hsc_phy"}, "tracks[0]": {"hsc-science"}, "questions": {"50"}, "minutes": {"60"}, "negative_mark": {"0.25"},
+		"link": {"https://admission.example.test"}, "sort": {"30"}, "active": {"true"},
+	}
+	as.Post("/admin/admission", form).AssertRedirectBackWithoutErrors()
+	as.Post("/admin/admission", form).AssertRedirectBackWithoutErrors()
+	unit := admissionUnit(t, client, "sust-a")
+	client.AssertDatabaseHas("admission_units", db.Values{"slug": "sust-a-2"})
+	client.AssertDatabaseHas("audit_logs", db.Values{"action": "admission_unit.created", "subject_id": unit.ID})
+
+	paper := url.Values{"session": {"2025-26"}, "source_name": {"SUST"}, "link": {"https://papers.example.test/a"}}
+	as.Post(fmt.Sprintf("/admin/admission/%d/papers", unit.ID), url.Values{"link": {"javascript:alert(1)"}, "source_name": {"x"}}).AssertRedirectBackWithErrors("link")
+	as.Post(fmt.Sprintf("/admin/admission/%d/papers", unit.ID), url.Values{"link": {"https://papers.example.test/a"}}).AssertRedirectBackWithErrors("source_name")
+	as.Post(fmt.Sprintf("/admin/admission/%d/papers", unit.ID), paper).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&student).Get("/admission/sust-a").AssertOK().AssertProp("links.0.link", "https://papers.example.test/a")
+	added := admissionUnit(t, client, "sust-a").Papers[0]
+	paper.Set("hidden", "true")
+	as.Put(fmt.Sprintf("/admin/admission/papers/%d", added.ID), paper).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&student).Get("/admission/sust-a").AssertOK().AssertDontSee("papers.example.test")
+
+	// A circular that names the unit gives it its dates.
+	circular := examCircular("SUST A", "2027-01-05T17:00", "2027-01-17", "hsc-science")
+	circular.Set("admission_unit_id", id(unit.ID))
+	client.ActingAs(&admin).From("/admin/circulars").Post("/admin/circulars", circular).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&student).Get("/admission/sust-a").AssertProp("exams.0.title_en", "SUST A")
+
+	form.Set("active", "false")
+	as.Put(fmt.Sprintf("/admin/admission/%d", unit.ID), form).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&student).Get("/admission/sust-a").AssertNotFound()
+}

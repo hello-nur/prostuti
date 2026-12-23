@@ -35,3 +35,25 @@ Step 2 of the website upgrade. Website only: the Android app follows once the we
 - [ ] Done
 
 **Build:** each class page links to the official NCTB books. Links are managed from the admin panel.
+
+### P.5 Board notices, routines and question papers
+
+- [x] Done
+
+**Build:** at `/official`, students see what the education boards publish: notices, exam routines, and question papers with any official sample answers. The server reads the boards' own pages every three hours and keeps only titles and links; files open on the official site. A student sees their own class's items and can show every class. Sites that programs cannot read are listed as links. Marking guides written for examiners are hidden unless staff show them for that source. Past SSC and HSC board papers on other study sites are listed by year and subject for the student's group, each naming its source and the boards it has. The checked list is `server/database/seeders/data/paper_links.json`; `db:seed` adds what is missing and never changes a row that staff edited or hid.
+
+**Admin:** Board notices (which pages are read, check one now, why a page failed, hide an item or move it to another tab; add, correct or hide past papers on other sites). Only `.gov.bd` pages can be collected from.
+
+**Tests:** reading the boards' layouts, what is kept or left out, classes, sites that refuse, the admin's changes and permission.
+
+### P.6 Admission section for HSC students
+
+- [x] Done
+
+**Build:** at `/admission`, HSC and admission students prepare for university in Bangla only. They see the units, those that test their own group's subjects first, and search by university or unit. A unit's page has practice by subject and chapter, past questions by session, and a mock test where the student ticks subjects and sets the number of questions, chapters, time and marks cut. The calendar shows each test's dates with a search and filters, and its status is worked out from the dates. "এই পরীক্ষা দেব" puts a test on the student's list, which turns on the Home countdown and reminders.
+
+**Sources:** exam dates are only those read on the universities' own admission sites, and each links to the site. Past questions stay on other sites: Prostuti keeps the address, the session and the source's name, never the questions. A university whose dates could not be confirmed is left out.
+
+**Admin:** Admission units (subjects, groups, mock test settings, official site, past question links, show or hide) and Circulars (choose the unit a date is for). Student portal shows or hides the page.
+
+**Tests:** every seeded unit and link, deploys that keep staff changes, practice and mock tests in Bangla for English version students, limits, the menu by group, admin permission, and a browser run on phone and computer (`tests/browser/admission.py`).

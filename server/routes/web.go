@@ -13,6 +13,7 @@ import (
 	"app/gate"
 	"app/handlers/accountdeletions"
 	"app/handlers/accountexports"
+	"app/handlers/admission"
 	"app/handlers/aikeytests"
 	"app/handlers/aipractice"
 	"app/handlers/answers"
@@ -53,6 +54,7 @@ import (
 	"app/handlers/mistakes"
 	"app/handlers/notices"
 	"app/handlers/notificationprefs"
+	"app/handlers/officialitems"
 	"app/handlers/papers"
 	"app/handlers/parentaccounts"
 	"app/handlers/parentcodes"
@@ -287,6 +289,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/papers", papers.Index).Name("papers.index")
 				route.Get("/papers/{paper}", papers.Show).Name("papers.show")
 				route.Post("/papers/{paper}/attempts", papers.Start).Name("papers.attempts.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("paper-starts"))
+				route.Get("/admission", admission.Index).Name("admission.index")
+				route.Get("/admission/{unit}", admission.Show).Name("admission.show")
+				route.Post("/admission/{unit}/attempts", admission.Store).Name("admission.attempts.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("admission-starts"))
 				route.Get("/leaderboard", leaderboard.Show).Name("leaderboard")
 				route.Get("/quests", quests.Index).Name("quests.index")
 				route.Get("/friends", friends.Index).Name("friends.index")
@@ -306,6 +311,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Post("/groups/{group}/reports", groupreports.Store).Name("groups.reports.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("group-reports"))
 				route.Post("/users/{user}/reports", userreports.Store).Name("users.reports.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("user-reports"))
 				route.Get("/notices", notices.Index).Name("notices.index")
+				route.Get("/official", officialitems.Index).Name("official.index")
 				route.Get("/exam-calendar", examcalendar.Index).Name("exam-calendar.index")
 				route.Post("/exam-calendar/{circular}/follow", examcalendar.Store).Name("exam-calendar.follow").Middleware(middleware.ThrottlePerMinute(60).WithBucket("exam-follows"))
 				route.Delete("/exam-calendar/{circular}/follow", examcalendar.Destroy).Name("exam-calendar.unfollow")

@@ -6,6 +6,7 @@ import ConceptCard from '@/components/ConceptCard';
 import EmptyState from '@/components/EmptyState';
 import Icon from '@/components/Icon';
 import SubjectArt from '@/components/SubjectArt';
+import SubjectBar from '@/components/SubjectBar';
 import VersionSwitch, { useHasVersions, useVersion } from '@/components/VersionSwitch';
 import type { Chapter, ChapterMastery, SharedProps, Subject, SubjectCard } from '@/types';
 
@@ -39,6 +40,7 @@ const action =
 
 export default function Show({
     subject,
+    subjects = [],
     chapters,
     cards = [],
     mastery = {},
@@ -46,6 +48,8 @@ export default function Show({
     creative = {},
 }: {
     subject: Subject;
+    /** The student's subjects, to switch between. */
+    subjects?: Subject[];
     chapters: Chapter[];
     cards?: SubjectCard[];
     mastery?: Record<number, ChapterMastery>;
@@ -56,6 +60,8 @@ export default function Show({
     const [reading, setReading] = useState<number | null>(null);
     // Once most chapters open from the textbook, one that does not is an extra the book does not have.
     const fromBook = chapters.filter((c) => c.has_reading).length > chapters.length / 2;
+    // Until the book's page numbers are known, students find the chapter in the whole book.
+    const wholeBook = !fromBook && !!(subject.book_bn || subject.book_en);
     const [several, setSeveral] = useState(false);
     const [picked, setPicked] = useState<number[]>([]);
     const [count, setCount] = useState(10);
@@ -118,6 +124,7 @@ export default function Show({
 
     return (
         <AppLayout title={name}>
+            <SubjectBar subjects={subjects} current={subject.slug} base="/subjects" />
             <section className="card p-5">
                 <div className="flex items-center gap-4">
                     <SubjectArt slug={subject.slug} icon={subject.icon} className="h-18 w-24 shrink-0" />
@@ -239,6 +246,28 @@ export default function Show({
                 {errors.subject_ids && <p className="mt-3 text-sm text-bad">{errors.subject_ids}</p>}
             </section>
 
+            {wholeBook && (
+                <Link
+                    href={`/books/${subject.slug}`}
+                    className="card mt-4 flex items-center gap-4 p-4 outline-none hover:border-pri/60 focus-visible:ring-2 focus-visible:ring-pri/40"
+                >
+                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-pri-soft text-pri">
+                        <Icon name="book" className="size-6" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                        <span className="block font-semibold">{t('Open the full NCTB textbook')}</span>
+                        <span className="block text-sm text-mute">
+                            {t(
+                                'Reading one chapter at a time is coming to this subject. For now, find your chapter in the contents of the full book.',
+                            )}
+                        </span>
+                    </span>
+                    <span className="text-pri" aria-hidden="true">
+                        →
+                    </span>
+                </Link>
+            )}
+
             {chapters.length === 0 ? (
                 <EmptyState
                     text={t('The chapters of this subject are being added.')}
@@ -327,7 +356,7 @@ export default function Show({
                                     )}
                                     {!several && (
                                         <div
-                                            className={`mt-3 grid gap-2 ${c.has_reading || readable ? 'grid-cols-3' : 'grid-cols-2'}`}
+                                            className={`mt-3 grid gap-2 ${c.has_reading || readable || wholeBook ? 'grid-cols-3' : 'grid-cols-2'}`}
                                         >
                                             {c.has_reading ? (
                                                 <Link href={`/read/${c.id}`} className={action}>
@@ -344,6 +373,11 @@ export default function Show({
                                                     <Icon name="book" className="size-5" />
                                                     <span>{t('Read')}</span>
                                                 </button>
+                                            ) : wholeBook ? (
+                                                <Link href={`/books/${subject.slug}`} className={action}>
+                                                    <Icon name="book" className="size-5" />
+                                                    <span>{t('Full book')}</span>
+                                                </Link>
                                             ) : null}
                                             <button
                                                 type="button"

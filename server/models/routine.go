@@ -9,9 +9,12 @@ type ExamRoutine struct {
 	PaperNameEn string    `json:"paper_name_en"`
 	PaperNameBn string    `json:"paper_name_bn"`
 	StartsAt    time.Time `json:"starts_at"`
-	Link        *string   `json:"link"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	// Link opens the board's own routine. SourceName and SourceLink are where the date was collected from.
+	Link       *string   `json:"link"`
+	SourceName *string   `json:"source_name"`
+	SourceLink *string   `json:"source_link"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
 
 	Track *Track `json:"track,omitzero" model:"belongs_to"`
 }

@@ -21,6 +21,13 @@ interface Circular {
     link: string;
     tracks: string[];
     published: boolean;
+    admission_unit_id: number | null;
+}
+
+interface Unit {
+    id: number;
+    short: string;
+    name: string;
 }
 
 // localInput turns a time into the datetime-local value in Bangladesh time.
@@ -45,11 +52,13 @@ const day = (iso: string) =>
 export default function Circulars({
     circulars,
     levels,
+    units,
     now,
     followers,
 }: {
     circulars: Circular[];
     levels: Level[];
+    units: Unit[];
     now: string;
     followers: Record<string, number>;
 }) {
@@ -62,12 +71,12 @@ export default function Circulars({
             <h1 className="text-2xl font-bold">Circulars and exam dates · বিজ্ঞপ্তি ও পরীক্ষার তারিখ</h1>
             <p className="mt-1 text-sm text-mute">
                 Admission and job circulars. Students of the chosen groups see them in the app and on the website, and
-                get one reminder before the deadline (set the number of days under Notifications). Each published
-                circular also gets a public page at /circulars. The dates you add also show on the students&apos; Exam
-                calendar, where they follow the exams they will sit. Followers are told when you change an exam date.
+                get one reminder before the deadline (set the number of days under Reminders). Each published circular
+                also gets a public page at /circulars. The dates you add also show on the students&apos; Exam calendar,
+                where they follow the exams they will sit. Followers are told when you change an exam date.
             </p>
 
-            <CircularForm key={copied?.id ?? 'new'} levels={levels} copy={copied} />
+            <CircularForm key={copied?.id ?? 'new'} levels={levels} units={units} copy={copied} />
 
             <ul className="card mt-6 divide-y divide-line text-sm">
                 {circulars.map((c) => {
@@ -132,7 +141,12 @@ export default function Circulars({
                                 </button>
                             </div>
                             {editing === c.id && (
-                                <CircularForm levels={levels} circular={c} onDone={() => setEditing(null)} />
+                                <CircularForm
+                                    levels={levels}
+                                    units={units}
+                                    circular={c}
+                                    onDone={() => setEditing(null)}
+                                />
                             )}
                         </li>
                     );
@@ -145,11 +159,13 @@ export default function Circulars({
 
 function CircularForm({
     levels,
+    units,
     circular,
     copy,
     onDone,
 }: {
     levels: Level[];
+    units: Unit[];
     circular?: Circular;
     /** Details to start a new circular from. */
     copy?: Circular;
@@ -172,6 +188,7 @@ function CircularForm({
         link: from?.link ?? '',
         tracks: from?.tracks ?? ([] as string[]),
         published: from?.published ?? true,
+        admission_unit_id: from?.admission_unit_id ?? 0,
     });
     const date = (key: 'apply_from' | 'admit_card_on' | 'exam_on' | 'result_on', label: string) => (
         <label className="block">
@@ -282,6 +299,27 @@ function CircularForm({
                 <span className="text-xs text-mute">None chosen: every student.</span>
                 {err.tracks && <span className="block text-bad">{err.tracks}</span>}
             </label>
+            {form.data.kind === 'admission' && (
+                <label className="block sm:col-span-2">
+                    <span className="font-medium">University unit · ইউনিট</span>
+                    <select
+                        className="field mt-1"
+                        value={form.data.admission_unit_id}
+                        onChange={(e) => form.setData('admission_unit_id', Number(e.target.value))}
+                    >
+                        <option value={0}>None</option>
+                        {units.map((u) => (
+                            <option key={u.id} value={u.id}>
+                                {u.short} {u.name}
+                            </option>
+                        ))}
+                    </select>
+                    <span className="text-xs text-mute">
+                        The dates then also show on that unit&apos;s page in the Admission section.
+                    </span>
+                    {err.admission_unit_id && <span className="block text-bad">{err.admission_unit_id}</span>}
+                </label>
+            )}
             <label className="block sm:col-span-2">
                 <span className="font-medium">Details · বিস্তারিত</span>
                 <textarea

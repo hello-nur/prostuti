@@ -1,6 +1,7 @@
 import { Link, useForm } from '@inertiajs/react';
 import { type CQPartInfo, partLabel } from '@/components/CQMarks';
 import { dateLocale, t } from '@/lib/lang';
+import { Bubble, QuestionSheetCard, QuestionStem } from '@/components/QuestionParts';
 import MathText from '@/components/MathText';
 import AppLayout from '@/layouts/AppLayout';
 
@@ -46,17 +47,10 @@ export default function Answer({
                 )}
             </p>
 
-            <article className="card mt-4 p-5">
-                <p className="leading-relaxed">
-                    <MathText text={question.stem} />
-                </p>
-                {image && (
-                    <img
-                        src={image}
-                        alt={t('Picture for this question')}
-                        className="mt-3 max-h-72 rounded-lg border border-line"
-                    />
-                )}
+            <article className="mt-4">
+                <QuestionSheetCard>
+                    <QuestionStem text={question.stem} image={image} alt={t('Picture for this question')} />
+                </QuestionSheetCard>
             </article>
 
             {closed ? (
@@ -74,10 +68,14 @@ export default function Answer({
                         const img = `image_${p.part}` as ImageKey;
                         return (
                             <label key={p.id} className="card grid gap-2 p-4 text-sm">
-                                <span>
-                                    <b className="mr-2">{partLabel(question.type, p.part)}</b>
-                                    <MathText text={p.prompt} />
-                                    <span className="ml-2 text-xs text-mute">[{p.marks}]</span>
+                                <span className="flex items-start gap-3 text-base">
+                                    <Bubble>{partLabel(question.type, p.part).replace(')', '')}</Bubble>
+                                    <span className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden pt-1.5">
+                                        <MathText text={p.prompt} />
+                                    </span>
+                                    <span className="chip mt-1.5 shrink-0 bg-line text-ink">
+                                        {p.marks === 1 ? t('1 mark') : t('{0} marks', p.marks)}
+                                    </span>
                                 </span>
                                 <textarea
                                     className="field h-28"

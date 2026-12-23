@@ -12,6 +12,9 @@
         </li>
     {{end}}
 </ol>
+{{with .Sources}}
+<p class="mt-3 text-sm text-mute">Dates collected from {{range $i, $s := .}}{{if $i}}, {{end}}{{if $s.Link}}<a href="{{$s.Link}}" rel="noopener" class="text-pri hover:underline">{{$s.Name}}</a>{{else}}{{$s.Name}}{{end}}{{end}}. The board can change them, so check the official routine before your exam.</p>
+{{end}}
 {{else}}
 <p class="card mt-6 p-6 text-center text-mute">No upcoming papers have been announced yet.</p>
 {{end}}

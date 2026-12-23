@@ -60,7 +60,7 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 ### S.3 One app header everywhere
 
-- [ ] Done
+- [x] Done. Signed-in students on Learn and Circulars get the app's bottom menu in their language, with Study or Exams lit; error pages already used the app layout. Every student page lights its menu place, including the book reader, a practice set, a mock and an exam.
 
 **Build:** a signed-in student who opens `/learn`, `/circulars` or an error page gets the app header and tab bar, so they never seem to leave the app. Signed-out visitors keep the public pages unchanged (they are for search engines). Fix the tab bar's active tab for Daily Dose, My tests and a running test.
 
@@ -107,15 +107,18 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 ### S.6c Read a chapter like the book
 
 - [x] Read opens a chapter's own pages of the NCTB textbook.
+- [x] A subject without page numbers opens its full book, marked as the full book.
 - [ ] Page numbers of the books that `book_chapters.json` does not have yet.
+- [x] A row of subjects on every book and subject page, to switch without going back.
+- [x] Our own copy of a book, when its file is on the server, so that reading does not depend on Google Drive's limits.
 
-**Build:** Read shows the chapter's pages of NCTB's own PDF inside the site, from its first to its last page, counted from 1. It never downloads the whole book: a page needs a few hundred kilobytes, fetched in small parts straight from NCTB's Google Drive, or through our server when a browser cannot. Nothing is stored. When Google Drive holds a book back because too many people opened it, Read says so and offers to try again. It always opens at the chapter's first page, offers "Continue from page" for the last page read, and follows the student's version, or opens the other version's book when only that one is known. A chapter without pages opens our own text when it has a published one, and has no Read button otherwise. Full textbooks keep their own Books menu.
+**Build:** Read shows the chapter's pages of NCTB's own PDF inside the site, from its first to its last page, counted from 1. It never downloads the whole book: a page needs a few hundred kilobytes, fetched in small parts straight from NCTB's Google Drive, or through our server when a browser cannot. When the book's file is in `storage/app/private/books`, for example `ssc_bio-bn.pdf`, everything comes from that copy instead and Google Drive is not asked. When Google Drive holds a book back because too many people opened it, Read says so and offers to try again. It always opens at the chapter's first page, offers "Continue from page" for the last page read, and follows the student's version, or opens the other version's book when only that one is known. A chapter without pages opens our own text when it has a published one. Otherwise its button says "Full book" and opens the subject's whole textbook in Google Drive's viewer, and the subject page says that reading by chapter is coming. Full textbooks keep their own Books menu.
 
 **Chapters:** a subject's chapters follow the contents page of its book, in number and name. `chapters.book_bn_from`, `book_bn_to`, `book_en_from` and `book_en_to` count from the first page of the PDF, not as printed. A starter chapter that the book does not have keeps its questions and comes last. The Android app keeps the numbers it was released with, in `chapters.app_number`.
 
-**Rights:** NCTB books are copyrighted, so we never keep or convert a copy. Our own chapter texts are in our own words with our own drawings or free ones.
+**Rights:** the books are NCTB's. Every page of a book names NCTB as its source and links to its original file. Whether to keep copies is the owner's decision, made book by book in Admin → Textbook files. Our own chapter texts are in our own words with our own drawings or free ones.
 
-**Admin:** Reading shows which chapters have pages; Textbook pages sets a whole subject at once, with a preview. A new textbook address clears that book's page numbers. Starter pages live in `server/database/seeders/data/book_chapters.json` and never replace what staff set. Starter texts live in `server/database/seeders/data/reading/<subject>/<chapter>.<version>.md`; only the ones in `checkedReadings` are published.
+**Admin:** Reading shows which chapters have pages; Textbook pages sets a whole subject at once, with a preview. Textbook files lists every book with its link and file name, shows which ones this server keeps, and uploads or removes a copy. A new textbook address clears that book's page numbers and removes its copy. Starter pages live in `server/database/seeders/data/book_chapters.json` and never replace what staff set. Starter texts live in `server/database/seeders/data/reading/<subject>/<chapter>.<version>.md`; only the ones in `checkedReadings` are published.
 
 **Tests:** the pages, versions, own texts, chapter numbers for the website and the app, the seeder, the admin page and permissions.
 
@@ -129,7 +132,7 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 ### S.8 Progress students can read
 
-- [ ] Done
+- [x] Done. Progress shows each subject as "3 of 11 chapters mastered" with one bar, explains Strong and Mastered with the numbers set in Admin → Study settings, and lists the weakest chapters with a Practise button. Home's week shows ❄ on a day a streak freeze saved.
 
 **Build:** per subject, "3 of 11 chapters mastered" with one bar, then weak chapters with a "Practise" button. The week strip shows a tick for done days and a snowflake for a freeze day. Explain "Strong" and "Mastered" once, under the heading.
 
@@ -137,7 +140,7 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 ### S.9 Starter Help articles
 
-- [ ] Done
+- [x] Done. `database/seeders/help.go` adds ten articles to an empty help centre; Help has search and opens an article from `/help#slug`. "?" links sit on Mock test, the league and Saved questions, and "More in Help" under the streak rules on Home.
 
 **Build:** a seeder with ten short articles in both languages: what Prostuti is, choosing your group, Daily Dose and streaks, streak freezes, XP and leagues, mock tests and negative marking, saving and printing questions, reporting a wrong question, using the app offline, changing your group or password. Each student page links its article with a small "?" next to the heading.
 
@@ -147,7 +150,7 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 ### S.10 Phone polish and fonts
 
-- [ ] Done
+- [x] Done. Fonts come from the site itself (`@fontsource`), buttons and fields are at least 44 px on touch screens with 16 px text in fields, and a page that takes longer than 0.4 s to open shows a grey outline of the page instead of the old one standing still.
 
 **Build:** serve Inter and Hind Siliguri from the site itself instead of fonts.bunny.net; tap targets at least 44 px; check muted text contrast in light and dark themes; loading skeletons on pages that wait for data on slow connections.
 
@@ -178,3 +181,11 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 **Admin:** Student portal has the theme a new visitor sees first.
 
 **Tests:** theme, picture, password, number with and without codes, and the top three in `server/tests/feature/look_test.go`; the profile parts, picture and dark theme in the browser check.
+
+### S.14 Question screens that look like an answer sheet
+
+- [x] Done. Website only; the Android app keeps its screens until S.11.
+
+**Build:** an MCQ sits on an answer-sheet card with OMR bubbles for its options, and a creative question shows its marks and opens its model answers one part at a time. Practice, the Daily Dose and creative questions show one question at a time, with previous and next buttons and the arrow keys. A running test and a finished set stay one long page. Every set has a question list, beside the question on a computer and over the page elsewhere: each row has its number, right, wrong or answered, a preview with its formulas drawn, and a bookmark. The list can show only what is left, wrong or saved. A creative question in it shows the marks the student's last answer got.
+
+**Tests:** marks in the creative list in `server/tests/feature/cq_marking_test.go`; moving between questions and the list in the browser check.

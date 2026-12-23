@@ -35,8 +35,8 @@ export default function CQMarking({
         form.setData('subjects', { ...form.data.subjects, [slug]: text });
 
     return (
-        <AdminLayout title="Written answer marking">
-            <h1 className="text-2xl font-bold">Photo AI: written answers and snaps · ছবি থেকে এআই</h1>
+        <AdminLayout title="AI marking and photos">
+            <h1 className="text-2xl font-bold">AI marking and photos · এআই মূল্যায়ন ও ছবি</h1>
             <p className="mt-1 text-sm text-mute">
                 Students type or photograph their creative answers and the AI marks each part against the model answer
                 and this rubric. Teachers can change a mark. This month marking used {tokens_used.toLocaleString()}{' '}

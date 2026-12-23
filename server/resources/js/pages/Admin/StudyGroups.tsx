@@ -59,8 +59,8 @@ export default function StudyGroups({
     const [words, setWords] = useState((community.blocked_words ?? []).join('\n'));
 
     return (
-        <AdminLayout title="Study groups">
-            <h1 className="text-2xl font-bold">Community and moderation · কমিউনিটি ও মডারেশন</h1>
+        <AdminLayout title="Community">
+            <h1 className="text-2xl font-bold">Community · কমিউনিটি</h1>
             <p className="mt-1 text-sm text-mute">
                 Students and groups that others reported come first. Removing a group cannot be undone.
             </p>

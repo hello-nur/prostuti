@@ -94,7 +94,7 @@ export default function Dashboard({
     mastery: SubjectMastery[];
     routine?: RoutinePaper[];
     dose: Dose;
-    week: { day: string; done: boolean }[];
+    week: { day: string; done: boolean; frozen?: boolean }[];
     rules: Rules;
     unfinished: Attempt | null;
     due: number;
@@ -497,7 +497,7 @@ function DailyDose({
     dose: Dose;
     streak: StreakState;
     xp: XPState;
-    week: { day: string; done: boolean }[];
+    week: { day: string; done: boolean; frozen?: boolean }[];
     rules: Rules;
 }) {
     const button =
@@ -556,13 +556,22 @@ function DailyDose({
                                     className={`grid size-8 place-items-center rounded-full ${
                                         d.done
                                             ? 'bg-sun text-sun-ink'
-                                            : i === week.length - 1
-                                              ? 'border-3 border-sun'
-                                              : 'border-2 border-white/35'
+                                            : d.frozen
+                                              ? 'bg-sky-soft text-sky'
+                                              : i === week.length - 1
+                                                ? 'border-3 border-sun'
+                                                : 'border-2 border-white/35'
                                     }`}
                                 >
                                     {d.done && <Icon name="check" className="size-4.5" />}
-                                    <span className="sr-only">{d.done ? t('done') : t('not done')}</span>
+                                    {!d.done && d.frozen && (
+                                        <span aria-hidden className="text-base leading-none">
+                                            ❄
+                                        </span>
+                                    )}
+                                    <span className="sr-only">
+                                        {d.done ? t('done') : d.frozen ? t('saved by a streak freeze') : t('not done')}
+                                    </span>
                                 </span>
                                 {i === week.length - 1
                                     ? t('today')
@@ -599,6 +608,9 @@ function DailyDose({
                                 </li>
                             )}
                         </ul>
+                        <Link href="/help#daily-dose" className="mt-2 inline-block font-semibold text-white underline">
+                            {t('More in Help')}
+                        </Link>
                     </details>
                 </div>
             </div>
@@ -675,6 +687,8 @@ interface RoutinePaper {
     paper_name_bn: string;
     starts_at: string;
     link: string | null;
+    source_name: string | null;
+    source_link: string | null;
 }
 
 function Countdown({ papers }: { papers: RoutinePaper[] }) {
@@ -732,15 +746,31 @@ function Countdown({ papers }: { papers: RoutinePaper[] }) {
                     ))}
                 </ol>
             )}
-            {next.link && (
-                <a
-                    href={next.link}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-2 inline-block text-xs text-pri hover:underline"
-                >
-                    {t('Official routine ↗')}
-                </a>
+            {(next.link || next.source_name) && (
+                <p className="mt-2 flex flex-wrap gap-x-3 text-xs text-mute">
+                    {next.link && (
+                        <a href={next.link} target="_blank" rel="noreferrer" className="text-pri hover:underline">
+                            {t('Official routine ↗')}
+                        </a>
+                    )}
+                    {next.source_name && (
+                        <span>
+                            {t('Dates from:')}{' '}
+                            {next.source_link ? (
+                                <a
+                                    href={next.source_link}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="text-pri hover:underline"
+                                >
+                                    {next.source_name}
+                                </a>
+                            ) : (
+                                next.source_name
+                            )}
+                        </span>
+                    )}
+                </p>
             )}
         </section>
     );

@@ -1,0 +1,183 @@
+import { router, useForm } from '@inertiajs/react';
+import { useState } from 'react';
+import AdminLayout from '@/layouts/AdminLayout';
+
+interface Row {
+    subject_id: number;
+    name_en: string;
+    name_bn: string;
+    slug: string;
+    version: 'bn' | 'en';
+    shared: boolean;
+    url: string;
+    /** The size of NCTB's file in megabytes, 0 when it is not known. */
+    mb: number;
+    file: string;
+    chapters: number;
+    /** The size of our copy in bytes, 0 without one. */
+    size: number;
+    copied_at: string | null;
+}
+
+const FOLDER = 'storage/app/private/books';
+const megabytes = (bytes: number) => Math.max(1, Math.round(bytes / 1e6));
+const filters = { all: 'All', missing: 'Not on this server', here: 'On this server' };
+
+/** Every textbook file of the site: where to get it, what to call it, and whether this server keeps a copy. */
+export default function Textbooks({ books, maxMB }: { books: Row[]; maxMB: number }) {
+    const [search, setSearch] = useState('');
+    const [filter, setFilter] = useState<keyof typeof filters>('all');
+    const here = books.filter((b) => b.size > 0);
+    const wanted = search.trim().toLowerCase();
+    const shown = books
+        .filter((b) => `${b.name_en} ${b.name_bn} ${b.slug} ${b.file}`.toLowerCase().includes(wanted))
+        .filter((b) => filter === 'all' || b.size > 0 === (filter === 'here'));
+    const used = shown.filter((b) => b.chapters > 0);
+    const rest = shown.filter((b) => b.chapters === 0);
+
+    return (
+        <AdminLayout title="Textbook files">
+            <h1 className="text-2xl font-bold">Textbook files · পাঠ্যবইয়ের ফাইল</h1>
+            <p className="mt-1 max-w-3xl text-sm text-mute">
+                Google Drive stops showing a book for a while when many people open it, and never shows files over 100
+                MB. A book kept on this server always opens. Students still see NCTB as the source.
+            </p>
+            <ol className="card mt-4 max-w-3xl list-decimal space-y-1 p-4 pl-9 text-sm">
+                <li>Press Get from NCTB and download the PDF from Google Drive.</li>
+                <li>
+                    Press Upload here and pick the file, up to {maxMB} MB. Or, for many files, give each one the name
+                    shown and put them in <code>{FOLDER}</code> on the server.
+                </li>
+                <li>The book opens from this server at once. No restart is needed.</li>
+            </ol>
+            <p className="mt-4 text-sm">
+                <b>{here.length}</b> of {books.length} files are on this server
+                {here.length > 0 && <>, {megabytes(here.reduce((n, b) => n + b.size, 0))} MB in total</>}.
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+                <input
+                    className="field max-w-sm"
+                    placeholder="Find a book, such as Physics or c6_sci"
+                    aria-label="Find a book"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                />
+                {(Object.keys(filters) as (keyof typeof filters)[]).map((f) => (
+                    <button
+                        key={f}
+                        type="button"
+                        aria-pressed={filter === f}
+                        onClick={() => setFilter(f)}
+                        className={`chip ${filter === f ? 'bg-pri text-pri-ink' : 'bg-line text-mute'}`}
+                    >
+                        {filters[f]}
+                    </button>
+                ))}
+            </div>
+            {shown.length === 0 && <p className="card mt-4 p-6 text-center text-mute">No book matches.</p>}
+            <Group title="Read opens chapters from these books, so add them first" books={used} />
+            <Group title="Books without chapter pages yet, opened whole" books={rest} />
+        </AdminLayout>
+    );
+}
+
+function Group({ title, books }: { title: string; books: Row[] }) {
+    if (books.length === 0) return null;
+
+    return (
+        <section className="mt-6">
+            <h2 className="font-semibold">{title}</h2>
+            <ul className="card mt-2 divide-y divide-line">
+                {books.map((b) => (
+                    <Line key={b.file} book={b} />
+                ))}
+            </ul>
+        </section>
+    );
+}
+
+function Line({ book }: { book: Row }) {
+    const form = useForm<{ file: File | null }>({ file: null });
+    const address = `/admin/textbooks/${book.subject_id}/${book.version}`;
+    const [copied, setCopied] = useState(false);
+    const have = book.size > 0;
+    // Another edition has other page numbers, so a chapter would open at the wrong place.
+    const odd = have && book.mb > 0 && Math.abs(book.size / 1e6 - book.mb) > 1.5;
+    const upload = (file: File) => {
+        form.transform(() => ({ file }));
+        form.post(address, { forceFormData: true, preserveScroll: true });
+    };
+
+    return (
+        <li className="p-3 text-sm">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <span className="min-w-52 flex-1">
+                    <span className="font-medium">{book.name_en}</span>{' '}
+                    <span className="text-mute">
+                        {book.shared ? 'Both versions' : book.version === 'bn' ? 'Bangla version' : 'English version'}
+                        {book.mb > 0 && `, ${book.mb} MB`}
+                    </span>
+                    <span className="mt-0.5 flex flex-wrap items-center gap-2">
+                        <code className="text-xs">{book.file}</code>
+                        <button
+                            type="button"
+                            className="text-xs font-semibold text-pri hover:underline"
+                            onClick={() => {
+                                navigator.clipboard.writeText(book.file).then(
+                                    () => setCopied(true),
+                                    () => setCopied(false),
+                                );
+                            }}
+                        >
+                            {copied ? 'Copied' : 'Copy name'}
+                        </button>
+                    </span>
+                </span>
+                <span className={`chip ${have ? 'bg-ok-soft text-ok' : 'bg-line text-mute'}`}>
+                    {have ? `On this server, ${megabytes(book.size)} MB` : 'Google Drive only'}
+                </span>
+                <a href={book.url} target="_blank" rel="noreferrer" className="btn-soft py-1.5">
+                    Get from NCTB ↗
+                </a>
+                <label className={`${have ? 'btn-soft' : 'btn-pri'} cursor-pointer py-1.5`}>
+                    {form.processing
+                        ? `Uploading ${form.progress?.percentage ?? 0}%`
+                        : have
+                          ? 'Replace'
+                          : 'Upload here'}
+                    <input
+                        type="file"
+                        accept="application/pdf,.pdf"
+                        className="sr-only"
+                        aria-label={`Upload ${book.file}`}
+                        disabled={form.processing}
+                        onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = '';
+                            if (file) upload(file);
+                        }}
+                    />
+                </label>
+                {have && (
+                    <button
+                        type="button"
+                        className="btn-soft py-1.5 text-bad"
+                        onClick={() =>
+                            confirm(`Remove ${book.file} from this server? The book opens from Google Drive again.`) &&
+                            router.delete(address, { preserveScroll: true })
+                        }
+                    >
+                        Remove
+                    </button>
+                )}
+            </div>
+            {form.errors.file && <p className="mt-2 text-bad">{form.errors.file}</p>}
+            {odd && (
+                <p className="mt-2 rounded-lg bg-warn-soft px-3 py-2 text-warn">
+                    NCTB&apos;s file is {book.mb} MB, but this one is {megabytes(book.size)} MB. Check that it is the
+                    same book, or chapters may open at the wrong page.
+                </p>
+            )}
+        </li>
+    );
+}

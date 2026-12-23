@@ -1,6 +1,7 @@
 package actions
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -32,6 +33,8 @@ type NewAttempt struct {
 	NegativeMark float64
 	// Template, when set, picks each subject's questions in the template's counts instead of Count across SubjectIDs.
 	Template *models.MockTemplate
+	// Version, when set, picks and shows the questions in this version instead of the student's.
+	Version string
 }
 
 // PracticePool is what chapter practice draws from: every type the server marks, since practice shows one question at a
@@ -67,13 +70,18 @@ func FromBank(q *model.Builder[models.Question], board string, year int) *model.
 func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*models.Attempt, error) {
 	var ids []int64
 	var parts []models.TemplatePart
+	version := cmp.Or(in.Version, user.Version())
 	if in.Template != nil {
 		parts = slices.Clone(in.Template.Distribution.V)
 		in.SubjectIDs, in.Count = nil, 0
 		for _, part := range parts {
 			// Ready-made tests take any pick-one question, so IELTS Listening tests get their sound clips.
 			pool := model.Query[models.Question]().WhereEq("status", models.Published).WhereIn("type", models.ChoiceTypes)
-			picked, err := pickFresh(ctx, user, pool.WhereEq("subject_id", part.SubjectID), part.Count)
+			pool = pool.WhereEq("subject_id", part.SubjectID)
+			if len(part.ChapterIDs) > 0 {
+				pool = pool.WhereIn("chapter_id", part.ChapterIDs)
+			}
+			picked, err := pickFresh(ctx, user, version, pool, part.Count)
 			if err != nil {
 				return nil, err
 			}
@@ -100,9 +108,9 @@ func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*model
 		var err error
 		if in.Difficulty > 0 || in.Board != "" || in.Year != 0 {
 			// The student narrowed the set themselves, so it is not balanced for them.
-			ids, err = pickFresh(ctx, user, FromBank(base, in.Board, in.Year), in.Count)
+			ids, err = pickFresh(ctx, user, version, FromBank(base, in.Board, in.Year), in.Count)
 		} else {
-			ids, err = composeSet(ctx, user, base, in.Mode, in.Count)
+			ids, err = composeSet(ctx, user, version, base, in.Mode, in.Count)
 		}
 		if err != nil {
 			return nil, err
@@ -120,7 +128,7 @@ func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*model
 		TrackID: in.TrackID,
 		Settings: db.JSON[models.AttemptSettings]{V: models.AttemptSettings{
 			SubjectIDs: in.SubjectIDs, ChapterIDs: in.ChapterIDs, TopicIDs: in.TopicIDs,
-			Count: in.Count, Difficulty: in.Difficulty, Board: in.Board, Year: in.Year, Parts: parts,
+			Count: in.Count, Difficulty: in.Difficulty, Board: in.Board, Year: in.Year, Parts: parts, Version: in.Version,
 		}},
 		NegativeMark: in.NegativeMark,
 		StartedAt:    now,
@@ -157,12 +165,12 @@ func createAttempt(ctx context.Context, attempt *models.Attempt, ids []int64) er
 	return db.Table("attempt_answers").Insert(ctx, rows...)
 }
 
-// pickFresh picks count questions from base in the student's version, those they have not answered before first.
-func pickFresh(ctx context.Context, user *models.User, base *model.Builder[models.Question], count int) ([]int64, error) {
+// pickFresh picks count questions from base in the given version, those they have not answered before first.
+func pickFresh(ctx context.Context, user *models.User, version string, base *model.Builder[models.Question], count int) ([]int64, error) {
 	if count <= 0 {
 		return nil, nil
 	}
-	base = models.InVersion(base, user.Version())
+	base = models.InVersion(base, version)
 	answered := db.Table("attempt_answers").
 		Join("attempts", "attempts.id", "=", "attempt_answers.attempt_id").
 		WhereEq("attempts.user_id", user.ID).

@@ -5,7 +5,7 @@ import AvatarArt from '@/components/AvatarArt';
 import Icon, { type IconName } from '@/components/Icon';
 import MenuArt, { hasMenuArt } from '@/components/MenuArt';
 import { t } from '@/lib/lang';
-import type { AuthUser, SharedProps } from '@/types';
+import type { Attempt, AuthUser, SharedProps } from '@/types';
 import { roleText } from '@/types';
 
 type Category = 'school' | 'board' | 'admission' | 'job' | 'ielts' | 'english';
@@ -48,6 +48,15 @@ const groups: Group[] = [
                 hint: t('Chapters to read and practise'),
                 icon: 'book',
                 tone: 'green',
+            },
+            {
+                href: '/admission',
+                label: t('Admission'),
+                hint: t('University units, past questions, mock tests and dates'),
+                icon: 'award',
+                tone: 'purple',
+                // Hidden for SSC groups by the server, which knows the student's level.
+                categories: ['board', 'admission'],
             },
             {
                 href: '/books',
@@ -232,6 +241,14 @@ const groups: Group[] = [
                 categories: ['board', 'admission', 'job'],
             },
             {
+                href: '/official',
+                label: t('Board notices and routines'),
+                hint: t('From the education boards and NCTB'),
+                icon: 'list',
+                tone: 'red',
+                categories: ['board', 'admission'],
+            },
+            {
                 href: '/circulars',
                 label: t('Circulars'),
                 hint: t('Admission and job circulars for your group'),
@@ -291,6 +308,7 @@ const groups: Group[] = [
 const quickPages = [
     '/tests/new',
     '/mistakes',
+    '/admission',
     '/bank',
     '/books',
     '/tutor',
@@ -303,8 +321,32 @@ const quickPages = [
     '/ask',
 ];
 
+// Pages that are not in the menu themselves light up the menu place they belong to.
+const belongsTo: [RegExp, string][] = [
+    [/^\/read\//, '/books'],
+    [/^\/cq-answers\//, '/creative'],
+    [/^\/today$/, '/dashboard'],
+    [/^\/placement$/, '/progress'],
+    [/^\/support$/, '/help'],
+];
+
+// A test lights up where it was started: a chapter's practice under Subjects, a mock under Mock test, and so on.
+const attemptPlace: Record<Attempt['mode'], string> = {
+    practice: '/dashboard#subjects',
+    ai: '/ai-practice',
+    daily: '/dashboard',
+    mock: '/tests/new',
+    exam: '/exams',
+    placement: '/progress',
+};
+
+/** usePath is the menu address of the page shown: its own path, or the place in the menu it belongs to. */
 function usePath() {
-    return usePage().url.split(/[?#]/)[0];
+    const { url, component, props } = usePage<{ attempt?: Partial<Attempt> }>();
+    const path = url.split(/[?#]/)[0];
+    const mode = props.attempt?.mode;
+    if (component === 'Attempts/Show' && mode && attemptPlace[mode]) return attemptPlace[mode];
+    return belongsTo.find(([pattern]) => pattern.test(path))?.[1] ?? path;
 }
 
 /** Map a track slug to its category: school, board, admission, job, ielts, english, or none. */

@@ -45,6 +45,8 @@ type Book struct {
 	URL     string `json:"url"`
 	// MB is the file's size in megabytes, 0 when it is not known.
 	MB int `json:"mb"`
+	// Copy names our own copy of the file, and changes when the file is replaced. It is "" without a copy.
+	Copy string `json:"copy"`
 }
 
 // Books are the subject's textbooks, the given version's first. A book that both versions share comes once.
@@ -71,6 +73,29 @@ func (s Subject) Books(version string) []Book {
 	return books
 }
 
+// OneBook tells whether both versions share one textbook file.
+func (s Subject) OneBook() bool {
+	return s.BookBn != nil && s.BookEn != nil && *s.BookBn == *s.BookEn
+}
+
+// BooksFolder is where we keep our own copies of textbooks on the default disk.
+const BooksFolder = "books"
+
+// BookFile names the copy of a version's textbook, such as "ssc_bio-bn.pdf". A file that both versions share is kept
+// once, under Bangla.
+func (s Subject) BookFile(version string) string {
+	if s.OneBook() {
+		version = BanglaVersion
+	}
+
+	return s.Slug + "-" + version + ".pdf"
+}
+
+// BookCopy is where the copy of a version's textbook is kept.
+func (s Subject) BookCopy(version string) string {
+	return BooksFolder + "/" + s.BookFile(version)
+}
+
 // driveFile matches a Google Drive file, the only kind of book the site can show page by page.
 var driveFile = regexp.MustCompile(`^https://drive\.google\.com/file/d/([\w-]+)`)
 
@@ -93,7 +118,7 @@ type BookPages struct {
 // BookPages is where the chapter is in the subject's textbook: in the given version's book when its pages are known
 // there, else in the other version's, else nil.
 func (c Chapter) BookPages(s Subject, version string) *BookPages {
-	shared := s.OneVersion || s.BookBn != nil && s.BookEn != nil && *s.BookBn == *s.BookEn
+	shared := s.OneVersion || s.OneBook()
 	for _, b := range s.Books(version) {
 		if b.DriveID() == "" {
 			continue

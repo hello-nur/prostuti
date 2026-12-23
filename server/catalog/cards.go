@@ -28,6 +28,7 @@ type StudyCard struct {
 	Stem        string              `json:"stem"`
 	Image       *string             `json:"image"`
 	Subject     string              `json:"subject"`
+	SubjectBn   string              `json:"subject_bn"`
 	Chapter     string              `json:"chapter"`
 	Difficulty  int                 `json:"difficulty"`
 	Options     []CardOption        `json:"options"`
@@ -45,7 +46,7 @@ func Card(ctx context.Context, q models.Question, saved map[int64]*int64) StudyC
 		Explanation: q.Explanation, BookmarkID: saved[q.ID], Options: []CardOption{}, Parts: []CardPart{}, Sources: []string{},
 	}
 	if q.Subject != nil {
-		card.Subject = q.Subject.NameEn
+		card.Subject, card.SubjectBn = q.Subject.NameEn, q.Subject.NameBn
 	}
 	if q.Chapter != nil {
 		card.Chapter = fmt.Sprintf("%d. %s", q.Chapter.Number, q.Chapter.Name)

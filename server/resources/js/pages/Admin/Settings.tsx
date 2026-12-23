@@ -1,5 +1,7 @@
-import { useForm } from '@inertiajs/react';
+import { router, useForm, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import Icon from '@/components/Icon';
+import { focus } from '@/components/SiteNav';
 import AdminLayout from '@/layouts/AdminLayout';
 
 interface Settings {
@@ -57,6 +59,98 @@ const list = (text: string) =>
         .map((l) => l.trim())
         .filter(Boolean);
 
+const sections = [
+    {
+        key: 'site',
+        label: 'Notice and contacts',
+        labelBn: 'নোটিশ ও যোগাযোগ',
+        hint: 'The message on every page, support email and phone',
+        icon: 'megaphone',
+        fields: ['support_email', 'support_phone', 'media_url', 'result_sms_number', 'notice'],
+    },
+    {
+        key: 'signin',
+        label: 'Sign-in',
+        labelBn: 'সাইন-ইন',
+        hint: 'How students create an account and sign in',
+        icon: 'user',
+        fields: ['registration', 'sms_verify', 'email_verify', 'google_login', 'android_client_ids', 'phone_login'],
+    },
+    {
+        key: 'sms',
+        label: 'SMS codes',
+        labelBn: 'এসএমএস কোড',
+        hint: 'The SMS company and the code message',
+        icon: 'phone',
+        fields: [
+            'sms_gateway',
+            'sms_url',
+            'sms_method',
+            'sms_body',
+            'sms_sender_id',
+            'sms_api_key',
+            'otp_message',
+            'otp_minutes',
+            'otp_per_day',
+        ],
+    },
+    {
+        key: 'ai',
+        label: 'AI for students',
+        labelBn: 'শিক্ষার্থীর এআই',
+        hint: 'AI keys, models and daily limits',
+        icon: 'sparkles',
+        fields: [
+            'student_ai',
+            'groq_key',
+            'gemini_key',
+            'groq_models',
+            'gemini_models',
+            'ai_practice_per_day',
+            'tutor_per_day',
+            'ai_monthly_tokens',
+        ],
+    },
+    {
+        key: 'changes',
+        label: 'Class changes',
+        labelBn: 'ক্লাস বদল',
+        hint: 'How often a student may change class',
+        icon: 'refresh',
+        fields: ['study_change_free_limit', 'study_change_window_days'],
+    },
+    {
+        key: 'content',
+        label: 'Questions',
+        labelBn: 'প্রশ্ন',
+        hint: 'Targets and curriculum years',
+        icon: 'book',
+        fields: ['curricula', 'coverage_target', 'quality_sample_percent'],
+    },
+    {
+        key: 'security',
+        label: 'Staff safety',
+        labelBn: 'স্টাফের নিরাপত্তা',
+        hint: 'Two-factor, sign-out time, deleted accounts',
+        icon: 'shield',
+        fields: ['staff_two_factor', 'staff_session_minutes', 'delete_after_days'],
+    },
+    {
+        key: 'alerts',
+        label: 'Error alerts',
+        labelBn: 'সমস্যার সতর্কতা',
+        hint: 'Who hears about it when the site breaks',
+        icon: 'bell',
+        fields: ['alert_threshold', 'alert_contact'],
+    },
+] as const;
+
+type SectionKey = (typeof sections)[number]['key'];
+
+/** The section a field error is in, as "groq_models.0" for a line of a list. */
+const sectionOf = (error: string) =>
+    sections.find((s) => (s.fields as readonly string[]).includes(error.split('.')[0]))?.key;
+
 export default function SettingsPage({
     canManageTwoFactorPolicy,
     aiEditable,
@@ -83,6 +177,17 @@ export default function SettingsPage({
     });
     const { data, setData, errors } = form;
 
+    const { url } = usePage();
+    const asked = new URLSearchParams(url.split('?')[1] ?? '').get('section');
+    const section: SectionKey = sections.find((s) => s.key === asked)?.key ?? 'site';
+    const show = (key: SectionKey) =>
+        router.push({
+            url: `/admin/settings?section=${key}`,
+            preserveState: true,
+            preserveScroll: true,
+        });
+    const wrong = new Set(Object.keys(errors).map(sectionOf));
+
     const save = () => {
         form.transform((d) => ({
             ...d,
@@ -93,6 +198,11 @@ export default function SettingsPage({
         }));
         form.put('/admin/settings', {
             preserveScroll: true,
+            preserveState: true,
+            onError: (found) => {
+                const at = Object.keys(found).map(sectionOf);
+                if (at[0] && !at.includes(section)) show(at[0]);
+            },
             onSuccess: () => form.setData({ ...form.data, sms_api_key: '', groq_key: '', gemini_key: '', clear: [] }),
         });
     };
@@ -128,437 +238,483 @@ export default function SettingsPage({
 
     return (
         <AdminLayout title="Settings">
+            <h1 className="text-2xl font-bold">Settings · সেটিংস</h1>
+            <p className="mt-1 text-sm text-mute">
+                Pick a part, change it, then press Save. Changes work within a minute.
+            </p>
             <form
-                className="max-w-3xl space-y-6"
+                className="mt-5 grid gap-5 lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-start"
                 onSubmit={(e) => {
                     e.preventDefault();
                     save();
                 }}
             >
-                <div className="flex flex-wrap items-end justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-bold">Settings</h1>
-                        <p className="mt-1 text-sm text-mute">
-                            Changes apply within a minute. Keys are stored encrypted and never shown again.
-                        </p>
-                    </div>
-                    <button className="btn-pri" disabled={form.processing}>
-                        Save settings
-                    </button>
-                </div>
-
-                <Section title="Sign-in">
-                    <p className="text-sm text-mute">
-                        Students always sign in with their mobile number (or email) and password. The switches below add
-                        extra steps or methods.
-                    </p>
-                    <Toggle
-                        label="New students can create an account"
-                        help="When off, the Create account page says registration is closed. Existing students still sign in."
-                        checked={data.registration}
-                        onChange={(v) => setData('registration', v)}
-                        error={errors.registration}
-                    />
-                    <Toggle
-                        label="Verify new numbers with an SMS code"
-                        help="New students type a 6-digit code texted to them before they can study. Forgotten passwords can then be reset by SMS. Uses the SMS gateway below."
-                        checked={data.sms_verify}
-                        onChange={(v) => setData('sms_verify', v)}
-                        error={errors.sms_verify}
-                    />
-                    <Toggle
-                        label="Ask for an email and verify it"
-                        help="Email becomes required at registration, and students open a link sent to it. Forgotten passwords can then be reset by email. Needs mail set up in the server's .env (MAIL_MAILER) and a running queue worker."
-                        checked={data.email_verify}
-                        onChange={(v) => setData('email_verify', v)}
-                        error={errors.email_verify}
-                    />
-                    <Toggle
-                        label="Google sign-in"
-                        checked={data.google_login}
-                        onChange={(v) => setData('google_login', v)}
-                        error={errors.google_login}
-                    />
-                    {!env.google_ready && (
-                        <p className="rounded-lg bg-warn-soft p-3 text-sm text-warn">
-                            Google is not set up on the server, so the Google button stays hidden. Add GOOGLE_CLIENT_ID
-                            and GOOGLE_CLIENT_SECRET to the server's .env file and restart it; Google reads them only at
-                            start-up.
-                        </p>
-                    )}
-                    <Field
-                        label="Android app client IDs"
-                        error={errors.android_client_ids}
-                        help="One per line. The app's Google sign-in tokens must be issued to one of these, or to the web client ID."
-                    >
-                        <textarea
-                            className="field font-mono text-xs"
-                            rows={2}
-                            value={data.android_client_ids}
-                            onChange={(e) => setData('android_client_ids', e.target.value)}
-                        />
-                    </Field>
-                    <Toggle
-                        label="Also allow sign-in with an SMS code (no password)"
-                        checked={data.phone_login}
-                        onChange={(v) => setData('phone_login', v)}
-                        error={errors.phone_login}
-                    />
-                </Section>
-
-                <Section title="SMS and one-time codes">
-                    <Field label="SMS gateway" error={errors.sms_gateway}>
-                        <select
-                            className="field"
-                            value={data.sms_gateway}
-                            onChange={(e) => setData('sms_gateway', e.target.value as Settings['sms_gateway'])}
+                <nav aria-label="Settings" className="card grid grid-cols-2 gap-1 p-2 lg:grid-cols-1">
+                    {sections.map((s) => (
+                        <button
+                            key={s.key}
+                            type="button"
+                            aria-current={s.key === section ? 'true' : undefined}
+                            onClick={() => show(s.key)}
+                            className={`flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-left ${focus} ${
+                                s.key === section ? 'bg-pri-soft text-pri' : 'hover:bg-pri-soft/50'
+                            }`}
                         >
-                            <option value="log">Log only (for testing; no SMS is sent)</option>
-                            <option value="http">HTTP API of an SMS provider</option>
-                        </select>
-                    </Field>
-                    {data.sms_gateway === 'http' && (
-                        <>
-                            <p className="rounded-lg bg-bg p-3 text-xs text-mute">
-                                Works with BD providers such as BulkSMSBD, SSL Wireless, Alpha SMS or MiM SMS. Copy the
-                                send address from your provider's API page and put these placeholders where the values
-                                go: <code>{'{phone}'}</code> (8801…), <code>{'{phone_local}'}</code> (01…),{' '}
-                                <code>{'{message}'}</code>, <code>{'{api_key}'}</code>, <code>{'{sender_id}'}</code>.
+                            <Icon name={s.icon} />
+                            <span className="min-w-0">
+                                <span className="block text-sm font-semibold leading-tight">
+                                    {s.label}
+                                    {wrong.has(s.key) && <span className="ml-1.5 text-bad">needs fixing</span>}
+                                </span>
+                                <span className="hidden text-xs text-mute lg:block">{s.hint}</span>
+                            </span>
+                        </button>
+                    ))}
+                </nav>
+                <div className="min-w-0 space-y-4">
+                    <Section name="signin" open={section}>
+                        <p className="text-sm text-mute">
+                            Students always sign in with their mobile number (or email) and password. The switches below
+                            add extra steps or methods.
+                        </p>
+                        <Toggle
+                            label="New students can create an account"
+                            help="When off, the Create account page says registration is closed. Existing students still sign in."
+                            checked={data.registration}
+                            onChange={(v) => setData('registration', v)}
+                            error={errors.registration}
+                        />
+                        <Toggle
+                            label="Verify new numbers with an SMS code"
+                            help="New students type a 6-digit code texted to them before they can study. Forgotten passwords can then be reset by SMS. Uses the company set under SMS codes."
+                            checked={data.sms_verify}
+                            onChange={(v) => setData('sms_verify', v)}
+                            error={errors.sms_verify}
+                        />
+                        <Toggle
+                            label="Ask for an email and verify it"
+                            help="Email becomes required at registration, and students open a link sent to it. Forgotten passwords can then be reset by email. Needs mail set up in the server's .env (MAIL_MAILER) and a running queue worker."
+                            checked={data.email_verify}
+                            onChange={(v) => setData('email_verify', v)}
+                            error={errors.email_verify}
+                        />
+                        <Toggle
+                            label="Google sign-in"
+                            checked={data.google_login}
+                            onChange={(v) => setData('google_login', v)}
+                            error={errors.google_login}
+                        />
+                        {!env.google_ready && (
+                            <p className="rounded-lg bg-warn-soft p-3 text-sm text-warn">
+                                Google is not set up on the server, so the Google button stays hidden. Add
+                                GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to the server's .env file and restart it;
+                                Google reads them only at start-up.
                             </p>
-                            <Field label="Send address" error={errors.sms_url}>
-                                <input
-                                    className="field font-mono text-xs"
-                                    placeholder="https://provider.example/api?api_key={api_key}&senderid={sender_id}&number={phone}&message={message}"
-                                    value={data.sms_url}
-                                    onChange={(e) => setData('sms_url', e.target.value)}
-                                />
-                            </Field>
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <Field label="Method" error={errors.sms_method}>
-                                    <select
-                                        className="field"
-                                        value={data.sms_method}
-                                        onChange={(e) =>
-                                            setData('sms_method', e.target.value as Settings['sms_method'])
-                                        }
-                                    >
-                                        <option>GET</option>
-                                        <option>POST</option>
-                                    </select>
-                                </Field>
-                                <Field label="Sender ID" error={errors.sms_sender_id}>
+                        )}
+                        <Field
+                            label="Android app client IDs"
+                            error={errors.android_client_ids}
+                            help="One per line. The app's Google sign-in tokens must be issued to one of these, or to the web client ID."
+                        >
+                            <textarea
+                                className="field font-mono text-xs"
+                                rows={2}
+                                value={data.android_client_ids}
+                                onChange={(e) => setData('android_client_ids', e.target.value)}
+                            />
+                        </Field>
+                        <Toggle
+                            label="Also allow sign-in with an SMS code (no password)"
+                            checked={data.phone_login}
+                            onChange={(v) => setData('phone_login', v)}
+                            error={errors.phone_login}
+                        />
+                    </Section>
+
+                    <Section name="sms" open={section}>
+                        <Field label="SMS company" error={errors.sms_gateway}>
+                            <select
+                                className="field"
+                                value={data.sms_gateway}
+                                onChange={(e) => setData('sms_gateway', e.target.value as Settings['sms_gateway'])}
+                            >
+                                <option value="log">None (for testing; no SMS is sent)</option>
+                                <option value="http">An SMS company with a web address (HTTP API)</option>
+                            </select>
+                        </Field>
+                        {data.sms_gateway === 'http' && (
+                            <>
+                                <p className="rounded-lg bg-bg p-3 text-xs text-mute">
+                                    Works with BD providers such as BulkSMSBD, SSL Wireless, Alpha SMS or MiM SMS. Copy
+                                    the send address from your provider's API page and put these placeholders where the
+                                    values go: <code>{'{phone}'}</code> (8801…), <code>{'{phone_local}'}</code> (01…),{' '}
+                                    <code>{'{message}'}</code>, <code>{'{api_key}'}</code>, <code>{'{sender_id}'}</code>
+                                    .
+                                </p>
+                                <Field label="Send address" error={errors.sms_url}>
                                     <input
-                                        className="field"
-                                        value={data.sms_sender_id}
-                                        onChange={(e) => setData('sms_sender_id', e.target.value)}
+                                        className="field font-mono text-xs"
+                                        placeholder="https://provider.example/api?api_key={api_key}&senderid={sender_id}&number={phone}&message={message}"
+                                        value={data.sms_url}
+                                        onChange={(e) => setData('sms_url', e.target.value)}
                                     />
                                 </Field>
-                            </div>
-                            {data.sms_method === 'POST' && (
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    <Field label="Method" error={errors.sms_method}>
+                                        <select
+                                            className="field"
+                                            value={data.sms_method}
+                                            onChange={(e) =>
+                                                setData('sms_method', e.target.value as Settings['sms_method'])
+                                            }
+                                        >
+                                            <option>GET</option>
+                                            <option>POST</option>
+                                        </select>
+                                    </Field>
+                                    <Field label="Sender ID" error={errors.sms_sender_id}>
+                                        <input
+                                            className="field"
+                                            value={data.sms_sender_id}
+                                            onChange={(e) => setData('sms_sender_id', e.target.value)}
+                                        />
+                                    </Field>
+                                </div>
+                                {data.sms_method === 'POST' && (
+                                    <Field
+                                        label="POST body"
+                                        error={errors.sms_body}
+                                        help="Starts with { to send JSON; otherwise it is sent as a form, like a=1&b=2. Same placeholders."
+                                    >
+                                        <textarea
+                                            className="field font-mono text-xs"
+                                            rows={3}
+                                            value={data.sms_body}
+                                            onChange={(e) => setData('sms_body', e.target.value)}
+                                        />
+                                    </Field>
+                                )}
+                                {secretField('sms_api_key', 'API key')}
+                            </>
+                        )}
+                        <Field
+                            label="Code message"
+                            error={errors.otp_message}
+                            help="{code} and {minutes} are filled in."
+                        >
+                            <input
+                                className="field"
+                                maxLength={160}
+                                value={data.otp_message}
+                                onChange={(e) => setData('otp_message', e.target.value)}
+                            />
+                        </Field>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <Field label="Code works for (minutes)" error={errors.otp_minutes}>
+                                <NumberInput
+                                    value={data.otp_minutes}
+                                    min={1}
+                                    max={30}
+                                    onChange={(v) => setData('otp_minutes', v)}
+                                />
+                            </Field>
+                            <Field label="Codes per number per day" error={errors.otp_per_day}>
+                                <NumberInput
+                                    value={data.otp_per_day}
+                                    min={1}
+                                    max={50}
+                                    onChange={(v) => setData('otp_per_day', v)}
+                                />
+                            </Field>
+                        </div>
+                        <SmsTest />
+                    </Section>
+
+                    <Section name="ai" open={section}>
+                        <fieldset disabled={!aiEditable} className="space-y-4 disabled:opacity-60">
+                            {!aiEditable && (
+                                <p className="text-xs text-warn">
+                                    Only roles with "Change AI keys and limits" can change these.
+                                </p>
+                            )}
+                            <Toggle
+                                label="AI practice and the AI tutor for students"
+                                checked={data.student_ai}
+                                onChange={(v) => setData('student_ai', v)}
+                            />
+                            <p className="text-xs text-mute">
+                                Keys saved here are used instead of the server's .env keys (now:{' '}
+                                {[env.groq_key && 'Groq', env.gemini_key && 'Gemini'].filter(Boolean).join(' and ') ||
+                                    'none'}
+                                ).
+                            </p>
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                {secretField('groq_key', 'Groq API key', 'From console.groq.com. Tried first.')}
+                                {secretField(
+                                    'gemini_key',
+                                    'Gemini API key',
+                                    'From aistudio.google.com. Used when Groq fails.',
+                                )}
                                 <Field
-                                    label="POST body"
-                                    error={errors.sms_body}
-                                    help="Starts with { to send JSON; otherwise it is sent as a form, like a=1&b=2. Same placeholders."
+                                    label="Groq models"
+                                    error={errors.groq_models}
+                                    help={`One per line, best first. Empty uses: ${lines(env.groq_models) || 'the defaults'}`}
                                 >
                                     <textarea
                                         className="field font-mono text-xs"
-                                        rows={3}
-                                        value={data.sms_body}
-                                        onChange={(e) => setData('sms_body', e.target.value)}
+                                        rows={2}
+                                        value={data.groq_models}
+                                        onChange={(e) => setData('groq_models', e.target.value)}
                                     />
                                 </Field>
-                            )}
-                            {secretField('sms_api_key', 'API key')}
-                        </>
-                    )}
-                    <Field label="Code message" error={errors.otp_message} help="{code} and {minutes} are filled in.">
-                        <input
-                            className="field"
-                            maxLength={160}
-                            value={data.otp_message}
-                            onChange={(e) => setData('otp_message', e.target.value)}
-                        />
-                    </Field>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        <Field label="Code works for (minutes)" error={errors.otp_minutes}>
-                            <NumberInput
-                                value={data.otp_minutes}
-                                min={1}
-                                max={30}
-                                onChange={(v) => setData('otp_minutes', v)}
-                            />
-                        </Field>
-                        <Field label="Codes per number per day" error={errors.otp_per_day}>
-                            <NumberInput
-                                value={data.otp_per_day}
-                                min={1}
-                                max={50}
-                                onChange={(v) => setData('otp_per_day', v)}
-                            />
-                        </Field>
-                    </div>
-                    <SmsTest />
-                </Section>
+                                <Field
+                                    label="Gemini models"
+                                    error={errors.gemini_models}
+                                    help={`One per line. Empty uses: ${lines(env.gemini) || 'the defaults'}`}
+                                >
+                                    <textarea
+                                        className="field font-mono text-xs"
+                                        rows={2}
+                                        value={data.gemini_models}
+                                        onChange={(e) => setData('gemini_models', e.target.value)}
+                                    />
+                                </Field>
+                            </div>
+                            <div className="grid gap-4 sm:grid-cols-3">
+                                <Field
+                                    label="AI practice sets per student per day"
+                                    error={errors.ai_practice_per_day}
+                                    help="0 means no limit."
+                                >
+                                    <NumberInput
+                                        value={data.ai_practice_per_day}
+                                        min={0}
+                                        max={1000}
+                                        onChange={(v) => setData('ai_practice_per_day', v)}
+                                    />
+                                </Field>
+                                <Field
+                                    label="Tutor questions per student per day"
+                                    error={errors.tutor_per_day}
+                                    help="0 means no limit."
+                                >
+                                    <NumberInput
+                                        value={data.tutor_per_day}
+                                        min={0}
+                                        max={1000}
+                                        onChange={(v) => setData('tutor_per_day', v)}
+                                    />
+                                </Field>
+                                <Field
+                                    label="Monthly token budget"
+                                    error={errors.ai_monthly_tokens}
+                                    help="All AI stops for the month when reached. 0 means no budget."
+                                >
+                                    <NumberInput
+                                        value={data.ai_monthly_tokens}
+                                        min={0}
+                                        max={2_000_000_000}
+                                        onChange={(v) => setData('ai_monthly_tokens', v)}
+                                    />
+                                </Field>
+                            </div>
+                        </fieldset>
+                    </Section>
 
-                <Section title="AI for students">
-                    <fieldset disabled={!aiEditable} className="space-y-4 disabled:opacity-60">
-                        {!aiEditable && (
-                            <p className="text-xs text-warn">
-                                Only roles with "Change AI keys and limits" can change these.
+                    <Section name="security" open={section}>
+                        {canManageTwoFactorPolicy ? (
+                            <Toggle
+                                label="Require two-factor sign-in by default for staff"
+                                checked={data.staff_two_factor}
+                                onChange={(v) => setData('staff_two_factor', v)}
+                                error={errors.staff_two_factor}
+                            />
+                        ) : (
+                            <p className="text-sm">
+                                Staff two-factor default: {data.staff_two_factor ? 'required' : 'optional'}. Only Super
+                                admins can change it.
                             </p>
                         )}
-                        <Toggle
-                            label="AI practice and the AI tutor for students"
-                            checked={data.student_ai}
-                            onChange={(v) => setData('student_ai', v)}
-                        />
                         <p className="text-xs text-mute">
-                            Keys saved here are used instead of the server's .env keys (now:{' '}
-                            {[env.groq_key && 'Groq', env.gemini_key && 'Gemini'].filter(Boolean).join(' and ') ||
-                                'none'}
-                            ).
+                            Staff without an authenticator must set one up before opening the admin panel when their
+                            effective policy is required. Super admins can override this per person on the Users page.
+                            Enrolled authenticators remain active until the user turns one off or a Super admin resets
+                            it.
+                        </p>
+                        <Field
+                            label="Staff session length (minutes)"
+                            error={errors.staff_session_minutes}
+                            help="Staff who make no request for this long are signed out and must sign in again. Staff are then never remembered on a device. 0 turns this off."
+                        >
+                            <NumberInput
+                                value={data.staff_session_minutes}
+                                min={0}
+                                max={10_080}
+                                onChange={(v) => setData('staff_session_minutes', v)}
+                            />
+                        </Field>
+                        <Field
+                            label="Days to undo an account deletion · অ্যাকাউন্ট মুছে ফেলা ফেরানোর দিন"
+                            error={errors.delete_after_days}
+                            help="A student who deletes their account can undo it for this many days; then the account and its data are removed."
+                        >
+                            <NumberInput
+                                value={data.delete_after_days}
+                                min={1}
+                                max={90}
+                                onChange={(v) => setData('delete_after_days', v)}
+                            />
+                        </Field>
+                    </Section>
+
+                    <Section name="changes" open={section}>
+                        <p className="text-xs text-mute">
+                            Students can change their class or study group on their own this many times. After that,
+                            each change waits in Students → Class change requests until an admin approves it, and the
+                            student gets a message either way. Staff accounts always change straight away.
                         </p>
                         <div className="grid gap-4 sm:grid-cols-2">
-                            {secretField('groq_key', 'Groq API key', 'From console.groq.com. Tried first.')}
-                            {secretField(
-                                'gemini_key',
-                                'Gemini API key',
-                                'From aistudio.google.com. Used when Groq fails.',
-                            )}
                             <Field
-                                label="Groq models"
-                                error={errors.groq_models}
-                                help={`One per line, best first. Empty uses: ${lines(env.groq_models) || 'the defaults'}`}
+                                label="Free changes · ফ্রি পরিবর্তন"
+                                error={errors.study_change_free_limit}
+                                help="0 sends every change to an admin."
                             >
-                                <textarea
-                                    className="field font-mono text-xs"
-                                    rows={2}
-                                    value={data.groq_models}
-                                    onChange={(e) => setData('groq_models', e.target.value)}
+                                <NumberInput
+                                    value={data.study_change_free_limit}
+                                    min={0}
+                                    max={50}
+                                    onChange={(v) => setData('study_change_free_limit', v)}
                                 />
                             </Field>
                             <Field
-                                label="Gemini models"
-                                error={errors.gemini_models}
-                                help={`One per line. Empty uses: ${lines(env.gemini) || 'the defaults'}`}
+                                label="Counted over (days) · কত দিনের মধ্যে"
+                                error={errors.study_change_window_days}
+                                help="Free changes made in this many days count toward the limit, such as 365 for a year. 0 counts every change ever."
                             >
-                                <textarea
-                                    className="field font-mono text-xs"
-                                    rows={2}
-                                    value={data.gemini_models}
-                                    onChange={(e) => setData('gemini_models', e.target.value)}
+                                <NumberInput
+                                    value={data.study_change_window_days}
+                                    min={0}
+                                    max={3650}
+                                    onChange={(v) => setData('study_change_window_days', v)}
                                 />
                             </Field>
                         </div>
-                        <div className="grid gap-4 sm:grid-cols-3">
+                    </Section>
+
+                    <Section name="content" open={section}>
+                        <div className="grid gap-4 sm:grid-cols-2">
                             <Field
-                                label="AI practice sets per student per day"
-                                error={errors.ai_practice_per_day}
-                                help="0 means no limit."
+                                label="Curricula"
+                                error={errors.curricula}
+                                help="NCTB curriculum years a subject or chapter can follow, one per line, such as 2012, 2027 and 2028."
                             >
-                                <NumberInput
-                                    value={data.ai_practice_per_day}
-                                    min={0}
-                                    max={1000}
-                                    onChange={(v) => setData('ai_practice_per_day', v)}
+                                <textarea
+                                    className="field"
+                                    rows={3}
+                                    value={data.curricula}
+                                    onChange={(e) => setData('curricula', e.target.value)}
                                 />
                             </Field>
                             <Field
-                                label="Tutor questions per student per day"
-                                error={errors.tutor_per_day}
-                                help="0 means no limit."
+                                label="Questions per chapter"
+                                error={errors.coverage_target}
+                                help="Questions per chapter marks a chapter green once it has this many published questions."
                             >
                                 <NumberInput
-                                    value={data.tutor_per_day}
-                                    min={0}
-                                    max={1000}
-                                    onChange={(v) => setData('tutor_per_day', v)}
+                                    value={data.coverage_target}
+                                    min={1}
+                                    max={10_000}
+                                    onChange={(v) => setData('coverage_target', v)}
                                 />
                             </Field>
                             <Field
-                                label="Monthly token budget"
-                                error={errors.ai_monthly_tokens}
-                                help="All AI stops for the month when reached. 0 means no budget."
+                                label="Quality sample (%) · মান যাচাই নমুনা"
+                                error={errors.quality_sample_percent}
+                                help="Each month this share of every group's published questions goes back to a second reviewer. 0 turns sampling off."
                             >
                                 <NumberInput
-                                    value={data.ai_monthly_tokens}
+                                    value={data.quality_sample_percent}
                                     min={0}
-                                    max={2_000_000_000}
-                                    onChange={(v) => setData('ai_monthly_tokens', v)}
+                                    max={100}
+                                    onChange={(v) => setData('quality_sample_percent', v)}
                                 />
                             </Field>
                         </div>
-                    </fieldset>
-                </Section>
+                    </Section>
 
-                <Section title="Security">
-                    {canManageTwoFactorPolicy ? (
-                        <Toggle
-                            label="Require two-factor sign-in by default for staff"
-                            checked={data.staff_two_factor}
-                            onChange={(v) => setData('staff_two_factor', v)}
-                            error={errors.staff_two_factor}
-                        />
-                    ) : (
-                        <p className="text-sm">
-                            Staff two-factor default: {data.staff_two_factor ? 'required' : 'optional'}. Only Super
-                            admins can change it.
-                        </p>
-                    )}
-                    <p className="text-xs text-mute">
-                        Staff without an authenticator must set one up before opening the admin panel when their
-                        effective policy is required. Super admins can override this per person in Admin → Staff.
-                        Enrolled authenticators remain active until the user turns one off or a Super admin resets it.
-                    </p>
-                    <Field
-                        label="Staff session length (minutes)"
-                        error={errors.staff_session_minutes}
-                        help="Staff who make no request for this long are signed out and must sign in again. Staff are then never remembered on a device. 0 turns this off."
-                    >
-                        <NumberInput
-                            value={data.staff_session_minutes}
-                            min={0}
-                            max={10_080}
-                            onChange={(v) => setData('staff_session_minutes', v)}
-                        />
-                    </Field>
-                    <Field
-                        label="Days to undo an account deletion · অ্যাকাউন্ট মুছে ফেলা ফেরানোর দিন"
-                        error={errors.delete_after_days}
-                        help="A student who deletes their account can undo it for this many days; then the account and its data are removed."
-                    >
-                        <NumberInput
-                            value={data.delete_after_days}
-                            min={1}
-                            max={90}
-                            onChange={(v) => setData('delete_after_days', v)}
-                        />
-                    </Field>
-                </Section>
+                    <Section name="alerts" open={section}>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <Field
+                                label="Alert threshold"
+                                error={errors.alert_threshold}
+                                help="Server errors plus failed jobs in 5 minutes that send an alert. 0 turns alerts off."
+                            >
+                                <NumberInput
+                                    value={data.alert_threshold}
+                                    min={0}
+                                    max={100_000}
+                                    onChange={(v) => setData('alert_threshold', v)}
+                                />
+                            </Field>
+                            <Field
+                                label="Alert contact"
+                                error={errors.alert_contact}
+                                help="An email or a mobile number. Empty uses the support email, then the support phone."
+                            >
+                                <input
+                                    className="field"
+                                    placeholder="you@example.com or 01712345678"
+                                    value={data.alert_contact}
+                                    onChange={(e) => setData('alert_contact', e.target.value)}
+                                />
+                            </Field>
+                        </div>
+                    </Section>
 
-                <Section title="Students changing their group">
-                    <p className="text-xs text-mute">
-                        Students can change their class or study group on their own this many times. After that, each
-                        change waits in People → Study change requests until an admin approves it, and the student gets
-                        a message either way. Staff accounts always change straight away.
-                    </p>
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <Section name="site" open={section}>
                         <Field
-                            label="Free changes · ফ্রি পরিবর্তন"
-                            error={errors.study_change_free_limit}
-                            help="0 sends every change to an admin."
-                        >
-                            <NumberInput
-                                value={data.study_change_free_limit}
-                                min={0}
-                                max={50}
-                                onChange={(v) => setData('study_change_free_limit', v)}
-                            />
-                        </Field>
-                        <Field
-                            label="Counted over (days) · কত দিনের মধ্যে"
-                            error={errors.study_change_window_days}
-                            help="Free changes made in this many days count toward the limit, such as 365 for a year. 0 counts every change ever."
-                        >
-                            <NumberInput
-                                value={data.study_change_window_days}
-                                min={0}
-                                max={3650}
-                                onChange={(v) => setData('study_change_window_days', v)}
-                            />
-                        </Field>
-                    </div>
-                </Section>
-
-                <Section title="Content">
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        <Field
-                            label="Curricula"
-                            error={errors.curricula}
-                            help="NCTB curriculum years a subject or chapter can follow, one per line, such as 2012, 2027 and 2028."
-                        >
-                            <textarea
-                                className="field"
-                                rows={3}
-                                value={data.curricula}
-                                onChange={(e) => setData('curricula', e.target.value)}
-                            />
-                        </Field>
-                        <Field
-                            label="Questions per chapter"
-                            error={errors.coverage_target}
-                            help="The Coverage page marks a chapter green once it has this many published questions."
-                        >
-                            <NumberInput
-                                value={data.coverage_target}
-                                min={1}
-                                max={10_000}
-                                onChange={(v) => setData('coverage_target', v)}
-                            />
-                        </Field>
-                        <Field
-                            label="Quality sample (%) · মান যাচাই নমুনা"
-                            error={errors.quality_sample_percent}
-                            help="Each month this share of every group's published questions goes back to a second reviewer. 0 turns sampling off."
-                        >
-                            <NumberInput
-                                value={data.quality_sample_percent}
-                                min={0}
-                                max={100}
-                                onChange={(v) => setData('quality_sample_percent', v)}
-                            />
-                        </Field>
-                    </div>
-                </Section>
-
-                <Section title="Error alerts">
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        <Field
-                            label="Alert threshold"
-                            error={errors.alert_threshold}
-                            help="Server errors plus failed jobs in 5 minutes that send an alert. 0 turns alerts off."
-                        >
-                            <NumberInput
-                                value={data.alert_threshold}
-                                min={0}
-                                max={100_000}
-                                onChange={(v) => setData('alert_threshold', v)}
-                            />
-                        </Field>
-                        <Field
-                            label="Alert contact"
-                            error={errors.alert_contact}
-                            help="An email or a mobile number. Empty uses the support email, then the support phone."
+                            label="Notice for all students"
+                            error={errors.notice}
+                            help="Shown at the top of every page. Leave empty to hide."
                         >
                             <input
                                 className="field"
-                                placeholder="you@example.com or 01712345678"
-                                value={data.alert_contact}
-                                onChange={(e) => setData('alert_contact', e.target.value)}
+                                maxLength={300}
+                                value={data.notice}
+                                onChange={(e) => setData('notice', e.target.value)}
                             />
                         </Field>
-                    </div>
-                </Section>
-
-                <Section title="Site">
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        <Field label="Support email" error={errors.support_email}>
-                            <input
-                                type="email"
-                                className="field"
-                                value={data.support_email}
-                                onChange={(e) => setData('support_email', e.target.value)}
-                            />
-                        </Field>
-                        <Field label="Support phone" error={errors.support_phone}>
-                            <input
-                                className="field"
-                                value={data.support_phone}
-                                onChange={(e) => setData('support_phone', e.target.value)}
-                            />
-                        </Field>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <Field label="Support email" error={errors.support_email}>
+                                <input
+                                    type="email"
+                                    className="field"
+                                    value={data.support_email}
+                                    onChange={(e) => setData('support_email', e.target.value)}
+                                />
+                            </Field>
+                            <Field label="Support phone" error={errors.support_phone}>
+                                <input
+                                    className="field"
+                                    value={data.support_phone}
+                                    onChange={(e) => setData('support_phone', e.target.value)}
+                                />
+                            </Field>
+                            <Field
+                                label="Board result SMS number"
+                                error={errors.result_sms_number}
+                                help="Students text SSC DHA <roll> <year> here. Check the number the boards announce each year."
+                            >
+                                <input
+                                    className="field"
+                                    inputMode="numeric"
+                                    value={data.result_sms_number}
+                                    onChange={(e) => setData('result_sms_number', e.target.value)}
+                                />
+                            </Field>
+                        </div>
                         <Field
-                            label="Media CDN address"
+                            label="Address for pictures and sound (CDN)"
                             error={errors.media_url}
                             help="Optional. Question pictures and sound clips load from here, such as https://cdn.example.com. The CDN must fetch from this site’s /storage."
                         >
@@ -569,37 +725,14 @@ export default function SettingsPage({
                                 onChange={(e) => setData('media_url', e.target.value)}
                             />
                         </Field>
-                        <Field
-                            label="Board result SMS number"
-                            error={errors.result_sms_number}
-                            help="Students text SSC DHA <roll> <year> here. Check the number the boards announce each year."
-                        >
-                            <input
-                                className="field"
-                                inputMode="numeric"
-                                value={data.result_sms_number}
-                                onChange={(e) => setData('result_sms_number', e.target.value)}
-                            />
-                        </Field>
-                    </div>
-                    <Field
-                        label="Notice for all students"
-                        error={errors.notice}
-                        help="Shown at the top of every page. Leave empty to hide."
-                    >
-                        <input
-                            className="field"
-                            maxLength={300}
-                            value={data.notice}
-                            onChange={(e) => setData('notice', e.target.value)}
-                        />
-                    </Field>
-                </Section>
+                    </Section>
 
-                <div className="flex justify-end">
-                    <button className="btn-pri" disabled={form.processing}>
-                        Save settings
-                    </button>
+                    <div className="sticky bottom-[var(--tabbar)] z-10 flex items-center justify-end gap-3 bg-bg/90 py-3 backdrop-blur">
+                        {form.isDirty && <span className="text-sm text-warn">Not saved yet</span>}
+                        <button className="btn-pri" disabled={form.processing}>
+                            Save settings
+                        </button>
+                    </div>
                 </div>
             </form>
         </AdminLayout>
@@ -636,10 +769,18 @@ function SmsTest() {
     );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+/** One group of settings, drawn only while it is open. What is typed in the others is kept until it is saved. */
+function Section({ name, open, children }: { name: SectionKey; open: SectionKey; children: ReactNode }) {
+    if (name !== open) return null;
+    const { label, labelBn } = sections.find((s) => s.key === name)!;
     return (
-        <section className="card space-y-4 p-5">
-            <h2 className="font-semibold">{title}</h2>
+        <section className="card space-y-4 p-5 sm:p-6">
+            <h2 className="text-xl font-bold">
+                {label}{' '}
+                <span lang="bn" className="text-base font-normal text-mute">
+                    {labelBn}
+                </span>
+            </h2>
             {children}
         </section>
     );

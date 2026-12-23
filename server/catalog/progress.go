@@ -22,6 +22,7 @@ type SubjectScore struct {
 
 type ChapterScore struct {
 	ChapterID int64   `json:"chapter_id"`
+	SubjectID int64   `json:"subject_id"`
 	Subject   string  `json:"subject"`
 	Number    int     `json:"number"`
 	Name      string  `json:"name"`
@@ -82,10 +83,10 @@ func StudentProgress(ctx context.Context, userID int64) (Progress, error) {
 	err = answered().
 		Join("chapters", "chapters.id", "=", "questions.chapter_id").
 		Join("subjects", "subjects.id", "=", "chapters.subject_id").
-		Select("chapters.id as chapter_id", "subjects.name_en as subject", "chapters.number").
+		Select("chapters.id as chapter_id", "subjects.id as subject_id", "subjects.name_en as subject", "chapters.number").
 		SelectRaw(models.ChapterNameSQL(models.StudyVersion(ctx), "chapters")+" as name").
 		SelectRaw(tally).
-		GroupBy("chapters.id", "subjects.name_en", "chapters.number").
+		GroupBy("chapters.id", "subjects.id", "subjects.name_en", "chapters.number").
 		HavingRaw("count(*) >= ?", WeakAfter).
 		OrderByRaw("sum(case when attempt_answers.is_correct then 1 else 0 end)::float / count(*)").
 		Limit(6).

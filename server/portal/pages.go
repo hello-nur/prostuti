@@ -73,6 +73,19 @@ var Pages = []Page{
 		},
 	},
 	{
+		Path: "/admission", En: "Admission", Bn: "ভর্তি প্রস্তুতি", Who: "HSC and admission students",
+		Rule: "The group is in HSC or admission and a university unit is switched on",
+		filled: func(ctx context.Context, track string) (bool, error) {
+			older, err := db.Select[int64](ctx, `select t.id from tracks t join levels l on l.id = t.level_id
+				where t.slug = ? and l.slug in ('hsc', 'admission')`, track)
+			if err != nil || len(older) == 0 {
+				return false, err
+			}
+
+			return model.Query[models.AdmissionUnit]().WhereEq("active", true).Exists(ctx)
+		},
+	},
+	{
 		Path: "/creative", En: "Creative questions", Bn: "সৃজনশীল প্রশ্ন", Who: board,
 		Rule: "The group has a published written question",
 		filled: func(ctx context.Context, track string) (bool, error) {
@@ -156,6 +169,7 @@ var Pages = []Page{
 	},
 	{Path: "/results", En: "Results", Bn: "ফলাফল", Who: older, Rule: "Always, as it links to the official result sites"},
 	{Path: "/notices", En: "Notices", Bn: "নোটিশ", Who: older, Rule: "Always"},
+	{Path: "/official", En: "Board notices and routines", Bn: "বোর্ডের নোটিশ ও রুটিন", Who: board, Rule: "Always, as it links to the official sites"},
 	{
 		Path: "/circulars", En: "Circulars", Bn: "বিজ্ঞপ্তি", Who: "Admission and job students",
 		Rule: "The group has an open circular, and circulars are on in Public pages",

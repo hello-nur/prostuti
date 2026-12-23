@@ -1,5 +1,5 @@
-// Package books cuts a chapter's pages out of an official textbook on Google Drive, for the AI to read. The book itself
-// is kept only as a temporary file on the server and is never shown or passed on from here.
+// Package books cuts a chapter's pages out of an official textbook, for the AI to read. The book comes from our own copy, or
+// else from Google Drive, and then stays on the server only as a temporary file.
 package books
 
 import (
@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -18,6 +19,7 @@ import (
 	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu"
 	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/model"
 	"go.laravel.com/httpclient"
+	"go.laravel.com/storage"
 )
 
 // ErrRefused is Google Drive's answer when a file was opened too often that day. It gives the file again a day later.
@@ -38,25 +40,35 @@ type Part struct {
 	PDF      []byte
 }
 
-// Cut returns the pages from..to of the book with this Google Drive id, in parts of at most size pages.
-func Cut(ctx context.Context, dir, driveID string, from, to, size int) ([]Part, error) {
+// Open returns our own copy of the book from the default disk, or downloads it from Google Drive into dir when we keep none.
+func Open(ctx context.Context, copy, dir, driveID string) (io.ReadSeekCloser, error) {
+	file, err := storage.ReadStream(ctx, copy)
+	if err == nil {
+		return file, nil
+	}
+	if !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
+	}
 	path, err := fetch(ctx, dir, driveID)
 	if err != nil {
 		return nil, err
 	}
-	file, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer file.Close()
 
+	return os.Open(path)
+}
+
+// Forget removes a downloaded book, so a broken one is not read again.
+func Forget(dir, driveID string) {
+	_ = os.Remove(filepath.Join(dir, driveID+".pdf"))
+}
+
+// Cut returns the pages from..to of the book, in parts of at most size pages.
+func Cut(ctx context.Context, file io.ReadSeeker, from, to, size int) ([]Part, error) {
 	api.DisableConfigDir()
 	conf := model.NewDefaultConfiguration()
 	conf.ValidationMode = model.ValidationRelaxed
 	book, err := api.ReadValidateAndOptimize(ctx, file, conf, nil)
 	if err != nil {
-		// A broken download must not be read again.
-		_ = os.Remove(path)
 		return nil, fmt.Errorf("open the book: %w", err)
 	}
 	if to > book.PageCount {

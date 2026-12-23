@@ -3,9 +3,11 @@ package routes
 import (
 	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
+	"go.laravel.com/web"
 
 	"app/gate"
 	"app/handlers/adminadaptive"
+	"app/handlers/adminadmission"
 	"app/handlers/adminapp"
 	"app/handlers/adminassignments"
 	"app/handlers/adminbadges"
@@ -37,6 +39,8 @@ import (
 	"app/handlers/adminmocktemplates"
 	"app/handlers/adminnotices"
 	"app/handlers/adminnotifications"
+	"app/handlers/adminofficial"
+	"app/handlers/adminpaperlinks"
 	"app/handlers/adminparents"
 	"app/handlers/adminportal"
 	"app/handlers/adminpublicpages"
@@ -60,6 +64,7 @@ import (
 	"app/handlers/adminsubjects"
 	"app/handlers/adminsuccess"
 	"app/handlers/adminteachers"
+	"app/handlers/admintextbooks"
 	"app/handlers/admintickets"
 	"app/handlers/admintopics"
 	"app/handlers/admintracks"
@@ -196,6 +201,11 @@ func Admin(route *routing.Router) {
 	syllabus.Get("/chapters/{chapter}/sheet", adminchaptersheets.Edit).Name("chapters.sheet.edit")
 	syllabus.Put("/chapters/{chapter}/sheet", adminchaptersheets.Update).Name("chapters.sheet.update")
 	syllabus.Get("/reading", adminreading.Index).Name("reading.index")
+	syllabus.Get("/textbooks", admintextbooks.Index).Name("textbooks.index")
+	// A textbook is far larger than the usual upload limit.
+	syllabus.Post("/textbooks/{subject}/{version}", admintextbooks.Store).Name("textbooks.store").
+		Limits(web.Limits{Uploads: (admintextbooks.MaxMB + 1) << 20})
+	syllabus.Delete("/textbooks/{subject}/{version}", admintextbooks.Destroy).Name("textbooks.destroy")
 	syllabus.Get("/subjects/{subject}/pages", adminbookpages.Edit).Name("subjects.pages.edit")
 	syllabus.Put("/subjects/{subject}/pages", adminbookpages.Update).Name("subjects.pages.update")
 	syllabus.Get("/chapters/{chapter}/reading", adminreading.Edit).Name("chapters.reading.edit")
@@ -246,6 +256,14 @@ func Admin(route *routing.Router) {
 		Destroy: adminnotices.Destroy,
 	})
 	notify := route.Middleware(gate.Can(permissions.NoticesManage))
+	notify.Get("/official", adminofficial.Index).Name("official.index")
+	notify.Post("/official/sources", adminofficial.Store).Name("official.sources.store")
+	notify.Put("/official/sources/{source}", adminofficial.Update).Name("official.sources.update")
+	notify.Delete("/official/sources/{source}", adminofficial.Destroy).Name("official.sources.destroy")
+	notify.Post("/official/sources/{source}/check", adminofficial.Check).Name("official.sources.check").Middleware(middleware.ThrottlePerMinute(10).WithBucket("official-checks"))
+	notify.Put("/official/items/{item}", adminofficial.UpdateItem).Name("official.items.update")
+	notify.Post("/official/papers", adminpaperlinks.Store).Name("official.papers.store")
+	notify.Put("/official/papers/{paper}", adminpaperlinks.Update).Name("official.papers.update")
 	notify.Get("/notifications", adminnotifications.Edit).Name("notifications.edit")
 	notify.Put("/notifications", adminnotifications.Update).Name("notifications.update")
 	notify.Post("/campaigns/audience", admincampaigns.Audience).Name("campaigns.audience")
@@ -261,6 +279,13 @@ func Admin(route *routing.Router) {
 		Update:  admincirculars.Update,
 		Destroy: admincirculars.Destroy,
 	})
+
+	admission := route.Middleware(gate.Can(permissions.CircularsManage))
+	admission.Get("/admission", adminadmission.Index).Name("admission.index")
+	admission.Post("/admission", adminadmission.Store).Name("admission.store")
+	admission.Put("/admission/{unit}", adminadmission.Update).Name("admission.update")
+	admission.Post("/admission/{unit}/papers", adminadmission.StorePaper).Name("admission.papers.store")
+	admission.Put("/admission/papers/{paper}", adminadmission.UpdatePaper).Name("admission.papers.update")
 
 	results := route.Middleware(gate.Can(permissions.ResultsManage))
 	results.Resource("results", routing.Resource{

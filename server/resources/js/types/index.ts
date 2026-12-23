@@ -338,6 +338,7 @@ export interface StudyCard {
     stem: string;
     image: string | null;
     subject: string;
+    subject_bn: string;
     chapter: string;
     difficulty: number;
     options: CardOption[] | null;
@@ -492,4 +493,49 @@ export interface EarnedBadge {
     badge_id: number;
     awarded_at: string;
     badge?: Badge;
+}
+
+export type OfficialKind = 'notice' | 'routine' | 'question';
+
+/** A page where an education board or NCTB lists its notices or question papers. */
+export interface OfficialSource {
+    id: number;
+    name_en: string;
+    name_bn: string;
+    url: string;
+    kind: '' | OfficialKind;
+    collect: boolean;
+    active: boolean;
+    hide_guides: boolean;
+    checked_at: string | null;
+    problem: string | null;
+}
+
+/** A page on another site with one subject's board question papers of one year. */
+export interface PaperLink {
+    id: number;
+    level: 'ssc' | 'hsc';
+    /** The groups that sit the subject; empty means every group. */
+    tracks: string[];
+    subject_en: string;
+    subject_bn: string;
+    year: number;
+    mcq_boards: string[];
+    cq_boards: string[];
+    source_name: string;
+    link: string;
+    hidden: boolean;
+}
+
+/** A notice, exam routine or question paper on an official site. */
+export interface OfficialItem {
+    id: number;
+    kind: OfficialKind;
+    title: string;
+    link: string;
+    levels: string[];
+    year: number | null;
+    published_on: string | null;
+    hidden: boolean;
+    source?: OfficialSource;
 }

@@ -171,7 +171,7 @@ with sync_playwright() as p:
     first = page.locator("ol > li").first
     first.locator(OPTION).first.click()
     expect(first.get_by_text(re.compile(r"Correct!|Not correct\."))).to_be_visible()
-    expect(first.locator("text=✓")).to_be_visible()
+    expect(first.locator("[data-state=right]")).to_have_count(1)
     shot(page, "06-practice-answered")
     step("Practice shows the answer and explanation right after choosing")
 
@@ -179,6 +179,20 @@ with sync_playwright() as p:
     first.get_by_role("button", name="☆ Save").click()
     expect(first.get_by_role("button", name="★ Saved")).to_be_visible()
     step("Saving a question works")
+
+    # One question at a time: the next button, the arrow keys and the list all move between them.
+    expect(page.locator("ol > li").nth(1)).to_be_hidden()
+    page.get_by_role("button", name="Next question").click()
+    expect(page.get_by_text(re.compile(r"^Question 2 of \d+$"))).to_be_visible()
+    expect(first).to_be_hidden()
+    page.keyboard.press("ArrowRight")
+    expect(page.get_by_text(re.compile(r"^Question 3 of \d+$"))).to_be_visible()
+    side = page.get_by_role("complementary")
+    side.get_by_role("button", name=re.compile("^Saved 1$")).click()
+    expect(side.get_by_role("listitem")).to_have_count(1)
+    side.get_by_role("button", name=re.compile(r"^Question 1, (correct|wrong)$")).click()
+    expect(first).to_be_visible()
+    step("Practice shows one question at a time, and the list jumps to any of them")
 
     # Report the question
     first.get_by_role("button", name="Report a mistake").click()
@@ -202,7 +216,7 @@ with sync_playwright() as p:
         cards.nth(i).locator(OPTION).nth(i % 4).click()
         page.wait_for_load_state("networkidle")
     expect(page.get_by_text(f"5/{total} answered")).to_be_visible()
-    expect(cards.first.locator("text=✓")).to_have_count(0)  # keys hidden during the test
+    expect(page.locator("[data-state=right]")).to_have_count(0)  # keys hidden during the test
     # Nothing but the test is on the page, and the question grid shows what is answered.
     expect(page.get_by_role("navigation", name="Main")).to_have_count(0)
     page.get_by_role("button", name="All questions").click()
@@ -240,7 +254,7 @@ with sync_playwright() as p:
 
     # Admin panel
     page.goto(BASE + "/admin")
-    expect(page.get_by_role("heading", name="Overview")).to_be_visible()
+    expect(page.get_by_role("heading", name="Hello, Nur!")).to_be_visible()
     shot(page, "11-admin-overview")
     page.goto(BASE + "/admin/questions")
     expect(page.get_by_text(re.compile(r"^\d+ questions$"))).to_be_visible()
@@ -274,8 +288,8 @@ with sync_playwright() as p:
         ("/admin/reading", "Reading · পড়ার অধ্যায়", "17a-admin-reading"),
         ("/admin/students", "Students", "18-admin-students"),
         ("/admin/staff", "Staff", "18-admin-staff"),
-        ("/admin/settings", "Settings", "18a-admin-settings"),
-        ("/admin/audit", "Audit log", "18b-admin-audit"),
+        ("/admin/settings", "Settings · সেটিংস", "18a-admin-settings"),
+        ("/admin/audit", "Who changed what · কে কী বদলেছে", "18b-admin-audit"),
         ("/two-factor", "Two-factor sign-in", "18c-two-factor"),
     ]:
         page.goto(BASE + path)
@@ -431,7 +445,7 @@ with sync_playwright() as p:
     page.wait_for_url(lambda url: not url.endswith("/password"))
     two_factor(page, "teacher@prostuti.local")
     expect(page).to_have_url(re.compile(r"/admin$"))
-    expect(page.get_by_role("heading", name="Overview")).to_be_visible()
+    expect(page.get_by_role("heading", name="Hello, Test!")).to_be_visible()
     expect(page.get_by_role("link", name="Staff")).to_have_count(0)
     step("Staff sign in with email and password and replace the temporary one")
     ctx.close()
@@ -477,7 +491,7 @@ with sync_playwright() as p:
 
     page.goto(BASE + "/exam-calendar?groups=all")
     expect(page.get_by_role("heading", name="Browser check admission")).to_be_visible()
-    page.get_by_role("button", name="I will sit this").click()
+    page.get_by_role("listitem").filter(has_text="Browser check admission").get_by_role("button", name="I will sit this").click()
     expect(page.get_by_text("Your next exam")).to_be_visible()
     shot(page, "25a-phone-exam-calendar")
     page.goto(BASE + "/dashboard")

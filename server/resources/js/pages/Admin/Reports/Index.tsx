@@ -11,9 +11,9 @@ export default function Index({ reports, filters }: { reports: Paginated<Report>
         router.put(`/admin/reports/${r.id}`, { status }, { preserveScroll: true });
 
     return (
-        <AdminLayout title="Reports">
+        <AdminLayout title="Question reports">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="text-2xl font-bold">Student reports</h1>
+                <h1 className="text-2xl font-bold">Question reports · প্রশ্নের ভুল</h1>
                 <div className="flex gap-1">
                     {['open', 'fixed', 'dismissed'].map((s) => (
                         <Link

@@ -120,16 +120,16 @@ func read(ctx context.Context, note *models.ChapterNote) error {
 	if err != nil {
 		return err
 	}
-	drive := models.Book{URL: note.BookURL}.DriveID()
-	if drive == "" {
-		return errors.New("the textbook is not a file on Google Drive")
+	pages := chapter.QuestionPages(*chapter.Subject)
+	if pages == nil || !note.Of(*pages) {
+		return errors.New("the chapter's pages in the textbook were changed: read it again")
 	}
 
 	brief := ai.BookBrief{
 		Subject: chapter.Subject.NameEn, Level: level, Chapter: chapter.BothNames(models.EnglishVersion), Language: questionLanguage(chapter),
 	}
 	if note.ReadTo < note.ToPage {
-		parts, err := books.Cut(ctx, services.From(ctx).BooksDir, drive, note.ReadTo+1, note.ToPage, pagesTogether)
+		parts, err := cut(ctx, *chapter.Subject, *pages, note.ReadTo+1)
 		if err != nil {
 			return err
 		}
@@ -157,4 +157,20 @@ func read(ctx context.Context, note *models.ChapterNote) error {
 	}
 
 	return nil
+}
+
+// cut takes the chapter's pages from first on out of the book.
+func cut(ctx context.Context, subject models.Subject, pages models.BookPages, first int) ([]books.Part, error) {
+	dir := services.From(ctx).BooksDir
+	file, err := books.Open(ctx, subject.BookCopy(pages.Version), dir, pages.DriveID())
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+	parts, err := books.Cut(ctx, file, first, pages.To, pagesTogether)
+	if err != nil {
+		books.Forget(dir, pages.DriveID())
+	}
+
+	return parts, err
 }

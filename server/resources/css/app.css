@@ -1,6 +1,22 @@
 @import 'tailwindcss';
+/* Fonts are served from this site, so Bangla text looks right on slow or filtered connections. Each file covers one
+   script, and the browser downloads only the ones a page uses. */
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/hind-siliguri/bengali-400.css';
+@import '@fontsource/hind-siliguri/bengali-500.css';
+@import '@fontsource/hind-siliguri/bengali-600.css';
+@import '@fontsource/anek-bangla/latin-600.css';
+@import '@fontsource/anek-bangla/latin-700.css';
+@import '@fontsource/anek-bangla/latin-800.css';
+@import '@fontsource/anek-bangla/bengali-600.css';
+@import '@fontsource/anek-bangla/bengali-700.css';
+@import '@fontsource/anek-bangla/bengali-800.css';
 
 @source '../js';
+@source '../views';
 
 @source not '../../storage';
 
@@ -131,6 +147,11 @@ body {
 
 @utility btn {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+
+    /* A finger needs about 44 px; a mouse does not, so desktop layouts keep their compact buttons. */
+    @media (pointer: coarse) {
+        min-height: 2.75rem;
+    }
 }
 
 @utility btn-pri {
@@ -147,6 +168,12 @@ body {
 
 @utility field {
     @apply w-full rounded-xl border border-line bg-card px-3 py-2.5 text-sm text-ink outline-none focus:border-pri focus:ring-2 focus:ring-pri/20;
+
+    @media (pointer: coarse) {
+        min-height: 2.75rem;
+        /* 16 px stops phones from zooming the page when a field is tapped. */
+        font-size: 1rem;
+    }
 }
 
 @utility label {

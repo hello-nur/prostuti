@@ -12,6 +12,7 @@ import (
 
 	"app/actions"
 	"app/database/factories"
+	"app/database/seeders"
 	"app/models"
 	"app/tests"
 )
@@ -66,6 +67,43 @@ func TestStudentsCountDownToTheirGroupsNextPaper(t *testing.T) {
 	papers, err := actions.Routine(client.Context(), "ssc-science")
 	if err != nil || len(papers) != 0 {
 		t.Fatalf("want no papers left for science, got %v (%v)", papers, err)
+	}
+}
+
+func TestTheSSCRoutineIsAddedOnceWithItsSource(t *testing.T) {
+	client := tests.New(t)
+	client.TravelTo(dhakaTime(2026, 12, 23, 12, 0))
+	ctx := client.Context()
+	business := trackOf(t, client, "ssc-business")
+	own := models.ExamRoutine{TrackID: business.ID, PaperNameEn: "Our own", PaperNameBn: "নিজেদের", StartsAt: dhakaTime(2027, 3, 14, 10, 0)}
+	if err := model.Create(ctx, &own); err != nil {
+		t.Fatal(err)
+	}
+	if err := seeders.ExamRoutines(ctx); err != nil {
+		t.Fatal(err)
+	}
+	for slug, want := range map[string]int{"ssc-science": 14, "ssc-business": 1, "ssc-humanities": 14} {
+		if papers, err := actions.Routine(ctx, slug); err != nil || len(papers) != want {
+			t.Fatalf("%s: want %d papers, got %d (%v)", slug, want, len(papers), err)
+		}
+	}
+
+	student := client.Create(factories.Student)
+	client.ActingAs(&student).Get("/dashboard").AssertOK().
+		AssertProp("routine.0.paper_name_en", "Bangla 1st paper").
+		AssertProp("routine.0.source_link", "https://www.dhakaprokash24.com/education/news/92849")
+	client.AssertDatabaseHas("exam_routines", db.Values{"paper_name_en": "Physics", "starts_at": time.Date(2027, 3, 30, 4, 0, 0, 0, time.UTC)})
+	client.Get("/learn/ssc/ssc-science/routine").AssertOK().AssertSee("Dhaka Prokash, 24 August 2026").AssertSee("dhakaeducationboard.gov.bd/data/")
+
+	// A later deploy does not bring back what staff removed.
+	if _, err := db.Table("exam_routines").Delete(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := seeders.ExamRoutines(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if n, _ := model.Query[models.ExamRoutine]().Count(ctx); n != 0 {
+		t.Fatalf("want the removed papers to stay removed, got %d", n)
 	}
 }
 

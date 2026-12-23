@@ -88,8 +88,8 @@ export default function Campaigns({
     };
 
     return (
-        <AdminLayout title="Campaigns">
-            <h1 className="text-2xl font-bold">Campaigns · ক্যাম্পেইন</h1>
+        <AdminLayout title="Send a message">
+            <h1 className="text-2xl font-bold">Send a message · বার্তা পাঠাও</h1>
             <p className="mt-1 text-sm text-mute">
                 A message to students' inboxes, phones and browsers, and by email to those who allow it. Students who
                 turned off news are skipped, and nothing arrives during quiet hours.

@@ -34,7 +34,7 @@ The server needs both `queue:work` and `schedule:work` running.
 
 The same mechanism works for every subject whose book is on Google Drive and whose chapters have their first and last page set (Admin → Reading → pages). When a subject is switched on and a chapter has no saved text, `server/jobs/read_book.go` does this once for the chapter:
 
-1. The server downloads the book from Google Drive and cuts out the chapter's pages (`server/books/books.go`). The file is deleted after two days.
+1. The server cuts the chapter's pages out of our own copy of the book (Admin → Textbook files), or downloads the book from Google Drive when there is no copy (`server/books/books.go`). A downloaded file is deleted after two days.
 2. Gemini reads six pages at a time and notes down the facts in its own words. Exercises are left out.
 3. The notes are kept in `chapter_notes`. Neither students nor staff see them, and the book's own text is never saved, because NCTB owns it.
 
