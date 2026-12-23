@@ -240,7 +240,7 @@ with sync_playwright() as p:
 
     # Admin panel
     page.goto(BASE + "/admin")
-    expect(page.get_by_role("heading", name="Overview")).to_be_visible()
+    expect(page.get_by_role("heading", name="Hello, Nur!")).to_be_visible()
     shot(page, "11-admin-overview")
     page.goto(BASE + "/admin/questions")
     expect(page.get_by_text(re.compile(r"^\d+ questions$"))).to_be_visible()
@@ -274,8 +274,8 @@ with sync_playwright() as p:
         ("/admin/reading", "Reading · পড়ার অধ্যায়", "17a-admin-reading"),
         ("/admin/students", "Students", "18-admin-students"),
         ("/admin/staff", "Staff", "18-admin-staff"),
-        ("/admin/settings", "Settings", "18a-admin-settings"),
-        ("/admin/audit", "Audit log", "18b-admin-audit"),
+        ("/admin/settings", "Settings · সেটিংস", "18a-admin-settings"),
+        ("/admin/audit", "Who changed what · কে কী বদলেছে", "18b-admin-audit"),
         ("/two-factor", "Two-factor sign-in", "18c-two-factor"),
     ]:
         page.goto(BASE + path)
@@ -431,7 +431,7 @@ with sync_playwright() as p:
     page.wait_for_url(lambda url: not url.endswith("/password"))
     two_factor(page, "teacher@prostuti.local")
     expect(page).to_have_url(re.compile(r"/admin$"))
-    expect(page.get_by_role("heading", name="Overview")).to_be_visible()
+    expect(page.get_by_role("heading", name="Hello, Test!")).to_be_visible()
     expect(page.get_by_role("link", name="Staff")).to_have_count(0)
     step("Staff sign in with email and password and replace the temporary one")
     ctx.close()

@@ -26,8 +26,9 @@ type doseState struct {
 }
 
 type dayMark struct {
-	Day  string `json:"day"`
-	Done bool   `json:"done"`
+	Day    string `json:"day"`
+	Done   bool   `json:"done"`
+	Frozen bool   `json:"frozen"`
 }
 
 func Show(r *web.Request) *web.Response {
@@ -81,7 +82,7 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	week, err := lastWeek(r, user.ID, today)
+	week, err := lastWeek(r, user.ID, today, streak)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -201,12 +202,27 @@ func unfinishedTest(r *web.Request, userID int64) (*models.Attempt, error) {
 	return &attempt, nil
 }
 
-func lastWeek(r *web.Request, userID int64, today time.Time) ([]dayMark, error) {
+func lastWeek(r *web.Request, userID int64, today time.Time, streak actions.StreakState) ([]dayMark, error) {
 	done, err := db.Select[time.Time](r, `select day from daily_sessions where user_id = ? and finished_at is not null and day > ?`,
 		userID, today.AddDate(0, 0, -7))
 	if err != nil {
 		return nil, err
 	}
+
+	// A missed day inside a streak that is still alive was saved by a freeze: the run's days are its last Current
+	// finished days, so every missed day after the first of them, up to yesterday, is covered.
+	var runStart time.Time
+	if streak.Current > 0 && streak.LastActiveOn != nil {
+		run, err := db.Select[time.Time](r, `select day from daily_sessions where user_id = ? and finished_at is not null
+			order by day desc limit ?`, userID, streak.Current)
+		if err != nil {
+			return nil, err
+		}
+		if len(run) > 0 {
+			runStart = run[len(run)-1]
+		}
+	}
+
 	marks := make([]dayMark, 7)
 	for i := range marks {
 		day := today.AddDate(0, 0, i-6)
@@ -216,6 +232,7 @@ func lastWeek(r *web.Request, userID int64, today time.Time) ([]dayMark, error) 
 				marks[i].Done = true
 			}
 		}
+		marks[i].Frozen = !marks[i].Done && !runStart.IsZero() && day.After(runStart) && day.Before(today)
 	}
 
 	return marks, nil

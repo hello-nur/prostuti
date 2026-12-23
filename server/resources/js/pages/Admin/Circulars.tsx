@@ -62,9 +62,9 @@ export default function Circulars({
             <h1 className="text-2xl font-bold">Circulars and exam dates · বিজ্ঞপ্তি ও পরীক্ষার তারিখ</h1>
             <p className="mt-1 text-sm text-mute">
                 Admission and job circulars. Students of the chosen groups see them in the app and on the website, and
-                get one reminder before the deadline (set the number of days under Notifications). Each published
-                circular also gets a public page at /circulars. The dates you add also show on the students&apos; Exam
-                calendar, where they follow the exams they will sit. Followers are told when you change an exam date.
+                get one reminder before the deadline (set the number of days under Reminders). Each published circular
+                also gets a public page at /circulars. The dates you add also show on the students&apos; Exam calendar,
+                where they follow the exams they will sit. Followers are told when you change an exam date.
             </p>
 
             <CircularForm key={copied?.id ?? 'new'} levels={levels} copy={copied} />

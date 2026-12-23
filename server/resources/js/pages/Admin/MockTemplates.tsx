@@ -33,8 +33,8 @@ export default function MockTemplates({
     const subjectName = useMemo(() => new Map(subjects.map((s) => [s.id, s.name_en])), [subjects]);
 
     return (
-        <AdminLayout title="Mock templates">
-            <h1 className="text-2xl font-bold">Mock templates</h1>
+        <AdminLayout title="Mock test patterns">
+            <h1 className="text-2xl font-bold">Mock test patterns · মডেল টেস্টের ছক</h1>
             <p className="mt-1 text-sm text-mute">
                 Ready-made mock tests that match a real paper, such as the BCS preliminary. Students see the active ones
                 for their group on the new mock test page and in the app. A change applies to new mock tests only.

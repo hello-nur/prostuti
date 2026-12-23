@@ -100,7 +100,7 @@ export default function StudySettings({ study, defaults }: { study: Study; defau
     const steps = data.review_steps as number[];
 
     return (
-        <AdminLayout title="Study settings">
+        <AdminLayout title="Points and streaks">
             <form
                 className="max-w-3xl space-y-6"
                 onSubmit={(e) => {
@@ -110,7 +110,7 @@ export default function StudySettings({ study, defaults }: { study: Study; defau
             >
                 <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <h1 className="text-2xl font-bold">Study settings · পড়াশোনার নিয়ম</h1>
+                        <h1 className="text-2xl font-bold">Points and streaks · পয়েন্ট ও স্ট্রিক</h1>
                         <p className="mt-1 text-sm text-mute">
                             The Daily Dose, XP and streak rules for the website and the app. Changes apply within a
                             minute.

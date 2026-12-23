@@ -8,6 +8,7 @@ import (
 	"app/actions"
 	"app/catalog"
 	"app/models"
+	"app/settings"
 )
 
 func Show(r *web.Request) *web.Response {
@@ -21,5 +22,21 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Progress/Show", inertia.Props{"progress": p, "weakAfter": catalog.WeakAfter, "mastery": mastery})
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	rules := map[string]int{
+		"strong_score":    cfg.Study.StrongScore,
+		"mastered_score":  cfg.Study.MasteredScore,
+		"mastery_answers": max(cfg.Study.MasteryAnswers, 1),
+		"mastery_days":    max(cfg.Study.MasteryDays, 1),
+	}
+
+	return inertia.Render("Progress/Show", inertia.Props{
+		"progress":  p,
+		"weakAfter": catalog.WeakAfter,
+		"mastery":   mastery,
+		"rules":     rules,
+	})
 }

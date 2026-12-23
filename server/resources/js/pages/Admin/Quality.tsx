@@ -31,10 +31,10 @@ export default function Quality({
     const count = (v: string) => counts.find((c) => c.verdict === v)?.n ?? 0;
 
     return (
-        <AdminLayout title="Quality check">
+        <AdminLayout title="Second check">
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold">Quality check · মান যাচাই</h1>
+                    <h1 className="text-2xl font-bold">Second check · দ্বিতীয় যাচাই</h1>
                     <p className="mt-1 max-w-2xl text-sm text-mute">
                         Each month a share of every group's published questions comes back for a second reviewer. Check
                         the ones another reviewer approved. This month: {count('pending')} waiting, {count('agree')}{' '}

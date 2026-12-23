@@ -15,6 +15,7 @@ import (
 	"go.laravel.com/webtest"
 
 	"app/actions"
+	"app/catalog"
 	"app/database/factories"
 	"app/models"
 	"app/settings"
@@ -247,7 +248,37 @@ func TestStudentsSeeTheirProgress(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.Student)
 
-	client.ActingAs(&student).Get("/progress").AssertOK().AssertInertia("Progress/Show").AssertProp("progress.stats.answered", 0.0)
+	client.ActingAs(&student).Get("/progress").AssertOK().AssertInertia("Progress/Show").
+		AssertProp("progress.stats.answered", 0.0).
+		AssertProp("rules.mastered_score", 80).
+		AssertProp("rules.mastery_days", 2)
+}
+
+func TestProgressListsWeakChaptersReadyToPractise(t *testing.T) {
+	client := tests.New(t)
+	student := client.Create(factories.Student)
+	physics := subject(t, client, "ssc_phy")
+	chapter := chapterOf(t, client, "ssc_phy", 1)
+	// Enough questions in one chapter for it to count as weak, whatever the seeded bank already has there.
+	for i := range catalog.WeakAfter + 1 {
+		_, err := actions.CreateQuestion(client.Context(), actions.QuestionInput{
+			Type: models.MCQ, SubjectID: physics.ID, ChapterID: chapter.ID, Stem: fmt.Sprintf("Weak chapter question %d?", i),
+			Options: []string{"a", "b", "c", "d"}, Difficulty: 3, Status: models.Published, Origin: models.FromManual,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	client.ActingAs(&student).Post("/tests", url.Values{
+		"mode": {"practice"}, "subject_ids[0]": {id(physics.ID)}, "chapter_ids[0]": {id(chapter.ID)}, "count": {"10"},
+	})
+	answerAll(t, client, &student, latestAttempt(t, client, student.ID), false)
+
+	client.ActingAs(&student).Get("/progress").AssertOK().
+		AssertProp("progress.weak.0.chapter_id", float64(chapter.ID)).
+		AssertProp("progress.weak.0.subject_id", float64(physics.ID)).
+		AssertProp("progress.weak.0.accuracy", 0.0)
 }
 
 func TestTheAppSignsInByPhoneAndTakesATest(t *testing.T) {

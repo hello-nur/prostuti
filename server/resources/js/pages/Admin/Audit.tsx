@@ -37,11 +37,13 @@ export default function Audit({
         );
 
     return (
-        <AdminLayout title="Audit log">
+        <AdminLayout title="Who changed what">
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold">Audit log</h1>
-                    <p className="mt-1 text-sm text-mute">Who changed what in the admin panel. {logs.total} entries.</p>
+                    <h1 className="text-2xl font-bold">Who changed what · কে কী বদলেছে</h1>
+                    <p className="mt-1 text-sm text-mute">
+                        Every change staff made in the admin panel. {logs.total} entries.
+                    </p>
                 </div>
                 <label className="text-sm">
                     <span className="label">Area</span>

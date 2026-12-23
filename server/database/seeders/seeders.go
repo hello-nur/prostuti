@@ -27,6 +27,7 @@ var All = []laravel.Seeder{
 	{Name: "ielts", Run: IELTS, WithoutEvents: true},
 	{Name: "exam_routines", Run: ExamRoutines, WithoutEvents: true},
 	{Name: "paper_links", Run: PaperLinks, WithoutEvents: true},
+	{Name: "help", Run: Help, WithoutEvents: true},
 }
 
 //go:embed data/catalog.json
