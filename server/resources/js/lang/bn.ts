@@ -1522,8 +1522,16 @@ export const bn = {
     'Staff change their password on the staff page.': 'স্টাফরা স্টাফ পাতায় পাসওয়ার্ড বদলান।',
     'Board notices and routines': 'বোর্ডের নোটিশ ও রুটিন',
     'From the education boards and NCTB': 'শিক্ষা বোর্ড ও এনসিটিবি থেকে',
-    'Collected from the official sites of the education boards and NCTB. Each one opens on its own site.':
-        'শিক্ষা বোর্ড ও এনসিটিবির অফিসিয়াল সাইট থেকে নেওয়া। প্রতিটি নিজ নিজ সাইটে খুলবে।',
+    'Collected from the education boards, NCTB and other study sites. Each one names its source and opens there.':
+        'শিক্ষা বোর্ড, এনসিটিবি ও অন্যান্য পড়াশোনার সাইট থেকে সংগ্রহ করা। প্রতিটিতে উৎসের নাম আছে এবং সেখানেই খোলে।',
+    'Past board papers by subject': 'বিষয়ভিত্তিক বিগত বোর্ড প্রশ্ন',
+    'These open on another study site, which is named on each one. The boards do not check them, so trust your book if an answer looks wrong.':
+        'এগুলো অন্য একটি পড়াশোনার সাইটে খোলে, প্রতিটিতে সাইটের নাম দেওয়া আছে। বোর্ড এগুলো যাচাই করে না, তাই কোনো উত্তর ভুল মনে হলে বইয়ের ওপর ভরসা রাখো।',
+    'All boards except {0}': '{0} ছাড়া সব বোর্ড',
+    'Multiple choice': 'বহুনির্বাচনি',
+    Written: 'লিখিত',
+    'Source: {0}': 'উৎস: {0}',
+    'From the boards': 'বোর্ড থেকে',
     'What to show': 'কী দেখাবে',
     'Exam routines': 'পরীক্ষার রুটিন',
     'Questions and answers': 'প্রশ্ন ও উত্তর',

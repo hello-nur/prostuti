@@ -12,20 +12,16 @@
             "tracks": [],
             "years": {
               "2026": {
-                "mcq": [
-                  "all"
-                ],
-                "cq": [
-                  "all"
-                ]
+                "mcq": ["all"],
+                "cq": ["all"]
               },
               "2025": {
-                "mcq": [
-                  "all"
-                ],
-                "cq": [
-                  "all"
-                ]
+                "mcq": ["all"],
+                "cq": ["all"]
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": ["all"]
               }
             }
           },
@@ -35,11 +31,17 @@
             "slug": "বাংলা-ভাষার-ব্যাকরণ-ও-নির্মিতি-নতুন-সংস্করণ",
             "tracks": [],
             "years": {
+              "2026": {
+                "mcq": ["all"],
+                "cq": ["all"]
+              },
               "2025": {
-                "mcq": [
-                  "all"
-                ],
+                "mcq": ["all"],
                 "cq": []
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": ["all"]
               }
             }
           },
@@ -49,13 +51,37 @@
             "slug": "english-for-toady",
             "tracks": [],
             "years": {
+              "2026": {
+                "mcq": [],
+                "cq": ["all"]
+              },
               "2025": {
-                "mcq": [
-                  "all"
-                ],
-                "cq": [
-                  "all"
-                ]
+                "mcq": [],
+                "cq": ["Dhaka", "Rajshahi", "Jashore", "Chattogram", "Barishal", "Sylhet", "Dinajpur", "Mymensingh"]
+              },
+              "2024": {
+                "mcq": [],
+                "cq": ["Dhaka", "Rajshahi", "Cumilla", "Barishal", "Dinajpur", "Mymensingh"]
+              }
+            }
+          },
+          {
+            "en": "English 2nd paper",
+            "bn": "ইংরেজি ২য় পত্র",
+            "slug": "english-grammar-composition",
+            "tracks": [],
+            "years": {
+              "2026": {
+                "mcq": [],
+                "cq": ["all"]
+              },
+              "2025": {
+                "mcq": [],
+                "cq": ["all"]
+              },
+              "2024": {
+                "mcq": [],
+                "cq": ["all"]
               }
             }
           },
@@ -66,18 +92,16 @@
             "tracks": [],
             "years": {
               "2026": {
-                "mcq": [
-                  "all"
-                ],
+                "mcq": ["all"],
                 "cq": []
               },
               "2025": {
-                "mcq": [
-                  "all"
-                ],
-                "cq": [
-                  "all"
-                ]
+                "mcq": ["all"],
+                "cq": ["all"]
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": ["all"]
               }
             }
           },
@@ -88,10 +112,56 @@
             "tracks": [],
             "years": {
               "2026": {
-                "mcq": [
-                  "all"
-                ],
+                "mcq": ["all"],
                 "cq": []
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": []
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": []
+              }
+            }
+          },
+          {
+            "en": "Bangladesh and Global Studies",
+            "bn": "বাংলাদেশ ও বিশ্বপরিচয়",
+            "slug": "বাংলাদেশ-ও-বিশ্বপরিচয়-42499",
+            "tracks": [],
+            "years": {
+              "2026": {
+                "mcq": ["all"],
+                "cq": ["Dhaka", "Cumilla", "Jashore", "Chattogram", "Sylhet", "Dinajpur"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["Dhaka", "Dinajpur"]
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": ["Rajshahi"]
+              }
+            }
+          },
+          {
+            "en": "Islam and Moral Education",
+            "bn": "ইসলাম ও নৈতিক শিক্ষা",
+            "slug": "ইসলাম-ও-নৈতিক-শিক্ষা-70080",
+            "tracks": [],
+            "years": {
+              "2026": {
+                "mcq": ["all"],
+                "cq": ["all"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["Dhaka", "Rajshahi", "Cumilla", "Chattogram", "Sylhet", "Dinajpur", "Mymensingh"]
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": ["Dhaka", "Mymensingh"]
               }
             }
           },
@@ -99,18 +169,19 @@
             "en": "General Science",
             "bn": "বিজ্ঞান",
             "slug": "বিজ্ঞান-80815",
-            "tracks": [
-              "ssc-business",
-              "ssc-humanities"
-            ],
+            "tracks": ["ssc-business", "ssc-humanities"],
             "years": {
               "2026": {
-                "mcq": [
-                  "all"
-                ],
-                "cq": [
-                  "Dinajpur"
-                ]
+                "mcq": ["all"],
+                "cq": ["Dinajpur"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["Rajshahi", "Cumilla", "Jashore", "Chattogram", "Barishal", "Sylhet", "Dinajpur", "Mymensingh"]
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": []
               }
             }
           },
@@ -118,35 +189,18 @@
             "en": "Physics",
             "bn": "পদার্থবিজ্ঞান",
             "slug": "পদার্থবিজ্ঞান-পুরোনো-সংস্করণ",
-            "tracks": [
-              "ssc-science"
-            ],
+            "tracks": ["ssc-science"],
             "years": {
               "2026": {
-                "mcq": [
-                  "all"
-                ],
+                "mcq": ["all"],
                 "cq": []
               },
               "2025": {
-                "mcq": [
-                  "all"
-                ],
-                "cq": [
-                  "Dhaka",
-                  "Rajshahi",
-                  "Cumilla",
-                  "Jashore",
-                  "Chattogram",
-                  "Barishal",
-                  "Sylhet",
-                  "Dinajpur"
-                ]
+                "mcq": ["all"],
+                "cq": ["Dhaka", "Rajshahi", "Cumilla", "Jashore", "Chattogram", "Barishal", "Sylhet", "Dinajpur"]
               },
               "2024": {
-                "mcq": [
-                  "all"
-                ],
+                "mcq": ["all"],
                 "cq": []
               }
             }
@@ -155,29 +209,19 @@
             "en": "Chemistry",
             "bn": "রসায়ন",
             "slug": "রসায়ন-32512",
-            "tracks": [
-              "ssc-science"
-            ],
+            "tracks": ["ssc-science"],
             "years": {
               "2026": {
-                "mcq": [
-                  "all"
-                ],
-                "cq": [
-                  "Dhaka",
-                  "Cumilla"
-                ]
+                "mcq": ["all"],
+                "cq": ["Dhaka", "Cumilla"]
               },
               "2025": {
-                "mcq": [
-                  "all"
-                ],
-                "cq": [
-                  "Dhaka",
-                  "Rajshahi",
-                  "Cumilla",
-                  "Dinajpur"
-                ]
+                "mcq": ["all"],
+                "cq": ["Dhaka", "Rajshahi", "Cumilla", "Dinajpur"]
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": []
               }
             }
           },
@@ -185,20 +229,19 @@
             "en": "Biology",
             "bn": "জীববিজ্ঞান",
             "slug": "জীববিজ্ঞান-নতুন-সংস্করণ",
-            "tracks": [
-              "ssc-science"
-            ],
+            "tracks": ["ssc-science"],
             "years": {
+              "2026": {
+                "mcq": ["Dhaka", "Rajshahi", "Cumilla", "Jashore", "Chattogram", "Sylhet", "Dinajpur"],
+                "cq": ["Dhaka"]
+              },
               "2025": {
-                "mcq": [
-                  "all"
-                ],
-                "cq": [
-                  "Dhaka",
-                  "Rajshahi",
-                  "Cumilla",
-                  "Dinajpur"
-                ]
+                "mcq": ["all"],
+                "cq": ["Dhaka", "Rajshahi", "Cumilla", "Dinajpur"]
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": []
               }
             }
           },
@@ -206,28 +249,19 @@
             "en": "Higher Mathematics",
             "bn": "উচ্চতর গণিত",
             "slug": "উচ্চতর-গণিত-91991",
-            "tracks": [
-              "ssc-science"
-            ],
+            "tracks": ["ssc-science"],
             "years": {
               "2026": {
-                "mcq": [
-                  "all"
-                ],
+                "mcq": ["all"],
                 "cq": []
               },
               "2025": {
-                "mcq": [
-                  "all"
-                ],
-                "cq": [
-                  "Dhaka",
-                  "Rajshahi",
-                  "Cumilla",
-                  "Chattogram",
-                  "Sylhet",
-                  "Dinajpur"
-                ]
+                "mcq": ["all"],
+                "cq": ["Dhaka", "Rajshahi", "Cumilla", "Chattogram", "Sylhet", "Dinajpur"]
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": []
               }
             }
           },
@@ -235,14 +269,18 @@
             "en": "Accounting",
             "bn": "হিসাববিজ্ঞান",
             "slug": "হিসাববিজ্ঞান-59164",
-            "tracks": [
-              "ssc-business"
-            ],
+            "tracks": ["ssc-business"],
             "years": {
+              "2026": {
+                "mcq": ["all"],
+                "cq": []
+              },
               "2025": {
-                "mcq": [
-                  "all"
-                ],
+                "mcq": ["all"],
+                "cq": []
+              },
+              "2024": {
+                "mcq": ["all"],
                 "cq": []
               }
             }
@@ -251,17 +289,19 @@
             "en": "Finance and Banking",
             "bn": "ফিন্যান্স ও ব্যাংকিং",
             "slug": "ফিন্যান্স-ও-ব্যাংকিং-15881",
-            "tracks": [
-              "ssc-business"
-            ],
+            "tracks": ["ssc-business"],
             "years": {
               "2026": {
-                "mcq": [
-                  "all"
-                ],
-                "cq": [
-                  "Dhaka"
-                ]
+                "mcq": ["all"],
+                "cq": ["Dhaka"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["Dhaka", "Sylhet"]
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": []
               }
             }
           },
@@ -269,22 +309,98 @@
             "en": "Business Entrepreneurship",
             "bn": "ব্যবসায় উদ্যোগ",
             "slug": "ব্যবসায়-উদ্যোগ-26297",
-            "tracks": [
-              "ssc-business"
-            ],
+            "tracks": ["ssc-business"],
             "years": {
               "2026": {
-                "mcq": [
-                  "all"
-                ],
-                "cq": [
-                  "Dhaka"
-                ]
+                "mcq": ["all"],
+                "cq": ["Dhaka"]
               },
               "2025": {
-                "mcq": [
-                  "all"
-                ],
+                "mcq": ["all"],
+                "cq": []
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": []
+              }
+            }
+          },
+          {
+            "en": "History of Bangladesh and World Civilization",
+            "bn": "বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা",
+            "slug": "বাংলাদেশের-ইতিহাস-ও-বিশ্বসভ্যতা-11099",
+            "tracks": ["ssc-humanities"],
+            "years": {
+              "2026": {
+                "mcq": ["all"],
+                "cq": ["Dhaka"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": []
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": []
+              }
+            }
+          },
+          {
+            "en": "Geography and Environment",
+            "bn": "ভূগোল ও পরিবেশ",
+            "slug": "ভূগোল-ও-পরিবেশ",
+            "tracks": ["ssc-humanities"],
+            "years": {
+              "2026": {
+                "mcq": ["all"],
+                "cq": []
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["Dinajpur"]
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": []
+              }
+            }
+          },
+          {
+            "en": "Civics and Citizenship",
+            "bn": "পৌরনীতি ও নাগরিকতা",
+            "slug": "পৌরনীতি-ও-নাগরিকতা-98996",
+            "tracks": ["ssc-humanities"],
+            "years": {
+              "2026": {
+                "mcq": ["all"],
+                "cq": ["Dhaka"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": []
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": []
+              }
+            }
+          },
+          {
+            "en": "Economics",
+            "bn": "অর্থনীতি",
+            "slug": "অর্থনীতি-40418",
+            "tracks": ["ssc-humanities"],
+            "years": {
+              "2026": {
+                "mcq": ["Dhaka", "Rajshahi", "Cumilla", "Jashore", "Barishal", "Sylhet", "Dinajpur", "Mymensingh"],
+                "cq": []
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": []
+              },
+              "2024": {
+                "mcq": ["Dhaka", "Rajshahi", "Cumilla", "Jashore", "Mymensingh"],
                 "cq": []
               }
             }
@@ -295,20 +411,538 @@
         "page": "https://sattacademy.com/board-exams/একাদশ-দ্বাদশ-শ্রেণি",
         "subjects": [
           {
-            "en": "Biology 1st and 2nd papers",
-            "bn": "জীববিজ্ঞান ১ম ও ২য় পত্র",
-            "slug": "জীববিজ্ঞান-19765",
-            "tracks": [
-              "hsc-science"
-            ],
+            "en": "Bangla 1st paper",
+            "bn": "বাংলা ১ম পত্র",
+            "slug": "বাংলা-82989",
+            "tracks": [],
             "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
               "2025": {
-                "mcq": [
-                  "all"
-                ],
-                "cq": [
-                  "all"
-                ]
+                "mcq": ["all"],
+                "cq": ["all"]
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": ["Dhaka", "Rajshahi", "Cumilla", "Jashore", "Chattogram", "Barishal", "Dinajpur", "Mymensingh"]
+              }
+            }
+          },
+          {
+            "en": "Bangla 2nd paper",
+            "bn": "বাংলা ২য় পত্র",
+            "slug": "বাংলা-82989",
+            "tracks": [],
+            "years": {
+              "2026": {
+                "mcq": [],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": [],
+                "cq": ["all"]
+              },
+              "2024": {
+                "mcq": [],
+                "cq": ["Dhaka", "Rajshahi", "Cumilla", "Jashore", "Chattogram", "Barishal", "Dinajpur", "Mymensingh"]
+              }
+            }
+          },
+          {
+            "en": "English 1st paper",
+            "bn": "ইংরেজি ১ম পত্র",
+            "slug": "english-78800",
+            "tracks": [],
+            "years": {
+              "2026": {
+                "mcq": [],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": [],
+                "cq": ["all"]
+              },
+              "2024": {
+                "mcq": [],
+                "cq": ["Dhaka", "Rajshahi", "Cumilla", "Jashore", "Chattogram", "Barishal", "Dinajpur", "Mymensingh"]
+              }
+            }
+          },
+          {
+            "en": "English 2nd paper",
+            "bn": "ইংরেজি ২য় পত্র",
+            "slug": "english-78800",
+            "tracks": [],
+            "years": {
+              "2026": {
+                "mcq": [],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": [],
+                "cq": ["all"]
+              },
+              "2024": {
+                "mcq": [],
+                "cq": ["Dhaka", "Rajshahi", "Cumilla", "Jashore", "Chattogram", "Barishal", "Dinajpur", "Mymensingh"]
+              }
+            }
+          },
+          {
+            "en": "Information and Communication Technology",
+            "bn": "তথ্য ও যোগাযোগ প্রযুক্তি",
+            "slug": "তথ্য-ও-যোগাযোগ-প্রযুক্তি",
+            "tracks": [],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["all"]
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": ["all"]
+              }
+            }
+          },
+          {
+            "en": "Physics 1st paper",
+            "bn": "পদার্থবিজ্ঞান ১ম পত্র",
+            "slug": "পদার্থবিদ্যা",
+            "tracks": ["hsc-science"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["Dhaka", "Rajshahi", "Jashore", "Chattogram", "Barishal", "Sylhet", "Dinajpur", "Mymensingh"]
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": ["Dhaka", "Rajshahi", "Jashore", "Chattogram", "Barishal", "Sylhet", "Dinajpur", "Mymensingh"]
+              }
+            }
+          },
+          {
+            "en": "Physics 2nd paper",
+            "bn": "পদার্থবিজ্ঞান ২য় পত্র",
+            "slug": "পদার্থবিদ্যা",
+            "tracks": ["hsc-science"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["all"]
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": []
+              }
+            }
+          },
+          {
+            "en": "Chemistry 1st paper",
+            "bn": "রসায়ন ১ম পত্র",
+            "slug": "রসায়ন",
+            "tracks": ["hsc-science"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["all"]
+              }
+            }
+          },
+          {
+            "en": "Chemistry 2nd paper",
+            "bn": "রসায়ন ২য় পত্র",
+            "slug": "রসায়ন",
+            "tracks": ["hsc-science"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": []
+              }
+            }
+          },
+          {
+            "en": "Biology 1st paper",
+            "bn": "জীববিজ্ঞান ১ম পত্র",
+            "slug": "জীববিজ্ঞান-19765",
+            "tracks": ["hsc-science"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["all"]
+              }
+            }
+          },
+          {
+            "en": "Biology 2nd paper",
+            "bn": "জীববিজ্ঞান ২য় পত্র",
+            "slug": "জীববিজ্ঞান-19765",
+            "tracks": ["hsc-science"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["all"]
+              }
+            }
+          },
+          {
+            "en": "Higher Mathematics 1st paper",
+            "bn": "উচ্চতর গণিত ১ম পত্র",
+            "slug": "উচ্চতর-গণিত",
+            "tracks": ["hsc-science"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["all"]
+              }
+            }
+          },
+          {
+            "en": "Higher Mathematics 2nd paper",
+            "bn": "উচ্চতর গণিত ২য় পত্র",
+            "slug": "উচ্চতর-গণিত",
+            "tracks": ["hsc-science"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": []
+              }
+            }
+          },
+          {
+            "en": "Accounting 1st paper",
+            "bn": "হিসাববিজ্ঞান ১ম পত্র",
+            "slug": "হিসাববিজ্ঞান",
+            "tracks": ["hsc-business"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["Dhaka", "Rajshahi", "Jashore", "Chattogram", "Barishal", "Sylhet", "Dinajpur", "Mymensingh"]
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": []
+              }
+            }
+          },
+          {
+            "en": "Accounting 2nd paper",
+            "bn": "হিসাববিজ্ঞান ২য় পত্র",
+            "slug": "হিসাববিজ্ঞান",
+            "tracks": ["hsc-business"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["Dhaka", "Rajshahi", "Chattogram", "Dinajpur"]
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": []
+              }
+            }
+          },
+          {
+            "en": "Business Organization and Management 1st paper",
+            "bn": "ব্যবসায় সংগঠন ও ব্যবস্থাপনা ১ম পত্র",
+            "slug": "ব্যবসায়-সংগঠন-ও-ব্যবস্থাপনা",
+            "tracks": ["hsc-business"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["all"]
+              }
+            }
+          },
+          {
+            "en": "Business Organization and Management 2nd paper",
+            "bn": "ব্যবসায় সংগঠন ও ব্যবস্থাপনা ২য় পত্র",
+            "slug": "ব্যবসায়-সংগঠন-ও-ব্যবস্থাপনা",
+            "tracks": ["hsc-business"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["all"]
+              }
+            }
+          },
+          {
+            "en": "Finance, Banking and Insurance 1st paper",
+            "bn": "ফিন্যান্স, ব্যাংকিং ও বিমা ১ম পত্র",
+            "slug": "ফিন্যান্স-ব্যাংকিং-ও-বিমা",
+            "tracks": ["hsc-business"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": []
+              }
+            }
+          },
+          {
+            "en": "Finance, Banking and Insurance 2nd paper",
+            "bn": "ফিন্যান্স, ব্যাংকিং ও বিমা ২য় পত্র",
+            "slug": "ফিন্যান্স-ব্যাংকিং-ও-বিমা",
+            "tracks": ["hsc-business"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["Dhaka", "Rajshahi", "Cumilla", "Jashore", "Chattogram", "Sylhet"]
+              }
+            }
+          },
+          {
+            "en": "Production Management and Marketing 1st paper",
+            "bn": "উৎপাদন ব্যবস্থাপনা ও বিপণন ১ম পত্র",
+            "slug": "উৎপাদন-ব্যবস্থাপনা-ও-বিপণন-37364",
+            "tracks": ["hsc-business"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["all"]
+              }
+            }
+          },
+          {
+            "en": "Production Management and Marketing 2nd paper",
+            "bn": "উৎপাদন ব্যবস্থাপনা ও বিপণন ২য় পত্র",
+            "slug": "উৎপাদন-ব্যবস্থাপনা-ও-বিপণন-37364",
+            "tracks": ["hsc-business"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["all"]
+              }
+            }
+          },
+          {
+            "en": "Economics 1st paper",
+            "bn": "অর্থনীতি ১ম পত্র",
+            "slug": "অর্থনীতি-12603",
+            "tracks": ["hsc-business", "hsc-humanities"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": []
+              }
+            }
+          },
+          {
+            "en": "Economics 2nd paper",
+            "bn": "অর্থনীতি ২য় পত্র",
+            "slug": "অর্থনীতি-12603",
+            "tracks": ["hsc-business", "hsc-humanities"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["all"]
+              }
+            }
+          },
+          {
+            "en": "Civics and Good Governance 1st paper",
+            "bn": "পৌরনীতি ও সুশাসন ১ম পত্র",
+            "slug": "পৌরনীতি-ও-সুশাসন",
+            "tracks": ["hsc-humanities"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["all"]
+              }
+            }
+          },
+          {
+            "en": "Civics and Good Governance 2nd paper",
+            "bn": "পৌরনীতি ও সুশাসন ২য় পত্র",
+            "slug": "পৌরনীতি-ও-সুশাসন",
+            "tracks": ["hsc-humanities"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["all"]
+              }
+            }
+          },
+          {
+            "en": "History 1st paper",
+            "bn": "ইতিহাস ১ম পত্র",
+            "slug": "ইতিহাস",
+            "tracks": ["hsc-humanities"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["all"]
+              }
+            }
+          },
+          {
+            "en": "History 2nd paper",
+            "bn": "ইতিহাস ২য় পত্র",
+            "slug": "ইতিহাস",
+            "tracks": ["hsc-humanities"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["All boards"],
+                "cq": []
+              }
+            }
+          },
+          {
+            "en": "Logic 1st paper",
+            "bn": "যুক্তিবিদ্যা ১ম পত্র",
+            "slug": "যুক্তিবিদ্যা",
+            "tracks": ["hsc-humanities"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["Dhaka", "Rajshahi", "Jashore", "Chattogram", "Barishal", "Sylhet", "Dinajpur", "Mymensingh"],
+                "cq": ["Dhaka", "Rajshahi", "Jashore", "Chattogram", "Barishal", "Sylhet", "Dinajpur", "Mymensingh"]
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": ["Dhaka"]
+              }
+            }
+          },
+          {
+            "en": "Logic 2nd paper",
+            "bn": "যুক্তিবিদ্যা ২য় পত্র",
+            "slug": "যুক্তিবিদ্যা",
+            "tracks": ["hsc-humanities"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["all"]
+              },
+              "2024": {
+                "mcq": ["all"],
+                "cq": []
+              }
+            }
+          },
+          {
+            "en": "Sociology 1st paper",
+            "bn": "সমাজবিজ্ঞান ১ম পত্র",
+            "slug": "সমাজবিজ্ঞান",
+            "tracks": ["hsc-humanities"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
+              },
+              "2025": {
+                "mcq": ["all"],
+                "cq": ["all"]
+              }
+            }
+          },
+          {
+            "en": "Sociology 2nd paper",
+            "bn": "সমাজবিজ্ঞান ২য় পত্র",
+            "slug": "সমাজবিজ্ঞান",
+            "tracks": ["hsc-humanities"],
+            "years": {
+              "2026": {
+                "mcq": ["All boards"],
+                "cq": ["All boards"]
               }
             }
           }

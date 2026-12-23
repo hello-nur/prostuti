@@ -30,10 +30,11 @@ func Index(r *web.Request) *web.Response {
 	if !slices.Contains(official.Kinds, filters.Kind) {
 		filters.Kind = official.Notice
 	}
-	level := models.CurrentUser(r).LevelSlug()
+	user := models.CurrentUser(r)
+	level, track := user.LevelSlug(), user.TrackSlug()
 	if filters.Levels == "all" || level != official.SSC && level != official.HSC {
 		// Items name only SSC and HSC, so everyone else sees them all.
-		level = ""
+		level, track = "", ""
 	}
 
 	counts := map[string]int{}
@@ -41,6 +42,14 @@ func Index(r *web.Request) *web.Response {
 		if counts[kind], err = actions.OfficialItems(level).WhereEq("kind", kind).Count(r); err != nil {
 			return web.Fail(err)
 		}
+	}
+	papers, err := actions.PaperLinks(r, level, track)
+	if err != nil {
+		return web.Fail(err)
+	}
+	counts[official.Question] += len(papers)
+	if filters.Kind != official.Question || filters.Source > 0 {
+		papers = nil
 	}
 	q := actions.OfficialItems(level).WhereEq("kind", filters.Kind).With("source")
 	if filters.Source > 0 {
@@ -56,6 +65,6 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Official", inertia.Props{
-		"items": items, "counts": counts, "sources": sources, "filters": filters, "narrow": level != "" || filters.Levels == "all",
+		"items": items, "papers": append([]models.PaperLink{}, papers...), "counts": counts, "sources": sources, "filters": filters, "narrow": level != "" || filters.Levels == "all",
 	})
 }

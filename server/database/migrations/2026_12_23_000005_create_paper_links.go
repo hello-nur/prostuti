@@ -21,10 +21,12 @@ func createPaperLinks(ctx context.Context) error {
 		table.JSONB("mcq_boards").Default("[]")
 		table.JSONB("cq_boards").Default("[]")
 		table.String("source_name").Length(150)
-		table.String("link").Length(700).Unique()
+		table.String("link").Length(700)
 		table.Boolean("hidden").Default(false)
 		table.Timestamps()
 
+		// One page can list both papers of a subject.
+		table.Unique("link", "subject_en")
 		table.Index("level", "year")
 	})
 }

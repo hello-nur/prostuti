@@ -28,7 +28,19 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Admin/Official", inertia.Props{"sources": sources, "items": items})
+	papers, err := model.Query[models.PaperLink]().OrderByDesc("year").OrderByDesc("level").OrderBy("id").Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	tracks, err := model.Query[models.Track]().WhereRaw("level_id in (select id from levels where slug in ('ssc', 'hsc'))").
+		OrderBy("level_id").OrderBy("sort").Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Admin/Official", inertia.Props{
+		"sources": sources, "items": items, "papers": papers, "tracks": tracks, "boards": models.GeneralBoards,
+	})
 }
 
 type Form struct {

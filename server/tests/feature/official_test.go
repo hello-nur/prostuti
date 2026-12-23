@@ -12,6 +12,7 @@ import (
 
 	"app/actions"
 	"app/database/factories"
+	"app/database/seeders"
 	"app/models"
 	"app/tests"
 )
@@ -94,6 +95,49 @@ func TestMarkingGuidesStayHiddenUntilStaffShowThem(t *testing.T) {
 		"name_en": {source.NameEn}, "name_bn": {source.NameBn}, "url": {source.URL}, "collect": {"1"}, "active": {"1"}, "hide_guides": {"0"},
 	}).AssertRedirectBackWithoutErrors()
 	client.ActingAs(&student).Get("/official?kind=question").AssertProp("items.total", 3)
+}
+
+func TestStudentsFindPastBoardPapersWithTheirSource(t *testing.T) {
+	client := tests.New(t)
+	oneSource(t, client)
+	for range 2 {
+		if err := seeders.PaperLinks(client.Context()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	all, err := actions.PaperLinks(client.Context(), "", "")
+	if err != nil || len(all) != 132 {
+		t.Fatalf("want 132 links kept once each, got %d (%v)", len(all), err)
+	}
+	for _, p := range all {
+		if len(p.MCQBoards.V)+len(p.CQBoards.V) == 0 {
+			t.Errorf("%s %s %d has no boards", p.Level, p.SubjectEn, p.Year)
+		}
+	}
+
+	science := client.Create(studentFrom("ssc-science", "Dhaka"))
+	client.ActingAs(&science).Get("/official").AssertOK().AssertProp("counts.question", 36).AssertProp("papers", []any{})
+	client.ActingAs(&science).Get("/official?kind=question").AssertOK().AssertProp("papers.35.year", 2024).AssertPropMissing("papers.36").
+		AssertProp("papers.0.source_name", "Satt Academy").AssertProp("papers.0.year", 2026)
+	client.ActingAs(&science).Get("/official?kind=question&levels=all").AssertProp("papers.131.year", 2024)
+
+	paper := all[0]
+	path := "/admin/official/papers/" + strconv.FormatInt(paper.ID, 10)
+	form := url.Values{
+		"level": {paper.Level}, "subject_en": {paper.SubjectEn}, "subject_bn": {paper.SubjectBn}, "year": {strconv.Itoa(paper.Year)},
+		"mcq_boards[]": {"Dhaka"}, "source_name": {"Satt Academy"}, "link": {paper.Link}, "hidden": {"1"},
+	}
+	client.ActingAs(&science).Put(path, form).AssertForbidden()
+	manager := client.Create(factories.WithRole(models.ExamManagerRole, models.Scope{}))
+	as := client.ActingAs(&manager).From("/admin/official")
+	as.Post("/admin/official/papers", form).AssertInvalid("link")
+	as.Put(path, form).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("audit_logs", db.Values{"action": "paper_link.updated"})
+	if left, _ := actions.PaperLinks(client.Context(), "", ""); len(left) != 131 {
+		t.Fatalf("want the hidden papers gone, got %d", len(left))
+	}
+	form.Del("mcq_boards[]")
+	as.Put(path, form).AssertInvalid("mcq_boards")
 }
 
 func TestStaffManageOfficialSources(t *testing.T) {
