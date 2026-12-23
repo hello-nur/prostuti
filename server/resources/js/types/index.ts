@@ -510,6 +510,22 @@ export interface OfficialSource {
     problem: string | null;
 }
 
+/** A page on another site with one subject's board question papers of one year. */
+export interface PaperLink {
+    id: number;
+    level: 'ssc' | 'hsc';
+    /** The groups that sit the subject; empty means every group. */
+    tracks: string[];
+    subject_en: string;
+    subject_bn: string;
+    year: number;
+    mcq_boards: string[];
+    cq_boards: string[];
+    source_name: string;
+    link: string;
+    hidden: boolean;
+}
+
 /** A notice, exam routine or question paper on an official site. */
 export interface OfficialItem {
     id: number;

@@ -1,8 +1,9 @@
 import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import Pager from '@/components/Pager';
+import PaperLinksAdmin from '@/components/PaperLinksAdmin';
 import AdminLayout from '@/layouts/AdminLayout';
-import type { OfficialItem, OfficialKind, OfficialSource, Paginated } from '@/types';
+import type { OfficialItem, OfficialKind, OfficialSource, Paginated, PaperLink, Track } from '@/types';
 
 interface Fields {
     name_en: string;
@@ -17,7 +18,19 @@ interface Fields {
 const kinds: Record<OfficialKind, string> = { notice: 'Notice', routine: 'Exam routine', question: 'Question paper' };
 const blank: Fields = { name_en: '', name_bn: '', url: '', kind: '', collect: true, active: true, hide_guides: true };
 
-export default function Official({ sources, items }: { sources: OfficialSource[]; items: Paginated<OfficialItem> }) {
+export default function Official({
+    sources,
+    items,
+    papers,
+    tracks,
+    boards,
+}: {
+    sources: OfficialSource[];
+    items: Paginated<OfficialItem>;
+    papers: PaperLink[];
+    tracks: Track[];
+    boards: string[];
+}) {
     const [editing, setEditing] = useState<OfficialSource | null>(null);
 
     return (
@@ -80,6 +93,8 @@ export default function Official({ sources, items }: { sources: OfficialSource[]
                     ))}
                 </ul>
             </div>
+
+            <PaperLinksAdmin papers={papers} tracks={tracks} boards={boards} />
 
             <h2 className="mt-8 text-lg font-bold">Collected ({items.total})</h2>
             <ul className="card mt-3 divide-y divide-line text-sm">
