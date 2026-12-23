@@ -1,6 +1,7 @@
 package bootstrap
 
 import (
+	"context"
 	"strings"
 
 	laravel "go.laravel.com"
@@ -124,14 +125,6 @@ func share(r *web.Request) (inertia.Props, error) {
 	}
 
 	if user := models.CurrentUser(r); user != nil {
-		unread, err := actions.UnreadNotices(r, user)
-		if err != nil {
-			return nil, err
-		}
-		inbox, err := actions.UnreadInbox(r, user.ID)
-		if err != nil {
-			return nil, err
-		}
 		access, err := user.Access(r)
 		if err != nil {
 			return nil, err
@@ -155,7 +148,7 @@ func share(r *web.Request) (inertia.Props, error) {
 				names = append(names, g.Name)
 			}
 		}
-		props["auth"] = map[string]any{"user": sharedUser{
+		me := sharedUser{
 			ID:           user.ID,
 			Name:         user.Name,
 			Email:        user.Email,
@@ -177,17 +170,25 @@ func share(r *web.Request) (inertia.Props, error) {
 			Permissions:  access.Keys(permissions.Keys()),
 			IsSuper:      access.Super,
 			RoleNames:    names,
-			Unread:       unread,
-			Inbox:        inbox,
 			Experiments:  experiments,
-		}}
-
-		if user.IsStaff() && strings.HasPrefix(r.URL.Path, "/admin") {
-			alerts, err := actions.StaffAlerts(r, user)
-			if err != nil {
+		}
+		// Counted once the handler is done, because opening a page can mark its notifications read.
+		props["auth"] = inertia.Lazy(func(ctx context.Context) (map[string]any, error) {
+			var err error
+			if me.Unread, err = actions.UnreadNotices(ctx, user); err != nil {
 				return nil, err
 			}
-			props["alerts"] = alerts
+			if me.Inbox, err = actions.UnreadInbox(ctx, user.ID); err != nil {
+				return nil, err
+			}
+
+			return map[string]any{"user": me}, nil
+		})
+
+		if user.IsStaff() && strings.HasPrefix(r.URL.Path, "/admin") {
+			props["alerts"] = inertia.Lazy(func(ctx context.Context) ([]actions.StaffAlert, error) {
+				return actions.StaffAlerts(ctx, user, r.URL.RequestURI())
+			})
 		}
 	}
 

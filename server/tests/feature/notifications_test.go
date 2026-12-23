@@ -94,10 +94,11 @@ func TestCampaignsReachTheirAudienceAndRespectEachStudentsChoices(t *testing.T) 
 	client.AssertDatabaseHas("campaigns", db.Values{"title_en": "Model test on Friday", "recipients": 1})
 	emails.AssertQueuedTimes[actions.InboxEmail](1)
 
-	// The inbox shows it, then counts it read; the app reads the same list.
+	// The inbox shows it, and opening it counts it read; the app reads the same list.
 	client.ActingAs(&dhaka).Get("/dashboard").AssertProp("auth.user.unread_inbox", 1)
 	tokenBrowser(t, client, &dhaka).GetJSON("/api/v1/inbox").AssertOK().AssertJSONPath("messages.0.title_bn", "শুক্রবার মডেল টেস্ট").AssertJSONPath("unread", 1)
-	client.ActingAs(&dhaka).Get("/inbox").AssertOK().AssertInertia("Inbox").AssertProp("messages.0.url", "/exams")
+	client.ActingAs(&dhaka).Get("/inbox").AssertOK().AssertInertia("Inbox").AssertProp("messages.data.0.url", "/exams")
+	client.ActingAs(&dhaka).Get("/inbox/" + id(messagesOf(t, client, dhaka.ID)[0].ID)).AssertRedirect("/exams")
 	client.ActingAs(&dhaka).Get("/dashboard").AssertProp("auth.user.unread_inbox", 0)
 
 	// The email's link turns emails off, and only emails.

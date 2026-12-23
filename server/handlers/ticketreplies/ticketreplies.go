@@ -36,7 +36,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Reply sent. The student sees it under Report a problem.")
+	inertia.Flash(r, "toast", "Reply sent. They get a notification and see it under Report a problem.")
 
 	return web.Back()
 }

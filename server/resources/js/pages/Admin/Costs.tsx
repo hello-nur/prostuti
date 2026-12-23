@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 
 interface Line {
@@ -85,6 +85,54 @@ function TrackPicker({
                     {t.young && ' (never)'}
                 </label>
             ))}
+        </div>
+    );
+}
+
+/** The logo to upload, with a preview on white, the way most logos are drawn. */
+function LogoField({
+    file,
+    error,
+    onPick,
+}: {
+    file: File | null;
+    error?: string;
+    onPick: (file: File | null) => void;
+}) {
+    const [preview, setPreview] = useState('');
+    useEffect(() => {
+        if (!file) return setPreview('');
+        const url = URL.createObjectURL(file);
+        setPreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [file]);
+
+    return (
+        <div>
+            <label className="label" htmlFor="sponsor-logo">
+                Logo
+            </label>
+            <div className="flex flex-wrap items-center gap-3">
+                <input
+                    id="sponsor-logo"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    aria-describedby="sponsor-logo-hint"
+                    className="field min-w-0 flex-1 basis-64 cursor-pointer file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-pri-soft file:px-3 file:py-1.5 file:font-medium file:text-pri"
+                    onChange={(e) => onPick(e.target.files?.[0] ?? null)}
+                />
+                {preview && (
+                    <img
+                        src={preview}
+                        alt="The logo you picked"
+                        className="h-12 max-w-40 rounded-lg border border-line bg-white object-contain p-1"
+                    />
+                )}
+            </div>
+            <p id="sponsor-logo-hint" className="mt-1 text-xs text-mute">
+                PNG, JPEG or WebP, up to 300 KB
+            </p>
+            {error && <p className="mt-1 text-sm text-bad">{error}</p>}
         </div>
     );
 }
@@ -194,6 +242,8 @@ export default function CostsPage({
         active: true,
         logo: null,
     });
+    // A new key empties the file field, which form.reset cannot do.
+    const [added, setAdded] = useState(0);
     const lines = costs.lines ?? [];
     const order = costs.days.map((_, i) => costs.days.length - 1 - i);
 
@@ -330,7 +380,10 @@ export default function CostsPage({
                         add.post('/admin/sponsors', {
                             preserveScroll: true,
                             forceFormData: true,
-                            onSuccess: () => add.reset(),
+                            onSuccess: () => {
+                                add.reset();
+                                setAdded((n) => n + 1);
+                            },
                         });
                     }}
                 >
@@ -353,15 +406,12 @@ export default function CostsPage({
                             />
                         </label>
                     </div>
-                    <label className="block">
-                        <span className="font-medium">Logo (PNG, JPEG or WebP, up to 300 KB)</span>
-                        <input
-                            type="file"
-                            accept="image/png,image/jpeg,image/webp"
-                            className="mt-1 block"
-                            onChange={(e) => add.setData('logo', e.target.files?.[0] ?? null)}
-                        />
-                    </label>
+                    <LogoField
+                        key={added}
+                        file={add.data.logo}
+                        error={add.errors.logo}
+                        onPick={(f) => add.setData('logo', f)}
+                    />
                     <div>
                         <span className="font-medium">Groups it supports</span>
                         <TrackPicker

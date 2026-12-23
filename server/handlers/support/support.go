@@ -32,11 +32,27 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	// The answers are on this page, so their notifications are read.
+	if err := ReadAnswers(r, tickets.Items()); err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Support/Index", inertia.Props{
 		"tickets":    tickets,
 		"categories": models.TicketCategories,
 		"page":       query.Page,
 	})
+}
+
+// ReadAnswers marks read the notifications about these reports, once their reporter sees them on the website or in the
+// app.
+func ReadAnswers(r *web.Request, tickets []models.SupportTicket) error {
+	pages := make([]string, len(tickets))
+	for i, t := range tickets {
+		pages[i] = actions.TicketPage(t.ID)
+	}
+
+	return actions.ReadMessagesFor(r, models.CurrentUser(r).ID, pages...)
 }
 
 // Form is a problem report from the website or the app.

@@ -9,6 +9,7 @@ import (
 
 	"app/handlers/api"
 	"app/handlers/ieltsspeakings"
+	"app/handlers/inbox"
 	"app/handlers/parentcodes"
 	"app/handlers/pushsubscriptions"
 )
@@ -95,6 +96,7 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Post("/assignments/{assignment}/attempt", api.StartAssignment).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-assignment-starts"))
 		route.Get("/inbox", api.Inbox).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-inbox"))
 		route.Post("/inbox/read", api.InboxRead)
+		route.Put("/inbox/{message}", inbox.Update)
 		route.Put("/me/notifications", api.NotificationPrefs)
 		route.Get("/push-config", api.PushConfig)
 		route.Post("/push-subscriptions", pushsubscriptions.Store).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-push-subscriptions"))

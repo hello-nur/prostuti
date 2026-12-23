@@ -34,6 +34,9 @@ func SupportTickets(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	if err := support.ReadAnswers(r, tickets); err != nil {
+		return web.Fail(err)
+	}
 
 	return web.JSON(map[string]any{"tickets": tickets, "categories": models.TicketCategories})
 }

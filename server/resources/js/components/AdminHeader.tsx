@@ -2,12 +2,13 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { type FormEvent, useId, useState } from 'react';
 import AdminArt from '@/components/AdminArt';
 import { useAdminMenu } from '@/components/AdminNav';
+import Bell from '@/components/Bell';
 import Icon from '@/components/Icon';
 import Logo from '@/components/Logo';
 import { Avatar, focus, usePopover } from '@/components/SiteNav';
 import { ThemeButton, ThemeChoice } from '@/components/ThemeSwitch';
 import { findPages } from '@/lib/adminMenu';
-import { type AuthUser, can, roleText, type SharedProps, type StaffAlert } from '@/types';
+import { type AuthUser, can, roleText, type SharedProps } from '@/types';
 
 const iconButton = `relative grid size-9 place-items-center rounded-full text-mute hover:bg-pri-soft/60 hover:text-ink ${focus}`;
 
@@ -103,57 +104,6 @@ function Finder({ user }: { user: AuthUser }) {
     );
 }
 
-function AlertBell({ alerts }: { alerts: StaffAlert[] }) {
-    const { open, setOpen, ref } = usePopover();
-    const id = useId();
-    const total = alerts.reduce((n, a) => n + a.count, 0);
-    const label = total > 0 ? `Waiting for you: ${total}` : 'Nothing waiting for you';
-
-    return (
-        <div ref={ref} className="relative">
-            <button
-                type="button"
-                aria-expanded={open}
-                aria-controls={id}
-                aria-label={label}
-                title={label}
-                onClick={() => setOpen(!open)}
-                className={`${iconButton} ${open ? 'bg-pri-soft text-pri' : ''}`}
-            >
-                <Icon name="bell" />
-                {total > 0 && (
-                    <span className="absolute -right-0.5 -top-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-bad px-1 text-[10px] font-bold leading-none text-white">
-                        {total > 99 ? '99+' : total}
-                    </span>
-                )}
-            </button>
-            {open && (
-                <div id={id} className="card absolute right-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] p-1.5">
-                    <p className="px-3 pb-2 pt-1.5 text-xs font-semibold uppercase tracking-wide text-mute">
-                        Waiting for you
-                    </p>
-                    {alerts.length === 0 ? (
-                        <p className="px-3 pb-3 text-sm text-mute">All clear. Nothing needs you right now.</p>
-                    ) : (
-                        alerts.map((a) => (
-                            <Link
-                                key={a.href}
-                                href={a.href}
-                                className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-pri-soft/60 ${focus}`}
-                            >
-                                <span>{a.label}</span>
-                                <span className="rounded-full bg-bad-soft px-2 py-0.5 text-xs font-bold text-bad">
-                                    {a.count}
-                                </span>
-                            </Link>
-                        ))
-                    )}
-                </div>
-            )}
-        </div>
-    );
-}
-
 function StaffMenu({ user }: { user: AuthUser }) {
     const { open, setOpen, ref } = usePopover();
     const id = useId();
@@ -218,7 +168,7 @@ function StaffMenu({ user }: { user: AuthUser }) {
 
 /** The admin panel's top bar: search, a quick way to write a question, light or dark, what is waiting, and the account. */
 export default function AdminHeader() {
-    const { auth, alerts } = usePage<SharedProps & { alerts?: StaffAlert[] }>().props;
+    const { auth } = usePage<SharedProps>().props;
     const user = auth.user!;
 
     return (
@@ -236,7 +186,7 @@ export default function AdminHeader() {
                         </Link>
                     )}
                     <ThemeButton className="hidden size-10 place-items-center rounded-full border border-line bg-card text-mute outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-pri/40 sm:grid" />
-                    <AlertBell alerts={alerts ?? []} />
+                    <Bell staff />
                     <StaffMenu user={user} />
                 </div>
             </div>

@@ -6,13 +6,17 @@ import (
 	"go.laravel.com/db"
 )
 
-// Kinds of inbox message. Students may turn off every kind but account messages.
+// Kinds of inbox message. People may turn off reminders, news, social and classes, but not the rest.
 const (
 	NoteReminder = "reminder"
 	NoteNews     = "news"
 	NoteSocial   = "social"
 	NoteClasses  = "classes"
 	NoteAccount  = "account"
+	// NoteSupport is an answer to a problem the person reported.
+	NoteSupport = "support"
+	// NoteStaff is work for one staff member, such as an answer on a report assigned to them.
+	NoteStaff = "staff"
 )
 
 // PushSubscription is one phone (a Firebase token) or browser (a web push endpoint) that receives notifications.
@@ -83,7 +87,8 @@ type Campaign struct {
 	Creator *User `json:"creator,omitzero" model:"belongs_to,foreign_key=created_by"`
 }
 
-// InboxMessage is one message in a student's inbox, also sent as a push or email when it is due.
+// InboxMessage is one notification for a student, parent, teacher or other staff member, also sent as a push or email
+// when it is due.
 type InboxMessage struct {
 	ID          int64      `json:"id"`
 	UserID      int64      `json:"-"`

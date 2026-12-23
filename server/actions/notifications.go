@@ -75,7 +75,7 @@ func QuietUntil(t time.Time, cfg settings.Notifications) time.Time {
 	return until.UTC()
 }
 
-// Note is a message for students' inboxes, also sent as a push and, for some kinds, an email.
+// Note is a notification for anyone's inbox and bell, also sent as a push and, for some kinds, an email.
 type Note struct {
 	Kind    string
 	TitleEn string
@@ -146,7 +146,8 @@ func short(s string, n int) string {
 	return s
 }
 
-// Notify sends a note to some students.
+// Notify sends a note to some users, whatever their role: students, parents, teachers and other staff all have the same
+// inbox behind their bell.
 func Notify(ctx context.Context, userIDs []int64, n Note) error {
 	if len(userIDs) == 0 {
 		return nil
@@ -244,7 +245,7 @@ func SendReminders(ctx context.Context) error {
 }
 
 // emailKinds are the messages also worth an email; reminders and friends' news stay on the phone.
-var emailKinds = map[string]bool{models.NoteNews: true, models.NoteClasses: true, models.NoteAccount: true}
+var emailKinds = map[string]bool{models.NoteNews: true, models.NoteClasses: true, models.NoteAccount: true, models.NoteSupport: true}
 
 // InboxEmail is an inbox message sent by email, with a one-click way to stop such emails.
 type InboxEmail struct {
@@ -309,7 +310,7 @@ func deliver(ctx context.Context, cfg settings.Settings, account *push.Account, 
 			return err
 		}
 		for _, sub := range subs {
-			err := sendPush(ctx, cfg, account, sub, msg)
+			err := sendPush(ctx, cfg, account, sub, pushFor(sub, m.ID, msg))
 			if errors.Is(err, push.ErrGone) {
 				err = model.Delete(ctx, &sub)
 			}
@@ -333,6 +334,16 @@ func deliver(ctx context.Context, cfg settings.Settings, account *push.Account, 
 	}
 
 	return errors.Join(errs...)
+}
+
+// pushFor opens a browser's message through the inbox, which marks it read. The app opens known pages itself, so it gets
+// the page's own address.
+func pushFor(sub models.PushSubscription, id int64, msg push.Message) push.Message {
+	if sub.Platform == "web" {
+		msg.URL = fmt.Sprintf("/inbox/%d", id)
+	}
+
+	return msg
 }
 
 // absolute turns a site path into a full link for an email.
@@ -405,7 +416,7 @@ func NotificationsTick(ctx context.Context) error {
 	return errors.Join(SendDueCampaigns(ctx), SendReminders(ctx), SendCircularReminders(ctx), SendExamReminders(ctx), DeliverNotifications(ctx))
 }
 
-// Inbox is a student's latest messages, newest first, with how many are unread.
+// Inbox is a user's latest messages, newest first, with how many are unread.
 func Inbox(ctx context.Context, userID int64) ([]models.InboxMessage, int, error) {
 	list, err := model.Query[models.InboxMessage]().WhereEq("user_id", userID).OrderByDesc("id").Limit(50).Get(ctx)
 	if err != nil {
@@ -416,11 +427,33 @@ func Inbox(ctx context.Context, userID int64) ([]models.InboxMessage, int, error
 	return list, unread, err
 }
 
-// UnreadInbox counts a student's unread messages.
+// UnreadInbox counts a user's unread messages.
 func UnreadInbox(ctx context.Context, userID int64) (int, error) {
 	n, err := model.Query[models.InboxMessage]().WhereEq("user_id", userID).WhereNull("read_at").Count(ctx)
 
 	return int(n), err
+}
+
+// MarkMessage marks one of the user's messages read or unread. It reports whether the message is theirs.
+func MarkMessage(ctx context.Context, userID, id int64, read bool) (bool, error) {
+	var at *time.Time
+	if read {
+		at = new(date.Now(ctx))
+	}
+	n, err := db.Table("inbox_messages").WhereEq("user_id", userID).WhereEq("id", id).Update(ctx, db.Values{"read_at": at})
+
+	return n > 0, err
+}
+
+// ReadMessagesFor marks read the user's messages that lead to a page, once they open that page another way.
+func ReadMessagesFor(ctx context.Context, userID int64, urls ...string) error {
+	if len(urls) == 0 {
+		return nil
+	}
+	_, err := db.Table("inbox_messages").WhereEq("user_id", userID).WhereIn("url", urls).WhereNull("read_at").
+		Update(ctx, db.Values{"read_at": date.Now(ctx)})
+
+	return err
 }
 
 // ReadInbox marks every message read.
