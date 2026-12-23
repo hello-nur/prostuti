@@ -130,7 +130,7 @@ export default function QuestionPools({
             )}
 
             <form
-                className="mt-6 grid gap-4 text-sm"
+                className="mt-6 grid grid-cols-1 gap-4 text-sm"
                 onSubmit={(e) => {
                     e.preventDefault();
                     form.put('/admin/question-pools', { preserveScroll: true });
