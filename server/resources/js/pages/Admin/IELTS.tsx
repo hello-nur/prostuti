@@ -139,7 +139,7 @@ export default function AdminIELTS({ parts, limits, uses, group, ai, can }: Prop
                             ? `${group.name_en} is open: students can pick it as their class.`
                             : `${group.name_en} is hidden from the class list: ${group.gaps} chapters, mostly Reading and Listening, are below the question target. Writing and Speaking practice works without it.`}{' '}
                         <Link href="/admin/coverage" className="text-pri hover:underline">
-                            Open or hide it in Coverage
+                            Open or hide it in Questions per chapter
                         </Link>
                     </p>
                 </section>

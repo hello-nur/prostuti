@@ -1,5 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
+import Icon from '@/components/Icon';
 import AdminLayout from '@/layouts/AdminLayout';
 
 interface Counts {
@@ -54,6 +55,17 @@ function tone(published: number, target: number) {
     return 'bg-bad/15 text-bad';
 }
 
+/** How many of a level's chapters have enough questions; a chapter shared by groups counts once. */
+function LevelCount({ level, target }: { level: LevelRow; target: number }) {
+    const chapters = new Map(level.tracks.flatMap((t) => t.subjects.flatMap((s) => s.chapters)).map((c) => [c.id, c]));
+    const full = [...chapters.values()].filter((c) => c.published >= target).length;
+    return (
+        <span className="text-right text-sm text-mute">
+            {full} of {chapters.size} chapters full
+        </span>
+    );
+}
+
 export default function Coverage({ levels, target, curricula, filters, canSwitch = false }: Props) {
     const [open, setOpen] = useState<string | null>(null);
     const chapters = levels.flatMap((l) => l.tracks.flatMap((t) => t.subjects.flatMap((s) => s.chapters)));
@@ -61,10 +73,10 @@ export default function Coverage({ levels, target, curricula, filters, canSwitch
     const short = [...unique.values()].filter((c) => c.published < target).length;
 
     return (
-        <AdminLayout title="Coverage">
+        <AdminLayout title="Questions per chapter">
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold">Content coverage · প্রশ্নের ঘাটতি</h1>
+                    <h1 className="text-2xl font-bold">Questions per chapter · কোন অধ্যায়ে কত প্রশ্ন</h1>
                     <p className="mt-1 text-sm text-mute">
                         Published and in-review questions in each chapter. A chapter is green at {target} published
                         questions (set in Settings). {short} of {unique.size} chapters are short.
@@ -92,13 +104,21 @@ export default function Coverage({ levels, target, curricula, filters, canSwitch
 
             {levels.length === 0 && <p className="card mt-6 p-6 text-mute">No chapters to show.</p>}
 
-            <div className="mt-6 space-y-6">
+            <div className="mt-6 space-y-3">
                 {levels.map((level) => (
-                    <section key={level.id}>
-                        <h2 className="text-lg font-semibold">
-                            {level.name_en} <span className="text-mute">· {level.name_bn}</span>
-                        </h2>
-                        <div className="mt-2 space-y-3">
+                    <details key={level.id} className="group" open={levels.length === 1}>
+                        <summary className="card flex min-h-14 list-none items-center gap-3 px-4 py-3 hover:border-pri">
+                            <h2 className="flex-1 text-lg font-semibold">
+                                {level.name_en}{' '}
+                                <span className="block text-base font-normal text-mute sm:inline">{level.name_bn}</span>
+                            </h2>
+                            <LevelCount level={level} target={target} />
+                            <Icon
+                                name="chevron"
+                                className="size-5 text-mute transition-transform group-open:rotate-180"
+                            />
+                        </summary>
+                        <div className="mt-3 space-y-3">
                             {level.tracks.map((track) => (
                                 <div key={track.id} className="card p-4">
                                     <div className="flex flex-wrap items-center gap-2">
@@ -206,7 +226,7 @@ export default function Coverage({ levels, target, curricula, filters, canSwitch
                                 </div>
                             ))}
                         </div>
-                    </section>
+                    </details>
                 ))}
             </div>
         </AdminLayout>

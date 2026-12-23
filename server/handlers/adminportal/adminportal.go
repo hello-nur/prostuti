@@ -110,7 +110,7 @@ func Update(r *web.Request) *web.Response {
 	if err := actions.Audit(r, "settings.portal_updated", "settings", 0, map[string]any{"from": old, "to": cfg.Portal}); err != nil {
 		return web.Fail(err)
 	}
-	inertia.Flash(r, "toast", "Student portal settings saved.")
+	inertia.Flash(r, "toast", "Student menu saved.")
 
 	return web.Back()
 }

@@ -77,7 +77,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Study settings saved.")
+	inertia.Flash(r, "toast", "Points and streaks saved.")
 
 	return web.Back()
 }

@@ -66,7 +66,7 @@ export default function StudentPortal({
     const errors = form.errors as Record<string, string>;
 
     return (
-        <AdminLayout title="Student portal">
+        <AdminLayout title="Student menu">
             <form
                 className="max-w-4xl space-y-6"
                 onSubmit={(e) => {
@@ -76,7 +76,7 @@ export default function StudentPortal({
             >
                 <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <h1 className="text-2xl font-bold">Student portal · শিক্ষার্থীর পাতা</h1>
+                        <h1 className="text-2xl font-bold">Student menu · শিক্ষার্থীর মেনু</h1>
                         <p className="mt-1 text-sm text-mute">
                             Choose what students see in their menu and on Home. Changes show within a minute.
                         </p>

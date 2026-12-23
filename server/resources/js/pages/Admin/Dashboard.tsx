@@ -1,7 +1,12 @@
 import { Link, usePage } from '@inertiajs/react';
+import type { ReactNode } from 'react';
+import AdminArt from '@/components/AdminArt';
+import { useAdminMenu } from '@/components/AdminNav';
+import Icon from '@/components/Icon';
+import { focus } from '@/components/SiteNav';
 import { type MetricWeek, measures, weekLabel } from '@/components/SuccessMeasures';
 import AdminLayout from '@/layouts/AdminLayout';
-import { can, type SharedProps } from '@/types';
+import { can, type SharedProps, type StaffAlert } from '@/types';
 
 interface Setup {
     ai: boolean;
@@ -26,160 +31,362 @@ interface Props {
     success?: MetricWeek | null;
 }
 
-const statusLabel: Record<string, string> = {
-    published: 'Published',
-    review: 'Waiting for review',
-    draft: 'Drafts',
-    hidden: 'Hidden (reported)',
-    rejected: 'Rejected',
-};
+// Each status in plain words, in the order a question passes through them.
+const statuses = [
+    { key: 'published', label: 'Students can see', hint: 'Published', tone: 'text-ok' },
+    { key: 'review', label: 'Waiting for a check', hint: 'In the review queue', tone: 'text-warn' },
+    { key: 'draft', label: 'Not finished', hint: 'Drafts', tone: '' },
+    { key: 'hidden', label: 'Hidden', hint: 'Students reported them', tone: 'text-bad' },
+    { key: 'rejected', label: 'Sent back', hint: 'Rejected, to correct', tone: '' },
+];
+
+// The pages staff open most, best first. Home offers the first six that this person may open.
+const quickPages = [
+    '/admin/questions',
+    '/admin/review',
+    '/admin/ai',
+    '/admin/exams',
+    '/admin/users',
+    '/admin/notices',
+    '/admin/board',
+    '/admin/tickets',
+    '/admin/classes',
+    '/admin/cq-answers',
+    '/admin/success',
+];
+
+interface Problem {
+    title: string;
+    hint: string;
+    href?: string;
+}
+
+/** What is wrong with the site itself, in words an admin can act on. */
+function siteProblems({ setup, backup, health }: Pick<Props, 'setup' | 'backup' | 'health'>): Problem[] {
+    const hoursOld = backup ? (Date.now() - Date.parse(backup.at)) / 3_600_000 : null;
+    const { server_errors, failed_jobs } = health.errors_24h;
+    const settings = (section: string) => `/admin/settings?section=${section}`;
+
+    return [
+        !setup.ai && {
+            title: 'AI is off',
+            hint: 'Add a Groq or Gemini key so AI can write questions and teach.',
+            href: settings('ai'),
+        },
+        setup.phone &&
+            setup.sms_gateway === 'log' && {
+                title: 'SMS codes are not sent',
+                hint: 'Phone sign-in is on, but no SMS company is set.',
+                href: settings('sms'),
+            },
+        !setup.two_factor && {
+            title: 'Staff accounts need more safety',
+            hint: 'Ask all staff for a second code when they sign in.',
+            href: settings('security'),
+        },
+        server_errors + failed_jobs > 0 && {
+            title: `${server_errors + failed_jobs} errors in the last 24 hours`,
+            hint: `${server_errors} on pages, ${failed_jobs} in background work. The server log has the details.`,
+        },
+        health.last_deploy?.kind === 'rollback' && {
+            title: 'The last update was undone',
+            hint: `The site went back to the version before it on ${when(health.last_deploy.at)}.`,
+        },
+        hoursOld === null
+            ? {
+                  title: 'No backup found',
+                  hint: setup.backups_known
+                      ? 'Check that the nightly backup runs on the server.'
+                      : 'Set BACKUP_DIR on the server so this page can see the backups.',
+              }
+            : hoursOld >= 36 && { title: 'The last backup is old', hint: `It was made on ${when(backup!.at)}.` },
+    ].filter((x) => x !== false);
+}
 
 export default function Dashboard({ byStatus, stats, setup, backup, health, success }: Props) {
-    const user = usePage<SharedProps>().props.auth.user!;
+    const { auth, alerts = [] } = usePage<SharedProps & { alerts?: StaffAlert[] }>().props;
+    const user = auth.user!;
+    const { menu } = useAdminMenu();
+    const mine = menu.flatMap((p) => p.items);
+    const quick = quickPages
+        .map((href) => mine.find((i) => i.href === href))
+        .filter((i) => i !== undefined)
+        .slice(0, 6);
+    const problems = user.is_admin ? siteProblems({ setup, backup, health }) : [];
     const count = (s: string) => byStatus.find((b) => b.status === s)?.total ?? 0;
-    const backupAge = backup ? (Date.now() - Date.parse(backup.at)) / 3_600_000 : null;
-    const checks = [
-        { ok: setup.ai, text: setup.ai ? 'AI key is set' : 'No AI key: AI questions and the tutor are off' },
-        { ok: setup.google || setup.phone, text: signInText(setup) },
-        {
-            ok: !setup.phone || setup.sms_gateway !== 'log',
-            text:
-                setup.phone && setup.sms_gateway === 'log'
-                    ? 'Phone sign-in is on, but codes are only written to the log. Set an SMS gateway.'
-                    : 'SMS gateway is ready',
-        },
-        {
-            ok: setup.two_factor,
-            text: setup.two_factor ? 'Two-factor is required for staff' : 'Two-factor is optional for staff',
-        },
-    ];
+    const canList = can(user, 'questions.view') || can(user, 'questions.edit');
 
     return (
-        <AdminLayout title="Overview">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="text-2xl font-bold">Overview</h1>
-                <Link href="/admin/menu" className="btn-soft py-1.5 text-sm">
-                    See all admin pages · সব পাতা
-                </Link>
-            </div>
+        <AdminLayout title="Home">
+            <Today
+                name={user.name}
+                alerts={alerts}
+                stats={stats}
+                write={can(user, 'questions.edit')}
+                problems={problems.length}
+            />
 
-            <h2 className="mt-6 mb-3 font-semibold">Question bank</h2>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-                {Object.keys(statusLabel).map((s) => (
-                    <Link key={s} href={`/admin/questions?status=${s}`} className="card p-4 hover:border-pri">
-                        <p className="text-2xl font-bold">{count(s)}</p>
-                        <p className="text-xs text-mute">{statusLabel[s]}</p>
-                    </Link>
-                ))}
-            </div>
-
-            <h2 className="mt-8 mb-3 font-semibold">Today</h2>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                <Card
-                    label="Open reports"
-                    value={stats.open_reports}
-                    href={user.can_review ? '/admin/reports' : undefined}
-                />
-                <Card
-                    label="Published but too easy or hard"
-                    value={stats.flagged}
-                    href={user.can_review ? '/admin/questions?status=published&flag=too_hard' : undefined}
-                />
-                <Card
-                    label="New problem reports"
-                    value={stats.new_tickets}
-                    href={can(user, 'support.handle') ? '/admin/tickets?status=open' : undefined}
-                />
-                <Card label="Students" value={stats.students} />
-                <Card label="New sign-ups today" value={stats.new_students} />
-                <Card label="Students active today" value={stats.active_today} />
-                <Card label="Tests started today" value={stats.tests_today} />
-                <Card label="AI calls today" value={stats.ai_ok_today} sub={`${stats.ai_failed_today} failed`} />
-                <Card
-                    label="AI tokens this month"
-                    value={stats.ai_tokens_month}
-                    sub={
-                        setup.ai_budget
-                            ? `of ${setup.ai_budget.toLocaleString()} budget`
-                            : `${stats.ai_tokens_today.toLocaleString()} today`
-                    }
-                />
-            </div>
-
-            {success !== undefined && (
-                <>
-                    <h2 className="mt-8 mb-3 font-semibold">
-                        Last week{success ? ` · ${weekLabel(success)}` : ''}{' '}
-                        <Link href="/admin/success" className="text-sm font-normal text-pri">
-                            All weeks
+            {quick.length > 0 && (
+                <nav
+                    aria-label="Quick start"
+                    className="card mt-4 grid grid-cols-3 gap-y-3 rounded-3xl px-2 py-4 sm:mt-5 sm:grid-cols-6"
+                >
+                    {quick.map((i) => (
+                        <Link
+                            key={i.href}
+                            href={i.href}
+                            title={i.hint}
+                            className={`group flex flex-col items-center gap-1 rounded-xl py-1 text-center text-sm font-semibold leading-tight ${focus}`}
+                        >
+                            <span className="transition-transform duration-200 group-hover:-translate-y-0.5">
+                                <AdminArt page={i} />
+                            </span>
+                            {i.label}
+                            <span lang="bn" className="font-normal text-mute">
+                                {i.labelBn}
+                            </span>
                         </Link>
+                    ))}
+                </nav>
+            )}
+
+            <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+                <aside className="space-y-3 lg:order-2" aria-labelledby="waiting">
+                    <h2 id="waiting" className="text-xl font-bold">
+                        To do <Bn>করার আছে</Bn>
                     </h2>
-                    {success ? (
-                        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                            {measures.map((m) => (
-                                <div key={m.key} className="card p-4">
-                                    <p className="text-2xl font-bold">{m.show(success)}</p>
-                                    <p className="text-xs text-mute">{m.en}</p>
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <p className="card p-4 text-sm text-mute">Success measures appear after the first night.</p>
+                    {alerts.length + problems.length === 0 && (
+                        <p className="card flex items-center gap-3 p-4 text-sm">
+                            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ok-soft text-ok">
+                                <Icon name="check" />
+                            </span>
+                            All done. New work will show up here.
+                        </p>
                     )}
-                </>
-            )}
+                    {alerts.map((a) => (
+                        <Link
+                            key={a.href}
+                            href={a.href}
+                            className={`card flex items-center gap-3 p-4 hover:border-pri ${focus}`}
+                        >
+                            <span className="grid h-11 min-w-11 shrink-0 place-items-center rounded-2xl bg-bad-soft px-2 text-lg font-bold text-bad tabular-nums">
+                                {a.count.toLocaleString()}
+                            </span>
+                            <span className="min-w-0 flex-1 font-semibold leading-snug">{a.label}</span>
+                            <Icon name="arrow" className="size-5 shrink-0 text-pri" />
+                        </Link>
+                    ))}
+                    {problems.map((p) => (
+                        <ProblemCard key={p.title} problem={p} />
+                    ))}
+                </aside>
 
-            {user.is_admin && (
-                <>
-                    <h2 className="mt-8 mb-3 font-semibold">Site health</h2>
-                    <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                        <HealthCard
-                            label="Last deploy"
-                            ok={health.last_deploy !== null && health.last_deploy.kind === 'deploy'}
-                            value={health.last_deploy ? when(health.last_deploy.at) : 'Not recorded yet'}
-                            sub={
-                                health.last_deploy
-                                    ? `${health.last_deploy.kind === 'rollback' ? 'Rolled back' : 'Deployed'}${health.last_deploy.commit ? ` · ${health.last_deploy.commit}` : ''}`
-                                    : 'Run deploy/deploy.sh on the server'
-                            }
-                        />
-                        <HealthCard
-                            label="Last backup"
-                            ok={backupAge !== null && backupAge < 36}
-                            value={backup ? when(backup.at) : 'None found'}
-                            sub={
-                                backup
-                                    ? `${backup.name} · ${(backup.bytes / 1_048_576).toFixed(1)} MB`
-                                    : setup.backups_known
-                                      ? 'Check the backup timer'
-                                      : 'Set BACKUP_DIR so the app can see backups'
-                            }
-                        />
-                        <HealthCard
-                            label="Errors in the last 24 hours"
-                            ok={health.errors_24h.server_errors + health.errors_24h.failed_jobs === 0}
-                            value={(health.errors_24h.server_errors + health.errors_24h.failed_jobs).toLocaleString()}
-                            sub={`${health.errors_24h.server_errors} server errors · ${health.errors_24h.failed_jobs} failed jobs`}
-                        />
-                    </div>
+                <div className="space-y-8">
+                    <section aria-labelledby="bank">
+                        <h2 id="bank" className="mb-3 text-xl font-bold">
+                            Questions <Bn>প্রশ্ন</Bn>
+                        </h2>
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                            {statuses.map((s) => (
+                                <Figure
+                                    key={s.key}
+                                    value={count(s.key).toLocaleString()}
+                                    label={s.label}
+                                    hint={s.hint}
+                                    tone={count(s.key) > 0 ? s.tone : ''}
+                                    href={canList ? `/admin/questions?status=${s.key}` : undefined}
+                                />
+                            ))}
+                            <Figure
+                                value={stats.flagged.toLocaleString()}
+                                label="Too easy or too hard"
+                                hint="From students’ answers"
+                                href={can(user, 'questions.publish') ? '/admin/adaptive' : undefined}
+                            />
+                        </div>
+                    </section>
 
-                    <h2 className="mt-8 mb-3 font-semibold">Setup</h2>
-                    <ul className="card divide-y divide-line">
-                        {checks.map((c) => (
-                            <li key={c.text} className="flex items-center gap-3 p-3 text-sm">
-                                <span className={c.ok ? 'text-ok' : 'text-warn'} aria-hidden="true">
-                                    {c.ok ? '✓' : '!'}
-                                </span>
-                                <span>{c.text}</span>
-                            </li>
-                        ))}
-                    </ul>
-                    <Link href="/admin/settings" className="mt-3 inline-block text-sm text-pri hover:underline">
-                        Open settings →
-                    </Link>
-                </>
-            )}
+                    {success !== undefined && (
+                        <section aria-labelledby="week">
+                            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                                <h2 id="week" className="text-xl font-bold">
+                                    Last week <Bn>গত সপ্তাহ</Bn>
+                                </h2>
+                                <Link href="/admin/success" className="text-sm font-semibold text-pri hover:underline">
+                                    See all weeks
+                                </Link>
+                            </div>
+                            {success ? (
+                                <>
+                                    <p className="-mt-2 mb-3 text-sm text-mute">{weekLabel(success)}</p>
+                                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                        {measures.map((m) => (
+                                            <Figure key={m.key} value={m.show(success)} label={m.en} hint={m.bn} />
+                                        ))}
+                                    </div>
+                                </>
+                            ) : (
+                                <p className="card p-4 text-sm text-mute">
+                                    These numbers appear after the first night.
+                                </p>
+                            )}
+                        </section>
+                    )}
+
+                    {user.is_admin && (
+                        <details className="card group p-4">
+                            <summary
+                                className={`flex list-none items-center justify-between gap-3 font-semibold ${focus}`}
+                            >
+                                Server details, for the person who runs the server
+                                <Icon
+                                    name="chevron"
+                                    className="size-5 shrink-0 text-mute transition-transform group-open:rotate-180"
+                                />
+                            </summary>
+                            <dl className="mt-3 divide-y divide-line text-sm">
+                                <Row label="Last update">
+                                    {health.last_deploy
+                                        ? `${when(health.last_deploy.at)}, ${health.last_deploy.kind === 'rollback' ? 'rolled back' : 'deployed'}${health.last_deploy.commit ? ` · ${health.last_deploy.commit}` : ''}`
+                                        : 'Not recorded yet. Run deploy/deploy.sh on the server.'}
+                                </Row>
+                                <Row label="Last backup">
+                                    {backup
+                                        ? `${when(backup.at)} · ${backup.name} · ${(backup.bytes / 1_048_576).toFixed(1)} MB`
+                                        : 'None found'}
+                                </Row>
+                                <Row label="Errors in the last 24 hours">
+                                    {health.errors_24h.server_errors} server errors, {health.errors_24h.failed_jobs}{' '}
+                                    failed jobs
+                                </Row>
+                                <Row label="Sign-in">{signInText(setup)}</Row>
+                                <Row label="AI today">
+                                    {stats.ai_ok_today.toLocaleString()} answers, {stats.ai_failed_today} failed,{' '}
+                                    {stats.ai_tokens_today.toLocaleString()} tokens
+                                </Row>
+                                <Row label="AI this month">
+                                    {stats.ai_tokens_month.toLocaleString()} tokens
+                                    {setup.ai_budget > 0 && ` of ${setup.ai_budget.toLocaleString()}`}
+                                </Row>
+                            </dl>
+                        </details>
+                    )}
+                </div>
+            </div>
         </AdminLayout>
+    );
+}
+
+/** The first thing staff see: how much is waiting, one button to start on it, and how the site does today. */
+function Today({
+    name,
+    alerts,
+    stats,
+    write,
+    problems,
+}: {
+    name: string;
+    alerts: StaffAlert[];
+    stats: Record<string, number>;
+    write: boolean;
+    problems: number;
+}) {
+    const waiting = alerts.reduce((n, a) => n + a.count, 0);
+    const button =
+        'inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-sun px-6 text-lg font-bold text-sun-ink outline-none transition hover:brightness-105 focus-visible:ring-4 focus-visible:ring-white/50 sm:w-auto';
+    const today = [
+        ['Students studying', stats.active_today],
+        ['New students', stats.new_students],
+        ['Tests started', stats.tests_today],
+        ['All students', stats.students],
+    ] as const;
+
+    return (
+        <section className="rounded-3xl bg-board p-5 text-white sm:p-7">
+            <div className="flex flex-wrap items-center gap-6 md:flex-nowrap lg:gap-10">
+                <div className="min-w-0 flex-1 basis-full md:basis-0">
+                    <h1 className="text-3xl leading-tight font-bold text-balance lg:text-4xl lg:leading-tight">
+                        Hello, {name.split(' ')[0]}!
+                    </h1>
+                    <p className="mt-1 text-xl font-semibold text-balance">
+                        {waiting > 0
+                            ? `${waiting.toLocaleString()} ${waiting === 1 ? 'thing is' : 'things are'} waiting for you`
+                            : problems > 0
+                              ? 'No work from students is waiting'
+                              : 'Nothing is waiting for you'}
+                    </p>
+                    <p className="mt-0.5 text-board-mute">
+                        {waiting > 0
+                            ? `Start with: ${alerts[0].label}`
+                            : problems > 0
+                              ? 'The site itself needs a look. See To do below.'
+                              : 'A good time to add a few new questions.'}
+                    </p>
+                    {(waiting > 0 || write) && (
+                        <div className="mt-4">
+                            <Link href={waiting > 0 ? alerts[0].href : '/admin/questions/create'} className={button}>
+                                {waiting > 0 ? 'Start' : 'Write a question'}
+                                <Icon name="arrow" />
+                            </Link>
+                        </div>
+                    )}
+                </div>
+                <div className="w-full min-w-0 rounded-2xl bg-black/20 p-4 md:w-88 md:shrink-0">
+                    <p className="font-semibold">
+                        Today <span lang="bn">আজ</span>
+                    </p>
+                    <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
+                        {today.map(([label, value]) => (
+                            <div key={label} className="flex flex-col-reverse">
+                                <dt className="text-sm text-board-mute">{label}</dt>
+                                <dd className="font-display text-3xl leading-tight font-bold text-sun tabular-nums">
+                                    {value.toLocaleString()}
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+function Bn({ children }: { children: string }) {
+    return (
+        <span lang="bn" className="text-base font-normal text-mute">
+            {children}
+        </span>
+    );
+}
+
+function ProblemCard({ problem }: { problem: Problem }) {
+    const body = (
+        <>
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-warn-soft text-xl font-bold text-warn">
+                <span aria-hidden="true">!</span>
+            </span>
+            <span className="min-w-0 flex-1">
+                <span className="block font-semibold leading-snug">{problem.title}</span>
+                <span className="block text-sm break-words text-mute">{problem.hint}</span>
+            </span>
+        </>
+    );
+    return problem.href ? (
+        <Link href={problem.href} className={`card flex items-center gap-3 p-4 hover:border-pri ${focus}`}>
+            {body}
+            <Icon name="arrow" className="size-5 shrink-0 text-pri" />
+        </Link>
+    ) : (
+        <div className="card flex items-center gap-3 p-4">{body}</div>
+    );
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+    return (
+        <div className="grid gap-x-4 py-2.5 sm:grid-cols-[12rem_1fr]">
+            <dt className="text-mute">{label}</dt>
+            <dd className="min-w-0 break-words">{children}</dd>
+        </div>
     );
 }
 
@@ -190,31 +397,28 @@ function signInText(s: Setup): string {
 
 const when = (at: string) => new Date(at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 
-function HealthCard({ label, value, sub, ok }: { label: string; value: string; sub: string; ok: boolean }) {
-    return (
-        <div className="card p-4">
-            <p className="flex items-center gap-2 text-xs text-mute">
-                <span className={ok ? 'text-ok' : 'text-warn'} aria-hidden="true">
-                    {ok ? '✓' : '!'}
-                </span>
-                {label}
-            </p>
-            <p className="mt-1 text-lg font-bold">{value}</p>
-            <p className="mt-1 text-xs break-all text-mute">{sub}</p>
-        </div>
-    );
-}
-
-function Card({ label, value, href, sub }: { label: string; value: number; href?: string; sub?: string }) {
+function Figure({
+    value,
+    label,
+    hint,
+    tone = '',
+    href,
+}: {
+    value: string;
+    label: string;
+    hint: string;
+    tone?: string;
+    href?: string;
+}) {
     const body = (
         <>
-            <p className="text-2xl font-bold">{(value ?? 0).toLocaleString()}</p>
-            <p className="text-xs text-mute">{label}</p>
-            {sub && <p className="mt-1 text-xs text-mute">{sub}</p>}
+            <span className={`block font-display text-3xl leading-tight font-bold ${tone}`}>{value}</span>
+            <span className="block text-sm font-semibold">{label}</span>
+            <span className="block text-xs text-mute">{hint}</span>
         </>
     );
     return href ? (
-        <Link href={href} className="card p-4 hover:border-pri">
+        <Link href={href} className={`card p-4 hover:border-pri ${focus}`}>
             {body}
         </Link>
     ) : (

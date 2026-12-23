@@ -32,6 +32,14 @@ interface Props {
     curricula: string[] | null;
 }
 
+const statusName: Record<string, string> = {
+    published: 'Students can see (published)',
+    review: 'Waiting for a check (review)',
+    draft: 'Not finished (draft)',
+    hidden: 'Hidden after reports',
+    rejected: 'Sent back (rejected)',
+};
+
 export default function Index({ questions, filters, subjects, chapters, statuses, sources, curricula }: Props) {
     const user = usePage<SharedProps>().props.auth.user!;
     const [selected, setSelected] = useState<number[]>([]);
@@ -50,12 +58,25 @@ export default function Index({ questions, filters, subjects, chapters, statuses
             { preserveScroll: true, onSuccess: () => setSelected([]) },
         );
     const subjectChapters = chapters.filter((c) => c.subject_id === Number(filters.subject_id));
+    const moreUsed = [
+        filters.type,
+        filters.flag,
+        filters.origin,
+        filters.difficulty,
+        filters.curriculum,
+        filters.missing,
+        filters.exam,
+        filters.board,
+        filters.year,
+    ].filter(Boolean).length;
     const reviewQueue = filters.status === 'review';
 
     return (
-        <AdminLayout title={reviewQueue ? 'Review queue' : 'Questions'}>
+        <AdminLayout title={reviewQueue ? 'Review queue' : 'All questions'}>
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="text-2xl font-bold">{reviewQueue ? 'Review queue' : 'Questions'}</h1>
+                <h1 className="text-2xl font-bold">
+                    {reviewQueue ? 'Review queue · যাচাইয়ের সারি' : 'All questions · সব প্রশ্ন'}
+                </h1>
                 <Link href="/admin/questions/create" className="btn-pri">
                     Add question
                 </Link>
@@ -67,162 +88,182 @@ export default function Index({ questions, filters, subjects, chapters, statuses
                 </p>
             )}
 
-            <div className="card mt-4 grid gap-3 p-4 md:grid-cols-4">
-                <select
-                    className="field"
-                    value={filters.type ?? ''}
-                    onChange={(e) => apply({ type: e.target.value })}
-                    aria-label="Type"
-                >
-                    <option value="">All types</option>
-                    <option value="mcq">MCQ only</option>
-                    <option value="cq">Creative (CQ) only</option>
-                    <option value="structured">Structured (O/A Level) only</option>
-                </select>
-                <select
-                    className="field"
-                    value={filters.flag ?? ''}
-                    onChange={(e) => apply({ flag: e.target.value })}
-                    aria-label="Answer statistics"
-                >
-                    <option value="">Any answer rate</option>
-                    <option value="too_easy">Almost everyone right</option>
-                    <option value="too_hard">Almost everyone wrong</option>
-                    <option value="strong_wrong">Strong students get it wrong</option>
-                </select>
-                <select
-                    className="field"
-                    value={filters.status ?? ''}
-                    onChange={(e) => apply({ status: e.target.value })}
-                    aria-label="Status"
-                >
-                    <option value="">All statuses</option>
-                    {statuses.map((s) => (
-                        <option key={s}>{s}</option>
-                    ))}
-                </select>
-                <select
-                    className="field"
-                    value={filters.subject_id || ''}
-                    onChange={(e) => apply({ subject_id: Number(e.target.value), chapter_id: 0 })}
-                    aria-label="Subject"
-                >
-                    <option value="">All subjects</option>
-                    {subjects.map((s) => (
-                        <option key={s.id} value={s.id}>
-                            {s.name_en} ({s.slug})
-                        </option>
-                    ))}
-                </select>
-                <select
-                    className="field"
-                    value={filters.chapter_id || ''}
-                    disabled={!filters.subject_id}
-                    onChange={(e) => apply({ chapter_id: Number(e.target.value) })}
-                    aria-label="Chapter"
-                >
-                    <option value="">All chapters</option>
-                    {subjectChapters.map((c) => (
-                        <option key={c.id} value={c.id}>
-                            {c.number}. {c.name}
-                        </option>
-                    ))}
-                </select>
-                <select
-                    className="field"
-                    value={filters.origin ?? ''}
-                    onChange={(e) => apply({ origin: e.target.value })}
-                    aria-label="Source"
-                >
-                    <option value="">All sources</option>
-                    {['manual', 'ai', 'import', 'bank', 'board'].map((o) => (
-                        <option key={o}>{o}</option>
-                    ))}
-                </select>
-                <select
-                    className="field"
-                    value={filters.difficulty || ''}
-                    onChange={(e) => apply({ difficulty: Number(e.target.value) })}
-                    aria-label="Difficulty"
-                >
-                    <option value="">Any difficulty</option>
-                    {[1, 2, 3, 4, 5].map((d) => (
-                        <option key={d} value={d}>
-                            Difficulty {d}
-                        </option>
-                    ))}
-                </select>
-                <select
-                    className="field"
-                    value={filters.curriculum ?? ''}
-                    onChange={(e) => apply({ curriculum: e.target.value })}
-                    aria-label="Curriculum"
-                >
-                    <option value="">Any curriculum</option>
-                    {(curricula ?? []).map((c) => (
-                        <option key={c} value={c}>
-                            Curriculum {c}
-                        </option>
-                    ))}
-                </select>
-                <select
-                    className="field"
-                    value={filters.missing ?? ''}
-                    onChange={(e) => apply({ missing: e.target.value })}
-                    aria-label="Version"
-                >
-                    <option value="">Any version</option>
-                    <option value="bn">No Bangla version yet</option>
-                    <option value="en">No English version yet</option>
-                </select>
-                <select
-                    className="field"
-                    value={filters.exam ?? ''}
-                    onChange={(e) => apply({ exam: e.target.value })}
-                    aria-label="Past exam"
-                >
-                    <option value="">Any past exam</option>
-                    {(sources.exams ?? []).map((x) => (
-                        <option key={x}>{x}</option>
-                    ))}
-                </select>
-                <select
-                    className="field"
-                    value={filters.board ?? ''}
-                    onChange={(e) => apply({ board: e.target.value })}
-                    aria-label="Board"
-                >
-                    <option value="">Any board</option>
-                    {(sources.boards ?? []).map((b) => (
-                        <option key={b}>{b}</option>
-                    ))}
-                </select>
-                <select
-                    className="field"
-                    value={filters.year || ''}
-                    onChange={(e) => apply({ year: Number(e.target.value) })}
-                    aria-label="Year"
-                >
-                    <option value="">Any year</option>
-                    {(sources.years ?? []).map((y) => (
-                        <option key={y} value={y}>
-                            {y}
-                        </option>
-                    ))}
-                </select>
-                <form
-                    onSubmit={(e) => {
-                        e.preventDefault();
-                        apply({ search });
-                    }}
-                >
-                    <input
+            <div className="card mt-4 p-4">
+                <div className="grid gap-3 md:grid-cols-3">
+                    <form
+                        role="search"
+                        className="md:col-span-3"
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            apply({ search });
+                        }}
+                    >
+                        <input
+                            type="search"
+                            className="field"
+                            aria-label="Search the words of a question"
+                            placeholder="Search the words of a question, then press Enter"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+                    </form>
+                    <select
                         className="field"
-                        placeholder="Search text…"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                    />
-                </form>
+                        value={filters.subject_id || ''}
+                        onChange={(e) => apply({ subject_id: Number(e.target.value), chapter_id: 0 })}
+                        aria-label="Subject"
+                    >
+                        <option value="">All subjects</option>
+                        {subjects.map((s) => (
+                            <option key={s.id} value={s.id}>
+                                {s.name_en} ({s.slug})
+                            </option>
+                        ))}
+                    </select>
+                    <select
+                        className="field"
+                        value={filters.chapter_id || ''}
+                        disabled={!filters.subject_id}
+                        onChange={(e) => apply({ chapter_id: Number(e.target.value) })}
+                        aria-label="Chapter"
+                    >
+                        <option value="">All chapters</option>
+                        {subjectChapters.map((c) => (
+                            <option key={c.id} value={c.id}>
+                                {c.number}. {c.name}
+                            </option>
+                        ))}
+                    </select>
+                    <select
+                        className="field"
+                        value={filters.status ?? ''}
+                        onChange={(e) => apply({ status: e.target.value })}
+                        aria-label="Status"
+                    >
+                        <option value="">Any status</option>
+                        {statuses.map((s) => (
+                            <option key={s} value={s}>
+                                {statusName[s] ?? s}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <details className="mt-3" open={moreUsed > 0}>
+                    <summary className="inline-flex min-h-9 items-center rounded-lg text-sm font-semibold text-pri">
+                        More filters{moreUsed > 0 && ` (${moreUsed} on)`}
+                    </summary>
+                    <div className="mt-2 grid gap-3 md:grid-cols-3">
+                        <select
+                            className="field"
+                            value={filters.type ?? ''}
+                            onChange={(e) => apply({ type: e.target.value })}
+                            aria-label="Type"
+                        >
+                            <option value="">All types</option>
+                            <option value="mcq">MCQ only</option>
+                            <option value="cq">Creative (CQ) only</option>
+                            <option value="structured">Structured (O/A Level) only</option>
+                        </select>
+                        <select
+                            className="field"
+                            value={filters.flag ?? ''}
+                            onChange={(e) => apply({ flag: e.target.value })}
+                            aria-label="Answer statistics"
+                        >
+                            <option value="">Any answer rate</option>
+                            <option value="too_easy">Almost everyone right</option>
+                            <option value="too_hard">Almost everyone wrong</option>
+                            <option value="strong_wrong">Strong students get it wrong</option>
+                        </select>
+                        <select
+                            className="field"
+                            value={filters.origin ?? ''}
+                            onChange={(e) => apply({ origin: e.target.value })}
+                            aria-label="Source"
+                        >
+                            <option value="">All sources</option>
+                            {['manual', 'ai', 'import', 'bank', 'board'].map((o) => (
+                                <option key={o}>{o}</option>
+                            ))}
+                        </select>
+                        <select
+                            className="field"
+                            value={filters.difficulty || ''}
+                            onChange={(e) => apply({ difficulty: Number(e.target.value) })}
+                            aria-label="Difficulty"
+                        >
+                            <option value="">Any difficulty</option>
+                            {[1, 2, 3, 4, 5].map((d) => (
+                                <option key={d} value={d}>
+                                    Difficulty {d}
+                                </option>
+                            ))}
+                        </select>
+                        <select
+                            className="field"
+                            value={filters.curriculum ?? ''}
+                            onChange={(e) => apply({ curriculum: e.target.value })}
+                            aria-label="Curriculum"
+                        >
+                            <option value="">Any curriculum</option>
+                            {(curricula ?? []).map((c) => (
+                                <option key={c} value={c}>
+                                    Curriculum {c}
+                                </option>
+                            ))}
+                        </select>
+                        <select
+                            className="field"
+                            value={filters.missing ?? ''}
+                            onChange={(e) => apply({ missing: e.target.value })}
+                            aria-label="Version"
+                        >
+                            <option value="">Any version</option>
+                            <option value="bn">No Bangla version yet</option>
+                            <option value="en">No English version yet</option>
+                        </select>
+                        <select
+                            className="field"
+                            value={filters.exam ?? ''}
+                            onChange={(e) => apply({ exam: e.target.value })}
+                            aria-label="Past exam"
+                        >
+                            <option value="">Any past exam</option>
+                            {(sources.exams ?? []).map((x) => (
+                                <option key={x}>{x}</option>
+                            ))}
+                        </select>
+                        <select
+                            className="field"
+                            value={filters.board ?? ''}
+                            onChange={(e) => apply({ board: e.target.value })}
+                            aria-label="Board"
+                        >
+                            <option value="">Any board</option>
+                            {(sources.boards ?? []).map((b) => (
+                                <option key={b}>{b}</option>
+                            ))}
+                        </select>
+                        <select
+                            className="field"
+                            value={filters.year || ''}
+                            onChange={(e) => apply({ year: Number(e.target.value) })}
+                            aria-label="Year"
+                        >
+                            <option value="">Any year</option>
+                            {(sources.years ?? []).map((y) => (
+                                <option key={y} value={y}>
+                                    {y}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                </details>
+                {Object.values(filters).some(Boolean) && (
+                    <Link href="/admin/questions" className="mt-2 inline-block text-sm font-semibold text-pri">
+                        Clear all filters
+                    </Link>
+                )}
             </div>
 
             {user.can_review && questions.data.length > 0 && (
@@ -308,7 +349,9 @@ export default function Index({ questions, filters, subjects, chapters, statuses
                     </li>
                 ))}
             </ul>
-            {questions.data.length === 0 && <p className="card mt-2 p-6 text-center text-mute">Nothing here.</p>}
+            {questions.data.length === 0 && (
+                <p className="card mt-2 p-6 text-center text-mute">No questions match. Try fewer filters.</p>
+            )}
 
             {questions.last_page > 1 && (
                 <div className="mt-4 flex items-center justify-between text-sm">

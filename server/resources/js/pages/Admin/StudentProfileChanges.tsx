@@ -206,11 +206,11 @@ export default function StudentProfileChanges({
     const menuRequest = menu ? requests.data.find((request) => request.id === menu.id) : undefined;
 
     return (
-        <AdminLayout title="Study change requests">
+        <AdminLayout title="Class change requests">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="max-w-3xl">
                     <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold">
-                        Study change requests
+                        Class change requests · ক্লাস বদলের অনুরোধ
                         {pending > 0 && <span className="chip bg-warn-soft text-warn">{pending} pending</span>}
                     </h1>
                     <p className="mt-1 text-sm text-mute">
