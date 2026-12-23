@@ -49,7 +49,7 @@ type Request struct {
 	System      string
 	Prompt      string
 	Temperature float64
-	Reasoning   string // low, medium or high, for models that think...
+	Reasoning   string // none (photo reading only), low, medium or high, for models that think...
 	// Prefer is the provider to ask first when both have a key, so one can check what the other wrote.
 	Prefer string
 	// Only keeps to the Prefer provider when it has a key, so big jobs never move to a dearer one by themselves.
@@ -246,22 +246,24 @@ func (e *RateLimited) Error() string {
 	return fmt.Sprintf("rate limited, retry in %s: %s", e.Wait.Round(time.Second), e.Message)
 }
 
-var retryIn = regexp.MustCompile(`try again in (?:([0-9]+)h)?(?:([0-9]+)m)?(?:([0-9.]+)(ms|s))?`)
+var retryIn = regexp.MustCompile(`try again in (?:([0-9.]+)ms|(?:([0-9]+)h)?(?:([0-9]+)m)?(?:([0-9.]+)s)?)`)
 
 func rateLimit(res *httpclient.Response) error {
+	// This request is over the limit by itself, so waiting would not help.
+	if strings.Contains(res.Text(), "Request too large") {
+		return failure(res)
+	}
 	wait := time.Duration(0)
 	if seconds, err := strconv.ParseFloat(res.Header.Get("Retry-After"), 64); err == nil {
 		wait = time.Duration(seconds * float64(time.Second))
 	}
 	if m := retryIn.FindStringSubmatch(res.Text()); m != nil {
-		hours, _ := strconv.Atoi(m[1])
-		minutes, _ := strconv.Atoi(m[2])
-		n, _ := strconv.ParseFloat(m[3], 64)
-		unit := time.Second
-		if m[4] == "ms" {
-			unit = time.Millisecond
-		}
-		wait = time.Duration(hours)*time.Hour + time.Duration(minutes)*time.Minute + time.Duration(n*float64(unit))
+		thousandths, _ := strconv.ParseFloat(m[1], 64)
+		hours, _ := strconv.Atoi(m[2])
+		minutes, _ := strconv.Atoi(m[3])
+		seconds, _ := strconv.ParseFloat(m[4], 64)
+		wait = time.Duration(hours)*time.Hour + time.Duration(minutes)*time.Minute +
+			time.Duration(seconds*float64(time.Second)) + time.Duration(thousandths*float64(time.Millisecond))
 	}
 	if wait == 0 {
 		wait = MaxWait + time.Second
@@ -368,6 +370,10 @@ func (c *Client) groq(ctx context.Context, model string, req Request) (string, i
 	}
 	if req.Reasoning != "" && capable {
 		body["reasoning_effort"] = req.Reasoning
+		// The small model often thinks until no room is left for its answer.
+		if model == "openai/gpt-oss-20b" {
+			body["reasoning_effort"] = "low"
+		}
 	}
 	if req.Text && strings.HasPrefix(model, "qwen/") {
 		// Without this, Qwen puts its thinking in the answer.
@@ -501,7 +507,7 @@ func (c *Client) gemini(ctx context.Context, model string, req Request) (string,
 	if !req.Text {
 		config["responseMimeType"] = "application/json"
 	}
-	if req.Reasoning == "low" && thinksByLevel.MatchString(model) {
+	if (req.Reasoning == "low" || req.Reasoning == "none") && thinksByLevel.MatchString(model) {
 		// Flash models think at length by default, which is slow.
 		config["thinkingConfig"] = map[string]string{"thinkingLevel": "low"}
 	}

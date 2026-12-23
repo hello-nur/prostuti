@@ -34,6 +34,11 @@ type SnapResult struct {
 // ExplainSnap reads a photographed question, explains it step by step in the student's language, names its chapter
 // from the list when it fits one, and writes three similar multiple-choice questions.
 func (c *Client) ExplainSnap(ctx context.Context, level, language string, chapters []SnapChapter, photo Image, userID *int64) (SnapResult, error) {
+	question, err := c.ReadPhoto(ctx, "snap-reading", "a question from a book or an exam paper", photo, userID)
+	if err != nil || question == "" {
+		return SnapResult{}, err
+	}
+
 	lang := "Bangla"
 	if language == "en" {
 		lang = "English"
@@ -42,28 +47,30 @@ func (c *Client) ExplainSnap(ctx context.Context, level, language string, chapte
 	for _, ch := range chapters {
 		fmt.Fprintf(&list, "%d: %s\n", ch.ID, ch.Name)
 	}
-	prompt := fmt.Sprintf(`The photo shows a question from a %s student's book or exam paper.
-1. Read the question exactly ("read").
+	prompt := fmt.Sprintf(`This was read from a photo of a %s student's book or exam paper:
+<<<
+%s
+>>>
+1. Write the question out cleanly, mending only obvious reading slips ("read").
 2. Explain how to solve it step by step, like a patient teacher, in %s ("steps", short numbered steps; math in Unicode like ×, ÷, √, ², not LaTeX).
 3. Give the final answer in a line ("answer").
 4. If the question belongs to one of these chapters, give its number as "chapter_id", else 0:
 %s
 5. Write 3 similar multiple-choice questions in %s on the same idea, each with 4 options, the index of the right one (0-3) and a one-line explanation.
 Return JSON {"read":"","steps":"","answer":"","chapter_id":0,"similar":[{"q":"","options":["","","",""],"answer":0,"explanation":""}]}.
-If the photo has no readable question, return {"read":"","steps":"","answer":"","chapter_id":0,"similar":[]}.`, level, lang, list.String(), lang)
+If it holds no study question, return {"read":"","steps":"","answer":"","chapter_id":0,"similar":[]}.`, level, question, lang, list.String(), lang)
 
 	var out SnapResult
-	_, err := c.JSON(ctx, Request{
+	_, err = c.JSON(ctx, Request{
 		Purpose: "snap",
 		UserID:  userID,
 		System: `You are Prostuti's tutor for Bangladeshi students, following the NCTB curriculum. Explain clearly and check your working.
-Only help with study questions; if the photo shows anything else, return the empty JSON.`,
+Only help with study questions; if the text is anything else, return the empty JSON.`,
 		Prompt:      prompt,
 		Temperature: 0.3,
 		Reasoning:   "medium",
 		Timeout:     90 * time.Second,
 		MaxTokens:   3000,
-		Images:      []Image{photo},
 	}, func(text string) error {
 		var got SnapResult
 		if err := decode(text, &got); err != nil {

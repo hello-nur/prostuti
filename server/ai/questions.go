@@ -160,9 +160,40 @@ func (b Brief) usable(drafts []Draft) []Draft {
 	return out
 }
 
+// Verdict is the examiner's own solution of one draft.
+type Verdict struct {
+	I         int  `json:"i"`
+	Correct   int  `json:"correct"`
+	SubjectOK bool `json:"subject_ok"`
+	// Level is how hard the examiner finds it, 1 to 5, or 0 when it did not say.
+	Level int `json:"level"`
+}
+
 // Examine has the AI solve each draft without seeing its key; only drafts whose key it confirms, and which are about as
 // hard as asked, are returned.
 func (c *Client) Examine(ctx context.Context, b Brief, drafts []Draft) ([]Draft, error) {
+	verdicts, err := c.Solve(ctx, b, drafts)
+	if err != nil {
+		return nil, err
+	}
+
+	byIndex := map[int]Verdict{}
+	for _, v := range verdicts {
+		byIndex[v.I] = v
+	}
+
+	var kept []Draft
+	for i, d := range drafts {
+		if v, ok := byIndex[i]; ok && v.SubjectOK && v.Correct == d.Answer && b.levelFits(v.Level) {
+			kept = append(kept, d)
+		}
+	}
+
+	return kept, nil
+}
+
+// Solve asks the AI for its own answer to each draft, and how hard it was.
+func (c *Client) Solve(ctx context.Context, b Brief, drafts []Draft) ([]Verdict, error) {
 	if len(drafts) == 0 {
 		return nil, nil
 	}
@@ -178,14 +209,7 @@ func (c *Client) Examine(ctx context.Context, b Brief, drafts []Draft) ([]Draft,
 	}
 	list, _ := json.Marshal(items)
 
-	type verdict struct {
-		I         int  `json:"i"`
-		Correct   int  `json:"correct"`
-		SubjectOK bool `json:"subject_ok"`
-		// Level is how hard the examiner finds it, 1 to 5, or 0 when it did not say.
-		Level int `json:"level"`
-	}
-	var verdicts []verdict
+	var verdicts []Verdict
 
 	_, err := c.JSON(ctx, Request{
 		Purpose: "examine",
@@ -202,7 +226,7 @@ Return JSON {"results": [{"i": same number, "correct": 0-based index of the ONE 
 		MaxTokens:   3000,
 	}, func(text string) error {
 		var out struct {
-			Results []verdict `json:"results"`
+			Results []Verdict `json:"results"`
 		}
 		if err := decode(text, &out); err != nil {
 			return err
@@ -213,23 +237,8 @@ Return JSON {"results": [{"i": same number, "correct": 0-based index of the ONE 
 		verdicts = out.Results
 		return nil
 	})
-	if err != nil {
-		return nil, err
-	}
 
-	byIndex := map[int]verdict{}
-	for _, v := range verdicts {
-		byIndex[v.I] = v
-	}
-
-	var kept []Draft
-	for i, d := range drafts {
-		if v, ok := byIndex[i]; ok && v.SubjectOK && v.Correct == d.Answer && b.levelFits(v.Level) {
-			kept = append(kept, d)
-		}
-	}
-
-	return kept, nil
+	return verdicts, err
 }
 
 // levelFits turns down only clear misses, because judging difficulty is never exact.

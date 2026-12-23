@@ -1,10 +1,12 @@
 package ai
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 )
@@ -18,7 +20,9 @@ type CQPart struct {
 	ModelAnswer string `json:"model_answer"`
 	Answer      string `json:"typed_answer,omitempty"`
 	// Photo is the 1-based number of the photo holding this part's handwritten answer, or 0.
-	Photo int `json:"photo,omitempty"`
+	Photo int `json:"-"`
+	// Handwritten is what that photo says.
+	Handwritten string `json:"handwritten_answer,omitempty"`
 }
 
 // CQMark is the AI's verdict on one part.
@@ -30,49 +34,21 @@ type CQMark struct {
 	Feedback string `json:"feedback"`
 }
 
-// photosPerCall is the most photos one call reads: Groq's photo model takes three, and two leave room for the rest of
-// the question under its free limit a minute.
-const photosPerCall = 2
-
 // MarkCQ marks a student's answers to a creative question against the model answers and the rubric. Marks are
-// returned as the AI gave them; the caller keeps each within its part's marks. Answers with many photos are marked in turns.
+// returned as the AI gave them; the caller keeps each within its part's marks. Handwritten answers are read first.
 func (c *Client) MarkCQ(ctx context.Context, stem, language, rubric string, parts []CQPart, images []Image, userID *int64) ([]CQMark, error) {
-	if len(images) <= photosPerCall {
-		return c.markCQ(ctx, stem, language, rubric, parts, images, userID)
-	}
-
-	var out []CQMark
-	var some []CQPart
-	var photos []Image
-	mark := func() error {
-		if len(some) == 0 {
-			return nil
+	parts = slices.Clone(parts)
+	for i, p := range parts {
+		if p.Photo == 0 {
+			continue
 		}
-		marks, err := c.markCQ(ctx, stem, language, rubric, some, photos, userID)
-		out, some, photos = append(out, marks...), nil, nil
-		return err
-	}
-	for _, p := range parts {
-		if p.Photo > 0 {
-			if len(photos) == photosPerCall {
-				if err := mark(); err != nil {
-					return nil, err
-				}
-			}
-			photos = append(photos, images[p.Photo-1])
-			p.Photo = len(photos)
+		text, err := c.ReadPhoto(ctx, "cq-reading", "a student's handwritten answer to an exam question", images[p.Photo-1], userID)
+		if err != nil {
+			return nil, err
 		}
-		some = append(some, p)
+		parts[i].Handwritten = cmp.Or(text, "(the photo is unreadable)")
 	}
 
-	if err := mark(); err != nil {
-		return nil, err
-	}
-
-	return out, nil
-}
-
-func (c *Client) markCQ(ctx context.Context, stem, language, rubric string, parts []CQPart, images []Image, userID *int64) ([]CQMark, error) {
 	in, _ := json.Marshal(parts)
 	lang := "Bangla"
 	if language == "en" {
@@ -81,8 +57,8 @@ func (c *Client) markCQ(ctx context.Context, stem, language, rubric string, part
 	prompt := fmt.Sprintf(`The creative question's stem (উদ্দীপক):
 %s
 
-The parts, each with its marks, the model answer and the student's answer. A part with "photo": N was handwritten:
-read it from photo N. A part with neither a typed answer nor a photo was left blank and gets 0.
+The parts, each with its marks, the model answer and the student's answer. A "handwritten_answer" was
+read from a photo by a computer, so do not take marks off for what looks like a misread letter. A part with neither a typed nor a handwritten answer was left blank and gets 0.
 %s
 
 Return JSON {"parts":[{"part":1,"read":"the student's answer as you read it","marks":0,"missing":"what the answer lacked for full marks, or empty","feedback":"one or two kind, specific sentences on how to do better"}]}, one entry for each part listed.
@@ -93,14 +69,14 @@ Write "missing" and "feedback" in %s.`, stem, in, lang)
 		Purpose: "cq-marking",
 		UserID:  userID,
 		System: `You are an experienced Bangladesh secondary board examiner marking a student's creative question (সৃজনশীল প্রশ্ন) answer.
-Follow the rubric exactly. Be fair and encouraging, never harsh. If a photo is unreadable, say so in "read" and give 0 for that part.
+Follow the rubric exactly. Be fair and encouraging, never harsh. If a handwritten answer is unreadable, say so in "read" and give 0 for that part.
 Rubric:
 ` + rubric,
 		Prompt:      prompt,
 		Temperature: 0.1,
 		Reasoning:   "medium",
 		Timeout:     90 * time.Second,
-		Images:      images,
+		MaxTokens:   3500,
 	}, func(text string) error {
 		var got struct {
 			Parts []CQMark `json:"parts"`

@@ -109,6 +109,9 @@ type SetProgress struct {
 	Chapters []string `json:"chapters"`
 }
 
+// SetWriting is the longest the AI writes one set before it goes out with what it has.
+const SetWriting = 4 * time.Minute
+
 // usualPace is the seconds a question takes when no set was made lately.
 const usualPace = 3.0
 
@@ -141,8 +144,8 @@ func ProgressOf(ctx context.Context, attempt *models.Attempt) (*SetProgress, err
 	} else {
 		left -= elapsed
 	}
-	// Writing and checking a batch never takes less than a few seconds.
-	p.SecondsLeft = int(math.Ceil(max(left, 5)))
+	// The AI stops at SetWriting, and writing and checking a batch never takes less than a few seconds.
+	p.SecondsLeft = int(math.Ceil(max(min(left, SetWriting.Seconds()-elapsed), 5)))
 
 	return p, nil
 }

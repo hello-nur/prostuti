@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"sync"
-	"time"
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
@@ -15,13 +14,9 @@ import (
 	"app/models"
 )
 
-const (
-	// setBatch is how many questions one call writes: small enough for a free AI plan's limit on tokens a minute, and
-	// quick enough that a waiting student sees the count go up.
-	setBatch = 5
-	// setTime is the longest the AI writes before the set goes out with what it has.
-	setTime = 4 * time.Minute
-)
+// setBatch is how many questions one call writes: small enough for a free AI plan's limit on tokens a minute, and
+// quick enough that a waiting student sees the count go up.
+const setBatch = 5
 
 // SetWriters is how many calls write one set side by side. Tests use one, because they share a database transaction.
 var SetWriters = 3
@@ -149,7 +144,7 @@ func (w *setWriter) write(ctx context.Context) error {
 		}
 	}
 
-	ctx, cancel := context.WithTimeout(ctx, setTime)
+	ctx, cancel := context.WithTimeout(ctx, actions.SetWriting)
 	defer cancel()
 	var writers sync.WaitGroup
 	for range min(SetWriters, (w.missing()+setBatch-1)/setBatch) {
@@ -238,8 +233,7 @@ func (w *setWriter) round(ctx context.Context, c *setChapter, n, part int) {
 	if err != nil {
 		w.err = err
 		w.misses++
-		var limited *ai.RateLimited
-		if errors.Is(err, ai.ErrBudget) || (errors.As(err, &limited) && limited.Wait > ai.MaxWait) {
+		if errors.Is(err, ai.ErrBudget) {
 			w.closed = true
 		}
 		return

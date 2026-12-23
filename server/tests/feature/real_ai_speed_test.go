@@ -65,6 +65,22 @@ func TestRealAISpeed(t *testing.T) {
 		}
 	}
 
+	// How the examiner judges very hard questions, which a set shows only as a count.
+	site, err := services.AI(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hard := ai.Brief{Subject: "Physics", Level: "SSC (Class 9-10)", Chapter: "Motion (গতি)", Count: 5, Difficulty: 5, Language: "bn", UserID: &student.ID}
+	drafts, err := site.Write(ctx, hard)
+	if err != nil {
+		t.Logf("WRITE failed: %v", err)
+	}
+	verdicts, err := site.Solve(ctx, hard, drafts)
+	t.Logf("SOLVE %+v, error %v", verdicts, err)
+	for i, d := range drafts {
+		t.Logf("  %d. %s %q answer %d: %s", i, d.Question, d.Options, d.Answer, d.Explanation)
+	}
+
 	as := client.ActingAs(&student).From("/tutor")
 	as.Post("/tutor/chats", url.Values{"subject": {"ssc_phy"}, "topic": {"গতি"}}).AssertRedirectContains("/tutor?chat=")
 	chat := latestTutorChat(t, client, student.ID)
@@ -82,10 +98,6 @@ func TestRealAISpeed(t *testing.T) {
 	}
 
 	photo, err := os.ReadFile("testdata/question.png")
-	if err != nil {
-		t.Fatal(err)
-	}
-	site, err := services.AI(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}

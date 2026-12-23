@@ -171,14 +171,16 @@ export default function Index({
     const ask = async (text: string, chatId: string) => {
         setAsking(text);
         setAnswer('');
+        form.setData('message', '');
         const failed = await streamAnswer(chatId, text, setAnswer);
         if (failed) {
+            // The question goes back in the box, unless the student is already typing the next one.
+            form.setData((data) => ({ ...data, message: data.message || text }));
             form.setError('message', failed);
             setAsking('');
             setAnswer('');
             return;
         }
-        form.reset();
         // The student may have opened another chat or page meanwhile: the answer waits in its own chat.
         if (openChat.current !== chatId) {
             setAsking('');
