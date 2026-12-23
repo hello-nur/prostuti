@@ -3,25 +3,31 @@ import type { ReactNode } from 'react';
 import Flash from '@/components/Flash';
 import { t } from '@/lib/lang';
 import Logo from '@/components/Logo';
-import { AccountMenu, DesktopNav, NoticeBell, TabBar } from '@/components/SiteNav';
+import { AccountMenu, NoticeBell, ParentNav, SideMenu, TabBar, useHasMenu } from '@/components/SiteNav';
+import { ThemeButton } from '@/components/ThemeSwitch';
 import type { SharedProps } from '@/types';
 
 export default function AppLayout({
     title,
     children,
     focus = false,
+    wide = false,
 }: {
     title: string;
     children: ReactNode;
     /** Hides the header, menu and footer, for a running test. */
     focus?: boolean;
+    /** Uses the header's full width, for Home. */
+    wide?: boolean;
 }) {
     const { auth, site } = usePage<SharedProps>().props;
     const user = auth.user;
+    const menu = useHasMenu();
+    const width = wide ? 'max-w-6xl' : 'max-w-5xl';
 
     if (focus) {
         return (
-            <div className="min-h-dvh">
+            <div className="student min-h-dvh">
                 <Head title={t('{0} · Prostuti', title)} />
                 <main className="mx-auto max-w-3xl px-4 pb-10">{children}</main>
                 <Flash />
@@ -30,19 +36,21 @@ export default function AppLayout({
     }
 
     return (
-        <div className="min-h-dvh pb-[var(--tabbar)] lg:pb-0">
+        <div className={`student min-h-dvh pb-[var(--tabbar)] lg:pb-0 print:pl-0 ${menu ? 'lg:pl-24' : ''}`}>
             <Head title={t('{0} · Prostuti', title)} />
             {site.notice && (
                 <p className="bg-warn-soft px-4 py-2 text-center text-sm text-warn print:hidden">{site.notice}</p>
             )}
-            <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur print:hidden">
-                <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4">
+            {user && <SideMenu />}
+            <header className="sticky top-0 z-30 bg-bg/90 backdrop-blur print:hidden">
+                <div className={`mx-auto flex h-16 items-center gap-3 px-4 ${width}`}>
                     <Link href="/dashboard" aria-label={t('Prostuti home')} className="shrink-0">
                         <Logo />
                     </Link>
-                    {user && <DesktopNav />}
+                    {user && <ParentNav />}
                     {user && (
-                        <div className="ml-auto flex items-center gap-2">
+                        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+                            <ThemeButton className="grid size-10 place-items-center rounded-full border border-line bg-card text-mute outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-pri/40" />
                             <NoticeBell count={user.unread_inbox} href="/inbox" name={t('Inbox')} icon="mail" />
                             <NoticeBell count={user.unread_notices} />
                             <AccountMenu user={user} />
@@ -50,8 +58,10 @@ export default function AppLayout({
                     )}
                 </div>
             </header>
-            <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
-            <footer className="mx-auto flex max-w-5xl flex-wrap gap-x-4 gap-y-1 px-4 pb-8 text-xs text-mute print:hidden">
+            <main className={`mx-auto px-4 pt-3 pb-8 ${width}`}>{children}</main>
+            <footer
+                className={`mx-auto flex flex-wrap gap-x-4 gap-y-1 px-4 pb-8 text-xs text-mute print:hidden ${width}`}
+            >
                 {(site.support_email || site.support_phone) && (
                     <span>
                         {t('Need help?')}{' '}

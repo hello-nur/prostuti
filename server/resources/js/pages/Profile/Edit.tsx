@@ -5,11 +5,14 @@ import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import AIKeySteps from '@/components/AIKeySteps';
 import { dateLocale, say, t } from '@/lib/lang';
-import Icon from '@/components/Icon';
-import { Field, ProfileTabs, shortName } from '@/components/ProfileParts';
+import Icon, { type IconName } from '@/components/Icon';
+import AvatarArt, { avatarName } from '@/components/AvatarArt';
+import { Field, shortName } from '@/components/ProfileParts';
 import SchoolPicker from '@/components/SchoolPicker';
+import { Avatar } from '@/components/SiteNav';
+import { ThemeChoice } from '@/components/ThemeSwitch';
 import AppLayout from '@/layouts/AppLayout';
-import type { EarnedBadge, SharedProps } from '@/types';
+import type { AuthUser, EarnedBadge, SharedProps } from '@/types';
 
 type SchoolChoice = { id: number; name_en: string; name_bn: string; district: string; eiin: string | null };
 
@@ -43,11 +46,31 @@ interface AIKeyStatus {
     gemini: string | null;
 }
 
+type Section = 'info' | 'look' | 'parents' | 'password' | 'ai' | 'data';
+
+/** Which part of the profile the address asks for; a phone shows the list of parts first. */
+function useSection(): Section | null {
+    const [path, query] = usePage().url.split('#')[0].split('?');
+    const asked = new URLSearchParams(query ?? '').get('section');
+    const known = ['info', 'look', 'parents', 'password', 'ai', 'data'] as const;
+    return path === '/profile' ? (known.find((s) => s === asked) ?? null) : null;
+}
+
+// Links saved before the profile had parts.
+const oldLinks: Record<string, string> = {
+    '#ai-keys': '/profile?section=ai',
+    '#your-data': '/profile?section=data',
+    '#school': '/profile?section=info',
+};
+
 export default function Edit({
     districts,
     profile,
     study,
     hasPassword,
+    smsOn = false,
+    newPhone = '',
+    avatars = [],
     account,
     badges,
     school,
@@ -58,6 +81,11 @@ export default function Edit({
     profile: Profile;
     study?: Study;
     hasPassword: boolean;
+    /** Whether the site texts codes, so a new number is checked before it is saved. */
+    smsOn?: boolean;
+    /** The new number that waits for its code. */
+    newPhone?: string;
+    avatars?: string[];
     account: Account;
     parents?: ParentLinks;
     badges: EarnedBadge[];
@@ -71,7 +99,15 @@ export default function Edit({
         institution: profile.institution ?? '',
         district: profile.district ?? '',
         guardian_phone: profile.guardian_phone ?? '',
+        avatar_icon: user.avatar_icon ?? 'none',
     });
+    const asked = useSection();
+    const section = asked ?? 'info';
+
+    useEffect(() => {
+        const now = oldLinks[window.location.hash];
+        if (now) router.visit(now, { replace: true });
+    }, []);
     form.transform((data) => ({
         ...data,
         target_exam: data.target_exam || null,
@@ -83,222 +119,511 @@ export default function Edit({
     return (
         <AppLayout title={t('Your profile')}>
             <div className="mx-auto max-w-5xl">
-                <header className="mb-6">
-                    <h1 className="text-3xl font-bold tracking-tight text-balance">{t('Your profile')}</h1>
-                    <p className="mt-1.5 text-mute">
-                        {t('Your name and details. They save straight away, with no approval.')}
-                    </p>
-                </header>
-                <ProfileTabs />
-
-                <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_330px] lg:items-start">
-                    <div className="min-w-0 space-y-6">
-                        <section className="card flex flex-wrap items-center justify-between gap-3 p-5 sm:px-6">
-                            <div>
-                                <h2 className="text-lg font-semibold">{t('Language')}</h2>
-                                <p className="mt-0.5 text-sm text-mute">
-                                    {t('Every page and message is shown in this language.')}
-                                </p>
-                            </div>
-                            <LanguageSwitch />
-                        </section>
-                        <VersionCard />
-                        <form
-                            className="card p-5 sm:p-6"
-                            aria-labelledby="about"
-                            onSubmit={(e) => {
-                                e.preventDefault();
-                                form.put('/profile', {
-                                    preserveScroll: true,
-                                    onSuccess: () => form.setDefaults(),
-                                });
-                            }}
-                        >
-                            <h2 id="about" className="text-lg font-semibold">
-                                {t('About you')}
-                            </h2>
-                            <p className="mt-0.5 text-sm text-mute">
-                                {t('Only your name is needed. Your district puts you on the district leaderboards.')}
-                            </p>
-                            <div className="mt-5 grid gap-x-4 gap-y-5 sm:grid-cols-2">
-                                <Field id="name" label={t('Your name')} error={form.errors.name} wide>
-                                    <input
-                                        id="name"
-                                        className="field"
-                                        autoComplete="name"
-                                        value={form.data.name}
-                                        onChange={(e) => form.setData('name', e.target.value)}
-                                    />
-                                </Field>
-                                <Field
-                                    id="target_exam"
-                                    label={t('Target exam')}
-                                    optional
-                                    error={form.errors.target_exam}
-                                >
-                                    <input
-                                        id="target_exam"
-                                        className="field"
-                                        placeholder={t('SSC 2027, DU admission, 46th BCS…')}
-                                        value={form.data.target_exam}
-                                        onChange={(e) => form.setData('target_exam', e.target.value)}
-                                    />
-                                </Field>
-                                <Field
-                                    id="institution"
-                                    label={t('School or college')}
-                                    optional
-                                    error={form.errors.institution}
-                                >
-                                    <input
-                                        id="institution"
-                                        className="field"
-                                        autoComplete="organization"
-                                        value={form.data.institution}
-                                        onChange={(e) => form.setData('institution', e.target.value)}
-                                    />
-                                </Field>
-                                <Field id="district" label={t('District')} optional error={form.errors.district}>
-                                    <select
-                                        id="district"
-                                        className="field"
-                                        value={form.data.district}
-                                        onChange={(e) => form.setData('district', e.target.value)}
-                                    >
-                                        <option value="">{t('Choose…')}</option>
-                                        {districts.map((d) => (
-                                            <option key={d} value={d}>
-                                                {place(d)}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </Field>
-                                <Field
-                                    id="guardian_phone"
-                                    label={t("Guardian's mobile")}
-                                    optional
-                                    error={form.errors.guardian_phone}
-                                >
-                                    <input
-                                        id="guardian_phone"
-                                        type="tel"
-                                        inputMode="tel"
-                                        autoComplete="off"
-                                        className="field"
-                                        placeholder={t('01XXXXXXXXX')}
-                                        value={form.data.guardian_phone}
-                                        onChange={(e) => form.setData('guardian_phone', e.target.value)}
-                                    />
-                                </Field>
-                            </div>
-                            <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
-                                <button className="btn-pri" disabled={form.processing || !form.isDirty}>
-                                    {t('Save details')}
-                                </button>
-                                <span className="text-sm text-mute" aria-live="polite">
-                                    {form.processing
-                                        ? t('Saving…')
-                                        : form.recentlySuccessful
-                                          ? t('Saved')
-                                          : form.isDirty
-                                            ? t('You have unsaved changes')
-                                            : t('Everything is saved')}
-                                </span>
-                            </div>
-                        </form>
-
-                        <section className="card p-5 sm:p-6" aria-labelledby="school">
-                            <h2 id="school" className="text-lg font-semibold">
-                                {t('My school')}
-                            </h2>
-                            <SchoolPicker current={school} />
-                        </section>
-
-                        {badges.length > 0 && (
-                            <section className="card p-5 sm:p-6" aria-labelledby="badges">
-                                <h2 id="badges" className="text-lg font-semibold">
-                                    {t('Badges')}
-                                </h2>
-                                <ul className="mt-3 flex flex-wrap gap-2">
-                                    {badges.map((b) => (
-                                        <li
-                                            key={b.badge_id}
-                                            className="rounded-full bg-pri-soft px-3 py-1 text-sm"
-                                            title={say(b.badge?.description_en, b.badge?.description_bn)}
-                                        >
-                                            {b.badge?.icon} {say(b.badge?.name_en, b.badge?.name_bn)}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </section>
-                        )}
-                    </div>
-
-                    <aside className="space-y-4 lg:sticky lg:top-20">
-                        <StudySummary name={form.data.name} study={study} />
-
-                        {user.is_staff && (
-                            <div className="card p-4 text-sm">
-                                <p className="font-medium">{t('Staff account')}</p>
-                                <p className="mt-1 text-mute">
-                                    {t(
-                                        'You only need a group to try the student pages. Two-factor sign-in is {0}.',
-                                        user.has_two_factor ? t('on') : t('off'),
-                                    )}
-                                </p>
-                                <div className="mt-3 flex flex-wrap gap-2">
-                                    <Link href="/two-factor" className="btn-soft py-1.5">
-                                        <Icon name="shield" className="size-4" />
-                                        {user.has_two_factor ? t('Two-factor') : t('Set up two-factor')}
-                                    </Link>
-                                    <Link href="/password" className="btn-soft py-1.5">
-                                        <Icon name="key" className="size-4" />
-                                        {hasPassword ? t('Password') : t('Add a password')}
-                                    </Link>
-                                </div>
-                            </div>
-                        )}
+                <div className="grid gap-6 lg:grid-cols-[270px_minmax(0,1fr)] lg:items-start">
+                    <aside className={`space-y-4 ${asked ? 'hidden lg:block' : ''}`}>
+                        <Summary user={{ ...user, name: form.data.name }} icon={form.data.avatar_icon} study={study} />
+                        <Sections
+                            now={section}
+                            asked={!!asked}
+                            parts={[
+                                ['info', 'user', t('My details')],
+                                ['look', 'sun', t('Theme and language')],
+                                ...(parents?.code ? ([['parents', 'shield', t('Parents')]] as const) : []),
+                                ['password', 'lock', t('Password and number')],
+                                ...(aiKeys ? ([['ai', 'key', t('AI key')]] as const) : []),
+                                ['data', 'upload', t('My data')],
+                            ]}
+                        />
                     </aside>
+
+                    <div className={`min-w-0 space-y-5 ${asked ? '' : 'hidden lg:block'}`}>
+                        <Link
+                            href="/profile"
+                            className="inline-flex min-h-11 items-center gap-2 font-semibold text-pri lg:hidden"
+                        >
+                            <Icon name="arrow" className="size-5 rotate-180" />
+                            {t('All settings')}
+                        </Link>
+                        {section === 'info' && (
+                            <>
+                                <form
+                                    className="card p-5 sm:p-6"
+                                    aria-labelledby="about"
+                                    onSubmit={(e) => {
+                                        e.preventDefault();
+                                        form.put('/profile', {
+                                            preserveScroll: true,
+                                            onSuccess: () => form.setDefaults(),
+                                        });
+                                    }}
+                                >
+                                    <h1 id="about" className="text-2xl font-bold">
+                                        {t('My details')}
+                                    </h1>
+                                    <p className="mt-0.5 text-sm text-mute">
+                                        {t(
+                                            'Only your name is needed. Your district puts you on the district leaderboards.',
+                                        )}
+                                    </p>
+                                    <fieldset className="mt-5">
+                                        <legend className="mb-2 font-semibold">{t('Choose your picture')}</legend>
+                                        <div className="flex flex-wrap gap-2">
+                                            {['none', ...avatars].map((icon) => {
+                                                const name =
+                                                    icon === 'none' ? t('My own letter or photo') : avatarName(icon);
+                                                return (
+                                                    <label key={icon} title={name} className="cursor-pointer">
+                                                        <input
+                                                            type="radio"
+                                                            name="avatar_icon"
+                                                            className="peer sr-only"
+                                                            checked={form.data.avatar_icon === icon}
+                                                            onChange={() => form.setData('avatar_icon', icon)}
+                                                            aria-label={name}
+                                                        />
+                                                        <span className="block rounded-full border-4 border-transparent p-0.5 peer-checked:border-pri peer-focus-visible:ring-2 peer-focus-visible:ring-pri/40">
+                                                            {icon === 'none' ? (
+                                                                <Avatar
+                                                                    user={{
+                                                                        ...user,
+                                                                        name: form.data.name,
+                                                                        avatar_icon: null,
+                                                                    }}
+                                                                    className="size-13 text-xl"
+                                                                />
+                                                            ) : (
+                                                                <AvatarArt icon={icon} className="size-13" />
+                                                            )}
+                                                        </span>
+                                                    </label>
+                                                );
+                                            })}
+                                        </div>
+                                        {form.errors.avatar_icon && (
+                                            <p className="mt-1 text-sm text-bad">{form.errors.avatar_icon}</p>
+                                        )}
+                                    </fieldset>
+                                    <div className="mt-6 grid gap-x-4 gap-y-5 sm:grid-cols-2">
+                                        <Field id="name" label={t('Your name')} error={form.errors.name} wide>
+                                            <input
+                                                id="name"
+                                                className="field"
+                                                autoComplete="name"
+                                                value={form.data.name}
+                                                onChange={(e) => form.setData('name', e.target.value)}
+                                            />
+                                        </Field>
+                                        <Field
+                                            id="target_exam"
+                                            label={t('Target exam')}
+                                            optional
+                                            error={form.errors.target_exam}
+                                        >
+                                            <input
+                                                id="target_exam"
+                                                className="field"
+                                                placeholder={t('SSC 2027, DU admission, 46th BCS…')}
+                                                value={form.data.target_exam}
+                                                onChange={(e) => form.setData('target_exam', e.target.value)}
+                                            />
+                                        </Field>
+                                        <Field
+                                            id="institution"
+                                            label={t('School or college')}
+                                            optional
+                                            error={form.errors.institution}
+                                        >
+                                            <input
+                                                id="institution"
+                                                className="field"
+                                                autoComplete="organization"
+                                                value={form.data.institution}
+                                                onChange={(e) => form.setData('institution', e.target.value)}
+                                            />
+                                        </Field>
+                                        <Field
+                                            id="district"
+                                            label={t('District')}
+                                            optional
+                                            error={form.errors.district}
+                                        >
+                                            <select
+                                                id="district"
+                                                className="field"
+                                                value={form.data.district}
+                                                onChange={(e) => form.setData('district', e.target.value)}
+                                            >
+                                                <option value="">{t('Choose…')}</option>
+                                                {districts.map((d) => (
+                                                    <option key={d} value={d}>
+                                                        {place(d)}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </Field>
+                                        <Field
+                                            id="guardian_phone"
+                                            label={t("Guardian's mobile")}
+                                            optional
+                                            error={form.errors.guardian_phone}
+                                        >
+                                            <input
+                                                id="guardian_phone"
+                                                type="tel"
+                                                inputMode="tel"
+                                                autoComplete="off"
+                                                className="field"
+                                                placeholder={t('01XXXXXXXXX')}
+                                                value={form.data.guardian_phone}
+                                                onChange={(e) => form.setData('guardian_phone', e.target.value)}
+                                            />
+                                        </Field>
+                                    </div>
+                                    <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+                                        <button className="btn-pri" disabled={form.processing || !form.isDirty}>
+                                            {t('Save details')}
+                                        </button>
+                                        <span className="text-sm text-mute" aria-live="polite">
+                                            {form.processing
+                                                ? t('Saving…')
+                                                : form.recentlySuccessful
+                                                  ? t('Saved')
+                                                  : form.isDirty
+                                                    ? t('You have unsaved changes')
+                                                    : t('Everything is saved')}
+                                        </span>
+                                    </div>
+                                </form>
+
+                                <section className="card p-5 sm:p-6" aria-labelledby="school">
+                                    <h2 id="school" className="text-lg font-semibold">
+                                        {t('My school')}
+                                    </h2>
+                                    <SchoolPicker current={school} />
+                                </section>
+
+                                {badges.length > 0 && (
+                                    <section className="card p-5 sm:p-6" aria-labelledby="badges">
+                                        <h2 id="badges" className="text-lg font-semibold">
+                                            {t('Badges')}
+                                        </h2>
+                                        <ul className="mt-3 flex flex-wrap gap-2">
+                                            {badges.map((b) => (
+                                                <li
+                                                    key={b.badge_id}
+                                                    className="rounded-full bg-pri-soft px-3 py-1 text-sm"
+                                                    title={say(b.badge?.description_en, b.badge?.description_bn)}
+                                                >
+                                                    {b.badge?.icon} {say(b.badge?.name_en, b.badge?.name_bn)}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </section>
+                                )}
+                            </>
+                        )}
+                        {section === 'look' && (
+                            <>
+                                <section className="card p-5 sm:p-6">
+                                    <h1 className="text-2xl font-bold">{t('Theme and language')}</h1>
+                                    <h2 className="mt-5 font-semibold">{t('Theme')}</h2>
+                                    <p className="mt-0.5 mb-3 text-sm text-mute">
+                                        {t('Your choice stays the same on every phone and computer you sign in on.')}
+                                    </p>
+                                    <ThemeChoice />
+                                    <h2 className="mt-6 font-semibold">{t('Language')}</h2>
+                                    <p className="mt-0.5 mb-3 text-sm text-mute">
+                                        {t('Every page and message is shown in this language.')}
+                                    </p>
+                                    <LanguageSwitch />
+                                </section>
+                                <VersionCard />
+                            </>
+                        )}
+                        {section === 'parents' && parents?.code && <ForParents parents={parents} />}
+                        {section === 'password' && (
+                            <>
+                                <PhoneNumber user={user} hasPassword={hasPassword} smsOn={smsOn} waiting={newPhone} />
+                                {!user.is_staff && <PasswordForm hasPassword={hasPassword} />}
+                                {user.is_staff && (
+                                    <div className="card p-4 text-sm">
+                                        <p className="font-medium">{t('Staff account')}</p>
+                                        <p className="mt-1 text-mute">
+                                            {t(
+                                                'You only need a group to try the student pages. Two-factor sign-in is {0}.',
+                                                user.has_two_factor ? t('on') : t('off'),
+                                            )}
+                                        </p>
+                                        <div className="mt-3 flex flex-wrap gap-2">
+                                            <Link href="/two-factor" className="btn-soft py-1.5">
+                                                <Icon name="shield" className="size-4" />
+                                                {user.has_two_factor ? t('Two-factor') : t('Set up two-factor')}
+                                            </Link>
+                                            <Link href="/password" className="btn-soft py-1.5">
+                                                <Icon name="key" className="size-4" />
+                                                {hasPassword ? t('Password') : t('Add a password')}
+                                            </Link>
+                                        </div>
+                                    </div>
+                                )}
+                            </>
+                        )}
+                        {section === 'ai' && aiKeys && <AIKeys keys={aiKeys} />}
+                        {section === 'data' && <YourData account={account} />}
+                    </div>
                 </div>
             </div>
-            {parents?.code && <ForParents parents={parents} />}
-            {aiKeys && <AIKeys keys={aiKeys} />}
-            <YourData account={account} />
         </AppLayout>
     );
 }
 
-/** Who the student is and what they study, with the way to change their class or group. */
-function StudySummary({ name, study }: { name: string; study?: Study }) {
+/** Who the student is and what they study. */
+function Summary({ user, icon, study }: { user: AuthUser; icon: string; study?: Study }) {
     return (
-        <div className="card p-5">
-            <div className="flex items-center gap-3">
-                <span className="grid size-14 shrink-0 place-items-center rounded-full bg-pri-soft text-2xl font-bold text-pri">
-                    {(name.trim() || '?').slice(0, 1).toUpperCase()}
-                </span>
-                <div className="min-w-0">
-                    <p className="truncate text-lg font-bold">{name.trim() || t('Your name')}</p>
-                    {study?.track ? (
-                        <p className="text-sm text-mute">
-                            {study.level ? `${shortName(say(study.level.name_en, study.level.name_bn))} · ` : ''}
-                            {say(study.track.name_en, study.track.name_bn)}
-                            {study.class_no ? ` ${t('· Class {0}', study.class_no)}` : ''}
-                        </p>
-                    ) : (
-                        <p className="text-sm text-mute">{t('No group picked yet')}</p>
-                    )}
-                </div>
-            </div>
-            {study?.pending && (
-                <p className="mt-3 rounded-lg bg-warn-soft px-2.5 py-1.5 text-sm text-warn">
-                    {t('A change of class or group is waiting for an admin.')}
+        <div className="card flex items-center gap-4 rounded-3xl p-5 lg:flex-col lg:gap-2 lg:text-center">
+            <Avatar
+                user={{ ...user, avatar_icon: icon === 'none' ? null : icon }}
+                className="size-18 text-3xl lg:size-24 lg:text-4xl"
+            />
+            <div className="min-w-0">
+                <p className="font-display text-2xl leading-tight font-bold break-words">
+                    {user.name.trim() || t('Your name')}
                 </p>
-            )}
-            <Link href="/profile/class" className="btn-soft mt-4 w-full justify-center">
-                <Icon name="book" className="size-4" />
-                {study?.track ? t('Change class or group') : t('Pick your class and group')}
-            </Link>
+                {study?.track ? (
+                    <p className="mt-0.5 text-sm text-mute">
+                        {study.level ? `${shortName(say(study.level.name_en, study.level.name_bn))} · ` : ''}
+                        {say(study.track.name_en, study.track.name_bn)}
+                        {study.class_no ? ` ${t('· Class {0}', study.class_no)}` : ''}
+                    </p>
+                ) : (
+                    <p className="mt-0.5 text-sm text-mute">{t('No group picked yet')}</p>
+                )}
+                {study?.pending && (
+                    <p className="mt-2 rounded-lg bg-warn-soft px-2.5 py-1.5 text-sm text-warn">
+                        {t('A change of class or group is waiting for an admin.')}
+                    </p>
+                )}
+            </div>
         </div>
+    );
+}
+
+/** The parts of the profile: a list beside the open part on a computer, and the first screen on a phone. */
+function Sections({
+    now,
+    asked,
+    parts,
+}: {
+    now: Section;
+    asked: boolean;
+    parts: (readonly [Section, IconName, string])[];
+}) {
+    const row =
+        'flex min-h-13 items-center gap-3 px-4 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-pri/40 lg:min-h-12 lg:rounded-xl';
+    const links = parts.map(([key, icon, label]) => ({
+        key: key as string,
+        icon,
+        label,
+        href: `/profile?section=${key}`,
+        on: key === now,
+    }));
+    links.splice(1, 0, {
+        key: 'class',
+        icon: 'book',
+        label: t('Class and group'),
+        href: '/profile/class',
+        on: false,
+    });
+
+    return (
+        <nav aria-label={t('Profile pages')} className="card divide-y divide-line rounded-3xl lg:divide-y-0 lg:p-2">
+            {links.map((l) => (
+                <Link
+                    key={l.key}
+                    href={l.href}
+                    aria-current={l.on && asked ? 'page' : undefined}
+                    className={`${row} ${l.on ? 'lg:bg-pri-soft lg:text-pri' : 'hover:text-pri'}`}
+                >
+                    <Icon name={l.icon} className="size-5 text-pri" />
+                    {l.label}
+                    <Icon name="chevron" className="ml-auto size-4 -rotate-90 text-mute lg:hidden" />
+                </Link>
+            ))}
+        </nav>
+    );
+}
+
+/** The number a student signs in with. While the site texts codes, a new one is saved after its code is typed in. */
+function PhoneNumber({
+    user,
+    hasPassword,
+    smsOn,
+    waiting,
+}: {
+    user: AuthUser;
+    hasPassword: boolean;
+    smsOn: boolean;
+    waiting: string;
+}) {
+    const [open, setOpen] = useState(false);
+    const form = useForm({ phone: '', current_password: '' });
+    const code = useForm({ code: '' });
+    const local = (phone: string) => phone.replace(/^\+88/, '');
+
+    return (
+        <section className="card p-5 sm:p-6" aria-labelledby="number">
+            <h1 id="number" className="text-2xl font-bold">
+                {t('Mobile number')}
+            </h1>
+            <p className="mt-0.5 text-sm text-mute">
+                {t('Your number is how you sign in and get back a forgotten password.')}
+            </p>
+            <p className="mt-4 text-lg font-semibold">
+                {user.phone ? local(user.phone) : t('You have no number yet.')}
+            </p>
+
+            {waiting ? (
+                <form
+                    className="mt-4 max-w-sm space-y-3"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        code.put('/profile/phone', {
+                            preserveScroll: true,
+                            onSuccess: () => {
+                                code.reset();
+                                form.reset();
+                                setOpen(false);
+                            },
+                        });
+                    }}
+                >
+                    <p className="text-sm">{t('We sent a 6-digit code to {0}.', local(waiting))}</p>
+                    <Field id="phone-code" label={t('Code from the SMS')} error={code.errors.code}>
+                        <input
+                            id="phone-code"
+                            className="field tracking-widest"
+                            inputMode="numeric"
+                            autoComplete="one-time-code"
+                            maxLength={6}
+                            value={code.data.code}
+                            onChange={(e) => code.setData('code', e.target.value)}
+                        />
+                    </Field>
+                    <div className="flex flex-wrap gap-2">
+                        <button className="btn-pri" disabled={code.processing || code.data.code.length !== 6}>
+                            {t('Confirm number')}
+                        </button>
+                        <button
+                            type="button"
+                            className="btn-soft"
+                            onClick={() => router.delete('/profile/phone', { preserveScroll: true })}
+                        >
+                            {t('Use another number')}
+                        </button>
+                    </div>
+                </form>
+            ) : open ? (
+                <form
+                    className="mt-4 max-w-sm space-y-3"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        form.post('/profile/phone', {
+                            preserveScroll: true,
+                            onSuccess: () => {
+                                form.reset('current_password');
+                                if (!smsOn) setOpen(false);
+                            },
+                        });
+                    }}
+                >
+                    <Field id="new-phone" label={t('New mobile number')} error={form.errors.phone}>
+                        <input
+                            id="new-phone"
+                            type="tel"
+                            inputMode="tel"
+                            autoComplete="tel"
+                            className="field"
+                            placeholder={t('01XXXXXXXXX')}
+                            value={form.data.phone}
+                            onChange={(e) => form.setData('phone', e.target.value)}
+                        />
+                    </Field>
+                    {hasPassword && (
+                        <Field id="phone-password" label={t('Your password')} error={form.errors.current_password}>
+                            <input
+                                id="phone-password"
+                                type="password"
+                                autoComplete="current-password"
+                                className="field"
+                                value={form.data.current_password}
+                                onChange={(e) => form.setData('current_password', e.target.value)}
+                            />
+                        </Field>
+                    )}
+                    <div className="flex flex-wrap gap-2">
+                        <button className="btn-pri" disabled={form.processing || !form.data.phone.trim()}>
+                            {smsOn ? t('Send code') : t('Save number')}
+                        </button>
+                        <button type="button" className="btn-soft" onClick={() => setOpen(false)}>
+                            {t('Cancel')}
+                        </button>
+                    </div>
+                </form>
+            ) : (
+                <button type="button" className="btn-soft mt-3" onClick={() => setOpen(true)}>
+                    <Icon name="phone" className="size-4" />
+                    {user.phone ? t('Change number') : t('Add a number')}
+                </button>
+            )}
+        </section>
+    );
+}
+
+function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
+    const form = useForm({ current_password: '', password: '', password_confirmation: '' });
+    const boxes = [
+        ...(hasPassword ? ([['current_password', t('Current password'), 'current-password']] as const) : []),
+        ['password', t('New password'), 'new-password'],
+        ['password_confirmation', t('New password again'), 'new-password'],
+    ] as const;
+
+    return (
+        <form
+            className="card p-5 sm:p-6"
+            aria-labelledby="password-title"
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.put('/profile/password', {
+                    preserveScroll: true,
+                    onSuccess: () => form.reset(),
+                    onError: () => form.reset('password', 'password_confirmation'),
+                });
+            }}
+        >
+            <h2 id="password-title" className="text-lg font-semibold">
+                {hasPassword ? t('Change password') : t('Add a password')}
+            </h2>
+            <p className="mt-0.5 text-sm text-mute">
+                {t('Use at least 8 characters. Changing it signs you out on your other devices.')}
+            </p>
+            <div className="mt-4 max-w-sm space-y-3">
+                {boxes.map(([key, label, fill]) => (
+                    <Field key={key} id={key} label={label} error={form.errors[key]}>
+                        <input
+                            id={key}
+                            type="password"
+                            autoComplete={fill}
+                            className="field"
+                            value={form.data[key]}
+                            onChange={(e) => form.setData(key, e.target.value)}
+                        />
+                    </Field>
+                ))}
+                <button className="btn-pri" disabled={form.processing || !form.data.password}>
+                    {t('Save password')}
+                </button>
+            </div>
+        </form>
     );
 }
 
@@ -308,16 +633,8 @@ function AIKeys({ keys }: { keys: AIKeyStatus }) {
     const errors = usePage<{ errors: Record<string, string> }>().props.errors;
     const saved = keys.groq || keys.gemini;
 
-    useEffect(() => {
-        if (window.location.hash === '#ai-keys') document.getElementById('ai-keys')?.scrollIntoView();
-    }, []);
-
     return (
-        <section
-            id="ai-keys"
-            className="card mx-auto mt-6 max-w-5xl scroll-mt-20 p-5 sm:p-6"
-            aria-labelledby="ai-keys-title"
-        >
+        <section id="ai-keys" className="card p-5 sm:p-6" aria-labelledby="ai-keys-title">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 id="ai-keys-title" className="text-lg font-semibold">
@@ -450,7 +767,7 @@ function SendToParent({ code }: { code: string }) {
 /** ForParents shows the code a parent types to follow the student, and the parents who already do. */
 function ForParents({ parents }: { parents: ParentLinks }) {
     return (
-        <section className="card mx-auto mt-6 max-w-5xl p-5 sm:p-6" aria-labelledby="parents-title">
+        <section className="card p-5 sm:p-6" aria-labelledby="parents-title">
             <h2 id="parents-title" className="text-lg font-semibold">
                 {t('For your parents')}
             </h2>
@@ -559,7 +876,7 @@ function YourData({ account }: { account: Account }) {
         : null;
 
     return (
-        <section id="your-data" className="card mx-auto mt-6 max-w-5xl p-5 sm:p-6" aria-labelledby="your-data-title">
+        <section id="your-data" className="card p-5 sm:p-6" aria-labelledby="your-data-title">
             <h2 id="your-data-title" className="text-lg font-semibold">
                 {t('Your data')}
             </h2>

@@ -17,14 +17,14 @@ func TestAStudentChoosesOneLanguage(t *testing.T) {
 	student := client.Create(factories.Student)
 
 	// Bangla until they choose, on the pages and in the app's profile.
-	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("lang", "bn").AssertSee(`<html lang="bn">`)
+	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("lang", "bn").AssertSee(`<html lang="bn"`)
 	tokenBrowser(t, client, &student).GetJSON("/api/v1/me").AssertOK().AssertJSONPath("language", "bn")
 
 	client.ActingAs(&student).From("/profile").Put("/language", url.Values{"language": {"en"}}).AssertRedirect("/profile")
 	client.AssertDatabaseHas("users", db.Values{"id": student.ID, "language": "en"})
 	english := "en"
 	student.Language = &english
-	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("lang", "en").AssertSee(`<html lang="en">`)
+	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("lang", "en").AssertSee(`<html lang="en"`)
 	tokenBrowser(t, client, &student).GetJSON("/api/v1/me").AssertOK().AssertJSONPath("language", "en")
 
 	client.ActingAs(&student).From("/profile").Put("/language", url.Values{"language": {"fr"}}).

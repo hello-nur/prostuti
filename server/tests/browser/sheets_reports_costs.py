@@ -82,7 +82,7 @@ def student(browser, name, email):
         page.get_by_label("Science").first.check()
         page.get_by_role("button", name="Save and start").click()
         page.wait_for_load_state("networkidle")
-        page.goto(BASE + "/profile")
+        page.goto(BASE + "/profile?section=info")
         page.get_by_label("District").select_option("Dhaka")
         page.get_by_role("button", name="Save details").click()
         page.wait_for_load_state("networkidle")
@@ -148,7 +148,7 @@ with sync_playwright() as p:
     step("The public track page credits the sponsor (not Class 1–5 or chapter pages); the sheet downloads as a PDF")
 
     rafi = student(browser, "Rafi", "rafi.p2@example.com")
-    rafi.goto(BASE + "/profile")
+    rafi.goto(BASE + "/profile?section=info")
     rafi.get_by_label("Your name").fill("F.u.c.k Boy")
     rafi.get_by_role("button", name="Save details").click()
     expect(rafi.get_by_text("Please choose another name")).to_be_visible()

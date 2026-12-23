@@ -77,4 +77,5 @@ var All = []db.Migration{
 	{Name: "2026_12_22_000014_add_book_sizes_to_subjects", Run: addBookSizesToSubjects},
 	{Name: "2026_12_23_000001_add_type_to_ai_batches", Run: addTypeToAIBatches},
 	{Name: "2026_12_23_000001_add_book_pages_to_chapters", Run: addBookPagesToChapters},
+	{Name: "2026_12_23_000002_add_look_to_users", Run: addLookToUsers},
 }

@@ -77,6 +77,10 @@ type User struct {
 	ReviewerCredit bool `json:"reviewer_credit" db:",default"`
 	// Language is bn or en, the one language this person reads the site in; nil follows the admin's default.
 	Language *string `json:"-"`
+	// Theme is auto, light or dark; nil follows the admin's default.
+	Theme *string `json:"-"`
+	// AvatarIcon names the drawn picture they picked, one of look.Avatars.
+	AvatarIcon *string `json:"-"`
 	// StudyVersion is bn or en, the version of the curriculum this student studies in.
 	StudyVersion      string     `json:"-" db:",default"`
 	DeleteRequestedAt *time.Time `json:"delete_requested_at"`

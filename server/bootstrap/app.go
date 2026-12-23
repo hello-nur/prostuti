@@ -21,6 +21,7 @@ import (
 	"app/jobs"
 	"app/lang"
 	"app/listeners"
+	"app/look"
 	"app/models"
 	"app/permissions"
 	"app/portal"
@@ -75,14 +76,16 @@ func Options() laravel.Options {
 }
 
 type sharedUser struct {
-	ID     int64             `json:"id"`
-	Name   string            `json:"name"`
-	Email  *string           `json:"email"`
-	Phone  *string           `json:"phone"`
-	Avatar *string           `json:"avatar"`
-	Role   models.LegacyRole `json:"role"`
-	Level  string            `json:"level"`
-	Track  string            `json:"track"`
+	ID     int64   `json:"id"`
+	Name   string  `json:"name"`
+	Email  *string `json:"email"`
+	Phone  *string `json:"phone"`
+	Avatar *string `json:"avatar"`
+	// AvatarIcon is the drawn picture they picked, shown before Avatar.
+	AvatarIcon *string           `json:"avatar_icon"`
+	Role       models.LegacyRole `json:"role"`
+	Level      string            `json:"level"`
+	Track      string            `json:"track"`
 	// StudyVersion is bn or en, the version of the curriculum they study in.
 	StudyVersion string   `json:"study_version"`
 	HasPassword  bool     `json:"has_password"`
@@ -116,6 +119,7 @@ func share(r *web.Request) (inertia.Props, error) {
 		"studyAI":     actions.StudyAIOn(r),
 		"ieltsForAll": cfg.IELTSForAll,
 		"lang":        lang.Of(r),
+		"theme":       look.Theme(r),
 		"errors":      inertia.Always(lang.Errors(r)),
 	}
 
@@ -157,6 +161,7 @@ func share(r *web.Request) (inertia.Props, error) {
 			Email:        user.Email,
 			Phone:        user.Phone,
 			Avatar:       user.Avatar,
+			AvatarIcon:   user.AvatarIcon,
 			Role:         user.Role,
 			Level:        user.LevelSlug(),
 			Track:        user.TrackSlug(),

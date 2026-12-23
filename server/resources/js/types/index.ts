@@ -16,6 +16,8 @@ export interface AuthUser {
     email: string | null;
     phone: string | null;
     avatar: string | null;
+    /** The drawn picture they picked, shown before avatar. */
+    avatar_icon: string | null;
     role: Role;
     /** The student's level and group slugs, or "" before they pick one. */
     level: string;
@@ -77,6 +79,8 @@ export interface SharedProps {
     name: string;
     /** The language this page is written in: 'bn' or 'en'. */
     lang: string;
+    /** auto follows the phone or computer. */
+    theme: 'auto' | 'light' | 'dark';
     auth: { user: AuthUser | null };
     site: { notice: string; support_email: string; support_phone: string };
     studyAI: boolean;

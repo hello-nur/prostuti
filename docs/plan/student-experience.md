@@ -166,3 +166,13 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 **Build:** before inviting students at scale, sit with five students (two school, two SSC/HSC, one admission or job) and ask each to sign up and finish a Daily Dose without help. Write down where each one stops. Add the sign-up funnel to Admin → Success: signed up → saved profile → first answer → came back on day 2 → day 7.
 
 **Tests:** funnel counts on seeded users.
+
+### S.13 A look young students like, and a profile they can change
+
+- [x] Done. Website only; the Android app keeps its look until S.11.
+
+**Build:** Home opens with one green card for today (Daily Dose, streak and the week as answer bubbles), then picture buttons, subjects, what is left to do today, and the week's top three of the student's league. The five menu groups stand at the side on a computer and at the bottom on a phone, and open pages as picture cards. A button in the header switches light and dark; the choice is saved with the account, or in a cookie before sign-in. The profile is split into short parts: details with a drawn picture, class and group, theme and language, parents, password and number, AI key, and data. A new mobile number is saved after its SMS code when the site sends codes, and with the password when it does not. Class and group keep their yearly limit and approval.
+
+**Admin:** Student portal has the theme a new visitor sees first.
+
+**Tests:** theme, picture, password, number with and without codes, and the top three in `server/tests/feature/look_test.go`; the profile parts, picture and dark theme in the browser check.

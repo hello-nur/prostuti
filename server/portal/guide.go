@@ -45,7 +45,7 @@ func GuideOf(ctx context.Context, user *models.User, cfg settings.Portal) ([]Ste
 		step("dose", cfg.StepDose, "", dosed, false),
 	}
 	if studiesAtSchool(user.TrackSlug()) {
-		steps = append(steps, step("school", cfg.StepSchool, "/profile#school", user.Student.SchoolID != nil, false))
+		steps = append(steps, step("school", cfg.StepSchool, "/profile?section=info", user.Student.SchoolID != nil, false))
 	}
 	for _, s := range steps {
 		if !s.Done && !s.Optional {

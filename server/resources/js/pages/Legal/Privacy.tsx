@@ -70,7 +70,7 @@ export default function Privacy() {
                 <li>You can remove saved results, bookmarks and your AI tutor history yourself.</li>
                 <li>
                     You can download your data (profile, tests, answers and XP) as a file from{' '}
-                    <a href="/profile#your-data">Your data on the Profile page</a>.
+                    <a href="/profile?section=data">Your data on the Profile page</a>.
                 </li>
                 <li>
                     You can delete your account there too. You have 7 days to change your mind and undo it; then your

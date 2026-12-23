@@ -1,10 +1,11 @@
 import LanguageSwitch from '@/components/LanguageSwitch';
 import { VersionCard } from '@/components/VersionSwitch';
 import { place } from '@/lang/places';
-import { router, useForm, usePage } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { type ReactNode, useState } from 'react';
-import { Field, ProfileTabs, shortName } from '@/components/ProfileParts';
+import { Field, shortName } from '@/components/ProfileParts';
 import { say, t } from '@/lib/lang';
+import Icon from '@/components/Icon';
 import SubjectArt from '@/components/SubjectArt';
 import AppLayout from '@/layouts/AppLayout';
 import type { Level, SharedProps, Track } from '@/types';
@@ -137,6 +138,15 @@ export default function Class({
                         <LanguageSwitch />
                     </div>
                 )}
+                {!first && (
+                    <Link
+                        href="/profile"
+                        className="mb-1 inline-flex min-h-11 items-center gap-2 font-semibold text-pri"
+                    >
+                        <Icon name="arrow" className="size-5 rotate-180" />
+                        {t('Profile')}
+                    </Link>
+                )}
                 <header className="mb-6">
                     <h1 className="text-3xl font-bold tracking-tight text-balance">
                         {first ? t('Welcome to Prostuti!') : t('Class and group')}
@@ -159,7 +169,6 @@ export default function Class({
                         </p>
                     )}
                 </header>
-                {!first && <ProfileTabs />}
 
                 <VersionCard className="mb-6" />
 

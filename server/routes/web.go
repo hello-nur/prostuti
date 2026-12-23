@@ -68,6 +68,8 @@ import (
 	"app/handlers/profile"
 	"app/handlers/profileaikeys"
 	"app/handlers/profileclasses"
+	"app/handlers/profilepasswords"
+	"app/handlers/profilephones"
 	"app/handlers/profileschools"
 	"app/handlers/progress"
 	"app/handlers/pushsubscriptions"
@@ -97,6 +99,7 @@ import (
 	"app/handlers/support"
 	"app/handlers/supportreplies"
 	"app/handlers/teaching"
+	"app/handlers/themes"
 	"app/handlers/today"
 	"app/handlers/tutorchats"
 	"app/handlers/tutorchatsends"
@@ -128,6 +131,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/for-parents", parents.Guide).Name("parent.guide")
 	route.Get("/terms", page("Legal/Terms")).Name("terms")
 	route.Put("/language", languages.Update).Name("language.update").Middleware(middleware.ThrottlePerMinute(20).WithBucket("languages"))
+	route.Put("/theme", themes.Update).Name("theme.update").Middleware(middleware.ThrottlePerMinute(30).WithBucket("themes"))
 	route.Get("/help", help.Index).Name("help.index")
 	route.Get("/cards/{user}/{kind}/{ref}", sharecards.Show).Name("cards.show").
 		Middleware(middleware.ValidateSignature{}, middleware.ThrottlePerMinute(60).WithBucket("share-cards"))
@@ -177,6 +181,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Put("/study-version", studyversions.Update).Name("study-version.update").Middleware(middleware.ThrottlePerMinute(20).WithBucket("study-versions"))
 			route.Get("/profile/class", profileclasses.Edit).Name("profile.class.edit")
 			route.Put("/profile/class", profileclasses.Update).Name("profile.class.update")
+			route.Put("/profile/password", profilepasswords.Update).Name("profile.password.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("profile-passwords"))
+			route.Post("/profile/phone", profilephones.Store).Name("profile.phone.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("profile-phones"))
+			route.Put("/profile/phone", profilephones.Update).Name("profile.phone.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("profile-phone-codes"))
+			route.Delete("/profile/phone", profilephones.Destroy).Name("profile.phone.destroy")
 			route.Put("/profile/school", profileschools.Update).Name("profile.school.update")
 			route.Delete("/profile/study-change", studychanges.Destroy).Name("profile.study-change.destroy")
 			route.Put("/profile/ai-keys", profileaikeys.Update).Name("profile.ai-keys.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("ai-keys"))
