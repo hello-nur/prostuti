@@ -1827,13 +1827,13 @@ VIEWS.support = function () {
     : help.error ? '<p class="small mute">' + esc(help.error) + "</p>"
     : !help.length ? '<p class="small mute">' + L("No help articles yet.", "এখনো কোনো সাহায্য নিবন্ধ নেই।") + "</p>"
     : help.map(a => '<details class="card"><summary><b>' + esc(bn() ? a.title_bn : a.title_en) + '</b></summary><p class="small" style="white-space:pre-line;margin:8px 0 0">' + esc(bn() ? a.body_bn : a.body_en) + "</p></details>").join("");
-  const cats = (sup && sup.categories) || [];
+  const cats = (sup && sup.categories) || [], cat = stack[stack.length - 1].p.cat; // a warning that AI does not work opens this with "ai"
   const status = t => t.status === "waiting" ? '<span class="pill">' + L("Replied", "উত্তর এসেছে") + "</span>" : t.status === "closed" ? '<span class="pill">' + L("Closed", "বন্ধ") + "</span>" : '<span class="pill a">' + L("Waiting", "অপেক্ষায়") + "</span>";
   const tickets = !S.acct ? '<div class="empty"><div class="art">💬</div>' + L("Sign in to send a problem report and see replies.", "সমস্যা জানাতে ও উত্তর দেখতে সাইন ইন করো।") + '<p><button class="btn" data-a="toAccount">' + L("Sign in", "সাইন ইন") + "</button></p></div>"
     : sup == null ? '<div class="empty"><span class="spin"></span></div>'
     : sup.error ? '<p class="small mute">' + esc(sup.error) + "</p>"
     : '<div class="card"><h2>' + L("Report a problem", "সমস্যা জানাও") + "</h2>" +
-      '<label class="f" for="tCat">' + L("What is it about?", "কী নিয়ে?") + '</label><select class="in" id="tCat"><option value="">' + L("Pick one", "একটি বেছে নাও") + "</option>" + cats.map(c => '<option value="' + esc(c.key) + '">' + esc(bn() ? c.bn : c.en) + "</option>").join("") + "</select>" +
+      '<label class="f" for="tCat">' + L("What is it about?", "কী নিয়ে?") + '</label><select class="in" id="tCat"><option value="">' + L("Pick one", "একটি বেছে নাও") + "</option>" + cats.map(c => '<option value="' + esc(c.key) + '"' + (c.key === cat ? " selected" : "") + ">" + esc(bn() ? c.bn : c.en) + "</option>").join("") + "</select>" +
       '<label class="f" for="tMsg">' + L("What happened?", "কী হয়েছে?") + '</label><textarea class="in" id="tMsg" rows="4" maxlength="3000"></textarea>' +
       '<button class="btn block" style="margin-top:10px" data-a="tSend">' + L("Send", "পাঠাও") + "</button></div>" +
       (sup.tickets.length ? "<h2>" + L("Your reports", "তোমার রিপোর্ট") + "</h2>" : "") +
@@ -1859,7 +1859,7 @@ ACT.tSend = async () => {
   const r = await api("POST", "/support", { category, message, page: from ? "app:" + from : "app:settings", app_version: (NB ? "android " : "web ") + APP_VERSION });
   if (r.status !== 201) return toast(apiErr(r, "message"));
   toast(L("Sent. We will reply here.", "পাঠানো হয়েছে। আমরা এখানেই উত্তর দেব।"));
-  supportCache = null; render();
+  supportCache = null; delete stack[stack.length - 1].p.cat; render();
 };
 ACT.tReply = async d => {
   const el = $("#tRe" + d.id), body = el ? el.value.trim() : "";

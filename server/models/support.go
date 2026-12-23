@@ -45,6 +45,7 @@ var TicketCategories = []TicketCategory{
 	{"account", "Sign-in or account", "সাইন ইন বা অ্যাকাউন্ট"},
 	{"question", "A wrong question or answer", "ভুল প্রশ্ন বা উত্তর"},
 	{"exam", "Live exam or mock test", "লাইভ পরীক্ষা বা মডেল টেস্ট"},
+	{"ai", "AI is not working", "AI কাজ করছে না"},
 	{"app", "The app or website is not working", "অ্যাপ বা ওয়েবসাইট কাজ করছে না"},
 	{"other", "Something else", "অন্য কিছু"},
 }
