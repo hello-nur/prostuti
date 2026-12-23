@@ -127,7 +127,7 @@ func ProgressOf(ctx context.Context, attempt *models.Attempt) (*SetProgress, err
 	}
 
 	pace, err := db.Select[float64](ctx, `select cast(coalesce(percentile_cont(0.6) within group (order by took), ?) as double precision) from (
-			select extract(epoch from ai_ready_at - ai_started_at) / total as took from attempts
+			select extract(epoch from ai_ready_at - ai_started_at) / greatest(cast(settings->>'count' as integer), 1) as took from attempts
 			where ai_status = ? and total > 0 and ai_ready_at - ai_started_at > interval '3 seconds'
 			order by id desc limit 30) t`, usualPace, models.AIReady)
 	if err != nil {
