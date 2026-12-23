@@ -50,8 +50,8 @@ export default function Adaptive({ flagged, counts, filters, tracks, adaptive, d
     const count = (flag: string) => counts.find((c) => c.flag === flag)?.count ?? 0;
 
     return (
-        <AdminLayout title="Adaptive difficulty">
-            <h1 className="text-2xl font-bold">Adaptive difficulty · অ্যাডাপ্টিভ কাঠিন্য</h1>
+        <AdminLayout title="Too easy or too hard">
+            <h1 className="text-2xl font-bold">Too easy or too hard · খুব সহজ বা কঠিন</h1>
             <p className="mt-1 text-sm text-mute">
                 Every night the server measures each question from students’ answers: how hard it is, and how well it
                 separates strong students from weak ones. It also estimates each student’s ability per subject (

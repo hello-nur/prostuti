@@ -49,8 +49,8 @@ export default function Curriculum({
     const versions = new Map(tracks.map((t) => [t.slug, t]));
 
     return (
-        <AdminLayout title="Curriculum versions">
-            <h1 className="text-2xl font-bold">Curriculum versions · শিক্ষাক্রম</h1>
+        <AdminLayout title="New curriculum">
+            <h1 className="text-2xl font-bold">New curriculum · নতুন শিক্ষাক্রম</h1>
             <p className="mt-1 text-sm text-mute">
                 Give a group a parallel version for a new curriculum, copy the old chapters’ questions that still apply,
                 then set the day its new students start on it. Students already in the group stay on their version, so

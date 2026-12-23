@@ -51,8 +51,8 @@ export default function NotificationsPage({
     const err = (k: string) => (form.errors as Record<string, string>)[k];
 
     return (
-        <AdminLayout title="Notifications">
-            <h1 className="text-2xl font-bold">Notifications · নোটিফিকেশন</h1>
+        <AdminLayout title="Reminders">
+            <h1 className="text-2xl font-bold">Reminders · রিমাইন্ডার</h1>
             <p className="mt-1 text-sm text-mute">
                 Students get messages in their inbox, as a push on the Android app or the website, and by email for news
                 and assignments. Each student picks what they get. Nothing is pushed during quiet hours; it waits until

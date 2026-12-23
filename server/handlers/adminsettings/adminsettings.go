@@ -100,22 +100,14 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	next := keepSecrets(form.Settings, old, form.Clear)
+	next := keepSecrets(onPage(old, form.Settings), old, form.Clear)
 	if !user.Can(r, permissions.AISettings, models.Anywhere) {
 		next = keepAI(next, old)
 	}
 	if next.StaffTwoFactor != old.StaffTwoFactor && !user.IsSuperAdmin(r) {
 		return web.Abort(403)
 	}
-	// The study rules have their own page; this form never sends them.
-	next.Study = old.Study
-	next.Public = old.Public
-	next.App = old.App
-	// Phase 2 areas have their own pages too.
-	next.Community, next.Leagues, next.Notifications = old.Community, old.Leagues, old.Notifications
-	next.CQMarking, next.SnapPerDay, next.IELTSPerDay = old.CQMarking, old.SnapPerDay, old.IELTSPerDay
 	next.MediaURL = strings.TrimRight(strings.TrimSpace(next.MediaURL), "/")
-	next.AITakaPerMillion, next.SMSTaka, next.ServerTakaPerMonth = old.AITakaPerMillion, old.SMSTaka, old.ServerTakaPerMonth
 	next.AlertContact = strings.TrimSpace(next.AlertContact)
 	if len(next.Curricula) == 0 {
 		next.Curricula = settings.Defaults().Curricula
@@ -143,6 +135,30 @@ func Update(r *web.Request) *web.Response {
 	inertia.Flash(r, "toast", "Settings saved.")
 
 	return web.Back()
+}
+
+// onPage is the saved settings with only this page's fields taken from the form. Everything else, such as the study
+// rules, leagues and question pools, has its own page and is not in the form, so it must stay as it was.
+func onPage(saved, form settings.Settings) settings.Settings {
+	next := saved
+	next.GoogleLogin, next.AndroidClientIDs = form.GoogleLogin, form.AndroidClientIDs
+	next.Registration, next.SMSVerify, next.EmailVerify = form.Registration, form.SMSVerify, form.EmailVerify
+	next.PhoneLogin, next.SMSGateway, next.SMSURL = form.PhoneLogin, form.SMSGateway, form.SMSURL
+	next.SMSMethod, next.SMSBody = form.SMSMethod, form.SMSBody
+	next.SMSAPIKey, next.SMSSenderID = form.SMSAPIKey, form.SMSSenderID
+	next.OTPMessage, next.OTPMinutes, next.OTPPerDay = form.OTPMessage, form.OTPMinutes, form.OTPPerDay
+	next.StudentAI, next.GroqKey, next.GeminiKey = form.StudentAI, form.GroqKey, form.GeminiKey
+	next.GroqModels, next.GeminiModels = form.GroqModels, form.GeminiModels
+	next.AIPracticePerDay, next.TutorPerDay, next.AIMonthlyTokens = form.AIPracticePerDay, form.TutorPerDay, form.AIMonthlyTokens
+	next.StaffTwoFactor, next.StaffSessionMinutes = form.StaffTwoFactor, form.StaffSessionMinutes
+	next.Curricula, next.CoverageTarget = form.Curricula, form.CoverageTarget
+	next.QualitySamplePercent, next.DeleteAfterDays = form.QualitySamplePercent, form.DeleteAfterDays
+	next.StudyChangeFreeLimit, next.StudyChangeWindowDays = form.StudyChangeFreeLimit, form.StudyChangeWindowDays
+	next.SupportEmail, next.SupportPhone, next.Notice = form.SupportEmail, form.SupportPhone, form.Notice
+	next.ResultSMSNumber, next.MediaURL = form.ResultSMSNumber, form.MediaURL
+	next.AlertThreshold, next.AlertContact = form.AlertThreshold, form.AlertContact
+
+	return next
 }
 
 // keepAI leaves the AI keys and limits as they were, for staff who may change the other settings but not ai.settings.

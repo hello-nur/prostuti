@@ -17,8 +17,8 @@ export default function Success({
     const form = useForm({ taka_per_million: takaPerMillion });
 
     return (
-        <AdminLayout title="Success measures">
-            <h1 className="text-2xl font-bold">Success measures · সাফল্যের মাপকাঠি</h1>
+        <AdminLayout title="Student numbers">
+            <h1 className="text-2xl font-bold">Student numbers · শিক্ষার্থীর হিসাব</h1>
             <p className="mt-1 text-sm text-mute">
                 Worked out every night at 12:45 AM Bangladesh time for the day just ended. Weeks end on the latest
                 worked-out day. A 7-day streak here means active on all seven days of the week.
