@@ -15,6 +15,7 @@ import (
 	"go.laravel.com/webtest"
 
 	"app/actions"
+	"app/catalog"
 	"app/database/factories"
 	"app/models"
 	"app/settings"
@@ -255,10 +256,19 @@ func TestStudentsSeeTheirProgress(t *testing.T) {
 
 func TestProgressListsWeakChaptersReadyToPractise(t *testing.T) {
 	client := tests.New(t)
-	fillSubject(t, client, "ssc_phy", 10)
 	student := client.Create(factories.Student)
 	physics := subject(t, client, "ssc_phy")
 	chapter := chapterOf(t, client, "ssc_phy", 1)
+	// Enough questions in one chapter for it to count as weak, whatever the seeded bank already has there.
+	for i := range catalog.WeakAfter + 1 {
+		_, err := actions.CreateQuestion(client.Context(), actions.QuestionInput{
+			Type: models.MCQ, SubjectID: physics.ID, ChapterID: chapter.ID, Stem: fmt.Sprintf("Weak chapter question %d?", i),
+			Options: []string{"a", "b", "c", "d"}, Difficulty: 3, Status: models.Published, Origin: models.FromManual,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
 
 	client.ActingAs(&student).Post("/tests", url.Values{
 		"mode": {"practice"}, "subject_ids[0]": {id(physics.ID)}, "chapter_ids[0]": {id(chapter.ID)}, "count": {"10"},

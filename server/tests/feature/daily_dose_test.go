@@ -305,11 +305,13 @@ func TestHomeMarksADaySavedByAStreakFreeze(t *testing.T) {
 	finish(day1.AddDate(0, 0, 8))
 	client.TravelTo(day1.AddDate(0, 0, 9).Add(6 * time.Hour))
 
+	// The week ends today, day 10: day 8 (index 4) was frozen, day 9 (index 5) done, today (index 6) not yet.
 	client.ActingAs(&student).Get("/dashboard").AssertOK().
-		AssertProp("week.4.done", true).
-		AssertProp("week.4.frozen", false).
-		AssertProp("week.5.done", false).
-		AssertProp("week.5.frozen", true).
-		AssertProp("week.6.done", true).
+		AssertProp("week.3.done", true).
+		AssertProp("week.4.done", false).
+		AssertProp("week.4.frozen", true).
+		AssertProp("week.5.done", true).
+		AssertProp("week.5.frozen", false).
+		AssertProp("week.6.done", false).
 		AssertProp("week.6.frozen", false)
 }
