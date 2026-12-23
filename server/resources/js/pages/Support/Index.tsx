@@ -12,12 +12,18 @@ export default function SupportIndex({
     tickets,
     categories,
     page,
+    category,
 }: {
     tickets: Paginated<SupportTicket>;
     categories: TicketCategory[];
     page: string;
+    category: string;
 }) {
-    const form = useForm({ category: '', message: '', page: page ?? '' });
+    const form = useForm({
+        category: categories.some((c) => c.key === category) ? category : '',
+        message: '',
+        page: page ?? '',
+    });
     const label = (key: string) => {
         const c = categories.find((c) => c.key === key);
         return c ? say(c.en, c.bn) : key;
@@ -40,7 +46,10 @@ export default function SupportIndex({
                 className="card mt-4 space-y-3 p-5"
                 onSubmit={(e) => {
                     e.preventDefault();
-                    form.post('/support', { preserveScroll: true, onSuccess: () => form.reset('message', 'category') });
+                    form.post('/support', {
+                        preserveScroll: true,
+                        onSuccess: () => form.setData({ category: '', message: '', page: '' }),
+                    });
                 }}
             >
                 <label className="block text-sm font-medium">

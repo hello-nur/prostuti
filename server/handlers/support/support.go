@@ -16,6 +16,8 @@ import (
 
 type Query struct {
 	Page string `json:"page"`
+	// Category is the topic to pick for them, such as ai from the warning that AI does not work.
+	Category string `json:"category"`
 }
 
 func Index(r *web.Request) *web.Response {
@@ -41,6 +43,7 @@ func Index(r *web.Request) *web.Response {
 		"tickets":    tickets,
 		"categories": models.TicketCategories,
 		"page":       query.Page,
+		"category":   query.Category,
 	})
 }
 

@@ -41,21 +41,54 @@ func TestAReplyToAReportNotifiesTheOtherSide(t *testing.T) {
 	// The page with the answer clears it, on the same visit.
 	client.ActingAs(&student).Get("/support").AssertOK().AssertProp("auth.user.unread_inbox", 0)
 
-	// Nobody has the report yet, so the student's answer only shows as waiting work.
-	reply := func() {
-		client.ActingAs(&student).From("/support").Post("/support/"+id(ticket.ID)+"/replies", url.Values{"body": {"Still frozen."}}).AssertRedirectBackWithoutErrors()
-	}
-	reply()
-	if got := messagesOf(t, client, support.ID); len(got) != 0 {
-		t.Fatalf("want no message for a report nobody has, got %+v", got)
-	}
-	client.ActingAs(&support).From(page).Put(page, url.Values{"status": {"open"}, "assigned_to": {id(support.ID)}}).AssertRedirectBackWithoutErrors()
-	reply()
-	if got := messagesOf(t, client, support.ID); len(got) != 1 || got[0].Kind != models.NoteStaff || *got[0].URL != page {
-		t.Fatalf("want the assignee notified, got %+v", got)
+	client.ActingAs(&student).From("/support").Post("/support/"+id(ticket.ID)+"/replies", url.Values{"body": {"Still frozen."}}).AssertRedirectBackWithoutErrors()
+	got = messagesOf(t, client, support.ID)
+	if len(got) != 2 || got[1].Kind != models.NoteStaff || *got[1].URL != page || got[1].BodyEn != "The app or website is not working: Still frozen." {
+		t.Fatalf("want support notified of the report and the answer, got %+v", got)
 	}
 	client.ActingAs(&support).Get("/admin").AssertProp("auth.user.unread_inbox", 1)
 	client.ActingAs(&support).Get(page).AssertOK().AssertProp("auth.user.unread_inbox", 0)
+}
+
+func TestMessagesReachWhoeverAnswersThemUntilOneDoes(t *testing.T) {
+	client := tests.New(t)
+	student := client.Create(studentFrom("ssc-science", "Dhaka"))
+	support := client.Create(factories.WithRole(models.SupportRole, models.Scope{}))
+	owner := client.Create(factories.WithRole(models.SuperAdminRole, models.Scope{}))
+	reviewer := client.Create(factories.WithRole(models.ReviewerRole, models.Scope{}))
+	unread := func(u models.User, want int) {
+		t.Helper()
+		if n, err := actions.UnreadInbox(client.Context(), u.ID); err != nil || n != want {
+			t.Fatalf("want %d unread for %s, got %d (%v)", want, u.Name, n, err)
+		}
+	}
+
+	// The warning that AI does not work opens the form with its topic picked.
+	client.ActingAs(&student).Get("/support?category=ai&page=/ai-practice").AssertOK().AssertProp("category", "ai").AssertProp("page", "/ai-practice")
+	client.ActingAs(&student).Post("/support", url.Values{"category": {"ai"}, "message": {"My Groq key does not work."}, "page": {"/ai-practice"}}).AssertRedirect("/support")
+	unread(support, 1)
+	unread(owner, 1)
+	unread(reviewer, 0)
+	unread(student, 0)
+
+	// One answer clears it for everyone, and then only the person it is assigned to hears back.
+	ticket, err := model.Query[models.SupportTicket]().First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := "/admin/tickets/" + id(ticket.ID)
+	client.ActingAs(&support).Get(page).AssertOK().AssertProp("reporter.study.own_ai_key", "")
+	client.ActingAs(&support).From(page).Post(page+"/replies", url.Values{"body": {"Make a new key and save it."}}).AssertRedirectBackWithoutErrors()
+	unread(owner, 0)
+	unread(student, 1)
+	client.ActingAs(&support).From(page).Put(page, url.Values{"status": {"waiting"}, "assigned_to": {id(support.ID)}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&student).From("/support").Post("/support/"+id(ticket.ID)+"/replies", url.Values{"body": {"It works now."}}).AssertRedirectBackWithoutErrors()
+	unread(support, 1)
+	unread(owner, 0)
+	// The report also waits in the bell's list of work, which does not count it a second time.
+	client.ActingAs(&support).Get("/admin").AssertProp("alerts.0.count", 1).AssertProp("alerts.0.new", 0)
+	client.ActingAs(&owner).From(page).Put(page, url.Values{"status": {"closed"}}).AssertRedirectBackWithoutErrors()
+	unread(support, 0)
 }
 
 func TestEveryRoleMarksNotificationsReadAndUnread(t *testing.T) {
@@ -99,29 +132,35 @@ func TestEveryRoleMarksNotificationsReadAndUnread(t *testing.T) {
 func TestTheStaffBellCountsOnlyWorkThatCameAfterItWasRead(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.Student)
-	support := client.Create(factories.WithRole(models.SupportRole, models.Scope{}))
-	colleague := client.Create(factories.WithRole(models.SupportRole, models.Scope{}))
-	first := openTicket(t, client, &student, "One is broken.")
-	openTicket(t, client, &student, "Two is broken.")
-	const alert = "/admin/tickets?status=open"
-
-	client.ActingAs(&student).GetJSON("/admin/bell").AssertForbidden()
-	client.ActingAs(&support).GetJSON("/admin/bell").AssertOK().AssertJSONPath("alerts.0.new", 2)
-	client.ActingAs(&support).Get("/admin").AssertProp("alerts.0.new", 2)
-	// Opening the page an alert leads to reads it.
-	client.ActingAs(&support).Get(alert).AssertOK().AssertProp("alerts.0.count", 2).AssertProp("alerts.0.new", 0)
-	client.ActingAs(&support).Get("/admin").AssertProp("alerts.0.new", 0)
-	client.ActingAs(&colleague).GetJSON("/admin/bell").AssertJSONPath("alerts.0.new", 2)
-
-	// One is answered and another arrives: the total is two again, and one of them is new.
-	if err := model.Update(client.Context(), first, db.Values{"status": models.TicketClosed}); err != nil {
+	reviewer := client.Create(factories.WithRole(models.ReviewerRole, models.Scope{}))
+	colleague := client.Create(factories.WithRole(models.ReviewerRole, models.Scope{}))
+	questions, err := model.Query[models.Question]().OrderBy("id").Limit(3).Get(client.Context())
+	if err != nil {
 		t.Fatal(err)
 	}
-	client.ActingAs(&support).GetJSON("/admin/bell").AssertJSONPath("alerts.0.count", 1).AssertJSONPath("alerts.0.new", 0)
-	openTicket(t, client, &student, "Three is broken.")
-	client.ActingAs(&support).Get("/admin").AssertProp("alerts.0.count", 2).AssertProp("alerts.0.new", 1)
-	client.ActingAs(&support).PutJSON("/admin/bell", nil).AssertOK().AssertJSONPath("alerts.0.new", 0)
-	client.ActingAs(&support).Get("/admin/inbox").AssertOK().AssertInertia("Admin/Inbox")
+	set := func(q models.Question, status models.QuestionStatus) {
+		t.Helper()
+		if _, err := db.Table("questions").WhereEq("id", q.ID).Update(client.Context(), db.Values{"status": status}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	set(questions[0], models.InReview)
+	set(questions[1], models.InReview)
+
+	client.ActingAs(&student).GetJSON("/admin/bell").AssertForbidden()
+	client.ActingAs(&reviewer).GetJSON("/admin/bell").AssertOK().AssertJSONPath("alerts.0.new", 2)
+	// Opening the page an alert leads to reads it.
+	client.ActingAs(&reviewer).Get("/admin/review").AssertOK().AssertProp("alerts.0.count", 2).AssertProp("alerts.0.new", 0)
+	client.ActingAs(&reviewer).Get("/admin").AssertProp("alerts.0.new", 0)
+	client.ActingAs(&colleague).GetJSON("/admin/bell").AssertJSONPath("alerts.0.new", 2)
+
+	// One is done and another arrives: the total is two again, and one of them is new.
+	set(questions[0], models.Published)
+	client.ActingAs(&reviewer).GetJSON("/admin/bell").AssertJSONPath("alerts.0.count", 1).AssertJSONPath("alerts.0.new", 0)
+	set(questions[2], models.InReview)
+	client.ActingAs(&reviewer).Get("/admin").AssertProp("alerts.0.count", 2).AssertProp("alerts.0.new", 1)
+	client.ActingAs(&reviewer).PutJSON("/admin/bell", nil).AssertOK().AssertJSONPath("alerts.0.new", 0)
+	client.ActingAs(&reviewer).Get("/admin/inbox").AssertOK().AssertInertia("Admin/Inbox")
 }
 
 func TestATicketShowsItsReportersProfile(t *testing.T) {
