@@ -12,13 +12,6 @@ import (
 	"go.laravel.com/model"
 
 	"app/models"
-	"app/services"
-	"app/settings"
-)
-
-var (
-	ErrStudyAIOff = errors.New("AI practice and the tutor are turned off right now")
-	ErrAILimit    = errors.New("you have used today's AI limit: try again tomorrow, or practise the question bank")
 )
 
 type AIPracticeRequest struct {
@@ -124,38 +117,4 @@ func AIPracticeUsed(ctx context.Context, userID int64) (int, error) {
 		Count(ctx)
 
 	return int(n), err
-}
-
-// studyAI returns the settings when students may use AI now, or why they may not.
-// StudyAIOn reports whether students can use AI practice and the tutor right now: switched on, a key set and the
-// monthly budget not spent. Pages use it so a student never fills in a form that can only fail.
-func StudyAIOn(ctx context.Context) bool {
-	_, err := studyAI(ctx)
-	return err == nil
-}
-
-func studyAI(ctx context.Context) (settings.Settings, error) {
-	cfg, err := settings.Get(ctx)
-	if err != nil {
-		return cfg, err
-	}
-	if !cfg.StudentAI {
-		return cfg, ErrStudyAIOff
-	}
-
-	client, err := services.AI(ctx)
-	if err != nil {
-		return cfg, err
-	}
-	if !client.Configured() {
-		return cfg, ErrStudyAIOff
-	}
-	if over, err := client.OverBudget(ctx); err != nil || over {
-		if err == nil {
-			err = ErrStudyAIOff
-		}
-		return cfg, err
-	}
-
-	return cfg, nil
 }

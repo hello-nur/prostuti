@@ -46,10 +46,11 @@ export default function Privacy() {
             <h2>AI features</h2>
             <p>
                 AI practice and the AI tutor send your question or message, with the chapter it is about, to an AI
-                provider (currently Groq or Google Gemini) to write a reply. We do not send your name, email or phone
-                number with it. Each student has a daily limit. If you save your own AI key, the tutor uses it, and AI
-                practice and AI tests use it only if you allow that on your profile. Questions written for one student
-                may be shown to others, without saying who asked for them.
+                provider (currently Groq) to write a reply. Photos of questions and answers, and your IELTS answers and
+                recordings, are sent the same way when you ask AI to explain, mark or score them. We do not send your
+                name, email or phone number with it. AI on your account runs on the Groq key you save on your profile.
+                We keep that key encrypted and use it only for your own requests; you can remove it at any time.
+                Questions written for one student may be shown to others, without saying who asked for them.
             </p>
 
             <h2>Who can see your data</h2>

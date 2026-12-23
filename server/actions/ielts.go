@@ -11,8 +11,8 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
+	"app/ai"
 	"app/models"
-	"app/services"
 )
 
 var (
@@ -71,24 +71,25 @@ func IELTSUsed(ctx context.Context, userID int64) (int, error) {
 	return int(n), err
 }
 
-// IELTSOpen returns the daily limit when a student may send an answer now, or why not.
+// IELTSOpen returns the daily limit (0 for none) when a student may send an answer now, or why not.
 func IELTSOpen(ctx context.Context, userID int64) (int, error) {
-	cfg, err := studyAI(ctx)
+	access, cfg, err := StudentAI(ctx, userID)
 	if err != nil {
-		return cfg.IELTSPerDay, err
+		return 0, err
 	}
 	if cfg.IELTSPerDay <= 0 {
 		return 0, ErrIELTSOff
 	}
-	used, err := IELTSUsed(ctx, userID)
-	if err != nil {
-		return cfg.IELTSPerDay, err
+	limit := access.limited(cfg.IELTSPerDay)
+	if limit == 0 {
+		return 0, nil
 	}
-	if used >= cfg.IELTSPerDay {
-		return cfg.IELTSPerDay, ErrAILimit
+	used, err := IELTSUsed(ctx, userID)
+	if err == nil && used >= limit {
+		err = ErrAILimit
 	}
 
-	return cfg.IELTSPerDay, nil
+	return limit, err
 }
 
 // StartIELTSWriting saves a student's answer to a Writing prompt; jobs.ScoreIELTSWriting then scores it.
@@ -129,24 +130,23 @@ func ScoreIELTSWriting(ctx context.Context, id int64) error {
 	if w.Status != models.WritingPending || w.Question == nil {
 		return nil
 	}
-	client, err := services.AI(ctx)
-	if err != nil {
+	if err := startAI(ctx, AIWriting, w.ID); err != nil {
 		return err
 	}
-	got, err := client.ScoreIELTS(ctx, w.Task, w.Question.Stem, w.Essay, w.Words, &w.UserID)
+	access, _, err := StudentAI(ctx, w.UserID)
+	var got ai.IELTSScore
+	if err == nil {
+		got, err = access.Client.ScoreIELTS(ctx, w.Task, w.Question.Stem, w.Essay, w.Words, &w.UserID)
+	}
 	if err != nil {
-		message := err.Error()
-		if len(message) > 480 {
-			message = message[:480] + "…"
-		}
-		return model.Update(ctx, &w, db.Values{"status": models.WritingFailed, "error": message})
+		return endAI(ctx, AIWriting, w.ID, w.UserID, nil, err)
 	}
 	band := func(b float64) float64 { return math.Min(9, math.Max(0, math.Round(b))) }
 	b := models.Bands{Task: band(got.Task), Coherence: band(got.Coherence), Lexical: band(got.Lexical), Grammar: band(got.Grammar)}
 	b.Overall = OverallBand(b.Task, b.Coherence, b.Lexical, b.Grammar)
 
-	return model.Update(ctx, &w, db.Values{
+	return endAI(ctx, AIWriting, w.ID, w.UserID, db.Values{
 		"status": models.WritingScored, "bands": db.JSON[models.Bands]{V: b},
 		"feedback_en": got.FeedbackEn, "feedback_bn": got.FeedbackBn,
-	})
+	}, nil)
 }

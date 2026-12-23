@@ -27,6 +27,19 @@ func changeSettings(t *testing.T, client interface{ Context() context.Context },
 	}
 }
 
+// shareSiteAI lets students without a key of their own use the site's, with the daily limits from Settings.
+func shareSiteAI(t *testing.T, client interface{ Context() context.Context }) {
+	t.Helper()
+	s, err := settings.Get(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.ShareSiteAI = true
+	if err := settings.Save(client.Context(), s, nil); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func signUp(phone string) url.Values {
 	return url.Values{"name": {"Rahim Uddin"}, "phone": {phone}, "password": {"secret-pass"}}
 }

@@ -1,5 +1,5 @@
-// Package profileaikeys saves the student's own Groq or Gemini key for the AI tutor and, when they say so, their AI sets. Keys are stored encrypted and
-// never sent back to the browser: the profile only shows whether each one is set.
+// Package profileaikeys saves the student's own Groq key, which every AI feature on their account runs on. The key is
+// stored encrypted and never sent back to the browser: the profile only shows whether it is set.
 package profileaikeys
 
 import (
@@ -21,14 +21,15 @@ const (
 	Gemini = "gemini"
 )
 
-// Status says which keys the student has saved, with each key's last four characters so they can tell them apart.
+// Status says which keys the student has saved, with each key's last four characters so they can tell them apart. A
+// Gemini key from before keys were Groq only is no longer used, but the student can still see and remove it.
 func Status(r *web.Request, userID int64) (map[string]any, error) {
 	key, err := actions.StudentAIKey(r, userID)
 	if err != nil {
 		return nil, err
 	}
 
-	return map[string]any{"groq": hint(key.Groq()), "gemini": hint(key.Gemini()), "for_sets": key.ForSets}, nil
+	return map[string]any{"groq": hint(key.Groq()), "gemini": hint(key.Gemini())}, nil
 }
 
 func hint(key string) *string {
@@ -41,65 +42,39 @@ func hint(key string) *string {
 }
 
 type Keys struct {
-	GroqKey   *string `json:"groq_key"`
-	GeminiKey *string `json:"gemini_key"`
-	// ForSets lets the key write the student's AI practice sets and tests too; left out, it stays as it was.
-	ForSets *bool `json:"for_sets"`
+	GroqKey string `json:"groq_key"`
 }
 
 func (f *Keys) Rules() validation.Rules {
-	return validation.For(f,
-		rule.Field(&f.GroqKey, rule.Max(200), rule.Regex(`^\S*$`)),
-		rule.Field(&f.GeminiKey, rule.Max(200), rule.Regex(`^\S*$`)),
-	)
+	return validation.For(f, rule.Field(&f.GroqKey, rule.Max(200), rule.Regex(`^\S*$`)))
 }
 
-// Update saves the keys the student typed; a blank field keeps the key already saved.
+// Update saves the key the student typed.
 func Update(r *web.Request) *web.Response {
 	form, err := r.Validate[Keys]()
 	if err != nil {
 		return web.Fail(err)
 	}
-	groq, gemini := clean(form.GroqKey), clean(form.GeminiKey)
-	// The two keys look different, and a key pasted in the wrong box would only fail later with a confusing error.
-	if strings.HasPrefix(groq, "AIza") {
-		return web.Invalid("groq_key", "This looks like a Google Gemini key. Paste it in the Gemini box.")
+	groq := strings.TrimSpace(form.GroqKey)
+	if groq == "" {
+		return web.Invalid("groq_key", "Paste your Groq key first.")
 	}
-	if strings.HasPrefix(gemini, "gsk_") {
-		return web.Invalid("gemini_key", "This looks like a Groq key. Paste it in the Groq box.")
+	// A key from another website would only fail later with a confusing error.
+	if !strings.HasPrefix(groq, "gsk_") {
+		return web.Invalid("groq_key", "This is not a Groq key. A Groq key starts with gsk_.")
 	}
 
-	user := models.CurrentUser(r)
-	key, err := actions.StudentAIKey(r, user.ID)
+	key, err := actions.StudentAIKey(r, models.CurrentUser(r).ID)
 	if err != nil {
 		return web.Fail(err)
 	}
-	onlyUse := groq == "" && gemini == ""
-	if onlyUse && (key.ID == 0 || form.ForSets == nil) {
-		return web.Invalid("groq_key", "Paste a Groq or Gemini key first.")
-	}
-	if form.ForSets != nil {
-		key.ForSets = *form.ForSets
-	}
-	if groq != "" {
-		v := crypt.NewEncrypted(groq)
-		key.GroqKey = &v
-	}
-	if gemini != "" {
-		v := crypt.NewEncrypted(gemini)
-		key.GeminiKey = &v
-	}
+	v := crypt.NewEncrypted(groq)
+	key.GroqKey = &v
 	if err := save(r, &key); err != nil {
 		return web.Fail(err)
 	}
 
-	message := "AI key saved. Your tutor now uses it, with no daily limit."
-	if onlyUse {
-		message = "Saved."
-	} else if key.ForSets {
-		message = "AI key saved. Your tutor, AI practice and AI tests now use it, with no daily limit."
-	}
-	lang.Flash(r, "toast", message)
+	lang.Flash(r, "toast", "AI key saved. AI now works on your account, with no daily limit from Prostuti.")
 	return web.Back()
 }
 
@@ -140,12 +115,4 @@ func save(r *web.Request, key *models.AIKey) error {
 	default:
 		return model.Save(r, key)
 	}
-}
-
-func clean(s *string) string {
-	if s == nil {
-		return ""
-	}
-
-	return strings.TrimSpace(*s)
 }

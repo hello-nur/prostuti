@@ -127,5 +127,10 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("IELTS/Result", inertia.Props{"writing": w})
+	wait, problem, err := actions.AIPage(r, actions.AIWriting, w.ID, w.UserID, w.Status, w.CreatedAt, w.AIStartedAt, w.Error)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("IELTS/Result", inertia.Props{"writing": w, "wait": wait, "problem": problem})
 }

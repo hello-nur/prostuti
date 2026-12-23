@@ -23,3 +23,8 @@ func (MarkCQAnswer) JobOptions() queue.Options {
 func (j MarkCQAnswer) Handle(ctx context.Context) error {
 	return actions.MarkCQAnswer(ctx, j.AnswerID)
 }
+
+// Failed ends the request when the job was cut off, so its page never waits forever.
+func (j MarkCQAnswer) Failed(ctx context.Context, err error) error {
+	return actions.FailAI(ctx, actions.AIMarking, j.AnswerID, err)
+}

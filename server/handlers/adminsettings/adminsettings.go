@@ -147,7 +147,7 @@ func onPage(saved, form settings.Settings) settings.Settings {
 	next.SMSMethod, next.SMSBody = form.SMSMethod, form.SMSBody
 	next.SMSAPIKey, next.SMSSenderID = form.SMSAPIKey, form.SMSSenderID
 	next.OTPMessage, next.OTPMinutes, next.OTPPerDay = form.OTPMessage, form.OTPMinutes, form.OTPPerDay
-	next.StudentAI, next.GroqKey, next.GeminiKey = form.StudentAI, form.GroqKey, form.GeminiKey
+	next.StudentAI, next.ShareSiteAI, next.GroqKey, next.GeminiKey = form.StudentAI, form.ShareSiteAI, form.GroqKey, form.GeminiKey
 	next.GroqModels, next.GeminiModels = form.GroqModels, form.GeminiModels
 	next.AIPracticePerDay, next.TutorPerDay, next.AIMonthlyTokens = form.AIPracticePerDay, form.TutorPerDay, form.AIMonthlyTokens
 	next.StaffTwoFactor, next.StaffSessionMinutes = form.StaffTwoFactor, form.StaffSessionMinutes
@@ -163,7 +163,7 @@ func onPage(saved, form settings.Settings) settings.Settings {
 
 // keepAI leaves the AI keys and limits as they were, for staff who may change the other settings but not ai.settings.
 func keepAI(next, old settings.Settings) settings.Settings {
-	next.StudentAI = old.StudentAI
+	next.StudentAI, next.ShareSiteAI = old.StudentAI, old.ShareSiteAI
 	next.GroqKey, next.GeminiKey = old.GroqKey, old.GeminiKey
 	next.GroqModels, next.GeminiModels = old.GroqModels, old.GeminiModels
 	next.AIPracticePerDay, next.TutorPerDay, next.AIMonthlyTokens = old.AIPracticePerDay, old.TutorPerDay, old.AIMonthlyTokens
@@ -238,6 +238,7 @@ func public(s settings.Settings) map[string]any {
 		"otp_minutes":              s.OTPMinutes,
 		"otp_per_day":              s.OTPPerDay,
 		"student_ai":               s.StudentAI,
+		"share_site_ai":            s.ShareSiteAI,
 		"groq_models":              s.GroqModels,
 		"gemini_models":            s.GeminiModels,
 		"ai_practice_per_day":      s.AIPracticePerDay,

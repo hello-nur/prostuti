@@ -101,7 +101,12 @@ func Show(r *web.Request) *web.Response {
 		snap.Chapter = &chapter
 	}
 
-	return inertia.Render("Snap/Show", inertia.Props{"snap": snap})
+	wait, problem, err := actions.AIPage(r, actions.AISnap, snap.ID, snap.UserID, snap.Status, snap.CreatedAt, snap.AIStartedAt, snap.Error)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Snap/Show", inertia.Props{"snap": snap, "wait": wait, "problem": problem})
 }
 
 // Photo shows the student their own photo.

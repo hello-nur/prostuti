@@ -16,6 +16,7 @@ import (
 	"app/handlers/admission"
 	"app/handlers/aikeytests"
 	"app/handlers/aipractice"
+	"app/handlers/aiqueue"
 	"app/handlers/answers"
 	"app/handlers/assignmentattempts"
 	"app/handlers/attemptexits"
@@ -202,6 +203,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Put("/inbox/{message}", inbox.Update).Name("inbox.update")
 			route.Get("/bell", bell.Show).Name("bell.show").Middleware(middleware.ThrottlePerMinute(60).WithBucket("bell"))
 			route.Put("/bell", bell.Update).Name("bell.update")
+			route.Get("/ai-queue", aiqueue.Show).Name("ai-queue.show").Middleware(middleware.ThrottlePerMinute(60).WithBucket("ai-queue"))
 			route.Get("/cq-answers/{answer}/parts/{part}/image", cqanswers.Image).Name("cq-answers.image")
 			route.Put("/notification-prefs", notificationprefs.Update).Name("notification-prefs.update")
 			route.Post("/push-subscriptions", pushsubscriptions.Store).Name("push-subscriptions.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("push-subscriptions"))

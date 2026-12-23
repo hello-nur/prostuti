@@ -10,6 +10,7 @@ const kinds: Record<string, string> = {
     account: '🔒',
     support: '💬',
     staff: '💬',
+    ai: '✨',
 };
 
 const when = (iso: string) =>

@@ -17,6 +17,7 @@ import (
 
 func TestStaffFillAndLimitIELTSPractice(t *testing.T) {
 	client := tests.New(t)
+	shareSiteAI(t, client)
 	ctx := client.Context()
 	student := client.Create(factories.Student)
 	admin := client.Create(factories.SuperAdmin)

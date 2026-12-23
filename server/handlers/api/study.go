@@ -131,6 +131,9 @@ func Attempt(r *web.Request) *web.Response {
 	if _, err := actions.CloseStaleAISet(r, &attempt); err != nil {
 		return web.Fail(err)
 	}
+	if err := actions.OpenAISet(r, &attempt); err != nil {
+		return web.Fail(err)
+	}
 	if !attempt.IsFinished() && attempt.IsExpired(date.Now(r)) {
 		if err := actions.Submit(r, &attempt); err != nil {
 			return web.Fail(err)

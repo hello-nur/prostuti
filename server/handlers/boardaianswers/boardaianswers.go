@@ -20,10 +20,10 @@ func Store(r *web.Request) *web.Response {
 	if q.Status == models.BoardRejected {
 		return web.Invalid("ai", "This question was rejected.")
 	}
-	if !actions.StudyAIOn(r) {
-		return web.Invalid("ai", "The AI is off: check the key, the budget and the student AI switch in Settings.")
+	if !actions.SiteAIOn(r) {
+		return web.Invalid("ai", "The AI is off: check the site's key and its monthly budget in Settings.")
 	}
-	if err := board.AskAI(r, q.ID); err != nil {
+	if err := board.AskAI(r, q.ID, true); err != nil {
 		return web.Fail(err)
 	}
 	if err := actions.Audit(r, "board.ai_asked", "board_question", q.ID, nil); err != nil {

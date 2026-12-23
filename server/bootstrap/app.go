@@ -185,6 +185,11 @@ func share(r *web.Request) (inertia.Props, error) {
 			return map[string]any{"user": me}, nil
 		})
 
+		if !strings.HasPrefix(r.URL.Path, "/admin") {
+			props["aiState"] = inertia.Lazy(func(ctx context.Context) (string, error) { return actions.AIState(ctx, user.ID) })
+			props["aiPending"] = inertia.Lazy(func(ctx context.Context) (int, error) { return actions.AIPendingCount(ctx, user.ID) })
+		}
+
 		if user.IsStaff() && strings.HasPrefix(r.URL.Path, "/admin") {
 			props["alerts"] = inertia.Lazy(func(ctx context.Context) ([]actions.StaffAlert, error) {
 				return actions.StaffAlerts(ctx, user, r.URL.RequestURI())

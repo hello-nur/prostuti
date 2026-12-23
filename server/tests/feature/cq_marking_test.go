@@ -50,6 +50,7 @@ func cqMarks(parts ...string) httpclienttest.Response {
 
 func TestWrittenAnswersAreMarkedAndNeverAboveAPartsMarks(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk("local"))
+	shareSiteAI(t, client)
 	student := client.Create(factories.Student)
 	other := client.Create(factories.Student)
 	q := creativeQuestion(t, client)
@@ -152,6 +153,7 @@ func TestMarkingLimitsAndTeacherOverrides(t *testing.T) {
 	student := client.Create(factories.Student)
 	q := creativeQuestion(t, client)
 	cfg := settings.Defaults()
+	cfg.ShareSiteAI = true
 	cfg.CQMarking.PerDay = 1
 	cfg.StaffTwoFactor = false
 	if err := settings.Save(ctx, cfg, nil); err != nil {

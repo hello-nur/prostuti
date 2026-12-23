@@ -111,6 +111,11 @@ func notifyWhere(ctx context.Context, n Note, campaignID *int64, where string, a
 		return 0, err
 	}
 	now := date.Now(ctx)
+	at := QuietUntil(now, cfg.Notifications)
+	if n.Kind == models.NoteAI {
+		// The student asked for it minutes ago and is still up.
+		at = now
+	}
 	if col := prefColumn(n.Kind); col != "" {
 		where += " and coalesce(p." + col + ", true)"
 	}
@@ -128,7 +133,7 @@ func notifyWhere(ctx context.Context, n Note, campaignID *int64, where string, a
 		where u.blocked_at is null and ` + where + `
 		on conflict (user_id, dedupe) do nothing`
 	all := append([]any{n.Kind, short(n.TitleEn, 120), short(n.TitleBn, 200), n.BodyEn, n.BodyBn, url, campaignID, dedupe,
-		QuietUntil(now, cfg.Notifications), now, now}, args...)
+		at, now, now}, args...)
 	res, err := db.Exec(ctx, query, all...)
 	if err != nil {
 		return 0, err
@@ -276,6 +281,13 @@ func DeliverNotifications(ctx context.Context) error {
 		}
 	}
 	for _, m := range due {
+		if m.Kind == models.NoteAI && m.ReadAt != nil {
+			// They were waiting on the page, so their phone need not ring.
+			if err := model.Update(ctx, &m, db.Values{"delivered_at": date.Now(ctx)}); err != nil {
+				return err
+			}
+			continue
+		}
 		if err := deliver(ctx, cfg, account, m); err != nil {
 			slog.WarnContext(ctx, "could not deliver a notification", "message", m.ID, "error", err)
 		}

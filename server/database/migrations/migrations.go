@@ -84,4 +84,6 @@ var All = []db.Migration{
 	{Name: "2026_12_23_000005_create_paper_links", Run: createPaperLinks},
 	{Name: "2026_12_23_000006_create_admission_units", Run: createAdmissionUnits},
 	{Name: "2026_12_23_000007_create_staff_alert_reads", Run: createStaffAlertReads},
+	{Name: "2026_12_23_000008_drop_for_sets_from_ai_keys", Run: dropForSetsFromAIKeys},
+	{Name: "2026_12_23_000009_add_ai_started_at_to_answers", Run: addAIStartedAtToAnswers},
 }

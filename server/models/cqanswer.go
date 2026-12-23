@@ -8,14 +8,15 @@ import (
 
 // CQAnswer is a student's written answer to a creative question, marked part by part.
 type CQAnswer struct {
-	ID         int64      `json:"id"`
-	UserID     int64      `json:"user_id"`
-	QuestionID int64      `json:"question_id"`
-	Status     string     `json:"status" db:",default"`
-	Error      *string    `json:"-"`
-	MarkedAt   *time.Time `json:"marked_at"`
-	CreatedAt  time.Time  `json:"created_at"`
-	UpdatedAt  time.Time  `json:"updated_at"`
+	ID          int64      `json:"id"`
+	UserID      int64      `json:"user_id"`
+	QuestionID  int64      `json:"question_id"`
+	Status      string     `json:"status" db:",default"`
+	Error       *string    `json:"-"`
+	AIStartedAt *time.Time `json:"-"`
+	MarkedAt    *time.Time `json:"marked_at"`
+	CreatedAt   time.Time  `json:"created_at"`
+	UpdatedAt   time.Time  `json:"updated_at"`
 
 	Parts    []CQAnswerPart `json:"parts,omitzero" model:"has_many"`
 	Question *Question      `json:"question,omitzero" model:"belongs_to"`
@@ -80,19 +81,20 @@ type Bands struct {
 
 // IELTSWriting is a student's answer to an IELTS Writing task, with the AI's bands and feedback.
 type IELTSWriting struct {
-	ID         int64           `json:"id"`
-	UserID     int64           `json:"user_id"`
-	QuestionID int64           `json:"question_id"`
-	Task       int             `json:"task"`
-	Essay      string          `json:"essay"`
-	Words      int             `json:"words"`
-	Status     string          `json:"status" db:",default"`
-	Bands      *db.JSON[Bands] `json:"bands"`
-	FeedbackEn *string         `json:"feedback_en"`
-	FeedbackBn *string         `json:"feedback_bn"`
-	Error      *string         `json:"-"`
-	CreatedAt  time.Time       `json:"created_at"`
-	UpdatedAt  time.Time       `json:"updated_at"`
+	ID          int64           `json:"id"`
+	UserID      int64           `json:"user_id"`
+	QuestionID  int64           `json:"question_id"`
+	Task        int             `json:"task"`
+	Essay       string          `json:"essay"`
+	Words       int             `json:"words"`
+	Status      string          `json:"status" db:",default"`
+	Bands       *db.JSON[Bands] `json:"bands"`
+	FeedbackEn  *string         `json:"feedback_en"`
+	FeedbackBn  *string         `json:"feedback_bn"`
+	Error       *string         `json:"-"`
+	AIStartedAt *time.Time      `json:"-"`
+	CreatedAt   time.Time       `json:"created_at"`
+	UpdatedAt   time.Time       `json:"updated_at"`
 
 	Question *Question `json:"question,omitzero" model:"belongs_to"`
 }
@@ -120,17 +122,18 @@ type SpeakingBands struct {
 
 // IELTSSpeaking is one Speaking practice test in three parts, like the real test.
 type IELTSSpeaking struct {
-	ID         int64                   `json:"id"`
-	UserID     int64                   `json:"user_id"`
-	Status     string                  `json:"status" db:",default"`
-	Keep       bool                    `json:"keep" db:",default"`
-	Bands      *db.JSON[SpeakingBands] `json:"bands"`
-	FeedbackEn *string                 `json:"feedback_en"`
-	FeedbackBn *string                 `json:"feedback_bn"`
-	Error      *string                 `json:"-"`
-	ScoredAt   *time.Time              `json:"scored_at"`
-	CreatedAt  time.Time               `json:"created_at"`
-	UpdatedAt  time.Time               `json:"updated_at"`
+	ID          int64                   `json:"id"`
+	UserID      int64                   `json:"user_id"`
+	Status      string                  `json:"status" db:",default"`
+	Keep        bool                    `json:"keep" db:",default"`
+	Bands       *db.JSON[SpeakingBands] `json:"bands"`
+	FeedbackEn  *string                 `json:"feedback_en"`
+	FeedbackBn  *string                 `json:"feedback_bn"`
+	Error       *string                 `json:"-"`
+	AIStartedAt *time.Time              `json:"-"`
+	ScoredAt    *time.Time              `json:"scored_at"`
+	CreatedAt   time.Time               `json:"created_at"`
+	UpdatedAt   time.Time               `json:"updated_at"`
 
 	Answers []SpeakingAnswer `json:"answers,omitzero" model:"has_many,foreign_key=ielts_speaking_id"`
 }

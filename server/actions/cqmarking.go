@@ -16,7 +16,6 @@ import (
 
 	"app/ai"
 	"app/models"
-	"app/services"
 	"app/settings"
 )
 
@@ -52,15 +51,19 @@ func CQMonthTokens(ctx context.Context) (int, error) {
 	return int(*used), nil
 }
 
-// CQMarkingOpen returns the marking settings when a student may send an answer now, or why not.
+// CQMarkingOpen returns the marking settings, with a daily limit of 0 for none, when a student may send an answer now, or why not.
 func CQMarkingOpen(ctx context.Context, userID int64) (settings.CQMarking, error) {
-	cfg, err := studyAI(ctx)
-	if err != nil {
-		return cfg.CQMarking, err
-	}
+	access, cfg, err := StudentAI(ctx, userID)
 	m := cfg.CQMarking
+	if err != nil {
+		return m, err
+	}
 	if m.PerDay <= 0 {
 		return m, ErrCQOff
+	}
+	m.PerDay = access.limited(m.PerDay)
+	if m.PerDay == 0 {
+		return m, nil
 	}
 	if m.MonthlyTokens > 0 {
 		used, err := CQMonthTokens(ctx)
@@ -72,14 +75,11 @@ func CQMarkingOpen(ctx context.Context, userID int64) (settings.CQMarking, error
 		}
 	}
 	used, err := CQMarkingUsed(ctx, userID)
-	if err != nil {
-		return m, err
-	}
-	if used >= m.PerDay {
-		return m, ErrAILimit
+	if err == nil && used >= m.PerDay {
+		err = ErrAILimit
 	}
 
-	return m, nil
+	return m, err
 }
 
 // StartCQAnswer saves a student's answers and photos; jobs.MarkCQAnswer then marks them.
@@ -163,13 +163,10 @@ func MarkCQAnswer(ctx context.Context, answerID int64) error {
 	if answer.Status != models.CQPending {
 		return nil
 	}
-	fail := func(err error) error {
-		message := err.Error()
-		if len(message) > 480 {
-			message = message[:480] + "…"
-		}
-		return model.Update(ctx, &answer, db.Values{"status": models.CQFailed, "error": message})
+	if err := startAI(ctx, AIMarking, answer.ID); err != nil {
+		return err
 	}
+	fail := func(err error) error { return endAI(ctx, AIMarking, answer.ID, answer.UserID, nil, err) }
 
 	cfg, err := settings.Get(ctx)
 	if err != nil {
@@ -214,11 +211,11 @@ func MarkCQAnswer(ctx context.Context, answerID int64) error {
 		parts = append(parts, in)
 	}
 
-	client, err := services.AI(ctx)
+	access, _, err := StudentAI(ctx, answer.UserID)
 	if err != nil {
-		return err
+		return fail(err)
 	}
-	marks, err := client.MarkCQ(ctx, question.Stem, question.Language, rubric, parts, images, &answer.UserID)
+	marks, err := access.Client.MarkCQ(ctx, question.Stem, question.Language, rubric, parts, images, &answer.UserID)
 	if err != nil {
 		return fail(err)
 	}
@@ -242,7 +239,7 @@ func MarkCQAnswer(ctx context.Context, answerID int64) error {
 				return err
 			}
 		}
-		return model.Update(ctx, &answer, db.Values{"status": models.CQMarked, "marked_at": date.Now(ctx)})
+		return endAI(ctx, AIMarking, answer.ID, answer.UserID, db.Values{"status": models.CQMarked, "marked_at": date.Now(ctx)}, nil)
 	})
 }
 

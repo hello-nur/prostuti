@@ -1,4 +1,5 @@
 import { Link, useForm } from '@inertiajs/react';
+import Icon from '@/components/Icon';
 import AppLayout from '@/layouts/AppLayout';
 import { say, t } from '@/lib/lang';
 import ItemCard from '@/components/board/ItemCard';
@@ -27,6 +28,8 @@ interface Page {
     per_day: number;
     /** Whether the AI tutor answers new questions right now. */
     ai: boolean;
+    /** The AI tutor would answer this student's questions if they had a key of their own. */
+    needs_key: boolean;
 }
 
 export default function BoardIndex({ board }: { board: Page }) {
@@ -52,6 +55,17 @@ export default function BoardIndex({ board }: { board: Page }) {
                           'Stuck on something? Ask about any of your subjects. A moderator checks each question, then an approved teacher answers it here for everyone.',
                       )}
             </p>
+            {board.needs_key && (
+                <p className="mt-2 text-sm">
+                    <Icon name="key" className="mr-1 inline size-4 align-[-3px] text-warn" />
+                    {t(
+                        'Want an answer in a minute or two? With your own free Groq key, the AI tutor answers you here.',
+                    )}{' '}
+                    <Link href="/profile?section=ai" className="font-medium text-pri underline">
+                        {t('Add my key')}
+                    </Link>
+                </p>
+            )}
 
             {board.subjects.length === 0 ? (
                 <p className="card mt-4 p-4 text-sm">{t('Choose your class or exam on your profile first.')}</p>

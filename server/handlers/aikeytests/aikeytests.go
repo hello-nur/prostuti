@@ -1,8 +1,7 @@
-// Package aikeytests checks that the student's saved Groq and Gemini keys work, with one tiny request to each.
+// Package aikeytests checks that the student's saved Groq key works, with one tiny request.
 package aikeytests
 
 import (
-	"strings"
 	"time"
 
 	"go.laravel.com/inertia"
@@ -20,43 +19,26 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if key.Groq() == "" && key.Gemini() == "" {
-		return web.Invalid("groq_key", "Save a Groq or Gemini key first, then test it.")
+	if key.Groq() == "" {
+		return web.Invalid("groq_key", "Save your Groq key first, then test it.")
 	}
 	site, err := services.AI(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	var lines []string
-	failed := false
-	try := func(name string, client ai.Client) {
-		client.OwnKey = true
-		started := time.Now()
-		_, err := client.JSON(r, ai.Request{
-			Purpose: "key_test", UserID: &models.CurrentUser(r).ID,
-			System: "You check that an API key works.", Prompt: `Reply with the JSON {"ok": true}.`,
-			Timeout: 20 * time.Second,
-		}, nil)
-		if err != nil {
-			failed = true
-			lines = append(lines, name+": "+lang.Text(r, ai.Reason(err)))
-			return
-		}
-		lines = append(lines, name+": "+lang.Text(r, "working")+" ("+time.Since(started).Round(100*time.Millisecond).String()+")")
-	}
-	if key.Groq() != "" {
-		try("Groq", ai.Client{GroqKey: key.Groq(), GroqModels: site.GroqModels})
-	}
-	if key.Gemini() != "" {
-		try("Gemini", ai.Client{GeminiKey: key.Gemini(), GeminiModels: site.GeminiModels})
-	}
-
-	result := strings.Join(lines, " · ")
-	if failed {
-		inertia.Flash(r, "error", result)
+	client := ai.Client{GroqKey: key.Groq(), GroqModels: site.GroqModels, OwnKey: true}
+	started := time.Now()
+	_, err = client.JSON(r, ai.Request{
+		Purpose: "key_test", UserID: &models.CurrentUser(r).ID,
+		System: "You check that an API key works.", Prompt: `Reply with the JSON {"ok": true}.`,
+		Timeout: 20 * time.Second,
+	}, nil)
+	if err != nil {
+		inertia.Flash(r, "error", "Groq: "+lang.Text(r, ai.Reason(err)))
 	} else {
-		inertia.Flash(r, "toast", result)
+		took := time.Since(started).Round(100 * time.Millisecond).String()
+		inertia.Flash(r, "toast", "Groq: "+lang.Text(r, "working")+" ("+took+")")
 	}
 
 	return web.Back()

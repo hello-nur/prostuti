@@ -46,6 +46,7 @@ func TestOAndALevelTracksAndTheDUEnglishVersionStartHidden(t *testing.T) {
 
 func TestStructuredPastPaperQuestionsCarryMarksPerPartAndAreMarkedPartByPart(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk("local"))
+	shareSiteAI(t, client)
 	ctx := client.Context()
 	reviewer := client.Create(factories.WithRole(models.ReviewerRole, models.Scope{}))
 	student := client.Create(factories.Student)

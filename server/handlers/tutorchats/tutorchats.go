@@ -76,6 +76,9 @@ func Index(r *web.Request) *web.Response {
 		if messages, err = Messages(r, chat.ID, 200); err != nil {
 			return web.Fail(err)
 		}
+		if err := actions.SeeTutorChat(r, chat); err != nil {
+			return web.Fail(err)
+		}
 	}
 
 	subjects := []subjectOption{}

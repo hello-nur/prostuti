@@ -23,7 +23,6 @@ import (
 	"app/catalog"
 	"app/jobs"
 	"app/models"
-	"app/settings"
 )
 
 // creative is a published creative question with its parts.
@@ -38,15 +37,11 @@ func Create(r *web.Request) *web.Response {
 	}
 	user := models.CurrentUser(r)
 	question = question.In(user.Version())
-	cfg, err := settings.Get(r)
-	if err != nil {
-		return web.Fail(err)
-	}
 	used, err := actions.CQMarkingUsed(r, user.ID)
 	if err != nil {
 		return web.Fail(err)
 	}
-	_, open := actions.CQMarkingOpen(r, user.ID)
+	marking, open := actions.CQMarkingOpen(r, user.ID)
 	past, err := model.Query[models.CQAnswer]().WhereEq("user_id", user.ID).WhereEq("question_id", question.ID).OrderByDesc("id").Limit(5).Get(r)
 	if err != nil {
 		return web.Fail(err)
@@ -61,7 +56,7 @@ func Create(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Creative/Answer", inertia.Props{
-		"question": question, "image": catalog.ImageURL(r, question.ImagePath), "used": used, "limit": cfg.CQMarking.PerDay,
+		"question": question, "image": catalog.ImageURL(r, question.ImagePath), "used": used, "limit": marking.PerDay,
 		"closed": reason, "past": past,
 	})
 }
@@ -216,6 +211,12 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	data, err := Data(r, answer)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	data["wait"], data["problem"], err = actions.AIPage(r, actions.AIMarking, answer.ID, answer.UserID, answer.Status, answer.CreatedAt,
+		answer.AIStartedAt, answer.Error)
 	if err != nil {
 		return web.Fail(err)
 	}
