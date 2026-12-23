@@ -17,9 +17,13 @@ GlobalWorkerOptions.workerSrc = workerUrl;
 const CHUNK = 64 * 1024;
 const MOST = 256 * 1024;
 
+/** Google Drive holds a file back for a while when too many people opened it. */
+class Refused extends Error {}
+
 /** A part passed on by our own server, which also says how large the file is. */
 async function partFromUs(slug: string, version: string, from: number, to: number) {
     const res = await fetch(`/books/${slug}/part?version=${version}&from=${from}&to=${to}`);
+    if (res.status === 502) throw new Refused();
     if (!res.ok) throw new Error(String(res.status));
     const total = Number(res.headers.get('X-Book-Range')?.split('/')[1]);
     return { bytes: new Uint8Array(await res.arrayBuffer()), total };
@@ -67,7 +71,7 @@ class Parts extends PDFDataRangeTransport {
         private readonly slug: string,
         private readonly url: string,
         private readonly version: string,
-        private readonly failed: () => void,
+        private readonly failed: (why: unknown) => void,
     ) {
         super(length, first);
     }
@@ -91,8 +95,8 @@ class Parts extends PDFDataRangeTransport {
                 }),
             );
             this.onDataRange(begin, all);
-        } catch {
-            this.failed();
+        } catch (why) {
+            this.failed(why);
         }
     }
 }
@@ -115,7 +119,7 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
     });
     const [kept, setKept] = useState(chapter && place > first && place <= (to ?? place) ? place : 0);
     const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
-    const [failed, setFailed] = useState(false);
+    const [failed, setFailed] = useState<'refused' | 'offline' | null>(null);
     const [attempt, setAttempt] = useState(0);
     const [busy, setBusy] = useState(true);
     const [zoom, setZoom] = useState(1);
@@ -126,11 +130,15 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
     useEffect(() => {
         let task: PDFDocumentLoadingTask | null = null;
         let gone = false;
-        const fail = () => {
-            if (!gone) setFailed(true);
+        const fail = (why: unknown) => {
+            if (!gone) setFailed(why instanceof Refused ? 'refused' : 'offline');
         };
         const open = async () => {
-            const start = await partFromUs(slug, version, 0, CHUNK - 1).catch(() => startFromDrive(url));
+            const start = await partFromUs(slug, version, 0, CHUNK - 1).catch((why: unknown) =>
+                startFromDrive(url).catch(() => {
+                    throw why;
+                }),
+            );
             if (gone) return;
             task = getDocument({
                 range: new Parts(start.total, start.bytes, slug, url, version, fail),
@@ -180,7 +188,7 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
             }
         };
         draw().catch(() => {
-            if (!gone) setFailed(true);
+            if (!gone) setFailed((why) => why ?? 'offline');
         });
 
         return () => {
@@ -219,14 +227,18 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
     if (failed) {
         return (
             <div className="card mt-4 p-6 text-center" role="alert">
-                <p>{t('This page could not be loaded. Check your internet and try again.')}</p>
+                <p>
+                    {failed === 'refused'
+                        ? t('Too many people are reading this book on Google Drive right now. Try again in a while.')
+                        : t('This page could not be loaded. Check your internet and try again.')}
+                </p>
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
                     <button
                         type="button"
                         className="btn-pri"
                         onClick={() => {
                             setPdf(null);
-                            setFailed(false);
+                            setFailed(null);
                             setAttempt(attempt + 1);
                         }}
                     >

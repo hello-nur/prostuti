@@ -133,8 +133,20 @@ func (u *User) LevelSlug() string {
 	return deref(u.Student.Level)
 }
 
-// Version is the version of the curriculum the user studies in, Bangla unless they chose English.
+// HasEnglishVersion reports whether the user can study in the English version: in Class 1 to 12, or before they pick a
+// group.
+func (u *User) HasEnglishVersion() bool {
+	level := u.LevelSlug()
+
+	return level == "" || slices.Contains(englishLevels, level)
+}
+
+// Version is the version of the curriculum the user studies in: Bangla unless they chose English and their group has it.
 func (u *User) Version() string {
+	if !u.HasEnglishVersion() {
+		return BanglaVersion
+	}
+
 	return cmp.Or(u.StudyVersion, BanglaVersion)
 }
 

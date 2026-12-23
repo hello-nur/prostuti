@@ -41,6 +41,7 @@ var messages = map[string]string{
 	"this code has expired: ask for a new one":                                                       "কোডটির মেয়াদ শেষ। নতুন একটি নাও।",
 	"that code is not right":                                                                         "কোডটি ঠিক নয়।",
 	"you were signed out after a quiet spell. Sign in again":                                         "অনেকক্ষণ কিছু না করায় সাইন আউট হয়ে গেছে। আবার সাইন ইন করো।",
+	"the English version is only for Class 1 to 12":                                                  "ইংরেজি ভার্সন শুধু প্রথম থেকে দ্বাদশ শ্রেণির জন্য।",
 	"your account is kept":                                                                           "তোমার অ্যাকাউন্ট রাখা হয়েছে।",
 	"staff accounts cannot delete themselves":                                                        "স্টাফ অ্যাকাউন্ট নিজে মুছে ফেলা যায় না।",
 	"you will get no more emails from Prostuti. You can turn them back on in your inbox settings":    "প্রস্তুতি থেকে আর ইমেইল যাবে না। ইনবক্সের সেটিংস থেকে আবার চালু করতে পারো।",

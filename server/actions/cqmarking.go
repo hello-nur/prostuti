@@ -183,7 +183,7 @@ func MarkCQAnswer(ctx context.Context, answerID int64) error {
 	}
 
 	// Mark the question as the student read it, in their version.
-	student, err := model.Find[models.User](ctx, answer.UserID)
+	student, err := model.Query[models.User]().With("student").Find(ctx, answer.UserID)
 	if err != nil {
 		return err
 	}

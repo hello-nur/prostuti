@@ -26,6 +26,9 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	user := models.CurrentUser(r)
+	if form.Version == models.EnglishVersion && !user.HasEnglishVersion() {
+		return web.Invalid("version", "The English version is only for Class 1 to 12.")
+	}
 	if err := model.Update(r, user, db.Values{"study_version": form.Version}); err != nil {
 		return web.Fail(err)
 	}

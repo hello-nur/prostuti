@@ -18,6 +18,10 @@ const (
 
 var StudyVersions = []string{BanglaVersion, EnglishVersion}
 
+// englishLevels are the levels NCTB has an English version for: Class 1 to 12. The rest, such as job exams, BCS and
+// admission, come in Bangla only. VersionSwitch.tsx keeps the same list.
+var englishLevels = []string{"primary", "junior", "ssc", "hsc"}
+
 // OtherVersion is the version that a question written in language still needs.
 func OtherVersion(language string) string {
 	if language == EnglishVersion {

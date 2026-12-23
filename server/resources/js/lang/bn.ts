@@ -1405,8 +1405,8 @@ export const bn = {
     'Questions in': 'প্রশ্নের ভার্সন',
     'This chapter is only in English for now. The Bangla version is being written.':
         'এই অধ্যায়টি আপাতত শুধু ইংরেজিতে আছে। বাংলা ভার্সন লেখা হচ্ছে।',
-    'This chapter is only in Bangla for now. The English version is being written.':
-        'এই অধ্যায়টি আপাতত শুধু বাংলায় আছে। ইংরেজি ভার্সন লেখা হচ্ছে।',
+    'This chapter is only in Bangla for now. The English version will come later.':
+        'এই অধ্যায়টি আপাতত শুধু বাংলায় আছে। ইংরেজি ভার্সন পরে আসবে।',
     'After reading': 'পড়া শেষে',
     'Practise this chapter': 'এই অধ্যায় অনুশীলন করো',
     'Take a chapter test': 'অধ্যায়ের পরীক্ষা দাও',
@@ -1441,6 +1441,8 @@ export const bn = {
     'of {0}': '/ {0}',
     Smaller: 'ছোট করো',
     Larger: 'বড় করো',
+    'Too many people are reading this book on Google Drive right now. Try again in a while.':
+        'এই বইটি এখন গুগল ড্রাইভে অনেকে একসাথে পড়ছে। কিছুক্ষণ পর আবার চেষ্টা করো।',
     'This page could not be loaded. Check your internet and try again.': 'পাতাটি আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করো।',
     'From the National Curriculum and Textbook Board (NCTB). Only the pages you open are loaded.':
         'জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড (এনসিটিবি) থেকে। শুধু যে পাতা খোলো সেটিই লোড হয়।',

@@ -98,6 +98,8 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 **Build:** each student studies in the Bangla or the English version of the curriculum, Bangla by default, chosen on the first screen, the profile or the subject page. It is separate from the menu language. A question keeps one answer key and has its text in both versions; chapters have a name for each. Practice, tests, Daily Dose, the bank, saved questions and mistakes come in the student's version, and new questions without that version wait until staff add it. Subjects such as Bangla, English and the job exams are the same in both.
 
+**Who has it:** only Class 1 to 12 (primary, junior, SSC and HSC) can choose the English version. Every other group, such as job exams, BCS and admission, studies in Bangla and sees no switch. NCTB's English textbooks have the same chapters in the same order as its Bangla ones, but their own wording and page numbers. So English text is taken from or checked against NCTB's English book, never only translated from ours. Bangla comes first.
+
 **Admin:** the question editor has an "other version" part with an AI draft button, the question list finds questions that lack a version, and the syllabus page sets chapter names and the "same in both versions" tick.
 
 **Tests:** the default, switching, the filter, results, marking and the editor.
@@ -107,7 +109,7 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 - [x] Read opens a chapter's own pages of the NCTB textbook.
 - [ ] Page numbers of the books that `book_chapters.json` does not have yet.
 
-**Build:** Read shows the chapter's pages of NCTB's own PDF inside the site, from its first to its last page, counted from 1. It never downloads the whole book: a page needs a few hundred kilobytes, fetched in small parts straight from NCTB's Google Drive, or through our server when a browser cannot. Nothing is stored. It always opens at the chapter's first page, offers "Continue from page" for the last page read, and follows the student's version, or opens the other version's book when only that one is known. A chapter without pages opens our own text when it has a published one, and has no Read button otherwise. Full textbooks keep their own Books menu.
+**Build:** Read shows the chapter's pages of NCTB's own PDF inside the site, from its first to its last page, counted from 1. It never downloads the whole book: a page needs a few hundred kilobytes, fetched in small parts straight from NCTB's Google Drive, or through our server when a browser cannot. Nothing is stored. When Google Drive holds a book back because too many people opened it, Read says so and offers to try again. It always opens at the chapter's first page, offers "Continue from page" for the last page read, and follows the student's version, or opens the other version's book when only that one is known. A chapter without pages opens our own text when it has a published one, and has no Read button otherwise. Full textbooks keep their own Books menu.
 
 **Chapters:** a subject's chapters follow the contents page of its book, in number and name. `chapters.book_bn_from`, `book_bn_to`, `book_en_from` and `book_en_to` count from the first page of the PDF, not as printed. A starter chapter that the book does not have keeps its questions and comes last. The Android app keeps the numbers it was released with, in `chapters.app_number`.
 

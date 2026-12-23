@@ -51,6 +51,35 @@ func TestAStudentChoosesTheirVersion(t *testing.T) {
 	client.ActingAs(&student).From("/profile").Put("/study-version", url.Values{"version": {"fr"}}).AssertRedirectBackWithErrors("version")
 }
 
+func TestTheEnglishVersionIsOnlyForClassOneToTwelve(t *testing.T) {
+	client := tests.New(t)
+	physics := versionedChapter(t, client, "hsc_phy", 1)
+	english := url.Values{"version": {"en"}}
+	for _, group := range []struct{ level, track string }{{"jobs", "job-bcs"}, {"jobs", "job-bank"}, {"admission", "du-a"}, {"dakhil", "dakhil"}} {
+		student := client.Create(factories.Student)
+		if err := model.Update(client.Context(), student.Student, db.Values{"level": group.level, "track": group.track}); err != nil {
+			t.Fatal(err)
+		}
+		client.ActingAs(&student).From("/profile").Put("/study-version", english).AssertRedirectBackWithErrors("version")
+		client.AssertDatabaseHas("users", db.Values{"id": student.ID, "study_version": "bn"})
+
+		// A student who chose English in school reads in Bangla once they join such a group.
+		student.StudyVersion = "en"
+		client.ActingAs(&student).Get("/profile").AssertOK().AssertProp("auth.user.study_version", "bn")
+		if group.track == "du-a" {
+			client.ActingAs(&student).Get("/subjects/hsc_phy").AssertOK().AssertProp("chapters.0.name", physics.In("bn").Name)
+		}
+	}
+	for _, group := range []struct{ level, track string }{{"primary", "class-5"}, {"junior", "class-8"}, {"hsc", "hsc-science"}} {
+		student := client.Create(factories.Student)
+		if err := model.Update(client.Context(), student.Student, db.Values{"level": group.level, "track": group.track}); err != nil {
+			t.Fatal(err)
+		}
+		client.ActingAs(&student).From("/profile").Put("/study-version", english).AssertRedirectBackWithoutErrors()
+		client.AssertDatabaseHas("users", db.Values{"id": student.ID, "study_version": "en"})
+	}
+}
+
 func TestTestsComeInTheStudentsVersion(t *testing.T) {
 	client := tests.New(t)
 	ctx := client.Context()
