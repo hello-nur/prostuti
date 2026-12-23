@@ -10,6 +10,8 @@ import (
 type TemplatePart struct {
 	SubjectID int64 `json:"subject_id"`
 	Count     int   `json:"count"`
+	// ChapterIDs narrow the subject to some chapters; none means all of it.
+	ChapterIDs []int64 `json:"chapter_ids,omitempty"`
 }
 
 // MockTemplate is a ready-made mock test that matches a real paper, such as the BCS preliminary's subject weights.

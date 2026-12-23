@@ -13,6 +13,7 @@ import (
 	"app/gate"
 	"app/handlers/accountdeletions"
 	"app/handlers/accountexports"
+	"app/handlers/admission"
 	"app/handlers/aikeytests"
 	"app/handlers/aipractice"
 	"app/handlers/answers"
@@ -288,6 +289,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/papers", papers.Index).Name("papers.index")
 				route.Get("/papers/{paper}", papers.Show).Name("papers.show")
 				route.Post("/papers/{paper}/attempts", papers.Start).Name("papers.attempts.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("paper-starts"))
+				route.Get("/admission", admission.Index).Name("admission.index")
+				route.Get("/admission/{unit}", admission.Show).Name("admission.show")
+				route.Post("/admission/{unit}/attempts", admission.Store).Name("admission.attempts.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("admission-starts"))
 				route.Get("/leaderboard", leaderboard.Show).Name("leaderboard")
 				route.Get("/quests", quests.Index).Name("quests.index")
 				route.Get("/friends", friends.Index).Name("friends.index")

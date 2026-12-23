@@ -42,7 +42,12 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Admin/Circulars", inertia.Props{"circulars": circulars, "levels": levels, "now": date.Now(r), "followers": followers})
+	units, err := model.Query[models.AdmissionUnit]().OrderBy("sort").OrderBy("id").Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Admin/Circulars", inertia.Props{"units": units, "circulars": circulars, "levels": levels, "now": date.Now(r), "followers": followers})
 }
 
 type Form struct {
@@ -61,6 +66,8 @@ type Form struct {
 	Link           string   `json:"link"`
 	Tracks         []string `json:"tracks"`
 	Published      bool     `json:"published"`
+	// AdmissionUnitID is the university unit the dates are for, 0 for none.
+	AdmissionUnitID int64 `json:"admission_unit_id"`
 }
 
 func (f *Form) Rules() validation.Rules {
@@ -80,6 +87,7 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.Link, rule.Required, rule.Max(500), rule.URLSchemes("https", "http")),
 		rule.Field(&f.Tracks, rule.Max(50), rule.Each(model.Exists[models.Track]("slug"))),
 		rule.Field(&f.Published),
+		rule.Field(&f.AdmissionUnitID, rule.When(f.AdmissionUnitID != 0, model.Exists[models.AdmissionUnit]())),
 	)
 }
 
@@ -124,8 +132,14 @@ func (f *Form) values() db.Values {
 		tracks = []string{}
 	}
 
+	var unit *int64
+	if f.AdmissionUnitID != 0 && f.Kind == models.CircularAdmission {
+		unit = &f.AdmissionUnitID
+	}
+
 	return db.Values{
-		"kind": f.Kind, "title_en": f.TitleEn, "title_bn": f.TitleBn, "organisation": f.Organisation,
+		"admission_unit_id": unit,
+		"kind":              f.Kind, "title_en": f.TitleEn, "title_bn": f.TitleBn, "organisation": f.Organisation,
 		"slug": actions.Slugify(f.TitleEn, 80), "details": details, "apply_from": day(f.ApplyFrom), "deadline": deadline,
 		"admit_card_on": day(f.AdmitCardOn), "exam_on": day(f.ExamOn), "exam_time": examTime, "result_on": day(f.ResultOn),
 		"dates_tentative": f.DatesTentative,
@@ -148,7 +162,7 @@ func Store(r *web.Request) *web.Response {
 		Slug: v["slug"].(string), Details: v["details"].(*string), ApplyFrom: v["apply_from"].(*time.Time),
 		Deadline: v["deadline"].(time.Time), Link: form.Link, Tracks: v["tracks"].(db.JSON[[]string]),
 		AdmitCardOn: day(form.AdmitCardOn), ExamOn: day(form.ExamOn), ExamTime: v["exam_time"].(*string), ResultOn: day(form.ResultOn),
-		DatesTentative: form.DatesTentative, Published: form.Published, CreatedBy: &user.ID,
+		DatesTentative: form.DatesTentative, Published: form.Published, AdmissionUnitID: v["admission_unit_id"].(*int64), CreatedBy: &user.ID,
 	}
 	if err := model.Create(r, &c); err != nil {
 		return web.Fail(err)

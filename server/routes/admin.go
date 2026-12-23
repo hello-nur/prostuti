@@ -7,6 +7,7 @@ import (
 
 	"app/gate"
 	"app/handlers/adminadaptive"
+	"app/handlers/adminadmission"
 	"app/handlers/adminapp"
 	"app/handlers/adminassignments"
 	"app/handlers/adminbadges"
@@ -277,6 +278,13 @@ func Admin(route *routing.Router) {
 		Update:  admincirculars.Update,
 		Destroy: admincirculars.Destroy,
 	})
+
+	admission := route.Middleware(gate.Can(permissions.CircularsManage))
+	admission.Get("/admission", adminadmission.Index).Name("admission.index")
+	admission.Post("/admission", adminadmission.Store).Name("admission.store")
+	admission.Put("/admission/{unit}", adminadmission.Update).Name("admission.update")
+	admission.Post("/admission/{unit}/papers", adminadmission.StorePaper).Name("admission.papers.store")
+	admission.Put("/admission/papers/{paper}", adminadmission.UpdatePaper).Name("admission.papers.update")
 
 	results := route.Middleware(gate.Can(permissions.ResultsManage))
 	results.Resource("results", routing.Resource{

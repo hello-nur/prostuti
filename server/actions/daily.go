@@ -262,7 +262,7 @@ func composeDose(ctx context.Context, user *models.User, rules settings.Study) (
 // when the group has adaptive picking on and the student has an estimate there.
 func dosePicker(ctx context.Context, user *models.User) (func(base func() *model.Builder[models.Question], count int, subject int64) ([]int64, error), error) {
 	random := func(base func() *model.Builder[models.Question], count int, _ int64) ([]int64, error) {
-		return pickFresh(ctx, user, base(), count)
+		return pickFresh(ctx, user, user.Version(), base(), count)
 	}
 	adaptive, err := db.Table("tracks").WhereEq("slug", user.TrackSlug()).WhereEq("adaptive", true).Exists(ctx)
 	if err != nil || !adaptive {

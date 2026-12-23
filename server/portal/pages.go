@@ -73,6 +73,19 @@ var Pages = []Page{
 		},
 	},
 	{
+		Path: "/admission", En: "Admission", Bn: "ভর্তি প্রস্তুতি", Who: "HSC and admission students",
+		Rule: "The group is in HSC or admission and a university unit is switched on",
+		filled: func(ctx context.Context, track string) (bool, error) {
+			older, err := db.Select[int64](ctx, `select t.id from tracks t join levels l on l.id = t.level_id
+				where t.slug = ? and l.slug in ('hsc', 'admission')`, track)
+			if err != nil || len(older) == 0 {
+				return false, err
+			}
+
+			return model.Query[models.AdmissionUnit]().WhereEq("active", true).Exists(ctx)
+		},
+	},
+	{
 		Path: "/creative", En: "Creative questions", Bn: "সৃজনশীল প্রশ্ন", Who: board,
 		Rule: "The group has a published written question",
 		filled: func(ctx context.Context, track string) (bool, error) {

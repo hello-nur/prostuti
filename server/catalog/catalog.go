@@ -14,8 +14,10 @@ import (
 
 // published counts the questions the reader can practise: published MCQs in their version.
 func published(ctx context.Context) func(q *model.Builder[models.Question]) *model.Builder[models.Question] {
-	version := models.StudyVersion(ctx)
+	return publishedIn(models.StudyVersion(ctx))
+}
 
+func publishedIn(version string) func(q *model.Builder[models.Question]) *model.Builder[models.Question] {
 	return func(q *model.Builder[models.Question]) *model.Builder[models.Question] {
 		return models.InVersion(q.WhereEq("status", models.Published).WhereEq("type", models.MCQ), version)
 	}
@@ -43,14 +45,19 @@ func TrackSubjects(ctx context.Context, slug string) (*models.Track, []models.Su
 
 // SubjectChapters returns chapters in order, named in the reader's version, with their published question counts.
 func SubjectChapters(ctx context.Context, subjectIDs []int64) ([]models.Chapter, error) {
+	return SubjectChaptersIn(ctx, models.StudyVersion(ctx), subjectIDs)
+}
+
+// SubjectChaptersIn is SubjectChapters in a given version.
+func SubjectChaptersIn(ctx context.Context, version string, subjectIDs []int64) ([]models.Chapter, error) {
 	chapters, err := model.Query[models.Chapter]().
 		WhereIn("subject_id", subjectIDs).
-		WithCountQuery("questions", published(ctx)).
+		WithCountQuery("questions", publishedIn(version)).
 		OrderBy("subject_id").
 		OrderBy("number").
 		Get(ctx)
 
-	return models.ChaptersIn(models.StudyVersion(ctx), chapters), err
+	return models.ChaptersIn(version, chapters), err
 }
 
 type Stats struct {

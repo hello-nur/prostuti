@@ -188,7 +188,7 @@ func pickNear(ctx context.Context, user *models.User, base func() *model.Builder
 		return nil, fmt.Errorf("pick questions near ability: %w", err)
 	}
 	if len(ids) < count {
-		more, err := pickFresh(ctx, user, base().WhereNotIn("id", nonEmpty(ids)), count-len(ids))
+		more, err := pickFresh(ctx, user, user.Version(), base().WhereNotIn("id", nonEmpty(ids)), count-len(ids))
 		if err != nil {
 			return nil, err
 		}

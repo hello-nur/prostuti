@@ -34,10 +34,12 @@ type Circular struct {
 	DatesTentative bool              `json:"dates_tentative" db:",default"`
 	Link           string            `json:"link"`
 	Tracks         db.JSON[[]string] `json:"tracks"`
-	Published      bool              `json:"published"`
-	CreatedBy      *int64            `json:"created_by"`
-	CreatedAt      time.Time         `json:"created_at"`
-	UpdatedAt      time.Time         `json:"updated_at"`
+	// AdmissionUnitID is the university unit these dates are for, if it is one the site has.
+	AdmissionUnitID *int64    `json:"admission_unit_id"`
+	Published       bool      `json:"published"`
+	CreatedBy       *int64    `json:"created_by"`
+	CreatedAt       time.Time `json:"created_at"`
+	UpdatedAt       time.Time `json:"updated_at"`
 }
 
 // CircularFollow is a student who will take a circular's exam and wants its reminders.

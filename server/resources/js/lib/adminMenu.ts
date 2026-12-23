@@ -419,6 +419,16 @@ const places: AdminPlace[] = [
                 also: 'education board',
             },
             {
+                href: '/admin/admission',
+                label: 'Admission units',
+                labelBn: 'ভর্তির ইউনিট',
+                hint: 'University units, their subjects and past question links',
+                icon: 'award',
+                tone: 'green',
+                needs: ['circulars.manage'],
+                also: 'university hsc past questions',
+            },
+            {
                 href: '/admin/circulars',
                 label: 'Circulars',
                 labelBn: 'বিজ্ঞপ্তি',

@@ -50,6 +50,15 @@ const groups: Group[] = [
                 tone: 'green',
             },
             {
+                href: '/admission',
+                label: t('Admission'),
+                hint: t('University units, past questions, mock tests and dates'),
+                icon: 'award',
+                tone: 'purple',
+                // Hidden for SSC groups by the server, which knows the student's level.
+                categories: ['board', 'admission'],
+            },
+            {
                 href: '/books',
                 label: t('Books'),
                 hint: t('NCTB textbooks of your class'),
@@ -299,6 +308,7 @@ const groups: Group[] = [
 const quickPages = [
     '/tests/new',
     '/mistakes',
+    '/admission',
     '/bank',
     '/books',
     '/tutor',

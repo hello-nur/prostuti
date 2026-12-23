@@ -107,6 +107,7 @@ jobs:
           python tests/browser/smoke.py
           python tests/browser/formulas.py
           python tests/browser/offline.py
+          python tests/browser/admission.py
 
       - name: Logs
         if: always()
