@@ -1558,4 +1558,5 @@ export const bn = {
     'No article matches. Try another word.': 'কোনো লেখা মেলেনি। অন্য শব্দ দিয়ে খোঁজো।',
     'Help with this page': 'এই পাতার সাহায্য',
     'More in Help': 'সাহায্যে আরও পড়ো',
+    'Loading…': 'লোড হচ্ছে…',
 } as const;

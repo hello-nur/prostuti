@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import Flash from '@/components/Flash';
 import { t } from '@/lib/lang';
 import Logo from '@/components/Logo';
+import PageSkeleton, { useSlowVisit } from '@/components/PageSkeleton';
 import { AccountMenu, NoticeBell, ParentNav, SideMenu, TabBar, useHasMenu } from '@/components/SiteNav';
 import { ThemeButton } from '@/components/ThemeSwitch';
 import type { SharedProps } from '@/types';
@@ -23,6 +24,7 @@ export default function AppLayout({
     const { auth, site } = usePage<SharedProps>().props;
     const user = auth.user;
     const menu = useHasMenu();
+    const slow = useSlowVisit();
     const width = wide ? 'max-w-6xl' : 'max-w-5xl';
 
     if (focus) {
@@ -58,7 +60,7 @@ export default function AppLayout({
                     )}
                 </div>
             </header>
-            <main className={`mx-auto px-4 pt-3 pb-8 ${width}`}>{children}</main>
+            <main className={`mx-auto px-4 pt-3 pb-8 ${width}`}>{slow ? <PageSkeleton /> : children}</main>
             <footer
                 className={`mx-auto flex flex-wrap gap-x-4 gap-y-1 px-4 pb-8 text-xs text-mute print:hidden ${width}`}
             >
