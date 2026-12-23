@@ -28,6 +28,8 @@ func StaffAlerts(ctx context.Context, user *models.User, at string) ([]StaffAler
 	type check struct {
 		alert StaffAlert
 		count func() (int, error)
+		// told says that each one is also a notification, so the bell must not count it twice.
+		told bool
 	}
 	access, err := user.Access(ctx)
 	if err != nil {
@@ -39,29 +41,29 @@ func StaffAlerts(ctx context.Context, user *models.User, at string) ([]StaffAler
 		checks = append(checks,
 			check{StaffAlert{Label: "Questions waiting for review", Href: "/admin/review"}, func() (int, error) {
 				return InSubjectScope(model.Query[models.Question]().WhereEq("status", models.InReview), "subject_id", scopes, everywhere).Count(ctx)
-			}},
+			}, false},
 			check{StaffAlert{Label: "Questions almost everyone gets wrong", Href: "/admin/questions?flag=too_hard&status=published"}, func() (int, error) {
 				return InSubjectScope(model.Query[models.Question]().WhereEq("stats_flag", models.TooHard).WhereEq("status", models.Published), "subject_id", scopes, everywhere).Count(ctx)
-			}},
+			}, false},
 		)
 	} else {
 		checks = append(checks, check{StaffAlert{Label: "Your questions sent back", Href: "/admin/questions?status=rejected"}, func() (int, error) {
 			return model.Query[models.Question]().WhereEq("created_by", user.ID).WhereEq("status", models.Rejected).Count(ctx)
-		}})
+		}, false})
 	}
 	if access.Can(permissions.ReportsHandle, models.Anywhere) {
 		scopes, everywhere := access.Scopes(permissions.ReportsHandle)
 		checks = append(checks, check{StaffAlert{Label: "Open reports from students", Href: "/admin/reports"}, func() (int, error) {
 			return InQuestionScope(model.Query[models.Report]().WhereEq("status", models.ReportOpen), "question_id", scopes, everywhere).Count(ctx)
-		}})
+		}, false})
 	}
 	if access.Can(permissions.SupportHandle, models.Anywhere) {
 		checks = append(checks, check{StaffAlert{Label: "Problem reports waiting for a reply", Href: "/admin/tickets?status=open"}, func() (int, error) {
 			return model.Query[models.SupportTicket]().WhereEq("status", models.TicketOpen).Count(ctx)
-		}}, check{StaffAlert{Label: "Student questions waiting for a person", Href: "/admin/board?tab=pending"}, func() (int, error) {
+		}, true}, check{StaffAlert{Label: "Student questions waiting for a person", Href: "/admin/board?tab=pending"}, func() (int, error) {
 			return model.Query[models.BoardQuestion]().WhereEq("status", models.BoardPending).
 				WhereRaw("ai_status is distinct from ?", models.BoardAIWaiting).Count(ctx)
-		}})
+		}, false})
 	}
 
 	alerts, err := finishedBatches(ctx, user)
@@ -85,7 +87,10 @@ func StaffAlerts(ctx context.Context, user *models.User, at string) ([]StaffAler
 			read[c.alert.Href] = n
 		}
 		if n > 0 {
-			c.alert.Count, c.alert.New = n, n-read[c.alert.Href]
+			c.alert.Count = n
+			if !c.told {
+				c.alert.New = n - read[c.alert.Href]
+			}
 			alerts = append(alerts, c.alert)
 		}
 	}

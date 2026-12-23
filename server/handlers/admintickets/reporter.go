@@ -14,19 +14,21 @@ import (
 
 // study is what the reporter studies and how they are getting on, for staff who may see them.
 type study struct {
-	LevelEn     *string    `json:"level_en" db:"level_en"`
-	LevelBn     *string    `json:"level_bn" db:"level_bn"`
-	TrackEn     *string    `json:"track_en" db:"track_en"`
-	TrackBn     *string    `json:"track_bn" db:"track_bn"`
-	School      *string    `json:"school" db:"school"`
-	District    *string    `json:"district" db:"district"`
-	TargetExam  *string    `json:"target_exam" db:"target_exam"`
-	Tests       int        `json:"tests" db:"tests"`
-	XP          int        `json:"xp" db:"xp"`
-	Streak      int        `json:"streak" db:"-"`
-	Version     string     `json:"version" db:"-"`
-	Current     int        `json:"-" db:"current"`
-	Freezes     int        `json:"-" db:"freezes"`
+	LevelEn    *string `json:"level_en" db:"level_en"`
+	LevelBn    *string `json:"level_bn" db:"level_bn"`
+	TrackEn    *string `json:"track_en" db:"track_en"`
+	TrackBn    *string `json:"track_bn" db:"track_bn"`
+	School     *string `json:"school" db:"school"`
+	District   *string `json:"district" db:"district"`
+	TargetExam *string `json:"target_exam" db:"target_exam"`
+	Tests      int     `json:"tests" db:"tests"`
+	XP         int     `json:"xp" db:"xp"`
+	Streak     int     `json:"streak" db:"-"`
+	Version    string  `json:"version" db:"-"`
+	Current    int     `json:"-" db:"current"`
+	Freezes    int     `json:"-" db:"freezes"`
+	// OwnAIKey names the AI keys they saved, never the keys: "", "Groq", "Gemini" or both.
+	OwnAIKey    string     `json:"own_ai_key" db:"own_ai_key"`
 	LastStudied *time.Time `json:"last_studied" db:"last_active_on"`
 }
 
@@ -115,6 +117,8 @@ func studyOf(r *web.Request, u *models.User) (*study, error) {
 			coalesce(sc.name_en, s.institution) as school, s.district, s.target_exam,
 			cast((select count(*) from attempts a where a.user_id = s.user_id and a.submitted_at is not null) as integer) as tests,
 			cast(coalesce((select sum(points) from xp_events x where x.user_id = s.user_id), 0) as integer) as xp,
+			coalesce((select concat_ws(', ', case when k.groq_key is not null then 'Groq' end, case when k.gemini_key is not null then 'Gemini' end)
+				from ai_keys k where k.user_id = s.user_id), '') as own_ai_key,
 			coalesce(st.current, 0) as current, coalesce(st.freezes, 0) as freezes, st.last_active_on
 		from students s
 		left join levels l on l.slug = s.level

@@ -440,6 +440,8 @@ export interface Reporter {
         district: string | null;
         target_exam: string | null;
         version: 'bn' | 'en';
+        /** Which AI keys they saved, such as "Groq, Gemini"; empty for none. */
+        own_ai_key: string;
         tests: number;
         xp: number;
         streak: number;

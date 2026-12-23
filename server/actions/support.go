@@ -21,7 +21,7 @@ type TicketInput struct {
 	AppVersion string
 }
 
-// OpenTicket records a student's problem report.
+// OpenTicket records a student's problem report and notifies the staff who answer them.
 func OpenTicket(ctx context.Context, user *models.User, in TicketInput) (*models.SupportTicket, error) {
 	ticket := models.SupportTicket{UserID: user.ID, Category: in.Category, Message: strings.TrimSpace(in.Message), Status: models.TicketOpen}
 	if page := strings.TrimSpace(in.Page); page != "" {
@@ -30,7 +30,14 @@ func OpenTicket(ctx context.Context, user *models.User, in TicketInput) (*models
 	if version := strings.TrimSpace(in.AppVersion); version != "" {
 		ticket.AppVersion = &version
 	}
-	if err := model.Create(ctx, &ticket); err != nil {
+	err := db.Transaction(ctx, func(ctx context.Context) error {
+		if err := model.Create(ctx, &ticket); err != nil {
+			return err
+		}
+
+		return notifySupport(ctx, &ticket, user, ticket.Message)
+	})
+	if err != nil {
 		return nil, fmt.Errorf("open ticket: %w", err)
 	}
 
@@ -64,33 +71,49 @@ func TicketPage(id int64) string { return fmt.Sprintf("/support?ticket=%d", id) 
 // AdminTicketPage is where staff answer a report.
 func AdminTicketPage(id int64) string { return fmt.Sprintf("/admin/tickets/%d", id) }
 
-// notifyTicketReply tells the reporter that staff answered, or the staff member the report is assigned to that the
-// reporter did. A report nobody has yet shows under every support member's bell as work waiting (see StaffAlerts).
+// notifyTicketReply tells the reporter that staff answered, or staff that the reporter did.
 func notifyTicketReply(ctx context.Context, ticket *models.SupportTicket, by *models.User, body string, fromStaff bool) error {
-	if fromStaff {
-		if by.ID == ticket.UserID {
-			return nil
-		}
-		text := short(body, 300)
-
-		return Notify(ctx, []int64{ticket.UserID}, Note{
-			Kind: models.NoteSupport, TitleEn: "We answered your report", TitleBn: "তোমার রিপোর্টের উত্তর এসেছে",
-			BodyEn: "Prostuti team: " + text, BodyBn: "প্রস্তুতি টিম: " + text, URL: TicketPage(ticket.ID),
-		})
+	if !fromStaff {
+		return notifySupport(ctx, ticket, by, body)
 	}
-	if ticket.AssignedTo == nil || *ticket.AssignedTo == by.ID {
-		return nil
-	}
-	assignee, err := model.Find[models.User](ctx, *ticket.AssignedTo)
-	if err != nil {
+	// One answer is enough, so the report leaves every other support member's bell too.
+	if err := ReadStaffMessagesFor(ctx, AdminTicketPage(ticket.ID)); err != nil || by.ID == ticket.UserID {
 		return err
 	}
-	if !assignee.Can(ctx, permissions.SupportHandle, models.Anywhere) {
-		return nil
+	text := short(body, 300)
+
+	return Notify(ctx, []int64{ticket.UserID}, Note{
+		Kind: models.NoteSupport, TitleEn: "We answered your report", TitleBn: "তোমার রিপোর্টের উত্তর এসেছে",
+		BodyEn: "Prostuti team: " + text, BodyBn: "প্রস্তুতি টিম: " + text, URL: TicketPage(ticket.ID),
+	})
+}
+
+// notifySupport tells staff about a message from a reporter: the person the report is assigned to, or everyone who
+// answers reports while nobody has it.
+func notifySupport(ctx context.Context, ticket *models.SupportTicket, by *models.User, body string) error {
+	text := short(body, 200)
+	n := Note{
+		Kind: models.NoteStaff, TitleEn: "Message from " + by.Name, TitleBn: by.Name + "-এর বার্তা",
+		BodyEn: text, BodyBn: text, URL: AdminTicketPage(ticket.ID),
+	}
+	for _, c := range models.TicketCategories {
+		if c.Key == ticket.Category {
+			n.BodyEn, n.BodyBn = c.En+": "+text, c.Bn+": "+text
+		}
+	}
+	if ticket.AssignedTo != nil {
+		assignee, err := model.Find[models.User](ctx, *ticket.AssignedTo)
+		if err != nil {
+			return err
+		}
+		if assignee.BlockedAt == nil && assignee.Can(ctx, permissions.SupportHandle, models.Anywhere) {
+			if assignee.ID == by.ID {
+				return nil
+			}
+
+			return Notify(ctx, []int64{assignee.ID}, n)
+		}
 	}
 
-	return Notify(ctx, []int64{assignee.ID}, Note{
-		Kind: models.NoteStaff, TitleEn: fmt.Sprintf("New answer on report #%d", ticket.ID), TitleBn: fmt.Sprintf("রিপোর্ট #%d-এ নতুন উত্তর", ticket.ID),
-		BodyEn: by.Name + " wrote back. The report is assigned to you.", BodyBn: by.Name + " উত্তর দিয়েছে। রিপোর্টটি আপনার দায়িত্বে আছে।", URL: AdminTicketPage(ticket.ID),
-	})
+	return NotifyStaff(ctx, permissions.SupportHandle, by.ID, n)
 }

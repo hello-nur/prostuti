@@ -162,6 +162,17 @@ func Notify(ctx context.Context, userIDs []int64, n Note) error {
 	return err
 }
 
+// NotifyStaff sends a note to every staff member who holds a permission, in any scope, except one person: usually whoever
+// caused it.
+func NotifyStaff(ctx context.Context, permission string, except int64, n Note) error {
+	_, err := notifyWhere(ctx, n, nil, `u.id <> ? and exists (
+			select 1 from user_roles ur join roles r on r.id = ur.role_id
+			where ur.user_id = u.id and (r.slug = ? or exists (select 1 from role_permissions rp where rp.role_id = r.id and rp.permission = ?))
+		)`, except, models.SuperAdminRole, permission)
+
+	return err
+}
+
 // audienceWhere is the condition that picks a campaign's students.
 func audienceWhere(a models.Audience) (string, []any) {
 	where := []string{"s.id is not null"}
@@ -463,6 +474,14 @@ func ReadMessagesFor(ctx context.Context, userID int64, urls ...string) error {
 		return nil
 	}
 	_, err := db.Table("inbox_messages").WhereEq("user_id", userID).WhereIn("url", urls).WhereNull("read_at").
+		Update(ctx, db.Values{"read_at": date.Now(ctx)})
+
+	return err
+}
+
+// ReadStaffMessagesFor marks read everyone's messages that lead to a page of the admin panel, once its work is done.
+func ReadStaffMessagesFor(ctx context.Context, url string) error {
+	_, err := db.Table("inbox_messages").WhereEq("kind", models.NoteStaff).WhereEq("url", url).WhereNull("read_at").
 		Update(ctx, db.Values{"read_at": date.Now(ctx)})
 
 	return err

@@ -134,6 +134,9 @@ func Update(r *web.Request) *web.Response {
 	values := db.Values{"status": form.Status, "assigned_to": form.AssignedTo, "closed_at": nil}
 	if models.TicketStatus(form.Status) == models.TicketClosed {
 		values["closed_at"] = date.Now(r)
+		if err := actions.ReadStaffMessagesFor(r, actions.AdminTicketPage(ticket.ID)); err != nil {
+			return web.Fail(err)
+		}
 		if ticket.ClosedAt != nil {
 			values["closed_at"] = *ticket.ClosedAt
 		}

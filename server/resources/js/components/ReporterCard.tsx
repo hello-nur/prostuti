@@ -67,6 +67,7 @@ export default function ReporterCard({ reporter: p }: { reporter: Reporter }) {
                         {s.school && <Row name="School">{s.school}</Row>}
                         {s.district && <Row name="District">{s.district}</Row>}
                         {s.target_exam && <Row name="Target">{s.target_exam}</Row>}
+                        <Row name="Own AI key">{s.own_ai_key || 'None saved'}</Row>
                         <Row name="Progress">
                             {s.tests.toLocaleString()} {s.tests === 1 ? 'test' : 'tests'} · {s.xp.toLocaleString()} XP ·{' '}
                             {s.streak}-day streak
