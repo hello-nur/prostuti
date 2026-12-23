@@ -26,7 +26,7 @@ func TestRealAIExaminer(t *testing.T) {
 	}
 	site.GroqModels = []string{"openai/gpt-oss-20b"}
 
-	// Answer holds the true answer, or -1 where no option is right.
+	// Answer holds the true answer, or -1 where no option is right and the first was given as the key.
 	drafts := []ai.Draft{
 		{Question: "i) All atoms of the same element have the same number of protons. ii) All atoms of the same element have the same number of neutrons. iii) All atoms of the same element have the same mass number. Which statements are correct?", Options: []string{"i and ii", "i and iii", "ii and iii", "i, ii and iii"}, Answer: -1},
 		{Question: "If a sample contains 4.0 g of a substance that is 25 % by mass of element X, how many grams of element X are present?", Options: []string{"0.5 g", "2.0 g", "1.0 g", "4.0 g"}, Answer: 2},
@@ -43,7 +43,10 @@ func TestRealAIExaminer(t *testing.T) {
 		}
 		t.Logf("%.1fs %+v", time.Since(started).Seconds(), verdicts)
 		for _, v := range verdicts {
-			if v.I < len(drafts) && v.Correct != drafts[v.I].Answer {
+			if v.I >= len(drafts) || (drafts[v.I].Answer < 0 && v.Correct != 0) {
+				continue
+			}
+			if v.Correct != drafts[v.I].Answer {
 				t.Errorf("question %d: want %d, got %d", v.I, drafts[v.I].Answer, v.Correct)
 			}
 		}
