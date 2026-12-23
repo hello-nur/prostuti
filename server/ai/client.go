@@ -370,8 +370,8 @@ func (c *Client) groq(ctx context.Context, model string, req Request) (string, i
 	}
 	if req.Reasoning != "" && capable {
 		body["reasoning_effort"] = req.Reasoning
-		// The small model often thinks until no room is left for its answer.
-		if model == "openai/gpt-oss-20b" {
+		// Writing a batch, the small model often thinks until no room is left for its answer. Checking needs the thinking.
+		if model == "openai/gpt-oss-20b" && req.Purpose == "write" {
 			body["reasoning_effort"] = "low"
 		}
 	}
