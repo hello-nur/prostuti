@@ -1,0 +1,653 @@
+# mcq 2
+পরিণত কাণ্ডের বাকলে যে ফাটলের মতো ছিদ্র দিয়ে গ্যাস বিনিময় হয়, তার নাম কী?
+* লেন্টিসেল
+- পত্ররন্ধ্র
+- মূলরোম
+- অ্যালভিওলাস
+= পাতা ও কচি কাণ্ডে থাকে পত্ররন্ধ্র, আর পরিণত কাণ্ডের বাকলে থাকে লেন্টিসেল।
+---
+What are the crack-like openings in the bark of mature stems that exchange gases called?
+* Lenticels
+- Stomata
+- Root hairs
+- Alveoli
+= Leaves and young stems have stomata, and the bark of mature stems has lenticels.
+
+# mcq 3
+রাতে উদ্ভিদ ও পরিবেশের মধ্যে গ্যাস বিনিময়ের সার্বিক ফল কী?
+* O₂ নেয়, CO₂ ছাড়ে
+- CO₂ নেয়, O₂ ছাড়ে
+- দুটি গ্যাসই নেয়
+- কোনো গ্যাস বিনিময় হয় না
+= রাতে আলো না থাকায় সালোকসংশ্লেষণ হয় না, শুধু শ্বসন চলে। তাই উদ্ভিদ O₂ নেয় ও CO₂ ছাড়ে।
+---
+What is the net result of the exchange of gases between a plant and its surroundings at night?
+* Takes in O₂, gives out CO₂
+- Takes in CO₂, gives out O₂
+- Takes in both gases
+- No gas is exchanged
+= Without light there is no photosynthesis at night, and only respiration goes on. So the plant takes in O₂ and gives out CO₂.
+
+# mcq 4
+উজ্জ্বল রোদে একটি গাছেও শ্বসন চলে, তবু তার আশপাশে CO₂ বাড়ে না কেন?
+* সালোকসংশ্লেষণে CO₂ আরও দ্রুত ব্যবহৃত হয়
+- দিনে শ্বসনে CO₂ তৈরি হয় না
+- CO₂ পাতায় জমা থাকে
+- রোদে পত্ররন্ধ্র বন্ধ থাকে
+= দিনে সালোকসংশ্লেষণের হার শ্বসনের চেয়ে বেশি। শ্বসনের CO₂ সালোকসংশ্লেষণেই খরচ হয়ে যায়, আরও CO₂ বাইরে থেকে আসে।
+---
+Respiration goes on in a plant in bright sunshine too. Why does CO₂ not increase around it?
+* Photosynthesis uses CO₂ even faster
+- Respiration makes no CO₂ by day
+- CO₂ is stored in the leaves
+- Stomata stay closed in the sun
+= By day photosynthesis is faster than respiration. The CO₂ of respiration is used up in photosynthesis, and more comes in from outside.
+
+# mcq 3
+জমিতে দীর্ঘদিন পানি জমে থাকলে অনেক গাছ মারা যায় কেন?
+* মূল অক্সিজেন পায় না
+- মূল বেশি CO₂ শোষণ করে
+- পাতায় আলো পৌঁছায় না
+- মাটিতে পানি কমে যায়
+= জমা পানি মাটির ফাঁকের বাতাস সরিয়ে দেয়। তাই মূলের কোষ শ্বসনের জন্য অক্সিজেন পায় না।
+---
+Why do many plants die when water stands on a field for a long time?
+* The roots get no oxygen
+- The roots absorb more CO₂
+- Light does not reach the leaves
+- The soil runs short of water
+= Standing water drives the air out of the gaps in the soil. So the root cells get no oxygen for respiration.
+
+# mcq 4
+সুন্দরবনের সুন্দরী গাছের কিছু মূল মাটির ওপরে খাড়া হয়ে ওঠে। এতে গাছটির কী সুবিধা হয়?
+* বাতাস থেকে অক্সিজেন নিতে পারে
+- মাটি থেকে বেশি লবণ নিতে পারে
+- পাতার প্রস্বেদন বন্ধ রাখতে পারে
+- ফুলের পরাগায়ন ঘটাতে পারে
+= সুন্দরবনের কাদামাটিতে অক্সিজেন খুব কম। খাড়া মূলগুলো সরাসরি বাতাস থেকে অক্সিজেন নেয়।
+---
+Some roots of the sundari tree of the Sundarbans grow upright above the ground. How does this help the tree?
+* It can take oxygen from the air
+- It can take more salt from the soil
+- It can stop transpiration in the leaves
+- It can pollinate its flowers
+= The mud of the Sundarbans has very little oxygen. The upright roots take oxygen straight from the air.
+
+# mcq 2
+খাবার গেলার সময় স্বরযন্ত্রের মুখ ঢেকে দেয় কোনটি?
+* উপজিহ্বা
+- আলাজিহ্বা
+- মধ্যচ্ছদা
+- প্লুরা
+= উপজিহ্বা স্বরযন্ত্রের মুখ ঢেকে দেয়, তাই খাদ্য শ্বাসনালিতে ঢোকে না। আলাজিহ্বা নাসাপথ বন্ধ করে।
+---
+What covers the opening of the larynx when we swallow food?
+* Epiglottis
+- Uvula
+- Diaphragm
+- Pleura
+= The epiglottis covers the larynx, so food does not enter the windpipe. The uvula closes the nasal passage.
+
+# mcq 3
+খাওয়ার সময় কথা বললে অনেক সময় বিষম লাগে কেন?
+* খাদ্যকণা শ্বাসনালিতে ঢুকে পড়ে
+- খাদ্য নাসাপথে শোষিত হয়
+- ফুসফুসে রক্ত জমে যায়
+- মধ্যচ্ছদা নড়া বন্ধ করে দেয়
+= কথা বলার সময় শ্বাসনালির মুখ খোলা থাকে। তখন গিললে খাদ্যকণা ঢুকে যেতে পারে, দেহ কাশি দিয়ে তা বের করতে চায়।
+---
+Why do we often choke when we talk while eating?
+* Bits of food enter the windpipe
+- Food is absorbed in the nasal passage
+- Blood clots in the lungs
+- The diaphragm stops moving
+= The opening of the windpipe is not covered while we talk. If we swallow then, bits of food may enter, and the body coughs to push them out.
+
+# mcq 2
+কোন অঙ্গ কণ্ঠস্বর তৈরি করে?
+* স্বরযন্ত্র
+- গলবিল
+- ব্রঙ্কাস
+- নাসাপথ
+= স্বরযন্ত্রের দুই পাশের স্বররজ্জু কেঁপে শব্দ তৈরি করে।
+---
+Which organ makes the voice?
+* Larynx
+- Pharynx
+- Bronchus
+- Nasal passage
+= The vocal cords on the two sides of the larynx vibrate and make sound.
+
+# mcq 3
+শ্বাসনালির প্রাচীরে তরুণাস্থির অসম্পূর্ণ বলয় থাকার সুবিধা কী?
+* নালিটি সব সময় খোলা থাকে
+- নালিতে গ্যাস বিনিময় হয়
+- নালিতে খাদ্য ঢুকতে পারে
+- নালি থেকে শব্দ তৈরি হয়
+= তরুণাস্থির বলয় শ্বাসনালিকে চুপসে যেতে দেয় না, তাই বাতাসের পথ খোলা থাকে।
+---
+What is the benefit of the incomplete rings of cartilage in the wall of the trachea?
+* The tube always stays open
+- Gases are exchanged in the tube
+- Food can enter the tube
+- The tube makes sound
+= The rings of cartilage do not let the trachea collapse, so the path of air stays open.
+
+# mcq 3
+শ্বাসনালির সিলিয়া নষ্ট হয়ে গেলে কী ঘটবে?
+* ধুলা ও জীবাণু জমতে থাকবে
+- স্বররজ্জু কাঁপা বন্ধ হবে
+- রক্তে হিমোগ্লোবিন বাড়বে
+- মধ্যচ্ছদা ওপরে উঠে থাকবে
+= সিলিয়া ধুলা ও শ্লেষ্মাকে ওপরের দিকে ঠেলে দেয়। এগুলো নষ্ট হলে ময়লা বের হতে পারে না, সংক্রমণ বাড়ে।
+---
+What will happen if the cilia of the trachea are destroyed?
+* Dust and germs will collect
+- The vocal cords will stop vibrating
+- The haemoglobin of blood will increase
+- The diaphragm will stay raised
+= Cilia push dust and mucus upwards. Without them dirt cannot get out and infections increase.
+
+# mcq 2
+মুখের বদলে নাক দিয়ে শ্বাস নেওয়া ভালো কেন?
+* বাতাস ছেঁকে গরম ও আর্দ্র হয়
+- বাতাসে অক্সিজেন বেড়ে যায়
+- বাতাসের CO₂ শেষ হয়ে যায়
+- বাতাস সরাসরি রক্তে মেশে
+= নাকের লোম ও শ্লেষ্মা ধুলা ও জীবাণু আটকায়। নাসাপথে বাতাস কিছুটা গরম ও আর্দ্র হয়, এতে ফুসফুসের ক্ষতি হয় না।
+---
+Why is it better to breathe through the nose than through the mouth?
+* The air is filtered, warmed and moistened
+- The air gains oxygen
+- The air loses all its CO₂
+- The air mixes straight into the blood
+= The hairs and mucus of the nose trap dust and germs. The nasal passage warms and moistens the air a little, so it does not harm the lungs.
+
+# mcq 2
+মানুষের ডান ফুসফুসে কয়টি খণ্ড থাকে?
+* ৩টি
+- ২টি
+- ৪টি
+- ৫টি
+= ডান ফুসফুস তিন খণ্ডে এবং বাম ফুসফুস দুই খণ্ডে বিভক্ত।
+---
+How many lobes does the right human lung have?
+* 3
+- 2
+- 4
+- 5
+= The right lung has three lobes and the left has two.
+
+# mcq 2
+ফুসফুসকে ঢেকে রাখা দুই ভাঁজের পর্দার নাম কী?
+* প্লুরা
+- পেরিকার্ডিয়াম
+- মধ্যচ্ছদা
+- উপজিহ্বা
+= প্লুরার দুই ভাঁজের মাঝের তরল ফুসফুসের নড়াচড়ায় ঘর্ষণ কমায়। পেরিকার্ডিয়াম থাকে হৃৎপিণ্ডে।
+---
+What is the two-fold membrane that covers the lungs called?
+* Pleura
+- Pericardium
+- Diaphragm
+- Epiglottis
+= The fluid between the folds of the pleura reduces friction as the lungs move. The pericardium covers the heart.
+
+# mcq 4
+অ্যালভিওলাসের কোন বৈশিষ্ট্যগুলো গ্যাস বিনিময়ে সাহায্য করে?
+i. প্রাচীর এক কোষ পুরু
+ii. কৈশিকনালির জালে ঘেরা
+iii. প্রাচীরে পুরু পেশিস্তর আছে
+নিচের কোনটি সঠিক?
+* i ও ii
+- i ও iii
+- ii ও iii
+- i, ii ও iii
+= পাতলা প্রাচীর ও কাছাকাছি রক্ত থাকায় গ্যাস সহজে ব্যাপিত হয়। অ্যালভিওলাসে পুরু পেশিস্তর নেই, থাকলে বিনিময় বাধা পেত।
+---
+Which features of an alveolus help the exchange of gases?
+i. its wall is one cell thick
+ii. it is wrapped in a net of capillaries
+iii. its wall has a thick layer of muscle
+Which is correct?
+* i and ii
+- i and iii
+- ii and iii
+- i, ii and iii
+= With a thin wall and blood close by, gases diffuse easily. An alveolus has no thick layer of muscle, which would hinder the exchange.
+
+# mcq 3
+বাতাস ফুসফুসে পৌঁছানোর সঠিক পথ কোনটি?
+* নাসাপথ → গলবিল → স্বরযন্ত্র → শ্বাসনালি → ব্রঙ্কাস
+- নাসাপথ → স্বরযন্ত্র → গলবিল → ব্রঙ্কাস → শ্বাসনালি
+- নাসাপথ → গলবিল → শ্বাসনালি → স্বরযন্ত্র → ব্রঙ্কাস
+- নাসাপথ → শ্বাসনালি → গলবিল → স্বরযন্ত্র → ব্রঙ্কাস
+= গলবিলের নিচে স্বরযন্ত্র, তার নিচে শ্বাসনালি। শ্বাসনালি দুটি ব্রঙ্কাসে ভাগ হয়ে দুই ফুসফুসে ঢোকে।
+---
+Which is the right path of air to the lungs?
+* Nasal passage → pharynx → larynx → trachea → bronchus
+- Nasal passage → larynx → pharynx → bronchus → trachea
+- Nasal passage → pharynx → trachea → larynx → bronchus
+- Nasal passage → trachea → pharynx → larynx → bronchus
+= The larynx is below the pharynx and the trachea below that. The trachea divides into two bronchi that enter the two lungs.
+
+# mcq 3
+শ্বাস নেওয়ার সময় মধ্যচ্ছদা ও বক্ষগহ্বরের কী হয়?
+* মধ্যচ্ছদা নামে, বক্ষগহ্বর বাড়ে
+- মধ্যচ্ছদা ওঠে, বক্ষগহ্বর কমে
+- মধ্যচ্ছদা ওঠে, বক্ষগহ্বর বাড়ে
+- মধ্যচ্ছদা নামে, বক্ষগহ্বর কমে
+= মধ্যচ্ছদা সংকুচিত হয়ে নিচে নামলে বক্ষগহ্বর বড় হয়। তখন ভিতরের চাপ কমে এবং বাইরের বাতাস ঢোকে।
+---
+What happens to the diaphragm and the chest cavity as we breathe in?
+* The diaphragm falls, the cavity grows
+- The diaphragm rises, the cavity shrinks
+- The diaphragm rises, the cavity grows
+- The diaphragm falls, the cavity shrinks
+= When the diaphragm contracts and moves down the chest cavity becomes larger. The pressure inside falls and air comes in from outside.
+
+# mcq 4
+ফুসফুসের নিজের পেশি নেই, তবু তা ফোলে ও চুপসে যায়। এর কারণ কী?
+* বক্ষগহ্বরের আয়তন ও চাপ বদলায়
+- রক্তে হিমোগ্লোবিনের রং বদলায়
+- শ্বাসনালির তরুণাস্থি ফুসফুসকে টানে
+- অ্যালভিওলাসে CO₂ তৈরি হয়
+= পাঁজরের মাঝের পেশি ও মধ্যচ্ছদা বক্ষগহ্বরকে বড়-ছোট করে। এতে ভিতরের চাপ কমে-বাড়ে এবং বাতাস ঢোকে-বের হয়।
+---
+The lungs have no muscle of their own, yet they fill and empty. What is the reason?
+* The volume and pressure of the chest cavity change
+- The haemoglobin of blood changes colour
+- The cartilage of the trachea pulls the lungs
+- CO₂ is made in the alveoli
+= The muscles between the ribs and the diaphragm make the chest cavity larger and smaller. So the pressure inside falls and rises, and air goes in and out.
+
+# mcq 2
+বিশ্রামরত একজন প্রাপ্তবয়স্ক মানুষ মিনিটে প্রায় কতবার শ্বাস নেয়?
+* ১৪–১৮ বার
+- ৩–৫ বার
+- ৪০–৫০ বার
+- ৭০–৮০ বার
+= বিশ্রামরত প্রাপ্তবয়স্ক মানুষ মিনিটে ১৪ থেকে ১৮ বার শ্বাস নেয়। নবজাতকের ক্ষেত্রে তা প্রায় ৪০ বার।
+---
+About how many times a minute does an adult at rest breathe?
+* 14–18 times
+- 3–5 times
+- 40–50 times
+- 70–80 times
+= An adult at rest breathes 14 to 18 times a minute. A newborn baby breathes about 40 times.
+
+# mcq 3
+অক্সিজেন অ্যালভিওলাস থেকে রক্তে ঢোকে কেন?
+* অ্যালভিওলাসে O₂-এর চাপ বেশি
+- রক্তে O₂-এর চাপ বেশি
+- হৃৎপিণ্ড O₂-কে টেনে নেয়
+- রক্তরস O₂ তৈরি করে
+= গ্যাস বেশি চাপের স্থান থেকে কম চাপের স্থানে ব্যাপিত হয়। বায়ুথলিতে O₂-এর চাপ রক্তের চেয়ে বেশি।
+---
+Why does oxygen pass from the alveoli into the blood?
+* The pressure of O₂ is higher in the alveoli
+- The pressure of O₂ is higher in the blood
+- The heart pulls O₂ in
+- Plasma makes O₂
+= A gas diffuses from a place of high pressure to one of low pressure. The pressure of O₂ in the air sacs is higher than in blood.
+
+# mcq 2
+রক্তে অক্সিজেন প্রধানত কী রূপে পরিবাহিত হয়?
+* অক্সিহিমোগ্লোবিন
+- সোডিয়াম বাইকার্বনেট
+- পটাশিয়াম বাইকার্বনেট
+- ফাইব্রিনোজেন
+= বেশির ভাগ অক্সিজেন হিমোগ্লোবিনের সঙ্গে যুক্ত হয়ে অস্থায়ী অক্সিহিমোগ্লোবিন হয়, সামান্য অংশ রক্তরসে দ্রবীভূত থাকে।
+---
+In what form is oxygen mainly carried in the blood?
+* Oxyhaemoglobin
+- Sodium bicarbonate
+- Potassium bicarbonate
+- Fibrinogen
+= Most oxygen joins haemoglobin to form the unstable oxyhaemoglobin, and a little dissolves in plasma.
+
+# mcq 4
+অক্সিহিমোগ্লোবিন অস্থায়ী যৌগ হওয়ায় দেহের কী লাভ হয়?
+* কোষের কাছে সহজে O₂ ছেড়ে দিতে পারে
+- রক্তে O₂ চিরদিন জমা থাকে
+- CO₂ রক্তে ঢুকতে পারে না
+- লোহিত কণিকা আরও বেশি দিন বাঁচে
+= যৌগটি স্থায়ী হলে O₂ হিমোগ্লোবিনেই আটকে থাকত। অস্থায়ী বলে কোষের কাছে ভেঙে O₂ মুক্ত করে।
+---
+Oxyhaemoglobin is an unstable compound. How does this help the body?
+* It can easily let O₂ go near the cells
+- O₂ stays stored in the blood for ever
+- CO₂ cannot enter the blood
+- Red cells live longer
+= If the compound were stable, O₂ would stay stuck to haemoglobin. As it is unstable, it breaks near the cells and frees O₂.
+
+# mcq 3
+লোহিত রক্তকণিকায় কার্বন ডাইঅক্সাইড প্রধানত কোন যৌগ হিসেবে পরিবাহিত হয়?
+* পটাশিয়াম বাইকার্বনেট
+- সোডিয়াম ক্লোরাইড
+- অক্সিহিমোগ্লোবিন
+- ক্যালসিয়াম কার্বনেট
+= লোহিত কণিকায় KHCO₃ এবং রক্তরসে NaHCO₃ হিসেবে CO₂ পরিবাহিত হয়।
+---
+As which compound is carbon dioxide mainly carried in red blood cells?
+* Potassium bicarbonate
+- Sodium chloride
+- Oxyhaemoglobin
+- Calcium carbonate
+= CO₂ is carried as KHCO₃ in red cells and as NaHCO₃ in plasma.
+
+# mcq 2
+নিঃশ্বাসের বাতাস চুনের পানিতে চালালে তা ঘোলা হয় কোন গ্যাসের জন্য?
+* কার্বন ডাইঅক্সাইড
+- অক্সিজেন
+- নাইট্রোজেন
+- জলীয় বাষ্প
+= CO₂ চুনের পানিকে ঘোলা করে। নিঃশ্বাসে সাধারণ বাতাসের চেয়ে CO₂ অনেক বেশি থাকে।
+---
+Which gas in breathed-out air turns lime water milky?
+* Carbon dioxide
+- Oxygen
+- Nitrogen
+- Water vapour
+= CO₂ turns lime water milky. Breathed-out air has far more CO₂ than ordinary air.
+
+# mcq 3
+চুনের পানির পরীক্ষায় দ্বিতীয় নলে সিরিঞ্জ দিয়ে সাধারণ বাতাস চালানো হয় কেন?
+* নিঃশ্বাসের বাতাসের সঙ্গে তুলনা করতে
+- চুনের পানি গরম রাখতে
+- নলের জীবাণু মারতে
+- চুনের পানি থেকে O₂ বের করতে
+= সাধারণ বাতাসে CO₂ খুব কম, তাই সেই নল সহজে ঘোলা হয় না। এই তুলনা থেকেই বোঝা যায় নিঃশ্বাসে CO₂ বেশি।
+---
+In the lime water test, why is ordinary air pushed into the second tube with a syringe?
+* To compare it with breathed-out air
+- To keep the lime water warm
+- To kill the germs in the tube
+- To drive O₂ out of the lime water
+= Ordinary air has very little CO₂, so that tube does not turn milky easily. This comparison shows that breathed-out air has more CO₂.
+
+# mcq 3
+শ্বাসক্রিয়া ও শ্বসনের মধ্যে সঠিক পার্থক্য কোনটি?
+* শ্বাসক্রিয়ায় গ্যাস আদান-প্রদান, শ্বসনে খাদ্যের জারণ
+- শ্বাসক্রিয়া কোষে, শ্বসন শুধু ফুসফুসে হয়
+- শ্বাসক্রিয়ায় ATP হয়, শ্বসনে হয় না
+- শ্বাসক্রিয়া শুধু রাতে, শ্বসন শুধু দিনে হয়
+= পরিবেশ থেকে O₂ নেওয়া ও CO₂ ছাড়া হলো শ্বাসক্রিয়া। কোষে সেই O₂ দিয়ে খাদ্য জারিত করে শক্তি বের করা হলো শ্বসন।
+---
+Which is the right difference between breathing and respiration?
+* Breathing exchanges gases, respiration oxidises food
+- Breathing is in cells, respiration only in lungs
+- Breathing makes ATP, respiration does not
+- Breathing is only at night, respiration only by day
+= Taking O₂ from the surroundings and giving out CO₂ is breathing. Using that O₂ in cells to oxidise food and release energy is respiration.
+
+# mcq 2
+কোন রোগটি ছোঁয়াচে?
+* যক্ষ্মা
+- হাঁপানি
+- ফুসফুসের ক্যান্সার
+- রিকেটস
+= যক্ষ্মার জীবাণু রোগীর হাঁচি-কাশির মাধ্যমে বাতাসে ছড়ায়। হাঁপানি, ক্যান্সার ও রিকেটস ছোঁয়াচে নয়।
+---
+Which disease is contagious?
+* Tuberculosis
+- Asthma
+- Lung cancer
+- Rickets
+= The germs of tuberculosis spread through the air when a patient coughs or sneezes. Asthma, cancer and rickets are not contagious.
+
+# mcq 3
+ধুলা বা ফুলের রেণুর সংস্পর্শে এলে হঠাৎ শ্বাসকষ্ট হয় এবং শ্বাসে সাঁ সাঁ শব্দ হয়। কোন রোগের সম্ভাবনা বেশি?
+* হাঁপানি
+- যক্ষ্মা
+- নিউমোনিয়া
+- অ্যাপেন্ডিসাইটিস
+= হাঁপানিতে শ্বাসনালি অতিরিক্ত সংবেদনশীল থাকে। ধুলা, ধোঁয়া বা রেণুতে হঠাৎ শ্বাসকষ্ট শুরু হয়।
+---
+On contact with dust or pollen a person suddenly becomes breathless and wheezes. Which disease is most likely?
+* Asthma
+- Tuberculosis
+- Pneumonia
+- Appendicitis
+= In asthma the airways are over-sensitive. Dust, smoke or pollen brings on sudden breathlessness.
+
+# mcq 3
+নিউমোনিয়ায় আক্রান্ত শিশুর কোন লক্ষণ দেখলে দ্রুত হাসপাতালে নিতে হবে?
+* শ্বাসের সঙ্গে বুকের নিচের অংশ দেবে যাওয়া
+- হালকা সর্দি
+- খাওয়ার পর ঘুম
+- একবার হাঁচি
+= শ্বাস নেওয়ার সময় বুক দেবে যাওয়া শিশুর নিউমোনিয়ার বিপদচিহ্ন। এ সময় দেরি করলে মৃত্যু হতে পারে।
+---
+Which sign in a child with pneumonia means a quick trip to hospital?
+* The lower chest sinking in with each breath
+- A light cold
+- Sleep after a meal
+- A single sneeze
+= A child's chest sinking in with each breath is a danger sign of pneumonia. Delay may cause death.
+
+# mcq 2
+যক্ষ্মা প্রতিরোধে জন্মের পর শিশুকে কোন টিকা দেওয়া হয়?
+* BCG
+- পোলিও
+- হাম
+- হেপাটাইটিস বি
+= BCG টিকা যক্ষ্মা থেকে সুরক্ষা দেয়। জন্মের পরপরই শিশুকে এটি দেওয়া হয়।
+---
+Which vaccine is given to a baby after birth to prevent tuberculosis?
+* BCG
+- Polio
+- Measles
+- Hepatitis B
+= The BCG vaccine protects against tuberculosis. It is given to a baby soon after birth.
+
+# mcq 4
+যক্ষ্মার রোগী দুই মাস ওষুধ খেয়ে ভালো বোধ করায় ওষুধ বন্ধ করে দিল। এতে সবচেয়ে বড় ঝুঁকি কী?
+* জীবাণু ওষুধ-প্রতিরোধী হয়ে ফিরতে পারে
+- রোগীর হাঁপানি শুরু হবে
+- BCG টিকা দেহ থেকে বেরিয়ে যাবে
+- রোগীর রক্তের গ্রুপ বদলে যাবে
+= যক্ষ্মার ওষুধ অন্তত ছয় মাস খেতে হয়। মাঝপথে ছাড়লে বেঁচে থাকা জীবাণু আবার বাড়ে, তখন সেই ওষুধে আর কাজ না-ও হতে পারে।
+---
+A patient with tuberculosis felt better after two months and stopped the medicine. What is the greatest risk?
+* The germs may come back resistant to the medicine
+- The patient will get asthma
+- The BCG vaccine will leave the body
+- The patient's blood group will change
+= Medicine for tuberculosis must be taken for at least six months. If it is stopped midway the surviving germs grow again, and the same medicine may no longer work.
+
+# mcq 3
+যক্ষ্মা নির্ণয়ে কোন পরীক্ষা করা হয়?
+* কফ পরীক্ষা ও বুকের এক্স-রে
+- রক্তের গ্রুপ পরীক্ষা
+- চোখের পরীক্ষা
+- বিএমআই নির্ণয়
+= কফে যক্ষ্মার জীবাণু আছে কি না দেখা হয় এবং এক্স-রেতে ফুসফুসের ক্ষত ধরা পড়ে।
+---
+Which tests are done to find tuberculosis?
+* A test of the phlegm and a chest X-ray
+- A test of the blood group
+- A test of the eyes
+- Working out the BMI
+= The phlegm is checked for the germs of tuberculosis, and the X-ray shows damage in the lungs.
+
+# mcq 2
+ফুসফুসের ক্যান্সারের প্রধান কারণ কী?
+* ধূমপান
+- ঠান্ডা পানি পান
+- আয়োডিনের অভাব
+- ব্যায়াম না করা
+= ধূমপান ফুসফুসের ক্যান্সারের প্রধান কারণ। বায়ুদূষণ, অ্যাসবেস্টস ও আর্সেনিকও ঝুঁকি বাড়ায়।
+---
+What is the main cause of lung cancer?
+* Smoking
+- Drinking cold water
+- A shortage of iodine
+- Lack of exercise
+= Smoking is the main cause of lung cancer. Air pollution, asbestos and arsenic also raise the risk.
+
+# mcq 4
+সিগারেটের ধোঁয়ার কার্বন মনোক্সাইড রক্তের অক্সিজেন বহনক্ষমতা কমায় কীভাবে?
+* হিমোগ্লোবিন দখল করে নিয়ে
+- লোহিত কণিকার সংখ্যা বাড়িয়ে
+- রক্তরসের পানি শুকিয়ে
+- মধ্যচ্ছদা অবশ করে
+= কার্বন মনোক্সাইড হিমোগ্লোবিনের সঙ্গে যুক্ত হয়। তখন অক্সিজেনের জন্য হিমোগ্লোবিন কম থাকে।
+---
+How does the carbon monoxide of cigarette smoke lower the oxygen that blood can carry?
+* By taking over haemoglobin
+- By increasing the number of red cells
+- By drying up the water of plasma
+- By paralysing the diaphragm
+= Carbon monoxide joins haemoglobin. Less haemoglobin is then left for oxygen.
+
+# mcq 3
+বাবা ঘরে ধূমপান করেন, আর ছোট মেয়েটি প্রায়ই কাশিতে ভোগে। মেয়েটির ক্ষতির কারণ কী?
+* পরোক্ষ ধূমপান
+- বংশগত রক্তশূন্যতা
+- ভিটামিন K-এর অভাব
+- অতিরিক্ত ব্যায়াম
+= ধূমপায়ীর পাশে থাকা মানুষও ধোঁয়া শ্বাসে নেয়। একে পরোক্ষ ধূমপান বলে, এতে অধূমপায়ীরও ক্ষতি হয়।
+---
+A father smokes at home, and his little daughter often has a cough. What is harming her?
+* Passive smoking
+- Inherited anaemia
+- A shortage of vitamin K
+- Too much exercise
+= People near a smoker also breathe in the smoke. This is passive smoking, and it harms those who do not smoke.
+
+# mcq 3
+ব্রঙ্কাইটিসের ক্ষেত্রে সঠিক—
+i. শ্বাসনালির ভিতরের আবরণে প্রদাহ হয়
+ii. কফসহ কাশি হয়
+iii. ধূমপান ছাড়লে উপকার হয়
+নিচের কোনটি সঠিক?
+- i ও ii
+- i ও iii
+- ii ও iii
+* i, ii ও iii
+= তিনটিই সঠিক। বছরের পর বছর তিন মাসের বেশি কাশি থাকলে তা দীর্ঘস্থায়ী ব্রঙ্কাইটিস।
+---
+About bronchitis it is true that—
+i. the lining of the airways is inflamed
+ii. there is a cough with phlegm
+iii. giving up smoking helps
+Which is correct?
+- i and ii
+- i and iii
+- ii and iii
+* i, ii and iii
+= All three are right. A cough of more than three months, year after year, is chronic bronchitis.
+
+# cq 3
+নবম শ্রেণির শিক্ষক একটি বেলজার মডেল দেখালেন। বেলজারের ভিতরে Y আকৃতির নলের দুই মাথায় দুটি বেলুন, আর নিচে রাবারের পাতলা পর্দা। পর্দাটি নিচে টানলে বেলুন ফুলে ওঠে, ছেড়ে দিলে চুপসে যায়।
+? অ্যালভিওলাস কী?
+> ফুসফুসে ব্রঙ্কিওলের শেষ প্রান্তে আঙুরের থোকার মতো সাজানো পাতলা প্রাচীরের বায়ুথলির প্রতিটিকে অ্যালভিওলাস বলে।
+? নাক দিয়ে শ্বাস নেওয়া স্বাস্থ্যসম্মত কেন?
+> নাকের লোম ও শ্লেষ্মা বাতাসের ধুলা ও জীবাণু আটকে দেয়। নাসাপথে বাতাস কিছুটা গরম ও আর্দ্রও হয়। তাই ফুসফুসে পরিষ্কার ও সহনীয় বাতাস যায়। মুখ দিয়ে শ্বাস নিলে এ সুবিধা পাওয়া যায় না।
+? মডেলের রাবারের পর্দাটি দেহের কোন অঙ্গের মতো কাজ করে? ব্যাখ্যা কর।
+> রাবারের পর্দাটি মধ্যচ্ছদার মতো কাজ করে। মধ্যচ্ছদা বক্ষ ও উদরের মাঝের ছাতার মতো পেশিময় পর্দা। এটি সংকুচিত হয়ে নিচে নামলে বক্ষগহ্বর বড় হয়, চাপ কমে এবং ফুসফুসে বাতাস ঢোকে। মডেলে পর্দা নিচে টানলে বেলজারের ভিতরের আয়তন একইভাবে বাড়ে ও বেলুন ফোলে। ছেড়ে দিলে মধ্যচ্ছদার ওপরে ওঠার মতোই আয়তন কমে ও বাতাস বেরিয়ে যায়।
+? মডেলটি কি মানুষের শ্বাসক্রিয়া সম্পূর্ণভাবে দেখাতে পারে? যুক্তিসহ মতামত দাও।
+> মডেলটি শ্বাসক্রিয়ার মূল নীতি দেখায়, কিন্তু সম্পূর্ণভাবে নয়। Y আকৃতির নল শ্বাসনালি ও ব্রঙ্কাসের মতো, বেলুন ফুসফুসের মতো, বেলজার বক্ষপ্রাচীরের মতো এবং রাবার মধ্যচ্ছদার মতো। আয়তন বাড়লে চাপ কমে ও বাতাস ঢোকে, এটি মডেলে স্পষ্ট বোঝা যায়। কিন্তু বেলজারের কাচ শক্ত ও স্থির, অথচ শ্বাস নেওয়ার সময় আমাদের পাঁজর ওপরে ও বাইরের দিকে সরে। তাই পাঁজরের মাঝের পেশির ভূমিকা এতে দেখা যায় না। বেলুনে অসংখ্য অ্যালভিওলাস বা কৈশিকনালি নেই, ফলে গ্যাস বিনিময়ও বোঝানো যায় না। আবার ফুসফুস প্লুরায় ঢাকা থাকে এবং বক্ষগহ্বর প্রায় ভরে রাখে, বেলুন তা করে না। সুতরাং মধ্যচ্ছদার কাজ বোঝাতে মডেলটি ভালো, কিন্তু পুরো শ্বাসক্রিয়া বোঝাতে যথেষ্ট নয়।
+---
+The teacher of Class 9 showed a bell jar model. Inside the jar a Y-shaped tube has two balloons at its ends, and below is a thin rubber sheet. When the sheet is pulled down the balloons fill, and when it is let go they empty.
+? What is an alveolus?
+> Each of the thin-walled air sacs arranged like bunches of grapes at the ends of the bronchioles in the lungs is called an alveolus.
+? Why is it healthy to breathe through the nose?
+> The hairs and mucus of the nose trap the dust and germs of the air. The nasal passage also warms and moistens the air a little. So clean and comfortable air goes to the lungs. Breathing through the mouth has none of these benefits.
+? Which organ of the body does the rubber sheet of the model work like? Explain.
+> The rubber sheet works like the diaphragm. The diaphragm is an umbrella-shaped sheet of muscle between the chest and the abdomen. When it contracts and moves down the chest cavity becomes larger, the pressure falls and air enters the lungs. When the sheet of the model is pulled down the volume inside the jar grows in the same way and the balloons fill. When it is let go the volume becomes smaller and air leaves, just as when the diaphragm moves up.
+? Can the model show human breathing completely? Give your opinion with reasons.
+> The model shows the main principle of breathing, but not completely. The Y-shaped tube is like the trachea and bronchi, the balloons are like the lungs, the jar is like the wall of the chest and the rubber is like the diaphragm. The model makes it clear that when the volume grows the pressure falls and air comes in. But the glass of the jar is hard and does not move, while our ribs move up and out as we breathe in. So the role of the muscles between the ribs is not seen. The balloons have no countless alveoli or capillaries, so the exchange of gases cannot be shown either. Again, the lungs are covered by the pleura and almost fill the chest cavity, which the balloons do not. So the model is good for showing the work of the diaphragm, but not enough to show the whole of breathing.
+
+# cq 3
+গার্মেন্টকর্মী শিউলির এক মাস ধরে কাশি। বিকেলে হালকা জ্বর আসে, রাতে ঘাম হয় এবং ওজন কমছে। কফে একবার রক্তও দেখা গেছে। কারখানায় সে অনেকের সঙ্গে বদ্ধ ঘরে কাজ করে। স্বাস্থ্যকর্মী তাকে সরকারি কেন্দ্রে যেতে বললেন।
+? শ্বাসক্রিয়া কাকে বলে?
+> যে প্রক্রিয়ায় দেহ পরিবেশ থেকে অক্সিজেন নেয় এবং কার্বন ডাইঅক্সাইড ছাড়ে, তাকে শ্বাসক্রিয়া বলে।
+? হাঁপানি রোগীর পাশে থাকলে রোগটি ছড়ায় না কেন?
+> হাঁপানি জীবাণুঘটিত রোগ নয়, তাই ছোঁয়াচেও নয়। এতে শ্বাসনালি ধুলা, ধোঁয়া, রেণু বা ঠান্ডার প্রতি অতিরিক্ত সংবেদনশীল থাকে। এ সংবেদনশীলতা একজন থেকে অন্যজনে ছড়াতে পারে না।
+? শিউলির রোগটি শনাক্ত করে এর কারণ ব্যাখ্যা কর।
+> লক্ষণগুলো যক্ষ্মার দিকে ইঙ্গিত করে, কারণ তিন সপ্তাহের বেশি কাশি, কফে রক্ত, বিকেলে হালকা জ্বর, রাতে ঘাম ও ওজন কমা এ রোগের লক্ষণ। Mycobacterium tuberculosis নামের ব্যাকটেরিয়া এর কারণ। রোগীর হাঁচি-কাশির সঙ্গে জীবাণু বাতাসে ছড়ায়। বদ্ধ ঘরে অনেকে একসঙ্গে কাজ করায় শিউলি শ্বাসের সঙ্গে জীবাণু নিয়ে থাকতে পারে। নিশ্চিত হতে কফ পরীক্ষা ও বুকের এক্স-রে করতে হবে।
+? শিউলির সুস্থতা ও সহকর্মীদের নিরাপত্তার জন্য কী কী করা দরকার? বিশ্লেষণ কর।
+> শিউলির সুস্থতার জন্য প্রথমে পরীক্ষা করে রোগ নিশ্চিত করতে হবে। রোগ ধরা পড়লে চিকিৎসকের পরামর্শে অন্তত ছয় মাস নিয়মিত ওষুধ খেতে হবে, যা সরকারি কেন্দ্রে DOTS পদ্ধতিতে বিনা মূল্যে পাওয়া যায়। কয়েক সপ্তাহ পর ভালো লাগলেও ওষুধ ছাড়া যাবে না, কারণ বেঁচে থাকা জীবাণু ওষুধ-প্রতিরোধী হয়ে ফিরে আসতে পারে। তার পুষ্টিকর খাবার ও বিশ্রামও দরকার। সহকর্মীদের নিরাপত্তার জন্য শিউলিকে কাশির সময় মুখ ঢাকতে হবে এবং যেখানে-সেখানে কফ ফেলা যাবে না। চিকিৎসক যত দিন বলেন তত দিন কাজ থেকে ছুটি নেওয়া উচিত। কারখানা কর্তৃপক্ষকে জানালা খুলে আলো-বাতাসের ব্যবস্থা করতে হবে এবং দীর্ঘদিন কাশি থাকা কর্মীদের পরীক্ষা করাতে হবে। তার চাকরি যেন না যায় তাও দেখতে হবে, নইলে অন্যরা রোগ লুকাবে। সুতরাং ব্যক্তির চিকিৎসা ও কর্মস্থলের সচেতনতা দুটি একসঙ্গে হলেই রোগ ছড়ানো থামবে।
+---
+Sheuli, a garment worker, has had a cough for a month. There is a mild fever in the afternoon, sweating at night and loss of weight. Once there was blood in the phlegm. In the factory Sheuli works with many others in a closed room. A health worker told Sheuli to go to a government centre.
+? What is breathing?
+> The process in which the body takes oxygen from its surroundings and gives out carbon dioxide is called breathing.
+? Why does asthma not spread to people near the patient?
+> Asthma is not caused by germs, so it is not contagious. In it the airways are over-sensitive to dust, smoke, pollen or cold. This sensitivity cannot pass from one person to another.
+? Identify Sheuli's disease and explain its cause.
+> The signs point to tuberculosis, because a cough of more than three weeks, blood in the phlegm, mild fever in the afternoon, sweating at night and loss of weight are its signs. It is caused by the bacterium Mycobacterium tuberculosis. Its germs spread through the air when a patient coughs or sneezes. As many people work together in a closed room, Sheuli may have breathed in the germs. A test of the phlegm and a chest X-ray are needed to be sure.
+? What must be done for Sheuli's recovery and the safety of the other workers? Analyse.
+> For Sheuli's recovery the disease must first be confirmed by tests. If it is found, medicine must be taken regularly for at least six months on a doctor's advice, and government centres give it free under DOTS. It must not be stopped even if Sheuli feels better after some weeks, because the surviving germs may come back resistant to the medicine. Nourishing food and rest are needed too. For the safety of the others, Sheuli must cover the mouth when coughing and must not spit here and there, and should stay off work for as long as the doctor says. The factory must open windows to let in light and air, and have workers with a long cough tested. It must also see that Sheuli does not lose the job, or others will hide the disease. So the spread will stop only when treatment of the person and awareness at the workplace go together.
+
+# cq 4
+P: ফুসফুসের বায়ুথলি ও রক্তের মধ্যে গ্যাসের আদান-প্রদান
+Q: রক্ত ও দেহকোষের মধ্যে গ্যাসের আদান-প্রদান
+? অক্সিহিমোগ্লোবিন কী?
+> অক্সিজেন ও হিমোগ্লোবিন যুক্ত হয়ে যে অস্থায়ী যৌগ তৈরি হয়, তাকে অক্সিহিমোগ্লোবিন বলে।
+? মস্তিষ্ক কয়েক মিনিট অক্সিজেন না পেলেই ক্ষতিগ্রস্ত হয় কেন?
+> মস্তিষ্কের কোষ সব সময় কাজ করে, তাই তার প্রচুর শক্তি লাগে। এ শক্তি আসে অক্সিজেন দিয়ে খাদ্য জারণ থেকে, আর মস্তিষ্ক শক্তি বা অক্সিজেন জমা রাখতে পারে না। অক্সিজেন বন্ধ হলে শক্তি তৈরি থেমে যায় এবং কোষ মরতে শুরু করে।
+? P প্রক্রিয়ায় অক্সিজেন কীভাবে রক্তে প্রবেশ করে? ব্যাখ্যা কর।
+> শ্বাস নিলে বায়ুথলিতে O₂-এর চাপ রক্তের O₂-এর চাপের চেয়ে বেশি হয়। তাই ব্যাপনের মাধ্যমে O₂ বায়ুথলির পাতলা প্রাচীর ও কৈশিকনালির প্রাচীর পার হয়ে রক্তে ঢোকে। বেশির ভাগ O₂ লোহিত কণিকার হিমোগ্লোবিনের সঙ্গে যুক্ত হয়ে অক্সিহিমোগ্লোবিন তৈরি করে। সামান্য অংশ রক্তরসে দ্রবীভূত থাকে।
+? P ও Q-তে গ্যাসের চলার দিক উল্টো হলেও দুটির মূলনীতি এক—উক্তিটির যথার্থতা বিশ্লেষণ কর।
+> উক্তিটি যথার্থ। দুটি প্রক্রিয়ারই মূলনীতি ব্যাপন, অর্থাৎ গ্যাস বেশি চাপের স্থান থেকে কম চাপের স্থানে যায়। P-তে বায়ুথলিতে O₂-এর চাপ বেশি, তাই O₂ রক্তে ঢোকে। আবার ফুসফুসে আসা রক্তে CO₂-এর চাপ বেশি, তাই CO₂ বায়ুথলিতে যায় এবং নিঃশ্বাসে বেরিয়ে যায়। Q-তে অবস্থা উল্টো। কোষে শ্বসনে O₂ খরচ হতে থাকায় সেখানে O₂-এর চাপ কম, তাই অক্সিহিমোগ্লোবিন ভেঙে O₂ লসিকার মধ্য দিয়ে কোষে যায়। শ্বসনে CO₂ তৈরি হওয়ায় কোষে এর চাপ বেশি, তাই CO₂ রক্তে আসে এবং প্রধানত বাইকার্বনেট হিসেবে ফুসফুসে যায়। অর্থাৎ P-তে রক্ত O₂ নেয় ও CO₂ ছাড়ে, Q-তে O₂ ছাড়ে ও CO₂ নেয়। দিক আলাদা, কারণ দুই জায়গায় চাপের অবস্থা আলাদা, কিন্তু নিয়ম একটিই। P না হলে Q-এর জন্য O₂ থাকত না, আর Q না হলে CO₂ রক্তে আসত না, তাই দুটি একে অন্যের পরিপূরকও।
+---
+P: the exchange of gases between the air sacs of the lungs and the blood
+Q: the exchange of gases between the blood and the cells of the body
+? What is oxyhaemoglobin?
+> The unstable compound formed when oxygen joins haemoglobin is called oxyhaemoglobin.
+? Why is the brain harmed after only a few minutes without oxygen?
+> The cells of the brain work all the time, so they need a lot of energy. This energy comes from oxidising food with oxygen, and the brain cannot store energy or oxygen. When oxygen stops, no more energy is made and the cells begin to die.
+? How does oxygen enter the blood in process P? Explain.
+> When we breathe in, the pressure of O₂ in the air sacs is higher than in the blood. So by diffusion O₂ passes through the thin walls of the air sacs and the capillaries into the blood. Most of the O₂ joins the haemoglobin of red cells and forms oxyhaemoglobin. A little dissolves in plasma.
+? "Gases move in opposite directions in P and Q, but both follow the same principle." Analyse whether the statement is right.
+> The statement is right. The principle of both is diffusion, in which a gas goes from a place of high pressure to one of low pressure. In P the pressure of O₂ is higher in the air sacs, so O₂ enters the blood. The blood that comes to the lungs has a higher pressure of CO₂, so CO₂ passes into the air sacs and leaves as we breathe out. In Q it is the reverse. Respiration in the cells keeps using O₂, so its pressure there is low, and oxyhaemoglobin breaks and O₂ passes through lymph into the cells. Respiration makes CO₂, so its pressure is high in the cells, and CO₂ comes into the blood and goes to the lungs mainly as bicarbonate. So in P the blood takes in O₂ and lets CO₂ go, and in Q it lets O₂ go and takes in CO₂. The directions differ because the pressures differ in the two places, but the rule is one. Without P there would be no O₂ for Q, and without Q no CO₂ would come into the blood, so the two also complete each other.
+
+# cq 3
+তিন বন্ধু ধূমপান নিয়ে কথা বলছে।
+আবির: "ধোঁয়া তো ফুসফুসে ঢুকে আবার বেরিয়েই যায়, ক্ষতি কী?"
+সজীব: "আমি নিজে খাই না, পাশে বসলে আমার কিছু হবে না।"
+তমাল: "তোমরা দুজনেই ভুল বলছ।"
+? প্লুরা কী?
+> ফুসফুসকে ঢেকে রাখা দুই ভাঁজের পাতলা পর্দাকে প্লুরা বলে।
+? ধূমপায়ীদের প্রায়ই কাশি হয় কেন?
+> শ্বাসনালির সিলিয়া ধুলা ও শ্লেষ্মাকে ওপরের দিকে ঠেলে বের করে দেয়। সিগারেটের ধোঁয়ায় সিলিয়া কাজ করা বন্ধ করে দেয়। তখন শ্লেষ্মা, ধুলা ও জীবাণু জমে এবং দেহ কাশি দিয়ে সেগুলো বের করার চেষ্টা করে।
+? সজীবের ধারণাটি ভুল কেন? ব্যাখ্যা কর।
+> সজীব নিজে ধূমপান না করলেও ধূমপায়ীর পাশে বসলে তার শ্বাসের সঙ্গে ধোঁয়া ঢোকে। একে পরোক্ষ ধূমপান বলে। এ ধোঁয়াতেও নিকোটিন, কার্বন মনোক্সাইড ও আলকাতরার মতো ক্ষতিকর পদার্থ থাকে। তাই তারও কাশি, হাঁপানি বেড়ে যাওয়া, ব্রঙ্কাইটিস এমনকি ক্যান্সারের ঝুঁকি বাড়ে। শিশুদের ক্ষতি আরও বেশি হয়।
+? আবিরের কথাটি কতটা যুক্তিসংগত? শ্বসনতন্ত্রের ওপর ধূমপানের প্রভাব বিশ্লেষণ করে মতামত দাও।
+> আবিরের কথা একেবারেই যুক্তিসংগত নয়। ধোঁয়ার কিছু অংশ বেরিয়ে গেলেও ক্ষতিকর পদার্থের অনেকটাই ভিতরে থেকে যায়। আলকাতরা শ্বাসনালি ও ফুসফুসের গায়ে জমে এবং দীর্ঘদিনে কোষকে ক্যান্সারের দিকে ঠেলে দিতে পারে। কার্বন মনোক্সাইড রক্তে ঢুকে হিমোগ্লোবিন দখল করে, ফলে রক্ত কম অক্সিজেন বহন করে এবং হৃৎপিণ্ডকে বেশি খাটতে হয়। ধোঁয়ায় সিলিয়া অকেজো হয়, তাই জীবাণু জমে ব্রঙ্কাইটিস ও নিউমোনিয়ার ঝুঁকি বাড়ে। অ্যালভিওলাসের প্রাচীর নষ্ট হলে গ্যাস বিনিময়ের জায়গা কমে এবং অল্প পরিশ্রমেই শ্বাসকষ্ট হয়। এ ক্ষতি আর পুরোপুরি ঠিক হয় না। নিকোটিন আবার নেশা তৈরি করে, তাই একবার শুরু করলে ছাড়া কঠিন। সুতরাং ধোঁয়া বেরিয়ে গেলেও ক্ষতি ভিতরে থেকে যায়, তাই ধূমপান শুরু না করাই সবচেয়ে ভালো, আর যারা করে তাদের যত তাড়াতাড়ি সম্ভব ছাড়া উচিত।
+---
+Three friends are talking about smoking.
+Abir: "The smoke goes into the lungs and comes out again, so what is the harm?"
+Sajib: "I do not smoke, so nothing will happen to me if I sit beside a smoker."
+Tamal: "You are both wrong."
+? What is the pleura?
+> The thin two-fold membrane that covers the lungs is called the pleura.
+? Why do smokers often cough?
+> The cilia of the trachea push dust and mucus upwards and out. Cigarette smoke stops the cilia from working. Then mucus, dust and germs collect, and the body tries to push them out by coughing.
+? Why is Sajib's idea wrong? Explain.
+> Even if Sajib does not smoke, the smoke enters with each breath when sitting beside a smoker. This is called passive smoking. This smoke too has harmful substances such as nicotine, carbon monoxide and tar. So the risk of cough, worse asthma, bronchitis and even cancer rises for Sajib too. Children are harmed even more.
+? How reasonable is what Abir says? Analyse the effect of smoking on the respiratory system and give your opinion.
+> What Abir says is not reasonable at all. Some of the smoke comes out, but much of the harmful substances stay inside. Tar collects on the airways and lungs, and over a long time it can push cells towards cancer. Carbon monoxide enters the blood and takes over haemoglobin, so the blood carries less oxygen and the heart must work harder. Smoke stops the cilia, so germs collect and the risk of bronchitis and pneumonia rises. When the walls of the alveoli are destroyed there is less space for the exchange of gases, and even a little work brings breathlessness. This damage is never fully repaired. Nicotine is also addictive, so it is hard to stop once a person has started. So the smoke may leave but the harm stays, and it is best never to start smoking, while those who smoke should give it up as soon as they can.
+
+# cq 3
+নাবিলার বাড়ির উঠানে বর্ষায় দুই সপ্তাহ পানি জমে ছিল। পেঁপেগাছটি নেতিয়ে মারা গেল। নাবিলা আগে জানত গাছ শুধু CO₂ নেয় ও O₂ ছাড়ে। তাই তার প্রশ্ন, গাছের মূলের আবার অক্সিজেন লাগবে কেন?
+? লেন্টিসেল কী?
+> পরিণত কাণ্ডের বাকলে গ্যাস বিনিময়ের জন্য যে ফাটলের মতো ছিদ্র থাকে, তাকে লেন্টিসেল বলে।
+? উদ্ভিদের গ্যাস বিনিময়ের জন্য ফুসফুসের মতো অঙ্গ দরকার হয় না কেন?
+> উদ্ভিদ প্রাণীর মতো চলাফেরা করে না, তাই তার শক্তি ও অক্সিজেনের চাহিদা কম। পত্ররন্ধ্র, লেন্টিসেল ও মূলরোম দিয়ে গ্যাস সরাসরি ব্যাপিত হয়ে কোষের ফাঁকে পৌঁছায়। এতেই কোষের চাহিদা মেটে, তাই আলাদা অঙ্গ লাগে না।
+? পেঁপেগাছটি মারা যাওয়ার কারণ ব্যাখ্যা কর।
+> মাটির কণার ফাঁকে বাতাস থাকে, মূলরোম সেখান থেকে পানিতে মিশে থাকা অক্সিজেন নেয়। উঠানে পানি জমে থাকায় ফাঁকগুলো পানিতে ভরে বাতাস বেরিয়ে গেছে। মূলের কোষ অক্সিজেন না পাওয়ায় স্বাভাবিক শ্বসন ও শক্তি তৈরি বন্ধ হয়েছে। শক্তির অভাবে মূল খনিজ লবণ শোষণ করতে পারেনি, পরে মূল পচে পানি শোষণও বন্ধ হয়েছে। তাই গাছটি নেতিয়ে মারা গেছে।
+? নাবিলার আগের ধারণাটি কি সম্পূর্ণ সঠিক? দিন ও রাতের গ্যাস বিনিময়ের আলোকে বিশ্লেষণ কর।
+> নাবিলার ধারণা আংশিক সঠিক। গাছ CO₂ নেয় ও O₂ ছাড়ে সালোকসংশ্লেষণে, যা ঘটে শুধু আলোয় এবং শুধু সবুজ অংশে। কিন্তু সব সজীব কোষের মতো গাছের প্রতিটি কোষেও দিনরাত শ্বসন চলে, তাতে O₂ লাগে ও CO₂ বের হয়। দিনে সালোকসংশ্লেষণের হার শ্বসনের চেয়ে বেশি। শ্বসনের CO₂ তখন সালোকসংশ্লেষণেই ব্যবহৃত হয় এবং বাড়তি O₂ বাইরে আসে, তাই বাইরে থেকে মনে হয় গাছ শুধু O₂ ছাড়ে। রাতে আলো না থাকায় সালোকসংশ্লেষণ বন্ধ থাকে, তখন গাছ O₂ নেয় ও CO₂ ছাড়ে। আবার মূলে ক্লোরোফিল নেই এবং আলোও পৌঁছায় না, তাই মূল দিনেও O₂ তৈরি করতে পারে না, মাটির বাতাস থেকেই নিতে হয়। এ কারণেই পানি জমলে গাছের পাতা রোদ পেলেও মূল মরে যায়। সুতরাং গাছ দুটি কাজই করে, সারা দিনে মোট হিসাবে O₂ বেশি ছাড়ে, কিন্তু তারও O₂ অপরিহার্য।
+---
+In the rains water stood for two weeks in the yard of Nabila's house. The papaya tree drooped and died. Nabila had thought that plants only take in CO₂ and give out O₂. So Nabila asks why the roots of a plant should need oxygen.
+? What are lenticels?
+> The crack-like openings in the bark of mature stems through which gases are exchanged are called lenticels.
+? Why do plants not need an organ like lungs to exchange gases?
+> Plants do not move about as animals do, so they need less energy and oxygen. Gases diffuse straight through stomata, lenticels and root hairs into the spaces between cells. This meets the needs of the cells, so no special organ is needed.
+? Explain why the papaya tree died.
+> There is air in the gaps between soil particles, and root hairs take from it the oxygen dissolved in soil water. As water stood in the yard, the gaps filled with water and the air was driven out. The root cells got no oxygen, so normal respiration and the making of energy stopped. Without energy the roots could not absorb minerals, and later they rotted and stopped absorbing water too. So the tree drooped and died.
+? Was Nabila's earlier idea completely right? Analyse in the light of the exchange of gases by day and by night.
+> Nabila's idea was partly right. Plants take in CO₂ and give out O₂ in photosynthesis, which takes place only in light and only in the green parts. But as in all living cells, respiration goes on day and night in every cell of a plant, using O₂ and giving out CO₂. By day photosynthesis is faster than respiration. The CO₂ of respiration is then used up in photosynthesis and the extra O₂ comes out, so from outside a plant seems only to give out O₂. At night there is no light and photosynthesis stops, and the plant takes in O₂ and gives out CO₂. Again, roots have no chlorophyll and get no light, so they cannot make O₂ even by day and must take it from the air of the soil. That is why the roots die in standing water even when the leaves are in the sun. So a plant does both, and over a whole day it gives out more O₂ than it takes, but O₂ is essential for it too.
