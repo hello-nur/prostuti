@@ -1511,4 +1511,25 @@ export const bn = {
         'কমপক্ষে ৮ অক্ষর দাও। বদলালে অন্য ফোন ও কম্পিউটারে সাইন আউট হয়ে যাবে।',
     'All settings': 'সব সেটিংস',
     'Staff change their password on the staff page.': 'স্টাফরা স্টাফ পাতায় পাসওয়ার্ড বদলান।',
+    'Board notices and routines': 'বোর্ডের নোটিশ ও রুটিন',
+    'From the education boards and NCTB': 'শিক্ষা বোর্ড ও এনসিটিবি থেকে',
+    'Collected from the official sites of the education boards and NCTB. Each one opens on its own site.':
+        'শিক্ষা বোর্ড ও এনসিটিবির অফিসিয়াল সাইট থেকে নেওয়া। প্রতিটি নিজ নিজ সাইটে খুলবে।',
+    'What to show': 'কী দেখাবে',
+    'Exam routines': 'পরীক্ষার রুটিন',
+    'Questions and answers': 'প্রশ্ন ও উত্তর',
+    From: 'কোথা থেকে',
+    'Every site': 'সব সাইট',
+    'Only my class': 'শুধু আমার শ্রেণি',
+    'Show every class': 'সব শ্রেণি দেখাও',
+    'Sample answers and marking guides are from the boards. Most of their question papers come without answers.':
+        'নমুনা উত্তর ও নম্বর প্রদান নির্দেশিকা বোর্ডের দেওয়া। বেশির ভাগ প্রশ্নপত্র বোর্ড উত্তর ছাড়া প্রকাশ করে।',
+    'Papers with answers on Prostuti': 'প্রস্তুতিতে উত্তরসহ প্রশ্নপত্র',
+    'Nothing here yet. We look at the official sites every few hours.':
+        'এখানে এখনো কিছু নেই। আমরা কয়েক ঘণ্টা পরপর অফিসিয়াল সাইট দেখি।',
+    'See our notices': 'আমাদের নোটিশ দেখো',
+    'Open ↗': 'খোলো ↗',
+    'Official sites': 'অফিসিয়াল সাইট',
+    'We cannot collect from some of these sites. Open them to see everything.':
+        'এর কিছু সাইট থেকে আমরা নিতে পারি না। সব দেখতে সাইটটি খোলো।',
 } as const;

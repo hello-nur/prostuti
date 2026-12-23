@@ -36,6 +36,7 @@ import (
 	"app/handlers/adminmocktemplates"
 	"app/handlers/adminnotices"
 	"app/handlers/adminnotifications"
+	"app/handlers/adminofficial"
 	"app/handlers/adminparents"
 	"app/handlers/adminportal"
 	"app/handlers/adminpublicpages"
@@ -245,6 +246,12 @@ func Admin(route *routing.Router) {
 		Destroy: adminnotices.Destroy,
 	})
 	notify := route.Middleware(gate.Can(permissions.NoticesManage))
+	notify.Get("/official", adminofficial.Index).Name("official.index")
+	notify.Post("/official/sources", adminofficial.Store).Name("official.sources.store")
+	notify.Put("/official/sources/{source}", adminofficial.Update).Name("official.sources.update")
+	notify.Delete("/official/sources/{source}", adminofficial.Destroy).Name("official.sources.destroy")
+	notify.Post("/official/sources/{source}/check", adminofficial.Check).Name("official.sources.check").Middleware(middleware.ThrottlePerMinute(10).WithBucket("official-checks"))
+	notify.Put("/official/items/{item}", adminofficial.UpdateItem).Name("official.items.update")
 	notify.Get("/notifications", adminnotifications.Edit).Name("notifications.edit")
 	notify.Put("/notifications", adminnotifications.Update).Name("notifications.update")
 	notify.Post("/campaigns/audience", admincampaigns.Audience).Name("campaigns.audience")
