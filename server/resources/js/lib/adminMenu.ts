@@ -226,6 +226,13 @@ const categories: AdminCategory[] = [
                 needs: ['notices.manage'],
             },
             {
+                href: '/admin/official',
+                label: 'Board notices',
+                hint: 'Notices, routines and question papers from official sites',
+                icon: 'list',
+                needs: ['notices.manage'],
+            },
+            {
                 href: '/admin/campaigns',
                 label: 'Campaigns',
                 hint: 'Send a message to a chosen group of students',

@@ -156,6 +156,7 @@ var Pages = []Page{
 	},
 	{Path: "/results", En: "Results", Bn: "ফলাফল", Who: older, Rule: "Always, as it links to the official result sites"},
 	{Path: "/notices", En: "Notices", Bn: "নোটিশ", Who: older, Rule: "Always"},
+	{Path: "/official", En: "Board notices and routines", Bn: "বোর্ডের নোটিশ ও রুটিন", Who: board, Rule: "Always, as it links to the official sites"},
 	{
 		Path: "/circulars", En: "Circulars", Bn: "বিজ্ঞপ্তি", Who: "Admission and job students",
 		Rule: "The group has an open circular, and circulars are on in Public pages",

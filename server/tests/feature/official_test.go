@@ -1,0 +1,100 @@
+package feature_test
+
+import (
+	"net/url"
+	"strconv"
+	"testing"
+
+	"go.laravel.com/db"
+	"go.laravel.com/httpclienttest"
+	"go.laravel.com/laraveltest"
+	"go.laravel.com/model"
+
+	"app/actions"
+	"app/database/factories"
+	"app/models"
+	"app/tests"
+)
+
+const boardPage = `<table>
+<tr><td>২০২৭ সালের এসএসসি পরীক্ষার সময়সূচি</td><td><a href="/a.pdf">PDF</a></td><td>20-12-2026</td></tr>
+<tr><td>২০২৭ সালের এইচএসসি পরীক্ষার ফরম পূরণ</td><td><a href="/b.pdf">PDF</a></td><td>21-12-2026</td></tr>
+<tr><td>সকল শিক্ষার্থীর বৃত্তি সংক্রান্ত বিজ্ঞপ্তি</td><td><a href="/c.pdf">PDF</a></td><td>19-12-2026</td></tr>
+<tr><td>প্রফেসর এর অনাপত্তি (NOC)</td><td><a href="/d.pdf">PDF</a></td><td>21-12-2026</td></tr>
+<tr><td>২০২২ সালের এসএসসি পরীক্ষার পুরোনো বিজ্ঞপ্তি</td><td><a href="/e.pdf">PDF</a></td><td>21-12-2022</td></tr></table>`
+
+// oneSource leaves only one source, on a page of the test's own.
+func oneSource(t *testing.T, client *laraveltest.Client) models.OfficialSource {
+	t.Helper()
+	ctx := client.Context()
+	if _, err := db.Table("official_sources").Delete(ctx); err != nil {
+		t.Fatal(err)
+	}
+	source := models.OfficialSource{NameEn: "Test Board", NameBn: "টেস্ট বোর্ড", URL: "https://test.gov.bd/notices", Collect: true, Active: true}
+	if err := model.Create(ctx, &source); err != nil {
+		t.Fatal(err)
+	}
+
+	return source
+}
+
+func TestOfficialNoticesReachTheStudentsTheyAreFor(t *testing.T) {
+	client := tests.New(t)
+	client.TravelTo(dhakaTime(2026, 12, 23, 12, 0))
+	oneSource(t, client)
+	httpclienttest.New(client).Respond("test.gov.bd/*", httpclienttest.Text(boardPage))
+	for range 2 {
+		if err := actions.CollectOfficial(client.Context()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n, _ := model.Query[models.OfficialItem]().Count(client.Context()); n != 3 {
+		t.Fatalf("want 3 items kept once each, got %d", n)
+	}
+
+	student := client.Create(studentFrom("ssc-science", "Dhaka"))
+	as := client.ActingAs(&student)
+	as.Get("/official").AssertOK().AssertInertia("Official").AssertProp("items.total", 1).
+		AssertProp("items.data.0.link", "https://test.gov.bd/c.pdf").AssertProp("counts.routine", 1).AssertProp("counts.question", 0)
+	as.Get("/official?kind=routine").AssertOK().AssertProp("items.data.0.link", "https://test.gov.bd/a.pdf").
+		AssertProp("items.data.0.source.name_en", "Test Board")
+	as.Get("/official?levels=all").AssertOK().AssertProp("items.total", 2)
+}
+
+func TestASourceThatCannotBeReadSaysWhy(t *testing.T) {
+	client := tests.New(t)
+	source := oneSource(t, client)
+	httpclienttest.New(client).Respond("test.gov.bd/*", httpclienttest.Text("<title>Verifying you are not a robot</title>"))
+	added, err := actions.CheckOfficialSource(client.Context(), &source)
+	if err != nil || added != 0 || source.Problem == nil {
+		t.Fatalf("want a problem and nothing added, got %d, %v, %v", added, source.Problem, err)
+	}
+}
+
+func TestStaffManageOfficialSources(t *testing.T) {
+	client := tests.New(t)
+	source := oneSource(t, client)
+	httpclienttest.New(client).Respond("test.gov.bd/*", httpclienttest.Text(boardPage))
+	client.TravelTo(dhakaTime(2026, 12, 23, 12, 0))
+	student := client.Create(studentFrom("hsc-science", "Dhaka"))
+	client.ActingAs(&student).Get("/admin/official").AssertForbidden()
+
+	manager := client.Create(factories.WithRole(models.ExamManagerRole, models.Scope{}))
+	as := client.ActingAs(&manager).From("/admin/official")
+	as.Post("/admin/official/sources", url.Values{"name_en": {"X"}, "name_bn": {"এক্স"}, "url": {"http://127.0.0.1/admin"}, "collect": {"1"}}).
+		AssertInvalid("url")
+	as.Post("/admin/official/sources", url.Values{"name_en": {"Sylhet"}, "name_bn": {"সিলেট"}, "url": {"https://sylhetboard.gov.bd/n"}, "active": {"1"}}).
+		AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("audit_logs", db.Values{"action": "official_source.created"})
+
+	as.Post("/admin/official/sources/"+strconv.FormatInt(source.ID, 10)+"/check", url.Values{}).AssertRedirectBackWithoutErrors()
+	item, err := model.Query[models.OfficialItem]().WhereEq("kind", "notice").WhereRaw("levels @> '[\"hsc\"]'").First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&student).Get("/official").AssertProp("items.total", 2)
+	as.Put("/admin/official/items/"+strconv.FormatInt(item.ID, 10), url.Values{"hidden": {"1"}, "kind": {"notice"}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&student).Get("/official").AssertProp("items.total", 1)
+	client.AssertDatabaseHas("audit_logs", db.Values{"action": "official_item.updated"})
+	as.Get("/admin/official").AssertOK().AssertInertia("Admin/Official").AssertProp("items.total", 3)
+}

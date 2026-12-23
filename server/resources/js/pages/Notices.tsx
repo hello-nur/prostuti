@@ -12,6 +12,9 @@ export default function Notices({ notices, seen_at }: { notices: Paginated<Notic
         <AppLayout title={t('Notices')}>
             <h1 className="text-2xl font-bold">{t('Notices')}</h1>
             <p className="mt-1 text-sm text-mute">{t('Exam dates, results and changes to the routine.')}</p>
+            <Link href="/official" className="mt-2 inline-block text-sm font-medium text-pri hover:underline">
+                {t('Board notices and routines')} →
+            </Link>
 
             {notices.data.length === 0 ? (
                 <EmptyState

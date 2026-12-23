@@ -232,6 +232,14 @@ const groups: Group[] = [
                 categories: ['board', 'admission', 'job'],
             },
             {
+                href: '/official',
+                label: t('Board notices and routines'),
+                hint: t('From the education boards and NCTB'),
+                icon: 'list',
+                tone: 'red',
+                categories: ['board', 'admission'],
+            },
+            {
                 href: '/circulars',
                 label: t('Circulars'),
                 hint: t('Admission and job circulars for your group'),

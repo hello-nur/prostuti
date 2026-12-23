@@ -493,3 +493,31 @@ export interface EarnedBadge {
     awarded_at: string;
     badge?: Badge;
 }
+
+export type OfficialKind = 'notice' | 'routine' | 'question';
+
+/** A page where an education board or NCTB lists its notices or question papers. */
+export interface OfficialSource {
+    id: number;
+    name_en: string;
+    name_bn: string;
+    url: string;
+    kind: '' | OfficialKind;
+    collect: boolean;
+    active: boolean;
+    checked_at: string | null;
+    problem: string | null;
+}
+
+/** A notice, exam routine or question paper on an official site. */
+export interface OfficialItem {
+    id: number;
+    kind: OfficialKind;
+    title: string;
+    link: string;
+    levels: string[];
+    year: number | null;
+    published_on: string | null;
+    hidden: boolean;
+    source?: OfficialSource;
+}
