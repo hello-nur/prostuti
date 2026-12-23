@@ -1421,8 +1421,12 @@ export const bn = {
     'Smaller text': 'লেখা ছোট করো',
     'Larger text': 'লেখা বড় করো',
     'You reached the end of this chapter. Try some questions now.': 'অধ্যায় পড়া শেষ। এবার কিছু প্রশ্নের উত্তর দিয়ে দেখো।',
-    'This chapter is being written. You can practise its questions now.':
-        'এই অধ্যায়টি লেখা হচ্ছে। এখন এর প্রশ্নগুলো অনুশীলন করতে পারো।',
+    'This chapter cannot be read here yet. You can practise its questions now.':
+        'এই অধ্যায় এখনো এখানে পড়া যায় না। এর প্রশ্নগুলো এখনই অনুশীলন করতে পারো।',
+    'This chapter opens from the English book for now.': 'এই অধ্যায় আপাতত ইংরেজি বই থেকে খোলে।',
+    'This chapter opens from the Bangla book for now.': 'এই অধ্যায় আপাতত বাংলা বই থেকে খোলে।',
+    'Page {0}': 'পৃষ্ঠা {0}',
+    'Questions only, not in the textbook': 'শুধু প্রশ্ন, পাঠ্যবইয়ে নেই',
     Books: 'পাঠ্যবই',
     'NCTB textbooks of your class': 'তোমার শ্রেণির এনসিটিবি বই',
     'The official NCTB textbooks of your subjects. A book opens only when you press it.':

@@ -9,8 +9,9 @@ import (
 	"app/models"
 )
 
-// MarkReading tells which of the chapters have a published text to read, in either version.
-func MarkReading(ctx context.Context, chapters []models.Chapter) error {
+// MarkReading tells which of the subject's chapters can be read, in either version: from the textbook's pages or from a
+// published text.
+func MarkReading(ctx context.Context, subject models.Subject, chapters []models.Chapter) error {
 	ids := make([]int64, len(chapters))
 	for i, c := range chapters {
 		ids[i] = c.ID
@@ -24,7 +25,7 @@ func MarkReading(ctx context.Context, chapters []models.Chapter) error {
 		has[id] = true
 	}
 	for i := range chapters {
-		chapters[i].HasReading = has[chapters[i].ID]
+		chapters[i].HasReading = has[chapters[i].ID] || chapters[i].BookPages(subject, models.BanglaVersion) != nil
 	}
 
 	return nil

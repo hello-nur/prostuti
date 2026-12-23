@@ -6,23 +6,57 @@ import {
     type PDFDocumentProxy,
 } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
-import { useEffect, useRef, useState } from 'react';
-import type { Book } from '@/lib/books';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { driveId, type Book } from '@/lib/books';
 import { t } from '@/lib/lang';
 
 GlobalWorkerOptions.workerSrc = workerUrl;
 
-// The server hands out at most 2 MB at a time; pdf.js asks for whole chunks of this size.
+// pdf.js asks for whole chunks of CHUNK bytes. Google Drive refuses large parts from someone who read a lot, so no part
+// is larger than MOST.
 const CHUNK = 64 * 1024;
-const MOST = 2 * 1024 * 1024;
+const MOST = 256 * 1024;
 
-const placeKey = (url: string) => `prostuti.book.${url}`;
-
-async function fetchPart(slug: string, version: string, from: number, to: number) {
+/** A part passed on by our own server, which also says how large the file is. */
+async function partFromUs(slug: string, version: string, from: number, to: number) {
     const res = await fetch(`/books/${slug}/part?version=${version}&from=${from}&to=${to}`);
     if (!res.ok) throw new Error(String(res.status));
     const total = Number(res.headers.get('X-Book-Range')?.split('/')[1]);
     return { bytes: new Uint8Array(await res.arrayBuffer()), total };
+}
+
+const driveFile = (url: string) =>
+    `https://drive.usercontent.google.com/download?id=${driveId(url)}&export=download&confirm=t`;
+
+/** A part straight from Google Drive, so that students do not share the limit Google sets on our one server. */
+async function partFromDrive(url: string, from: number, to: number) {
+    const res = await fetch(driveFile(url), { headers: { Range: `bytes=${from}-${to}` }, credentials: 'omit' });
+    const bytes = res.status === 206 ? new Uint8Array(await res.arrayBuffer()) : null;
+    if (bytes?.length !== to - from + 1) throw new Error(String(res.status));
+    return bytes;
+}
+
+/** The start of the file and the size of all of it, straight from Google Drive. */
+async function startFromDrive(url: string) {
+    const stop = new AbortController();
+    const res = await fetch(driveFile(url), {
+        headers: { Range: 'bytes=0-' },
+        credentials: 'omit',
+        signal: stop.signal,
+    });
+    const total = Number(res.headers.get('Content-Length'));
+    const reader = res.status === 206 && total >= CHUNK ? res.body?.getReader() : null;
+    if (!reader) throw new Error(String(res.status));
+    const bytes = new Uint8Array(CHUNK);
+    let have = 0;
+    while (have < CHUNK) {
+        const { done, value } = await reader.read();
+        if (done) throw new Error('short');
+        bytes.set(value.subarray(0, CHUNK - have), have);
+        have += value.length;
+    }
+    stop.abort();
+    return { bytes, total };
 }
 
 /** Feeds pdf.js only the parts of the file it asks for. */
@@ -31,6 +65,7 @@ class Parts extends PDFDataRangeTransport {
         length: number,
         first: Uint8Array,
         private readonly slug: string,
+        private readonly url: string,
         private readonly version: string,
         private readonly failed: () => void,
     ) {
@@ -44,10 +79,17 @@ class Parts extends PDFDataRangeTransport {
     private async load(begin: number, end: number) {
         try {
             const all = new Uint8Array(end - begin);
-            for (let at = begin; at < end; at += MOST) {
-                const part = await fetchPart(this.slug, this.version, at, Math.min(at + MOST, end) - 1);
-                all.set(part.bytes, at - begin);
-            }
+            const starts: number[] = [];
+            for (let at = begin; at < end; at += MOST) starts.push(at);
+            await Promise.all(
+                starts.map(async (at) => {
+                    const last = Math.min(at + MOST, end) - 1;
+                    const bytes = await partFromDrive(this.url, at, last).catch(
+                        async () => (await partFromUs(this.slug, this.version, at, last)).bytes,
+                    );
+                    all.set(bytes, at - begin);
+                }),
+            );
             this.onDataRange(begin, all);
         } catch {
             this.failed();
@@ -55,20 +97,29 @@ class Parts extends PDFDataRangeTransport {
     }
 }
 
-/** A large textbook, one page at a time. Only the parts of the file that a page needs are loaded. */
-export default function PdfBook({ slug, book }: { slug: string; book: Book }) {
+/**
+ * A textbook, one page at a time, or only its pages from and to. Only the parts of the file that a page needs are
+ * loaded. A chapter opens at its first page; a whole book opens where the student left it.
+ */
+export default function PdfBook({ slug, book, from, to }: { slug: string; book: Book; from?: number; to?: number }) {
+    const { url, version } = book;
+    const chapter = from !== undefined;
+    const first = from ?? 1;
+    const placeKey = `prostuti.book.${url}${chapter ? `#${from}-${to}` : ''}`;
+    const [place] = useState(() => {
+        try {
+            return Number(localStorage.getItem(placeKey)) || first;
+        } catch {
+            return first;
+        }
+    });
+    const [kept, setKept] = useState(chapter && place > first && place <= (to ?? place) ? place : 0);
     const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
     const [failed, setFailed] = useState(false);
     const [attempt, setAttempt] = useState(0);
     const [busy, setBusy] = useState(true);
     const [zoom, setZoom] = useState(1);
-    const [page, setPage] = useState(() => {
-        try {
-            return Math.max(1, Number(localStorage.getItem(placeKey(book.url))) || 1);
-        } catch {
-            return 1;
-        }
-    });
+    const [page, setPage] = useState(chapter ? first : Math.max(1, place));
     const canvas = useRef<HTMLCanvasElement>(null);
     const frame = useRef<HTMLDivElement>(null);
 
@@ -79,10 +130,10 @@ export default function PdfBook({ slug, book }: { slug: string; book: Book }) {
             if (!gone) setFailed(true);
         };
         const open = async () => {
-            const first = await fetchPart(slug, book.version, 0, CHUNK - 1);
+            const start = await partFromUs(slug, version, 0, CHUNK - 1).catch(() => startFromDrive(url));
             if (gone) return;
             task = getDocument({
-                range: new Parts(first.total, first.bytes, slug, book.version, fail),
+                range: new Parts(start.total, start.bytes, slug, url, version, fail),
                 rangeChunkSize: CHUNK,
                 disableAutoFetch: true,
                 disableStream: true,
@@ -99,7 +150,7 @@ export default function PdfBook({ slug, book }: { slug: string; book: Book }) {
             gone = true;
             void task?.destroy();
         };
-    }, [slug, book.version, attempt]);
+    }, [slug, url, version, attempt]);
 
     useEffect(() => {
         if (!pdf) return;
@@ -120,28 +171,50 @@ export default function PdfBook({ slug, book }: { slug: string; book: Book }) {
             const work = sheet.render({ canvas: target, viewport });
             stop = () => work.cancel();
             await work.promise;
-            if (!gone) setBusy(false);
+            if (gone) return;
+            setBusy(false);
+            // Have the next page ready before the student turns to it.
+            if (page < Math.min(to ?? pdf.numPages, pdf.numPages)) {
+                const next = await pdf.getPage(page + 1);
+                if (!gone) await next.getOperatorList().catch(() => null);
+            }
         };
         draw().catch(() => {
             if (!gone) setFailed(true);
         });
-        try {
-            localStorage.setItem(placeKey(book.url), String(page));
-        } catch {
-            // Private windows may refuse storage; the book then opens at its first page.
-        }
 
         return () => {
             gone = true;
             stop?.();
         };
-    }, [pdf, page, zoom, book.url]);
+    }, [pdf, page, zoom, to]);
 
-    const go = (to: number) => {
+    const last = pdf ? Math.max(first, Math.min(to ?? pdf.numPages, pdf.numPages)) : first;
+    const go = (wanted: number) => {
         if (!pdf) return;
-        setPage(Math.max(1, Math.min(pdf.numPages, to)));
+        const next = Math.max(first, Math.min(last, wanted));
+        setPage(next);
+        setKept(0);
+        try {
+            localStorage.setItem(placeKey, String(next));
+        } catch {
+            // Private windows may refuse storage; the book then opens at its first page.
+        }
         frame.current?.scrollIntoView({ block: 'start' });
     };
+    // Pages are counted from the start of what is shown, so a chapter runs from 1.
+    const count = (n: number) => n - first + 1;
+    const turn = useEffectEvent((e: KeyboardEvent) => {
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return;
+        if (e.key === 'ArrowRight') go(page + 1);
+        if (e.key === 'ArrowLeft') go(page - 1);
+    });
+    useEffect(() => {
+        const listen = (e: KeyboardEvent) => turn(e);
+        window.addEventListener('keydown', listen);
+        return () => window.removeEventListener('keydown', listen);
+    }, []);
 
     if (failed) {
         return (
@@ -169,13 +242,18 @@ export default function PdfBook({ slug, book }: { slug: string; book: Book }) {
 
     return (
         <section className="mt-4">
+            {kept > 0 && pdf && (
+                <button type="button" className="btn-soft mb-3 w-full py-3 sm:w-auto" onClick={() => go(kept)}>
+                    {t('Continue from page {0}', count(kept))}
+                </button>
+            )}
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <form
                     key={page}
                     className="flex items-center gap-2 text-sm"
                     onSubmit={(e) => {
                         e.preventDefault();
-                        go(Number(new FormData(e.currentTarget).get('page')) || page);
+                        go((Number(new FormData(e.currentTarget).get('page')) || count(page)) + first - 1);
                     }}
                 >
                     <label htmlFor="book-page">{t('Go to page')}</label>
@@ -184,12 +262,12 @@ export default function PdfBook({ slug, book }: { slug: string; book: Book }) {
                         name="page"
                         type="number"
                         min={1}
-                        max={pdf?.numPages}
-                        defaultValue={page}
+                        max={pdf ? count(last) : undefined}
+                        defaultValue={count(page)}
                         disabled={!pdf}
                         className="field w-20"
                     />
-                    {pdf && <span className="text-mute">{t('of {0}', pdf.numPages)}</span>}
+                    {pdf && <span className="text-mute">{t('of {0}', count(last))}</span>}
                 </form>
                 <div className="flex gap-1">
                     <button
@@ -224,13 +302,18 @@ export default function PdfBook({ slug, book }: { slug: string; book: Book }) {
                         {t('Opening the book…')}
                     </p>
                 )}
-                <canvas ref={canvas} className="mx-auto block bg-white" aria-label={`${t('Go to page')} ${page}`} />
+                <canvas
+                    ref={canvas}
+                    className="mx-auto block bg-white"
+                    role="img"
+                    aria-label={t('Page {0}', count(page))}
+                />
             </div>
             <div className="mt-3 flex items-center justify-between gap-3">
                 <button
                     type="button"
                     className="btn-soft py-3"
-                    disabled={!pdf || page <= 1}
+                    disabled={!pdf || page <= first}
                     onClick={() => go(page - 1)}
                 >
                     ← {t('Previous page')}
@@ -238,12 +321,17 @@ export default function PdfBook({ slug, book }: { slug: string; book: Book }) {
                 <button
                     type="button"
                     className="btn-pri py-3"
-                    disabled={!pdf || page >= pdf.numPages}
+                    disabled={!pdf || page >= last}
                     onClick={() => go(page + 1)}
                 >
                     {t('Next page')} →
                 </button>
             </div>
+            {chapter && pdf && page >= last && (
+                <p className="mt-3 text-center text-sm font-semibold text-ok">
+                    {t('You reached the end of this chapter. Try some questions now.')}
+                </p>
+            )}
             <p className="mt-2 text-sm text-mute">
                 {t('From the National Curriculum and Textbook Board (NCTB). Only the pages you open are loaded.')}
             </p>

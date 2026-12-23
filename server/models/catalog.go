@@ -85,10 +85,20 @@ type Chapter struct {
 	// chapter lists would carry every sheet.
 	Sheet          string     `json:"-" db:",default"`
 	SheetUpdatedAt *time.Time `json:"sheet_updated_at"`
-	CreatedAt      time.Time  `json:"created_at"`
-	UpdatedAt      time.Time  `json:"updated_at"`
+	// The chapter's first and last page in the subject's Bangla and English textbook files, counted from the first
+	// page of the PDF, not as printed on the page. Both are empty when they are not known.
+	BookBnFrom *int `json:"-"`
+	BookBnTo   *int `json:"-"`
+	BookEnFrom *int `json:"-"`
+	BookEnTo   *int `json:"-"`
+	// BookPagesAt is when staff last set the pages; until then the starter pages apply.
+	BookPagesAt *time.Time `json:"-"`
+	// AppNumber is the number the Android app knows the chapter by, when that is not Number.
+	AppNumber *int      `json:"-"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 
-	// HasReading is filled in by catalog.MarkReading: whether the reader has a text to open for the chapter.
+	// HasReading is filled in by catalog.MarkReading: whether Read has textbook pages or a text to open.
 	HasReading bool `json:"has_reading" db:"-"`
 
 	Subject *Subject `json:"subject,omitzero" model:"belongs_to"`

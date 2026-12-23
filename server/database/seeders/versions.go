@@ -78,23 +78,10 @@ func Versions(ctx context.Context) error {
 
 // nameChapters gives a chapter its name in the other version while it still has the name the syllabus file gave it.
 func nameChapters(ctx context.Context, names map[string][]string) error {
-	var syllabus catalogFile
-	if err := json.Unmarshal(catalogJSON, &syllabus); err != nil {
-		return fmt.Errorf("read catalog: %w", err)
+	original, err := starterChapters()
+	if err != nil {
+		return err
 	}
-	var school struct {
-		Chapters map[string][]string `json:"chapters"`
-	}
-	if err := json.Unmarshal(schoolJSON, &school); err != nil {
-		return fmt.Errorf("read school chapters: %w", err)
-	}
-	original := school.Chapters
-	for _, s := range syllabus.Subjects {
-		if len(s.Chapters) > 0 {
-			original[s.Slug] = s.Chapters
-		}
-	}
-
 	chapters, err := model.Query[models.Chapter]().With("subject").Get(ctx)
 	if err != nil {
 		return err

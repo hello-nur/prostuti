@@ -26,6 +26,10 @@ var booksJSON []byte
 //go:embed data/reading
 var readingFiles embed.FS
 
+// checkedReadings are the texts that open for students. The others are drafts: facts for writing questions, and a start for
+// staff who want to finish one.
+var checkedReadings = map[string]bool{"ssc_bio/1": true}
+
 // Reading adds the textbook addresses and the chapter texts that are missing, and brings a starter text up to date while
 // no staff member has changed it. It never changes what staff wrote.
 func Reading(ctx context.Context) error {
@@ -76,7 +80,7 @@ func Reading(ctx context.Context) error {
 		text := strings.TrimSpace(string(body))
 		reading, created, err := model.FirstOrCreate[models.ChapterReading](ctx,
 			db.Values{"chapter_id": chapter.ID, "version": version},
-			db.Values{"body": text, "published": true})
+			db.Values{"body": text, "published": checkedReadings[path.Join(slug, number)]})
 		if err != nil || created || reading.UpdatedBy != nil || reading.Body == text {
 			return err
 		}
