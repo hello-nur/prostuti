@@ -95,6 +95,8 @@ Read `README.md` and `phase-0-foundation.md` first. Use the permissions system f
 
 **Build:** `exam_routines` (track_id, paper_name_en, paper_name_bn, starts_at, link): the dashboard and app show a countdown to the next paper and the full routine. Current affairs: a monthly topic under the job-exam subjects, filled by the content team, with its own 100-question practice set.
 
+Each paper can name where its date was collected from, which students see with the official link. Published routines are in `server/database/seeders/data/routines.json`; `db:seed` adds each one once per group and never brings back what staff changed or removed.
+
 **Admin:** routines under Exams (`exams.manage`).
 
 **Tests:** next paper shown per track; past papers hidden.

@@ -1,0 +1,32 @@
+[
+  {
+    "exam": "SSC 2027",
+    "link": "https://dhakaeducationboard.gov.bd/data/20260824161428740675.pdf",
+    "source_name": "Dhaka Prokash, 24 August 2026",
+    "source_link": "https://www.dhakaprokash24.com/education/news/92849",
+    "papers": [
+      {"starts": "2027-03-14T10:00", "en": "Bangla 1st paper", "bn": "বাংলা ১ম পত্র", "tracks": ["ssc-science", "ssc-business", "ssc-humanities"]},
+      {"starts": "2027-03-16T10:00", "en": "Bangla 2nd paper", "bn": "বাংলা ২য় পত্র", "tracks": ["ssc-science", "ssc-business", "ssc-humanities"]},
+      {"starts": "2027-03-18T10:00", "en": "English 1st paper", "bn": "ইংরেজি ১ম পত্র", "tracks": ["ssc-science", "ssc-business", "ssc-humanities"]},
+      {"starts": "2027-03-21T10:00", "en": "English 2nd paper", "bn": "ইংরেজি ২য় পত্র", "tracks": ["ssc-science", "ssc-business", "ssc-humanities"]},
+      {"starts": "2027-03-22T10:00", "en": "Information and Communication Technology", "bn": "তথ্য ও যোগাযোগ প্রযুক্তি", "tracks": ["ssc-science", "ssc-business", "ssc-humanities"]},
+      {"starts": "2027-03-25T10:00", "en": "Mathematics", "bn": "গণিত", "tracks": ["ssc-science", "ssc-business", "ssc-humanities"]},
+      {"starts": "2027-03-28T10:00", "en": "Bangladesh and Global Studies", "bn": "বাংলাদেশ ও বিশ্বপরিচয়", "tracks": ["ssc-science"]},
+      {"starts": "2027-03-28T10:00", "en": "Bangladesh and Global Studies (if you take it)", "bn": "বাংলাদেশ ও বিশ্বপরিচয় (যাদের আছে)", "tracks": ["ssc-business", "ssc-humanities"]},
+      {"starts": "2027-03-30T10:00", "en": "Physics", "bn": "পদার্থবিজ্ঞান", "tracks": ["ssc-science"]},
+      {"starts": "2027-03-30T10:00", "en": "Finance and Banking", "bn": "ফিন্যান্স ও ব্যাংকিং", "tracks": ["ssc-business"]},
+      {"starts": "2027-03-30T10:00", "en": "History of Bangladesh and World Civilization", "bn": "বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা", "tracks": ["ssc-humanities"]},
+      {"starts": "2027-04-01T10:00", "en": "Geography and Environment (if you take it)", "bn": "ভূগোল ও পরিবেশ (যাদের আছে)", "tracks": ["ssc-science", "ssc-business", "ssc-humanities"]},
+      {"starts": "2027-04-04T10:00", "en": "Chemistry", "bn": "রসায়ন", "tracks": ["ssc-science"]},
+      {"starts": "2027-04-04T10:00", "en": "Business Entrepreneurship", "bn": "ব্যবসায় উদ্যোগ", "tracks": ["ssc-business"]},
+      {"starts": "2027-04-04T10:00", "en": "Civics and Citizenship (if you take it)", "bn": "পৌরনীতি ও নাগরিকতা (যাদের আছে)", "tracks": ["ssc-humanities"]},
+      {"starts": "2027-04-06T10:00", "en": "Agriculture, Home Science, Arabic and other optional subjects", "bn": "কৃষিশিক্ষা, গার্হস্থ্য বিজ্ঞান, আরবি ও অন্যান্য ঐচ্ছিক বিষয়", "tracks": ["ssc-science", "ssc-business", "ssc-humanities"]},
+      {"starts": "2027-04-08T10:00", "en": "Accounting", "bn": "হিসাববিজ্ঞান", "tracks": ["ssc-business"]},
+      {"starts": "2027-04-11T10:00", "en": "Higher Mathematics (if you take it)", "bn": "উচ্চতর গণিত (যাদের আছে)", "tracks": ["ssc-science"]},
+      {"starts": "2027-04-11T10:00", "en": "General Science", "bn": "বিজ্ঞান", "tracks": ["ssc-business", "ssc-humanities"]},
+      {"starts": "2027-04-13T10:00", "en": "Biology (if you take it)", "bn": "জীববিজ্ঞান (যাদের আছে)", "tracks": ["ssc-science"]},
+      {"starts": "2027-04-13T10:00", "en": "Economics (if you take it)", "bn": "অর্থনীতি (যাদের আছে)", "tracks": ["ssc-business", "ssc-humanities"]},
+      {"starts": "2027-04-15T10:00", "en": "Religion and Moral Education", "bn": "ধর্ম ও নৈতিক শিক্ষা", "tracks": ["ssc-science", "ssc-business", "ssc-humanities"]}
+    ]
+  }
+]

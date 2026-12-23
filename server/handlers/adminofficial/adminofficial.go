@@ -3,6 +3,7 @@
 package adminofficial
 
 import (
+	"context"
 	"fmt"
 
 	"go.laravel.com/db"
@@ -37,6 +38,8 @@ type Form struct {
 	Kind    string `json:"kind"`
 	Collect bool   `json:"collect"`
 	Active  bool   `json:"active"`
+	// HideGuides keeps the marking guides of this source from students.
+	HideGuides bool `json:"hide_guides"`
 }
 
 func (f *Form) Rules() validation.Rules {
@@ -47,11 +50,12 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.Kind, rule.When(f.Kind != "", rule.In(official.Kinds...))),
 		rule.Field(&f.Collect),
 		rule.Field(&f.Active),
+		rule.Field(&f.HideGuides),
 	)
 }
 
 func (f *Form) values() db.Values {
-	return db.Values{"name_en": f.NameEn, "name_bn": f.NameBn, "url": f.URL, "kind": f.Kind, "collect": f.Collect, "active": f.Active}
+	return db.Values{"name_en": f.NameEn, "name_bn": f.NameBn, "url": f.URL, "kind": f.Kind, "collect": f.Collect, "active": f.Active, "hide_guides": f.HideGuides}
 }
 
 // taken checks the address: it must be a government site and not in the list yet.
@@ -78,7 +82,8 @@ func Store(r *web.Request) *web.Response {
 		return res
 	}
 	source := models.OfficialSource{
-		NameEn: form.NameEn, NameBn: form.NameBn, URL: form.URL, Kind: form.Kind, Collect: form.Collect, Active: form.Active, Sort: 100,
+		NameEn: form.NameEn, NameBn: form.NameBn, URL: form.URL, Kind: form.Kind, Collect: form.Collect, Active: form.Active,
+		HideGuides: form.HideGuides, Sort: 100,
 	}
 	if err := model.Create(r, &source); err != nil {
 		return web.Fail(err)
@@ -106,11 +111,20 @@ func Update(r *web.Request) *web.Response {
 		return res
 	}
 	before := source
-	if err := model.Update(r, &source, form.values()); err != nil {
+	err = db.Transaction(r, func(ctx context.Context) error {
+		if err := model.Update(ctx, &source, form.values()); err != nil || before.HideGuides == form.HideGuides {
+			return err
+		}
+		_, err := db.Table("official_items").WhereEq("source_id", source.ID).WhereRaw("title ~* ?", official.GuidePattern).
+			Update(ctx, db.Values{"hidden": form.HideGuides})
+
+		return err
+	})
+	if err != nil {
 		return web.Fail(err)
 	}
 	if err := actions.Audit(r, "official_source.updated", "official_source", source.ID, map[string]any{
-		"from": map[string]any{"url": before.URL, "collect": before.Collect, "active": before.Active}, "to": form.values(),
+		"from": map[string]any{"url": before.URL, "collect": before.Collect, "active": before.Active, "hide_guides": before.HideGuides}, "to": form.values(),
 	}); err != nil {
 		return web.Fail(err)
 	}
