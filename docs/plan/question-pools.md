@@ -50,7 +50,7 @@ One chapter is read at a time. A reading that was cut off goes on from the last 
 
 Reading needs a Gemini key. `GEMINI_READING_MODELS` in `.env` picks the model, apart from the one students use, and `BOOKS_DIR` where the book is kept meanwhile. Its tokens count in the pools' monthly limit.
 
-Trial with the real AI: run **Server tests** by hand in GitHub Actions with `ai_test` set to `TestRealAIReadsAChapterOfTheBook`.
+Trial with the real AI: run **Server tests** by hand in GitHub Actions with `ai_test` set to `TestRealAIWritesFromTheBook`, or `TestRealAIReadsTheBook` to try only the reading.
 
 ## Questions written by Claude
 

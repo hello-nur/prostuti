@@ -148,16 +148,37 @@ func logRequests(t *testing.T, requests []models.AIRequest) int {
 	return tokens
 }
 
-// TestRealAIReadsAChapterOfTheBook has the real AI read SSC Chemistry chapter 4 in the textbook on Google Drive and write
-// questions from its notes, and prints the questions and the cost of both. The notes stay out of the log.
-func TestRealAIReadsAChapterOfTheBook(t *testing.T) {
-	groq, gemini := os.Getenv("REAL_GROQ_KEY"), os.Getenv("REAL_GEMINI_KEY")
+// TestRealAIReadsTheBook only reads SSC Chemistry chapter 4, which costs nothing of Groq's limit a day.
+func TestRealAIReadsTheBook(t *testing.T) {
+	client := realReader(t)
+	readChapter(t, client)
+}
+
+// TestRealAIWritesFromTheBook reads the same chapter, writes questions from the notes and prints them with their cost.
+func TestRealAIWritesFromTheBook(t *testing.T) {
+	client := realReader(t)
+	chapter := readChapter(t, client)
+	writeAndPrint(t, client, chapter, models.MCQ, 16)
+	writeAndPrint(t, client, chapter, models.CQ, 2)
+}
+
+func realReader(t *testing.T) *laraveltest.Client {
+	t.Helper()
+	gemini := os.Getenv("REAL_GEMINI_KEY")
 	if gemini == "" {
 		t.Skip("set REAL_GEMINI_KEY to read a book with the real AI")
 	}
-	client := tests.New(t, laraveltest.Env(map[string]string{
-		"GROQ_API_KEY": groq, "GEMINI_API_KEY": gemini, "GEMINI_READING_MODELS": os.Getenv("GEMINI_READING_MODELS"), "BOOKS_DIR": t.TempDir(),
+
+	return tests.New(t, laraveltest.FakeDisk("local"), laraveltest.Env(map[string]string{
+		"GROQ_API_KEY": os.Getenv("REAL_GROQ_KEY"), "GEMINI_API_KEY": gemini,
+		"GEMINI_READING_MODELS": os.Getenv("GEMINI_READING_MODELS"), "BOOKS_DIR": t.TempDir(),
 	}))
+}
+
+// readChapter has the real AI read SSC Chemistry chapter 4 in the textbook on Google Drive. It prints the cost and a few
+// of the facts, not all the notes.
+func readChapter(t *testing.T, client *laraveltest.Client) models.Chapter {
+	t.Helper()
 	ctx := client.Context()
 	chapter, err := model.Query[models.Chapter]().With("subject").Find(ctx, versionedChapter(t, client, "ssc_che", 4).ID)
 	if err != nil {
@@ -176,7 +197,10 @@ func TestRealAIReadsAChapterOfTheBook(t *testing.T) {
 		t.Fatalf("pages %d to %d were not read: read up to %d: %s", note.FromPage, note.ToPage, note.ReadTo, *note.Error)
 	}
 	t.Logf("BOOK pages %d to %d: %d letters of notes in %d topics", note.FromPage, note.ToPage, len([]rune(note.Body)), strings.Count(note.Body, "## "))
+	facts := strings.FieldsFunc(note.Body, func(r rune) bool { return r == '\n' })
+	for i := 0; i < len(facts); i += max(1, len(facts)/15) {
+		t.Logf("NOTE %d of %d: %s", i+1, len(facts), facts[i])
+	}
 
-	writeAndPrint(t, client, chapter, models.MCQ, 16)
-	writeAndPrint(t, client, chapter, models.CQ, 2)
+	return chapter
 }
