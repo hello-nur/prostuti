@@ -6,6 +6,7 @@ import ConceptCard from '@/components/ConceptCard';
 import EmptyState from '@/components/EmptyState';
 import Icon from '@/components/Icon';
 import SubjectArt from '@/components/SubjectArt';
+import SubjectBar from '@/components/SubjectBar';
 import VersionSwitch, { useHasVersions, useVersion } from '@/components/VersionSwitch';
 import type { Chapter, ChapterMastery, SharedProps, Subject, SubjectCard } from '@/types';
 
@@ -39,6 +40,7 @@ const action =
 
 export default function Show({
     subject,
+    subjects = [],
     chapters,
     cards = [],
     mastery = {},
@@ -46,6 +48,8 @@ export default function Show({
     creative = {},
 }: {
     subject: Subject;
+    /** The student's subjects, to switch between. */
+    subjects?: Subject[];
     chapters: Chapter[];
     cards?: SubjectCard[];
     mastery?: Record<number, ChapterMastery>;
@@ -120,6 +124,7 @@ export default function Show({
 
     return (
         <AppLayout title={name}>
+            <SubjectBar subjects={subjects} current={subject.slug} base="/subjects" />
             <section className="card p-5">
                 <div className="flex items-center gap-4">
                     <SubjectArt slug={subject.slug} icon={subject.icon} className="h-18 w-24 shrink-0" />

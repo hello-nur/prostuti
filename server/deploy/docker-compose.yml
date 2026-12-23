@@ -36,6 +36,8 @@ services:
         volumes:
             # Pictures staff add to questions.
             - uploads:/app/storage/app/public
+            # Our own copies of the NCTB textbooks.
+            - books:/app/storage/app/private/books
             - ./backups:/backups:ro
         depends_on:
             migrate:
@@ -99,3 +101,4 @@ volumes:
     pgdata:
     caddydata:
     uploads:
+    books:

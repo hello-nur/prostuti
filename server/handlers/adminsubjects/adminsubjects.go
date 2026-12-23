@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/storage"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -119,14 +120,20 @@ func Update(r *web.Request) *web.Response {
 	}
 	before := map[string]any{"name_en": subject.NameEn, "name_bn": subject.NameBn, "curriculum": subject.Curriculum, "one_version": subject.OneVersion, "book_bn": subject.BookBn, "book_en": subject.BookEn}
 	// A new address is another file, so the old size no longer holds, nor do the page numbers: showing them in another one would open the wrong chapter.
+	// Our own copy is of the old file too.
 	forget := db.Values{}
+	old := []string{}
 	if form.BookBn.Present && value(form.BookBn.Value) != value(subject.BookBn) {
 		changes["book_bn_mb"] = nil
 		forget["book_bn_from"], forget["book_bn_to"] = nil, nil
+		old = append(old, subject.BookCopy(models.BanglaVersion))
 	}
 	if form.BookEn.Present && value(form.BookEn.Value) != value(subject.BookEn) {
 		changes["book_en_mb"] = nil
 		forget["book_en_from"], forget["book_en_to"] = nil, nil
+		if !subject.OneBook() {
+			old = append(old, subject.BookCopy(models.EnglishVersion))
+		}
 	}
 	err = db.Transaction(r, func(ctx context.Context) error {
 		if len(forget) > 0 {
@@ -139,6 +146,11 @@ func Update(r *web.Request) *web.Response {
 	})
 	if err != nil {
 		return web.Fail(err)
+	}
+	for _, path := range old {
+		if err := storage.Delete(r, path); err != nil {
+			return web.Fail(err)
+		}
 	}
 	if err := actions.Audit(r, "syllabus.subject_changed", "subject", subject.ID, map[string]any{"from": before, "to": form}); err != nil {
 		return web.Fail(err)

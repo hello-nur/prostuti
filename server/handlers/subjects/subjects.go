@@ -44,11 +44,17 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	_, others, err := catalog.TrackSubjects(r, models.CurrentUser(r).TrackSlug())
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Subjects/Show", inertia.Props{
 		"creative": creative,
 		"mastery":  levels,
 		"levels":   models.LevelNames,
 		"subject":  subject,
+		"subjects": others,
 		"chapters": chapters,
 		"cards":    cards,
 	})

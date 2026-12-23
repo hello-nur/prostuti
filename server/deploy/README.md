@@ -108,6 +108,17 @@ It puts back `prostuti.prev` and `public/build.prev`, restarts both services and
 
 If a deploy failed half way, the next deploy keeps the last good version for rollback instead of the half-built one.
 
+## Textbooks
+
+Students read NCTB's textbooks from Google Drive, which holds a book back for a while when many people open it and never shows a file over 100 MB. A copy on this server always opens. Admin → Textbook files lists every book with its link and the file name its copy must have, and uploads one book at a time. For many books, put the files in the folder yourself:
+
+```sh
+sudo -u prostuti mkdir -p /opt/prostuti/server/storage/app/private/books
+sudo install -o prostuti -m 640 ssc_phy-bn.pdf /opt/prostuti/server/storage/app/private/books/
+```
+
+A copy is used as soon as its file is there; delete the file to go back to Google Drive. All 92 files need about 4.3 GB. They are not in git or in the backups, because NCTB has the originals.
+
 ## Backups
 
 `deploy/backup.sh` writes a compressed `pg_dump` (`prostuti-YYYY-MM-DD-HHMM.dump`) and a copy of the uploaded pictures (`uploads-YYYY-MM-DD-HHMM.tar.gz`) to `BACKUP_DIR`, and deletes backups older than 14 days (`KEEP_DAYS`). It reads `DATABASE_URL` and `BACKUP_DIR` from `.env`. The admin Overview shows the newest `.dump` in `BACKUP_DIR` under **Site health**.

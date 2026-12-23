@@ -199,6 +199,16 @@ const places: AdminPlace[] = [
                 also: 'textbook pages',
             },
             {
+                href: '/admin/textbooks',
+                label: 'Textbook files',
+                labelBn: 'পাঠ্যবইয়ের ফাইল',
+                hint: 'Keep NCTB books on this server',
+                icon: 'book',
+                tone: 'purple',
+                needs: ['syllabus.edit'],
+                also: 'pdf upload google drive nctb copy',
+            },
+            {
                 href: '/admin/routines',
                 label: 'Exam routines',
                 labelBn: 'পরীক্ষার রুটিন',

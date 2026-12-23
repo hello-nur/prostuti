@@ -63,9 +63,16 @@ func Show(r *web.Request) *web.Response {
 		}
 	}
 
+	book := chapter.BookPages(*chapter.Subject, version)
+	if book != nil {
+		if book.Copy, err = catalog.BookCopy(r, *chapter.Subject, book.Version); err != nil {
+			return web.Fail(err)
+		}
+	}
+
 	return inertia.Render("Reading/Show", inertia.Props{
 		"chapter":   chapter.In(version),
-		"book":      chapter.BookPages(*chapter.Subject, version),
+		"book":      book,
 		"text":      text,
 		"cards":     own,
 		"questions": questions,

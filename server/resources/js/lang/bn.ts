@@ -1433,6 +1433,9 @@ export const bn = {
     'Reading one chapter at a time is coming to this subject. For now, find your chapter in the contents of the full book.':
         'এই বিষয়ে আলাদা করে অধ্যায় পড়ার সুবিধা আসছে। আপাতত পুরো বইয়ের সূচিপত্র দেখে তোমার অধ্যায় খুঁজে নাও।',
     'Open the full book in Google Drive': 'গুগল ড্রাইভে পুরো বই খোলো',
+    'Download the full book ({0} MB)': 'পুরো বই ডাউনলোড করো ({0} এমবি)',
+    "NCTB's original file": 'এনসিটিবির মূল ফাইল',
+    'Change subject': 'বিষয় বদলাও',
     'In the full book, this chapter is on pages {0} to {1} of the PDF.':
         'পুরো বইয়ে এই অধ্যায় পিডিএফের {0} থেকে {1} নম্বর পাতায়।',
     'Questions only, not in the textbook': 'শুধু প্রশ্ন, পাঠ্যবইয়ে নেই',

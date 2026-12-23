@@ -7,7 +7,7 @@ import {
 } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { driveId, type Book } from '@/lib/books';
+import { driveId, tooLarge, type Book } from '@/lib/books';
 import { t } from '@/lib/lang';
 
 GlobalWorkerOptions.workerSrc = workerUrl;
@@ -21,8 +21,9 @@ const MOST = 256 * 1024;
 class Refused extends Error {}
 
 /** A part passed on by our own server, which also says how large the file is. */
-async function partFromUs(slug: string, version: string, from: number, to: number) {
-    const res = await fetch(`/books/${slug}/part?version=${version}&from=${from}&to=${to}`);
+async function partFromUs(slug: string, { version, copy }: Book, from: number, to: number) {
+    // The copy's name is only there so that a browser forgets the parts of a file that was replaced.
+    const res = await fetch(`/books/${slug}/part?version=${version}&from=${from}&to=${to}&copy=${copy ?? ''}`);
     if (res.status === 502) throw new Refused();
     if (!res.ok) throw new Error(String(res.status));
     const total = Number(res.headers.get('X-Book-Range')?.split('/')[1]);
@@ -69,8 +70,7 @@ class Parts extends PDFDataRangeTransport {
         length: number,
         first: Uint8Array,
         private readonly slug: string,
-        private readonly url: string,
-        private readonly version: string,
+        private readonly book: Book,
         private readonly failed: (why: unknown) => void,
     ) {
         super(length, first);
@@ -88,9 +88,8 @@ class Parts extends PDFDataRangeTransport {
             await Promise.all(
                 starts.map(async (at) => {
                     const last = Math.min(at + MOST, end) - 1;
-                    const bytes = await partFromDrive(this.url, at, last).catch(
-                        async () => (await partFromUs(this.slug, this.version, at, last)).bytes,
-                    );
+                    const ours = async () => (await partFromUs(this.slug, this.book, at, last)).bytes;
+                    const bytes = await (this.book.copy ? ours() : partFromDrive(this.book.url, at, last).catch(ours));
                     all.set(bytes, at - begin);
                 }),
             );
@@ -106,7 +105,7 @@ class Parts extends PDFDataRangeTransport {
  * loaded. A chapter opens at its first page; a whole book opens where the student left it.
  */
 export default function PdfBook({ slug, book, from, to }: { slug: string; book: Book; from?: number; to?: number }) {
-    const { url, version } = book;
+    const { url, version, copy } = book;
     const chapter = from !== undefined;
     const first = from ?? 1;
     const placeKey = `prostuti.book.${url}${chapter ? `#${from}-${to}` : ''}`;
@@ -134,14 +133,16 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
             if (!gone) setFailed(why instanceof Refused ? 'refused' : 'offline');
         };
         const open = async () => {
-            const start = await partFromUs(slug, version, 0, CHUNK - 1).catch((why: unknown) =>
-                startFromDrive(url).catch(() => {
+            const source: Book = { url, version, copy, mb: 0 };
+            const start = await partFromUs(slug, source, 0, CHUNK - 1).catch((why: unknown) => {
+                if (copy) throw why;
+                return startFromDrive(url).catch(() => {
                     throw why;
-                }),
-            );
+                });
+            });
             if (gone) return;
             task = getDocument({
-                range: new Parts(start.total, start.bytes, slug, url, version, fail),
+                range: new Parts(start.total, start.bytes, slug, source, fail),
                 rangeChunkSize: CHUNK,
                 disableAutoFetch: true,
                 disableStream: true,
@@ -158,7 +159,7 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
             gone = true;
             void task?.destroy();
         };
-    }, [slug, url, version, attempt]);
+    }, [slug, url, version, copy, attempt]);
 
     useEffect(() => {
         if (!pdf) return;
@@ -250,7 +251,10 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
                         {t('Try again')}
                     </button>
                     <a href={book.url} target="_blank" rel="noreferrer" className="btn-soft">
-                        {t('Open the full book in Google Drive')} ↗
+                        {tooLarge(book)
+                            ? t('Download the full book ({0} MB)', book.mb)
+                            : t('Open the full book in Google Drive')}{' '}
+                        ↗
                     </a>
                 </div>
             </div>
@@ -350,7 +354,10 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
                 </p>
             )}
             <p className="mt-2 text-sm text-mute">
-                {t('From the National Curriculum and Textbook Board (NCTB). Only the pages you open are loaded.')}
+                {t('From the National Curriculum and Textbook Board (NCTB). Only the pages you open are loaded.')}{' '}
+                <a href={url} target="_blank" rel="noreferrer" className="font-semibold text-pri hover:underline">
+                    {t("NCTB's original file")} ↗
+                </a>
             </p>
         </section>
     );
