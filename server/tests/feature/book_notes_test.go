@@ -72,7 +72,7 @@ func geminiNotes(topic string) httpclienttest.Response {
 func withReader(t *testing.T) *laraveltest.Client {
 	t.Helper()
 
-	return tests.New(t, laraveltest.Env(map[string]string{"GEMINI_API_KEY": "test-gemini-key", "BOOKS_DIR": t.TempDir()}))
+	return tests.New(t, laraveltest.Env(map[string]string{"GEMINI_API_KEY": "test-gemini-key", "BOOKS_DIR": t.TempDir()}), laraveltest.FakeDisk("local"))
 }
 
 // periodicTable is SSC Chemistry chapter 4, which has no text of ours, placed on pages 3 to 10 of a small book.
@@ -161,7 +161,6 @@ func TestOurOwnCopyOfTheBookIsReadBeforeGoogleDrive(t *testing.T) {
 	client := withReader(t)
 	ctx := client.Context()
 	chapter := periodicTable(t, client)
-	client.Disk("local")
 	if err := storage.Put(ctx, chapter.Subject.BookCopy("bn"), blankBook(12)); err != nil {
 		t.Fatal(err)
 	}
