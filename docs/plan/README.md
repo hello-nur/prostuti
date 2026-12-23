@@ -17,6 +17,8 @@ Alongside every phase: [student-experience.md](student-experience.md), the work 
 
 Then [past-papers-and-admission.md](past-papers-and-admission.md): the exam calendar, whole past papers, their public pages and NCTB book links.
 
+[question-pools.md](question-pools.md) explains how practice and test sets are chosen and how AI keeps every chapter stocked.
+
 - **Gate 1:** deploys, backups and roles work; every staff account uses two-factor sign-in.
 - **Gate 2:** SSC and HSC chapters have 30 reviewed questions each; 25% of new students come back on day 7.
 - **Gate 3:** 35% of new students come back on day 7; 20% of weekly students keep a 7-day streak.

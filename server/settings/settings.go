@@ -97,6 +97,9 @@ type Settings struct {
 	// CQMarking sets how many written creative answers the AI marks for a student a day, its budget, and the rubric.
 	CQMarking CQMarking `json:"cq_marking"`
 
+	// Pool keeps every chapter stocked with AI-written questions, so students keep getting ones they have not seen.
+	Pool Pool `json:"pool"`
+
 	// MediaURL, when set, is the CDN address question pictures and sound clips are served from, such as
 	// https://cdn.example.com; the CDN fetches them from this site's /storage.
 	MediaURL string `json:"media_url"`
@@ -223,6 +226,28 @@ type Adaptive struct {
 
 func DefaultAdaptive() Adaptive {
 	return Adaptive{MinAnswers: 30, TooEasy: 0.95, TooHard: 0.20, MinDiscrimination: 0, Above: 0.5, AbilityDays: 180}
+}
+
+// Pool sets how many questions each chapter keeps ready. Nothing is written for a subject until it is switched on.
+type Pool struct {
+	// Subjects are the slugs of the subjects whose chapters the AI keeps stocked.
+	Subjects []string `json:"subjects"`
+	// MCQ and CQ are how many multiple-choice and creative questions a chapter starts with.
+	MCQ int `json:"mcq"`
+	CQ  int `json:"cq"`
+	// Ahead is how many unseen questions the keenest student of a chapter should still have; the chapter grows to keep it.
+	Ahead int `json:"ahead"`
+	// Most is where a chapter stops growing.
+	Most int `json:"most"`
+	// Publish shows questions to students once the second AI agrees; otherwise they wait for a reviewer.
+	Publish bool `json:"publish"`
+	// MonthlyTokens caps the tokens pools may use in a month, inside the overall AI budget; 0 means no own cap.
+	MonthlyTokens int `json:"monthly_tokens"`
+}
+
+// DefaultPool stocks 40 multiple-choice and 5 creative questions a chapter, for no subject until an admin picks some.
+func DefaultPool() Pool {
+	return Pool{Subjects: []string{}, MCQ: 40, CQ: 5, Ahead: 20, Most: 200, MonthlyTokens: 5_000_000}
 }
 
 // CQMarking is the AI marking of written creative-question answers.
@@ -474,6 +499,7 @@ func Defaults() Settings {
 		Community:            DefaultCommunity(),
 		Notifications:        DefaultNotifications(),
 		CQMarking:            DefaultCQMarking(),
+		Pool:                 DefaultPool(),
 		SnapPerDay:           5,
 		IELTSPerDay:          2,
 		// A student who picked the wrong group, or moves up a class, fixes it a few times a year without waiting.
