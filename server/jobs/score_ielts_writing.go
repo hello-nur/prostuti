@@ -17,7 +17,7 @@ type ScoreIELTSWriting struct {
 func (ScoreIELTSWriting) JobName() string { return "ielts-writings.score" }
 
 func (ScoreIELTSWriting) JobOptions() queue.Options {
-	return queue.Options{Tries: 1, Timeout: 5 * time.Minute}
+	return queue.Options{Queue: StudentQueue, Tries: 1, Timeout: 5 * time.Minute}
 }
 
 func (j ScoreIELTSWriting) Handle(ctx context.Context) error {

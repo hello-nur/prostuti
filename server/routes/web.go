@@ -287,6 +287,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/tutor/shared/{token}", sharedtutorchats.Show).Name("tutor.shared.show")
 				route.Post("/tutor/shared/{token}/copy", sharedtutorchats.Store).Name("tutor.shared.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("tutor-shared-copies"))
 				route.Post("/tutor/chats/{chat}/messages", tutormessages.Store).Name("tutor.messages.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("tutor"))
+				route.Post("/tutor/chats/{chat}/replies", tutormessages.Stream).Name("tutor.replies.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("tutor"))
 				route.Put("/tutor/messages/{message}", tutormessages.Update).Name("tutor.messages.update")
 				route.Get("/exams", exams.Index).Name("exams.index")
 				route.Get("/exams/{exam}", exams.Show).Name("exams.show")

@@ -1,11 +1,10 @@
 import { useForm } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
+import { difficultyNames as levels } from '@/components/format';
 import { useVersion } from '@/components/VersionSwitch';
 import AppLayout from '@/layouts/AppLayout';
 import { say, t } from '@/lib/lang';
 import type { Chapter, Subject, Track } from '@/types';
-
-const levels = [t('Very easy'), t('Easy'), t('Medium'), t('Hard'), t('Very hard')];
 
 export default function Create({
     subjects,
@@ -13,7 +12,9 @@ export default function Create({
     enabled,
     limit,
     used,
+    ownKey,
 }: {
+    ownKey: boolean;
     track: Track;
     subjects: Subject[];
     chapters: Chapter[];
@@ -33,7 +34,7 @@ export default function Create({
                 <h1 className="text-2xl font-bold">{t('AI practice')}</h1>
                 <p className="mt-1 text-sm text-mute">
                     {t(
-                        'Get a fresh set of questions on one chapter, written for you. A second AI checks every answer before you see it, and teachers review them later.',
+                        'Get a set of AI-written questions you have not seen, on one chapter. Checked ones we already have come at once and the AI writes the rest. A second AI checks every answer, and teachers review them later.',
                     )}
                 </p>
 
@@ -138,7 +139,11 @@ export default function Create({
                         </div>
                         <div className="flex items-center justify-between gap-3">
                             <p className="text-xs text-mute">
-                                {left === null ? t('No daily limit.') : t('{0} of {1} sets left today.', left, limit)}
+                                {ownKey
+                                    ? t('Using your own AI key, with no daily limit.')
+                                    : left === null
+                                      ? t('No daily limit.')
+                                      : t('{0} of {1} sets left today.', left, limit)}
                             </p>
                             <button
                                 className="btn-pri"

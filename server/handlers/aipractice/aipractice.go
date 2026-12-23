@@ -16,7 +16,6 @@ import (
 	"app/jobs"
 	"app/lang"
 	"app/models"
-	"app/settings"
 )
 
 func Create(r *web.Request) *web.Response {
@@ -31,8 +30,9 @@ func Create(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	cfg, err := settings.Get(r)
-	if err != nil {
+	access, err := actions.SetAccess(r, user)
+	enabled := err == nil
+	if err != nil && !errors.Is(err, actions.ErrStudyAIOff) {
 		return web.Fail(err)
 	}
 	used, err := actions.AIPracticeUsed(r, user.ID)
@@ -44,9 +44,10 @@ func Create(r *web.Request) *web.Response {
 		"track":    track,
 		"subjects": subjects,
 		"chapters": models.ChaptersIn(user.Version(), chapters),
-		"enabled":  actions.StudyAIOn(r),
-		"limit":    cfg.AIPracticePerDay,
+		"enabled":  enabled,
+		"limit":    access.Limit,
 		"used":     used,
+		"ownKey":   access.OwnKey,
 	})
 }
 

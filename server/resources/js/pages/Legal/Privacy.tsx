@@ -47,7 +47,9 @@ export default function Privacy() {
             <p>
                 AI practice and the AI tutor send your question or message, with the chapter it is about, to an AI
                 provider (currently Groq or Google Gemini) to write a reply. We do not send your name, email or phone
-                number with it. Each student has a daily limit.
+                number with it. Each student has a daily limit. If you save your own AI key, the tutor uses it, and AI
+                practice and AI tests use it only if you allow that on your profile. Questions written for one student
+                may be shown to others, without saying who asked for them.
             </p>
 
             <h2>Who can see your data</h2>

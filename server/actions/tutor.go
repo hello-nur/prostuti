@@ -15,9 +15,9 @@ import (
 	"app/settings"
 )
 
-// TutorAccess is how a student may use the tutor right now: on their own key with no daily limit, or on the site's key
+// AIAccess is how a student may use an AI feature right now: on their own key with no daily limit, or on the site's key
 // with the limit from Settings (0 means none).
-type TutorAccess struct {
+type AIAccess struct {
 	Client *ai.Client
 	OwnKey bool
 	Limit  int
@@ -25,35 +25,44 @@ type TutorAccess struct {
 
 // Tutor returns how the student may use the tutor, or ErrStudyAIOff when they cannot. A student's own key works even
 // when the site has no key or has spent its monthly budget, but not when an admin has switched student AI off.
-func Tutor(ctx context.Context, user *models.User) (TutorAccess, error) {
+func Tutor(ctx context.Context, user *models.User) (AIAccess, error) {
+	return aiAccess(ctx, user, func(models.AIKey) bool { return true }, func(cfg settings.Settings) int { return cfg.TutorPerDay })
+}
+
+// SetAccess is the same for AI practice sets and tests. A student's own key counts only when they let it write sets.
+func SetAccess(ctx context.Context, user *models.User) (AIAccess, error) {
+	return aiAccess(ctx, user, func(key models.AIKey) bool { return key.ForSets }, func(cfg settings.Settings) int { return cfg.AIPracticePerDay })
+}
+
+func aiAccess(ctx context.Context, user *models.User, allowed func(models.AIKey) bool, limit func(settings.Settings) int) (AIAccess, error) {
 	cfg, err := settings.Get(ctx)
 	if err != nil {
-		return TutorAccess{}, err
+		return AIAccess{}, err
 	}
 	if !cfg.StudentAI {
-		return TutorAccess{}, ErrStudyAIOff
+		return AIAccess{}, ErrStudyAIOff
 	}
 
 	site, err := services.AI(ctx)
 	if err != nil {
-		return TutorAccess{}, err
+		return AIAccess{}, err
 	}
 	key, err := StudentAIKey(ctx, user.ID)
 	if err != nil {
-		return TutorAccess{}, err
+		return AIAccess{}, err
 	}
-	if key.Groq() != "" || key.Gemini() != "" {
+	if (key.Groq() != "" || key.Gemini() != "") && allowed(key) {
 		own := *site
 		own.GroqKey, own.GeminiKey, own.OwnKey = key.Groq(), key.Gemini(), true
 
-		return TutorAccess{Client: &own, OwnKey: true}, nil
+		return AIAccess{Client: &own, OwnKey: true}, nil
 	}
 
 	if _, err := studyAI(ctx); err != nil {
-		return TutorAccess{}, err
+		return AIAccess{}, err
 	}
 
-	return TutorAccess{Client: site, Limit: cfg.TutorPerDay}, nil
+	return AIAccess{Client: site, Limit: limit(cfg)}, nil
 }
 
 // StudentAIKey returns the student's saved keys, empty when they have none.
@@ -76,8 +85,11 @@ func TutorAskedToday(ctx context.Context, userID int64) (int, error) {
 }
 
 // AskTutor saves the student's message in the chat and the tutor's reply. A failed reply leaves no trace, so the
-// student can ask again.
-func AskTutor(ctx context.Context, user *models.User, chat *models.TutorChat, message string) (*models.TutorMessage, error) {
+// student can ask again. onText, when set, gets the reply piece by piece as it is written. Leaving the page does not
+// stop the tutor: the reply is in the chat when the student comes back.
+func AskTutor(ctx context.Context, user *models.User, chat *models.TutorChat, message string, onText func(string)) (*models.TutorMessage, error) {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Minute)
+	defer cancel()
 	access, err := Tutor(ctx, user)
 	if err != nil {
 		return nil, err
@@ -97,9 +109,10 @@ func AskTutor(ctx context.Context, user *models.User, chat *models.TutorChat, me
 		return nil, err
 	}
 
-	reply, err := tutorReply(ctx, access.Client, user, chat)
+	reply, err := tutorReply(ctx, access.Client, user, chat, question.ID, onText)
 	if err != nil {
-		_ = model.Delete(ctx, &question)
+		// The time may have run out, and the question must go all the same.
+		_ = model.Delete(context.WithoutCancel(ctx), &question)
 		return nil, err
 	}
 
@@ -120,8 +133,13 @@ func AskTutor(ctx context.Context, user *models.User, chat *models.TutorChat, me
 	return &answer, nil
 }
 
-func tutorReply(ctx context.Context, client *ai.Client, user *models.User, chat *models.TutorChat) (string, error) {
-	recent, err := model.Query[models.TutorMessage]().WhereEq("chat_id", chat.ID).OrderByDesc("id").Limit(12).Get(ctx)
+// tutorTurns is the most messages of a chat to look back on; the AI client keeps as many as fit.
+const tutorTurns = 40
+
+func tutorReply(ctx context.Context, client *ai.Client, user *models.User, chat *models.TutorChat, questionID int64, onText func(string)) (string, error) {
+	// Up to this question only: another tab may have asked something else in the meantime.
+	recent, err := model.Query[models.TutorMessage]().WhereEq("chat_id", chat.ID).WhereLe("id", questionID).
+		OrderByDesc("id").Limit(tutorTurns).Get(ctx)
 	if err != nil {
 		return "", err
 	}
@@ -130,7 +148,7 @@ func tutorReply(ctx context.Context, client *ai.Client, user *models.User, chat 
 		history = append(history, ai.Turn{Role: recent[i].Role, Content: recent[i].Content})
 	}
 
-	return client.Tutor(ctx, studentLevel(ctx, user), tutorAbout(ctx, chat), history, &user.ID)
+	return client.Tutor(ctx, studentLevel(ctx, user), tutorAbout(ctx, chat), history, &user.ID, onText)
 }
 
 // studentLevel names what the student studies for the AI, such as "SSC Science".

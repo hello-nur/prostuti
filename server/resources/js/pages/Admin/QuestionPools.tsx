@@ -13,6 +13,7 @@ interface Pool {
     most: number;
     publish: boolean;
     monthly_tokens: number;
+    daily_tokens: number;
 }
 
 interface PoolChapter {
@@ -79,7 +80,11 @@ export default function QuestionPools({
                 ? form.data.subjects.filter((x) => x !== slug)
                 : [...form.data.subjects, slug],
         );
-    const number = (key: 'mcq' | 'cq' | 'ahead' | 'most' | 'monthly_tokens', label: string, hint: string) => (
+    const number = (
+        key: 'mcq' | 'cq' | 'ahead' | 'most' | 'monthly_tokens' | 'daily_tokens',
+        label: string,
+        hint: string,
+    ) => (
         <label className="block">
             <span className="font-medium">{label}</span>
             <input
@@ -130,6 +135,11 @@ export default function QuestionPools({
                         'monthly_tokens',
                         'Monthly token limit (0 = only the overall AI budget)',
                         `Used this month: ${tokens_used.toLocaleString()} tokens, about ${taka((tokens_used / 1_000_000) * taka_per_million)}.`,
+                    )}
+                    {number(
+                        'daily_tokens',
+                        'Daily token limit (0 = none)',
+                        'Groq’s free plan gives 200,000 tokens a day for the best model. What pools leave is for students’ tutor and AI sets.',
                     )}
                     <label className="flex items-start gap-2 self-start pt-6">
                         <input

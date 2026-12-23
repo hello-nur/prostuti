@@ -20,6 +20,9 @@ import (
 	"app/tests"
 )
 
+// photoText is what the photo model reads before a text model explains it.
+var photoText = groqReply("A body moves 100 m in 20 s. Find its speed.")
+
 func snapReply(chapterID int64) httpclienttest.Response {
 	return groqReply(fmt.Sprintf(`{"read":"A body moves 100 m in 20 s. Find its speed.","steps":"1. Speed = distance ÷ time.\n2. 100 ÷ 20 = 5.","answer":"5 m/s","chapter_id":%d,
 		"similar":[{"q":"A cyclist covers 60 m in 12 s. Speed?","options":["5 m/s","6 m/s","12 m/s","72 m/s"],"answer":0,"explanation":"60 ÷ 12 = 5"},
@@ -51,7 +54,7 @@ func TestSnapsExplainAPhotoAndPreferBankQuestions(t *testing.T) {
 	chapter := chapterOf(t, client, "ssc_phy", 2)
 	near := publishedMCQ(t, client, chapter, "A body moves 80 m in 20 s. Find its speed.")
 	far := publishedMCQ(t, client, chapter, "What is the unit of displacement?")
-	httpclienttest.New(client).Respond("api.groq.com/*", httpclienttest.NewSequence(snapReply(chapter.ID), snapReply(0)))
+	httpclienttest.New(client).Respond("api.groq.com/*", httpclienttest.NewSequence(photoText, snapReply(chapter.ID), photoText, snapReply(0)))
 
 	client.ActingAs(&student).Get("/snap").AssertOK().AssertInertia("Snap/Index").AssertProp("limit", 5)
 	client.ActingAs(&student).From("/snap").Upload("/snap", url.Values{"language": {"en"}}).AssertRedirectBackWithErrors("photo")

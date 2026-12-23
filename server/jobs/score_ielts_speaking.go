@@ -17,7 +17,7 @@ type ScoreIELTSSpeaking struct {
 func (ScoreIELTSSpeaking) JobName() string { return "ielts-speakings.score" }
 
 func (ScoreIELTSSpeaking) JobOptions() queue.Options {
-	return queue.Options{Tries: 1, Timeout: 10 * time.Minute}
+	return queue.Options{Queue: StudentQueue, Tries: 1, Timeout: 10 * time.Minute}
 }
 
 func (j ScoreIELTSSpeaking) Handle(ctx context.Context) error {

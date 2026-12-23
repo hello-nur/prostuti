@@ -106,13 +106,12 @@ func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
 	if err != nil {
 		return nil, err
 	}
+	facts, err := chapterFacts(ctx, chapter.ID)
+	if err != nil {
+		return nil, err
+	}
 
-	existing, err := model.Query[models.Question]().
-		WhereEq("chapter_id", chapter.ID).
-		WhereNe("status", models.Rejected).
-		Latest("created_at").
-		Limit(400).
-		Pluck[string](ctx, "stem")
+	existing, err := chapterStems(ctx, chapter.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -120,19 +119,24 @@ func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
 	var saved []*models.Question
 	var lastErr error
 	// rounds counts answers that came back and misses counts calls that failed on every model, so a flaky model can't use up the rounds...
-	for rounds, misses := 0, 0; rounds < 4 && misses < 4 && len(saved) < o.count; {
-		need := min(10, o.count-len(saved)+2)
-		drafts, err := client.Write(ctx, ai.Brief{
-			Subject:    chapter.Subject.NameEn,
-			Level:      level,
-			Chapter:    chapter.Name,
-			Count:      need,
-			Difficulty: o.difficulty,
-			Language:   o.language,
-			Seen:       recent(existing, 25),
-			UserID:     o.userID,
-			BatchID:    o.batchID,
-		})
+	for rounds, misses := 0, 0; rounds < o.count/8+4 && misses < 4 && len(saved) < o.count; {
+		brief := ai.Brief{
+			Subject:     chapter.Subject.NameEn,
+			Level:       level,
+			Chapter:     chapter.BothNames(models.EnglishVersion),
+			Count:       min(8, o.count-len(saved)+2),
+			Difficulty:  o.difficulty,
+			Language:    o.language,
+			AnyLanguage: chapter.Subject.OneVersion,
+			Part:        rounds,
+			Seen:        recent(existing, 20),
+			UserID:      o.userID,
+			BatchID:     o.batchID,
+		}
+		if len(facts) > 0 {
+			brief.Facts = facts[(len(existing)/8+rounds)%len(facts)]
+		}
+		drafts, err := client.Write(ctx, brief)
 		if errors.Is(err, ai.ErrBudget) {
 			return saved, err
 		}
@@ -151,7 +155,7 @@ func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
 			}
 		}
 
-		checked, err := client.Examine(ctx, chapter.Subject.NameEn, fresh, o.userID, o.batchID)
+		checked, err := client.Examine(ctx, brief, fresh)
 		if err != nil {
 			lastErr = err
 			misses++
@@ -162,20 +166,7 @@ func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
 			if len(saved) >= o.count {
 				break
 			}
-			q, err := actions.CreateQuestion(ctx, actions.QuestionInput{
-				SubjectID:    chapter.SubjectID,
-				ChapterID:    chapter.ID,
-				Stem:         d.Question,
-				Options:      d.Options,
-				Correct:      d.Answer,
-				Explanation:  d.Explanation,
-				Difficulty:   o.difficulty,
-				Status:       models.InReview,
-				Origin:       models.FromAI,
-				ExaminerNote: "A second AI solved it independently and agreed with the answer.",
-				CreatedBy:    o.userID,
-				AIBatchID:    o.batchID,
-			})
+			q, err := saveDraft(ctx, chapter, d, o.difficulty, o.userID, o.batchID)
 			if err != nil {
 				lastErr = err
 				continue
@@ -192,6 +183,30 @@ func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
 	}
 
 	return saved, nil
+}
+
+// chapterStems are the chapter's newest questions, which new ones must not repeat.
+func chapterStems(ctx context.Context, chapterID int64) ([]string, error) {
+	return model.Query[models.Question]().WhereEq("chapter_id", chapterID).WhereNe("status", models.Rejected).
+		Latest("created_at").Limit(400).Pluck[string](ctx, "stem")
+}
+
+// saveDraft keeps a question both AIs agree on, for a teacher to review.
+func saveDraft(ctx context.Context, chapter models.Chapter, d ai.Draft, difficulty int, by, batchID *int64) (*models.Question, error) {
+	return actions.CreateQuestion(ctx, actions.QuestionInput{
+		SubjectID:    chapter.SubjectID,
+		ChapterID:    chapter.ID,
+		Stem:         d.Question,
+		Options:      d.Options,
+		Correct:      d.Answer,
+		Explanation:  d.Explanation,
+		Difficulty:   difficulty,
+		Status:       models.InReview,
+		Origin:       models.FromAI,
+		ExaminerNote: "A second AI solved it independently and agreed with the answer.",
+		CreatedBy:    by,
+		AIBatchID:    batchID,
+	})
 }
 
 // knownLevels describe the launch levels the way board question setters do...

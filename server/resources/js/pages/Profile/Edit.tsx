@@ -44,6 +44,7 @@ interface Study {
 interface AIKeyStatus {
     groq: string | null;
     gemini: string | null;
+    for_sets: boolean;
 }
 
 type Section = 'info' | 'look' | 'parents' | 'password' | 'ai' | 'data';
@@ -628,10 +629,11 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
 }
 
 function AIKeys({ keys }: { keys: AIKeyStatus }) {
-    const form = useForm({ groq_key: '', gemini_key: '' });
+    const saved = keys.groq || keys.gemini;
+    // A key saved before this choice existed was for the tutor only, so it stays so until its owner says otherwise.
+    const form = useForm({ groq_key: '', gemini_key: '', for_sets: saved ? keys.for_sets : true });
     const [testing, setTesting] = useState(false);
     const errors = usePage<{ errors: Record<string, string> }>().props.errors;
-    const saved = keys.groq || keys.gemini;
 
     return (
         <section id="ai-keys" className="card p-5 sm:p-6" aria-labelledby="ai-keys-title">
@@ -661,7 +663,10 @@ function AIKeys({ keys }: { keys: AIKeyStatus }) {
                 className="mt-5 grid gap-4 sm:grid-cols-2"
                 onSubmit={(e) => {
                     e.preventDefault();
-                    form.put('/profile/ai-keys', { preserveScroll: true, onSuccess: () => form.reset() });
+                    form.put('/profile/ai-keys', {
+                        preserveScroll: true,
+                        onSuccess: () => form.reset('groq_key', 'gemini_key'),
+                    });
                 }}
             >
                 <KeyField
@@ -684,6 +689,27 @@ function AIKeys({ keys }: { keys: AIKeyStatus }) {
                     onChange={(v) => form.setData('gemini_key', v)}
                     onRemove={() => router.delete('/profile/ai-keys/gemini', { preserveScroll: true })}
                 />
+                <label className="flex items-start gap-2 text-sm sm:col-span-2">
+                    <input
+                        type="checkbox"
+                        className="mt-0.5 size-4 accent-[var(--color-pri)]"
+                        checked={form.data.for_sets}
+                        onChange={(e) => {
+                            const on = e.target.checked;
+                            form.setData('for_sets', on);
+                            // With a key saved, the choice counts at once.
+                            if (saved) router.put('/profile/ai-keys', { for_sets: on }, { preserveScroll: true });
+                        }}
+                    />
+                    <span>
+                        <span className="font-medium">{t('Use my key for AI practice and AI tests too')}</span>
+                        <span className="block text-mute">
+                            {t(
+                                'Your sets no longer wait behind other students’ and have no daily limit. The tutor always uses your key.',
+                            )}
+                        </span>
+                    </span>
+                </label>
                 <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
                     <button
                         className="btn-pri"
@@ -716,7 +742,7 @@ function AIKeys({ keys }: { keys: AIKeyStatus }) {
             </form>
             <p className="mt-3 text-xs text-mute">
                 {t(
-                    'Your key is stored encrypted and is never shown again, even to you. Prostuti sends it only to Groq or Google, only for your tutor chats. You can remove it at any time.',
+                    'Your key is stored encrypted and is never shown again, even to you. Prostuti sends it only to Groq or Google, only for what you switched on here. You can remove it at any time.',
                 )}
             </p>
         </section>

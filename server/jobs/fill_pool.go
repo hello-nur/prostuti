@@ -27,7 +27,7 @@ type FillPool struct {
 func (FillPool) JobName() string { return "questions.fill-pool" }
 
 func (FillPool) JobOptions() queue.Options {
-	return queue.Options{Tries: 1, Timeout: 15 * time.Minute}
+	return queue.Options{Tries: 1, Timeout: 25 * time.Minute}
 }
 
 // QueuePool records the order and queues it.
@@ -51,7 +51,13 @@ func QueuePool(ctx context.Context, o actions.PoolOrder, by *models.User) error 
 // TopUpPools is the scheduled task: it orders questions for a few chapters at a time, so a big subject fills over hours
 // instead of blocking the queue that students' own AI sets use.
 func TopUpPools(ctx context.Context) error {
-	orders, err := actions.PlanPools(ctx, 4)
+	// Two at a time leave the worker and the AI's limit a minute free for students.
+	running, err := model.Query[models.AIBatch]().WhereNull("user_id").WhereIn("status", []models.AIBatchStatus{models.BatchQueued, models.BatchRunning}).
+		WhereGe("created_at", date.Now(ctx).Add(-time.Hour)).Count(ctx)
+	if err != nil {
+		return err
+	}
+	orders, err := actions.PlanPools(ctx, 2-int(running))
 	if err != nil {
 		return err
 	}
@@ -151,6 +157,9 @@ func fill(ctx context.Context, batch *models.AIBatch) (int, error) {
 			if err == nil {
 				err = ai.ErrBudget
 			}
+			return saved, err
+		}
+		if err := actions.PoolTurn(ctx, cfg.Pool); err != nil {
 			return saved, err
 		}
 		if len(facts) > 0 {

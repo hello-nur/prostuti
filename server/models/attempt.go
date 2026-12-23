@@ -72,6 +72,9 @@ type Attempt struct {
 	Score       float64    `json:"score"`
 	AIStatus    *string    `json:"ai_status" db:"ai_status"`
 	AIError     *string    `json:"ai_error" db:"ai_error"`
+	// AIStartedAt and AIReadyAt are when the AI began this set and when it was done.
+	AIStartedAt *time.Time `json:"-" db:"ai_started_at"`
+	AIReadyAt   *time.Time `json:"-" db:"ai_ready_at"`
 	CreatedAt   time.Time  `json:"created_at"`
 	UpdatedAt   time.Time  `json:"updated_at"`
 

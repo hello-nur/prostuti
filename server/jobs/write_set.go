@@ -1,0 +1,282 @@
+package jobs
+
+import (
+	"context"
+	"errors"
+	"sync"
+
+	"go.laravel.com/date"
+	"go.laravel.com/db"
+	"go.laravel.com/model"
+
+	"app/actions"
+	"app/ai"
+	"app/models"
+)
+
+// setBatch is how many questions one call writes: small enough for a free AI plan's limit on tokens a minute, and
+// quick enough that a waiting student sees the count go up.
+const setBatch = 5
+
+// SetWriters is how many calls write one set side by side. Tests use one, because they share a database transaction.
+var SetWriters = 3
+
+// setChapter is one chapter's share of a set.
+type setChapter struct {
+	chapter  models.Chapter
+	level    string
+	facts    []string
+	existing []string
+	want     int
+	got      int
+	// writing are the questions being written now, and calls the number of rounds started.
+	writing int
+	calls   int
+}
+
+type setWriter struct {
+	client     *ai.Client
+	attempt    *models.Attempt
+	difficulty int
+	language   string
+
+	mu       sync.Mutex
+	chapters []*setChapter
+	// misses counts calls in a row that brought nothing; after a few, more will not help.
+	misses int
+	err    error
+	closed bool
+}
+
+// prepareSet fills the attempt. It returns an error only when that is why the set may be short.
+func prepareSet(ctx context.Context, attempt *models.Attempt) error {
+	if err := model.Update(ctx, attempt, db.Values{"ai_started_at": date.Now(ctx)}); err != nil {
+		return err
+	}
+	s := attempt.Settings.V
+	w := &setWriter{attempt: attempt, difficulty: s.Difficulty, language: s.Language}
+	for i, id := range s.ChapterIDs {
+		want := s.Count / len(s.ChapterIDs)
+		if i < s.Count%len(s.ChapterIDs) {
+			want++
+		}
+		if want > 0 {
+			w.chapters = append(w.chapters, &setChapter{chapter: models.Chapter{ID: id}, want: want})
+		}
+	}
+
+	if err := w.reuse(ctx, true); err != nil {
+		return err
+	}
+	if w.missing() == 0 {
+		return nil
+	}
+	if err := w.write(ctx); err != nil {
+		w.err = err
+	}
+	if w.missing() == 0 {
+		return nil
+	}
+	// The AI fell short: questions of the bank keep the number the student asked for.
+	if err := w.reuse(ctx, false); err != nil {
+		return err
+	}
+
+	return w.err
+}
+
+// reuse adds saved questions the student has not met: checked AI ones, or with fromAI false any published one.
+func (w *setWriter) reuse(ctx context.Context, fromAI bool) error {
+	for _, c := range w.chapters {
+		ids, err := actions.SavedForSet(ctx, w.attempt.UserID, c.chapter.ID, c.want-c.got, w.difficulty, w.language, fromAI)
+		if err != nil {
+			return err
+		}
+		for _, id := range ids {
+			if err := w.add(ctx, c, id); err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
+}
+
+func (w *setWriter) missing() int {
+	n := 0
+	for _, c := range w.chapters {
+		n += c.want - c.got
+	}
+
+	return n
+}
+
+func (w *setWriter) add(ctx context.Context, c *setChapter, questionID int64) error {
+	open, err := actions.AddToAISet(ctx, w.attempt.ID, questionID)
+	if err != nil {
+		return err
+	}
+	if !open {
+		w.closed = true
+		return nil
+	}
+	c.got++
+
+	return nil
+}
+
+func (w *setWriter) write(ctx context.Context) error {
+	student, err := model.Query[models.User]().With("student").Find(ctx, w.attempt.UserID)
+	if err != nil {
+		return err
+	}
+	access, err := actions.SetAccess(ctx, &student)
+	if err != nil {
+		return err
+	}
+	w.client = access.Client
+	for _, c := range w.chapters {
+		if c.got == c.want {
+			continue
+		}
+		if err := c.load(ctx); err != nil {
+			return err
+		}
+	}
+
+	ctx, cancel := context.WithTimeout(ctx, actions.SetWriting)
+	defer cancel()
+	var writers sync.WaitGroup
+	for range min(SetWriters, (w.missing()+setBatch-1)/setBatch) {
+		writers.Go(func() {
+			for {
+				c, n, part := w.next()
+				if c == nil || ctx.Err() != nil {
+					return
+				}
+				w.round(ctx, c, n, part)
+			}
+		})
+	}
+	writers.Wait()
+
+	return w.err
+}
+
+func (c *setChapter) load(ctx context.Context) error {
+	chapter, err := model.Query[models.Chapter]().With("subject").Find(ctx, c.chapter.ID)
+	if err != nil {
+		return err
+	}
+	c.chapter = chapter
+	if c.level, err = LevelName(ctx, chapter.SubjectID); err != nil {
+		return err
+	}
+	if c.facts, err = chapterFacts(ctx, chapter.ID); err != nil {
+		return err
+	}
+	c.existing, err = chapterStems(ctx, chapter.ID)
+
+	return err
+}
+
+// next takes the chapter with the most still to write, and reserves a batch of it.
+func (w *setWriter) next() (*setChapter, int, int) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.closed || w.misses >= 3 {
+		return nil, 0, 0
+	}
+	var pick *setChapter
+	most := 0
+	for _, c := range w.chapters {
+		left := c.want - c.got - c.writing
+		if left > most && c.calls < 3*(c.want/setBatch+1) {
+			pick, most = c, left
+		}
+	}
+	if pick == nil {
+		return nil, 0, 0
+	}
+	n := min(setBatch, most)
+	pick.writing += n
+	pick.calls++
+
+	return pick, n, pick.calls - 1
+}
+
+// round writes one batch, has it checked and puts what passed in the set.
+func (w *setWriter) round(ctx context.Context, c *setChapter, n, part int) {
+	w.mu.Lock()
+	brief := ai.Brief{
+		Subject: c.chapter.Subject.NameEn, Level: c.level, Chapter: c.chapter.BothNames(models.EnglishVersion),
+		// One more than needed, because the check usually turns one down.
+		Count: n + 1, Difficulty: w.level(part), Language: w.language, AnyLanguage: c.chapter.Subject.OneVersion,
+		Part: part, Seen: recent(c.existing, 12), UserID: &w.attempt.UserID,
+	}
+	if len(c.facts) > 0 {
+		brief.Facts = c.facts[(len(c.existing)/setBatch+part)%len(c.facts)]
+	}
+	w.mu.Unlock()
+
+	drafts, err := w.client.Write(ctx, brief)
+	if err == nil {
+		w.mu.Lock()
+		drafts = c.fresh(drafts)
+		w.mu.Unlock()
+		drafts, err = w.client.Examine(ctx, brief, drafts)
+	}
+
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	c.writing -= n
+	if err != nil {
+		w.err = err
+		w.misses++
+		if errors.Is(err, ai.ErrBudget) {
+			w.closed = true
+		}
+		return
+	}
+	if len(drafts) == 0 {
+		w.misses++
+		return
+	}
+	w.misses = 0
+	// The time for writing may just have run out, but these are ready.
+	save := context.WithoutCancel(ctx)
+	for _, d := range drafts {
+		if c.got == c.want || w.closed {
+			return
+		}
+		q, err := saveDraft(save, c.chapter, d, brief.Difficulty, &w.attempt.UserID, nil)
+		if err == nil {
+			err = w.add(save, c, q.ID)
+		}
+		if err != nil {
+			w.err = err
+		}
+	}
+}
+
+// level is the difficulty of one batch: the one the student picked, or for "Any" a mix like a board paper's.
+func (w *setWriter) level(part int) int {
+	if w.difficulty > 0 {
+		return w.difficulty
+	}
+
+	return []int{3, 2, 4}[part%3]
+}
+
+// fresh drops near-duplicates of the chapter's questions, and remembers the rest.
+func (c *setChapter) fresh(drafts []ai.Draft) []ai.Draft {
+	var out []ai.Draft
+	for _, d := range drafts {
+		if !ai.TooSimilar(d.Question, c.existing) {
+			out = append(out, d)
+			c.existing = append([]string{d.Question}, c.existing...)
+		}
+	}
+
+	return out
+}
