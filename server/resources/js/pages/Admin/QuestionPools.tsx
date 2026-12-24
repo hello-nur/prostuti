@@ -25,6 +25,7 @@ interface PoolChapter {
     cq: number;
     cq_waiting: number;
     seen: number;
+    students: number;
     text: boolean;
     pages: boolean;
     book: '' | 'queued' | 'running' | 'done' | 'failed';
@@ -78,6 +79,9 @@ export default function QuestionPools({
     const shown = subjects.filter((s) =>
         `${s.name_en} ${s.name_bn} ${s.slug}`.toLowerCase().includes(search.trim().toLowerCase()),
     );
+    // Subjects whose chapters the AI can write from: they have a chapter text or known textbook pages.
+    const ready = subjects.filter((s) => s.chapters.some((c) => c.text || c.pages)).map((s) => s.slug);
+    const allReady = ready.every((slug) => form.data.subjects.includes(slug));
     const toggle = (slug: string) =>
         form.setData(
             'subjects',
@@ -143,7 +147,11 @@ export default function QuestionPools({
             >
                 <div className="card grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3">
                     {number('mcq', 'Multiple-choice questions a chapter', 'How many each chapter starts with.')}
-                    {number('cq', 'Creative questions a chapter', 'Each has four parts with model answers.')}
+                    {number(
+                        'cq',
+                        'Creative questions a chapter',
+                        'Each has four parts with model answers. Not written for maths yet.',
+                    )}
                     {number('ahead', 'Keep ahead', 'Unseen questions the keenest student should still have.')}
                     {number('most', 'Most a chapter can hold', 'A chapter stops growing here.')}
                     {number(
@@ -191,6 +199,29 @@ export default function QuestionPools({
                             Save
                         </button>
                     </div>
+                    {ready.length > 0 && (
+                        <p className="mt-3">
+                            <button
+                                type="button"
+                                className="text-pri hover:underline"
+                                onClick={() =>
+                                    form.setData(
+                                        'subjects',
+                                        allReady
+                                            ? form.data.subjects.filter((x) => !ready.includes(x))
+                                            : [...new Set([...form.data.subjects, ...ready])],
+                                    )
+                                }
+                            >
+                                {allReady
+                                    ? 'Untick every subject with a textbook'
+                                    : `Tick every subject with a textbook (${ready.length})`}
+                            </button>{' '}
+                            <span className="text-xs text-mute">
+                                Chapters that have students and too few questions for one set are written first.
+                            </span>
+                        </p>
+                    )}
                     <input
                         type="search"
                         className="field mt-4"
@@ -216,6 +247,7 @@ export default function QuestionPools({
                                         </span>
                                     </label>
                                     <span className="text-xs text-mute">
+                                        {(s.chapters[0]?.students ?? 0) > 0 && `${s.chapters[0].students} students · `}
                                         {s.missing_mcq + s.missing_cq === 0
                                             ? 'Full'
                                             : `${s.missing_mcq} + ${s.missing_cq} CQ to write, ${taka(priceOf(s))}`}

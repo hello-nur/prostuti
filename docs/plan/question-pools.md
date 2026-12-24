@@ -27,7 +27,7 @@ Photos are only copied into text by the photo model, one at a time, because Groq
 
 ## How a chapter stays stocked
 
-Admin → Question pools (`ai.settings`) switches subjects on. Every ten minutes the scheduler orders questions for the chapters that are short of their goal (`server/actions/pools.go`), and the queue writes them (`server/jobs/fill_pool.go`):
+Admin → Question pools (`ai.settings`) switches subjects on. Every ten minutes the scheduler orders questions for the chapters that are short of their goal, first those that have students and fewer than 10 questions (`server/actions/pools.go`), and the queue writes them (`server/jobs/fill_pool.go`):
 
 1. The AI writes multiple-choice or creative questions in Bangla from the chapter's saved text, published or draft, or else from the AI's notes on its textbook pages (below). English is off (`poolsInBothVersions` in the same file) until it is written from NCTB's English books, not translated from the Bangla. A chapter with neither is not filled. Each multiple-choice question comes with the sentence that proves its answer.
 2. Code drops incomplete ones, ones whose proof is not in the text, ones that point at a text or figure, English words in Bangla letters, and near-duplicates.
@@ -56,10 +56,11 @@ Trial with the real AI: run **Server tests** by hand in GitHub Actions with `ai_
 
 ## Questions written by Claude
 
-SSC Biology chapters 1 to 14 start with questions Claude wrote, 1 to 7 from the chapter texts and 8 to 14 checked against the NCTB book, about 36 multiple-choice and 5 creative ones each. Chapters 8 to 14 are in Bangla only, so students of the English version do not see them yet. SSC Chemistry chapters 1 to 12 have 433 multiple-choice and 60 creative ones in Bangla, checked against the book in the same way, and SSC Physics chapters 1 to 13 have 430 multiple-choice and 65 creative ones. They are text files in `server/database/seeders/data/questions/<subject>/<chapter>.txt`; the format is described in `server/database/seeders/writtenquestions.go`. Merging the pull request is the review: `db:seed`, which every deploy runs, publishes the ones the database never had, so an edit made in the admin panel stays. To change one after it is live, edit it in the admin panel: rewording a question in the file adds a second one.
+SSC Biology chapters 1 to 14 start with questions Claude wrote, 1 to 7 from the chapter texts and 8 to 14 checked against the NCTB book, about 36 multiple-choice and 5 creative ones each. Chapters 8 to 14 are in Bangla only, so students of the English version do not see them yet. SSC Chemistry chapters 1 to 12 have 433 multiple-choice and 60 creative ones in Bangla, checked against the book in the same way, and SSC Physics chapters 1 to 13 have 430 multiple-choice and 65 creative ones. SSC Maths chapters 1 to 9 have 269 multiple-choice and 45 creative ones, in three parts of 2, 4 and 4 marks as on the board's paper; chapters 10 to 17 have none yet. They are text files in `server/database/seeders/data/questions/<subject>/<chapter>.txt`; the format is described in `server/database/seeders/writtenquestions.go`. Merging the pull request is the review: `db:seed`, which every deploy runs, publishes the ones the database never had, so an edit made in the admin panel stays. To change one after it is live, edit it in the admin panel: rewording a question in the file adds a second one.
 
 ## Next
 
+- [ ] Creative questions for maths from the pools: three parts of 2, 4 and 4 marks with typeset formulas. Until then pools write only multiple-choice ones for maths.
 - [x] Write from the pages of the official book for chapters without a saved text, once each chapter's first and last page are set.
 - [ ] Set the first and last page of every chapter in the subjects that do not have them yet.
 - [ ] English questions for Class 1 to 12, read from NCTB's English books.

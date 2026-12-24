@@ -372,7 +372,9 @@ export default function Edit({
                                         ) : (
                                             <>
                                                 <span className="font-semibold">{partLabels[i]})</span>
-                                                <span className="text-xs text-mute">{data.parts.length === 4 && partHints[i]}</span>
+                                                <span className="text-xs text-mute">
+                                                    {data.parts.length === 4 && partHints[i]}
+                                                </span>
                                             </>
                                         )}
                                         {data.type === 'structured' && data.parts.length > 1 && (
