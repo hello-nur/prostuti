@@ -7,12 +7,16 @@ export default function Flash() {
     const error = typeof flash.error === 'string' ? flash.error : null;
     const [shown, setShown] = useState<{ text: string; bad: boolean } | null>(null);
 
+    // Each visit brings a new flash object, so the same message is shown again when the same thing is done twice.
     useEffect(() => {
-        if (!toast && !error) return;
-        setShown({ text: (error ?? toast) as string, bad: !!error });
+        if (toast || error) setShown({ text: (error ?? toast) as string, bad: !!error });
+    }, [flash, toast, error]);
+
+    useEffect(() => {
+        if (!shown) return;
         const timer = setTimeout(() => setShown(null), 5000);
         return () => clearTimeout(timer);
-    }, [toast, error]);
+    }, [shown]);
 
     if (!shown) return null;
 

@@ -2,6 +2,8 @@
 package adminsettings
 
 import (
+	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -40,6 +42,10 @@ func Edit(r *web.Request) *web.Response {
 			"gemini_key":   env.EnvAI.GeminiKey != "",
 			"groq_models":  env.EnvAI.GroqModels,
 			"gemini":       env.EnvAI.GeminiModels,
+		},
+		"modelProblems": map[string]string{
+			"groq_models":   groqModelProblem(cfg.GroqModels),
+			"gemini_models": geminiModelProblem(cfg.GeminiModels),
 		},
 	})
 }
@@ -104,6 +110,13 @@ func Update(r *web.Request) *web.Response {
 	if !user.Can(r, permissions.AISettings, models.Anywhere) {
 		next = keepAI(next, old)
 	}
+	// A wrong name saved before this check is shown on the page, and does not stop someone saving another setting.
+	if problem := groqModelProblem(next.GroqModels); problem != "" && !slices.Equal(next.GroqModels, old.GroqModels) {
+		return web.Invalid("groq_models", problem)
+	}
+	if problem := geminiModelProblem(next.GeminiModels); problem != "" && !slices.Equal(next.GeminiModels, old.GeminiModels) {
+		return web.Invalid("gemini_models", problem)
+	}
 	if next.StaffTwoFactor != old.StaffTwoFactor && !user.IsSuperAdmin(r) {
 		return web.Abort(403)
 	}
@@ -132,8 +145,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Settings saved.")
-
+	// The page says it was saved beside its Save button, and keeps saying so.
 	return web.Back()
 }
 
@@ -169,6 +181,35 @@ func keepAI(next, old settings.Settings) settings.Settings {
 	next.AIPracticePerDay, next.TutorPerDay, next.AIMonthlyTokens = old.AIPracticePerDay, old.TutorPerDay, old.AIMonthlyTokens
 
 	return next
+}
+
+var (
+	groqModel   = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._/-]*$`)
+	geminiModel = regexp.MustCompile(`^(gemini|gemma)-[a-z0-9.-]+$`)
+)
+
+// groqModelProblem says what is wrong with the first line that cannot be a Groq model id, such as a model's display
+// name; empty when every line can be one.
+func groqModelProblem(models []string) string {
+	return modelProblem(models, "Groq", "openai/gpt-oss-120b", func(id string) bool {
+		return groqModel.MatchString(id) && !geminiModel.MatchString(id)
+	})
+}
+
+// geminiModelProblem is groqModelProblem for Gemini.
+func geminiModelProblem(models []string) string {
+	return modelProblem(models, "Gemini", "gemini-flash-latest", geminiModel.MatchString)
+}
+
+func modelProblem(models []string, provider, example string, valid func(id string) bool) string {
+	for _, id := range models {
+		if id = strings.TrimSpace(id); id != "" && !valid(id) {
+			return fmt.Sprintf("“%s” is not a %s model ID, so %s cannot use it. An ID has no spaces and looks like %s. "+
+				"If you are not sure, leave this box empty.", id, provider, provider, example)
+		}
+	}
+
+	return ""
 }
 
 func validAlertContact(contact string) bool {

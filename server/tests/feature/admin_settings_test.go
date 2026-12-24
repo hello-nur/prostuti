@@ -3,7 +3,10 @@ package feature_test
 import (
 	"encoding/json"
 	"reflect"
+	"strings"
 	"testing"
+
+	"go.laravel.com/webtest"
 
 	"app/database/factories"
 	"app/settings"
@@ -52,5 +55,50 @@ func TestSavingSettingsKeepsWhatOtherPagesManage(t *testing.T) {
 		if before[key] == nil || !reflect.DeepEqual(before[key], after[key]) {
 			t.Errorf("saving Settings changed %s from %v to %v", key, before[key], after[key])
 		}
+	}
+}
+
+// A model's display name, such as "Gemini 4", is not something the provider's API accepts.
+func TestSettingsRefuseModelNamesThatAreNotIDs(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.SuperAdmin)
+	changeSettings(t, client, func(s *settings.Settings) { s.StaffTwoFactor = false })
+	save := func(field, value string) *webtest.Response {
+		return client.ActingAs(&admin).From("/admin/settings").
+			Put("/admin/settings", settingsForm(map[string]string{field: value}))
+	}
+
+	for _, wrong := range [][2]string{
+		{"gemini_models[0]", "Gemini 4"}, {"gemini_models[0]", "openai/gpt-oss-120b"},
+		{"groq_models[0]", "GPT OSS 120B"}, {"groq_models[0]", "gemini-flash-latest"},
+	} {
+		save(wrong[0], wrong[1]).AssertRedirectBackWithErrors(strings.TrimSuffix(wrong[0], "[0]"))
+	}
+	save("gemini_models[0]", "gemini-flash-latest").AssertRedirectBackWithoutErrors()
+	save("groq_models[0]", "openai/gpt-oss-120b").AssertRedirectBackWithoutErrors()
+}
+
+// A wrong name saved before the check must not stop an admin from saving something else.
+func TestAWrongModelSavedBeforeDoesNotBlockOtherSettings(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.SuperAdmin)
+	changeSettings(t, client, func(s *settings.Settings) {
+		s.StaffTwoFactor = false
+		s.GeminiModels = []string{"Gemini 4"}
+	})
+
+	client.ActingAs(&admin).Get("/admin/settings").AssertInertia("Admin/Settings").
+		AssertProp("modelProblems.groq_models", "").
+		AssertProp("modelProblems.gemini_models", "“Gemini 4” is not a Gemini model ID, so Gemini cannot use it. "+
+			"An ID has no spaces and looks like gemini-flash-latest. If you are not sure, leave this box empty.")
+	client.ActingAs(&admin).From("/admin/settings").
+		Put("/admin/settings", settingsForm(map[string]string{"gemini_models[0]": "Gemini 4", "notice": "Hello"})).
+		AssertRedirectBackWithoutErrors()
+	s, err := settings.Get(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Notice != "Hello" {
+		t.Fatalf("the notice was not saved: %q", s.Notice)
 	}
 }

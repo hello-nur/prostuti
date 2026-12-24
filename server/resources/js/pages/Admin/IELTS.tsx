@@ -232,6 +232,9 @@ function LimitsForm({ limits }: { limits: Limits }) {
                     </span>
                 </span>
             </label>
+            <p className="text-xs text-mute sm:col-span-2">
+                Daily limits count only for students who use the site's key; 0 turns the feature off for everyone.
+            </p>
             {number('ielts_per_day', 'Writing answers scored per student a day (0 = off)')}
             {number('speaking_per_day', 'Speaking tests per student a day (0 = off)')}
             {number('speaking_seconds', 'Longest Speaking recording, in seconds (30 to 180)')}
