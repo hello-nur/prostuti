@@ -14,6 +14,7 @@ import (
 	"app/handlers/adminbell"
 	"app/handlers/adminboard"
 	"app/handlers/adminbookmarks"
+	"app/handlers/adminbooknotes"
 	"app/handlers/adminbookpages"
 	"app/handlers/admincampaigns"
 	"app/handlers/adminchapters"
@@ -352,6 +353,7 @@ func Admin(route *routing.Router) {
 	marking.Put("/cq-marking", admincqmarking.Update).Name("cq-marking.update")
 	marking.Get("/question-pools", adminquestionpools.Index).Name("question-pools.index")
 	marking.Put("/question-pools", adminquestionpools.Update).Name("question-pools.update")
+	marking.Post("/question-pools/{chapter}/book", adminbooknotes.Store).Name("question-pools.book").Middleware(middleware.ThrottlePerMinute(20).WithBucket("question-pools"))
 	marking.Post("/question-pools/{chapter}", adminquestionpools.Store).Name("question-pools.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("question-pools"))
 	approvals := route.Middleware(gate.Can(permissions.TeachersApprove))
 	approvals.Get("/teachers", adminteachers.Index).Name("teachers.index")

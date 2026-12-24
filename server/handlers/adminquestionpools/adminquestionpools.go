@@ -84,7 +84,7 @@ func Index(r *web.Request) *web.Response {
 
 	return inertia.Render("Admin/QuestionPools", inertia.Props{
 		"pool": cfg.Pool, "subjects": list, "cost": cost, "tokens_used": used,
-		"taka_per_million": cfg.AITakaPerMillion, "configured": client.Configured(), "batches": batches,
+		"taka_per_million": cfg.AITakaPerMillion, "configured": client.Configured(), "reads_books": client.ReadsBooks(), "batches": batches,
 	})
 }
 

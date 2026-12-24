@@ -17,6 +17,7 @@ import (
 const (
 	PoolWrite   = "pool-write"
 	PoolExamine = "pool-examine"
+	PoolRead    = "pool-read"
 )
 
 // PoolBrief asks for new questions about one part of a chapter.

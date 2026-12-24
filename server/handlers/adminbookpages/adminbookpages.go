@@ -129,6 +129,10 @@ func Update(r *web.Request) *web.Response {
 			}); err != nil {
 				return err
 			}
+			// What the AI noted down came from the old pages.
+			if _, err := db.Table("chapter_notes").WhereEq("chapter_id", c.ID).Delete(ctx); err != nil {
+				return err
+			}
 			changed = append(changed, c.Number)
 		}
 

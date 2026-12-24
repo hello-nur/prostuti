@@ -33,8 +33,14 @@ type PoolChapter struct {
 	CQWaiting  int `json:"cq_waiting" db:"cq_waiting"`
 	// Seen is the most questions that one recent student of the chapter has met.
 	Seen int `json:"seen" db:"seen"`
-	// Facts tells whether the chapter has a saved text for the AI to ask from.
-	Facts bool `json:"facts" db:"facts"`
+	// Text tells whether the chapter has a saved text, which the AI asks from first.
+	Text bool `json:"text" db:"text"`
+	// Pages tells whether the chapter's pages in the textbook are known, so the AI can read them when there is no text.
+	Pages bool `json:"pages" db:"pages"`
+	// Book is how far the AI is with reading those pages: queued, running, done, failed, or empty when it never began.
+	Book string `json:"book" db:"book"`
+	// BookError is why the last reading failed.
+	BookError string `json:"book_error" db:"book_error"`
 	// MCQGoal and CQGoal are how many the chapter should have now.
 	MCQGoal int `json:"mcq_goal" db:"-"`
 	CQGoal  int `json:"cq_goal" db:"-"`
@@ -43,6 +49,9 @@ type PoolChapter struct {
 // MissingMCQ and MissingCQ are the questions still to write; ones waiting for a reviewer count as written.
 func (c PoolChapter) MissingMCQ() int { return max(0, c.MCQGoal-c.MCQ-c.MCQWaiting) }
 func (c PoolChapter) MissingCQ() int  { return max(0, c.CQGoal-c.CQ-c.CQWaiting) }
+
+// Facts reports whether there is anything for the AI to ask from.
+func (c PoolChapter) Facts() bool { return c.Text || c.Book == string(models.BatchDone) }
 
 // recentDays is how long a student's practice in a chapter keeps its pool growing ahead of them.
 const recentDays = 14
@@ -70,11 +79,15 @@ func PoolChapters(ctx context.Context, slugs []string, p settings.Pool) ([]PoolC
 			cast(coalesce(n.mcq, 0) as integer) as mcq, cast(coalesce(n.mcq_waiting, 0) as integer) as mcq_waiting,
 			cast(coalesce(n.cq, 0) as integer) as cq, cast(coalesce(n.cq_waiting, 0) as integer) as cq_waiting,
 			cast(coalesce(k.n, 0) as integer) as seen,
-			exists (select 1 from chapter_readings r where r.chapter_id = c.id) as facts
+			exists (select 1 from chapter_readings r where r.chapter_id = c.id) as text,
+			(coalesce(s.book_bn, '') like ? and c.book_bn_to is not null
+				or s.one_version and coalesce(s.book_en, '') like ? and coalesce(c.book_en_to, c.book_bn_to) is not null) as pages,
+			coalesce(b.status, '') as book, coalesce(b.error, '') as book_error
 		from chapters c join subjects s on s.id = c.subject_id
 		left join counts n on n.chapter_id = c.id left join keenest k on k.chapter_id = c.id
+		left join chapter_notes b on b.chapter_id = c.id
 		where s.slug = any(cast(? as text[])) order by s.sort, s.id, c.number`,
-		models.BanglaVersion, date.Now(ctx).AddDate(0, 0, -recentDays), slugs)
+		models.BanglaVersion, date.Now(ctx).AddDate(0, 0, -recentDays), driveBook, driveBook, slugs)
 	if err != nil {
 		return nil, fmt.Errorf("load question pools: %w", err)
 	}
@@ -85,6 +98,9 @@ func PoolChapters(ctx context.Context, slugs []string, p settings.Pool) ([]PoolC
 
 	return rows, nil
 }
+
+// driveBook matches the address of a textbook whose pages can be read.
+const driveBook = "https://drive.google.com/file/d/%"
 
 // PoolGoal is how many multiple-choice questions a chapter should have when its keenest student has met seen of them.
 func PoolGoal(p settings.Pool, seen int) int {
@@ -105,8 +121,8 @@ const (
 )
 
 // PlanPools lists what the subjects switched on still need, the chapters with the fewest questions first. A chapter that
-// is being written now, or whose last try failed within six hours, waits. One without a saved text is left out: asked from its
-// name alone, the AI strays from the book.
+// is being written now, or whose last try failed within six hours, waits. One the AI has nothing to ask from is left out:
+// asked from its name alone, it strays from the book.
 func PlanPools(ctx context.Context, limit int) ([]PoolOrder, error) {
 	cfg, err := settings.Get(ctx)
 	if err != nil {
@@ -145,7 +161,7 @@ func PlanPools(ctx context.Context, limit int) ([]PoolOrder, error) {
 		}
 	}
 	for _, c := range chapters {
-		if !c.Facts {
+		if !c.Facts() {
 			continue
 		}
 		add(c, models.MCQ, min(c.MissingMCQ(), poolMCQs))
@@ -155,15 +171,67 @@ func PlanPools(ctx context.Context, limit int) ([]PoolOrder, error) {
 	return orders, nil
 }
 
+// NextBookChapter is the next chapter of the subjects switched on whose textbook pages the AI should read, or nil. One is
+// read at a time, a book's chapters after each other, so each book is downloaded once. One that failed waits six hours,
+// and one whose job was lost two.
+func NextBookChapter(ctx context.Context) (*models.Chapter, error) {
+	cfg, err := settings.Get(ctx)
+	if err != nil || len(cfg.Pool.Subjects) == 0 {
+		return nil, err
+	}
+	client, err := services.AI(ctx)
+	if err != nil || !client.ReadsBooks() {
+		return nil, err
+	}
+	if over, err := PoolOverBudget(ctx, client, cfg.Pool); err != nil || over {
+		return nil, err
+	}
+	now := date.Now(ctx)
+	notes, err := db.Select[struct {
+		ChapterID int64 `db:"chapter_id"`
+		Failed    bool  `db:"failed"`
+	}](ctx, `select chapter_id, status = 'failed' as failed from chapter_notes
+		where (status in ('queued', 'running') and updated_at >= ?) or (status = 'failed' and updated_at >= ?)`,
+		now.Add(-2*time.Hour), now.Add(-6*time.Hour))
+	if err != nil {
+		return nil, fmt.Errorf("load chapters being read: %w", err)
+	}
+	wait := map[int64]bool{}
+	for _, n := range notes {
+		if !n.Failed {
+			return nil, nil
+		}
+		wait[n.ChapterID] = true
+	}
+	chapters, err := PoolChapters(ctx, cfg.Pool.Subjects, cfg.Pool)
+	if err != nil {
+		return nil, err
+	}
+	for _, c := range chapters {
+		if c.Facts() || !c.Pages || wait[c.ID] || c.MissingMCQ()+c.MissingCQ() == 0 {
+			continue
+		}
+		chapter, err := model.Query[models.Chapter]().With("subject").Find(ctx, c.ID)
+		if err != nil {
+			return nil, err
+		}
+		if chapter.QuestionPages(*chapter.Subject) != nil {
+			return &chapter, nil
+		}
+	}
+
+	return nil, nil
+}
+
 // PoolMonthTokens is what filling pools used this month.
 func PoolMonthTokens(ctx context.Context) (int, error) {
 	now := date.Now(ctx)
 
-	return poolTokensSince(ctx, time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location()))
+	return poolTokensSince(ctx, time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location()), ai.PoolRead, ai.PoolWrite, ai.PoolExamine)
 }
 
-func poolTokensSince(ctx context.Context, start time.Time) (int, error) {
-	used, err := model.Query[models.AIRequest]().WhereIn("purpose", []string{ai.PoolWrite, ai.PoolExamine}).
+func poolTokensSince(ctx context.Context, start time.Time, purposes ...string) (int, error) {
+	used, err := model.Query[models.AIRequest]().WhereIn("purpose", purposes).
 		WhereGe("created_at", start).Sum[*int64](ctx, "tokens")
 	if err != nil || used == nil {
 		return 0, err
@@ -192,7 +260,8 @@ func poolDaySpent(ctx context.Context, p settings.Pool) (bool, error) {
 	if p.DailyTokens <= 0 {
 		return false, nil
 	}
-	used, err := poolTokensSince(ctx, date.Now(ctx).Add(-24*time.Hour))
+	// Reading textbooks is left out: Gemini does it, and the limit a day that students share is Groq's.
+	used, err := poolTokensSince(ctx, date.Now(ctx).Add(-24*time.Hour), ai.PoolWrite, ai.PoolExamine)
 
 	return used >= p.DailyTokens, err
 }

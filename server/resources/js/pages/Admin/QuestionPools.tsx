@@ -25,7 +25,10 @@ interface PoolChapter {
     cq: number;
     cq_waiting: number;
     seen: number;
-    facts: boolean;
+    text: boolean;
+    pages: boolean;
+    book: '' | 'queued' | 'running' | 'done' | 'failed';
+    book_error: string;
     mcq_goal: number;
     cq_goal: number;
 }
@@ -50,6 +53,7 @@ export default function QuestionPools({
     tokens_used,
     taka_per_million,
     configured,
+    reads_books,
     batches,
 }: {
     pool: Pool;
@@ -58,6 +62,7 @@ export default function QuestionPools({
     tokens_used: number;
     taka_per_million: number;
     configured: boolean;
+    reads_books: boolean;
     batches: AIBatch[];
 }) {
     const form = useForm<Pool>(pool);
@@ -101,6 +106,9 @@ export default function QuestionPools({
     const write = (chapter: number, type: 'mcq' | 'cq') =>
         router.post(`/admin/question-pools/${chapter}`, { type }, { preserveScroll: true });
 
+    const read = (chapter: number) =>
+        router.post(`/admin/question-pools/${chapter}/book`, {}, { preserveScroll: true });
+
     return (
         <AdminLayout title="Question pools">
             <h1 className="text-2xl font-bold">Question pools · প্রশ্নভান্ডার</h1>
@@ -119,8 +127,15 @@ export default function QuestionPools({
                 </p>
             )}
 
+            {configured && !reads_books && (
+                <p className="card mt-4 border-warn bg-warn-soft p-4 text-sm text-warn">
+                    Reading textbook pages needs a Gemini key. Without one, only chapters with a chapter text are
+                    filled.
+                </p>
+            )}
+
             <form
-                className="mt-6 grid gap-4 text-sm"
+                className="mt-6 grid grid-cols-1 gap-4 text-sm"
                 onSubmit={(e) => {
                     e.preventDefault();
                     form.put('/admin/question-pools', { preserveScroll: true });
@@ -168,8 +183,8 @@ export default function QuestionPools({
                                 Filling every subject: about {taka(everything)}. Counted at {cost.mcq.toLocaleString()}{' '}
                                 tokens a multiple-choice question and {cost.cq.toLocaleString()} a creative one,{' '}
                                 {cost.measured ? 'measured on this site' : 'from our trial'}, and{' '}
-                                {taka(taka_per_million)} a million tokens. Uses the saved targets. A chapter is filled
-                                once it has a chapter text, published or draft.
+                                {taka(taka_per_million)} a million tokens. Uses the saved targets. A chapter is written
+                                from its chapter text, or else from its pages in the textbook, which the AI reads once.
                             </p>
                         </div>
                         <button className="btn-pri" disabled={form.processing}>
@@ -246,7 +261,7 @@ export default function QuestionPools({
                                                         </td>
                                                         <td className="p-2">{c.seen}</td>
                                                         <td className="p-2">
-                                                            {c.facts ? 'Chapter text' : 'No text yet, not filled'}
+                                                            <Source chapter={c} canRead={reads_books} read={read} />
                                                         </td>
                                                         <td className="p-2 text-right whitespace-nowrap">
                                                             <button
@@ -309,4 +324,38 @@ function Stock({ have, goal, wait }: { have: number; goal: number; wait: number 
             {wait > 0 && <span className="text-xs text-mute"> (+{wait} to review)</span>}
         </>
     );
+}
+
+/** What the chapter's questions are written from, and a button to read its textbook pages. */
+function Source({
+    chapter: c,
+    canRead,
+    read,
+}: {
+    chapter: PoolChapter;
+    canRead: boolean;
+    read: (chapter: number) => void;
+}) {
+    if (c.text) return 'Chapter text';
+    if (!c.pages) return 'No text or book pages yet, not filled';
+    if (c.book === 'queued' || c.book === 'running') return 'The AI is reading the book…';
+    const button = (label: string) => (
+        <button
+            type="button"
+            className="text-pri hover:underline disabled:text-mute"
+            disabled={!canRead}
+            onClick={() => read(c.id)}
+        >
+            {label}
+        </button>
+    );
+    if (c.book === 'done') return <>Textbook · {button('Read again')}</>;
+    if (c.book === 'failed')
+        return (
+            <>
+                <span className="text-bad">Reading failed</span> · {button('Try again')}
+                <span className="block max-w-xs text-xs text-mute">{c.book_error}</span>
+            </>
+        );
+    return <>Textbook, not read yet · {button('Read now')}</>;
 }

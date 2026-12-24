@@ -49,7 +49,8 @@ func QueuePool(ctx context.Context, o actions.PoolOrder, by *models.User) error 
 }
 
 // TopUpPools is the scheduled task: it orders questions for a few chapters at a time, so a big subject fills over hours
-// instead of blocking the queue that students' own AI sets use.
+// instead of blocking the queue that students' own AI sets use. It also has one more chapter's textbook pages read, when a
+// chapter has nothing to ask from yet.
 func TopUpPools(ctx context.Context) error {
 	// Two at a time leave the worker and the AI's limit a minute free for students.
 	running, err := model.Query[models.AIBatch]().WhereNull("user_id").WhereIn("status", []models.AIBatchStatus{models.BatchQueued, models.BatchRunning}).
@@ -66,8 +67,12 @@ func TopUpPools(ctx context.Context) error {
 			return err
 		}
 	}
+	chapter, err := actions.NextBookChapter(ctx)
+	if err != nil || chapter == nil {
+		return err
+	}
 
-	return nil
+	return QueueReading(ctx, *chapter)
 }
 
 func (j FillPool) Handle(ctx context.Context) error {
@@ -136,13 +141,9 @@ func fill(ctx context.Context, batch *models.AIBatch) (int, error) {
 		return 0, err
 	}
 
-	only := actions.Language(chapter.Name)
-	if !chapter.Subject.OneVersion {
-		only = models.BanglaVersion
-	}
 	brief := ai.PoolBrief{
 		Subject: chapter.Subject.NameEn, Level: level, Chapter: chapter.BothNames(models.EnglishVersion),
-		Both: poolsInBothVersions && !chapter.Subject.OneVersion, Only: only, BatchID: &batch.ID,
+		Both: poolsInBothVersions && !chapter.Subject.OneVersion, Only: questionLanguage(chapter), BatchID: &batch.ID,
 	}
 	status := models.InReview
 	if cfg.Pool.Publish {
@@ -210,6 +211,15 @@ func fill(ctx context.Context, batch *models.AIBatch) (int, error) {
 	return saved, lastErr
 }
 
+// questionLanguage is the language a chapter's questions are written in: Bangla, or the only one its subject has.
+func questionLanguage(chapter models.Chapter) string {
+	if chapter.Subject.OneVersion {
+		return actions.Language(chapter.Name)
+	}
+
+	return models.BanglaVersion
+}
+
 // writePool has the AI write one round and a second AI check it, and returns what passed, Bangla first.
 func writePool(ctx context.Context, client *ai.Client, b ai.PoolBrief, t models.QuestionType) ([]actions.QuestionInput, error) {
 	var out []actions.QuestionInput
@@ -267,12 +277,19 @@ func poolInput(b ai.PoolBrief, t models.QuestionType, bn, en ai.QuestionText, di
 // factsSize is about how many letters of the chapter go with one call.
 const factsSize = 3000
 
-// chapterFacts is the chapter's saved text in parts, whether or not students can read it. The Bangla text comes first,
-// because its terms are the ones most students meet.
+// chapterFacts is what questions are written from, in parts: the chapter's saved text, whether or not students can read it,
+// else the AI's notes from the textbook. The Bangla text comes first, because its terms are the ones most students meet.
 func chapterFacts(ctx context.Context, chapterID int64) ([]string, error) {
 	texts, err := model.Query[models.ChapterReading]().WhereEq("chapter_id", chapterID).OrderBy("version").Get(ctx)
-	if err != nil || len(texts) == 0 {
+	if err != nil {
 		return nil, err
+	}
+	if len(texts) == 0 {
+		note, err := model.Query[models.ChapterNote]().WhereEq("chapter_id", chapterID).WhereEq("status", models.BatchDone).First(ctx)
+		if db.IsNotFound(err) {
+			return nil, nil
+		}
+		return splitFacts(note.Body, factsSize), err
 	}
 
 	return splitFacts(texts[0].Body, factsSize), nil
