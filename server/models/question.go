@@ -81,8 +81,11 @@ func (t QuestionType) IsChoice() bool {
 	return slices.Contains(ChoiceTypes, t)
 }
 
-// CQPartLabels are the four parts of a creative question, worth 1, 2, 3 and 4 marks.
+// CQPartLabels are the parts of a creative question: four worth 1, 2, 3 and 4 marks, or in maths three worth 2, 4 and 4.
 var CQPartLabels = []string{"ক", "খ", "গ", "ঘ"}
+
+// CQPartMarks are the usual marks of a creative question's parts, by how many parts it has.
+var CQPartMarks = map[int][]int{3: {2, 4, 4}, 4: {1, 2, 3, 4}}
 
 // StructuredPartLabels label the parts of a structured question, as past papers do: (a) to (h).
 var StructuredPartLabels = []string{"a", "b", "c", "d", "e", "f", "g", "h"}

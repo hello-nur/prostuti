@@ -35,3 +35,18 @@ func TestWrittenQuestionsAreCompleteAndNeverRepeat(t *testing.T) {
 	}
 	t.Logf("%d questions", len(all))
 }
+
+func TestMathsQuestionsHaveThreePartsAndAnswersOnManyLines(t *testing.T) {
+	q, err := readWritten("# cq 3\nx + y = 5\n? ক?\n> 5\n? খ?\n> প্রথম ধাপ\nবা, x = 2\n? গ?\n> 3")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if q.Stem != "x + y = 5" || q.Parts[1].ModelAnswer != "প্রথম ধাপ\nবা, x = 2" {
+		t.Errorf("read %+v", q)
+	}
+	for i, want := range []int{2, 4, 4} {
+		if q.Parts[i].Marks != want {
+			t.Errorf("part %d has %d marks, want %d", i+1, q.Parts[i].Marks, want)
+		}
+	}
+}

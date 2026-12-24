@@ -43,6 +43,7 @@ const partLabels = ['ক', 'খ', 'গ', 'ঘ'];
 const partHints = ['Knowledge', 'Understanding', 'Application', 'Higher skills'];
 const structuredLabels = ['(a)', '(b)', '(c)', '(d)', '(e)', '(f)', '(g)', '(h)'];
 const cqParts = () => partLabels.map((_, i) => ({ prompt: '', model_answer: '', marks: i + 1 }));
+const mathMarks = [2, 4, 4];
 const isWritten = (t: string) => t === 'cq' || t === 'structured';
 
 export default function Edit({
@@ -84,16 +85,13 @@ export default function Edit({
         audio: question?.audio_path ?? '',
         audio_url: question?.audio_url ?? '',
         parts:
-            kind === 'structured'
+            question?.parts?.length || kind === 'structured'
                 ? (question?.parts ?? []).map((p) => ({
                       prompt: p.prompt,
                       model_answer: p.model_answer ?? '',
                       marks: p.marks,
                   }))
-                : partLabels.map((_, i) => {
-                      const p = question?.parts?.[i];
-                      return { prompt: p?.prompt ?? '', model_answer: p?.model_answer ?? '', marks: p?.marks ?? i + 1 };
-                  }),
+                : cqParts(),
         sources: question
             ? (question.sources ?? []).map((s): Source => ({
                   exam: s.exam,
@@ -348,6 +346,24 @@ export default function Edit({
                                     the AI marks each part out of its marks.
                                 </p>
                             )}
+                            {data.type === 'cq' && (
+                                <button
+                                    type="button"
+                                    className="text-sm text-pri hover:underline"
+                                    onClick={() =>
+                                        setData(
+                                            'parts',
+                                            data.parts.length === 4
+                                                ? data.parts.slice(0, 3).map((p, i) => ({ ...p, marks: mathMarks[i] }))
+                                                : cqParts().map((p, i) => ({ ...p, ...data.parts[i], marks: p.marks })),
+                                        )
+                                    }
+                                >
+                                    {data.parts.length === 4
+                                        ? 'Use 3 parts (2, 4 and 4 marks), as in maths'
+                                        : 'Use 4 parts (1, 2, 3 and 4 marks)'}
+                                </button>
+                            )}
                             {data.parts.map((p, i) => (
                                 <div key={i} className="rounded-lg border border-line p-3">
                                     <div className="flex items-center gap-2">
@@ -356,7 +372,7 @@ export default function Edit({
                                         ) : (
                                             <>
                                                 <span className="font-semibold">{partLabels[i]})</span>
-                                                <span className="text-xs text-mute">{partHints[i]}</span>
+                                                <span className="text-xs text-mute">{data.parts.length === 4 && partHints[i]}</span>
                                             </>
                                         )}
                                         {data.type === 'structured' && data.parts.length > 1 && (
