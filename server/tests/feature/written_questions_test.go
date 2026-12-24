@@ -1,6 +1,7 @@
 package feature_test
 
 import (
+	"strings"
 	"testing"
 
 	"go.laravel.com/model"
@@ -21,7 +22,7 @@ func TestWrittenQuestionsAreLoadedOnceAndStaffChangesStay(t *testing.T) {
 		if err := seeders.WrittenQuestions(client.Context()); err != nil {
 			t.Fatal(err)
 		}
-		saved, err := model.Query[models.Question]().With("translation").WhereLike("source_note", "Written by Claude%", true).OrderBy("id").Get(client.Context())
+		saved, err := model.Query[models.Question]().With("translation").WhereRaw("(source_note LIKE 'Written by Claude%' OR source_note LIKE 'SSC-BanglaTutor%')").OrderBy("id").Get(client.Context())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -34,6 +35,9 @@ func TestWrittenQuestionsAreLoadedOnceAndStaffChangesStay(t *testing.T) {
 	for _, q := range saved {
 		if q.Status != models.Published || q.Language != "bn" {
 			t.Fatalf("want a published Bangla question, got %+v", q)
+		}
+		if credited := strings.HasPrefix(*q.SourceNote, "SSC-BanglaTutor, CC BY 4.0"); credited != (q.Origin == models.FromImport) {
+			t.Fatalf("want imported questions, and only those, to name their source, got %s from %q", q.Origin, *q.SourceNote)
 		}
 	}
 

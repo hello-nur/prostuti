@@ -2,7 +2,7 @@ import LegalPage from '@/components/LegalPage';
 
 export default function Terms() {
     return (
-        <LegalPage title="Terms of use" updated="16 December 2026">
+        <LegalPage title="Terms of use" updated="24 December 2026">
             <p>
                 By using Prostuti on the web or in the app, you agree to these terms. They are written to be read, so
                 please do.
@@ -44,6 +44,13 @@ export default function Terms() {
                 Past board and admission questions are shown with their source. Explanations are written by Prostuti's
                 team or AI. Please do not copy Prostuti's questions and explanations in bulk to republish them
                 elsewhere.
+            </p>
+            <p>
+                Some SSC Biology, Chemistry and Physics questions come from{' '}
+                <a href="https://doi.org/10.17632/krn9bzypsn.2">SSC-BanglaTutor</a> by Eshraque Jabid Ifti, Fihab Ifty,
+                Mehadi Hasan, Rahul Chandra Shil, Utshab Kumar Saha, Kazi Tanvir, Mahfujur Rahman and Dipta Gomes
+                (Mendeley Data, 2025), shared under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+                . We picked and corrected them, reworded many, and wrote the explanations.
             </p>
 
             <h2>Changes and availability</h2>
