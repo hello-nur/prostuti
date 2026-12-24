@@ -32,8 +32,21 @@ import (
 //	? a part's question (four parts for 1, 2, 3 and 4 marks, or in maths three for 2, 4 and 4)
 //	> its model answer, on one or more lines
 //
-//go:embed data/questions
+//go:embed data/questions data/bangla_tutor
 var writtenFiles embed.FS
+
+// writtenSource is a folder of these files. Its note begins the source note of every question in it, so the ones from
+// one source can be found, or hidden, together.
+type writtenSource struct {
+	folder, note string
+	origin       models.Origin
+}
+
+var writtenSources = []writtenSource{
+	{"data/questions", "Written by Claude from the chapter text", models.FromAI},
+	// Picked and reworded from the dataset of Ifti et al., which its licence allows with the credit on the terms page.
+	{"data/bangla_tutor", "SSC-BanglaTutor, CC BY 4.0, doi.org/10.17632/krn9bzypsn.2", models.FromImport},
+}
 
 // WrittenQuestion is one question of these files.
 type WrittenQuestion struct {
@@ -45,7 +58,20 @@ type WrittenQuestion struct {
 // ReadWrittenQuestions reads every file and reports the first question that is not complete.
 func ReadWrittenQuestions() ([]WrittenQuestion, error) {
 	var all []WrittenQuestion
-	err := fs.WalkDir(writtenFiles, "data/questions", func(file string, d fs.DirEntry, err error) error {
+	for _, source := range writtenSources {
+		questions, err := source.read()
+		if err != nil {
+			return nil, err
+		}
+		all = append(all, questions...)
+	}
+
+	return all, nil
+}
+
+func (s writtenSource) read() ([]WrittenQuestion, error) {
+	var all []WrittenQuestion
+	err := fs.WalkDir(writtenFiles, s.folder, func(file string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
 		}
@@ -62,6 +88,7 @@ func ReadWrittenQuestions() ([]WrittenQuestion, error) {
 			if err != nil {
 				return fmt.Errorf("%s, question %d: %w", file, i+1, err)
 			}
+			in.Origin, in.SourceNote = s.origin, fmt.Sprintf("%s · %x", s.note, stemHash(in.Stem))
 			all = append(all, WrittenQuestion{path.Base(path.Dir(file)), chapter, in})
 		}
 		return nil
@@ -199,11 +226,10 @@ func WrittenQuestions(ctx context.Context) error {
 			return fmt.Errorf("unknown chapter %s %d", q.Subject, q.Chapter)
 		}
 		in := q.Input
-		in.SourceNote = fmt.Sprintf("Written by Claude from the chapter text · %x", stemHash(in.Stem))
 		if have[in.SourceNote] {
 			continue
 		}
-		in.SubjectID, in.ChapterID, in.Status, in.Origin = chapter.SubjectID, chapter.ID, models.Published, models.FromAI
+		in.SubjectID, in.ChapterID, in.Status = chapter.SubjectID, chapter.ID, models.Published
 		if _, err := actions.CreateQuestion(ctx, in); err != nil {
 			return fmt.Errorf("question %q: %w", in.Stem, err)
 		}
