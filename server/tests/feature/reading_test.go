@@ -4,9 +4,11 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"os"
 	"strings"
 	"testing"
 
+	"go.laravel.com/config"
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/httpclienttest"
@@ -399,35 +401,40 @@ func TestReadLoadsOnlyTheSinglePagesOfOurCopy(t *testing.T) {
 }
 
 func TestStaffSeeWhyTheServerCouldNotCutABook(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root may write to every folder")
+	}
 	client := tests.New(t, laraveltest.FakeDisk("local"))
 	ctx := client.Context()
 	admin := client.Create(factories.SuperAdmin)
 	bio := subject(t, client, "ssc_bio")
-	cut := func() {
-		t.Helper()
-		if err := storage.Put(ctx, bio.BookCopy("bn"), blankBook(2)); err != nil {
-			t.Fatal(err)
-		}
-		if err := jobs.QueueCutBooks(ctx); err != nil {
-			t.Fatal(err)
-		}
-	}
-
-	// A file where the folder of the pages belongs stands for a folder that the server may not write to.
-	if err := storage.Put(ctx, "book-pages", []byte("in the way")); err != nil {
+	if err := storage.Put(ctx, bio.BookCopy("bn"), blankBook(2)); err != nil {
 		t.Fatal(err)
 	}
-	cut()
+	folder := config.From(ctx).Filesystems.Disks["local"].(config.LocalDisk).Root
+	allow := func(mode os.FileMode) {
+		t.Helper()
+		if err := os.Chmod(folder, mode); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Cleanup(func() { _ = os.Chmod(folder, 0o755) })
+
+	allow(0o555)
+	if err := jobs.QueueCutBooks(ctx); err != nil {
+		t.Fatal(err)
+	}
 	client.ActingAs(&admin).Get("/admin/textbooks").AssertOK().AssertInertiaMatches(func(props *webtest.JSON) {
-		props.Where("cutProblem", func(why string) bool { return strings.HasPrefix(why, "ssc_bio-bn.pdf: ") }).Etc()
+		props.Where("cutProblem", func(why string) bool {
+			return strings.HasPrefix(why, "ssc_bio-bn.pdf: ") && strings.Contains(why, "permission denied")
+		}).Etc()
 	})
 
-	if err := storage.Delete(ctx, "book-pages"); err != nil {
+	allow(0o755)
+	if err := jobs.QueueCutBooks(ctx); err != nil {
 		t.Fatal(err)
 	}
-	cut()
 	client.ActingAs(&admin).Get("/admin/textbooks").AssertOK().AssertProp("cutProblem", "")
-	client.ActingAs(&admin).Get("/admin/textbooks").AssertOK()
 	if found, err := catalog.Books(ctx, bio, "bn"); err != nil || found[0].Cut != 2 {
 		t.Fatalf("want the book cut on the next try, got %+v (%v)", found, err)
 	}
