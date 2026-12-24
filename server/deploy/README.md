@@ -117,7 +117,13 @@ sudo -u prostuti mkdir -p /opt/prostuti/server/storage/app/private/books
 sudo install -o prostuti -m 640 ssc_phy-bn.pdf /opt/prostuti/server/storage/app/private/books/
 ```
 
-A copy is used as soon as its file is there; delete the file to go back to Google Drive. All 92 files need about 4.3 GB. They are not in git or in the backups, because NCTB has the originals.
+A copy is used as soon as its file is there; delete the file to go back to Google Drive.
+
+Within 5 minutes the worker starts to cut each new file into single pages, one book after another, in `storage/app/private/book-pages`. From then on a student who opens a page loads only that page, some hundred kilobytes, and never the whole book. Nothing has to be run by hand: Admin → Textbook files shows which books are cut, and what went wrong with one that is not. The pages of a book need as much space as its file, so all 100 files with their pages need about 10 GB. They are not in git or in the backups, because NCTB has the originals and the pages are cut again when they are missing.
+
+## Site speed
+
+The build puts a compressed copy (`.br` and `.gz`) beside every script and style in `public/build`, and the app sends that copy to browsers that read it, so nginx needs no setting for it. File names in `public/build/assets` change with their content, so browsers keep them for a year.
 
 ## Backups
 

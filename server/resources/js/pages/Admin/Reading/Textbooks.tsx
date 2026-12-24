@@ -17,6 +17,9 @@ interface Row {
     /** The size of our copy in bytes, 0 without one. */
     size: number;
     copied_at: string | null;
+    /** How many pages our copy was cut into, 0 while it was not. */
+    cut: number;
+    cut_error: string;
 }
 
 const FOLDER = 'storage/app/private/books';
@@ -24,7 +27,16 @@ const megabytes = (bytes: number) => Math.max(1, Math.round(bytes / 1e6));
 const filters = { all: 'All', missing: 'Not on this server', here: 'On this server' };
 
 /** Every textbook file of the site: where to get it, what to call it, and whether this server keeps a copy. */
-export default function Textbooks({ books, maxMB }: { books: Row[]; maxMB: number }) {
+export default function Textbooks({
+    books,
+    maxMB,
+    cutProblem,
+}: {
+    books: Row[];
+    maxMB: number;
+    /** What stopped the server from cutting a book the last time, or "". */
+    cutProblem: string;
+}) {
     const [search, setSearch] = useState('');
     const [filter, setFilter] = useState<keyof typeof filters>('all');
     const here = books.filter((b) => b.size > 0);
@@ -48,12 +60,32 @@ export default function Textbooks({ books, maxMB }: { books: Row[]; maxMB: numbe
                     Press Upload here and pick the file, up to {maxMB} MB. Or, for many files, give each one the name
                     shown and put them in <code>{FOLDER}</code> on the server.
                 </li>
-                <li>The book opens from this server at once. No restart is needed.</li>
+                <li>
+                    The book opens from this server at once. Within some minutes the server also cuts it into single
+                    pages, and from then on Read loads only the pages a student opens.
+                </li>
             </ol>
             <p className="mt-4 text-sm">
                 <b>{here.length}</b> of {books.length} files are on this server
-                {here.length > 0 && <>, {megabytes(here.reduce((n, b) => n + b.size, 0))} MB in total</>}.
+                {here.length > 0 && <>, {megabytes(here.reduce((n, b) => n + b.size, 0))} MB in total</>}.{' '}
+                {here.length > 0 && (
+                    <>
+                        <b>{here.filter((b) => b.cut > 0).length}</b> of them are cut into pages.
+                    </>
+                )}
             </p>
+            {cutProblem && (
+                <div className="mt-3 max-w-3xl rounded-lg bg-warn-soft px-3 py-2 text-sm text-warn" role="alert">
+                    <p>
+                        The server could not cut a book into pages, and tries again every 5 minutes:{' '}
+                        <span className="break-all">{cutProblem}</span>
+                    </p>
+                    <p className="mt-1">
+                        If it says &ldquo;permission denied&rdquo;, give the folder to the app on the server:{' '}
+                        <code className="break-all">chown -R prostuti: /opt/prostuti/server/storage/app/private</code>
+                    </p>
+                </div>
+            )}
             <div className="mt-3 flex flex-wrap items-center gap-2">
                 <input
                     className="field max-w-sm"
@@ -136,6 +168,11 @@ function Line({ book }: { book: Row }) {
                 <span className={`chip ${have ? 'bg-ok-soft text-ok' : 'bg-line text-mute'}`}>
                     {have ? `On this server, ${megabytes(book.size)} MB` : 'Google Drive only'}
                 </span>
+                {have && !book.cut_error && (
+                    <span className={`chip ${book.cut > 0 ? 'bg-ok-soft text-ok' : 'bg-warn-soft text-warn'}`}>
+                        {book.cut > 0 ? `Cut into ${book.cut} pages` : 'Waiting to be cut into pages'}
+                    </span>
+                )}
                 <a href={book.url} target="_blank" rel="noreferrer" className="btn-soft py-1.5">
                     Get from NCTB ↗
                 </a>
@@ -172,6 +209,11 @@ function Line({ book }: { book: Row }) {
                 )}
             </div>
             {form.errors.file && <p className="mt-2 text-bad">{form.errors.file}</p>}
+            {book.cut_error && (
+                <p className="mt-2 rounded-lg bg-warn-soft px-3 py-2 text-warn">
+                    This file could not be cut into pages, so it opens more slowly: {book.cut_error}
+                </p>
+            )}
             {odd && (
                 <p className="mt-2 rounded-lg bg-warn-soft px-3 py-2 text-warn">
                     NCTB&apos;s file is {book.mb} MB, but this one is {megabytes(book.size)} MB. Check that it is the

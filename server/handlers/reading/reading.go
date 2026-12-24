@@ -65,7 +65,7 @@ func Show(r *web.Request) *web.Response {
 
 	book := chapter.BookPages(*chapter.Subject, version)
 	if book != nil {
-		if book.Copy, err = catalog.BookCopy(r, *chapter.Subject, book.Version); err != nil {
+		if err := catalog.FindCopy(r, *chapter.Subject, &book.Book); err != nil {
 			return web.Fail(err)
 		}
 	}

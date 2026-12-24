@@ -14,6 +14,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/assets"
 	"app/commands"
 	"app/database/migrations"
 	"app/database/schema"
@@ -47,6 +48,7 @@ func Options() laravel.Options {
 
 			// The app's browser preview calls /api from another origin; the API uses bearer tokens, not cookies.
 			m.Global.Append(middleware.HandleCORS{})
+			m.Global.Append(assets.Middleware{})
 
 			m.Web.Append(auth.Session[models.User]{})
 			m.Web.Append(gate.StaffSession{})

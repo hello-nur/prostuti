@@ -5,6 +5,8 @@ export interface Book {
     mb: number;
     /** Names our own copy of the file and changes when it is replaced; "" when the book is only on Google Drive. */
     copy?: string;
+    /** How many pages our copy was cut into, each a small file of its own; 0 or left out while it was not. */
+    cut?: number;
 }
 
 /** A chapter's pages in one book, counted from the first page of the PDF. */

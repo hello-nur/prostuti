@@ -3,6 +3,7 @@
 package admintextbooks
 
 import (
+	"context"
 	"errors"
 	"io/fs"
 	"net/http"
@@ -17,6 +18,8 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/catalog"
+	"app/jobs"
 	"app/models"
 )
 
@@ -38,6 +41,8 @@ type row struct {
 	// Size is the copy's size in bytes, 0 without a copy.
 	Size     int64      `json:"size"`
 	CopiedAt *time.Time `json:"copied_at"`
+	// CutError is why the copy could not be cut into single pages, or "".
+	CutError string `json:"cut_error"`
 }
 
 type paged struct {
@@ -71,6 +76,9 @@ func Index(r *web.Request) *web.Response {
 			file, err := storage.Stat(r, s.BookCopy(b.Version))
 			if err == nil {
 				line.Size, line.CopiedAt = file.Size, &file.LastModified
+				if err := cutInto(r, s, &line); err != nil {
+					return web.Fail(err)
+				}
 			} else if !errors.Is(err, fs.ErrNotExist) {
 				return web.Fail(err)
 			}
@@ -78,7 +86,27 @@ func Index(r *web.Request) *web.Response {
 		}
 	}
 
-	return inertia.Render("Admin/Reading/Textbooks", inertia.Props{"books": rows, "maxMB": MaxMB})
+	problem, err := jobs.CutProblem(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Admin/Reading/Textbooks", inertia.Props{"books": rows, "maxMB": MaxMB, "cutProblem": problem})
+}
+
+// cutInto fills in how cutting the copy into single pages went.
+func cutInto(ctx context.Context, subject models.Subject, line *row) error {
+	copy, err := catalog.BookCopy(ctx, subject, line.Version)
+	if err != nil {
+		return err
+	}
+	cut, err := catalog.BookCut(ctx, subject, line.Version, copy)
+	if err != nil || cut == nil {
+		return err
+	}
+	line.Cut, line.CutError = cut.Pages, cut.Error
+
+	return nil
 }
 
 type Form struct {
@@ -105,6 +133,9 @@ func Store(r *web.Request) *web.Response {
 	if err := actions.Audit(r, "syllabus.textbook_copied", "subject", subject.ID, map[string]any{"file": subject.BookFile(version)}); err != nil {
 		return web.Fail(err)
 	}
+	if err := jobs.QueueCutBooks(r); err != nil {
+		return web.Fail(err)
+	}
 	inertia.Flash(r, "toast", "Textbook saved on this server.")
 
 	return web.Back()
@@ -116,7 +147,7 @@ func Destroy(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if err := storage.Delete(r, subject.BookCopy(version)); err != nil {
+	if err := catalog.ForgetCopy(r, subject.BookFile(version)); err != nil {
 		return web.Fail(err)
 	}
 	if err := actions.Audit(r, "syllabus.textbook_copy_removed", "subject", subject.ID, map[string]any{"file": subject.BookFile(version)}); err != nil {

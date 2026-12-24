@@ -38,6 +38,8 @@ services:
             - uploads:/app/storage/app/public
             # Our own copies of the NCTB textbooks.
             - books:/app/storage/app/private/books
+            # Their single pages, which the worker cuts.
+            - bookpages:/app/storage/app/private/book-pages
             - ./backups:/backups:ro
         depends_on:
             migrate:
@@ -49,6 +51,9 @@ services:
         env_file: .env
         environment:
             DATABASE_URL: postgres://prostuti:${DB_PASSWORD}@db/prostuti?sslmode=disable
+        volumes:
+            - books:/app/storage/app/private/books
+            - bookpages:/app/storage/app/private/book-pages
         command: ['/app/prostuti', 'queue:work']
         depends_on:
             migrate:
@@ -60,6 +65,9 @@ services:
         env_file: .env
         environment:
             DATABASE_URL: postgres://prostuti:${DB_PASSWORD}@db/prostuti?sslmode=disable
+        volumes:
+            - books:/app/storage/app/private/books
+            - bookpages:/app/storage/app/private/book-pages
         command: ['sh', '-c', 'while true; do /app/prostuti schedule:run; sleep 60; done']
         depends_on:
             migrate:
@@ -102,3 +110,4 @@ volumes:
     caddydata:
     uploads:
     books:
+    bookpages:
