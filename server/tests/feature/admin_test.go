@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"slices"
 	"testing"
 
 	"go.laravel.com/db"
@@ -257,6 +258,44 @@ func TestReseedingKeepsAdminEditsToTheSyllabus(t *testing.T) {
 	}
 
 	client.AssertDatabaseHas("chapters", db.Values{"id": chapter.ID, "name": "Renamed by admin"})
+}
+
+func TestASubjectAddedToTheSyllabusJoinsTheGroupsThatExist(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+	slugs := func(track string) []string {
+		t.Helper()
+		list, err := db.Select[string](ctx, `select s.slug from subject_track st join subjects s on s.id = st.subject_id
+			join tracks t on t.id = st.track_id where t.slug = ? order by st.sort`, track)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		return list
+	}
+	science, business := slugs("ssc-science"), slugs("ssc-business")
+
+	// As it was before the subject came: science follows the syllabus, and staff gave business a subject of their own.
+	own := subject(t, client, "ssc_eng1")
+	if err := model.Update(ctx, &own, db.Values{"slug": "own"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(ctx, `delete from subject_track where subject_id = ? and track_id in (select id from tracks where slug = 'ssc-science')`, own.ID); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if err := seeders.Catalog(ctx); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if got := slugs("ssc-science"); !slices.Equal(got, science) {
+		t.Errorf("science: got %v, want %v", got, science)
+	}
+	business[slices.Index(business, "ssc_eng1")] = "own"
+	if got := slugs("ssc-business"); !slices.Equal(got, append(business, "ssc_eng1")) {
+		t.Errorf("business: got %v", got)
+	}
 }
 
 func TestAIWaitsOutShortRateLimits(t *testing.T) {

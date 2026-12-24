@@ -87,4 +87,5 @@ var All = []db.Migration{
 	{Name: "2026_12_23_000008_drop_for_sets_from_ai_keys", Run: dropForSetsFromAIKeys},
 	{Name: "2026_12_23_000009_add_ai_started_at_to_answers", Run: addAIStartedAtToAnswers},
 	{Name: "2026_12_23_000010_create_chapter_notes_table", Run: createChapterNotesTable},
+	{Name: "2026_12_24_000001_name_second_papers", Run: nameSecondPapers},
 }

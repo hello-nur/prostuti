@@ -126,7 +126,9 @@ func TestEveryTextbookOpensByChapter(t *testing.T) {
 
 	// A book that both versions share names its chapters once and opens at the same page for everyone.
 	student := client.Create(factories.Student)
-	for slug, name := range map[string]string{"c6_ban": "মিনু", "c7_eng": "My Study Guide"} {
+	for slug, name := range map[string]string{
+		"c6_ban": "মিনু", "c7_eng": "My Study Guide", "ssc_ban1": "ফুলের বিবাহ", "hsc_soho": "সিরাজ-উ-দ্দৌলা (নাটক)",
+	} {
 		second := versionedChapter(t, client, slug, 2)
 		if second.Name != name || second.NameBn != nil || second.NameEn != nil {
 			t.Errorf("%s: got %+v", slug, second)
@@ -227,8 +229,8 @@ func TestTheBooksMenuHasTheTextbooksOfTheStudentsSubjects(t *testing.T) {
 		AssertProp("subject.book_bn", *subject(t, client, "c6_sci").BookBn).AssertProp("chapters.0.has_reading", false)
 	client.ActingAs(&student).Get("/books/c6_sci").AssertOK().AssertProp("subject.books.0.version", "bn")
 	// The other subjects are beside the open one, to switch without going back.
-	client.ActingAs(&student).Get("/books/ssc_bio").AssertProp("subjects.0.slug", "ssc_math")
-	client.ActingAs(&student).Get("/subjects/ssc_bio").AssertOK().AssertProp("subjects.0.slug", "ban")
+	client.ActingAs(&student).Get("/books/ssc_bio").AssertProp("subjects.0.slug", "ssc_ban1")
+	client.ActingAs(&student).Get("/subjects/ssc_bio").AssertOK().AssertProp("subjects.0.slug", "ssc_ban1")
 	student.StudyVersion = "en"
 	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().AssertProp("subject.books.0.url", *bio.BookEn)
 

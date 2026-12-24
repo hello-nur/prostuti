@@ -39,7 +39,7 @@ func TestStudentsSignUpWithGoogleAndPickTheirExam(t *testing.T) {
 	client.Get("/dashboard").AssertOK().
 		AssertInertia("Dashboard").
 		AssertProp("track.slug", "hsc-science").
-		AssertProp("subjects.2.slug", "hsc_phy")
+		AssertProp("subjects.0.slug", "hsc_ban1").AssertProp("subjects.5.slug", "hsc_phy")
 }
 
 func TestOwnerEmailsBecomeAdmins(t *testing.T) {

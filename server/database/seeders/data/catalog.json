@@ -11,7 +11,10 @@
      "name_bn": "বিজ্ঞান",
      "negative_mark": 0,
      "subjects": [
+      "ssc_ban1",
+      "ssc_soho",
       "ban",
+      "ssc_eng1",
       "eng",
       "ssc_math",
       "ssc_phy",
@@ -28,7 +31,10 @@
      "name_bn": "ব্যবসায় শিক্ষা",
      "negative_mark": 0,
      "subjects": [
+      "ssc_ban1",
+      "ssc_soho",
       "ban",
+      "ssc_eng1",
       "eng",
       "ssc_math",
       "ssc_acc",
@@ -44,7 +50,10 @@
      "name_bn": "মানবিক",
      "negative_mark": 0,
      "subjects": [
+      "ssc_ban1",
+      "ssc_soho",
       "ban",
+      "ssc_eng1",
       "eng",
       "ssc_math",
       "ssc_his",
@@ -68,7 +77,10 @@
      "name_bn": "বিজ্ঞান",
      "negative_mark": 0,
      "subjects": [
+      "hsc_ban1",
+      "hsc_soho",
       "ban",
+      "hsc_eng1",
       "eng",
       "hsc_phy",
       "hsc_che",
@@ -83,7 +95,10 @@
      "name_bn": "ব্যবসায় শিক্ষা",
      "negative_mark": 0,
      "subjects": [
+      "hsc_ban1",
+      "hsc_soho",
       "ban",
+      "hsc_eng1",
       "eng",
       "hsc_acc",
       "hsc_bom",
@@ -99,7 +114,10 @@
      "name_bn": "মানবিক",
      "negative_mark": 0,
      "subjects": [
+      "hsc_ban1",
+      "hsc_soho",
       "ban",
+      "hsc_eng1",
       "eng",
       "hsc_civ",
       "hsc_eco",
@@ -526,7 +544,10 @@
       "alim_quran",
       "alim_hadith",
       "alim_aqaid",
+      "hsc_ban1",
+      "hsc_soho",
       "ban",
+      "hsc_eng1",
       "eng",
       "hsc_ict"
      ],
@@ -839,8 +860,8 @@
  "subjects": [
   {
    "slug": "ban",
-   "name_en": "Bangla",
-   "name_bn": "বাংলা",
+   "name_en": "Bangla 2nd Paper (Grammar)",
+   "name_bn": "বাংলা ২য় পত্র (ব্যাকরণ)",
    "icon": "অ",
    "chapters": [
     "ধ্বনি ও বর্ণ",
@@ -858,8 +879,8 @@
   },
   {
    "slug": "eng",
-   "name_en": "English",
-   "name_bn": "ইংরেজি",
+   "name_en": "English 2nd Paper (Grammar)",
+   "name_bn": "ইংরেজি ২য় পত্র (গ্রামার)",
    "icon": "Aa",
    "chapters": [
     "Tense & Right Form of Verbs",
@@ -874,6 +895,27 @@
     "Conditionals & Modals",
     "Reading Comprehension"
    ]
+  },
+  {
+   "slug": "ssc_ban1",
+   "name_en": "Bangla 1st Paper (SSC)",
+   "name_bn": "বাংলা ১ম পত্র (এসএসসি)",
+   "icon": "অ",
+   "chapters": []
+  },
+  {
+   "slug": "ssc_soho",
+   "name_en": "Bangla Sohopath (SSC)",
+   "name_bn": "বাংলা সহপাঠ (এসএসসি)",
+   "icon": "অ",
+   "chapters": []
+  },
+  {
+   "slug": "ssc_eng1",
+   "name_en": "English 1st Paper (SSC)",
+   "name_bn": "ইংরেজি ১ম পত্র (এসএসসি)",
+   "icon": "Aa",
+   "chapters": []
   },
   {
    "slug": "ssc_phy",
@@ -1117,6 +1159,27 @@
     "National Income",
     "Money & Banking"
    ]
+  },
+  {
+   "slug": "hsc_ban1",
+   "name_en": "Bangla 1st Paper (HSC)",
+   "name_bn": "বাংলা ১ম পত্র (এইচএসসি)",
+   "icon": "অ",
+   "chapters": []
+  },
+  {
+   "slug": "hsc_soho",
+   "name_en": "Bangla Sohopath (HSC)",
+   "name_bn": "বাংলা সহপাঠ (এইচএসসি)",
+   "icon": "অ",
+   "chapters": []
+  },
+  {
+   "slug": "hsc_eng1",
+   "name_en": "English 1st Paper (HSC)",
+   "name_bn": "ইংরেজি ১ম পত্র (এইচএসসি)",
+   "icon": "Aa",
+   "chapters": []
   },
   {
    "slug": "hsc_phy",

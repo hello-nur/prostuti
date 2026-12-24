@@ -20,7 +20,7 @@ import (
 var bookChaptersJSON []byte
 
 type bookChapter struct {
-	// Bn or En is empty in a book that both versions share, such as Bangla or English of Class 1 to 8.
+	// Bn or En is empty in a book that both versions share, such as Bangla or English.
 	Bn string `json:"bn"`
 	En string `json:"en"`
 	// Was is the number the starter syllabus gave the same chapter, 0 for a chapter it did not have.
@@ -117,11 +117,11 @@ func followBook(ctx context.Context, subject models.Subject, starter []string, b
 	bangla := len(starter) > 0 && bengali.MatchString(starter[0])
 	for i, b := range book {
 		names := db.Values{"name": b.En, "name_bn": b.Bn, "name_en": nil}
-		if bangla {
+		switch {
+		case b.Bn == "" || b.En == "":
+			names = db.Values{"name": b.Bn + b.En, "name_bn": nil, "name_en": nil}
+		case bangla:
 			names = db.Values{"name": b.Bn, "name_bn": nil, "name_en": b.En}
-		}
-		if b.Bn == "" || b.En == "" {
-			names["name_bn"], names["name_en"] = nil, nil
 		}
 		if b.Was > 0 {
 			names["number"] = i + 1
