@@ -90,8 +90,12 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	cutting, err := jobs.CuttingNow(r)
+	if err != nil {
+		return web.Fail(err)
+	}
 
-	return inertia.Render("Admin/Reading/Textbooks", inertia.Props{"books": rows, "maxMB": MaxMB, "cutProblem": problem})
+	return inertia.Render("Admin/Reading/Textbooks", inertia.Props{"books": rows, "maxMB": MaxMB, "cutProblem": problem, "cutting": cutting})
 }
 
 // cutInto fills in how cutting the copy into single pages went.

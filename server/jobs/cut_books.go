@@ -22,6 +22,7 @@ func (CutBooks) JobName() string { return "books.cut" }
 const (
 	cutTimeout = 10 * time.Minute
 	cutProblem = "books.cut.problem"
+	cutNow     = "books.cut.now"
 )
 
 func (CutBooks) JobOptions() queue.Options {
@@ -46,6 +47,13 @@ func CutProblem(ctx context.Context) (string, error) {
 	return problem, err
 }
 
+// CuttingNow is the file name of the copy that is being cut, or "".
+func CuttingNow(ctx context.Context) (string, error) {
+	file, _, err := cache.Get[string](ctx, cutNow)
+
+	return file, err
+}
+
 func (CutBooks) Handle(ctx context.Context) error {
 	more := false
 	_, err := cache.Lock("books.cut", cutTimeout).Run(ctx, func(ctx context.Context) error {
@@ -53,8 +61,12 @@ func (CutBooks) Handle(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
+		defer func() { _ = cache.Forget(context.WithoutCancel(ctx), cutNow) }()
 		problem := ""
 		for i, c := range waiting {
+			if err := cache.Put(ctx, cutNow, c.subject.BookFile(c.version), cutTimeout); err != nil {
+				return err
+			}
 			err := catalog.CutBook(ctx, c.subject, c.version, c.copy)
 			if ctx.Err() != nil {
 				return ctx.Err()

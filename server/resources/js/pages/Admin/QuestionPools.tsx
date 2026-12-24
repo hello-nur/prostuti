@@ -1,8 +1,9 @@
-import { Link, router, useForm } from '@inertiajs/react';
-import { useMemo, useState } from 'react';
-import { batchTitle, StatusChip } from '@/components/AIBatchParts';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { batchTitle, callProblem, Spinner, StatusChip } from '@/components/AIBatchParts';
 import { dateText } from '@/components/format';
 import AdminLayout from '@/layouts/AdminLayout';
+import { refresh, useLive } from '@/lib/live';
 import type { AIBatch } from '@/types';
 
 interface Pool {
@@ -45,6 +46,20 @@ interface SubjectPool {
     waiting: number;
 }
 
+/** What the AI does for a chapter, or how that ended: reading its pages, or writing one type of question. */
+interface Work {
+    chapter_id: number;
+    kind: 'book' | 'mcq' | 'cq';
+    status: AIBatch['status'];
+    /** Pages read or questions saved, of total. */
+    done: number;
+    total: number;
+    error: string;
+}
+
+const goesOn = (w?: Work) => w?.status === 'queued' || w?.status === 'running';
+const units = { book: 'pages', mcq: 'MCQ', cq: 'CQ' };
+
 const taka = (v: number) => '৳' + (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(2));
 
 export default function QuestionPools({
@@ -55,6 +70,7 @@ export default function QuestionPools({
     taka_per_million,
     configured,
     reads_books,
+    work,
     batches,
 }: {
     pool: Pool;
@@ -64,9 +80,23 @@ export default function QuestionPools({
     taka_per_million: number;
     configured: boolean;
     reads_books: boolean;
+    work: Work[];
     batches: AIBatch[];
 }) {
     const form = useForm<Pool>(pool);
+    const { errors } = usePage().props;
+    const problem = errors.book ?? errors.type;
+    const now = work.filter(goesOn);
+    useLive(now.length > 0, ['work', 'batches']);
+    // The stock and the costs take longer to count, so they are loaded again only when the work got further.
+    const got = work.map((w) => [w.chapter_id, w.kind, w.status, w.done].join()).join(';');
+    const counted = useRef({ got, subjects });
+    useEffect(() => {
+        const last = counted.current;
+        counted.current = { got, subjects };
+        // Pressing a button brings the whole page, with the stock in it.
+        if (last.got !== got && last.subjects === subjects) refresh(['subjects', 'cost', 'tokens_used']);
+    }, [got, subjects]);
     const [open, setOpen] = useState<string | null>(null);
     const [search, setSearch] = useState('');
     const priceOf = (s: SubjectPool) =>
@@ -107,6 +137,8 @@ export default function QuestionPools({
             {form.errors[key] && <span className="text-xs text-bad">{form.errors[key]}</span>}
         </label>
     );
+    const workOf = (chapter: number, kind: Work['kind']) =>
+        work.find((w) => w.chapter_id === chapter && w.kind === kind);
     const write = (chapter: number, type: 'mcq' | 'cq') =>
         router.post(`/admin/question-pools/${chapter}`, { type }, { preserveScroll: true });
 
@@ -137,6 +169,14 @@ export default function QuestionPools({
                     filled.
                 </p>
             )}
+
+            {problem && (
+                <p className="card mt-4 border-bad bg-bad-soft p-4 text-sm text-bad" role="alert">
+                    {problem}
+                </p>
+            )}
+
+            {now.length > 0 && <WorkingNow work={now} subjects={subjects} />}
 
             <form
                 className="mt-6 grid grid-cols-1 gap-4 text-sm"
@@ -293,13 +333,18 @@ export default function QuestionPools({
                                                         </td>
                                                         <td className="p-2">{c.seen}</td>
                                                         <td className="p-2">
-                                                            <Source chapter={c} canRead={reads_books} read={read} />
+                                                            <Source
+                                                                chapter={c}
+                                                                work={workOf(c.id, 'book')}
+                                                                canRead={reads_books}
+                                                                read={read}
+                                                            />
                                                         </td>
-                                                        <td className="p-2 text-right whitespace-nowrap">
+                                                        <td className="p-2 text-right">
                                                             <button
                                                                 type="button"
-                                                                className="text-pri hover:underline disabled:text-mute"
-                                                                disabled={!configured}
+                                                                className="whitespace-nowrap text-pri hover:underline disabled:text-mute"
+                                                                disabled={!configured || goesOn(workOf(c.id, 'mcq'))}
                                                                 onClick={() => write(c.id, 'mcq')}
                                                             >
                                                                 Write 12 MCQ
@@ -307,12 +352,14 @@ export default function QuestionPools({
                                                             {' · '}
                                                             <button
                                                                 type="button"
-                                                                className="text-pri hover:underline disabled:text-mute"
-                                                                disabled={!configured}
+                                                                className="whitespace-nowrap text-pri hover:underline disabled:text-mute"
+                                                                disabled={!configured || goesOn(workOf(c.id, 'cq'))}
                                                                 onClick={() => write(c.id, 'cq')}
                                                             >
                                                                 2 CQ
                                                             </button>
+                                                            <Writing work={workOf(c.id, 'mcq')} />
+                                                            <Writing work={workOf(c.id, 'cq')} />
                                                         </td>
                                                     </tr>
                                                 ))}
@@ -358,19 +405,95 @@ function Stock({ have, goal, wait }: { have: number; goal: number; wait: number 
     );
 }
 
+/** Everything the AI is working on, with how far it is. */
+function WorkingNow({ work, subjects }: { work: Work[]; subjects: SubjectPool[] }) {
+    const nameOf = (id: number) => {
+        for (const s of subjects) {
+            const c = s.chapters.find((x) => x.id === id);
+            if (c) return `${s.name_en} · ${c.number}. ${c.name}`;
+        }
+        return `Chapter #${id}`;
+    };
+
+    return (
+        <section className="card mt-4 p-4 text-sm" aria-label="The AI is working on">
+            <h2 className="font-semibold">The AI is working on</h2>
+            <ul className="mt-2 grid gap-3">
+                {work.map((w) => (
+                    <li key={w.chapter_id + w.kind}>
+                        <div className="flex flex-wrap justify-between gap-x-3">
+                            <span className="font-medium">{nameOf(w.chapter_id)}</span>
+                            <Progress work={w} />
+                        </div>
+                        <div
+                            className="mt-1 h-1.5 overflow-hidden rounded-full bg-line"
+                            role="progressbar"
+                            aria-label={nameOf(w.chapter_id)}
+                            aria-valuemin={0}
+                            aria-valuemax={w.total}
+                            aria-valuenow={w.done}
+                        >
+                            <div
+                                className="h-full rounded-full bg-pri transition-[width]"
+                                style={{ width: `${w.total > 0 ? Math.min(100, (w.done / w.total) * 100) : 0}%` }}
+                            />
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        </section>
+    );
+}
+
+function Progress({ work: w }: { work: Work }) {
+    return (
+        <span className="inline-flex items-center gap-1.5 text-pri">
+            <Spinner />
+            {w.status === 'queued'
+                ? `Waiting to ${w.kind === 'book' ? 'read' : 'write'} ${w.total - w.done} ${units[w.kind]}`
+                : `${w.kind === 'book' ? 'Read' : 'Wrote'} ${w.done} of ${w.total} ${units[w.kind]} so far`}
+        </span>
+    );
+}
+
+/** How writing one type of question for a chapter goes, or how it ended today. */
+function Writing({ work: w }: { work?: Work }) {
+    if (!w) return null;
+    if (goesOn(w))
+        return (
+            <span className="mt-1 block text-xs">
+                <Progress work={w} />
+            </span>
+        );
+    const short = w.done < w.total;
+
+    return (
+        <span
+            className={`mt-1 ml-auto block max-w-52 text-xs ${short ? 'text-warn' : 'text-ok'}`}
+            title={w.error || undefined}
+        >
+            Wrote {w.done} of {w.total} {units[w.kind]}
+            {short && w.error && `: ${callProblem(w.error)}`}
+        </span>
+    );
+}
+
 /** What the chapter's questions are written from, and a button to read its textbook pages. */
 function Source({
     chapter: c,
+    work,
     canRead,
     read,
 }: {
     chapter: PoolChapter;
+    work?: Work;
     canRead: boolean;
     read: (chapter: number) => void;
 }) {
     if (c.text) return 'Chapter text';
     if (!c.pages) return 'No text or book pages yet, not filled';
-    if (c.book === 'queued' || c.book === 'running') return 'The AI is reading the book…';
+    if (work && goesOn(work)) return <Progress work={work} />;
+    const status = work?.status ?? c.book;
     const button = (label: string) => (
         <button
             type="button"
@@ -381,12 +504,13 @@ function Source({
             {label}
         </button>
     );
-    if (c.book === 'done') return <>Textbook · {button('Read again')}</>;
-    if (c.book === 'failed')
+    if (status === 'done') return <>Textbook, read · {button('Read again')}</>;
+    // A reading that is not among today's work any more was cut off.
+    if (status !== '')
         return (
             <>
                 <span className="text-bad">Reading failed</span> · {button('Try again')}
-                <span className="block max-w-xs text-xs text-mute">{c.book_error}</span>
+                <span className="block max-w-xs text-xs text-mute">{work?.error || c.book_error}</span>
             </>
         );
     return <>Textbook, not read yet · {button('Read now')}</>;
