@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 
 interface Row {
@@ -24,7 +24,13 @@ interface Row {
 
 const FOLDER = 'storage/app/private/books';
 const megabytes = (bytes: number) => Math.max(1, Math.round(bytes / 1e6));
-const filters = { all: 'All', missing: 'Not on this server', here: 'On this server' };
+const PER_PAGE = 20;
+const filters = {
+    all: { name: 'All', has: () => true },
+    missing: { name: 'Not on this server', has: (b: Row) => b.size === 0 },
+    here: { name: 'On this server', has: (b: Row) => b.size > 0 },
+    uncut: { name: 'Not cut into pages', has: (b: Row) => b.size > 0 && b.cut === 0 },
+};
 
 /** Every textbook file of the site: where to get it, what to call it, and whether this server keeps a copy. */
 export default function Textbooks({
@@ -39,13 +45,24 @@ export default function Textbooks({
 }) {
     const [search, setSearch] = useState('');
     const [filter, setFilter] = useState<keyof typeof filters>('all');
+    const [wantedPage, setPage] = useState(1);
+    const list = useRef<HTMLDivElement>(null);
     const here = books.filter((b) => b.size > 0);
     const wanted = search.trim().toLowerCase();
-    const shown = books
+    const found = books
         .filter((b) => `${b.name_en} ${b.name_bn} ${b.slug} ${b.file}`.toLowerCase().includes(wanted))
-        .filter((b) => filter === 'all' || b.size > 0 === (filter === 'here'));
-    const used = shown.filter((b) => b.chapters > 0);
-    const rest = shown.filter((b) => b.chapters === 0);
+        .filter(filters[filter].has);
+    // The books with chapters come first, and the pages run on over both groups.
+    const ordered = [...found.filter((b) => b.chapters > 0), ...found.filter((b) => b.chapters === 0)];
+    const lastPage = Math.max(1, Math.ceil(ordered.length / PER_PAGE));
+    // A book that leaves the filter, such as an uploaded one, can empty the last page.
+    const page = Math.min(wantedPage, lastPage);
+    const start = (page - 1) * PER_PAGE;
+    const shown = ordered.slice(start, start + PER_PAGE);
+    const turn = (to: number) => {
+        setPage(to);
+        list.current?.scrollIntoView({ block: 'start' });
+    };
 
     return (
         <AdminLayout title="Textbook files">
@@ -86,30 +103,85 @@ export default function Textbooks({
                     </p>
                 </div>
             )}
-            <div className="mt-3 flex flex-wrap items-center gap-2">
+            <div ref={list} className="mt-3 flex scroll-mt-20 flex-wrap items-center gap-2">
                 <input
                     className="field max-w-sm"
                     placeholder="Find a book, such as Physics or c6_sci"
                     aria-label="Find a book"
                     value={search}
-                    onChange={(e) => setSearch(e.target.value)}
+                    onChange={(e) => {
+                        setSearch(e.target.value);
+                        setPage(1);
+                    }}
                 />
                 {(Object.keys(filters) as (keyof typeof filters)[]).map((f) => (
                     <button
                         key={f}
                         type="button"
                         aria-pressed={filter === f}
-                        onClick={() => setFilter(f)}
+                        onClick={() => {
+                            setFilter(f);
+                            setPage(1);
+                        }}
                         className={`chip ${filter === f ? 'bg-pri text-pri-ink' : 'bg-line text-mute'}`}
                     >
-                        {filters[f]}
+                        {filters[f].name}
                     </button>
                 ))}
+                {shown.length > 0 && (
+                    <span className="text-sm text-mute" role="status">
+                        {start + 1} to {start + shown.length} of {ordered.length}
+                    </span>
+                )}
             </div>
             {shown.length === 0 && <p className="card mt-4 p-6 text-center text-mute">No book matches.</p>}
-            <Group title="Read opens chapters from these books, so add them first" books={used} />
-            <Group title="Books without chapter pages yet, opened whole" books={rest} />
+            <Group
+                title="Read opens chapters from these books, so add them first"
+                books={shown.filter((b) => b.chapters > 0)}
+            />
+            <Group
+                title="Books without chapter pages yet, opened whole"
+                books={shown.filter((b) => b.chapters === 0)}
+            />
+            {lastPage > 1 && <Pages page={page} last={lastPage} turn={turn} />}
         </AdminLayout>
+    );
+}
+
+function Pages({ page, last, turn }: { page: number; last: number; turn: (to: number) => void }) {
+    return (
+        <nav className="mt-6 flex flex-wrap items-center justify-center gap-2 text-sm" aria-label="Pages">
+            <button
+                type="button"
+                className="btn-soft py-2"
+                aria-label="Previous"
+                disabled={page === 1}
+                onClick={() => turn(page - 1)}
+            >
+                ←<span className="max-sm:hidden"> Previous</span>
+            </button>
+            {Array.from({ length: last }, (_, i) => i + 1).map((n) => (
+                <button
+                    key={n}
+                    type="button"
+                    className={`${n === page ? 'btn-pri' : 'btn-soft'} min-w-10 px-3 py-2`}
+                    aria-label={`Page ${n}`}
+                    aria-current={n === page ? 'page' : undefined}
+                    onClick={() => turn(n)}
+                >
+                    {n}
+                </button>
+            ))}
+            <button
+                type="button"
+                className="btn-soft py-2"
+                aria-label="Next"
+                disabled={page === last}
+                onClick={() => turn(page + 1)}
+            >
+                <span className="max-sm:hidden">Next </span>→
+            </button>
+        </nav>
     );
 }
 
