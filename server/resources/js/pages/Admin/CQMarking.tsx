@@ -44,7 +44,7 @@ export default function CQMarking({
                 <Link href="/admin/ielts" className="text-pri hover:underline">
                     IELTS practice
                 </Link>{' '}
-                page.
+                page. Daily limits count only for students who use the site's key; 0 turns the feature off for everyone.
             </p>
             <form
                 className="mt-6 grid gap-4 text-sm"
