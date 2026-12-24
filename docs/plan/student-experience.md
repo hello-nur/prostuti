@@ -119,7 +119,7 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 **Rights:** the books are NCTB's. Every page of a book names NCTB as its source and links to its original file. Whether to keep copies is the owner's decision, made book by book in Admin → Textbook files. Our own chapter texts are in our own words with our own drawings or free ones.
 
-**Admin:** Reading shows which chapters have pages; Textbook pages sets a whole subject at once, with a preview. Textbook files lists every book with its link and file name, shows which ones this server keeps and which are cut into pages, and uploads or removes a copy. A new textbook address clears that book's page numbers and removes its copy. Starter pages live in `server/database/seeders/data/book_chapters.json` and never replace what staff set. Starter texts live in `server/database/seeders/data/reading/<subject>/<chapter>.<version>.md`; only the ones in `checkedReadings` are published.
+**Admin:** Reading shows which chapters have pages; Textbook pages sets a whole subject at once, with a preview. Textbook files lists every book with its link and file name, 20 on a page, with a search and filters over all of them, shows which ones this server keeps and which are cut into pages, and uploads or removes a copy. A new textbook address clears that book's page numbers and removes its copy. Starter pages live in `server/database/seeders/data/book_chapters.json` and never replace what staff set. Starter texts live in `server/database/seeders/data/reading/<subject>/<chapter>.<version>.md`; only the ones in `checkedReadings` are published.
 
 **Tests:** the pages, versions, own texts, chapter numbers for the website and the app, the seeder, the admin page and permissions.
 
