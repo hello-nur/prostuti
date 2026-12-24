@@ -4,19 +4,24 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"os"
 	"strings"
 	"testing"
 
+	"go.laravel.com/config"
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/httpclienttest"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
+	"go.laravel.com/queuetest"
 	"go.laravel.com/storage"
 	"go.laravel.com/webtest"
 
+	"app/catalog"
 	"app/database/factories"
 	"app/database/seeders"
+	"app/jobs"
 	"app/models"
 	"app/tests"
 )
@@ -319,6 +324,119 @@ func TestABookKeptOnTheServerOpensWithoutGoogleDrive(t *testing.T) {
 	// Both versions of a shared book open the one file.
 	if name := subject(t, client, "c6_ban").BookFile("en"); name != "c6_ban-bn.pdf" {
 		t.Fatalf("want one file for the shared book, got %s", name)
+	}
+}
+
+func TestReadLoadsOnlyTheSinglePagesOfOurCopy(t *testing.T) {
+	client := tests.New(t, laraveltest.FakeDisk("local"))
+	ctx := client.Context()
+	disk := client.Disk("local")
+	student := client.Create(factories.Student)
+	admin := client.Create(factories.SuperAdmin)
+	bio := subject(t, client, "ssc_bio")
+	http := httpclienttest.New(client)
+	copyOf := func() string {
+		t.Helper()
+		copy, err := catalog.BookCopy(ctx, bio, "bn")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return copy
+	}
+	path := func(page int, copy string) string {
+		return fmt.Sprintf("/books/ssc_bio/pages/%d?version=bn&copy=%s", page, copy)
+	}
+
+	// A file that staff put on the server by hand is cut by the scheduler.
+	if err := storage.Put(ctx, bio.BookCopy("bn"), blankBook(5)); err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().AssertProp("subject.books.0.cut", 0)
+	if err := jobs.QueueCutBooks(ctx); err != nil {
+		t.Fatal(err)
+	}
+	first := copyOf()
+	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().AssertProp("subject.books.0.cut", 5)
+	client.ActingAs(&student).Get(fmt.Sprintf("/read/%d", versionedChapter(t, client, "ssc_bio", 2).ID)).AssertOK().AssertProp("book.cut", 5)
+	client.ActingAs(&student).Get(path(5, first)).AssertOK().
+		AssertHeader("Content-Type", "application/pdf").
+		AssertHeader("Cache-Control", "private, max-age=2592000, immutable").
+		AssertSee("%PDF-")
+	client.ActingAs(&student).Get(path(0, first)).AssertNotFound()
+	client.ActingAs(&student).Get(path(6, first)).AssertNotFound()
+	client.ActingAs(&student).Get(path(1, "other")).AssertNotFound()
+	client.ActingAs(&student).Get("/books/ssc_bio/pages/one?version=bn&copy=" + first).AssertNotFound()
+	client.ActingAs(&student).Get("/books/ssc_bio/pages/1?version=en&copy=" + first).AssertNotFound()
+
+	// A new file takes the place of the old one's pages.
+	address := fmt.Sprintf("/admin/textbooks/%d/bn", bio.ID)
+	client.ActingAs(&admin).From("/admin/textbooks").Upload(address, nil, webtest.File{Field: "file", Name: "bio.pdf", Content: blankBook(3)}).
+		AssertRedirectBackWithoutErrors()
+	second := copyOf()
+	client.ActingAs(&student).Get(path(1, first)).AssertNotFound()
+	client.ActingAs(&student).Get(path(3, second)).AssertOK()
+	disk.AssertMissing(catalog.BookPage(bio, "bn", first, 1))
+
+	// A file that cannot be cut opens whole, staff see why, and it is not tried again.
+	client.ActingAs(&admin).From("/admin/textbooks").Upload(address, nil, webtest.File{Field: "file", Name: "bio.pdf", Content: []byte("%PDF-1.7 broken")}).
+		AssertRedirectBackWithoutErrors()
+	cut, err := catalog.BookCut(ctx, bio, "bn", copyOf())
+	if err != nil || cut == nil || cut.Pages != 0 || cut.Error == "" {
+		t.Fatalf("want the reason noted, got %+v (%v)", cut, err)
+	}
+	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().AssertProp("subject.books.0.cut", 0)
+	queued := queuetest.New(client)
+	if err := jobs.QueueCutBooks(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if n := len(queued.Pushed[jobs.CutBooks]()); n != 0 {
+		t.Fatalf("want nothing left to cut, got %d jobs", n)
+	}
+
+	client.ActingAs(&admin).From("/admin/textbooks").Delete(address).AssertRedirectBackWithoutErrors()
+	for file, err := range storage.AllFiles(ctx, "book-pages") {
+		t.Fatalf("want no pages left behind, got %s (%v)", file, err)
+	}
+	http.AssertNothingSent()
+}
+
+func TestStaffSeeWhyTheServerCouldNotCutABook(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root may write to every folder")
+	}
+	client := tests.New(t, laraveltest.FakeDisk("local"))
+	ctx := client.Context()
+	admin := client.Create(factories.SuperAdmin)
+	bio := subject(t, client, "ssc_bio")
+	if err := storage.Put(ctx, bio.BookCopy("bn"), blankBook(2)); err != nil {
+		t.Fatal(err)
+	}
+	folder := config.From(ctx).Filesystems.Disks["local"].(config.LocalDisk).Root
+	allow := func(mode os.FileMode) {
+		t.Helper()
+		if err := os.Chmod(folder, mode); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Cleanup(func() { _ = os.Chmod(folder, 0o755) })
+
+	allow(0o555)
+	if err := jobs.QueueCutBooks(ctx); err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&admin).Get("/admin/textbooks").AssertOK().AssertInertiaMatches(func(props *webtest.JSON) {
+		props.Where("cutProblem", func(why string) bool {
+			return strings.HasPrefix(why, "ssc_bio-bn.pdf: ") && strings.Contains(why, "permission denied")
+		}).Etc()
+	})
+
+	allow(0o755)
+	if err := jobs.QueueCutBooks(ctx); err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&admin).Get("/admin/textbooks").AssertOK().AssertProp("cutProblem", "")
+	if found, err := catalog.Books(ctx, bio, "bn"); err != nil || found[0].Cut != 2 {
+		t.Fatalf("want the book cut on the next try, got %+v (%v)", found, err)
 	}
 }
 

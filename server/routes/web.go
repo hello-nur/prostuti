@@ -25,6 +25,7 @@ import (
 	"app/handlers/bell"
 	"app/handlers/board"
 	"app/handlers/bookmarks"
+	"app/handlers/bookpages"
 	"app/handlers/bookparts"
 	"app/handlers/books"
 	"app/handlers/challengeattempts"
@@ -242,6 +243,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/books", books.Index).Name("books.index")
 				route.Get("/books/{subject}", books.Show).Name("books.show")
 				route.Get("/books/{subject}/part", bookparts.Show).Name("books.part").Middleware(middleware.ThrottlePerMinute(900).WithBucket("book-parts"))
+				route.Get("/books/{subject}/pages/{page}", bookpages.Show).Name("books.page").Middleware(middleware.ThrottlePerMinute(300).WithBucket("book-pages"))
 				route.Get("/read/{chapter}", reading.Show).Name("reading.show")
 				route.Get("/tests", attempts.Index).Name("attempts.index")
 				route.Get("/tests/new", attempts.Create).Name("attempts.create")

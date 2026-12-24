@@ -2,8 +2,9 @@ import {
     getDocument,
     GlobalWorkerOptions,
     PDFDataRangeTransport,
+    PDFWorker,
     type PDFDocumentLoadingTask,
-    type PDFDocumentProxy,
+    type PDFPageProxy,
 } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
@@ -21,9 +22,11 @@ const MOST = 256 * 1024;
 class Refused extends Error {}
 
 /** A part passed on by our own server, which also says how large the file is. */
-async function partFromUs(slug: string, { version, copy }: Book, from: number, to: number) {
+async function partFromUs(slug: string, { version, copy }: Book, from: number, to: number, signal: AbortSignal) {
     // The copy's name is only there so that a browser forgets the parts of a file that was replaced.
-    const res = await fetch(`/books/${slug}/part?version=${version}&from=${from}&to=${to}&copy=${copy ?? ''}`);
+    const res = await fetch(`/books/${slug}/part?version=${version}&from=${from}&to=${to}&copy=${copy ?? ''}`, {
+        signal,
+    });
     if (res.status === 502) throw new Refused();
     if (!res.ok) throw new Error(String(res.status));
     const total = Number(res.headers.get('X-Book-Range')?.split('/')[1]);
@@ -34,8 +37,12 @@ const driveFile = (url: string) =>
     `https://drive.usercontent.google.com/download?id=${driveId(url)}&export=download&confirm=t`;
 
 /** A part straight from Google Drive, so that students do not share the limit Google sets on our one server. */
-async function partFromDrive(url: string, from: number, to: number) {
-    const res = await fetch(driveFile(url), { headers: { Range: `bytes=${from}-${to}` }, credentials: 'omit' });
+async function partFromDrive(url: string, from: number, to: number, signal: AbortSignal) {
+    const res = await fetch(driveFile(url), {
+        headers: { Range: `bytes=${from}-${to}` },
+        credentials: 'omit',
+        signal,
+    });
     const bytes = res.status === 206 ? new Uint8Array(await res.arrayBuffer()) : null;
     if (bytes?.length !== to - from + 1) throw new Error(String(res.status));
     return bytes;
@@ -71,6 +78,7 @@ class Parts extends PDFDataRangeTransport {
         first: Uint8Array,
         private readonly slug: string,
         private readonly book: Book,
+        private readonly signal: AbortSignal,
         private readonly failed: (why: unknown) => void,
     ) {
         super(length, first);
@@ -88,8 +96,10 @@ class Parts extends PDFDataRangeTransport {
             await Promise.all(
                 starts.map(async (at) => {
                     const last = Math.min(at + MOST, end) - 1;
-                    const ours = async () => (await partFromUs(this.slug, this.book, at, last)).bytes;
-                    const bytes = await (this.book.copy ? ours() : partFromDrive(this.book.url, at, last).catch(ours));
+                    const ours = async () => (await partFromUs(this.slug, this.book, at, last, this.signal)).bytes;
+                    const bytes = await (this.book.copy
+                        ? ours()
+                        : partFromDrive(this.book.url, at, last, this.signal).catch(ours));
                     all.set(bytes, at - begin);
                 }),
             );
@@ -100,12 +110,92 @@ class Parts extends PDFDataRangeTransport {
     }
 }
 
+/** An open book, whichever way its pages are loaded. */
+interface Source {
+    pages: number;
+    page: (n: number) => Promise<PDFPageProxy>;
+}
+
+/** The whole file on Google Drive or on our server, read in parts. */
+async function wholeFile(
+    slug: string,
+    book: Book,
+    signal: AbortSignal,
+    closing: (() => void)[],
+    failed: (why: unknown) => void,
+): Promise<Source> {
+    const start = await partFromUs(slug, book, 0, CHUNK - 1, signal).catch((why: unknown) => {
+        if (book.copy) throw why;
+        return startFromDrive(book.url).catch(() => {
+            throw why;
+        });
+    });
+    signal.throwIfAborted();
+    const task = getDocument({
+        range: new Parts(start.total, start.bytes, slug, book, signal, failed),
+        rangeChunkSize: CHUNK,
+        disableAutoFetch: true,
+        disableStream: true,
+        wasmUrl: '/build/pdf-wasm/',
+    });
+    closing.push(() => void task.destroy());
+    const doc = await task.promise;
+
+    return { pages: doc.numPages, page: (n) => doc.getPage(n) };
+}
+
+interface NearPage {
+    page?: Promise<PDFPageProxy>;
+    task?: PDFDocumentLoadingTask;
+}
+
+/** Our copy cut into pages: each page is one small file, so nothing else of the book is loaded. */
+function cutPages(slug: string, book: Book, pages: number, signal: AbortSignal, closing: (() => void)[]): Source {
+    // Started now, so that it loads together with the first page.
+    const worker = PDFWorker.create({});
+    const near = new Map<number, NearPage>();
+    const drop = (n: number) => {
+        void near.get(n)?.task?.destroy();
+        near.delete(n);
+    };
+    closing.push(() => {
+        [...near.keys()].forEach(drop);
+        worker.destroy();
+    });
+    const load = async (n: number, entry: NearPage) => {
+        const query = `version=${book.version}&copy=${book.copy ?? ''}`;
+        const res = await fetch(`/books/${slug}/pages/${n}?${query}`, { signal });
+        if (!res.ok) throw new Error(String(res.status));
+        const data = new Uint8Array(await res.arrayBuffer());
+        if (near.get(n) !== entry) throw new Error('The student went on to another page.');
+        entry.task = getDocument({ data, worker, wasmUrl: '/build/pdf-wasm/' });
+        return (await entry.task.promise).getPage(1);
+    };
+
+    return {
+        pages,
+        page: (n) => {
+            [...near.keys()].filter((k) => Math.abs(k - n) > 2).forEach(drop);
+            const known = near.get(n)?.page;
+            if (known) return known;
+            const entry: NearPage = {};
+            near.set(n, entry);
+            // A page that failed is asked for again the next time.
+            entry.page = load(n, entry).catch((why: unknown) => {
+                if (near.get(n) === entry) near.delete(n);
+                throw why;
+            });
+            return entry.page;
+        },
+    };
+}
+
 /**
- * A textbook, one page at a time, or only its pages from and to. Only the parts of the file that a page needs are
- * loaded. A chapter opens at its first page; a whole book opens where the student left it.
+ * A textbook, one page at a time, or only its pages from and to. Only what a page needs is loaded. A chapter opens at
+ * its first page; a whole book opens where the student left it.
  */
 export default function PdfBook({ slug, book, from, to }: { slug: string; book: Book; from?: number; to?: number }) {
-    const { url, version, copy } = book;
+    const { url, version, copy, cut } = book;
     const chapter = from !== undefined;
     const first = from ?? 1;
     const placeKey = `prostuti.book.${url}${chapter ? `#${from}-${to}` : ''}`;
@@ -117,7 +207,7 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
         }
     });
     const [kept, setKept] = useState(chapter && place > first && place <= (to ?? place) ? place : 0);
-    const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
+    const [pdf, setPdf] = useState<Source | null>(null);
     const [failed, setFailed] = useState<'refused' | 'offline' | null>(null);
     const [attempt, setAttempt] = useState(0);
     const [busy, setBusy] = useState(true);
@@ -127,39 +217,28 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
     const frame = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        let task: PDFDocumentLoadingTask | null = null;
-        let gone = false;
+        const leave = new AbortController();
+        const closing: (() => void)[] = [];
         const fail = (why: unknown) => {
-            if (!gone) setFailed(why instanceof Refused ? 'refused' : 'offline');
+            if (!leave.signal.aborted) setFailed(why instanceof Refused ? 'refused' : 'offline');
         };
+        const source: Book = { url, version, copy, mb: 0 };
         const open = async () => {
-            const source: Book = { url, version, copy, mb: 0 };
-            const start = await partFromUs(slug, source, 0, CHUNK - 1).catch((why: unknown) => {
-                if (copy) throw why;
-                return startFromDrive(url).catch(() => {
-                    throw why;
-                });
-            });
-            if (gone) return;
-            task = getDocument({
-                range: new Parts(start.total, start.bytes, slug, source, fail),
-                rangeChunkSize: CHUNK,
-                disableAutoFetch: true,
-                disableStream: true,
-                wasmUrl: '/build/pdf-wasm/',
-            });
-            const doc = await task.promise;
-            if (gone) return;
-            setPage((p) => Math.min(p, doc.numPages));
-            setPdf(doc);
+            const opened = cut
+                ? cutPages(slug, source, cut, leave.signal, closing)
+                : await wholeFile(slug, source, leave.signal, closing, fail);
+            if (leave.signal.aborted) return;
+            setPage((p) => Math.min(p, opened.pages));
+            setPdf(opened);
         };
         open().catch(fail);
 
         return () => {
-            gone = true;
-            void task?.destroy();
+            // What is still loading would hold up the page the student goes to.
+            leave.abort();
+            closing.forEach((close) => close());
         };
-    }, [slug, url, version, copy, attempt]);
+    }, [slug, url, version, copy, cut, attempt]);
 
     useEffect(() => {
         if (!pdf) return;
@@ -167,7 +246,7 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
         let stop: (() => void) | null = null;
         const draw = async () => {
             setBusy(true);
-            const sheet = await pdf.getPage(page);
+            const sheet = await pdf.page(page);
             if (gone || !canvas.current || !frame.current) return;
             const plain = sheet.getViewport({ scale: 1 });
             const width = Math.min(frame.current.clientWidth, 900) * zoom;
@@ -183,9 +262,9 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
             if (gone) return;
             setBusy(false);
             // Have the next page ready before the student turns to it.
-            if (page < Math.min(to ?? pdf.numPages, pdf.numPages)) {
-                const next = await pdf.getPage(page + 1);
-                if (!gone) await next.getOperatorList().catch(() => null);
+            if (page < Math.min(to ?? pdf.pages, pdf.pages)) {
+                const next = await pdf.page(page + 1).catch(() => null);
+                if (!gone) await next?.getOperatorList().catch(() => null);
             }
         };
         draw().catch(() => {
@@ -198,7 +277,7 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
         };
     }, [pdf, page, zoom, to]);
 
-    const last = pdf ? Math.max(first, Math.min(to ?? pdf.numPages, pdf.numPages)) : first;
+    const last = pdf ? Math.max(first, Math.min(to ?? pdf.pages, pdf.pages)) : first;
     const go = (wanted: number) => {
         if (!pdf) return;
         const next = Math.max(first, Math.min(last, wanted));

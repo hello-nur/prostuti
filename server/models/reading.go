@@ -47,6 +47,8 @@ type Book struct {
 	MB int `json:"mb"`
 	// Copy names our own copy of the file, and changes when the file is replaced. It is "" without a copy.
 	Copy string `json:"copy"`
+	// Cut is how many pages the copy was cut into, each a small file of its own, or 0 while it was not.
+	Cut int `json:"cut"`
 }
 
 // Books are the subject's textbooks, the given version's first. A book that both versions share comes once.

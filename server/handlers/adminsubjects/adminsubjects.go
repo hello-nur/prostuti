@@ -7,12 +7,12 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
-	"go.laravel.com/storage"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/catalog"
 	"app/models"
 )
 
@@ -126,13 +126,13 @@ func Update(r *web.Request) *web.Response {
 	if form.BookBn.Present && value(form.BookBn.Value) != value(subject.BookBn) {
 		changes["book_bn_mb"] = nil
 		forget["book_bn_from"], forget["book_bn_to"] = nil, nil
-		old = append(old, subject.BookCopy(models.BanglaVersion))
+		old = append(old, subject.BookFile(models.BanglaVersion))
 	}
 	if form.BookEn.Present && value(form.BookEn.Value) != value(subject.BookEn) {
 		changes["book_en_mb"] = nil
 		forget["book_en_from"], forget["book_en_to"] = nil, nil
 		if !subject.OneBook() {
-			old = append(old, subject.BookCopy(models.EnglishVersion))
+			old = append(old, subject.BookFile(models.EnglishVersion))
 		}
 	}
 	err = db.Transaction(r, func(ctx context.Context) error {
@@ -147,8 +147,8 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	for _, path := range old {
-		if err := storage.Delete(r, path); err != nil {
+	for _, file := range old {
+		if err := catalog.ForgetCopy(r, file); err != nil {
 			return web.Fail(err)
 		}
 	}

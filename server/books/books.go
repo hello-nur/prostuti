@@ -1,5 +1,5 @@
-// Package books cuts a chapter's pages out of an official textbook, for the AI to read. The book comes from our own copy, or
-// else from Google Drive, and then stays on the server only as a temporary file.
+// Package books cuts pages out of an official textbook: a chapter's for the AI to read, and each one for students. The book
+// comes from our own copy, or else from Google Drive, and then stays on the server only as a temporary file.
 package books
 
 import (
@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/pdfcpu/pdfcpu/pkg/api"
+	"github.com/pdfcpu/pdfcpu/pkg/filter"
 	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu"
 	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/model"
 	"go.laravel.com/httpclient"
@@ -64,12 +65,9 @@ func Forget(dir, driveID string) {
 
 // Cut returns the pages from..to of the book, in parts of at most size pages.
 func Cut(ctx context.Context, file io.ReadSeeker, from, to, size int) ([]Part, error) {
-	api.DisableConfigDir()
-	conf := model.NewDefaultConfiguration()
-	conf.ValidationMode = model.ValidationRelaxed
-	book, err := api.ReadValidateAndOptimize(ctx, file, conf, nil)
+	book, err := read(ctx, file)
 	if err != nil {
-		return nil, fmt.Errorf("open the book: %w", err)
+		return nil, err
 	}
 	if to > book.PageCount {
 		return nil, fmt.Errorf("the chapter ends on page %d, but the book has %d pages", to, book.PageCount)
@@ -77,23 +75,74 @@ func Cut(ctx context.Context, file io.ReadSeeker, from, to, size int) ([]Part, e
 
 	var parts []Part
 	for first := from; first <= to; first += size {
-		last := min(first+size-1, to)
-		pages := make([]int, 0, size)
-		for p := first; p <= last; p++ {
-			pages = append(pages, p)
-		}
-		cut, err := pdfcpu.ExtractPages(ctx, book, pages, false)
+		part, err := take(ctx, book, first, min(first+size-1, to))
 		if err != nil {
-			return nil, fmt.Errorf("cut pages %d to %d: %w", first, last, err)
+			return nil, err
 		}
-		var out bytes.Buffer
-		if err := api.WriteContext(ctx, cut, &out); err != nil {
-			return nil, fmt.Errorf("write pages %d to %d: %w", first, last, err)
-		}
-		parts = append(parts, Part{From: first, To: last, PDF: out.Bytes()})
+		parts = append(parts, part)
 	}
 
 	return parts, nil
+}
+
+// Pages gives save every page of the book as a small PDF file of its own, and returns how many pages there are.
+func Pages(ctx context.Context, file io.ReadSeeker, save func(page int, pdf []byte) error) (int, error) {
+	book, err := read(ctx, file)
+	if err != nil {
+		return 0, err
+	}
+	opened := 1
+	for page := 1; page <= book.PageCount; page++ {
+		if err := ctx.Err(); err != nil {
+			return 0, err
+		}
+		part, err := take(ctx, book, page, page)
+		// One opening may unpack only so much, which a large book passes halfway: open it again and go on.
+		if errors.Is(err, filter.ErrDecodeLimitExceeded) && page > opened {
+			if book, err = read(ctx, file); err != nil {
+				return 0, err
+			}
+			opened = page
+			part, err = take(ctx, book, page, page)
+		}
+		if err != nil {
+			return 0, err
+		}
+		if err := save(page, part.PDF); err != nil {
+			return 0, err
+		}
+	}
+
+	return book.PageCount, nil
+}
+
+func read(ctx context.Context, file io.ReadSeeker) (*model.Context, error) {
+	api.DisableConfigDir()
+	conf := model.NewDefaultConfiguration()
+	conf.ValidationMode = model.ValidationRelaxed
+	book, err := api.ReadValidateAndOptimize(ctx, file, conf, nil)
+	if err != nil {
+		return nil, fmt.Errorf("open the book: %w", err)
+	}
+
+	return book, nil
+}
+
+func take(ctx context.Context, book *model.Context, first, last int) (Part, error) {
+	pages := make([]int, 0, last-first+1)
+	for p := first; p <= last; p++ {
+		pages = append(pages, p)
+	}
+	cut, err := pdfcpu.ExtractPages(ctx, book, pages, false)
+	if err != nil {
+		return Part{}, fmt.Errorf("cut pages %d to %d: %w", first, last, err)
+	}
+	var out bytes.Buffer
+	if err := api.WriteContext(ctx, cut, &out); err != nil {
+		return Part{}, fmt.Errorf("write pages %d to %d: %w", first, last, err)
+	}
+
+	return Part{From: first, To: last, PDF: out.Bytes()}, nil
 }
 
 // fetch downloads the book unless it is still here, and returns its file. A download that stopped halfway goes on from
