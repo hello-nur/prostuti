@@ -265,6 +265,9 @@ const MAP: Record<string, string> = {
 const BOOK: Record<string, [string, string, string]> = {
     ban: ['অ', '#d6336c', '#ffe8ef'],
     eng: ['Aa', '#3b5bdb', '#e8ecff'],
+    ban1: ['অ', '#c2410c', '#fff0e6'],
+    soho: ['ক', '#7c3aed', '#f1eaff'],
+    eng1: ['A', '#0f766e', '#e2f5f2'],
 };
 
 const escape = (s: string) =>

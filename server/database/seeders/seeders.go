@@ -5,6 +5,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"slices"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/db"
@@ -80,16 +81,23 @@ func Catalog(ctx context.Context) error {
 		return fmt.Errorf("read catalog: %w", err)
 	}
 
+	// All of it or none: a subject joins the groups that already exist only in the run that adds it.
+	return db.Transaction(ctx, func(ctx context.Context) error { return addCatalog(ctx, file) })
+}
+
+func addCatalog(ctx context.Context, file catalogFile) error {
 	subjectIDs := map[string]int64{}
+	added := map[int64]bool{}
 	for i, s := range file.Subjects {
-		subject, _, err := model.FirstOrCreate[models.Subject](ctx,
+		subject, created, err := model.FirstOrCreate[models.Subject](ctx,
 			db.Values{"slug": s.Slug},
-			db.Values{"name_en": s.NameEn, "name_bn": s.NameBn, "icon": s.Icon, "sort": i, "one_version": !twoVersions.MatchString(s.Slug)},
+			db.Values{"name_en": s.NameEn, "name_bn": s.NameBn, "icon": s.Icon, "sort": i, "one_version": !hasTwoVersions(s.Slug)},
 		)
 		if err != nil {
 			return fmt.Errorf("subject %s: %w", s.Slug, err)
 		}
 		subjectIDs[s.Slug] = subject.ID
+		added[subject.ID] = created
 
 		for n, name := range s.Chapters {
 			_, _, err := model.FirstOrCreate[models.Chapter](ctx,
@@ -119,16 +127,26 @@ func Catalog(ctx context.Context) error {
 			if err != nil {
 				return fmt.Errorf("track %s: %w", t.Slug, err)
 			}
-			if !created {
-				continue
-			}
 
-			links := map[int64]db.Values{}
+			ids := make([]int64, len(t.Subjects))
 			for k, slug := range t.Subjects {
 				id, ok := subjectIDs[slug]
 				if !ok {
 					return fmt.Errorf("track %s lists unknown subject %s", t.Slug, slug)
 				}
+				ids[k] = id
+			}
+			if !created {
+				if ids, err = withNewSubjects(ctx, track.ID, ids, added); err != nil {
+					return fmt.Errorf("track %s subjects: %w", t.Slug, err)
+				}
+				if ids == nil {
+					continue
+				}
+			}
+
+			links := map[int64]db.Values{}
+			for k, id := range ids {
 				links[id] = db.Values{"sort": k}
 			}
 			if _, err := model.SyncWith(ctx, &track, "subjects", links); err != nil {
@@ -138,6 +156,29 @@ func Catalog(ctx context.Context) error {
 	}
 
 	return nil
+}
+
+// withNewSubjects is the subjects of an existing group with the ones just added to the syllabus, or nil when there are
+// none for it. They take their place in the syllabus's order, or come last in a group whose subjects staff changed.
+func withNewSubjects(ctx context.Context, trackID int64, listed []int64, added map[int64]bool) ([]int64, error) {
+	isNew := func(id int64) bool { return added[id] }
+	if !slices.ContainsFunc(listed, isNew) {
+		return nil, nil
+	}
+	now, err := db.Table("subject_track").WhereEq("track_id", trackID).OrderBy("sort").Pluck[int64](ctx, "subject_id")
+	if err != nil {
+		return nil, err
+	}
+	if slices.Equal(now, slices.DeleteFunc(slices.Clone(listed), isNew)) {
+		return listed, nil
+	}
+	for _, id := range listed {
+		if isNew(id) {
+			now = append(now, id)
+		}
+	}
+
+	return now, nil
 }
 
 // Bank adds the Android app's built-in questions that the database does not have yet, so questions added to the app

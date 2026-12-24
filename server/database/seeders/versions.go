@@ -16,9 +16,16 @@ import (
 //go:embed data/versions.json
 var versionsJSON []byte
 
-// twoVersions are the subjects taught in a Bangla and an English version. The rest, such as Bangla, English and the job
-// exams, are the same for everyone.
-var twoVersions = regexp.MustCompile(`^(ssc|hsc|gk)_|^c[0-9]+_(math|sci|bgs|ict)`)
+var (
+	twoVersions  = regexp.MustCompile(`^(ssc|hsc|gk)_|^c[0-9]+_(math|sci|bgs|ict)`)
+	languageBook = regexp.MustCompile(`_(ban1|soho|eng1)$`)
+)
+
+// hasTwoVersions tells the subjects taught in a Bangla and an English version. The rest, such as Bangla, English and the
+// job exams, are the same for everyone.
+func hasTwoVersions(slug string) bool {
+	return twoVersions.MatchString(slug) && !languageBook.MatchString(slug)
+}
 
 type versionsFile struct {
 	// Chapters are each subject's chapter names, in order, in the language the syllabus file does not have.

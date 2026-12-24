@@ -16,10 +16,10 @@ func TestTheAppGetsTheSyllabus(t *testing.T) {
 	res := client.GetJSON("/api/v1/catalog").AssertOK()
 	body := res.JSON[map[string]any]()
 	// The levels added in Phases 2 and 3 stay out until one of their groups is switched on; their subjects are listed.
-	if len(body["levels"].([]any)) != 6 || len(body["subjects"].([]any)) != 127 {
-		t.Fatalf("want 6 levels and 127 subjects, got %d and %d", len(body["levels"].([]any)), len(body["subjects"].([]any)))
+	if len(body["levels"].([]any)) != 6 || len(body["subjects"].([]any)) != 133 {
+		t.Fatalf("want 6 levels and 133 subjects, got %d and %d", len(body["levels"].([]any)), len(body["subjects"].([]any)))
 	}
-	res.AssertJSONPath("levels.0.slug", "ssc").AssertJSONPath("levels.0.tracks.0.subjects.0", "ban").
+	res.AssertJSONPath("levels.0.slug", "ssc").AssertJSONPath("levels.0.tracks.0.subjects.0", "ssc_ban1").
 		AssertJSONPath("levels.0.tracks.0.open", true).
 		AssertJSONPath("levels.3.slug", "jobs").AssertJSONPath("levels.3.tracks.0.slug", "job-bcs").
 		AssertJSONPath("levels.5.slug", "junior").AssertJSONPath("levels.5.tracks.0.open", true)
