@@ -15,17 +15,21 @@ func TestWrittenQuestionsAreCompleteAndNeverRepeat(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	stems := map[string][]string{}
+	earlier := map[string][]asked{}
 	for _, q := range all {
 		in := q.Input
 		if in.Difficulty < 2 || in.Difficulty > 4 {
 			t.Errorf("%s %d: difficulty %d: %q", q.Subject, q.Chapter, in.Difficulty, in.Stem)
 		}
 		key := q.Subject + string(in.Type)
-		if slices.ContainsFunc(stems[key], func(other string) bool { return repeats(in.Stem, other) }) {
+		question := asked{stem: in.Stem}
+		if in.Type == models.MCQ {
+			question.answer = in.Options[in.Correct]
+		}
+		if slices.ContainsFunc(earlier[key], question.repeats) {
 			t.Errorf("%s %d repeats a question: %q", q.Subject, q.Chapter, in.Stem)
 		}
-		stems[key] = append(stems[key], in.Stem)
+		earlier[key] = append(earlier[key], question)
 		if in.Type == models.MCQ {
 			seen := map[string]bool{}
 			for _, o := range in.Options {
@@ -37,6 +41,36 @@ func TestWrittenQuestionsAreCompleteAndNeverRepeat(t *testing.T) {
 		}
 	}
 	t.Logf("%d questions", len(all))
+}
+
+type asked struct{ stem, answer string }
+
+// repeats lets multiple-choice questions be worded alike when both have a short answer and the answers differ, as with
+// the symbols of sodium and of helium. Longer answers may say the same thing in other words, so there the wording decides.
+func (q asked) repeats(other asked) bool {
+	const short = 5
+	differ := ai.Normalize(q.stem) != ai.Normalize(other.stem) &&
+		q.answer != "" && other.answer != "" && ai.Normalize(q.answer) != ai.Normalize(other.answer) &&
+		len(strings.Fields(q.answer)) <= short && len(strings.Fields(other.answer)) <= short
+
+	return !differ && repeats(q.stem, other.stem)
+}
+
+func TestQuestionsWordedAlikeDifferByTheirShortAnswers(t *testing.T) {
+	sodium := asked{"সোডিয়ামের প্রতীক কোনটি?", "Na"}
+	for _, c := range []struct {
+		other asked
+		want  bool
+	}{
+		{asked{"ক্যালসিয়ামের প্রতীক কোনটি?", "Ca"}, false},
+		{asked{"সোডিয়ামের প্রতীক কোনটি?", "Na"}, true},
+		{asked{"সোডিয়ামের প্রতীক কোনটি?", "Mg"}, true},
+		{asked{"সোডিয়াম এর প্রতীক কোনটি?", "ল্যাটিন নাম নেট্রিয়াম থেকে নেওয়া দুই অক্ষর"}, true},
+	} {
+		if got := sodium.repeats(c.other); got != c.want {
+			t.Errorf("%v repeats %v = %v", sodium, c.other, got)
+		}
+	}
 }
 
 var (
