@@ -224,8 +224,9 @@ func (in *QuestionInput) checkOptions() error {
 }
 
 func (in *QuestionInput) checkParts() error {
-	if len(in.Parts) != len(models.CQPartLabels) {
-		return fmt.Errorf("a creative question needs %d parts (ক খ গ ঘ), got %d", len(models.CQPartLabels), len(in.Parts))
+	marks, ok := models.CQPartMarks[len(in.Parts)]
+	if !ok {
+		return fmt.Errorf("a creative question needs 4 parts (ক খ গ ঘ), or 3 in maths, got %d", len(in.Parts))
 	}
 
 	for i := range in.Parts {
@@ -236,7 +237,7 @@ func (in *QuestionInput) checkParts() error {
 			return fmt.Errorf("part %s has no question", models.CQPartLabels[i])
 		}
 		if p.Marks < 1 || p.Marks > 10 {
-			p.Marks = i + 1
+			p.Marks = marks[i]
 		}
 	}
 	in.Options = nil

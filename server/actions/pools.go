@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"strings"
 	"time"
 
 	"go.laravel.com/date"
@@ -33,6 +34,8 @@ type PoolChapter struct {
 	CQWaiting  int `json:"cq_waiting" db:"cq_waiting"`
 	// Seen is the most questions that one recent student of the chapter has met.
 	Seen int `json:"seen" db:"seen"`
+	// Students is how many students have the subject in their class or group.
+	Students int `json:"students" db:"students"`
 	// Text tells whether the chapter has a saved text, which the AI asks from first.
 	Text bool `json:"text" db:"text"`
 	// Pages tells whether the chapter's pages in the textbook are known, so the AI can read them when there is no text.
@@ -74,18 +77,22 @@ func PoolChapters(ctx context.Context, slugs []string, p settings.Pool) ([]PoolC
 			from attempt_answers aa join attempts a on a.id = aa.attempt_id join questions q on q.id = aa.question_id
 			where q.type = 'mcq' and q.status = 'published'
 			group by q.chapter_id, a.user_id having max(a.created_at) >= ?
-		), keenest as (select chapter_id, max(n) as n from met group by chapter_id)
+		), keenest as (select chapter_id, max(n) as n from met group by chapter_id
+		), learners as (
+			select st.subject_id, count(*) as n
+			from students p join tracks t on t.slug = p.track join subject_track st on st.track_id = t.id
+			group by st.subject_id)
 		select c.id, c.subject_id, s.slug as subject, c.number, `+models.ChapterNameSQL(models.BanglaVersion, "c")+` as name,
 			cast(coalesce(n.mcq, 0) as integer) as mcq, cast(coalesce(n.mcq_waiting, 0) as integer) as mcq_waiting,
 			cast(coalesce(n.cq, 0) as integer) as cq, cast(coalesce(n.cq_waiting, 0) as integer) as cq_waiting,
-			cast(coalesce(k.n, 0) as integer) as seen,
+			cast(coalesce(k.n, 0) as integer) as seen, cast(coalesce(l.n, 0) as integer) as students,
 			exists (select 1 from chapter_readings r where r.chapter_id = c.id) as text,
 			(coalesce(s.book_bn, '') like ? and c.book_bn_to is not null
 				or s.one_version and coalesce(s.book_en, '') like ? and coalesce(c.book_en_to, c.book_bn_to) is not null) as pages,
 			coalesce(b.status, '') as book, coalesce(b.error, '') as book_error
 		from chapters c join subjects s on s.id = c.subject_id
 		left join counts n on n.chapter_id = c.id left join keenest k on k.chapter_id = c.id
-		left join chapter_notes b on b.chapter_id = c.id
+		left join chapter_notes b on b.chapter_id = c.id left join learners l on l.subject_id = s.id
 		where s.slug = any(cast(? as text[])) order by s.sort, s.id, c.number`,
 		models.BanglaVersion, date.Now(ctx).AddDate(0, 0, -recentDays), driveBook, driveBook, slugs)
 	if err != nil {
@@ -93,7 +100,10 @@ func PoolChapters(ctx context.Context, slugs []string, p settings.Pool) ([]PoolC
 	}
 	for i := range rows {
 		rows[i].MCQGoal = PoolGoal(p, rows[i].Seen)
-		rows[i].CQGoal = p.CQ
+		// A maths paper's creative questions have three parts full of formulas, which the pools cannot write yet.
+		if !strings.Contains(rows[i].Subject, "math") {
+			rows[i].CQGoal = p.CQ
+		}
 	}
 
 	return rows, nil
@@ -120,9 +130,36 @@ const (
 	poolCQs  = 5
 )
 
-// PlanPools lists what the subjects switched on still need, the chapters with the fewest questions first. A chapter that
-// is being written now, or whose last try failed within six hours, waits. One the AI has nothing to ask from is left out:
-// asked from its name alone, it strays from the book.
+// scarce is the number of questions under which a chapter counts as empty: too few for one set.
+const scarce = 10
+
+// neededFirst puts chapters that have students before ones that have none, and among each, ones too short for a single set
+// before the rest, by how many students they have. The others follow by how few questions they hold.
+func neededFirst(a, b PoolChapter) int {
+	short := func(c PoolChapter) bool { return c.MCQ+c.MCQWaiting < scarce }
+	first := func(x, y bool) int {
+		switch {
+		case x == y:
+			return 0
+		case x:
+			return -1
+		}
+
+		return 1
+	}
+	if c := cmp.Or(first(a.Students > 0, b.Students > 0), first(short(a), short(b))); c != 0 {
+		return c
+	}
+	if short(a) {
+		return cmp.Or(b.Students-a.Students, a.MCQ+a.MCQWaiting-b.MCQ-b.MCQWaiting)
+	}
+
+	return cmp.Or(a.MCQ+a.MCQWaiting-b.MCQ-b.MCQWaiting, b.Students-a.Students)
+}
+
+// PlanPools lists what the subjects switched on still need, the chapters students need most first. A chapter that is being
+// written now, or whose last try failed within six hours, waits. One the AI has nothing to ask from is left out: asked from
+// its name alone, it strays from the book.
 func PlanPools(ctx context.Context, limit int) ([]PoolOrder, error) {
 	cfg, err := settings.Get(ctx)
 	if err != nil {
@@ -154,7 +191,7 @@ func PlanPools(ctx context.Context, limit int) ([]PoolOrder, error) {
 	}
 
 	var orders []PoolOrder
-	slices.SortStableFunc(chapters, func(a, b PoolChapter) int { return a.MCQ + a.MCQWaiting - b.MCQ - b.MCQWaiting })
+	slices.SortStableFunc(chapters, neededFirst)
 	add := func(c PoolChapter, t models.QuestionType, count int) {
 		if count > 0 && len(orders) < limit && !slices.Contains(busy, fmt.Sprintf("%d:%s", c.ID, t)) {
 			orders = append(orders, PoolOrder{c.ID, t, count})
@@ -207,6 +244,8 @@ func NextBookChapter(ctx context.Context) (*models.Chapter, error) {
 	if err != nil {
 		return nil, err
 	}
+	// The subjects with the most students are read first, each book's chapters after each other.
+	slices.SortStableFunc(chapters, func(a, b PoolChapter) int { return b.Students - a.Students })
 	for _, c := range chapters {
 		if c.Facts() || !c.Pages || wait[c.ID] || c.MissingMCQ()+c.MissingCQ() == 0 {
 			continue

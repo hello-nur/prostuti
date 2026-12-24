@@ -1,0 +1,356 @@
+# mcq 2
+সমকোণী ত্রিভুজের একটি সূক্ষ্মকোণ θ হলে বিপরীত বাহু ও অতিভুজের অনুপাতকে কী বলে?
+* $\sin\theta$
+- $\cos\theta$
+- $\tan\theta$
+- $\cot\theta$
+= $\sin\theta$ হলো বিপরীত বাহু ÷ অতিভুজ। $\cos\theta$ হলো সন্নিহিত বাহু ÷ অতিভুজ।
+
+# mcq 2
+$\sin\theta\cdot\operatorname{cosec}\theta$ এর মান কত, যেখানে θ সূক্ষ্মকোণ?
+* 1
+- 0
+- $\tan\theta$
+- $\cos^2\theta$
+= $\operatorname{cosec}\theta=\frac1{\sin\theta}$, তাই গুণফল 1।
+
+# mcq 3
+A সূক্ষ্মকোণ এবং $\sin A=\frac{8}{17}$ হলে $\cos A$ কত?
+* $\frac{15}{17}$
+- $\frac{8}{15}$
+- $\frac{9}{17}$
+- $\frac{17}{15}$
+= বিপরীত বাহু 8, অতিভুজ 17, তাই সন্নিহিত বাহু $\sqrt{289-64}=15$। $\cos A=\frac{15}{17}$।
+
+# mcq 3
+সমকোণী △PQR এ ∠Q = 90°, PQ = 20 cm ও QR = 21 cm। $\tan P$ কত?
+* $\frac{21}{20}$
+- $\frac{20}{21}$
+- $\frac{20}{29}$
+- $\frac{21}{29}$
+= P কোণের বিপরীত বাহু QR ও সন্নিহিত বাহু PQ, তাই $\tan P=\frac{QR}{PQ}=\frac{21}{20}$।
+
+# mcq 2
+নিচের কোন অভেদটি সঠিক?
+* $\sec^2\theta-\tan^2\theta=1$
+- $\sec^2\theta+\tan^2\theta=1$
+- $\operatorname{cosec}^2\theta+\cot^2\theta=1$
+- $\sin^2\theta-\cos^2\theta=1$
+= পিথাগোরাসের উপপাদ্য থেকে $\sec^2\theta=1+\tan^2\theta$ পাওয়া যায়।
+
+# mcq 3
+$\sec\theta+\tan\theta=3$ হলে $\sec\theta-\tan\theta$ এর মান কত?
+* $\frac13$
+- 3
+- −3
+- $\frac19$
+= $(\sec\theta+\tan\theta)(\sec\theta-\tan\theta)=1$, তাই নির্ণেয় মান $\frac13$।
+
+# mcq 4
+$\operatorname{cosec}\theta+\cot\theta=2$ হলে $\operatorname{cosec}\theta$ এর মান কত?
+* $\frac54$
+- $\frac34$
+- $\frac52$
+- $\frac12$
+= $\operatorname{cosec}\theta-\cot\theta=\frac12$। দুটি যোগ করলে $2\operatorname{cosec}\theta=\frac52$, তাই $\operatorname{cosec}\theta=\frac54$।
+
+# mcq 2
+$\tan30^\circ$ এর মান কোনটি?
+* $\frac1{\sqrt3}$
+- $\sqrt3$
+- 1
+- $\frac{\sqrt3}2$
+= $\tan30^\circ=\frac{\sin30^\circ}{\cos30^\circ}=\frac12\div\frac{\sqrt3}2=\frac1{\sqrt3}$।
+
+# mcq 2
+নিচের কোনটি অসংজ্ঞায়িত?
+* $\tan90^\circ$
+- $\cot90^\circ$
+- $\sin0^\circ$
+- $\sec0^\circ$
+= $\tan90^\circ=\frac{\sin90^\circ}{\cos90^\circ}$, যেখানে হর 0। শূন্য দিয়ে ভাগ করা যায় না।
+
+# mcq 3
+$\sin^2 30^\circ+\cos^2 60^\circ$ এর মান কত?
+* $\frac12$
+- 1
+- $\frac14$
+- $\frac34$
+= $\left(\frac12\right)^2+\left(\frac12\right)^2=\frac14+\frac14=\frac12$।
+
+# mcq 3
+$\tan^2 60^\circ-2\sin 30^\circ$ এর মান কত?
+* 2
+- 1
+- 3
+- $\sqrt3-1$
+= $(\sqrt3)^2-2\times\frac12=3-1=2$।
+
+# mcq 2
+$\sin(90^\circ-\theta)$ সমান কোনটি?
+* $\cos\theta$
+- $\sin\theta$
+- $\tan\theta$
+- $\sec\theta$
+= পূরক কোণের sine হলো কোণটির cosine।
+
+# mcq 3
+$\sin 38^\circ=\cos A$ এবং A সূক্ষ্মকোণ হলে A এর মান কত?
+* 52°
+- 38°
+- 142°
+- 128°
+= $\sin38^\circ=\cos(90^\circ-38^\circ)=\cos52^\circ$।
+
+# mcq 4
+$\tan 25^\circ\cdot\tan 65^\circ$ এর মান কত?
+* 1
+- 0
+- $\sqrt3$
+- $\frac12$
+= $\tan65^\circ=\cot25^\circ$, তাই $\tan25^\circ\cdot\cot25^\circ=1$।
+
+# mcq 3
+$2\sin\theta=\sqrt3$ এবং θ সূক্ষ্মকোণ হলে θ এর মান কত?
+* 60°
+- 30°
+- 45°
+- 90°
+= $\sin\theta=\frac{\sqrt3}2=\sin60^\circ$।
+
+# mcq 3
+$\cos 2A=\frac1{2}$ এবং 2A সূক্ষ্মকোণ হলে A এর মান কত?
+* 30°
+- 60°
+- 15°
+- 45°
+= $\cos2A=\cos60^\circ$, তাই 2A = 60° এবং A = 30°।
+
+# mcq 4
+$\tan(\theta+15^\circ)=1$ হলে $\cos 2\theta$ এর মান কত?
+* $\frac12$
+- $\frac{\sqrt3}2$
+- 1
+- $\frac1{\sqrt2}$
+= θ + 15° = 45°, তাই θ = 30°। $\cos60^\circ=\frac12$।
+
+# mcq 4
+$\sin\theta=\cos\theta$ এবং θ সূক্ষ্মকোণ হলে $\sin\theta+\cos\theta$ এর মান কত?
+* $\sqrt2$
+- 1
+- 2
+- $\frac1{\sqrt2}$
+= $\tan\theta=1$, তাই θ = 45°। $\frac1{\sqrt2}+\frac1{\sqrt2}=\frac2{\sqrt2}=\sqrt2$।
+
+# mcq 3
+$(1-\cos^2\theta)\operatorname{cosec}^2\theta$ এর সরলতম মান কত?
+* 1
+- 0
+- $\tan^2\theta$
+- $\cot^2\theta$
+= $1-\cos^2\theta=\sin^2\theta$ এবং $\operatorname{cosec}^2\theta=\frac1{\sin^2\theta}$।
+
+# mcq 3
+$\tan\theta\cdot\cos\theta$ এর সরল রূপ কোনটি?
+* $\sin\theta$
+- $\cos\theta$
+- $\sec\theta$
+- $\cot\theta$
+= $\frac{\sin\theta}{\cos\theta}\times\cos\theta=\sin\theta$।
+
+# mcq 4
+$5\sin A=3$ হলে $\frac{\sec A}{\tan A}$ এর মান কত?
+* $\frac53$
+- $\frac35$
+- $\frac54$
+- $\frac43$
+= $\frac{\sec A}{\tan A}=\frac1{\cos A}\times\frac{\cos A}{\sin A}=\frac1{\sin A}=\frac53$।
+
+# mcq 4
+$\tan\theta=\frac34$ হলে $\frac{4\sin\theta+\cos\theta}{4\sin\theta-\cos\theta}$ এর মান কত?
+* 2
+- $\frac12$
+- 7
+- $\frac{7}{4}$
+= লব ও হরকে $\cos\theta$ দিয়ে ভাগ করলে $\frac{4\tan\theta+1}{4\tan\theta-1}=\frac{3+1}{3-1}=2$।
+
+# mcq 3
+$\sin\theta+\cos\theta=\frac54$ হলে $\sin\theta\cos\theta$ এর মান কত?
+* $\frac9{32}$
+- $\frac9{16}$
+- $\frac{25}{32}$
+- $\frac18$
+= বর্গ করলে $1+2\sin\theta\cos\theta=\frac{25}{16}$, তাই $\sin\theta\cos\theta=\frac12\times\frac9{16}=\frac9{32}$।
+
+# mcq 2
+θ কোণ 0° থেকে 90° পর্যন্ত বাড়তে থাকলে $\cos\theta$ এর মান কীভাবে বদলায়?
+* 1 থেকে কমে 0 হয়
+- 0 থেকে বেড়ে 1 হয়
+- 1 থেকে বেড়ে 2 হয়
+- একই থাকে
+= $\cos0^\circ=1$ এবং $\cos90^\circ=0$, মাঝের মানগুলো ক্রমশ কমে।
+
+# mcq 3
+$\frac{1-\tan^2 30^\circ}{1+\tan^2 30^\circ}$ এর মান কোনটির সমান?
+* $\cos 60^\circ$
+- $\sin 60^\circ$
+- $\tan 60^\circ$
+- $\cos 30^\circ$
+= $\frac{1-\frac13}{1+\frac13}=\frac23\times\frac34=\frac12=\cos60^\circ$।
+
+# mcq 3
+সমকোণী △ABC এ ∠B = 90° এবং AC = 2BC। ∠A এর মান কত?
+* 30°
+- 60°
+- 45°
+- 15°
+= $\sin A=\frac{BC}{AC}=\frac12=\sin30^\circ$।
+
+# mcq 4
+$\cos^4\theta-\sin^4\theta$ এর সঙ্গে নিচের কোনটি সমান?
+* $2\cos^2\theta-1$
+- $1-2\cos^2\theta$
+- 1
+- $2\sin^2\theta-1$
+= $(\cos^2\theta+\sin^2\theta)(\cos^2\theta-\sin^2\theta)=\cos^2\theta-(1-\cos^2\theta)=2\cos^2\theta-1$।
+
+# mcq 4
+△ABC এ ∠C = 90°, AC = 5 cm ও AB = 13 cm হলে—
+i. $BC=12$ cm
+ii. $\sin B=\frac5{13}$
+iii. $\tan A=\frac5{12}$
+নিচের কোনটি সঠিক?
+* i ও ii
+- i ও iii
+- ii ও iii
+- i, ii ও iii
+= $BC=\sqrt{169-25}=12$। B এর বিপরীত বাহু AC = 5, তাই $\sin B=\frac5{13}$। A এর বিপরীত বাহু BC, তাই $\tan A=\frac{12}5$।
+
+# mcq 4
+θ সূক্ষ্মকোণ হলে—
+i. $\sin\theta$ এর মান 1 এর চেয়ে ছোট
+ii. $\sec\theta$ এর মান 1 এর চেয়ে বড়
+iii. $\tan\theta$ এর মান 1 এর চেয়ে বড় হতে পারে
+নিচের কোনটি সঠিক?
+* i, ii ও iii
+- i ও ii
+- i ও iii
+- ii ও iii
+= অতিভুজ বৃহত্তম বাহু, তাই $\sin\theta<1$ ও $\sec\theta>1$। আবার θ > 45° হলে $\tan\theta>1$, যেমন $\tan60^\circ=\sqrt3$।
+
+# mcq 4
+A + B = 90° হলে $\sin^2 A+\sin^2 B$ এর মান কত?
+* 1
+- 2
+- 0
+- $\frac12$
+= $\sin B=\sin(90^\circ-A)=\cos A$, তাই রাশিটি $\sin^2A+\cos^2A=1$।
+
+# cq 3
+সমকোণী △ABC এ ∠B = 90°, AB = 15 cm, BC = 8 cm এবং ∠A = θ।
+? AC এর দৈর্ঘ্য নির্ণয় কর।
+> পিথাগোরাসের উপপাদ্য অনুসারে,
+$AC=\sqrt{AB^2+BC^2}=\sqrt{15^2+8^2}=\sqrt{225+64}=\sqrt{289}=17$ cm
+? sin θ + cos θ এবং sec θ − tan θ এর মান নির্ণয় কর।
+> θ কোণের বিপরীত বাহু BC = 8, সন্নিহিত বাহু AB = 15 ও অতিভুজ AC = 17
+$\sin\theta=\frac8{17},\ \cos\theta=\frac{15}{17}$
+∴ $\sin\theta+\cos\theta=\frac{8+15}{17}=\frac{23}{17}$
+$\sec\theta=\frac{17}{15},\ \tan\theta=\frac8{15}$
+∴ $\sec\theta-\tan\theta=\frac{17-8}{15}=\frac9{15}=\frac35$
+? ত্রিভুজটির সাহায্যে দেখাও যে, (1 + sin θ)/cos θ এর মান sec θ − tan θ এর গুণাত্মক বিপরীত। যেকোনো সূক্ষ্মকোণ θ এর জন্য সম্পর্কটি প্রমাণ কর।
+> ত্রিভুজ থেকে,
+$\frac{1+\sin\theta}{\cos\theta}=\frac{1+\frac8{17}}{\frac{15}{17}}=\frac{25}{17}\times\frac{17}{15}=\frac53$
+'খ' থেকে $\sec\theta-\tan\theta=\frac35$, এবং $\frac53\times\frac35=1$
+∴ একটি অপরটির গুণাত্মক বিপরীত। (দেখানো হলো)
+যেকোনো সূক্ষ্মকোণের জন্য:
+$\frac{1+\sin\theta}{\cos\theta}=\frac1{\cos\theta}+\frac{\sin\theta}{\cos\theta}=\sec\theta+\tan\theta$
+∴ $\frac{1+\sin\theta}{\cos\theta}\times(\sec\theta-\tan\theta)=(\sec\theta+\tan\theta)(\sec\theta-\tan\theta)$
+$=\sec^2\theta-\tan^2\theta=1$
+সুতরাং সম্পর্কটি যেকোনো সূক্ষ্মকোণের জন্য সত্য। (প্রমাণিত)
+
+# cq 4
+P = 1 + cos A, Q = 1 − cos A এবং R = sin A, যেখানে A সূক্ষ্মকোণ।
+? A = 60° হলে P × Q এর মান নির্ণয় কর।
+> $P\times Q=(1+\cos60^\circ)(1-\cos60^\circ)$
+$=\left(1+\frac12\right)\left(1-\frac12\right)=\frac32\times\frac12=\frac34$
+? প্রমাণ কর যে, R/P + P/R = 2 cosec A।
+> বামপক্ষ $=\frac{\sin A}{1+\cos A}+\frac{1+\cos A}{\sin A}$
+$=\frac{\sin^2A+(1+\cos A)^2}{\sin A(1+\cos A)}$
+$=\frac{\sin^2A+1+2\cos A+\cos^2A}{\sin A(1+\cos A)}$
+$=\frac{2+2\cos A}{\sin A(1+\cos A)}$ [কারণ $\sin^2A+\cos^2A=1$]
+$=\frac{2(1+\cos A)}{\sin A(1+\cos A)}=\frac2{\sin A}$
+$=2\operatorname{cosec}A$ = ডানপক্ষ (প্রমাণিত)
+? P/Q = 3 হলে A এর মান নির্ণয় কর এবং দেখাও যে, √(P/Q) = cosec A + cot A।
+> $\frac{1+\cos A}{1-\cos A}=3$
+বা, $1+\cos A=3-3\cos A$
+বা, $4\cos A=2$
+বা, $\cos A=\frac12=\cos60^\circ$
+∴ A = 60°
+আবার, $\sqrt{\frac PQ}=\sqrt{\frac{(1+\cos A)(1+\cos A)}{(1-\cos A)(1+\cos A)}}=\sqrt{\frac{(1+\cos A)^2}{1-\cos^2A}}$
+$=\sqrt{\frac{(1+\cos A)^2}{\sin^2A}}=\frac{1+\cos A}{\sin A}$
+$=\frac1{\sin A}+\frac{\cos A}{\sin A}=\operatorname{cosec}A+\cot A$ (দেখানো হলো)
+
+# cq 4
+A ও B সূক্ষ্মকোণ এবং tan(A + B) = √3, tan(A − B) = 1/√3।
+? tan 60° × cot 30° এর মান নির্ণয় কর।
+> $\tan60^\circ=\sqrt3$ এবং $\cot30^\circ=\sqrt3$
+∴ $\tan60^\circ\times\cot30^\circ=\sqrt3\times\sqrt3=3$
+? A ও B এর মান নির্ণয় কর।
+> $\tan(A+B)=\sqrt3=\tan60^\circ$
+∴ A + B = 60° … (1)
+$\tan(A-B)=\frac1{\sqrt3}=\tan30^\circ$
+∴ A − B = 30° … (2)
+(1) ও (2) যোগ করে, 2A = 90°, বা A = 45°
+(1) থেকে (2) বিয়োগ করে, 2B = 30°, বা B = 15°
+∴ A = 45°, B = 15°
+? দেখাও যে, sin(A − B) = sin A cos(2B) − cos A sin(2B) সত্য নয়, কিন্তু sin(A + B) = 2 sin 2B cos 2B সত্য।
+> 'খ' থেকে A = 45°, B = 15°, তাই 2B = 30°।
+প্রথম উক্তি: বামপক্ষ $=\sin(45^\circ-15^\circ)=\sin30^\circ=\frac12=0.5$
+ডানপক্ষ $=\sin45^\circ\cos30^\circ-\cos45^\circ\sin30^\circ$
+$=\frac1{\sqrt2}\times\frac{\sqrt3}2-\frac1{\sqrt2}\times\frac12=\frac{\sqrt3-1}{2\sqrt2}\approx0.26$
+বামপক্ষ ও ডানপক্ষ সমান নয়, তাই উক্তিটি সত্য নয়।
+দ্বিতীয় উক্তি: বামপক্ষ $=\sin(45^\circ+15^\circ)=\sin60^\circ=\frac{\sqrt3}2$
+ডানপক্ষ $=2\sin30^\circ\cos30^\circ=2\times\frac12\times\frac{\sqrt3}2=\frac{\sqrt3}2$
+বামপক্ষ = ডানপক্ষ, তাই উক্তিটি সত্য। (দেখানো হলো)
+
+# cq 4
+x = tan θ + sin θ এবং y = tan θ − sin θ, যেখানে θ সূক্ষ্মকোণ।
+? θ = 45° হলে x + y এর মান নির্ণয় কর।
+> $x+y=(\tan\theta+\sin\theta)+(\tan\theta-\sin\theta)=2\tan\theta$
+θ = 45° হলে $x+y=2\tan45^\circ=2\times1=2$
+? প্রমাণ কর যে, xy = tan²θ sin²θ।
+> $xy=(\tan\theta+\sin\theta)(\tan\theta-\sin\theta)=\tan^2\theta-\sin^2\theta$
+$=\frac{\sin^2\theta}{\cos^2\theta}-\sin^2\theta$
+$=\sin^2\theta\left(\frac1{\cos^2\theta}-1\right)$
+$=\sin^2\theta(\sec^2\theta-1)$
+$=\sin^2\theta\tan^2\theta$ [কারণ $\sec^2\theta-1=\tan^2\theta$]
+∴ $xy=\tan^2\theta\sin^2\theta$ (প্রমাণিত)
+? x/y = 3 হলে θ এর মান নির্ণয় কর।
+> $\frac{\tan\theta+\sin\theta}{\tan\theta-\sin\theta}=3$
+যোজন-বিয়োজন করে, $\frac{2\tan\theta}{2\sin\theta}=\frac{3+1}{3-1}$
+বা, $\frac{\tan\theta}{\sin\theta}=2$
+বা, $\frac1{\cos\theta}=2$
+বা, $\cos\theta=\frac12=\cos60^\circ$
+∴ θ = 60°
+
+# cq 4
+f(θ) = 2 sin²θ + cos θ, যেখানে 0° ≤ θ ≤ 90°।
+? f(60°) এর মান নির্ণয় কর।
+> $f(60^\circ)=2\sin^260^\circ+\cos60^\circ=2\left(\frac{\sqrt3}2\right)^2+\frac12$
+$=2\times\frac34+\frac12=\frac32+\frac12=2$
+? দেখাও যে, f(30°) − f(90°) = (√3 − 3)/2।
+> $f(30^\circ)=2\left(\frac12\right)^2+\frac{\sqrt3}2=\frac12+\frac{\sqrt3}2=\frac{1+\sqrt3}2$
+$f(90^\circ)=2\times1^2+0=2$
+∴ $f(30^\circ)-f(90^\circ)=\frac{1+\sqrt3}2-2=\frac{1+\sqrt3-4}2=\frac{\sqrt3-3}2$ (দেখানো হলো)
+? f(θ) = 1 হলে θ এর মান নির্ণয় কর।
+> $2\sin^2\theta+\cos\theta=1$
+বা, $2(1-\cos^2\theta)+\cos\theta-1=0$
+বা, $2-2\cos^2\theta+\cos\theta-1=0$
+বা, $2\cos^2\theta-\cos\theta-1=0$
+বা, $2\cos^2\theta-2\cos\theta+\cos\theta-1=0$
+বা, $2\cos\theta(\cos\theta-1)+1(\cos\theta-1)=0$
+বা, $(\cos\theta-1)(2\cos\theta+1)=0$
+হয় $\cos\theta=1$, অথবা $\cos\theta=-\frac12$
+0° ≤ θ ≤ 90° হলে $\cos\theta$ ঋণাত্মক হয় না, তাই $\cos\theta=-\frac12$ গ্রহণযোগ্য নয়।
+∴ $\cos\theta=1=\cos0^\circ$
+∴ θ = 0°

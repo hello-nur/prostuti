@@ -29,8 +29,8 @@ import (
 //
 //	# cq 3
 //	the situation
-//	? a part's question (four parts, for 1, 2, 3 and 4 marks)
-//	> its model answer
+//	? a part's question (four parts for 1, 2, 3 and 4 marks, or in maths three for 2, 4 and 4)
+//	> its model answer, on one or more lines
 //
 //go:embed data/questions
 var writtenFiles embed.FS
@@ -95,7 +95,7 @@ func readWritten(block string) (actions.QuestionInput, error) {
 		sides = append(sides, en)
 	}
 	for _, s := range sides {
-		if s.stem == "" || kind == models.MCQ && (len(s.options) != 4 || s.right < 0 || s.explanation == "") || kind == models.CQ && len(s.parts) != 4 {
+		if s.stem == "" || kind == models.MCQ && (len(s.options) != 4 || s.right < 0 || s.explanation == "") || kind == models.CQ && models.CQPartMarks[len(s.parts)] == nil {
 			return actions.QuestionInput{}, fmt.Errorf("incomplete: %q", s.stem)
 		}
 	}
@@ -105,7 +105,7 @@ func readWritten(block string) (actions.QuestionInput, error) {
 	in := actions.QuestionInput{Type: kind, Stem: bn.stem, Explanation: bn.explanation, Difficulty: difficulty}
 	tr := actions.TranslationInput{Stem: en.stem, Explanation: en.explanation, Parts: en.parts}
 	for i, p := range bn.parts {
-		in.Parts = append(in.Parts, actions.PartInput{Prompt: p.Prompt, ModelAnswer: p.ModelAnswer, Marks: i + 1})
+		in.Parts = append(in.Parts, actions.PartInput{Prompt: p.Prompt, ModelAnswer: p.ModelAnswer, Marks: models.CQPartMarks[len(bn.parts)][i]})
 	}
 	if kind == models.MCQ {
 		order := []int{0, 1, 2, 3}
@@ -133,6 +133,7 @@ func readWritten(block string) (actions.QuestionInput, error) {
 func readSide(text string) writtenSide {
 	s := writtenSide{right: -1}
 	var stem []string
+	answering := false
 	for _, line := range strings.Split(text, "\n") {
 		mark, rest, _ := strings.Cut(line, " ")
 		switch mark {
@@ -147,10 +148,14 @@ func readSide(text string) writtenSide {
 			s.parts = append(s.parts, models.TranslatedPart{Prompt: rest})
 		case ">":
 			if n := len(s.parts); n > 0 {
-				s.parts[n-1].ModelAnswer = rest
+				s.parts[n-1].ModelAnswer, answering = rest, true
 			}
 		default:
-			stem = append(stem, line)
+			if answering {
+				s.parts[len(s.parts)-1].ModelAnswer += "\n" + line
+			} else {
+				stem = append(stem, line)
+			}
 		}
 	}
 	s.stem = strings.TrimSpace(strings.Join(stem, "\n"))

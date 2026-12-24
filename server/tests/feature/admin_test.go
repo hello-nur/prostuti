@@ -55,6 +55,32 @@ func TestTeachersWriteQuestionsThatWaitForReview(t *testing.T) {
 	client.ActingAs(&teacher).Get("/admin/questions").AssertOK().AssertProp("questions.total", 1)
 }
 
+func TestCreativeQuestionsHaveThreeOrFourParts(t *testing.T) {
+	client := tests.New(t)
+	reviewer := client.Create(factories.Staff(models.Reviewer))
+	chapter := chapterOf(t, client, "ssc_math", 1)
+	form := func(parts int) url.Values {
+		v := url.Values{"type": {"cq"}, "subject_id": {id(chapter.SubjectID)}, "chapter_id": {id(chapter.ID)}, "stem": {"x + y = 5"},
+			"difficulty": {"3"}, "status": {"published"}}
+		for i := range parts {
+			v.Set(fmt.Sprintf("parts[%d][prompt]", i), "Find x.")
+			v.Set(fmt.Sprintf("parts[%d][marks]", i), "4")
+		}
+		return v
+	}
+
+	client.ActingAs(&reviewer).From("/admin/questions/create").Post("/admin/questions", form(2)).AssertRedirectBackWithErrors("parts")
+	client.ActingAs(&reviewer).From("/admin/questions/create").Post("/admin/questions", form(3))
+
+	q, err := model.Query[models.Question]().WhereEq("stem", "x + y = 5").With("parts").First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(q.Parts) != 3 {
+		t.Errorf("want 3 parts, got %d", len(q.Parts))
+	}
+}
+
 func TestQuestionsNeedFourOptionsAndAMatchingChapter(t *testing.T) {
 	client := tests.New(t)
 	reviewer := client.Create(factories.Staff(models.Reviewer))

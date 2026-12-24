@@ -179,6 +179,44 @@ func TestPoolsFillOnlySubjectsSwitchedOnAndNeverTwiceAtOnce(t *testing.T) {
 	}
 }
 
+func TestPoolsWriteForSubjectsWithStudentsFirst(t *testing.T) {
+	client := tests.New(t)
+	queuetest.New(client)
+	poolOn(t, client, func(p *settings.Pool) {
+		p.Subjects, p.MCQ, p.CQ, p.Ahead = []string{"ssc_bio", "ssc_phy"}, 600, 0, 0
+	})
+	// Physics has no saved text, so its first chapter gets one here.
+	first := versionedChapter(t, client, "ssc_phy", 1)
+	if err := model.Create(client.Context(), &models.ChapterReading{ChapterID: first.ID, Version: "bn", Body: "ভৌত রাশি ও পরিমাপ"}); err != nil {
+		t.Fatal(err)
+	}
+	client.Create(factories.Student) // SSC Science, which has both subjects
+	// Whichever subject the students do not have waits, whatever its chapters hold.
+	for _, c := range []struct{ with, without string }{{"ssc_bio", "ssc_phy"}, {"ssc_phy", "ssc_bio"}} {
+		with, without := subject(t, client, c.with), subject(t, client, c.without)
+		if _, err := db.Exec(client.Context(), `create temporary table if not exists kept as select * from subject_track`); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(client.Context(), "delete from subject_track where subject_id = ?", without.ID); err != nil {
+			t.Fatal(err)
+		}
+		orders, err := actions.PlanPools(client.Context(), 1)
+		if err != nil || len(orders) != 1 {
+			t.Fatalf("want one order, got %v (%v)", orders, err)
+		}
+		chapter, err := model.Find[models.Chapter](client.Context(), orders[0].ChapterID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if chapter.SubjectID != with.ID {
+			t.Errorf("want a chapter of %s first, got one of subject %d", c.with, chapter.SubjectID)
+		}
+		if _, err := db.Exec(client.Context(), "insert into subject_track select * from kept where subject_id = ?", without.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
 func TestAChapterGrowsAheadOfItsKeenestStudent(t *testing.T) {
 	p := settings.Pool{MCQ: 40, Ahead: 20, Most: 100}
 	for seen, want := range map[int]int{0: 40, 20: 40, 35: 55, 95: 100} {

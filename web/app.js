@@ -1358,7 +1358,7 @@ VIEWS.cqbank = function () {
   if (d == null) html += '<div class="empty"><span class="spin"></span></div>';
   else if (d.error) html += '<div class="empty"><div class="art">📡</div>' + esc(d.error) + "</div>";
   else if (!d.list.length) html += '<div class="empty">' + L("No creative questions for your group yet.", "তোমার গ্রুপের জন্য এখনো সৃজনশীল প্রশ্ন নেই।") + "</div>";
-  else html += d.list.map((q, i) => '<button class="card" style="width:100%;text-align:start;display:block" data-a="cqWrite" data-i="' + i + '"><span class="tiny mute">' + esc(q.subject + " · " + q.chapter) + '</span><div class="small" style="margin-top:4px">' + esc(q.stem.length > 160 ? q.stem.slice(0, 160) + "…" : q.stem) + "</div></button>").join("");
+  else html += d.list.map((q, i) => '<button class="card" style="width:100%;text-align:start;display:block" data-a="cqWrite" data-i="' + i + '"><span class="tiny mute">' + esc(q.subject + " · " + q.chapter) + '</span><div class="small" style="margin-top:4px">' + esc(preview(q.stem)) + "</div></button>").join("");
   return {
     title, nav: false, html,
     after: () => {
@@ -1371,12 +1371,13 @@ VIEWS.cqbank = function () {
     }
   };
 };
+const preview = t => { t = delatex(t); return t.length > 160 ? t.slice(0, 160) + "…" : t; };
 ACT.cqWrite = d => { const q = cqBankCache && cqBankCache.list[Number(d.i)]; if (q) go("cqwrite", { q, photos: {} }); };
 VIEWS.cqwrite = function (p) {
   const q = p.q, title = L("Your answer", "তোমার উত্তর");
   if (p.result) return cqResult(p.result, title);
-  const html = '<div class="card cq">' + md(q.stem) + (q.image ? '<img src="' + esc(q.image) + '" alt="" style="max-width:100%;margin-top:8px">' : "") + "</div>" +
-    (q.parts || []).map((x, i) => '<div class="card"><b>' + esc(x.label) + ") " + esc(x.prompt) + ' <span class="pill">' + N(x.marks) + '</span></b><textarea class="in" id="cqa' + (i + 1) + '" rows="4" style="margin-top:8px" placeholder="' + L("Your answer", "তোমার উত্তর") + '"></textarea>' +
+  const html = '<div class="card cq">' + (q.stem.indexOf("$") < 0 ? md(q.stem) : mathHtml(q.stem)) + (q.image ? '<img src="' + esc(q.image) + '" alt="" style="max-width:100%;margin-top:8px">' : "") + "</div>" +
+    (q.parts || []).map((x, i) => '<div class="card"><b>' + esc(x.label) + ") " + mathHtml(x.prompt) + ' <span class="pill">' + N(x.marks) + '</span></b><textarea class="in" id="cqa' + (i + 1) + '" rows="4" style="margin-top:8px" placeholder="' + L("Your answer", "তোমার উত্তর") + '"></textarea>' +
       '<button class="btn line" style="margin-top:6px" data-a="cqPhoto" data-n="' + (i + 1) + '">' + (p.photos[i + 1] ? "✅ " + L("Photo added", "ছবি যোগ হয়েছে") : "📷 " + L("Add a photo of your handwriting", "হাতের লেখার ছবি দাও")) + "</button></div>").join("") +
     (p.sending ? '<div class="card row"><span class="spin"></span><b>' + L("Marking your answer…", "মূল্যায়ন হচ্ছে…") + "</b></div>" : '<button class="btn block" data-a="cqSend">' + L("Mark my answer", "মূল্যায়ন করো") + "</button>");
   return { title, nav: false, html };
@@ -1389,9 +1390,9 @@ function cqResult(r, title) {
     : '<div class="card"><div style="font-size:30px;font-weight:700">' + N(r.total) + ' <span class="small mute">/ ' + N(r.max) + '</span></div><p class="small">' + (share >= 0.8 ? L("Excellent work!", "চমৎকার!") : share >= 0.5 ? L("Good effort. Read what was missing and you will get there.", "ভালো চেষ্টা! কী বাদ ছিল দেখে নাও।") : L("Every answer you write makes the next one better. Start with the smallest part, compare it with the model answer, and try again.", "প্রতিটি উত্তর পরেরটিকে ভালো করে। ছোট অংশ দিয়ে শুরু করো, আদর্শ উত্তরের সাথে মেলাও, আবার চেষ্টা করো।")) + "</p></div>";
   html += (r.question.parts || []).map(x => {
     const a = byId[x.id], m = a ? (a.teacher_marks != null ? a.teacher_marks : a.ai_marks) : 0;
-    return '<div class="card"><b>' + esc((r.question.type === "structured" ? "abcdefgh" : "কখগঘ")[x.part - 1] || x.part) + ") " + esc(x.prompt) + ' <span class="pill">' + N(m == null ? 0 : m) + " / " + N(x.marks) + "</span></b>" +
+    return '<div class="card"><b>' + esc((r.question.type === "structured" ? "abcdefgh" : "কখগঘ")[x.part - 1] || x.part) + ") " + mathHtml(x.prompt) + ' <span class="pill">' + N(m == null ? 0 : m) + " / " + N(x.marks) + "</span></b>" +
       (a && a.missing ? '<p class="small"><b>' + L("Missing: ", "যা ছিল না: ") + "</b>" + esc(a.missing) + "</p>" : "") + (a && a.feedback ? '<p class="small mute">💡 ' + esc(a.feedback) + "</p>" : "") +
-      (x.model_answer ? '<details class="ans"><summary>' + L("Model answer", "আদর্শ উত্তর") + "</summary><div>" + md(x.model_answer) + "</div></details>" : "") + "</div>";
+      (x.model_answer ? '<details class="ans"><summary>' + L("Model answer", "আদর্শ উত্তর") + "</summary><div>" + (x.model_answer.indexOf("$") < 0 ? md(x.model_answer) : mathHtml(x.model_answer)) + "</div></details>" : "") + "</div>";
   }).join("");
   return { title, nav: false, html, after: () => { if (r.answer.status === "pending") setTimeout(cqPoll, 3000); } };
 }
