@@ -1383,6 +1383,7 @@ export const bn = {
     'The paper': 'প্রশ্নপত্র',
     'Hide all answers': 'সব উত্তর লুকাও',
     'Show all answers': 'সব উত্তর দেখাও',
+    Bangla: 'বাংলা',
     'Bangla version': 'বাংলা ভার্সন',
     'English version': 'ইংরেজি ভার্সন',
     'Choose your version': 'তোমার ভার্সন বেছে নাও',

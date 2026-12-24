@@ -93,12 +93,12 @@ export default function Show({
                 <Link href={`/subjects/${subject.slug}`} className="text-sm font-semibold text-pri hover:underline">
                     ← {say(subject.name_en, subject.name_bn)}
                 </Link>
-                {!subject.one_version && <VersionSwitch />}
+                {!subject.one_version && <VersionSwitch short />}
             </div>
 
             {book ? (
                 <>
-                    <h1 className="mt-4 text-2xl font-bold">{title}</h1>
+                    <h1 className="mt-2 text-xl font-bold sm:mt-4 sm:text-2xl short:mt-2">{title}</h1>
                     {book.version !== version && !subject.one_version && (
                         <p className="mt-4 rounded-lg bg-warn-soft px-4 py-2 text-sm text-warn">
                             {version === 'bn'
