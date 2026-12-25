@@ -57,3 +57,13 @@ Step 2 of the website upgrade. Website only: the Android app follows once the we
 **Admin:** Admission units (subjects, groups, mock test settings, official site, past question links, show or hide) and Circulars (choose the unit a date is for). Student portal shows or hides the page.
 
 **Tests:** every seeded unit and link, deploys that keep staff changes, practice and mock tests in Bangla for English version students, limits, the menu by group, admin permission, and a browser run on phone and computer (`tests/browser/admission.py`).
+
+### P.7 Board papers in three taps
+
+- [x] Done. Website only.
+
+**Build:** `/papers` starts with SSC or HSC, then the subject, then the year, and opens the real paper on the site that has it, naming the site. It uses the same links as `/official`, now from 2020 to 2026, and starts with the student's own exam and group. Whole papers on Prostuti show below once there are any. The menu shows the page when the group has either.
+
+**Admin:** Board notices, as in P.5. "Boards not noted yet" is for a page whose boards nobody has listed.
+
+**Tests:** own exam and group, the other exam, hidden links and the menu in `server/tests/feature/past_papers_test.go`; the three taps on phone and computer in `server/tests/browser/board_papers.py`.

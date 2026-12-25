@@ -106,8 +106,8 @@ func TestStudentsFindPastBoardPapersWithTheirSource(t *testing.T) {
 		}
 	}
 	all, err := actions.PaperLinks(client.Context(), "", "")
-	if err != nil || len(all) != 132 {
-		t.Fatalf("want 132 links kept once each, got %d (%v)", len(all), err)
+	if err != nil || len(all) != 256 {
+		t.Fatalf("want 256 links kept once each, got %d (%v)", len(all), err)
 	}
 	for _, p := range all {
 		if len(p.MCQBoards.V)+len(p.CQBoards.V) == 0 {
@@ -116,10 +116,10 @@ func TestStudentsFindPastBoardPapersWithTheirSource(t *testing.T) {
 	}
 
 	science := client.Create(studentFrom("ssc-science", "Dhaka"))
-	client.ActingAs(&science).Get("/official").AssertOK().AssertProp("counts.question", 36).AssertProp("papers", []any{})
-	client.ActingAs(&science).Get("/official?kind=question").AssertOK().AssertProp("papers.35.year", 2024).AssertPropMissing("papers.36").
+	client.ActingAs(&science).Get("/official").AssertOK().AssertProp("counts.question", 69).AssertProp("papers", []any{})
+	client.ActingAs(&science).Get("/official?kind=question").AssertOK().AssertProp("papers.68.year", 2020).AssertPropMissing("papers.69").
 		AssertProp("papers.0.source_name", "Satt Academy").AssertProp("papers.0.year", 2026)
-	client.ActingAs(&science).Get("/official?kind=question&levels=all").AssertProp("papers.131.year", 2024)
+	client.ActingAs(&science).Get("/official?kind=question&levels=all").AssertProp("papers.255.year", 2020)
 
 	paper := all[0]
 	path := "/admin/official/papers/" + strconv.FormatInt(paper.ID, 10)
@@ -133,7 +133,7 @@ func TestStudentsFindPastBoardPapersWithTheirSource(t *testing.T) {
 	as.Post("/admin/official/papers", form).AssertInvalid("link")
 	as.Put(path, form).AssertRedirectBackWithoutErrors()
 	client.AssertDatabaseHas("audit_logs", db.Values{"action": "paper_link.updated"})
-	if left, _ := actions.PaperLinks(client.Context(), "", ""); len(left) != 131 {
+	if left, _ := actions.PaperLinks(client.Context(), "", ""); len(left) != 255 {
 		t.Fatalf("want the hidden papers gone, got %d", len(left))
 	}
 	form.Del("mcq_boards[]")

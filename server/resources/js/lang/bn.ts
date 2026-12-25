@@ -1352,7 +1352,12 @@ export const bn = {
     day: 'দিন',
     'Follow the result': 'ফলের খবর চাই',
     'Past papers': 'বিগত প্রশ্নপত্র',
-    'Whole papers to read, practise or sit': 'পুরো প্রশ্নপত্র পড়ো, অনুশীলন করো বা পরীক্ষা দাও',
+    'Board papers by subject and year': 'বিষয় ও সাল ধরে বোর্ডের প্রশ্ন',
+    'Board question papers': 'বোর্ডের প্রশ্নপত্র',
+    'Choose a subject': 'বিষয় বেছে নাও',
+    'Choose your exam, a subject and a year.': 'পরীক্ষা, বিষয় ও সাল বেছে নাও।',
+    'Papers to practise here': 'এখানেই অনুশীলনের প্রশ্নপত্র',
+    'open to see the boards': 'কোন কোন বোর্ড, খুলে দেখো',
     'Back to the paper': 'প্রশ্নপত্রে ফিরে যাও',
     'Choose a paper, then read it, practise it, or sit it with a timer.':
         'একটি প্রশ্নপত্র বেছে নাও, তারপর পড়ো, অনুশীলন করো বা সময় ধরে পরীক্ষা দাও।',
