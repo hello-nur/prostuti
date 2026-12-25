@@ -21,6 +21,7 @@ import (
 	"app/handlers/adminchaptersheets"
 	"app/handlers/admincirculars"
 	"app/handlers/adminclasses"
+	"app/handlers/admincomingsoon"
 	"app/handlers/admincommunity"
 	"app/handlers/admincosts"
 	"app/handlers/admincoverage"
@@ -133,6 +134,7 @@ func Admin(route *routing.Router) {
 	questions.Post("/question-media", questionmedia.Store).Name("question-media.store").Middleware(middleware.ThrottlePerMinute(60).WithBucket("question-media"))
 
 	route.Middleware(gate.Can(permissions.QuestionsView)).Get("/coverage", admincoverage.Index).Name("coverage.index")
+	route.Middleware(gate.Can(permissions.QuestionsView)).Get("/coming-soon", admincomingsoon.Index).Name("coming-soon.index")
 
 	route.Middleware(gate.Can(permissions.QuestionsPublish, permissions.AdaptiveManage)).Get("/adaptive", adminadaptive.Index).Name("adaptive.index")
 	adaptive := route.Middleware(gate.Can(permissions.AdaptiveManage))

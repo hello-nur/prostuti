@@ -138,7 +138,7 @@ func (u *User) LevelSlug() string {
 func (u *User) HasEnglishVersion() bool {
 	level := u.LevelSlug()
 
-	return level == "" || slices.Contains(englishLevels, level)
+	return level == "" || LevelHasEnglish(level)
 }
 
 // Version is the version of the curriculum the user studies in: Bangla unless they chose English and their group has it.
