@@ -69,7 +69,7 @@ It pulls the code, installs frontend packages, builds the server and the fronten
 
 Before it changes anything, it keeps the running version as `prostuti.prev` and `public/build.prev`. The new server is built beside the old one, so a build error leaves the live site untouched.
 
-Settings: `APP_DIR` (default: the folder above this script) and `HEALTH_URL` (default `http://127.0.0.1:8000/up`; change it if `SERVER_PORT` is not 8000).
+Settings: `APP_DIR` (default: the folder above this script) `HEALTH_URL` (default `http://127.0.0.1:8000/up`; change it if `SERVER_PORT` is not 8000) and `HEALTH_WAIT`, the seconds to wait for it (default 120). If `/up` does not answer in time, the script shows the last error and warns when `prostuti-web` crashed and systemd started it again; the site may still come up by itself, so check it and run the deploy again to record it.
 
 ## Deploy from GitHub
 
