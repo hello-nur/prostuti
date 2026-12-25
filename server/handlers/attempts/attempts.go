@@ -328,7 +328,13 @@ func Show(r *web.Request) *web.Response {
 		}
 	}
 
+	battle, err := actions.BattleOfAttempt(r, &attempt)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Attempts/Show", inertia.Props{
+		"battle":    battle,
 		"cards":     cards,
 		"fresh":     fresh,
 		"exam":      exam,

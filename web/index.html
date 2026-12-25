@@ -101,6 +101,12 @@ textarea.in{min-height:96px;resize:vertical}
 .pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600;background:var(--pri-soft);color:var(--pri)}
 .linkbtn{border:0;background:none;padding:0;color:var(--pri);font-weight:600;text-decoration:underline;cursor:pointer}
 .pill.r{background:var(--red-soft);color:var(--red)}.pill.a{background:var(--amber-soft);color:var(--amber)}
+/* battle seats: the bubbles of an answer sheet */
+.seats{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 4px}
+.seats li{width:54px;text-align:center;font-size:12.5px}.seats b,.seats li>span:last-child{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.seats li>span:last-child:not(.seat){color:var(--mute)}
+.seat{width:50px;height:50px;border-radius:50%;border:2px solid var(--red);color:var(--red);background:none;display:grid;place-items:center;font-size:19px;font-weight:700;margin:0 auto 4px}
+.seat.on{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.row>.seat{margin:0}.seat.big{width:128px;height:128px;border-width:4px;border-color:var(--pri);color:var(--pri);font-size:56px;margin:14px auto}
 /* chat */
 .msg{max-width:88%;padding:10px 14px;border-radius:16px;margin:0 0 10px;white-space:pre-wrap;font-size:15.5px}
 .msg.u{margin-left:auto;background:var(--pri);color:var(--pri-ink);border-bottom-right-radius:4px}

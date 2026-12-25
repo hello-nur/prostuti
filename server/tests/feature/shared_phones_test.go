@@ -55,11 +55,12 @@ func TestStudentsReportOthersAndModeratorsWarnOrBlock(t *testing.T) {
 	client.ActingAs(&mim).From("/friends").Post("/group-members", url.Values{"code": {group.InviteCode}}).AssertRedirectBackWithoutErrors()
 	client.ActingAs(&tuli).From("/friends").Post("/group-members", url.Values{"code": {group.InviteCode}}).AssertRedirectBackWithoutErrors()
 
-	// Group members see each other's ids so they can report one; strangers cannot be reported.
+	// Group members see each other's ids so they can report one; strangers who hid themselves cannot be reported.
 	client.ActingAs(&rafi).Get("/friends").AssertOK().AssertProp("groups.0.people.1.id", float64(mim.ID))
 	client.ActingAs(&rafi).From("/friends").Post(fmt.Sprintf("/users/%d/reports", mim.ID), url.Values{"reason": {"Rude messages"}, "place": {"group"}}).AssertRedirectBackWithoutErrors()
 	client.ActingAs(&rafi).From("/friends").Post(fmt.Sprintf("/users/%d/reports", mim.ID), url.Values{"reason": {"Again"}, "place": {"group"}}).AssertRedirectBackWithoutErrors()
 	tokenBrowser(t, client, &tuli).PostJSON(fmt.Sprintf("/api/v1/users/%d/reports", mim.ID), map[string]any{"place": "group"}).AssertNoContent()
+	client.ActingAs(&stranger).From("/friends").Put("/friend-settings", url.Values{"listed": {"0"}}).AssertRedirectBackWithoutErrors()
 	client.ActingAs(&rafi).From("/friends").Post(fmt.Sprintf("/users/%d/reports", stranger.ID), url.Values{"reason": {"x"}}).AssertNotFound()
 	client.ActingAs(&rafi).From("/friends").Post(fmt.Sprintf("/users/%d/reports", rafi.ID), url.Values{}).AssertRedirectBackWithErrors("user")
 	client.AssertDatabaseCount("user_reports", 2)

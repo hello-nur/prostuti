@@ -90,6 +90,9 @@ type Settings struct {
 	// Community limits friends' challenges and study groups.
 	Community Community `json:"community"`
 
+	// Battles sets the live quiz battles: whether they are on, and their limits.
+	Battles Battles `json:"battles"`
+
 	// Leagues sets the size of weekly leagues, how many move up and down each Saturday, and the tiers' names.
 	Leagues Leagues `json:"leagues"`
 
@@ -357,6 +360,22 @@ type Community struct {
 	BlockedWords []string `json:"blocked_words"`
 }
 
+// Battles are the rules of live quiz battles.
+type Battles struct {
+	On bool `json:"on"`
+	// StudentList lets students see and search others, to invite them or to ask to be friends.
+	StudentList bool `json:"student_list"`
+	PerDay      int  `json:"per_day"`
+	MaxPlayers  int  `json:"max_players"`
+	// Questions is how many every battle has, so a student only picks a subject.
+	Questions          int `json:"questions"`
+	SecondsPerQuestion int `json:"seconds_per_question"`
+}
+
+func DefaultBattles() Battles {
+	return Battles{On: true, StudentList: true, PerDay: 10, MaxPlayers: 5, Questions: 10, SecondsPerQuestion: 30}
+}
+
 func DefaultCommunity() Community {
 	return Community{ChallengesPerDay: 5, GroupSize: 20, SchoolMinActive: 3, BlockedWords: DefaultBlockedWords()}
 }
@@ -504,6 +523,7 @@ func Defaults() Settings {
 		App:                  DefaultApp(),
 		Leagues:              DefaultLeagues(),
 		Community:            DefaultCommunity(),
+		Battles:              DefaultBattles(),
 		Notifications:        DefaultNotifications(),
 		CQMarking:            DefaultCQMarking(),
 		Pool:                 DefaultPool(),

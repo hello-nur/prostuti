@@ -11,7 +11,7 @@ const (
 )
 
 // Places a student can report another from.
-var UserReportPlaces = []string{"group", "friends", "challenge", "leaderboard", "class"}
+var UserReportPlaces = []string{"group", "friends", "challenge", "battle", "leaderboard", "class"}
 
 // UserReport is a student's report on another student, for moderators to warn, block or dismiss.
 type UserReport struct {

@@ -637,11 +637,13 @@ function ChapterRow({ chapter, curricula }: { chapter: Chapter & { topics?: Topi
     const [curriculum, setCurriculum] = useState(chapter.curriculum ?? '2012');
     const [nameBn, setNameBn] = useState(chapter.name_bn ?? '');
     const [nameEn, setNameEn] = useState(chapter.name_en ?? '');
+    const [importance, setImportance] = useState(chapter.importance);
     const same =
         name === chapter.name &&
         curriculum === chapter.curriculum &&
         nameBn === (chapter.name_bn ?? '') &&
-        nameEn === (chapter.name_en ?? '');
+        nameEn === (chapter.name_en ?? '') &&
+        importance === chapter.importance;
     const [open, setOpen] = useState(false);
     const add = useForm({ chapter_id: chapter.id, name: '' });
 
@@ -668,7 +670,7 @@ function ChapterRow({ chapter, curricula }: { chapter: Chapter & { topics?: Topi
                     onClick={() =>
                         router.put(
                             `/admin/chapters/${chapter.id}`,
-                            { name, curriculum, name_bn: nameBn, name_en: nameEn },
+                            { name, curriculum, name_bn: nameBn, name_en: nameEn, importance },
                             save,
                         )
                     }
@@ -693,7 +695,17 @@ function ChapterRow({ chapter, curricula }: { chapter: Chapter & { topics?: Topi
                     {chapter.sheet_updated_at ? 'Sheet ✓' : 'Sheet'}
                 </Link>
             </div>
-            <div className="mt-2 grid gap-2 pl-9 sm:grid-cols-2">
+            <div className="mt-2 grid gap-2 pl-9 sm:grid-cols-3">
+                <select
+                    className="field py-1.5 text-sm"
+                    aria-label={`Chapter ${chapter.number} importance`}
+                    value={importance}
+                    onChange={(e) => setImportance(Number(e.target.value) as Chapter['importance'])}
+                >
+                    <option value={0}>No label</option>
+                    <option value={1}>Important</option>
+                    <option value={2}>Most important</option>
+                </select>
                 <input
                     className="field py-1.5 text-sm"
                     placeholder="Name in the Bangla version, if different"

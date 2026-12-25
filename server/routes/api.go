@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
 
+	"app/gate"
 	"app/handlers/api"
 	"app/handlers/ieltsspeakings"
 	"app/handlers/inbox"
@@ -29,7 +30,7 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Post("/auth/otp", api.SendCode).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-otp"))
 	route.Post("/auth/otp/verify", api.VerifyCode).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-otp-verify"))
 
-	route.Middleware(auth.Via(api.User), middleware.ThrottlePerMinute(120).WithBucket("api-user")).Group(func(route *routing.Router) {
+	route.Middleware(auth.Via(api.User), middleware.ThrottlePerMinute(120).WithBucket("api-user"), gate.Seen{}).Group(func(route *routing.Router) {
 		route.Delete("/auth/token", api.Logout)
 		route.Get("/me", api.Me)
 		route.Get("/parent-code", parentcodes.Show)
@@ -83,6 +84,14 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Post("/challenges", api.StartChallenge).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-challenges"))
 		route.Get("/challenges/{challenge}", api.Challenge)
 		route.Post("/challenges/{challenge}/attempt", api.AcceptChallenge)
+		route.Get("/battles", api.Battles).Middleware(middleware.ThrottlePerMinute(60).WithBucket("api-battles"))
+		route.Post("/battles", api.CreateBattle).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-battle-starts"))
+		route.Post("/battles/{battle}/seat", api.JoinBattle).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-battle-joins"))
+		route.Get("/battles/{battle}", api.Battle).Middleware(middleware.ThrottlePerMinute(90).WithBucket("api-battle-views"))
+		route.Delete("/battles/{battle}", api.LeaveBattle)
+		route.Post("/battles/{battle}/start", api.StartBattle)
+		route.Post("/battles/{battle}/invites", api.InviteToBattle).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-battle-invites"))
+		route.Post("/battles/{battle}/attempt", api.PlayBattle)
 		route.Post("/groups", api.CreateGroup).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-groups"))
 		route.Post("/groups/join", api.JoinGroup).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-group-joins"))
 		route.Delete("/groups/{group}", api.LeaveGroup)

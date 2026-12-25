@@ -153,6 +153,8 @@ export interface Chapter {
     name_bn?: string | null;
     name_en?: string | null;
     curriculum?: string;
+    /** What to study first: 1 is important, 2 most important. */
+    importance: 0 | 1 | 2;
     questions_count?: number;
     sheet_updated_at?: string | null;
     /** Whether the reader has a text to open for the chapter. */
@@ -179,7 +181,7 @@ export interface Video {
 
 export interface Attempt {
     id: number;
-    mode: 'practice' | 'mock' | 'exam' | 'ai' | 'daily' | 'placement';
+    mode: 'practice' | 'mock' | 'exam' | 'ai' | 'daily' | 'placement' | 'battle';
     ai_status: 'pending' | 'ready' | 'failed' | null;
     ai_error: string | null;
     title: string;

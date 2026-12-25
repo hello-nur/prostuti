@@ -70,6 +70,8 @@ type Friend struct {
 	FriendshipID int64  `json:"friendship_id"`
 	UserID       int64  `json:"user_id"`
 	Name         string `json:"name"`
+	// Online is false too for a friend who hid themselves from the list of students.
+	Online bool `json:"online"`
 }
 
 // AddFriend sends a friend request to the student whose code it is, or accepts theirs if they already asked.
@@ -84,14 +86,27 @@ func AddFriend(ctx context.Context, userID int64, code string) (accepted bool, e
 	if friend.UserID == userID {
 		return false, ErrSelf
 	}
+	// A student who reported this one stays out of reach, without saying why.
+	reported, err := db.Table("user_reports").WhereEq("user_id", friend.UserID).WhereEq("reported_id", userID).Exists(ctx)
+	if err != nil {
+		return false, err
+	}
+	if reported {
+		return false, ErrNoSuchCode
+	}
 
+	return befriend(ctx, userID, friend.UserID)
+}
+
+// befriend sends the request, or accepts the one the other student sent.
+func befriend(ctx context.Context, userID, friendID int64) (accepted bool, err error) {
 	now := date.Now(ctx)
-	n, err := db.Table("friendships").WhereEq("user_id", friend.UserID).WhereEq("friend_id", userID).WhereNull("accepted_at").
+	n, err := db.Table("friendships").WhereEq("user_id", friendID).WhereEq("friend_id", userID).WhereNull("accepted_at").
 		Update(ctx, db.Values{"accepted_at": now, "updated_at": now})
 	if err != nil || n == 1 {
 		return n == 1, err
 	}
-	added, err := db.Table("friendships").InsertOrIgnore(ctx, db.Values{"user_id": userID, "friend_id": friend.UserID, "created_at": now, "updated_at": now})
+	added, err := db.Table("friendships").InsertOrIgnore(ctx, db.Values{"user_id": userID, "friend_id": friendID, "created_at": now, "updated_at": now})
 	if err != nil || added == 0 {
 		return false, err
 	}
@@ -100,7 +115,7 @@ func AddFriend(ctx context.Context, userID int64, code string) (accepted bool, e
 		return false, err
 	}
 
-	return false, Notify(ctx, []int64{friend.UserID}, Note{
+	return false, Notify(ctx, []int64{friendID}, Note{
 		Kind: models.NoteSocial, TitleEn: "New friend request", TitleBn: "নতুন বন্ধুত্বের অনুরোধ",
 		BodyEn: me.Name + " wants to be your study friend.", BodyBn: me.Name + " তোমার পড়ার বন্ধু হতে চায়।", URL: "/friends",
 		Dedupe: fmt.Sprintf("friend:%d", userID),
@@ -109,13 +124,14 @@ func AddFriend(ctx context.Context, userID int64, code string) (accepted bool, e
 
 // FriendsOf lists the student's friends, and the requests waiting for them to accept.
 func FriendsOf(ctx context.Context, userID int64) (friends, requests []Friend, err error) {
-	friends, err = db.Select[Friend](ctx, `select f.id as friendship_id, u.id as user_id, u.name from friendships f
-		join users u on u.id = case when f.user_id = ? then f.friend_id else f.user_id end
-		where (f.user_id = ? or f.friend_id = ?) and f.accepted_at is not null and u.blocked_at is null order by u.name`, userID, userID, userID)
+	friends, err = db.Select[Friend](ctx, `select f.id as friendship_id, u.id as user_id, u.name, coalesce(s.listed and s.last_seen_at > ?, false) as online
+		from friendships f join users u on u.id = case when f.user_id = ? then f.friend_id else f.user_id end left join students s on s.user_id = u.id
+		where (f.user_id = ? or f.friend_id = ?) and f.accepted_at is not null and u.blocked_at is null order by online desc, u.name`,
+		date.Now(ctx).Add(-OnlineFor), userID, userID, userID)
 	if err != nil {
 		return nil, nil, err
 	}
-	requests, err = db.Select[Friend](ctx, `select f.id as friendship_id, u.id as user_id, u.name from friendships f
+	requests, err = db.Select[Friend](ctx, `select f.id as friendship_id, u.id as user_id, u.name, false as online from friendships f
 		join users u on u.id = f.user_id where f.friend_id = ? and f.accepted_at is null and u.blocked_at is null order by f.created_at`, userID)
 
 	return friends, requests, err
@@ -143,7 +159,7 @@ func MatchContacts(ctx context.Context, userID int64, phones []string) ([]Friend
 	}
 	slices.Sort(tails)
 
-	return db.Select[Friend](ctx, `select 0 as friendship_id, u.id as user_id, u.name from users u join students s on s.user_id = u.id
+	return db.Select[Friend](ctx, `select 0 as friendship_id, u.id as user_id, u.name, false as online from users u join students s on s.user_id = u.id
 		where s.findable and u.id <> ? and u.blocked_at is null and u.phone is not null
 		and right(regexp_replace(u.phone, '\D', '', 'g'), 10) = any(cast(? as text[])) order by u.name limit 100`, userID, slices.Compact(tails))
 }

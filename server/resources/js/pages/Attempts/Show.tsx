@@ -98,10 +98,13 @@ export default function Show({
     reasons,
     cards = [],
     fresh = [],
+    battle,
     writing = null,
     problem = '',
 }: {
     problem?: string;
+    /** The battle this sheet was played in, if any. */
+    battle: number | null;
     writing?: Writing | null;
     cards?: Card[];
     fresh?: number[];
@@ -113,7 +116,7 @@ export default function Show({
 }) {
     const finished = !!attempt.submitted_at;
     // Exam sittings work like mock tests: answers can change until submission and show only afterwards.
-    const mock = attempt.mode === 'mock' || attempt.mode === 'exam' || attempt.mode === 'placement';
+    const mock = attempt.mode === 'mock' || attempt.mode === 'exam' || attempt.mode === 'placement' || battle !== null;
     // A running test hides the menus, so nothing pulls the student away. Practice and the Daily Dose keep them.
     const focus = mock && !finished;
     const [listOpen, setListOpen] = useState(false);
@@ -258,7 +261,8 @@ export default function Show({
             confirm: t('Leave'),
             cancel: t('Stay in the test'),
         });
-        if (sure) afterAnswers(() => router.visit(exam ? `/exams/${exam.id}` : '/dashboard'));
+        if (sure)
+            afterAnswers(() => router.visit(exam ? `/exams/${exam.id}` : battle ? `/battles/${battle}` : '/dashboard'));
     };
 
     // Closing or reloading the tab during a test asks first.
@@ -436,6 +440,11 @@ export default function Show({
                     {waiting && exam && <Waiting exam={exam} />}
                     {finished && !waiting && (
                         <Result attempt={attempt} exam={exam} filter={filter} setFilter={setFilter} />
+                    )}
+                    {battle && finished && (
+                        <Link href={`/battles/${battle}`} className="btn-pri mt-3">
+                            {t('Back to the battle')}
+                        </Link>
                     )}
                     {attempt.mode === 'placement' && finished && (
                         <Link

@@ -192,3 +192,27 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 **Build:** an MCQ sits on an answer-sheet card with OMR bubbles for its options, and a creative question shows its marks and opens its model answers one part at a time. Practice, the Daily Dose and creative questions show one question at a time, with previous and next buttons and the arrow keys. A running test and a finished set stay one long page. Every set has a question list, beside the question on a computer and over the page elsewhere: each row has its number, right, wrong or answered, a preview with its formulas drawn, and a bookmark. The list can show only what is left, wrong or saved. A creative question in it shows the marks the student's last answer got.
 
 **Tests:** marks in the creative list in `server/tests/feature/cq_marking_test.go`; moving between questions and the list in the browser check.
+
+### S.15 Live battle
+
+- [x] Done, on the website and in the app.
+
+**Build:** a student picks a subject, invites players and starts; everyone answers the same questions at the same time and sees one result. The host invites friends or other students of the same group from a list. The result names the top three and the student's own place, never the bottom. Staff set the switch, the number of questions, the seconds for each, the players and the daily limit under Admin → Study groups.
+
+**Tests:** `server/tests/feature/battles_test.go`; a website student and an app student playing one battle in `server/tests/browser/battle.py`.
+
+### S.16 Find other students
+
+- [x] Done, on the website and in the app.
+
+**Build:** Friends lists other students with "Add friend", those online first, and searches by name, school or college. The same list and search invite players to a battle. It shows a name, class, school and who is online, never a phone number, email or picture. Class 1–5 students neither see it nor are in it, a student can hide, a report hides the two from each other, and staff can turn the list off. The friend code stays for finding one exact person.
+
+**Tests:** `server/tests/feature/people_test.go`; the search on the website and in the app in `server/tests/browser/battle.py`.
+
+### S.17 Important chapters
+
+- [x] Done. Website only.
+
+**Build:** staff mark a chapter "Important" or "Most important" in Admin → Syllabus. Students see the label on the subject page and practise those chapters with one button. SSC Physics starts with labels counted from 15 board papers.
+
+**Tests:** `server/tests/feature/chapter_importance_test.go`.

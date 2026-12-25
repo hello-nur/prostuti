@@ -39,6 +39,11 @@ export default function Privacy() {
                     To rank students on leaderboards. Leaderboards show your name and district to other students in your
                     group; nothing else.
                 </li>
+                <li>
+                    To help students find classmates. Students from Class 6 up can see and search each other by name,
+                    school or college, and see a name, class, school and who is online. You can hide yourself on the
+                    Friends page. Students of Class 1 to 5 are never listed.
+                </li>
                 <li>To fix wrong questions that students report, and to improve questions using answer statistics.</li>
                 <li>To send sign-in codes by SMS when you use phone sign-in.</li>
             </ul>

@@ -2,7 +2,8 @@ import type { Attempt } from '@/types';
 import { dateLocale, language, t } from '@/lib/lang';
 
 export function scoreText(a: Attempt): string {
-    if (!a.submitted_at && (a.mode === 'mock' || a.mode === 'exam' || a.mode === 'placement')) return t('In progress');
+    if (!a.submitted_at && (a.mode === 'mock' || a.mode === 'exam' || a.mode === 'placement' || a.mode === 'battle'))
+        return t('In progress');
     const answered = a.correct + a.wrong;
     if (!a.submitted_at && answered === 0) return t('Not started');
     if (a.mode === 'practice' || a.mode === 'daily') return t('{0}/{1} correct', a.correct, answered || 0);
@@ -27,6 +28,7 @@ const titleStart: [RegExp, () => string][] = [
     [/^Mock test: /, () => `${t('Mock test')}: `],
     [/^AI practice: /, () => `${t('AI practice')}: `],
     [/^AI test: /, () => `${t('AI test')}: `],
+    [/^Battle: /, () => `${t('Battle')}: `],
     [/^Daily Dose /, () => `${t('Daily Dose')} `],
     [/^Review /, () => `${t('Review')} `],
     [/^Placement test$/, () => t('Placement test')],
