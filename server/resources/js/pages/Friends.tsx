@@ -1,13 +1,14 @@
 import { router, useForm, usePage } from '@inertiajs/react';
 import type { SharedProps } from '@/types';
 import { say, t } from '@/lib/lang';
-import EmptyState from '@/components/EmptyState';
+import { MorePeople, PeopleSearch, PersonRow, type Person } from '@/components/People';
 import AppLayout from '@/layouts/AppLayout';
 
 interface Friend {
     friendship_id: number;
     user_id: number;
     name: string;
+    online: boolean;
 }
 
 interface Side {
@@ -43,6 +44,9 @@ function reportUser(id: number, name: string, place: string) {
     if (reason !== null) router.post(`/users/${id}/reports`, { reason, place }, { preserveScroll: true });
 }
 
+// What a search or a request changes on the page.
+const LIST = ['people', 'more_people', 'search'];
+
 interface Subject {
     id: number;
     name_en: string;
@@ -57,6 +61,11 @@ function Errors({ errors }: { errors: Record<string, string> }) {
 export default function Friends({
     code,
     findable,
+    people,
+    more_people,
+    search,
+    listed,
+    student_list,
     friends,
     requests,
     challenges,
@@ -65,13 +74,19 @@ export default function Friends({
 }: {
     code: string;
     findable: boolean;
+    people: Person[];
+    more_people: boolean;
+    search: string;
+    listed: boolean;
+    /** Whether this student may see and search others. */
+    student_list: boolean;
     friends: Friend[];
     requests: Friend[];
     challenges: Challenge[];
     groups: Group[];
     subjects: Subject[];
 }) {
-    const { auth } = usePage<SharedProps>().props;
+    const { auth, errors } = usePage<SharedProps & { errors: Record<string, string> }>().props;
     const add = useForm({ code: '' });
     const challenge = useForm({ friend_id: friends[0]?.user_id ?? 0, subject_id: subjects[0]?.id ?? 0 });
     const group = useForm({ name: '', weekly_goal: 500 });
@@ -81,11 +96,105 @@ export default function Friends({
         <AppLayout title={t('Friends')}>
             <h1 className="text-2xl font-bold">{t('Friends')}</h1>
 
+            {requests.length > 0 && (
+                <section className="card mt-4 divide-y divide-line">
+                    {requests.map((f) => (
+                        <div key={f.friendship_id} className="flex items-center gap-2 p-3 text-sm">
+                            <span className="flex-1">
+                                <b>{f.name}</b> {t('wants to be friends')}
+                            </span>
+                            <button
+                                className="btn-pri px-3 py-1.5"
+                                onClick={() => router.put(`/friends/${f.friendship_id}`, {}, { preserveScroll: true })}
+                            >
+                                {t('Accept')}
+                            </button>
+                            <button
+                                className="btn-soft px-3 py-1.5"
+                                onClick={() => router.delete(`/friends/${f.friendship_id}`, { preserveScroll: true })}
+                            >
+                                {t('No thanks')}
+                            </button>
+                        </div>
+                    ))}
+                </section>
+            )}
+
+            {student_list && (
+                <section className="card mt-4 p-4">
+                    <h2 className="text-lg font-semibold">{t('Find students')}</h2>
+                    <PeopleSearch url="/friends" search={search} only={LIST} />
+                    <ul className="mt-1 divide-y divide-line">
+                        {people.map((p) => (
+                            <PersonRow key={p.user_id} person={p}>
+                                <button
+                                    className="shrink-0 px-1 text-xs text-mute hover:text-bad"
+                                    aria-label={t('Report {0}', p.name)}
+                                    onClick={() => reportUser(p.user_id, p.name, 'friends')}
+                                >
+                                    {t('Report')}
+                                </button>
+                                <button
+                                    className={`${p.asked ? 'btn-soft' : 'btn-pri'} shrink-0 px-3 py-1.5`}
+                                    disabled={p.asked}
+                                    onClick={() =>
+                                        router.post('/friends', { user_id: p.user_id }, { preserveScroll: true })
+                                    }
+                                >
+                                    {p.asked ? t('Request sent') : t('Add friend')}
+                                </button>
+                            </PersonRow>
+                        ))}
+                    </ul>
+                    {people.length === 0 && <p className="mt-3 text-sm text-mute">{t('No student found.')}</p>}
+                    {more_people && <MorePeople url="/friends" search={search} shown={people.length} only={LIST} />}
+                    {errors.user_id && <Errors errors={{ user_id: errors.user_id }} />}
+                    <label className="mt-3 flex items-start gap-2 border-t border-line pt-3 text-sm">
+                        <input
+                            type="checkbox"
+                            className="mt-1"
+                            checked={listed}
+                            onChange={(e) =>
+                                router.put('/friend-settings', { listed: e.target.checked }, { preserveScroll: true })
+                            }
+                        />
+                        {t('Show me to other students: my name, class, school and when I am online')}
+                    </label>
+                </section>
+            )}
+
+            <h2 className="mt-6 text-lg font-semibold">{t('Your friends')}</h2>
+            <ul className="card mt-2 divide-y divide-line px-4 text-sm">
+                {friends.map((f) => (
+                    <PersonRow key={f.friendship_id} person={f}>
+                        <button
+                            className="mr-3 text-xs text-mute hover:text-bad"
+                            onClick={() => reportUser(f.user_id, f.name, 'friends')}
+                        >
+                            {t('Report')}
+                        </button>
+                        <button
+                            className="text-xs text-mute hover:text-bad"
+                            onClick={() =>
+                                confirm(t('Remove {0} from your friends?', f.name)) &&
+                                router.delete(`/friends/${f.friendship_id}`, { preserveScroll: true })
+                            }
+                        >
+                            {t('Remove')}
+                        </button>
+                    </PersonRow>
+                ))}
+                {friends.length === 0 && (
+                    <li className="py-4 text-mute">{t('No friends yet. Add a classmate from the list above.')}</li>
+                )}
+            </ul>
+
             <section className="card mt-4 p-4">
-                <p className="text-sm text-mute">{t('Your friend code')}</p>
-                <p className="text-3xl font-bold tracking-widest">{code}</p>
+                <h2 className="text-lg font-semibold">{t('Find one exact person')}</h2>
+                <p className="mt-1 text-sm text-mute">{t('Your friend code')}</p>
+                <p className="text-2xl font-bold tracking-widest">{code}</p>
                 <p className="mt-1 text-xs text-mute">
-                    {t('Give it to friends so they can add you. Friends see only your name, never your phone number.')}
+                    {t('Give this code to a friend, or type theirs. Nobody sees your phone number.')}
                 </p>
                 <form
                     className="mt-3 flex gap-2"
@@ -116,30 +225,6 @@ export default function Friends({
                     {t('Let friends who have my number in their contacts find me in the app')}
                 </label>
             </section>
-
-            {requests.length > 0 && (
-                <section className="card mt-4 divide-y divide-line">
-                    {requests.map((f) => (
-                        <div key={f.friendship_id} className="flex items-center gap-2 p-3 text-sm">
-                            <span className="flex-1">
-                                <b>{f.name}</b> {t('wants to be friends')}
-                            </span>
-                            <button
-                                className="btn-pri px-3 py-1.5"
-                                onClick={() => router.put(`/friends/${f.friendship_id}`, {}, { preserveScroll: true })}
-                            >
-                                {t('Accept')}
-                            </button>
-                            <button
-                                className="btn-soft px-3 py-1.5"
-                                onClick={() => router.delete(`/friends/${f.friendship_id}`, { preserveScroll: true })}
-                            >
-                                {t('No thanks')}
-                            </button>
-                        </div>
-                    ))}
-                </section>
-            )}
 
             <h2 className="mt-6 text-lg font-semibold">{t('Challenge a friend')}</h2>
             {friends.length === 0 ? (
@@ -219,39 +304,6 @@ export default function Friends({
                     ))}
                 </ul>
             )}
-
-            <h2 className="mt-6 text-lg font-semibold">{t('Friends')}</h2>
-            <ul className="card mt-2 divide-y divide-line text-sm">
-                {friends.map((f) => (
-                    <li key={f.friendship_id} className="flex items-center p-3">
-                        <span className="flex-1">{f.name}</span>
-                        <button
-                            className="mr-3 text-xs text-mute hover:text-bad"
-                            onClick={() => reportUser(f.user_id, f.name, 'friends')}
-                        >
-                            {t('Report')}
-                        </button>
-                        <button
-                            className="text-xs text-mute hover:text-bad"
-                            onClick={() =>
-                                confirm(t('Remove {0} from your friends?', f.name)) &&
-                                router.delete(`/friends/${f.friendship_id}`, { preserveScroll: true })
-                            }
-                        >
-                            {t('Remove')}
-                        </button>
-                    </li>
-                ))}
-                {friends.length === 0 && (
-                    <li>
-                        <EmptyState
-                            icon="user"
-                            text={t('No friends yet. Send your friend code to a classmate to start.')}
-                            className="border-0"
-                        />
-                    </li>
-                )}
-            </ul>
 
             <h2 className="mt-6 text-lg font-semibold">{t('Study groups')}</h2>
             <ul className="mt-2 grid gap-3 sm:grid-cols-2">

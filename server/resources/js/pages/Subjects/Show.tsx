@@ -91,6 +91,7 @@ export default function Show({
     const available = chapters.filter((c) => (c.questions_count ?? 0) > 0);
     const levelOf = (c: Chapter) => mastery[c.id]?.level ?? 0;
     const strong = chapters.filter((c) => levelOf(c) >= 3).length;
+    const important = available.filter((c) => c.importance > 0);
     // The first chapter that is not strong yet is where to go on.
     const next = available.find((c) => levelOf(c) < 3);
 
@@ -292,6 +293,21 @@ export default function Show({
                             </button>
                         )}
                     </div>
+                    {important.length > 0 && !several && (
+                        <div className="mb-3">
+                            <button
+                                type="button"
+                                className="btn-pri w-full sm:w-auto"
+                                disabled={busy}
+                                onClick={() => practise(important.map((c) => c.id))}
+                            >
+                                {t('Practise the important chapters')}
+                            </button>
+                            <p className="mt-1.5 text-sm text-mute">
+                                {t('Start with these before the exam, then study the other chapters too.')}
+                            </p>
+                        </div>
+                    )}
                     <ul className="space-y-3">
                         {chapters.map((c) => {
                             const empty = (c.questions_count ?? 0) === 0;
@@ -326,6 +342,13 @@ export default function Show({
                                         </span>
                                         <div className="min-w-0 flex-1">
                                             <h3 className="font-semibold leading-snug">{c.name}</h3>
+                                            {c.importance > 0 && (
+                                                <span
+                                                    className={`chip my-1 ${c.importance === 2 ? 'bg-sun text-sun-ink' : 'bg-pri-soft text-pri'}`}
+                                                >
+                                                    {c.importance === 2 ? t('Most important') : t('Important')}
+                                                </span>
+                                            )}
                                             <p className="text-sm text-mute">
                                                 {empty
                                                     ? t('Questions coming soon')

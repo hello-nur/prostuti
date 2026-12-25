@@ -153,6 +153,8 @@ export interface Chapter {
     name_bn?: string | null;
     name_en?: string | null;
     curriculum?: string;
+    /** What to study first: 1 is important, 2 most important. */
+    importance: 0 | 1 | 2;
     questions_count?: number;
     sheet_updated_at?: string | null;
     /** Whether the reader has a text to open for the chapter. */

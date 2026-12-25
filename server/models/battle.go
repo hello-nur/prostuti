@@ -11,7 +11,6 @@ type Battle struct {
 	ID          int64            `json:"id"`
 	HostID      int64            `json:"host_id"`
 	SubjectID   int64            `json:"subject_id"`
-	Code        string           `json:"code"`
 	QuestionIDs db.JSON[[]int64] `json:"-" db:"question_ids"`
 	// Version is the host's study version, which every player sees the questions in.
 	Version    string `json:"version"`

@@ -128,6 +128,8 @@ type Rename struct {
 	NameEn validation.Sometimes[*string] `json:"name_en"`
 	// Curriculum left empty keeps the chapter's current one.
 	Curriculum string `json:"curriculum"`
+	// Importance left out keeps the chapter's label.
+	Importance validation.Sometimes[int] `json:"importance"`
 }
 
 func (f *Rename) Rules() validation.Rules {
@@ -135,6 +137,7 @@ func (f *Rename) Rules() validation.Rules {
 		rule.Field(&f.Name, rule.Required, rule.Max(200)),
 		rule.Field(&f.NameBn, rule.Max(200)),
 		rule.Field(&f.NameEn, rule.Max(200)),
+		rule.Field(&f.Importance, rule.Between(0, 2)),
 	)
 }
 
@@ -158,8 +161,8 @@ func Update(r *web.Request) *web.Response {
 		return web.Invalid("curriculum", "Pick a curriculum listed in Settings.")
 	}
 
-	before := map[string]any{"name": chapter.Name, "name_bn": chapter.NameBn, "name_en": chapter.NameEn, "curriculum": chapter.Curriculum}
-	after := map[string]any{"name": form.Name, "name_bn": form.NameBn, "name_en": form.NameEn, "curriculum": form.Curriculum}
+	before := map[string]any{"name": chapter.Name, "name_bn": chapter.NameBn, "name_en": chapter.NameEn, "curriculum": chapter.Curriculum, "importance": chapter.Importance}
+	after := map[string]any{"name": form.Name, "name_bn": form.NameBn, "name_en": form.NameEn, "curriculum": form.Curriculum, "importance": form.Importance}
 	if err := model.Update(r, &chapter, db.Values(after)); err != nil {
 		return web.Fail(err)
 	}

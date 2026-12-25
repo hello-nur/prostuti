@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"net/url"
 	"slices"
-	"strings"
 	"testing"
 	"time"
 
@@ -45,14 +44,15 @@ func TestABattleGivesEveryPlayerTheSameQuestionsAtTheSameTime(t *testing.T) {
 
 	client.ActingAs(&stranger).Get(battlePath(battle, "")).AssertNotFound()
 	client.ActingAs(&host).From(battlePath(battle, "")).Post(battlePath(battle, "/start"), nil).AssertRedirectBackWithErrors("battle")
-	client.ActingAs(&guest).From("/battles").Post("/battle-players", url.Values{"code": {"NOPE99"}}).AssertRedirectBackWithErrors("battle")
-	client.ActingAs(&guest).Post("/battle-players", url.Values{"code": {strings.ToLower(battle.Code)}}).AssertRedirect(battlePath(battle, ""))
+	client.ActingAs(&guest).Post(battlePath(battle, "/seat"), nil).AssertNotFound()
+	client.ActingAs(&host).From(battlePath(battle, "")).Post(battlePath(battle, "/invites"), url.Values{"user_id": {id(guest.ID)}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&guest).Post(battlePath(battle, "/seat"), nil).AssertRedirect(battlePath(battle, ""))
 	client.ActingAs(&guest).Post(battlePath(battle, "/start"), nil).AssertNotFound()
 	client.ActingAs(&host).From(battlePath(battle, "")).Post(battlePath(battle, "/start"), nil).AssertRedirectBackWithoutErrors()
 
 	// Nobody opens the questions during the countdown, and nobody joins after it began.
 	client.ActingAs(&guest).From(battlePath(battle, "")).Post(battlePath(battle, "/attempt"), nil).AssertRedirectBackWithErrors("battle")
-	client.ActingAs(&stranger).From("/battles").Post("/battle-players", url.Values{"code": {battle.Code}}).AssertRedirectBackWithErrors("battle")
+	client.ActingAs(&stranger).Post(battlePath(battle, "/seat"), nil).AssertNotFound()
 	client.ActingAs(&guest).Get(battlePath(battle, "")).AssertOK().AssertInertia("Battles/Show").AssertProp("battle.stage", "countdown")
 
 	client.Travel(actions.BattleCountdown)
@@ -80,10 +80,11 @@ func TestABattleGivesEveryPlayerTheSameQuestionsAtTheSameTime(t *testing.T) {
 		AssertProp("battle.players.1.rank", 2).AssertProp("battle.together", 10)
 	client.ActingAs(&host).Get("/battles").AssertOK().AssertInertia("Battles/Index").AssertProp("past.0.id", battle.ID)
 	client.ActingAs(&guest).From("/battles").Post(fmt.Sprintf("/users/%d/reports", host.ID), url.Values{"place": {"battle"}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&host).From("/friends").Put("/friend-settings", url.Values{"listed": {"0"}}).AssertRedirectBackWithoutErrors()
 	client.ActingAs(&stranger).Post(fmt.Sprintf("/users/%d/reports", host.ID), nil).AssertNotFound()
 }
 
-func TestABattleInvitesFriendsAndOnlyStrangersWhoSaidTheyAreReady(t *testing.T) {
+func TestABattleInvitesFriendsAndStudentsFromTheList(t *testing.T) {
 	client := tests.New(t)
 	host := client.Create(factories.Student)
 	friend := client.Create(factories.Student)
@@ -92,9 +93,7 @@ func TestABattleInvitesFriendsAndOnlyStrangersWhoSaidTheyAreReady(t *testing.T) 
 	reporter := client.Create(factories.Student)
 	older := client.Create(studentOf("hsc", "hsc-science"))
 	makeFriends(t, client, &host, &friend)
-	for _, u := range []*models.User{&ready, &reporter, &older} {
-		client.ActingAs(u).From("/battles").Put("/battle-readiness", url.Values{"ready": {"1"}}).AssertRedirectBackWithoutErrors()
-	}
+	client.ActingAs(&quiet).From("/friends").Put("/friend-settings", url.Values{"listed": {"0"}}).AssertRedirectBackWithoutErrors()
 	if err := actions.ReportUser(client.Context(), reporter.ID, &host, "", "battle"); err != nil {
 		t.Fatal(err)
 	}
@@ -104,8 +103,8 @@ func TestABattleInvitesFriendsAndOnlyStrangersWhoSaidTheyAreReady(t *testing.T) 
 	}
 
 	page := client.ActingAs(&host).Get(battlePath(battle, "")).AssertOK()
-	if n, m := len(page.Prop[[]actions.BattleStudent]("battle.friends")), len(page.Prop[[]actions.BattleStudent]("battle.others")); n != 1 || m != 1 {
-		t.Fatalf("want one friend and one ready student to invite, got %d and %d", n, m)
+	if n, m := len(page.Prop[[]actions.Friend]("battle.friends")), len(page.Prop[[]actions.Person]("battle.others")); n != 1 || m != 1 {
+		t.Fatalf("want one friend and one other student to invite, got %d and %d", n, m)
 	}
 	page.AssertProp("battle.others.0.user_id", ready.ID).
 		AssertPropMissing("battle.others.0.phone")
@@ -117,16 +116,14 @@ func TestABattleInvitesFriendsAndOnlyStrangersWhoSaidTheyAreReady(t *testing.T) 
 	client.AssertDatabaseHas("inbox_messages", db.Values{"user_id": ready.ID, "title_en": "Join a quiz battle"})
 	client.ActingAs(&ready).Get("/battles").AssertProp("invites.0.id", battle.ID)
 
-	// Someone who said no is not asked again, and a student who stopped being ready is not shown.
+	// Someone who said no is not asked again.
 	client.ActingAs(&ready).Delete(battlePath(battle, "")).AssertRedirect("/battles")
 	invite(ready)
 	client.AssertDatabaseHas("battle_players", db.Values{"battle_id": battle.ID, "user_id": ready.ID, "status": "declined"})
-	client.ActingAs(&older).From("/battles").Put("/battle-readiness", url.Values{"ready": {"0"}})
-	client.AssertDatabaseHas("students", db.Values{"user_id": older.ID, "battle_ready_until": nil})
 
 	// When the host leaves, the battle closes for the friend too.
 	client.ActingAs(&host).Delete(battlePath(battle, "")).AssertRedirect("/battles")
-	client.ActingAs(&friend).From("/battles").Post("/battle-players", url.Values{"code": {battle.Code}}).AssertRedirectBackWithErrors("battle")
+	client.ActingAs(&friend).From("/battles").Post(battlePath(battle, "/seat"), nil).AssertRedirectBackWithErrors("battle")
 }
 
 func TestClassOneToFiveStudentsBattleOnlyWithFriends(t *testing.T) {
@@ -141,12 +138,13 @@ func TestClassOneToFiveStudentsBattleOnlyWithFriends(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	client.ActingAs(&other).From("/battles").Put("/battle-readiness", url.Values{"ready": {"1"}}).AssertRedirectBackWithErrors("battle")
+	client.ActingAs(&child).Get(battlePath(*battle, "")).AssertProp("battle.friends.0.user_id", friend.ID).AssertProp("battle.others", []any{})
 	for _, u := range []*models.User{&other, &teen} {
-		client.ActingAs(u).From("/battles").Post("/battle-players", url.Values{"code": {battle.Code}}).AssertRedirectBackWithErrors("battle")
+		client.ActingAs(&child).From(battlePath(*battle, "")).Post(battlePath(*battle, "/invites"), url.Values{"user_id": {id(u.ID)}}).AssertRedirectBackWithErrors("battle")
 	}
-	client.ActingAs(&friend).Post("/battle-players", url.Values{"code": {battle.Code}}).AssertRedirect(battlePath(*battle, ""))
-	client.ActingAs(&child).Get("/battles").AssertProp("open_invites", false)
+	client.ActingAs(&child).From(battlePath(*battle, "")).Post(battlePath(*battle, "/invites"), url.Values{"user_id": {id(friend.ID)}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&friend).Post(battlePath(*battle, "/seat"), nil).AssertRedirect(battlePath(*battle, ""))
+	client.ActingAs(&child).Get("/friends").AssertProp("student_list", false)
 }
 
 func TestStaffSetTheBattleRules(t *testing.T) {
@@ -155,7 +153,7 @@ func TestStaffSetTheBattleRules(t *testing.T) {
 	support := client.Create(factories.WithRole(models.SupportRole, models.Scope{}))
 	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
 	student := client.Create(factories.Student)
-	rules := url.Values{"on": {"1"}, "open_invites": {"0"}, "per_day": {"1"}, "max_players": {"2"}, "questions": {"5"}, "seconds_per_question": {"20"}}
+	rules := url.Values{"on": {"1"}, "student_list": {"1"}, "per_day": {"1"}, "max_players": {"2"}, "questions": {"5"}, "seconds_per_question": {"20"}}
 
 	client.ActingAs(&support).Put("/admin/battles", rules).AssertForbidden()
 	client.ActingAs(&admin).From("/admin/study-groups").Put("/admin/battles", url.Values{"max_players": {"99"}, "questions": {"5"}, "seconds_per_question": {"20"}}).AssertRedirectBackWithErrors("max_players")
@@ -168,7 +166,8 @@ func TestStaffSetTheBattleRules(t *testing.T) {
 	}
 	for i, full := range []bool{false, true} {
 		guest := client.Create(factories.Student)
-		res := client.ActingAs(&guest).From("/battles").Post("/battle-players", url.Values{"code": {battle.Code}})
+		client.ActingAs(&student).From(battlePath(battle, "")).Post(battlePath(battle, "/invites"), url.Values{"user_id": {id(guest.ID)}}).AssertRedirectBackWithoutErrors()
+		res := client.ActingAs(&guest).From("/battles").Post(battlePath(battle, "/seat"), nil)
 		if full {
 			res.AssertRedirectBackWithErrors("battle")
 		} else if res.AssertRedirect(battlePath(battle, "")); i > 0 {
@@ -203,10 +202,9 @@ func TestTheAppPlaysBattles(t *testing.T) {
 		t.Fatal(err)
 	}
 	path := fmt.Sprintf("/api/v1/battles/%d", battle.ID)
-	other.PutJSON("/api/v1/me/battle-ready", map[string]bool{"ready": true}).AssertNoContent()
 	app.PostJSON(path+"/invites", map[string]int64{"user_id": guest.ID}).AssertNoContent()
-	other.GetJSON("/api/v1/battles").AssertOK().AssertJSONPath("invites.0.id", battle.ID).AssertJSONPath("invites.0.code", battle.Code)
-	other.PostJSON("/api/v1/battles/join", map[string]string{"code": battle.Code}).AssertOK()
+	other.GetJSON("/api/v1/battles").AssertOK().AssertJSONPath("invites.0.id", battle.ID)
+	other.PostJSON(path+"/seat", nil).AssertNoContent()
 	app.PostJSON(path+"/start", nil).AssertNoContent()
 	client.Travel(actions.BattleCountdown)
 	other.PostJSON(path+"/attempt", nil).AssertOK().AssertJSONPath("attempt.mode", "battle").AssertJSONCount("questions", 10)

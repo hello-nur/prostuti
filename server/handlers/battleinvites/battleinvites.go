@@ -1,4 +1,4 @@
-// Package battleinvites asks friends, and students who said they are ready, to join a battle.
+// Package battleinvites asks friends, and other students from the list, to join a battle.
 package battleinvites
 
 import (

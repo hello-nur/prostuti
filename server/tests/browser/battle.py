@@ -1,7 +1,7 @@
 """Browser run-through of a live battle between a student on the website and one in the Android app's web code.
 
-A student opens a battle on a phone, another one of the same group says in the app that they are ready, is invited
-without being a friend, takes a seat, and both play the same questions until the result shows on both screens.
+A student opens a battle on a phone, another one of the same group is online in the app, is found by their
+school's name and invited without being a friend, joins, and both play the same questions until the result shows on both screens.
 
 Usage: python tests/browser/battle.py
 Env: BASE (DEV_LOGIN=true, a seeded database; default http://127.0.0.1:8000), APP (where ../web is served, default
@@ -63,7 +63,7 @@ def student(browser, name, email, lang):
     expect(page).not_to_have_url(re.compile(r"/login$"))
     who = sql(f"select id from users where email = '{email}'")
     sql(f"insert into students (user_id, level, track, created_at, updated_at) values ({who}, 'ssc', 'ssc-science', now(), now()) "
-        "on conflict (user_id) do update set level = 'ssc', track = 'ssc-science', battle_ready_until = null")
+        "on conflict (user_id) do update set level = 'ssc', track = 'ssc-science'")
     return page
 
 
@@ -98,10 +98,23 @@ with sync_playwright() as p:
         settings: { lang: 'bn', server }, profile: { name: 'মিতু রহমান', exam: 'SSC', group: 'science', version: 'bn' },
         acct: { token, user: { name: 'মিতু রহমান' }, unread: 0, trackErr: '' } }))""", [TOKEN, BASE])
     battles(app)
-    app.get_by_role("button", name="অন্যরা আমাকে ডাকুক").click()
-    expect(app.get_by_text("অন্যরা এখন তোমাকে ডাকতে পারবে")).to_be_visible()
+    expect(app.get_by_text("নতুন ব্যাটল শুরু করো")).to_be_visible()
     shot(app, "battle-app-start")
-    step("A student in the app says they are ready")
+    sql(f"""with school as (insert into schools (name_en, name_bn, type, district, created_at, updated_at)
+        values ('Uttara Model College', 'উত্তরা মডেল কলেজ', 'college', 'Dhaka', now(), now()) returning id)
+        update students set school_id = (select id from school) where user_id = {mitu}""")
+
+    host.goto(BASE + "/friends")
+    expect(host.get_by_text("Online").first).to_be_visible()
+    shot(host, "friends-web")
+    host.get_by_role("searchbox").fill("uttara model")
+    expect(host).to_have_url(re.compile("q=uttara"))
+    expect(host.get_by_text("Uttara Model College").first).to_be_visible()
+    shot(host, "friends-web-search")
+    host.get_by_role("button", name="Add friend").first.click()
+    expect(host.get_by_role("button", name="Request sent")).to_be_visible()
+    sql(f"delete from friendships where friend_id = {mitu}")
+    step("A student is found by their school and asked to be friends")
 
     host.goto(BASE + "/battles")
     host.get_by_label("Subject").select_option(label="Physics")
@@ -109,7 +122,9 @@ with sync_playwright() as p:
     host.get_by_role("button", name="Next: invite players").click()
     expect(host.get_by_text("Waiting for players")).to_be_visible()
     shot(host, "battle-web-lobby")
-    host.get_by_role("button", name="Invite", exact=True).click()
+    host.get_by_role("searchbox").fill("মিতু")
+    expect(host).to_have_url(re.compile("q="))
+    host.get_by_role("button", name="Invite", exact=True).first.click()
     expect(host.get_by_text("Invited, no answer yet")).to_be_visible()
     step("The host invites them from the lobby, though they are not friends")
 
@@ -153,6 +168,12 @@ with sync_playwright() as p:
     expect(app.locator(".opt.ok").first).to_be_visible()
     host.get_by_role("link", name="See answers").click()
     expect(host.get_by_role("link", name="Back to the battle")).to_be_visible()
+    app.goto(APP)
+    app.evaluate("window.__pushOpen('/friends')")
+    app.locator("#frSearch").fill("rafi")
+    expect(app.locator("#frPeople")).to_contain_text("Rafi Hasan")
+    expect(app.locator("#frPeople .li")).to_have_count(1)
+    shot(app, "friends-app")
     guest.goto(BASE + "/battles")
     expect(guest.get_by_role("heading", name="লাইভ ব্যাটল")).to_be_visible()
     shot(guest, "battle-web-bangla")

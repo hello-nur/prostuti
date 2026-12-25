@@ -18,8 +18,10 @@ type Student struct {
 	ParentCode *string `json:"-"`
 	SchoolID   *int64  `json:"school_id"`
 	Findable   bool    `json:"findable" db:",default"`
-	// BattleReadyUntil is how long the student agreed to be invited to battles by students who are not their friends.
-	BattleReadyUntil *time.Time `json:"-"`
+	// Listed is whether other students find this one in the list of students. Class 1–5 students are never in it.
+	Listed bool `json:"listed" db:",default"`
+	// LastSeenAt is when the student last opened anything, to the minute.
+	LastSeenAt *time.Time `json:"-"`
 	// GuideClosedAt is when the student closed Home's checklist for new students.
 	GuideClosedAt *time.Time `json:"-"`
 	CreatedAt     time.Time  `json:"created_at"`

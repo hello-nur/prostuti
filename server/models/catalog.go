@@ -81,6 +81,8 @@ type Chapter struct {
 	NameBn     *string `json:"name_bn,omitempty"`
 	NameEn     *string `json:"name_en,omitempty"`
 	Curriculum string  `json:"curriculum" db:",default"`
+	// Importance is staff's advice on what to study first: 0 for no label, 1 important, 2 most important.
+	Importance int `json:"importance" db:",default"`
 	// Sheet is the chapter's one-page formula and summary sheet in short Markdown; it stays out of JSON because
 	// chapter lists would carry every sheet.
 	Sheet          string     `json:"-" db:",default"`

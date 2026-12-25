@@ -1,18 +1,13 @@
 import { Link, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import BattleSeats, { type Seat } from '@/components/BattleSeats';
+import { MorePeople, PeopleSearch, PersonRow, type Person } from '@/components/People';
 import { confirmAction } from '@/components/confirm';
 import AppLayout from '@/layouts/AppLayout';
 import { say, t } from '@/lib/lang';
 
-interface Person {
-    user_id: number;
-    name: string;
-}
-
 interface Battle {
     id: number;
-    code: string;
     subject: string;
     subject_bn: string;
     questions: number;
@@ -31,6 +26,8 @@ interface Battle {
     together: number;
     friends: Person[];
     others: Person[];
+    more: boolean;
+    search: string;
 }
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -52,7 +49,6 @@ function useLeft(to: string | null, now: string) {
 
 export default function BattlePage({ battle }: { battle: Battle }) {
     const [error, setError] = useState('');
-    const [copied, setCopied] = useState(false);
     const live = battle.stage !== 'done' && battle.stage !== 'closed';
     const joined = battle.status === 'joined';
     const left = useLeft(battle.stage === 'countdown' ? battle.starts_at : battle.ends_at, battle.now);
@@ -79,19 +75,13 @@ export default function BattlePage({ battle }: { battle: Battle }) {
         router.post(`/battles/${battle.id}/attempt`, {}, { onError: () => (opening.current = false) });
     }, [begin, battle.id, battle.now]);
 
-    const share = async () => {
-        const url = `${location.origin}/battles?code=${battle.code}`;
-        const text = t('Join my quiz battle on Prostuti. Code: {0}', battle.code);
-        if (navigator.share) await navigator.share({ text, url }).catch(() => undefined);
-        else {
-            await navigator.clipboard.writeText(`${text} ${url}`);
-            setCopied(true);
-        }
-    };
+    const invite = (id: number) => router.post(`/battles/${battle.id}/invites`, { user_id: id }, options);
     const leave = async () => {
         const sure = await confirmAction({
             title: battle.is_host ? t('Close this battle?') : t('Leave this battle?'),
-            text: battle.is_host ? t('It closes for everyone who joined.') : t('You can come back with the code.'),
+            text: battle.is_host
+                ? t('It closes for everyone who joined.')
+                : t('You can come back while the battle is waiting.'),
             confirm: battle.is_host ? t('Close the battle') : t('Leave'),
             cancel: t('Stay'),
         });
@@ -138,7 +128,7 @@ export default function BattlePage({ battle }: { battle: Battle }) {
                                 <div className="mt-4 flex justify-center gap-2">
                                     <button
                                         className="btn-pri"
-                                        onClick={() => router.post('/battle-players', { code: battle.code }, options)}
+                                        onClick={() => router.post(`/battles/${battle.id}/seat`, {}, options)}
                                     >
                                         {t('Join')}
                                     </button>
@@ -172,29 +162,20 @@ export default function BattlePage({ battle }: { battle: Battle }) {
                         {battle.is_host && (
                             <section className="card mt-4 p-4">
                                 <h2 className="text-lg font-semibold">{t('Invite players')}</h2>
-                                <p className="mt-2 text-sm text-mute">
-                                    {t('Send this code to a friend. They type it in Live battle.')}
-                                </p>
-                                <div className="mt-1 flex flex-wrap items-center gap-3">
-                                    <b className="flex-1 text-3xl tracking-widest">{battle.code}</b>
-                                    <button className={seated.length < 2 ? 'btn-pri' : 'btn-soft'} onClick={share}>
-                                        {copied ? t('Copied') : t('Send the code')}
-                                    </button>
-                                </div>
-                                <People
-                                    title={t('Your friends')}
-                                    people={battle.friends}
-                                    invite={(id) =>
-                                        router.post(`/battles/${battle.id}/invites`, { user_id: id }, options)
-                                    }
-                                />
-                                <People
-                                    title={t('Students who want to play now')}
-                                    people={battle.others}
-                                    invite={(id) =>
-                                        router.post(`/battles/${battle.id}/invites`, { user_id: id }, options)
-                                    }
-                                />
+                                <PeopleSearch url={`/battles/${battle.id}`} search={battle.search} only={['battle']} />
+                                <People title={t('Your friends')} people={battle.friends} invite={invite} />
+                                <People title={t('Other students')} people={battle.others} invite={invite} />
+                                {battle.more && (
+                                    <MorePeople
+                                        url={`/battles/${battle.id}`}
+                                        search={battle.search}
+                                        shown={battle.others.length}
+                                        only={['battle']}
+                                    />
+                                )}
+                                {battle.friends.length + battle.others.length === 0 && (
+                                    <p className="mt-3 text-sm text-mute">{t('No student found.')}</p>
+                                )}
                                 {waiting.length > 0 && (
                                     <p className="mt-3 text-sm text-mute">
                                         {t('Invited, no answer yet: {0}', waiting.map((p) => p.name).join(', '))}
@@ -310,12 +291,11 @@ function People({ title, people, invite }: { title: string; people: Person[]; in
             <h2 className="mt-4 font-semibold">{title}</h2>
             <ul className="divide-y divide-line">
                 {people.map((p) => (
-                    <li key={p.user_id} className="flex items-center gap-2 py-2">
-                        <span className="min-w-0 flex-1 truncate">{p.name}</span>
-                        <button className="btn-soft" onClick={() => invite(p.user_id)}>
+                    <PersonRow key={p.user_id} person={p}>
+                        <button className="btn-pri px-3 py-1.5" onClick={() => invite(p.user_id)}>
                             {t('Invite')}
                         </button>
-                    </li>
+                    </PersonRow>
                 ))}
             </ul>
         </>

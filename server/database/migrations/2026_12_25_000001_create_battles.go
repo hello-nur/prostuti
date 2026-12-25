@@ -6,13 +6,14 @@ import (
 	"go.laravel.com/schema"
 )
 
-// createBattles adds live quiz battles: a few students answer the same questions at the same time. Students who say they
-// are ready can be invited by others of their group who are not their friends.
+// createBattles adds live quiz battles: a few students answer the same questions at the same time. Students
+// find each other in a list, which each of them can leave.
 func createBattles(ctx context.Context) error {
 	err := schema.Alter(ctx, "students", func(table *schema.Blueprint) {
-		table.Timestamp("battle_ready_until").Nullable()
+		table.Boolean("listed").Default(true)
+		table.Timestamp("last_seen_at").Nullable()
 
-		table.Index("track", "battle_ready_until")
+		table.Index("track", "last_seen_at")
 	})
 	if err != nil {
 		return err
@@ -22,7 +23,6 @@ func createBattles(ctx context.Context) error {
 		table.ID()
 		table.ForeignID("host_id").References("users").CascadeOnDelete()
 		table.ForeignID("subject_id").Constrained().CascadeOnDelete()
-		table.String("code").Length(12).Unique()
 		table.JSONB("question_ids")
 		// Version is the host's study version, which every player sees the questions in.
 		table.String("version").Length(5)

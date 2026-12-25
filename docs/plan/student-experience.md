@@ -197,6 +197,22 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 - [x] Done, on the website and in the app.
 
-**Build:** a student picks a subject, invites players and starts; everyone answers the same questions at the same time and sees one result. Players come from friends, from a six-letter code, or from students of the same class or group who pressed "Let others invite me" (30 minutes, name only). Class 1–5 students play only with friends. The result names the top three and the student's own place, never the bottom. Staff set the switch, the invites from non-friends, the number of questions, the seconds for each, the players and the daily limit under Admin → Study groups.
+**Build:** a student picks a subject, invites players and starts; everyone answers the same questions at the same time and sees one result. The host invites friends or other students of the same group from a list. The result names the top three and the student's own place, never the bottom. Staff set the switch, the number of questions, the seconds for each, the players and the daily limit under Admin → Study groups.
 
 **Tests:** `server/tests/feature/battles_test.go`; a website student and an app student playing one battle in `server/tests/browser/battle.py`.
+
+### S.16 Find other students
+
+- [x] Done, on the website and in the app.
+
+**Build:** Friends lists other students with "Add friend", those online first, and searches by name, school or college. The same list and search invite players to a battle. It shows a name, class, school and who is online, never a phone number, email or picture. Class 1–5 students neither see it nor are in it, a student can hide, a report hides the two from each other, and staff can turn the list off. The friend code stays for finding one exact person.
+
+**Tests:** `server/tests/feature/people_test.go`; the search on the website and in the app in `server/tests/browser/battle.py`.
+
+### S.17 Important chapters
+
+- [x] Done. Website only.
+
+**Build:** staff mark a chapter "Important" or "Most important" in Admin → Syllabus. Students see the label on the subject page and practise those chapters with one button. SSC Physics starts with labels counted from 15 board papers.
+
+**Tests:** `server/tests/feature/chapter_importance_test.go`.

@@ -137,10 +137,10 @@ var helpArticles = []helpArticle{
 		"Changing your password or details", "পাসওয়ার্ড বা তথ্য বদলানো",
 		"Open Profile from the menu to change your name, class, school or district. Use Change password there to set a new password.\n\n" +
 			"Forgot your password? On the sign-in page tap Forgot password and we will send a code to your mobile number.\n\n" +
-			"Friends see only your name, never your phone number.",
+			"Other students can see your name, class and school, never your phone number. To hide yourself, open Friends and turn off “Show me to other students”.",
 		"নাম, ক্লাস, স্কুল বা জেলা বদলাতে মেনু থেকে প্রোফাইল খোলো। নতুন পাসওয়ার্ড দিতে সেখানে “পাসওয়ার্ড বদলাও” ব্যবহার করো।\n\n" +
 			"পাসওয়ার্ড ভুলে গেছ? সাইন ইন পাতায় “পাসওয়ার্ড ভুলে গেছেন?” চাপো, আমরা তোমার মোবাইল নম্বরে একটি কোড পাঠাব।\n\n" +
-			"বন্ধুরা শুধু তোমার নাম দেখে, কখনো তোমার ফোন নম্বর দেখে না।",
+			"অন্য শিক্ষার্থীরা তোমার নাম, শ্রেণি ও স্কুল দেখতে পারে, কখনো ফোন নম্বর নয়। নিজেকে লুকাতে বন্ধুরা পাতায় গিয়ে “অন্য শিক্ষার্থীদের আমাকে দেখাও” বন্ধ করো।",
 	},
 }
 

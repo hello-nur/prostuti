@@ -4,7 +4,6 @@ package battles
 import (
 	"errors"
 
-	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -32,14 +31,9 @@ func Data(r *web.Request, user *models.User) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
-	until := user.Student.BattleReadyUntil
-	if until != nil && !until.After(date.Now(r)) {
-		until = nil
-	}
 
 	return map[string]any{
-		"on": cfg.Battles.On, "open_invites": cfg.Battles.OpenInvites && user.LevelSlug() != actions.YoungLevel,
-		"ready_until": until, "questions": cfg.Battles.Questions, "seconds_per_question": cfg.Battles.SecondsPerQuestion,
+		"on": cfg.Battles.On, "questions": cfg.Battles.Questions, "seconds_per_question": cfg.Battles.SecondsPerQuestion,
 		"invites": invites, "open": open, "past": past, "subjects": subjects,
 	}, nil
 }
@@ -92,7 +86,7 @@ func Store(r *web.Request) *web.Response {
 // Refuse turns a battle rule the student ran into into a message, and any other error into a failure.
 func Refuse(err error) *web.Response {
 	for _, rule := range []error{
-		actions.ErrBattlesOff, actions.ErrBattleLimit, actions.ErrBattleCode, actions.ErrBattleClosed, actions.ErrBattleFull, actions.ErrBattleFriends,
+		actions.ErrBattlesOff, actions.ErrBattleLimit, actions.ErrBattleClosed, actions.ErrBattleFull, actions.ErrBattleFriends,
 		actions.ErrBattleInvite, actions.ErrBattleInvites, actions.ErrBattlePlayers, actions.ErrBattleNotBegun,
 	} {
 		if errors.Is(err, rule) {
@@ -119,7 +113,7 @@ func View(r *web.Request, user *models.User) (*actions.BattleView, *web.Response
 	if err != nil {
 		return nil, web.Fail(err)
 	}
-	view, err := actions.ViewBattle(r, user, &battle)
+	view, err := actions.ViewBattle(r, user, &battle, friends.Search(r))
 	if err != nil {
 		return nil, web.Fail(err)
 	}

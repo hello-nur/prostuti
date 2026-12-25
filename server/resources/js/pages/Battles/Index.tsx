@@ -1,12 +1,10 @@
-import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { say, t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
-import { dhakaTime } from '@/types';
 
 interface Row {
     id: number;
-    code: string;
     subject: string;
     subject_bn: string;
     host: string;
@@ -33,8 +31,6 @@ function BattleRow({ row, children }: { row: Row; children?: React.ReactNode }) 
 
 export default function Battles({
     on,
-    open_invites,
-    ready_until,
     questions,
     seconds_per_question,
     invites,
@@ -43,8 +39,6 @@ export default function Battles({
     subjects,
 }: {
     on: boolean;
-    open_invites: boolean;
-    ready_until: string | null;
     questions: number;
     seconds_per_question: number;
     invites: Row[];
@@ -52,10 +46,8 @@ export default function Battles({
     past: Row[];
     subjects: { id: number; name_en: string; name_bn: string }[];
 }) {
-    const { url } = usePage();
     const [refused, setRefused] = useState<Record<string, string>>({});
     const create = useForm({ subject_id: subjects[0]?.id ?? 0 });
-    const join = useForm({ code: new URLSearchParams(url.split('?')[1]).get('code') ?? '' });
     const problem = (errors: Record<string, string>) =>
         Object.keys(errors).length > 0 && (
             <p className="mt-2 text-sm text-bad" role="alert">
@@ -83,9 +75,7 @@ export default function Battles({
                             <BattleRow key={row.id} row={row}>
                                 <button
                                     className="btn-pri"
-                                    onClick={() =>
-                                        router.post('/battle-players', { code: row.code }, { onError: setRefused })
-                                    }
+                                    onClick={() => router.post(`/battles/${row.id}/seat`, {}, { onError: setRefused })}
                                 >
                                     {t('Join')}
                                 </button>
@@ -115,92 +105,33 @@ export default function Battles({
             {!on ? (
                 <p className="card mt-4 p-4">{t('Battles are turned off right now.')}</p>
             ) : (
-                <div className="mt-4 grid items-start gap-4 md:grid-cols-2">
-                    <form
-                        className="card p-4"
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            create.post('/battles');
-                        }}
-                    >
-                        <h2 className="text-lg font-semibold">{t('Start a new battle')}</h2>
-                        <label className="mt-3 block text-sm font-medium">
-                            {t('Subject')}
-                            <select
-                                className="field mt-1"
-                                value={create.data.subject_id}
-                                onChange={(e) => create.setData('subject_id', Number(e.target.value))}
-                            >
-                                {subjects.map((s) => (
-                                    <option key={s.id} value={s.id}>
-                                        {say(s.name_en, s.name_bn)}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-                        <button className="btn-pri mt-3 w-full" disabled={create.processing}>
-                            {t('Next: invite players')}
-                        </button>
-                        {problem(create.errors)}
-                    </form>
-
-                    <div className="grid gap-4">
-                        <form
-                            className="card p-4"
-                            onSubmit={(e) => {
-                                e.preventDefault();
-                                join.post('/battle-players');
-                            }}
+                <form
+                    className="card mt-4 max-w-2xl p-4"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        create.post('/battles');
+                    }}
+                >
+                    <h2 className="text-lg font-semibold">{t('Start a new battle')}</h2>
+                    <label className="mt-3 block text-sm font-medium">
+                        {t('Subject')}
+                        <select
+                            className="field mt-1"
+                            value={create.data.subject_id}
+                            onChange={(e) => create.setData('subject_id', Number(e.target.value))}
                         >
-                            <label className="text-lg font-semibold" htmlFor="battle-code">
-                                {t('Got a code? Join here')}
-                            </label>
-                            <div className="mt-2 flex gap-2">
-                                <input
-                                    id="battle-code"
-                                    className="field tracking-widest uppercase"
-                                    autoComplete="off"
-                                    value={join.data.code}
-                                    onChange={(e) => join.setData('code', e.target.value)}
-                                />
-                                <button
-                                    className="btn-pri shrink-0 whitespace-nowrap"
-                                    disabled={join.processing || !join.data.code.trim()}
-                                >
-                                    {t('Join')}
-                                </button>
-                            </div>
-                            {problem(join.errors)}
-                        </form>
-                        {open_invites && (
-                            <section className="card p-4">
-                                <h2 className="text-lg font-semibold">{t('No one to play with?')}</h2>
-                                <p className="mt-1 text-sm text-mute">
-                                    {t(
-                                        'Let students of your class or group invite you for 30 minutes. They see only your name.',
-                                    )}
-                                </p>
-                                <button
-                                    className={`${ready_until ? 'btn-soft' : 'btn-pri'} mt-3`}
-                                    onClick={() =>
-                                        router.put(
-                                            '/battle-readiness',
-                                            { ready: !ready_until },
-                                            { preserveScroll: true },
-                                        )
-                                    }
-                                >
-                                    {ready_until ? t('Stop') : t('Let others invite me')}
-                                </button>
-                                {ready_until && (
-                                    <p className="mt-2 text-sm font-medium text-ok" role="status">
-                                        {t('Others can invite you until {0}', dhakaTime(ready_until))}
-                                    </p>
-                                )}
-                            </section>
-                        )}
-                    </div>
-                </div>
+                            {subjects.map((s) => (
+                                <option key={s.id} value={s.id}>
+                                    {say(s.name_en, s.name_bn)}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    <button className="btn-pri mt-3 w-full" disabled={create.processing}>
+                        {t('Next: invite players')}
+                    </button>
+                    {problem(create.errors)}
+                </form>
             )}
 
             {past.length > 0 && (

@@ -25,7 +25,6 @@ import (
 	"app/handlers/battleattempts"
 	"app/handlers/battleinvites"
 	"app/handlers/battleplayers"
-	"app/handlers/battlereadiness"
 	"app/handlers/battles"
 	"app/handlers/battlestarts"
 	"app/handlers/bell"
@@ -235,7 +234,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			staff.Get("/two-factor/challenge", twofactorchallenges.Create).Name("two-factor.challenge")
 			staff.Post("/two-factor/challenge", twofactorchallenges.Store).Name("two-factor.challenge.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("two-factor"))
 
-			route.Middleware(gate.HasProfile{}).Group(func(route *routing.Router) {
+			route.Middleware(gate.HasProfile{}, gate.Seen{}).Group(func(route *routing.Router) {
 				route.Get("/dashboard", dashboard.Show).Name("dashboard")
 				route.Delete("/getting-started", gettingstarted.Destroy).Name("getting-started.destroy")
 				route.Get("/today", today.Show).Name("today.show")
@@ -328,8 +327,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Post("/battles/{battle}/start", battlestarts.Store).Name("battles.start.store")
 				route.Post("/battles/{battle}/invites", battleinvites.Store).Name("battles.invites.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("battle-invites"))
 				route.Post("/battles/{battle}/attempt", battleattempts.Store).Name("battles.attempt.store")
-				route.Post("/battle-players", battleplayers.Store).Name("battle-players.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("battle-joins"))
-				route.Put("/battle-readiness", battlereadiness.Update).Name("battle-readiness.update")
+				route.Post("/battles/{battle}/seat", battleplayers.Store).Name("battles.seat.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("battle-joins"))
 				route.Post("/groups", studygroups.Store).Name("groups.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("groups"))
 				route.Delete("/groups/{group}", studygroups.Destroy).Name("groups.destroy")
 				route.Post("/group-members", groupmembers.Store).Name("group-members.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("group-joins"))

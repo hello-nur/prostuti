@@ -41,7 +41,7 @@ function decide(r: Reported, action: 'warn' | 'block' | 'dismiss') {
 
 interface BattleRules {
     on: boolean;
-    open_invites: boolean;
+    student_list: boolean;
     per_day: number;
     max_players: number;
     questions: number;
@@ -79,14 +79,14 @@ function BattleForm({ battles }: { battles: BattleRules }) {
                 <input
                     type="checkbox"
                     className="mt-1"
-                    checked={form.data.open_invites}
-                    onChange={(e) => form.setData('open_invites', e.target.checked)}
+                    checked={form.data.student_list}
+                    onChange={(e) => form.setData('student_list', e.target.checked)}
                 />
                 <span>
-                    Students can invite others who are not friends
+                    Students can see and search other students
                     <span className="block text-xs text-mute">
-                        Only students of the same group who pressed “Let others invite me”, and only by name. Class 1–5
-                        students always play with friends only.
+                        To invite them or add them as friends. They see a name, class, school and who is online, never a
+                        phone number. A student can hide. Class 1–5 students are never listed.
                     </span>
                 </span>
             </label>

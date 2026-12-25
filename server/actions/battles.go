@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"go.laravel.com/date"
@@ -19,8 +20,6 @@ import (
 const (
 	// BattleCountdown is the time between the host's start and the first question, so every player's page catches up.
 	BattleCountdown = 10 * time.Second
-	// BattleReadyFor is how long a student stays open to invites from students who are not friends.
-	BattleReadyFor = 30 * time.Minute
 	// battleInvites is the most students one battle may ask, so nobody can invite everyone.
 	battleInvites = 15
 	// battleRanks is how many places a result shows. The rest see only their own.
@@ -30,7 +29,6 @@ const (
 var (
 	ErrBattlesOff     = errors.New("battles are turned off right now")
 	ErrBattleLimit    = errors.New("you have started all of today's battles. Try again tomorrow")
-	ErrBattleCode     = errors.New("no battle has this code")
 	ErrBattleClosed   = errors.New("this battle has already started or is closed")
 	ErrBattleFull     = errors.New("this battle is full")
 	ErrBattleFriends  = errors.New("class 1 to 5 students battle only with their friends")
@@ -67,7 +65,7 @@ func CreateBattle(ctx context.Context, host *models.User, subjectID int64) (*mod
 	}
 
 	battle := models.Battle{
-		HostID: host.ID, SubjectID: subjectID, Code: NewCode(6), QuestionIDs: db.JSON[[]int64]{V: ids}, Version: host.Version(),
+		HostID: host.ID, SubjectID: subjectID, QuestionIDs: db.JSON[[]int64]{V: ids}, Version: host.Version(),
 		Seconds: len(ids) * cfg.Battles.SecondsPerQuestion, MaxPlayers: cfg.Battles.MaxPlayers, FriendsOnly: host.LevelSlug() == YoungLevel,
 	}
 	err = db.Transaction(ctx, func(ctx context.Context) error {
@@ -88,46 +86,6 @@ func CreateBattle(ctx context.Context, host *models.User, subjectID int64) (*mod
 	return &battle, nil
 }
 
-// SetBattleReady opens the student to invites from others of their group for a while, or stops it.
-func SetBattleReady(ctx context.Context, user *models.User, ready bool) error {
-	var until *time.Time
-	if ready {
-		if user.LevelSlug() == YoungLevel {
-			return ErrBattleFriends
-		}
-		until = new(date.Now(ctx).Add(BattleReadyFor))
-	}
-	_, err := db.Table("students").WhereEq("user_id", user.ID).Update(ctx, db.Values{"battle_ready_until": until})
-
-	return err
-}
-
-// BattleStudent is a student who can be invited: a name, never a phone number or email.
-type BattleStudent struct {
-	UserID int64  `json:"user_id"`
-	Name   string `json:"name"`
-}
-
-// readyStudents are those who said they are ready, study in the host's group and version, and have no report between
-// them and the host. Class 1–5 students are never among them.
-func readyStudents(ctx context.Context, host *models.User, battle *models.Battle, only int64) ([]BattleStudent, error) {
-	cfg, err := settings.Get(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if !cfg.Battles.OpenInvites || battle.FriendsOnly {
-		return []BattleStudent{}, nil
-	}
-
-	return db.Select[BattleStudent](ctx, `select u.id as user_id, u.name from students s join users u on u.id = s.user_id
-		where s.battle_ready_until > ? and s.track = ? and s.level <> ? and u.id <> ? and u.blocked_at is null
-			and coalesce(nullif(u.study_version, ''), 'bn') = ? and (? = 0 or u.id = ?)
-			and not exists (select 1 from user_reports r where (r.user_id = u.id and r.reported_id = ?) or (r.user_id = ? and r.reported_id = u.id))
-			and not exists (select 1 from battle_players p where p.battle_id = ? and p.user_id = u.id)
-		order by s.battle_ready_until desc, u.id limit 20`,
-		date.Now(ctx), host.TrackSlug(), YoungLevel, host.ID, battle.Version, only, only, host.ID, host.ID, battle.ID)
-}
-
 // lockWaiting reads the battle again and holds it, so two students cannot take the last seat at once.
 func lockWaiting(ctx context.Context, battle *models.Battle) error {
 	fresh, err := model.Query[models.Battle]().LockForUpdate().Find(ctx, battle.ID)
@@ -142,18 +100,18 @@ func lockWaiting(ctx context.Context, battle *models.Battle) error {
 	return nil
 }
 
-// InviteToBattle asks a friend, or a student who said they are ready, to join. Someone who said no is not asked again.
+// InviteToBattle asks a friend, or a student from the list, to join. Someone who said no is not asked again.
 func InviteToBattle(ctx context.Context, host *models.User, battle *models.Battle, userID int64) error {
 	allowed, err := AreFriends(ctx, host.ID, userID)
 	if err != nil {
 		return err
 	}
 	if !allowed {
-		ready, err := readyStudents(ctx, host, battle, userID)
+		found, _, err := People(ctx, host, PeopleSearch{Only: userID, Version: battle.Version})
 		if err != nil {
 			return err
 		}
-		allowed = len(ready) == 1
+		allowed = len(found) == 1
 	}
 	if allowed {
 		allowed, err = fitsBattle(ctx, battle, userID)
@@ -206,20 +164,7 @@ func fitsBattle(ctx context.Context, battle *models.Battle, userID int64) (bool,
 	return young == battle.FriendsOnly, err
 }
 
-// JoinBattleByCode seats the student in the battle with this code.
-func JoinBattleByCode(ctx context.Context, user *models.User, code string) (*models.Battle, error) {
-	battle, err := model.Query[models.Battle]().WhereEq("code", code).First(ctx)
-	if db.IsNotFound(err) {
-		return nil, ErrBattleCode
-	}
-	if err != nil {
-		return nil, err
-	}
-
-	return &battle, JoinBattle(ctx, user, &battle)
-}
-
-// JoinBattle takes a seat, while the battle waits and has one free.
+// JoinBattle seats an invited student, while the battle waits and has one free.
 func JoinBattle(ctx context.Context, user *models.User, battle *models.Battle) error {
 	cfg, err := settings.Get(ctx)
 	if err != nil {
@@ -364,7 +309,6 @@ type BattleSeat struct {
 // BattleView is a battle as one of its students sees it.
 type BattleView struct {
 	ID         int64                     `json:"id"`
-	Code       string                    `json:"code"`
 	Subject    string                    `json:"subject"`
 	SubjectBn  string                    `json:"subject_bn"`
 	Questions  int                       `json:"questions"`
@@ -382,13 +326,15 @@ type BattleView struct {
 	Players    []BattleSeat              `json:"players"`
 	// Together is how many right answers the players gave between them.
 	Together int `json:"together"`
-	// Friends and Others are whom the host can still invite.
-	Friends []BattleStudent `json:"friends"`
-	Others  []BattleStudent `json:"others"`
+	// Friends and Others are whom the host can still invite, and Search is what they looked for.
+	Friends []Friend `json:"friends"`
+	Others  []Person `json:"others"`
+	More    bool     `json:"more"`
+	Search  string   `json:"search"`
 }
 
 // ViewBattle shows the battle to one of its students, closing it first when its time is over or everyone is done.
-func ViewBattle(ctx context.Context, user *models.User, battle *models.Battle) (*BattleView, error) {
+func ViewBattle(ctx context.Context, user *models.User, battle *models.Battle, search PeopleSearch) (*BattleView, error) {
 	players, err := battlePlayers(ctx, battle.ID)
 	if err != nil {
 		return nil, err
@@ -407,9 +353,9 @@ func ViewBattle(ctx context.Context, user *models.User, battle *models.Battle) (
 	}
 
 	v := &BattleView{
-		ID: battle.ID, Code: battle.Code, Subject: subject.NameEn, SubjectBn: subject.NameBn, Questions: len(battle.QuestionIDs.V),
+		ID: battle.ID, Subject: subject.NameEn, SubjectBn: subject.NameBn, Questions: len(battle.QuestionIDs.V),
 		Seconds: battle.Seconds, MaxPlayers: battle.MaxPlayers, Stage: battle.Stage(now), StartsAt: battle.StartsAt, EndsAt: battle.EndsAt,
-		Now: now, IsHost: battle.HostID == user.ID, Players: []BattleSeat{}, Friends: []BattleStudent{}, Others: []BattleStudent{},
+		Now: now, IsHost: battle.HostID == user.ID, Players: []BattleSeat{}, Friends: []Friend{}, Others: []Person{}, Search: search.Text,
 	}
 	for _, p := range players {
 		seat := BattleSeat{
@@ -437,7 +383,7 @@ func ViewBattle(ctx context.Context, user *models.User, battle *models.Battle) (
 		rankSeats(v, *battle.StartsAt)
 	case models.BattleWaiting:
 		if v.IsHost {
-			return v, invitable(ctx, user, battle, players, v)
+			return v, invitable(ctx, user, battle, players, search, v)
 		}
 	}
 
@@ -524,23 +470,32 @@ func played(s BattleSeat) int {
 	return 1
 }
 
-// invitable fills in the friends and ready students the host has not asked yet.
-func invitable(ctx context.Context, host *models.User, battle *models.Battle, players []models.BattlePlayer, v *BattleView) error {
+// invitable fills in the friends and other students the host has not asked yet. A search narrows both.
+func invitable(ctx context.Context, host *models.User, battle *models.Battle, players []models.BattlePlayer, search PeopleSearch, v *BattleView) error {
+	asked := func(id int64) bool {
+		return slices.ContainsFunc(players, func(p models.BattlePlayer) bool { return p.UserID == id })
+	}
 	friends, _, err := FriendsOf(ctx, host.ID)
 	if err != nil {
 		return err
 	}
+	text := strings.ToLower(strings.TrimSpace(search.Text))
 	for _, f := range friends {
-		if !slices.ContainsFunc(players, func(p models.BattlePlayer) bool { return p.UserID == f.UserID }) {
-			v.Friends = append(v.Friends, BattleStudent{UserID: f.UserID, Name: f.Name})
+		if !asked(f.UserID) && strings.Contains(strings.ToLower(f.Name), text) {
+			v.Friends = append(v.Friends, f)
 		}
 	}
-	others, err := readyStudents(ctx, host, battle, 0)
+	if battle.FriendsOnly {
+		return nil
+	}
+	search.Version = battle.Version
+	others, more, err := People(ctx, host, search)
 	if err != nil {
 		return err
 	}
+	v.More = more
 	for _, o := range others {
-		if !slices.Contains(v.Friends, o) {
+		if !asked(o.UserID) {
 			v.Others = append(v.Others, o)
 		}
 	}
@@ -550,9 +505,7 @@ func invitable(ctx context.Context, host *models.User, battle *models.Battle, pl
 
 // BattleRow is a battle in the student's list.
 type BattleRow struct {
-	ID int64 `json:"id"`
-	// Code lets an invited student join with one tap.
-	Code      string             `json:"code"`
+	ID        int64              `json:"id"`
 	Subject   string             `json:"subject"`
 	SubjectBn string             `json:"subject_bn"`
 	Host      string             `json:"host"`
@@ -589,7 +542,7 @@ func BattlesOf(ctx context.Context, userID int64) (invites, open, past []BattleR
 			return nil, nil, nil, err
 		}
 		row := BattleRow{
-			ID: b.ID, Code: b.Code, Subject: b.Subject.NameEn, SubjectBn: b.Subject.NameBn, Host: host.Name, IsHost: b.HostID == userID,
+			ID: b.ID, Subject: b.Subject.NameEn, SubjectBn: b.Subject.NameBn, Host: host.Name, IsHost: b.HostID == userID,
 			Questions: len(b.QuestionIDs.V), Players: int(n), Stage: stage,
 		}
 		switch {

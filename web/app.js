@@ -2568,6 +2568,30 @@ ACT.shareCard = d => { if (NB && NB.openUrl) NB.openUrl(d.u); else window.open(d
 
 /* ---- friends: friend code, requests, challenges (the same 10 questions, played in the exam screen), study groups.
    Friends see names only. A friend can also be found by picking one contact, if they agreed to be found. ---- */
+// One student in a list: a dot when online, then class and school. Searching asks again after a short pause.
+const personRow = (p, buttons) => {
+  const about = [bn() ? p.track_bn : p.track_en, bn() ? p.school_bn : p.school_en].filter(Boolean).map(esc);
+  if (p.online) about.unshift('<em style="color:var(--pri);font-style:normal;font-weight:700">● ' + L("Online", "অনলাইন") + "</em>");
+  return '<div class="li" style="padding:9px 0"><span class="t"><b>' + esc(p.name) + "</b><span>" + about.join(" · ") + "</span></span>" + buttons + "</div>";
+};
+const searchBox = (id, value) => '<input id="' + id + '" type="search" class="in" maxlength="100" style="margin-top:8px" value="' + esc(value || "") + '" placeholder="' + L("Search by name, school or college", "নাম, স্কুল বা কলেজ দিয়ে খোঁজো") + '" aria-label="' + L("Search by name, school or college", "নাম, স্কুল বা কলেজ দিয়ে খোঁজো") + '">';
+let searchWait = null;
+function onSearch(id, look) {
+  const el = $("#" + id);
+  if (el) el.oninput = () => { clearTimeout(searchWait); searchWait = setTimeout(() => look(el.value.trim()), 400); };
+}
+const noStudent = () => '<p class="small mute" style="margin-bottom:0">' + L("No student found.", "কোনো শিক্ষার্থী পাওয়া যায়নি।") + "</p>";
+const moreButton = (act, n) => '<button class="btn line block" style="margin-top:8px" data-a="' + act + '" data-n="' + n + '">' + L("Show more", "আরও দেখাও") + "</button>";
+const peopleHtml = d => d.people.map(p => personRow(p, p.asked ? '<span class="small mute">' + L("Request sent", "অনুরোধ পাঠানো হয়েছে") + "</span>" : '<button class="linkbtn small" data-a="userReport" data-place="friends" data-id="' + p.user_id + '" data-n="' + esc(p.name) + '">' + L("Report", "রিপোর্ট") + '</button><button class="btn" data-a="frAsk" data-id="' + p.user_id + '">' + L("Add friend", "বন্ধু করো") + "</button>")).join("") + (d.people.length ? "" : noStudent()) + (d.more_people ? moreButton("frMore", d.people.length) : "");
+let friendText = "";
+async function lookPeople(text, shown) {
+  friendText = text;
+  const r = await api("GET", "/friends?q=" + encodeURIComponent(text) + "&shown=" + (shown || 0)), box = $("#frPeople");
+  if (text === friendText && box && r.status === 200 && r.data && r.data.people) box.innerHTML = peopleHtml(r.data);
+}
+ACT.frMore = d => lookPeople(friendText, d.n);
+ACT.frAsk = async (d, b) => { b.disabled = true; const r = await api("POST", "/friends", { user_id: Number(d.id) }); if (r.status !== 201) { b.disabled = false; return toast(apiErr(r, "user_id")); } b.textContent = L("Request sent", "অনুরোধ পাঠানো হয়েছে"); };
+ACT.frListed = (d, el) => frDo("PUT", "/me/findable", { listed: !!el.checked });
 let friendCache = null;
 VIEWS.friends = function () {
   const title = L("Friends", "বন্ধুরা");
@@ -2578,11 +2602,14 @@ VIEWS.friends = function () {
   else if (d.error) html = '<div class="empty"><div class="art">📡</div>' + esc(d.error) + "</div>";
   else {
     const row = (t, btns) => '<div class="li"><span class="t"><b>' + t + "</b></span>" + btns + "</div>";
-    html = '<div class="card"><div class="small mute">' + L("Your friend code", "তোমার ফ্রেন্ড কোড") + '</div><div style="font-size:28px;font-weight:800;letter-spacing:4px">' + esc(d.code) + "</div>" +
+    html = "";
+    if (d.requests.length) html += '<div class="list card" style="padding:0">' + d.requests.map(f => row(esc(f.name) + " " + L("wants to be friends", "বন্ধু হতে চায়"), '<button class="btn" data-a="frAccept" data-id="' + f.friendship_id + '">' + L("Accept", "গ্রহণ") + "</button>")).join("") + "</div>";
+    if (d.student_list) html += '<div class="card"><h3 style="margin:0">' + L("Find students", "শিক্ষার্থী খোঁজো") + "</h3>" + searchBox("frSearch", "") + '<div id="frPeople">' + peopleHtml(d) + '</div><label class="row small" style="margin-top:10px"><input type="checkbox" data-a="frListed"' + (d.listed ? " checked" : "") + "> " + L("Show me to other students: my name, class, school and when I am online", "অন্য শিক্ষার্থীদের আমাকে দেখাও: আমার নাম, শ্রেণি, স্কুল ও কখন অনলাইনে আছি") + "</label></div>";
+    if (d.friends.length) html += '<div class="card"><h3 style="margin:0">' + L("Your friends", "তোমার বন্ধুরা") + "</h3>" + d.friends.map(f => personRow(f, "")).join("") + "</div>";
+    html += '<div class="card"><h3 style="margin:0 0 4px">' + L("Find one exact person", "নির্দিষ্ট একজনকে খোঁজো") + '</h3><div class="small mute">' + L("Your friend code", "তোমার ফ্রেন্ড কোড") + '</div><div style="font-size:28px;font-weight:800;letter-spacing:4px">' + esc(d.code) + "</div>" +
       '<div class="row" style="margin-top:8px"><input id="fcode" class="grow" placeholder="' + L("Friend's code", "বন্ধুর কোড") + '" autocapitalize="characters"><button class="btn" data-a="frAdd">' + L("Add", "যোগ") + "</button></div>" +
       (NB && NB.pickPhone ? '<button class="btn line block" style="margin-top:8px" data-a="frPick">📇 ' + L("Find a friend from contacts", "কন্টাক্ট থেকে বন্ধু খোঁজো") + "</button>" : "") +
       '<label class="row small" style="margin-top:8px"><input type="checkbox" data-a="frFindable"' + (d.findable ? " checked" : "") + "> " + L("Let friends with my number find me", "যাদের কাছে আমার নম্বর আছে তারা আমাকে খুঁজে পাবে") + "</label></div>";
-    if (d.requests.length) html += '<div class="list card" style="padding:0">' + d.requests.map(f => row(esc(f.name) + " " + L("wants to be friends", "বন্ধু হতে চায়"), '<button class="btn" data-a="frAccept" data-id="' + f.friendship_id + '">' + L("Accept", "গ্রহণ") + "</button>")).join("") + "</div>";
     html += '<h3 style="margin:16px 4px 8px">' + L("Challenges", "চ্যালেঞ্জ") + "</h3>";
     html += d.challenges.map(c => '<div class="card"><div class="row"><b class="grow">' + esc(c.for_me ? c.theirs.name + L(" challenged you", " তোমাকে চ্যালেঞ্জ করেছে") : L("You challenged ", "তুমি চ্যালেঞ্জ করেছ ") + c.theirs.name) + '</b><span class="tiny mute">' + esc(bn() ? c.subject_bn : c.subject) + "</span></div>" +
       (c.done ? '<div class="stat"><div><b>' + N(c.mine.correct) + "</b><span>" + L("You", "তুমি") + "</span></div><div><b>" + N(c.theirs.correct) + "</b><span>" + esc(c.theirs.name) + "</span></div></div>"
@@ -2596,6 +2623,8 @@ VIEWS.friends = function () {
   return {
     title, nav: false, html,
     after: () => {
+      friendText = "";
+      onSearch("frSearch", text => lookPeople(text));
       if (d != null) return;
       api("GET", "/friends").then(r => {
         friendCache = r.status === 200 && r.data ? r.data : { error: r.status === 409 ? L("Pick your group in your profile first.", "আগে প্রোফাইলে তোমার বিভাগ বেছে নাও।") : apiErr(r) };
@@ -2632,7 +2661,7 @@ const battleDo = async (method, path, body, field) => {
   if (r.status >= 200 && r.status < 300) return r;
   toast(apiErr(r, field || "battle")); return null;
 };
-function openBattle(id) { battleNow = null; battleOpening = false; go("battle", { id: Number(id) }); }
+function openBattle(id) { battleNow = null; battleText = ""; battleShown = 0; battleOpening = false; go("battle", { id: Number(id) }); }
 VIEWS.battles = function () {
   const title = L("Live battle", "লাইভ ব্যাটল");
   if (!S.acct) return needAcct(title);
@@ -2643,14 +2672,12 @@ VIEWS.battles = function () {
   else {
     const rows = (head, list, buttons) => list.length ? '<h3 style="margin:16px 4px 8px">' + head + '</h3><div class="list">' + list.map(b => '<div class="li"><span class="t"><b>' + battleName(b) + "</b><span>" + (b.is_host ? L("Your battle", "তোমার ব্যাটল") : esc(b.host)) + " · " + N(b.questions) + L(" questions · ", "টি প্রশ্ন · ") + N(b.players) + L(" players", " জন") + '</span></span>' + buttons(b) + "</div>").join("") + "</div>" : "";
     const open = (label, line) => b => '<button class="btn' + (line ? " line" : "") + '" data-a="btOpen" data-id="' + b.id + '">' + label + "</button>";
-    html = rows(L("You are invited", "তোমাকে ডাকা হয়েছে"), d.invites, b => '<button class="btn line" data-a="btNo" data-id="' + b.id + '">' + L("No thanks", "না, থাক") + '</button><button class="btn" data-a="btYes" data-code="' + esc(b.code) + '">' + L("Join", "যোগ দাও") + "</button>") +
+    html = rows(L("You are invited", "তোমাকে ডাকা হয়েছে"), d.invites, b => '<button class="btn line" data-a="btNo" data-id="' + b.id + '">' + L("No thanks", "না, থাক") + '</button><button class="btn" data-a="btYes" data-id="' + b.id + '">' + L("Join", "যোগ দাও") + "</button>") +
       rows(L("Open now", "এখন চলছে"), d.open, open(L("Go back in", "আবার ঢোকো")));
     if (!d.on) html += '<div class="empty">' + L("Battles are turned off right now.", "ব্যাটল এখন বন্ধ আছে।") + "</div>";
     else {
       const mins = Math.ceil(d.questions * d.seconds_per_question / 60);
-      html += '<div class="card"><h3 style="margin:0 0 4px">' + L("Start a new battle", "নতুন ব্যাটল শুরু করো") + '</h3><p class="small mute" style="margin:0">' + L("Answer the same " + d.questions + " questions at the same time as other students. It takes " + mins + " minutes.", "অন্য শিক্ষার্থীদের সাথে একই সময়ে একই " + N(d.questions) + "টি প্রশ্নের উত্তর দাও। সময় লাগবে " + N(mins) + " মিনিট।") + '</p><label class="f" for="btSub">' + L("Subject", "বিষয়") + '</label><select id="btSub" class="in">' + d.subjects.map(x => '<option value="' + x.id + '">' + esc(bn() ? x.name_bn : x.name_en) + "</option>").join("") + '</select><button class="btn block" style="margin-top:14px" data-a="btNew">' + L("Next: invite players", "এরপর: খেলোয়াড় ডাকো") + "</button></div>" +
-        '<div class="card"><label class="f" style="margin-top:0" for="btCode">' + L("Got a code? Join here", "কোড পেয়েছ? এখানে যোগ দাও") + '</label><div class="row"><input id="btCode" class="in grow" autocapitalize="characters" autocomplete="off"><button class="btn" data-a="btJoin">' + L("Join", "যোগ দাও") + "</button></div></div>";
-      if (d.open_invites) html += '<div class="card"><h3 style="margin:0 0 4px">' + L("No one to play with?", "খেলার সঙ্গী নেই?") + '</h3><p class="small mute">' + L("Let students of your class or group invite you for 30 minutes. They see only your name.", "তোমার শ্রেণি বা বিভাগের শিক্ষার্থীরা ৩০ মিনিট তোমাকে ডাকতে পারবে। তারা শুধু তোমার নাম দেখবে।") + "</p>" + (d.ready_until ? '<p class="small"><span class="pill">✓ ' + L("Others can invite you now", "অন্যরা এখন তোমাকে ডাকতে পারবে") + "</span></p>" : "") + '<button class="btn' + (d.ready_until ? " line" : "") + '" data-a="btReady" data-on="' + (d.ready_until ? "" : "1") + '">' + (d.ready_until ? L("Stop", "বন্ধ করো") : L("Let others invite me", "অন্যরা আমাকে ডাকুক")) + "</button></div>";
+      html += '<div class="card"><h3 style="margin:0 0 4px">' + L("Start a new battle", "নতুন ব্যাটল শুরু করো") + '</h3><p class="small mute" style="margin:0">' + L("Answer the same " + d.questions + " questions at the same time as other students. It takes " + mins + " minutes.", "অন্য শিক্ষার্থীদের সাথে একই সময়ে একই " + N(d.questions) + "টি প্রশ্নের উত্তর দাও। সময় লাগবে " + N(mins) + " মিনিট।") + '</p><label class="f" for="btSub">' + L("Subject", "বিষয়") + '</label><select id="btSub" class="in">' + d.subjects.map(x => '<option value="' + x.id + '">' + esc(bn() ? x.name_bn : x.name_en) + "</option>").join("") + '</select><button class="btn block" style="margin-top:14px" data-a="btNew">' + L("Next: invite players", "এরপর: খেলোয়াড় ডাকো") + "</button></div>";
     }
     html += rows(L("Finished battles", "শেষ হওয়া ব্যাটল"), d.past, open(L("Result", "ফলাফল"), true));
   }
@@ -2668,10 +2695,8 @@ VIEWS.battles = function () {
 };
 ACT.btOpen = d => openBattle(d.id);
 ACT.btNew = async (d, b) => { b.disabled = true; const r = await battleDo("POST", "/battles", { subject_id: Number($("#btSub").value) }, "subject_id"); b.disabled = false; if (r) openBattle(r.data.id); };
-ACT.btJoin = async () => { const code = $("#btCode").value.trim(); if (!code) return; const r = await battleDo("POST", "/battles/join", { code }); if (r) openBattle(r.data.id); };
-ACT.btYes = async d => { const r = await battleDo("POST", "/battles/join", { code: d.code }); if (r) openBattle(r.data.id); else render(); };
+ACT.btYes = async d => { if (await battleDo("POST", "/battles/" + d.id + "/seat")) openBattle(d.id); else render(); };
 ACT.btNo = async d => { if (await battleDo("DELETE", "/battles/" + d.id)) render(); };
-ACT.btReady = async d => { if (await battleDo("PUT", "/me/battle-ready", { ready: !!d.on })) render(); };
 
 const battleClock = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 const battleLeft = b => { const to = b.stage === "countdown" ? b.starts_at : b.ends_at; return to ? Math.max(0, Math.ceil((new Date(to).getTime() - Date.now() - clockSkew) / 1000)) : 0; };
@@ -2685,14 +2710,20 @@ const battleSeats = (b, max) => {
   return '<ol class="seats">' + html + "</ol>";
 };
 async function battleLook(id) {
-  const r = await api("GET", "/battles/" + id), cur = stack[stack.length - 1];
+  const r = await api("GET", "/battles/" + id + "?q=" + encodeURIComponent(battleText) + "&shown=" + battleShown), cur = stack[stack.length - 1];
   if (!cur || cur.v !== "battle" || cur.p.id !== id) return;
   // A lost connection keeps the lobby on the screen: the next look may work.
   if (r.status === 200 && r.data) {
     clockSkew = new Date(r.data.battle.now).getTime() - Date.now();
     const same = battleNow && !battleNow.error && JSON.stringify({ ...battleNow, now: 0 }) === JSON.stringify({ ...r.data.battle, now: 0 });
     battleNow = r.data.battle;
-    if (!same) render();
+    if (!same) {
+      // A refresh of the lobby must not take the keyboard away from a student who is searching.
+      const typing = document.activeElement && document.activeElement.id === "btSearch", at = typing ? document.activeElement.selectionStart : 0, text = typing ? document.activeElement.value : "";
+      render();
+      const box = typing && $("#btSearch");
+      if (box) { box.value = text; box.focus(); box.setSelectionRange(at, at); }
+    }
   } else if (!battleNow) { battleNow = { error: apiErr(r) }; render(); }
 }
 async function battlePlay(b) {
@@ -2704,7 +2735,12 @@ async function battlePlay(b) {
   if (r.data.attempt.submitted_at) return battleLook(b.id);
   examRun = null; battleNow = null; useSheet(r.data); go("examrun", {});
 }
-let battleTicks = 0;
+let battleTicks = 0, battleText = "", battleShown = 0;
+const battlePeople = b => {
+  const people = (head, list) => list.length ? '<h3 style="margin:14px 0 0">' + head + "</h3>" + list.map(x => personRow(x, '<button class="btn" data-a="btInvite" data-id="' + x.user_id + '">' + L("Invite", "ডাকো") + "</button>")).join("") : "";
+  return people(L("Your friends", "তোমার বন্ধুরা"), b.friends) + people(L("Other students", "অন্য শিক্ষার্থীরা"), b.others) + (b.friends.length + b.others.length ? "" : noStudent()) + (b.more ? moreButton("btMore", b.others.length) : "");
+};
+ACT.btMore = d => { battleShown = Number(d.n); battleLook(battleNow.id); };
 function battleTick() {
   const cur = stack[stack.length - 1], b = battleNow;
   if (!cur || cur.v !== "battle" || (b && (b.error || b.stage === "done" || b.stage === "closed"))) { clearInterval(battleTimer); battleTimer = null; return; }
@@ -2731,9 +2767,7 @@ VIEWS.battle = function (p) {
       else html += '<p style="text-align:center;margin:0" role="status">' + L("You are in. Wait for " + esc(b.host) + " to start.", "তুমি যোগ দিয়েছ। " + esc(b.host) + " শুরু করা পর্যন্ত অপেক্ষা করো।") + "</p>";
       html += "</div>";
       if (b.is_host) {
-        const people = (head, list) => list.length ? '<h3 style="margin:14px 0 0">' + head + "</h3>" + list.map(x => '<div class="li" style="padding:8px 0"><span class="t"><b>' + esc(x.name) + '</b></span><button class="btn line" data-a="btInvite" data-id="' + x.user_id + '">' + L("Invite", "ডাকো") + "</button></div>").join("") : "";
-        html += '<div class="card"><h3 style="margin:0 0 4px">' + L("Invite players", "খেলোয়াড় ডাকো") + '</h3><p class="small mute" style="margin:0">' + L("Send this code to a friend. They type it in Live battle.", "কোডটি বন্ধুকে পাঠাও। সে লাইভ ব্যাটলে এটি লিখবে।") + '</p><div class="row"><b class="grow" style="font-size:28px;letter-spacing:4px">' + esc(b.code) + '</b><button class="btn' + (sat.length < 2 ? "" : " line") + '" data-a="btShare">' + L("Send the code", "কোড পাঠাও") + "</button></div>" +
-          people(L("Your friends", "তোমার বন্ধুরা"), b.friends) + people(L("Students who want to play now", "এখন খেলতে চায় যারা"), b.others) +
+        html += '<div class="card"><h3 style="margin:0">' + L("Invite players", "খেলোয়াড় ডাকো") + "</h3>" + searchBox("btSearch", battleText) + '<div id="btPeople">' + battlePeople(b) + "</div>" +
           (asked.length ? '<p class="small mute" style="margin-bottom:0">' + L("Invited, no answer yet: ", "ডাকা হয়েছে, এখনো উত্তর আসেনি: ") + asked.map(x => esc(x.name)).join(", ") + "</p>" : "") + "</div>";
       }
       if (b.status === "joined") html += '<button class="btn line block" data-a="btLeave">' + (b.is_host ? L("Close the battle", "ব্যাটল বন্ধ করো") : L("Leave", "বের হও")) + "</button>";
@@ -2750,20 +2784,20 @@ VIEWS.battle = function (p) {
     title, nav: false, html,
     after: () => {
       if (!b) battleLook(p.id);
+      onSearch("btSearch", text => { battleText = text; battleShown = 0; battleLook(p.id); });
       if (!battleTimer && !(b && (b.error || b.stage === "done" || b.stage === "closed"))) battleTimer = setInterval(battleTick, 500);
     }
   };
 };
 const battleAct = async (method, rest, body) => { const id = battleNow.id; if (await battleDo(method, "/battles/" + id + rest, body)) battleLook(id); };
-ACT.btSit = async () => { const b = battleNow; if (await battleDo("POST", "/battles/join", { code: b.code })) battleLook(b.id); };
+ACT.btSit = async () => { const b = battleNow; if (await battleDo("POST", "/battles/" + b.id + "/seat")) battleLook(b.id); };
 ACT.btStart = () => battleAct("POST", "/start");
 ACT.btInvite = d => battleAct("POST", "/invites", { user_id: Number(d.id) });
 ACT.btLeave = () => {
   const b = battleNow, out = async () => { if (await battleDo("DELETE", "/battles/" + b.id)) back(); };
   if (b.status === "invited") return out();
-  ask(b.is_host ? L("Close this battle?", "ব্যাটলটি বন্ধ করবে?") : L("Leave this battle?", "ব্যাটল ছেড়ে যাবে?"), b.is_host ? L("It closes for everyone who joined.", "যারা যোগ দিয়েছে সবার জন্য বন্ধ হয়ে যাবে।") : L("You can come back with the code.", "কোড দিয়ে আবার ফিরে আসতে পারবে।"), b.is_host ? L("Close the battle", "ব্যাটল বন্ধ করো") : L("Leave", "বের হও"), out);
+  ask(b.is_host ? L("Close this battle?", "ব্যাটলটি বন্ধ করবে?") : L("Leave this battle?", "ব্যাটল ছেড়ে যাবে?"), b.is_host ? L("It closes for everyone who joined.", "যারা যোগ দিয়েছে সবার জন্য বন্ধ হয়ে যাবে।") : L("You can come back while the battle is waiting.", "ব্যাটল শুরু হওয়ার আগে আবার ফিরে আসতে পারবে।"), b.is_host ? L("Close the battle", "ব্যাটল বন্ধ করো") : L("Leave", "বের হও"), out);
 };
-ACT.btShare = () => { const text = L("Join my quiz battle on Prostuti. Code: ", "প্রস্তুতিতে আমার কুইজ ব্যাটলে যোগ দাও। কোড: ") + battleNow.code + " " + webLink("/battles?code=" + battleNow.code), u = "https://wa.me/?text=" + encodeURIComponent(text); if (NB && NB.openUrl) NB.openUrl(u); else window.open(u, "_blank", "noopener"); };
 ACT.btSheet = async d => { const r = await api("GET", "/attempts/" + d.id); if (r.status === 200 && r.data && r.data.attempt) { examRun = null; useSheet(r.data); go("examrun", {}); } else toast(apiErr(r)); };
 ACT.btAgain = () => { stack = stack.filter(x => x.v !== "battle" && x.v !== "battles"); go("battles", {}); };
 

@@ -6,7 +6,6 @@ import (
 	"app/handlers/battleattempts"
 	"app/handlers/battleinvites"
 	"app/handlers/battleplayers"
-	"app/handlers/battlereadiness"
 	"app/handlers/battles"
 	"app/handlers/battlestarts"
 	"app/models"
@@ -40,16 +39,11 @@ func CreateBattle(r *web.Request) *web.Response {
 }
 
 func JoinBattle(r *web.Request) *web.Response {
-	user := models.CurrentUser(r)
-	if resp := needsProfile(user); resp != nil {
-		return resp
-	}
-	battle, resp := battleplayers.Join(r, user)
-	if resp != nil {
+	if _, resp := battleplayers.Join(r, models.CurrentUser(r)); resp != nil {
 		return resp
 	}
 
-	return web.JSON(map[string]int64{"id": battle.ID})
+	return web.NoContent()
 }
 
 // Battle is the lobby, countdown or result. The app asks for it every few seconds while it is open.
@@ -93,16 +87,4 @@ func PlayBattle(r *web.Request) *web.Response {
 	}
 
 	return sheet(r, attempt, 200)
-}
-
-func BattleReady(r *web.Request) *web.Response {
-	user := models.CurrentUser(r)
-	if resp := needsProfile(user); resp != nil {
-		return resp
-	}
-	if resp := battlereadiness.Save(r, user); resp != nil {
-		return resp
-	}
-
-	return web.NoContent()
 }

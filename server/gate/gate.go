@@ -15,6 +15,19 @@ import (
 	"app/settings"
 )
 
+// Seen notes when a student was last here, so friends and other players see who is online.
+type Seen struct{}
+
+func (Seen) Handle(r *web.Request, next web.Next) *web.Response {
+	if user := models.CurrentUser(r); user != nil {
+		if err := actions.MarkSeen(r, user); err != nil {
+			return web.Fail(err)
+		}
+	}
+
+	return next(r)
+}
+
 // HasProfile sends students who have not picked their class or exam yet to the profile form.
 // A parent who only follows a child goes to the children page. Staff without a study profile go to the admin panel instead: they only need one to try the student pages.
 type HasProfile struct{}

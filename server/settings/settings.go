@@ -363,8 +363,8 @@ type Community struct {
 // Battles are the rules of live quiz battles.
 type Battles struct {
 	On bool `json:"on"`
-	// OpenInvites lets students invite others of their group who are not friends but said they are ready.
-	OpenInvites bool `json:"open_invites"`
+	// StudentList lets students see and search others, to invite them or to ask to be friends.
+	StudentList bool `json:"student_list"`
 	PerDay      int  `json:"per_day"`
 	MaxPlayers  int  `json:"max_players"`
 	// Questions is how many every battle has, so a student only picks a subject.
@@ -373,7 +373,7 @@ type Battles struct {
 }
 
 func DefaultBattles() Battles {
-	return Battles{On: true, OpenInvites: true, PerDay: 10, MaxPlayers: 5, Questions: 10, SecondsPerQuestion: 30}
+	return Battles{On: true, StudentList: true, PerDay: 10, MaxPlayers: 5, Questions: 10, SecondsPerQuestion: 30}
 }
 
 func DefaultCommunity() Community {
