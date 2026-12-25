@@ -20,6 +20,13 @@ export const teacherPages: {
         icon: 'book',
     },
     {
+        href: '/teacher/papers',
+        label: t('Question papers'),
+        short: t('Papers'),
+        hint: t('Choose chapters, print a paper with its answer sheet'),
+        icon: 'paper',
+    },
+    {
         href: '/teacher/questions',
         label: t('Student questions'),
         short: t('Answer'),

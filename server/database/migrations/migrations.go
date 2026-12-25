@@ -96,4 +96,5 @@ var All = []db.Migration{
 	{Name: "2026_12_25_000006_label_important_ict_chapters", Run: labelImportantICTChapters},
 	{Name: "2026_12_25_000007_label_important_higher_mathematics_chapters", Run: labelImportantHigherMathematicsChapters},
 	{Name: "2026_12_25_000008_label_important_global_studies_chapters", Run: labelImportantGlobalStudiesChapters},
+	{Name: "2026_12_25_000009_create_teacher_papers", Run: createTeacherPapers},
 }

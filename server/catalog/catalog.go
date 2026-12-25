@@ -148,11 +148,27 @@ type HomeworkChapter struct {
 	Number    int    `json:"number"`
 	Name      string `json:"name"`
 	Questions int    `json:"questions"`
+	// Written counts the creative questions, which only printed papers use.
+	Written int `json:"written"`
 }
 
 // HomeworkLevels lists every level, subject and chapter with published questions, so a teacher never sets homework that
 // has none. A subject shared by several levels is listed in each.
 func HomeworkLevels(ctx context.Context, version string) ([]HomeworkLevel, error) {
+	return levelsWith(ctx, version, `select chapter_id, cast(count(*) as integer) as questions, 0 as written from questions
+		where status = ? and type = ? group by chapter_id`, models.Published, models.MCQ)
+}
+
+// PaperLevels lists every level, subject and chapter with published questions a paper in this version can use.
+func PaperLevels(ctx context.Context, version string) ([]HomeworkLevel, error) {
+	return levelsWith(ctx, version, `select chapter_id, cast(count(*) filter (where type = ?) as integer) as questions,
+			cast(count(*) filter (where type = ?) as integer) as written
+		from questions where status = ? and type in (?, ?) and `+models.VersionSQL("questions")+` group by chapter_id`,
+		models.MCQ, models.CQ, models.Published, models.MCQ, models.CQ, version)
+}
+
+// levelsWith lists the levels, subjects and chapters of the counts that a query gives by chapter.
+func levelsWith(ctx context.Context, version, counts string, args ...any) ([]HomeworkLevel, error) {
 	rows, err := db.Select[struct {
 		LevelID   int64  `db:"level_id"`
 		LevelEn   string `db:"level_en"`
@@ -164,16 +180,16 @@ func HomeworkLevels(ctx context.Context, version string) ([]HomeworkLevel, error
 		Number    int    `db:"number"`
 		Name      string `db:"name"`
 		Questions int    `db:"questions"`
+		Written   int    `db:"written"`
 	}](ctx, `select l.id as level_id, l.name_en as level_en, l.name_bn as level_bn, s.id as subject_id,
 			s.name_en as subject_en, s.name_bn as subject_bn, c.id as chapter_id, c.number,
-			`+models.ChapterNameSQL(version, "c")+` as name, n.questions
-		from (select chapter_id, cast(count(*) as integer) as questions from questions
-			where status = ? and type = ? group by chapter_id) n
+			`+models.ChapterNameSQL(version, "c")+` as name, n.questions, n.written
+		from (`+counts+`) n
 		join chapters c on c.id = n.chapter_id join subjects s on s.id = c.subject_id
 		join (select distinct st.subject_id, t.level_id from subject_track st join tracks t on t.id = st.track_id
 			where t.active) used on used.subject_id = s.id
 		join levels l on l.id = used.level_id
-		order by l.sort, l.id, s.sort, s.name_en, s.id, c.number, c.id`, models.Published, models.MCQ)
+		order by l.sort, l.id, s.sort, s.name_en, s.id, c.number, c.id`, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -188,7 +204,7 @@ func HomeworkLevels(ctx context.Context, version string) ([]HomeworkLevel, error
 			level.Subjects = append(level.Subjects, HomeworkSubject{ID: r.SubjectID, NameEn: r.SubjectEn, NameBn: r.SubjectBn})
 		}
 		subject := &level.Subjects[len(level.Subjects)-1]
-		subject.Chapters = append(subject.Chapters, HomeworkChapter{ID: r.ChapterID, Number: r.Number, Name: r.Name, Questions: r.Questions})
+		subject.Chapters = append(subject.Chapters, HomeworkChapter{ID: r.ChapterID, Number: r.Number, Name: r.Name, Questions: r.Questions, Written: r.Written})
 	}
 
 	return levels, nil

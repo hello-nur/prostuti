@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { dayAndTime, kindNames, type Homework } from '@/components/Homework';
 import Icon, { type IconName } from '@/components/Icon';
+import { choice, Step } from '@/components/Step';
 import TeacherLayout from '@/layouts/TeacherLayout';
 import { say, t } from '@/lib/lang';
 
@@ -33,27 +34,6 @@ const days = [
 
 /** 9 at night in Bangladesh, some days from today, as the date field writes it. */
 const nightIn = (n: number) => new Date(Date.now() + (n * 24 + 6) * 3_600_000).toISOString().slice(0, 10) + 'T21:00';
-
-function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
-    return (
-        <fieldset className="card p-5">
-            <legend className="contents">
-                <span className="mb-3 flex items-center gap-3 text-lg font-semibold">
-                    <span className="grid size-7 place-items-center rounded-full bg-pri-soft text-sm font-bold text-pri">
-                        {n}
-                    </span>
-                    {title}
-                </span>
-            </legend>
-            {children}
-        </fieldset>
-    );
-}
-
-const choice = (on: boolean) =>
-    `rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-pri/40 ${
-        on ? 'border-pri bg-pri-soft text-pri' : 'border-line bg-card hover:border-pri/50'
-    }`;
 
 export default function GiveHomework({
     classroom,

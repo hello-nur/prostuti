@@ -68,6 +68,8 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 **Teacher panel:** teachers work at `/teacher`, apart from the admin panel: classes, homework, each student's marks and the questions the class got wrong, student questions and written answers. `/for-teachers` is the public page that leads there. Someone who only teaches lands on it after signing in.
 
+**Question papers:** at `/teacher/papers` a teacher chooses a class, subject and chapters, and gets a paper from the question bank with the school's name on it, in Bangla or English. They swap, take out or add questions, then print the paper, an answer sheet with circles, and the right answers on A4 from the browser.
+
 **Admin:** teacher approvals and class overview (`teachers.approve`, new permission).
 
 **Tests:** approval flow; teachers see only their classes; assignment due dates and completion.
