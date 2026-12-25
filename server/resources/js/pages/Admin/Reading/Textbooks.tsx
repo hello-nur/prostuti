@@ -1,6 +1,8 @@
 import { router, useForm } from '@inertiajs/react';
 import { useRef, useState } from 'react';
+import { Spinner } from '@/components/AIBatchParts';
 import AdminLayout from '@/layouts/AdminLayout';
+import { useLive } from '@/lib/live';
 
 interface Row {
     subject_id: number;
@@ -37,17 +39,23 @@ export default function Textbooks({
     books,
     maxMB,
     cutProblem,
+    cutting,
 }: {
     books: Row[];
     maxMB: number;
     /** What stopped the server from cutting a book the last time, or "". */
     cutProblem: string;
+    /** The file name of the copy that is being cut now, or "". */
+    cutting: string;
 }) {
     const [search, setSearch] = useState('');
     const [filter, setFilter] = useState<keyof typeof filters>('all');
     const [wantedPage, setPage] = useState(1);
     const list = useRef<HTMLDivElement>(null);
     const here = books.filter((b) => b.size > 0);
+    const waiting = here.filter((b) => b.cut === 0 && !b.cut_error).length;
+    // After a problem the server tries again only every 5 minutes, so there is no hurry.
+    useLive(cutting !== '' || (waiting > 0 && !cutProblem), ['books', 'cutProblem', 'cutting']);
     const wanted = search.trim().toLowerCase();
     const found = books
         .filter((b) => `${b.name_en} ${b.name_bn} ${b.slug} ${b.file}`.toLowerCase().includes(wanted))
@@ -87,10 +95,21 @@ export default function Textbooks({
                 {here.length > 0 && <>, {megabytes(here.reduce((n, b) => n + b.size, 0))} MB in total</>}.{' '}
                 {here.length > 0 && (
                     <>
-                        <b>{here.filter((b) => b.cut > 0).length}</b> of them are cut into pages.
+                        <b>{here.filter((b) => b.cut > 0).length}</b> of them are cut into pages
+                        {waiting > 0 && (
+                            <>
+                                , <b>{waiting}</b> {waiting === 1 ? 'is' : 'are'} still to be cut
+                            </>
+                        )}
+                        .
                     </>
                 )}
             </p>
+            {cutting && (
+                <p className="mt-2 flex items-center gap-2 text-sm text-pri" role="status">
+                    <Spinner /> Cutting {cutting} into pages…
+                </p>
+            )}
             {cutProblem && (
                 <div className="mt-3 max-w-3xl rounded-lg bg-warn-soft px-3 py-2 text-sm text-warn" role="alert">
                     <p>
@@ -138,10 +157,12 @@ export default function Textbooks({
             <Group
                 title="Read opens chapters from these books, so add them first"
                 books={shown.filter((b) => b.chapters > 0)}
+                cutting={cutting}
             />
             <Group
                 title="Books without chapter pages yet, opened whole"
                 books={shown.filter((b) => b.chapters === 0)}
+                cutting={cutting}
             />
             {lastPage > 1 && <Pages page={page} last={lastPage} turn={turn} />}
         </AdminLayout>
@@ -185,7 +206,7 @@ function Pages({ page, last, turn }: { page: number; last: number; turn: (to: nu
     );
 }
 
-function Group({ title, books }: { title: string; books: Row[] }) {
+function Group({ title, books, cutting }: { title: string; books: Row[]; cutting: string }) {
     if (books.length === 0) return null;
 
     return (
@@ -193,14 +214,14 @@ function Group({ title, books }: { title: string; books: Row[] }) {
             <h2 className="font-semibold">{title}</h2>
             <ul className="card mt-2 divide-y divide-line">
                 {books.map((b) => (
-                    <Line key={b.file} book={b} />
+                    <Line key={b.file} book={b} cutting={b.file === cutting} />
                 ))}
             </ul>
         </section>
     );
 }
 
-function Line({ book }: { book: Row }) {
+function Line({ book, cutting }: { book: Row; cutting: boolean }) {
     const form = useForm<{ file: File | null }>({ file: null });
     const address = `/admin/textbooks/${book.subject_id}/${book.version}`;
     const [copied, setCopied] = useState(false);
@@ -242,7 +263,11 @@ function Line({ book }: { book: Row }) {
                 </span>
                 {have && !book.cut_error && (
                     <span className={`chip ${book.cut > 0 ? 'bg-ok-soft text-ok' : 'bg-warn-soft text-warn'}`}>
-                        {book.cut > 0 ? `Cut into ${book.cut} pages` : 'Waiting to be cut into pages'}
+                        {book.cut > 0
+                            ? `Cut into ${book.cut} pages`
+                            : cutting
+                              ? 'Cutting into pages…'
+                              : 'Waiting to be cut into pages'}
                     </span>
                 )}
                 <a href={book.url} target="_blank" rel="noreferrer" className="btn-soft py-1.5">

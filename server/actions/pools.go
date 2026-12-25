@@ -109,6 +109,47 @@ func PoolChapters(ctx context.Context, slugs []string, p settings.Pool) ([]PoolC
 	return rows, nil
 }
 
+// lostAfter is how long work may stay unfinished before its job counts as lost.
+const lostAfter = 2 * time.Hour
+
+// PoolWork is what the AI is doing for one chapter, or how that ended.
+type PoolWork struct {
+	ChapterID int64 `json:"chapter_id" db:"chapter_id"`
+	// Kind is "book" for reading the chapter's pages, else the type of question being written.
+	Kind   string               `json:"kind" db:"kind"`
+	Status models.AIBatchStatus `json:"status" db:"status"`
+	// Done of Total counts the pages read or the questions saved.
+	Done  int       `json:"done" db:"done"`
+	Total int       `json:"total" db:"total"`
+	Error string    `json:"error" db:"error"`
+	At    time.Time `json:"at" db:"at"`
+}
+
+// PoolWorkToday is the last reading and the last writing of each type for every chapter that had one within a day, the
+// newest first. It is cheap enough to ask for every few seconds.
+func PoolWorkToday(ctx context.Context) ([]PoolWork, error) {
+	now := date.Now(ctx)
+	day := now.AddDate(0, 0, -1)
+	work, err := db.Select[PoolWork](ctx, `select chapter_id, 'book' as kind, status,
+			greatest(read_to - from_page + 1, 0) as done, to_page - from_page + 1 as total, coalesce(error, '') as error, updated_at as at
+		from chapter_notes where updated_at >= ?
+		union all
+		select * from (select distinct on (chapter_id, type) chapter_id, type as kind, status, saved as done, count as total,
+				coalesce(error, '') as error, coalesce(finished_at, started_at, created_at) as at
+			from ai_batches where created_at >= ? order by chapter_id, type, id desc) b
+		order by at desc, chapter_id, kind`, day, day)
+	if err != nil {
+		return nil, fmt.Errorf("load the pools' work: %w", err)
+	}
+	for i, w := range work {
+		if (w.Status == models.BatchQueued || w.Status == models.BatchRunning) && w.At.Before(now.Add(-lostAfter)) {
+			work[i].Status, work[i].Error = models.BatchFailed, "It stopped before it was finished."
+		}
+	}
+
+	return work, nil
+}
+
 // driveBook matches the address of a textbook whose pages can be read.
 const driveBook = "https://drive.google.com/file/d/%"
 
@@ -185,7 +226,7 @@ func PlanPools(ctx context.Context, limit int) ([]PoolOrder, error) {
 	now := date.Now(ctx)
 	busy, err := db.Select[string](ctx, `select distinct chapter_id || ':' || type from ai_batches
 		where (status in ('queued', 'running') and created_at >= ?) or (status = 'failed' and created_at >= ?)`,
-		now.Add(-2*time.Hour), now.Add(-6*time.Hour))
+		now.Add(-lostAfter), now.Add(-6*time.Hour))
 	if err != nil {
 		return nil, fmt.Errorf("load running batches: %w", err)
 	}
@@ -229,7 +270,7 @@ func NextBookChapter(ctx context.Context) (*models.Chapter, error) {
 		Failed    bool  `db:"failed"`
 	}](ctx, `select chapter_id, status = 'failed' as failed from chapter_notes
 		where (status in ('queued', 'running') and updated_at >= ?) or (status = 'failed' and updated_at >= ?)`,
-		now.Add(-2*time.Hour), now.Add(-6*time.Hour))
+		now.Add(-lostAfter), now.Add(-6*time.Hour))
 	if err != nil {
 		return nil, fmt.Errorf("load chapters being read: %w", err)
 	}

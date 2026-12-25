@@ -3,11 +3,13 @@ package feature_test
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net/url"
 	"slices"
 	"testing"
 	"time"
 
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/httpclienttest"
 	"go.laravel.com/laraveltest"
@@ -353,4 +355,42 @@ func TestOnlyAISettingsStaffRunQuestionPools(t *testing.T) {
 		t.Fatalf("want the pool settings saved, got %+v (%v)", cfg.Pool, err)
 	}
 	client.AssertDatabaseHas("audit_logs", db.Values{"action": "settings.question_pools_updated"})
+}
+
+func TestStaffFollowTheAIsWorkWithoutReloadingTheStock(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+	admin := client.Create(factories.SuperAdmin)
+	chapter := versionedChapter(t, client, "ssc_bio", 1)
+	page := client.ActingAs(&admin).Get("/admin/question-pools").AssertOK()
+	page.AssertProp("work", []any{})
+
+	now := date.Now(ctx)
+	note := models.ChapterNote{ChapterID: chapter.ID, BookURL: "x", FromPage: 11, ToPage: 24, ReadTo: 16, Status: models.BatchRunning}
+	older := models.AIBatch{ChapterID: chapter.ID, Type: models.MCQ, Count: 12, Difficulty: 3, Language: "bn", Status: models.BatchDone, Saved: 12}
+	newer := models.AIBatch{ChapterID: chapter.ID, Type: models.MCQ, UserID: &admin.ID, Count: 12, Difficulty: 3, Language: "bn", Status: models.BatchRunning, Saved: 5}
+	lost := models.AIBatch{ChapterID: chapter.ID, Type: models.CQ, Count: 2, Difficulty: 3, Language: "bn", Status: models.BatchRunning, CreatedAt: now.Add(-3 * time.Hour)}
+	if err := model.Create(ctx, &note); err != nil {
+		t.Fatal(err)
+	}
+	for _, b := range []*models.AIBatch{&older, &newer, &lost} {
+		if err := model.Create(ctx, b); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	page = page.ReloadOnly("work", "batches")
+	page.AssertPropMissing("subjects")
+	work, err := actions.PoolWorkToday(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, w := range work {
+		got[w.Kind] = fmt.Sprintf("%s %d of %d", w.Status, w.Done, w.Total)
+	}
+	want := map[string]string{"book": "running 6 of 14", "mcq": "running 5 of 12", "cq": "failed 0 of 2"}
+	if !maps.Equal(got, want) {
+		t.Fatalf("want %v, got %v", want, got)
+	}
 }

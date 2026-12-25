@@ -199,6 +199,10 @@ func fill(ctx context.Context, batch *models.AIBatch) (int, error) {
 			}
 			existing = append([]string{in.Stem}, existing...)
 			saved++
+			// Staff follow the count while the AI writes.
+			if err := model.Update(ctx, batch, db.Values{"saved": saved}); err != nil {
+				return saved, err
+			}
 		}
 	}
 	if saved == 0 && lastErr == nil {

@@ -3,6 +3,7 @@
 package adminquestionpools
 
 import (
+	"context"
 	"fmt"
 	"slices"
 
@@ -31,22 +32,42 @@ type subjectPool struct {
 	Waiting    int `json:"waiting"`
 }
 
+// Index loads each part only when it is asked for: the page asks for work and batches every few seconds.
 func Index(r *web.Request) *web.Response {
 	cfg, err := settings.Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
-	subjects, err := model.Query[models.Subject]().OrderBy("sort").OrderBy("id").Get(r)
+	client, err := services.AI(r)
 	if err != nil {
 		return web.Fail(err)
+	}
+
+	return inertia.Render("Admin/QuestionPools", inertia.Props{
+		"pool": cfg.Pool, "taka_per_million": cfg.AITakaPerMillion, "configured": client.Configured(), "reads_books": client.ReadsBooks(),
+		"subjects":    inertia.Lazy(func(ctx context.Context) ([]subjectPool, error) { return subjectPools(ctx, cfg.Pool) }),
+		"cost":        inertia.Lazy(actions.MeasurePoolCost),
+		"tokens_used": inertia.Lazy(actions.PoolMonthTokens),
+		"work":        inertia.Lazy(actions.PoolWorkToday),
+		"batches": inertia.Lazy(func(ctx context.Context) ([]models.AIBatch, error) {
+			return model.Query[models.AIBatch]().With("chapter.subject").WhereNull("user_id").OrderByDesc("id").Limit(8).Get(ctx)
+		}),
+	})
+}
+
+// subjectPools is the stock of every subject that has chapters.
+func subjectPools(ctx context.Context, pool settings.Pool) ([]subjectPool, error) {
+	subjects, err := model.Query[models.Subject]().OrderBy("sort").OrderBy("id").Get(ctx)
+	if err != nil {
+		return nil, err
 	}
 	slugs := make([]string, len(subjects))
 	for i, s := range subjects {
 		slugs[i] = s.Slug
 	}
-	chapters, err := actions.PoolChapters(r, slugs, cfg.Pool)
+	chapters, err := actions.PoolChapters(ctx, slugs, pool)
 	if err != nil {
-		return web.Fail(err)
+		return nil, err
 	}
 	bySubject := map[string][]actions.PoolChapter{}
 	for _, c := range chapters {
@@ -57,7 +78,7 @@ func Index(r *web.Request) *web.Response {
 		if len(bySubject[s.Slug]) == 0 {
 			continue
 		}
-		p := subjectPool{Slug: s.Slug, NameEn: s.NameEn, NameBn: s.NameBn, On: slices.Contains(cfg.Pool.Subjects, s.Slug), Chapters: bySubject[s.Slug]}
+		p := subjectPool{Slug: s.Slug, NameEn: s.NameEn, NameBn: s.NameBn, On: slices.Contains(pool.Subjects, s.Slug), Chapters: bySubject[s.Slug]}
 		for _, c := range p.Chapters {
 			p.MissingMCQ += c.MissingMCQ()
 			p.MissingCQ += c.MissingCQ()
@@ -65,27 +86,8 @@ func Index(r *web.Request) *web.Response {
 		}
 		list = append(list, p)
 	}
-	cost, err := actions.MeasurePoolCost(r)
-	if err != nil {
-		return web.Fail(err)
-	}
-	used, err := actions.PoolMonthTokens(r)
-	if err != nil {
-		return web.Fail(err)
-	}
-	client, err := services.AI(r)
-	if err != nil {
-		return web.Fail(err)
-	}
-	batches, err := model.Query[models.AIBatch]().With("chapter.subject").WhereNull("user_id").OrderByDesc("id").Limit(8).Get(r)
-	if err != nil {
-		return web.Fail(err)
-	}
 
-	return inertia.Render("Admin/QuestionPools", inertia.Props{
-		"pool": cfg.Pool, "subjects": list, "cost": cost, "tokens_used": used,
-		"taka_per_million": cfg.AITakaPerMillion, "configured": client.Configured(), "reads_books": client.ReadsBooks(), "batches": batches,
-	})
+	return list, nil
 }
 
 type Form struct {
@@ -166,7 +168,7 @@ func Store(r *web.Request) *web.Response {
 	if err := actions.Audit(r, "ai.pool_requested", "chapter", chapter.ID, map[string]any{"type": form.Type, "count": order.Count}); err != nil {
 		return web.Fail(err)
 	}
-	inertia.Flash(r, "toast", fmt.Sprintf("The AI is writing %d questions. The bell will tell you when they are ready.", order.Count))
+	inertia.Flash(r, "toast", fmt.Sprintf("The AI is writing %d questions. This page shows how far it is.", order.Count))
 
 	return web.Back()
 }
