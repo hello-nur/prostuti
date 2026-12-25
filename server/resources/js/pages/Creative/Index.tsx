@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { FilterSelect } from '@/components/FilterBar';
 import { say, t } from '@/lib/lang';
 import Pager from '@/components/Pager';
+import PracticeNote from '@/components/PracticeNote';
 import {
     type ListedQuestion,
     MarkStrip,
@@ -99,6 +100,7 @@ export default function Index({
                             'Write your answer on paper first, then compare it with the model answer of each part, or send it to be marked.',
                         )}
                     </p>
+                    <PracticeNote />
                 </div>
                 <button className="btn-soft py-2 print:hidden" onClick={() => window.print()}>
                     {t('Print or save as PDF')}

@@ -140,6 +140,8 @@ export const bn = {
     Cancel: 'বাতিল',
     'Most important': 'সবচেয়ে গুরুত্বপূর্ণ',
     Important: 'গুরুত্বপূর্ণ',
+    'These are practice questions, not real board questions.': 'এগুলো অনুশীলনের প্রশ্ন, আসল বোর্ড প্রশ্ন নয়।',
+    'Open the real board papers': 'আসল বোর্ড প্রশ্নপত্র দেখো',
     'Practise the important chapters': 'গুরুত্বপূর্ণ অধ্যায়গুলো অনুশীলন করো',
     'Start with these before the exam, then study the other chapters too.':
         'পরীক্ষার আগে এগুলো দিয়ে শুরু করো, তারপর বাকি অধ্যায়ও পড়ো।',
