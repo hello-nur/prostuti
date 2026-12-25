@@ -90,4 +90,5 @@ var All = []db.Migration{
 	{Name: "2026_12_24_000001_name_second_papers", Run: nameSecondPapers},
 	{Name: "2026_12_25_000001_create_battles", Run: createBattles},
 	{Name: "2026_12_25_000002_add_importance_to_chapters", Run: addImportanceToChapters},
+	{Name: "2026_12_25_000003_create_teacher_papers", Run: createTeacherPapers},
 }

@@ -10,7 +10,7 @@ import { ThemeButton } from '@/components/ThemeSwitch';
 import { t } from '@/lib/lang';
 import type { SharedProps } from '@/types';
 
-/** Every teacher page: five places in the menu, the page's own way back, and nothing else around it. */
+/** Every teacher page: six places in the menu, the page's own way back, and nothing else around it. */
 export default function TeacherLayout({
     title,
     back,
@@ -44,7 +44,7 @@ export default function TeacherLayout({
                 {back && (
                     <Link
                         href={back.href}
-                        className={`mb-3 inline-flex items-center gap-1.5 rounded text-sm font-semibold text-pri hover:underline ${focus}`}
+                        className={`mb-3 inline-flex items-center gap-1.5 rounded text-sm print:hidden font-semibold text-pri hover:underline ${focus}`}
                     >
                         <Icon name="arrow" className="size-4 rotate-180" />
                         {back.label}

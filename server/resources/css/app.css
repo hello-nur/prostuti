@@ -125,6 +125,17 @@ html[lang='bn'] {
     }
 }
 
+/* A teacher's question paper fills A4 pages of its own. Without a page margin the browser has no room for its date and
+   address lines; PaperSheet leaves the white edge itself, on every page. */
+@page paper {
+    size: A4;
+    margin: 0;
+}
+
+@utility paper-page {
+    page: paper;
+}
+
 body {
     @apply bg-bg text-ink;
 }

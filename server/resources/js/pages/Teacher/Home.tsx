@@ -8,7 +8,13 @@ import TeacherLayout from '@/layouts/TeacherLayout';
 import { t } from '@/lib/lang';
 import type { SharedProps } from '@/types';
 
-const colours = ['bg-pri-soft text-pri', 'bg-sky-soft text-sky', 'bg-grape-soft text-grape', 'bg-warn-soft text-warn'];
+const colours = [
+    'bg-pri-soft text-pri',
+    'bg-omr-ink/10 text-omr-ink',
+    'bg-sky-soft text-sky',
+    'bg-grape-soft text-grape',
+    'bg-warn-soft text-warn',
+];
 
 export default function TeacherHome({
     classes,
@@ -27,9 +33,13 @@ export default function TeacherHome({
             <h1 className="text-2xl font-bold">{t('Welcome, {0}', user.name)}</h1>
             <p className="mt-1 text-mute">{t('What do you want to do?')}</p>
 
-            <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
                 {teacherPages.map((p, i) => (
-                    <Link key={p.href} href={p.href} className={`card flex flex-col p-4 hover:border-pri ${focus}`}>
+                    <Link
+                        key={p.href}
+                        href={p.href}
+                        className={`card flex flex-col p-4 last:odd:col-span-2 hover:border-pri lg:last:odd:col-span-1 ${focus}`}
+                    >
                         <span className="flex items-start justify-between">
                             <span className={`grid size-13 place-items-center rounded-2xl ${colours[i]}`}>
                                 <Icon name={p.icon} className="size-7" />

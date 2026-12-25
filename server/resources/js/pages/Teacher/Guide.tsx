@@ -9,6 +9,11 @@ const gives: { icon: IconName; title: string; text: string }[] = [
     { icon: 'book', title: t('Open a class'), text: t('Students join with a short code.') },
     { icon: 'list', title: t('Give homework'), text: t('Choose a chapter and a day. The questions are ready.') },
     { icon: 'chart', title: t('See the marks'), text: t('Every student’s mark, and what the class got wrong.') },
+    {
+        icon: 'paper',
+        title: t('Print a question paper'),
+        text: t('With your school’s name, an answer sheet and the right answers.'),
+    },
     { icon: 'chat', title: t('Answer questions'), text: t('Help students who are stuck.') },
 ];
 
@@ -32,7 +37,7 @@ export default function TeacherGuide({ registration }: { registration: boolean }
 
                 <ul className="mt-6 grid gap-3 sm:grid-cols-2">
                     {gives.map((g) => (
-                        <li key={g.title} className="card flex items-center gap-4 p-4">
+                        <li key={g.title} className="card flex items-center gap-4 p-4 sm:last:odd:col-span-2">
                             <span className="grid size-13 shrink-0 place-items-center rounded-2xl bg-pri-soft text-pri">
                                 <Icon name={g.icon} className="size-7" />
                             </span>

@@ -9,6 +9,8 @@ import (
 	"app/handlers/teachercqanswers"
 	"app/handlers/teacherhome"
 	"app/handlers/teacherhomework"
+	"app/handlers/teacherpaperquestions"
+	"app/handlers/teacherpapers"
 	"app/handlers/teacherquestions"
 )
 
@@ -25,6 +27,17 @@ func Teacher(route *routing.Router) {
 	route.Post("/classes/{class}/homework", teacherhomework.Store).Name("homework.store")
 	route.Get("/classes/{class}/homework/{assignment}", teacherhomework.Show).Name("homework.show")
 	route.Delete("/classes/{class}/homework/{assignment}", teacherhomework.Destroy).Name("homework.destroy")
+	route.Resource("papers", routing.Resource{
+		Index:   teacherpapers.Index,
+		Create:  teacherpapers.Create,
+		Store:   teacherpapers.Store,
+		Show:    teacherpapers.Show,
+		Update:  teacherpapers.Update,
+		Destroy: teacherpapers.Destroy,
+	})
+	route.Post("/papers/{paper}/questions", teacherpaperquestions.Store).Name("papers.questions.store")
+	route.Put("/papers/{paper}/questions/{question}", teacherpaperquestions.Update).Name("papers.questions.update")
+	route.Delete("/papers/{paper}/questions/{question}", teacherpaperquestions.Destroy).Name("papers.questions.destroy")
 	route.Get("/written-answers", teachercqanswers.Index).Name("written-answers.index")
 	route.Get("/written-answers/{answer}", teachercqanswers.Show).Name("written-answers.show")
 	route.Put("/written-answers/{answer}/parts/{part}", teachercqanswers.Update).Name("written-answers.parts.update")
