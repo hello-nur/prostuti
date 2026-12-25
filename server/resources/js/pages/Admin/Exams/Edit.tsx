@@ -1,15 +1,21 @@
-import { Link, router, useForm } from '@inertiajs/react';
-import { useState } from 'react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { useState, type ReactNode } from 'react';
+import { confirmAction } from '@/components/confirm';
 import ExamDetails from '@/components/ExamDetails';
+import { examGroup, examWindow, hideExam, PublishExam, shortTime } from '@/components/ExamPublish';
+import ExamStatus, { examStage } from '@/components/ExamStatus';
 import MathText from '@/components/MathText';
 import AdminLayout from '@/layouts/AdminLayout';
-import type { Chapter, Exam, Subject, Track } from '@/types';
+import { dhakaTime, type Chapter, type Exam, type Subject, type Track } from '@/types';
+
+type Tab = 'questions' | 'settings' | 'results';
 
 interface Item {
     id: number;
     position: number;
     question_id: number;
     stem: string;
+    subject_id: number;
     subject: string;
     chapter: string;
     difficulty: number;
@@ -28,6 +34,7 @@ export default function Edit({
     search,
     found,
     results,
+    now,
     ended,
 }: {
     exam: Exam;
@@ -41,15 +48,32 @@ export default function Edit({
     search: string;
     found: Item[];
     results: Sitting[] | null;
+    now: string;
     ended: boolean;
 }) {
     const base = `/admin/exams/${exam.id}`;
     const remove = (item: Item) => router.delete(`${base}/questions/${item.question_id}`, { preserveScroll: true });
     const move = (item: Item, position: number) =>
         router.put(`${base}/questions/${item.question_id}`, { position }, { preserveScroll: true });
-    const destroy = () => {
-        if (window.confirm(`Delete “${exam.title}”? This cannot be undone.`)) router.delete(base);
+    const destroy = async () => {
+        const yes = await confirmAction({
+            title: `Delete “${exam.title}”?`,
+            text: 'This cannot be undone.',
+            confirm: 'Delete exam',
+            tone: 'bad',
+        });
+        if (yes) router.delete(base);
     };
+    const [tab, setTab] = useState<Tab>(ended && sittings > 0 ? 'results' : 'questions');
+    const [unsaved, setUnsaved] = useState(false);
+    // Questions stay in the exam when its group changes, so point out the ones this group does not study.
+    const studied = new Set(subjects.map((s) => s.id));
+    const foreign = questions.filter((q) => !studied.has(q.subject_id)).length;
+    const tabs: [Tab, string][] = [
+        ['questions', `Questions (${questions.length})`],
+        ['settings', unsaved ? 'Settings •' : 'Settings'],
+        ['results', `Results (${sittings})`],
+    ];
 
     return (
         <AdminLayout title={exam.title}>
@@ -57,19 +81,49 @@ export default function Edit({
                 ← Exams
             </Link>
             <div className="mt-2 flex flex-wrap items-center gap-3">
-                <h1 className="min-w-0 flex-1 text-2xl font-bold">{exam.title}</h1>
-                <span className={`chip ${exam.status === 'published' ? 'bg-ok-soft text-ok' : 'bg-line text-mute'}`}>
-                    {exam.status === 'published' ? 'Published' : 'Draft'}
-                </span>
-                {sittings > 0 && <span className="text-sm text-mute">{sittings} students have sat it</span>}
+                <h1 className="min-w-0 text-2xl font-bold">{exam.title}</h1>
+                <ExamStatus exam={exam} now={now} />
+            </div>
+            <p className="mt-1 text-sm text-mute">
+                {exam.kind === 'live' ? 'Live exam' : 'Model test'} · {examGroup(exam)} · {exam.duration_minutes} min
+            </p>
+
+            <NextStep
+                exam={exam}
+                now={now}
+                questions={questions.length}
+                foreign={foreign}
+                sittings={sittings}
+                unsaved={unsaved}
+                open={setTab}
+            />
+
+            <div className="mt-6 flex gap-1 rounded-xl bg-card p-1 ring-1 ring-line" role="tablist">
+                {tabs.map(([key, label]) => (
+                    <button
+                        key={key}
+                        type="button"
+                        role="tab"
+                        id={`exam-tab-${key}`}
+                        aria-selected={tab === key}
+                        aria-controls={`exam-panel-${key}`}
+                        onClick={() => setTab(key)}
+                        className={`flex-1 rounded-lg px-2 py-2 text-center text-sm ${tab === key ? 'bg-pri text-white' : 'text-mute hover:text-ink'}`}
+                    >
+                        {label}
+                    </button>
+                ))}
             </div>
 
-            <div className="mt-4 grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-                <div className="min-w-0 space-y-6">
-                    <section>
-                        <h2 className="mb-2 font-semibold">
-                            Questions <span className="font-normal text-mute">({questions.length})</span>
-                        </h2>
+            <div
+                role="tabpanel"
+                id="exam-panel-questions"
+                aria-labelledby="exam-tab-questions"
+                hidden={tab !== 'questions'}
+                className="mt-4"
+            >
+                <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+                    <section className="min-w-0">
                         {sittings > 0 && (
                             <p className="mb-2 rounded-xl bg-warn-soft p-3 text-sm text-warn">
                                 Students have already sat this exam. Changing questions now only affects new sittings.
@@ -92,6 +146,9 @@ export default function Edit({
                                             </p>
                                             <p className="mt-0.5 text-xs text-mute">
                                                 #{q.question_id} · {q.subject} · {q.chapter} · difficulty {q.difficulty}
+                                                {!studied.has(q.subject_id) && (
+                                                    <span className="text-warn"> · not for {examGroup(exam)}</span>
+                                                )}
                                                 {q.status !== 'published' && (
                                                     <span className="text-bad"> · no longer published</span>
                                                 )}
@@ -128,45 +185,216 @@ export default function Edit({
                         )}
                     </section>
 
-                    <Results exam={exam} results={results ?? []} ended={ended} />
-
-                    <section>
-                        <h2 className="mb-2 font-semibold">Settings</h2>
-                        <ExamDetails
-                            initial={{
-                                title: exam.title,
-                                description: exam.description ?? '',
-                                kind: exam.kind,
-                                track_id: exam.track_id ?? '',
-                                duration_minutes: exam.duration_minutes,
-                                negative_mark: exam.negative_mark,
-                                starts_at,
-                                ends_at,
-                                shuffle_questions: !!exam.shuffle_questions,
-                                shuffle_options: !!exam.shuffle_options,
-                                entry_minutes: exam.entry_minutes ?? 0,
-                                one_device: !!exam.one_device,
-                                status: exam.status,
-                            }}
-                            tracks={tracks}
-                            action={base}
-                            method="put"
-                            submit="Save exam"
-                        />
-                        {sittings === 0 && (
-                            <button className="mt-3 text-sm text-bad hover:underline" onClick={destroy}>
-                                Delete this exam
-                            </button>
-                        )}
-                    </section>
+                    <aside className={`space-y-6 ${questions.length === 0 ? 'max-xl:order-first' : ''}`}>
+                        <RandomPicker base={base} subjects={subjects} chapters={chapters} />
+                        <Search base={base} search={search} found={found} />
+                    </aside>
                 </div>
+            </div>
 
-                <aside className="space-y-6">
-                    <RandomPicker base={base} subjects={subjects} chapters={chapters} />
-                    <Search base={base} search={search} found={found} />
-                </aside>
+            <div
+                role="tabpanel"
+                id="exam-panel-settings"
+                aria-labelledby="exam-tab-settings"
+                hidden={tab !== 'settings'}
+                className="mt-4 max-w-3xl"
+            >
+                <ExamDetails
+                    initial={{
+                        title: exam.title,
+                        description: exam.description ?? '',
+                        kind: exam.kind,
+                        track_id: exam.track_id ?? '',
+                        duration_minutes: exam.duration_minutes,
+                        negative_mark: exam.negative_mark,
+                        starts_at,
+                        ends_at,
+                        shuffle_questions: !!exam.shuffle_questions,
+                        shuffle_options: !!exam.shuffle_options,
+                        entry_minutes: exam.entry_minutes ?? 0,
+                        one_device: !!exam.one_device,
+                    }}
+                    tracks={tracks}
+                    action={base}
+                    method="put"
+                    submit="Save settings"
+                    status={exam.status}
+                    onDirty={setUnsaved}
+                />
+                {sittings === 0 && (
+                    <button type="button" className="mt-4 text-sm text-bad hover:underline" onClick={destroy}>
+                        Delete this exam
+                    </button>
+                )}
+            </div>
+
+            <div
+                role="tabpanel"
+                id="exam-panel-results"
+                aria-labelledby="exam-tab-results"
+                hidden={tab !== 'results'}
+                className="mt-4"
+            >
+                <Results exam={exam} results={results ?? []} ended={ended} />
             </div>
         </AdminLayout>
+    );
+}
+
+/** The top of the page: whether students see the exam, what is still missing, and the one button that comes next. */
+function NextStep({
+    exam,
+    now,
+    questions,
+    foreign,
+    sittings,
+    unsaved,
+    open,
+}: {
+    exam: Exam;
+    now: string;
+    questions: number;
+    foreign: number;
+    sittings: number;
+    unsaved: boolean;
+    open: (tab: Tab) => void;
+}) {
+    const { errors } = usePage().props;
+    const draft = exam.status === 'draft';
+    const closed = exam.kind === 'live' && !!exam.ends_at && Date.parse(now) >= Date.parse(exam.ends_at);
+    const short = shortTime(exam, now);
+    const stage = examStage(exam, now).text;
+    const ready = questions > 0 && (!closed || sittings > 0);
+
+    const says = draft
+        ? 'Only staff can see it. Check these, then publish.'
+        : stage === 'Waiting'
+          ? `${examGroup(exam)} can see it now and start when it opens.`
+          : stage === 'Completed'
+            ? exam.merit_published_at
+                ? 'The exam is over and students can see their ranks.'
+                : sittings > 0
+                  ? 'The exam is over. Publish the ranks in Results when you are ready.'
+                  : 'The exam is over and nobody sat it. Set a new time in Settings to run it again.'
+            : `${examGroup(exam)} can sit it now, from Home or the Exams page.`;
+
+    return (
+        <section className={`card mt-4 p-5 ${draft ? 'border-warn' : ''}`} aria-label="Publishing">
+            <div className="flex flex-wrap items-center gap-4">
+                <div className="min-w-0 flex-1 basis-64">
+                    <h2 className="text-lg font-semibold">
+                        {draft ? 'Students cannot see this exam yet' : 'Published: students can see this exam'}
+                    </h2>
+                    <p className="mt-1 text-sm text-mute">{says}</p>
+                </div>
+                {draft ? (
+                    <PublishExam
+                        exam={exam}
+                        now={now}
+                        disabled={!ready || unsaved}
+                        className="btn-pri w-full px-6 py-3 sm:w-auto"
+                    />
+                ) : (
+                    <div className="flex flex-wrap gap-2">
+                        {stage === 'Completed' && !exam.merit_published_at && (
+                            <button
+                                type="button"
+                                className="btn-pri"
+                                onClick={() => open(sittings > 0 ? 'results' : 'settings')}
+                            >
+                                {sittings > 0 ? 'Go to results' : 'Set a new time'}
+                            </button>
+                        )}
+                        <a href={`/exams/${exam.id}`} target="_blank" rel="noreferrer" className="btn-soft">
+                            Open student page
+                        </a>
+                        <button type="button" className="btn-soft" onClick={() => hideExam(exam)}>
+                            Hide from students
+                        </button>
+                    </div>
+                )}
+            </div>
+
+            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+                <Check
+                    label="Questions"
+                    ok={questions > 0 && foreign === 0}
+                    change={() => open('questions')}
+                    note={
+                        foreign > 0
+                            ? `${foreign} from subjects ${examGroup(exam)} does not study`
+                            : questions === 0
+                              ? 'Add at least one'
+                              : undefined
+                    }
+                >
+                    {questions === 0 ? 'None yet' : `${questions} added`}
+                </Check>
+                <Check label="For" ok change={() => open('settings')}>
+                    {examGroup(exam)}
+                </Check>
+                <Check
+                    label="Time"
+                    ok={!short && (!closed || !draft)}
+                    change={() => open('settings')}
+                    note={closed && draft ? 'The closing time has passed' : (short ?? undefined)}
+                >
+                    {exam.kind === 'live' ? examWindow(exam) : 'Any time'}
+                </Check>
+            </ul>
+
+            {unsaved && (
+                <p className="mt-3 text-sm text-warn">
+                    Settings has changes that are not saved.{' '}
+                    <button type="button" className="font-semibold underline" onClick={() => open('settings')}>
+                        Go to Settings
+                    </button>
+                </p>
+            )}
+            {errors.publish && (
+                <p role="alert" className="mt-3 text-sm text-bad">
+                    {errors.publish}
+                </p>
+            )}
+        </section>
+    );
+}
+
+function Check({
+    label,
+    ok,
+    note,
+    change,
+    children,
+}: {
+    label: string;
+    ok: boolean;
+    note?: string;
+    change: () => void;
+    children: ReactNode;
+}) {
+    return (
+        <li className="flex items-start gap-3 rounded-xl border border-line p-3">
+            <span
+                aria-hidden
+                className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold ${ok ? 'bg-ok-soft text-ok' : 'bg-warn-soft text-warn'}`}
+            >
+                {ok ? '✓' : '!'}
+            </span>
+            <div className="min-w-0 flex-1 text-sm">
+                <p className="text-xs text-mute">{label}</p>
+                <p className="font-medium">{children}</p>
+                {note && <p className="mt-0.5 text-xs text-warn">{note}</p>}
+            </div>
+            <button
+                type="button"
+                className="text-sm font-medium text-pri hover:underline"
+                aria-label={`Change ${label.toLowerCase()}`}
+                onClick={change}
+            >
+                Change
+            </button>
+        </li>
     );
 }
 
@@ -190,27 +418,27 @@ function Results({ exam, results, ended }: { exam: Exam; results: Sitting[]; end
     return (
         <section>
             <div className="mb-2 flex flex-wrap items-center gap-3">
-                <h2 className="flex-1 font-semibold">Results ({results.length})</h2>
+                <h2 className="flex-1 font-semibold">Sittings and ranks</h2>
                 {live && exam.merit_published_at && (
                     <span className="chip bg-ok-soft text-ok">
-                        Merit list published {new Date(exam.merit_published_at).toLocaleString('en-GB')}
+                        Ranks published {dhakaTime(exam.merit_published_at)}
                     </span>
                 )}
-                {live && !exam.merit_published_at && (
+                {live && !exam.merit_published_at && ended && results.length > 0 && (
                     <button
+                        type="button"
                         className="btn-pri py-1.5"
-                        disabled={!ended || publish.processing}
-                        title={ended ? '' : 'Available when the exam closes'}
-                        onClick={() => {
-                            if (
-                                window.confirm(
-                                    'Publish the merit list? Students see their ranks, and it cannot change.',
-                                )
-                            )
-                                publish.post(`/admin/exams/${exam.id}/merit`, { preserveScroll: true });
+                        disabled={publish.processing}
+                        onClick={async () => {
+                            const yes = await confirmAction({
+                                title: 'Publish the ranks?',
+                                text: 'Students see the merit list, and it cannot change after this.',
+                                confirm: 'Publish ranks',
+                            });
+                            if (yes) publish.post(`/admin/exams/${exam.id}/merit`, { preserveScroll: true });
                         }}
                     >
-                        Publish merit list
+                        Publish ranks (merit list)
                     </button>
                 )}
             </div>
@@ -219,8 +447,9 @@ function Results({ exam, results, ended }: { exam: Exam; results: Sitting[]; end
             )}
             {live && !exam.merit_published_at && (
                 <p className="mb-2 text-xs text-mute">
-                    Students see their answers when the exam closes, but no ranks until you publish the merit list.
-                    Publishing freezes it.
+                    {ended
+                        ? 'Students can see their answers. They see their ranks after you publish them here.'
+                        : 'Students see their answers when the exam closes. After that you can publish their ranks here.'}
                 </p>
             )}
             {results.length === 0 ? (
@@ -252,7 +481,7 @@ function Results({ exam, results, ended }: { exam: Exam; results: Sitting[]; end
                                         {s.exits}
                                     </td>
                                     <td className="p-2 text-xs text-mute">
-                                        {s.submitted_at ? new Date(s.submitted_at).toLocaleString('en-GB') : 'Not yet'}
+                                        {s.submitted_at ? dhakaTime(s.submitted_at) : 'Not yet'}
                                     </td>
                                 </tr>
                             ))}

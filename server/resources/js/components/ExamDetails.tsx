@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
-import type { Track } from '@/types';
+import { useEffect } from 'react';
+import type { Exam, Track } from '@/types';
 
 export interface ExamFields {
     title: string;
@@ -15,7 +16,6 @@ export interface ExamFields {
     /** Minutes after the start a student may still begin; 0 means until the end. */
     entry_minutes: number;
     one_device: boolean;
-    status?: 'draft' | 'published';
 }
 
 /** The exam's settings: what it is called, who it is for, its time and marking, and for live exams its window. */
@@ -25,15 +25,21 @@ export default function ExamDetails({
     action,
     method,
     submit,
+    status,
+    onDirty,
 }: {
     initial: ExamFields;
     tracks: Track[];
     action: string;
     method: 'post' | 'put';
     submit: string;
+    /** The saved exam's status, sent back as it is: publishing has its own button. */
+    status?: Exam['status'];
+    onDirty?: (dirty: boolean) => void;
 }) {
     const form = useForm<ExamFields>(initial);
-    const { data, setData, errors, processing } = form;
+    const { data, setData, errors, processing, isDirty } = form;
+    useEffect(() => onDirty?.(isDirty), [isDirty, onDirty]);
     const live = data.kind === 'live';
     const levels = Array.from(new Set(tracks.map((t) => t.level?.name_en ?? '')));
 
@@ -42,6 +48,7 @@ export default function ExamDetails({
             className="card grid gap-4 p-5 sm:grid-cols-2"
             onSubmit={(e) => {
                 e.preventDefault();
+                form.transform((fields) => (status ? { ...fields, status } : fields));
                 form.submit(method, action, { preserveScroll: true });
             }}
         >
@@ -114,7 +121,7 @@ export default function ExamDetails({
                                 .filter((t) => (t.level?.name_en ?? '') === level)
                                 .map((t) => (
                                     <option key={t.id} value={t.id}>
-                                        {t.name_en}
+                                        {[level, t.name_en].filter(Boolean).join(' · ')}
                                     </option>
                                 ))}
                         </optgroup>
@@ -190,47 +197,8 @@ export default function ExamDetails({
                         A student who starts late still has to finish by the closing time. Keep the window a little
                         longer than the exam so everyone gets the full time.
                     </p>
-                    <div>
-                        <label className="label" htmlFor="exam-entry">
-                            Late entry (minutes after opening)
-                        </label>
-                        <input
-                            id="exam-entry"
-                            type="number"
-                            min={0}
-                            max={600}
-                            className="field"
-                            value={data.entry_minutes}
-                            onChange={(e) => setData('entry_minutes', Number(e.target.value))}
-                        />
-                        <p className="mt-1 text-xs text-mute">0 lets students begin any time until it closes.</p>
-                        {errors.entry_minutes && <p className="mt-1 text-sm text-bad">{errors.entry_minutes}</p>}
-                    </div>
                 </>
             )}
-
-            <fieldset className="space-y-2 sm:col-span-2">
-                <legend className="label">Fair play</legend>
-                {(
-                    [
-                        ['shuffle_questions', 'Shuffle the question order for each student'],
-                        ['shuffle_options', 'Shuffle the options of each question for each student'],
-                        [
-                            'one_device',
-                            'One device per sitting: a second phone or browser must take the sitting over, which stops the first',
-                        ],
-                    ] as const
-                ).map(([name, label]) => (
-                    <label key={name} className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" checked={data[name]} onChange={(e) => setData(name, e.target.checked)} />
-                        {label}
-                    </label>
-                ))}
-                <p className="text-xs text-mute">
-                    Marking follows the chosen option, not its place, so shuffled sheets are marked the same. Times a
-                    student leaves the exam screen are counted on the results below.
-                </p>
-            </fieldset>
 
             <div className="sm:col-span-2">
                 <label className="label" htmlFor="exam-description">
@@ -246,21 +214,66 @@ export default function ExamDetails({
                 />
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-                {data.status !== undefined && (
-                    <label className="flex items-center gap-2 text-sm">
-                        <input
-                            type="checkbox"
-                            checked={data.status === 'published'}
-                            onChange={(e) => setData('status', e.target.checked ? 'published' : 'draft')}
-                        />
-                        Published: students can see it
-                    </label>
-                )}
-                <button className="btn-pri ml-auto" disabled={processing}>
+            <details
+                className="rounded-xl border border-line p-4 sm:col-span-2"
+                open={!!errors.entry_minutes || undefined}
+            >
+                <summary className="cursor-pointer text-sm font-semibold">
+                    More options <span className="font-normal text-mute">(late entry, shuffling, one device)</span>
+                </summary>
+                <div className="mt-4 space-y-4">
+                    {live && (
+                        <div>
+                            <label className="label" htmlFor="exam-entry">
+                                Late entry (minutes after opening)
+                            </label>
+                            <input
+                                id="exam-entry"
+                                type="number"
+                                min={0}
+                                max={600}
+                                className="field"
+                                value={data.entry_minutes}
+                                onChange={(e) => setData('entry_minutes', Number(e.target.value))}
+                            />
+                            <p className="mt-1 text-xs text-mute">0 lets students begin any time until it closes.</p>
+                            {errors.entry_minutes && <p className="mt-1 text-sm text-bad">{errors.entry_minutes}</p>}
+                        </div>
+                    )}
+                    <fieldset className="space-y-2 sm:col-span-2">
+                        <legend className="label">Fair play</legend>
+                        {(
+                            [
+                                ['shuffle_questions', 'Shuffle the question order for each student'],
+                                ['shuffle_options', 'Shuffle the options of each question for each student'],
+                                [
+                                    'one_device',
+                                    'One device per sitting: a second phone or browser must take the sitting over, which stops the first',
+                                ],
+                            ] as const
+                        ).map(([name, label]) => (
+                            <label key={name} className="flex items-center gap-2 text-sm">
+                                <input
+                                    type="checkbox"
+                                    checked={data[name]}
+                                    onChange={(e) => setData(name, e.target.checked)}
+                                />
+                                {label}
+                            </label>
+                        ))}
+                        <p className="text-xs text-mute">
+                            Marking follows the chosen option, not its place, so shuffled sheets are marked the same.
+                            Times a student leaves the exam screen are counted on the results below.
+                        </p>
+                    </fieldset>
+                </div>
+            </details>
+
+            <div className="flex flex-wrap items-center justify-end gap-3 sm:col-span-2">
+                {status && isDirty && <p className="text-sm text-warn">You have changes that are not saved.</p>}
+                <button className="btn-pri" disabled={processing}>
                     {submit}
                 </button>
-                {errors.status && <p className="w-full text-sm text-bad">{errors.status}</p>}
             </div>
         </form>
     );

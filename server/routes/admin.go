@@ -80,6 +80,7 @@ import (
 	"app/handlers/conceptcards"
 	"app/handlers/duplicatedismissals"
 	"app/handlers/exammerits"
+	"app/handlers/exampublications"
 	"app/handlers/examquestions"
 	"app/handlers/ieltsstarters"
 	"app/handlers/paperimports"
@@ -244,6 +245,8 @@ func Admin(route *routing.Router) {
 		Update:  adminexams.Update,
 		Destroy: adminexams.Destroy,
 	})
+	exams.Post("/exams/{exam}/publication", exampublications.Store).Name("exams.publication.store")
+	exams.Delete("/exams/{exam}/publication", exampublications.Destroy).Name("exams.publication.destroy")
 	exams.Post("/exams/{exam}/merit", exammerits.Store).Name("exams.merit.store")
 	exams.Resource("routines", routing.Resource{
 		Index:   adminroutines.Index,

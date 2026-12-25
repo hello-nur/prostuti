@@ -2,7 +2,6 @@
 package adminexams
 
 import (
-	"fmt"
 	"maps"
 	"strconv"
 	"strings"
@@ -53,7 +52,7 @@ func Index(r *web.Request) *web.Response {
 	now := date.Now(r)
 
 	query := model.Query[models.Exam]().
-		With("track").
+		With("track.level").
 		WithCount("questions")
 	search := strings.TrimSpace(filters.Search)
 	if search != "" {
@@ -224,6 +223,7 @@ type examQuestion struct {
 	Position   int    `json:"position"`
 	QuestionID int64  `json:"question_id"`
 	Stem       string `json:"stem"`
+	SubjectID  int64  `json:"subject_id"`
 	Subject    string `json:"subject"`
 	Chapter    string `json:"chapter"`
 	Difficulty int    `json:"difficulty"`
@@ -231,7 +231,7 @@ type examQuestion struct {
 }
 
 func Show(r *web.Request) *web.Response {
-	exam, err := model.Query[models.Exam]().With("track").WithCount("questions").FromRoute(r, "exam")
+	exam, err := model.Query[models.Exam]().With("track.level").WithCount("questions").FromRoute(r, "exam")
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -253,7 +253,7 @@ func Show(r *web.Request) *web.Response {
 }
 
 func Edit(r *web.Request) *web.Response {
-	exam, err := model.Query[models.Exam]().With("track").FromRoute(r, "exam")
+	exam, err := model.Query[models.Exam]().With("track.level").FromRoute(r, "exam")
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -316,12 +316,13 @@ func Edit(r *web.Request) *web.Response {
 		"chapters":  chapters,
 		"sittings":  sittings[exam.ID],
 		"results":   results,
+		"now":       date.Now(r),
 		"ended":     exam.EndsAt != nil && !date.Now(r).Before(*exam.EndsAt),
 	})
 }
 
 func examQuestions(r *web.Request, examID int64) ([]examQuestion, error) {
-	return db.Select[examQuestion](r, `select eq.id, eq.position, q.id as question_id, q.stem, s.name_en as subject,
+	return db.Select[examQuestion](r, `select eq.id, eq.position, q.id as question_id, q.stem, q.subject_id, s.name_en as subject,
 			c.name as chapter, q.difficulty, q.status
 		from exam_questions eq
 		join questions q on q.id = eq.question_id
@@ -338,7 +339,7 @@ type Find struct {
 func search(r *web.Request, examID int64, subjects []int64, text string) ([]examQuestion, error) {
 	id, _ := strconv.ParseInt(strings.TrimPrefix(strings.TrimSpace(text), "#"), 10, 64)
 
-	return db.Select[examQuestion](r, `select 0 as id, 0 as position, q.id as question_id, q.stem, s.name_en as subject,
+	return db.Select[examQuestion](r, `select 0 as id, 0 as position, q.id as question_id, q.stem, q.subject_id, s.name_en as subject,
 			c.name as chapter, q.difficulty, q.status
 		from questions q
 		join subjects s on s.id = q.subject_id
@@ -375,8 +376,6 @@ func Update(r *web.Request) *web.Response {
 	if invalid != nil {
 		return invalid
 	}
-	values["status"] = form.Status
-
 	if form.Status == string(models.ExamPublished) {
 		count, err := model.Query[models.ExamQuestion]().WhereEq("exam_id", exam.ID).Count(r)
 		if err != nil {
@@ -392,17 +391,15 @@ func Update(r *web.Request) *web.Response {
 	if err := model.Update(r, &exam, values); err != nil {
 		return web.Fail(err)
 	}
+	if err := actions.SetExamStatus(r, &exam, models.ExamStatus(form.Status), models.CurrentUser(r)); err != nil {
+		return web.Fail(err)
+	}
 	changes := map[string]any{"status": map[string]any{"from": was, "to": exam.Status}}
 	if after := fairPlay(&exam); !maps.Equal(before, after) {
 		changes["fair_play"] = map[string]any{"from": before, "to": after}
 	}
 	if err := actions.Audit(r, "exam.updated", "exam", exam.ID, changes); err != nil {
 		return web.Fail(err)
-	}
-	if was != models.ExamPublished && exam.Status == models.ExamPublished && exam.Kind == models.LiveExam {
-		if err := announce(r, &exam); err != nil {
-			return web.Fail(err)
-		}
 	}
 
 	inertia.Flash(r, "toast", "Exam saved.")
@@ -435,30 +432,6 @@ func Destroy(r *web.Request) *web.Response {
 	inertia.Flash(r, "toast", "Exam deleted.")
 
 	return web.RedirectRoute("admin.exams.index")
-}
-
-// announce posts a notice for a newly published live exam, for its level or for everyone.
-func announce(r *web.Request, exam *models.Exam) error {
-	var level *string
-	if exam.TrackID != nil {
-		track, err := model.Query[models.Track]().With("level").Find(r, *exam.TrackID)
-		if err != nil {
-			return err
-		}
-		if track.Level != nil {
-			level = &track.Level.Slug
-		}
-	}
-
-	body := "A live exam is coming up."
-	if exam.StartsAt != nil {
-		body = "Live exam on " + exam.StartsAt.In(actions.Dhaka).Format("2 January at 3:04 PM") +
-			". Everyone sits it at the same time, and ranks open when it ends."
-	}
-	link := fmt.Sprintf("/exams/%d", exam.ID)
-	by := models.CurrentUser(r).ID
-
-	return model.Create(r, &models.Notice{Title: exam.Title, Body: body, Link: &link, Level: level, PublishedAt: new(date.Now(r)), CreatedBy: &by})
 }
 
 func (f *Details) fill(exam *models.Exam, values db.Values) {

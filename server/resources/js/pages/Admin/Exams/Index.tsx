@@ -1,9 +1,10 @@
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import Pager from '@/components/Pager';
+import { examGroup, examWindow, PublishExam } from '@/components/ExamPublish';
 import ExamStatus from '@/components/ExamStatus';
 import AdminLayout from '@/layouts/AdminLayout';
-import { dhakaTime, type Exam, type Paginated, type Track } from '@/types';
+import { type Exam, type Paginated, type Track } from '@/types';
 
 interface Listed extends Exam {
     sittings: number;
@@ -28,6 +29,7 @@ export default function Index({
     tracks: Track[];
 }) {
     const [search, setSearch] = useState(filters.search ?? '');
+    const { errors } = usePage().props;
     const apply = (changes: Partial<Filters>) => {
         const next = { ...filters, ...changes };
         const query = Object.fromEntries(Object.entries(next).filter(([, value]) => value !== '' && value !== 0));
@@ -102,9 +104,15 @@ export default function Index({
                 <button className="btn-soft">Search</button>
             </form>
 
+            {errors.publish && (
+                <p role="alert" className="mt-4 rounded-xl bg-bad-soft p-3 text-sm text-bad">
+                    {errors.publish}
+                </p>
+            )}
+
             <div className="card mt-4 overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                    <thead className="text-mute">
+                <table className="w-full text-left text-sm max-sm:block">
+                    <thead className="text-mute max-sm:hidden">
                         <tr>
                             <th className="p-3">Exam</th>
                             <th className="p-3">Schedule</th>
@@ -113,7 +121,7 @@ export default function Index({
                             <th className="p-3 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-line">
+                    <tbody className="divide-y divide-line max-sm:block">
                         {exams.data.length === 0 && (
                             <tr>
                                 <td colSpan={5} className="p-6 text-center text-mute">
@@ -122,47 +130,54 @@ export default function Index({
                             </tr>
                         )}
                         {exams.data.map((exam) => (
-                            <tr key={exam.id}>
-                                <td className="p-3">
-                                    <p className="font-medium">{exam.title}</p>
+                            <tr key={exam.id} className="max-sm:flex max-sm:flex-wrap max-sm:items-center">
+                                <td className="p-3 max-sm:basis-full max-sm:pb-0">
+                                    <Link
+                                        href={`/admin/exams/${exam.id}/edit`}
+                                        className="font-medium hover:text-pri hover:underline"
+                                    >
+                                        {exam.title}
+                                    </Link>
                                     <span className="mt-1 block text-xs text-mute">
-                                        {exam.kind === 'live' ? 'Live exam' : 'Model test'} ·{' '}
-                                        {exam.track?.name_en ?? 'Every student'} · {exam.duration_minutes} min ·{' '}
-                                        {exam.questions_count ?? 0} questions
+                                        {exam.kind === 'live' ? 'Live exam' : 'Model test'} · {examGroup(exam)} ·{' '}
+                                        {exam.duration_minutes} min · {exam.questions_count ?? 0} questions
                                     </span>
                                 </td>
-                                <td className="p-3 text-xs text-mute">
-                                    {exam.starts_at
-                                        ? `${dhakaTime(exam.starts_at)}${exam.ends_at ? ` – ${dhakaTime(exam.ends_at)}` : ''}`
-                                        : 'Any time'}
+                                <td className="p-3 text-xs text-mute max-sm:basis-full max-sm:pb-0">
+                                    {examWindow(exam)}
                                 </td>
                                 <td className="p-3">
                                     <ExamStatus exam={exam} now={now} />
                                 </td>
-                                <td className="p-3 text-right tabular-nums">{exam.sittings}</td>
-                                <td className="p-3 text-right">
-                                    <details className="relative inline-block text-left">
-                                        <summary
-                                            className="btn-soft inline-flex size-9 cursor-pointer list-none items-center justify-center px-0"
-                                            aria-label={`Actions for ${exam.title}`}
+                                <td className="p-3 text-right tabular-nums">
+                                    {exam.sittings}
+                                    <span className="text-mute sm:hidden"> sat</span>
+                                </td>
+                                <td className="p-3 text-right max-sm:ml-auto">
+                                    <div className="flex justify-end gap-2">
+                                        {exam.status === 'draft' && !!exam.questions_count && (
+                                            <PublishExam
+                                                exam={exam}
+                                                now={now}
+                                                label="Publish"
+                                                className="btn-pri px-3 py-1.5"
+                                            />
+                                        )}
+                                        <Link
+                                            href={`/admin/exams/${exam.id}/edit`}
+                                            className="btn-soft px-3 py-1.5"
+                                            aria-label={`Edit ${exam.title}`}
                                         >
-                                            ⋮
-                                        </summary>
-                                        <div className="absolute right-0 z-10 mt-1 min-w-32 rounded-xl border border-line bg-card p-1 text-ink shadow-lg">
-                                            <Link
-                                                href={`/admin/exams/${exam.id}`}
-                                                className="block rounded-lg px-3 py-2 text-left text-sm hover:bg-pri-soft"
-                                            >
-                                                Details
-                                            </Link>
-                                            <Link
-                                                href={`/admin/exams/${exam.id}/edit`}
-                                                className="block rounded-lg px-3 py-2 text-left text-sm hover:bg-pri-soft"
-                                            >
-                                                Edit
-                                            </Link>
-                                        </div>
-                                    </details>
+                                            Edit
+                                        </Link>
+                                        <Link
+                                            href={`/admin/exams/${exam.id}`}
+                                            className="btn-soft px-3 py-1.5"
+                                            aria-label={`Details of ${exam.title}`}
+                                        >
+                                            Details
+                                        </Link>
+                                    </div>
                                 </td>
                             </tr>
                         ))}

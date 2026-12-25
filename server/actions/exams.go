@@ -169,6 +169,71 @@ func RecordExit(ctx context.Context, attempt *models.Attempt) error {
 	return err
 }
 
+// SetExamStatus shows the exam to students or makes it a draft again. A live exam has one notice: publishing posts it
+// for the exam's level, or for everyone, and hiding the exam takes it down so it never leads to a missing page.
+func SetExamStatus(ctx context.Context, exam *models.Exam, status models.ExamStatus, by *models.User) error {
+	if exam.Status == status {
+		return nil
+	}
+
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		if err := model.Update(ctx, exam, db.Values{"status": status}); err != nil {
+			return err
+		}
+		if exam.Kind != models.LiveExam {
+			return nil
+		}
+		if status == models.ExamPublished {
+			return announceExam(ctx, exam, by)
+		}
+		notice, err := examNotice(ctx, exam)
+		if db.IsNotFound(err) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+
+		return model.Update(ctx, &notice, db.Values{"published_at": nil})
+	})
+}
+
+func examLink(exam *models.Exam) string { return fmt.Sprintf("/exams/%d", exam.ID) }
+
+func examNotice(ctx context.Context, exam *models.Exam) (models.Notice, error) {
+	return model.Query[models.Notice]().WhereEq("link", examLink(exam)).OrderBy("id").First(ctx)
+}
+
+func announceExam(ctx context.Context, exam *models.Exam, by *models.User) error {
+	var level *string
+	if exam.TrackID != nil {
+		track, err := model.Query[models.Track]().With("level").Find(ctx, *exam.TrackID)
+		if err != nil {
+			return err
+		}
+		if track.Level != nil {
+			level = &track.Level.Slug
+		}
+	}
+	body := "A live exam is coming up."
+	if exam.StartsAt != nil {
+		body = "Live exam on " + exam.StartsAt.In(Dhaka).Format("2 January at 3:04 PM") +
+			". Everyone sits it at the same time, and ranks open when it ends."
+	}
+
+	now := date.Now(ctx)
+	notice, err := examNotice(ctx, exam)
+	if err == nil {
+		return model.Update(ctx, &notice, db.Values{"title": exam.Title, "body": body, "level": level, "published_at": now})
+	}
+	if !db.IsNotFound(err) {
+		return err
+	}
+	link := examLink(exam)
+
+	return model.Create(ctx, &models.Notice{Title: exam.Title, Body: body, Link: &link, Level: level, PublishedAt: &now, CreatedBy: &by.ID})
+}
+
 // PublishMerit freezes the exam's ranks as they stand and shows them to students. Later changes never move them.
 func PublishMerit(ctx context.Context, exam *models.Exam, by *models.User) error {
 	return db.Transaction(ctx, func(ctx context.Context) error {
