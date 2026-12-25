@@ -1670,7 +1670,8 @@ export const bn = {
     Online: 'অনলাইন',
     'Show more': 'আরও দেখাও',
     'Add friend': 'বন্ধু করো',
-    'Request sent': 'অনুরোধ পাঠানো হয়েছে',
+    'Requests you sent': 'তোমার পাঠানো অনুরোধ',
+    'Cancel the request to {0}': '{0}-কে পাঠানো অনুরোধ বাতিল করো',
     'Find one exact person': 'নির্দিষ্ট একজনকে খোঁজো',
     'Give this code to a friend, or type theirs. Nobody sees your phone number.':
         'কোডটি বন্ধুকে দাও, অথবা তার কোড লেখো। তোমার ফোন নম্বর কেউ দেখে না।',

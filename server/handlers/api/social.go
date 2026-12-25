@@ -13,6 +13,7 @@ import (
 	"app/handlers/challenges"
 	"app/handlers/classes"
 	"app/handlers/classmembers"
+	"app/handlers/friendrequests"
 	"app/handlers/friends"
 	"app/handlers/friendsettings"
 	"app/handlers/groupmembers"
@@ -62,6 +63,15 @@ func RemoveFriend(r *web.Request) *web.Response {
 	}
 
 	return web.NoContent()
+}
+
+func CancelFriendRequest(r *web.Request) *web.Response {
+	cancelled, err := friendrequests.Cancel(r, models.CurrentUser(r))
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(map[string]bool{"cancelled": cancelled})
 }
 
 func Findable(r *web.Request) *web.Response {

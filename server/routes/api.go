@@ -79,6 +79,7 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Post("/friends", api.AddFriend).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-friend-adds"))
 		route.Put("/friends/{friend}", api.AcceptFriend)
 		route.Delete("/friends/{friend}", api.RemoveFriend)
+		route.Delete("/friend-requests/{student}", api.CancelFriendRequest)
 		route.Put("/me/findable", api.Findable)
 		route.Post("/friend-matches", api.MatchContacts).Middleware(middleware.ThrottlePerMinute(3).WithBucket("api-friend-matches"))
 		route.Post("/challenges", api.StartChallenge).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-challenges"))
