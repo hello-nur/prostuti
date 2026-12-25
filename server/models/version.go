@@ -22,6 +22,11 @@ var StudyVersions = []string{BanglaVersion, EnglishVersion}
 // admission, come in Bangla only. VersionSwitch.tsx keeps the same list.
 var englishLevels = []string{"primary", "junior", "ssc", "hsc"}
 
+// LevelHasEnglish reports whether the level with this slug has an English version.
+func LevelHasEnglish(level string) bool {
+	return slices.Contains(englishLevels, level)
+}
+
 // OtherVersion is the version that a question written in language still needs.
 func OtherVersion(language string) string {
 	if language == EnglishVersion {

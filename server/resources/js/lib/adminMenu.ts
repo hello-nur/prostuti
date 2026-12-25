@@ -189,6 +189,16 @@ const places: AdminPlace[] = [
                 also: 'coverage open hide group',
             },
             {
+                href: '/admin/coming-soon',
+                label: 'Coming soon subjects',
+                labelBn: 'শিগগিরই আসছে',
+                hint: 'Subjects that have no questions for students yet',
+                icon: 'timer',
+                tone: 'amber',
+                needs: ['questions.view'],
+                also: 'missing empty subjects no questions',
+            },
+            {
                 href: '/admin/reading',
                 label: 'Reading',
                 labelBn: 'পড়ার অধ্যায়',

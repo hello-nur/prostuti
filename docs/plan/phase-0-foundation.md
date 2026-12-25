@@ -82,6 +82,7 @@ Read `README.md` in this folder first: its rules and definition of done apply to
 - Add `curriculum` (string, default `2012`) to `subjects` and `chapters`; allowed values are managed in admin settings (`2012`, `2027`, `2028`).
 - Question list filters: board, year, exam source, difficulty, origin, curriculum.
 - Content coverage page: for each level → track → subject → chapter, the number of published and in-review questions, coloured against a target per chapter set in settings (default 30).
+- Coming soon subjects page: every subject of an open group that students see as "Coming soon", counted for each version, with what it needs next.
 
 **Admin:** curriculum on the subject and chapter forms; the coverage page under Syllabus. Permission: `questions.view`.
 

@@ -37,6 +37,9 @@ const pictures: Record<string, string> = {
         '<rect x="7" y="9" width="50" height="12" rx="6" fill="#c9d6e6"/><rect x="7" y="9" width="42" height="12" rx="6" fill="#22b07d"/>' +
         '<rect x="7" y="27" width="50" height="12" rx="6" fill="#c9d6e6"/><rect x="7" y="27" width="26" height="12" rx="6" fill="#ffb627"/>' +
         '<rect x="7" y="45" width="50" height="12" rx="6" fill="#c9d6e6"/><rect x="7" y="45" width="13" height="12" rx="6" fill="#ef476f"/>',
+    '/admin/coming-soon':
+        '<path d="M8 14c9-4 17-3 24 2v40c-7-5-15-6-24-2z" fill="#3a6df0"/><path d="M56 14c-9-4-17-3-24 2v40c7-5 15-6 24-2z" fill="#7fa3f7"/>' +
+        '<circle cx="46" cy="44" r="15" fill="#ffb627"/><path d="M46 35v9l6 4" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
     '/admin/notices':
         '<path d="M17 40h11l5 17a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-2z" fill="#b3680a"/>' +
         '<path d="M10 23h17v20H10a5 5 0 0 1-5-5V28a5 5 0 0 1 5-5z" fill="#3a6df0"/>' +

@@ -79,7 +79,10 @@ export default function Coverage({ levels, target, curricula, filters, canSwitch
                     <h1 className="text-2xl font-bold">Questions per chapter · কোন অধ্যায়ে কত প্রশ্ন</h1>
                     <p className="mt-1 text-sm text-mute">
                         Published and in-review questions in each chapter. A chapter is green at {target} published
-                        questions (set in Settings). {short} of {unique.size} chapters are short.
+                        questions (set in Settings). {short} of {unique.size} chapters are short.{' '}
+                        <Link href="/admin/coming-soon" className="font-semibold text-pri hover:underline">
+                            Subjects students see as coming soon
+                        </Link>
                     </p>
                 </div>
                 <select
