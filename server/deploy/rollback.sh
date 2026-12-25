@@ -6,6 +6,7 @@ set -Eeuo pipefail
 
 APP_DIR="${APP_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:8000/up}"
+HEALTH_WAIT="${HEALTH_WAIT:-120}"
 SERVICES=(prostuti-web prostuti-worker)
 
 step="starting"
@@ -23,15 +24,26 @@ run() {
 systemctl_() {
 	if [ "$(id -u)" -eq 0 ]; then systemctl "$@"; else sudo systemctl "$@"; fi
 }
+# restarted warns when prostuti-web crashed and systemd started it again since the count was taken.
+restarted() {
+	if [ "$(systemctl show --property=NRestarts --value prostuti-web 2>/dev/null || true)" = "$1" ]; then return 1; fi
+	echo "Warning: prostuti-web stopped by itself and was started again. See why with: journalctl -u prostuti-web -n 50, and journalctl -k | grep -i 'out of memory'" >&2
+}
 check_health() {
-	for _ in $(seq 1 30); do
-		if curl -fsS --max-time 5 "$HEALTH_URL" >/dev/null 2>&1; then
-			echo "$HEALTH_URL answered."
+	# The new server can take a while to answer when the machine is busy, such as when the worker is cutting a book...
+	local restarts_before last_error="" deadline=$((SECONDS + HEALTH_WAIT))
+	restarts_before="$(systemctl show --property=NRestarts --value prostuti-web 2>/dev/null || true)"
+	while [ "$SECONDS" -lt "$deadline" ]; do
+		if last_error="$(curl -fsS --max-time 5 -o /dev/null "$HEALTH_URL" 2>&1)"; then
+			echo "$HEALTH_URL answered after $((HEALTH_WAIT - deadline + SECONDS)) seconds."
+			restarted "$restarts_before" || true
 			return 0
 		fi
-		sleep 1
+		sleep 2
 	done
-	echo "$HEALTH_URL did not answer within 30 seconds." >&2
+	echo "$HEALTH_URL did not answer within $HEALTH_WAIT seconds. The last try said: ${last_error:-nothing}" >&2
+	restarted "$restarts_before" || true
+	systemctl_ status --no-pager --lines=20 prostuti-web >&2 || true
 	return 1
 }
 restore() {
