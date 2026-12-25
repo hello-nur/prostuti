@@ -12,6 +12,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/gate"
 	"app/lang"
 	"app/models"
 	"app/services"
@@ -25,13 +26,14 @@ func Create(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	link, err := r.Query[ParentLink]()
+	link, err := r.Query[GuideLink]()
 	if err != nil {
 		return web.Fail(err)
 	}
 
 	return inertia.Render("Auth/Register", inertia.Props{
 		"parent":      link.As == "parent",
+		"teacher":     link.As == "teacher",
 		"open":        cfg.Registration,
 		"emailNeeded": cfg.EmailVerify,
 		"smsVerify":   cfg.SMSVerify,
@@ -39,8 +41,9 @@ func Create(r *web.Request) *web.Response {
 	})
 }
 
-// ParentLink is how the parents' guide opens this page: ?as=parent makes an account that needs no class.
-type ParentLink struct {
+// GuideLink is how the parents' and teachers' guides open this page: ?as=parent or ?as=teacher makes an account that
+// needs no class.
+type GuideLink struct {
 	As string `json:"as"`
 }
 
@@ -128,8 +131,12 @@ func Store(r *web.Request) *web.Response {
 	}
 	lang.Flash(r, "toast", "Welcome to Prostuti!")
 
-	if form.As == "parent" {
+	switch form.As {
+	case "parent":
 		return web.Redirect("/parent")
+	case "teacher":
+		r.Session().Put(gate.WantsToTeach, true)
+		return web.Redirect("/teach")
 	}
 
 	return web.Redirect("/dashboard")

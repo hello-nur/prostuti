@@ -165,6 +165,22 @@ func (a *Access) Keys(all []string) []string {
 	return keys
 }
 
+// OnlyTeaches reports whether teaching is all the user's staff work, so the teacher panel is their home.
+func (a *Access) OnlyTeaches() bool {
+	teaches := false
+	for _, g := range a.Grants {
+		switch g.Role {
+		case TeacherRole:
+			teaches = true
+		case StudentRoleSlug:
+		default:
+			return false
+		}
+	}
+
+	return teaches && !a.Super
+}
+
 // Access loads the user's roles once per request.
 func (u *User) Access(ctx context.Context) (*Access, error) {
 	if u.access != nil {

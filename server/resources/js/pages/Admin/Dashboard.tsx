@@ -51,7 +51,7 @@ const quickPages = [
     '/admin/board',
     '/admin/tickets',
     '/admin/classes',
-    '/admin/cq-answers',
+    '/teacher',
     '/admin/success',
 ];
 

@@ -22,7 +22,7 @@ const shared: Record<string, string> = {
     '/admin/users': '/friends',
     '/admin/board': '/ask',
     '/admin/classes': '/classes',
-    '/admin/cq-answers': '/creative',
+    '/teacher': '/creative',
     '/admin/official': '/current-affairs',
     '/admin/success': '/progress',
 };

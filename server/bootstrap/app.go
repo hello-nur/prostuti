@@ -102,6 +102,7 @@ type sharedUser struct {
 	Permissions  []string `json:"permissions"`
 	IsSuper      bool     `json:"is_super_admin"`
 	RoleNames    []string `json:"role_names"`
+	OnlyTeaches  bool     `json:"only_teaches"`
 	Unread       int      `json:"unread_notices"`
 	Inbox        int      `json:"unread_inbox"`
 	// Experiments are the keys of the A/B switches this student sees.
@@ -172,6 +173,7 @@ func share(r *web.Request) (inertia.Props, error) {
 			Permissions:  access.Keys(permissions.Keys()),
 			IsSuper:      access.Super,
 			RoleNames:    names,
+			OnlyTeaches:  access.OnlyTeaches() && can(permissions.ClassesTeach),
 			Experiments:  experiments,
 		}
 		// Counted once the handler is done, because opening a page can mark its notifications read.

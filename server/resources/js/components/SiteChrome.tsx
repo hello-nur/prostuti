@@ -12,8 +12,8 @@ function useShared() {
 
 const sections = [
     { href: '/#classes', label: t('Classes') },
-    { href: '/#checked', label: t('Teachers') },
     { href: '/#inside', label: t('What’s inside') },
+    { href: '/for-teachers', label: t('For teachers') },
 ];
 
 /** The public site header on the green band, shared by the front page, sign-in pages, legal pages and errors. */
@@ -105,6 +105,9 @@ export function SiteFooter() {
                     </a>
                     <Link href="/for-parents" className={link}>
                         {t('For parents')}
+                    </Link>
+                    <Link href="/for-teachers" className={link}>
+                        {t('For teachers')}
                     </Link>
                     <Link href="/privacy" className={link}>
                         {t('Privacy')}

@@ -2,8 +2,9 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
 import AdminLayout from '@/layouts/AdminLayout';
 import AppLayout from '@/layouts/AppLayout';
+import TeacherLayout from '@/layouts/TeacherLayout';
 import { t } from '@/lib/lang';
-import type { SharedProps } from '@/types';
+import { can, type SharedProps } from '@/types';
 
 interface Props {
     error: {
@@ -45,6 +46,13 @@ export default function Error({ error }: Props) {
             <AdminLayout title={String(error.status)}>
                 <Message error={error} home="/admin" />
             </AdminLayout>
+        );
+    }
+    if (user && /^\/teacher(\/|\?|$)/.test(url)) {
+        return (
+            <TeacherLayout title={String(error.status)}>
+                <Message error={error} home={can(user, 'classes.teach') ? '/teacher' : '/for-teachers'} />
+            </TeacherLayout>
         );
     }
     if (user) {

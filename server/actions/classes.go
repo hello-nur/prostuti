@@ -37,7 +37,7 @@ func DecideTeacher(ctx context.Context, application *models.TeacherApplication, 
 		status = models.Approved
 	}
 
-	return db.Transaction(ctx, func(ctx context.Context) error {
+	err := db.Transaction(ctx, func(ctx context.Context) error {
 		if err := model.Update(ctx, application, db.Values{"status": status, "decided_by": by, "decided_at": date.Now(ctx)}); err != nil {
 			return err
 		}
@@ -50,6 +50,22 @@ func DecideTeacher(ctx context.Context, application *models.TeacherApplication, 
 		}
 		return AssignRole(ctx, &user, models.TeacherRole, models.Scope{Schools: []string{strconv.FormatInt(application.SchoolID, 10)}})
 	})
+	if err != nil {
+		return err
+	}
+
+	note := Note{
+		Kind: models.NoteAccount, TitleEn: "Your teacher panel is open", TitleBn: "আপনার শিক্ষক প্যানেল খুলে গেছে",
+		BodyEn: "You are approved. Open your first class now.", BodyBn: "আপনি অনুমোদন পেয়েছেন। এখনই প্রথম ক্লাস খুলুন।", URL: "/teacher",
+	}
+	if !approve {
+		note = Note{
+			Kind: models.NoteAccount, TitleEn: "We could not approve your teacher request", TitleBn: "আপনার শিক্ষক আবেদন অনুমোদন করা যায়নি",
+			BodyEn: "Check your school and apply again.", BodyBn: "স্কুলের তথ্য দেখে আবার আবেদন করুন।", URL: "/teach",
+		}
+	}
+
+	return Notify(ctx, []int64{application.UserID}, note)
 }
 
 // CreateClassroom opens a class for an approved teacher, at their school.
@@ -82,12 +98,13 @@ func JoinClassroom(ctx context.Context, userID int64, code string) (*models.Clas
 	return &class, err
 }
 
-// StartAssignment starts the student's attempt at an assignment, or returns the one they began.
+// StartAssignment starts the student's attempt at an assignment, or returns the one they began. A set or a test is done
+// once, so the marks their teacher sees stay; a chapter can be practised again until it is strong.
 func StartAssignment(ctx context.Context, user *models.User, a *models.Assignment) (*models.Attempt, error) {
 	link, err := model.Query[models.AssignmentAttempt]().WhereEq("assignment_id", a.ID).WhereEq("user_id", user.ID).First(ctx)
 	if err == nil && link.AttemptID != nil {
 		attempt, err := model.Find[models.Attempt](ctx, *link.AttemptID)
-		if err == nil && !attempt.IsFinished() {
+		if err == nil && (!attempt.IsFinished() || a.Kind != models.AssignChapter) {
 			return &attempt, nil
 		}
 	} else if err != nil && !db.IsNotFound(err) {
@@ -119,62 +136,12 @@ func StartAssignment(ctx context.Context, user *models.User, a *models.Assignmen
 	return attempt, err
 }
 
-// assignmentDone reports whether a student finished an assignment: a submitted (or fully answered) attempt for a set or
-// a mock, or the chapter reaching Practised for a chapter assignment.
-func assignmentDone(ctx context.Context, a models.Assignment, userID int64) (bool, error) {
-	if a.Kind == models.AssignChapter && a.ChapterID != nil {
-		return model.Query[models.Mastery]().WhereEq("user_id", userID).WhereEq("chapter_id", *a.ChapterID).
-			WhereNull("topic_id").WhereGe("level", models.Practised).Exists(ctx)
-	}
-	link, err := model.Query[models.AssignmentAttempt]().WhereEq("assignment_id", a.ID).WhereEq("user_id", userID).First(ctx)
-	if db.IsNotFound(err) || (err == nil && link.AttemptID == nil) {
-		return false, nil
-	}
-	if err != nil {
-		return false, err
-	}
-	attempt, err := model.Find[models.Attempt](ctx, *link.AttemptID)
-	if err != nil {
-		return false, err
-	}
-	if attempt.IsFinished() {
-		return true, nil
-	}
-	if attempt.Mode == models.Mock {
-		return false, nil
-	}
-	left, err := model.Query[models.AttemptAnswer]().WhereEq("attempt_id", attempt.ID).WhereNull("option_id").Count(ctx)
-
-	return left == 0, err
-}
-
 // AssignmentState is an assignment with whether one student finished it, and when.
 type AssignmentState struct {
 	models.Assignment
 	ClassName   string     `json:"class_name"`
 	CompletedAt *time.Time `json:"completed_at"`
 	Late        bool       `json:"late"`
-}
-
-// completion notes when a student first finished an assignment, so lateness is judged against the due date.
-func completion(ctx context.Context, a models.Assignment, userID int64) (*time.Time, error) {
-	link, err := model.Query[models.AssignmentAttempt]().WhereEq("assignment_id", a.ID).WhereEq("user_id", userID).First(ctx)
-	if err == nil && link.CompletedAt != nil {
-		return link.CompletedAt, nil
-	}
-	if err != nil && !db.IsNotFound(err) {
-		return nil, err
-	}
-	done, err := assignmentDone(ctx, a, userID)
-	if err != nil || !done {
-		return nil, err
-	}
-	now := date.Now(ctx)
-	_, err = db.Table("assignment_attempts").Upsert(ctx, []db.Values{{
-		"assignment_id": a.ID, "user_id": userID, "completed_at": now, "created_at": now, "updated_at": now,
-	}}, []string{"assignment_id", "user_id"}, []string{"completed_at", "updated_at"})
-
-	return &now, err
 }
 
 // StudentAssignments lists the assignments of every class a student joined, the soonest due first.
@@ -199,16 +166,29 @@ func StudentAssignments(ctx context.Context, userID int64) ([]AssignmentState, e
 		return nil, err
 	}
 
+	assignmentIDs := make([]int64, len(list))
+	for i, a := range list {
+		assignmentIDs[i] = a.ID
+	}
+	if err := settleHomework(ctx, assignmentIDs, userID); err != nil {
+		return nil, err
+	}
+	links, err := model.Query[models.AssignmentAttempt]().WhereEq("user_id", userID).WhereIn("assignment_id", assignmentIDs).Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	completed := map[int64]*time.Time{}
+	for _, l := range links {
+		completed[l.AssignmentID] = l.CompletedAt
+	}
+
 	out := make([]AssignmentState, len(list))
 	for i, a := range list {
 		if a.Chapter != nil {
 			chapter := a.Chapter.In(models.StudyVersion(ctx))
 			a.Chapter = &chapter
 		}
-		done, err := completion(ctx, a, userID)
-		if err != nil {
-			return nil, err
-		}
+		done := completed[a.ID]
 		out[i] = AssignmentState{Assignment: a, ClassName: names[a.ClassroomID], CompletedAt: done,
 			Late: (done != nil && done.After(a.DueAt)) || (done == nil && date.Now(ctx).After(a.DueAt))}
 	}
@@ -218,35 +198,24 @@ func StudentAssignments(ctx context.Context, userID int64) ([]AssignmentState, e
 
 // StudentProgress is one student's line on a teacher's class page.
 type StudentProgress struct {
-	UserID    int64          `json:"user_id"`
-	Name      string         `json:"name"`
-	WeekXP    int            `json:"week_xp"`
-	Practised int            `json:"practised"`
-	Mastered  int            `json:"mastered"`
-	Done      map[int64]bool `json:"done" db:"-"`
+	UserID    int64  `json:"user_id"`
+	Name      string `json:"name"`
+	WeekXP    int    `json:"week_xp"`
+	Practised int    `json:"practised"`
+	Mastered  int    `json:"mastered"`
+	// Done counts the class's homework this student finished.
+	Done int `json:"done"`
 }
 
-// ClassProgress shows a teacher each student's assignments, XP this week and chapters practised and mastered.
-func ClassProgress(ctx context.Context, class *models.Classroom, assignments []models.Assignment) ([]StudentProgress, error) {
-	rows, err := db.Select[StudentProgress](ctx, `select u.id as user_id, u.name,
+// ClassProgress shows a teacher each student's finished homework, XP this week and chapters practised and mastered. Read
+// it after HomeworkSummaries, which notes what was finished.
+func ClassProgress(ctx context.Context, class *models.Classroom) ([]StudentProgress, error) {
+	return db.Select[StudentProgress](ctx, `select u.id as user_id, u.name,
 			cast(coalesce((select sum(points) from xp_events x where x.user_id = u.id and x.day >= ?), 0) as integer) as week_xp,
 			cast((select count(*) from mastery m where m.user_id = u.id and m.topic_id is null and m.level >= ?) as integer) as practised,
-			cast((select count(*) from mastery m where m.user_id = u.id and m.topic_id is null and m.level >= ?) as integer) as mastered
-		from classroom_members cm join users u on u.id = cm.user_id where cm.classroom_id = ? order by u.name`,
+			cast((select count(*) from mastery m where m.user_id = u.id and m.topic_id is null and m.level >= ?) as integer) as mastered,
+			cast((select count(*) from assignment_attempts l join assignments a on a.id = l.assignment_id
+				where a.classroom_id = cm.classroom_id and l.user_id = u.id and l.completed_at is not null) as integer) as done
+		from classroom_members cm join users u on u.id = cm.user_id where cm.classroom_id = ? order by u.name, u.id`,
 		LeagueWeek(date.Now(ctx)), models.Practised, models.Mastered, class.ID)
-	if err != nil {
-		return nil, err
-	}
-	for i := range rows {
-		rows[i].Done = map[int64]bool{}
-		for _, a := range assignments {
-			done, err := completion(ctx, a, rows[i].UserID)
-			if err != nil {
-				return nil, err
-			}
-			rows[i].Done[a.ID] = done != nil
-		}
-	}
-
-	return rows, nil
 }

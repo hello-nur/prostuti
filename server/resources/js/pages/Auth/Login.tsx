@@ -43,6 +43,12 @@ export default function Login({
                         </Link>
                     </p>
                     <p>
+                        {t('Are you a teacher?')}{' '}
+                        <Link href="/for-teachers" className="text-pri underline-offset-4 hover:underline">
+                            {t('See the teacher panel')}
+                        </Link>
+                    </p>
+                    <p>
                         {t('Prostuti staff?')}{' '}
                         <Link href="/staff/login" className="text-pri underline-offset-4 hover:underline">
                             {t('Staff sign-in')}

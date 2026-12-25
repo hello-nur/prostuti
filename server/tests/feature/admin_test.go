@@ -33,7 +33,7 @@ func TestTeachersWriteQuestionsThatWaitForReview(t *testing.T) {
 	teacher := client.Create(factories.Staff(models.Teacher))
 	chapter := chapterOf(t, client, "ssc_phy", 1)
 
-	client.ActingAs(&teacher).Get("/admin").AssertOK().AssertInertia("Admin/Dashboard")
+	client.ActingAs(&teacher).Get("/admin").AssertRedirect("/teacher")
 	client.ActingAs(&teacher).Get("/admin/reports").AssertForbidden()
 	client.ActingAs(&teacher).Get("/admin/students").AssertForbidden()
 	client.ActingAs(&teacher).Get("/admin/staff").AssertForbidden()
@@ -359,6 +359,6 @@ func TestTheAdminHeaderShowsWhatIsWaiting(t *testing.T) {
 		AssertProp("alerts.0.label", "Questions waiting for review").AssertProp("alerts.0.count", 1).
 		AssertProp("alerts.1.label", "Open reports from students").AssertProp("alerts.1.count", 1).
 		AssertInertiaMatches(func(p *webtest.JSON) { p.Count("alerts", 2).Etc() })
-	client.ActingAs(&teacher).Get("/admin").AssertOK().
+	client.ActingAs(&teacher).Get("/admin/questions").AssertOK().
 		AssertProp("alerts.0.label", "Your questions sent back").AssertProp("alerts.0.href", "/admin/questions?status=rejected")
 }
