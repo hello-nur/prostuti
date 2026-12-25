@@ -213,6 +213,6 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 - [x] Done. Website only.
 
-**Build:** staff mark a chapter "Important" or "Most important" in Admin → Syllabus. Students see the label on the subject page and practise those chapters with one button. SSC Physics, Chemistry and Biology start with labels counted from 15 board papers each, and SSC Mathematics from 14. The subject page and the creative questions say that these are practice questions, not real board questions, and link to the real papers.
+**Build:** staff mark a chapter "Important" or "Most important" in Admin → Syllabus. Students see the label on the subject page and practise those chapters with one button. SSC Physics, Chemistry, Biology and ICT start with labels counted from 15 board papers each, and SSC Mathematics from 14. The subject page and the creative questions say that these are practice questions, not real board questions, and link to the real papers.
 
 **Tests:** `server/tests/feature/chapter_importance_test.go`.
