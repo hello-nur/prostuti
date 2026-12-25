@@ -1,0 +1,95 @@
+# mcq 2
+কোনটি ভেক্টর রাশি?
+* সরণ
+- ভর
+- তাপমাত্রা
+- সময়
+= ভেক্টর রাশির মান ও দিক দুটিই থাকে। সরণের দিক আছে, অন্যগুলোর নেই।
+
+# mcq 3
+$\overrightarrow{AB}+\overrightarrow{BC}$ কোনটির সমান?
+* $\overrightarrow{AC}$
+- $\overrightarrow{CA}$
+- $\overrightarrow{BA}$
+- $\overrightarrow{CB}$
+= ত্রিভুজ বিধি অনুযায়ী প্রথমটির আদি বিন্দু থেকে দ্বিতীয়টির অন্ত বিন্দু পর্যন্ত ভেক্টরই যোগফল।
+
+# mcq 3
+$\overrightarrow{AB}+\overrightarrow{BC}+\overrightarrow{CA}$ এর মান কত?
+* $\vec0$
+- $2\overrightarrow{AC}$
+- $\overrightarrow{AB}$
+- $2\overrightarrow{CA}$
+= $\overrightarrow{AB}+\overrightarrow{BC}=\overrightarrow{AC}$ এবং $\overrightarrow{AC}+\overrightarrow{CA}=\vec0$।
+
+# mcq 3
+$A$ ও $B$ বিন্দুর অবস্থান ভেক্টর $\vec a$ ও $\vec b$ হলে $\overrightarrow{AB}$ কোনটি?
+* $\vec b-\vec a$
+- $\vec a-\vec b$
+- $\vec a+\vec b$
+- $\frac{\vec a+\vec b}2$
+= $\overrightarrow{OA}+\overrightarrow{AB}=\overrightarrow{OB}$, তাই $\overrightarrow{AB}=\vec b-\vec a$।
+
+# mcq 3
+$\vec a$ ও $\vec b$ অবস্থান ভেক্টরের বিন্দু দুটির মধ্যবিন্দুর অবস্থান ভেক্টর কোনটি?
+* $\frac12(\vec a+\vec b)$
+- $\frac12(\vec a-\vec b)$
+- $\vec a+\vec b$
+- $2(\vec a+\vec b)$
+= $\vec a+\frac12(\vec b-\vec a)=\frac12(\vec a+\vec b)$।
+
+# mcq 4
+$\vec a$ ও $\vec b$ অবস্থান ভেক্টরের বিন্দু $A,B$ এর সংযোজক রেখাংশকে $C$ বিন্দু $2:1$ অনুপাতে অন্তর্বিভক্ত করলে $C$ এর অবস্থান ভেক্টর কোনটি?
+* $\frac{\vec a+2\vec b}3$
+- $\frac{2\vec a+\vec b}3$
+- $\frac{\vec a+\vec b}3$
+- $\frac{2\vec b-\vec a}3$
+= অনুপাত $m:n$ হলে $\vec c=\frac{n\vec a+m\vec b}{m+n}$। এখানে $m=2,\ n=1$।
+
+# mcq 3
+$\vec u$ ও $-3\vec u$ ভেক্টর দুটির দিক সম্পর্কে কোনটি ঠিক? ($\vec u\ne\vec0$)
+* দিক বিপরীত, মান তিনগুণ
+- দিক একই, মান তিনগুণ
+- দিক লম্ব, মান সমান
+- দিক বিপরীত, মান সমান
+= ঋণাত্মক সংখ্যা দিয়ে গুণ করলে দিক উল্টে যায়। মান 3 গুণ হয়।
+
+# mcq 3
+ত্রিভুজ $ABC$ এর $AB$ ও $AC$ এর মধ্যবিন্দু $D$ ও $E$ হলে $\overrightarrow{DE}$ কোনটি?
+* $\frac12\overrightarrow{BC}$
+- $\overrightarrow{BC}$
+- $2\overrightarrow{BC}$
+- $\frac12\overrightarrow{CB}$
+= $\overrightarrow{DE}=\overrightarrow{AE}-\overrightarrow{AD}=\frac12(\overrightarrow{AC}-\overrightarrow{AB})=\frac12\overrightarrow{BC}$।
+
+# mcq 3
+সামান্তরিক $ABCD$ এ $\overrightarrow{AB}+\overrightarrow{AD}$ কোনটি?
+* $\overrightarrow{AC}$
+- $\overrightarrow{BD}$
+- $\overrightarrow{DB}$
+- $\overrightarrow{CA}$
+= সামান্তরিকে $\overrightarrow{AD}=\overrightarrow{BC}$, তাই যোগফল $\overrightarrow{AB}+\overrightarrow{BC}=\overrightarrow{AC}$।
+
+# mcq 3
+সামান্তরিক $ABCD$ এ $\overrightarrow{AB}-\overrightarrow{AD}$ কোনটি?
+* $\overrightarrow{DB}$
+- $\overrightarrow{BD}$
+- $\overrightarrow{AC}$
+- $\overrightarrow{CA}$
+= $\overrightarrow{AB}-\overrightarrow{AD}=\overrightarrow{DA}+\overrightarrow{AB}=\overrightarrow{DB}$।
+
+# cq 3
+$\triangle ABC$ এর $AB$ ও $AC$ বাহুর মধ্যবিন্দু যথাক্রমে $D$ ও $E$। $BC$ এর মধ্যবিন্দু $F$।
+? $\overrightarrow{AF}$ কে $\overrightarrow{AB}$ ও $\overrightarrow{AC}$ দিয়ে প্রকাশ কর।
+> $\overrightarrow{AF}=\overrightarrow{AB}+\frac12\overrightarrow{BC}=\overrightarrow{AB}+\frac12(\overrightarrow{AC}-\overrightarrow{AB})=\frac12(\overrightarrow{AB}+\overrightarrow{AC})$
+? ভেক্টরের সাহায্যে প্রমাণ কর যে, $DE\parallel BC$ এবং $DE=\frac12BC$।
+> $\overrightarrow{AD}=\frac12\overrightarrow{AB}$ এবং $\overrightarrow{AE}=\frac12\overrightarrow{AC}$
+$\overrightarrow{DE}=\overrightarrow{AE}-\overrightarrow{AD}=\frac12(\overrightarrow{AC}-\overrightarrow{AB})=\frac12\overrightarrow{BC}$
+তাই $|\overrightarrow{DE}|=\frac12|\overrightarrow{BC}|$, অর্থাৎ $DE=\frac12BC$
+$\overrightarrow{DE}$ ও $\overrightarrow{BC}$ এর দিক একই এবং রেখা দুটি আলাদা, তাই $DE\parallel BC$।
+? প্রমাণ কর যে, $\overrightarrow{AF}+\overrightarrow{BE}+\overrightarrow{CD}=\vec0$।
+> $\overrightarrow{AF}=\frac12(\overrightarrow{AB}+\overrightarrow{AC})$
+একইভাবে $\overrightarrow{BE}=\frac12(\overrightarrow{BA}+\overrightarrow{BC})$ এবং $\overrightarrow{CD}=\frac12(\overrightarrow{CA}+\overrightarrow{CB})$
+যোগ করলে $\frac12(\overrightarrow{AB}+\overrightarrow{BA}+\overrightarrow{AC}+\overrightarrow{CA}+\overrightarrow{BC}+\overrightarrow{CB})$
+বিপরীত ভেক্টরের যোগফল $\vec0$
+∴ $\overrightarrow{AF}+\overrightarrow{BE}+\overrightarrow{CD}=\vec0$
