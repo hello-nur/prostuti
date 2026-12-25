@@ -506,3 +506,52 @@ func TestTheAppsBrowserPreviewMayCallTheAPI(t *testing.T) {
 		t.Fatalf("web pages should not allow other origins, got %q", got)
 	}
 }
+
+func TestExamManagersPublishAndHideAnExamWithOneButton(t *testing.T) {
+	client := tests.New(t)
+	manager := client.Create(factories.Staff(models.ExamManager))
+	teacher := client.Create(factories.Staff(models.Teacher))
+	student := client.Create(factories.User.HasOne("student", factories.StudentProfile))
+	physics := subject(t, client, "ssc_phy")
+	track := trackOf(t, client, "ssc-science")
+	now := time.Date(2026, 12, 25, 6, 0, 0, 0, time.UTC)
+	client.TravelTo(now)
+
+	starts, ends := now.Add(time.Hour), now.Add(2*time.Hour)
+	exam := models.Exam{
+		Title: "One button exam", Kind: models.LiveExam, TrackID: &track.ID, DurationMinutes: 30,
+		Status: models.ExamDraft, StartsAt: &starts, EndsAt: &ends,
+	}
+	if err := model.Create(client.Context(), &exam); err != nil {
+		t.Fatal(err)
+	}
+	path := fmt.Sprintf("/admin/exams/%d", exam.ID)
+	publication := path + "/publication"
+	page := fmt.Sprintf("/exams/%d", exam.ID)
+
+	client.ActingAs(&teacher).Post(publication, nil).AssertForbidden()
+	client.ActingAs(&manager).From(path+"/edit").Post(publication, nil).AssertRedirectBackWithErrors("publish")
+	client.ActingAs(&manager).From(path+"/edit").Post(path+"/questions", url.Values{
+		"subject_ids[0]": {id(physics.ID)}, "count": {"2"},
+	})
+
+	client.TravelTo(ends)
+	client.ActingAs(&manager).From(path+"/edit").Post(publication, nil).AssertRedirectBackWithErrors("publish")
+	client.TravelTo(now)
+	client.ActingAs(&student).Get(page).AssertNotFound()
+
+	client.ActingAs(&manager).From(path+"/edit").Post(publication, nil).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&student).Get(page).AssertOK()
+	client.AssertDatabaseHas("notices", db.Values{"link": page, "level": "ssc", "published_at": now})
+	client.AssertDatabaseHas("audit_logs", db.Values{"action": "exam.updated", "subject_id": exam.ID})
+
+	client.ActingAs(&manager).From(path + "/edit").Delete(publication).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&student).Get(page).AssertNotFound()
+	client.AssertDatabaseHas("notices", db.Values{"link": page, "published_at": nil})
+
+	client.ActingAs(&manager).From(path+"/edit").Post(publication, nil).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseCount("notices", 1)
+	client.ActingAs(&manager).Get(path+"/edit").AssertOK().
+		AssertProp("exam.track.level.slug", "ssc").
+		AssertProp("questions.0.subject_id", physics.ID)
+}

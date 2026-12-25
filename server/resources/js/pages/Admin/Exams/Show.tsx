@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import ExamStatus from '@/components/ExamStatus';
+import { examGroup } from '@/components/ExamPublish';
 import MathText from '@/components/MathText';
 import AdminLayout from '@/layouts/AdminLayout';
 import { dhakaTime, type Exam } from '@/types';
@@ -44,7 +45,7 @@ export default function Show({
                 <h2 className="text-lg font-semibold">Exam details</h2>
                 <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
                     <Detail label="Type">{exam.kind === 'live' ? 'Live exam' : 'Model test'}</Detail>
-                    <Detail label="Student group">{exam.track?.name_en ?? 'Every student'}</Detail>
+                    <Detail label="Student group">{examGroup(exam)}</Detail>
                     <Detail label="Duration">{exam.duration_minutes} minutes</Detail>
                     <Detail label="Questions">{exam.questions_count ?? questions.length}</Detail>
                     <Detail label="Students who sat">{sittings}</Detail>
