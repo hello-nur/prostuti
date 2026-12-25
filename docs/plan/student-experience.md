@@ -192,3 +192,11 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 **Build:** an MCQ sits on an answer-sheet card with OMR bubbles for its options, and a creative question shows its marks and opens its model answers one part at a time. Practice, the Daily Dose and creative questions show one question at a time, with previous and next buttons and the arrow keys. A running test and a finished set stay one long page. Every set has a question list, beside the question on a computer and over the page elsewhere: each row has its number, right, wrong or answered, a preview with its formulas drawn, and a bookmark. The list can show only what is left, wrong or saved. A creative question in it shows the marks the student's last answer got.
 
 **Tests:** marks in the creative list in `server/tests/feature/cq_marking_test.go`; moving between questions and the list in the browser check.
+
+### S.15 Live battle
+
+- [x] Done, on the website and in the app.
+
+**Build:** a student picks a subject, invites players and starts; everyone answers the same questions at the same time and sees one result. Players come from friends, from a six-letter code, or from students of the same class or group who pressed "Let others invite me" (30 minutes, name only). Class 1–5 students play only with friends. The result names the top three and the student's own place, never the bottom. Staff set the switch, the invites from non-friends, the number of questions, the seconds for each, the players and the daily limit under Admin → Study groups.
+
+**Tests:** `server/tests/feature/battles_test.go`; a website student and an app student playing one battle in `server/tests/browser/battle.py`.

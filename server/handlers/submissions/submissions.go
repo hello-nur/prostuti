@@ -25,5 +25,11 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	if battle, err := actions.BattleOfAttempt(r, &attempt); err != nil {
+		return web.Fail(err)
+	} else if battle != nil {
+		return web.RedirectRoute("battles.show", "battle", *battle)
+	}
+
 	return web.RedirectRoute("attempts.show", "attempt", attempt.ID)
 }

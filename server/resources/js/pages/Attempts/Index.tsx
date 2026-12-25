@@ -12,6 +12,7 @@ const modeText: Record<Attempt['mode'], string> = {
     ai: t('AI'),
     daily: t('Daily Dose'),
     placement: t('Placement'),
+    battle: t('Battle'),
 };
 const chip: Record<Attempt['mode'], string> = {
     practice: 'bg-pri-soft text-pri',
@@ -20,6 +21,7 @@ const chip: Record<Attempt['mode'], string> = {
     ai: 'bg-pri-soft text-pri',
     daily: 'bg-ok-soft text-ok',
     placement: 'bg-warn-soft text-warn',
+    battle: 'bg-bad-soft text-bad',
 };
 
 export default function Index({ attempts }: { attempts: Paginated<Attempt> }) {

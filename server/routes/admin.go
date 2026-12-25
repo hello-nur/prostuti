@@ -11,6 +11,7 @@ import (
 	"app/handlers/adminapp"
 	"app/handlers/adminassignments"
 	"app/handlers/adminbadges"
+	"app/handlers/adminbattles"
 	"app/handlers/adminbell"
 	"app/handlers/adminboard"
 	"app/handlers/adminbookmarks"
@@ -328,6 +329,7 @@ func Admin(route *routing.Router) {
 	community.Get("/study-groups", adminstudygroups.Index).Name("study-groups.index")
 	community.Delete("/study-groups/{study_group}", adminstudygroups.Destroy).Name("study-groups.destroy")
 	community.Put("/community", admincommunity.Update).Name("community.update")
+	community.Put("/battles", adminbattles.Update).Name("battles.update")
 	community.Put("/user-reports/{user}", adminuserreports.Update).Name("user-reports.update")
 
 	schools := route.Middleware(gate.Can(permissions.SchoolsManage))

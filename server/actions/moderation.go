@@ -230,7 +230,7 @@ var NameRule = rule.Func(func(ctx context.Context, field validation.Field) error
 })
 
 // Reportable reports whether a student has met another on the site: as friends or a friend request, in the same
-// study group or class, or in a challenge.
+// study group or class, or in a challenge or battle.
 func Reportable(ctx context.Context, userID, otherID int64) (bool, error) {
 	rows, err := db.Select[bool](ctx, `select exists (
 			select 1 from friendships where (user_id = ? and friend_id = ?) or (user_id = ? and friend_id = ?)
@@ -242,7 +242,10 @@ func Reportable(ctx context.Context, userID, otherID int64) (bool, error) {
 		) or exists (
 			select 1 from classroom_members a join classroom_members b on b.classroom_id = a.classroom_id
 			where a.user_id = ? and b.user_id = ?
-		)`, userID, otherID, otherID, userID, userID, otherID, userID, otherID, otherID, userID, userID, otherID)
+		) or exists (
+			select 1 from battle_players a join battle_players b on b.battle_id = a.battle_id
+			where a.user_id = ? and b.user_id = ?
+		)`, userID, otherID, otherID, userID, userID, otherID, userID, otherID, otherID, userID, userID, otherID, userID, otherID)
 	if err != nil {
 		return false, err
 	}

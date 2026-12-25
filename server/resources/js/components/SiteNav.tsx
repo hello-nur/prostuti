@@ -174,6 +174,13 @@ const groups: Group[] = [
                 tone: 'green',
             },
             {
+                href: '/battles',
+                label: t('Live battle'),
+                hint: t('Same questions, same time, 2 or more students'),
+                icon: 'timer',
+                tone: 'red',
+            },
+            {
                 href: '/quests',
                 label: t('Quests'),
                 hint: t('Goals, badges and pictures to share'),
@@ -338,6 +345,7 @@ const attemptPlace: Record<Attempt['mode'], string> = {
     mock: '/tests/new',
     exam: '/exams',
     placement: '/progress',
+    battle: '/battles',
 };
 
 /** usePath is the menu address of the page shown: its own path, or the place in the menu it belongs to. */

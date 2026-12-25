@@ -19,6 +19,27 @@ import (
 	"app/models"
 )
 
+// Subject is one a student can pick for a challenge or a battle.
+type Subject struct {
+	ID     int64  `json:"id"`
+	NameEn string `json:"name_en"`
+	NameBn string `json:"name_bn"`
+}
+
+// Subjects are those of the student's group.
+func Subjects(r *web.Request, user *models.User) ([]Subject, error) {
+	_, subjects, err := catalog.TrackSubjects(r, user.TrackSlug())
+	if err != nil {
+		return nil, err
+	}
+	list := make([]Subject, len(subjects))
+	for i, s := range subjects {
+		list[i] = Subject{s.ID, s.NameEn, s.NameBn}
+	}
+
+	return list, nil
+}
+
 // Data is the friends page, shared with the app's API.
 func Data(r *web.Request, user *models.User) (map[string]any, error) {
 	code, err := actions.FriendCode(r, user.ID)
@@ -37,23 +58,14 @@ func Data(r *web.Request, user *models.User) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
-	_, subjects, err := catalog.TrackSubjects(r, user.TrackSlug())
+	subjects, err := Subjects(r, user)
 	if err != nil {
 		return nil, err
-	}
-	type subject struct {
-		ID     int64  `json:"id"`
-		NameEn string `json:"name_en"`
-		NameBn string `json:"name_bn"`
-	}
-	list := make([]subject, len(subjects))
-	for i, s := range subjects {
-		list[i] = subject{s.ID, s.NameEn, s.NameBn}
 	}
 
 	return map[string]any{
 		"code": code, "findable": user.Student.Findable, "friends": friends, "requests": requests,
-		"challenges": challenges, "groups": groups, "subjects": list,
+		"challenges": challenges, "groups": groups, "subjects": subjects,
 	}, nil
 }
 

@@ -23,6 +23,8 @@ const (
 	Placement AttemptMode = "placement"
 	// Challenge is one friend's side of a ten-question challenge; it finishes when the last question is answered.
 	ChallengeMode AttemptMode = "challenge"
+	// BattleMode is one player's side of a live battle; answers show once it is submitted.
+	BattleMode AttemptMode = "battle"
 )
 
 const (
@@ -103,15 +105,18 @@ func (a *Attempt) IsFinished() bool {
 
 // RevealsAtOnce reports whether each answer shows right after the student picks it.
 func (a *Attempt) RevealsAtOnce() bool {
-	return a.Mode != Mock && a.Mode != ExamMode && a.Mode != Placement
+	return a.Mode != Mock && a.Mode != ExamMode && a.Mode != Placement && a.Mode != BattleMode
 }
 
 func (a *Attempt) IsPreparing() bool {
 	return a.AIStatus != nil && *a.AIStatus == AIPending
 }
 
+// AnswerGrace is how long after the deadline a slow connection may still bring in an answer.
+const AnswerGrace = 15 * time.Second
+
 func (a *Attempt) IsExpired(now time.Time) bool {
-	return a.DeadlineAt != nil && now.After(a.DeadlineAt.Add(15*time.Second))
+	return a.DeadlineAt != nil && now.After(a.DeadlineAt.Add(AnswerGrace))
 }
 
 func (a *Attempt) Skipped() int {

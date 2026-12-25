@@ -48,6 +48,7 @@ func Index(r *web.Request) *web.Response {
 	return inertia.Render("Admin/StudyGroups", inertia.Props{
 		"groups":      rows,
 		"community":   cfg.Community,
+		"battles":     cfg.Battles,
 		"userReports": reports,
 		"canBlock":    me.Can(r, permissions.StudentsBlock, models.Anywhere),
 	})

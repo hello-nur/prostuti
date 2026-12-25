@@ -39,9 +39,77 @@ function decide(r: Reported, action: 'warn' | 'block' | 'dismiss') {
     if (confirm(asks[action])) router.put(`/admin/user-reports/${r.reported_id}`, { action }, { preserveScroll: true });
 }
 
+interface BattleRules {
+    on: boolean;
+    open_invites: boolean;
+    per_day: number;
+    max_players: number;
+    questions: number;
+    seconds_per_question: number;
+}
+
+function BattleForm({ battles }: { battles: BattleRules }) {
+    const form = useForm(battles);
+    const number = (key: 'per_day' | 'max_players' | 'questions' | 'seconds_per_question', label: string) => (
+        <label className="block">
+            <span className="font-medium">{label}</span>
+            <input
+                type="number"
+                className="field mt-1"
+                value={form.data[key]}
+                onChange={(e) => form.setData(key, Number(e.target.value))}
+            />
+        </label>
+    );
+
+    return (
+        <form
+            className="card mt-6 grid gap-3 p-4 text-sm sm:grid-cols-3"
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.put('/admin/battles', { preserveScroll: true });
+            }}
+        >
+            <h2 className="text-lg font-semibold sm:col-span-3">Live battles · লাইভ ব্যাটল</h2>
+            <label className="flex items-center gap-2 sm:col-span-3">
+                <input type="checkbox" checked={form.data.on} onChange={(e) => form.setData('on', e.target.checked)} />
+                <span>Students can open and join battles</span>
+            </label>
+            <label className="flex items-start gap-2 sm:col-span-3">
+                <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={form.data.open_invites}
+                    onChange={(e) => form.setData('open_invites', e.target.checked)}
+                />
+                <span>
+                    Students can invite others who are not friends
+                    <span className="block text-xs text-mute">
+                        Only students of the same group who pressed “Let others invite me”, and only by name. Class 1–5
+                        students always play with friends only.
+                    </span>
+                </span>
+            </label>
+            {number('per_day', 'Battles a student may open a day')}
+            {number('max_players', 'Most players in a battle')}
+            {number('questions', 'Questions in a battle')}
+            {number('seconds_per_question', 'Seconds for each question')}
+            <div className="self-end">
+                <button className="btn-pri" disabled={form.processing}>
+                    Save battle rules
+                </button>
+            </div>
+            {Object.values(form.errors).length > 0 && (
+                <p className="text-bad sm:col-span-3">{Object.values(form.errors).join(' ')}</p>
+            )}
+        </form>
+    );
+}
+
 export default function StudyGroups({
     groups,
     community,
+    battles,
     userReports,
     canBlock,
 }: {
@@ -52,6 +120,7 @@ export default function StudyGroups({
         school_min_active: number;
         blocked_words: string[] | null;
     };
+    battles: BattleRules;
     userReports: Reported[];
     canBlock: boolean;
 }) {
@@ -180,6 +249,8 @@ export default function StudyGroups({
                     <p className="text-bad sm:col-span-3">{Object.values(form.errors).join(' ')}</p>
                 )}
             </form>
+
+            <BattleForm battles={battles} />
 
             <table className="card mt-6 w-full text-sm">
                 <thead className="text-left text-mute">

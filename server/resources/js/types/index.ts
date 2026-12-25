@@ -179,7 +179,7 @@ export interface Video {
 
 export interface Attempt {
     id: number;
-    mode: 'practice' | 'mock' | 'exam' | 'ai' | 'daily' | 'placement';
+    mode: 'practice' | 'mock' | 'exam' | 'ai' | 'daily' | 'placement' | 'battle';
     ai_status: 'pending' | 'ready' | 'failed' | null;
     ai_error: string | null;
     title: string;
