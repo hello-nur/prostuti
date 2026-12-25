@@ -651,3 +651,27 @@ In the rains water stood for two weeks in the yard of Nabila's house. The papaya
 > There is air in the gaps between soil particles, and root hairs take from it the oxygen dissolved in soil water. As water stood in the yard, the gaps filled with water and the air was driven out. The root cells got no oxygen, so normal respiration and the making of energy stopped. Without energy the roots could not absorb minerals, and later they rotted and stopped absorbing water too. So the tree drooped and died.
 ? Was Nabila's earlier idea completely right? Analyse in the light of the exchange of gases by day and by night.
 > Nabila's idea was partly right. Plants take in CO₂ and give out O₂ in photosynthesis, which takes place only in light and only in the green parts. But as in all living cells, respiration goes on day and night in every cell of a plant, using O₂ and giving out CO₂. By day photosynthesis is faster than respiration. The CO₂ of respiration is then used up in photosynthesis and the extra O₂ comes out, so from outside a plant seems only to give out O₂. At night there is no light and photosynthesis stops, and the plant takes in O₂ and gives out CO₂. Again, roots have no chlorophyll and get no light, so they cannot make O₂ even by day and must take it from the air of the soil. That is why the roots die in standing water even when the leaves are in the sun. So a plant does both, and over a whole day it gives out more O₂ than it takes, but O₂ is essential for it too.
+
+# mcq 3
+উঁচু পাহাড়ে উঠলে দ্রুত শ্বাস নিতে হয় কেন?
+* বাতাসে অক্সিজেনের চাপ কম থাকে
+- ফুসফুস ছোট হয়ে যায়
+- বাতাসে CO₂ থাকে না
+- রক্তে হিমোগ্লোবিন থাকে না
+= উঁচুতে বায়ুচাপ কম, তাই প্রতি শ্বাসে কম অক্সিজেন ঢোকে। দেহ দ্রুত শ্বাস নিয়ে সেই ঘাটতি পূরণের চেষ্টা করে।
+
+# mcq 3
+একজন মানুষ মিনিটে ১৬ বার শ্বাস নেন এবং প্রতিবার ৫০০ মিলিলিটার বাতাস ঢোকে। মিনিটে মোট কত লিটার বাতাস ঢোকে?
+* ৮
+- ৮০
+- ৩১.২৫
+- ০.৮
+= ১৬ × ৫০০ = ৮০০০ মিলিলিটার, অর্থাৎ ৮ লিটার।
+
+# mcq 3
+রক্ত থেকে CO₂ অ্যালভিওলাসে আসে কোন প্রক্রিয়ায়?
+* ব্যাপন
+- অভিস্রবণ
+- সক্রিয় শোষণ
+- প্রস্বেদন
+= রক্তে CO₂-এর চাপ অ্যালভিওলাসের বাতাসের চেয়ে বেশি। তাই CO₂ বেশি চাপ থেকে কম চাপের দিকে ব্যাপিত হয়।

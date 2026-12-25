@@ -26,7 +26,8 @@ type PaperLinkSeed struct {
 			Bn     string   `json:"bn"`
 			Slug   string   `json:"slug"`
 			Tracks []string `json:"tracks"`
-			// Years give the boards with multiple-choice and written papers. "all" is each of the nine general boards.
+			// Years give the boards with multiple-choice and written papers. "all" is each of the nine general boards,
+			// and "Some boards" is a page whose boards were not noted.
 			Years map[string]struct {
 				MCQ []string `json:"mcq"`
 				CQ  []string `json:"cq"`
@@ -80,7 +81,7 @@ func paperBoards(list []string) ([]string, error) {
 		return models.GeneralBoards, nil
 	}
 	for _, b := range list {
-		if b != models.AllBoards && !slices.Contains(models.GeneralBoards, b) {
+		if b != models.AllBoards && b != models.SomeBoards && !slices.Contains(models.GeneralBoards, b) {
 			return nil, fmt.Errorf("no board called %q", b)
 		}
 	}

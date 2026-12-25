@@ -1,0 +1,98 @@
+# mcq 3
+$150^\circ$ কোণকে রেডিয়ানে প্রকাশ করলে কোনটি হয়?
+* $\frac{5\pi}6$
+- $\frac{2\pi}3$
+- $\frac{3\pi}4$
+- $\frac{7\pi}6$
+= $150\times\frac\pi{180}=\frac{5\pi}6$।
+
+# mcq 3
+7 সেমি ব্যাসার্ধের বৃত্তে 14 সেমি চাপ কেন্দ্রে কত রেডিয়ান কোণ তৈরি করে?
+* 2
+- $\frac12$
+- 98
+- 7
+= $s=r\theta$, তাই $\theta=\frac{14}7=2$ রেডিয়ান।
+
+# mcq 3
+$\sin\theta=\frac35$ এবং $\frac\pi2<\theta<\pi$ হলে $\cos\theta$ কত?
+* $-\frac45$
+- $\frac45$
+- $-\frac34$
+- $\frac53$
+= $\cos\theta=\pm\frac45$। দ্বিতীয় চতুর্ভাগে কোসাইন ঋণাত্মক, তাই $-\frac45$।
+
+# mcq 3
+$\cos 120^\circ$ এর মান কত?
+* $-\frac12$
+- $\frac12$
+- $-\frac{\sqrt3}2$
+- $\frac{\sqrt3}2$
+= $\cos(180^\circ-60^\circ)=-\cos60^\circ=-\frac12$।
+
+# mcq 3
+$\sin(-30^\circ)$ এর মান কত?
+* $-\frac12$
+- $\frac12$
+- $\frac{\sqrt3}2$
+- 0
+= $\sin(-\theta)=-\sin\theta$, তাই মান $-\frac12$।
+
+# mcq 3
+$\tan\left(\frac{3\pi}2+\theta\right)$ কোনটির সমান?
+* $-\cot\theta$
+- $\cot\theta$
+- $-\tan\theta$
+- $\tan\theta$
+= $\frac{3\pi}2$ বিজোড় গুণিতক, তাই $\tan$ বদলে $\cot$ হয়। কোণটি চতুর্থ চতুর্ভাগে, তাই চিহ্ন ঋণাত্মক।
+
+# mcq 3
+$-300^\circ$ কোণটি কোন চতুর্ভাগে থাকে?
+* প্রথম
+- দ্বিতীয়
+- তৃতীয়
+- চতুর্থ
+= $-300^\circ+360^\circ=60^\circ$, যা প্রথম চতুর্ভাগে।
+
+# mcq 4
+$2\cos^2\theta=1$ এবং $0<\theta<\frac\pi2$ হলে $\theta$ কত?
+* $\frac\pi4$
+- $\frac\pi3$
+- $\frac\pi6$
+- $\frac\pi8$
+= $\cos\theta=\frac1{\sqrt2}$ (প্রথম চতুর্ভাগে ধনাত্মক), তাই $\theta=\frac\pi4$।
+
+# mcq 4
+$\sin\theta+\cos\theta=\sqrt2$ হলে $\sin\theta\cos\theta$ কত?
+* $\frac12$
+- 1
+- $\frac{\sqrt2}2$
+- 2
+= বর্গ করলে $1+2\sin\theta\cos\theta=2$, তাই $\sin\theta\cos\theta=\frac12$।
+
+# mcq 4
+ঘড়িতে ঠিক 4টা বাজলে ঘণ্টা ও মিনিটের কাঁটার মাঝের কোণ কত রেডিয়ান?
+* $\frac{2\pi}3$
+- $\frac\pi3$
+- $\frac{3\pi}4$
+- $\frac{\pi}4$
+= প্রতি ঘণ্টার ঘর $30^\circ$, তাই কোণ $4\times30^\circ=120^\circ=\frac{2\pi}3$।
+
+# cq 3
+$A=\sin\theta,\ B=\cos\theta$ এবং একটি চাকার ব্যাসার্ধ 35 সেমি।
+? চাকাটির 70 সেমি চাপ কেন্দ্রে কত রেডিয়ান কোণ তৈরি করে?
+> $\theta=\frac sr=\frac{70}{35}=2$ রেডিয়ান
+? $A=\frac5{13}$ এবং $\frac\pi2<\theta<\pi$ হলে $\frac{\tan\theta+\sec\theta}{\cot\theta}$ এর মান নির্ণয় কর।
+> দ্বিতীয় চতুর্ভাগে $\cos\theta=-\sqrt{1-\frac{25}{169}}=-\frac{12}{13}$
+$\tan\theta=-\frac5{12},\ \sec\theta=-\frac{13}{12},\ \cot\theta=-\frac{12}5$
+লব $=-\frac5{12}-\frac{13}{12}=-\frac{18}{12}=-\frac32$
+∴ মান $=-\frac32\div\left(-\frac{12}5\right)=\frac32\times\frac5{12}=\frac58$
+? $2A^2+3B=3$ এবং $0\le\theta<2\pi$ হলে $\theta$ এর মান নির্ণয় কর।
+> $2\sin^2\theta+3\cos\theta=3$
+বা, $2(1-\cos^2\theta)+3\cos\theta-3=0$
+বা, $2\cos^2\theta-3\cos\theta+1=0$
+বা, $(2\cos\theta-1)(\cos\theta-1)=0$
+∴ $\cos\theta=\frac12$ বা $\cos\theta=1$
+$\cos\theta=\frac12$ হলে $\theta=\frac\pi3,\ \frac{5\pi}3$
+$\cos\theta=1$ হলে $\theta=0$
+∴ $\theta=0,\ \frac\pi3,\ \frac{5\pi}3$

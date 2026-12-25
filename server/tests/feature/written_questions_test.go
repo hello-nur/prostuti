@@ -50,5 +50,5 @@ func TestWrittenQuestionsAreLoadedOnceAndStaffChangesStay(t *testing.T) {
 	}
 
 	student := client.Create(factories.Student)
-	client.ActingAs(&student).Get("/subjects/ssc_bio").AssertOK().AssertProp("creative."+id(saved[0].ChapterID), 5)
+	client.ActingAs(&student).Get("/subjects/ssc_bio").AssertOK().AssertProp("creative."+id(versionedChapter(t, client, "ssc_bio", 1).ID), 5)
 }

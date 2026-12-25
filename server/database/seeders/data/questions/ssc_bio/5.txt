@@ -688,3 +688,27 @@ After a flood many people of a village had loose stool four or five times a day.
 > The baby has diarrhoea. In it the body quickly loses water and salts, and in a small baby the loss of water soon becomes deadly. Saline gives back that water and salt. Breast milk gives the baby water, nutrition and protection from disease. Without it the baby would grow weaker. So the mother was told to go on with both.
 ? What steps can be taken to stop such diseases from spreading in the village? Analyse.
 > After a flood drinking water is polluted with waste and germs, and from this diarrhoea and dysentery spread. So the first task is to make sure of safe water: drinking it boiled or treated with purifying tablets, and not using a flooded tube well before it is cleaned. Second, sanitary toilets must be used, so that germs from stool do not mix with water. Third, hands must be washed with soap before eating and after using the toilet. Fourth, stale and open food should be avoided and food kept covered. Along with these, every home should keep saline, and everyone should know to go to hospital quickly if there is blood in the stool, repeated vomiting or sunken eyes. The first four steps stop the disease from spreading and the last reduces deaths. The village will be safe only if everyone follows them together.
+
+# mcq 3
+একজন ব্যক্তির ওজন ৫০ কেজি ও উচ্চতা ১.৬ মিটার। তাঁর বিএমআই প্রায় কত?
+* ১৯.৫
+- ৩১.৩
+- ২৫.৬
+- ১৬.০
+= বিএমআই = ওজন ÷ উচ্চতার বর্গ = ৫০ ÷ (১.৬ × ১.৬) = ৫০ ÷ ২.৫৬ = ১৯.৫।
+
+# mcq 3
+ডিম খেলে এর আমিষের পরিপাক প্রথম কোথায় শুরু হয়?
+* পাকস্থলীতে
+- মুখগহ্বরে
+- বৃহদন্ত্রে
+- অন্ননালিতে
+= পাকস্থলীর পেপসিন আমিষ ভাঙা শুরু করে। মুখের লালায় শুধু শ্বেতসার ভাঙার উৎসেচক থাকে।
+
+# mcq 3
+একটি গাছের পুরোনো পাতা আগে হলদে হচ্ছে এবং বৃদ্ধি কমে গেছে। কোন সার দিলে সবচেয়ে দ্রুত উপকার হতে পারে?
+* ইউরিয়া
+- টিএসপি
+- জিপসাম
+- বোরাক্স
+= লক্ষণটি নাইট্রোজেনের অভাবের সঙ্গে মেলে। ইউরিয়ায় প্রচুর নাইট্রোজেন থাকে, যা ক্লোরোফিল তৈরিতে লাগে।

@@ -677,3 +677,35 @@ Mitu, aged eight, has had fever again and again for a month, with bleeding gums 
 > The platelets in Mitu's blood have fallen a great deal. When a blood vessel is cut, platelets break and release thromboplastin. With the help of calcium it changes prothrombin into thrombin, and thrombin changes fibrinogen into a net of fibrin. With few platelets this chain does not start properly. So the blood takes long to clot and the bleeding does not stop.
 ? Mitu has so many white blood cells. Why does the fever keep coming back? Analyse, with the treatment of the disease.
 > Mitu's signs and test point to leukaemia, or blood cancer. A healthy person has 4 to 10 thousand white cells per cubic millimetre of blood, and Mitu has 200 thousand. White cells resist disease, so more of them may seem to give more protection. But in leukaemia the bone marrow makes immature white cells. They cannot swallow germs or make antibodies properly. So though they are many, the body stays weak against germs and fever comes again and again. As the marrow fills with abnormal cells, fewer red cells and platelets are made too, which brings weakness and bleeding. The treatment is chemotherapy, and if needed radiotherapy and a bone marrow transplant. Many patients recover when it is found early, so it is urgent to see a specialist without delay. So in resisting disease, how well the cells work matters more than their number.
+
+# mcq 3
+AB গ্রুপের রক্তের রক্তরসে কোন অ্যান্টিবডি থাকে?
+* কোনো অ্যান্টিবডি থাকে না
+- শুধু a
+- শুধু b
+- a ও b দুটিই
+= AB গ্রুপের লোহিত কণিকায় A ও B দুই অ্যান্টিজেনই থাকে। তাই রক্তরসে এদের বিরুদ্ধে অ্যান্টিবডি থাকে না।
+
+# mcq 3
+পালমোনারি শিরার রক্ত অন্য শিরার রক্ত থেকে আলাদা কেন?
+* এটি অক্সিজেনসমৃদ্ধ রক্ত বহন করে
+- এতে লোহিত কণিকা থাকে না
+- এটি হৃৎপিণ্ড থেকে রক্ত নিয়ে যায়
+- এতে রক্ত জমাট বাঁধে
+= পালমোনারি শিরা ফুসফুস থেকে অক্সিজেনসমৃদ্ধ রক্ত বাম অলিন্দে আনে। অন্য শিরা সাধারণত CO₂যুক্ত রক্ত বহন করে।
+
+# mcq 3
+মূলরোম মাটি থেকে পানি নিতে পারে, কারণ মাটির পানির তুলনায় মূলরোমের কোষরস কেমন?
+* বেশি ঘন
+- কম ঘন
+- একই ঘনত্বের
+- একেবারে বিশুদ্ধ পানি
+= অভিস্রবণে পানি কম ঘন দ্রবণ থেকে বেশি ঘন দ্রবণের দিকে যায়। কোষরস বেশি ঘন, তাই পানি মূলরোমে ঢোকে।
+
+# mcq 4
+একজনের হৃৎস্পন্দন মিনিটে ৭৫ বার। প্রতি স্পন্দনে বাম নিলয় ৭০ মিলিলিটার রক্ত পাঠালে মিনিটে কত লিটার রক্ত পাঠায়?
+* ৫.২৫
+- ১৪.৫
+- ১.০৭
+- ৭.৫
+= ৭৫ × ৭০ = ৫২৫০ মিলিলিটার। ১০০০ মিলিলিটারে ১ লিটার, তাই ৫.২৫ লিটার।

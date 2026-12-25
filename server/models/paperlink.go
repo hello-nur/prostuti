@@ -9,6 +9,9 @@ import (
 // AllBoards stands for one paper that every board used, in a paper link's boards.
 const AllBoards = "All boards"
 
+// SomeBoards stands for boards that nobody has noted yet: the page has papers, and the student sees whose on opening it.
+const SomeBoards = "Some boards"
+
 // GeneralBoards are the nine boards that hold SSC and HSC.
 var GeneralBoards = []string{"Dhaka", "Rajshahi", "Cumilla", "Jashore", "Chattogram", "Barishal", "Sylhet", "Dinajpur", "Mymensingh"}
 

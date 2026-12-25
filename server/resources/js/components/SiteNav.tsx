@@ -76,7 +76,7 @@ const groups: Group[] = [
             {
                 href: '/papers',
                 label: t('Past papers'),
-                hint: t('Whole papers to read, practise or sit'),
+                hint: t('Board papers by subject and year'),
                 icon: 'book',
                 tone: 'blue',
                 categories: ['board', 'admission', 'job'],

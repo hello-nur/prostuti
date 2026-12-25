@@ -1,5 +1,5 @@
-// Package papers lets students open whole past papers: choose an exam, a board or university and a year, then read the
-// paper, practise it, or sit it against the clock.
+// Package papers lets students open past papers: board papers on other sites by subject and year, and whole papers on
+// this site to read, practise, or sit against the clock.
 package papers
 
 import (
@@ -19,6 +19,7 @@ import (
 	"app/catalog"
 	"app/lang"
 	"app/models"
+	"app/official"
 )
 
 const perPage = 24
@@ -32,7 +33,9 @@ type Filters struct {
 	Subject string `json:"subject"`
 	// Groups is "all" to list every group's papers.
 	Groups string `json:"groups"`
-	Page   int    `json:"page"`
+	// Level is whose board papers on other sites to list: ssc or hsc. Empty is the student's own.
+	Level string `json:"level"`
+	Page  int    `json:"page"`
 }
 
 type counts struct {
@@ -136,7 +139,23 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	level, group := actions.PaperLinksFor(user.LevelSlug(), user.TrackSlug())
+	if filters.Level != level && (filters.Level == official.SSC || filters.Level == official.HSC) {
+		level, group = filters.Level, ""
+	}
+	if filters.Groups == "all" {
+		group = ""
+	}
+	links := []models.PaperLink{}
+	if level != "" {
+		if links, err = actions.PaperLinks(r, level, group); err != nil {
+			return web.Fail(err)
+		}
+	}
+	filters.Level = level
+
 	return inertia.Render("Papers/Index", inertia.Props{
+		"links":  append([]models.PaperLink{}, links...),
 		"papers": shown, "total": total, "page": page, "pages": pages, "filters": filters,
 		"exams": exams, "places": places, "years": years, "subjects": subjects,
 	})
