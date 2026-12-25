@@ -28,7 +28,7 @@ type Form struct {
 }
 
 func (f *Form) Rules() validation.Rules {
-	boards := append([]string{models.AllBoards}, models.GeneralBoards...)
+	boards := append([]string{models.AllBoards, models.SomeBoards}, models.GeneralBoards...)
 
 	return validation.For(f,
 		rule.Field(&f.Level, rule.Required, rule.In(official.SSC, official.HSC)),

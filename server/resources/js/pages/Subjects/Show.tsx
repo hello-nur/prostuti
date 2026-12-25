@@ -5,6 +5,7 @@ import { language, say, t } from '@/lib/lang';
 import ConceptCard from '@/components/ConceptCard';
 import EmptyState from '@/components/EmptyState';
 import Icon from '@/components/Icon';
+import PracticeNote from '@/components/PracticeNote';
 import SubjectArt from '@/components/SubjectArt';
 import SubjectBar from '@/components/SubjectBar';
 import VersionSwitch, { useHasVersions, useVersion } from '@/components/VersionSwitch';
@@ -150,6 +151,7 @@ export default function Show({
                     />
                 </div>
                 <p className="mt-1.5 text-sm text-mute">{t('{0} of {1} chapters strong', strong, chapters.length)}</p>
+                <PracticeNote />
                 {next && (
                     <button
                         type="button"

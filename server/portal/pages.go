@@ -67,9 +67,13 @@ var Pages = []Page{
 	},
 	{
 		Path: "/papers", En: "Past papers", Bn: "বিগত প্রশ্নপত্র", Who: older,
-		Rule: "A whole past paper is published for the group",
+		Rule: "A whole past paper is published for the group, or a link to its board papers is shown",
 		filled: func(ctx context.Context, track string) (bool, error) {
-			return actions.OpenPapers(track).Exists(ctx)
+			if whole, err := actions.OpenPapers(track).Exists(ctx); whole || err != nil {
+				return whole, err
+			}
+
+			return actions.HasPaperLinks(ctx, track)
 		},
 	},
 	{

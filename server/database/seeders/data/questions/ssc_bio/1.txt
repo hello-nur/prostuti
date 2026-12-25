@@ -688,3 +688,35 @@ Niloy saw three organisms in a forest and wrote in his notebook. No. 1: grows on
 > The two main divisions of Plantae are Bryophyta and Tracheophyta. They are divided by whether vascular tissue is present. Organism 2 is green and small and has no vascular tissue, so it is a bryophyte, such as moss. Organism 3 has vascular tissue, so it is a tracheophyte. As its seeds are inside a fruit, it is an angiosperm, such as mango.
 ? Organism 1 grows on the ground. Can it be called a plant? Give your opinion with reasons.
 > Organism 1 cannot be called a plant. As it grows on the ground it may look like one, but a kingdom is decided by the structure of the cell and the way of getting food. The organism is not green, so it has no chlorophyll. It cannot carry out photosynthesis and absorbs its food, while members of Plantae make their own food by photosynthesis. Its cell wall is of chitin, which is a feature of Fungi; the cell wall of plants is mainly cellulose. Besides, fungi reproduce by haploid spores and form no embryo. So the organism is not a plant but a fungus, such as a mushroom.
+
+# mcq 3
+Panthera tigris ও Panthera leo নাম দুটি থেকে কী বোঝা যায়?
+* দুটি প্রাণীর গণ এক, প্রজাতি আলাদা
+- দুটি প্রাণীর প্রজাতি এক, গণ আলাদা
+- দুটি একই প্রাণীর দুটি নাম
+- দুটি প্রাণীর জগৎ আলাদা
+= দ্বিপদ নামের প্রথম অংশ গণ, দ্বিতীয় অংশ প্রজাতি। বাঘ ও সিংহের গণ Panthera, কিন্তু প্রজাতি আলাদা।
+
+# mcq 3
+একটি জীব এককোষী, এর সুগঠিত নিউক্লিয়াস ও ক্লোরোপ্লাস্ট আছে, কোষপ্রাচীর সিলিকার। জীবটি কোন রাজ্যে পড়বে?
+* প্রোটিস্টা
+- মনেরা
+- ফানজাই
+- প্লান্টি
+= সুগঠিত নিউক্লিয়াস থাকায় এটি মনেরা নয়। এককোষী প্রকৃতকোষী জীব প্রোটিস্টায় পড়ে; বর্ণনাটি ডায়াটমের সঙ্গে মেলে।
+
+# mcq 3
+দুটি প্রাণী একই গোত্রের, কিন্তু গণ আলাদা। এদের ক্ষেত্রে কোনটি নিশ্চিতভাবে এক হবে?
+* বর্গ
+- প্রজাতি
+- গণ ও প্রজাতি দুটিই
+- বৈজ্ঞানিক নামের প্রথম অংশ
+= গোত্রের ওপরের ধাপগুলো হলো বর্গ, শ্রেণি, পর্ব ও জগৎ। গোত্র এক হলে ওপরের সব ধাপও এক হয়।
+
+# mcq 2
+মাছ চাষের উন্নয়ন নিয়ে কাজ করে জীববিজ্ঞানের কোন শাখা?
+* মৎস্যবিজ্ঞান
+- ভ্রূণবিদ্যা
+- কোষবিদ্যা
+- অঙ্গসংস্থান
+= মাছের উৎপাদন ও ব্যবস্থাপনা মৎস্যবিজ্ঞানের বিষয়। এটি ফলিত শাখা, বাকি তিনটি ভৌত শাখা।

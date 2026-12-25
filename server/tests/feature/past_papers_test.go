@@ -14,6 +14,7 @@ import (
 
 	"app/actions"
 	"app/database/factories"
+	"app/database/seeders"
 	"app/models"
 	"app/portal"
 	"app/tests"
@@ -263,5 +264,44 @@ func TestPaperItemsSortLikeThePaper(t *testing.T) {
 	slices.SortFunc(items, actions.ComparePaperItems)
 	if want := []string{"১", "MCQ 2", "3", "MCQ 10", "CQ 1", "CQ 2"}; !slices.Equal(items, want) {
 		t.Fatalf("order = %q, want %q", items, want)
+	}
+}
+
+func TestStudentsPickABoardPaperByExamSubjectAndYear(t *testing.T) {
+	client := tests.New(t)
+	hidden := func(track string) bool {
+		t.Helper()
+		list, err := portal.Hidden(client.Context(), track)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return slices.Contains(list, "/papers")
+	}
+	// The menu is remembered for a minute, so each check asks for a group that nobody asked for yet.
+	if !hidden("ssc-humanities") {
+		t.Fatal("want no menu page while there is nothing to open")
+	}
+	if err := seeders.PaperLinks(client.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if hidden("ssc-science") || hidden("hsc-business") || !hidden("job-bcs") {
+		t.Fatal("want the menu page for SSC and HSC groups only")
+	}
+
+	// A student starts with their own exam and group, and can look at the other exam.
+	science := client.Create(studentFrom("ssc-science", "Dhaka"))
+	client.ActingAs(&science).Get("/papers").AssertOK().AssertProp("filters.level", "ssc").AssertProp("total", 0).
+		AssertProp("links.0.year", 2026).AssertProp("links.68.year", 2020).AssertPropMissing("links.69")
+	client.ActingAs(&science).Get("/papers?level=hsc").AssertProp("filters.level", "hsc").AssertProp("links.0.level", "hsc").
+		AssertProp("links.137.level", "hsc").AssertPropMissing("links.138")
+	client.ActingAs(&science).Get("/papers?level=nonsense").AssertProp("filters.level", "ssc")
+
+	// A link that staff hide is gone at once.
+	if _, err := db.Table("paper_links").WhereEq("level", "ssc").Update(client.Context(), db.Values{"hidden": true}); err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&science).Get("/papers").AssertProp("links", []any{})
+	if !hidden("ssc-business") {
+		t.Fatal("want no menu page once every link is hidden")
 	}
 }

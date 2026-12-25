@@ -169,9 +169,9 @@ function PaperForm({
             </div>
         </fieldset>
     );
-    const boardOptions = ['All boards', ...boards].map((b): [string, string] => [
+    const boardOptions = ['All boards', 'Some boards', ...boards].map((b): [string, string] => [
         b,
-        b === 'All boards' ? 'One paper for all boards' : b,
+        b === 'All boards' ? 'One paper for all boards' : b === 'Some boards' ? 'Boards not noted yet' : b,
     ]);
 
     return (

@@ -16,7 +16,9 @@ const generalBoards = [
     'Mymensingh',
 ];
 
-function boardNames(boards: string[]): string {
+/** boardNames says whose papers a page has; "Some boards" is a page whose boards nobody has noted yet. */
+export function boardNames(boards: string[]): string {
+    if (boards.includes('Some boards')) return t('open to see the boards');
     if (boards.includes('All boards') || generalBoards.every((b) => boards.includes(b))) return t('All boards');
     const missing = generalBoards.filter((b) => !boards.includes(b));
     if (missing.length <= 3) return t('All boards except {0}', missing.map(place).join(', '));
