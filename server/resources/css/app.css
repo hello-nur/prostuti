@@ -21,6 +21,8 @@
 @source not '../../storage';
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* A phone held sideways, where a header that stays would take a sixth of the screen. */
+@custom-variant short (@media (max-height: 30rem));
 
 @theme {
     --font-sans: 'Inter', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif, 'Noto Color Emoji';

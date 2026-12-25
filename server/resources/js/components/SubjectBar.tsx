@@ -16,13 +16,22 @@ export default function SubjectBar({ subjects, current, base }: { subjects: Item
     // The row scrolls on a phone, so start where the open subject is seen.
     useEffect(() => {
         const list = row.current;
-        const on = list?.querySelector<HTMLElement>('[aria-current]');
-        if (list && on) list.scrollLeft = on.offsetLeft - (list.clientWidth - on.offsetWidth) / 2;
+        if (!list) return;
+        const show = () => {
+            const on = list.querySelector<HTMLElement>('[aria-current]');
+            if (on) list.scrollLeft = on.offsetLeft - (list.clientWidth - on.offsetWidth) / 2;
+        };
+        show();
+        // Again when the letters get their own width, and when the phone is turned.
+        void document.fonts.ready.then(show);
+        const size = new ResizeObserver(show);
+        size.observe(list);
+        return () => size.disconnect();
     }, [current]);
     if (!subjects.some((s) => s.slug !== current)) return null;
 
     return (
-        <nav aria-label={t('Change subject')} className="-mx-4 mb-4 sm:mx-0">
+        <nav aria-label={t('Change subject')} className="-mx-4 mb-2 sm:mx-0 sm:mb-4 short:mb-2">
             <ul
                 ref={row}
                 className="relative flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:px-0 lg:flex-wrap"

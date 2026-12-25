@@ -7,7 +7,7 @@ import {
     type PDFPageProxy,
 } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type TouchEvent } from 'react';
 import { driveId, tooLarge, type Book } from '@/lib/books';
 import { t } from '@/lib/lang';
 
@@ -190,6 +190,13 @@ function cutPages(slug: string, book: Book, pages: number, signal: AbortSignal, 
     };
 }
 
+/** At 1 the page fits the screen. The first step takes a book's margins off a phone's screen, so its text fills it. */
+const zooms = [1, 1.25, 1.5, 2, 2.5, 3];
+/** The widest a page is shown at 1, in CSS pixels. */
+const WIDEST = 900;
+/** The most pixels across that a page is drawn with. Phones cannot hold a much larger picture. */
+const FINEST = 2800;
+
 /**
  * A textbook, one page at a time, or only its pages from and to. Only what a page needs is loaded. A chapter opens at
  * its first page; a whole book opens where the student left it.
@@ -212,9 +219,41 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
     const [attempt, setAttempt] = useState(0);
     const [busy, setBusy] = useState(true);
     const [zoom, setZoom] = useState(1);
+    /** The room a page has, and how far the student pinched the screen. */
+    const [room, setRoom] = useState({ width: 0, pinch: 1 });
     const [page, setPage] = useState(chapter ? first : Math.max(1, place));
     const canvas = useRef<HTMLCanvasElement>(null);
     const frame = useRef<HTMLDivElement>(null);
+    const drawn = useRef(0);
+    const middle = useRef<number | null>(null);
+    const finger = useRef<{ x: number; y: number; atStart: boolean; atEnd: boolean } | null>(null);
+
+    // Turning the phone gives the page other room. The browser fits it at once, and then it is drawn again to be sharp.
+    const watch = useCallback((box: HTMLDivElement) => {
+        frame.current = box;
+        const measure = () => {
+            const width = box.clientWidth;
+            const pinch = Math.min(3, Math.ceil((window.visualViewport?.scale ?? 1) * 2 - 0.1) / 2);
+            setRoom((r) => (r.width === width && r.pinch === pinch ? r : { width, pinch }));
+        };
+        let soon = 0;
+        const later = () => {
+            window.clearTimeout(soon);
+            soon = window.setTimeout(measure, 150);
+        };
+        measure();
+        const size = new ResizeObserver(later);
+        size.observe(box);
+        window.visualViewport?.addEventListener('resize', later);
+
+        return () => {
+            window.clearTimeout(soon);
+            size.disconnect();
+            window.visualViewport?.removeEventListener('resize', later);
+            frame.current = null;
+            drawn.current = 0;
+        };
+    }, []);
 
     useEffect(() => {
         const leave = new AbortController();
@@ -241,25 +280,30 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
     }, [slug, url, version, copy, cut, attempt]);
 
     useEffect(() => {
-        if (!pdf) return;
+        if (!pdf || !room.width) return;
         let gone = false;
         let stop: (() => void) | null = null;
         const draw = async () => {
-            setBusy(true);
+            if (drawn.current !== page) setBusy(true);
             const sheet = await pdf.page(page);
-            if (gone || !canvas.current || !frame.current) return;
-            const plain = sheet.getViewport({ scale: 1 });
-            const width = Math.min(frame.current.clientWidth, 900) * zoom;
-            const sharp = Math.min(window.devicePixelRatio || 1, 2);
-            const viewport = sheet.getViewport({ scale: (width / plain.width) * sharp });
-            const target = canvas.current;
-            target.width = viewport.width;
-            target.height = viewport.height;
-            target.style.width = `${width}px`;
-            const work = sheet.render({ canvas: target, viewport });
+            if (gone) return;
+            const width = Math.min(room.width, WIDEST) * zoom;
+            const pixels = Math.min(width * Math.min(window.devicePixelRatio || 1, 3) * room.pinch, FINEST);
+            const viewport = sheet.getViewport({ scale: pixels / sheet.getViewport({ scale: 1 }).width });
+            // Drawn aside first, so that what is on the screen stays until the new page is whole.
+            const aside = document.createElement('canvas');
+            aside.width = viewport.width;
+            aside.height = viewport.height;
+            const work = sheet.render({ canvas: aside, viewport });
             stop = () => work.cancel();
             await work.promise;
-            if (gone) return;
+            if (gone || !canvas.current) return;
+            canvas.current.width = aside.width;
+            canvas.current.height = aside.height;
+            canvas.current.getContext('2d')?.drawImage(aside, 0, 0);
+            // Safari keeps the memory of a canvas until it is empty.
+            aside.width = 0;
+            drawn.current = page;
             setBusy(false);
             // Have the next page ready before the student turns to it.
             if (page < Math.min(to ?? pdf.pages, pdf.pages)) {
@@ -275,12 +319,25 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
             gone = true;
             stop?.();
         };
-    }, [pdf, page, zoom, to]);
+    }, [pdf, page, zoom, room, to]);
+
+    // The middle of the page stays in the middle, so the margins go first and not the end of every line.
+    const zoomTo = (next: number) => {
+        const box = frame.current;
+        middle.current = box && (box.scrollLeft + box.clientWidth / 2) / box.scrollWidth;
+        setZoom(next);
+    };
+    useLayoutEffect(() => {
+        const box = frame.current;
+        if (box && middle.current !== null) box.scrollLeft = middle.current * box.scrollWidth - box.clientWidth / 2;
+        middle.current = null;
+    }, [zoom]);
 
     const last = pdf ? Math.max(first, Math.min(to ?? pdf.pages, pdf.pages)) : first;
     const go = (wanted: number) => {
         if (!pdf) return;
         const next = Math.max(first, Math.min(last, wanted));
+        if (next === page) return;
         setPage(next);
         setKept(0);
         try {
@@ -298,6 +355,24 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
         if (e.key === 'ArrowRight') go(page + 1);
         if (e.key === 'ArrowLeft') go(page - 1);
     });
+    // A swipe turns the page, unless it moves a zoomed page that has more to show on that side.
+    const touch = (e: TouchEvent<HTMLDivElement>) => {
+        const box = e.currentTarget;
+        const { clientX: x, clientY: y } = e.touches[0];
+        const alone = e.touches.length === 1 && (window.visualViewport?.scale ?? 1) < 1.05;
+        const right = box.scrollLeft + box.clientWidth;
+        finger.current = alone ? { x, y, atStart: box.scrollLeft <= 1, atEnd: right >= box.scrollWidth - 1 } : null;
+    };
+    const lift = (e: TouchEvent<HTMLDivElement>) => {
+        const from = finger.current;
+        finger.current = null;
+        if (!from) return;
+        const x = e.changedTouches[0].clientX - from.x;
+        const y = e.changedTouches[0].clientY - from.y;
+        if (Math.abs(x) < 60 || Math.abs(x) < 2 * Math.abs(y)) return;
+        if (x < 0 && from.atEnd) go(page + 1);
+        if (x > 0 && from.atStart) go(page - 1);
+    };
     useEffect(() => {
         const listen = (e: KeyboardEvent) => turn(e);
         window.addEventListener('keydown', listen);
@@ -341,7 +416,7 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
     }
 
     return (
-        <section className="mt-4">
+        <section className="mt-3 sm:mt-4 short:mt-2">
             {kept > 0 && pdf && (
                 <button type="button" className="btn-soft mb-3 w-full py-3 sm:w-auto" onClick={() => go(kept)}>
                     {t('Continue from page {0}', count(kept))}
@@ -365,7 +440,7 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
                         max={pdf ? count(last) : undefined}
                         defaultValue={count(page)}
                         disabled={!pdf}
-                        className="field w-20"
+                        className="field w-16 sm:w-20"
                     />
                     {pdf && <span className="text-mute">{t('of {0}', count(last))}</span>}
                 </form>
@@ -374,8 +449,8 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
                         type="button"
                         className="btn-soft"
                         aria-label={t('Smaller')}
-                        disabled={zoom <= 1}
-                        onClick={() => setZoom(zoom - 0.5)}
+                        disabled={zoom === zooms[0]}
+                        onClick={() => zoomTo(zooms[zooms.indexOf(zoom) - 1])}
                     >
                         −
                     </button>
@@ -383,16 +458,20 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
                         type="button"
                         className="btn-soft"
                         aria-label={t('Larger')}
-                        disabled={zoom >= 3}
-                        onClick={() => setZoom(zoom + 0.5)}
+                        disabled={zoom === zooms[zooms.length - 1]}
+                        onClick={() => zoomTo(zooms[zooms.indexOf(zoom) + 1])}
                     >
                         +
                     </button>
                 </div>
             </div>
             <div
-                ref={frame}
-                className="relative mt-3 min-h-[60dvh] scroll-mt-20 overflow-x-auto rounded-lg bg-line/50 ring-1 ring-line"
+                ref={watch}
+                onTouchStart={touch}
+                onTouchEnd={lift}
+                onTouchCancel={() => (finger.current = null)}
+                style={{ touchAction: zoom === 1 && room.pinch === 1 ? 'pan-y pinch-zoom' : undefined }}
+                className="relative mt-3 scroll-mt-18 overflow-x-auto rounded-lg bg-line/50 ring-1 ring-line short:scroll-mt-2"
             >
                 {busy && (
                     <p
@@ -404,7 +483,11 @@ export default function PdfBook({ slug, book, from, to }: { slug: string; book: 
                 )}
                 <canvas
                     ref={canvas}
-                    className="mx-auto block bg-white"
+                    // The shape of a page until the first one is drawn.
+                    width={3}
+                    height={4}
+                    style={{ width: `calc(min(100%, ${WIDEST}px) * ${zoom})` }}
+                    className="mx-auto block h-auto bg-white"
                     role="img"
                     aria-label={t('Page {0}', count(page))}
                 />

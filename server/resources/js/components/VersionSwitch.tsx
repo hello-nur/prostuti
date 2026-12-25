@@ -21,15 +21,18 @@ export function useHasVersions(): boolean {
  * Changes the version, Bangla or English, that questions and chapters are shown in. Menus keep their own language.
  * It draws nothing for groups that have one version, such as job exams and admission.
  */
-export default function VersionSwitch({ className = '' }: { className?: string }) {
+export default function VersionSwitch({
+    className = '',
+    short = false,
+}: {
+    className?: string;
+    /** Leaves out the word "version" on a phone, where the row has little room. */
+    short?: boolean;
+}) {
     const version = useVersion();
     const offered = useHasVersions();
     const [busy, setBusy] = useState(false);
     if (!offered) return null;
-    const choices: [Version, string][] = [
-        ['bn', t('Bangla version')],
-        ['en', t('English version')],
-    ];
 
     return (
         <div
@@ -37,7 +40,7 @@ export default function VersionSwitch({ className = '' }: { className?: string }
             aria-label={t('Choose your version')}
             className={`inline-flex shrink-0 rounded-xl bg-line/60 p-1 ${className}`}
         >
-            {choices.map(([key, name]) => (
+            {(['bn', 'en'] as const).map((key) => (
                 <button
                     key={key}
                     type="button"
@@ -60,10 +63,22 @@ export default function VersionSwitch({ className = '' }: { className?: string }
                         key === version ? 'bg-card text-pri shadow-sm' : 'text-mute hover:text-ink'
                     }`}
                 >
-                    {name}
+                    <VersionName version={key} short={short} />
                 </button>
             ))}
         </div>
+    );
+}
+
+export function VersionName({ version, short }: { version: Version; short: boolean }) {
+    const full = version === 'bn' ? t('Bangla version') : t('English version');
+    if (!short) return full;
+
+    return (
+        <>
+            <span className="sm:hidden">{version === 'bn' ? t('Bangla') : t('English')}</span>
+            <span className="max-sm:hidden">{full}</span>
+        </>
     );
 }
 
