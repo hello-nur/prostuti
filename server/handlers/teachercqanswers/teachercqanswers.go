@@ -1,6 +1,6 @@
-// Package admincqanswers shows a teacher the written creative answers of the students in their classes, with the
+// Package teachercqanswers shows a teacher the written creative answers of the students in their classes, with the
 // AI's marks, and lets them change a part's mark.
-package admincqanswers
+package teachercqanswers
 
 import (
 	"net/http"
@@ -14,6 +14,7 @@ import (
 
 	"app/actions"
 	"app/handlers/cqanswers"
+	"app/lang"
 	"app/models"
 )
 
@@ -30,7 +31,7 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Admin/CQAnswers/Index", inertia.Props{"answers": answers})
+	return inertia.Render("Teacher/Written/Index", inertia.Props{"answers": answers})
 }
 
 func Show(r *web.Request) *web.Response {
@@ -44,7 +45,7 @@ func Show(r *web.Request) *web.Response {
 	}
 	data["student"] = answer.User.Name
 
-	return inertia.Render("Admin/CQAnswers/Show", inertia.Props(data))
+	return inertia.Render("Teacher/Written/Show", inertia.Props(data))
 }
 
 type Form struct {
@@ -81,7 +82,7 @@ func Update(r *web.Request) *web.Response {
 	if err := actions.Audit(r, "cq.mark_changed", "cq_answer", answer.ID, map[string]any{"part": part.Part.Part, "from": before, "to": form.Marks}); err != nil {
 		return web.Fail(err)
 	}
-	inertia.Flash(r, "toast", "Mark saved.")
+	lang.Flash(r, "toast", "Mark saved.")
 
 	return web.Back()
 }

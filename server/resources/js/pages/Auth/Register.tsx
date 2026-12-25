@@ -6,12 +6,14 @@ import type { SharedProps } from '@/types';
 
 export default function Register({
     parent = false,
+    teacher = false,
     open,
     emailNeeded,
     smsVerify,
     googleLogin,
 }: {
     parent?: boolean;
+    teacher?: boolean;
     open: boolean;
     emailNeeded: boolean;
     smsVerify: boolean;
@@ -23,11 +25,11 @@ export default function Register({
         <div className="space-y-3">
             <p className="text-base text-ink">
                 {t('Already have an account?')}{' '}
-                <Link href={parent ? '/parent' : '/login'} className={link}>
+                <Link href={parent ? '/parent' : teacher ? '/teach' : '/login'} className={link}>
                     {t('Sign in')}
                 </Link>
             </p>
-            {parent ? (
+            {parent || teacher ? (
                 <p>
                     {t('Are you a student?')}{' '}
                     <Link href="/register" className={link}>
@@ -35,12 +37,20 @@ export default function Register({
                     </Link>
                 </p>
             ) : (
-                <p>
-                    {t('Are you a parent?')}{' '}
-                    <Link href="/for-parents" className={link}>
-                        {t('Follow your child')}
-                    </Link>
-                </p>
+                <>
+                    <p>
+                        {t('Are you a parent?')}{' '}
+                        <Link href="/for-parents" className={link}>
+                            {t('Follow your child')}
+                        </Link>
+                    </p>
+                    <p>
+                        {t('Are you a teacher?')}{' '}
+                        <Link href="/for-teachers" className={link}>
+                            {t('See the teacher panel')}
+                        </Link>
+                    </p>
+                </>
             )}
         </div>
     );
@@ -65,11 +75,13 @@ export default function Register({
 
     return (
         <AuthShell
-            title={parent ? t('Parent account') : t('Create account')}
+            title={parent ? t('Parent account') : teacher ? t('Teacher account') : t('Create account')}
             lead={
                 parent
                     ? t('Free. Use your own mobile number, not your child’s. Next you add your child with their code.')
-                    : t('Free for every student. You only need your mobile number.')
+                    : teacher
+                      ? t('Free. Use your own mobile number. Next you choose your school.')
+                      : t('Free for every student. You only need your mobile number.')
             }
             footer={signIn}
         >
@@ -77,6 +89,7 @@ export default function Register({
                 {({ errors, processing }) => (
                     <>
                         {parent && <input type="hidden" name="as" value="parent" />}
+                        {teacher && <input type="hidden" name="as" value="teacher" />}
                         <TextField
                             name="name"
                             label={t('Your name')}
@@ -137,7 +150,7 @@ export default function Register({
                 )}
             </Form>
 
-            {googleLogin && !parent && (
+            {googleLogin && !parent && !teacher && (
                 <>
                     <p className="my-6 flex items-center gap-3 text-xs font-medium text-mute uppercase">
                         <span className="h-px flex-1 bg-line" /> {t('or')} <span className="h-px flex-1 bg-line" />

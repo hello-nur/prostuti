@@ -9,6 +9,7 @@ import (
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
+	"go.laravel.com/model"
 
 	"app/models"
 	"app/settings"
@@ -134,6 +135,8 @@ type BoardFilter struct {
 	ForUser int64
 	// Unanswered keeps questions with no visible answer yet.
 	Unanswered bool
+	// Answered keeps questions with a visible answer.
+	Answered bool
 	// WithHidden includes hidden answers, for moderators.
 	WithHidden bool
 	Limit      int
@@ -165,6 +168,9 @@ func BoardItems(ctx context.Context, f BoardFilter) ([]BoardItem, error) {
 	}
 	if f.Unanswered {
 		where = append(where, "not exists (select 1 from board_answers a where a.board_question_id = q.id and not a.hidden)")
+	}
+	if f.Answered {
+		where = append(where, "exists (select 1 from board_answers a where a.board_question_id = q.id and not a.hidden)")
 	}
 	limit := f.Limit
 	if limit <= 0 {
@@ -211,6 +217,12 @@ func BoardItems(ctx context.Context, f BoardFilter) ([]BoardItem, error) {
 	}
 
 	return items, nil
+}
+
+// BoardWaiting counts the approved questions no student can read an answer to yet.
+func BoardWaiting(ctx context.Context) (int, error) {
+	return model.Query[models.BoardQuestion]().WhereEq("status", models.BoardApproved).
+		WhereRaw("not exists (select 1 from board_answers a where a.board_question_id = board_questions.id and not a.hidden)").Count(ctx)
 }
 
 // ModerateBoardQuestion approves or rejects a pending question.

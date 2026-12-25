@@ -2,12 +2,12 @@
 package boardanswerchecks
 
 import (
-	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/actions"
 	"app/handlers/adminboard"
+	"app/lang"
 	"app/models"
 )
 
@@ -34,7 +34,7 @@ func Update(r *web.Request) *web.Response {
 	if err := actions.Audit(r, "board.answer_checked", "board_answer", answer.ID, changes); err != nil {
 		return web.Fail(err)
 	}
-	inertia.Flash(r, "toast", "Saved. Students see that a teacher checked it.")
+	lang.Flash(r, "toast", "Saved. Students see that a teacher checked it.")
 
 	return web.Back()
 }

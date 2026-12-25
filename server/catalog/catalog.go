@@ -127,3 +127,69 @@ func AllTracks(ctx context.Context) ([]models.Track, error) {
 func SubjectsWithChapters(ctx context.Context) ([]models.Subject, error) {
 	return model.Query[models.Subject]().With("chapters").OrderBy("sort").OrderBy("name_en").Get(ctx)
 }
+
+// HomeworkLevel is a level with the subjects a teacher can set homework in.
+type HomeworkLevel struct {
+	ID       int64             `json:"id"`
+	NameEn   string            `json:"name_en"`
+	NameBn   string            `json:"name_bn"`
+	Subjects []HomeworkSubject `json:"subjects"`
+}
+
+type HomeworkSubject struct {
+	ID       int64             `json:"id"`
+	NameEn   string            `json:"name_en"`
+	NameBn   string            `json:"name_bn"`
+	Chapters []HomeworkChapter `json:"chapters"`
+}
+
+type HomeworkChapter struct {
+	ID        int64  `json:"id"`
+	Number    int    `json:"number"`
+	Name      string `json:"name"`
+	Questions int    `json:"questions"`
+}
+
+// HomeworkLevels lists every level, subject and chapter with published questions, so a teacher never sets homework that
+// has none. A subject shared by several levels is listed in each.
+func HomeworkLevels(ctx context.Context, version string) ([]HomeworkLevel, error) {
+	rows, err := db.Select[struct {
+		LevelID   int64  `db:"level_id"`
+		LevelEn   string `db:"level_en"`
+		LevelBn   string `db:"level_bn"`
+		SubjectID int64  `db:"subject_id"`
+		SubjectEn string `db:"subject_en"`
+		SubjectBn string `db:"subject_bn"`
+		ChapterID int64  `db:"chapter_id"`
+		Number    int    `db:"number"`
+		Name      string `db:"name"`
+		Questions int    `db:"questions"`
+	}](ctx, `select l.id as level_id, l.name_en as level_en, l.name_bn as level_bn, s.id as subject_id,
+			s.name_en as subject_en, s.name_bn as subject_bn, c.id as chapter_id, c.number,
+			`+models.ChapterNameSQL(version, "c")+` as name, n.questions
+		from (select chapter_id, cast(count(*) as integer) as questions from questions
+			where status = ? and type = ? group by chapter_id) n
+		join chapters c on c.id = n.chapter_id join subjects s on s.id = c.subject_id
+		join (select distinct st.subject_id, t.level_id from subject_track st join tracks t on t.id = st.track_id
+			where t.active) used on used.subject_id = s.id
+		join levels l on l.id = used.level_id
+		order by l.sort, l.id, s.sort, s.name_en, s.id, c.number, c.id`, models.Published, models.MCQ)
+	if err != nil {
+		return nil, err
+	}
+
+	levels := []HomeworkLevel{}
+	for _, r := range rows {
+		if len(levels) == 0 || levels[len(levels)-1].ID != r.LevelID {
+			levels = append(levels, HomeworkLevel{ID: r.LevelID, NameEn: r.LevelEn, NameBn: r.LevelBn})
+		}
+		level := &levels[len(levels)-1]
+		if len(level.Subjects) == 0 || level.Subjects[len(level.Subjects)-1].ID != r.SubjectID {
+			level.Subjects = append(level.Subjects, HomeworkSubject{ID: r.SubjectID, NameEn: r.SubjectEn, NameBn: r.SubjectBn})
+		}
+		subject := &level.Subjects[len(level.Subjects)-1]
+		subject.Chapters = append(subject.Chapters, HomeworkChapter{ID: r.ChapterID, Number: r.Number, Name: r.Name, Questions: r.Questions})
+	}
+
+	return levels, nil
+}

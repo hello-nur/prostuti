@@ -108,6 +108,7 @@ import (
 	"app/handlers/submissions"
 	"app/handlers/support"
 	"app/handlers/supportreplies"
+	"app/handlers/teacherguide"
 	"app/handlers/teaching"
 	"app/handlers/themes"
 	"app/handlers/today"
@@ -139,6 +140,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/robots.txt", sitemap.Robots).Name("robots")
 	route.Get("/p/{token}", parents.Summary).Name("parent.summary").Middleware(middleware.ThrottlePerMinute(30).WithBucket("parent-summaries"))
 	route.Get("/for-parents", parents.Guide).Name("parent.guide")
+	route.Get("/for-teachers", teacherguide.Show).Name("teacher.guide")
 	route.Get("/terms", page("Legal/Terms")).Name("terms")
 	route.Put("/language", languages.Update).Name("language.update").Middleware(middleware.ThrottlePerMinute(20).WithBucket("languages"))
 	route.Put("/theme", themes.Update).Name("theme.update").Middleware(middleware.ThrottlePerMinute(30).WithBucket("themes"))
@@ -346,6 +348,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		})
 	})
 
+	Teacher(route.Prefix("/teacher").Name("teacher.").Middleware(auth.Authenticate{}, gate.Can(permissions.ClassesTeach), gate.FreshPassword{}, gate.TwoFactor{}))
 	Admin(route.Prefix("/admin").Name("admin.").Middleware(auth.Authenticate{}, gate.Can(permissions.DashboardView), gate.FreshPassword{}, gate.TwoFactor{}))
 
 	route.Fallback(func(*web.Request) *web.Response {

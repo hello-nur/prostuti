@@ -41,6 +41,8 @@ export interface AuthUser {
     is_super_admin: boolean;
     /** English names of the user's roles. */
     role_names: string[];
+    /** Teaching is all their staff work, so the teacher panel is their home instead of the admin panel. */
+    only_teaches: boolean;
 }
 
 /** Whether the user holds a named permission anywhere. Lists and records are narrowed to their scope on the server. */

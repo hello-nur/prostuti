@@ -1,8 +1,9 @@
-import { Link, router } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { type CQAnswerPart, CQPartResult, type CQPartInfo } from '@/components/CQMarks';
 import MathText from '@/components/MathText';
-import AdminLayout from '@/layouts/AdminLayout';
+import TeacherLayout from '@/layouts/TeacherLayout';
+import { t } from '@/lib/lang';
 
 function Override({ answerId, part, max }: { answerId: number; part: CQAnswerPart; max: number }) {
     const [marks, setMarks] = useState(String(part.teacher_marks ?? part.ai_marks ?? 0));
@@ -13,14 +14,14 @@ function Override({ answerId, part, max }: { answerId: number; part: CQAnswerPar
             onSubmit={(e) => {
                 e.preventDefault();
                 router.put(
-                    `/admin/cq-answers/${answerId}/parts/${part.id}`,
+                    `/teacher/written-answers/${answerId}/parts/${part.id}`,
                     { marks: Number(marks) },
                     { preserveScroll: true },
                 );
             }}
         >
             <label>
-                Your mark:{' '}
+                {t('Your mark:')}{' '}
                 <input
                     type="number"
                     min={0}
@@ -31,8 +32,8 @@ function Override({ answerId, part, max }: { answerId: number; part: CQAnswerPar
                 />
             </label>
             <span className="text-mute">/ {max}</span>
-            <button className="btn-soft">Save</button>
-            {part.ai_marks != null && <span className="text-xs text-mute">AI gave {part.ai_marks}</span>}
+            <button className="btn-soft">{t('Save')}</button>
+            {part.ai_marks != null && <span className="text-xs text-mute">{t('AI gave {0}', part.ai_marks)}</span>}
         </form>
     );
 }
@@ -53,14 +54,11 @@ export default function CQAnswerShow({
     student: string;
 }) {
     return (
-        <AdminLayout title="Written answer">
-            <Link href="/admin/cq-answers" className="text-sm text-pri hover:underline">
-                ← Written answers
-            </Link>
-            <h1 className="mt-2 text-2xl font-bold">
+        <TeacherLayout title={student} back={{ href: '/teacher/written-answers', label: t('Written answers') }}>
+            <h1 className="text-2xl font-bold">
                 {student}: {total} / {max}
             </h1>
-            <p className="mt-1 text-sm text-mute">Status: {answer.status}</p>
+            {answer.status !== 'marked' && <p className="mt-1 text-sm text-warn">{t('Not marked yet')}</p>}
             <article className="card mt-4 p-4 text-sm">
                 <MathText text={question.stem} />
             </article>
@@ -76,6 +74,6 @@ export default function CQAnswerShow({
                     );
                 })}
             </ol>
-        </AdminLayout>
+        </TeacherLayout>
     );
 }

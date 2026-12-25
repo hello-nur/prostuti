@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/date"
 	"go.laravel.com/inertia"
+	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/actions"
@@ -28,8 +29,11 @@ func (Seen) Handle(r *web.Request, next web.Next) *web.Response {
 	return next(r)
 }
 
+// WantsToTeach is the session key set when someone signs up as a teacher, who needs no class of their own.
+const WantsToTeach = "wants_to_teach"
+
 // HasProfile sends students who have not picked their class or exam yet to the profile form.
-// A parent who only follows a child goes to the children page. Staff without a study profile go to the admin panel instead: they only need one to try the student pages.
+// A parent who only follows a child goes to the children page, and a teacher waiting for approval to their request. Staff without a study profile go to the admin panel instead: they only need one to try the student pages.
 type HasProfile struct{}
 
 func (HasProfile) Handle(r *web.Request, next web.Next) *web.Response {
@@ -42,6 +46,17 @@ func (HasProfile) Handle(r *web.Request, next web.Next) *web.Response {
 	}
 	if user.IsParent {
 		return web.RedirectRoute("parent.index")
+	}
+
+	if wants, _ := r.Session().Value[bool](WantsToTeach); wants {
+		return web.RedirectRoute("teach.create")
+	}
+	applied, err := model.Query[models.TeacherApplication]().WhereEq("user_id", user.ID).Exists(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if applied {
+		return web.RedirectRoute("teach.create")
 	}
 
 	return web.RedirectRoute("profile.class.edit")

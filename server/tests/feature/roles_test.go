@@ -19,6 +19,7 @@ import (
 var adminPages = []string{
 	"/admin", "/admin/questions", "/admin/coverage", "/admin/coming-soon", "/admin/reports", "/admin/ai", "/admin/imports/new", "/admin/syllabus", "/admin/exams",
 	"/admin/notices", "/admin/results", "/admin/users", "/admin/students", "/admin/staff", "/admin/roles", "/admin/settings", "/admin/audit",
+	"/teacher",
 }
 
 func TestEachDefaultRoleReachesExactlyItsPages(t *testing.T) {
@@ -31,7 +32,7 @@ func TestEachDefaultRoleReachesExactlyItsPages(t *testing.T) {
 		models.ContentManagerRole: {"/admin", "/admin/questions", "/admin/coverage", "/admin/coming-soon", "/admin/reports", "/admin/ai", "/admin/imports/new", "/admin/syllabus"},
 		models.ReviewerRole:       {"/admin", "/admin/questions", "/admin/coverage", "/admin/coming-soon", "/admin/reports", "/admin/ai"},
 		models.ExamManagerRole:    {"/admin", "/admin/questions", "/admin/exams", "/admin/notices", "/admin/results"},
-		models.TeacherRole:        {"/admin", "/admin/questions"},
+		models.TeacherRole:        {"/admin", "/admin/questions", "/teacher"},
 		models.SupportRole:        {"/admin", "/admin/users", "/admin/students"},
 		models.AnalystRole:        {"/admin"},
 		models.StudentRoleSlug:    {},
@@ -44,6 +45,10 @@ func TestEachDefaultRoleReachesExactlyItsPages(t *testing.T) {
 			as := client.ActingAs(&user)
 			for _, page := range adminPages {
 				if slices.Contains(pages, page) {
+					if page == "/admin" && slug == models.TeacherRole {
+						as.Get(page).AssertRedirect("/teacher")
+						continue
+					}
 					as.Get(page).AssertOK()
 				} else {
 					as.Get(page).AssertForbidden()

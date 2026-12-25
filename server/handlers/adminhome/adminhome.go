@@ -37,8 +37,16 @@ type backup struct {
 var dhaka = time.FixedZone("Asia/Dhaka", 6*60*60)
 
 func Show(r *web.Request) *web.Response {
+	access, err := models.CurrentUser(r).Access(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if access.OnlyTeaches() && access.Can(permissions.ClassesTeach, models.Anywhere) {
+		return web.RedirectRoute("teacher.home")
+	}
+
 	var byStatus []count
-	err := db.Table("questions").Select("status").SelectRaw("count(*) as total").GroupBy("status").GetInto(r, &byStatus)
+	err = db.Table("questions").Select("status").SelectRaw("count(*) as total").GroupBy("status").GetInto(r, &byStatus)
 	if err != nil {
 		return web.Fail(err)
 	}

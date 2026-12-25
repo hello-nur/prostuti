@@ -444,10 +444,14 @@ with sync_playwright() as p:
     page.get_by_role("button", name="Save password").click()
     page.wait_for_url(lambda url: not url.endswith("/password"))
     two_factor(page, "teacher@prostuti.local")
-    expect(page).to_have_url(re.compile(r"/admin$"))
-    expect(page.get_by_role("heading", name="Hello, Test!")).to_be_visible()
+    expect(page).to_have_url(re.compile(r"/teacher$"))
+    expect(page.get_by_role("heading", name="Welcome, Test Teacher")).to_be_visible()
+    shot(page, "18g-teacher-home")
+    page.get_by_label("Name of the class").fill("Class 9, Science B")
+    page.get_by_role("button", name="Open class").click()
+    expect(page.get_by_text("Class code", exact=True)).to_be_visible()
     expect(page.get_by_role("link", name="Staff")).to_have_count(0)
-    step("Staff sign in with email and password and replace the temporary one")
+    step("Staff sign in with email and password, replace the temporary one, and a teacher opens a class in the teacher panel")
     ctx.close()
 
     # A normal student cannot reach admin

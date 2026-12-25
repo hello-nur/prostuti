@@ -16,6 +16,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 	"app/permissions"
 	"app/settings"
@@ -168,7 +169,7 @@ func Answer(r *web.Request) *web.Response {
 	if err := actions.Audit(r, "board.answered", "board_answer", id, map[string]any{"question": q.ID}); err != nil {
 		return web.Fail(err)
 	}
-	inertia.Flash(r, "toast", "Answer posted. The student has been told.")
+	lang.Flash(r, "toast", "Answer posted. The student has been told.")
 
 	return web.Back()
 }

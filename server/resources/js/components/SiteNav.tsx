@@ -6,7 +6,7 @@ import Icon, { type IconName } from '@/components/Icon';
 import MenuArt, { hasMenuArt } from '@/components/MenuArt';
 import { t } from '@/lib/lang';
 import type { Attempt, AuthUser, SharedProps } from '@/types';
-import { roleText } from '@/types';
+import { can, roleText } from '@/types';
 
 type Category = 'school' | 'board' | 'admission' | 'job' | 'ielts' | 'english';
 type Tone = 'green' | 'amber' | 'red' | 'blue' | 'purple';
@@ -688,7 +688,26 @@ export function AccountMenu({ user }: { user: AuthUser }) {
                             <Icon name="user" className="size-5 text-mute" />
                             {t('For parents')}
                         </Link>
-                        {user.is_staff && (
+                        {can(user, 'classes.teach') ? (
+                            <Link href="/teacher" className={`${row} text-ink hover:bg-pri-soft/60`}>
+                                <Icon name="pen" className="size-5 text-mute" />
+                                {t('Teacher panel')}
+                            </Link>
+                        ) : (
+                            !user.is_staff && (
+                                <Link href="/for-teachers" className={`${row} text-ink hover:bg-pri-soft/60`}>
+                                    <Icon name="pen" className="size-5 text-mute" />
+                                    {t('For teachers')}
+                                </Link>
+                            )
+                        )}
+                        {user.only_teaches && (
+                            <Link href="/two-factor" className={`${row} text-ink hover:bg-pri-soft/60`}>
+                                <Icon name="shield" className="size-5 text-mute" />
+                                {t('Two-step sign-in')}
+                            </Link>
+                        )}
+                        {user.is_staff && !user.only_teaches && (
                             <Link href="/admin" className={`${row} text-warn hover:bg-warn-soft`}>
                                 <Icon name="shield" className="size-5" />
                                 {t('Admin panel')}

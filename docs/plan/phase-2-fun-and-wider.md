@@ -66,6 +66,8 @@ Exam pressure is severe in Bangladesh; at least 20 students died by suicide afte
 
 **Build:** teacher sign-up with school and subject; an admin approves the account (role Teacher from task 0.2, scoped to their school). Teachers create classes with an invite code, assign practice sets, mocks or chapters with due dates, see each student's progress and mastery, and write questions that go to the normal review queue. Students see assignments in the app and on the web.
 
+**Teacher panel:** teachers work at `/teacher`, apart from the admin panel: classes, homework, each student's marks and the questions the class got wrong, student questions and written answers. `/for-teachers` is the public page that leads there. Someone who only teaches lands on it after signing in.
+
 **Admin:** teacher approvals and class overview (`teachers.approve`, new permission).
 
 **Tests:** approval flow; teachers see only their classes; assignment due dates and completion.
