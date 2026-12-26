@@ -1,0 +1,55 @@
+# mcq 2
+___ is a mosque near our house.
+* There
+- It
+- This
+- They
+= Introductory "there" tells us that something exists.
+
+# mcq 2
+___ is raining heavily.
+* It
+- There
+- He
+- That
+= For weather, the empty subject "it" is used.
+
+# mcq 3
+There ___ many books in the library.
+* are
+- is
+- was
+- has
+= After "there", the verb agrees with the noun that follows. "Books" is plural.
+
+# mcq 3
+There ___ some milk in the jug.
+* is
+- are
+- were
+- have
+= "Milk" is uncountable, so the verb is singular.
+
+# mcq 3
+In "It is about 250 kilometres from Dhaka to Chattogram", what does "it" refer to?
+* distance
+- weather
+- time
+- a person
+= "It" is an empty subject here. It is used to talk about distance.
+
+# mcq 4
+Which sentence uses the introductory "it" correctly?
+* It is easy to solve this sum.
+- There is easy to solve this sum.
+- This is easy to solving this sum.
+- It is easy solve this sum.
+= "It" stands for the real subject "to solve this sum".
+
+# mcq 4
+Which sentence says that something exists?
+* There is a pond behind the school.
+- It is ten o'clock.
+- It is cold today.
+- It is difficult to forget him.
+= "There is" shows existence. In the others, "it" is used for time, weather and an infinitive.

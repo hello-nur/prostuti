@@ -1830,7 +1830,7 @@ VIEWS.support = function () {
     : help.map(a => '<details class="card"><summary><b>' + esc(bn() ? a.title_bn : a.title_en) + '</b></summary><p class="small" style="white-space:pre-line;margin:8px 0 0">' + esc(bn() ? a.body_bn : a.body_en) + "</p></details>").join("");
   const cats = (sup && sup.categories) || [], cat = stack[stack.length - 1].p.cat; // a warning that AI does not work opens this with "ai"
   const status = t => t.status === "waiting" ? '<span class="pill">' + L("Replied", "উত্তর এসেছে") + "</span>" : t.status === "closed" ? '<span class="pill">' + L("Closed", "বন্ধ") + "</span>" : '<span class="pill a">' + L("Waiting", "অপেক্ষায়") + "</span>";
-  const tickets = !S.acct ? '<div class="empty"><div class="art">💬</div>' + L("Sign in to send a problem report and see replies.", "সমস্যা জানাতে ও উত্তর দেখতে সাইন ইন করো।") + '<p><button class="btn" data-a="toAccount">' + L("Sign in", "সাইন ইন") + "</button></p></div>"
+  const tickets = !S.acct ? '<div class="empty"><div class="art">💬</div>' + L("Sign in to send a problem report and see replies.", "সমস্যা জানাতে ও উত্তর দেখতে সাইন ইন করো।") + '<p><button class="btn" data-a="toAccount">' + L("Sign in", "সাইন ইন") + '</button></p><button class="linkbtn" data-a="acWeb" data-p="/contact">' + L("Can't sign in? Contact us", "সাইন ইন করতে পারছ না? যোগাযোগ করো") + "</button></div>"
     : sup == null ? '<div class="empty"><span class="spin"></span></div>'
     : sup.error ? '<p class="small mute">' + esc(sup.error) + "</p>"
     : (!sup.open ? '<div class="card small">' + L("Support is not taking new messages right now. Please try again later.", "সাপোর্ট এখন নতুন মেসেজ নিচ্ছে না। পরে আবার চেষ্টা করো।") + "</div>" : '<div class="card"><h2>' + L("Report a problem", "সমস্যা জানাও") + "</h2>" +

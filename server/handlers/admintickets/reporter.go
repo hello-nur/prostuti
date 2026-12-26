@@ -62,8 +62,12 @@ type reporter struct {
 	CanOpen bool `json:"can_open"`
 }
 
+// reporterOf is nil for a visitor, who has no account.
 func reporterOf(r *web.Request, ticket *models.SupportTicket) (*reporter, error) {
-	u, err := model.Query[models.User]().With("student").Find(r, ticket.UserID)
+	if ticket.UserID == nil {
+		return nil, nil
+	}
+	u, err := model.Query[models.User]().With("student").Find(r, *ticket.UserID)
 	if err != nil {
 		return nil, err
 	}

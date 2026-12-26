@@ -12,7 +12,7 @@ export default function TicketShow({
     staff,
 }: {
     ticket: SupportTicket;
-    reporter: Reporter;
+    reporter: Reporter | null;
     categories: TicketCategory[];
     statuses: string[];
     staff: { id: number; name: string }[] | null;
@@ -35,7 +35,8 @@ export default function TicketShow({
                 <div className="space-y-3">
                     <div className="card p-4">
                         <p className="text-xs text-mute">
-                            {ticket.user?.name} · {new Date(ticket.created_at).toLocaleString('en-GB')}
+                            {ticket.user?.name ?? ticket.guest_name} ·{' '}
+                            {new Date(ticket.created_at).toLocaleString('en-GB')}
                         </p>
                         <p className="mt-2 text-sm whitespace-pre-line">{ticket.message}</p>
                     </div>
@@ -48,32 +49,34 @@ export default function TicketShow({
                             <p className="mt-2 text-sm whitespace-pre-line">{m.body}</p>
                         </div>
                     ))}
-                    <form
-                        className="card space-y-2 p-4"
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            reply.post(`/admin/tickets/${ticket.id}/replies`, {
-                                preserveScroll: true,
-                                onSuccess: () => reply.reset(),
-                            });
-                        }}
-                    >
-                        <textarea
-                            className="field"
-                            rows={4}
-                            placeholder="Write a reply. They get a notification and see it under Report a problem."
-                            value={reply.data.body}
-                            onChange={(e) => reply.setData('body', e.target.value)}
-                        />
-                        {reply.errors.body && <p className="text-xs text-bad">{reply.errors.body}</p>}
-                        <button className="btn-pri" disabled={reply.processing || !reply.data.body}>
-                            Send reply
-                        </button>
-                    </form>
+                    {reporter && (
+                        <form
+                            className="card space-y-2 p-4"
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                reply.post(`/admin/tickets/${ticket.id}/replies`, {
+                                    preserveScroll: true,
+                                    onSuccess: () => reply.reset(),
+                                });
+                            }}
+                        >
+                            <textarea
+                                className="field"
+                                rows={4}
+                                placeholder="Write a reply. They get a notification and see it under Report a problem."
+                                value={reply.data.body}
+                                onChange={(e) => reply.setData('body', e.target.value)}
+                            />
+                            {reply.errors.body && <p className="text-xs text-bad">{reply.errors.body}</p>}
+                            <button className="btn-pri" disabled={reply.processing || !reply.data.body}>
+                                Send reply
+                            </button>
+                        </form>
+                    )}
                 </div>
 
                 <aside className="space-y-3">
-                    <ReporterCard reporter={reporter} />
+                    {reporter ? <ReporterCard reporter={reporter} /> : <VisitorCard ticket={ticket} />}
                     <dl className="card space-y-2 p-4 text-sm">
                         <div>
                             <dt className="text-xs text-mute">Category</dt>
@@ -140,5 +143,27 @@ export default function TicketShow({
                 </aside>
             </div>
         </AdminLayout>
+    );
+}
+
+/** Who wrote with the public contact form. They have no account here, so staff call or email them. */
+function VisitorCard({ ticket }: { ticket: SupportTicket }) {
+    const contact = ticket.guest_contact ?? '';
+
+    return (
+        <section className="card p-4 text-sm">
+            <h2 className="font-semibold">{ticket.guest_name}</h2>
+            <p className="text-xs text-mute">Sent with the contact form, without signing in</p>
+            <a
+                href={`${contact.includes('@') ? 'mailto' : 'tel'}:${contact}`}
+                className="mt-2 block break-all text-pri hover:underline"
+            >
+                {contact}
+            </a>
+            <p className="mt-3 rounded-lg bg-warn-soft p-3 text-xs text-warn">
+                Call or email them, then set the status to Closed. Anyone can type any number here, so before you reset
+                a password or change an account, call the number saved on that account.
+            </p>
+        </section>
     );
 }

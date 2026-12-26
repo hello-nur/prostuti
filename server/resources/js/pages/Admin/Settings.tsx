@@ -33,6 +33,7 @@ interface Settings {
     show_support_email: boolean;
     show_support_phone: boolean;
     support_form: boolean;
+    contact_form: boolean;
     result_sms_number: string;
     notice: string;
     alert_threshold: number;
@@ -74,6 +75,7 @@ const sections = [
         icon: 'megaphone',
         fields: [
             'support_form',
+            'contact_form',
             'support_email',
             'show_support_email',
             'support_phone',
@@ -742,6 +744,13 @@ export default function SettingsPage({
                             checked={data.support_form}
                             onChange={(v) => setData('support_form', v)}
                             error={errors.support_form}
+                        />
+                        <Toggle
+                            label="Public contact form"
+                            help="People who cannot sign in can write to support. They leave a mobile number or email, and you call or email them back."
+                            checked={data.contact_form}
+                            onChange={(v) => setData('contact_form', v)}
+                            error={errors.contact_form}
                         />
                         <Toggle
                             label="Show the support email on the website"
