@@ -65,6 +65,10 @@ func Data(r *web.Request, user *models.User) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
+	sent, err := actions.SentRequests(r, user.ID)
+	if err != nil {
+		return nil, err
+	}
 	challenges, err := actions.ChallengesOf(r, user.ID, 0)
 	if err != nil {
 		return nil, err
@@ -91,7 +95,7 @@ func Data(r *web.Request, user *models.User) (map[string]any, error) {
 	return map[string]any{
 		"people": people, "more_people": more, "search": search.Text, "listed": user.Student.Listed,
 		"student_list": cfg.Battles.StudentList && user.LevelSlug() != actions.YoungLevel,
-		"code":         code, "findable": user.Student.Findable, "friends": friends, "requests": requests,
+		"code":         code, "findable": user.Student.Findable, "friends": friends, "requests": requests, "sent": sent,
 		"challenges": challenges, "groups": groups, "subjects": subjects,
 	}, nil
 }

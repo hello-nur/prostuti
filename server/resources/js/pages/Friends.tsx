@@ -44,6 +44,18 @@ function reportUser(id: number, name: string, place: string) {
     if (reason !== null) router.post(`/users/${id}/reports`, { reason, place }, { preserveScroll: true });
 }
 
+function CancelRequest({ person }: { person: { user_id: number; name: string } }) {
+    return (
+        <button
+            className="btn-soft shrink-0 px-3 py-1.5"
+            aria-label={t('Cancel the request to {0}', person.name)}
+            onClick={() => router.delete(`/friend-requests/${person.user_id}`, { preserveScroll: true })}
+        >
+            {t('Cancel request')}
+        </button>
+    );
+}
+
 // What a search or a request changes on the page.
 const LIST = ['people', 'more_people', 'search'];
 
@@ -68,6 +80,7 @@ export default function Friends({
     student_list,
     friends,
     requests,
+    sent,
     challenges,
     groups,
     subjects,
@@ -82,6 +95,8 @@ export default function Friends({
     student_list: boolean;
     friends: Friend[];
     requests: Friend[];
+    /** Requests this student sent that nobody has answered yet. */
+    sent: Friend[];
     challenges: Challenge[];
     groups: Group[];
     subjects: Subject[];
@@ -134,15 +149,18 @@ export default function Friends({
                                 >
                                     {t('Report')}
                                 </button>
-                                <button
-                                    className={`${p.asked ? 'btn-soft' : 'btn-pri'} shrink-0 px-3 py-1.5`}
-                                    disabled={p.asked}
-                                    onClick={() =>
-                                        router.post('/friends', { user_id: p.user_id }, { preserveScroll: true })
-                                    }
-                                >
-                                    {p.asked ? t('Request sent') : t('Add friend')}
-                                </button>
+                                {p.asked ? (
+                                    <CancelRequest person={p} />
+                                ) : (
+                                    <button
+                                        className="btn-pri shrink-0 px-3 py-1.5"
+                                        onClick={() =>
+                                            router.post('/friends', { user_id: p.user_id }, { preserveScroll: true })
+                                        }
+                                    >
+                                        {t('Add friend')}
+                                    </button>
+                                )}
                             </PersonRow>
                         ))}
                     </ul>
@@ -161,6 +179,19 @@ export default function Friends({
                         {t('Show me to other students: my name, class, school and when I am online')}
                     </label>
                 </section>
+            )}
+
+            {sent.length > 0 && (
+                <>
+                    <h2 className="mt-6 text-lg font-semibold">{t('Requests you sent')}</h2>
+                    <ul className="card mt-2 divide-y divide-line px-4 text-sm">
+                        {sent.map((f) => (
+                            <PersonRow key={f.friendship_id} person={f}>
+                                <CancelRequest person={f} />
+                            </PersonRow>
+                        ))}
+                    </ul>
+                </>
             )}
 
             <h2 className="mt-6 text-lg font-semibold">{t('Your friends')}</h2>

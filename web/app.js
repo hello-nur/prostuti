@@ -2582,7 +2582,8 @@ function onSearch(id, look) {
 }
 const noStudent = () => '<p class="small mute" style="margin-bottom:0">' + L("No student found.", "কোনো শিক্ষার্থী পাওয়া যায়নি।") + "</p>";
 const moreButton = (act, n) => '<button class="btn line block" style="margin-top:8px" data-a="' + act + '" data-n="' + n + '">' + L("Show more", "আরও দেখাও") + "</button>";
-const peopleHtml = d => d.people.map(p => personRow(p, p.asked ? '<span class="small mute">' + L("Request sent", "অনুরোধ পাঠানো হয়েছে") + "</span>" : '<button class="linkbtn small" data-a="userReport" data-place="friends" data-id="' + p.user_id + '" data-n="' + esc(p.name) + '">' + L("Report", "রিপোর্ট") + '</button><button class="btn" data-a="frAsk" data-id="' + p.user_id + '">' + L("Add friend", "বন্ধু করো") + "</button>")).join("") + (d.people.length ? "" : noStudent()) + (d.more_people ? moreButton("frMore", d.people.length) : "");
+const cancelAsk = p => '<button class="btn line" data-a="frCancel" data-id="' + p.user_id + '">' + L("Cancel request", "অনুরোধ বাতিল করো") + "</button>";
+const peopleHtml = d => d.people.map(p => personRow(p, p.asked ? cancelAsk(p) : '<button class="linkbtn small" data-a="userReport" data-place="friends" data-id="' + p.user_id + '" data-n="' + esc(p.name) + '">' + L("Report", "রিপোর্ট") + '</button><button class="btn" data-a="frAsk" data-id="' + p.user_id + '">' + L("Add friend", "বন্ধু করো") + "</button>")).join("") + (d.people.length ? "" : noStudent()) + (d.more_people ? moreButton("frMore", d.people.length) : "");
 let friendText = "";
 async function lookPeople(text, shown) {
   friendText = text;
@@ -2590,7 +2591,8 @@ async function lookPeople(text, shown) {
   if (text === friendText && box && r.status === 200 && r.data && r.data.people) box.innerHTML = peopleHtml(r.data);
 }
 ACT.frMore = d => lookPeople(friendText, d.n);
-ACT.frAsk = async (d, b) => { b.disabled = true; const r = await api("POST", "/friends", { user_id: Number(d.id) }); if (r.status !== 201) { b.disabled = false; return toast(apiErr(r, "user_id")); } b.textContent = L("Request sent", "অনুরোধ পাঠানো হয়েছে"); };
+ACT.frAsk = async (d, b) => { b.disabled = true; const r = await api("POST", "/friends", { user_id: Number(d.id) }); if (r.status !== 201) { b.disabled = false; return toast(apiErr(r, "user_id")); } if (r.data && r.data.accepted) { toast(L("You are now friends", "তোমরা এখন বন্ধু")); return render(); } toast(L("Friend request sent", "বন্ধুত্বের অনুরোধ পাঠানো হয়েছে")); b.outerHTML = cancelAsk({ user_id: d.id }); };
+ACT.frCancel = async (d, b) => { b.disabled = true; const r = await frDo("DELETE", "/friend-requests/" + d.id); if (!r) { b.disabled = false; return; } toast(r.data && r.data.cancelled ? L("Friend request cancelled", "বন্ধুত্বের অনুরোধ বাতিল হয়েছে") : L("This request was already answered", "এই অনুরোধের উত্তর আগেই এসেছে")); };
 ACT.frListed = (d, el) => frDo("PUT", "/me/findable", { listed: !!el.checked });
 let friendCache = null;
 VIEWS.friends = function () {
@@ -2605,6 +2607,7 @@ VIEWS.friends = function () {
     html = "";
     if (d.requests.length) html += '<div class="list card" style="padding:0">' + d.requests.map(f => row(esc(f.name) + " " + L("wants to be friends", "বন্ধু হতে চায়"), '<button class="btn" data-a="frAccept" data-id="' + f.friendship_id + '">' + L("Accept", "গ্রহণ") + "</button>")).join("") + "</div>";
     if (d.student_list) html += '<div class="card"><h3 style="margin:0">' + L("Find students", "শিক্ষার্থী খোঁজো") + "</h3>" + searchBox("frSearch", "") + '<div id="frPeople">' + peopleHtml(d) + '</div><label class="row small" style="margin-top:10px"><input type="checkbox" data-a="frListed"' + (d.listed ? " checked" : "") + "> " + L("Show me to other students: my name, class, school and when I am online", "অন্য শিক্ষার্থীদের আমাকে দেখাও: আমার নাম, শ্রেণি, স্কুল ও কখন অনলাইনে আছি") + "</label></div>";
+    if (d.sent && d.sent.length) html += '<div class="card"><h3 style="margin:0">' + L("Requests you sent", "তোমার পাঠানো অনুরোধ") + "</h3>" + d.sent.map(f => personRow(f, cancelAsk(f))).join("") + "</div>";
     if (d.friends.length) html += '<div class="card"><h3 style="margin:0">' + L("Your friends", "তোমার বন্ধুরা") + "</h3>" + d.friends.map(f => personRow(f, "")).join("") + "</div>";
     html += '<div class="card"><h3 style="margin:0 0 4px">' + L("Find one exact person", "নির্দিষ্ট একজনকে খোঁজো") + '</h3><div class="small mute">' + L("Your friend code", "তোমার ফ্রেন্ড কোড") + '</div><div style="font-size:28px;font-weight:800;letter-spacing:4px">' + esc(d.code) + "</div>" +
       '<div class="row" style="margin-top:8px"><input id="fcode" class="grow" placeholder="' + L("Friend's code", "বন্ধুর কোড") + '" autocapitalize="characters"><button class="btn" data-a="frAdd">' + L("Add", "যোগ") + "</button></div>" +

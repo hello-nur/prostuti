@@ -46,6 +46,7 @@ import (
 	"app/handlers/examcalendar"
 	"app/handlers/exams"
 	"app/handlers/examsittings"
+	"app/handlers/friendrequests"
 	"app/handlers/friends"
 	"app/handlers/friendsettings"
 	"app/handlers/gettingstarted"
@@ -319,6 +320,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Post("/friends", friends.Store).Name("friends.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("friends"))
 				route.Put("/friends/{friend}", friends.Update).Name("friends.update")
 				route.Delete("/friends/{friend}", friends.Destroy).Name("friends.destroy")
+				route.Delete("/friend-requests/{student}", friendrequests.Destroy).Name("friend-requests.destroy")
 				route.Put("/friend-settings", friendsettings.Update).Name("friend-settings.update")
 				route.Post("/challenges", challenges.Store).Name("challenges.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("challenges"))
 				route.Post("/challenges/{challenge}/attempt", challengeattempts.Store).Name("challenges.attempt.store")

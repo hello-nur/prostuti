@@ -74,6 +74,14 @@ func TestStudentsFindOthersByNameAndSchoolAndAskToBeFriends(t *testing.T) {
 	client.ActingAs(&me).Get("/friends?q=rafi").AssertProp("people.0.asked", true)
 	client.ActingAs(&rafi).Get("/friends").AssertProp("requests.0.user_id", me.ID)
 
+	// A request can be taken back while it waits, and sent again.
+	client.ActingAs(&rafi).From("/friends").Delete("/friend-requests/" + id(me.ID)).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&me).Get("/friends?q=rafi").AssertProp("sent.0.user_id", rafi.ID)
+	client.ActingAs(&me).From("/friends").Delete("/friend-requests/" + id(rafi.ID)).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&me).Get("/friends?q=rafi").AssertProp("people.0.asked", false).AssertPropMissing("sent.0")
+	client.ActingAs(&rafi).Get("/friends").AssertPropMissing("requests.0")
+	client.ActingAs(&me).From("/friends").Post("/friends", ask(rafi)).AssertRedirectBackWithoutErrors()
+
 	// After a report the two no longer find each other, by the list or by code.
 	client.ActingAs(&mitu).From("/friends").Post("/users/"+id(me.ID)+"/reports", url.Values{"place": {"friends"}}).AssertRedirectBackWithoutErrors()
 	if got := find("mitu"); len(got) != 0 {
@@ -91,4 +99,10 @@ func TestStudentsFindOthersByNameAndSchoolAndAskToBeFriends(t *testing.T) {
 		t.Fatal(err)
 	}
 	app.GetJSON("/api/v1/friends").AssertOK().AssertJSONCount("people", 0).AssertJSONPath("student_list", false)
+
+	// Cancelling a request the other student has just accepted leaves the friendship alone.
+	client.ActingAs(&rafi).From("/friends").Post("/friends", ask(me)).AssertRedirectBackWithoutErrors()
+	app.DeleteJSON("/api/v1/friend-requests/"+id(rafi.ID)).AssertOK().AssertJSONPath("cancelled", false)
+	client.ActingAs(&me).From("/friends").Delete("/friend-requests/" + id(rafi.ID)).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&me).Get("/friends").AssertProp("friends.0.user_id", rafi.ID)
 }

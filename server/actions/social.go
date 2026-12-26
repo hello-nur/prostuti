@@ -122,6 +122,20 @@ func befriend(ctx context.Context, userID, friendID int64) (accepted bool, err e
 	})
 }
 
+// CancelRequest takes back a friend request that is still waiting for an answer. It reports false when there is none, such
+// as when the other student has just accepted, so that friendship stays.
+func CancelRequest(ctx context.Context, userID, friendID int64) (bool, error) {
+	n, err := db.Table("friendships").WhereEq("user_id", userID).WhereEq("friend_id", friendID).WhereNull("accepted_at").Delete(ctx)
+
+	return n > 0, err
+}
+
+// SentRequests lists the friend requests the student sent that are still waiting for an answer, the newest first.
+func SentRequests(ctx context.Context, userID int64) ([]Friend, error) {
+	return db.Select[Friend](ctx, `select f.id as friendship_id, u.id as user_id, u.name, false as online from friendships f
+		join users u on u.id = f.friend_id where f.user_id = ? and f.accepted_at is null and u.blocked_at is null order by f.created_at desc, f.id desc`, userID)
+}
+
 // FriendsOf lists the student's friends, and the requests waiting for them to accept.
 func FriendsOf(ctx context.Context, userID int64) (friends, requests []Friend, err error) {
 	friends, err = db.Select[Friend](ctx, `select f.id as friendship_id, u.id as user_id, u.name, coalesce(s.listed and s.last_seen_at > ?, false) as online
