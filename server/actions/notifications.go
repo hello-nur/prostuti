@@ -96,7 +96,7 @@ func prefColumn(kind string) string {
 		return "reminders"
 	case models.NoteNews:
 		return "news"
-	case models.NoteSocial:
+	case models.NoteSocial, models.NoteChat:
 		return "social"
 	case models.NoteClasses:
 		return "classes"
@@ -294,8 +294,8 @@ func DeliverNotifications(ctx context.Context) error {
 		}
 	}
 	for _, m := range due {
-		if m.Kind == models.NoteAI && m.ReadAt != nil {
-			// They were waiting on the page, so their phone need not ring.
+		if (m.Kind == models.NoteAI || m.Kind == models.NoteChat) && m.ReadAt != nil {
+			// They were on the page when it came, so their phone need not ring.
 			if err := model.Update(ctx, &m, db.Values{"delivered_at": date.Now(ctx)}); err != nil {
 				return err
 			}

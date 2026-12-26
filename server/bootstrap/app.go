@@ -105,6 +105,8 @@ type sharedUser struct {
 	OnlyTeaches  bool     `json:"only_teaches"`
 	Unread       int      `json:"unread_notices"`
 	Inbox        int      `json:"unread_inbox"`
+	Chats        int      `json:"unread_chats"`
+	ChatHome     string   `json:"chat_home"`
 	// Experiments are the keys of the A/B switches this student sees.
 	Experiments []string `json:"experiments"`
 }
@@ -177,6 +179,7 @@ func share(r *web.Request) (inertia.Props, error) {
 			RoleNames:    names,
 			OnlyTeaches:  access.OnlyTeaches() && can(permissions.ClassesTeach),
 			Experiments:  experiments,
+			ChatHome:     actions.ChatHome(r, user),
 		}
 		// Counted once the handler is done, because opening a page can mark its notifications read.
 		props["auth"] = inertia.Lazy(func(ctx context.Context) (map[string]any, error) {
@@ -185,6 +188,10 @@ func share(r *web.Request) (inertia.Props, error) {
 				return nil, err
 			}
 			if me.Inbox, err = actions.UnreadInbox(ctx, user.ID); err != nil {
+				return nil, err
+			}
+
+			if me.Chats, err = actions.UnreadChats(ctx, user.ID); err != nil {
 				return nil, err
 			}
 

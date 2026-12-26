@@ -57,7 +57,8 @@ public class MainActivity extends Activity {
     private static final String SERVER = BuildConfig.SERVER_URL.replaceAll("/+$", "");
     private static final String SERVER_API = SERVER.startsWith("https://") ? SERVER + "/api/v1/" : "";
 
-    private static final int REQ_SAVE = 41, REQ_OPEN = 42, REQ_PHONE = 43, REQ_NOTIFY = 44, REQ_IMAGE = 45;
+    private static final int REQ_SAVE = 41, REQ_OPEN = 42, REQ_PHONE = 43, REQ_NOTIFY = 44, REQ_IMAGE = 45, REQ_PDF = 46;
+    private long pdfMost;               // the largest PDF the page asked for, in bytes
     private String pushUrl;              // the page a tapped notification asked to open
     private WebView web;
     private WebView printView;          // kept alive while Android prints it
@@ -249,6 +250,18 @@ public class MainActivity extends Activity {
             bmp = android.graphics.BitmapFactory.decodeStream(in, null, opts);
         }
         if (bmp == null) return null;
+        // Phones save an upright photo lying down with a note of how to turn it.
+        int turn = 0;
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            int way = new android.media.ExifInterface(in).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1);
+            turn = way == 6 ? 90 : way == 3 ? 180 : way == 8 ? 270 : 0;
+        } catch (Exception ignored) {
+        }
+        if (turn != 0) {
+            android.graphics.Matrix m = new android.graphics.Matrix();
+            m.postRotate(turn);
+            bmp = android.graphics.Bitmap.createBitmap(bmp, 0, 0, bmp.getWidth(), bmp.getHeight(), m, true);
+        }
         int longest = Math.max(bmp.getWidth(), bmp.getHeight());
         if (longest > 1600) {
             float k = 1600f / longest;
@@ -257,6 +270,32 @@ public class MainActivity extends Activity {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 82, out);
         return "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+    }
+
+    /** Gives the page the chosen PDF as a data URL, its name alone when it is too large, or null when none was chosen. */
+    private void sendPdf(Uri uri) {
+        String name = null, data = null;
+        if (uri != null) {
+            name = "file.pdf";
+            try (android.database.Cursor c = getContentResolver().query(uri,
+                    new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+                if (c != null && c.moveToFirst() && c.getString(0) != null) name = c.getString(0);
+            } catch (Exception ignored) {
+            }
+            if (!name.toLowerCase(java.util.Locale.ROOT).endsWith(".pdf")) name += ".pdf";
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] part = new byte[16384];
+                int n;
+                while (in != null && out.size() <= pdfMost && (n = in.read(part)) > 0) out.write(part, 0, n);
+                if (out.size() > 0 && out.size() <= pdfMost) {
+                    data = "data:application/pdf;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        js("window.__pdfPicked && window.__pdfPicked(" + (name == null ? "null" : JSONObject.quote(name)) + ","
+                + (data == null ? "null" : JSONObject.quote(data)) + ")");
     }
 
     private void js(final String code) {
@@ -283,6 +322,10 @@ public class MainActivity extends Activity {
                 }
                 js("window.__imagePicked && window.__imagePicked(" + (image == null ? "null" : JSONObject.quote(image)) + ")");
             });
+            return;
+        }
+        if (requestCode == REQ_PDF) {
+            pool.execute(() -> sendPdf(uri));
             return;
         }
         if (requestCode == REQ_PHONE) {
@@ -455,6 +498,21 @@ public class MainActivity extends Activity {
                     startActivityForResult(Intent.createChooser(pick, "Photo"), REQ_IMAGE);
                 } catch (ActivityNotFoundException e) {
                     js("window.__imagePicked && window.__imagePicked(null)");
+                }
+            });
+        }
+
+        /** Opens the file picker for a PDF of at most mb megabytes; see sendPdf for what the page gets. */
+        @SuppressWarnings("deprecation")
+        @JavascriptInterface
+        public void pickPdf(final int mb) {
+            runOnUiThread(() -> {
+                pdfMost = mb * 1024L * 1024L;
+                Intent pick = new Intent(Intent.ACTION_GET_CONTENT).setType("application/pdf").addCategory(Intent.CATEGORY_OPENABLE);
+                try {
+                    startActivityForResult(pick, REQ_PDF);
+                } catch (ActivityNotFoundException e) {
+                    js("window.__pdfPicked && window.__pdfPicked(null)");
                 }
             });
         }

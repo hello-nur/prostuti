@@ -21,6 +21,7 @@ const shared: Record<string, string> = {
     '/admin/question-papers': '/papers',
     '/admin/users': '/friends',
     '/admin/board': '/ask',
+    '/admin/chats': '/chats',
     '/admin/classes': '/classes',
     '/teacher': '/creative',
     '/admin/official': '/current-affairs',

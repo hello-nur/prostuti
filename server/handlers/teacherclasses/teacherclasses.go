@@ -12,6 +12,7 @@ import (
 	"app/actions"
 	"app/lang"
 	"app/models"
+	"app/settings"
 )
 
 // Mine is the classes the signed-in teacher opened.
@@ -72,7 +73,14 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Teacher/Classes/Show", inertia.Props{"classroom": class, "homework": homework, "students": students})
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Teacher/Classes/Show", inertia.Props{
+		"classroom": class, "homework": homework, "students": students, "chat_on": cfg.Chats.Teachers,
+	})
 }
 
 func Destroy(r *web.Request) *web.Response {

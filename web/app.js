@@ -350,7 +350,7 @@ function openDrawer() {
     it("★", L("Bookmarks", "বুকমার্ক"), "bookmarks") +
     it("💬", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") + "<hr>" +
     (serverUrl() ? (S.acct
-      ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") + it("🎯", L("Quests & badges", "কোয়েস্ট ও ব্যাজ"), "go", "quests") + it("🤝", L("Friends & groups", "বন্ধু ও গ্রুপ"), "go", "friends") + it("⚔️", L("Live battle", "লাইভ ব্যাটল"), "go", "battles") + it("🏫", L("School battle", "স্কুল প্রতিযোগিতা"), "go", "schools") + it("📝", L("Write & get marked", "লিখে মূল্যায়ন"), "go", "cqbank") + it("📷", L("Snap a question", "প্রশ্নের ছবি তোলো"), "go", "snap") + it("🧑‍🏫", L("My classes", "আমার ক্লাস"), "go", "classes") +
+      ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") + it("🎯", L("Quests & badges", "কোয়েস্ট ও ব্যাজ"), "go", "quests") + it("🤝", L("Friends & groups", "বন্ধু ও গ্রুপ"), "go", "friends") + it("💬", L("Messages", "বার্তা") + (S.acct.chats ? " (" + N(S.acct.chats) + ")" : ""), "go", "dms") + it("⚔️", L("Live battle", "লাইভ ব্যাটল"), "go", "battles") + it("🏫", L("School battle", "স্কুল প্রতিযোগিতা"), "go", "schools") + it("📝", L("Write & get marked", "লিখে মূল্যায়ন"), "go", "cqbank") + it("📷", L("Snap a question", "প্রশ্নের ছবি তোলো"), "go", "snap") + it("🧑‍🏫", L("My classes", "আমার ক্লাস"), "go", "classes") +
         it("✉️", L("Notifications", "নোটিফিকেশন") + (S.acct.inbox ? " (" + N(S.acct.inbox) + ")" : ""), "go", "inbox") + it("🔔", L("Notices", "নোটিশ") + (S.acct.unread ? " (" + N(S.acct.unread) + ")" : ""), "go", "notices") + it("📄", L("Circulars", "বিজ্ঞপ্তি"), "go", "circulars") + it("🧩", L("More question types", "আরও ধরনের প্রশ্ন"), "go", "types") + it("✍️", L("IELTS Writing", "আইইএলটিএস রাইটিং"), "openWebPath", "/ielts/writing") + it("🎙", L("IELTS Speaking", "আইইএলটিএস স্পিকিং"), "openWebPath", "/ielts/speaking") + it("🙋", L("Ask a teacher", "শিক্ষককে প্রশ্ন"), "openWebPath", "/ask") + it("👪", L("For parents", "অভিভাবকদের জন্য"), "openWebPath", "/parent") + it("👤", L("Account & sync", "অ্যাকাউন্ট ও সিঙ্ক"), "toAccount")
       : it("👤", L("Sign in & sync", "সাইন ইন ও সিঙ্ক"), "toAccount")) + "<hr>" : "") +
     it("🎯", L("Change exam / class", "পরীক্ষা বা শ্রেণি বদলাও"), "editProfile") +
@@ -1912,9 +1912,9 @@ function serverUrl() {
   else u = S.settings.server || CFG.server || "";
   return String(u || "").trim().replace(/\/+$/, "");
 }
-async function api(method, path, body) {
+async function api(method, path, body, ms) {
   const base = serverUrl(); if (!base) return { status: 0, data: null };
-  const r = await AI.http(method, base + "/api/v1" + path, (S.acct && S.acct.token) || "", body ? JSON.stringify(body) : "", 30000);
+  const r = await AI.http(method, base + "/api/v1" + path, (S.acct && S.acct.token) || "", body ? JSON.stringify(body) : "", ms || 30000);
   let data = null;
   try { data = r.text ? JSON.parse(r.text) : null; } catch (e) { data = null; }
   if (r.status === 401 && S.acct && path.indexOf("/auth/") !== 0) { S.acct = null; save(); toast(L("Signed out — please sign in again", "সাইন আউট হয়ে গেছে — আবার সাইন ইন করো")); }
@@ -1990,7 +1990,7 @@ const packCount = () => Object.values(PACKS).reduce((n, p) => n + ((p && p.q) ||
 async function syncMe() {
   const r = await api("GET", "/me");
   if (r.status !== 200 || !r.data || !S.acct) return;
-  S.acct.user = r.data.user; S.acct.unread = r.data.unread_notices || 0; S.acct.inbox = r.data.unread_inbox || 0;
+  S.acct.user = r.data.user; S.acct.unread = r.data.unread_notices || 0; S.acct.inbox = r.data.unread_inbox || 0; S.acct.chats = r.data.unread_chats || 0;
   S.acct.experiments = r.data.experiments || []; // A/B switches this student sees
   pushSetup();
   if (S.admin && S.admin.real) return false; // the owner is previewing another group on this phone
@@ -2139,8 +2139,8 @@ ACT.acLogout = () => ask(L("Sign out?", "সাইন আউট করবে?"),
 /* ---- inbox: reminders, news from the team, friends and teachers, with what the student wants to get. Push
    messages reach the phone through Firebase once the server has its settings; the inbox works without them. ---- */
 let inboxCache = null, inboxFor = null;
-const INBOX_ICON = { reminder: "⏰", news: "📣", social: "🤝", classes: "🧑‍🏫", account: "🔒", support: "💬", staff: "💬" };
-const APP_PAGES = { "/friends": "friends", "/battles": "battles", "/classes": "classes", "/exams": "exams", "/inbox": "inbox", "/quests": "quests", "/leaderboard": "league", "/school-battle": "schools", "/notices": "notices", "/support": "support" };
+const INBOX_ICON = { reminder: "⏰", news: "📣", chat: "💬", social: "🤝", classes: "🧑‍🏫", account: "🔒", support: "💬", staff: "💬" };
+const APP_PAGES = { "/friends": "friends", "/chats": "dms", "/battles": "battles", "/classes": "classes", "/exams": "exams", "/inbox": "inbox", "/quests": "quests", "/leaderboard": "league", "/school-battle": "schools", "/notices": "notices", "/support": "support" };
 function openLink(u) {
   if (!u) return;
   if (/^https?:\/\//.test(u)) { if (NB && NB.openUrl) NB.openUrl(u); else window.open(u, "_blank", "noopener"); return; }
@@ -2151,6 +2151,8 @@ function openLink(u) {
   if (battle) { openBattle(battle[1]); return; }
   const group = /^\/groups\/(\d+)$/.exec(path);
   if (group) { openGroup(group[1]); return; }
+  const chat = /^\/chats\/(\d+)$/.exec(path);
+  if (chat) { openChat(chat[1]); return; }
   if (APP_PAGES[path]) { go(APP_PAGES[path], {}); return; }
   openWeb(u);
 }
@@ -2615,7 +2617,7 @@ VIEWS.friends = function () {
     if (d.requests.length) html += '<div class="list card" style="padding:0">' + d.requests.map(f => row(esc(f.name) + " " + L("wants to be friends", "বন্ধু হতে চায়"), '<button class="btn" data-a="frAccept" data-id="' + f.friendship_id + '">' + L("Accept", "গ্রহণ") + "</button>")).join("") + "</div>";
     if (d.student_list) html += '<div class="card"><h3 style="margin:0">' + L("Find students", "শিক্ষার্থী খোঁজো") + "</h3>" + searchBox("frSearch", "") + '<div id="frPeople">' + peopleHtml(d) + '</div><label class="row small" style="margin-top:10px"><input type="checkbox" data-a="frListed"' + (d.listed ? " checked" : "") + "> " + L("Show me to other students: my name, class, school and when I am online", "অন্য শিক্ষার্থীদের আমাকে দেখাও: আমার নাম, শ্রেণি, স্কুল ও কখন অনলাইনে আছি") + "</label></div>";
     if (d.sent && d.sent.length) html += '<div class="card"><h3 style="margin:0">' + L("Requests you sent", "তোমার পাঠানো অনুরোধ") + "</h3>" + d.sent.map(f => personRow(f, cancelAsk(f))).join("") + "</div>";
-    if (d.friends.length) html += '<div class="card"><h3 style="margin:0">' + L("Your friends", "তোমার বন্ধুরা") + "</h3>" + d.friends.map(f => personRow(f, "")).join("") + "</div>";
+    if (d.friends.length) html += '<div class="card"><h3 style="margin:0">' + L("Your friends", "তোমার বন্ধুরা") + "</h3>" + d.friends.map(f => personRow(f, d.chat_on ? chatButton(f.user_id) : "")).join("") + "</div>";
     html += '<div class="card"><h3 style="margin:0 0 4px">' + L("Find one exact person", "নির্দিষ্ট একজনকে খোঁজো") + '</h3><div class="small mute">' + L("Your friend code", "তোমার ফ্রেন্ড কোড") + '</div><div style="font-size:28px;font-weight:800;letter-spacing:4px">' + esc(d.code) + "</div>" +
       '<div class="row" style="margin-top:8px"><input id="fcode" class="grow" placeholder="' + L("Friend's code", "বন্ধুর কোড") + '" autocapitalize="characters"><button class="btn" data-a="frAdd">' + L("Add", "যোগ") + "</button></div>" +
       (NB && NB.pickPhone ? '<button class="btn line block" style="margin-top:8px" data-a="frPick">📇 ' + L("Find a friend from contacts", "কন্টাক্ট থেকে বন্ধু খোঁজো") + "</button>" : "") +
@@ -2662,6 +2664,169 @@ ACT.grJoin = async () => { const v = ($("#grCode") || {}).value || "", r = v.tri
 ACT.grNew = async () => { const v = ($("#grName") || {}).value || "", r = v.trim() && await frDo("POST", "/groups", { name: v.trim(), weekly_goal: 500 }, L("Group started. Invite your friends.", "গ্রুপ শুরু হয়েছে। বন্ধুদের ডাকো।"), "name"); if (r && r.data && r.data.group) { openGroup(r.data.group.id); stack[stack.length - 1].p.tab = "people"; } };
 ACT.userReport = d => ask(L("Report " + d.n + "?", d.n + "-কে রিপোর্ট করবে?"), L("Tell the Prostuti team this student was unkind or unsafe. They will not know it was you.", "প্রস্তুতি টিমকে জানাও এই শিক্ষার্থী খারাপ বা অনিরাপদ আচরণ করেছে। সে জানবে না তুমি জানিয়েছ।"), L("Report", "রিপোর্ট"), () => frDo("POST", "/users/" + d.id + "/reports", { place: d.place || "group" }, L("Thank you. Our team will look into it.", "ধন্যবাদ, আমাদের টিম দেখবে।")));
 ACT.grReport = d => ask(L("Report this group?", "গ্রুপটি রিপোর্ট করবে?"), L("Our team will look at it.", "আমাদের টিম দেখবে।"), L("Report", "রিপোর্ট"), () => frDo("POST", "/groups/" + d.id + "/reports", {}, L("Thank you", "ধন্যবাদ")));
+
+/* ---- private chats: with friends and with the teachers of the student's classes. The server decides who may write to
+   whom, and whether they type or send ready-made messages. An open chat asks for news every few seconds. ---- */
+let chatCache = null, chatNow = null, chatTimer = null, chatOlder = 0, chatText = "", chatOut = [], chatFile = null, chatErr = "";
+const chatButton = id => '<button class="btn line" data-a="chStart" data-id="' + id + '">💬 ' + L("Message", "বার্তা") + "</button>";
+const chatTime = at => new Date(at).toLocaleString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const chatWords = m => esc(bn() && m.body_bn ? m.body_bn : m.body);
+function openChat(id) { chatNow = null; chatOlder = 0; chatText = ""; chatOut = []; chatFile = null; chatErr = ""; go("dm", { id: Number(id) }); }
+ACT.chOpen = d => openChat(d.id);
+ACT.chStart = async (d, b) => { b.disabled = true; const r = await api("POST", "/chats", { user_id: Number(d.id) }); b.disabled = false; if (r.status === 201 && r.data) openChat(r.data.id); else toast(apiErr(r, "chat")); };
+VIEWS.dms = function () {
+  const title = L("Messages", "বার্তা"), d = chatCache;
+  if (!S.acct) return needAcct(title);
+  let html;
+  if (d == null) html = '<div class="empty"><span class="spin"></span></div>';
+  else if (d.error) html = '<div class="empty"><div class="art">📡</div>' + esc(d.error) + "</div>";
+  else {
+    html = d.chats.length ? '<div class="list card" style="padding:0">' + d.chats.map(c => '<button class="li" data-a="chOpen" data-id="' + c.id + '"><span class="t"><b>' + esc(c.name) + '</b><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (c.mine ? L("You: ", "তুমি: ") : "") + (c.type === "file" ? "📎 " + (c.body ? "" : L("Photo or file", "ছবি বা ফাইল")) : "") + chatWords(c) + '</span></span><span class="tiny mute">' + chatTime(c.last_at) + "</span>" + (c.unread ? '<span class="pill r">' + N(c.unread) + "</span>" : "") + "</button>").join("") + "</div>" : '<div class="empty"><div class="art">💬</div>' + L("No messages yet.", "এখনো কোনো বার্তা নেই।") + "</div>";
+    html += '<div class="card"><h3 style="margin:0">' + L("New chat", "নতুন চ্যাট") + "</h3>" + (d.contacts.length ? d.contacts.map(c => '<div class="li" style="padding:9px 0"><span class="t"><b>' + esc(c.name) + "</b><span>" + (c.kind === "class" ? L("Teacher", "শিক্ষক") + " · " + esc(c.about) : L("Friend", "বন্ধু")) + "</span></span>" + chatButton(c.user_id) + "</div>").join("")
+      : '<p class="small mute">' + L("You can write to your friends and to the teachers of your classes.", "তুমি তোমার বন্ধুদের ও তোমার ক্লাসের শিক্ষকদের লিখতে পারো।") + '</p><button class="btn line block" data-a="go" data-v="friends">' + L("Find friends", "বন্ধু খোঁজো") + "</button>") + "</div>";
+  }
+  return {
+    title, nav: false, html,
+    after: () => {
+      if (d != null) return;
+      const who = S.acct.token;
+      api("GET", "/chats").then(r => {
+        if (!S.acct || S.acct.token !== who) return;
+        chatCache = r.status === 200 && r.data ? r.data : { error: apiErr(r) };
+        const cur = stack[stack.length - 1]; if (cur && cur.v === "dms") render();
+        setTimeout(() => { chatCache = null; }, 0);
+      });
+    }
+  };
+};
+let chatAsk = 0;
+async function chatLook(id) {
+  const ask = ++chatAsk, r = await api("GET", "/chats/" + id + "?shown=" + chatOlder), cur = stack[stack.length - 1];
+  // An answer asked for before a newer one, or before something was sent, is too old to show.
+  if (ask !== chatAsk || !cur || cur.v !== "dm" || cur.p.id !== id) return;
+  const before = JSON.stringify(chatNow);
+  if (r.status === 200 && r.data) chatNow = r.data.chat;
+  else if (!chatNow) chatNow = { error: apiErr(r) };
+  if (S.acct && r.status === 200) S.acct.chats = r.data.chats.filter(c => c.unread && !c.muted).length;
+  if (JSON.stringify(chatNow) === before) return;
+  chatDraw();
+}
+// Draws the chat again and keeps what the student is typing and where they are reading.
+function chatDraw() {
+  const el = $("#chText"), writing = el && document.activeElement === el;
+  const y = window.scrollY, low = y + window.innerHeight > document.body.scrollHeight - 160;
+  render();
+  if (writing && $("#chText")) $("#chText").focus();
+  window.scrollTo(0, low ? document.body.scrollHeight : y);
+}
+// A photo or file on a message, and when it is deleted.
+function chatFileHtml(m) {
+  const f = m.file; if (!f) return "";
+  if (f.gone) return '<i class="mute">⏱ ' + (f.image ? L("This photo was deleted.", "ছবিটি মুছে গেছে।") : L("This file was deleted.", "ফাইলটি মুছে গেছে।")) + "</i>";
+  return (f.image ? '<img src="' + esc(f.url) + '" alt="' + esc(f.name) + '" width="' + f.width + '" height="' + f.height + '" style="display:block;max-width:100%;width:auto;height:auto;max-height:320px;border-radius:12px">' : "<b>📎 " + esc(f.name) + "</b>") +
+    '<span class="tiny mute" style="display:block;margin-top:4px">' + L("Will be deleted on " + chatTime(f.expires_at), chatTime(f.expires_at) + "-এ মুছে যাবে") + "</span>";
+}
+const chatWaiting = (o, i) => '<div style="justify-self:end;max-width:85%"><div class="card" style="margin:0;white-space:pre-line;overflow-wrap:anywhere;padding:10px 14px;opacity:.7;background:var(--pri-soft,var(--card))">' + (o.file ? (o.file.image ? '<img src="' + o.file.data + '" alt="" style="display:block;max-width:100%;max-height:320px;border-radius:12px">' : "📎 " + esc(o.file.name)) : "") + esc(o.text) + '</div><span class="tiny mute">' +
+  (o.failed ? L("Not sent", "পাঠানো যায়নি") + ' <button class="linkbtn small" data-a="chAgain" data-i="' + i + '">' + L("Send again", "আবার পাঠাও") + '</button> <button class="linkbtn small" data-a="chDrop" data-i="' + i + '">' + L("Remove", "বাদ দাও") + "</button>" : L("Sending…", "পাঠানো হচ্ছে…")) + "</span></div>";
+function chatStop() { clearInterval(chatTimer); chatTimer = null; }
+VIEWS.dm = function (p) {
+  const c = chatNow, title = c && c.name ? esc(c.name) : L("Messages", "বার্তা");
+  if (!S.acct) return needAcct(title);
+  let html;
+  if (!c) html = '<div class="empty"><span class="spin"></span></div>';
+  else if (c.error) html = '<div class="empty"><div class="art">📡</div>' + esc(c.error) + "</div>";
+  else {
+    const last = c.messages[c.messages.length - 1], one = L("Messages here", "এখানকার বার্তা");
+    html = '<p class="tiny mute" style="text-align:center">' + (c.kind === "class" ? L("To keep students safe, the Prostuti team can read chats between teachers and students.", "শিক্ষার্থীদের নিরাপত্তার জন্য প্রস্তুতি টিম শিক্ষক ও শিক্ষার্থীর চ্যাট পড়তে পারে।") : L("If someone reports a message, the Prostuti team can read it.", "কেউ কোনো বার্তা রিপোর্ট করলে প্রস্তুতি টিম সেটি পড়তে পারে।")) + "</p>" +
+      (c.more ? '<button class="btn line block" data-a="chOlder">' + L("Show older messages", "পুরোনো বার্তা দেখাও") + "</button>" : "") +
+      '<div role="log" aria-label="' + one + '" style="display:grid;gap:8px;margin:10px 0">' + c.messages.map(m => '<div style="justify-self:' + (m.mine ? "end" : "start") + ';max-width:85%"><button class="card" style="display:block;margin:0;border:0;text-align:start;white-space:pre-line;overflow-wrap:anywhere;padding:10px 14px' + (m.mine ? ";background:var(--pri-soft,var(--card))" : "") + '" data-a="chMore" data-id="' + m.id + '">' + chatFileHtml(m) + chatWords(m) + '</button><span class="tiny mute">' + chatTime(m.created_at) + (m.mine && m === last && c.seen_id >= m.id ? " · " + L("Seen", "দেখেছে") : "") + "</span>" +
+        (m.hidden ? '<div class="tiny mute">' + L("Only you can see this. Our team is checking it.", "শুধু তুমি এটি দেখছ। আমাদের টিম যাচাই করছে।") + "</div>" : "") + (m.worry ? '<div class="card small" style="margin:6px 0 0">' + esc(bn() ? c.help_bn : c.help_en) + "</div>" : "") + "</div>").join("") + chatOut.map(chatWaiting).join("") + "</div>";
+    if (c.stopped) html += '<div class="card row"><span class="grow small">' + L("You stopped messages in this chat.", "তুমি এই চ্যাটে বার্তা বন্ধ করেছ।") + '</span><button class="btn line" data-a="chStop" data-on="">' + L("Allow again", "আবার চালু করো") + "</button></div>";
+    else if (!c.open) html += '<div class="card small mute">' + L("You cannot write in this chat right now.", "এই চ্যাটে এখন লেখা যাবে না।") + "</div>";
+    else html += '<div class="card">' + (chatErr ? '<p class="small" role="alert" style="margin:0 0 8px;color:var(--red)">' + esc(chatErr) + "</p>" : "") + '<div class="row' + (c.typed ? '" style="gap:8px;overflow-x:auto;padding-bottom:4px"' : ' wrap" style="gap:8px"') + '>' + c.ready.map((m, i) => '<button class="chip" style="flex:none" data-a="chReady" data-i="' + i + '">' + esc(bn() ? m.bn : m.en) + "</button>").join("") + "</div>" +
+      (chatFile ? '<div class="row small" style="margin-top:10px"><span class="grow" style="overflow-wrap:anywhere">📎 ' + esc(chatFile.name) + '</span><button class="linkbtn small" data-a="chNoFile">' + L("Remove", "বাদ দাও") + "</button></div>" : "") +
+      (c.typed ? '<div class="row" style="margin-top:10px">' + (c.files ? '<button class="iconbtn" data-a="chFile" aria-label="' + L("Send a photo or file", "ছবি বা ফাইল পাঠাও") + '">📎</button>' : "") + '<textarea id="chText" class="in grow" rows="2" maxlength="1000" aria-label="' + L("Write a message", "বার্তা লেখো") + '" placeholder="' + L("Write a message", "বার্তা লেখো") + '">' + esc(chatText) + '</textarea><button class="btn" data-a="chSend">' + L("Send", "পাঠাও") + '</button></div><div class="tiny mute" style="margin-top:6px">' + L("No phone numbers, emails or links.", "ফোন নম্বর, ইমেইল বা লিংক দেওয়া যাবে না।") + (c.files ? " " + L("Photos and files are deleted after " + N(c.files.hours) + " hours.", "ছবি ও ফাইল " + N(c.files.hours) + " ঘণ্টা পর মুছে যায়।") : "") + "</div>" : "") + "</div>";
+    html += '<div class="row" style="justify-content:center"><button class="linkbtn small" data-a="chMute">' + (c.muted ? L("Turn notifications on", "নোটিফিকেশন চালু করো") : L("Mute", "নোটিফিকেশন বন্ধ করো")) + "</button>" + (c.stopped ? "" : '<button class="linkbtn small" data-a="chStop" data-on="1">' + L("Stop messages", "বার্তা বন্ধ করো") + "</button>") + "</div>";
+  }
+  return {
+    title, nav: false, html,
+    after: () => {
+      const el = $("#chText"); if (el) el.oninput = () => { chatText = el.value; };
+      const last = c && c.messages && c.messages.length ? c.messages[c.messages.length - 1].id : 0;
+      if (last && p.last !== last) { p.last = last; window.scrollTo(0, document.body.scrollHeight); }
+      if (!c) chatLook(p.id);
+      if (!chatTimer) chatTimer = setInterval(() => { const cur = stack[stack.length - 1]; if (!cur || cur.v !== "dm") return chatStop(); if (!document.hidden && !chatOut.some(o => !o.failed)) chatLook(cur.p.id); }, 3000);
+    }
+  };
+};
+const chatDo = async (method, path, body, ok) => {
+  const id = chatNow.id, r = await api(method, "/chats/" + id + path, body);
+  if (r.status < 200 || r.status >= 300) { toast(apiErr(r, "chat")); return false; }
+  if (ok) toast(ok);
+  await chatLook(id);
+  return true;
+};
+// Messages show at once and go to the server one after another, so that they arrive in order.
+let dmBusy = false;
+function chatAdd(o) { chatErr = ""; chatOut.push(o); chatDraw(); window.scrollTo(0, document.body.scrollHeight); chatPush(); }
+async function chatPush() {
+  const o = chatOut.find(x => !x.failed), id = chatNow && chatNow.id, list = chatOut;
+  if (dmBusy || !o || !id) return;
+  dmBusy = true; chatAsk++;
+  const r = await api("POST", "/chats/" + id + "/messages", o.body, o.file ? 90000 : 30000);
+  dmBusy = false;
+  if (chatOut !== list) return chatPush(); // another chat is open now
+  if (r.status === 201) { list.splice(list.indexOf(o), 1); await chatLook(id); }
+  else if (r.status === 422) {
+    // What the rules refuse goes back in the box to be put right.
+    list.splice(list.indexOf(o), 1); chatErr = apiErr(r, "chat");
+    if (!o.ready) { chatText = chatText || o.text; chatFile = chatFile || o.file || null; }
+  } else o.failed = true;
+  if ((stack[stack.length - 1] || {}).v === "dm") chatDraw();
+  chatPush();
+}
+ACT.chReady = d => { const i = Number(d.i), m = chatNow.ready[i]; chatAdd({ ready: true, text: bn() ? m.bn : m.en, body: { ready: i } }); };
+ACT.chSend = () => {
+  const text = $("#chText").value.trim(), file = chatFile; if (!text && !file) return;
+  chatText = ""; chatFile = null;
+  chatAdd({ text, file, body: file ? { body: text, name: file.name, data: file.data } : { body: text } });
+};
+ACT.chAgain = d => { chatOut[d.i].failed = false; chatDraw(); chatPush(); };
+ACT.chDrop = d => { chatOut.splice(Number(d.i), 1); chatDraw(); };
+ACT.chNoFile = () => { chatFile = null; chatDraw(); };
+ACT.chFile = () => {
+  const got = f => {
+    if (!f || !chatNow || !chatNow.files) return;
+    // Base64 is a third longer than the file itself.
+    chatErr = f.data && f.data.length * 0.75 <= chatNow.files.mb * 1048576 ? "" : L("The file can be up to " + N(chatNow.files.mb) + " MB.", "ফাইল সর্বোচ্চ " + N(chatNow.files.mb) + " MB হতে পারে।");
+    if (!chatErr) chatFile = f;
+    chatDraw();
+  };
+  choices(L("Send a photo or file", "ছবি বা ফাইল পাঠাও"), [
+    ["🖼️ " + L("Photo", "ছবি"), () => pickPhoto(d => got(d && { name: "photo.jpg", data: d, image: true }))],
+    ["📄 PDF", () => pickPdf(chatNow.files.mb, got)]
+  ]);
+};
+// Asks for a PDF. The phone's own picker says when a file is too large by sending its name alone.
+function pickPdf(mb, cb) {
+  if (NB && NB.pickPdf) { window.__pdfPicked = (name, data) => { window.__pdfPicked = null; cb(name ? { name, data } : null); }; NB.pickPdf(mb); return; }
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".pdf";
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    const rd = new FileReader(); rd.onload = () => cb({ name: f.name, data: rd.result }); rd.readAsDataURL(f);
+  };
+  inp.click();
+}
+ACT.chOlder = () => { chatOlder = chatNow.messages.length; chatLook(chatNow.id); };
+ACT.chMute = () => chatDo("PUT", "", { muted: !chatNow.muted });
+ACT.chStop = d => d.on ? ask(L("Stop messages with " + chatNow.name + "?", chatNow.name + "-এর সাথে বার্তা বন্ধ করবে?"), L("Nobody can write in this chat until you allow it again. We do not tell them.", "তুমি আবার চালু না করা পর্যন্ত এই চ্যাটে কেউ লিখতে পারবে না। আমরা তাকে জানাব না।"), L("Stop messages", "বার্তা বন্ধ করো"), () => chatDo("PUT", "", { stopped: true }), true) : chatDo("PUT", "", { stopped: false });
+ACT.chMore = d => {
+  const m = chatNow.messages.find(x => x.id === Number(d.id)); if (!m) return;
+  const open = m.file && !m.file.gone ? [[m.file.image ? L("See the photo larger", "ছবিটি বড় করে দেখো") : L("Open the file", "ফাইলটি খোলো"), () => { if (NB && NB.openUrl) NB.openUrl(m.file.url); else window.open(m.file.url, "_blank", "noopener"); }]] : [];
+  choices(m.mine ? L("Your message", "তোমার বার্তা") : esc(chatNow.name), [...open, m.mine
+    ? [L("Delete for both", "দুজনের কাছ থেকেই মুছে ফেলো"), () => chatDo("DELETE", "/messages/" + m.id)]
+    : [L("Report and stop messages", "রিপোর্ট করো ও বার্তা বন্ধ করো"), () => askText(L("What is wrong with this message? (optional)", "বার্তাটিতে সমস্যা কী? (না লিখলেও চলবে)"), "", L("Report", "রিপোর্ট"), v => chatDo("POST", "/messages/" + m.id + "/reports", { reason: v.slice(0, 300) }, L("Thank you. Our team will look at it.", "ধন্যবাদ। আমাদের টিম দেখবে।")))]]);
+};
 
 /* ---- one study group: its goal, group practice, weekly plan, hard chapters, posts and members. The screen stays while
    it asks the server again after each change, and keeps what the student is typing. ---- */
@@ -3062,7 +3227,7 @@ VIEWS.classes = function () {
   if (d == null) html += '<div class="empty"><span class="spin"></span></div>';
   else if (d.error) html += '<div class="empty"><div class="art">📡</div>' + esc(d.error) + "</div>";
   else {
-    if (d.classes.length) html += '<div class="small mute" style="margin:12px 4px">' + d.classes.map(c => esc(c.name) + (c.teacher ? " · " + esc(c.teacher) : "")).join("<br>") + "</div>";
+    if (d.classes.length) html += '<div class="small mute" style="margin:12px 4px">' + d.classes.map(c => '<div class="row" style="padding:4px 0"><span class="grow">' + esc(c.name) + (c.teacher ? " · " + esc(c.teacher) : "") + "</span>" + (c.teacher_id ? chatButton(c.teacher_id) : "") + "</div>").join("") + "</div>";
     html += '<h3 style="margin:16px 4px 8px">' + L("Assignments", "অ্যাসাইনমেন্ট") + "</h3>" + (d.assignments.length ? '<div class="list card" style="padding:0">' + d.assignments.map(a => {
       const due = new Date(a.due_at), state = a.completed_at ? "✅ " + L("Done", "শেষ") : a.late ? L("Past due, you can still do it", "সময় পেরিয়েছে, এখনো করতে পারো") : L("Due ", "শেষ সময় ") + due.toLocaleString(bn() ? "bn-BD" : "en-GB", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
       return '<div class="li"><span class="t"><b>' + esc(a.title) + "</b><span>" + esc(a.class_name) + " · " + state + "</span></span>" +

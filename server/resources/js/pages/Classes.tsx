@@ -31,7 +31,7 @@ export default function Classes({
     classes,
     assignments,
 }: {
-    classes: { id: number; name: string; teacher: string }[];
+    classes: { id: number; name: string; teacher: string; teacher_id: number }[];
     assignments: AssignmentState[];
 }) {
     const join = useForm({ code: '' });
@@ -59,7 +59,24 @@ export default function Classes({
             {join.errors.code && <p className="mt-1 text-sm text-bad">{join.errors.code}</p>}
 
             {classes.length > 0 && (
-                <p className="mt-3 text-sm text-mute">{classes.map((c) => `${c.name} (${c.teacher})`).join(' · ')}</p>
+                <ul className="card mt-3 divide-y divide-line px-4 text-sm">
+                    {classes.map((c) => (
+                        <li key={c.id} className="flex items-center gap-3 py-2.5">
+                            <span className="min-w-0 flex-1">
+                                <b>{c.name}</b> <span className="text-mute">{c.teacher}</span>
+                            </span>
+                            {c.teacher_id > 0 && (
+                                <button
+                                    className="btn-soft px-3 py-1.5"
+                                    aria-label={t('Write to {0}', c.teacher)}
+                                    onClick={() => router.post('/chats', { user_id: c.teacher_id })}
+                                >
+                                    {t('Message')}
+                                </button>
+                            )}
+                        </li>
+                    ))}
+                </ul>
             )}
 
             <h2 className="mt-6 text-lg font-semibold">{t('Assignments')}</h2>

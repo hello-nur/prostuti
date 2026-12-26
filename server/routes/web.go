@@ -340,6 +340,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/leaderboard", leaderboard.Show).Name("leaderboard")
 				route.Get("/quests", quests.Index).Name("quests.index")
 				route.Get("/friends", friends.Index).Name("friends.index")
+				Chats(route)
 				route.Get("/school-battle", schoolbattles.Index).Name("school-battle.index")
 				route.Get("/classes", classes.Index).Name("classes.index")
 				route.Post("/class-members", classmembers.Store).Name("class-members.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("class-joins"))

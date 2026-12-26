@@ -337,7 +337,7 @@ with sync_playwright() as p:
 
     page.goto(BASE + "/admin/notices")
     page.get_by_label("Title").fill("Browser check notice")
-    page.get_by_label("Message").fill("Model tests are open now. Good luck!")
+    page.get_by_label("Message", exact=True).fill("Model tests are open now. Good luck!")
     page.get_by_label("Link (optional)").fill("/exams")
     page.get_by_role("button", name="Publish notice").click()
     expect(page.get_by_role("status")).to_contain_text("Notice published")

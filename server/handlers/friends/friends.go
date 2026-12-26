@@ -101,7 +101,7 @@ func Data(r *web.Request, user *models.User) (map[string]any, error) {
 		"student_list": cfg.Battles.StudentList && user.LevelSlug() != actions.YoungLevel,
 		"code":         code, "findable": user.Student.Findable, "friends": friends, "requests": requests, "sent": sent,
 		"challenges": challenges, "groups": groups, "subjects": subjects,
-		"groups_on": cfg.Groups.On, "group_invites": invites,
+		"chat_on": cfg.Chats.Friends, "groups_on": cfg.Groups.On, "group_invites": invites,
 	}, nil
 }
 

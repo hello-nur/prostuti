@@ -9,6 +9,7 @@ import (
 
 	"app/actions"
 	"app/models"
+	"app/settings"
 )
 
 // Data is the classes page, shared with the app's API.
@@ -22,12 +23,21 @@ func Data(r *web.Request, user *models.User) (map[string]any, error) {
 		ID      int64  `json:"id"`
 		Name    string `json:"name"`
 		Teacher string `json:"teacher"`
+		// TeacherID opens a chat with the teacher; it is 0 while chats with teachers are off.
+		TeacherID int64 `json:"teacher_id"`
+	}
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return nil, err
 	}
 	out := make([]class, len(classes))
 	for i, c := range classes {
 		out[i] = class{ID: c.ID, Name: c.Name}
 		if c.Teacher != nil {
 			out[i].Teacher = c.Teacher.Name
+			if cfg.Chats.Teachers {
+				out[i].TeacherID = c.TeacherID
+			}
 		}
 	}
 	assignments, err := actions.StudentAssignments(r, user.ID)

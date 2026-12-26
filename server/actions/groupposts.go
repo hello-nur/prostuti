@@ -238,16 +238,22 @@ func HasContact(text string) bool {
 
 // checkText refuses rude words and contact details. Words about self-harm come first: that writer needs help, not a refusal.
 func checkText(cfg settings.Settings, text string) (worry bool, err error) {
-	switch {
-	case HasBlockedWord(text, cfg.Groups.WorryWords):
+	if HasBlockedWord(text, cfg.Groups.WorryWords) {
 		return true, nil
-	case HasBlockedWord(text, cfg.Community.BlockedWords):
-		return false, ErrPostWords
-	case HasContact(text):
-		return false, ErrPostContact
 	}
 
-	return false, nil
+	return false, checkWords(cfg, text)
+}
+
+func checkWords(cfg settings.Settings, text string) error {
+	switch {
+	case HasBlockedWord(text, cfg.Community.BlockedWords):
+		return ErrPostWords
+	case HasContact(text):
+		return ErrPostContact
+	}
+
+	return nil
 }
 
 // CreateGroupPost posts in a group, or comments under a post. A post with words about self-harm is saved but hidden, and

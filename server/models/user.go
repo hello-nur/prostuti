@@ -86,12 +86,19 @@ type User struct {
 	// StudyVersion is bn or en, the version of the curriculum this student studies in.
 	StudyVersion      string     `json:"-" db:",default"`
 	DeleteRequestedAt *time.Time `json:"delete_requested_at"`
-	CreatedAt         time.Time  `json:"created_at"`
-	UpdatedAt         time.Time  `json:"updated_at"`
+	// PremiumUntil is when their premium ends; nil or past is the free plan.
+	PremiumUntil *time.Time `json:"-"`
+	CreatedAt    time.Time  `json:"created_at"`
+	UpdatedAt    time.Time  `json:"updated_at"`
 
 	Student *Student `json:"student,omitzero" model:"has_one"`
 
 	access *Access
+}
+
+// IsPremium reports whether the account has premium at that moment.
+func (u *User) IsPremium(now time.Time) bool {
+	return u.PremiumUntil != nil && u.PremiumUntil.After(now)
 }
 
 func CurrentUser(ctx context.Context) *User {

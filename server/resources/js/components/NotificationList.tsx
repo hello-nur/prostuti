@@ -11,6 +11,7 @@ const kinds: Record<string, string> = {
     support: '💬',
     staff: '💬',
     ai: '✨',
+    chat: '💬',
 };
 
 const when = (iso: string) =>

@@ -226,3 +226,15 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 **Admin:** Community has the switch, typed posts on or off, all limits, the ready-made messages, the words that may mean a student needs help and the help text. It lists the posts to check: reported ones, and those about self-harm, which are hidden at once and reach staff at any hour. Staff see each group's members, find groups that mix ages, remove a member, and close reports so that a paused group can take new members. Permission: `students.edit`. Every decision is in the audit log.
 
 **Tests:** `server/tests/feature/groups_test.go`; a leader on the website and a member in the app in `server/tests/browser/groups.cjs`.
+
+### S.19 Private chats
+
+- [x] Done, on the website and in the app. Typing, photos and files start switched off for students.
+
+**Build:** two friends of about the same age, a teacher and the students of their classes, teachers and staff with admins, and staff with each other can write in private. Class 1–5 students write only among themselves and only ready-made messages. Phone numbers, emails, links and rude words are refused in student chats. A message about self-harm shows the writer where to get help and calls staff at any hour. Anyone can mute or stop a chat; a report hides the message, stops the chat and reaches staff. A message shows at once while it is being sent, and can be sent again when the network fails.
+
+**Photos and files:** students send photos and PDFs, teachers and staff also Office files and text. A photo is drawn again, so it does not carry the place it was taken. Everything is on the private disk, outside the backups, and only the two people can open it. After 24 hours nobody can open it, and a job that runs every five minutes deletes it. A reported file stays until staff check it, for 7 more days at most, and only they can open it.
+
+**Admin:** Chat checks and rules has a switch for each kind of chat, for typing, for files and for keeping reported files, and separate limits for free students, premium students, and teachers and staff: messages and files a day, largest file, and how long files and messages stay (messages stay for good at first). `users.premium_until` decides who has premium; there is no way to buy or give it yet. Staff who check chats read reported messages and the chats of teachers with students, and every look is in the audit log. Permissions: `chats.check`, `chats.answer`.
+
+**Tests:** `server/tests/feature/chats_test.go`; a student on the website, a friend in the app, a teacher and an admin in `server/tests/browser/chats.cjs`.

@@ -1,10 +1,11 @@
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { confirmAction } from '@/components/confirm';
 import { type Homework, HomeworkRow } from '@/components/Homework';
 import Icon from '@/components/Icon';
 import TeacherLayout from '@/layouts/TeacherLayout';
 import { t } from '@/lib/lang';
+import type { SharedProps } from '@/types';
 
 interface Student {
     user_id: number;
@@ -19,11 +20,15 @@ export default function TeacherClass({
     classroom,
     homework,
     students,
+    chat_on,
 }: {
     classroom: { id: number; name: string; invite_code: string };
     homework: Homework[];
     students: Student[];
+    /** Whether staff let teachers and students chat. */
+    chat_on: boolean;
 }) {
+    const { auth } = usePage<SharedProps>().props;
     const [copied, setCopied] = useState(false);
     const at = `/teacher/classes/${classroom.id}`;
     const copy = () => {
@@ -101,6 +106,16 @@ export default function TeacherClass({
                             <b className="tabular-nums">{s.practised}</b>{' '}
                             <span className="text-mute">{t('chapters done well')}</span>
                         </span>
+                        {chat_on && (
+                            <button
+                                type="button"
+                                className="btn-soft px-3 py-1.5"
+                                aria-label={t('Write to {0}', s.name)}
+                                onClick={() => router.post(auth.user!.chat_home, { user_id: s.user_id })}
+                            >
+                                {t('Message')}
+                            </button>
+                        )}
                     </li>
                 ))}
                 {students.length === 0 && (

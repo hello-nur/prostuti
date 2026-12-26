@@ -17,6 +17,7 @@ import (
 // Teacher registers the teacher panel. Every route needs classes.teach and reaches only the teacher's own classes.
 func Teacher(route *routing.Router) {
 	route.Get("/", teacherhome.Show).Name("home")
+	Chats(route)
 	route.Resource("classes", routing.Resource{
 		Index:   teacherclasses.Index,
 		Store:   teacherclasses.Store,
