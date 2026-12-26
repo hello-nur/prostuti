@@ -24,6 +24,14 @@ type AccountExport struct {
 	Streak     *ExportStreak   `json:"streak"`
 	Attempts   []ExportAttempt `json:"attempts"`
 	XP         []ExportXP      `json:"xp"`
+	// Messages are those the student wrote in chats, not what others wrote to them.
+	Messages []ExportMessage `json:"messages"`
+}
+
+type ExportMessage struct {
+	To     string    `json:"to" db:"to_name"`
+	Body   string    `json:"body" db:"body"`
+	SentAt time.Time `json:"sent_at" db:"created_at"`
 }
 
 type ExportStreak struct {
@@ -115,6 +123,12 @@ func ExportAccount(ctx context.Context, userID int64) (AccountExport, error) {
 		return out, fmt.Errorf("export xp: %w", err)
 	}
 	out.XP = xp
+
+	out.Messages, err = db.Select[ExportMessage](ctx, `select o.name as to_name, m.body, m.created_at from chat_messages m join chats c on c.id = m.chat_id
+		join users o on o.id = case when c.low_id = m.user_id then c.high_id else c.low_id end where m.user_id = ? order by m.id`, userID)
+	if err != nil {
+		return out, fmt.Errorf("export messages: %w", err)
+	}
 
 	return out, nil
 }

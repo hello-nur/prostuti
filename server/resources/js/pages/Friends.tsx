@@ -99,6 +99,7 @@ export default function Friends({
     groups_on,
     group_invites,
     subjects,
+    chat_on,
 }: {
     code: string;
     findable: boolean;
@@ -118,6 +119,8 @@ export default function Friends({
     groups_on: boolean;
     group_invites: GroupInvite[];
     subjects: Subject[];
+    /** Whether staff let friends chat. */
+    chat_on: boolean;
 }) {
     const { errors } = usePage<SharedProps & { errors: Record<string, string> }>().props;
     const add = useForm({ code: '' });
@@ -220,9 +223,19 @@ export default function Friends({
             )}
 
             <h2 className="mt-6 text-lg font-semibold">{t('Your friends')}</h2>
+            {errors.chat && <Errors errors={{ chat: errors.chat }} />}
             <ul className="card mt-2 divide-y divide-line px-4 text-sm">
                 {friends.map((f) => (
                     <PersonRow key={f.friendship_id} person={f}>
+                        {chat_on && (
+                            <button
+                                className="btn-pri mr-3 px-3 py-1.5"
+                                aria-label={t('Write to {0}', f.name)}
+                                onClick={() => router.post('/chats', { user_id: f.user_id }, { preserveScroll: true })}
+                            >
+                                {t('Message')}
+                            </button>
+                        )}
                         <button
                             className="mr-3 text-xs text-mute hover:text-bad"
                             onClick={() => reportUser(f.user_id, f.name, 'friends')}

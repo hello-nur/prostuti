@@ -25,7 +25,9 @@ var ErrNotPicture = errors.New("send a JPEG, PNG or GIF picture")
 
 // CompressPicture shrinks a picture to at most MediaSide pixels on its longest side and stores it as a JPEG, which
 // keeps question pictures small for students on mobile data.
-func CompressPicture(data []byte) ([]byte, error) {
+func CompressPicture(data []byte) ([]byte, error) { return shrinkPicture(data, MediaSide) }
+
+func shrinkPicture(data []byte, side int) ([]byte, error) {
 	src, _, err := image.Decode(bytes.NewReader(data))
 	if err != nil {
 		return nil, ErrNotPicture
@@ -35,7 +37,7 @@ func CompressPicture(data []byte) ([]byte, error) {
 	if w == 0 || h == 0 {
 		return nil, ErrNotPicture
 	}
-	scale := min(1, float64(MediaSide)/float64(max(w, h)))
+	scale := min(1, float64(side)/float64(max(w, h)))
 	nw, nh := max(1, int(float64(w)*scale)), max(1, int(float64(h)*scale))
 
 	// White behind transparent parts, since JPEG has no transparency.

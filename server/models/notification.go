@@ -19,6 +19,8 @@ const (
 	NoteStaff = "staff"
 	// NoteAI says that something the student asked the AI for is ready.
 	NoteAI = "ai"
+	// NoteChat is a new private message.
+	NoteChat = "chat"
 )
 
 // PushSubscription is one phone (a Firebase token) or browser (a web push endpoint) that receives notifications.
@@ -54,7 +56,7 @@ func (p NotificationPrefs) Allows(kind string) bool {
 		return p.Reminders
 	case NoteNews:
 		return p.News
-	case NoteSocial:
+	case NoteSocial, NoteChat:
 		return p.Social
 	case NoteClasses:
 		return p.Classes

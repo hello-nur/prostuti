@@ -388,6 +388,16 @@ const places: AdminPlace[] = [
                 needs: ['students.edit'],
                 also: 'moderation',
             },
+            {
+                href: '/admin/chat-checks',
+                label: 'Chat checks and rules',
+                labelBn: 'চ্যাট যাচাই ও নিয়ম',
+                hint: 'Reported messages, who can chat with whom',
+                icon: 'chat',
+                tone: 'red',
+                needs: ['chats.check'],
+                also: 'message turn on off typing report teacher student',
+            },
         ],
     },
     {
@@ -398,6 +408,16 @@ const places: AdminPlace[] = [
         titleBn: 'বার্তা ও সাহায্য',
         icon: 'megaphone',
         items: [
+            {
+                href: '/admin/chats',
+                label: 'Staff chat',
+                labelBn: 'স্টাফ চ্যাট',
+                hint: 'Write to teachers, admins and other staff',
+                icon: 'chat',
+                tone: 'blue',
+                needs: ['dashboard.view'],
+                also: 'private message talk',
+            },
             {
                 href: '/admin/notices',
                 label: 'Notices',

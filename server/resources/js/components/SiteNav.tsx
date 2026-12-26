@@ -174,6 +174,13 @@ const groups: Group[] = [
                 tone: 'green',
             },
             {
+                href: '/chats',
+                label: t('Messages'),
+                hint: t('Write to friends and your teachers'),
+                icon: 'chat',
+                tone: 'blue',
+            },
+            {
                 href: '/battles',
                 label: t('Live battle'),
                 hint: t('Same questions, same time, 2 or more students'),

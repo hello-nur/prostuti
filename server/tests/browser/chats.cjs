@@ -1,0 +1,300 @@
+/* Browser run-through of private chats: a student on the website, their friend in the Android app's web code, a teacher in
+   the teacher panel and an admin.
+
+   Friends send ready-made messages, then type once staff allow it. A phone number is refused, a report stops the chat and
+   reaches staff, and a teacher writes with a student of their class and with the admin.
+
+   Usage: node tests/browser/chats.cjs   (needs Playwright for Node)
+   Env: BASE (DEV_LOGIN=true and a freshly seeded database; default http://127.0.0.1:8000), APP (where ../web is served,
+        default http://127.0.0.1:5500), DATABASE_URL (needs psql on PATH or PSQL), ADMIN_EMAIL (one of the server's
+        ADMIN_EMAILS), OUT (screenshot folder), CHROMIUM (a Chromium binary, optional). */
+const { execFileSync } = require('node:child_process');
+const { createHash, createHmac } = require('node:crypto');
+const { mkdirSync } = require('node:fs');
+const { chromium, expect: plain } = require('playwright/test');
+
+const BASE = process.env.BASE || 'http://127.0.0.1:8000';
+const APP = process.env.APP || 'http://127.0.0.1:5500';
+const OUT = process.env.OUT || 'shots';
+const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 };
+const DESK = { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 };
+const TOKEN = 'pst_chat-check';
+const expect = plain.configure({ timeout: 8000 });
+const errors = [];
+mkdirSync(OUT, { recursive: true });
+
+const step = (name) => console.log('✓', name);
+const sql = (query) =>
+    execFileSync(process.env.PSQL || 'psql', [process.env.DATABASE_URL, '-Atqc', query], { encoding: 'utf8' }).trim();
+
+async function shot(page, name) {
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: true });
+    const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+    if (!fits) errors.push(`${name} is wider than the screen`);
+}
+
+async function open(browser, screen) {
+    const page = await (await browser.newContext(screen)).newPage();
+    page.setDefaultTimeout(8000);
+    page.on('console', (m) => {
+        if (m.type() === 'error' && !m.text().includes('Failed to load resource'))
+            errors.push(`${page.url()}: ${m.text()}`);
+    });
+    page.on('pageerror', (e) => errors.push(`${page.url()}: ${e}`));
+    return page;
+}
+
+async function signIn(browser, name, email, screen) {
+    const page = await open(browser, screen);
+    await page.goto(`${BASE}/login`);
+    await page.getByRole('button', { name: 'English', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.fill('input[name=name]', name);
+    await page.fill('input[name=email]', email);
+    await page
+        .locator('form', { has: page.locator('input[name=email]') })
+        .getByRole('button')
+        .last()
+        .click();
+    await expect(page).not.toHaveURL(/\/login$/);
+    sql(`insert into students (user_id, level, track, created_at, updated_at)
+        select id, 'ssc', 'ssc-science', now(), now() from users where email = '${email}'
+        on conflict (user_id) do update set level = 'ssc', track = 'ssc-science'`);
+    return page;
+}
+
+function totp(secret) {
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    const bits = [...secret.replace(/[\s=]/g, '').toUpperCase()]
+        .map((c) => letters.indexOf(c).toString(2).padStart(5, '0'))
+        .join('');
+    const key = Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)));
+    const step = Buffer.alloc(8);
+    step.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+    const digest = createHmac('sha1', key).update(step).digest();
+    const code = digest.readUInt32BE(digest[digest.length - 1] & 15) & 0x7fffffff;
+    return String(code % 1000000).padStart(6, '0');
+}
+
+async function staff(browser) {
+    const page = await signIn(browser, 'Prostuti Owner', process.env.ADMIN_EMAIL || 'admin@prostuti.local', DESK);
+    await page.goto(`${BASE}/admin/chat-checks`);
+    if (await page.getByLabel('Code from your app').count()) {
+        await page.getByLabel('Code from your app').fill(totp(await page.locator('code').first().innerText()));
+        await page.getByRole('button', { name: 'Turn on' }).click();
+        await expect(page.getByRole('link', { name: 'Go to admin' })).toBeVisible();
+        await page.goto(`${BASE}/admin/chat-checks`);
+    }
+    if (!page.url().endsWith('/admin/chat-checks'))
+        throw new Error('this admin already has two-factor on; use a fresh database or another ADMIN_EMAIL');
+    page.on('dialog', (d) => d.accept());
+    return page;
+}
+
+const idOf = (email) => Number(sql(`select id from users where email = '${email}'`));
+
+async function run(browser) {
+    const boss = await staff(browser);
+    const rafi = await signIn(browser, 'Rafi Hasan', 'rafi.chat@example.com', DESK);
+    await (await signIn(browser, 'মিতু রহমান', 'mitu.chat@example.com', PHONE)).context().close();
+    const [rafiId, mituId] = [idOf('rafi.chat@example.com'), idOf('mitu.chat@example.com')];
+    sql(`insert into friendships (user_id, friend_id, accepted_at, created_at, updated_at) values (${rafiId}, ${mituId}, now(), now(), now());
+        delete from api_tokens where user_id = ${mituId}; insert into api_tokens (user_id, name, token_hash, created_at, updated_at)
+        values (${mituId}, 'check', '${createHash('sha256').update(TOKEN).digest('hex')}', now(), now())`);
+
+    await rafi.goto(BASE + '/friends');
+    await rafi.getByRole('button', { name: 'Write to মিতু রহমান' }).click();
+    await expect(rafi.getByRole('heading', { name: 'মিতু রহমান' })).toBeVisible();
+    await expect(rafi.getByLabel('Write a message')).toHaveCount(0);
+    await rafi.getByRole('button', { name: "Let's practise together" }).click();
+    await expect(rafi.locator('ol').getByText("Let's practise together")).toBeVisible();
+    await shot(rafi, 'web-chat-ready');
+    step('A friend sends a ready-made message');
+
+    await boss.getByLabel('Friends can type to each other').check();
+    await boss.getByLabel('Students and teachers can type to each other').check();
+    await boss.getByLabel('Friends can send photos and files').check();
+    await boss.getByLabel('Students and teachers can send photos and files').check();
+    await boss
+        .getByRole('group', { name: /Free students/ })
+        .getByLabel('Largest file (MB)')
+        .fill('1');
+    await boss.getByRole('button', { name: 'Save chat rules' }).click();
+    await expect(boss.getByText('Chat rules saved.')).toBeVisible();
+    await shot(boss, 'admin-chat-rules');
+    step('Staff turn typing and files on, and set the free limits');
+
+    const app = await open(browser, PHONE);
+    await app.goto(APP);
+    await app.evaluate(
+        ([token, server, id]) =>
+            localStorage.setItem(
+                'prostuti_v1',
+                JSON.stringify({
+                    aiChecked: true,
+                    settings: { lang: 'bn', server },
+                    profile: { name: 'মিতু রহমান', exam: 'SSC', group: 'science', version: 'bn' },
+                    acct: { token, user: { id, name: 'মিতু রহমান' }, unread: 0, trackErr: '' },
+                }),
+            ),
+        [TOKEN, BASE, mituId],
+    );
+    await app.goto(APP);
+    await app.evaluate("window.__pushOpen('/chats')");
+    await expect(app.getByText('চলো একসাথে অনুশীলন করি')).toBeVisible();
+    await shot(app, 'app-chats');
+    await app.locator('[data-a="chOpen"]').first().click();
+    await app.locator('#chText').fill('আমার নম্বর ০১৭১২৩৪৫৬৭৮');
+    await app.locator('[data-a="chSend"]').click();
+    await expect(app.getByText('ফোন নম্বর, ইমেইল ও লিংক দেওয়া যাবে না')).toBeVisible();
+    await expect(app.locator('#chText')).toHaveValue('আমার নম্বর ০১৭১২৩৪৫৬৭৮');
+    await app.locator('#chText').fill('চলো, পদার্থবিজ্ঞান দিয়ে শুরু করি।');
+    await app.locator('[data-a="chSend"]').click();
+    await expect(app.locator('[role=log]').getByText('পদার্থবিজ্ঞান দিয়ে শুরু')).toBeVisible();
+    await expect(app.locator('#chText')).toHaveValue('');
+    step('The friend answers in the app; a phone number is refused');
+
+    // A photo from the website: shown at once, then opened in the app, which sends a PDF back.
+    const photo = await rafi.evaluate(() => {
+        const c = document.createElement('canvas');
+        [c.width, c.height] = [2400, 1600];
+        const pen = c.getContext('2d');
+        pen.fillStyle = '#fdf6e3';
+        pen.fillRect(0, 0, 2400, 1600);
+        pen.fillStyle = '#234';
+        pen.font = '160px sans-serif';
+        ['F = ma', 'm = 5 kg, a = 2 m/s²', 'F = 10 N'].forEach((line, i) => pen.fillText(line, 160, 400 + i * 400));
+        return c.toDataURL('image/png').split(',')[1];
+    });
+    await rafi
+        .getByLabel('Send a photo or file')
+        .first()
+        .setInputFiles({
+            name: 'homework.png',
+            mimeType: 'image/png',
+            buffer: Buffer.from(photo, 'base64'),
+        });
+    await expect(rafi.getByText('homework.jpg')).toBeVisible();
+    await rafi.getByLabel('Write a message').fill('Is this right?');
+    await rafi.route('**/messages', async (route) => {
+        await new Promise((done) => setTimeout(done, 1200));
+        await route.continue();
+    });
+    await rafi.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(rafi.locator('ol').getByText('Is this right?')).toBeVisible({ timeout: 500 });
+    await expect(rafi.getByText('Sending…')).toBeVisible();
+    await expect(rafi.getByText(/^Will be deleted on/)).toBeVisible();
+    await expect(rafi.getByText('Sending…')).toHaveCount(0);
+    await rafi.unroute('**/messages');
+    await expect(app.locator('[role=log] img')).toBeVisible();
+    await expect.poll(() => app.locator('[role=log] img').evaluate((i) => i.naturalWidth)).toBe(1600);
+    const choose = async (name, size) => {
+        const picked = app.waitForEvent('filechooser');
+        await app.locator('[data-a="chFile"]').click();
+        await app.getByRole('button', { name: 'PDF' }).click();
+        await (
+            await picked
+        ).setFiles({ name, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 '.padEnd(size, 'x')) });
+    };
+    await choose('big.pdf', 2 << 20);
+    await expect(app.getByText('ফাইল সর্বোচ্চ ১ MB হতে পারে।')).toBeVisible();
+    await choose('chapter-2.pdf', 300 << 10);
+    await app.locator('[data-a="chSend"]').click();
+    await expect(app.locator('[role=log]').getByText('chapter-2.pdf')).toBeVisible();
+    const download = rafi.waitForEvent('download');
+    await rafi.getByRole('link', { name: /chapter-2\.pdf/ }).click();
+    if ((await download).suggestedFilename() !== 'chapter-2.pdf') throw new Error('the PDF came with another name');
+    step('A photo and a PDF go both ways, and a file over the limit is refused');
+
+    // The answer comes in by itself, and what Rafi is typing stays.
+    await rafi.getByLabel('Write a message').fill('Yes, chapter 2');
+    await expect(rafi.locator('ol').getByText('পদার্থবিজ্ঞান দিয়ে শুরু')).toBeVisible();
+    await expect(rafi.getByLabel('Write a message')).toHaveValue('Yes, chapter 2');
+    await rafi.route('**/messages', (route) => route.abort());
+    await rafi.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(rafi.getByText('Not sent')).toBeVisible();
+    await rafi.unroute('**/messages');
+    await rafi.getByRole('button', { name: 'Send again' }).click();
+    await expect(rafi.getByText('Not sent')).toHaveCount(0);
+    await expect(rafi.locator('ol').getByText('Yes, chapter 2')).toHaveCount(1);
+    step('A message that did not go is sent again');
+    await app.locator('#chText').fill('ঠিক আছে');
+    await expect(app.locator('[role=log]').getByText('Yes, chapter 2')).toBeVisible();
+    await expect(app.locator('#chText')).toHaveValue('ঠিক আছে');
+    await shot(app, 'app-chat');
+    await shot(rafi, 'web-chat');
+    await rafi.setViewportSize(PHONE.viewport);
+    await shot(rafi, 'web-chat-phone');
+    await rafi.goto(BASE + '/chats');
+    await shot(rafi, 'web-chats-phone');
+    await rafi.setViewportSize(DESK.viewport);
+    step('New messages show by themselves and keep what is being typed');
+
+    await app.locator('[data-a="chMore"]').last().click();
+    await app.getByRole('button', { name: 'রিপোর্ট করো ও বার্তা বন্ধ করো' }).click();
+    await app.locator('#gpAsk').fill('খারাপ কথা');
+    await app.locator('#gpOk').click();
+    await expect(app.getByText('তুমি এই চ্যাটে বার্তা বন্ধ করেছ।')).toBeVisible();
+    await boss.reload();
+    await expect(boss.getByText('Why it was reported: খারাপ কথা')).toBeVisible();
+    await shot(boss, 'admin-chat-checks');
+    await boss.setViewportSize(PHONE.viewport);
+    await shot(boss, 'admin-chat-checks-phone');
+    await boss.setViewportSize(DESK.viewport);
+    await boss.getByRole('button', { name: 'Keep it' }).click();
+    await expect(boss.getByText('No messages to check.')).toBeVisible();
+    step('A report stops the chat and reaches staff');
+
+    const teacher = await signIn(browser, 'Salma Akter', 'salma.chat@example.com', DESK);
+    const salma = idOf('salma.chat@example.com');
+    sql(`insert into user_roles (user_id, role_id, scope, created_at, updated_at) select ${salma}, id, '{}', now(), now() from roles where slug = 'teacher';
+        update users set role = 'teacher', two_factor_policy = 'optional' where id = ${salma};
+        insert into classrooms (teacher_id, name, invite_code, created_at, updated_at) values (${salma}, 'Class 9 Physics', 'CHAT99', now(), now());
+        insert into classroom_members (classroom_id, user_id, created_at, updated_at) select id, ${rafiId}, now(), now() from classrooms where invite_code = 'CHAT99'`);
+    await rafi.goto(BASE + '/classes');
+    await rafi.getByRole('button', { name: 'Write to Salma Akter' }).click();
+    await rafi.getByLabel('Write a message').fill('I did not understand question 4 of the homework.');
+    await rafi.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(rafi.locator('ol').getByText('question 4')).toBeVisible();
+    await teacher.goto(BASE + '/teacher/chats');
+    await teacher.getByRole('link', { name: /Rafi Hasan/ }).click();
+    await teacher.getByLabel('Write a message').fill('Use the second law. I will show it tomorrow.');
+    await teacher.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(teacher.locator('ol').getByText('second law')).toBeVisible();
+    await shot(teacher, 'teacher-chat');
+    await teacher.goto(BASE + '/teacher/chats');
+    await shot(teacher, 'teacher-chats');
+    await teacher.getByRole('button', { name: 'Write to Prostuti Owner' }).click();
+    await teacher.getByLabel('Write a message').fill('Can you add my school to the list?');
+    await teacher.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(teacher.locator('ol').getByText('my school')).toBeVisible();
+    await boss.goto(BASE + '/admin/chats');
+    await boss.getByRole('link', { name: /Salma Akter/ }).click();
+    await expect(boss.locator('ol').getByText('my school')).toBeVisible();
+    await shot(boss, 'admin-chat');
+    await boss.goto(BASE + '/admin/chat-checks');
+    await boss.getByRole('link', { name: /Salma Akter and Rafi Hasan/ }).click();
+    await expect(boss.getByText('question 4')).toBeVisible();
+    step('A teacher writes with a student and the admin, and staff can read the class chat');
+}
+
+(async () => {
+    const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : undefined);
+    try {
+        await run(browser);
+    } catch (e) {
+        // What every page showed when it went wrong.
+        const pages = browser.contexts().flatMap((c) => c.pages());
+        for (const [i, page] of pages.entries()) await page.screenshot({ path: `${OUT}/failed-${i}.png` });
+        throw e;
+    } finally {
+        await browser.close();
+    }
+    if (errors.length) throw new Error(errors.join('\n'));
+    console.log('all good');
+})().catch((e) => {
+    console.error(e);
+    process.exit(1);
+});

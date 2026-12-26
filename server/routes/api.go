@@ -1,6 +1,10 @@
 package routes
 
 import (
+	"app/handlers/chatfiles"
+	"app/handlers/chatmessagereports"
+	"app/handlers/chatmessages"
+	"app/handlers/chats"
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -46,6 +50,10 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Post("/auth/google", api.GoogleLogin).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-google"))
 	route.Post("/auth/otp", api.SendCode).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-otp"))
 	route.Post("/auth/otp/verify", api.VerifyCode).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-otp-verify"))
+
+	// The link itself says whose file it is, because a picture in the app is asked for without the app's sign-in.
+	route.Get("/chat-files/{message}/{user}", chatfiles.ShowSigned).Name("api.chat-files.show").
+		Middleware(middleware.ValidateSignature{}, middleware.ThrottlePerMinute(120).WithBucket("api-chat-files"))
 
 	route.Middleware(auth.Via(api.User), middleware.ThrottlePerMinute(120).WithBucket("api-user"), gate.Seen{}).Group(func(route *routing.Router) {
 		route.Delete("/auth/token", api.Logout)
@@ -110,6 +118,13 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Post("/battles/{battle}/start", api.StartBattle)
 		route.Post("/battles/{battle}/invites", api.InviteToBattle).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-battle-invites"))
 		route.Post("/battles/{battle}/attempt", api.PlayBattle)
+		route.Get("/chats", chats.Index).Middleware(middleware.ThrottlePerMinute(120).WithBucket("api-chat-views"))
+		route.Post("/chats", chats.Store).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-chat-starts"))
+		route.Get("/chats/{chat}", chats.Show).Middleware(middleware.ThrottlePerMinute(120).WithBucket("api-chat-views"))
+		route.Put("/chats/{chat}", chats.Update)
+		route.Post("/chats/{chat}/messages", chatmessages.Store).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-chat-messages")).Limits(chatmessages.Limits)
+		route.Delete("/chats/{chat}/messages/{message}", chatmessages.Destroy)
+		route.Post("/chats/{chat}/messages/{message}/reports", chatmessagereports.Store).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-chat-reports"))
 		route.Post("/groups", api.CreateGroup).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-groups"))
 		route.Post("/groups/join", api.JoinGroup).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-group-joins"))
 		route.Delete("/groups/{group}", api.LeaveGroup)

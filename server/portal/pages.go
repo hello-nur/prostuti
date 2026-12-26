@@ -141,6 +141,10 @@ var Pages = []Page{
 	{Path: "/bookmarks", En: "Saved", Bn: "সংরক্ষিত", Who: everyone, Rule: "Always"},
 	{Path: "/friends", En: "Friends", Bn: "বন্ধু", Who: everyone, Rule: "Always"},
 	{
+		Path: "/chats", En: "Messages", Bn: "বার্তা", Who: everyone, Rule: "Students can chat with friends or teachers",
+		off: func(cfg settings.Settings, _ bool) bool { return !cfg.Chats.Friends && !cfg.Chats.Teachers },
+	},
+	{
 		Path: "/quests", En: "Quests", Bn: "লক্ষ্য ও ব্যাজ", Who: everyone, Rule: "A quest is running",
 		filled: func(ctx context.Context, _ string) (bool, error) {
 			quests, err := model.Query[models.Quest]().WhereEq("active", true).Get(ctx)

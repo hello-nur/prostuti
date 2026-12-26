@@ -3,6 +3,7 @@ import { type FormEvent, useId, useState } from 'react';
 import AdminArt from '@/components/AdminArt';
 import { useAdminMenu } from '@/components/AdminNav';
 import Bell from '@/components/Bell';
+import ChatButton from '@/components/ChatButton';
 import Icon from '@/components/Icon';
 import Logo from '@/components/Logo';
 import { Avatar, focus, usePopover } from '@/components/SiteNav';
@@ -186,6 +187,7 @@ export default function AdminHeader() {
                         </Link>
                     )}
                     <ThemeButton className="hidden size-10 place-items-center rounded-full border border-line bg-card text-mute outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-pri/40 sm:grid" />
+                    <ChatButton />
                     <Bell staff />
                     <StaffMenu user={user} />
                 </div>

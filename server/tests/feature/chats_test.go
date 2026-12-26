@@ -1,0 +1,514 @@
+package feature_test
+
+import (
+	"encoding/base64"
+	"fmt"
+	"net/url"
+	"strings"
+	"testing"
+
+	"go.laravel.com/db"
+	"go.laravel.com/laraveltest"
+	"go.laravel.com/model"
+	"go.laravel.com/storage"
+	"go.laravel.com/webtest"
+
+	"app/actions"
+	"app/database/factories"
+	"app/models"
+	"app/settings"
+	"app/tests"
+)
+
+func chatWith(t *testing.T, client *laraveltest.Client, a, b *models.User) models.Chat {
+	t.Helper()
+	chat, err := actions.OpenChat(client.Context(), a, b.ID)
+	if err != nil {
+		t.Fatalf("open a chat between %d and %d: %v", a.ID, b.ID, err)
+	}
+
+	return chat
+}
+
+func refuseChat(t *testing.T, client *laraveltest.Client, a, b *models.User, why string) {
+	t.Helper()
+	if _, err := actions.OpenChat(client.Context(), a, b.ID); err != actions.ErrChatPerson {
+		t.Fatalf("%s: want the chat refused, got %v", why, err)
+	}
+}
+
+func moveTo(t *testing.T, client *laraveltest.Client, u *models.User, level, track string) {
+	t.Helper()
+	if _, err := db.Table("students").WhereEq("user_id", u.ID).Update(client.Context(), db.Values{"level": level, "track": track}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func lastChat(t *testing.T, client *laraveltest.Client) models.ChatMessage {
+	t.Helper()
+	m, err := model.Query[models.ChatMessage]().Latest("id").First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return m
+}
+
+// classOf opens a class for the teacher with these students in it.
+func classOf(t *testing.T, client *laraveltest.Client, teacher *models.User, students ...*models.User) *models.Classroom {
+	t.Helper()
+	class, err := actions.CreateClassroom(client.Context(), teacher.ID, "Class 9 A")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range students {
+		if _, err := actions.JoinClassroom(client.Context(), s.ID, class.InviteCode); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	return class
+}
+
+// studyToo gives a staff member a class of their own, as those who try the student pages have.
+func studyToo(t *testing.T, client *laraveltest.Client, u *models.User) {
+	t.Helper()
+	level, track := "primary", "class-3"
+	u.Student = &models.Student{UserID: u.ID, Level: &level, Track: &track}
+	if err := model.Create(client.Context(), u.Student); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func say(text string) url.Values { return url.Values{"body": {text}} }
+
+func TestStudentsWriteOnlyToFriendsOfTheirAge(t *testing.T) {
+	client := tests.New(t)
+	a, b, stranger := client.Create(factories.Student), client.Create(factories.Student), client.Create(factories.Student)
+	refuseChat(t, client, &a, &stranger, "strangers")
+	client.ActingAs(&a).From("/chats").Post("/chats", url.Values{"user_id": {id(stranger.ID)}}).AssertRedirectBackWithErrors("chat")
+	makeFriends(t, client, &a, &b)
+
+	for _, c := range []struct {
+		mine, mineTrack, theirs, theirTrack string
+		ok                                  bool
+	}{
+		{"ssc", "ssc-science", "junior", "class-8", true},
+		{"ssc", "ssc-science", "hsc", "hsc-science", true},
+		{"hsc", "hsc-science", "admission", "du-a", true},
+		{"primary", "class-3", "primary", "class-5", true},
+		{"primary", "class-5", "junior", "class-6", false},
+		{"ssc", "ssc-science", "jobs", "job-bcs", false},
+		{"hsc", "hsc-science", "jobs", "job-bcs", false},
+		{"junior", "class-6", "admission", "du-a", false},
+		{"new-level", "x", "ssc", "ssc-science", false},
+	} {
+		moveTo(t, client, &a, c.mine, c.mineTrack)
+		moveTo(t, client, &b, c.theirs, c.theirTrack)
+		_, err := actions.OpenChat(client.Context(), &a, b.ID)
+		if (err == nil) != c.ok {
+			t.Errorf("%s with %s: want allowed %v, got %v", c.mine, c.theirs, c.ok, err)
+		}
+	}
+	moveTo(t, client, &a, "ssc", "ssc-science")
+	moveTo(t, client, &b, "ssc", "ssc-science")
+
+	chat := chatWith(t, client, &a, &b)
+	page := fmt.Sprintf("/chats/%d", chat.ID)
+	client.ActingAs(&stranger).Get(page).AssertNotFound()
+	client.ActingAs(&stranger).Post(page+"/messages", url.Values{"ready": {"0"}}).AssertNotFound()
+
+	// Typing starts switched off, so friends send ready-made messages.
+	client.ActingAs(&a).From(page).Post(page+"/messages", say("hello")).AssertRedirectBackWithErrors("chat")
+	client.ActingAs(&a).From(page).Post(page+"/messages", url.Values{"ready": {"0"}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&a).From(page).Post(page+"/messages", url.Values{"ready": {"1"}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&b).Get("/chats").AssertOK().AssertInertia("Chats").AssertProp("chats.0.unread", 2).AssertProp("auth.user.unread_chats", 1)
+	// Two messages before they look ring once.
+	n, err := db.Table("inbox_messages").WhereEq("user_id", b.ID).WhereEq("kind", models.NoteChat).WhereEq("url", page).Count(client.Context())
+	if err != nil || n != 1 {
+		t.Fatalf("want one notification, got %d (%v)", n, err)
+	}
+	client.ActingAs(&b).Get(page).AssertOK().AssertProp("auth.user.unread_chats", 0).AssertProp("chat.typed", false)
+	client.AssertDatabaseMissing("inbox_messages", db.Values{"user_id": b.ID, "url": page, "read_at": nil})
+	client.ActingAs(&a).Get(page).AssertProp("chat.seen_id", lastChat(t, client).ID)
+
+	// Once they are no longer friends the messages stay but nobody can write.
+	if _, err := db.Table("friendships").WhereEq("user_id", a.ID).Delete(client.Context()); err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&b).Get(page).AssertOK().AssertProp("chat.open", false)
+	client.ActingAs(&b).From(page).Post(page+"/messages", url.Values{"ready": {"0"}}).AssertRedirectBackWithErrors("chat")
+}
+
+func TestTypedChatIsKeptSafe(t *testing.T) {
+	client := tests.New(t)
+	a, b := client.Create(factories.Student), client.Create(factories.Student)
+	admin, plain := client.Create(factories.WithRole(models.AdminRole, models.Scope{})), client.Create(factories.WithRole(models.SupportRole, models.Scope{}))
+	makeFriends(t, client, &a, &b)
+	changeGroups(t, client, func(s *settings.Settings) {
+		s.Chats.TypedFriends = true
+		s.Chats.Free.PerDay = 4
+		s.Community.BlockedWords = []string{"stupid"}
+	})
+	chat := chatWith(t, client, &a, &b)
+	page := fmt.Sprintf("/chats/%d", chat.ID)
+	for _, bad := range []string{"call me 01712-345678", "you are stupid", "see www.example.com", "  "} {
+		client.ActingAs(&a).From(page).Post(page+"/messages", say(bad)).AssertRedirectBackWithErrors("chat")
+	}
+	client.ActingAs(&a).From(page).Post(page+"/messages", say("Did you finish chapter 3?")).AssertRedirectBackWithoutErrors()
+	first := lastChat(t, client)
+
+	// Words about self-harm stay with the writer, who sees where to get help, and staff are called.
+	client.ActingAs(&a).From(page).Post(page+"/messages", say("I want to die")).AssertRedirectBackWithoutErrors()
+	worry := lastChat(t, client)
+	client.ActingAs(&a).Get(page).AssertProp("chat.messages.1.hidden", true).AssertProp("chat.help_en", settings.DefaultGroups().HelpEn)
+	wantCount(t, client.ActingAs(&b).Get(page), "chat.messages", 1)
+	client.AssertDatabaseHas("inbox_messages", db.Values{"user_id": admin.ID, "url": "/admin/chat-checks"})
+	client.AssertDatabaseMissing("inbox_messages", db.Values{"user_id": plain.ID, "url": "/admin/chat-checks"})
+
+	// A private message nobody reported is not for staff to touch.
+	client.ActingAs(&admin).Put(fmt.Sprintf("/admin/chat-checks/%d", first.ID), url.Values{"action": {"delete"}}).AssertNotFound()
+	client.ActingAs(&plain).Get("/admin/chat-checks").AssertForbidden()
+
+	// A report hides the message from the reporter, stops the chat and reaches staff.
+	client.ActingAs(&a).Post(fmt.Sprintf("%s/messages/%d/reports", page, first.ID), url.Values{}).AssertNotFound()
+	client.ActingAs(&b).From(page).Post(fmt.Sprintf("%s/messages/%d/reports", page, first.ID), url.Values{"reason": {"rude"}}).AssertRedirectBackWithoutErrors()
+	wantCount(t, client.ActingAs(&b).Get(page).AssertProp("chat.stopped", true), "chat.messages", 0)
+	client.ActingAs(&a).Get(page).AssertProp("chat.open", false).AssertProp("chat.stopped", false)
+	res := client.ActingAs(&admin).Get("/admin/chat-checks").AssertOK().AssertInertia("Admin/ChatChecks").
+		AssertProp("checks.0.id", worry.ID).AssertProp("checks.1.reasons", "rude")
+	wantCount(t, res, "checks", 2)
+
+	client.ActingAs(&admin).From("/admin/chat-checks").Put(fmt.Sprintf("/admin/chat-checks/%d", first.ID), url.Values{"action": {"warn"}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&admin).From("/admin/chat-checks").Put(fmt.Sprintf("/admin/chat-checks/%d", worry.ID), url.Values{"action": {"delete"}}).AssertRedirectBackWithoutErrors()
+	wantCount(t, client.ActingAs(&admin).Get("/admin/chat-checks"), "checks", 0)
+	wantCount(t, client.ActingAs(&a).Get(page), "chat.messages", 0)
+	client.AssertDatabaseHas("inbox_messages", db.Values{"user_id": a.ID, "kind": models.NoteAccount})
+	client.AssertDatabaseHas("audit_logs", db.Values{"user_id": admin.ID, "action": "chat_message.warn"})
+
+	// Allowed again, up to the day's limit.
+	client.ActingAs(&b).From(page).Put(page, url.Values{"stopped": {"false"}}).AssertRedirectBackWithoutErrors()
+	for range 2 {
+		client.ActingAs(&a).From(page).Post(page+"/messages", say("Hello")).AssertRedirectBackWithoutErrors()
+	}
+	client.ActingAs(&a).From(page).Post(page+"/messages", say("Hello")).AssertRedirectBackWithErrors("chat")
+
+	// Only the writer deletes a message, and it goes for both.
+	last := fmt.Sprintf("%s/messages/%d", page, lastChat(t, client).ID)
+	client.ActingAs(&b).Delete(last).AssertNotFound()
+	client.ActingAs(&a).From(page).Delete(last).AssertRedirectBackWithoutErrors()
+	wantCount(t, client.ActingAs(&b).Get(page), "chat.messages", 1)
+
+	// Class 1–5 students never type, even with typing on.
+	moveTo(t, client, &a, "primary", "class-4")
+	moveTo(t, client, &b, "primary", "class-4")
+	client.ActingAs(&b).From(page).Post(page+"/messages", say("Hello")).AssertRedirectBackWithErrors("chat")
+	client.ActingAs(&b).From(page).Post(page+"/messages", url.Values{"ready": {"0"}}).AssertRedirectBackWithoutErrors()
+}
+
+func TestATeacherAndTheirStudentsWriteToEachOther(t *testing.T) {
+	client := tests.New(t)
+	teacher, other := client.Create(factories.WithRole(models.TeacherRole, models.Scope{})), client.Create(factories.WithRole(models.TeacherRole, models.Scope{}))
+	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	student, outside := client.Create(factories.Student), client.Create(factories.Student)
+	class := classOf(t, client, &teacher, &student)
+	refuseChat(t, client, &outside, &teacher, "a student outside the class")
+	refuseChat(t, client, &student, &other, "a teacher of another class")
+	refuseChat(t, client, &student, &admin, "a student and an admin")
+	changeGroups(t, client, func(s *settings.Settings) { s.Chats.TypedTeachers = true })
+
+	client.ActingAs(&student).Get("/chats").AssertProp("contacts.0.user_id", teacher.ID).AssertProp("contacts.0.about", class.Name)
+	client.ActingAs(&student).Get("/classes").AssertProp("classes.0.teacher_id", teacher.ID)
+	client.ActingAs(&teacher).Get(fmt.Sprintf("/teacher/classes/%d", class.ID)).AssertProp("chat_on", true)
+	chat := chatWith(t, client, &student, &teacher)
+	at, panel := fmt.Sprintf("/chats/%d", chat.ID), fmt.Sprintf("/teacher/chats/%d", chat.ID)
+
+	// The teacher sees a worrying message, and staff are called too.
+	client.ActingAs(&student).From(at).Post(at+"/messages", say("I want to die")).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("inbox_messages", db.Values{"user_id": teacher.ID, "url": panel})
+	client.AssertDatabaseHas("inbox_messages", db.Values{"user_id": admin.ID, "url": "/admin/chat-checks"})
+	studyToo(t, client, &teacher)
+	client.ActingAs(&teacher).Get(at).AssertRedirect("/teacher/chats")
+	client.ActingAs(&teacher).Get(panel).AssertOK().AssertInertia("Chats").AssertProp("base", "/teacher/chats").
+		AssertProp("chat.messages.0.body", "I want to die").AssertProp("chat.messages.0.worry", false)
+	client.ActingAs(&teacher).From(panel).Post(panel+"/messages", say("Write to me on teacher@example.com")).AssertRedirectBackWithErrors("chat")
+	client.ActingAs(&teacher).From(panel).Post(panel+"/messages", say("I am here. Let's talk after class.")).AssertRedirectBackWithoutErrors()
+
+	// Staff who check chats can read it, and the audit log says so.
+	client.ActingAs(&admin).Get("/admin/chat-checks?q="+url.QueryEscape(student.Name)).AssertProp("class_chats.0.id", chat.ID)
+	client.ActingAs(&admin).Get(fmt.Sprintf("/admin/class-chats/%d", chat.ID)).AssertOK().AssertInertia("Admin/ClassChat")
+	client.AssertDatabaseHas("audit_logs", db.Values{"user_id": admin.ID, "action": "chat.read", "subject_id": chat.ID})
+	client.ActingAs(&other).Get(fmt.Sprintf("/admin/class-chats/%d", chat.ID)).AssertForbidden()
+
+	// A student who leaves the class, or a closed class, ends the chat.
+	if err := model.Delete(client.Context(), class); err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&teacher).Get(panel).AssertProp("chat.open", false)
+}
+
+func TestStaffWriteToAdminsAndEachOther(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	support, reviewer := client.Create(factories.WithRole(models.SupportRole, models.Scope{})), client.Create(factories.WithRole(models.ReviewerRole, models.Scope{}))
+	teacher, other := client.Create(factories.WithRole(models.TeacherRole, models.Scope{})), client.Create(factories.WithRole(models.TeacherRole, models.Scope{}))
+	student := client.Create(factories.Student)
+	withAdmin := chatWith(t, client, &teacher, &admin)
+	chatWith(t, client, &support, &reviewer)
+	chatWith(t, client, &support, &admin)
+	refuseChat(t, client, &teacher, &support, "a teacher and other staff")
+	refuseChat(t, client, &teacher, &other, "teachers of different schools")
+	refuseChat(t, client, &student, &support, "a student and support")
+
+	school := model.Query[models.School]()
+	one, err := school.First(client.Context())
+	if db.IsNotFound(err) {
+		one = models.School{NameEn: "Test School"}
+		err = model.Create(client.Context(), &one)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, u := range []*models.User{&teacher, &other} {
+		if err := model.Create(client.Context(), &models.TeacherApplication{UserID: u.ID, SchoolID: one.ID, Status: models.Approved}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	chatWith(t, client, &teacher, &other)
+
+	// Staff share links and numbers freely, and read their chats in their own panel only.
+	panel, desk := fmt.Sprintf("/teacher/chats/%d", withAdmin.ID), fmt.Sprintf("/admin/chats/%d", withAdmin.ID)
+	client.ActingAs(&teacher).From(panel).Post(panel+"/messages", say("My number is 01712345678")).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&admin).Get(desk).AssertOK().AssertProp("chat.messages.0.body", "My number is 01712345678")
+	client.ActingAs(&support).Get(desk).AssertNotFound()
+	studyToo(t, client, &admin)
+	client.ActingAs(&admin).Post(fmt.Sprintf("/chats/%d/messages", withAdmin.ID), say("x")).AssertForbidden()
+	client.ActingAs(&admin).Post(fmt.Sprintf("%s/messages/%d/reports", desk, lastChat(t, client).ID), url.Values{}).AssertNotFound()
+	names := fmt.Sprint(client.ActingAs(&support).Get("/admin/chats").Prop[[]map[string]any]("contacts"))
+	if !strings.Contains(names, reviewer.Name) || strings.Contains(names, teacher.Name) {
+		t.Fatalf("support should be offered the reviewer and not the teacher, got %s", names)
+	}
+}
+
+func TestStaffTurnEachKindOfChatOnAndOff(t *testing.T) {
+	client := tests.New(t)
+	admin, support, reviewer := client.Create(factories.WithRole(models.AdminRole, models.Scope{})), client.Create(factories.WithRole(models.SupportRole, models.Scope{})), client.Create(factories.WithRole(models.ReviewerRole, models.Scope{}))
+	teacher := client.Create(factories.WithRole(models.TeacherRole, models.Scope{}))
+	a, b := client.Create(factories.Student), client.Create(factories.Student)
+	makeFriends(t, client, &a, &b)
+	classOf(t, client, &teacher, &a)
+	pairs := map[string][2]*models.User{"friends": {&a, &b}, "teachers": {&a, &teacher}, "admins": {&support, &admin}, "staff": {&support, &reviewer}}
+
+	rules := settings.DefaultChats()
+	save := func() {
+		t.Helper()
+		client.ActingAs(&admin).From("/admin/chat-checks").PutJSON("/admin/chat-rules", rules).AssertRedirectBackWithoutErrors()
+	}
+	for name, off := range map[string]*bool{"friends": &rules.Friends, "teachers": &rules.Teachers, "admins": &rules.Admins, "staff": &rules.Staff} {
+		*off = false
+		save()
+		for other, pair := range pairs {
+			if other == name {
+				refuseChat(t, client, pair[0], pair[1], name+" switched off")
+			} else {
+				chatWith(t, client, pair[0], pair[1])
+			}
+		}
+		*off = true
+	}
+	client.AssertDatabaseHas("audit_logs", db.Values{"action": "settings.chats_updated"})
+	client.ActingAs(&support).PutJSON("/admin/chat-rules", rules).AssertForbidden()
+}
+
+func TestTheAppHasTheSameChats(t *testing.T) {
+	client := tests.New(t)
+	a, b := client.Create(factories.Student), client.Create(factories.Student)
+	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	makeFriends(t, client, &a, &b)
+	app := tokenBrowser(t, client, &a)
+	app.GetJSON("/api/v1/chats").AssertOK().AssertJSONCount("chats", 0).AssertJSONPath("contacts.0.user_id", b.ID)
+	app.PostJSON("/api/v1/chats", map[string]any{"user_id": admin.ID}).AssertStatus(422)
+	app.PostJSON("/api/v1/chats", map[string]any{"user_id": b.ID}).AssertStatus(201)
+	chat := chatWith(t, client, &a, &b)
+	at := fmt.Sprintf("/api/v1/chats/%d", chat.ID)
+	app.PostJSON(at+"/messages", map[string]any{"ready": 0}).AssertStatus(201)
+
+	other := tokenBrowser(t, client, &b)
+	other.GetJSON("/api/v1/me").AssertOK().AssertJSONPath("unread_chats", 1)
+	other.GetJSON(at).AssertOK().AssertJSONPath("chat.name", a.Name).AssertJSONCount("chat.messages", 1)
+	other.GetJSON("/api/v1/me").AssertJSONPath("unread_chats", 0)
+	other.PostJSON(fmt.Sprintf("%s/messages/%d/reports", at, lastChat(t, client).ID), map[string]any{"reason": "rude"}).AssertNoContent()
+	other.GetJSON(at).AssertJSONPath("chat.stopped", true).AssertJSONCount("chat.messages", 0)
+	other.PutJSON(at, map[string]any{"stopped": false}).AssertNoContent()
+	app.GetJSON(at).AssertJSONPath("chat.open", true)
+	tokenBrowser(t, client, &admin).GetJSON("/api/v1/chats").AssertForbidden()
+}
+
+// aged moves the times of a message and its file into the past, as if they were sent long ago.
+func aged(t *testing.T, client *laraveltest.Client, message int64, days int) {
+	t.Helper()
+	for table, column := range map[string]string{"chat_files": "chat_message_id", "chat_messages": "id"} {
+		if _, err := db.Exec(client.Context(), `update `+table+` set expires_at = expires_at - make_interval(days => ?) where `+column+` = ?`, days, message); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func sweepChats(t *testing.T, client *laraveltest.Client) {
+	t.Helper()
+	if err := actions.SweepChats(client.Context()); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func chatBytes(t *testing.T, client *laraveltest.Client, message int64) bool {
+	t.Helper()
+	file, err := model.Query[models.ChatFile]().WhereEq("chat_message_id", message).First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	there, err := storage.Use(actions.CQDisk).Exists(client.Context(), file.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return there
+}
+
+func TestChatFilesAreDeletedAfterADay(t *testing.T) {
+	client := tests.New(t)
+	a, b, stranger := client.Create(factories.Student), client.Create(factories.Student), client.Create(factories.Student)
+	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	makeFriends(t, client, &a, &b)
+	chat := chatWith(t, client, &a, &b)
+	page := fmt.Sprintf("/chats/%d", chat.ID)
+	photo := webtest.FakeImage("file", "homework.png", 2400, 1200)
+
+	// Files start switched off, and turning them on does nothing while typing is off.
+	client.ActingAs(&a).From(page).Upload(page+"/messages", nil, photo).AssertRedirectBackWithErrors("chat")
+	changeGroups(t, client, func(s *settings.Settings) { s.Chats.FilesFriends = true })
+	client.ActingAs(&a).From(page).Upload(page+"/messages", nil, photo).AssertRedirectBackWithErrors("chat")
+	changeGroups(t, client, func(s *settings.Settings) {
+		s.Chats.TypedFriends = true
+		s.Chats.Free.FilesPerDay, s.Chats.Premium.FilesPerDay = 2, 4
+	})
+	client.ActingAs(&a).Get(page).AssertProp("chat.files.hours", 24).AssertProp("chat.files.mb", 5)
+
+	client.ActingAs(&a).From(page).Upload(page+"/messages", url.Values{"body": {"My answer"}}, photo).AssertRedirectBackWithoutErrors()
+	first := lastChat(t, client)
+	file := fmt.Sprintf("%s/messages/%d/file", page, first.ID)
+	client.ActingAs(&b).Get(page).AssertProp("chat.messages.0.body", "My answer").AssertProp("chat.messages.0.file.name", "homework.jpg").
+		AssertProp("chat.messages.0.file.width", 1600).AssertProp("chat.messages.0.file.gone", false)
+	client.ActingAs(&b).Get(file).AssertOK().AssertHeader("Content-Type", "image/jpeg").AssertHeader("X-Content-Type-Options", "nosniff")
+	client.ActingAs(&stranger).Get(file).AssertNotFound()
+	client.ActingAs(&admin).Get(fmt.Sprintf("/admin/chat-files/%d", first.ID)).AssertNotFound()
+
+	// A page or a program with another name is refused, and so are Office files from students.
+	for name, body := range map[string]string{"a.pdf": "<html>", "a.html": "<html>", "a.apk": "PK\x03\x04", "a.docx": "PK\x03\x04", "a.jpg": "no"} {
+		client.ActingAs(&a).From(page).Upload(page+"/messages", nil, webtest.File{Field: "file", Name: name, Content: []byte(body)}).AssertRedirectBackWithErrors("chat")
+	}
+	pdf := webtest.File{Field: "file", Name: "অধ্যায় ৩.pdf", Content: []byte("%PDF-1.4 notes")}
+	client.ActingAs(&a).From(page).Upload(page+"/messages", nil, pdf).AssertRedirectBackWithoutErrors()
+	second := lastChat(t, client)
+	if got := client.ActingAs(&b).Get(fmt.Sprintf("%s/messages/%d/file", page, second.ID)).AssertOK().Header.Get("Content-Disposition"); !strings.HasPrefix(got, "attachment") {
+		t.Fatalf("a PDF should be downloaded, got %q", got)
+	}
+	client.ActingAs(&a).From(page).Upload(page+"/messages", nil, pdf).AssertRedirectBackWithErrors("chat")
+
+	// Premium has its own limits.
+	if _, err := db.Exec(client.Context(), `update users set premium_until = now() + interval '1 day' where id = ?`, a.ID); err != nil {
+		t.Fatal(err)
+	}
+	premium, err := model.Find[models.User](client.Context(), a.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&premium).Get("/chats")
+	client.ActingAs(&premium).From(page).Get(page)
+	if _, err := actions.SendChat(client.Context(), &premium, &chat, actions.ChatInput{File: &actions.ChatUpload{Name: "b.pdf", Data: pdf.Content}}); err != nil {
+		t.Fatalf("premium should send a third file: %v", err)
+	}
+	third := lastChat(t, client)
+
+	// A reported file outlives its day only until staff decide, and only for them.
+	client.ActingAs(&b).From(page).Post(fmt.Sprintf("%s/messages/%d/reports", page, first.ID), url.Values{}).AssertRedirectBackWithoutErrors()
+	aged(t, client, first.ID, 1)
+	aged(t, client, second.ID, 1)
+	client.ActingAs(&a).Get(file).AssertNotFound()
+	client.ActingAs(&a).Get(page).AssertProp("chat.messages.1.file.gone", true).AssertProp("chat.messages.2.file.gone", false)
+	sweepChats(t, client)
+	if !chatBytes(t, client, first.ID) || chatBytes(t, client, second.ID) || !chatBytes(t, client, third.ID) {
+		t.Fatal("only the reported and the new file should still be there")
+	}
+	client.ActingAs(&admin).Get("/admin/chat-checks").AssertProp("checks.0.around.0.openable", true).AssertProp("checks.0.around.0.file.gone", false).
+		AssertProp("checks.0.around.1.openable", false)
+	client.ActingAs(&admin).Get(fmt.Sprintf("/admin/chat-files/%d", first.ID)).AssertOK()
+	client.ActingAs(&admin).Get(fmt.Sprintf("/admin/chat-files/%d", third.ID)).AssertNotFound()
+	client.AssertDatabaseHas("audit_logs", db.Values{"user_id": admin.ID, "action": "chat_file.read", "subject_id": first.ID})
+	client.ActingAs(&admin).From("/admin/chat-checks").Put(fmt.Sprintf("/admin/chat-checks/%d", first.ID), url.Values{"action": {"restore"}}).AssertRedirectBackWithoutErrors()
+	sweepChats(t, client)
+	if chatBytes(t, client, first.ID) {
+		t.Fatal("a checked file should be deleted")
+	}
+
+	// Without the switch, or after a week, a report does not keep it.
+	for _, c := range []struct {
+		keep bool
+		days int
+		want bool
+	}{{true, 1, true}, {false, 0, false}} {
+		changeGroups(t, client, func(s *settings.Settings) { s.Chats.KeepReported = c.keep })
+		if c.days == 1 {
+			client.ActingAs(&b).From(page).Post(fmt.Sprintf("%s/messages/%d/reports", page, third.ID), url.Values{}).AssertRedirectBackWithoutErrors()
+		}
+		aged(t, client, third.ID, c.days)
+		sweepChats(t, client)
+		if chatBytes(t, client, third.ID) != c.want {
+			t.Fatalf("keep %v: want the file there %v", c.keep, c.want)
+		}
+	}
+}
+
+func TestChatMessagesStayAsLongAsThePlanSays(t *testing.T) {
+	client := tests.New(t)
+	a, b := client.Create(factories.Student), client.Create(factories.Student)
+	makeFriends(t, client, &a, &b)
+	chat := chatWith(t, client, &a, &b)
+	page := fmt.Sprintf("/chats/%d", chat.ID)
+	ready := url.Values{"ready": {"0"}}
+	client.ActingAs(&a).From(page).Post(page+"/messages", ready).AssertRedirectBackWithoutErrors()
+	kept := lastChat(t, client)
+	changeGroups(t, client, func(s *settings.Settings) { s.Chats.Free.MessageDays = 7 })
+	client.ActingAs(&a).From(page).Post(page+"/messages", ready).AssertRedirectBackWithoutErrors()
+	short := lastChat(t, client)
+	if kept.ExpiresAt != nil || short.ExpiresAt == nil {
+		t.Fatal("only a message sent after the change should have an end")
+	}
+	aged(t, client, short.ID, 8)
+	wantCount(t, client.ActingAs(&b).Get(page), "chat.messages", 1)
+	sweepChats(t, client)
+	client.AssertDatabaseMissing("chat_messages", db.Values{"id": short.ID})
+	client.AssertDatabaseHas("chat_messages", db.Values{"id": kept.ID})
+}
+
+func TestTheAppSendsAndOpensChatFiles(t *testing.T) {
+	client := tests.New(t)
+	a, b := client.Create(factories.Student), client.Create(factories.Student)
+	makeFriends(t, client, &a, &b)
+	changeGroups(t, client, func(s *settings.Settings) { s.Chats.TypedFriends, s.Chats.FilesFriends = true, true })
+	chat := chatWith(t, client, &a, &b)
+	at := fmt.Sprintf("/api/v1/chats/%d", chat.ID)
+	app := tokenBrowser(t, client, &a)
+	big := "%PDF-" + strings.Repeat("x", 4<<20)
+	app.PostJSON(at+"/messages", map[string]any{"name": "notes.pdf", "data": "data:application/pdf;base64," + base64.StdEncoding.EncodeToString([]byte(big))}).AssertStatus(201)
+	link := ""
+	tokenBrowser(t, client, &b).GetJSON(at).AssertOK().AssertJSONPathWhere("chat.messages.0.file.url", func(v string) bool { link = v; return v != "" })
+	at2, err := url.Parse(link)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.Get(at2.RequestURI()).AssertOK().AssertHeader("Content-Type", "application/pdf")
+	client.Get(strings.Replace(at2.RequestURI(), fmt.Sprintf("/%d?", b.ID), fmt.Sprintf("/%d?", a.ID), 1)).AssertForbidden()
+	aged(t, client, lastChat(t, client).ID, 1)
+	client.Get(at2.RequestURI()).AssertNotFound()
+}

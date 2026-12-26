@@ -1,0 +1,24 @@
+package routes
+
+import (
+	"go.laravel.com/middleware"
+	"go.laravel.com/routing"
+
+	"app/handlers/chatfiles"
+	"app/handlers/chatmessagereports"
+	"app/handlers/chatmessages"
+	"app/handlers/chats"
+)
+
+// Chats registers private chats, the same on the student site and in the teacher and admin panels.
+func Chats(route *routing.Router) {
+	route.Get("/chats", chats.Index).Name("chats.index").Middleware(middleware.ThrottlePerMinute(120).WithBucket("chat-views"))
+	route.Post("/chats", chats.Store).Name("chats.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("chat-starts"))
+	route.Get("/chats/{chat}", chats.Show).Name("chats.show").Middleware(middleware.ThrottlePerMinute(120).WithBucket("chat-views"))
+	route.Put("/chats/{chat}", chats.Update).Name("chats.update")
+	route.Post("/chats/{chat}/messages", chatmessages.Store).Name("chats.messages.store").Middleware(middleware.ThrottlePerMinute(30).WithBucket("chat-messages")).
+		Limits(chatmessages.Limits)
+	route.Get("/chats/{chat}/messages/{message}/file", chatfiles.Show).Name("chats.messages.file").Middleware(middleware.ThrottlePerMinute(120).WithBucket("chat-files"))
+	route.Delete("/chats/{chat}/messages/{message}", chatmessages.Destroy).Name("chats.messages.destroy")
+	route.Post("/chats/{chat}/messages/{message}/reports", chatmessagereports.Store).Name("chats.messages.reports.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("chat-reports"))
+}

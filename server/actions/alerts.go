@@ -70,6 +70,11 @@ func StaffAlerts(ctx context.Context, user *models.User, at string) ([]StaffAler
 			return GroupPostsWaiting(ctx)
 		}, false})
 	}
+	if access.Can(permissions.ChatsCheck, models.Anywhere) {
+		checks = append(checks, check{StaffAlert{Label: "Chat messages waiting for a check", Href: chatChecks}, func() (int, error) {
+			return ChatsWaiting(ctx)
+		}, false})
+	}
 	if access.Can(permissions.TeachersApprove, models.Anywhere) {
 		checks = append(checks, check{StaffAlert{Label: "Teachers waiting for approval", Href: "/admin/teachers"}, func() (int, error) {
 			return model.Query[models.TeacherApplication]().WhereEq("status", models.Pending).Count(ctx)

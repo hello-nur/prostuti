@@ -47,6 +47,9 @@ func Me(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	resp["user"], resp["needs_profile"], resp["unread_notices"], resp["unread_inbox"] = user, !user.HasProfile(), unread, inbox
+	if resp["unread_chats"], err = actions.UnreadChats(r, user.ID); err != nil {
+		return web.Fail(err)
+	}
 	resp["experiments"] = experiments
 	resp["language"] = lang.Of(r)
 	resp["study_change_request"] = studyChange

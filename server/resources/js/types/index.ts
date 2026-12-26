@@ -35,6 +35,10 @@ export interface AuthUser {
     has_two_factor: boolean;
     unread_notices: number;
     unread_inbox: number;
+    /** Private chats with something new. */
+    unread_chats: number;
+    /** Where their chats are: /chats, /teacher/chats or /admin/chats. */
+    chat_home: string;
     experiments: string[];
     /** Named permissions the user holds in at least one scope, such as "questions.publish". */
     permissions: string[];

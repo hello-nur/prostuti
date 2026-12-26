@@ -87,6 +87,10 @@ const pictures: Record<string, string> = {
         '<path d="M4 56c0-12 8-19 18-19s18 7 18 19z" fill="#8a5cf0"/>' +
         '<circle cx="44" cy="27" r="9.5" fill="#ffb627"/>' +
         '<path d="M28 57c0-11 7-17 16-17s16 6 16 17z" fill="#ffb627"/>',
+    '/chats':
+        '<path d="M10 6h32a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H22L10 46V36a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z" fill="#3a6df0"/>' +
+        '<circle cx="16" cy="21" r="3" fill="#fff"/><circle cx="26" cy="21" r="3" fill="#fff"/><circle cx="36" cy="21" r="3" fill="#fff"/>' +
+        '<path d="M52 24a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8v8l-10-8H30a8 8 0 0 1-8-8v-4h20a10 10 0 0 0 10-10z" fill="#22b07d"/>',
     '/quests':
         '<path d="M20 34 12 60l11-4 6 6 5-24zM44 34l8 26-11-4-6 6-5-24z" fill="#ef476f"/>' +
         '<circle cx="32" cy="26" r="21" fill="#ffb627"/><circle cx="32" cy="26" r="15" fill="#ffe3a1"/>' +

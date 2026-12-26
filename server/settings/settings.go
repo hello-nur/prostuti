@@ -97,6 +97,8 @@ type Settings struct {
 
 	// Groups sets what students can do in study groups.
 	Groups Groups `json:"groups"`
+	// Chats sets who can write to whom in private, and with their own words or not.
+	Chats Chats `json:"chats"`
 
 	// Battles sets the live quiz battles: whether they are on, and their limits.
 	Battles Battles `json:"battles"`
@@ -538,6 +540,7 @@ func Defaults() Settings {
 		Leagues:              DefaultLeagues(),
 		Community:            DefaultCommunity(),
 		Groups:               DefaultGroups(),
+		Chats:                DefaultChats(),
 		Battles:              DefaultBattles(),
 		Notifications:        DefaultNotifications(),
 		CQMarking:            DefaultCQMarking(),

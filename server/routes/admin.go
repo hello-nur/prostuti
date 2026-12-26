@@ -1,6 +1,10 @@
 package routes
 
 import (
+	"app/handlers/adminchatchecks"
+	"app/handlers/adminchatfiles"
+	"app/handlers/adminchatrules"
+	"app/handlers/adminclasschats"
 	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
@@ -121,6 +125,14 @@ func Admin(route *routing.Router) {
 	route.Get("/bell", adminbell.Show).Name("bell.show").Middleware(middleware.ThrottlePerMinute(60).WithBucket("admin-bell"))
 	route.Put("/bell", adminbell.Update).Name("bell.update")
 	route.Get("/menu", adminmenu.Index).Name("menu")
+	Chats(route)
+
+	chatChecks := route.Middleware(gate.Can(permissions.ChatsCheck))
+	chatChecks.Get("/chat-checks", adminchatchecks.Index).Name("chat-checks.index")
+	chatChecks.Put("/chat-checks/{message}", adminchatchecks.Update).Name("chat-checks.update")
+	chatChecks.Get("/chat-files/{message}", adminchatfiles.Show).Name("chat-files.show")
+	chatChecks.Get("/class-chats/{chat}", adminclasschats.Show).Name("class-chats.show")
+	chatChecks.Put("/chat-rules", adminchatrules.Update).Name("chat-rules.update")
 
 	questions := route.Middleware(gate.Can(permissions.QuestionsView, permissions.QuestionsEdit))
 	questions.Resource("questions", routing.Resource{
