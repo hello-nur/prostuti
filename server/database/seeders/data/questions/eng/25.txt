@@ -1,0 +1,63 @@
+# mcq 2
+You are a student, ___?
+* aren't you
+- are you
+- don't you
+- isn't it
+= A positive sentence takes a negative tag with the same helping verb.
+
+# mcq 3
+He does not smoke, ___?
+* does he
+- doesn't he
+- is he
+- do he
+= A negative sentence takes a positive tag.
+
+# mcq 3
+She went to Sylhet yesterday, ___?
+* didn't she
+- wasn't she
+- did she
+- doesn't she
+= "Went" is simple past, so the tag uses "did".
+
+# mcq 3
+I am late, ___?
+* aren't I
+- am I
+- amn't I
+- isn't I
+= The usual tag for "I am" is "aren't I?".
+
+# mcq 4
+He hardly goes out, ___?
+* does he
+- doesn't he
+- is he
+- hasn't he
+= "Hardly" is negative in meaning, so the tag is positive.
+
+# mcq 4
+Everybody has come, ___?
+* haven't they
+- hasn't he
+- have they
+- don't they
+= For everybody, everyone and nobody the tag uses "they".
+
+# mcq 4
+Nothing is impossible, ___?
+* is it
+- isn't it
+- are they
+- aren't they
+= "Nothing" is negative, so the tag is positive, and its pronoun is "it".
+
+# mcq 3
+Open the window, ___?
+* will you
+- do you
+- are you
+- shall we
+= An order or request usually takes the tag "will you?".

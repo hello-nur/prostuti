@@ -1,0 +1,47 @@
+# mcq 2
+A graph shows sales going from 20 to 80 units. Which verb describes this?
+* increased
+- fell
+- declined
+- levelled off
+= 80 is more than 20, so the sales increased.
+
+# mcq 3
+In a graph, "The number remained steady" means ___.
+* it did not change much
+- it rose quickly
+- it fell to zero
+- it went up and down
+= "Remained steady" and "was stable" mean almost no change.
+
+# mcq 3
+Which word means a very sharp rise?
+* soared
+- dipped
+- fluctuated
+- dropped
+= "Soar" is to rise fast. "Fluctuate" is to go up and down.
+
+# mcq 3
+A pie chart shows that 50% of a family's income goes to food. Which sentence is correct?
+* Half of the income is spent on food.
+- A quarter of the income is spent on food.
+- Two-thirds of the income is spent on food.
+- All of the income is spent on food.
+= 50% means 50 out of 100, which is one half.
+
+# mcq 4
+A line graph gives data for 1990 to 2010. Which tense is mostly used to describe it?
+* simple past
+- simple future
+- present continuous
+- future perfect
+= The time is finished, so the simple past is used.
+
+# mcq 4
+Rice output was 30 tonnes in 2020 and 45 tonnes in 2023. By what percentage did it rise?
+* 50%
+- 15%
+- 33%
+- 150%
+= The rise is 15 tonnes. 15 divided by 30 is 0.5, that is 50%.

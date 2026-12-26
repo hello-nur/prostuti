@@ -1,0 +1,63 @@
+# mcq 2
+My sister wants to be ___ engineer.
+* an
+- a
+- the
+- no article
+= "Engineer" begins with a vowel sound.
+
+# mcq 3
+There is ___ university in our town.
+* a
+- an
+- the
+- no article
+= "University" begins with a "yoo" sound, which is a consonant sound.
+
+# mcq 3
+___ sun gives us heat and light.
+* The
+- A
+- An
+- No article
+= "The" is used with things that are only one of their kind.
+
+# mcq 3
+She plays ___ tabla very well.
+* the
+- a
+- an
+- no article
+= The usual rule is to put "the" before the name of a musical instrument.
+
+# mcq 3
+___ Mount Everest is the highest peak in the world.
+* No article
+- The
+- A
+- An
+= The name of a single mountain takes no article. A mountain range takes "the": the Himalayas.
+
+# mcq 4
+Which article goes before "MA"? Choose the correct sentence.
+* He is an MA in English.
+- He is a MA in English.
+- He is MA in the English.
+- He is the an MA in English.
+= The letter M is said as "em", which begins with a vowel sound.
+
+# mcq 4
+We should help ___ poor and ___ needy.
+* the, the
+- a, a
+- a, the
+- an, a
+= "The" before an adjective means the whole class of such people.
+
+# mcq 3
+We had ___ lunch at 1 p.m. yesterday.
+* no article
+- a
+- an
+- the
+= Names of meals usually take no article.

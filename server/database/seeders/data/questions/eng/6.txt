@@ -1,0 +1,79 @@
+# mcq 2
+Which sentence has an intransitive verb?
+* The baby is sleeping.
+- He wrote a letter.
+- She opened the door.
+- They play football.
+= "Sleeping" has no object. The other verbs have objects: letter, door and football.
+
+# mcq 3
+In "The soup tastes delicious", what kind of verb is "tastes"?
+* linking
+- transitive
+- auxiliary
+- causative
+= "Tastes" links the subject "soup" with the adjective "delicious".
+
+# mcq 3
+He enjoys ___ novels.
+* reading
+- to read
+- read
+- to reading
+= "Enjoy" is followed by a verb + -ing.
+
+# mcq 3
+They decided ___ the house.
+* to sell
+- selling
+- sell
+- sold
+= "Decide" is followed by to + base verb.
+
+# mcq 3
+I am looking forward to ___ you.
+* seeing
+- see
+- saw
+- have seen
+= In "look forward to", the word "to" is a preposition, so -ing follows it.
+
+# mcq 3
+In "Swimming is a good exercise", what is "Swimming"?
+* a gerund
+- a present participle
+- an infinitive
+- a finite verb
+= It works as a noun and is the subject of the sentence.
+
+# mcq 3
+In "I saw a flying bird", what is "flying"?
+* a present participle
+- a gerund
+- an infinitive
+- a main verb
+= It works as an adjective and describes the bird.
+
+# mcq 4
+Our teacher made us ___ the poem again.
+* recite
+- to recite
+- reciting
+- recited
+= After make + object, the base verb is used without "to".
+
+# mcq 4
+He had his hair ___ yesterday.
+* cut
+- cutting
+- to cut
+- cuts
+= have + object + past participle means someone else did the work. The past participle of "cut" is "cut".
+
+# mcq 4
+"He stopped smoking" means ___.
+* he no longer smokes
+- he paused in order to smoke
+- he wants to smoke
+- he smokes more than before
+= Stop + -ing means to give up something. "Stopped to smoke" would mean he paused in order to smoke.

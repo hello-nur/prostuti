@@ -32,10 +32,13 @@ func TestWrittenQuestionsAreLoadedOnceAndStaffChangesStay(t *testing.T) {
 	if len(saved) != len(written) {
 		t.Fatalf("want all %d questions saved, got %d", len(written), len(saved))
 	}
-	english := versionedChapter(t, client, "hsc_eng1", 1).SubjectID
+	english := map[int64]bool{}
+	for _, slug := range []string{"hsc_eng1", "eng"} {
+		english[versionedChapter(t, client, slug, 1).SubjectID] = true
+	}
 	for _, q := range saved {
 		language := models.BanglaVersion
-		if q.SubjectID == english {
+		if english[q.SubjectID] {
 			language = models.EnglishVersion
 		}
 		if q.Status != models.Published || q.Language != language {

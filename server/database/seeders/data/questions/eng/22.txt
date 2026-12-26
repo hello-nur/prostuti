@@ -1,0 +1,47 @@
+# mcq 3
+Which sentence uses "each of" correctly?
+* Each of the boys has a book.
+- Each of the boys have a book.
+- Each of the boy has a book.
+- Each of the boys are having a book.
+= "Each of" takes a plural noun but a singular verb.
+
+# mcq 3
+Fill in the gap: "The poor ___ often neglected."
+* are
+- is
+- was
+- has
+= "The + adjective" means a whole group of people, so the verb is plural.
+
+# mcq 4
+In which sentence does the verb agree with "number"?
+* The number of students is increasing.
+- The number of students are increasing.
+- A number of students is absent today.
+- The number of student is increasing.
+= "The number of" takes a singular verb. "A number of" means "many" and takes a plural verb.
+
+# mcq 4
+Rafi, as well as his brothers, ___ present.
+* was
+- were
+- are
+- have been
+= With "as well as", the verb agrees with the first subject. "Rafi" is singular.
+
+# mcq 4
+Fill in the gap: "Hardly had he reached the station ___ the train left."
+* when
+- than
+- then
+- as
+= "Hardly" and "scarcely" go with "when". "No sooner" goes with "than".
+
+# mcq 4
+Bread and butter ___ his usual breakfast.
+* is
+- are
+- were
+- have been
+= Bread and butter is taken as one single dish, so the verb is singular.
