@@ -1,0 +1,39 @@
+# mcq 2
+Which part of an e-mail tells the reason for writing in a few words?
+* the subject line
+- the signature
+- the Cc box
+- the attachment
+= A clear subject line helps the receiver to know the purpose before opening the e-mail.
+
+# mcq 3
+Which is the best subject line for a leave request?
+* Application for two days' leave
+- Hello
+- Important!!!
+- Please read this
+= It is short, clear and tells the exact purpose.
+
+# mcq 3
+What should you do before sending a CV with an e-mail?
+* check that the file is attached
+- write the whole CV in the subject line
+- leave the subject line empty
+- use only a nickname
+= Many people write "please find attached" and forget the file.
+
+# mcq 4
+What does "Cc" do in an e-mail?
+* It sends a copy to other people
+- It hides the subject
+- It deletes the e-mail after reading
+- It changes the font
+= "Cc" comes from "carbon copy". Everyone can see the names in this box.
+
+# mcq 3
+Why should a formal e-mail show your full name as the sender?
+* so that the receiver knows who is writing
+- so that the e-mail becomes longer
+- so that no reply is needed
+- so that the file opens faster
+= People often ignore e-mails from a name they do not know.
