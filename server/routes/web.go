@@ -50,8 +50,24 @@ import (
 	"app/handlers/friends"
 	"app/handlers/friendsettings"
 	"app/handlers/gettingstarted"
+	"app/handlers/groupbattles"
+	"app/handlers/groupclosures"
+	"app/handlers/groupcodes"
+	"app/handlers/groupinvites"
+	"app/handlers/groupleaders"
 	"app/handlers/groupmembers"
+	"app/handlers/groupnotifications"
+	"app/handlers/grouppostanswers"
+	"app/handlers/grouppostpins"
+	"app/handlers/grouppostquestions"
+	"app/handlers/grouppostreactions"
+	"app/handlers/grouppostreports"
+	"app/handlers/groupposts"
+	"app/handlers/grouppractices"
 	"app/handlers/groupreports"
+	"app/handlers/grouprequests"
+	"app/handlers/groupsittings"
+	"app/handlers/grouptasks"
 	"app/handlers/help"
 	"app/handlers/home"
 	"app/handlers/ieltsspeakings"
@@ -335,6 +351,33 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Post("/groups", studygroups.Store).Name("groups.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("groups"))
 				route.Delete("/groups/{group}", studygroups.Destroy).Name("groups.destroy")
 				route.Post("/group-members", groupmembers.Store).Name("group-members.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("group-joins"))
+				route.Get("/groups/{group}", studygroups.Show).Name("groups.show").Middleware(middleware.ThrottlePerMinute(60).WithBucket("group-views"))
+				route.Put("/groups/{group}", studygroups.Update).Name("groups.update")
+				route.Post("/groups/{group}/closure", groupclosures.Store).Name("groups.closure.store")
+				route.Post("/groups/{group}/code", groupcodes.Store).Name("groups.code.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("group-codes"))
+				route.Put("/groups/{group}/leader", groupleaders.Update).Name("groups.leader.update")
+				route.Post("/groups/{group}/invites", groupinvites.Store).Name("groups.invites.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("group-invites"))
+				route.Put("/group-invites/{group}", groupinvites.Update).Name("group-invites.update")
+				route.Delete("/group-invites/{group}", groupinvites.Destroy).Name("group-invites.destroy")
+				route.Put("/groups/{group}/requests/{user}", grouprequests.Update).Name("groups.requests.update")
+				route.Delete("/groups/{group}/requests/{user}", grouprequests.Destroy).Name("groups.requests.destroy")
+				route.Put("/groups/{group}/members/{user}", groupmembers.Update).Name("groups.members.update")
+				route.Delete("/groups/{group}/members/{user}", groupmembers.Destroy).Name("groups.members.destroy")
+				route.Put("/groups/{group}/notifications", groupnotifications.Update).Name("groups.notifications.update")
+				route.Post("/groups/{group}/practices", grouppractices.Store).Name("groups.practices.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("group-practices"))
+				route.Post("/groups/{group}/practices/{practice}/attempt", groupsittings.Store).Name("groups.practices.attempt.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("group-sittings"))
+				route.Post("/groups/{group}/battles", groupbattles.Store).Name("groups.battles.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("battle-starts"))
+				route.Post("/groups/{group}/tasks", grouptasks.Store).Name("groups.tasks.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("group-tasks"))
+				route.Put("/groups/{group}/tasks/{task}", grouptasks.Update).Name("groups.tasks.update")
+				route.Delete("/groups/{group}/tasks/{task}", grouptasks.Destroy).Name("groups.tasks.destroy")
+				route.Post("/groups/{group}/posts", groupposts.Store).Name("groups.posts.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("group-posts"))
+				route.Put("/groups/{group}/posts/{post}", groupposts.Update).Name("groups.posts.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("group-posts"))
+				route.Delete("/groups/{group}/posts/{post}", groupposts.Destroy).Name("groups.posts.destroy")
+				route.Put("/groups/{group}/posts/{post}/reaction", grouppostreactions.Update).Name("groups.posts.reaction.update").Middleware(middleware.ThrottlePerMinute(60).WithBucket("group-reactions"))
+				route.Put("/groups/{group}/posts/{post}/pin", grouppostpins.Update).Name("groups.posts.pin.update")
+				route.Put("/groups/{group}/posts/{post}/answer", grouppostanswers.Update).Name("groups.posts.answer.update")
+				route.Post("/groups/{group}/posts/{post}/reports", grouppostreports.Store).Name("groups.posts.reports.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("group-post-reports"))
+				route.Post("/groups/{group}/posts/{post}/question", grouppostquestions.Store).Name("groups.posts.question.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("group-post-questions"))
 				route.Post("/groups/{group}/reports", groupreports.Store).Name("groups.reports.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("group-reports"))
 				route.Post("/users/{user}/reports", userreports.Store).Name("users.reports.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("user-reports"))
 				route.Get("/notices", notices.Index).Name("notices.index")

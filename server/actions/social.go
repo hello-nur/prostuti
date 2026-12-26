@@ -18,13 +18,11 @@ import (
 )
 
 var (
-	ErrNoSuchCode      = errors.New("no student has this code")
-	ErrSelf            = errors.New("this is your own code")
-	ErrNotFriends      = errors.New("you can only challenge friends")
-	ErrChallengeLimit  = errors.New("you have started all of today's challenges; try again tomorrow")
-	ErrGroupFull       = errors.New("this group is full")
-	ErrNotYourTurn     = errors.New("this challenge is not for you")
-	ErrAlreadyInGroups = errors.New("you are in too many groups; leave one first")
+	ErrNoSuchCode     = errors.New("no student has this code")
+	ErrSelf           = errors.New("this is your own code")
+	ErrNotFriends     = errors.New("you can only challenge friends")
+	ErrChallengeLimit = errors.New("you have started all of today's challenges; try again tomorrow")
+	ErrNotYourTurn    = errors.New("this challenge is not for you")
 )
 
 // codeLetters leave out 0, O, 1, I and L, which are easy to mix up when read aloud.
@@ -356,133 +354,4 @@ func ChallengesOf(ctx context.Context, userID int64, only int64) ([]ChallengeVie
 	}
 
 	return out, nil
-}
-
-// GroupView is a study group as its members see it: the shared goal, the XP all members earned this week, and names.
-type GroupView struct {
-	models.StudyGroup
-	Members []string `json:"members"`
-	// People are the members with their ids, so a student can report one.
-	People  []GroupPerson `json:"people"`
-	WeekXP  int           `json:"week_xp"`
-	IsOwner bool          `json:"is_owner"`
-}
-
-// GroupPerson is one member of a study group.
-type GroupPerson struct {
-	ID   int64  `json:"id" db:"id"`
-	Name string `json:"name" db:"name"`
-}
-
-// GroupsOf lists the study groups a student belongs to.
-func GroupsOf(ctx context.Context, userID int64) ([]GroupView, error) {
-	groups, err := model.Query[models.StudyGroup]().
-		WhereIn("id", db.Table("study_group_members").WhereEq("user_id", userID).Select("study_group_id")).OrderBy("name").Get(ctx)
-	if err != nil {
-		return nil, err
-	}
-	week := LeagueWeek(date.Now(ctx))
-	out := make([]GroupView, len(groups))
-	for i, g := range groups {
-		people, err := db.Select[GroupPerson](ctx, `select u.id, u.name from study_group_members m join users u on u.id = m.user_id
-			where m.study_group_id = ? order by m.id`, g.ID)
-		if err != nil {
-			return nil, err
-		}
-		names := make([]string, len(people))
-		for j, p := range people {
-			names[j] = p.Name
-		}
-		xp, err := db.Select[int](ctx, `select cast(coalesce(sum(x.points), 0) as integer) from xp_events x
-			join study_group_members m on m.user_id = x.user_id where m.study_group_id = ? and x.day >= ?`, g.ID, week)
-		if err != nil {
-			return nil, err
-		}
-		out[i] = GroupView{StudyGroup: g, Members: names, People: people, WeekXP: xp[0], IsOwner: g.OwnerID == userID}
-	}
-
-	return out, nil
-}
-
-// CreateGroup starts a study group with the student as its first member.
-func CreateGroup(ctx context.Context, userID int64, name string, goal int) (*models.StudyGroup, error) {
-	if n, err := model.Query[models.StudyGroupMember]().WhereEq("user_id", userID).Count(ctx); err != nil || n >= 5 {
-		return nil, cmpErr(err, ErrAlreadyInGroups)
-	}
-	group := models.StudyGroup{Name: name, OwnerID: userID, InviteCode: NewCode(7), WeeklyGoal: goal}
-	err := db.Transaction(ctx, func(ctx context.Context) error {
-		if err := model.Create(ctx, &group); err != nil {
-			return err
-		}
-		return model.Create(ctx, &models.StudyGroupMember{StudyGroupID: group.ID, UserID: userID})
-	})
-
-	return &group, err
-}
-
-// JoinGroup adds the student to the group with this invite code, while it has room.
-func JoinGroup(ctx context.Context, userID int64, code string) (*models.StudyGroup, error) {
-	group, err := model.Query[models.StudyGroup]().WhereEq("invite_code", code).First(ctx)
-	if db.IsNotFound(err) {
-		return nil, ErrNoSuchCode
-	}
-	if err != nil {
-		return nil, err
-	}
-	cfg, err := settings.Get(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if n, err := model.Query[models.StudyGroupMember]().WhereEq("user_id", userID).Count(ctx); err != nil || n >= 5 {
-		return nil, cmpErr(err, ErrAlreadyInGroups)
-	}
-	members, err := model.Query[models.StudyGroupMember]().WhereEq("study_group_id", group.ID).Count(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if int(members) >= cfg.Community.GroupSize {
-		return nil, ErrGroupFull
-	}
-	_, err = db.Table("study_group_members").InsertOrIgnore(ctx, db.Values{
-		"study_group_id": group.ID, "user_id": userID, "created_at": date.Now(ctx), "updated_at": date.Now(ctx),
-	})
-
-	return &group, err
-}
-
-// LeaveGroup takes the student out of a group; the last one out closes it.
-func LeaveGroup(ctx context.Context, userID int64, group *models.StudyGroup) error {
-	if _, err := db.Table("study_group_members").WhereEq("study_group_id", group.ID).WhereEq("user_id", userID).Delete(ctx); err != nil {
-		return err
-	}
-	left, err := model.Query[models.StudyGroupMember]().WhereEq("study_group_id", group.ID).OrderBy("id").First(ctx)
-	if db.IsNotFound(err) {
-		return model.Delete(ctx, group)
-	}
-	if err != nil || group.OwnerID != userID {
-		return err
-	}
-
-	return model.Update(ctx, group, db.Values{"owner_id": left.UserID})
-}
-
-// ReportGroup notes a member's report on a group, once per member, for staff to review.
-func ReportGroup(ctx context.Context, userID int64, group *models.StudyGroup, reason string) error {
-	n, err := db.Table("study_group_reports").InsertOrIgnore(ctx, db.Values{
-		"study_group_id": group.ID, "user_id": userID, "reason": reason, "created_at": date.Now(ctx), "updated_at": date.Now(ctx),
-	})
-	if err != nil || n == 0 {
-		return err
-	}
-	_, err = db.Table("study_groups").WhereEq("id", group.ID).Update(ctx, db.Values{"reports": db.Raw("reports + 1")})
-
-	return err
-}
-
-func cmpErr(err, fallback error) error {
-	if err != nil {
-		return err
-	}
-
-	return fallback
 }

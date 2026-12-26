@@ -77,6 +77,10 @@ func Data(r *web.Request, user *models.User) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
+	invites, err := actions.GroupInvitesOf(r, user.ID)
+	if err != nil {
+		return nil, err
+	}
 	subjects, err := Subjects(r, user)
 	if err != nil {
 		return nil, err
@@ -97,6 +101,7 @@ func Data(r *web.Request, user *models.User) (map[string]any, error) {
 		"student_list": cfg.Battles.StudentList && user.LevelSlug() != actions.YoungLevel,
 		"code":         code, "findable": user.Student.Findable, "friends": friends, "requests": requests, "sent": sent,
 		"challenges": challenges, "groups": groups, "subjects": subjects,
+		"groups_on": cfg.Groups.On, "group_invites": invites,
 	}, nil
 }
 

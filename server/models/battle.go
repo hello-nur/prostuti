@@ -17,13 +17,15 @@ type Battle struct {
 	Seconds    int    `json:"seconds"`
 	MaxPlayers int    `json:"max_players"`
 	// FriendsOnly battles are those of Class 1–5 students.
-	FriendsOnly bool       `json:"friends_only" db:",default"`
-	StartsAt    *time.Time `json:"starts_at"`
-	EndsAt      *time.Time `json:"ends_at"`
-	FinishedAt  *time.Time `json:"finished_at"`
-	CancelledAt *time.Time `json:"cancelled_at"`
-	CreatedAt   time.Time  `json:"created_at"`
-	UpdatedAt   time.Time  `json:"updated_at"`
+	FriendsOnly bool `json:"friends_only" db:",default"`
+	// StudyGroupID is the study group the battle was opened from, whose members the host can invite.
+	StudyGroupID *int64     `json:"study_group_id"`
+	StartsAt     *time.Time `json:"starts_at"`
+	EndsAt       *time.Time `json:"ends_at"`
+	FinishedAt   *time.Time `json:"finished_at"`
+	CancelledAt  *time.Time `json:"cancelled_at"`
+	CreatedAt    time.Time  `json:"created_at"`
+	UpdatedAt    time.Time  `json:"updated_at"`
 
 	Subject *Subject `json:"subject,omitzero" model:"belongs_to"`
 }

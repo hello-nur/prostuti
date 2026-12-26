@@ -333,7 +333,15 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	groups := []actions.GroupName{}
+	if attempt.IsFinished() && attempt.UserID == models.CurrentUser(r).ID {
+		if groups, err = actions.GroupsToShareIn(r, attempt.UserID); err != nil {
+			return web.Fail(err)
+		}
+	}
+
 	return inertia.Render("Attempts/Show", inertia.Props{
+		"groups":    groups,
 		"battle":    battle,
 		"cards":     cards,
 		"fresh":     fresh,

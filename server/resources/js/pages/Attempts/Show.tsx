@@ -28,6 +28,7 @@ import {
     QuestionTop,
 } from '@/components/QuestionParts';
 import ReportDialog from '@/components/ReportDialog';
+import ShareQuestion from '@/components/group/ShareQuestion';
 import { ReportButton } from '@/components/StudyCardView';
 import AppLayout from '@/layouts/AppLayout';
 import { dhakaTime, type Attempt, type ConceptCard as Card } from '@/types';
@@ -101,8 +102,11 @@ export default function Show({
     battle,
     writing = null,
     problem = '',
+    groups = [],
 }: {
     problem?: string;
+    /** The study groups a finished question can be shared in. */
+    groups?: { id: number; name: string }[];
     /** The battle this sheet was played in, if any. */
     battle: number | null;
     writing?: Writing | null;
@@ -145,6 +149,7 @@ export default function Show({
             next();
         });
     const [reporting, setReporting] = useState<Question | null>(null);
+    const [sharing, setSharing] = useState<number | null>(null);
     const [filter, setFilter] = useState<'all' | 'wrong'>('all');
     const [revising, setRevising] = useState<number | null>(null);
     // Practice shows one question at a time and opens at the first one without an answer. A test is one long paper.
@@ -295,7 +300,10 @@ export default function Show({
     // Browsers slow the timers of a tab in the background, so coming back to it asks at once.
     useEffect(() => {
         if (!preparing) return;
-        const look = () => router.reload({ only: ['attempt', 'questions', 'writing', 'now', 'problem'] });
+        const look = () =>
+            router.reload({
+                only: ['attempt', 'questions', 'writing', 'now', 'problem'],
+            });
         const back = () => document.visibilityState === 'visible' && look();
         const id = setInterval(look, 2000);
         document.addEventListener('visibilitychange', back);
@@ -596,6 +604,15 @@ export default function Show({
                                                         {t('📖 Revise')}
                                                     </button>
                                                 )}
+                                                {revealed && groups.length > 0 && (
+                                                    <button
+                                                        type="button"
+                                                        className="min-h-11 text-sm font-medium text-pri hover:underline"
+                                                        onClick={() => setSharing(q.id)}
+                                                    >
+                                                        {t('Share with a group')}
+                                                    </button>
+                                                )}
                                                 {revealed && <ReportButton onClick={() => setReporting(q)} />}
                                             </div>
                                         )}
@@ -632,6 +649,7 @@ export default function Show({
                     onClose={() => setReporting(null)}
                 />
             )}
+            {sharing && <ShareQuestion questionId={sharing} groups={groups} onClose={() => setSharing(null)} />}
         </AppLayout>
     );
 }

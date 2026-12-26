@@ -113,6 +113,12 @@ func InviteToBattle(ctx context.Context, host *models.User, battle *models.Battl
 		}
 		allowed = len(found) == 1
 	}
+	if !allowed && battle.StudyGroupID != nil && !battle.FriendsOnly {
+		allowed, err = InGroup(ctx, *battle.StudyGroupID, userID)
+		if err != nil {
+			return err
+		}
+	}
 	if allowed {
 		allowed, err = fitsBattle(ctx, battle, userID)
 	}
@@ -326,6 +332,8 @@ type BattleView struct {
 	Players    []BattleSeat              `json:"players"`
 	// Together is how many right answers the players gave between them.
 	Together int `json:"together"`
+	// Group is the members of the study group the battle was opened from, still to be invited.
+	Group []Friend `json:"group"`
 	// Friends and Others are whom the host can still invite, and Search is what they looked for.
 	Friends []Friend `json:"friends"`
 	Others  []Person `json:"others"`
@@ -355,7 +363,7 @@ func ViewBattle(ctx context.Context, user *models.User, battle *models.Battle, s
 	v := &BattleView{
 		ID: battle.ID, Subject: subject.NameEn, SubjectBn: subject.NameBn, Questions: len(battle.QuestionIDs.V),
 		Seconds: battle.Seconds, MaxPlayers: battle.MaxPlayers, Stage: battle.Stage(now), StartsAt: battle.StartsAt, EndsAt: battle.EndsAt,
-		Now: now, IsHost: battle.HostID == user.ID, Players: []BattleSeat{}, Friends: []Friend{}, Others: []Person{}, Search: search.Text,
+		Now: now, IsHost: battle.HostID == user.ID, Players: []BattleSeat{}, Group: []Friend{}, Friends: []Friend{}, Others: []Person{}, Search: search.Text,
 	}
 	for _, p := range players {
 		seat := BattleSeat{
@@ -480,8 +488,23 @@ func invitable(ctx context.Context, host *models.User, battle *models.Battle, pl
 		return err
 	}
 	text := strings.ToLower(strings.TrimSpace(search.Text))
+	if battle.StudyGroupID != nil {
+		mates, err := groupMates(ctx, *battle.StudyGroupID, host.ID)
+		if err != nil {
+			return err
+		}
+		for _, m := range mates {
+			friend := slices.ContainsFunc(friends, func(f Friend) bool { return f.UserID == m.UserID })
+			if !asked(m.UserID) && (friend || !battle.FriendsOnly) && strings.Contains(strings.ToLower(m.Name), text) {
+				v.Group = append(v.Group, m)
+			}
+		}
+	}
+	inGroup := func(id int64) bool {
+		return slices.ContainsFunc(v.Group, func(f Friend) bool { return f.UserID == id })
+	}
 	for _, f := range friends {
-		if !asked(f.UserID) && strings.Contains(strings.ToLower(f.Name), text) {
+		if !asked(f.UserID) && !inGroup(f.UserID) && strings.Contains(strings.ToLower(f.Name), text) {
 			v.Friends = append(v.Friends, f)
 		}
 	}
@@ -495,7 +518,7 @@ func invitable(ctx context.Context, host *models.User, battle *models.Battle, pl
 	}
 	v.More = more
 	for _, o := range others {
-		if !asked(o.UserID) {
+		if !asked(o.UserID) && !inGroup(o.UserID) {
 			v.Others = append(v.Others, o)
 		}
 	}

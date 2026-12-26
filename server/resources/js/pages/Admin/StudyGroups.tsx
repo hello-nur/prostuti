@@ -1,5 +1,6 @@
 import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { dateText } from '@/components/format';
 import AdminLayout from '@/layouts/AdminLayout';
 
 interface Row {
@@ -11,6 +12,26 @@ interface Row {
     reports: number;
     weekly_goal: number;
     reasons: string | null;
+    people: { id: number; name: string; young: boolean }[] | null;
+    /** Class 1–5 students together with older ones, from before the rule against it. */
+    mixed: boolean;
+}
+
+interface ReportedPost {
+    id: number;
+    user_id: number;
+    name: string;
+    group: string;
+    body: string;
+    comment: boolean;
+    hidden: boolean;
+    worry: boolean;
+    reports: number;
+    reasons: string | null;
+    /** Only for posts about self-harm, so staff can call. */
+    phone: string | null;
+    guardian_phone: string | null;
+    created_at: string;
 }
 
 interface Reported {
@@ -106,14 +127,226 @@ function BattleForm({ battles }: { battles: BattleRules }) {
     );
 }
 
+interface GroupRules {
+    on: boolean;
+    max: number;
+    typed: boolean;
+    posts_per_day: number;
+    comments_per_day: number;
+    hide_after: number;
+    pause_after: number;
+    practice_questions: number;
+    practices_per_day: number;
+    ready: { en: string; bn: string }[];
+    worry_words: string[] | null;
+    help_en: string;
+    help_bn: string;
+}
+
+const lines = (text: string) =>
+    text
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+function GroupRulesForm({ rules }: { rules: GroupRules }) {
+    const form = useForm({ ...rules, worry_words: rules.worry_words ?? [] });
+    const [ready, setReady] = useState(rules.ready.map((m) => `${m.en} | ${m.bn}`).join('\n'));
+    const [words, setWords] = useState((rules.worry_words ?? []).join('\n'));
+    const number = (
+        key:
+            | 'max'
+            | 'posts_per_day'
+            | 'comments_per_day'
+            | 'hide_after'
+            | 'pause_after'
+            | 'practice_questions'
+            | 'practices_per_day',
+        label: string,
+    ) => (
+        <label className="block">
+            <span className="font-medium">{label}</span>
+            <input
+                type="number"
+                className="field mt-1"
+                value={form.data[key]}
+                onChange={(e) => form.setData(key, Number(e.target.value))}
+            />
+        </label>
+    );
+
+    return (
+        <form
+            className="card mt-6 grid gap-3 p-4 text-sm sm:grid-cols-3"
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.put('/admin/group-rules', { preserveScroll: true });
+            }}
+        >
+            <h2 className="text-lg font-semibold sm:col-span-3">Study groups · স্টাডি গ্রুপ</h2>
+            <label className="flex items-center gap-2 sm:col-span-3">
+                <input type="checkbox" checked={form.data.on} onChange={(e) => form.setData('on', e.target.checked)} />
+                <span>Students can use study groups</span>
+            </label>
+            <label className="flex items-start gap-2 sm:col-span-3">
+                <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={form.data.typed}
+                    onChange={(e) => form.setData('typed', e.target.checked)}
+                />
+                <span>
+                    Students from Class 6 up can write posts and comments
+                    <span className="block text-xs text-mute">
+                        Turn this on only when someone checks the reported posts on this page every day. Without it, and
+                        always for Class 1–5, members send only the ready-made messages below.
+                    </span>
+                </span>
+            </label>
+            {number('max', 'Most groups a student can be in')}
+            {number('posts_per_day', 'Posts a student may write a day')}
+            {number('comments_per_day', 'Comments a student may write a day')}
+            {number('hide_after', 'Reports that hide a post until you check it')}
+            {number('pause_after', 'Reports that stop new members joining a group')}
+            {number('practice_questions', 'Questions in a group practice')}
+            {number('practices_per_day', 'Practices a group may start a day')}
+            <label className="block sm:col-span-3">
+                <span className="font-medium">Ready-made messages · তৈরি বার্তা</span>
+                <span className="block text-xs text-mute">One per line: English | বাংলা</span>
+                <textarea
+                    className="field mt-1 h-36"
+                    value={ready}
+                    onChange={(e) => {
+                        setReady(e.target.value);
+                        form.setData(
+                            'ready',
+                            lines(e.target.value).map((line) => {
+                                const [en, bn = ''] = line.split('|');
+                                return { en: en.trim(), bn: bn.trim() };
+                            }),
+                        );
+                    }}
+                />
+            </label>
+            <label className="block sm:col-span-3">
+                <span className="font-medium">Words that may mean a student needs help · যে শব্দে সাহায্য লাগতে পারে</span>
+                <span className="block text-xs text-mute">
+                    One per line. A post with one of these is hidden at once, the writer sees the text below, and staff
+                    get a notification at any hour.
+                </span>
+                <textarea
+                    className="field mt-1 h-32 font-mono"
+                    value={words}
+                    onChange={(e) => {
+                        setWords(e.target.value);
+                        form.setData('worry_words', lines(e.target.value));
+                    }}
+                />
+            </label>
+            <div className="grid gap-3 sm:col-span-3 sm:grid-cols-2">
+                <label className="block">
+                    <span className="font-medium">Help text in English</span>
+                    <textarea
+                        className="field mt-1 h-28"
+                        value={form.data.help_en}
+                        onChange={(e) => form.setData('help_en', e.target.value)}
+                    />
+                </label>
+                <label className="block">
+                    <span className="font-medium">Help text in Bangla · সাহায্যের লেখা</span>
+                    <textarea
+                        className="field mt-1 h-28"
+                        value={form.data.help_bn}
+                        onChange={(e) => form.setData('help_bn', e.target.value)}
+                    />
+                </label>
+            </div>
+            <div>
+                <button className="btn-pri" disabled={form.processing}>
+                    Save group rules
+                </button>
+            </div>
+            {Object.values(form.errors).length > 0 && (
+                <p className="text-bad sm:col-span-3">{Object.values(form.errors).join(' ')}</p>
+            )}
+        </form>
+    );
+}
+
+function ReportedPosts({ posts }: { posts: ReportedPost[] }) {
+    const act = (p: ReportedPost, action: 'restore' | 'delete' | 'warn') => {
+        const asks = {
+            restore: `Show this post by ${p.name} to the group again?`,
+            delete: `Delete this post by ${p.name}?`,
+            warn: `Delete this post and send ${p.name} a warning?`,
+        };
+        if (confirm(asks[action])) router.put(`/admin/group-posts/${p.id}`, { action }, { preserveScroll: true });
+    };
+
+    return (
+        <>
+            <h2 className="mt-6 text-lg font-semibold">Study group posts to check · যে পোস্ট দেখতে হবে</h2>
+            <ul className="card mt-2 divide-y divide-line text-sm">
+                {posts.map((p) => (
+                    <li key={p.id} className={`p-3 ${p.worry ? 'bg-bad-soft/40' : ''}`}>
+                        {p.worry && (
+                            <p className="mb-1 font-semibold text-bad">
+                                This student may need help now. Call them or their guardian first.
+                            </p>
+                        )}
+                        <p>
+                            <b>{p.name}</b>{' '}
+                            <span className="text-xs text-mute">
+                                {p.comment ? 'commented' : 'posted'} in {p.group} · {dateText(p.created_at)} ·{' '}
+                                {p.reports} reports · {p.hidden ? 'hidden from members' : 'members still see it'}
+                            </span>
+                        </p>
+                        <p className="mt-1 whitespace-pre-line break-words">{p.body}</p>
+                        {p.reasons && <p className="mt-1 text-xs text-mute">Why: {p.reasons}</p>}
+                        {p.worry && !p.phone && !p.guardian_phone && (
+                            <p className="mt-1">
+                                No phone number is saved. Write to them from Students, or call their school.
+                            </p>
+                        )}
+                        {(p.phone || p.guardian_phone) && (
+                            <p className="mt-1">
+                                {p.phone && <>Student: {p.phone} </>}
+                                {p.guardian_phone && <>Guardian: {p.guardian_phone}</>}
+                            </p>
+                        )}
+                        <div className="mt-2 flex flex-wrap gap-2">
+                            <button className="btn-soft px-3 py-1.5" onClick={() => act(p, 'restore')}>
+                                Show it again
+                            </button>
+                            <button className="btn-soft px-3 py-1.5 text-bad" onClick={() => act(p, 'delete')}>
+                                Delete
+                            </button>
+                            {!p.worry && (
+                                <button className="btn-soft px-3 py-1.5 text-bad" onClick={() => act(p, 'warn')}>
+                                    Delete and warn
+                                </button>
+                            )}
+                        </div>
+                    </li>
+                ))}
+                {posts.length === 0 && <li className="p-6 text-center text-mute">No posts to check.</li>}
+            </ul>
+        </>
+    );
+}
+
 export default function StudyGroups({
     groups,
+    rules,
+    posts,
     community,
     battles,
     userReports,
     canBlock,
 }: {
     groups: Row[];
+    rules: GroupRules;
+    posts: ReportedPost[];
     community: {
         challenges_per_day: number;
         group_size: number;
@@ -124,7 +357,10 @@ export default function StudyGroups({
     userReports: Reported[];
     canBlock: boolean;
 }) {
-    const form = useForm({ ...community, blocked_words: community.blocked_words ?? [] });
+    const form = useForm({
+        ...community,
+        blocked_words: community.blocked_words ?? [],
+    });
     const [words, setWords] = useState((community.blocked_words ?? []).join('\n'));
 
     return (
@@ -133,6 +369,8 @@ export default function StudyGroups({
             <p className="mt-1 text-sm text-mute">
                 Students and groups that others reported come first. Removing a group cannot be undone.
             </p>
+
+            <ReportedPosts posts={posts} />
 
             <h2 className="mt-6 text-lg font-semibold">Reported students · অভিযোগ পাওয়া শিক্ষার্থী</h2>
             <table className="card mt-2 w-full text-sm">
@@ -220,7 +458,9 @@ export default function StudyGroups({
                     />
                 </label>
                 <label className="block sm:col-span-3">
-                    <span className="font-medium">Words not allowed in names and group names · নামে যে শব্দ চলবে না</span>
+                    <span className="font-medium">
+                        Words not allowed in names and study group posts · নাম ও পোস্টে যে শব্দ চলবে না
+                    </span>
                     <span className="block text-xs text-mute">
                         One per line. Case, spaces, dots and number-for-letter swaps (0 for o) are ignored. Words of
                         three letters or fewer only match a whole word.
@@ -250,6 +490,7 @@ export default function StudyGroups({
                 )}
             </form>
 
+            <GroupRulesForm rules={rules} />
             <BattleForm battles={battles} />
 
             <table className="card mt-6 w-full text-sm">
@@ -268,16 +509,55 @@ export default function StudyGroups({
                             <td className="p-3">
                                 <b>{g.name}</b>
                                 {g.reasons && <span className="block text-xs text-mute">{g.reasons}</span>}
+                                {g.mixed && (
+                                    <span className="mt-1 block text-xs text-bad">
+                                        Class 1–5 students are together with older ones. Remove one side.
+                                    </span>
+                                )}
+                                <details className="mt-1 text-xs">
+                                    <summary className="cursor-pointer text-pri">See members</summary>
+                                    <ul className="mt-1 space-y-1">
+                                        {(g.people ?? []).map((m) => (
+                                            <li key={m.id}>
+                                                {m.name}
+                                                {m.young && ' (Class 1–5)'}{' '}
+                                                <button
+                                                    className="ml-1 text-bad underline"
+                                                    onClick={() =>
+                                                        confirm(`Remove ${m.name} from ${g.name}?`) &&
+                                                        router.delete(`/admin/study-groups/${g.id}/members/${m.id}`, {
+                                                            preserveScroll: true,
+                                                        })
+                                                    }
+                                                >
+                                                    Remove
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </details>
                             </td>
                             <td className="p-3">{g.owner}</td>
                             <td className="p-3 text-right tabular-nums">{g.members}</td>
                             <td className="p-3 text-right tabular-nums">{g.reports}</td>
                             <td className="p-3 text-right">
+                                {g.reports > 0 && (
+                                    <button
+                                        className="btn-soft mr-2 px-3 py-1.5"
+                                        onClick={() =>
+                                            router.put(`/admin/study-groups/${g.id}`, {}, { preserveScroll: true })
+                                        }
+                                    >
+                                        Close reports
+                                    </button>
+                                )}
                                 <button
                                     className="btn-soft px-3 py-1.5 text-bad"
                                     onClick={() =>
                                         confirm(`Remove ${g.name}?`) &&
-                                        router.delete(`/admin/study-groups/${g.id}`, { preserveScroll: true })
+                                        router.delete(`/admin/study-groups/${g.id}`, {
+                                            preserveScroll: true,
+                                        })
                                     }
                                 >
                                     Remove

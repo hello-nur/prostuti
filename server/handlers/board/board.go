@@ -6,6 +6,7 @@ package board
 import (
 	"errors"
 	"net/http"
+	"slices"
 
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -126,6 +127,29 @@ func subjectsOf(r *web.Request, page *Page) ([]int64, error) {
 	return ids, nil
 }
 
+// Subjects are the student's track subjects with their chapters.
+func Subjects(r *web.Request) ([]SubjectOption, error) {
+	page := Page{Subjects: []SubjectOption{}}
+	_, err := subjectsOf(r, &page)
+
+	return page.Subjects, err
+}
+
+// Allows reports whether a subject is one of the student's, and the chapter, if any, one of that subject's.
+func Allows(r *web.Request, subjectID int64, chapterID *int64) (bool, error) {
+	subjects, err := Subjects(r)
+	if err != nil {
+		return false, err
+	}
+	for _, s := range subjects {
+		if s.ID == subjectID {
+			return chapterID == nil || slices.ContainsFunc(s.Chapters, func(c ChapterOption) bool { return c.ID == *chapterID }), nil
+		}
+	}
+
+	return false, nil
+}
+
 func Index(r *web.Request) *web.Response {
 	page, err := Load(r)
 	if err != nil {
@@ -155,6 +179,12 @@ func Ask(r *web.Request) (models.BoardQuestion, *web.Response) {
 	if err != nil {
 		return models.BoardQuestion{}, web.Fail(err)
 	}
+
+	return Send(r, form)
+}
+
+// Send is Ask for a question that is already checked, such as a post from a study group.
+func Send(r *web.Request, form AskForm) (models.BoardQuestion, *web.Response) {
 	var page Page
 	ids, err := subjectsOf(r, &page)
 	if err != nil {

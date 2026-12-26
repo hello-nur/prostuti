@@ -85,6 +85,8 @@ type Note struct {
 	URL     string
 	// Dedupe, when set, stops a student getting the same message twice.
 	Dedupe string
+	// Urgent sends it at once, even in quiet hours.
+	Urgent bool
 }
 
 // prefColumn is the notification_prefs column that turns a kind off, if any.
@@ -112,7 +114,7 @@ func notifyWhere(ctx context.Context, n Note, campaignID *int64, where string, a
 	}
 	now := date.Now(ctx)
 	at := QuietUntil(now, cfg.Notifications)
-	if n.Kind == models.NoteAI {
+	if n.Kind == models.NoteAI || n.Urgent {
 		// The student asked for it minutes ago and is still up.
 		at = now
 	}
