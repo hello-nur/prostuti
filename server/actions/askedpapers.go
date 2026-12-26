@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"go.laravel.com/date"
@@ -72,7 +73,7 @@ func NextAskedPaper(ctx context.Context, subjectID int64) (*models.AskedPaper, e
 			}
 			p := papers[i]
 			wait := tryAgainAfter
-			if p.Error != nil && *p.Error == ai.ErrNoPaper.Error() {
+			if p.Error != nil && strings.HasPrefix(*p.Error, ai.ErrNoPaper.Error()) {
 				wait = askAgainAfter
 			}
 			failed := p.Status == models.BatchFailed && now.Sub(p.TriedAt) > wait

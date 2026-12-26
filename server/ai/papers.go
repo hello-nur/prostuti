@@ -133,15 +133,16 @@ func (c *Client) ReadPaper(ctx context.Context, b PaperBrief) (PaperTopics, erro
 		chapters.WriteString("\n")
 	}
 	board := boardNames[b.Board][0]
-	prompt := fmt.Sprintf(`Search the web for the multiple-choice (MCQ, বহুনির্বাচনি) paper of this Bangladesh board exam: %[1]s %[2]d, %[3]s Board, subject %[4]s (%[5]s). Search for example: %[6]s %[2]d %[5]s %[7]s বোর্ড বহুনির্বাচনি প্রশ্ন.
+	prompt := fmt.Sprintf(`Search the web for the multiple-choice (MCQ, বহুনির্বাচনি) paper of this Bangladesh board exam: %[1]s %[2]d, %[3]s Board, subject %[4]s (%[5]s). First search: %[1]s %[2]d %[6]s বোর্ড %[5]s প্রশ্ন. If no title in the results names this board and this year, search once more: %[4]s MCQ question %[1]s %[2]d %[3]s Board.
 Open ONE page whose title names this board, this year and this subject, and which shows the paper's questions. If that page does not show them, open one other. Never use a page that mixes several boards or years.
 For each multiple-choice question of the paper, say which chapter it is from and its topic:
 - chapter is the number from the list below; leave out a question that fits none of them.
-- topic is the idea tested, 2 to 7 words in %[8]s in the terms of the NCTB textbook, in your own words. Never copy the question, its options or its answer. Use a known topic's exact name when it is the same idea.
+- topic is the idea tested, 2 to 7 words in %[7]s in the terms of the NCTB textbook, in your own words. Never copy the question, its options or its answer. Use a known topic's exact name when it is the same idea.
 Chapters:
-%[9]s
+%[8]s
+Topics must come from the questions on the page, never from what you know of the chapter.
 Answer with JSON only: {"url": "address of the page you used", "topics": [{"chapter": 1, "topic": "..."}]}. If you found no such page, answer {"url": "", "topics": []}.`,
-		b.Exam, b.Year, b.Board, b.Subject, b.SubjectBn, examNames[b.Exam][0], board, b.language(), chapters.String())
+		b.Exam, b.Year, b.Board, b.Subject, b.SubjectBn, board, b.language(), chapters.String())
 
 	var out PaperTopics
 	var found []page
@@ -159,7 +160,7 @@ Answer with JSON only: {"url": "address of the page you used", "topics": [{"chap
 	}
 	proof, ok := b.proof(out.URL, found, opened)
 	if !ok {
-		return PaperTopics{}, ErrNoPaper
+		return PaperTopics{}, noPaper(found, opened)
 	}
 	out.URL, out.Title = proof.url, proof.title
 
@@ -176,6 +177,21 @@ Answer with JSON only: {"url": "address of the page you used", "topics": [{"chap
 	out.Topics = kept
 
 	return out, nil
+}
+
+// noPaper is ErrNoPaper with the titles of the pages that were opened, so staff can see what was turned down.
+func noPaper(found []page, opened []string) error {
+	var titles []string
+	for _, p := range found {
+		if slices.Contains(opened, p.url) && !slices.Contains(titles, p.title) {
+			titles = append(titles, p.title)
+		}
+	}
+	if len(titles) == 0 {
+		return ErrNoPaper
+	}
+
+	return fmt.Errorf("%w; opened: %s", ErrNoPaper, strings.Join(titles, " | "))
 }
 
 func (b PaperBrief) language() string {

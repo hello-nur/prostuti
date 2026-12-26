@@ -2,6 +2,7 @@ package feature_test
 
 import (
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -45,7 +46,7 @@ func TestRealAIReadsBoardPapers(t *testing.T) {
 			took := time.Since(started).Round(time.Second)
 			if paper.Status != models.BatchDone {
 				t.Logf("%s %s %d: not read in %s: %s", slug, paper.Board, paper.Year, took, *paper.Error)
-				if *paper.Error != ai.ErrNoPaper.Error() {
+				if !strings.HasPrefix(*paper.Error, ai.ErrNoPaper.Error()) {
 					t.Errorf("want a paper or none found, got: %s", *paper.Error)
 				}
 				continue

@@ -102,7 +102,7 @@ func TestTheAILooksUpOneBoardPaperOnceForEveryone(t *testing.T) {
 	if searches != 1 || paper.Board != "Dhaka" || paper.Year != time.Now().Year() {
 		t.Fatalf("want one search for the newest Dhaka paper, got %d and %+v", searches, paper)
 	}
-	if paper.Status != models.BatchFailed || *paper.Error != ai.ErrNoPaper.Error() {
+	if paper.Status != models.BatchFailed || *paper.Error != ai.ErrNoPaper.Error()+"; opened: "+paperTitle {
 		t.Errorf("want a page about another year turned down, got %+v", paper)
 	}
 
