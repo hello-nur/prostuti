@@ -1,0 +1,63 @@
+# mcq 3
+$\sin^{-1}\frac12$ এর মুখ্যমান কত?
+* $\frac\pi6$
+- $\frac\pi3$
+- $\frac{5\pi}6$
+- $\frac\pi4$
+= $\sin\frac\pi6=\frac12$ এবং মুখ্যমান $\left[-\frac\pi2,\frac\pi2\right]$ সীমায় থাকে।
+
+# mcq 3
+$\sin^{-1}x+\cos^{-1}x$ এর মান কত?
+* $\frac\pi2$
+- $\pi$
+- 0
+- 1
+= $\sin\theta=x$ হলে $\cos\left(\frac\pi2-\theta\right)=x$, তাই যোগফল $\frac\pi2$।
+
+# mcq 4
+$\tan^{-1}\frac12+\tan^{-1}\frac13$ এর মান কত?
+* $\frac\pi4$
+- $\frac\pi3$
+- $\frac\pi6$
+- $\tan^{-1}\frac56$
+= $\tan^{-1}\frac{\frac12+\frac13}{1-\frac16}=\tan^{-1}1=\frac\pi4$।
+
+# mcq 4
+$\cos\left(\sin^{-1}\frac35\right)$ এর মান কত?
+* $\frac45$
+- $\frac35$
+- $\frac34$
+- $\frac54$
+= $\sin\theta=\frac35$ হলে $\cos\theta=\sqrt{1-\frac9{25}}=\frac45$।
+
+# mcq 4
+$\sin\theta=0$ সমীকরণের সাধারণ সমাধান কোনটি? ($n\in\mathbb Z$)
+* $\theta=n\pi$
+- $\theta=2n\pi$
+- $\theta=(2n+1)\frac\pi2$
+- $\theta=(2n+1)\pi$
+= $\pi$ এর প্রতিটি পূর্ণ গুণিতকে $\sin$ শূন্য হয়।
+
+# mcq 4
+$\cos\theta=\frac12$ এর সাধারণ সমাধান কোনটি? ($n\in\mathbb Z$)
+* $2n\pi\pm\frac\pi3$
+- $n\pi\pm\frac\pi3$
+- $2n\pi+\frac\pi6$
+- $n\pi+\frac\pi3$
+= $\cos\theta=\cos\alpha$ হলে $\theta=2n\pi\pm\alpha$, এখানে $\alpha=\frac\pi3$।
+
+# mcq 4
+$2\sin^2\theta=1$ হলে $0<\theta<90^\circ$ সীমায় $\theta$ কত?
+* $45^\circ$
+- $30^\circ$
+- $60^\circ$
+- $15^\circ$
+= $\sin\theta=\frac1{\sqrt2}$, তাই $\theta=45^\circ$।
+
+# mcq 4
+$2\tan^{-1}x$ এর সমান কোনটি? ($|x|<1$)
+* $\tan^{-1}\frac{2x}{1-x^2}$
+- $\tan^{-1}\frac{2x}{1+x^2}$
+- $\sin^{-1}\frac{2x}{1-x^2}$
+- $\tan^{-1}2x$
+= $\tan2\theta=\frac{2\tan\theta}{1-\tan^2\theta}$ থেকে আসে।

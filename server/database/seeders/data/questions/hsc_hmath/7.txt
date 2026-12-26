@@ -1,0 +1,63 @@
+# mcq 3
+$\cos75^\circ$ এর মান কোনটি?
+* $\frac{\sqrt6-\sqrt2}4$
+- $\frac{\sqrt6+\sqrt2}4$
+- $\frac{\sqrt3-1}2$
+- $\frac{\sqrt2-\sqrt6}4$
+= $\cos(45^\circ+30^\circ)=\frac1{\sqrt2}\cdot\frac{\sqrt3}2-\frac1{\sqrt2}\cdot\frac12$।
+
+# mcq 3
+$\sin120^\circ$ এর মান কত?
+* $\frac{\sqrt3}2$
+- $-\frac{\sqrt3}2$
+- $\frac12$
+- $-\frac12$
+= $\sin(180^\circ-60^\circ)=\sin60^\circ=\frac{\sqrt3}2$।
+
+# mcq 4
+$\tan A=\frac12$ ও $\tan B=\frac13$ এবং $A,B$ সূক্ষ্মকোণ হলে $A+B$ কত?
+* $45^\circ$
+- $30^\circ$
+- $60^\circ$
+- $90^\circ$
+= $\tan(A+B)=\frac{\frac12+\frac13}{1-\frac16}=1$।
+
+# mcq 4
+$\sin\theta=\frac13$ হলে $\cos2\theta$ কত?
+* $\frac79$
+- $\frac29$
+- $\frac89$
+- $-\frac79$
+= $\cos2\theta=1-2\sin^2\theta=1-\frac29=\frac79$।
+
+# mcq 4
+$2\sin75^\circ\cos15^\circ$ এর মান কোনটি?
+* $1+\frac{\sqrt3}2$
+- $1-\frac{\sqrt3}2$
+- $\frac{\sqrt3}2$
+- $\frac12$
+= $2\sin A\cos B=\sin(A+B)+\sin(A-B)=\sin90^\circ+\sin60^\circ$।
+
+# mcq 4
+$\triangle ABC$ এ $a=7,\ b=5,\ c=3$ হলে $\angle A$ কত?
+* $120^\circ$
+- $60^\circ$
+- $90^\circ$
+- $150^\circ$
+= $\cos A=\frac{25+9-49}{30}=-\frac12$, তাই $A=120^\circ$।
+
+# mcq 3
+$\triangle ABC$ এ $\frac a{\sin A}$ এর সমান কোনটি? ($R$ পরিব্যাসার্ধ)
+* $2R$
+- $R$
+- $\frac R2$
+- $R^2$
+= সাইন সূত্র: $\frac a{\sin A}=\frac b{\sin B}=\frac c{\sin C}=2R$।
+
+# mcq 4
+$\sin3\theta$ এর সূত্র কোনটি?
+* $3\sin\theta-4\sin^3\theta$
+- $4\sin^3\theta-3\sin\theta$
+- $3\sin\theta+4\sin^3\theta$
+- $4\cos^3\theta-3\cos\theta$
+= $\sin(2\theta+\theta)$ ভেঙে সরল করলে এটি পাওয়া যায়। শেষেরটি $\cos3\theta$ এর সূত্র।
