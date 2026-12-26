@@ -109,6 +109,11 @@ export function SiteFooter() {
                     <Link href="/for-teachers" className={link}>
                         {t('For teachers')}
                     </Link>
+                    {!user && site?.contact_form && (
+                        <Link href="/contact" className={link}>
+                            {t('Contact us')}
+                        </Link>
+                    )}
                     {site?.support_form && (
                         <Link href="/support" className={link}>
                             {t('Support')}

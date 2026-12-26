@@ -1,0 +1,95 @@
+# mcq 2
+What kind of sentence is "What a beautiful sight it is!"?
+* exclamatory
+- interrogative
+- imperative
+- assertive
+= It shows strong feeling and ends with an exclamation mark.
+
+# mcq 3
+"I know that he is honest." What kind of sentence is it?
+* complex
+- simple
+- compound
+- imperative
+= "That he is honest" is a subordinate clause, so the sentence is complex.
+
+# mcq 3
+Pick out the sentence that has two independent clauses.
+* He is poor but honest, and everyone trusts him.
+- Though he is poor, he is honest.
+- He is honest in spite of being poor.
+- He who is honest is trusted.
+= "And" joins two independent clauses here, so this is a compound sentence.
+
+# mcq 3
+Choose the simple form of "Although he was ill, he attended the class."
+* In spite of his illness, he attended the class.
+- He was ill, but he attended the class.
+- He was ill, yet he attended the class.
+- As he was ill, he attended the class.
+= A simple sentence has one finite verb. "In spite of" takes a noun, not a clause.
+
+# mcq 4
+"Only he can do this." Choose the negative form with the same meaning.
+* None but he can do this.
+- He cannot do this.
+- Nobody can do this.
+- Not only he can do this.
+= "Only" for a person changes to "None but".
+
+# mcq 3
+"Everyone loves flowers." Choose the interrogative form with the same meaning.
+* Who does not love flowers?
+- Who loves flowers?
+- Does everyone love flowers?
+- Why does everyone love flowers?
+= "Everyone" changes to "Who does not" to keep the same meaning.
+
+# mcq 4
+"Work hard and you will succeed." Choose the complex form.
+* If you work hard, you will succeed.
+- Work hard to succeed.
+- By working hard, you will succeed.
+- Work hard, or you will not succeed.
+= A complex sentence needs a subordinate clause. Here it begins with "if".
+
+# mcq 3
+Do you know where ___?
+* he lives
+- does he live
+- he live
+- lives he
+= In an indirect question the subject comes before the verb and no extra "does" is used.
+
+# mcq 3
+___ is your school from here? "Two kilometres."
+* How far
+- How long
+- How much
+- How old
+= "How far" asks about distance.
+
+# mcq 3
+He studied hard; ___, he failed the test.
+* however
+- therefore
+- moreover
+- similarly
+= "However" shows contrast. "Therefore" would show a result.
+
+# mcq 4
+In "Rina who is my cousin lives in Bogura", where should commas be placed?
+* after "Rina" and after "cousin"
+- after "who" and after "lives"
+- only after "is"
+- only after "Bogura"
+= "Who is my cousin" gives extra information about Rina, so it stays between two commas.
+
+# mcq 4
+"She likes music." "___" Choose the reply that agrees with her.
+* So do I.
+- So am I.
+- Neither do I.
+- So I like.
+= To agree with a positive sentence in the simple present, use so + do + subject.

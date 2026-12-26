@@ -46,7 +46,7 @@ export default function TicketsIndex({
         <AdminLayout title="Problem reports">
             <h1 className="text-2xl font-bold">Problem reports</h1>
             <p className="mt-1 text-sm text-mute">
-                What students sent with “Report a problem” on the website or in the app.
+                What students sent with “Report a problem”, and what visitors sent with the contact form.
             </p>
 
             <div className="card mt-4 grid gap-3 p-4 md:grid-cols-4">
@@ -110,7 +110,7 @@ export default function TicketsIndex({
                                 <span className={`chip ${statusChip[t.status]}`}>{statusName[t.status]}</span>
                                 <span>#{t.id}</span>
                                 <span>· {category(t.category)}</span>
-                                <span>· {t.user?.name}</span>
+                                <span>· {t.user?.name ?? `${t.guest_name} (no account)`}</span>
                                 <span>· {new Date(t.updated_at).toLocaleString('en-GB')}</span>
                                 {t.assignee && <span>· assigned to {t.assignee.name}</span>}
                             </div>

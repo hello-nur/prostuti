@@ -1,9 +1,10 @@
-import { Form, Link } from '@inertiajs/react';
+import { Form, Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AuthShell from '@/components/AuthShell';
 import { t } from '@/lib/lang';
 import { FieldError, GoogleMark, PasswordField, PhoneField, SubmitButton, TextField } from '@/components/AuthFields';
 import Icon from '@/components/Icon';
+import type { SharedProps } from '@/types';
 
 export default function Login({
     devLogin,
@@ -16,6 +17,7 @@ export default function Login({
     phoneLogin: boolean;
     registration: boolean;
 }) {
+    const { site } = usePage<SharedProps>().props;
     const [withCode, setWithCode] = useState(false);
 
     return (
@@ -25,6 +27,14 @@ export default function Login({
             lead={t('Welcome back. Use the mobile number or email you registered with.')}
             footer={
                 <div className="space-y-3">
+                    {site.contact_form && (
+                        <p>
+                            {t('Can’t sign in?')}{' '}
+                            <Link href="/contact" className="font-medium text-pri underline-offset-4 hover:underline">
+                                {t('Contact us')}
+                            </Link>
+                        </p>
+                    )}
                     {registration && (
                         <p className="text-base text-ink">
                             {t('New to Prostuti?')}{' '}
