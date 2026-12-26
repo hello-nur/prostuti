@@ -131,12 +131,13 @@ func TestStudyGroupsShareAWeeklyGoalAndStaffRemoveReportedOnes(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	client.ActingAs(&owner).From("/friends").Post("/groups", url.Values{"name": {"Physics gang"}, "weekly_goal": {"100"}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&owner).From("/friends").Post("/groups", url.Values{"name": {"Physics gang"}, "weekly_goal": {"100"}}).AssertRedirectContains("/groups/")
 	group, err := model.Query[models.StudyGroup]().WhereEq("name", "Physics gang").First(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
 	client.ActingAs(&friend).From("/friends").Post("/group-members", url.Values{"code": {strings.ToLower(group.InviteCode)}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&owner).From("/friends").Put(fmt.Sprintf("/groups/%d/requests/%d", group.ID, friend.ID), nil).AssertRedirectBackWithoutErrors()
 	client.ActingAs(&late).From("/friends").Post("/group-members", url.Values{"code": {group.InviteCode}}).AssertRedirectBackWithErrors("code")
 
 	earn(t, ctx, owner.ID, 30, "g1")

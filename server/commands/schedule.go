@@ -23,6 +23,9 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 	s.Call("quality-sample", actions.DrawQualitySampleTask).MonthlyOn(1, "01:00").WithoutOverlapping()
 	// Friday 18:05 UTC is five past midnight on Saturday in Bangladesh, when the league week turns over.
 	s.Call("league-week", actions.CloseLeagueWeeks).WeeklyOn(time.Friday, "18:05").WithoutOverlapping()
+	s.Call("group-badges", actions.AwardGroupBadges).Hourly().WithoutOverlapping()
+	// Friday 12:00 UTC is six in the evening in Bangladesh, the last hours of the study week.
+	s.Call("group-summaries", actions.SendGroupSummaries).WeeklyOn(time.Friday, "12:00").WithoutOverlapping()
 	s.Call("error-alerts", actions.SendErrorAlerts).EveryFiveMinutes().WithoutOverlapping()
 	// Chapters of the subjects switched on in Admin → Question pools get new questions before students run out.
 	s.Call("question-pools", jobs.TopUpPools).EveryTenMinutes().WithoutOverlapping()

@@ -24,13 +24,27 @@ type Row struct {
 	Reports    int     `json:"reports"`
 	WeeklyGoal int     `json:"weekly_goal"`
 	Reasons    *string `json:"reasons"`
+	// People are the members, so staff see who is in a reported group. Mixed is true when Class 1–5 students are in it
+	// with older ones.
+	People db.JSON[[]Member] `json:"people"`
+	Mixed  bool              `json:"mixed"`
+}
+
+type Member struct {
+	ID    int64  `json:"id"`
+	Name  string `json:"name"`
+	Young bool   `json:"young"`
 }
 
 func Index(r *web.Request) *web.Response {
 	rows, err := db.Select[Row](r, `select g.id, g.name, u.name as owner, g.owner_id, g.reports, g.weekly_goal,
 			cast((select count(*) from study_group_members m where m.study_group_id = g.id) as integer) as members,
-			(select string_agg(rp.reason, ' · ') from study_group_reports rp where rp.study_group_id = g.id and rp.reason <> '') as reasons
-		from study_groups g join users u on u.id = g.owner_id order by g.reports desc, g.id desc limit 300`)
+			(select string_agg(rp.reason, ' · ') from study_group_reports rp where rp.study_group_id = g.id and rp.reason <> '') as reasons,
+			(select jsonb_agg(jsonb_build_object('id', mu.id, 'name', mu.name, 'young', coalesce(ms.level = ?, false)) order by m.id)
+				from study_group_members m join users mu on mu.id = m.user_id left join students ms on ms.user_id = mu.id where m.study_group_id = g.id) as people,
+			(select count(distinct coalesce(ms.level = ?, false)) > 1 from study_group_members m left join students ms on ms.user_id = m.user_id
+				where m.study_group_id = g.id) as mixed
+		from study_groups g join users u on u.id = g.owner_id order by mixed desc, g.reports desc, g.id desc limit 300`, actions.YoungLevel, actions.YoungLevel)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -43,15 +57,39 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	posts, err := actions.ReportedPosts(r)
+	if err != nil {
+		return web.Fail(err)
+	}
 	me := models.CurrentUser(r)
 
 	return inertia.Render("Admin/StudyGroups", inertia.Props{
 		"groups":      rows,
 		"community":   cfg.Community,
 		"battles":     cfg.Battles,
+		"rules":       cfg.Groups,
+		"posts":       posts,
 		"userReports": reports,
 		"canBlock":    me.Can(r, permissions.StudentsBlock, models.Anywhere),
 	})
+}
+
+// Update closes the reports about a group that staff found nothing wrong with, so new members can join again.
+func Update(r *web.Request) *web.Response {
+	group, err := model.FromRoute[models.StudyGroup](r, "study_group")
+	if err != nil {
+		return web.Fail(err)
+	}
+	reports := group.Reports
+	if err := actions.ClearGroupReports(r, &group); err != nil {
+		return web.Fail(err)
+	}
+	if err := actions.Audit(r, "study_group.reports_cleared", "study_group", group.ID, map[string]any{"reports": reports}); err != nil {
+		return web.Fail(err)
+	}
+	inertia.Flash(r, "toast", "Reports closed. New members can join again.")
+
+	return web.Back()
 }
 
 func Destroy(r *web.Request) *web.Response {

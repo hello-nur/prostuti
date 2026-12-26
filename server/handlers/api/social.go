@@ -18,6 +18,7 @@ import (
 	"app/handlers/friendsettings"
 	"app/handlers/groupmembers"
 	"app/handlers/groupreports"
+	"app/handlers/groupsittings"
 	"app/handlers/profileschools"
 	"app/handlers/schoolbattles"
 	"app/handlers/schoolsearch"
@@ -149,12 +150,12 @@ func CreateGroup(r *web.Request) *web.Response {
 }
 
 func JoinGroup(r *web.Request) *web.Response {
-	group, resp := groupmembers.Join(r, models.CurrentUser(r))
+	group, pending, resp := groupmembers.Join(r, models.CurrentUser(r))
 	if resp != nil {
 		return resp
 	}
 
-	return web.JSON(map[string]any{"group": group})
+	return web.JSON(map[string]any{"group": group, "pending": pending})
 }
 
 func LeaveGroup(r *web.Request) *web.Response {
@@ -163,6 +164,16 @@ func LeaveGroup(r *web.Request) *web.Response {
 	}
 
 	return web.NoContent()
+}
+
+// SitGroupPractice starts or goes on with the student's sheet of a group practice.
+func SitGroupPractice(r *web.Request) *web.Response {
+	attempt, resp := groupsittings.Start(r)
+	if resp != nil {
+		return resp
+	}
+
+	return sheet(r, attempt, 200)
 }
 
 func ReportGroup(r *web.Request) *web.Response {

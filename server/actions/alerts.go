@@ -65,6 +65,11 @@ func StaffAlerts(ctx context.Context, user *models.User, at string) ([]StaffAler
 				WhereRaw("ai_status is distinct from ?", models.BoardAIWaiting).Count(ctx)
 		}, false})
 	}
+	if access.Can(permissions.StudentsEdit, models.Anywhere) {
+		checks = append(checks, check{StaffAlert{Label: "Study group posts waiting for a check", Href: "/admin/study-groups"}, func() (int, error) {
+			return GroupPostsWaiting(ctx)
+		}, false})
+	}
 	if access.Can(permissions.TeachersApprove, models.Anywhere) {
 		checks = append(checks, check{StaffAlert{Label: "Teachers waiting for approval", Href: "/admin/teachers"}, func() (int, error) {
 			return model.Query[models.TeacherApplication]().WhereEq("status", models.Pending).Count(ctx)

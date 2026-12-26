@@ -90,6 +90,9 @@ type Settings struct {
 	// Community limits friends' challenges and study groups.
 	Community Community `json:"community"`
 
+	// Groups sets what students can do in study groups.
+	Groups Groups `json:"groups"`
+
 	// Battles sets the live quiz battles: whether they are on, and their limits.
 	Battles Battles `json:"battles"`
 
@@ -523,6 +526,7 @@ func Defaults() Settings {
 		App:                  DefaultApp(),
 		Leagues:              DefaultLeagues(),
 		Community:            DefaultCommunity(),
+		Groups:               DefaultGroups(),
 		Battles:              DefaultBattles(),
 		Notifications:        DefaultNotifications(),
 		CQMarking:            DefaultCQMarking(),

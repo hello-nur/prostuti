@@ -9,10 +9,27 @@ import (
 
 	"app/gate"
 	"app/handlers/api"
+	"app/handlers/groupbattles"
+	"app/handlers/groupclosures"
+	"app/handlers/groupcodes"
+	"app/handlers/groupinvites"
+	"app/handlers/groupleaders"
+	"app/handlers/groupmembers"
+	"app/handlers/groupnotifications"
+	"app/handlers/grouppostanswers"
+	"app/handlers/grouppostpins"
+	"app/handlers/grouppostquestions"
+	"app/handlers/grouppostreactions"
+	"app/handlers/grouppostreports"
+	"app/handlers/groupposts"
+	"app/handlers/grouppractices"
+	"app/handlers/grouprequests"
+	"app/handlers/grouptasks"
 	"app/handlers/ieltsspeakings"
 	"app/handlers/inbox"
 	"app/handlers/parentcodes"
 	"app/handlers/pushsubscriptions"
+	"app/handlers/studygroups"
 )
 
 // API serves the Android app under /api/v1.
@@ -96,6 +113,33 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Post("/groups", api.CreateGroup).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-groups"))
 		route.Post("/groups/join", api.JoinGroup).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-group-joins"))
 		route.Delete("/groups/{group}", api.LeaveGroup)
+		route.Get("/groups/{group}", studygroups.Show).Middleware(middleware.ThrottlePerMinute(60).WithBucket("api-group-views"))
+		route.Put("/groups/{group}", studygroups.Update)
+		route.Post("/groups/{group}/closure", groupclosures.Store)
+		route.Post("/groups/{group}/code", groupcodes.Store).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-group-codes"))
+		route.Put("/groups/{group}/leader", groupleaders.Update)
+		route.Post("/groups/{group}/invites", groupinvites.Store).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-group-invites"))
+		route.Put("/group-invites/{group}", groupinvites.Update)
+		route.Delete("/group-invites/{group}", groupinvites.Destroy)
+		route.Put("/groups/{group}/requests/{user}", grouprequests.Update)
+		route.Delete("/groups/{group}/requests/{user}", grouprequests.Destroy)
+		route.Put("/groups/{group}/members/{user}", groupmembers.Update)
+		route.Delete("/groups/{group}/members/{user}", groupmembers.Destroy)
+		route.Put("/groups/{group}/notifications", groupnotifications.Update)
+		route.Post("/groups/{group}/practices", grouppractices.Store).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-group-practices"))
+		route.Post("/groups/{group}/practices/{practice}/attempt", api.SitGroupPractice).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-group-sittings"))
+		route.Post("/groups/{group}/battles", groupbattles.Store).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-battle-starts"))
+		route.Post("/groups/{group}/tasks", grouptasks.Store).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-group-tasks"))
+		route.Put("/groups/{group}/tasks/{task}", grouptasks.Update)
+		route.Delete("/groups/{group}/tasks/{task}", grouptasks.Destroy)
+		route.Post("/groups/{group}/posts", groupposts.Store).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-group-posts"))
+		route.Put("/groups/{group}/posts/{post}", groupposts.Update).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-group-posts"))
+		route.Delete("/groups/{group}/posts/{post}", groupposts.Destroy)
+		route.Put("/groups/{group}/posts/{post}/reaction", grouppostreactions.Update).Middleware(middleware.ThrottlePerMinute(60).WithBucket("api-group-reactions"))
+		route.Put("/groups/{group}/posts/{post}/pin", grouppostpins.Update)
+		route.Put("/groups/{group}/posts/{post}/answer", grouppostanswers.Update)
+		route.Post("/groups/{group}/posts/{post}/reports", grouppostreports.Store).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-group-post-reports"))
+		route.Post("/groups/{group}/posts/{post}/question", grouppostquestions.Store).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-group-post-questions"))
 		route.Post("/groups/{group}/reports", api.ReportGroup).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-group-reports"))
 		route.Post("/users/{user}/reports", api.ReportUser).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-user-reports"))
 		route.Get("/schools", api.Schools).Middleware(middleware.ThrottlePerMinute(60).WithBucket("api-schools"))
