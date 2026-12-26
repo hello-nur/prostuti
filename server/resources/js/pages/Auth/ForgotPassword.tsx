@@ -7,6 +7,7 @@ import type { SharedProps } from '@/types';
 
 export default function ForgotPassword({ bySMS, byEmail }: { bySMS: boolean; byEmail: boolean }) {
     const { site } = usePage<SharedProps>().props;
+    const shown = site.support_phone || site.support_email;
     const back = (
         <Link
             href="/login"
@@ -21,9 +22,22 @@ export default function ForgotPassword({ bySMS, byEmail }: { bySMS: boolean; byE
         return (
             <AuthShell title={t('Forgot password')} footer={back}>
                 <div className="rounded-2xl border border-line bg-card p-5">
-                    <p className="font-semibold">{t('Ask Prostuti support to reset it.')}</p>
-                    <p className="mt-1 text-sm text-mute">{t('Tell them the mobile number you registered with.')}</p>
-                    {(site.support_phone || site.support_email) && (
+                    <p className="font-semibold">
+                        {shown
+                            ? t('Ask Prostuti support to reset it.')
+                            : t('We cannot reset passwords here right now.')}
+                    </p>
+                    {shown && (
+                        <p className="mt-1 text-sm text-mute">
+                            {t('Tell them the mobile number you registered with.')}
+                        </p>
+                    )}
+                    {!shown && site.support_form && (
+                        <p className="mt-1 text-sm text-mute">
+                            {t('If you are still signed in on another device, message support from there.')}
+                        </p>
+                    )}
+                    {shown && (
                         <ul className="mt-4 space-y-2 text-sm">
                             {site.support_phone && (
                                 <li>

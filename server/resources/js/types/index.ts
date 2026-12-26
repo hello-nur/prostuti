@@ -86,7 +86,7 @@ export interface SharedProps {
     /** auto follows the phone or computer. */
     theme: 'auto' | 'light' | 'dark';
     auth: { user: AuthUser | null };
-    site: { notice: string; support_email: string; support_phone: string };
+    site: { notice: string; support_email: string; support_phone: string; support_form: boolean };
     studyAI: boolean;
     /** For a signed-in student: AI is off for everyone, needs a key of their own first, or works. */
     aiState?: 'off' | 'needs_key' | 'on';

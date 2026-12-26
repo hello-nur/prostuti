@@ -3,11 +3,12 @@ import type { ReactNode } from 'react';
 import AIKeySteps from '@/components/AIKeySteps';
 import Icon from '@/components/Icon';
 import { t } from '@/lib/lang';
-import type { AITask } from '@/types';
+import type { AITask, SharedProps } from '@/types';
 
 /** Opens a message to the support team that already says it is about AI, and from which page. */
 export function AskSupport({ className = 'btn-soft' }: { className?: string }) {
-    const { url } = usePage();
+    const { url, props } = usePage<SharedProps>();
+    if (!props.site.support_form) return null;
     return (
         <Link href={`/support?category=ai&page=${encodeURIComponent(url)}`} className={className}>
             <Icon name="chat" className="size-4" />
@@ -18,6 +19,7 @@ export function AskSupport({ className = 'btn-soft' }: { className?: string }) {
 
 /** Shown instead of an AI feature until the student has a key of their own. */
 export function AIKeyNeeded({ className = 'mt-6' }: { className?: string }) {
+    const { site } = usePage<SharedProps>().props;
     return (
         <section className={`card p-5 sm:p-6 ${className}`} aria-labelledby="ai-key-needed">
             <h2 id="ai-key-needed" className="flex items-center gap-2 text-lg font-semibold">
@@ -37,7 +39,9 @@ export function AIKeyNeeded({ className = 'mt-6' }: { className?: string }) {
                 </Link>
                 <AskSupport />
             </div>
-            <p className="mt-2 text-xs text-mute">{t('Stuck on a step? Message support and we will help you.')}</p>
+            {site.support_form && (
+                <p className="mt-2 text-xs text-mute">{t('Stuck on a step? Message support and we will help you.')}</p>
+            )}
         </section>
     );
 }

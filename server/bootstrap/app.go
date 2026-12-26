@@ -119,7 +119,7 @@ func share(r *web.Request) (inertia.Props, error) {
 		"name":        config.From(r).App.Name,
 		"status":      r.Session().Get("status"),
 		"auth":        map[string]any{"user": nil},
-		"site":        map[string]string{"notice": cfg.Notice, "support_email": cfg.SupportEmail, "support_phone": cfg.SupportPhone},
+		"site":        cfg.Site(),
 		"studyAI":     actions.StudyAIOn(r),
 		"ieltsForAll": cfg.IELTSForAll,
 		"lang":        lang.Of(r),

@@ -76,7 +76,7 @@ export default function AppLayout({
                 <Link href="/help" className="hover:text-ink">
                     {t('Help')}
                 </Link>
-                {user && (
+                {site.support_form && (
                     <Link
                         href={`/support?page=${encodeURIComponent(typeof window === 'undefined' ? '' : window.location.pathname)}`}
                         className="font-medium text-pri hover:underline"

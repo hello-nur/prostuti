@@ -1833,10 +1833,10 @@ VIEWS.support = function () {
   const tickets = !S.acct ? '<div class="empty"><div class="art">💬</div>' + L("Sign in to send a problem report and see replies.", "সমস্যা জানাতে ও উত্তর দেখতে সাইন ইন করো।") + '<p><button class="btn" data-a="toAccount">' + L("Sign in", "সাইন ইন") + "</button></p></div>"
     : sup == null ? '<div class="empty"><span class="spin"></span></div>'
     : sup.error ? '<p class="small mute">' + esc(sup.error) + "</p>"
-    : '<div class="card"><h2>' + L("Report a problem", "সমস্যা জানাও") + "</h2>" +
+    : (!sup.open ? '<div class="card small">' + L("Support is not taking new messages right now. Please try again later.", "সাপোর্ট এখন নতুন মেসেজ নিচ্ছে না। পরে আবার চেষ্টা করো।") + "</div>" : '<div class="card"><h2>' + L("Report a problem", "সমস্যা জানাও") + "</h2>" +
       '<label class="f" for="tCat">' + L("What is it about?", "কী নিয়ে?") + '</label><select class="in" id="tCat"><option value="">' + L("Pick one", "একটি বেছে নাও") + "</option>" + cats.map(c => '<option value="' + esc(c.key) + '"' + (c.key === cat ? " selected" : "") + ">" + esc(bn() ? c.bn : c.en) + "</option>").join("") + "</select>" +
       '<label class="f" for="tMsg">' + L("What happened?", "কী হয়েছে?") + '</label><textarea class="in" id="tMsg" rows="4" maxlength="3000"></textarea>' +
-      '<button class="btn block" style="margin-top:10px" data-a="tSend">' + L("Send", "পাঠাও") + "</button></div>" +
+      '<button class="btn block" style="margin-top:10px" data-a="tSend">' + L("Send", "পাঠাও") + "</button></div>") +
       (sup.tickets.length ? "<h2>" + L("Your reports", "তোমার রিপোর্ট") + "</h2>" : "") +
       sup.tickets.map(t => '<div class="card"><div class="row" style="align-items:flex-start"><span class="grow small mute">' + esc(new Date(t.created_at).toLocaleDateString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "short" })) + "</span>" + status(t) + '</div><p class="small" style="white-space:pre-line;margin:6px 0">' + esc(t.message) + "</p>" +
         (t.messages || []).map(m => '<div class="small" style="white-space:pre-line;padding:8px;border-radius:10px;margin-top:6px;background:' + (m.from_staff ? "var(--soft, #e6f2ee)" : "transparent") + '"><b class="tiny">' + (m.from_staff ? L("Prostuti team", "প্রস্তুতি টিম") : L("You", "তুমি")) + "</b><br>" + esc(m.body) + "</div>").join("") +
@@ -1848,7 +1848,7 @@ VIEWS.support = function () {
     after: () => {
       const rerender = () => { const cur = stack[stack.length - 1]; if (cur && cur.v === "support") render(); };
       if (help == null) api("GET", "/help").then(r => { helpCache = r.status === 200 && r.data ? (r.data.articles || []) : Object.assign([], { error: apiErr(r) }); rerender(); });
-      if (S.acct && sup == null) api("GET", "/support").then(r => { supportCache = r.status === 200 && r.data ? { tickets: r.data.tickets || [], categories: r.data.categories || [] } : { error: apiErr(r) }; rerender(); });
+      if (S.acct && sup == null) api("GET", "/support").then(r => { supportCache = r.status === 200 && r.data ? { tickets: r.data.tickets || [], categories: r.data.categories || [], open: r.data.open !== false } : { error: apiErr(r) }; rerender(); });
     }
   };
 };

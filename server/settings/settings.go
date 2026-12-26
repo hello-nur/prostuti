@@ -59,7 +59,12 @@ type Settings struct {
 	StaffSessionMinutes int    `json:"staff_session_minutes"`
 	SupportEmail        string `json:"support_email"`
 	SupportPhone        string `json:"support_phone"`
-	Notice              string `json:"notice"`
+	// ShowSupportEmail and ShowSupportPhone put them on the website; until then they only receive alerts.
+	ShowSupportEmail bool `json:"show_support_email"`
+	ShowSupportPhone bool `json:"show_support_phone"`
+	// SupportForm lets signed-in people send a new message to support. Reports already sent stay open either way.
+	SupportForm bool   `json:"support_form"`
+	Notice      string `json:"notice"`
 	// ResultSMSNumber is where students text "SSC DHA <roll> <year>" for a board result.
 	ResultSMSNumber string `json:"result_sms_number"`
 
@@ -515,6 +520,7 @@ func Defaults() Settings {
 		AIPracticePerDay: 5,
 		TutorPerDay:      30,
 		ResultSMSNumber:  "16140",
+		SupportForm:      true,
 		AlertThreshold:   10,
 		// New installs ask every staff member for an authenticator code. Installs that saved settings before keep their choice.
 		StaffTwoFactor:       true,
@@ -598,6 +604,20 @@ func Get(ctx context.Context) (Settings, error) {
 	}
 
 	return s, nil
+}
+
+// Site is what every page of the website knows about reaching Prostuti. The support email and phone are left out unless
+// an admin shows them.
+func (s Settings) Site() map[string]any {
+	site := map[string]any{"notice": s.Notice, "support_email": "", "support_phone": "", "support_form": s.SupportForm}
+	if s.ShowSupportEmail {
+		site["support_email"] = s.SupportEmail
+	}
+	if s.ShowSupportPhone {
+		site["support_phone"] = s.SupportPhone
+	}
+
+	return site
 }
 
 func Save(ctx context.Context, s Settings, by *models.User) error {

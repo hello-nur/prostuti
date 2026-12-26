@@ -12,6 +12,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 	"app/settings"
 )
@@ -80,6 +81,17 @@ func (Verified) Handle(r *web.Request, next web.Next) *web.Response {
 	}
 	if cfg.EmailVerify && user.Email != nil && user.EmailVerifiedAt == nil {
 		return web.RedirectRoute("verification.notice")
+	}
+
+	return next(r)
+}
+
+// SupportSignIn tells a visitor who opens Support why they are asked to sign in first.
+type SupportSignIn struct{}
+
+func (SupportSignIn) Handle(r *web.Request, next web.Next) *web.Response {
+	if models.CurrentUser(r) == nil {
+		lang.Flash(r, "toast", "Sign in to message support.")
 	}
 
 	return next(r)

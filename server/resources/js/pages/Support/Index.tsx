@@ -1,9 +1,9 @@
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import { useEffect } from 'react';
 import Pager from '@/components/Pager';
 import { dateLocale, say, t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
-import { type Paginated, type SupportTicket, type TicketCategory, ticketStatusText } from '@/types';
+import { type Paginated, type SharedProps, type SupportTicket, type TicketCategory, ticketStatusText } from '@/types';
 
 const when = (at: string) =>
     new Date(at).toLocaleString(dateLocale, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -19,6 +19,7 @@ export default function SupportIndex({
     page: string;
     category: string;
 }) {
+    const { site } = usePage<SharedProps>().props;
     const form = useForm({
         category: categories.some((c) => c.key === category) ? category : '',
         message: '',
@@ -42,48 +43,54 @@ export default function SupportIndex({
                 {t('Tell us what went wrong. We reply here, usually within a day.')}
             </p>
 
-            <form
-                className="card mt-4 space-y-3 p-5"
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    form.post('/support', {
-                        preserveScroll: true,
-                        onSuccess: () => form.setData({ category: '', message: '', page: '' }),
-                    });
-                }}
-            >
-                <label className="block text-sm font-medium">
-                    {t('What is it about?')}
-                    <select
-                        className="field mt-1"
-                        value={form.data.category}
-                        onChange={(e) => form.setData('category', e.target.value)}
-                    >
-                        <option value="">{t('Pick one')}</option>
-                        {categories.map((c) => (
-                            <option key={c.key} value={c.key}>
-                                {say(c.en, c.bn)}
-                            </option>
-                        ))}
-                    </select>
-                    {form.errors.category && <span className="text-xs text-bad">{form.errors.category}</span>}
-                </label>
-                <label className="block text-sm font-medium">
-                    {t('What happened?')}
-                    <textarea
-                        className="field mt-1"
-                        rows={4}
-                        maxLength={3000}
-                        value={form.data.message}
-                        onChange={(e) => form.setData('message', e.target.value)}
-                    />
-                    {form.errors.message && <span className="text-xs text-bad">{form.errors.message}</span>}
-                </label>
-                {form.data.page && <p className="text-xs text-mute">{t('Page: {0}', form.data.page)}</p>}
-                <button className="btn-pri" disabled={form.processing}>
-                    {t('Send')}
-                </button>
-            </form>
+            {site.support_form ? (
+                <form
+                    className="card mt-4 space-y-3 p-5"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        form.post('/support', {
+                            preserveScroll: true,
+                            onSuccess: () => form.setData({ category: '', message: '', page: '' }),
+                        });
+                    }}
+                >
+                    <label className="block text-sm font-medium">
+                        {t('What is it about?')}
+                        <select
+                            className="field mt-1"
+                            value={form.data.category}
+                            onChange={(e) => form.setData('category', e.target.value)}
+                        >
+                            <option value="">{t('Pick one')}</option>
+                            {categories.map((c) => (
+                                <option key={c.key} value={c.key}>
+                                    {say(c.en, c.bn)}
+                                </option>
+                            ))}
+                        </select>
+                        {form.errors.category && <span className="text-xs text-bad">{form.errors.category}</span>}
+                    </label>
+                    <label className="block text-sm font-medium">
+                        {t('What happened?')}
+                        <textarea
+                            className="field mt-1"
+                            rows={4}
+                            maxLength={3000}
+                            value={form.data.message}
+                            onChange={(e) => form.setData('message', e.target.value)}
+                        />
+                        {form.errors.message && <span className="text-xs text-bad">{form.errors.message}</span>}
+                    </label>
+                    {form.data.page && <p className="text-xs text-mute">{t('Page: {0}', form.data.page)}</p>}
+                    <button className="btn-pri" disabled={form.processing}>
+                        {t('Send')}
+                    </button>
+                </form>
+            ) : (
+                <p className="card mt-4 p-5 text-sm text-mute">
+                    {t('Support is not taking new messages right now. Please try again later.')}
+                </p>
+            )}
 
             <h2 className="mt-8 font-semibold">{t('Your reports')}</h2>
             {tickets.data.length === 0 && <p className="card mt-3 p-5 text-sm text-mute">{t('No reports yet.')}</p>}
