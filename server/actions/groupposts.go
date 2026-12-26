@@ -543,3 +543,20 @@ func ReportedPosts(ctx context.Context) ([]ReportedPost, error) {
 func RestorePost(ctx context.Context, post *models.StudyGroupPost) error {
 	return model.Update(ctx, post, db.Values{"hidden_at": nil, "worry": false, "checked_at": date.Now(ctx)})
 }
+
+// GroupName is a group a student can pick.
+type GroupName struct {
+	ID   int64  `json:"id" db:"id"`
+	Name string `json:"name" db:"name"`
+}
+
+// GroupsToShareIn lists the groups where the student can share a question: none for Class 1–5, or while groups are off.
+func GroupsToShareIn(ctx context.Context, userID int64) ([]GroupName, error) {
+	cfg, err := settings.Get(ctx)
+	if err != nil || !cfg.Groups.On {
+		return []GroupName{}, err
+	}
+
+	return db.Select[GroupName](ctx, `select g.id, g.name from study_groups g join study_group_members m on m.study_group_id = g.id
+		join students s on s.user_id = m.user_id where m.user_id = ? and s.level <> ? order by g.name`, userID, YoungLevel)
+}

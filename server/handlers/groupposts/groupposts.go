@@ -4,6 +4,7 @@ package groupposts
 import (
 	"net/http"
 
+	"go.laravel.com/date"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
@@ -64,7 +65,10 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if form.QuestionID != nil {
-		found, err := actions.PublishedMCQs().WhereEq("id", *form.QuestionID).Exists(r)
+		// A post shows the answer, so the questions of a live exam wait until it is over.
+		found, err := actions.PublishedMCQs().WhereEq("id", *form.QuestionID).
+			WhereRaw(`not exists (select 1 from exam_questions eq join exams e on e.id = eq.exam_id
+				where eq.question_id = questions.id and e.kind = 'live' and e.ends_at > ?)`, date.Now(r)).Exists(r)
 		if err != nil {
 			return web.Fail(err)
 		}

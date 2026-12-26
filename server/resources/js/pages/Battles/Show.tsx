@@ -24,6 +24,8 @@ interface Battle {
     attempt_id: number | null;
     players: Seat[];
     together: number;
+    /** The other members, when the battle was opened from a study group. */
+    group: Person[];
     friends: Person[];
     others: Person[];
     more: boolean;
@@ -163,6 +165,7 @@ export default function BattlePage({ battle }: { battle: Battle }) {
                             <section className="card mt-4 p-4">
                                 <h2 className="text-lg font-semibold">{t('Invite players')}</h2>
                                 <PeopleSearch url={`/battles/${battle.id}`} search={battle.search} only={['battle']} />
+                                <People title={t('Your group')} people={battle.group} invite={invite} />
                                 <People title={t('Your friends')} people={battle.friends} invite={invite} />
                                 <People title={t('Other students')} people={battle.others} invite={invite} />
                                 {battle.more && (
@@ -173,7 +176,7 @@ export default function BattlePage({ battle }: { battle: Battle }) {
                                         only={['battle']}
                                     />
                                 )}
-                                {battle.friends.length + battle.others.length === 0 && (
+                                {battle.group.length + battle.friends.length + battle.others.length === 0 && (
                                     <p className="mt-3 text-sm text-mute">{t('No student found.')}</p>
                                 )}
                                 {waiting.length > 0 && (

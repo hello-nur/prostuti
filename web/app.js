@@ -1920,13 +1920,18 @@ async function api(method, path, body) {
   if (r.status === 401 && S.acct && path.indexOf("/auth/") !== 0) { S.acct = null; save(); toast(L("Signed out — please sign in again", "সাইন আউট হয়ে গেছে — আবার সাইন ইন করো")); }
   return { status: r.status, data };
 }
+// The server's messages hold both languages, "English · বাংলা": show the student's half.
+function half(text) {
+  const parts = text.split(" · "), at = parts.findIndex(x => /[\u0980-\u09ff]/.test(x));
+  return at < 1 ? text : (bn() ? parts.slice(at) : parts.slice(0, at)).join(" · ");
+}
 function apiErr(r, field) {
   const d = r.data || {};
   if (r.status === 0) return L("No internet connection. Try again when you're online.", "ইন্টারনেট সংযোগ নেই। অনলাইনে এসে আবার চেষ্টা করো।");
-  if (d.errors) { const e = d.errors[field] || Object.values(d.errors)[0]; if (e) return Array.isArray(e) ? e[0] : String(e); }
+  if (d.errors) { const e = d.errors[field] || Object.values(d.errors)[0]; if (e) return half(String(Array.isArray(e) ? e[0] : e)); }
   if (r.status === 404 && field === "phone") return L("Phone sign-in is not open yet.", "ফোন দিয়ে সাইন ইন এখনো চালু হয়নি।");
   if (r.status === 429) return L("Too many tries. Wait a minute and try again.", "অনেকবার চেষ্টা হয়েছে। এক মিনিট পরে আবার চেষ্টা করো।");
-  return d.message || L("Something went wrong. Try again.", "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করো।");
+  return (d.message && half(d.message)) || L("Something went wrong. Try again.", "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করো।");
 }
 function trackSlug(p) {
   p = p || P();
@@ -2144,6 +2149,8 @@ function openLink(u) {
   if (path === "/support") supportCache = null; // the new answer is not in the kept list
   const battle = /^\/battles\/(\d+)$/.exec(path);
   if (battle) { openBattle(battle[1]); return; }
+  const group = /^\/groups\/(\d+)$/.exec(path);
+  if (group) { openGroup(group[1]); return; }
   if (APP_PAGES[path]) { go(APP_PAGES[path], {}); return; }
   openWeb(u);
 }
@@ -2457,7 +2464,7 @@ VIEWS.examrun = function () {
       (shown ? '<div class="stat"><div><b>' + N(a.score) + "</b><span>" + L("score", "নম্বর") + "</span></div><div><b>" + N(a.correct) + "</b><span>" + L("correct", "সঠিক") + "</span></div><div><b>" + N(a.wrong) + "</b><span>" + L("wrong", "ভুল") + "</span></div></div>"
         : '<p class="small mute">' + L("Scores, answers and ranks open when the exam ends for everyone, so nobody can share the answers.", "সবার পরীক্ষা শেষ হলে নম্বর, উত্তর ও র‍্যাঙ্ক খুলবে, যাতে কেউ উত্তর ছড়াতে না পারে।") + "</p>") +
       '<div class="grid2" style="margin-top:10px">' + (a.exam_id ? '<button class="btn line" data-a="exRanks" data-id="' + a.exam_id + '" data-t="' + title + '">' + L("Ranks", "র‍্যাঙ্ক") + "</button>" : "") + '<button class="btn" data-a="exDone">' + L("Done", "শেষ") + "</button></div></div>" +
-      (shown ? qs.map((q, k) => '<div class="card"><div class="small mute">' + N(k + 1) + '</div><div class="qtext" style="margin-top:0">' + esc(q.stem) + "</div>" + q.options.map((o, j) => '<div class="opt ' + (o.is_correct ? "ok" : q.chosen === o.id ? "no" : "") + '" style="cursor:default"><span class="b">' + exLetter(j, q.stem) + "</span><span>" + esc(o.text) + "</span></div>").join("") + (q.explanation ? '<div class="explain">' + esc(q.explanation) + "</div>" : "") + "</div>").join("") : "");
+      (shown ? qs.map((q, k) => '<div class="card"><div class="small mute">' + N(k + 1) + '</div><div class="qtext" style="margin-top:0">' + esc(q.stem) + "</div>" + q.options.map((o, j) => '<div class="opt ' + (o.is_correct ? "ok" : q.chosen === o.id ? "no" : "") + '" style="cursor:default"><span class="b">' + exLetter(j, q.stem) + "</span><span>" + esc(o.text) + "</span></div>").join("") + (q.explanation ? '<div class="explain">' + esc(q.explanation) + "</div>" : "") + (S.acct ? '<button class="linkbtn small" data-a="gpShare" data-id="' + q.id + '">' + L("Share with a group", "গ্রুপে শেয়ার করো") + "</button>" : "") + "</div>").join("") : "");
     return { title, nav: false, html };
   }
   const q = qs[examRun.i]; if (!q) return { title, html: "" };
@@ -2620,7 +2627,10 @@ VIEWS.friends = function () {
         : '<p class="small mute">' + L("Waiting for your friend to finish.", "বন্ধুর শেষ করার অপেক্ষা।") + "</p>") + "</div>").join("");
     if (d.friends.length) html += '<div class="card"><div class="row"><select id="frWho" class="grow">' + d.friends.map(f => '<option value="' + f.user_id + '">' + esc(f.name) + "</option>").join("") + '</select><select id="frSub" class="grow">' + d.subjects.map(x => '<option value="' + x.id + '">' + esc(bn() ? x.name_bn : x.name_en) + "</option>").join("") + '</select></div><button class="btn block" style="margin-top:8px" data-a="frChallenge">' + L("Challenge: 10 questions", "চ্যালেঞ্জ: ১০টি প্রশ্ন") + "</button></div>";
     else html += '<div class="empty">' + L("Add a friend to challenge them.", "চ্যালেঞ্জ করতে আগে বন্ধু যোগ করো।") + "</div>";
-    html += '<h3 style="margin:16px 4px 8px">' + L("Study groups", "স্টাডি গ্রুপ") + "</h3>" + d.groups.map(g => '<div class="card"><b>' + esc(g.name) + '</b><div class="tiny mute">' + L("Invite code ", "আমন্ত্রণ কোড ") + esc(g.invite_code) + " · " + N(g.members.length) + L(" members", " জন") + '</div><div class="bar" style="margin:8px 0"><i style="width:' + Math.min(100, Math.round(100 * g.week_xp / g.weekly_goal)) + '%"></i></div><div class="small">' + N(g.week_xp) + " / " + N(g.weekly_goal) + " XP " + L("this week", "এই সপ্তাহে") + '</div><div class="tiny mute">' + (g.people ? g.people.map(m => esc(m.name) + (S.acct && S.acct.user && m.id === S.acct.user.id ? "" : ' <button class="linkbtn" data-a="userReport" data-id="' + m.id + '" data-n="' + esc(m.name) + '" aria-label="' + L("Report ", "রিপোর্ট ") + esc(m.name) + '">⚑</button>')).join(", ") : esc(g.members.join(", "))) + '</div><div class="row" style="margin-top:6px"><button class="btn line" data-a="grLeave" data-id="' + g.id + '">' + L("Leave", "ছেড়ে দাও") + '</button><button class="btn line" data-a="grReport" data-id="' + g.id + '">' + L("Report", "রিপোর্ট") + "</button></div></div>").join("") +
+    // An older server does not send groups_on: groups are on there.
+    if (d.groups_on !== false) html += '<h3 style="margin:16px 4px 8px">' + L("Study groups", "স্টাডি গ্রুপ") + "</h3>" +
+      (d.group_invites || []).map(i => '<div class="card row wrap"><span class="grow"><b>' + esc(i.name) + '</b><span class="tiny mute" style="display:block">' + (i.invited ? L(esc(i.leader) + " invites you · " + N(i.members) + " members", esc(i.leader) + " তোমাকে ডাকছে · সদস্য " + N(i.members) + " জন") : L("Waiting for " + esc(i.leader) + " to let you in", esc(i.leader) + " অনুমতি দেওয়ার অপেক্ষায়")) + "</span></span>" + grBtn("gpInviteNo", i.group_id, i.invited ? L("No thanks", "না, থাক") : L("Cancel request", "অনুরোধ বাতিল করো")) + (i.invited ? grBtn("gpYes", i.group_id, L("Join", "যোগ দাও"), "btn") : "") + "</div>").join("") +
+      d.groups.map(g => '<button class="card" style="display:block;width:100%;border:0;text-align:start" data-a="gpOpen" data-id="' + g.id + '"><b>' + esc(g.name) + '</b> <span class="tiny mute">· ' + N(g.members.length) + L(" members", " জন") + '</span><span class="bar" style="display:block;margin:8px 0"><i style="width:' + Math.min(100, Math.round(100 * g.week_xp / g.weekly_goal)) + '%"></i></span><span class="small">' + N(g.week_xp) + " / " + N(g.weekly_goal) + " XP " + L("this week", "এই সপ্তাহে") + "</span>" + (g.waiting ? ' <span class="pill a">' + L(N(g.waiting) + " waiting for your answer", N(g.waiting) + " জন তোমার উত্তরের অপেক্ষায়") + "</span>" : "") + '<b style="display:block;margin-top:6px;color:var(--pri)">' + L("Open the group", "গ্রুপ খোলো") + " ›</b></button>").join("") +
       '<div class="card"><div class="row"><input id="grCode" class="grow" placeholder="' + L("Invite code", "আমন্ত্রণ কোড") + '" autocapitalize="characters"><button class="btn" data-a="grJoin">' + L("Join", "যোগ দাও") + '</button></div><div class="row" style="margin-top:8px"><input id="grName" class="grow" placeholder="' + L("New group name", "নতুন গ্রুপের নাম") + '"><button class="btn line" data-a="grNew">' + L("Start", "খোলো") + "</button></div></div>";
   }
   return {
@@ -2648,11 +2658,209 @@ ACT.frFindable = (d, el) => frDo("PUT", "/me/findable", { findable: !!el.checked
 ACT.frPick = () => { window.__phonePicked = async num => { if (!num) return; const r = await api("POST", "/friend-matches", { phones: [num] }); const f = r.data && r.data.students && r.data.students[0]; toast(f ? L(f.name + " is on Prostuti. Ask for their friend code!", f.name + " প্রস্তুতিতে আছে। তার ফ্রেন্ড কোড চেয়ে নাও!") : L("Not found. They may not have agreed to be found.", "পাওয়া যায়নি। হয়তো সে খুঁজে পাওয়ার অনুমতি দেয়নি।")); }; NB.pickPhone(); };
 ACT.frChallenge = async (d, b) => { b.disabled = true; const r = await api("POST", "/challenges", { friend_id: Number($("#frWho").value), subject_id: Number($("#frSub").value) }); b.disabled = false; if (r.status === 201 && r.data && r.data.attempt) { examRun = null; useSheet(r.data); go("examrun", {}); } else toast(apiErr(r, "friend_id")); };
 ACT.frPlay = async (d, b) => { b.disabled = true; const r = d.mine ? await api("GET", "/attempts/" + d.mine) : await api("POST", "/challenges/" + d.id + "/attempt"); b.disabled = false; if (r.status === 200 && r.data && r.data.attempt) { examRun = null; useSheet(r.data); go("examrun", {}); } else toast(apiErr(r)); };
-ACT.grJoin = () => { const v = ($("#grCode") || {}).value || ""; if (v.trim()) frDo("POST", "/groups/join", { code: v.trim() }, L("You joined the group", "গ্রুপে যোগ দিয়েছ"), "code"); };
-ACT.grNew = () => { const v = ($("#grName") || {}).value || ""; if (v.trim()) frDo("POST", "/groups", { name: v.trim(), weekly_goal: 500 }, L("Group started", "গ্রুপ খোলা হয়েছে"), "name"); };
-ACT.grLeave = d => ask(L("Leave this group?", "গ্রুপ ছেড়ে দেবে?"), "", L("Leave", "ছেড়ে দাও"), () => frDo("DELETE", "/groups/" + d.id));
+ACT.grJoin = async () => { const v = ($("#grCode") || {}).value || "", r = v.trim() && await frDo("POST", "/groups/join", { code: v.trim() }, "", "code"); if (r) toast(r.data && r.data.pending ? L("Sent. The leader will let you in.", "পাঠানো হয়েছে। লিডার তোমাকে গ্রুপে নেবে।") : L("You joined the group", "গ্রুপে যোগ দিয়েছ")); };
+ACT.grNew = async () => { const v = ($("#grName") || {}).value || "", r = v.trim() && await frDo("POST", "/groups", { name: v.trim(), weekly_goal: 500 }, L("Group started. Invite your friends.", "গ্রুপ শুরু হয়েছে। বন্ধুদের ডাকো।"), "name"); if (r && r.data && r.data.group) { openGroup(r.data.group.id); stack[stack.length - 1].p.tab = "people"; } };
 ACT.userReport = d => ask(L("Report " + d.n + "?", d.n + "-কে রিপোর্ট করবে?"), L("Tell the Prostuti team this student was unkind or unsafe. They will not know it was you.", "প্রস্তুতি টিমকে জানাও এই শিক্ষার্থী খারাপ বা অনিরাপদ আচরণ করেছে। সে জানবে না তুমি জানিয়েছ।"), L("Report", "রিপোর্ট"), () => frDo("POST", "/users/" + d.id + "/reports", { place: d.place || "group" }, L("Thank you. Our team will look into it.", "ধন্যবাদ, আমাদের টিম দেখবে।")));
 ACT.grReport = d => ask(L("Report this group?", "গ্রুপটি রিপোর্ট করবে?"), L("Our team will look at it.", "আমাদের টিম দেখবে।"), L("Report", "রিপোর্ট"), () => frDo("POST", "/groups/" + d.id + "/reports", {}, L("Thank you", "ধন্যবাদ")));
+
+/* ---- one study group: its goal, group practice, weekly plan, hard chapters, posts and members. The screen stays while
+   it asks the server again after each change, and keeps what the student is typing. ---- */
+let groupNow = null, groupSubjects = [], groupReply = 0, groupShown = 0;
+function openGroup(id) { groupNow = null; groupReply = 0; groupShown = 0; go("group", { id: Number(id), tab: "study" }); }
+async function groupLook(id) {
+  const r = await api("GET", "/groups/" + id + "?shown=" + groupShown), cur = stack[stack.length - 1];
+  if (!cur || cur.v !== "group" || cur.p.id !== id) return;
+  if (r.status === 200 && r.data) { groupNow = r.data.group; groupSubjects = r.data.subjects || []; }
+  else if (!groupNow) groupNow = { error: r.status === 404 ? L("You are not in this group, or groups are turned off.", "তুমি এই গ্রুপে নেই, অথবা গ্রুপ বন্ধ আছে।") : apiErr(r) };
+  const kept = ["gpText", "gpComment"].map(k => [k, ($("#" + k) || {}).value]), y = window.scrollY;
+  render();
+  kept.forEach(([k, v]) => { const el = $("#" + k); if (el && v) el.value = v; });
+  window.scrollTo(0, y);
+}
+const grDo = async (method, path, body, ok) => {
+  const id = groupNow.id, r = await api(method, "/groups/" + id + path, body);
+  if (r.status < 200 || r.status >= 300) { toast(apiErr(r, "group")); return null; }
+  if (ok) toast(ok);
+  return r;
+};
+const grThen = async (method, path, body, ok) => { const r = await grDo(method, path, body, ok); if (r) groupLook(groupNow.id); return r; };
+const grBtn = (act, id, text, cls) => '<button class="' + (cls || "btn line") + '" data-a="' + act + '" data-id="' + id + '">' + text + "</button>";
+const both = (o, k) => esc((bn() ? o[k + "_bn"] || o[k + "_en"] : o[k + "_en"] || o[k + "_bn"]) || "");
+const grHead = t => '<h3 style="margin:0 0 6px">' + t + "</h3>";
+
+function groupStudy(g) {
+  const percent = Math.min(100, Math.round(100 * g.week_xp / g.weekly_goal));
+  let html = '<div class="card">' + grHead(L("This week's goal", "এই সপ্তাহের লক্ষ্য") + " · " + N(percent) + "%") + '<div class="bar" style="margin:8px 0"><i style="width:' + percent + '%"></i></div><div class="small">' + N(g.week_xp) + " / " + N(g.weekly_goal) + " XP " + L("together this week", "এই সপ্তাহে একসাথে") + "</div>" +
+    (percent >= 100 ? '<p class="small" style="margin:6px 0 0;color:var(--ok);font-weight:700">🤝 ' + L("Goal reached! Everyone who helped gets a badge.", "লক্ষ্য পূরণ! যারা সাহায্য করেছে, সবাই ব্যাজ পাবে।") + "</p>" : "") +
+    (g.exam_days != null ? '<p style="margin:10px 0 0"><span class="pill">📅 ' + (g.exam_days === 0 ? L(esc(g.exam_name) + " is today. Good luck!", "আজ " + esc(g.exam_name) + "। শুভকামনা!") : L(N(g.exam_days) + " days to " + esc(g.exam_name), esc(g.exam_name) + ": আর " + N(g.exam_days) + " দিন")) + "</span></p>" : "") + "</div>";
+  html += '<div class="card">' + grHead(L("Study together", "একসাথে পড়ো")) + '<p class="small mute" style="margin:0 0 10px">' + L("Group practice gives everyone the same questions, each in their own time. A live battle starts now.", "গ্রুপ অনুশীলনে সবাই একই প্রশ্ন পায়, যে যার সময়ে। লাইভ ব্যাটল এখনই শুরু হয়।") + '</p><div class="row wrap">' + (g.is_owner ? grBtn("gpPractice", g.id, L("Start a group practice", "গ্রুপ অনুশীলন শুরু করো"), "btn") : "") + grBtn("gpBattle", g.id, "⚔️ " + L("Open a live battle", "লাইভ ব্যাটল খোলো")) + "</div>" + (g.is_owner ? "" : '<p class="tiny mute" style="margin:8px 0 0">' + L("The leader starts the group practice.", "গ্রুপ অনুশীলন শুরু করে লিডার।") + "</p>") + "</div>";
+  html += g.practices.map(p => '<div class="card"><div class="row"><span class="grow"><b>' + both(p, "subject") + (p.chapter ? " · " + esc(p.chapter) : "") + '</b><span class="tiny mute" style="display:block">' + L(N(p.questions) + " questions · " + N(p.done) + " finished", N(p.questions) + "টি প্রশ্ন · " + N(p.done) + " জন শেষ করেছে") + "</span></span>" +
+    '<button class="btn' + (p.finished ? " line" : "") + '" data-a="gpSit" data-id="' + p.id + '" data-at="' + (p.attempt_id || "") + '">' + (p.finished ? L("See answers", "উত্তর দেখো") : p.attempt_id ? L("Continue", "চালিয়ে যাও") : L("Practise", "অনুশীলন করো")) + "</button></div>" +
+    p.top.map(x => '<div class="row small" style="margin-top:6px' + (x.me ? ";font-weight:700;color:var(--pri)" : "") + '"><span>' + N(x.rank) + '.</span><span class="grow">' + (x.me ? L("You", "তুমি") : esc(x.name)) + "</span><span>" + N(x.correct) + "/" + N(p.questions) + "</span></div>").join("") + "</div>").join("");
+  html += '<div class="card">' + grHead(L("This week's plan", "এই সপ্তাহের পরিকল্পনা")) + (g.tasks.length ? "" : '<p class="small mute" style="margin:0">' + (g.is_owner ? L("Add the chapters your group will finish this week.", "এই সপ্তাহে গ্রুপ যে অধ্যায়গুলো শেষ করবে, সেগুলো যোগ করো।") : L("The leader has not added chapters for this week yet.", "লিডার এখনো এই সপ্তাহের অধ্যায় যোগ করেনি।")) + "</p>") +
+    g.tasks.map(x => '<div class="row" style="padding:8px 0"><label class="row grow" style="min-height:44px"><input type="checkbox" style="width:22px;height:22px;flex:none" data-a="gpTick" data-id="' + x.id + '"' + (x.mine ? " checked" : "") + '><span><b>' + N(x.number) + ". " + esc(x.chapter) + '</b><span class="tiny mute" style="display:block">' + both(x, "subject") + " · " + L(N(x.done) + " of " + N(g.people.length) + " members finished", N(g.people.length) + " জনের মধ্যে " + N(x.done) + " জন শেষ করেছে") + "</span></span></label>" + (g.is_owner ? grBtn("gpUntask", x.id, L("Remove", "বাদ দাও"), "linkbtn small") : "") + "</div>").join("") +
+    (g.is_owner ? grBtn("gpTask", g.id, L("Add a chapter", "অধ্যায় যোগ করো"), "btn line block") : "") + "</div>";
+  if (g.weak.length) html += '<div class="card">' + grHead(L("Chapters your group finds hard", "গ্রুপের কাছে কঠিন অধ্যায়")) + '<p class="small mute" style="margin:0">' + L("From everyone's answers together. No names are shown.", "সবার উত্তর মিলিয়ে। কারও নাম দেখানো হয় না।") + "</p>" +
+    g.weak.map(w => '<div class="row" style="margin-top:10px"><span class="grow"><b>' + esc(w.chapter) + '</b><span class="tiny mute" style="display:block">' + both(w, "subject") + " · " + L(N(w.wrong) + "% of answers wrong", N(w.wrong) + "% উত্তর ভুল") + "</span></span>" + (g.is_owner ? '<button class="btn line" data-a="gpWeak" data-s="' + w.subject_id + '" data-c="' + w.chapter_id + '">' + L("Practise together", "একসাথে অনুশীলন") + "</button>" : "") + "</div>").join("") + "</div>";
+  return html;
+}
+
+const readyRow = (g, parent) => '<div class="chips" style="margin-top:8px">' + g.feed.ready.map((m, i) => '<button class="chip" data-a="gpReady" data-i="' + i + '" data-id="' + (parent || "") + '">' + esc(bn() ? m.bn : m.en) + "</button>").join("") + "</div>";
+function groupPost(g, p, parent) {
+  const best = parent && parent.best_id === p.id;
+  const react = (kind, icon, text, n) => '<button class="chip' + (p.reaction === kind ? " on" : "") + '" style="padding:4px 10px;font-size:13px" aria-pressed="' + (p.reaction === kind) + '" data-a="gpReact" data-id="' + p.id + '" data-k="' + (p.reaction === kind ? "" : kind) + '">' + icon + " " + text + (n ? " " + N(n) : "") + "</button>";
+  const q = p.question;
+  return '<div style="' + (best ? "background:var(--ok-soft);border-radius:12px;padding:10px;" : "") + '">' + (best ? '<b class="tiny" style="color:var(--ok)">✓ ' + L("Best answer", "সেরা উত্তর") + "</b>" : "") +
+    '<div class="row"><span class="grow">' + (p.pinned ? "📌 " : "") + "<b>" + (p.mine ? L("You", "তুমি") : esc(p.name)) + '</b> <span class="tiny mute">' + fmtWhen(p.created_at) + (p.edited ? " · " + L("edited", "সম্পাদিত") : "") + "</span></span>" + (p.hidden ? "" : '<button class="iconbtn" data-a="gpMore" data-id="' + p.id + '" aria-label="' + L("More choices", "আরও") + '">⋮</button>') + "</div>" +
+    (p.hidden ? '<div class="explain"><b>' + L("Only you can see this. Our team is checking it.", "এটি শুধু তুমি দেখছ। আমাদের টিম এটি দেখছে।") + "</b>" + (p.worry ? both(g.feed, "help") : "") + "</div>" : "") +
+    (p.body ? '<div style="white-space:pre-line;overflow-wrap:anywhere">' + (p.kind === "ready" ? esc(bn() ? p.body_bn || p.body : p.body) : mathHtml(p.body)) + "</div>" : "") +
+    (p.chapter ? '<div class="card" style="margin:8px 0;box-shadow:none;border:1px solid var(--line);padding:10px"><span class="tiny mute">📖 ' + both(p, "subject") + '</span><b style="display:block">' + esc(p.chapter) + "</b></div>" : "") +
+    (q ? '<div class="card" style="margin:8px 0;box-shadow:none;border:1px solid var(--line);padding:10px"><b>' + mathHtml(q.stem) + "</b>" + q.options.map((o, i) => '<div class="small" style="margin-top:4px">' + exLetter(i, q.stem) + ". " + mathHtml(o.text) + "</div>").join("") + '<details class="ans" style="margin-bottom:0"><summary>' + L("Show the answer", "উত্তর দেখাও") + "</summary><div>" + mathHtml((q.options.find(o => o.is_correct) || {}).text) + (q.explanation ? "\n" + mathHtml(q.explanation) : "") + "</div></details></div>" : "") +
+    (p.hidden ? "" : '<div class="row wrap" style="margin-top:8px;gap:6px">' + react("helpful", "💡", L("Helpful", "কাজে লেগেছে"), p.helpful) + react("well_done", "👏", L("Well done", "দারুণ"), p.well_done) + (parent && parent.mine && !best ? '<button class="linkbtn small" data-a="gpBest" data-id="' + p.id + '" data-p="' + parent.id + '">' + L("Mark as best answer", "সেরা উত্তর হিসেবে বাছো") + "</button>" : "") + "</div>") +
+    (p.asked ? '<div class="tiny" style="color:var(--ok)">' + L("Sent to the Ask a question board.", "প্রশ্নের বোর্ডে পাঠানো হয়েছে।") + "</div>" : "") + "</div>";
+}
+function groupPosts(g) {
+  const f = g.feed;
+  let html = f.silenced ? '<div class="card small mute">' + L("The leader has stopped you from posting for now.", "লিডার আপাতত তোমার পোস্ট করা বন্ধ রেখেছে।") + "</div>"
+    : '<div class="card">' + (f.typed ? '<textarea id="gpText" class="in" maxlength="1000" aria-label="' + L("Write to your group", "গ্রুপে লেখো") + '" placeholder="' + L("Ask a question or tell your group something…", "প্রশ্ন করো বা গ্রুপকে কিছু জানাও…") + '"></textarea>' : "") +
+      (f.typed || f.share ? '<div class="row" style="margin-top:8px">' + (f.typed ? '<button class="btn grow" data-a="gpPost">' + L("Post", "পোস্ট করো") + "</button>" : "") + (f.share ? '<button class="btn line grow" data-a="gpChapter">📖 ' + L("Share a chapter", "অধ্যায় শেয়ার করো") + "</button>" : "") + "</div>" : "") +
+      '<p class="small mute" style="margin:10px 0 0">' + L("Or send a ready-made message:", "অথবা তৈরি বার্তা পাঠাও:") + "</p>" + readyRow(g) +
+      (f.typed ? '<p class="tiny mute" style="margin:10px 0 0">' + L("No phone numbers, emails or links. A post that members report is hidden until our team checks it.", "ফোন নম্বর, ইমেইল বা লিংক নয়। সদস্যরা অভিযোগ করলে আমাদের টিম না দেখা পর্যন্ত পোস্ট লুকানো থাকে।") + "</p>" : "") + "</div>";
+  if (!f.posts.length) html += '<div class="empty">' + L("No posts yet. Say hello to your group.", "এখনো কোনো পোস্ট নেই। গ্রুপকে শুভেচ্ছা জানাও।") + "</div>";
+  html += f.posts.map(p => '<div class="card">' + groupPost(g, p) + (p.comments.length ? '<div style="border-left:2px solid var(--line);padding-left:12px;margin-top:12px;display:grid;gap:12px">' + p.comments.map(c => groupPost(g, c, p)).join("") + "</div>" : "") +
+    (f.silenced || p.hidden ? "" : groupReply === p.id ? '<div style="margin-top:12px">' + (f.typed ? '<div class="row"><input id="gpComment" class="in grow" maxlength="1000" aria-label="' + L("Write a comment", "মন্তব্য লেখো") + '" placeholder="' + L("Write a comment", "মন্তব্য লেখো") + '">' + grBtn("gpSend", p.id, L("Send", "পাঠাও"), "btn") + "</div>" : "") + readyRow(g, p.id) + "</div>"
+      : '<div style="margin-top:12px">' + grBtn("gpReply", p.id, L("Comment", "মন্তব্য")) + "</div>") + "</div>").join("");
+  if (f.more) html += '<button class="btn line block" data-a="gpOlder">' + L("Show older posts", "আগের পোস্ট দেখাও") + "</button>";
+  return html;
+}
+
+function groupPeople(g) {
+  const me = S.acct && S.acct.user ? S.acct.user.id : 0;
+  let html = "";
+  if (g.asking.length) html += '<div class="card" style="border:2px solid var(--pri)">' + grHead(L("Want to join", "যোগ দিতে চায়")) + g.asking.map(a => '<div class="row" style="padding:6px 0"><b class="grow">' + esc(a.name) + "</b>" + grBtn("gpNo", a.id, L("No", "না")) + grBtn("gpLetIn", a.id, L("Let in", "নাও"), "btn") + "</div>").join("") + "</div>";
+  html += '<div class="card">' + grHead(L("Members", "সদস্য") + " (" + N(g.people.length) + ")") + g.people.map(m => '<div class="row" style="padding:6px 0"><span class="grow">' + (m.online ? '<span style="color:var(--ok)" aria-label="' + L("Online", "অনলাইন") + '">● </span>' : "") + "<b>" + (m.id === me ? L("You", "তুমি") : esc(m.name)) + "</b>" + (m.id === g.owner_id ? ' <span class="pill">' + L("Leader", "লিডার") + "</span>" : "") + "</span>" + (m.id === me ? "" : '<button class="iconbtn" data-a="gpMember" data-id="' + m.id + '" aria-label="' + L("Choices for ", "") + esc(m.name) + '">⋮</button>') + "</div>").join("") + "</div>";
+  if (g.is_owner) html += '<div class="card">' + grHead(L("Invite friends", "বন্ধুদের ডাকো")) + (g.friends.length ? g.friends.map(f => '<div class="row" style="padding:6px 0"><span class="grow">' + esc(f.name) + "</span>" + grBtn("gpInvite", f.user_id, L("Invite", "ডাকো")) + "</div>").join("") : '<p class="small mute" style="margin:0">' + L("All your friends are here or already invited.", "তোমার সব বন্ধু গ্রুপে আছে বা আগেই ডাকা হয়েছে।") + "</p>") +
+    '<p class="small mute" style="margin:12px 0 4px">' + L("Or share this code. You let each one in.", "অথবা এই কোড দাও। কে ঢুকবে তা তুমি ঠিক করবে।") + '</p><div class="row"><b class="grow" style="font-size:24px;letter-spacing:3px">' + esc(g.invite_code) + "</b>" + grBtn("gpCode", g.id, L("New code", "নতুন কোড")) + "</div></div>";
+  html += '<div class="card"><label class="row"><input type="checkbox" style="width:22px;height:22px;flex:none" data-a="gpMute"' + (g.muted ? "" : " checked") + "> " + L("Send me notifications from this group", "এই গ্রুপের নোটিফিকেশন পাঠাও") + '</label><div class="row wrap" style="margin-top:12px">' + (g.is_owner ? grBtn("gpSettings", g.id, L("Group settings", "গ্রুপের সেটিংস")) : "") + grBtn("gpLeave", g.id, L("Leave", "ছেড়ে দাও")) + grBtn("grReport", g.id, L("Report", "রিপোর্ট")) + (g.is_owner ? grBtn("gpClose", g.id, L("Close the group", "গ্রুপ বন্ধ করো")) : "") + "</div></div>";
+  return html;
+}
+
+VIEWS.group = function (p) {
+  const g = groupNow, title = g && g.name ? esc(g.name) : L("Study group", "স্টাডি গ্রুপ");
+  if (!S.acct) return needAcct(title);
+  let html;
+  if (!g) html = '<div class="empty"><span class="spin"></span></div>';
+  else if (g.error) html = '<div class="empty"><div class="art">📡</div>' + esc(g.error) + "</div>";
+  else {
+    const tabs = [["study", L("Study", "পড়া")], ["posts", L("Posts", "পোস্ট")], ["people", L("Members", "সদস্য") + (g.asking.length ? " · " + N(g.asking.length) : "")]];
+    html = '<div class="chips" style="margin-bottom:12px">' + tabs.map(x => '<button class="chip grow' + (p.tab === x[0] ? " on" : "") + '" aria-pressed="' + (p.tab === x[0]) + '" data-a="gpTab" data-v="' + x[0] + '">' + x[1] + "</button>").join("") + "</div>" + (p.tab === "posts" ? groupPosts(g) : p.tab === "people" ? groupPeople(g) : groupStudy(g));
+  }
+  // Back from a practice or a battle, the numbers have changed: ask again whenever the screen is opened anew.
+  return { title, nav: false, html, after: () => { if (!g || p.seen !== stack.length + ":" + groupVisit) { p.seen = stack.length + ":" + groupVisit; groupLook(p.id); } } };
+};
+let groupVisit = 0;
+ACT.gpOpen = d => openGroup(d.id);
+ACT.gpTab = d => { stack[stack.length - 1].p.tab = d.v; render(); window.scrollTo(0, 0); };
+ACT.gpYes = async d => { const r = await frDo("PUT", "/group-invites/" + d.id, null, L("You joined the group", "গ্রুপে যোগ দিয়েছ"), "group"); if (r) openGroup(d.id); };
+ACT.gpInviteNo = d => frDo("DELETE", "/group-invites/" + d.id, null, "", "group");
+
+// The two lists to pick a subject and a chapter. The chapter list follows the subject.
+function pickChapter(title, okText, any, onOk) {
+  const names = groupSubjects.map(s => '<option value="' + s.id + '">' + esc(bn() ? s.name_bn : s.name_en) + "</option>").join("");
+  modal('<h2 style="margin:0 0 6px;font-size:19px">' + title + '</h2><label class="f" for="gpSub">' + L("Subject", "বিষয়") + '</label><select id="gpSub" class="in">' + names + '</select><label class="f" for="gpCh">' + L("Chapter", "অধ্যায়") + '</label><select id="gpCh" class="in"></select><button class="btn block" style="margin-top:16px" id="gpOk">' + okText + "</button>");
+  const sub = $("#gpSub"), ch = $("#gpCh");
+  const fill = () => { const s = groupSubjects.find(x => x.id === Number(sub.value)); ch.innerHTML = (any ? '<option value="">' + any + "</option>" : "") + (s ? s.chapters : []).map(c => '<option value="' + c.id + '">' + N(c.number) + ". " + esc(c.name) + "</option>").join(""); };
+  sub.onchange = fill; fill();
+  $("#gpOk").onclick = () => { const s = Number(sub.value), c = Number(ch.value) || null; if (!any && !c) return; closeModal(); onOk(s, c); };
+}
+ACT.gpPractice = () => pickChapter(L("Group practice", "গ্রুপ অনুশীলন"), L("Start", "শুরু করো"), L("All chapters", "সব অধ্যায়"), (s, c) => grThen("POST", "/practices", { subject_id: s, chapter_id: c }));
+ACT.gpWeak = d => grThen("POST", "/practices", { subject_id: Number(d.s), chapter_id: Number(d.c) }, L("Group practice started", "গ্রুপ অনুশীলন শুরু হয়েছে"));
+ACT.gpTask = () => pickChapter(L("Add to the plan", "পরিকল্পনায় যোগ করো"), L("Add", "যোগ করো"), "", (s, c) => grThen("POST", "/tasks", { chapter_id: c }));
+ACT.gpUntask = d => grThen("DELETE", "/tasks/" + d.id);
+ACT.gpTick = (d, el) => grThen("PUT", "/tasks/" + d.id, { done: !!el.checked });
+ACT.gpSit = async (d, b) => {
+  b.disabled = true;
+  const r = d.at ? await api("GET", "/attempts/" + d.at) : await api("POST", "/groups/" + groupNow.id + "/practices/" + d.id + "/attempt");
+  b.disabled = false;
+  if (r.status === 200 && r.data && r.data.attempt) { groupVisit++; examRun = null; useSheet(r.data); go("examrun", {}); } else toast(apiErr(r, "group"));
+};
+ACT.gpBattle = () => {
+  modal('<h2 style="margin:0 0 6px;font-size:19px">' + L("Open a live battle", "লাইভ ব্যাটল খোলো") + '</h2><label class="f" for="gpSub">' + L("Subject", "বিষয়") + '</label><select id="gpSub" class="in">' + groupSubjects.map(s => '<option value="' + s.id + '">' + esc(bn() ? s.name_bn : s.name_en) + "</option>").join("") + '</select><button class="btn block" style="margin-top:16px" id="gpOk">' + L("Next: invite your group", "এরপর: গ্রুপকে ডাকো") + "</button>");
+  $("#gpOk").onclick = async () => { const s = Number($("#gpSub").value); closeModal(); const r = await grDo("POST", "/battles", { subject_id: s }); if (r) { groupVisit++; openBattle(r.data.id); } };
+};
+
+const grWrite = async (body, clear) => {
+  const r = await grDo("POST", "/posts", body);
+  if (!r) return;
+  const el = clear && $(clear); if (el) el.value = "";
+  if (body.parent_id) groupReply = 0;
+  groupLook(groupNow.id);
+};
+ACT.gpPost = () => { const v = $("#gpText").value.trim(); if (v) grWrite({ body: v }, "#gpText"); };
+ACT.gpSend = d => { const v = $("#gpComment").value.trim(); if (v) grWrite({ body: v, parent_id: Number(d.id) }, "#gpComment"); };
+ACT.gpReady = d => grWrite(Object.assign({ ready: Number(d.i) }, d.id ? { parent_id: Number(d.id) } : {}));
+ACT.gpChapter = () => pickChapter(L("Share a chapter", "অধ্যায় শেয়ার করো"), L("Share", "শেয়ার করো"), "", (s, c) => grWrite({ chapter_id: c, body: ($("#gpText") || { value: "" }).value.trim() }, "#gpText"));
+ACT.gpReply = d => { groupReply = Number(d.id); const t = ($("#gpText") || {}).value; render(); if (t) $("#gpText").value = t; const el = $("#gpComment"); if (el) el.focus(); };
+ACT.gpReact = d => grThen("PUT", "/posts/" + d.id + "/reaction", { kind: d.k });
+ACT.gpBest = d => grThen("PUT", "/posts/" + d.p + "/answer", { comment_id: Number(d.id) });
+ACT.gpOlder = () => { groupShown = groupNow.feed.posts.length; groupLook(groupNow.id); };
+const findPost = id => { for (const p of groupNow.feed.posts) { if (p.id === id) return [p]; const c = p.comments.find(x => x.id === id); if (c) return [c, p]; } return []; };
+// A sheet of choices: [text, what it does].
+function choices(title, list) {
+  modal('<h2 style="margin:0 0 10px;font-size:19px">' + title + '</h2><div style="display:grid;gap:8px">' + list.map((x, i) => '<button class="btn line block" id="pick' + i + '">' + x[0] + "</button>").join("") + '<button class="btn ghost block" data-a="closeModal">' + L("Cancel", "বাতিল") + "</button></div>");
+  list.forEach((x, i) => { $("#pick" + i).onclick = () => { closeModal(); x[1](); }; });
+}
+function askText(title, value, okText, onOk) {
+  modal('<h2 style="margin:0 0 10px;font-size:19px">' + title + '</h2><textarea id="gpAsk" class="in" maxlength="1000" aria-label="' + title + '">' + esc(value) + '</textarea><div class="row" style="margin-top:12px"><button class="btn line grow" data-a="closeModal">' + L("Cancel", "বাতিল") + '</button><button class="btn grow" id="gpOk">' + okText + "</button></div>");
+  $("#gpOk").onclick = () => { const v = $("#gpAsk").value.trim(); closeModal(); onOk(v); };
+}
+ACT.gpMore = d => {
+  const [p, parent] = findPost(Number(d.id)); if (!p) return;
+  const at = "/posts/" + p.id, list = [];
+  if (!parent && groupNow.is_owner) list.push([p.pinned ? L("Unpin", "পিন সরাও") : L("Pin", "পিন করো"), () => grThen("PUT", at + "/pin", { pinned: !p.pinned })]);
+  if (!parent && p.mine && p.kind === "text" && !p.asked) list.push([L("Ask a teacher", "শিক্ষককে জিজ্ঞেস করো"), () => {
+    const send = s => grThen("POST", at + "/question", s ? { subject_id: s } : {}, L("Sent to the Ask a question board.", "প্রশ্নের বোর্ডে পাঠানো হয়েছে।"));
+    if (p.chapter_id) return ask(L("Ask a teacher", "শিক্ষককে জিজ্ঞেস করো"), L("This puts your question on the Ask a question board, where students of this subject can read it.", "তোমার প্রশ্ন প্রশ্নের বোর্ডে যাবে, যেখানে এই বিষয়ের শিক্ষার্থীরা পড়তে পারবে।"), L("Send", "পাঠাও"), () => send(0));
+    choices(L("Which subject is it about?", "কোন বিষয়ের প্রশ্ন?"), groupSubjects.map(s => [esc(bn() ? s.name_bn : s.name_en), () => send(s.id)]));
+  }]);
+  if (p.mine && p.kind === "text") list.push([L("Edit", "সম্পাদনা"), () => askText(L("Edit", "সম্পাদনা"), p.body, L("Save", "সংরক্ষণ"), v => v && grThen("PUT", at, { body: v }))]);
+  if (p.mine || groupNow.is_owner) list.push([L("Delete", "মুছে ফেলো"), () => ask(L("Delete this post?", "পোস্টটি মুছবে?"), L("You cannot undo this.", "এটি আর ফেরানো যাবে না।"), L("Delete", "মুছে ফেলো"), () => grThen("DELETE", at), true)]);
+  if (!p.mine) list.push([L("Report", "রিপোর্ট"), () => askText(L("What is wrong with this post? (optional)", "পোস্টটিতে সমস্যা কী? (না লিখলেও চলবে)"), "", L("Report", "রিপোর্ট"), v => grThen("POST", at + "/reports", { reason: v.slice(0, 300) }, L("Thank you. Our team will look at it.", "ধন্যবাদ। আমাদের টিম দেখবে।")))]);
+  choices(p.mine ? L("Your post", "তোমার পোস্ট") : esc(p.name), list);
+};
+ACT.gpMember = d => {
+  const m = groupNow.people.find(x => x.id === Number(d.id)), list = []; if (!m) return;
+  if (groupNow.is_owner) list.push(
+    [L("Make leader", "লিডার বানাও"), () => ask(L("Make " + m.name + " the leader?", m.name + "-কে লিডার বানাবে?"), L("You stay in the group as a member.", "তুমি সদস্য হিসেবে গ্রুপে থাকবে।"), L("Make leader", "লিডার বানাও"), () => grThen("PUT", "/leader", { user_id: m.id }))],
+    [m.silenced ? L("Let them post again", "আবার পোস্ট করতে দাও") : L("Stop posts for 7 days", "৭ দিন পোস্ট বন্ধ রাখো"), () => grThen("PUT", "/members/" + m.id, { silent: !m.silenced })],
+    [L("Remove", "বাদ দাও"), () => ask(L("Remove " + m.name + "?", m.name + "-কে বাদ দেবে?"), L("They cannot come back with the code. You can invite them again.", "কোড দিয়ে আর ফিরতে পারবে না। তুমি আবার ডাকতে পারবে।"), L("Remove", "বাদ দাও"), () => grThen("DELETE", "/members/" + m.id), true)]);
+  list.push([L("Report", "রিপোর্ট"), () => ACT.userReport({ id: m.id, n: m.name })]);
+  choices(esc(m.name), list);
+};
+ACT.gpLetIn = d => grThen("PUT", "/requests/" + d.id);
+ACT.gpNo = d => grThen("DELETE", "/requests/" + d.id);
+ACT.gpInvite = d => grThen("POST", "/invites", { user_id: Number(d.id) }, L("Invitation sent", "আমন্ত্রণ পাঠানো হয়েছে"));
+ACT.gpCode = () => ask(L("Make a new code?", "নতুন কোড বানাবে?"), L("The old code stops working.", "পুরোনো কোড আর কাজ করবে না।"), L("New code", "নতুন কোড"), () => grThen("POST", "/code"));
+ACT.gpMute = (d, el) => grThen("PUT", "/notifications", { muted: !el.checked });
+const groupGone = () => { stack = stack.filter(x => x.v !== "group"); render(); };
+ACT.gpLeave = () => ask(L("Leave this group?", "গ্রুপ ছেড়ে দেবে?"), groupNow.is_owner ? L("The member who joined first becomes the leader.", "যে সবার আগে যোগ দিয়েছে, সে লিডার হবে।") : L("You need the leader to let you in again.", "আবার ঢুকতে লিডারের অনুমতি লাগবে।"), L("Leave", "ছেড়ে দাও"), async () => { if (await grDo("DELETE", "")) groupGone(); }, true);
+ACT.gpClose = () => ask(L("Close the group?", "গ্রুপ বন্ধ করবে?"), L("It closes for every member, and its posts are deleted. You cannot undo this.", "সব সদস্যের জন্য বন্ধ হবে, আর পোস্টগুলো মুছে যাবে। এটি আর ফেরানো যাবে না।"), L("Close the group", "গ্রুপ বন্ধ করো"), async () => { if (await grDo("POST", "/closure")) groupGone(); }, true);
+ACT.gpSettings = () => {
+  const g = groupNow, field = (id, label, value, attrs) => '<label class="f" for="' + id + '">' + label + '</label><input id="' + id + '" class="in" value="' + esc(value) + '" ' + attrs + ">";
+  modal('<h2 style="margin:0;font-size:19px">' + L("Group settings", "গ্রুপের সেটিংস") + "</h2>" + field("gsName", L("Group name", "গ্রুপের নাম"), g.name, 'maxlength="60"') + field("gsGoal", L("Weekly XP goal", "সাপ্তাহিক XP লক্ষ্য"), g.weekly_goal, 'type="number"') + field("gsExam", L("Exam you are getting ready for", "যে পরীক্ষার প্রস্তুতি নিচ্ছ"), g.exam_name || "", 'maxlength="80"') + field("gsOn", L("Exam date", "পরীক্ষার তারিখ"), (g.exam_on || "").slice(0, 10), 'type="date"') + '<p id="gsBad" class="small" role="alert" style="color:var(--red);margin:8px 0 0"></p><button class="btn block" style="margin-top:12px" id="gpOk">' + L("Save", "সংরক্ষণ") + "</button>");
+  $("#gpOk").onclick = async () => {
+    const r = await api("PUT", "/groups/" + g.id, { name: $("#gsName").value.trim(), weekly_goal: Number($("#gsGoal").value), exam_name: $("#gsExam").value.trim(), exam_on: $("#gsOn").value });
+    if (r.status !== 204) { $("#gsBad").textContent = apiErr(r); return; }
+    closeModal(); groupLook(g.id);
+  };
+};
+/* A question from a finished sheet goes into a group as a post. */
+ACT.gpShare = async d => {
+  const r = await api("GET", "/friends"), list = (r.data && r.data.groups) || [];
+  if (r.status !== 200) return toast(apiErr(r));
+  if (!list.length) return toast(L("You are not in a study group yet.", "তুমি এখনো কোনো স্টাডি গ্রুপে নেই।"));
+  choices(L("Share this question with a group", "প্রশ্নটি গ্রুপে শেয়ার করো"), list.map(g => [esc(g.name), async () => { const s = await api("POST", "/groups/" + g.id + "/posts", { question_id: Number(d.id) }); toast(s.status === 201 ? L("Shared with your group.", "তোমার গ্রুপে শেয়ার হয়েছে।") : apiErr(s, "group")); }]));
+};
 
 /* ---- live battles: 2 or more students answer the same questions at the same time. The seats are the bubbles of an
    answer sheet, and one fills when a student sits down. The lobby asks the server every few seconds; when the countdown
@@ -2741,7 +2949,7 @@ async function battlePlay(b) {
 let battleTicks = 0, battleText = "", battleShown = 0;
 const battlePeople = b => {
   const people = (head, list) => list.length ? '<h3 style="margin:14px 0 0">' + head + "</h3>" + list.map(x => personRow(x, '<button class="btn" data-a="btInvite" data-id="' + x.user_id + '">' + L("Invite", "ডাকো") + "</button>")).join("") : "";
-  return people(L("Your friends", "তোমার বন্ধুরা"), b.friends) + people(L("Other students", "অন্য শিক্ষার্থীরা"), b.others) + (b.friends.length + b.others.length ? "" : noStudent()) + (b.more ? moreButton("btMore", b.others.length) : "");
+  return people(L("Your group", "তোমার গ্রুপ"), b.group || []) + people(L("Your friends", "তোমার বন্ধুরা"), b.friends) + people(L("Other students", "অন্য শিক্ষার্থীরা"), b.others) + ((b.group || []).length + b.friends.length + b.others.length ? "" : noStudent()) + (b.more ? moreButton("btMore", b.others.length) : "");
 };
 ACT.btMore = d => { battleShown = Number(d.n); battleLook(battleNow.id); };
 function battleTick() {
