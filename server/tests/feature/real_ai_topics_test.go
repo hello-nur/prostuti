@@ -15,7 +15,8 @@ import (
 	"app/tests"
 )
 
-// TestRealAIReadsBoardPapers looks up a few real board papers on the web and prints the topics it noted.
+// TestRealAIReadsBoardPapers looks up two real board papers on the web and prints the topics it noted. It takes about
+// 60,000 tokens of the key's 200,000 a day.
 func TestRealAIReadsBoardPapers(t *testing.T) {
 	groq := os.Getenv("REAL_GROQ_KEY")
 	if groq == "" {
@@ -24,7 +25,7 @@ func TestRealAIReadsBoardPapers(t *testing.T) {
 	client := tests.New(t, laraveltest.Env(map[string]string{"GROQ_API_KEY": groq}))
 	read := 0
 	for _, want := range []models.AskedPaper{
-		{Exam: "SSC", Board: "Dhaka", Year: 2024}, {Exam: "SSC", Board: "Rajshahi", Year: 2024}, {Exam: "SSC", Board: "Dhaka", Year: 2025},
+		{Exam: "SSC", Board: "Dhaka", Year: 2024},
 	} {
 		for _, slug := range []string{"ban", "ssc_phy"} {
 			subject, err := model.Query[models.Subject]().WhereEq("slug", slug).First(client.Context())

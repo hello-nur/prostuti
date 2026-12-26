@@ -27,6 +27,19 @@ func TestOnlyThePageOfAWholeBoardPaperProvesItsBoardAndYear(t *testing.T) {
 	if _, ok := b.proof("https://a.test/paper", found, []string{"https://a.test/paper/"}); !ok {
 		t.Error("want an opened page accepted")
 	}
+	bangla := []page{{"SSC 2024 ঢাকা বোর্ড পদার্থ বিজ্ঞান প্রশ্ন", "https://a.test/%E0%A6%AA%E0%A6%A6"}, {"SSC 2024 Sylhet Board", "https://a.test/other"}}
+	if _, ok := b.proof("https://a.test/পদ", bangla, []string{bangla[0].url}); !ok {
+		t.Error("want a Bangla address accepted without its percent signs")
+	}
+	if _, ok := b.proof("https://a.test/garbled", bangla, []string{bangla[0].url}); !ok {
+		t.Error("want the only opened page taken for a garbled address")
+	}
+	if _, ok := b.proof("https://a.test/garbled", bangla, []string{bangla[0].url, bangla[1].url}); ok {
+		t.Error("want a garbled address refused when several pages were opened")
+	}
+	if _, ok := b.proof("", bangla, []string{bangla[0].url}); ok {
+		t.Error("want no page when the AI says it found none")
+	}
 	if _, ok := b.proof("https://a.test/paper", found, nil); ok {
 		t.Error("want a page that was only listed refused")
 	}

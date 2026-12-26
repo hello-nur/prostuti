@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/url"
 	"regexp"
 	"slices"
 	"strconv"
@@ -99,17 +100,35 @@ func (b PaperBrief) shows(title string) bool {
 	return found
 }
 
-// proof finds the page the answer names among those the AI really opened, if it is about this paper.
-func (b PaperBrief) proof(url string, found []page, opened []string) (page, bool) {
-	same := func(a, b string) bool {
-		return strings.EqualFold(strings.TrimRight(strings.TrimSpace(a), "/"), strings.TrimRight(strings.TrimSpace(b), "/"))
+// address is a page's address in one form: models write Bangla ones with or without percent signs.
+func address(link string) string {
+	link = strings.TrimSpace(link)
+	if plain, err := url.PathUnescape(link); err == nil {
+		link = plain
 	}
-	if !strings.HasPrefix(url, "https://") && !strings.HasPrefix(url, "http://") ||
-		!slices.ContainsFunc(opened, func(o string) bool { return same(o, url) }) {
-		return page{}, false
+	link = strings.TrimPrefix(strings.TrimPrefix(link, "https://"), "http://")
+
+	return strings.ToLower(strings.TrimRight(strings.TrimPrefix(link, "www."), "/"))
+}
+
+// proof finds the page the topics came from among those the AI really opened, if it is about this paper. When the answer
+// garbles the address, the only page that was opened is meant.
+func (b PaperBrief) proof(answer string, found []page, opened []string) (page, bool) {
+	var read []string
+	for _, o := range opened {
+		if !slices.Contains(read, address(o)) {
+			read = append(read, address(o))
+		}
+	}
+	at := address(answer)
+	if !slices.Contains(read, at) {
+		if len(read) != 1 || at == "" {
+			return page{}, false
+		}
+		at = read[0]
 	}
 	for _, p := range found {
-		if same(p.url, url) && b.shows(p.title) {
+		if address(p.url) == at && strings.HasPrefix(p.url, "http") && b.shows(p.title) {
 			return p, true
 		}
 	}
@@ -160,7 +179,7 @@ Answer with JSON only: {"url": "address of the page you used", "topics": [{"chap
 	}
 	proof, ok := b.proof(out.URL, found, opened)
 	if !ok {
-		return PaperTopics{}, noPaper(found, opened)
+		return PaperTopics{}, noPaper(out.URL, found, opened)
 	}
 	out.URL, out.Title = proof.url, proof.title
 
@@ -180,15 +199,19 @@ Answer with JSON only: {"url": "address of the page you used", "topics": [{"chap
 }
 
 // noPaper is ErrNoPaper with the titles of the pages that were opened, so staff can see what was turned down.
-func noPaper(found []page, opened []string) error {
+func noPaper(answer string, found []page, opened []string) error {
 	var titles []string
 	for _, p := range found {
-		if slices.Contains(opened, p.url) && !slices.Contains(titles, p.title) {
+		if slices.ContainsFunc(opened, func(o string) bool { return address(o) == address(p.url) }) && !slices.Contains(titles, p.title) {
 			titles = append(titles, p.title)
 		}
 	}
 	if len(titles) == 0 {
 		return ErrNoPaper
+	}
+
+	if answer == "" {
+		return fmt.Errorf("%w; opened, but without questions the AI could read: %s", ErrNoPaper, strings.Join(titles, " | "))
 	}
 
 	return fmt.Errorf("%w; opened: %s", ErrNoPaper, strings.Join(titles, " | "))
