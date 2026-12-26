@@ -2,6 +2,7 @@ package actions
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -11,6 +12,7 @@ import (
 
 	"app/models"
 	"app/permissions"
+	"app/settings"
 )
 
 // TicketInput is a problem report as the website form or the app sends it.
@@ -21,8 +23,18 @@ type TicketInput struct {
 	AppVersion string
 }
 
+// ErrSupportClosed is what someone reads who sends a new message while an admin has the support form turned off.
+var ErrSupportClosed = errors.New("support is not taking new messages right now. Please try again later")
+
 // OpenTicket records a student's problem report and notifies the staff who answer them.
 func OpenTicket(ctx context.Context, user *models.User, in TicketInput) (*models.SupportTicket, error) {
+	cfg, err := settings.Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if !cfg.SupportForm {
+		return nil, ErrSupportClosed
+	}
 	ticket := models.SupportTicket{UserID: user.ID, Category: in.Category, Message: strings.TrimSpace(in.Message), Status: models.TicketOpen}
 	if page := strings.TrimSpace(in.Page); page != "" {
 		ticket.Page = &page
@@ -30,7 +42,7 @@ func OpenTicket(ctx context.Context, user *models.User, in TicketInput) (*models
 	if version := strings.TrimSpace(in.AppVersion); version != "" {
 		ticket.AppVersion = &version
 	}
-	err := db.Transaction(ctx, func(ctx context.Context) error {
+	err = db.Transaction(ctx, func(ctx context.Context) error {
 		if err := model.Create(ctx, &ticket); err != nil {
 			return err
 		}

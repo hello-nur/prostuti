@@ -30,6 +30,9 @@ interface Settings {
     staff_session_minutes: number;
     support_email: string;
     support_phone: string;
+    show_support_email: boolean;
+    show_support_phone: boolean;
+    support_form: boolean;
     result_sms_number: string;
     notice: string;
     alert_threshold: number;
@@ -67,9 +70,18 @@ const sections = [
         key: 'site',
         label: 'Notice and contacts',
         labelBn: 'নোটিশ ও যোগাযোগ',
-        hint: 'The message on every page, support email and phone',
+        hint: 'The message on every page, the support form, email and phone',
         icon: 'megaphone',
-        fields: ['support_email', 'support_phone', 'media_url', 'result_sms_number', 'notice'],
+        fields: [
+            'support_form',
+            'support_email',
+            'show_support_email',
+            'support_phone',
+            'show_support_phone',
+            'media_url',
+            'result_sms_number',
+            'notice',
+        ],
     },
     {
         key: 'signin',
@@ -724,6 +736,27 @@ export default function SettingsPage({
                                 onChange={(e) => setData('notice', e.target.value)}
                             />
                         </Field>
+                        <Toggle
+                            label="Support form"
+                            help="Signed-in people can send a message to support. Visitors are asked to sign in first. When off, the Support links disappear; messages already sent stay open."
+                            checked={data.support_form}
+                            onChange={(v) => setData('support_form', v)}
+                            error={errors.support_form}
+                        />
+                        <Toggle
+                            label="Show the support email on the website"
+                            help="When off, the email below only receives error alerts."
+                            checked={data.show_support_email}
+                            onChange={(v) => setData('show_support_email', v)}
+                            error={errors.show_support_email}
+                        />
+                        <Toggle
+                            label="Show the support phone on the website"
+                            help="When off, the number below only receives error alerts."
+                            checked={data.show_support_phone}
+                            onChange={(v) => setData('show_support_phone', v)}
+                            error={errors.show_support_phone}
+                        />
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Field label="Support email" error={errors.support_email}>
                                 <input

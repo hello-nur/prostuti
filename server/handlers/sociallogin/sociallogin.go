@@ -45,7 +45,7 @@ func Callback(r *web.Request) *web.Response {
 		return web.RedirectRoute("login")
 	}
 	if user.BlockedAt != nil {
-		lang.Flash(r, "error", "This account is blocked. Contact Prostuti support.")
+		lang.Flash(r, "error", "This account is blocked.")
 		return web.RedirectRoute("login")
 	}
 

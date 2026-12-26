@@ -1,6 +1,8 @@
 package api
 
 import (
+	"errors"
+
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
@@ -9,6 +11,7 @@ import (
 	"app/handlers/support"
 	"app/handlers/supportreplies"
 	"app/models"
+	"app/settings"
 )
 
 // Help lists the published help articles in both languages.
@@ -38,7 +41,12 @@ func SupportTickets(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.JSON(map[string]any{"tickets": tickets, "categories": models.TicketCategories})
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(map[string]any{"tickets": tickets, "categories": models.TicketCategories, "open": cfg.SupportForm})
 }
 
 // OpenSupportTicket records a problem the student reported from the app's Settings.
@@ -48,6 +56,9 @@ func OpenSupportTicket(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	ticket, err := actions.OpenTicket(r, models.CurrentUser(r), form.Input())
+	if errors.Is(err, actions.ErrSupportClosed) {
+		return web.Invalid("message", err.Error())
+	}
 	if err != nil {
 		return web.Fail(err)
 	}

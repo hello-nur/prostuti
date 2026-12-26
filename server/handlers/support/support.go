@@ -2,6 +2,8 @@
 package support
 
 import (
+	"errors"
+
 	"go.laravel.com/auth"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -84,7 +86,11 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if _, err := actions.OpenTicket(r, models.CurrentUser(r), form.Input()); err != nil {
+	_, err = actions.OpenTicket(r, models.CurrentUser(r), form.Input())
+	if errors.Is(err, actions.ErrSupportClosed) {
+		return web.Invalid("message", err.Error())
+	}
+	if err != nil {
 		return web.Fail(err)
 	}
 

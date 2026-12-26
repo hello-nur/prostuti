@@ -10,6 +10,7 @@ import (
 	"app/actions"
 	"app/database/factories"
 	"app/models"
+	"app/settings"
 	"app/tests"
 )
 
@@ -155,4 +156,61 @@ func TestTheAppSendsAndListsProblemReports(t *testing.T) {
 	app.PostJSON("/api/v1/support/"+id(ticket.ID)+"/replies", map[string]string{"body": "It works after an update."}).AssertCreated()
 	app.GetJSON("/api/v1/support").AssertOK().AssertJSONPath("tickets.0.messages.0.from_staff", false)
 	client.NewBrowser().GetJSON("/api/v1/support").AssertUnauthorized()
+}
+
+func TestSupportIsTheOnlyWayToReachProstutiAndAsksVisitorsToSignIn(t *testing.T) {
+	client := tests.New(t)
+	changeSettings(t, client, func(s *settings.Settings) {
+		s.SupportEmail, s.SupportPhone = "team@private.example", "01799999999"
+	})
+	student := client.Create(factories.Student, func(u *models.User) { u.Phone = new("+8801712345678") })
+
+	for _, page := range []string{"/", "/help", "/privacy", "/terms", "/login", "/register", "/forgot-password", "/learn"} {
+		client.Get(page).AssertOK().AssertDontSee("team@private.example").AssertDontSee("01799999999")
+	}
+	client.ActingAs(&student).Get("/support").AssertOK().AssertDontSee("team@private.example").AssertDontSee("01799999999")
+
+	visitor := client.NewBrowser()
+	visitor.Post("/support", url.Values{"category": {"app"}, "message": {"Hello there"}}).AssertRedirect("/login")
+	client.AssertDatabaseMissing("support_tickets", db.Values{"message": "Hello there"})
+	visitor.Get("/support?category=ai").AssertRedirect("/login").AssertFlash("toast", "সাপোর্টকে মেসেজ করতে সাইন ইন করো।")
+	visitor.Post("/login", url.Values{"login": {"01712345678"}, "password": {"password"}}).AssertRedirect("/support?category=ai")
+}
+
+func TestAnAccountWaitingForItsCodeCanStillMessageSupport(t *testing.T) {
+	client := tests.New(t)
+	changeSettings(t, client, func(s *settings.Settings) { s.SMSVerify = true })
+	student := client.Create(factories.Student, func(u *models.User) {
+		u.Phone, u.PhoneVerifiedAt = new("+8801712345678"), nil
+	})
+
+	client.ActingAs(&student).Get("/profile").AssertRedirect("/verify-phone")
+	client.ActingAs(&student).Get("/support").AssertOK()
+	client.ActingAs(&student).Post("/support", url.Values{"category": {"account"}, "message": {"My code never came."}}).AssertRedirect("/support")
+	client.AssertDatabaseHas("support_tickets", db.Values{"user_id": student.ID, "category": "account"})
+}
+
+func TestAdminsChooseWhetherTheEmailThePhoneAndTheSupportFormAreShown(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.Staff(models.Admin))
+	student := client.Create(factories.Student)
+	message := url.Values{"category": {"app"}, "message": {"The page is blank."}}
+	save := func(change map[string]string) {
+		t.Helper()
+		change["support_email"], change["support_phone"] = "team@private.example", "01799999999"
+		client.ActingAs(&admin).From("/admin/settings").Put("/admin/settings", settingsForm(change)).AssertRedirectBackWithoutErrors()
+	}
+
+	save(map[string]string{"support_form": "true", "show_support_phone": "true"})
+	client.NewBrowser().Get("/login").AssertProp("site.support_phone", "01799999999").AssertProp("site.support_email", "").AssertProp("site.support_form", true)
+	client.ActingAs(&student).Post("/support", message).AssertRedirect("/support")
+
+	save(map[string]string{"support_form": "false", "show_support_email": "true"})
+	client.NewBrowser().Get("/login").AssertProp("site.support_phone", "").AssertProp("site.support_email", "team@private.example").AssertProp("site.support_form", false)
+	client.ActingAs(&student).From("/support").Post("/support", message).AssertRedirectBackWithErrors("message")
+
+	// What was already sent stays open to read and answer, on the website and in the app.
+	client.ActingAs(&student).Get("/support").AssertOK().AssertProp("tickets.total", 1)
+	client.ActingAs(&student).GetJSON("/api/v1/support").AssertOK().AssertJSONCount("tickets", 1).AssertJSONPath("open", false)
+	client.ActingAs(&student).PostJSON("/api/v1/support", map[string]string{"category": "app", "message": "The page is blank."}).AssertUnprocessable()
 }

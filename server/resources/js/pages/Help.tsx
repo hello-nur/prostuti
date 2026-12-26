@@ -5,7 +5,7 @@ import { language, t } from '@/lib/lang';
 import type { HelpArticle, SharedProps } from '@/types';
 
 export default function Help({ articles }: { articles: HelpArticle[] }) {
-    const { auth } = usePage<SharedProps>().props;
+    const { site } = usePage<SharedProps>().props;
     const [open, setOpen] = useState<number | null>(null);
     const [bangla, setBangla] = useState(language === 'bn');
     const [query, setQuery] = useState('');
@@ -84,13 +84,15 @@ export default function Help({ articles }: { articles: HelpArticle[] }) {
                 </section>
             ))}
 
-            <div className="card mt-8 p-5">
-                <p className="font-semibold">{t('Still stuck?')}</p>
-                <p className="mt-1 text-sm text-mute">{t('Tell us what went wrong and we will reply.')}</p>
-                <Link href={auth.user ? '/support' : '/login'} className="btn-pri mt-3 inline-block">
-                    {t('Report a problem')}
-                </Link>
-            </div>
+            {site.support_form && (
+                <div className="card mt-8 p-5">
+                    <p className="font-semibold">{t('Still stuck?')}</p>
+                    <p className="mt-1 text-sm text-mute">{t('Tell us what went wrong and we will reply.')}</p>
+                    <Link href="/support" className="btn-pri mt-3 inline-block">
+                        {t('Report a problem')}
+                    </Link>
+                </div>
+            )}
         </AppLayout>
     );
 }

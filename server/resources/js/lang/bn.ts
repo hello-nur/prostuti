@@ -74,6 +74,9 @@ export const bn = {
     '{0} · Prostuti': '{0} · প্রস্তুতি',
     'Prostuti home': 'প্রস্তুতির হোম',
     'Need help?': 'সাহায্য দরকার?',
+    Support: 'সাপোর্ট',
+    'Support is not taking new messages right now. Please try again later.':
+        'সাপোর্ট এখন নতুন মেসেজ নিচ্ছে না। পরে আবার চেষ্টা করো।',
     'Report a problem': 'সমস্যা জানাও',
     'Privacy policy': 'গোপনীয়তা নীতি',
     'Terms of use': 'ব্যবহারের শর্ত',
@@ -1249,6 +1252,9 @@ export const bn = {
     'Please try again later.': 'পরে আবার চেষ্টা করুন।',
     'For example Rahim Uddin': 'যেমন রহিম উদ্দিন',
     '. ': ' মেনে নিচ্ছেন।',
+    'We cannot reset passwords here right now.': 'এখন এখান থেকে পাসওয়ার্ড রিসেট করা যাচ্ছে না।',
+    'If you are still signed in on another device, message support from there.':
+        'অন্য কোনো ডিভাইসে সাইন ইন করা থাকলে সেখান থেকে সাপোর্টকে মেসেজ করুন।',
     'Tell them the mobile number you registered with.': 'যে মোবাইল নম্বর দিয়ে অ্যাকাউন্ট খুলেছিলেন সেটি জানান।',
     'Choose a new password for your account.': 'অ্যাকাউন্টের নতুন পাসওয়ার্ড দিন।',
     'Welcome back. Use the mobile number or email you registered with.':

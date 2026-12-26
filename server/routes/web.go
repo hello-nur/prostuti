@@ -189,6 +189,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/staff/login", staffsessions.Store).Name("staff.login.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("staff-logins"))
 	})
 
+	// Support is the only way to reach Prostuti, so it also opens for an account whose code or link never arrived.
+	route.Middleware(gate.SupportSignIn{}, auth.Authenticate{}, gate.FreshPassword{}).Group(func(route *routing.Router) {
+		route.Get("/support", support.Index).Name("support.index")
+		route.Post("/support", support.Store).Name("support.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("support"))
+		route.Post("/support/{ticket}/replies", supportreplies.Store).Name("support.replies.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("support-replies"))
+	})
+
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Post("/logout", sessions.Destroy).Name("logout")
 		route.Get("/verify-phone", phoneverifications.Create).Name("phone.verify")
@@ -242,9 +249,6 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Delete("/parent/children/{link}", parents.Destroy).Name("parent.children.destroy")
 			route.Put("/parent-code", parentcodes.Update).Name("parent-code.update").Middleware(middleware.ThrottlePerMinute(5).WithBucket("parent-codes"))
 			route.Delete("/guardians/{link}", parentcodes.Destroy).Name("guardians.destroy")
-			route.Get("/support", support.Index).Name("support.index")
-			route.Post("/support", support.Store).Name("support.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("support"))
-			route.Post("/support/{ticket}/replies", supportreplies.Store).Name("support.replies.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("support-replies"))
 
 			staff := route.Middleware(gate.Can(permissions.DashboardView))
 			staff.Get("/two-factor", twofactor.Edit).Name("two-factor.edit")

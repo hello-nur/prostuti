@@ -59,12 +59,12 @@ func Store(r *web.Request) *web.Response {
 		return web.Invalid("login", "Enter your 11-digit mobile number, such as 01712345678, or your email.")
 	case strings.HasPrefix(login, "+"):
 		if !cfg.SMSOn() {
-			return web.Invalid("login", "Resetting by SMS is not available right now. Contact Prostuti support for help.")
+			return web.Invalid("login", "Resetting by SMS is not available right now. If you are still signed in on another device, message support from there.")
 		}
 		return byCode(r, login)
 	default:
 		if !cfg.EmailVerify {
-			return web.Invalid("login", "Resetting by email is not available right now. Use your mobile number, or contact Prostuti support.")
+			return web.Invalid("login", "Resetting by email is not available right now. Use your mobile number, or message support from a device where you are still signed in.")
 		}
 		return byLink(r, login)
 	}

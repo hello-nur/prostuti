@@ -51,7 +51,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if user.BlockedAt != nil {
-		lang.Flash(r, "error", "This account is blocked. Contact Prostuti support.")
+		lang.Flash(r, "error", "This account is blocked.")
 		return web.RedirectRoute("login")
 	}
 

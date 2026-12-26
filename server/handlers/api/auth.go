@@ -54,7 +54,7 @@ type signedIn struct {
 
 func issue(r *web.Request, user *models.User, device string) *web.Response {
 	if user.BlockedAt != nil {
-		return web.JSON(map[string]string{"message": "This account is blocked. Contact Prostuti support."}).WithStatus(403)
+		return web.JSON(map[string]string{"message": "This account is blocked."}).WithStatus(403)
 	}
 
 	token, err := actions.IssueToken(r, user, device)

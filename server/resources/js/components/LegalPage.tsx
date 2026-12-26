@@ -1,4 +1,4 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
 import type { SharedProps } from '@/types';
@@ -25,17 +25,31 @@ export default function LegalPage({
                     <p className="text-sm text-mute">Last updated {updated}</p>
                     {children}
                     <h2>Contact</h2>
-                    <p>
-                        Questions or requests:{' '}
-                        {site.support_email ? (
+                    {site.support_form && (
+                        <p>
+                            Questions or requests: sign in and{' '}
+                            <Link className="text-pri hover:underline" href="/support">
+                                message us from Support
+                            </Link>
+                            . We reply there.
+                        </p>
+                    )}
+                    {site.support_email && (
+                        <p>
+                            Email:{' '}
                             <a className="text-pri hover:underline" href={`mailto:${site.support_email}`}>
                                 {site.support_email}
                             </a>
-                        ) : (
-                            'use the support details shown in the app'
-                        )}
-                        {site.support_phone && <> or {site.support_phone}</>}.
-                    </p>
+                        </p>
+                    )}
+                    {site.support_phone && (
+                        <p>
+                            Phone:{' '}
+                            <a className="text-pri hover:underline" href={`tel:${site.support_phone}`}>
+                                {site.support_phone}
+                            </a>
+                        </p>
+                    )}
                 </article>
             </main>
             <SiteFooter />
