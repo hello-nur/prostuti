@@ -2,6 +2,7 @@ import LanguageSwitch from '@/components/LanguageSwitch';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import AvatarArt from '@/components/AvatarArt';
+import ColorChoice from '@/components/ColorChoice';
 import Icon, { type IconName } from '@/components/Icon';
 import MenuArt, { hasMenuArt } from '@/components/MenuArt';
 import { t } from '@/lib/lang';
@@ -677,6 +678,9 @@ export function AccountMenu({ user }: { user: AuthUser }) {
 
                     <div className="border-b border-line p-2">
                         <LanguageSwitch className="flex" />
+                    </div>
+                    <div className="border-b border-line px-2 py-1">
+                        <ColorChoice />
                     </div>
                     <div className="pt-1.5">
                         <Link href="/profile" className={`${row} text-ink hover:bg-pri-soft/60`}>

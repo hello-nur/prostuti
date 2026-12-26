@@ -134,7 +134,7 @@ func Circulars(r *web.Request) *web.Response {
 		Tracks    []trackOption
 		Track     string
 		Kind      string
-	}{page{SignedIn: signedIn(r), Theme: look.Theme(r), Bangla: lang.Of(r) == lang.Bangla, Place: "exams"}, rows, upcoming, options, track, kind})
+	}{page{SignedIn: signedIn(r), Look: look.Of(r), Bangla: lang.Of(r) == lang.Bangla, Place: "exams"}, rows, upcoming, options, track, kind})
 }
 
 // Circular is one circular's public page: dates, who it is for, and the official link.
@@ -181,7 +181,7 @@ func Circular(r *web.Request) *web.Response {
 		Tracks   []string
 		Learn    bool
 	}{
-		page:     page{SignedIn: signedIn(r), Theme: look.Theme(r), Bangla: lang.Of(r) == lang.Bangla, Place: "exams", Crumbs: []crumb{{"Circulars", "/circulars"}}},
+		page:     page{SignedIn: signedIn(r), Look: look.Of(r), Bangla: lang.Of(r) == lang.Bangla, Place: "exams", Crumbs: []crumb{{"Circulars", "/circulars"}}},
 		Circular: row, Tracks: names, Learn: cfg.Public.Learn.On,
 	})
 }

@@ -45,6 +45,7 @@ interface Settings {
     study_change_free_limit: number;
     study_change_window_days: number;
     media_url: string;
+    font: string;
 }
 
 type ModelList = 'groq_models' | 'gemini_models';
@@ -84,6 +85,14 @@ const sections = [
             'result_sms_number',
             'notice',
         ],
+    },
+    {
+        key: 'look',
+        label: 'Font',
+        labelBn: 'ফন্ট',
+        hint: 'The letters of the whole website, for everyone',
+        icon: 'pen',
+        fields: ['font'],
     },
     {
         key: 'signin',
@@ -162,6 +171,14 @@ const sections = [
         fields: ['alert_threshold', 'alert_contact'],
     },
 ] as const;
+
+/** The fonts the whole site can use; app.css sets each one's letters by its key. */
+const fonts = [
+    { key: 'standard', name: 'Prostuti', about: 'Clear and simple, with bold headings' },
+    { key: 'noto-sans', name: 'Noto Sans Bengali', about: 'Plain and even' },
+    { key: 'baloo', name: 'Baloo Da 2', about: 'Round and friendly' },
+    { key: 'noto-serif', name: 'Noto Serif Bengali', about: 'Like a printed book' },
+];
 
 type SectionKey = (typeof sections)[number]['key'];
 
@@ -318,6 +335,48 @@ export default function SettingsPage({
                     ))}
                 </nav>
                 <div className="min-w-0 space-y-4">
+                    <Section name="look" open={section}>
+                        <p className="text-sm text-mute">
+                            Students, teachers, parents and staff all see the font you save here. Only staff who can
+                            change settings can change it.
+                        </p>
+                        <fieldset className="grid gap-3 sm:grid-cols-2">
+                            <legend className="sr-only">Font of the website</legend>
+                            {fonts.map((f) => (
+                                <label
+                                    key={f.key}
+                                    className={`flex items-start gap-3 rounded-2xl border p-4 ${
+                                        data.font === f.key
+                                            ? 'border-pri bg-pri-soft'
+                                            : 'border-line hover:bg-pri-soft/50'
+                                    }`}
+                                >
+                                    <input
+                                        type="radio"
+                                        name="font"
+                                        className="mt-1 size-4 accent-pri"
+                                        checked={data.font === f.key}
+                                        onChange={() => setData('font', f.key)}
+                                    />
+                                    <span className="min-w-0">
+                                        <span className="block text-sm font-semibold">{f.name}</span>
+                                        <span className="block text-xs text-mute">{f.about}</span>
+                                        <span data-font={f.key} className="mt-3 block font-sans">
+                                            <span lang="bn" className="block font-display text-xl font-bold">
+                                                আজকের পড়া শুরু করো
+                                            </span>
+                                            <span lang="bn" className="block">
+                                                সঠিক উত্তরটি বেছে নাও: ১২৩৪৫
+                                            </span>
+                                            <span className="block">Choose the right answer: 12345</span>
+                                        </span>
+                                    </span>
+                                </label>
+                            ))}
+                        </fieldset>
+                        {errors.font && <p className="text-sm text-bad">{errors.font}</p>}
+                    </Section>
+
                     <Section name="signin" open={section}>
                         <p className="text-sm text-mute">
                             Students always sign in with their mobile number (or email) and password. The switches below

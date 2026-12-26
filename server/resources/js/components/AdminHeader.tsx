@@ -4,6 +4,7 @@ import AdminArt from '@/components/AdminArt';
 import { useAdminMenu } from '@/components/AdminNav';
 import Bell from '@/components/Bell';
 import ChatButton from '@/components/ChatButton';
+import ColorChoice from '@/components/ColorChoice';
 import Icon from '@/components/Icon';
 import Logo from '@/components/Logo';
 import { Avatar, focus, usePopover } from '@/components/SiteNav';
@@ -138,6 +139,9 @@ function StaffMenu({ user }: { user: AuthUser }) {
                     </div>
                     <div className="border-b border-line p-2 sm:hidden">
                         <ThemeChoice />
+                    </div>
+                    <div className="border-b border-line px-2 py-1">
+                        <ColorChoice />
                     </div>
                     <div className="pt-1.5">
                         <Link href="/two-factor" className={row}>

@@ -516,7 +516,7 @@ const places: AdminPlace[] = [
                 icon: 'key',
                 tone: 'blue',
                 needs: ['settings.edit'],
-                also: 'google sms ai key limits security',
+                also: 'google sms ai key limits security font',
             },
             {
                 href: '/admin/student-portal',

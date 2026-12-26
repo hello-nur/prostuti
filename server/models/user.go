@@ -79,6 +79,8 @@ type User struct {
 	Language *string `json:"-"`
 	// Theme is auto, light or dark; nil follows the admin's default.
 	Theme *string `json:"-"`
+	// PanelColor is one of look.Colors; nil is Prostuti's green.
+	PanelColor *string `json:"-"`
 	// AvatarIcon names the drawn picture they picked, one of look.Avatars.
 	AvatarIcon *string `json:"-"`
 	// StudyVersion is bn or en, the version of the curriculum this student studies in.
