@@ -16,7 +16,14 @@ interface Props {
     subjects: SubjectOption[];
 }
 
-export default function GroupPage({ group, subjects }: Props) {
+export default function GroupPage({
+    group,
+    subjects,
+    playable,
+}: Props & {
+    /** The subjects that have questions to practise. */
+    playable: number[];
+}) {
     const { auth, errors } = usePage<SharedProps & { errors: Record<string, string> }>().props;
     const url = `/groups/${group.id}`;
     const percent = Math.min(100, Math.round((group.week_xp / group.weekly_goal) * 100));
@@ -29,7 +36,7 @@ export default function GroupPage({ group, subjects }: Props) {
             </Link>
             <h1 className="mt-1 text-2xl font-bold break-words">{group.name}</h1>
             {problem.length > 0 && (
-                <p className="card mt-3 border-bad p-3 text-sm text-bad" role="alert">
+                <p className="card sticky top-20 z-10 mt-3 border-bad p-3 text-sm text-bad" role="alert">
                     {problem.join(' ')}
                 </p>
             )}
@@ -64,7 +71,7 @@ export default function GroupPage({ group, subjects }: Props) {
                         )}
                     </section>
 
-                    <Practices group={group} subjects={subjects} />
+                    <Practices group={group} subjects={subjects.filter((s) => playable.includes(s.id))} />
                     <Plan group={group} subjects={subjects} />
                     {group.weak.length > 0 && <Weak group={group} />}
                     <GroupPosts group={group} subjects={subjects} />

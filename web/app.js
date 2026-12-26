@@ -2665,12 +2665,12 @@ ACT.grReport = d => ask(L("Report this group?", "গ্রুপটি রিপ
 
 /* ---- one study group: its goal, group practice, weekly plan, hard chapters, posts and members. The screen stays while
    it asks the server again after each change, and keeps what the student is typing. ---- */
-let groupNow = null, groupSubjects = [], groupReply = 0, groupShown = 0;
+let groupNow = null, groupSubjects = [], groupPlay = [], groupReply = 0, groupShown = 0;
 function openGroup(id) { groupNow = null; groupReply = 0; groupShown = 0; go("group", { id: Number(id), tab: "study" }); }
 async function groupLook(id) {
   const r = await api("GET", "/groups/" + id + "?shown=" + groupShown), cur = stack[stack.length - 1];
   if (!cur || cur.v !== "group" || cur.p.id !== id) return;
-  if (r.status === 200 && r.data) { groupNow = r.data.group; groupSubjects = r.data.subjects || []; }
+  if (r.status === 200 && r.data) { groupNow = r.data.group; groupSubjects = r.data.subjects || []; groupPlay = groupSubjects.filter(s => (r.data.playable || []).includes(s.id)); }
   else if (!groupNow) groupNow = { error: r.status === 404 ? L("You are not in this group, or groups are turned off.", "তুমি এই গ্রুপে নেই, অথবা গ্রুপ বন্ধ আছে।") : apiErr(r) };
   const kept = ["gpText", "gpComment"].map(k => [k, ($("#" + k) || {}).value]), y = window.scrollY;
   render();
@@ -2765,15 +2765,15 @@ ACT.gpYes = async d => { const r = await frDo("PUT", "/group-invites/" + d.id, n
 ACT.gpInviteNo = d => frDo("DELETE", "/group-invites/" + d.id, null, "", "group");
 
 // The two lists to pick a subject and a chapter. The chapter list follows the subject.
-function pickChapter(title, okText, any, onOk) {
-  const names = groupSubjects.map(s => '<option value="' + s.id + '">' + esc(bn() ? s.name_bn : s.name_en) + "</option>").join("");
+function pickChapter(title, okText, any, onOk, subjects) {
+  const names = (subjects || groupSubjects).map(s => '<option value="' + s.id + '">' + esc(bn() ? s.name_bn : s.name_en) + "</option>").join("");
   modal('<h2 style="margin:0 0 6px;font-size:19px">' + title + '</h2><label class="f" for="gpSub">' + L("Subject", "বিষয়") + '</label><select id="gpSub" class="in">' + names + '</select><label class="f" for="gpCh">' + L("Chapter", "অধ্যায়") + '</label><select id="gpCh" class="in"></select><button class="btn block" style="margin-top:16px" id="gpOk">' + okText + "</button>");
   const sub = $("#gpSub"), ch = $("#gpCh");
   const fill = () => { const s = groupSubjects.find(x => x.id === Number(sub.value)); ch.innerHTML = (any ? '<option value="">' + any + "</option>" : "") + (s ? s.chapters : []).map(c => '<option value="' + c.id + '">' + N(c.number) + ". " + esc(c.name) + "</option>").join(""); };
   sub.onchange = fill; fill();
   $("#gpOk").onclick = () => { const s = Number(sub.value), c = Number(ch.value) || null; if (!any && !c) return; closeModal(); onOk(s, c); };
 }
-ACT.gpPractice = () => pickChapter(L("Group practice", "গ্রুপ অনুশীলন"), L("Start", "শুরু করো"), L("All chapters", "সব অধ্যায়"), (s, c) => grThen("POST", "/practices", { subject_id: s, chapter_id: c }));
+ACT.gpPractice = () => pickChapter(L("Group practice", "গ্রুপ অনুশীলন"), L("Start", "শুরু করো"), L("All chapters", "সব অধ্যায়"), (s, c) => grThen("POST", "/practices", { subject_id: s, chapter_id: c }), groupPlay);
 ACT.gpWeak = d => grThen("POST", "/practices", { subject_id: Number(d.s), chapter_id: Number(d.c) }, L("Group practice started", "গ্রুপ অনুশীলন শুরু হয়েছে"));
 ACT.gpTask = () => pickChapter(L("Add to the plan", "পরিকল্পনায় যোগ করো"), L("Add", "যোগ করো"), "", (s, c) => grThen("POST", "/tasks", { chapter_id: c }));
 ACT.gpUntask = d => grThen("DELETE", "/tasks/" + d.id);
@@ -2785,7 +2785,7 @@ ACT.gpSit = async (d, b) => {
   if (r.status === 200 && r.data && r.data.attempt) { groupVisit++; examRun = null; useSheet(r.data); go("examrun", {}); } else toast(apiErr(r, "group"));
 };
 ACT.gpBattle = () => {
-  modal('<h2 style="margin:0 0 6px;font-size:19px">' + L("Open a live battle", "লাইভ ব্যাটল খোলো") + '</h2><label class="f" for="gpSub">' + L("Subject", "বিষয়") + '</label><select id="gpSub" class="in">' + groupSubjects.map(s => '<option value="' + s.id + '">' + esc(bn() ? s.name_bn : s.name_en) + "</option>").join("") + '</select><button class="btn block" style="margin-top:16px" id="gpOk">' + L("Next: invite your group", "এরপর: গ্রুপকে ডাকো") + "</button>");
+  modal('<h2 style="margin:0 0 6px;font-size:19px">' + L("Open a live battle", "লাইভ ব্যাটল খোলো") + '</h2><label class="f" for="gpSub">' + L("Subject", "বিষয়") + '</label><select id="gpSub" class="in">' + groupPlay.map(s => '<option value="' + s.id + '">' + esc(bn() ? s.name_bn : s.name_en) + "</option>").join("") + '</select><button class="btn block" style="margin-top:16px" id="gpOk">' + L("Next: invite your group", "এরপর: গ্রুপকে ডাকো") + "</button>");
   $("#gpOk").onclick = async () => { const s = Number($("#gpSub").value); closeModal(); const r = await grDo("POST", "/battles", { subject_id: s }); if (r) { groupVisit++; openBattle(r.data.id); } };
 };
 

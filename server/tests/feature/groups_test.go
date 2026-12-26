@@ -163,13 +163,13 @@ func TestAGroupPracticeGivesEveryoneTheSameQuestionsAndHidesTheLastPlace(t *test
 	a, b, c := client.Create(factories.Student), client.Create(factories.Student), client.Create(factories.Student)
 	group := groupOf(t, client, &a, &b, &c)
 	page := groupPath(group, "")
-	chemistry := subject(t, client, "ssc_che")
+	chemistry, chapter := subject(t, client, "ssc_che"), chapterOf(t, client, "ssc_che", 3)
 
 	client.ActingAs(&b).Post(groupPath(group, "/practices"), url.Values{"subject_id": {id(chemistry.ID)}}).AssertNotFound()
 	client.ActingAs(&a).From(page).Post(groupPath(group, "/practices"), url.Values{"subject_id": {"999999"}}).AssertRedirectBackWithErrors("subject_id")
-	client.ActingAs(&a).From(page).Post(groupPath(group, "/practices"), url.Values{"subject_id": {id(chemistry.ID)}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&a).From(page).Post(groupPath(group, "/practices"), url.Values{"subject_id": {id(chemistry.ID)}, "chapter_id": {id(chapter.ID)}}).AssertRedirectBackWithoutErrors()
 	client.AssertDatabaseHas("inbox_messages", db.Values{"user_id": b.ID, "title_en": "New group practice"})
-	practice := client.ActingAs(&b).Get(page).AssertProp("group.practices.0.questions", 10).AssertProp("group.practices.0.finished", false).Prop[int64]("group.practices.0.id")
+	practice := client.ActingAs(&b).Get(page).AssertProp("group.practices.0.questions", 4).AssertProp("group.practices.0.finished", false).Prop[int64]("group.practices.0.id")
 	sit := groupPath(group, "/practices/%d/attempt", practice)
 
 	var first []int64
@@ -190,12 +190,16 @@ func TestAGroupPracticeGivesEveryoneTheSameQuestionsAndHidesTheLastPlace(t *test
 	wantCount(t, client.ActingAs(&a).Get(page).AssertProp("group.practices.0.done", 3), "group.practices.0.top", 2)
 	wantCount(t, client.ActingAs(&c).Get(page).AssertProp("group.practices.0.top.2.me", true), "group.practices.0.top", 3)
 
-	// Three members got chemistry chapters answered; the weak list carries no names.
+	// One of three members got everything wrong, so the chapter shows as hard, without a name.
+	client.ActingAs(&a).Get(page).AssertProp("group.weak.0.chapter_id", chapter.ID).AssertProp("group.weak.0.wrong", 33)
 	outsider := client.Create(factories.Student)
 	client.ActingAs(&outsider).Post(sit, nil).AssertNotFound()
-	tokenBrowser(t, client, &b).PostJSON("/api/v1"+sit, nil).AssertOK().AssertJSONCount("questions", 10)
+	tokenBrowser(t, client, &b).PostJSON("/api/v1"+sit, nil).AssertOK().AssertJSONCount("questions", 4)
 
-	changeGroups(t, client, func(s *settings.Settings) { s.Groups.PracticesPerDay = 1 })
+	// Without a chapter, the questions come from the whole subject.
+	client.ActingAs(&a).From(page).Post(groupPath(group, "/practices"), url.Values{"subject_id": {id(chemistry.ID)}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&a).Get(page).AssertProp("group.practices.0.questions", 10)
+	changeGroups(t, client, func(s *settings.Settings) { s.Groups.PracticesPerDay = 2 })
 	client.ActingAs(&a).From(page).Post(groupPath(group, "/practices"), url.Values{"subject_id": {id(chemistry.ID)}}).AssertRedirectBackWithErrors("group")
 }
 
@@ -227,6 +231,24 @@ func TestMembersPostCommentAndPickTheBestAnswer(t *testing.T) {
 	client.ActingAs(&leader).From(page).Put(path+"/pin", url.Values{"pinned": {"1"}}).AssertRedirectBackWithoutErrors()
 	client.ActingAs(&friend).Get(page).AssertProp("group.feed.posts.0.id", question.ID).AssertProp("group.feed.posts.0.helpful", 1).
 		AssertProp("group.feed.posts.0.best_id", comment.ID).AssertProp("group.feed.posts.0.comments.0.name", "Rafi Hasan").AssertProp("group.feed.posts.0.pinned", true)
+
+	// A post shows a question's answer, so the questions of a live exam wait until it is over.
+	q, err := actions.PublishedMCQs().OrderBy("id").First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	exam, err := db.SelectOne[int64](client.Context(), `insert into exams (title, kind, track_id, duration_minutes, starts_at, ends_at, created_at, updated_at)
+		select 'Live', 'live', min(id), 30, now(), now() + interval '1 hour', now(), now() from tracks returning id`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(client.Context(), `insert into exam_questions (exam_id, question_id, position) values (?, ?, 0)`, exam, q.ID); err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&leader).From(page).Post(posts, url.Values{"question_id": {id(q.ID)}}).AssertRedirectBackWithErrors("question_id")
+	client.Travel(2 * time.Hour)
+	client.ActingAs(&leader).From(page).Post(posts, url.Values{"question_id": {id(q.ID)}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&friend).Get(page).AssertProp("group.feed.posts.1.question.stem", q.Stem)
 
 	// The question goes to the Ask a teacher board once.
 	client.ActingAs(&friend).From(page).Post(path+"/question", nil).AssertRedirectBackWithoutErrors()

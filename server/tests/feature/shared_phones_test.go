@@ -36,7 +36,7 @@ func TestFilteredNamesAreRefused(t *testing.T) {
 	client.ActingAs(&admin).From("/admin/study-groups").Put("/admin/community", words).AssertRedirectBackWithoutErrors()
 	client.AssertDatabaseHas("audit_logs", map[string]any{"action": "settings.community_updated", "user_id": admin.ID})
 	client.ActingAs(&student).From("/friends").Post("/groups", url.Values{"name": {"Pagla Gang"}, "weekly_goal": {"500"}}).AssertRedirectBackWithErrors("name")
-	client.ActingAs(&student).From("/friends").Post("/groups", url.Values{"name": {"Physics Friends"}, "weekly_goal": {"500"}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&student).From("/friends").Post("/groups", url.Values{"name": {"Physics Friends"}, "weekly_goal": {"500"}}).AssertRedirectContains("/groups/")
 }
 
 func TestStudentsReportOthersAndModeratorsWarnOrBlock(t *testing.T) {
@@ -47,13 +47,16 @@ func TestStudentsReportOthersAndModeratorsWarnOrBlock(t *testing.T) {
 	tuli := client.Create(studentFrom("ssc-science", "Dhaka"))
 	stranger := client.Create(studentFrom("ssc-science", "Dhaka"))
 
-	client.ActingAs(&rafi).From("/friends").Post("/groups", url.Values{"name": {"Science Crew"}, "weekly_goal": {"500"}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&rafi).From("/friends").Post("/groups", url.Values{"name": {"Science Crew"}, "weekly_goal": {"500"}}).AssertRedirectContains("/groups/")
 	group, err := model.Query[models.StudyGroup]().WhereEq("name", "Science Crew").First(client.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
 	client.ActingAs(&mim).From("/friends").Post("/group-members", url.Values{"code": {group.InviteCode}}).AssertRedirectBackWithoutErrors()
 	client.ActingAs(&tuli).From("/friends").Post("/group-members", url.Values{"code": {group.InviteCode}}).AssertRedirectBackWithoutErrors()
+	for _, u := range []models.User{mim, tuli} {
+		client.ActingAs(&rafi).From("/friends").Put(fmt.Sprintf("/groups/%d/requests/%d", group.ID, u.ID), nil).AssertRedirectBackWithoutErrors()
+	}
 
 	// Group members see each other's ids so they can report one; strangers who hid themselves cannot be reported.
 	client.ActingAs(&rafi).Get("/friends").AssertOK().AssertProp("groups.0.people.1.id", float64(mim.ID))
@@ -68,10 +71,10 @@ func TestStudentsReportOthersAndModeratorsWarnOrBlock(t *testing.T) {
 	client.ActingAs(&admin).Get("/admin/study-groups").AssertOK().
 		AssertProp("userReports.0.name", mim.Name).AssertProp("userReports.0.reports", float64(2)).AssertProp("userReports.0.reporters", float64(2))
 
-	// A warning reaches the student's inbox and closes the reports.
+	// A warning reaches the student's inbox, after the news that the leader let them in, and closes the reports.
 	client.ActingAs(&admin).From("/admin/study-groups").Put(fmt.Sprintf("/admin/user-reports/%d", mim.ID), url.Values{"action": {"warn"}, "note": {"Please be kind."}}).AssertRedirectBackWithoutErrors()
 	msgs := messagesOf(t, client, mim.ID)
-	if len(msgs) != 1 || msgs[0].Kind != models.NoteAccount || !strings.Contains(msgs[0].BodyEn, "Please be kind.") {
+	if len(msgs) != 2 || msgs[1].Kind != models.NoteAccount || !strings.Contains(msgs[1].BodyEn, "Please be kind.") {
 		t.Fatalf("warning = %+v", msgs)
 	}
 	client.AssertDatabaseCount("user_reports", 2)

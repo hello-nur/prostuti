@@ -303,6 +303,11 @@ function ReportedPosts({ posts }: { posts: ReportedPost[] }) {
                         </p>
                         <p className="mt-1 whitespace-pre-line break-words">{p.body}</p>
                         {p.reasons && <p className="mt-1 text-xs text-mute">Why: {p.reasons}</p>}
+                        {p.worry && !p.phone && !p.guardian_phone && (
+                            <p className="mt-1">
+                                No phone number is saved. Write to them from Students, or call their school.
+                            </p>
+                        )}
                         {(p.phone || p.guardian_phone) && (
                             <p className="mt-1">
                                 {p.phone && <>Student: {p.phone} </>}
@@ -453,7 +458,9 @@ export default function StudyGroups({
                     />
                 </label>
                 <label className="block sm:col-span-3">
-                    <span className="font-medium">Words not allowed in names and group names · নামে যে শব্দ চলবে না</span>
+                    <span className="font-medium">
+                        Words not allowed in names and study group posts · নাম ও পোস্টে যে শব্দ চলবে না
+                    </span>
                     <span className="block text-xs text-mute">
                         One per line. Case, spaces, dots and number-for-letter swaps (0 for o) are ignored. Words of
                         three letters or fewer only match a whole word.

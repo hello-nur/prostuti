@@ -148,11 +148,21 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	ids := make([]int64, 0, len(subjects))
+	for _, s := range subjects {
+		ids = append(ids, s.ID)
+	}
+	// Practice and battles are offered only in subjects that have questions.
+	playable, err := db.Select[int64](r, `select id from subjects s where id = any(?) and exists (select 1 from questions q
+		where q.subject_id = s.id and q.status = ? and q.type = ?)`, ids, models.Published, models.MCQ)
+	if err != nil {
+		return web.Fail(err)
+	}
 	if IsApp(r) {
-		return web.JSON(map[string]any{"group": page, "subjects": subjects})
+		return web.JSON(map[string]any{"group": page, "subjects": subjects, "playable": playable})
 	}
 
-	return inertia.Render("Groups/Show", inertia.Props{"group": page, "subjects": subjects})
+	return inertia.Render("Groups/Show", inertia.Props{"group": page, "subjects": subjects, "playable": playable})
 }
 
 type UpdateForm struct {

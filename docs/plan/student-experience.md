@@ -216,3 +216,13 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 **Build:** staff mark a chapter "Important" or "Most important" in Admin → Syllabus. Students see the label on the subject page and practise those chapters with one button. SSC Physics, Chemistry, Biology, ICT and Higher Mathematics start with labels counted from 15 board papers each, SSC Mathematics from 14, and SSC Bangladesh and Global Studies from 8. The subject page and the creative questions say that these are practice questions, not real board questions, and link to the real papers.
 
 **Tests:** `server/tests/feature/chapter_importance_test.go`.
+
+### S.18 Study groups
+
+- [x] Done, on the website and in the app. Typed posts start switched off.
+
+**Build:** each group has its own page. The leader lets in everyone who uses the code, invites friends, removes a member, hands over, stops a member's posts for 7 days or closes the group. Members do a group practice (the same questions, each in their own time; the top three and the student's own place, never the bottom), open a battle with the group listed first, tick the chapters of the weekly plan, see the days to the exam and the chapters the group finds hard (no names), earn a badge for the weekly goal and get a summary on Friday. They send ready-made messages, and from Class 6 up they can post, comment, react, mark the best answer, share a chapter or a question and send a question to the Ask a question board. Phone numbers, emails, links and rude words are refused. Class 1–5 students join only groups of their friends, never with older students, and never type. A removed student cannot come back with the code.
+
+**Admin:** Community has the switch, typed posts on or off, all limits, the ready-made messages, the words that may mean a student needs help and the help text. It lists the posts to check: reported ones, and those about self-harm, which are hidden at once and reach staff at any hour. Staff see each group's members, find groups that mix ages, remove a member, and close reports so that a paused group can take new members. Permission: `students.edit`. Every decision is in the audit log.
+
+**Tests:** `server/tests/feature/groups_test.go`; a leader on the website and a member in the app in `server/tests/browser/groups.cjs`.
