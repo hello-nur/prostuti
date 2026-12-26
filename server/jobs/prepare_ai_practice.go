@@ -11,8 +11,8 @@ import (
 	"app/models"
 )
 
-// PrepareAIPractice makes a student's AI set: checked AI questions they have not met come first, at once, and the AI
-// writes the rest. New questions also join the review queue, so good ones can be published for everyone.
+// PrepareAIPractice makes a student's AI set: past exam questions and checked AI questions they have not met come first,
+// at once, and the AI writes the rest. New questions also join the review queue, so good ones can be published for everyone.
 type PrepareAIPractice struct {
 	AttemptID int64
 }

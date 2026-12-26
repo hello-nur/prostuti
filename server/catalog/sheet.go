@@ -26,6 +26,15 @@ type SheetOption struct {
 	Match *string `json:"match,omitempty"`
 }
 
+// SheetSource is a real exam that a question came in, such as Dhaka board 2023 or DU 2022.
+type SheetSource struct {
+	Exam        string  `json:"exam"`
+	Board       *string `json:"board"`
+	Institution *string `json:"institution"`
+	Unit        *string `json:"unit"`
+	Year        *int    `json:"year"`
+}
+
 type SheetQuestion struct {
 	ID       int64               `json:"id"`
 	Type     models.QuestionType `json:"type"`
@@ -36,15 +45,20 @@ type SheetQuestion struct {
 	// Pairs are a match question's second list, shuffled, for the student to pick from.
 	Pairs []string `json:"pairs,omitempty"`
 	// Response is what the student typed, arranged or paired.
-	Response    *models.Response `json:"response,omitempty"`
-	Chapter     string           `json:"chapter"`
-	TopicID     *int64           `json:"topic_id"`
-	FromAI      bool             `json:"from_ai"`
-	Options     []SheetOption    `json:"options"`
-	Chosen      *int64           `json:"chosen"`
-	IsCorrect   *bool            `json:"is_correct,omitempty"`
-	Explanation *string          `json:"explanation,omitempty"`
-	BookmarkID  *int64           `json:"bookmark_id"`
+	Response *models.Response `json:"response,omitempty"`
+	Chapter  string           `json:"chapter"`
+	// Importance is staff's label on the chapter: 0 for none, 1 important, 2 most important.
+	Importance int `json:"importance"`
+	Difficulty int `json:"difficulty"`
+	// Sources are the real exams this question came in, never ones the AI named.
+	Sources     []SheetSource `json:"sources,omitempty"`
+	TopicID     *int64        `json:"topic_id"`
+	FromAI      bool          `json:"from_ai"`
+	Options     []SheetOption `json:"options"`
+	Chosen      *int64        `json:"chosen"`
+	IsCorrect   *bool         `json:"is_correct,omitempty"`
+	Explanation *string       `json:"explanation,omitempty"`
+	BookmarkID  *int64        `json:"bookmark_id"`
 	// CheckedBy names the reviewer who approved the question, when they chose to be credited.
 	CheckedBy *string `json:"checked_by,omitempty"`
 }
@@ -80,12 +94,20 @@ func Sheet(ctx context.Context, attempt *models.Attempt, answers []models.Attemp
 		item := SheetQuestion{
 			ID: q.ID, Type: q.Type, Position: a.Position, Stem: q.Stem, Image: link(q.ImagePath), Audio: link(q.AudioPath),
 			FromAI: q.Origin == models.FromAI, Chosen: a.OptionID, BookmarkID: saved[q.ID], TopicID: q.TopicID,
+			Difficulty: q.Difficulty,
 		}
 		if a.Response != nil {
 			item.Response = &a.Response.V
 		}
 		if q.Chapter != nil {
-			item.Chapter = q.Chapter.Name
+			item.Chapter, item.Importance = q.Chapter.Name, q.Chapter.Importance
+		}
+		// A running test does not say where a question is from, since its answer could be looked up. A question the AI wrote
+		// came in no exam, whatever was typed in the editor.
+		if !item.FromAI && (reveal || attempt.RevealsAtOnce()) {
+			for _, s := range q.Sources {
+				item.Sources = append(item.Sources, SheetSource{s.Exam, s.Board, s.Institution, s.Unit, s.Year})
+			}
 		}
 		options := inOrder(q.Options, a.OptionOrder)
 		if !reveal && q.Type == models.Order {
@@ -167,6 +189,9 @@ func SheetAnswers(ctx context.Context, attemptID int64) ([]models.AttemptAnswer,
 	return model.Query[models.AttemptAnswer]().
 		WhereEq("attempt_id", attemptID).
 		WithQuery("question.options", byPosition).
+		WithQuery("question.sources", func(q *model.Builder[models.QuestionSource]) *model.Builder[models.QuestionSource] {
+			return q.WhereRaw(models.ShownSourceSQL).OrderByDesc("year").OrderBy("id")
+		}).
 		With("question.chapter", "question.translation").
 		OrderBy("position").
 		Get(ctx)

@@ -201,6 +201,13 @@ type QuestionSource struct {
 	Question *Question      `json:"question,omitzero" model:"belongs_to"`
 }
 
+// ShownSourceSQL is true for the rows of question_sources that students may see: a real exam's board or institution and
+// year, from no paper or from one whose reuse rights are authorized.
+const ShownSourceSQL = `question_sources.year is not null
+	and (question_sources.board is not null or question_sources.institution is not null)
+	and (question_sources.paper_id is null or exists (select 1 from question_papers p
+		where p.id = question_sources.paper_id and p.rights_status = 'authorized'))`
+
 type PaperRightsBasis string
 
 const (

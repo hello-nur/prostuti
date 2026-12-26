@@ -290,3 +290,65 @@ func TestTheTutorSeesItsOwnEarlierAnswersAndStreamsTheNext(t *testing.T) {
 		t.Errorf("want the 25 questions sent back as the tutor's own turn, got %+v", body.Messages)
 	}
 }
+
+func TestAnAISetStartsWithPastExamQuestionsAndSaysWhereTheyCame(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	student := client.Create(factories.Student)
+	giveKey(t, client, student.ID)
+	chapter := chapterOf(t, client, "ssc_phy", 2)
+	httpclienttest.New(client).Respond("api.groq.com/*", writingAI(t, 3))
+	dhaka := addPaper(t, client, admin, paperForm("SSC", "Dhaka", 2024, chapter.SubjectID))
+	past := map[int64]bool{}
+	for i := range 12 {
+		q := onPaper(t, client, dhaka, chapter, models.MCQ, fmt.Sprint(i+1))
+		past[q.ID] = true
+	}
+	// A paper that lost its rights brings no question into a set.
+	sylhet := addPaper(t, client, admin, paperForm("SSC", "Sylhet", 2023, chapter.SubjectID))
+	denied := onPaper(t, client, sylhet, chapter, models.MCQ, "1")
+	if err := model.Update(client.Context(), &sylhet, db.Values{"rights_status": models.PaperRightsDenied}); err != nil {
+		t.Fatal(err)
+	}
+
+	client.ActingAs(&student).From("/subjects/ssc_phy").Post("/tests", url.Values{
+		"mode": {"practice"}, "source": {"ai"}, "ai_chapter_ids[0]": {id(chapter.ID)}, "count": {"20"}, "difficulty": {"3"}, "ai_language": {"en"},
+	}).AssertRedirectContains("/tests/")
+	set := latestAttempt(t, client, student.ID)
+	if *set.AIStatus != models.AIReady || set.Total != 20 {
+		t.Fatalf("want all 20 questions asked for, got %+v", set)
+	}
+	client.AssertDatabaseMissing("attempt_answers", db.Values{"attempt_id": set.ID, "question_id": denied.ID})
+
+	// A source typed on a question the AI wrote is not shown.
+	written, err := db.Select[int64](client.Context(), `select question_id from attempt_answers where attempt_id = ? and position = 10`, set.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := model.Create(client.Context(), &models.QuestionSource{QuestionID: written[0], Exam: "SSC", Board: new("Dhaka"), Year: new(2020)}); err != nil {
+		t.Fatal(err)
+	}
+
+	page := client.ActingAs(&student).Get("/tests/" + id(set.ID)).AssertOK()
+	for i := range 20 {
+		at := fmt.Sprintf("questions.%d.", i)
+		if i < 10 {
+			page.AssertProp(at+"from_ai", false).AssertProp(at+"sources.0.board", "Dhaka").AssertProp(at+"sources.0.year", 2024)
+			continue
+		}
+		page.AssertProp(at+"from_ai", true).AssertPropMissing(at + "sources")
+	}
+
+	// A timed test keeps the source back until it is handed in, since the answer could be looked up.
+	client.ActingAs(&student).From("/tests/new").Post("/tests", url.Values{
+		"mode": {"mock"}, "source": {"ai"}, "ai_chapter_ids[0]": {id(chapter.ID)}, "count": {"5"}, "minutes": {"5"}, "difficulty": {"3"}, "ai_language": {"en"},
+	}).AssertRedirectContains("/tests/")
+	test := latestAttempt(t, client, student.ID)
+	as := client.ActingAs(&student)
+	first := as.Get("/tests/" + id(test.ID)).AssertOK().AssertPropMissing("questions.0.sources").Prop[int64]("questions.0.id")
+	if !past[first] {
+		t.Errorf("want one of the two past questions left first, got %d", first)
+	}
+	as.From("/tests/"+id(test.ID)).Post("/tests/"+id(test.ID)+"/submission", url.Values{}).AssertRedirect("/tests/" + id(test.ID))
+	as.Get("/tests/"+id(test.ID)).AssertOK().AssertProp("questions.0.sources.0.board", "Dhaka")
+}

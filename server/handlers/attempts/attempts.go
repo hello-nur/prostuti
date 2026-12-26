@@ -73,7 +73,7 @@ func Create(r *web.Request) *web.Response {
 		"topics":    topics,
 		"boards":    models.Boards,
 		"category":  trackCategory(track.Slug),
-		"mostAI":    MostFromAI,
+		"mostAI":    aipractice.MostQuestions,
 	})
 }
 
@@ -116,9 +116,6 @@ type NewAttempt struct {
 	TemplateID int64 `json:"template_id"`
 }
 
-// MostFromAI is the largest set the AI writes at once. More would take many minutes on a free AI plan.
-const MostFromAI = 30
-
 func (f *NewAttempt) Rules() validation.Rules {
 	source := f.Source
 	if source == "" {
@@ -126,7 +123,7 @@ func (f *NewAttempt) Rules() validation.Rules {
 	}
 	most := 100
 	if source == "ai" && f.TemplateID == 0 {
-		most = MostFromAI
+		most = aipractice.MostQuestions
 	}
 	return validation.For(f,
 		rule.Field(&f.Mode, rule.When(f.TemplateID == 0, rule.Required, rule.In("practice", "mock"))),

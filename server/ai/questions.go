@@ -19,7 +19,10 @@ const rules = `Rules for EVERY question:
 4. No ambiguous, trick or opinion questions.
 5. answer_text is the correct option copied exactly.
 6. Before writing each question, solve it yourself and confirm the marked option is right and the others are wrong.
-7. Never use LaTeX or backslashes. Write math with Unicode: ×, ·, θ, √, ², π, →.`
+7. Never use LaTeX or backslashes. Write math with Unicode: ×, ·, θ, √, ², π, →.
+8. Ask first about the ideas of the chapter that board and admission exams in Bangladesh ask most, not side details.
+9. These are new questions. Never write that one came in an exam, and never name a board or an exam year as its source.
+10. explanation has 2 or 3 short sentences: why the answer is right, with the working of a calculation; then why the most tempting wrong option is wrong, or the rule or fact to remember. Name an option by its words, never by its letter or place.`
 
 var styles = []string{
 	"direct fact or definition",
@@ -119,7 +122,7 @@ Language: %s
 Styles, one per question:
 %s
 %s
-Return JSON: {"questions": [{"q": "...", "options": ["...", "...", "...", "..."], "answer": 0, "answer_text": "...", "explanation": "1 or 2 sentences that show why it is correct, with the working of a calculation"}]}. answer is the 0-based place of the correct option. Options have no letter prefixes. Vary the position of the correct answer. Before you finish, count the questions: there must be %d.%s
+Return JSON: {"questions": [{"q": "...", "options": ["...", "...", "...", "..."], "answer": 0, "answer_text": "...", "explanation": "..."}]}. answer is the 0-based place of the correct option. Options have no letter prefixes. Vary the position of the correct answer. Before you finish, count the questions: there must be %d.%s
 Variation code: %d.`,
 		b.Count, b.Level, b.Subject, b.Chapter, difficulties[b.Difficulty], language, about, plan.String(), rules, b.Count, seen, rand.IntN(1_000_000))
 
@@ -147,12 +150,16 @@ Variation code: %d.`,
 	return b.usable(parseDrafts(text)), nil
 }
 
-// usable keeps the complete drafts that are in the language asked for.
+// claimsSource finds a board named with a year, such as "Dhaka Board 2023" or [ঢাকা বোর্ড '২৩]. The AI cannot know where
+// a question came, so a student would be misled.
+var claimsSource = regexp.MustCompile(`(?i)(\bboard|\bB\.|বোর্ড|বো\.)[\s,:'’‘–-]*(19|20|১৯|২০)?[0-9০-৯]{2}([^0-9০-৯]|$)`)
+
+// usable keeps the complete drafts that are in the language asked for and claim no past exam as their source.
 func (b Brief) usable(drafts []Draft) []Draft {
 	var out []Draft
 	for _, d := range drafts {
 		d, ok := consistent(d)
-		if ok && (b.AnyLanguage || b.inLanguage(d)) {
+		if ok && !claimsSource.MatchString(d.Question+"\n"+d.Explanation) && (b.AnyLanguage || b.inLanguage(d)) {
 			out = append(out, d)
 		}
 	}

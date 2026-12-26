@@ -71,6 +71,9 @@ func prepareSet(ctx context.Context, attempt *models.Attempt) error {
 		}
 	}
 
+	if err := w.past(ctx); err != nil {
+		return err
+	}
 	if err := w.reuse(ctx, true); err != nil {
 		return err
 	}
@@ -89,6 +92,23 @@ func prepareSet(ctx context.Context, attempt *models.Attempt) error {
 	}
 
 	return w.err
+}
+
+// past puts real past exam questions first, for up to half of each chapter's share, so a set still brings new ones.
+func (w *setWriter) past(ctx context.Context) error {
+	for _, c := range w.chapters {
+		ids, err := actions.PastForSet(ctx, w.attempt.UserID, c.chapter.ID, (c.want+1)/2, w.difficulty, w.language)
+		if err != nil {
+			return err
+		}
+		for _, id := range ids {
+			if err := w.add(ctx, c, id); err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
 }
 
 // reuse adds saved questions the student has not met: checked AI ones, or with fromAI false any published one.

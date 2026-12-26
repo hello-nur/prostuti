@@ -31,6 +31,7 @@ import ReportDialog from '@/components/ReportDialog';
 import ShareQuestion from '@/components/group/ShareQuestion';
 import { ReportButton } from '@/components/StudyCardView';
 import AppLayout from '@/layouts/AppLayout';
+import { place } from '@/lang/places';
 import { dhakaTime, type Attempt, type ConceptCard as Card } from '@/types';
 
 interface ExamInfo {
@@ -49,6 +50,14 @@ interface Option {
     match?: string | null;
 }
 
+interface Source {
+    exam: string;
+    board: string | null;
+    institution: string | null;
+    unit: string | null;
+    year: number | null;
+}
+
 interface Question {
     id: number;
     type: string;
@@ -59,6 +68,11 @@ interface Question {
     stem: string;
     image: string | null;
     chapter: string;
+    /** Staff's label on the chapter: 1 important, 2 most important. */
+    importance: 0 | 1 | 2;
+    difficulty: number;
+    /** The real exams this question came in. */
+    sources?: Source[];
     from_ai: boolean;
     bookmark_id: number | null;
     options: Option[];
@@ -83,6 +97,14 @@ const typed = ['match', 'order', 'fill'];
 const done = (q: Question) => !!q.chosen || !!q.response;
 const optionText = (q: Question, text: string) =>
     q.type === 'truefalse' ? (text === 'True' ? t('True') : t('False')) : text;
+/** sourceName is where a question came, such as "SSC · Dhaka Board 2023" or "DU A unit 2022". */
+const sourceName = (s: Source) => {
+    if (s.board) {
+        const exam = s.exam === 'SSC' || s.exam === 'HSC' ? t(s.exam) : s.exam;
+        return `${exam} · ${t('{0} Board {1}', place(s.board), s.year)}`;
+    }
+    return [s.institution, s.unit, s.year].filter(Boolean).join(' ');
+};
 const listed = (q: Question): ListedQuestion => ({
     id: q.id,
     number: q.position + 1,
@@ -496,6 +518,27 @@ export default function Show({
                                             }
                                         >
                                             {q.chapter}
+                                            {q.sources?.map((s) => (
+                                                <span
+                                                    key={sourceName(s)}
+                                                    className="chip bg-sun text-sun-ink"
+                                                    title={t('This question came in this exam.')}
+                                                >
+                                                    {sourceName(s)}
+                                                </span>
+                                            ))}
+                                            {q.importance > 0 && (
+                                                <span className="chip bg-pri-soft text-pri">
+                                                    {q.importance === 2
+                                                        ? t('Most important chapter')
+                                                        : t('Important chapter')}
+                                                </span>
+                                            )}
+                                            {q.difficulty > 0 && (
+                                                <span className="chip bg-line text-mute">
+                                                    {t('Difficulty: {0}', difficultyName(q.difficulty))}
+                                                </span>
+                                            )}
                                             {q.from_ai && (
                                                 <span
                                                     className="chip bg-warn-soft text-warn"

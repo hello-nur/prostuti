@@ -15,6 +15,31 @@ import (
 // SetLongest is how long an AI set may take, its wait in the queue included, before its page stops waiting.
 const SetLongest = 15 * time.Minute
 
+// PastForSet picks published multiple-choice questions of a chapter that came in a real board or admission exam, ones the
+// student has never met. Only questions whose board or institution and year are on record count, and those from a paper
+// only while its reuse rights are authorized. Difficulty 0 takes every difficulty; otherwise one level off still fits.
+func PastForSet(ctx context.Context, userID, chapterID int64, count, difficulty int, language string) ([]int64, error) {
+	if count <= 0 {
+		return nil, nil
+	}
+	q := unmet(userID, chapterID).WhereEq("status", models.Published).WhereNe("origin", models.FromAI).
+		WhereIn("id", db.Table("question_sources").WhereRaw(models.ShownSourceSQL).Select("question_id"))
+	if difficulty > 0 {
+		q = q.WhereBetween("difficulty", difficulty-1, difficulty+1)
+	}
+
+	return models.InVersion(q, language).InRandomOrder().Limit(count).Pluck[int64](ctx, "id")
+}
+
+// unmet are the multiple-choice questions of a chapter that the student has never been given.
+func unmet(userID, chapterID int64) *model.Builder[models.Question] {
+	met := db.Table("attempt_answers").Join("attempts", "attempts.id", "=", "attempt_answers.attempt_id").
+		WhereEq("attempts.user_id", userID).Select("attempt_answers.question_id")
+
+	return model.Query[models.Question]().WhereEq("chapter_id", chapterID).WhereEq("type", models.MCQ).
+		WhereNull("merged_into").WhereNotIn("id", met)
+}
+
 // SavedForSet picks saved multiple-choice questions of a chapter for an AI set, ones the student has never met. With
 // fromAI it takes questions the AI wrote and a second AI agreed with, published or still waiting for a teacher but with no
 // open report; without, any published question. Difficulty 0 takes every difficulty.
@@ -22,10 +47,7 @@ func SavedForSet(ctx context.Context, userID, chapterID int64, count, difficulty
 	if count <= 0 {
 		return nil, nil
 	}
-	met := db.Table("attempt_answers").Join("attempts", "attempts.id", "=", "attempt_answers.attempt_id").
-		WhereEq("attempts.user_id", userID).Select("attempt_answers.question_id")
-	q := model.Query[models.Question]().WhereEq("chapter_id", chapterID).WhereEq("type", models.MCQ).WhereEq("language", language).
-		WhereNull("merged_into").WhereNotIn("id", met)
+	q := unmet(userID, chapterID).WhereEq("language", language)
 	if difficulty > 0 {
 		q = q.WhereEq("difficulty", difficulty)
 	}
