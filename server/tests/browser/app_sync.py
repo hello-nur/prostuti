@@ -97,7 +97,7 @@ with sync_playwright() as p:
     expect(admin.get_by_role("status")).to_contain_text("Exam published")
     admin.goto(BASE + "/admin/notices")
     admin.get_by_label("Title").fill("App check notice")
-    admin.get_by_label("Message").fill("Model tests are open in the app now.")
+    admin.get_by_label("Message", exact=True).fill("Model tests are open in the app now.")
     admin.get_by_role("button", name="Publish notice").click()
     expect(admin.get_by_role("status")).to_contain_text("Notice published")
     step("Admin turns on phone sign-in and publishes a model test and a notice")
