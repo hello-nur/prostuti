@@ -32,9 +32,14 @@ func TestWrittenQuestionsAreLoadedOnceAndStaffChangesStay(t *testing.T) {
 	if len(saved) != len(written) {
 		t.Fatalf("want all %d questions saved, got %d", len(written), len(saved))
 	}
+	english := versionedChapter(t, client, "hsc_eng1", 1).SubjectID
 	for _, q := range saved {
-		if q.Status != models.Published || q.Language != "bn" {
-			t.Fatalf("want a published Bangla question, got %+v", q)
+		language := models.BanglaVersion
+		if q.SubjectID == english {
+			language = models.EnglishVersion
+		}
+		if q.Status != models.Published || q.Language != language {
+			t.Fatalf("want a published question in %q, got %+v", language, q)
 		}
 		if credited := strings.HasPrefix(*q.SourceNote, "SSC-BanglaTutor, CC BY 4.0"); credited != (q.Origin == models.FromImport) {
 			t.Fatalf("want imported questions, and only those, to name their source, got %s from %q", q.Origin, *q.SourceNote)

@@ -1,0 +1,63 @@
+# mcq 3
+$2\hat i-3\hat j+6\hat k$ ভেক্টরের মান কত?
+* 7
+- 5
+- 49
+- 11
+= $\sqrt{4+9+36}=7$।
+
+# mcq 3
+$\vec a=\hat i+2\hat j+2\hat k$ এর দিকে একক ভেক্টর কোনটি?
+* $\frac13(\hat i+2\hat j+2\hat k)$
+- $\frac19(\hat i+2\hat j+2\hat k)$
+- $\frac15(\hat i+2\hat j+2\hat k)$
+- $3(\hat i+2\hat j+2\hat k)$
+= মান $\sqrt{1+4+4}=3$, তাই ভেক্টরকে 3 দিয়ে ভাগ করতে হয়।
+
+# mcq 4
+$\hat i-\hat j$ ও $\hat j-\hat k$ ভেক্টরের মধ্যবর্তী কোণ কত?
+* $120^\circ$
+- $60^\circ$
+- $90^\circ$
+- $45^\circ$
+= $\cos\theta=\frac{-1}{\sqrt2\sqrt2}=-\frac12$, তাই $\theta=120^\circ$।
+
+# mcq 4
+$\vec a=2\hat i+\hat j-2\hat k$ এর ওপর $\vec b=\hat i+2\hat j+2\hat k$ এর অভিক্ষেপ কত?
+* 0
+- $\frac43$
+- 1
+- $\frac83$
+= $\vec a\cdot\vec b=2+2-4=0$, তাই অভিক্ষেপও শূন্য। ভেক্টর দুটি লম্ব।
+
+# mcq 4
+$A(1,2,3)$ ও $B(4,6,3)$ হলে $\overrightarrow{AB}$ এর মান কত?
+* 5
+- 7
+- 25
+- $\sqrt{61}$
+= $\overrightarrow{AB}=3\hat i+4\hat j$, তাই মান $\sqrt{9+16}=5$।
+
+# mcq 4
+$\vec a=\hat i+\hat j$ ও $\vec b=\hat j+\hat k$ সামান্তরিকের বাহু হলে ক্ষেত্রফল কত বর্গএকক?
+* $\sqrt3$
+- 1
+- 3
+- $\frac{\sqrt3}2$
+= $\vec a\times\vec b=\hat i-\hat j+\hat k$, মান $\sqrt3$।
+
+# mcq 3
+$\vec a\cdot\vec b=0$ এবং কোনোটিই শূন্য ভেক্টর নয়। ভেক্টর দুটি কেমন?
+* পরস্পর লম্ব
+- সমান্তরাল
+- সমান
+- বিপরীত
+= $ab\cos\theta=0$ হলে $\cos\theta=0$, তাই $\theta=90^\circ$।
+
+# mcq 4
+$2\hat i+3\hat j+\hat k$ ও $4\hat i+6\hat j+p\hat k$ সমান্তরাল হলে $p$ কত?
+* 2
+- 1
+- $-26$
+- 3
+= সমান্তরাল হলে সহগগুলোর অনুপাত সমান: $\frac24=\frac36=\frac1p$, তাই $p=2$।
