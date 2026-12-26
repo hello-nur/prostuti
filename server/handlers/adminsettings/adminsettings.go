@@ -168,6 +168,7 @@ func onPage(saved, form settings.Settings) settings.Settings {
 	next.StudyChangeFreeLimit, next.StudyChangeWindowDays = form.StudyChangeFreeLimit, form.StudyChangeWindowDays
 	next.SupportEmail, next.SupportPhone, next.Notice = form.SupportEmail, form.SupportPhone, form.Notice
 	next.ShowSupportEmail, next.ShowSupportPhone, next.SupportForm = form.ShowSupportEmail, form.ShowSupportPhone, form.SupportForm
+	next.ContactForm = form.ContactForm
 	next.ResultSMSNumber, next.MediaURL = form.ResultSMSNumber, form.MediaURL
 	next.AlertThreshold, next.AlertContact = form.AlertThreshold, form.AlertContact
 
@@ -299,6 +300,7 @@ func public(s settings.Settings) map[string]any {
 		"show_support_email":       s.ShowSupportEmail,
 		"show_support_phone":       s.ShowSupportPhone,
 		"support_form":             s.SupportForm,
+		"contact_form":             s.ContactForm,
 		"notice":                   s.Notice,
 		"result_sms_number":        s.ResultSMSNumber,
 		"alert_threshold":          s.AlertThreshold,

@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/inertia"
 	"go.laravel.com/middleware"
+	"go.laravel.com/rate"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
@@ -37,6 +38,7 @@ import (
 	"app/handlers/challenges"
 	"app/handlers/classes"
 	"app/handlers/classmembers"
+	"app/handlers/contactmessages"
 	"app/handlers/cqanswers"
 	"app/handlers/creative"
 	"app/handlers/currentaffairs"
@@ -162,6 +164,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Put("/language", languages.Update).Name("language.update").Middleware(middleware.ThrottlePerMinute(20).WithBucket("languages"))
 	route.Put("/theme", themes.Update).Name("theme.update").Middleware(middleware.ThrottlePerMinute(30).WithBucket("themes"))
 	route.Get("/help", help.Index).Name("help.index")
+	route.Get("/contact", contactmessages.Create).Name("contact.create")
+	route.Post("/contact", contactmessages.Store).Name("contact.store").
+		Middleware(middleware.ThrottlePerMinute(3).WithLimits(rate.PerDay(30)).WithBucket("contact"))
 	route.Get("/cards/{user}/{kind}/{ref}", sharecards.Show).Name("cards.show").
 		Middleware(middleware.ValidateSignature{}, middleware.ThrottlePerMinute(60).WithBucket("share-cards"))
 

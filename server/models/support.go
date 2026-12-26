@@ -59,19 +59,22 @@ func TicketCategoryKeys() []string {
 	return keys
 }
 
-// SupportTicket is a problem a student reported from the website or the app.
+// SupportTicket is a problem a student reported from the website or the app, or a visitor's message from the contact form.
 type SupportTicket struct {
-	ID         int64        `json:"id"`
-	UserID     int64        `json:"user_id"`
-	Category   string       `json:"category"`
-	Message    string       `json:"message"`
-	Page       *string      `json:"page"`
-	AppVersion *string      `json:"app_version"`
-	Status     TicketStatus `json:"status" db:",default"`
-	AssignedTo *int64       `json:"assigned_to"`
-	ClosedAt   *time.Time   `json:"closed_at"`
-	CreatedAt  time.Time    `json:"created_at"`
-	UpdatedAt  time.Time    `json:"updated_at"`
+	ID int64 `json:"id"`
+	// UserID is nil for a visitor, who left GuestName and GuestContact, a mobile number or email, instead.
+	UserID       *int64       `json:"user_id"`
+	GuestName    *string      `json:"guest_name,omitempty"`
+	GuestContact *string      `json:"guest_contact,omitempty"`
+	Category     string       `json:"category"`
+	Message      string       `json:"message"`
+	Page         *string      `json:"page"`
+	AppVersion   *string      `json:"app_version"`
+	Status       TicketStatus `json:"status" db:",default"`
+	AssignedTo   *int64       `json:"assigned_to"`
+	ClosedAt     *time.Time   `json:"closed_at"`
+	CreatedAt    time.Time    `json:"created_at"`
+	UpdatedAt    time.Time    `json:"updated_at"`
 
 	User     *User                  `json:"user,omitzero" model:"belongs_to"`
 	Assignee *User                  `json:"assignee,omitzero" model:"belongs_to,foreign_key=assigned_to"`
@@ -94,7 +97,7 @@ type SupportTicketMessage struct {
 // OwnTicket lets students open only their own tickets; others look missing.
 func OwnTicket(t *SupportTicket) auth.Ability[User] {
 	return func(_ context.Context, user *User) error {
-		if t.UserID != user.ID {
+		if t.UserID == nil || *t.UserID != user.ID {
 			return auth.DenyAsNotFound()
 		}
 
