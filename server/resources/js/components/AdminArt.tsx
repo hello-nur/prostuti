@@ -55,7 +55,7 @@ const pictures: Record<string, string> = {
         '<circle cx="32" cy="32" r="26" fill="#ef476f"/>' +
         '<path d="M26 6.7a26 26 0 0 1 12 0V20H26zM26 57.3a26 26 0 0 0 12 0V44H26zM6.7 26a26 26 0 0 0 0 12H20V26zM57.3 26a26 26 0 0 1 0 12H44V26z" fill="#fff"/>' +
         '<circle cx="32" cy="32" r="13" fill="#ffd3dc"/><circle cx="32" cy="32" r="9" fill="#8a5cf0"/>',
-    '/admin/settings':
+    '/admin/settings?section=site':
         '<path d="M32 5v54M5 32h54M13 13l38 38M51 13 13 51" stroke="#5a6fd6" stroke-width="11" stroke-linecap="round"/>' +
         '<circle cx="32" cy="32" r="20" fill="#5a6fd6"/><circle cx="32" cy="32" r="11" fill="#fff"/><circle cx="32" cy="32" r="6" fill="#ffb627"/>',
     '/admin/student-portal':

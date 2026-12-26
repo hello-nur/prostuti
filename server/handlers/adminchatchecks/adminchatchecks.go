@@ -14,17 +14,12 @@ import (
 
 	"app/actions"
 	"app/models"
-	"app/settings"
 )
 
 func Index(r *web.Request) *web.Response {
 	query, err := r.Query[struct {
 		Text string `json:"q"`
 	}]()
-	if err != nil {
-		return web.Fail(err)
-	}
-	cfg, err := settings.Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -38,7 +33,7 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Admin/ChatChecks", inertia.Props{
-		"rules": cfg.Chats, "checks": checks, "class_chats": classChats, "search": query.Text,
+		"checks": checks, "class_chats": classChats, "search": query.Text,
 	})
 }
 

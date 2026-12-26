@@ -219,7 +219,7 @@ export default function StudentProfileChanges({
                         {freeLimit === 0
                             ? 'Every change comes here.'
                             : `Students change on their own ${freeLimit} time${freeLimit === 1 ? '' : 's'}${windowDays === 0 ? '' : ` per ${windowDays} days`}; only later changes come here.`}{' '}
-                        <a href="/admin/settings" className="text-pri underline">
+                        <a href="/admin/settings?section=changes" className="text-pri underline">
                             Change this in Settings
                         </a>
                         .

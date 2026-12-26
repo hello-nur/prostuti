@@ -156,7 +156,7 @@ export default function QuestionPools({
             {!configured && (
                 <p className="card mt-4 border-warn bg-warn-soft p-4 text-sm text-warn">
                     No AI key is set. Add a Groq or Gemini key in{' '}
-                    <Link href="/admin/settings" className="underline">
+                    <Link href="/admin/settings?section=ai" className="underline">
                         Settings
                     </Link>
                     .
