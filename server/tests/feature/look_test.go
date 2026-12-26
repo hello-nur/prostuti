@@ -45,6 +45,50 @@ func TestAVisitorsThemeIsKeptInTheBrowser(t *testing.T) {
 	client.Get("/login").AssertOK().AssertProp("theme", "dark")
 }
 
+func TestStudentsTeachersAndAdminsEachPickTheirPanelColor(t *testing.T) {
+	client := tests.New(t)
+	student := client.Create(factories.Student)
+	teacher := client.Create(factories.Staff(models.Teacher))
+	admin := client.Create(factories.SuperAdmin)
+	color := func(c string) url.Values { return url.Values{"color": {c}} }
+
+	client.From("/login").Put("/panel-color", color("blue")).AssertRedirect("/login")
+	for _, person := range []struct {
+		user        *models.User
+		home, color string
+	}{{&student, "/dashboard", "blue"}, {&teacher, "/teacher", "purple"}, {&admin, "/admin", "orange"}} {
+		client.ActingAs(person.user).Get(person.home).AssertOK().AssertProp("panelColor", "green").AssertSee(`data-color="green"`)
+		client.ActingAs(person.user).From(person.home).Put("/panel-color", color("plaid")).AssertRedirectBackWithErrors("color")
+		client.ActingAs(person.user).From(person.home).Put("/panel-color", color(person.color)).AssertRedirect(person.home)
+		client.AssertDatabaseHas("users", db.Values{"id": person.user.ID, "panel_color": person.color})
+		person.user.PanelColor = &person.color
+		client.ActingAs(person.user).Get(person.home).AssertOK().AssertProp("panelColor", person.color).AssertSee(`data-color="` + person.color + `"`)
+	}
+	client.ActingAs(&student).Get("/learn").AssertOK().AssertSee(`data-color="blue"`)
+	client.NewBrowser().Get("/login").AssertOK().AssertProp("panelColor", "green")
+}
+
+func TestOnlyAnAdminChangesTheSiteFont(t *testing.T) {
+	client := tests.New(t)
+	student := client.Create(factories.Student)
+	teacher := client.Create(factories.Staff(models.Teacher))
+	admin := client.Create(factories.SuperAdmin)
+	form := settings.Defaults()
+	form.StaffTwoFactor = false
+	form.Font = "baloo"
+
+	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("siteFont", "standard")
+	client.ActingAs(&student).From("/dashboard").PutJSON("/admin/settings", form).AssertForbidden()
+	client.ActingAs(&teacher).From("/teacher").PutJSON("/admin/settings", form).AssertForbidden()
+
+	client.ActingAs(&admin).From("/admin/settings").PutJSON("/admin/settings", form)
+	client.ActingAs(&student).Get("/dashboard").AssertOK().AssertProp("siteFont", "baloo").AssertSee(`data-font="baloo"`)
+	client.NewBrowser().Get("/learn").AssertOK().AssertSee(`data-font="baloo"`)
+
+	form.Font = "comic-sans"
+	client.ActingAs(&admin).From("/admin/settings").PutJSON("/admin/settings", form).AssertUnprocessable()
+}
+
 func TestAStudentPicksADrawnPicture(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.Student)

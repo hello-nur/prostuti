@@ -80,6 +80,7 @@ import (
 	"app/handlers/notices"
 	"app/handlers/notificationprefs"
 	"app/handlers/officialitems"
+	"app/handlers/panelcolors"
 	"app/handlers/papers"
 	"app/handlers/parentaccounts"
 	"app/handlers/parentcodes"
@@ -198,6 +199,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Post("/logout", sessions.Destroy).Name("logout")
+		route.Put("/panel-color", panelcolors.Update).Name("panel-color.update").Middleware(middleware.ThrottlePerMinute(30).WithBucket("panel-colors"))
 		route.Get("/verify-phone", phoneverifications.Create).Name("phone.verify")
 		route.Post("/verify-phone", phoneverifications.Store).Name("phone.verify.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("phone-verifications"))
 		route.Post("/verify-phone/code", phoneverificationcodes.Store).Name("phone.verify.code").Middleware(middleware.ThrottlePerMinute(3).WithBucket("phone-verification-codes"))

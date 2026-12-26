@@ -11,6 +11,7 @@ import AvatarArt, { avatarName } from '@/components/AvatarArt';
 import { Field, shortName } from '@/components/ProfileParts';
 import SchoolPicker from '@/components/SchoolPicker';
 import { Avatar } from '@/components/SiteNav';
+import ColorChoice from '@/components/ColorChoice';
 import { ThemeChoice } from '@/components/ThemeSwitch';
 import AppLayout from '@/layouts/AppLayout';
 import type { AuthUser, EarnedBadge, SharedProps } from '@/types';
@@ -332,6 +333,8 @@ export default function Edit({
                                         {t('Your choice stays the same on every phone and computer you sign in on.')}
                                     </p>
                                     <ThemeChoice />
+                                    <h2 className="mt-6 mb-3 font-semibold">{t('Panel color')}</h2>
+                                    <ColorChoice named />
                                     <h2 className="mt-6 font-semibold">{t('Language')}</h2>
                                     <p className="mt-0.5 mb-3 text-sm text-mute">
                                         {t('Every page and message is shown in this language.')}

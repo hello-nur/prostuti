@@ -65,6 +65,8 @@ type Settings struct {
 	// SupportForm lets signed-in people send a new message to support. Reports already sent stay open either way.
 	SupportForm bool   `json:"support_form"`
 	Notice      string `json:"notice"`
+	// Font is the font of the whole site, one of look.Fonts.
+	Font string `json:"font"`
 	// ResultSMSNumber is where students text "SSC DHA <roll> <year>" for a board result.
 	ResultSMSNumber string `json:"result_sms_number"`
 
@@ -519,6 +521,7 @@ func Defaults() Settings {
 		StudentAI:        true,
 		AIPracticePerDay: 5,
 		TutorPerDay:      30,
+		Font:             "standard",
 		ResultSMSNumber:  "16140",
 		SupportForm:      true,
 		AlertThreshold:   10,

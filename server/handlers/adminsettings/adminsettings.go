@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/look"
 	"app/models"
 	"app/permissions"
 	"app/services"
@@ -80,6 +81,7 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.SupportEmail, rule.When(f.SupportEmail != "", rule.Email), rule.Max(255)),
 		rule.Field(&f.SupportPhone, rule.Max(30)),
 		rule.Field(&f.Notice, rule.Max(300)),
+		rule.Field(&f.Font, rule.In(look.Fonts...)),
 		rule.Field(&f.ResultSMSNumber, rule.When(f.ResultSMSNumber != "", rule.Regex(`^\d{3,10}$`))),
 		rule.Field(&f.AlertThreshold, rule.Between(0, 100_000)),
 		rule.Field(&f.AlertContact, rule.Max(255)),
@@ -168,7 +170,7 @@ func onPage(saved, form settings.Settings) settings.Settings {
 	next.StudyChangeFreeLimit, next.StudyChangeWindowDays = form.StudyChangeFreeLimit, form.StudyChangeWindowDays
 	next.SupportEmail, next.SupportPhone, next.Notice = form.SupportEmail, form.SupportPhone, form.Notice
 	next.ShowSupportEmail, next.ShowSupportPhone, next.SupportForm = form.ShowSupportEmail, form.ShowSupportPhone, form.SupportForm
-	next.ResultSMSNumber, next.MediaURL = form.ResultSMSNumber, form.MediaURL
+	next.ResultSMSNumber, next.MediaURL, next.Font = form.ResultSMSNumber, form.MediaURL, form.Font
 	next.AlertThreshold, next.AlertContact = form.AlertThreshold, form.AlertContact
 
 	return next
@@ -304,6 +306,7 @@ func public(s settings.Settings) map[string]any {
 		"alert_threshold":          s.AlertThreshold,
 		"alert_contact":            s.AlertContact,
 		"media_url":                s.MediaURL,
+		"font":                     s.Font,
 	}
 }
 

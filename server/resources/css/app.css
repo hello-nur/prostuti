@@ -14,6 +14,25 @@
 @import '@fontsource/anek-bangla/bengali-600.css';
 @import '@fontsource/anek-bangla/bengali-700.css';
 @import '@fontsource/anek-bangla/bengali-800.css';
+/* The other fonts an admin can pick for the whole site. */
+@import '@fontsource/noto-sans-bengali/latin-400.css';
+@import '@fontsource/noto-sans-bengali/latin-600.css';
+@import '@fontsource/noto-sans-bengali/latin-700.css';
+@import '@fontsource/noto-sans-bengali/bengali-400.css';
+@import '@fontsource/noto-sans-bengali/bengali-600.css';
+@import '@fontsource/noto-sans-bengali/bengali-700.css';
+@import '@fontsource/baloo-da-2/latin-400.css';
+@import '@fontsource/baloo-da-2/latin-600.css';
+@import '@fontsource/baloo-da-2/latin-700.css';
+@import '@fontsource/baloo-da-2/bengali-400.css';
+@import '@fontsource/baloo-da-2/bengali-600.css';
+@import '@fontsource/baloo-da-2/bengali-700.css';
+@import '@fontsource/noto-serif-bengali/latin-400.css';
+@import '@fontsource/noto-serif-bengali/latin-600.css';
+@import '@fontsource/noto-serif-bengali/latin-700.css';
+@import '@fontsource/noto-serif-bengali/bengali-400.css';
+@import '@fontsource/noto-serif-bengali/bengali-600.css';
+@import '@fontsource/noto-serif-bengali/bengali-700.css';
 
 @source '../js';
 @source '../views';
@@ -103,6 +122,93 @@
 
 :root[data-theme='dark'] {
     color-scheme: dark;
+}
+
+/* The color a person picked for their panel. It sits on the page, and on each dot of ColorChoice so that every dot shows
+   its own. Green is the theme above; right, wrong and warning colors never change. */
+[data-color='green'] {
+    --color-pri: light-dark(#0b6b4e, #4fd0a0);
+    --color-pri-ink: light-dark(#ffffff, #06140f);
+}
+
+[data-color]:not([data-color='green']) {
+    --color-ink: light-dark(#1a1d24, #f0f1f4);
+    --color-mute: light-dark(#5a616c, #adb3bd);
+    --color-pri-ink: light-dark(#ffffff, #101216);
+    --color-band: var(--color-board);
+    --color-band-deep: color-mix(in oklab, var(--color-board), black 25%);
+    --color-band-mute: var(--color-board-mute);
+}
+
+[data-color='blue'] {
+    --color-bg: light-dark(#eff4fb, #0c121d);
+    --color-card: light-dark(#ffffff, #161f2e);
+    --color-line: light-dark(#d7e1f0, #26344c);
+    --color-pri: light-dark(#1d4fb8, #8ab4ff);
+    --color-pri-soft: light-dark(#e1ebfd, #182b4d);
+    --color-board: light-dark(#173f94, #14306b);
+    --color-board-mute: #d5e2fa;
+}
+
+[data-color='purple'] {
+    --color-bg: light-dark(#f5f1fb, #120e1b);
+    --color-card: light-dark(#ffffff, #1e182a);
+    --color-line: light-dark(#e3daf0, #372c4b);
+    --color-pri: light-dark(#6333b5, #c2a5fa);
+    --color-pri-soft: light-dark(#eee5fd, #2e2150);
+    --color-board: light-dark(#4e2a91, #372062);
+    --color-board-mute: #e5daf8;
+}
+
+[data-color='pink'] {
+    --color-bg: light-dark(#fbf1f5, #1a0e14);
+    --color-card: light-dark(#ffffff, #291821);
+    --color-line: light-dark(#efd9e3, #482c39);
+    --color-pri: light-dark(#a81e64, #f79ac3);
+    --color-pri-soft: light-dark(#fce3ee, #471c32);
+    --color-board: light-dark(#8a1a53, #5a1638);
+    --color-board-mute: #f8d9e6;
+}
+
+[data-color='orange'] {
+    --color-bg: light-dark(#fbf4ee, #19110b);
+    --color-card: light-dark(#ffffff, #271c14);
+    --color-line: light-dark(#efdfd1, #463322);
+    --color-pri: light-dark(#9a4309, #f7ad73);
+    --color-pri-soft: light-dark(#fdeadb, #44270f);
+    --color-board: light-dark(#7d3708, #53280c);
+    --color-board-mute: #f7dfcd;
+}
+
+[data-color='gray'] {
+    --color-bg: light-dark(#f2f4f6, #0f1216);
+    --color-card: light-dark(#ffffff, #1a1f25);
+    --color-line: light-dark(#dbe0e6, #313943);
+    --color-pri: light-dark(#3a4a5e, #b4c3d6);
+    --color-pri-soft: light-dark(#e5eaf0, #2a333f);
+    --color-board: light-dark(#33425a, #28344a);
+    --color-board-mute: #dbe2ec;
+}
+
+/* The font an admin picked for the whole site. It sits on the page, and on each sample in the admin settings. */
+[data-font='standard'] {
+    --font-sans: 'Inter', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif, 'Noto Color Emoji';
+    --font-display: 'Anek Bangla', 'Hind Siliguri', 'Inter', ui-sans-serif, sans-serif;
+}
+
+[data-font='noto-sans'] {
+    --font-sans: 'Noto Sans Bengali', sans-serif, 'Noto Color Emoji';
+    --font-display: var(--font-sans);
+}
+
+[data-font='baloo'] {
+    --font-sans: 'Baloo Da 2', sans-serif, 'Noto Color Emoji';
+    --font-display: var(--font-sans);
+}
+
+[data-font='noto-serif'] {
+    --font-sans: 'Noto Serif Bengali', serif, 'Noto Color Emoji';
+    --font-display: var(--font-sans);
 }
 
 /* Bangla letters have more strokes than Latin ones at the same size, so body text is 15 px or more and captions grow too. */
