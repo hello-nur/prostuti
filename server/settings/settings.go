@@ -67,6 +67,8 @@ type Settings struct {
 	// ContactForm lets people who cannot sign in write to support, leaving a mobile number or email for the answer.
 	ContactForm bool   `json:"contact_form"`
 	Notice      string `json:"notice"`
+	// Font is the font of the whole site, one of look.Fonts.
+	Font string `json:"font"`
 	// ResultSMSNumber is where students text "SSC DHA <roll> <year>" for a board result.
 	ResultSMSNumber string `json:"result_sms_number"`
 
@@ -521,6 +523,7 @@ func Defaults() Settings {
 		StudentAI:        true,
 		AIPracticePerDay: 5,
 		TutorPerDay:      30,
+		Font:             "standard",
 		ResultSMSNumber:  "16140",
 		SupportForm:      true,
 		ContactForm:      true,

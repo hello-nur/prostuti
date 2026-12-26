@@ -85,6 +85,10 @@ export interface SharedProps {
     lang: string;
     /** auto follows the phone or computer. */
     theme: 'auto' | 'light' | 'dark';
+    /** The color this person picked for their panel. */
+    panelColor: 'green' | 'blue' | 'purple' | 'pink' | 'orange' | 'gray';
+    /** The font an admin picked for the whole site. */
+    siteFont: string;
     auth: { user: AuthUser | null };
     site: {
         notice: string;

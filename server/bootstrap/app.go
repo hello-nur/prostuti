@@ -124,6 +124,8 @@ func share(r *web.Request) (inertia.Props, error) {
 		"ieltsForAll": cfg.IELTSForAll,
 		"lang":        lang.Of(r),
 		"theme":       look.Theme(r),
+		"panelColor":  look.Color(r),
+		"siteFont":    look.Font(r),
 		"errors":      inertia.Always(lang.Errors(r)),
 	}
 
