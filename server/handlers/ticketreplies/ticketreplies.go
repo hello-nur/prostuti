@@ -25,6 +25,9 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	if ticket.UserID == nil {
+		return web.Invalid("body", "This person has no account to reply to. Call or email them instead.")
+	}
 	form, err := r.Validate[Reply]()
 	if err != nil {
 		return web.Fail(err)

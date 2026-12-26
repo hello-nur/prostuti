@@ -86,7 +86,13 @@ export interface SharedProps {
     /** auto follows the phone or computer. */
     theme: 'auto' | 'light' | 'dark';
     auth: { user: AuthUser | null };
-    site: { notice: string; support_email: string; support_phone: string; support_form: boolean };
+    site: {
+        notice: string;
+        support_email: string;
+        support_phone: string;
+        support_form: boolean;
+        contact_form: boolean;
+    };
     studyAI: boolean;
     /** For a signed-in student: AI is off for everyone, needs a key of their own first, or works. */
     aiState?: 'off' | 'needs_key' | 'on';
@@ -456,7 +462,10 @@ export interface Reporter {
 
 export interface SupportTicket {
     id: number;
-    user_id: number;
+    /** Null for a visitor who used the contact form and left guest_name and guest_contact. */
+    user_id: number | null;
+    guest_name?: string;
+    guest_contact?: string;
     category: string;
     message: string;
     page: string | null;

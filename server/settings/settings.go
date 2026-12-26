@@ -63,7 +63,9 @@ type Settings struct {
 	ShowSupportEmail bool `json:"show_support_email"`
 	ShowSupportPhone bool `json:"show_support_phone"`
 	// SupportForm lets signed-in people send a new message to support. Reports already sent stay open either way.
-	SupportForm bool   `json:"support_form"`
+	SupportForm bool `json:"support_form"`
+	// ContactForm lets people who cannot sign in write to support, leaving a mobile number or email for the answer.
+	ContactForm bool   `json:"contact_form"`
 	Notice      string `json:"notice"`
 	// ResultSMSNumber is where students text "SSC DHA <roll> <year>" for a board result.
 	ResultSMSNumber string `json:"result_sms_number"`
@@ -521,6 +523,7 @@ func Defaults() Settings {
 		TutorPerDay:      30,
 		ResultSMSNumber:  "16140",
 		SupportForm:      true,
+		ContactForm:      true,
 		AlertThreshold:   10,
 		// New installs ask every staff member for an authenticator code. Installs that saved settings before keep their choice.
 		StaffTwoFactor:       true,
@@ -609,7 +612,7 @@ func Get(ctx context.Context) (Settings, error) {
 // Site is what every page of the website knows about reaching Prostuti. The support email and phone are left out unless
 // an admin shows them.
 func (s Settings) Site() map[string]any {
-	site := map[string]any{"notice": s.Notice, "support_email": "", "support_phone": "", "support_form": s.SupportForm}
+	site := map[string]any{"notice": s.Notice, "support_email": "", "support_phone": "", "support_form": s.SupportForm, "contact_form": s.ContactForm}
 	if s.ShowSupportEmail {
 		site["support_email"] = s.SupportEmail
 	}
