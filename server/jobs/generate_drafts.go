@@ -115,6 +115,10 @@ func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
 	if err != nil {
 		return nil, err
 	}
+	topics, err := loadTopics(ctx, chapter.ID)
+	if err != nil {
+		return nil, err
+	}
 
 	var saved []*models.Question
 	var lastErr error
@@ -136,6 +140,11 @@ func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
 		if len(facts) > 0 {
 			brief.Facts = facts[(len(existing)/8+rounds)%len(facts)]
 		}
+		asked := topics.next(brief.Count)
+		brief.Topics = asked.names()
+		if len(brief.Topics) > 0 {
+			brief.Seen = recent(ai.About(strings.Join(brief.Topics, " "), existing), 20)
+		}
 		drafts, err := client.Write(ctx, brief)
 		if errors.Is(err, ai.ErrBudget) {
 			return saved, err
@@ -155,6 +164,7 @@ func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
 			}
 		}
 
+		brief.Seen = alike(fresh, existing)
 		checked, err := client.Examine(ctx, brief, fresh)
 		if err != nil {
 			lastErr = err
@@ -166,7 +176,7 @@ func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
 			if len(saved) >= o.count {
 				break
 			}
-			q, err := saveDraft(ctx, chapter, d, o.difficulty, o.userID, o.batchID)
+			q, err := saveDraft(ctx, chapter, d, o.difficulty, asked.id(d), o.userID, o.batchID)
 			if err != nil {
 				lastErr = err
 				continue
@@ -188,12 +198,40 @@ func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
 // chapterStems are the chapter's newest questions, which new ones must not repeat.
 func chapterStems(ctx context.Context, chapterID int64) ([]string, error) {
 	return model.Query[models.Question]().WhereEq("chapter_id", chapterID).WhereNe("status", models.Rejected).
-		Latest("created_at").Limit(400).Pluck[string](ctx, "stem")
+		Latest("created_at").Limit(2000).Pluck[string](ctx, "stem")
 }
 
-// saveDraft keeps a question both AIs agree on, for a teacher to review.
-func saveDraft(ctx context.Context, chapter models.Chapter, d ai.Draft, difficulty int, by, batchID *int64) (*models.Question, error) {
-	return actions.CreateQuestion(ctx, actions.QuestionInput{
+// errRepeated turns down a question that another job saved in the meantime.
+var errRepeated = errors.New("the chapter already has this question")
+
+// saveDraft keeps a question both AIs agree on, for a teacher to review. Sets and pools can be written at the same time, so
+// one question of a chapter is saved after another, each compared with all that are there.
+func saveDraft(ctx context.Context, chapter models.Chapter, d ai.Draft, difficulty int, topicID, by, batchID *int64) (*models.Question, error) {
+	var q *models.Question
+	err := db.Transaction(ctx, func(ctx context.Context) error {
+		if _, err := db.Exec(ctx, `select pg_advisory_xact_lock(hashtext('chapter-questions'), ?::integer)`, chapter.ID); err != nil {
+			return err
+		}
+		stems, err := chapterStems(ctx, chapter.ID)
+		if err != nil {
+			return err
+		}
+		if ai.TooSimilar(d.Question, stems) {
+			return errRepeated
+		}
+		q, err = actions.CreateQuestion(ctx, draftInput(chapter, d, difficulty, topicID, by, batchID))
+
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return q, nil
+}
+
+func draftInput(chapter models.Chapter, d ai.Draft, difficulty int, topicID, by, batchID *int64) actions.QuestionInput {
+	return actions.QuestionInput{
 		SubjectID:    chapter.SubjectID,
 		ChapterID:    chapter.ID,
 		Stem:         d.Question,
@@ -206,7 +244,8 @@ func saveDraft(ctx context.Context, chapter models.Chapter, d ai.Draft, difficul
 		ExaminerNote: "A second AI solved it independently and agreed with the answer.",
 		CreatedBy:    by,
 		AIBatchID:    batchID,
-	})
+		AskedTopicID: topicID,
+	}
 }
 
 // knownLevels describe the launch levels the way board question setters do...

@@ -32,7 +32,16 @@ func (j PrepareAIPractice) Handle(ctx context.Context) error {
 		return nil
 	}
 
-	return actions.CloseAISet(ctx, attempt.ID, prepareSet(ctx, &attempt))
+	wrote, reason := prepareSet(ctx, &attempt)
+	if err := actions.CloseAISet(ctx, attempt.ID, reason); err != nil {
+		return err
+	}
+	if wrote {
+		// Next time the AI knows what board papers asked. This student does not wait for it.
+		return lookForPapers(ctx, attempt.Settings.V.ChapterIDs)
+	}
+
+	return nil
 }
 
 // Failed closes the set when the job was cut off, so its page never loads forever.

@@ -73,6 +73,8 @@ interface Question {
     difficulty: number;
     /** The real exams this question came in. */
     sources?: Source[];
+    /** The board papers that asked about the topic of an AI question, the newest first. */
+    asked_in?: { exam: string; board: string; year: number; url: string }[];
     from_ai: boolean;
     bookmark_id: number | null;
     options: Option[];
@@ -105,6 +107,9 @@ const sourceName = (s: Source) => {
     }
     return [s.institution, s.unit, s.year].filter(Boolean).join(' ');
 };
+/** askedName is the newest board paper that asked a topic, and how many more did. */
+const askedName = (papers: NonNullable<Question['asked_in']>) =>
+    t('{0} Board {1}', place(papers[0].board), papers[0].year) + (papers.length > 1 ? ` +${papers.length - 1}` : '');
 const listed = (q: Question): ListedQuestion => ({
     id: q.id,
     number: q.position + 1,
@@ -527,6 +532,19 @@ export default function Show({
                                                     {sourceName(s)}
                                                 </span>
                                             ))}
+                                            {q.asked_in && (
+                                                <a
+                                                    href={q.asked_in[0].url}
+                                                    target="_blank"
+                                                    rel="noreferrer nofollow"
+                                                    className="chip bg-sun text-sun-ink"
+                                                    title={t(
+                                                        'A board paper asked about this topic. The question itself is new. Opens the page that shows the paper.',
+                                                    )}
+                                                >
+                                                    {t('Topic asked: {0}', askedName(q.asked_in))}
+                                                </a>
+                                            )}
                                             {q.importance > 0 && (
                                                 <span className="chip bg-pri-soft text-pri">
                                                     {q.importance === 2

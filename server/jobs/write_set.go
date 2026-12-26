@@ -3,6 +3,7 @@ package jobs
 import (
 	"context"
 	"errors"
+	"strings"
 	"sync"
 
 	"go.laravel.com/date"
@@ -30,6 +31,7 @@ type setChapter struct {
 	chapter  models.Chapter
 	level    string
 	facts    []string
+	topics   *topicList
 	existing []string
 	want     int
 	got      int
@@ -48,16 +50,19 @@ type setWriter struct {
 
 	mu       sync.Mutex
 	chapters []*setChapter
+	// stems are the questions in the set, none of which may come twice in other words.
+	stems []string
 	// misses counts calls in a row that brought nothing; after a few, more will not help.
 	misses int
 	err    error
 	closed bool
 }
 
-// prepareSet fills the attempt. It returns an error only when that is why the set may be short.
-func prepareSet(ctx context.Context, attempt *models.Attempt) error {
+// prepareSet fills the attempt. It reports whether the AI had to write, and an error only
+// when that is why the set may be short.
+func prepareSet(ctx context.Context, attempt *models.Attempt) (wrote bool, err error) {
 	if err := model.Update(ctx, attempt, db.Values{"ai_started_at": date.Now(ctx)}); err != nil {
-		return err
+		return false, err
 	}
 	s := attempt.Settings.V
 	w := &setWriter{attempt: attempt, difficulty: s.Difficulty, language: s.Language}
@@ -72,39 +77,38 @@ func prepareSet(ctx context.Context, attempt *models.Attempt) error {
 	}
 
 	if err := w.past(ctx); err != nil {
-		return err
+		return false, err
 	}
 	if err := w.reuse(ctx, true); err != nil {
-		return err
+		return false, err
 	}
 	if w.missing() == 0 {
-		return nil
+		return false, nil
 	}
 	if err := w.write(ctx); err != nil {
 		w.err = err
 	}
 	if w.missing() == 0 {
-		return nil
+		return true, nil
 	}
 	// The AI fell short: questions of the bank keep the number the student asked for.
 	if err := w.reuse(ctx, false); err != nil {
-		return err
+		return true, err
 	}
 
-	return w.err
+	return true, w.err
 }
 
 // past puts real past exam questions first, for up to half of each chapter's share, so a set still brings new ones.
 func (w *setWriter) past(ctx context.Context) error {
 	for _, c := range w.chapters {
-		ids, err := actions.PastForSet(ctx, w.attempt.UserID, c.chapter.ID, (c.want+1)/2, w.difficulty, w.language)
+		half := (c.want + 1) / 2
+		found, err := actions.PastForSet(ctx, w.attempt.UserID, c.chapter.ID, spare*half, w.difficulty, w.language)
 		if err != nil {
 			return err
 		}
-		for _, id := range ids {
-			if err := w.add(ctx, c, id); err != nil {
-				return err
-			}
+		if err := w.take(ctx, c, found, half); err != nil {
+			return err
 		}
 	}
 
@@ -114,15 +118,34 @@ func (w *setWriter) past(ctx context.Context) error {
 // reuse adds saved questions the student has not met: checked AI ones, or with fromAI false any published one.
 func (w *setWriter) reuse(ctx context.Context, fromAI bool) error {
 	for _, c := range w.chapters {
-		ids, err := actions.SavedForSet(ctx, w.attempt.UserID, c.chapter.ID, c.want-c.got, w.difficulty, w.language, fromAI)
+		found, err := actions.SavedForSet(ctx, w.attempt.UserID, c.chapter.ID, spare*(c.want-c.got), w.difficulty, w.language, fromAI)
 		if err != nil {
 			return err
 		}
-		for _, id := range ids {
-			if err := w.add(ctx, c, id); err != nil {
-				return err
-			}
+		if err := w.take(ctx, c, found, c.want-c.got); err != nil {
+			return err
 		}
+	}
+
+	return nil
+}
+
+// spare is how many times the questions needed are looked at, since some repeat one in the set.
+const spare = 3
+
+// take adds up to most of the questions found, leaving out any that is nearly the same as one in the set.
+func (w *setWriter) take(ctx context.Context, c *setChapter, found []actions.SavedQuestion, most int) error {
+	for _, q := range found {
+		if most == 0 {
+			break
+		}
+		if ai.TooSimilar(q.Stem, w.stems) {
+			continue
+		}
+		if err := w.add(ctx, c, q.ID, q.Stem); err != nil {
+			return err
+		}
+		most--
 	}
 
 	return nil
@@ -137,7 +160,7 @@ func (w *setWriter) missing() int {
 	return n
 }
 
-func (w *setWriter) add(ctx context.Context, c *setChapter, questionID int64) error {
+func (w *setWriter) add(ctx context.Context, c *setChapter, questionID int64, stem string) error {
 	open, err := actions.AddToAISet(ctx, w.attempt.ID, questionID)
 	if err != nil {
 		return err
@@ -147,6 +170,7 @@ func (w *setWriter) add(ctx context.Context, c *setChapter, questionID int64) er
 		return nil
 	}
 	c.got++
+	w.stems = append(w.stems, stem)
 
 	return nil
 }
@@ -198,6 +222,9 @@ func (c *setChapter) load(ctx context.Context) error {
 	if c.facts, err = chapterFacts(ctx, chapter.ID); err != nil {
 		return err
 	}
+	if c.topics, err = loadTopics(ctx, chapter.ID); err != nil {
+		return err
+	}
 	c.existing, err = chapterStems(ctx, chapter.ID)
 
 	return err
@@ -235,7 +262,12 @@ func (w *setWriter) round(ctx context.Context, c *setChapter, n, part int) {
 		Subject: c.chapter.Subject.NameEn, Level: c.level, Chapter: c.chapter.BothNames(models.EnglishVersion),
 		// One more than needed, because the check usually turns one down.
 		Count: n + 1, Difficulty: w.level(part), Language: w.language, AnyLanguage: c.chapter.Subject.OneVersion,
-		Part: part, Seen: recent(c.existing, 12), UserID: &w.attempt.UserID,
+		Part: part, Seen: recent(c.existing, 12), UserID: &w.attempt.UserID, Careful: true,
+	}
+	asked := c.topics.next(brief.Count)
+	brief.Topics = asked.names()
+	if len(brief.Topics) > 0 {
+		brief.Seen = recent(ai.About(strings.Join(brief.Topics, " "), c.existing), 12)
 	}
 	if len(c.facts) > 0 {
 		brief.Facts = c.facts[(len(c.existing)/setBatch+part)%len(c.facts)]
@@ -246,6 +278,7 @@ func (w *setWriter) round(ctx context.Context, c *setChapter, n, part int) {
 	if err == nil {
 		w.mu.Lock()
 		drafts = c.fresh(drafts)
+		brief.Seen = alike(drafts, c.existing)
 		w.mu.Unlock()
 		drafts, err = w.client.Examine(ctx, brief, drafts)
 	}
@@ -272,9 +305,12 @@ func (w *setWriter) round(ctx context.Context, c *setChapter, n, part int) {
 		if c.got == c.want || w.closed {
 			return
 		}
-		q, err := saveDraft(save, c.chapter, d, brief.Difficulty, &w.attempt.UserID, nil)
+		q, err := saveDraft(save, c.chapter, d, brief.Difficulty, asked.id(d), &w.attempt.UserID, nil)
+		if errors.Is(err, errRepeated) {
+			continue
+		}
 		if err == nil {
-			err = w.add(save, c, q.ID)
+			err = w.add(save, c, q.ID, q.Stem)
 		}
 		if err != nil {
 			w.err = err

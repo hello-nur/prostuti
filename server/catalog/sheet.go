@@ -35,6 +35,32 @@ type SheetSource struct {
 	Year        *int    `json:"year"`
 }
 
+// AskedIn is a real board paper that asked about the same topic as a question the AI wrote, and the page that shows it.
+type AskedIn struct {
+	TopicID int64  `json:"-" db:"topic_id"`
+	Exam    string `json:"exam" db:"exam"`
+	Board   string `json:"board" db:"board"`
+	Year    int    `json:"year" db:"year"`
+	URL     string `json:"url" db:"url"`
+}
+
+// askedIn lists the board papers that asked each of the topics, the newest first.
+func askedIn(ctx context.Context, topicIDs []int64) (map[int64][]AskedIn, error) {
+	out := map[int64][]AskedIn{}
+	if len(topicIDs) == 0 {
+		return out, nil
+	}
+	rows, err := db.Select[AskedIn](ctx, `select t.id as topic_id, p.exam, p.board, p.year, p.url from asked_topics t
+		join asked_paper_topics pt on pt.asked_topic_id = t.id
+		join asked_papers p on p.id = pt.asked_paper_id and p.status = 'done' and p.url is not null and not p.hidden
+		where t.id = any(?) and not t.hidden order by p.year desc, p.board`, topicIDs)
+	for _, row := range rows {
+		out[row.TopicID] = append(out[row.TopicID], row)
+	}
+
+	return out, err
+}
+
 type SheetQuestion struct {
 	ID       int64               `json:"id"`
 	Type     models.QuestionType `json:"type"`
@@ -51,7 +77,9 @@ type SheetQuestion struct {
 	Importance int `json:"importance"`
 	Difficulty int `json:"difficulty"`
 	// Sources are the real exams this question came in, never ones the AI named.
-	Sources     []SheetSource `json:"sources,omitempty"`
+	Sources []SheetSource `json:"sources,omitempty"`
+	// AskedIn are the board papers that asked about the topic of a question the AI wrote. The question itself came in none.
+	AskedIn     []AskedIn     `json:"asked_in,omitempty"`
 	TopicID     *int64        `json:"topic_id"`
 	FromAI      bool          `json:"from_ai"`
 	Options     []SheetOption `json:"options"`
@@ -84,6 +112,17 @@ func Sheet(ctx context.Context, attempt *models.Attempt, answers []models.Attemp
 		return nil, err
 	}
 
+	var topics []int64
+	for _, a := range answers {
+		if a.Question.AskedTopicID != nil {
+			topics = append(topics, *a.Question.AskedTopicID)
+		}
+	}
+	asked, err := askedIn(ctx, topics)
+	if err != nil {
+		return nil, err
+	}
+
 	link := MediaLinker(ctx)
 	version := cmp.Or(attempt.Settings.V.Version, models.StudyVersion(ctx))
 	sheet := make([]SheetQuestion, 0, len(answers))
@@ -108,6 +147,9 @@ func Sheet(ctx context.Context, attempt *models.Attempt, answers []models.Attemp
 			for _, s := range q.Sources {
 				item.Sources = append(item.Sources, SheetSource{s.Exam, s.Board, s.Institution, s.Unit, s.Year})
 			}
+		}
+		if q.AskedTopicID != nil && (reveal || attempt.RevealsAtOnce()) {
+			item.AskedIn = asked[*q.AskedTopicID]
 		}
 		options := inOrder(q.Options, a.OptionOrder)
 		if !reveal && q.Type == models.Order {

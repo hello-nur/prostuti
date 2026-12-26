@@ -102,7 +102,7 @@ func TestAnAISetTakesSavedQuestionsFirstAndWritesOnlyTheRest(t *testing.T) {
 	chapter := chapterOf(t, client, "ssc_phy", 2)
 	fake := httpclienttest.New(client).Respond("api.groq.com/*", writingAI(t, 5))
 	for i := range 3 {
-		aiQuestion(t, client, chapter, fmt.Sprintf("Saved very hard question %d?", i), 5)
+		aiQuestion(t, client, chapter, strings.Repeat(words[len(words)-1-i]+" ", 3)+"saved?", 5)
 	}
 	aiQuestion(t, client, chapter, "Saved easy question?", 2)
 	reported := aiQuestion(t, client, chapter, "Reported question?", 5)
@@ -303,6 +303,10 @@ func TestAnAISetStartsWithPastExamQuestionsAndSaysWhereTheyCame(t *testing.T) {
 	for i := range 12 {
 		q := onPaper(t, client, dhaka, chapter, models.MCQ, fmt.Sprint(i+1))
 		past[q.ID] = true
+		// Questions of nearly the same words never share a set.
+		if err := model.Update(client.Context(), &q, db.Values{"stem": strings.Repeat(words[i]+" ", 3) + "came"}); err != nil {
+			t.Fatal(err)
+		}
 	}
 	// A paper that lost its rights brings no question into a set.
 	sylhet := addPaper(t, client, admin, paperForm("SSC", "Sylhet", 2023, chapter.SubjectID))

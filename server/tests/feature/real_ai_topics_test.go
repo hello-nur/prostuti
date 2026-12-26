@@ -5,32 +5,64 @@ import (
 	"testing"
 	"time"
 
-	"go.laravel.com/httpclient"
+	"go.laravel.com/laraveltest"
+	"go.laravel.com/model"
 
+	"app/ai"
+	"app/jobs"
+	"app/models"
 	"app/tests"
 )
 
-// TestRealAIBrowses prints what Groq's browser search returns, so the reader of its answers can be written for it.
-func TestRealAIBrowses(t *testing.T) {
+// TestRealAIReadsBoardPapers looks up a few real board papers on the web and prints the topics it noted.
+func TestRealAIReadsBoardPapers(t *testing.T) {
 	groq := os.Getenv("REAL_GROQ_KEY")
 	if groq == "" {
 		t.Skip("set REAL_GROQ_KEY to run against the real AI")
 	}
-	client := tests.New(t)
-	for _, model := range []string{"openai/gpt-oss-120b", "openai/gpt-oss-20b"} {
-		started := time.Now()
-		res, err := httpclient.Token(groq).Timeout(3*time.Minute).JSON(map[string]any{
-			"model": model, "temperature": 0, "reasoning_effort": "low", "max_completion_tokens": 3000,
-			"tools": []map[string]string{{"type": "browser_search"}}, "tool_choice": "required",
-			"messages": []map[string]string{{"role": "user", "content": `Search the web for past SSC board multiple-choice questions of Bangladesh, subject "বাংলা ২য় পত্র", chapter "ভাষা ও বাংলা ভাষা" (for example: এসএসসি বাংলা ২য় পত্র ঢাকা বোর্ড ২০২৪ বহুনির্বাচনি). Open at most 2 pages.
-List the topics of this chapter that the boards asked. A topic is a few words of your own, never the question's wording. Only list a board and year that a page you opened shows for it.
-Answer with JSON only: {"topics": [{"topic": "...", "board": "Dhaka", "year": 2024, "url": "page address"}]}`}},
-		}).Post(client.Context(), "https://api.groq.com/openai/v1/chat/completions")
-		if err != nil {
-			t.Logf("%s failed: %v", model, err)
-			continue
+	client := tests.New(t, laraveltest.Env(map[string]string{"GROQ_API_KEY": groq}))
+	read := 0
+	for _, want := range []models.AskedPaper{
+		{Exam: "SSC", Board: "Dhaka", Year: 2024}, {Exam: "SSC", Board: "Rajshahi", Year: 2024}, {Exam: "SSC", Board: "Dhaka", Year: 2025},
+	} {
+		for _, slug := range []string{"ban", "ssc_phy"} {
+			subject, err := model.Query[models.Subject]().WhereEq("slug", slug).First(client.Context())
+			if err != nil {
+				t.Fatal(err)
+			}
+			paper := want
+			paper.SubjectID, paper.Status, paper.TriedAt = subject.ID, models.BatchQueued, time.Now()
+			if err := model.Create(client.Context(), &paper); err != nil {
+				t.Fatal(err)
+			}
+			started := time.Now()
+			if err := (jobs.ReadPaper{PaperID: paper.ID}).Handle(client.Context()); err != nil {
+				t.Fatal(err)
+			}
+			if err := model.Refresh(client.Context(), &paper); err != nil {
+				t.Fatal(err)
+			}
+			took := time.Since(started).Round(time.Second)
+			if paper.Status != models.BatchDone {
+				t.Logf("%s %s %d: not read in %s: %s", slug, paper.Board, paper.Year, took, *paper.Error)
+				if *paper.Error != ai.ErrNoPaper.Error() {
+					t.Errorf("want a paper or none found, got: %s", *paper.Error)
+				}
+				continue
+			}
+			read++
+			t.Logf("%s %s %d in %s: %s %s", slug, paper.Board, paper.Year, took, *paper.Title, *paper.URL)
+			topics, err := model.Query[models.AskedTopic]().WhereRaw("id in (select asked_topic_id from asked_paper_topics where asked_paper_id = ?)", paper.ID).
+				OrderBy("chapter_id").Get(client.Context())
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, topic := range topics {
+				t.Logf("  chapter %d: %s", topic.ChapterID, topic.Name)
+			}
 		}
-		body := []rune(res.Text())
-		t.Logf("%s status %d in %s, %d runes\nHEAD %s\nTAIL %s", model, res.Status, time.Since(started), len(body), string(body[:min(len(body), 9000)]), string(body[max(0, len(body)-5000):]))
+	}
+	if read == 0 {
+		t.Error("want at least one paper read")
 	}
 }

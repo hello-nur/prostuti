@@ -205,6 +205,9 @@ export const bn = {
     'Written by AI and checked by a second AI. Teachers have not reviewed it yet.':
         'AI লিখেছে, দ্বিতীয় একটি AI যাচাই করেছে। শিক্ষকেরা এখনো দেখেননি।',
     'AI-written': 'AI-এর লেখা',
+    'Topic asked: {0}': 'এই টপিক এসেছে: {0}',
+    'A board paper asked about this topic. The question itself is new. Opens the page that shows the paper.':
+        'বোর্ড পরীক্ষায় এই টপিক থেকে প্রশ্ন এসেছে। এই প্রশ্নটি নতুন। চাপ দিলে প্রশ্নপত্রের পেজটি খুলবে।',
     '{0} Board {1}': '{0} বোর্ড {1}',
     'This question came in this exam.': 'প্রশ্নটি এই পরীক্ষায় এসেছিল।',
     'Difficulty: {0}': 'মান: {0}',

@@ -1,0 +1,220 @@
+package ai
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+)
+
+var (
+	// ErrNoBrowser means none of the site's models can search the web.
+	ErrNoBrowser = errors.New("searching the web needs a Groq key and a gpt-oss model in GROQ_MODELS")
+	// ErrNoPaper means no page was found that is about one whole paper of the board and year.
+	ErrNoPaper = errors.New("no page with this board's paper of this year was found")
+)
+
+// PaperBrief names one board's paper of one year.
+type PaperBrief struct {
+	Exam      string // SSC or HSC
+	Subject   string
+	SubjectBn string
+	Board     string
+	Year      int
+	Chapters  []PaperChapter
+}
+
+// PaperChapter is a chapter of the subject, with the topics known already so the same topic keeps one name.
+type PaperChapter struct {
+	Number int
+	Name   string
+	Topics []string
+}
+
+// PaperTopics are what a paper asked, by chapter, and the page that shows it. The questions themselves are not taken:
+// their wording belongs to others.
+type PaperTopics struct {
+	URL    string       `json:"url"`
+	Title  string       `json:"-"`
+	Topics []PaperTopic `json:"topics"`
+}
+
+type PaperTopic struct {
+	Chapter int    `json:"chapter"`
+	Topic   string `json:"topic"`
+}
+
+// page is one the AI saw while it searched.
+type page struct {
+	title, url string
+}
+
+// boardNames are how pages write each board, in Bangla and in its older and newer English spellings.
+var boardNames = map[string][]string{
+	"Dhaka": {"ঢাকা", "dhaka"}, "Rajshahi": {"রাজশাহী", "rajshahi"}, "Cumilla": {"কুমিল্লা", "cumilla", "comilla"},
+	"Jashore": {"যশোর", "jashore", "jessore"}, "Chattogram": {"চট্টগ্রাম", "chattogram", "chittagong"},
+	"Barishal": {"বরিশাল", "barishal", "barisal"}, "Sylhet": {"সিলেট", "sylhet"}, "Dinajpur": {"দিনাজপুর", "dinajpur"},
+	"Mymensingh": {"ময়মনসিংহ", "mymensingh"},
+}
+
+var examNames = map[string][]string{"SSC": {"এসএসসি", "ssc"}, "HSC": {"এইচএসসি", "hsc"}}
+
+var (
+	banglaDigits = strings.NewReplacer("০", "0", "১", "1", "২", "2", "৩", "3", "৪", "4", "৫", "5", "৬", "6", "৭", "7", "৮", "8", "৯", "9", "য়", "য়")
+	fourDigits   = regexp.MustCompile(`\d+`)
+)
+
+func plain(s string) string { return strings.ToLower(banglaDigits.Replace(s)) }
+
+// shows reports whether a page's title names this exam, this board and this year, and no other board or year. Some sites put
+// board names on questions that no board asked, so a tag inside a page proves nothing; the page of a whole paper does.
+func (b PaperBrief) shows(title string) bool {
+	title = plain(title)
+	names := func(list []string) bool {
+		return slices.ContainsFunc(list, func(n string) bool { return strings.Contains(title, plain(n)) })
+	}
+	if !names(examNames[b.Exam]) || !names(boardNames[b.Board]) {
+		return false
+	}
+	for board, list := range boardNames {
+		if board != b.Board && names(list) {
+			return false
+		}
+	}
+	found := false
+	for _, n := range fourDigits.FindAllString(title, -1) {
+		if len(n) != 4 {
+			continue
+		}
+		if n != strconv.Itoa(b.Year) {
+			return false
+		}
+		found = true
+	}
+
+	return found
+}
+
+// proof finds the page the answer names among those the AI really opened, if it is about this paper.
+func (b PaperBrief) proof(url string, found []page, opened []string) (page, bool) {
+	same := func(a, b string) bool {
+		return strings.EqualFold(strings.TrimRight(strings.TrimSpace(a), "/"), strings.TrimRight(strings.TrimSpace(b), "/"))
+	}
+	if !strings.HasPrefix(url, "https://") && !strings.HasPrefix(url, "http://") ||
+		!slices.ContainsFunc(opened, func(o string) bool { return same(o, url) }) {
+		return page{}, false
+	}
+	for _, p := range found {
+		if same(p.url, url) && b.shows(p.title) {
+			return p, true
+		}
+	}
+
+	return page{}, false
+}
+
+// longestTopic is in letters: more is a question, not a topic.
+const longestTopic = 70
+
+// ReadPaper searches the web for one board paper's multiple-choice questions and notes which topics it asked.
+func (c *Client) ReadPaper(ctx context.Context, b PaperBrief) (PaperTopics, error) {
+	var chapters strings.Builder
+	numbers := map[int]bool{}
+	for _, ch := range b.Chapters {
+		numbers[ch.Number] = true
+		fmt.Fprintf(&chapters, "%d. %s", ch.Number, ch.Name)
+		if len(ch.Topics) > 0 {
+			fmt.Fprintf(&chapters, " (known topics: %s)", strings.Join(ch.Topics, "; "))
+		}
+		chapters.WriteString("\n")
+	}
+	board := boardNames[b.Board][0]
+	prompt := fmt.Sprintf(`Search the web for the multiple-choice (MCQ, বহুনির্বাচনি) paper of this Bangladesh board exam: %[1]s %[2]d, %[3]s Board, subject %[4]s (%[5]s). Search for example: %[6]s %[2]d %[5]s %[7]s বোর্ড বহুনির্বাচনি প্রশ্ন.
+Open ONE page whose title names this board, this year and this subject, and which shows the paper's questions. If that page does not show them, open one other. Never use a page that mixes several boards or years.
+For each multiple-choice question of the paper, say which chapter it is from and its topic:
+- chapter is the number from the list below; leave out a question that fits none of them.
+- topic is the idea tested, 2 to 7 words in %[8]s in the terms of the NCTB textbook, in your own words. Never copy the question, its options or its answer. Use a known topic's exact name when it is the same idea.
+Chapters:
+%[9]s
+Answer with JSON only: {"url": "address of the page you used", "topics": [{"chapter": 1, "topic": "..."}]}. If you found no such page, answer {"url": "", "topics": []}.`,
+		b.Exam, b.Year, b.Board, b.Subject, b.SubjectBn, examNames[b.Exam][0], board, b.language(), chapters.String())
+
+	var out PaperTopics
+	var found []page
+	var opened []string
+	_, err := c.JSON(ctx, Request{
+		Purpose: "read-paper", System: "You study the past papers of Bangladesh's education boards. You report only what a page you opened shows.",
+		Prompt: prompt, Reasoning: "low", Timeout: 2 * time.Minute, Prefer: "groq", Only: true, Careful: true, MaxTokens: 4000,
+		browse: func(f []page, o []string) { found, opened = f, o },
+	}, func(text string) error {
+		out = PaperTopics{}
+		return decode(text, &out)
+	})
+	if err != nil {
+		return PaperTopics{}, err
+	}
+	proof, ok := b.proof(out.URL, found, opened)
+	if !ok {
+		return PaperTopics{}, ErrNoPaper
+	}
+	out.URL, out.Title = proof.url, proof.title
+
+	var kept []PaperTopic
+	for _, t := range out.Topics {
+		t.Topic = strings.TrimSpace(t.Topic)
+		if numbers[t.Chapter] && t.Topic != "" && len([]rune(t.Topic)) <= longestTopic && !strings.ContainsAny(t.Topic, "?\\") && !slices.Contains(kept, t) {
+			kept = append(kept, t)
+		}
+	}
+	if len(kept) == 0 {
+		return PaperTopics{}, ErrNoPaper
+	}
+	out.Topics = kept
+
+	return out, nil
+}
+
+func (b PaperBrief) language() string {
+	if strings.HasPrefix(b.Subject, "English") {
+		return "English"
+	}
+
+	return "Bangla"
+}
+
+// openedPage is the address line that starts a page the browser opened.
+var openedPage = regexp.MustCompile(`(?m)^L\d+: (https?://\S+)`)
+
+// browserTool is one step of Groq's browser search.
+type browserTool struct {
+	Name          string `json:"name"`
+	Output        string `json:"output"`
+	SearchResults struct {
+		Results []struct {
+			Title string `json:"title"`
+			URL   string `json:"url"`
+		} `json:"results"`
+	} `json:"search_results"`
+}
+
+// seen lists the search results with their titles, and the addresses of the pages that were opened.
+func seen(tools []browserTool) (found []page, opened []string) {
+	for _, t := range tools {
+		switch t.Name {
+		case "browser.search":
+			for _, r := range t.SearchResults.Results {
+				found = append(found, page{r.Title, r.URL})
+			}
+		case "browser.open":
+			if m := openedPage.FindStringSubmatch(t.Output); m != nil {
+				opened = append(opened, m[1])
+			}
+		}
+	}
+
+	return found, opened
+}

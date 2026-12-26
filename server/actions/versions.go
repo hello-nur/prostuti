@@ -214,6 +214,7 @@ func copyTopics(ctx context.Context, from, to int64) (map[int64]int64, error) {
 var fresh = map[string]string{
 	"report_count": "0", "answered_count": "0", "correct_count": "0", "stats_flag": "null", "difficulty_logit": "null",
 	"discrimination": "null", "stats_at": "null", "merged_into": "null",
+	"asked_topic_id": "null",
 }
 
 // copyQuestion copies one question row, with its options, parts and sources, into the new chapter.

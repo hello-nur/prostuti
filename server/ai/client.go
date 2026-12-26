@@ -73,6 +73,8 @@ type Request struct {
 	OnText func(piece string)
 	// Images are photos sent with the prompt, such as a handwritten answer, in the order the prompt names them.
 	Images []Image
+	// browse lets the model search the web first, and receives the pages it found and those it opened.
+	browse func(found []page, opened []string)
 }
 
 // Image is one photo for a model that reads images, or for Gemini also some pages of a PDF.
@@ -83,6 +85,15 @@ type Image struct {
 
 func (c *Client) Configured() bool {
 	return c.GroqKey != "" || c.GeminiKey != ""
+}
+
+// Browses reports whether one of the site's models can search the web.
+func (c *Client) Browses() bool {
+	return slices.ContainsFunc(c.calls(false), browses)
+}
+
+func browses(c call) bool {
+	return c.provider == "groq" && strings.HasPrefix(c.model, "openai/gpt-oss")
 }
 
 // JSON asks the configured models until one returns an answer that passes check: JSON, or plain text when the request says so.
@@ -100,6 +111,12 @@ func (c *Client) JSON(ctx context.Context, req Request, check func(text string) 
 	}
 
 	calls := preferred(c.calls(len(req.Images) > 0), req.Prefer)
+	if req.browse != nil {
+		calls = slices.DeleteFunc(calls, func(c call) bool { return !browses(c) })
+		if len(calls) == 0 {
+			return "", ErrNoBrowser
+		}
+	}
 	if req.Only && len(calls) > 0 && calls[0].provider == req.Prefer {
 		calls = slices.DeleteFunc(calls, func(c call) bool { return c.provider != req.Prefer })
 	}
@@ -363,6 +380,9 @@ func (c *Client) groq(ctx context.Context, model string, req Request) (string, i
 	capable := strings.HasPrefix(model, "openai/gpt-oss") || strings.HasPrefix(model, "qwen/qwen3.")
 	switch {
 	case req.Text:
+	case req.browse != nil:
+		// Browsing cannot be combined with a JSON format, so the prompt alone asks for one.
+		body["tools"], body["tool_choice"] = []map[string]string{{"type": "browser_search"}}, "required"
 	case req.Schema != nil && capable:
 		body["response_format"] = map[string]any{"type": "json_schema", "json_schema": map[string]any{
 			"name": "answer", "strict": true, "schema": req.Schema,
@@ -407,7 +427,8 @@ func (c *Client) groq(ctx context.Context, model string, req Request) (string, i
 	type reply struct {
 		Choices []struct {
 			Message struct {
-				Content string `json:"content"`
+				Content       string        `json:"content"`
+				ExecutedTools []browserTool `json:"executed_tools"`
 			} `json:"message"`
 			FinishReason string `json:"finish_reason"`
 		} `json:"choices"`
@@ -424,6 +445,9 @@ func (c *Client) groq(ctx context.Context, model string, req Request) (string, i
 	}
 
 	text := out.Choices[0].Message.Content
+	if req.browse != nil {
+		req.browse(seen(out.Choices[0].Message.ExecutedTools))
+	}
 	if req.Text && out.Choices[0].FinishReason == "length" {
 		text += CutOff
 	}

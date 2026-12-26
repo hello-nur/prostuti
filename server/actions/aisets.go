@@ -15,10 +15,31 @@ import (
 // SetLongest is how long an AI set may take, its wait in the queue included, before its page stops waiting.
 const SetLongest = 15 * time.Minute
 
+// SavedQuestion is a question that can go in a set.
+type SavedQuestion struct {
+	ID   int64
+	Stem string
+}
+
+func saved(ctx context.Context, q *model.Builder[models.Question]) ([]SavedQuestion, error) {
+	questions, err := q.Get(ctx)
+	out := make([]SavedQuestion, len(questions))
+	for i, found := range questions {
+		out[i] = SavedQuestion{found.ID, found.Stem}
+	}
+
+	return out, err
+}
+
+// mostAskedFirst takes one question of each topic before a second of any, the topics that most board papers asked first.
+const mostAskedFirst = `case when asked_topic_id is null then 2 else row_number() over (partition by asked_topic_id order by random()) end,
+	(select count(*) from asked_paper_topics pt join asked_papers p on p.id = pt.asked_paper_id and not p.hidden
+		join asked_topics t on t.id = pt.asked_topic_id and not t.hidden where pt.asked_topic_id = questions.asked_topic_id) desc, random()`
+
 // PastForSet picks published multiple-choice questions of a chapter that came in a real board or admission exam, ones the
 // student has never met. Only questions whose board or institution and year are on record count, and those from a paper
 // only while its reuse rights are authorized. Difficulty 0 takes every difficulty; otherwise one level off still fits.
-func PastForSet(ctx context.Context, userID, chapterID int64, count, difficulty int, language string) ([]int64, error) {
+func PastForSet(ctx context.Context, userID, chapterID int64, count, difficulty int, language string) ([]SavedQuestion, error) {
 	if count <= 0 {
 		return nil, nil
 	}
@@ -28,7 +49,7 @@ func PastForSet(ctx context.Context, userID, chapterID int64, count, difficulty 
 		q = q.WhereBetween("difficulty", difficulty-1, difficulty+1)
 	}
 
-	return models.InVersion(q, language).InRandomOrder().Limit(count).Pluck[int64](ctx, "id")
+	return saved(ctx, models.InVersion(q, language).InRandomOrder().Limit(count))
 }
 
 // unmet are the multiple-choice questions of a chapter that the student has never been given.
@@ -42,8 +63,9 @@ func unmet(userID, chapterID int64) *model.Builder[models.Question] {
 
 // SavedForSet picks saved multiple-choice questions of a chapter for an AI set, ones the student has never met. With
 // fromAI it takes questions the AI wrote and a second AI agreed with, published or still waiting for a teacher but with no
-// open report; without, any published question. Difficulty 0 takes every difficulty.
-func SavedForSet(ctx context.Context, userID, chapterID int64, count, difficulty int, language string, fromAI bool) ([]int64, error) {
+// open report; without, any published question. Difficulty 0 takes every difficulty. Questions on what board papers asked most
+// come first, each on another topic.
+func SavedForSet(ctx context.Context, userID, chapterID int64, count, difficulty int, language string, fromAI bool) ([]SavedQuestion, error) {
 	if count <= 0 {
 		return nil, nil
 	}
@@ -59,7 +81,7 @@ func SavedForSet(ctx context.Context, userID, chapterID int64, count, difficulty
 		q = q.WhereEq("status", models.Published)
 	}
 
-	return q.InRandomOrder().Limit(count).Pluck[int64](ctx, "id")
+	return saved(ctx, q.OrderByRaw(mostAskedFirst).Limit(count))
 }
 
 // AddToAISet puts a question at the end of a set that is being made. It reports false once the set takes no more,
@@ -157,7 +179,7 @@ type SetProgress struct {
 }
 
 // SetWriting is the longest the AI writes one set before it goes out with what it has.
-const SetWriting = 4 * time.Minute
+const SetWriting = 6 * time.Minute
 
 // usualPace is the seconds a question takes when no set was made lately.
 const usualPace = 3.0

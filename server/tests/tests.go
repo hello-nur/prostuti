@@ -16,6 +16,8 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 	client := Fresh(t, with...)
 	saved := settings.Defaults()
 	saved.StaffTwoFactor = false
+	// The AI looks up board papers only in the tests about that.
+	saved.AskedPapersPerDay = 0
 	if err := settings.Save(client.Context(), saved, nil); err != nil {
 		t.Fatal(err)
 	}

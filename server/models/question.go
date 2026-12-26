@@ -136,6 +136,7 @@ type Question struct {
 	ReviewedBy    *int64         `json:"reviewed_by"`
 	ReviewedAt    *time.Time     `json:"reviewed_at"`
 	MergedInto    *int64         `json:"merged_into"`
+	AskedTopicID  *int64         `json:"asked_topic_id"`
 	AIBatchID     *int64         `json:"ai_batch_id" db:"ai_batch_id"`
 	ReportCount   int            `json:"report_count" db:",default"`
 	AnsweredCount int            `json:"answered_count" db:",default"`

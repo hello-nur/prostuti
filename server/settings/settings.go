@@ -139,6 +139,10 @@ type Settings struct {
 	// SnapPerDay is how many photographed questions a student may have explained in 24 hours; 0 turns it off.
 	SnapPerDay int `json:"snap_per_day"`
 
+	// AskedPapersPerDay is how many real board papers the AI looks up on the web by itself in 24 hours, to learn which
+	// topics boards ask; 0 turns it off. One takes about 30,000 tokens, and a free Groq key has 200,000 a day for everything.
+	AskedPapersPerDay int `json:"asked_papers_per_day"`
+
 	// StudyChangeFreeLimit is how many times a student may change their class or study group on their own within
 	// StudyChangeWindowDays (0 days counts every change ever); after that each change waits for an admin.
 	// A limit of 0 sends every change to an admin.
@@ -517,6 +521,7 @@ func Defaults() Settings {
 		StaffSessionMinutes:  120,
 		Curricula:            []string{"2012", "2027", "2028"},
 		CoverageTarget:       30,
+		AskedPapersPerDay:    3,
 		QualitySamplePercent: 5,
 		AITakaPerMillion:     60,
 		SMSTaka:              0.35,
