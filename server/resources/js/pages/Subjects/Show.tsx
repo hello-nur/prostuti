@@ -102,15 +102,13 @@ export default function Show({
             { subject_ids: [subject.id], ...data },
             { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) },
         );
-    // The AI writes a small set at a time, so the student does not wait long.
-    const aiCount = Math.min(count, 10);
     const ask = (chapterIds: number[], more: Record<string, string | number>) =>
         start({
             source: 'ai',
             ai_chapter_ids: chapterIds,
             ai_language: version,
             difficulty: 3,
-            count: aiCount,
+            count,
             ...more,
         });
     const practise = (chapterIds: number[]) =>
@@ -119,7 +117,7 @@ export default function Show({
             : start({ mode: 'practice', chapter_ids: chapterIds, count });
     // A chapter test is timed, one minute a question, and shows the answers at the end.
     const test = (c: Chapter) => {
-        if (ai) return ask([c.id], { mode: 'mock', minutes: aiCount });
+        if (ai) return ask([c.id], { mode: 'mock', minutes: count });
         const n = Math.max(5, Math.min(count, c.questions_count ?? 0));
         start({ mode: 'mock', chapter_ids: [c.id], count: n, minutes: n });
     };
@@ -151,7 +149,7 @@ export default function Show({
                     />
                 </div>
                 <p className="mt-1.5 text-sm text-mute">{t('{0} of {1} chapters strong', strong, chapters.length)}</p>
-                <PracticeNote />
+                {!ai && <PracticeNote />}
                 {next && (
                     <button
                         type="button"
@@ -221,7 +219,7 @@ export default function Show({
                                     on: true,
                                     name: t('Made by AI'),
                                     text: t(
-                                        'AI writes up to 10 brand new questions. Takes about a minute, with a daily limit.',
+                                        'Past exam questions first, where we have them, with their board and year. AI writes the rest. Larger sets take a few minutes, with a daily limit.',
                                     ),
                                 },
                             ].map((o) => (

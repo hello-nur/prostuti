@@ -51,6 +51,9 @@ func Create(r *web.Request) *web.Response {
 	})
 }
 
+// MostQuestions is the largest set the AI writes at once. More would take many minutes on a free AI plan.
+const MostQuestions = 30
+
 type Request struct {
 	ChapterID  int64  `json:"chapter_id"`
 	Count      int    `json:"count"`
@@ -61,7 +64,7 @@ type Request struct {
 func (f *Request) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.ChapterID, rule.Required, model.Exists[models.Chapter]()),
-		rule.Field(&f.Count, rule.Required, rule.Between(3, 10)),
+		rule.Field(&f.Count, rule.Required, rule.Between(3, MostQuestions)),
 		rule.Field(&f.Difficulty, rule.Required, rule.Between(1, 5)),
 		rule.Field(&f.Language, rule.Required, rule.In("bn", "en")),
 	)

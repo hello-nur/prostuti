@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"go.laravel.com/crypt"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
 
@@ -20,7 +21,7 @@ import (
 	"app/tests"
 )
 
-// TestRealAISpeed times what a student waits for: AI sets of two sizes and a tutor chat that refers back to a long
+// TestRealAISpeed times what a student waits for: AI sets of three sizes and a tutor chat that refers back to a long
 // answer. It prints everything, so a person can judge the questions and compare runs.
 func TestRealAISpeed(t *testing.T) {
 	groq := os.Getenv("REAL_GROQ_KEY")
@@ -30,12 +31,16 @@ func TestRealAISpeed(t *testing.T) {
 	client := tests.New(t, laraveltest.Env(map[string]string{"GROQ_API_KEY": groq, "GEMINI_API_KEY": os.Getenv("REAL_GEMINI_KEY")}))
 	student := client.Create(factories.Student)
 	ctx := client.Context()
+	key := crypt.NewEncrypted(groq)
+	if err := model.Create(ctx, &models.AIKey{UserID: student.ID, GroqKey: &key}); err != nil {
+		t.Fatal(err)
+	}
 
 	for _, c := range []struct {
 		subject                    string
 		chapter, count, difficulty int
 		language                   string
-	}{{"ssc_phy", 2, 5, 5, "bn"}, {"ssc_che", 3, 10, 1, "en"}} {
+	}{{"ban", 1, 20, 3, "bn"}, {"ssc_phy", 2, 5, 5, "bn"}, {"ssc_che", 3, 10, 1, "en"}} {
 		attempt, err := actions.StartAIPractice(ctx, &student, actions.AIPracticeRequest{
 			ChapterIDs: []int64{chapterOf(t, client, c.subject, c.chapter).ID}, Count: c.count, Difficulty: c.difficulty, Language: c.language,
 		})
@@ -61,6 +66,9 @@ func TestRealAISpeed(t *testing.T) {
 				if o.IsCorrect {
 					t.Logf("     = %s", o.Text)
 				}
+			}
+			if a.Question.Explanation != nil {
+				t.Logf("     why: %s", *a.Question.Explanation)
 			}
 		}
 	}

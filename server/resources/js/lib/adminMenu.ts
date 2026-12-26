@@ -89,6 +89,16 @@ const places: AdminPlace[] = [
                 also: 'automatic cost',
             },
             {
+                href: '/admin/asked-topics',
+                label: 'What boards asked',
+                labelBn: 'বোর্ডে যা এসেছে',
+                hint: 'Topics of board papers the AI found on the web',
+                icon: 'search',
+                tone: 'blue',
+                needs: ['questions.publish'],
+                also: 'internet web past board year important topic',
+            },
+            {
                 href: '/admin/imports/new',
                 label: 'Upload from Excel',
                 labelBn: 'এক্সেল থেকে আনো',

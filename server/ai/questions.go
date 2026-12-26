@@ -19,16 +19,23 @@ const rules = `Rules for EVERY question:
 4. No ambiguous, trick or opinion questions.
 5. answer_text is the correct option copied exactly.
 6. Before writing each question, solve it yourself and confirm the marked option is right and the others are wrong.
-7. Never use LaTeX or backslashes. Write math with Unicode: ×, ·, θ, √, ², π, →.`
+7. Never use LaTeX or backslashes. Write math with Unicode: ×, ·, θ, √, ², π, →.
+8. Ask first about the ideas of the chapter that board and admission exams in Bangladesh ask most, not side details.
+9. These are new questions. Never write that one came in an exam, and never name a board or an exam year as its source.
+10. Test the subject itself. Sums, averages or percentages about words, letters or surveys are arithmetic, not language or social studies.
+11. Use only terms that the subject's own textbook uses, in the textbook's meaning.
+12. explanation has 2 or 3 short sentences: why the answer is right, with the working of a calculation; then why the most tempting wrong option is wrong, or the rule or fact to remember. Name an option by its words, never by its letter or place.`
 
 var styles = []string{
 	"direct fact or definition",
-	"numerical calculation with new numbers you choose (if the topic has no calculation, use an application question)",
 	"application to a real-life or lab situation",
 	"multi-statement board format: three statements i, ii, iii in the question, asking which are correct, with the four combinations as options",
 	"cause and effect / why something happens",
 	"comparison or difference between two ideas",
 }
+
+// sums is a style only for subjects whose papers ask for calculations: elsewhere the AI makes up arithmetic about words.
+const sums = "numerical calculation with new numbers you choose (if the topic has no calculation, use an application question)"
 
 // difficulties say what a question of each level asks of the student. The names are the ones students pick from.
 var difficulties = map[int]string{
@@ -41,12 +48,14 @@ var difficulties = map[int]string{
 
 // hardStyles replace the styles that only ask for a fact, for the two hardest levels.
 var hardStyles = []string{
-	"a problem of several steps, with numbers you choose that work out cleanly (if the topic has no calculation, a case that needs two ideas together)",
+	"a case that needs two ideas of the chapter together",
 	"multi-statement board format: three statements i, ii, iii in the question that need reasoning, asking which are correct, with the four combinations as options",
 	"what changes, and by how much or why, when one condition of a situation changes",
 	"a situation in which a common misconception gives a tempting wrong answer",
 	"comparison of two cases that must both be worked out",
 }
+
+const hardSums = "a problem of several steps, with numbers you choose that work out cleanly"
 
 type Draft struct {
 	Question    string   `json:"q"`
@@ -54,6 +63,8 @@ type Draft struct {
 	Answer      int      `json:"answer"`
 	AnswerText  string   `json:"answer_text"`
 	Explanation string   `json:"explanation"`
+	// Topic is the place, from 1, of the brief's topic this question is about, or 0.
+	Topic int `json:"topic"`
 }
 
 type Brief struct {
@@ -67,8 +78,12 @@ type Brief struct {
 	AnyLanguage bool
 	// Facts is a part of the chapter's own text to ask about, when it has one.
 	Facts string
+	// Topics are what board papers asked from this chapter, the most asked first. Questions are written on them first.
+	Topics []string
 	// Part is the place of this call among several for the same chapter, so that each asks about something else.
-	Part    int
+	Part int
+	// Careful has the best model check the drafts even when that means waiting for its rate limit. Weaker ones pass wrong facts.
+	Careful bool
 	Seen    []string // earlier questions of this chapter, to avoid repeats
 	UserID  *int64
 	BatchID *int64
@@ -97,6 +112,13 @@ func (c *Client) Write(ctx context.Context, b Brief) ([]Draft, error) {
 	if b.Difficulty >= 4 {
 		kinds = hardStyles
 	}
+	if calculates.MatchString(b.Subject) {
+		if b.Difficulty >= 4 {
+			kinds = append(slices.Clone(kinds), hardSums)
+		} else {
+			kinds = append(slices.Clone(kinds), sums)
+		}
+	}
 	var plan strings.Builder
 	first := rand.IntN(len(kinds))
 	for i := range b.Count {
@@ -106,6 +128,14 @@ func (c *Client) Write(ctx context.Context, b Brief) ([]Draft, error) {
 	about := "Use a different subtopic of the chapter for each question, mostly from " + chapterParts[b.Part%len(chapterParts)] + " of the chapter."
 	if b.Facts != "" {
 		about = "Ask about a different idea of this part of the chapter each time. Take facts and terms from it, never its sentences, and never mention the text:\n<<<\n" + b.Facts + "\n>>>"
+	}
+	schema, topicField := draftSchema, ""
+	if len(b.Topics) > 0 {
+		schema, topicField = topicSchema, `, "topic": 1`
+		about += "\nReal board papers asked these topics of the chapter, the most asked first. Write one question on each, in this order, and only then on others. topic is the number of the topic the question is about, or 0 for none of them:\n"
+		for i, t := range b.Topics {
+			about += fmt.Sprintf("%d. %s\n", i+1, t)
+		}
 	}
 	seen := ""
 	if len(b.Seen) > 0 {
@@ -119,9 +149,9 @@ Language: %s
 Styles, one per question:
 %s
 %s
-Return JSON: {"questions": [{"q": "...", "options": ["...", "...", "...", "..."], "answer": 0, "answer_text": "...", "explanation": "1 or 2 sentences that show why it is correct, with the working of a calculation"}]}. answer is the 0-based place of the correct option. Options have no letter prefixes. Vary the position of the correct answer. Before you finish, count the questions: there must be %d.%s
+Return JSON: {"questions": [{"q": "...", "options": ["...", "...", "...", "..."], "answer": 0, "answer_text": "...", "explanation": "..."%s}]}. answer is the 0-based place of the correct option. Options have no letter prefixes. Vary the position of the correct answer. Before you finish, count the questions: there must be %d.%s
 Variation code: %d.`,
-		b.Count, b.Level, b.Subject, b.Chapter, difficulties[b.Difficulty], language, about, plan.String(), rules, b.Count, seen, rand.IntN(1_000_000))
+		b.Count, b.Level, b.Subject, b.Chapter, difficulties[b.Difficulty], language, about, plan.String(), rules, topicField, b.Count, seen, rand.IntN(1_000_000))
 
 	text, err := c.JSON(ctx, Request{
 		Purpose:     "write",
@@ -129,7 +159,7 @@ Variation code: %d.`,
 		BatchID:     b.BatchID,
 		System:      "You are an expert Bangladeshi teacher and board question setter for the NCTB curriculum. You write accurate, exam-style questions at exactly the difficulty asked for.",
 		Prompt:      prompt,
-		Schema:      draftSchema,
+		Schema:      schema,
 		Temperature: 0.7,
 		Reasoning:   b.reasoning(),
 		Timeout:     60 * time.Second,
@@ -147,12 +177,16 @@ Variation code: %d.`,
 	return b.usable(parseDrafts(text)), nil
 }
 
-// usable keeps the complete drafts that are in the language asked for.
+// claimsSource finds a board named with a year, such as "Dhaka Board 2023" or [ঢাকা বোর্ড '২৩]. The AI cannot know where
+// a question came, so a student would be misled.
+var claimsSource = regexp.MustCompile(`(?i)(\bboard|\bB\.|বোর্ড|বো\.)[\s,:'’‘–-]*(19|20|১৯|২০)?[0-9০-৯]{2}([^0-9০-৯]|$)`)
+
+// usable keeps the complete drafts that are in the language asked for and claim no past exam as their source.
 func (b Brief) usable(drafts []Draft) []Draft {
 	var out []Draft
 	for _, d := range drafts {
 		d, ok := consistent(d)
-		if ok && (b.AnyLanguage || b.inLanguage(d)) {
+		if ok && !claimsSource.MatchString(d.Question+"\n"+d.Explanation) && (b.AnyLanguage || b.inLanguage(d)) {
 			out = append(out, d)
 		}
 	}
@@ -167,6 +201,10 @@ type Verdict struct {
 	SubjectOK bool `json:"subject_ok"`
 	// Level is how hard the examiner finds it, 1 to 5, or 0 when it did not say.
 	Level int `json:"level"`
+	// TopicOK is false for a draft that is not about the topic it says it is.
+	TopicOK bool `json:"topic_ok"`
+	// Repeats is true for a draft that asks the same thing as a question that exists or an earlier draft.
+	Repeats bool `json:"repeats"`
 }
 
 // englishSentence is an option written in English words, not a formula, a unit or a scientific name of two words.
@@ -201,7 +239,10 @@ func (c *Client) Examine(ctx context.Context, b Brief, drafts []Draft) ([]Draft,
 
 	var kept []Draft
 	for i, d := range drafts {
-		if v, ok := byIndex[i]; ok && v.SubjectOK && v.Correct == d.Answer && b.levelFits(v.Level) {
+		if v, ok := byIndex[i]; ok && v.SubjectOK && !v.Repeats && v.Correct == d.Answer && b.levelFits(v.Level) {
+			if !v.TopicOK {
+				d.Topic = 0
+			}
 			kept = append(kept, d)
 		}
 	}
@@ -219,12 +260,20 @@ func (c *Client) Solve(ctx context.Context, b Brief, drafts []Draft) ([]Verdict,
 		I       int      `json:"i"`
 		Q       string   `json:"q"`
 		Options []string `json:"options"`
+		Topic   string   `json:"topic,omitempty"`
 	}
 	items := make([]item, len(drafts))
 	for i, d := range drafts {
-		items[i] = item{i, d.Question, d.Options}
+		items[i] = item{i, d.Question, d.Options, ""}
+		if d.Topic > 0 && d.Topic <= len(b.Topics) {
+			items[i].Topic = b.Topics[d.Topic-1]
+		}
 	}
 	list, _ := json.Marshal(items)
+	existing := ""
+	if len(b.Seen) > 0 {
+		existing = "\nQuestions that exist already:\n- " + strings.Join(b.Seen, "\n- ") + "\n"
+	}
 
 	var verdicts []Verdict
 
@@ -234,13 +283,15 @@ func (c *Client) Solve(ctx context.Context, b Brief, drafts []Draft) ([]Verdict,
 		BatchID: b.BatchID,
 		System:  "You are a strict Bangladesh education-board examiner and subject expert (NCTB curriculum). Students will learn from these answer keys, so a wrong key harms them: work carefully and be honest.",
 		Prompt: fmt.Sprintf(`Solve each MCQ below yourself, without assuming any answer is given. They are meant for %s students, subject "%s", chapter "%s".
-Return JSON {"results": [{"i": same number, "correct": 0-based index of the ONE correct option, or -1 if no option is correct, more than one could be argued correct, the question is factually wrong, or its wording is unclear, "subject_ok": true only if the question belongs to the given subject, "level": how hard it is for these students, from 1 (recall of a basic fact) through 3 (board exam) to 5 (competitive admission test)}]}, one entry for each question.
-%s`, b.Level, b.Subject, b.Chapter, list),
+Return JSON {"results": [{"i": same number, "correct": 0-based index of the ONE correct option, or -1 if no option is correct, more than one could be argued correct, the question or its idea is factually wrong, it uses a term in a meaning the textbook does not give it, its wording is unclear, or you are not sure, "subject_ok": true only if the question belongs to the given subject, "level": how hard it is for these students, from 1 (recall of a basic fact) through 3 (board exam) to 5 (competitive admission test), "repeats": true if it asks for the same fact or idea as a question that exists already or an earlier one in this list, even in other words, "topic_ok": true if the question has a topic and tests exactly that topic, otherwise false}]}, one entry for each question.
+%s
+%s`, b.Level, b.Subject, b.Chapter, existing, list),
 		Schema:      verdictSchema,
 		Temperature: 0,
 		Reasoning:   "medium",
 		Timeout:     45 * time.Second,
 		MaxTokens:   3000,
+		Careful:     b.Careful,
 	}, func(text string) error {
 		var out struct {
 			Results []Verdict `json:"results"`
@@ -277,8 +328,12 @@ var (
 		"q": kind("string"), "options": list(kind("string")), "answer": kind("integer"),
 		"answer_text": kind("string"), "explanation": kind("string"),
 	}))})
+	topicSchema = object(map[string]any{"questions": list(object(map[string]any{
+		"q": kind("string"), "options": list(kind("string")), "answer": kind("integer"),
+		"answer_text": kind("string"), "explanation": kind("string"), "topic": kind("integer"),
+	}))})
 	verdictSchema = object(map[string]any{"results": list(object(map[string]any{
-		"i": kind("integer"), "correct": kind("integer"), "subject_ok": kind("boolean"), "level": kind("integer"),
+		"i": kind("integer"), "correct": kind("integer"), "subject_ok": kind("boolean"), "level": kind("integer"), "repeats": kind("boolean"), "topic_ok": kind("boolean"),
 	}))})
 )
 

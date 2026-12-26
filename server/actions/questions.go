@@ -43,6 +43,8 @@ type QuestionInput struct {
 	CreatedBy    *int64
 	ReviewedBy   *int64
 	AIBatchID    *int64
+	// AskedTopicID is the topic of real board papers that the AI wrote this question on.
+	AskedTopicID *int64
 	// Translation is the question in the other version; nil leaves the saved one alone.
 	Translation  *TranslationInput
 	TranslatedBy *int64
@@ -320,6 +322,7 @@ func CreateQuestion(ctx context.Context, in QuestionInput) (*models.Question, er
 		ReviewedBy:   in.ReviewedBy,
 		ReviewedAt:   reviewedAt(ctx, in.ReviewedBy),
 		AIBatchID:    in.AIBatchID,
+		AskedTopicID: in.AskedTopicID,
 		AudioPath:    optional(in.AudioPath),
 	}
 
@@ -343,20 +346,26 @@ func UpdateQuestion(ctx context.Context, q *models.Question, in QuestionInput) e
 	}
 
 	return db.Transaction(ctx, func(ctx context.Context) error {
+		asked := q.AskedTopicID
+		if in.ChapterID != q.ChapterID {
+			// The topic belongs to the chapter the question leaves.
+			asked = nil
+		}
 		err := model.Update(ctx, q, db.Values{
-			"type":        in.Type,
-			"subject_id":  in.SubjectID,
-			"chapter_id":  in.ChapterID,
-			"topic_id":    in.TopicID,
-			"stem":        in.Stem,
-			"explanation": optional(in.Explanation),
-			"difficulty":  in.Difficulty,
-			"language":    Language(in.text()),
-			"status":      in.Status,
-			"source_note": optional(in.SourceNote),
-			"reviewed_by": in.ReviewedBy,
-			"reviewed_at": reviewedAt(ctx, in.ReviewedBy),
-			"audio_path":  optional(in.AudioPath),
+			"asked_topic_id": asked,
+			"type":           in.Type,
+			"subject_id":     in.SubjectID,
+			"chapter_id":     in.ChapterID,
+			"topic_id":       in.TopicID,
+			"stem":           in.Stem,
+			"explanation":    optional(in.Explanation),
+			"difficulty":     in.Difficulty,
+			"language":       Language(in.text()),
+			"status":         in.Status,
+			"source_note":    optional(in.SourceNote),
+			"reviewed_by":    in.ReviewedBy,
+			"reviewed_at":    reviewedAt(ctx, in.ReviewedBy),
+			"audio_path":     optional(in.AudioPath),
 		})
 		if err != nil {
 			return fmt.Errorf("update question: %w", err)

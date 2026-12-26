@@ -9,6 +9,7 @@ import (
 	"app/handlers/adminadaptive"
 	"app/handlers/adminadmission"
 	"app/handlers/adminapp"
+	"app/handlers/adminaskedtopics"
 	"app/handlers/adminbadges"
 	"app/handlers/adminbattles"
 	"app/handlers/adminbell"
@@ -153,6 +154,9 @@ func Admin(route *routing.Router) {
 	review.Get("/quality", qualitysamples.Index).Name("quality.index")
 	review.Post("/quality", qualitysamples.Store).Name("quality.store")
 	review.Put("/quality/{sample}", qualitysamples.Update).Name("quality.update")
+	review.Get("/asked-topics", adminaskedtopics.Index).Name("asked-topics.index")
+	review.Put("/asked-topics/papers/{paper}", adminaskedtopics.UpdatePaper).Name("asked-topics.papers.update")
+	review.Put("/asked-topics/{topic}", adminaskedtopics.UpdateTopic).Name("asked-topics.update")
 
 	route.Middleware(gate.Can(permissions.QuestionsView, permissions.AISettings)).Get("/ielts", adminielts.Index).Name("ielts.index")
 	route.Middleware(gate.Can(permissions.AISettings)).Put("/ielts", adminielts.Update).Name("ielts.update")
@@ -351,6 +355,8 @@ func Admin(route *routing.Router) {
 	marking := route.Middleware(gate.Can(permissions.AISettings))
 	marking.Get("/cq-marking", admincqmarking.Edit).Name("cq-marking.edit")
 	marking.Put("/cq-marking", admincqmarking.Update).Name("cq-marking.update")
+	marking.Put("/asked-topics", adminaskedtopics.Update).Name("asked-topics.limit")
+	marking.Post("/asked-topics/{subject}", adminaskedtopics.Store).Name("asked-topics.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("asked-topics"))
 	marking.Get("/question-pools", adminquestionpools.Index).Name("question-pools.index")
 	marking.Put("/question-pools", adminquestionpools.Update).Name("question-pools.update")
 	marking.Post("/question-pools/{chapter}/book", adminbooknotes.Store).Name("question-pools.book").Middleware(middleware.ThrottlePerMinute(20).WithBucket("question-pools"))

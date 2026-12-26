@@ -136,6 +136,7 @@ type Question struct {
 	ReviewedBy    *int64         `json:"reviewed_by"`
 	ReviewedAt    *time.Time     `json:"reviewed_at"`
 	MergedInto    *int64         `json:"merged_into"`
+	AskedTopicID  *int64         `json:"asked_topic_id"`
 	AIBatchID     *int64         `json:"ai_batch_id" db:"ai_batch_id"`
 	ReportCount   int            `json:"report_count" db:",default"`
 	AnsweredCount int            `json:"answered_count" db:",default"`
@@ -200,6 +201,13 @@ type QuestionSource struct {
 	Paper    *QuestionPaper `json:"paper,omitzero" model:"belongs_to,foreign_key=paper_id"`
 	Question *Question      `json:"question,omitzero" model:"belongs_to"`
 }
+
+// ShownSourceSQL is true for the rows of question_sources that students may see: a real exam's board or institution and
+// year, from no paper or from one whose reuse rights are authorized.
+const ShownSourceSQL = `question_sources.year is not null
+	and (question_sources.board is not null or question_sources.institution is not null)
+	and (question_sources.paper_id is null or exists (select 1 from question_papers p
+		where p.id = question_sources.paper_id and p.rights_status = 'authorized'))`
 
 type PaperRightsBasis string
 

@@ -205,6 +205,14 @@ export const bn = {
     'Written by AI and checked by a second AI. Teachers have not reviewed it yet.':
         'AI লিখেছে, দ্বিতীয় একটি AI যাচাই করেছে। শিক্ষকেরা এখনো দেখেননি।',
     'AI-written': 'AI-এর লেখা',
+    'Topic asked: {0}': 'এই টপিক এসেছে: {0}',
+    'A board paper asked about this topic. The question itself is new. Opens the page that shows the paper.':
+        'বোর্ড পরীক্ষায় এই টপিক থেকে প্রশ্ন এসেছে। এই প্রশ্নটি নতুন। চাপ দিলে প্রশ্নপত্রের পেজটি খুলবে।',
+    '{0} Board {1}': '{0} বোর্ড {1}',
+    'This question came in this exam.': 'প্রশ্নটি এই পরীক্ষায় এসেছিল।',
+    'Difficulty: {0}': 'মান: {0}',
+    'Important chapter': 'গুরুত্বপূর্ণ অধ্যায়',
+    'Most important chapter': 'সবচেয়ে গুরুত্বপূর্ণ অধ্যায়',
     'Option {0}': 'অপশন {0}',
     'Correct!': 'ঠিক উত্তর!',
     'Not correct.': 'সঠিক হয়নি।',
@@ -272,8 +280,8 @@ export const bn = {
     'Questions from': 'প্রশ্ন কোথা থেকে আসবে',
     'Question bank (system)': 'প্রশ্ন ব্যাংক',
     'AI-generated': 'AI-এর লেখা',
-    'AI-written questions you have not seen, spread across the chapters you picked. A second AI checks every answer. Up to {0} at a time.':
-        'AI-এর লেখা প্রশ্ন যা তুমি আগে দেখোনি, বাছাই করা অধ্যায়গুলোতে ভাগ করা। দ্বিতীয় একটি AI প্রতিটি উত্তর যাচাই করে। একবারে সর্বোচ্চ {0}টি।',
+    'Past exam questions, where we have them, and AI-written ones, spread across the chapters you picked. You have not seen any of them. A second AI checks every AI answer. Up to {0} at a time.':
+        'বিগত পরীক্ষার প্রশ্ন, যেগুলো আমাদের কাছে আছে, আর AI-এর লেখা প্রশ্ন, বাছাই করা অধ্যায়গুলোতে ভাগ করা। এগুলো তুমি আগে দেখোনি। দ্বিতীয় একটি AI প্রতিটি AI প্রশ্নের উত্তর যাচাই করে। একবারে সর্বোচ্চ {0}টি।',
     'Published questions from the question bank.': 'প্রশ্ন ব্যাংকের প্রকাশিত প্রশ্ন।',
     '{0} chapter{1} selected · {2} questions.': '{0}টি অধ্যায় বাছাই করা · {2}টি প্রশ্ন।',
     'Pick at least one chapter on the left.': 'অন্তত একটি অধ্যায় বেছে নাও।',
@@ -656,8 +664,8 @@ export const bn = {
     'Finish quests to earn badges.': 'কোয়েস্ট শেষ করে ব্যাজ জেতো।',
     Share: 'শেয়ার করো',
     'A picture of what you achieved, for Facebook or WhatsApp.': 'তোমার অর্জনের ছবি, ফেসবুক বা হোয়াটসঅ্যাপে দেওয়ার জন্য।',
-    'Get a set of AI-written questions you have not seen, on one chapter. Checked ones we already have come at once and the AI writes the rest. A second AI checks every answer, and teachers review them later.':
-        'একটি অধ্যায়ের AI-এর লেখা এমন প্রশ্ন নাও যা তুমি আগে দেখোনি। যাচাই করা যেগুলো আছে সেগুলো সাথে সাথে আসে, বাকিটা AI লেখে। দ্বিতীয় একটি AI প্রতিটি উত্তর যাচাই করে, পরে শিক্ষকেরাও দেখেন।',
+    'Get a set of questions you have not seen, on one chapter. Past exam questions, where we have them, and checked AI ones come at once, and the AI writes the rest. A second AI checks every answer, and teachers review them later.':
+        'একটি অধ্যায়ের এমন প্রশ্ন নাও যা তুমি আগে দেখোনি। বিগত পরীক্ষার প্রশ্ন থাকলে সেগুলো আর যাচাই করা AI-এর প্রশ্ন সাথে সাথে আসে, বাকিটা AI লেখে। দ্বিতীয় একটি AI প্রতিটি উত্তর যাচাই করে, পরে শিক্ষকেরাও দেখেন।',
     'Using your own AI key, with no daily limit.': 'তোমার নিজের AI কী ব্যবহার হচ্ছে, দৈনিক সীমা ছাড়া।',
     'AI practice is turned off right now.': 'AI অনুশীলন এখন বন্ধ আছে।',
     'Choose a chapter…': 'অধ্যায় বেছে নাও…',
@@ -1454,8 +1462,8 @@ export const bn = {
     'New questions first, with mistakes that are due again, at your level. Starts at once.':
         'আগে নতুন প্রশ্ন, সঙ্গে আবার দেখার সময় হওয়া ভুলগুলো, তোমার মান অনুযায়ী। সঙ্গে সঙ্গে শুরু হয়।',
     'Made by AI': 'AI দিয়ে তৈরি',
-    'AI writes up to 10 brand new questions. Takes about a minute, with a daily limit.':
-        'AI একদম নতুন সর্বোচ্চ ১০টি প্রশ্ন লেখে। প্রায় এক মিনিট লাগে, দিনে সীমিত বার।',
+    'Past exam questions first, where we have them, with their board and year. AI writes the rest. Larger sets take a few minutes, with a daily limit.':
+        'আগে বিগত পরীক্ষার প্রশ্ন, যেগুলো আমাদের কাছে আছে, বোর্ড ও সালসহ। বাকিটা AI লেখে। বড় সেটে কয়েক মিনিট লাগে, দিনে সীমিত বার।',
 
     // Theme, profile sections and the new Home
     Tiger: 'বাঘ',

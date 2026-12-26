@@ -373,7 +373,7 @@ export default function Create({
                         <p className="text-xs text-mute">
                             {ai
                                 ? t(
-                                      'AI-written questions you have not seen, spread across the chapters you picked. A second AI checks every answer. Up to {0} at a time.',
+                                      'Past exam questions, where we have them, and AI-written ones, spread across the chapters you picked. You have not seen any of them. A second AI checks every AI answer. Up to {0} at a time.',
                                       mostAI,
                                   )
                                 : t('Published questions from the question bank.')}

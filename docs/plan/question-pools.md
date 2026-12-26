@@ -15,15 +15,28 @@ The student chooses on the subject page.
 
 **Waiting.** Everything a student asks the AI for (sets, photos, marking, IELTS scores, tutor answers) is in one list, `server/actions/aiqueue.go`. Every page shows it with the place in the queue and the time left, so the student can leave. When a request is done or has failed they get a notification, which counts as read once they open the page. The clock of an AI test starts when they open it.
 
-**Made by AI** (`server/jobs/write_set.go`), up to 10 questions from the AI practice page and 30 from the test page, on the student's own Groq key (`server/actions/aiaccess.go`). Without one nothing is sent to AI, and the page shows how to get a free key. There is no daily limit on an own key. An admin can share the site's key with students in Settings → AI for students; it is off to begin with, and the daily limits there count only for it.
+**Made by AI** (`server/jobs/write_set.go`), up to 30 questions, on the student's own Groq key (`server/actions/aiaccess.go`). Without one nothing is sent to AI, and the page shows how to get a free key. There is no daily limit on an own key. An admin can share the site's key with students in Settings → AI for students; it is off to begin with, and the daily limits there count only for it.
 
-1. AI-checked questions of the same chapter, difficulty and language that the student has not met go in at once.
-2. The AI writes the rest in batches of 3 to 5, up to three side by side. A second call solves each question without its key and says how hard it is. A wrong key or a clear miss in difficulty is dropped.
+1. Real past exam questions that the site holds, with a board or institution and year on record, fill up to half. Then AI-checked questions of the same chapter, difficulty and language go in, the topics that boards asked most first. The student has met none of them, and no two in a set are nearly the same.
+2. The AI writes the rest in batches of 3 to 5, up to three side by side, on the topics that boards asked most (below) and have the fewest questions. A second call solves each question without its key, compares it with the most similar ones the chapter has, and says how hard it is and whether it is on its topic. A wrong key, a doubtful fact, a repeat or a clear miss in difficulty is dropped. Just before saving, it is compared with every question of the chapter once more.
 3. A practice opens with its first questions while the rest are written. A test shows its progress first.
-4. After 4 minutes the set goes out with what it has, filled up from the question bank at the same difficulty. The page says so when it is short.
+4. After 6 minutes the set goes out with what it has, filled up from the question bank at the same difficulty. The page says so when it is short.
 5. The new questions also go to the review queue.
 
 Photos are only copied into text by the photo model, one at a time, because Groq's free plan refuses photo calls that could write over 1,000 tokens. A text model then explains or marks.
+
+## What boards asked
+
+The AI looks up real SSC and HSC board papers on the web, one paper once for everyone (`server/jobs/read_paper.go`, `server/ai/papers.go`), with the site's Groq key and Groq's browser search:
+
+1. After a student's set needed new questions, the next paper of that subject is looked for: the newest year first, nine boards, four years back. "Papers a day" on the admin page limits it (3 to begin with, 0 is off).
+2. Only a page that the AI opened and whose title names this exam, board and year, and no other, counts. Some sites put board names on made-up questions, so a tag inside a page does not.
+3. Only the topics are saved, a few words each, with the page's address. The paper's own questions are never saved, because their wording belongs to others.
+4. New questions are written on those topics, and the question shows "Topic asked: Dhaka Board 2024" with a link. A running timed test does not show it.
+
+Admin → What boards asked lists the papers and topics (`questions.publish`), where staff open the links and hide wrong ones. Looking for a paper now and the daily number need `ai.settings`. A paper that was not found is looked for again after 30 days, and one whose search failed after a day.
+
+Trial with the real AI: `ai_test` set to `TestRealAIReadsBoardPapers`.
 
 ## How a chapter stays stocked
 

@@ -26,6 +26,41 @@ type SheetOption struct {
 	Match *string `json:"match,omitempty"`
 }
 
+// SheetSource is a real exam that a question came in, such as Dhaka board 2023 or DU 2022.
+type SheetSource struct {
+	Exam        string  `json:"exam"`
+	Board       *string `json:"board"`
+	Institution *string `json:"institution"`
+	Unit        *string `json:"unit"`
+	Year        *int    `json:"year"`
+}
+
+// AskedIn is a real board paper that asked about the same topic as a question the AI wrote, and the page that shows it.
+type AskedIn struct {
+	TopicID int64  `json:"-" db:"topic_id"`
+	Exam    string `json:"exam" db:"exam"`
+	Board   string `json:"board" db:"board"`
+	Year    int    `json:"year" db:"year"`
+	URL     string `json:"url" db:"url"`
+}
+
+// askedIn lists the board papers that asked each of the topics, the newest first.
+func askedIn(ctx context.Context, topicIDs []int64) (map[int64][]AskedIn, error) {
+	out := map[int64][]AskedIn{}
+	if len(topicIDs) == 0 {
+		return out, nil
+	}
+	rows, err := db.Select[AskedIn](ctx, `select t.id as topic_id, p.exam, p.board, p.year, p.url from asked_topics t
+		join asked_paper_topics pt on pt.asked_topic_id = t.id
+		join asked_papers p on p.id = pt.asked_paper_id and p.status = 'done' and p.url is not null and not p.hidden
+		where t.id = any(?) and not t.hidden order by p.year desc, p.board`, topicIDs)
+	for _, row := range rows {
+		out[row.TopicID] = append(out[row.TopicID], row)
+	}
+
+	return out, err
+}
+
 type SheetQuestion struct {
 	ID       int64               `json:"id"`
 	Type     models.QuestionType `json:"type"`
@@ -36,15 +71,22 @@ type SheetQuestion struct {
 	// Pairs are a match question's second list, shuffled, for the student to pick from.
 	Pairs []string `json:"pairs,omitempty"`
 	// Response is what the student typed, arranged or paired.
-	Response    *models.Response `json:"response,omitempty"`
-	Chapter     string           `json:"chapter"`
-	TopicID     *int64           `json:"topic_id"`
-	FromAI      bool             `json:"from_ai"`
-	Options     []SheetOption    `json:"options"`
-	Chosen      *int64           `json:"chosen"`
-	IsCorrect   *bool            `json:"is_correct,omitempty"`
-	Explanation *string          `json:"explanation,omitempty"`
-	BookmarkID  *int64           `json:"bookmark_id"`
+	Response *models.Response `json:"response,omitempty"`
+	Chapter  string           `json:"chapter"`
+	// Importance is staff's label on the chapter: 0 for none, 1 important, 2 most important.
+	Importance int `json:"importance"`
+	Difficulty int `json:"difficulty"`
+	// Sources are the real exams this question came in, never ones the AI named.
+	Sources []SheetSource `json:"sources,omitempty"`
+	// AskedIn are the board papers that asked about the topic of a question the AI wrote. The question itself came in none.
+	AskedIn     []AskedIn     `json:"asked_in,omitempty"`
+	TopicID     *int64        `json:"topic_id"`
+	FromAI      bool          `json:"from_ai"`
+	Options     []SheetOption `json:"options"`
+	Chosen      *int64        `json:"chosen"`
+	IsCorrect   *bool         `json:"is_correct,omitempty"`
+	Explanation *string       `json:"explanation,omitempty"`
+	BookmarkID  *int64        `json:"bookmark_id"`
 	// CheckedBy names the reviewer who approved the question, when they chose to be credited.
 	CheckedBy *string `json:"checked_by,omitempty"`
 }
@@ -70,6 +112,17 @@ func Sheet(ctx context.Context, attempt *models.Attempt, answers []models.Attemp
 		return nil, err
 	}
 
+	var topics []int64
+	for _, a := range answers {
+		if a.Question.AskedTopicID != nil {
+			topics = append(topics, *a.Question.AskedTopicID)
+		}
+	}
+	asked, err := askedIn(ctx, topics)
+	if err != nil {
+		return nil, err
+	}
+
 	link := MediaLinker(ctx)
 	version := cmp.Or(attempt.Settings.V.Version, models.StudyVersion(ctx))
 	sheet := make([]SheetQuestion, 0, len(answers))
@@ -80,12 +133,23 @@ func Sheet(ctx context.Context, attempt *models.Attempt, answers []models.Attemp
 		item := SheetQuestion{
 			ID: q.ID, Type: q.Type, Position: a.Position, Stem: q.Stem, Image: link(q.ImagePath), Audio: link(q.AudioPath),
 			FromAI: q.Origin == models.FromAI, Chosen: a.OptionID, BookmarkID: saved[q.ID], TopicID: q.TopicID,
+			Difficulty: q.Difficulty,
 		}
 		if a.Response != nil {
 			item.Response = &a.Response.V
 		}
 		if q.Chapter != nil {
-			item.Chapter = q.Chapter.Name
+			item.Chapter, item.Importance = q.Chapter.Name, q.Chapter.Importance
+		}
+		// A running test does not say where a question is from, since its answer could be looked up. A question the AI wrote
+		// came in no exam, whatever was typed in the editor.
+		if !item.FromAI && (reveal || attempt.RevealsAtOnce()) {
+			for _, s := range q.Sources {
+				item.Sources = append(item.Sources, SheetSource{s.Exam, s.Board, s.Institution, s.Unit, s.Year})
+			}
+		}
+		if q.AskedTopicID != nil && (reveal || attempt.RevealsAtOnce()) {
+			item.AskedIn = asked[*q.AskedTopicID]
 		}
 		options := inOrder(q.Options, a.OptionOrder)
 		if !reveal && q.Type == models.Order {
@@ -167,6 +231,9 @@ func SheetAnswers(ctx context.Context, attemptID int64) ([]models.AttemptAnswer,
 	return model.Query[models.AttemptAnswer]().
 		WhereEq("attempt_id", attemptID).
 		WithQuery("question.options", byPosition).
+		WithQuery("question.sources", func(q *model.Builder[models.QuestionSource]) *model.Builder[models.QuestionSource] {
+			return q.WhereRaw(models.ShownSourceSQL).OrderByDesc("year").OrderBy("id")
+		}).
 		With("question.chapter", "question.translation").
 		OrderBy("position").
 		Get(ctx)

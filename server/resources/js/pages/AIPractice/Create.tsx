@@ -36,7 +36,7 @@ export default function Create({
                 <h1 className="text-2xl font-bold">{t('AI practice')}</h1>
                 <p className="mt-1 text-sm text-mute">
                     {t(
-                        'Get a set of AI-written questions you have not seen, on one chapter. Checked ones we already have come at once and the AI writes the rest. A second AI checks every answer, and teachers review them later.',
+                        'Get a set of questions you have not seen, on one chapter. Past exam questions, where we have them, and checked AI ones come at once, and the AI writes the rest. A second AI checks every answer, and teachers review them later.',
                     )}
                 </p>
 
@@ -104,7 +104,7 @@ export default function Create({
                                     value={form.data.count}
                                     onChange={(e) => form.setData('count', Number(e.target.value))}
                                 >
-                                    {[3, 5, 8, 10].map((n) => (
+                                    {[3, 5, 10, 20, 30].map((n) => (
                                         <option key={n}>{n}</option>
                                     ))}
                                 </select>

@@ -5,6 +5,7 @@ var All = []any{
 	PrepareAIPractice{},
 	FillPool{},
 	ReadBook{},
+	ReadPaper{},
 	CutBooks{},
 	MarkCQAnswer{},
 	SolveSnap{},
