@@ -27,6 +27,10 @@ export default function Privacy() {
                     <strong>Results:</strong> roll numbers you check on Prostuti and results you save to My results.
                 </li>
                 <li>
+                    <strong>Contact form:</strong> the name, mobile number or email and message you send us, used only
+                    to answer you.
+                </li>
+                <li>
                     <strong>Technical:</strong> a session cookie that keeps you signed in, the device name the app sends
                     when you sign in, and server logs used to keep the service secure.
                 </li>

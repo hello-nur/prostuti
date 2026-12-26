@@ -4,7 +4,8 @@ package lang
 // letter and have no full stop, since errors are written that way and toasts are not.
 var messages = map[string]string{
 	// Signing in and accounts
-	"support is not taking new messages right now. Please try again later": "সাপোর্ট এখন নতুন মেসেজ নিচ্ছে না। পরে আবার চেষ্টা করো।",
+	"support is not taking new messages right now. Please try again later":  "সাপোর্ট এখন নতুন মেসেজ নিচ্ছে না। পরে আবার চেষ্টা করো।",
+	"thanks. We got your message and will reply to your number or email":    "ধন্যবাদ। তোমার মেসেজ পেয়েছি, তোমার নম্বর বা ইমেইলে উত্তর দেব।",
 	"sign in to message support":                                            "সাপোর্টকে মেসেজ করতে সাইন ইন করো।",
 	"enter your 11-digit mobile number, such as 01712345678":                "১১ সংখ্যার মোবাইল নম্বর লেখো, যেমন 01712345678।",
 	"enter an 11-digit mobile number, such as 01712345678":                  "১১ সংখ্যার মোবাইল নম্বর লেখো, যেমন 01712345678।",

@@ -34,6 +34,15 @@ export default function LegalPage({
                             . We reply there.
                         </p>
                     )}
+                    {site.contact_form && (
+                        <p>
+                            Without an account, or if you cannot sign in, use the{' '}
+                            <Link className="text-pri hover:underline" href="/contact">
+                                contact form
+                            </Link>
+                            .
+                        </p>
+                    )}
                     {site.support_email && (
                         <p>
                             Email:{' '}

@@ -75,6 +75,17 @@ export const bn = {
     'Prostuti home': 'প্রস্তুতির হোম',
     'Need help?': 'সাহায্য দরকার?',
     Support: 'সাপোর্ট',
+    'Contact us': 'যোগাযোগ',
+    'Can’t sign in?': 'সাইন ইন করতে পারছেন না?',
+    'I can’t sign in': 'সাইন ইন করতে পারছি না',
+    'Write to us if you have no account or cannot sign in.': 'অ্যাকাউন্ট না থাকলে বা সাইন ইন করতে না পারলে আমাদের লিখুন।',
+    'Have an account?': 'অ্যাকাউন্ট আছে?',
+    'Sign in and message support': 'সাইন ইন করে সাপোর্টকে মেসেজ করুন',
+    'We reply to this number or email.': 'এই নম্বর বা ইমেইলে উত্তর দেব।',
+    'Your message': 'মেসেজ',
+    'Send message': 'মেসেজ পাঠান',
+    'Send us a message with the contact form and tell us the mobile number you registered with.':
+        'যোগাযোগ ফর্মে মেসেজ পাঠান এবং যে মোবাইল নম্বর দিয়ে অ্যাকাউন্ট খুলেছিলেন সেটি জানান।',
     'Support is not taking new messages right now. Please try again later.':
         'সাপোর্ট এখন নতুন মেসেজ নিচ্ছে না। পরে আবার চেষ্টা করো।',
     'Report a problem': 'সমস্যা জানাও',

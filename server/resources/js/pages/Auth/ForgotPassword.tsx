@@ -9,13 +9,23 @@ export default function ForgotPassword({ bySMS, byEmail }: { bySMS: boolean; byE
     const { site } = usePage<SharedProps>().props;
     const shown = site.support_phone || site.support_email;
     const back = (
-        <Link
-            href="/login"
-            className="inline-flex items-center gap-1.5 font-medium text-pri underline-offset-4 hover:underline"
-        >
-            <Icon name="arrow" className="size-4 rotate-180" />
-            {t('Back to sign in')}
-        </Link>
+        <div className="space-y-3">
+            <Link
+                href="/login"
+                className="inline-flex items-center gap-1.5 font-medium text-pri underline-offset-4 hover:underline"
+            >
+                <Icon name="arrow" className="size-4 rotate-180" />
+                {t('Back to sign in')}
+            </Link>
+            {site.contact_form && (
+                <p>
+                    {t('Can’t sign in?')}{' '}
+                    <Link href="/contact" className="font-medium text-pri underline-offset-4 hover:underline">
+                        {t('Contact us')}
+                    </Link>
+                </p>
+            )}
+        </div>
     );
 
     if (!bySMS && !byEmail) {
@@ -32,7 +42,14 @@ export default function ForgotPassword({ bySMS, byEmail }: { bySMS: boolean; byE
                             {t('Tell them the mobile number you registered with.')}
                         </p>
                     )}
-                    {!shown && site.support_form && (
+                    {!shown && site.contact_form && (
+                        <p className="mt-1 text-sm text-mute">
+                            {t(
+                                'Send us a message with the contact form and tell us the mobile number you registered with.',
+                            )}
+                        </p>
+                    )}
+                    {!shown && !site.contact_form && site.support_form && (
                         <p className="mt-1 text-sm text-mute">
                             {t('If you are still signed in on another device, message support from there.')}
                         </p>

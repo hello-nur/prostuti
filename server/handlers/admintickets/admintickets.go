@@ -45,7 +45,7 @@ func Index(r *web.Request) *web.Response {
 	if filters.Search != "" {
 		like := "%" + filters.Search + "%"
 		q = q.WhereGroup(func(q *model.Builder[models.SupportTicket]) *model.Builder[models.SupportTicket] {
-			return q.WhereLike("message", like, false).
+			return q.WhereLike("message", like, false).OrWhereLike("guest_name", like, false).OrWhereLike("guest_contact", like, false).
 				OrWhereRaw("user_id in (select id from users where name ilike ? or email ilike ? or phone ilike ?)", like, like, like)
 		})
 	}

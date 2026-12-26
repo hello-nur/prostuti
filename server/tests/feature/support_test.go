@@ -214,3 +214,54 @@ func TestAdminsChooseWhetherTheEmailThePhoneAndTheSupportFormAreShown(t *testing
 	client.ActingAs(&student).GetJSON("/api/v1/support").AssertOK().AssertJSONCount("tickets", 1).AssertJSONPath("open", false)
 	client.ActingAs(&student).PostJSON("/api/v1/support", map[string]string{"category": "app", "message": "The page is blank."}).AssertUnprocessable()
 }
+
+func TestPeopleWhoCannotSignInUseThePublicContactForm(t *testing.T) {
+	client := tests.New(t)
+	staff := client.Create(factories.WithRole(models.SupportRole, models.Scope{}))
+	student := client.Create(factories.Student)
+	message := func(change url.Values) url.Values {
+		form := url.Values{"name": {"Karim"}, "contact": {"01812-345678"}, "message": {"I forgot my password."}}
+		for key, value := range change {
+			form[key] = value
+		}
+		return form
+	}
+	visitor := client.NewBrowser()
+
+	visitor.Get("/contact").AssertOK().AssertInertia("Contact")
+	visitor.From("/contact").Post("/contact", message(url.Values{"contact": {"call me"}})).AssertRedirectBackWithErrors("contact")
+	visitor.Post("/contact", message(url.Values{"website": {"https://spam.example"}})).AssertRedirect("/contact")
+	client.AssertDatabaseCount("support_tickets", 0)
+	visitor.Post("/contact", message(nil)).AssertRedirect("/contact")
+	client.AssertDatabaseHas("support_tickets", db.Values{"user_id": nil, "guest_name": "Karim", "guest_contact": "+8801812345678", "status": "open"})
+	visitor.Post("/contact", message(nil)).AssertStatus(429)
+
+	// It is in the staff inbox, which tells them whom to call; there is no account to reply to.
+	if got := messagesOf(t, client, staff.ID); len(got) != 1 || got[0].TitleEn != "Message from Karim" {
+		t.Fatalf("want staff told about the message, got %+v", got)
+	}
+	ticket, err := model.Query[models.SupportTicket]().First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := "/admin/tickets/" + id(ticket.ID)
+	client.ActingAs(&staff).Get("/admin/tickets?search=karim").AssertOK().AssertProp("tickets.total", 1)
+	client.ActingAs(&staff).Get(page).AssertOK().AssertProp("ticket.guest_contact", "+8801812345678").AssertProp("reporter", nil)
+	client.ActingAs(&staff).From(page).Post(page+"/replies", url.Values{"body": {"Hello"}}).AssertRedirectBackWithErrors("body")
+	client.ActingAs(&staff).From(page).Put(page, url.Values{"status": {"closed"}}).AssertRedirectBackWithoutErrors()
+
+	// Someone signed in is sent to support, and never sees a visitor's message.
+	client.ActingAs(&student).Get("/contact").AssertRedirect("/support")
+	client.ActingAs(&student).Get("/support").AssertOK().AssertProp("tickets.total", 0)
+	client.ActingAs(&student).Post("/support/"+id(ticket.ID)+"/replies", url.Values{"body": {"Hi"}}).AssertNotFound()
+}
+
+func TestAdminsCanTurnOffThePublicContactForm(t *testing.T) {
+	client := tests.New(t)
+	changeSettings(t, client, func(s *settings.Settings) { s.ContactForm = false })
+
+	client.Get("/contact").AssertOK().AssertProp("site.contact_form", false)
+	client.From("/contact").Post("/contact", url.Values{"name": {"Karim"}, "contact": {"a@example.com"}, "message": {"Hello there"}}).
+		AssertRedirectBackWithErrors("message")
+	client.AssertDatabaseCount("support_tickets", 0)
+}
