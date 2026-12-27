@@ -71,6 +71,11 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	aiNames, err := profileaikeys.Names(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	parents, err := parentcodes.Data(r)
 	if err != nil {
 		return web.Fail(err)
@@ -90,6 +95,7 @@ func Edit(r *web.Request) *web.Response {
 		"badges":      badges,
 		"school":      school,
 		"aiKeys":      aiKeys,
+		"aiNames":     aiNames,
 	})
 }
 

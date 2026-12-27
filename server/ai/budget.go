@@ -43,10 +43,14 @@ func (c *Client) within(ctx context.Context, calls []call, userID *int64) ([]cal
 // closed says why the site's key of a provider may not be used now: ErrBudget, ErrDailyLimit, or nil when it may.
 func (c *Client) closed(ctx context.Context, provider string, userID *int64) (reason, err error) {
 	over := false
-	if provider == claude {
-		over, err = c.overDollars(ctx)
-	} else {
+	added := slices.IndexFunc(c.Added, func(a Added) bool { return a.Provider == provider })
+	switch {
+	case provider == claude:
+		over, err = overDollars(ctx, claude, c.MonthlyDollars)
+	case added < 0:
 		over, err = c.OverBudget(ctx)
+	case c.Added[added].paid():
+		over, err = overDollars(ctx, provider, c.Added[added].MonthlyDollars)
 	}
 	if err != nil || over {
 		return ErrBudget, err
@@ -84,15 +88,15 @@ func (c *Client) OverBudget(ctx context.Context) (bool, error) {
 	return used >= c.MonthlyTokens, err
 }
 
-func (c *Client) overDollars(ctx context.Context) (bool, error) {
-	spent, err := MonthDollars(ctx)
+func overDollars(ctx context.Context, provider string, most float64) (bool, error) {
+	spent, err := MonthDollars(ctx, provider)
 
-	return spent >= c.MonthlyDollars, err
+	return spent >= most, err
 }
 
 // MonthTokens returns the tokens all Groq and Gemini calls on the site's keys used since the start of this month.
 func MonthTokens(ctx context.Context) (int, error) {
-	used, err := thisMonth(ctx).WhereNe("provider", claude).Sum[*int64](ctx, "tokens")
+	used, err := thisMonth(ctx).WhereIn("provider", []string{"groq", "gemini"}).Sum[*int64](ctx, "tokens")
 	if err != nil || used == nil {
 		return 0, err
 	}
@@ -100,9 +104,9 @@ func MonthTokens(ctx context.Context) (int, error) {
 	return int(*used), nil
 }
 
-// MonthDollars returns what the site's Claude key spent since the start of this month, in US dollars.
-func MonthDollars(ctx context.Context) (float64, error) {
-	micros, err := thisMonth(ctx).WhereEq("provider", claude).Sum[*int64](ctx, "micros")
+// MonthDollars returns what the site's key of a paid service spent since the start of this month, in US dollars.
+func MonthDollars(ctx context.Context, provider string) (float64, error) {
+	micros, err := thisMonth(ctx).WhereEq("provider", provider).Sum[*int64](ctx, "micros")
 	if err != nil || micros == nil {
 		return 0, err
 	}

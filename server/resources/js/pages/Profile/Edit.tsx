@@ -81,6 +81,7 @@ export default function Edit({
     school,
     parents,
     aiKeys,
+    aiNames,
 }: {
     districts: string[];
     profile: Profile;
@@ -96,6 +97,7 @@ export default function Edit({
     badges: EarnedBadge[];
     school: SchoolChoice | null;
     aiKeys?: AIKeyStatus;
+    aiNames?: Record<string, string>;
 }) {
     const user = usePage<SharedProps>().props.auth.user!;
     const form = useForm({
@@ -375,7 +377,7 @@ export default function Edit({
                                 )}
                             </>
                         )}
-                        {section === 'ai' && aiKeys && <AIKeys keys={aiKeys} />}
+                        {section === 'ai' && aiKeys && <AIKeys keys={aiKeys} names={aiNames ?? {}} />}
                         {section === 'data' && <YourData account={account} />}
                     </div>
                 </div>
@@ -638,13 +640,15 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
     );
 }
 
-function AIKeys({ keys }: { keys: AIKeyStatus }) {
+function AIKeys({ keys, names }: { keys: AIKeyStatus; names: Record<string, string> }) {
     const services = useKeyServices();
     const on = services.filter((s) => keys[s.key]);
-    const names = { groq: 'Groq', gemini: 'Gemini', claude: 'Claude' };
-    const unused = (Object.keys(names) as KeyService['key'][]).filter(
-        (key) => keys[key] && !services.some((s) => s.key === key),
-    );
+    // Groq and Gemini come last, because the site asks the others first.
+    const last = ['groq', 'gemini'];
+    const order = ['claude', ...Object.keys(names).filter((k) => k !== 'claude' && !last.includes(k)), ...last]
+        .filter((k) => on.some((s) => s.key === k))
+        .map((k) => names[k]);
+    const unused = Object.keys(names).filter((key) => keys[key] && !services.some((s) => s.key === key));
 
     return (
         <section id="ai-keys" className="card p-5 sm:p-6" aria-labelledby="ai-keys-title">
@@ -679,7 +683,7 @@ function AIKeys({ keys }: { keys: AIKeyStatus }) {
                     </div>
                     {on.length > 1 && (
                         <p className="mt-3 text-sm text-mute">
-                            {t('With more than one key, AI asks Claude first, then Groq, then Gemini.')}
+                            {t('With more than one key, AI asks them in this order: {0}.', order.join(', '))}
                         </p>
                     )}
                 </>
@@ -706,15 +710,15 @@ function AIKeys({ keys }: { keys: AIKeyStatus }) {
     );
 }
 
-const keyLooks = { groq: 'gsk_…', gemini: 'AI…', claude: 'sk-ant-…' };
+const keyLooks: Record<string, string> = { groq: 'gsk_…', gemini: 'AI…', claude: 'sk-ant-…' };
 
 /** One AI service: the steps to get its key, and the box to save it in. */
 function ServiceKey({ service, saved, open }: { service: KeyService; saved: string | null; open: boolean }) {
     const name = `${service.key}_key` as const;
-    const form = useForm<Partial<Record<typeof name, string>>>({ [name]: '' });
+    const form = useForm({ service: service.key, key: '' });
     const [testing, setTesting] = useState(false);
     const errors = usePage<{ errors: Record<string, string> }>().props.errors;
-    const value = form.data[name] ?? '';
+    const value = form.data.key;
 
     return (
         <form
@@ -748,8 +752,8 @@ function ServiceKey({ service, saved, open }: { service: KeyService; saved: stri
                     placeholder={keyLooks[service.key]}
                     saved={saved}
                     value={value}
-                    error={form.errors[name] ?? errors[name]}
-                    onChange={(v) => form.setData(name, v)}
+                    error={(form.errors as Record<string, string>)[name] ?? errors[name]}
+                    onChange={(v) => form.setData('key', v)}
                     onRemove={() =>
                         router.delete(`/profile/ai-keys/${service.key}`, {
                             preserveScroll: true,

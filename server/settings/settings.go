@@ -52,6 +52,8 @@ type Settings struct {
 	AIMonthlyTokens  int      `json:"ai_monthly_tokens"`
 	// AI holds who may use each AI service; read it with AIServices, because it is nil until an admin saves it.
 	AI *AIServices `json:"ai_services,omitempty"`
+	// AddedAI are the services an admin added beside the built-in ones.
+	AddedAI []AddedAI `json:"added_ai"`
 	// ClaudeMonthlyDollars is the most the site's Claude key may spend in a calendar month.
 	ClaudeMonthlyDollars float64 `json:"claude_monthly_dollars"`
 	// TakaPerDollar turns Claude's prices, which are in US dollars, into taka.

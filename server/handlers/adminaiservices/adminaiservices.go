@@ -3,6 +3,7 @@
 package adminaiservices
 
 import (
+	"crypto/rand"
 	"fmt"
 	"reflect"
 	"regexp"
@@ -12,6 +13,7 @@ import (
 
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/str"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -36,18 +38,19 @@ func Edit(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	saved := cfg.AIServices()
 	var ids []int64
-	secrets := map[string]string{}
-	for _, name := range settings.AIServiceNames {
-		ids = append(ids, saved.Get(name).People...)
-		secrets[name] = hint(key(&cfg, name))
+	secrets, dollars := map[string]string{}, map[string]float64{}
+	for _, service := range cfg.AllAI() {
+		ids = append(ids, service.People...)
+		secrets[service.Key] = hint(key(&cfg, service.Key))
+		if settings.SiteWork(service.Key) {
+			continue
+		}
+		if dollars[service.Key], err = ai.MonthDollars(r, service.Key); err != nil {
+			return web.Fail(err)
+		}
 	}
 	users, err := model.Query[models.User]().WhereIn("id", ids).OrderBy("name").Get(r)
-	if err != nil {
-		return web.Fail(err)
-	}
-	spent, err := ai.MonthDollars(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -65,7 +68,7 @@ func Edit(r *web.Request) *web.Response {
 			"groq": env.GroqKey != "", "gemini": env.GeminiKey != "", "groq_models": env.GroqModels, "gemini_models": env.GeminiModels,
 		},
 		"claudeModels": ai.ClaudeModels,
-		"month":        map[string]any{"dollars": spent, "tokens": tokens},
+		"month":        map[string]any{"dollars": dollars, "tokens": tokens},
 		"modelProblems": map[string]string{
 			"groq_models": groqModelProblem(cfg.GroqModels), "gemini_models": geminiModelProblem(cfg.GeminiModels),
 		},
@@ -88,7 +91,29 @@ type Form struct {
 	TakaPerDollar    float64             `json:"taka_per_dollar"`
 	Services         settings.AIServices `json:"services"`
 	Clear            []string            `json:"clear"`
+	Added            []Added             `json:"added"`
+	// Remove lists the added services to delete. One that is only missing from Added stays, because someone else may have
+	// added it after this page was opened.
+	Remove []string `json:"remove"`
 }
+
+// Added is one service an admin added. A new one has no Key yet, and only a new one can set its Address.
+type Added struct {
+	Key            string             `json:"key"`
+	Title          string             `json:"title"`
+	Address        string             `json:"address"`
+	Model          string             `json:"model"`
+	Photos         bool               `json:"photos"`
+	Input          float64            `json:"input"`
+	Output         float64            `json:"output"`
+	MonthlyDollars float64            `json:"monthly_dollars"`
+	APIKey         string             `json:"api_key"`
+	ClearKey       bool               `json:"clear_key"`
+	Service        settings.AIService `json:"service"`
+}
+
+// most is how many services an admin can add.
+const most = 20
 
 func (f *Form) Rules() validation.Rules {
 	var claude []string
@@ -109,18 +134,39 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.TakaPerDollar, rule.Between(1, 10_000)),
 		rule.Field(&f.Clear, rule.Each(rule.In(settings.Groq, settings.Gemini, settings.Claude))),
 	}
-	for _, s := range []*settings.AIService{&f.Services.Groq, &f.Services.Gemini, &f.Services.Claude} {
-		shown := s.On && s.OwnKeys
-		fields = append(fields,
-			rule.Field(&s.People, rule.Max(500)),
-			rule.Field(&s.PerDay, rule.Between(0, 10_000)),
-			rule.Field(&s.KeyURL, rule.When(shown, rule.Required), rule.Max(300), rule.When(s.KeyURL != "", rule.URLSchemes("https"))),
-			rule.Field(&s.StepsEn, rule.When(shown, rule.Required), rule.Max(2000)),
-			rule.Field(&s.StepsBn, rule.When(shown, rule.Required), rule.Max(2000)),
-		)
+	fields = append(fields, rule.Field(&f.Added, rule.Max(most)))
+	for _, service := range []*settings.AIService{&f.Services.Groq, &f.Services.Gemini, &f.Services.Claude} {
+		fields = append(fields, serviceRules(service)...)
 	}
 
 	return validation.For(f, fields...)
+}
+
+func (a *Added) Rules() validation.Rules {
+	paid := !a.Service.Free
+
+	return validation.For(a, append(serviceRules(&a.Service),
+		rule.Field(&a.Title, rule.Required, rule.Max(40)),
+		rule.Field(&a.Address, rule.Required, rule.Max(200)),
+		rule.Field(&a.Model, rule.Required, rule.Max(100), rule.Regex(`^\S*$`)),
+		rule.Field(&a.APIKey, rule.Max(500)),
+		// A paid service without its prices would never reach its limit.
+		rule.Field(&a.Input, rule.When(paid, rule.Between(0.001, 1000))),
+		rule.Field(&a.Output, rule.When(paid, rule.Between(0.001, 1000))),
+		rule.Field(&a.MonthlyDollars, rule.When(paid, rule.Between(1, 10_000))),
+	)...)
+}
+
+func serviceRules(s *settings.AIService) []validation.FieldRules {
+	shown := s.On && s.OwnKeys
+
+	return []validation.FieldRules{
+		rule.Field(&s.People, rule.Max(500)),
+		rule.Field(&s.PerDay, rule.Between(0, 10_000)),
+		rule.Field(&s.KeyURL, rule.When(shown, rule.Required), rule.Max(300), rule.When(s.KeyURL != "", rule.URLSchemes("https"))),
+		rule.Field(&s.StepsEn, rule.When(shown, rule.Required), rule.Max(2000)),
+		rule.Field(&s.StepsBn, rule.When(shown, rule.Required), rule.Max(2000)),
+	}
 }
 
 func Update(r *web.Request) *web.Response {
@@ -156,8 +202,15 @@ func Update(r *web.Request) *web.Response {
 			*keyBox(&next, name) = typed
 		}
 	}
-	for _, name := range settings.AIServiceNames {
-		s := form.Services.Get(name)
+	field, problem := added(&next, form)
+	if problem != "" {
+		return web.Invalid(field, problem)
+	}
+	chosen := []*settings.AIService{&form.Services.Groq, &form.Services.Gemini, &form.Services.Claude}
+	for i := range next.AddedAI {
+		chosen = append(chosen, &next.AddedAI[i].Service)
+	}
+	for _, s := range chosen {
 		// Accounts that are gone leave the list by themselves.
 		if s.People, err = model.Query[models.User]().WhereIn("id", s.People).OrderBy("id").Pluck[int64](r, "id"); err != nil {
 			return web.Fail(err)
@@ -172,12 +225,71 @@ func Update(r *web.Request) *web.Response {
 	if err := settings.Save(r, next, models.CurrentUser(r)); err != nil {
 		return web.Fail(err)
 	}
+	if len(form.Remove) > 0 {
+		// Students' keys go with the service, because nothing can use them any more.
+		if _, err := model.Query[models.AddedAIKey]().WhereIn("service", form.Remove).Delete(r); err != nil {
+			return web.Fail(err)
+		}
+	}
 	if err := actions.Audit(r, "settings.ai_updated", "settings", 0, changes(old, next)); err != nil {
 		return web.Fail(err)
 	}
 
 	// The page says it was saved beside its Save button, and keeps saying so.
 	return web.Back()
+}
+
+// added puts the services an admin added, changed and removed into the settings. When something is wrong it returns the
+// field and what to do about it.
+func added(next *settings.Settings, form Form) (field, problem string) {
+	list := slices.DeleteFunc(slices.Clone(next.AddedAI), func(a settings.AddedAI) bool { return slices.Contains(form.Remove, a.Key) })
+	for i, typed := range form.Added {
+		name := fmt.Sprintf("added.%d.", i)
+		at := slices.IndexFunc(list, func(a settings.AddedAI) bool { return a.Key == typed.Key })
+		if at < 0 && typed.Key != "" {
+			// Someone else removed it while this page was open.
+			continue
+		}
+		title := strings.TrimSpace(typed.Title)
+		if at < 0 {
+			if len(list) >= most {
+				return "added", fmt.Sprintf("You can add up to %d services.", most)
+			}
+			address := strings.TrimRight(strings.TrimSpace(typed.Address), "/")
+			address = strings.TrimSuffix(address, "/chat/completions")
+			if problem := settings.AIAddressProblem(address); problem != "" {
+				return name + "address", problem
+			}
+			slug := str.Slug(title)
+			list = append(list, settings.AddedAI{
+				Key: strings.Trim(slug[:min(len(slug), 40)]+"-"+strings.ToLower(rand.Text()[:8]), "-"), Address: address,
+			})
+			at = len(list) - 1
+		}
+		a := &list[at]
+		a.Title, a.Model, a.Photos, a.Service = title, strings.TrimSpace(typed.Model), typed.Photos, typed.Service
+		a.Input, a.Output, a.MonthlyDollars = typed.Input, typed.Output, typed.MonthlyDollars
+		if a.Service.Free {
+			a.Input, a.Output, a.MonthlyDollars = 0, 0, 0
+		}
+		switch key := strings.TrimSpace(typed.APIKey); {
+		case typed.ClearKey:
+			a.APIKey = ""
+		case key != "":
+			if problem := actions.AIKeyProblem(a.Key, key); problem != "" {
+				return name + "api_key", problem
+			}
+			a.APIKey = key
+		}
+		next.AddedAI = list
+		same := func(s settings.NamedAI) bool { return s.Key != a.Key && strings.EqualFold(s.Title, title) }
+		if slices.ContainsFunc(next.AllAI(), same) {
+			return name + "title", "Another service has this name. Choose a different one."
+		}
+	}
+	next.AddedAI = list
+
+	return "", ""
 }
 
 type Search struct {
@@ -210,7 +322,7 @@ type Test struct {
 }
 
 func (f *Test) Rules() validation.Rules {
-	return validation.For(f, rule.Field(&f.Service, rule.Required, rule.In(settings.Groq, settings.Gemini, settings.Claude)))
+	return validation.For(f, rule.Field(&f.Service, rule.Required))
 }
 
 // CheckKey sends one tiny request with the site's saved key, also while the service is still off.
@@ -219,11 +331,19 @@ func CheckKey(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	service, found := cfg.FindAI(form.Service)
+	if !found {
+		return web.Invalid("service", "This service was removed.")
+	}
 	client, err := services.AIFor(r, func(name string, _ settings.AIService) bool { return name == form.Service })
 	if err != nil {
 		return web.Fail(err)
 	}
-	name := actions.AIServiceTitles[form.Service]
+	name := service.Title
 	if !client.Configured() {
 		return web.Invalid(form.Service+"_key", "Save a "+name+" key first, then test it.")
 	}
@@ -265,7 +385,13 @@ func keyBox(s *settings.Settings, service string) *string {
 	}
 }
 
-func key(s *settings.Settings, service string) string { return *keyBox(s, service) }
+func key(s *settings.Settings, service string) string {
+	if i := slices.IndexFunc(s.AddedAI, func(a settings.AddedAI) bool { return a.Key == service }); i >= 0 {
+		return s.AddedAI[i].APIKey
+	}
+
+	return *keyBox(s, service)
+}
 
 // hint shows enough of a saved key to recognise it.
 func hint(key string) string {
@@ -289,7 +415,18 @@ func public(s settings.Settings) map[string]any {
 		"claude_monthly_dollars": s.ClaudeMonthlyDollars,
 		"taka_per_dollar":        s.TakaPerDollar,
 		"services":               s.AIServices(),
+		"added":                  withoutKeys(s.AddedAI),
 	}
+}
+
+func withoutKeys(list []settings.AddedAI) []settings.AddedAI {
+	out := []settings.AddedAI{}
+	for _, a := range list {
+		a.APIKey = ""
+		out = append(out, a)
+	}
+
+	return out
 }
 
 // changes lists what an admin changed for the audit log, never the keys themselves.
@@ -299,16 +436,27 @@ func changes(old, next settings.Settings) map[string]any {
 	for _, name := range settings.AIServiceNames {
 		before[name], after[name] = *was.Get(name), *is.Get(name)
 	}
+	for _, a := range withoutKeys(old.AddedAI) {
+		before[a.Key], after[a.Key] = a, "removed"
+	}
+	for _, a := range withoutKeys(next.AddedAI) {
+		after[a.Key] = a
+	}
 	delete(after, "services")
+	delete(after, "added")
 	out := map[string]any{}
 	for field, value := range after {
 		if !reflect.DeepEqual(before[field], value) && fmt.Sprint(before[field]) != fmt.Sprint(value) {
 			out[field] = map[string]any{"from": before[field], "to": value}
 		}
 	}
-	for _, name := range settings.AIServiceNames {
-		if key(&old, name) != key(&next, name) {
-			out[name+"_key"] = "changed"
+	for _, service := range next.AllAI() {
+		before := ""
+		if _, there := old.FindAI(service.Key); there {
+			before = key(&old, service.Key)
+		}
+		if before != key(&next, service.Key) {
+			out[service.Key+"_key"] = "changed"
 		}
 	}
 

@@ -3,10 +3,13 @@
 package profileaikeys
 
 import (
+	"cmp"
+	"maps"
 	"slices"
 	"strings"
 
 	"go.laravel.com/crypt"
+	"go.laravel.com/db"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
@@ -25,12 +28,27 @@ func Status(r *web.Request, userID int64) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return nil, err
+	}
 	status := map[string]any{}
-	for _, name := range settings.AIServiceNames {
-		status[name] = hint(keys.Get(name))
+	for _, s := range cfg.AllAI() {
+		status[s.Key] = hint(keys.Get(s.Key))
 	}
 
 	return status, nil
+}
+
+// Names are the services' names by key, for a saved key whose service is off and so not in the list of services.
+func Names(r *web.Request) (map[string]string, error) {
+	cfg, err := settings.Get(r)
+	names := map[string]string{}
+	for _, s := range cfg.AllAI() {
+		names[s.Key] = s.Title
+	}
+
+	return names, err
 }
 
 func hint(key string) *string {
@@ -46,6 +64,9 @@ type Keys struct {
 	GroqKey   string `json:"groq_key"`
 	GeminiKey string `json:"gemini_key"`
 	ClaudeKey string `json:"claude_key"`
+	// Service and Key save the key of one service by its name, also of one an admin added.
+	Service string `json:"service"`
+	Key     string `json:"key"`
 }
 
 func (f *Keys) Rules() validation.Rules {
@@ -53,6 +74,7 @@ func (f *Keys) Rules() validation.Rules {
 		rule.Field(&f.GroqKey, rule.Max(200), rule.Regex(`^\S*$`)),
 		rule.Field(&f.GeminiKey, rule.Max(200), rule.Regex(`^\S*$`)),
 		rule.Field(&f.ClaudeKey, rule.Max(200), rule.Regex(`^\S*$`)),
+		rule.Field(&f.Key, rule.Max(500), rule.Regex(`^\s*\S*\s*$`)),
 	)
 }
 
@@ -72,8 +94,11 @@ func Update(r *web.Request) *web.Response {
 	}
 
 	typed := map[string]string{settings.Groq: form.GroqKey, settings.Gemini: form.GeminiKey, settings.Claude: form.ClaudeKey}
+	if form.Service != "" {
+		typed = map[string]string{form.Service: form.Key}
+	}
 	saved := false
-	for _, name := range settings.AIServiceNames {
+	for _, name := range slices.Sorted(maps.Keys(typed)) {
 		key := strings.TrimSpace(typed[name])
 		if key == "" {
 			continue
@@ -84,15 +109,20 @@ func Update(r *web.Request) *web.Response {
 		if problem := actions.AIKeyProblem(name, key); problem != "" {
 			return web.Invalid(name+"_key", problem)
 		}
-		v := crypt.NewEncrypted(key)
-		*keys.Box(name) = &v
 		saved = true
+		v := crypt.NewEncrypted(key)
+		if box := keys.Box(name); box != nil {
+			*box = &v
+			err = save(r, &keys)
+		} else {
+			err = saveAdded(r, keys.UserID, name, v)
+		}
+		if err != nil {
+			return web.Fail(err)
+		}
 	}
 	if !saved {
-		return web.Invalid("groq_key", "Paste your key first.")
-	}
-	if err := save(r, &keys); err != nil {
-		return web.Fail(err)
+		return web.Invalid(cmp.Or(form.Service, settings.Groq)+"_key", "Paste your key first.")
 	}
 
 	lang.Flash(r, "toast", "AI key saved. AI now works on your account, with no daily limit from Prostuti.")
@@ -105,17 +135,35 @@ func Destroy(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	box := keys.Box(r.PathValue("provider"))
-	if box == nil {
+	service := r.PathValue("provider")
+	if box := keys.Box(service); box != nil {
+		*box = nil
+		err = save(r, &keys)
+	} else if keys.Get(service) == "" {
 		return web.Abort(404)
+	} else {
+		_, err = model.Query[models.AddedAIKey]().WhereEq("user_id", keys.UserID).WhereEq("service", service).Delete(r)
 	}
-	*box = nil
-	if err := save(r, &keys); err != nil {
+	if err != nil {
 		return web.Fail(err)
 	}
 
 	lang.Flash(r, "toast", "AI key removed.")
 	return web.Back()
+}
+
+// saveAdded saves the key of a service an admin added, in place of an older one.
+func saveAdded(r *web.Request, userID int64, service string, key crypt.Encrypted[string]) error {
+	row, err := model.Query[models.AddedAIKey]().WhereEq("user_id", userID).WhereEq("service", service).First(r)
+	if db.IsNotFound(err) {
+		return model.Create(r, &models.AddedAIKey{UserID: userID, Service: service, Key: key})
+	}
+	if err != nil {
+		return err
+	}
+	row.Key = key
+
+	return model.Save(r, &row)
 }
 
 // save keeps the row while it holds a key, and deletes it once all are gone.

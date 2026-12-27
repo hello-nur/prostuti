@@ -1,6 +1,7 @@
 package admintickets
 
 import (
+	"strings"
 	"time"
 
 	"go.laravel.com/db"
@@ -10,6 +11,7 @@ import (
 	"app/actions"
 	"app/models"
 	"app/permissions"
+	"app/settings"
 )
 
 // study is what the reporter studies and how they are getting on, for staff who may see them.
@@ -134,6 +136,21 @@ func studyOf(r *web.Request, u *models.User) (*study, error) {
 	if err != nil {
 		return nil, err
 	}
+	own, err := model.Query[models.AddedAIKey]().WhereEq("user_id", u.ID).OrderBy("id").Pluck[string](r, "service")
+	if err != nil {
+		return nil, err
+	}
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return nil, err
+	}
+	names := strings.Split(s.OwnAIKey, ", ")
+	for _, key := range own {
+		if service, found := cfg.FindAI(key); found {
+			names = append(names, service.Title)
+		}
+	}
+	s.OwnAIKey = strings.TrimPrefix(strings.Join(names, ", "), ", ")
 	s.Version = u.Version()
 	s.Streak = actions.LiveStreak(models.Streak{Current: s.Current, LastActiveOn: s.LastStudied, Freezes: s.Freezes}, actions.Today(r)).Current
 

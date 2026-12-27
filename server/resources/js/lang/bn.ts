@@ -1657,8 +1657,7 @@ export const bn = {
         'তোমার অ্যাকাউন্টের সব AI তোমার কী দিয়ে চলে: শিক্ষক, AI অনুশীলন ও পরীক্ষা, ছবির প্রশ্ন, উত্তরে নম্বর দেওয়া আর IELTS। এটি শুধু তোমার জন্য কাজ করে, আর প্রস্তুতি এতে কোনো দৈনিক সীমা রাখে না।',
     'One key is enough. Choose any of these.': 'একটি কী-ই যথেষ্ট। যেকোনো একটি বেছে নাও।',
     'AI keys are not in use right now.': 'AI কী এখন ব্যবহার হচ্ছে না।',
-    'With more than one key, AI asks Claude first, then Groq, then Gemini.':
-        'একাধিক কী থাকলে AI আগে Claude, তারপর Groq, তারপর Gemini ব্যবহার করে।',
+    'With more than one key, AI asks them in this order: {0}.': 'একাধিক কী থাকলে AI এই ক্রমে ব্যবহার করে: {0}।',
     'Your saved {0} key ({1}) is not used now.': 'তোমার সংরক্ষিত {0} কী ({1}) এখন ব্যবহার হয় না।',
     'Each use costs money from your own {0} account.': 'প্রতিবার ব্যবহারে তোমার নিজের {0} অ্যাকাউন্ট থেকে টাকা কাটবে।',
     'Your key is stored encrypted and is never shown again, even to you. Prostuti sends it only to its own service, only for what you ask AI to do. You can remove it at any time.':

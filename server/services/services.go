@@ -50,9 +50,9 @@ func From(ctx context.Context) *Services {
 }
 
 // AI returns the AI client for the site's own work, on the keys, models and monthly budget saved in the admin panel. It
-// never holds Claude, which costs money with every request: only people an admin gave it to use it, through AIFor.
+// never holds Claude or an added service, which may cost money: only people an admin gave them to use them, through AIFor.
 func AI(ctx context.Context) (*ai.Client, error) {
-	return AIFor(ctx, func(name string, s settings.AIService) bool { return s.On && name != settings.Claude })
+	return AIFor(ctx, func(name string, s settings.AIService) bool { return s.On && settings.SiteWork(name) })
 }
 
 // AIFor returns the AI client with only the site's keys of the services that use picks.
@@ -75,12 +75,16 @@ func AIFor(ctx context.Context, use func(name string, service settings.AIService
 		MonthlyDollars: s.ClaudeMonthlyDollars,
 		PerDay:         map[string]int{},
 	}
-	services := s.AIServices()
-	for _, name := range settings.AIServiceNames {
-		service := *services.Get(name)
-		client.PerDay[name] = service.PerDay
-		if !use(name, service) {
-			client.SetKey(name, "")
+	for _, a := range s.AddedAI {
+		client.Added = append(client.Added, ai.Added{
+			Provider: a.Key, Address: a.Address, Key: a.APIKey, Model: a.Model, Photos: a.Photos,
+			Input: a.Input, Output: a.Output, MonthlyDollars: a.MonthlyDollars,
+		})
+	}
+	for _, service := range s.AllAI() {
+		client.PerDay[service.Key] = service.PerDay
+		if !use(service.Key, service.AIService) {
+			client.SetKey(service.Key, "")
 		}
 	}
 

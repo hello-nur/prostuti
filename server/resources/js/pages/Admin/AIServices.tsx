@@ -19,6 +19,21 @@ interface Service {
     steps_bn: string;
 }
 
+/** A service an admin added. A new one has no key until it is saved, and api_key and clear_key only go to the server. */
+interface Added {
+    key: string;
+    title: string;
+    address: string;
+    model: string;
+    photos: boolean;
+    input: number;
+    output: number;
+    monthly_dollars: number;
+    api_key: string;
+    clear_key?: boolean;
+    service: Service;
+}
+
 interface Settings {
     student_ai: boolean;
     ai_practice_per_day: number;
@@ -30,6 +45,7 @@ interface Settings {
     claude_monthly_dollars: number;
     taka_per_dollar: number;
     services: Record<Name, Service>;
+    added: Added[];
 }
 
 interface Person {
@@ -49,7 +65,7 @@ interface ClaudeModel {
 interface Props {
     settings: Settings;
     /** The end of each saved key, or nothing. The keys themselves never reach the page. */
-    secrets: Record<Name, string>;
+    secrets: Record<string, string>;
     people: Person[];
     env: {
         groq: boolean;
@@ -58,7 +74,8 @@ interface Props {
         gemini_models: string[] | null;
     };
     claudeModels: ClaudeModel[];
-    month: { dollars: number; tokens: number };
+    /** What each paid service spent this month, and the tokens Groq and Gemini used. */
+    month: { dollars: Record<string, number>; tokens: number };
     modelProblems: { groq_models: string; gemini_models: string };
 }
 
@@ -84,6 +101,100 @@ const about: Record<Name, { title: string; company: string; rule: string; url: s
     },
 };
 
+const blank: Added = {
+    key: '',
+    title: '',
+    address: '',
+    model: '',
+    photos: false,
+    input: 0,
+    output: 0,
+    monthly_dollars: 5,
+    api_key: '',
+    service: {
+        on: true,
+        free: false,
+        own_keys: false,
+        students: false,
+        teachers: false,
+        people: [],
+        per_day: 50,
+        key_url: '',
+        steps_en: '',
+        steps_bn: '',
+    },
+};
+
+/** Services with their details filled in. Any other one can be added by hand. Prices are in US dollars for a million tokens. */
+const starters: { name: string; about: string; fill: Added }[] = [
+    {
+        name: 'ChatGPT',
+        about: 'From OpenAI, paid',
+        // https://developers.openai.com/api/docs/pricing
+        fill: {
+            ...blank,
+            title: 'ChatGPT',
+            address: 'https://api.openai.com/v1',
+            model: 'gpt-6-luna',
+            photos: true,
+            input: 0.1,
+            output: 0.5,
+            service: {
+                ...blank.service,
+                key_url: 'https://platform.openai.com/api-keys',
+                steps_en:
+                    'Make an account and sign in.\nOpen Billing and buy credit. A ChatGPT Plus plan does not count.\nOpen API keys and click “Create new secret key”.\nCopy the key. It starts with sk-.',
+                steps_bn:
+                    'একটি অ্যাকাউন্ট খুলে সাইন ইন করো।\nBilling খুলে ক্রেডিট কেনো। ChatGPT Plus প্ল্যান দিয়ে হবে না।\nAPI keys খুলে “Create new secret key” চাপো।\nকী-টি কপি করো। এটি sk- দিয়ে শুরু হয়।',
+            },
+        },
+    },
+    {
+        name: 'DeepSeek',
+        about: 'Paid, low price',
+        // The price at busy hours: https://api-docs.deepseek.com/quick_start/pricing
+        fill: {
+            ...blank,
+            title: 'DeepSeek',
+            address: 'https://api.deepseek.com',
+            model: 'deepseek-flash',
+            input: 0.3,
+            output: 1.2,
+            service: {
+                ...blank.service,
+                key_url: 'https://platform.deepseek.com/api_keys',
+                steps_en:
+                    'Make an account and sign in.\nOpen Top up and add credit.\nOpen API keys and make a new key.\nCopy the key.',
+                steps_bn:
+                    'একটি অ্যাকাউন্ট খুলে সাইন ইন করো।\nTop up খুলে ক্রেডিট যোগ করো।\nAPI keys খুলে নতুন কী বানাও।\nকী-টি কপি করো।',
+            },
+        },
+    },
+    {
+        name: 'OpenRouter',
+        about: 'Many models, some free',
+        fill: {
+            ...blank,
+            title: 'OpenRouter',
+            address: 'https://openrouter.ai/api/v1',
+            model: 'openrouter/free',
+            service: {
+                ...blank.service,
+                free: true,
+                key_url: 'https://openrouter.ai/keys',
+                steps_en:
+                    'Make an account and sign in.\nMake a new API key and give it any name.\nCopy the key. It starts with sk-or-.',
+                steps_bn:
+                    'একটি অ্যাকাউন্ট খুলে সাইন ইন করো।\nনতুন API key বানাও এবং যেকোনো একটি নাম দাও।\nকী-টি কপি করো। এটি sk-or- দিয়ে শুরু হয়।',
+            },
+        },
+    },
+    { name: 'Another service', about: 'Fill in the details yourself', fill: blank },
+];
+
+const openAIRule =
+    'OpenAI allows students under 18 only with safeguards: follow the law for children, filter and watch the answers, and say that AI is used. It does not allow personal data of children under 13. A ChatGPT plan cannot be used on a website, only an API key.';
+
 /** Who uses a service, in one line, so the page can be read without opening each one. */
 function summary(s: Service) {
     if (!s.on) return 'Nobody uses it now.';
@@ -103,16 +214,20 @@ const list = (text: string) =>
         .map((l) => l.trim())
         .filter(Boolean);
 
+/** What the form starts from, and goes back to after each save. */
+const start = (settings: Settings) => ({
+    ...settings,
+    groq_models: lines(settings.groq_models),
+    gemini_models: lines(settings.gemini_models),
+    groq_key: '',
+    gemini_key: '',
+    claude_key: '',
+    clear: [] as Name[],
+    remove: [] as string[],
+});
+
 export default function AIServices({ settings, secrets, people, env, claudeModels, month, modelProblems }: Props) {
-    const form = useForm({
-        ...settings,
-        groq_models: lines(settings.groq_models),
-        gemini_models: lines(settings.gemini_models),
-        groq_key: '',
-        gemini_key: '',
-        claude_key: '',
-        clear: [] as Name[],
-    });
+    const form = useForm(start(settings));
     const { data, setData } = form;
     const errors = {
         ...usePage<{ errors: Record<string, string> }>().props.errors,
@@ -120,12 +235,37 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
     } as Record<string, string>;
     const [savedAt, setSavedAt] = useState('');
     const [open, setOpen] = useState<Record<string, boolean>>({});
+    const [adding, setAdding] = useState(false);
     const [known, setKnown] = useState(people);
     const change = (name: Name, patch: Partial<Service>) =>
         setData('services', {
             ...data.services,
             [name]: { ...data.services[name], ...patch },
         });
+    const changeAdded = (at: number, patch: Partial<Added>) =>
+        setData(
+            'added',
+            data.added.map((a, i) => (i === at ? { ...a, ...patch } : a)),
+        );
+    /** A new service has no key yet, so its card is known by its place. New ones are always at the end. */
+    const cardOf = (a: Added, at: number) => a.key || `new-${at}`;
+    const learn = (p: Person) => setKnown((k) => (k.some((x) => x.id === p.id) ? k : [...k, p]));
+
+    const add = (fill: Added) => {
+        setData('added', [...data.added, fill]);
+        setOpen({ ...open, [`new-${data.added.length}`]: true });
+        setAdding(false);
+    };
+    const remove = (at: number) => {
+        const { key, title } = data.added[at];
+        if (key && !window.confirm(`Remove ${title}? When you press Save, the keys students saved for it are deleted.`))
+            return;
+        setData({
+            ...data,
+            added: data.added.filter((_, i) => i !== at),
+            remove: key ? [...data.remove, key] : data.remove,
+        });
+    };
 
     const save = () => {
         form.transform((d) => ({
@@ -140,19 +280,23 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                 const wrong = names.filter((n) =>
                     Object.keys(found).some((k) => k.startsWith(`services.${n}.`) || k.startsWith(`${n}_`)),
                 );
+                const wrongAdded = data.added
+                    .filter((_, i) => Object.keys(found).some((k) => k.startsWith(`added.${i}.`)))
+                    .map((a) => cardOf(a, data.added.indexOf(a)));
                 setOpen((o) => ({
                     ...o,
-                    ...Object.fromEntries(wrong.map((n) => [n, true])),
+                    ...Object.fromEntries([...wrong, ...wrongAdded].map((n) => [n, true])),
                 }));
             },
-            onSuccess: () => {
-                form.setData({
-                    ...form.data,
-                    groq_key: '',
-                    gemini_key: '',
-                    claude_key: '',
-                    clear: [],
-                });
+            onSuccess: (page) => {
+                // A service that was new now has its key.
+                const fresh = start((page.props as unknown as Props).settings);
+                form.setDefaults(fresh);
+                form.setData(fresh);
+                setOpen((o) => ({
+                    ...o,
+                    ...Object.fromEntries(fresh.added.map((a, i) => [a.key, o[a.key] ?? o[`new-${i}`] ?? false])),
+                }));
                 setSavedAt(
                     new Date().toLocaleTimeString('en-US', {
                         hour: 'numeric',
@@ -222,300 +366,258 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                 </section>
 
                 {names.map((name) => {
-                    const s = data.services[name];
                     const keyName = `${name}_key` as const;
-                    const removed = data.clear.includes(name);
-                    const fromEnv = name !== 'claude' && env[name];
-                    const hasKey = !!data[keyName] || (!!secrets[name] && !removed) || fromEnv;
-                    const someone = s.students || s.teachers || (s.people ?? []).length > 0;
-                    const set = (patch: Partial<Service>) => change(name, patch);
-
                     return (
-                        <section key={name} className="card p-5 sm:p-6" aria-labelledby={`${name}-title`}>
-                            <div className="flex flex-wrap items-start justify-between gap-3">
-                                <div className="min-w-0 flex-1">
-                                    <h2
-                                        id={`${name}-title`}
-                                        className="flex flex-wrap items-center gap-2 text-lg font-bold"
+                        <ServiceCard
+                            key={name}
+                            id={name}
+                            {...about[name]}
+                            s={data.services[name]}
+                            set={(patch) => change(name, patch)}
+                            errors={errors}
+                            field={`services.${name}`}
+                            keyError={errors[keyName]}
+                            secret={secrets[name]}
+                            fromEnv={name !== 'claude' && env[name]}
+                            typed={data[keyName]}
+                            onType={(v) => setData(keyName, v)}
+                            removed={data.clear.includes(name)}
+                            onRemoveKey={(v) =>
+                                setData('clear', v ? [...data.clear, name] : data.clear.filter((c) => c !== name))
+                            }
+                            siteWork={name !== 'claude'}
+                            open={!!open[name]}
+                            onOpen={(v) => setOpen({ ...open, [name]: v })}
+                            known={known}
+                            onLearn={learn}
+                            model={
+                                name === 'claude' ? (
+                                    <Field
+                                        label="Claude model"
+                                        error={errors.claude_model}
+                                        help="Prices are in US dollars for a million tokens: what is sent, then what is written. Haiku is the cheapest. Students’ own Claude keys use this model too."
                                     >
-                                        {about[name].title}
-                                        <span className={`chip ${s.on ? 'bg-ok-soft text-ok' : 'bg-line text-mute'}`}>
-                                            {s.on ? 'On' : 'Off'}
-                                        </span>
-                                        <span
-                                            className={`chip ${s.free ? 'bg-pri-soft text-pri' : 'bg-warn-soft text-warn'}`}
+                                        <select
+                                            className="field"
+                                            value={data.claude_model}
+                                            onChange={(e) => setData('claude_model', e.target.value)}
                                         >
-                                            {s.free ? 'Free' : 'Paid'}
-                                        </span>
-                                    </h2>
-                                    <p className="mt-1 text-sm text-mute">{about[name].company}</p>
-                                    <p className="mt-1 text-sm">{summary(s)}</p>
-                                </div>
-                                <button
-                                    type="button"
-                                    className="btn-soft"
-                                    aria-expanded={!!open[name]}
-                                    onClick={() => setOpen({ ...open, [name]: !open[name] })}
-                                >
-                                    {open[name] ? 'Close' : 'Change'}
-                                </button>
-                            </div>
-
-                            {open[name] && (
-                                <div className="mt-4 space-y-6 border-t border-line pt-4">
-                                    <div className="space-y-3">
-                                        <Tick
-                                            label={`Use ${about[name].title}`}
-                                            help="Off: nothing on the site uses it."
-                                            checked={s.on}
-                                            onChange={(v) => set({ on: v })}
-                                        />
-                                        <fieldset className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-                                            <legend className="sr-only">Free or paid</legend>
-                                            {([true, false] as const).map((free) => (
-                                                <label
-                                                    key={String(free)}
-                                                    className="flex min-h-11 items-center gap-2 sm:min-h-0"
-                                                >
-                                                    <input
-                                                        type="radio"
-                                                        name={`${name}-free`}
-                                                        checked={s.free === free}
-                                                        onChange={() => set({ free })}
-                                                    />
-                                                    {free
-                                                        ? 'Free: a key costs nothing'
-                                                        : 'Paid: the owner of the key pays'}
-                                                </label>
+                                            {claudeModels.map((m) => (
+                                                <option key={m.id} value={m.id}>
+                                                    {m.name} (${m.input} / ${m.output})
+                                                </option>
                                             ))}
-                                        </fieldset>
-                                        <p className="rounded-xl bg-warn-soft p-3 text-sm">
-                                            <b>Age rule.</b> {about[name].rule}{' '}
-                                            <a
-                                                href={about[name].url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="font-medium text-pri underline"
-                                            >
-                                                Read the rule
-                                            </a>
-                                        </p>
-                                    </div>
-
-                                    <Group title="Students add their own key" bn="শিক্ষার্থীর নিজের কী">
-                                        <Tick
-                                            label="Show it to students, with the steps below"
-                                            help="Each student who adds a key uses it for their own account only."
-                                            checked={s.own_keys}
-                                            onChange={(v) => set({ own_keys: v })}
+                                        </select>
+                                    </Field>
+                                ) : (
+                                    <Field
+                                        label={`${about[name].title} model IDs (optional)`}
+                                        error={modelError(`${name}_models`)}
+                                        help={`One per line, best first. Students’ own keys use these too. Empty uses: ${env[`${name}_models`]?.join(', ') || 'the defaults'}`}
+                                    >
+                                        <textarea
+                                            className="field font-mono text-xs"
+                                            rows={2}
+                                            value={data[`${name}_models`]}
+                                            onChange={(e) => setData(`${name}_models`, e.target.value)}
                                         />
-                                        <Field
-                                            label="Page where a key is made"
-                                            error={errors[`services.${name}.key_url`]}
-                                        >
-                                            <input
-                                                className="field"
-                                                type="url"
-                                                value={s.key_url}
-                                                onChange={(e) => set({ key_url: e.target.value })}
-                                            />
-                                        </Field>
-                                        <div className="grid gap-4 sm:grid-cols-2">
-                                            <Field
-                                                label="Steps in English"
-                                                error={errors[`services.${name}.steps_en`]}
-                                                help="One step a line. The site adds the link before them, and “Paste the key here and press Save” after them."
-                                            >
-                                                <textarea
-                                                    className="field"
-                                                    rows={6}
-                                                    value={s.steps_en}
-                                                    onChange={(e) => set({ steps_en: e.target.value })}
-                                                />
-                                            </Field>
-                                            <Field
-                                                label="Steps in Bangla · বাংলায় ধাপ"
-                                                error={errors[`services.${name}.steps_bn`]}
-                                            >
-                                                <textarea
-                                                    lang="bn"
-                                                    className="field"
-                                                    rows={6}
-                                                    value={s.steps_bn}
-                                                    onChange={(e) => set({ steps_bn: e.target.value })}
-                                                />
-                                            </Field>
-                                        </div>
-                                    </Group>
-
-                                    <Group title="The site's key" bn="সাইটের কী">
-                                        <div className="grid gap-4 sm:grid-cols-2">
-                                            <Field
-                                                label={`${about[name].title} API key`}
-                                                error={errors[keyName]}
-                                                help={
-                                                    fromEnv && !secrets[name]
-                                                        ? 'Now from the server’s .env file. A key saved here is used instead.'
-                                                        : 'Kept encrypted, and never shown again.'
-                                                }
-                                            >
-                                                <input
-                                                    type="password"
-                                                    autoComplete="off"
-                                                    className="field"
-                                                    placeholder={
-                                                        secrets[name]
-                                                            ? `Saved (${secrets[name]}). Leave empty to keep it.`
-                                                            : 'Not set'
-                                                    }
-                                                    value={data[keyName]}
-                                                    disabled={removed}
-                                                    onChange={(e) => setData(keyName, e.target.value)}
-                                                />
-                                            </Field>
-                                            {name === 'claude' ? (
-                                                <Field
-                                                    label="Claude model"
-                                                    error={errors.claude_model}
-                                                    help="Prices are in US dollars for a million tokens: what is sent, then what is written. Haiku is the cheapest. Students’ own Claude keys use this model too."
-                                                >
-                                                    <select
-                                                        className="field"
-                                                        value={data.claude_model}
-                                                        onChange={(e) => setData('claude_model', e.target.value)}
-                                                    >
-                                                        {claudeModels.map((m) => (
-                                                            <option key={m.id} value={m.id}>
-                                                                {m.name} (${m.input} / ${m.output})
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                </Field>
-                                            ) : (
-                                                <Field
-                                                    label={`${about[name].title} model IDs (optional)`}
-                                                    error={modelError(`${name}_models`)}
-                                                    help={`One per line, best first. Students’ own keys use these too. Empty uses: ${env[`${name}_models`]?.join(', ') || 'the defaults'}`}
-                                                >
-                                                    <textarea
-                                                        className="field font-mono text-xs"
-                                                        rows={2}
-                                                        value={data[`${name}_models`]}
-                                                        onChange={(e) => setData(`${name}_models`, e.target.value)}
-                                                    />
-                                                </Field>
-                                            )}
-                                        </div>
-                                        {secrets[name] && (
-                                            <label className="flex items-center gap-2 text-sm text-mute">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={removed}
-                                                    onChange={(e) =>
-                                                        setData(
-                                                            'clear',
-                                                            e.target.checked
-                                                                ? [...data.clear, name]
-                                                                : data.clear.filter((c) => c !== name),
-                                                        )
-                                                    }
-                                                />
-                                                Remove the saved key
-                                            </label>
-                                        )}
-                                        {(secrets[name] || fromEnv) && <TestKey name={name} />}
-                                    </Group>
-
-                                    <Group title="Who may use the site's key" bn="সাইটের কী কে ব্যবহার করবে">
-                                        <p className="text-sm text-mute">
-                                            {name === 'claude'
-                                                ? 'People you choose here get Claude first. Automatic work, such as filling question pools, never uses it.'
-                                                : 'A student with a key of their own uses that instead. The site’s own work, such as writing questions, always uses this key.'}
-                                        </p>
-                                        <Tick
-                                            label="All students"
-                                            checked={s.students}
-                                            onChange={(v) => set({ students: v })}
-                                        />
-                                        <Tick
-                                            label="All teachers and other staff"
-                                            checked={s.teachers}
-                                            onChange={(v) => set({ teachers: v })}
-                                        />
-                                        <PeoplePicker
-                                            id={`${name}-people`}
-                                            picked={s.people ?? []}
-                                            known={known}
-                                            onPick={(p) => {
-                                                setKnown((k) => (k.some((x) => x.id === p.id) ? k : [...k, p]));
-                                                set({ people: [...(s.people ?? []), p.id] });
-                                            }}
-                                            onRemove={(id) =>
-                                                set({
-                                                    people: (s.people ?? []).filter((x) => x !== id),
-                                                })
-                                            }
-                                        />
-                                        {s.on && someone && !hasKey && (
-                                            <p className="text-sm text-warn">
-                                                Add the site's key above, or the people you chose cannot use it.
-                                            </p>
-                                        )}
-                                        <div className="grid gap-4 sm:grid-cols-2">
-                                            <Field
-                                                label="Requests per person in 24 hours"
-                                                error={errors[`services.${name}.per_day`]}
-                                                help="0 means no limit. One tutor answer is one request. A practice set takes a few."
-                                            >
-                                                <NumberBox
-                                                    value={s.per_day}
-                                                    max={10_000}
-                                                    onChange={(v) => set({ per_day: v })}
-                                                />
-                                            </Field>
-                                            {name === 'claude' && (
-                                                <>
-                                                    <Field
-                                                        label="Most to spend in a month (US dollars)"
-                                                        error={errors.claude_monthly_dollars}
-                                                        help={`Spent this month: $${month.dollars.toFixed(2)}, about ৳${Math.round(month.dollars * data.taka_per_dollar)}. Claude stops when the limit is reached. Set a limit in the Claude Console too.`}
-                                                    >
-                                                        <NumberBox
-                                                            value={data.claude_monthly_dollars}
-                                                            min={1}
-                                                            max={10_000}
-                                                            step="0.5"
-                                                            onChange={(v) => setData('claude_monthly_dollars', v)}
-                                                        />
-                                                    </Field>
-                                                    <Field
-                                                        label="Taka for one US dollar"
-                                                        error={errors.taka_per_dollar}
-                                                        help="Used to show the cost in taka. Change it when the rate changes."
-                                                    >
-                                                        <NumberBox
-                                                            value={data.taka_per_dollar}
-                                                            min={1}
-                                                            max={10_000}
-                                                            step="0.01"
-                                                            onChange={(v) => setData('taka_per_dollar', v)}
-                                                        />
-                                                    </Field>
-                                                </>
-                                            )}
-                                        </div>
-                                    </Group>
-                                </div>
-                            )}
-                        </section>
+                                    </Field>
+                                )
+                            }
+                            limit={
+                                name === 'claude' && (
+                                    <SpendLimit
+                                        title="Claude"
+                                        spent={month.dollars.claude ?? 0}
+                                        taka={data.taka_per_dollar}
+                                        value={data.claude_monthly_dollars}
+                                        error={errors.claude_monthly_dollars}
+                                        onChange={(v) => setData('claude_monthly_dollars', v)}
+                                    />
+                                )
+                            }
+                        />
                     );
                 })}
+
+                {data.added.map((a, at) => {
+                    const card = cardOf(a, at);
+                    const field = `added.${at}`;
+                    const set = (patch: Partial<Added>) => changeAdded(at, patch);
+                    const title = a.title || 'New service';
+                    return (
+                        <ServiceCard
+                            key={card}
+                            id={card}
+                            title={title}
+                            company={[a.model, a.address.replace(/^https:\/\//, '')].filter(Boolean).join(' · ')}
+                            {...(a.address.includes('openai.com')
+                                ? {
+                                      rule: openAIRule,
+                                      url: 'https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance',
+                                  }
+                                : {
+                                      rule: 'Read this company’s terms before you show it to students. Many AI companies ask that people are 18 or older.',
+                                  })}
+                            s={a.service}
+                            set={(patch) => set({ service: { ...a.service, ...patch } })}
+                            errors={errors}
+                            field={`${field}.service`}
+                            keyError={errors[`${field}.api_key`]}
+                            secret={secrets[a.key]}
+                            typed={a.api_key}
+                            onType={(v) => set({ api_key: v })}
+                            removed={!!a.clear_key}
+                            onRemoveKey={(v) => set({ clear_key: v })}
+                            isNew={!a.key}
+                            open={!!open[card]}
+                            onOpen={(v) => setOpen({ ...open, [card]: v })}
+                            known={known}
+                            onLearn={learn}
+                            top={
+                                <Group title="About the service" bn="সার্ভিসের তথ্য">
+                                    <div className="grid gap-4 sm:grid-cols-2">
+                                        <Field label="Name students see" error={errors[`${field}.title`]}>
+                                            <input
+                                                className="field"
+                                                maxLength={40}
+                                                placeholder="ChatGPT"
+                                                value={a.title}
+                                                onChange={(e) => set({ title: e.target.value })}
+                                            />
+                                        </Field>
+                                        <Field
+                                            label="Model ID"
+                                            error={errors[`${field}.model`]}
+                                            help="From the company’s list of models. Students’ own keys use it too."
+                                        >
+                                            <input
+                                                className="field font-mono text-sm"
+                                                maxLength={100}
+                                                placeholder="gpt-6-luna"
+                                                value={a.model}
+                                                onChange={(e) => set({ model: e.target.value })}
+                                            />
+                                        </Field>
+                                    </div>
+                                    <Field
+                                        label="API address"
+                                        error={errors[`${field}.address`]}
+                                        help={
+                                            a.key
+                                                ? 'This cannot change, because saved keys belong to it. To use another address, add a new service.'
+                                                : 'The company’s API guide calls it the “base URL”. The service must be “OpenAI compatible”; most are.'
+                                        }
+                                    >
+                                        <input
+                                            className="field font-mono text-sm"
+                                            type="url"
+                                            placeholder="https://api.openai.com/v1"
+                                            value={a.address}
+                                            readOnly={!!a.key}
+                                            onChange={(e) => set({ address: e.target.value })}
+                                        />
+                                    </Field>
+                                    <Tick
+                                        label="This model can read photos"
+                                        help="Off: photo questions go to another service."
+                                        checked={a.photos}
+                                        onChange={(v) => set({ photos: v })}
+                                    />
+                                    {!a.service.free && (
+                                        <div className="grid gap-4 sm:grid-cols-2">
+                                            <Field
+                                                label="Price of what is sent (US dollars)"
+                                                error={errors[`${field}.input`]}
+                                                help="For a million tokens, called “input” on the price page."
+                                            >
+                                                <NumberBox
+                                                    value={a.input}
+                                                    max={1000}
+                                                    step="any"
+                                                    onChange={(v) => set({ input: v })}
+                                                />
+                                            </Field>
+                                            <Field
+                                                label="Price of what is written (US dollars)"
+                                                error={errors[`${field}.output`]}
+                                                help="For a million tokens, called “output”. The spending limit is counted with these prices."
+                                            >
+                                                <NumberBox
+                                                    value={a.output}
+                                                    max={1000}
+                                                    step="any"
+                                                    onChange={(v) => set({ output: v })}
+                                                />
+                                            </Field>
+                                        </div>
+                                    )}
+                                </Group>
+                            }
+                            limit={
+                                !a.service.free && (
+                                    <SpendLimit
+                                        title={title}
+                                        spent={month.dollars[a.key] ?? 0}
+                                        taka={data.taka_per_dollar}
+                                        value={a.monthly_dollars}
+                                        error={errors[`${field}.monthly_dollars`]}
+                                        onChange={(v) => set({ monthly_dollars: v })}
+                                    />
+                                )
+                            }
+                            bottom={
+                                <button type="button" className="btn-soft text-bad" onClick={() => remove(at)}>
+                                    Remove {title}
+                                </button>
+                            }
+                        />
+                    );
+                })}
+
+                <section className="card p-5 sm:p-6" aria-labelledby="add-title">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 id="add-title" className="text-lg font-bold">
+                                Add another service{' '}
+                                <span lang="bn" className="text-base font-normal text-mute">
+                                    নতুন সার্ভিস
+                                </span>
+                            </h2>
+                            <p className="mt-1 text-sm text-mute">ChatGPT, DeepSeek or any other.</p>
+                        </div>
+                        <button
+                            type="button"
+                            className="btn-soft"
+                            aria-expanded={adding}
+                            onClick={() => setAdding(!adding)}
+                        >
+                            {adding ? 'Close' : 'Add a service'}
+                        </button>
+                    </div>
+                    {errors.added && <p className="mt-2 text-sm text-bad">{errors.added}</p>}
+                    {adding && (
+                        <div className="mt-4 grid gap-3 border-t border-line pt-4 sm:grid-cols-2">
+                            {starters.map((one) => (
+                                <button
+                                    key={one.name}
+                                    type="button"
+                                    className="rounded-xl border border-line p-3 text-left hover:bg-pri-soft"
+                                    onClick={() => add(one.fill)}
+                                >
+                                    <span className="block font-semibold">{one.name}</span>
+                                    <span className="text-sm text-mute">{one.about}</span>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </section>
 
                 <section className="card p-5 sm:p-6">
                     <Field
                         label="Monthly token budget for Groq and Gemini together"
                         error={errors.ai_monthly_tokens}
-                        help={`Used this month: ${month.tokens.toLocaleString('en-US')} tokens. The site's keys stop when the budget is reached. Students' own keys go on working. 0 means no budget. Claude has its own limit in dollars.`}
+                        help={`Used this month: ${month.tokens.toLocaleString('en-US')} tokens. The site's keys stop when the budget is reached. Students' own keys go on working. 0 means no budget. Paid services have their own limits in dollars.`}
                     >
                         <NumberBox
                             value={data.ai_monthly_tokens}
@@ -523,6 +625,21 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                             onChange={(v) => setData('ai_monthly_tokens', v)}
                         />
                     </Field>
+                    <div className="mt-4">
+                        <Field
+                            label="Taka for one US dollar"
+                            error={errors.taka_per_dollar}
+                            help="Used to show the cost of paid services in taka. Change it when the rate changes."
+                        >
+                            <NumberBox
+                                value={data.taka_per_dollar}
+                                min={1}
+                                max={10_000}
+                                step="0.01"
+                                onChange={(v) => setData('taka_per_dollar', v)}
+                            />
+                        </Field>
+                    </div>
                 </section>
 
                 <div className="sticky bottom-[var(--tabbar)] z-10 flex items-center justify-end gap-3 bg-bg/90 py-3 backdrop-blur">
@@ -551,7 +668,279 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
     );
 }
 
-function TestKey({ name }: { name: Name }) {
+function SpendLimit({
+    title,
+    spent,
+    taka,
+    value,
+    error,
+    onChange,
+}: {
+    title: string;
+    spent: number;
+    taka: number;
+    value: number;
+    error?: string;
+    onChange: (v: number) => void;
+}) {
+    return (
+        <Field
+            label="Most to spend in a month (US dollars)"
+            error={error}
+            help={`Spent this month: $${spent.toFixed(2)}, about ৳${Math.round(spent * taka)}. ${title} stops when the limit is reached. Set a limit on the company’s website too.`}
+        >
+            <NumberBox value={value} min={1} max={10_000} step="0.5" onChange={onChange} />
+        </Field>
+    );
+}
+
+/** One AI service: on or off, free or paid, students' own keys, the site's key, and who may use it. */
+function ServiceCard({
+    id,
+    title,
+    company,
+    rule,
+    url,
+    s,
+    set,
+    errors,
+    field,
+    keyError,
+    secret,
+    fromEnv = false,
+    typed,
+    onType,
+    removed,
+    onRemoveKey,
+    siteWork = false,
+    isNew = false,
+    open,
+    onOpen,
+    known,
+    onLearn,
+    top,
+    model,
+    limit,
+    bottom,
+}: {
+    id: string;
+    title: string;
+    company: string;
+    rule: string;
+    url?: string;
+    s: Service;
+    set: (patch: Partial<Service>) => void;
+    errors: Record<string, string>;
+    /** Where the service is in the form, for its errors. */
+    field: string;
+    keyError?: string;
+    /** The end of the saved key, and the new one being typed. */
+    secret?: string;
+    fromEnv?: boolean;
+    typed: string;
+    onType: (v: string) => void;
+    removed: boolean;
+    onRemoveKey: (v: boolean) => void;
+    /** Whether the site's own work, such as writing questions, uses it too. */
+    siteWork?: boolean;
+    isNew?: boolean;
+    open: boolean;
+    onOpen: (v: boolean) => void;
+    known: Person[];
+    onLearn: (p: Person) => void;
+    top?: ReactNode;
+    model?: ReactNode;
+    limit?: ReactNode;
+    bottom?: ReactNode;
+}) {
+    const hasKey = !!typed || (!!secret && !removed) || fromEnv;
+    const someone = s.students || s.teachers || (s.people ?? []).length > 0;
+
+    return (
+        <section className="card p-5 sm:p-6" aria-labelledby={`${id}-title`}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                    <h2 id={`${id}-title`} className="flex flex-wrap items-center gap-2 text-lg font-bold">
+                        {title}
+                        <span className={`chip ${s.on ? 'bg-ok-soft text-ok' : 'bg-line text-mute'}`}>
+                            {s.on ? 'On' : 'Off'}
+                        </span>
+                        <span className={`chip ${s.free ? 'bg-pri-soft text-pri' : 'bg-warn-soft text-warn'}`}>
+                            {s.free ? 'Free' : 'Paid'}
+                        </span>
+                        {isNew && <span className="chip bg-warn-soft text-warn">Not saved yet</span>}
+                    </h2>
+                    <p className="mt-1 break-words text-sm text-mute">{company}</p>
+                    <p className="mt-1 text-sm">{summary(s)}</p>
+                </div>
+                <button type="button" className="btn-soft" aria-expanded={open} onClick={() => onOpen(!open)}>
+                    {open ? 'Close' : 'Change'}
+                </button>
+            </div>
+
+            {open && (
+                <div className="mt-4 space-y-6 border-t border-line pt-4">
+                    <div className="space-y-3">
+                        <Tick
+                            label={`Use ${title}`}
+                            help="Off: nothing on the site uses it."
+                            checked={s.on}
+                            onChange={(v) => set({ on: v })}
+                        />
+                        <fieldset className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                            <legend className="sr-only">Free or paid</legend>
+                            {([true, false] as const).map((free) => (
+                                <label key={String(free)} className="flex min-h-11 items-center gap-2 sm:min-h-0">
+                                    <input
+                                        type="radio"
+                                        name={`${id}-free`}
+                                        checked={s.free === free}
+                                        onChange={() => set({ free })}
+                                    />
+                                    {free ? 'Free: a key costs nothing' : 'Paid: the owner of the key pays'}
+                                </label>
+                            ))}
+                        </fieldset>
+                        <p className="rounded-xl bg-warn-soft p-3 text-sm">
+                            <b>Age rule.</b> {rule}{' '}
+                            {url && (
+                                <a
+                                    href={url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="font-medium text-pri underline"
+                                >
+                                    Read the rule
+                                </a>
+                            )}
+                        </p>
+                    </div>
+
+                    {top}
+
+                    <Group title="Students add their own key" bn="শিক্ষার্থীর নিজের কী">
+                        <Tick
+                            label="Show it to students, with the steps below"
+                            help="Each student who adds a key uses it for their own account only."
+                            checked={s.own_keys}
+                            onChange={(v) => set({ own_keys: v })}
+                        />
+                        <Field label="Page where a key is made" error={errors[`${field}.key_url`]}>
+                            <input
+                                className="field"
+                                type="url"
+                                value={s.key_url}
+                                onChange={(e) => set({ key_url: e.target.value })}
+                            />
+                        </Field>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <Field
+                                label="Steps in English"
+                                error={errors[`${field}.steps_en`]}
+                                help="One step a line. The site adds the link before them, and “Paste the key here and press Save” after them."
+                            >
+                                <textarea
+                                    className="field"
+                                    rows={6}
+                                    value={s.steps_en}
+                                    onChange={(e) => set({ steps_en: e.target.value })}
+                                />
+                            </Field>
+                            <Field label="Steps in Bangla · বাংলায় ধাপ" error={errors[`${field}.steps_bn`]}>
+                                <textarea
+                                    lang="bn"
+                                    className="field"
+                                    rows={6}
+                                    value={s.steps_bn}
+                                    onChange={(e) => set({ steps_bn: e.target.value })}
+                                />
+                            </Field>
+                        </div>
+                    </Group>
+
+                    <Group title="The site's key" bn="সাইটের কী">
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <Field
+                                label={`${title} API key`}
+                                error={keyError}
+                                help={
+                                    fromEnv && !secret
+                                        ? 'Now from the server’s .env file. A key saved here is used instead.'
+                                        : 'Kept encrypted, and never shown again.'
+                                }
+                            >
+                                <input
+                                    type="password"
+                                    autoComplete="off"
+                                    className="field"
+                                    placeholder={secret ? `Saved (${secret}). Leave empty to keep it.` : 'Not set'}
+                                    value={typed}
+                                    disabled={removed}
+                                    onChange={(e) => onType(e.target.value)}
+                                />
+                            </Field>
+                            {model}
+                        </div>
+                        {secret && (
+                            <label className="flex items-center gap-2 text-sm text-mute">
+                                <input
+                                    type="checkbox"
+                                    checked={removed}
+                                    onChange={(e) => onRemoveKey(e.target.checked)}
+                                />
+                                Remove the saved key
+                            </label>
+                        )}
+                        {(secret || fromEnv) && <TestKey name={id} />}
+                    </Group>
+
+                    <Group title="Who may use the site's key" bn="সাইটের কী কে ব্যবহার করবে">
+                        <p className="text-sm text-mute">
+                            {siteWork
+                                ? 'A student with a key of their own uses that instead. The site’s own work, such as writing questions, always uses this key.'
+                                : `People you choose here get ${title} first. Automatic work, such as filling question pools, never uses it.`}
+                        </p>
+                        <Tick label="All students" checked={s.students} onChange={(v) => set({ students: v })} />
+                        <Tick
+                            label="All teachers and other staff"
+                            checked={s.teachers}
+                            onChange={(v) => set({ teachers: v })}
+                        />
+                        <PeoplePicker
+                            id={`${id}-people`}
+                            picked={s.people ?? []}
+                            known={known}
+                            onPick={(p) => {
+                                onLearn(p);
+                                set({ people: [...(s.people ?? []), p.id] });
+                            }}
+                            onRemove={(gone) => set({ people: (s.people ?? []).filter((x) => x !== gone) })}
+                        />
+                        {s.on && someone && !hasKey && (
+                            <p className="text-sm text-warn">
+                                Add the site's key above, or the people you chose cannot use it.
+                            </p>
+                        )}
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <Field
+                                label="Requests per person in 24 hours"
+                                error={errors[`${field}.per_day`]}
+                                help="0 means no limit. One tutor answer is one request. A practice set takes a few."
+                            >
+                                <NumberBox value={s.per_day} max={10_000} onChange={(v) => set({ per_day: v })} />
+                            </Field>
+                            {limit}
+                        </div>
+                    </Group>
+
+                    {bottom}
+                </div>
+            )}
+        </section>
+    );
+}
+
+function TestKey({ name }: { name: string }) {
     const [testing, setTesting] = useState(false);
     return (
         <div className="flex flex-wrap items-center gap-3">

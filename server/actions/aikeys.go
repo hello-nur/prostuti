@@ -2,13 +2,11 @@ package actions
 
 import (
 	"context"
+	"slices"
 	"strings"
 
 	"app/settings"
 )
-
-// AIServiceTitles are the names people know the services by.
-var AIServiceTitles = map[string]string{settings.Groq: "Groq", settings.Gemini: "Gemini", settings.Claude: "Claude"}
 
 // AIKeyProblem says why text cannot be a key of the service, or "". A key from another website would only fail later, with
 // a confusing error.
@@ -24,6 +22,9 @@ func AIKeyProblem(service, key string) string {
 		return "This is not a Claude key. A Claude key starts with sk-ant-."
 	case service == settings.Gemini && (groq || claude || len(key) < 20):
 		return "This is not a Gemini key. Copy it again from Google AI Studio."
+	// An added service: its keys can look like anything but the keys of these two.
+	case !slices.Contains(settings.AIServiceNames, service) && (groq || claude || len(key) < 8):
+		return "This is a key of another service, or not a whole key. Copy it again."
 	}
 
 	return ""
@@ -46,10 +47,9 @@ func KeyServices(ctx context.Context) ([]KeyService, error) {
 	if err != nil || !cfg.StudentAI {
 		return list, err
 	}
-	saved := cfg.AIServices()
-	for _, name := range settings.AIServiceNames {
-		if s := saved.Get(name); s.On && s.OwnKeys {
-			list = append(list, KeyService{Key: name, Name: AIServiceTitles[name], Free: s.Free, URL: s.KeyURL, StepsEn: s.StepsEn, StepsBn: s.StepsBn})
+	for _, s := range cfg.AllAI() {
+		if s.On && s.OwnKeys {
+			list = append(list, KeyService{Key: s.Key, Name: s.Title, Free: s.Free, URL: s.KeyURL, StepsEn: s.StepsEn, StepsBn: s.StepsBn})
 		}
 	}
 

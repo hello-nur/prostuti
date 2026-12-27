@@ -75,9 +75,10 @@ var messages = map[string]string{
 	"working": "কাজ করছে",
 
 	// AI keys and the tutor
-	"save your key first, then test it":                          "আগে তোমার কী সংরক্ষণ করো, তারপর যাচাই করো।",
-	"paste your key first":                                       "আগে তোমার কী পেস্ট করো।",
-	"this is not a Claude key. A Claude key starts with sk-ant-": "এটি Claude কী নয়। Claude কী sk-ant- দিয়ে শুরু হয়।",
+	"save your key first, then test it":                                                                  "আগে তোমার কী সংরক্ষণ করো, তারপর যাচাই করো।",
+	"paste your key first":                                                                               "আগে তোমার কী পেস্ট করো।",
+	"this is a key of another service, or not a whole key. Copy it again":                                "এটি অন্য সার্ভিসের কী, অথবা পুরো কী নয়। আবার কপি করো।",
+	"this is not a Claude key. A Claude key starts with sk-ant-":                                         "এটি Claude কী নয়। Claude কী sk-ant- দিয়ে শুরু হয়।",
 	"this is the sign-in of a Claude plan, which Anthropic does not allow here. Make an API key instead": "এটি Claude প্ল্যানের সাইন-ইন। Anthropic এখানে এটি ব্যবহার করতে দেয় না। এর বদলে একটি API কী বানাও।",
 	"this is not a Gemini key. Copy it again from Google AI Studio":                                      "এটি Gemini কী নয়। Google AI Studio থেকে আবার কপি করো।",
 	"this AI service is not in use right now":                                                            "এই AI সার্ভিস এখন চালু নেই।",

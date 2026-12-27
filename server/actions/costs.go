@@ -34,7 +34,7 @@ type Costs struct {
 }
 
 // DailyCosts works out the costs of the days from first to last, both Bangladesh dates: AI tokens by feature at the AI
-// price, Claude at its own price, SMS parts at the SMS price, and the monthly server bill spread evenly over the days of each month.
+// price, Claude and added services at their own prices, SMS parts at the SMS price, and the monthly server bill spread evenly over the days of each month.
 func DailyCosts(ctx context.Context, first, last time.Time, cfg settings.Settings) (Costs, error) {
 	first = time.Date(first.Year(), first.Month(), first.Day(), 0, 0, 0, 0, time.UTC)
 	last = time.Date(last.Year(), last.Month(), last.Day(), 0, 0, 0, 0, time.UTC)
@@ -57,7 +57,7 @@ func DailyCosts(ctx context.Context, first, last time.Time, cfg settings.Setting
 	}
 	ai, err := db.Select[row](ctx, `select cast(created_at + interval '6 hours' as date) as day, purpose as key,
 			cast(coalesce(sum(tokens), 0) as bigint) as n
-		from ai_requests where provider <> 'claude' and created_at >= ? and created_at < ? group by 1, 2`, from, to)
+		from ai_requests where provider in ('groq', 'gemini') and created_at >= ? and created_at < ? group by 1, 2`, from, to)
 	if err != nil {
 		return c, fmt.Errorf("load AI costs: %w", err)
 	}
@@ -65,11 +65,11 @@ func DailyCosts(ctx context.Context, first, last time.Time, cfg settings.Setting
 		row
 		Micros int64 `db:"micros"`
 	}
-	claude, err := db.Select[paidRow](ctx, `select cast(created_at + interval '6 hours' as date) as day, 'claude' as key,
+	paid, err := db.Select[paidRow](ctx, `select cast(created_at + interval '6 hours' as date) as day, provider as key,
 			cast(coalesce(sum(tokens), 0) as bigint) as n, cast(coalesce(sum(micros), 0) as bigint) as micros
-		from ai_requests where provider = 'claude' and created_at >= ? and created_at < ? group by 1, 2 having sum(micros) > 0`, from, to)
+		from ai_requests where provider not in ('groq', 'gemini') and created_at >= ? and created_at < ? group by 1, 2 having sum(micros) > 0`, from, to)
 	if err != nil {
-		return c, fmt.Errorf("load Claude costs: %w", err)
+		return c, fmt.Errorf("load costs of paid AI: %w", err)
 	}
 	sms, err := db.Select[row](ctx, `select cast(created_at + interval '6 hours' as date) as day, 'sms' as key,
 			cast(coalesce(sum(segments), 0) as bigint) as n
@@ -93,7 +93,7 @@ func DailyCosts(ctx context.Context, first, last time.Time, cfg settings.Setting
 	for _, r := range ai {
 		put("ai", r, float64(r.Count)*cfg.AITakaPerMillion/1_000_000)
 	}
-	for _, r := range claude {
+	for _, r := range paid {
 		put("ai", r.row, float64(r.Micros)*cfg.TakaPerDollar/1_000_000)
 	}
 	for _, r := range sms {

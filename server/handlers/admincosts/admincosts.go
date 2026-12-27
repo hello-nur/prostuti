@@ -66,8 +66,14 @@ func Index(r *web.Request) *web.Response {
 		}
 	}
 
+	names := map[string]string{}
+	for _, service := range cfg.AllAI() {
+		names[service.Key] = service.Title
+	}
+
 	return inertia.Render("Admin/Costs", inertia.Props{
 		"costs":    costs,
+		"aiNames":  names,
 		"prices":   Form{AITakaPerMillion: cfg.AITakaPerMillion, SMSTaka: cfg.SMSTaka, ServerTakaPerMonth: cfg.ServerTakaPerMonth},
 		"sponsors": sponsors,
 		"tracks":   options,

@@ -66,21 +66,20 @@ func StudentAI(ctx context.Context, userID int64) (AIAccess, settings.Settings, 
 		return AIAccess{}, cfg, err
 	}
 
-	saved := cfg.AIServices()
 	own := map[string]bool{}
 	// Without a service to add a key for, there is nothing a person can do: AI is off for them.
 	none := ErrStudyAIOff
-	for _, name := range settings.AIServiceNames {
-		if s := saved.Get(name); s.On && s.OwnKeys {
+	for _, s := range cfg.AllAI() {
+		if s.On && s.OwnKeys {
 			none = ErrNoAIKey
-			if keys.Get(name) != "" {
-				own[name] = true
+			if keys.Get(s.Key) != "" {
+				own[s.Key] = true
 			}
 		}
 	}
 	client, err := services.AIFor(ctx, func(name string, s settings.AIService) bool {
-		// Beside keys of their own, a person keeps the site's Claude when an admin gave it to them.
-		return s.Lets(userID, staff) && (len(own) == 0 || name == settings.Claude)
+		// Beside keys of their own, a person keeps the site's Claude or added service when an admin gave it to them.
+		return s.Lets(userID, staff) && (len(own) == 0 || !settings.SiteWork(name))
 	})
 	if err != nil {
 		return AIAccess{}, cfg, err
@@ -100,8 +99,8 @@ func StudentAI(ctx context.Context, userID int64) (AIAccess, settings.Settings, 
 	return AIAccess{Client: client}, cfg, nil
 }
 
-// StaffAI is the AI a staff member's work with questions runs on: the site's Groq and Gemini keys, and Claude when an
-// admin gave it to them. Without a person it is the site's own work.
+// StaffAI is the AI a staff member's work with questions runs on: the site's Groq and Gemini keys, and Claude or an
+// added service when an admin gave it to them. Without a person it is the site's own work.
 func StaffAI(ctx context.Context, userID *int64) (*ai.Client, error) {
 	if userID == nil {
 		return services.AI(ctx)
@@ -111,7 +110,7 @@ func StaffAI(ctx context.Context, userID *int64) (*ai.Client, error) {
 		return nil, err
 	}
 	client, err := services.AIFor(ctx, func(name string, s settings.AIService) bool {
-		return s.On && name != settings.Claude || s.Lets(*userID, staff)
+		return s.On && settings.SiteWork(name) || s.Lets(*userID, staff)
 	})
 	if err != nil {
 		return nil, err
@@ -176,7 +175,15 @@ func SiteAIOn(ctx context.Context) bool {
 func StudentAIKey(ctx context.Context, userID int64) (models.AIKey, error) {
 	key, err := model.Query[models.AIKey]().WhereEq("user_id", userID).First(ctx)
 	if db.IsNotFound(err) {
-		return models.AIKey{UserID: userID}, nil
+		key, err = models.AIKey{UserID: userID}, nil
+	}
+	if err != nil {
+		return key, err
+	}
+	added, err := model.Query[models.AddedAIKey]().WhereEq("user_id", userID).Get(ctx)
+	key.Added = map[string]string{}
+	for _, a := range added {
+		key.Added[a.Service] = a.Key.Value
 	}
 
 	return key, err
