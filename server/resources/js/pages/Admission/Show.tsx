@@ -534,7 +534,7 @@ function Mock({
                 </p>
             </div>
 
-            <div className="sticky bottom-[calc(var(--tabbar)+0.75rem)] z-20 mt-4 lg:bottom-4">
+            <div data-bottom-bar className="sticky bottom-[calc(var(--tabbar)+0.75rem)] z-20 mt-4 lg:bottom-4">
                 <button
                     type="button"
                     className="btn-pri w-full py-3 text-base shadow-lg"

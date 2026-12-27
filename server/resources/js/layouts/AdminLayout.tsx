@@ -2,6 +2,7 @@ import { Head, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import AdminHeader from '@/components/AdminHeader';
 import { AdminSideMenu, AdminTabBar, AdminTrail } from '@/components/AdminNav';
+import ChatBubble from '@/components/ChatBubble';
 import Flash from '@/components/Flash';
 import TeacherLayout from '@/layouts/TeacherLayout';
 import type { SharedProps } from '@/types';
@@ -24,6 +25,7 @@ export default function AdminLayout({ title, children }: { title: string; childr
                 {children}
             </main>
             <AdminTabBar />
+            <ChatBubble />
             <Flash />
         </div>
     );

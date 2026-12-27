@@ -314,7 +314,7 @@ function render() {
   $("#app").innerHTML =
     (out.top === false ? "" : '<header class="top">' + lead + "<h1>" + (out.title || "") + "</h1>" + (out.right || "") + "</header>") +
     '<main class="' + (out.nav === false ? "noNav" : "") + '">' + out.html + "</main>" +
-    (out.nav === false ? "" : '<nav class="nav"><div class="in">' + tabs.map(t => '<button data-a="tab" data-v="' + t[0] + '" class="' + (root === t[0] ? "on" : "") + '">' + svg(t[0] === "subjects" ? "book" : t[0] === "progress" ? "prog" : t[0] === "tutor" ? "ai" : t[0]) + "<span>" + t[1] + "</span></button>").join("") + "</div></nav>");
+    (out.nav === false ? "" : '<nav class="nav"><div class="in">' + tabs.map(t => '<button data-a="tab" data-v="' + t[0] + '" class="' + (root === t[0] ? "on" : "") + '">' + svg(t[0] === "subjects" ? "book" : t[0] === "progress" ? "prog" : t[0] === "tutor" ? "ai" : t[0]) + "<span>" + t[1] + "</span></button>").join("") + "</div></nav>" + (S.acct && cur.v !== "tutor" ? chatBubble() : ""));
   if (out.after) out.after();
   syncBars();
 }
@@ -2665,6 +2665,11 @@ ACT.grReport = d => ask(L("Report this group?", "গ্রুপটি রিপ
    whom, and whether they type or send ready-made messages. An open chat asks for news every few seconds. ---- */
 let chatCache = null, chatNow = null, chatTimer = null, chatOlder = 0, chatText = "", chatOut = [], chatFile = null, chatErr = "";
 const chatButton = id => '<button class="btn line" data-a="chStart" data-id="' + id + '">💬 ' + L("Message", "বার্তা") + "</button>";
+// The way to the chats: a round button over the bottom bar, with how many have something new.
+function chatBubble() {
+  const n = S.acct.chats || 0, name = L("Messages", "বার্তা");
+  return '<button class="bubble" data-a="go" data-v="dms" aria-label="' + name + (n ? L(", " + N(n) + " new", ", " + N(n) + "টি নতুন") : "") + '"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 3C6.8 3 3 6.7 3 11.400c0 2.500 1.100 4.700 2.900 6.200V21l3.100-1.700c.9.300 1.900.4 3 .4 5.200 0 9-3.700 9-8.300S17.200 3 12 3Z" fill="currentColor"/><path d="M8 11.500h.01M12 11.500h.01M16 11.500h.01" stroke="var(--pri)" stroke-width="2.4" stroke-linecap="round"/></svg>' + (n ? "<b>" + N(n) + "</b>" : "") + "</button>";
+}
 const chatTime = at => new Date(at).toLocaleString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 const chatWords = m => esc(bn() && m.body_bn ? m.body_bn : m.body);
 function openChat(id) { chatNow = null; chatOlder = 0; chatText = ""; chatOut = []; chatFile = null; chatErr = ""; go("dm", { id: Number(id) }); }
@@ -2677,8 +2682,8 @@ VIEWS.dms = function () {
   if (d == null) html = '<div class="empty"><span class="spin"></span></div>';
   else if (d.error) html = '<div class="empty"><div class="art">📡</div>' + esc(d.error) + "</div>";
   else {
-    html = d.chats.length ? '<div class="list card" style="padding:0">' + d.chats.map(c => '<button class="li" data-a="chOpen" data-id="' + c.id + '"><span class="t"><b>' + esc(c.name) + '</b><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (c.mine ? L("You: ", "তুমি: ") : "") + (c.type === "file" ? "📎 " + (c.body ? "" : L("Photo or file", "ছবি বা ফাইল")) : "") + chatWords(c) + '</span></span><span class="tiny mute">' + chatTime(c.last_at) + "</span>" + (c.unread ? '<span class="pill r">' + N(c.unread) + "</span>" : "") + "</button>").join("") + "</div>" : '<div class="empty"><div class="art">💬</div>' + L("No messages yet.", "এখনো কোনো বার্তা নেই।") + "</div>";
-    html += '<div class="card"><h3 style="margin:0">' + L("New chat", "নতুন চ্যাট") + "</h3>" + (d.contacts.length ? d.contacts.map(c => '<div class="li" style="padding:9px 0"><span class="t"><b>' + esc(c.name) + "</b><span>" + (c.kind === "class" ? L("Teacher", "শিক্ষক") + " · " + esc(c.about) : L("Friend", "বন্ধু")) + "</span></span>" + chatButton(c.user_id) + "</div>").join("")
+    html = d.chats.length ? '<div class="list card" style="padding:0">' + d.chats.map(c => '<button class="li" data-a="chOpen" data-id="' + c.id + '">' + chatFace(c.name, c.online) + '<span class="t"><b>' + esc(c.name) + '</b><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (c.mine ? L("You: ", "তুমি: ") : "") + (c.type === "file" ? "📎 " + (c.body ? "" : L("Photo or file", "ছবি বা ফাইল")) : "") + chatWords(c) + '</span></span><span class="tiny mute">' + chatLast(c.last_at) + "</span>" + (c.unread ? '<span class="pill r">' + N(c.unread) + "</span>" : "") + "</button>").join("") + "</div>" : '<div class="empty"><div class="art">💬</div>' + L("No messages yet.", "এখনো কোনো বার্তা নেই।") + "</div>";
+    html += '<div class="card"><h3 style="margin:0">' + L("New chat", "নতুন চ্যাট") + "</h3>" + (d.contacts.length ? d.contacts.map(c => '<div class="li" style="padding:9px 0">' + chatFace(c.name) + '<span class="t"><b>' + esc(c.name) + "</b><span>" + (c.kind === "class" ? L("Teacher", "শিক্ষক") + " · " + esc(c.about) : L("Friend", "বন্ধু")) + "</span></span>" + chatButton(c.user_id) + "</div>").join("")
       : '<p class="small mute">' + L("You can write to your friends and to the teachers of your classes.", "তুমি তোমার বন্ধুদের ও তোমার ক্লাসের শিক্ষকদের লিখতে পারো।") + '</p><button class="btn line block" data-a="go" data-v="friends">' + L("Find friends", "বন্ধু খোঁজো") + "</button>") + "</div>";
   }
   return {
@@ -2707,53 +2712,118 @@ async function chatLook(id) {
   if (JSON.stringify(chatNow) === before) return;
   chatDraw();
 }
-// Draws the chat again and keeps what the student is typing and where they are reading.
+const chatEnd = () => window.scrollTo(0, document.body.scrollHeight);
+const chatLow = () => window.scrollY + window.innerHeight > document.body.scrollHeight - 160;
+let chatFoot = "", chatFirst = 0;
+// Draws only what changed, so that the box, its keyboard and a half-written Bangla word stay as they are.
 function chatDraw() {
-  const el = $("#chText"), writing = el && document.activeElement === el;
-  const y = window.scrollY, low = y + window.innerHeight > document.body.scrollHeight - 160;
-  render();
-  if (writing && $("#chText")) $("#chText").focus();
-  window.scrollTo(0, low ? document.body.scrollHeight : y);
+  const log = $("#dmLog"), c = chatNow;
+  if (!log || !c || c.error) { render(); chatEnd(); return; }
+  const low = chatLow(), y = window.scrollY, tall = document.body.scrollHeight, first = chatFirst;
+  log.innerHTML = dmLog(c);
+  $("#dmSub").textContent = dmSub(c);
+  const foot = dmFoot(c);
+  if (foot !== chatFoot) {
+    const writing = document.activeElement === $("#chText");
+    $("#dmFoot").innerHTML = chatFoot = foot;
+    dmBind();
+    if (writing && $("#chText")) $("#chText").focus();
+  } else dmText();
+  // Someone reading older messages stays where they are, also when even older ones come in above.
+  if (low) chatEnd(); else window.scrollTo(0, first !== chatFirst ? y + document.body.scrollHeight - tall : y);
 }
 // A photo or file on a message, and when it is deleted.
 function chatFileHtml(m) {
   const f = m.file; if (!f) return "";
-  if (f.gone) return '<i class="mute">⏱ ' + (f.image ? L("This photo was deleted.", "ছবিটি মুছে গেছে।") : L("This file was deleted.", "ফাইলটি মুছে গেছে।")) + "</i>";
-  return (f.image ? '<img src="' + esc(f.url) + '" alt="' + esc(f.name) + '" width="' + f.width + '" height="' + f.height + '" style="display:block;max-width:100%;width:auto;height:auto;max-height:320px;border-radius:12px">' : "<b>📎 " + esc(f.name) + "</b>") +
-    '<span class="tiny mute" style="display:block;margin-top:4px">' + L("Will be deleted on " + chatTime(f.expires_at), chatTime(f.expires_at) + "-এ মুছে যাবে") + "</span>";
+  if (f.gone) return '<i class="dim">⏱ ' + (f.image ? L("This photo was deleted.", "ছবিটি মুছে গেছে।") : L("This file was deleted.", "ফাইলটি মুছে গেছে।")) + "</i>";
+  return (f.image ? '<img data-a="chPhoto" data-id="' + m.id + '" src="' + esc(f.url) + '" alt="' + esc(f.name) + '" width="' + f.width + '" height="' + f.height + '">' : "<b>📄 " + esc(f.name) + "</b>") +
+    '<span class="when">' + L("Will be deleted on " + chatTime(f.expires_at), chatTime(f.expires_at) + "-এ মুছে যাবে") + "</span>";
 }
-const chatWaiting = (o, i) => '<div style="justify-self:end;max-width:85%"><div class="card" style="margin:0;white-space:pre-line;overflow-wrap:anywhere;padding:10px 14px;opacity:.7;background:var(--pri-soft,var(--card))">' + (o.file ? (o.file.image ? '<img src="' + o.file.data + '" alt="" style="display:block;max-width:100%;max-height:320px;border-radius:12px">' : "📎 " + esc(o.file.name)) : "") + esc(o.text) + '</div><span class="tiny mute">' +
-  (o.failed ? L("Not sent", "পাঠানো যায়নি") + ' <button class="linkbtn small" data-a="chAgain" data-i="' + i + '">' + L("Send again", "আবার পাঠাও") + '</button> <button class="linkbtn small" data-a="chDrop" data-i="' + i + '">' + L("Remove", "বাদ দাও") + "</button>" : L("Sending…", "পাঠানো হচ্ছে…")) + "</span></div>";
+const chatClock = at => new Date(at).toLocaleTimeString(bn() ? "bn-BD" : "en-GB", { hour: "numeric", minute: "2-digit" });
+function chatDay(at) {
+  const day = new Date(at), ago = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(day).setHours(0, 0, 0, 0)) / 86400000);
+  return ago === 0 ? L("Today", "আজ") : ago === 1 ? L("Yesterday", "গতকাল") : day.toLocaleDateString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "long" });
+}
+// The time of a message today, and the day of an older one.
+const chatLast = at => chatDay(at) === L("Today", "আজ") ? chatClock(at) : chatDay(at);
+const chatFace = (name, online) => '<span class="face" aria-hidden="true">' + esc(Array.from(name)[0] || "").toUpperCase() + (online ? "<i></i>" : "") + "</span>";
+const TICK = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12.5 7 17.5 16.5 7"/>', SEEN_TICK = '<path d="M11.5 16.5 12.500 17.5 22 7"/>';
+const chatTick = seen => '<span role="img" aria-label="' + (seen ? L("Seen", "দেখেছে") : L("Sent", "পাঠানো হয়েছে")) + '">' + TICK + (seen ? SEEN_TICK : "") + "</svg></span>";
+const chatWaiting = (o, i) => '<div class="dmrow me end"><div class="msg dm u' + (o.file && o.file.image ? " pic" : "") + '" style="opacity:.7">' + (o.file ? (o.file.image ? '<img src="' + o.file.data + '" alt="">' : "📄 " + esc(o.file.name) + " ") : "") + esc(o.text) + (o.failed ? "" : '<span class="at">' + L("Sending…", "পাঠানো হচ্ছে…") + "</span>") + "</div>" +
+  (o.failed ? '<span class="tiny mute">' + L("Not sent", "পাঠানো যায়নি") + ' <button class="linkbtn small" data-a="chAgain" data-i="' + i + '">' + L("Send again", "আবার পাঠাও") + '</button> <button class="linkbtn small" data-a="chDrop" data-i="' + i + '">' + L("Remove", "বাদ দাও") + "</button></span>" : "") + "</div>";
+// Messages of one writer within five minutes stand close together, and the last one points to its writer.
+const chatTogether = (a, b) => a && b && a.mine === b.mine && new Date(b.created_at) - new Date(a.created_at) < 300000 && chatDay(a.created_at) === chatDay(b.created_at);
+const dmSub = c => c.typing ? L("typing…", "লিখছে…") : c.online ? L("Online", "অনলাইন") : "";
+function dmLog(c) {
+  chatFirst = c.messages.length ? c.messages[0].id : 0;
+  return (c.more ? '<button class="btn line" style="align-self:center;min-height:40px;margin-bottom:10px" data-a="chOlder">' + L("Show older messages", "পুরোনো বার্তা দেখাও") + "</button>" : "") +
+    '<p class="dmnote">' + (c.kind === "class" ? L("To keep students safe, the Prostuti team can read chats between teachers and students.", "শিক্ষার্থীদের নিরাপত্তার জন্য প্রস্তুতি টিম শিক্ষক ও শিক্ষার্থীর চ্যাট পড়তে পারে।") : L("If someone reports a message, the Prostuti team can read it.", "কেউ কোনো বার্তা রিপোর্ট করলে প্রস্তুতি টিম সেটি পড়তে পারে।")) + (c.typed ? " " + L("No phone numbers, emails or links.", "ফোন নম্বর, ইমেইল বা লিংক দেওয়া যাবে না।") : "") + "</p>" +
+    c.messages.map((m, i) => {
+      const before = c.messages[i - 1], end = !chatTogether(m, c.messages[i + 1]), pic = m.file && m.file.image && !m.file.gone;
+      return (!before || chatDay(before.created_at) !== chatDay(m.created_at) ? '<span class="dmday">' + chatDay(m.created_at) + "</span>" : "") +
+        '<div class="dmrow ' + (m.mine ? "me" : "") + (end ? " end" : "") + '"><button class="msg dm ' + (m.mine ? "u" : "a") + (pic ? " pic" : "") + '" data-a="chMore" data-id="' + m.id + '">' + chatFileHtml(m) + "<span>" + chatWords(m) + '</span><span class="at">' + chatClock(m.created_at) + (m.mine ? chatTick(m.id <= c.seen_id) : "") + "</span></button>" +
+        (m.hidden ? '<div class="tiny mute">' + L("Only you can see this. Our team is checking it.", "শুধু তুমি এটি দেখছ। আমাদের টিম যাচাই করছে।") + "</div>" : "") + (m.worry ? '<div class="card small" style="margin:6px 0 0">' + esc(bn() ? c.help_bn : c.help_en) + "</div>" : "") + "</div>";
+    }).join("") + chatOut.map(chatWaiting).join("") + (c.typing ? '<div class="dmrow end"><div class="msg dm a dots" aria-label="' + L("typing…", "লিখছে…") + '"><i></i><i></i><i></i></div></div>' : "");
+}
+// The box to write in. What is in it stays out of this text, so that writing does not draw it again.
+function dmFoot(c) {
+  if (c.stopped) return '<div class="card row" style="margin:0"><span class="grow small">' + L("You stopped messages in this chat.", "তুমি এই চ্যাটে বার্তা বন্ধ করেছ।") + '</span><button class="btn line" data-a="chStop" data-on="">' + L("Allow again", "আবার চালু করো") + "</button></div>";
+  if (!c.open) return '<div class="card small mute" style="margin:0;text-align:center">' + L("You cannot write in this chat right now.", "এই চ্যাটে এখন লেখা যাবে না।") + "</div>";
+  const write = L("Write a message", "বার্তা লেখো"), send = L("Send", "পাঠাও"), add = L("Send a photo or file", "ছবি বা ফাইল পাঠাও");
+  return (chatErr ? '<p class="dmbad" role="alert">' + esc(chatErr) + "</p>" : "") +
+    (c.typed ? "" : '<p class="tiny mute" style="margin:0 0 6px;text-align:center">' + L("Tap a message to send it", "পাঠাতে একটি বার্তায় চাপ দাও") + "</p>") +
+    (chatFile && c.files ? '<div class="card row" style="margin:0 0 8px;padding:8px">' + (chatFile.image ? '<img src="' + chatFile.data + '" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px">' : '<span style="font-size:28px">📄</span>') + '<span class="grow small" style="overflow-wrap:anywhere"><b>' + esc(chatFile.name) + '</b><span class="tiny mute" style="display:block">' + L("Photos and files are deleted after " + N(c.files.hours) + " hours.", "ছবি ও ফাইল " + N(c.files.hours) + " ঘণ্টা পর মুছে যায়।") + '</span></span><button class="iconbtn" data-a="chNoFile" aria-label="' + L("Remove", "বাদ দাও") + '">✕</button></div>'
+      : '<div id="dmReady" class="' + (c.typed ? "line" : "") + '">' + c.ready.map((m, i) => '<button class="chip" data-a="chReady" data-i="' + i + '">' + esc(bn() ? m.bn : m.en) + "</button>").join("") + "</div>") +
+    (c.typed ? '<div class="dmbox"><div class="in2"><textarea id="chText" rows="1" maxlength="1000" aria-label="' + write + '" placeholder="' + write + '"></textarea>' + (c.files ? '<button class="iconbtn" data-a="chFile" aria-label="' + add + '">📎</button>' : "") + '</div><button class="dmsend" data-a="chSend" aria-label="' + send + '"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.500 20.500 21.500 12 3.500 3.500 5 10.500 14 12 5 13.500z"/></svg></button></div>' : "");
+}
+let chatTold = 0;
+// Puts what is written in the box, makes the box as high as its lines, and offers ready messages only while it is empty.
+function dmText() {
+  const el = $("#chText"); if (!el) return;
+  if (el.value !== chatText) el.value = chatText;
+  el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 128) + "px";
+  if ($("#dmReady")) $("#dmReady").hidden = !!chatText;
+  $(".dmsend").disabled = !chatText.trim() && !chatFile;
+}
+function dmBind() {
+  const el = $("#chText"); if (!el) return;
+  dmText();
+  el.oninput = () => {
+    const low = chatLow();
+    chatText = el.value; dmText();
+    if (low) chatEnd();
+    if (chatText && chatNow && Date.now() - chatTold > 3000) { chatTold = Date.now(); api("POST", "/chats/" + chatNow.id + "/typing"); }
+  };
+  // The keyboard takes half the screen: the last message moves up with the box.
+  el.onfocus = () => { if (chatLow()) setTimeout(chatEnd, 300); };
+  $(".dmsend").onpointerdown = e => e.preventDefault(); // keeps the keyboard open
+}
 function chatStop() { clearInterval(chatTimer); chatTimer = null; }
 VIEWS.dm = function (p) {
   const c = chatNow, title = c && c.name ? esc(c.name) : L("Messages", "বার্তা");
   if (!S.acct) return needAcct(title);
-  let html;
-  if (!c) html = '<div class="empty"><span class="spin"></span></div>';
-  else if (c.error) html = '<div class="empty"><div class="art">📡</div>' + esc(c.error) + "</div>";
-  else {
-    const last = c.messages[c.messages.length - 1], one = L("Messages here", "এখানকার বার্তা");
-    html = '<p class="tiny mute" style="text-align:center">' + (c.kind === "class" ? L("To keep students safe, the Prostuti team can read chats between teachers and students.", "শিক্ষার্থীদের নিরাপত্তার জন্য প্রস্তুতি টিম শিক্ষক ও শিক্ষার্থীর চ্যাট পড়তে পারে।") : L("If someone reports a message, the Prostuti team can read it.", "কেউ কোনো বার্তা রিপোর্ট করলে প্রস্তুতি টিম সেটি পড়তে পারে।")) + "</p>" +
-      (c.more ? '<button class="btn line block" data-a="chOlder">' + L("Show older messages", "পুরোনো বার্তা দেখাও") + "</button>" : "") +
-      '<div role="log" aria-label="' + one + '" style="display:grid;gap:8px;margin:10px 0">' + c.messages.map(m => '<div style="justify-self:' + (m.mine ? "end" : "start") + ';max-width:85%"><button class="card" style="display:block;margin:0;border:0;text-align:start;white-space:pre-line;overflow-wrap:anywhere;padding:10px 14px' + (m.mine ? ";background:var(--pri-soft,var(--card))" : "") + '" data-a="chMore" data-id="' + m.id + '">' + chatFileHtml(m) + chatWords(m) + '</button><span class="tiny mute">' + chatTime(m.created_at) + (m.mine && m === last && c.seen_id >= m.id ? " · " + L("Seen", "দেখেছে") : "") + "</span>" +
-        (m.hidden ? '<div class="tiny mute">' + L("Only you can see this. Our team is checking it.", "শুধু তুমি এটি দেখছ। আমাদের টিম যাচাই করছে।") + "</div>" : "") + (m.worry ? '<div class="card small" style="margin:6px 0 0">' + esc(bn() ? c.help_bn : c.help_en) + "</div>" : "") + "</div>").join("") + chatOut.map(chatWaiting).join("") + "</div>";
-    if (c.stopped) html += '<div class="card row"><span class="grow small">' + L("You stopped messages in this chat.", "তুমি এই চ্যাটে বার্তা বন্ধ করেছ।") + '</span><button class="btn line" data-a="chStop" data-on="">' + L("Allow again", "আবার চালু করো") + "</button></div>";
-    else if (!c.open) html += '<div class="card small mute">' + L("You cannot write in this chat right now.", "এই চ্যাটে এখন লেখা যাবে না।") + "</div>";
-    else html += '<div class="card">' + (chatErr ? '<p class="small" role="alert" style="margin:0 0 8px;color:var(--red)">' + esc(chatErr) + "</p>" : "") + '<div class="row' + (c.typed ? '" style="gap:8px;overflow-x:auto;padding-bottom:4px"' : ' wrap" style="gap:8px"') + '>' + c.ready.map((m, i) => '<button class="chip" style="flex:none" data-a="chReady" data-i="' + i + '">' + esc(bn() ? m.bn : m.en) + "</button>").join("") + "</div>" +
-      (chatFile ? '<div class="row small" style="margin-top:10px"><span class="grow" style="overflow-wrap:anywhere">📎 ' + esc(chatFile.name) + '</span><button class="linkbtn small" data-a="chNoFile">' + L("Remove", "বাদ দাও") + "</button></div>" : "") +
-      (c.typed ? '<div class="row" style="margin-top:10px">' + (c.files ? '<button class="iconbtn" data-a="chFile" aria-label="' + L("Send a photo or file", "ছবি বা ফাইল পাঠাও") + '">📎</button>' : "") + '<textarea id="chText" class="in grow" rows="2" maxlength="1000" aria-label="' + L("Write a message", "বার্তা লেখো") + '" placeholder="' + L("Write a message", "বার্তা লেখো") + '">' + esc(chatText) + '</textarea><button class="btn" data-a="chSend">' + L("Send", "পাঠাও") + '</button></div><div class="tiny mute" style="margin-top:6px">' + L("No phone numbers, emails or links.", "ফোন নম্বর, ইমেইল বা লিংক দেওয়া যাবে না।") + (c.files ? " " + L("Photos and files are deleted after " + N(c.files.hours) + " hours.", "ছবি ও ফাইল " + N(c.files.hours) + " ঘণ্টা পর মুছে যায়।") : "") + "</div>" : "") + "</div>";
-    html += '<div class="row" style="justify-content:center"><button class="linkbtn small" data-a="chMute">' + (c.muted ? L("Turn notifications on", "নোটিফিকেশন চালু করো") : L("Mute", "নোটিফিকেশন বন্ধ করো")) + "</button>" + (c.stopped ? "" : '<button class="linkbtn small" data-a="chStop" data-on="1">' + L("Stop messages", "বার্তা বন্ধ করো") + "</button>") + "</div>";
-  }
+  const ready = c && !c.error;
+  chatFoot = ready ? dmFoot(c) : "";
   return {
-    title, nav: false, html,
+    title: ready ? '<span class="dmwho">' + chatFace(c.name) + "<span>" + title + '<small id="dmSub">' + dmSub(c) + "</small></span></span>" : title, nav: false,
+    right: ready ? '<button class="iconbtn" data-a="chMenu" aria-label="' + L("Chat options", "চ্যাটের অপশন") + '">⋮</button>' : "",
+    html: !c ? '<div class="empty"><span class="spin"></span></div>' : c.error ? '<div class="empty"><div class="art">📡</div>' + esc(c.error) + "</div>"
+      : '<div id="dmLog" role="log" aria-label="' + L("Messages here", "এখানকার বার্তা") + '">' + dmLog(c) + '</div><div id="dmFoot">' + chatFoot + "</div>",
     after: () => {
-      const el = $("#chText"); if (el) el.oninput = () => { chatText = el.value; };
-      const last = c && c.messages && c.messages.length ? c.messages[c.messages.length - 1].id : 0;
-      if (last && p.last !== last) { p.last = last; window.scrollTo(0, document.body.scrollHeight); }
-      if (!c) chatLook(p.id);
+      if (ready) { dmBind(); chatEnd(); } else if (!c) chatLook(p.id);
       if (!chatTimer) chatTimer = setInterval(() => { const cur = stack[stack.length - 1]; if (!cur || cur.v !== "dm") return chatStop(); if (!document.hidden && !chatOut.some(o => !o.failed)) chatLook(cur.p.id); }, 3000);
     }
   };
+};
+ACT.chMenu = () => choices(esc(chatNow.name), [
+  [chatNow.muted ? L("Turn notifications on", "নোটিফিকেশন চালু করো") : L("Mute", "নোটিফিকেশন বন্ধ করো"), () => ACT.chMute()],
+  ...(chatNow.stopped ? [] : [[L("Stop messages", "বার্তা বন্ধ করো"), () => ACT.chStop({ on: "1" })]])
+]);
+// A photo over the whole screen; a tap closes it.
+ACT.chPhoto = d => {
+  const m = chatNow.messages.find(x => x.id === Number(d.id)); if (!m || !m.file) return;
+  modal('<img src="' + esc(m.file.url) + '" alt="' + esc(m.file.name) + '" data-a="closeModal" style="width:100%;height:100%;object-fit:contain">');
+  $(".modal").classList.add("photo");
 };
 const chatDo = async (method, path, body, ok) => {
   const id = chatNow.id, r = await api(method, "/chats/" + id + path, body);
@@ -2764,7 +2834,7 @@ const chatDo = async (method, path, body, ok) => {
 };
 // Messages show at once and go to the server one after another, so that they arrive in order.
 let dmBusy = false;
-function chatAdd(o) { chatErr = ""; chatOut.push(o); chatDraw(); window.scrollTo(0, document.body.scrollHeight); chatPush(); }
+function chatAdd(o) { chatErr = ""; chatOut.push(o); chatDraw(); chatEnd(); chatPush(); }
 async function chatPush() {
   const o = chatOut.find(x => !x.failed), id = chatNow && chatNow.id, list = chatOut;
   if (dmBusy || !o || !id) return;
@@ -2784,7 +2854,7 @@ async function chatPush() {
 ACT.chReady = d => { const i = Number(d.i), m = chatNow.ready[i]; chatAdd({ ready: true, text: bn() ? m.bn : m.en, body: { ready: i } }); };
 ACT.chSend = () => {
   const text = $("#chText").value.trim(), file = chatFile; if (!text && !file) return;
-  chatText = ""; chatFile = null;
+  chatText = ""; chatFile = null; chatTold = 0;
   chatAdd({ text, file, body: file ? { body: text, name: file.name, data: file.data } : { body: text } });
 };
 ACT.chAgain = d => { chatOut[d.i].failed = false; chatDraw(); chatPush(); };
@@ -2818,8 +2888,8 @@ ACT.chMute = () => chatDo("PUT", "", { muted: !chatNow.muted });
 ACT.chStop = d => d.on ? ask(L("Stop messages with " + chatNow.name + "?", chatNow.name + "-এর সাথে বার্তা বন্ধ করবে?"), L("Nobody can write in this chat until you allow it again. We do not tell them.", "তুমি আবার চালু না করা পর্যন্ত এই চ্যাটে কেউ লিখতে পারবে না। আমরা তাকে জানাব না।"), L("Stop messages", "বার্তা বন্ধ করো"), () => chatDo("PUT", "", { stopped: true }), true) : chatDo("PUT", "", { stopped: false });
 ACT.chMore = d => {
   const m = chatNow.messages.find(x => x.id === Number(d.id)); if (!m) return;
-  const open = m.file && !m.file.gone ? [[m.file.image ? L("See the photo larger", "ছবিটি বড় করে দেখো") : L("Open the file", "ফাইলটি খোলো"), () => { if (NB && NB.openUrl) NB.openUrl(m.file.url); else window.open(m.file.url, "_blank", "noopener"); }]] : [];
-  choices(m.mine ? L("Your message", "তোমার বার্তা") : esc(chatNow.name), [...open, m.mine
+  const words = bn() && m.body_bn ? m.body_bn : m.body, open = m.file && !m.file.gone ? [[m.file.image ? L("See the photo larger", "ছবিটি বড় করে দেখো") : L("Open the file", "ফাইলটি খোলো"), () => { if (NB && NB.openUrl) NB.openUrl(m.file.url); else window.open(m.file.url, "_blank", "noopener"); }]] : [];
+  choices(m.mine ? L("Your message", "তোমার বার্তা") : esc(chatNow.name), [...open, ...(words && navigator.clipboard ? [[L("Copy", "কপি করো"), () => navigator.clipboard.writeText(words).then(() => toast(L("Copied", "কপি হয়েছে")), () => {})]] : []), m.mine
     ? [L("Delete for both", "দুজনের কাছ থেকেই মুছে ফেলো"), () => chatDo("DELETE", "/messages/" + m.id)]
     : [L("Report and stop messages", "রিপোর্ট করো ও বার্তা বন্ধ করো"), () => askText(L("What is wrong with this message? (optional)", "বার্তাটিতে সমস্যা কী? (না লিখলেও চলবে)"), "", L("Report", "রিপোর্ট"), v => chatDo("POST", "/messages/" + m.id + "/reports", { reason: v.slice(0, 300) }, L("Thank you. Our team will look at it.", "ধন্যবাদ। আমাদের টিম দেখবে।")))]]);
 };

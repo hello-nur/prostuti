@@ -774,7 +774,10 @@ export default function SettingsPage({
                         </Field>
                     </Section>
 
-                    <div className="sticky bottom-[var(--tabbar)] z-10 flex items-center justify-end gap-3 bg-bg/90 py-3 backdrop-blur">
+                    <div
+                        data-bottom-bar
+                        className="sticky bottom-[var(--tabbar)] z-10 flex items-center justify-end gap-3 bg-bg/90 py-3 backdrop-blur"
+                    >
                         <span role="status" className="text-sm">
                             {form.processing ? (
                                 <span className="text-mute">Saving…</span>

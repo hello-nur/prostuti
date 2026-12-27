@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"go.laravel.com/cache"
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
@@ -306,6 +307,8 @@ type ChatRow struct {
 	LastAt time.Time              `json:"last_at" db:"last_at"`
 	Unread int                    `json:"unread" db:"unread"`
 	Muted  bool                   `json:"muted" db:"muted"`
+	// Online is true only for a friend who shows other students when they are here.
+	Online bool `json:"online" db:"online"`
 }
 
 // seenMessage is true for a message m that the reader may see: a hidden one is there only for its writer, a deleted one
@@ -316,10 +319,12 @@ const seenMessage = `(m.deleted_at is null and (m.expires_at is null or m.expire
 // ChatsOf lists the person's chats, the latest first.
 func ChatsOf(ctx context.Context, userID int64) ([]ChatRow, error) {
 	return db.Select[ChatRow](ctx, `select c.id, c.kind, u.name, l.user_id = ? as mine, l.kind as type, l.body, l.body_bn, l.created_at as last_at, me.muted,
+			c.kind = ? and coalesce(s.listed and s.last_seen_at > ?, false) as online,
 			cast((select count(*) from chat_messages m where m.chat_id = c.id and m.user_id <> ? and m.id > me.read_id and `+seenMessage+`) as integer) as unread
 		from chat_members me join chats c on c.id = me.chat_id join users u on u.id = case when c.low_id = me.user_id then c.high_id else c.low_id end
+		left join students s on s.user_id = u.id
 		join lateral (select m.* from chat_messages m where m.chat_id = c.id and `+seenMessage+` order by m.id desc limit 1) l on true
-		where me.user_id = ? order by l.id desc limit 200`, userID, userID, userID, userID, userID, userID, userID)
+		where me.user_id = ? order by l.id desc limit 200`, userID, models.ChatFriends, date.Now(ctx).Add(-OnlineFor), userID, userID, userID, userID, userID, userID)
 }
 
 // UnreadChats counts the chats with something new for the person. Muted ones do not count.
@@ -339,6 +344,8 @@ type ChatMessageView struct {
 	Worry     bool          `json:"worry" db:"worry"`
 	CreatedAt time.Time     `json:"created_at" db:"created_at"`
 	File      *ChatFileView `json:"file" db:"-"`
+	// Seen is whether the other person has seen a message of the reader's own.
+	Seen bool `json:"seen" db:"-"`
 }
 
 // ChatView is an open chat as one of its two people sees it.
@@ -349,11 +356,15 @@ type ChatView struct {
 	// Open is whether the person may write now. It does not say when the other side stopped the chat.
 	Open bool `json:"open"`
 	// Stopped is whether this person stopped messages themselves, and can allow them again.
-	Stopped bool                    `json:"stopped"`
-	Muted   bool                    `json:"muted"`
-	Typed   bool                    `json:"typed"`
-	Ready   []settings.ReadyMessage `json:"ready"`
-	Files   *ChatFileRules          `json:"files"`
+	Stopped bool `json:"stopped"`
+	Muted   bool `json:"muted"`
+	// Online is true only for a friend who shows other students when they are here.
+	Online bool `json:"online"`
+	// Typing is whether the other person is writing right now.
+	Typing bool                    `json:"typing"`
+	Typed  bool                    `json:"typed"`
+	Ready  []settings.ReadyMessage `json:"ready"`
+	Files  *ChatFileRules          `json:"files"`
 	// SeenID is the last message the other person has seen.
 	SeenID   int64             `json:"seen_id"`
 	HelpEn   string            `json:"help_en,omitempty"`
@@ -456,6 +467,11 @@ func ViewChat(ctx context.Context, user *models.User, chat *models.Chat, shown i
 	if s.filesOn(cfg.Chats) {
 		v.Files = &ChatFileRules{Types: chatFileTypes(user), MB: s.plan.FileMB, Hours: s.plan.FileHours}
 	}
+	if s.open {
+		if v.Online, v.Typing, err = chatPresence(ctx, chat, s.other.ID); err != nil {
+			return v, err
+		}
+	}
 	limit := min(max(shown, 0)+chatShown, chatMost)
 	v.Messages, err = db.Select[ChatMessageView](ctx, `select m.id, m.user_id = ? as mine, m.kind, m.body, m.body_bn, m.created_at,
 			m.hidden_at is not null as hidden, m.worry and m.user_id = ? as worry
@@ -482,6 +498,7 @@ func ViewChat(ctx context.Context, user *models.User, chat *models.Chat, shown i
 	}
 	for i, m := range v.Messages {
 		v.Messages[i].File = files[m.ID]
+		v.Messages[i].Seen = m.Mine && m.ID <= s.them.ReadID
 	}
 	if n := len(v.Messages); n > 0 && v.Messages[n-1].ID > s.me.ReadID {
 		if _, err := db.Table("chat_members").WhereEq("id", s.me.ID).WhereLt("read_id", v.Messages[n-1].ID).
@@ -491,6 +508,30 @@ func ViewChat(ctx context.Context, user *models.User, chat *models.Chat, shown i
 	}
 
 	return v, ReadMessagesFor(ctx, user.ID, chatURL(ctx, user, chat.ID))
+}
+
+// typingFor is how long someone counts as typing after the last sign of it. Their page sends one every few seconds.
+const typingFor = 7 * time.Second
+
+func typingKey(chatID, userID int64) string { return fmt.Sprintf("chat-typing:%d:%d", chatID, userID) }
+
+// ChatTyping notes that the person is writing in the chat.
+func ChatTyping(ctx context.Context, userID int64, chat *models.Chat) error {
+	return cache.Put(ctx, typingKey(chat.ID, userID), true, typingFor)
+}
+
+// chatPresence tells whether the other person is here and whether they are writing.
+func chatPresence(ctx context.Context, chat *models.Chat, otherID int64) (online, typing bool, err error) {
+	if chat.Kind == models.ChatFriends {
+		online, err = db.Table("students").WhereEq("user_id", otherID).WhereEq("listed", true).
+			WhereGt("last_seen_at", date.Now(ctx).Add(-OnlineFor)).Exists(ctx)
+		if err != nil {
+			return false, false, err
+		}
+	}
+	_, typing, err = cache.Get[bool](ctx, typingKey(chat.ID, otherID))
+
+	return online, typing, err
 }
 
 // chatURL is where a person reads a chat: the student site, the teacher panel or the admin panel.
@@ -531,6 +572,9 @@ func SendChat(ctx context.Context, user *models.User, chat *models.Chat, in Chat
 	}
 	if !s.open {
 		return nil, ErrChatClosed
+	}
+	if err := cache.Forget(ctx, typingKey(chat.ID, user.ID)); err != nil {
+		return nil, err
 	}
 	message := models.ChatMessage{ChatID: chat.ID, UserID: user.ID}
 	if err := fillChat(ctx, cfg, s, &message, in); err != nil {
