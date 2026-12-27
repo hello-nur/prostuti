@@ -1,0 +1,15 @@
+# mcq 2
+What do you need to send an email?
+* the internet
+- a stamp
+- a post box
+- an envelope
+= Emails travel through the internet.
+
+# mcq 2
+Which part of an email tells what it is about?
+* subject
+- password
+- date
+- signature
+= The subject line gives the topic.

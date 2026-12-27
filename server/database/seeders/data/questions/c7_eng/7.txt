@@ -1,0 +1,7 @@
+# mcq 3
+How many players of one team are on the field in football?
+* 11
+- 9
+- 7
+- 15
+= One of them is the goalkeeper.

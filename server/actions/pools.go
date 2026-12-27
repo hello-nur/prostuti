@@ -65,17 +65,18 @@ func PoolChapters(ctx context.Context, slugs []string, p settings.Pool) ([]PoolC
 	if len(slugs) == 0 {
 		return []PoolChapter{}, nil
 	}
-	rows, err := db.Select[PoolChapter](ctx, `with counts as (
+	rows, err := db.Select[PoolChapter](ctx, `with wanted as (select id from subjects where slug = any(cast(? as text[]))
+		), counts as (
 			select q.chapter_id,
 				count(*) filter (where q.type = 'mcq' and q.status = 'published') as mcq,
 				count(*) filter (where q.type = 'mcq' and q.status = 'review') as mcq_waiting,
 				count(*) filter (where q.type = 'cq' and q.status = 'published') as cq,
 				count(*) filter (where q.type = 'cq' and q.status = 'review') as cq_waiting
-			from questions q where q.merged_into is null and `+models.VersionSQL("q")+` group by q.chapter_id
+			from questions q where q.subject_id in (select id from wanted) and q.merged_into is null and `+models.VersionSQL("q")+` group by q.chapter_id
 		), met as (
 			select q.chapter_id, a.user_id, count(distinct q.id) as n
 			from attempt_answers aa join attempts a on a.id = aa.attempt_id join questions q on q.id = aa.question_id
-			where q.type = 'mcq' and q.status = 'published'
+			where q.subject_id in (select id from wanted) and q.type = 'mcq' and q.status = 'published'
 			group by q.chapter_id, a.user_id having max(a.created_at) >= ?
 		), keenest as (select chapter_id, max(n) as n from met group by chapter_id
 		), learners as (
@@ -93,8 +94,8 @@ func PoolChapters(ctx context.Context, slugs []string, p settings.Pool) ([]PoolC
 		from chapters c join subjects s on s.id = c.subject_id
 		left join counts n on n.chapter_id = c.id left join keenest k on k.chapter_id = c.id
 		left join chapter_notes b on b.chapter_id = c.id left join learners l on l.subject_id = s.id
-		where s.slug = any(cast(? as text[])) order by s.sort, s.id, c.number`,
-		models.BanglaVersion, date.Now(ctx).AddDate(0, 0, -recentDays), driveBook, driveBook, slugs)
+		where s.id in (select id from wanted) order by s.sort, s.id, c.number`,
+		slugs, models.BanglaVersion, date.Now(ctx).AddDate(0, 0, -recentDays), driveBook, driveBook)
 	if err != nil {
 		return nil, fmt.Errorf("load question pools: %w", err)
 	}
@@ -115,6 +116,10 @@ const lostAfter = 2 * time.Hour
 // PoolWork is what the AI is doing for one chapter, or how that ended.
 type PoolWork struct {
 	ChapterID int64 `json:"chapter_id" db:"chapter_id"`
+	// Subject, Number and Chapter name the chapter.
+	Subject string `json:"subject" db:"subject"`
+	Number  int    `json:"number" db:"number"`
+	Chapter string `json:"chapter" db:"chapter"`
 	// Kind is "book" for reading the chapter's pages, else the type of question being written.
 	Kind   string               `json:"kind" db:"kind"`
 	Status models.AIBatchStatus `json:"status" db:"status"`
@@ -130,13 +135,15 @@ type PoolWork struct {
 func PoolWorkToday(ctx context.Context) ([]PoolWork, error) {
 	now := date.Now(ctx)
 	day := now.AddDate(0, 0, -1)
-	work, err := db.Select[PoolWork](ctx, `select chapter_id, 'book' as kind, status,
+	work, err := db.Select[PoolWork](ctx, `select w.*, s.name_en as subject, c.number, `+models.ChapterNameSQL(models.BanglaVersion, "c")+` as chapter from (
+		select chapter_id, 'book' as kind, status,
 			greatest(read_to - from_page + 1, 0) as done, to_page - from_page + 1 as total, coalesce(error, '') as error, updated_at as at
 		from chapter_notes where updated_at >= ?
 		union all
 		select * from (select distinct on (chapter_id, type) chapter_id, type as kind, status, saved as done, count as total,
 				coalesce(error, '') as error, coalesce(finished_at, started_at, created_at) as at
 			from ai_batches where created_at >= ? order by chapter_id, type, id desc) b
+		) w join chapters c on c.id = w.chapter_id join subjects s on s.id = c.subject_id
 		order by at desc, chapter_id, kind`, day, day)
 	if err != nil {
 		return nil, fmt.Errorf("load the pools' work: %w", err)

@@ -151,7 +151,7 @@ export default function Index({
     const [listOpen, setListOpen] = useState(false);
     const [onlyBookmarked, setOnlyBookmarked] = useState(false);
     const [renaming, setRenaming] = useState(false);
-    const [printing, setPrinting] = useState<'chat' | ID | null>(null);
+    const [printing, setPrinting] = useState<ID | null>(null);
     const [shareOpen, setShareOpen] = useState(false);
     const end = useRef<HTMLDivElement>(null);
     const input = useRef<HTMLTextAreaElement>(null);

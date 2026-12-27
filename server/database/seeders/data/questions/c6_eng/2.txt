@@ -1,0 +1,7 @@
+# mcq 2
+We say "Congratulations!" when someone ___.
+* does well
+- is ill
+- is lost
+- is late
+= It shows we are happy about a success.

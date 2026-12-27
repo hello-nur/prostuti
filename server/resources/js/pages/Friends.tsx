@@ -3,6 +3,7 @@ import type { SharedProps } from '@/types';
 import { say, t } from '@/lib/lang';
 import { MorePeople, PeopleSearch, PersonRow, type Person } from '@/components/People';
 import { GroupCard, Invites, type GroupInvite, type MyGroup } from '@/pages/Groups/Index';
+import { usePages } from '@/components/Pager';
 import AppLayout from '@/layouts/AppLayout';
 
 interface Friend {
@@ -106,6 +107,8 @@ export default function Friends({
 }) {
     const { errors } = usePage<SharedProps & { errors: Record<string, string> }>().props;
     const add = useForm({ code: '' });
+    const friendPages = usePages(friends, 20);
+    const challengePages = usePages(challenges, 10);
     const challenge = useForm({
         friend_id: friends[0]?.user_id ?? '',
         subject_id: subjects[0]?.id ?? 0,
@@ -205,7 +208,7 @@ export default function Friends({
             <h2 className="mt-6 text-lg font-semibold">{t('Your friends')}</h2>
             {errors.chat && <Errors errors={{ chat: errors.chat }} />}
             <ul className="card mt-2 divide-y divide-line px-4 text-sm">
-                {friends.map((f) => (
+                {friendPages.shown.map((f) => (
                     <PersonRow key={f.friendship_id} person={f}>
                         {chat_on && (
                             <button
@@ -239,6 +242,7 @@ export default function Friends({
                     <li className="py-4 text-mute">{t('No friends yet. Add a classmate from the list above.')}</li>
                 )}
             </ul>
+            {friendPages.pager}
 
             <section className="card mt-4 p-4">
                 <h2 className="text-lg font-semibold">{t('Find one exact person')}</h2>
@@ -326,7 +330,7 @@ export default function Friends({
 
             {challenges.length > 0 && (
                 <ul className="card mt-3 divide-y divide-line text-sm">
-                    {challenges.map((c) => (
+                    {challengePages.shown.map((c) => (
                         <li key={c.id} className="flex flex-wrap items-center gap-2 p-3">
                             <span className="min-w-0 flex-1">
                                 <b>
@@ -358,6 +362,7 @@ export default function Friends({
                     ))}
                 </ul>
             )}
+            {challengePages.pager}
 
             {groups_on && (
                 <section className="mt-6">

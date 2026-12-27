@@ -1,0 +1,15 @@
+# mcq 3
+Which country is a neighbour of Bangladesh?
+* Myanmar
+- Japan
+- Kenya
+- Turkey
+= Myanmar is to the south-east.
+
+# mcq 3
+"Landlocked", as used for Nepal and Bhutan, means ___.
+* having no sea coast
+- full of locks
+- very flat
+- made of islands
+= They reach the sea through other countries.

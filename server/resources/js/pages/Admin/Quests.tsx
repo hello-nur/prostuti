@@ -1,5 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import Pager from '@/components/Pager';
+import Pager, { usePages } from '@/components/Pager';
 import { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 import type { Badge, ChapterChoice, Paginated, SubjectChoice } from '@/types';
@@ -53,6 +53,8 @@ export default function Quests({
     const [editing, setEditing] = useState<ID | null>(null);
     const props = { badges, subjects, chapters, goals, periods };
 
+    const badgePages = usePages(badges, 10);
+
     return (
         <AdminLayout title="Quests and badges">
             <h1 className="text-2xl font-bold">Quests and badges · কোয়েস্ট ও ব্যাজ</h1>
@@ -104,12 +106,13 @@ export default function Quests({
             <h2 className="mt-10 text-xl font-bold">Badges · ব্যাজ</h2>
             <BadgeForm />
             <ul className="card mt-4 divide-y divide-line text-sm">
-                {badges.map((b) => (
+                {badgePages.shown.map((b) => (
                     <li key={b.id} className="p-3">
                         <BadgeForm badge={b} />
                     </li>
                 ))}
             </ul>
+            {badgePages.pager}
         </AdminLayout>
     );
 }

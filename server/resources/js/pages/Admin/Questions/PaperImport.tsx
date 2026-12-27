@@ -40,8 +40,8 @@ export default function PaperImport({
 }) {
     const { flash } = usePage();
     const form = useForm<{
-        subject_id: ID | '';
-        chapter_id: ID | '';
+        subject_id: ID;
+        chapter_id: ID;
         exam: string;
         board: string;
         year: number | '';

@@ -1,0 +1,15 @@
+# mcq 2
+Which word rhymes with "ring"?
+* king
+- rat
+- sun
+- pen
+= Ring and king end with the same sound.
+
+# mcq 2
+Which word begins with the "sh" sound?
+* ship
+- chair
+- top
+- sun
+= Ship starts with sh.

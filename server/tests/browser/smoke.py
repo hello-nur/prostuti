@@ -211,8 +211,9 @@ with sync_playwright() as p:
     expect(page).to_have_url(re.compile(r"/tests/[0-9A-Za-z]{17}$"))
     expect(page.locator("text=⏱")).to_be_visible()
     cards = page.locator("ol > li")
-    total = cards.count()
-    for i in range(min(5, total)):
+    # A long test comes in pages, so the total is read from the counter, not from the cards on this page.
+    total = int(re.search(r"0/(\d+) answered", page.locator("main").inner_text()).group(1))
+    for i in range(min(5, cards.count())):
         cards.nth(i).locator(OPTION).nth(i % 4).click()
         page.wait_for_load_state("networkidle")
     expect(page.get_by_text(f"5/{total} answered")).to_be_visible()

@@ -1,0 +1,23 @@
+# mcq 2
+What colour is grass?
+* green
+- red
+- blue
+- black
+= Fresh grass is green.
+
+# mcq 2
+How many sides does a triangle have?
+* three
+- four
+- five
+- two
+= A triangle has three sides.
+
+# mcq 2
+At a traffic signal, what does red mean?
+* Stop
+- Go
+- Run
+- Turn
+= We stop at a red light.

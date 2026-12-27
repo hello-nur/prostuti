@@ -1,0 +1,7 @@
+# mcq 3
+In a dictionary, "chair" comes before ___.
+* chalk
+- cat
+- bench
+- cable
+= The order is c-h-a-i, then c-h-a-l.

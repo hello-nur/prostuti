@@ -39,7 +39,7 @@ export default function Saved({
     const user = usePage<SharedProps>().props.auth.user!;
     const [search, setSearch] = useState(filters.search ?? '');
     const [open, setOpen] = useState<ID[]>([]);
-    const [printing, setPrinting] = useState<'all' | ID | null>(null);
+    const [printing, setPrinting] = useState<ID | null>(null);
     const answers: Paginated<SavedAnswer> = Array.isArray(given)
         ? { data: given, current_page: 1, last_page: 1, total: given.length, next_page_url: null, prev_page_url: null }
         : given;

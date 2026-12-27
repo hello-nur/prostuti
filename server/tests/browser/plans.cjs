@@ -234,7 +234,10 @@ async function run(browser) {
         from (select id, subject_id from questions where status = 'published' and type = 'mcq' and subject_id = (
             select subject_id from questions where status = 'published' and type = 'mcq' group by subject_id order by count(*) desc limit 1) limit 12) q group by subject_id`);
     await teacher.goto(`${BASE}/teacher/papers`);
-    await teacher.getByRole('link', { name: /Class test/ }).first().click();
+    await teacher
+        .getByRole('link', { name: /Class test/ })
+        .first()
+        .click();
     await expect(teacher.getByText('Made with Prostuti')).toBeVisible();
     const paper = teacher.url();
     await expect(teacher.getByText('Made with Prostuti')).toBeVisible();

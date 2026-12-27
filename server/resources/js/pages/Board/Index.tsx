@@ -36,7 +36,7 @@ interface Page {
 export default function BoardIndex({ board, items }: { board: Page; items: Paginated<BoardItem> }) {
     const current = board.subjects.find((s) => s.slug === board.subject);
     const form = useForm<{
-        subject_id: ID | '';
+        subject_id: ID;
         chapter_id: ID | null;
         body: string;
     }>({

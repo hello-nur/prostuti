@@ -1,0 +1,15 @@
+# mcq 3
+Which one is a renewable source of energy?
+* wind
+- coal
+- petrol
+- natural gas
+= Wind does not run out when we use it.
+
+# mcq 4
+Read: "On cloudy days the panels give little power, so the family stores energy in batteries." What is the weakness of solar power here?
+* It depends on the weather.
+- It makes smoke.
+- It is illegal.
+- It needs coal.
+= Little sunlight means little power.

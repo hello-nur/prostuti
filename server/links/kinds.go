@@ -257,6 +257,7 @@ var fieldsOf = map[string]Kind{
 	"Exams/Index:mocks/data/id":           "Exam",
 	"Exams/Index:past/data/id":            "Exam",
 	"IELTS/Writing:past/data/id":          "IELTSWriting",
+	"Admin/Coverage:filters/subject":      "Subject",
 	"Admin/Payments:matches{}":            "PlanPayment",
 	"Plus/ExamPlan:plan/done_today/id":    "Chapter",
 	"Plus/ExamPlan:plan/weak/id":          "Topic",

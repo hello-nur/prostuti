@@ -166,7 +166,7 @@ export default function Roles({
     groups: PermissionGroup[];
     canEdit: boolean;
 }) {
-    const [open, setOpen] = useState<ID | 'new' | null>(null);
+    const [open, setOpen] = useState<ID | null>(null);
 
     return (
         <AdminLayout title="Roles">

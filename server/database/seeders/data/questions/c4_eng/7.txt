@@ -1,0 +1,15 @@
+# mcq 2
+It is 7:30. We say it is ___.
+* half past seven
+- quarter past seven
+- seven o'clock
+- half past eight
+= 30 minutes is half an hour.
+
+# mcq 3
+It is 4:45. We say it is ___.
+* quarter to five
+- quarter past four
+- half past four
+- quarter past five
+= 15 minutes are left to five.

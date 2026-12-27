@@ -6,7 +6,7 @@ export interface ExamFields {
     title: string;
     description: string;
     kind: 'mock' | 'live';
-    track_id: ID | '';
+    track_id: ID;
     duration_minutes: number;
     negative_mark: number;
     starts_at: string;

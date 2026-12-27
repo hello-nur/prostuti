@@ -1,5 +1,5 @@
 import { place } from '@/lang/places';
-import Pager from '@/components/Pager';
+import Pager, { usePages } from '@/components/Pager';
 import { Form, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import Icon from '@/components/Icon';
@@ -307,6 +307,8 @@ function BoardHelper({
 }
 
 function MyResults({ saved }: { saved: SavedResult[] }) {
+    const { shown, pager } = usePages(saved, 10);
+
     return (
         <aside className="card h-fit p-5 print:border-0 print:shadow-none lg:sticky lg:top-20">
             <div className="flex items-center justify-between gap-2">
@@ -323,7 +325,7 @@ function MyResults({ saved }: { saved: SavedResult[] }) {
                 </p>
             ) : (
                 <ul className="mt-3 divide-y divide-line">
-                    {saved.map((r) => (
+                    {shown.map((r) => (
                         <li key={r.id} className="flex items-start gap-3 py-3">
                             <Icon name="award" className="mt-0.5 size-5 text-pri" />
                             <div className="min-w-0 flex-1">
@@ -343,6 +345,7 @@ function MyResults({ saved }: { saved: SavedResult[] }) {
                     ))}
                 </ul>
             )}
+            {pager}
         </aside>
     );
 }

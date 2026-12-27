@@ -1,0 +1,15 @@
+# mcq 2
+This book is ___ than that one.
+* cheaper
+- cheap
+- cheapest
+- more cheaper
+= "Than" compares two things, so we use -er.
+
+# mcq 3
+Choose the right one: "She is the ___ girl in the class."
+* most careful
+- carefulest
+- more careful
+- careful than
+= Long adjectives take "most".
