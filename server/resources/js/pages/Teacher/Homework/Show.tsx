@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react';
+import { usePages } from '@/components/Pager';
 import { confirmAction } from '@/components/confirm';
 import { dayAndTime, type Homework, kindNames } from '@/components/Homework';
 import MathText from '@/components/MathText';
@@ -66,6 +67,7 @@ export default function HomeworkMarks({
             Number(b.started) - Number(a.started) ||
             share(b) - share(a),
     );
+    const { shown, pager } = usePages(missed, 10);
     const remove = async () => {
         const sure = await confirmAction({
             title: t('Remove this homework?'),
@@ -117,42 +119,49 @@ export default function HomeworkMarks({
                 )}
             </ul>
 
-            <h2 className="mt-8 text-lg font-semibold">{t('Questions the class got wrong')}</h2>
-            <p className="text-sm text-mute">{t('Teach these again. The hardest ones come first.')}</p>
-            <ol className="mt-2 grid gap-3">
-                {missed.map((q) => (
-                    <li key={q.id} className="card p-4">
-                        <div className="flex items-start gap-3">
-                            <p className="min-w-0 flex-1 font-medium">
-                                <MathText text={q.stem} />
-                            </p>
-                            <span className="chip shrink-0 bg-bad-soft text-bad">
-                                {t('{0} of {1} wrong', q.wrong, q.answered)}
-                            </span>
-                        </div>
-                        {q.image && <img src={q.image} alt="" className="mt-3 max-h-48 rounded-lg" />}
-                        <p className="mt-3 rounded-lg bg-ok-soft p-3 text-sm">
-                            <b>{t('Right answer')}:</b> <MathText text={q.answer} />
-                            {q.answer_image && <img src={q.answer_image} alt="" className="mt-2 max-h-32 rounded-lg" />}
-                        </p>
-                        {q.explanation && (
-                            <details className="mt-2 text-sm">
-                                <summary className="cursor-pointer font-semibold text-pri">{t('Explanation')}</summary>
-                                <p className="mt-1 text-mute">
-                                    <MathText text={q.explanation} />
+            <section data-list>
+                <h2 className="mt-8 text-lg font-semibold">{t('Questions the class got wrong')}</h2>
+                <p className="text-sm text-mute">{t('Teach these again. The hardest ones come first.')}</p>
+                <ol className="mt-2 grid gap-3">
+                    {shown.map((q) => (
+                        <li key={q.id} className="card p-4">
+                            <div className="flex items-start gap-3">
+                                <p className="min-w-0 flex-1 font-medium">
+                                    <MathText text={q.stem} />
                                 </p>
-                            </details>
-                        )}
-                    </li>
-                ))}
-                {missed.length === 0 && (
-                    <li className="card p-6 text-center text-mute">
-                        {h.finished > 0
-                            ? t('Nobody got a question wrong. Well done!')
-                            : t('They will show here when students answer.')}
-                    </li>
-                )}
-            </ol>
+                                <span className="chip shrink-0 bg-bad-soft text-bad">
+                                    {t('{0} of {1} wrong', q.wrong, q.answered)}
+                                </span>
+                            </div>
+                            {q.image && <img src={q.image} alt="" className="mt-3 max-h-48 rounded-lg" />}
+                            <p className="mt-3 rounded-lg bg-ok-soft p-3 text-sm">
+                                <b>{t('Right answer')}:</b> <MathText text={q.answer} />
+                                {q.answer_image && (
+                                    <img src={q.answer_image} alt="" className="mt-2 max-h-32 rounded-lg" />
+                                )}
+                            </p>
+                            {q.explanation && (
+                                <details className="mt-2 text-sm">
+                                    <summary className="cursor-pointer font-semibold text-pri">
+                                        {t('Explanation')}
+                                    </summary>
+                                    <p className="mt-1 text-mute">
+                                        <MathText text={q.explanation} />
+                                    </p>
+                                </details>
+                            )}
+                        </li>
+                    ))}
+                    {missed.length === 0 && (
+                        <li className="card p-6 text-center text-mute">
+                            {h.finished > 0
+                                ? t('Nobody got a question wrong. Well done!')
+                                : t('They will show here when students answer.')}
+                        </li>
+                    )}
+                </ol>
+                {pager}
+            </section>
 
             <button type="button" className="btn-soft mt-8 text-bad" onClick={remove}>
                 {t('Remove this homework')}

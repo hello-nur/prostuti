@@ -68,21 +68,24 @@ export default function Index({
                 </FilterSelect>
             </div>
 
-            {questions.data.length === 0 ? (
-                <EmptyState
-                    icon="list"
-                    text={t('No past questions here yet. Try another subject, board or year.')}
-                    href="/dashboard#subjects"
-                    action={t('Practise a chapter')}
-                />
-            ) : (
-                <div className="mt-6 space-y-4">
-                    {questions.data.map((q, i) => (
-                        <StudyCardView key={q.id} card={q} number={(questions.current_page - 1) * 20 + i + 1} />
-                    ))}
-                </div>
-            )}
-            <Pager page={questions} />
+            <section data-list>
+                <Pager page={questions} className="mt-5" />
+                {questions.data.length === 0 ? (
+                    <EmptyState
+                        icon="list"
+                        text={t('No past questions here yet. Try another subject, board or year.')}
+                        href="/dashboard#subjects"
+                        action={t('Practise a chapter')}
+                    />
+                ) : (
+                    <div className="mt-6 space-y-4">
+                        {questions.data.map((q, i) => (
+                            <StudyCardView key={q.id} card={q} number={(questions.current_page - 1) * 20 + i + 1} />
+                        ))}
+                    </div>
+                )}
+                <Pager page={questions} />
+            </section>
         </AppLayout>
     );
 }

@@ -1,4 +1,5 @@
 import { router, useForm, usePage } from '@inertiajs/react';
+import { usePages } from '@/components/Pager';
 import { useEffect } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 import { can, type SharedProps } from '@/types';
@@ -64,6 +65,8 @@ export default function AskedTopics({
         return () => clearInterval(timer);
     }, [searching]);
     const chapters = [...new Map(topics.map((x) => [x.number, x.chapter])).entries()];
+    const { shown: onPage, pager } = usePages(papers, 10);
+    const chapterPages = usePages(chapters, 6);
     const name = (id: number) => {
         const p = papers.find((x) => x.id === id);
         return p ? `${p.board} ${p.year}` : '';
@@ -144,70 +147,79 @@ export default function AskedTopics({
                 )}
             </div>
 
-            <h2 className="mt-8 mb-2 font-semibold">Papers ({papers.length})</h2>
-            {papers.length === 0 && <p className="card p-4 text-sm text-mute">None yet for this subject.</p>}
-            <ul className="space-y-2">
-                {papers.map((p) => (
-                    <li key={p.id} className="card flex flex-wrap items-center gap-3 p-3 text-sm">
-                        <span className={`font-medium ${p.hidden ? 'line-through' : ''}`}>
-                            {p.exam} {p.board} {p.year}
-                        </span>
-                        <span className="min-w-0 flex-1 break-words text-mute">
-                            {p.status === 'done' && p.url ? (
-                                <a href={p.url} target="_blank" rel="noreferrer nofollow" className="text-pri">
-                                    {p.title || p.url}
-                                </a>
-                            ) : p.status === 'failed' ? (
-                                `Not read: ${p.error}`
-                            ) : (
-                                'Searching…'
+            <section data-list>
+                <h2 className="mt-8 mb-2 font-semibold">Papers ({papers.length})</h2>
+                {papers.length === 0 && <p className="card p-4 text-sm text-mute">None yet for this subject.</p>}
+                <ul className="space-y-2">
+                    {onPage.map((p) => (
+                        <li key={p.id} className="card flex flex-wrap items-center gap-3 p-3 text-sm">
+                            <span className={`font-medium ${p.hidden ? 'line-through' : ''}`}>
+                                {p.exam} {p.board} {p.year}
+                            </span>
+                            <span className="min-w-0 flex-1 break-words text-mute">
+                                {p.status === 'done' && p.url ? (
+                                    <a href={p.url} target="_blank" rel="noreferrer nofollow" className="text-pri">
+                                        {p.title || p.url}
+                                    </a>
+                                ) : p.status === 'failed' ? (
+                                    `Not read: ${p.error}`
+                                ) : (
+                                    'Searching…'
+                                )}
+                            </span>
+                            {p.status === 'done' && (
+                                <button
+                                    type="button"
+                                    className="btn-soft"
+                                    aria-label={`${p.hidden ? 'Show' : 'Hide'} ${p.board} ${p.year}`}
+                                    onClick={() => setHidden(`/admin/asked-topics/papers/${p.id}`, !p.hidden)}
+                                >
+                                    {p.hidden ? 'Show' : 'Hide'}
+                                </button>
                             )}
-                        </span>
-                        {p.status === 'done' && (
-                            <button
-                                type="button"
-                                className="btn-soft"
-                                aria-label={`${p.hidden ? 'Show' : 'Hide'} ${p.board} ${p.year}`}
-                                onClick={() => setHidden(`/admin/asked-topics/papers/${p.id}`, !p.hidden)}
-                            >
-                                {p.hidden ? 'Show' : 'Hide'}
-                            </button>
-                        )}
-                    </li>
-                ))}
-            </ul>
+                        </li>
+                    ))}
+                </ul>
 
-            <h2 className="mt-8 mb-2 font-semibold">Topics ({topics.length})</h2>
-            {chapters.map(([number, chapter]) => (
-                <section key={number} className="card mb-3 p-4 text-sm">
-                    <h3 className="font-medium">
-                        {number}. {chapter}
-                    </h3>
-                    <ul className="mt-2 divide-y divide-line">
-                        {topics
-                            .filter((x) => x.number === number)
-                            .map((x) => (
-                                <li key={x.id} className="flex flex-wrap items-center gap-3 py-2">
-                                    <span className={`min-w-0 flex-1 break-words ${x.hidden ? 'line-through' : ''}`}>
-                                        {x.name}
-                                        <span className="block text-xs text-mute">
-                                            {x.paper_ids.map(name).filter(Boolean).join(', ') || 'No shown paper'} ·{' '}
-                                            {x.questions} {x.questions === 1 ? 'question' : 'questions'} written
+                {pager}
+            </section>
+
+            <section data-list>
+                <h2 className="mt-8 mb-2 font-semibold">Topics ({topics.length})</h2>
+                {chapterPages.shown.map(([number, chapter]) => (
+                    <section key={number} className="card mb-3 p-4 text-sm">
+                        <h3 className="font-medium">
+                            {number}. {chapter}
+                        </h3>
+                        <ul className="mt-2 divide-y divide-line">
+                            {topics
+                                .filter((x) => x.number === number)
+                                .map((x) => (
+                                    <li key={x.id} className="flex flex-wrap items-center gap-3 py-2">
+                                        <span
+                                            className={`min-w-0 flex-1 break-words ${x.hidden ? 'line-through' : ''}`}
+                                        >
+                                            {x.name}
+                                            <span className="block text-xs text-mute">
+                                                {x.paper_ids.map(name).filter(Boolean).join(', ') || 'No shown paper'} ·{' '}
+                                                {x.questions} {x.questions === 1 ? 'question' : 'questions'} written
+                                            </span>
                                         </span>
-                                    </span>
-                                    <button
-                                        type="button"
-                                        className="btn-soft"
-                                        aria-label={`${x.hidden ? 'Show' : 'Hide'} ${x.name}`}
-                                        onClick={() => setHidden(`/admin/asked-topics/${x.id}`, !x.hidden)}
-                                    >
-                                        {x.hidden ? 'Show' : 'Hide'}
-                                    </button>
-                                </li>
-                            ))}
-                    </ul>
-                </section>
-            ))}
+                                        <button
+                                            type="button"
+                                            className="btn-soft"
+                                            aria-label={`${x.hidden ? 'Show' : 'Hide'} ${x.name}`}
+                                            onClick={() => setHidden(`/admin/asked-topics/${x.id}`, !x.hidden)}
+                                        >
+                                            {x.hidden ? 'Show' : 'Hide'}
+                                        </button>
+                                    </li>
+                                ))}
+                        </ul>
+                    </section>
+                ))}
+                {chapterPages.pager}
+            </section>
         </AdminLayout>
     );
 }
