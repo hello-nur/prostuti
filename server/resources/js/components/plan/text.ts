@@ -3,7 +3,13 @@ import type { PayWay, PaymentStatus, PlanLength } from './types';
 
 export const planName = { student: t('Prostuti Plus'), teacher: t('Teacher Pro') };
 
-export const wayName: Record<PayWay['key'], string> = { bkash: t('bKash'), nagad: t('Nagad'), bank: t('Bank') };
+export const wayName: Record<PayWay['key'], string> = {
+    bkash: t('bKash'),
+    nagad: t('Nagad'),
+    rocket: t('Rocket'),
+    bank: t('Bank'),
+    other: t('Other'),
+};
 
 export const lengthName: Record<PlanLength['key'], string> = {
     month: t('1 month'),
@@ -40,6 +46,15 @@ export const featureName: Record<string, string> = {
 };
 
 export const taka = (amount: number) => t('Tk {0}', amount.toLocaleString('en-US'));
+
+export const dayAndTime = (at: string) =>
+    new Date(at).toLocaleString(dateLocale, {
+        day: 'numeric',
+        month: 'long',
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZone: 'Asia/Dhaka',
+    });
 
 export const fullDay = (at: string) =>
     new Date(at).toLocaleDateString(dateLocale, {

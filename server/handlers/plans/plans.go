@@ -29,6 +29,8 @@ type Payment struct {
 	Status models.PaymentStatus `json:"status"`
 	Note   *string              `json:"note"`
 	SentAt time.Time            `json:"sent_at"`
+	// TrialUntil is until when the plan is on while the payment is looked for.
+	TrialUntil *time.Time `json:"trial_until"`
 	// Mine is false when someone else paid, such as a parent; their transaction is then left out.
 	Mine bool `json:"mine"`
 }
@@ -42,7 +44,9 @@ type View struct {
 	Ways     []settings.OpenWay    `json:"ways"`
 	Features []actions.PlanFeature `json:"features"`
 	Refund   int                   `json:"refund_days"`
-	Payments []Payment             `json:"payments"`
+	// Auto says that the system looks for the payment by itself before a person does.
+	Auto     bool      `json:"auto"`
+	Payments []Payment `json:"payments"`
 	// PostTo is where the page sends a payment.
 	PostTo string `json:"post_to"`
 }
@@ -59,6 +63,9 @@ func ViewOf(r *web.Request, plan string, person, viewer *models.User, postTo str
 	}
 	if v.CanPay {
 		v.Ways = cfg.Plans.Pay.Open()
+		if v.Auto, err = actions.ChecksPayments(r, cfg); err != nil {
+			return v, err
+		}
 	}
 	until := person.PremiumUntil
 	if plan == settings.TeacherPlan {
@@ -72,7 +79,7 @@ func ViewOf(r *web.Request, plan string, person, viewer *models.User, postTo str
 		return v, err
 	}
 	for _, p := range rows {
-		row := Payment{ID: p.ID, Days: p.Days, Amount: p.Amount, Method: p.Method, Status: p.Status, SentAt: p.CreatedAt}
+		row := Payment{ID: p.ID, Days: p.Days, Amount: p.Amount, Method: p.Method, Status: p.Status, SentAt: p.CreatedAt, TrialUntil: p.TrialUntil}
 		if p.PayerID != nil && *p.PayerID == viewer.ID {
 			row.Mine, row.TrxID, row.Note = true, p.TrxID, p.Note
 		}
@@ -95,7 +102,7 @@ type Form struct {
 func (f *Form) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Length, rule.Required, rule.In("month", "quarter", "year")),
-		rule.Field(&f.Method, rule.Required, rule.In("bkash", "nagad", "bank")),
+		rule.Field(&f.Method, rule.Required, rule.In(settings.PayMethods...)),
 		rule.Field(&f.Sender, rule.Required, rule.Max(60)),
 		rule.Field(&f.TrxID, rule.Required, rule.Max(60)),
 	)
@@ -110,7 +117,7 @@ func Pay(r *web.Request, plan string, person, payer *models.User) *web.Response 
 	if !form.Agree {
 		return web.Invalid("agree", lang.Text(r, "Please tick this box first."))
 	}
-	_, err = actions.ClaimPayment(r, person, payer, actions.PlanClaim{
+	payment, err := actions.ClaimPayment(r, person, payer, actions.PlanClaim{
 		Plan: plan, Length: form.Length, Amount: form.Amount, Method: form.Method, Sender: form.Sender, TrxID: form.TrxID,
 	})
 	var problem actions.PlanRule
@@ -128,7 +135,14 @@ func Pay(r *web.Request, plan string, person, payer *models.User) *web.Response 
 	if err != nil {
 		return web.Fail(err)
 	}
-	lang.Flash(r, "toast", "Payment sent. We check it and tell you here.")
+	message := "Payment sent. We check it and tell you here."
+	switch {
+	case payment.Status == models.PaymentApproved:
+		message = "We found your payment. The plan is on."
+	case payment.TrialUntil != nil:
+		message = "The plan is on for now, while we look for your payment."
+	}
+	lang.Flash(r, "toast", message)
 
 	return web.Back()
 }

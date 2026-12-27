@@ -24,7 +24,8 @@ import (
 func openPayments(t *testing.T, client *laraveltest.Client, change ...func(*settings.Plans)) {
 	t.Helper()
 	changeGroups(t, client, func(s *settings.Settings) {
-		s.Plans.Pay.Bkash = settings.PayWay{On: true, Number: "01712345678"}
+		s.Plans.Pay.Bkash = settings.PayWay{On: true, Number: "01712345678", Senders: "bKash"}
+		s.Plans.Pay.TrialHours = 0
 		for _, c := range change {
 			c(&s.Plans)
 		}

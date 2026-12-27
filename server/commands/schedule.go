@@ -27,6 +27,7 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 	s.Call("top-helpers", actions.RewardHelpers).WeeklyOn(time.Friday, "18:15").WithoutOverlapping()
 	// Ten in the morning in Bangladesh.
 	s.Call("plan-reminders", actions.RemindPlans).DailyAt("04:00").WithoutOverlapping()
+	s.Call("late-payments", actions.TellLatePayments).Hourly().WithoutOverlapping()
 	s.Call("group-badges", actions.AwardGroupBadges).Hourly().WithoutOverlapping()
 	// Friday 12:00 UTC is six in the evening in Bangladesh, the last hours of the study week.
 	s.Call("group-summaries", actions.SendGroupSummaries).WeeklyOn(time.Friday, "12:00").WithoutOverlapping()

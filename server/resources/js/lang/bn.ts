@@ -2190,8 +2190,9 @@ export const bn = {
     '1 year': '১ বছর',
     '3 months': '৩ মাস',
     'A day-by-day exam plan and higher limits': 'দিন ধরে পরীক্ষার প্ল্যান ও বেশি সীমা',
-    'A person checks every payment. The plan starts when it is approved.':
-        'প্রতিটি পেমেন্ট একজন মানুষ যাচাই করেন। অনুমোদন হলে প্ল্যান শুরু হয়।',
+    'A person checks every payment.': 'একজন মানুষ প্রতিটি পেমেন্ট যাচাই করেন।',
+    'We look for the payment by itself, day and night. If it is not found, a person checks it.':
+        'পেমেন্ট দিন-রাত নিজে থেকেই যাচাই হয়। না পাওয়া গেলে একজন মানুষ দেখেন।',
     'A plan for every day until the exam, with weak topics': 'পরীক্ষা পর্যন্ত প্রতিদিনের প্ল্যান, সাথে দুর্বল টপিক',
     'AI questions a day': 'দিনে এআই প্রশ্ন',
     'About {0} a month': 'মাসে প্রায় {0}',
@@ -2302,7 +2303,10 @@ export const bn = {
     'What to study each day until the exam': 'পরীক্ষা পর্যন্ত প্রতিদিন কী পড়বে',
     'When is your exam?': 'তোমার পরীক্ষা কবে?',
     'Win {0} free days by helping': 'সাহায্য করে {0} দিন ফ্রি জেতো',
-    'With “Send Money” or “Payment” in the app, to:': 'অ্যাপের “সেন্ড মানি” বা “পেমেন্ট” দিয়ে এই নম্বরে:',
+    'Open {0}, choose “Payment”, and pay to:': '{0} খুলে “পেমেন্ট” বেছে এই নম্বরে টাকা দিন:',
+    'Open {0}, choose “Send Money”, and send to:': '{0} খুলে “সেন্ড মানি” বেছে এই নম্বরে টাকা পাঠান:',
+    'To this account:': 'এই অ্যাকাউন্টে:',
+    'The plan is on until {0} while we check': 'যাচাইয়ের সময় প্ল্যান চালু থাকবে {0} পর্যন্ত',
     'Written answers to read and mark': 'লিখিত উত্তর পড়া ও নম্বর দেওয়া',
     'Yes, within {0} days of paying. Write to support with the transaction ID, and we send it back.':
         'হ্যাঁ, পেমেন্টের {0} দিনের মধ্যে। লেনদেন নম্বরসহ সাপোর্টকে লিখলে টাকা ফেরত পাঠাই।',

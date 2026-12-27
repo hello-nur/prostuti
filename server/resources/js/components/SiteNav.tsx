@@ -575,11 +575,12 @@ export function ParentNav() {
         <nav aria-label={t('Main')}>
             <Link
                 href="/parent"
-                className={`rounded-lg px-3 py-2 text-sm font-medium ${focus} ${
+                className={`flex min-h-11 items-center rounded-lg px-3 text-sm font-medium whitespace-nowrap sm:min-h-9 ${focus} ${
                     isActive(path, '/parent') ? 'bg-pri-soft text-pri' : 'text-mute hover:text-ink'
                 }`}
             >
-                {t('My children')}
+                <Icon name="user" className="size-5 sm:hidden" />
+                <span className="sr-only sm:not-sr-only">{t('My children')}</span>
             </Link>
         </nav>
     );

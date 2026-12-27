@@ -35,6 +35,7 @@ import (
 	"app/handlers/ieltsspeakings"
 	"app/handlers/inbox"
 	"app/handlers/parentcodes"
+	"app/handlers/paymentmessages"
 	"app/handlers/pushsubscriptions"
 	"app/handlers/studygroups"
 )
@@ -53,6 +54,10 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Post("/auth/google", api.GoogleLogin).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-google"))
 	route.Post("/auth/otp", api.SendCode).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-otp"))
 	route.Post("/auth/otp/verify", api.VerifyCode).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-otp-verify"))
+
+	// A staff phone passes on messages about money that arrived, each signed with the phone's own secret.
+	route.Post("/payment-phones/{phone}/messages", paymentmessages.Store).Name("api.payment-phones.messages.store").
+		Middleware(middleware.ThrottlePerMinute(120).WithBucket("api-payment-messages"))
 
 	// The link itself says whose file it is, because a picture in the app is asked for without the app's sign-in.
 	route.Get("/chat-files/{message}/{user}", chatfiles.ShowSigned).Name("api.chat-files.show").

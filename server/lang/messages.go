@@ -12,6 +12,8 @@ var messages = map[string]string{
 	"there is no paid plan for this account":                                             "এই অ্যাকাউন্টের জন্য কোনো পেইড প্ল্যান নেই।",
 	"please tick this box first":                                                         "আগে এই ঘরে টিক দাও।",
 	"payment sent. We check it and tell you here":                                        "পেমেন্টের তথ্য পেয়েছি। যাচাই করে এখানেই জানাব।",
+	"we found your payment. The plan is on":                                              "পেমেন্ট পেয়েছি। প্ল্যান চালু হয়েছে।",
+	"the plan is on for now, while we look for your payment":                             "পেমেন্ট যাচাই করছি। এর মধ্যেই প্ল্যান চালু আছে।",
 	"taken back. You can send it again":                                                  "ফিরিয়ে নেওয়া হয়েছে। আবার পাঠাতে পারো।",
 	"your plan is ready":                                                                 "তোমার প্ল্যান তৈরি।",
 	"choose a day after today, within three years":                                       "আজকের পরের, তিন বছরের মধ্যে একটি দিন দাও।",

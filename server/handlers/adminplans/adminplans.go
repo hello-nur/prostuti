@@ -47,6 +47,8 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.Teacher.PaperSets, rule.Required, rule.In(settings.FeatureChoices...)),
 		rule.Field(&f.Teacher.PapersFree, rule.Between(0, 1000)),
 		rule.Field(&f.Teacher.PapersPro, rule.Between(0, 1000)),
+		rule.Field(&f.Pay.OtherEn, rule.Max(30)), rule.Field(&f.Pay.OtherBn, rule.Max(30)),
+		rule.Field(&f.Pay.TrialHours, rule.Between(0, 168)),
 		rule.Field(&f.RemindDays, rule.Between(0, 30)),
 		rule.Field(&f.RefundDays, rule.Between(0, 90)),
 		rule.Field(&f.Helpers.XP, rule.Between(0, 100)),
@@ -62,20 +64,38 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	for field, way := range map[string]*settings.PayWay{"pay.bkash": &form.Pay.Bkash, "pay.nagad": &form.Pay.Nagad, "pay.bank": &form.Pay.Bank} {
+	pay := &form.Pay
+	pay.OtherEn, pay.OtherBn = strings.TrimSpace(pay.OtherEn), strings.TrimSpace(pay.OtherBn)
+	for _, key := range settings.PayMethods {
+		field, way := "pay."+key, pay.Way(key)
 		way.Number, way.NoteEn, way.NoteBn = strings.TrimSpace(way.Number), strings.TrimSpace(way.NoteEn), strings.TrimSpace(way.NoteBn)
-		if len([]rune(way.Number)) > 300 || len([]rune(way.NoteEn)) > 500 || len([]rune(way.NoteBn)) > 500 {
-			return web.Invalid(field, "Too long: 300 letters for the account and 500 for each note.")
+		way.Senders = strings.TrimSpace(way.Senders)
+		if len([]rune(way.Number)) > 300 || len([]rune(way.Senders)) > 200 || len([]rune(way.NoteEn)) > 500 || len([]rune(way.NoteBn)) > 500 {
+			return web.Invalid(field, "Too long: 300 letters for the account, 200 for the message names and 500 for each note.")
 		}
 		if way.On && way.Number == "" {
 			return web.Invalid(field, "Write where people send the money, or turn this way off.")
 		}
-		if field != "pay.bank" && way.Number != "" {
-			number, err := smsgateway.Normalize(way.Number)
+		switch key {
+		case "bkash", "nagad", "rocket":
+			if way.Number == "" {
+				continue
+			}
+			digits := strings.NewReplacer(" ", "", "-", "").Replace(way.Number)
+			// A Rocket account has one more digit after the mobile number.
+			last := ""
+			if key == "rocket" && len(digits) == 12 {
+				digits, last = digits[:11], digits[11:]
+			}
+			number, err := smsgateway.Normalize(digits)
 			if err != nil {
 				return web.Invalid(field, "Enter an 11-digit mobile number, such as 01712345678.")
 			}
-			way.Number = strings.TrimPrefix(number, "+88")
+			way.Number = strings.TrimPrefix(number, "+88") + last
+		case "other":
+			if way.On && pay.OtherEn == "" {
+				return web.Invalid(field, "Write the name of this way to pay, such as Upay.")
+			}
 		}
 	}
 	cfg, err := settings.Get(r)

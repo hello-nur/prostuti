@@ -7,6 +7,7 @@ import { dateLocale, say, t } from '@/lib/lang';
 interface Chapter {
     id: number;
     name: string;
+    subject_id: number;
     subject_en: string;
     subject_bn: string;
     importance: number;
@@ -24,6 +25,7 @@ interface Topic {
     id: number;
     name: string;
     chapter: string;
+    subject_id: number;
     subject_en: string;
     subject_bn: string;
     score: number;
@@ -137,11 +139,16 @@ export default function ExamPlan({ plan }: { plan: Plan }) {
     const [busy, setBusy] = useState(false);
     const [first, ...rest] = plan.days;
     const total = plan.chapters || 1;
+    const [problem, setProblem] = useState('');
     const practise = (data: Record<string, number[]>) =>
         router.post(
             '/tests',
             { mode: 'practice', count: QUESTIONS, ...data },
-            { onStart: () => setBusy(true), onFinish: () => setBusy(false) },
+            {
+                onStart: () => setBusy(true),
+                onFinish: () => setBusy(false),
+                onError: (errors) => setProblem(Object.values(errors)[0] ?? ''),
+            },
         );
 
     if (!plan.exam_on) {
@@ -166,7 +173,7 @@ export default function ExamPlan({ plan }: { plan: Plan }) {
         <AppLayout title={t('My exam plan')} wide>
             <section className="rounded-3xl bg-board p-5 text-white sm:p-7">
                 <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 basis-60">
                         <h1 className="font-semibold text-board-mute">{t('My exam plan')}</h1>
                         <p className="mt-1 font-display text-4xl font-extrabold sm:text-5xl">
                             {plan.days_left === 0
@@ -211,6 +218,11 @@ export default function ExamPlan({ plan }: { plan: Plan }) {
             <div className="mt-8 grid gap-8 lg:grid-cols-[3fr_2fr]">
                 <div>
                     <h2 className="font-display text-2xl font-bold">{t('Today')}</h2>
+                    {problem && (
+                        <p role="alert" className="mt-3 rounded-xl bg-bad-soft p-3 text-sm font-medium text-bad">
+                            {problem}
+                        </p>
+                    )}
                     <div className="mt-3 grid gap-3">
                         {first?.chapters.map((c) => (
                             <article key={c.id} className="card flex flex-wrap items-center gap-3 p-4">
@@ -227,7 +239,7 @@ export default function ExamPlan({ plan }: { plan: Plan }) {
                                     type="button"
                                     className="btn-pri"
                                     disabled={busy}
-                                    onClick={() => practise({ chapter_ids: [c.id] })}
+                                    onClick={() => practise({ subject_ids: [c.subject_id], chapter_ids: [c.id] })}
                                 >
                                     {t('Practise')}
                                 </button>
@@ -281,7 +293,7 @@ export default function ExamPlan({ plan }: { plan: Plan }) {
                                             type="button"
                                             className="btn-soft"
                                             disabled={busy}
-                                            onClick={() => practise({ topic_ids: [w.id] })}
+                                            onClick={() => practise({ subject_ids: [w.subject_id], topic_ids: [w.id] })}
                                         >
                                             {t('Practise')}
                                         </button>

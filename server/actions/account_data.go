@@ -205,6 +205,11 @@ func DeleteRequestedAccounts(ctx context.Context) error {
 	}
 	cutoff := date.Now(ctx).Add(-time.Duration(cfg.DeleteAfterDays) * 24 * time.Hour)
 	// A payment stays in the accounts without the number it came from.
+	_, err = db.Exec(ctx, `update receipts set sender = '' where payment_id in (select p.id from plan_payments p
+		join users u on u.id = p.payer_id where u.delete_requested_at is not null and u.delete_requested_at <= ? and u.role = ?)`, cutoff, models.StudentRole)
+	if err != nil {
+		return fmt.Errorf("clear receipt numbers: %w", err)
+	}
 	_, err = db.Exec(ctx, `update plan_payments set sender = '' where payer_id in (
 		select id from users where delete_requested_at is not null and delete_requested_at <= ? and role = ?)`, cutoff, models.StudentRole)
 	if err != nil {

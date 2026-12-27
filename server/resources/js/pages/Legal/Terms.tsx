@@ -44,8 +44,9 @@ export default function Terms() {
                     account.
                 </li>
                 <li>
-                    You send the money yourself, and a person checks it before the plan starts. We never ask for your
-                    bKash, Nagad or bank PIN, password or code.
+                    You send the money yourself, and the plan is confirmed once our system or a person finds it. While
+                    we look, the plan may already be on for a short time; it stops if the money never arrived. We never
+                    ask for your bKash, Nagad or bank PIN, password or code.
                 </li>
                 <li>Nothing renews by itself. When the days end, you are on the free plan again and keep your work.</li>
                 <li>

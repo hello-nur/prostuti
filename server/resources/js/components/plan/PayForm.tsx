@@ -3,7 +3,7 @@ import { useState } from 'react';
 import Icon from '@/components/Icon';
 import { choice, Step } from '@/components/Step';
 import { say, t } from '@/lib/lang';
-import { lengthName, taka, wayName } from './text';
+import { lengthName, taka } from './text';
 import type { PlanLength, PlanView } from './types';
 
 function CopyNumber({ text }: { text: string }) {
@@ -43,7 +43,8 @@ export default function PayForm({
     const form = useForm({ method: view.ways[0].key, sender: '', trx_id: '', agree: false });
     const errors = form.errors as Record<string, string | undefined>;
     const way = view.ways.find((w) => w.key === form.data.method) ?? view.ways[0];
-    const bank = way.key === 'bank';
+    // A bank account, or another way that may have no mobile number.
+    const bank = way.key === 'bank' || way.key === 'other';
     const note = say(way.note_en, way.note_bn);
     const problem = (field: string) =>
         errors[field] && (
@@ -72,14 +73,20 @@ export default function PayForm({
                                 onClick={() => form.setData('method', w.key)}
                                 className={`${choice(w.key === way.key)} min-w-24`}
                             >
-                                {wayName[w.key]}
+                                {say(w.name_en, w.name_bn)}
                             </button>
                         ))}
                     </div>
                 </Step>
                 <Step n={2} title={t('Send {0}', taka(length.amount))}>
                     <p className="text-sm text-mute">
-                        {bank ? t('To this bank account:') : t('With “Send Money” or “Payment” in the app, to:')}
+                        {way.key === 'bank'
+                            ? t('To this bank account:')
+                            : way.key === 'other'
+                              ? t('To this account:')
+                              : way.business
+                                ? t('Open {0}, choose “Payment”, and pay to:', say(way.name_en, way.name_bn))
+                                : t('Open {0}, choose “Send Money”, and send to:', say(way.name_en, way.name_bn))}
                     </p>
                     <div className="mt-2 flex items-center gap-3 rounded-xl bg-bg p-3">
                         <span
@@ -147,7 +154,9 @@ export default function PayForm({
                     {form.processing ? t('Sending…') : t('Send for {0}', lengthName[length.key])}
                 </button>
                 <p className="mt-2 text-xs text-mute">
-                    {t('A person checks every payment. The plan starts when it is approved.')}
+                    {view.auto
+                        ? t('We look for the payment by itself, day and night. If it is not found, a person checks it.')
+                        : t('A person checks every payment.')}
                 </p>
             </Step>
         </form>

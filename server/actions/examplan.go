@@ -28,7 +28,7 @@ const (
 type PlanChapter struct {
 	ID         int64      `json:"id" db:"id"`
 	Name       string     `json:"name" db:"name"`
-	SubjectID  int64      `json:"-" db:"subject_id"`
+	SubjectID  int64      `json:"subject_id" db:"subject_id"`
 	SubjectEn  string     `json:"subject_en" db:"subject_en"`
 	SubjectBn  string     `json:"subject_bn" db:"subject_bn"`
 	Importance int        `json:"importance" db:"importance"`
@@ -49,6 +49,7 @@ type WeakTopic struct {
 	ID        int64   `json:"id" db:"id"`
 	Name      string  `json:"name" db:"name"`
 	Chapter   string  `json:"chapter" db:"chapter"`
+	SubjectID int64   `json:"subject_id" db:"subject_id"`
 	SubjectEn string  `json:"subject_en" db:"subject_en"`
 	SubjectBn string  `json:"subject_bn" db:"subject_bn"`
 	Score     float64 `json:"score" db:"score"`
@@ -101,7 +102,7 @@ func ExamPlanOf(ctx context.Context, user *models.User) (ExamPlan, error) {
 		return plan, fmt.Errorf("load chapters for exam plan: %w", err)
 	}
 	plan.Weak, err = db.Select[WeakTopic](ctx, `select tp.id, tp.name, `+models.ChapterNameSQL(version, "c")+` as chapter,
-			s.name_en as subject_en, s.name_bn as subject_bn, m.score
+			s.id as subject_id, s.name_en as subject_en, s.name_bn as subject_bn, m.score
 		from mastery m join topics tp on tp.id = m.topic_id join chapters c on c.id = m.chapter_id join subjects s on s.id = c.subject_id
 		join subject_track st on st.subject_id = s.id join tracks t on t.id = st.track_id and t.slug = ?
 		where m.user_id = ? and m.answered >= ? and m.score < 70

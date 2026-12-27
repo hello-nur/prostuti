@@ -13,9 +13,13 @@ interface Prices {
 interface Way {
     on: boolean;
     number: string;
+    business: boolean;
+    senders: string;
     note_en: string;
     note_bn: string;
 }
+
+type WayKey = 'bkash' | 'nagad' | 'rocket' | 'bank' | 'other';
 
 interface Plans {
     student: { on: boolean; prices: Prices; exam_plan: Who; battles_per_day: number; groups: number };
@@ -27,7 +31,7 @@ interface Plans {
         papers_free: number;
         papers_pro: number;
     };
-    pay: { bkash: Way; nagad: Way; bank: Way };
+    pay: Record<WayKey, Way> & { other_en: string; other_bn: string; auto: boolean; trial_hours: number };
     remind_days: number;
     refund_days: number;
     helpers: {
@@ -46,10 +50,12 @@ const lengths: [keyof Prices, string][] = [
     ['year', '1 year (365 days)'],
 ];
 
-const ways: [keyof Plans['pay'], string, string][] = [
+const ways: [WayKey, string, string][] = [
     ['bkash', 'bKash', 'Number people send money to'],
     ['nagad', 'Nagad', 'Number people send money to'],
+    ['rocket', 'Rocket', 'Number people send money to'],
     ['bank', 'Bank · ব্যাংক', 'Account name, number, bank and branch'],
+    ['other', 'Another way · অন্য মাধ্যম', 'Account or number, and where it is'],
 ];
 
 function Section({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
@@ -135,8 +141,8 @@ export default function PlansPage({ plans, free }: { plans: Plans; free: { battl
     const student = (change: Partial<Plans['student']>) => form.setData('student', { ...data.student, ...change });
     const teacher = (change: Partial<Plans['teacher']>) => form.setData('teacher', { ...data.teacher, ...change });
     const helpers = (change: Partial<Plans['helpers']>) => form.setData('helpers', { ...data.helpers, ...change });
-    const way = (key: keyof Plans['pay'], change: Partial<Way>) =>
-        form.setData('pay', { ...data.pay, [key]: { ...data.pay[key], ...change } });
+    const pay = (change: Partial<Plans['pay']>) => form.setData('pay', { ...data.pay, ...change });
+    const way = (key: WayKey, change: Partial<Way>) => pay({ [key]: { ...data.pay[key], ...change } });
     const open = ways.some(([key]) => data.pay[key].on && data.pay[key].number.trim());
     const prices = (plan: 'student' | 'teacher') => (
         <div className="grid gap-3 sm:grid-cols-3">
@@ -168,8 +174,8 @@ export default function PlansPage({ plans, free }: { plans: Plans; free: { battl
             </p>
             {!open && (
                 <p className="mt-4 rounded-xl bg-warn-soft p-4 text-sm">
-                    <b>Nobody can pay yet.</b> The plan pages say “Payment opens soon”. Turn on bKash, Nagad or Bank
-                    below and write the number to open them.
+                    <b>Nobody can pay yet.</b> The plan pages say “Payment opens soon”. Turn on a way to pay below and
+                    write the number to open them.
                 </p>
             )}
 
@@ -184,7 +190,7 @@ export default function PlansPage({ plans, free }: { plans: Plans; free: { battl
                     title="How people pay · পেমেন্টের মাধ্যম"
                     hint="People send the money themselves, then type the transaction ID. Write only the receiving number here, never a PIN, password or key."
                 >
-                    <div className="grid gap-3 lg:grid-cols-3">
+                    <div className="grid items-start gap-3 lg:grid-cols-3">
                         {ways.map(([key, label, box]) => (
                             <div
                                 key={key}
@@ -193,42 +199,132 @@ export default function PlansPage({ plans, free }: { plans: Plans; free: { battl
                                 className="space-y-3 rounded-xl border border-line p-3"
                             >
                                 <Tick label={label} checked={data.pay[key].on} onChange={(on) => way(key, { on })} />
-                                <label className="block text-sm">
-                                    {box}
-                                    {key === 'bank' ? (
-                                        <textarea
-                                            className="field mt-1 h-24"
-                                            value={data.pay[key].number}
-                                            onChange={(e) => way(key, { number: e.target.value })}
-                                        />
-                                    ) : (
-                                        <input
-                                            className="field mt-1"
-                                            inputMode="tel"
-                                            value={data.pay[key].number}
-                                            onChange={(e) => way(key, { number: e.target.value })}
-                                        />
-                                    )}
-                                </label>
-                                {errors[`pay.${key}`] && <p className="text-sm text-bad">{errors[`pay.${key}`]}</p>}
-                                <label className="block text-sm">
-                                    Note under the number, English
-                                    <textarea
-                                        className="field mt-1 h-16"
-                                        value={data.pay[key].note_en}
-                                        onChange={(e) => way(key, { note_en: e.target.value })}
-                                    />
-                                </label>
-                                <label className="block text-sm">
-                                    একই কথা বাংলায়
-                                    <textarea
-                                        className="field mt-1 h-16"
-                                        value={data.pay[key].note_bn}
-                                        onChange={(e) => way(key, { note_bn: e.target.value })}
-                                    />
-                                </label>
+                                {data.pay[key].on && (
+                                    <>
+                                        {key === 'other' && (
+                                            <div className="grid grid-cols-2 gap-2">
+                                                <label className="block text-sm">
+                                                    Name
+                                                    <input
+                                                        className="field mt-1"
+                                                        maxLength={30}
+                                                        placeholder="Upay"
+                                                        value={data.pay.other_en}
+                                                        onChange={(e) => pay({ other_en: e.target.value })}
+                                                    />
+                                                </label>
+                                                <label className="block text-sm">
+                                                    নাম বাংলায়
+                                                    <input
+                                                        className="field mt-1"
+                                                        maxLength={30}
+                                                        placeholder="উপায়"
+                                                        value={data.pay.other_bn}
+                                                        onChange={(e) => pay({ other_bn: e.target.value })}
+                                                    />
+                                                </label>
+                                            </div>
+                                        )}
+                                        <label className="block text-sm">
+                                            {box}
+                                            {key === 'bank' || key === 'other' ? (
+                                                <textarea
+                                                    className="field mt-1 h-24"
+                                                    value={data.pay[key].number}
+                                                    onChange={(e) => way(key, { number: e.target.value })}
+                                                />
+                                            ) : (
+                                                <input
+                                                    className="field mt-1"
+                                                    inputMode="tel"
+                                                    value={data.pay[key].number}
+                                                    onChange={(e) => way(key, { number: e.target.value })}
+                                                />
+                                            )}
+                                        </label>
+                                        {errors[`pay.${key}`] && (
+                                            <p className="text-sm text-bad">{errors[`pay.${key}`]}</p>
+                                        )}
+                                        {key !== 'bank' && key !== 'other' && (
+                                            <label className="block text-sm">
+                                                Kind of account
+                                                <select
+                                                    className="field mt-1"
+                                                    value={data.pay[key].business ? 'business' : 'personal'}
+                                                    onChange={(e) =>
+                                                        way(key, { business: e.target.value === 'business' })
+                                                    }
+                                                >
+                                                    <option value="personal">Personal: people use Send Money</option>
+                                                    <option value="business">Business: people use Payment</option>
+                                                </select>
+                                            </label>
+                                        )}
+                                        <details className="space-y-3">
+                                            <summary className="text-sm font-medium text-pri">
+                                                Notes and message names
+                                            </summary>
+                                            <label className="block text-sm">
+                                                Its messages come from
+                                                <input
+                                                    className="field mt-1"
+                                                    value={data.pay[key].senders}
+                                                    onChange={(e) => way(key, { senders: e.target.value })}
+                                                />
+                                                <span className="mt-1 block text-xs text-mute">
+                                                    The sender name on your phone. Put a comma between two.
+                                                </span>
+                                            </label>
+                                            <label className="block text-sm">
+                                                Note under the number, English
+                                                <textarea
+                                                    className="field mt-1 h-16"
+                                                    value={data.pay[key].note_en}
+                                                    onChange={(e) => way(key, { note_en: e.target.value })}
+                                                />
+                                            </label>
+                                            <label className="block text-sm">
+                                                একই কথা বাংলায়
+                                                <textarea
+                                                    className="field mt-1 h-16"
+                                                    value={data.pay[key].note_bn}
+                                                    onChange={(e) => way(key, { note_bn: e.target.value })}
+                                                />
+                                            </label>
+                                        </details>
+                                    </>
+                                )}
                             </div>
                         ))}
+                    </div>
+                </Section>
+
+                <Section
+                    title="Checking payments · পেমেন্ট যাচাই"
+                    hint="The system compares each transaction ID, amount and number with the money that really arrived."
+                >
+                    <div className="grid items-start gap-4 sm:grid-cols-2">
+                        <div className="text-sm">
+                            <Tick
+                                label="Approve by itself when everything matches"
+                                checked={data.pay.auto}
+                                onChange={(auto) => pay({ auto })}
+                            />
+                            <p className="mt-2 text-mute">
+                                Connect a phone or paste a statement in{' '}
+                                <Link href="/admin/payments/received" className="font-medium text-pri hover:underline">
+                                    Money received
+                                </Link>
+                                . Anything that does not match waits for you.
+                            </p>
+                        </div>
+                        <Amount
+                            label="Plan on while we look, in hours"
+                            hint="So nobody waits while you are away. Once for each person until a payment of theirs is approved. 0 turns it off."
+                            value={data.pay.trial_hours}
+                            error={errors['pay.trial_hours']}
+                            onChange={(trial_hours) => pay({ trial_hours })}
+                        />
                     </div>
                 </Section>
 

@@ -1,5 +1,10 @@
 package settings
 
+import (
+	"cmp"
+	"strings"
+)
+
 // The two paid plans. Class 1–5 students and staff who do more than teach are never offered one.
 const (
 	StudentPlan = "student"
@@ -71,37 +76,111 @@ type TeacherPro struct {
 	PapersPro  int `json:"papers_pro"`
 }
 
+// PayMethods are the ways to pay, in the order people see them.
+var PayMethods = []string{"bkash", "nagad", "rocket", "bank", "other"}
+
 // PayWay is one way to send the money. Number is a phone number, or the bank account with its bank and branch.
 type PayWay struct {
 	On     bool   `json:"on"`
 	Number string `json:"number"`
-	NoteEn string `json:"note_en"`
-	NoteBn string `json:"note_bn"`
+	// Business says that the number takes "Payment" and not "Send Money".
+	Business bool   `json:"business"`
+	NoteEn   string `json:"note_en"`
+	NoteBn   string `json:"note_bn"`
+	// Senders are the names, with commas, that this service's own messages come from. Only those are believed.
+	Senders string `json:"senders"`
 }
 
 // PayWays are the ways people can pay. While none is on, the plan pages say that payment opens soon.
 type PayWays struct {
-	Bkash PayWay `json:"bkash"`
-	Nagad PayWay `json:"nagad"`
-	Bank  PayWay `json:"bank"`
+	Bkash  PayWay `json:"bkash"`
+	Nagad  PayWay `json:"nagad"`
+	Rocket PayWay `json:"rocket"`
+	Bank   PayWay `json:"bank"`
+	Other  PayWay `json:"other"`
+	// OtherEn and OtherBn name the other way, such as Upay.
+	OtherEn string `json:"other_en"`
+	OtherBn string `json:"other_bn"`
+	// Auto turns a plan on by itself when the money that arrived matches; off leaves every payment to staff.
+	Auto bool `json:"auto"`
+	// TrialHours is how long the plan is on while a payment is still looked for; 0 waits for the answer. A person gets it
+	// once until a payment of theirs is approved.
+	TrialHours int `json:"trial_hours"`
 }
 
-// OpenWay is a way to pay that people can use now.
+// Way returns one of PayMethods.
+func (w *PayWays) Way(key string) *PayWay {
+	switch key {
+	case "bkash":
+		return &w.Bkash
+	case "nagad":
+		return &w.Nagad
+	case "rocket":
+		return &w.Rocket
+	case "bank":
+		return &w.Bank
+	}
+
+	return &w.Other
+}
+
+// MethodOf tells which service sent a message, by the name it came from, or "".
+func (w *PayWays) MethodOf(from string) string {
+	from = strings.TrimSpace(from)
+	for _, key := range PayMethods {
+		for _, name := range strings.Split(w.Way(key).Senders, ",") {
+			if name = strings.TrimSpace(name); name != "" && strings.EqualFold(name, from) {
+				return key
+			}
+		}
+	}
+
+	return ""
+}
+
+// OpenWay is a way to pay as people see it.
 type OpenWay struct {
-	Key string `json:"key"`
-	PayWay
+	Key      string `json:"key"`
+	NameEn   string `json:"name_en"`
+	NameBn   string `json:"name_bn"`
+	Number   string `json:"number"`
+	Business bool   `json:"business"`
+	NoteEn   string `json:"note_en"`
+	NoteBn   string `json:"note_bn"`
 }
 
 // Open lists the ways that are on and have a number.
 func (w PayWays) Open() []OpenWay {
 	out := []OpenWay{}
-	for _, way := range []OpenWay{{"bkash", w.Bkash}, {"nagad", w.Nagad}, {"bank", w.Bank}} {
-		if way.On && way.Number != "" {
-			out = append(out, way)
+	for _, key := range PayMethods {
+		way := w.Way(key)
+		if !way.On || way.Number == "" {
+			continue
 		}
+		en, bn := w.Name(key)
+		out = append(out, OpenWay{key, en, bn, way.Number, way.Business, way.NoteEn, way.NoteBn})
 	}
 
 	return out
+}
+
+// Name is what people call a way to pay.
+func (w PayWays) Name(key string) (en, bn string) {
+	switch key {
+	case "bkash":
+		return "bKash", "বিকাশ"
+	case "nagad":
+		return "Nagad", "নগদ"
+	case "rocket":
+		return "Rocket", "রকেট"
+	case "bank":
+		return "Bank", "ব্যাংক"
+	}
+	if w.OtherEn == "" {
+		return "Other", "অন্য মাধ্যম"
+	}
+
+	return w.OtherEn, cmp.Or(w.OtherBn, w.OtherEn)
 }
 
 // Helpers rewards students whose comment is picked as the best answer in a study group.
@@ -151,6 +230,7 @@ func DefaultPlans() Plans {
 	return Plans{
 		Student:    StudentPlus{On: true, Prices: PlanPrices{Month: 99, Quarter: 249}, ExamPlan: ForPaid, BattlesPerDay: 30, Groups: 10},
 		Teacher:    TeacherPro{On: true, Prices: PlanPrices{Month: 149}, CleanPapers: ForPaid, PaperSets: ForPaid},
+		Pay:        PayWays{Bkash: PayWay{Senders: "bKash"}, Nagad: PayWay{Senders: "NAGAD"}, Rocket: PayWay{Senders: "16216"}, Auto: true, TrialHours: 24},
 		RemindDays: 3, RefundDays: 7,
 		Helpers: Helpers{On: true, XP: 5, PerDay: 5, WeeklyTop: 10, WeeklyMin: 5, WeeklyDays: 7},
 	}

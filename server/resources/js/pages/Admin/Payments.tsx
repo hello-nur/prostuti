@@ -1,5 +1,6 @@
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { PaymentFilters } from '@/components/admin/PaymentFilters';
 import { confirmAction } from '@/components/confirm';
 import Pager from '@/components/Pager';
 import AdminLayout from '@/layouts/AdminLayout';
@@ -19,7 +20,7 @@ interface Payment {
     plan: 'student' | 'teacher';
     days: number;
     amount: number;
-    method: 'bkash' | 'nagad' | 'bank';
+    method: string;
     sender: string;
     trx_id: string;
     status: Status;
@@ -31,8 +32,23 @@ interface Payment {
     checker?: Person | null;
 }
 
+interface Way {
+    key: string;
+    name: string;
+}
+
+/** What the system found for a payment that waits. */
+interface Match {
+    result: 'missing' | 'used' | 'less' | 'sender' | 'matches';
+    poisha: number;
+    sender: string;
+}
+
 interface Filters {
     status: string;
+    method: string;
+    from: string;
+    to: string;
     search: string;
 }
 
@@ -50,11 +66,35 @@ const look: Record<Status, string> = {
     refunded: 'bg-line text-mute',
 };
 const planName = { student: 'Prostuti Plus', teacher: 'Teacher Pro' };
-const wayName = { bkash: 'bKash', nagad: 'Nagad', bank: 'Bank' };
 const time = (at: string) =>
     new Date(at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Dhaka' });
 
-function PaymentCard({ payment: p }: { payment: Payment }) {
+function MatchLine({ match, payment }: { match: Match; payment: Payment }) {
+    const came = `Tk ${(match.poisha / 100).toLocaleString('en-US')} came`;
+    const text = {
+        missing: 'Not in Money received yet. Look in your own statement.',
+        used: 'This money already paid for another payment.',
+        less: `${came}, but the price is Tk ${payment.amount}.`,
+        sender: `${came} from ${match.sender}, not from the number they typed.`,
+        matches: `${came} and everything matches. Automatic approval is off.`,
+    }[match.result];
+
+    return (
+        <p
+            className={`mt-3 rounded-xl px-3 py-2 text-sm font-medium ${
+                match.result === 'matches'
+                    ? 'bg-ok-soft text-ok'
+                    : match.result === 'missing'
+                      ? 'bg-bg text-mute'
+                      : 'bg-bad-soft text-bad'
+            }`}
+        >
+            {text}
+        </p>
+    );
+}
+
+function PaymentCard({ payment: p, way, match }: { payment: Payment; way: string; match?: Match }) {
     // Which answer needs a reason first.
     const [asking, setAsking] = useState<'refused' | 'refunded' | null>(null);
     const form = useForm({ status: '', note: '' });
@@ -65,7 +105,7 @@ function PaymentCard({ payment: p }: { payment: Payment }) {
     const approve = async () => {
         const sure = await confirmAction({
             title: `Approve Tk ${p.amount}?`,
-            text: `Only if ${p.trx_id} is in your own ${wayName[p.method]} statement with this amount. ${p.user?.name ?? 'The person'} gets ${p.days} days of ${planName[p.plan]}.`,
+            text: `Only if ${p.trx_id} is in your own ${way} statement with this amount. ${p.user?.name ?? 'The person'} gets ${p.days} days of ${planName[p.plan]}.`,
             confirm: 'Approve',
             icon: 'question',
         });
@@ -95,16 +135,17 @@ function PaymentCard({ payment: p }: { payment: Payment }) {
                     <dd className="font-semibold tabular-nums">Tk {p.amount.toLocaleString('en-US')}</dd>
                     <dt className="text-mute">Transaction</dt>
                     <dd className="font-mono font-semibold break-all">{p.trx_id}</dd>
-                    <dt className="text-mute">{wayName[p.method]} from</dt>
+                    <dt className="text-mute">{way} from</dt>
                     <dd className="tabular-nums">{p.sender || 'removed'}</dd>
                     <dt className="text-mute">Sent</dt>
                     <dd>{time(p.created_at)}</dd>
                 </dl>
             </div>
+            {match && <MatchLine match={match} payment={p} />}
             {p.checked_at && (
                 <p className="mt-3 text-sm text-mute">
                     Checked {time(p.checked_at)}
-                    {p.checker && ` by ${p.checker.name}`}
+                    {p.checker ? ` by ${p.checker.name}` : p.status === 'approved' && ' by the system'}
                     {p.note && `: ${p.note}`}
                 </p>
             )}
@@ -229,11 +270,17 @@ export default function Payments({
     filters,
     totals,
     open,
+    ways,
+    matches,
+    approved,
 }: {
     payments: Paginated<Payment>;
     filters: Filters;
     totals: { month: number; payments: number; plus: number; pro: number };
     open: boolean;
+    ways: Way[];
+    matches: Record<number, Match>;
+    approved: number;
 }) {
     const [search, setSearch] = useState(filters.search ?? '');
     const apply = (changes: Partial<Filters>) => {
@@ -254,7 +301,11 @@ export default function Payments({
         <AdminLayout title="Payments">
             <h1 className="text-2xl font-bold">Payments · পেমেন্ট</h1>
             <p className="mt-1 text-sm text-mute">
-                Find each transaction in your own bKash, Nagad or bank statement, then approve it. Prices are in{' '}
+                Payments whose money is in{' '}
+                <Link href="/admin/payments/received" className="font-medium text-pri hover:underline">
+                    Money received
+                </Link>{' '}
+                are approved by the system. Check the others in your own statement. Prices are in{' '}
                 <Link href="/admin/plans" className="font-medium text-pri hover:underline">
                     Plans and prices
                 </Link>
@@ -300,6 +351,11 @@ export default function Payments({
                     />
                 </form>
             </div>
+            <PaymentFilters ways={ways} filters={filters} onChange={apply} />
+            <p className="mt-3 text-sm text-mute" role="status">
+                {payments.total.toLocaleString('en-US')} {payments.total === 1 ? 'payment' : 'payments'}, Tk{' '}
+                {approved.toLocaleString('en-US')} approved
+            </p>
             {payments.data.length === 0 ? (
                 <div className="card mt-3 p-8 text-center">
                     <p className="font-semibold">No payments here</p>
@@ -312,7 +368,12 @@ export default function Payments({
             ) : (
                 <ul className="mt-3 grid gap-3">
                     {payments.data.map((p) => (
-                        <PaymentCard key={`${p.id}-${p.status}`} payment={p} />
+                        <PaymentCard
+                            key={`${p.id}-${p.status}`}
+                            payment={p}
+                            way={ways.find((w) => w.key === p.method)?.name ?? p.method}
+                            match={matches[p.id]}
+                        />
                     ))}
                 </ul>
             )}

@@ -261,7 +261,8 @@ type PlanClaim struct {
 
 var trxID = regexp.MustCompile(`^[A-Z0-9]{6,40}$`)
 
-// ClaimPayment records money sent for a plan, for staff to check. forUser gets the plan and payer sent the money.
+// ClaimPayment records money someone says they sent for a plan, and turns the plan on when that money has arrived.
+// Otherwise it waits for the message about the money, or for staff. forUser gets the plan and payer sent the money.
 func ClaimPayment(ctx context.Context, forUser, payer *models.User, claim PlanClaim) (*models.PlanPayment, error) {
 	cfg, err := settings.Get(ctx)
 	if err != nil {
@@ -287,7 +288,7 @@ func ClaimPayment(ctx context.Context, forUser, payer *models.User, claim PlanCl
 		return nil, ErrTrxWrong
 	}
 	sender := strings.TrimSpace(claim.Sender)
-	if claim.Method != "bank" {
+	if claim.Method != "bank" && claim.Method != "other" {
 		if sender, err = smsgateway.Normalize(sender); err != nil {
 			return nil, PlanRule("enter an 11-digit mobile number, such as 01712345678")
 		}
@@ -325,30 +326,84 @@ func ClaimPayment(ctx context.Context, forUser, payer *models.User, claim PlanCl
 	if err != nil {
 		return nil, err
 	}
+	payment, err = settlePayment(ctx, payment.ID)
+	if err != nil || payment.Status != models.PaymentWaiting {
+		return &payment, err
+	}
+	if err := startTrial(ctx, cfg, &payment); err != nil {
+		return nil, err
+	}
 	en, bn := PlanName(plan)
+	wayEn, wayBn := cfg.Plans.Pay.Name(payment.Method)
 	err = NotifyStaff(ctx, permissions.PaymentsManage, payer.ID, Note{
 		Kind: models.NoteStaff, URL: PaymentsPage, Dedupe: fmt.Sprintf("payment:%d", payment.ID),
 		TitleEn: "A payment to check", TitleBn: "একটি পেমেন্ট যাচাই করুন",
-		BodyEn: fmt.Sprintf("Tk %d by %s for %s, transaction %s.", payment.Amount, methodName(payment.Method), en, trx),
-		BodyBn: fmt.Sprintf("%s-এর জন্য %s দিয়ে %d টাকা, লেনদেন নম্বর %s।", bn, methodName(payment.Method), payment.Amount, trx),
+		BodyEn: fmt.Sprintf("Tk %d by %s for %s, transaction %s.", payment.Amount, wayEn, en, trx),
+		BodyBn: fmt.Sprintf("%s-এর জন্য %s দিয়ে %d টাকা, লেনদেন নম্বর %s।", bn, wayBn, payment.Amount, trx),
 	})
 
 	return &payment, err
 }
 
-// PaymentsPage is where staff check payments.
-const PaymentsPage = "/admin/payments"
-
-func methodName(key string) string {
-	switch key {
-	case "bkash":
-		return "bKash"
-	case "nagad":
-		return "Nagad"
+// startTrial turns the plan on for a few hours while the payment is looked for, so nobody waits for staff to be awake.
+// Someone who has the plan does not need it, and nobody gets a second one before a payment of theirs is approved.
+func startTrial(ctx context.Context, cfg settings.Settings, p *models.PlanPayment) error {
+	if cfg.Plans.Pay.TrialHours <= 0 {
+		return nil
 	}
 
-	return "Bank"
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		// It may have been found a moment ago. The payment is held before the person everywhere, so two changes never wait for each other.
+		held, err := model.Query[models.PlanPayment]().LockForUpdate().Find(ctx, p.ID)
+		if err != nil {
+			return err
+		}
+		user, err := model.Query[models.User]().LockForUpdate().Find(ctx, *p.UserID)
+		if err != nil {
+			return err
+		}
+		now := date.Now(ctx)
+		if until := planUntil(&user, p.Plan); held.Status != models.PaymentWaiting || until != nil && until.After(now) {
+			return nil
+		}
+		last, err := db.Table("plan_days").WhereEq("user_id", user.ID).WhereEq("plan", p.Plan).
+			WhereIn("source", []string{models.DaysTrial, models.DaysPaid}).OrderByDesc("id").Value[string](ctx, "source")
+		if err != nil && !db.IsNotFound(err) {
+			return err
+		}
+		if last == models.DaysTrial {
+			return nil
+		}
+		ends := now.Add(time.Duration(cfg.Plans.Pay.TrialHours) * time.Hour)
+		if err := db.Table("plan_days").Insert(ctx, db.Values{
+			"user_id": user.ID, "plan": p.Plan, "days": 0, "source": models.DaysTrial, "ref": fmt.Sprintf("trial:%d", p.ID),
+			"ends_at": ends, "created_at": now, "updated_at": now,
+		}); err != nil {
+			return err
+		}
+		if err := model.Update(ctx, p, db.Values{"trial_until": ends}); err != nil {
+			return err
+		}
+
+		return model.Update(ctx, &user, db.Values{planColumn(p.Plan): ends})
+	})
 }
+
+// EndTrial takes the rest of a payment's trial back once the payment is answered or taken back. Days that were added
+// meanwhile stay.
+func EndTrial(ctx context.Context, p models.PlanPayment) error {
+	now := date.Now(ctx)
+	if p.UserID == nil || p.TrialUntil == nil || !p.TrialUntil.After(now) {
+		return nil
+	}
+	column := planColumn(p.Plan)
+	_, err := db.Table("users").WhereEq("id", *p.UserID).WhereEq(column, *p.TrialUntil).Update(ctx, db.Values{column: now})
+
+	return err
+}
+
+// PaymentsPage is where staff check payments.
+const PaymentsPage = "/admin/payments"
 
 // PaymentsWaiting counts the payments staff still have to check.
 func PaymentsWaiting(ctx context.Context) (int, error) {
@@ -371,35 +426,52 @@ func CheckPayment(ctx context.Context, staff *models.User, id int64, status mode
 		if p.Status != from {
 			return ErrPaymentClosed
 		}
-		now := date.Now(ctx)
-		change := db.Values{"status": status, "checked_by": staff.ID, "checked_at": now}
-		if note != "" {
-			change["note"] = note
-		}
-		if err := model.Update(ctx, &p, change); err != nil {
-			return err
-		}
-		if p.UserID == nil {
-			return nil
-		}
-		days := NewPlanDays{UserID: *p.UserID, Plan: p.Plan, Days: p.Days, Source: models.DaysPaid, Ref: fmt.Sprintf("payment:%d", p.ID), GivenBy: &staff.ID}
-		var ends time.Time
-		switch status {
-		case models.PaymentApproved:
-			if ends, _, err = AddPlanDays(ctx, days); err != nil {
-				return err
-			}
-		case models.PaymentRefunded:
-			days.Days, days.Source, days.Ref = -p.Days, models.DaysRefunded, fmt.Sprintf("refund:%d", p.ID)
-			if _, _, err = AddPlanDays(ctx, days); err != nil {
-				return err
-			}
-		}
 
-		return tellPayment(ctx, p, status, note, ends)
+		return answerPayment(ctx, &p, &staff.ID, status, note)
 	})
 
 	return p, err
+}
+
+// answerPayment changes a payment whose row is held. A nil by is the system's own answer.
+func answerPayment(ctx context.Context, p *models.PlanPayment, by *int64, status models.PaymentStatus, note string) error {
+	now := date.Now(ctx)
+	change := db.Values{"status": status, "checked_by": by, "checked_at": now}
+	if note != "" {
+		change["note"] = note
+	}
+	if err := model.Update(ctx, p, change); err != nil {
+		return err
+	}
+	if status == models.PaymentApproved {
+		_, err := model.Query[models.Receipt]().WhereEq("method", p.Method).WhereEq("trx_id", p.TrxID).WhereNull("payment_id").
+			Update(ctx, db.Values{"payment_id": p.ID})
+		if err != nil {
+			return err
+		}
+	}
+	if p.UserID == nil {
+		return nil
+	}
+	if err := EndTrial(ctx, *p); err != nil {
+		return err
+	}
+	days := NewPlanDays{UserID: *p.UserID, Plan: p.Plan, Days: p.Days, Source: models.DaysPaid, Ref: fmt.Sprintf("payment:%d", p.ID), GivenBy: by}
+	var ends time.Time
+	var err error
+	switch status {
+	case models.PaymentApproved:
+		if ends, _, err = AddPlanDays(ctx, days); err != nil {
+			return err
+		}
+	case models.PaymentRefunded:
+		days.Days, days.Source, days.Ref = -p.Days, models.DaysRefunded, fmt.Sprintf("refund:%d", p.ID)
+		if _, _, err = AddPlanDays(ctx, days); err != nil {
+			return err
+		}
+	}
+
+	return tellPayment(ctx, *p, status, note, ends)
 }
 
 func tellPayment(ctx context.Context, p models.PlanPayment, status models.PaymentStatus, note string, ends time.Time) error {
@@ -461,7 +533,10 @@ func RemindPlans(ctx context.Context) error {
 			continue
 		}
 		column := planColumn(plan)
-		people, err := model.Query[models.User]().WhereGt(column, now.AddDate(0, 0, -2)).
+		// Someone whose last change was a trial hears about the payment instead.
+		people, err := model.Query[models.User]().
+			WhereRaw("coalesce((select source from plan_days where user_id = users.id and plan = ? order by id desc limit 1), '') <> ?", plan, models.DaysTrial).
+			WhereGt(column, now.AddDate(0, 0, -2)).
 			WhereLe(column, now.AddDate(0, 0, cfg.Plans.RemindDays)).OrderBy("id").Get(ctx)
 		if err != nil {
 			return err

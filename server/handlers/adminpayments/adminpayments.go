@@ -3,6 +3,7 @@ package adminpayments
 
 import (
 	"errors"
+	"slices"
 	"strings"
 	"time"
 
@@ -21,7 +22,75 @@ import (
 
 type Filters struct {
 	Status string `json:"status"`
+	Method string `json:"method"`
+	From   string `json:"from"`
+	To     string `json:"to"`
 	Search string `json:"search"`
+}
+
+// Between keeps the rows made from one day to another, as days in Bangladesh. An empty or unreadable day is no limit.
+func Between[T any](q *model.Builder[T], from, to string) *model.Builder[T] {
+	if day, err := time.ParseInLocation(time.DateOnly, from, actions.Dhaka); err == nil {
+		q = q.WhereGe("created_at", day)
+	}
+	if day, err := time.ParseInLocation(time.DateOnly, to, actions.Dhaka); err == nil {
+		q = q.WhereLt("created_at", day.AddDate(0, 0, 1))
+	}
+
+	return q
+}
+
+// Way is a way to pay in a filter.
+type Way struct {
+	Key  string `json:"key"`
+	Name string `json:"name"`
+}
+
+func Ways(cfg settings.Settings) []Way {
+	out := []Way{}
+	for _, key := range settings.PayMethods {
+		name, _ := cfg.Plans.Pay.Name(key)
+		out = append(out, Way{key, name})
+	}
+
+	return out
+}
+
+// Match is what the system found for a waiting payment.
+type Match struct {
+	Result string `json:"result"`
+	Poisha int64  `json:"poisha"`
+	Sender string `json:"sender"`
+}
+
+func matches(r *web.Request, payments []models.PlanPayment) (map[int64]Match, error) {
+	ids := []string{}
+	for _, p := range payments {
+		if p.Status == models.PaymentWaiting {
+			ids = append(ids, p.TrxID)
+		}
+	}
+	out := map[int64]Match{}
+	if len(ids) == 0 {
+		return out, nil
+	}
+	receipts, err := model.Query[models.Receipt]().WhereIn("trx_id", ids).Get(r)
+	if err != nil {
+		return nil, err
+	}
+	for _, p := range payments {
+		if p.Status != models.PaymentWaiting {
+			continue
+		}
+		i := slices.IndexFunc(receipts, func(x models.Receipt) bool { return x.Method == p.Method && x.TrxID == p.TrxID })
+		if i < 0 {
+			out[p.ID] = Match{Result: actions.ReceiptMissing}
+			continue
+		}
+		out[p.ID] = Match{actions.CompareReceipt(p, &receipts[i]), receipts[i].Poisha, receipts[i].Sender}
+	}
+
+	return out, nil
 }
 
 // totals are this month's money and how many have a plan now.
@@ -37,20 +106,35 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	q := model.Query[models.PlanPayment]().With("user", "payer", "checker")
-	if filters.Status != "" {
-		q = q.WhereEq("status", filters.Status)
+	filtered := func() *model.Builder[models.PlanPayment] {
+		q := Between(model.Query[models.PlanPayment](), filters.From, filters.To)
+		if filters.Method != "" {
+			q = q.WhereEq("method", filters.Method)
+		}
+		if filters.Status != "" {
+			q = q.WhereEq("status", filters.Status)
+		}
+		if search := strings.TrimSpace(filters.Search); search != "" {
+			like := "%" + search + "%"
+			q = q.WhereGroup(func(q *model.Builder[models.PlanPayment]) *model.Builder[models.PlanPayment] {
+				return q.WhereLike("trx_id", like, false).OrWhereLike("sender", like, false).
+					OrWhereRaw("user_id in (select id from users where name ilike ? or email ilike ? or phone ilike ?)", like, like, like)
+			})
+		}
+
+		return q
 	}
-	if search := strings.TrimSpace(filters.Search); search != "" {
-		like := "%" + search + "%"
-		q = q.WhereGroup(func(q *model.Builder[models.PlanPayment]) *model.Builder[models.PlanPayment] {
-			return q.WhereLike("trx_id", like, false).OrWhereLike("sender", like, false).
-				OrWhereRaw("user_id in (select id from users where name ilike ? or email ilike ? or phone ilike ?)", like, like, like)
-		})
+	approved, err := filtered().WhereEq("status", models.PaymentApproved).Sum[int](r, "amount")
+	if err != nil {
+		return web.Fail(err)
 	}
 	// Those waiting longest come first; checked ones follow, the newest first.
-	payments, err := q.OrderByRaw("case when status = 'waiting' then 0 else 1 end").
+	payments, err := filtered().With("user", "payer", "checker").OrderByRaw("case when status = 'waiting' then 0 else 1 end").
 		OrderByRaw("case when status = 'waiting' then id else -id end").Paginate(r, r.Page(30))
+	if err != nil {
+		return web.Fail(err)
+	}
+	found, err := matches(r, payments.Items())
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -76,6 +160,7 @@ func Index(r *web.Request) *web.Response {
 
 	return inertia.Render("Admin/Payments", inertia.Props{
 		"payments": payments.WithQueryString(), "filters": filters, "totals": sum,
+		"matches": found, "approved": approved, "ways": Ways(cfg),
 		"open": cfg.Plans.CanPay(settings.StudentPlan) || cfg.Plans.CanPay(settings.TeacherPlan),
 	})
 }

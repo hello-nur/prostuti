@@ -54,6 +54,7 @@ import (
 	"app/handlers/adminofficial"
 	"app/handlers/adminpaperlinks"
 	"app/handlers/adminparents"
+	"app/handlers/adminpaymentphones"
 	"app/handlers/adminpayments"
 	"app/handlers/adminplandays"
 	"app/handlers/adminplans"
@@ -65,6 +66,7 @@ import (
 	"app/handlers/adminquestions"
 	"app/handlers/adminquests"
 	"app/handlers/adminreading"
+	"app/handlers/adminreceipts"
 	"app/handlers/adminreports"
 	"app/handlers/adminresults"
 	"app/handlers/adminroles"
@@ -423,6 +425,11 @@ func Admin(route *routing.Router) {
 	payments.Get("/plans", adminplans.Edit).Name("plans.edit")
 	payments.Put("/plans", adminplans.Update).Name("plans.update")
 	payments.Get("/payments", adminpayments.Index).Name("payments.index")
+	payments.Get("/payments/received", adminreceipts.Index).Name("receipts.index")
+	payments.Post("/payments/received", adminreceipts.Store).Name("receipts.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("receipts"))
+	payments.Delete("/payments/received/{receipt}", adminreceipts.Destroy).Name("receipts.destroy")
+	payments.Post("/payment-phones", adminpaymentphones.Store).Name("payment-phones.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("payment-phones"))
+	payments.Delete("/payment-phones/{phone}", adminpaymentphones.Destroy).Name("payment-phones.destroy")
 	payments.Put("/payments/{payment}", adminpayments.Update).Name("payments.update")
 	payments.Post("/plan-days", adminplandays.Store).Name("plan-days.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("plan-days"))
 

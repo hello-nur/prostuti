@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Icon from '@/components/Icon';
 import { t } from '@/lib/lang';
-import { fullDay, lengthName, planName, taka } from './text';
+import { dayAndTime, fullDay, lengthName, planName, taka } from './text';
 import type { PlanLength, PlanView } from './types';
 
 const days = [t('Sat'), t('Sun'), t('Mon'), t('Tue'), t('Wed'), t('Thu'), t('Fri')];
@@ -77,13 +77,20 @@ export default function PlanHero({
     /** The form below is open. */
     paying: boolean;
 }) {
-    const waiting = view.payments.some((p) => p.status === 'waiting');
+    const waiting = view.payments.find((p) => p.status === 'waiting');
+    // On for now, while the payment is looked for.
+    const trial = !!view.until && waiting?.trial_until === view.until;
     let action: ReactNode;
     if (waiting) {
         action = (
             <p className="flex items-start gap-2 rounded-xl bg-warn-soft p-3 text-sm font-medium text-warn">
                 <Icon name="timer" className="mt-0.5 size-4" />
-                {t('We are checking the payment. The answer comes here and under the bell.')}
+                <span>
+                    {trial && (
+                        <b className="block">{t('The plan is on until {0} while we check', dayAndTime(view.until!))}</b>
+                    )}
+                    {t('We are checking the payment. The answer comes here and under the bell.')}
+                </span>
             </p>
         );
     } else if (!view.can_pay) {
@@ -116,7 +123,7 @@ export default function PlanHero({
             </div>
 
             <div className="mt-7 rounded-2xl bg-card p-4 text-ink shadow-[0_12px_32px_rgb(0_0_0/.22)] sm:p-5 lg:mt-0">
-                {view.until && (
+                {view.until && !trial && (
                     <p className="mb-4 flex items-start gap-2 rounded-xl bg-ok-soft p-3 text-sm font-semibold text-ok">
                         <Icon name="check" className="mt-0.5 size-4" />
                         {t('On until {0}', fullDay(view.until))}

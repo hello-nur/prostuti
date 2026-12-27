@@ -6,8 +6,12 @@ export interface PlanLength {
 }
 
 export interface PayWay {
-    key: 'bkash' | 'nagad' | 'bank';
+    key: 'bkash' | 'nagad' | 'rocket' | 'bank' | 'other';
+    name_en: string;
+    name_bn: string;
     number: string;
+    /** The number takes “Payment”, not “Send Money”. */
+    business: boolean;
     note_en: string;
     note_bn: string;
 }
@@ -33,6 +37,8 @@ export interface PlanPayment {
     status: PaymentStatus;
     note: string | null;
     sent_at: string;
+    /** Until when the plan is on while the payment is looked for. */
+    trial_until: string | null;
     mine: boolean;
 }
 
@@ -47,4 +53,6 @@ export interface PlanView {
     refund_days: number;
     payments: PlanPayment[];
     post_to: string;
+    /** The system looks for the payment by itself before a person does. */
+    auto: boolean;
 }

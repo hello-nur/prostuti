@@ -665,11 +665,22 @@ const places: AdminPlace[] = [
                 href: '/admin/payments',
                 label: 'Payments',
                 labelBn: 'পেমেন্ট',
-                hint: 'Check payments, give free days, see the income',
+                hint: 'All payments by method, day and status; free days',
                 icon: 'check',
                 tone: 'green',
                 needs: ['payments.manage'],
-                also: 'bkash nagad bank money transaction trxid refund approve income',
+                also: 'bkash nagad rocket bank money transaction history trxid refund approve income',
+            },
+            {
+                group: 'plans',
+                href: '/admin/payments/received',
+                label: 'Money received',
+                labelBn: 'পাওয়া টাকা',
+                hint: 'What arrived, the phone that reports it, paste a statement',
+                icon: 'phone',
+                tone: 'blue',
+                needs: ['payments.manage'],
+                also: 'sms forward phone statement automatic check bkash nagad rocket bank transaction trxid',
             },
             {
                 group: 'plans',
@@ -840,9 +851,11 @@ const within: Record<string, string> = {
 /** The place and page that an address belongs to, for the menu and the page trail. */
 export function whereIs(menu: AdminPlace[], path: string) {
     const inside = Object.keys(within).find((href) => isOpen(path, href));
-    for (const place of menu) {
-        const page = place.items.find((i) => isOpen(inside ? within[inside] : path, i.href));
-        if (page) return { place, page };
-    }
-    return undefined;
+    const at = inside ? within[inside] : path;
+    // The longest address wins, so a page below another one is itself and not its parent.
+    return menu
+        .flatMap((place) => place.items.filter((i) => isOpen(at, i.href)).map((page) => ({ place, page })))
+        .sort((a, b) => b.page.href.length - a.page.href.length)[0] as
+        | { place: AdminPlace; page: AdminPage }
+        | undefined;
 }

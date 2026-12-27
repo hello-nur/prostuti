@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { router, usePoll } from '@inertiajs/react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { confirmAction } from '@/components/confirm';
 import Icon from '@/components/Icon';
@@ -21,7 +21,7 @@ function PaymentRow({ payment }: { payment: PlanPayment }) {
 
     return (
         <li className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4">
-            <span className="min-w-0 flex-1">
+            <span className="min-w-0 flex-1 basis-56">
                 <b className="tabular-nums">{taka(payment.amount)}</b> · {t('{0} days', payment.days)}
                 <span className="block text-sm text-mute">
                     {fullDay(payment.sent_at)} · {wayName[payment.method]}
@@ -60,6 +60,13 @@ export default function PlanBody({
     const pay = useRef<HTMLElement>(null);
     const length = view.lengths.find((l) => l.key === key) ?? view.lengths[0];
     const waiting = view.payments.some((p) => p.status === 'waiting');
+    // The answer can come any second, so the page looks for it.
+    const { start, stop } = usePoll(10_000, { only: ['view'] }, { autoStart: false });
+    useEffect(() => {
+        if (!waiting) return;
+        start();
+        return stop;
+    }, [waiting, start, stop]);
     const open = paying && view.can_pay && !waiting && !!length;
 
     useEffect(() => {
