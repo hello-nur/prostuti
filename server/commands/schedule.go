@@ -31,6 +31,8 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 	s.Call("error-alerts", actions.SendErrorAlerts).EveryFiveMinutes().WithoutOverlapping()
 	// Chapters of the subjects switched on in Admin → Question pools get new questions before students run out.
 	s.Call("question-pools", jobs.TopUpPools).EveryTenMinutes().WithoutOverlapping()
+	// Questions of uploaded packs that students get only once the AI agrees with their answer.
+	s.Call("question-packs", jobs.QueuePackChecks).EveryTenMinutes().WithoutOverlapping()
 	// Textbooks that staff put on the server are cut into single pages for the reader.
 	s.Call("book-pages", jobs.QueueCutBooks).EveryFiveMinutes().WithoutOverlapping()
 	// New notices, routines and question papers on the education boards' and NCTB's own sites.

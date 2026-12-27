@@ -1,4 +1,4 @@
-import { Form, usePage } from '@inertiajs/react';
+import { Form, Link, usePage } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
 
 const sample = [
@@ -46,6 +46,11 @@ export default function Import({ columns, boards, exams }: { columns: string[]; 
             <p className="mt-1 max-w-2xl text-sm text-mute">
                 Upload an Excel file (.xlsx, first sheet only) or a CSV saved as “CSV UTF-8”. Every row is checked
                 first; if any row has a problem, nothing is imported and you see the list below.
+            </p>
+            <p className="mt-2 text-sm">
+                <Link href="/admin/question-packs" className="text-pri hover:underline">
+                    Add a whole question pack, such as BnMMLU
+                </Link>
             </p>
 
             <div className="card mt-4 overflow-x-auto p-4">

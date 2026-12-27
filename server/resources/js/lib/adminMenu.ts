@@ -121,6 +121,16 @@ const places: AdminPlace[] = [
                 also: 'import csv',
             },
             {
+                href: '/admin/question-packs',
+                label: 'Question packs',
+                labelBn: 'প্রশ্নের প্যাকেট',
+                hint: 'Add a large open collection, or hide it all at once',
+                icon: 'upload',
+                tone: 'purple',
+                needs: ['questions.import'],
+                also: 'BnMMLU import dataset',
+            },
+            {
                 href: '/admin/paper-imports/new',
                 label: 'Upload a past paper',
                 labelBn: 'পুরনো প্রশ্নপত্র আনো',

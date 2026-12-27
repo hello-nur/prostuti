@@ -12,6 +12,7 @@ interface Filters {
     subject_id: number;
     chapter_id: number;
     origin: string;
+    pack_id?: number;
     search: string;
     board: string;
     year: number;
@@ -62,6 +63,7 @@ export default function Index({ questions, filters, subjects, chapters, statuses
         filters.type,
         filters.flag,
         filters.origin,
+        filters.pack_id,
         filters.difficulty,
         filters.curriculum,
         filters.missing,

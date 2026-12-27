@@ -24,6 +24,7 @@ type Filters struct {
 	SubjectID int64  `json:"subject_id"`
 	ChapterID int64  `json:"chapter_id"`
 	Origin    string `json:"origin"`
+	PackID    int64  `json:"pack_id"`
 	Search    string `json:"search"`
 	// Board, Year and Exam match where a past-paper question appeared (question_sources).
 	Board      string `json:"board"`
@@ -62,6 +63,9 @@ func Index(r *web.Request) *web.Response {
 	}
 	if filters.Origin != "" {
 		q = q.WhereEq("origin", filters.Origin)
+	}
+	if filters.PackID != 0 {
+		q = q.WhereEq("pack_id", filters.PackID)
 	}
 	if filters.Search != "" {
 		q = q.WhereLike("stem", "%"+filters.Search+"%", false)

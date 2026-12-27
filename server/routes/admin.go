@@ -53,6 +53,7 @@ import (
 	"app/handlers/adminparents"
 	"app/handlers/adminportal"
 	"app/handlers/adminpublicpages"
+	"app/handlers/adminquestionpacks"
 	"app/handlers/adminquestionpapers"
 	"app/handlers/adminquestionpools"
 	"app/handlers/adminquestions"
@@ -191,6 +192,11 @@ func Admin(route *routing.Router) {
 	imports.Get("/imports/new", questionimports.Create).Name("imports.create")
 	imports.Post("/imports", questionimports.Store).Name("imports.store")
 	imports.Get("/imports/template", questiontemplates.Show).Name("imports.template")
+	// A pack can change every subject, so its handler also asks for the right to publish everywhere.
+	imports.Get("/question-packs", adminquestionpacks.Index).Name("question-packs.index")
+	imports.Post("/question-packs", adminquestionpacks.Store).Name("question-packs.store").
+		Limits(web.Limits{Uploads: (adminquestionpacks.MaxMB + 1) << 20})
+	imports.Put("/question-packs/{pack}", adminquestionpacks.Update).Name("question-packs.update")
 	imports.Get("/paper-imports/new", paperimports.Create).Name("paper-imports.create")
 	imports.Post("/paper-imports", paperimports.Store).Name("paper-imports.store")
 	imports.Post("/paper-previews", paperpreviews.Store).Name("paper-previews.store")

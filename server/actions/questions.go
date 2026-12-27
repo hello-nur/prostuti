@@ -43,6 +43,7 @@ type QuestionInput struct {
 	CreatedBy    *int64
 	ReviewedBy   *int64
 	AIBatchID    *int64
+	PackID       *int64
 	// AskedTopicID is the topic of real board papers that the AI wrote this question on.
 	AskedTopicID *int64
 	// Translation is the question in the other version; nil leaves the saved one alone.
@@ -322,6 +323,7 @@ func CreateQuestion(ctx context.Context, in QuestionInput) (*models.Question, er
 		ReviewedBy:   in.ReviewedBy,
 		ReviewedAt:   reviewedAt(ctx, in.ReviewedBy),
 		AIBatchID:    in.AIBatchID,
+		PackID:       in.PackID,
 		AskedTopicID: in.AskedTopicID,
 		AudioPath:    optional(in.AudioPath),
 	}
