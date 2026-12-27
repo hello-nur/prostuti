@@ -14,8 +14,6 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
-	"app/lang"
-	"app/look"
 	"app/models"
 	"app/settings"
 )
@@ -126,16 +124,16 @@ func Circulars(r *web.Request) *web.Response {
 	for i, t := range tracks {
 		options[i] = trackOption{Slug: t.Slug, Name: t.Level + " · " + t.Name, Selected: t.Slug == track}
 	}
-	head.Merge(r, head.Head{Title: cfg.Public.Circulars.Title, TitleTemplate: titles, Description: cfg.Public.Circulars.Description})
+	about := head.Head{Title: cfg.Public.Circulars.Title, TitleTemplate: titles, Description: cfg.Public.Circulars.Description}
 
-	return web.View("learn.circulars", struct {
+	return show(r, "learn.circulars", about, struct {
 		page
 		Circulars *pagination.Paginator[circularRow]
 		Upcoming  []circularRow
 		Tracks    []trackOption
 		Track     string
 		Kind      string
-	}{page{SignedIn: signedIn(r), Look: look.Of(r), Bangla: lang.Of(r) == lang.Bangla, Place: "exams"}, rows, upcoming, options, track, kind})
+	}{pageOf(r), rows, upcoming, options, track, kind})
 }
 
 // Circular is one circular's public page: dates, who it is for, and the official link.
@@ -171,18 +169,18 @@ func Circular(r *web.Request) *web.Response {
 		}
 	}
 	row := circularRowOf(r, c)
-	head.Merge(r, head.Head{
+	about := head.Head{
 		Title: fmt.Sprintf("%s · %s", c.TitleEn, c.Organisation), TitleTemplate: titles,
 		Description: fmt.Sprintf("%s circular: %s. Apply by %s. Official link, dates and free practice on Prostuti.", row.KindEn, c.TitleEn, row.Deadline),
-	})
+	}
 
-	return web.View("learn.circular", struct {
+	return show(r, "learn.circular", about, struct {
 		page
 		Circular circularRow
 		Tracks   []string
 		Learn    bool
 	}{
-		page:     page{SignedIn: signedIn(r), Look: look.Of(r), Bangla: lang.Of(r) == lang.Bangla, Place: "exams", Crumbs: []crumb{{"Circulars", "/circulars"}}},
+		page:     pageOf(r, crumb{"Circulars", "/circulars"}),
 		Circular: row, Tracks: names, Learn: cfg.Public.Learn.On,
 	})
 }

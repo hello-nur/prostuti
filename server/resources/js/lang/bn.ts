@@ -1148,7 +1148,6 @@ export const bn = {
     'New password again': 'নতুন পাসওয়ার্ড আবার লেখো',
     'Save password': 'পাসওয়ার্ড সংরক্ষণ করো',
     '← Back': '← ফিরে যাও',
-    'For parents · Prostuti': 'অভিভাবকদের জন্য · প্রস্তুতি',
     'Follow your child’s study': 'সন্তানের পড়াশোনা দেখুন',
     'A free weekly summary of your child on Prostuti.': 'প্রস্তুতিতে আপনার সন্তানের সাপ্তাহিক অগ্রগতি, বিনামূল্যে।',
     'Your child’s code is': 'আপনার সন্তানের কোড',
@@ -1719,7 +1718,6 @@ export const bn = {
     'Finished late': 'দেরিতে শেষ',
     'First choose the class and subject.': 'আগে শ্রেণি ও বিষয় বেছে নিন।',
     'First choose the class, subject and chapter.': 'আগে শ্রেণি, বিষয় ও অধ্যায় বেছে নিন।',
-    'For teachers · Prostuti': 'শিক্ষকদের জন্য · প্রস্তুতি',
     'For teachers': 'শিক্ষকদের জন্য',
     'Free. Use your own mobile number. Next you choose your school.':
         'ফ্রি। নিজের মোবাইল নম্বর দিন। এরপর আপনার স্কুল বেছে নেবেন।',

@@ -109,6 +109,9 @@ export interface SharedProps {
         support_email: string;
         support_phone: string;
         support_form: boolean;
+        /** Whether the public study pages and the circulars are switched on. */
+        learn: boolean;
+        circulars: boolean;
         contact_form: boolean;
     };
     studyAI: boolean;
