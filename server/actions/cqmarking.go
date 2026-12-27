@@ -51,35 +51,27 @@ func CQMonthTokens(ctx context.Context) (int, error) {
 	return int(*used), nil
 }
 
-// CQMarkingOpen returns the marking settings, with a daily limit of 0 for none, when a student may send an answer now, or why not.
-func CQMarkingOpen(ctx context.Context, userID int64) (settings.CQMarking, error) {
+// CQMarkingOpen returns what is left for today when a student may send an answer now, or why not.
+func CQMarkingOpen(ctx context.Context, userID int64) (Allowance, error) {
 	access, cfg, err := StudentAI(ctx, userID)
-	m := cfg.CQMarking
 	if err != nil {
-		return m, err
+		return Allowance{}, err
 	}
+	m := cfg.CQMarking
 	if m.PerDay <= 0 {
-		return m, ErrCQOff
+		return Allowance{}, ErrCQOff
 	}
-	m.PerDay = access.limited(m.PerDay)
-	if m.PerDay == 0 {
-		return m, nil
-	}
-	if m.MonthlyTokens > 0 {
+	if !access.OwnKey && m.MonthlyTokens > 0 {
 		used, err := CQMonthTokens(ctx)
 		if err != nil {
-			return m, err
+			return Allowance{}, err
 		}
 		if used >= m.MonthlyTokens {
-			return m, ErrCQOff
+			return Allowance{}, ErrCQOff
 		}
 	}
-	used, err := CQMarkingUsed(ctx, userID)
-	if err == nil && used >= m.PerDay {
-		err = ErrAILimit
-	}
 
-	return m, err
+	return access.allowance(ctx, userID, m.PerDay, CQMarkingUsed)
 }
 
 // StartCQAnswer saves a student's answers and photos; jobs.MarkCQAnswer then marks them.

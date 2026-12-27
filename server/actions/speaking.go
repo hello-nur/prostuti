@@ -53,28 +53,20 @@ func SpeakingUsed(ctx context.Context, userID int64) (int, error) {
 	return int(n), err
 }
 
-// SpeakingOpen returns the daily limit (0 for none) when a student may start a test now, or why not.
-func SpeakingOpen(ctx context.Context, userID int64) (int, error) {
+// SpeakingOpen returns what is left for today when a student may start a test now, or why not.
+func SpeakingOpen(ctx context.Context, userID int64) (Allowance, error) {
 	access, cfg, err := StudentAI(ctx, userID)
 	if err != nil {
-		return 0, err
+		return Allowance{}, err
 	}
 	if cfg.SpeakingPerDay <= 0 {
-		return 0, ErrSpeakingOff
+		return Allowance{}, ErrSpeakingOff
 	}
 	if access.Client.GroqKey == "" {
-		return 0, ai.ErrNoSpeechKey
-	}
-	limit := access.limited(cfg.SpeakingPerDay)
-	if limit == 0 {
-		return 0, nil
-	}
-	used, err := SpeakingUsed(ctx, userID)
-	if err == nil && used >= limit {
-		err = ErrAILimit
+		return Allowance{}, ai.ErrNoSpeechKey
 	}
 
-	return limit, err
+	return access.allowance(ctx, userID, cfg.SpeakingPerDay, SpeakingUsed)
 }
 
 // SpeakingReady reports whether every part has a published question, which a test needs.

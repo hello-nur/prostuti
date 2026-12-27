@@ -114,6 +114,11 @@ func (c *Client) Configured() bool {
 		slices.ContainsFunc(c.Added, func(a Added) bool { return a.Key != "" })
 }
 
+// ReadsPhotos reports whether one of the client's models can look at a picture.
+func (c *Client) ReadsPhotos() bool {
+	return len(c.calls(true)) > 0
+}
+
 // Browses reports whether one of the site's models can search the web.
 func (c *Client) Browses() bool {
 	return slices.ContainsFunc(c.calls(false), browses)

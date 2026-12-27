@@ -20,6 +20,8 @@ var (
 	// ErrNoAIKey is for a student who has to add their own key first. Code that only asks whether AI is off for the
 	// student finds it by ErrStudyAIOff.
 	ErrNoAIKey error = noAIKey{}
+	// ErrNoPhotoAI is for someone whose AI cannot read pictures.
+	ErrNoPhotoAI error = noPhotoAI{}
 )
 
 type noAIKey struct{}
@@ -30,21 +32,73 @@ func (noAIKey) Error() string {
 
 func (noAIKey) Is(target error) bool { return target == ErrStudyAIOff }
 
+type noPhotoAI struct{}
+
+func (noPhotoAI) Error() string { return "Photo questions are turned off right now" }
+
+func (noPhotoAI) Is(target error) bool { return target == ErrStudyAIOff }
+
 // AIAccess is how a student may use AI right now: on their own keys with no daily limit, or, when an admin lets them use
-// the site's, on those with the limits from the admin panel (a limit of 0 means none).
+// the site's, on those with the limits from the admin panel.
 type AIAccess struct {
 	Client *ai.Client
 	OwnKey bool
-	Limit  int
+	// PerDay is how many requests of all kinds the person may send in 24 hours; 0 means no limit. OwnLimit says an admin
+	// set it for them alone, and then no other daily limit counts.
+	PerDay   int
+	OwnLimit bool
 }
 
-// limited keeps a daily limit for the site's key only.
-func (a AIAccess) limited(limit int) int {
+// Allowance is a daily limit, 0 for none, and how much of it is used.
+type Allowance struct {
+	Limit int
+	Used  int
+}
+
+// allowance returns what a person has left of one feature: its own limit or the one for all AI, whichever ends first.
+// The error is ErrAILimit when nothing is left.
+func (a AIAccess) allowance(ctx context.Context, userID int64, limit int, used func(context.Context, int64) (int, error)) (Allowance, error) {
 	if a.OwnKey {
-		return 0
+		return Allowance{}, nil
+	}
+	if a.OwnLimit {
+		limit = 0
+	}
+	n, err := used(ctx, userID)
+	if err != nil {
+		return Allowance{}, err
+	}
+	left := Allowance{Limit: limit, Used: n}
+	if a.PerDay > 0 {
+		all, err := AIUsed(ctx, userID)
+		if err != nil {
+			return Allowance{}, err
+		}
+		if limit == 0 || a.PerDay-all < limit-n {
+			left = Allowance{Limit: a.PerDay, Used: all}
+		}
+	}
+	if left.Limit > 0 && left.Used >= left.Limit {
+		return left, ErrAILimit
 	}
 
-	return limit
+	return left, nil
+}
+
+// AIUsed counts everything a person asked AI for in the last 24 hours, failed requests aside.
+func AIUsed(ctx context.Context, userID int64) (int, error) {
+	total := 0
+	for _, count := range []func(context.Context, int64) (int, error){
+		TutorAskedToday, AIPracticeUsed, SnapsUsed, CQMarkingUsed, IELTSUsed, SpeakingUsed, boardAIUsed,
+	} {
+		n, err := count(ctx, userID)
+		if err != nil {
+			return 0, err
+		}
+		total += n
+	}
+
+	return total, nil
 }
 
 // StudentAI returns the AI a person's own requests run on. Their keys serve only their account, for the services where an
@@ -66,6 +120,9 @@ func StudentAI(ctx context.Context, userID int64) (AIAccess, settings.Settings, 
 		return AIAccess{}, cfg, err
 	}
 
+	access := AIAccess{}
+	access.PerDay, access.OwnLimit = cfg.AILimits.For(userID, staff)
+
 	own := map[string]bool{}
 	// Without a service to add a key for, there is nothing a person can do: AI is off for them.
 	none := ErrStudyAIOff
@@ -84,19 +141,35 @@ func StudentAI(ctx context.Context, userID int64) (AIAccess, settings.Settings, 
 	if err != nil {
 		return AIAccess{}, cfg, err
 	}
-	if len(own) > 0 {
+	if access.OwnLimit {
+		client.PerDay = nil
+	}
+	access.Client, access.OwnKey = client, len(own) > 0
+	if access.OwnKey {
+		if access.PerDay > 0 {
+			used, err := AIUsed(ctx, userID)
+			if err != nil {
+				return AIAccess{}, cfg, err
+			}
+			if used >= access.PerDay {
+				// The rest of the day runs on the person's own keys alone.
+				for _, s := range cfg.AllAI() {
+					client.SetKey(s.Key, "")
+				}
+			}
+		}
 		client.Own = own
 		for name := range own {
 			client.SetKey(name, keys.Get(name))
 		}
 
-		return AIAccess{Client: client, OwnKey: true}, cfg, nil
+		return access, cfg, nil
 	}
 	if on, err := client.Open(ctx); err != nil || !on {
 		return AIAccess{}, cfg, cmp.Or(err, none)
 	}
 
-	return AIAccess{Client: client}, cfg, nil
+	return access, cfg, nil
 }
 
 // StaffAI is the AI a staff member's work with questions runs on: the site's Groq and Gemini keys, and Claude or an

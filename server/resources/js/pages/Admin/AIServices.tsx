@@ -34,8 +34,21 @@ interface Added {
     service: Service;
 }
 
+/** One person's own limit for the site's keys in 24 hours. */
+interface PersonLimit {
+    id: number;
+    per_day: number;
+}
+
+interface Limits {
+    students: number;
+    teachers: number;
+    people: PersonLimit[] | null;
+}
+
 interface Settings {
     student_ai: boolean;
+    ai_limits: Limits;
     ai_practice_per_day: number;
     tutor_per_day: number;
     ai_monthly_tokens: number;
@@ -189,11 +202,50 @@ const starters: { name: string; about: string; fill: Added }[] = [
             },
         },
     },
+    {
+        name: 'Kilo',
+        about: 'Free models that change over time',
+        // https://kilo.ai/docs/gateway/models-and-providers
+        fill: {
+            ...blank,
+            title: 'Kilo',
+            address: 'https://ai-gateway.kilo.ai/api/v1',
+            model: 'kilo-auto/free',
+            service: {
+                ...blank.service,
+                free: true,
+                key_url: 'https://app.kilo.ai/profile',
+                steps_en:
+                    'Make a free account and sign in.\nOpen “Personal access tokens” and make a new token.\nFor how long it works, choose 1 year.\nCopy it at once. It starts with kilo_pat_.',
+                steps_bn:
+                    'একটি ফ্রি অ্যাকাউন্ট খুলে সাইন ইন করো।\n“Personal access tokens” খুলে নতুন একটি টোকেন বানাও।\nমেয়াদ ১ বছর বেছে নাও।\nসঙ্গে সঙ্গে কপি করো। এটি kilo_pat_ দিয়ে শুরু হয়।',
+            },
+        },
+    },
     { name: 'Another service', about: 'Fill in the details yourself', fill: blank },
 ];
 
-const openAIRule =
-    'OpenAI allows students under 18 only with safeguards: follow the law for children, filter and watch the answers, and say that AI is used. It does not allow personal data of children under 13. A ChatGPT plan cannot be used on a website, only an API key.';
+/** What the companies of added services allow, by the end of their address. */
+const addedRules: Record<string, { rule: string; url?: string }> = {
+    'openai.com': {
+        rule: 'OpenAI allows students under 18 only with safeguards: follow the law for children, filter and watch the answers, and say that AI is used. It does not allow personal data of children under 13. A ChatGPT plan cannot be used on a website, only an API key.',
+        url: 'https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance',
+    },
+    'kilo.ai': {
+        rule: 'Kilo says a person must be 18 or older, may have only one account, and that you answer for your students following its terms. The companies behind its free models may keep what is sent and use it to improve their services, so nobody should send personal details.',
+        url: 'https://kilo.ai/terms',
+    },
+};
+
+function ruleOf(address: string) {
+    const host = address.replace(/^https:\/\//, '').split('/')[0];
+    const known = Object.keys(addedRules).find((end) => host === end || host.endsWith(`.${end}`));
+    return known
+        ? addedRules[known]
+        : {
+              rule: 'Read this company’s terms before you show it to students. Many AI companies ask that people are 18 or older.',
+          };
+}
 
 /** Who uses a service, in one line, so the page can be read without opening each one. */
 function summary(s: Service) {
@@ -249,6 +301,9 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
         );
     /** A new service has no key yet, so its card is known by its place. New ones are always at the end. */
     const cardOf = (a: Added, at: number) => a.key || `new-${at}`;
+    const limits = data.ai_limits;
+    const limitPeople = limits.people ?? [];
+    const setLimits = (patch: Partial<Limits>) => setData('ai_limits', { ...limits, ...patch });
     const learn = (p: Person) => setKnown((k) => (k.some((x) => x.id === p.id) ? k : [...k, p]));
 
     const add = (fill: Added) => {
@@ -339,11 +394,66 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                         checked={data.student_ai}
                         onChange={(v) => setData('student_ai', v)}
                     />
+                    <Group title="Free AI each day" bn="প্রতিদিন ফ্রি এআই">
+                        <p className="text-sm text-mute">
+                            How many requests one person may send in 24 hours without a key of their own, for all AI on
+                            the site together. One tutor question, practice set, photo or marked answer is one request.
+                            A key of their own has no daily limit. 0 means no limit.
+                        </p>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <Field label="Each student" error={errors['ai_limits.students']}>
+                                <NumberBox
+                                    value={limits.students}
+                                    max={10_000}
+                                    onChange={(v) => setLimits({ students: v })}
+                                />
+                            </Field>
+                            <Field label="Each teacher or other staff" error={errors['ai_limits.teachers']}>
+                                <NumberBox
+                                    value={limits.teachers}
+                                    max={10_000}
+                                    onChange={(v) => setLimits({ teachers: v })}
+                                />
+                            </Field>
+                        </div>
+                        <PeoplePicker
+                            id="limit-people"
+                            label="People with a limit of their own"
+                            help="This number takes the place of every other daily limit for them. They still need a service below that they may use."
+                            picked={limitPeople.map((p) => p.id)}
+                            known={known}
+                            onPick={(p) => {
+                                learn(p);
+                                setLimits({ people: [...limitPeople, { id: p.id, per_day: 50 }] });
+                            }}
+                            onRemove={(gone) => setLimits({ people: limitPeople.filter((p) => p.id !== gone) })}
+                            extra={(id, name) => (
+                                <input
+                                    type="number"
+                                    className="field w-24 py-1"
+                                    min={0}
+                                    max={10_000}
+                                    aria-label={`Requests a day for ${name}`}
+                                    value={limitPeople.find((p) => p.id === id)?.per_day ?? 0}
+                                    onChange={(e) =>
+                                        setLimits({
+                                            people: limitPeople.map((p) =>
+                                                p.id === id ? { ...p, per_day: Number(e.target.value) } : p,
+                                            ),
+                                        })
+                                    }
+                                />
+                            )}
+                        />
+                        {Object.keys(errors).some((k) => k.startsWith('ai_limits.people')) && (
+                            <p className="text-sm text-bad">Each person’s limit must be from 0 to 10,000.</p>
+                        )}
+                    </Group>
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Field
                             label="AI practice sets per person per day"
                             error={errors.ai_practice_per_day}
-                            help="On the site's keys. 0 means no limit."
+                            help="Counted inside the number above. 0 means no separate limit."
                         >
                             <NumberBox
                                 value={data.ai_practice_per_day}
@@ -354,7 +464,7 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                         <Field
                             label="Tutor questions per person per day"
                             error={errors.tutor_per_day}
-                            help="On the site's keys. 0 means no limit."
+                            help="Counted inside the number above. 0 means no separate limit."
                         >
                             <NumberBox
                                 value={data.tutor_per_day}
@@ -451,14 +561,7 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                             id={card}
                             title={title}
                             company={[a.model, a.address.replace(/^https:\/\//, '')].filter(Boolean).join(' · ')}
-                            {...(a.address.includes('openai.com')
-                                ? {
-                                      rule: openAIRule,
-                                      url: 'https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance',
-                                  }
-                                : {
-                                      rule: 'Read this company’s terms before you show it to students. Many AI companies ask that people are 18 or older.',
-                                  })}
+                            {...ruleOf(a.address)}
                             s={a.service}
                             set={(patch) => set({ service: { ...a.service, ...patch } })}
                             errors={errors}
@@ -584,7 +687,7 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                                     নতুন সার্ভিস
                                 </span>
                             </h2>
-                            <p className="mt-1 text-sm text-mute">ChatGPT, DeepSeek or any other.</p>
+                            <p className="mt-1 text-sm text-mute">ChatGPT, DeepSeek, Kilo or any other.</p>
                         </div>
                         <button
                             type="button"
@@ -818,7 +921,82 @@ function ServiceCard({
 
                     {top}
 
-                    <Group title="Students add their own key" bn="শিক্ষার্থীর নিজের কী">
+                    <Group title="Your key, shared by the site" bn="সাইটের কী">
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <Field
+                                label={`${title} API key`}
+                                error={keyError}
+                                help={
+                                    fromEnv && !secret
+                                        ? 'Now from the server’s .env file. A key saved here is used instead.'
+                                        : 'Kept encrypted, and never shown again.'
+                                }
+                            >
+                                <input
+                                    type="password"
+                                    autoComplete="off"
+                                    className="field"
+                                    placeholder={secret ? `Saved (${secret}). Leave empty to keep it.` : 'Not set'}
+                                    value={typed}
+                                    disabled={removed}
+                                    onChange={(e) => onType(e.target.value)}
+                                />
+                            </Field>
+                            {model}
+                        </div>
+                        {secret && (
+                            <label className="flex items-center gap-2 text-sm text-mute">
+                                <input
+                                    type="checkbox"
+                                    checked={removed}
+                                    onChange={(e) => onRemoveKey(e.target.checked)}
+                                />
+                                Remove the saved key
+                            </label>
+                        )}
+                        {(secret || fromEnv) && <TestKey name={id} />}
+                    </Group>
+
+                    <Group title="Who may use it without a key of their own" bn="নিজের কী ছাড়াই কে ব্যবহার করবে">
+                        <p className="text-sm text-mute">
+                            {siteWork
+                                ? 'A student with a key of their own uses that instead. The site’s own work, such as writing questions, always uses this key.'
+                                : `People you choose here get ${title} first. Automatic work, such as filling question pools, never uses it.`}
+                        </p>
+                        <Tick label="All students" checked={s.students} onChange={(v) => set({ students: v })} />
+                        <Tick
+                            label="All teachers and other staff"
+                            checked={s.teachers}
+                            onChange={(v) => set({ teachers: v })}
+                        />
+                        <PeoplePicker
+                            id={`${id}-people`}
+                            picked={s.people ?? []}
+                            known={known}
+                            onPick={(p) => {
+                                onLearn(p);
+                                set({ people: [...(s.people ?? []), p.id] });
+                            }}
+                            onRemove={(gone) => set({ people: (s.people ?? []).filter((x) => x !== gone) })}
+                        />
+                        {s.on && someone && !hasKey && (
+                            <p className="text-sm text-warn">
+                                Add the site's key above, or the people you chose cannot use it.
+                            </p>
+                        )}
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <Field
+                                label={`Most requests to ${title} per person in 24 hours`}
+                                error={errors[`${field}.per_day`]}
+                                help="A practice set takes a few of these. After that, their AI moves to the next service they may use. 0 means no limit."
+                            >
+                                <NumberBox value={s.per_day} max={10_000} onChange={(v) => set({ per_day: v })} />
+                            </Field>
+                            {limit}
+                        </div>
+                    </Group>
+
+                    <Group title="Students may also add their own key" bn="শিক্ষার্থীর নিজের কী">
                         <Tick
                             label="Show it to students, with the steps below"
                             help="Each student who adds a key uses it for their own account only."
@@ -855,81 +1033,6 @@ function ServiceCard({
                                     onChange={(e) => set({ steps_bn: e.target.value })}
                                 />
                             </Field>
-                        </div>
-                    </Group>
-
-                    <Group title="The site's key" bn="সাইটের কী">
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <Field
-                                label={`${title} API key`}
-                                error={keyError}
-                                help={
-                                    fromEnv && !secret
-                                        ? 'Now from the server’s .env file. A key saved here is used instead.'
-                                        : 'Kept encrypted, and never shown again.'
-                                }
-                            >
-                                <input
-                                    type="password"
-                                    autoComplete="off"
-                                    className="field"
-                                    placeholder={secret ? `Saved (${secret}). Leave empty to keep it.` : 'Not set'}
-                                    value={typed}
-                                    disabled={removed}
-                                    onChange={(e) => onType(e.target.value)}
-                                />
-                            </Field>
-                            {model}
-                        </div>
-                        {secret && (
-                            <label className="flex items-center gap-2 text-sm text-mute">
-                                <input
-                                    type="checkbox"
-                                    checked={removed}
-                                    onChange={(e) => onRemoveKey(e.target.checked)}
-                                />
-                                Remove the saved key
-                            </label>
-                        )}
-                        {(secret || fromEnv) && <TestKey name={id} />}
-                    </Group>
-
-                    <Group title="Who may use the site's key" bn="সাইটের কী কে ব্যবহার করবে">
-                        <p className="text-sm text-mute">
-                            {siteWork
-                                ? 'A student with a key of their own uses that instead. The site’s own work, such as writing questions, always uses this key.'
-                                : `People you choose here get ${title} first. Automatic work, such as filling question pools, never uses it.`}
-                        </p>
-                        <Tick label="All students" checked={s.students} onChange={(v) => set({ students: v })} />
-                        <Tick
-                            label="All teachers and other staff"
-                            checked={s.teachers}
-                            onChange={(v) => set({ teachers: v })}
-                        />
-                        <PeoplePicker
-                            id={`${id}-people`}
-                            picked={s.people ?? []}
-                            known={known}
-                            onPick={(p) => {
-                                onLearn(p);
-                                set({ people: [...(s.people ?? []), p.id] });
-                            }}
-                            onRemove={(gone) => set({ people: (s.people ?? []).filter((x) => x !== gone) })}
-                        />
-                        {s.on && someone && !hasKey && (
-                            <p className="text-sm text-warn">
-                                Add the site's key above, or the people you chose cannot use it.
-                            </p>
-                        )}
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <Field
-                                label="Requests per person in 24 hours"
-                                error={errors[`${field}.per_day`]}
-                                help="0 means no limit. One tutor answer is one request. A practice set takes a few."
-                            >
-                                <NumberBox value={s.per_day} max={10_000} onChange={(v) => set({ per_day: v })} />
-                            </Field>
-                            {limit}
                         </div>
                     </Group>
 
@@ -971,12 +1074,19 @@ function TestKey({ name }: { name: string }) {
 /** Finds people by name, email or phone, and lists those who may use a service. */
 function PeoplePicker({
     id,
+    label = 'And these people',
+    help,
+    extra,
     picked,
     known,
     onPick,
     onRemove,
 }: {
     id: string;
+    label?: string;
+    help?: string;
+    /** What to show beside each picked person. */
+    extra?: (id: number, name: string) => ReactNode;
     picked: number[];
     known: Person[];
     onPick: (person: Person) => void;
@@ -1008,8 +1118,9 @@ function PeoplePicker({
     return (
         <div>
             <label className="label" htmlFor={id}>
-                And these people
+                {label}
             </label>
+            {help && <p className="mb-2 text-xs text-mute">{help}</p>}
             {picked.length > 0 && (
                 <ul className="mb-2 flex flex-wrap gap-2">
                     {picked.map((userID) => {
@@ -1023,6 +1134,7 @@ function PeoplePicker({
                                     {p?.name ?? `#${userID}`}
                                     {p && <span className="text-mute"> ({line(p)})</span>}
                                 </span>
+                                {extra?.(userID, p?.name ?? `#${userID}`)}
                                 <button
                                     type="button"
                                     className="grid size-8 place-items-center rounded-full hover:bg-bad-soft hover:text-bad"

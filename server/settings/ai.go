@@ -46,6 +46,33 @@ func (s AIService) Lets(userID int64, staff bool) bool {
 	return s.On && (staff && s.Teachers || !staff && s.Students || slices.Contains(s.People, userID))
 }
 
+// AILimits is how much AI people may use in 24 hours on the site's keys, all of the site's AI features together. One
+// tutor question, practice set, photo or marked answer is one request, and 0 means no limit.
+type AILimits struct {
+	Students int `json:"students"`
+	// Teachers are all staff.
+	Teachers int           `json:"teachers"`
+	People   []PersonLimit `json:"people"`
+}
+
+// PersonLimit is one person's own limit. It takes the place of every other daily limit they have.
+type PersonLimit struct {
+	ID     int64 `json:"id"`
+	PerDay int   `json:"per_day"`
+}
+
+// For returns a person's limit, and whether an admin set it for them alone.
+func (l AILimits) For(userID int64, staff bool) (perDay int, own bool) {
+	if i := slices.IndexFunc(l.People, func(p PersonLimit) bool { return p.ID == userID }); i >= 0 {
+		return l.People[i].PerDay, true
+	}
+	if staff {
+		return l.Teachers, false
+	}
+
+	return l.Students, false
+}
+
 // Get returns one service by its name.
 func (a *AIServices) Get(name string) *AIService {
 	switch name {

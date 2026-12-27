@@ -27,17 +27,13 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	used, err := actions.SnapsUsed(r, user.ID)
-	if err != nil {
-		return web.Fail(err)
-	}
-	limit, open := actions.SnapOpen(r, user.ID)
+	left, open := actions.SnapOpen(r, user.ID)
 	closed := ""
 	if open != nil {
 		closed = open.Error()
 	}
 
-	return inertia.Render("Snap/Index", inertia.Props{"recent": recent, "used": used, "limit": limit, "closed": closed})
+	return inertia.Render("Snap/Index", inertia.Props{"recent": recent, "used": left.Used, "limit": left.Limit, "closed": closed})
 }
 
 type Form struct {
