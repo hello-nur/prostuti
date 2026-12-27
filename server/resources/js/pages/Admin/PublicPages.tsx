@@ -86,7 +86,12 @@ export default function PublicPages({ pages, defaults, trial }: { pages: Pages; 
                                 are saved in it. Uses no AI.
                             </span>
                         </span>
-                        <a href="/" target="_blank" rel="noreferrer" className="ml-auto text-sm whitespace-nowrap text-pri">
+                        <a
+                            href="/"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="ml-auto text-sm whitespace-nowrap text-pri"
+                        >
                             Open ↗
                         </a>
                     </label>
@@ -125,7 +130,12 @@ export default function PublicPages({ pages, defaults, trial }: { pages: Pages; 
                                 <span className="font-semibold">{s.label}</span>
                                 <span className="block text-xs text-mute">{s.help}</span>
                             </span>
-                            <a href={s.href} target="_blank" rel="noreferrer" className="ml-auto text-sm whitespace-nowrap text-pri">
+                            <a
+                                href={s.href}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="ml-auto text-sm whitespace-nowrap text-pri"
+                            >
                                 Open ↗
                             </a>
                         </label>
