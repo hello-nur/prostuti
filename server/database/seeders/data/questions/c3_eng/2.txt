@@ -1,0 +1,15 @@
+# mcq 2
+My mother's sister is my ___.
+* aunt
+- uncle
+- niece
+- cousin
+= Mother's sister is an aunt.
+
+# mcq 2
+"I have two brothers." How many brothers?
+* 2
+- 1
+- 3
+- 12
+= Two is 2.

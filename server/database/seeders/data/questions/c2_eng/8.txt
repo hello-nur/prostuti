@@ -1,0 +1,23 @@
+# mcq 2
+Your father's father is your ___.
+* grandfather
+- uncle
+- brother
+- cousin
+= Father's father is grandfather.
+
+# mcq 2
+Rina is a girl. ___ is my friend.
+* She
+- He
+- It
+- They
+= We use "she" for a girl.
+
+# mcq 2
+I ___ a student.
+* am
+- is
+- are
+- be
+= We say I am.

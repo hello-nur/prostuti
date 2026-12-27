@@ -1,0 +1,15 @@
+# mcq 2
+The teacher says "Stand up." What do you do?
+* I stand
+- I sit
+- I sleep
+- I run
+= "Stand up" tells us to stand.
+
+# mcq 2
+The teacher says "Open your book." What do you open?
+* My book
+- My bag
+- The door
+- The window
+= "Your book" means the book you have.

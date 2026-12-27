@@ -1,0 +1,7 @@
+# mcq 2
+Your first day in a new school. What is best to say?
+* Hello, I'm new here.
+- Go away.
+- Who cares?
+- Don't talk to me.
+= It is a friendly way to start.

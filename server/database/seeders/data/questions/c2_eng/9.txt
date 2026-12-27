@@ -1,0 +1,23 @@
+# mcq 2
+Which animal gives us milk?
+* cow
+- tiger
+- lion
+- crow
+= We get milk from cows.
+
+# mcq 2
+Which bird is our national bird?
+* magpie robin
+- crow
+- parrot
+- duck
+= The doel is called magpie robin in English.
+
+# mcq 2
+Which animal lives in water?
+* fish
+- goat
+- hen
+- cat
+= Fish live in water.

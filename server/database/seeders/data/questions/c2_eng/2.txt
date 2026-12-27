@@ -1,0 +1,31 @@
+# mcq 2
+Which word comes first in the alphabet?
+* ant
+- ball
+- cat
+- dog
+= Ant begins with A.
+
+# mcq 2
+Which of these is not a vowel?
+* b
+- a
+- e
+- u
+= The vowels are a, e, i, o, u.
+
+# mcq 2
+How do we write 15 in words?
+* fifteen
+- fifty
+- five
+- fourteen
+= Fifteen is 15 and fifty is 50.
+
+# mcq 2
+Which number comes after nineteen?
+* twenty
+- eighteen
+- ten
+- thirty
+= 19, then 20.

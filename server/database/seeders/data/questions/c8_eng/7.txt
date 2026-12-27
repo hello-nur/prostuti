@@ -1,0 +1,7 @@
+# mcq 3
+A traditional occupation that is disappearing because of machines is ___.
+* palanquin bearer
+- software engineer
+- bus driver
+- doctor
+= Vehicles have taken the place of palanquins.

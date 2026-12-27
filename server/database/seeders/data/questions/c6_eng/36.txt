@@ -1,0 +1,23 @@
+# mcq 3
+He is ___ university student.
+* a
+- an
+- the
+- no article
+= "University" starts with a "yu" sound.
+
+# mcq 3
+She has been ill ___ three days.
+* for
+- since
+- from
+- at
+= Use "for" with a length of time.
+
+# mcq 3
+He is good ___ mathematics.
+* at
+- in
+- on
+- with
+= We say good at something.

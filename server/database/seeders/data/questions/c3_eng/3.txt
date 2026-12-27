@@ -1,0 +1,15 @@
+# mcq 2
+Which one is an instruction?
+* Turn right at the corner.
+- The sky is blue.
+- I like tea.
+- He was late.
+= An instruction tells you what to do.
+
+# mcq 2
+Which sentence means the same as "Don't be late"?
+* Come on time.
+- Come late.
+- Go away.
+- Wait here.
+= Not late means on time.

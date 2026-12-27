@@ -1,0 +1,7 @@
+# mcq 2
+A person from Bangladesh is a ___.
+* Bangladeshi
+- Bangladesh
+- Bangladeshian
+- Bangla
+= The nationality word ends with -i.
