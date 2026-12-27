@@ -15,7 +15,7 @@ func Update(r *web.Request) *web.Response { return answer(r, true) }
 func Destroy(r *web.Request) *web.Response { return answer(r, false) }
 
 func answer(r *web.Request, yes bool) *web.Response {
-	group, resp := studygroups.Led(r)
+	group, resp := studygroups.Run(r)
 	if resp != nil {
 		return resp
 	}

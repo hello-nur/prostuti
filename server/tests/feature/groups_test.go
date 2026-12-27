@@ -117,7 +117,7 @@ func TestALeaderDecidesWhoComesIntoAGroup(t *testing.T) {
 	client.ActingAs(&leader).From(page).Put(groupPath(group, "/leader"), url.Values{"user_id": {id(late.ID)}}).AssertRedirectBackWithErrors("group")
 	client.ActingAs(&leader).From(page).Put(groupPath(group, "/leader"), url.Values{"user_id": {id(friend.ID)}}).AssertRedirectBackWithoutErrors()
 	client.ActingAs(&leader).Post(groupPath(group, "/closure"), nil).AssertNotFound()
-	client.ActingAs(&friend).Post(groupPath(group, "/closure"), nil).AssertRedirect("/friends")
+	client.ActingAs(&friend).Post(groupPath(group, "/closure"), nil).AssertRedirect("/groups")
 	client.AssertDatabaseMissing("study_groups", db.Values{"id": group.ID})
 }
 
@@ -418,7 +418,8 @@ func TestAGroupBattleInvitesItsMembersAndTheAppSeesTheSameGroup(t *testing.T) {
 	wantCount(t, client.ActingAs(&leader).Get("/friends").AssertProp("groups_on", false), "groups", 0)
 	client.ActingAs(&leader).From("/friends").Post("/groups", url.Values{"name": {"Another"}, "weekly_goal": {"100"}}).AssertRedirectBackWithErrors("name")
 	rules := map[string]any{"on": true, "max": 3, "typed": true, "posts_per_day": 4, "comments_per_day": 20, "hide_after": 2, "pause_after": 3,
-		"practice_questions": 10, "practices_per_day": 2, "ready": []map[string]string{{"en": "Hi", "bn": "হাই"}}, "worry_words": []string{"suicide"}, "help_en": "Call 1098", "help_bn": "১০৯৮"}
+		"practice_questions": 10, "practices_per_day": 2, "public": true, "public_size": 50, "files": false, "files_per_post": 4, "files_free": 5,
+		"files_premium": 20, "file_mb_free": 5, "file_mb_premium": 10, "file_days": 30, "ready": []map[string]string{{"en": "Hi", "bn": "হাই"}}, "worry_words": []string{"suicide"}, "help_en": "Call 1098", "help_bn": "১০৯৮"}
 	client.ActingAs(&leader).PutJSON("/admin/group-rules", rules).AssertForbidden()
 	client.ActingAs(&admin).From("/admin/study-groups").PutJSON("/admin/group-rules", rules).AssertRedirectBackWithoutErrors()
 	cfg, err := settings.Get(client.Context())

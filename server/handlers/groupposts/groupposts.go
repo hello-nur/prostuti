@@ -2,7 +2,10 @@
 package groupposts
 
 import (
+	"encoding/base64"
 	"net/http"
+	"os"
+	"strings"
 
 	"go.laravel.com/date"
 	"go.laravel.com/model"
@@ -13,14 +16,50 @@ import (
 	"app/actions"
 	"app/handlers/studygroups"
 	"app/models"
+	"app/settings"
 )
 
 type Form struct {
-	Body       string `json:"body"`
-	Ready      *int   `json:"ready"`
-	ParentID   *int64 `json:"parent_id"`
-	ChapterID  *int64 `json:"chapter_id"`
-	QuestionID *int64 `json:"question_id"`
+	Body       string        `json:"body"`
+	Ready      *int          `json:"ready"`
+	ParentID   *int64        `json:"parent_id"`
+	ChapterID  *int64        `json:"chapter_id"`
+	QuestionID *int64        `json:"question_id"`
+	Files      []*web.Upload `json:"files"`
+	// The app sends each file's name and its data: URL or base64 instead.
+	Attachments []Attachment `json:"attachments"`
+}
+
+type Attachment struct {
+	Name string `json:"name"`
+	Data string `json:"data"`
+}
+
+// Limits lets through a few of the largest files an admin can allow, also as the app's base64.
+var Limits = web.Limits{Uploads: 3 * settings.ChatMaxMB << 20, Body: 3 * settings.ChatMaxMB << 20 * 4 / 3}
+
+func (f *Form) input() (actions.GroupPostInput, error) {
+	in := actions.GroupPostInput{Body: f.Body, Ready: f.Ready, ParentID: f.ParentID, ChapterID: f.ChapterID, QuestionID: f.QuestionID}
+	for _, up := range f.Files {
+		data, err := os.ReadFile(up.Path())
+		if err != nil {
+			return in, err
+		}
+		in.Files = append(in.Files, actions.ChatUpload{Name: up.Name, Data: data})
+	}
+	for _, a := range f.Attachments {
+		text := a.Data
+		if _, rest, ok := strings.Cut(text, ";base64,"); ok {
+			text = rest
+		}
+		data, err := base64.StdEncoding.DecodeString(text)
+		if err != nil {
+			return in, actions.GroupRule(actions.ErrChatFileType)
+		}
+		in.Files = append(in.Files, actions.ChatUpload{Name: a.Name, Data: data})
+	}
+
+	return in, nil
 }
 
 func (f *Form) Rules() validation.Rules {
@@ -37,7 +76,7 @@ func Find(r *web.Request) (models.StudyGroup, models.StudyGroupPost, *web.Respon
 		return group, models.StudyGroupPost{}, resp
 	}
 	post, err := model.Query[models.StudyGroupPost]().WhereEq("study_group_id", group.ID).
-		WhereRaw("(hidden_at is null or user_id = ?)", models.CurrentUser(r).ID).FromRoute(r, "post")
+		WhereRaw("(hidden_at is null and not waiting or user_id = ?)", models.CurrentUser(r).ID).FromRoute(r, "post")
 	if err != nil {
 		return group, post, web.Fail(err)
 	}
@@ -76,16 +115,23 @@ func Store(r *web.Request) *web.Response {
 			return web.Invalid("question_id", "This question cannot be shared. · এই প্রশ্নটি শেয়ার করা যাবে না।")
 		}
 	}
-	post, err := actions.CreateGroupPost(r, models.CurrentUser(r), &group, actions.GroupPostInput(form))
+	in, err := form.input()
+	if err != nil {
+		return studygroups.Refuse(err)
+	}
+	post, err := actions.CreateGroupPost(r, models.CurrentUser(r), &group, in)
 	if err != nil {
 		return studygroups.Refuse(err)
 	}
 	if studygroups.IsApp(r) {
-		return web.JSON(map[string]any{"id": post.ID, "worry": post.Worry}).WithStatus(201)
+		return web.JSON(map[string]any{"id": post.ID, "worry": post.Worry, "waiting": post.Waiting}).WithStatus(201)
 	}
 	toast := ""
 	if form.QuestionID != nil {
 		toast = "Shared with your group. · তোমার গ্রুপে শেয়ার হয়েছে।"
+	}
+	if post.Waiting {
+		toast = "Sent. The leader will read it before the group sees it. · পাঠানো হয়েছে। সবাই দেখার আগে লিডার পড়ে দেখবে।"
 	}
 
 	return studygroups.Done(r, toast)
@@ -115,15 +161,21 @@ func Update(r *web.Request) *web.Response {
 	return studygroups.Done(r, "")
 }
 
-// Destroy deletes the student's own post, or any post for the leader. A hidden one waits for staff.
+// Destroy deletes the student's own post, or any post for the leader and, but for the leader's own, the moderators. A hidden one waits for staff.
 func Destroy(r *web.Request) *web.Response {
 	group, post, resp := Find(r)
 	if resp != nil {
 		return resp
 	}
 	me := models.CurrentUser(r).ID
-	if post.UserID != me && group.OwnerID != me {
-		return web.Abort(http.StatusForbidden)
+	if post.UserID != me {
+		runs, err := actions.RunsGroup(r, &group, me)
+		if err != nil {
+			return web.Fail(err)
+		}
+		if !runs || post.UserID == group.OwnerID {
+			return web.Abort(http.StatusForbidden)
+		}
 	}
 	if post.HiddenAt != nil {
 		return studygroups.Refuse(actions.ErrPostHidden)

@@ -45,6 +45,28 @@ async function open(browser, screen) {
     return page;
 }
 
+const tab = (page, name) =>
+    page.getByRole('navigation', { name: 'Parts of the group' }).getByRole('button', { name }).click();
+
+/** A page of notes as a PNG, to send as a photo. */
+async function drawing(page, words) {
+    const url = await page.evaluate((text) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 900;
+        canvas.height = 700;
+        const pen = canvas.getContext('2d');
+        pen.fillStyle = '#fffdf6';
+        pen.fillRect(0, 0, 900, 700);
+        pen.strokeStyle = '#c9d9ee';
+        for (let y = 80; y < 700; y += 60) pen.strokeRect(0, y, 900, 0);
+        pen.fillStyle = '#1c2521';
+        pen.font = '64px serif';
+        pen.fillText(text, 90, 330);
+        return canvas.toDataURL('image/png');
+    }, words);
+    return Buffer.from(url.split(',')[1], 'base64');
+}
+
 async function signIn(browser, name, email, screen) {
     const page = await open(browser, screen);
     await page.goto(`${BASE}/login`);
@@ -88,16 +110,17 @@ async function staff(browser) {
     }
     if (!page.url().endsWith('/admin/study-groups'))
         throw new Error('this admin already has two-factor on; use a fresh database or another ADMIN_EMAIL');
-    page.on('dialog', (d) => d.accept());
+    page.on('dialog', (d) => d.accept(d.type() === 'prompt' ? 'Not a study group' : undefined));
     return page;
 }
 
 async function run(browser) {
     const boss = await staff(browser);
     await boss.getByLabel('Students from Class 6 up can write posts and comments').check();
+    await boss.getByLabel('Members can put photos and PDFs on their posts').check();
     await boss.getByRole('button', { name: 'Save group rules' }).click();
     await expect(boss.getByText('Study group rules saved.')).toBeVisible();
-    step('Staff turn typed posts on');
+    step('Staff turn typed posts and photos on');
 
     const leader = await signIn(browser, 'Rafi Hasan', 'rafi.group@example.com', DESK);
     await (await signIn(browser, 'মিতু রহমান', 'mitu.group@example.com', PHONE)).context().close();
@@ -105,8 +128,13 @@ async function run(browser) {
     sql(`delete from api_tokens where user_id = ${mitu}; insert into api_tokens (user_id, name, token_hash, created_at, updated_at)
         values (${mitu}, 'check', '${createHash('sha256').update(TOKEN).digest('hex')}', now(), now())`);
 
-    await leader.goto(BASE + '/friends');
-    await leader.getByPlaceholder('Group name').fill('Physics gang');
+    await leader.goto(BASE + '/groups');
+    await leader.getByRole('button', { name: 'Start a group' }).click();
+    await leader.getByLabel('Group name', { exact: true }).fill('Physics gang');
+    await leader.getByRole('button', { name: 'Blue', exact: true }).click();
+    await leader.getByRole('button', { name: 'Atom', exact: true }).click();
+    await leader.getByLabel('About the group').fill('We finish one physics chapter every week before SSC.');
+    await shot(leader, 'web-start');
     await leader.getByRole('button', { name: 'Start', exact: true }).click();
     await expect(leader.getByRole('heading', { name: 'Physics gang' })).toBeVisible();
     const code = sql('select invite_code from study_groups order by id desc limit 1');
@@ -114,6 +142,7 @@ async function run(browser) {
     step('The leader starts a group');
 
     const app = await open(browser, PHONE);
+    const part = (name) => app.locator(`.gtabs [data-v="${name}"]`).click();
     await app.goto(APP);
     await app.evaluate(
         ([token, server, id]) =>
@@ -129,16 +158,18 @@ async function run(browser) {
         [TOKEN, BASE, Number(mitu)],
     );
     await app.goto(APP);
-    await app.evaluate("window.__pushOpen('/friends')");
+    await app.evaluate("window.__pushOpen('/groups')");
     await app.locator('#grCode').fill(code);
     await app.locator('[data-a="grJoin"]').click();
     await expect(app.getByText('Rafi Hasan অনুমতি দেওয়ার অপেক্ষায়')).toBeVisible();
-    await shot(app, 'app-friends');
+    await shot(app, 'app-groups');
     await leader.reload();
+    await tab(leader, 'Manage');
     await leader.getByRole('button', { name: 'Let in' }).click();
-    await expect(leader.getByText('Members (2)')).toBeVisible();
+    await expect(leader.getByText('Nobody is waiting.')).toBeVisible();
     step('The member asks with the code and the leader lets them in');
 
+    await tab(leader, 'Study');
     const study = leader.locator('section', { has: leader.getByRole('heading', { name: 'Study together' }) });
     await study.getByLabel('Subject').selectOption({ label: 'Physics' });
     await leader.getByRole('button', { name: 'Start a group practice' }).click();
@@ -147,10 +178,13 @@ async function run(browser) {
     await plan.getByLabel('Chapter').selectOption({ index: 2 });
     await plan.getByRole('button', { name: 'Add to the plan' }).click();
     await expect(plan.getByText('0 of 2 members finished')).toBeVisible();
+    await tab(leader, 'Manage');
     await leader.getByLabel('Exam you are getting ready for').fill('SSC 2027');
     await leader.getByLabel('Exam date').fill(new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10));
     await leader.getByRole('button', { name: 'Save', exact: true }).click();
+    await tab(leader, 'Posts');
     await expect(leader.getByText(/\d+ days to SSC 2027/)).toBeVisible();
+    await leader.getByRole('button', { name: 'Write something to your group…' }).click();
     await leader.getByLabel('Write to your group').fill('Why does a heavy ball fall as fast as a light one? $F = ma$');
     await leader.getByRole('button', { name: 'Post', exact: true }).click();
     await expect(leader.getByRole('button', { name: 'Comment' })).toHaveCount(1);
@@ -158,6 +192,7 @@ async function run(browser) {
 
     await app.goto(APP);
     await app.evaluate(`window.__pushOpen('/groups/${group}')`);
+    await part('study');
     await app.locator('[data-a="gpSit"]').click();
     await expect(app.locator('.opt').first()).toBeVisible();
     await app.locator('.opt').first().click();
@@ -173,7 +208,7 @@ async function run(browser) {
     await shot(app, 'app-group-study');
     step('The member plays the practice in the app, shares a question and ticks the plan');
 
-    await app.locator('[data-a="gpTab"][data-v="posts"]').click();
+    await part('posts');
     await app.locator('[data-a="gpReply"]').last().click();
     await app.locator('#gpComment').fill('আমার নম্বর ০১৭১২৩৪৫৬৭৮');
     await app.locator('[data-a="gpSend"]').click();
@@ -184,31 +219,97 @@ async function run(browser) {
     await app.locator('[data-a="gpReact"][data-k="helpful"]').last().click();
     await expect(app.locator('[data-a="gpReact"][aria-pressed="true"]')).toHaveCount(1);
     await shot(app, 'app-group-posts');
-    await app.locator('[data-a="gpTab"][data-v="people"]').click();
+    await part('people');
     await expect(app.getByText('Rafi Hasan')).toBeVisible();
     await shot(app, 'app-group-members');
     step('The member comments and reacts; a phone number is refused');
 
     await leader.reload();
+    await leader.getByRole('button', { name: 'More about this comment' }).click();
     await leader.getByRole('button', { name: 'Mark as best answer' }).click();
     await expect(leader.getByText('Best answer')).toBeVisible();
-    await leader.getByRole('button', { name: 'Pin' }).first().click();
-    await expect(leader.getByRole('button', { name: 'Unpin' })).toBeVisible();
+    await leader.getByRole('button', { name: 'More about this post' }).last().click();
+    await leader.getByRole('button', { name: 'Pin', exact: true }).click();
+    await expect(leader.getByText('Pinned')).toBeVisible();
+    step('The leader marks the best answer and pins the post');
+
+    await tab(leader, 'Manage');
+    await leader
+        .getByLabel('Your rules, one on each line')
+        .fill('Be kind to everyone.\nStudy talk only.\nTry it yourself first.');
+    await leader.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(leader.getByText('Saved.')).toBeVisible();
+    const member = await signIn(browser, 'মিতু রহমান', 'mitu.group@example.com', PHONE);
+    await member.goto(`${BASE}/groups/${group}`);
+    await shot(member, 'web-rules-phone');
+    await member.getByRole('button', { name: 'I agree' }).click();
+    await member.getByRole('button', { name: 'Write something to your group…' }).click();
+    await member.getByLabel('Write to your group').fill('My notes on friction. Is step 3 right?');
+    await member.locator('input[type=file]').setInputFiles([
+        { name: 'friction.png', mimeType: 'image/png', buffer: await drawing(member, 'f = μN = 20 N') },
+        { name: 'graph.png', mimeType: 'image/png', buffer: await drawing(member, 'a = 3 m/s²') },
+        { name: 'chapter-3.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 notes') },
+    ]);
+    await expect(member.getByText('chapter-3.pdf')).toBeVisible();
+    await member.getByRole('button', { name: 'Post', exact: true }).click();
+    await expect(member.getByText('Waiting for the leader. Only you can see it now.')).toBeVisible();
+    await leader.reload();
+    await tab(leader, 'Manage');
+    await shot(leader, 'web-manage');
+    await leader.getByRole('button', { name: 'Approve', exact: true }).click();
+    await expect(leader.getByText('No posts are waiting for you.')).toBeVisible();
+    await tab(leader, 'Posts');
+    await expect(leader.getByRole('img', { name: 'friction.jpg' })).toBeVisible();
+    step('A member agrees to new rules and sends photos, which the leader approves');
+
     await shot(leader, 'web-group');
+    await tab(leader, 'Members');
+    await leader.getByRole('button', { name: 'More about মিতু রহমান' }).click();
+    await leader.getByRole('button', { name: 'Make moderator' }).click();
+    await expect(leader.getByText('Moderator', { exact: true })).toBeVisible();
+    await shot(leader, 'web-members');
+    await tab(leader, 'Files');
+    await expect(leader.getByText('chapter-3.pdf')).toBeVisible();
+    await shot(leader, 'web-files');
+    await tab(leader, 'About and rules');
+    await shot(leader, 'web-about');
+    await tab(leader, 'Posts');
     await leader.setViewportSize(PHONE.viewport);
     await shot(leader, 'web-group-phone');
     await leader.goto(BASE + '/friends');
-    await expect(leader.getByText('Open the group')).toBeVisible();
+    await expect(leader.getByText('Physics gang')).toBeVisible();
     await shot(leader, 'web-friends-phone');
-    step('The leader marks the best answer and pins the post');
 
-    await app.locator('[data-a="gpTab"][data-v="posts"]').click();
+    await member.goto(`${BASE}/groups`);
+    await member.getByRole('button', { name: 'Start a group' }).click();
+    await member.getByLabel('Group name', { exact: true }).fill('Physics gang');
+    await member.getByLabel(/Public/).check();
+    await member.getByLabel('About the group').fill('Open to every SSC 2027 student.');
+    await member.getByLabel('Your rules, one on each line').fill('Be kind.');
+    await member.getByRole('button', { name: 'Red', exact: true }).click();
+    await member.getByRole('button', { name: 'Rocket', exact: true }).click();
+    await member.getByRole('button', { name: 'Start', exact: true }).click();
+    await expect(member.getByRole('heading', { name: 'Physics gang' })).toBeVisible();
+    const key = sql('select key from study_groups order by id desc limit 1');
+    await leader.setViewportSize(DESK.viewport);
+    await leader.goto(`${BASE}/groups`);
+    await shot(leader, 'web-groups');
+    await leader.getByLabel('Search by group name or key').fill(key);
+    await expect(leader).toHaveURL(new RegExp(key));
+    await leader.locator(`a[href="/groups/${Number(group) + 1}"]`).click();
+    await expect(leader.getByRole('button', { name: 'Agree to the rules and join' })).toBeVisible();
+    await shot(leader, 'web-door');
+    await leader.getByRole('button', { name: 'Agree to the rules and join' }).click();
+    await expect(leader.getByRole('button', { name: 'Write something to your group…' })).toBeVisible();
+    step('A public group with the same name is found by its key and joined');
+
+    await part('posts');
     await app.locator('#gpText').fill('আমি আর বাঁচতে চাই না');
     await app.locator('[data-a="gpPost"]').click();
     await expect(app.getByText('১০৯৮')).toBeVisible();
     await shot(app, 'app-group-help');
     await leader.goto(`${BASE}/groups/${group}`);
-    await expect(leader.getByRole('heading', { name: 'Posts' })).toBeVisible();
+    await expect(leader.getByRole('button', { name: 'Write something to your group…' })).toBeVisible();
     await expect(leader.getByText('বাঁচতে চাই না')).toHaveCount(0);
     await boss.reload();
     await expect(boss.getByText('This student may need help now')).toBeVisible();
@@ -218,16 +319,97 @@ async function run(browser) {
     await expect(boss.getByText('No posts to check.')).toBeVisible();
     step('A worrying post shows help to its writer and reaches only staff');
 
+    await boss.getByRole('button', { name: 'Ban', exact: true }).first().click();
+    await expect(boss.getByText('Banned', { exact: true })).toBeVisible();
+    await member.goto(`${BASE}/groups/${Number(group) + 1}`);
+    await expect(member.getByText('Our team has closed this group.')).toBeVisible();
+    await shot(member, 'web-banned-phone');
+    step('Staff ban a group and its members see why');
+
+    await tab(leader, 'Study');
     await leader.getByRole('button', { name: 'Open a live battle' }).click();
     await expect(leader.getByRole('heading', { name: 'Your group' })).toBeVisible();
     await leader.getByRole('button', { name: 'Invite', exact: true }).first().click();
     await expect(leader.getByText('Invited, no answer yet: মিতু রহমান')).toBeVisible();
     await shot(leader, 'web-group-battle');
-    await app.locator('[data-a="gpTab"][data-v="study"]').click();
+    await part('study');
     await app.locator('[data-a="gpBattle"]').click();
     await app.locator('#gpOk').click();
     await expect(app.getByText('তোমার গ্রুপ')).toBeVisible();
+    sql(`update users set theme = 'dark', language = 'bn' where id = ${mitu}`);
+    await member.goto(`${BASE}/groups/${group}`);
+    await shot(member, 'web-group-dark-phone');
     step('A battle opened from the group lists its members first, in the app too');
+
+    await app.evaluate("window.__pushOpen('/groups')");
+    await app.locator('[data-a="grNew"]').click();
+    await app.locator('#gsName').fill('রসায়ন ক্লাব');
+    await app.locator('.gpick[data-k="grape"]').click();
+    await app.locator('.gpick[data-k="flask"]').click();
+    await app.locator('#gsOpen1').check();
+    await app.locator('#gsAbout').fill('প্রতি সপ্তাহে একটি অধ্যায় শেষ করি।');
+    await app.locator('#gsRules').fill('ভালো ব্যবহার করো।\nশুধু পড়ার কথা।');
+    await shot(app, 'app-start');
+    await app.locator('#gpOk').click();
+    await expect(app.getByText('পাবলিক গ্রুপ · ১ জন সদস্য')).toBeVisible();
+    await leader.goto(`${BASE}/groups/${Number(group) + 2}`);
+    await leader.getByRole('button', { name: 'Agree to the rules and join' }).click();
+    await leader.getByRole('button', { name: 'Write something to your group…' }).click();
+    await leader.getByLabel('Write to your group').fill('My table of ions. Did I miss one?');
+    await leader
+        .locator('input[type=file]')
+        .setInputFiles([{ name: 'ions.png', mimeType: 'image/png', buffer: await drawing(leader, 'Na⁺  Ca²⁺  Al³⁺') }]);
+    await expect(leader.getByText('ions.jpg')).toBeVisible();
+    await leader.getByRole('button', { name: 'Post', exact: true }).click();
+    await expect(leader.getByText('Waiting for the leader. Only you can see it now.')).toBeVisible();
+    await app.evaluate(`window.__pushOpen('/groups/${Number(group) + 2}')`);
+    await part('manage');
+    await expect(app.locator('.gpics img')).toBeVisible();
+    await shot(app, 'app-manage');
+    await app.locator('[data-a="gpApprove"]').click();
+    await expect(app.getByText('কোনো পোস্ট তোমার অপেক্ষায় নেই।')).toBeVisible();
+    await part('posts');
+    await app.locator('#gpText').fill('আমার নোট দেখো।');
+    await app.locator('[data-a="gpAttach"]').click();
+    const chooser = app.waitForEvent('filechooser');
+    await app.locator('#pick0').click();
+    await (
+        await chooser
+    ).setFiles([{ name: 'note.png', mimeType: 'image/png', buffer: await drawing(app, 'pH = −log[H⁺]') }]);
+    await expect(app.locator('.gfile img')).toBeVisible();
+    await expect(app.locator('#gpText')).toHaveValue('আমার নোট দেখো।');
+    await shot(app, 'app-composer');
+    await app.locator('[data-a="gpPost"]').click();
+    await expect(app.locator('.gpics img')).toHaveCount(2);
+    await app.waitForTimeout(3000);
+    await shot(app, 'app-group');
+    await part('people');
+    await app.locator('[data-a="gpMember"]').first().click();
+    await app.getByRole('button', { name: 'মডারেটর বানাও' }).click();
+    await expect(app.locator('.pill', { hasText: 'মডারেটর' })).toBeVisible();
+    await part('files');
+    await expect(app.locator('.gpics img')).toHaveCount(2);
+    await part('about');
+    await shot(app, 'app-about');
+    step('In the app a leader starts a public group, approves a post, sends a photo and names a moderator');
+
+    await leader.goto(`${BASE}/groups`);
+    await leader.getByRole('button', { name: 'Start a group' }).click();
+    await leader.getByLabel('Group name', { exact: true }).fill('Biology club');
+    await leader.getByLabel(/Public/).check();
+    await leader.getByLabel('Your rules, one on each line').fill('Be kind.');
+    await leader.getByRole('button', { name: 'Start', exact: true }).click();
+    await expect(leader.getByRole('heading', { name: 'Biology club' })).toBeVisible();
+    await app.evaluate("window.__pushOpen('/groups')");
+    await app.locator('#gpFind').fill('biology');
+    await expect(app.locator('[data-a="gpDoor"]')).toHaveCount(1);
+    await shot(app, 'app-find');
+    await app.locator('[data-a="gpDoor"]').click();
+    await shot(app, 'app-door');
+    await app.locator('#gpOk').click();
+    await expect(app.locator('.gtabs')).toBeVisible();
+    await expect(app.locator('.gcard').first()).toContainText('Biology club');
+    step('In the app a student finds a public group, reads its rules and joins');
 }
 
 (async () => {

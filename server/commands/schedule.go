@@ -28,6 +28,7 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 	s.Call("group-summaries", actions.SendGroupSummaries).WeeklyOn(time.Friday, "12:00").WithoutOverlapping()
 	// Chat photos, files and messages go soon after their time is over; nobody can open them from that moment on.
 	s.Call("chat-sweep", actions.SweepChats).EveryFiveMinutes().WithoutOverlapping()
+	s.Call("group-file-sweep", actions.SweepGroupFiles).EveryFiveMinutes().WithoutOverlapping()
 	s.Call("error-alerts", actions.SendErrorAlerts).EveryFiveMinutes().WithoutOverlapping()
 	// Chapters of the subjects switched on in Admin → Question pools get new questions before students run out.
 	s.Call("question-pools", jobs.TopUpPools).EveryTenMinutes().WithoutOverlapping()

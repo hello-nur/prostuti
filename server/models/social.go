@@ -31,7 +31,13 @@ type Challenge struct {
 	Subject *Subject `json:"subject,omitzero" model:"belongs_to"`
 }
 
-// StudyGroup is up to twenty students with a shared weekly XP goal.
+// GroupCovers are the colours of a group's cover, and GroupEmblems the pictures on it. Each app draws them itself.
+var (
+	GroupCovers  = []string{"board", "sky", "grape", "brick", "amber", "slate"}
+	GroupEmblems = []string{"books", "atom", "maths", "globe", "pen", "flask", "rocket", "trophy", "star", "laptop", "dna", "tiger"}
+)
+
+// StudyGroup is students who study together towards a shared weekly XP goal.
 type StudyGroup struct {
 	ID         int64  `json:"id"`
 	Name       string `json:"name"`
@@ -40,8 +46,24 @@ type StudyGroup struct {
 	WeeklyGoal int    `json:"weekly_goal" db:",default"`
 	Reports    int    `json:"reports" db:",default"`
 	// ExamName and ExamOn are the exam the group counts the days to.
-	ExamName  *string    `json:"exam_name"`
-	ExamOn    *time.Time `json:"exam_on"`
+	ExamName *string    `json:"exam_name"`
+	ExamOn   *time.Time `json:"exam_on"`
+	// Key names the group for good, because names repeat.
+	Key string `json:"key" db:",default"`
+	// Public groups are listed, and students of a suitable age join them without asking.
+	Public bool `json:"public" db:",default"`
+	// ApprovePosts keeps members' posts back until the leader or a moderator approves them.
+	ApprovePosts bool   `json:"approve_posts" db:",default"`
+	About        string `json:"about" db:",default"`
+	// Rules are the leader's own, one on each line. Members agree to them before they post.
+	Rules  string `json:"rules" db:",default"`
+	Cover  string `json:"cover" db:",default"`
+	Emblem string `json:"emblem" db:",default"`
+	// Files is whether staff allow photos and files here whatever the setting for all groups says; nil follows it.
+	Files *bool `json:"-"`
+	// BannedAt is when staff closed the group. Its members see only BanReason.
+	BannedAt  *time.Time `json:"banned_at"`
+	BanReason *string    `json:"ban_reason"`
 	CreatedAt time.Time  `json:"created_at"`
 	UpdatedAt time.Time  `json:"updated_at"`
 }
@@ -54,8 +76,12 @@ type StudyGroupMember struct {
 	Muted bool `json:"muted" db:",default"`
 	// SilencedUntil is when a member the leader stopped from posting may write again.
 	SilencedUntil *time.Time `json:"silenced_until"`
-	CreatedAt     time.Time  `json:"created_at"`
-	UpdatedAt     time.Time  `json:"updated_at"`
+	// Moderator helps the leader: lets students in, approves posts, and quiets or removes members.
+	Moderator bool `json:"moderator" db:",default"`
+	// AgreedAt is when they agreed to the group's rules as they are now.
+	AgreedAt  *time.Time `json:"agreed_at"`
+	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
 }
 
 type GroupRequestStatus string
@@ -138,6 +164,25 @@ type StudyGroupPost struct {
 	HiddenAt  *time.Time `json:"hidden_at"`
 	CheckedAt *time.Time `json:"checked_at"`
 	Worry     bool       `json:"worry" db:",default"`
+	// Waiting is a post the leader or a moderator has not approved yet.
+	Waiting   bool      `json:"waiting" db:",default"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// StudyGroupFile is a photo or file on a study group post. Its row stays after its bytes are deleted.
+type StudyGroupFile struct {
+	ID               int64  `json:"id"`
+	StudyGroupPostID int64  `json:"study_group_post_id"`
+	Name             string `json:"name"`
+	MIME             string `json:"mime" db:"mime"`
+	Size             int    `json:"size"`
+	// Width and Height are 0 for anything but a picture.
+	Width     int        `json:"width"`
+	Height    int        `json:"height"`
+	Path      string     `json:"-"`
+	ExpiresAt *time.Time `json:"expires_at"`
+	PurgedAt  *time.Time `json:"purged_at"`
 	CreatedAt time.Time  `json:"created_at"`
 	UpdatedAt time.Time  `json:"updated_at"`
 }

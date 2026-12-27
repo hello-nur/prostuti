@@ -2,6 +2,7 @@ import { Link, router, useForm, usePage } from '@inertiajs/react';
 import type { SharedProps } from '@/types';
 import { say, t } from '@/lib/lang';
 import { MorePeople, PeopleSearch, PersonRow, type Person } from '@/components/People';
+import { GroupCard, Invites, type GroupInvite, type MyGroup } from '@/pages/Groups/Index';
 import AppLayout from '@/layouts/AppLayout';
 
 interface Friend {
@@ -27,25 +28,6 @@ interface Challenge {
     done: boolean;
     for_me: boolean;
     attempt_id: number | null;
-}
-
-interface Group {
-    id: number;
-    name: string;
-    weekly_goal: number;
-    week_xp: number;
-    members: string[];
-    /** Students who asked to come in, for the leader. */
-    waiting: number;
-}
-
-interface GroupInvite {
-    group_id: number;
-    name: string;
-    leader: string;
-    members: number;
-    /** Whether the leader invited them; if not, they asked with a code. */
-    invited: boolean;
 }
 
 function reportUser(id: number, name: string, place: string) {
@@ -114,7 +96,7 @@ export default function Friends({
     /** Requests this student sent that nobody has answered yet. */
     sent: Friend[];
     challenges: Challenge[];
-    groups: Group[];
+    groups: MyGroup[];
     /** Whether staff have study groups switched on. */
     groups_on: boolean;
     group_invites: GroupInvite[];
@@ -128,8 +110,6 @@ export default function Friends({
         friend_id: friends[0]?.user_id ?? 0,
         subject_id: subjects[0]?.id ?? 0,
     });
-    const group = useForm({ name: '', weekly_goal: 500 });
-    const join = useForm({ code: '' });
 
     return (
         <AppLayout title={t('Friends')}>
@@ -380,143 +360,34 @@ export default function Friends({
             )}
 
             {groups_on && (
-                <StudyGroups groups={groups} invites={group_invites}>
-                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                        <form
-                            className="card p-4 text-sm"
-                            onSubmit={(e) => {
-                                e.preventDefault();
-                                group.post('/groups', {
-                                    preserveScroll: true,
-                                    onSuccess: () => group.reset(),
-                                });
-                            }}
-                        >
-                            <b>{t('Start a group')}</b>
-                            <input
-                                className="field mt-2"
-                                placeholder={t('Group name')}
-                                value={group.data.name}
-                                onChange={(e) => group.setData('name', e.target.value)}
-                            />
-                            <label className="mt-2 block">
-                                {t('Weekly XP goal')}
-                                <input
-                                    type="number"
-                                    className="field mt-1"
-                                    value={group.data.weekly_goal}
-                                    onChange={(e) => group.setData('weekly_goal', Number(e.target.value))}
-                                />
-                            </label>
-                            <button className="btn-pri mt-2" disabled={group.processing}>
-                                {t('Start')}
-                            </button>
-                            <Errors errors={group.errors} />
-                        </form>
-                        <form
-                            className="card p-4 text-sm"
-                            onSubmit={(e) => {
-                                e.preventDefault();
-                                join.post('/group-members', {
-                                    preserveScroll: true,
-                                    onSuccess: () => join.reset(),
-                                });
-                            }}
-                        >
-                            <b>{t('Join with a code')}</b>
-                            <p className="mt-1 text-xs text-mute">{t('The leader lets you in.')}</p>
-                            <input
-                                className="field mt-2"
-                                placeholder={t('Invite code')}
-                                value={join.data.code}
-                                onChange={(e) => join.setData('code', e.target.value)}
-                            />
-                            <button className="btn-pri mt-2" disabled={join.processing}>
-                                {t('Join')}
-                            </button>
-                            <Errors errors={join.errors} />
-                        </form>
+                <section className="mt-6">
+                    <div className="flex items-center justify-between gap-3">
+                        <h2 className="text-lg font-semibold">{t('Study groups')}</h2>
+                        <Link href="/groups" className="text-sm font-semibold text-pri hover:underline">
+                            {t('Start or find a group')} →
+                        </Link>
                     </div>
-                </StudyGroups>
+                    <Invites invites={group_invites} />
+                    <ul className="mt-2 grid gap-4 sm:grid-cols-2">
+                        {groups.map((g) => (
+                            <li key={g.id}>
+                                <GroupCard
+                                    look={g}
+                                    open={g.public}
+                                    members={g.members.length}
+                                    note={
+                                        g.waiting > 0 && (
+                                            <span className="chip bg-warn-soft text-warn">
+                                                {t('{0} waiting for your answer', g.waiting)}
+                                            </span>
+                                        )
+                                    }
+                                />
+                            </li>
+                        ))}
+                    </ul>
+                </section>
             )}
         </AppLayout>
-    );
-}
-
-function StudyGroups({
-    groups,
-    invites,
-    children,
-}: {
-    groups: Group[];
-    invites: GroupInvite[];
-    children: React.ReactNode;
-}) {
-    return (
-        <>
-            <h2 className="mt-6 text-lg font-semibold">{t('Study groups')}</h2>
-            {invites.length > 0 && (
-                <ul className="card mt-2 divide-y divide-line text-sm">
-                    {invites.map((i) => (
-                        <li key={i.group_id} className="flex flex-wrap items-center gap-2 p-3">
-                            <span className="min-w-0 flex-1">
-                                <b>{i.name}</b>
-                                <span className="block text-xs text-mute">
-                                    {i.invited
-                                        ? t('{0} invites you · {1} members', i.leader, i.members)
-                                        : t('Waiting for {0} to let you in', i.leader)}
-                                </span>
-                            </span>
-                            {i.invited && (
-                                <button
-                                    className="btn-pri px-3 py-1.5"
-                                    onClick={() => router.put(`/group-invites/${i.group_id}`)}
-                                >
-                                    {t('Join')}
-                                </button>
-                            )}
-                            <button
-                                className="btn-soft px-3 py-1.5"
-                                onClick={() =>
-                                    router.delete(`/group-invites/${i.group_id}`, {
-                                        preserveScroll: true,
-                                    })
-                                }
-                            >
-                                {i.invited ? t('No thanks') : t('Cancel request')}
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            )}
-            <ul className="mt-2 grid gap-3 sm:grid-cols-2">
-                {groups.map((g) => (
-                    <li key={g.id}>
-                        <Link href={`/groups/${g.id}`} className="card block h-full p-4 text-sm hover:border-pri">
-                            <b className="text-base">{g.name}</b>
-                            <span className="ml-2 text-xs text-mute">{t('· {0} members', g.members.length)}</span>
-                            <span className="mt-2 block h-2 overflow-hidden rounded-full bg-line">
-                                <span
-                                    className="block h-full bg-pri"
-                                    style={{
-                                        width: `${Math.min(100, Math.round((g.week_xp / g.weekly_goal) * 100))}%`,
-                                    }}
-                                />
-                            </span>
-                            <span className="mt-1 block">
-                                {t('{0} / {1} XP together this week', g.week_xp, g.weekly_goal)}
-                            </span>
-                            {g.waiting > 0 && (
-                                <span className="chip mt-2 bg-warn-soft text-warn">
-                                    {t('{0} waiting for your answer', g.waiting)}
-                                </span>
-                            )}
-                            <span className="mt-2 block font-semibold text-pri">{t('Open the group')} →</span>
-                        </Link>
-                    </li>
-                ))}
-            </ul>
-            {children}
-        </>
     );
 }

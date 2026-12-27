@@ -2,6 +2,7 @@ package actions
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"regexp"
 	"slices"
@@ -43,6 +44,7 @@ type GroupPostInput struct {
 	ParentID   *int64
 	ChapterID  *int64
 	QuestionID *int64
+	Files      []ChatUpload
 }
 
 // GroupFeed is a group's posts as one member sees them.
@@ -51,7 +53,9 @@ type GroupFeed struct {
 	// with older ones, have ready-made messages only.
 	Typed bool `json:"typed"`
 	// Share is whether they may share a chapter or a question.
-	Share    bool                    `json:"share"`
+	Share bool `json:"share"`
+	// Attach is what they may attach; it is missing where photos and files are off.
+	Attach   *GroupFileRules         `json:"attach,omitempty"`
 	Silenced bool                    `json:"silenced"`
 	Ready    []settings.ReadyMessage `json:"ready"`
 	HelpEn   string                  `json:"help_en,omitempty"`
@@ -61,24 +65,27 @@ type GroupFeed struct {
 }
 
 type GroupPostView struct {
-	ID        int64                `json:"id" db:"id"`
-	ParentID  *int64               `json:"parent_id" db:"parent_id"`
-	UserID    int64                `json:"user_id" db:"user_id"`
-	Name      string               `json:"name" db:"name"`
-	Mine      bool                 `json:"mine" db:"mine"`
-	Kind      models.GroupPostKind `json:"kind" db:"kind"`
-	Body      string               `json:"body" db:"body"`
-	BodyBn    *string              `json:"body_bn" db:"body_bn"`
-	ChapterID *int64               `json:"chapter_id" db:"chapter_id"`
-	Chapter   *string              `json:"chapter" db:"chapter"`
-	SubjectEn *string              `json:"subject_en" db:"subject_en"`
-	SubjectBn *string              `json:"subject_bn" db:"subject_bn"`
-	BestID    *int64               `json:"best_id" db:"best_id"`
-	Asked     bool                 `json:"asked" db:"asked"`
-	Pinned    bool                 `json:"pinned" db:"pinned"`
-	Edited    bool                 `json:"edited" db:"edited"`
+	ID         int64                `json:"id" db:"id"`
+	ParentID   *int64               `json:"parent_id" db:"parent_id"`
+	UserID     int64                `json:"user_id" db:"user_id"`
+	Name       string               `json:"name" db:"name"`
+	AvatarIcon *string              `json:"avatar_icon" db:"avatar_icon"`
+	Mine       bool                 `json:"mine" db:"mine"`
+	Kind       models.GroupPostKind `json:"kind" db:"kind"`
+	Body       string               `json:"body" db:"body"`
+	BodyBn     *string              `json:"body_bn" db:"body_bn"`
+	ChapterID  *int64               `json:"chapter_id" db:"chapter_id"`
+	Chapter    *string              `json:"chapter" db:"chapter"`
+	SubjectEn  *string              `json:"subject_en" db:"subject_en"`
+	SubjectBn  *string              `json:"subject_bn" db:"subject_bn"`
+	BestID     *int64               `json:"best_id" db:"best_id"`
+	Asked      bool                 `json:"asked" db:"asked"`
+	Pinned     bool                 `json:"pinned" db:"pinned"`
+	Edited     bool                 `json:"edited" db:"edited"`
 	// Hidden is true only for its writer: the others do not see the post at all.
-	Hidden    bool      `json:"hidden" db:"hidden"`
+	Hidden bool `json:"hidden" db:"hidden"`
+	// Waiting is a post the leader or a moderator has not approved yet.
+	Waiting   bool      `json:"waiting" db:"waiting"`
 	Worry     bool      `json:"worry" db:"worry"`
 	CreatedAt time.Time `json:"created_at" db:"created_at"`
 	Helpful   int       `json:"helpful" db:"helpful"`
@@ -87,6 +94,7 @@ type GroupPostView struct {
 
 	QuestionID *int64          `json:"question_id" db:"question_id"`
 	Question   *SharedQuestion `json:"question" db:"-"`
+	Files      []GroupFileView `json:"files" db:"-"`
 	Comments   []GroupPostView `json:"comments" db:"-"`
 }
 
@@ -114,18 +122,23 @@ func typedFor(ctx context.Context, cfg settings.Settings, userID, groupID int64)
 }
 
 // postsSQL lists what a member may see. Hidden posts show only to their writer; those of blocked students, and of
-// students this member reported, do not show.
-func postsSQL(ctx context.Context) string {
-	return `select p.id, p.parent_id, p.user_id, u.name, p.user_id = ? as mine, p.kind, p.body, p.body_bn, p.chapter_id, p.best_id, p.question_id,
+// students this member reported, do not show. Nor do those waiting to be approved, unless they are all it is asked for.
+func postsSQL(ctx context.Context, waiting bool) string {
+	which := "(not p.waiting or p.user_id = m.id)"
+	if waiting {
+		which = "p.waiting"
+	}
+
+	return `select p.id, p.parent_id, p.user_id, u.name, u.avatar_icon, p.user_id = m.id as mine, p.kind, p.body, p.body_bn, p.chapter_id, p.best_id, p.question_id,
 			` + models.ChapterNameSQL(models.StudyVersion(ctx), "c") + ` as chapter, s.name_en as subject_en, s.name_bn as subject_bn,
 			p.board_question_id is not null as asked, p.pinned_at is not null as pinned, p.edited_at is not null as edited,
-			p.hidden_at is not null as hidden, p.worry, p.created_at,
+			p.hidden_at is not null as hidden, p.waiting, p.worry, p.created_at,
 			cast((select count(*) from study_group_reactions x where x.study_group_post_id = p.id and x.kind = 'helpful') as integer) as helpful,
 			cast((select count(*) from study_group_reactions x where x.study_group_post_id = p.id and x.kind = 'well_done') as integer) as well_done,
-			(select x.kind from study_group_reactions x where x.study_group_post_id = p.id and x.user_id = ?) as reaction
-		from study_group_posts p join users u on u.id = p.user_id left join chapters c on c.id = p.chapter_id left join subjects s on s.id = c.subject_id
-		where p.study_group_id = ? and (? or p.kind <> 'text') and (p.hidden_at is null or p.user_id = ?) and u.blocked_at is null
-			and not exists (select 1 from user_reports r where r.user_id = ? and r.reported_id = p.user_id)`
+			(select x.kind from study_group_reactions x where x.study_group_post_id = p.id and x.user_id = m.id) as reaction
+		from study_group_posts p cross join (select cast(? as bigint) as id) m join users u on u.id = p.user_id left join chapters c on c.id = p.chapter_id left join subjects s on s.id = c.subject_id
+		where p.study_group_id = ? and ` + which + ` and (? or p.kind <> 'text') and (p.hidden_at is null or p.user_id = m.id) and u.blocked_at is null
+			and not exists (select 1 from user_reports r where r.user_id = m.id and r.reported_id = p.user_id)`
 }
 
 func groupFeed(ctx context.Context, user *models.User, group *models.StudyGroup, member *models.StudyGroupMember, shown int) (GroupFeed, error) {
@@ -140,9 +153,12 @@ func groupFeed(ctx context.Context, user *models.User, group *models.StudyGroup,
 	f := GroupFeed{
 		Typed: typed, Share: !young, Silenced: silenced(ctx, member), Ready: cfg.Groups.Ready, Posts: []GroupPostView{},
 	}
-	args := []any{user.ID, user.ID, group.ID, typed, user.ID, user.ID}
+	if typed && filesAllowed(cfg.Groups, group) {
+		f.Attach = new(groupFileRules(ctx, cfg.Groups, user))
+	}
+	args := []any{user.ID, group.ID, typed}
 	limit := min(max(shown, 0)+postsShown, postsMost)
-	posts, err := db.Select[GroupPostView](ctx, postsSQL(ctx)+` and p.parent_id is null order by p.pinned_at desc nulls last, p.id desc limit ?`,
+	posts, err := db.Select[GroupPostView](ctx, postsSQL(ctx, false)+` and p.parent_id is null order by p.pinned_at desc nulls last, p.id desc limit ?`,
 		append(slices.Clone(args), limit+1)...)
 	if err != nil {
 		return f, err
@@ -154,18 +170,14 @@ func groupFeed(ctx context.Context, user *models.User, group *models.StudyGroup,
 		return f, nil
 	}
 	ids, at := make([]int64, len(posts)), map[int64]int{}
-	questions := []int64{}
 	for i, p := range posts {
 		ids[i], at[p.ID] = p.ID, i
 		posts[i].Comments = []GroupPostView{}
-		if p.QuestionID != nil {
-			questions = append(questions, *p.QuestionID)
-		}
 		if p.Worry {
 			f.HelpEn, f.HelpBn = cfg.Groups.HelpEn, cfg.Groups.HelpBn
 		}
 	}
-	comments, err := db.Select[GroupPostView](ctx, postsSQL(ctx)+` and p.parent_id = any(?) order by p.id`, append(args, ids)...)
+	comments, err := db.Select[GroupPostView](ctx, postsSQL(ctx, false)+` and p.parent_id = any(?) order by p.id`, append(args, ids)...)
 	if err != nil {
 		return f, err
 	}
@@ -176,18 +188,49 @@ func groupFeed(ctx context.Context, user *models.User, group *models.StudyGroup,
 		parent := &posts[at[*c.ParentID]]
 		parent.Comments = append(parent.Comments, c)
 	}
+	f.Posts = posts
+
+	return f, withAttachments(ctx, posts)
+}
+
+// groupQueue lists the posts waiting for the leader or a moderator, oldest first.
+func groupQueue(ctx context.Context, userID, groupID int64) ([]GroupPostView, error) {
+	posts, err := db.Select[GroupPostView](ctx, postsSQL(ctx, true)+` and p.hidden_at is null order by p.id limit 50`, userID, groupID, true)
+	if err != nil {
+		return nil, err
+	}
+	for i := range posts {
+		posts[i].Comments = []GroupPostView{}
+	}
+
+	return posts, withAttachments(ctx, posts)
+}
+
+// withAttachments puts the shared questions and the files on the posts.
+func withAttachments(ctx context.Context, posts []GroupPostView) error {
+	ids, questions := []int64{}, []int64{}
+	for _, p := range posts {
+		ids = append(ids, p.ID)
+		if p.QuestionID != nil {
+			questions = append(questions, *p.QuestionID)
+		}
+	}
 	shared, err := sharedQuestions(ctx, questions)
 	if err != nil {
-		return f, err
+		return err
+	}
+	files, err := groupFilesOf(ctx, ids)
+	if err != nil {
+		return err
 	}
 	for i, p := range posts {
 		if p.QuestionID != nil {
 			posts[i].Question = shared[*p.QuestionID]
 		}
+		posts[i].Files = files[p.ID]
 	}
-	f.Posts = posts
 
-	return f, nil
+	return nil
 }
 
 func silenced(ctx context.Context, member *models.StudyGroupMember) bool {
@@ -271,10 +314,15 @@ func CreateGroupPost(ctx context.Context, user *models.User, group *models.Study
 	if silenced(ctx, &member) {
 		return nil, ErrPostSilenced
 	}
+	if !hasAgreed(group, &member) {
+		return nil, ErrGroupAgree
+	}
 	post := models.StudyGroupPost{StudyGroupID: group.ID, UserID: user.ID, ParentID: in.ParentID}
-	if err := fillPost(ctx, cfg, &post, in); err != nil {
+	if err := fillPost(ctx, cfg, group, &post, in); err != nil {
 		return nil, err
 	}
+	runs := member.Moderator || group.OwnerID == user.ID
+	post.Waiting = waits(group, &post, runs, len(in.Files) > 0)
 	var parent models.StudyGroupPost
 	if in.ParentID != nil {
 		if parent, err = visiblePost(ctx, group.ID, *in.ParentID); err != nil {
@@ -283,6 +331,10 @@ func CreateGroupPost(ctx context.Context, user *models.User, group *models.Study
 		if parent.ParentID != nil {
 			return nil, ErrPostGone
 		}
+	}
+	files, err := keepGroupFiles(ctx, cfg.Groups, user, in.Files)
+	if err != nil {
+		return nil, err
 	}
 
 	err = db.Transaction(ctx, func(ctx context.Context) error {
@@ -304,21 +356,30 @@ func CreateGroupPost(ctx context.Context, user *models.User, group *models.Study
 		if int(n) >= limit {
 			return ErrPostLimit
 		}
-		return model.Create(ctx, &post)
+		if err := model.Create(ctx, &post); err != nil {
+			return err
+		}
+		return saveGroupFiles(ctx, cfg.Groups, user, post.ID, files)
 	})
 	if err != nil {
-		return nil, err
+		return nil, errors.Join(err, dropGroupFiles(ctx, files))
 	}
 	if post.Worry {
 		return &post, callStaff(ctx, user, group, post.ID)
+	}
+	if post.Waiting {
+		return &post, tellRunners(ctx, user, group)
 	}
 
 	return &post, tellAboutPost(ctx, user, group, &post, &parent)
 }
 
 // fillPost works out what kind of post it is and checks its words.
-func fillPost(ctx context.Context, cfg settings.Settings, post *models.StudyGroupPost, in GroupPostInput) error {
+func fillPost(ctx context.Context, cfg settings.Settings, group *models.StudyGroup, post *models.StudyGroupPost, in GroupPostInput) error {
 	if in.Ready != nil {
+		if len(in.Files) > 0 {
+			return ErrGroupFiles
+		}
 		if *in.Ready < 0 || *in.Ready >= len(cfg.Groups.Ready) {
 			return ErrPostEmpty
 		}
@@ -332,13 +393,15 @@ func fillPost(ctx context.Context, cfg settings.Settings, post *models.StudyGrou
 		return err
 	}
 	post.Body = strings.TrimSpace(in.Body)
-	attached := in.ParentID == nil && (in.ChapterID != nil || in.QuestionID != nil)
+	attached := in.ParentID == nil && (in.ChapterID != nil || in.QuestionID != nil || len(in.Files) > 0)
 	switch {
+	case len(in.Files) > 0 && (!typed || in.ParentID != nil || !filesAllowed(cfg.Groups, group)):
+		return ErrGroupFiles
 	case post.Body == "" && !attached:
 		return ErrPostEmpty
 	case young, post.Body != "" && !typed:
 		return ErrPostTyped
-	case post.Body == "":
+	case post.Body == "" && len(in.Files) == 0:
 		post.Kind = models.GroupShare
 	default:
 		post.Kind = models.GroupText
@@ -356,9 +419,64 @@ func fillPost(ctx context.Context, cfg settings.Settings, post *models.StudyGrou
 	return nil
 }
 
+// waits reports whether a post has to be approved first. Ready-made messages, comments and shared chapters never do; a
+// photo or file in a public group always does.
+func waits(group *models.StudyGroup, post *models.StudyGroupPost, runs, files bool) bool {
+	return !runs && !post.Worry && post.ParentID == nil && (files && group.Public || group.ApprovePosts && (files || post.Kind == models.GroupText))
+}
+
+// tellRunners tells the leader and the moderators, once a day, that posts are waiting for them.
+func tellRunners(ctx context.Context, user *models.User, group *models.StudyGroup) error {
+	runners, err := groupRunners(ctx, group)
+	if err != nil {
+		return err
+	}
+	runners = slices.DeleteFunc(runners, func(id int64) bool { return id == user.ID })
+
+	return Notify(ctx, runners, Note{
+		Kind: models.NoteSocial, TitleEn: "A post is waiting for you", TitleBn: "একটি পোস্ট তোমার অনুমোদনের অপেক্ষায়",
+		BodyEn: user.Name + " wrote a post in " + group.Name + ". Read it before the group sees it.",
+		BodyBn: user.Name + " “" + group.Name + "” গ্রুপে পোস্ট লিখেছে। সবাই দেখার আগে তুমি পড়ে নাও।",
+		URL:    groupURL(group.ID), Dedupe: fmt.Sprintf("group-queue:%d:%s", group.ID, Today(ctx).Format(time.DateOnly)),
+	})
+}
+
+// AnswerPost shows a waiting post to the group, or deletes it. Its writer hears either way.
+func AnswerPost(ctx context.Context, group *models.StudyGroup, post *models.StudyGroupPost, yes bool) error {
+	if !post.Waiting || post.HiddenAt != nil {
+		return ErrPostSettled
+	}
+	writer, err := model.Find[models.User](ctx, post.UserID)
+	if err != nil {
+		return err
+	}
+	n := Note{
+		Kind: models.NoteSocial, URL: groupURL(group.ID), Dedupe: fmt.Sprintf("group-answer:%d", post.ID),
+		TitleEn: "Your post is in the group", TitleBn: "তোমার পোস্ট গ্রুপে দেখানো হচ্ছে",
+		BodyEn: "Your post was approved in " + group.Name + ".", BodyBn: "“" + group.Name + "” গ্রুপে তোমার পোস্ট অনুমোদন হয়েছে।",
+	}
+	if !yes {
+		if err := model.Delete(ctx, post); err != nil {
+			return err
+		}
+		n.TitleEn, n.TitleBn = "Your post was not approved", "তোমার পোস্ট অনুমোদন হয়নি"
+		n.BodyEn, n.BodyBn = "Read the rules of "+group.Name+" and try again.", "“"+group.Name+"” গ্রুপের নিয়ম পড়ে আবার চেষ্টা করো।"
+
+		return Notify(ctx, []int64{writer.ID}, n)
+	}
+	if err := model.Update(ctx, post, db.Values{"waiting": false}); err != nil {
+		return err
+	}
+	if err := Notify(ctx, []int64{writer.ID}, n); err != nil {
+		return err
+	}
+
+	return tellAboutPost(ctx, &writer, group, post, nil)
+}
+
 // visiblePost finds a post of the group that is not hidden.
 func visiblePost(ctx context.Context, groupID, postID int64) (models.StudyGroupPost, error) {
-	post, err := model.Query[models.StudyGroupPost]().WhereEq("study_group_id", groupID).WhereEq("id", postID).WhereNull("hidden_at").First(ctx)
+	post, err := model.Query[models.StudyGroupPost]().WhereEq("study_group_id", groupID).WhereEq("id", postID).WhereNull("hidden_at").WhereEq("waiting", false).First(ctx)
 	if db.IsNotFound(err) {
 		return post, ErrPostGone
 	}
@@ -437,8 +555,23 @@ func EditGroupPost(ctx context.Context, user *models.User, group *models.StudyGr
 	if worry {
 		values["hidden_at"] = now
 	}
-	if err := model.Update(ctx, post, values); err != nil || !worry {
+	files, err := db.Table("study_group_files").WhereEq("study_group_post_id", post.ID).Exists(ctx)
+	if err != nil {
 		return err
+	}
+	// Otherwise a member could change an approved post into anything.
+	queued := !worry && waits(group, post, member.Moderator || group.OwnerID == user.ID, files)
+	if queued {
+		values["waiting"], values["pinned_at"] = true, nil
+	}
+	if err := model.Update(ctx, post, values); err != nil {
+		return err
+	}
+	if queued {
+		return tellRunners(ctx, user, group)
+	}
+	if !worry {
+		return nil
 	}
 
 	return callStaff(ctx, user, group, post.ID)
@@ -520,19 +653,21 @@ func GroupPostsWaiting(ctx context.Context) (int, error) {
 
 // ReportedPost is a post on the staff's list.
 type ReportedPost struct {
-	ID        int64     `json:"id" db:"id"`
-	UserID    int64     `json:"user_id" db:"user_id"`
-	Name      string    `json:"name" db:"name"`
-	Group     string    `json:"group" db:"group_name"`
-	Body      string    `json:"body" db:"body"`
-	Comment   bool      `json:"comment" db:"comment"`
-	Hidden    bool      `json:"hidden" db:"hidden"`
-	Worry     bool      `json:"worry" db:"worry"`
-	Reports   int       `json:"reports" db:"reports"`
-	Reasons   *string   `json:"reasons" db:"reasons"`
-	Phone     *string   `json:"phone" db:"phone"`
-	Guardian  *string   `json:"guardian_phone" db:"guardian_phone"`
-	CreatedAt time.Time `json:"created_at" db:"created_at"`
+	ID      int64   `json:"id" db:"id"`
+	UserID  int64   `json:"user_id" db:"user_id"`
+	Name    string  `json:"name" db:"name"`
+	Group   string  `json:"group" db:"group_name"`
+	Body    string  `json:"body" db:"body"`
+	Comment bool    `json:"comment" db:"comment"`
+	Hidden  bool    `json:"hidden" db:"hidden"`
+	Worry   bool    `json:"worry" db:"worry"`
+	Reports int     `json:"reports" db:"reports"`
+	Reasons *string `json:"reasons" db:"reasons"`
+	// Files are the photos and files on the post, which staff may open.
+	Files     []GroupFileView `json:"files" db:"-"`
+	Phone     *string         `json:"phone" db:"phone"`
+	Guardian  *string         `json:"guardian_phone" db:"guardian_phone"`
+	CreatedAt time.Time       `json:"created_at" db:"created_at"`
 }
 
 // ReportedPosts lists the posts waiting for staff, worrying ones first. Only those carry phone numbers, to call the student.
@@ -550,6 +685,17 @@ func ReportedPosts(ctx context.Context, page pagination.Page) (*pagination.Pagin
 		where `+waitingPosts+` order by p.worry desc, p.id limit ? offset ?`, page.Size, page.Offset())
 	if err != nil {
 		return nil, err
+	}
+	ids := make([]int64, len(posts))
+	for i, p := range posts {
+		ids[i] = p.ID
+	}
+	files, err := groupFilesOf(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	for i, p := range posts {
+		posts[i].Files = files[p.ID]
 	}
 
 	return pagination.New(posts, total, page), nil
@@ -574,5 +720,5 @@ func GroupsToShareIn(ctx context.Context, userID int64) ([]GroupName, error) {
 	}
 
 	return db.Select[GroupName](ctx, `select g.id, g.name from study_groups g join study_group_members m on m.study_group_id = g.id
-		join students s on s.user_id = m.user_id where m.user_id = ? and s.level <> ? order by g.name`, userID, YoungLevel)
+		join students s on s.user_id = m.user_id where m.user_id = ? and s.level <> ? and g.banned_at is null order by g.name`, userID, YoungLevel)
 }

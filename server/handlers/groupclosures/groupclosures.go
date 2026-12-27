@@ -23,5 +23,5 @@ func Store(r *web.Request) *web.Response {
 	}
 	lang.Flash(r, "toast", "The group is closed. · গ্রুপটি বন্ধ হয়েছে।")
 
-	return web.RedirectRoute("friends.index")
+	return web.RedirectRoute("groups.index")
 }

@@ -16,11 +16,14 @@ import (
 	"app/handlers/groupbattles"
 	"app/handlers/groupclosures"
 	"app/handlers/groupcodes"
+	"app/handlers/groupfiles"
 	"app/handlers/groupinvites"
 	"app/handlers/groupleaders"
 	"app/handlers/groupmembers"
+	"app/handlers/groupmoderators"
 	"app/handlers/groupnotifications"
 	"app/handlers/grouppostanswers"
+	"app/handlers/grouppostapprovals"
 	"app/handlers/grouppostpins"
 	"app/handlers/grouppostquestions"
 	"app/handlers/grouppostreactions"
@@ -54,6 +57,9 @@ func API(route *routing.Router, cfg *config.Config) {
 	// The link itself says whose file it is, because a picture in the app is asked for without the app's sign-in.
 	route.Get("/chat-files/{message}/{user}", chatfiles.ShowSigned).Name("api.chat-files.show").
 		Middleware(middleware.ValidateSignature{}, middleware.ThrottlePerMinute(120).WithBucket("api-chat-files"))
+
+	route.Get("/group-files/{file}/{user}", groupfiles.ShowSigned).Name("api.group-files.show").
+		Middleware(middleware.ValidateSignature{}, middleware.ThrottlePerMinute(240).WithBucket("api-group-files"))
 
 	route.Middleware(auth.Via(api.User), middleware.ThrottlePerMinute(120).WithBucket("api-user"), gate.Seen{}).Group(func(route *routing.Router) {
 		route.Delete("/auth/token", api.Logout)
@@ -132,6 +138,13 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Put("/groups/{group}", studygroups.Update)
 		route.Post("/groups/{group}/closure", groupclosures.Store)
 		route.Post("/groups/{group}/code", groupcodes.Store).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-group-codes"))
+		route.Get("/open-groups", api.OpenGroups).Middleware(middleware.ThrottlePerMinute(60).WithBucket("api-open-groups"))
+		route.Post("/groups/{group}/membership", groupmembers.Enter).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-group-joins"))
+		route.Put("/groups/{group}/agreement", groupmembers.Agree)
+		route.Post("/groups/{group}/moderators/{user}", groupmoderators.Store)
+		route.Delete("/groups/{group}/moderators/{user}", groupmoderators.Destroy)
+		route.Post("/groups/{group}/posts/{post}/approval", grouppostapprovals.Store)
+		route.Delete("/groups/{group}/posts/{post}/approval", grouppostapprovals.Destroy)
 		route.Put("/groups/{group}/leader", groupleaders.Update)
 		route.Post("/groups/{group}/invites", groupinvites.Store).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-group-invites"))
 		route.Put("/group-invites/{group}", groupinvites.Update)
@@ -147,7 +160,7 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Post("/groups/{group}/tasks", grouptasks.Store).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-group-tasks"))
 		route.Put("/groups/{group}/tasks/{task}", grouptasks.Update)
 		route.Delete("/groups/{group}/tasks/{task}", grouptasks.Destroy)
-		route.Post("/groups/{group}/posts", groupposts.Store).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-group-posts"))
+		route.Post("/groups/{group}/posts", groupposts.Store).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-group-posts")).Limits(groupposts.Limits)
 		route.Put("/groups/{group}/posts/{post}", groupposts.Update).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-group-posts"))
 		route.Delete("/groups/{group}/posts/{post}", groupposts.Destroy)
 		route.Put("/groups/{group}/posts/{post}/reaction", grouppostreactions.Update).Middleware(middleware.ThrottlePerMinute(60).WithBucket("api-group-reactions"))

@@ -25,6 +25,7 @@ import (
 	"app/handlers/studygroups"
 	"app/handlers/userreports"
 	"app/models"
+	"app/settings"
 )
 
 // Friends is the friends screen: the friend code, friends, requests, challenges, study groups and subjects to challenge in.
@@ -147,6 +148,23 @@ func CreateGroup(r *web.Request) *web.Response {
 	}
 
 	return web.JSON(map[string]any{"group": group}).WithStatus(201)
+}
+
+// OpenGroups finds public groups the student may join.
+func OpenGroups(r *web.Request) *web.Response {
+	_, open, err := studygroups.Search(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(map[string]any{
+		"groups": open.Items(), "page": open.CurrentPage(), "pages": open.LastPage(),
+		"can_open": actions.MayLeadOpen(r, cfg.Groups, models.CurrentUser(r).ID),
+	})
 }
 
 func JoinGroup(r *web.Request) *web.Response {

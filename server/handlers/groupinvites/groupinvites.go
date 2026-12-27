@@ -21,7 +21,7 @@ func (f *Form) Rules() validation.Rules {
 
 // Store invites one of the leader's friends.
 func Store(r *web.Request) *web.Response {
-	group, resp := studygroups.Led(r)
+	group, resp := studygroups.Run(r)
 	if resp != nil {
 		return resp
 	}

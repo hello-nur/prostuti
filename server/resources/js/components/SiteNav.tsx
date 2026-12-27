@@ -170,9 +170,16 @@ const groups: Group[] = [
             {
                 href: '/friends',
                 label: t('Friends'),
-                hint: t('Challenges and study groups'),
+                hint: t('Friends and challenges'),
                 icon: 'user',
                 tone: 'green',
+            },
+            {
+                href: '/groups',
+                label: t('Study groups'),
+                hint: t('Posts, notes and practice with your group'),
+                icon: 'grid',
+                tone: 'purple',
             },
             {
                 href: '/chats',
@@ -331,6 +338,7 @@ const quickPages = [
     '/ielts/writing',
     '/snap',
     '/friends',
+    '/groups',
     '/quests',
     '/bookmarks',
     '/ask',

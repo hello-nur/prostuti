@@ -28,6 +28,8 @@ const (
 	ErrGroupRefused    = GroupRule("You cannot join this group. · তুমি এই গ্রুপে যোগ দিতে পারবে না।")
 	ErrGroupYoung      = GroupRule("Class 1 to 5 students join only groups of their friends. · প্রথম থেকে পঞ্চম শ্রেণির শিক্ষার্থীরা শুধু বন্ধুদের গ্রুপে যোগ দিতে পারে।")
 	ErrGroupInvite     = GroupRule("This student cannot be invited right now. · এই শিক্ষার্থীকে এখন ডাকা যাবে না।")
+	ErrGroupPrivate    = GroupRule("This is a private group. Ask its leader for the invite code. · এটি প্রাইভেট গ্রুপ। লিডারের কাছ থেকে কোড নাও।")
+	ErrGroupBanned     = GroupRule("Our team has closed this group. · আমাদের টিম গ্রুপটি বন্ধ করে দিয়েছে।")
 	ErrGroupMember     = GroupRule("This student is not in the group. · এই শিক্ষার্থী গ্রুপে নেই।")
 )
 
@@ -39,16 +41,21 @@ type GroupView struct {
 	People  []GroupPerson `json:"people"`
 	WeekXP  int           `json:"week_xp"`
 	IsOwner bool          `json:"is_owner"`
-	// Waiting is how many students asked to come in, for the leader.
+	// Runs is whether the student is the leader or a moderator.
+	Runs bool `json:"runs"`
+	// Waiting is how many students asked to come in, for those who run the group.
 	Waiting int `json:"waiting"`
 }
 
 // GroupPerson is one member of a study group.
 type GroupPerson struct {
-	ID     int64  `json:"id" db:"id"`
-	Name   string `json:"name" db:"name"`
-	Online bool   `json:"online" db:"online"`
-	// Silenced is whether the leader stopped them from posting for now. Only the leader is told.
+	ID   int64  `json:"id" db:"id"`
+	Name string `json:"name" db:"name"`
+	// Avatar is the picture they picked.
+	AvatarIcon *string `json:"avatar_icon" db:"avatar_icon"`
+	Online     bool    `json:"online" db:"online"`
+	Moderator  bool    `json:"moderator" db:"moderator"`
+	// Silenced is whether they were stopped from posting for now. Only those who run the group are told.
 	Silenced bool `json:"silenced" db:"silenced"`
 }
 
@@ -79,10 +86,15 @@ func GroupsOf(ctx context.Context, userID int64) ([]GroupView, error) {
 func viewGroup(ctx context.Context, userID int64, g models.StudyGroup) (GroupView, error) {
 	now := date.Now(ctx)
 	v := GroupView{StudyGroup: g, IsOwner: g.OwnerID == userID}
-	people, err := db.Select[GroupPerson](ctx, `select u.id, u.name, coalesce(s.listed and s.last_seen_at > ?, false) as online,
+	runs, err := RunsGroup(ctx, &g, userID)
+	if err != nil {
+		return v, err
+	}
+	v.Runs = runs
+	people, err := db.Select[GroupPerson](ctx, `select u.id, u.name, u.avatar_icon, m.moderator, coalesce(s.listed and s.last_seen_at > ?, false) as online,
 			coalesce(m.silenced_until > ?, false) and ? as silenced
 		from study_group_members m join users u on u.id = m.user_id left join students s on s.user_id = u.id
-		where m.study_group_id = ? and u.blocked_at is null order by m.id`, now.Add(-OnlineFor), now, v.IsOwner, g.ID)
+		where m.study_group_id = ? and u.blocked_at is null order by m.id`, now.Add(-OnlineFor), now, v.Runs, g.ID)
 	if err != nil {
 		return v, err
 	}
@@ -90,7 +102,7 @@ func viewGroup(ctx context.Context, userID int64, g models.StudyGroup) (GroupVie
 	for i, p := range people {
 		v.Members[i] = p.Name
 	}
-	if v.WeekXP, err = groupXP(ctx, g.ID, LeagueWeek(now)); err != nil || !v.IsOwner {
+	if v.WeekXP, err = groupXP(ctx, g.ID, LeagueWeek(now)); err != nil || !v.Runs {
 		return v, err
 	}
 	v.Waiting, err = db.Table("study_group_requests").WhereEq("study_group_id", g.ID).WhereEq("status", models.GroupAsked).Count(ctx)
@@ -127,8 +139,22 @@ func mixedAges(ctx context.Context, groupID int64) (bool, error) {
 		from study_group_members m left join students s on s.user_id = m.user_id where m.study_group_id = ?`, YoungLevel, groupID)
 }
 
-// CreateGroup starts a study group with the student as its first member and leader.
+// NewGroup is how a student sets a group up.
+type NewGroup struct {
+	Public       bool
+	ApprovePosts bool
+	About, Rules string
+	// Cover and Emblem are empty for the usual ones.
+	Cover, Emblem string
+}
+
+// CreateGroup starts a private study group with the student as its first member and leader.
 func CreateGroup(ctx context.Context, userID int64, name string, goal int) (*models.StudyGroup, error) {
+	return StartGroup(ctx, userID, name, goal, NewGroup{})
+}
+
+// StartGroup starts a study group set up the way its leader wants it.
+func StartGroup(ctx context.Context, userID int64, name string, goal int, in NewGroup) (*models.StudyGroup, error) {
 	cfg, err := settings.Get(ctx)
 	if err != nil {
 		return nil, err
@@ -139,7 +165,15 @@ func CreateGroup(ctx context.Context, userID int64, name string, goal int) (*mod
 	if err := hasRoomForGroup(ctx, userID, cfg.Groups.Max); err != nil {
 		return nil, err
 	}
-	group := models.StudyGroup{Name: name, OwnerID: userID, InviteCode: NewCode(7), WeeklyGoal: goal}
+	if in.Public {
+		if err := mayOpen(ctx, cfg.Groups, userID); err != nil {
+			return nil, err
+		}
+	}
+	group := models.StudyGroup{
+		Name: name, OwnerID: userID, InviteCode: NewCode(7), Key: NewCode(8), WeeklyGoal: goal,
+		Public: in.Public, ApprovePosts: in.ApprovePosts, About: in.About, Rules: in.Rules, Cover: in.Cover, Emblem: in.Emblem,
+	}
 	err = db.Transaction(ctx, func(ctx context.Context) error {
 		if err := model.Create(ctx, &group); err != nil {
 			return err
@@ -168,6 +202,9 @@ func mayJoin(ctx context.Context, group *models.StudyGroup, userID int64) error 
 	}
 	if !cfg.Groups.On {
 		return ErrGroupsOff
+	}
+	if group.BannedAt != nil {
+		return ErrGroupBanned
 	}
 	reported, err := db.SelectOne[bool](ctx, `select exists (select 1 from user_reports r join study_group_members m on m.user_id = r.user_id
 		where m.study_group_id = ? and r.reported_id = ?)`, group.ID, userID)
@@ -202,6 +239,15 @@ func mayJoin(ctx context.Context, group *models.StudyGroup, userID int64) error 
 			return ErrGroupYoung
 		}
 	}
+	if group.Public {
+		fits, err := fitsGroup(ctx, group, userID)
+		if err != nil {
+			return err
+		}
+		if !fits {
+			return ErrGroupRefused
+		}
+	}
 	if err := hasRoomForGroup(ctx, userID, cfg.Groups.Max); err != nil {
 		return err
 	}
@@ -209,7 +255,11 @@ func mayJoin(ctx context.Context, group *models.StudyGroup, userID int64) error 
 	if err != nil {
 		return err
 	}
-	if int(members) >= cfg.Community.GroupSize {
+	size := cfg.Community.GroupSize
+	if group.Public {
+		size = max(size, cfg.Groups.PublicSize)
+	}
+	if int(members) >= size {
 		return ErrGroupFull
 	}
 
@@ -257,9 +307,9 @@ func setRequest(ctx context.Context, groupID, userID int64, status models.GroupR
 }
 
 // JoinGroup asks the leader of the group with this code to let the student in. Someone the leader had already invited is
-// in at once; pending is false then.
+// in at once, and so is anyone who may join a public group, also by its key; pending is false then.
 func JoinGroup(ctx context.Context, user *models.User, code string) (group *models.StudyGroup, pending bool, err error) {
-	found, err := model.Query[models.StudyGroup]().WhereEq("invite_code", code).First(ctx)
+	found, err := model.Query[models.StudyGroup]().WhereRaw("invite_code = ? or key = ?", code, code).OrderByRaw("invite_code = ? desc", code).First(ctx)
 	if db.IsNotFound(err) {
 		return nil, false, ErrNoSuchCode
 	}
@@ -280,6 +330,14 @@ func JoinGroup(ctx context.Context, user *models.User, code string) (group *mode
 	case models.GroupInvited:
 		return group, false, admit(ctx, group, user.ID)
 	}
+	if open, err := isOpen(ctx, group); err != nil {
+		return nil, false, err
+	} else if open {
+		return group, false, JoinOpenGroup(ctx, user.ID, group)
+	}
+	if group.InviteCode != code {
+		return nil, false, ErrGroupPrivate
+	}
 	if err := mayJoin(ctx, group, user.ID); err != nil {
 		return nil, false, err
 	}
@@ -290,7 +348,12 @@ func JoinGroup(ctx context.Context, user *models.User, code string) (group *mode
 		return nil, false, err
 	}
 
-	return group, true, Notify(ctx, []int64{group.OwnerID}, Note{
+	runners, err := groupRunners(ctx, group)
+	if err != nil {
+		return nil, false, err
+	}
+
+	return group, true, Notify(ctx, runners, Note{
 		Kind: models.NoteSocial, TitleEn: "Someone wants to join your group", TitleBn: "তোমার গ্রুপে একজন যোগ দিতে চায়",
 		BodyEn: fmt.Sprintf("%s wants to join %s. Let them in only if you know them.", user.Name, group.Name),
 		BodyBn: fmt.Sprintf("%s “%s” গ্রুপে যোগ দিতে চায়। চিনলে তবেই ঢুকতে দাও।", user.Name, group.Name),
@@ -381,7 +444,7 @@ func GroupInvitesOf(ctx context.Context, userID int64) ([]GroupInvite, error) {
 	return db.Select[GroupInvite](ctx, `select g.id as group_id, g.name, u.name as leader, r.status = ? as invited,
 			cast((select count(*) from study_group_members m where m.study_group_id = g.id) as integer) as members
 		from study_group_requests r join study_groups g on g.id = r.study_group_id join users u on u.id = g.owner_id
-		where r.user_id = ? and r.status in (?, ?) and u.blocked_at is null order by invited desc, r.id`,
+		where g.banned_at is null and r.user_id = ? and r.status in (?, ?) and u.blocked_at is null order by invited desc, r.id`,
 		models.GroupInvited, userID, models.GroupInvited, models.GroupAsked)
 }
 
@@ -417,7 +480,7 @@ func LeaveGroup(ctx context.Context, userID int64, group *models.StudyGroup) err
 	if _, err := db.Table("study_group_members").WhereEq("study_group_id", group.ID).WhereEq("user_id", userID).Delete(ctx); err != nil {
 		return err
 	}
-	left, err := model.Query[models.StudyGroupMember]().WhereEq("study_group_id", group.ID).OrderBy("id").First(ctx)
+	left, err := model.Query[models.StudyGroupMember]().WhereEq("study_group_id", group.ID).OrderByRaw("moderator desc, id").First(ctx)
 	if db.IsNotFound(err) {
 		return model.Delete(ctx, group)
 	}
@@ -428,7 +491,7 @@ func LeaveGroup(ctx context.Context, userID int64, group *models.StudyGroup) err
 	return model.Update(ctx, group, db.Values{"owner_id": left.UserID})
 }
 
-// RemoveMember takes a member out for good: the code no longer works for them, though the leader can invite them again.
+// RemoveMember takes a member out for good: they cannot come back by themselves, though the leader can invite them again.
 func RemoveMember(ctx context.Context, group *models.StudyGroup, userID int64) error {
 	in, err := InGroup(ctx, group.ID, userID)
 	if err != nil {
@@ -477,6 +540,11 @@ func HandOver(ctx context.Context, group *models.StudyGroup, userID int64) error
 		return ErrGroupMember
 	}
 	if err := model.Update(ctx, group, db.Values{"owner_id": userID}); err != nil {
+		return err
+	}
+
+	if _, err := db.Table("study_group_members").WhereEq("study_group_id", group.ID).WhereEq("user_id", userID).
+		Update(ctx, db.Values{"moderator": false}); err != nil {
 		return err
 	}
 
@@ -533,6 +601,13 @@ type GroupPage struct {
 	Tasks     []GroupTaskView     `json:"tasks"`
 	Weak      []WeakChapter       `json:"weak"`
 	Feed      GroupFeed           `json:"feed"`
+	// Queue are the posts waiting for the leader or a moderator, and Files the photos and files on the posts.
+	Queue []GroupPostView `json:"queue"`
+	Files []GroupFileView `json:"files"`
+	// Agreed is false while the member still has to agree to the group's rules, which they do before they post.
+	Agreed bool `json:"agreed"`
+	// CanOpen is whether the leader may make the group public.
+	CanOpen bool `json:"can_open"`
 }
 
 // ViewGroup builds the page of a group for one of its members. Shown is how many posts are on their page already.
@@ -541,18 +616,25 @@ func ViewGroup(ctx context.Context, user *models.User, group *models.StudyGroup,
 	if err != nil {
 		return nil, err
 	}
-	p := &GroupPage{GroupView: view, Asking: []GroupPerson{}, Friends: []Friend{}}
+	p := &GroupPage{GroupView: view, Asking: []GroupPerson{}, Friends: []Friend{}, Queue: []GroupPostView{}, Files: []GroupFileView{}}
 	member, err := model.Query[models.StudyGroupMember]().WhereEq("study_group_id", group.ID).WhereEq("user_id", user.ID).First(ctx)
 	if err != nil {
 		return nil, err
 	}
-	p.Muted = member.Muted
+	p.Muted, p.Agreed = member.Muted, hasAgreed(group, &member)
+	if view.IsOwner {
+		cfg, err := settings.Get(ctx)
+		if err != nil {
+			return nil, err
+		}
+		p.CanOpen = MayLeadOpen(ctx, cfg.Groups, user.ID)
+	}
 	if group.ExamOn != nil {
 		if days := int(DayOf(*group.ExamOn).Sub(DayOf(Today(ctx))).Hours() / 24); days >= 0 {
 			p.ExamDays = &days
 		}
 	}
-	if view.IsOwner {
+	if view.Runs {
 		if err := leaderPeople(ctx, user.ID, group.ID, p); err != nil {
 			return nil, err
 		}
@@ -566,13 +648,21 @@ func ViewGroup(ctx context.Context, user *models.User, group *models.StudyGroup,
 	if p.Weak, err = weakChapters(ctx, group.ID); err != nil {
 		return nil, err
 	}
-	p.Feed, err = groupFeed(ctx, user, group, &member, shown)
+	if p.Feed, err = groupFeed(ctx, user, group, &member, shown); err != nil || !p.Feed.Typed {
+		return p, err
+	}
+	if view.Runs {
+		if p.Queue, err = groupQueue(ctx, user.ID, group.ID); err != nil {
+			return nil, err
+		}
+	}
+	p.Files, err = groupLibrary(ctx, user.ID, group.ID)
 
 	return p, err
 }
 
 func leaderPeople(ctx context.Context, leaderID, groupID int64, p *GroupPage) error {
-	asking, err := db.Select[GroupPerson](ctx, `select u.id, u.name, false as online, false as silenced from study_group_requests r
+	asking, err := db.Select[GroupPerson](ctx, `select u.id, u.name, u.avatar_icon, false as online, false as moderator, false as silenced from study_group_requests r
 		join users u on u.id = r.user_id where r.study_group_id = ? and r.status = ? and u.blocked_at is null order by r.id`, groupID, models.GroupAsked)
 	if err != nil {
 		return err

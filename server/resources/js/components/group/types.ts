@@ -1,7 +1,9 @@
 export interface Member {
     id: number;
     name: string;
+    avatar_icon: string | null;
     online: boolean;
+    moderator: boolean;
     silenced: boolean;
 }
 
@@ -44,10 +46,25 @@ export interface WeakChapter {
     wrong: number;
 }
 
+export interface GroupFile {
+    id: number;
+    post_id: number;
+    name: string;
+    size: number;
+    width: number;
+    height: number;
+    image: boolean;
+    by: string;
+    /** Null for a file that stays. */
+    expires_at: string | null;
+    gone: boolean;
+}
+
 export interface Post {
     id: number;
     user_id: number;
     name: string;
+    avatar_icon: string | null;
     mine: boolean;
     kind: 'text' | 'ready' | 'share';
     body: string;
@@ -61,6 +78,8 @@ export interface Post {
     pinned: boolean;
     edited: boolean;
     hidden: boolean;
+    /** The leader or a moderator has not approved it yet. */
+    waiting: boolean;
     worry: boolean;
     created_at: string;
     helpful: number;
@@ -71,6 +90,7 @@ export interface Post {
         options: { text: string; is_correct: boolean }[];
         explanation: string | null;
     } | null;
+    files: GroupFile[] | null;
     comments: Post[];
 }
 
@@ -79,6 +99,8 @@ export interface Feed {
     typed: boolean;
     /** Whether they may share a chapter or a question. */
     share: boolean;
+    /** What they may attach; missing where photos and files are off. */
+    attach?: { types: string[]; mb: number; most: number; days: number };
     silenced: boolean;
     ready: { en: string; bn: string }[];
     help_en?: string;
@@ -90,13 +112,26 @@ export interface Feed {
 export interface Group {
     id: number;
     name: string;
+    key: string;
     invite_code: string;
+    public: boolean;
+    approve_posts: boolean;
+    about: string;
+    rules: string;
+    cover: string;
+    emblem: string;
+    created_at: string;
     weekly_goal: number;
     week_xp: number;
     exam_name: string | null;
     exam_on: string | null;
     exam_days: number | null;
     is_owner: boolean;
+    /** The leader or a moderator. */
+    runs: boolean;
+    /** False while the member still has to agree to the rules. */
+    agreed: boolean;
+    can_open: boolean;
     owner_id: number;
     muted: boolean;
     people: Member[];
@@ -106,6 +141,9 @@ export interface Group {
     tasks: Task[];
     weak: WeakChapter[];
     feed: Feed;
+    /** Posts waiting for those who run the group. */
+    queue: Post[];
+    files: GroupFile[];
 }
 
 export interface SubjectOption {
@@ -114,4 +152,20 @@ export interface SubjectOption {
     name_en: string;
     name_bn: string;
     chapters: { id: number; number: number; name: string }[];
+}
+
+/** A public group as students outside it see it. */
+export interface OpenGroup {
+    id: number;
+    name: string;
+    key: string;
+    about: string;
+    rules: string;
+    cover: string;
+    emblem: string;
+    exam_name: string | null;
+    leader: string;
+    members: number;
+    week_xp: number;
+    full: boolean;
 }

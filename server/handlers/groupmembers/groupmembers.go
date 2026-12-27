@@ -1,10 +1,11 @@
-// Package groupmembers lets a student ask to join a study group with its code, and its leader quiet or remove a member.
+// Package groupmembers lets a student ask to join a study group with its code, or join a public one, and its leader or a moderator quiet or remove a member.
 package groupmembers
 
 import (
 	"errors"
 	"strings"
 
+	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -57,13 +58,43 @@ func Store(r *web.Request) *web.Response {
 	return web.Back()
 }
 
+// Enter joins a public group, after its page showed the student its rules.
+func Enter(r *web.Request) *web.Response {
+	group, err := model.FromRoute[models.StudyGroup](r, "group")
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := actions.JoinOpenGroup(r, models.CurrentUser(r).ID, &group); err != nil {
+		return studygroups.Refuse(err)
+	}
+	if studygroups.IsApp(r) {
+		return web.NoContent()
+	}
+	lang.Flash(r, "toast", "You joined "+group.Name+". · তুমি “"+group.Name+"” গ্রুপে যোগ দিয়েছ।")
+
+	return web.RedirectRoute("groups.show", "group", group.ID)
+}
+
+// Agree notes that the member read the group's rules.
+func Agree(r *web.Request) *web.Response {
+	group, resp := studygroups.Mine(r)
+	if resp != nil {
+		return resp
+	}
+	if err := actions.AgreeToRules(r, group.ID, models.CurrentUser(r).ID); err != nil {
+		return web.Fail(err)
+	}
+
+	return studygroups.Done(r, "")
+}
+
 type Quiet struct {
 	Silent bool `json:"silent"`
 }
 
 // Update stops a member from posting for a week, or lets them write again.
 func Update(r *web.Request) *web.Response {
-	group, resp := studygroups.Led(r)
+	group, resp := studygroups.Run(r)
 	if resp != nil {
 		return resp
 	}
@@ -75,6 +106,9 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	if err := actions.MayQuiet(r, &group, models.CurrentUser(r).ID, int64(member)); err != nil {
+		return studygroups.Refuse(err)
+	}
 	if err := actions.SilenceMember(r, &group, int64(member), form.Silent); err != nil {
 		return studygroups.Refuse(err)
 	}
@@ -84,7 +118,7 @@ func Update(r *web.Request) *web.Response {
 
 // Destroy removes a member. A leader leaves through the group itself.
 func Destroy(r *web.Request) *web.Response {
-	group, resp := studygroups.Led(r)
+	group, resp := studygroups.Run(r)
 	if resp != nil {
 		return resp
 	}
@@ -92,8 +126,8 @@ func Destroy(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if int64(member) == group.OwnerID {
-		return studygroups.Refuse(actions.ErrGroupMember)
+	if err := actions.MayQuiet(r, &group, models.CurrentUser(r).ID, int64(member)); err != nil {
+		return studygroups.Refuse(err)
 	}
 	if err := actions.RemoveMember(r, &group, int64(member)); err != nil {
 		return studygroups.Refuse(err)

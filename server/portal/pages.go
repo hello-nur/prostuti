@@ -141,6 +141,10 @@ var Pages = []Page{
 	{Path: "/bookmarks", En: "Saved", Bn: "সংরক্ষিত", Who: everyone, Rule: "Always"},
 	{Path: "/friends", En: "Friends", Bn: "বন্ধু", Who: everyone, Rule: "Always"},
 	{
+		Path: "/groups", En: "Study groups", Bn: "স্টাডি গ্রুপ", Who: everyone, Rule: "Students can use study groups",
+		off: func(cfg settings.Settings, _ bool) bool { return !cfg.Groups.On },
+	},
+	{
 		Path: "/chats", En: "Messages", Bn: "বার্তা", Who: everyone, Rule: "Students can chat with friends or teachers",
 		off: func(cfg settings.Settings, _ bool) bool { return !cfg.Chats.Friends && !cfg.Chats.Teachers },
 	},

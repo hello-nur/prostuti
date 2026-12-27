@@ -167,12 +167,12 @@ func cleanFileName(name string) string {
 }
 
 // keepChatFile writes the bytes under a name nobody can guess.
-func keepChatFile(ctx context.Context, data []byte) (string, error) {
+func keepChatFile(ctx context.Context, dir string, data []byte) (string, error) {
 	b := make([]byte, 16)
 	if _, err := rand.Read(b); err != nil {
 		return "", err
 	}
-	at := chatDir + "/" + hex.EncodeToString(b)
+	at := dir + "/" + hex.EncodeToString(b)
 
 	return at, storage.Use(chatDisk).Put(ctx, at, data)
 }
@@ -262,21 +262,21 @@ func SweepChats(ctx context.Context) error {
 		return err
 	}
 
-	return sweepLostChatFiles(ctx, now)
+	return sweepLostFiles(ctx, chatDir, "chat_files", now)
 }
 
-// sweepLostChatFiles deletes bytes no message points to any more, as after an account is deleted. One that was just
-// written may still be waiting for its message.
-func sweepLostChatFiles(ctx context.Context, now time.Time) error {
+// sweepLostFiles deletes bytes no row of the table points to any more, as after an account is deleted. One that was just
+// written may still be waiting for its row.
+func sweepLostFiles(ctx context.Context, dir, table string, now time.Time) error {
 	disk := storage.Use(chatDisk)
-	if there, err := disk.DirectoryExists(ctx, chatDir); err != nil || !there {
+	if there, err := disk.DirectoryExists(ctx, dir); err != nil || !there {
 		return err
 	}
-	for at, err := range disk.Files(ctx, chatDir) {
+	for at, err := range disk.Files(ctx, dir) {
 		if err != nil {
 			return err
 		}
-		known, err := db.Table("chat_files").WhereEq("path", at).WhereNull("purged_at").Exists(ctx)
+		known, err := db.Table(table).WhereEq("path", at).WhereNull("purged_at").Exists(ctx)
 		if err != nil {
 			return err
 		}

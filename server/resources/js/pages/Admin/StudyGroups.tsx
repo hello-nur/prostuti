@@ -3,6 +3,7 @@ import Pager from '@/components/Pager';
 import { useState } from 'react';
 import { dateText } from '@/components/format';
 import AdminLayout from '@/layouts/AdminLayout';
+import type { GroupFile } from '@/components/group/types';
 import type { Paginated } from '@/types';
 
 interface Row {
@@ -13,6 +14,13 @@ interface Row {
     members: number;
     reports: number;
     weekly_goal: number;
+    key: string;
+    public: boolean;
+    /** Null while the group follows the setting for all groups. */
+    files: boolean | null;
+    banned_at: string | null;
+    ban_reason: string | null;
+    rules: string;
     reasons: string | null;
     people: { id: number; name: string; young: boolean }[] | null;
     /** Class 1–5 students together with older ones, from before the rule against it. */
@@ -34,6 +42,7 @@ interface ReportedPost {
     phone: string | null;
     guardian_phone: string | null;
     created_at: string;
+    files: GroupFile[] | null;
 }
 
 interface Reported {
@@ -139,6 +148,15 @@ interface GroupRules {
     pause_after: number;
     practice_questions: number;
     practices_per_day: number;
+    public: boolean;
+    public_size: number;
+    files: boolean;
+    files_per_post: number;
+    files_free: number;
+    files_premium: number;
+    file_mb_free: number;
+    file_mb_premium: number;
+    file_days: number;
     ready: { en: string; bn: string }[];
     worry_words: string[] | null;
     help_en: string;
@@ -163,7 +181,14 @@ function GroupRulesForm({ rules }: { rules: GroupRules }) {
             | 'hide_after'
             | 'pause_after'
             | 'practice_questions'
-            | 'practices_per_day',
+            | 'practices_per_day'
+            | 'public_size'
+            | 'files_per_post'
+            | 'files_free'
+            | 'files_premium'
+            | 'file_mb_free'
+            | 'file_mb_premium'
+            | 'file_days',
         label: string,
     ) => (
         <label className="block">
@@ -212,6 +237,51 @@ function GroupRulesForm({ rules }: { rules: GroupRules }) {
             {number('pause_after', 'Reports that stop new members joining a group')}
             {number('practice_questions', 'Questions in a group practice')}
             {number('practices_per_day', 'Practices a group may start a day')}
+            <h3 className="border-t border-line pt-3 font-semibold sm:col-span-3">Public groups · পাবলিক গ্রুপ</h3>
+            <label className="flex items-start gap-2 sm:col-span-2">
+                <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={form.data.public}
+                    onChange={(e) => form.setData('public', e.target.checked)}
+                />
+                <span>
+                    Students can start, find and join public groups
+                    <span className="block text-xs text-mute">
+                        Never Class 1–5. A public group takes only students close in age to its leader, and its posts
+                        show only to members. Turned off, public groups stay but nobody new finds or joins them.
+                    </span>
+                </span>
+            </label>
+            {number('public_size', 'Most members in a public group')}
+            <h3 className="border-t border-line pt-3 font-semibold sm:col-span-3">Photos and files · ছবি ও ফাইল</h3>
+            <label className="flex items-start gap-2 sm:col-span-3">
+                <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={form.data.files}
+                    onChange={(e) => form.setData('files', e.target.checked)}
+                />
+                <span>
+                    Members can put photos and PDFs on their posts
+                    <span className="block text-xs text-mute">
+                        For all groups. You can decide otherwise for one group in the list below. Works only while
+                        students can write posts, and never for Class 1–5. In a public group each one waits for the
+                        leader or a moderator.
+                    </span>
+                </span>
+            </label>
+            {!form.data.typed && (
+                <p className="rounded-xl bg-warn-soft p-3 sm:col-span-3">
+                    Writing posts is off now, so nobody can attach photos or files in any group.
+                </p>
+            )}
+            {number('files_free', 'Files a day, free student')}
+            {number('files_premium', 'Files a day, premium student')}
+            {number('files_per_post', 'Most files on one post')}
+            {number('file_mb_free', 'Largest file in MB, free student')}
+            {number('file_mb_premium', 'Largest file in MB, premium student')}
+            {number('file_days', 'Days before a file is deleted (0 keeps it)')}
             <label className="block sm:col-span-3">
                 <span className="font-medium">Ready-made messages · তৈরি বার্তা</span>
                 <span className="block text-xs text-mute">One per line: English | বাংলা</span>
@@ -304,6 +374,19 @@ function ReportedPosts({ posts }: { posts: Paginated<ReportedPost> }) {
                             </span>
                         </p>
                         <p className="mt-1 whitespace-pre-line break-words">{p.body}</p>
+                        {p.files
+                            ?.filter((f) => !f.gone)
+                            .map((f) => (
+                                <a
+                                    key={f.id}
+                                    href={`/admin/group-files/${f.id}`}
+                                    target="_blank"
+                                    rel="noopener"
+                                    className="mt-1 mr-3 inline-block break-all text-pri underline"
+                                >
+                                    📎 {f.name}
+                                </a>
+                            ))}
                         {p.reasons && <p className="mt-1 text-xs text-mute">Why: {p.reasons}</p>}
                         {p.worry && !p.phone && !p.guardian_phone && (
                             <p className="mt-1">
@@ -338,8 +421,46 @@ function ReportedPosts({ posts }: { posts: Paginated<ReportedPost> }) {
     );
 }
 
+function GroupSearch({ search }: { search: string }) {
+    const [text, setText] = useState(search);
+    return (
+        <form
+            className="mt-2 flex gap-2"
+            onSubmit={(e) => {
+                e.preventDefault();
+                router.get('/admin/study-groups', text.trim() ? { q: text.trim() } : {}, {
+                    preserveScroll: true,
+                    preserveState: true,
+                });
+            }}
+        >
+            <input
+                type="search"
+                className="field max-w-sm"
+                aria-label="Group name, key or invite code"
+                placeholder="Group name, key or invite code"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+            />
+            <button className="btn-soft">Search</button>
+        </form>
+    );
+}
+
+/** Closes a group to its members, with a reason they read, or opens it again. */
+function ban(g: Row) {
+    if (g.banned_at) {
+        if (confirm(`Open ${g.name} again?`))
+            router.delete(`/admin/study-groups/${g.id}/ban`, { preserveScroll: true });
+        return;
+    }
+    const reason = prompt(`Why do you ban ${g.name}? Its members read this.`);
+    if (reason?.trim()) router.post(`/admin/study-groups/${g.id}/ban`, { reason }, { preserveScroll: true });
+}
+
 export default function StudyGroups({
     groups,
+    search,
     rules,
     posts,
     community,
@@ -348,6 +469,7 @@ export default function StudyGroups({
     canBlock,
 }: {
     groups: Paginated<Row>;
+    search: string;
     rules: GroupRules;
     posts: Paginated<ReportedPost>;
     community: {
@@ -500,13 +622,16 @@ export default function StudyGroups({
             <BattleForm battles={battles} />
 
             <section data-list>
-                <table className="card mt-6 w-full text-sm">
+                <h2 className="mt-6 text-lg font-semibold">Study groups · স্টাডি গ্রুপ ({groups.total})</h2>
+                <GroupSearch search={search} />
+                <table className="card mt-2 w-full text-sm">
                     <thead className="text-left text-mute">
                         <tr>
                             <th className="p-3">Group</th>
                             <th className="p-3">Started by</th>
                             <th className="p-3 text-right">Members</th>
                             <th className="p-3 text-right">Reports</th>
+                            <th className="p-3">Photos and files</th>
                             <th className="p-3" />
                         </tr>
                     </thead>
@@ -514,12 +639,28 @@ export default function StudyGroups({
                         {groups.data.map((g) => (
                             <tr key={g.id} className={g.reports > 0 ? 'bg-bad-soft/40' : ''}>
                                 <td className="p-3">
-                                    <b>{g.name}</b>
+                                    <b>{g.name}</b>{' '}
+                                    <span className="font-mono text-xs tracking-wider text-mute">{g.key}</span>
+                                    <span className="mt-1 flex flex-wrap gap-1">
+                                        <span className="chip bg-pri-soft text-pri">
+                                            {g.public ? 'Public' : 'Private'}
+                                        </span>
+                                        {g.banned_at && <span className="chip bg-bad-soft text-bad">Banned</span>}
+                                    </span>
+                                    {g.ban_reason && (
+                                        <span className="mt-1 block text-xs text-bad">{g.ban_reason}</span>
+                                    )}
                                     {g.reasons && <span className="block text-xs text-mute">{g.reasons}</span>}
                                     {g.mixed && (
                                         <span className="mt-1 block text-xs text-bad">
                                             Class 1–5 students are together with older ones. Remove one side.
                                         </span>
+                                    )}
+                                    {g.rules && (
+                                        <details className="mt-1 text-xs">
+                                            <summary className="cursor-pointer text-pri">See rules</summary>
+                                            <p className="mt-1 whitespace-pre-line">{g.rules}</p>
+                                        </details>
                                     )}
                                     <details className="mt-1 text-xs">
                                         <summary className="cursor-pointer text-pri">See members</summary>
@@ -550,7 +691,28 @@ export default function StudyGroups({
                                 <td className="p-3">{g.owner}</td>
                                 <td className="p-3 text-right tabular-nums">{g.members}</td>
                                 <td className="p-3 text-right tabular-nums">{g.reports}</td>
+                                <td className="p-3">
+                                    <select
+                                        className="field min-w-40"
+                                        aria-label={`Photos and files in ${g.name}`}
+                                        value={g.files === null ? 'auto' : g.files ? 'on' : 'off'}
+                                        onChange={(e) =>
+                                            router.put(
+                                                `/admin/study-groups/${g.id}/files`,
+                                                { files: e.target.value },
+                                                { preserveScroll: true },
+                                            )
+                                        }
+                                    >
+                                        <option value="auto">Same as all groups</option>
+                                        <option value="on">Always allowed</option>
+                                        <option value="off">Never allowed</option>
+                                    </select>
+                                </td>
                                 <td className="p-3 text-right">
+                                    <button className="btn-soft mr-2 px-3 py-1.5" onClick={() => ban(g)}>
+                                        {g.banned_at ? 'Lift the ban' : 'Ban'}
+                                    </button>
                                     {g.reports > 0 && (
                                         <button
                                             className="btn-soft mr-2 px-3 py-1.5"
@@ -577,8 +739,8 @@ export default function StudyGroups({
                         ))}
                         {groups.data.length === 0 && (
                             <tr>
-                                <td colSpan={5} className="p-6 text-center text-mute">
-                                    No study groups yet.
+                                <td colSpan={6} className="p-6 text-center text-mute">
+                                    {search ? 'No group matches.' : 'No study groups yet.'}
                                 </td>
                             </tr>
                         )}
