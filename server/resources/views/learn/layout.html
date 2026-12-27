@@ -13,16 +13,16 @@
     </head>
     <body class="flex min-h-dvh flex-col antialiased">
         {{/* The same header and footer as SiteHeader and SiteFooter in resources/js/components/SiteChrome.tsx. Change both together; a test compares them. */}}
-        <header lang="{{.Language}}" class="relative z-10 bg-band text-band-ink print:hidden">
-            <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-5 sm:gap-4 sm:px-8">
+        <header lang="{{.Language}}" class="site-header relative z-10 bg-band text-band-ink print:hidden">
+            <div class="site-bar mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-5 sm:gap-4 sm:px-8">
                 <a href="/" aria-label="{{.Say "Prostuti home" "প্রস্তুতির হোম"}}" class="rounded-lg focus-visible:outline-2 focus-visible:outline-current">{{template "logo"}}</a>
-                <nav aria-label="{{.Say "Sections" "পাতার অংশ"}}" class="hidden items-center gap-7 text-sm font-medium md:flex">
+                <nav aria-label="{{.Say "Sections" "পাতার অংশ"}}" class="site-bar-more hidden items-center gap-7 text-sm font-medium md:flex">
                     <a href="/#classes" class="text-band-mute transition hover:text-band-ink">{{.Say "Your class" "তোমার ক্লাস"}}</a>
                     <a href="/#account" class="text-band-mute transition hover:text-band-ink">{{.Say "What’s inside" "যা যা আছে"}}</a>
                     <a href="/for-parents" class="text-band-mute transition hover:text-band-ink">{{.Say "For parents" "অভিভাবকদের জন্য"}}</a>
                     <a href="/for-teachers" class="text-band-mute transition hover:text-band-ink">{{.Say "For teachers" "শিক্ষকদের জন্য"}}</a>
                 </nav>
-                <form method="post" action="/language" aria-label="{{.Say "Choose your language" "ভাষা বেছে নাও"}}" class="ml-auto inline-flex shrink-0 rounded-xl bg-white/10 p-1 md:ml-0">
+                <form method="post" action="/language" aria-label="{{.Say "Choose your language" "ভাষা বেছে নাও"}}" class="site-bar-more ml-auto inline-flex shrink-0 rounded-xl bg-white/10 p-1 md:ml-0">
                     {{csrfField}}
                     {{methodField "PUT"}}
                     <button name="language" value="bn" lang="bn" aria-pressed="{{eq .Language "bn"}}" class="rounded-lg px-2 py-1.5 text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-pri/40 sm:px-3 sm:text-sm {{if eq .Language "bn"}}bg-paper text-paper-ink{{else}}text-band-ink hover:bg-white/10{{end}}">বাংলা</button>
@@ -66,6 +66,14 @@
             </div>
             <p class="border-t border-white/10 py-5 text-center text-xs">© {{now.Year}} {{.Say "Prostuti" "প্রস্তুতি"}}</p>
         </footer>
+        <script>
+            (() => {
+                const header = document.querySelector('.site-header');
+                const read = () => header.toggleAttribute('data-narrow', scrollY > 50);
+                read();
+                addEventListener('scroll', read, { passive: true });
+            })();
+        </script>
         <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));</script>
     </body>
 </html>

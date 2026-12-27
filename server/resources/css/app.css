@@ -394,6 +394,69 @@ body {
     background: repeating-conic-gradient(var(--color-mute) 0 25%, var(--color-card) 0 50%) 0 0 / 10px 10px;
 }
 
+/*
+ * The visitors' menu on computers. Scrolling down shrinks it to a small bar with the logo and the sign-in buttons;
+ * the mouse or the keyboard on it opens the whole menu again. Phones and touch screens keep it at the top of the page.
+ */
+@media (min-width: 64rem) and (hover: hover) {
+    .site-header {
+        z-index: 40;
+        height: 5rem;
+    }
+    .site-bar {
+        --ease: 500ms cubic-bezier(0.22, 1, 0.36, 1);
+        position: fixed;
+        inset: 0 0 auto;
+        width: 100%;
+        max-width: 100%;
+        margin-inline: auto;
+        padding: 1.25rem max(2rem, calc((100% - 72rem) / 2 + 2rem));
+        background-color: inherit;
+        transition:
+            top var(--ease),
+            max-width var(--ease),
+            padding var(--ease),
+            border-radius var(--ease),
+            box-shadow var(--ease);
+    }
+    .site-bar-more {
+        max-width: 48rem;
+        white-space: nowrap;
+        transition:
+            max-width var(--ease),
+            opacity 250ms ease 150ms,
+            visibility 0s;
+    }
+    .site-header[data-narrow] .site-bar {
+        top: 0.75rem;
+        max-width: min(100% - 2rem, 72rem);
+        padding: 0.625rem 0.75rem 0.625rem 1.25rem;
+        border-radius: 1.25rem;
+        box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.45);
+    }
+    .site-header[data-narrow] .site-bar:not(:hover, :has(:focus-visible)) {
+        max-width: 32rem;
+    }
+    .site-header[data-narrow] .site-bar:not(:hover, :has(:focus-visible)) .site-bar-more {
+        max-width: 0;
+        margin-inline: 0;
+        padding-inline: 0;
+        overflow: hidden;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            max-width var(--ease),
+            opacity 150ms ease,
+            visibility 0s 150ms;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .site-bar,
+    .site-bar .site-bar-more {
+        transition: none !important;
+    }
+}
+
 /* Headings on the student pages. Anek Bangla sets its words close together, so Bangla gets a little more room. */
 .student :is(h1, h2) {
     font-family: var(--font-display);

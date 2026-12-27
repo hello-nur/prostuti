@@ -46,10 +46,10 @@ export default function AppLayout({
         return (
             <div className="student flex min-h-dvh flex-col">
                 <Head title={t('{0} · Prostuti', title)} />
+                <SiteHeader />
                 {site.notice && (
                     <p className="bg-warn-soft px-4 py-2 text-center text-sm text-warn print:hidden">{site.notice}</p>
                 )}
-                <SiteHeader />
                 <main className={`mx-auto w-full flex-1 px-4 pt-6 pb-12 ${width}`}>
                     {slow ? <PageSkeleton /> : children}
                 </main>

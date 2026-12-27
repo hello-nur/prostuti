@@ -1,5 +1,6 @@
 import LanguageSwitch from '@/components/LanguageSwitch';
 import { Link, router, usePage } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 import Logo from '@/components/Logo';
 import { t } from '@/lib/lang';
 import type { SharedProps } from '@/types';
@@ -17,12 +18,26 @@ const sections = [
     { href: '/for-teachers', label: t('For teachers') },
 ];
 
+/** Whether the page is scrolled down, which makes the menu narrow on computers. See .site-bar in app.css. */
+function useScrolled() {
+    const [scrolled, setScrolled] = useState(false);
+    useEffect(() => {
+        const read = () => setScrolled(window.scrollY > 50);
+        read();
+        window.addEventListener('scroll', read, { passive: true });
+        return () => window.removeEventListener('scroll', read);
+    }, []);
+
+    return scrolled;
+}
+
 /**
  * The public site header, the same on every page a visitor opens: on a green band, or on the front page's stage.
  * resources/views/learn/layout.html draws this header and the footer again for the pages search engines read.
  */
 export function SiteHeader({ onStage = false }: { onStage?: boolean }) {
     const { path, user } = useShared();
+    const narrow = useScrolled();
     const ink = onStage ? 'text-stage-ink' : 'text-band-ink';
     const quiet = onStage ? 'text-stage-mute hover:text-stage-ink' : 'text-band-mute hover:text-band-ink';
     const wash = onStage ? 'hover:bg-stage-ink/10' : 'hover:bg-white/10';
@@ -30,9 +45,10 @@ export function SiteHeader({ onStage = false }: { onStage?: boolean }) {
 
     return (
         <header
-            className={`relative z-10 print:hidden ${onStage ? 'bg-stage text-stage-ink' : 'bg-band text-band-ink'}`}
+            data-narrow={narrow || undefined}
+            className={`site-header relative z-10 print:hidden ${onStage ? 'bg-stage text-stage-ink' : 'bg-band text-band-ink'}`}
         >
-            <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-5 sm:gap-4 sm:px-8">
+            <div className="site-bar mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-5 sm:gap-4 sm:px-8">
                 <Link
                     href="/"
                     aria-label={t('Prostuti home')}
@@ -40,7 +56,10 @@ export function SiteHeader({ onStage = false }: { onStage?: boolean }) {
                 >
                     <Logo onBand={!onStage} />
                 </Link>
-                <nav aria-label={t('Sections')} className="hidden items-center gap-7 text-sm font-medium md:flex">
+                <nav
+                    aria-label={t('Sections')}
+                    className="site-bar-more hidden items-center gap-7 text-sm font-medium md:flex"
+                >
                     {sections.map((s) => (
                         <a key={s.href} href={s.href} className={`transition ${quiet}`}>
                             {s.label}
@@ -48,7 +67,7 @@ export function SiteHeader({ onStage = false }: { onStage?: boolean }) {
                     ))}
                 </nav>
                 {!path.startsWith('/staff') && (
-                    <LanguageSwitch inHeader onBand={!onStage} className="ml-auto md:ml-0" />
+                    <LanguageSwitch inHeader onBand={!onStage} className="site-bar-more ml-auto md:ml-0" />
                 )}
                 {user ? (
                     <div className="flex items-center gap-2">
