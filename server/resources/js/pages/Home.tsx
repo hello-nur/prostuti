@@ -349,7 +349,7 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                 />
             )}
 
-            <section id="account" className="mx-auto max-w-6xl scroll-mt-6 px-5 pb-20 sm:px-8 lg:pb-28">
+            <section id="account" className="mx-auto max-w-6xl scroll-mt-6 lg:scroll-mt-28 px-5 pb-20 sm:px-8 lg:pb-28">
                 <h2 className={`mb-8 max-w-3xl ${heading}`}>{t('With a free account, the fun part starts.')}</h2>
                 <AccountTiles battles={battles} tutor={studyAI} />
                 {!signedIn && (
