@@ -85,6 +85,7 @@ type Form struct {
 	TutorPerDay      int                 `json:"tutor_per_day"`
 	AIMonthlyTokens  int                 `json:"ai_monthly_tokens"`
 	Limits           Limits              `json:"ai_limits"`
+	TextOnly         bool                `json:"ai_text_only"`
 	GroqKey          string              `json:"groq_key"`
 	GeminiKey        string              `json:"gemini_key"`
 	ClaudeKey        string              `json:"claude_key"`
@@ -246,6 +247,7 @@ func Update(r *web.Request) *web.Response {
 	if next.AILimits, err = limits(r, form.Limits); err != nil {
 		return web.Fail(err)
 	}
+	next.AITextOnly = form.TextOnly
 	next.AI = &form.Services
 	next.ShareSiteAI = form.Services.Groq.Students
 
@@ -454,6 +456,7 @@ func public(s settings.Settings) map[string]any {
 		"tutor_per_day":          s.TutorPerDay,
 		"ai_monthly_tokens":      s.AIMonthlyTokens,
 		"ai_limits":              s.AILimits,
+		"ai_text_only":           s.AITextOnly,
 		"groq_models":            s.GroqModels,
 		"gemini_models":          s.GeminiModels,
 		"claude_model":           s.ClaudeModel,

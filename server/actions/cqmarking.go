@@ -51,36 +51,43 @@ func CQMonthTokens(ctx context.Context) (int, error) {
 	return int(*used), nil
 }
 
-// CQMarkingOpen returns what is left for today when a student may send an answer now, or why not.
-func CQMarkingOpen(ctx context.Context, userID int64) (Allowance, error) {
+// CQMarkingOpen returns what is left for today when a student may send an answer now, or why not, and whether the answer
+// may have photos.
+func CQMarkingOpen(ctx context.Context, userID int64) (left Allowance, photos bool, err error) {
 	access, cfg, err := StudentAI(ctx, userID)
 	if err != nil {
-		return Allowance{}, err
+		return Allowance{}, false, err
 	}
 	m := cfg.CQMarking
 	if m.PerDay <= 0 {
-		return Allowance{}, ErrCQOff
+		return Allowance{}, false, ErrCQOff
 	}
 	if !access.OwnKey && m.MonthlyTokens > 0 {
 		used, err := CQMonthTokens(ctx)
 		if err != nil {
-			return Allowance{}, err
+			return Allowance{}, false, err
 		}
 		if used >= m.MonthlyTokens {
-			return Allowance{}, ErrCQOff
+			return Allowance{}, false, ErrCQOff
 		}
 	}
 
-	return access.allowance(ctx, userID, m.PerDay, CQMarkingUsed)
+	left, err = access.allowance(ctx, userID, m.PerDay, CQMarkingUsed)
+
+	return left, access.Client.ReadsPhotos(), err
 }
 
 // StartCQAnswer saves a student's answers and photos; jobs.MarkCQAnswer then marks them.
 func StartCQAnswer(ctx context.Context, user *models.User, question models.Question, inputs []CQInput) (*models.CQAnswer, error) {
-	if _, err := CQMarkingOpen(ctx, user.ID); err != nil {
+	_, photos, err := CQMarkingOpen(ctx, user.ID)
+	if err != nil {
 		return nil, err
 	}
+	if !photos && slices.ContainsFunc(inputs, func(in CQInput) bool { return in.Image != nil }) {
+		return nil, ErrNoPhotoAnswers
+	}
 	answer := models.CQAnswer{UserID: user.ID, QuestionID: question.ID, Status: models.CQPending}
-	err := db.Transaction(ctx, func(ctx context.Context) error {
+	err = db.Transaction(ctx, func(ctx context.Context) error {
 		if err := model.Create(ctx, &answer); err != nil {
 			return err
 		}

@@ -18,6 +18,7 @@ import (
 	"app/actions"
 	"app/ai"
 	"app/jobs"
+	"app/lang"
 	"app/models"
 )
 
@@ -30,7 +31,7 @@ func Index(r *web.Request) *web.Response {
 	left, open := actions.SnapOpen(r, user.ID)
 	closed := ""
 	if open != nil {
-		closed = open.Error()
+		closed = lang.Text(r, open.Error())
 	}
 
 	return inertia.Render("Snap/Index", inertia.Props{"recent": recent, "used": left.Used, "limit": left.Limit, "closed": closed})

@@ -1,5 +1,5 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
-import { AIKeyNeeded } from '@/components/AIHelp';
+import { AIKeyNeeded, OwnKeyLink } from '@/components/AIHelp';
 import { type CQPartInfo, partLabel } from '@/components/CQMarks';
 import { dateLocale, t } from '@/lib/lang';
 import { Bubble, QuestionSheetCard, QuestionStem } from '@/components/QuestionParts';
@@ -17,6 +17,7 @@ export default function Answer({
     image,
     used,
     limit,
+    photos,
     closed,
     past,
 }: {
@@ -24,6 +25,7 @@ export default function Answer({
     image: string | null;
     used: number;
     limit: number;
+    photos: boolean;
     closed: string;
     past: { id: number; status: string; created_at: string }[];
 }) {
@@ -45,7 +47,9 @@ export default function Answer({
             <h1 className="mt-2 text-2xl font-bold">{t('Write your answer')}</h1>
             <p className="mt-1 text-sm text-mute">
                 {t(
-                    'Type each part, or write on paper and add a clear photo. The AI marks each part like a board examiner and shows what was missing. {0}',
+                    photos
+                        ? 'Type each part, or write on paper and add a clear photo. The AI marks each part like a board examiner and shows what was missing. {0}'
+                        : 'Type each part. The AI marks each part like a board examiner and shows what was missing. {0}',
                     limit > 0 && t('{0} of {1} left today.', Math.max(limit - used, 0), limit),
                 )}
             </p>
@@ -88,19 +92,26 @@ export default function Answer({
                                     onChange={(e) => form.setData(key, e.target.value)}
                                     placeholder={t('Your answer')}
                                 />
-                                <span className="flex flex-wrap items-center gap-2 text-xs text-mute">
-                                    {t('Or a photo of your handwriting:')}
-                                    <input
-                                        type="file"
-                                        accept="image/jpeg,image/png,image/webp"
-                                        capture="environment"
-                                        onChange={(e) => form.setData(img, e.target.files?.[0] ?? null)}
-                                    />
-                                </span>
+                                {photos && (
+                                    <span className="flex flex-wrap items-center gap-2 text-xs text-mute">
+                                        {t('Or a photo of your handwriting:')}
+                                        <input
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp"
+                                            capture="environment"
+                                            onChange={(e) => form.setData(img, e.target.files?.[0] ?? null)}
+                                        />
+                                    </span>
+                                )}
                                 {form.errors[img] && <span className="text-xs text-bad">{form.errors[img]}</span>}
                             </label>
                         );
                     })}
+                    {!photos && (
+                        <p className="text-xs text-mute">
+                            {t('Photos are not part of free AI.')} <OwnKeyLink />
+                        </p>
+                    )}
                     {form.errors.answer_1 && <p className="text-sm text-bad">{form.errors.answer_1}</p>}
                     <div>
                         <button className="btn-pri" disabled={form.processing}>

@@ -25,7 +25,7 @@ type Transcript struct {
 
 // Transcribe writes down a spoken answer with Groq's Whisper model.
 func (c *Client) Transcribe(ctx context.Context, audio []byte, name, model string, userID *int64) (Transcript, error) {
-	if c.GroqKey == "" {
+	if !c.Hears() {
 		return Transcript{}, ErrNoSpeechKey
 	}
 	whisper := call{provider: "groq", model: model}

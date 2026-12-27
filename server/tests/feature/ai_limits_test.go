@@ -12,6 +12,7 @@ import (
 	"go.laravel.com/model"
 
 	"app/actions"
+	"app/ai"
 	"app/database/factories"
 	"app/models"
 	"app/settings"
@@ -137,4 +138,48 @@ func TestAnAdminSetsDailyAILimits(t *testing.T) {
 	}
 	form["ai_limits[people][0][per_day]"] = "-1"
 	as.Put("/admin/ai-services", aiServicesForm(form)).AssertInvalid("ai_limits.people.0.per_day")
+}
+
+func TestFreeAIIsTextOnlyForStudentsWithoutTheirOwnKey(t *testing.T) {
+	client := tests.New(t)
+	student, teacher := client.Create(factories.Student), client.Create(factories.Staff(models.Teacher))
+	ctx := client.Context()
+	setAIServices(t, client, func(s *settings.Settings) {
+		if !settings.Defaults().AITextOnly {
+			t.Error("a new site must start with text only")
+		}
+		s.GroqKey, s.AITextOnly = "gsk_site", true
+		s.AI.Groq.Students, s.AI.Groq.Teachers = true, true
+		shareAdded(s)
+	})
+	if _, _, err := actions.Tutor(ctx, &student); err != nil {
+		t.Fatalf("the tutor is closed: %v", err)
+	}
+	if _, err := actions.SnapOpen(ctx, student.ID); !errors.Is(err, actions.ErrNoPhotoAI) {
+		t.Errorf("photo question: got %v", err)
+	}
+	if _, err := actions.SpeakingOpen(ctx, student.ID); !errors.Is(err, ai.ErrNoSpeechKey) {
+		t.Errorf("speaking: got %v", err)
+	}
+	if _, photos, err := actions.CQMarkingOpen(ctx, student.ID); err != nil || photos {
+		t.Errorf("written answers: photos %v (%v)", photos, err)
+	}
+	photo := []actions.CQInput{{Image: &ai.Image{MIME: "image/png", Data: []byte("x")}}}
+	if _, err := actions.StartCQAnswer(ctx, &student, models.Question{}, photo); !errors.Is(err, actions.ErrNoPhotoAnswers) {
+		t.Errorf("photo of an answer: got %v", err)
+	}
+	if _, err := actions.SnapOpen(ctx, teacher.ID); err != nil {
+		t.Errorf("a teacher's photo: %v", err)
+	}
+
+	groq := crypt.Encrypted[string]{Value: "gsk_own"}
+	if err := model.Create(ctx, &models.AIKey{UserID: student.ID, GroqKey: &groq}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := actions.SnapOpen(ctx, student.ID); err != nil {
+		t.Errorf("a photo on their own key: %v", err)
+	}
+	if _, err := actions.SpeakingOpen(ctx, student.ID); err != nil {
+		t.Errorf("speaking on their own key: %v", err)
+	}
 }

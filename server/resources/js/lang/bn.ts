@@ -491,6 +491,9 @@ export const bn = {
     'Picture for this question': 'এই প্রশ্নের ছবি',
     'Write your answer': 'উত্তর লেখো',
     '← Creative questions': '← সৃজনশীল প্রশ্ন',
+    'Type each part. The AI marks each part like a board examiner and shows what was missing. {0}':
+        'প্রতিটি অংশের উত্তর লেখো। এআই বোর্ডের পরীক্ষকের মতো প্রতিটি অংশে নম্বর দেবে এবং কী বাদ পড়েছে দেখাবে। {0}',
+    'Photos are not part of free AI.': 'ফ্রি এআইতে ছবি দেওয়া যায় না।',
     '{0} of {1} left today.': 'আজ {1}টির মধ্যে {0}টি বাকি।',
     'Type each part, or write on paper and add a clear photo. The AI marks each part like a board examiner and shows what was missing. {0}':
         'প্রতিটি অংশ টাইপ করো, অথবা খাতায় লিখে পরিষ্কার ছবি দাও। AI বোর্ড পরীক্ষকের মতো প্রতিটি অংশে নম্বর দেয় ও কী বাদ গেছে তা দেখায়। {0}',

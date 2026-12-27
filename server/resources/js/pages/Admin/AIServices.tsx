@@ -49,6 +49,7 @@ interface Limits {
 interface Settings {
     student_ai: boolean;
     ai_limits: Limits;
+    ai_text_only: boolean;
     ai_practice_per_day: number;
     tutor_per_day: number;
     ai_monthly_tokens: number;
@@ -416,6 +417,12 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                                 />
                             </Field>
                         </div>
+                        <Tick
+                            label="Text only for students"
+                            help="On: students without a key of their own cannot send photos, and speaking practice, which needs their voice, is closed to them. Teachers and other staff can still send both."
+                            checked={data.ai_text_only}
+                            onChange={(v) => setData('ai_text_only', v)}
+                        />
                         <PeoplePicker
                             id="limit-people"
                             label="People with a limit of their own"

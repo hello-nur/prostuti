@@ -18,6 +18,8 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 	saved.StaffTwoFactor = false
 	// The AI looks up board papers only in the tests about that.
 	saved.AskedPapersPerDay = 0
+	// Students may send photos and voice on the site's keys, except in the tests about free AI.
+	saved.AITextOnly = false
 	if err := settings.Save(client.Context(), saved, nil); err != nil {
 		t.Fatal(err)
 	}

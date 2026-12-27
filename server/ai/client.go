@@ -44,6 +44,8 @@ type Client struct {
 	// with prices.
 	MonthlyTokens  int
 	MonthlyDollars float64
+	// TextOnly keeps photos and voice off the site's keys; keys in Own still take them.
+	TextOnly bool
 	// PerDay is how many requests a person may send to each provider in 24 hours; 0 or none means no limit.
 	PerDay map[string]int
 	// Added are the services an admin added; one without a key is left out.
@@ -117,6 +119,11 @@ func (c *Client) Configured() bool {
 // ReadsPhotos reports whether one of the client's models can look at a picture.
 func (c *Client) ReadsPhotos() bool {
 	return len(c.calls(true)) > 0
+}
+
+// Hears reports whether the client may turn speech into text, which only Groq does.
+func (c *Client) Hears() bool {
+	return c.GroqKey != "" && (!c.TextOnly || c.Own["groq"])
 }
 
 // Browses reports whether one of the site's models can search the web.
@@ -355,6 +362,9 @@ func (c *Client) calls(images bool) []call {
 		for _, m := range c.GeminiModels {
 			calls = append(calls, call{"gemini", m, counted(c.gemini, m)})
 		}
+	}
+	if images && c.TextOnly {
+		calls = slices.DeleteFunc(calls, func(one call) bool { return !c.Own[one.provider] })
 	}
 
 	return calls

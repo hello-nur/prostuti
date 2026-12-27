@@ -51,6 +51,8 @@ type Settings struct {
 	TutorPerDay      int      `json:"tutor_per_day"`
 	AIMonthlyTokens  int      `json:"ai_monthly_tokens"`
 	AILimits         AILimits `json:"ai_limits"`
+	// AITextOnly keeps photos and voice for students with a key of their own: the site's keys only answer their text.
+	AITextOnly bool `json:"ai_text_only"`
 	// AI holds who may use each AI service; read it with AIServices, because it is nil until an admin saves it.
 	AI *AIServices `json:"ai_services,omitempty"`
 	// AddedAI are the services an admin added beside the built-in ones.
@@ -535,6 +537,7 @@ func Defaults() Settings {
 		OTPPerDay:        5,
 		StudentAI:        true,
 		AIPracticePerDay: 5,
+		AITextOnly:       true,
 		TutorPerDay:      30,
 		Font:             "standard",
 		ResultSMSNumber:  "16140",
