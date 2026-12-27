@@ -16,10 +16,10 @@ import {
 import { scoreText, testTitle } from '@/components/format';
 import { daysTo, showDay, showTime } from '@/components/examDates';
 import EmptyState from '@/components/EmptyState';
-import AvatarArt from '@/components/AvatarArt';
 import Icon from '@/components/Icon';
 import MenuArt, { hasMenuArt } from '@/components/MenuArt';
 import { useInMenu, useQuickPages } from '@/components/SiteNav';
+import RaceCard, { type WeekRace } from '@/components/RaceCard';
 import SubjectArt from '@/components/SubjectArt';
 
 interface Dose {
@@ -45,14 +45,6 @@ interface GuideStep {
     href: string;
     done: boolean;
     optional: boolean;
-}
-
-interface TopStudent {
-    rank: number;
-    user_id: number;
-    name: string;
-    xp: number;
-    avatar_icon: string | null;
 }
 
 interface SubjectMastery {
@@ -87,9 +79,9 @@ export default function Dashboard({
     guide,
     mastery,
     routine = [],
-    top = [],
+    race = null,
 }: {
-    top?: TopStudent[];
+    race?: WeekRace | null;
     guide: GuideStep[] | null;
     mastery: SubjectMastery[];
     routine?: RoutinePaper[];
@@ -114,7 +106,10 @@ export default function Dashboard({
 
     const quick = useQuickPages(6);
     const canStart = ready || dose.started;
-    const beside = !!unfinished || due > 0 || !!exam || !!live || routine.length > 0 || top.length > 0;
+    const todo = !!unfinished || due > 0 || !!exam || !!live || routine.length > 0;
+    // An admin who hides the leaderboard from the menu hides its card too.
+    const board = useInMenu('/leaderboard');
+    const beside = todo || (!!race && board);
 
     return (
         <AppLayout title={t('Home')} wide>
@@ -168,7 +163,7 @@ export default function Dashboard({
             <div className={`mt-6 grid gap-6 ${beside ? 'lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start' : ''}`}>
                 {beside && (
                     <aside className="space-y-3 lg:order-2">
-                        <h2 className="text-xl font-bold">{t('To do today')}</h2>
+                        {todo && <h2 className="text-xl font-bold">{t('To do today')}</h2>}
                         {live && <LiveExam exam={live} />}
                         {unfinished && (
                             <Todo
@@ -190,7 +185,7 @@ export default function Dashboard({
                         )}
                         {exam && <NextExam exam={exam} today={today} />}
                         {routine.length > 0 && <Countdown papers={routine} />}
-                        {top.length > 0 && <Podium top={top} />}
+                        {race && board && <RaceCard race={race} me={user.id} />}
                     </aside>
                 )}
                 <section aria-labelledby="subjects">
@@ -395,53 +390,6 @@ function Todo({
             </span>
             <Icon name="arrow" className="size-5 shrink-0 text-pri" />
         </Link>
-    );
-}
-
-/** The three students of this week's league with the most XP, second and third beside the first. */
-function Podium({ top }: { top: TopStudent[] }) {
-    const board = useInMenu('/leaderboard');
-    const steps = ['h-18 bg-sun', 'h-13 bg-[#c9d6e6]', 'h-10 bg-[#f0b48a]'];
-
-    return (
-        <section className="card rounded-3xl px-4 pt-4" aria-labelledby="week-best">
-            <div className="mb-3 flex items-baseline justify-between gap-2">
-                <h2 id="week-best" className="text-lg font-bold">
-                    {t("This week's best")}
-                </h2>
-                {board && (
-                    <Link href="/leaderboard" className="text-sm font-semibold text-pri hover:underline">
-                        {t('See all')}
-                    </Link>
-                )}
-            </div>
-            <ol className="grid grid-cols-3 items-end gap-2">
-                {top.map((s, i) => (
-                    <li
-                        key={s.user_id}
-                        className={`flex min-w-0 flex-col items-center text-sm font-semibold ${['order-2', 'order-1', 'order-3'][i]}`}
-                    >
-                        {s.avatar_icon ? (
-                            <AvatarArt icon={s.avatar_icon} className={i ? 'size-13' : 'size-16'} />
-                        ) : (
-                            <span
-                                className={`grid place-items-center rounded-full bg-pri-soft text-xl font-bold text-pri ${i ? 'size-13' : 'size-16'}`}
-                            >
-                                {s.name.slice(0, 1).toUpperCase()}
-                            </span>
-                        )}
-                        <span className="mt-1 w-full truncate text-center">{s.name.split(' ')[0]}</span>
-                        <span className="text-xs font-normal text-mute">{t('{0} XP', s.xp)}</span>
-                        <span
-                            aria-label={t('No. {0}', s.rank)}
-                            className={`mt-1.5 grid w-full place-items-center rounded-t-xl font-display text-2xl font-bold text-sun-ink ${steps[i]}`}
-                        >
-                            {i + 1}
-                        </span>
-                    </li>
-                ))}
-            </ol>
-        </section>
     );
 }
 

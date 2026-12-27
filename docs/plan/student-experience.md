@@ -238,3 +238,13 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 **Admin:** Settings → Chat has a switch for each kind of chat, for typing, for files and for keeping reported files, and separate limits for free students, premium students, and teachers and staff: messages and files a day, largest file, and how long files and messages stay (messages stay for good at first). `users.premium_until` decides who has premium; there is no way to buy or give it yet. Staff who check chats read reported messages and the chats of teachers with students, and every look is in the audit log. Permissions: `chats.check`, `chats.answer`.
 
 **Tests:** `server/tests/feature/chats_test.go`; a student on the website, a friend in the app, a teacher and an admin in `server/tests/browser/chats.cjs`.
+
+### S.20 Leaderboard with a podium, and the week's race on Home
+
+- [x] Done. Website only; the Android app keeps its own league and ranks screens.
+
+**Build:** the leaderboard opens with a green board: the time left in the week, the student's own place, how many more right answers (or XP) pass the place above, and the top three on a podium. Below are everyone else, a race between districts and last week's top three. A week with no scores shows three open places and links to the pages that earn right answers. Home has a race card in place of the old top three: a lane for each of the top three and for the student, linked to the leaderboard. It shows the student's league once that is large enough, and the national board before that. The place above is given by number, never by name. Class 1–5 students see no names and no race card.
+
+**Admin:** Student portal hides the leaderboard from the menu, and the race card with it. The smallest league to show stays there too.
+
+**Tests:** `server/tests/feature/look_test.go`, `exams_test.go` and `leagues_test.go`; the race card's link in `server/tests/browser/smoke.py`.
