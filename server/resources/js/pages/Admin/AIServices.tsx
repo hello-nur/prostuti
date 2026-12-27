@@ -189,11 +189,50 @@ const starters: { name: string; about: string; fill: Added }[] = [
             },
         },
     },
+    {
+        name: 'Kilo',
+        about: 'Free models that change over time',
+        // https://kilo.ai/docs/gateway/models-and-providers
+        fill: {
+            ...blank,
+            title: 'Kilo',
+            address: 'https://ai-gateway.kilo.ai/api/v1',
+            model: 'kilo-auto/free',
+            service: {
+                ...blank.service,
+                free: true,
+                key_url: 'https://app.kilo.ai/profile',
+                steps_en:
+                    'Make a free account and sign in.\nOpen “Personal access tokens” and make a new token.\nFor how long it works, choose 1 year.\nCopy it at once. It starts with kilo_pat_.',
+                steps_bn:
+                    'একটি ফ্রি অ্যাকাউন্ট খুলে সাইন ইন করো।\n“Personal access tokens” খুলে নতুন একটি টোকেন বানাও।\nমেয়াদ ১ বছর বেছে নাও।\nসঙ্গে সঙ্গে কপি করো। এটি kilo_pat_ দিয়ে শুরু হয়।',
+            },
+        },
+    },
     { name: 'Another service', about: 'Fill in the details yourself', fill: blank },
 ];
 
-const openAIRule =
-    'OpenAI allows students under 18 only with safeguards: follow the law for children, filter and watch the answers, and say that AI is used. It does not allow personal data of children under 13. A ChatGPT plan cannot be used on a website, only an API key.';
+/** What the companies of added services allow, by the end of their address. */
+const addedRules: Record<string, { rule: string; url?: string }> = {
+    'openai.com': {
+        rule: 'OpenAI allows students under 18 only with safeguards: follow the law for children, filter and watch the answers, and say that AI is used. It does not allow personal data of children under 13. A ChatGPT plan cannot be used on a website, only an API key.',
+        url: 'https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance',
+    },
+    'kilo.ai': {
+        rule: 'Kilo says a person must be 18 or older, may have only one account, and that you answer for your students following its terms. The companies behind its free models may keep what is sent and use it to improve their services, so nobody should send personal details.',
+        url: 'https://kilo.ai/terms',
+    },
+};
+
+function ruleOf(address: string) {
+    const host = address.replace(/^https:\/\//, '').split('/')[0];
+    const known = Object.keys(addedRules).find((end) => host === end || host.endsWith(`.${end}`));
+    return known
+        ? addedRules[known]
+        : {
+              rule: 'Read this company’s terms before you show it to students. Many AI companies ask that people are 18 or older.',
+          };
+}
 
 /** Who uses a service, in one line, so the page can be read without opening each one. */
 function summary(s: Service) {
@@ -451,14 +490,7 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                             id={card}
                             title={title}
                             company={[a.model, a.address.replace(/^https:\/\//, '')].filter(Boolean).join(' · ')}
-                            {...(a.address.includes('openai.com')
-                                ? {
-                                      rule: openAIRule,
-                                      url: 'https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance',
-                                  }
-                                : {
-                                      rule: 'Read this company’s terms before you show it to students. Many AI companies ask that people are 18 or older.',
-                                  })}
+                            {...ruleOf(a.address)}
                             s={a.service}
                             set={(patch) => set({ service: { ...a.service, ...patch } })}
                             errors={errors}
@@ -584,7 +616,7 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                                     নতুন সার্ভিস
                                 </span>
                             </h2>
-                            <p className="mt-1 text-sm text-mute">ChatGPT, DeepSeek or any other.</p>
+                            <p className="mt-1 text-sm text-mute">ChatGPT, DeepSeek, Kilo or any other.</p>
                         </div>
                         <button
                             type="button"
