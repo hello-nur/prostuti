@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
@@ -123,6 +124,15 @@ func StudentAI(ctx context.Context, userID int64) (AIAccess, settings.Settings, 
 
 	access := AIAccess{}
 	access.PerDay, access.OwnLimit = cfg.AILimits.For(userID, staff)
+	if !staff && !access.OwnLimit && cfg.AILimits.Plus > 0 {
+		user, err := model.Find[models.User](ctx, userID)
+		if err != nil {
+			return AIAccess{}, cfg, err
+		}
+		if user.IsPremium(date.Now(ctx)) {
+			access.PerDay = cfg.AILimits.ForPlus()
+		}
+	}
 
 	own := map[string]bool{}
 	// Without a service to add a key for, there is nothing a person can do: AI is off for them.

@@ -42,6 +42,7 @@ interface PersonLimit {
 
 interface Limits {
     students: number;
+    plus: number;
     teachers: number;
     people: PersonLimit[] | null;
 }
@@ -408,6 +409,13 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                                     max={10_000}
                                     onChange={(v) => setLimits({ students: v })}
                                 />
+                            </Field>
+                            <Field label="Each student with Plus" error={errors['ai_limits.plus']}>
+                                <NumberBox value={limits.plus} max={10_000} onChange={(v) => setLimits({ plus: v })} />
+                                <span className="mt-1 block text-xs text-mute">
+                                    0 or less than the free number gives them the free number. Read the terms of your AI
+                                    company before you sell more AI: some do not allow it.
+                                </span>
                             </Field>
                             <Field label="Each teacher or other staff" error={errors['ai_limits.teachers']}>
                                 <NumberBox

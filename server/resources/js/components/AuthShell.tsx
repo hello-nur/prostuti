@@ -75,9 +75,7 @@ export default function AuthShell({
                         </figure>
                     </div>
 
-                    <p className="relative mt-6 text-sm text-band-mute">
-                        {t('Free. No subscription. In Bangla and English.')}
-                    </p>
+                    <p className="relative mt-6 text-sm text-band-mute">{t('Free to study. In Bangla and English.')}</p>
                 </aside>
 
                 <main className="flex flex-col">

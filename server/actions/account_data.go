@@ -26,6 +26,27 @@ type AccountExport struct {
 	XP         []ExportXP      `json:"xp"`
 	// Messages are those the student wrote in chats, not what others wrote to them.
 	Messages []ExportMessage `json:"messages"`
+	// Payments are those for this person's plan and those they sent for a child.
+	Payments []ExportPayment `json:"payments"`
+	PlanDays []ExportDays    `json:"plan_days"`
+}
+
+type ExportPayment struct {
+	Plan   string    `json:"plan" db:"plan"`
+	Days   int       `json:"days" db:"days"`
+	Amount int       `json:"amount" db:"amount"`
+	Method string    `json:"method" db:"method"`
+	Sender string    `json:"sender" db:"sender"`
+	TrxID  string    `json:"trx_id" db:"trx_id"`
+	Status string    `json:"status" db:"status"`
+	SentAt time.Time `json:"sent_at" db:"created_at"`
+}
+
+type ExportDays struct {
+	Plan   string    `json:"plan" db:"plan"`
+	Days   int       `json:"days" db:"days"`
+	Source string    `json:"source" db:"source"`
+	EndsAt time.Time `json:"ends_at" db:"ends_at"`
 }
 
 type ExportMessage struct {
@@ -130,6 +151,18 @@ func ExportAccount(ctx context.Context, userID int64) (AccountExport, error) {
 		return out, fmt.Errorf("export messages: %w", err)
 	}
 
+	// Of a payment someone else made, such as a parent, their number and transaction stay theirs.
+	out.Payments, err = db.Select[ExportPayment](ctx, `select plan, days, amount, method, status, created_at,
+			case when payer_id = ? then sender else '' end as sender, case when payer_id = ? then trx_id else '' end as trx_id
+		from plan_payments where user_id = ? or payer_id = ? order by id`, userID, userID, userID, userID)
+	if err != nil {
+		return out, fmt.Errorf("export payments: %w", err)
+	}
+	out.PlanDays, err = db.Select[ExportDays](ctx, `select plan, days, source, ends_at from plan_days where user_id = ? order by id`, userID)
+	if err != nil {
+		return out, fmt.Errorf("export plan days: %w", err)
+	}
+
 	return out, nil
 }
 
@@ -171,6 +204,12 @@ func DeleteRequestedAccounts(ctx context.Context) error {
 		return err
 	}
 	cutoff := date.Now(ctx).Add(-time.Duration(cfg.DeleteAfterDays) * 24 * time.Hour)
+	// A payment stays in the accounts without the number it came from.
+	_, err = db.Exec(ctx, `update plan_payments set sender = '' where payer_id in (
+		select id from users where delete_requested_at is not null and delete_requested_at <= ? and role = ?)`, cutoff, models.StudentRole)
+	if err != nil {
+		return fmt.Errorf("clear payment numbers: %w", err)
+	}
 	_, err = db.Exec(ctx, `delete from users where delete_requested_at is not null and delete_requested_at <= ? and role = ?`,
 		cutoff, models.StudentRole)
 	if err != nil {

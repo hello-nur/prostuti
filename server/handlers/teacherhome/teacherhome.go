@@ -11,6 +11,7 @@ import (
 	"app/handlers/teacherclasses"
 	"app/lang"
 	"app/models"
+	"app/settings"
 )
 
 func Show(r *web.Request) *web.Response {
@@ -33,5 +34,14 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Teacher/Home", inertia.Props{"classes": classes, "homework": homework, "waiting": waiting})
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	tools, err := actions.ToolsOf(r, cfg, models.CurrentUser(r))
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Teacher/Home", inertia.Props{"offerPro": tools.Offer, "classes": classes, "homework": homework, "waiting": waiting})
 }

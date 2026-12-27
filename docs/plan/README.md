@@ -19,6 +19,8 @@ Then [past-papers-and-admission.md](past-papers-and-admission.md): the exam cale
 
 [question-pools.md](question-pools.md) explains how practice and test sets are chosen and how AI keeps every chapter stocked.
 
+[paid-plans.md](paid-plans.md) describes Prostuti Plus, Teacher Pro, payments and XP for helpful answers.
+
 - **Gate 1:** deploys, backups and roles work; every staff account uses two-factor sign-in.
 - **Gate 2:** SSC and HSC chapters have 30 reviewed questions each; 25% of new students come back on day 7.
 - **Gate 3:** 35% of new students come back on day 7; 20% of weekly students keep a 7-day streak.
@@ -47,7 +49,7 @@ Do the tasks in the order listed unless a task says it can run in parallel.
 - **Tests:** HTTP feature tests in `server/tests/feature/` for every route and rule; browser checks in `server/tests/browser/` for new student screens.
 - **Migrations are forward-only:** add new migration files, never edit old ones.
 - **No secrets in the repository:** keys live in server settings or `.env`, never in code.
-- **Free for students:** no paywalls, no ads shown to children.
+- **Free to study:** what is free today stays free. Paid plans only add extras (see [paid-plans.md](paid-plans.md)), Class 1–5 students are never sold anything, and children see no ads.
 
 ## Definition of done (every task)
 

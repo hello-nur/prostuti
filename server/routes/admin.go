@@ -54,6 +54,9 @@ import (
 	"app/handlers/adminofficial"
 	"app/handlers/adminpaperlinks"
 	"app/handlers/adminparents"
+	"app/handlers/adminpayments"
+	"app/handlers/adminplandays"
+	"app/handlers/adminplans"
 	"app/handlers/adminportal"
 	"app/handlers/adminpublicpages"
 	"app/handlers/adminquestionpacks"
@@ -415,6 +418,13 @@ func Admin(route *routing.Router) {
 	analytics.Get("/costs", admincosts.Index).Name("costs.index")
 	analytics.Get("/success/export", successexports.Show).Name("success.export").Middleware(middleware.ThrottlePerMinute(10).WithBucket("success-exports"))
 	analytics.Post("/metric-runs", adminmetricruns.Store).Name("metric-runs.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("metric-runs"))
+
+	payments := route.Middleware(gate.Can(permissions.PaymentsManage))
+	payments.Get("/plans", adminplans.Edit).Name("plans.edit")
+	payments.Put("/plans", adminplans.Update).Name("plans.update")
+	payments.Get("/payments", adminpayments.Index).Name("payments.index")
+	payments.Put("/payments/{payment}", adminpayments.Update).Name("payments.update")
+	payments.Post("/plan-days", adminplandays.Store).Name("plan-days.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("plan-days"))
 
 	settings := route.Middleware(gate.Can(permissions.SettingsEdit))
 	settings.Put("/success", adminsuccess.Update).Name("success.update")

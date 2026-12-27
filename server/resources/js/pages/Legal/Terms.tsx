@@ -2,7 +2,7 @@ import LegalPage from '@/components/LegalPage';
 
 export default function Terms() {
     return (
-        <LegalPage title="Terms of use" updated="24 December 2026">
+        <LegalPage title="Terms of use" updated="28 December 2026">
             <p>
                 By using Prostuti on the web or in the app, you agree to these terms. They are written to be read, so
                 please do.
@@ -29,6 +29,31 @@ export default function Terms() {
                 <li>
                     We may block accounts that cheat in live exams, abuse the AI features, spam reports, or try to break
                     or overload the service.
+                </li>
+            </ul>
+
+            <h2 id="paid-plans">Paid plans</h2>
+            <p>
+                Practising, reading and testing yourself on Prostuti is free. Prostuti Plus for students from Class 6
+                up, and Teacher Pro for teachers, are extra plans that nobody has to buy. Each plan page lists what the
+                plan adds, its price and how many days it lasts.
+            </p>
+            <ul>
+                <li>
+                    If you are under 18, ask your parent or guardian before you pay. They can also pay from their own
+                    account.
+                </li>
+                <li>
+                    You send the money yourself, and a person checks it before the plan starts. We never ask for your
+                    bKash, Nagad or bank PIN, password or code.
+                </li>
+                <li>Nothing renews by itself. When the days end, you are on the free plan again and keep your work.</li>
+                <li>
+                    If the plan page promises money back, write to support within that time with your transaction ID. We
+                    return the money to the account it came from, and the days of that payment end.
+                </li>
+                <li>
+                    Free Plus days won by helping others, or given by us, have no cash value and cannot be passed on.
                 </li>
             </ul>
 

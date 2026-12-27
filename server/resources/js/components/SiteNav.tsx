@@ -240,6 +240,13 @@ const groups: Group[] = [
                 categories: ['board', 'admission', 'job'],
             },
             {
+                href: '/exam-plan',
+                label: t('My exam plan'),
+                hint: t('What to study each day until the exam'),
+                icon: 'calendar',
+                tone: 'green',
+            },
+            {
                 href: '/tests',
                 label: t('My tests'),
                 hint: t('Every test you have taken'),
@@ -307,6 +314,13 @@ const groups: Group[] = [
                 icon: 'book',
                 tone: 'purple',
                 categories: ['school'],
+            },
+            {
+                href: '/plus',
+                label: t('Prostuti Plus'),
+                hint: t('An exam plan and higher limits'),
+                icon: 'sparkles',
+                tone: 'amber',
             },
             {
                 href: '/profile',
@@ -655,6 +669,7 @@ export function Avatar({
 export function AccountMenu({ user }: { user: AuthUser }) {
     const { open, setOpen, ref } = usePopover();
     const id = useId();
+    const plus = useInMenu('/plus') && !!user.track && !user.is_staff;
     const row = `flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium ${focus}`;
 
     return (
@@ -691,6 +706,15 @@ export function AccountMenu({ user }: { user: AuthUser }) {
                         <ColorChoice />
                     </div>
                     <div className="pt-1.5">
+                        {(plus || user.only_teaches) && (
+                            <Link
+                                href={user.only_teaches ? '/teacher/plan' : '/plus'}
+                                className={`${row} text-ink hover:bg-pri-soft/60`}
+                            >
+                                <Icon name="sparkles" className="size-5 text-warn" />
+                                {user.only_teaches ? t('Teacher Pro') : t('Prostuti Plus')}
+                            </Link>
+                        )}
                         <Link href="/profile" className={`${row} text-ink hover:bg-pri-soft/60`}>
                             <Icon name="user" className="size-5 text-mute" />
                             {t('Profile')}

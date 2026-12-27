@@ -20,11 +20,14 @@ export default function TeacherHome({
     classes,
     homework,
     waiting,
+    offerPro,
 }: {
     classes: { id: number; name: string; members_count?: number }[];
     homework: Homework[];
     /** Student questions nobody has answered yet. */
     waiting: number;
+    /** Teacher Pro would add something for this teacher. */
+    offerPro: boolean;
 }) {
     const user = usePage<SharedProps>().props.auth.user!;
 
@@ -53,6 +56,24 @@ export default function TeacherHome({
                     </Link>
                 ))}
             </div>
+
+            {offerPro && (
+                <Link
+                    href="/teacher/plan"
+                    className={`mt-3 flex items-center gap-4 rounded-2xl bg-board p-4 text-white hover:brightness-110 ${focus}`}
+                >
+                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-sun text-sun-ink">
+                        <Icon name="sparkles" className="size-6" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                        <b>{t('Teacher Pro')}</b>
+                        <span className="block text-sm text-board-mute">
+                            {t('Print one paper as sets A, B, C and D')}
+                        </span>
+                    </span>
+                    <Icon name="arrow" className="size-5" />
+                </Link>
+            )}
 
             {classes.length === 0 ? (
                 <section className="card mt-6 p-5">

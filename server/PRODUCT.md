@@ -16,13 +16,13 @@ web
 
 ## Product Purpose
 
-Prostuti is a free exam-preparation platform: chapter-by-chapter MCQ practice with the answer and explanation after each choice, timed mock tests with optional negative marking, creative questions (CQ), live and model exams with ranks, board results, notices, bookmarks, progress, and an AI tutor and AI-made practice. It runs on the web and as an Android app that works offline and syncs to the same account.
+Prostuti is a free exam-preparation platform, with two optional paid plans that only add to it: chapter-by-chapter MCQ practice with the answer and explanation after each choice, timed mock tests with optional negative marking, creative questions (CQ), live and model exams with ranks, board results, notices, bookmarks, progress, and an AI tutor and AI-made practice. It runs on the web and as an Android app that works offline and syncs to the same account.
 
 Success: a student who lands on the site understands within seconds that it is free, that it covers their class or exam, and signs up with their mobile number.
 
 ## Positioning
 
-- Free for every student, with no subscription.
+- Free to study for every student. Prostuti Plus (students from Class 6 up) and Teacher Pro add extras and take nothing free away; Class 1–5 students are never sold anything.
 - Every published question is reviewed by staff before students see it, and students can report a mistake in one tap.
 - One account across the web and an offline Android app.
 - Covers Class 1 through HSC and admission in one place, in Bangla and English.
@@ -45,7 +45,7 @@ Students sign up with a mobile number and password (default), or with Google or 
 
 ## Evidence on Hand
 
-- Real: subject, chapter and question counts in the database; the feature list above; the free model.
+- Real: subject, chapter and question counts in the database; the feature list above; the free model, and the plan prices an admin set.
 - Absent: testimonials, results statistics, named teachers, press, partner schools. Do not invent any of them. Photos of people on the marketing page are illustrative, not real Prostuti students or teachers, until the owner supplies real ones.
 
 ## Product Principles

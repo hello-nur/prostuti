@@ -105,6 +105,7 @@ type Form struct {
 // Limits is how many requests people may send on the site's keys in 24 hours, for all AI together.
 type Limits struct {
 	Students int     `json:"students"`
+	Plus     int     `json:"plus"`
 	Teachers int     `json:"teachers"`
 	People   []Limit `json:"people"`
 }
@@ -147,6 +148,7 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.TutorPerDay, rule.Between(0, 1000)),
 		rule.Field(&f.AIMonthlyTokens, rule.Between(0, 2_000_000_000)),
 		rule.Field(&f.Limits.Students, rule.Between(0, 10_000)),
+		rule.Field(&f.Limits.Plus, rule.Between(0, 10_000)),
 		rule.Field(&f.Limits.Teachers, rule.Between(0, 10_000)),
 		rule.Field(&f.Limits.People, rule.Max(500)),
 		rule.Field(&f.GroqKey, rule.Max(500)),
@@ -277,7 +279,7 @@ func limits(r *web.Request, typed Limits) (settings.AILimits, error) {
 		ids = append(ids, p.ID)
 	}
 	there, err := model.Query[models.User]().WhereIn("id", ids).OrderBy("id").Pluck[int64](r, "id")
-	next := settings.AILimits{Students: typed.Students, Teachers: typed.Teachers, People: []settings.PersonLimit{}}
+	next := settings.AILimits{Students: typed.Students, Plus: typed.Plus, Teachers: typed.Teachers, People: []settings.PersonLimit{}}
 	for _, id := range there {
 		next.People = append(next.People, settings.PersonLimit{ID: id, PerDay: perDay[id]})
 	}
