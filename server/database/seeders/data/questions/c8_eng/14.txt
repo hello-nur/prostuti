@@ -1,0 +1,23 @@
+# mcq 4
+Indirect: Rina said, "I am reading."
+* Rina said that she was reading.
+- Rina said that I am reading.
+- Rina said that she is read.
+- Rina told that she reads.
+= The pronoun changes and the tense goes one step back.
+
+# mcq 4
+Indirect: He said to me, "Where do you live?"
+* He asked me where I lived.
+- He asked me where did I live.
+- He said me where I live.
+- He asked me where do you live.
+= A reported question has normal word order.
+
+# mcq 3
+Make it negative without changing meaning: "He is always honest."
+* He is never dishonest.
+- He is not honest.
+- He is always dishonest.
+- He is never honest.
+= Never + the opposite word keeps the meaning.

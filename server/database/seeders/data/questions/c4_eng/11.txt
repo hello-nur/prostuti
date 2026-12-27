@@ -1,0 +1,7 @@
+# mcq 2
+We ___ to Cox's Bazar last winter.
+* went
+- go
+- goes
+- going
+= "Last winter" is in the past.

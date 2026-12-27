@@ -1,0 +1,15 @@
+# mcq 2
+"What is your name?" Which answer is right?
+* My name is Mina.
+- I am fine.
+- It is a pen.
+- Goodbye.
+= The question asks for your name.
+
+# mcq 2
+"How old are you?" Which answer is right?
+* I am six years old.
+- I am Rana.
+- I am happy.
+- It is red.
+= "How old" asks about age.

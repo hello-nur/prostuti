@@ -1,0 +1,7 @@
+# mcq 3
+Who is widely credited with inventing the telephone?
+* Alexander Graham Bell
+- Thomas Edison
+- Isaac Newton
+- James Watt
+= He got a patent in 1876.

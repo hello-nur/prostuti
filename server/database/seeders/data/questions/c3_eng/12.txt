@@ -1,0 +1,15 @@
+# mcq 2
+The opposite of "big" is ___.
+* small
+- tall
+- large
+- long
+= Small is the opposite of big.
+
+# mcq 2
+The opposite of "early" is ___.
+* late
+- soon
+- fast
+- first
+= Late means after the time.

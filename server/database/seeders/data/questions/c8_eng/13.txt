@@ -1,0 +1,23 @@
+# mcq 4
+Passive of "They are building a bridge":
+* A bridge is being built by them.
+- A bridge is built by them.
+- A bridge was being built by them.
+- A bridge has been built by them.
+= Present continuous passive is is/are + being + past participle.
+
+# mcq 4
+If I ___ a bird, I would fly.
+* were
+- am
+- will be
+- have been
+= We use "were" for unreal wishes.
+
+# mcq 3
+He has ___ his homework.
+* done
+- did
+- do
+- doing
+= Has takes the past participle.

@@ -1,0 +1,7 @@
+# mcq 3
+"What time does the train leave?" The person wants to know about the ___.
+* departure
+- arrival
+- ticket price
+- platform food
+= Departure means leaving.

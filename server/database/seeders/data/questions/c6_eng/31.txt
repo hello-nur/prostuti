@@ -1,0 +1,7 @@
+# mcq 3
+When there is too little rain for a long time, we call it a ___.
+* drought
+- flood
+- storm
+- tide
+= A drought dries up rivers and crops.

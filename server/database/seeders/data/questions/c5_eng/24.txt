@@ -1,0 +1,15 @@
+# mcq 3
+___ Padma is a big river.
+* The
+- A
+- An
+- No word
+= We use "the" with names of rivers.
+
+# mcq 2
+The picture is ___ the wall.
+* on
+- in
+- at
+- into
+= Something touching a surface is on it.

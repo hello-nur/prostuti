@@ -1,0 +1,7 @@
+# mcq 3
+The title of a news story is called a ___.
+* headline
+- deadline
+- byline
+- guideline
+= The byline gives the reporter's name.

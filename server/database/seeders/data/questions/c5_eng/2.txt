@@ -1,0 +1,7 @@
+# mcq 2
+Which tool do we use to dig soil in a garden?
+* spade
+- spoon
+- pencil
+- brush
+= A spade has a flat metal blade for digging.

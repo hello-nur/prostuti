@@ -1,0 +1,7 @@
+# mcq 2
+Which gas do we need to breathe?
+* oxygen
+- smoke
+- carbon monoxide
+- steam
+= Our body uses oxygen from the air.

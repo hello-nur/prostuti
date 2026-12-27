@@ -1,0 +1,15 @@
+# mcq 2
+Which day comes before Friday?
+* Thursday
+- Saturday
+- Wednesday
+- Sunday
+= Thursday, then Friday.
+
+# mcq 2
+Which day comes after Saturday?
+* Sunday
+- Friday
+- Monday
+- Tuesday
+= Saturday, then Sunday.
