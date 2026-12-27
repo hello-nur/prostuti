@@ -26,6 +26,11 @@ type Settings struct {
 	SMSVerify bool `json:"sms_verify"`
 	// EmailVerify makes email part of registration and asks students to open a link sent to it.
 	EmailVerify bool `json:"email_verify"`
+	// EmailReset sends a link for a forgotten password to a student's confirmed email, which stays optional.
+	EmailReset bool `json:"email_reset"`
+	// MailKey is the site's Resend API key, and MailFrom the address its emails come from.
+	MailKey  string `json:"mail_key"`
+	MailFrom string `json:"mail_from"`
 
 	PhoneLogin  bool   `json:"phone_login"`
 	SMSGateway  string `json:"sms_gateway"`
@@ -521,13 +526,18 @@ func (s Settings) SMSOn() bool {
 	return s.SMSVerify || s.PhoneLogin
 }
 
+// EmailOn reports whether the site sends links by email, for confirming an address and for forgotten passwords.
+func (s Settings) EmailOn() bool {
+	return s.EmailVerify || s.EmailReset
+}
+
 const (
 	LogGateway  = "log"
 	HTTPGateway = "http"
 )
 
 // Secrets names the fields of the settings page that never leave the server: it shows only whether each is set.
-var Secrets = []string{"sms_api_key"}
+var Secrets = []string{"sms_api_key", "mail_key"}
 
 func Defaults() Settings {
 	return Settings{

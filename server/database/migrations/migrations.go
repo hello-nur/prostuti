@@ -108,6 +108,9 @@ var All = []db.Migration{
 	{Name: "2026_12_27_000005_add_claude", Run: addClaude},
 	{Name: "2026_12_27_000006_add_ai_services", Run: addAIServices},
 	{Name: "2026_12_27_000007_open_study_groups", Run: openStudyGroups},
+	{Name: "2026_12_27_000008_correct_help_articles", Run: correctHelpArticles},
+	{Name: "2026_12_27_000009_add_explained_to_question_packs", Run: addExplainedToQuestionPacks},
 	{Name: "2026_12_28_000001_create_plans", Run: createPlans},
 	{Name: "2026_12_28_000002_create_receipts", Run: createReceipts},
+	{Name: "2026_12_28_000003_tell_help_about_paid_plans", Run: tellHelpAboutPaidPlans},
 }

@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"go.laravel.com/config"
 	"go.laravel.com/inertia"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
@@ -12,6 +13,7 @@ import (
 
 	"app/actions"
 	"app/look"
+	"app/mailer"
 	"app/models"
 	"app/services"
 	"app/settings"
@@ -30,9 +32,11 @@ func Edit(r *web.Request) *web.Response {
 		"settings":                 public(cfg),
 		"secrets": map[string]string{
 			"sms_api_key": hint(cfg.SMSAPIKey),
+			"mail_key":    hint(cfg.MailKey),
 		},
 		"env": map[string]any{
 			"google_ready": env.GoogleReady,
+			"mail_ready":   mailReady(r),
 		},
 	})
 }
@@ -52,6 +56,8 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.SMSMethod, rule.Required, rule.In("GET", "POST")),
 		rule.Field(&f.SMSBody, rule.Max(2000)),
 		rule.Field(&f.SMSAPIKey, rule.Max(500)),
+		rule.Field(&f.MailKey, rule.Max(500)),
+		rule.Field(&f.MailFrom, rule.When(f.MailFrom != "", rule.Email), rule.Max(255)),
 		rule.Field(&f.SMSSenderID, rule.Max(50)),
 		rule.Field(&f.OTPMessage, rule.Required, rule.Max(160)),
 		rule.Field(&f.OTPMinutes, rule.Required, rule.Between(1, 30)),
@@ -105,6 +111,15 @@ func Update(r *web.Request) *web.Response {
 	if !validAlertContact(next.AlertContact) {
 		return web.Invalid("alert_contact", "Enter an email address or a Bangladeshi mobile number, such as 01712345678.")
 	}
+	// Sites that already ask for a confirmed email can still save the page: their mail was set up before the key was.
+	if !mailReady(r) && (next.MailKey == "" || next.MailFrom == "") {
+		switch {
+		case next.EmailReset:
+			return web.Invalid("email_reset", "Fill in the Resend key and the sender address under Email first.")
+		case next.EmailVerify && !old.EmailVerify:
+			return web.Invalid("email_verify", "Fill in the Resend key and the sender address under Email first.")
+		}
+	}
 	if next.StaffTwoFactor && !user.HasTwoFactor() {
 		return web.Invalid("staff_two_factor", "Turn on two-factor for your own account first, so you are not locked out.")
 	}
@@ -120,12 +135,18 @@ func Update(r *web.Request) *web.Response {
 	return web.Back()
 }
 
+// mailReady reports whether .env names a mailer that sends, so the site needs no key of its own.
+func mailReady(r *web.Request) bool {
+	return config.From(r).Mail.Mailer != mailer.Name
+}
+
 // onPage is the saved settings with only this page's fields taken from the form. Everything else, such as the study
 // rules, leagues and question pools, has its own page and is not in the form, so it must stay as it was.
 func onPage(saved, form settings.Settings) settings.Settings {
 	next := saved
 	next.GoogleLogin, next.AndroidClientIDs = form.GoogleLogin, form.AndroidClientIDs
 	next.Registration, next.SMSVerify, next.EmailVerify = form.Registration, form.SMSVerify, form.EmailVerify
+	next.EmailReset, next.MailKey, next.MailFrom = form.EmailReset, form.MailKey, strings.TrimSpace(form.MailFrom)
 	next.PhoneLogin, next.SMSGateway, next.SMSURL = form.PhoneLogin, form.SMSGateway, form.SMSURL
 	next.SMSMethod, next.SMSBody = form.SMSMethod, form.SMSBody
 	next.SMSAPIKey, next.SMSSenderID = form.SMSAPIKey, form.SMSSenderID
@@ -164,6 +185,7 @@ func keepSecrets(next, old settings.Settings, clear []string) settings.Settings 
 		}
 	}
 	keep(&next.SMSAPIKey, old.SMSAPIKey, "sms_api_key")
+	keep(&next.MailKey, old.MailKey, "mail_key")
 
 	return next
 }
@@ -180,6 +202,9 @@ func changes(old, next settings.Settings) map[string]any {
 	if old.SMSAPIKey != next.SMSAPIKey {
 		out["sms_api_key"] = "changed"
 	}
+	if old.MailKey != next.MailKey {
+		out["mail_key"] = "changed"
+	}
 
 	return out
 }
@@ -192,6 +217,8 @@ func public(s settings.Settings) map[string]any {
 		"registration":             s.Registration,
 		"sms_verify":               s.SMSVerify,
 		"email_verify":             s.EmailVerify,
+		"email_reset":              s.EmailReset,
+		"mail_from":                s.MailFrom,
 		"phone_login":              s.PhoneLogin,
 		"sms_gateway":              s.SMSGateway,
 		"sms_url":                  s.SMSURL,

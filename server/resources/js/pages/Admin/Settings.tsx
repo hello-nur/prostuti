@@ -10,6 +10,8 @@ interface Settings {
     registration: boolean;
     sms_verify: boolean;
     email_verify: boolean;
+    email_reset: boolean;
+    mail_from: string;
     phone_login: boolean;
     sms_gateway: 'log' | 'http';
     sms_url: string;
@@ -41,10 +43,12 @@ interface Settings {
     font: string;
 }
 
-type Secret = 'sms_api_key';
+type Secret = 'sms_api_key' | 'mail_key';
 
 interface Env {
     google_ready: boolean;
+    /** The server's .env names a mailer, so no key is needed here. */
+    mail_ready: boolean;
 }
 
 const lines = (list: string[] | null) => (list ?? []).join('\n');
@@ -88,6 +92,14 @@ const sections = [
         hint: 'How students create an account and sign in',
         icon: 'user',
         fields: ['registration', 'sms_verify', 'email_verify', 'google_login', 'android_client_ids', 'phone_login'],
+    },
+    {
+        key: 'email',
+        label: 'Email',
+        labelBn: 'ইমেইল',
+        hint: 'The email service, and links for forgotten passwords',
+        icon: 'mail',
+        fields: ['mail_key', 'mail_from', 'email_reset'],
     },
     {
         key: 'sms',
@@ -179,6 +191,7 @@ export default function SettingsPage({
         android_client_ids: lines(settings.android_client_ids),
         curricula: lines(settings.curricula),
         sms_api_key: '',
+        mail_key: '',
         clear: [] as Secret[],
     });
     const { data, setData, errors } = form;
@@ -349,7 +362,7 @@ export default function SettingsPage({
                         />
                         <Toggle
                             label="Ask for an email and verify it"
-                            help="Email becomes required at registration, and students open a link sent to it. Forgotten passwords can then be reset by email. Needs mail set up in the server's .env (MAIL_MAILER) and a running queue worker."
+                            help="Email becomes required at registration, and students open a link sent to it. Forgotten passwords can then be reset by email. Set up the email service under Email first."
                             checked={data.email_verify}
                             onChange={(v) => setData('email_verify', v)}
                             error={errors.email_verify}
@@ -384,6 +397,47 @@ export default function SettingsPage({
                             checked={data.phone_login}
                             onChange={(v) => setData('phone_login', v)}
                             error={errors.phone_login}
+                        />
+                    </Section>
+
+                    <Section name="email" open={section}>
+                        {env.mail_ready ? (
+                            <p className="rounded-lg bg-bg p-3 text-sm text-mute">
+                                The server's .env already names an email service, so the key and sender below are not
+                                used.
+                            </p>
+                        ) : (
+                            <ol className="list-decimal space-y-1 rounded-lg bg-bg p-3 pl-8 text-sm text-mute">
+                                <li>Make a free account at resend.com (100 emails a day, 3,000 a month).</li>
+                                <li>
+                                    In Resend, open Domains, press Add domain and enter your website's domain. Copy the
+                                    records it shows to the place where you manage the domain's DNS, then press Verify.
+                                </li>
+                                <li>Open API Keys, press Create API key, choose Sending access and copy the key.</li>
+                                <li>Paste the key below, fill in the sender address, and save.</li>
+                                <li>Send a test email. When it arrives, turn on the switch and save again.</li>
+                            </ol>
+                        )}
+                        {secretField('mail_key', 'Resend key', 'It starts with re_. It is stored encrypted.')}
+                        <Field
+                            label="Sender address"
+                            error={errors.mail_from}
+                            help="An address on the domain you verified, such as no-reply@your-domain. It needs no inbox."
+                        >
+                            <input
+                                className="field"
+                                type="email"
+                                value={data.mail_from}
+                                onChange={(e) => setData('mail_from', e.target.value)}
+                            />
+                        </Field>
+                        <EmailTest />
+                        <Toggle
+                            label="Reset forgotten passwords by email"
+                            help="Students can add an email in their profile. Once they open the link we send there, a forgotten password can be reset by email. Email stays optional."
+                            checked={data.email_reset}
+                            onChange={(v) => setData('email_reset', v)}
+                            error={errors.email_reset}
                         />
                     </Section>
 
@@ -744,6 +798,36 @@ export default function SettingsPage({
                 </div>
             </form>
         </AdminLayout>
+    );
+}
+
+function EmailTest() {
+    const form = useForm({ email: '' });
+
+    return (
+        <div className="rounded-lg border border-dashed border-line p-3">
+            <p className="text-sm font-medium">Send a test email</p>
+            <p className="text-xs text-mute">Uses the saved settings, so save first.</p>
+            <div className="mt-2 flex gap-2">
+                <input
+                    className="field"
+                    type="email"
+                    placeholder="you@example.com"
+                    aria-label="Email address for the test"
+                    value={form.data.email}
+                    onChange={(e) => form.setData('email', e.target.value)}
+                />
+                <button
+                    type="button"
+                    className="btn-soft"
+                    disabled={form.processing || !form.data.email}
+                    onClick={() => form.post('/admin/email-tests', { preserveScroll: true })}
+                >
+                    Send
+                </button>
+            </div>
+            {form.errors.email && <p className="mt-1 text-sm text-bad">{form.errors.email}</p>}
+        </div>
     );
 }
 

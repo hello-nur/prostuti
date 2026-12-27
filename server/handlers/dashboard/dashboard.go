@@ -132,13 +132,15 @@ func Show(r *web.Request) *web.Response {
 		"rules":      cfg.Study,
 		"unfinished": unfinished,
 		"guide":      nil,
-		"mastery":    mastery,
-		"xp":         xp,
-		"live":       live,
-		"track":      track,
-		"subjects":   subjects,
-		"recent":     recent,
-		"stats":      stats,
+		// Without a confirmed email, a forgotten password locks the student out.
+		"addEmail": cfg.EmailReset && !cfg.SMSOn() && user.EmailVerifiedAt == nil && user.HasPassword() && !user.IsStaff(),
+		"mastery":  mastery,
+		"xp":       xp,
+		"live":     live,
+		"track":    track,
+		"subjects": subjects,
+		"recent":   recent,
+		"stats":    stats,
 	}
 	// An empty list would still draw the checklist's card, so it is null unless there are steps to show.
 	if len(guide) > 0 {

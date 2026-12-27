@@ -88,6 +88,7 @@ func Edit(r *web.Request) *web.Response {
 		"study":       study,
 		"hasPassword": user.HasPassword(),
 		"smsOn":       cfg.SMSOn(),
+		"email":       map[string]any{"on": cfg.EmailOn(), "confirmed": user.EmailVerifiedAt != nil},
 		"newPhone":    profilephones.Waiting(r),
 		"avatars":     look.Avatars,
 		"theme":       look.Theme(r),

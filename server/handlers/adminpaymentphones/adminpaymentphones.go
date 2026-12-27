@@ -4,7 +4,9 @@ package adminpaymentphones
 import (
 	"crypto/rand"
 	"fmt"
+	"strings"
 
+	"go.laravel.com/config"
 	"go.laravel.com/crypt"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -39,7 +41,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	inertia.Flash(r, "phone", map[string]string{
-		"name": phone.Name, "secret": secret, "url": fmt.Sprintf("%s/api/v1/payment-phones/%d/messages", r.Root(), phone.ID),
+		"name": phone.Name, "secret": secret, "url": fmt.Sprintf("%s/api/v1/payment-phones/%d/messages", strings.TrimSuffix(config.From(r).App.URL, "/"), phone.ID),
 	})
 
 	return web.Back()

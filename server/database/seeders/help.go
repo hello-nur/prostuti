@@ -30,15 +30,15 @@ var helpArticles = []helpArticle{
 		"what-is-prostuti", helpStart,
 		"What is Prostuti?", "প্রস্তুতি কী?",
 		"Prostuti is a free place to prepare for class tests, SSC, HSC, admission and job exams. " +
-			"Practise any chapter and see the answer with an explanation right after you choose, take timed mock tests, " +
+			"Practise any chapter and see the right answer as soon as you choose, take timed mock tests, " +
 			"read past board questions and keep a Daily Dose going every day.\n\n" +
-			"Teachers check every question before you see it. If you still find a mistake, tap Report a mistake under the question.\n\n" +
-			"Everything is free for students. There are no paid plans and no ads for children.",
+			"Many questions are written by AI or come from open question collections, and teachers have not checked them all yet. A label shows which ones. If an answer looks wrong, compare it with your textbook and tap Report a mistake under the question.\n\n" +
+			"Practising, reading and testing yourself are free, and there are no ads for children. Prostuti Plus is an extra plan from Class 6 up that nobody has to buy.",
 		"প্রস্তুতি হলো ক্লাস টেস্ট, এসএসসি, এইচএসসি, ভর্তি ও চাকরির পরীক্ষার প্রস্তুতির একটি ফ্রি জায়গা। " +
-			"যেকোনো অধ্যায় অনুশীলন করো, উত্তর বেছে নিলেই ব্যাখ্যাসহ সঠিক উত্তর দেখবে, সময় ধরে মডেল টেস্ট দাও, " +
+			"যেকোনো অধ্যায় অনুশীলন করো, উত্তর বেছে নিলেই সঠিক উত্তর দেখবে, সময় ধরে মডেল টেস্ট দাও, " +
 			"আগের বোর্ড প্রশ্ন পড়ো আর প্রতিদিন আজকের ডোজ চালিয়ে যাও।\n\n" +
-			"প্রতিটি প্রশ্ন তোমার সামনে আসার আগে শিক্ষকরা যাচাই করেন। তবুও ভুল পেলে প্রশ্নের নিচে “ভুল জানাও” চাপো।\n\n" +
-			"শিক্ষার্থীদের জন্য সবকিছু ফ্রি। কোনো পেইড প্ল্যান নেই, শিশুদের কোনো বিজ্ঞাপন দেখানো হয় না।",
+			"অনেক প্রশ্ন AI-এর লেখা বা উন্মুক্ত প্রশ্নসংগ্রহ থেকে নেওয়া, আর শিক্ষকেরা এখনো সবগুলো যাচাই করেননি। কোনগুলো, তা চিহ্ন দেখে বুঝবে। উত্তর ভুল মনে হলে পাঠ্যবইয়ের সাথে মিলিয়ে দেখো আর প্রশ্নের নিচে “ভুল জানাও” চাপো।\n\n" +
+			"অনুশীলন, পড়া ও পরীক্ষা দেওয়া ফ্রি, শিশুদের কোনো বিজ্ঞাপন দেখানো হয় না। ৬ষ্ঠ শ্রেণি থেকে প্রস্তুতি প্লাস নামে বাড়তি একটি প্ল্যান আছে, যা কেনা জরুরি নয়।",
 	},
 	{
 		"choosing-your-group", helpStart,
@@ -136,10 +136,10 @@ var helpArticles = []helpArticle{
 		"your-account", helpAccount,
 		"Changing your password or details", "পাসওয়ার্ড বা তথ্য বদলানো",
 		"Open Profile from the menu to change your name, class, school or district. Use Change password there to set a new password.\n\n" +
-			"Forgot your password? On the sign-in page tap Forgot password and we will send a code to your mobile number.\n\n" +
+			"Forgot your password? On the sign-in page tap Forgot password and follow the steps there. Add your email in Profile, under Password, so that we can send you a link.\n\n" +
 			"Other students can see your name, class and school, never your phone number. To hide yourself, open Friends and turn off “Show me to other students”.",
 		"নাম, ক্লাস, স্কুল বা জেলা বদলাতে মেনু থেকে প্রোফাইল খোলো। নতুন পাসওয়ার্ড দিতে সেখানে “পাসওয়ার্ড বদলাও” ব্যবহার করো।\n\n" +
-			"পাসওয়ার্ড ভুলে গেছ? সাইন ইন পাতায় “পাসওয়ার্ড ভুলে গেছেন?” চাপো, আমরা তোমার মোবাইল নম্বরে একটি কোড পাঠাব।\n\n" +
+			"পাসওয়ার্ড ভুলে গেছ? সাইন ইন পাতায় “পাসওয়ার্ড ভুলে গেছেন?” চেপে সেখানকার ধাপগুলো অনুসরণ করো। প্রোফাইলের পাসওয়ার্ড অংশে তোমার ইমেইল যোগ করে রাখো, তাহলে আমরা একটি লিংক পাঠাতে পারব।\n\n" +
 			"অন্য শিক্ষার্থীরা তোমার নাম, শ্রেণি ও স্কুল দেখতে পারে, কখনো ফোন নম্বর নয়। নিজেকে লুকাতে বন্ধুরা পাতায় গিয়ে “অন্য শিক্ষার্থীদের আমাকে দেখাও” বন্ধ করো।",
 	},
 }

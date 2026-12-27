@@ -307,7 +307,7 @@ func NextBookChapter(ctx context.Context) (*models.Chapter, error) {
 func PoolMonthTokens(ctx context.Context) (int, error) {
 	now := date.Now(ctx)
 
-	return poolTokensSince(ctx, time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location()), ai.PoolRead, ai.PoolWrite, ai.PoolExamine, ai.PackCheck)
+	return poolTokensSince(ctx, time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location()), ai.PoolRead, ai.PoolWrite, ai.PoolExamine, ai.PackCheck, ai.PackExplain)
 }
 
 func poolTokensSince(ctx context.Context, start time.Time, purposes ...string) (int, error) {
@@ -341,7 +341,7 @@ func poolDaySpent(ctx context.Context, p settings.Pool) (bool, error) {
 		return false, nil
 	}
 	// Reading textbooks is left out: Gemini does it, and the limit a day that students share is Groq's.
-	used, err := poolTokensSince(ctx, date.Now(ctx).Add(-24*time.Hour), ai.PoolWrite, ai.PoolExamine, ai.PackCheck)
+	used, err := poolTokensSince(ctx, date.Now(ctx).Add(-24*time.Hour), ai.PoolWrite, ai.PoolExamine, ai.PackCheck, ai.PackExplain)
 
 	return used >= p.DailyTokens, err
 }
@@ -359,6 +359,17 @@ func CheckDaySpent(ctx context.Context, p settings.Pool) (bool, error) {
 	used, err := poolTokensSince(ctx, date.Now(ctx).Add(-24*time.Hour), ai.PackCheck)
 
 	return used >= share, err
+}
+
+// ExplainDaySpent reports whether explaining the questions of packs has used its share of the day: a quarter of what pools
+// may use.
+func ExplainDaySpent(ctx context.Context, p settings.Pool) (bool, error) {
+	if p.DailyTokens <= 0 {
+		return false, nil
+	}
+	used, err := poolTokensSince(ctx, date.Now(ctx).Add(-24*time.Hour), ai.PackExplain)
+
+	return used >= p.DailyTokens/4, err
 }
 
 // studentsFirst is the longest one round of a pool holds back for students, who share its AI limit.

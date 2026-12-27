@@ -26,7 +26,7 @@ function SheetStrip() {
                     </span>
                 ))}
             </div>
-            <p className="mt-3 text-sm leading-snug text-paper-mute">{t('An explanation with every answer.')}</p>
+            <p className="mt-3 text-sm leading-snug text-paper-mute">{t('The right answer as soon as you choose.')}</p>
         </div>
     );
 }

@@ -14,9 +14,11 @@ type QuestionPack struct {
 	Total int `json:"total" db:",default"`
 	Read  int `json:"read" db:",default"`
 	// Added were saved, Repeats were left out because we have them, and Unfit because their chapter or options are missing.
-	Added     int        `json:"added" db:",default"`
-	Repeats   int        `json:"repeats" db:",default"`
-	Unfit     int        `json:"unfit" db:",default"`
+	Added   int `json:"added" db:",default"`
+	Repeats int `json:"repeats" db:",default"`
+	Unfit   int `json:"unfit" db:",default"`
+	// Explained got their explanation from the file after they were saved without one.
+	Explained int        `json:"explained" db:",default"`
 	Error     *string    `json:"error"`
 	HiddenAt  *time.Time `json:"hidden_at"`
 	CreatedBy *int64     `json:"created_by"`

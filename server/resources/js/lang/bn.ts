@@ -219,6 +219,9 @@ export const bn = {
     'Written by AI and checked by a second AI. Teachers have not reviewed it yet.':
         'AI লিখেছে, দ্বিতীয় একটি AI যাচাই করেছে। শিক্ষকেরা এখনো দেখেননি।',
     'AI-written': 'AI-এর লেখা',
+    'Not teacher-checked': 'শিক্ষক যাচাই করেননি',
+    'From an open question collection. Teachers have not checked it yet, so report it if it looks wrong.':
+        'উন্মুক্ত একটি প্রশ্নসংগ্রহ থেকে নেওয়া। শিক্ষকেরা এখনো যাচাই করেননি, তাই ভুল মনে হলে জানাও।',
     'Topic asked: {0}': 'এই টপিক এসেছে: {0}',
     'A board paper asked about this topic. The question itself is new. Opens the page that shows the paper.':
         'বোর্ড পরীক্ষায় এই টপিক থেকে প্রশ্ন এসেছে। এই প্রশ্নটি নতুন। চাপ দিলে প্রশ্নপত্রের পেজটি খুলবে।',
@@ -947,6 +950,15 @@ export const bn = {
     Facebook: 'ফেসবুক',
     'More…': 'আরও…',
     Email: 'ইমেইল',
+    'If you forget your password, we send a link here.': 'পাসওয়ার্ড ভুলে গেলে এখানে একটি লিংক পাঠাব।',
+    Confirmed: 'নিশ্চিত',
+    'Not confirmed yet': 'এখনো নিশ্চিত নয়',
+    'Open the link in the email we sent you to confirm it.': 'নিশ্চিত করতে আমাদের পাঠানো ইমেইলের লিংকটি খোলো।',
+    'Your email': 'তোমার ইমেইল',
+    'Save and send the link': 'সংরক্ষণ করে লিংক পাঠাও',
+    'Change email': 'ইমেইল বদলাও',
+    'Confirm your email': 'তোমার ইমেইল নিশ্চিত করো',
+    'Then you can get back in if you forget your password.': 'তাহলে পাসওয়ার্ড ভুলে গেলেও আবার ঢুকতে পারবে।',
     'Stop sharing (the link and the chats you sent friends stop opening)':
         'শেয়ার বন্ধ করো (লিংক ও বন্ধুদের পাঠানো চ্যাট আর খুলবে না)',
     'Chat name': 'চ্যাটের নাম',
@@ -1161,7 +1173,7 @@ export const bn = {
     'Hide password': 'পাসওয়ার্ড লুকান',
     'Show password': 'পাসওয়ার্ড দেখুন',
     '6-digit code': '৬ সংখ্যার কোড',
-    'An explanation with every answer.': 'প্রতিটি উত্তরের সাথে ব্যাখ্যা।',
+    'The right answer as soon as you choose.': 'উত্তর বাছলেই সঠিক উত্তর।',
     'Free practice for Class 1 to HSC, admission and job exams.':
         'প্রথম শ্রেণি থেকে এইচএসসি, ভর্তি ও চাকরির পরীক্ষার ফ্রি অনুশীলন।',
     'A schoolgirl in uniform answering practice questions on her phone at her study table':
@@ -1183,8 +1195,7 @@ export const bn = {
     'A college student practising questions on his phone on the college steps':
         'কলেজের সিঁড়িতে বসে একজন ছাত্র ফোনে প্রশ্ন অনুশীলন করছে',
     'Practise every chapter. Free.': 'প্রতিটি অধ্যায় অনুশীলন করো, বিনামূল্যে।',
-    'Board-style MCQs with the answer and its explanation the moment you choose.':
-        'বোর্ডের ধাঁচের এমসিকিউ। উত্তর বেছে নিলেই সঠিক উত্তর ও ব্যাখ্যা।',
+    'Board-style MCQs with the right answer the moment you choose.': 'বোর্ডের ধাঁচের এমসিকিউ। উত্তর বেছে নিলেই সঠিক উত্তর।',
     'Mock tests, creative questions and live exams for Class 1 to HSC, admission and job exams.':
         'প্রথম শ্রেণি থেকে এইচএসসি, ভর্তি ও চাকরির পরীক্ষার জন্য মডেল টেস্ট, সৃজনশীল প্রশ্ন ও লাইভ পরীক্ষা।',
     'Go to my dashboard': 'আমার ড্যাশবোর্ডে যাও',
@@ -1199,35 +1210,36 @@ export const bn = {
     Groups: 'বিভাগ',
     'and {0} more subjects': 'আরও {0}টি বিষয়',
     'Continue practising': 'অনুশীলন চালিয়ে যাও',
-    '{0} reviewed questions so far': 'এ পর্যন্ত {0}টি যাচাই করা প্রশ্ন',
+    '{0} questions so far': 'এ পর্যন্ত {0}টি প্রশ্ন',
     'Questions are being added': 'প্রশ্ন যোগ করা হচ্ছে',
-    'Written or imported': 'প্রশ্ন লেখা হয়',
-    'Teachers add questions with four options and an explanation.': 'শিক্ষকেরা চারটি অপশন ও ব্যাখ্যাসহ প্রশ্ন যোগ করেন।',
-    'Checked by a reviewer': 'আরেকজন যাচাই করেন',
-    'A second teacher checks the answer, the wording and the explanation.':
-        'আরেকজন শিক্ষক উত্তর, ভাষা ও ব্যাখ্যা মিলিয়ে দেখেন।',
-    'Published to students': 'শিক্ষার্থীদের জন্য প্রকাশ',
-    'Only checked questions reach practice, mock tests and exams.': 'শুধু যাচাই করা প্রশ্নই অনুশীলন, মডেল টেস্ট ও পরীক্ষায় আসে।',
+    'Written or collected': 'লেখা বা সংগ্রহ করা',
+    'AI writes many questions, and others come from open question collections.':
+        'অনেক প্রশ্ন AI লেখে, আর কিছু আসে উন্মুক্ত প্রশ্নসংগ্রহ থেকে।',
+    'Answered again by a second AI': 'দ্বিতীয় AI আবার উত্তর দেয়',
+    'When our AI writes a question, a second AI answers it before you see it.':
+        'আমাদের AI কোনো প্রশ্ন লিখলে, তোমার কাছে আসার আগে আরেকটি AI সেটির উত্তর মিলিয়ে দেখে।',
+    'Labelled for you': 'তোমার জন্য চিহ্ন দেওয়া',
+    'In practice and tests, a label shows which questions are AI-written or not teacher-checked.':
+        'অনুশীলন ও টেস্টে চিহ্ন দেখে বুঝবে কোন প্রশ্ন AI-এর লেখা বা শিক্ষক এখনো যাচাই করেননি।',
     'Reported, then fixed': 'ভুল জানালে ঠিক করা হয়',
     'Spot a mistake? Report it in one tap and it goes back to a reviewer.':
         'ভুল চোখে পড়েছে? এক চাপে জানাও, প্রশ্নটি আবার যাচাইয়ে যাবে।',
     'A teacher in a green saree checking printed multiple-choice questions with a red pen':
         'সবুজ শাড়ি পরা একজন শিক্ষক লাল কলমে ছাপা এমসিকিউ যাচাই করছেন',
-    'Every question, checked by a teacher.': 'প্রতিটি প্রশ্ন শিক্ষকের হাতে যাচাই করা।',
-    'A teacher checks each one before you see it, so you practise the right answer, not a guess.':
-        'তোমার কাছে আসার আগে শিক্ষক প্রতিটি প্রশ্ন দেখে দেন, তাই তুমি আন্দাজ নয়, সঠিক উত্তরই শেখো।',
+    'You can see where a question comes from.': 'প্রশ্ন কোথা থেকে এসেছে, তুমি জানতে পারো।',
+    'Teachers have not checked most questions yet, so a few answers can be wrong. If one looks wrong, compare it with your textbook and tell us.':
+        'বেশির ভাগ প্রশ্ন শিক্ষকেরা এখনো যাচাই করেননি, তাই কিছু উত্তর ভুল হতে পারে। ভুল মনে হলে পাঠ্যবইয়ের সাথে মিলিয়ে দেখো আর আমাদের জানাও।',
     Example: 'উদাহরণ',
     'Everything you need before the exam, in one place.': 'পরীক্ষার আগে যা যা লাগে, সব এক জায়গায়।',
     'Timed mock tests': 'সময় ধরে মডেল টেস্ট',
-    'Pick subjects and chapters, set the time and negative marking, then see every answer explained.':
-        'বিষয় ও অধ্যায় বাছো, সময় ও নেগেটিভ মার্কিং ঠিক করো, শেষে প্রতিটি উত্তরের ব্যাখ্যা দেখো।',
+    'Pick subjects and chapters, set the time and negative marking, then see every right answer.':
+        'বিষয় ও অধ্যায় বাছো, সময় ও নেগেটিভ মার্কিং ঠিক করো, শেষে প্রতিটি সঠিক উত্তর দেখো।',
     'Time left': 'সময় বাকি',
     '−0.25 for a wrong answer': 'ভুল উত্তরে −0.25',
     'Physics · Chapters 1–3 · 30 questions': 'পদার্থবিজ্ঞান · অধ্যায় 1–3 · 30টি প্রশ্ন',
     '17 of 30 answered': '30টির মধ্যে 17টির উত্তর দেওয়া হয়েছে',
     'Chapter practice': 'অধ্যায়ভিত্তিক অনুশীলন',
-    'One chapter at a time, with the answer and explanation right after you choose.':
-        'একবারে একটি অধ্যায়। উত্তর বাছলেই সঠিক উত্তর ও ব্যাখ্যা।',
+    'One chapter at a time, with the right answer as soon as you choose.': 'একবারে একটি অধ্যায়। উত্তর বাছলেই সঠিক উত্তর।',
     'Physics · Chapter 2': 'পদার্থবিজ্ঞান · অধ্যায় 2',
     '8 of 12 done · 7 right': '12টির মধ্যে 8টি শেষ · 7টি সঠিক',
     'Board-style CQs with model answers to compare with yours.':
@@ -1332,7 +1344,7 @@ export const bn = {
     'move ahead.': 'এগিয়ে যাও।',
     'Sign up with your mobile number': 'মোবাইল নম্বর দিয়ে অ্যাকাউন্ট',
     'Free to study': 'পড়া ফ্রি',
-    'Reviewed questions': 'যাচাই করা প্রশ্ন',
+    'Questions to practise': 'অনুশীলনের প্রশ্ন',
     'Choose your class.': 'তোমার ক্লাস বেছে নাও।',
     'Start practising {0}': '{0} অনুশীলন শুরু করো',
     Knowledge: 'জ্ঞানমূলক',
@@ -1348,9 +1360,13 @@ export const bn = {
         'তুমি {1}টির মধ্যে {0}টির উত্তর দিয়েছ। বাকিগুলোতে নম্বর নেই, আর জমা দেওয়ার পর উত্তর বদলানো যাবে না। {2}',
     'You answered every question. You cannot change your answers after you submit. {0}':
         'সব প্রশ্নের উত্তর দিয়েছ। জমা দেওয়ার পর উত্তর বদলানো যাবে না। {0}',
+    'Saving your last answers first. Keep this page open.': 'আগে তোমার শেষ উত্তরগুলো সংরক্ষণ হচ্ছে। পাতাটি খোলা রাখো।',
+    'Answers not saved yet: {0}. This device keeps them and sends them when the internet is back.':
+        '{0}টি উত্তর এখনও সংরক্ষণ হয়নি। এগুলো এই ডিভাইসে রাখা আছে, ইন্টারনেট ফিরলে নিজে থেকেই পাঠানো হবে।',
+    'Try now': 'এখনই চেষ্টা করো',
     'Right order: {0}': 'সঠিক ক্রম: {0}',
-    'Free MCQ practice, mock tests and creative questions for Bangladeshi students, from Class 1 to HSC, university admission and BCS. Every question checked by a teacher.':
-        'বাংলাদেশের শিক্ষার্থীদের জন্য প্রথম শ্রেণি থেকে এইচএসসি, বিশ্ববিদ্যালয় ভর্তি ও বিসিএসের ফ্রি এমসিকিউ, মডেল টেস্ট ও সৃজনশীল প্রশ্ন। প্রতিটি প্রশ্ন শিক্ষকের যাচাই করা।',
+    'Free MCQ practice, mock tests and creative questions for Bangladeshi students, from Class 1 to HSC, university admission and BCS.':
+        'বাংলাদেশের শিক্ষার্থীদের জন্য প্রথম শ্রেণি থেকে এইচএসসি, বিশ্ববিদ্যালয় ভর্তি ও বিসিএসের ফ্রি এমসিকিউ, মডেল টেস্ট ও সৃজনশীল প্রশ্ন।',
     '■ Stop ({0}s / {1}s)': '■ থামাও ({0} / {1} সেকেন্ড)',
     'Exam calendar': 'পরীক্ষার ক্যালেন্ডার',
     Admission: 'ভর্তি প্রস্তুতি',

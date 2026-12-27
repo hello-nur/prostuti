@@ -42,6 +42,8 @@ type PackQuestion struct {
 	Difficulty  int      `json:"d"`
 	// Check keeps the question from students until the AI has solved it and agrees with its answer.
 	Check bool `json:"check"`
+	// Doubt says why the answer looks wrong. A question students see goes back to the review queue with it.
+	Doubt string `json:"doubt,omitempty"`
 }
 
 // maxPack is the largest pack once unzipped, so a small file cannot fill the server's memory.
@@ -114,6 +116,39 @@ func SubjectQuestions(ctx context.Context, subjectID int64) (*ai.Bank, error) {
 	}
 
 	return ai.NewBank(asked), nil
+}
+
+// ExplainPackQuestion adds the explanation of a question the pack brought earlier, or sends it to the reviewers when its
+// answer is in doubt. It leaves a question alone whose text, answer or explanation staff changed. It reports whether an
+// explanation was added.
+func ExplainPackQuestion(ctx context.Context, packID int64, note string, in PackQuestion) (bool, error) {
+	if (in.Explanation == "" && in.Doubt == "") || in.Answer < 0 || in.Answer >= len(in.Options) {
+		return false, nil
+	}
+	same := db.Table("questions").WhereEq("pack_id", packID).WhereEq("source_note", note).WhereEq("stem", strings.TrimSpace(in.Stem)).
+		WhereRaw("coalesce(explanation, '') = ''").WhereNull("reviewed_by").
+		WhereRaw("exists (select 1 from question_options o where o.question_id = questions.id and o.is_correct and o.text = ?)", strings.TrimSpace(in.Options[in.Answer]))
+	if in.Doubt != "" {
+		_, err := same.WhereIn("status", []models.QuestionStatus{models.Published, models.Draft}).
+			Update(ctx, db.Values{"status": models.InReview, "examiner_note": Shorten(in.Doubt, 500), "updated_at": date.Now(ctx)})
+		if err != nil {
+			return false, fmt.Errorf("doubt a pack's question: %w", err)
+		}
+		return false, nil
+	}
+	changed, err := same.Update(ctx, db.Values{"explanation": strings.TrimSpace(in.Explanation), "updated_at": date.Now(ctx)})
+	if err != nil {
+		return false, fmt.Errorf("explain a pack's question: %w", err)
+	}
+
+	return changed > 0, nil
+}
+
+// Shorten cuts a text to at most most letters.
+func Shorten(text string, most int) string {
+	letters := []rune(strings.TrimSpace(text))
+
+	return strings.TrimSpace(string(letters[:min(len(letters), most)]))
 }
 
 // HidePack takes a pack's questions away from students, or gives them back. Questions that wait for a check or were hidden

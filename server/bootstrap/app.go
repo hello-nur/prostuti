@@ -24,6 +24,7 @@ import (
 	"app/lang"
 	"app/listeners"
 	"app/look"
+	"app/mailer"
 	"app/models"
 	"app/permissions"
 	"app/portal"
@@ -64,7 +65,8 @@ func Options() laravel.Options {
 			// A form that was refused is kept in the session, which is not encrypted. Keys must not be, and the long AI
 			// services form would not fit in a session cookie.
 			DontFlash: []string{
-				"groq_key", "gemini_key", "claude_key", "key", "added", "services", "sms_api_key", "firebase_account",
+				"groq_key", "gemini_key", "claude_key", "key", "added", "services", "sms_api_key", "mail_key",
+				"firebase_account",
 			},
 		},
 
@@ -82,13 +84,21 @@ func Options() laravel.Options {
 		Listeners: listeners.All,
 		Jobs:      jobs.All,
 
+		Register: func(app *laravel.Registrar) error {
+			app.Mailer(mailer.Name, mailer.Site{})
+
+			return nil
+		},
 		Services: laravel.BuildServices(services.New),
 	}
 }
 
-// configure turns off PostgreSQL's just-in-time compiler. It takes 200 ms or more to compile a query that then runs in
+// configure sends emails with the settings of the admin panel unless .env names a mailer, and turns off PostgreSQL's just-in-time compiler. It takes 200 ms or more to compile a query that then runs in
 // 30 ms, which made every page that counts questions slow.
 func configure(cfg *config.Config, _ *config.Env) {
+	if cfg.Mail.Mailer == "log" {
+		cfg.Mail.Mailer = mailer.Name
+	}
 	cfg.Database.Init = append(cfg.Database.Init, "set jit = off")
 }
 

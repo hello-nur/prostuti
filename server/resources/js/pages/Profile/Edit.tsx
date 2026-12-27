@@ -75,6 +75,7 @@ export default function Edit({
     hasPassword,
     smsOn = false,
     newPhone = '',
+    email = { on: false, confirmed: false },
     avatars = [],
     account,
     badges,
@@ -91,6 +92,8 @@ export default function Edit({
     smsOn?: boolean;
     /** The new number that waits for its code. */
     newPhone?: string;
+    /** Whether the site sends links by email, and whether the student opened theirs. */
+    email?: { on: boolean; confirmed: boolean };
     avatars?: string[];
     account: Account;
     parents?: ParentLinks;
@@ -353,6 +356,9 @@ export default function Edit({
                         {section === 'password' && (
                             <>
                                 <PhoneNumber user={user} hasPassword={hasPassword} smsOn={smsOn} waiting={newPhone} />
+                                {email.on && !user.is_staff && hasPassword && (
+                                    <EmailAddress user={user} confirmed={email.confirmed} />
+                                )}
                                 {!user.is_staff && <PasswordForm hasPassword={hasPassword} />}
                                 {user.is_staff && (
                                     <div className="card p-4 text-sm">
@@ -583,6 +589,89 @@ function PhoneNumber({
                     <Icon name="phone" className="size-4" />
                     {user.phone ? t('Change number') : t('Add a number')}
                 </button>
+            )}
+        </section>
+    );
+}
+
+function EmailAddress({ user, confirmed }: { user: AuthUser; confirmed: boolean }) {
+    const [open, setOpen] = useState(!user.email);
+    const form = useForm({ email: user.email ?? '', current_password: '' });
+
+    return (
+        <section className="card p-5 sm:p-6" aria-labelledby="email-title">
+            <h2 id="email-title" className="text-xl font-bold">
+                {t('Email')}
+            </h2>
+            <p className="mt-0.5 text-sm text-mute">{t('If you forget your password, we send a link here.')}</p>
+            {user.email && (
+                <p className="mt-4 text-lg font-semibold break-all">
+                    {user.email}{' '}
+                    <span
+                        className={`chip align-middle ${confirmed ? 'bg-ok-soft text-ok' : 'bg-warn-soft text-warn'}`}
+                    >
+                        {confirmed ? t('Confirmed') : t('Not confirmed yet')}
+                    </span>
+                </p>
+            )}
+            {user.email && !confirmed && (
+                <p className="mt-1 text-sm text-mute">{t('Open the link in the email we sent you to confirm it.')}</p>
+            )}
+            {open ? (
+                <form
+                    className="mt-4 max-w-sm space-y-3"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        form.put('/profile/email', {
+                            preserveScroll: true,
+                            onSuccess: () => {
+                                form.reset('current_password');
+                                setOpen(false);
+                            },
+                        });
+                    }}
+                >
+                    <Field id="new-email" label={t('Your email')} error={form.errors.email}>
+                        <input
+                            id="new-email"
+                            type="email"
+                            autoComplete="email"
+                            className="field"
+                            value={form.data.email}
+                            onChange={(e) => form.setData('email', e.target.value)}
+                        />
+                    </Field>
+                    <Field id="email-password" label={t('Your password')} error={form.errors.current_password}>
+                        <input
+                            id="email-password"
+                            type="password"
+                            autoComplete="current-password"
+                            className="field"
+                            value={form.data.current_password}
+                            onChange={(e) => form.setData('current_password', e.target.value)}
+                        />
+                    </Field>
+                    <button className="btn-pri" disabled={form.processing || !form.data.email.trim()}>
+                        {t('Save and send the link')}
+                    </button>
+                </form>
+            ) : (
+                <div className="mt-3 flex flex-wrap gap-2">
+                    {!confirmed && (
+                        <button
+                            type="button"
+                            className="btn-soft"
+                            onClick={() =>
+                                router.post('/email/verification-notification', {}, { preserveScroll: true })
+                            }
+                        >
+                            {t('Send a new link')}
+                        </button>
+                    )}
+                    <button type="button" className="btn-soft" onClick={() => setOpen(true)}>
+                        {t('Change email')}
+                    </button>
+                </div>
             )}
         </section>
     );

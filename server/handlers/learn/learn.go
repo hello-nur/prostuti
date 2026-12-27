@@ -126,7 +126,7 @@ func Level(r *web.Request) *web.Response {
 	}
 	head.Merge(r, head.Head{
 		Title: level.NameEn + " MCQ practice", TitleTemplate: titles,
-		Description: fmt.Sprintf("Free %s MCQs by group, subject and chapter, with answers and explanations. %s প্রস্তুতি।", level.NameEn, level.NameBn),
+		Description: fmt.Sprintf("Free %s MCQs by group, subject and chapter. %s প্রস্তুতি।", level.NameEn, level.NameBn),
 	})
 
 	return web.View("learn.level", struct {
@@ -162,7 +162,7 @@ func Track(r *web.Request) *web.Response {
 	}
 	head.Merge(r, head.Head{
 		Title: track.NameEn + " MCQ by subject", TitleTemplate: titles,
-		Description: fmt.Sprintf("%s: chapter-wise MCQs for every subject, with answers and explanations. %s।", track.NameEn, track.NameBn),
+		Description: fmt.Sprintf("%s: chapter-wise MCQs for every subject. %s।", track.NameEn, track.NameBn),
 	})
 
 	return web.View("learn.track", trackPage{
@@ -213,7 +213,7 @@ func Subject(r *web.Request) *web.Response {
 	}
 	head.Merge(r, head.Head{
 		Title: fmt.Sprintf("%s MCQ · %s", subject.NameEn, track.NameEn), TitleTemplate: titles,
-		Description: fmt.Sprintf("%s (%s) syllabus for %s with free chapter-wise MCQs, answers and explanations.", subject.NameEn, subject.NameBn, track.NameEn),
+		Description: fmt.Sprintf("%s (%s) syllabus for %s with free chapter-wise MCQs and answers.", subject.NameEn, subject.NameBn, track.NameEn),
 	})
 
 	return web.View("learn.subject", struct {
@@ -289,7 +289,7 @@ func Chapter(r *web.Request) *web.Response {
 	}
 	head.Merge(r, head.Head{
 		Title: fmt.Sprintf("%s MCQ · %s %s", chapter.Name, subject.NameEn, track.NameEn), TitleTemplate: titles,
-		Description: fmt.Sprintf("%d MCQs on %s (%s, chapter %d) with answers and explanations. Practise free on Prostuti.", total, chapter.Name, subject.NameEn, chapter.Number),
+		Description: fmt.Sprintf("%d MCQs on %s (%s, chapter %d) with answers. Practise free on Prostuti.", total, chapter.Name, subject.NameEn, chapter.Number),
 	})
 	practise := "/register"
 	if signedIn(r) {

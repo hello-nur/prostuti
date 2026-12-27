@@ -95,6 +95,7 @@ import (
 	"app/handlers/boardanswerchecks"
 	"app/handlers/conceptcards"
 	"app/handlers/duplicatedismissals"
+	"app/handlers/emailtests"
 	"app/handlers/exammerits"
 	"app/handlers/exampublications"
 	"app/handlers/examquestions"
@@ -460,6 +461,7 @@ func Admin(route *routing.Router) {
 	settings.Get("/app", adminapp.Edit).Name("app.edit")
 	settings.Put("/app", adminapp.Update).Name("app.update")
 	settings.Put("/public-pages", adminpublicpages.Update).Name("public-pages.update")
+	settings.Post("/email-tests", emailtests.Store).Name("email-tests.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("email-tests"))
 	settings.Post("/sms-tests", smstests.Store).Name("sms-tests.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("sms-tests"))
 
 	route.Middleware(gate.Can(permissions.HelpManage)).Resource("help-articles", routing.Resource{

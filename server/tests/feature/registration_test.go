@@ -189,3 +189,32 @@ func TestResetLinksGoOnlyToVerifiedEmails(t *testing.T) {
 		t.Fatalf("password was not changed: %v", err)
 	}
 }
+
+func TestAnOptionalEmailCanResetThePassword(t *testing.T) {
+	client := tests.New(t)
+	emails := mailtest.New(client)
+	changeSettings(t, client, func(s *settings.Settings) { s.EmailReset = true })
+	student := client.Create(factories.Student.State(factories.Unverified))
+
+	// Nothing stops the student from studying, but Home offers to confirm the email.
+	client.ActingAs(&student).Get("/dashboard").AssertInertia("Dashboard").AssertProp("addEmail", true)
+
+	client.ActingAs(&student).From("/profile").Put("/profile/email", url.Values{"email": {"new@example.com"}, "current_password": {"wrong-one"}}).
+		AssertRedirectBackWithErrors("current_password")
+	other := client.Create(factories.Student)
+	client.ActingAs(&student).From("/profile").Put("/profile/email", url.Values{"email": {*other.Email}, "current_password": {"password"}}).
+		AssertRedirectBackWithErrors("email")
+	client.ActingAs(&student).From("/profile").Put("/profile/email", url.Values{"email": {"New@example.com"}, "current_password": {"password"}}).
+		AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("users", db.Values{"id": student.ID, "email": "new@example.com", "email_verified_at": nil})
+	if sent := emails.Queued[auth.VerificationEmail](); len(sent) != 1 {
+		t.Fatalf("queued %d confirmation emails, want one", len(sent))
+	}
+}
+
+func TestAnEmailCannotBeAddedWhileTheSiteSendsNone(t *testing.T) {
+	client := tests.New(t)
+	student := client.Create(factories.Student)
+	client.ActingAs(&student).Put("/profile/email", url.Values{"email": {"new@example.com"}, "current_password": {"password"}}).AssertForbidden()
+	client.ActingAs(&student).Get("/dashboard").AssertProp("addEmail", false)
+}
