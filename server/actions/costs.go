@@ -34,7 +34,7 @@ type Costs struct {
 }
 
 // DailyCosts works out the costs of the days from first to last, both Bangladesh dates: AI tokens by feature at the AI
-// price, SMS parts at the SMS price, and the monthly server bill spread evenly over the days of each month.
+// price, Claude at its own price, SMS parts at the SMS price, and the monthly server bill spread evenly over the days of each month.
 func DailyCosts(ctx context.Context, first, last time.Time, cfg settings.Settings) (Costs, error) {
 	first = time.Date(first.Year(), first.Month(), first.Day(), 0, 0, 0, 0, time.UTC)
 	last = time.Date(last.Year(), last.Month(), last.Day(), 0, 0, 0, 0, time.UTC)
@@ -57,9 +57,19 @@ func DailyCosts(ctx context.Context, first, last time.Time, cfg settings.Setting
 	}
 	ai, err := db.Select[row](ctx, `select cast(created_at + interval '6 hours' as date) as day, purpose as key,
 			cast(coalesce(sum(tokens), 0) as bigint) as n
-		from ai_requests where created_at >= ? and created_at < ? group by 1, 2`, from, to)
+		from ai_requests where provider <> 'claude' and created_at >= ? and created_at < ? group by 1, 2`, from, to)
 	if err != nil {
 		return c, fmt.Errorf("load AI costs: %w", err)
+	}
+	type paidRow struct {
+		row
+		Micros int64 `db:"micros"`
+	}
+	claude, err := db.Select[paidRow](ctx, `select cast(created_at + interval '6 hours' as date) as day, 'claude' as key,
+			cast(coalesce(sum(tokens), 0) as bigint) as n, cast(coalesce(sum(micros), 0) as bigint) as micros
+		from ai_requests where provider = 'claude' and created_at >= ? and created_at < ? group by 1, 2 having sum(micros) > 0`, from, to)
+	if err != nil {
+		return c, fmt.Errorf("load Claude costs: %w", err)
 	}
 	sms, err := db.Select[row](ctx, `select cast(created_at + interval '6 hours' as date) as day, 'sms' as key,
 			cast(coalesce(sum(segments), 0) as bigint) as n
@@ -69,23 +79,26 @@ func DailyCosts(ctx context.Context, first, last time.Time, cfg settings.Setting
 	}
 
 	lines := map[string]*CostLine{}
-	add := func(kind, key string, rows []row, price float64) {
-		for _, r := range rows {
-			i, ok := index[r.Day]
-			if !ok {
-				continue
-			}
+	put := func(kind string, r row, taka float64) {
+		if i, ok := index[r.Day]; ok {
 			l := lines[kind+":"+r.Key]
 			if l == nil {
 				l = &CostLine{Kind: kind, Key: r.Key, Taka: make([]float64, n), Count: make([]int64, n)}
 				lines[kind+":"+r.Key] = l
 			}
 			l.Count[i] += r.Count
-			l.Taka[i] += float64(r.Count) * price
+			l.Taka[i] += taka
 		}
 	}
-	add("ai", "", ai, cfg.AITakaPerMillion/1_000_000)
-	add("sms", "", sms, cfg.SMSTaka)
+	for _, r := range ai {
+		put("ai", r, float64(r.Count)*cfg.AITakaPerMillion/1_000_000)
+	}
+	for _, r := range claude {
+		put("ai", r.row, float64(r.Micros)*cfg.TakaPerDollar/1_000_000)
+	}
+	for _, r := range sms {
+		put("sms", r, float64(r.Count)*cfg.SMSTaka)
+	}
 	for _, l := range lines {
 		c.Lines = append(c.Lines, *l)
 	}

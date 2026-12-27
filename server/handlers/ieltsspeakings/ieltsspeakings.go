@@ -18,6 +18,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/ai"
 	"app/jobs"
 	"app/lang"
 	"app/models"
@@ -27,7 +28,7 @@ import (
 // studentError reports a limit or a closed test as a message on field, and anything else as a failure.
 func studentError(field string, err error) *web.Response {
 	for _, known := range []error{actions.ErrAILimit, actions.ErrSpeakingOff, actions.ErrStudyAIOff, actions.ErrSpeakingNoPrompts,
-		actions.ErrSpeakingClosed, actions.ErrSpeakingEmpty, actions.ErrSpeakingTooLong} {
+		actions.ErrSpeakingClosed, actions.ErrSpeakingEmpty, actions.ErrSpeakingTooLong, ai.ErrNoSpeechKey} {
 		if errors.Is(err, known) {
 			return web.Invalid(field, err.Error())
 		}

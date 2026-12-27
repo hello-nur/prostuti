@@ -195,7 +195,7 @@ func AIPage(ctx context.Context, kind string, id, userID int64, status string, a
 	return &AITask{Kind: kind, URL: aiURL(kind, id), Started: started != nil, Ahead: ahead, SecondsLeft: seconds}, "", nil
 }
 
-// AIProblem sorts why a request failed into what the student can do about it: no_key, key (not valid), limit, off, photo
+// AIProblem sorts why a request failed into what the student can do about it: no_key, key (not valid), limit, credit, today, off, photo
 // (nothing to read in it) or other. It is empty when nothing went wrong.
 func AIProblem(failure *string) string {
 	switch {
@@ -203,6 +203,8 @@ func AIProblem(failure *string) string {
 		return ""
 	case *failure == ErrNoAIKey.Error():
 		return "no_key"
+	case strings.Contains(*failure, ErrAILimit.Error()):
+		return "today"
 	case *failure == ErrStudyAIOff.Error():
 		return "off"
 	case *failure == errNothingRead.Error():

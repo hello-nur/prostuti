@@ -289,7 +289,7 @@ func (w *setWriter) round(ctx context.Context, c *setChapter, n, part int) {
 	if err != nil {
 		w.err = err
 		w.misses++
-		if errors.Is(err, ai.ErrBudget) {
+		if errors.Is(err, ai.ErrBudget) || errors.Is(err, ai.ErrDailyLimit) {
 			w.closed = true
 		}
 		return

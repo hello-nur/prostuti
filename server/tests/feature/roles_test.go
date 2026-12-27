@@ -319,12 +319,9 @@ func TestAdminsWithoutAISettingsKeepTheAIKeys(t *testing.T) {
 	client := tests.New(t)
 	admin := client.Create(factories.Staff(models.Admin))
 
-	client.ActingAs(&admin).Get("/admin/settings").AssertOK().AssertProp("aiEditable", false)
-	client.ActingAs(&admin).From("/admin/settings").
-		Put("/admin/settings", settingsForm(map[string]string{"groq_key": "gsk_not_allowed"})).
-		AssertRedirectBackWithoutErrors()
-	client.AssertDatabaseMissing("audit_logs", db.Values{"action": "settings.updated", "changes": `{"groq_key":"changed"}`})
-	client.ActingAs(&admin).Get("/admin/settings").AssertProp("secrets.groq_key", "")
+	client.ActingAs(&admin).Get("/admin/ai-services").AssertForbidden()
+	client.ActingAs(&admin).Put("/admin/ai-services", aiServicesForm(map[string]string{"groq_key": "gsk_not_allowed"})).AssertForbidden()
+	client.ActingAs(&admin).Post("/admin/ai-services/test", url.Values{"service": {"groq"}}).AssertForbidden()
 }
 
 func TestSharedPropsListThePermissions(t *testing.T) {

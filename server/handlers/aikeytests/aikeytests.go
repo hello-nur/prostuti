@@ -1,10 +1,12 @@
-// Package aikeytests checks that the student's saved Groq key works, with one tiny request.
+// Package aikeytests checks that one of the student's saved keys works, with one tiny request.
 package aikeytests
 
 import (
 	"time"
 
 	"go.laravel.com/inertia"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/actions"
@@ -12,33 +14,48 @@ import (
 	"app/lang"
 	"app/models"
 	"app/services"
+	"app/settings"
 )
 
-func Store(r *web.Request) *web.Response {
-	key, err := actions.StudentAIKey(r, models.CurrentUser(r).ID)
-	if err != nil {
-		return web.Fail(err)
-	}
-	if key.Groq() == "" {
-		return web.Invalid("groq_key", "Save your Groq key first, then test it.")
-	}
-	site, err := services.AI(r)
-	if err != nil {
-		return web.Fail(err)
-	}
+// Test names the service to check; without one it is Groq, which was the only service before.
+type Test struct {
+	Service string `json:"service"`
+}
 
-	client := ai.Client{GroqKey: key.Groq(), GroqModels: site.GroqModels, OwnKey: true}
-	started := time.Now()
-	_, err = client.JSON(r, ai.Request{
-		Purpose: "key_test", UserID: &models.CurrentUser(r).ID,
-		System: "You check that an API key works.", Prompt: `Reply with the JSON {"ok": true}.`,
-		Timeout: 20 * time.Second,
-	}, nil)
+func (f *Test) Rules() validation.Rules {
+	return validation.For(f, rule.Field(&f.Service, rule.In("", settings.Groq, settings.Gemini, settings.Claude)))
+}
+
+func Store(r *web.Request) *web.Response {
+	form, err := r.Validate[Test]()
 	if err != nil {
-		inertia.Flash(r, "error", "Groq: "+lang.Text(r, ai.Reason(err)))
+		return web.Fail(err)
+	}
+	service := form.Service
+	if service == "" {
+		service = settings.Groq
+	}
+	user := models.CurrentUser(r)
+	keys, err := actions.StudentAIKey(r, user.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if keys.Get(service) == "" {
+		return web.Invalid(service+"_key", "Save your key first, then test it.")
+	}
+	client, err := services.AIFor(r, func(string, settings.AIService) bool { return false })
+	if err != nil {
+		return web.Fail(err)
+	}
+	client.SetKey(service, keys.Get(service))
+	client.Own = map[string]bool{service: true}
+
+	name := actions.AIServiceTitles[service] + ": "
+	took, err := client.Ping(r, &user.ID)
+	if err != nil {
+		inertia.Flash(r, "error", name+lang.Text(r, ai.Reason(err)))
 	} else {
-		took := time.Since(started).Round(100 * time.Millisecond).String()
-		inertia.Flash(r, "toast", "Groq: "+lang.Text(r, "working")+" ("+took+")")
+		inertia.Flash(r, "toast", name+lang.Text(r, "working")+" ("+took.Round(100*time.Millisecond).String()+")")
 	}
 
 	return web.Back()

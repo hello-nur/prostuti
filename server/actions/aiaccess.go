@@ -1,6 +1,7 @@
 package actions
 
 import (
+	"cmp"
 	"context"
 	"errors"
 
@@ -15,7 +16,7 @@ import (
 
 var (
 	ErrStudyAIOff = errors.New("AI practice and the tutor are turned off right now")
-	ErrAILimit    = errors.New("you have used today's AI limit: try again tomorrow, or practise the question bank")
+	ErrAILimit    = ai.ErrDailyLimit
 	// ErrNoAIKey is for a student who has to add their own key first. Code that only asks whether AI is off for the
 	// student finds it by ErrStudyAIOff.
 	ErrNoAIKey error = noAIKey{}
@@ -24,13 +25,13 @@ var (
 type noAIKey struct{}
 
 func (noAIKey) Error() string {
-	return "Add your own free Groq key on your profile first, then AI works on your account."
+	return "Add your own AI key on your profile first, then AI works on your account."
 }
 
 func (noAIKey) Is(target error) bool { return target == ErrStudyAIOff }
 
-// AIAccess is how a student may use AI right now: on their own key with no daily limit, or, when an admin shares the
-// site's key, on that with the limits from Settings (a limit of 0 means none).
+// AIAccess is how a student may use AI right now: on their own keys with no daily limit, or, when an admin lets them use
+// the site's, on those with the limits from the admin panel (a limit of 0 means none).
 type AIAccess struct {
 	Client *ai.Client
 	OwnKey bool
@@ -46,8 +47,8 @@ func (a AIAccess) limited(limit int) int {
 	return limit
 }
 
-// StudentAI returns the AI a student's own requests run on. Their key serves only their account. Without one there is no
-// AI, unless an admin shares the site's key with students and it is set and within its monthly budget.
+// StudentAI returns the AI a person's own requests run on. Their keys serve only their account, for the services where an
+// admin allows that. Someone without a key gets the site's keys that an admin lets them use, while the budget lasts.
 func StudentAI(ctx context.Context, userID int64) (AIAccess, settings.Settings, error) {
 	cfg, err := settings.Get(ctx)
 	if err != nil {
@@ -56,32 +57,79 @@ func StudentAI(ctx context.Context, userID int64) (AIAccess, settings.Settings, 
 	if !cfg.StudentAI {
 		return AIAccess{}, cfg, ErrStudyAIOff
 	}
-	site, err := services.AI(ctx)
+	keys, err := StudentAIKey(ctx, userID)
 	if err != nil {
 		return AIAccess{}, cfg, err
 	}
-	key, err := StudentAIKey(ctx, userID)
+	staff, err := isStaff(ctx, userID)
 	if err != nil {
 		return AIAccess{}, cfg, err
 	}
-	if key.Groq() != "" {
-		own := *site
-		// Students add Groq keys only; a Gemini key saved before that rule is not used.
-		own.GroqKey, own.GeminiKey, own.OwnKey = key.Groq(), "", true
 
-		return AIAccess{Client: &own, OwnKey: true}, cfg, nil
-	}
-	if !cfg.ShareSiteAI {
-		return AIAccess{}, cfg, ErrNoAIKey
-	}
-	if on, err := siteReady(ctx, site); err != nil || !on {
-		if err == nil {
-			err = ErrNoAIKey
+	saved := cfg.AIServices()
+	own := map[string]bool{}
+	// Without a service to add a key for, there is nothing a person can do: AI is off for them.
+	none := ErrStudyAIOff
+	for _, name := range settings.AIServiceNames {
+		if s := saved.Get(name); s.On && s.OwnKeys {
+			none = ErrNoAIKey
+			if keys.Get(name) != "" {
+				own[name] = true
+			}
 		}
+	}
+	client, err := services.AIFor(ctx, func(name string, s settings.AIService) bool {
+		// Beside keys of their own, a person keeps the site's Claude when an admin gave it to them.
+		return s.Lets(userID, staff) && (len(own) == 0 || name == settings.Claude)
+	})
+	if err != nil {
 		return AIAccess{}, cfg, err
 	}
+	if len(own) > 0 {
+		client.Own = own
+		for name := range own {
+			client.SetKey(name, keys.Get(name))
+		}
 
-	return AIAccess{Client: site}, cfg, nil
+		return AIAccess{Client: client, OwnKey: true}, cfg, nil
+	}
+	if on, err := client.Open(ctx); err != nil || !on {
+		return AIAccess{}, cfg, cmp.Or(err, none)
+	}
+
+	return AIAccess{Client: client}, cfg, nil
+}
+
+// StaffAI is the AI a staff member's work with questions runs on: the site's Groq and Gemini keys, and Claude when an
+// admin gave it to them. Without a person it is the site's own work.
+func StaffAI(ctx context.Context, userID *int64) (*ai.Client, error) {
+	if userID == nil {
+		return services.AI(ctx)
+	}
+	staff, err := isStaff(ctx, *userID)
+	if err != nil {
+		return nil, err
+	}
+	client, err := services.AIFor(ctx, func(name string, s settings.AIService) bool {
+		return s.On && name != settings.Claude || s.Lets(*userID, staff)
+	})
+	if err != nil {
+		return nil, err
+	}
+	// The daily limits of Groq and Gemini are for what people ask AI for themselves.
+	delete(client.PerDay, settings.Groq)
+	delete(client.PerDay, settings.Gemini)
+
+	return client, nil
+}
+
+func isStaff(ctx context.Context, userID int64) (bool, error) {
+	user, err := model.Find[models.User](ctx, userID)
+	if db.IsNotFound(err) {
+		return false, nil
+	}
+
+	return err == nil && user.IsStaff(), err
 }
 
 // What a student's pages show about AI: it is off for everyone, they need a key first, or it works.
@@ -119,18 +167,9 @@ func SiteAIOn(ctx context.Context) bool {
 	if err != nil {
 		return false
 	}
-	on, err := siteReady(ctx, site)
+	on, err := site.Open(ctx)
 
 	return err == nil && on
-}
-
-func siteReady(ctx context.Context, site *ai.Client) (bool, error) {
-	if !site.Configured() {
-		return false, nil
-	}
-	over, err := site.OverBudget(ctx)
-
-	return !over, err
 }
 
 // StudentAIKey returns the student's saved keys, empty when they have none.

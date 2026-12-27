@@ -63,9 +63,7 @@ export default function BoardIndex({ board, items }: { board: Page; items: Pagin
             {board.needs_key && (
                 <p className="mt-2 text-sm">
                     <Icon name="key" className="mr-1 inline size-4 align-[-3px] text-warn" />
-                    {t(
-                        'Want an answer in a minute or two? With your own free Groq key, the AI tutor answers you here.',
-                    )}{' '}
+                    {t('Want an answer in a minute or two? With your own AI key, the AI tutor answers you here.')}{' '}
                     <Link href="/profile?section=ai" className="font-medium text-pri underline">
                         {t('Add my key')}
                     </Link>

@@ -15,7 +15,6 @@ import (
 	"app/catalog"
 	"app/jobs"
 	"app/models"
-	"app/services"
 )
 
 func Create(r *web.Request) *web.Response {
@@ -35,7 +34,7 @@ func Create(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	client, err := services.AI(r)
+	client, err := actions.StaffAI(r, &models.CurrentUser(r).ID)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -65,12 +64,12 @@ func (f *DraftRequest) Rules() validation.Rules {
 }
 
 func Store(r *web.Request) *web.Response {
-	client, err := services.AI(r)
+	client, err := actions.StaffAI(r, &models.CurrentUser(r).ID)
 	if err != nil {
 		return web.Fail(err)
 	}
 	if !client.Configured() {
-		return web.Invalid("chapter_id", "Add a Groq or Gemini key in Admin → Settings first.")
+		return web.Invalid("chapter_id", "Add a Groq or Gemini key in Admin → AI services first.")
 	}
 
 	form, err := r.Validate[DraftRequest]()

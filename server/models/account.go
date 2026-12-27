@@ -101,34 +101,39 @@ func NewTutorChat(userID int64) TutorChat {
 	return TutorChat{UserID: userID, UUID: str.UUID(), Title: NewTutorChatTitle}
 }
 
-// AIKey is a student's own Groq or Gemini key, used for their tutor chats, and their AI sets when they say so,
-// instead of the site's key.
+// AIKey holds a student's own keys for the AI services. What they ask AI runs on these instead of the site's keys.
 // Keys are stored encrypted and never sent back to the browser.
 type AIKey struct {
 	ID        int64                    `json:"-"`
 	UserID    int64                    `json:"-"`
 	GroqKey   *crypt.Encrypted[string] `json:"-"`
 	GeminiKey *crypt.Encrypted[string] `json:"-"`
+	ClaudeKey *crypt.Encrypted[string] `json:"-"`
 	CreatedAt time.Time                `json:"-"`
 	UpdatedAt time.Time                `json:"-"`
 }
 
 func (AIKey) TableName() string { return "ai_keys" }
 
-// Groq returns the Groq key, or "" when none is saved.
-func (k AIKey) Groq() string {
-	if k.GroqKey == nil {
-		return ""
+// Box returns the field that holds the key of one service, or nil for a service there is none of.
+func (k *AIKey) Box(service string) **crypt.Encrypted[string] {
+	switch service {
+	case "groq":
+		return &k.GroqKey
+	case "gemini":
+		return &k.GeminiKey
+	case "claude":
+		return &k.ClaudeKey
 	}
 
-	return k.GroqKey.Value
+	return nil
 }
 
-// Gemini returns the Gemini key, or "" when none is saved.
-func (k AIKey) Gemini() string {
-	if k.GeminiKey == nil {
-		return ""
+// Get returns the key of one service, or "" when none is saved.
+func (k *AIKey) Get(service string) string {
+	if box := k.Box(service); box != nil && *box != nil {
+		return (*box).Value
 	}
 
-	return k.GeminiKey.Value
+	return ""
 }

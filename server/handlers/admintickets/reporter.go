@@ -121,7 +121,8 @@ func studyOf(r *web.Request, u *models.User) (*study, error) {
 			coalesce(sc.name_en, s.institution) as school, s.district, s.target_exam,
 			cast((select count(*) from attempts a where a.user_id = s.user_id and a.submitted_at is not null) as integer) as tests,
 			cast(coalesce((select sum(points) from xp_events x where x.user_id = s.user_id), 0) as integer) as xp,
-			coalesce((select concat_ws(', ', case when k.groq_key is not null then 'Groq' end, case when k.gemini_key is not null then 'Gemini' end)
+			coalesce((select concat_ws(', ', case when k.groq_key is not null then 'Groq' end, case when k.gemini_key is not null then 'Gemini' end,
+				case when k.claude_key is not null then 'Claude' end)
 				from ai_keys k where k.user_id = s.user_id), '') as own_ai_key,
 			coalesce(st.current, 0) as current, coalesce(st.freezes, 0) as freezes, st.last_active_on
 		from students s

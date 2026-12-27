@@ -2,7 +2,6 @@
 package ai
 
 import (
-	"cmp"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -24,8 +23,9 @@ import (
 )
 
 var (
-	ErrNotConfigured = errors.New("no AI key is set: add a Groq or Gemini key in Admin → Settings (or GROQ_API_KEY / GEMINI_API_KEY in .env)")
-	ErrBudget        = errors.New("this month's AI budget is used up: raise it in Admin → Settings")
+	ErrNotConfigured = errors.New("no AI key is set: add one in Admin → AI services (or GROQ_API_KEY / GEMINI_API_KEY in .env)")
+	ErrBudget        = errors.New("this month's AI budget is used up: raise it in Admin → AI services")
+	ErrDailyLimit    = errors.New("you have used today's AI limit: try again tomorrow, or practise the question bank")
 )
 
 type Client struct {
@@ -37,11 +37,17 @@ type Client struct {
 	GeminiModels []string
 	// GeminiReaders are the Gemini models that read textbook pages.
 	GeminiReaders []string
-	// MonthlyTokens caps the tokens all AI calls may use in a calendar month; 0 means no cap...
-	MonthlyTokens int
-	// OwnKey means the keys are a student's own: their calls skip the site's monthly budget and are logged
-	// without tokens, so they never count as the site's AI cost.
-	OwnKey bool
+	ClaudeKey     string
+	ClaudeModel   string
+	// MonthlyTokens caps the tokens all Groq and Gemini calls may use in a calendar month; 0 means no cap. Claude is paid
+	// by the request, so it has a cap in US dollars instead, where 0 means it may spend nothing.
+	MonthlyTokens  int
+	MonthlyDollars float64
+	// PerDay is how many requests a person may send to each provider in 24 hours; 0 or none means no limit.
+	PerDay map[string]int
+	// Own names the providers whose key is the student's own: their calls skip the site's budgets and daily limits and are
+	// logged without tokens or cost, so they never count as the site's AI cost.
+	Own map[string]bool
 }
 
 type Request struct {
@@ -83,8 +89,20 @@ type Image struct {
 	Data []byte
 }
 
+// SetKey changes the key of one provider; an empty key leaves the provider out.
+func (c *Client) SetKey(provider, key string) {
+	switch provider {
+	case "groq":
+		c.GroqKey = key
+	case "gemini":
+		c.GeminiKey = key
+	case claude:
+		c.ClaudeKey = key
+	}
+}
+
 func (c *Client) Configured() bool {
-	return c.GroqKey != "" || c.GeminiKey != ""
+	return c.GroqKey != "" || c.GeminiKey != "" || c.ClaudeKey != ""
 }
 
 // Browses reports whether one of the site's models can search the web.
@@ -104,20 +122,22 @@ func (c *Client) JSON(ctx context.Context, req Request, check func(text string) 
 	if req.Timeout == 0 {
 		req.Timeout = 60 * time.Second
 	}
-	if !c.OwnKey {
-		if over, err := c.OverBudget(ctx); err != nil || over {
-			return "", cmp.Or(err, ErrBudget)
-		}
+	calls, err := c.within(ctx, c.calls(len(req.Images) > 0), req.UserID)
+	if err != nil {
+		return "", err
 	}
 
-	calls := preferred(c.calls(len(req.Images) > 0), req.Prefer)
+	calls = preferred(calls, req.Prefer)
 	if req.browse != nil {
 		calls = slices.DeleteFunc(calls, func(c call) bool { return !browses(c) })
 		if len(calls) == 0 {
 			return "", ErrNoBrowser
 		}
 	}
-	if req.Only && len(calls) > 0 && calls[0].provider == req.Prefer {
+	if len(calls) == 0 {
+		return "", ErrNotConfigured
+	}
+	if req.Only && calls[0].provider == req.Prefer {
 		calls = slices.DeleteFunc(calls, func(c call) bool { return c.provider != req.Prefer })
 	}
 	if req.Careful {
@@ -203,43 +223,16 @@ func (c *Client) try(ctx context.Context, req Request, call call, check func(str
 			on(piece)
 		}
 	}
-	text, tokens, err := call.run(ctx, req)
+	text, used, err := call.run(ctx, req)
 	if err == nil && check != nil {
 		err = check(text)
 	}
-	c.log(ctx, req, call, started, tokens, err)
+	c.log(ctx, req, call, started, used, err)
 	if err != nil && sent {
 		req.OnText("")
 	}
 
 	return text, err
-}
-
-// OverBudget reports whether this month's AI calls have used the monthly token cap.
-func (c *Client) OverBudget(ctx context.Context) (bool, error) {
-	if c.MonthlyTokens <= 0 {
-		return false, nil
-	}
-
-	used, err := MonthTokens(ctx)
-	if err != nil {
-		return false, err
-	}
-
-	return used >= c.MonthlyTokens, nil
-}
-
-// MonthTokens returns the tokens all AI calls used since the start of this month.
-func MonthTokens(ctx context.Context) (int, error) {
-	now := date.Now(ctx)
-	start := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location())
-
-	used, err := model.Query[models.AIRequest]().WhereGe("created_at", start).Sum[*int64](ctx, "tokens")
-	if err != nil || used == nil {
-		return 0, err
-	}
-
-	return int(*used), nil
 }
 
 // MaxWait is the longest the client waits for a rate limit to clear before trying the next model...
@@ -306,23 +299,42 @@ func wait(ctx context.Context, d time.Duration) bool {
 type call struct {
 	provider string
 	model    string
-	run      func(context.Context, Request) (string, int, error)
+	run      func(context.Context, Request) (string, usage, error)
 }
 
+// usage is what one request took: its tokens and, for Claude, its price in millionths of a US dollar.
+type usage struct {
+	tokens int
+	micros int64
+}
+
+// counted is a run that only knows its tokens.
+func counted(run func(context.Context, string, Request) (string, int, error), model string) func(context.Context, Request) (string, usage, error) {
+	return func(ctx context.Context, req Request) (string, usage, error) {
+		text, tokens, err := run(ctx, model, req)
+		return text, usage{tokens: tokens}, err
+	}
+}
+
+// calls lists the models to ask, the first one first. Claude leads because only people who were given it, or who pay for
+// it themselves, have it.
 func (c *Client) calls(images bool) []call {
 	var calls []call
+	if c.ClaudeKey != "" {
+		calls = append(calls, call{claude, c.ClaudeModel, func(ctx context.Context, req Request) (string, usage, error) { return c.claude(ctx, req) }})
+	}
 	groq := c.GroqModels
 	if images {
 		groq = c.GroqVision
 	}
 	if c.GroqKey != "" {
 		for _, m := range groq {
-			calls = append(calls, call{"groq", m, func(ctx context.Context, req Request) (string, int, error) { return c.groq(ctx, m, req) }})
+			calls = append(calls, call{"groq", m, counted(c.groq, m)})
 		}
 	}
 	if c.GeminiKey != "" {
 		for _, m := range c.GeminiModels {
-			calls = append(calls, call{"gemini", m, func(ctx context.Context, req Request) (string, int, error) { return c.gemini(ctx, m, req) }})
+			calls = append(calls, call{"gemini", m, counted(c.gemini, m)})
 		}
 	}
 
@@ -620,7 +632,7 @@ func geminiParts(req Request) []map[string]any {
 	return parts
 }
 
-func (c *Client) log(ctx context.Context, req Request, call call, started time.Time, tokens int, err error) {
+func (c *Client) log(ctx context.Context, req Request, call call, started time.Time, used usage, err error) {
 	entry := models.AIRequest{
 		UserID:    req.UserID,
 		AIBatchID: req.BatchID,
@@ -629,17 +641,19 @@ func (c *Client) log(ctx context.Context, req Request, call call, started time.T
 		Model:     call.model,
 		OK:        err == nil,
 		Millis:    int(date.Now(ctx).Sub(started).Milliseconds()),
-		Tokens:    tokens,
+		Tokens:    used.tokens,
+		Micros:    used.micros,
 	}
-	if c.OwnKey {
-		entry.Purpose, entry.Tokens = req.Purpose+"_own_key", 0
+	if c.Own[call.provider] {
+		entry.Purpose, entry.Tokens, entry.Micros = req.Purpose+ownKey, 0, 0
 	}
 	if err != nil {
 		msg := short(err.Error())
 		entry.Error = &msg
 	}
 
-	_ = model.Create(ctx, &entry)
+	// A request whose time ran out was still paid for, so it counts.
+	_ = model.Create(context.WithoutCancel(ctx), &entry)
 }
 
 // rejectedJSON returns the answer Groq refused because its own JSON check failed: the caller's check is more forgiving...

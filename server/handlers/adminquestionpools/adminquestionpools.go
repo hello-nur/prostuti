@@ -156,7 +156,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if !client.Configured() {
-		return web.Invalid("type", "Add a Groq or Gemini key in Admin → Settings first.")
+		return web.Invalid("type", "Add a Groq or Gemini key in Admin → AI services first.")
 	}
 	order := actions.PoolOrder{ChapterID: chapter.ID, Type: models.QuestionType(form.Type), Count: 12}
 	if order.Type == models.CQ {

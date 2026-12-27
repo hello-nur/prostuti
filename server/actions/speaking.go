@@ -62,6 +62,9 @@ func SpeakingOpen(ctx context.Context, userID int64) (int, error) {
 	if cfg.SpeakingPerDay <= 0 {
 		return 0, ErrSpeakingOff
 	}
+	if access.Client.GroqKey == "" {
+		return 0, ai.ErrNoSpeechKey
+	}
 	limit := access.limited(cfg.SpeakingPerDay)
 	if limit == 0 {
 		return 0, nil

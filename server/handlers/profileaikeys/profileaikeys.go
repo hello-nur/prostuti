@@ -1,8 +1,9 @@
-// Package profileaikeys saves the student's own Groq key, which every AI feature on their account runs on. The key is
-// stored encrypted and never sent back to the browser: the profile only shows whether it is set.
+// Package profileaikeys saves the student's own keys for the AI services, which every AI feature on their account runs on.
+// A key is stored encrypted and never sent back to the browser: the profile only shows whether it is set.
 package profileaikeys
 
 import (
+	"slices"
 	"strings"
 
 	"go.laravel.com/crypt"
@@ -14,22 +15,22 @@ import (
 	"app/actions"
 	"app/lang"
 	"app/models"
+	"app/settings"
 )
 
-const (
-	Groq   = "groq"
-	Gemini = "gemini"
-)
-
-// Status says which keys the student has saved, with each key's last four characters so they can tell them apart. A
-// Gemini key from before keys were Groq only is no longer used, but the student can still see and remove it.
+// Status says which keys the student has saved, with each key's last four characters so they can tell them apart. A key
+// for a service that was turned off is not used, but the student can still see and remove it.
 func Status(r *web.Request, userID int64) (map[string]any, error) {
-	key, err := actions.StudentAIKey(r, userID)
+	keys, err := actions.StudentAIKey(r, userID)
 	if err != nil {
 		return nil, err
 	}
+	status := map[string]any{}
+	for _, name := range settings.AIServiceNames {
+		status[name] = hint(keys.Get(name))
+	}
 
-	return map[string]any{"groq": hint(key.Groq()), "gemini": hint(key.Gemini())}, nil
+	return status, nil
 }
 
 func hint(key string) *string {
@@ -42,35 +43,55 @@ func hint(key string) *string {
 }
 
 type Keys struct {
-	GroqKey string `json:"groq_key"`
+	GroqKey   string `json:"groq_key"`
+	GeminiKey string `json:"gemini_key"`
+	ClaudeKey string `json:"claude_key"`
 }
 
 func (f *Keys) Rules() validation.Rules {
-	return validation.For(f, rule.Field(&f.GroqKey, rule.Max(200), rule.Regex(`^\S*$`)))
+	return validation.For(f,
+		rule.Field(&f.GroqKey, rule.Max(200), rule.Regex(`^\S*$`)),
+		rule.Field(&f.GeminiKey, rule.Max(200), rule.Regex(`^\S*$`)),
+		rule.Field(&f.ClaudeKey, rule.Max(200), rule.Regex(`^\S*$`)),
+	)
 }
 
-// Update saves the key the student typed.
+// Update saves the keys the student typed; an empty one keeps what is saved.
 func Update(r *web.Request) *web.Response {
 	form, err := r.Validate[Keys]()
 	if err != nil {
 		return web.Fail(err)
 	}
-	groq := strings.TrimSpace(form.GroqKey)
-	if groq == "" {
-		return web.Invalid("groq_key", "Paste your Groq key first.")
-	}
-	// A key from another website would only fail later with a confusing error.
-	if !strings.HasPrefix(groq, "gsk_") {
-		return web.Invalid("groq_key", "This is not a Groq key. A Groq key starts with gsk_.")
-	}
-
-	key, err := actions.StudentAIKey(r, models.CurrentUser(r).ID)
+	open, err := actions.KeyServices(r)
 	if err != nil {
 		return web.Fail(err)
 	}
-	v := crypt.NewEncrypted(groq)
-	key.GroqKey = &v
-	if err := save(r, &key); err != nil {
+	keys, err := actions.StudentAIKey(r, models.CurrentUser(r).ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	typed := map[string]string{settings.Groq: form.GroqKey, settings.Gemini: form.GeminiKey, settings.Claude: form.ClaudeKey}
+	saved := false
+	for _, name := range settings.AIServiceNames {
+		key := strings.TrimSpace(typed[name])
+		if key == "" {
+			continue
+		}
+		if !slices.ContainsFunc(open, func(s actions.KeyService) bool { return s.Key == name }) {
+			return web.Invalid(name+"_key", "This AI service is not in use right now.")
+		}
+		if problem := actions.AIKeyProblem(name, key); problem != "" {
+			return web.Invalid(name+"_key", problem)
+		}
+		v := crypt.NewEncrypted(key)
+		*keys.Box(name) = &v
+		saved = true
+	}
+	if !saved {
+		return web.Invalid("groq_key", "Paste your key first.")
+	}
+	if err := save(r, &keys); err != nil {
 		return web.Fail(err)
 	}
 
@@ -78,23 +99,18 @@ func Update(r *web.Request) *web.Response {
 	return web.Back()
 }
 
-// Destroy removes one saved key: groq or gemini.
+// Destroy removes the saved key of one service.
 func Destroy(r *web.Request) *web.Response {
-	provider := r.PathValue("provider")
-	if provider != Groq && provider != Gemini {
-		return web.Abort(404)
-	}
-
-	key, err := actions.StudentAIKey(r, models.CurrentUser(r).ID)
+	keys, err := actions.StudentAIKey(r, models.CurrentUser(r).ID)
 	if err != nil {
 		return web.Fail(err)
 	}
-	if provider == Groq {
-		key.GroqKey = nil
-	} else {
-		key.GeminiKey = nil
+	box := keys.Box(r.PathValue("provider"))
+	if box == nil {
+		return web.Abort(404)
 	}
-	if err := save(r, &key); err != nil {
+	*box = nil
+	if err := save(r, &keys); err != nil {
 		return web.Fail(err)
 	}
 
@@ -102,17 +118,17 @@ func Destroy(r *web.Request) *web.Response {
 	return web.Back()
 }
 
-// save keeps the row while it holds a key, and deletes it once both are gone.
-func save(r *web.Request, key *models.AIKey) error {
+// save keeps the row while it holds a key, and deletes it once all are gone.
+func save(r *web.Request, keys *models.AIKey) error {
 	switch {
-	case key.GroqKey == nil && key.GeminiKey == nil:
-		if key.ID == 0 {
+	case keys.GroqKey == nil && keys.GeminiKey == nil && keys.ClaudeKey == nil:
+		if keys.ID == 0 {
 			return nil
 		}
-		return model.Delete(r, key)
-	case key.ID == 0:
-		return model.Create(r, key)
+		return model.Delete(r, keys)
+	case keys.ID == 0:
+		return model.Create(r, keys)
 	default:
-		return model.Save(r, key)
+		return model.Save(r, keys)
 	}
 }

@@ -45,7 +45,7 @@ func TestWithoutTheirOwnKeyAStudentSendsNothingToAI(t *testing.T) {
 	as.From("/ask").Post("/ask", url.Values{"subject_id": {id(chapter.SubjectID)}, "body": {"Why does ice float on water in winter?"}}).AssertRedirectBackWithoutErrors()
 	client.AssertDatabaseHas("board_questions", db.Values{"user_id": student.ID, "status": models.BoardPending, "ai_status": nil})
 
-	// A Gemini key saved in the past does not count either, and another student's key is only theirs.
+	// A key for a service that does not take students' keys does not count either, and another student's key is only theirs.
 	gemini := crypt.NewEncrypted("AIzaOld")
 	if err := model.Create(client.Context(), &models.AIKey{UserID: student.ID, GeminiKey: &gemini}); err != nil {
 		t.Fatal(err)
@@ -67,7 +67,7 @@ func TestWithoutTheirOwnKeyAStudentSendsNothingToAI(t *testing.T) {
 	}
 }
 
-func TestAStudentSavesOnlyAGroqKey(t *testing.T) {
+func TestAStudentSavesAKeyOnlyForAServiceThatTakesThem(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.Student)
 	gemini := crypt.NewEncrypted("AIzaOld1234")
@@ -75,7 +75,7 @@ func TestAStudentSavesOnlyAGroqKey(t *testing.T) {
 		t.Fatal(err)
 	}
 	as := client.ActingAs(&student).From("/profile")
-	as.Put("/profile/ai-keys", url.Values{"gemini_key": {"AIzaNew"}}).AssertRedirectBackWithErrors("groq_key")
+	as.Put("/profile/ai-keys", url.Values{"gemini_key": {"AIzaNew"}}).AssertRedirectBackWithErrors("gemini_key")
 	as.Put("/profile/ai-keys", url.Values{"groq_key": {"gsk_mine"}}).AssertRedirectBackWithoutErrors()
 	as.Get("/profile").AssertOK().AssertProp("aiKeys.groq", "…mine").AssertProp("aiKeys.gemini", "…1234").AssertProp("aiState", "on")
 	as.Delete("/profile/ai-keys/gemini").AssertRedirectBackWithoutErrors()

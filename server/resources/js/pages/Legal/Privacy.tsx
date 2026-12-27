@@ -55,11 +55,14 @@ export default function Privacy() {
             <h2>AI features</h2>
             <p>
                 AI practice and the AI tutor send your question or message, with the chapter it is about, to an AI
-                provider (currently Groq) to write a reply. Photos of questions and answers, and your IELTS answers and
-                recordings, are sent the same way when you ask AI to explain, mark or score them. We do not send your
-                name, email or phone number with it. AI on your account runs on the Groq key you save on your profile.
-                We keep that key encrypted and use it only for your own requests; you can remove it at any time.
-                Questions written for one student may be shown to others, without saying who asked for them.
+                provider (Groq, Google Gemini or Anthropic Claude) to write a reply. Photos of questions and answers,
+                and your IELTS answers and recordings, are sent the same way when you ask AI to explain, mark or score
+                them. We do not send your name, email or phone number with it. AI on your account runs on the keys you
+                save on your profile, or on Prostuti’s own key when we share it with you. We keep your keys encrypted,
+                send each one only to its own service, and use it only for your own requests; you can remove it at any
+                time. On a free plan, a provider may use what is sent to improve its products, so do not write private
+                things to the AI. Questions written for one student may be shown to others, without saying who asked for
+                them.
             </p>
 
             <h2>Who can see your data</h2>

@@ -135,7 +135,7 @@ export default function Index({
     saved: number;
     friends?: Friend[];
 }) {
-    const { auth, aiState, aiPending } = usePage<SharedProps>().props;
+    const { auth, aiState, aiPending, keyServices } = usePage<SharedProps>().props;
     const user = auth.user!;
     const form = useForm({ message: '' });
     const [asking, setAsking] = useState('');
@@ -428,10 +428,14 @@ export default function Index({
                                         'You are using Prostuti’s shared tutor{0}.',
                                         left !== null ? t(': {0} of {1} questions left today', left, limit) : '',
                                     )}{' '}
-                                    <Link href="/profile?section=ai" className="font-medium text-pri underline">
-                                        {t('Add your own free Groq key')}
-                                    </Link>{' '}
-                                    {t('for no daily limit.')}
+                                    {!!keyServices?.length && (
+                                        <>
+                                            <Link href="/profile?section=ai" className="font-medium text-pri underline">
+                                                {t('Add your own AI key')}
+                                            </Link>{' '}
+                                            {t('for no daily limit.')}
+                                        </>
+                                    )}
                                 </p>
                             )}
 

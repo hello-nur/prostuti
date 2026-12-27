@@ -469,7 +469,8 @@ export default function Show({
                                 attempt.settings?.count,
                                 questions.length,
                             )}{' '}
-                            {problem === 'limit' && t('Your free Groq limit ran out before the rest.')}
+                            {(problem === 'limit' || problem === 'today') &&
+                                t('Your AI limit ran out before the rest.')}
                         </p>
                     )}
                     {waiting && exam && <Waiting exam={exam} />}

@@ -1,6 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
-import AIKeySteps from '@/components/AIKeySteps';
+import AIKeySteps, { KeyAgeNote, PriceChip, useKeyServices } from '@/components/AIKeySteps';
 import Icon from '@/components/Icon';
 import { t } from '@/lib/lang';
 import type { AITask, SharedProps } from '@/types';
@@ -20,18 +20,37 @@ export function AskSupport({ className = 'btn-soft' }: { className?: string }) {
 /** Shown instead of an AI feature until the student has a key of their own. */
 export function AIKeyNeeded({ className = 'mt-6' }: { className?: string }) {
     const { site } = usePage<SharedProps>().props;
+    const services = useKeyServices();
     return (
         <section className={`card p-5 sm:p-6 ${className}`} aria-labelledby="ai-key-needed">
             <h2 id="ai-key-needed" className="flex items-center gap-2 text-lg font-semibold">
                 <Icon name="key" className="size-5 shrink-0 text-warn" />
-                {t('AI needs your own free key')}
+                {t('AI needs your own key')}
             </h2>
             <p className="mt-1 text-sm text-mute">
                 {t(
-                    'A key lets AI work on your account only. It is free, takes about two minutes, and you do it once. Until then nothing is sent to AI, and the question bank works as always.',
+                    'A key lets AI work on your account only. You add it once, and one key is enough. Until then nothing is sent to AI, and the question bank works as always.',
                 )}
             </p>
-            <AIKeySteps />
+            {services.map((service) => (
+                <details
+                    key={service.key}
+                    className="mt-3 rounded-xl border border-line p-4"
+                    open={services.length === 1}
+                >
+                    <summary className="cursor-pointer font-semibold">
+                        {t('How to get a {0} key', service.name)} <PriceChip free={service.free} />
+                    </summary>
+                    <AIKeySteps
+                        service={service}
+                        last={t(
+                            'Press “Add my key” below, paste the key in the {0} box, and press Save.',
+                            service.name,
+                        )}
+                    />
+                </details>
+            ))}
+            <KeyAgeNote />
             <div className="mt-5 flex flex-wrap gap-2">
                 <Link href="/profile?section=ai" className="btn-pri">
                     <Icon name="key" className="size-4" />
@@ -51,15 +70,22 @@ export function AIFailed({ problem, text, children }: { problem: string; text: s
     if (problem === 'no_key') return <AIKeyNeeded />;
     const about: Record<string, [string, string]> = {
         key: [
-            t('Your Groq key did not work'),
-            t('Groq says this key is not valid. It may have been deleted. Make a new one and save it on your profile.'),
-        ],
-        limit: [
-            t('Your free Groq limit is used up for now'),
+            t('Your AI key did not work'),
             t(
-                'Groq gives each key a free amount per minute and per day. Try again in a few minutes. If it still says this, try again tomorrow.',
+                'The AI service says this key is not valid. It may have been deleted. Make a new one and save it on your profile.',
             ),
         ],
+        limit: [
+            t('Your AI limit is used up for now'),
+            t(
+                'The AI service gives each key an amount per minute and per day. Try again in a few minutes. If it still says this, try again tomorrow.',
+            ),
+        ],
+        credit: [
+            t('The AI account has no credit left'),
+            t('This AI service costs money. Add credit on its website, or use a key of another service.'),
+        ],
+        today: [t('You have used today’s AI limit'), t('Try again tomorrow, or practise from the question bank.')],
         off: [t('AI is turned off right now'), t('Please try again later. The question bank works as always.')],
     };
     const [title, why] = about[problem] ?? [t('The AI could not do this'), text];

@@ -28,15 +28,17 @@ type Report struct {
 }
 
 type AIRequest struct {
-	ID        int64     `json:"id"`
-	UserID    *int64    `json:"user_id"`
-	AIBatchID *int64    `json:"ai_batch_id" db:"ai_batch_id"`
-	Purpose   string    `json:"purpose"`
-	Provider  string    `json:"provider"`
-	Model     string    `json:"model"`
-	OK        bool      `json:"ok" db:"ok"`
-	Millis    int       `json:"millis"`
-	Tokens    int       `json:"tokens" db:",default"`
+	ID        int64  `json:"id"`
+	UserID    *int64 `json:"user_id"`
+	AIBatchID *int64 `json:"ai_batch_id" db:"ai_batch_id"`
+	Purpose   string `json:"purpose"`
+	Provider  string `json:"provider"`
+	Model     string `json:"model"`
+	OK        bool   `json:"ok" db:"ok"`
+	Millis    int    `json:"millis"`
+	Tokens    int    `json:"tokens" db:",default"`
+	// Micros is the price in millionths of a US dollar, for the services that are paid by the request.
+	Micros    int64     `json:"micros" db:",default"`
 	Error     *string   `json:"error"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`

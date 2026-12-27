@@ -105,4 +105,5 @@ var All = []db.Migration{
 	{Name: "2026_12_27_000002_index_answers_by_time", Run: indexAnswersByTime},
 	{Name: "2026_12_27_000003_create_question_packs", Run: createQuestionPacks},
 	{Name: "2026_12_27_000004_index_long_lists", Run: indexLongLists},
+	{Name: "2026_12_27_000005_add_claude", Run: addClaude},
 }

@@ -12,7 +12,6 @@ import (
 
 	"app/ai"
 	"app/models"
-	"app/services"
 )
 
 // TranslationInput is a question's text in the other version. An empty one removes the version.
@@ -154,7 +153,7 @@ func orEmpty[T any](items []T) []T {
 
 // DraftTranslation asks the AI to write the question in its other version, for a person to check and save.
 func DraftTranslation(ctx context.Context, q models.Question, userID int64) (TranslationInput, error) {
-	client, err := services.AI(ctx)
+	client, err := StaffAI(ctx, &userID)
 	if err != nil {
 		return TranslationInput{}, err
 	}

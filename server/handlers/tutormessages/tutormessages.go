@@ -96,9 +96,11 @@ func Stream(r *web.Request) *web.Response {
 func tutorFailure(err error) string {
 	switch ai.Problem(err.Error()) {
 	case ai.ProblemLimit:
-		return "Your free Groq limit is used up for now. Try again in a minute."
+		return "Your AI limit is used up for now. Try again in a minute."
+	case ai.ProblemCredit:
+		return "Your AI account has no credit left. Add credit on the service's website."
 	case ai.ProblemKey:
-		return "Your Groq key did not work. Check it on your profile."
+		return "Your AI key did not work. Check it on your profile."
 	}
 
 	return "The tutor could not answer right now. Try again in a minute."

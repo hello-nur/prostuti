@@ -87,28 +87,24 @@ func TestAdminsTurnPhoneSignInOn(t *testing.T) {
 
 func TestSettingsKeepSecretsOutOfThePage(t *testing.T) {
 	client := tests.New(t)
-	// AI keys need ai.settings, which only Super admin holds by default.
 	admin := client.Create(factories.SuperAdmin)
 	reviewer := client.Create(factories.Staff(models.Reviewer))
 
 	client.ActingAs(&reviewer).Get("/admin/settings").AssertForbidden()
 
 	client.ActingAs(&admin).From("/admin/settings").
-		Put("/admin/settings", settingsForm(map[string]string{"sms_api_key": "very-secret-sms-key", "groq_key": "gsk_live_secret", "share_site_ai": "true"})).
+		Put("/admin/settings", settingsForm(map[string]string{"sms_api_key": "very-secret-sms-key"})).
 		AssertRedirectBackWithoutErrors()
 
 	saved, err := settings.Get(client.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !saved.ShareSiteAI {
-		t.Error("want the site's key shared with students once an admin says so")
-	}
-	if saved.SMSAPIKey != "very-secret-sms-key" || saved.GroqKey != "gsk_live_secret" {
+	if saved.SMSAPIKey != "very-secret-sms-key" {
 		t.Fatalf("secrets were not saved: %+v", saved)
 	}
 
-	client.ActingAs(&admin).Get("/admin/settings").AssertOK().AssertDontSee("very-secret-sms-key").AssertDontSee("gsk_live_secret")
+	client.ActingAs(&admin).Get("/admin/settings").AssertOK().AssertDontSee("very-secret-sms-key")
 	client.AssertDatabaseMissing("settings", db.Values{"value": "very-secret-sms-key"})
 
 	client.ActingAs(&admin).From("/admin/settings").Put("/admin/settings", settingsForm(nil)).AssertRedirectBackWithoutErrors()
@@ -355,7 +351,6 @@ func settingsForm(change map[string]string) url.Values {
 	form := url.Values{
 		"google_login": {"true"}, "registration": {"true"}, "phone_login": {"true"}, "sms_gateway": {"log"}, "sms_method": {"GET"},
 		"otp_message": {"Your Prostuti code is {code}."}, "otp_minutes": {"5"}, "otp_per_day": {"5"},
-		"student_ai": {"true"}, "ai_practice_per_day": {"5"}, "tutor_per_day": {"30"},
 	}
 	for k, v := range change {
 		form.Set(k, v)

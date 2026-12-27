@@ -39,16 +39,24 @@ type Settings struct {
 	OTPPerDay   int    `json:"otp_per_day"`
 
 	StudentAI bool `json:"student_ai"`
-	// ShareSiteAI lets students without a key of their own use the site's, within the daily limits.
+	// ShareSiteAI let everyone without a key of their own use the site's. AIServices reads it until an admin saves AI.
 	ShareSiteAI      bool     `json:"share_site_ai"`
 	GroqKey          string   `json:"groq_key"`
 	GeminiKey        string   `json:"gemini_key"`
+	ClaudeKey        string   `json:"claude_key"`
 	GroqModels       []string `json:"groq_models"`
 	GeminiModels     []string `json:"gemini_models"`
+	ClaudeModel      string   `json:"claude_model"`
 	AIPracticePerDay int      `json:"ai_practice_per_day"`
 	TutorPerDay      int      `json:"tutor_per_day"`
 	AIMonthlyTokens  int      `json:"ai_monthly_tokens"`
-	// AITakaPerMillion is what a million AI tokens cost in taka, for the success dashboard's cost estimate.
+	// AI holds who may use each AI service; read it with AIServices, because it is nil until an admin saves it.
+	AI *AIServices `json:"ai_services,omitempty"`
+	// ClaudeMonthlyDollars is the most the site's Claude key may spend in a calendar month.
+	ClaudeMonthlyDollars float64 `json:"claude_monthly_dollars"`
+	// TakaPerDollar turns Claude's prices, which are in US dollars, into taka.
+	TakaPerDollar float64 `json:"taka_per_dollar"`
+	// AITakaPerMillion is what a million Groq or Gemini tokens cost in taka, for the success dashboard's cost estimate.
 	AITakaPerMillion float64 `json:"ai_taka_per_million"`
 	// SMSTaka is what one SMS part costs; ServerTakaPerMonth is the owner's monthly server bill, spread over the days.
 	SMSTaka            float64 `json:"sms_taka"`
@@ -510,8 +518,8 @@ const (
 	HTTPGateway = "http"
 )
 
-// Secrets names the fields that never leave the server: the panel shows only whether each is set.
-var Secrets = []string{"sms_api_key", "groq_key", "gemini_key"}
+// Secrets names the fields of the settings page that never leave the server: it shows only whether each is set.
+var Secrets = []string{"sms_api_key"}
 
 func Defaults() Settings {
 	return Settings{
@@ -538,6 +546,9 @@ func Defaults() Settings {
 		AskedPapersPerDay:    3,
 		QualitySamplePercent: 5,
 		AITakaPerMillion:     60,
+		ClaudeModel:          "claude-haiku-5-5",
+		ClaudeMonthlyDollars: 5,
+		TakaPerDollar:        125,
 		SMSTaka:              0.35,
 		DeleteAfterDays:      7,
 		Study:                DefaultStudy(),

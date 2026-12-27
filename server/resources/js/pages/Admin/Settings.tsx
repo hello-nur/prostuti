@@ -19,13 +19,6 @@ interface Settings {
     otp_message: string;
     otp_minutes: number;
     otp_per_day: number;
-    student_ai: boolean;
-    share_site_ai: boolean;
-    groq_models: string[] | null;
-    gemini_models: string[] | null;
-    ai_practice_per_day: number;
-    tutor_per_day: number;
-    ai_monthly_tokens: number;
     staff_two_factor: boolean;
     staff_session_minutes: number;
     support_email: string;
@@ -48,16 +41,10 @@ interface Settings {
     font: string;
 }
 
-type ModelList = 'groq_models' | 'gemini_models';
-
-type Secret = 'sms_api_key' | 'groq_key' | 'gemini_key';
+type Secret = 'sms_api_key';
 
 interface Env {
     google_ready: boolean;
-    groq_key: boolean;
-    gemini_key: boolean;
-    groq_models: string[] | null;
-    gemini: string[] | null;
 }
 
 const lines = (list: string[] | null) => (list ?? []).join('\n');
@@ -121,24 +108,6 @@ const sections = [
         ],
     },
     {
-        key: 'ai',
-        label: 'AI for students',
-        labelBn: 'শিক্ষার্থীর এআই',
-        hint: 'AI keys, models and daily limits',
-        icon: 'sparkles',
-        fields: [
-            'student_ai',
-            'share_site_ai',
-            'groq_key',
-            'gemini_key',
-            'groq_models',
-            'gemini_models',
-            'ai_practice_per_day',
-            'tutor_per_day',
-            'ai_monthly_tokens',
-        ],
-    },
-    {
         key: 'changes',
         label: 'Class changes',
         labelBn: 'ক্লাস বদল',
@@ -174,43 +143,42 @@ const sections = [
 
 /** The fonts the whole site can use; app.css sets each one's letters by its key. */
 const fonts = [
-    { key: 'standard', name: 'Prostuti', about: 'Clear and simple, with bold headings' },
+    {
+        key: 'standard',
+        name: 'Prostuti',
+        about: 'Clear and simple, with bold headings',
+    },
     { key: 'noto-sans', name: 'Noto Sans Bengali', about: 'Plain and even' },
     { key: 'baloo', name: 'Baloo Da 2', about: 'Round and friendly' },
-    { key: 'noto-serif', name: 'Noto Serif Bengali', about: 'Like a printed book' },
+    {
+        key: 'noto-serif',
+        name: 'Noto Serif Bengali',
+        about: 'Like a printed book',
+    },
 ];
 
 type SectionKey = (typeof sections)[number]['key'];
 
-/** The section a field error is in, as "groq_models.0" for a line of a list. */
+/** The section a field error is in, as "curricula.0" for a line of a list. */
 const sectionOf = (error: string) =>
     sections.find((s) => (s.fields as readonly string[]).includes(error.split('.')[0]))?.key;
 
 export default function SettingsPage({
     canManageTwoFactorPolicy,
-    aiEditable,
     settings,
     secrets,
     env,
-    modelProblems,
 }: {
     canManageTwoFactorPolicy: boolean;
-    aiEditable: boolean;
     settings: Settings;
     secrets: Record<Secret, string>;
     env: Env;
-    /** What is wrong with the model names saved now, empty when nothing is. */
-    modelProblems: Record<ModelList, string>;
 }) {
     const form = useForm({
         ...settings,
         android_client_ids: lines(settings.android_client_ids),
-        groq_models: lines(settings.groq_models),
-        gemini_models: lines(settings.gemini_models),
         curricula: lines(settings.curricula),
         sms_api_key: '',
-        groq_key: '',
-        gemini_key: '',
         clear: [] as Secret[],
     });
     const { data, setData, errors } = form;
@@ -224,25 +192,14 @@ export default function SettingsPage({
             preserveState: true,
             preserveScroll: true,
         });
-    /** The error for a list of models: from this save, or for a wrong name that was saved before and is still there. */
-    const modelError = (name: ModelList) =>
-        errors[name] || (data[name] === lines(settings[name]) ? modelProblems[name] : '');
     const wrong = new Set(Object.keys(errors).map(sectionOf));
-    if (modelError('groq_models') || modelError('gemini_models')) wrong.add('ai');
 
     const [savedAt, setSavedAt] = useState('');
-
-    const limitsUsed = data.student_ai && data.share_site_ai;
-    const willHaveKey = (name: 'groq_key' | 'gemini_key') =>
-        env[name] || !!data[name] || (!!secrets[name] && !data.clear.includes(name));
-    const sharedWithoutKey = limitsUsed && !willHaveKey('groq_key') && !willHaveKey('gemini_key');
 
     const save = () => {
         form.transform((d) => ({
             ...d,
             android_client_ids: list(d.android_client_ids),
-            groq_models: list(d.groq_models),
-            gemini_models: list(d.gemini_models),
             curricula: list(d.curricula),
         }));
         form.put('/admin/settings', {
@@ -253,8 +210,13 @@ export default function SettingsPage({
                 if (at[0] && !at.includes(section)) show(at[0]);
             },
             onSuccess: () => {
-                form.setData({ ...form.data, sms_api_key: '', groq_key: '', gemini_key: '', clear: [] });
-                setSavedAt(new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }));
+                form.setData({ ...form.data, sms_api_key: '', clear: [] });
+                setSavedAt(
+                    new Date().toLocaleTimeString('en-US', {
+                        hour: 'numeric',
+                        minute: '2-digit',
+                    }),
+                );
             },
         });
     };
@@ -285,17 +247,6 @@ export default function SettingsPage({
                     Remove the saved key
                 </label>
             )}
-        </Field>
-    );
-
-    const modelsField = (name: ModelList, label: string, help: string) => (
-        <Field label={label} error={modelError(name)} help={help}>
-            <textarea
-                className="field font-mono text-xs"
-                rows={2}
-                value={data[name]}
-                onChange={(e) => setData(name, e.target.value)}
-            />
         </Field>
     );
 
@@ -533,105 +484,6 @@ export default function SettingsPage({
                             </Field>
                         </div>
                         <SmsTest />
-                    </Section>
-
-                    <Section name="ai" open={section}>
-                        <fieldset disabled={!aiEditable} className="space-y-4 disabled:opacity-60">
-                            {!aiEditable && (
-                                <p className="text-xs text-warn">
-                                    Only roles with "Change AI keys and limits" can change these.
-                                </p>
-                            )}
-                            <Toggle
-                                label="AI practice and the AI tutor for students"
-                                checked={data.student_ai}
-                                onChange={(v) => setData('student_ai', v)}
-                            />
-                            <div className="space-y-4 rounded-xl border border-line p-4">
-                                <Toggle
-                                    label="Let students without their own key use the site's key"
-                                    checked={data.share_site_ai}
-                                    onChange={(v) => setData('share_site_ai', v)}
-                                />
-                                <p className={`text-sm ${sharedWithoutKey ? 'text-warn' : 'text-mute'}`}>
-                                    {!data.student_ai
-                                        ? 'AI is off for every student, so this and the limits below are not used.'
-                                        : !data.share_site_ai
-                                          ? 'Off: each student must add their own free Groq key. A student without one cannot use AI and sees the steps to get a key. The two limits below are not used.'
-                                          : sharedWithoutKey
-                                            ? 'On, but the site has no key yet. Add a Groq or Gemini key below, or students without their own key cannot use AI.'
-                                            : 'On: a student without their own key uses the site’s keys, up to the limits below. A student with their own key has no daily limit.'}
-                                </p>
-                                <fieldset
-                                    disabled={!limitsUsed}
-                                    className="grid gap-4 disabled:opacity-50 sm:grid-cols-2"
-                                >
-                                    <legend className="sr-only">Daily limits on the site's key</legend>
-                                    <Field
-                                        label="AI practice sets per student per day"
-                                        error={errors.ai_practice_per_day}
-                                        help={limitsUsed ? '0 means no limit.' : 'Not used now.'}
-                                    >
-                                        <NumberInput
-                                            value={data.ai_practice_per_day}
-                                            min={0}
-                                            max={1000}
-                                            onChange={(v) => setData('ai_practice_per_day', v)}
-                                        />
-                                    </Field>
-                                    <Field
-                                        label="Tutor questions per student per day"
-                                        error={errors.tutor_per_day}
-                                        help={limitsUsed ? '0 means no limit.' : 'Not used now.'}
-                                    >
-                                        <NumberInput
-                                            value={data.tutor_per_day}
-                                            min={0}
-                                            max={1000}
-                                            onChange={(v) => setData('tutor_per_day', v)}
-                                        />
-                                    </Field>
-                                </fieldset>
-                            </div>
-                            <h3 className="pt-2 font-semibold">The site's own keys</h3>
-                            <p className="text-xs text-mute">
-                                These always run staff work, such as writing questions. Keys saved here are used instead
-                                of the server's .env keys (now:{' '}
-                                {[env.groq_key && 'Groq', env.gemini_key && 'Gemini'].filter(Boolean).join(' and ') ||
-                                    'none'}
-                                ).
-                            </p>
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                {secretField('groq_key', 'Groq API key', 'From console.groq.com. Tried first.')}
-                                {secretField(
-                                    'gemini_key',
-                                    'Gemini API key',
-                                    'From aistudio.google.com. Used when Groq fails.',
-                                )}
-                                {modelsField(
-                                    'groq_models',
-                                    'Groq model IDs (optional)',
-                                    `One per line, best first. Students' own keys use these too. Empty uses: ${env.groq_models?.join(', ') || 'the defaults'}`,
-                                )}
-                                {modelsField(
-                                    'gemini_models',
-                                    'Gemini model IDs (optional)',
-                                    `One per line. Empty uses: ${env.gemini?.join(', ') || 'the defaults'}`,
-                                )}
-                                <Field
-                                    label="Monthly token budget"
-                                    error={errors.ai_monthly_tokens}
-                                    help="The site's keys stop for the month when it is reached. Students' own keys go on working. 0 means no budget."
-                                >
-                                    <NumberInput
-                                        value={data.ai_monthly_tokens}
-                                        min={0}
-                                        max={2_000_000_000}
-                                        onChange={(v) => setData('ai_monthly_tokens', v)}
-                                    />
-                                </Field>
-                            </div>
-                        </fieldset>
                     </Section>
 
                     <Section name="security" open={section}>

@@ -13,7 +13,7 @@ import (
 )
 
 // ErrNoSpeechKey means speech-to-text needs a Groq key, which is the only provider set up for it.
-var ErrNoSpeechKey = errors.New("speaking practice needs a Groq key for speech-to-text: add one in Admin → Settings")
+var ErrNoSpeechKey = errors.New("speaking practice needs a Groq key, because only Groq writes down speech. Add one on your profile")
 
 // Transcript is what the speech-to-text model heard: the words, how long the recording was, and how sure it was.
 type Transcript struct {
@@ -28,10 +28,8 @@ func (c *Client) Transcribe(ctx context.Context, audio []byte, name, model strin
 	if c.GroqKey == "" {
 		return Transcript{}, ErrNoSpeechKey
 	}
-	if over, err := c.OverBudget(ctx); err != nil || over {
-		if err == nil {
-			err = ErrBudget
-		}
+	whisper := call{provider: "groq", model: model}
+	if _, err := c.within(ctx, []call{whisper}, userID); err != nil {
 		return Transcript{}, err
 	}
 	started := date.Now(ctx)
@@ -58,7 +56,7 @@ func (c *Client) Transcribe(ctx context.Context, audio []byte, name, model strin
 		}
 	}
 	// Speech-to-text is billed by audio length, not tokens: the log keeps the seconds heard in place of tokens.
-	c.log(ctx, Request{Purpose: "ielts-speaking-transcribe", UserID: userID}, call{provider: "groq", model: model}, started, int(math.Ceil(out.Seconds)), err)
+	c.log(ctx, Request{Purpose: "ielts-speaking-transcribe", UserID: userID}, whisper, started, usage{tokens: int(math.Ceil(out.Seconds))}, err)
 
 	return out, err
 }
