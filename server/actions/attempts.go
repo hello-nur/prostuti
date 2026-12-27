@@ -81,7 +81,7 @@ func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*model
 			if len(part.ChapterIDs) > 0 {
 				pool = pool.WhereIn("chapter_id", part.ChapterIDs)
 			}
-			picked, err := pickFresh(ctx, user, version, pool, part.Count)
+			picked, err := composeSet(ctx, user, version, pool, models.Mock, part.Count)
 			if err != nil {
 				return nil, err
 			}

@@ -178,11 +178,13 @@ export default function Create({
                                                         : t('no negative'),
                                                 )}
                                             </span>
-                                            <span className="mt-1 text-xs text-mute">
-                                                {paper.distribution
-                                                    .map((p) => `${subjectName.get(p.subject_id) ?? ''} ${p.count}`)
-                                                    .join(' · ')}
-                                            </span>
+                                            {paper.distribution.length > 1 && (
+                                                <span className="mt-1 text-xs text-mute">
+                                                    {paper.distribution
+                                                        .map((p) => `${subjectName.get(p.subject_id) ?? ''} ${p.count}`)
+                                                        .join(' · ')}
+                                                </span>
+                                            )}
                                             <button
                                                 type="button"
                                                 className="btn-pri mt-3 self-start"
