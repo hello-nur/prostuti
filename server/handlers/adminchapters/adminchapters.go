@@ -18,9 +18,7 @@ import (
 func Index(r *web.Request) *web.Response {
 	levels, err := model.Query[models.Level]().
 		WithQuery("tracks", func(q *model.Builder[models.Track]) *model.Builder[models.Track] {
-			return q.OrderBy("sort").WithQuery("subjects", func(q *model.Builder[models.Subject]) *model.Builder[models.Subject] {
-				return q.OrderBy("subject_track.sort")
-			})
+			return q.OrderBy("sort")
 		}).
 		OrderBy("sort").
 		Get(r)
@@ -28,9 +26,29 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	links, err := db.Select[struct {
+		TrackID   int64
+		SubjectID int64
+	}](r, "select track_id, subject_id from subject_track order by track_id, sort")
+	if err != nil {
+		return web.Fail(err)
+	}
+	studied := map[int64][]int64{}
+	for _, l := range links {
+		studied[l.TrackID] = append(studied[l.TrackID], l.SubjectID)
+	}
+
+	open, err := r.Query[struct {
+		SubjectID int64 `json:"subject"`
+	}]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	// Only the open subject's chapters are loaded: all of them, with their topics and cards, are over a megabyte.
 	subjects, err := model.Query[models.Subject]().
+		WithCount("chapters").
 		WithQuery("chapters", func(q *model.Builder[models.Chapter]) *model.Builder[models.Chapter] {
-			return q.OrderBy("number").WithCount("questions").WithQuery("topics", func(q *model.Builder[models.Topic]) *model.Builder[models.Topic] {
+			return q.WhereEq("subject_id", open.SubjectID).OrderBy("number").WithCount("questions").WithQuery("topics", func(q *model.Builder[models.Topic]) *model.Builder[models.Topic] {
 				return q.OrderBy("name").WithCount("questions").With("card")
 			})
 		}).
@@ -61,7 +79,7 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Admin/Syllabus", inertia.Props{"levels": levels, "subjects": subjects, "curricula": cfg.Curricula,
+	return inertia.Render("Admin/Syllabus", inertia.Props{"levels": levels, "studied": studied, "subjects": subjects, "open": open.SubjectID, "curricula": cfg.Curricula,
 		"videoMB": cfg.Board.VideoMB})
 }
 

@@ -1,5 +1,7 @@
 import { type Homework, HomeworkRow } from '@/components/Homework';
+import Pager from '@/components/Pager';
 import AdminLayout from '@/layouts/AdminLayout';
+import type { Paginated } from '@/types';
 
 interface Student {
     user_id: number;
@@ -15,8 +17,13 @@ export default function ClassShow({
     homework,
     students,
 }: {
-    classroom: { id: number; name: string; invite_code: string; teacher?: { name: string } };
-    homework: Homework[];
+    classroom: {
+        id: number;
+        name: string;
+        invite_code: string;
+        teacher?: { name: string };
+    };
+    homework: Paginated<Homework>;
     students: Student[];
 }) {
     return (
@@ -26,15 +33,18 @@ export default function ClassShow({
                 {classroom.teacher?.name} · class code{' '}
                 <b className="font-mono tracking-widest">{classroom.invite_code}</b>
             </p>
-            <h2 className="mt-6 text-lg font-semibold">Homework · বাড়ির কাজ</h2>
-            <ul className="card mt-2 divide-y divide-line">
-                {homework.map((h) => (
-                    <li key={h.id}>
-                        <HomeworkRow homework={h} />
-                    </li>
-                ))}
-                {homework.length === 0 && <li className="p-6 text-center text-mute">No homework yet.</li>}
-            </ul>
+            <section data-list>
+                <h2 className="mt-6 text-lg font-semibold">Homework · বাড়ির কাজ</h2>
+                <ul className="card mt-2 divide-y divide-line">
+                    {homework.data.map((h) => (
+                        <li key={h.id}>
+                            <HomeworkRow homework={h} />
+                        </li>
+                    ))}
+                    {homework.data.length === 0 && <li className="p-6 text-center text-mute">No homework yet.</li>}
+                </ul>
+                <Pager page={homework} />
+            </section>
             <h2 className="mt-6 text-lg font-semibold">Students · শিক্ষার্থী</h2>
             <div className="card mt-2 overflow-x-auto">
                 <table className="w-full text-sm">
@@ -51,7 +61,7 @@ export default function ClassShow({
                             <tr key={s.user_id}>
                                 <td className="p-3">{s.name}</td>
                                 <td className="p-3 text-right tabular-nums">
-                                    {s.done} / {homework.length}
+                                    {s.done} / {homework.total}
                                 </td>
                                 <td className="p-3 text-right tabular-nums">{s.week_xp}</td>
                                 <td className="p-3 text-right tabular-nums">

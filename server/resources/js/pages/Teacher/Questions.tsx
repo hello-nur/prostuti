@@ -1,8 +1,10 @@
 import { Link, useForm } from '@inertiajs/react';
+import Pager from '@/components/Pager';
 import { useState } from 'react';
 import { type BoardAnswer, type BoardItem, when } from '@/components/board/types';
 import TeacherLayout from '@/layouts/TeacherLayout';
 import { say, t } from '@/lib/lang';
+import type { Paginated } from '@/types';
 
 function AnswerForm({ item, onDone }: { item: BoardItem; onDone: () => void }) {
     const form = useForm({ body: '' });
@@ -12,7 +14,10 @@ function AnswerForm({ item, onDone }: { item: BoardItem; onDone: () => void }) {
             className="mt-3 grid gap-2"
             onSubmit={(e) => {
                 e.preventDefault();
-                form.post(`/teacher/questions/${item.id}/answers`, { preserveScroll: true, onSuccess: onDone });
+                form.post(`/teacher/questions/${item.id}/answers`, {
+                    preserveScroll: true,
+                    onSuccess: onDone,
+                });
             }}
         >
             <textarea
@@ -124,7 +129,7 @@ export default function TeacherQuestions({
     waiting,
 }: {
     answered: boolean;
-    items: BoardItem[];
+    items: Paginated<BoardItem>;
     waiting: number;
 }) {
     const tab = (on: boolean) =>
@@ -149,15 +154,16 @@ export default function TeacherQuestions({
                 </Link>
             </nav>
             <div className="mt-4 grid gap-3">
-                {items.map((i) => (
+                {items.data.map((i) => (
                     <Question key={i.id} item={i} />
                 ))}
-                {items.length === 0 && (
+                {items.data.length === 0 && (
                     <p className="card p-6 text-center text-mute">
                         {answered ? t('No answers yet.') : t('No question is waiting. Thank you!')}
                     </p>
                 )}
             </div>
+            <Pager page={items} />
         </TeacherLayout>
     );
 }

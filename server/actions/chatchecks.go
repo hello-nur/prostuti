@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
+	"go.laravel.com/pagination"
 
 	"app/models"
 )
@@ -72,14 +73,18 @@ func linesWithFiles(ctx context.Context, lines []ChatLine) error {
 }
 
 // ChatChecks lists the messages waiting for staff, worrying ones first.
-func ChatChecks(ctx context.Context) ([]ChatCheck, error) {
+func ChatChecks(ctx context.Context, page pagination.Page) (*pagination.Paginator[ChatCheck], error) {
+	total, err := ChatsWaiting(ctx)
+	if err != nil {
+		return nil, err
+	}
 	list, err := db.Select[ChatCheck](ctx, `select m.id, m.chat_id, c.kind, m.user_id, u.name, u.role <> ? as staff, o.name as other,
 			m.hidden_at is not null as hidden, m.worry,
 			case when m.worry then u.phone end as phone, case when m.worry then s.guardian_phone end as guardian_phone,
 			(select string_agg(nullif(r.reason, ''), ' · ') from chat_message_reports r where r.chat_message_id = m.id) as reasons
 		from chat_messages m join chats c on c.id = m.chat_id join users u on u.id = m.user_id
 		join users o on o.id = case when c.low_id = m.user_id then c.high_id else c.low_id end left join students s on s.user_id = u.id
-		where `+waitingChats+` order by m.worry desc, staff desc, m.id limit 50`, models.StudentRole)
+		where `+waitingChats+` order by m.worry desc, staff desc, m.id limit ? offset ?`, models.StudentRole, page.Size, page.Offset())
 	if err != nil {
 		return nil, err
 	}
@@ -99,7 +104,7 @@ func ChatChecks(ctx context.Context) ([]ChatCheck, error) {
 		}
 	}
 
-	return list, nil
+	return pagination.New(list, total, page), nil
 }
 
 // ClassChat is a chat of a teacher and a student on the staff's list.
@@ -112,13 +117,23 @@ type ClassChat struct {
 }
 
 // ClassChats lists the latest chats of teachers with students, which staff may read to keep students safe.
-func ClassChats(ctx context.Context, text string) ([]ClassChat, error) {
-	return db.Select[ClassChat](ctx, `select * from (select c.id, c.last_at,
+func ClassChats(ctx context.Context, text string, page pagination.Page) (*pagination.Paginator[ClassChat], error) {
+	const found = ` from (select c.id, c.last_at,
 				case when a.role <> ? then a.name else b.name end as teacher, case when a.role <> ? then b.name else a.name end as student,
 				cast((select count(*) from chat_messages m where m.chat_id = c.id) as integer) as messages
 			from chats c join users a on a.id = c.low_id join users b on b.id = c.high_id where c.kind = ? and c.last_at is not null) x
-		where ? = '' or strpos(lower(teacher), lower(?)) > 0 or strpos(lower(student), lower(?)) > 0 order by last_at desc limit 50`,
-		models.StudentRole, models.StudentRole, models.ChatClass, text, text, text)
+		where ? = '' or strpos(lower(teacher), lower(?)) > 0 or strpos(lower(student), lower(?)) > 0`
+	args := []any{models.StudentRole, models.StudentRole, models.ChatClass, text, text, text}
+	total, err := db.SelectOne[int](ctx, "select cast(count(*) as integer)"+found, args...)
+	if err != nil {
+		return nil, err
+	}
+	chats, err := db.Select[ClassChat](ctx, "select *"+found+" order by last_at desc, id desc limit ? offset ?", append(args, page.Size, page.Offset())...)
+	if err != nil {
+		return nil, err
+	}
+
+	return pagination.New(chats, total, page), nil
 }
 
 // ReadClassChat gives staff the latest messages of a teacher's chat with a student.

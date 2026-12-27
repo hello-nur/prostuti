@@ -1,8 +1,10 @@
 import { Link, router } from '@inertiajs/react';
+import Pager from '@/components/Pager';
 import { useState } from 'react';
 import { type Line, Lines } from '@/components/ChatLines';
 import { dateText } from '@/components/format';
 import AdminLayout from '@/layouts/AdminLayout';
+import type { Paginated } from '@/types';
 
 interface Check {
     id: number;
@@ -28,7 +30,7 @@ interface ClassChat {
     last_at: string;
 }
 
-function Checks({ checks }: { checks: Check[] }) {
+function Checks({ checks }: { checks: Paginated<Check> }) {
     const act = (c: Check, action: 'restore' | 'delete' | 'warn') => {
         const asks = {
             restore: c.hidden ? `Show this message to ${c.other}?` : 'Close the reports and keep this message?',
@@ -40,7 +42,7 @@ function Checks({ checks }: { checks: Check[] }) {
 
     return (
         <ul className="card mt-2 divide-y divide-line text-sm">
-            {checks.map((c) => (
+            {checks.data.map((c) => (
                 <li key={c.id} className={`p-3 ${c.worry ? 'bg-bad-soft/40' : ''}`}>
                     {c.worry && (
                         <p className="mb-1 font-semibold text-bad">
@@ -84,7 +86,7 @@ function Checks({ checks }: { checks: Check[] }) {
                     </div>
                 </li>
             ))}
-            {checks.length === 0 && <li className="p-6 text-center text-mute">No messages to check.</li>}
+            {checks.data.length === 0 && <li className="p-6 text-center text-mute">No messages to check.</li>}
         </ul>
     );
 }
@@ -94,8 +96,8 @@ export default function ChatChecks({
     class_chats,
     search,
 }: {
-    checks: Check[];
-    class_chats: ClassChat[];
+    checks: Paginated<Check>;
+    class_chats: Paginated<ClassChat>;
     search: string;
 }) {
     const [text, setText] = useState(search);
@@ -112,52 +114,58 @@ export default function ChatChecks({
             </p>
 
             <h2 className="mt-6 text-lg font-semibold">Messages to check · যে বার্তা দেখতে হবে</h2>
-            <Checks checks={checks} />
+            <section data-list>
+                <Checks checks={checks} />
+                <Pager page={checks} />
+            </section>
 
-            <h2 className="mt-8 text-lg font-semibold">Teachers and students · শিক্ষক ও শিক্ষার্থী</h2>
-            <p className="text-sm text-mute">
-                You can read these to keep students safe, and both sides are told so. Chats between friends are private:
-                you see only the messages around a report.
-            </p>
-            <form
-                role="search"
-                className="mt-2 flex max-w-md gap-2"
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    router.get('/admin/chat-checks', text ? { q: text } : {}, {
-                        preserveScroll: true,
-                        preserveState: true,
-                    });
-                }}
-            >
-                <input
-                    type="search"
-                    className="field"
-                    aria-label="Search by name"
-                    placeholder="Search by name"
-                    value={text}
-                    onChange={(e) => setText(e.target.value)}
-                />
-                <button className="btn-soft">Search</button>
-            </form>
-            <ul className="card mt-2 divide-y divide-line text-sm">
-                {class_chats.map((c) => (
-                    <li key={c.id}>
-                        <Link
-                            href={`/admin/class-chats/${c.id}`}
-                            className="flex flex-wrap gap-x-4 p-3 hover:bg-pri-soft/60"
-                        >
-                            <b className="flex-1">
-                                {c.teacher} and {c.student}
-                            </b>
-                            <span className="text-mute">
-                                {c.messages} messages · {dateText(c.last_at)}
-                            </span>
-                        </Link>
-                    </li>
-                ))}
-                {class_chats.length === 0 && <li className="p-6 text-center text-mute">No chats yet.</li>}
-            </ul>
+            <section data-list>
+                <h2 className="mt-8 text-lg font-semibold">Teachers and students · শিক্ষক ও শিক্ষার্থী</h2>
+                <p className="text-sm text-mute">
+                    You can read these to keep students safe, and both sides are told so. Chats between friends are
+                    private: you see only the messages around a report.
+                </p>
+                <form
+                    role="search"
+                    className="mt-2 flex max-w-md gap-2"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        router.get('/admin/chat-checks', text ? { q: text } : {}, {
+                            preserveScroll: true,
+                            preserveState: true,
+                        });
+                    }}
+                >
+                    <input
+                        type="search"
+                        className="field"
+                        aria-label="Search by name"
+                        placeholder="Search by name"
+                        value={text}
+                        onChange={(e) => setText(e.target.value)}
+                    />
+                    <button className="btn-soft">Search</button>
+                </form>
+                <ul className="card mt-2 divide-y divide-line text-sm">
+                    {class_chats.data.map((c) => (
+                        <li key={c.id}>
+                            <Link
+                                href={`/admin/class-chats/${c.id}`}
+                                className="flex flex-wrap gap-x-4 p-3 hover:bg-pri-soft/60"
+                            >
+                                <b className="flex-1">
+                                    {c.teacher} and {c.student}
+                                </b>
+                                <span className="text-mute">
+                                    {c.messages} messages · {dateText(c.last_at)}
+                                </span>
+                            </Link>
+                        </li>
+                    ))}
+                    {class_chats.data.length === 0 && <li className="p-6 text-center text-mute">No chats yet.</li>}
+                </ul>
+                <Pager page={class_chats} />
+            </section>
         </AdminLayout>
     );
 }

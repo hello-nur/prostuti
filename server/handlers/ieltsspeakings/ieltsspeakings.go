@@ -39,7 +39,7 @@ func studentError(field string, err error) *web.Response {
 func Index(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
 	past, err := model.Query[models.IELTSSpeaking]().WhereEq("user_id", user.ID).WhereNe("status", models.SpeakingRecording).
-		OrderByDesc("id").Limit(20).Get(r)
+		OrderByDesc("id").Paginate(r, r.Page(20))
 	if err != nil {
 		return web.Fail(err)
 	}

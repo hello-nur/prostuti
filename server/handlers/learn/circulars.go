@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/head"
 	"go.laravel.com/model"
+	"go.laravel.com/pagination"
 	"go.laravel.com/web"
 
 	"app/actions"
@@ -99,10 +100,10 @@ func Circulars(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	rows := make([]circularRow, len(list))
-	for i, c := range list {
-		rows[i] = circularRowOf(r, c)
-	}
+	at := r.Page(20)
+	from := min(at.Offset(), len(list))
+	rows := pagination.New(list[from:min(from+at.Size, len(list))], len(list), at).WithQueryString().
+		Map(func(c models.Circular) circularRow { return circularRowOf(r, c) })
 	calendar, err := actions.ExamCalendar(r, 0, track)
 	if err != nil {
 		return web.Fail(err)
@@ -129,7 +130,7 @@ func Circulars(r *web.Request) *web.Response {
 
 	return web.View("learn.circulars", struct {
 		page
-		Circulars []circularRow
+		Circulars *pagination.Paginator[circularRow]
 		Upcoming  []circularRow
 		Tracks    []trackOption
 		Track     string

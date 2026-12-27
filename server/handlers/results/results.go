@@ -37,13 +37,9 @@ func Index(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
 
 	sources, err := model.Query[models.ResultSource]().WhereEq("status", models.ExamPublished).
-		OrderByDesc("result_date").OrderByDesc("id").Limit(100).Get(r)
+		OrderByDesc("result_date").OrderByDesc("id").Paginate(r, r.Page(10))
 	if err != nil {
 		return web.Fail(err)
-	}
-	listed := make([]listedSource, len(sources))
-	for i, s := range sources {
-		listed[i] = listedSource{ResultSource: s, PDFURL: catalog.ImageURL(r, s.PDFPath)}
 	}
 
 	saved, err := model.Query[models.SavedResult]().WhereEq("user_id", user.ID).Latest("created_at").OrderByDesc("id").Get(r)
@@ -57,7 +53,9 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Results/Index", inertia.Props{
-		"sources":    listed,
+		"sources": sources.WithQueryString().Map(func(s models.ResultSource) listedSource {
+			return listedSource{ResultSource: s, PDFURL: catalog.ImageURL(r, s.PDFPath)}
+		}),
 		"saved":      saved,
 		"kinds":      models.ResultKinds,
 		"sites":      BoardSites,

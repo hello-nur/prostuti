@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/pagination"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -29,15 +30,24 @@ type Row struct {
 }
 
 // Open lists students with open reports, the most reported first.
-func Open(ctx context.Context) ([]Row, error) {
-	return db.Select[Row](ctx, `select r.reported_id, u.name, u.blocked_at is not null as blocked,
+func Open(ctx context.Context, page pagination.Page) (*pagination.Paginator[Row], error) {
+	total, err := db.SelectOne[int](ctx, "select cast(count(distinct reported_id) as integer) from user_reports where status = ?", models.UserReportOpen)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := db.Select[Row](ctx, `select r.reported_id, u.name, u.blocked_at is not null as blocked,
 			cast(count(*) as integer) as reports, cast(count(distinct r.user_id) as integer) as reporters,
 			string_agg(distinct nullif(r.place, ''), ', ') as places,
 			string_agg(nullif(r.reason, ''), ' · ') as reasons,
 			cast((select count(*) from user_reports w where w.reported_id = r.reported_id and w.status = ?) as integer) as warnings
 		from user_reports r join users u on u.id = r.reported_id
-		where r.status = ? group by r.reported_id, u.name, u.blocked_at order by reports desc, r.reported_id limit 300`,
-		models.UserReportWarned, models.UserReportOpen)
+		where r.status = ? group by r.reported_id, u.name, u.blocked_at order by reports desc, r.reported_id limit ? offset ?`,
+		models.UserReportWarned, models.UserReportOpen, page.Size, page.Offset())
+	if err != nil {
+		return nil, err
+	}
+
+	return pagination.New(rows, total, page), nil
 }
 
 type Decision struct {

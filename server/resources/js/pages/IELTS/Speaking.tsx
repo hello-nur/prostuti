@@ -1,9 +1,10 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
+import Pager from '@/components/Pager';
 import { AIKeyNeeded } from '@/components/AIHelp';
 import StaffIELTSLink from '@/components/StaffIELTSLink';
 import { dateLocale, t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
-import type { SharedProps } from '@/types';
+import type { SharedProps, Paginated } from '@/types';
 
 interface Past {
     id: number;
@@ -20,7 +21,7 @@ export default function Speaking({
     closed,
     ready,
 }: {
-    past: Past[];
+    past: Paginated<Past>;
     current: number | null;
     used: number;
     limit: number;
@@ -72,11 +73,11 @@ export default function Speaking({
                 )}
             </div>
 
-            {past.length > 0 && (
-                <section className="mt-6">
+            {past.total > 0 && (
+                <section data-list className="mt-6">
                     <h2 className="font-semibold">{t('Your tests')}</h2>
                     <ul className="mt-2 grid gap-2">
-                        {past.map((test) => (
+                        {past.data.map((test) => (
                             <li key={test.id}>
                                 <Link
                                     href={`/ielts/speaking/${test.id}`}
@@ -99,6 +100,7 @@ export default function Speaking({
                             </li>
                         ))}
                     </ul>
+                    <Pager page={past} />
                 </section>
             )}
         </AppLayout>

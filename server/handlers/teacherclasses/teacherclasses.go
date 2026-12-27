@@ -5,6 +5,7 @@ package teacherclasses
 import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/pagination"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -21,7 +22,7 @@ func Mine(r *web.Request) *model.Builder[models.Classroom] {
 }
 
 func Index(r *web.Request) *web.Response {
-	classes, err := Mine(r).WithCount("members").OrderByDesc("id").Limit(200).Get(r)
+	classes, err := Mine(r).WithCount("members").OrderByDesc("id").Paginate(r, r.Page(20))
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -60,11 +61,11 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	assignments, err := model.Query[models.Assignment]().With("chapter", "subject").WhereEq("classroom_id", class.ID).
-		OrderByDesc("due_at").Limit(100).Get(r)
+		OrderByDesc("due_at").OrderByDesc("id").Paginate(r, r.Page(20))
 	if err != nil {
 		return web.Fail(err)
 	}
-	homework, err := actions.HomeworkSummaries(r, assignments, lang.Of(r))
+	homework, err := actions.HomeworkSummaries(r, assignments.Items(), lang.Of(r))
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -79,7 +80,7 @@ func Show(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Teacher/Classes/Show", inertia.Props{
-		"classroom": class, "homework": homework, "students": students, "chat_on": cfg.Chats.Teachers,
+		"classroom": class, "homework": pagination.New(homework, assignments.Total(), r.Page(20)), "students": students, "chat_on": cfg.Chats.Teachers,
 	})
 }
 

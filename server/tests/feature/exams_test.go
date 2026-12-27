@@ -152,13 +152,13 @@ func TestStudentsSitALiveExamAndSeeRanksAfterItEnds(t *testing.T) {
 	})))
 	path := fmt.Sprintf("/exams/%d", exam.ID)
 
-	client.ActingAs(&first).Get("/exams").AssertOK().AssertInertia("Exams/Index").AssertProp("exams.0.state", "upcoming")
+	client.ActingAs(&first).Get("/exams").AssertOK().AssertInertia("Exams/Index").AssertProp("live.0.state", "upcoming")
 	client.ActingAs(&first).Get("/dashboard").AssertOK().AssertProp("live.id", exam.ID)
 	client.ActingAs(&hsc).Get("/dashboard").AssertOK().AssertProp("live", nil)
 	client.ActingAs(&hsc).Get("/exams").AssertOK().
-		AssertProp("exams.0.id", exam.ID).
-		AssertProp("exams.0.eligible", false).
-		AssertProp("exams.0.track.level.name_en", "SSC")
+		AssertProp("live.0.id", exam.ID).
+		AssertProp("live.0.eligible", false).
+		AssertProp("live.0.track.level.name_en", "SSC")
 	client.ActingAs(&hsc).Get(path).AssertOK().
 		AssertProp("eligible", false).
 		AssertProp("exam.track.level.name_en", "SSC")
@@ -298,7 +298,7 @@ func TestResultsAreReadFromAPDFAndSearchedByRoll(t *testing.T) {
 	client.AssertDatabaseCount("result_rolls", 3)
 
 	client.ActingAs(&student).Get("/results").AssertOK().AssertInertia("Results/Index").AssertInertiaMatches(func(props *webtest.JSON) {
-		props.Count("sources", 0).Etc()
+		props.Count("sources.data", 0).Etc()
 	})
 
 	form := url.Values{"title": {source.Title}, "kind": {"bpsc"}, "official_url": {"https://bpsc.gov.bd/"}, "status": {"published"}}

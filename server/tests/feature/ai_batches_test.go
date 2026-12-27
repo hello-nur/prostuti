@@ -98,7 +98,7 @@ func TestReviewersSaveAWholeBatchOrSingleQuestions(t *testing.T) {
 
 	client.ActingAs(&reviewer).From(page).Post(page+"/bookmarks", nil).AssertRedirectBackWithoutErrors()
 	client.AssertDatabaseHas("bookmarks", saved)
-	client.ActingAs(&reviewer).Get("/admin/saved").AssertOK().AssertProp("bookmarks.0.id", question.ID)
+	client.ActingAs(&reviewer).Get("/admin/saved").AssertOK().AssertProp("bookmarks.data.0.id", question.ID)
 
 	client.ActingAs(&reviewer).From(page).Delete(page + "/bookmarks").AssertRedirectBackWithoutErrors()
 	client.AssertDatabaseMissing("bookmarks", saved)

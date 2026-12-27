@@ -5,7 +5,7 @@ import OtherVersionFields from '@/components/OtherVersionFields';
 import QuestionTypeFields, { blankFor } from '@/components/QuestionTypeFields';
 import MathText from '@/components/MathText';
 import AdminLayout from '@/layouts/AdminLayout';
-import type { Chapter, Subject, Topic } from '@/types';
+import type { ChapterChoice, SubjectChoice, TopicChoice } from '@/types';
 import type { AdminQuestion, Duplicate, Report } from '@/types/admin';
 import type { QuestionKind } from '@/types/admin';
 import { flagText, kindText, reasonText, statusTone } from '@/types/admin';
@@ -15,9 +15,9 @@ interface Props {
     reports?: Report[] | null;
     duplicates: Duplicate[];
     canReview: boolean;
-    subjects: Subject[];
-    chapters: Chapter[];
-    topics: Topic[];
+    subjects: SubjectChoice[];
+    chapters: ChapterChoice[];
+    topics: TopicChoice[];
     boards: string[];
     exams: string[];
     statuses: string[];
@@ -174,7 +174,13 @@ export default function Edit({
                                             : t === 'cq'
                                               ? cqParts()
                                               : data.parts;
-                                    setData({ ...data, type: t, correct: 0, parts, ...blankFor(t) });
+                                    setData({
+                                        ...data,
+                                        type: t,
+                                        correct: 0,
+                                        parts,
+                                        ...blankFor(t),
+                                    });
                                 }}
                             >
                                 {(Object.keys(kindText) as QuestionKind[]).map((t) => (
@@ -196,7 +202,12 @@ export default function Edit({
                                 className="field"
                                 value={data.subject_id || ''}
                                 onChange={(e) =>
-                                    setData({ ...data, subject_id: Number(e.target.value), chapter_id: 0, topic_id: 0 })
+                                    setData({
+                                        ...data,
+                                        subject_id: Number(e.target.value),
+                                        chapter_id: 0,
+                                        topic_id: 0,
+                                    })
                                 }
                             >
                                 <option value="">Choose…</option>
@@ -216,7 +227,13 @@ export default function Edit({
                                 id="chapter"
                                 className="field"
                                 value={data.chapter_id || ''}
-                                onChange={(e) => setData({ ...data, chapter_id: Number(e.target.value), topic_id: 0 })}
+                                onChange={(e) =>
+                                    setData({
+                                        ...data,
+                                        chapter_id: Number(e.target.value),
+                                        topic_id: 0,
+                                    })
+                                }
                             >
                                 <option value="">Choose…</option>
                                 {subjectChapters.map((c) => (
@@ -355,7 +372,11 @@ export default function Edit({
                                             'parts',
                                             data.parts.length === 4
                                                 ? data.parts.slice(0, 3).map((p, i) => ({ ...p, marks: mathMarks[i] }))
-                                                : cqParts().map((p, i) => ({ ...p, ...data.parts[i], marks: p.marks })),
+                                                : cqParts().map((p, i) => ({
+                                                      ...p,
+                                                      ...data.parts[i],
+                                                      marks: p.marks,
+                                                  })),
                                         )
                                     }
                                 >
@@ -784,7 +805,11 @@ function Picture({ question }: { question: AdminQuestion }) {
                     <button
                         type="button"
                         className="btn-soft py-1.5 text-bad"
-                        onClick={() => router.delete(`/admin/questions/${question.id}/image`, { preserveScroll: true })}
+                        onClick={() =>
+                            router.delete(`/admin/questions/${question.id}/image`, {
+                                preserveScroll: true,
+                            })
+                        }
                     >
                         Remove
                     </button>

@@ -23,7 +23,7 @@ import (
 
 func Index(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
-	recent, err := model.Query[models.Snap]().WhereEq("user_id", user.ID).OrderByDesc("id").Limit(20).Get(r)
+	recent, err := model.Query[models.Snap]().WhereEq("user_id", user.ID).OrderByDesc("id").Paginate(r, r.Page(20))
 	if err != nil {
 		return web.Fail(err)
 	}

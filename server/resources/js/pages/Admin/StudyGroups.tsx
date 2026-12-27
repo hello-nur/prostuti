@@ -1,7 +1,9 @@
 import { router, useForm } from '@inertiajs/react';
+import Pager from '@/components/Pager';
 import { useState } from 'react';
 import { dateText } from '@/components/format';
 import AdminLayout from '@/layouts/AdminLayout';
+import type { Paginated } from '@/types';
 
 interface Row {
     id: number;
@@ -273,7 +275,7 @@ function GroupRulesForm({ rules }: { rules: GroupRules }) {
     );
 }
 
-function ReportedPosts({ posts }: { posts: ReportedPost[] }) {
+function ReportedPosts({ posts }: { posts: Paginated<ReportedPost> }) {
     const act = (p: ReportedPost, action: 'restore' | 'delete' | 'warn') => {
         const asks = {
             restore: `Show this post by ${p.name} to the group again?`,
@@ -284,10 +286,10 @@ function ReportedPosts({ posts }: { posts: ReportedPost[] }) {
     };
 
     return (
-        <>
+        <section data-list>
             <h2 className="mt-6 text-lg font-semibold">Study group posts to check · যে পোস্ট দেখতে হবে</h2>
             <ul className="card mt-2 divide-y divide-line text-sm">
-                {posts.map((p) => (
+                {posts.data.map((p) => (
                     <li key={p.id} className={`p-3 ${p.worry ? 'bg-bad-soft/40' : ''}`}>
                         {p.worry && (
                             <p className="mb-1 font-semibold text-bad">
@@ -329,9 +331,10 @@ function ReportedPosts({ posts }: { posts: ReportedPost[] }) {
                         </div>
                     </li>
                 ))}
-                {posts.length === 0 && <li className="p-6 text-center text-mute">No posts to check.</li>}
+                {posts.data.length === 0 && <li className="p-6 text-center text-mute">No posts to check.</li>}
             </ul>
-        </>
+            <Pager page={posts} />
+        </section>
     );
 }
 
@@ -344,9 +347,9 @@ export default function StudyGroups({
     userReports,
     canBlock,
 }: {
-    groups: Row[];
+    groups: Paginated<Row>;
     rules: GroupRules;
-    posts: ReportedPost[];
+    posts: Paginated<ReportedPost>;
     community: {
         challenges_per_day: number;
         group_size: number;
@@ -354,7 +357,7 @@ export default function StudyGroups({
         blocked_words: string[] | null;
     };
     battles: BattleRules;
-    userReports: Reported[];
+    userReports: Paginated<Reported>;
     canBlock: boolean;
 }) {
     const form = useForm({
@@ -372,56 +375,59 @@ export default function StudyGroups({
 
             <ReportedPosts posts={posts} />
 
-            <h2 className="mt-6 text-lg font-semibold">Reported students · অভিযোগ পাওয়া শিক্ষার্থী</h2>
-            <table className="card mt-2 w-full text-sm">
-                <thead className="text-left text-mute">
-                    <tr>
-                        <th className="p-3">Student</th>
-                        <th className="p-3 text-right">Reports</th>
-                        <th className="p-3 text-right">Earlier warnings</th>
-                        <th className="p-3" />
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                    {userReports.map((r) => (
-                        <tr key={r.reported_id}>
-                            <td className="p-3">
-                                <b>{r.name}</b>
-                                {r.blocked && <span className="ml-2 text-xs text-bad">Blocked</span>}
-                                {r.places && <span className="block text-xs text-mute">Met in: {r.places}</span>}
-                                {r.reasons && <span className="block text-xs text-mute">{r.reasons}</span>}
-                            </td>
-                            <td className="p-3 text-right tabular-nums">
-                                {r.reports} from {r.reporters}
-                            </td>
-                            <td className="p-3 text-right tabular-nums">{r.warnings}</td>
-                            <td className="p-3 text-right whitespace-nowrap">
-                                <button className="btn-soft px-3 py-1.5" onClick={() => decide(r, 'warn')}>
-                                    Warn
-                                </button>
-                                {canBlock && !r.blocked && (
-                                    <button
-                                        className="btn-soft ml-2 px-3 py-1.5 text-bad"
-                                        onClick={() => decide(r, 'block')}
-                                    >
-                                        Block
-                                    </button>
-                                )}
-                                <button className="btn-soft ml-2 px-3 py-1.5" onClick={() => decide(r, 'dismiss')}>
-                                    Dismiss
-                                </button>
-                            </td>
-                        </tr>
-                    ))}
-                    {userReports.length === 0 && (
+            <section data-list>
+                <h2 className="mt-6 text-lg font-semibold">Reported students · অভিযোগ পাওয়া শিক্ষার্থী</h2>
+                <table className="card mt-2 w-full text-sm">
+                    <thead className="text-left text-mute">
                         <tr>
-                            <td colSpan={4} className="p-6 text-center text-mute">
-                                No open reports about students.
-                            </td>
+                            <th className="p-3">Student</th>
+                            <th className="p-3 text-right">Reports</th>
+                            <th className="p-3 text-right">Earlier warnings</th>
+                            <th className="p-3" />
                         </tr>
-                    )}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                        {userReports.data.map((r) => (
+                            <tr key={r.reported_id}>
+                                <td className="p-3">
+                                    <b>{r.name}</b>
+                                    {r.blocked && <span className="ml-2 text-xs text-bad">Blocked</span>}
+                                    {r.places && <span className="block text-xs text-mute">Met in: {r.places}</span>}
+                                    {r.reasons && <span className="block text-xs text-mute">{r.reasons}</span>}
+                                </td>
+                                <td className="p-3 text-right tabular-nums">
+                                    {r.reports} from {r.reporters}
+                                </td>
+                                <td className="p-3 text-right tabular-nums">{r.warnings}</td>
+                                <td className="p-3 text-right whitespace-nowrap">
+                                    <button className="btn-soft px-3 py-1.5" onClick={() => decide(r, 'warn')}>
+                                        Warn
+                                    </button>
+                                    {canBlock && !r.blocked && (
+                                        <button
+                                            className="btn-soft ml-2 px-3 py-1.5 text-bad"
+                                            onClick={() => decide(r, 'block')}
+                                        >
+                                            Block
+                                        </button>
+                                    )}
+                                    <button className="btn-soft ml-2 px-3 py-1.5" onClick={() => decide(r, 'dismiss')}>
+                                        Dismiss
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
+                        {userReports.data.length === 0 && (
+                            <tr>
+                                <td colSpan={4} className="p-6 text-center text-mute">
+                                    No open reports about students.
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+                <Pager page={userReports} />
+            </section>
 
             <form
                 className="card mt-6 grid gap-3 p-4 text-sm sm:grid-cols-3"
@@ -493,87 +499,93 @@ export default function StudyGroups({
             <GroupRulesForm rules={rules} />
             <BattleForm battles={battles} />
 
-            <table className="card mt-6 w-full text-sm">
-                <thead className="text-left text-mute">
-                    <tr>
-                        <th className="p-3">Group</th>
-                        <th className="p-3">Started by</th>
-                        <th className="p-3 text-right">Members</th>
-                        <th className="p-3 text-right">Reports</th>
-                        <th className="p-3" />
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                    {groups.map((g) => (
-                        <tr key={g.id} className={g.reports > 0 ? 'bg-bad-soft/40' : ''}>
-                            <td className="p-3">
-                                <b>{g.name}</b>
-                                {g.reasons && <span className="block text-xs text-mute">{g.reasons}</span>}
-                                {g.mixed && (
-                                    <span className="mt-1 block text-xs text-bad">
-                                        Class 1–5 students are together with older ones. Remove one side.
-                                    </span>
-                                )}
-                                <details className="mt-1 text-xs">
-                                    <summary className="cursor-pointer text-pri">See members</summary>
-                                    <ul className="mt-1 space-y-1">
-                                        {(g.people ?? []).map((m) => (
-                                            <li key={m.id}>
-                                                {m.name}
-                                                {m.young && ' (Class 1–5)'}{' '}
-                                                <button
-                                                    className="ml-1 text-bad underline"
-                                                    onClick={() =>
-                                                        confirm(`Remove ${m.name} from ${g.name}?`) &&
-                                                        router.delete(`/admin/study-groups/${g.id}/members/${m.id}`, {
-                                                            preserveScroll: true,
-                                                        })
-                                                    }
-                                                >
-                                                    Remove
-                                                </button>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </details>
-                            </td>
-                            <td className="p-3">{g.owner}</td>
-                            <td className="p-3 text-right tabular-nums">{g.members}</td>
-                            <td className="p-3 text-right tabular-nums">{g.reports}</td>
-                            <td className="p-3 text-right">
-                                {g.reports > 0 && (
+            <section data-list>
+                <table className="card mt-6 w-full text-sm">
+                    <thead className="text-left text-mute">
+                        <tr>
+                            <th className="p-3">Group</th>
+                            <th className="p-3">Started by</th>
+                            <th className="p-3 text-right">Members</th>
+                            <th className="p-3 text-right">Reports</th>
+                            <th className="p-3" />
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                        {groups.data.map((g) => (
+                            <tr key={g.id} className={g.reports > 0 ? 'bg-bad-soft/40' : ''}>
+                                <td className="p-3">
+                                    <b>{g.name}</b>
+                                    {g.reasons && <span className="block text-xs text-mute">{g.reasons}</span>}
+                                    {g.mixed && (
+                                        <span className="mt-1 block text-xs text-bad">
+                                            Class 1–5 students are together with older ones. Remove one side.
+                                        </span>
+                                    )}
+                                    <details className="mt-1 text-xs">
+                                        <summary className="cursor-pointer text-pri">See members</summary>
+                                        <ul className="mt-1 space-y-1">
+                                            {(g.people ?? []).map((m) => (
+                                                <li key={m.id}>
+                                                    {m.name}
+                                                    {m.young && ' (Class 1–5)'}{' '}
+                                                    <button
+                                                        className="ml-1 text-bad underline"
+                                                        onClick={() =>
+                                                            confirm(`Remove ${m.name} from ${g.name}?`) &&
+                                                            router.delete(
+                                                                `/admin/study-groups/${g.id}/members/${m.id}`,
+                                                                {
+                                                                    preserveScroll: true,
+                                                                },
+                                                            )
+                                                        }
+                                                    >
+                                                        Remove
+                                                    </button>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </details>
+                                </td>
+                                <td className="p-3">{g.owner}</td>
+                                <td className="p-3 text-right tabular-nums">{g.members}</td>
+                                <td className="p-3 text-right tabular-nums">{g.reports}</td>
+                                <td className="p-3 text-right">
+                                    {g.reports > 0 && (
+                                        <button
+                                            className="btn-soft mr-2 px-3 py-1.5"
+                                            onClick={() =>
+                                                router.put(`/admin/study-groups/${g.id}`, {}, { preserveScroll: true })
+                                            }
+                                        >
+                                            Close reports
+                                        </button>
+                                    )}
                                     <button
-                                        className="btn-soft mr-2 px-3 py-1.5"
+                                        className="btn-soft px-3 py-1.5 text-bad"
                                         onClick={() =>
-                                            router.put(`/admin/study-groups/${g.id}`, {}, { preserveScroll: true })
+                                            confirm(`Remove ${g.name}?`) &&
+                                            router.delete(`/admin/study-groups/${g.id}`, {
+                                                preserveScroll: true,
+                                            })
                                         }
                                     >
-                                        Close reports
+                                        Remove
                                     </button>
-                                )}
-                                <button
-                                    className="btn-soft px-3 py-1.5 text-bad"
-                                    onClick={() =>
-                                        confirm(`Remove ${g.name}?`) &&
-                                        router.delete(`/admin/study-groups/${g.id}`, {
-                                            preserveScroll: true,
-                                        })
-                                    }
-                                >
-                                    Remove
-                                </button>
-                            </td>
-                        </tr>
-                    ))}
-                    {groups.length === 0 && (
-                        <tr>
-                            <td colSpan={5} className="p-6 text-center text-mute">
-                                No study groups yet.
-                            </td>
-                        </tr>
-                    )}
-                </tbody>
-            </table>
+                                </td>
+                            </tr>
+                        ))}
+                        {groups.data.length === 0 && (
+                            <tr>
+                                <td colSpan={5} className="p-6 text-center text-mute">
+                                    No study groups yet.
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
+                <Pager page={groups} />
+            </section>
         </AdminLayout>
     );
 }

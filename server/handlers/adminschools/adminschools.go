@@ -39,7 +39,7 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Admin/Schools", inertia.Props{
-		"schools": page, "filters": f, "districts": profile.Districts, "types": models.SchoolTypes,
+		"schools": page.WithQueryString(), "filters": f, "districts": profile.Districts, "types": models.SchoolTypes,
 	})
 }
 

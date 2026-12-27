@@ -6,6 +6,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/pagination"
 	"go.laravel.com/web"
 
 	"app/actions"
@@ -37,14 +38,20 @@ type Member struct {
 }
 
 func Index(r *web.Request) *web.Response {
+	page := r.Page(20)
+	total, err := db.Table("study_groups").Count(r)
+	if err != nil {
+		return web.Fail(err)
+	}
 	rows, err := db.Select[Row](r, `select g.id, g.name, u.name as owner, g.owner_id, g.reports, g.weekly_goal,
 			cast((select count(*) from study_group_members m where m.study_group_id = g.id) as integer) as members,
 			(select string_agg(rp.reason, ' · ') from study_group_reports rp where rp.study_group_id = g.id and rp.reason <> '') as reasons,
-			(select jsonb_agg(jsonb_build_object('id', mu.id, 'name', mu.name, 'young', coalesce(ms.level = ?, false)) order by m.id)
+			(select coalesce(jsonb_agg(jsonb_build_object('id', mu.id, 'name', mu.name, 'young', coalesce(ms.level = ?, false)) order by m.id), '[]')
 				from study_group_members m join users mu on mu.id = m.user_id left join students ms on ms.user_id = mu.id where m.study_group_id = g.id) as people,
 			(select count(distinct coalesce(ms.level = ?, false)) > 1 from study_group_members m left join students ms on ms.user_id = m.user_id
 				where m.study_group_id = g.id) as mixed
-		from study_groups g join users u on u.id = g.owner_id order by mixed desc, g.reports desc, g.id desc limit 300`, actions.YoungLevel, actions.YoungLevel)
+		from study_groups g join users u on u.id = g.owner_id order by mixed desc, g.reports desc, g.id desc limit ? offset ?`,
+		actions.YoungLevel, actions.YoungLevel, page.Size, page.Offset())
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -53,23 +60,23 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	reports, err := adminuserreports.Open(r)
+	reports, err := adminuserreports.Open(r, r.PageNamed("people", 20))
 	if err != nil {
 		return web.Fail(err)
 	}
-	posts, err := actions.ReportedPosts(r)
+	posts, err := actions.ReportedPosts(r, r.PageNamed("posts", 20))
 	if err != nil {
 		return web.Fail(err)
 	}
 	me := models.CurrentUser(r)
 
 	return inertia.Render("Admin/StudyGroups", inertia.Props{
-		"groups":      rows,
+		"groups":      pagination.New(rows, total, page).WithQueryString(),
 		"community":   cfg.Community,
 		"battles":     cfg.Battles,
 		"rules":       cfg.Groups,
-		"posts":       posts,
-		"userReports": reports,
+		"posts":       posts.WithQueryString(),
+		"userReports": reports.WithQueryString(),
 		"canBlock":    me.Can(r, permissions.StudentsBlock, models.Anywhere),
 	})
 }

@@ -1,8 +1,9 @@
 import { Link, router, usePage } from '@inertiajs/react';
+import Pager from '@/components/Pager';
 import { useState } from 'react';
 import QuestionCard from '@/components/QuestionCard';
 import AdminLayout from '@/layouts/AdminLayout';
-import type { Chapter, Paginated, SharedProps, Subject } from '@/types';
+import type { ChapterChoice, Paginated, SharedProps, SubjectChoice } from '@/types';
 import type { AdminQuestion } from '@/types/admin';
 
 interface Filters {
@@ -26,10 +27,14 @@ interface Filters {
 interface Props {
     questions: Paginated<AdminQuestion>;
     filters: Filters;
-    subjects: Subject[];
-    chapters: Chapter[];
+    subjects: SubjectChoice[];
+    chapters: ChapterChoice[];
     statuses: string[];
-    sources: { boards: string[] | null; years: number[] | null; exams: string[] | null };
+    sources: {
+        boards: string[] | null;
+        years: number[] | null;
+        exams: string[] | null;
+    };
     curricula: string[] | null;
 }
 
@@ -49,7 +54,10 @@ export default function Index({ questions, filters, subjects, chapters, statuses
     const apply = (changes: Partial<Filters>) => {
         const next = { ...filters, ...changes };
         const query = Object.fromEntries(Object.entries(next).filter(([, v]) => v !== '' && v !== 0 && v != null));
-        router.get('/admin/questions', query, { preserveState: true, replace: true });
+        router.get('/admin/questions', query, {
+            preserveState: true,
+            replace: true,
+        });
         setSelected([]);
     };
     const setStatus = (status: string) =>
@@ -355,27 +363,7 @@ export default function Index({ questions, filters, subjects, chapters, statuses
                 <p className="card mt-2 p-6 text-center text-mute">No questions match. Try fewer filters.</p>
             )}
 
-            {questions.last_page > 1 && (
-                <div className="mt-4 flex items-center justify-between text-sm">
-                    {questions.prev_page_url ? (
-                        <Link href={questions.prev_page_url} preserveState>
-                            ← Previous
-                        </Link>
-                    ) : (
-                        <span />
-                    )}
-                    <span className="text-mute">
-                        Page {questions.current_page} of {questions.last_page}
-                    </span>
-                    {questions.next_page_url ? (
-                        <Link href={questions.next_page_url} preserveState>
-                            Next →
-                        </Link>
-                    ) : (
-                        <span />
-                    )}
-                </div>
-            )}
+            <Pager page={questions} keepState />
         </AdminLayout>
     );
 }

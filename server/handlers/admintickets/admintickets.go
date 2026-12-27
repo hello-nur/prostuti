@@ -60,7 +60,7 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Admin/Tickets/Index", inertia.Props{
-		"tickets":    tickets,
+		"tickets":    tickets.WithQueryString(),
 		"filters":    filters,
 		"categories": models.TicketCategories,
 		"statuses":   models.TicketStatuses,

@@ -178,6 +178,11 @@ export interface Chapter {
     topics?: Topic[];
 }
 
+/** What a picker needs of a subject, a chapter and a topic. */
+export type SubjectChoice = Pick<Subject, 'id' | 'slug' | 'name_en' | 'name_bn'> & { one_version?: boolean };
+export type ChapterChoice = Pick<Chapter, 'id' | 'subject_id' | 'number' | 'name'>;
+export type TopicChoice = Pick<Topic, 'id' | 'chapter_id' | 'name'>;
+
 export interface Topic {
     card?: ConceptCard | null;
     id: number;
@@ -454,7 +459,14 @@ export interface Reporter {
     joined_at: string;
     last_login_at: string | null;
     reports: number;
-    others: { id: number; message: string; status: TicketStatus; created_at: string }[] | null;
+    others:
+        | {
+              id: number;
+              message: string;
+              status: TicketStatus;
+              created_at: string;
+          }[]
+        | null;
     /** Null for someone who does not study, or a student this staff member may not see. */
     study: {
         level_en: string | null;
@@ -490,7 +502,12 @@ export interface SupportTicket {
     closed_at: string | null;
     created_at: string;
     updated_at: string;
-    user?: { id: number; name: string; email: string | null; phone: string | null };
+    user?: {
+        id: number;
+        name: string;
+        email: string | null;
+        phone: string | null;
+    };
     assignee?: { id: number; name: string };
     messages?: TicketMessage[];
 }

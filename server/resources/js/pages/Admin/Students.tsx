@@ -1,4 +1,5 @@
 import { Link, router } from '@inertiajs/react';
+import Pager from '@/components/Pager';
 import { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 import { roleText, type Level, type Paginated, type Role } from '@/types';
@@ -210,11 +211,8 @@ export default function Students({
                     </tbody>
                 </table>
             </div>
-            <div className="mt-4 flex justify-between text-sm">
-                {students.prev_page_url ? <Link href={students.prev_page_url}>← Previous</Link> : <span />}
-                <span className="text-mute">{students.total} students</span>
-                {students.next_page_url ? <Link href={students.next_page_url}>Next →</Link> : <span />}
-            </div>
+            <p className="mt-4 text-sm text-mute">{students.total} students</p>
+            <Pager page={students} />
         </AdminLayout>
     );
 }

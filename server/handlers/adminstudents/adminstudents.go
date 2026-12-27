@@ -67,7 +67,7 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Admin/Students", inertia.Props{
-		"students":  students,
+		"students":  students.WithQueryString(),
 		"filters":   filters,
 		"levels":    levels,
 		"districts": profile.Districts,

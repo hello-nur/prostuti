@@ -18,7 +18,7 @@ import (
 )
 
 func Index(r *web.Request) *web.Response {
-	quests, err := model.Query[models.Quest]().With("badge", "chapter", "subject").OrderByDesc("active").OrderByDesc("id").Get(r)
+	quests, err := model.Query[models.Quest]().With("badge", "chapter", "subject").OrderByDesc("active").OrderByDesc("id").Paginate(r, r.Page(25))
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -26,7 +26,11 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	subjects, err := catalog.SubjectsWithChapters(r)
+	subjects, err := catalog.SubjectChoices(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	chapters, err := catalog.ChapterChoices(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -41,7 +45,7 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Admin/Quests", inertia.Props{
-		"quests": quests, "badges": badges, "subjects": subjects, "finished": finished,
+		"quests": quests, "badges": badges, "subjects": subjects, "chapters": chapters, "finished": finished,
 		"goals": models.QuestGoals, "periods": models.QuestPeriods,
 	})
 }

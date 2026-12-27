@@ -1,11 +1,12 @@
 import { Link, router, usePage } from '@inertiajs/react';
+import Pager from '@/components/Pager';
 import { useState } from 'react';
 import { confirmAction } from '@/components/confirm';
 import { type Homework, HomeworkRow } from '@/components/Homework';
 import Icon from '@/components/Icon';
 import TeacherLayout from '@/layouts/TeacherLayout';
 import { t } from '@/lib/lang';
-import type { SharedProps } from '@/types';
+import type { SharedProps, Paginated } from '@/types';
 
 interface Student {
     user_id: number;
@@ -23,7 +24,7 @@ export default function TeacherClass({
     chat_on,
 }: {
     classroom: { id: number; name: string; invite_code: string };
-    homework: Homework[];
+    homework: Paginated<Homework>;
     students: Student[];
     /** Whether staff let teachers and students chat. */
     chat_on: boolean;
@@ -77,19 +78,22 @@ export default function TeacherClass({
                 </button>
             </section>
 
-            <h2 className="mt-8 text-lg font-semibold">{t('Homework')}</h2>
-            <ul className="card mt-2 divide-y divide-line overflow-hidden">
-                {homework.map((h) => (
-                    <li key={h.id}>
-                        <HomeworkRow homework={h} href={`${at}/homework/${h.id}`} />
-                    </li>
-                ))}
-                {homework.length === 0 && (
-                    <li className="p-6 text-center text-mute">
-                        {t('No homework yet. Press “Give homework” to give the first one.')}
-                    </li>
-                )}
-            </ul>
+            <section data-list>
+                <h2 className="mt-8 text-lg font-semibold">{t('Homework')}</h2>
+                <ul className="card mt-2 divide-y divide-line overflow-hidden">
+                    {homework.data.map((h) => (
+                        <li key={h.id}>
+                            <HomeworkRow homework={h} href={`${at}/homework/${h.id}`} />
+                        </li>
+                    ))}
+                    {homework.data.length === 0 && (
+                        <li className="p-6 text-center text-mute">
+                            {t('No homework yet. Press “Give homework” to give the first one.')}
+                        </li>
+                    )}
+                </ul>
+                <Pager page={homework} />
+            </section>
 
             <h2 className="mt-8 text-lg font-semibold">{t('Students: {0}', students.length)}</h2>
             <ul className="card mt-2 divide-y divide-line">
@@ -98,7 +102,7 @@ export default function TeacherClass({
                         <span className="min-w-0 flex-1 basis-40 text-base font-semibold">{s.name}</span>
                         <span>
                             <b className="tabular-nums">
-                                {s.done}/{homework.length}
+                                {s.done}/{homework.total}
                             </b>{' '}
                             <span className="text-mute">{t('homework finished')}</span>
                         </span>

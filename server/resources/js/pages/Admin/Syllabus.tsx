@@ -14,7 +14,6 @@ interface TrackRow {
     sort: number;
     placement_count: number;
     placement_minutes: number;
-    subjects?: Subject[];
 }
 
 interface LevelRow {
@@ -26,7 +25,12 @@ interface LevelRow {
     tracks?: TrackRow[];
 }
 
-type SubjectRow = Subject & { sort: number; chapters: (Chapter & { topics?: Topic[] })[] };
+type SubjectRow = Subject & {
+    sort: number;
+    chapters_count?: number;
+    /** Only the open subject has its chapters here. */
+    chapters: (Chapter & { topics?: Topic[] })[] | null;
+};
 
 const save = { preserveScroll: true, preserveState: true };
 
@@ -55,14 +59,20 @@ function CurriculumSelect({
 
 export default function Syllabus({
     levels,
+    studied,
     subjects,
+    open,
     curricula,
 }: {
     levels: LevelRow[];
+    /** The subjects of each group, by group id, in their order. */
+    studied: Record<string, number[]>;
     subjects: SubjectRow[];
+    /** The subject whose chapters are loaded, 0 for none. */
+    open: number;
     curricula: string[] | null;
 }) {
-    const [tab, setTab] = useState<'levels' | 'subjects'>('levels');
+    const [tab, setTab] = useState<'levels' | 'subjects'>(open ? 'subjects' : 'levels');
 
     return (
         <AdminLayout title="Syllabus">
@@ -87,21 +97,34 @@ export default function Syllabus({
                 ))}
             </div>
             {tab === 'levels' ? (
-                <Levels levels={levels} subjects={subjects} />
+                <Levels levels={levels} subjects={subjects} studied={studied} />
             ) : (
-                <Subjects subjects={subjects} curricula={curricula ?? []} />
+                <Subjects subjects={subjects} open={open} curricula={curricula ?? []} />
             )}
         </AdminLayout>
     );
 }
 
-function Levels({ levels, subjects }: { levels: LevelRow[]; subjects: SubjectRow[] }) {
-    const add = useForm({ slug: '', name_en: '', name_bn: '', sort: (levels.at(-1)?.sort ?? 0) + 1 });
+function Levels({
+    levels,
+    subjects,
+    studied,
+}: {
+    levels: LevelRow[];
+    subjects: SubjectRow[];
+    studied: Record<string, number[]>;
+}) {
+    const add = useForm({
+        slug: '',
+        name_en: '',
+        name_bn: '',
+        sort: (levels.at(-1)?.sort ?? 0) + 1,
+    });
 
     return (
         <div className="mt-4 space-y-4">
             {levels.map((l) => (
-                <LevelCard key={l.id} level={l} subjects={subjects} />
+                <LevelCard key={l.id} level={l} subjects={subjects} studied={studied} />
             ))}
             <form
                 className="card space-y-3 p-4"
@@ -140,8 +163,20 @@ function Levels({ levels, subjects }: { levels: LevelRow[]; subjects: SubjectRow
     );
 }
 
-function LevelCard({ level, subjects }: { level: LevelRow; subjects: SubjectRow[] }) {
-    const form = useForm({ name_en: level.name_en, name_bn: level.name_bn, sort: level.sort });
+function LevelCard({
+    level,
+    subjects,
+    studied,
+}: {
+    level: LevelRow;
+    subjects: SubjectRow[];
+    studied: Record<string, number[]>;
+}) {
+    const form = useForm({
+        name_en: level.name_en,
+        name_bn: level.name_bn,
+        sort: level.sort,
+    });
     const add = useForm({
         level_id: level.id,
         slug: '',
@@ -190,7 +225,7 @@ function LevelCard({ level, subjects }: { level: LevelRow; subjects: SubjectRow[
 
             <ul className="mt-3 space-y-2">
                 {level.tracks?.map((t) => (
-                    <TrackRowView key={t.id} track={t} subjects={subjects} />
+                    <TrackRowView key={t.id} track={t} studied={studied[t.id] ?? []} subjects={subjects} />
                 ))}
             </ul>
 
@@ -199,7 +234,10 @@ function LevelCard({ level, subjects }: { level: LevelRow; subjects: SubjectRow[
                     className="mt-3 space-y-2 rounded-lg bg-bg p-3"
                     onSubmit={(e) => {
                         e.preventDefault();
-                        add.post('/admin/tracks', { ...save, onSuccess: () => (add.reset(), setAdding(false)) });
+                        add.post('/admin/tracks', {
+                            ...save,
+                            onSuccess: () => (add.reset(), setAdding(false)),
+                        });
                     }}
                 >
                     <div className="grid gap-2 sm:grid-cols-4">
@@ -258,14 +296,14 @@ function LevelCard({ level, subjects }: { level: LevelRow; subjects: SubjectRow[
     );
 }
 
-function TrackRowView({ track, subjects }: { track: TrackRow; subjects: SubjectRow[] }) {
+function TrackRowView({ track, studied, subjects }: { track: TrackRow; studied: number[]; subjects: SubjectRow[] }) {
     const [open, setOpen] = useState(false);
     const form = useForm({
         name_en: track.name_en,
         name_bn: track.name_bn,
         negative_mark: track.negative_mark,
         sort: track.sort,
-        subject_ids: (track.subjects ?? []).map((s) => s.id),
+        subject_ids: studied,
     });
 
     return (
@@ -276,7 +314,8 @@ function TrackRowView({ track, subjects }: { track: TrackRow; subjects: SubjectR
                     {track.name_en} <span className="text-mute">· {track.name_bn}</span>
                 </span>
                 <span className="text-xs text-mute">
-                    {track.subjects?.length ?? 0} subjects{track.negative_mark > 0 && ` · −${track.negative_mark}`}
+                    {studied.length} subjects
+                    {track.negative_mark > 0 && ` · −${track.negative_mark}`}
                 </span>
                 <span className="text-mute">{open ? '−' : '+'}</span>
             </button>
@@ -340,7 +379,10 @@ function TrackRowView({ track, subjects }: { track: TrackRow; subjects: SubjectR
 }
 
 function PlacementForm({ track }: { track: TrackRow }) {
-    const form = useForm({ placement_count: track.placement_count, placement_minutes: track.placement_minutes });
+    const form = useForm({
+        placement_count: track.placement_count,
+        placement_minutes: track.placement_minutes,
+    });
 
     return (
         <form
@@ -423,8 +465,15 @@ function SubjectPicker({
     );
 }
 
-function Subjects({ subjects, curricula }: { subjects: SubjectRow[]; curricula: string[] }) {
-    const [open, setOpen] = useState<number | null>(null);
+function Subjects({ subjects, open, curricula }: { subjects: SubjectRow[]; open: number; curricula: string[] }) {
+    // Opening a subject fetches its chapters, and puts it in the address so that saving comes back to it.
+    const setOpen = (id: number | null) =>
+        router.get('/admin/syllabus', id ? { subject: id } : {}, {
+            preserveScroll: true,
+            preserveState: true,
+            replace: true,
+            only: ['subjects', 'open'],
+        });
     const add = useForm({
         slug: '',
         name_en: '',
@@ -452,8 +501,8 @@ function Subjects({ subjects, curricula }: { subjects: SubjectRow[]; curricula: 
                                     {s.name_en} <span className="text-xs text-mute">({s.slug})</span>
                                 </span>
                                 <span className="text-xs text-mute">
-                                    {s.chapters.length} chapters · {s.questions_count ?? 0} questions · {s.curriculum}{' '}
-                                    curriculum
+                                    {s.chapters_count ?? 0} chapters · {s.questions_count ?? 0} questions ·{' '}
+                                    {s.curriculum} curriculum
                                 </span>
                             </span>
                             <span className="text-mute">{open === s.id ? '−' : '+'}</span>
@@ -467,7 +516,10 @@ function Subjects({ subjects, curricula }: { subjects: SubjectRow[]; curricula: 
                 onSubmit={(e) => {
                     e.preventDefault();
                     add.transform((d) => ({ ...d, icon: d.icon || null }));
-                    add.post('/admin/subjects', { ...save, onSuccess: () => add.reset() });
+                    add.post('/admin/subjects', {
+                        ...save,
+                        onSuccess: () => add.reset(),
+                    });
                 }}
             >
                 <h2 className="font-semibold">Add a subject</h2>
@@ -607,7 +659,7 @@ function SubjectEditor({ subject, curricula }: { subject: SubjectRow; curricula:
             <Errors errors={form.errors} />
 
             <div className="space-y-2">
-                {subject.chapters.map((c) => (
+                {(subject.chapters ?? []).map((c) => (
                     <ChapterRow key={c.id} chapter={c} curricula={curricula} />
                 ))}
             </div>
@@ -615,7 +667,10 @@ function SubjectEditor({ subject, curricula }: { subject: SubjectRow; curricula:
                 className="flex gap-2"
                 onSubmit={(e) => {
                     e.preventDefault();
-                    add.post('/admin/chapters', { ...save, onSuccess: () => add.reset('name') });
+                    add.post('/admin/chapters', {
+                        ...save,
+                        onSuccess: () => add.reset('name'),
+                    });
                 }}
             >
                 <input
@@ -670,7 +725,13 @@ function ChapterRow({ chapter, curricula }: { chapter: Chapter & { topics?: Topi
                     onClick={() =>
                         router.put(
                             `/admin/chapters/${chapter.id}`,
-                            { name, curriculum, name_bn: nameBn, name_en: nameEn, importance },
+                            {
+                                name,
+                                curriculum,
+                                name_bn: nameBn,
+                                name_en: nameEn,
+                                importance,
+                            },
                             save,
                         )
                     }
@@ -730,7 +791,10 @@ function ChapterRow({ chapter, curricula }: { chapter: Chapter & { topics?: Topi
                         className="flex gap-2"
                         onSubmit={(e) => {
                             e.preventDefault();
-                            add.post('/admin/topics', { ...save, onSuccess: () => add.reset('name') });
+                            add.post('/admin/topics', {
+                                ...save,
+                                onSuccess: () => add.reset('name'),
+                            });
                         }}
                     >
                         <input
@@ -916,7 +980,10 @@ function CardEditor({ topic, onDone }: { topic: Topic; onDone: () => void }) {
 
 function VideoEditor({ topic, onDone }: { topic: Topic; onDone: () => void }) {
     const { videoMB } = usePage<{ videoMB: number }>().props;
-    const form = useForm<{ video_url: string; file: File | null }>({ video_url: topic.video_url ?? '', file: null });
+    const form = useForm<{ video_url: string; file: File | null }>({
+        video_url: topic.video_url ?? '',
+        file: null,
+    });
     const { data, setData, errors } = form;
 
     return (

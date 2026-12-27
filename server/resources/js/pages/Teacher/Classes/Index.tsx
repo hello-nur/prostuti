@@ -1,20 +1,27 @@
 import { Link } from '@inertiajs/react';
+import Pager from '@/components/Pager';
 import Icon from '@/components/Icon';
 import OpenClassForm from '@/components/OpenClassForm';
 import TeacherLayout from '@/layouts/TeacherLayout';
 import { t } from '@/lib/lang';
+import type { Paginated } from '@/types';
 
 export default function TeacherClasses({
     classes,
 }: {
-    classes: { id: number; name: string; invite_code: string; members_count?: number }[];
+    classes: Paginated<{
+        id: number;
+        name: string;
+        invite_code: string;
+        members_count?: number;
+    }>;
 }) {
     return (
         <TeacherLayout title={t('My classes')}>
             <h1 className="text-2xl font-bold">{t('My classes')}</h1>
-            {classes.length > 0 && (
+            {classes.data.length > 0 && (
                 <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                    {classes.map((c) => (
+                    {classes.data.map((c) => (
                         <li key={c.id}>
                             <Link
                                 href={`/teacher/classes/${c.id}`}
@@ -35,9 +42,10 @@ export default function TeacherClasses({
                     ))}
                 </ul>
             )}
+            <Pager page={classes} />
             <section className="card mt-5 p-5">
                 <h2 className="mb-3 text-lg font-semibold">
-                    {classes.length ? t('Open another class') : t('Open your first class')}
+                    {classes.total ? t('Open another class') : t('Open your first class')}
                 </h2>
                 <OpenClassForm />
             </section>

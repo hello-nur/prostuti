@@ -1,4 +1,5 @@
 import { Form, Link, router, usePage } from '@inertiajs/react';
+import Pager from '@/components/Pager';
 import { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 import { roleText, type Paginated, type Role, type SharedProps } from '@/types';
@@ -14,7 +15,13 @@ interface Member {
     must_change_password: boolean;
     blocked_at: string | null;
     last_login_at: string | null;
-    work: { written: number; published: number; in_review: number; rejected: number; reviewed: number };
+    work: {
+        written: number;
+        published: number;
+        in_review: number;
+        rejected: number;
+        reviewed: number;
+    };
 }
 
 const roleHelp: Record<Role, string> = {
@@ -311,11 +318,8 @@ export default function Staff({
                     </tbody>
                 </table>
             </div>
-            <div className="mt-4 flex justify-between text-sm">
-                {staff.prev_page_url ? <Link href={staff.prev_page_url}>← Previous</Link> : <span />}
-                <span className="text-mute">{staff.total} staff</span>
-                {staff.next_page_url ? <Link href={staff.next_page_url}>Next →</Link> : <span />}
-            </div>
+            <p className="mt-4 text-sm text-mute">{staff.total} staff</p>
+            <Pager page={staff} />
         </AdminLayout>
     );
 }

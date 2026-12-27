@@ -1,15 +1,17 @@
 import { router } from '@inertiajs/react';
+import Pager from '@/components/Pager';
+import { printAll } from '@/components/printAll';
 import HelpLink from '@/components/HelpLink';
 import { useState } from 'react';
 import StudyCardView from '@/components/StudyCardView';
 import { t } from '@/lib/lang';
 import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
-import type { StudyCard } from '@/types';
+import type { Paginated, StudyCard } from '@/types';
 
 type Saved = StudyCard & { note: string | null };
 
-export default function Index({ bookmarks }: { bookmarks: Saved[] }) {
+export default function Index({ bookmarks }: { bookmarks: Paginated<Saved> }) {
     return (
         <AppLayout title={t('Saved questions')}>
             <div className="flex flex-wrap items-end justify-between gap-3">
@@ -19,17 +21,17 @@ export default function Index({ bookmarks }: { bookmarks: Saved[] }) {
                         <HelpLink article="saving-questions" />
                     </h1>
                     <p className="mt-1 text-sm text-mute">
-                        {t('{0} saved. Add a note to remember why, then print them for revision.', bookmarks.length)}
+                        {t('{0} saved. Add a note to remember why, then print them for revision.', bookmarks.total)}
                     </p>
                 </div>
-                {bookmarks.length > 0 && (
-                    <button className="btn-soft py-2 print:hidden" onClick={() => window.print()}>
+                {bookmarks.data.length > 0 && (
+                    <button className="btn-soft py-2 print:hidden" onClick={() => printAll(bookmarks)}>
                         {t('Print or save as PDF')}
                     </button>
                 )}
             </div>
 
-            {bookmarks.length === 0 ? (
+            {bookmarks.data.length === 0 ? (
                 <EmptyState
                     icon="bookmark"
                     text={t('Nothing saved yet. Tap ☆ Save on any question to keep it here.')}
@@ -38,13 +40,14 @@ export default function Index({ bookmarks }: { bookmarks: Saved[] }) {
                 />
             ) : (
                 <div className="mt-6 space-y-4">
-                    {bookmarks.map((b, i) => (
-                        <StudyCardView key={b.id} card={b} number={i + 1}>
+                    {bookmarks.data.map((b, i) => (
+                        <StudyCardView key={b.id} card={b} number={(bookmarks.current_page - 1) * 20 + i + 1}>
                             <Note id={b.bookmark_id!} note={b.note} />
                         </StudyCardView>
                     ))}
                 </div>
             )}
+            <Pager page={bookmarks} />
         </AppLayout>
     );
 }

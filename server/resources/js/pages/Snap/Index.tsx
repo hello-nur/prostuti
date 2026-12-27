@@ -1,9 +1,10 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
+import Pager from '@/components/Pager';
 import { AIKeyNeeded } from '@/components/AIHelp';
 import { useVersion } from '@/components/VersionSwitch';
 import AppLayout from '@/layouts/AppLayout';
 import { dateLocale, t } from '@/lib/lang';
-import type { SharedProps } from '@/types';
+import type { SharedProps, Paginated } from '@/types';
 
 interface Snap {
     id: number;
@@ -18,14 +19,17 @@ export default function SnapIndex({
     limit,
     closed,
 }: {
-    recent: Snap[];
+    recent: Paginated<Snap>;
     used: number;
     limit: number;
     closed: string;
 }) {
     const { aiState } = usePage<SharedProps>().props;
     const version = useVersion();
-    const form = useForm({ photo: null as File | null, language: version as string });
+    const form = useForm({
+        photo: null as File | null,
+        language: version as string,
+    });
 
     return (
         <AppLayout title={t('Snap a question')}>
@@ -75,11 +79,11 @@ export default function SnapIndex({
                 </form>
             )}
 
-            {recent.length > 0 && (
-                <>
+            {recent.total > 0 && (
+                <section data-list>
                     <h2 className="mt-6 text-lg font-semibold">{t('Earlier')}</h2>
                     <ul className="card mt-2 divide-y divide-line text-sm">
-                        {recent.map((s) => (
+                        {recent.data.map((s) => (
                             <li key={s.id}>
                                 <Link href={`/snap/${s.id}`} className="flex gap-3 p-3 hover:bg-pri-soft/40">
                                     <span className="min-w-0 flex-1 truncate">
@@ -92,7 +96,8 @@ export default function SnapIndex({
                             </li>
                         ))}
                     </ul>
-                </>
+                    <Pager page={recent} />
+                </section>
             )}
         </AppLayout>
     );

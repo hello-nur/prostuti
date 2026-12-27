@@ -6,11 +6,10 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/bookmarks"
-	"app/models"
 )
 
 func Index(r *web.Request) *web.Response {
-	marks, err := bookmarks.Saved(r, models.CurrentUser(r))
+	marks, err := bookmarks.SavedPage(r)
 	if err != nil {
 		return web.Fail(err)
 	}

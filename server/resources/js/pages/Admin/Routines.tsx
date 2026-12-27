@@ -1,4 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
+import { usePages } from '@/components/Pager';
 import { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 import type { Track } from '@/types';
@@ -35,7 +36,8 @@ function bdTime(iso: string): string {
 export default function Routines({ routines, tracks, now }: { routines: Paper[]; tracks: Track[]; now: string }) {
     const [editing, setEditing] = useState<number | null>(null);
     const [trackFilter, setTrackFilter] = useState<number>(0);
-    const shown = routines.filter((p) => !trackFilter || p.track_id === trackFilter);
+    const matching = routines.filter((p) => !trackFilter || p.track_id === trackFilter);
+    const { shown, pager } = usePages(matching, 25, String(trackFilter));
 
     return (
         <AdminLayout title="Exam routines">
@@ -88,7 +90,9 @@ export default function Routines({ routines, tracks, now }: { routines: Paper[];
                                 className="btn-soft px-3 py-1.5 text-bad"
                                 onClick={() =>
                                     confirm(`Remove ${p.paper_name_en}?`) &&
-                                    router.delete(`/admin/routines/${p.id}`, { preserveScroll: true })
+                                    router.delete(`/admin/routines/${p.id}`, {
+                                        preserveScroll: true,
+                                    })
                                 }
                             >
                                 Remove
@@ -99,6 +103,7 @@ export default function Routines({ routines, tracks, now }: { routines: Paper[];
                 ))}
                 {shown.length === 0 && <li className="p-6 text-center text-mute">No papers yet.</li>}
             </ul>
+            {pager}
         </AdminLayout>
     );
 }
@@ -119,7 +124,10 @@ function PaperForm({ tracks, paper, onDone }: { tracks: Track[]; paper?: Paper; 
             className={`${paper ? 'mt-3' : 'card mt-6 p-4'} grid gap-3 text-sm sm:grid-cols-2`}
             onSubmit={(e) => {
                 e.preventDefault();
-                const opts = { preserveScroll: true, onSuccess: () => (paper ? onDone?.() : form.reset()) };
+                const opts = {
+                    preserveScroll: true,
+                    onSuccess: () => (paper ? onDone?.() : form.reset()),
+                };
                 if (paper) form.put(`/admin/routines/${paper.id}`, opts);
                 else form.post('/admin/routines', opts);
             }}

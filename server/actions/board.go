@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
+	"go.laravel.com/pagination"
 
 	"app/models"
 	"app/settings"
@@ -137,13 +138,16 @@ type BoardFilter struct {
 	Unanswered bool
 	// Answered keeps questions with a visible answer.
 	Answered bool
+	// WithAnswers keeps questions with any answer, hidden or not.
+	WithAnswers bool
 	// WithHidden includes hidden answers, for moderators.
 	WithHidden bool
 	Limit      int
+	Offset     int
 }
 
-// BoardItems lists board questions, newest first, with their answers in the order they came.
-func BoardItems(ctx context.Context, f BoardFilter) ([]BoardItem, error) {
+// where is the condition on board_questions q that keeps what the filter asks for.
+func (f BoardFilter) where() (string, []any) {
 	where := []string{"true"}
 	args := []any{}
 	if len(f.SubjectIDs) > 0 {
@@ -169,21 +173,47 @@ func BoardItems(ctx context.Context, f BoardFilter) ([]BoardItem, error) {
 	if f.Unanswered {
 		where = append(where, "not exists (select 1 from board_answers a where a.board_question_id = q.id and not a.hidden)")
 	}
+	if f.WithAnswers {
+		where = append(where, "exists (select 1 from board_answers a where a.board_question_id = q.id)")
+	}
 	if f.Answered {
 		where = append(where, "exists (select 1 from board_answers a where a.board_question_id = q.id and not a.hidden)")
 	}
+
+	return strings.Join(where, " and "), args
+}
+
+// BoardPage is one page of BoardItems with the number of questions the filter keeps.
+func BoardPage(ctx context.Context, f BoardFilter, page pagination.Page) (*pagination.Paginator[BoardItem], error) {
+	where, args := f.where()
+	total, err := db.SelectOne[int](ctx, "select cast(count(*) as integer) from board_questions q where "+where, args...)
+	if err != nil {
+		return nil, err
+	}
+	f.Limit, f.Offset = page.Size, page.Offset()
+	items, err := BoardItems(ctx, f)
+	if err != nil {
+		return nil, err
+	}
+
+	return pagination.New(items, total, page), nil
+}
+
+// BoardItems lists board questions, newest first, with their answers in the order they came.
+func BoardItems(ctx context.Context, f BoardFilter) ([]BoardItem, error) {
+	where, args := f.where()
 	limit := f.Limit
 	if limit <= 0 {
 		limit = 50
 	}
-	args = append(args, limit)
+	args = append(args, limit, f.Offset)
 
 	items, err := db.Select[BoardItem](ctx, `select q.id, q.user_id, split_part(trim(u.name), ' ', 1) as asker,
 		q.subject_id, s.name_en as subject, s.slug as subject_slug, s.name_bn as subject_bn, q.chapter_id,
 		`+models.ChapterNameSQL(models.StudyVersion(ctx), "c")+` as chapter, c.number as chapter_no, q.body, q.status, q.ai_status, q.ai_note, q.created_at
 		from board_questions q join users u on u.id = q.user_id join subjects s on s.id = q.subject_id
 		left join chapters c on c.id = q.chapter_id
-		where `+strings.Join(where, " and ")+` order by q.created_at desc, q.id desc limit ?`, args...)
+		where `+where+` order by q.created_at desc, q.id desc limit ? offset ?`, args...)
 	if err != nil {
 		return nil, err
 	}

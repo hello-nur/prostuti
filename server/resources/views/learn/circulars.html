@@ -36,9 +36,9 @@
 </section>
 <h2 class="mt-8 text-lg font-semibold">Open for applications · <span lang="bn">আবেদন চলছে</span></h2>
 {{end}}
-{{if .Circulars}}
+{{if .Circulars.Items}}
 <ul class="card mt-2 divide-y divide-line">
-    {{range .Circulars}}
+    {{range .Circulars.Items}}
         <li class="p-4">
             <a href="{{.Path}}" class="font-semibold hover:text-pri">{{.TitleEn}}</a>
             <span class="block" lang="bn">{{.TitleBn}}</span>
@@ -46,6 +46,13 @@
         </li>
     {{end}}
 </ul>
+{{with .Circulars}}{{if gt .LastPage 1}}
+<nav class="mt-6 flex items-center justify-between text-sm" aria-label="Pages">
+    <span>{{if .PreviousPageURL}}<a href="{{.PreviousPageURL}}" class="btn-soft py-2">← Previous</a>{{end}}</span>
+    <span class="text-mute">Page {{.CurrentPage}} of {{.LastPage}}</span>
+    <span>{{if .NextPageURL}}<a href="{{.NextPageURL}}" class="btn-soft py-2">Next →</a>{{end}}</span>
+</nav>
+{{end}}{{end}}
 {{else}}
 <p class="card mt-6 p-6 text-center text-mute">No open circulars for this choice right now. · <span lang="bn">এই মুহূর্তে কোনো বিজ্ঞপ্তি নেই।</span></p>
 {{end}}

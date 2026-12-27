@@ -46,7 +46,7 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Admin/Reports/Index", inertia.Props{"reports": reports, "filters": filters})
+	return inertia.Render("Admin/Reports/Index", inertia.Props{"reports": reports.WithQueryString(), "filters": filters})
 }
 
 type Resolution struct {

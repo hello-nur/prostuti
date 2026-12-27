@@ -21,14 +21,19 @@ import (
 func Index(r *web.Request) *web.Response {
 	since := date.Now(r).AddDate(0, -3, 0)
 	circulars, err := model.Query[models.Circular]().WhereRaw("(deadline > ? or exam_on > ? or result_on > ?)", since, since, since).
-		OrderByDesc("deadline").Limit(500).Get(r)
+		OrderByDesc("deadline").OrderByDesc("id").Paginate(r, r.Page(25))
 	if err != nil {
 		return web.Fail(err)
+	}
+	ids := make([]int64, len(circulars.Items()))
+	for i, c := range circulars.Items() {
+		ids[i] = c.ID
 	}
 	counts, err := db.Select[struct {
 		CircularID int64
 		Students   int
-	}](r, `select circular_id, cast(count(*) as integer) as students from circular_follows group by circular_id`)
+	}](r, `select circular_id, cast(count(*) as integer) as students from circular_follows
+		where circular_id = any(?) group by circular_id`, ids)
 	if err != nil {
 		return web.Fail(err)
 	}

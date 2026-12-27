@@ -11,6 +11,7 @@ import (
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
+	"go.laravel.com/pagination"
 
 	"app/models"
 	"app/permissions"
@@ -535,14 +536,23 @@ type ReportedPost struct {
 }
 
 // ReportedPosts lists the posts waiting for staff, worrying ones first. Only those carry phone numbers, to call the student.
-func ReportedPosts(ctx context.Context) ([]ReportedPost, error) {
-	return db.Select[ReportedPost](ctx, `select p.id, p.user_id, u.name, g.name as group_name, p.body, p.parent_id is not null as comment,
+func ReportedPosts(ctx context.Context, page pagination.Page) (*pagination.Paginator[ReportedPost], error) {
+	total, err := GroupPostsWaiting(ctx)
+	if err != nil {
+		return nil, err
+	}
+	posts, err := db.Select[ReportedPost](ctx, `select p.id, p.user_id, u.name, g.name as group_name, p.body, p.parent_id is not null as comment,
 			p.hidden_at is not null as hidden, p.worry, p.created_at,
 			case when p.worry then u.phone end as phone, case when p.worry then s.guardian_phone end as guardian_phone,
 			cast((select count(*) from study_group_post_reports r where r.study_group_post_id = p.id) as integer) as reports,
 			(select string_agg(nullif(r.reason, ''), ' · ') from study_group_post_reports r where r.study_group_post_id = p.id) as reasons
 		from study_group_posts p join users u on u.id = p.user_id join study_groups g on g.id = p.study_group_id left join students s on s.user_id = u.id
-		where `+waitingPosts+` order by p.worry desc, p.id limit 200`)
+		where `+waitingPosts+` order by p.worry desc, p.id limit ? offset ?`, page.Size, page.Offset())
+	if err != nil {
+		return nil, err
+	}
+
+	return pagination.New(posts, total, page), nil
 }
 
 // RestorePost puts a post back. Reports cannot hide it again, but staff still see new ones.

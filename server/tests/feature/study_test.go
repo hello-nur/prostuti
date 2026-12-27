@@ -120,7 +120,7 @@ func TestStudentsBookmarkQuestionsWithNotes(t *testing.T) {
 
 	client.ActingAs(&student).From("/bookmarks").Put(path, url.Values{"note": {"Remember the formula"}}).AssertRedirectBackWithoutErrors()
 	client.AssertDatabaseHas("bookmarks", db.Values{"id": mark.ID, "note": "Remember the formula"})
-	client.ActingAs(&student).Get("/bookmarks").AssertOK().AssertProp("bookmarks.0.note", "Remember the formula")
+	client.ActingAs(&student).Get("/bookmarks").AssertOK().AssertProp("bookmarks.data.0.note", "Remember the formula")
 
 	client.ActingAs(&other).Put(path, url.Values{"note": {"mine now"}}).AssertNotFound()
 	client.ActingAs(&other).Delete(path).AssertNotFound()
