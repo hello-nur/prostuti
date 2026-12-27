@@ -132,6 +132,7 @@ func Admin(route *routing.Router) {
 	chatChecks.Put("/chat-checks/{message}", adminchatchecks.Update).Name("chat-checks.update")
 	chatChecks.Get("/chat-files/{message}", adminchatfiles.Show).Name("chat-files.show")
 	chatChecks.Get("/class-chats/{chat}", adminclasschats.Show).Name("class-chats.show")
+	chatChecks.Get("/chat-settings", adminchatrules.Edit).Name("chat-settings.edit")
 	chatChecks.Put("/chat-rules", adminchatrules.Update).Name("chat-rules.update")
 
 	questions := route.Middleware(gate.Can(permissions.QuestionsView, permissions.QuestionsEdit))

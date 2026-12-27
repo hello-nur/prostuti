@@ -316,6 +316,8 @@ func TestStaffTurnEachKindOfChatOnAndOff(t *testing.T) {
 		}
 		*off = true
 	}
+	client.ActingAs(&admin).Get("/admin/chat-settings").AssertOK().AssertInertia("Admin/ChatSettings").AssertProp("rules.free.file_hours", 24)
+	client.ActingAs(&support).Get("/admin/chat-settings").AssertForbidden()
 	client.AssertDatabaseHas("audit_logs", db.Values{"action": "settings.chats_updated"})
 	client.ActingAs(&support).PutJSON("/admin/chat-rules", rules).AssertForbidden()
 }

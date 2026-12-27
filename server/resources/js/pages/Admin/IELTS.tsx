@@ -163,7 +163,7 @@ function SettingsLink() {
     return (
         <>
             {' '}
-            <Link href="/admin/settings" className="text-pri hover:underline">
+            <Link href="/admin/settings?section=ai" className="text-pri hover:underline">
                 Open Settings
             </Link>
         </>

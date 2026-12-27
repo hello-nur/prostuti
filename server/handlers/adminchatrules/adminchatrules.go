@@ -15,6 +15,15 @@ import (
 	"app/settings"
 )
 
+func Edit(r *web.Request) *web.Response {
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Admin/ChatSettings", inertia.Props{"rules": cfg.Chats})
+}
+
 type Form struct {
 	settings.Chats `json:",inline"`
 }

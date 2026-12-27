@@ -3,20 +3,94 @@ import { useEffect, useId, useState } from 'react';
 import AdminArt from '@/components/AdminArt';
 import Icon from '@/components/Icon';
 import { focus, usePopover } from '@/components/SiteNav';
-import { type AdminPlace, adminMenu, isOpen, whereIs } from '@/lib/adminMenu';
+import { type AdminPage, type AdminPlace, adminMenu, groupsOf, isOpen, menuPath, whereIs } from '@/lib/adminMenu';
 import type { SharedProps } from '@/types';
 
 /** The places this staff member sees, and where the open page sits in them. */
 export function useAdminMenu() {
     const page = usePage<SharedProps>();
-    const path = page.url.split('?')[0].split('#')[0];
+    const path = menuPath(page.url);
     const menu = adminMenu(page.props.auth.user!);
 
     return { path, menu, here: whereIs(menu, path) };
 }
 
+/** Pages as rows, each with what it is for. */
+function PageRows({ items, path, onSelect }: { items: AdminPage[]; path: string; onSelect: () => void }) {
+    return (
+        <ul className="mt-2.5 divide-y divide-line">
+            {items.map((i) => (
+                <li key={i.href}>
+                    <Link
+                        href={i.href}
+                        onClick={onSelect}
+                        aria-current={isOpen(path, i.href) ? 'page' : undefined}
+                        className={`flex min-h-14 items-center gap-3 rounded-lg px-2 py-2 ${focus} ${
+                            isOpen(path, i.href) ? 'text-pri' : 'hover:text-pri'
+                        }`}
+                    >
+                        <AdminArt page={i} small />
+                        <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-semibold">
+                                {i.label}{' '}
+                                <span lang="bn" className="font-normal text-mute">
+                                    {i.labelBn}
+                                </span>
+                            </span>
+                            <span className="block text-xs text-mute">{i.hint}</span>
+                        </span>
+                        <Icon name="chevron" className="size-4 -rotate-90 text-mute" />
+                    </Link>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+/** A place's sub-menus, one open at a time, starting with the one that holds the open page. */
+function GroupPages({ place, path, onSelect }: { place: AdminPlace; path: string; onSelect: () => void }) {
+    const groups = groupsOf(place);
+    const [open, setOpen] = useState(
+        () => (groups.find((g) => g.items.some((i) => isOpen(path, i.href))) ?? groups[0])?.key,
+    );
+    const id = useId();
+    return (
+        <ul className="space-y-2">
+            {groups.map((g) => (
+                <li key={g.key} className="rounded-2xl bg-bg">
+                    <button
+                        type="button"
+                        aria-expanded={open === g.key}
+                        aria-controls={`${id}-${g.key}`}
+                        onClick={() => setOpen(open === g.key ? '' : g.key)}
+                        className={`flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left ${focus} ${
+                            open === g.key ? 'text-pri' : 'hover:text-pri'
+                        }`}
+                    >
+                        <Icon name={g.icon} />
+                        <span className="min-w-0 flex-1 font-semibold">
+                            {g.label}{' '}
+                            <span lang="bn" className="text-sm font-normal text-mute">
+                                {g.labelBn}
+                            </span>
+                        </span>
+                        <Icon
+                            name="chevron"
+                            className={`size-4 text-mute transition-transform ${open === g.key ? 'rotate-180' : ''}`}
+                        />
+                    </button>
+                    <div id={`${id}-${g.key}`} hidden={open !== g.key} className="px-1 pb-1">
+                        <PageRows items={g.items} path={path} onSelect={onSelect} />
+                    </div>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
 /** A place's pages: the first four large, the rest as rows, each with what it is for. */
 function PlacePages({ place, path, onSelect }: { place: AdminPlace; path: string; onSelect: () => void }) {
+    if (place.groups) return <GroupPages place={place} path={path} onSelect={onSelect} />;
     return (
         <>
             <div className="grid grid-cols-2 gap-2.5">
@@ -41,34 +115,7 @@ function PlacePages({ place, path, onSelect }: { place: AdminPlace; path: string
                     </Link>
                 ))}
             </div>
-            {place.items.length > 4 && (
-                <ul className="mt-2.5 divide-y divide-line">
-                    {place.items.slice(4).map((i) => (
-                        <li key={i.href}>
-                            <Link
-                                href={i.href}
-                                onClick={onSelect}
-                                aria-current={isOpen(path, i.href) ? 'page' : undefined}
-                                className={`flex min-h-14 items-center gap-3 rounded-lg px-2 py-2 ${focus} ${
-                                    isOpen(path, i.href) ? 'text-pri' : 'hover:text-pri'
-                                }`}
-                            >
-                                <AdminArt page={i} small />
-                                <span className="min-w-0 flex-1">
-                                    <span className="block text-sm font-semibold">
-                                        {i.label}{' '}
-                                        <span lang="bn" className="font-normal text-mute">
-                                            {i.labelBn}
-                                        </span>
-                                    </span>
-                                    <span className="block text-xs text-mute">{i.hint}</span>
-                                </span>
-                                <Icon name="chevron" className="size-4 -rotate-90 text-mute" />
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
-            )}
+            {place.items.length > 4 && <PageRows items={place.items.slice(4)} path={path} onSelect={onSelect} />}
         </>
     );
 }

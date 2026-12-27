@@ -148,8 +148,8 @@ const sections = [
     },
     {
         key: 'content',
-        label: 'Questions',
-        labelBn: 'প্রশ্ন',
+        label: 'Question targets',
+        labelBn: 'প্রশ্নের লক্ষ্য',
         hint: 'Targets and curriculum years',
         icon: 'book',
         fields: ['curricula', 'coverage_target', 'quality_sample_percent'],

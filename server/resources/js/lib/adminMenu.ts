@@ -14,6 +14,16 @@ export interface AdminPage {
     needs: string[];
     /** Other words staff may search for, such as the page's older name. */
     also: string;
+    /** The sub-menu it is in, in a place that has them. */
+    group?: string;
+}
+
+/** A sub-menu inside a place. */
+export interface AdminGroup {
+    key: string;
+    label: string;
+    labelBn: string;
+    icon: IconName;
 }
 
 export interface AdminPlace {
@@ -24,6 +34,8 @@ export interface AdminPlace {
     title: string;
     titleBn: string;
     icon: IconName;
+    /** Sub-menus, for a place with too many pages for one list. */
+    groups?: AdminGroup[];
     items: AdminPage[];
 }
 
@@ -390,13 +402,13 @@ const places: AdminPlace[] = [
             },
             {
                 href: '/admin/chat-checks',
-                label: 'Chat checks and rules',
-                labelBn: 'চ্যাট যাচাই ও নিয়ম',
-                hint: 'Reported messages, who can chat with whom',
+                label: 'Chat checks',
+                labelBn: 'চ্যাট যাচাই',
+                hint: 'Reported messages, and chats with teachers',
                 icon: 'chat',
                 tone: 'red',
                 needs: ['chats.check'],
-                also: 'message turn on off typing report teacher student',
+                also: 'message report teacher student',
             },
         ],
     },
@@ -507,18 +519,39 @@ const places: AdminPlace[] = [
         title: 'Settings and numbers',
         titleBn: 'সেটিংস ও হিসাব',
         icon: 'gear',
+        groups: [
+            { key: 'site', label: 'Site and support', labelBn: 'সাইট ও সাপোর্ট', icon: 'home' },
+            { key: 'accounts', label: 'Accounts and staff', labelBn: 'অ্যাকাউন্ট ও স্টাফ', icon: 'lock' },
+            { key: 'chat', label: 'Chat', labelBn: 'চ্যাট', icon: 'chat' },
+            { key: 'ai', label: 'AI', labelBn: 'এআই', icon: 'sparkles' },
+            { key: 'study', label: 'Study, points and games', labelBn: 'পড়া, পয়েন্ট ও খেলা', icon: 'trophy' },
+            { key: 'numbers', label: 'Numbers and history', labelBn: 'হিসাব ও ইতিহাস', icon: 'chart' },
+        ],
         items: [
             {
-                href: '/admin/settings',
-                label: 'Settings',
-                labelBn: 'সেটিংস',
-                hint: 'Sign-in, SMS, AI keys and contacts',
-                icon: 'key',
-                tone: 'blue',
+                group: 'site',
+                href: '/admin/settings?section=site',
+                label: 'Notice and contacts',
+                labelBn: 'নোটিশ ও যোগাযোগ',
+                hint: 'The message on every page, the support form, email and phone',
+                icon: 'megaphone',
+                tone: 'red',
                 needs: ['settings.edit'],
-                also: 'google sms ai key limits security font',
+                also: 'settings support help number email banner',
             },
             {
+                group: 'site',
+                href: '/admin/settings?section=look',
+                label: 'Font',
+                labelBn: 'ফন্ট',
+                hint: 'The letters of the whole website, for everyone',
+                icon: 'pen',
+                tone: 'purple',
+                needs: ['settings.edit'],
+                also: 'settings look typeface letters',
+            },
+            {
+                group: 'site',
                 href: '/admin/student-portal',
                 label: 'Student menu',
                 labelBn: 'শিক্ষার্থীর মেনু',
@@ -529,76 +562,7 @@ const places: AdminPlace[] = [
                 also: 'student portal',
             },
             {
-                href: '/admin/success',
-                label: 'Student numbers',
-                labelBn: 'শিক্ষার্থীর হিসাব',
-                hint: 'How many study, and how well',
-                icon: 'chart',
-                tone: 'amber',
-                needs: ['analytics.view'],
-                also: 'success measures analytics',
-            },
-            {
-                href: '/admin/roles',
-                label: 'Roles',
-                labelBn: 'রোল',
-                hint: 'What each kind of staff may do',
-                icon: 'lock',
-                tone: 'purple',
-                needs: ['roles.manage'],
-                also: 'permissions',
-            },
-            {
-                href: '/admin/costs',
-                label: 'Costs and sponsors',
-                labelBn: 'খরচ ও স্পনসর',
-                hint: 'What AI, SMS and the server cost',
-                icon: 'chart',
-                tone: 'red',
-                needs: ['analytics.view'],
-                also: '',
-            },
-            {
-                href: '/admin/study-settings',
-                label: 'Points and streaks',
-                labelBn: 'পয়েন্ট ও স্ট্রিক',
-                hint: 'Daily Dose, XP, streak and level rules',
-                icon: 'timer',
-                tone: 'amber',
-                needs: ['settings.edit'],
-                also: 'study settings mastery',
-            },
-            {
-                href: '/admin/quests',
-                label: 'Quests and badges',
-                labelBn: 'কোয়েস্ট ও ব্যাজ',
-                hint: 'Goals and badges students earn',
-                icon: 'award',
-                tone: 'purple',
-                needs: ['quests.manage'],
-                also: '',
-            },
-            {
-                href: '/admin/leagues',
-                label: 'Weekly leagues',
-                labelBn: 'সাপ্তাহিক লিগ',
-                hint: 'League size and who moves up',
-                icon: 'trophy',
-                tone: 'amber',
-                needs: ['settings.edit'],
-                also: '',
-            },
-            {
-                href: '/admin/cq-marking',
-                label: 'AI marking and photos',
-                labelBn: 'এআই মূল্যায়ন ও ছবি',
-                hint: 'How AI marks answers, and daily limits',
-                icon: 'pen',
-                tone: 'blue',
-                needs: ['ai.settings'],
-                also: 'snap rubric',
-            },
-            {
+                group: 'site',
                 href: '/admin/public-pages',
                 label: 'Public pages',
                 labelBn: 'পাবলিক পেজ',
@@ -609,6 +573,7 @@ const places: AdminPlace[] = [
                 also: 'seo',
             },
             {
+                group: 'site',
                 href: '/admin/app',
                 label: 'Android app',
                 labelBn: 'অ্যান্ড্রয়েড অ্যাপ',
@@ -619,6 +584,172 @@ const places: AdminPlace[] = [
                 also: '',
             },
             {
+                group: 'site',
+                href: '/admin/settings?section=alerts',
+                label: 'Error alerts',
+                labelBn: 'সমস্যার সতর্কতা',
+                hint: 'Who hears about it when the site breaks',
+                icon: 'bell',
+                tone: 'amber',
+                needs: ['settings.edit'],
+                also: 'settings monitoring',
+            },
+            {
+                group: 'accounts',
+                href: '/admin/settings?section=signin',
+                label: 'Sign-in',
+                labelBn: 'সাইন-ইন',
+                hint: 'How students create an account and sign in',
+                icon: 'user',
+                tone: 'blue',
+                needs: ['settings.edit'],
+                also: 'settings google login register password',
+            },
+            {
+                group: 'accounts',
+                href: '/admin/settings?section=sms',
+                label: 'SMS codes',
+                labelBn: 'এসএমএস কোড',
+                hint: 'The SMS company and the code message',
+                icon: 'phone',
+                tone: 'green',
+                needs: ['settings.edit'],
+                also: 'settings otp gateway',
+            },
+            {
+                group: 'accounts',
+                href: '/admin/settings?section=changes',
+                label: 'Class changes',
+                labelBn: 'ক্লাস বদল',
+                hint: 'How often a student may change class',
+                icon: 'refresh',
+                tone: 'amber',
+                needs: ['settings.edit'],
+                also: 'settings study change',
+            },
+            {
+                group: 'accounts',
+                href: '/admin/settings?section=security',
+                label: 'Staff safety',
+                labelBn: 'স্টাফের নিরাপত্তা',
+                hint: 'Two-factor, sign-out time, deleted accounts',
+                icon: 'shield',
+                tone: 'red',
+                needs: ['settings.edit'],
+                also: 'settings security session',
+            },
+            {
+                group: 'accounts',
+                href: '/admin/roles',
+                label: 'Roles',
+                labelBn: 'রোল',
+                hint: 'What each kind of staff may do',
+                icon: 'lock',
+                tone: 'purple',
+                needs: ['roles.manage'],
+                also: 'permissions',
+            },
+            {
+                group: 'chat',
+                href: '/admin/chat-settings',
+                label: 'Chat settings',
+                labelBn: 'চ্যাটের সেটিংস',
+                hint: 'Who can chat, typing, files, free and premium limits',
+                icon: 'chat',
+                tone: 'blue',
+                needs: ['chats.check'],
+                also: 'message photo file hours days duration premium free turn on off typing',
+            },
+            {
+                group: 'ai',
+                href: '/admin/settings?section=ai',
+                label: 'AI for students',
+                labelBn: 'শিক্ষার্থীর এআই',
+                hint: 'AI keys, models and daily limits',
+                icon: 'sparkles',
+                tone: 'purple',
+                needs: ['settings.edit'],
+                also: 'settings groq gemini key tutor limits',
+            },
+            {
+                group: 'ai',
+                href: '/admin/cq-marking',
+                label: 'AI marking and photos',
+                labelBn: 'এআই মূল্যায়ন ও ছবি',
+                hint: 'How AI marks answers, and daily limits',
+                icon: 'pen',
+                tone: 'blue',
+                needs: ['ai.settings'],
+                also: 'snap rubric',
+            },
+            {
+                group: 'study',
+                href: '/admin/study-settings',
+                label: 'Points and streaks',
+                labelBn: 'পয়েন্ট ও স্ট্রিক',
+                hint: 'Daily Dose, XP, streak and level rules',
+                icon: 'timer',
+                tone: 'amber',
+                needs: ['settings.edit'],
+                also: 'study settings mastery',
+            },
+            {
+                group: 'study',
+                href: '/admin/quests',
+                label: 'Quests and badges',
+                labelBn: 'কোয়েস্ট ও ব্যাজ',
+                hint: 'Goals and badges students earn',
+                icon: 'award',
+                tone: 'purple',
+                needs: ['quests.manage'],
+                also: '',
+            },
+            {
+                group: 'study',
+                href: '/admin/leagues',
+                label: 'Weekly leagues',
+                labelBn: 'সাপ্তাহিক লিগ',
+                hint: 'League size and who moves up',
+                icon: 'trophy',
+                tone: 'amber',
+                needs: ['settings.edit'],
+                also: '',
+            },
+            {
+                group: 'study',
+                href: '/admin/settings?section=content',
+                label: 'Question targets',
+                labelBn: 'প্রশ্নের লক্ষ্য',
+                hint: 'Targets and curriculum years',
+                icon: 'book',
+                tone: 'green',
+                needs: ['settings.edit'],
+                also: 'settings coverage quality curriculum',
+            },
+            {
+                group: 'numbers',
+                href: '/admin/success',
+                label: 'Student numbers',
+                labelBn: 'শিক্ষার্থীর হিসাব',
+                hint: 'How many study, and how well',
+                icon: 'chart',
+                tone: 'amber',
+                needs: ['analytics.view'],
+                also: 'success measures analytics',
+            },
+            {
+                group: 'numbers',
+                href: '/admin/costs',
+                label: 'Costs and sponsors',
+                labelBn: 'খরচ ও স্পনসর',
+                hint: 'What AI, SMS and the server cost',
+                icon: 'chart',
+                tone: 'red',
+                needs: ['analytics.view'],
+                also: '',
+            },
+            {
+                group: 'numbers',
                 href: '/admin/audit',
                 label: 'Who changed what',
                 labelBn: 'কে কী বদলেছে',
@@ -631,6 +762,20 @@ const places: AdminPlace[] = [
         ],
     },
 ];
+
+/** The address the menu knows a page by. The parts of Settings share one address and differ in their section. */
+export function menuPath(url: string): string {
+    const [path, query] = url.split('#')[0].split('?');
+    return path === '/admin/settings'
+        ? `${path}?section=${new URLSearchParams(query ?? '').get('section') ?? 'site'}`
+        : path;
+}
+
+/** The sub-menus of a place that hold pages this staff member may open. */
+export const groupsOf = (place: AdminPlace) =>
+    (place.groups ?? [])
+        .map((g) => ({ ...g, items: place.items.filter((i) => i.group === g.key) }))
+        .filter((g) => g.items.length > 0);
 
 /** The places with the pages this staff member may open, leaving out empty ones. */
 export function adminMenu(user: AuthUser): AdminPlace[] {

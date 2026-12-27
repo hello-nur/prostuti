@@ -97,6 +97,29 @@ const idOf = (email) => Number(sql(`select id from users where email = '${email}
 
 async function run(browser) {
     const boss = await staff(browser);
+    await boss.goto(BASE + '/admin/settings?section=sms');
+    await boss
+        .getByRole('navigation', { name: 'Main' })
+        .getByRole('button', { name: /^Settings/ })
+        .click();
+    await expect(boss.getByRole('button', { name: /^Accounts and staff/ })).toHaveAttribute('aria-expanded', 'true');
+    await boss.screenshot({ path: `${OUT}/menu-settings.png` });
+    await boss.getByRole('button', { name: /^Chat/ }).click();
+    await boss.getByRole('link', { name: /^Chat settings/ }).click();
+    await expect(boss.getByRole('heading', { name: /^Chat settings/ })).toBeVisible();
+    await boss.setViewportSize(PHONE.viewport);
+    await boss
+        .getByRole('navigation', { name: 'Main' })
+        .last()
+        .getByRole('button', { name: /^Settings/ })
+        .click();
+    await expect(boss.getByRole('dialog').getByRole('link', { name: /^Chat settings/ })).toBeVisible();
+    await boss.screenshot({ path: `${OUT}/menu-settings-phone.png` });
+    await boss.setViewportSize(DESK.viewport);
+    await boss.goto(BASE + '/admin/menu#settings');
+    await expect(boss.getByRole('heading', { name: /^Accounts and staff/ })).toBeVisible();
+    await shot(boss, 'admin-all-pages');
+    step('Settings opens its sub-menus on computer and phone');
     const rafi = await signIn(browser, 'Rafi Hasan', 'rafi.chat@example.com', DESK);
     await (await signIn(browser, 'মিতু রহমান', 'mitu.chat@example.com', PHONE)).context().close();
     const [rafiId, mituId] = [idOf('rafi.chat@example.com'), idOf('mitu.chat@example.com')];
@@ -113,6 +136,7 @@ async function run(browser) {
     await shot(rafi, 'web-chat-ready');
     step('A friend sends a ready-made message');
 
+    await boss.goto(BASE + '/admin/chat-settings');
     await boss.getByLabel('Friends can type to each other').check();
     await boss.getByLabel('Students and teachers can type to each other').check();
     await boss.getByLabel('Friends can send photos and files').check();
@@ -237,7 +261,7 @@ async function run(browser) {
     await app.locator('#gpAsk').fill('খারাপ কথা');
     await app.locator('#gpOk').click();
     await expect(app.getByText('তুমি এই চ্যাটে বার্তা বন্ধ করেছ।')).toBeVisible();
-    await boss.reload();
+    await boss.goto(BASE + '/admin/chat-checks');
     await expect(boss.getByText('Why it was reported: খারাপ কথা')).toBeVisible();
     await shot(boss, 'admin-chat-checks');
     await boss.setViewportSize(PHONE.viewport);
