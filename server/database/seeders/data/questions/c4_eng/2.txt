@@ -1,0 +1,7 @@
+# mcq 2
+"Have a great day!" "___"
+* You too!
+- I am ten.
+- It is Monday.
+- No, I don't.
+= It wishes the same back.

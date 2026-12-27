@@ -1,0 +1,31 @@
+# mcq 2
+Which one can fly?
+* bird
+- cow
+- dog
+- cat
+= A bird has wings.
+
+# mcq 2
+Which one is an animal?
+* cow
+- pen
+- book
+- tree
+= A cow is an animal.
+
+# mcq 2
+Which word starts with "S"?
+* sun
+- moon
+- tree
+- bag
+= Sun starts with S.
+
+# mcq 2
+What do we write with?
+* pen
+- plate
+- shoe
+- ball
+= We write with a pen.

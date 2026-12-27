@@ -1,0 +1,23 @@
+# mcq 2
+Which word rhymes with "cat"?
+* hat
+- dog
+- sun
+- cup
+= Cat and hat end with the same sound.
+
+# mcq 2
+Which word begins with the same sound as "ball"?
+* bat
+- cat
+- sun
+- pen
+= Ball and bat both begin with b.
+
+# mcq 2
+Which word rhymes with "pen"?
+* hen
+- pin
+- pan
+- cup
+= Pen and hen end with the same sound.

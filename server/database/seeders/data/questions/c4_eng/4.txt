@@ -1,0 +1,15 @@
+# mcq 2
+Rafi came first in the race. He was the ___.
+* winner
+- loser
+- judge
+- guest
+= The person who comes first wins.
+
+# mcq 2
+Which one is a sport?
+* high jump
+- drawing
+- reading
+- cooking
+= High jump is an athletic event.

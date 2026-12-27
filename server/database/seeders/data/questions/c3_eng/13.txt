@@ -1,0 +1,15 @@
+# mcq 2
+Put in order: "is / a / this / mango"
+* This is a mango.
+- Is mango a this.
+- Mango this is a.
+- A this is mango.
+= The order is subject, verb, then the thing.
+
+# mcq 2
+Which sentence needs a question mark?
+* Where are you going
+- I am going home
+- Sit down
+- He is my uncle
+= It starts with "where" and asks something.

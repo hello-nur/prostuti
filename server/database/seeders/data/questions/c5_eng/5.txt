@@ -1,0 +1,7 @@
+# mcq 3
+Members of a student council are chosen by ___.
+* voting
+- sleeping
+- buying
+- guessing
+= Students vote for their leaders.

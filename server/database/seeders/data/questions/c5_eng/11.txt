@@ -1,0 +1,7 @@
+# mcq 3
+Which is the most polite request?
+* Could you help me, please?
+- Help me!
+- You must help me.
+- Why don't you help?
+= "Could you" and "please" are polite.

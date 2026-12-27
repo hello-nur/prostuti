@@ -33,7 +33,7 @@ func TestWrittenQuestionsAreLoadedOnceAndStaffChangesStay(t *testing.T) {
 		t.Fatalf("want all %d questions saved, got %d", len(written), len(saved))
 	}
 	english := map[int64]bool{}
-	for _, slug := range []string{"hsc_eng1", "eng"} {
+	for _, slug := range []string{"c1_eng", "c2_eng", "c3_eng", "c4_eng", "c5_eng", "c6_eng", "c7_eng", "c8_eng", "ssc_eng1", "hsc_eng1", "eng"} {
 		english[versionedChapter(t, client, slug, 1).SubjectID] = true
 	}
 	for _, q := range saved {

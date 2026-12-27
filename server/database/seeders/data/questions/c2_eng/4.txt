@@ -1,0 +1,23 @@
+# mcq 2
+"Where is the ball?" Which answer is right?
+* It is under the table.
+- It is red.
+- It is Rina.
+- Yes, I am.
+= "Where" asks about a place.
+
+# mcq 2
+"Who is she?" Which answer is right?
+* She is my sister.
+- It is a bag.
+- It is green.
+- I am fine.
+= "Who" asks about a person.
+
+# mcq 2
+Which word asks about a thing?
+* What
+- Who
+- Where
+- When
+= What is this? It is a pen.

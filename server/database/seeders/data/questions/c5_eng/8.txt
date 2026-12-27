@@ -1,0 +1,7 @@
+# mcq 3
+We ___ the museum last week.
+* visited
+- visit
+- visits
+- visiting
+= "Last week" needs the past tense.

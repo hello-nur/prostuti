@@ -1,0 +1,23 @@
+# mcq 3
+ওয়ার্ড প্রসেসরে ভুল কাজ ফেরাতে কোন শর্টকাট?
+* Ctrl + Z
+- Ctrl + V
+- Ctrl + A
+- Ctrl + B
+= Z মানে Undo।
+
+# mcq 3
+পুরো লেখা একসঙ্গে নির্বাচন করতে কোন শর্টকাট?
+* Ctrl + A
+- Ctrl + X
+- Ctrl + N
+- Ctrl + O
+= A মানে All।
+
+# mcq 3
+কাগজ আড়াআড়ি ধরলে তাকে কোন Orientation বলে?
+* Landscape
+- Portrait
+- Margin
+- Header
+= খাড়া হলে Portrait।

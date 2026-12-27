@@ -1,0 +1,7 @@
+# mcq 2
+"Be quiet, please." This sentence is ___.
+* a request
+- a question
+- an answer
+- an exclamation of joy
+= It asks politely, using please.

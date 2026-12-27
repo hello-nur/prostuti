@@ -1,0 +1,15 @@
+# mcq 2
+The school starts ___ 9 o'clock.
+* at
+- on
+- in
+- by of
+= We use "at" with clock time.
+
+# mcq 2
+We have no class ___ Friday.
+* on
+- at
+- in
+- of
+= We use "on" with days.

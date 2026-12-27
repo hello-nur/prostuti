@@ -1,0 +1,23 @@
+# mcq 2
+ওয়ার্ড প্রসেসরে লেখা মোটা করতে কোন অপশন লাগে?
+* Bold
+- Italic
+- Underline
+- Copy
+= Bold বোতামে সাধারণত B লেখা থাকে।
+
+# mcq 3
+লেখা সংরক্ষণের শর্টকাট কোনটি?
+* Ctrl + S
+- Ctrl + P
+- Ctrl + C
+- Ctrl + Z
+= S মানে Save, P মানে Print।
+
+# mcq 2
+লেখা এক জায়গা থেকে নকল করে অন্য জায়গায় বসাতে কী করতে হয়?
+* Copy ও Paste
+- Cut ও Delete
+- Save ও Exit
+- Print ও Close
+= Cut করলে আগের জায়গা থেকে সরে যায়।
