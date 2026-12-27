@@ -251,7 +251,7 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 ### S.21 Study groups that feel like a social group
 
-- [ ] Done on the website and in the admin panel. The Android app still shows the old group page.
+- [x] Done, on the website, in the admin panel and in the app. Photos and files start switched off.
 
 **Build:** each group has a cover, a picture and a key of eight characters that no other group has; the cover shows the key as filled bubbles of an answer sheet, so two groups with one name look different. A private group is found by nobody and the leader lets each student in. A public group is listed under Study groups, and students of about the leader's age join at once; the posts show only to members. The leader writes the rules, and members agree to them before they post, again after each change. Posts can wait for approval, which starts on in a new group. The leader can name moderators, who approve posts, let students in, pin and delete posts, stop a member's posts for 7 days and remove a member. Members put photos and PDFs on their posts; a photo is drawn again, so it does not carry the place it was taken. Files in a public group always wait for approval. Class 1–5 students never see public groups or files.
 
