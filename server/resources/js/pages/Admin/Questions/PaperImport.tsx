@@ -2,7 +2,7 @@ import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import MathText from '@/components/MathText';
 import AdminLayout from '@/layouts/AdminLayout';
-import type { Chapter, Subject } from '@/types';
+import type { ChapterChoice, SubjectChoice } from '@/types';
 import type { Duplicate } from '@/types/admin';
 
 interface Parsed {
@@ -32,8 +32,8 @@ export default function PaperImport({
 }: {
     /** The recorded paper the questions go on, when staff came from its page. */
     paper: { id: number; name: string; subject_id: number | null } | null;
-    subjects: Subject[];
-    chapters: Chapter[];
+    subjects: SubjectChoice[];
+    chapters: ChapterChoice[];
     boards: string[];
     exams: string[];
 }) {
@@ -66,7 +66,13 @@ export default function PaperImport({
 
     useEffect(() => {
         if (Array.isArray(flash.paper)) {
-            setItems((flash.paper as Parsed[]).map((p) => ({ ...p, chapter_id: 0, merge_into: 0 })));
+            setItems(
+                (flash.paper as Parsed[]).map((p) => ({
+                    ...p,
+                    chapter_id: 0,
+                    merge_into: 0,
+                })),
+            );
         }
     }, [flash.paper]);
 
@@ -75,7 +81,11 @@ export default function PaperImport({
         setItems(items.map((it, j) => (j === i ? { ...it, ...change } : it)));
 
     const read = () =>
-        form.post('/admin/paper-previews', { forceFormData: !!data.pdf, preserveScroll: true, preserveState: true });
+        form.post('/admin/paper-previews', {
+            forceFormData: !!data.pdf,
+            preserveScroll: true,
+            preserveState: true,
+        });
 
     const save = () => {
         setSaving(true);
@@ -148,7 +158,11 @@ export default function PaperImport({
                         value={data.subject_id}
                         disabled={paper?.subject_id != null}
                         onChange={(e) => {
-                            setData((d) => ({ ...d, subject_id: Number(e.target.value), chapter_id: '' }));
+                            setData((d) => ({
+                                ...d,
+                                subject_id: Number(e.target.value),
+                                chapter_id: '',
+                            }));
                         }}
                     >
                         <option value="">Choose…</option>
@@ -400,8 +414,8 @@ function ChapterSelect({
     onChange,
 }: {
     value: number;
-    subjects: Subject[];
-    chapters: Chapter[];
+    subjects: SubjectChoice[];
+    chapters: ChapterChoice[];
     same?: string;
     onChange: (id: number) => void;
 }) {

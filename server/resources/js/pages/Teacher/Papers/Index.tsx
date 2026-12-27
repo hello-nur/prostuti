@@ -1,11 +1,17 @@
 import { Link } from '@inertiajs/react';
+import Pager from '@/components/Pager';
 import { dayAndTime } from '@/components/Homework';
 import Icon from '@/components/Icon';
 import TeacherLayout from '@/layouts/TeacherLayout';
 import { say, t } from '@/lib/lang';
 import type { Paper } from '@/components/PaperSheet';
+import type { Paginated } from '@/types';
 
-export default function TeacherPapers({ papers }: { papers: (Paper & { questions: number; created_at: string })[] }) {
+export default function TeacherPapers({
+    papers,
+}: {
+    papers: Paginated<Paper & { questions: number; created_at: string }>;
+}) {
     return (
         <TeacherLayout title={t('Question papers')}>
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -15,13 +21,13 @@ export default function TeacherPapers({ papers }: { papers: (Paper & { questions
                     {t('Make a question paper')}
                 </Link>
             </div>
-            {papers.length === 0 ? (
+            {papers.data.length === 0 ? (
                 <p className="card mt-5 p-6 text-center text-mute">
                     {t('No papers yet. Choose chapters, and we make a paper with your school’s name on it.')}
                 </p>
             ) : (
                 <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                    {papers.map((p) => (
+                    {papers.data.map((p) => (
                         <li key={p.id}>
                             <Link
                                 href={`/teacher/papers/${p.id}`}
@@ -49,6 +55,7 @@ export default function TeacherPapers({ papers }: { papers: (Paper & { questions
                     ))}
                 </ul>
             )}
+            <Pager page={papers} />
         </TeacherLayout>
     );
 }

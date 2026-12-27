@@ -19,17 +19,22 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	answered := f.Tab == "answered"
-	items, err := actions.BoardItems(r, actions.BoardFilter{Status: models.BoardApproved, Unanswered: !answered, Answered: answered, Limit: 100})
+	items, err := actions.BoardPage(r, actions.BoardFilter{Status: models.BoardApproved, Unanswered: !answered, Answered: answered}, r.Page(20))
 	if err != nil {
 		return web.Fail(err)
-	}
-	for i := range items {
-		items[i].AINote = nil
 	}
 	waiting, err := actions.BoardWaiting(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Teacher/Questions", inertia.Props{"answered": answered, "items": items, "waiting": waiting})
+	return inertia.Render("Teacher/Questions", inertia.Props{
+		"answered": answered,
+		"items": items.WithQueryString().Map(func(i actions.BoardItem) actions.BoardItem {
+			i.AINote = nil
+
+			return i
+		}),
+		"waiting": waiting,
+	})
 }

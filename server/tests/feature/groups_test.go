@@ -152,7 +152,7 @@ func TestClassOneToFiveStudentsAreOnlyInGroupsOfTheirFriends(t *testing.T) {
 	wantCount(t, client.ActingAs(&child).Get(groupPath(old, "")).AssertOK(), "group.feed.posts", 0)
 	client.ActingAs(&teen).From(groupPath(old, "")).Post(typed, url.Values{"body": {"Anyone there?"}}).AssertRedirectBackWithErrors("group")
 	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
-	client.ActingAs(&admin).Get("/admin/study-groups").AssertOK().AssertProp("groups.0.id", old.ID).AssertProp("groups.0.mixed", true).AssertProp("groups.1.mixed", false)
+	client.ActingAs(&admin).Get("/admin/study-groups").AssertOK().AssertProp("groups.data.0.id", old.ID).AssertProp("groups.data.0.mixed", true).AssertProp("groups.data.1.mixed", false)
 	client.ActingAs(&admin).From("/admin/study-groups").Delete(fmt.Sprintf("/admin/study-groups/%d/members/%d", old.ID, child.ID)).AssertRedirectBackWithoutErrors()
 	client.ActingAs(&teen).Get(groupPath(old, "")).AssertProp("group.feed.typed", true)
 	client.AssertDatabaseHas("audit_logs", db.Values{"action": "study_group.member_removed", "subject_id": old.ID})
@@ -306,10 +306,10 @@ func TestUnsafePostsAreRefusedOrHiddenUntilStaffLook(t *testing.T) {
 	client.ActingAs(&leader).Delete(path).AssertNotFound()
 
 	client.ActingAs(&support).Put(fmt.Sprintf("/admin/group-posts/%d", post.ID), url.Values{"action": {"restore"}}).AssertForbidden()
-	client.ActingAs(&admin).Get("/admin/study-groups").AssertProp("posts.0.reasons", "unkind").AssertProp("posts.0.reports", 2).AssertProp("posts.0.phone", nil)
+	client.ActingAs(&admin).Get("/admin/study-groups").AssertProp("posts.data.0.reasons", "unkind").AssertProp("posts.data.0.reports", 2).AssertProp("posts.data.0.phone", nil)
 	client.ActingAs(&admin).From("/admin/study-groups").Put(fmt.Sprintf("/admin/group-posts/%d", post.ID), url.Values{"action": {"restore"}}).AssertRedirectBackWithoutErrors()
 	wantCount(t, client.ActingAs(&leader).Get(page), "group.feed.posts", 1)
-	wantCount(t, client.ActingAs(&admin).Get("/admin/study-groups"), "posts", 0)
+	wantCount(t, client.ActingAs(&admin).Get("/admin/study-groups"), "posts.data", 0)
 
 	// Words about self-harm hide the post at once, give the writer help, and call staff even at night.
 	client.TravelTo(time.Date(2026, 12, 28, 18, 0, 0, 0, time.UTC)) // midnight in Bangladesh
@@ -323,7 +323,7 @@ func TestUnsafePostsAreRefusedOrHiddenUntilStaffLook(t *testing.T) {
 		t.Fatalf("want staff told at once (%v)", err)
 	}
 	worry := latestPost(t, client)
-	client.ActingAs(&admin).Get("/admin/study-groups").AssertProp("posts.0.worry", true).AssertProp("posts.0.phone", "01711000009")
+	client.ActingAs(&admin).Get("/admin/study-groups").AssertProp("posts.data.0.worry", true).AssertProp("posts.data.0.phone", "01711000009")
 	client.ActingAs(&admin).From("/admin/study-groups").Put(fmt.Sprintf("/admin/group-posts/%d", worry.ID), url.Values{"action": {"delete"}}).AssertRedirectBackWithoutErrors()
 	client.AssertDatabaseHas("audit_logs", db.Values{"action": "study_group_post.delete", "subject_id": worry.ID})
 

@@ -65,6 +65,6 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Official", inertia.Props{
-		"items": items, "papers": append([]models.PaperLink{}, papers...), "counts": counts, "sources": sources, "filters": filters, "narrow": level != "" || filters.Levels == "all",
+		"items": items.WithQueryString(), "papers": append([]models.PaperLink{}, papers...), "counts": counts, "sources": sources, "filters": filters, "narrow": level != "" || filters.Levels == "all",
 	})
 }

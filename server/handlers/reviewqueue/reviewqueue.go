@@ -46,18 +46,14 @@ func Index(r *web.Request) *web.Response {
 	}
 	q = actions.InSubjectScope(q, "subject_id", scopes, everywhere)
 
-	page, err := q.OrderBy("created_at").OrderBy("id").Paginate(r, r.Page(50))
+	page, err := q.OrderBy("created_at").OrderBy("id").Paginate(r, r.Page(20))
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	items := make([]queued, len(page.Items()))
-	for i, question := range page.Items() {
-		dupes, err := actions.Duplicates(r, question.ChapterID, question.Stem, question.ID)
-		if err != nil {
-			return web.Fail(err)
-		}
-		items[i] = queued{Question: question, ImageURL: catalog.ImageURL(r, question.ImagePath), Duplicates: dupes}
+	duplicates, err := actions.DuplicatesOf(r, page.Items())
+	if err != nil {
+		return web.Fail(err)
 	}
 
 	subjects, err := actions.InSubjectScope(model.Query[models.Subject](), "id", scopes, everywhere).OrderBy("sort").Get(r)
@@ -66,10 +62,11 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Admin/Review", inertia.Props{
-		"questions": items,
-		"total":     page.Total(),
-		"filters":   filters,
-		"subjects":  subjects,
-		"credit":    user.ReviewerCredit,
+		"questions": page.WithQueryString().Map(func(q models.Question) queued {
+			return queued{Question: q, ImageURL: catalog.ImageURL(r, q.ImagePath), Duplicates: duplicates[q.ID]}
+		}),
+		"filters":  filters,
+		"subjects": subjects,
+		"credit":   user.ReviewerCredit,
 	})
 }

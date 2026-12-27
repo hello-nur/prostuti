@@ -137,7 +137,7 @@ func TestDuplicatesAreMergedOrKept(t *testing.T) {
 
 	edit := fmt.Sprintf("/admin/questions/%d/edit", twin.ID)
 	client.ActingAs(&reviewer).Get(edit).AssertOK().AssertProp("duplicates.0.id", kept.ID)
-	client.ActingAs(&reviewer).Get("/admin/review").AssertOK().AssertProp("questions.0.duplicates.0.id", kept.ID)
+	client.ActingAs(&reviewer).Get("/admin/review").AssertOK().AssertProp("questions.data.0.duplicates.0.id", kept.ID)
 
 	client.ActingAs(&reviewer).From(edit).Post(fmt.Sprintf("/admin/questions/%d/merge", twin.ID), url.Values{"into": {id(kept.ID)}}).AssertRedirectBackWithoutErrors()
 	client.AssertDatabaseHas("questions", db.Values{"id": twin.ID, "status": models.Rejected, "merged_into": kept.ID})
@@ -166,8 +166,8 @@ func TestReviewQueueRespectsScopeAndCreditsTheReviewer(t *testing.T) {
 	add(phy, "Newer physics question waiting?")
 
 	client.ActingAs(&physics).Get("/admin/review").AssertOK().
-		AssertProp("total", 2).
-		AssertProp("questions.0.id", first.ID)
+		AssertProp("questions.total", 2).
+		AssertProp("questions.data.0.id", first.ID)
 
 	client.ActingAs(&physics).From("/admin/review").Put("/admin/reviewer-credit", url.Values{"show": {"1"}}).AssertRedirectBackWithoutErrors()
 	client.ActingAs(&physics).From("/admin/review").Put("/admin/question-statuses", url.Values{"status": {"published"}, "ids[0]": {id(first.ID)}}).AssertRedirectBackWithoutErrors()

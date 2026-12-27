@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/pagination"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -23,7 +24,7 @@ type SavedCard struct {
 }
 
 func Index(r *web.Request) *web.Response {
-	marks, err := Saved(r, models.CurrentUser(r))
+	marks, err := SavedPage(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -31,13 +32,40 @@ func Index(r *web.Request) *web.Response {
 	return inertia.Render("Bookmarks/Index", inertia.Props{"bookmarks": marks})
 }
 
+// mostPrinted is how many saved questions one print holds.
+const mostPrinted = 500
+
+// SavedPage is one page of the signed-in user's bookmarks, or with ?print=1 all of them, to print together.
+func SavedPage(r *web.Request) (*pagination.Paginator[SavedCard], error) {
+	page := r.Page(20)
+	if r.URL.Query().Get("print") == "1" {
+		page = r.Page(mostPrinted)
+	}
+	user := models.CurrentUser(r)
+	total, err := model.Query[models.Bookmark]().WhereEq("user_id", user.ID).Count(r)
+	if err != nil {
+		return nil, err
+	}
+	marks, err := saved(r, user, page)
+	if err != nil {
+		return nil, err
+	}
+
+	return pagination.New(marks, total, page), nil
+}
+
 // Saved returns the user's bookmarks, newest first, each with its question and note.
 func Saved(ctx context.Context, user *models.User) ([]SavedCard, error) {
+	return saved(ctx, user, pagination.Page{Number: 1, Size: 500})
+}
+
+func saved(ctx context.Context, user *models.User, page pagination.Page) ([]SavedCard, error) {
 	marks, err := model.Query[models.Bookmark]().
 		WhereEq("user_id", user.ID).
 		WithQuery("question", catalog.LoadBody).
 		OrderByDesc("id").
-		Limit(500).
+		Limit(page.Size).
+		Offset(page.Offset()).
 		Get(ctx)
 	if err != nil {
 		return nil, err

@@ -1,5 +1,7 @@
 import { Link } from '@inertiajs/react';
+import Pager from '@/components/Pager';
 import AdminLayout from '@/layouts/AdminLayout';
+import type { Paginated } from '@/types';
 
 interface Classroom {
     id: number;
@@ -9,7 +11,7 @@ interface Classroom {
     teacher?: { name: string };
 }
 
-export default function ClassesIndex({ classes }: { classes: Classroom[] }) {
+export default function ClassesIndex({ classes }: { classes: Paginated<Classroom> }) {
     return (
         <AdminLayout title="Classes">
             <h1 className="text-2xl font-bold">Classes · ক্লাস</h1>
@@ -21,7 +23,7 @@ export default function ClassesIndex({ classes }: { classes: Classroom[] }) {
                 .
             </p>
             <ul className="card mt-4 divide-y divide-line text-sm">
-                {classes.map((c) => (
+                {classes.data.map((c) => (
                     <li key={c.id}>
                         <Link
                             href={`/admin/classes/${c.id}`}
@@ -37,8 +39,9 @@ export default function ClassesIndex({ classes }: { classes: Classroom[] }) {
                         </Link>
                     </li>
                 ))}
-                {classes.length === 0 && <li className="p-6 text-center text-mute">No classes yet.</li>}
+                {classes.data.length === 0 && <li className="p-6 text-center text-mute">No classes yet.</li>}
             </ul>
+            <Pager page={classes} />
         </AdminLayout>
     );
 }

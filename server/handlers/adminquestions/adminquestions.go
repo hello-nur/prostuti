@@ -114,7 +114,7 @@ func Index(r *web.Request) *web.Response {
 	return inertia.Render("Admin/Questions/Index", inertia.Props{
 		"sources":   sources,
 		"curricula": cfg.Curricula,
-		"questions": questions.Map(func(q models.Question) adminQuestion { return withImage(r, q) }),
+		"questions": questions.WithQueryString().Map(func(q models.Question) adminQuestion { return withImage(r, q) }),
 		"filters":   filters,
 		"subjects":  subjects,
 		"chapters":  chapters,
@@ -348,7 +348,7 @@ func editor(r *web.Request, question *models.Question, reports []models.Report, 
 	if err != nil {
 		return web.Fail(err)
 	}
-	topics, err := model.Query[models.Topic]().OrderBy("name").Get(r)
+	topics, err := catalog.TopicChoices(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -508,12 +508,12 @@ func sourceChoices(r *web.Request) (choices, error) {
 	return c, err
 }
 
-func syllabus(r *web.Request) ([]models.Subject, []models.Chapter, error) {
-	subjects, err := model.Query[models.Subject]().OrderBy("sort").Get(r)
+func syllabus(r *web.Request) ([]catalog.SubjectChoice, []catalog.ChapterChoice, error) {
+	subjects, err := catalog.SubjectChoices(r)
 	if err != nil {
 		return nil, nil, err
 	}
-	chapters, err := model.Query[models.Chapter]().OrderBy("subject_id").OrderBy("number").Get(r)
+	chapters, err := catalog.ChapterChoices(r)
 
 	return subjects, chapters, err
 }

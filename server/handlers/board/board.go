@@ -10,6 +10,7 @@ import (
 
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/pagination"
 	"go.laravel.com/queue"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
@@ -55,28 +56,39 @@ type filter struct {
 	Subject string `json:"subject"`
 }
 
-// Load builds the board for the signed-in student, for the website and the app.
+// Load builds the board for the app: the newest questions.
 func Load(r *web.Request) (Page, error) {
-	user := models.CurrentUser(r)
-	f, err := r.Query[filter]()
+	page, items, err := load(r, pagination.Page{Number: 1, Size: 50})
 	if err != nil {
 		return Page{}, err
 	}
+	page.Items = items.Items()
+
+	return page, nil
+}
+
+// load builds the board for the signed-in student without its questions, and one page of those.
+func load(r *web.Request, at pagination.Page) (Page, *pagination.Paginator[actions.BoardItem], error) {
+	user := models.CurrentUser(r)
+	f, err := r.Query[filter]()
+	if err != nil {
+		return Page{}, nil, err
+	}
 	cfg, err := settings.Get(r)
 	if err != nil {
-		return Page{}, err
+		return Page{}, nil, err
 	}
 	page := Page{Subjects: []SubjectOption{}, PerDay: cfg.Board.QuestionsPerDay, AI: actions.BoardAIOn(r, user.ID)}
 	if cfg.Board.AIAnswers && !page.AI {
 		state, err := actions.AIState(r, user.ID)
 		if err != nil {
-			return Page{}, err
+			return Page{}, nil, err
 		}
 		page.NeedsKey = state == actions.AINeedsKey
 	}
 	ids, err := subjectsOf(r, &page)
 	if err != nil {
-		return Page{}, err
+		return Page{}, nil, err
 	}
 	shown := ids
 	for _, s := range page.Subjects {
@@ -85,18 +97,19 @@ func Load(r *web.Request) (Page, error) {
 			page.Subject = &s.Slug
 		}
 	}
-	if len(shown) == 0 {
-		page.Items = []actions.BoardItem{}
-	} else if page.Items, err = actions.BoardItems(r, actions.BoardFilter{SubjectIDs: shown, ForUser: user.ID}); err != nil {
-		return Page{}, err
+	items := pagination.New([]actions.BoardItem{}, 0, at)
+	if len(shown) > 0 {
+		if items, err = actions.BoardPage(r, actions.BoardFilter{SubjectIDs: shown, ForUser: user.ID}, at); err != nil {
+			return Page{}, nil, err
+		}
 	}
 	asked, err := actions.AskedToday(r, user.ID)
 	if err != nil {
-		return Page{}, err
+		return Page{}, nil, err
 	}
 	page.Left = max(0, cfg.Board.QuestionsPerDay-asked)
 
-	return page, nil
+	return page, items, nil
 }
 
 // subjectsOf fills the student's track subjects and their chapters, and returns their ids.
@@ -151,12 +164,12 @@ func Allows(r *web.Request, subjectID int64, chapterID *int64) (bool, error) {
 }
 
 func Index(r *web.Request) *web.Response {
-	page, err := Load(r)
+	page, items, err := load(r, r.Page(20))
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Board/Index", inertia.Props{"board": page})
+	return inertia.Render("Board/Index", inertia.Props{"board": page, "items": items.WithQueryString()})
 }
 
 type AskForm struct {

@@ -19,11 +19,11 @@ import (
 )
 
 func Create(r *web.Request) *web.Response {
-	subjects, err := model.Query[models.Subject]().OrderBy("sort").Get(r)
+	subjects, err := catalog.SubjectChoices(r)
 	if err != nil {
 		return web.Fail(err)
 	}
-	chapters, err := model.Query[models.Chapter]().OrderBy("subject_id").OrderBy("number").Get(r)
+	chapters, err := catalog.ChapterChoices(r)
 	if err != nil {
 		return web.Fail(err)
 	}

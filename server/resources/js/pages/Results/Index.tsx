@@ -1,11 +1,12 @@
 import { place } from '@/lang/places';
+import Pager from '@/components/Pager';
 import { Form, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import Icon from '@/components/Icon';
 import { dateLocale, t } from '@/lib/lang';
 import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
-import { resultKindText, type ResultSource, type SavedResult } from '@/types';
+import { resultKindText, type Paginated, type ResultSource, type SavedResult } from '@/types';
 
 interface Listed extends ResultSource {
     pdf_url: string | null;
@@ -18,7 +19,10 @@ interface Check {
 }
 
 const exams = ['SSC', 'HSC', 'Dakhil', 'Alim', 'JSC'] as const;
-const outcomeText: Record<string, string> = { passed: t('Passed'), not_found: t('Roll not in the list') };
+const outcomeText: Record<string, string> = {
+    passed: t('Passed'),
+    not_found: t('Roll not in the list'),
+};
 
 export default function Index({
     sources,
@@ -27,7 +31,7 @@ export default function Index({
     sms_boards,
     sms_number,
 }: {
-    sources: Listed[];
+    sources: Paginated<Listed>;
     saved: SavedResult[];
     sites: { name: string; url: string }[];
     sms_boards: { code: string; name: string }[];
@@ -47,9 +51,9 @@ export default function Index({
 
             <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
                 <div className="min-w-0 space-y-6">
-                    <section>
+                    <section data-list>
                         <h2 className="mb-3 text-lg font-semibold">{t('Published results')}</h2>
-                        {sources.length === 0 ? (
+                        {sources.data.length === 0 ? (
                             <EmptyState
                                 icon="award"
                                 text={t('No results published yet. You will get a notice when one is out.')}
@@ -57,13 +61,14 @@ export default function Index({
                             />
                         ) : (
                             <ul className="space-y-3">
-                                {sources.map((s) => (
+                                {sources.data.map((s) => (
                                     <li key={s.id}>
                                         <Source source={s} check={check?.result_id === s.id ? check : null} />
                                     </li>
                                 ))}
                             </ul>
                         )}
+                        <Pager page={sources} />
                     </section>
 
                     <BoardHelper sites={sites} boards={sms_boards} number={sms_number} />

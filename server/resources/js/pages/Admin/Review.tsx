@@ -1,9 +1,10 @@
 import { Link, router } from '@inertiajs/react';
+import Pager from '@/components/Pager';
 import { useCallback, useEffect, useState } from 'react';
 import DuplicateList from '@/components/DuplicateList';
 import QuestionCard from '@/components/QuestionCard';
 import AdminLayout from '@/layouts/AdminLayout';
-import type { Subject } from '@/types';
+import type { Subject, Paginated } from '@/types';
 import type { AdminQuestion, Duplicate } from '@/types/admin';
 
 type Queued = AdminQuestion & { duplicates: Duplicate[] };
@@ -11,20 +12,19 @@ type Queued = AdminQuestion & { duplicates: Duplicate[] };
 const letters = ['A', 'B', 'C', 'D'];
 
 export default function Review({
-    questions,
-    total,
+    questions: page,
     filters,
     subjects,
     credit,
 }: {
-    questions: Queued[];
-    total: number;
+    questions: Paginated<Queued>;
     filters: { subject_id: number };
     subjects: Subject[];
     credit: boolean;
 }) {
     const [at, setAt] = useState(0);
     const [editing, setEditing] = useState(false);
+    const questions = page.data;
     const current = questions[Math.min(at, questions.length - 1)];
 
     const setStatus = useCallback(
@@ -80,8 +80,8 @@ export default function Review({
                 <div>
                     <h1 className="text-2xl font-bold">Review queue · যাচাইয়ের সারি</h1>
                     <p className="mt-1 text-sm text-mute">
-                        {total} waiting in your subjects, oldest first. Keys: <kbd>A</kbd> approve, <kbd>R</kbd> reject,{' '}
-                        <kbd>E</kbd> edit, <kbd>J</kbd>/<kbd>K</kbd> next and previous, <kbd>Esc</kbd> cancel.
+                        {page.total} waiting in your subjects, oldest first. Keys: <kbd>A</kbd> approve, <kbd>R</kbd>{' '}
+                        reject, <kbd>E</kbd> edit, <kbd>J</kbd>/<kbd>K</kbd> next and previous, <kbd>Esc</kbd> cancel.
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
@@ -178,6 +178,7 @@ export default function Review({
                     </div>
                 </div>
             )}
+            <Pager page={page} />
         </AdminLayout>
     );
 }

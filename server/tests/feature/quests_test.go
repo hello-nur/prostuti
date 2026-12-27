@@ -41,7 +41,7 @@ func TestAdminsBuildQuestsAndBadges(t *testing.T) {
 
 	bad := url.Values{"title_en": {"x"}, "title_bn": {"x"}, "goal": {"dance"}, "target": {"0"}, "period": {"year"}}
 	as.Post("/admin/quests", bad).AssertRedirectBackWithErrors("goal", "target", "period")
-	client.ActingAs(&admin).Get("/admin/quests").AssertOK().AssertInertia("Admin/Quests").AssertProp("quests.0.title_en", "Ten physics answers")
+	client.ActingAs(&admin).Get("/admin/quests").AssertOK().AssertInertia("Admin/Quests").AssertProp("quests.data.0.title_en", "Ten physics answers")
 }
 
 func TestQuestsCountStudyEventsAndPayOnce(t *testing.T) {

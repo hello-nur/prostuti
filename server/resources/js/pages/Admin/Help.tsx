@@ -1,4 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
+import { usePages } from '@/components/Pager';
 import { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 import type { HelpArticle } from '@/types';
@@ -15,6 +16,7 @@ const blank = {
 };
 
 export default function Help({ articles }: { articles: HelpArticle[] }) {
+    const { shown, pager } = usePages(articles, 15);
     const [editing, setEditing] = useState<HelpArticle | null>(null);
 
     return (
@@ -26,37 +28,44 @@ export default function Help({ articles }: { articles: HelpArticle[] }) {
 
             <div className="mt-4 grid gap-6 xl:grid-cols-[460px_minmax(0,1fr)]">
                 <ArticleForm key={editing?.id ?? 'new'} article={editing} onDone={() => setEditing(null)} />
-                <ul className="space-y-3">
-                    {articles.length === 0 && <li className="card p-5 text-sm text-mute">No articles yet.</li>}
-                    {articles.map((a) => (
-                        <li key={a.id} className="card p-4">
-                            <div className="flex flex-wrap items-center gap-2 text-xs text-mute">
-                                <span className={`chip ${a.published ? 'bg-ok-soft text-ok' : 'bg-line text-mute'}`}>
-                                    {a.published ? 'Published' : 'Draft'}
-                                </span>
-                                <span>{a.category}</span>
-                                <span>· /help#{a.slug}</span>
-                                <span>· order {a.sort}</span>
-                            </div>
-                            <h2 className="mt-2 font-semibold">{a.title_en}</h2>
-                            <p className="text-sm text-mute">{a.title_bn}</p>
-                            <div className="mt-3 flex gap-2">
-                                <button className="btn-soft py-1.5" onClick={() => setEditing(a)}>
-                                    Edit
-                                </button>
-                                <button
-                                    className="btn-soft py-1.5 text-bad"
-                                    onClick={() => {
-                                        if (window.confirm(`Delete “${a.title_en}”?`))
-                                            router.delete(`/admin/help-articles/${a.id}`, { preserveScroll: true });
-                                    }}
-                                >
-                                    Delete
-                                </button>
-                            </div>
-                        </li>
-                    ))}
-                </ul>
+                <div data-list>
+                    <ul className="space-y-3">
+                        {articles.length === 0 && <li className="card p-5 text-sm text-mute">No articles yet.</li>}
+                        {shown.map((a) => (
+                            <li key={a.id} className="card p-4">
+                                <div className="flex flex-wrap items-center gap-2 text-xs text-mute">
+                                    <span
+                                        className={`chip ${a.published ? 'bg-ok-soft text-ok' : 'bg-line text-mute'}`}
+                                    >
+                                        {a.published ? 'Published' : 'Draft'}
+                                    </span>
+                                    <span>{a.category}</span>
+                                    <span>· /help#{a.slug}</span>
+                                    <span>· order {a.sort}</span>
+                                </div>
+                                <h2 className="mt-2 font-semibold">{a.title_en}</h2>
+                                <p className="text-sm text-mute">{a.title_bn}</p>
+                                <div className="mt-3 flex gap-2">
+                                    <button className="btn-soft py-1.5" onClick={() => setEditing(a)}>
+                                        Edit
+                                    </button>
+                                    <button
+                                        className="btn-soft py-1.5 text-bad"
+                                        onClick={() => {
+                                            if (window.confirm(`Delete “${a.title_en}”?`))
+                                                router.delete(`/admin/help-articles/${a.id}`, {
+                                                    preserveScroll: true,
+                                                });
+                                        }}
+                                    >
+                                        Delete
+                                    </button>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                    {pager}
+                </div>
             </div>
         </AdminLayout>
     );
@@ -95,7 +104,10 @@ function ArticleForm({ article, onDone }: { article: HelpArticle | null; onDone:
             className="card h-fit space-y-3 p-5"
             onSubmit={(e) => {
                 e.preventDefault();
-                const done = { preserveScroll: true, onSuccess: () => (article ? onDone() : form.reset()) };
+                const done = {
+                    preserveScroll: true,
+                    onSuccess: () => (article ? onDone() : form.reset()),
+                };
                 if (article) form.put(`/admin/help-articles/${article.id}`, done);
                 else form.post('/admin/help-articles', done);
             }}

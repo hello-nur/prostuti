@@ -89,7 +89,7 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Admin/Staff", inertia.Props{
-		"staff": staff.Map(func(u models.User) listedStaff {
+		"staff": staff.WithQueryString().Map(func(u models.User) listedStaff {
 			return listedStaff{User: u, TwoFactor: u.HasTwoFactor(), HasPassword: u.HasPassword(), Work: work[u.ID]}
 		}),
 		"filters": filters,

@@ -1,10 +1,11 @@
 import { Link } from '@inertiajs/react';
+import Pager from '@/components/Pager';
 import { round } from '@/components/format';
 import { say, t } from '@/lib/lang';
 import Icon from '@/components/Icon';
 import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
-import { dhakaTime, type Attempt, type Exam } from '@/types';
+import { dhakaTime, type Attempt, type Exam, type Paginated } from '@/types';
 
 export type ExamState = 'upcoming' | 'live' | 'ended' | 'open';
 
@@ -21,10 +22,16 @@ export const stateChip: Record<ExamState, { text: string; tone: string }> = {
     open: { text: t('Model test'), tone: 'bg-pri-soft text-pri' },
 };
 
-export default function Index({ exams }: { exams: Listed[] }) {
-    const live = exams.filter((e) => e.kind === 'live' && e.state !== 'ended');
-    const models = exams.filter((e) => e.kind === 'mock');
-    const past = exams.filter((e) => e.state === 'ended');
+export default function Index({
+    live,
+    mocks,
+    past,
+}: {
+    live: Listed[];
+    mocks: Paginated<Listed>;
+    past: Paginated<Listed>;
+}) {
+    const none = live.length + mocks.total + past.total === 0;
 
     return (
         <AppLayout title={t('Exams')}>
@@ -42,7 +49,7 @@ export default function Index({ exams }: { exams: Listed[] }) {
                 </Link>
             </div>
 
-            {exams.length === 0 && (
+            {none && (
                 <EmptyState
                     icon="calendar"
                     text={t('No exams for your group yet. New live exams are announced in Notices.')}
@@ -54,24 +61,34 @@ export default function Index({ exams }: { exams: Listed[] }) {
             <Section
                 title={t('Live exams')}
                 exams={live}
-                empty={exams.length > 0 ? t('No live exam is scheduled right now.') : undefined}
+                empty={!none ? t('No live exam is scheduled right now.') : undefined}
             />
-            <Section title={t('Model tests')} exams={models} />
-            <Section title={t('Past live exams')} exams={past} />
+            <Section title={t('Model tests')} exams={mocks.data} page={mocks} />
+            <Section title={t('Past live exams')} exams={past.data} page={past} />
         </AppLayout>
     );
 }
 
-function Section({ title, exams, empty }: { title: string; exams: Listed[]; empty?: string }) {
-    if (exams.length === 0 && !empty) return null;
+function Section({
+    title,
+    exams,
+    empty,
+    page,
+}: {
+    title: string;
+    exams: Listed[];
+    empty?: string;
+    page?: Paginated<Listed>;
+}) {
+    if (exams.length === 0 && !empty && !page?.total) return null;
 
     return (
-        <section className="mt-8">
+        <section className="mt-8" data-list>
             <h2 className="mb-3 text-sm font-semibold text-mute">{title}</h2>
             {exams.length === 0 ? (
                 <p className="text-sm text-mute">{empty}</p>
             ) : (
-                <ul className="grid gap-3 sm:grid-cols-2">
+                <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {exams.map((e) => (
                         <li key={e.id}>
                             <ExamCard exam={e} />
@@ -79,6 +96,7 @@ function Section({ title, exams, empty }: { title: string; exams: Listed[]; empt
                     ))}
                 </ul>
             )}
+            {page && <Pager page={page} />}
         </section>
     );
 }

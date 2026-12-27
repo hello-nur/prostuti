@@ -53,27 +53,14 @@ func Index(r *web.Request) *web.Response {
 			tab = "pending"
 		}
 	}
-	var items []actions.BoardItem
-	switch tab {
-	case "pending":
-		if !can["moderate"] {
-			return web.Abort(http.StatusForbidden)
-		}
-		items, err = actions.BoardItems(r, actions.BoardFilter{Status: models.BoardPending, WithHidden: true, Limit: 100})
-	case "answer":
-		items, err = actions.BoardItems(r, actions.BoardFilter{Status: models.BoardApproved, Unanswered: true, WithHidden: true, Limit: 100})
-	default:
-		items, err = actions.BoardItems(r, actions.BoardFilter{Status: models.BoardApproved, WithHidden: true, Limit: 100})
-		if err == nil {
-			kept := items[:0]
-			for _, it := range items {
-				if len(it.Answers) > 0 {
-					kept = append(kept, it)
-				}
-			}
-			items = kept
-		}
+	if tab == "pending" && !can["moderate"] {
+		return web.Abort(http.StatusForbidden)
 	}
+	items, err := actions.BoardPage(r, map[string]actions.BoardFilter{
+		"pending":  {Status: models.BoardPending, WithHidden: true},
+		"answer":   {Status: models.BoardApproved, Unanswered: true, WithHidden: true},
+		"answered": {Status: models.BoardApproved, WithAnswers: true, WithHidden: true},
+	}[tab], r.Page(20))
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -90,9 +77,9 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	topics := []topicOption{}
-	if can["card"] && len(items) > 0 {
+	if can["card"] && len(items.Items()) > 0 {
 		subjectIDs := []int64{}
-		for _, it := range items {
+		for _, it := range items.Items() {
 			subjectIDs = append(subjectIDs, it.SubjectID)
 		}
 		topics, err = db.Select[topicOption](r, `select t.id, t.name, c.subject_id, c.id as chapter_id, c.number as chapter_no,
@@ -108,7 +95,7 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Admin/Board", inertia.Props{
-		"tab": tab, "items": items, "counts": counts[0], "can": can, "topics": topics,
+		"tab": tab, "items": items.WithQueryString(), "counts": counts[0], "can": can, "topics": topics,
 		"board": cfg.Board, "defaults": settings.DefaultBoard(), "ai_ready": actions.SiteAIOn(r),
 	})
 }

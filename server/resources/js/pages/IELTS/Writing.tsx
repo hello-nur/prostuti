@@ -1,9 +1,10 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
+import Pager from '@/components/Pager';
 import { AIKeyNeeded } from '@/components/AIHelp';
 import StaffIELTSLink from '@/components/StaffIELTSLink';
 import { t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
-import type { SharedProps } from '@/types';
+import type { SharedProps, Paginated } from '@/types';
 
 interface Prompt {
     id: number;
@@ -29,7 +30,7 @@ export default function Writing({
     closed,
 }: {
     prompts: Prompt[];
-    past: Past[];
+    past: Paginated<Past>;
     used: number;
     limit: number;
     closed: string;
@@ -109,11 +110,11 @@ export default function Writing({
                 </form>
             )}
 
-            {past.length > 0 && (
-                <section className="mt-8">
+            {past.total > 0 && (
+                <section data-list className="mt-8">
                     <h2 className="font-semibold">{t('Your answers')}</h2>
                     <ul className="card mt-2 divide-y divide-line text-sm">
-                        {past.map((w) => (
+                        {past.data.map((w) => (
                             <li key={w.id}>
                                 <Link
                                     href={`/ielts/writing/${w.id}`}
@@ -131,6 +132,7 @@ export default function Writing({
                             </li>
                         ))}
                     </ul>
+                    <Pager page={past} />
                 </section>
             )}
         </AppLayout>

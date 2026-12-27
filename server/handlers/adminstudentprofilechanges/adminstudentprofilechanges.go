@@ -94,7 +94,7 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Admin/StudentProfileChanges", inertia.Props{
-		"requests":   requests,
+		"requests":   requests.WithQueryString(),
 		"filters":    filters,
 		"statuses":   models.StudentProfileChangeStatuses,
 		"pending":    pending,

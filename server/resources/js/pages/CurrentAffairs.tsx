@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react';
+import { usePages } from '@/components/Pager';
 import { useState } from 'react';
 import EmptyState from '@/components/EmptyState';
 import { t } from '@/lib/lang';
@@ -14,6 +15,7 @@ interface Topic {
 }
 
 export default function CurrentAffairs({ topics, setSize }: { topics: Topic[]; setSize: number }) {
+    const { shown, pager } = usePages(topics, 12);
     const [busy, setBusy] = useState(false);
 
     function practise(t: Topic) {
@@ -47,7 +49,7 @@ export default function CurrentAffairs({ topics, setSize }: { topics: Topic[]; s
                 />
             ) : (
                 <ul className="card mt-6 divide-y divide-line">
-                    {topics.map((topic) => (
+                    {shown.map((topic) => (
                         <li key={topic.topic_id} className="flex flex-wrap items-center gap-3 p-4">
                             <span className="min-w-0 flex-1">
                                 <span className="block font-semibold">{topic.name}</span>
@@ -66,6 +68,7 @@ export default function CurrentAffairs({ topics, setSize }: { topics: Topic[]; s
                     ))}
                 </ul>
             )}
+            {pager}
         </AppLayout>
     );
 }

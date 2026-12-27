@@ -1,7 +1,9 @@
 import { Link, router, useForm, usePage } from '@inertiajs/react';
+import Pager from '@/components/Pager';
 import { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 import { type BoardAnswer, type BoardItem, isWriting, when } from '@/components/board/types';
+import type { Paginated } from '@/types';
 
 interface TopicOption {
     id: number;
@@ -31,7 +33,7 @@ export default function AdminBoard({
     ai_ready,
 }: {
     tab: Tab;
-    items: BoardItem[];
+    items: Paginated<BoardItem>;
     counts: { pending: number; answer: number };
     can: { moderate: boolean; answer: boolean; card: boolean };
     topics: TopicOption[];
@@ -83,11 +85,12 @@ export default function AdminBoard({
             </div>
 
             <div className="mt-4 space-y-3">
-                {items.length === 0 && <p className="card p-4 text-sm text-mute">Nothing here just now.</p>}
-                {items.map((item) => (
+                {items.data.length === 0 && <p className="card p-4 text-sm text-mute">Nothing here just now.</p>}
+                {items.data.map((item) => (
                     <Row key={item.id} item={item} tab={tab} can={can} topics={topics} />
                 ))}
             </div>
+            <Pager page={items} />
 
             {can.moderate && <Settings board={board} defaults={defaults} />}
         </AdminLayout>
@@ -259,7 +262,10 @@ function CheckForm({ answer, onDone }: { answer: BoardAnswer; onDone: () => void
             className="mt-2 grid gap-2"
             onSubmit={(e) => {
                 e.preventDefault();
-                form.put(`/admin/board-answers/${answer.id}/check`, { preserveScroll: true, onSuccess: onDone });
+                form.put(`/admin/board-answers/${answer.id}/check`, {
+                    preserveScroll: true,
+                    onSuccess: onDone,
+                });
             }}
         >
             <textarea
@@ -299,7 +305,10 @@ function CardForm({ answer, topics, onDone }: { answer: BoardAnswer; topics: Top
             className="mt-2 grid gap-2"
             onSubmit={(e) => {
                 e.preventDefault();
-                form.post(`/admin/board-answers/${answer.id}/card`, { preserveScroll: true, onSuccess: onDone });
+                form.post(`/admin/board-answers/${answer.id}/card`, {
+                    preserveScroll: true,
+                    onSuccess: onDone,
+                });
             }}
         >
             <label className="block">

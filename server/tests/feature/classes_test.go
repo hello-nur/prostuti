@@ -36,7 +36,7 @@ func TestTeachersAreApprovedRunClassesAndSeeWhoFinishedAssignments(t *testing.T)
 		t.Fatal(err)
 	}
 	client.ActingAs(&teacher).From("/admin/teachers").Put(fmt.Sprintf("/admin/teachers/%d", application.ID), url.Values{"approve": {"true"}}).AssertForbidden()
-	client.ActingAs(&admin).Get("/admin/teachers").AssertOK().AssertInertia("Admin/Teachers").AssertProp("applications.0.status", models.Pending).
+	client.ActingAs(&admin).Get("/admin/teachers").AssertOK().AssertInertia("Admin/Teachers").AssertProp("applications.data.0.status", models.Pending).
 		AssertProp("alerts.0.label", "Teachers waiting for approval")
 	client.ActingAs(&admin).From("/admin/teachers").Put(fmt.Sprintf("/admin/teachers/%d", application.ID), url.Values{"approve": {"true"}}).
 		AssertRedirectBackWithoutErrors()
@@ -71,7 +71,7 @@ func TestTeachersAreApprovedRunClassesAndSeeWhoFinishedAssignments(t *testing.T)
 	client.ActingAs(&other).Get(fmt.Sprintf("/teacher/classes/%d", class.ID)).AssertNotFound()
 	client.ActingAs(&other).From("/teacher/classes").Post(path, url.Values{"kind": {models.AssignPractice}, "title": {"x"}, "subject_id": {id(chemistry.ID)}, "count": {"5"}, "due_at": {due}}).
 		AssertNotFound()
-	client.ActingAs(&other).Get("/teacher/classes").AssertOK().AssertPropMissing("classes.0")
+	client.ActingAs(&other).Get("/teacher/classes").AssertOK().AssertPropMissing("classes.data.0")
 	client.ActingAs(&other).Get("/admin/classes").AssertForbidden()
 
 	// A student who is not in the class cannot start the assignment; one who joins by code can.
@@ -98,7 +98,7 @@ func TestTeachersAreApprovedRunClassesAndSeeWhoFinishedAssignments(t *testing.T)
 	}
 	client.ActingAs(&teacher).Get(fmt.Sprintf("/teacher/classes/%d", class.ID)).AssertOK().AssertInertia("Teacher/Classes/Show").
 		AssertProp("students.0.user_id", student.ID).AssertProp("students.0.done", 1).
-		AssertProp("homework.0.finished", 1).AssertProp("homework.0.average", 100)
+		AssertProp("homework.data.0.finished", 1).AssertProp("homework.data.0.average", 100)
 	client.ActingAs(&admin).Get(fmt.Sprintf("/admin/classes/%d", class.ID)).AssertOK().AssertInertia("Admin/Classes/Show").AssertProp("students.0.done", 1)
 	tokenBrowser(t, client, &student).GetJSON("/api/v1/classes").AssertOK().AssertJSONPath("assignments.0.title", "Acids")
 }
@@ -255,9 +255,9 @@ func TestTeachersSignUpFromThePublicPageAndAnswerQuestions(t *testing.T) {
 		t.Fatal(err)
 	}
 	client.ActingAs(&teacher).Get("/teacher").AssertProp("waiting", 1)
-	client.ActingAs(&teacher).Get("/teacher/questions").AssertOK().AssertProp("items.0.id", q.ID)
+	client.ActingAs(&teacher).Get("/teacher/questions").AssertOK().AssertProp("items.data.0.id", q.ID)
 	client.ActingAs(&teacher).From("/teacher/questions").Post(fmt.Sprintf("/teacher/questions/%d/answers", q.ID), url.Values{"body": {"Ice is less dense than water."}}).
 		AssertRedirectBackWithoutErrors()
-	client.ActingAs(&teacher).Get("/teacher/questions").AssertPropMissing("items.0")
-	client.ActingAs(&teacher).Get("/teacher/questions?tab=answered").AssertProp("items.0.answers.0.teacher_id", teacher.ID)
+	client.ActingAs(&teacher).Get("/teacher/questions").AssertPropMissing("items.data.0")
+	client.ActingAs(&teacher).Get("/teacher/questions?tab=answered").AssertProp("items.data.0.answers.0.teacher_id", teacher.ID)
 }

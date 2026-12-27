@@ -176,12 +176,12 @@ func TestTypedChatIsKeptSafe(t *testing.T) {
 	wantCount(t, client.ActingAs(&b).Get(page).AssertProp("chat.stopped", true), "chat.messages", 0)
 	client.ActingAs(&a).Get(page).AssertProp("chat.open", false).AssertProp("chat.stopped", false)
 	res := client.ActingAs(&admin).Get("/admin/chat-checks").AssertOK().AssertInertia("Admin/ChatChecks").
-		AssertProp("checks.0.id", worry.ID).AssertProp("checks.1.reasons", "rude")
-	wantCount(t, res, "checks", 2)
+		AssertProp("checks.data.0.id", worry.ID).AssertProp("checks.data.1.reasons", "rude")
+	wantCount(t, res, "checks.data", 2)
 
 	client.ActingAs(&admin).From("/admin/chat-checks").Put(fmt.Sprintf("/admin/chat-checks/%d", first.ID), url.Values{"action": {"warn"}}).AssertRedirectBackWithoutErrors()
 	client.ActingAs(&admin).From("/admin/chat-checks").Put(fmt.Sprintf("/admin/chat-checks/%d", worry.ID), url.Values{"action": {"delete"}}).AssertRedirectBackWithoutErrors()
-	wantCount(t, client.ActingAs(&admin).Get("/admin/chat-checks"), "checks", 0)
+	wantCount(t, client.ActingAs(&admin).Get("/admin/chat-checks"), "checks.data", 0)
 	wantCount(t, client.ActingAs(&a).Get(page), "chat.messages", 0)
 	client.AssertDatabaseHas("inbox_messages", db.Values{"user_id": a.ID, "kind": models.NoteAccount})
 	client.AssertDatabaseHas("audit_logs", db.Values{"user_id": admin.ID, "action": "chat_message.warn"})
@@ -235,7 +235,7 @@ func TestATeacherAndTheirStudentsWriteToEachOther(t *testing.T) {
 	client.ActingAs(&teacher).From(panel).Post(panel+"/messages", say("I am here. Let's talk after class.")).AssertRedirectBackWithoutErrors()
 
 	// Staff who check chats can read it, and the audit log says so.
-	client.ActingAs(&admin).Get("/admin/chat-checks?q="+url.QueryEscape(student.Name)).AssertProp("class_chats.0.id", chat.ID)
+	client.ActingAs(&admin).Get("/admin/chat-checks?q="+url.QueryEscape(student.Name)).AssertProp("class_chats.data.0.id", chat.ID)
 	client.ActingAs(&admin).Get(fmt.Sprintf("/admin/class-chats/%d", chat.ID)).AssertOK().AssertInertia("Admin/ClassChat")
 	client.AssertDatabaseHas("audit_logs", db.Values{"user_id": admin.ID, "action": "chat.read", "subject_id": chat.ID})
 	client.ActingAs(&other).Get(fmt.Sprintf("/admin/class-chats/%d", chat.ID)).AssertForbidden()
@@ -442,8 +442,8 @@ func TestChatFilesAreDeletedAfterADay(t *testing.T) {
 	if !chatBytes(t, client, first.ID) || chatBytes(t, client, second.ID) || !chatBytes(t, client, third.ID) {
 		t.Fatal("only the reported and the new file should still be there")
 	}
-	client.ActingAs(&admin).Get("/admin/chat-checks").AssertProp("checks.0.around.0.openable", true).AssertProp("checks.0.around.0.file.gone", false).
-		AssertProp("checks.0.around.1.openable", false)
+	client.ActingAs(&admin).Get("/admin/chat-checks").AssertProp("checks.data.0.around.0.openable", true).AssertProp("checks.data.0.around.0.file.gone", false).
+		AssertProp("checks.data.0.around.1.openable", false)
 	client.ActingAs(&admin).Get(fmt.Sprintf("/admin/chat-files/%d", first.ID)).AssertOK()
 	client.ActingAs(&admin).Get(fmt.Sprintf("/admin/chat-files/%d", third.ID)).AssertNotFound()
 	client.AssertDatabaseHas("audit_logs", db.Values{"user_id": admin.ID, "action": "chat_file.read", "subject_id": first.ID})

@@ -3,7 +3,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { batchSeconds, batchTitle, CallTable, isWorking, Spinner, StatusChip } from '@/components/AIBatchParts';
 import { dateText } from '@/components/format';
 import AdminLayout from '@/layouts/AdminLayout';
-import type { AIBatch, AIBatchStatus, Chapter, Paginated, Subject } from '@/types';
+import type { AIBatch, AIBatchStatus, ChapterChoice, Paginated, SubjectChoice } from '@/types';
 
 export default function Create({
     subjects,
@@ -11,12 +11,18 @@ export default function Create({
     batches,
     configured,
 }: {
-    subjects: Subject[];
-    chapters: Chapter[];
+    subjects: SubjectChoice[];
+    chapters: ChapterChoice[];
     batches: Paginated<AIBatch>;
     configured: boolean;
 }) {
-    const form = useForm({ subject_id: 0, chapter_id: 0, count: 10, difficulty: 3, language: 'en' });
+    const form = useForm({
+        subject_id: 0,
+        chapter_id: 0,
+        count: 10,
+        difficulty: 3,
+        language: 'en',
+    });
     const subjectChapters = chapters.filter((c) => c.subject_id === Number(form.data.subject_id));
     const [expanded, setExpanded] = useState<number | null>(null);
     const working = batches.data.filter(isWorking).length;
@@ -64,7 +70,13 @@ export default function Create({
                     className="field md:col-span-2"
                     aria-label="Subject"
                     value={form.data.subject_id || ''}
-                    onChange={(e) => form.setData({ ...form.data, subject_id: Number(e.target.value), chapter_id: 0 })}
+                    onChange={(e) =>
+                        form.setData({
+                            ...form.data,
+                            subject_id: Number(e.target.value),
+                            chapter_id: 0,
+                        })
+                    }
                 >
                     <option value="">Subject…</option>
                     {subjects.map((s) => (

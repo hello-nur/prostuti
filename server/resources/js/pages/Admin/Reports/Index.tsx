@@ -1,4 +1,5 @@
 import { Link, router } from '@inertiajs/react';
+import Pager from '@/components/Pager';
 import QuestionCard from '@/components/QuestionCard';
 import { dateText } from '@/components/format';
 import AdminLayout from '@/layouts/AdminLayout';
@@ -80,11 +81,7 @@ export default function Index({ reports, filters }: { reports: Paginated<Report>
             {reports.data.length === 0 && (
                 <p className="card mt-4 p-6 text-center text-mute">No {filters.status} reports. 🎉</p>
             )}
-            {reports.next_page_url && (
-                <Link href={reports.next_page_url} className="btn-soft mt-4">
-                    More
-                </Link>
-            )}
+            <Pager page={reports} />
         </AdminLayout>
     );
 }

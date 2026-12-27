@@ -23,17 +23,17 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	checks, err := actions.ChatChecks(r)
+	checks, err := actions.ChatChecks(r, r.Page(10))
 	if err != nil {
 		return web.Fail(err)
 	}
-	classChats, err := actions.ClassChats(r, query.Text)
+	classChats, err := actions.ClassChats(r, query.Text, r.PageNamed("chats", 20))
 	if err != nil {
 		return web.Fail(err)
 	}
 
 	return inertia.Render("Admin/ChatChecks", inertia.Props{
-		"checks": checks, "class_chats": classChats, "search": query.Text,
+		"checks": checks.WithQueryString(), "class_chats": classChats.WithQueryString(), "search": query.Text,
 	})
 }
 

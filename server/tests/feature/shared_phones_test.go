@@ -69,7 +69,7 @@ func TestStudentsReportOthersAndModeratorsWarnOrBlock(t *testing.T) {
 	client.AssertDatabaseCount("user_reports", 2)
 
 	client.ActingAs(&admin).Get("/admin/study-groups").AssertOK().
-		AssertProp("userReports.0.name", mim.Name).AssertProp("userReports.0.reports", float64(2)).AssertProp("userReports.0.reporters", float64(2))
+		AssertProp("userReports.data.0.name", mim.Name).AssertProp("userReports.data.0.reports", float64(2)).AssertProp("userReports.data.0.reporters", float64(2))
 
 	// A warning reaches the student's inbox, after the news that the leader let them in, and closes the reports.
 	client.ActingAs(&admin).From("/admin/study-groups").Put(fmt.Sprintf("/admin/user-reports/%d", mim.ID), url.Values{"action": {"warn"}, "note": {"Please be kind."}}).AssertRedirectBackWithoutErrors()
@@ -83,7 +83,7 @@ func TestStudentsReportOthersAndModeratorsWarnOrBlock(t *testing.T) {
 
 	// A second report, then a block.
 	client.ActingAs(&rafi).From("/friends").Post(fmt.Sprintf("/users/%d/reports", mim.ID), url.Values{"reason": {"Still rude"}}).AssertRedirectBackWithoutErrors()
-	client.ActingAs(&admin).Get("/admin/study-groups").AssertOK().AssertProp("userReports.0.warnings", float64(2))
+	client.ActingAs(&admin).Get("/admin/study-groups").AssertOK().AssertProp("userReports.data.0.warnings", float64(2))
 	client.ActingAs(&admin).From("/admin/study-groups").Put(fmt.Sprintf("/admin/user-reports/%d", mim.ID), url.Values{"action": {"block"}}).AssertRedirectBackWithoutErrors()
 	blocked, err := model.Find[models.User](client.Context(), mim.ID)
 	if err != nil || blocked.BlockedAt == nil {

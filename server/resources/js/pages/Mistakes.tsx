@@ -1,4 +1,5 @@
 import { Form } from '@inertiajs/react';
+import { usePages } from '@/components/Pager';
 import MathText from '@/components/MathText';
 import { dateLocale, t } from '@/lib/lang';
 import EmptyState from '@/components/EmptyState';
@@ -20,6 +21,8 @@ export default function Mistakes({
     done: number;
     steps: number[];
 }) {
+    const { shown, pager } = usePages(due, 20);
+
     return (
         <AppLayout title={t('My mistakes')}>
             <div className="flex flex-wrap items-end justify-between gap-3">
@@ -58,32 +61,35 @@ export default function Mistakes({
                 </div>
             </section>
 
-            <h2 className="mt-8 mb-3 font-semibold">{t('Due today')}</h2>
-            {due.length === 0 ? (
-                <EmptyState
-                    icon="check"
-                    text={t('Nothing is due today. Questions you get wrong come back here.')}
-                    href="/dashboard#subjects"
-                    action={t('Practise a chapter')}
-                    className=""
-                />
-            ) : (
-                <ol className="card divide-y divide-line">
-                    {due.map((q) => (
-                        <li key={q.id} className="flex items-start gap-3 p-3 text-sm">
-                            <span className="min-w-0 flex-1">
-                                <MathText text={q.stem} />
-                                <span className="mt-1 block text-xs text-mute">
-                                    {q.subject} · {q.chapter}
+            <section data-list>
+                <h2 className="mt-8 mb-3 font-semibold">{t('Due today')}</h2>
+                {due.length === 0 ? (
+                    <EmptyState
+                        icon="check"
+                        text={t('Nothing is due today. Questions you get wrong come back here.')}
+                        href="/dashboard#subjects"
+                        action={t('Practise a chapter')}
+                        className=""
+                    />
+                ) : (
+                    <ol className="card divide-y divide-line">
+                        {shown.map((q) => (
+                            <li key={q.id} className="flex items-start gap-3 p-3 text-sm">
+                                <span className="min-w-0 flex-1">
+                                    <MathText text={q.stem} />
+                                    <span className="mt-1 block text-xs text-mute">
+                                        {q.subject} · {q.chapter}
+                                    </span>
                                 </span>
-                            </span>
-                            <span className="shrink-0 rounded-full bg-line px-2 py-0.5 text-xs">
-                                {t('step {0} of {1}', q.step, steps.length)}
-                            </span>
-                        </li>
-                    ))}
-                </ol>
-            )}
+                                <span className="shrink-0 rounded-full bg-line px-2 py-0.5 text-xs">
+                                    {t('step {0} of {1}', q.step, steps.length)}
+                                </span>
+                            </li>
+                        ))}
+                    </ol>
+                )}
+                {pager}
+            </section>
 
             {upcoming.length > 0 && (
                 <>

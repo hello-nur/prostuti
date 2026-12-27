@@ -1,10 +1,12 @@
 import { Link, useForm } from '@inertiajs/react';
+import Pager from '@/components/Pager';
 import Icon from '@/components/Icon';
 import AppLayout from '@/layouts/AppLayout';
 import { say, t } from '@/lib/lang';
 import ItemCard from '@/components/board/ItemCard';
 import type { BoardItem } from '@/components/board/types';
 import { useWritingRefresh } from '@/components/board/useWritingRefresh';
+import type { Paginated } from '@/types';
 
 interface Chapter {
     id: number;
@@ -23,7 +25,6 @@ interface SubjectOption {
 interface Page {
     subjects: SubjectOption[];
     subject: string | null;
-    items: BoardItem[];
     left: number;
     per_day: number;
     /** Whether the AI tutor answers new questions right now. */
@@ -32,16 +33,20 @@ interface Page {
     needs_key: boolean;
 }
 
-export default function BoardIndex({ board }: { board: Page }) {
+export default function BoardIndex({ board, items }: { board: Page; items: Paginated<BoardItem> }) {
     const current = board.subjects.find((s) => s.slug === board.subject);
-    const form = useForm<{ subject_id: number | ''; chapter_id: number | null; body: string }>({
+    const form = useForm<{
+        subject_id: number | '';
+        chapter_id: number | null;
+        body: string;
+    }>({
         subject_id: current?.id ?? board.subjects[0]?.id ?? '',
         chapter_id: null,
         body: '',
     });
     const chosen = board.subjects.find((s) => s.id === form.data.subject_id);
 
-    useWritingRefresh(board.items);
+    useWritingRefresh(items.data);
 
     return (
         <AppLayout title={t('Ask a question')}>
@@ -76,7 +81,10 @@ export default function BoardIndex({ board }: { board: Page }) {
                     className="card mt-4 grid gap-3 p-4 text-sm"
                     onSubmit={(e) => {
                         e.preventDefault();
-                        form.post('/ask', { preserveScroll: true, onSuccess: () => form.reset('body') });
+                        form.post('/ask', {
+                            preserveScroll: true,
+                            onSuccess: () => form.reset('body'),
+                        });
                     }}
                 >
                     <div className="grid gap-3 sm:grid-cols-2">
@@ -165,13 +173,16 @@ export default function BoardIndex({ board }: { board: Page }) {
                 </nav>
             )}
 
-            <div className="mt-4 space-y-3">
-                {board.items.length === 0 ? (
-                    <p className="text-sm text-mute">{t('No questions yet. Be the first to ask.')}</p>
-                ) : (
-                    board.items.map((item) => <ItemCard key={item.id} item={item} />)
-                )}
-            </div>
+            <section data-list>
+                <div className="mt-4 space-y-3">
+                    {items.data.length === 0 ? (
+                        <p className="text-sm text-mute">{t('No questions yet. Be the first to ask.')}</p>
+                    ) : (
+                        items.data.map((item) => <ItemCard key={item.id} item={item} />)
+                    )}
+                </div>
+                <Pager page={items} />
+            </section>
         </AppLayout>
     );
 }

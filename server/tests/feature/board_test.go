@@ -54,13 +54,13 @@ func TestStudentsAskModeratorsApproveAndTeachersAnswer(t *testing.T) {
 	}
 
 	// Pending questions show only to the asker and the moderators.
-	client.ActingAs(&student).Get("/ask").AssertOK().AssertInertia("Board/Index").AssertProp("board.items.0.mine", true).
+	client.ActingAs(&student).Get("/ask").AssertOK().AssertInertia("Board/Index").AssertProp("items.data.0.mine", true).
 		AssertProp("board.left", 2)
-	client.ActingAs(&other).Get("/ask").AssertOK().AssertProp("board.items", []any{})
+	client.ActingAs(&other).Get("/ask").AssertOK().AssertProp("items.data", []any{})
 	client.ActingAs(&other).Get(fmt.Sprintf("/ask/%d", q.ID)).AssertNotFound()
 	client.ActingAs(&teacher).Get("/admin/board?tab=pending").AssertForbidden()
 	client.ActingAs(&support).Get("/admin/board").AssertOK().AssertInertia("Admin/Board").AssertProp("tab", "pending").
-		AssertProp("items.0.id", q.ID)
+		AssertProp("items.data.0.id", q.ID)
 
 	// Only moderators approve; only approved questions can be answered, and only by teachers.
 	path := fmt.Sprintf("/admin/board/%d", q.ID)
@@ -70,15 +70,15 @@ func TestStudentsAskModeratorsApproveAndTeachersAnswer(t *testing.T) {
 	client.ActingAs(&support).From("/admin/board").Put(path, url.Values{"approve": {"true"}}).AssertRedirectBackWithoutErrors()
 	client.AssertDatabaseHas("audit_logs", db.Values{"action": "board.approved", "user_id": support.ID})
 	client.ActingAs(&support).From("/admin/board").Post(path+"/answers", url.Values{"body": {"Because velocity has a direction."}}).AssertForbidden()
-	client.ActingAs(&teacher).Get("/admin/board").AssertOK().AssertProp("tab", "answer").AssertProp("items.0.id", q.ID)
+	client.ActingAs(&teacher).Get("/admin/board").AssertOK().AssertProp("tab", "answer").AssertProp("items.data.0.id", q.ID)
 	client.ActingAs(&teacher).From("/admin/board").Post(path+"/answers", url.Values{"body": {"Because velocity has a direction; speed is only how fast."}}).
 		AssertRedirectBackWithoutErrors()
 	client.AssertDatabaseHas("audit_logs", db.Values{"action": "board.answered", "user_id": teacher.ID})
 	client.AssertDatabaseHas("inbox_messages", db.Values{"user_id": student.ID, "url": fmt.Sprintf("/ask/%d", q.ID)})
 
 	// Everyone in the group sees the answered question; the app gets the same board.
-	client.ActingAs(&other).Get("/ask?subject=ssc_phy").AssertOK().AssertProp("board.items.0.answers.0.teacher", teacher.Name).
-		AssertProp("board.items.0.mine", false)
+	client.ActingAs(&other).Get("/ask?subject=ssc_phy").AssertOK().AssertProp("items.data.0.answers.0.teacher", teacher.Name).
+		AssertProp("items.data.0.mine", false)
 	tokenBrowser(t, client, &other).GetJSON(fmt.Sprintf("/api/v1/ask/%d", q.ID)).AssertOK().
 		AssertJSONPath("answers.0.body", "Because velocity has a direction; speed is only how fast.")
 
@@ -171,8 +171,8 @@ func TestTheAITutorAnswersChecksAndLeavesDoubtsToPeople(t *testing.T) {
 	}
 	client.ActingAs(&student).Get(fmt.Sprintf("/ask/%d", unsure.ID)).AssertOK().AssertProp("item.answers", []any{}).
 		AssertProp("item.ai_status", "unsure").AssertDontSee("The figure is missing")
-	client.ActingAs(&support).Get("/admin/board?tab=pending").AssertOK().AssertProp("items.0.answers.0.hidden", true).
-		AssertProp("items.0.ai_note", "The AI tutor was not sure: The figure is missing.")
+	client.ActingAs(&support).Get("/admin/board?tab=pending").AssertOK().AssertProp("items.data.0.answers.0.hidden", true).
+		AssertProp("items.data.0.ai_note", "The AI tutor was not sure: The figure is missing.")
 	draft, err := model.Query[models.BoardAnswer]().WhereEq("board_question_id", unsure.ID).First(ctx)
 	if err != nil {
 		t.Fatal(err)

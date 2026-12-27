@@ -123,9 +123,40 @@ func AllTracks(ctx context.Context) ([]models.Track, error) {
 	return tracks, nil
 }
 
-// SubjectsWithChapters lists every subject with its chapters in order, for pickers in the admin panel.
-func SubjectsWithChapters(ctx context.Context) ([]models.Subject, error) {
-	return model.Query[models.Subject]().With("chapters").OrderBy("sort").OrderBy("name_en").Get(ctx)
+// SubjectChoice, ChapterChoice and TopicChoice are what a picker in the admin panel needs. Whole models would make every
+// page with a picker several times bigger.
+type SubjectChoice struct {
+	ID         int64  `json:"id"`
+	Slug       string `json:"slug"`
+	NameEn     string `json:"name_en"`
+	NameBn     string `json:"name_bn"`
+	OneVersion bool   `json:"one_version,omitempty"`
+}
+
+type ChapterChoice struct {
+	ID        int64  `json:"id"`
+	SubjectID int64  `json:"subject_id"`
+	Number    int    `json:"number"`
+	Name      string `json:"name"`
+}
+
+type TopicChoice struct {
+	ID        int64  `json:"id"`
+	ChapterID int64  `json:"chapter_id"`
+	Name      string `json:"name"`
+}
+
+func SubjectChoices(ctx context.Context) ([]SubjectChoice, error) {
+	return db.Select[SubjectChoice](ctx, "select id, slug, name_en, name_bn, one_version from subjects order by sort, name_en")
+}
+
+// ChapterChoices lists every chapter by subject, in order.
+func ChapterChoices(ctx context.Context) ([]ChapterChoice, error) {
+	return db.Select[ChapterChoice](ctx, "select id, subject_id, number, name from chapters order by subject_id, number")
+}
+
+func TopicChoices(ctx context.Context) ([]TopicChoice, error) {
+	return db.Select[TopicChoice](ctx, "select id, chapter_id, name from topics order by name")
 }
 
 // HomeworkLevel is a level with the subjects a teacher can set homework in.

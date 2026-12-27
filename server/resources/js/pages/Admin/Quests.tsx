@@ -1,19 +1,8 @@
 import { router, useForm } from '@inertiajs/react';
+import Pager from '@/components/Pager';
 import { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
-import type { Badge } from '@/types';
-
-interface Chapter {
-    id: number;
-    number: number;
-    name: string;
-}
-
-interface Subject {
-    id: number;
-    name_en: string;
-    chapters?: Chapter[];
-}
+import type { Badge, ChapterChoice, Paginated, SubjectChoice } from '@/types';
 
 interface Quest {
     id: number;
@@ -38,25 +27,31 @@ const goalNames: Record<string, string> = {
     mastered: 'Reach Mastered in N chapters · Nটি অধ্যায় আয়ত্ত',
     streak: 'Keep a streak of N days · N দিনের ধারা',
 };
-const periodNames: Record<string, string> = { day: 'Every day', week: 'Every week', season: 'Once, in a season' };
+const periodNames: Record<string, string> = {
+    day: 'Every day',
+    week: 'Every week',
+    season: 'Once, in a season',
+};
 
 export default function Quests({
     quests,
     badges,
     subjects,
+    chapters,
     finished,
     goals,
     periods,
 }: {
-    quests: Quest[];
+    quests: Paginated<Quest>;
     badges: Badge[];
-    subjects: Subject[];
+    subjects: SubjectChoice[];
+    chapters: ChapterChoice[];
     finished: { quest_id: number; count: number }[];
     goals: string[];
     periods: string[];
 }) {
     const [editing, setEditing] = useState<number | null>(null);
-    const props = { badges, subjects, goals, periods };
+    const props = { badges, subjects, chapters, goals, periods };
 
     return (
         <AdminLayout title="Quests and badges">
@@ -69,7 +64,7 @@ export default function Quests({
             <QuestForm {...props} />
 
             <ul className="card mt-6 divide-y divide-line text-sm">
-                {quests.map((q) => (
+                {quests.data.map((q) => (
                     <li key={q.id} className="p-3">
                         <div className="flex flex-wrap items-center gap-3">
                             <span className={`min-w-0 flex-1 ${q.active ? '' : 'text-mute'}`}>
@@ -91,7 +86,9 @@ export default function Quests({
                                 className="btn-soft px-3 py-1.5 text-bad"
                                 onClick={() =>
                                     confirm(`Delete ${q.title_en}? Students keep badges they earned.`) &&
-                                    router.delete(`/admin/quests/${q.id}`, { preserveScroll: true })
+                                    router.delete(`/admin/quests/${q.id}`, {
+                                        preserveScroll: true,
+                                    })
                                 }
                             >
                                 Delete
@@ -100,8 +97,9 @@ export default function Quests({
                         {editing === q.id && <QuestForm {...props} quest={q} onDone={() => setEditing(null)} />}
                     </li>
                 ))}
-                {quests.length === 0 && <li className="p-6 text-center text-mute">No quests yet.</li>}
+                {quests.data.length === 0 && <li className="p-6 text-center text-mute">No quests yet.</li>}
             </ul>
+            <Pager page={quests} />
 
             <h2 className="mt-10 text-xl font-bold">Badges · ব্যাজ</h2>
             <BadgeForm />
@@ -130,13 +128,15 @@ function Errors({ errors }: { errors: Record<string, string> }) {
 function QuestForm({
     badges,
     subjects,
+    chapters,
     goals,
     periods,
     quest,
     onDone,
 }: {
     badges: Badge[];
-    subjects: Subject[];
+    subjects: SubjectChoice[];
+    chapters: ChapterChoice[];
     goals: string[];
     periods: string[];
     quest?: Quest;
@@ -164,7 +164,10 @@ function QuestForm({
             className={`${quest ? 'mt-3' : 'card mt-6 p-4'} grid gap-3 text-sm sm:grid-cols-2`}
             onSubmit={(e) => {
                 e.preventDefault();
-                const opts = { preserveScroll: true, onSuccess: () => (quest ? onDone?.() : form.reset()) };
+                const opts = {
+                    preserveScroll: true,
+                    onSuccess: () => (quest ? onDone?.() : form.reset()),
+                };
                 if (quest) form.put(`/admin/quests/${quest.id}`, opts);
                 else form.post('/admin/quests', opts);
             }}
@@ -240,11 +243,13 @@ function QuestForm({
                             onChange={(e) => form.setData('chapter_id', e.target.value ? Number(e.target.value) : null)}
                         >
                             <option value="">Any chapter</option>
-                            {subject?.chapters?.map((c) => (
-                                <option key={c.id} value={c.id}>
-                                    {c.number}. {c.name}
-                                </option>
-                            ))}
+                            {chapters
+                                .filter((c) => c.subject_id === subject?.id)
+                                .map((c) => (
+                                    <option key={c.id} value={c.id}>
+                                        {c.number}. {c.name}
+                                    </option>
+                                ))}
                         </select>
                     </label>
                 </>
@@ -342,7 +347,11 @@ function BadgeForm({ badge }: { badge?: Badge }) {
             onSubmit={(e) => {
                 e.preventDefault();
                 if (badge) form.put(`/admin/badges/${badge.id}`, { preserveScroll: true });
-                else form.post('/admin/badges', { preserveScroll: true, onSuccess: () => form.reset() });
+                else
+                    form.post('/admin/badges', {
+                        preserveScroll: true,
+                        onSuccess: () => form.reset(),
+                    });
             }}
         >
             <input
@@ -373,7 +382,9 @@ function BadgeForm({ badge }: { badge?: Badge }) {
                         className="btn-soft px-3 py-1.5 text-bad"
                         onClick={() =>
                             confirm(`Delete ${badge.name_en}?`) &&
-                            router.delete(`/admin/badges/${badge.id}`, { preserveScroll: true })
+                            router.delete(`/admin/badges/${badge.id}`, {
+                                preserveScroll: true,
+                            })
                         }
                     >
                         Delete

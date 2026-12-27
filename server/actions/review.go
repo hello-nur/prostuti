@@ -31,11 +31,7 @@ type Duplicate struct {
 // Duplicates lists the questions in the chapter whose text is close to text, closest first, leaving out except and the
 // pairs a reviewer already decided to keep apart.
 func Duplicates(ctx context.Context, chapterID int64, text string, except int64) ([]Duplicate, error) {
-	rows, err := db.Select[struct {
-		ID     int64                 `db:"id"`
-		Stem   string                `db:"stem"`
-		Status models.QuestionStatus `db:"status"`
-	}](ctx, `select id, stem, status from questions
+	rows, err := db.Select[Duplicate](ctx, `select id, stem, status from questions
 		where chapter_id = ? and id <> ? and merged_into is null and status <> ?
 		and id not in (select other_id from duplicate_dismissals where question_id = ?)
 		and id not in (select question_id from duplicate_dismissals where other_id = ?)`,
@@ -44,15 +40,65 @@ func Duplicates(ctx context.Context, chapterID int64, text string, except int64)
 		return nil, fmt.Errorf("load chapter questions: %w", err)
 	}
 
-	out := []Duplicate{}
+	return closest(text, rows), nil
+}
+
+// DuplicatesOf is Duplicates for a page of saved questions at once, by question id. It reads each chapter only once.
+func DuplicatesOf(ctx context.Context, questions []models.Question) (map[int64][]Duplicate, error) {
+	ids, chapters := make([]int64, len(questions)), make([]int64, len(questions))
+	for i, q := range questions {
+		ids[i], chapters[i] = q.ID, q.ChapterID
+	}
+	rows, err := db.Select[struct {
+		Duplicate
+		ChapterID int64 `db:"chapter_id"`
+	}](ctx, `select id, stem, status, chapter_id from questions
+		where chapter_id = any(?) and merged_into is null and status <> ?`, chapters, models.Rejected)
+	if err != nil {
+		return nil, fmt.Errorf("load chapter questions: %w", err)
+	}
+	apart, err := db.Select[struct {
+		QuestionID int64 `db:"question_id"`
+		OtherID    int64 `db:"other_id"`
+	}](ctx, "select question_id, other_id from duplicate_dismissals where question_id = any(?) or other_id = any(?)", ids, ids)
+	if err != nil {
+		return nil, fmt.Errorf("load kept pairs: %w", err)
+	}
+	kept := map[[2]int64]bool{}
+	for _, a := range apart {
+		kept[[2]int64{a.QuestionID, a.OtherID}], kept[[2]int64{a.OtherID, a.QuestionID}] = true, true
+	}
+	inChapter := map[int64][]Duplicate{}
 	for _, row := range rows {
-		if score := ai.Similarity(text, row.Stem); score >= DuplicateAt {
-			out = append(out, Duplicate{ID: row.ID, Stem: row.Stem, Status: row.Status, Score: math.Round(score*100) / 100})
+		inChapter[row.ChapterID] = append(inChapter[row.ChapterID], row.Duplicate)
+	}
+
+	out := make(map[int64][]Duplicate, len(questions))
+	for _, q := range questions {
+		others := make([]Duplicate, 0, len(inChapter[q.ChapterID]))
+		for _, o := range inChapter[q.ChapterID] {
+			if o.ID != q.ID && !kept[[2]int64{q.ID, o.ID}] {
+				others = append(others, o)
+			}
+		}
+		out[q.ID] = closest(q.Stem, others)
+	}
+
+	return out, nil
+}
+
+// closest keeps the five questions most like text, the closest first.
+func closest(text string, questions []Duplicate) []Duplicate {
+	out := []Duplicate{}
+	for _, q := range questions {
+		if score := ai.Similarity(text, q.Stem); score >= DuplicateAt {
+			q.Score = math.Round(score*100) / 100
+			out = append(out, q)
 		}
 	}
 	slices.SortFunc(out, func(a, b Duplicate) int { return cmp.Compare(b.Score, a.Score) })
 
-	return out[:min(len(out), 5)], nil
+	return out[:min(len(out), 5)]
 }
 
 // KeepApart records that two alike questions are both wanted, so neither is shown as the other's duplicate again.

@@ -71,7 +71,7 @@ func TestTeachersMakeAPaperSwapQuestionsAndSeeTheAnswers(t *testing.T) {
 	}
 	client.AssertDatabaseHas("audit_logs", db.Values{"action": "paper.created", "user_id": teacher.ID})
 	at := fmt.Sprintf("/teacher/papers/%d", paper.ID)
-	as.Get("/teacher/papers").AssertOK().AssertProp("papers.0.questions", 5)
+	as.Get("/teacher/papers").AssertOK().AssertProp("papers.data.0.questions", 5)
 	as.Get(at).AssertOK().AssertInertia("Teacher/Papers/Show").AssertProp("questions.0.id", ids[0]).AssertProp("questions.4.id", ids[4]).
 		AssertProp("chapters.0", chapter.In("bn").Name)
 

@@ -1,7 +1,8 @@
 import { router, useForm } from '@inertiajs/react';
+import Pager from '@/components/Pager';
 import { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
-import type { Level } from '@/types';
+import type { Level, Paginated } from '@/types';
 
 interface Circular {
     id: number;
@@ -47,7 +48,12 @@ function bdTime(iso: string): string {
 }
 
 const day = (iso: string) =>
-    new Date(iso).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
+    new Date(iso).toLocaleDateString('en-GB', {
+        timeZone: 'UTC',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+    });
 
 export default function Circulars({
     circulars,
@@ -56,7 +62,7 @@ export default function Circulars({
     now,
     followers,
 }: {
-    circulars: Circular[];
+    circulars: Paginated<Circular>;
     levels: Level[];
     units: Unit[];
     now: string;
@@ -79,7 +85,7 @@ export default function Circulars({
             <CircularForm key={copied?.id ?? 'new'} levels={levels} units={units} copy={copied} />
 
             <ul className="card mt-6 divide-y divide-line text-sm">
-                {circulars.map((c) => {
+                {circulars.data.map((c) => {
                     const closed = Date.parse(c.deadline) < Date.parse(now);
                     return (
                         <li key={c.id} className="p-3">
@@ -134,7 +140,10 @@ export default function Circulars({
                                     onClick={() =>
                                         confirm(
                                             `Remove ${c.title_en}?${followers[c.id] ? ` ${followers[c.id]} students follow it.` : ''}`,
-                                        ) && router.delete(`/admin/circulars/${c.id}`, { preserveScroll: true })
+                                        ) &&
+                                        router.delete(`/admin/circulars/${c.id}`, {
+                                            preserveScroll: true,
+                                        })
                                     }
                                 >
                                     Remove
@@ -151,8 +160,9 @@ export default function Circulars({
                         </li>
                     );
                 })}
-                {circulars.length === 0 && <li className="p-6 text-center text-mute">No circulars yet.</li>}
+                {circulars.data.length === 0 && <li className="p-6 text-center text-mute">No circulars yet.</li>}
             </ul>
+            <Pager page={circulars} />
         </AdminLayout>
     );
 }
@@ -221,7 +231,10 @@ function CircularForm({
             className={`${circular ? 'mt-3' : 'card mt-6 p-4'} grid gap-3 text-sm sm:grid-cols-2`}
             onSubmit={(e) => {
                 e.preventDefault();
-                const opts = { preserveScroll: true, onSuccess: () => (circular ? onDone?.() : form.reset()) };
+                const opts = {
+                    preserveScroll: true,
+                    onSuccess: () => (circular ? onDone?.() : form.reset()),
+                };
                 if (circular) form.put(`/admin/circulars/${circular.id}`, opts);
                 else form.post('/admin/circulars', opts);
             }}

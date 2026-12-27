@@ -1,4 +1,5 @@
 import { Link, router } from '@inertiajs/react';
+import { usePages } from '@/components/Pager';
 import { useState } from 'react';
 import QuestionCard from '@/components/QuestionCard';
 import AdminLayout from '@/layouts/AdminLayout';
@@ -30,6 +31,8 @@ export default function Quality({
 }) {
     const count = (v: string) => counts.find((c) => c.verdict === v)?.n ?? 0;
 
+    const { shown, pager } = usePages(disagreements, 10);
+
     return (
         <AdminLayout title="Second check">
             <div className="flex flex-wrap items-end justify-between gap-3">
@@ -56,25 +59,28 @@ export default function Quality({
                 ))}
             </div>
 
-            <h2 className="mt-8 mb-2 font-semibold">Disagreements ({disagreements.length})</h2>
-            {disagreements.length === 0 && <p className="card p-4 text-sm text-mute">No disagreements.</p>}
-            <ul className="space-y-3">
-                {disagreements.map((s) => (
-                    <li key={s.id} className="card p-4">
-                        <QuestionCard q={s.question}>
-                            <p className="mt-2 text-sm">
-                                <span className="font-semibold text-bad">{s.second_reviewer?.name}:</span> {s.note}
-                            </p>
-                            <p className="text-xs text-mute">
-                                Approved by {s.first_reviewer?.name ?? 'unknown'} · {s.track?.name_en} ·{' '}
-                                <Link href={`/admin/questions/${s.question_id}/edit`} className="text-pri">
-                                    Open the question
-                                </Link>
-                            </p>
-                        </QuestionCard>
-                    </li>
-                ))}
-            </ul>
+            <section data-list>
+                <h2 className="mt-8 mb-2 font-semibold">Disagreements ({disagreements.length})</h2>
+                {disagreements.length === 0 && <p className="card p-4 text-sm text-mute">No disagreements.</p>}
+                <ul className="space-y-3">
+                    {shown.map((s) => (
+                        <li key={s.id} className="card p-4">
+                            <QuestionCard q={s.question}>
+                                <p className="mt-2 text-sm">
+                                    <span className="font-semibold text-bad">{s.second_reviewer?.name}:</span> {s.note}
+                                </p>
+                                <p className="text-xs text-mute">
+                                    Approved by {s.first_reviewer?.name ?? 'unknown'} · {s.track?.name_en} ·{' '}
+                                    <Link href={`/admin/questions/${s.question_id}/edit`} className="text-pri">
+                                        Open the question
+                                    </Link>
+                                </p>
+                            </QuestionCard>
+                        </li>
+                    ))}
+                </ul>
+                {pager}
+            </section>
         </AdminLayout>
     );
 }

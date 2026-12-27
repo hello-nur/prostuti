@@ -64,6 +64,7 @@ func Options() laravel.Options {
 		Views: resources.Views,
 		Users: []laravel.UserProvider{laravel.Users[models.User](models.Users{})},
 
+		Configure:  configure,
 		Drivers:    []db.Driver{postgres.Driver},
 		Migrations: migrations.All,
 		Schema:     schema.Dumps,
@@ -76,6 +77,12 @@ func Options() laravel.Options {
 
 		Services: laravel.BuildServices(services.New),
 	}
+}
+
+// configure turns off PostgreSQL's just-in-time compiler. It takes 200 ms or more to compile a query that then runs in
+// 30 ms, which made every page that counts questions slow.
+func configure(cfg *config.Config, _ *config.Env) {
+	cfg.Database.Init = append(cfg.Database.Init, "set jit = off")
 }
 
 type sharedUser struct {

@@ -93,6 +93,14 @@ func CheckQuests(ctx context.Context, userID int64) ([]QuestState, error) {
 	}
 
 	now := date.Now(ctx)
+	saved, err := model.Query[models.QuestProgress]().WhereEq("user_id", userID).Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	known := map[string]models.QuestProgress{}
+	for _, p := range saved {
+		known[fmt.Sprintf("%d:%s", p.QuestID, p.PeriodKey)] = p
+	}
 	out := []QuestState{}
 	for _, q := range quests {
 		key, from, to, ok := QuestWindow(q, now)
@@ -106,6 +114,11 @@ func CheckQuests(ctx context.Context, userID int64) ([]QuestState, error) {
 		state := QuestState{Quest: q, Progress: min(count, q.Target)}
 		if q.Period != models.PeriodSeason || q.EndsOn != nil {
 			state.EndsAt = &to
+		}
+		if p, ok := known[fmt.Sprintf("%d:%s", q.ID, key)]; ok && p.Progress == state.Progress && (p.CompletedAt != nil || count < q.Target) {
+			state.Completed = p.CompletedAt
+			out = append(out, state)
+			continue
 		}
 
 		if _, err := db.Table("quest_progress").Upsert(ctx, []db.Values{{

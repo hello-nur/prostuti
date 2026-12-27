@@ -2,6 +2,7 @@
 package exams
 
 import (
+	"slices"
 	"time"
 
 	"go.laravel.com/date"
@@ -62,38 +63,56 @@ func State(e *models.Exam, now time.Time) string {
 }
 
 func Index(r *web.Request) *web.Response {
-	user := models.CurrentUser(r)
 	now := date.Now(r)
+	list := func() *model.Builder[models.Exam] { return Published(r).With("track.level").WithCount("questions") }
 
-	list, err := Published(r).With("track.level").WithCount("questions").
-		OrderByRaw("case when kind = 'live' then 0 else 1 end").
-		OrderByDesc("starts_at").OrderByDesc("id").
-		Limit(100).Get(r)
+	live, err := list().WhereEq("kind", models.LiveExam).WhereRaw("(ends_at is null or ends_at > ?)", now).
+		OrderBy("starts_at").OrderBy("id").Limit(50).Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
+	mocks, err := list().WhereEq("kind", models.MockExam).OrderByDesc("id").Paginate(r, r.PageNamed("tests", 10))
+	if err != nil {
+		return web.Fail(err)
+	}
+	past, err := list().WhereEq("kind", models.LiveExam).WhereRaw("ends_at <= ?", now).
+		OrderByDesc("starts_at").OrderByDesc("id").Paginate(r, r.PageNamed("past", 10))
+	if err != nil {
+		return web.Fail(err)
+	}
+	listed, err := lister(r, now, slices.Concat(live, mocks.Items(), past.Items()))
+	if err != nil {
+		return web.Fail(err)
+	}
+	running := make([]listedExam, len(live))
+	for i, e := range live {
+		running[i] = listed(e)
+	}
 
-	ids := make([]int64, len(list))
-	for i, e := range list {
+	return inertia.Render("Exams/Index", inertia.Props{
+		"live": running, "mocks": mocks.WithQueryString().Map(listed), "past": past.WithQueryString().Map(listed), "now": now,
+	})
+}
+
+// lister returns how the signed-in student sees each of exams in a list.
+func lister(r *web.Request, now time.Time, exams []models.Exam) (func(models.Exam) listedExam, error) {
+	user := models.CurrentUser(r)
+	ids := make([]int64, len(exams))
+	for i, e := range exams {
 		ids[i] = e.ID
 	}
+	mine, err := model.Query[models.Attempt]().WhereEq("user_id", user.ID).WhereIn("exam_id", ids).Get(r)
+	if err != nil {
+		return nil, err
+	}
 	sittings := map[int64]*models.Attempt{}
-	if len(ids) > 0 {
-		mine, err := model.Query[models.Attempt]().WhereEq("user_id", user.ID).WhereIn("exam_id", ids).Get(r)
-		if err != nil {
-			return web.Fail(err)
-		}
-		for i := range mine {
-			sittings[*mine[i].ExamID] = &mine[i]
-		}
+	for i := range mine {
+		sittings[*mine[i].ExamID] = &mine[i]
 	}
 
-	exams := make([]listedExam, len(list))
-	for i, e := range list {
-		exams[i] = listedExam{Exam: e, State: State(&e, now), Sitting: sittings[e.ID], Eligible: Eligible(user, &e)}
-	}
-
-	return inertia.Render("Exams/Index", inertia.Props{"exams": exams, "now": now})
+	return func(e models.Exam) listedExam {
+		return listedExam{Exam: e, State: State(&e, now), Sitting: sittings[e.ID], Eligible: Eligible(user, &e)}
+	}, nil
 }
 
 type Filters struct {

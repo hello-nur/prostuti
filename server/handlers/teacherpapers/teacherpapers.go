@@ -31,16 +31,16 @@ type listed struct {
 }
 
 func Index(r *web.Request) *web.Response {
-	papers, err := Mine(r).With("level", "subject").OrderByDesc("id").Limit(200).Get(r)
+	papers, err := Mine(r).With("level", "subject").OrderByDesc("id").Paginate(r, r.Page(20))
 	if err != nil {
 		return web.Fail(err)
 	}
-	out := make([]listed, len(papers))
-	for i, p := range papers {
-		out[i] = listed{TeacherPaper: p, Questions: len(p.QuestionIDs.V)}
-	}
 
-	return inertia.Render("Teacher/Papers/Index", inertia.Props{"papers": out})
+	return inertia.Render("Teacher/Papers/Index", inertia.Props{
+		"papers": papers.Map(func(p models.TeacherPaper) listed {
+			return listed{TeacherPaper: p, Questions: len(p.QuestionIDs.V)}
+		}),
+	})
 }
 
 type choice struct {

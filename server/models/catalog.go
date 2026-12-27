@@ -68,6 +68,7 @@ type Subject struct {
 	Chapters []Chapter `json:"chapters,omitzero" model:"has_many"`
 	Tracks   []Track   `json:"tracks,omitzero" model:"belongs_to_many"`
 
+	ChaptersCount  *int       `json:"chapters_count,omitzero" model:"count"`
 	QuestionsCount *int       `json:"questions_count,omitzero" model:"count"`
 	Questions      []Question `json:"-" model:"has_many"`
 }

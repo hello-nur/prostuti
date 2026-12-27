@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { usePages } from '@/components/Pager';
 import { useState } from 'react';
 import EmptyState from '@/components/EmptyState';
 import Icon from '@/components/Icon';
@@ -103,7 +104,11 @@ function NextExam({ exam, today }: { exam: AdmissionExam; today: string }) {
                 </span>
                 <span className="block text-lg leading-snug font-semibold">{exam.title_bn}</span>
                 <span className="block text-sm text-band-mute">
-                    {banglaDay(exam.exam_on!, { weekday: 'long', day: 'numeric', month: 'long' })}
+                    {banglaDay(exam.exam_on!, {
+                        weekday: 'long',
+                        day: 'numeric',
+                        month: 'long',
+                    })}
                     {exam.exam_time && `, ${banglaTime(exam.exam_time)}`}
                 </span>
             </span>
@@ -269,6 +274,8 @@ function Calendar({
     const over = (e: AdmissionExam) => (e.exam_on && daysTo(e.exam_on, today) < 0 ? 1 : 0);
     const shown = matching.filter((e) => is(e, filter)).sort((a, b) => over(a) - over(b));
 
+    const { shown: onPage, pager } = usePages(shown, 20, filter + query);
+
     return (
         <>
             <Search value={query} set={setQuery} label="বিশ্ববিদ্যালয় বা পরীক্ষা খোঁজো" />
@@ -300,7 +307,7 @@ function Calendar({
                 />
             )}
             <ul className="mt-4 grid gap-3 lg:grid-cols-2">
-                {shown.map((e) => {
+                {onPage.map((e) => {
                     const u = unitOf(e);
                     const days = e.exam_on ? daysTo(e.exam_on, today) : -1;
                     return (
@@ -348,6 +355,7 @@ function Calendar({
                     );
                 })}
             </ul>
+            {pager}
         </>
     );
 }
