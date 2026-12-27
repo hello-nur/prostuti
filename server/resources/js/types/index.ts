@@ -83,6 +83,16 @@ export interface StaffAlert {
     new: number;
 }
 
+/** An AI service students can add their own key for, with the admin's steps to get one. */
+export interface KeyService {
+    key: 'groq' | 'gemini' | 'claude';
+    name: string;
+    free: boolean;
+    url: string;
+    steps_en: string;
+    steps_bn: string;
+}
+
 export interface SharedProps {
     name: string;
     /** The language this page is written in: 'bn' or 'en'. */
@@ -104,6 +114,8 @@ export interface SharedProps {
     studyAI: boolean;
     /** For a signed-in student: AI is off for everyone, needs a key of their own first, or works. */
     aiState?: 'off' | 'needs_key' | 'on';
+    /** The AI services they can add a key of their own for. */
+    keyServices?: KeyService[];
     /** How many requests the AI is still working on for them. */
     aiPending?: number;
     /** Whether every student from SSC up sees IELTS in the menu. */

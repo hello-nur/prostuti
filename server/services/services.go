@@ -14,7 +14,7 @@ import (
 )
 
 type Services struct {
-	// EnvAI holds the AI keys and models from .env; keys saved in Admin → Settings take their place...
+	// EnvAI holds the AI keys and models from .env; keys saved in Admin → AI services take their place...
 	EnvAI       ai.Client
 	AdminEmails []string
 	DevLogin    bool
@@ -49,23 +49,42 @@ func From(ctx context.Context) *Services {
 	return laravel.ServicesOf[*Services](ctx)
 }
 
-// AI returns the AI client with the keys, models and monthly budget saved in the admin panel.
+// AI returns the AI client for the site's own work, on the keys, models and monthly budget saved in the admin panel. It
+// never holds Claude, which costs money with every request: only people an admin gave it to use it, through AIFor.
 func AI(ctx context.Context) (*ai.Client, error) {
+	return AIFor(ctx, func(name string, s settings.AIService) bool { return s.On && name != settings.Claude })
+}
+
+// AIFor returns the AI client with only the site's keys of the services that use picks.
+func AIFor(ctx context.Context, use func(name string, service settings.AIService) bool) (*ai.Client, error) {
 	s, err := settings.Get(ctx)
 	if err != nil {
 		return nil, err
 	}
 	env := From(ctx).EnvAI
+	client := &ai.Client{
+		GroqKey:        cmp.Or(s.GroqKey, env.GroqKey),
+		GroqModels:     or(s.GroqModels, env.GroqModels),
+		GroqVision:     env.GroqVision,
+		GeminiKey:      cmp.Or(s.GeminiKey, env.GeminiKey),
+		GeminiModels:   or(s.GeminiModels, env.GeminiModels),
+		GeminiReaders:  env.GeminiReaders,
+		ClaudeKey:      s.ClaudeKey,
+		ClaudeModel:    s.ClaudeModel,
+		MonthlyTokens:  s.AIMonthlyTokens,
+		MonthlyDollars: s.ClaudeMonthlyDollars,
+		PerDay:         map[string]int{},
+	}
+	services := s.AIServices()
+	for _, name := range settings.AIServiceNames {
+		service := *services.Get(name)
+		client.PerDay[name] = service.PerDay
+		if !use(name, service) {
+			client.SetKey(name, "")
+		}
+	}
 
-	return &ai.Client{
-		GroqKey:       cmp.Or(s.GroqKey, env.GroqKey),
-		GroqModels:    or(s.GroqModels, env.GroqModels),
-		GroqVision:    env.GroqVision,
-		GeminiKey:     cmp.Or(s.GeminiKey, env.GeminiKey),
-		GeminiModels:  or(s.GeminiModels, env.GeminiModels),
-		GeminiReaders: env.GeminiReaders,
-		MonthlyTokens: s.AIMonthlyTokens,
-	}, nil
+	return client, nil
 }
 
 func or(list, fallback []string) []string {

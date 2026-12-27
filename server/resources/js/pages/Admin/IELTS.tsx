@@ -61,13 +61,13 @@ export default function AdminIELTS({ parts, limits, uses, group, ai, can }: Prop
                 </Check>
                 <Check ok={ai.on}>
                     {ai.on ? 'The AI can score answers.' : 'The AI is off, so IELTS is hidden from the student menu.'}
-                    {!ai.on && can.settings && <SettingsLink />}
+                    {!ai.on && can.limits && <SettingsLink />}
                 </Check>
                 <Check ok={ai.speech}>
                     {ai.speech
                         ? 'Speech-to-text for Speaking is ready (Groq key set).'
                         : 'Speaking needs a Groq key to turn speech into text.'}
-                    {!ai.speech && can.settings && <SettingsLink />}
+                    {!ai.speech && can.limits && <SettingsLink />}
                 </Check>
             </ul>
 
@@ -163,8 +163,8 @@ function SettingsLink() {
     return (
         <>
             {' '}
-            <Link href="/admin/settings?section=ai" className="text-pri hover:underline">
-                Open Settings
+            <Link href="/admin/ai-services" className="text-pri hover:underline">
+                Open AI services
             </Link>
         </>
     );

@@ -12,6 +12,7 @@ import (
 	"app/gate"
 	"app/handlers/adminadaptive"
 	"app/handlers/adminadmission"
+	"app/handlers/adminaiservices"
 	"app/handlers/adminapp"
 	"app/handlers/adminaskedtopics"
 	"app/handlers/adminbadges"
@@ -372,6 +373,10 @@ func Admin(route *routing.Router) {
 
 	teach := route.Middleware(gate.Can(permissions.ClassesTeach))
 	marking := route.Middleware(gate.Can(permissions.AISettings))
+	marking.Get("/ai-services", adminaiservices.Edit).Name("ai-services.edit")
+	marking.Put("/ai-services", adminaiservices.Update).Name("ai-services.update")
+	marking.Get("/ai-services/people", adminaiservices.People).Name("ai-services.people")
+	marking.Post("/ai-services/test", adminaiservices.CheckKey).Name("ai-services.test").Middleware(middleware.ThrottlePerMinute(10).WithBucket("ai-service-tests"))
 	marking.Get("/cq-marking", admincqmarking.Edit).Name("cq-marking.edit")
 	marking.Put("/cq-marking", admincqmarking.Update).Name("cq-marking.update")
 	marking.Put("/asked-topics", adminaskedtopics.Update).Name("asked-topics.limit")

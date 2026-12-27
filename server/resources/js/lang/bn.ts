@@ -418,10 +418,8 @@ export const bn = {
     'A change of class or group is waiting for an admin.': 'ক্লাস বা বিভাগ বদলের অনুরোধ অ্যাডমিনের অপেক্ষায় আছে।',
     'Change class or group': 'ক্লাস বা বিভাগ বদলাও',
     'Pick your class and group': 'তোমার ক্লাস ও বিভাগ বেছে নাও',
-    'Your AI key (free)': 'তোমার AI কী (ফ্রি)',
     'Your key is on': 'তোমার কী চালু আছে',
     'No key yet': 'এখনো কোনো কী নেই',
-    'Groq API key': 'Groq API কী',
     'Save key': 'কী সংরক্ষণ করো',
     'Testing…': 'যাচাই হচ্ছে…',
     'Test my key': 'আমার কী যাচাই করো',
@@ -992,11 +990,6 @@ export const bn = {
     'A copy goes to your own AI tutor chats, so you can keep asking about it. {0} never sees what you ask.':
         'একটি কপি তোমার নিজের চ্যাটে থাকবে, যাতে তুমি এ নিয়ে আরও প্রশ্ন করতে পারো। তুমি কী জিজ্ঞেস করো তা {0} কখনো দেখবে না।',
     'This chat has no messages yet.': 'এই চ্যাটে এখনো কোনো বার্তা নেই।',
-    'and sign in with Google': 'খুলে Google দিয়ে সাইন ইন করো',
-    'Click “Create API Key”, give it any name, and copy the key (it starts with gsk_)':
-        '“Create API Key” চাপো, যেকোনো নাম দাও, তারপর কী-টি কপি করো (শুরু হয় gsk_ দিয়ে)',
-    'Paste it in the Groq box under “Your AI key” on your profile, and press Save':
-        'প্রোফাইলে “তোমার AI কী” অংশের Groq ঘরে পেস্ট করে সংরক্ষণ চাপো',
     'Type the missing word': 'শূন্যস্থানের শব্দ লেখো',
     'Accepted answers': 'গ্রহণযোগ্য উত্তর',
     'Move up': 'উপরে নাও',
@@ -1355,7 +1348,6 @@ export const bn = {
     'Right order: {0}': 'সঠিক ক্রম: {0}',
     'Free MCQ practice, mock tests and creative questions for Bangladeshi students, from Class 1 to HSC, university admission and BCS. Every question checked by a teacher.':
         'বাংলাদেশের শিক্ষার্থীদের জন্য প্রথম শ্রেণি থেকে এইচএসসি, বিশ্ববিদ্যালয় ভর্তি ও বিসিএসের ফ্রি এমসিকিউ, মডেল টেস্ট ও সৃজনশীল প্রশ্ন। প্রতিটি প্রশ্ন শিক্ষকের যাচাই করা।',
-    'First open': 'প্রথমে',
     '■ Stop ({0}s / {1}s)': '■ থামাও ({0} / {1} সেকেন্ড)',
     'Exam calendar': 'পরীক্ষার ক্যালেন্ডার',
     Admission: 'ভর্তি প্রস্তুতি',
@@ -1633,17 +1625,47 @@ export const bn = {
     'Loading…': 'লোড হচ্ছে…',
 
     // AI on the student's own key
+    'Your AI key': 'তোমার AI কী',
+    '{0} API key': '{0} API কী',
+    'AI needs your own key': 'AI চালাতে তোমার নিজের কী লাগবে',
+    'A key lets AI work on your account only. You add it once, and one key is enough. Until then nothing is sent to AI, and the question bank works as always.':
+        'এই কী দিয়ে শুধু তোমার অ্যাকাউন্টে AI চলবে। একবার যোগ করলেই হয়, আর একটি কী-ই যথেষ্ট। তার আগে AI-তে কিছুই পাঠানো হবে না। প্রশ্ন ব্যাংক আগের মতোই চলবে।',
+    Free: 'ফ্রি',
+    Paid: 'টাকা লাগে',
+    'Open this page:': 'এই পাতা খোলো:',
+    'How to get a {0} key': '{0} কী যেভাবে পাবে',
+    'Press “Add my key” below, paste the key in the {0} box, and press Save.':
+        'নিচে “আমার কী যোগ করি” চাপো, {0} ঘরে কী পেস্ট করে সংরক্ষণ চাপো।',
+    'Paste the key in the box here and press Save.': 'নিচের ঘরে কী পেস্ট করে সংরক্ষণ চাপো।',
+    'These companies ask that the person who makes a key is 18 or older. If you are younger, do not make one yourself. Ask your parents.':
+        'এই কোম্পানিগুলোর নিয়মে যে কী বানাবে তার বয়স ১৮ বা বেশি হতে হবে। তোমার বয়স কম হলে নিজে কী বানিয়ো না। মা-বাবাকে বলো।',
+    'Your AI key did not work': 'তোমার AI কী কাজ করেনি',
+    'The AI service says this key is not valid. It may have been deleted. Make a new one and save it on your profile.':
+        'AI সার্ভিস বলছে এই কী ঠিক নয়। হয়তো মুছে ফেলা হয়েছে। নতুন একটি কী বানিয়ে প্রোফাইলে সংরক্ষণ করো।',
+    'Your AI limit is used up for now': 'তোমার AI সীমা আপাতত শেষ',
+    'The AI service gives each key an amount per minute and per day. Try again in a few minutes. If it still says this, try again tomorrow.':
+        'AI সার্ভিস প্রতিটি কী-তে প্রতি মিনিটে ও প্রতিদিন নির্দিষ্ট পরিমাণ দেয়। কয়েক মিনিট পর আবার চেষ্টা করো। তখনও না হলে কাল চেষ্টা করো।',
+    'The AI account has no credit left': 'AI অ্যাকাউন্টে আর ক্রেডিট নেই',
+    'This AI service costs money. Add credit on its website, or use a key of another service.':
+        'এই AI সার্ভিসে টাকা লাগে। এর ওয়েবসাইটে ক্রেডিট যোগ করো, অথবা অন্য সার্ভিসের কী ব্যবহার করো।',
+    'You have used today’s AI limit': 'আজকের AI সীমা শেষ',
+    'Try again tomorrow, or practise from the question bank.': 'কাল আবার চেষ্টা করো, অথবা প্রশ্ন ব্যাংক থেকে অনুশীলন করো।',
+    'Your AI limit ran out before the rest.': 'বাকিগুলোর আগেই তোমার AI সীমা শেষ হয়ে গেছে।',
+    'Want an answer in a minute or two? With your own AI key, the AI tutor answers you here.':
+        'এক-দুই মিনিটে উত্তর চাও? নিজের AI কী দিলে AI শিক্ষক এখানেই উত্তর দেবে।',
+    'Every AI feature on your account runs on your key: the tutor, AI practice and tests, photo questions, answer marking and IELTS. It works for you only, and Prostuti sets no daily limit on it.':
+        'তোমার অ্যাকাউন্টের সব AI তোমার কী দিয়ে চলে: শিক্ষক, AI অনুশীলন ও পরীক্ষা, ছবির প্রশ্ন, উত্তরে নম্বর দেওয়া আর IELTS। এটি শুধু তোমার জন্য কাজ করে, আর প্রস্তুতি এতে কোনো দৈনিক সীমা রাখে না।',
+    'One key is enough. Choose any of these.': 'একটি কী-ই যথেষ্ট। যেকোনো একটি বেছে নাও।',
+    'AI keys are not in use right now.': 'AI কী এখন ব্যবহার হচ্ছে না।',
+    'With more than one key, AI asks Claude first, then Groq, then Gemini.':
+        'একাধিক কী থাকলে AI আগে Claude, তারপর Groq, তারপর Gemini ব্যবহার করে।',
+    'Your saved {0} key ({1}) is not used now.': 'তোমার সংরক্ষিত {0} কী ({1}) এখন ব্যবহার হয় না।',
+    'Each use costs money from your own {0} account.': 'প্রতিবার ব্যবহারে তোমার নিজের {0} অ্যাকাউন্ট থেকে টাকা কাটবে।',
+    'Your key is stored encrypted and is never shown again, even to you. Prostuti sends it only to its own service, only for what you ask AI to do. You can remove it at any time.':
+        'তোমার কী এনক্রিপ্ট করে রাখা হয় এবং আর কখনো দেখানো হয় না, তোমাকেও না। প্রস্তুতি এটি শুধু ওই সার্ভিসেই পাঠায়, শুধু তুমি AI-কে যা করতে বলো তার জন্য। যেকোনো সময় সরিয়ে দিতে পারো।',
+    'Add your own AI key': 'নিজের AI কী যোগ করো',
     'Message support': 'সাপোর্টকে মেসেজ করো',
-    'AI needs your own free key': 'AI চালাতে তোমার নিজের ফ্রি কী লাগবে',
-    'A key lets AI work on your account only. It is free, takes about two minutes, and you do it once. Until then nothing is sent to AI, and the question bank works as always.':
-        'এই কী দিয়ে শুধু তোমার অ্যাকাউন্টে AI চলবে। এটি ফ্রি, প্রায় দুই মিনিট লাগে, আর একবারই করতে হয়। তার আগে AI-তে কিছুই পাঠানো হবে না। প্রশ্ন ব্যাংক আগের মতোই চলবে।',
     'Stuck on a step? Message support and we will help you.': 'কোনো ধাপে আটকে গেছ? সাপোর্টকে মেসেজ করো, আমরা সাহায্য করব।',
-    'Your Groq key did not work': 'তোমার Groq কী কাজ করেনি',
-    'Groq says this key is not valid. It may have been deleted. Make a new one and save it on your profile.':
-        'Groq বলছে এই কী ঠিক নয়। হয়তো মুছে ফেলা হয়েছে। নতুন একটি কী বানিয়ে প্রোফাইলে সংরক্ষণ করো।',
-    'Your free Groq limit is used up for now': 'তোমার ফ্রি Groq সীমা আপাতত শেষ',
-    'Groq gives each key a free amount per minute and per day. Try again in a few minutes. If it still says this, try again tomorrow.':
-        'Groq প্রতিটি কী-তে প্রতি মিনিটে ও প্রতিদিন নির্দিষ্ট পরিমাণ ফ্রি দেয়। কয়েক মিনিট পর আবার চেষ্টা করো। তখনও না হলে কাল চেষ্টা করো।',
     'AI is turned off right now': 'AI এখন বন্ধ আছে',
     'Please try again later. The question bank works as always.': 'পরে আবার চেষ্টা করো। প্রশ্ন ব্যাংক আগের মতোই চলছে।',
     'The AI could not do this': 'AI এটি করতে পারেনি',
@@ -1653,7 +1675,6 @@ export const bn = {
     'You are next': 'এবার তোমার পালা',
     'You can leave this page and keep studying. We will tell you when it is ready.':
         'এই পাতা ছেড়ে পড়া চালিয়ে যেতে পারো। তৈরি হলে আমরা জানাব।',
-    'If you are under 18, ask a parent to make the key with you.': 'বয়স ১৮-এর কম হলে মা-বাবাকে সঙ্গে নিয়ে কী বানাও।',
     'Photo question': 'ছবির প্রশ্ন',
     'Marking your written answer': 'তোমার লিখিত উত্তরে নম্বর দেওয়া',
     'IELTS Writing score': 'IELTS Writing স্কোর',
@@ -1665,9 +1686,6 @@ export const bn = {
         'এই সেটটি লেখা যায়নি। কয়েক মিনিট পর আবার চেষ্টা করো, অথবা প্রশ্ন ব্যাংক থেকে অনুশীলন করো।',
     'The clock starts when the questions are ready and you open the test.':
         'প্রশ্ন তৈরি হলে আর তুমি পরীক্ষাটি খুললে সময় গোনা শুরু হবে।',
-    'Your free Groq limit ran out before the rest.': 'বাকিগুলোর আগেই তোমার ফ্রি Groq সীমা শেষ হয়ে গেছে।',
-    'Want an answer in a minute or two? With your own free Groq key, the AI tutor answers you here.':
-        'এক-দুই মিনিটে উত্তর চাও? নিজের ফ্রি Groq কী দিলে AI শিক্ষক এখানেই উত্তর দেবে।',
     'Marking your answer…': 'তোমার উত্তরে নম্বর দেওয়া হচ্ছে…',
     'We could not mark this answer. Please try again in a minute.':
         'এই উত্তরে নম্বর দেওয়া যায়নি। এক মিনিট পর আবার চেষ্টা করো।',
@@ -1680,12 +1698,6 @@ export const bn = {
     'Please try again in a minute.': 'এক মিনিট পর আবার চেষ্টা করো।',
     'We could not read a question in this photo. Try again with the page flat, in good light, and the question filling the picture.':
         'এই ছবিতে কোনো প্রশ্ন পড়া যায়নি। পাতা সমান রেখে, ভালো আলোয়, শুধু প্রশ্নটি বড় করে আবার ছবি তোলো।',
-    'Every AI feature on your account runs on this key: the tutor, AI practice and tests, photo questions, answer marking and IELTS. It works for you only, and Prostuti sets no daily limit on it.':
-        'তোমার অ্যাকাউন্টের সব AI এই কী দিয়ে চলে: শিক্ষক, AI অনুশীলন ও পরীক্ষা, ছবির প্রশ্ন, উত্তরে নম্বর দেওয়া আর IELTS। এটি শুধু তোমার জন্য কাজ করে, আর প্রস্তুতি এতে কোনো দৈনিক সীমা রাখে না।',
-    'Your saved Gemini key ({0}) is no longer used.': 'তোমার সংরক্ষিত Gemini কী ({0}) আর ব্যবহার হয় না।',
-    'Your key is stored encrypted and is never shown again, even to you. Prostuti sends it only to Groq, only for what you ask AI to do. You can remove it at any time.':
-        'তোমার কী এনক্রিপ্ট করে রাখা হয় এবং আর কখনো দেখানো হয় না, তোমাকেও না। প্রস্তুতি এটি শুধু Groq-এ পাঠায়, শুধু তুমি AI-কে যা করতে বলো তার জন্য। যেকোনো সময় সরিয়ে দিতে পারো।',
-    'Add your own free Groq key': 'নিজের ফ্রি Groq কী যোগ করো',
     '{0}/{1} today': 'আজ {0}/{1}',
     'AI test': 'AI টেস্ট',
     'Live battle': 'লাইভ ব্যাটল',

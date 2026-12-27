@@ -50,7 +50,7 @@ func TestSavingSettingsKeepsWhatOtherPagesManage(t *testing.T) {
 	for _, key := range []string{
 		"study", "app", "public", "community", "leagues", "notifications", "cq_marking", "pool", "ielts_per_day",
 		"speaking_per_day", "speaking_seconds", "transcribe_model", "ielts_for_all", "portal", "parents", "board",
-		"adaptive", "snap_per_day", "ai_taka_per_million", "sms_taka", "server_taka_per_month",
+		"adaptive", "snap_per_day", "ai_taka_per_million", "sms_taka", "student_ai", "tutor_per_day", "claude_model", "groq_key", "server_taka_per_month",
 	} {
 		if before[key] == nil || !reflect.DeepEqual(before[key], after[key]) {
 			t.Errorf("saving Settings changed %s from %v to %v", key, before[key], after[key])
@@ -64,8 +64,8 @@ func TestSettingsRefuseModelNamesThatAreNotIDs(t *testing.T) {
 	admin := client.Create(factories.SuperAdmin)
 	changeSettings(t, client, func(s *settings.Settings) { s.StaffTwoFactor = false })
 	save := func(field, value string) *webtest.Response {
-		return client.ActingAs(&admin).From("/admin/settings").
-			Put("/admin/settings", settingsForm(map[string]string{field: value}))
+		return client.ActingAs(&admin).From("/admin/ai-services").
+			Put("/admin/ai-services", aiServicesForm(map[string]string{field: value}))
 	}
 
 	for _, wrong := range [][2]string{
@@ -87,18 +87,18 @@ func TestAWrongModelSavedBeforeDoesNotBlockOtherSettings(t *testing.T) {
 		s.GeminiModels = []string{"Gemini 4"}
 	})
 
-	client.ActingAs(&admin).Get("/admin/settings").AssertInertia("Admin/Settings").
+	client.ActingAs(&admin).Get("/admin/ai-services").AssertInertia("Admin/AIServices").
 		AssertProp("modelProblems.groq_models", "").
 		AssertProp("modelProblems.gemini_models", "“Gemini 4” is not a Gemini model ID, so Gemini cannot use it. "+
 			"An ID has no spaces and looks like gemini-flash-latest. If you are not sure, leave this box empty.")
-	client.ActingAs(&admin).From("/admin/settings").
-		Put("/admin/settings", settingsForm(map[string]string{"gemini_models[0]": "Gemini 4", "notice": "Hello"})).
+	client.ActingAs(&admin).From("/admin/ai-services").
+		Put("/admin/ai-services", aiServicesForm(map[string]string{"gemini_models[0]": "Gemini 4", "tutor_per_day": "7"})).
 		AssertRedirectBackWithoutErrors()
 	s, err := settings.Get(client.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s.Notice != "Hello" {
-		t.Fatalf("the notice was not saved: %q", s.Notice)
+	if s.TutorPerDay != 7 {
+		t.Fatalf("the limit was not saved: %d", s.TutorPerDay)
 	}
 }

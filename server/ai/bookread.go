@@ -9,7 +9,7 @@ import (
 )
 
 // ErrNoReader means no provider that reads PDF pages has a key.
-var ErrNoReader = errors.New("reading book pages needs a Gemini key: add one in Admin → Settings")
+var ErrNoReader = errors.New("reading book pages needs a Gemini key: add one in Admin → AI services")
 
 // BookBrief is the chapter whose pages are read.
 type BookBrief struct {

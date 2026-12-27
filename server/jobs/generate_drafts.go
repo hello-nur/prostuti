@@ -15,7 +15,6 @@ import (
 	"app/actions"
 	"app/ai"
 	"app/models"
-	"app/services"
 )
 
 // GenerateDrafts writes AI questions for one chapter and puts the ones a second AI agrees with in the review queue.
@@ -90,7 +89,7 @@ type order struct {
 
 // writeChecked has the AI write questions, drops near-duplicates, has a second AI solve them, and saves the confirmed ones for review.
 func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
-	client, err := services.AI(ctx)
+	client, err := actions.StaffAI(ctx, o.userID)
 	if err != nil {
 		return nil, err
 	}

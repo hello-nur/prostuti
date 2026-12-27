@@ -4,7 +4,7 @@ import { place } from '@/lang/places';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { AskSupport } from '@/components/AIHelp';
-import AIKeySteps from '@/components/AIKeySteps';
+import AIKeySteps, { KeyAgeNote, PriceChip, useKeyServices } from '@/components/AIKeySteps';
 import { dateLocale, say, t } from '@/lib/lang';
 import Icon, { type IconName } from '@/components/Icon';
 import AvatarArt, { avatarName } from '@/components/AvatarArt';
@@ -14,9 +14,15 @@ import { Avatar } from '@/components/SiteNav';
 import ColorChoice from '@/components/ColorChoice';
 import { ThemeChoice } from '@/components/ThemeSwitch';
 import AppLayout from '@/layouts/AppLayout';
-import type { AuthUser, EarnedBadge, SharedProps } from '@/types';
+import type { AuthUser, EarnedBadge, SharedProps, KeyService } from '@/types';
 
-type SchoolChoice = { id: number; name_en: string; name_bn: string; district: string; eiin: string | null };
+type SchoolChoice = {
+    id: number;
+    name_en: string;
+    name_bn: string;
+    district: string;
+    eiin: string | null;
+};
 
 interface Account {
     can_delete: boolean;
@@ -43,10 +49,7 @@ interface Study {
 }
 
 /** Which AI keys are saved: each is the key's last four characters, or null. The keys themselves never reach the page. */
-interface AIKeyStatus {
-    groq: string | null;
-    gemini: string | null;
-}
+type AIKeyStatus = Record<KeyService['key'], string | null>;
 
 type Section = 'info' | 'look' | 'parents' | 'password' | 'ai' | 'data';
 
@@ -584,7 +587,11 @@ function PhoneNumber({
 }
 
 function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
-    const form = useForm({ current_password: '', password: '', password_confirmation: '' });
+    const form = useForm({
+        current_password: '',
+        password: '',
+        password_confirmation: '',
+    });
     const boxes = [
         ...(hasPassword ? ([['current_password', t('Current password'), 'current-password']] as const) : []),
         ['password', t('New password'), 'new-password'],
@@ -632,97 +639,151 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
 }
 
 function AIKeys({ keys }: { keys: AIKeyStatus }) {
-    const saved = keys.groq;
-    const form = useForm({ groq_key: '' });
-    const [testing, setTesting] = useState(false);
-    const errors = usePage<{ errors: Record<string, string> }>().props.errors;
+    const services = useKeyServices();
+    const on = services.filter((s) => keys[s.key]);
+    const names = { groq: 'Groq', gemini: 'Gemini', claude: 'Claude' };
+    const unused = (Object.keys(names) as KeyService['key'][]).filter(
+        (key) => keys[key] && !services.some((s) => s.key === key),
+    );
 
     return (
         <section id="ai-keys" className="card p-5 sm:p-6" aria-labelledby="ai-keys-title">
             <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <h2 id="ai-keys-title" className="text-lg font-semibold">
-                        {t('Your AI key (free)')}
-                    </h2>
-                    <p className="mt-1 text-sm text-mute">
-                        {t(
-                            'Every AI feature on your account runs on this key: the tutor, AI practice and tests, photo questions, answer marking and IELTS. It works for you only, and Prostuti sets no daily limit on it.',
-                        )}
-                    </p>
-                </div>
-                <span className={`chip ${saved ? 'bg-ok-soft text-ok' : 'bg-line text-mute'}`}>
-                    {saved ? t('Your key is on') : t('No key yet')}
+                <h2 id="ai-keys-title" className="text-lg font-semibold">
+                    {t('Your AI key')}
+                </h2>
+                <span className={`chip ${on.length ? 'bg-ok-soft text-ok' : 'bg-line text-mute'}`}>
+                    {on.length ? t('Your key is on') : t('No key yet')}
                 </span>
             </div>
-
-            <AIKeySteps />
-
-            <form
-                className="mt-5 grid gap-4"
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    form.put('/profile/ai-keys', {
-                        preserveScroll: true,
-                        onSuccess: () => form.reset(),
-                    });
-                }}
-            >
-                <KeyField
-                    id="groq-key"
-                    label={t('Groq API key')}
-                    placeholder="gsk_…"
-                    saved={keys.groq}
-                    value={form.data.groq_key}
-                    error={form.errors.groq_key ?? errors.groq_key}
-                    onChange={(v) => form.setData('groq_key', v)}
-                    onRemove={() => router.delete('/profile/ai-keys/groq', { preserveScroll: true })}
-                />
-                {keys.gemini && (
-                    <p className="text-sm text-mute">
-                        {t('Your saved Gemini key ({0}) is no longer used.', keys.gemini)}{' '}
-                        <button
-                            type="button"
-                            className="text-bad underline"
-                            onClick={() => router.delete('/profile/ai-keys/gemini', { preserveScroll: true })}
-                        >
-                            {t('Remove')}
-                        </button>
+            {services.length === 0 ? (
+                <p className="mt-1 text-sm text-mute">{t('AI keys are not in use right now.')}</p>
+            ) : (
+                <>
+                    <p className="mt-1 text-sm text-mute">
+                        {t(
+                            'Every AI feature on your account runs on your key: the tutor, AI practice and tests, photo questions, answer marking and IELTS. It works for you only, and Prostuti sets no daily limit on it.',
+                        )}
+                        {services.length > 1 && ` ${t('One key is enough. Choose any of these.')}`}
                     </p>
-                )}
-                <div className="flex flex-wrap items-center gap-2">
-                    <button className="btn-pri" disabled={form.processing || !form.data.groq_key.trim()}>
-                        <Icon name="key" className="size-4" />
-                        {t('Save key')}
-                    </button>
-                    {saved && (
-                        <button
-                            type="button"
-                            className="btn-soft"
-                            disabled={testing}
-                            onClick={() =>
-                                router.post(
-                                    '/profile/ai-keys/test',
-                                    {},
-                                    {
-                                        preserveScroll: true,
-                                        onStart: () => setTesting(true),
-                                        onFinish: () => setTesting(false),
-                                    },
-                                )
-                            }
-                        >
-                            {testing ? t('Testing…') : t('Test my key')}
-                        </button>
+                    <KeyAgeNote />
+                    <div className="mt-4 grid gap-4">
+                        {services.map((service) => (
+                            <ServiceKey
+                                key={service.key}
+                                service={service}
+                                saved={keys[service.key]}
+                                open={services.length === 1}
+                            />
+                        ))}
+                    </div>
+                    {on.length > 1 && (
+                        <p className="mt-3 text-sm text-mute">
+                            {t('With more than one key, AI asks Claude first, then Groq, then Gemini.')}
+                        </p>
                     )}
-                </div>
-            </form>
-            <p className="mt-3 text-xs text-mute">
+                </>
+            )}
+            {unused.map((key) => (
+                <p key={key} className="mt-3 text-sm text-mute">
+                    {t('Your saved {0} key ({1}) is not used now.', names[key], keys[key])}{' '}
+                    <button
+                        type="button"
+                        className="text-bad underline"
+                        onClick={() => router.delete(`/profile/ai-keys/${key}`, { preserveScroll: true })}
+                    >
+                        {t('Remove')}
+                    </button>
+                </p>
+            ))}
+            <p className="mt-4 text-xs text-mute">
                 {t(
-                    'Your key is stored encrypted and is never shown again, even to you. Prostuti sends it only to Groq, only for what you ask AI to do. You can remove it at any time.',
+                    'Your key is stored encrypted and is never shown again, even to you. Prostuti sends it only to its own service, only for what you ask AI to do. You can remove it at any time.',
                 )}{' '}
                 <AskSupport className="inline-flex items-center gap-1 font-medium text-pri underline" />
             </p>
         </section>
+    );
+}
+
+const keyLooks = { groq: 'gsk_…', gemini: 'AI…', claude: 'sk-ant-…' };
+
+/** One AI service: the steps to get its key, and the box to save it in. */
+function ServiceKey({ service, saved, open }: { service: KeyService; saved: string | null; open: boolean }) {
+    const name = `${service.key}_key` as const;
+    const form = useForm<Partial<Record<typeof name, string>>>({ [name]: '' });
+    const [testing, setTesting] = useState(false);
+    const errors = usePage<{ errors: Record<string, string> }>().props.errors;
+    const value = form.data[name] ?? '';
+
+    return (
+        <form
+            className="rounded-xl border border-line p-4"
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.put('/profile/ai-keys', {
+                    preserveScroll: true,
+                    onSuccess: () => form.reset(),
+                });
+            }}
+        >
+            <h3 className="flex flex-wrap items-center gap-2 font-semibold">
+                {service.name} <PriceChip free={service.free} />
+            </h3>
+            {!service.free && (
+                <p className="mt-1 text-sm text-warn">
+                    {t('Each use costs money from your own {0} account.', service.name)}
+                </p>
+            )}
+            <details className="mt-2" open={open && !saved}>
+                <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-pri">
+                    {t('How to get a {0} key', service.name)}
+                </summary>
+                <AIKeySteps service={service} last={t('Paste the key in the box here and press Save.')} />
+            </details>
+            <div className="mt-3">
+                <KeyField
+                    id={`${service.key}-key`}
+                    label={t('{0} API key', service.name)}
+                    placeholder={keyLooks[service.key]}
+                    saved={saved}
+                    value={value}
+                    error={form.errors[name] ?? errors[name]}
+                    onChange={(v) => form.setData(name, v)}
+                    onRemove={() =>
+                        router.delete(`/profile/ai-keys/${service.key}`, {
+                            preserveScroll: true,
+                        })
+                    }
+                />
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button className="btn-pri" disabled={form.processing || !value.trim()}>
+                    <Icon name="key" className="size-4" />
+                    {t('Save key')}
+                </button>
+                {saved && (
+                    <button
+                        type="button"
+                        className="btn-soft"
+                        disabled={testing}
+                        onClick={() =>
+                            router.post(
+                                '/profile/ai-keys/test',
+                                { service: service.key },
+                                {
+                                    preserveScroll: true,
+                                    onStart: () => setTesting(true),
+                                    onFinish: () => setTesting(false),
+                                },
+                            )
+                        }
+                    >
+                        {testing ? t('Testing…') : t('Test my key')}
+                    </button>
+                )}
+            </div>
+        </form>
     );
 }
 
@@ -808,7 +869,11 @@ function ForParents({ parents }: { parents: ParentLinks }) {
                             <button
                                 type="button"
                                 className="text-bad hover:underline"
-                                onClick={() => router.delete(`/guardians/${g.link_id}`, { preserveScroll: true })}
+                                onClick={() =>
+                                    router.delete(`/guardians/${g.link_id}`, {
+                                        preserveScroll: true,
+                                    })
+                                }
                             >
                                 {t('Remove')}
                             </button>
@@ -927,7 +992,10 @@ function YourData({ account }: { account: Account }) {
                                     router.post(
                                         '/account/deletion',
                                         {},
-                                        { preserveScroll: true, onFinish: () => setConfirming(false) },
+                                        {
+                                            preserveScroll: true,
+                                            onFinish: () => setConfirming(false),
+                                        },
                                     )
                                 }
                             >

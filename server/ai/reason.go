@@ -9,13 +9,17 @@ import (
 const (
 	ProblemLimit = "limit"
 	ProblemKey   = "key"
-	ProblemOther = "other"
+	// ProblemCredit is a paid service whose account has no money left.
+	ProblemCredit = "credit"
+	ProblemOther  = "other"
 )
 
 // Problem sorts the text of a provider's error.
 func Problem(message string) string {
 	msg := strings.ToLower(message)
 	switch {
+	case strings.Contains(msg, "credit balance"):
+		return ProblemCredit
 	case strings.Contains(msg, "status 429"), strings.Contains(msg, "rate limited"):
 		return ProblemLimit
 	case strings.Contains(msg, "status 401"), strings.Contains(msg, "status 403"),
@@ -35,7 +39,9 @@ func Reason(err error) string {
 	}
 	switch problem {
 	case ProblemLimit:
-		return "the free limit is used up for now. Try again in a minute"
+		return "the limit is used up for now. Try again in a minute"
+	case ProblemCredit:
+		return "the account has no credit left. Add credit on the service's website"
 	case ProblemKey:
 		return "the key is not valid. Copy it again from the website and save it"
 	default:

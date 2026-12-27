@@ -49,6 +49,7 @@ const features: Record<string, string> = {
     'cq-marking': 'Creative answer marking',
     snap: 'Snap a question',
     'ielts-writing': 'IELTS Writing scores',
+    claude: 'Claude (everything)',
 };
 
 function lineName(l: Line) {

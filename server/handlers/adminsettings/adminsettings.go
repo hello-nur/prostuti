@@ -1,9 +1,7 @@
-// Package adminsettings lets admins change sign-in methods, the SMS gateway, AI keys and limits without editing .env.
+// Package adminsettings lets admins change sign-in methods, the SMS gateway and limits without editing .env.
 package adminsettings
 
 import (
-	"fmt"
-	"regexp"
 	"slices"
 	"strings"
 
@@ -15,7 +13,6 @@ import (
 	"app/actions"
 	"app/look"
 	"app/models"
-	"app/permissions"
 	"app/services"
 	"app/settings"
 	"app/smsgateway"
@@ -29,24 +26,13 @@ func Edit(r *web.Request) *web.Response {
 	env := services.From(r)
 
 	return inertia.Render("Admin/Settings", inertia.Props{
-		"aiEditable":               models.CurrentUser(r).Can(r, permissions.AISettings, models.Anywhere),
 		"canManageTwoFactorPolicy": models.CurrentUser(r).IsSuperAdmin(r),
 		"settings":                 public(cfg),
 		"secrets": map[string]string{
 			"sms_api_key": hint(cfg.SMSAPIKey),
-			"groq_key":    hint(cfg.GroqKey),
-			"gemini_key":  hint(cfg.GeminiKey),
 		},
 		"env": map[string]any{
 			"google_ready": env.GoogleReady,
-			"groq_key":     env.EnvAI.GroqKey != "",
-			"gemini_key":   env.EnvAI.GeminiKey != "",
-			"groq_models":  env.EnvAI.GroqModels,
-			"gemini":       env.EnvAI.GeminiModels,
-		},
-		"modelProblems": map[string]string{
-			"groq_models":   groqModelProblem(cfg.GroqModels),
-			"gemini_models": geminiModelProblem(cfg.GeminiModels),
 		},
 	})
 }
@@ -71,13 +57,6 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.OTPMinutes, rule.Required, rule.Between(1, 30)),
 		rule.Field(&f.OTPPerDay, rule.Required, rule.Between(1, 50)),
 		rule.Field(&f.AndroidClientIDs, rule.Max(10), rule.Each(rule.Max(200))),
-		rule.Field(&f.GroqKey, rule.Max(500)),
-		rule.Field(&f.GeminiKey, rule.Max(500)),
-		rule.Field(&f.GroqModels, rule.Max(10), rule.Each(rule.Max(100))),
-		rule.Field(&f.GeminiModels, rule.Max(10), rule.Each(rule.Max(100))),
-		rule.Field(&f.AIPracticePerDay, rule.Between(0, 1000)),
-		rule.Field(&f.TutorPerDay, rule.Between(0, 1000)),
-		rule.Field(&f.AIMonthlyTokens, rule.Between(0, 2_000_000_000)),
 		rule.Field(&f.SupportEmail, rule.When(f.SupportEmail != "", rule.Email), rule.Max(255)),
 		rule.Field(&f.SupportPhone, rule.Max(30)),
 		rule.Field(&f.Notice, rule.Max(300)),
@@ -109,16 +88,6 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	next := keepSecrets(onPage(old, form.Settings), old, form.Clear)
-	if !user.Can(r, permissions.AISettings, models.Anywhere) {
-		next = keepAI(next, old)
-	}
-	// A wrong name saved before this check is shown on the page, and does not stop someone saving another setting.
-	if problem := groqModelProblem(next.GroqModels); problem != "" && !slices.Equal(next.GroqModels, old.GroqModels) {
-		return web.Invalid("groq_models", problem)
-	}
-	if problem := geminiModelProblem(next.GeminiModels); problem != "" && !slices.Equal(next.GeminiModels, old.GeminiModels) {
-		return web.Invalid("gemini_models", problem)
-	}
 	if next.StaffTwoFactor != old.StaffTwoFactor && !user.IsSuperAdmin(r) {
 		return web.Abort(403)
 	}
@@ -161,9 +130,6 @@ func onPage(saved, form settings.Settings) settings.Settings {
 	next.SMSMethod, next.SMSBody = form.SMSMethod, form.SMSBody
 	next.SMSAPIKey, next.SMSSenderID = form.SMSAPIKey, form.SMSSenderID
 	next.OTPMessage, next.OTPMinutes, next.OTPPerDay = form.OTPMessage, form.OTPMinutes, form.OTPPerDay
-	next.StudentAI, next.ShareSiteAI, next.GroqKey, next.GeminiKey = form.StudentAI, form.ShareSiteAI, form.GroqKey, form.GeminiKey
-	next.GroqModels, next.GeminiModels = form.GroqModels, form.GeminiModels
-	next.AIPracticePerDay, next.TutorPerDay, next.AIMonthlyTokens = form.AIPracticePerDay, form.TutorPerDay, form.AIMonthlyTokens
 	next.StaffTwoFactor, next.StaffSessionMinutes = form.StaffTwoFactor, form.StaffSessionMinutes
 	next.Curricula, next.CoverageTarget = form.Curricula, form.CoverageTarget
 	next.QualitySamplePercent, next.DeleteAfterDays = form.QualitySamplePercent, form.DeleteAfterDays
@@ -175,45 +141,6 @@ func onPage(saved, form settings.Settings) settings.Settings {
 	next.AlertThreshold, next.AlertContact = form.AlertThreshold, form.AlertContact
 
 	return next
-}
-
-// keepAI leaves the AI keys and limits as they were, for staff who may change the other settings but not ai.settings.
-func keepAI(next, old settings.Settings) settings.Settings {
-	next.StudentAI, next.ShareSiteAI = old.StudentAI, old.ShareSiteAI
-	next.GroqKey, next.GeminiKey = old.GroqKey, old.GeminiKey
-	next.GroqModels, next.GeminiModels = old.GroqModels, old.GeminiModels
-	next.AIPracticePerDay, next.TutorPerDay, next.AIMonthlyTokens = old.AIPracticePerDay, old.TutorPerDay, old.AIMonthlyTokens
-
-	return next
-}
-
-var (
-	groqModel   = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._/-]*$`)
-	geminiModel = regexp.MustCompile(`^(gemini|gemma)-[a-z0-9.-]+$`)
-)
-
-// groqModelProblem says what is wrong with the first line that cannot be a Groq model id, such as a model's display
-// name; empty when every line can be one.
-func groqModelProblem(models []string) string {
-	return modelProblem(models, "Groq", "openai/gpt-oss-120b", func(id string) bool {
-		return groqModel.MatchString(id) && !geminiModel.MatchString(id)
-	})
-}
-
-// geminiModelProblem is groqModelProblem for Gemini.
-func geminiModelProblem(models []string) string {
-	return modelProblem(models, "Gemini", "gemini-flash-latest", geminiModel.MatchString)
-}
-
-func modelProblem(models []string, provider, example string, valid func(id string) bool) string {
-	for _, id := range models {
-		if id = strings.TrimSpace(id); id != "" && !valid(id) {
-			return fmt.Sprintf("“%s” is not a %s model ID, so %s cannot use it. An ID has no spaces and looks like %s. "+
-				"If you are not sure, leave this box empty.", id, provider, provider, example)
-		}
-	}
-
-	return ""
 }
 
 func validAlertContact(contact string) bool {
@@ -237,8 +164,6 @@ func keepSecrets(next, old settings.Settings, clear []string) settings.Settings 
 		}
 	}
 	keep(&next.SMSAPIKey, old.SMSAPIKey, "sms_api_key")
-	keep(&next.GroqKey, old.GroqKey, "groq_key")
-	keep(&next.GeminiKey, old.GeminiKey, "gemini_key")
 
 	return next
 }
@@ -252,14 +177,8 @@ func changes(old, next settings.Settings) map[string]any {
 			out[key] = map[string]any{"from": before[key], "to": value}
 		}
 	}
-	for name, pair := range map[string][2]string{
-		"sms_api_key": {old.SMSAPIKey, next.SMSAPIKey},
-		"groq_key":    {old.GroqKey, next.GroqKey},
-		"gemini_key":  {old.GeminiKey, next.GeminiKey},
-	} {
-		if pair[0] != pair[1] {
-			out[name] = "changed"
-		}
+	if old.SMSAPIKey != next.SMSAPIKey {
+		out["sms_api_key"] = "changed"
 	}
 
 	return out
@@ -282,13 +201,6 @@ func public(s settings.Settings) map[string]any {
 		"otp_message":              s.OTPMessage,
 		"otp_minutes":              s.OTPMinutes,
 		"otp_per_day":              s.OTPPerDay,
-		"student_ai":               s.StudentAI,
-		"share_site_ai":            s.ShareSiteAI,
-		"groq_models":              s.GroqModels,
-		"gemini_models":            s.GeminiModels,
-		"ai_practice_per_day":      s.AIPracticePerDay,
-		"tutor_per_day":            s.TutorPerDay,
-		"ai_monthly_tokens":        s.AIMonthlyTokens,
 		"staff_two_factor":         s.StaffTwoFactor,
 		"staff_session_minutes":    s.StaffSessionMinutes,
 		"curricula":                s.Curricula,
