@@ -1,8 +1,7 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import Flash from '@/components/Flash';
+import { Link, usePage } from '@inertiajs/react';
 import Icon, { type IconName } from '@/components/Icon';
-import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
 import { t } from '@/lib/lang';
+import AppLayout from '@/layouts/AppLayout';
 import { can, type SharedProps } from '@/types';
 
 const gives: { icon: IconName; title: string; text: string }[] = [
@@ -28,10 +27,8 @@ export default function TeacherGuide({ registration }: { registration: boolean }
     const { user } = usePage<SharedProps>().props.auth;
 
     return (
-        <div className="flex min-h-dvh flex-col">
-            <Head title={t('For teachers · Prostuti')} />
-            <SiteHeader />
-            <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:py-14">
+        <AppLayout title={t('For teachers')}>
+            <div className="mx-auto max-w-3xl py-4 sm:py-8">
                 <h1 className="font-display text-3xl font-bold">{t('For teachers')}</h1>
                 <p className="mt-2 text-lg text-mute">{t('Give homework and see the marks at once. It is free.')}</p>
 
@@ -80,9 +77,7 @@ export default function TeacherGuide({ registration }: { registration: boolean }
                         )}
                     </div>
                 </section>
-            </main>
-            <SiteFooter />
-            <Flash />
-        </div>
+            </div>
+        </AppLayout>
     );
 }

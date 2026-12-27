@@ -1,8 +1,7 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import Flash from '@/components/Flash';
+import { Link, usePage } from '@inertiajs/react';
 import { t } from '@/lib/lang';
 import ParentSteps from '@/components/ParentSteps';
-import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
+import AppLayout from '@/layouts/AppLayout';
 import type { SharedProps } from '@/types';
 
 /** The public page that shows a parent how to follow a child. The link a child sends opens it with their code. */
@@ -18,10 +17,8 @@ export default function ParentGuide({
     const { user } = usePage<SharedProps>().props.auth;
 
     return (
-        <div className="flex min-h-dvh flex-col">
-            <Head title={t('For parents · Prostuti')} />
-            <SiteHeader />
-            <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:py-14">
+        <AppLayout title={t('For parents')}>
+            <div className="mx-auto max-w-3xl py-4 sm:py-8">
                 <h1 className="font-display text-3xl font-bold">{t('Follow your child’s study')}</h1>
                 <p className="mt-2 text-mute">{t('A free weekly summary of your child on Prostuti.')}</p>
 
@@ -77,9 +74,7 @@ export default function ParentGuide({
                         </p>
                     </section>
                 </div>
-            </main>
-            <SiteFooter />
-            <Flash />
-        </div>
+            </div>
+        </AppLayout>
     );
 }

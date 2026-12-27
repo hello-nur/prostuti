@@ -17,18 +17,21 @@ const sections = [
     { href: '/for-teachers', label: t('For teachers') },
 ];
 
-/** The public site header on the green band of the sign-in pages, legal pages and errors, or on the front page's stage. */
+/**
+ * The public site header, the same on every page a visitor opens: on a green band, or on the front page's stage.
+ * resources/views/learn/layout.html draws this header and the footer again for the pages search engines read.
+ */
 export function SiteHeader({ onStage = false }: { onStage?: boolean }) {
     const { path, user } = useShared();
-    const signIn = path !== '/login';
-    const register = path !== '/register';
     const ink = onStage ? 'text-stage-ink' : 'text-band-ink';
     const quiet = onStage ? 'text-stage-mute hover:text-stage-ink' : 'text-band-mute hover:text-band-ink';
     const wash = onStage ? 'hover:bg-stage-ink/10' : 'hover:bg-white/10';
     const button = onStage ? 'btn bg-stage-ink text-stage hover:brightness-125' : 'btn-paper';
 
     return (
-        <header className={`relative z-10 ${onStage ? 'bg-stage text-stage-ink' : 'bg-band text-band-ink'}`}>
+        <header
+            className={`relative z-10 print:hidden ${onStage ? 'bg-stage text-stage-ink' : 'bg-band text-band-ink'}`}
+        >
             <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-5 sm:gap-4 sm:px-8">
                 <Link
                     href="/"
@@ -62,19 +65,15 @@ export function SiteHeader({ onStage = false }: { onStage?: boolean }) {
                     </div>
                 ) : (
                     <div className="flex items-center gap-2">
-                        {signIn && (
-                            <Link
-                                href="/login"
-                                className={`rounded-xl px-1.5 py-2 text-sm font-semibold whitespace-nowrap transition sm:px-3 ${ink} ${wash}`}
-                            >
-                                {t('Sign in')}
-                            </Link>
-                        )}
-                        {register && (
-                            <Link href="/register" className={`max-sm:hidden ${button}`}>
-                                {t('Create account')}
-                            </Link>
-                        )}
+                        <Link
+                            href="/login"
+                            className={`rounded-xl px-1.5 py-2 text-sm font-semibold whitespace-nowrap transition sm:px-3 ${ink} ${wash}`}
+                        >
+                            {t('Sign in')}
+                        </Link>
+                        <Link href="/register" className={`max-sm:hidden ${button}`}>
+                            {t('Create account')}
+                        </Link>
                     </div>
                 )}
             </div>
@@ -104,9 +103,16 @@ export function SiteFooter() {
                             {t('Create account')}
                         </Link>
                     )}
-                    <a href="/learn" className={link}>
-                        {t('Free MCQs by chapter')}
-                    </a>
+                    {site?.learn && (
+                        <a href="/learn" className={link}>
+                            {t('Free MCQs by chapter')}
+                        </a>
+                    )}
+                    {site?.circulars && (
+                        <a href="/circulars" className={link}>
+                            {t('Circulars')}
+                        </a>
+                    )}
                     <Link href="/for-parents" className={link}>
                         {t('For parents')}
                     </Link>

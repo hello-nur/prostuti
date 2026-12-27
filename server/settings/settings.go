@@ -669,7 +669,8 @@ func Get(ctx context.Context) (Settings, error) {
 // Site is what every page of the website knows about reaching Prostuti. The support email and phone are left out unless
 // an admin shows them.
 func (s Settings) Site() map[string]any {
-	site := map[string]any{"notice": s.Notice, "support_email": "", "support_phone": "", "support_form": s.SupportForm, "contact_form": s.ContactForm}
+	site := map[string]any{"notice": s.Notice, "support_email": "", "support_phone": "", "support_form": s.SupportForm, "contact_form": s.ContactForm,
+		"learn": s.Public.Learn.On, "circulars": s.Public.Circulars.On}
 	if s.ShowSupportEmail {
 		site["support_email"] = s.SupportEmail
 	}

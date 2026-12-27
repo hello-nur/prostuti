@@ -3,6 +3,10 @@ package feature_test
 import (
 	"fmt"
 	"net/url"
+	"os"
+	"regexp"
+	"slices"
+	"strings"
 	"testing"
 
 	"go.laravel.com/db"
@@ -199,8 +203,52 @@ func TestSignedInStudentsKeepTheirMenuOnTheLearnAndCircularPages(t *testing.T) {
 	client := tests.New(t)
 	student := client.Create(factories.Student)
 
-	client.ActingAs(&student).Get("/learn").AssertOK().AssertSee(`href="/dashboard#subjects" aria-current="page"`)
-	client.ActingAs(&student).Get("/circulars").AssertOK().AssertSee(`href="/tests/new" aria-current="page"`)
+	for _, path := range []string{"/learn", "/learn/ssc/ssc-science/ssc_phy/1", "/circulars"} {
+		client.ActingAs(&student).Get(path).AssertOK().AssertInertia("Learn").AssertProp("auth.user.name", student.Name)
+	}
+}
 
-	client.NewBrowser().Get("/learn").AssertOK().AssertDontSee(`href="/progress"`)
+// The study pages are drawn by the server, so their header and footer are written twice. This fails when only one changes.
+func TestVisitorsSeeTheSameMenuOnTheStudyPagesAsOnTheRestOfTheSite(t *testing.T) {
+	client := tests.New(t)
+	chrome, err := os.ReadFile("../../resources/js/components/SiteChrome.tsx")
+	if err != nil {
+		t.Fatal(err)
+	}
+	signedIn := []string{"/dashboard", "/profile"}
+	want := map[string]bool{}
+	for _, m := range regexp.MustCompile(`href(?:=|: )["'](/[^"']*)["']`).FindAllStringSubmatch(string(chrome), -1) {
+		want[m[1]] = !slices.Contains(signedIn, m[1])
+	}
+	if len(want) < 10 {
+		t.Fatalf("found only %d links in SiteChrome.tsx", len(want))
+	}
+
+	for _, path := range []string{"/learn", "/circulars"} {
+		body := client.NewBrowser().Get(path).AssertOK().Body
+		header, rest, _ := strings.Cut(body, "</header>")
+		_, footer, _ := strings.Cut(rest, "<footer")
+		found := map[string]bool{}
+		for _, m := range regexp.MustCompile(`<a href="(/[^"]*)"`).FindAllStringSubmatch(header+footer, -1) {
+			found[m[1]] = true
+		}
+		for href, visitor := range want {
+			if visitor != found[href] {
+				t.Errorf("%s: link %s shown is %v, want %v", path, href, found[href], visitor)
+			}
+		}
+		for href := range found {
+			if !want[href] {
+				t.Errorf("%s: link %s is not in SiteChrome.tsx", path, href)
+			}
+		}
+	}
+}
+
+func TestVisitorsChangeTheLanguageOfTheMenuOnTheStudyPages(t *testing.T) {
+	client := tests.New(t)
+
+	client.Get("/learn").AssertOK().AssertSee("অভিভাবকদের জন্য").AssertSee(`<header lang="bn"`)
+	client.From("/learn").Post("/language", url.Values{"_method": {"PUT"}, "language": {"en"}}).AssertRedirect("/learn")
+	client.Get("/learn").AssertOK().AssertSee("For parents").AssertSee(`<header lang="en"`)
 }
