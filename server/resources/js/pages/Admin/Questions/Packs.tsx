@@ -16,6 +16,7 @@ interface Pack {
     added: number;
     repeats: number;
     unfit: number;
+    explained: number;
     error: string | null;
     hidden_at: string | null;
     created_at: string;
@@ -130,6 +131,11 @@ function PackCard({ pack: p, configured }: { pack: Pack; configured: boolean }) 
                 <Count label="AI disagrees" value={p.counts.doubtful} to={`status=review&pack_id=${p.id}`} />
                 <Count label="We already had" value={p.repeats} />
             </dl>
+            {p.explained > 0 && (
+                <p className="mt-2 text-xs text-mute">
+                    {p.explained.toLocaleString()} got their explanation from the last file.
+                </p>
+            )}
             {p.unfit > 0 && (
                 <p className="mt-2 text-xs text-mute">
                     {p.unfit.toLocaleString()} more had no chapter here or no four options.

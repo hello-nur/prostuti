@@ -80,7 +80,10 @@ export default function Dashboard({
     mastery,
     routine = [],
     race = null,
+    addEmail = false,
 }: {
+    /** The student has no confirmed email, so a forgotten password could not be reset. */
+    addEmail?: boolean;
     race?: WeekRace | null;
     guide: GuideStep[] | null;
     mastery: SubjectMastery[];
@@ -133,6 +136,24 @@ export default function Dashboard({
                         action={t('See other groups')}
                     />
                 </>
+            )}
+
+            {addEmail && (
+                <Link
+                    href="/profile?section=password"
+                    className="card mt-4 flex items-center gap-3 p-4 hover:border-pri sm:mt-5"
+                >
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-pri-soft text-pri">
+                        <Icon name="mail" className="size-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                        <span className="block font-semibold">{t('Confirm your email')}</span>
+                        <span className="block text-sm text-mute">
+                            {t('Then you can get back in if you forget your password.')}
+                        </span>
+                    </span>
+                    <Icon name="arrow" className="size-4 text-mute" />
+                </Link>
             )}
 
             {quick.length > 0 && (

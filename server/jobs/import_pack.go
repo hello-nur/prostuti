@@ -72,7 +72,7 @@ func (j ImportPack) Handle(ctx context.Context) error {
 	for start := pack.Read; start < len(questions); start += packStep {
 		step := questions[start:min(start+packStep, len(questions))]
 		var inputs []actions.QuestionInput
-		repeats, unfit := 0, 0
+		repeats, unfit, explained := 0, 0, 0
 		for _, q := range step {
 			place, known := places[fmt.Sprintf("%s:%d", q.Subject, q.Chapter)]
 			in := actions.QuestionInput{
@@ -86,6 +86,13 @@ func (j ImportPack) Handle(ctx context.Context) error {
 			}
 			if have[in.SourceNote] {
 				repeats++
+				added, err := actions.ExplainPackQuestion(ctx, pack.ID, in.SourceNote, q)
+				if err != nil {
+					return err
+				}
+				if added {
+					explained++
+				}
 				continue
 			}
 			if bank == nil || bankOf != place.subjectID {
@@ -103,9 +110,12 @@ func (j ImportPack) Handle(ctx context.Context) error {
 			if q.Check {
 				in.Status = models.Draft
 			}
+			if q.Doubt != "" {
+				in.Status, in.ExaminerNote, in.Explanation = models.InReview, actions.Shorten(q.Doubt, 500), ""
+			}
 			inputs = append(inputs, in)
 		}
-		if err := savePackStep(ctx, &pack, inputs, len(step), repeats, unfit); err != nil {
+		if err := savePackStep(ctx, &pack, inputs, len(step), repeats, unfit, explained); err != nil {
 			return err
 		}
 	}
@@ -116,12 +126,12 @@ func (j ImportPack) Handle(ctx context.Context) error {
 	return storage.Delete(ctx, pack.File())
 }
 
-func savePackStep(ctx context.Context, pack *models.QuestionPack, inputs []actions.QuestionInput, read, repeats, unfit int) error {
+func savePackStep(ctx context.Context, pack *models.QuestionPack, inputs []actions.QuestionInput, read, repeats, unfit, explained int) error {
 	return db.Transaction(ctx, func(ctx context.Context) error {
 		// Updating the pack first holds its row, so it is not hidden or shown while questions go in.
 		_, err := db.Table("question_packs").WhereEq("id", pack.ID).Update(ctx, db.Values{
 			"read": db.Raw("read + ?", read), "added": db.Raw("added + ?", len(inputs)),
-			"repeats": db.Raw("repeats + ?", repeats), "unfit": db.Raw("unfit + ?", unfit), "updated_at": date.Now(ctx),
+			"repeats": db.Raw("repeats + ?", repeats), "unfit": db.Raw("unfit + ?", unfit), "explained": db.Raw("explained + ?", explained), "updated_at": date.Now(ctx),
 		})
 		if err != nil {
 			return fmt.Errorf("save the pack's progress: %w", err)

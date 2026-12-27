@@ -2,10 +2,13 @@ package feature_test
 
 import (
 	"encoding/json"
+	"net/url"
 	"reflect"
 	"strings"
 	"testing"
 
+	"go.laravel.com/db"
+	"go.laravel.com/httpclienttest"
 	"go.laravel.com/webtest"
 
 	"app/database/factories"
@@ -101,4 +104,26 @@ func TestAWrongModelSavedBeforeDoesNotBlockOtherSettings(t *testing.T) {
 	if s.TutorPerDay != 7 {
 		t.Fatalf("the limit was not saved: %d", s.TutorPerDay)
 	}
+}
+
+func TestEmailResetNeedsAKeyAndASender(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.SuperAdmin)
+	save := func(fields map[string]string) *webtest.Response {
+		return client.ActingAs(&admin).From("/admin/settings").Put("/admin/settings", settingsForm(fields))
+	}
+	save(map[string]string{"email_reset": "true"}).AssertRedirectBackWithErrors("email_reset")
+	save(map[string]string{"email_reset": "true", "mail_key": "re_secret_1234", "mail_from": "no-reply@prostuti.test"}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&admin).Get("/admin/settings").AssertProp("secrets.mail_key", "••••1234").AssertPropMissing("settings.mail_key")
+	logged, err := db.Table("audit_logs").WhereRaw("changes::text like '%re_secret%'").Exists(client.Context())
+	if err != nil || logged {
+		t.Fatalf("the key is in the audit log (%v)", err)
+	}
+
+	// The site sends with that key and sender.
+	api := httpclienttest.New(client).Respond("api.resend.com/*", httpclienttest.JSON(map[string]string{"id": "1"}))
+	client.ActingAs(&admin).From("/admin/settings").Post("/admin/email-tests", url.Values{"email": {"nur@example.com"}}).AssertRedirectBackWithoutErrors()
+	api.AssertSent(func(r *httpclienttest.Request) bool {
+		return r.Header.Get("Authorization") == "Bearer re_secret_1234" && strings.Contains(string(r.Body), "no-reply@prostuti.test")
+	})
 }

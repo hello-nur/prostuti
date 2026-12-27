@@ -19,6 +19,7 @@ const (
 	PoolExamine = "pool-examine"
 	PoolRead    = "pool-read"
 	PackCheck   = "pack-check"
+	PackExplain = "pack-explain"
 )
 
 // PoolBrief asks for new questions about one part of a chapter.

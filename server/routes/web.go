@@ -101,6 +101,7 @@ import (
 	"app/handlers/profile"
 	"app/handlers/profileaikeys"
 	"app/handlers/profileclasses"
+	"app/handlers/profileemails"
 	"app/handlers/profilepasswords"
 	"app/handlers/profilephones"
 	"app/handlers/profileschools"
@@ -231,6 +232,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Post("/profile/phone", profilephones.Store).Name("profile.phone.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("profile-phones"))
 			route.Put("/profile/phone", profilephones.Update).Name("profile.phone.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("profile-phone-codes"))
 			route.Delete("/profile/phone", profilephones.Destroy).Name("profile.phone.destroy")
+			route.Put("/profile/email", profileemails.Update).Name("profile.email.update").Middleware(middleware.ThrottlePerMinute(5).WithBucket("profile-emails"))
 			route.Put("/profile/school", profileschools.Update).Name("profile.school.update")
 			route.Delete("/profile/study-change", studychanges.Destroy).Name("profile.study-change.destroy")
 			route.Put("/profile/ai-keys", profileaikeys.Update).Name("profile.ai-keys.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("ai-keys"))
