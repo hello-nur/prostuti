@@ -2,6 +2,7 @@ import { Link, router } from '@inertiajs/react';
 import { usePages } from '@/components/Pager';
 import { useEffect, useState } from 'react';
 import {
+    batchFocus,
     batchSeconds,
     batchTitle,
     CallTable,
@@ -75,7 +76,7 @@ export default function Show({
                 )}
             </div>
 
-            <dl className="card mt-4 grid gap-4 p-4 text-sm sm:grid-cols-3 lg:grid-cols-6 print:hidden">
+            <dl className="card mt-4 grid gap-4 p-4 text-sm sm:grid-cols-3 lg:grid-cols-7 print:hidden">
                 <Fact label="Status">
                     <StatusChip batch={batch} calls={calls} />
                 </Fact>
@@ -83,6 +84,7 @@ export default function Show({
                     {batch.saved} of {batch.count}
                 </Fact>
                 <Fact label="Difficulty">{difficulties[batch.difficulty] ?? batch.difficulty}</Fact>
+                <Fact label="Kind">{batchFocus(batch)}</Fact>
                 <Fact label="Language">{batch.language === 'bn' ? 'বাংলা' : 'English'}</Fact>
                 <Fact label="Time">{batchSeconds(batch)}</Fact>
                 <Fact label="Tokens">{tokens.toLocaleString()}</Fact>
@@ -149,7 +151,15 @@ function ShortNotice({ batch }: { batch: AIBatch }) {
         setSending(true);
         router.post(
             '/admin/ai',
-            { chapter_id: batch.chapter_id, count: missing, difficulty: batch.difficulty, language: batch.language },
+            {
+                chapter_id: batch.chapter_id,
+                count: missing,
+                difficulty: batch.difficulty,
+                language: batch.language,
+                focus: batch.focus,
+                year_from: batch.year_from ?? 0,
+                year_to: batch.year_to ?? 0,
+            },
             { onSuccess: () => router.visit('/admin/ai'), onFinish: () => setSending(false) },
         );
     };

@@ -4,7 +4,9 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"strings"
 	"testing"
+	"time"
 
 	"go.laravel.com/db"
 	"go.laravel.com/httpclienttest"
@@ -212,5 +214,60 @@ func TestARequestRefusedFromTheStartSaysTheDayLimitIsUsedUp(t *testing.T) {
 	saved, err := jobs.GenerateDrafts{ChapterID: batch.ChapterID, Count: 5, Difficulty: 3, Language: "en", BatchID: &batch.ID}.Run(client.Context())
 	if saved != 0 || err == nil || err.Error() != "Today's free AI limit is used up. Try again in a few hours." {
 		t.Fatalf("want the day limit as the reason, got %d saved and %v", saved, err)
+	}
+}
+
+func TestStaffChooseTheKindAndTheYearsOfTheQuestions(t *testing.T) {
+	client := tests.New(t)
+	queued := queuetest.New(client)
+	reviewer := client.Create(factories.Staff(models.Reviewer))
+	chapter := chapterOf(t, client, "ssc_phy", 2)
+	form := func(focus, from, to string) url.Values {
+		return url.Values{"chapter_id": {id(chapter.ID)}, "count": {"5"}, "difficulty": {"3"}, "language": {"en"},
+			"focus": {focus}, "year_from": {from}, "year_to": {to}}
+	}
+	client.ActingAs(&reviewer).From("/admin/ai").Post("/admin/ai", form("past", "2024", "2025")).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("ai_batches", db.Values{"focus": "past", "year_from": 2024, "year_to": 2025})
+	queued.AssertPushed(func(job queuetest.Job[jobs.GenerateDrafts]) bool {
+		f := job.Job.Focus
+		return f.Kind == "past" && f.YearFrom != nil && *f.YearFrom == 2024 && *f.YearTo == 2025
+	})
+
+	client.ActingAs(&reviewer).From("/admin/ai").Post("/admin/ai", form("past", "2025", "2024")).AssertRedirectBackWithErrors("year_from")
+	client.ActingAs(&reviewer).From("/admin/ai").Post("/admin/ai", form("past", "2024", fmt.Sprint(time.Now().Year()+1))).AssertRedirectBackWithErrors("year_from")
+	client.ActingAs(&reviewer).From("/admin/ai").Post("/admin/ai", form("secret", "0", "0")).AssertRedirectBackWithErrors("focus")
+
+	client.ActingAs(&reviewer).Get("/admin/ai").AssertOK().
+		AssertProp("batches.data.0.year_from", 2024).
+		AssertProp("classes.0.slug", "ssc-science")
+}
+
+func TestTheAIWritesOnTheTopicsOfTheChosenYears(t *testing.T) {
+	client := tests.New(t)
+	chapter := chapterOf(t, client, "ssc_phy", 2)
+	askedPaper(t, client, chapter, "Dhaka", 2025, "Average speed of a car", "Free fall from rest")
+	askedPaper(t, client, chapter, "Rajshahi", 2025, "Free fall from rest")
+	askedPaper(t, client, chapter, "Dhaka", 2022, "Graph of distance and time")
+
+	var prompt string
+	httpclienttest.New(client).Respond("api.groq.com/*", httpclienttest.AnswerFunc(func(r *httpclienttest.Request) httpclienttest.Answer {
+		if prompt == "" {
+			prompt = string(r.Body)
+		}
+		return groqRefusal(dayLimit)
+	}))
+	year := 2025
+	_, _ = jobs.GenerateDrafts{ChapterID: chapter.ID, Count: 5, Difficulty: 3, Language: "en",
+		Focus: jobs.Focus{Kind: "most", YearFrom: &year, YearTo: &year}}.Run(client.Context())
+
+	fall, speed := strings.Index(prompt, "Free fall from rest"), strings.Index(prompt, "Average speed of a car")
+	if fall < 0 || speed < fall {
+		t.Errorf("want the topic of two papers before the topic of one, got %s", prompt)
+	}
+	if strings.Contains(prompt, "Graph of distance and time") {
+		t.Error("a topic of another year must not be asked for")
+	}
+	if !strings.Contains(prompt, "again and again in 2025") {
+		t.Errorf("want the prompt to name the year, got %s", prompt)
 	}
 }

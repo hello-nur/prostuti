@@ -23,9 +23,18 @@ type GenerateDrafts struct {
 	Count      int
 	Difficulty int
 	Language   string
+	Focus      Focus
 	UserID     *int64
 	BatchID    *int64
 }
+
+// Focus is the kind of questions staff asked for, one of the ai.Focus names, and the exam years to follow, nil for any.
+type Focus struct {
+	Kind             string
+	YearFrom, YearTo *int
+}
+
+func (f Focus) set() bool { return f.Kind != "" && f.Kind != ai.FocusMixed }
 
 func (GenerateDrafts) JobName() string { return "questions.generate-drafts" }
 
@@ -67,7 +76,7 @@ func (j GenerateDrafts) Failed(ctx context.Context, err error) error {
 
 // Run returns how many drafts it saved, with an error when something kept it from saving all of them.
 func (j GenerateDrafts) Run(ctx context.Context) (int, error) {
-	saved, err := writeChecked(ctx, order{j.ChapterID, j.Count, j.Difficulty, j.Language, j.UserID, j.BatchID})
+	saved, err := writeChecked(ctx, order{j.ChapterID, j.Count, j.Difficulty, j.Language, j.Focus, j.UserID, j.BatchID})
 
 	return len(saved), err
 }
@@ -92,6 +101,7 @@ type order struct {
 	count      int
 	difficulty int
 	language   string
+	focus      Focus
 	userID     *int64
 	batchID    *int64
 }
@@ -123,7 +133,7 @@ func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
 	if err != nil {
 		return nil, err
 	}
-	topics, err := loadTopics(ctx, chapter.ID)
+	topics, err := focusTopics(ctx, chapter.ID, o.focus)
 	if err != nil {
 		return nil, err
 	}
@@ -144,6 +154,12 @@ func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
 			Seen:        recent(existing, 20),
 			UserID:      o.userID,
 			BatchID:     o.batchID,
+		}
+		if o.focus.set() {
+			brief.Focus = o.focus.Kind
+			if o.focus.YearFrom != nil && o.focus.YearTo != nil {
+				brief.YearFrom, brief.YearTo = *o.focus.YearFrom, *o.focus.YearTo
+			}
 		}
 		if len(facts) > 0 {
 			brief.Facts = facts[(len(existing)/8+rounds)%len(facts)]

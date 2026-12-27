@@ -1,19 +1,52 @@
 import { Link, router, useForm } from '@inertiajs/react';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { batchSeconds, batchTitle, CallTable, isWorking, Spinner, StatusChip } from '@/components/AIBatchParts';
+import {
+    batchFocus,
+    batchSeconds,
+    batchTitle,
+    CallTable,
+    focusNames,
+    isWorking,
+    Spinner,
+    StatusChip,
+} from '@/components/AIBatchParts';
 import { dateText } from '@/components/format';
 import AdminLayout from '@/layouts/AdminLayout';
 import type { AIBatch, AIBatchStatus, ChapterChoice, Paginated, SubjectChoice } from '@/types';
 
+interface ClassChoice {
+    slug: string;
+    name: string;
+    level: string;
+    /** The slugs of its subjects. */
+    subjects: string[];
+}
+
+interface AskedYear {
+    chapter_id: ID;
+    year: number;
+    topics: number;
+}
+
+const everything = 'all';
+
 export default function Create({
+    classes,
     subjects,
     chapters,
     batches,
+    asked,
+    year,
     configured,
 }: {
+    classes: ClassChoice[];
     subjects: SubjectChoice[];
     chapters: ChapterChoice[];
     batches: Paginated<AIBatch>;
+    /** How many topics the saved board papers of each year asked, by chapter. */
+    asked: AskedYear[];
+    /** The current year. */
+    year: number;
     configured: boolean;
 }) {
     const form = useForm({
@@ -22,7 +55,22 @@ export default function Create({
         count: 10,
         difficulty: 3,
         language: 'en',
+        focus: 'mixed',
+        year_from: 0,
+        year_to: 0,
     });
+    const [className, setClassName] = useState('');
+    const chosen = classes.find((c) => c.slug === className);
+    const classSubjects = chosen
+        ? chosen.subjects.flatMap((slug) => subjects.filter((s) => s.slug === slug))
+        : className === everything
+          ? subjects
+          : [];
+    const levels = [...new Set(classes.map((c) => c.level))];
+    const { focus, year_from: from, year_to: to } = form.data;
+    const topics = asked
+        .filter((a) => a.chapter_id === form.data.chapter_id && (!from || (a.year >= from && a.year <= to)))
+        .reduce((n, a) => n + a.topics, 0);
     const subjectChapters = chapters.filter((c) => c.subject_id === form.data.subject_id);
     const [expanded, setExpanded] = useState<ID | null>(null);
     const working = batches.data.filter(isWorking).length;
@@ -66,9 +114,37 @@ export default function Create({
                     form.post('/admin/ai', { preserveScroll: true });
                 }}
             >
+                <label className="text-sm md:col-span-5">
+                    Class or exam
+                    <select
+                        className="field mt-1"
+                        value={className}
+                        onChange={(e) => {
+                            setClassName(e.target.value);
+                            form.setData({ ...form.data, subject_id: '', chapter_id: '' });
+                        }}
+                    >
+                        <option value="">Choose a class or exam first…</option>
+                        {levels.map((level) => (
+                            <optgroup key={level} label={level}>
+                                {classes
+                                    .filter((c) => c.level === level)
+                                    .map((c) => (
+                                        <option key={c.slug} value={c.slug}>
+                                            {c.name === level || c.name.startsWith('Class ')
+                                                ? c.name
+                                                : `${level} · ${c.name}`}
+                                        </option>
+                                    ))}
+                            </optgroup>
+                        ))}
+                        <option value={everything}>All subjects</option>
+                    </select>
+                </label>
                 <select
                     className="field md:col-span-2"
                     aria-label="Subject"
+                    disabled={!className}
                     value={form.data.subject_id || ''}
                     onChange={(e) =>
                         form.setData({
@@ -79,15 +155,17 @@ export default function Create({
                     }
                 >
                     <option value="">Subject…</option>
-                    {subjects.map((s) => (
+                    {classSubjects.map((s) => (
                         <option key={s.id} value={s.id}>
-                            {s.name_en} ({s.slug})
+                            {s.name_en}
+                            {!chosen && ` (${s.slug})`}
                         </option>
                     ))}
                 </select>
                 <select
                     className="field md:col-span-3"
                     aria-label="Chapter"
+                    disabled={!form.data.subject_id}
                     value={form.data.chapter_id || ''}
                     onChange={(e) => form.setData('chapter_id', e.target.value)}
                 >
@@ -98,6 +176,56 @@ export default function Create({
                         </option>
                     ))}
                 </select>
+                <label className="text-sm md:col-span-3">
+                    Kind of questions
+                    <select
+                        className="field mt-1"
+                        value={focus}
+                        onChange={(e) =>
+                            form.setData({
+                                ...form.data,
+                                focus: e.target.value,
+                                ...(e.target.value === 'mixed' && { year_from: 0, year_to: 0 }),
+                            })
+                        }
+                    >
+                        {Object.entries(focusNames).map(([value, name]) => (
+                            <option key={value} value={value}>
+                                {name}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+                {focus !== 'mixed' && (
+                    <label className="text-sm md:col-span-2">
+                        Exam years to follow
+                        <select
+                            className="field mt-1"
+                            value={`${from}-${to}`}
+                            onChange={(e) => {
+                                const [first, last] = e.target.value.split('-').map(Number);
+                                form.setData({ ...form.data, year_from: first, year_to: last });
+                            }}
+                        >
+                            <option value="0-0">Any year</option>
+                            <option value={`${year}-${year}`}>Current year ({year})</option>
+                            <option value={`${year - 2}-${year}`}>Last 3 years</option>
+                            <option value={`${year - 4}-${year}`}>Last 5 years</option>
+                            {Array.from({ length: 10 }, (_, i) => year - 1 - i).map((y) => (
+                                <option key={y} value={`${y}-${y}`}>
+                                    {y}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                )}
+                {focus !== 'mixed' && form.data.chapter_id && (
+                    <p className="text-sm text-mute md:col-span-5">
+                        {topics > 0
+                            ? 'The AI writes new questions on the topics that saved board papers of these years asked in this chapter.'
+                            : 'No board papers are saved for this chapter and these years, so the AI chooses the topics from what it knows about the exam. Check them with more care.'}
+                    </p>
+                )}
                 <label className="text-sm">
                     How many
                     <select
@@ -142,6 +270,7 @@ export default function Create({
                         {form.processing ? 'Sending…' : 'Write questions'}
                     </button>
                 </div>
+                {form.errors.year_from && <p className="text-sm text-bad md:col-span-5">{form.errors.year_from}</p>}
                 {form.errors.chapter_id && <p className="text-sm text-bad md:col-span-5">{form.errors.chapter_id}</p>}
                 {working > 0 && (
                     <p className="flex items-center gap-2 text-sm text-pri md:col-span-5">
@@ -157,11 +286,11 @@ export default function Create({
                 <table className="w-full text-left text-sm">
                     <thead className="text-mute">
                         <tr>
-                            <th className="p-3">Asked</th>
+                            <th className="p-3 max-sm:hidden">Asked</th>
                             <th className="p-3">Chapter</th>
                             <th className="p-3">Questions</th>
                             <th className="p-3">Status</th>
-                            <th className="p-3">Time</th>
+                            <th className="p-3 max-sm:hidden">Time</th>
                             <th className="p-3" />
                         </tr>
                     </thead>
@@ -173,8 +302,13 @@ export default function Create({
                                     onClick={() => setExpanded(expanded === b.id ? null : b.id)}
                                     aria-expanded={expanded === b.id}
                                 >
-                                    <td className="p-3 whitespace-nowrap">{dateText(b.created_at)}</td>
-                                    <td className="p-3">{batchTitle(b)}</td>
+                                    <td className="p-3 whitespace-nowrap max-sm:hidden">{dateText(b.created_at)}</td>
+                                    <td className="p-3">
+                                        {batchTitle(b)}
+                                        {b.focus !== 'mixed' && (
+                                            <span className="block text-xs text-mute">{batchFocus(b)}</span>
+                                        )}
+                                    </td>
                                     <td className="p-3 whitespace-nowrap">
                                         {b.saved} of {b.count}
                                     </td>
@@ -186,7 +320,7 @@ export default function Create({
                                             </p>
                                         )}
                                     </td>
-                                    <td className="p-3">{batchSeconds(b)}</td>
+                                    <td className="p-3 max-sm:hidden">{batchSeconds(b)}</td>
                                     <td className="p-3 text-right whitespace-nowrap">
                                         <Link
                                             href={`/admin/ai/${b.id}`}

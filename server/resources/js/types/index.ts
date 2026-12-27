@@ -365,6 +365,9 @@ export interface AIBatch {
     count: number;
     difficulty: number;
     language: string;
+    focus: string;
+    year_from: number | null;
+    year_to: number | null;
     status: AIBatchStatus;
     saved: number;
     error: string | null;

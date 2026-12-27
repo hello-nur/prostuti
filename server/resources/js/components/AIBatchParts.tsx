@@ -11,6 +11,20 @@ export function batchTitle(b: AIBatch): string {
     return `${subject}${b.chapter.number}. ${b.chapter.name}`;
 }
 
+export const focusNames: Record<string, string> = {
+    mixed: 'Whole chapter',
+    past: 'Like past papers',
+    important: 'Important topics',
+    most: 'Most important topics',
+};
+
+/** What staff asked the questions to be like, such as "Like past papers · 2022–2024". */
+export function batchFocus(b: AIBatch): string {
+    const name = focusNames[b.focus] ?? b.focus;
+    if (!b.year_from || !b.year_to) return name;
+    return `${name} · ${b.year_from === b.year_to ? b.year_from : `${b.year_from}–${b.year_to}`}`;
+}
+
 export function batchSeconds(b: AIBatch): string {
     if (!b.started_at) return '–';
     const end = b.finished_at ? new Date(b.finished_at) : new Date();
