@@ -120,6 +120,9 @@ type Settings struct {
 	// Community limits friends' challenges and study groups.
 	Community Community `json:"community"`
 
+	// Activity sets what is kept about the pages students open.
+	Activity Activity `json:"activity"`
+
 	// Groups sets what students can do in study groups.
 	Groups Groups `json:"groups"`
 	// Chats sets who can write to whom in private, and with their own words or not.
@@ -422,6 +425,24 @@ func DefaultCommunity() Community {
 	return Community{ChallengesPerDay: 5, GroupSize: 20, SchoolMinActive: 3, BlockedWords: DefaultBlockedWords()}
 }
 
+// Activity sets what is kept about the pages students open. Both start off, because the privacy policy promises a notice
+// before something new is collected.
+type Activity struct {
+	// Pages keeps which pages a student opened and when.
+	Pages bool `json:"pages"`
+	// Area keeps the district or division they opened them from.
+	Area bool `json:"area"`
+	// KeepDays is how long both are kept.
+	KeepDays int `json:"keep_days"`
+}
+
+// MostActivityDays is the longest page visits may be kept. The privacy policy names it.
+const MostActivityDays = 90
+
+func DefaultActivity() Activity {
+	return Activity{KeepDays: MostActivityDays}
+}
+
 // DefaultBlockedWords is a short starting list of abuse in English, Bangla and Banglish; moderators add to it.
 func DefaultBlockedWords() []string {
 	return []string{"fuck", "shit", "bitch", "bastard", "porn", "sex", "nude", "rape", "slut", "whore", "dick",
@@ -595,6 +616,7 @@ func Defaults() Settings {
 		App:                  DefaultApp(),
 		Leagues:              DefaultLeagues(),
 		Community:            DefaultCommunity(),
+		Activity:             DefaultActivity(),
 		Groups:               DefaultGroups(),
 		Chats:                DefaultChats(),
 		Plans:                DefaultPlans(),

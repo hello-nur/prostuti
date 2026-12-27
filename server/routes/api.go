@@ -67,7 +67,7 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Get("/group-files/{file}/{user}", groupfiles.ShowSigned).Name("api.group-files.show").
 		Middleware(middleware.ValidateSignature{}, middleware.ThrottlePerMinute(240).WithBucket("api-group-files"))
 
-	route.Middleware(auth.Via(api.User), middleware.ThrottlePerMinute(120).WithBucket("api-user"), gate.Seen{}).Group(func(route *routing.Router) {
+	route.Middleware(auth.Via(api.User), middleware.ThrottlePerMinute(120).WithBucket("api-user"), gate.Seen{}, gate.Visits{}).Group(func(route *routing.Router) {
 		route.Delete("/auth/token", api.Logout)
 		route.Get("/me", api.Me)
 		route.Get("/parent-code", parentcodes.Show)

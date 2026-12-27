@@ -331,6 +331,16 @@ const places: AdminPlace[] = [
                 also: 'accounts staff',
             },
             {
+                href: '/admin/student-activity',
+                label: 'Student activity',
+                labelBn: 'শিক্ষার্থীর কার্যক্রম',
+                hint: 'What each student did, day by day',
+                icon: 'chart',
+                tone: 'blue',
+                needs: ['students.activity'],
+                also: 'log graph history location area time',
+            },
+            {
                 href: '/admin/board',
                 label: 'Student questions',
                 labelBn: 'শিক্ষার্থীর প্রশ্ন',

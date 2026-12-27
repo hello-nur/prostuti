@@ -177,6 +177,7 @@ func Index(r *web.Request) *web.Response {
 			"password":       manageStaff || access.Can(permissions.StudentsEdit, models.Anywhere),
 			"super":          access.Super,
 			"students":       seeStudents,
+			"activity":       access.Can(permissions.StudentsActivity, models.Anywhere),
 			"manage_roles":   access.Super,
 			"see_audit":      access.Can(permissions.AuditView, models.Anywhere),
 			"students_block": access.Can(permissions.StudentsBlock, models.Anywhere),

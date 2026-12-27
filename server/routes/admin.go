@@ -75,6 +75,7 @@ import (
 	"app/handlers/adminsettings"
 	"app/handlers/adminsponsors"
 	"app/handlers/adminstaff"
+	"app/handlers/adminstudentactivity"
 	"app/handlers/adminstudentprofilechanges"
 	"app/handlers/adminstudents"
 	"app/handlers/adminstudygroups"
@@ -116,6 +117,7 @@ import (
 	"app/handlers/schoolmerges"
 	"app/handlers/smstests"
 	"app/handlers/staffpasswords"
+	"app/handlers/studentactivityexports"
 	"app/handlers/successexports"
 	"app/handlers/ticketreplies"
 	"app/handlers/topicvideos"
@@ -353,6 +355,12 @@ func Admin(route *routing.Router) {
 	students.Get("/students", adminstudents.Index).Name("students.index")
 	students.Put("/students/{user}", adminstudents.Update).Name("students.update")
 	students.Post("/users/{user}/streak", userstreaks.Store).Name("users.streak.store")
+
+	activity := route.Middleware(gate.Can(permissions.StudentsActivity))
+	activity.Get("/student-activity", adminstudentactivity.Index).Name("student-activity.index")
+	activity.Get("/student-activity/{user}", adminstudentactivity.Show).Name("student-activity.show")
+	activity.Get("/student-activity/{user}/export", studentactivityexports.Show).Name("student-activity.export").Middleware(middleware.ThrottlePerMinute(10).WithBucket("student-activity-exports"))
+	route.Middleware(gate.Can(permissions.SettingsEdit)).Put("/student-activity", adminstudentactivity.Update).Name("student-activity.update")
 
 	studyChanges := route.Middleware(gate.Can(permissions.StudentsEdit))
 	studyChanges.Get("/student-profile-changes", adminstudentprofilechanges.Index).Name("student-profile-changes.index")

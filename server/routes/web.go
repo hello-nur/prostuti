@@ -282,7 +282,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			staff.Get("/two-factor/challenge", twofactorchallenges.Create).Name("two-factor.challenge")
 			staff.Post("/two-factor/challenge", twofactorchallenges.Store).Name("two-factor.challenge.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("two-factor"))
 
-			route.Middleware(gate.HasProfile{}, gate.Seen{}).Group(func(route *routing.Router) {
+			route.Middleware(gate.HasProfile{}, gate.Seen{}, gate.Visits{}).Group(func(route *routing.Router) {
 				route.Get("/dashboard", dashboard.Show).Name("dashboard")
 				route.Delete("/getting-started", gettingstarted.Destroy).Name("getting-started.destroy")
 				route.Get("/today", today.Show).Name("today.show")

@@ -31,6 +31,7 @@ const (
 	StudentsView     = "students.view"
 	StudentsEdit     = "students.edit"
 	StudentsBlock    = "students.block"
+	StudentsActivity = "students.activity"
 	StaffManage      = "staff.manage"
 	RolesManage      = "roles.manage"
 	SettingsEdit     = "settings.edit"
@@ -78,6 +79,7 @@ var All = []Permission{
 	{Key: StudentsView, Group: "people", En: "See students", Bn: "শিক্ষার্থীদের দেখা"},
 	{Key: StudentsEdit, Group: "people", En: "Edit students and set temporary passwords", Bn: "শিক্ষার্থীর তথ্য ও অস্থায়ী পাসওয়ার্ড"},
 	{Key: StudentsBlock, Group: "people", En: "Block and unblock accounts", Bn: "অ্যাকাউন্ট বন্ধ ও চালু করা"},
+	{Key: StudentsActivity, Group: "people", En: "See each student's activity, day by day", Bn: "প্রতিটি শিক্ষার্থীর দিনভিত্তিক কার্যক্রম দেখা"},
 	{Key: StaffManage, Group: "people", En: "Manage staff and give roles", Bn: "স্টাফ পরিচালনা ও রোল দেওয়া"},
 	{Key: RolesManage, Group: "people", En: "Edit roles and their permissions", Bn: "রোল ও অনুমতি সম্পাদনা"},
 	{Key: HelpManage, Group: "help", En: "Write help articles", Bn: "সহায়তা নিবন্ধ লেখা"},

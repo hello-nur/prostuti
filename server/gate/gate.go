@@ -2,6 +2,7 @@
 package gate
 
 import (
+	"net/http"
 	"strconv"
 	"time"
 
@@ -28,6 +29,21 @@ func (Seen) Handle(r *web.Request, next web.Next) *web.Response {
 	}
 
 	return next(r)
+}
+
+// Visits notes which page a student opened, when admins keep that.
+type Visits struct{}
+
+func (Visits) Handle(r *web.Request, next web.Next) *web.Response {
+	res := next(r)
+	if user := models.CurrentUser(r); user != nil && res != nil && res.Status < http.StatusMultipleChoices {
+		if err := actions.RecordVisit(r, user); err != nil {
+			// The page matters more than the note about it.
+			r.Report(err)
+		}
+	}
+
+	return res
 }
 
 // WantsToTeach is the session key set when someone signs up as a teacher, who needs no class of their own.

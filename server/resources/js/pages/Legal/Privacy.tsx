@@ -2,7 +2,7 @@ import LegalPage from '@/components/LegalPage';
 
 export default function Privacy() {
     return (
-        <LegalPage title="Privacy policy" updated="18 December 2026">
+        <LegalPage title="Privacy policy" updated="28 December 2026">
             <p>
                 Prostuti is a free exam-preparation service for students in Bangladesh, on the web and in the Android
                 app. Many of our students are under 18, so we collect only what the service needs, and we never sell
@@ -22,6 +22,12 @@ export default function Privacy() {
                 <li>
                     <strong>Study activity:</strong> the tests you take, your answers and scores, bookmarks and notes,
                     question reports, and messages to the AI tutor.
+                </li>
+                <li>
+                    <strong>Pages and area:</strong> which pages you open and when, and the district you are in, worked
+                    out from your internet connection. We never record your exact place, and we do not keep your
+                    internet address with it. Both are deleted after at most 90 days. We post a notice before we start
+                    recording them.
                 </li>
                 <li>
                     <strong>Results:</strong> roll numbers you check on Prostuti and results you save to My results.
@@ -54,6 +60,10 @@ export default function Privacy() {
                     Friends page. Students of Class 1 to 5 are never listed.
                 </li>
                 <li>To fix wrong questions that students report, and to improve questions using answer statistics.</li>
+                <li>
+                    To see how students study, so that we can improve Prostuti and help a student who is stuck. Staff
+                    who are allowed to can see a student's activity day by day, and who looked is recorded.
+                </li>
                 <li>To send sign-in codes by SMS when you use phone sign-in.</li>
             </ul>
 
@@ -100,7 +110,7 @@ export default function Privacy() {
                 <li>You can change your profile at any time on the Profile page.</li>
                 <li>You can remove saved results, bookmarks and your AI tutor history yourself.</li>
                 <li>
-                    You can download your data (profile, tests, answers and XP) as a file from{' '}
+                    You can download your data (profile, tests, answers, XP and pages opened) as a file from{' '}
                     <a href="/profile?section=data">Your data on the Profile page</a>.
                 </li>
                 <li>

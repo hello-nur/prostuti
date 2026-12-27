@@ -54,6 +54,7 @@ interface Can {
     super: boolean;
     students: boolean;
     streak?: boolean;
+    activity?: boolean;
 }
 
 const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-GB') : 'never');
@@ -427,6 +428,7 @@ export default function Users({
         can.assign ||
         (u.id !== me.id && (can.password || can.block)) ||
         (can.streak && !!u.student) ||
+        (can.activity && u.role === 'student') ||
         (can.super && u.role !== 'student');
     const closeActions = () => {
         setActionsFor(null);
@@ -749,6 +751,14 @@ export default function Users({
                                                                     Give a role
                                                                 </button>
                                                             </section>
+                                                        )}
+                                                        {can.activity && u.role === 'student' && (
+                                                            <Link
+                                                                href={`/admin/student-activity/${u.id}`}
+                                                                className="block text-left text-sm text-pri hover:underline"
+                                                            >
+                                                                Activity and graphs
+                                                            </Link>
                                                         )}
                                                         {can.streak && u.student && (
                                                             <button
