@@ -223,7 +223,7 @@ func PlanPools(ctx context.Context, limit int) ([]PoolOrder, error) {
 	if over, err := PoolOverBudget(ctx, client, cfg.Pool); err != nil || over {
 		return nil, err
 	}
-	if spent, err := poolDaySpent(ctx, cfg.Pool); err != nil || spent {
+	if spent, err := PoolDaySpent(ctx, cfg.Pool); err != nil || spent {
 		return nil, err
 	}
 	chapters, err := PoolChapters(ctx, cfg.Pool.Subjects, cfg.Pool)
@@ -343,12 +343,14 @@ func PoolOverBudget(ctx context.Context, client *ai.Client, p settings.Pool) (bo
 // ErrPoolDay means pools have used their share of the day.
 var ErrPoolDay = errors.New("the pools' share of today's AI tokens is used up: they go on when it frees up")
 
-func poolDaySpent(ctx context.Context, p settings.Pool) (bool, error) {
+// PoolDaySpent reports whether the work done ahead of time has used its share of the day, looking up board papers included.
+// The rest is for students' tutor and sets.
+func PoolDaySpent(ctx context.Context, p settings.Pool) (bool, error) {
 	if p.DailyTokens <= 0 {
 		return false, nil
 	}
 	// Reading textbooks is left out: Gemini does it, and the limit a day that students share is Groq's.
-	used, err := poolTokensSince(ctx, date.Now(ctx).Add(-24*time.Hour), ai.PoolWrite, ai.PoolExamine, ai.PackCheck, ai.PackExplain)
+	used, err := poolTokensSince(ctx, date.Now(ctx).Add(-24*time.Hour), ai.PoolWrite, ai.PoolExamine, ai.PackCheck, ai.PackExplain, ai.PaperRead)
 
 	return used >= p.DailyTokens, err
 }
@@ -384,7 +386,7 @@ const studentsFirst = 2 * time.Minute
 
 // PoolTurn returns once a pool may ask the AI for its next questions: while a student waits for an AI set, it holds back.
 func PoolTurn(ctx context.Context, p settings.Pool) error {
-	if spent, err := poolDaySpent(ctx, p); err != nil || spent {
+	if spent, err := PoolDaySpent(ctx, p); err != nil || spent {
 		return cmp.Or(err, ErrPoolDay)
 	}
 	for waited := time.Duration(0); waited < studentsFirst; waited += 5 * time.Second {

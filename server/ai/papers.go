@@ -145,11 +145,11 @@ const longestTopic = 70
 // ReadPaper searches the web for one board paper's multiple-choice questions and notes which topics it asked.
 // The AI sometimes opens the right page and answers after a glance, so then it is sent once more, and what both saw counts.
 func (c *Client) ReadPaper(ctx context.Context, b PaperBrief) (PaperTopics, error) {
-	first, err := c.readPaper(ctx, b)
+	first, right, err := c.readPaper(ctx, b, nil)
 	if err != nil && !errors.Is(err, errGlance) || len(first.Topics) >= fewTopics {
 		return first, err
 	}
-	second, again := c.readPaper(ctx, b)
+	second, _, again := c.readPaper(ctx, b, right)
 	first.Steps, first.Tokens = append(first.Steps, second.Steps...), first.Tokens+second.Tokens
 	second.Steps, second.Tokens = first.Steps, first.Tokens
 	switch {
@@ -164,6 +164,9 @@ func (c *Client) ReadPaper(ctx context.Context, b PaperBrief) (PaperTopics, erro
 
 	return second, nil
 }
+
+// PaperRead is the purpose under which reading board papers is logged.
+const PaperRead = "read-paper"
 
 // fewTopics is less than any board's multiple-choice paper asks: they have 25 to 40 questions.
 const fewTopics = 10
@@ -182,7 +185,8 @@ func unique(topics []PaperTopic) []PaperTopic {
 	return out
 }
 
-func (c *Client) readPaper(ctx context.Context, b PaperBrief) (PaperTopics, error) {
+// readPaper looks for the paper, or goes straight to its page when that is known, and returns the page that was right.
+func (c *Client) readPaper(ctx context.Context, b PaperBrief, known *page) (PaperTopics, *page, error) {
 	var chapters strings.Builder
 	numbers := map[int]bool{}
 	for _, ch := range b.Chapters {
@@ -194,28 +198,38 @@ func (c *Client) readPaper(ctx context.Context, b PaperBrief) (PaperTopics, erro
 		chapters.WriteString("\n")
 	}
 	board := boardNames[b.Board][0]
-	prompt := fmt.Sprintf(`Search the web for the multiple-choice (MCQ, বহুনির্বাচনি) paper of this Bangladesh board exam: %[1]s %[2]d, %[3]s Board, subject %[4]s (%[5]s). First search: %[1]s %[2]d %[6]s বোর্ড %[5]s প্রশ্ন. If no title in the results names this board and this year, search once more: %[4]s MCQ question %[1]s %[2]d %[3]s Board.
-Open ONE page whose title names this board, this year and this subject, and which shows the paper's questions. If that page does not show them, open one other. Never use a page that mixes several boards or years.
+	find := fmt.Sprintf(`Search the web for the multiple-choice (MCQ, বহুনির্বাচনি) paper of this Bangladesh board exam: %[1]s %[2]d, %[3]s Board, subject %[4]s (%[5]s). First search: %[1]s %[2]d %[6]s বোর্ড %[5]s প্রশ্ন. If no title in the results names this board and this year, search once more: %[4]s MCQ question %[1]s %[2]d %[3]s Board.
+Open ONE page whose title names this board, this year and this subject, and which shows the paper's questions. If that page does not show them, open one other. Never use a page that mixes several boards or years.`,
+		b.Exam, b.Year, b.Board, b.Subject, b.SubjectBn, board)
+	if known != nil {
+		find = fmt.Sprintf(`Open this page and read it to the end: %s
+It shows the multiple-choice (MCQ, বহুনির্বাচনি) paper of the Bangladesh board exam %s %d, %s Board, subject %s (%s). Its menus come first and the questions further down.`,
+			known.url, b.Exam, b.Year, b.Board, b.Subject, b.SubjectBn)
+	}
+	prompt := fmt.Sprintf(`%s
 A page is shown in parts. When the part you see ends before the paper's last multiple-choice question, open the next part of the same page, from the line after it, up to two times.
 Then go through the paper question by question, from the first to the last one shown, with one entry for each. Do not pick examples: a paper has 25 to 40 multiple-choice questions, and a list of a few is wrong.
 - n is the number of the question on the paper.
 - chapter is the number from the list below; leave out a question that fits none of them.
-- topic is the idea tested, 2 to 7 words in %[7]s in the terms of the NCTB textbook, in your own words. Never copy the question, its options or its answer. Use a known topic's exact name when it is the same idea.
+- topic is the idea tested, 2 to 7 words in %s in the terms of the NCTB textbook, in your own words. Never copy the question, its options or its answer. Use a known topic's exact name when it is the same idea.
 Chapters:
-%[8]s
+%s
 Topics must come from the questions on the page, never from what you know of the chapter.
-Answer with JSON only: {"url": "address of the page you used", "topics": [{"n": 1, "chapter": 1, "topic": "..."}]}. If you found no such page, answer {"url": "", "topics": []}.`,
-		b.Exam, b.Year, b.Board, b.Subject, b.SubjectBn, board, b.language(), chapters.String())
+Answer with JSON only: {"url": "address of the page you used", "topics": [{"n": 1, "chapter": 1, "topic": "..."}]}. Only when no page shows the paper, answer {"url": "", "topics": []}.`,
+		find, b.language(), chapters.String())
 
 	var out PaperTopics
 	var found []page
 	var opened, steps []string
 	used := 0
 	_, err := c.JSON(ctx, Request{
-		Purpose: "read-paper", System: "You study the past papers of Bangladesh's education boards. You report only what a page you opened shows.",
+		Purpose: PaperRead, System: "You study the past papers of Bangladesh's education boards. You report only what a page you opened shows.",
 		Prompt: prompt, Reasoning: "low", Timeout: 2 * time.Minute, Prefer: "groq", Only: true, Careful: true, MaxTokens: 6000,
 		browse: func(tools []browserTool, tokens int) {
 			found, opened = seen(tools)
+			if known != nil {
+				found = append(found, *known)
+			}
 			steps, used = trail(tools), used+tokens
 		},
 	}, func(text string) error {
@@ -223,12 +237,12 @@ Answer with JSON only: {"url": "address of the page you used", "topics": [{"n": 
 		return decode(text, &out)
 	})
 	if err != nil {
-		return PaperTopics{}, err
+		return PaperTopics{}, nil, err
 	}
 	out.Steps, out.Tokens = steps, used
 	proof, ok := b.proof(out.URL, found, opened)
 	if !ok {
-		return PaperTopics{Steps: steps, Tokens: used}, b.noPaper(found, opened)
+		return PaperTopics{Steps: steps, Tokens: used}, b.right(found, opened), b.noPaper(found, opened)
 	}
 	out.URL, out.Title = proof.url, proof.title
 
@@ -241,11 +255,22 @@ Answer with JSON only: {"url": "address of the page you used", "topics": [{"n": 
 		}
 	}
 	if len(kept) == 0 {
-		return PaperTopics{Steps: steps, Tokens: used}, errGlance
+		return PaperTopics{Steps: steps, Tokens: used}, &proof, errGlance
 	}
 	out.Topics = kept
 
-	return out, nil
+	return out, &proof, nil
+}
+
+// right is the page of this paper among those that were opened, or nil.
+func (b PaperBrief) right(found []page, opened []string) *page {
+	for _, p := range found {
+		if b.shows(p.title) && slices.ContainsFunc(opened, func(o string) bool { return address(o) == address(p.url) }) {
+			return &p
+		}
+	}
+
+	return nil
 }
 
 // noPaper is ErrNoPaper with the titles of the pages that were opened, so staff can see what was turned down.
@@ -260,7 +285,7 @@ func (b PaperBrief) noPaper(found []page, opened []string) error {
 		return ErrNoPaper
 	}
 
-	if slices.ContainsFunc(titles, b.shows) {
+	if b.right(found, opened) != nil {
 		return fmt.Errorf("%w: %s", errGlance, strings.Join(titles, " | "))
 	}
 

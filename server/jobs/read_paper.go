@@ -52,6 +52,9 @@ func lookForPapers(ctx context.Context, chapterIDs []int64) error {
 	if err != nil || !client.Browses() {
 		return err
 	}
+	if spent, err := actions.PoolDaySpent(ctx, cfg.Pool); err != nil || spent {
+		return err
+	}
 	subjects, err := model.Query[models.Chapter]().WhereIn("id", chapterIDs).Pluck[int64](ctx, "subject_id")
 	if err != nil {
 		return err
