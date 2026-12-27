@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 	"app/settings"
 )
@@ -51,6 +52,15 @@ func Data(r *web.Request, user *models.User) (map[string]any, error) {
 func Index(r *web.Request) *web.Response {
 	data, err := Data(r, models.CurrentUser(r))
 	if err != nil {
+		return web.Fail(err)
+	}
+
+	assignments := data["assignments"].([]actions.AssignmentState)
+	titles := make([]*string, len(assignments))
+	for i := range assignments {
+		titles[i] = &assignments[i].Title
+	}
+	if err := actions.SubjectsIn(r, lang.BanglaPage(r), titles...); err != nil {
 		return web.Fail(err)
 	}
 

@@ -2,6 +2,7 @@
 package sharedtutorchats
 
 import (
+	"cmp"
 	"context"
 	"strings"
 
@@ -10,6 +11,7 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/handlers/tutorchats"
 	"app/lang"
 	"app/models"
@@ -33,7 +35,13 @@ func Show(r *web.Request) *web.Response {
 	if chat.Subject != nil {
 		if s, err := model.Query[models.Subject]().WhereEq("slug", *chat.Subject).First(r); err == nil {
 			subject = s.NameEn
+			if lang.BanglaPage(r) {
+				subject = cmp.Or(s.NameBn, subject)
+			}
 		}
+	}
+	if err := actions.SubjectsIn(r, lang.BanglaPage(r), &chat.Title); err != nil {
+		return web.Fail(err)
 	}
 
 	type sharedMessage struct {

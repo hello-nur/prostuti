@@ -3,7 +3,7 @@
 {{define "content"}}
 <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
-        <p class="text-sm text-mute">{{.Subject.NameEn}} · Chapter {{.Chapter.Number}}</p>
+        <p class="text-sm text-mute">{{.Say .Subject.NameEn .Subject.NameBn}} · {{.Say "Chapter" "অধ্যায়"}} {{.Chapter.Number}}</p>
         <h1 class="text-2xl font-bold">{{.Chapter.Name}} MCQ</h1>
         <p class="mt-1 text-mute">{{.Total}} questions in this chapter. Here are {{len .Samples}} with answers.</p>
     </div>

@@ -57,7 +57,7 @@ func TestParentsLinkWithTheChildsCodeAndSeeOnlyTheirChildren(t *testing.T) {
 	}
 
 	page := client.ActingAs(&parent).Get("/parent").AssertOK().AssertInertia("Parent/Index").
-		AssertProp("children.0.name", "Rafi").AssertProp("children.0.mocks", 1).AssertProp("children.0.streak", 1)
+		AssertProp("children.0.name", "Rafi").AssertProp("children.0.group_bn", "বিজ্ঞান").AssertProp("children.0.mocks", 1).AssertProp("children.0.streak", 1)
 	body := page.Body
 	for _, private := range []string{"Ahmed", *child.Email, other.Name, *other.Email} {
 		if strings.Contains(body, private) {

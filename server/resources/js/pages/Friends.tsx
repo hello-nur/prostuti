@@ -24,6 +24,7 @@ interface Side {
 interface Challenge {
     id: ID;
     subject: string;
+    subject_bn: string;
     mine: Side;
     theirs: Side;
     done: boolean;
@@ -338,7 +339,7 @@ export default function Friends({
                                         ? t('{0} challenged you', c.theirs.name)
                                         : t('You challenged {0}', c.theirs.name)}
                                 </b>
-                                <span className="block text-xs text-mute">{c.subject}</span>
+                                <span className="block text-xs text-mute">{say(c.subject, c.subject_bn)}</span>
                             </span>
                             {c.done ? (
                                 <span>

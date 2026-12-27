@@ -128,9 +128,16 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	titleEn, titleBn := a.Title, a.Title
+	if err := actions.SubjectsIn(r, false, &titleEn); err != nil {
+		return web.Fail(err)
+	}
+	if err := actions.SubjectsIn(r, true, &titleBn); err != nil {
+		return web.Fail(err)
+	}
 	when := due.Format("Mon 2 Jan, 3:04 PM")
 	err = actions.Notify(r, members, actions.Note{
-		Kind: models.NoteClasses, TitleEn: "New assignment: " + a.Title, TitleBn: "নতুন অ্যাসাইনমেন্ট: " + a.Title,
+		Kind: models.NoteClasses, TitleEn: "New assignment: " + titleEn, TitleBn: "নতুন অ্যাসাইনমেন্ট: " + titleBn,
 		BodyEn: class.Name + " · due " + when, BodyBn: class.Name + " · শেষ সময় " + when, URL: "/classes",
 		Dedupe: fmt.Sprintf("assignment:%d", a.ID),
 	})

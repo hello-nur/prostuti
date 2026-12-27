@@ -1,6 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
-import { dateText } from '@/components/format';
+import { dateText, testTitle } from '@/components/format';
 import { say, t } from '@/lib/lang';
 import EmptyState from '@/components/EmptyState';
 import SubjectArt from '@/components/SubjectArt';
@@ -15,7 +15,14 @@ interface Score {
 interface Progress {
     stats: { tests: number; answered: number; correct: number; accuracy: number };
     subjects: (Score & { subject_id: ID; name_en: string; name_bn: string })[];
-    weak: (Score & { chapter_id: ID; subject_id: ID; subject: string; number: number; name: string })[];
+    weak: (Score & {
+        chapter_id: ID;
+        subject_id: ID;
+        subject: string;
+        subject_bn: string;
+        number: number;
+        name: string;
+    })[];
     tests: { id: ID; title: string; percent: number; submitted_at: string }[];
 }
 
@@ -214,7 +221,7 @@ function WeakChapters({ weak, weakAfter }: { weak: Progress['weak']; weakAfter: 
                             <span className="block truncate font-medium">
                                 {c.number}. {c.name}
                             </span>
-                            <span className="text-xs text-mute">{c.subject}</span>
+                            <span className="text-xs text-mute">{say(c.subject, c.subject_bn)}</span>
                         </span>
                         <button
                             type="button"
@@ -241,7 +248,7 @@ function MockScores({ tests }: { tests: Progress['tests'] }) {
                         key={test.id}
                         href={`/tests/${test.id}`}
                         role="listitem"
-                        title={t('{0}: {1}% on {2}', test.title, test.percent, dateText(test.submitted_at))}
+                        title={t('{0}: {1}% on {2}', testTitle(test.title), test.percent, dateText(test.submitted_at))}
                         className="flex h-full min-w-6 flex-1 flex-col justify-end"
                     >
                         <span className="mb-1 text-center text-[10px] text-mute">{Math.round(test.percent)}</span>

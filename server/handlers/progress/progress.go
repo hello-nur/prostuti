@@ -7,6 +7,7 @@ import (
 
 	"app/actions"
 	"app/catalog"
+	"app/lang"
 	"app/models"
 	"app/settings"
 )
@@ -31,6 +32,14 @@ func Show(r *web.Request) *web.Response {
 		"mastered_score":  cfg.Study.MasteredScore,
 		"mastery_answers": max(cfg.Study.MasteryAnswers, 1),
 		"mastery_days":    max(cfg.Study.MasteryDays, 1),
+	}
+
+	titles := make([]*string, len(p.Tests))
+	for i := range p.Tests {
+		titles[i] = &p.Tests[i].Title
+	}
+	if err := actions.SubjectsIn(r, lang.BanglaPage(r), titles...); err != nil {
+		return web.Fail(err)
 	}
 
 	return inertia.Render("Progress/Show", inertia.Props{

@@ -46,6 +46,7 @@ func TestThePublicSyllabusIsPlainHTMLWithOnlyPublishedQuestions(t *testing.T) {
 	client.Get("/learn/ssc/ssc-business/ssc_phy").AssertNotFound()
 	client.Get("/learn/ssc/ssc-science/ssc_phy").AssertOK().AssertSee(chapter.Name)
 
+	client.Get("/learn/ssc/ssc-science/ssc_phy/2").AssertSee("পদার্থবিজ্ঞান · অধ্যায় 2")
 	page := client.Get("/learn/ssc/ssc-science/ssc_phy/2").AssertOK().
 		AssertHeader("Content-Type", "text/html; charset=utf-8").
 		AssertSee("Which of these is a vector quantity?").

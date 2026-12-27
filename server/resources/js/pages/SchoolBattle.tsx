@@ -91,7 +91,7 @@ export default function SchoolBattle({
                     >
                         <span className="w-6 text-right tabular-nums text-mute">{r.rank}</span>
                         <span className="min-w-0 flex-1">
-                            <span className="block truncate">{r.name_en}</span>
+                            <span className="block truncate">{say(r.name_en, r.name_bn)}</span>
                             <span className="block text-xs text-mute">
                                 {t('{0} · {1} students', place(r.district), r.active)}
                             </span>

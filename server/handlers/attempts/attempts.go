@@ -32,6 +32,15 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	list := attempts.Items()
+	titles := make([]*string, len(list))
+	for i := range list {
+		titles[i] = &list[i].Title
+	}
+	if err := actions.SubjectsIn(r, lang.BanglaPage(r), titles...); err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Attempts/Index", inertia.Props{"attempts": attempts})
 }
 
@@ -339,6 +348,10 @@ func Show(r *web.Request) *web.Response {
 		if groups, err = actions.GroupsToShareIn(r, attempt.UserID); err != nil {
 			return web.Fail(err)
 		}
+	}
+
+	if err := actions.SubjectsIn(r, lang.BanglaPage(r), &attempt.Title); err != nil {
+		return web.Fail(err)
 	}
 
 	return inertia.Render("Attempts/Show", inertia.Props{

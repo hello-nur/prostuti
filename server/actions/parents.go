@@ -127,6 +127,7 @@ type ChildSummary struct {
 	LinkID      int64   `json:"link_id"`
 	Name        string  `json:"name"`
 	Group       string  `json:"group"`
+	GroupBn     string  `json:"group_bn"`
 	Streak      int     `json:"streak"`
 	BestStreak  int     `json:"best_streak"`
 	DaysActive  int     `json:"days_active"`
@@ -149,9 +150,9 @@ func SummaryOf(ctx context.Context, link models.GuardianLink) (ChildSummary, err
 	since := date.Now(ctx).Add(-7 * 24 * time.Hour)
 	s := ChildSummary{LinkID: link.ID, Name: firstName(child.Name), WeeklySMS: link.WeeklySMS, SMSLanguage: link.SMSLanguage}
 	if child.Student != nil && child.Student.Track != nil {
-		name, err := db.Table("tracks").WhereEq("slug", *child.Student.Track).Value[string](ctx, "name_en")
+		track, err := model.Query[models.Track]().WhereEq("slug", *child.Student.Track).First(ctx)
 		if err == nil {
-			s.Group = name
+			s.Group, s.GroupBn = track.NameEn, track.NameBn
 		}
 	}
 	streak, err := StreakOf(ctx, child.ID)

@@ -2,7 +2,7 @@
 
 {{define "content"}}
 <h1 class="text-2xl font-bold">{{.Subject.NameEn}} · <span lang="bn">{{.Subject.NameBn}}</span></h1>
-<p class="mt-1 text-mute">{{.Track.NameEn}} syllabus. Open a chapter for sample MCQs with answers.</p>
+<p class="mt-1 text-mute">{{if eq .Language "bn"}}<span lang="bn">{{.Track.NameBn}} সিলেবাস। উত্তরসহ নমুনা এমসিকিউ দেখতে একটি অধ্যায় খোলো।</span>{{else}}{{.Track.NameEn}} syllabus. Open a chapter for sample MCQs with answers.{{end}}</p>
 <ol class="card mt-6 divide-y divide-line">
     {{$base := print "/learn/" .Level.Slug "/" .Track.Slug "/" .Subject.Slug}}
     {{range .Chapters}}
