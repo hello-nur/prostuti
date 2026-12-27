@@ -21,6 +21,7 @@ export default function Chats({
     chat,
     contacts,
     search,
+    finds_students: findsStudents,
 }: {
     /** Where this person's chats are: the student site, the teacher panel or the admin panel. */
     base: string;
@@ -28,6 +29,8 @@ export default function Chats({
     chat: Chat | null;
     contacts?: Contact[];
     search?: string;
+    /** Whether this is an admin, who finds any student by name. */
+    finds_students: boolean;
 }) {
     const Layout = base === '/chats' ? AppLayout : base === '/teacher/chats' ? TeacherLayout : AdminLayout;
     const shown = useRef(0);
@@ -93,7 +96,12 @@ export default function Chats({
                         }}
                     />
                 ) : (
-                    <Contacts contacts={contacts ?? []} base={base} search={search ?? ''} />
+                    <Contacts
+                        contacts={contacts ?? []}
+                        base={base}
+                        search={search ?? ''}
+                        findsStudents={findsStudents}
+                    />
                 )}
             </div>
         </Layout>
@@ -149,7 +157,17 @@ const groupNames: Record<Kind, string> = {
     staff: t('Staff'),
 };
 
-function Contacts({ contacts, base, search }: { contacts: Contact[]; base: string; search: string }) {
+function Contacts({
+    contacts,
+    base,
+    search,
+    findsStudents,
+}: {
+    contacts: Contact[];
+    base: string;
+    search: string;
+    findsStudents: boolean;
+}) {
     const { errors } = usePage<SharedProps & { errors: Record<string, string> }>().props;
     const [text, setText] = useState(search);
     const kinds = (['friends', 'class', 'staff'] as const).filter((k) => contacts.some((c) => c.kind === k));
@@ -181,10 +199,15 @@ function Contacts({ contacts, base, search }: { contacts: Contact[]; base: strin
                 />
                 <button className="btn-soft">{t('Search')}</button>
             </form>
+            {findsStudents && !search && (
+                <p className="mt-2 text-sm text-mute">{t('Search a name to find any student.')}</p>
+            )}
             {errors.chat && <p className="mt-2 text-sm text-bad">{errors.chat}</p>}
             {kinds.map((k) => (
                 <div key={k} className="mt-4">
-                    <h3 className="text-sm font-semibold text-mute">{groupNames[k]}</h3>
+                    <h3 className="text-sm font-semibold text-mute">
+                        {k === 'class' && base !== '/chats' ? t('Students') : groupNames[k]}
+                    </h3>
                     <ul className="divide-y divide-line">
                         {contacts
                             .filter((c) => c.kind === k)
@@ -211,7 +234,9 @@ function Contacts({ contacts, base, search }: { contacts: Contact[]; base: strin
                 <p className="mt-4 text-sm text-mute">
                     {base === '/chats'
                         ? t('You can write to your friends and to the teachers of your classes.')
-                        : t('Nobody found.')}{' '}
+                        : findsStudents
+                          ? t('Nobody found.')
+                          : t('Nobody found. Here you find staff and the students of your classes.')}{' '}
                     {base === '/chats' && (
                         <Link href="/friends" className="font-medium text-pri hover:underline">
                             {t('Find friends')}

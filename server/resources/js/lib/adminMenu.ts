@@ -432,13 +432,13 @@ const places: AdminPlace[] = [
         items: [
             {
                 href: '/admin/chats',
-                label: 'Staff chat',
-                labelBn: 'স্টাফ চ্যাট',
-                hint: 'Write to teachers, admins and other staff',
+                label: 'Private chat',
+                labelBn: 'ব্যক্তিগত চ্যাট',
+                hint: 'Write to staff, and as an admin to any student',
                 icon: 'chat',
                 tone: 'blue',
                 needs: ['dashboard.view'],
-                also: 'private message talk',
+                also: 'staff chat message talk student',
             },
             {
                 href: '/admin/notices',
