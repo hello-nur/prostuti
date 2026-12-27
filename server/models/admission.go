@@ -1,6 +1,7 @@
 package models
 
 import (
+	"slices"
 	"time"
 
 	"go.laravel.com/db"
@@ -32,6 +33,11 @@ type AdmissionUnit struct {
 	UpdatedAt    time.Time         `json:"updated_at"`
 
 	Papers []AdmissionPaper `json:"papers,omitzero" model:"has_many"`
+}
+
+// BankOnly reports whether the unit's practice and mock tests leave out questions the AI wrote: units open to an Arts group.
+func (u *AdmissionUnit) BankOnly() bool {
+	return slices.ContainsFunc(u.Tracks.V, func(track string) bool { return slices.Contains(bankOnlyTracks, track) })
 }
 
 // AdmissionPaper is a unit's past paper on another site: where it is and what it holds, never its questions.

@@ -300,6 +300,8 @@ export const bn = {
     'Past exam questions, where we have them, and AI-written ones, spread across the chapters you picked. You have not seen any of them. A second AI checks every AI answer. Up to {0} at a time.':
         'বিগত পরীক্ষার প্রশ্ন, যেগুলো আমাদের কাছে আছে, আর AI-এর লেখা প্রশ্ন, বাছাই করা অধ্যায়গুলোতে ভাগ করা। এগুলো তুমি আগে দেখোনি। দ্বিতীয় একটি AI প্রতিটি AI প্রশ্নের উত্তর যাচাই করে। একবারে সর্বোচ্চ {0}টি।',
     'Published questions from the question bank.': 'প্রশ্ন ব্যাংকের প্রকাশিত প্রশ্ন।',
+    'Published questions from the question bank, without AI-written ones.':
+        'প্রশ্ন ব্যাংকের প্রকাশিত প্রশ্ন, AI-এর লেখা প্রশ্ন ছাড়া।',
     '{0} chapter{1} selected · {2} questions.': '{0}টি অধ্যায় বাছাই করা · {2}টি প্রশ্ন।',
     'Pick at least one chapter on the left.': 'অন্তত একটি অধ্যায় বেছে নাও।',
     Difficulty: 'কঠিনতা',

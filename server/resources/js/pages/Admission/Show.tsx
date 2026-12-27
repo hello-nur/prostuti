@@ -350,17 +350,48 @@ function Papers({ links, papers }: { links: PaperLink[]; papers: OwnPaper[] }) {
     );
 }
 
-/** Shares a number of questions evenly among subjects, none getting more than it has. */
-function share(total: number, subjects: UnitSubject[]): Record<ID, number> {
-    const counts: Record<ID, number> = {};
+// Subjects that belong to the same part of the real exam share that part's questions.
+const examPart: Record<string, string> = {
+    hsc_ban1: 'ban',
+    job_ban: 'ban',
+    job_eng: 'eng',
+    job_bd: 'gk_bd',
+    job_int: 'gk_int',
+};
+
+/** Splits a number evenly, the smallest first, none getting more than it has. */
+function split(total: number, sizes: { key: string; count: number }[]): Record<string, number> {
+    const parts: Record<string, number> = {};
     let left = total;
-    [...subjects]
+    [...sizes]
         .sort((a, b) => a.count - b.count)
         .forEach((s, i) => {
-            counts[s.id] = Math.min(s.count, Math.ceil(left / (subjects.length - i)));
-            left -= counts[s.id];
+            parts[s.key] = Math.min(s.count, Math.ceil(left / (sizes.length - i)));
+            left -= parts[s.key];
         });
-    return counts;
+    return parts;
+}
+
+/** Shares a number of questions evenly among the parts of the exam, and each part's among its subjects. */
+function share(total: number, subjects: UnitSubject[]): Record<ID, number> {
+    const parts = new Map<string, UnitSubject[]>();
+    subjects.forEach((s) => {
+        const part = examPart[s.slug] ?? s.slug;
+        parts.set(part, [...(parts.get(part) ?? []), s]);
+    });
+    const each = split(
+        total,
+        [...parts].map(([key, list]) => ({ key, count: list.reduce((n, s) => n + s.count, 0) })),
+    );
+    return Object.assign(
+        {},
+        ...[...parts].map(([part, list]) =>
+            split(
+                each[part],
+                list.map((s) => ({ key: s.id, count: s.count })),
+            ),
+        ),
+    );
 }
 
 function Mock({

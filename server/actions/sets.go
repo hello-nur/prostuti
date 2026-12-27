@@ -50,13 +50,16 @@ type candidate struct {
 	// Missed is whether they got it wrong that time; Due whether spaced review brings it back today.
 	Missed bool `db:"missed"`
 	Due    bool `db:"due"`
+	// Past is whether it came in a real exam that students may see named.
+	Past bool `db:"past"`
 }
 
 // composeSet picks a set without any AI. Practice brings back up to three in ten mistakes that are due for review; the
 // rest are questions the student has never met, shared among the chapters with more from the weaker ones, in a
 // difficulty mix that suits their level. A test has only new questions, shared evenly and mixed like a board paper.
-// When new questions run out, past mistakes come first and then the ones met longest ago.
-func composeSet(ctx context.Context, user *models.User, version string, base *model.Builder[models.Question], mode models.AttemptMode, count int) ([]int64, error) {
+// When new questions run out, past mistakes come first and then the ones met longest ago. With pastFirst, new
+// questions from real exams come before all others.
+func composeSet(ctx context.Context, user *models.User, version string, base *model.Builder[models.Question], mode models.AttemptMode, count int, pastFirst bool) ([]int64, error) {
 	ids, err := models.InVersion(base, version).Pluck[int64](ctx, "id")
 	if err != nil {
 		return nil, fmt.Errorf("load questions for a set: %w", err)
@@ -66,7 +69,8 @@ func composeSet(ctx context.Context, user *models.User, version string, base *mo
 	}
 	pool, err := db.Select[candidate](ctx, `select q.id, q.chapter_id, q.difficulty, coalesce(last.id, 0) as last_seen,
 			coalesce(not last.is_correct, false) as missed,
-			exists (select 1 from review_items r where r.question_id = q.id and r.user_id = ? and r.done_at is null and r.due_on <= ?) as due
+			exists (select 1 from review_items r where r.question_id = q.id and r.user_id = ? and r.done_at is null and r.due_on <= ?) as due,
+			exists (select 1 from question_sources where question_sources.question_id = q.id and `+models.ShownSourceSQL+`) as past
 		from questions q
 		left join lateral (select aa.id, aa.is_correct from attempt_answers aa join attempts a on a.id = aa.attempt_id
 			where aa.question_id = q.id and a.user_id = ? order by aa.id desc limit 1) last on true
@@ -87,7 +91,19 @@ func composeSet(ctx context.Context, user *models.User, version string, base *mo
 		level[id] = int(m.Level)
 	}
 
-	return arrange(pool, level, mode == models.Practice, count), nil
+	var picked []int64
+	if pastFirst {
+		var past []candidate
+		for _, c := range pool {
+			if c.Past && c.LastSeen == 0 {
+				past = append(past, c)
+			}
+		}
+		picked = arrange(past, level, mode == models.Practice, count)
+		pool = slices.DeleteFunc(pool, func(c candidate) bool { return slices.Contains(picked, c.ID) })
+	}
+
+	return append(picked, arrange(pool, level, mode == models.Practice, count-len(picked))...), nil
 }
 
 // arrange is composeSet's choice, apart from the database.

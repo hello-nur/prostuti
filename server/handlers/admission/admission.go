@@ -221,7 +221,7 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	user := models.CurrentUser(r)
-	in := actions.NewAttempt{Mode: models.AttemptMode(form.Mode), Version: models.BanglaVersion, Title: unit.Title() + ": মক টেস্ট"}
+	in := actions.NewAttempt{Mode: models.AttemptMode(form.Mode), Version: models.BanglaVersion, Title: unit.Title() + ": মক টেস্ট", BankOnly: unit.BankOnly()}
 	if track, err := model.Query[models.Track]().WhereEq("slug", user.TrackSlug()).First(r); err == nil {
 		in.TrackID = &track.ID
 	} else if !db.IsNotFound(err) {

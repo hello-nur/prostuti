@@ -140,6 +140,14 @@ func (u *User) TrackSlug() string {
 	return deref(u.Student.Track)
 }
 
+// bankOnlyTracks are the admission groups whose question-bank sets leave out questions the AI wrote: the Arts units.
+var bankOnlyTracks = []string{"du-b", "gst-arts"}
+
+// BankOnly reports whether the student's group gets no AI-written questions from the question bank.
+func (u *User) BankOnly() bool {
+	return slices.Contains(bankOnlyTracks, u.TrackSlug())
+}
+
 // LevelSlug is the level of the student's group, or "".
 func (u *User) LevelSlug() string {
 	if u.Student == nil {

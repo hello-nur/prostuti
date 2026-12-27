@@ -33,7 +33,7 @@ func AdmissionSubjects(ctx context.Context, unit models.AdmissionUnit) ([]Admiss
 	for i, s := range subjects {
 		ids[i] = s.ID
 	}
-	chapters, err := SubjectChaptersIn(ctx, models.BanglaVersion, ids)
+	chapters, err := SubjectChaptersIn(ctx, models.BanglaVersion, ids, unit.BankOnly())
 	if err != nil {
 		return nil, err
 	}

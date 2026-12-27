@@ -19,8 +19,10 @@ export default function Create({
     templates = [],
     category,
     mostAI = 30,
+    bankOnly = false,
 }: {
     mostAI?: number;
+    bankOnly?: boolean;
     track: Track;
     subjects: Subject[];
     chapters: Chapter[];
@@ -378,7 +380,9 @@ export default function Create({
                                       'Past exam questions, where we have them, and AI-written ones, spread across the chapters you picked. You have not seen any of them. A second AI checks every AI answer. Up to {0} at a time.',
                                       mostAI,
                                   )
-                                : t('Published questions from the question bank.')}
+                                : bankOnly
+                                  ? t('Published questions from the question bank, without AI-written ones.')
+                                  : t('Published questions from the question bank.')}
                         </p>
                         {ai && (
                             <p className="text-xs text-mute">
