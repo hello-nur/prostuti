@@ -8,11 +8,11 @@ import { t } from '@/lib/lang';
 export type Mark = 'open' | 'answered' | 'right' | 'wrong';
 
 export interface ListedQuestion {
-    id: number;
+    id: ID;
     number: number;
     stem: string;
     mark: Mark;
-    bookmark_id: number | null;
+    bookmark_id: ID | null;
     /** A few words under the preview, such as the marks an answer got. */
     note?: string;
 }
@@ -49,8 +49,8 @@ export default function QuestionList({
 }: {
     questions: ListedQuestion[];
     /** The ID of the question on screen. */
-    current?: number;
-    onPick: (id: number) => void;
+    current?: ID;
+    onPick: (id: ID) => void;
     footer?: ReactNode;
     /** Whether answers show as right or wrong. A running test and written questions only count what is answered. */
     graded?: boolean;
@@ -200,7 +200,7 @@ export function QuestionListButton({ onClick, className = '' }: { onClick: () =>
 }
 
 /** One small bar for each question, coloured by its answer. */
-export function MarkStrip({ questions, current }: { questions: ListedQuestion[]; current?: number }) {
+export function MarkStrip({ questions, current }: { questions: ListedQuestion[]; current?: ID }) {
     return (
         <div aria-hidden="true" className={`flex h-2 flex-1 ${questions.length > 40 ? 'gap-px' : 'gap-1'}`}>
             {questions.map((q) => (

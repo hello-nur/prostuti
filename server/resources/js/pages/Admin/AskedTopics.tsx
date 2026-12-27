@@ -4,7 +4,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import { can, type SharedProps } from '@/types';
 
 interface Subject {
-    id: number;
+    id: ID;
     slug: string;
     name_en: string;
     name_bn: string;
@@ -12,7 +12,7 @@ interface Subject {
 }
 
 interface Paper {
-    id: number;
+    id: ID;
     exam: string;
     board: string;
     year: number;
@@ -24,13 +24,13 @@ interface Paper {
 }
 
 interface Topic {
-    id: number;
+    id: ID;
     number: number;
     chapter: string;
     name: string;
     hidden: boolean;
     questions: number;
-    paper_ids: number[];
+    paper_ids: ID[];
 }
 
 const setHidden = (url: string, hidden: boolean) => router.put(url, { hidden }, { preserveScroll: true });
@@ -64,7 +64,7 @@ export default function AskedTopics({
         return () => clearInterval(timer);
     }, [searching]);
     const chapters = [...new Map(topics.map((x) => [x.number, x.chapter])).entries()];
-    const name = (id: number) => {
+    const name = (id: ID) => {
         const p = papers.find((x) => x.id === id);
         return p ? `${p.board} ${p.year}` : '';
     };

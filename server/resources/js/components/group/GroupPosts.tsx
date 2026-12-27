@@ -112,8 +112,8 @@ function Composer({ group, subjects, url }: { group: Group; subjects: SubjectOpt
     const [body, setBody] = useState('');
     const [writing, setWriting] = useState(false);
     const [open, setOpen] = useState<'chapter' | 'ready' | null>(feed.typed ? null : 'ready');
-    const [subject, setSubject] = useState<number | null>(null);
-    const [chapter, setChapter] = useState<number | null>(null);
+    const [subject, setSubject] = useState<ID | null>(null);
+    const [chapter, setChapter] = useState<ID | null>(null);
     const [files, setFiles] = useState<File[]>([]);
     const [problem, setProblem] = useState('');
     const [sent, setSent] = useState<number | null>(null);
@@ -675,7 +675,7 @@ function AskBoard({
     url: string;
     onDone: () => void;
 }) {
-    const [subject, setSubject] = useState(subjects[0]?.id ?? 0);
+    const [subject, setSubject] = useState(subjects[0]?.id ?? '');
     return (
         <div className="mt-2 space-y-2 rounded-xl bg-pri-soft p-3 text-sm">
             <p>
@@ -686,7 +686,7 @@ function AskBoard({
                     className="field"
                     aria-label={t('Subject')}
                     value={subject}
-                    onChange={(e) => setSubject(Number(e.target.value))}
+                    onChange={(e) => setSubject(e.target.value)}
                 >
                     {subjects.map((s) => (
                         <option key={s.id} value={s.id}>

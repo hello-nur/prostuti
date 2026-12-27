@@ -1,5 +1,5 @@
 export interface Member {
-    id: number;
+    id: ID;
     name: string;
     avatar_icon: string | null;
     online: boolean;
@@ -8,19 +8,19 @@ export interface Member {
 }
 
 export interface Practice {
-    id: number;
+    id: ID;
     subject_en: string;
     subject_bn: string;
     chapter: string | null;
     questions: number;
     created_at: string;
-    attempt_id: number | null;
+    attempt_id: ID | null;
     finished: boolean;
     /** How many members finished. */
     done: number;
     top: {
         rank: number;
-        user_id: number;
+        user_id: ID;
         name: string;
         correct: number;
         me: boolean;
@@ -28,7 +28,7 @@ export interface Practice {
 }
 
 export interface Task {
-    id: number;
+    id: ID;
     subject_en: string;
     subject_bn: string;
     number: number;
@@ -38,8 +38,8 @@ export interface Task {
 }
 
 export interface WeakChapter {
-    chapter_id: number;
-    subject_id: number;
+    chapter_id: ID;
+    subject_id: ID;
     subject_en: string;
     subject_bn: string;
     chapter: string;
@@ -47,8 +47,8 @@ export interface WeakChapter {
 }
 
 export interface GroupFile {
-    id: number;
-    post_id: number;
+    id: ID;
+    post_id: ID;
     name: string;
     size: number;
     width: number;
@@ -61,19 +61,19 @@ export interface GroupFile {
 }
 
 export interface Post {
-    id: number;
-    user_id: number;
+    id: ID;
+    user_id: ID;
     name: string;
     avatar_icon: string | null;
     mine: boolean;
     kind: 'text' | 'ready' | 'share';
     body: string;
     body_bn: string | null;
-    chapter_id: number | null;
+    chapter_id: ID | null;
     chapter: string | null;
     subject_en: string | null;
     subject_bn: string | null;
-    best_id: number | null;
+    best_id: ID | null;
     asked: boolean;
     pinned: boolean;
     edited: boolean;
@@ -110,7 +110,7 @@ export interface Feed {
 }
 
 export interface Group {
-    id: number;
+    id: ID;
     name: string;
     key: string;
     invite_code: string;
@@ -132,11 +132,11 @@ export interface Group {
     /** False while the member still has to agree to the rules. */
     agreed: boolean;
     can_open: boolean;
-    owner_id: number;
+    owner_id: ID;
     muted: boolean;
     people: Member[];
     asking: Member[];
-    friends: { user_id: number; name: string; online: boolean }[];
+    friends: { user_id: ID; name: string; online: boolean }[];
     practices: Practice[];
     tasks: Task[];
     weak: WeakChapter[];
@@ -147,16 +147,16 @@ export interface Group {
 }
 
 export interface SubjectOption {
-    id: number;
+    id: ID;
     slug: string;
     name_en: string;
     name_bn: string;
-    chapters: { id: number; number: number; name: string }[];
+    chapters: { id: ID; number: number; name: string }[];
 }
 
 /** A public group as students outside it see it. */
 export interface OpenGroup {
-    id: number;
+    id: ID;
     name: string;
     key: string;
     about: string;

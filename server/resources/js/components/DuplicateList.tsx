@@ -8,7 +8,7 @@ export default function DuplicateList({
     duplicates,
     canReview,
 }: {
-    questionId: number;
+    questionId: ID;
     duplicates: Duplicate[];
     canReview: boolean;
 }) {

@@ -7,10 +7,12 @@ import type { PaperLink } from '@/types';
 /** Three taps to a real board paper: SSC or HSC, the subject, then the year, which opens on the site that has it. */
 export default function PaperFinder({
     links,
+    order,
     level,
     onLevel,
 }: {
     links: PaperLink[];
+    order: string[];
     level: 'ssc' | 'hsc';
     onLevel: (level: 'ssc' | 'hsc') => void;
 }) {
@@ -19,10 +21,7 @@ export default function PaperFinder({
         setSubject(next);
         window.scrollTo(0, 0);
     };
-    // The list was added in syllabus order, so a subject's first row says where it belongs.
-    const subjects = [...links]
-        .sort((a, b) => a.id - b.id)
-        .filter((l, i, all) => all.findIndex((other) => other.subject_en === l.subject_en) === i);
+    const subjects = order.flatMap((name) => links.find((l) => l.subject_en === name) ?? []);
     const papers = links.filter((l) => l.subject_en === subject);
 
     return (

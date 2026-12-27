@@ -2,7 +2,7 @@ import MathText from '@/components/MathText';
 import { t } from '@/lib/lang';
 
 export interface CQPartInfo {
-    id: number;
+    id: ID;
     part: number;
     prompt: string;
     marks: number;
@@ -10,8 +10,8 @@ export interface CQPartInfo {
 }
 
 export interface CQAnswerPart {
-    id: number;
-    cq_part_id: number;
+    id: ID;
+    cq_part_id: ID;
     answer: string | null;
     has_image: boolean;
     ai_marks: number | null;
@@ -41,7 +41,7 @@ export function CQPartResult({
     info: CQPartInfo;
     kind?: string;
     part: CQAnswerPart | undefined;
-    answerId: number;
+    answerId: ID;
     children?: React.ReactNode;
 }) {
     const marks = part ? (part.teacher_marks ?? part.ai_marks) : 0;

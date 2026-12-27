@@ -4,8 +4,8 @@ import { dateLocale, say, t } from '@/lib/lang';
 
 /** Homework a teacher gave, with how the class is doing. */
 export interface Homework {
-    id: number;
-    classroom_id: number;
+    id: ID;
+    classroom_id: ID;
     class_name: string;
     kind: 'practice' | 'mock' | 'chapter';
     title: string;

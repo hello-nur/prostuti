@@ -9,14 +9,14 @@ interface Counts {
 }
 
 interface ChapterRow extends Counts {
-    id: number;
+    id: ID;
     number: number;
     name: string;
     curriculum: string;
 }
 
 interface SubjectRow extends Counts {
-    id: number;
+    id: ID;
     slug: string;
     name_en: string;
     name_bn: string;
@@ -25,7 +25,7 @@ interface SubjectRow extends Counts {
 }
 
 interface TrackRow {
-    id: number;
+    id: ID;
     name_en: string;
     name_bn: string;
     active: boolean;
@@ -34,7 +34,7 @@ interface TrackRow {
 }
 
 interface LevelRow {
-    id: number;
+    id: ID;
     name_en: string;
     name_bn: string;
     tracks: TrackRow[];

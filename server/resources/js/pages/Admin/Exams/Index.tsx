@@ -14,7 +14,7 @@ interface Filters {
     search: string;
     status: string;
     kind: string;
-    track_id: number;
+    track_id: ID;
 }
 
 export default function Index({
@@ -32,7 +32,7 @@ export default function Index({
     const { errors } = usePage().props;
     const apply = (changes: Partial<Filters>) => {
         const next = { ...filters, ...changes };
-        const query = Object.fromEntries(Object.entries(next).filter(([, value]) => value !== '' && value !== 0));
+        const query = Object.fromEntries(Object.entries(next).filter(([, value]) => value !== ''));
         router.get('/admin/exams', query, { preserveState: true, replace: true });
     };
 
@@ -91,7 +91,7 @@ export default function Index({
                 <select
                     className="field"
                     value={filters.track_id || ''}
-                    onChange={(event) => apply({ track_id: Number(event.target.value) })}
+                    onChange={(event) => apply({ track_id: event.target.value })}
                     aria-label="Filter by student group"
                 >
                     <option value="">All groups</option>

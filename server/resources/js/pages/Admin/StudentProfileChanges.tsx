@@ -11,15 +11,15 @@ type Status = 'pending' | 'approved' | 'rejected' | 'applied' | 'cancelled';
 type Decision = 'approved' | 'rejected';
 
 interface Person {
-    id: number;
+    id: ID;
     name: string;
     email: string | null;
     phone?: string | null;
 }
 
 interface Request {
-    id: number;
-    user_id: number;
+    id: ID;
+    user_id: ID;
     from_track: string;
     from_class_no: number | null;
     to_track: string;
@@ -120,7 +120,7 @@ export default function StudentProfileChanges({
     const [refreshing, setRefreshing] = useState(false);
     const [busy, setBusy] = useState(false);
     const [detailsFor, setDetailsFor] = useState<Request | null>(null);
-    const [menu, setMenu] = useState<{ id: number; anchor: HTMLButtonElement } | null>(null);
+    const [menu, setMenu] = useState<{ id: ID; anchor: HTMLButtonElement } | null>(null);
     const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
     const menuRef = useRef<HTMLDivElement>(null);
     const menuId = useId();

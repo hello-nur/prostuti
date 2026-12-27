@@ -3,7 +3,6 @@ package adminexams
 
 import (
 	"maps"
-	"strconv"
 	"strings"
 	"time"
 
@@ -17,7 +16,9 @@ import (
 
 	"app/actions"
 	"app/catalog"
+	"app/links"
 	"app/models"
+	"app/permissions"
 )
 
 // LocalTime is how the datetime-local field sends a time: Bangladesh time, without a zone.
@@ -51,7 +52,13 @@ func Index(r *web.Request) *web.Response {
 	}
 	now := date.Now(r)
 
-	query := model.Query[models.Exam]().
+	access, err := models.CurrentUser(r).Access(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	scopes, everywhere := access.Scopes(permissions.ExamsManage)
+
+	query := actions.InTrackScope(model.Query[models.Exam](), "track_id", scopes, everywhere).
 		With("track.level").
 		WithCount("questions")
 	search := strings.TrimSpace(filters.Search)
@@ -337,7 +344,7 @@ type Find struct {
 
 // search finds published MCQs of the exam's subjects by their text or number that are not in the exam yet.
 func search(r *web.Request, examID int64, subjects []int64, text string) ([]examQuestion, error) {
-	id, _ := strconv.ParseInt(strings.TrimPrefix(strings.TrimSpace(text), "#"), 10, 64)
+	id := links.Number(r, "Question", text)
 
 	return db.Select[examQuestion](r, `select 0 as id, 0 as position, q.id as question_id, q.stem, q.subject_id, s.name_en as subject,
 			c.name as chapter, q.difficulty, q.status

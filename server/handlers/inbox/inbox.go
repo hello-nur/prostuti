@@ -11,6 +11,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/links"
 	"app/models"
 	"app/settings"
 )
@@ -24,6 +25,11 @@ func Data(r *web.Request, user *models.User) (map[string]any, error) {
 	data, err := choices(r, user)
 	if err != nil {
 		return nil, err
+	}
+	for i, m := range messages {
+		if m.URL != nil {
+			messages[i].URL = new(links.AppPath(r, *m.URL))
+		}
 	}
 	data["messages"], data["unread"] = messages, unread
 

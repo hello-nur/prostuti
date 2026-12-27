@@ -4,7 +4,7 @@ import { say, t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
 
 interface Row {
-    id: number;
+    id: ID;
     subject: string;
     subject_bn: string;
     host: string;
@@ -44,7 +44,7 @@ export default function Battles({
     invites: Row[];
     open: Row[];
     past: Row[];
-    subjects: { id: number; name_en: string; name_bn: string }[];
+    subjects: { id: ID; name_en: string; name_bn: string }[];
 }) {
     const [refused, setRefused] = useState<Record<string, string>>({});
     const create = useForm({ subject_id: subjects[0]?.id ?? 0 });
@@ -118,7 +118,7 @@ export default function Battles({
                         <select
                             className="field mt-1"
                             value={create.data.subject_id}
-                            onChange={(e) => create.setData('subject_id', Number(e.target.value))}
+                            onChange={(e) => create.setData('subject_id', e.target.value)}
                         >
                             {subjects.map((s) => (
                                 <option key={s.id} value={s.id}>

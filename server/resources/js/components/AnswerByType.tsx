@@ -3,7 +3,7 @@ import MathText from '@/components/MathText';
 import { t } from '@/lib/lang';
 
 export interface TypedOption {
-    id: number;
+    id: ID;
     text: string;
     image?: string | null;
     is_correct?: boolean;
@@ -11,13 +11,13 @@ export interface TypedOption {
 }
 
 export interface TypedResponse {
-    order?: number[];
+    order?: ID[];
     pairs?: string[];
     text?: string;
 }
 
 export interface TypedQuestion {
-    id: number;
+    id: ID;
     type: string;
     options: TypedOption[];
     pairs?: string[] | null;
@@ -82,7 +82,7 @@ function Fill({ q, revealed, locked, onAnswer }: Props) {
 function Order({ q, revealed, locked, onAnswer }: Props) {
     const byId = new Map(q.options.map((o) => [o.id, o]));
     const start = q.response?.order?.filter((id) => byId.has(id)) ?? [];
-    const [order, setOrder] = useState<number[]>(
+    const [order, setOrder] = useState<ID[]>(
         start.length === q.options.length ? start : q.options.map((o) => o.id),
     );
     const move = (i: number, by: number) => {

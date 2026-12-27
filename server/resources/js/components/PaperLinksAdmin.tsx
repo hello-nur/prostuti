@@ -132,7 +132,7 @@ function PaperForm({
     boards,
     onDone,
 }: {
-    id?: number;
+    id?: ID;
     fields: Fields;
     tracks: Track[];
     boards: string[];

@@ -21,7 +21,7 @@ export default function TeacherHome({
     homework,
     waiting,
 }: {
-    classes: { id: number; name: string; members_count?: number }[];
+    classes: { id: ID; name: string; members_count?: number }[];
     homework: Homework[];
     /** Student questions nobody has answered yet. */
     waiting: number;

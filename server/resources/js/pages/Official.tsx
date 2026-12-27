@@ -9,7 +9,7 @@ import type { OfficialItem, OfficialKind, OfficialSource, Paginated, PaperLink }
 
 interface Filters {
     kind: OfficialKind;
-    source: number;
+    source: ID;
     levels: string;
 }
 
@@ -75,7 +75,7 @@ export default function Official({
                     <select
                         className="field"
                         value={filters.source || ''}
-                        onChange={(e) => open({ source: Number(e.target.value) })}
+                        onChange={(e) => open({ source: e.target.value })}
                     >
                         <option value="">{t('Every site')}</option>
                         {sources

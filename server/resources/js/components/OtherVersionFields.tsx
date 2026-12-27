@@ -34,7 +34,7 @@ export default function OtherVersionFields({
     onChange,
     error,
 }: {
-    questionId?: number;
+    questionId?: ID;
     original: Original;
     value: OtherVersion;
     onChange: (value: OtherVersion) => void;

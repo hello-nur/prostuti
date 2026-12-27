@@ -147,7 +147,7 @@ with sync_playwright() as p:
     shot(app, "battle-app-countdown")
     step("Both see the countdown")
 
-    expect(host).to_have_url(re.compile(r"/tests/\d+$"), timeout=20000)
+    expect(host).to_have_url(re.compile(r"/tests/[0-9A-Za-z]{17}$"), timeout=20000)
     expect(app.locator("#timer")).to_be_visible(timeout=20000)
     mine = [q.strip() for q in sql("select string_agg(aa.question_id::text, ',' order by aa.position) from attempt_answers aa join attempts a on a.id = aa.attempt_id where a.mode = 'battle' group by a.id order by a.id desc limit 2").split("\n")]
     assert len(mine) == 2 and mine[0] == mine[1], mine

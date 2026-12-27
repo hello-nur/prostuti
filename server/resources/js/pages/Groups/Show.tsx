@@ -29,7 +29,7 @@ export default function GroupPage({
     group: Group;
     subjects: SubjectOption[];
     /** The subjects that have questions to practise. */
-    playable: number[];
+    playable: ID[];
 }) {
     const { auth, errors } = usePage<SharedProps & { errors: Record<string, string> }>().props;
     const [tab, setTab] = useState<Tab>('posts');

@@ -7,7 +7,7 @@ import { dateLocale, t } from '@/lib/lang';
 import type { SharedProps, Paginated } from '@/types';
 
 interface Snap {
-    id: number;
+    id: ID;
     status: string;
     read: string | null;
     created_at: string;

@@ -8,11 +8,11 @@ interface Audience {
     levels: string[];
     tracks: string[];
     districts: string[];
-    schools: number[];
+    schools: ID[];
 }
 
 interface Campaign {
-    id: number;
+    id: ID;
     title_en: string;
     title_bn: string;
     audience: Audience | null;
@@ -59,7 +59,7 @@ export default function Campaigns({
     campaigns: Paginated<Campaign>;
     levels: Level[];
     districts: string[];
-    schools: { id: number; name_en: string; district: string }[];
+    schools: { id: ID; name_en: string; district: string }[];
 }) {
     const form = useForm({
         title_en: '',
@@ -205,8 +205,8 @@ export default function Campaigns({
                     <select
                         multiple
                         className="field h-32"
-                        value={form.data.audience.schools.map(String)}
-                        onChange={(e) => pick('schools', multi(e).map(Number))}
+                        value={form.data.audience.schools}
+                        onChange={(e) => pick('schools', multi(e))}
                     >
                         {schools.map((s) => (
                             <option key={s.id} value={s.id}>

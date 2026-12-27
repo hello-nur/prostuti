@@ -5,13 +5,13 @@ import AdminLayout from '@/layouts/AdminLayout';
 import type { Chapter, Subject } from '@/types';
 
 interface PaperSource {
-    id: number;
+    id: ID;
     paper_item: string | null;
-    question?: { id: number; stem: string; status: string; subject?: Subject; chapter?: Chapter };
+    question?: { id: ID; stem: string; status: string; subject?: Subject; chapter?: Chapter };
 }
 
 interface Paper {
-    id: number;
+    id: ID;
     source_key: string;
     title_en: string;
     title_bn: string;
@@ -272,17 +272,13 @@ function AddExisting({ url }: { url: string }) {
             className="card mt-3 flex flex-wrap items-end gap-3 p-4 text-sm"
             onSubmit={(e) => {
                 e.preventDefault();
-                form.transform((d) => ({ ...d, question_id: Number(d.question_id) }));
                 form.post(url, { preserveScroll: true, onSuccess: () => form.reset() });
             }}
         >
             <label>
-                <span className="font-medium">Question already in the bank, by number</span>
+                <span className="font-medium">Question already in the bank, by the code after # on its card</span>
                 <input
                     className="field mt-1"
-                    type="number"
-                    min={1}
-                    placeholder="1234"
                     value={form.data.question_id}
                     onChange={(e) => form.setData('question_id', e.target.value)}
                     required

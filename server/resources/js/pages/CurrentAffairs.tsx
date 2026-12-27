@@ -6,10 +6,10 @@ import { t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
 
 interface Topic {
-    topic_id: number;
+    topic_id: ID;
     name: string;
     month: string;
-    subject_id: number;
+    subject_id: ID;
     subject: string;
     questions: number;
 }

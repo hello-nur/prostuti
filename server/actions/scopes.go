@@ -1,6 +1,7 @@
 package actions
 
 import (
+	"context"
 	"strings"
 
 	"go.laravel.com/model"
@@ -123,4 +124,55 @@ func InQuestionScope[T any](q *model.Builder[T], column string, scopes []models.
 	}
 
 	return q
+}
+
+// StudentsWithin is the SQL condition that keeps the user ids in column to the students the signed-in staff member holds
+// the permission for. It is empty when they hold it for every student.
+func StudentsWithin(ctx context.Context, permission, column string) (string, []any, error) {
+	access, err := models.CurrentUser(ctx).Access(ctx)
+	if err != nil {
+		return "", nil, err
+	}
+	scopes, everywhere := access.Scopes(permission)
+	if everywhere {
+		return "", nil, nil
+	}
+	sql, args := studentScopeSQL(column, scopes)
+
+	return sql, args, nil
+}
+
+// InTrackScope limits a query to rows whose track is in the scopes. Rows for every track are left out.
+func InTrackScope[T any](q *model.Builder[T], column string, scopes []models.Scope, everywhere bool) *model.Builder[T] {
+	if everywhere {
+		return q
+	}
+	var ors []string
+	var args []any
+	for _, s := range scopes {
+		ands := []string{"true"}
+		for _, f := range []struct {
+			sql    string
+			values []string
+		}{
+			{"t.slug = any(?)", s.Tracks},
+			{"l.slug = any(?)", s.Levels},
+			{"exists (select 1 from subject_track st join subjects sb on sb.id = st.subject_id where st.track_id = t.id and sb.slug = any(?))", s.Subjects},
+		} {
+			if len(f.values) > 0 {
+				ands = append(ands, f.sql)
+				args = append(args, f.values)
+			}
+		}
+		if len(ands) == 1 {
+			// A scope of only districts or schools says nothing about tracks.
+			return q
+		}
+		ors = append(ors, "("+strings.Join(ands, " and ")+")")
+	}
+	if len(ors) == 0 {
+		return q.WhereRaw("1 = 0")
+	}
+
+	return q.WhereRaw(column+" in (select t.id from tracks t join levels l on l.id = t.level_id where "+strings.Join(ors, " or ")+")", args...)
 }

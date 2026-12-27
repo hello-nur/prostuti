@@ -1,7 +1,7 @@
 import type { Chapter, Subject } from '@/types';
 
 export interface AdminOption {
-    id: number;
+    id: ID;
     position: number;
     text: string;
     is_correct: boolean;
@@ -37,7 +37,7 @@ export const kindText: Record<QuestionKind, string> = {
 };
 
 export interface AdminPart {
-    id: number;
+    id: ID;
     part: number;
     prompt: string;
     model_answer: string | null;
@@ -45,13 +45,13 @@ export interface AdminPart {
 }
 
 export interface AdminSource {
-    id: number;
+    id: ID;
     exam: string;
     board: string | null;
     year: number | null;
     institution: string | null;
     unit: string | null;
-    paper_id: number | null;
+    paper_id: ID | null;
     paper_item: string | null;
 }
 
@@ -65,11 +65,11 @@ export interface QuestionVersion {
 }
 
 export interface AdminQuestion {
-    id: number;
+    id: ID;
     type: QuestionKind;
-    subject_id: number;
-    chapter_id: number;
-    topic_id: number | null;
+    subject_id: ID;
+    chapter_id: ID;
+    topic_id: ID | null;
     stem: string;
     image_url: string | null;
     audio_url?: string | null;
@@ -96,27 +96,27 @@ export interface AdminQuestion {
     translation?: QuestionVersion | null;
     subject?: Subject;
     chapter?: Chapter;
-    creator?: { id: number; name: string } | null;
+    creator?: { id: ID; name: string } | null;
     reviewed_at?: string | null;
-    merged_into?: number | null;
+    merged_into?: ID | null;
 }
 
 export interface Duplicate {
-    id: number;
+    id: ID;
     stem: string;
     status: string;
     score: number;
 }
 
 export interface Report {
-    id: number;
-    question_id: number;
+    id: ID;
+    question_id: ID;
     reason: string;
     note: string | null;
     status: string;
     created_at: string;
     question?: AdminQuestion;
-    user?: { id: number; name: string; email: string } | null;
+    user?: { id: ID; name: string; email: string } | null;
 }
 
 export const statusTone: Record<string, string> = {

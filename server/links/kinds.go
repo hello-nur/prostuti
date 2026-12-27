@@ -1,0 +1,388 @@
+package links
+
+import (
+	"maps"
+	"slices"
+	"strings"
+)
+
+// Kind is what a number counts, named after its model, so the letters of a question never open a study group.
+type Kind string
+
+// params are what the numbers in the routes' addresses count, by the parameter's name. An address that uses a name for
+// something else is in paramsOf, and the parameters that are no record's number are in plainParams. A test fails when a
+// new route's parameter is in none of them.
+var params = map[string]Kind{
+	"answer":         "CQAnswer",
+	"article":        "HelpArticle",
+	"assignment":     "Assignment",
+	"attempt":        "Attempt",
+	"badge":          "Badge",
+	"batch":          "AIBatch",
+	"battle":         "Battle",
+	"bookmark":       "Bookmark",
+	"campaign":       "Campaign",
+	"challenge":      "Challenge",
+	"change":         "StudentProfileChange",
+	"chapter":        "Chapter",
+	"chat":           "Chat",
+	"circular":       "Circular",
+	"class":          "Classroom",
+	"exam":           "Exam",
+	"experiment":     "Experiment",
+	"file":           "StudyGroupFile",
+	"friend":         "Friendship",
+	"group":          "StudyGroup",
+	"help_article":   "HelpArticle",
+	"item":           "OfficialItem",
+	"level":          "Level",
+	"link":           "GuardianLink",
+	"message":        "ChatMessage",
+	"mock_template":  "MockTemplate",
+	"notice":         "Notice",
+	"pack":           "QuestionPack",
+	"paper":          "QuestionPaper",
+	"part":           "CQAnswerPart",
+	"post":           "StudyGroupPost",
+	"practice":       "StudyGroupPractice",
+	"quest":          "Quest",
+	"question":       "Question",
+	"question_paper": "QuestionPaper",
+	"report":         "Report",
+	"result":         "ResultSource",
+	"role":           "Role",
+	"routine":        "ExamRoutine",
+	"sample":         "QualitySample",
+	"saved":          "SavedResult",
+	"school":         "School",
+	"snap":           "Snap",
+	"source":         "OfficialSource",
+	"speaking":       "IELTSSpeaking",
+	"sponsor":        "Sponsor",
+	"student":        "User",
+	"study_group":    "StudyGroup",
+	"subject":        "Subject",
+	"task":           "StudyGroupTask",
+	"teacher":        "TeacherApplication",
+	"ticket":         "SupportTicket",
+	"topic":          "Topic",
+	"track":          "Track",
+	"unit":           "AdmissionUnit",
+	"user":           "User",
+	"writing":        "IELTSWriting",
+}
+
+// paramsOf are the parameters of single addresses that count something else than their name does elsewhere. An empty kind
+// is a slug, a code or a signed address.
+var paramsOf = map[string]Kind{
+	"/admin/admission/papers/{paper}":                            "AdmissionPaper",
+	"/admission/{unit}":                                          "",
+	"/admin/asked-topics/papers/{paper}":                         "AskedPaper",
+	"/admin/asked-topics/{topic}":                                "AskedTopic",
+	"/admin/board-answers/{answer}":                              "BoardAnswer",
+	"/admin/board/{question}":                                    "BoardQuestion",
+	"/admin/official/papers/{paper}":                             "PaperLink",
+	"/admin/question-papers/{question_paper}/questions/{source}": "QuestionSource",
+	"/ask/{question}":                                            "BoardQuestion",
+	"/books/{subject}":                                           "",
+	"/cards/{user}":                                              "",
+	"/ielts/speaking/{speaking}/answers/{answer}":                "SpeakingAnswer",
+	"/inbox/{message}":                                           "InboxMessage",
+	"/learn/{level}":                                             "",
+	"/learn/{level}/{track}":                                     "",
+	"/learn/{level}/{track}/{subject}":                           "",
+	"/learn/{level}/{track}/{subject}/{chapter}":                 "",
+	"/notifications/unsubscribe/{user}":                          "",
+	"/subjects/{subject}":                                        "",
+	"/teacher/papers/{paper}":                                    "TeacherPaper",
+	"/teacher/question-answers/{answer}":                         "BoardAnswer",
+	"/teacher/questions/{question}":                              "BoardQuestion",
+	"/tutor/chats/{chat}":                                        "",
+	"/tutor/messages/{message}":                                  "TutorMessage",
+}
+
+// plainParams are parameters that are never the number of a record.
+var plainParams = []string{"token", "provider", "id", "hash", "page", "version", "kind", "ref", "path"}
+
+// public are the pages for everyone, which search engines list under their numbers. They open with letters too.
+var public = map[string]bool{"/sheets/{chapter}": true, "/circulars/{circular}": true}
+
+// paramKind is what the parameter at the end of address counts, where address is a route's pattern up to that parameter.
+func paramKind(address, param string) Kind {
+	if kind, ok := paramsOf[address]; ok {
+		return kind
+	}
+
+	return params[param]
+}
+
+// fields are what the numbers in a page's props and in its forms and queries count, by the field's name without _id or
+// _ids. For a field that is just id, it is the name of the field that holds it, with a list's s taken off. An empty
+// kind is a place, which is the same for everyone.
+var fields = map[string]Kind{
+	"admission_unit":       "AdmissionUnit",
+	"ai_batch":             "AIBatch",
+	"ai_chapter":           "Chapter",
+	"answer":               "CQAnswer",
+	"application":          "TeacherApplication",
+	"article":              "HelpArticle",
+	"asked_topic":          "AskedTopic",
+	"assignee":             "User",
+	"assignment":           "Assignment",
+	"attempt":              "Attempt",
+	"badge":                "Badge",
+	"batch":                "AIBatch",
+	"batches":              "AIBatch",
+	"battle":               "Battle",
+	"best":                 "StudyGroupPost",
+	"board_question":       "BoardQuestion",
+	"bookmark":             "Bookmark",
+	"calls":                "AIRequest",
+	"campaign":             "Campaign",
+	"card":                 "ConceptCard",
+	"card_topic":           "Topic",
+	"challenge":            "Challenge",
+	"chapter":              "Chapter",
+	"chat":                 "Chat",
+	"chat_message":         "ChatMessage",
+	"circular":             "Circular",
+	"class":                "Classroom",
+	"classes":              "Classroom",
+	"classroom":            "Classroom",
+	"comment":              "StudyGroupPost",
+	"cq_answer":            "CQAnswer",
+	"cq_part":              "CQPart",
+	"creator":              "User",
+	"district":             "",
+	"division":             "",
+	"duplicate":            "Question",
+	"exam":                 "Exam",
+	"experiment":           "Experiment",
+	"file":                 "StudyGroupFile",
+	"first_reviewer":       "User",
+	"friend":               "User",
+	"friendship":           "Friendship",
+	"from":                 "User",
+	"from_attempt":         "Attempt",
+	"from_chapter":         "Chapter",
+	"group":                "StudyGroup",
+	"guardian":             "User",
+	"high":                 "User",
+	"homework":             "Assignment",
+	"host":                 "User",
+	"ielts_speaking":       "IELTSSpeaking",
+	"league":               "League",
+	"level":                "Level",
+	"link":                 "GuardianLink",
+	"low":                  "User",
+	"message":              "InboxMessage",
+	"metro":                "",
+	"notice":               "Notice",
+	"option":               "Option",
+	"owner":                "User",
+	"pack":                 "QuestionPack",
+	"paper":                "QuestionPaper",
+	"parent":               "StudyGroupPost",
+	"people":               "User",
+	"post":                 "StudyGroupPost",
+	"practice":             "StudyGroupPractice",
+	"prompt":               "Question",
+	"quest":                "Quest",
+	"question":             "Question",
+	"report":               "Report",
+	"reported":             "User",
+	"reporter":             "User",
+	"result":               "ResultSource",
+	"result_source":        "ResultSource",
+	"reviewer":             "User",
+	"role":                 "Role",
+	"routine":              "ExamRoutine",
+	"saved":                "SavedResult",
+	"school":               "School",
+	"second_reviewer":      "User",
+	"snap":                 "Snap",
+	"sponsor":              "Sponsor",
+	"staff":                "User",
+	"student":              "User",
+	"study_group":          "StudyGroup",
+	"study_group_post":     "StudyGroupPost",
+	"study_group_practice": "StudyGroupPractice",
+	"subject":              "Subject",
+	"support_ticket":       "SupportTicket",
+	"task":                 "StudyGroupTask",
+	"teacher":              "User",
+	"template":             "MockTemplate",
+	"text":                 "ChapterReading",
+	"ticket":               "SupportTicket",
+	"to":                   "User",
+	"to_attempt":           "Attempt",
+	"to_chapter":           "Chapter",
+	"topic":                "Topic",
+	"track":                "Track",
+	"translation":          "QuestionTranslation",
+	"union":                "",
+	"unit":                 "AdmissionUnit",
+	"upazila":              "",
+	"user":                 "User",
+	"version":              "Track",
+	"writing":              "IELTSWriting",
+}
+
+// fieldsOf are the fields of one page, or under one field, that count something else, and the few that hold numbers of
+// records under another name. They are written as an Unknown error names them: the page or the route, a colon, and the
+// path to the field without the places in lists. Without a page, it is the end of the path. {} stands for the names in an
+// object that are numbers of records.
+var fieldsOf = map[string]Kind{
+	"/admin/ai-services/people:people/id": "User",
+	"/ai-queue:done/id":                   "InboxMessage",
+	"Admin/Admission:ahead{}":             "AdmissionUnit",
+	"Admin/Admission:units/papers/id":     "AdmissionPaper",
+	"people":                              "User",
+	"batch/requests/id":                   "AIRequest",
+	"batches/requests/id":                 "AIRequest",
+	"batches/data/requests/id":            "AIRequest",
+	"mapped_from":                         "Chapter",
+	"Admin/Syllabus:studied":              "Subject",
+	"Attempts/Show:fresh":                 "Topic",
+	"Creative/Answer:past/id":             "CQAnswer",
+	"sitting/id":                          "Attempt",
+	"Exams/Index:mocks/data/id":           "Exam",
+	"Exams/Index:past/data/id":            "Exam",
+	"IELTS/Writing:past/data/id":          "IELTSWriting",
+	"Progress/Show:progress/tests/id":     "Attempt",
+
+	"IELTS/Speaking:current":                          "IELTSSpeaking",
+	"Admin/Syllabus:open":                             "Subject",
+	"filters/source":                                  "OfficialSource",
+	"chosen":                                          "Option",
+	"response/order":                                  "Option",
+	"assigned_to":                                     "User",
+	"merged_into":                                     "Question",
+	"copied_from":                                     "Question",
+	"replaced_by":                                     "Track",
+	"Admin/App:errors/data/id":                        "ClientError",
+	"Admin/Adaptive:flagged/data/id":                  "Question",
+	"Admin/AskedTopics:papers/id":                     "AskedPaper",
+	"Admin/AskedTopics:topics/id":                     "AskedTopic",
+	"Admin/AskedTopics:topics/paper_ids":              "AskedPaper",
+	"Admin/Audit:logs/data/id":                        "AuditLog",
+	"Admin/Audit:logs/data/subject_id":                "",
+	"Admin/Board:items/data/id":                       "BoardQuestion",
+	"audience/schools":                                "School",
+	"Admin/ChatChecks:checks/data/around/id":          "ChatMessage",
+	"Admin/ChatChecks:checks/data/id":                 "ChatMessage",
+	"Admin/ChatChecks:class_chats/data/id":            "Chat",
+	"Admin/Circulars:followers{}":                     "Circular",
+	"Admin/ClassChat:lines/id":                        "ChatMessage",
+	"Admin/Curriculum:chosen/id":                      "Track",
+	"Admin/Curriculum:pairs/new/id":                   "Subject",
+	"Admin/Curriculum:pairs/new_chapters/id":          "Chapter",
+	"Admin/Curriculum:pairs/old/id":                   "Subject",
+	"Admin/Curriculum:pairs/old_chapters/id":          "Chapter",
+	"Admin/Exams/Edit:found/id":                       "ExamQuestion",
+	"Admin/Exams/Edit:questions/id":                   "ExamQuestion",
+	"Admin/Exams/Show:questions/id":                   "ExamQuestion",
+	"Admin/Official:items/data/id":                    "OfficialItem",
+	"Admin/Official:papers/id":                        "PaperLink",
+	"Admin/Quality:disagreements/id":                  "QualitySample",
+	"Admin/Quality:pending/id":                        "QualitySample",
+	"Admin/StudentProfileChanges:requests/data/id":    "StudentProfileChange",
+	"Admin/Students:students/data/student/id":         "Student",
+	"Admin/Syllabus:studied{}":                        "Track",
+	"Admin/Users:users/data/roles/id":                 "UserRole",
+	"Admin/Users:users/data/student/id":               "Student",
+	"Admission/Index:exams/id":                        "Circular",
+	"Admission/Show:exams/id":                         "Circular",
+	"Admission/Show:links/id":                         "PaperLink",
+	"Admission/Show:mastery{}":                        "Chapter",
+	"Battles/Index:invites/id":                        "Battle",
+	"Battles/Index:open/id":                           "Battle",
+	"Battles/Index:past/id":                           "Battle",
+	"Board/Index:items/data/id":                       "BoardQuestion",
+	"Board/Show:item/id":                              "BoardQuestion",
+	"Bookmarks/Index:bookmarks/data/id":               "Question",
+	"Admin/Saved/Index:bookmarks/data/id":             "Question",
+	"Chats:chat/messages/id":                          "ChatMessage",
+	"Chats:chat/seen_id":                              "ChatMessage",
+	"Creative/Index:results{}":                        "Question",
+	"Dashboard:live/id":                               "Exam",
+	"Dashboard:recent/id":                             "Attempt",
+	"Dashboard:unfinished/id":                         "Attempt",
+	"ExamCalendar:exams/id":                           "Circular",
+	"Exams/Index:live/id":                             "Exam",
+	"Groups/Door:banned/id":                           "StudyGroup",
+	"Groups/Index:open/data/id":                       "StudyGroup",
+	"Groups/Show:group/asking/id":                     "User",
+	"Groups/Show:group/feed/posts/best_id":            "StudyGroupPost",
+	"Groups/Show:group/feed/posts/comments/parent_id": "StudyGroupPost",
+	"Groups/Show:group/queue/id":                      "StudyGroupPost",
+	"Groups/Show:playable":                            "Subject",
+	"Home:samples/id":                                 "Question",
+	"IELTS/Speaking:past/data/id":                     "IELTSSpeaking",
+	"IELTS/SpeakingTest:test/id":                      "IELTSSpeaking",
+	"Mistakes:due/id":                                 "Question",
+	"Official:items/data/id":                          "OfficialItem",
+	"Official:papers/id":                              "PaperLink",
+	"Papers/Index:links/id":                           "PaperLink",
+	"Papers/Show:questions/id":                        "Question",
+	"Placement:last/id":                               "Attempt",
+	"Profile/Class:studyChange/id":                    "StudentProfileChange",
+	"Reading/Show:after/id":                           "Chapter",
+	"Reading/Show:before/id":                          "Chapter",
+	"Results/Index:sources/data/id":                   "ResultSource",
+	"SchoolBattle:mine/school_id":                     "School",
+	"Snap/Index:recent/data/id":                       "Snap",
+	"Subjects/Show:creative{}":                        "Chapter",
+	"Subjects/Show:mastery{}":                         "Chapter",
+	"Teacher/Homework/Show:missed/id":                 "Question",
+	"Teacher/Papers/Index:papers/data/id":             "TeacherPaper",
+	"Teacher/Papers/Show:paper/id":                    "TeacherPaper",
+	"Teacher/Questions:items/data/id":                 "BoardQuestion",
+	"Tutor/Index:messages/chat_id":                    "TutorChat",
+	"Tutor/Index:messages/id":                         "TutorMessage",
+	"Tutor/Saved:answers/data/id":                     "TutorMessage",
+	"Tutor/Saved:answers/id":                          "TutorMessage",
+	"canPublishSubjectIDs":                            "Subject",
+	"item/answers/id":                                 "BoardAnswer",
+	"item/answers/question_id":                        "BoardQuestion",
+	"items/data/answers/id":                           "BoardAnswer",
+	"items/data/answers/question_id":                  "BoardQuestion",
+	"items/data/source/id":                            "OfficialSource",
+	"items/data/source_id":                            "OfficialSource",
+	"sources/id":                                      "OfficialSource",
+	"paper/sources/id":                                "QuestionSource",
+	"parts/id":                                        "CQAnswerPart",
+	"question/parts/id":                               "CQPart",
+	"question/sources/id":                             "QuestionSource",
+	"questions/data/sources/id":                       "QuestionSource",
+	"reporter/others/id":                              "SupportTicket",
+	"test/answers/id":                                 "SpeakingAnswer",
+	"ticket/messages/id":                              "SupportTicketMessage",
+	"tickets/data/messages/id":                        "SupportTicketMessage",
+}
+
+// asWritten is the record of old and new values that the audit log shows as it was written.
+const asWritten = "Admin/Audit:logs/data/changes"
+
+// address reports whether a field may hold the address of one of the site's own pages.
+func address(name string) bool {
+	return name == "url" || name == "href" || name == "link" || name == "path" || strings.HasSuffix(name, "_url")
+}
+
+// kinds are all kinds.
+var kinds = func() []Kind {
+	seen := map[Kind]bool{}
+	for _, table := range []map[string]Kind{params, paramsOf, fields, fieldsOf} {
+		for _, kind := range table {
+			seen[kind] = true
+		}
+	}
+	delete(seen, "")
+
+	return slices.Sorted(maps.Keys(seen))
+}()
+
+// idField reports whether a field holds the number of a record.
+func idField(name string) bool {
+	return name == "id" || name == "ids" || strings.HasSuffix(name, "_id") || strings.HasSuffix(name, "_ids")
+}

@@ -4,7 +4,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import type { Paginated } from '@/types';
 
 interface Classroom {
-    id: number;
+    id: ID;
     name: string;
     invite_code: string;
     members_count?: number;

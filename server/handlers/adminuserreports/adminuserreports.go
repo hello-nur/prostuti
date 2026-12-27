@@ -4,6 +4,7 @@ package adminuserreports
 import (
 	"context"
 
+	"go.laravel.com/auth"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -29,9 +30,17 @@ type Row struct {
 	Warnings   int     `json:"warnings" db:"warnings"`
 }
 
-// Open lists students with open reports, the most reported first.
+// Open lists the students this staff member looks after who have open reports, the most reported first.
 func Open(ctx context.Context, page pagination.Page) (*pagination.Paginator[Row], error) {
-	total, err := db.SelectOne[int](ctx, "select cast(count(distinct reported_id) as integer) from user_reports where status = ?", models.UserReportOpen)
+	where, args, err := actions.StudentsWithin(ctx, permissions.StudentsEdit, "r.reported_id")
+	if err != nil {
+		return nil, err
+	}
+	if where != "" {
+		where = " and " + where
+	}
+	total, err := db.SelectOne[int](ctx, "select cast(count(distinct r.reported_id) as integer) from user_reports r where r.status = ?"+where,
+		append([]any{models.UserReportOpen}, args...)...)
 	if err != nil {
 		return nil, err
 	}
@@ -41,8 +50,8 @@ func Open(ctx context.Context, page pagination.Page) (*pagination.Paginator[Row]
 			string_agg(nullif(r.reason, ''), ' · ') as reasons,
 			cast((select count(*) from user_reports w where w.reported_id = r.reported_id and w.status = ?) as integer) as warnings
 		from user_reports r join users u on u.id = r.reported_id
-		where r.status = ? group by r.reported_id, u.name, u.blocked_at order by reports desc, r.reported_id limit ? offset ?`,
-		models.UserReportWarned, models.UserReportOpen, page.Size, page.Offset())
+		where r.status = ?`+where+` group by r.reported_id, u.name, u.blocked_at order by reports desc, r.reported_id limit ? offset ?`,
+		append(append([]any{models.UserReportWarned, models.UserReportOpen}, args...), page.Size, page.Offset())...)
 	if err != nil {
 		return nil, err
 	}
@@ -73,7 +82,14 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	target, err := models.StudentTarget(r, user.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
 	me := models.CurrentUser(r)
+	if !me.Can(r, permissions.StudentsEdit, target) {
+		return web.Fail(auth.DenyAsNotFound())
+	}
 	status := map[string]string{"warn": models.UserReportWarned, "block": models.UserReportBlocked, "dismiss": models.UserReportDismissed}[form.Action]
 
 	switch form.Action {

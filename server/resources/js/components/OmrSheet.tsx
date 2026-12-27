@@ -6,7 +6,7 @@ import type { SharedProps } from '@/types';
 import Icon from '@/components/Icon';
 
 export interface SampleQuestion {
-    id: number;
+    id: ID;
     subject: { en: string; bn: string };
     stem: string;
     options: string[];

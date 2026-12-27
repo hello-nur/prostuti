@@ -7,14 +7,14 @@ import AppLayout from '@/layouts/AppLayout';
 import type { SharedProps, Paginated } from '@/types';
 
 interface Prompt {
-    id: number;
+    id: ID;
     task: number;
     stem: string;
     image: string | null;
 }
 
 interface Past {
-    id: number;
+    id: ID;
     task: number;
     status: string;
     words: number;
@@ -74,7 +74,7 @@ export default function Writing({
                         <select
                             className="field mt-1"
                             value={form.data.question_id}
-                            onChange={(e) => form.setData('question_id', Number(e.target.value))}
+                            onChange={(e) => form.setData('question_id', e.target.value)}
                         >
                             {prompts.map((p) => (
                                 <option key={p.id} value={p.id}>

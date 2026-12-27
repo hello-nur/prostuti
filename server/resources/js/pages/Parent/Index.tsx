@@ -4,7 +4,7 @@ import { t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
 
 export interface ChildSummary {
-    link_id: number;
+    link_id: ID;
     name: string;
     group: string;
     streak: number;

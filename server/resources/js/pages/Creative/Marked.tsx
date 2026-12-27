@@ -17,8 +17,8 @@ export default function Marked({
     wait = null,
     problem = '',
 }: {
-    answer: { id: number; status: string };
-    question: { id: number; type: string; stem: string; parts: CQPartInfo[] };
+    answer: { id: ID; status: string };
+    question: { id: ID; type: string; stem: string; parts: CQPartInfo[] };
     image: string | null;
     parts: CQAnswerPart[];
     total: number;

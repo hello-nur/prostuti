@@ -1,28 +1,28 @@
 import { dateLocale, t } from '@/lib/lang';
 
 export interface BoardAnswer {
-    id: number;
-    question_id: number;
+    id: ID;
+    question_id: ID;
     teacher: string;
-    teacher_id: number;
+    teacher_id: ID;
     /** The AI tutor wrote this answer; checked_by names the teacher who confirmed it. */
     by_ai: boolean;
     checked_by: string | null;
     body: string;
     hidden: boolean;
-    card_topic_id: number | null;
+    card_topic_id: ID | null;
     created_at: string;
 }
 
 export interface BoardItem {
-    id: number;
+    id: ID;
     asker: string;
     mine: boolean;
-    subject_id: number;
+    subject_id: ID;
     subject: string;
     subject_slug: string;
     subject_bn: string;
-    chapter_id: number | null;
+    chapter_id: ID | null;
     chapter: string | null;
     chapter_no: number | null;
     body: string;

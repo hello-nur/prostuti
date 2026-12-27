@@ -5,7 +5,7 @@ import MathText from '@/components/MathText';
 import TeacherLayout from '@/layouts/TeacherLayout';
 import { t } from '@/lib/lang';
 
-function Override({ answerId, part, max }: { answerId: number; part: CQAnswerPart; max: number }) {
+function Override({ answerId, part, max }: { answerId: ID; part: CQAnswerPart; max: number }) {
     const [marks, setMarks] = useState(String(part.teacher_marks ?? part.ai_marks ?? 0));
 
     return (
@@ -46,7 +46,7 @@ export default function CQAnswerShow({
     max,
     student,
 }: {
-    answer: { id: number; status: string };
+    answer: { id: ID; status: string };
     question: { type: string; stem: string; parts: CQPartInfo[] };
     parts: CQAnswerPart[];
     total: number;

@@ -8,8 +8,8 @@ export default function BookmarkButton({
     bookmarkId,
     round = false,
 }: {
-    questionId: number;
-    bookmarkId: number | null;
+    questionId: ID;
+    bookmarkId: ID | null;
     /** A round picture button, for a question's corner and the question list. */
     round?: boolean;
 }) {

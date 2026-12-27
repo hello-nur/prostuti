@@ -95,6 +95,10 @@ var All = []Permission{
 	{Key: AdaptiveManage, Group: "questions", En: "Tune adaptive difficulty and switch it on per group", Bn: "অ্যাডাপ্টিভ কাঠিন্য ঠিক করা ও বিভাগে চালু করা"},
 }
 
+// WholeSite are the permissions over things that belong to no level, subject, district or school. A role limited to some of
+// those does not carry them.
+var WholeSite = []string{SettingsEdit, AISettings, RolesManage, StaffManage, AuditView}
+
 // Keys lists every permission key.
 func Keys() []string {
 	keys := make([]string, len(All))

@@ -5,7 +5,7 @@ import { dateLocale, t } from '@/lib/lang';
 import type { Paginated } from '@/types';
 
 interface Row {
-    id: number;
+    id: ID;
     status: string;
     created_at: string;
     user?: { name: string };

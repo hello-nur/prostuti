@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import MathText from '@/components/MathText';
 
 export interface PaperQuestion {
-    id: number;
+    id: ID;
     type: 'mcq' | 'cq';
     stem: string;
     image: string | null;
@@ -12,7 +12,7 @@ export interface PaperQuestion {
 }
 
 export interface Paper {
-    id: number;
+    id: ID;
     school: string;
     title: string;
     minutes: number;

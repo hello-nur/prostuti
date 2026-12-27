@@ -7,12 +7,12 @@ import TeacherLayout from '@/layouts/TeacherLayout';
 import { say, t } from '@/lib/lang';
 
 interface Named {
-    id: number;
+    id: ID;
     name_en: string;
     name_bn: string;
 }
 interface Subject extends Named {
-    chapters: { id: number; number: number; name: string; questions: number }[];
+    chapters: { id: ID; number: number; name: string; questions: number }[];
 }
 interface Level extends Named {
     subjects: Subject[];
@@ -40,18 +40,18 @@ export default function GiveHomework({
     levels,
     subject_id,
 }: {
-    classroom: { id: number; name: string };
+    classroom: { id: ID; name: string };
     levels: Level[];
     /** The subject this teacher used last. */
-    subject_id: number | null;
+    subject_id: ID | null;
 }) {
     const usual = levels.find((l) => l.subjects.some((s) => s.id === subject_id));
-    const [levelId, setLevelId] = useState<number | null>(usual?.id ?? null);
+    const [levelId, setLevelId] = useState<ID | null>(usual?.id ?? null);
     const [ownDate, setOwnDate] = useState(false);
     const form = useForm<{
         kind: Kind;
-        subject_id: number | null;
-        chapter_id: number | null;
+        subject_id: ID | null;
+        chapter_id: ID | null;
         count: number;
         minutes: number | null;
         due_at: string;
@@ -112,7 +112,7 @@ export default function GiveHomework({
                                 className="field"
                                 value={levelId ?? ''}
                                 onChange={(e) => {
-                                    setLevelId(Number(e.target.value) || null);
+                                    setLevelId(e.target.value || null);
                                     form.setData((old) => ({ ...old, subject_id: null, chapter_id: null }));
                                 }}
                             >
@@ -133,7 +133,7 @@ export default function GiveHomework({
                                 onChange={(e) =>
                                     form.setData((old) => ({
                                         ...old,
-                                        subject_id: Number(e.target.value) || null,
+                                        subject_id: e.target.value || null,
                                         chapter_id: null,
                                     }))
                                 }
@@ -152,7 +152,7 @@ export default function GiveHomework({
                                 className="field"
                                 disabled={!subject}
                                 value={d.chapter_id ?? ''}
-                                onChange={(e) => form.setData('chapter_id', Number(e.target.value) || null)}
+                                onChange={(e) => form.setData('chapter_id', e.target.value || null)}
                             >
                                 <option value="">{d.kind === 'chapter' ? t('Choose') : t('The whole book')}</option>
                                 {subject?.chapters.map((c) => (

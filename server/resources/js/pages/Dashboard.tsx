@@ -27,7 +27,7 @@ interface Dose {
     answered: number;
     started: boolean;
     finished: boolean;
-    attempt_id: number | null;
+    attempt_id: ID | null;
 }
 
 interface Rules {
@@ -48,7 +48,7 @@ interface GuideStep {
 }
 
 interface SubjectMastery {
-    subject_id: number;
+    subject_id: ID;
     chapters: number;
     strong: number;
     mastered: number;
@@ -651,7 +651,7 @@ function Stat({ label, value }: { label: string; value: string | number }) {
 }
 
 interface RoutinePaper {
-    id: number;
+    id: ID;
     paper_name_en: string;
     paper_name_bn: string;
     starts_at: string;

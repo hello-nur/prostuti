@@ -23,7 +23,7 @@ const nameOf = (task: AITask) =>
           : names[task.kind];
 
 /** Messages already shown, kept over page visits so that none appears twice. */
-const told = new Set<number>();
+const told = new Set<ID>();
 
 /**
  * What the AI is still doing for the student, on every page: they can leave a request and see when it is ready. It asks

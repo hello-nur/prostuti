@@ -19,6 +19,7 @@ interface Filters {
 
 export default function Index({
     links,
+    link_subjects,
     papers,
     total,
     page,
@@ -30,6 +31,8 @@ export default function Index({
     subjects,
 }: {
     links: PaperLink[];
+    /** The English names of their subjects, in syllabus order. */
+    link_subjects: string[];
     papers: PastPaper[];
     total: number;
     page: number;
@@ -57,7 +60,7 @@ export default function Index({
                     : t('Choose a paper, then read it, practise it, or sit it with a timer.')}
             </p>
 
-            {level && <PaperFinder links={links} level={level} onLevel={(l) => open({ level: l })} />}
+            {level && <PaperFinder links={links} order={link_subjects} level={level} onLevel={(l) => open({ level: l })} />}
 
             {/* A student with board papers above sees this part only once there is something in it. */}
             {(!level || total > 0 || narrowed) && (

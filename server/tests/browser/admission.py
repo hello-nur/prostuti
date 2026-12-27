@@ -73,7 +73,7 @@ with sync_playwright() as p:
         page.get_by_role("button", name="অধ্যায় বাছাই").first.click()
         fits(page, f"admission-practice-{label}")
         page.get_by_role("button", name=re.compile("তাপগতিবিদ্যা")).click()
-        expect(page).to_have_url(re.compile(r"/tests/\d+$"))
+        expect(page).to_have_url(re.compile(r"/tests/[0-9A-Za-z]{17}$"))
         page.go_back()
         step(f"{label}: a chapter opens as practice")
 
@@ -96,7 +96,7 @@ with sync_playwright() as p:
         page.get_by_role("button", name="0.5", exact=True).click()
         fits(page, f"admission-mock-{label}")
         page.get_by_role("button", name="মক টেস্ট শুরু করো: 6টি প্রশ্ন, 12 মিনিট").click()
-        expect(page).to_have_url(re.compile(r"/tests/\d+$"))
+        expect(page).to_have_url(re.compile(r"/tests/[0-9A-Za-z]{17}$"))
         fits(page, f"admission-mock-running-{label}")
         step(f"{label}: the student's own mock test starts")
 

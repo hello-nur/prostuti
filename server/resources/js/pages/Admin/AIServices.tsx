@@ -12,7 +12,7 @@ interface Service {
     own_keys: boolean;
     students: boolean;
     teachers: boolean;
-    people: number[] | null;
+    people: ID[] | null;
     per_day: number;
     key_url: string;
     steps_en: string;
@@ -36,7 +36,7 @@ interface Added {
 
 /** One person's own limit for the site's keys in 24 hours. */
 interface PersonLimit {
-    id: number;
+    id: ID;
     per_day: number;
 }
 
@@ -63,7 +63,7 @@ interface Settings {
 }
 
 interface Person {
-    id: number;
+    id: ID;
     name: string;
     role: string;
     contact: string;
@@ -1093,11 +1093,11 @@ function PeoplePicker({
     label?: string;
     help?: string;
     /** What to show beside each picked person. */
-    extra?: (id: number, name: string) => ReactNode;
-    picked: number[];
+    extra?: (id: ID, name: string) => ReactNode;
+    picked: ID[];
     known: Person[];
     onPick: (person: Person) => void;
-    onRemove: (id: number) => void;
+    onRemove: (id: ID) => void;
 }) {
     const [q, setQ] = useState('');
     const [found, setFound] = useState<Person[] | null>(null);

@@ -3,10 +3,10 @@ import { useMemo, useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 import type { MockTemplate, Subject, TemplatePart, Track } from '@/types';
 
-type Link = { track_id: number; subject_id: number };
+type Link = { track_id: ID; subject_id: ID };
 
 const blank = {
-    track_id: 0,
+    track_id: '',
     name_en: '',
     name_bn: '',
     duration_minutes: 60,
@@ -109,7 +109,7 @@ function TemplateForm({
     const form = useForm(
         template
             ? {
-                  track_id: template.track_id ?? 0,
+                  track_id: template.track_id ?? '',
                   name_en: template.name_en,
                   name_bn: template.name_bn,
                   duration_minutes: template.duration_minutes,
@@ -129,7 +129,7 @@ function TemplateForm({
         return { own: first, rest: subjects.filter((s) => !own.includes(s.id)) };
     }, [links, subjects, data.track_id]);
 
-    const setTrack = (id: number) => {
+    const setTrack = (id: ID) => {
         const own = links.filter((l) => l.track_id === id).map((l) => ({ subject_id: l.subject_id, count: 0 }));
         setData({ ...data, track_id: id, distribution: data.distribution.length ? data.distribution : own });
     };
@@ -155,8 +155,8 @@ function TemplateForm({
             <h2 className="font-semibold">{template ? 'Edit template' : 'New template'}</h2>
             <label className="block text-sm font-medium">
                 Group
-                <select className="field mt-1" value={data.track_id} onChange={(e) => setTrack(Number(e.target.value))}>
-                    <option value={0}>Every group</option>
+                <select className="field mt-1" value={data.track_id} onChange={(e) => setTrack(e.target.value)}>
+                    <option value="">Every group</option>
                     {tracks.map((t) => (
                         <option key={t.id} value={t.id}>
                             {t.name_en}
@@ -226,9 +226,9 @@ function TemplateForm({
                                 aria-label="Subject"
                                 className="field flex-1"
                                 value={p.subject_id}
-                                onChange={(e) => setPart(i, { subject_id: Number(e.target.value) })}
+                                onChange={(e) => setPart(i, { subject_id: e.target.value })}
                             >
-                                <option value={0}>Choose a subject</option>
+                                <option value="">Choose a subject</option>
                                 {[...ordered.own, ...ordered.rest].map((s) => (
                                     <option
                                         key={s.id}
@@ -266,7 +266,7 @@ function TemplateForm({
                 <button
                     type="button"
                     className="btn-soft mt-2 py-1.5"
-                    onClick={() => setData('distribution', [...data.distribution, { subject_id: 0, count: 10 }])}
+                    onClick={() => setData('distribution', [...data.distribution, { subject_id: '', count: 10 }])}
                 >
                     Add subject
                 </button>

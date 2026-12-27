@@ -18,7 +18,7 @@ interface Pool {
 }
 
 interface PoolChapter {
-    id: number;
+    id: ID;
     number: number;
     name: string;
     mcq: number;
@@ -48,7 +48,7 @@ interface SubjectPool {
 
 /** What the AI does for a chapter, or how that ended: reading its pages, or writing one type of question. */
 interface Work {
-    chapter_id: number;
+    chapter_id: ID;
     kind: 'book' | 'mcq' | 'cq';
     status: AIBatch['status'];
     /** Pages read or questions saved, of total. */
@@ -137,12 +137,12 @@ export default function QuestionPools({
             {form.errors[key] && <span className="text-xs text-bad">{form.errors[key]}</span>}
         </label>
     );
-    const workOf = (chapter: number, kind: Work['kind']) =>
+    const workOf = (chapter: ID, kind: Work['kind']) =>
         work.find((w) => w.chapter_id === chapter && w.kind === kind);
-    const write = (chapter: number, type: 'mcq' | 'cq') =>
+    const write = (chapter: ID, type: 'mcq' | 'cq') =>
         router.post(`/admin/question-pools/${chapter}`, { type }, { preserveScroll: true });
 
-    const read = (chapter: number) =>
+    const read = (chapter: ID) =>
         router.post(`/admin/question-pools/${chapter}/book`, {}, { preserveScroll: true });
 
     return (
@@ -407,7 +407,7 @@ function Stock({ have, goal, wait }: { have: number; goal: number; wait: number 
 
 /** Everything the AI is working on, with how far it is. */
 function WorkingNow({ work, subjects }: { work: Work[]; subjects: SubjectPool[] }) {
-    const nameOf = (id: number) => {
+    const nameOf = (id: ID) => {
         for (const s of subjects) {
             const c = s.chapters.find((x) => x.id === id);
             if (c) return `${s.name_en} · ${c.number}. ${c.name}`;
@@ -488,7 +488,7 @@ function Source({
     chapter: PoolChapter;
     work?: Work;
     canRead: boolean;
-    read: (chapter: number) => void;
+    read: (chapter: ID) => void;
 }) {
     if (c.text) return 'Chapter text';
     if (!c.pages) return 'No text or book pages yet, not filled';

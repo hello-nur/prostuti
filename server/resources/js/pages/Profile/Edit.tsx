@@ -17,7 +17,7 @@ import AppLayout from '@/layouts/AppLayout';
 import type { AuthUser, EarnedBadge, SharedProps, KeyService } from '@/types';
 
 type SchoolChoice = {
-    id: number;
+    id: ID;
     name_en: string;
     name_bn: string;
     district: string;
@@ -882,7 +882,7 @@ function ServiceKey({ service, saved, open }: { service: KeyService; saved: stri
 
 interface ParentLinks {
     code: string;
-    guardians: { link_id: number; name: string; since: string }[];
+    guardians: { link_id: ID; name: string; since: string }[];
 }
 
 /** SendToParent shares the link that opens the parents' guide with the student's code filled in. */

@@ -5,7 +5,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import { useLive } from '@/lib/live';
 
 interface Row {
-    subject_id: number;
+    subject_id: ID;
     name_en: string;
     name_bn: string;
     slug: string;

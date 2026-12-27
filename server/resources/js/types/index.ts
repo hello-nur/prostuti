@@ -11,7 +11,7 @@ export const roleText: Record<Role, string> = {
 };
 
 export interface AuthUser {
-    id: number;
+    id: ID;
     name: string;
     email: string | null;
     phone: string | null;
@@ -139,7 +139,7 @@ export interface AITask {
 }
 
 export interface Level {
-    id: number;
+    id: ID;
     slug: string;
     name_en: string;
     name_bn: string;
@@ -147,8 +147,8 @@ export interface Level {
 }
 
 export interface Track {
-    id: number;
-    level_id: number;
+    id: ID;
+    level_id: ID;
     slug: string;
     name_en: string;
     name_bn: string;
@@ -157,7 +157,7 @@ export interface Track {
 }
 
 export interface Subject {
-    id: number;
+    id: ID;
     slug: string;
     name_en: string;
     name_bn: string;
@@ -173,8 +173,8 @@ export interface Subject {
 }
 
 export interface Chapter {
-    id: number;
-    subject_id: number;
+    id: ID;
+    subject_id: ID;
     number: number;
     name: string;
     /** What each version calls the chapter, when that is not name. */
@@ -197,8 +197,8 @@ export type TopicChoice = Pick<Topic, 'id' | 'chapter_id' | 'name'>;
 
 export interface Topic {
     card?: ConceptCard | null;
-    id: number;
-    chapter_id: number;
+    id: ID;
+    chapter_id: ID;
     name: string;
     questions_count?: number;
     video_url?: string | null;
@@ -213,7 +213,7 @@ export interface Video {
 }
 
 export interface Attempt {
-    id: number;
+    id: ID;
     mode: 'practice' | 'mock' | 'exam' | 'ai' | 'daily' | 'placement' | 'battle';
     ai_status: 'pending' | 'ready' | 'failed' | null;
     ai_error: string | null;
@@ -229,16 +229,16 @@ export interface Attempt {
     wrong: number;
     score: number;
     created_at: string;
-    exam_id?: number | null;
-    paper_id?: number | null;
+    exam_id?: ID | null;
+    paper_id?: ID | null;
 }
 
 export interface Exam {
-    id: number;
+    id: ID;
     title: string;
     description: string | null;
     kind: 'mock' | 'live';
-    track_id: number | null;
+    track_id: ID | null;
     duration_minutes: number;
     negative_mark: number;
     starts_at: string | null;
@@ -256,7 +256,7 @@ export interface Exam {
 
 export interface RankRow {
     rank: number;
-    user_id: number;
+    user_id: ID;
     name: string;
     district: string | null;
     score: number;
@@ -273,7 +273,7 @@ export interface NextPlace {
 }
 
 export interface Notice {
-    id: number;
+    id: ID;
     title: string;
     body: string;
     link: string | null;
@@ -284,7 +284,7 @@ export interface Notice {
 }
 
 export interface ResultSource {
-    id: number;
+    id: ID;
     title: string;
     kind: string;
     official_url: string | null;
@@ -296,8 +296,8 @@ export interface ResultSource {
 }
 
 export interface SavedResult {
-    id: number;
-    result_source_id: number | null;
+    id: ID;
+    result_source_id: ID | null;
     title: string;
     roll: string;
     outcome: string;
@@ -324,7 +324,7 @@ export function dhakaTime(iso: string, withDate = true): string {
 
 /** An admission or job exam with its dates. Days are midnight UTC of the day in Bangladesh; exam_time is like "10:00". */
 export interface ExamDates {
-    id: number;
+    id: ID;
     kind: 'admission' | 'job';
     title_en: string;
     title_bn: string;
@@ -341,7 +341,7 @@ export interface ExamDates {
 }
 
 export interface AIRequest {
-    id: number;
+    id: ID;
     purpose: string;
     provider: string;
     model: string;
@@ -355,9 +355,9 @@ export interface AIRequest {
 export type AIBatchStatus = 'queued' | 'running' | 'done' | 'failed';
 
 export interface AIBatch {
-    id: number;
-    user_id: number | null;
-    chapter_id: number;
+    id: ID;
+    user_id: ID | null;
+    chapter_id: ID;
     type?: string;
     count: number;
     difficulty: number;
@@ -382,7 +382,7 @@ export interface Paginated<T> {
 }
 
 export interface CardOption {
-    id: number;
+    id: ID;
     text: string;
     is_correct: boolean;
 }
@@ -395,7 +395,7 @@ export interface CardPart {
 }
 
 export interface StudyCard {
-    id: number;
+    id: ID;
     type: 'mcq' | 'cq' | 'structured' | 'truefalse';
     stem: string;
     image: string | null;
@@ -407,12 +407,12 @@ export interface StudyCard {
     parts: CardPart[] | null;
     explanation: string | null;
     sources: string[] | null;
-    bookmark_id: number | null;
+    bookmark_id: ID | null;
 }
 
 /** PastPaper is a whole past paper that students can read, practise or sit. */
 export interface PastPaper {
-    id: number;
+    id: ID;
     title_en: string;
     title_bn: string;
     exam: string;
@@ -428,7 +428,7 @@ export interface PastPaper {
 }
 
 export interface HelpArticle {
-    id: number;
+    id: ID;
     slug: string;
     category: string;
     title_en: string;
@@ -448,16 +448,16 @@ export interface TicketCategory {
 }
 
 export interface TicketMessage {
-    id: number;
+    id: ID;
     from_staff: boolean;
     body: string;
     created_at: string;
-    user?: { id: number; name: string };
+    user?: { id: ID; name: string };
 }
 
 /** The person who sent a report, for the staff who answer it. */
 export interface Reporter {
-    id: number;
+    id: ID;
     name: string;
     email: string | null;
     email_verified: boolean;
@@ -473,7 +473,7 @@ export interface Reporter {
     reports: number;
     others:
         | {
-              id: number;
+              id: ID;
               message: string;
               status: TicketStatus;
               created_at: string;
@@ -500,9 +500,9 @@ export interface Reporter {
 }
 
 export interface SupportTicket {
-    id: number;
+    id: ID;
     /** Null for a visitor who used the contact form and left guest_name and guest_contact. */
-    user_id: number | null;
+    user_id: ID | null;
     guest_name?: string;
     guest_contact?: string;
     category: string;
@@ -510,17 +510,17 @@ export interface SupportTicket {
     page: string | null;
     app_version: string | null;
     status: TicketStatus;
-    assigned_to: number | null;
+    assigned_to: ID | null;
     closed_at: string | null;
     created_at: string;
     updated_at: string;
     user?: {
-        id: number;
+        id: ID;
         name: string;
         email: string | null;
         phone: string | null;
     };
-    assignee?: { id: number; name: string };
+    assignee?: { id: ID; name: string };
     messages?: TicketMessage[];
 }
 
@@ -531,15 +531,15 @@ export const ticketStatusText: Record<TicketStatus, string> = {
 };
 
 export interface TemplatePart {
-    subject_id: number;
+    subject_id: ID;
     count: number;
 }
 
 /** A ready-made mock test that matches a real paper's subject weights, such as the BCS preliminary. */
 export interface MockTemplate {
-    id: number;
+    id: ID;
     slug: string | null;
-    track_id: number | null;
+    track_id: ID | null;
     name_en: string;
     name_bn: string;
     duration_minutes: number;
@@ -551,8 +551,8 @@ export interface MockTemplate {
 }
 
 export interface ConceptCard {
-    id: number;
-    topic_id: number;
+    id: ID;
+    topic_id: ID;
     body_en: string;
     body_bn: string;
     formula: string | null;
@@ -564,7 +564,7 @@ export interface ConceptCard {
 /** A concept card with its topic and chapter, as subject pages list them. */
 export interface SubjectCard extends ConceptCard {
     topic: string;
-    chapter_id: number;
+    chapter_id: ID;
     chapter: number;
 }
 
@@ -583,8 +583,8 @@ export interface XPState {
 }
 
 export interface ChapterMastery {
-    chapter_id: number;
-    topic_id: number | null;
+    chapter_id: ID;
+    topic_id: ID | null;
     answered: number;
     correct: number;
     accuracy: number;
@@ -595,7 +595,7 @@ export interface ChapterMastery {
 }
 
 export interface Badge {
-    id: number;
+    id: ID;
     name_en: string;
     name_bn: string;
     description_en: string | null;
@@ -604,7 +604,7 @@ export interface Badge {
 }
 
 export interface EarnedBadge {
-    badge_id: number;
+    badge_id: ID;
     awarded_at: string;
     badge?: Badge;
 }
@@ -613,7 +613,7 @@ export type OfficialKind = 'notice' | 'routine' | 'question';
 
 /** A page where an education board or NCTB lists its notices or question papers. */
 export interface OfficialSource {
-    id: number;
+    id: ID;
     name_en: string;
     name_bn: string;
     url: string;
@@ -627,7 +627,7 @@ export interface OfficialSource {
 
 /** A page on another site with one subject's board question papers of one year. */
 export interface PaperLink {
-    id: number;
+    id: ID;
     level: 'ssc' | 'hsc';
     /** The groups that sit the subject; empty means every group. */
     tracks: string[];
@@ -643,7 +643,7 @@ export interface PaperLink {
 
 /** A notice, exam routine or question paper on an official site. */
 export interface OfficialItem {
-    id: number;
+    id: ID;
     kind: OfficialKind;
     title: string;
     link: string;

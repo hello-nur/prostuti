@@ -18,7 +18,7 @@ export default function Review({
     credit,
 }: {
     questions: Paginated<Queued>;
-    filters: { subject_id: number };
+    filters: { subject_id: ID };
     subjects: Subject[];
     credit: boolean;
 }) {

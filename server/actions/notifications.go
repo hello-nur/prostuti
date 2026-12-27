@@ -16,6 +16,7 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/urls"
 
+	"app/links"
 	"app/models"
 	"app/push"
 	"app/settings"
@@ -335,7 +336,7 @@ func deliver(ctx context.Context, cfg settings.Settings, account *push.Account, 
 			return err
 		}
 		for _, sub := range subs {
-			err := sendPush(ctx, cfg, account, sub, pushFor(sub, m.ID, msg))
+			err := sendPush(ctx, cfg, account, sub, pushFor(ctx, sub, m.ID, msg))
 			if errors.Is(err, push.ErrGone) {
 				err = model.Delete(ctx, &sub)
 			}
@@ -363,9 +364,11 @@ func deliver(ctx context.Context, cfg settings.Settings, account *push.Account, 
 
 // pushFor opens a browser's message through the inbox, which marks it read. The app opens known pages itself, so it gets
 // the page's own address.
-func pushFor(sub models.PushSubscription, id int64, msg push.Message) push.Message {
+func pushFor(ctx context.Context, sub models.PushSubscription, id int64, msg push.Message) push.Message {
 	if sub.Platform == "web" {
-		msg.URL = fmt.Sprintf("/inbox/%d", id)
+		msg.URL = links.Path(ctx, fmt.Sprintf("/inbox/%d", id))
+	} else {
+		msg.URL = links.AppPath(ctx, msg.URL)
 	}
 
 	return msg
@@ -378,7 +381,7 @@ func absolute(ctx context.Context, path string) string {
 	}
 	home := urls.To(ctx, "/")
 
-	return strings.TrimSuffix(home, "/") + path
+	return strings.TrimSuffix(home, "/") + links.Path(ctx, path)
 }
 
 func sendPush(ctx context.Context, cfg settings.Settings, account *push.Account, sub models.PushSubscription, m push.Message) error {

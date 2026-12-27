@@ -15,7 +15,7 @@ export default function TicketShow({
     reporter: Reporter | null;
     categories: TicketCategory[];
     statuses: string[];
-    staff: { id: number; name: string }[] | null;
+    staff: { id: ID; name: string }[] | null;
 }) {
     const change = useForm({ status: ticket.status, assigned_to: ticket.assigned_to });
     const reply = useForm({ body: '' });
@@ -122,7 +122,7 @@ export default function TicketShow({
                                 className="field mt-1"
                                 value={change.data.assigned_to ?? ''}
                                 onChange={(e) =>
-                                    change.setData('assigned_to', e.target.value ? Number(e.target.value) : null)
+                                    change.setData('assigned_to', e.target.value || null)
                                 }
                             >
                                 <option value="">Nobody</option>

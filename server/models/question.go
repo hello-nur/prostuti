@@ -302,6 +302,33 @@ func EditQuestion(q *Question) auth.Ability[User] {
 	}
 }
 
+// SaveQuestion lets students keep a published question, whose answer their saved list then shows. Staff also keep
+// the unpublished questions they work on.
+func SaveQuestion(q *Question) auth.Ability[User] {
+	return func(ctx context.Context, user *User) error {
+		if q.CreatedBy != nil && *q.CreatedBy == user.ID {
+			return nil
+		}
+		if user.IsStaff() {
+			access, err := user.Access(ctx)
+			if err != nil {
+				return err
+			}
+			target, err := SubjectTarget(ctx, q.SubjectID)
+			if err != nil {
+				return err
+			}
+			for _, p := range []string{permissions.QuestionsView, permissions.QuestionsPublish, permissions.AIDrafts} {
+				if access.Can(p, target) {
+					return nil
+				}
+			}
+		}
+
+		return auth.Allow(q.Status == Published)
+	}
+}
+
 // ReviewQuestion lets reviewers act on questions of the subjects they review.
 func ReviewQuestion(q *Question) auth.Ability[User] {
 	return func(ctx context.Context, user *User) error {
@@ -312,6 +339,34 @@ func ReviewQuestion(q *Question) auth.Ability[User] {
 
 		return auth.Allow(user.Can(ctx, permissions.QuestionsPublish, target))
 	}
+}
+
+// TrackTarget is a track with its level and subjects, for scope checks on what belongs to a whole track, such as an exam.
+func TrackTarget(ctx context.Context, trackID int64) (Target, error) {
+	rows, err := db.Select[struct {
+		Track   string  `db:"track"`
+		Level   string  `db:"level"`
+		Subject *string `db:"subject"`
+	}](ctx, `select t.slug as track, l.slug as level, s.slug as subject
+		from tracks t
+		join levels l on l.id = t.level_id
+		left join subject_track st on st.track_id = t.id
+		left join subjects s on s.id = st.subject_id
+		where t.id = ?`, trackID)
+	if err != nil {
+		return Target{}, err
+	}
+
+	// An unknown track, or one without subjects, matches no scope that names subjects.
+	target := Target{Levels: []string{""}, Tracks: []string{""}, Subjects: []string{""}}
+	for _, row := range rows {
+		target.Levels, target.Tracks = []string{row.Level}, []string{row.Track}
+		if row.Subject != nil {
+			target.Subjects = append(target.Subjects, *row.Subject)
+		}
+	}
+
+	return target, nil
 }
 
 // SubjectTarget is a subject with the tracks and levels that study it, for scope checks on its questions.

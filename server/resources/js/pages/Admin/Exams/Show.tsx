@@ -7,9 +7,9 @@ import AdminLayout from '@/layouts/AdminLayout';
 import { dhakaTime, type Exam } from '@/types';
 
 interface Item {
-    id: number;
+    id: ID;
     position: number;
-    question_id: number;
+    question_id: ID;
     stem: string;
     subject: string;
     chapter: string;

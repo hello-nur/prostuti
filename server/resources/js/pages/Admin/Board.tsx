@@ -6,10 +6,10 @@ import { type BoardAnswer, type BoardItem, isWriting, when } from '@/components/
 import type { Paginated } from '@/types';
 
 interface TopicOption {
-    id: number;
+    id: ID;
     name: string;
-    subject_id: number;
-    chapter_id: number;
+    subject_id: ID;
+    chapter_id: ID;
     chapter_no: number;
     has_card: boolean;
 }
@@ -316,7 +316,7 @@ function CardForm({ answer, topics, onDone }: { answer: BoardAnswer; topics: Top
                 <select
                     className="field mt-1"
                     value={form.data.topic_id}
-                    onChange={(e) => form.setData('topic_id', Number(e.target.value))}
+                    onChange={(e) => form.setData('topic_id', e.target.value)}
                 >
                     {topics.map((t) => (
                         <option key={t.id} value={t.id}>

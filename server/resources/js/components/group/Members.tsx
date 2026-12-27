@@ -7,14 +7,14 @@ import { t } from '@/lib/lang';
 
 const quiet = { preserveScroll: true, preserveState: true };
 
-export function RoleChip({ group, id }: { group: Group; id: number }) {
+export function RoleChip({ group, id }: { group: Group; id: ID }) {
     if (id === group.owner_id) return <span className="chip bg-sun text-sun-ink">{t('Leader')}</span>;
     if (group.people.find((m) => m.id === id)?.moderator)
         return <span className="chip bg-pri-soft text-pri">{t('Moderator')}</span>;
     return null;
 }
 
-export default function Members({ group, me }: { group: Group; me?: number }) {
+export default function Members({ group, me }: { group: Group; me?: ID }) {
     const rank = (m: Member) => (m.id === group.owner_id ? 0 : m.moderator ? 1 : 2);
     const people = [...group.people].sort((a, b) => rank(a) - rank(b));
 

@@ -13,7 +13,7 @@ import type { Chapter, Subject, SubjectCard } from '@/types';
 const PdfBook = lazy(() => import('@/components/PdfBook'));
 
 interface Neighbour {
-    id: number;
+    id: ID;
     number: number;
     name: string;
     has_reading: boolean;
@@ -22,7 +22,7 @@ interface Neighbour {
 const banglaDigits = (n: number) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
 const sizes = [16, 18, 20, 23];
 // The page count is part of the key, so a place kept for an older text is forgotten when the text changes.
-const placeKey = (chapter: number, version: string, pages: number) => `prostuti.read.${chapter}.${version}.${pages}`;
+const placeKey = (chapter: ID, version: string, pages: number) => `prostuti.read.${chapter}.${version}.${pages}`;
 const SIZE_KEY = 'prostuti.read.size';
 
 function remembered(key: string, fallback: number): number {
@@ -78,7 +78,7 @@ export default function Show({
     const subject = chapter.subject;
     const title = `${chapter.number}. ${chapter.name}`;
     const [busy, setBusy] = useState(false);
-    const start = (data: Record<string, string | number | number[]>) =>
+    const start = (data: Record<string, string | number | ID[]>) =>
         router.post(
             '/tests',
             { subject_ids: [subject.id], chapter_ids: [chapter.id], ...data },

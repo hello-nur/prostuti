@@ -5,7 +5,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import { useLive } from '@/lib/live';
 
 interface Pack {
-    id: number;
+    id: ID;
     title: string;
     credit: string;
     url: string;

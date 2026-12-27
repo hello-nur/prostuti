@@ -10,7 +10,7 @@ export default function TeacherClasses({
     classes,
 }: {
     classes: Paginated<{
-        id: number;
+        id: ID;
         name: string;
         invite_code: string;
         members_count?: number;

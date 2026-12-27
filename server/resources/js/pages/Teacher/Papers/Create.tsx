@@ -6,12 +6,12 @@ import TeacherLayout from '@/layouts/TeacherLayout';
 import { say, t } from '@/lib/lang';
 
 interface Named {
-    id: number;
+    id: ID;
     name_en: string;
     name_bn: string;
 }
 interface Subject extends Named {
-    chapters: { id: number; number: number; name: string; questions: number; written: number }[];
+    chapters: { id: ID; number: number; name: string; questions: number; written: number }[];
 }
 interface Level extends Named {
     subjects: Subject[];
@@ -33,15 +33,15 @@ export default function MakePaper({
     version: 'bn' | 'en';
     school: string;
     /** The subject this teacher used last. */
-    subject_id: number | null;
+    subject_id: ID | null;
 }) {
     const usual = levels.find((l) => l.subjects.some((s) => s.id === subject_id));
     const form = useForm<
         Heading & {
             version: 'bn' | 'en';
-            level_id: number | null;
-            subject_id: number | null;
-            chapter_ids: number[];
+            level_id: ID | null;
+            subject_id: ID | null;
+            chapter_ids: ID[];
             mcqs: number;
             written: number;
         }
@@ -73,7 +73,7 @@ export default function MakePaper({
             const next = { ...old, ...change };
             return { ...next, minutes: ownTime ? old.minutes : timeFor(next.mcqs, next.written) };
         });
-    const toggle = (id: number) =>
+    const toggle = (id: ID) =>
         form.setData((old) => ({
             ...old,
             chapter_ids: old.chapter_ids.includes(id)
@@ -143,7 +143,7 @@ export default function MakePaper({
                                 onChange={(e) =>
                                     form.setData((old) => ({
                                         ...old,
-                                        level_id: Number(e.target.value) || null,
+                                        level_id: e.target.value || null,
                                         subject_id: null,
                                         chapter_ids: [],
                                     }))
@@ -166,7 +166,7 @@ export default function MakePaper({
                                 onChange={(e) =>
                                     form.setData((old) => ({
                                         ...old,
-                                        subject_id: Number(e.target.value) || null,
+                                        subject_id: e.target.value || null,
                                         chapter_ids: [],
                                     }))
                                 }

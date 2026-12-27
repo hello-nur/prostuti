@@ -5,8 +5,8 @@ import AdminLayout from '@/layouts/AdminLayout';
 import type { Track } from '@/types';
 
 interface Paper {
-    id: number;
-    track_id: number;
+    id: ID;
+    track_id: ID;
     paper_name_en: string;
     paper_name_bn: string;
     starts_at: string;
@@ -34,8 +34,8 @@ function bdTime(iso: string): string {
 }
 
 export default function Routines({ routines, tracks, now }: { routines: Paper[]; tracks: Track[]; now: string }) {
-    const [editing, setEditing] = useState<number | null>(null);
-    const [trackFilter, setTrackFilter] = useState<number>(0);
+    const [editing, setEditing] = useState<ID | null>(null);
+    const [trackFilter, setTrackFilter] = useState<ID>('');
     const matching = routines.filter((p) => !trackFilter || p.track_id === trackFilter);
     const { shown, pager } = usePages(matching, 25, String(trackFilter));
 
@@ -57,9 +57,9 @@ export default function Routines({ routines, tracks, now }: { routines: Paper[];
                     id="filter"
                     className="field w-auto"
                     value={trackFilter}
-                    onChange={(e) => setTrackFilter(Number(e.target.value))}
+                    onChange={(e) => setTrackFilter(e.target.value)}
                 >
-                    <option value={0}>All groups</option>
+                    <option value="">All groups</option>
                     {tracks.map((t) => (
                         <option key={t.id} value={t.id}>
                             {t.name_en}
@@ -137,7 +137,7 @@ function PaperForm({ tracks, paper, onDone }: { tracks: Track[]; paper?: Paper; 
                 <select
                     className="field mt-1"
                     value={form.data.track_id}
-                    onChange={(e) => form.setData('track_id', Number(e.target.value))}
+                    onChange={(e) => form.setData('track_id', e.target.value)}
                 >
                     {tracks.map((t) => (
                         <option key={t.id} value={t.id}>

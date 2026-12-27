@@ -25,7 +25,7 @@ export function nextText(next: NextPlace | null, league: boolean) {
 }
 
 /** Home's look at the leaderboard: the week drawn as a race, each lane as long as the student's points. */
-export default function RaceCard({ race, me }: { race: WeekRace; me: number }) {
+export default function RaceCard({ race, me }: { race: WeekRace; me: ID }) {
     const league = race.board === 'league';
     const lanes = [...race.top];
     if (race.mine && !lanes.some((r) => r.user_id === me)) lanes.push(race.mine);

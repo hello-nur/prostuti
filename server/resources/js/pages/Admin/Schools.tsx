@@ -5,7 +5,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import type { Paginated } from '@/types';
 
 interface School {
-    id: number;
+    id: ID;
     name_en: string;
     name_bn: string;
     eiin: string | null;
@@ -26,8 +26,8 @@ export default function Schools({
     districts: string[];
     types: string[];
 }) {
-    const [editing, setEditing] = useState<number | null>(null);
-    const [merging, setMerging] = useState<number | null>(null);
+    const [editing, setEditing] = useState<ID | null>(null);
+    const [merging, setMerging] = useState<ID | null>(null);
     const [q, setQ] = useState(filters.q ?? '');
     const { flash } = usePage();
     const skipped = Array.isArray(flash.skipped) ? (flash.skipped as string[]) : [];
@@ -113,6 +113,7 @@ export default function Schools({
                                     {s.type} · {s.district}
                                     {s.upazila && `, ${s.upazila}`} · EIIN {s.eiin ?? '—'} · {s.students_count ?? 0}{' '}
                                     students
+                                    {merging !== null && merging !== s.id && <code className="ml-2">{s.id}</code>}
                                 </span>
                             </span>
                             <button
@@ -164,15 +165,15 @@ function MergeForm({ school, onDone }: { school: School; onDone: () => void }) {
                 e.preventDefault();
                 if (
                     confirm(
-                        `Move every student of ${school.name_en} to school #${form.data.into_id} and remove ${school.name_en}?`,
+                        `Move every student of ${school.name_en} to school ${form.data.into_id} and remove ${school.name_en}?`,
                     )
                 )
                     form.post(`/admin/schools/${school.id}/merge`, { preserveScroll: true, onSuccess: onDone });
             }}
         >
-            <span>Merge into school number</span>
+            <span>Merge into the school with this code</span>
             <input
-                className="field w-28"
+                className="field w-56"
                 value={form.data.into_id}
                 onChange={(e) => form.setData('into_id', e.target.value)}
             />

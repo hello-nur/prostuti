@@ -2,6 +2,7 @@
 package auditlogs
 
 import (
+	"fmt"
 	"strings"
 
 	"go.laravel.com/inertia"
@@ -33,6 +34,12 @@ func Index(r *web.Request) *web.Response {
 	logs, err := q.OrderByDesc("id").Paginate(r, r.Page(50))
 	if err != nil {
 		return web.Fail(err)
+	}
+
+	for i, l := range logs.Items() {
+		if l.SubjectType != nil && *l.SubjectType == "question" && l.SubjectID != nil && *l.SubjectID > 0 {
+			logs.Items()[i].URL = fmt.Sprintf("/admin/questions/%d/edit", *l.SubjectID)
+		}
 	}
 
 	return inertia.Render("Admin/Audit", inertia.Props{"logs": logs.WithQueryString(), "filters": filters})

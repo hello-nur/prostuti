@@ -29,16 +29,16 @@ export default function Create({
     templates?: MockTemplate[];
     category?: string;
 }) {
-    const ready = useForm({ template_id: 0 });
+    const ready = useForm({ template_id: '' });
     const subjectName = useMemo(() => new Map(subjects.map((s) => [s.id, say(s.name_en, s.name_bn)])), [subjects]);
     const version = useVersion();
     const form = useForm({
         mode: 'mock',
         source: 'system',
-        subject_ids: [] as number[],
-        chapter_ids: [] as number[],
-        topic_ids: [] as number[],
-        ai_chapter_ids: [] as number[],
+        subject_ids: [] as ID[],
+        chapter_ids: [] as ID[],
+        topic_ids: [] as ID[],
+        ai_chapter_ids: [] as ID[],
         ai_language: version as string,
         difficulty: 0,
         board: '',
@@ -52,26 +52,26 @@ export default function Create({
     const ai = form.data.source === 'ai';
     const needsKey = usePage<SharedProps>().props.aiState === 'needs_key';
     const byChapter = useMemo(() => {
-        const map = new Map<number, Topic[]>();
+        const map = new Map<ID, Topic[]>();
         topics.forEach((t) => map.set(t.chapter_id, [...(map.get(t.chapter_id) ?? []), t]));
         return map;
     }, [topics]);
     const chosenTopics = form.data.chapter_ids.flatMap((id) => byChapter.get(id) ?? []);
-    const toggleTopic = (id: number) =>
+    const toggleTopic = (id: ID) =>
         form.setData(
             'topic_ids',
             form.data.topic_ids.includes(id)
                 ? form.data.topic_ids.filter((x) => x !== id)
                 : [...form.data.topic_ids, id],
         );
-    const [open, setOpen] = useState<number | null>(null);
+    const [open, setOpen] = useState<ID | null>(null);
     const bySubject = useMemo(() => {
-        const map = new Map<number, Chapter[]>();
+        const map = new Map<ID, Chapter[]>();
         chapters.forEach((c) => map.set(c.subject_id, [...(map.get(c.subject_id) ?? []), c]));
         return map;
     }, [chapters]);
 
-    const toggleSubject = (id: number) => {
+    const toggleSubject = (id: ID) => {
         const on = form.data.subject_ids.includes(id);
         const own = (bySubject.get(id) ?? []).map((c) => c.id);
         form.setData({
@@ -93,7 +93,7 @@ export default function Create({
                 : form.data.topic_ids,
         });
     };
-    const toggleAIChapter = (id: number) =>
+    const toggleAIChapter = (id: ID) =>
         form.setData(
             'ai_chapter_ids',
             form.data.ai_chapter_ids.includes(id)

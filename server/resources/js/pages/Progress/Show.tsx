@@ -14,13 +14,13 @@ interface Score {
 
 interface Progress {
     stats: { tests: number; answered: number; correct: number; accuracy: number };
-    subjects: (Score & { subject_id: number; name_en: string; name_bn: string })[];
-    weak: (Score & { chapter_id: number; subject_id: number; subject: string; number: number; name: string })[];
-    tests: { id: number; title: string; percent: number; submitted_at: string }[];
+    subjects: (Score & { subject_id: ID; name_en: string; name_bn: string })[];
+    weak: (Score & { chapter_id: ID; subject_id: ID; subject: string; number: number; name: string })[];
+    tests: { id: ID; title: string; percent: number; submitted_at: string }[];
 }
 
 interface SubjectMastery {
-    subject_id: number;
+    subject_id: ID;
     slug: string;
     name_en: string;
     name_bn: string;
@@ -184,7 +184,7 @@ function SubjectRow({ subject: m, score }: { subject: SubjectMastery; score?: Sc
 
 /** The chapters with the lowest scores, each one tap from a practice set. */
 function WeakChapters({ weak, weakAfter }: { weak: Progress['weak']; weakAfter: number }) {
-    const [busy, setBusy] = useState<number | null>(null);
+    const [busy, setBusy] = useState<ID | null>(null);
     const practise = (c: Progress['weak'][number]) =>
         router.post(
             '/tests',

@@ -7,6 +7,7 @@ import (
 
 	"app/bootstrap"
 	"app/jobs"
+	"app/links"
 	"app/settings"
 )
 
@@ -53,6 +54,7 @@ func Fresh(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 	}, with...)
 
 	jobs.SetWriters = 1
+	links.Plain = true
 
 	return laraveltest.New(t, bootstrap.Options(), with...)
 }

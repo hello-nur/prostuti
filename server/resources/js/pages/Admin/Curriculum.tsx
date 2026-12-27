@@ -4,7 +4,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import type { Subject } from '@/types';
 
 interface TrackRow {
-    id: number;
+    id: ID;
     slug: string;
     name_en: string;
     level: string;
@@ -17,13 +17,13 @@ interface TrackRow {
 }
 
 interface ChapterRow {
-    id: number;
-    subject_id: number;
+    id: ID;
+    subject_id: ID;
     number: number;
     name: string;
     published: number;
     in_review: number;
-    mapped_from: number[];
+    mapped_from: ID[];
 }
 
 interface SubjectPair {
@@ -219,7 +219,7 @@ function Mapping({ track, pairs }: { track: TrackRow; pairs: SubjectPair[] }) {
 
 function ChapterLine({ chapter, old }: { chapter: ChapterRow; old: ChapterRow[] }) {
     const guess = old.find((o) => o.name === chapter.name) ?? old.find((o) => o.number === chapter.number);
-    const [from, setFrom] = useState(guess?.id ?? old[0]?.id ?? 0);
+    const [from, setFrom] = useState(guess?.id ?? old[0]?.id ?? '');
     const [publish, setPublish] = useState(false);
     const [busy, setBusy] = useState(false);
     const mapped = old.filter((o) => chapter.mapped_from.includes(o.id));
@@ -237,7 +237,7 @@ function ChapterLine({ chapter, old }: { chapter: ChapterRow; old: ChapterRow[] 
                 className="field w-auto py-1"
                 aria-label={`Old chapter for ${chapter.name}`}
                 value={from}
-                onChange={(e) => setFrom(Number(e.target.value))}
+                onChange={(e) => setFrom(e.target.value)}
             >
                 {old.map((o) => (
                     <option key={o.id} value={o.id}>

@@ -4,7 +4,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import type { PermissionGroup, PermissionInfo } from '@/types';
 
 interface RoleRow {
-    id: number;
+    id: ID;
     slug: string;
     name_en: string;
     name_bn: string;
@@ -166,7 +166,7 @@ export default function Roles({
     groups: PermissionGroup[];
     canEdit: boolean;
 }) {
-    const [open, setOpen] = useState<number | 'new' | null>(null);
+    const [open, setOpen] = useState<ID | 'new' | null>(null);
 
     return (
         <AdminLayout title="Roles">

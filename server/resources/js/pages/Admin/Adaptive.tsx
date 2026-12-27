@@ -5,7 +5,7 @@ import type { Paginated, Track } from '@/types';
 import { flagText } from '@/types/admin';
 
 interface Flagged {
-    id: number;
+    id: ID;
     stem: string;
     stats_flag: string;
     answered_count: number;

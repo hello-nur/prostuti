@@ -10,7 +10,7 @@ import { t } from '@/lib/lang';
 import type { Paginated } from '@/types';
 
 export interface MyGroup {
-    id: number;
+    id: ID;
     name: string;
     key: string;
     public: boolean;
@@ -24,7 +24,7 @@ export interface MyGroup {
 }
 
 export interface GroupInvite {
-    group_id: number;
+    group_id: ID;
     name: string;
     leader: string;
     members: number;
@@ -212,7 +212,7 @@ export function GroupCard({
     members,
     note,
 }: {
-    look: { id: number; name: string; key: string; cover: string; emblem: string };
+    look: { id: ID; name: string; key: string; cover: string; emblem: string };
     open: boolean;
     members: number;
     note: React.ReactNode;

@@ -5,18 +5,18 @@ import AdminLayout from '@/layouts/AdminLayout';
 import type { Badge, ChapterChoice, Paginated, SubjectChoice } from '@/types';
 
 interface Quest {
-    id: number;
+    id: ID;
     title_en: string;
     title_bn: string;
     goal: string;
     target: number;
-    subject_id: number | null;
-    chapter_id: number | null;
+    subject_id: ID | null;
+    chapter_id: ID | null;
     period: string;
     starts_on: string | null;
     ends_on: string | null;
     xp: number;
-    badge_id: number | null;
+    badge_id: ID | null;
     active: boolean;
     badge?: Badge;
 }
@@ -46,11 +46,11 @@ export default function Quests({
     badges: Badge[];
     subjects: SubjectChoice[];
     chapters: ChapterChoice[];
-    finished: { quest_id: number; count: number }[];
+    finished: { quest_id: ID; count: number }[];
     goals: string[];
     periods: string[];
 }) {
-    const [editing, setEditing] = useState<number | null>(null);
+    const [editing, setEditing] = useState<ID | null>(null);
     const props = { badges, subjects, chapters, goals, periods };
 
     return (
@@ -221,7 +221,7 @@ function QuestForm({
                             onChange={(e) => {
                                 form.setData((d) => ({
                                     ...d,
-                                    subject_id: e.target.value ? Number(e.target.value) : null,
+                                    subject_id: e.target.value ? e.target.value : null,
                                     chapter_id: null,
                                 }));
                             }}
@@ -240,7 +240,7 @@ function QuestForm({
                             className="field mt-1"
                             value={form.data.chapter_id ?? ''}
                             disabled={!subject}
-                            onChange={(e) => form.setData('chapter_id', e.target.value ? Number(e.target.value) : null)}
+                            onChange={(e) => form.setData('chapter_id', e.target.value ? e.target.value : null)}
                         >
                             <option value="">Any chapter</option>
                             {chapters
@@ -304,7 +304,7 @@ function QuestForm({
                 <select
                     className="field mt-1"
                     value={form.data.badge_id ?? ''}
-                    onChange={(e) => form.setData('badge_id', e.target.value ? Number(e.target.value) : null)}
+                    onChange={(e) => form.setData('badge_id', e.target.value ? e.target.value : null)}
                 >
                     <option value="">No badge</option>
                     {badges.map((b) => (

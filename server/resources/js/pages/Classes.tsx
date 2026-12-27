@@ -5,7 +5,7 @@ import { dateLocale, say, t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
 
 interface AssignmentState {
-    id: number;
+    id: ID;
     kind: string;
     title: string;
     class_name: string;
@@ -32,7 +32,7 @@ export default function Classes({
     classes,
     assignments,
 }: {
-    classes: { id: number; name: string; teacher: string; teacher_id: number }[];
+    classes: { id: ID; name: string; teacher: string; teacher_id: ID }[];
     assignments: AssignmentState[];
 }) {
     const { shown, pager } = usePages(assignments, 20);
@@ -70,7 +70,7 @@ export default function Classes({
                             <span className="min-w-0 flex-1">
                                 <b>{c.name}</b> <span className="text-mute">{c.teacher}</span>
                             </span>
-                            {c.teacher_id > 0 && (
+                            {c.teacher_id && (
                                 <button
                                     className="btn-soft px-3 py-1.5"
                                     aria-label={t('Write to {0}', c.teacher)}

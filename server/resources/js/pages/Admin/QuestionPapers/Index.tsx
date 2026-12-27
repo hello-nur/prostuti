@@ -5,7 +5,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import type { Paginated, Subject } from '@/types';
 
 interface Paper {
-    id: number;
+    id: ID;
     source_key: string;
     name: string;
     track: { name_en: string } | null;
@@ -24,7 +24,7 @@ interface Filters {
     exam: string;
     board: string;
     status: string;
-    subject_id: number;
+    subject_id: ID;
 }
 
 export default function Index({
@@ -45,7 +45,7 @@ export default function Index({
     const [search, setSearch] = useState(filters.search ?? '');
     const apply = (changes: Partial<Filters>) => {
         const next = { ...filters, ...changes };
-        const query = Object.fromEntries(Object.entries(next).filter(([, value]) => value !== '' && value !== 0));
+        const query = Object.fromEntries(Object.entries(next).filter(([, value]) => value !== ''));
         router.get('/admin/question-papers', query, { preserveState: true, replace: true });
     };
 
@@ -112,7 +112,7 @@ export default function Index({
                 <select
                     className="field"
                     value={filters.subject_id || ''}
-                    onChange={(event) => apply({ subject_id: Number(event.target.value) })}
+                    onChange={(event) => apply({ subject_id: event.target.value })}
                 >
                     <option value="">All subjects</option>
                     {subjects.map((subject) => (
