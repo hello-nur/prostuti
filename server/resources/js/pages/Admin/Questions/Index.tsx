@@ -304,66 +304,69 @@ export default function Index({ questions, filters, subjects, chapters, statuses
                 </div>
             )}
 
-            <p className="mt-4 text-sm text-mute">{questions.total} questions</p>
-            <ul className="mt-2 space-y-3">
-                {questions.data.map((q) => (
-                    <li key={q.id} className="card flex gap-3 p-4">
-                        {user.can_review && (
-                            <input
-                                type="checkbox"
-                                aria-label={`Select question ${q.id}`}
-                                checked={selected.includes(q.id)}
-                                onChange={(e) =>
-                                    setSelected(
-                                        e.target.checked ? [...selected, q.id] : selected.filter((x) => x !== q.id),
-                                    )
-                                }
-                                className="mt-1 size-4 accent-[var(--color-pri)]"
-                            />
-                        )}
-                        <QuestionCard q={q}>
-                            <div className="mt-3 flex flex-wrap gap-2">
-                                <Link href={`/admin/questions/${q.id}/edit`} className="btn-soft py-1.5">
-                                    Edit
-                                </Link>
-                                {user.can_review && q.status !== 'published' && (
-                                    <button
-                                        className="btn-pri py-1.5"
-                                        onClick={() =>
-                                            router.put(
-                                                '/admin/question-statuses',
-                                                { status: 'published', ids: [q.id] },
-                                                { preserveScroll: true },
-                                            )
-                                        }
-                                    >
-                                        Publish
-                                    </button>
-                                )}
-                                {user.can_review && q.status === 'review' && (
-                                    <button
-                                        className="btn-soft py-1.5 text-bad"
-                                        onClick={() =>
-                                            router.put(
-                                                '/admin/question-statuses',
-                                                { status: 'rejected', ids: [q.id] },
-                                                { preserveScroll: true },
-                                            )
-                                        }
-                                    >
-                                        Reject
-                                    </button>
-                                )}
-                            </div>
-                        </QuestionCard>
-                    </li>
-                ))}
-            </ul>
-            {questions.data.length === 0 && (
-                <p className="card mt-2 p-6 text-center text-mute">No questions match. Try fewer filters.</p>
-            )}
+            <section data-list>
+                <p className="mt-4 text-sm text-mute">{questions.total} questions</p>
+                <Pager page={questions} keepState className="mt-3" />
+                <ul className="mt-3 space-y-3">
+                    {questions.data.map((q) => (
+                        <li key={q.id} className="card flex gap-3 p-4">
+                            {user.can_review && (
+                                <input
+                                    type="checkbox"
+                                    aria-label={`Select question ${q.id}`}
+                                    checked={selected.includes(q.id)}
+                                    onChange={(e) =>
+                                        setSelected(
+                                            e.target.checked ? [...selected, q.id] : selected.filter((x) => x !== q.id),
+                                        )
+                                    }
+                                    className="mt-1 size-4 accent-[var(--color-pri)]"
+                                />
+                            )}
+                            <QuestionCard q={q}>
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                    <Link href={`/admin/questions/${q.id}/edit`} className="btn-soft py-1.5">
+                                        Edit
+                                    </Link>
+                                    {user.can_review && q.status !== 'published' && (
+                                        <button
+                                            className="btn-pri py-1.5"
+                                            onClick={() =>
+                                                router.put(
+                                                    '/admin/question-statuses',
+                                                    { status: 'published', ids: [q.id] },
+                                                    { preserveScroll: true },
+                                                )
+                                            }
+                                        >
+                                            Publish
+                                        </button>
+                                    )}
+                                    {user.can_review && q.status === 'review' && (
+                                        <button
+                                            className="btn-soft py-1.5 text-bad"
+                                            onClick={() =>
+                                                router.put(
+                                                    '/admin/question-statuses',
+                                                    { status: 'rejected', ids: [q.id] },
+                                                    { preserveScroll: true },
+                                                )
+                                            }
+                                        >
+                                            Reject
+                                        </button>
+                                    )}
+                                </div>
+                            </QuestionCard>
+                        </li>
+                    ))}
+                </ul>
+                {questions.data.length === 0 && (
+                    <p className="card mt-2 p-6 text-center text-mute">No questions match. Try fewer filters.</p>
+                )}
 
-            <Pager page={questions} keepState />
+                <Pager page={questions} keepState />
+            </section>
         </AdminLayout>
     );
 }

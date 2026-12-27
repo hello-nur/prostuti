@@ -47,6 +47,7 @@ const (
 	AdaptiveManage   = "adaptive.manage"
 	ChatsAnswer      = "chats.answer"
 	ChatsCheck       = "chats.check"
+	PaymentsManage   = "payments.manage"
 )
 
 // Groups are the areas the Roles screen sorts its tick boxes into, in this order.
@@ -81,6 +82,7 @@ var All = []Permission{
 	{Key: RolesManage, Group: "people", En: "Edit roles and their permissions", Bn: "রোল ও অনুমতি সম্পাদনা"},
 	{Key: HelpManage, Group: "help", En: "Write help articles", Bn: "সহায়তা নিবন্ধ লেখা"},
 	{Key: SupportHandle, Group: "help", En: "Answer support tickets", Bn: "সহায়তা টিকিটের উত্তর"},
+	{Key: PaymentsManage, Group: "site", En: "Check payments, give free days, set plans and prices", Bn: "পেমেন্ট যাচাই, ফ্রি দিন দেওয়া, প্ল্যান ও দাম ঠিক করা"},
 	{Key: SettingsEdit, Group: "site", En: "Change site settings", Bn: "সাইটের সেটিংস পরিবর্তন"},
 	{Key: AISettings, Group: "site", En: "Change AI keys and limits", Bn: "এআই কী ও সীমা পরিবর্তন"},
 	{Key: AuditView, Group: "site", En: "Read the audit log", Bn: "অডিট লগ দেখা"},
@@ -97,7 +99,7 @@ var All = []Permission{
 
 // WholeSite are the permissions over things that belong to no level, subject, district or school. A role limited to some of
 // those does not carry them.
-var WholeSite = []string{SettingsEdit, AISettings, RolesManage, StaffManage, AuditView}
+var WholeSite = []string{SettingsEdit, AISettings, RolesManage, StaffManage, AuditView, PaymentsManage}
 
 // Keys lists every permission key.
 func Keys() []string {

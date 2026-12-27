@@ -1,4 +1,5 @@
 import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { usePages } from '@/components/Pager';
 import { useState } from 'react';
 import MathText from '@/components/MathText';
 import AdminLayout from '@/layouts/AdminLayout';
@@ -42,6 +43,7 @@ export default function Show({
 }) {
     const errors = usePage().props.errors as Record<string, string | undefined>;
     const sources = paper.sources ?? [];
+    const { shown, pager } = usePages(sources, 25);
     const waiting = sources.filter((s) => s.question && ['draft', 'review'].includes(s.question.status));
     const ready = sources.filter((s) => s.question?.status === 'published' && s.paper_item).length;
     const authorized = paper.rights_status === 'authorized';
@@ -130,7 +132,7 @@ export default function Show({
                 </div>
             </section>
 
-            <section className="mt-6">
+            <section className="mt-6" data-list>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <h2 className="text-lg font-semibold">Questions ({sources.length}) · প্রশ্ন</h2>
                     {canAddQuestions && (
@@ -154,11 +156,12 @@ export default function Show({
                     </p>
                 ) : (
                     <ol className="card mt-3 divide-y divide-line">
-                        {sources.map((source) => (
+                        {shown.map((source) => (
                             <Row key={source.id} url={`${url}/questions/${source.id}`} source={source} />
                         ))}
                     </ol>
                 )}
+                {pager}
                 {canAddQuestions && <AddExisting url={`${url}/questions`} />}
             </section>
 

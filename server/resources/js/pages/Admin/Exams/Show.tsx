@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { usePages } from '@/components/Pager';
 import type { ReactNode } from 'react';
 import ExamStatus from '@/components/ExamStatus';
 import { examGroup } from '@/components/ExamPublish';
@@ -28,6 +29,8 @@ export default function Show({
     sittings: number;
     now: string;
 }) {
+    const { shown, start, pager } = usePages(questions, 25);
+
     return (
         <AdminLayout title={exam.title}>
             <Link href="/admin/exams" className="text-sm text-mute hover:text-ink">
@@ -70,7 +73,7 @@ export default function Show({
                 )}
             </section>
 
-            <section className="mt-6">
+            <section className="mt-6" data-list>
                 <h2 className="mb-2 font-semibold">
                     Questions <span className="font-normal text-mute">({questions.length})</span>
                 </h2>
@@ -78,10 +81,10 @@ export default function Show({
                     <p className="card p-5 text-sm text-mute">No questions have been added to this exam.</p>
                 ) : (
                     <ol className="card divide-y divide-line">
-                        {questions.map((question, index) => (
+                        {shown.map((question, index) => (
                             <li key={question.id} className="flex gap-3 p-3">
                                 <span className="w-6 shrink-0 pt-0.5 text-right text-sm font-semibold text-mute">
-                                    {index + 1}
+                                    {start + index + 1}
                                 </span>
                                 <div className="min-w-0 flex-1">
                                     <p className="line-clamp-3 text-sm">
@@ -99,6 +102,7 @@ export default function Show({
                         ))}
                     </ol>
                 )}
+                {pager}
             </section>
         </AdminLayout>
     );

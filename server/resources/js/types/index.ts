@@ -533,6 +533,8 @@ export const ticketStatusText: Record<TicketStatus, string> = {
 export interface TemplatePart {
     subject_id: ID;
     count: number;
+    /** Only these chapters of the subject, such as those of an HSC 1st paper. */
+    chapter_ids?: ID[];
 }
 
 /** A ready-made mock test that matches a real paper's subject weights, such as the BCS preliminary. */

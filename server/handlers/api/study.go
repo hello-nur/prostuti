@@ -51,6 +51,10 @@ func Me(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	resp["experiments"] = experiments
+	resp["plus_until"] = nil
+	if user.IsPremium(date.Now(r)) {
+		resp["plus_until"] = user.PremiumUntil
+	}
 	resp["language"] = lang.Of(r)
 	resp["study_change_request"] = studyChange
 

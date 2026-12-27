@@ -10,7 +10,7 @@ interface Log {
     action: string;
     subject_type: string | null;
     /** The record's own number, which never opens a page. */
-    subject_id: number | null;
+    subject_id: ID | null;
     /** Where the record is edited, for a question. */
     url?: string;
     changes: Record<string, unknown> | null;
@@ -21,13 +21,7 @@ interface Log {
 
 const areas = ['', 'question', 'questions', 'syllabus', 'user', 'settings', 'report', 'two_factor', 'ai'];
 
-export default function Audit({
-    logs,
-    filters,
-}: {
-    logs: Paginated<Log>;
-    filters: { action: string; user_id: ID };
-}) {
+export default function Audit({ logs, filters }: { logs: Paginated<Log>; filters: { action: string; user_id: ID } }) {
     const [open, setOpen] = useState<ID | null>(null);
     const filter = (action: string) =>
         router.get(
@@ -73,10 +67,7 @@ export default function Audit({
                             {l.subject_type && l.subject_id ? (
                                 <span className="text-mute">
                                     {l.url ? (
-                                        <a
-                                            href={l.url}
-                                            className="text-pri hover:underline"
-                                        >
+                                        <a href={l.url} className="text-pri hover:underline">
                                             {l.subject_type} #{l.subject_id}
                                         </a>
                                     ) : (

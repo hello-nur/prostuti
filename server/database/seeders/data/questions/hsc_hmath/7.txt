@@ -61,3 +61,20 @@ $\sin3\theta$ এর সূত্র কোনটি?
 - $3\sin\theta+4\sin^3\theta$
 - $4\cos^3\theta-3\cos\theta$
 = $\sin(2\theta+\theta)$ ভেঙে সরল করলে এটি পাওয়া যায়। শেষেরটি $\cos3\theta$ এর সূত্র।
+
+# cq 3
+$P=\cos20^\circ\cos40^\circ\cos80^\circ$ এবং ABC একটি ত্রিভুজ, যেখানে $A+B+C=\pi$।
+? $\sin75^\circ$ এর মান নির্ণয় কর।
+> $\sin75^\circ=\sin(45^\circ+30^\circ)=\sin45^\circ\cos30^\circ+\cos45^\circ\sin30^\circ$
+$=\frac{1}{\sqrt2}\cdot\frac{\sqrt3}{2}+\frac{1}{\sqrt2}\cdot\frac12=\frac{\sqrt3+1}{2\sqrt2}$
+? দেখাও যে, $P=\frac18$।
+> $P=\frac{1}{2\sin20^\circ}(2\sin20^\circ\cos20^\circ)\cos40^\circ\cos80^\circ$
+$=\frac{1}{2\sin20^\circ}\sin40^\circ\cos40^\circ\cos80^\circ$
+$=\frac{1}{4\sin20^\circ}\sin80^\circ\cos80^\circ=\frac{\sin160^\circ}{8\sin20^\circ}$
+$\sin160^\circ=\sin20^\circ$, তাই $P=\frac18$
+? প্রমাণ কর যে, $\sin2A+\sin2B+\sin2C=4\sin A\sin B\sin C$।
+> $\sin2A+\sin2B=2\sin(A+B)\cos(A-B)=2\sin C\cos(A-B)$
+$\sin2C=2\sin C\cos C=-2\sin C\cos(A+B)$, কারণ $\cos C=-\cos(A+B)$
+যোগফল $=2\sin C\{\cos(A-B)-\cos(A+B)\}$
+$=2\sin C\times2\sin A\sin B$
+$=4\sin A\sin B\sin C$ (প্রমাণিত)

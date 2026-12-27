@@ -68,7 +68,10 @@ export default function MockTemplates({
                             </p>
                             <p className="mt-1 text-xs text-mute">
                                 {t.distribution
-                                    .map((p) => `${subjectName.get(p.subject_id) ?? 'Removed subject'} ${p.count}`)
+                                    .map(
+                                        (p) =>
+                                            `${subjectName.get(p.subject_id) ?? 'Removed subject'} ${p.count}${p.chapter_ids?.length ? ` (${p.chapter_ids.length} chapters)` : ''}`,
+                                    )
                                     .join(' · ')}
                             </p>
                             <div className="mt-3 flex gap-2">
@@ -226,7 +229,7 @@ function TemplateForm({
                                 aria-label="Subject"
                                 className="field flex-1"
                                 value={p.subject_id}
-                                onChange={(e) => setPart(i, { subject_id: e.target.value })}
+                                onChange={(e) => setPart(i, { subject_id: e.target.value, chapter_ids: undefined })}
                             >
                                 <option value="">Choose a subject</option>
                                 {[...ordered.own, ...ordered.rest].map((s) => (

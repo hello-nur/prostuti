@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
 
 	"app/handlers/adminboard"
@@ -11,6 +12,7 @@ import (
 	"app/handlers/teacherhomework"
 	"app/handlers/teacherpaperquestions"
 	"app/handlers/teacherpapers"
+	"app/handlers/teacherplans"
 	"app/handlers/teacherquestions"
 )
 
@@ -39,6 +41,8 @@ func Teacher(route *routing.Router) {
 	route.Post("/papers/{paper}/questions", teacherpaperquestions.Store).Name("papers.questions.store")
 	route.Put("/papers/{paper}/questions/{question}", teacherpaperquestions.Update).Name("papers.questions.update")
 	route.Delete("/papers/{paper}/questions/{question}", teacherpaperquestions.Destroy).Name("papers.questions.destroy")
+	route.Get("/plan", teacherplans.Show).Name("plan.show")
+	route.Post("/plan/payments", teacherplans.Store).Name("plan.payments.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("plan-payments"))
 	route.Get("/written-answers", teachercqanswers.Index).Name("written-answers.index")
 	route.Get("/written-answers/{answer}", teachercqanswers.Show).Name("written-answers.show")
 	route.Put("/written-answers/{answer}/parts/{part}", teachercqanswers.Update).Name("written-answers.parts.update")

@@ -3,7 +3,7 @@ import { useEffect, useId, useState } from 'react';
 import AdminArt from '@/components/AdminArt';
 import Icon from '@/components/Icon';
 import { focus, usePopover } from '@/components/SiteNav';
-import { type AdminPage, type AdminPlace, adminMenu, groupsOf, isOpen, menuPath, whereIs } from '@/lib/adminMenu';
+import { type AdminPage, type AdminPlace, adminMenu, groupsOf, menuPath, whereIs } from '@/lib/adminMenu';
 import type { SharedProps } from '@/types';
 
 /** The places this staff member sees, and where the open page sits in them. */
@@ -16,7 +16,7 @@ export function useAdminMenu() {
 }
 
 /** Pages as rows, each with what it is for. */
-function PageRows({ items, path, onSelect }: { items: AdminPage[]; path: string; onSelect: () => void }) {
+function PageRows({ items, at, onSelect }: { items: AdminPage[]; at: string; onSelect: () => void }) {
     return (
         <ul className="mt-2.5 divide-y divide-line">
             {items.map((i) => (
@@ -24,9 +24,9 @@ function PageRows({ items, path, onSelect }: { items: AdminPage[]; path: string;
                     <Link
                         href={i.href}
                         onClick={onSelect}
-                        aria-current={isOpen(path, i.href) ? 'page' : undefined}
+                        aria-current={i.href === at ? 'page' : undefined}
                         className={`flex min-h-14 items-center gap-3 rounded-lg px-2 py-2 ${focus} ${
-                            isOpen(path, i.href) ? 'text-pri' : 'hover:text-pri'
+                            i.href === at ? 'text-pri' : 'hover:text-pri'
                         }`}
                     >
                         <AdminArt page={i} small />
@@ -48,11 +48,9 @@ function PageRows({ items, path, onSelect }: { items: AdminPage[]; path: string;
 }
 
 /** A place's sub-menus, one open at a time, starting with the one that holds the open page. */
-function GroupPages({ place, path, onSelect }: { place: AdminPlace; path: string; onSelect: () => void }) {
+function GroupPages({ place, at, onSelect }: { place: AdminPlace; at: string; onSelect: () => void }) {
     const groups = groupsOf(place);
-    const [open, setOpen] = useState(
-        () => (groups.find((g) => g.items.some((i) => isOpen(path, i.href))) ?? groups[0])?.key,
-    );
+    const [open, setOpen] = useState(() => (groups.find((g) => g.items.some((i) => i.href === at)) ?? groups[0])?.key);
     const id = useId();
     return (
         <ul className="space-y-2">
@@ -80,7 +78,7 @@ function GroupPages({ place, path, onSelect }: { place: AdminPlace; path: string
                         />
                     </button>
                     <div id={`${id}-${g.key}`} hidden={open !== g.key} className="px-1 pb-1">
-                        <PageRows items={g.items} path={path} onSelect={onSelect} />
+                        <PageRows items={g.items} at={at} onSelect={onSelect} />
                     </div>
                 </li>
             ))}
@@ -89,8 +87,8 @@ function GroupPages({ place, path, onSelect }: { place: AdminPlace; path: string
 }
 
 /** A place's pages: the first four large, the rest as rows, each with what it is for. */
-function PlacePages({ place, path, onSelect }: { place: AdminPlace; path: string; onSelect: () => void }) {
-    if (place.groups) return <GroupPages place={place} path={path} onSelect={onSelect} />;
+function PlacePages({ place, at, onSelect }: { place: AdminPlace; at: string; onSelect: () => void }) {
+    if (place.groups) return <GroupPages place={place} at={at} onSelect={onSelect} />;
     return (
         <>
             <div className="grid grid-cols-2 gap-2.5">
@@ -99,11 +97,9 @@ function PlacePages({ place, path, onSelect }: { place: AdminPlace; path: string
                         key={i.href}
                         href={i.href}
                         onClick={onSelect}
-                        aria-current={isOpen(path, i.href) ? 'page' : undefined}
+                        aria-current={i.href === at ? 'page' : undefined}
                         className={`flex flex-col rounded-2xl border p-3 transition-colors ${focus} ${
-                            isOpen(path, i.href)
-                                ? 'border-pri bg-pri-soft'
-                                : 'border-transparent bg-bg hover:border-pri/50'
+                            i.href === at ? 'border-pri bg-pri-soft' : 'border-transparent bg-bg hover:border-pri/50'
                         }`}
                     >
                         <AdminArt page={i} />
@@ -115,7 +111,7 @@ function PlacePages({ place, path, onSelect }: { place: AdminPlace; path: string
                     </Link>
                 ))}
             </div>
-            {place.items.length > 4 && <PageRows items={place.items.slice(4)} path={path} onSelect={onSelect} />}
+            {place.items.length > 4 && <PageRows items={place.items.slice(4)} at={at} onSelect={onSelect} />}
         </>
     );
 }
@@ -201,7 +197,7 @@ export function AdminSideMenu() {
                                 {place.titleBn}
                             </span>
                         </h2>
-                        <PlacePages place={place} path={path} onSelect={() => setOpen(false)} />
+                        <PlacePages place={place} at={here?.page.href ?? path} onSelect={() => setOpen(false)} />
                     </div>
                 )}
             </div>
@@ -291,7 +287,7 @@ export function AdminTabBar() {
                                 <Icon name="close" />
                             </button>
                         </div>
-                        <PlacePages place={open} path={path} onSelect={() => setSheet(null)} />
+                        <PlacePages place={open} at={here?.page.href ?? path} onSelect={() => setSheet(null)} />
                     </div>
                 </div>
             )}

@@ -125,6 +125,9 @@ type Settings struct {
 	// Battles sets the live quiz battles: whether they are on, and their limits.
 	Battles Battles `json:"battles"`
 
+	// Plans sets the paid plans, how people pay, and what helping others earns.
+	Plans Plans `json:"plans"`
+
 	// Leagues sets the size of weekly leagues, how many move up and down each Saturday, and the tiers' names.
 	Leagues Leagues `json:"leagues"`
 
@@ -574,6 +577,7 @@ func Defaults() Settings {
 		Community:            DefaultCommunity(),
 		Groups:               DefaultGroups(),
 		Chats:                DefaultChats(),
+		Plans:                DefaultPlans(),
 		Battles:              DefaultBattles(),
 		Notifications:        DefaultNotifications(),
 		CQMarking:            DefaultCQMarking(),

@@ -246,9 +246,13 @@ func fromTemplate(r *web.Request, user *models.User, id int64) (*models.Attempt,
 		return nil, ErrNoTemplate
 	}
 	t := templates[i]
+	name := t.NameEn
+	if lang.BanglaPage(r) {
+		name = t.NameBn
+	}
 
 	return actions.StartAttempt(r, user, actions.NewAttempt{
-		Mode: models.Mock, Title: t.NameEn, TrackID: t.TrackID, Minutes: t.DurationMinutes, NegativeMark: t.NegativeMark, Template: &t,
+		Mode: models.Mock, Title: name, TrackID: t.TrackID, Minutes: t.DurationMinutes, NegativeMark: t.NegativeMark, Template: &t,
 	})
 }
 

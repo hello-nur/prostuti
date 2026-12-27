@@ -60,7 +60,9 @@ export default function Index({
                     : t('Choose a paper, then read it, practise it, or sit it with a timer.')}
             </p>
 
-            {level && <PaperFinder links={links} order={link_subjects} level={level} onLevel={(l) => open({ level: l })} />}
+            {level && (
+                <PaperFinder links={links} order={link_subjects} level={level} onLevel={(l) => open({ level: l })} />
+            )}
 
             {/* A student with board papers above sees this part only once there is something in it. */}
             {(!level || total > 0 || narrowed) && (

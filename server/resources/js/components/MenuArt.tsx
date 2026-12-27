@@ -7,6 +7,18 @@ const pictures: Record<string, string> = {
         '<rect x="16" y="31" width="36" height="6" rx="2" fill="#fff"/>' +
         '<rect x="9" y="14" width="42" height="12" rx="3" fill="#ffb627"/>' +
         '<rect x="13" y="17" width="34" height="6" rx="2" fill="#fff"/>',
+    '/exam-plan':
+        '<rect x="8" y="12" width="48" height="44" rx="7" fill="#178a5e"/>' +
+        '<rect x="13" y="24" width="38" height="27" rx="4" fill="#fff"/>' +
+        '<path d="M20 8v9M44 8v9" stroke="#0f6b48" stroke-width="5" stroke-linecap="round"/>' +
+        '<path d="M19 31h5M29.500 31h5M40 31h5M19 39h5" stroke="#9ed9c0" stroke-width="4" stroke-linecap="round"/>' +
+        '<circle cx="43" cy="44" r="10" fill="#ffb627"/>' +
+        '<path d="M38.500 44l3 3.500 6-6.500" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+    '/plus':
+        '<circle cx="32" cy="27" r="19" fill="#ffb627"/>' +
+        '<path d="M21 42l-5 15 9-3 5 5 4-13zM43 42l5 15-9-3-5 5-4-13z" fill="#ef476f"/>' +
+        '<circle cx="32" cy="27" r="14" fill="#ffd76f"/>' +
+        '<path d="M32 19v16M24 27h16" stroke="#8a5a00" stroke-width="5" stroke-linecap="round"/>',
     '/admission':
         '<path d="M8 26 32 9l24 17z" fill="#8a5cf0"/>' +
         '<rect x="11" y="28" width="42" height="24" fill="#f1eaff"/>' +

@@ -124,7 +124,7 @@ func TestAnAdminSetsDailyAILimits(t *testing.T) {
 	setAIServices(t, client, func(*settings.Settings) {})
 	as := client.ActingAs(&admin).From("/admin/ai-services")
 	form := map[string]string{
-		"ai_limits[students]": "10", "ai_limits[teachers]": "40",
+		"ai_limits[students]": "10", "ai_limits[plus]": "25", "ai_limits[teachers]": "40",
 		"ai_limits[people][0][id]": fmt.Sprint(student.ID), "ai_limits[people][0][per_day]": "99",
 		"ai_limits[people][1][id]": "999999", "ai_limits[people][1][per_day]": "5",
 	}
@@ -133,7 +133,7 @@ func TestAnAdminSetsDailyAILimits(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := fmt.Sprint(cfg.AILimits), fmt.Sprintf("{10 40 [{%d 99}]}", student.ID); got != want {
+	if got, want := fmt.Sprint(cfg.AILimits), fmt.Sprintf("{10 25 40 [{%d 99}]}", student.ID); got != want {
 		t.Fatalf("got %s, want %s", got, want)
 	}
 	form["ai_limits[people][0][per_day]"] = "-1"

@@ -137,13 +137,11 @@ export default function QuestionPools({
             {form.errors[key] && <span className="text-xs text-bad">{form.errors[key]}</span>}
         </label>
     );
-    const workOf = (chapter: ID, kind: Work['kind']) =>
-        work.find((w) => w.chapter_id === chapter && w.kind === kind);
+    const workOf = (chapter: ID, kind: Work['kind']) => work.find((w) => w.chapter_id === chapter && w.kind === kind);
     const write = (chapter: ID, type: 'mcq' | 'cq') =>
         router.post(`/admin/question-pools/${chapter}`, { type }, { preserveScroll: true });
 
-    const read = (chapter: ID) =>
-        router.post(`/admin/question-pools/${chapter}/book`, {}, { preserveScroll: true });
+    const read = (chapter: ID) => router.post(`/admin/question-pools/${chapter}/book`, {}, { preserveScroll: true });
 
     return (
         <AdminLayout title="Question pools">

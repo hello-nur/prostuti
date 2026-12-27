@@ -82,9 +82,7 @@ function Fill({ q, revealed, locked, onAnswer }: Props) {
 function Order({ q, revealed, locked, onAnswer }: Props) {
     const byId = new Map(q.options.map((o) => [o.id, o]));
     const start = q.response?.order?.filter((id) => byId.has(id)) ?? [];
-    const [order, setOrder] = useState<ID[]>(
-        start.length === q.options.length ? start : q.options.map((o) => o.id),
-    );
+    const [order, setOrder] = useState<ID[]>(start.length === q.options.length ? start : q.options.map((o) => o.id));
     const move = (i: number, by: number) => {
         const next = [...order];
         [next[i], next[i + by]] = [next[i + by], next[i]];

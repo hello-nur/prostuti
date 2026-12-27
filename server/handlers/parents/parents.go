@@ -6,7 +6,9 @@ import (
 	"errors"
 	"net/http"
 	"strings"
+	"time"
 
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -89,10 +91,50 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	plus, err := plusOf(r, cfg)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Parent/Index", inertia.Props{
+		"plus":     plus,
 		"children": children, "code": c, "max": cfg.Parents.MaxChildren, "sms": cfg.Parents.WeeklySMS,
 		"hasPhone": models.CurrentUser(r).Phone != nil,
 	})
+}
+
+type childPlus struct {
+	LinkID int64 `json:"link_id"`
+	// Until is when the child's Plus ends, or nil when they have none.
+	Until *time.Time `json:"until"`
+}
+
+// plusOf lists the parent's children whom Plus is for.
+func plusOf(r *web.Request, cfg settings.Settings) ([]childPlus, error) {
+	out := []childPlus{}
+	if !cfg.Plans.Student.On {
+		return out, nil
+	}
+	links, err := model.Query[models.GuardianLink]().With("student.student").WhereEq("guardian_id", models.CurrentUser(r).ID).OrderBy("id").Get(r)
+	if err != nil {
+		return nil, err
+	}
+	for _, l := range links {
+		plan, err := actions.PlanOf(r, l.Student)
+		if err != nil {
+			return nil, err
+		}
+		if plan != settings.StudentPlan {
+			continue
+		}
+		child := childPlus{LinkID: l.ID}
+		if l.Student.IsPremium(date.Now(r)) {
+			child.Until = l.Student.PremiumUntil
+		}
+		out = append(out, child)
+	}
+
+	return out, nil
 }
 
 type LinkForm struct {

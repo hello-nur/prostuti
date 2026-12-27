@@ -42,6 +42,7 @@ interface PersonLimit {
 
 interface Limits {
     students: number;
+    plus: number;
     teachers: number;
     people: PersonLimit[] | null;
 }
@@ -408,6 +409,13 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                                     max={10_000}
                                     onChange={(v) => setLimits({ students: v })}
                                 />
+                            </Field>
+                            <Field label="Each student with Plus" error={errors['ai_limits.plus']}>
+                                <NumberBox value={limits.plus} max={10_000} onChange={(v) => setLimits({ plus: v })} />
+                                <span className="mt-1 block text-xs text-mute">
+                                    0 or less than the free number gives them the free number. Read the terms of your AI
+                                    company before you sell more AI: some do not allow it.
+                                </span>
                             </Field>
                             <Field label="Each teacher or other staff" error={errors['ai_limits.teachers']}>
                                 <NumberBox
@@ -961,7 +969,7 @@ function ServiceCard({
                                 Remove the saved key
                             </label>
                         )}
-                        {(secret || fromEnv) && <TestKey name={id} />}
+                        {(secret || fromEnv || (typed && !isNew)) && <TestKey name={id} typed={removed ? '' : typed} />}
                     </Group>
 
                     <Group title="Who may use it without a key of their own" bn="নিজের কী ছাড়াই কে ব্যবহার করবে">
@@ -1050,7 +1058,7 @@ function ServiceCard({
     );
 }
 
-function TestKey({ name }: { name: string }) {
+function TestKey({ name, typed }: { name: string; typed: string }) {
     const [testing, setTesting] = useState(false);
     return (
         <div className="flex flex-wrap items-center gap-3">
@@ -1061,7 +1069,7 @@ function TestKey({ name }: { name: string }) {
                 onClick={() =>
                     router.post(
                         '/admin/ai-services/test',
-                        { service: name },
+                        { service: name, key: typed },
                         {
                             preserveScroll: true,
                             preserveState: true,
@@ -1071,9 +1079,13 @@ function TestKey({ name }: { name: string }) {
                     )
                 }
             >
-                {testing ? 'Testing…' : 'Test the saved key'}
+                {testing ? 'Testing…' : typed ? 'Test the typed key' : 'Test the saved key'}
             </button>
-            <span className="text-xs text-mute">Sends one tiny request, also while the service is off.</span>
+            <span className="text-xs text-mute">
+                {typed
+                    ? 'This key is not saved yet. Press Save at the bottom to use it.'
+                    : 'Sends one tiny request, also while the service is off.'}
+            </span>
         </div>
     );
 }

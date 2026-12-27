@@ -110,6 +110,59 @@ func TestABCSMockHasExactlyTheWeightedCounts(t *testing.T) {
 	app.PostJSON("/api/v1/attempts", map[string]int64{"template_id": tpl.ID}).AssertCreated().AssertJSONPath("attempt.total", float64(200))
 }
 
+func TestAnHSCPaperKeepsToItsOwnChaptersAndTheAppDoesNotShowIt(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+	physics := subject(t, client, "hsc_phy")
+	chapters, err := model.Query[models.Chapter]().WhereEq("subject_id", physics.ID).Get(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	numbers := map[int64]int{}
+	for _, c := range chapters {
+		numbers[c.ID] = c.Number
+		for i := range 4 {
+			_, err := actions.CreateQuestion(ctx, actions.QuestionInput{
+				Type: models.MCQ, SubjectID: physics.ID, ChapterID: c.ID, Stem: fmt.Sprintf("%d নং অধ্যায়ের %d নং প্রশ্ন কোনটি?", c.Number, i),
+				Options: []string{"a", "b", "c", "d"}, Difficulty: 3, Status: models.Published, Origin: models.FromManual,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	student := client.Create(factories.User.HasOne("student", factories.StudentProfile.State(func(_ *factory.Faker, s *models.Student) {
+		s.Level, s.Track = new("hsc"), new("hsc-science")
+	})))
+	paper, err := model.Query[models.MockTemplate]().WhereEq("slug", "hsc-science-physics-1").First(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	client.ActingAs(&student).Post("/tests", url.Values{"template_id": {id(paper.ID)}})
+	attempt := latestAttempt(t, client, student.ID)
+	if attempt.Total != 25 || attempt.NegativeMark != 0 || attempt.DurationSeconds == nil || *attempt.DurationSeconds != 25*60 {
+		t.Fatalf("want 25 questions in 25 minutes and nothing cut, got %+v", attempt)
+	}
+	picked, err := db.Table("attempt_answers").Join("questions", "questions.id", "=", "attempt_answers.question_id").
+		WhereEq("attempt_answers.attempt_id", attempt.ID).Pluck[int64](ctx, "questions.chapter_id")
+	if err != nil {
+		t.Fatal(err)
+	}
+	covered := map[int64]bool{}
+	for _, c := range picked {
+		covered[c] = true
+		if numbers[c] > 10 {
+			t.Fatalf("chapter %d belongs to the 2nd paper", numbers[c])
+		}
+	}
+	if len(covered) != 10 {
+		t.Fatalf("want every chapter of the 1st paper, got %d of 10", len(covered))
+	}
+
+	tokenBrowser(t, client, &student).GetJSON("/api/v1/catalog").AssertOK().AssertDontSee("Physics 1st paper MCQ").AssertSee("Accounting MCQ")
+}
+
 func TestTemplateEditsApplyToNewMocksOnly(t *testing.T) {
 	client := tests.New(t)
 	fillSubject(t, client, "job_ban", 40)

@@ -111,9 +111,7 @@ export default function BoardIndex({ board, items }: { board: Page; items: Pagin
                             <select
                                 className="field mt-1"
                                 value={form.data.chapter_id ?? ''}
-                                onChange={(e) =>
-                                    form.setData('chapter_id', e.target.value ? e.target.value : null)
-                                }
+                                onChange={(e) => form.setData('chapter_id', e.target.value ? e.target.value : null)}
                             >
                                 <option value="">{t('Any chapter')}</option>
                                 {chosen?.chapters.map((c) => (

@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -18,6 +19,7 @@ import (
 	"app/catalog"
 	"app/lang"
 	"app/models"
+	"app/settings"
 )
 
 // Mine keeps the papers the signed-in teacher made.
@@ -154,6 +156,14 @@ func Store(r *web.Request) *web.Response {
 		}
 	}
 
+	full, err := noneLeft(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if full {
+		return web.Invalid("mcqs", "You made as many papers as your plan allows in 30 days.")
+	}
+
 	paper := models.TeacherPaper{TeacherID: models.CurrentUser(r).ID, LevelID: form.LevelID, SubjectID: *form.SubjectID,
 		School: strings.TrimSpace(form.School), Title: strings.TrimSpace(form.Title), Version: form.Version, Minutes: form.Minutes}
 	paper.ChapterIDs.V = append([]int64{}, chapters...)
@@ -183,6 +193,26 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	return web.RedirectRoute("teacher.papers.show", "paper", paper.ID)
+}
+
+// noneLeft reports whether the teacher made as many papers in the last 30 days as their plan allows.
+func noneLeft(r *web.Request) (bool, error) {
+	tools, err := toolsOf(r)
+	if err != nil || tools.PerMonth == 0 {
+		return false, err
+	}
+	made, err := Mine(r).WhereGt("created_at", date.Now(r).AddDate(0, 0, -30)).Count(r)
+
+	return int(made) >= tools.PerMonth, err
+}
+
+func toolsOf(r *web.Request) (actions.TeacherTools, error) {
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return actions.TeacherTools{}, err
+	}
+
+	return actions.ToolsOf(r, cfg, models.CurrentUser(r))
 }
 
 type option struct {
@@ -228,7 +258,13 @@ func Show(r *web.Request) *web.Response {
 		}
 	}
 
-	return inertia.Render("Teacher/Papers/Show", inertia.Props{"paper": paper, "chapters": chapters, "questions": questions})
+	tools, err := toolsOf(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	// The questions of set B and later are mixed by the paper's number, so a set printed again keeps its order.
+	return inertia.Render("Teacher/Papers/Show", inertia.Props{"paper": paper, "chapters": chapters, "questions": questions, "tools": tools, "mix": paper.ID})
 }
 
 // onPaper lists the paper's questions in their order, in the paper's language. Deleted questions are left out.

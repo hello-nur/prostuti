@@ -162,7 +162,7 @@ func StartGroup(ctx context.Context, userID int64, name string, goal int, in New
 	if !cfg.Groups.On {
 		return nil, ErrGroupsOff
 	}
-	if err := hasRoomForGroup(ctx, userID, cfg.Groups.Max); err != nil {
+	if err := hasRoomForGroup(ctx, cfg, userID); err != nil {
 		return nil, err
 	}
 	if in.Public {
@@ -184,13 +184,23 @@ func StartGroup(ctx context.Context, userID int64, name string, goal int, in New
 	return &group, err
 }
 
-func hasRoomForGroup(ctx context.Context, userID int64, most int) error {
+func hasRoomForGroup(ctx context.Context, cfg settings.Settings, userID int64) error {
 	n, err := model.Query[models.StudyGroupMember]().WhereEq("user_id", userID).Count(ctx)
-	if err == nil && int(n) >= most {
+	if err != nil || int(n) < cfg.Groups.Max {
+		return err
+	}
+	most, offer, err := plusLimit(ctx, cfg, userID, cfg.Groups.Max, cfg.Plans.Student.Groups)
+	if err != nil {
+		return err
+	}
+	if offer {
+		return ErrGroupLimitFree
+	}
+	if int(n) >= most {
 		return ErrAlreadyInGroups
 	}
 
-	return err
+	return nil
 }
 
 // mayJoin checks the rules for letting a student into a group: it is open, they are of the right age, and no member
@@ -248,7 +258,7 @@ func mayJoin(ctx context.Context, group *models.StudyGroup, userID int64) error 
 			return ErrGroupRefused
 		}
 	}
-	if err := hasRoomForGroup(ctx, userID, cfg.Groups.Max); err != nil {
+	if err := hasRoomForGroup(ctx, cfg, userID); err != nil {
 		return err
 	}
 	members, err := model.Query[models.StudyGroupMember]().WhereEq("study_group_id", group.ID).Count(ctx)

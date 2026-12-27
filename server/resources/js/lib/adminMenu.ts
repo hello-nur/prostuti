@@ -532,6 +532,7 @@ const places: AdminPlace[] = [
         groups: [
             { key: 'site', label: 'Site and support', labelBn: 'সাইট ও সাপোর্ট', icon: 'home' },
             { key: 'accounts', label: 'Accounts and staff', labelBn: 'অ্যাকাউন্ট ও স্টাফ', icon: 'lock' },
+            { key: 'plans', label: 'Plans and payments', labelBn: 'প্ল্যান ও পেমেন্ট', icon: 'award' },
             { key: 'chat', label: 'Chat', labelBn: 'চ্যাট', icon: 'chat' },
             { key: 'ai', label: 'AI', labelBn: 'এআই', icon: 'sparkles' },
             { key: 'study', label: 'Study, points and games', labelBn: 'পড়া, পয়েন্ট ও খেলা', icon: 'trophy' },
@@ -658,6 +659,39 @@ const places: AdminPlace[] = [
                 tone: 'purple',
                 needs: ['roles.manage'],
                 also: 'permissions',
+            },
+            {
+                group: 'plans',
+                href: '/admin/payments',
+                label: 'Payments',
+                labelBn: 'পেমেন্ট',
+                hint: 'All payments by method, day and status; free days',
+                icon: 'check',
+                tone: 'green',
+                needs: ['payments.manage'],
+                also: 'bkash nagad rocket bank money transaction history trxid refund approve income',
+            },
+            {
+                group: 'plans',
+                href: '/admin/payments/received',
+                label: 'Money received',
+                labelBn: 'পাওয়া টাকা',
+                hint: 'What arrived, the phone that reports it, paste a statement',
+                icon: 'phone',
+                tone: 'blue',
+                needs: ['payments.manage'],
+                also: 'sms forward phone statement automatic check bkash nagad rocket bank transaction trxid',
+            },
+            {
+                group: 'plans',
+                href: '/admin/plans',
+                label: 'Plans and prices',
+                labelBn: 'প্ল্যান ও দাম',
+                hint: 'Plus and Teacher Pro: prices, features, payment numbers, XP for helping',
+                icon: 'award',
+                tone: 'amber',
+                needs: ['payments.manage'],
+                also: 'premium free paid subscription price taka bkash nagad helper xp month year',
             },
             {
                 group: 'chat',
@@ -817,9 +851,11 @@ const within: Record<string, string> = {
 /** The place and page that an address belongs to, for the menu and the page trail. */
 export function whereIs(menu: AdminPlace[], path: string) {
     const inside = Object.keys(within).find((href) => isOpen(path, href));
-    for (const place of menu) {
-        const page = place.items.find((i) => isOpen(inside ? within[inside] : path, i.href));
-        if (page) return { place, page };
-    }
-    return undefined;
+    const at = inside ? within[inside] : path;
+    // The longest address wins, so a page below another one is itself and not its parent.
+    return menu
+        .flatMap((place) => place.items.filter((i) => isOpen(at, i.href)).map((page) => ({ place, page })))
+        .sort((a, b) => b.page.href.length - a.page.href.length)[0] as
+        | { place: AdminPlace; page: AdminPage }
+        | undefined;
 }

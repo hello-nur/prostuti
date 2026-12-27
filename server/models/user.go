@@ -88,8 +88,10 @@ type User struct {
 	DeleteRequestedAt *time.Time `json:"delete_requested_at"`
 	// PremiumUntil is when their premium ends; nil or past is the free plan.
 	PremiumUntil *time.Time `json:"-"`
-	CreatedAt    time.Time  `json:"created_at"`
-	UpdatedAt    time.Time  `json:"updated_at"`
+	// TeacherProUntil is the same for a teacher's plan.
+	TeacherProUntil *time.Time `json:"-"`
+	CreatedAt       time.Time  `json:"created_at"`
+	UpdatedAt       time.Time  `json:"updated_at"`
 
 	Student *Student `json:"student,omitzero" model:"has_one"`
 
@@ -99,6 +101,11 @@ type User struct {
 // IsPremium reports whether the account has premium at that moment.
 func (u *User) IsPremium(now time.Time) bool {
 	return u.PremiumUntil != nil && u.PremiumUntil.After(now)
+}
+
+// IsPro reports whether a teacher has Teacher Pro at that moment.
+func (u *User) IsPro(now time.Time) bool {
+	return u.TeacherProUntil != nil && u.TeacherProUntil.After(now)
 }
 
 func CurrentUser(ctx context.Context) *User {

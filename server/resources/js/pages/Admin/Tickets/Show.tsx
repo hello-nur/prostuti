@@ -121,9 +121,7 @@ export default function TicketShow({
                             <select
                                 className="field mt-1"
                                 value={change.data.assigned_to ?? ''}
-                                onChange={(e) =>
-                                    change.setData('assigned_to', e.target.value || null)
-                                }
+                                onChange={(e) => change.setData('assigned_to', e.target.value || null)}
                             >
                                 <option value="">Nobody</option>
                                 {(staff ?? []).map((s) => (

@@ -43,6 +43,9 @@ var params = map[string]Kind{
 	"pack":           "QuestionPack",
 	"paper":          "QuestionPaper",
 	"part":           "CQAnswerPart",
+	"payment":        "PlanPayment",
+	"phone":          "PaymentPhone",
+	"receipt":        "Receipt",
 	"post":           "StudyGroupPost",
 	"practice":       "StudyGroupPractice",
 	"quest":          "Quest",
@@ -183,12 +186,17 @@ var fields = map[string]Kind{
 	"pack":                 "QuestionPack",
 	"paper":                "QuestionPaper",
 	"parent":               "StudyGroupPost",
+	"payer":                "User",
+	"payment":              "PlanPayment",
 	"people":               "User",
+	"phone":                "PaymentPhone",
 	"post":                 "StudyGroupPost",
 	"practice":             "StudyGroupPractice",
 	"prompt":               "Question",
 	"quest":                "Quest",
 	"question":             "Question",
+	"receipt":              "Receipt",
+	"checker":              "User",
 	"report":               "Report",
 	"reported":             "User",
 	"reporter":             "User",
@@ -249,6 +257,9 @@ var fieldsOf = map[string]Kind{
 	"Exams/Index:mocks/data/id":           "Exam",
 	"Exams/Index:past/data/id":            "Exam",
 	"IELTS/Writing:past/data/id":          "IELTSWriting",
+	"Admin/Payments:matches{}":            "PlanPayment",
+	"Plus/ExamPlan:plan/done_today/id":    "Chapter",
+	"Plus/ExamPlan:plan/weak/id":          "Topic",
 	"Progress/Show:progress/tests/id":     "Attempt",
 
 	"IELTS/Speaking:current":                          "IELTSSpeaking",
@@ -366,7 +377,7 @@ const asWritten = "Admin/Audit:logs/data/changes"
 
 // address reports whether a field may hold the address of one of the site's own pages.
 func address(name string) bool {
-	return name == "url" || name == "href" || name == "link" || name == "path" || strings.HasSuffix(name, "_url")
+	return name == "url" || name == "href" || name == "link" || name == "path" || name == "post_to" || strings.HasSuffix(name, "_url")
 }
 
 // kinds are all kinds.

@@ -1,4 +1,5 @@
 import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { usePages } from '@/components/Pager';
 import { useEffect, useState } from 'react';
 import MathText from '@/components/MathText';
 import AdminLayout from '@/layouts/AdminLayout';
@@ -61,6 +62,7 @@ export default function PaperImport({
     });
     const { data, setData, errors } = form;
     const [items, setItems] = useState<Item[]>([]);
+    const { shown, start, pager } = usePages(items, 20);
     const [saveErrors, setSaveErrors] = useState<Record<string, string>>({});
     const [saving, setSaving] = useState(false);
 
@@ -280,7 +282,7 @@ export default function PaperImport({
             </form>
 
             {items.length > 0 && (
-                <section className="mt-6 space-y-3">
+                <section className="mt-6 space-y-3" data-list>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <h2 className="text-lg font-semibold">Check {items.length} questions · যাচাই করুন</h2>
                         <button className="btn-pri" type="button" disabled={saving || unanswered > 0} onClick={save}>
@@ -292,113 +294,119 @@ export default function PaperImport({
                             {e}
                         </p>
                     ))}
-                    {items.map((it, i) => (
-                        <div key={i} className={`card space-y-2 p-4 ${it.problems.length ? 'border-warn' : ''}`}>
-                            <div className="flex items-center justify-between gap-2 text-xs text-mute">
-                                <span className="flex flex-wrap items-center gap-2">
-                                    {paper ? (
-                                        <label className="flex items-center gap-1">
-                                            MCQ
-                                            <input
-                                                type="number"
-                                                min={1}
-                                                className="field w-20 py-1"
-                                                value={it.number}
-                                                onChange={(e) => update(i, { number: Number(e.target.value) })}
-                                            />
-                                        </label>
-                                    ) : (
-                                        `Question ${it.number}`
-                                    )}
-                                    {!it.merge_into && (
-                                        <ChapterSelect
-                                            value={it.chapter_id}
-                                            subjects={
-                                                paper && paper.subject_id === null
-                                                    ? subjects
-                                                    : subjects.filter((s) => s.id === data.subject_id)
-                                            }
-                                            chapters={chapters}
-                                            same={chapterList.find((c) => c.id === data.chapter_id)?.name}
-                                            onChange={(chapter_id) => update(i, { chapter_id })}
-                                        />
-                                    )}
-                                </span>
-                                <button
-                                    type="button"
-                                    className="text-bad hover:underline"
-                                    onClick={() => setItems(items.filter((_, j) => j !== i))}
-                                >
-                                    Remove
-                                </button>
-                            </div>
-                            {it.problems.map((p) => (
-                                <p key={p} className="text-xs text-warn">
-                                    {p}
-                                </p>
-                            ))}
-                            {it.duplicates.length > 0 && (
-                                <div className="rounded-lg bg-warn-soft/40 p-2 text-sm">
-                                    <p className="text-xs font-semibold text-warn">Already in this chapter?</p>
-                                    {it.duplicates.map((d) => (
-                                        <label key={d.id} className="mt-1 flex items-start gap-2">
-                                            <input
-                                                type="checkbox"
-                                                checked={it.merge_into === d.id}
-                                                onChange={(e) => update(i, { merge_into: e.target.checked ? d.id : '' })}
-                                            />
-                                            <span>
-                                                Same as #{d.id} ({Math.round(d.score * 100)}% alike): add this paper to
-                                                it instead · <MathText text={d.stem} />
-                                            </span>
-                                        </label>
-                                    ))}
-                                </div>
-                            )}
-                            {!it.merge_into && (
-                                <>
-                                    <textarea
-                                        className="field"
-                                        rows={2}
-                                        value={it.stem}
-                                        aria-label="Question"
-                                        onChange={(e) => update(i, { stem: e.target.value })}
-                                    />
-                                    <div className="grid gap-2 sm:grid-cols-2">
-                                        {it.options.map((o, k) => (
-                                            <label key={k} className="flex items-center gap-2 text-sm">
+                    {shown.map((it, k) => {
+                        const i = start + k;
+                        return (
+                            <div key={i} className={`card space-y-2 p-4 ${it.problems.length ? 'border-warn' : ''}`}>
+                                <div className="flex items-center justify-between gap-2 text-xs text-mute">
+                                    <span className="flex flex-wrap items-center gap-2">
+                                        {paper ? (
+                                            <label className="flex items-center gap-1">
+                                                MCQ
                                                 <input
-                                                    type="radio"
-                                                    name={`correct-${i}`}
-                                                    checked={it.correct === k}
-                                                    aria-label={`Option ${letters[k]} is correct`}
-                                                    onChange={() => update(i, { correct: k })}
+                                                    type="number"
+                                                    min={1}
+                                                    className="field w-20 py-1"
+                                                    value={it.number}
+                                                    onChange={(e) => update(i, { number: Number(e.target.value) })}
                                                 />
-                                                <span className="w-4 font-semibold">{letters[k]}</span>
+                                            </label>
+                                        ) : (
+                                            `Question ${it.number}`
+                                        )}
+                                        {!it.merge_into && (
+                                            <ChapterSelect
+                                                value={it.chapter_id}
+                                                subjects={
+                                                    paper && paper.subject_id === null
+                                                        ? subjects
+                                                        : subjects.filter((s) => s.id === data.subject_id)
+                                                }
+                                                chapters={chapters}
+                                                same={chapterList.find((c) => c.id === data.chapter_id)?.name}
+                                                onChange={(chapter_id) => update(i, { chapter_id })}
+                                            />
+                                        )}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        className="text-bad hover:underline"
+                                        onClick={() => setItems(items.filter((_, j) => j !== i))}
+                                    >
+                                        Remove
+                                    </button>
+                                </div>
+                                {it.problems.map((p) => (
+                                    <p key={p} className="text-xs text-warn">
+                                        {p}
+                                    </p>
+                                ))}
+                                {it.duplicates.length > 0 && (
+                                    <div className="rounded-lg bg-warn-soft/40 p-2 text-sm">
+                                        <p className="text-xs font-semibold text-warn">Already in this chapter?</p>
+                                        {it.duplicates.map((d) => (
+                                            <label key={d.id} className="mt-1 flex items-start gap-2">
                                                 <input
-                                                    className="field"
-                                                    value={o}
+                                                    type="checkbox"
+                                                    checked={it.merge_into === d.id}
                                                     onChange={(e) =>
-                                                        update(i, {
-                                                            options: it.options.map((x, m) =>
-                                                                m === k ? e.target.value : x,
-                                                            ),
-                                                        })
+                                                        update(i, { merge_into: e.target.checked ? d.id : '' })
                                                     }
                                                 />
+                                                <span>
+                                                    Same as #{d.id} ({Math.round(d.score * 100)}% alike): add this paper
+                                                    to it instead · <MathText text={d.stem} />
+                                                </span>
                                             </label>
                                         ))}
                                     </div>
-                                    <input
-                                        className="field"
-                                        placeholder="Explanation (optional)"
-                                        value={it.explanation}
-                                        onChange={(e) => update(i, { explanation: e.target.value })}
-                                    />
-                                </>
-                            )}
-                        </div>
-                    ))}
+                                )}
+                                {!it.merge_into && (
+                                    <>
+                                        <textarea
+                                            className="field"
+                                            rows={2}
+                                            value={it.stem}
+                                            aria-label="Question"
+                                            onChange={(e) => update(i, { stem: e.target.value })}
+                                        />
+                                        <div className="grid gap-2 sm:grid-cols-2">
+                                            {it.options.map((o, k) => (
+                                                <label key={k} className="flex items-center gap-2 text-sm">
+                                                    <input
+                                                        type="radio"
+                                                        name={`correct-${i}`}
+                                                        checked={it.correct === k}
+                                                        aria-label={`Option ${letters[k]} is correct`}
+                                                        onChange={() => update(i, { correct: k })}
+                                                    />
+                                                    <span className="w-4 font-semibold">{letters[k]}</span>
+                                                    <input
+                                                        className="field"
+                                                        value={o}
+                                                        onChange={(e) =>
+                                                            update(i, {
+                                                                options: it.options.map((x, m) =>
+                                                                    m === k ? e.target.value : x,
+                                                                ),
+                                                            })
+                                                        }
+                                                    />
+                                                </label>
+                                            ))}
+                                        </div>
+                                        <input
+                                            className="field"
+                                            placeholder="Explanation (optional)"
+                                            value={it.explanation}
+                                            onChange={(e) => update(i, { explanation: e.target.value })}
+                                        />
+                                    </>
+                                )}
+                            </div>
+                        );
+                    })}
+                    {pager}
                 </section>
             )}
         </AdminLayout>

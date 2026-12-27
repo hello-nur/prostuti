@@ -1,9 +1,18 @@
-import { router, useForm } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { confirmAction } from '@/components/confirm';
 import Icon from '@/components/Icon';
 import PaperHeading from '@/components/PaperHeading';
-import { AnswerSheet, type Paper, PaperAnswers, type PaperQuestion, PaperSheet } from '@/components/PaperSheet';
+import {
+    AnswerSheet,
+    inSet,
+    type Paper,
+    PaperAnswers,
+    type PaperQuestion,
+    type PaperSetName,
+    PaperSheet,
+    paperSets,
+} from '@/components/PaperSheet';
 import { choice } from '@/components/Step';
 import TeacherLayout from '@/layouts/TeacherLayout';
 import { t } from '@/lib/lang';
@@ -14,12 +23,20 @@ export default function TeacherPaper({
     paper,
     chapters,
     questions,
+    tools: plan,
+    mix,
 }: {
     paper: Paper;
     chapters: string[];
     questions: PaperQuestion[];
+    /** What the teacher's plan lets them do. */
+    tools: { clean: boolean; sets: boolean; offer: boolean };
+    /** The number each set mixes its questions by. */
+    mix: number;
 }) {
     const [view, setView] = useState<View>('paper');
+    // No set until the teacher asks for sets, so a single paper carries no letter.
+    const [set, setSet] = useState<PaperSetName | undefined>();
     const [editing, setEditing] = useState(false);
     const [busy, setBusy] = useState(false);
     const heading = useForm({ school: paper.school, title: paper.title, minutes: paper.minutes });
@@ -90,7 +107,14 @@ export default function TeacherPaper({
             {label}
         </button>
     );
-    const props = { paper, chapters, questions };
+    const canMix = questions.filter((q) => q.type === 'mcq').length > 1;
+    const props = {
+        paper,
+        chapters,
+        set: plan.sets && canMix ? set : undefined,
+        questions: plan.sets && canMix && set ? inSet(questions, mix, set) : questions,
+        clean: plan.clean,
+    };
 
     return (
         <TeacherLayout title={paper.title} back={{ href: '/teacher/papers', label: t('Question papers') }}>
@@ -122,12 +146,46 @@ export default function TeacherPaper({
                               : t('Print the right answers')}
                     </button>
                 </div>
+                {canMix && plan.sets && (
+                    <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={t('Set')}>
+                        <button
+                            type="button"
+                            aria-pressed={!set}
+                            onClick={() => setSet(undefined)}
+                            className={choice(!set)}
+                        >
+                            {t('One paper')}
+                        </button>
+                        {paperSets.map((s) => (
+                            <button
+                                key={s}
+                                type="button"
+                                aria-pressed={set === s}
+                                onClick={() => setSet(s)}
+                                className={choice(set === s)}
+                            >
+                                {t('Set {0}', s)}
+                            </button>
+                        ))}
+                    </div>
+                )}
+                {canMix && plan.offer && (
+                    <Link
+                        href="/teacher/plan"
+                        className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl bg-pri-soft px-3 text-sm font-semibold text-pri outline-none hover:underline focus-visible:ring-2 focus-visible:ring-pri/40"
+                    >
+                        <Icon name="lock" className="size-4" />
+                        {t('Sets A, B, C and D come with Teacher Pro')}
+                    </Link>
+                )}
                 <p className="mt-3 mb-4 text-sm text-mute">
-                    {shown === 'paper'
-                        ? t('Read each question. Swap one you do not like for another.')
-                        : shown === 'sheet'
-                          ? t('Print one for each student. They fill the circles with a pen.')
-                          : t('Only for you. Hold it beside a student’s answer sheet to check it fast.')}
+                    {props.set
+                        ? t('The same questions in another order. Print the answers of the same set.')
+                        : shown === 'paper'
+                          ? t('Read each question. Swap one you do not like for another.')
+                          : shown === 'sheet'
+                            ? t('Print one for each student. They fill the circles with a pen.')
+                            : t('Only for you. Hold it beside a student’s answer sheet to check it fast.')}
                 </p>
             </div>
 
