@@ -102,4 +102,5 @@ var All = []db.Migration{
 	{Name: "2026_12_26_000003_let_visitors_send_support_tickets", Run: letVisitorsSendSupportTickets},
 	{Name: "2026_12_26_000009_add_panel_color_to_users", Run: addPanelColorToUsers},
 	{Name: "2026_12_27_000001_create_chats", Run: createChats},
+	{Name: "2026_12_27_000002_create_question_packs", Run: createQuestionPacks},
 }

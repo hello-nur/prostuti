@@ -1,0 +1,166 @@
+package jobs
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"go.laravel.com/date"
+	"go.laravel.com/db"
+	"go.laravel.com/model"
+	"go.laravel.com/queue"
+	"go.laravel.com/storage"
+
+	"app/actions"
+	"app/ai"
+	"app/models"
+)
+
+// ImportPack saves the questions of an uploaded pack. Questions we already have are left out. Every step is saved together
+// with how far the pack was read, so a run that was cut off is taken up where it stopped.
+type ImportPack struct {
+	PackID int64
+}
+
+func (ImportPack) JobName() string { return "questions.import-pack" }
+
+func (ImportPack) JobOptions() queue.Options {
+	return queue.Options{Tries: 3, Timeout: 30 * time.Minute}
+}
+
+// packStep is how many questions are saved at a time.
+const packStep = 200
+
+type packPlace struct{ subjectID, chapterID int64 }
+
+func (j ImportPack) Handle(ctx context.Context) error {
+	pack, err := model.Find[models.QuestionPack](ctx, j.PackID)
+	if err != nil {
+		return err
+	}
+	if pack.Status == models.BatchDone {
+		return nil
+	}
+	file, err := storage.ReadStream(ctx, pack.File())
+	if err != nil {
+		return fmt.Errorf("open the pack: %w", err)
+	}
+	defer file.Close()
+	_, questions, err := actions.ReadPack(file)
+	if err != nil {
+		return err
+	}
+	if err := model.Update(ctx, &pack, db.Values{"status": models.BatchRunning, "total": len(questions)}); err != nil {
+		return err
+	}
+	places, err := packPlaces(ctx)
+	if err != nil {
+		return err
+	}
+	saved, err := model.Query[models.Question]().WhereEq("pack_id", pack.ID).WhereNotNull("source_note").Pluck[string](ctx, "source_note")
+	if err != nil {
+		return err
+	}
+	have := make(map[string]bool, len(saved))
+	for _, note := range saved {
+		have[note] = true
+	}
+
+	// A pack lists its subjects one after another, so only one subject's questions are in memory at a time.
+	var bank *ai.Bank
+	var bankOf int64
+	for start := pack.Read; start < len(questions); start += packStep {
+		step := questions[start:min(start+packStep, len(questions))]
+		var inputs []actions.QuestionInput
+		repeats, unfit := 0, 0
+		for _, q := range step {
+			place, known := places[fmt.Sprintf("%s:%d", q.Subject, q.Chapter)]
+			in := actions.QuestionInput{
+				SubjectID: place.subjectID, ChapterID: place.chapterID, Type: models.MCQ, Stem: q.Stem, Options: q.Options, Correct: q.Answer,
+				Explanation: q.Explanation, Difficulty: q.Difficulty, Status: models.Published, Origin: models.FromImport,
+				SourceNote: actions.PackNote(pack, q.ID), CreatedBy: pack.CreatedBy, PackID: &pack.ID,
+			}
+			if !known || in.Check() != nil {
+				unfit++
+				continue
+			}
+			if have[in.SourceNote] {
+				repeats++
+				continue
+			}
+			if bank == nil || bankOf != place.subjectID {
+				if bank, err = actions.SubjectQuestions(ctx, place.subjectID); err != nil {
+					return err
+				}
+				bankOf = place.subjectID
+			}
+			asked := ai.Asked{Stem: in.Stem, Answer: in.Options[in.Correct]}
+			if bank.Has(asked) {
+				repeats++
+				continue
+			}
+			bank.Add(asked)
+			if q.Check {
+				in.Status = models.Draft
+			}
+			inputs = append(inputs, in)
+		}
+		if err := savePackStep(ctx, &pack, inputs, len(step), repeats, unfit); err != nil {
+			return err
+		}
+	}
+	if err := model.Update(ctx, &pack, db.Values{"status": models.BatchDone, "error": nil}); err != nil {
+		return err
+	}
+
+	return storage.Delete(ctx, pack.File())
+}
+
+func savePackStep(ctx context.Context, pack *models.QuestionPack, inputs []actions.QuestionInput, read, repeats, unfit int) error {
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		// Updating the pack first holds its row, so it is not hidden or shown while questions go in.
+		_, err := db.Table("question_packs").WhereEq("id", pack.ID).Update(ctx, db.Values{
+			"read": db.Raw("read + ?", read), "added": db.Raw("added + ?", len(inputs)),
+			"repeats": db.Raw("repeats + ?", repeats), "unfit": db.Raw("unfit + ?", unfit), "updated_at": date.Now(ctx),
+		})
+		if err != nil {
+			return fmt.Errorf("save the pack's progress: %w", err)
+		}
+		for _, in := range inputs {
+			if _, err := actions.CreateQuestion(ctx, in); err != nil {
+				return err
+			}
+		}
+		now, err := model.Find[models.QuestionPack](ctx, pack.ID)
+		if err != nil || now.HiddenAt == nil {
+			return err
+		}
+
+		return actions.HidePublished(ctx, pack.ID)
+	})
+}
+
+// packPlaces finds each chapter by its subject's code and its number.
+func packPlaces(ctx context.Context) (map[string]packPlace, error) {
+	chapters, err := model.Query[models.Chapter]().With("subject").Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	places := make(map[string]packPlace, len(chapters))
+	for _, c := range chapters {
+		places[fmt.Sprintf("%s:%d", c.Subject.Slug, c.Number)] = packPlace{c.SubjectID, c.ID}
+	}
+
+	return places, nil
+}
+
+// Failed tells staff why the import stopped. Uploading the file again goes on from there.
+func (j ImportPack) Failed(ctx context.Context, err error) error {
+	pack, findErr := model.Find[models.QuestionPack](ctx, j.PackID)
+	if findErr != nil || pack.Status == models.BatchDone {
+		return findErr
+	}
+	message := err.Error()
+
+	return model.Update(ctx, &pack, db.Values{"status": models.BatchFailed, "error": &message})
+}

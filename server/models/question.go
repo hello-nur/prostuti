@@ -116,31 +116,34 @@ const (
 const HideAtReports = 3
 
 type Question struct {
-	ID            int64          `json:"id"`
-	SubjectID     int64          `json:"subject_id"`
-	ChapterID     int64          `json:"chapter_id"`
-	TopicID       *int64         `json:"topic_id"`
-	Type          QuestionType   `json:"type" db:",default"`
-	Stem          string         `json:"stem"`
-	Explanation   *string        `json:"explanation"`
-	Difficulty    int            `json:"difficulty" db:",default"`
-	Language      string         `json:"language" db:",default"`
-	Status        QuestionStatus `json:"status" db:",default"`
-	Origin        Origin         `json:"origin" db:",default"`
-	SourceNote    *string        `json:"source_note"`
-	ImagePath     *string        `json:"image_path"`
-	AudioPath     *string        `json:"audio_path"`
-	StatsFlag     *string        `json:"stats_flag"`
-	ExaminerNote  *string        `json:"examiner_note"`
-	CreatedBy     *int64         `json:"created_by"`
-	ReviewedBy    *int64         `json:"reviewed_by"`
-	ReviewedAt    *time.Time     `json:"reviewed_at"`
-	MergedInto    *int64         `json:"merged_into"`
-	AskedTopicID  *int64         `json:"asked_topic_id"`
-	AIBatchID     *int64         `json:"ai_batch_id" db:"ai_batch_id"`
-	ReportCount   int            `json:"report_count" db:",default"`
-	AnsweredCount int            `json:"answered_count" db:",default"`
-	CorrectCount  int            `json:"correct_count" db:",default"`
+	ID           int64          `json:"id"`
+	SubjectID    int64          `json:"subject_id"`
+	ChapterID    int64          `json:"chapter_id"`
+	TopicID      *int64         `json:"topic_id"`
+	Type         QuestionType   `json:"type" db:",default"`
+	Stem         string         `json:"stem"`
+	Explanation  *string        `json:"explanation"`
+	Difficulty   int            `json:"difficulty" db:",default"`
+	Language     string         `json:"language" db:",default"`
+	Status       QuestionStatus `json:"status" db:",default"`
+	Origin       Origin         `json:"origin" db:",default"`
+	SourceNote   *string        `json:"source_note"`
+	ImagePath    *string        `json:"image_path"`
+	AudioPath    *string        `json:"audio_path"`
+	StatsFlag    *string        `json:"stats_flag"`
+	ExaminerNote *string        `json:"examiner_note"`
+	CreatedBy    *int64         `json:"created_by"`
+	ReviewedBy   *int64         `json:"reviewed_by"`
+	ReviewedAt   *time.Time     `json:"reviewed_at"`
+	MergedInto   *int64         `json:"merged_into"`
+	AskedTopicID *int64         `json:"asked_topic_id"`
+	AIBatchID    *int64         `json:"ai_batch_id" db:"ai_batch_id"`
+	// PackID is the pack the question came in. HiddenWithPack is set while it is hidden only because its pack is.
+	PackID         *int64 `json:"pack_id"`
+	HiddenWithPack bool   `json:"-" db:",default"`
+	ReportCount    int    `json:"report_count" db:",default"`
+	AnsweredCount  int    `json:"answered_count" db:",default"`
+	CorrectCount   int    `json:"correct_count" db:",default"`
 	// DifficultyLogit and Discrimination are measured nightly from students' answers once enough have answered.
 	DifficultyLogit *float64   `json:"difficulty_logit"`
 	Discrimination  *float64   `json:"discrimination"`

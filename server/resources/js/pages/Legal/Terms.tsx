@@ -52,6 +52,14 @@ export default function Terms() {
                 (Mendeley Data, 2025), shared under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
                 . We picked and corrected them, reworded many, and wrote the explanations.
             </p>
+            <p>
+                Many multiple-choice questions for SSC, HSC and job exams come from{' '}
+                <a href="https://huggingface.co/datasets/samanjoy2/BnMMLU">BnMMLU</a> by Saman Sarker Joy and Swakkhar
+                Shatabda (<a href="https://doi.org/10.18653/v1/2026.findings-acl.593">Findings of ACL 2026</a>), shared
+                under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. We left some out,
+                sorted the rest into chapters and tidied their formulas. These questions stay under that licence, so you
+                may share them with the same credit.
+            </p>
 
             <h2>Changes and availability</h2>
             <p>

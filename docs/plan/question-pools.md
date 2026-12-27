@@ -73,6 +73,16 @@ SSC Biology chapters 1 to 14 start with questions Claude wrote, 1 to 7 from the 
 
 SSC Biology, Chemistry and Physics also have 1,210 multiple-choice questions from [SSC-BanglaTutor](https://doi.org/10.17632/krn9bzypsn.2) (CC BY 4.0), in `server/database/seeders/data/bangla_tutor/` in the same format. The dataset has 11,257 readable entries, but many have a wrong answer, broken options or a topic outside the SSC book. The likely ones were read one by one; wrong answers, options and wording were repaired where possible, repeats left out, and each kept one has an explanation. All the likely ones in the three subjects have been read. The terms page credits the authors. Each one's source note starts with "SSC-BanglaTutor" and its origin is "import", so they can be found or hidden together.
 
+## Question packs
+
+A pack is a large collection of questions that others made and we may use. Its file is not in this repository, because a source can share it with us without letting us pass on the file. Admin → Question packs (`questions.import`, and the right to publish in every subject) takes a `.jsonl.gz` file: the first line gives the pack, title, credit and url, and each other line one question (`server/actions/questionpacks.go`). `server/jobs/import_pack.go` then saves the questions, and the page shows how far it is:
+
+1. A question that repeats one the subject has, whatever its status, is left out (`server/ai/asked.go`). Its place in the pack is kept in the source note, so uploading the same pack again adds only what is new.
+2. A question marked `check` waits as a draft that students and the review queue do not see. Every ten minutes the AI solves some of them without their answers, chapters with the fewest questions first (`server/jobs/check_packs.go`). When it agrees, students get the question; when not, it goes to the review queue with the AI's answer. This uses at most half of the pools' daily tokens while pools are on for a subject, else all of it.
+3. "Hide all from students" hides every published question of the pack, and "Show to students" gives back exactly those.
+
+The first pack is [BnMMLU](https://huggingface.co/datasets/samanjoy2/BnMMLU) by Saman Sarker Joy and Swakkhar Shatabda (CC BY-SA 4.0, credited on the terms page). Of its 134,382 questions the pack holds 56,767. Left out are subjects the site does not have (agriculture, religion, psychology, social work, statistics), higher maths, where about a quarter of the answers in our sample were wrong, repeats, questions whose copies disagree, outdated facts, and ones that need a figure or passage. We read about 830 of the rest. Commerce, civics, ICT, logic and Bangla literature had about 2 to 4% wrong answers and general science 3 to 5%, so they are shown at once. Physics, chemistry, biology, Bangla grammar and general knowledge had about 6 to 12%, so there only questions that the set itself confirms with a second, similar one are shown at once and the rest wait for the AI.
+
 ## Next
 
 - [ ] Creative questions for maths from the pools: three parts of 2, 4 and 4 marks with typeset formulas. Until then pools write only multiple-choice ones for maths.

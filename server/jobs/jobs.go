@@ -5,6 +5,8 @@ var All = []any{
 	PrepareAIPractice{},
 	FillPool{},
 	ReadBook{},
+	ImportPack{},
+	CheckPacks{},
 	ReadPaper{},
 	CutBooks{},
 	MarkCQAnswer{},

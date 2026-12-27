@@ -307,7 +307,7 @@ func NextBookChapter(ctx context.Context) (*models.Chapter, error) {
 func PoolMonthTokens(ctx context.Context) (int, error) {
 	now := date.Now(ctx)
 
-	return poolTokensSince(ctx, time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location()), ai.PoolRead, ai.PoolWrite, ai.PoolExamine)
+	return poolTokensSince(ctx, time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location()), ai.PoolRead, ai.PoolWrite, ai.PoolExamine, ai.PackCheck)
 }
 
 func poolTokensSince(ctx context.Context, start time.Time, purposes ...string) (int, error) {
@@ -341,9 +341,24 @@ func poolDaySpent(ctx context.Context, p settings.Pool) (bool, error) {
 		return false, nil
 	}
 	// Reading textbooks is left out: Gemini does it, and the limit a day that students share is Groq's.
-	used, err := poolTokensSince(ctx, date.Now(ctx).Add(-24*time.Hour), ai.PoolWrite, ai.PoolExamine)
+	used, err := poolTokensSince(ctx, date.Now(ctx).Add(-24*time.Hour), ai.PoolWrite, ai.PoolExamine, ai.PackCheck)
 
 	return used >= p.DailyTokens, err
+}
+
+// CheckDaySpent reports whether checking the questions of packs has used its share of the day: half of what pools may use, so
+// the AI still writes for chapters that have nothing, or all of it when it writes for no subject.
+func CheckDaySpent(ctx context.Context, p settings.Pool) (bool, error) {
+	if p.DailyTokens <= 0 {
+		return false, nil
+	}
+	share := p.DailyTokens
+	if len(p.Subjects) > 0 {
+		share /= 2
+	}
+	used, err := poolTokensSince(ctx, date.Now(ctx).Add(-24*time.Hour), ai.PackCheck)
+
+	return used >= share, err
 }
 
 // studentsFirst is the longest one round of a pool holds back for students, who share its AI limit.
