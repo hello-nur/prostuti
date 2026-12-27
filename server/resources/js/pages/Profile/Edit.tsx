@@ -859,7 +859,7 @@ function ServiceKey({ service, saved, open }: { service: KeyService; saved: stri
                     <button
                         type="button"
                         className="btn-soft"
-                        disabled={testing}
+                        disabled={testing || !!value}
                         onClick={() =>
                             router.post(
                                 '/profile/ai-keys/test',

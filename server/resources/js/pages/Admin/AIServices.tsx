@@ -961,7 +961,7 @@ function ServiceCard({
                                 Remove the saved key
                             </label>
                         )}
-                        {(secret || fromEnv) && <TestKey name={id} />}
+                        {(secret || fromEnv || (typed && !isNew)) && <TestKey name={id} typed={removed ? '' : typed} />}
                     </Group>
 
                     <Group title="Who may use it without a key of their own" bn="নিজের কী ছাড়াই কে ব্যবহার করবে">
@@ -1050,7 +1050,7 @@ function ServiceCard({
     );
 }
 
-function TestKey({ name }: { name: string }) {
+function TestKey({ name, typed }: { name: string; typed: string }) {
     const [testing, setTesting] = useState(false);
     return (
         <div className="flex flex-wrap items-center gap-3">
@@ -1061,7 +1061,7 @@ function TestKey({ name }: { name: string }) {
                 onClick={() =>
                     router.post(
                         '/admin/ai-services/test',
-                        { service: name },
+                        { service: name, key: typed },
                         {
                             preserveScroll: true,
                             preserveState: true,
@@ -1071,9 +1071,13 @@ function TestKey({ name }: { name: string }) {
                     )
                 }
             >
-                {testing ? 'Testing…' : 'Test the saved key'}
+                {testing ? 'Testing…' : typed ? 'Test the typed key' : 'Test the saved key'}
             </button>
-            <span className="text-xs text-mute">Sends one tiny request, also while the service is off.</span>
+            <span className="text-xs text-mute">
+                {typed
+                    ? 'This key is not saved yet. Press Save at the bottom to use it.'
+                    : 'Sends one tiny request, also while the service is off.'}
+            </span>
         </div>
     );
 }

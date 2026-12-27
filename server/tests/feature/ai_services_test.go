@@ -12,6 +12,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/httpclienttest"
 	"go.laravel.com/model"
+	"go.laravel.com/webtest"
 
 	"app/actions"
 	"app/ai"
@@ -304,6 +305,37 @@ func TestAnAdminSetsTheAIServices(t *testing.T) {
 	fake.AssertSent(func(r *httpclienttest.Request) bool { return r.HasHeader("Authorization", "Bearer sk-ant-secret-key") })
 	as.Put("/admin/ai-services", aiServicesForm(map[string]string{"clear[0]": "claude"})).AssertRedirectBackWithoutErrors()
 	as.Post("/admin/ai-services/test", url.Values{"service": {"claude"}}).AssertRedirectBackWithErrors("claude_key")
+}
+
+func TestAnAdminTestsATypedKeyBeforeSavingIt(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.SuperAdmin)
+	setAIServices(t, client, func(s *settings.Settings) { s.GroqKey = "gsk_old" })
+	refused := httpclienttest.JSON(map[string]any{"error": map[string]string{"message": "Invalid API Key"}}).WithStatus(401)
+	fake := httpclienttest.New(client).Respond("api.groq.com/*", httpclienttest.AnswerFunc(func(r *httpclienttest.Request) httpclienttest.Answer {
+		if r.HasHeader("Authorization", "Bearer gsk_new") {
+			return groqReply(`{"ok":true}`)
+		}
+		return refused
+	}))
+	as := client.ActingAs(&admin).From("/admin/ai-services")
+	test := func(key string) *webtest.Response {
+		return as.Post("/admin/ai-services/test", url.Values{"service": {"groq"}, "key": {key}}).AssertRedirectBackWithoutErrors()
+	}
+	test("").AssertFlash("error", "Groq does not accept the saved key (••••_old). It may be deleted or not copied whole. "+
+		"Make a new key on Groq’s website, paste it here and test it.")
+	// Copying a key can bring invisible characters and a line break along.
+	pasted := " \u200bgsk_\nnew\ufeff "
+	test(pasted).AssertFlash("toast", "Groq accepts the key you typed. Press Save to use it.")
+	if cfg, err := settings.Get(client.Context()); err != nil || cfg.GroqKey != "gsk_old" {
+		t.Fatalf("testing a key changed the saved one (%v)", err)
+	}
+	as.Put("/admin/ai-services", aiServicesForm(map[string]string{"groq_key": pasted})).AssertRedirectBackWithoutErrors()
+	before := len(fake.Sent())
+	test("")
+	if sent := fake.Sent()[before:]; len(sent) != 1 || !sent[0].HasHeader("Authorization", "Bearer gsk_new") {
+		t.Fatalf("want 1 request with the new key, got %d", len(sent))
+	}
 }
 
 func TestCostsShowWhatClaudeReallyCost(t *testing.T) {
