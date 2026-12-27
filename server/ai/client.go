@@ -40,11 +40,14 @@ type Client struct {
 	ClaudeKey     string
 	ClaudeModel   string
 	// MonthlyTokens caps the tokens all Groq and Gemini calls may use in a calendar month; 0 means no cap. Claude is paid
-	// by the request, so it has a cap in US dollars instead, where 0 means it may spend nothing.
+	// by the request, so it has a cap in US dollars instead, where 0 means it may spend nothing. So has an added service
+	// with prices.
 	MonthlyTokens  int
 	MonthlyDollars float64
 	// PerDay is how many requests a person may send to each provider in 24 hours; 0 or none means no limit.
 	PerDay map[string]int
+	// Added are the services an admin added; one without a key is left out.
+	Added []Added
 	// Own names the providers whose key is the student's own: their calls skip the site's budgets and daily limits and are
 	// logged without tokens or cost, so they never count as the site's AI cost.
 	Own map[string]bool
@@ -99,10 +102,16 @@ func (c *Client) SetKey(provider, key string) {
 	case claude:
 		c.ClaudeKey = key
 	}
+	for i := range c.Added {
+		if c.Added[i].Provider == provider {
+			c.Added[i].Key = key
+		}
+	}
 }
 
 func (c *Client) Configured() bool {
-	return c.GroqKey != "" || c.GeminiKey != "" || c.ClaudeKey != ""
+	return c.GroqKey != "" || c.GeminiKey != "" || c.ClaudeKey != "" ||
+		slices.ContainsFunc(c.Added, func(a Added) bool { return a.Key != "" })
 }
 
 // Browses reports whether one of the site's models can search the web.
@@ -302,7 +311,7 @@ type call struct {
 	run      func(context.Context, Request) (string, usage, error)
 }
 
-// usage is what one request took: its tokens and, for Claude, its price in millionths of a US dollar.
+// usage is what one request took: its tokens and, for a paid service, its price in millionths of a US dollar.
 type usage struct {
 	tokens int
 	micros int64
@@ -316,12 +325,17 @@ func counted(run func(context.Context, string, Request) (string, int, error), mo
 	}
 }
 
-// calls lists the models to ask, the first one first. Claude leads because only people who were given it, or who pay for
-// it themselves, have it.
+// calls lists the models to ask, the first one first. Claude and the added services lead because only people who were
+// given them, or who have a key of their own for them, have them.
 func (c *Client) calls(images bool) []call {
 	var calls []call
 	if c.ClaudeKey != "" {
 		calls = append(calls, call{claude, c.ClaudeModel, func(ctx context.Context, req Request) (string, usage, error) { return c.claude(ctx, req) }})
+	}
+	for _, a := range c.Added {
+		if a.Key != "" && (a.Photos || !images) {
+			calls = append(calls, call{a.Provider, a.Model, a.ask})
+		}
 	}
 	groq := c.GroqModels
 	if images {
@@ -370,24 +384,10 @@ func best(calls []call) []call {
 }
 
 func (c *Client) groq(ctx context.Context, model string, req Request) (string, int, error) {
-	var user any = req.Prompt
-	if len(req.Images) > 0 {
-		parts := []map[string]any{{"type": "text", "text": req.Prompt}}
-		for _, img := range req.Images {
-			parts = append(parts, map[string]any{"type": "image_url", "image_url": map[string]string{
-				"url": "data:" + img.MIME + ";base64," + base64.StdEncoding.EncodeToString(img.Data),
-			}})
-		}
-		user = parts
-	}
-	messages := []map[string]any{{"role": "system", "content": req.System}}
-	for _, turn := range req.History {
-		messages = append(messages, map[string]any{"role": turn.Role, "content": turn.Content})
-	}
 	body := map[string]any{
 		"model":       model,
 		"temperature": req.Temperature,
-		"messages":    append(messages, map[string]any{"role": "user", "content": user}),
+		"messages":    chatMessages(req.System, req),
 	}
 	capable := strings.HasPrefix(model, "openai/gpt-oss") || strings.HasPrefix(model, "qwen/qwen3.")
 	switch {
@@ -418,7 +418,8 @@ func (c *Client) groq(ctx context.Context, model string, req Request) (string, i
 	}
 
 	if req.Text && req.OnText != nil {
-		return c.groqStream(ctx, body, req)
+		text, tokens, err := chatStream(ctx, httpclient.Token(c.GroqKey).Timeout(req.Timeout), "https://api.groq.com/openai/v1/chat/completions", body, req, groqFailure)
+		return text, tokens.Total, err
 	}
 
 	res, err := httpclient.Token(c.GroqKey).Timeout(req.Timeout).JSON(body).
@@ -470,22 +471,26 @@ func (c *Client) groq(ctx context.Context, model string, req Request) (string, i
 // CutOff ends a text answer that reached its longest length before it was finished.
 const CutOff = "…"
 
-// groqStream passes the answer on while the model writes it.
-func (c *Client) groqStream(ctx context.Context, body map[string]any, req Request) (string, int, error) {
+func groqFailure(res *httpclient.Response) error {
+	if res.Status == 429 {
+		return rateLimit(res)
+	}
+
+	return failure(res)
+}
+
+// chatStream passes an answer in OpenAI's format on while the model writes it.
+func chatStream(ctx context.Context, client *httpclient.Client, url string, body map[string]any, req Request, failed func(*httpclient.Response) error) (string, chatTokens, error) {
+	var tokens chatTokens
 	body["stream"] = true
-	res, err := httpclient.Token(c.GroqKey).Timeout(req.Timeout).JSON(body).
-		Stream(ctx, http.MethodPost, "https://api.groq.com/openai/v1/chat/completions")
+	res, err := client.JSON(body).Stream(ctx, http.MethodPost, url)
 	if err != nil {
-		return "", 0, err
+		return "", tokens, err
 	}
 	defer res.Body.Close()
-	if res.StatusCode >= 400 {
+	if res.StatusCode >= 300 {
 		data, _ := io.ReadAll(io.LimitReader(res.Body, 64<<10))
-		failed := &httpclient.Response{Status: res.StatusCode, Header: res.Header, Body: data}
-		if res.StatusCode == 429 {
-			return "", 0, rateLimit(failed)
-		}
-		return "", 0, failure(failed)
+		return "", tokens, failed(&httpclient.Response{Status: res.StatusCode, Header: res.Header, Body: data})
 	}
 
 	type chunk struct {
@@ -495,17 +500,15 @@ func (c *Client) groqStream(ctx context.Context, body map[string]any, req Reques
 			} `json:"delta"`
 			FinishReason string `json:"finish_reason"`
 		} `json:"choices"`
-		Groq struct {
-			Usage struct {
-				TotalTokens int `json:"total_tokens"`
-			} `json:"usage"`
+		Usage chatTokens `json:"usage"`
+		Groq  struct {
+			Usage chatTokens `json:"usage"`
 		} `json:"x_groq"`
 		Error struct {
 			Message string `json:"message"`
 		} `json:"error"`
 	}
 	var text strings.Builder
-	tokens := 0
 	for event, err := range httpclient.Events(res.Body) {
 		if err != nil {
 			return "", tokens, err
@@ -520,7 +523,11 @@ func (c *Client) groqStream(ctx context.Context, body map[string]any, req Reques
 		if part.Error.Message != "" {
 			return "", tokens, errors.New(short(part.Error.Message))
 		}
-		tokens = max(tokens, part.Groq.Usage.TotalTokens)
+		for _, t := range []chatTokens{part.Usage, part.Groq.Usage} {
+			if t.Total > tokens.Total {
+				tokens = t
+			}
+		}
 		if len(part.Choices) == 0 {
 			continue
 		}

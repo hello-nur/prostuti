@@ -59,7 +59,14 @@ func Options() laravel.Options {
 				EncryptHistory: true,
 			})
 		},
-		Errors: web.Errors{Report: actions.RecordError},
+		Errors: web.Errors{
+			Report: actions.RecordError,
+			// A form that was refused is kept in the session, which is not encrypted. Keys must not be, and the long AI
+			// services form would not fit in a session cookie.
+			DontFlash: []string{
+				"groq_key", "gemini_key", "claude_key", "key", "added", "services", "sms_api_key", "firebase_account",
+			},
+		},
 
 		Views: resources.Views,
 		Users: []laravel.UserProvider{laravel.Users[models.User](models.Users{})},

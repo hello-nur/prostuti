@@ -85,7 +85,7 @@ export interface StaffAlert {
 
 /** An AI service students can add their own key for, with the admin's steps to get one. */
 export interface KeyService {
-    key: 'groq' | 'gemini' | 'claude';
+    key: string;
     name: string;
     free: boolean;
     url: string;

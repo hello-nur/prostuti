@@ -109,13 +109,27 @@ type AIKey struct {
 	GroqKey   *crypt.Encrypted[string] `json:"-"`
 	GeminiKey *crypt.Encrypted[string] `json:"-"`
 	ClaudeKey *crypt.Encrypted[string] `json:"-"`
-	CreatedAt time.Time                `json:"-"`
-	UpdatedAt time.Time                `json:"-"`
+	// Added are the keys for services an admin added, by service. They are rows of AddedAIKey.
+	Added     map[string]string `json:"-" db:"-"`
+	CreatedAt time.Time         `json:"-"`
+	UpdatedAt time.Time         `json:"-"`
 }
 
 func (AIKey) TableName() string { return "ai_keys" }
 
-// Box returns the field that holds the key of one service, or nil for a service there is none of.
+// AddedAIKey is a student's own key for a service an admin added.
+type AddedAIKey struct {
+	ID        int64                   `json:"-"`
+	UserID    int64                   `json:"-"`
+	Service   string                  `json:"-"`
+	Key       crypt.Encrypted[string] `json:"-"`
+	CreatedAt time.Time               `json:"-"`
+	UpdatedAt time.Time               `json:"-"`
+}
+
+func (AddedAIKey) TableName() string { return "added_ai_keys" }
+
+// Box returns the field that holds the key of one service, or nil for one that is not built in.
 func (k *AIKey) Box(service string) **crypt.Encrypted[string] {
 	switch service {
 	case "groq":
@@ -135,5 +149,5 @@ func (k *AIKey) Get(service string) string {
 		return (*box).Value
 	}
 
-	return ""
+	return k.Added[service]
 }

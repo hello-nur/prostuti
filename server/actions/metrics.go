@@ -160,7 +160,7 @@ func MeasureDay(ctx context.Context, day time.Time) (MetricDay, error) {
 				where kind = ? and day = ? and (ref like '%:' || ? or ref like '%:' || ?)) as strong_moves,
 			(select cast(count(*) as integer) from reports where created_at >= ? and created_at < ?) as reports,
 			(select cast(count(*) as integer) from ai_requests where created_at >= ? and created_at < ?) as ai_calls,
-			(select cast(coalesce(sum(tokens), 0) as bigint) from ai_requests where provider <> 'claude' and created_at >= ? and created_at < ?) as ai_tokens`,
+			(select cast(coalesce(sum(tokens), 0) as bigint) from ai_requests where provider in ('groq', 'gemini') and created_at >= ? and created_at < ?) as ai_tokens`,
 		models.StudentRole, from, to,
 		models.StudentRole, from, to,
 		models.XPLevel, day, fmt.Sprint(models.Strong), fmt.Sprint(models.Mastered),

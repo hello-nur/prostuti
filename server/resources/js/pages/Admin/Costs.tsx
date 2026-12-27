@@ -49,12 +49,12 @@ const features: Record<string, string> = {
     'cq-marking': 'Creative answer marking',
     snap: 'Snap a question',
     'ielts-writing': 'IELTS Writing scores',
-    claude: 'Claude (everything)',
 };
 
-function lineName(l: Line) {
+function lineName(l: Line, services: Record<string, string>) {
     if (l.kind === 'sms') return 'SMS';
     if (l.kind === 'server') return 'Server';
+    if (services[l.key]) return `${services[l.key]} (everything)`;
     return features[l.key] ?? `AI: ${l.key}`;
 }
 
@@ -228,12 +228,15 @@ export default function CostsPage({
     sponsors,
     tracks,
     canEdit,
+    aiNames,
 }: {
     costs: Costs;
     prices: Prices;
     sponsors: Sponsor[];
     tracks: TrackOption[];
     canEdit: boolean;
+    /** The AI services' names by key. */
+    aiNames: Record<string, string>;
 }) {
     const priceForm = useForm(prices);
     const add = useForm<{ name: string; link: string; tracks: string[]; active: boolean; logo: File | null }>({
@@ -280,7 +283,7 @@ export default function CostsPage({
                             <th className="p-3 font-medium">Day</th>
                             {lines.map((l) => (
                                 <th key={l.kind + l.key} className="p-3 text-right font-medium whitespace-nowrap">
-                                    {lineName(l)}
+                                    {lineName(l, aiNames)}
                                 </th>
                             ))}
                             <th className="p-3 text-right font-medium">Total</th>

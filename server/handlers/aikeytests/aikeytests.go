@@ -23,7 +23,7 @@ type Test struct {
 }
 
 func (f *Test) Rules() validation.Rules {
-	return validation.For(f, rule.Field(&f.Service, rule.In("", settings.Groq, settings.Gemini, settings.Claude)))
+	return validation.For(f, rule.Field(&f.Service, rule.Max(60)))
 }
 
 func Store(r *web.Request) *web.Response {
@@ -34,6 +34,14 @@ func Store(r *web.Request) *web.Response {
 	service := form.Service
 	if service == "" {
 		service = settings.Groq
+	}
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	about, found := cfg.FindAI(service)
+	if !found {
+		return web.Invalid("service", "This AI service is not in use right now.")
 	}
 	user := models.CurrentUser(r)
 	keys, err := actions.StudentAIKey(r, user.ID)
@@ -50,7 +58,7 @@ func Store(r *web.Request) *web.Response {
 	client.SetKey(service, keys.Get(service))
 	client.Own = map[string]bool{service: true}
 
-	name := actions.AIServiceTitles[service] + ": "
+	name := about.Title + ": "
 	took, err := client.Ping(r, &user.ID)
 	if err != nil {
 		inertia.Flash(r, "error", name+lang.Text(r, ai.Reason(err)))
