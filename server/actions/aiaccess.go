@@ -20,8 +20,9 @@ var (
 	// ErrNoAIKey is for a student who has to add their own key first. Code that only asks whether AI is off for the
 	// student finds it by ErrStudyAIOff.
 	ErrNoAIKey error = noAIKey{}
-	// ErrNoPhotoAI is for someone whose AI cannot read pictures.
-	ErrNoPhotoAI error = noPhotoAI{}
+	// ErrNoPhotoAI and ErrNoPhotoAnswers are for someone whose AI does not take pictures.
+	ErrNoPhotoAI      error = noPhotos("Photo questions are not part of free AI. Type your question to the tutor instead.")
+	ErrNoPhotoAnswers error = noPhotos("Photos are not part of free AI. Type your answers instead.")
 )
 
 type noAIKey struct{}
@@ -32,11 +33,11 @@ func (noAIKey) Error() string {
 
 func (noAIKey) Is(target error) bool { return target == ErrStudyAIOff }
 
-type noPhotoAI struct{}
+type noPhotos string
 
-func (noPhotoAI) Error() string { return "Photo questions are turned off right now" }
+func (e noPhotos) Error() string { return string(e) }
 
-func (noPhotoAI) Is(target error) bool { return target == ErrStudyAIOff }
+func (noPhotos) Is(target error) bool { return target == ErrStudyAIOff }
 
 // AIAccess is how a student may use AI right now: on their own keys with no daily limit, or, when an admin lets them use
 // the site's, on those with the limits from the admin panel.
@@ -141,6 +142,7 @@ func StudentAI(ctx context.Context, userID int64) (AIAccess, settings.Settings, 
 	if err != nil {
 		return AIAccess{}, cfg, err
 	}
+	client.TextOnly = cfg.AITextOnly && !staff
 	if access.OwnLimit {
 		client.PerDay = nil
 	}

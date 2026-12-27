@@ -102,6 +102,7 @@ func TestSnapsHaveADailyLimit(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk("local"))
 	student := client.Create(factories.Student)
 	cfg := settings.Defaults()
+	cfg.AITextOnly = false
 	cfg.ShareSiteAI = true
 	cfg.SnapPerDay = 1
 	if err := settings.Save(client.Context(), cfg, nil); err != nil {

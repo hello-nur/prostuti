@@ -22,6 +22,7 @@ import (
 	"app/ai"
 	"app/catalog"
 	"app/jobs"
+	"app/lang"
 	"app/models"
 )
 
@@ -37,7 +38,7 @@ func Create(r *web.Request) *web.Response {
 	}
 	user := models.CurrentUser(r)
 	question = question.In(user.Version())
-	left, open := actions.CQMarkingOpen(r, user.ID)
+	left, photos, open := actions.CQMarkingOpen(r, user.ID)
 	past, err := model.Query[models.CQAnswer]().WhereEq("user_id", user.ID).WhereEq("question_id", question.ID).OrderByDesc("id").Limit(5).Get(r)
 	if err != nil {
 		return web.Fail(err)
@@ -48,12 +49,12 @@ func Create(r *web.Request) *web.Response {
 	}
 	reason := ""
 	if open != nil {
-		reason = open.Error()
+		reason = lang.Text(r, open.Error())
 	}
 
 	return inertia.Render("Creative/Answer", inertia.Props{
 		"question": question, "image": catalog.ImageURL(r, question.ImagePath), "used": left.Used, "limit": left.Limit,
-		"closed": reason, "past": past,
+		"photos": photos, "closed": reason, "past": past,
 	})
 }
 

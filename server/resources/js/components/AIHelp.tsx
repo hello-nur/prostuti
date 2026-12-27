@@ -65,6 +65,17 @@ export function AIKeyNeeded({ className = 'mt-6' }: { className?: string }) {
     );
 }
 
+/** The way to a key of one's own, when the site takes any. */
+export function OwnKeyLink() {
+    const { keyServices } = usePage<SharedProps>().props;
+    if (!keyServices?.length) return null;
+    return (
+        <Link href="/profile?section=ai" className="font-medium text-pri underline">
+            {t('Add your own AI key')}
+        </Link>
+    );
+}
+
 /** Why a request to the AI failed, and what the student can do. Text says it for a problem that is not about the key. */
 export function AIFailed({ problem, text, children }: { problem: string; text: string; children?: ReactNode }) {
     if (problem === 'no_key') return <AIKeyNeeded />;

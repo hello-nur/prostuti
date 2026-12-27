@@ -112,6 +112,7 @@ func TestSpeakingRecordingsAreKeptWhenTheStudentSavesThem(t *testing.T) {
 	client := tests.New(t, laraveltest.FakeDisk("local"))
 	ctx := client.Context()
 	cfg := settings.Defaults()
+	cfg.AITextOnly = false
 	cfg.ShareSiteAI = true
 	cfg.StaffTwoFactor, cfg.SpeakingPerDay = false, 3
 	if err := settings.Save(ctx, cfg, nil); err != nil {

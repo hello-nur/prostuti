@@ -1,6 +1,6 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
 import Pager from '@/components/Pager';
-import { AIKeyNeeded } from '@/components/AIHelp';
+import { AIKeyNeeded, OwnKeyLink } from '@/components/AIHelp';
 import { useVersion } from '@/components/VersionSwitch';
 import AppLayout from '@/layouts/AppLayout';
 import { dateLocale, t } from '@/lib/lang';
@@ -44,7 +44,9 @@ export default function SnapIndex({
             {aiState === 'needs_key' ? (
                 <AIKeyNeeded />
             ) : closed ? (
-                <p className="card mt-4 p-4 text-sm">{closed}</p>
+                <p className="card mt-4 p-4 text-sm">
+                    {closed} <OwnKeyLink />
+                </p>
             ) : (
                 <form
                     className="card mt-4 grid gap-3 p-4 text-sm"

@@ -153,6 +153,7 @@ func TestMarkingLimitsAndTeacherOverrides(t *testing.T) {
 	student := client.Create(factories.Student)
 	q := creativeQuestion(t, client)
 	cfg := settings.Defaults()
+	cfg.AITextOnly = false
 	cfg.ShareSiteAI = true
 	cfg.CQMarking.PerDay = 1
 	cfg.StaffTwoFactor = false

@@ -62,7 +62,7 @@ func SpeakingOpen(ctx context.Context, userID int64) (Allowance, error) {
 	if cfg.SpeakingPerDay <= 0 {
 		return Allowance{}, ErrSpeakingOff
 	}
-	if access.Client.GroqKey == "" {
+	if !access.Client.Hears() {
 		return Allowance{}, ai.ErrNoSpeechKey
 	}
 
