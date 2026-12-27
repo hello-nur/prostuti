@@ -341,6 +341,8 @@ type RankRow struct {
 	Correct  int     `json:"correct" db:"correct"`
 	Wrong    int     `json:"wrong" db:"wrong"`
 	Seconds  int     `json:"seconds" db:"seconds"`
+	// AvatarIcon is the drawn picture the student picked. Only the weekly board fills it.
+	AvatarIcon *string `json:"avatar_icon,omitempty" db:"avatar_icon"`
 }
 
 // ExamRanks ranks every finished sitting of an exam by score, then by time taken, nationwide or within one district.
@@ -359,36 +361,6 @@ func ExamRanks(ctx context.Context, examID int64, district string, userID int64,
 	where rank <= ? or user_id = ? order by rank, name`
 
 	rows, err := db.Select[RankRow](ctx, query, examID, district, district, top, userID)
-	if err != nil {
-		return nil, nil, err
-	}
-
-	return splitMine(rows, userID, top)
-}
-
-// WeeklyRanks ranks students of one group by correct answers since Saturday, the start of the Bangladeshi week.
-func WeeklyRanks(ctx context.Context, track, district string, userID int64, top int) ([]RankRow, *RankRow, error) {
-	query := `with week as (
-		select a.user_id,
-			count(*) filter (where aa.is_correct) as correct,
-			count(*) filter (where aa.is_correct = false) as wrong
-		from attempt_answers aa
-		join attempts a on a.id = aa.attempt_id
-		where aa.answered_at >= ?
-		group by a.user_id
-	), ranked as (
-		select w.user_id, u.name, s.district, cast(w.correct as double precision) as score,
-			cast(w.correct as integer) as correct, cast(w.wrong as integer) as wrong, 0 as seconds,
-			cast(rank() over (order by w.correct desc, w.wrong asc) as integer) as rank
-		from week w
-		join users u on u.id = w.user_id
-		join students s on s.user_id = w.user_id
-		where s.track = ? and u.role = ? and (? = '' or s.district = ?)
-	)
-	select rank, user_id, name, district, score, correct, wrong, seconds from ranked
-	where rank <= ? or user_id = ? order by rank, name`
-
-	rows, err := db.Select[RankRow](ctx, query, WeekStart(date.Now(ctx)), track, models.StudentRole, district, district, top, userID)
 	if err != nil {
 		return nil, nil, err
 	}

@@ -26,13 +26,19 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	ranks, mine, err := actions.WeeklyRanks(r, user.TrackSlug(), filters.District, user.ID, 50)
+	start := actions.WeekStart(date.Now(r))
+	board, err := actions.WeeklyBoard(r, user.TrackSlug(), filters.District, user.ID, 50, start)
 	if err != nil {
 		return web.Fail(err)
 	}
-	if user.LevelSlug() == actions.YoungLevel {
+	last, err := actions.WeeklyBoard(r, user.TrackSlug(), filters.District, user.ID, 3, start.AddDate(0, 0, -7))
+	if err != nil {
+		return web.Fail(err)
+	}
+	young := user.LevelSlug() == actions.YoungLevel
+	if young {
 		// Class 1–5 students see only their own place, never other children's names.
-		ranks = []actions.RankRow{}
+		board.Ranks, last.Ranks = []actions.RankRow{}, []actions.RankRow{}
 	}
 	league, err := actions.LeagueStanding(r, user)
 	if err != nil {
@@ -62,14 +68,25 @@ func Show(r *web.Request) *web.Response {
 		district = *user.Student.District
 	}
 
+	districts, err := actions.DistrictRace(r, user.TrackSlug(), district, 5)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Leaderboard", inertia.Props{
 		"league":       league,
-		"ranks":        ranks,
-		"mine":         mine,
+		"ranks":        board.Ranks,
+		"mine":         board.Mine,
+		"next":         board.Next,
+		"players":      board.Players,
+		"last_week":    last.Ranks,
+		"race":         districts,
+		"young":        young,
 		"track":        track,
 		"filters":      filters,
 		"districts":    profile.Districts,
 		"my_district":  district,
-		"week_started": actions.WeekStart(date.Now(r)),
+		"week_started": start,
+		"week_ends":    start.AddDate(0, 0, 7),
 	})
 }

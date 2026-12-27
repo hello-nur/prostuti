@@ -170,7 +170,7 @@ func TestWithoutTextsANewNumberNeedsThePassword(t *testing.T) {
 	client.AssertDatabaseHas("users", db.Values{"phone": "+8801812345678", "phone_verified_at": nil})
 }
 
-func TestHomeShowsTheTopThreeOfAFullLeague(t *testing.T) {
+func TestHomeShowsTheRaceOfAFullLeague(t *testing.T) {
 	client := tests.New(t)
 	ctx := client.Context()
 	changeSettings(t, client, func(s *settings.Settings) { s.StaffTwoFactor = false; s.Portal.LeagueMin = 4 })
@@ -182,14 +182,17 @@ func TestHomeShowsTheTopThreeOfAFullLeague(t *testing.T) {
 		earn(t, ctx, students[i].ID, 30-10*i, fmt.Sprint("t", i))
 	}
 
-	client.ActingAs(&students[0]).Get("/dashboard").AssertOK().AssertProp("top", []any{})
-	// Someone who has not joined this week's league sees none, and looking does not join them.
-	client.ActingAs(&students[3]).Get("/dashboard").AssertOK().AssertProp("top", []any{})
+	client.ActingAs(&students[0]).Get("/dashboard").AssertOK().AssertProp("race.board", "national").AssertProp("race.top", []any{})
+	// Looking does not join a student who has not earned XP this week.
+	client.ActingAs(&students[3]).Get("/dashboard").AssertOK().AssertProp("race.mine", nil)
 	client.AssertDatabaseMissing("league_members", db.Values{"user_id": students[3].ID})
 
 	earn(t, ctx, students[3].ID, 5, "t3")
-	client.ActingAs(&students[3]).Get("/dashboard").AssertOK().AssertProp("top.2.rank", float64(3)).
-		AssertProp("top.0.name", students[0].Name).AssertProp("top.0.xp", float64(30))
+	client.ActingAs(&students[3]).Get("/dashboard").AssertOK().AssertProp("race.board", "league").
+		AssertProp("race.top.2.rank", float64(3)).
+		AssertProp("race.top.0.name", students[0].Name).AssertProp("race.top.0.points", float64(30)).
+		AssertProp("race.mine.rank", float64(4)).
+		AssertProp("race.next.rank", float64(3)).AssertProp("race.next.gap", float64(6))
 }
 
 func TestSignedInStudentsKeepTheirMenuOnTheLearnAndCircularPages(t *testing.T) {

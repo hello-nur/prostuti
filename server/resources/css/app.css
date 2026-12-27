@@ -323,6 +323,11 @@ body {
     background-repeat: no-repeat;
 }
 
+/* The checkered finish line at the end of the week's race on Home. */
+@utility finish-line {
+    background: repeating-conic-gradient(var(--color-mute) 0 25%, var(--color-card) 0 50%) 0 0 / 10px 10px;
+}
+
 /* Headings on the student pages. Anek Bangla sets its words close together, so Bangla gets a little more room. */
 .student :is(h1, h2) {
     font-family: var(--font-display);
