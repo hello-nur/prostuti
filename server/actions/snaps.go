@@ -27,25 +27,20 @@ func SnapsUsed(ctx context.Context, userID int64) (int, error) {
 	return int(n), err
 }
 
-// SnapOpen returns the daily limit (0 for none) when a student may send a photo now, or why not.
-func SnapOpen(ctx context.Context, userID int64) (int, error) {
+// SnapOpen returns what is left for today when a student may send a photo now, or why not.
+func SnapOpen(ctx context.Context, userID int64) (Allowance, error) {
 	access, cfg, err := StudentAI(ctx, userID)
 	if err != nil {
-		return 0, err
+		return Allowance{}, err
 	}
 	if cfg.SnapPerDay <= 0 {
-		return 0, ErrStudyAIOff
+		return Allowance{}, ErrStudyAIOff
 	}
-	limit := access.limited(cfg.SnapPerDay)
-	if limit == 0 {
-		return 0, nil
-	}
-	used, err := SnapsUsed(ctx, userID)
-	if err == nil && used >= limit {
-		err = ErrAILimit
+	if !access.Client.ReadsPhotos() {
+		return Allowance{}, ErrNoPhotoAI
 	}
 
-	return limit, err
+	return access.allowance(ctx, userID, cfg.SnapPerDay, SnapsUsed)
 }
 
 // StartSnap keeps the photo; jobs.SolveSnap then explains it.

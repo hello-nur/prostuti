@@ -222,6 +222,8 @@ func Send(r *web.Request, form AskForm) (models.BoardQuestion, *web.Response) {
 		if err := AskAI(r, q.ID, false); err != nil {
 			return models.BoardQuestion{}, web.Fail(err)
 		}
+		waiting := models.BoardAIWaiting
+		q.AIStatus = &waiting
 	}
 
 	return q, nil
@@ -238,10 +240,11 @@ func AskAI(r *web.Request, questionID int64, byStaff bool) error {
 }
 
 func Store(r *web.Request) *web.Response {
-	if _, resp := Ask(r); resp != nil {
+	q, resp := Ask(r)
+	if resp != nil {
 		return resp
 	}
-	if actions.BoardAIOn(r, models.CurrentUser(r).ID) {
+	if q.AIStatus != nil {
 		lang.Flash(r, "toast", "Sent. The AI tutor is writing your answer. · পাঠানো হয়েছে। এআই টিউটর উত্তর লিখছে।")
 	} else {
 		lang.Flash(r, "toast", "Sent. A moderator checks it, then a teacher answers. · পাঠানো হয়েছে। যাচাইয়ের পর শিক্ষক উত্তর দেবেন।")

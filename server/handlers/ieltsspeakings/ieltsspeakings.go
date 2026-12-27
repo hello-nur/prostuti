@@ -50,11 +50,7 @@ func Index(r *web.Request) *web.Response {
 	if err == nil {
 		current = &open.ID
 	}
-	used, err := actions.SpeakingUsed(r, user.ID)
-	if err != nil {
-		return web.Fail(err)
-	}
-	limit, why := actions.SpeakingOpen(r, user.ID)
+	left, why := actions.SpeakingOpen(r, user.ID)
 	closed := ""
 	ready, err := actions.SpeakingReady(r)
 	if err != nil {
@@ -66,7 +62,7 @@ func Index(r *web.Request) *web.Response {
 		closed = lang.Text(r, why.Error())
 	}
 
-	return inertia.Render("IELTS/Speaking", inertia.Props{"past": past, "current": current, "used": used, "limit": limit, "closed": closed, "ready": ready})
+	return inertia.Render("IELTS/Speaking", inertia.Props{"past": past, "current": current, "used": left.Used, "limit": left.Limit, "closed": closed, "ready": ready})
 }
 
 // Start begins a test, for the website and the app.

@@ -13,29 +13,41 @@ import (
 	"app/models"
 )
 
-// Tutor returns how the student may use the tutor, or ErrStudyAIOff when they cannot.
-func Tutor(ctx context.Context, user *models.User) (AIAccess, error) {
+// Tutor returns what the student has left of the tutor, or ErrStudyAIOff when they cannot use it.
+func Tutor(ctx context.Context, user *models.User) (AIAccess, Allowance, error) {
 	access, cfg, err := StudentAI(ctx, user.ID)
-	access.Limit = access.limited(cfg.TutorPerDay)
+	if err != nil {
+		return access, Allowance{}, err
+	}
+	left, err := access.allowance(ctx, user.ID, cfg.TutorPerDay, TutorAskedToday)
 
-	return access, err
+	return access, left, err
 }
 
 // SetAccess is the same for AI practice sets and tests.
-func SetAccess(ctx context.Context, user *models.User) (AIAccess, error) {
+func SetAccess(ctx context.Context, user *models.User) (AIAccess, Allowance, error) {
 	access, cfg, err := StudentAI(ctx, user.ID)
-	access.Limit = access.limited(cfg.AIPracticePerDay)
+	if err != nil {
+		return access, Allowance{}, err
+	}
+	left, err := access.allowance(ctx, user.ID, cfg.AIPracticePerDay, AIPracticeUsed)
 
-	return access, err
+	return access, left, err
 }
 
-// TutorAskedToday counts the questions the student asked the tutor in the last 24 hours, in every chat.
+// TutorAskedToday counts the questions the student asked the tutor in the last 24 hours, in every chat. The log of
+// requests still knows the ones in a chat they deleted.
 func TutorAskedToday(ctx context.Context, userID int64) (int, error) {
-	return model.Query[models.TutorMessage]().
-		WhereEq("user_id", userID).
-		WhereEq("role", "user").
-		WhereGe("created_at", date.Now(ctx).Add(-24*time.Hour)).
-		Count(ctx)
+	since := date.Now(ctx).Add(-24 * time.Hour)
+	asked, err := model.Query[models.TutorMessage]().WhereEq("user_id", userID).WhereEq("role", "user").
+		WhereGe("created_at", since).Count(ctx)
+	if err != nil {
+		return 0, err
+	}
+	answered, err := model.Query[models.AIRequest]().WhereEq("user_id", userID).WhereEq("purpose", "tutor").WhereEq("ok", true).
+		WhereGe("created_at", since).Count(ctx)
+
+	return max(asked, answered), err
 }
 
 // AskTutor saves the student's message in the chat and the tutor's reply. A failed reply leaves no trace, so the
@@ -45,18 +57,9 @@ func AskTutor(ctx context.Context, user *models.User, chat *models.TutorChat, me
 	page := ctx
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), tutorLongest)
 	defer cancel()
-	access, err := Tutor(ctx, user)
+	access, _, err := Tutor(ctx, user)
 	if err != nil {
 		return nil, err
-	}
-	if access.Limit > 0 {
-		asked, err := TutorAskedToday(ctx, user.ID)
-		if err != nil {
-			return nil, err
-		}
-		if asked >= access.Limit {
-			return nil, ErrAILimit
-		}
 	}
 
 	question := models.TutorMessage{UserID: user.ID, ChatID: &chat.ID, Role: "user", Content: strings.TrimSpace(message)}

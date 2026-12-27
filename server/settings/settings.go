@@ -50,6 +50,7 @@ type Settings struct {
 	AIPracticePerDay int      `json:"ai_practice_per_day"`
 	TutorPerDay      int      `json:"tutor_per_day"`
 	AIMonthlyTokens  int      `json:"ai_monthly_tokens"`
+	AILimits         AILimits `json:"ai_limits"`
 	// AI holds who may use each AI service; read it with AIServices, because it is nil until an admin saves it.
 	AI *AIServices `json:"ai_services,omitempty"`
 	// AddedAI are the services an admin added beside the built-in ones.

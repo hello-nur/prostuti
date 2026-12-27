@@ -50,6 +50,9 @@ func Edit(r *web.Request) *web.Response {
 			return web.Fail(err)
 		}
 	}
+	for _, p := range cfg.AILimits.People {
+		ids = append(ids, p.ID)
+	}
 	users, err := model.Query[models.User]().WhereIn("id", ids).OrderBy("name").Get(r)
 	if err != nil {
 		return web.Fail(err)
@@ -81,6 +84,7 @@ type Form struct {
 	AIPracticePerDay int                 `json:"ai_practice_per_day"`
 	TutorPerDay      int                 `json:"tutor_per_day"`
 	AIMonthlyTokens  int                 `json:"ai_monthly_tokens"`
+	Limits           Limits              `json:"ai_limits"`
 	GroqKey          string              `json:"groq_key"`
 	GeminiKey        string              `json:"gemini_key"`
 	ClaudeKey        string              `json:"claude_key"`
@@ -95,6 +99,23 @@ type Form struct {
 	// Remove lists the added services to delete. One that is only missing from Added stays, because someone else may have
 	// added it after this page was opened.
 	Remove []string `json:"remove"`
+}
+
+// Limits is how many requests people may send on the site's keys in 24 hours, for all AI together.
+type Limits struct {
+	Students int     `json:"students"`
+	Teachers int     `json:"teachers"`
+	People   []Limit `json:"people"`
+}
+
+// Limit is one person's own limit.
+type Limit struct {
+	ID     int64 `json:"id"`
+	PerDay int   `json:"per_day"`
+}
+
+func (l *Limit) Rules() validation.Rules {
+	return validation.For(l, rule.Field(&l.PerDay, rule.Between(0, 10_000)))
 }
 
 // Added is one service an admin added. A new one has no Key yet, and only a new one can set its Address.
@@ -124,6 +145,9 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.AIPracticePerDay, rule.Between(0, 1000)),
 		rule.Field(&f.TutorPerDay, rule.Between(0, 1000)),
 		rule.Field(&f.AIMonthlyTokens, rule.Between(0, 2_000_000_000)),
+		rule.Field(&f.Limits.Students, rule.Between(0, 10_000)),
+		rule.Field(&f.Limits.Teachers, rule.Between(0, 10_000)),
+		rule.Field(&f.Limits.People, rule.Max(500)),
 		rule.Field(&f.GroqKey, rule.Max(500)),
 		rule.Field(&f.GeminiKey, rule.Max(500)),
 		rule.Field(&f.ClaudeKey, rule.Max(500)),
@@ -219,6 +243,9 @@ func Update(r *web.Request) *web.Response {
 			s.People = []int64{}
 		}
 	}
+	if next.AILimits, err = limits(r, form.Limits); err != nil {
+		return web.Fail(err)
+	}
 	next.AI = &form.Services
 	next.ShareSiteAI = form.Services.Groq.Students
 
@@ -237,6 +264,23 @@ func Update(r *web.Request) *web.Response {
 
 	// The page says it was saved beside its Save button, and keeps saying so.
 	return web.Back()
+}
+
+// limits leaves out accounts that are gone and anyone listed twice.
+func limits(r *web.Request, typed Limits) (settings.AILimits, error) {
+	perDay := map[int64]int{}
+	ids := []int64{}
+	for _, p := range typed.People {
+		perDay[p.ID] = p.PerDay
+		ids = append(ids, p.ID)
+	}
+	there, err := model.Query[models.User]().WhereIn("id", ids).OrderBy("id").Pluck[int64](r, "id")
+	next := settings.AILimits{Students: typed.Students, Teachers: typed.Teachers, People: []settings.PersonLimit{}}
+	for _, id := range there {
+		next.People = append(next.People, settings.PersonLimit{ID: id, PerDay: perDay[id]})
+	}
+
+	return next, err
 }
 
 // added puts the services an admin added, changed and removed into the settings. When something is wrong it returns the
@@ -409,6 +453,7 @@ func public(s settings.Settings) map[string]any {
 		"ai_practice_per_day":    s.AIPracticePerDay,
 		"tutor_per_day":          s.TutorPerDay,
 		"ai_monthly_tokens":      s.AIMonthlyTokens,
+		"ai_limits":              s.AILimits,
 		"groq_models":            s.GroqModels,
 		"gemini_models":          s.GeminiModels,
 		"claude_model":           s.ClaudeModel,

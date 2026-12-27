@@ -92,13 +92,9 @@ func Index(r *web.Request) *web.Response {
 		}
 	}
 
-	access, err := actions.Tutor(r, user)
-	enabled := err == nil
-	if err != nil && !errors.Is(err, actions.ErrStudyAIOff) {
-		return web.Fail(err)
-	}
-	used, err := actions.TutorAskedToday(r, user.ID)
-	if err != nil {
+	access, left, err := actions.Tutor(r, user)
+	enabled := err == nil || errors.Is(err, actions.ErrAILimit)
+	if !enabled && !errors.Is(err, actions.ErrStudyAIOff) {
 		return web.Fail(err)
 	}
 	saved, err := model.Query[models.TutorMessage]().WhereEq("user_id", user.ID).WhereEq("bookmarked", true).Count(r)
@@ -120,8 +116,8 @@ func Index(r *web.Request) *web.Response {
 		"subjects": subjects,
 		"enabled":  enabled,
 		"ownKey":   access.OwnKey,
-		"limit":    access.Limit,
-		"used":     used,
+		"limit":    left.Limit,
+		"used":     left.Used,
 		"saved":    saved,
 		"friends":  friends,
 	})

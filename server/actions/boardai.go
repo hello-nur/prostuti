@@ -2,6 +2,7 @@ package actions
 
 import (
 	"context"
+	"time"
 	"strconv"
 	"strings"
 
@@ -18,11 +19,21 @@ import (
 const boardTries = 2
 
 // BoardAIOn reports whether the AI tutor answers this student's new board questions right now: switched on for the
-// board, and with AI for the student. Their other questions go to a teacher.
+// board, and with AI left for the student today. Their other questions go to a teacher.
 func BoardAIOn(ctx context.Context, userID int64) bool {
-	_, cfg, err := StudentAI(ctx, userID)
+	access, cfg, err := StudentAI(ctx, userID)
+	if err != nil || !cfg.Board.AIAnswers {
+		return false
+	}
+	_, err = access.allowance(ctx, userID, 0, boardAIUsed)
 
-	return err == nil && cfg.Board.AIAnswers
+	return err == nil
+}
+
+// boardAIUsed counts the board questions of the last 24 hours that the AI tutor took, failed ones aside.
+func boardAIUsed(ctx context.Context, userID int64) (int, error) {
+	return model.Query[models.BoardQuestion]().WhereEq("user_id", userID).WhereNotNull("ai_status").
+		WhereNe("ai_status", models.BoardAIFailed).WhereGe("created_at", date.Now(ctx).Add(-24*time.Hour)).Count(ctx)
 }
 
 // HandToBoardAI marks a question as waiting for the AI tutor; jobs.AnswerBoardQuestion then answers it.

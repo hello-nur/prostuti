@@ -71,25 +71,17 @@ func IELTSUsed(ctx context.Context, userID int64) (int, error) {
 	return int(n), err
 }
 
-// IELTSOpen returns the daily limit (0 for none) when a student may send an answer now, or why not.
-func IELTSOpen(ctx context.Context, userID int64) (int, error) {
+// IELTSOpen returns what is left for today when a student may send an answer now, or why not.
+func IELTSOpen(ctx context.Context, userID int64) (Allowance, error) {
 	access, cfg, err := StudentAI(ctx, userID)
 	if err != nil {
-		return 0, err
+		return Allowance{}, err
 	}
 	if cfg.IELTSPerDay <= 0 {
-		return 0, ErrIELTSOff
-	}
-	limit := access.limited(cfg.IELTSPerDay)
-	if limit == 0 {
-		return 0, nil
-	}
-	used, err := IELTSUsed(ctx, userID)
-	if err == nil && used >= limit {
-		err = ErrAILimit
+		return Allowance{}, ErrIELTSOff
 	}
 
-	return limit, err
+	return access.allowance(ctx, userID, cfg.IELTSPerDay, IELTSUsed)
 }
 
 // StartIELTSWriting saves a student's answer to a Writing prompt; jobs.ScoreIELTSWriting then scores it.

@@ -30,13 +30,9 @@ func Create(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	access, err := actions.SetAccess(r, user)
-	enabled := err == nil
-	if err != nil && !errors.Is(err, actions.ErrStudyAIOff) {
-		return web.Fail(err)
-	}
-	used, err := actions.AIPracticeUsed(r, user.ID)
-	if err != nil {
+	access, left, err := actions.SetAccess(r, user)
+	enabled := err == nil || errors.Is(err, actions.ErrAILimit)
+	if !enabled && !errors.Is(err, actions.ErrStudyAIOff) {
 		return web.Fail(err)
 	}
 
@@ -45,8 +41,8 @@ func Create(r *web.Request) *web.Response {
 		"subjects": subjects,
 		"chapters": models.ChaptersIn(user.Version(), chapters),
 		"enabled":  enabled,
-		"limit":    access.Limit,
-		"used":     used,
+		"limit":    left.Limit,
+		"used":     left.Used,
 		"ownKey":   access.OwnKey,
 	})
 }

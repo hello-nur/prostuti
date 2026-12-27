@@ -56,17 +56,13 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	used, err := actions.IELTSUsed(r, user.ID)
-	if err != nil {
-		return web.Fail(err)
-	}
-	limit, open := actions.IELTSOpen(r, user.ID)
+	left, open := actions.IELTSOpen(r, user.ID)
 	closed := ""
 	if open != nil {
 		closed = lang.Text(r, open.Error())
 	}
 
-	return inertia.Render("IELTS/Writing", inertia.Props{"prompts": prompts, "past": past, "used": used, "limit": limit, "closed": closed})
+	return inertia.Render("IELTS/Writing", inertia.Props{"prompts": prompts, "past": past, "used": left.Used, "limit": left.Limit, "closed": closed})
 }
 
 type Form struct {
