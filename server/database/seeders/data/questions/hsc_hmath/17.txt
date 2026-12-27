@@ -61,3 +61,20 @@ $2\tan^{-1}x$ এর সমান কোনটি? ($|x|<1$)
 - $\sin^{-1}\frac{2x}{1-x^2}$
 - $\tan^{-1}2x$
 = $\tan2\theta=\frac{2\tan\theta}{1-\tan^2\theta}$ থেকে আসে।
+
+# cq 3
+$M=2\tan^{-1}\frac13+\tan^{-1}\frac17$ এবং $\sqrt3\cos\theta+\sin\theta=1$।
+? $\sin\left(\cos^{-1}\frac35\right)$ এর মান নির্ণয় কর।
+> ধরি $\cos^{-1}\frac35=\alpha$, তাই $\cos\alpha=\frac35$
+$\sin\alpha=\sqrt{1-\frac{9}{25}}=\frac45$
+? প্রমাণ কর যে, $M=\frac{\pi}{4}$।
+> $2\tan^{-1}\frac13=\tan^{-1}\frac{2\times\frac13}{1-\frac19}=\tan^{-1}\frac{\frac23}{\frac89}=\tan^{-1}\frac34$
+$M=\tan^{-1}\frac34+\tan^{-1}\frac17=\tan^{-1}\frac{\frac34+\frac17}{1-\frac34\times\frac17}$
+$=\tan^{-1}\frac{\frac{25}{28}}{\frac{25}{28}}=\tan^{-1}1=\frac{\pi}{4}$ (প্রমাণিত)
+? $0^\circ<\theta<360^\circ$ ব্যবধিতে সমীকরণটি সমাধান কর।
+> উভয় পাশে 2 দিয়ে ভাগ করে $\frac{\sqrt3}{2}\cos\theta+\frac12\sin\theta=\frac12$
+$\cos(\theta-30^\circ)=\cos60^\circ$
+$\theta-30^\circ=360^\circ n\pm60^\circ$
+$\theta=360^\circ n+90^\circ$ বা $360^\circ n-30^\circ$
+প্রদত্ত ব্যবধিতে $\theta=90^\circ,\ 330^\circ$
+যাচাই: $90^\circ$ তে $0+1=1$, $330^\circ$ তে $\frac32-\frac12=1$

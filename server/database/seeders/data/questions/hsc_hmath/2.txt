@@ -61,3 +61,20 @@ $2\hat i+3\hat j+\hat k$ ও $4\hat i+6\hat j+p\hat k$ সমান্তরা�
 - $-26$
 - 3
 = সমান্তরাল হলে সহগগুলোর অনুপাত সমান: $\frac24=\frac36=\frac1p$, তাই $p=2$।
+
+# cq 3
+$\vec A=2\hat i+2\hat j-\hat k$ এবং $\vec B=6\hat i-3\hat j+2\hat k$।
+? $\vec A$ বরাবর একক ভেক্টর নির্ণয় কর।
+> $|\vec A|=\sqrt{2^2+2^2+(-1)^2}=3$
+একক ভেক্টর $=\frac13(2\hat i+2\hat j-\hat k)$
+? $\vec A$ ও $\vec B$ এর মধ্যবর্তী কোণ এবং $\vec A$ বরাবর $\vec B$ এর অভিক্ষেপ নির্ণয় কর।
+> $\vec A\cdot\vec B=12-6-2=4$
+$|\vec B|=\sqrt{36+9+4}=7$
+$\cos\theta=\frac{4}{3\times7}=\frac{4}{21}$, তাই $\theta=79.02^\circ$
+অভিক্ষেপ $=\frac{\vec A\cdot\vec B}{|\vec A|}=\frac43$
+? $\vec A$ ও $\vec B$ এর ওপর লম্ব একক ভেক্টর এবং এদের সন্নিহিত বাহু ধরে সামান্তরিকের ক্ষেত্রফল নির্ণয় কর।
+> $\vec A\times\vec B=\begin{vmatrix}\hat i&\hat j&\hat k\\2&2&-1\\6&-3&2\end{vmatrix}$
+$=\hat i(4-3)-\hat j(4+6)+\hat k(-6-12)=\hat i-10\hat j-18\hat k$
+$|\vec A\times\vec B|=\sqrt{1+100+324}=\sqrt{425}=5\sqrt{17}$
+লম্ব একক ভেক্টর $=\pm\frac{\hat i-10\hat j-18\hat k}{5\sqrt{17}}$
+সামান্তরিকের ক্ষেত্রফল $=5\sqrt{17}$ বর্গ একক
