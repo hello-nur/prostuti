@@ -123,6 +123,7 @@ func TestStudentsWriteOnlyToFriendsOfTheirAge(t *testing.T) {
 	client.ActingAs(&a).From(page).Post(page+"/messages", url.Values{"ready": {"0"}}).AssertRedirectBackWithoutErrors()
 	client.ActingAs(&a).From(page).Post(page+"/messages", url.Values{"ready": {"1"}}).AssertRedirectBackWithoutErrors()
 	client.ActingAs(&b).Get("/chats").AssertOK().AssertInertia("Chats").AssertProp("chats.0.unread", 2).AssertProp("auth.user.unread_chats", 1)
+	client.ActingAs(&b).GetJSON("/unread-chats").AssertOK().AssertJSONPath("unread", 1)
 	// Two messages before they look ring once.
 	n, err := db.Table("inbox_messages").WhereEq("user_id", b.ID).WhereEq("kind", models.NoteChat).WhereEq("url", page).Count(client.Context())
 	if err != nil || n != 1 {

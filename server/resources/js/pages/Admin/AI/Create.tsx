@@ -235,7 +235,7 @@ export default function Create({
             )}
 
             {finished.length > 0 && (
-                <div className="fixed right-4 bottom-4 z-50 flex w-80 flex-col gap-2">
+                <div className="fixed right-4 bottom-[calc(var(--floor)+4.25rem)] z-50 flex w-80 flex-col gap-2">
                     {finished.map((b) => (
                         <Link
                             key={b.id}

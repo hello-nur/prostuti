@@ -2,7 +2,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import AIQueue from '@/components/AIQueue';
 import Bell from '@/components/Bell';
-import ChatButton from '@/components/ChatButton';
+import ChatBubble from '@/components/ChatBubble';
 import Flash from '@/components/Flash';
 import { t } from '@/lib/lang';
 import Logo from '@/components/Logo';
@@ -56,7 +56,6 @@ export default function AppLayout({
                     {user && (
                         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
                             <ThemeButton className="grid size-10 place-items-center rounded-full border border-line bg-card text-mute outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-pri/40" />
-                            <ChatButton />
                             <Bell />
                             <AccountMenu user={user} />
                         </div>
@@ -94,6 +93,7 @@ export default function AppLayout({
                 </Link>
             </footer>
             {user && <TabBar />}
+            <ChatBubble />
             {user && <AIQueue />}
             <Flash />
         </div>

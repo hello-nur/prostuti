@@ -76,7 +76,7 @@ export default function AIQueue() {
     if (others.length === 0 && !ready) return null;
 
     return (
-        <div className="fixed right-4 bottom-[calc(var(--tabbar)+0.75rem)] z-40 flex w-[min(20rem,calc(100vw-2rem))] flex-col items-end gap-2 print:hidden">
+        <div className="fixed right-4 bottom-[calc(var(--floor)+4.25rem)] z-40 flex w-[min(20rem,calc(100vw-2rem))] flex-col items-end gap-2 print:hidden">
             {ready && (
                 <div role="status" className="card flex w-full items-start gap-2 border-pri p-3 text-sm shadow-lg">
                     <a href={`/inbox/${ready.id}`} className={`min-w-0 flex-1 rounded ${focus}`}>

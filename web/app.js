@@ -314,7 +314,7 @@ function render() {
   $("#app").innerHTML =
     (out.top === false ? "" : '<header class="top">' + lead + "<h1>" + (out.title || "") + "</h1>" + (out.right || "") + "</header>") +
     '<main class="' + (out.nav === false ? "noNav" : "") + '">' + out.html + "</main>" +
-    (out.nav === false ? "" : '<nav class="nav"><div class="in">' + tabs.map(t => '<button data-a="tab" data-v="' + t[0] + '" class="' + (root === t[0] ? "on" : "") + '">' + svg(t[0] === "subjects" ? "book" : t[0] === "progress" ? "prog" : t[0] === "tutor" ? "ai" : t[0]) + "<span>" + t[1] + "</span></button>").join("") + "</div></nav>");
+    (out.nav === false ? "" : '<nav class="nav"><div class="in">' + tabs.map(t => '<button data-a="tab" data-v="' + t[0] + '" class="' + (root === t[0] ? "on" : "") + '">' + svg(t[0] === "subjects" ? "book" : t[0] === "progress" ? "prog" : t[0] === "tutor" ? "ai" : t[0]) + "<span>" + t[1] + "</span></button>").join("") + "</div></nav>" + (S.acct && cur.v !== "tutor" ? chatBubble() : ""));
   if (out.after) out.after();
   syncBars();
 }
@@ -2665,6 +2665,11 @@ ACT.grReport = d => ask(L("Report this group?", "গ্রুপটি রিপ
    whom, and whether they type or send ready-made messages. An open chat asks for news every few seconds. ---- */
 let chatCache = null, chatNow = null, chatTimer = null, chatOlder = 0, chatText = "", chatOut = [], chatFile = null, chatErr = "";
 const chatButton = id => '<button class="btn line" data-a="chStart" data-id="' + id + '">💬 ' + L("Message", "বার্তা") + "</button>";
+// The way to the chats: a round button over the bottom bar, with how many have something new.
+function chatBubble() {
+  const n = S.acct.chats || 0, name = L("Messages", "বার্তা");
+  return '<button class="bubble" data-a="go" data-v="dms" aria-label="' + name + (n ? L(", " + N(n) + " new", ", " + N(n) + "টি নতুন") : "") + '"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 3C6.8 3 3 6.7 3 11.400c0 2.500 1.100 4.700 2.900 6.200V21l3.100-1.700c.9.300 1.900.4 3 .4 5.200 0 9-3.700 9-8.300S17.200 3 12 3Z" fill="currentColor"/><path d="M8 11.500h.01M12 11.500h.01M16 11.500h.01" stroke="var(--pri)" stroke-width="2.4" stroke-linecap="round"/></svg>' + (n ? "<b>" + N(n) + "</b>" : "") + "</button>";
+}
 const chatTime = at => new Date(at).toLocaleString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 const chatWords = m => esc(bn() && m.body_bn ? m.body_bn : m.body);
 function openChat(id) { chatNow = null; chatOlder = 0; chatText = ""; chatOut = []; chatFile = null; chatErr = ""; go("dm", { id: Number(id) }); }

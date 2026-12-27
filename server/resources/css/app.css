@@ -179,6 +179,12 @@
     color-scheme: light dark;
     /* Room the phone tab bar takes at the bottom of the screen (none on desktop, where the menu is in the header). */
     --tabbar: 0px;
+    /* Where the floating chat button stands: above the tab bar, and above a page's own bar of buttons. */
+    --floor: calc(var(--tabbar) + 0.75rem);
+}
+
+:root:has([data-bottom-bar]) {
+    --floor: calc(var(--tabbar) + 6rem);
 }
 
 /* The person's own choice wins over the phone or computer; auto leaves it to them. */

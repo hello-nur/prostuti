@@ -137,6 +137,7 @@ async function run(browser) {
     step('A friend sends a ready-made message');
 
     await boss.goto(BASE + '/admin/chat-settings');
+    await boss.screenshot({ path: `${OUT}/bubble-admin.png` });
     await boss.getByLabel('Friends can type to each other').check();
     await boss.getByLabel('Students and teachers can type to each other').check();
     await boss.getByLabel('Friends can send photos and files').check();
@@ -166,7 +167,9 @@ async function run(browser) {
         [TOKEN, BASE, mituId],
     );
     await app.goto(APP);
-    await app.evaluate("window.__pushOpen('/chats')");
+    await expect(app.locator('.bubble')).toBeVisible();
+    await app.screenshot({ path: `${OUT}/bubble-app.png` });
+    await app.locator('.bubble').click();
     await expect(app.getByText('চলো একসাথে অনুশীলন করি')).toBeVisible();
     await shot(app, 'app-chats');
     await app.locator('[data-a="chOpen"]').first().click();
@@ -316,6 +319,19 @@ async function run(browser) {
     await boss.getByRole('link', { name: /Salma Akter and Rafi Hasan/ }).click();
     await expect(boss.getByText('question 4')).toBeVisible();
     step('A teacher writes with a student and the admin, and staff can read the class chat');
+
+    // The floating button is on every page but the chats, and says how many have something new.
+    const bubble = rafi.getByRole('link', { name: 'Messages, 1 new', exact: true });
+    await rafi.goto(BASE + '/dashboard');
+    await expect(bubble).toBeVisible();
+    await rafi.screenshot({ path: `${OUT}/bubble.png` });
+    await rafi.setViewportSize(PHONE.viewport);
+    await rafi.screenshot({ path: `${OUT}/bubble-phone.png` });
+    await rafi.setViewportSize(DESK.viewport);
+    await bubble.click();
+    await expect(rafi).toHaveURL(/\/chats$/);
+    await expect(bubble).toHaveCount(0);
+    step('The floating button opens the chats');
 
     // Older messages come in above, and what was being read stays in sight.
     sql(`insert into chat_messages (chat_id, user_id, kind, body, created_at, updated_at)

@@ -488,7 +488,10 @@ export default function PlansPage({ plans, free }: { plans: Plans; free: { battl
                     </div>
                 </Section>
 
-                <div className="sticky bottom-[calc(var(--tabbar)+0.75rem)] flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-card p-3 shadow-[0_8px_24px_rgb(0_0_0/.14)]">
+                <div
+                    data-bottom-bar
+                    className="sticky bottom-[calc(var(--tabbar)+0.75rem)] flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-card p-3 shadow-[0_8px_24px_rgb(0_0_0/.14)]"
+                >
                     <button className="btn-pri" disabled={form.processing || !form.isDirty}>
                         Save plans
                     </button>
