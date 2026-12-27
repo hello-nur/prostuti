@@ -99,8 +99,9 @@ func TestCoverageCountsPublishedAndInReviewQuestionsPerChapter(t *testing.T) {
 		return n
 	}
 
-	chapter := "levels.0.tracks.0.subjects.0.chapters.0."
-	client.ActingAs(&reviewer).Get("/admin/coverage?curriculum=2027").AssertOK().
+	chapter := "chapters.0."
+	client.ActingAs(&reviewer).Get("/admin/coverage?curriculum=2027").AssertOK().AssertProp("total.chapters", 1).AssertProp("chapters", []any{})
+	client.ActingAs(&reviewer).Get("/admin/coverage?curriculum=2027&subject="+id(motion.SubjectID)).AssertOK().
 		AssertInertia("Admin/Coverage").
 		AssertProp("target", 30).
 		AssertProp(chapter+"id", motion.ID).
@@ -119,5 +120,6 @@ func TestCoverageShowsOnlySubjectsInTheReviewersScope(t *testing.T) {
 
 	client.ActingAs(&reviewer).Get("/admin/coverage").AssertOK().
 		AssertProp("levels.0.tracks.0.subjects.0.slug", "ssc_phy").
+		AssertPropMissing("levels.0.tracks.0.subjects.0.chapters.0").
 		AssertPropMissing("levels.0.tracks.0.subjects.1")
 }

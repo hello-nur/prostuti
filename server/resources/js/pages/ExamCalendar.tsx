@@ -3,6 +3,7 @@ import { useState } from 'react';
 import EmptyState from '@/components/EmptyState';
 import Icon from '@/components/Icon';
 import { dayOf, daysLeft, daysTo, showDay, showTime } from '@/components/examDates';
+import { usePages } from '@/components/Pager';
 import AppLayout from '@/layouts/AppLayout';
 import { say, t } from '@/lib/lang';
 import type { ExamDates } from '@/types';
@@ -30,13 +31,20 @@ export default function ExamCalendar({
     const ahead = (e: CalendarExam) => !!e.exam_on && daysTo(e.exam_on, today) >= 0;
     // With every group listed, the nearest exam may be another group's, so only a followed one is shown on top.
     const next = following.find(ahead) ?? (all ? undefined : exams.find(ahead));
+    // Dated exams first by month, then those without a date, then finished ones: one list in pages.
+    const ordered = [
+        ...shown.filter(ahead),
+        ...shown.filter((e) => !e.exam_on),
+        ...shown.filter((e) => e.exam_on && !ahead(e)),
+    ];
+    const { shown: onPage, pager } = usePages(ordered, 20, String(mine));
     const months = new Map<string, CalendarExam[]>();
-    for (const e of shown.filter(ahead)) {
+    for (const e of onPage.filter(ahead)) {
         const month = e.exam_on!.slice(0, 7);
         months.set(month, [...(months.get(month) ?? []), e]);
     }
-    const undated = shown.filter((e) => !e.exam_on);
-    const sat = shown.filter((e) => e.exam_on && !ahead(e));
+    const undated = onPage.filter((e) => !e.exam_on);
+    const sat = onPage.filter((e) => e.exam_on && !ahead(e));
     const tab = (on: boolean) => (on ? 'btn-pri py-2' : 'btn-soft py-2');
     const list = (items: CalendarExam[]) => (
         <ul className="grid gap-3 lg:grid-cols-2">
@@ -100,30 +108,33 @@ export default function ExamCalendar({
                     />
                 ))}
 
-            {[...months].map(([month, items]) => (
-                <section key={month} className="mt-8" aria-labelledby={`month-${month}`}>
-                    <h2 id={`month-${month}`} className="mb-3 text-lg font-semibold">
-                        {showDay(`${month}-01`, { month: 'long', year: 'numeric' })}
-                    </h2>
-                    {list(items)}
-                </section>
-            ))}
-            {undated.length > 0 && (
-                <section className="mt-8" aria-labelledby="undated">
-                    <h2 id="undated" className="mb-3 text-lg font-semibold">
-                        {t('Exam date not announced yet')}
-                    </h2>
-                    {list(undated)}
-                </section>
-            )}
-            {sat.length > 0 && (
-                <section className="mt-8" aria-labelledby="sat">
-                    <h2 id="sat" className="mb-3 text-lg font-semibold">
-                        {t('Exam finished, result next')}
-                    </h2>
-                    {list(sat)}
-                </section>
-            )}
+            <div data-list>
+                {[...months].map(([month, items]) => (
+                    <section key={month} className="mt-8" aria-labelledby={`month-${month}`}>
+                        <h2 id={`month-${month}`} className="mb-3 text-lg font-semibold">
+                            {showDay(`${month}-01`, { month: 'long', year: 'numeric' })}
+                        </h2>
+                        {list(items)}
+                    </section>
+                ))}
+                {undated.length > 0 && (
+                    <section className="mt-8" aria-labelledby="undated">
+                        <h2 id="undated" className="mb-3 text-lg font-semibold">
+                            {t('Exam date not announced yet')}
+                        </h2>
+                        {list(undated)}
+                    </section>
+                )}
+                {sat.length > 0 && (
+                    <section className="mt-8" aria-labelledby="sat">
+                        <h2 id="sat" className="mb-3 text-lg font-semibold">
+                            {t('Exam finished, result next')}
+                        </h2>
+                        {list(sat)}
+                    </section>
+                )}
+                {pager}
+            </div>
         </AppLayout>
     );
 }
