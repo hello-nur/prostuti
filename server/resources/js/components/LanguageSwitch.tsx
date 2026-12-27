@@ -8,7 +8,16 @@ const choices: [Language, string][] = [
 ];
 
 /** Changes the one language every page is shown in. The page loads again in it. */
-export default function LanguageSwitch({ onBand = false, className = '' }: { onBand?: boolean; className?: string }) {
+export default function LanguageSwitch({
+    onBand = false,
+    inHeader = onBand,
+    className = '',
+}: {
+    onBand?: boolean;
+    /** Smaller on phones, next to the logo and the sign-in link. */
+    inHeader?: boolean;
+    className?: string;
+}) {
     const [busy, setBusy] = useState(false);
     const change = (to: Language) =>
         router.put(
@@ -46,7 +55,7 @@ export default function LanguageSwitch({ onBand = false, className = '' }: { onB
                         aria-pressed={on}
                         disabled={busy}
                         onClick={() => !on && change(key)}
-                        className={`flex-1 rounded-lg py-1.5 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-pri/40 ${onBand ? 'px-2 text-xs sm:px-3 sm:text-sm' : 'px-3 text-sm'} ${tone}`}
+                        className={`flex-1 rounded-lg py-1.5 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-pri/40 ${inHeader ? 'px-2 text-xs sm:px-3 sm:text-sm' : 'px-3 text-sm'} ${tone}`}
                     >
                         {name}
                     </button>

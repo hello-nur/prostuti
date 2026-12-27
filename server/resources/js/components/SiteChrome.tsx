@@ -11,48 +11,52 @@ function useShared() {
 }
 
 const sections = [
-    { href: '/#classes', label: t('Classes') },
-    { href: '/#inside', label: t('What’s inside') },
+    { href: '/#classes', label: t('Your class') },
+    { href: '/#account', label: t('What’s inside') },
+    { href: '/for-parents', label: t('For parents') },
     { href: '/for-teachers', label: t('For teachers') },
 ];
 
-/** The public site header on the green band, shared by the front page, sign-in pages, legal pages and errors. */
-export function SiteHeader() {
+/** The public site header on the green band of the sign-in pages, legal pages and errors, or on the front page's stage. */
+export function SiteHeader({ onStage = false }: { onStage?: boolean }) {
     const { path, user } = useShared();
     const signIn = path !== '/login';
     const register = path !== '/register';
+    const ink = onStage ? 'text-stage-ink' : 'text-band-ink';
+    const quiet = onStage ? 'text-stage-mute hover:text-stage-ink' : 'text-band-mute hover:text-band-ink';
+    const wash = onStage ? 'hover:bg-stage-ink/10' : 'hover:bg-white/10';
+    const button = onStage ? 'btn bg-stage-ink text-stage hover:brightness-125' : 'btn-paper';
 
     return (
-        <header className="relative z-10 bg-band text-band-ink">
+        <header className={`relative z-10 ${onStage ? 'bg-stage text-stage-ink' : 'bg-band text-band-ink'}`}>
             <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-5 sm:gap-4 sm:px-8">
                 <Link
                     href="/"
                     aria-label={t('Prostuti home')}
-                    className="rounded-lg focus-visible:outline-2 focus-visible:outline-band-ink"
+                    className="rounded-lg focus-visible:outline-2 focus-visible:outline-current"
                 >
-                    <Logo onBand />
+                    <Logo onBand={!onStage} />
                 </Link>
-                <nav
-                    aria-label={t('Sections')}
-                    className="hidden items-center gap-7 text-sm font-medium text-band-mute md:flex"
-                >
+                <nav aria-label={t('Sections')} className="hidden items-center gap-7 text-sm font-medium md:flex">
                     {sections.map((s) => (
-                        <a key={s.href} href={s.href} className="transition hover:text-band-ink">
+                        <a key={s.href} href={s.href} className={`transition ${quiet}`}>
                             {s.label}
                         </a>
                     ))}
                 </nav>
-                {!path.startsWith('/staff') && <LanguageSwitch onBand className="ml-auto md:ml-0" />}
+                {!path.startsWith('/staff') && (
+                    <LanguageSwitch inHeader onBand={!onStage} className="ml-auto md:ml-0" />
+                )}
                 {user ? (
                     <div className="flex items-center gap-2">
                         <button
                             type="button"
                             onClick={() => router.post('/logout')}
-                            className="hidden rounded-xl px-3 py-2 text-sm font-semibold whitespace-nowrap text-band-ink transition sm:block hover:bg-white/10"
+                            className={`hidden rounded-xl px-3 py-2 text-sm font-semibold whitespace-nowrap transition sm:block ${ink} ${wash}`}
                         >
                             {t('Sign out')}
                         </button>
-                        <Link href="/dashboard" className="btn-paper">
+                        <Link href="/dashboard" className={button}>
                             {t('Dashboard')}
                         </Link>
                     </div>
@@ -61,13 +65,13 @@ export function SiteHeader() {
                         {signIn && (
                             <Link
                                 href="/login"
-                                className="rounded-xl px-1.5 py-2 text-sm font-semibold whitespace-nowrap text-band-ink sm:px-3 transition hover:bg-white/10"
+                                className={`rounded-xl px-1.5 py-2 text-sm font-semibold whitespace-nowrap transition sm:px-3 ${ink} ${wash}`}
                             >
                                 {t('Sign in')}
                             </Link>
                         )}
                         {register && (
-                            <Link href="/register" className="btn-paper hidden sm:inline-flex">
+                            <Link href="/register" className={`max-sm:hidden ${button}`}>
                                 {t('Create account')}
                             </Link>
                         )}

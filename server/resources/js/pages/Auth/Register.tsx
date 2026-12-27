@@ -1,4 +1,5 @@
 import { Form, Link, usePage } from '@inertiajs/react';
+import Icon from '@/components/Icon';
 import AuthShell from '@/components/AuthShell';
 import { t } from '@/lib/lang';
 import { GoogleMark, PasswordField, PhoneField, SubmitButton, TextField } from '@/components/AuthFields';
@@ -11,6 +12,7 @@ export default function Register({
     emailNeeded,
     smsVerify,
     googleLogin,
+    waiting = 0,
 }: {
     parent?: boolean;
     teacher?: boolean;
@@ -18,6 +20,8 @@ export default function Register({
     emailNeeded: boolean;
     smsVerify: boolean;
     googleLogin: boolean;
+    /** Right answers from the front page that move into the new account. */
+    waiting?: number;
 }) {
     const { site } = usePage<SharedProps>().props;
     const link = 'font-semibold text-pri underline-offset-4 hover:underline';
@@ -85,6 +89,12 @@ export default function Register({
             }
             footer={signIn}
         >
+            {waiting > 0 && !parent && !teacher && (
+                <p className="mb-5 flex items-center gap-3 rounded-2xl bg-sun p-4 font-semibold text-sun-ink">
+                    <Icon name="trophy" className="size-6 shrink-0" />
+                    {t('Your {0} right answers from the front page will be saved in this account.', waiting)}
+                </p>
+            )}
             <Form action="/register" method="post" className="space-y-5" resetOnError={['password']}>
                 {({ errors, processing }) => (
                     <>

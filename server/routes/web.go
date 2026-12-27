@@ -140,6 +140,7 @@ import (
 	"app/handlers/teaching"
 	"app/handlers/themes"
 	"app/handlers/today"
+	"app/handlers/trials"
 	"app/handlers/tutorchats"
 	"app/handlers/tutorchatsends"
 	"app/handlers/tutorchatshares"
@@ -155,6 +156,10 @@ import (
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", home.Show).Name("home")
+	// Many students share one address at a school or on mobile data, so the limit is wide; each visitor's rounds are
+	// counted in their session.
+	route.Get("/try", trials.Show).Name("try.show").Middleware(middleware.ThrottlePerMinute(120).WithBucket("trials"))
+	route.Post("/try", trials.Store).Name("try.store").Middleware(middleware.ThrottlePerMinute(120).WithBucket("trial-answers"))
 	route.Get("/privacy", page("Legal/Privacy")).Name("privacy")
 	route.Get("/learn", learn.Index).Name("learn.index")
 	route.Get("/learn/{level}", learn.Level).Name("learn.level")

@@ -18,7 +18,7 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Admin/PublicPages", inertia.Props{"pages": cfg.Public, "defaults": settings.DefaultPublic()})
+	return inertia.Render("Admin/PublicPages", inertia.Props{"pages": cfg.Public, "defaults": settings.DefaultPublic(), "trial": cfg.Trial})
 }
 
 type Section struct {
@@ -34,11 +34,31 @@ func (f *Section) Rules() validation.Rules {
 	)
 }
 
+// Trial is what visitors can try on the front page without an account.
+type Trial struct {
+	On              bool `json:"on"`
+	Rounds          int  `json:"rounds"`
+	Questions       int  `json:"questions"`
+	SprintQuestions int  `json:"sprint_questions"`
+	SprintSeconds   int  `json:"sprint_seconds"`
+}
+
+func (f *Trial) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Rounds, rule.Between(1, 20)),
+		rule.Field(&f.Questions, rule.Between(3, 10)),
+		rule.Field(&f.SprintQuestions, rule.Between(5, 20)),
+		rule.Field(&f.SprintSeconds, rule.Between(20, 180)),
+	)
+}
+
 type Form struct {
 	Learn    Section `json:"learn"`
 	Routines Section `json:"routines"`
 	// Circulars is optional so a form from before circulars existed still saves.
 	Circulars *Section `json:"circulars"`
+	// Trial is optional for the same reason.
+	Trial *Trial `json:"trial"`
 }
 
 func (f *Form) Rules() validation.Rules {
@@ -54,7 +74,10 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	old := cfg.Public
+	old, oldTrial := cfg.Public, cfg.Trial
+	if form.Trial != nil {
+		cfg.Trial = settings.Trial(*form.Trial)
+	}
 	cfg.Public = settings.PublicPages{Learn: settings.PublicSection(form.Learn), Routines: settings.PublicSection(form.Routines), Circulars: old.Circulars}
 	if form.Circulars != nil {
 		cfg.Public.Circulars = settings.PublicSection(*form.Circulars)
@@ -62,7 +85,7 @@ func Update(r *web.Request) *web.Response {
 	if err := settings.Save(r, cfg, models.CurrentUser(r)); err != nil {
 		return web.Fail(err)
 	}
-	if err := actions.Audit(r, "settings.public_pages_updated", "settings", 0, map[string]any{"from": old, "to": cfg.Public}); err != nil {
+	if err := actions.Audit(r, "settings.public_pages_updated", "settings", 0, map[string]any{"from": old, "to": cfg.Public, "trial_from": oldTrial, "trial_to": cfg.Trial}); err != nil {
 		return web.Fail(err)
 	}
 	inertia.Flash(r, "toast", "Public pages saved.")

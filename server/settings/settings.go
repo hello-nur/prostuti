@@ -114,6 +114,9 @@ type Settings struct {
 	// Public holds the pages anyone, including search engines, can read without signing in.
 	Public PublicPages `json:"public"`
 
+	// Trial sets what visitors can try on the front page without an account.
+	Trial Trial `json:"trial"`
+
 	// Community limits friends' challenges and study groups.
 	Community Community `json:"community"`
 
@@ -480,6 +483,22 @@ func DefaultPublic() PublicPages {
 	}
 }
 
+// Trial is the free taste of practice on the front page, before anyone makes an account.
+type Trial struct {
+	On bool `json:"on"`
+	// Rounds is how many rounds a visitor may finish a day.
+	Rounds int `json:"rounds"`
+	// Questions is how many questions a normal round has.
+	Questions int `json:"questions"`
+	// SprintQuestions and SprintSeconds are the round against the clock.
+	SprintQuestions int `json:"sprint_questions"`
+	SprintSeconds   int `json:"sprint_seconds"`
+}
+
+func DefaultTrial() Trial {
+	return Trial{On: true, Rounds: 3, Questions: 5, SprintQuestions: 10, SprintSeconds: 60}
+}
+
 // Study is how daily practice is put together and rewarded.
 type Study struct {
 	// DailyCount is how many questions a Daily Dose has.
@@ -572,6 +591,7 @@ func Defaults() Settings {
 		DeleteAfterDays:      7,
 		Study:                DefaultStudy(),
 		Public:               DefaultPublic(),
+		Trial:                DefaultTrial(),
 		App:                  DefaultApp(),
 		Leagues:              DefaultLeagues(),
 		Community:            DefaultCommunity(),

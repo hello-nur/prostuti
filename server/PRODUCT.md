@@ -23,7 +23,7 @@ Success: a student who lands on the site understands within seconds that it is f
 ## Positioning
 
 - Free to study for every student. Prostuti Plus (students from Class 6 up) and Teacher Pro add extras and take nothing free away; Class 1–5 students are never sold anything.
-- Every published question is reviewed by staff before students see it, and students can report a mistake in one tap.
+- Questions show where they come from: a label marks the AI-written ones and those no teacher has checked. Most are not teacher-checked yet, so never claim they are. Students can report a mistake in one tap.
 - One account across the web and an offline Android app.
 - Covers Class 1 through HSC and admission in one place, in Bangla and English.
 
@@ -36,6 +36,7 @@ Students sign up with a mobile number and password (default), or with Google or 
 - Stack: Go (Laravel for Go) with Inertia v3, React 19, TypeScript and Tailwind v4. Pages live in `resources/js/pages/`.
 - Fonts load from fonts.bunny.net: Inter and Hind Siliguri (Bangla).
 - Live numbers on the marketing page must come from the database (subjects, chapters, published questions), never invented.
+- Visitors can practise on the front page without an account: by default 3 rounds a day of 5 questions, or 10 against a 60-second clock, set in Admin → Public pages. Their answers move into the account they make. It uses no AI, because the site's AI key has a small limit that everyone shares.
 
 ## Brand Commitments
 

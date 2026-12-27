@@ -1,166 +1,135 @@
-// Package home is the public front page: what Prostuti covers, counted from the database, and a few real questions to try.
 package home
 
 import (
-	"cmp"
 	"context"
-	"slices"
 	"time"
 
 	"go.laravel.com/cache"
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
-	"go.laravel.com/model"
 	"go.laravel.com/web"
 
+	"app/actions"
+	"app/handlers/trials"
 	"app/models"
+	"app/settings"
 )
 
+// first is the class a new visitor sees until they choose their own.
+const first = "ssc"
+
 type Stats struct {
-	Levels    int `json:"levels"`
 	Subjects  int `json:"subjects"`
 	Chapters  int `json:"chapters"`
 	Questions int `json:"questions"`
 }
 
-type Name struct {
-	En string `json:"en"`
-	Bn string `json:"bn"`
-}
-
-type Level struct {
-	Slug      string `json:"slug"`
-	Name      Name   `json:"name"`
-	Groups    []Name `json:"groups"`
-	Subjects  []Name `json:"subjects"`
-	Questions int    `json:"questions"`
-}
-
-type Sample struct {
-	ID          int64    `json:"id"`
-	Subject     Name     `json:"subject"`
-	Stem        string   `json:"stem"`
-	Options     []string `json:"options"`
-	Correct     int      `json:"correct"`
-	Explanation string   `json:"explanation"`
-}
-
-type catalog struct {
-	Stats  Stats   `json:"stats"`
-	Levels []Level `json:"levels"`
+// NextExam is the nearest exam of a class, for the countdown.
+type NextExam struct {
+	Name trials.Name `json:"name"`
+	On   string      `json:"on"`
+	Days int         `json:"days"`
 }
 
 func Show(r *web.Request) *web.Response {
-	data, err := cache.Remember(r, "home:catalog", 10*time.Minute, load)
+	cfg, err := settings.Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
-	samples, err := tryQuestions(r)
+	classes, err := trials.Classes(r)
 	if err != nil {
 		return web.Fail(err)
+	}
+	stats, err := cache.Remember(r, "home:stats", 10*time.Minute, count)
+	if err != nil {
+		return web.Fail(err)
+	}
+	exams, err := nextExams(r, classes)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	chosen := ""
+	if len(classes) > 0 {
+		chosen = classes[0].Slug
+	}
+	questions := []trials.Question{}
+	state := trials.StateOf(actions.TrialOf(r), cfg.Trial)
+	for _, c := range classes {
+		if c.Slug != first {
+			continue
+		}
+		chosen = c.Slug
+		if cfg.Trial.On && state.Left > 0 {
+			if questions, err = trials.Pick(r, c.TrackIDs, actions.TrialQuick, cfg.Trial); err != nil {
+				return web.Fail(err)
+			}
+		}
 	}
 
 	return inertia.Render("Home", inertia.Props{
-		"stats":   data.Stats,
-		"levels":  data.Levels,
-		"samples": samples,
+		"stats":     stats,
+		"classes":   classes,
+		"chosen":    chosen,
+		"questions": questions,
+		"exams":     exams,
+		"trial":     map[string]any{"rules": cfg.Trial, "state": state},
+		"learn":     cfg.Public.Learn.On,
+		"battles":   cfg.Battles.On,
 	})
 }
 
-func load(ctx context.Context) (catalog, error) {
-	var out catalog
+func count(ctx context.Context) (Stats, error) {
+	var out Stats
 	var err error
-	if out.Stats.Subjects, err = db.Table("subjects").Count(ctx); err != nil {
+	if out.Subjects, err = db.Table("subjects").Count(ctx); err != nil {
 		return out, err
 	}
-	if out.Stats.Chapters, err = db.Table("chapters").Count(ctx); err != nil {
+	if out.Chapters, err = db.Table("chapters").Count(ctx); err != nil {
 		return out, err
 	}
-	if out.Stats.Questions, err = db.Table("questions").WhereEq("status", models.Published).Count(ctx); err != nil {
-		return out, err
-	}
+	out.Questions, err = db.Table("questions").WhereEq("status", models.Published).Count(ctx)
 
-	levels, err := model.Query[models.Level]().With("tracks.subjects").OrderBy("sort").Get(ctx)
-	if err != nil {
-		return out, err
-	}
-	out.Stats.Levels = len(levels)
-
-	var counts []struct {
-		LevelID int64 `db:"level_id"`
-		Total   int   `db:"total"`
-	}
-	err = db.Table("questions").
-		Join("subject_track", "subject_track.subject_id", "=", "questions.subject_id").
-		Join("tracks", "tracks.id", "=", "subject_track.track_id").
-		WhereEq("questions.status", models.Published).
-		SelectRaw("tracks.level_id as level_id, count(distinct questions.id) as total").
-		GroupBy("tracks.level_id").
-		GetInto(ctx, &counts)
-	if err != nil {
-		return out, err
-	}
-
-	for _, l := range levels {
-		level := Level{Slug: l.Slug, Name: Name{l.NameEn, l.NameBn}, Groups: []Name{}, Subjects: []Name{}}
-		seen := map[int64]bool{}
-		for _, t := range slices.SortedFunc(slices.Values(l.Tracks), func(a, b models.Track) int { return cmp.Compare(a.Sort, b.Sort) }) {
-			level.Groups = append(level.Groups, Name{t.NameEn, t.NameBn})
-			for _, s := range t.Subjects {
-				if !seen[s.ID] {
-					seen[s.ID] = true
-					level.Subjects = append(level.Subjects, Name{s.NameEn, s.NameBn})
-				}
-			}
-		}
-		for _, c := range counts {
-			if c.LevelID == l.ID {
-				level.Questions = c.Total
-			}
-		}
-		out.Levels = append(out.Levels, level)
-	}
-
-	return out, nil
+	return out, err
 }
 
-// tryQuestions picks a few short published MCQs with an explanation, so visitors answer real ones before signing up.
-func tryQuestions(ctx context.Context) ([]Sample, error) {
-	version := models.StudyVersion(ctx)
-	questions, err := models.InVersion(model.Query[models.Question](), version).
-		With("subject", "translation").
-		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
-			return q.OrderBy("position")
-		}).
-		WhereEq("status", models.Published).
-		WhereEq("type", models.MCQ).
-		WhereNotNull("explanation").
-		WhereRaw("char_length(stem) between 12 and 110").
-		InRandomOrder().
-		Limit(6).
-		Get(ctx)
+// nextExams finds each class's nearest exam, by the class's slug: the first paper of its routine, or an admission or job
+// exam with a date.
+func nextExams(ctx context.Context, classes []trials.Class) (map[string]NextExam, error) {
+	rows, err := db.Select[struct {
+		TrackID int64     `db:"track_id"`
+		NameEn  string    `db:"name_en"`
+		NameBn  string    `db:"name_bn"`
+		On      time.Time `db:"day"`
+	}](ctx, `select track_id, paper_name_en as name_en, paper_name_bn as name_bn,
+			cast(starts_at + interval '6 hours' as date) as day
+		from exam_routines where starts_at > ?
+		union all
+		select t.id, c.title_en, c.title_bn, c.exam_on from circulars c
+			join tracks t on c.tracks @> to_jsonb(cast(t.slug as text))
+		where c.published and c.exam_on >= ?
+		order by day, name_en`, date.Now(ctx), actions.Today(ctx))
 	if err != nil {
 		return nil, err
 	}
-
-	samples := []Sample{}
-	for _, q := range questions {
-		q = q.In(version)
-		if len(q.Options) < 2 || q.Subject == nil || q.Explanation == nil {
-			continue
+	today := actions.Today(ctx)
+	exams := map[string]NextExam{}
+	for _, class := range classes {
+		tracks := map[int64]bool{}
+		for _, id := range class.TrackIDs {
+			tracks[id] = true
 		}
-		opts := slices.SortedFunc(slices.Values(q.Options), func(a, b models.QuestionOption) int { return cmp.Compare(a.Position, b.Position) })
-		sample := Sample{ID: q.ID, Subject: Name{q.Subject.NameEn, q.Subject.NameBn}, Stem: q.Stem, Correct: -1, Explanation: *q.Explanation}
-		for i, o := range opts {
-			sample.Options = append(sample.Options, o.Text)
-			if o.IsCorrect {
-				sample.Correct = i
+		for _, row := range rows {
+			if tracks[row.TrackID] {
+				exams[class.Slug] = NextExam{
+					Name: trials.Name{En: row.NameEn, Bn: row.NameBn}, On: row.On.Format(time.DateOnly),
+					Days: int(row.On.Sub(today).Hours() / 24),
+				}
+				break
 			}
-		}
-		if sample.Correct >= 0 {
-			samples = append(samples, sample)
 		}
 	}
 
-	return samples, nil
+	return exams, nil
 }
