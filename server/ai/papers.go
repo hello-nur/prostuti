@@ -143,7 +143,46 @@ func (b PaperBrief) proof(answer string, found []page, opened []string) (page, b
 const longestTopic = 70
 
 // ReadPaper searches the web for one board paper's multiple-choice questions and notes which topics it asked.
+// The AI sometimes opens the right page and answers after a glance, so then it is sent once more, and what both saw counts.
 func (c *Client) ReadPaper(ctx context.Context, b PaperBrief) (PaperTopics, error) {
+	first, err := c.readPaper(ctx, b)
+	if err != nil && !errors.Is(err, errGlance) || len(first.Topics) >= fewTopics {
+		return first, err
+	}
+	second, again := c.readPaper(ctx, b)
+	first.Steps, first.Tokens = append(first.Steps, second.Steps...), first.Tokens+second.Tokens
+	second.Steps, second.Tokens = first.Steps, first.Tokens
+	switch {
+	case again != nil:
+		// The first look stands, whatever went wrong now.
+		return first, err
+	case err == nil && address(first.URL) == address(second.URL):
+		second.Topics = unique(append(first.Topics, second.Topics...))
+	case len(first.Topics) > len(second.Topics):
+		return first, nil
+	}
+
+	return second, nil
+}
+
+// fewTopics is less than any board's multiple-choice paper asks: they have 25 to 40 questions.
+const fewTopics = 10
+
+// errGlance is ErrNoPaper when the page of the right paper was opened after all.
+var errGlance = fmt.Errorf("%w; its page was opened, but the AI read no questions there", ErrNoPaper)
+
+func unique(topics []PaperTopic) []PaperTopic {
+	var out []PaperTopic
+	for _, t := range topics {
+		if !slices.Contains(out, t) {
+			out = append(out, t)
+		}
+	}
+
+	return out
+}
+
+func (c *Client) readPaper(ctx context.Context, b PaperBrief) (PaperTopics, error) {
 	var chapters strings.Builder
 	numbers := map[int]bool{}
 	for _, ch := range b.Chapters {
@@ -157,13 +196,15 @@ func (c *Client) ReadPaper(ctx context.Context, b PaperBrief) (PaperTopics, erro
 	board := boardNames[b.Board][0]
 	prompt := fmt.Sprintf(`Search the web for the multiple-choice (MCQ, বহুনির্বাচনি) paper of this Bangladesh board exam: %[1]s %[2]d, %[3]s Board, subject %[4]s (%[5]s). First search: %[1]s %[2]d %[6]s বোর্ড %[5]s প্রশ্ন. If no title in the results names this board and this year, search once more: %[4]s MCQ question %[1]s %[2]d %[3]s Board.
 Open ONE page whose title names this board, this year and this subject, and which shows the paper's questions. If that page does not show them, open one other. Never use a page that mixes several boards or years.
-For each multiple-choice question of the paper, say which chapter it is from and its topic:
+A page is shown in parts. When the part you see ends before the paper's last multiple-choice question, open the next part of the same page, from the line after it, up to two times.
+Then go through the paper question by question, from the first to the last one shown, with one entry for each. Do not pick examples: a paper has 25 to 40 multiple-choice questions, and a list of a few is wrong.
+- n is the number of the question on the paper.
 - chapter is the number from the list below; leave out a question that fits none of them.
 - topic is the idea tested, 2 to 7 words in %[7]s in the terms of the NCTB textbook, in your own words. Never copy the question, its options or its answer. Use a known topic's exact name when it is the same idea.
 Chapters:
 %[8]s
 Topics must come from the questions on the page, never from what you know of the chapter.
-Answer with JSON only: {"url": "address of the page you used", "topics": [{"chapter": 1, "topic": "..."}]}. If you found no such page, answer {"url": "", "topics": []}.`,
+Answer with JSON only: {"url": "address of the page you used", "topics": [{"n": 1, "chapter": 1, "topic": "..."}]}. If you found no such page, answer {"url": "", "topics": []}.`,
 		b.Exam, b.Year, b.Board, b.Subject, b.SubjectBn, board, b.language(), chapters.String())
 
 	var out PaperTopics
@@ -172,7 +213,7 @@ Answer with JSON only: {"url": "address of the page you used", "topics": [{"chap
 	used := 0
 	_, err := c.JSON(ctx, Request{
 		Purpose: "read-paper", System: "You study the past papers of Bangladesh's education boards. You report only what a page you opened shows.",
-		Prompt: prompt, Reasoning: "low", Timeout: 2 * time.Minute, Prefer: "groq", Only: true, Careful: true, MaxTokens: 4000,
+		Prompt: prompt, Reasoning: "low", Timeout: 2 * time.Minute, Prefer: "groq", Only: true, Careful: true, MaxTokens: 6000,
 		browse: func(tools []browserTool, tokens int) {
 			found, opened = seen(tools)
 			steps, used = trail(tools), used+tokens
@@ -187,19 +228,20 @@ Answer with JSON only: {"url": "address of the page you used", "topics": [{"chap
 	out.Steps, out.Tokens = steps, used
 	proof, ok := b.proof(out.URL, found, opened)
 	if !ok {
-		return PaperTopics{Steps: steps, Tokens: used}, noPaper(out.URL, found, opened)
+		return PaperTopics{Steps: steps, Tokens: used}, b.noPaper(found, opened)
 	}
 	out.URL, out.Title = proof.url, proof.title
 
 	var kept []PaperTopic
 	for _, t := range out.Topics {
+		// Two questions on one topic are one topic of the paper.
 		t.Topic = strings.TrimSpace(t.Topic)
 		if numbers[t.Chapter] && t.Topic != "" && len([]rune(t.Topic)) <= longestTopic && !strings.ContainsAny(t.Topic, "?\\") && !slices.Contains(kept, t) {
 			kept = append(kept, t)
 		}
 	}
 	if len(kept) == 0 {
-		return PaperTopics{Steps: steps, Tokens: used}, ErrNoPaper
+		return PaperTopics{Steps: steps, Tokens: used}, errGlance
 	}
 	out.Topics = kept
 
@@ -207,7 +249,7 @@ Answer with JSON only: {"url": "address of the page you used", "topics": [{"chap
 }
 
 // noPaper is ErrNoPaper with the titles of the pages that were opened, so staff can see what was turned down.
-func noPaper(answer string, found []page, opened []string) error {
+func (b PaperBrief) noPaper(found []page, opened []string) error {
 	var titles []string
 	for _, p := range found {
 		if slices.ContainsFunc(opened, func(o string) bool { return address(o) == address(p.url) }) && !slices.Contains(titles, p.title) {
@@ -218,8 +260,8 @@ func noPaper(answer string, found []page, opened []string) error {
 		return ErrNoPaper
 	}
 
-	if answer == "" {
-		return fmt.Errorf("%w; opened, but without questions the AI could read: %s", ErrNoPaper, strings.Join(titles, " | "))
+	if slices.ContainsFunc(titles, b.shows) {
+		return fmt.Errorf("%w: %s", errGlance, strings.Join(titles, " | "))
 	}
 
 	return fmt.Errorf("%w; opened: %s", ErrNoPaper, strings.Join(titles, " | "))

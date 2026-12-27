@@ -138,7 +138,8 @@ export default function AskedTopics({
                 )}
                 <p className="w-full text-xs text-mute">
                     {today} looked for in the last 24 hours. The AI looks for a subject's next paper after a student's
-                    set needed new questions. One paper takes about 30,000 tokens; Groq's free plan gives 200,000 a day.
+                    set needed new questions. One paper takes 10,000 to 30,000 tokens; Groq's free plan gives 200,000 a
+                    day.
                 </p>
                 {(errors.search || errors.per_day) && (
                     <p className="w-full text-bad" role="alert">

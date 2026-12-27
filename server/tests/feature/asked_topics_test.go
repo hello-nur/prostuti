@@ -128,8 +128,9 @@ func TestTheAILooksUpOneBoardPaperOnceForEveryone(t *testing.T) {
 	client.AssertDatabaseHas("asked_papers", db.Values{"id": paper.ID, "status": "done", "url": paperURL, "title": paperTitle})
 	client.AssertDatabaseCount("asked_topics", 1)
 	client.AssertDatabaseHas("asked_topics", db.Values{"chapter_id": chapter.ID, "name": "Speed and velocity"})
-	if searches != 2 {
-		t.Errorf("want the paper read once, got %d searches", searches)
+	// So few topics are not a whole paper, so the AI is sent once more, but never again after that.
+	if searches != 3 {
+		t.Errorf("want the paper read in two searches, got %d in all", searches)
 	}
 }
 

@@ -175,7 +175,7 @@ type Settings struct {
 	SnapPerDay int `json:"snap_per_day"`
 
 	// AskedPapersPerDay is how many real board papers the AI looks up on the web by itself in 24 hours, to learn which
-	// topics boards ask; 0 turns it off. One takes about 30,000 tokens, and a free Groq key has 200,000 a day for everything.
+	// topics boards ask; 0 turns it off. One takes 10,000 to 30,000 tokens, and a free Groq key has 200,000 a day for everything.
 	AskedPapersPerDay int `json:"asked_papers_per_day"`
 
 	// StudyChangeFreeLimit is how many times a student may change their class or study group on their own within
