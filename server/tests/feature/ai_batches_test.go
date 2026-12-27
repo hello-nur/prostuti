@@ -162,3 +162,55 @@ func TestAnswersGroqRejectsAsBadJSONAreStillUsed(t *testing.T) {
 	client.AssertDatabaseHas("questions", db.Values{"ai_batch_id": batch.ID, "stem": stem})
 	client.AssertDatabaseHas("ai_batches", db.Values{"id": batch.ID, "status": "done", "saved": 1})
 }
+
+const dayLimit = "Rate limit reached for model openai/gpt-oss-120b on tokens per day (TPD): Limit 200000, Used 199000, " +
+	"Requested 3000. Please try again in 14m24s. Upgrade at https://console.groq.com/settings/billing"
+
+func groqRefusal(message string) httpclienttest.Response {
+	return httpclienttest.JSON(map[string]any{"error": map[string]string{"message": message}}).WithStatus(429)
+}
+
+func TestARequestThatMeetsTheDayLimitKeepsAndShowsWhatItSaved(t *testing.T) {
+	client := tests.New(t)
+	reviewer := client.Create(factories.Staff(models.Reviewer))
+	batch := queuedBatch(t, client, &reviewer)
+	writer := `{"questions":[{"q":"` + batchStem + `","options":["5 m/s","2 m/s","20 m/s","50 m/s"],"answer":0,"answer_text":"5 m/s","explanation":"100 ÷ 20 = 5 m/s."}]}`
+	examiner := `{"results":[{"i":0,"correct":0,"subject_ok":true}]}`
+
+	calls := 0
+	httpclienttest.New(client).Respond("api.groq.com/*", httpclienttest.AnswerFunc(func(*httpclienttest.Request) httpclienttest.Answer {
+		calls++
+		switch calls {
+		case 1:
+			return groqReply(writer)
+		case 2:
+			return groqReply(examiner)
+		case 3:
+			client.AssertDatabaseHas("ai_batches", db.Values{"id": batch.ID, "status": "running", "saved": 1})
+		}
+		return groqRefusal(dayLimit)
+	}))
+
+	client.Attempt(jobs.GenerateDrafts{
+		ChapterID: batch.ChapterID, Count: 5, Difficulty: 3, Language: "en", UserID: &reviewer.ID, BatchID: &batch.ID,
+	}).AssertSucceeded()
+
+	if calls < 3 {
+		t.Fatalf("want the AI asked again after the first question, got %d calls", calls)
+	}
+	client.AssertDatabaseHas("ai_batches", db.Values{
+		"id": batch.ID, "status": "done", "saved": 1, "error": "Today's free AI limit is used up. Try again in a few hours.",
+	})
+}
+
+func TestARequestRefusedFromTheStartSaysTheDayLimitIsUsedUp(t *testing.T) {
+	client := tests.New(t)
+	reviewer := client.Create(factories.Staff(models.Reviewer))
+	batch := queuedBatch(t, client, &reviewer)
+	httpclienttest.New(client).Respond("api.groq.com/*", groqRefusal(dayLimit))
+
+	saved, err := jobs.GenerateDrafts{ChapterID: batch.ChapterID, Count: 5, Difficulty: 3, Language: "en", BatchID: &batch.ID}.Run(client.Context())
+	if saved != 0 || err == nil || err.Error() != "Today's free AI limit is used up. Try again in a few hours." {
+		t.Fatalf("want the day limit as the reason, got %d saved and %v", saved, err)
+	}
+}

@@ -26,8 +26,16 @@ const looks: Record<AIBatch['status'], { text: string; className: string }> = {
 
 const partly = { text: 'Partly done', className: 'bg-warn-soft text-warn' };
 
-export function StatusChip({ batch }: { batch: AIBatch }) {
-    const look = isShort(batch) ? partly : looks[batch.status];
+const limited = { text: 'Waiting for the AI limit', className: 'bg-warn-soft text-warn' };
+
+/** Whether the AI refused the batch's latest call because too much was asked of it, so the job is waiting or about to stop. */
+export function isLimited(b: AIBatch, calls: AIRequest[] = b.requests ?? []): boolean {
+    const last = calls[calls.length - 1];
+    return b.status === 'running' && !!last && !last.ok && /^rate limited|status 429/.test(last.error ?? '');
+}
+
+export function StatusChip({ batch, calls }: { batch: AIBatch; calls?: AIRequest[] }) {
+    const look = isShort(batch) ? partly : isLimited(batch, calls) ? limited : looks[batch.status];
 
     return (
         <span className={`chip inline-flex items-center gap-1.5 ${look.className}`}>
@@ -91,8 +99,10 @@ export function callProblem(error: string | null): string {
     if (!error) return 'Failed';
     if (error.includes('json_validate_failed') || error.includes('Failed to validate JSON'))
         return 'Answer was not valid JSON';
+    // Groq's message about a limit also links to its billing page, so this comes before the check for credit.
+    if (error.startsWith('rate limited')) return /per day/i.test(error) ? "Today's limit is used up" : 'Rate limited';
     if (/prepayment credits|credits are depleted|quota|billing/i.test(error)) return 'Out of credit on this key';
-    if (error.startsWith('rate limited') || error.includes('status 429')) return 'Rate limited';
+    if (error.includes('status 429')) return 'Rate limited';
     if (/status 401|status 403|API key/i.test(error)) return 'Key rejected';
     if (/deadline|timeout/i.test(error)) return 'Took too long';
     const message = error.match(/"message"\s*:\s*"([^"]+)"/)?.[1] ?? error.replace(/^status \d+:\s*/, '');

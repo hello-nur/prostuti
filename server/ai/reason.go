@@ -2,6 +2,7 @@ package ai
 
 import (
 	"errors"
+	"regexp"
 	"strings"
 )
 
@@ -28,6 +29,13 @@ func Problem(message string) string {
 	default:
 		return ProblemOther
 	}
+}
+
+var perDay = regexp.MustCompile(`(?i)per day|\((TPD|RPD)\)`)
+
+// DayLimited reports whether a provider refused because a limit counted by the day is used up, not one by the minute.
+func DayLimited(err error) bool {
+	return Problem(err.Error()) == ProblemLimit && perDay.MatchString(err.Error())
 }
 
 // Reason turns a provider's error into words a student can act on.

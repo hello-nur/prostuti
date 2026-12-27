@@ -180,6 +180,11 @@ export default function Create({
                                     </td>
                                     <td className="p-3">
                                         <StatusChip batch={b} />
+                                        {b.error && (
+                                            <p className="mt-1 line-clamp-3 min-w-40 text-xs break-words text-mute">
+                                                {b.error}
+                                            </p>
+                                        )}
                                     </td>
                                     <td className="p-3">{batchSeconds(b)}</td>
                                     <td className="p-3 text-right whitespace-nowrap">

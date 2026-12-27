@@ -30,7 +30,7 @@ type GenerateDrafts struct {
 func (GenerateDrafts) JobName() string { return "questions.generate-drafts" }
 
 func (GenerateDrafts) JobOptions() queue.Options {
-	return queue.Options{Tries: 1, Timeout: 8 * time.Minute}
+	return queue.Options{Tries: 1, Timeout: 15 * time.Minute}
 }
 
 func (j GenerateDrafts) Handle(ctx context.Context) error {
@@ -39,11 +39,16 @@ func (j GenerateDrafts) Handle(ctx context.Context) error {
 	}
 
 	saved, err := j.Run(ctx)
-	if err != nil {
+	if err != nil && saved == 0 {
 		return err
 	}
+	values := db.Values{"status": models.BatchDone, "saved": saved, "finished_at": date.Now(ctx)}
+	if err != nil {
+		values["error"] = err.Error()
+	}
 
-	return j.mark(ctx, db.Values{"status": models.BatchDone, "saved": saved, "finished_at": date.Now(ctx)})
+	// The questions are saved even when the job's time ran out, so the request must not stay open.
+	return j.mark(context.WithoutCancel(ctx), values)
 }
 
 // Failed records the error on the batch, keeping count of the questions saved before it failed.
@@ -60,7 +65,7 @@ func (j GenerateDrafts) Failed(ctx context.Context, err error) error {
 	return j.mark(ctx, db.Values{"status": models.BatchFailed, "saved": saved, "error": err.Error(), "finished_at": date.Now(ctx)})
 }
 
-// Run returns how many drafts it saved.
+// Run returns how many drafts it saved, with an error when something kept it from saving all of them.
 func (j GenerateDrafts) Run(ctx context.Context) (int, error) {
 	saved, err := writeChecked(ctx, order{j.ChapterID, j.Count, j.Difficulty, j.Language, j.UserID, j.BatchID})
 
@@ -68,11 +73,15 @@ func (j GenerateDrafts) Run(ctx context.Context) (int, error) {
 }
 
 func (j GenerateDrafts) mark(ctx context.Context, values db.Values) error {
-	if j.BatchID == nil {
+	return markBatch(ctx, j.BatchID, values)
+}
+
+func markBatch(ctx context.Context, id *int64, values db.Values) error {
+	if id == nil {
 		return nil
 	}
 
-	_, err := model.Query[models.AIBatch]().WhereEq("id", *j.BatchID).Update(ctx, values)
+	_, err := model.Query[models.AIBatch]().WhereEq("id", *id).Update(ctx, values)
 
 	return err
 }
@@ -122,7 +131,7 @@ func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
 	var saved []*models.Question
 	var lastErr error
 	// rounds counts answers that came back and misses counts calls that failed on every model, so a flaky model can't use up the rounds...
-	for rounds, misses := 0, 0; rounds < o.count/8+4 && misses < 4 && len(saved) < o.count; {
+	for rounds, misses := 0, 0; rounds < o.count/8+4 && misses < 4 && len(saved) < o.count && ctx.Err() == nil; {
 		brief := ai.Brief{
 			Subject:     chapter.Subject.NameEn,
 			Level:       level,
@@ -145,7 +154,7 @@ func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
 			brief.Seen = recent(ai.About(strings.Join(brief.Topics, " "), existing), 20)
 		}
 		drafts, err := client.Write(ctx, brief)
-		if errors.Is(err, ai.ErrBudget) {
+		if errors.Is(err, ai.ErrBudget) || errors.Is(err, ai.ErrDailyLimit) {
 			return saved, err
 		}
 		if err != nil {
@@ -181,18 +190,37 @@ func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
 				continue
 			}
 			saved = append(saved, q)
+			// Staff follow the count while the AI writes.
+			if err := markBatch(ctx, o.batchID, db.Values{"saved": len(saved)}); err != nil {
+				return saved, err
+			}
 		}
 	}
 
-	if len(saved) == 0 && lastErr != nil {
+	switch {
+	case len(saved) >= o.count:
+		return saved, nil
+	case ctx.Err() != nil:
+		return saved, errOutOfTime
+	case lastErr != nil && ai.DayLimited(lastErr):
+		return saved, errDayLimit
+	case lastErr != nil && ai.Problem(lastErr.Error()) == ai.ProblemLimit:
+		return saved, errBusy
+	case len(saved) == 0 && lastErr != nil:
 		return nil, fmt.Errorf("no questions saved: %w", lastErr)
-	}
-	if len(saved) == 0 {
+	case len(saved) == 0:
 		return nil, errors.New("the AI wrote no questions that passed the checks")
 	}
 
 	return saved, nil
 }
+
+// Why a request ended early, in words for the staff who asked. The providers' own messages are with the request's AI calls.
+var (
+	errOutOfTime = errors.New("The AI was too slow, so the request was stopped. Ask for fewer questions at a time.")
+	errDayLimit  = errors.New("Today's free AI limit is used up. Try again in a few hours.")
+	errBusy      = errors.New("The AI refused because too much was asked of it in a short time. Try again in a few minutes.")
+)
 
 // chapterStems are the chapter's newest questions, which new ones must not repeat.
 func chapterStems(ctx context.Context, chapterID int64) ([]string, error) {

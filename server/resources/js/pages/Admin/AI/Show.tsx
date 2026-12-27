@@ -77,7 +77,7 @@ export default function Show({
 
             <dl className="card mt-4 grid gap-4 p-4 text-sm sm:grid-cols-3 lg:grid-cols-6 print:hidden">
                 <Fact label="Status">
-                    <StatusChip batch={batch} />
+                    <StatusChip batch={batch} calls={calls} />
                 </Fact>
                 <Fact label="Questions saved">
                     {batch.saved} of {batch.count}
@@ -90,7 +90,7 @@ export default function Show({
 
             {isShort(batch) && <ShortNotice batch={batch} />}
 
-            {batch.error && (
+            {batch.error && !isShort(batch) && (
                 <p className="card mt-4 border-bad bg-bad-soft p-4 text-sm break-words text-bad print:hidden">
                     {batch.error}
                 </p>
@@ -157,9 +157,10 @@ function ShortNotice({ batch }: { batch: AIBatch }) {
     return (
         <div className="card mt-4 flex flex-wrap items-center justify-between gap-3 border-warn bg-warn-soft p-4 text-sm print:hidden">
             <p className="max-w-2xl text-warn">
-                The AI finished but saved only {batch.saved} of the {batch.count} questions you asked for. A second AI
-                solves every question and drops any where it gets a different answer, and some answers came back
-                unusable. The AI calls below show what happened.
+                The AI saved only {batch.saved} of the {batch.count} questions you asked for.{' '}
+                {batch.error ??
+                    'A second AI solves every question and drops any where it gets a different answer, and some answers came back unusable.'}{' '}
+                The AI calls below show what happened.
             </p>
             <button type="button" className="btn-pri py-2" onClick={writeMore} disabled={sending}>
                 Write the other {missing}
