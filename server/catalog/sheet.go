@@ -79,9 +79,11 @@ type SheetQuestion struct {
 	// Sources are the real exams this question came in, never ones the AI named.
 	Sources []SheetSource `json:"sources,omitempty"`
 	// AskedIn are the board papers that asked about the topic of a question the AI wrote. The question itself came in none.
-	AskedIn     []AskedIn     `json:"asked_in,omitempty"`
-	TopicID     *int64        `json:"topic_id"`
-	FromAI      bool          `json:"from_ai"`
+	AskedIn []AskedIn `json:"asked_in,omitempty"`
+	TopicID *int64    `json:"topic_id"`
+	FromAI  bool      `json:"from_ai"`
+	// Unchecked marks a question from someone else's collection that no reviewer of ours has approved.
+	Unchecked   bool          `json:"unchecked"`
 	Options     []SheetOption `json:"options"`
 	Chosen      *int64        `json:"chosen"`
 	IsCorrect   *bool         `json:"is_correct,omitempty"`
@@ -132,7 +134,7 @@ func Sheet(ctx context.Context, attempt *models.Attempt, answers []models.Attemp
 
 		item := SheetQuestion{
 			ID: q.ID, Type: q.Type, Position: a.Position, Stem: q.Stem, Image: link(q.ImagePath), Audio: link(q.AudioPath),
-			FromAI: q.Origin == models.FromAI, Chosen: a.OptionID, BookmarkID: saved[q.ID], TopicID: q.TopicID,
+			FromAI: q.Origin == models.FromAI, Unchecked: q.Origin == models.FromImport && q.ReviewedBy == nil, Chosen: a.OptionID, BookmarkID: saved[q.ID], TopicID: q.TopicID,
 			Difficulty: q.Difficulty,
 		}
 		if a.Response != nil {

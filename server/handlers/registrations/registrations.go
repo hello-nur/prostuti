@@ -124,7 +124,7 @@ func Store(r *web.Request) *web.Response {
 			lang.Flash(r, "error", "We could not send the SMS yet. Tap “Send a new code” in a minute.")
 		}
 	}
-	if cfg.EmailVerify {
+	if cfg.EmailOn() && user.Email != nil {
 		if err := auth.SendVerificationLink(r, &user); err != nil {
 			return web.Fail(err)
 		}

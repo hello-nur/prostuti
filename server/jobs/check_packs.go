@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
 	"time"
 
 	"go.laravel.com/cache"
@@ -151,10 +150,9 @@ func checkChapter(ctx context.Context, client *ai.Client, chapterID int64) error
 				status, note = models.Published, "The AI answered it without seeing the key and agreed."
 			}
 		}
-		letters := []rune(note)
 		// Staff may have dealt with it meanwhile.
 		_, err := db.Table("questions").WhereEq("id", q.ID).WhereEq("status", models.Draft).
-			Update(ctx, db.Values{"status": status, "examiner_note": strings.TrimSpace(string(letters[:min(len(letters), 500)])), "updated_at": date.Now(ctx)})
+			Update(ctx, db.Values{"status": status, "examiner_note": actions.Shorten(note, 500), "updated_at": date.Now(ctx)})
 		if err != nil {
 			return fmt.Errorf("save the check: %w", err)
 		}

@@ -31,7 +31,7 @@ func Create(r *web.Request) *web.Response {
 
 	return inertia.Render("Auth/ForgotPassword", inertia.Props{
 		"bySMS":   cfg.SMSOn(),
-		"byEmail": cfg.EmailVerify,
+		"byEmail": cfg.EmailOn(),
 	})
 }
 
@@ -63,7 +63,7 @@ func Store(r *web.Request) *web.Response {
 		}
 		return byCode(r, login)
 	default:
-		if !cfg.EmailVerify {
+		if !cfg.EmailOn() {
 			return web.Invalid("login", "Resetting by email is not available right now. Use your mobile number, or message support from a device where you are still signed in.")
 		}
 		return byLink(r, login)
@@ -104,7 +104,7 @@ func byLink(r *web.Request, email string) *web.Response {
 		return web.Fail(err)
 	}
 
-	lang.Flash(r, "toast", "If that email has an account, we sent it a link. Check your inbox.")
+	lang.Flash(r, "toast", "If that email is confirmed on an account, we sent it a link. Check your inbox and spam folder. If nothing comes, contact us.")
 
 	return web.Back()
 }

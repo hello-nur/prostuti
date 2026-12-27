@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"go.laravel.com/db"
 	"go.laravel.com/httpclienttest"
@@ -167,4 +168,86 @@ func TestOnlyStaffWhoPublishEverywhereAddPacks(t *testing.T) {
 	client.ActingAs(&admin).Get("/admin/question-packs").AssertOK()
 	client.ActingAs(&admin).From("/admin/question-packs").
 		Upload("/admin/question-packs", nil, webtest.File{Field: "file", Name: "x.gz", Content: []byte("not zipped")}).AssertRedirectBackWithErrors("file")
+}
+
+func TestALaterFileExplainsAPacksQuestions(t *testing.T) {
+	client := tests.New(t)
+	queuetest.New(client)
+	one := packQuestion("1", "হরিণের পাকস্থলীতে কয়টি প্রকোষ্ঠ দেখা যায়?", false)
+	two := packQuestion("2", "ম্যালেরিয়া পরজীবীর বাহক কোন মশকী বলে ধরা হয়?", false)
+	three := packQuestion("3", "রক্তের কোন উপাদান জীবাণু ভক্ষণ করে দেহকে রক্ষা করে?", false)
+	addPack(t, client, one, two, three)
+
+	one.Explanation = "এর পাকস্থলী চার ভাগে ভাগ করা।"
+	two.Doubt = "The right answer is the fourth option."
+	// Staff corrected the answer since, so an explanation of the old one must not appear.
+	three.Explanation, three.Answer = "ভুল উত্তরের ব্যাখ্যা", 2
+	pack := addPack(t, client, one, two, three)
+	if pack.Added != 0 || pack.Explained != 1 {
+		t.Fatalf("want one question explained and none added, got %+v", pack)
+	}
+	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 1", "status": "published", "explanation": one.Explanation})
+	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 2", "status": "review", "examiner_note": two.Doubt, "explanation": nil})
+	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 3", "status": "published", "explanation": nil})
+}
+
+func TestTheAIExplainsQuestionsStudentsMissed(t *testing.T) {
+	client := tests.New(t)
+	queuetest.New(client)
+	stems := map[string]string{"1": "হরিণের পাকস্থলীতে কয়টি প্রকোষ্ঠ দেখা যায়?", "2": "ম্যালেরিয়া পরজীবীর বাহক কোন মশকী বলে ধরা হয়?", "3": "রক্তের কোন উপাদান জীবাণু ভক্ষণ করে দেহকে রক্ষা করে?"}
+	addPack(t, client, packQuestion("1", stems["1"], false), packQuestion("2", stems["2"], false), packQuestion("3", stems["3"], false))
+	// Nobody missed the third one yet, so the AI is not asked about it.
+	for _, n := range []string{"1", "2"} {
+		if _, err := db.Table("questions").WhereEq("source_note", "Open Set · "+n).Update(client.Context(), db.Values{"answered_count": 4, "correct_count": 1}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	httpclienttest.New(client).Respond("api.groq.com/*", httpclienttest.AnswerFunc(func(r *httpclienttest.Request) httpclienttest.Answer {
+		if strings.Contains(string(r.Body), stems["3"]) {
+			t.Error("a question nobody missed was sent to the AI")
+		}
+		var results []any
+		for id, answer := range map[string]int{"1": 1, "2": 3} {
+			for i := range 2 {
+				if strings.Contains(string(r.Body), fmt.Sprintf(`\"i\":%d,\"q\":\"%s`, i, stems[id])) {
+					results = append(results, map[string]any{"i": i, "correct": answer, "reason": "কারণ " + id})
+				}
+			}
+		}
+		text, _ := json.Marshal(map[string]any{"results": results})
+
+		return groqReply(string(text))
+	}))
+	poolOn(t, client, func(p *settings.Pool) { p.Subjects = nil })
+	client.Attempt(jobs.ExplainPacks{}).AssertSucceeded()
+	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 1", "status": "published", "explanation": "কারণ 1"})
+	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 2", "status": "review", "explanation": nil})
+	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 3", "status": "published", "explanation": nil})
+}
+
+func TestAnImportedQuestionSaysNoTeacherCheckedIt(t *testing.T) {
+	client := tests.New(t)
+	queuetest.New(client)
+	addPack(t, client, packQuestion("1", "হরিণের পাকস্থলীতে কয়টি প্রকোষ্ঠ দেখা যায়?", false))
+	question, err := model.Query[models.Question]().WhereEq("source_note", "Open Set · 1").First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	student := client.Create(factories.Student)
+	show := func() *webtest.Response {
+		attempt := models.Attempt{UserID: student.ID, Mode: models.Practice, Title: "Practice", StartedAt: time.Now(), Total: 1}
+		if err := model.Create(client.Context(), &attempt); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.Table("attempt_answers").Insert(client.Context(), db.Values{"attempt_id": attempt.ID, "question_id": question.ID, "position": 0}); err != nil {
+			t.Fatal(err)
+		}
+		return client.ActingAs(&student).Get(fmt.Sprintf("/tests/%d", attempt.ID))
+	}
+	show().AssertProp("questions.0.unchecked", true)
+	reviewer := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	if err := model.Update(client.Context(), &question, db.Values{"reviewed_by": reviewer.ID}); err != nil {
+		t.Fatal(err)
+	}
+	show().AssertProp("questions.0.unchecked", false)
 }

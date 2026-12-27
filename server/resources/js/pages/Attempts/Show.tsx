@@ -1,5 +1,5 @@
 import { Link, router } from '@inertiajs/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AIFailed, LeaveNote, progressOf } from '@/components/AIHelp';
 import AnswerByType, { type TypedResponse } from '@/components/AnswerByType';
 import { t } from '@/lib/lang';
@@ -31,6 +31,7 @@ import ReportDialog from '@/components/ReportDialog';
 import ShareQuestion from '@/components/group/ShareQuestion';
 import { ReportButton } from '@/components/StudyCardView';
 import AppLayout from '@/layouts/AppLayout';
+import { useAnswerOutbox } from '@/lib/answerOutbox';
 import { place } from '@/lang/places';
 import { dhakaTime, type Attempt, type ConceptCard as Card } from '@/types';
 
@@ -76,6 +77,8 @@ interface Question {
     /** The board papers that asked about the topic of an AI question, the newest first. */
     asked_in?: { exam: string; board: string; year: number; url: string }[];
     from_ai: boolean;
+    /** From another collection, and no reviewer has approved it. */
+    unchecked?: boolean;
     bookmark_id: number | null;
     options: Option[];
     chosen: number | null;
@@ -152,29 +155,14 @@ export default function Show({
     const focus = mock && !finished;
     const [listOpen, setListOpen] = useState(false);
     const waiting = finished && exam !== null && !exam.results_open;
-    // Choices still on their way to the server, by question, so a tap shows at once.
-    const [pending, setPending] = useState<Record<number, number>>({});
-    const questions = saved.map((q) => (pending[q.id] ? { ...q, chosen: pending[q.id] } : q));
+    // Answers still on their way to the server, by question, so a tap shows at once and a lost connection loses nothing.
+    const { unsent, failing, leaving, send, retry, afterAnswers, stay } = useAnswerOutbox(attempt.id, finished);
+    const questions = saved.map((q) => {
+        const answer = unsent[q.id];
+        if (!answer) return q;
+        return 'option_id' in answer ? { ...q, chosen: answer.option_id } : { ...q, response: answer.response };
+    });
     const answered = questions.filter(done).length;
-    const [saving, setSaving] = useState<number | null>(null);
-    // Answers go out one at a time and in order: a new visit would cancel one still being saved, and lose it.
-    const queue = useRef<((next: () => void) => void)[]>([]);
-    const sending = useRef(false);
-    const pump = () => {
-        const job = queue.current.shift();
-        sending.current = !!job;
-        job?.(pump);
-    };
-    const enqueue = (job: (next: () => void) => void) => {
-        queue.current.push(job);
-        if (!sending.current) pump();
-    };
-    // For a visit that leaves the test: it waits for the answers before it.
-    const afterAnswers = (visit: () => void) =>
-        enqueue((next) => {
-            visit();
-            next();
-        });
     const [reporting, setReporting] = useState<Question | null>(null);
     const [sharing, setSharing] = useState<number | null>(null);
     const [filter, setFilter] = useState<'all' | 'wrong'>('all');
@@ -209,46 +197,11 @@ export default function Show({
 
     const choose = (q: Question, option: Option) => {
         if (finished || (!mock && done(q))) return;
-        setPending((p) => ({ ...p, [q.id]: option.id }));
-        enqueue((next) =>
-            router.put(
-                `/tests/${attempt.id}/answers/${q.id}`,
-                { option_id: option.id },
-                {
-                    async: true,
-                    preserveScroll: true,
-                    preserveState: true,
-                    onFinish: () => {
-                        // Keep a newer choice for the same question, which is still waiting to be saved.
-                        setPending((p) =>
-                            p[q.id] === option.id
-                                ? Object.fromEntries(Object.entries(p).filter(([id]) => Number(id) !== q.id))
-                                : p,
-                        );
-                        next();
-                    },
-                },
-            ),
-        );
+        send(q.id, { option_id: option.id });
     };
     const respond = (q: Question, response: TypedResponse) => {
         if (finished || (!mock && done(q))) return;
-        setSaving(q.id);
-        enqueue((next) =>
-            router.put(
-                `/tests/${attempt.id}/answers/${q.id}`,
-                { response: { ...response } },
-                {
-                    async: true,
-                    preserveScroll: true,
-                    preserveState: true,
-                    onFinish: () => {
-                        setSaving(null);
-                        next();
-                    },
-                },
-            ),
-        );
+        send(q.id, { response });
     };
 
     const submit = async () => {
@@ -413,7 +366,11 @@ export default function Show({
                                 </span>
                             )}
                             {mock && !finished && attempt.deadline_at && (
-                                <Timer deadline={attempt.deadline_at} now={now} onEnd={() => router.reload()} />
+                                <Timer
+                                    deadline={attempt.deadline_at}
+                                    now={now}
+                                    onEnd={() => afterAnswers(() => router.reload())}
+                                />
                             )}
                             <QuestionListButton
                                 className={focus ? '' : 'order-last lg:hidden'}
@@ -454,6 +411,29 @@ export default function Show({
                             )}
                             <MarkStrip questions={list} current={listProps.current} />
                         </div>
+                        {(failing || (leaving && Object.keys(unsent).length > 0)) && (
+                            <div
+                                role="status"
+                                className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-warn-soft px-4 py-2 text-sm text-warn print:hidden"
+                            >
+                                <p className="min-w-0 flex-1">
+                                    {leaving
+                                        ? t('Saving your last answers first. Keep this page open.')
+                                        : t(
+                                              'Answers not saved yet: {0}. This device keeps them and sends them when the internet is back.',
+                                              Object.keys(unsent).length,
+                                          )}
+                                </p>
+                                <button type="button" className="min-h-11 font-semibold underline" onClick={retry}>
+                                    {t('Try now')}
+                                </button>
+                                {leaving && (
+                                    <button type="button" className="min-h-11 font-semibold underline" onClick={stay}>
+                                        {t('Stay in the test')}
+                                    </button>
+                                )}
+                            </div>
+                        )}
                     </div>
 
                     {preparing && writing && (
@@ -502,7 +482,7 @@ export default function Show({
                     <ol className="space-y-4">
                         {shown.map((q) => {
                             const revealed = q.options.some((o) => o.is_correct !== undefined);
-                            const locked = finished || (!mock && done(q)) || saving === q.id;
+                            const locked = finished || (!mock && done(q));
                             const card = cardOf(q.topic_id);
                             const opensTopic = !finished && card && firstOfTopic.get(card.topic_id) === q.id;
                             return (
@@ -566,6 +546,16 @@ export default function Show({
                                                     )}
                                                 >
                                                     {t('AI-written')}
+                                                </span>
+                                            )}
+                                            {q.unchecked && (
+                                                <span
+                                                    className="chip bg-warn-soft text-warn"
+                                                    title={t(
+                                                        'From an open question collection. Teachers have not checked it yet, so report it if it looks wrong.',
+                                                    )}
+                                                >
+                                                    {t('Not teacher-checked')}
                                                 </span>
                                             )}
                                         </QuestionTop>

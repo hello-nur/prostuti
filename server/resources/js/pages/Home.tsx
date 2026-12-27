@@ -126,7 +126,7 @@ function Hero({ samples }: { samples: SampleQuestion[] }) {
                     {t('Practise every chapter. Free.')}
                 </p>
                 <p className="mt-4 max-w-[34rem] text-lg leading-relaxed text-band-mute animate-rise [animation-delay:180ms]">
-                    {t('Board-style MCQs with the answer and its explanation the moment you choose.')}
+                    {t('Board-style MCQs with the right answer the moment you choose.')}
                     <span className="max-sm:hidden">
                         {' '}
                         {t(
@@ -187,7 +187,7 @@ function Hero({ samples }: { samples: SampleQuestion[] }) {
 function Ledger({ stats }: { stats: Stats }) {
     const [ref, seen] = useInView<HTMLDivElement>();
     const cells: { value: number; name: string }[] = [
-        { value: stats.questions, name: t('Reviewed questions') },
+        { value: stats.questions, name: t('Questions to practise') },
         { value: stats.chapters, name: t('Chapters') },
         { value: stats.subjects, name: t('Subjects') },
         { value: stats.levels, name: t('Levels') },
@@ -347,7 +347,7 @@ function Classes({ levels }: { levels: Level[] }) {
                         </Link>
                         <span className="text-sm text-mute">
                             {level.questions > 0
-                                ? t('{0} reviewed questions so far', level.questions.toLocaleString('en-IN'))
+                                ? t('{0} questions so far', level.questions.toLocaleString('en-IN'))
                                 : t('Questions are being added')}
                         </span>
                     </div>
@@ -368,12 +368,18 @@ function Classes({ levels }: { levels: Level[] }) {
 }
 
 const trail: { title: string; text: string }[] = [
-    { title: t('Written or imported'), text: t('Teachers add questions with four options and an explanation.') },
     {
-        title: t('Checked by a reviewer'),
-        text: t('A second teacher checks the answer, the wording and the explanation.'),
+        title: t('Written or collected'),
+        text: t('AI writes many questions, and others come from open question collections.'),
     },
-    { title: t('Published to students'), text: t('Only checked questions reach practice, mock tests and exams.') },
+    {
+        title: t('Answered again by a second AI'),
+        text: t('When our AI writes a question, a second AI answers it before you see it.'),
+    },
+    {
+        title: t('Labelled for you'),
+        text: t('In practice and tests, a label shows which questions are AI-written or not teacher-checked.'),
+    },
     {
         title: t('Reported, then fixed'),
         text: t('Spot a mistake? Report it in one tap and it goes back to a reviewer.'),
@@ -396,11 +402,11 @@ function Checked() {
                 />
                 <div>
                     <h2 className="font-display text-[clamp(2rem,4.4vw,3.25rem)] leading-[1.05] font-bold tracking-tight">
-                        {t('Every question, checked by a teacher.')}
+                        {t('You can see where a question comes from.')}
                     </h2>
                     <p className="mt-4 max-w-xl text-lg leading-relaxed text-mute">
                         {t(
-                            'A teacher checks each one before you see it, so you practise the right answer, not a guess.',
+                            'Teachers have not checked most questions yet, so a few answers can be wrong. If one looks wrong, compare it with your textbook and tell us.',
                         )}
                     </p>
                     <ol className="relative mt-10 space-y-7 before:absolute before:top-2 before:bottom-2 before:left-[11px] before:w-0.5 before:bg-line">
@@ -473,7 +479,7 @@ function Inside({ studyAI }: { studyAI: boolean }) {
                     <Plate
                         title={t('Timed mock tests')}
                         text={t(
-                            'Pick subjects and chapters, set the time and negative marking, then see every answer explained.',
+                            'Pick subjects and chapters, set the time and negative marking, then see every right answer.',
                         )}
                         className="md:col-span-4 md:row-span-2"
                     >
@@ -526,7 +532,7 @@ function Inside({ studyAI }: { studyAI: boolean }) {
 
                     <Plate
                         title={t('Chapter practice')}
-                        text={t('One chapter at a time, with the answer and explanation right after you choose.')}
+                        text={t('One chapter at a time, with the right answer as soon as you choose.')}
                         className="md:col-span-2"
                     >
                         <Sample>
@@ -765,7 +771,7 @@ export default function Home({
                 <meta
                     name="description"
                     content={t(
-                        'Free MCQ practice, mock tests and creative questions for Bangladeshi students, from Class 1 to HSC, university admission and BCS. Every question checked by a teacher.',
+                        'Free MCQ practice, mock tests and creative questions for Bangladeshi students, from Class 1 to HSC, university admission and BCS.',
                     )}
                 />
             </Head>

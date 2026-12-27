@@ -114,7 +114,7 @@ func Store(r *web.Request) *web.Response {
 	}
 	err = model.Update(r, &pack, db.Values{
 		"title": header.Title, "credit": header.Credit, "url": header.URL, "status": models.BatchQueued, "error": nil,
-		"total": len(questions), "read": 0, "added": 0, "repeats": 0, "unfit": 0,
+		"total": len(questions), "read": 0, "added": 0, "repeats": 0, "unfit": 0, "explained": 0,
 	})
 	if err != nil {
 		return web.Fail(err)
