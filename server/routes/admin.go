@@ -164,7 +164,7 @@ func Admin(route *routing.Router) {
 	route.Middleware(gate.Can(permissions.QuestionsView)).Get("/coming-soon", admincomingsoon.Index).Name("coming-soon.index")
 
 	route.Middleware(gate.Can(permissions.QuestionsPublish, permissions.AdaptiveManage)).Get("/adaptive", adminadaptive.Index).Name("adaptive.index")
-	adaptive := route.Middleware(gate.Can(permissions.AdaptiveManage))
+	adaptive := route.Middleware(gate.Can(permissions.AdaptiveManage), gate.InContentScope(permissions.AdaptiveManage))
 	adaptive.Put("/adaptive", adminadaptive.Update).Name("adaptive.update")
 	adaptive.Put("/tracks/{track}/adaptive", adminadaptive.UpdateTrack).Name("tracks.adaptive.update")
 
@@ -189,7 +189,7 @@ func Admin(route *routing.Router) {
 	reports.Get("/reports", adminreports.Index).Name("reports.index")
 	reports.Put("/reports/{report}", adminreports.Update).Name("reports.update")
 
-	ai := route.Middleware(gate.Can(permissions.AIDrafts))
+	ai := route.Middleware(gate.Can(permissions.AIDrafts), gate.InContentScope(permissions.AIDrafts))
 	ai.Get("/ai", aidrafts.Create).Name("ai.create")
 	ai.Post("/ai", aidrafts.Store).Name("ai.store").Middleware(middleware.ThrottlePerMinute(6).WithBucket("ai-drafts"))
 	ai.Get("/ai/{batch}", aidrafts.Show).Name("ai.show")
@@ -225,7 +225,7 @@ func Admin(route *routing.Router) {
 	papers.Put("/question-papers/{question_paper}/questions/{source}", adminquestionpapers.MoveQuestion).Name("question-papers.questions.update")
 	papers.Delete("/question-papers/{question_paper}/questions/{source}", adminquestionpapers.RemoveQuestion).Name("question-papers.questions.destroy")
 
-	syllabus := route.Middleware(gate.Can(permissions.SyllabusEdit))
+	syllabus := route.Middleware(gate.Can(permissions.SyllabusEdit), gate.InContentScope(permissions.SyllabusEdit))
 	syllabus.Get("/syllabus", adminchapters.Index).Name("syllabus")
 	syllabus.Put("/tracks/{track}/switch", trackswitches.Update).Name("tracks.switch.update")
 	syllabus.Post("/levels", adminlevels.Store).Name("levels.store")
@@ -269,7 +269,7 @@ func Admin(route *routing.Router) {
 		Destroy: adminmocktemplates.Destroy,
 	})
 
-	exams := route.Middleware(gate.Can(permissions.ExamsManage))
+	exams := route.Middleware(gate.Can(permissions.ExamsManage), gate.InContentScope(permissions.ExamsManage))
 	exams.Resource("exams", routing.Resource{
 		Index:   adminexams.Index,
 		Show:    adminexams.Show,
@@ -358,7 +358,7 @@ func Admin(route *routing.Router) {
 	studyChanges.Get("/student-profile-changes", adminstudentprofilechanges.Index).Name("student-profile-changes.index")
 	studyChanges.Put("/student-profile-changes/{change}", adminstudentprofilechanges.Update).Name("student-profile-changes.update")
 
-	community := route.Middleware(gate.Can(permissions.StudentsEdit))
+	community := route.Middleware(gate.Can(permissions.StudentsEdit), gate.InGroupScope(permissions.StudentsEdit))
 	community.Get("/study-groups", adminstudygroups.Index).Name("study-groups.index")
 	community.Delete("/study-groups/{study_group}", adminstudygroups.Destroy).Name("study-groups.destroy")
 	community.Put("/study-groups/{study_group}", adminstudygroups.Update).Name("study-groups.update")

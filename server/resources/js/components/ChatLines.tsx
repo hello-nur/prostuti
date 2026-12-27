@@ -3,7 +3,7 @@ import ChatFile, { type ChatFileInfo } from '@/components/ChatFile';
 import { dateText } from '@/components/format';
 
 export interface Line {
-    id: number;
+    id: ID;
     name: string;
     body: string;
     deleted: boolean;
@@ -34,7 +34,7 @@ function StaffFile({ line }: { line: Line }) {
 }
 
 /** Chat messages as staff read them, with the one in question marked. */
-export function Lines({ lines, mark }: { lines: Line[]; mark?: number }) {
+export function Lines({ lines, mark }: { lines: Line[]; mark?: ID }) {
     return (
         <ul className="space-y-1.5 text-sm">
             {lines.map((l) => (

@@ -7,10 +7,10 @@ import type { GroupFile } from '@/components/group/types';
 import type { Paginated } from '@/types';
 
 interface Row {
-    id: number;
+    id: ID;
     name: string;
     owner: string;
-    owner_id: number;
+    owner_id: ID;
     members: number;
     reports: number;
     weekly_goal: number;
@@ -22,14 +22,14 @@ interface Row {
     ban_reason: string | null;
     rules: string;
     reasons: string | null;
-    people: { id: number; name: string; young: boolean }[] | null;
+    people: { id: ID; name: string; young: boolean }[] | null;
     /** Class 1–5 students together with older ones, from before the rule against it. */
     mixed: boolean;
 }
 
 interface ReportedPost {
-    id: number;
-    user_id: number;
+    id: ID;
+    user_id: ID;
     name: string;
     group: string;
     body: string;
@@ -46,7 +46,7 @@ interface ReportedPost {
 }
 
 interface Reported {
-    reported_id: number;
+    reported_id: ID;
     name: string;
     blocked: boolean;
     reports: number;

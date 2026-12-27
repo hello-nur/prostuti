@@ -88,7 +88,7 @@ with sync_playwright() as p:
     admin.locator("input[name=kind][value=mock]").check()
     admin.get_by_label("Minutes").fill("10")
     admin.get_by_role("button", name="Save and add questions").click()
-    expect(admin).to_have_url(re.compile(r"/admin/exams/\d+/edit$"))
+    expect(admin).to_have_url(re.compile(r"/admin/exams/[0-9A-Za-z]{17}/edit$"))
     admin.get_by_label("How many").fill("4")
     admin.get_by_role("button", name="Add 4 questions").click()
     expect(admin.get_by_role("status")).to_contain_text("Added 4 questions")

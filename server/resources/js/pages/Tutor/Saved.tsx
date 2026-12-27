@@ -9,7 +9,7 @@ import AppLayout from '@/layouts/AppLayout';
 import type { Paginated, SharedProps } from '@/types';
 
 interface SavedAnswer {
-    id: number;
+    id: ID;
     chat_uuid: string;
     chat_title: string;
     subject: string | null;
@@ -38,8 +38,8 @@ export default function Saved({
 }) {
     const user = usePage<SharedProps>().props.auth.user!;
     const [search, setSearch] = useState(filters.search ?? '');
-    const [open, setOpen] = useState<number[]>([]);
-    const [printing, setPrinting] = useState<'all' | number | null>(null);
+    const [open, setOpen] = useState<ID[]>([]);
+    const [printing, setPrinting] = useState<ID | null>(null);
     const answers: Paginated<SavedAnswer> = Array.isArray(given)
         ? { data: given, current_page: 1, last_page: 1, total: given.length, next_page_url: null, prev_page_url: null }
         : given;
@@ -71,7 +71,7 @@ export default function Saved({
         );
     };
 
-    const toggle = (id: number) => setOpen((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
+    const toggle = (id: ID) => setOpen((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
 
     const unsave = (a: SavedAnswer) => {
         if (!window.confirm(t('Remove this answer from your saved answers? It stays in its chat.'))) return;

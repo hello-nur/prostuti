@@ -10,6 +10,8 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
+
+	"app/permissions"
 )
 
 // Slugs of the roles the first migration seeds. System roles can be renamed and re-ticked but never deleted.
@@ -200,7 +202,11 @@ func (u *User) Access(ctx context.Context) (*Access, error) {
 		if ur.Role.Slug == SuperAdminRole {
 			access.Super = true
 		}
-		access.Grants = append(access.Grants, Grant{Role: ur.Role.Slug, Name: ur.Role.NameEn, Permissions: ur.Role.Keys(), Scope: ur.Scope.V})
+		keys := ur.Role.Keys()
+		if !ur.Scope.V.Everywhere() {
+			keys = slices.DeleteFunc(keys, func(k string) bool { return slices.Contains(permissions.WholeSite, k) })
+		}
+		access.Grants = append(access.Grants, Grant{Role: ur.Role.Slug, Name: ur.Role.NameEn, Permissions: keys, Scope: ur.Scope.V})
 	}
 	u.access = access
 

@@ -23,7 +23,7 @@ interface Props {
     statuses: string[];
     initialSources: Source[];
     /** What the link to a new question filled in: its type, subject and chapter. */
-    start: { type: QuestionKind | ''; subject_id: number; chapter_id: number };
+    start: { type: QuestionKind | ''; subject_id: ID; chapter_id: ID };
 }
 
 interface Source {
@@ -32,7 +32,7 @@ interface Source {
     year: number | '';
     institution: string;
     unit: string;
-    paper_id: number | null;
+    paper_id: ID | null;
     paper_item: string | null;
 }
 
@@ -68,7 +68,7 @@ export default function Edit({
         type: kind,
         subject_id: question?.subject_id ?? start.subject_id,
         chapter_id: question?.chapter_id ?? start.chapter_id,
-        topic_id: question?.topic_id ?? 0,
+        topic_id: question?.topic_id ?? '',
         stem: question?.stem ?? '',
         options:
             kind === 'mcq'
@@ -117,8 +117,8 @@ export default function Edit({
     });
     const { data, setData } = form;
     const mcq = data.type === 'mcq';
-    const subjectChapters = chapters.filter((c) => c.subject_id === Number(data.subject_id));
-    const chapterTopics = topics.filter((t) => t.chapter_id === Number(data.chapter_id));
+    const subjectChapters = chapters.filter((c) => c.subject_id === data.subject_id);
+    const chapterTopics = topics.filter((t) => t.chapter_id === data.chapter_id);
     const err = form.errors as Record<string, string | undefined>;
     const [preview, setPreview] = useState(true);
 
@@ -204,9 +204,9 @@ export default function Edit({
                                 onChange={(e) =>
                                     setData({
                                         ...data,
-                                        subject_id: Number(e.target.value),
-                                        chapter_id: 0,
-                                        topic_id: 0,
+                                        subject_id: e.target.value,
+                                        chapter_id: '',
+                                        topic_id: '',
                                     })
                                 }
                             >
@@ -230,8 +230,8 @@ export default function Edit({
                                 onChange={(e) =>
                                     setData({
                                         ...data,
-                                        chapter_id: Number(e.target.value),
-                                        topic_id: 0,
+                                        chapter_id: e.target.value,
+                                        topic_id: '',
                                     })
                                 }
                             >
@@ -253,7 +253,7 @@ export default function Edit({
                                 className="field"
                                 value={data.topic_id || ''}
                                 disabled={chapterTopics.length === 0}
-                                onChange={(e) => setData('topic_id', Number(e.target.value))}
+                                onChange={(e) => setData('topic_id', e.target.value)}
                             >
                                 <option value="">{chapterTopics.length ? 'None' : 'No topics in this chapter'}</option>
                                 {chapterTopics.map((t) => (
@@ -521,7 +521,7 @@ export default function Edit({
                         />
                     </div>
 
-                    {!subjects.find((s) => s.id === Number(data.subject_id))?.one_version && (
+                    {!subjects.find((s) => s.id === data.subject_id)?.one_version && (
                         <OtherVersionFields
                             questionId={question?.id}
                             original={data}

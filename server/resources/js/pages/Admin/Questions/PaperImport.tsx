@@ -18,8 +18,8 @@ interface Parsed {
 
 interface Item extends Parsed {
     /** 0 is the chapter chosen for the whole import. */
-    chapter_id: number;
-    merge_into: number;
+    chapter_id: ID;
+    merge_into: ID;
 }
 
 const letters = ['A', 'B', 'C', 'D'];
@@ -32,7 +32,7 @@ export default function PaperImport({
     paper,
 }: {
     /** The recorded paper the questions go on, when staff came from its page. */
-    paper: { id: number; name: string; subject_id: number | null } | null;
+    paper: { id: ID; name: string; subject_id: ID | null } | null;
     subjects: SubjectChoice[];
     chapters: ChapterChoice[];
     boards: string[];
@@ -40,8 +40,8 @@ export default function PaperImport({
 }) {
     const { flash } = usePage();
     const form = useForm<{
-        subject_id: number | '';
-        chapter_id: number | '';
+        subject_id: ID;
+        chapter_id: ID;
         exam: string;
         board: string;
         year: number | '';
@@ -71,8 +71,8 @@ export default function PaperImport({
             setItems(
                 (flash.paper as Parsed[]).map((p) => ({
                     ...p,
-                    chapter_id: 0,
-                    merge_into: 0,
+                    chapter_id: '',
+                    merge_into: '',
                 })),
             );
         }
@@ -95,7 +95,7 @@ export default function PaperImport({
             '/admin/paper-imports',
             {
                 chapter_id: data.chapter_id,
-                paper_id: paper?.id ?? 0,
+                paper_id: paper?.id ?? '',
                 source: {
                     exam: data.exam,
                     board: data.board,
@@ -117,7 +117,7 @@ export default function PaperImport({
         );
     };
 
-    const unanswered = items.filter((it) => it.merge_into === 0 && it.correct < 0).length;
+    const unanswered = items.filter((it) => !it.merge_into && it.correct < 0).length;
 
     return (
         <AdminLayout title="Import a past paper">
@@ -162,7 +162,7 @@ export default function PaperImport({
                         onChange={(e) => {
                             setData((d) => ({
                                 ...d,
-                                subject_id: Number(e.target.value),
+                                subject_id: e.target.value,
                                 chapter_id: '',
                             }));
                         }}
@@ -180,7 +180,7 @@ export default function PaperImport({
                     <select
                         className="field mt-1"
                         value={data.chapter_id}
-                        onChange={(e) => setData('chapter_id', Number(e.target.value))}
+                        onChange={(e) => setData('chapter_id', e.target.value)}
                     >
                         <option value="">Choose…</option>
                         {chapterList.map((c) => (
@@ -314,7 +314,7 @@ export default function PaperImport({
                                         ) : (
                                             `Question ${it.number}`
                                         )}
-                                        {it.merge_into === 0 && (
+                                        {!it.merge_into && (
                                             <ChapterSelect
                                                 value={it.chapter_id}
                                                 subjects={
@@ -350,7 +350,7 @@ export default function PaperImport({
                                                     type="checkbox"
                                                     checked={it.merge_into === d.id}
                                                     onChange={(e) =>
-                                                        update(i, { merge_into: e.target.checked ? d.id : 0 })
+                                                        update(i, { merge_into: e.target.checked ? d.id : '' })
                                                     }
                                                 />
                                                 <span>
@@ -361,7 +361,7 @@ export default function PaperImport({
                                         ))}
                                     </div>
                                 )}
-                                {it.merge_into === 0 && (
+                                {!it.merge_into && (
                                     <>
                                         <textarea
                                             className="field"
@@ -421,20 +421,20 @@ function ChapterSelect({
     same,
     onChange,
 }: {
-    value: number;
+    value: ID;
     subjects: SubjectChoice[];
     chapters: ChapterChoice[];
     same?: string;
-    onChange: (id: number) => void;
+    onChange: (id: ID) => void;
 }) {
     return (
         <select
             className="field w-56 max-w-full py-1"
             aria-label="Chapter of this question"
             value={value}
-            onChange={(e) => onChange(Number(e.target.value))}
+            onChange={(e) => onChange(e.target.value)}
         >
-            <option value={0}>{same ?? 'Chapter chosen above'}</option>
+            <option value="">{same ?? 'Chapter chosen above'}</option>
             {subjects.map((s) => (
                 <optgroup key={s.id} label={s.name_en}>
                     {chapters

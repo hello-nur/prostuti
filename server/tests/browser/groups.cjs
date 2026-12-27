@@ -139,6 +139,7 @@ async function run(browser) {
     await expect(leader.getByRole('heading', { name: 'Physics gang' })).toBeVisible();
     const code = sql('select invite_code from study_groups order by id desc limit 1');
     const group = sql('select id from study_groups order by id desc limit 1');
+    const home = leader.url();
     step('The leader starts a group');
 
     const app = await open(browser, PHONE);
@@ -240,7 +241,7 @@ async function run(browser) {
     await leader.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(leader.getByText('Saved.')).toBeVisible();
     const member = await signIn(browser, 'মিতু রহমান', 'mitu.group@example.com', PHONE);
-    await member.goto(`${BASE}/groups/${group}`);
+    await member.goto(home);
     await shot(member, 'web-rules-phone');
     await member.getByRole('button', { name: 'I agree' }).click();
     await member.getByRole('button', { name: 'Write something to your group…' }).click();
@@ -290,13 +291,14 @@ async function run(browser) {
     await member.getByRole('button', { name: 'Rocket', exact: true }).click();
     await member.getByRole('button', { name: 'Start', exact: true }).click();
     await expect(member.getByRole('heading', { name: 'Physics gang' })).toBeVisible();
+    const second = member.url();
     const key = sql('select key from study_groups order by id desc limit 1');
     await leader.setViewportSize(DESK.viewport);
     await leader.goto(`${BASE}/groups`);
     await shot(leader, 'web-groups');
     await leader.getByLabel('Search by group name or key').fill(key);
     await expect(leader).toHaveURL(new RegExp(key));
-    await leader.locator(`a[href="/groups/${Number(group) + 1}"]`).click();
+    await leader.locator(`a[href="${new URL(second).pathname}"]`).click();
     await expect(leader.getByRole('button', { name: 'Agree to the rules and join' })).toBeVisible();
     await shot(leader, 'web-door');
     await leader.getByRole('button', { name: 'Agree to the rules and join' }).click();
@@ -308,7 +310,7 @@ async function run(browser) {
     await app.locator('[data-a="gpPost"]').click();
     await expect(app.getByText('১০৯৮')).toBeVisible();
     await shot(app, 'app-group-help');
-    await leader.goto(`${BASE}/groups/${group}`);
+    await leader.goto(home);
     await expect(leader.getByRole('button', { name: 'Write something to your group…' })).toBeVisible();
     await expect(leader.getByText('বাঁচতে চাই না')).toHaveCount(0);
     await boss.reload();
@@ -321,7 +323,7 @@ async function run(browser) {
 
     await boss.getByRole('button', { name: 'Ban', exact: true }).first().click();
     await expect(boss.getByText('Banned', { exact: true })).toBeVisible();
-    await member.goto(`${BASE}/groups/${Number(group) + 1}`);
+    await member.goto(second);
     await expect(member.getByText('Our team has closed this group.')).toBeVisible();
     await shot(member, 'web-banned-phone');
     step('Staff ban a group and its members see why');
@@ -337,7 +339,7 @@ async function run(browser) {
     await app.locator('#gpOk').click();
     await expect(app.getByText('তোমার গ্রুপ')).toBeVisible();
     sql(`update users set theme = 'dark', language = 'bn' where id = ${mitu}`);
-    await member.goto(`${BASE}/groups/${group}`);
+    await member.goto(home);
     await shot(member, 'web-group-dark-phone');
     step('A battle opened from the group lists its members first, in the app too');
 
@@ -352,7 +354,8 @@ async function run(browser) {
     await shot(app, 'app-start');
     await app.locator('#gpOk').click();
     await expect(app.getByText('পাবলিক গ্রুপ · ১ জন সদস্য')).toBeVisible();
-    await leader.goto(`${BASE}/groups/${Number(group) + 2}`);
+    await leader.goto(`${BASE}/groups`);
+    await leader.getByRole('link', { name: 'রসায়ন ক্লাব' }).first().click();
     await leader.getByRole('button', { name: 'Agree to the rules and join' }).click();
     await leader.getByRole('button', { name: 'Write something to your group…' }).click();
     await leader.getByLabel('Write to your group').fill('My table of ions. Did I miss one?');

@@ -8,20 +8,20 @@ import AdminLayout from '@/layouts/AdminLayout';
 import type { Paginated } from '@/types';
 
 interface Receipt {
-    id: number;
+    id: ID;
     method: string;
     trx_id: string;
     /** 100 make a taka. */
     poisha: number;
     sender: string;
     source: 'phone' | 'staff';
-    payment_id: number | null;
+    payment_id: ID | null;
     created_at: string;
     payment?: { user?: { name: string } | null } | null;
 }
 
 interface Phone {
-    id: number;
+    id: ID;
     name: string;
     seen_at: string | null;
     unread_at: string | null;

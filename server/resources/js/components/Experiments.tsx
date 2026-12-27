@@ -11,7 +11,7 @@ export interface ExperimentGroup {
 }
 
 export interface Experiment {
-    id: number;
+    id: ID;
     key: string;
     name: string;
     notes: string | null;

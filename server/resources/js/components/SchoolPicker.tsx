@@ -4,7 +4,7 @@ import { router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
 interface School {
-    id: number;
+    id: ID;
     name_en: string;
     name_bn: string;
     district: string;
@@ -30,7 +30,7 @@ export default function SchoolPicker({ current }: { current: School | null }) {
         return () => clearTimeout(timer);
     }, [q]);
 
-    const pick = (id: number | null) => {
+    const pick = (id: ID | null) => {
         router.put('/profile/school', { school_id: id }, { preserveScroll: true, onSuccess: () => setQ('') });
     };
 

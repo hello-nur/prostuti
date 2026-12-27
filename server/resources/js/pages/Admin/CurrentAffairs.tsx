@@ -3,7 +3,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import type { Subject } from '@/types';
 
 interface Topic {
-    topic_id: number;
+    topic_id: ID;
     name: string;
     month: string;
     subject: string;
@@ -33,7 +33,7 @@ export default function CurrentAffairs({ subjects, topics }: { subjects: Subject
                     <select
                         className="field mt-1"
                         value={form.data.subject_id}
-                        onChange={(e) => form.setData('subject_id', Number(e.target.value))}
+                        onChange={(e) => form.setData('subject_id', e.target.value)}
                     >
                         {subjects.map((s) => (
                             <option key={s.id} value={s.id}>

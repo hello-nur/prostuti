@@ -3,6 +3,7 @@ package bookmarks
 
 import (
 	"context"
+	"errors"
 
 	"go.laravel.com/auth"
 	"go.laravel.com/db"
@@ -98,14 +99,37 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	if _, err := Add(r, models.CurrentUser(r), form.QuestionID); err != nil {
-		return web.Fail(err)
+		return Refuse(err)
 	}
 
 	return web.Back()
 }
 
+// ErrNotNow is why a question cannot be saved: it is not published.
+var ErrNotNow = errors.New("this question cannot be saved now")
+
+// Refuse answers a question that Add would not save.
+func Refuse(err error) *web.Response {
+	if errors.Is(err, ErrNotNow) {
+		return web.Invalid("question_id", err.Error())
+	}
+
+	return web.Fail(err)
+}
+
 // Add saves a question for the user, or returns the bookmark they already have for it.
 func Add(ctx context.Context, user *models.User, questionID int64) (*models.Bookmark, error) {
+	question, err := model.Find[models.Question](ctx, questionID)
+	if err != nil {
+		return nil, err
+	}
+	allowed, err := auth.Can(ctx, models.SaveQuestion(&question))
+	if err != nil {
+		return nil, err
+	}
+	if !allowed {
+		return nil, ErrNotNow
+	}
 	mark, _, err := model.FirstOrCreate[models.Bookmark](ctx,
 		db.Values{"user_id": user.ID, "question_id": questionID},
 		db.Values{},

@@ -33,6 +33,8 @@ This is a full-stack Laravel for Go application with an Inertia + React + TypeSc
 - Keep handlers lean and resource-oriented, using standard CRUD actions (`Index`, `Show`, `Create`, `Store`, `Edit`, `Update`, `Destroy`). When an operation doesn't fit those verbs, create a focused sub-resource handler package rather than adding custom verb functions to an existing resource.
 - Write expressive, direct, idiomatic Go. Favor clear domain names, short cohesive functions, and shallow structure over layers of indirection (no speculative repositories or abstract wrappers). Use comments sparingly—only for a non-obvious *why*, never to narrate what the code does.
 - Keep tests straightforward and focused on app behavior. Write HTTP feature tests (`client.Get`, `client.Post`, etc.) with subsystem fakes (`queuetest.New`, `mailtest.New`, etc.), and test jobs, listeners, and scheduled logic directly in their own test files. Verify changes with real tests rather than throwaway scripts, and do not test framework behavior itself.
+- Record numbers never reach the browser on the website: middleware in `links/` turns them into letters in pages, redirects and forms, and handlers keep using numbers. List a new route parameter or an id field with a new name in `links/kinds.go`; tests fail when one is missing. In TypeScript an id has the type `ID`, a string to compare, and `''` for none. Seal an address in an email or a push message with `links.Path`. `/api/v1` keeps the numbers.
+- Check who may open each new page and action in its handler, even when its link is hidden. Staff roles can be limited to some levels, subjects or districts: use `actions.InSubjectScope`, `gate.InContentScope` and the like.
 
 ## Skills
 

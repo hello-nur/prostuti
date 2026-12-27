@@ -4,7 +4,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import type { Paginated } from '@/types';
 
 interface Student {
-    user_id: number;
+    user_id: ID;
     name: string;
     week_xp: number;
     practised: number;
@@ -18,7 +18,7 @@ export default function ClassShow({
     students,
 }: {
     classroom: {
-        id: number;
+        id: ID;
         name: string;
         invite_code: string;
         teacher?: { name: string };

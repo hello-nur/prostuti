@@ -155,10 +155,23 @@ func Index(r *web.Request) *web.Response {
 	filters.Level = level
 
 	return inertia.Render("Papers/Index", inertia.Props{
-		"links":  append([]models.PaperLink{}, links...),
+		"links": append([]models.PaperLink{}, links...), "link_subjects": linkSubjects(links),
 		"papers": shown, "total": total, "page": page, "pages": pages, "filters": filters,
 		"exams": exams, "places": places, "years": years, "subjects": subjects,
 	})
+}
+
+// linkSubjects are the subjects of papers on other sites. Those were added in syllabus order, so a subject's first paper
+// says where it belongs.
+func linkSubjects(links []models.PaperLink) []string {
+	names := []string{}
+	for _, l := range slices.SortedFunc(slices.Values(links), func(a, b models.PaperLink) int { return cmp.Compare(a.ID, b.ID) }) {
+		if !slices.Contains(names, l.SubjectEn) {
+			names = append(names, l.SubjectEn)
+		}
+	}
+
+	return names
 }
 
 // choices lists the different values papers have, in order, without the empty one.

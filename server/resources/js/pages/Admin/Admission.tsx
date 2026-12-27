@@ -5,7 +5,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import type { Track } from '@/types';
 
 interface Paper {
-    id: number;
+    id: ID;
     session: string | null;
     title: string | null;
     questions: number | null;
@@ -37,14 +37,14 @@ export default function Admission({
 }) {
     const [query, setQuery] = useState('');
     const [adding, setAdding] = useState(false);
-    const [open, setOpen] = useState<{ id: number; part: 'edit' | 'papers' } | null>(null);
+    const [open, setOpen] = useState<{ id: ID; part: 'edit' | 'papers' } | null>(null);
     const names = new Map(subjects.map((s) => [s.slug, s.name_en]));
     const shown = units.filter((u) =>
         `${u.institution} ${u.unit ?? ''} ${u.short} ${u.university} ${u.name}`
             .toLowerCase()
             .includes(query.trim().toLowerCase()),
     );
-    const toggle = (id: number, part: 'edit' | 'papers') =>
+    const toggle = (id: ID, part: 'edit' | 'papers') =>
         setOpen(open?.id === id && open.part === part ? null : { id, part });
 
     return (
@@ -295,7 +295,7 @@ function UnitForm({
 }
 
 function Papers({ unit }: { unit: Unit }) {
-    const [editing, setEditing] = useState<number | null>(null);
+    const [editing, setEditing] = useState<ID | null>(null);
     const [added, setAdded] = useState(0);
     const setHidden = (p: Paper) =>
         router.put(

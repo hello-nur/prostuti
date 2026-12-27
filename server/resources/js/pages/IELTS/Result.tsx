@@ -6,7 +6,7 @@ import type { AITask } from '@/types';
 import { say, t } from '@/lib/lang';
 
 interface Writing {
-    id: number;
+    id: ID;
     task: number;
     essay: string;
     words: number;

@@ -4,7 +4,7 @@ import { say, t } from '@/lib/lang';
 
 /** A friend or another student, with what helps to recognise a classmate. */
 export interface Person {
-    user_id: number;
+    user_id: ID;
     name: string;
     online: boolean;
     asked?: boolean;

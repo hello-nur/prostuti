@@ -3,8 +3,8 @@ import { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 
 interface Part {
-    subject_id: number;
-    chapter_id: number;
+    subject_id: ID;
+    chapter_id: ID;
     slug: string;
     number: number;
     name: string;

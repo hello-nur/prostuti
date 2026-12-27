@@ -8,7 +8,7 @@ import type { ExamDates } from '@/types';
 // and not in the translations.
 
 export interface AdmissionUnit {
-    id: number;
+    id: ID;
     slug: string;
     university: string;
     short: string;
@@ -26,7 +26,7 @@ export interface AdmissionUnit {
 }
 
 export interface AdmissionExam extends ExamDates {
-    admission_unit_id: number | null;
+    admission_unit_id: ID | null;
     following: boolean;
 }
 

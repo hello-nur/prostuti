@@ -9,14 +9,14 @@ import type { Paginated } from '@/types';
 type Status = 'waiting' | 'approved' | 'refused' | 'refunded';
 
 interface Person {
-    id: number;
+    id: ID;
     name: string;
     email: string | null;
     phone: string | null;
 }
 
 interface Payment {
-    id: number;
+    id: ID;
     plan: 'student' | 'teacher';
     days: number;
     amount: number;
@@ -279,7 +279,7 @@ export default function Payments({
     totals: { month: number; payments: number; plus: number; pro: number };
     open: boolean;
     ways: Way[];
-    matches: Record<number, Match>;
+    matches: Record<ID, Match>;
     approved: number;
 }) {
     const [search, setSearch] = useState(filters.search ?? '');

@@ -16,7 +16,7 @@ import AppLayout from '@/layouts/AppLayout';
 import type { Chapter, ChapterMastery } from '@/types';
 
 interface UnitSubject {
-    id: number;
+    id: ID;
     slug: string;
     name: string;
     icon: string | null;
@@ -24,7 +24,7 @@ interface UnitSubject {
     chapters: Chapter[];
 }
 interface PaperLink {
-    id: number;
+    id: ID;
     session: string | null;
     title: string | null;
     questions: number | null;
@@ -32,11 +32,11 @@ interface PaperLink {
     link: string;
 }
 interface OwnPaper {
-    id: number;
+    id: ID;
     title: string;
     year: number | null;
 }
-type Part = { subject_id: number; count: number; chapter_ids: number[] };
+type Part = { subject_id: ID; count: number; chapter_ids: ID[] };
 type Set = { mode: 'practice' | 'mock'; parts: Part[]; minutes?: number; negative_mark?: number };
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-pri/40';
@@ -55,7 +55,7 @@ export default function Show({
     unit: AdmissionUnit;
     fits: boolean;
     subjects: UnitSubject[];
-    mastery: Record<number, ChapterMastery>;
+    mastery: Record<ID, ChapterMastery>;
     links: PaperLink[];
     papers: OwnPaper[];
     exams: AdmissionExam[];
@@ -169,11 +169,11 @@ function Practice({
     start,
 }: {
     subjects: UnitSubject[];
-    mastery: Record<number, ChapterMastery>;
+    mastery: Record<ID, ChapterMastery>;
     busy: boolean;
     start: (set: Set) => void;
 }) {
-    const [open, setOpen] = useState<number | null>(null);
+    const [open, setOpen] = useState<ID | null>(null);
     const [count, setCount] = useState(10);
     const practise = (s: UnitSubject, chapter?: Chapter) =>
         start({
@@ -351,8 +351,8 @@ function Papers({ links, papers }: { links: PaperLink[]; papers: OwnPaper[] }) {
 }
 
 /** Shares a number of questions evenly among subjects, none getting more than it has. */
-function share(total: number, subjects: UnitSubject[]): Record<number, number> {
-    const counts: Record<number, number> = {};
+function share(total: number, subjects: UnitSubject[]): Record<ID, number> {
+    const counts: Record<ID, number> = {};
     let left = total;
     [...subjects]
         .sort((a, b) => a.count - b.count)
@@ -378,8 +378,8 @@ function Mock({
 }) {
     const ready = subjects.filter((s) => s.count > 0);
     const [counts, setCounts] = useState(() => share(unit.questions, ready));
-    const [chapters, setChapters] = useState<Record<number, number[]>>({});
-    const [open, setOpen] = useState<number | null>(null);
+    const [chapters, setChapters] = useState<Record<ID, ID[]>>({});
+    const [open, setOpen] = useState<ID | null>(null);
     const [minutes, setMinutes] = useState(unit.minutes);
     const [negative, setNegative] = useState(unit.negative_mark);
 
@@ -394,7 +394,7 @@ function Mock({
             const others = ready.reduce((sum, x) => sum + (x.id === s.id ? 0 : (now[x.id] ?? 0)), 0);
             return { ...now, [s.id]: Math.max(0, Math.min(Math.floor(n) || 0, limit, max - others)) };
         });
-    const toggleChapter = (s: UnitSubject, id: number) => {
+    const toggleChapter = (s: UnitSubject, id: ID) => {
         const was = chapters[s.id] ?? [];
         const ids = was.includes(id) ? was.filter((x) => x !== id) : [...was, id];
         setChapters({ ...chapters, [s.id]: ids });

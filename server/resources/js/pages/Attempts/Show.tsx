@@ -37,7 +37,7 @@ import { place } from '@/lang/places';
 import { dhakaTime, type Attempt, type ConceptCard as Card } from '@/types';
 
 interface ExamInfo {
-    id: number;
+    id: ID;
     kind: 'mock' | 'live';
     ends_at: string | null;
     results_open: boolean;
@@ -45,7 +45,7 @@ interface ExamInfo {
 }
 
 interface Option {
-    id: number;
+    id: ID;
     text: string;
     image?: string | null;
     is_correct?: boolean;
@@ -61,7 +61,7 @@ interface Source {
 }
 
 interface Question {
-    id: number;
+    id: ID;
     type: string;
     audio?: string | null;
     pairs?: string[] | null;
@@ -80,13 +80,13 @@ interface Question {
     from_ai: boolean;
     /** From another collection, and no reviewer has approved it. */
     unchecked?: boolean;
-    bookmark_id: number | null;
+    bookmark_id: ID | null;
     options: Option[];
-    chosen: number | null;
+    chosen: ID | null;
     is_correct?: boolean | null;
     explanation?: string | null;
     checked_by?: string | null;
-    topic_id?: number | null;
+    topic_id?: ID | null;
 }
 
 /** Writing is how far the AI is with this set, while it makes it. */
@@ -137,12 +137,12 @@ export default function Show({
 }: {
     problem?: string;
     /** The study groups a finished question can be shared in. */
-    groups?: { id: number; name: string }[];
+    groups?: { id: ID; name: string }[];
     /** The battle this sheet was played in, if any. */
     battle: number | null;
     writing?: Writing | null;
     cards?: Card[];
-    fresh?: number[];
+    fresh?: ID[];
     attempt: Attempt;
     exam: ExamInfo | null;
     questions: Question[];
@@ -165,12 +165,12 @@ export default function Show({
     });
     const answered = questions.filter(done).length;
     const [reporting, setReporting] = useState<Question | null>(null);
-    const [sharing, setSharing] = useState<number | null>(null);
+    const [sharing, setSharing] = useState<ID | null>(null);
     const [filter, setFilter] = useState<'all' | 'wrong'>('all');
-    const [revising, setRevising] = useState<number | null>(null);
+    const [revising, setRevising] = useState<ID | null>(null);
     // Practice shows one question at a time and opens at the first one without an answer. A test comes in pages.
     const single = !mock && !finished;
-    const [currentId, setCurrentId] = useState<number | null>(null);
+    const [currentId, setCurrentId] = useState<ID | null>(null);
     const [firstOpen] = useState(() => saved.find((q) => !done(q))?.id);
     const at = Math.max(
         0,
@@ -180,7 +180,7 @@ export default function Show({
     const { shown: onPage, showItem, pager } = usePages(matching, 20, filter);
     const shown = single ? questions : onPage;
     const list = questions.map(listed);
-    const goTo = (id: number) => {
+    const goTo = (id: ID) => {
         setListOpen(false);
         setCurrentId(id);
         if (!single) {
@@ -197,9 +197,9 @@ export default function Show({
             card?.scrollIntoView();
         });
     };
-    const cardOf = (topic?: number | null) => cards.find((c) => c.topic_id === topic);
+    const cardOf = (topic?: ID | null) => cards.find((c) => c.topic_id === topic);
     // A topic the student has never practised opens with its card, above the topic's first question.
-    const firstOfTopic = new Map<number, number>();
+    const firstOfTopic = new Map<ID, ID>();
     questions.forEach((q) => {
         if (q.topic_id && fresh.includes(q.topic_id) && !firstOfTopic.has(q.topic_id))
             firstOfTopic.set(q.topic_id, q.id);

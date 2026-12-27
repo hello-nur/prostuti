@@ -9,7 +9,7 @@ import { t } from '@/lib/lang';
 import type { SharedProps, Paginated } from '@/types';
 
 interface Student {
-    user_id: number;
+    user_id: ID;
     name: string;
     week_xp: number;
     practised: number;
@@ -23,7 +23,7 @@ export default function TeacherClass({
     students,
     chat_on,
 }: {
-    classroom: { id: number; name: string; invite_code: string };
+    classroom: { id: ID; name: string; invite_code: string };
     homework: Paginated<Homework>;
     students: Student[];
     /** Whether staff let teachers and students chat. */

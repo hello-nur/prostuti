@@ -12,6 +12,7 @@ Env: BASE (default http://127.0.0.1:8000), ADMIN_EMAIL (default admin@prostuti.l
 import base64
 import hashlib
 import hmac
+import json
 import os
 import re
 import struct
@@ -96,7 +97,10 @@ with sync_playwright() as p:
     watch(admin)
     dev_login(admin, "Nur Owner", ADMIN)
 
-    chapter = sql("select c.id from chapters c join subjects s on s.id = c.subject_id where s.slug = 'ssc_phy' and c.number = 1")
+    admin.goto(BASE + "/admin/questions")
+    props = json.loads(admin.locator("script[data-page]").text_content())["props"]
+    physics = next(s["id"] for s in props["subjects"] if s["slug"] == "ssc_phy")
+    chapter = next(c["id"] for c in props["chapters"] if c["subject_id"] == physics and c["number"] == 1)
     admin.goto(f"{BASE}/admin/chapters/{chapter}/sheet")
     admin.get_by_label("Sheet").fill("# গতির সমীকরণ · Equations of motion\n- v = u + at\n- s = ut + ½at²\n- v² = u² + 2as\n"
                                      "## Speed and velocity · দ্রুতি ও বেগ\n**Velocity** has a direction; θ is the angle, Δv the change.")

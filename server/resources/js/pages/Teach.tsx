@@ -15,15 +15,15 @@ export default function Teach({
     subjects,
 }: {
     application: Application | null;
-    subjects: { id: number; name_en: string; name_bn: string }[];
+    subjects: { id: ID; name_en: string; name_bn: string }[];
 }) {
-    const form = useForm<{ school_id: number | null; subject_id: number | null; note: string }>({
+    const form = useForm<{ school_id: ID | null; subject_id: ID | null; note: string }>({
         school_id: null,
         subject_id: null,
         note: '',
     });
     const [q, setQ] = useState('');
-    const [found, setFound] = useState<{ id: number; name_en: string; name_bn: string; district: string }[]>([]);
+    const [found, setFound] = useState<{ id: ID; name_en: string; name_bn: string; district: string }[]>([]);
     const [schoolName, setSchoolName] = useState('');
 
     useEffect(() => {
@@ -124,7 +124,7 @@ export default function Teach({
                         <select
                             className="field mt-1"
                             value={form.data.subject_id ?? ''}
-                            onChange={(e) => form.setData('subject_id', e.target.value ? Number(e.target.value) : null)}
+                            onChange={(e) => form.setData('subject_id', e.target.value ? e.target.value : null)}
                         >
                             <option value="">—</option>
                             {subjects.map((s) => (

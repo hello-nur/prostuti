@@ -22,6 +22,7 @@ import (
 	"app/gate"
 	"app/jobs"
 	"app/lang"
+	"app/links"
 	"app/listeners"
 	"app/look"
 	"app/mailer"
@@ -52,6 +53,7 @@ func Options() laravel.Options {
 			m.Global.Append(assets.Middleware{})
 			m.Global.Append(assets.JSON{})
 
+			m.Web.Append(links.Seal{})
 			m.Web.Append(auth.Session[models.User]{})
 			m.Web.Append(gate.StaffSession{})
 
@@ -60,6 +62,7 @@ func Options() laravel.Options {
 				ErrorPage:      "Error",
 				EncryptHistory: true,
 			})
+			m.Web.Append(links.Open{})
 		},
 		Errors: web.Errors{
 			Report: actions.RecordError,

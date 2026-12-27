@@ -17,14 +17,14 @@ export default function Create({
     configured: boolean;
 }) {
     const form = useForm({
-        subject_id: 0,
-        chapter_id: 0,
+        subject_id: '',
+        chapter_id: '',
         count: 10,
         difficulty: 3,
         language: 'en',
     });
-    const subjectChapters = chapters.filter((c) => c.subject_id === Number(form.data.subject_id));
-    const [expanded, setExpanded] = useState<number | null>(null);
+    const subjectChapters = chapters.filter((c) => c.subject_id === form.data.subject_id);
+    const [expanded, setExpanded] = useState<ID | null>(null);
     const working = batches.data.filter(isWorking).length;
     const finished = useFinishedBatches(batches.data);
 
@@ -73,8 +73,8 @@ export default function Create({
                     onChange={(e) =>
                         form.setData({
                             ...form.data,
-                            subject_id: Number(e.target.value),
-                            chapter_id: 0,
+                            subject_id: e.target.value,
+                            chapter_id: '',
                         })
                     }
                 >
@@ -89,7 +89,7 @@ export default function Create({
                     className="field md:col-span-3"
                     aria-label="Chapter"
                     value={form.data.chapter_id || ''}
-                    onChange={(e) => form.setData('chapter_id', Number(e.target.value))}
+                    onChange={(e) => form.setData('chapter_id', e.target.value)}
                 >
                     <option value="">Chapter…</option>
                     {subjectChapters.map((c) => (
@@ -258,7 +258,7 @@ export default function Create({
 
 // useFinishedBatches returns the batches that finished while this page was open, each shown once for a few seconds...
 function useFinishedBatches(batches: AIBatch[]): AIBatch[] {
-    const seen = useRef<Map<number, AIBatchStatus> | null>(null);
+    const seen = useRef<Map<ID, AIBatchStatus> | null>(null);
     const [finished, setFinished] = useState<AIBatch[]>([]);
 
     useEffect(() => {

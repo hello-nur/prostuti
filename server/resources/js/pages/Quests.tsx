@@ -5,7 +5,7 @@ import AppLayout from '@/layouts/AppLayout';
 import type { Badge, EarnedBadge } from '@/types';
 
 interface QuestState {
-    id: number;
+    id: ID;
     title_en: string;
     title_bn: string;
     goal: string;

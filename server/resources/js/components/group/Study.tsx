@@ -9,8 +9,8 @@ const quiet = { preserveScroll: true, preserveState: true };
 
 export function Practices({ group, subjects }: { group: Group; subjects: SubjectOption[] }) {
     const url = `/groups/${group.id}`;
-    const [subject, setSubject] = useState<number | null>(subjects[0]?.id ?? null);
-    const [chapter, setChapter] = useState<number | null>(null);
+    const [subject, setSubject] = useState<ID | null>(subjects[0]?.id ?? null);
+    const [chapter, setChapter] = useState<ID | null>(null);
 
     return (
         <section className="card p-4">
@@ -110,8 +110,8 @@ function PracticeRow({ practice: p, url }: { practice: Practice; url: string }) 
 
 export function Plan({ group, subjects }: { group: Group; subjects: SubjectOption[] }) {
     const url = `/groups/${group.id}/tasks`;
-    const [subject, setSubject] = useState<number | null>(subjects[0]?.id ?? null);
-    const [chapter, setChapter] = useState<number | null>(null);
+    const [subject, setSubject] = useState<ID | null>(subjects[0]?.id ?? null);
+    const [chapter, setChapter] = useState<ID | null>(null);
 
     return (
         <section className="card p-4">

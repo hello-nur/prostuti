@@ -10,7 +10,7 @@ type Version = 'bn' | 'en';
 type Field = 'bn_from' | 'bn_to' | 'en_from' | 'en_to';
 
 interface Row extends Record<Field, number | null> {
-    id: number;
+    id: ID;
     number: number;
     name: string;
     set_at: string | null;

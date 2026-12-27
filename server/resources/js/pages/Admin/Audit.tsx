@@ -6,26 +6,23 @@ import AdminLayout from '@/layouts/AdminLayout';
 import type { Paginated } from '@/types';
 
 interface Log {
-    id: number;
+    id: ID;
     action: string;
     subject_type: string | null;
-    subject_id: number | null;
+    /** The record's own number, which never opens a page. */
+    subject_id: ID | null;
+    /** Where the record is edited, for a question. */
+    url?: string;
     changes: Record<string, unknown> | null;
     ip: string | null;
     created_at: string;
-    user?: { id: number; name: string } | null;
+    user?: { id: ID; name: string } | null;
 }
 
 const areas = ['', 'question', 'questions', 'syllabus', 'user', 'settings', 'report', 'two_factor', 'ai'];
 
-export default function Audit({
-    logs,
-    filters,
-}: {
-    logs: Paginated<Log>;
-    filters: { action: string; user_id: number };
-}) {
-    const [open, setOpen] = useState<number | null>(null);
+export default function Audit({ logs, filters }: { logs: Paginated<Log>; filters: { action: string; user_id: ID } }) {
+    const [open, setOpen] = useState<ID | null>(null);
     const filter = (action: string) =>
         router.get(
             '/admin/audit',
@@ -56,7 +53,7 @@ export default function Audit({
                     </select>
                 </label>
             </div>
-            {filters.user_id > 0 && (
+            {filters.user_id && (
                 <button className="mt-3 text-sm text-pri hover:underline" onClick={() => router.get('/admin/audit')}>
                     Showing one person · show everyone
                 </button>
@@ -69,12 +66,9 @@ export default function Audit({
                             <span className="font-mono text-xs">{l.action}</span>
                             {l.subject_type && l.subject_id ? (
                                 <span className="text-mute">
-                                    {l.subject_type === 'question' ? (
-                                        <a
-                                            href={`/admin/questions/${l.subject_id}/edit`}
-                                            className="text-pri hover:underline"
-                                        >
-                                            question #{l.subject_id}
+                                    {l.url ? (
+                                        <a href={l.url} className="text-pri hover:underline">
+                                            {l.subject_type} #{l.subject_id}
                                         </a>
                                     ) : (
                                         `${l.subject_type} #${l.subject_id}`

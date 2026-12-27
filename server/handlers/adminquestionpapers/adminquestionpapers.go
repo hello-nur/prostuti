@@ -454,6 +454,16 @@ func renderForm(r *web.Request, paper *models.QuestionPaper) *web.Response {
 	})
 }
 
+// Mine finds a paper by its number among those the user may work on.
+func Mine(r *web.Request, id int64) (models.QuestionPaper, error) {
+	query, err := papersInUserScope(r)
+	if err != nil {
+		return models.QuestionPaper{}, err
+	}
+
+	return query.With("subject").Find(r, id)
+}
+
 func papersInUserScope(r *web.Request) (*model.Builder[models.QuestionPaper], error) {
 	scopes, everywhere, err := userScopes(r)
 	if err != nil {
@@ -731,7 +741,11 @@ func AddQuestion(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	question, err := model.Find[models.Question](r, form.QuestionID)
+	scopes, everywhere, err := userScopes(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	question, err := actions.InSubjectScope(model.Query[models.Question](), "subject_id", scopes, everywhere).Find(r, form.QuestionID)
 	if db.IsNotFound(err) {
 		return web.Invalid("question_id", "There is no question with this number.")
 	}

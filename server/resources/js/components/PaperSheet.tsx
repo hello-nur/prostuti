@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import MathText from '@/components/MathText';
 
 export interface PaperQuestion {
-    id: number;
+    id: ID;
     type: 'mcq' | 'cq';
     stem: string;
     image: string | null;
@@ -12,7 +12,7 @@ export interface PaperQuestion {
 }
 
 export interface Paper {
-    id: number;
+    id: ID;
     school: string;
     title: string;
     minutes: number;
@@ -40,9 +40,9 @@ function random(seed: number) {
  * The questions in the order of one set. Set A keeps the teacher's own order. Only the multiple choice questions move,
  * and their options stay, because some options name others, such as "A and B".
  */
-export function inSet(questions: PaperQuestion[], paper: number, set: PaperSetName): PaperQuestion[] {
+export function inSet(questions: PaperQuestion[], mix: number, set: PaperSetName): PaperQuestion[] {
     if (set === 'A') return questions;
-    const next = random(paper * 31 + paperSets.indexOf(set));
+    const next = random(mix * 31 + paperSets.indexOf(set));
     const mcqs = questions.filter((q) => q.type === 'mcq');
     for (let i = mcqs.length - 1; i > 0; i--) {
         const j = Math.floor(next() * (i + 1));

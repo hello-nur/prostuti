@@ -18,7 +18,7 @@ export default function ReportDialog({
     reasons,
     onClose,
 }: {
-    questionId: number;
+    questionId: ID;
     number: number;
     reasons: string[];
     onClose: () => void;

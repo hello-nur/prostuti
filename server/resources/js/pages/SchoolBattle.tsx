@@ -5,7 +5,7 @@ import { say, t } from '@/lib/lang';
 
 interface SchoolRank {
     rank: number;
-    school_id: number;
+    school_id: ID;
     name_en: string;
     name_bn: string;
     district: string;

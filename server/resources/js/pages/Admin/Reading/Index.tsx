@@ -6,8 +6,8 @@ import type { Subject } from '@/types';
 type State = 'published' | 'draft' | '';
 
 interface Row {
-    id: number;
-    subject_id: number;
+    id: ID;
+    subject_id: ID;
     number: number;
     name: string;
     bn: State;
@@ -25,8 +25,8 @@ const tone: Record<State, string> = {
 /** Every chapter with its textbook pages and reading text, so staff see what is still missing. */
 export default function Index({ subjects, chapters }: { subjects: Subject[]; chapters: Row[] }) {
     const [search, setSearch] = useState('');
-    const [open, setOpen] = useState<number | null>(null);
-    const rows = (id: number) => chapters.filter((c) => c.subject_id === id);
+    const [open, setOpen] = useState<ID | null>(null);
+    const rows = (id: ID) => chapters.filter((c) => c.subject_id === id);
     const ready = (list: Row[], v: 'bn' | 'en') => list.filter((c) => c[v] === 'published').length;
     const paged = (list: Row[], v: 'bn' | 'en') => list.filter((c) => c[`${v}_pages`]).length;
     const wanted = search.trim().toLowerCase();

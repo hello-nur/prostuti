@@ -26,7 +26,7 @@ interface Filters {
 }
 
 interface WrittenResult {
-    answer_id: number;
+    answer_id: ID;
     status: string;
     marks: number;
     out_of: number;
@@ -45,13 +45,13 @@ export default function Index({
     subjects: Subject[];
     chapters: Chapter[] | null;
     filters: Filters;
-    results: Record<number, WrittenResult>;
+    results: Record<ID, WrittenResult>;
     per_page: number;
     reasons: string[];
 }) {
     const query = { subject: filters.subject, chapter: filters.chapter };
     // Kept with the page in the browser's history, so Back from writing an answer returns to the same question.
-    const [currentId, setCurrentId] = useRemember<number | null>(null, 'creative-question');
+    const [currentId, setCurrentId] = useRemember<ID | null>(null, 'creative-question');
     const [listOpen, setListOpen] = useState(false);
     const [reporting, setReporting] = useState<number | null>(null);
     const cards = questions.data;
@@ -73,7 +73,7 @@ export default function Index({
                 (result.status === 'marked' ? t('You got {0} of {1}', result.marks, result.out_of) : t('Being marked')),
         };
     });
-    const goTo = (id: number) => {
+    const goTo = (id: ID) => {
         setListOpen(false);
         setCurrentId(id);
         setTimeout(() => {

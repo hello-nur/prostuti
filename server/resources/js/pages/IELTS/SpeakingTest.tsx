@@ -6,7 +6,7 @@ import type { AITask } from '@/types';
 import { say, t } from '@/lib/lang';
 
 interface Answer {
-    id: number;
+    id: ID;
     part: number;
     position: number;
     recorded: boolean;
@@ -16,7 +16,7 @@ interface Answer {
 }
 
 interface Test {
-    id: number;
+    id: ID;
     status: string;
     keep: boolean;
     bands: { fluency: number; lexical: number; grammar: number; pronunciation: number; overall: number } | null;

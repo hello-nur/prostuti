@@ -5,9 +5,9 @@ import AppLayout from '@/layouts/AppLayout';
 import { dateLocale, say, t } from '@/lib/lang';
 
 interface Chapter {
-    id: number;
+    id: ID;
     name: string;
-    subject_id: number;
+    subject_id: ID;
     subject_en: string;
     subject_bn: string;
     importance: number;
@@ -22,10 +22,10 @@ interface Day {
 }
 
 interface Topic {
-    id: number;
+    id: ID;
     name: string;
     chapter: string;
-    subject_id: number;
+    subject_id: ID;
     subject_en: string;
     subject_bn: string;
     score: number;
@@ -140,7 +140,7 @@ export default function ExamPlan({ plan }: { plan: Plan }) {
     const [first, ...rest] = plan.days;
     const total = plan.chapters || 1;
     const [problem, setProblem] = useState('');
-    const practise = (data: Record<string, number[]>) =>
+    const practise = (data: Record<string, ID[]>) =>
         router.post(
             '/tests',
             { mode: 'practice', count: QUESTIONS, ...data },

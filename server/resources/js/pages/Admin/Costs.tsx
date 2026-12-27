@@ -26,7 +26,7 @@ interface Prices {
 }
 
 interface Sponsor {
-    id: number;
+    id: ID;
     name: string;
     link: string;
     logo: string;

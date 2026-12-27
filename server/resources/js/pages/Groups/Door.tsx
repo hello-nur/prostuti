@@ -5,7 +5,7 @@ import AppLayout from '@/layouts/AppLayout';
 import { t } from '@/lib/lang';
 
 interface Banned {
-    id: number;
+    id: ID;
     name: string;
     key: string;
     cover: string;

@@ -53,18 +53,18 @@ export default function Show({
     subjects?: Subject[];
     chapters: Chapter[];
     cards?: SubjectCard[];
-    mastery?: Record<number, ChapterMastery>;
+    mastery?: Record<ID, ChapterMastery>;
     levels?: [string, string][];
-    creative?: Record<number, number>;
+    creative?: Record<ID, number>;
 }) {
     const name = say(subject.name_en, subject.name_bn);
-    const [reading, setReading] = useState<number | null>(null);
+    const [reading, setReading] = useState<ID | null>(null);
     // Once most chapters open from the textbook, one that does not is an extra the book does not have.
     const fromBook = chapters.filter((c) => c.has_reading).length > chapters.length / 2;
     // Until the book's page numbers are known, students find the chapter in the whole book.
     const wholeBook = !fromBook && !!(subject.book_bn || subject.book_en);
     const [several, setSeveral] = useState(false);
-    const [picked, setPicked] = useState<number[]>([]);
+    const [picked, setPicked] = useState<ID[]>([]);
     const [count, setCount] = useState(10);
     const [busy, setBusy] = useState(false);
     const [ai, setAI] = useState(false);
@@ -96,13 +96,13 @@ export default function Show({
     // The first chapter that is not strong yet is where to go on.
     const next = available.find((c) => levelOf(c) < 3);
 
-    const start = (data: Record<string, string | number | number[]>) =>
+    const start = (data: Record<string, string | number | ID[]>) =>
         router.post(
             '/tests',
             { subject_ids: [subject.id], ...data },
             { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) },
         );
-    const ask = (chapterIds: number[], more: Record<string, string | number>) =>
+    const ask = (chapterIds: ID[], more: Record<string, string | number>) =>
         start({
             source: 'ai',
             ai_chapter_ids: chapterIds,
@@ -111,7 +111,7 @@ export default function Show({
             count,
             ...more,
         });
-    const practise = (chapterIds: number[]) =>
+    const practise = (chapterIds: ID[]) =>
         ai && chapterIds.length > 0
             ? ask(chapterIds.slice(0, 5), { mode: 'practice' })
             : start({ mode: 'practice', chapter_ids: chapterIds, count });

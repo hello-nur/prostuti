@@ -657,9 +657,25 @@ func ReportPost(ctx context.Context, userID int64, post *models.StudyGroupPost, 
 const waitingPosts = `(p.hidden_at is not null or exists (select 1 from study_group_post_reports r where r.study_group_post_id = p.id
 	and r.created_at > coalesce(p.checked_at, '-infinity')))`
 
-// GroupPostsWaiting counts the posts waiting for staff.
+// GroupsWithin is the SQL condition, starting with "and", that keeps the group ids in column to the groups with a student
+// the signed-in staff member looks after. It is empty for someone who looks after every student.
+func GroupsWithin(ctx context.Context, column string) (string, []any, error) {
+	where, args, err := StudentsWithin(ctx, permissions.StudentsEdit, "sm.user_id")
+	if err != nil || where == "" {
+		return "", nil, err
+	}
+
+	return " and exists (select 1 from study_group_members sm where sm.study_group_id = " + column + " and " + where + ")", args, nil
+}
+
+// GroupPostsWaiting counts the posts waiting for the signed-in staff member.
 func GroupPostsWaiting(ctx context.Context) (int, error) {
-	return db.SelectOne[int](ctx, `select cast(count(*) as integer) from study_group_posts p where `+waitingPosts)
+	within, args, err := GroupsWithin(ctx, "p.study_group_id")
+	if err != nil {
+		return 0, err
+	}
+
+	return db.SelectOne[int](ctx, `select cast(count(*) as integer) from study_group_posts p where `+waitingPosts+within, args...)
 }
 
 // ReportedPost is a post on the staff's list.
@@ -687,13 +703,17 @@ func ReportedPosts(ctx context.Context, page pagination.Page) (*pagination.Pagin
 	if err != nil {
 		return nil, err
 	}
+	within, args, err := GroupsWithin(ctx, "p.study_group_id")
+	if err != nil {
+		return nil, err
+	}
 	posts, err := db.Select[ReportedPost](ctx, `select p.id, p.user_id, u.name, g.name as group_name, p.body, p.parent_id is not null as comment,
 			p.hidden_at is not null as hidden, p.worry, p.created_at,
 			case when p.worry then u.phone end as phone, case when p.worry then s.guardian_phone end as guardian_phone,
 			cast((select count(*) from study_group_post_reports r where r.study_group_post_id = p.id) as integer) as reports,
 			(select string_agg(nullif(r.reason, ''), ' · ') from study_group_post_reports r where r.study_group_post_id = p.id) as reasons
 		from study_group_posts p join users u on u.id = p.user_id join study_groups g on g.id = p.study_group_id left join students s on s.user_id = u.id
-		where `+waitingPosts+` order by p.worry desc, p.id limit ? offset ?`, page.Size, page.Offset())
+		where `+waitingPosts+within+` order by p.worry desc, p.id limit ? offset ?`, append(args, page.Size, page.Offset())...)
 	if err != nil {
 		return nil, err
 	}

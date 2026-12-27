@@ -7,7 +7,7 @@ import AppLayout from '@/layouts/AppLayout';
 import { say, t } from '@/lib/lang';
 
 interface Battle {
-    id: number;
+    id: ID;
     subject: string;
     subject_bn: string;
     questions: number;
@@ -21,7 +21,7 @@ interface Battle {
     is_host: boolean;
     status: 'invited' | 'joined' | 'declined';
     finished: boolean;
-    attempt_id: number | null;
+    attempt_id: ID | null;
     players: Seat[];
     together: number;
     /** The other members, when the battle was opened from a study group. */
@@ -77,7 +77,7 @@ export default function BattlePage({ battle }: { battle: Battle }) {
         router.post(`/battles/${battle.id}/attempt`, {}, { onError: () => (opening.current = false) });
     }, [begin, battle.id, battle.now]);
 
-    const invite = (id: number) => router.post(`/battles/${battle.id}/invites`, { user_id: id }, options);
+    const invite = (id: ID) => router.post(`/battles/${battle.id}/invites`, { user_id: id }, options);
     const leave = async () => {
         const sure = await confirmAction({
             title: battle.is_host ? t('Close this battle?') : t('Leave this battle?'),
@@ -287,7 +287,7 @@ export default function BattlePage({ battle }: { battle: Battle }) {
     );
 }
 
-function People({ title, people, invite }: { title: string; people: Person[]; invite: (id: number) => void }) {
+function People({ title, people, invite }: { title: string; people: Person[]; invite: (id: ID) => void }) {
     if (people.length === 0) return null;
     return (
         <>

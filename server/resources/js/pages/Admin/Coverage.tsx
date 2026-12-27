@@ -10,14 +10,14 @@ interface Counts {
 }
 
 interface ChapterRow extends Counts {
-    id: number;
+    id: ID;
     number: number;
     name: string;
     curriculum: string;
 }
 
 interface SubjectRow extends Counts {
-    id: number;
+    id: ID;
     slug: string;
     name_en: string;
     name_bn: string;
@@ -28,7 +28,7 @@ interface SubjectRow extends Counts {
 }
 
 interface TrackRow {
-    id: number;
+    id: ID;
     name_en: string;
     name_bn: string;
     active: boolean;
@@ -37,7 +37,7 @@ interface TrackRow {
 }
 
 interface LevelRow {
-    id: number;
+    id: ID;
     name_en: string;
     name_bn: string;
     tracks: TrackRow[];
@@ -53,7 +53,7 @@ interface Props {
     chapters: ChapterRow[];
     target: number;
     curricula: string[] | null;
-    filters: { curriculum: string; subject: number };
+    filters: { curriculum: string; subject: ID };
     canSwitch?: boolean;
 }
 
@@ -67,8 +67,8 @@ function tone(published: number, target: number) {
 export default function Coverage({ levels, total, chapters, target, curricula, filters, canSwitch = false }: Props) {
     const [open, setOpen] = useState<string | null>(null);
     const table = usePages(chapters, 20, `${filters.subject}`);
-    const [levelsOpen, setLevelsOpen] = useState<number[]>(levels.length === 1 ? [levels[0].id] : []);
-    const show = (key: string, subject: number) => {
+    const [levelsOpen, setLevelsOpen] = useState<ID[]>(levels.length === 1 ? [levels[0].id] : []);
+    const show = (key: string, subject: ID) => {
         setOpen(open === key ? null : key);
         if (open !== key && filters.subject !== subject)
             router.reload({ data: { subject }, only: ['chapters', 'filters'] });

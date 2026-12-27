@@ -6,7 +6,7 @@ import type { HelpArticle, SharedProps } from '@/types';
 
 export default function Help({ articles }: { articles: HelpArticle[] }) {
     const { auth, site } = usePage<SharedProps>().props;
-    const [open, setOpen] = useState<number | null>(null);
+    const [open, setOpen] = useState<ID | null>(null);
     const [bangla, setBangla] = useState(language === 'bn');
     const [query, setQuery] = useState('');
     // A "?" link on another page opens its article here: /help#daily-dose.

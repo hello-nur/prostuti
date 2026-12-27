@@ -57,7 +57,11 @@ func Index(r *web.Request) *web.Response {
 	}
 	text := strings.TrimSpace(form.Text)
 	const found = ` where (? = '' or position(lower(?) in lower(g.name)) > 0 or g.key = upper(?) or g.invite_code = upper(?))`
-	total, err := db.SelectOne[int](r, `select cast(count(*) as integer) from study_groups g`+found, text, text, text, text)
+	within, scope, err := actions.GroupsWithin(r, "g.id")
+	if err != nil {
+		return web.Fail(err)
+	}
+	total, err := db.SelectOne[int](r, `select cast(count(*) as integer) from study_groups g`+found+within, append([]any{text, text, text, text}, scope...)...)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -68,8 +72,8 @@ func Index(r *web.Request) *web.Response {
 				from study_group_members m join users mu on mu.id = m.user_id left join students ms on ms.user_id = mu.id where m.study_group_id = g.id) as people,
 			(select count(distinct coalesce(ms.level = ?, false)) > 1 from study_group_members m left join students ms on ms.user_id = m.user_id
 				where m.study_group_id = g.id) as mixed
-		from study_groups g join users u on u.id = g.owner_id`+found+` order by mixed desc, g.reports desc, g.id desc limit ? offset ?`,
-		actions.YoungLevel, actions.YoungLevel, text, text, text, text, page.Size, page.Offset())
+		from study_groups g join users u on u.id = g.owner_id`+found+within+` order by mixed desc, g.reports desc, g.id desc limit ? offset ?`,
+		append(append([]any{actions.YoungLevel, actions.YoungLevel, text, text, text, text}, scope...), page.Size, page.Offset())...)
 	if err != nil {
 		return web.Fail(err)
 	}

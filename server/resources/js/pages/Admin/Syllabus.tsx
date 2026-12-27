@@ -5,8 +5,8 @@ import ConceptCard, { VideoExplainer } from '@/components/ConceptCard';
 import type { Chapter, ConceptCard as ConceptCardType, Subject, Topic } from '@/types';
 
 interface TrackRow {
-    id: number;
-    level_id: number;
+    id: ID;
+    level_id: ID;
     slug: string;
     name_en: string;
     name_bn: string;
@@ -17,7 +17,7 @@ interface TrackRow {
 }
 
 interface LevelRow {
-    id: number;
+    id: ID;
     slug: string;
     name_en: string;
     name_bn: string;
@@ -66,10 +66,10 @@ export default function Syllabus({
 }: {
     levels: LevelRow[];
     /** The subjects of each group, by group id, in their order. */
-    studied: Record<string, number[]>;
+    studied: Record<ID, ID[]>;
     subjects: SubjectRow[];
-    /** The subject whose chapters are loaded, 0 for none. */
-    open: number;
+    /** The subject whose chapters are loaded, '' for none. */
+    open: ID;
     curricula: string[] | null;
 }) {
     const [tab, setTab] = useState<'levels' | 'subjects'>(open ? 'subjects' : 'levels');
@@ -112,7 +112,7 @@ function Levels({
 }: {
     levels: LevelRow[];
     subjects: SubjectRow[];
-    studied: Record<string, number[]>;
+    studied: Record<ID, ID[]>;
 }) {
     const add = useForm({
         slug: '',
@@ -170,7 +170,7 @@ function LevelCard({
 }: {
     level: LevelRow;
     subjects: SubjectRow[];
-    studied: Record<string, number[]>;
+    studied: Record<ID, ID[]>;
 }) {
     const form = useForm({
         name_en: level.name_en,
@@ -184,7 +184,7 @@ function LevelCard({
         name_bn: '',
         negative_mark: 0,
         sort: (level.tracks?.at(-1)?.sort ?? 0) + 1,
-        subject_ids: [] as number[],
+        subject_ids: [] as ID[],
     });
     const [adding, setAdding] = useState(false);
 
@@ -296,7 +296,7 @@ function LevelCard({
     );
 }
 
-function TrackRowView({ track, studied, subjects }: { track: TrackRow; studied: number[]; subjects: SubjectRow[] }) {
+function TrackRowView({ track, studied, subjects }: { track: TrackRow; studied: ID[]; subjects: SubjectRow[] }) {
     const [open, setOpen] = useState(false);
     const form = useForm({
         name_en: track.name_en,
@@ -429,8 +429,8 @@ function SubjectPicker({
     onChange,
 }: {
     subjects: SubjectRow[];
-    value: number[];
-    onChange: (ids: number[]) => void;
+    value: ID[];
+    onChange: (ids: ID[]) => void;
 }) {
     const [filter, setFilter] = useState('');
     const shown = subjects.filter((s) => `${s.name_en} ${s.slug}`.toLowerCase().includes(filter.toLowerCase()));
@@ -465,9 +465,9 @@ function SubjectPicker({
     );
 }
 
-function Subjects({ subjects, open, curricula }: { subjects: SubjectRow[]; open: number; curricula: string[] }) {
+function Subjects({ subjects, open, curricula }: { subjects: SubjectRow[]; open: ID; curricula: string[] }) {
     // Opening a subject fetches its chapters, and puts it in the address so that saving comes back to it.
-    const setOpen = (id: number | null) =>
+    const setOpen = (id: ID | null) =>
         router.get('/admin/syllabus', id ? { subject: id } : {}, {
             preserveScroll: true,
             preserveState: true,
@@ -882,7 +882,7 @@ function CardEditor({ topic, onDone }: { topic: Topic; onDone: () => void }) {
     });
     const { data, setData, errors } = form;
     const preview: ConceptCardType = {
-        id: topic.card?.id ?? 0,
+        id: topic.card?.id ?? '',
         topic_id: topic.id,
         body_en: data.body_en,
         body_bn: data.body_bn,

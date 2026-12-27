@@ -7,7 +7,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import type { Paginated } from '@/types';
 
 interface Check {
-    id: number;
+    id: ID;
     kind: string;
     name: string;
     /** Whether the writer is a teacher. */
@@ -23,7 +23,7 @@ interface Check {
 }
 
 interface ClassChat {
-    id: number;
+    id: ID;
     teacher: string;
     student: string;
     messages: number;

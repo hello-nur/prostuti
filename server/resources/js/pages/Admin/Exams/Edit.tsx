@@ -12,11 +12,11 @@ import { dhakaTime, type Chapter, type Exam, type Subject, type Track } from '@/
 type Tab = 'questions' | 'settings' | 'results';
 
 interface Item {
-    id: number;
+    id: ID;
     position: number;
-    question_id: number;
+    question_id: ID;
     stem: string;
-    subject_id: number;
+    subject_id: ID;
     subject: string;
     chapter: string;
     difficulty: number;
@@ -406,7 +406,7 @@ function Check({
 }
 
 interface Sitting {
-    user_id: number;
+    user_id: ID;
     name: string;
     contact: string | null;
     started_at: string;
@@ -503,7 +503,7 @@ function Results({ exam, results, ended }: { exam: Exam; results: Sitting[]; end
 }
 
 function RandomPicker({ base, subjects, chapters }: { base: string; subjects: Subject[]; chapters: Chapter[] }) {
-    const form = useForm<{ subject_ids: number[]; chapter_ids: number[]; difficulty: number; count: number }>({
+    const form = useForm<{ subject_ids: ID[]; chapter_ids: ID[]; difficulty: number; count: number }>({
         subject_ids: subjects.length ? [subjects[0].id] : [],
         chapter_ids: [],
         difficulty: 0,
@@ -511,7 +511,7 @@ function RandomPicker({ base, subjects, chapters }: { base: string; subjects: Su
     });
     const { data, setData, errors, processing } = form;
     const shown = chapters.filter((c) => data.subject_ids.includes(c.subject_id));
-    const toggle = (list: number[], id: number) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+    const toggle = (list: ID[], id: ID) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
     return (
         <form

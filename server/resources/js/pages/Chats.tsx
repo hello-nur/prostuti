@@ -14,7 +14,7 @@ import type { SharedProps } from '@/types';
 type Kind = 'friends' | 'class' | 'staff';
 
 interface Row {
-    id: number;
+    id: ID;
     kind: Kind;
     name: string;
     /** Whether this person wrote the last message. */
@@ -28,14 +28,14 @@ interface Row {
 }
 
 interface Contact {
-    user_id: number;
+    user_id: ID;
     name: string;
     kind: Kind;
     about: string;
 }
 
 interface Message {
-    id: number;
+    id: ID;
     mine: boolean;
     body: string;
     body_bn: string | null;
@@ -52,7 +52,7 @@ interface Ready {
 }
 
 interface Chat {
-    id: number;
+    id: ID;
     kind: Kind;
     name: string;
     open: boolean;
@@ -63,7 +63,7 @@ interface Chat {
     /** Missing where photos and files are off. */
     files: FileRules | null;
     /** The last message the other person has seen. */
-    seen_id: number;
+    seen_id: ID;
     help_en?: string;
     help_bn?: string;
     messages: Message[];
@@ -164,7 +164,7 @@ function Initial({ name }: { name: string }) {
     );
 }
 
-function ChatList({ chats, base, open }: { chats: Row[]; base: string; open?: number }) {
+function ChatList({ chats, base, open }: { chats: Row[]; base: string; open?: ID }) {
     if (chats.length === 0)
         return (
             <p className="card p-6 text-center text-sm text-mute">

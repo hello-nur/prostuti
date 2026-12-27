@@ -7,7 +7,7 @@ import AppLayout from '@/layouts/AppLayout';
 import type { SharedProps, Paginated } from '@/types';
 
 interface Past {
-    id: number;
+    id: ID;
     status: string;
     bands: { overall: number } | null;
     created_at: string;
@@ -22,7 +22,7 @@ export default function Speaking({
     ready,
 }: {
     past: Paginated<Past>;
-    current: number | null;
+    current: ID | null;
     used: number;
     limit: number;
     closed: string;

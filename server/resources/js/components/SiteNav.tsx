@@ -418,7 +418,7 @@ function visibleFor(categories: Category[] | undefined, cat: Category | 'none') 
 // A running test (/tests/12) belongs to My tests; the test builder (/tests/new) is Mock test.
 function isActive(path: string, href: string) {
     if (path === href) return true;
-    if (href === '/tests') return /^\/tests\/\d+/.test(path);
+    if (href === '/tests') return /^\/tests\/[0-9A-Za-z]{17}/.test(path);
     if (href === '/dashboard#subjects') return path.startsWith('/subjects/');
     return path.startsWith(href + '/');
 }

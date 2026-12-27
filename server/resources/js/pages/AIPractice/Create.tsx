@@ -24,9 +24,9 @@ export default function Create({
     used: number;
 }) {
     const { aiState } = usePage<SharedProps>().props;
-    const [subjectId, setSubjectId] = useState(subjects[0]?.id ?? 0);
+    const [subjectId, setSubjectId] = useState(subjects[0]?.id ?? '');
     const version = useVersion();
-    const form = useForm({ chapter_id: 0, count: 5, difficulty: 3, language: version as string });
+    const form = useForm({ chapter_id: '', count: 5, difficulty: 3, language: version as string });
     const own = useMemo(() => chapters.filter((c) => c.subject_id === subjectId), [chapters, subjectId]);
     const left = limit > 0 ? Math.max(0, limit - used) : null;
 
@@ -61,8 +61,8 @@ export default function Create({
                                 className="field"
                                 value={subjectId}
                                 onChange={(e) => {
-                                    setSubjectId(Number(e.target.value));
-                                    form.setData('chapter_id', 0);
+                                    setSubjectId(e.target.value);
+                                    form.setData('chapter_id', '');
                                 }}
                             >
                                 {subjects.map((s) => (
@@ -80,9 +80,9 @@ export default function Create({
                                 id="chapter"
                                 className="field"
                                 value={form.data.chapter_id}
-                                onChange={(e) => form.setData('chapter_id', Number(e.target.value))}
+                                onChange={(e) => form.setData('chapter_id', e.target.value)}
                             >
-                                <option value={0}>{t('Choose a chapter…')}</option>
+                                <option value="">{t('Choose a chapter…')}</option>
                                 {own.map((c) => (
                                     <option key={c.id} value={c.id}>
                                         {c.number}. {c.name}

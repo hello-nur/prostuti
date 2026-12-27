@@ -13,7 +13,7 @@ interface Listed extends ResultSource {
 }
 
 interface Check {
-    result_id: number;
+    result_id: ID;
     roll: string;
     outcome: 'passed' | 'not_found';
 }

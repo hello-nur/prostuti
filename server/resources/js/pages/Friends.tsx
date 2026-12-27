@@ -7,8 +7,8 @@ import { usePages } from '@/components/Pager';
 import AppLayout from '@/layouts/AppLayout';
 
 interface Friend {
-    friendship_id: number;
-    user_id: number;
+    friendship_id: ID;
+    user_id: ID;
     name: string;
     online: boolean;
 }
@@ -22,21 +22,21 @@ interface Side {
 }
 
 interface Challenge {
-    id: number;
+    id: ID;
     subject: string;
     mine: Side;
     theirs: Side;
     done: boolean;
     for_me: boolean;
-    attempt_id: number | null;
+    attempt_id: ID | null;
 }
 
-function reportUser(id: number, name: string, place: string) {
+function reportUser(id: ID, name: string, place: string) {
     const reason = prompt(t('Report {0} to the Prostuti team? Tell us what happened (optional).', name));
     if (reason !== null) router.post(`/users/${id}/reports`, { reason, place }, { preserveScroll: true });
 }
 
-function CancelRequest({ person }: { person: { user_id: number; name: string } }) {
+function CancelRequest({ person }: { person: { user_id: ID; name: string } }) {
     return (
         <button
             className="btn-soft shrink-0 px-3 py-1.5"
@@ -56,7 +56,7 @@ function CancelRequest({ person }: { person: { user_id: number; name: string } }
 const LIST = ['people', 'more_people', 'search'];
 
 interface Subject {
-    id: number;
+    id: ID;
     name_en: string;
     name_bn: string;
 }
@@ -110,7 +110,7 @@ export default function Friends({
     const friendPages = usePages(friends, 20);
     const challengePages = usePages(challenges, 10);
     const challenge = useForm({
-        friend_id: friends[0]?.user_id ?? 0,
+        friend_id: friends[0]?.user_id ?? '',
         subject_id: subjects[0]?.id ?? 0,
     });
 
@@ -299,7 +299,7 @@ export default function Friends({
                         className="field"
                         aria-label={t('Friend')}
                         value={challenge.data.friend_id}
-                        onChange={(e) => challenge.setData('friend_id', Number(e.target.value))}
+                        onChange={(e) => challenge.setData('friend_id', e.target.value)}
                     >
                         {friends.map((f) => (
                             <option key={f.user_id} value={f.user_id}>
@@ -311,7 +311,7 @@ export default function Friends({
                         className="field"
                         aria-label={t('Subject')}
                         value={challenge.data.subject_id}
-                        onChange={(e) => challenge.setData('subject_id', Number(e.target.value))}
+                        onChange={(e) => challenge.setData('subject_id', e.target.value)}
                     >
                         {subjects.map((s) => (
                             <option key={s.id} value={s.id}>

@@ -52,7 +52,7 @@ export default function Index({ bookmarks }: { bookmarks: Paginated<Saved> }) {
     );
 }
 
-function Note({ id, note }: { id: number; note: string | null }) {
+function Note({ id, note }: { id: ID; note: string | null }) {
     const [editing, setEditing] = useState(false);
     const [text, setText] = useState(note ?? '');
 

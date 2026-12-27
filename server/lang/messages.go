@@ -184,6 +184,7 @@ var messages = map[string]string{
 	"this battle is full": "এই ব্যাটলে আর জায়গা নেই।",
 	"class 1 to 5 students battle only with their friends":              "প্রথম থেকে পঞ্চম শ্রেণির শিক্ষার্থীরা শুধু বন্ধুদের সাথে ব্যাটল খেলে।",
 	"this student cannot be invited right now":                          "এই শিক্ষার্থীকে এখন ডাকা যাচ্ছে না।",
+	"this question cannot be saved now":                                 "এই প্রশ্নটি এখন সেভ করা যাবে না।",
 	"you have invited enough students to this battle":                   "এই ব্যাটলে যথেষ্ট জনকে ডেকেছ।",
 	"a battle needs at least 2 players":                                 "ব্যাটল শুরু করতে অন্তত ২ জন লাগে।",
 	"this battle is not running":                                        "এই ব্যাটল এখন চলছে না।",

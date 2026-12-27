@@ -2,12 +2,14 @@
 package adminstudents
 
 import (
+	"go.laravel.com/auth"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/handlers/adminstaff"
 	"app/handlers/profile"
 	"app/models"
@@ -28,7 +30,13 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	q := model.Query[models.User]().With("student").WhereEq("role", models.StudentRole)
+	access, err := models.CurrentUser(r).Access(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	scopes, everywhere := access.Scopes(permissions.StudentsView)
+
+	q := actions.InStudentScope(model.Query[models.User]().With("student").WhereEq("role", models.StudentRole), "id", scopes, everywhere)
 	if filters.Search != "" {
 		like := "%" + filters.Search + "%"
 		q = q.WhereGroup(func(q *model.Builder[models.User]) *model.Builder[models.User] {
@@ -96,10 +104,17 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	me := models.CurrentUser(r)
+	target, err := models.StudentTarget(r, user.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !me.Can(r, permissions.StudentsView, target) {
+		return web.Fail(auth.DenyAsNotFound())
+	}
 	if form.Role != string(models.StudentRole) && !me.Can(r, permissions.StaffManage, models.Anywhere) {
 		return web.Invalid("role", "Only people who manage staff can give a staff role.")
 	}
-	if form.Blocked != (user.BlockedAt != nil) && !me.Can(r, permissions.StudentsBlock, models.Anywhere) {
+	if form.Blocked != (user.BlockedAt != nil) && !me.Can(r, permissions.StudentsBlock, target) {
 		return web.Invalid("role", "You cannot block accounts.")
 	}
 

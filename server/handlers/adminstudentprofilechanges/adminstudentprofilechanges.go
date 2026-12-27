@@ -44,7 +44,12 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	// Self-made changes and withdrawn requests are not for review, so "all" means the requests sent to admins.
-	q := model.Query[models.StudentProfileChange]().With("user", "reviewer")
+	access, err := models.CurrentUser(r).Access(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	scopes, everywhere := access.Scopes(permissions.StudentsEdit)
+	q := actions.InStudentScope(model.Query[models.StudentProfileChange]().With("user", "reviewer"), "user_id", scopes, everywhere)
 	if filters.Status == "all" {
 		q = q.WhereIn("status", []string{models.StudentProfileChangePending, models.StudentProfileChangeApproved, models.StudentProfileChangeRejected})
 	} else {
@@ -73,7 +78,7 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	pending, err := model.Query[models.StudentProfileChange]().
+	pending, err := actions.InStudentScope(model.Query[models.StudentProfileChange](), "user_id", scopes, everywhere).
 		WhereEq("status", models.StudentProfileChangePending).
 		Count(r)
 	if err != nil {

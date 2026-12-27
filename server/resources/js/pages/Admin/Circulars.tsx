@@ -5,7 +5,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import type { Level, Paginated } from '@/types';
 
 interface Circular {
-    id: number;
+    id: ID;
     kind: 'admission' | 'job';
     title_en: string;
     title_bn: string;
@@ -22,11 +22,11 @@ interface Circular {
     link: string;
     tracks: string[];
     published: boolean;
-    admission_unit_id: number | null;
+    admission_unit_id: ID | null;
 }
 
 interface Unit {
-    id: number;
+    id: ID;
     short: string;
     name: string;
 }
@@ -68,7 +68,7 @@ export default function Circulars({
     now: string;
     followers: Record<string, number>;
 }) {
-    const [editing, setEditing] = useState<number | null>(null);
+    const [editing, setEditing] = useState<ID | null>(null);
     const [copied, setCopied] = useState<Circular | undefined>();
     const names = new Map(levels.flatMap((l) => (l.tracks ?? []).map((t) => [t.slug, `${l.name_en} · ${t.name_en}`])));
 
@@ -198,7 +198,7 @@ function CircularForm({
         link: from?.link ?? '',
         tracks: from?.tracks ?? ([] as string[]),
         published: from?.published ?? true,
-        admission_unit_id: from?.admission_unit_id ?? 0,
+        admission_unit_id: from?.admission_unit_id ?? '',
     });
     const date = (key: 'apply_from' | 'admit_card_on' | 'exam_on' | 'result_on', label: string) => (
         <label className="block">
@@ -318,9 +318,9 @@ function CircularForm({
                     <select
                         className="field mt-1"
                         value={form.data.admission_unit_id}
-                        onChange={(e) => form.setData('admission_unit_id', Number(e.target.value))}
+                        onChange={(e) => form.setData('admission_unit_id', e.target.value)}
                     >
-                        <option value={0}>None</option>
+                        <option value="">None</option>
                         {units.map((u) => (
                             <option key={u.id} value={u.id}>
                                 {u.short} {u.name}

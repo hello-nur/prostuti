@@ -149,6 +149,7 @@ import (
 	"app/handlers/twofactorchallenges"
 	"app/handlers/unsubscribes"
 	"app/handlers/userreports"
+	"app/links"
 	"app/permissions"
 )
 
@@ -431,6 +432,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	Teacher(route.Prefix("/teacher").Name("teacher.").Middleware(auth.Authenticate{}, gate.Can(permissions.ClassesTeach), gate.FreshPassword{}, gate.TwoFactor{}))
 	Admin(route.Prefix("/admin").Name("admin.").Middleware(auth.Authenticate{}, gate.Can(permissions.DashboardView), gate.FreshPassword{}, gate.TwoFactor{}))
+
+	links.Use(route.Routes())
 
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)

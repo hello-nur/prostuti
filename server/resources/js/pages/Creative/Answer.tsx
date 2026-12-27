@@ -21,13 +21,13 @@ export default function Answer({
     closed,
     past,
 }: {
-    question: { id: number; type: string; stem: string; parts: CQPartInfo[] };
+    question: { id: ID; type: string; stem: string; parts: CQPartInfo[] };
     image: string | null;
     used: number;
     limit: number;
     photos: boolean;
     closed: string;
-    past: { id: number; status: string; created_at: string }[];
+    past: { id: ID; status: string; created_at: string }[];
 }) {
     const { aiState } = usePage<SharedProps>().props;
     const form = useForm<Fields>(

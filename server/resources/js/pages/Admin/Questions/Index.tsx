@@ -10,10 +10,10 @@ interface Filters {
     status: string;
     type: string;
     flag: string;
-    subject_id: number;
-    chapter_id: number;
+    subject_id: ID;
+    chapter_id: ID;
     origin: string;
-    pack_id?: number;
+    pack_id?: ID;
     search: string;
     board: string;
     year: number;
@@ -48,7 +48,7 @@ const statusName: Record<string, string> = {
 
 export default function Index({ questions, filters, subjects, chapters, statuses, sources, curricula }: Props) {
     const user = usePage<SharedProps>().props.auth.user!;
-    const [selected, setSelected] = useState<number[]>([]);
+    const [selected, setSelected] = useState<ID[]>([]);
     const [search, setSearch] = useState(filters.search ?? '');
 
     const apply = (changes: Partial<Filters>) => {
@@ -66,7 +66,7 @@ export default function Index({ questions, filters, subjects, chapters, statuses
             { status, ids: selected },
             { preserveScroll: true, onSuccess: () => setSelected([]) },
         );
-    const subjectChapters = chapters.filter((c) => c.subject_id === Number(filters.subject_id));
+    const subjectChapters = chapters.filter((c) => c.subject_id === filters.subject_id);
     const moreUsed = [
         filters.type,
         filters.flag,
@@ -120,7 +120,7 @@ export default function Index({ questions, filters, subjects, chapters, statuses
                     <select
                         className="field"
                         value={filters.subject_id || ''}
-                        onChange={(e) => apply({ subject_id: Number(e.target.value), chapter_id: 0 })}
+                        onChange={(e) => apply({ subject_id: e.target.value, chapter_id: '' })}
                         aria-label="Subject"
                     >
                         <option value="">All subjects</option>
@@ -134,7 +134,7 @@ export default function Index({ questions, filters, subjects, chapters, statuses
                         className="field"
                         value={filters.chapter_id || ''}
                         disabled={!filters.subject_id}
-                        onChange={(e) => apply({ chapter_id: Number(e.target.value) })}
+                        onChange={(e) => apply({ chapter_id: e.target.value })}
                         aria-label="Chapter"
                     >
                         <option value="">All chapters</option>

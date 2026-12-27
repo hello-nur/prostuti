@@ -2,7 +2,7 @@ import type { StaffAlert } from '@/types';
 
 /** One notification, for a student, parent, teacher or other staff member. */
 export interface Message {
-    id: number;
+    id: ID;
     kind: string;
     title_en: string;
     title_bn: string;
@@ -40,4 +40,4 @@ export async function send<T>(method: 'GET' | 'POST' | 'PUT', url: string, body?
     }
 }
 
-export const markMessage = (id: number, read: boolean) => send<{ unread: number }>('PUT', `/inbox/${id}`, { read });
+export const markMessage = (id: ID, read: boolean) => send<{ unread: number }>('PUT', `/inbox/${id}`, { read });

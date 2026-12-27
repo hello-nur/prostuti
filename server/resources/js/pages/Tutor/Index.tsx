@@ -10,7 +10,7 @@ import AppLayout from '@/layouts/AppLayout';
 import type { SharedProps } from '@/types';
 
 interface Message {
-    id: number;
+    id: ID;
     role: 'user' | 'assistant';
     content: string;
     bookmarked: boolean;
@@ -34,7 +34,7 @@ interface ListedChat extends Chat {
 }
 
 interface Friend {
-    user_id: number;
+    user_id: ID;
     name: string;
 }
 
@@ -151,7 +151,7 @@ export default function Index({
     const [listOpen, setListOpen] = useState(false);
     const [onlyBookmarked, setOnlyBookmarked] = useState(false);
     const [renaming, setRenaming] = useState(false);
-    const [printing, setPrinting] = useState<'chat' | number | null>(null);
+    const [printing, setPrinting] = useState<ID | null>(null);
     const [shareOpen, setShareOpen] = useState(false);
     const end = useRef<HTMLDivElement>(null);
     const input = useRef<HTMLTextAreaElement>(null);
@@ -611,10 +611,10 @@ export default function Index({
 /** The chat's share link: make it, copy or send it, or stop sharing so the old link stops working. */
 function ShareChat({ chat, friends, onClose }: { chat: Chat; friends: Friend[]; onClose: () => void }) {
     const titleId = useId();
-    const [picked, setPicked] = useState<number[]>([]);
+    const [picked, setPicked] = useState<ID[]>([]);
     const [sending, setSending] = useState(false);
     const sendError = usePage<{ errors: Record<string, string> }>().props.errors.friend_ids;
-    const toggle = (id: number) => setPicked((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
+    const toggle = (id: ID) => setPicked((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
     const send = () =>
         router.post(
             `/tutor/chats/${chat.uuid}/sends`,

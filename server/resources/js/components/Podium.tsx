@@ -4,7 +4,7 @@ import { t } from '@/lib/lang';
 /** One student on a podium or in a race, whatever the points are. */
 export interface Racer {
     rank: number;
-    user_id: number;
+    user_id: ID;
     name: string;
     points: number;
     avatar_icon?: string | null;
@@ -44,7 +44,7 @@ export const medals = ['bg-sun', 'bg-[#c9d6e6]', 'bg-[#f0b48a]'];
 const heights = ['h-24 sm:h-32', 'h-16 sm:h-22', 'h-12 sm:h-15'];
 
 /** Three steps on a green board, second and third beside the first. A place nobody holds yet is drawn as an open seat. */
-export default function Podium({ top, me, points }: { top: Racer[]; me: number; points: (n: number) => string }) {
+export default function Podium({ top, me, points }: { top: Racer[]; me: ID; points: (n: number) => string }) {
     return (
         <ol className="mx-auto grid w-full max-w-md grid-cols-3 items-end gap-2 sm:gap-3">
             {[0, 1, 2].map((i) => {

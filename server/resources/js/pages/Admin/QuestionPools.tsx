@@ -19,7 +19,7 @@ interface Pool {
 }
 
 interface PoolChapter {
-    id: number;
+    id: ID;
     number: number;
     name: string;
     mcq: number;
@@ -52,7 +52,7 @@ interface SubjectPool {
 
 /** What the AI does for a chapter, or how that ended: reading its pages, or writing one type of question. */
 interface Work {
-    chapter_id: number;
+    chapter_id: ID;
     subject: string;
     number: number;
     chapter: string;
@@ -155,13 +155,11 @@ export default function QuestionPools({
             {form.errors[key] && <span className="text-xs text-bad">{form.errors[key]}</span>}
         </label>
     );
-    const workOf = (chapter: number, kind: Work['kind']) =>
-        work.find((w) => w.chapter_id === chapter && w.kind === kind);
-    const write = (chapter: number, type: 'mcq' | 'cq') =>
+    const workOf = (chapter: ID, kind: Work['kind']) => work.find((w) => w.chapter_id === chapter && w.kind === kind);
+    const write = (chapter: ID, type: 'mcq' | 'cq') =>
         router.post(`/admin/question-pools/${chapter}`, { type }, { preserveScroll: true });
 
-    const read = (chapter: number) =>
-        router.post(`/admin/question-pools/${chapter}/book`, {}, { preserveScroll: true });
+    const read = (chapter: ID) => router.post(`/admin/question-pools/${chapter}/book`, {}, { preserveScroll: true });
 
     return (
         <AdminLayout title="Question pools">
@@ -507,7 +505,7 @@ function Source({
     chapter: PoolChapter;
     work?: Work;
     canRead: boolean;
-    read: (chapter: number) => void;
+    read: (chapter: ID) => void;
 }) {
     if (c.text) return 'Chapter text';
     if (!c.pages) return 'No text or book pages yet, not filled';

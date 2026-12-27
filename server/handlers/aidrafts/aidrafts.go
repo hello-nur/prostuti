@@ -15,6 +15,7 @@ import (
 	"app/catalog"
 	"app/jobs"
 	"app/models"
+	"app/permissions"
 )
 
 func Create(r *web.Request) *web.Response {
@@ -26,7 +27,12 @@ func Create(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	batches, err := model.Query[models.AIBatch]().
+	access, err := models.CurrentUser(r).Access(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	scopes, everywhere := access.Scopes(permissions.AIDrafts)
+	batches, err := actions.InSubjectScope(model.Query[models.AIBatch](), "(select c.subject_id from chapters c where c.id = chapter_id)", scopes, everywhere).
 		With("chapter.subject").
 		WithQuery("requests", func(q *model.Builder[models.AIRequest]) *model.Builder[models.AIRequest] { return q.OrderBy("id") }).
 		OrderByDesc("id").

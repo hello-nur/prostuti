@@ -12,8 +12,8 @@ interface AppVersions {
 }
 
 interface ClientError {
-    id: number;
-    user_id: number | null;
+    id: ID;
+    user_id: ID | null;
     kind: 'js' | 'crash';
     message: string;
     stack: string | null;
@@ -36,7 +36,7 @@ export default function App({
     const form = useForm<AppVersions>(app);
     const { data, setData } = form;
     const err = form.errors as Record<string, string>;
-    const [open, setOpen] = useState<number | null>(null);
+    const [open, setOpen] = useState<ID | null>(null);
 
     return (
         <AdminLayout title="Android app">

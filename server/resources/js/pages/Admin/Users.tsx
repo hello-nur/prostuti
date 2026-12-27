@@ -8,7 +8,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import type { Level, Paginated, Role, Scope, SharedProps, Subject } from '@/types';
 
 interface RoleOption {
-    id: number;
+    id: ID;
     slug: string;
     name_en: string;
     name_bn: string;
@@ -16,13 +16,13 @@ interface RoleOption {
 }
 
 interface Held {
-    id: number;
-    role_id: number;
+    id: ID;
+    role_id: ID;
     scope: Scope;
 }
 
 interface Account {
-    id: number;
+    id: ID;
     name: string;
     email: string | null;
     phone: string | null;
@@ -40,7 +40,7 @@ interface Account {
 
 interface Filters {
     search: string;
-    role_id: number;
+    role_id: ID;
     level: string;
     track: string;
     district: string;
@@ -296,7 +296,7 @@ function GiveRole({
                 <select
                     className="field"
                     value={form.data.role_id}
-                    onChange={(e) => form.setData('role_id', Number(e.target.value))}
+                    onChange={(e) => form.setData('role_id', e.target.value)}
                 >
                     {roles.map((r) => (
                         <option key={r.id} value={r.id}>
@@ -416,13 +416,13 @@ export default function Users({
     const [roleFor, setRoleFor] = useState<Account | null>(null);
     const [passwordFor, setPasswordFor] = useState<Account | null>(null);
     const [streakFor, setStreakFor] = useState<Account | null>(null);
-    const [actionsFor, setActionsFor] = useState<number | null>(null);
+    const [actionsFor, setActionsFor] = useState<ID | null>(null);
     const [actionAnchor, setActionAnchor] = useState<HTMLButtonElement | null>(null);
     const [actionPosition, setActionPosition] = useState({ top: 0, left: 0 });
     const actionMenuRef = useRef<HTMLDivElement>(null);
     const actionMenuId = useId();
     const dialogOpen = roleFor !== null || passwordFor !== null || streakFor !== null;
-    const roleName = (id: number) => roles.find((r) => r.id === id)?.name_en ?? 'Role';
+    const roleName = (id: ID) => roles.find((r) => r.id === id)?.name_en ?? 'Role';
     const canActOn = (u: Account) =>
         can.assign ||
         (u.id !== me.id && (can.password || can.block)) ||
@@ -551,7 +551,7 @@ export default function Users({
                     className="field w-auto"
                     aria-label="Filter by role"
                     value={filters.role_id || ''}
-                    onChange={(e) => apply({ role_id: Number(e.target.value) })}
+                    onChange={(e) => apply({ role_id: e.target.value })}
                 >
                     <option value="">All roles</option>
                     {roles.map((r) => (

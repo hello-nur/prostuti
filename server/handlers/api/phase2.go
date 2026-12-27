@@ -439,6 +439,9 @@ func Sync(r *web.Request) *web.Response {
 			continue
 		}
 		mark, err := bookmarks.Add(r, user, b.QuestionID)
+		if errors.Is(err, bookmarks.ErrNotNow) {
+			continue
+		}
 		if err != nil {
 			return web.Fail(err)
 		}

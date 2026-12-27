@@ -314,7 +314,7 @@ func AddBookmark(r *web.Request) *web.Response {
 
 	mark, err := bookmarks.Add(r, models.CurrentUser(r), form.QuestionID)
 	if err != nil {
-		return web.Fail(err)
+		return bookmarks.Refuse(err)
 	}
 
 	return web.JSON(mark).WithStatus(201)

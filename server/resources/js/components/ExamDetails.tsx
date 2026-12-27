@@ -6,7 +6,7 @@ export interface ExamFields {
     title: string;
     description: string;
     kind: 'mock' | 'live';
-    track_id: number | '';
+    track_id: ID;
     duration_minutes: number;
     negative_mark: number;
     starts_at: string;
@@ -112,7 +112,7 @@ export default function ExamDetails({
                     id="exam-track"
                     className="field"
                     value={data.track_id}
-                    onChange={(e) => setData('track_id', e.target.value ? Number(e.target.value) : '')}
+                    onChange={(e) => setData('track_id', e.target.value ? e.target.value : '')}
                 >
                     <option value="">Every student</option>
                     {levels.map((level) => (

@@ -10,9 +10,9 @@ export default function ChapterPicker({
     anyChapter,
 }: {
     subjects: SubjectOption[];
-    subject: number | null;
-    chapter: number | null;
-    onChange: (subject: number | null, chapter: number | null) => void;
+    subject: ID | null;
+    chapter: ID | null;
+    onChange: (subject: ID | null, chapter: ID | null) => void;
     /** What the empty choice of chapter says. */
     anyChapter: string;
 }) {
@@ -23,7 +23,7 @@ export default function ChapterPicker({
                 className="field"
                 aria-label={t('Subject')}
                 value={subject ?? ''}
-                onChange={(e) => onChange(Number(e.target.value) || null, null)}
+                onChange={(e) => onChange(e.target.value || null, null)}
             >
                 {!subject && <option value="">{t('Choose a subject')}</option>}
                 {subjects.map((s) => (
@@ -36,7 +36,7 @@ export default function ChapterPicker({
                 className="field"
                 aria-label={t('Chapter')}
                 value={chapter ?? ''}
-                onChange={(e) => onChange(subject, Number(e.target.value) || null)}
+                onChange={(e) => onChange(subject, e.target.value || null)}
             >
                 <option value="">{anyChapter}</option>
                 {chosen?.chapters.map((c) => (

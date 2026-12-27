@@ -28,5 +28,8 @@ type AuditLog struct {
 	CreatedAt   time.Time                `json:"created_at"`
 	UpdatedAt   time.Time                `json:"updated_at"`
 
+	// URL is where the record is edited, when the list links to it.
+	URL string `json:"url,omitzero" db:"-"`
+
 	User *User `json:"user,omitzero" model:"belongs_to"`
 }

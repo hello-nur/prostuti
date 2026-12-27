@@ -263,7 +263,8 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Teacher/Papers/Show", inertia.Props{"paper": paper, "chapters": chapters, "questions": questions, "tools": tools})
+	// The questions of set B and later are mixed by the paper's number, so a set printed again keeps its order.
+	return inertia.Render("Teacher/Papers/Show", inertia.Props{"paper": paper, "chapters": chapters, "questions": questions, "tools": tools, "mix": paper.ID})
 }
 
 // onPaper lists the paper's questions in their order, in the paper's language. Deleted questions are left out.

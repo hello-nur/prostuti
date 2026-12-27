@@ -6,7 +6,7 @@ import { t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
 
 export interface ChildSummary {
-    link_id: number;
+    link_id: ID;
     name: string;
     group: string;
     streak: number;
@@ -62,7 +62,7 @@ export default function ParentIndex({
 }: {
     children: ChildSummary[];
     /** The children Plus is for, with the end of the Plus they have. */
-    plus: { link_id: number; until: string | null }[];
+    plus: { link_id: ID; until: string | null }[];
     /** The code from the link the child sent, or "". */
     code: string;
     max: number;

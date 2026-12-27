@@ -13,14 +13,14 @@ import type { NextPlace, RankRow, SharedProps, Track } from '@/types';
 
 export interface LeagueRow {
     rank: number;
-    user_id: number;
+    user_id: ID;
     name: string;
     xp: number;
     avatar_icon: string | null;
 }
 
 export interface Standing {
-    league: { id: number; tier: number };
+    league: { id: ID; tier: number };
     tier_en: string;
     tier_bn: string;
     top_tier: boolean;

@@ -3,15 +3,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { TypedResponse } from '@/components/AnswerByType';
 
 /** An answer on its way to the server: a picked option, or what was typed, arranged or paired. */
-export type Unsent = { option_id: number } | { response: TypedResponse };
-type Answers = Record<number, Unsent>;
+export type Unsent = { option_id: ID } | { response: TypedResponse };
+type Answers = Record<ID, Unsent>;
 
 const PREFIX = 'prostuti-unsent-';
 const RETRY_FIRST = 3000;
 const RETRY_LAST = 20000;
 
 /** A phone that refuses storage still gets its answers sent, only not after the page was closed. */
-function load(attempt: number): Answers {
+function load(attempt: ID): Answers {
     try {
         const saved: unknown = JSON.parse(localStorage.getItem(PREFIX + attempt) ?? '{}');
         return saved && typeof saved === 'object' ? (saved as Answers) : {};
@@ -20,7 +20,7 @@ function load(attempt: number): Answers {
     }
 }
 
-function store(attempt: number, answers: Answers) {
+function store(attempt: ID, answers: Answers) {
     try {
         if (Object.keys(answers).length === 0) localStorage.removeItem(PREFIX + attempt);
         else localStorage.setItem(PREFIX + attempt, JSON.stringify(answers));
@@ -33,7 +33,7 @@ function store(attempt: number, answers: Answers) {
  * useAnswerOutbox sends answers one at a time, and keeps each one on the device until the server has it. One that could
  * not be sent is tried again, also after the page was closed and opened again.
  */
-export function useAnswerOutbox(attempt: number, finished: boolean) {
+export function useAnswerOutbox(attempt: ID, finished: boolean) {
     const [unsent, setUnsent] = useState<Answers>(() => (finished ? {} : load(attempt)));
     const [failing, setFailing] = useState(false);
     // The visit that waits for every answer to be saved, such as submitting the test.
@@ -58,7 +58,7 @@ export function useAnswerOutbox(attempt: number, finished: boolean) {
     const pump = useCallback(() => {
         if (sending.current || gone.current) return;
         clearTimeout(timer.current);
-        const id = Number(Object.keys(answers.current)[0]);
+        const id = Object.keys(answers.current)[0];
         if (!id) {
             const visit = after.current;
             after.current = null;
@@ -126,7 +126,7 @@ export function useAnswerOutbox(attempt: number, finished: boolean) {
         failing: failing && Object.keys(unsent).length > 0,
         /** A visit waits for them. */
         leaving,
-        send: (question: number, answer: Unsent) => {
+        send: (question: ID, answer: Unsent) => {
             // The newest answer goes last, so the one being sent keeps its place in the line.
             const { [question]: _, ...rest } = answers.current;
             change({ ...rest, [question]: answer });

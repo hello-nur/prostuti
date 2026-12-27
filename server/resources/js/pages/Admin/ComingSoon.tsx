@@ -6,7 +6,7 @@ import { can, type SharedProps } from '@/types';
 type Need = 'chapters' | 'review' | 'translate' | 'english' | 'pages' | 'ai' | 'writing';
 
 interface Row {
-    id: number;
+    id: ID;
     slug: string;
     name_en: string;
     name_bn: string;

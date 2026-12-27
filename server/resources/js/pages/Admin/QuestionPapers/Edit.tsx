@@ -4,7 +4,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import type { Subject, Track } from '@/types';
 
 interface Paper {
-    id: number;
+    id: ID;
     source_key: string;
     title_en: string;
     exam: string;
@@ -12,8 +12,8 @@ interface Paper {
     institution: string | null;
     unit: string | null;
     year: number | null;
-    subject_id: number | null;
-    track_id: number | null;
+    subject_id: ID | null;
+    track_id: ID | null;
     name_en: string | null;
     name_bn: string | null;
     duration_minutes: number | null;
@@ -49,7 +49,7 @@ export default function Edit({
     boards: string[];
     rightsBases: string[];
     rightsStatuses: string[];
-    canPublishSubjectIDs: number[];
+    canPublishSubjectIDs: ID[];
     canManageWhole: boolean;
     canPublishWhole: boolean;
 }) {
@@ -62,7 +62,7 @@ export default function Edit({
         year: paper?.year ?? ('' as number | ''),
         whole: paper ? paper.subject_id === null : false,
         subject_id: paper?.subject_id ?? subjects[0]?.id ?? 0,
-        track_id: paper?.track_id ?? 0,
+        track_id: paper?.track_id ?? '',
         name_en: paper?.name_en ?? '',
         name_bn: paper?.name_bn ?? '',
         duration_minutes: paper?.duration_minutes ?? ('' as number | ''),
@@ -190,7 +190,7 @@ export default function Edit({
                                 setData((d) =>
                                     e.target.value === 'whole'
                                         ? { ...d, whole: true }
-                                        : { ...d, whole: false, subject_id: Number(e.target.value) },
+                                        : { ...d, whole: false, subject_id: e.target.value },
                                 )
                             }
                             required
@@ -212,9 +212,9 @@ export default function Edit({
                             <select
                                 className="field"
                                 value={data.track_id}
-                                onChange={(e) => setData('track_id', Number(e.target.value))}
+                                onChange={(e) => setData('track_id', e.target.value)}
                             >
-                                <option value={0}>Every group</option>
+                                <option value="">Every group</option>
                                 {tracks.map((track) => (
                                     <option key={track.id} value={track.id}>
                                         {track.level?.name_en} · {track.name_en}

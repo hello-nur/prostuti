@@ -6,8 +6,8 @@ import AdminLayout from '@/layouts/AdminLayout';
 import type { AdminQuestion } from '@/types/admin';
 
 interface Sample {
-    id: number;
-    question_id: number;
+    id: ID;
+    question_id: ID;
     month: string;
     verdict: string;
     note: string | null;

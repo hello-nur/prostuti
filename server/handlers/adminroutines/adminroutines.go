@@ -14,13 +14,19 @@ import (
 
 	"app/actions"
 	"app/models"
+	"app/permissions"
 )
 
 // LocalTime is how the datetime-local field sends a time: Bangladesh time, without a zone.
 const LocalTime = "2006-01-02T15:04"
 
 func Index(r *web.Request) *web.Response {
-	routines, err := model.Query[models.ExamRoutine]().With("track").
+	access, err := models.CurrentUser(r).Access(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	scopes, everywhere := access.Scopes(permissions.ExamsManage)
+	routines, err := actions.InTrackScope(model.Query[models.ExamRoutine](), "track_id", scopes, everywhere).With("track").
 		WhereGt("starts_at", date.Now(r).AddDate(0, 0, -30)).OrderBy("starts_at").Limit(500).Get(r)
 	if err != nil {
 		return web.Fail(err)

@@ -5,7 +5,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import { roleText, type Level, type Paginated, type Role } from '@/types';
 
 interface Student {
-    id: number;
+    id: ID;
     name: string;
     email: string | null;
     phone: string | null;

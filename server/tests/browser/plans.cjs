@@ -217,7 +217,7 @@ async function run(browser) {
     await shot(student, 'exam-plan');
     await shot(student, 'exam-plan', { theme: 'dark' });
     await student.getByRole('article').getByRole('button', { name: 'Practise' }).first().click();
-    await expect(student).toHaveURL(/\/tests\/\d+/);
+    await expect(student).toHaveURL(/\/tests\/[0-9A-Za-z]{17}/);
     await student.goto(`${BASE}/plus`);
     await expect(student.getByText(/On until/)).toBeVisible();
     await shot(student, 'plus-on');
@@ -233,8 +233,13 @@ async function run(browser) {
         select ${idOf('kamal.plan@example.com')}, subject_id, 'Motijheel Model School', 'Class test', '[]', jsonb_agg(id), 'en', 20, now(), now()
         from (select id, subject_id from questions where status = 'published' and type = 'mcq' and subject_id = (
             select subject_id from questions where status = 'published' and type = 'mcq' group by subject_id order by count(*) desc limit 1) limit 12) q group by subject_id`);
-    const paper = `${BASE}/teacher/papers/${sql('select max(id) from teacher_papers')}`;
-    await teacher.goto(paper);
+    await teacher.goto(`${BASE}/teacher/papers`);
+    await teacher
+        .getByRole('link', { name: /Class test/ })
+        .first()
+        .click();
+    await expect(teacher.getByText('Made with Prostuti')).toBeVisible();
+    const paper = teacher.url();
     await expect(teacher.getByText('Made with Prostuti')).toBeVisible();
     await teacher.getByRole('link', { name: /come with Teacher Pro/ }).click();
     await shot(teacher, 'teacher-plan');

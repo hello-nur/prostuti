@@ -6,9 +6,9 @@ import (
 	"context"
 	"fmt"
 	"slices"
-	"strconv"
 	"strings"
 
+	"go.laravel.com/auth"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -18,6 +18,8 @@ import (
 
 	"app/actions"
 	"app/catalog"
+	"app/handlers/adminquestionpapers"
+	"app/links"
 	"app/models"
 	"app/permissions"
 )
@@ -54,14 +56,16 @@ type paperInfo struct {
 }
 
 func linkedPaper(r *web.Request) (*paperInfo, error) {
-	id, err := strconv.ParseInt(r.URL.Query().Get("paper_id"), 10, 64)
-	if err != nil {
+	id := links.Number(r, "QuestionPaper", r.URL.Query().Get("paper_id"))
+	if id == 0 {
 		return nil, nil
 	}
-	paper, err := model.Query[models.QuestionPaper]().With("subject").
-		WhereEq("rights_status", models.PaperRightsAuthorized).Find(r, id)
+	paper, err := adminquestionpapers.Mine(r, id)
 	if err != nil {
 		return nil, err
+	}
+	if paper.RightsStatus != models.PaperRightsAuthorized {
+		return nil, auth.DenyAsNotFound()
 	}
 	name, _ := actions.PaperName(paper)
 
@@ -126,7 +130,7 @@ func Store(r *web.Request) *web.Response {
 	}
 	var paper *models.QuestionPaper
 	if form.PaperID != 0 {
-		p, err := model.Find[models.QuestionPaper](r, form.PaperID)
+		p, err := adminquestionpapers.Mine(r, form.PaperID)
 		if err != nil {
 			return web.Fail(err)
 		}
@@ -142,8 +146,8 @@ func Store(r *web.Request) *web.Response {
 	}
 	var create []actions.QuestionInput
 	type merge struct {
-		id, chapter int64
-		source      actions.SourceInput
+		id, chapter, subject int64
+		source               actions.SourceInput
 	}
 	var merges []merge
 	for i, item := range form.Items {
@@ -153,7 +157,7 @@ func Store(r *web.Request) *web.Response {
 			from.PaperItem = fmt.Sprintf("MCQ %d", cmp.Or(item.Number, i+1))
 		}
 		if item.MergeInto != 0 {
-			merges = append(merges, merge{item.MergeInto, chapter.ID, from})
+			merges = append(merges, merge{item.MergeInto, chapter.ID, chapter.SubjectID, from})
 			continue
 		}
 		in := actions.QuestionInput{
@@ -183,7 +187,7 @@ func Store(r *web.Request) *web.Response {
 				}
 				continue
 			}
-			question, err := model.Find[models.Question](ctx, m.id)
+			question, err := model.Query[models.Question]().WhereEq("subject_id", m.subject).Find(ctx, m.id)
 			if err == nil {
 				err = actions.AddToPaper(ctx, question, *paper, m.source.PaperItem)
 			}

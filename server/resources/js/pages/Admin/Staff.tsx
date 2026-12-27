@@ -5,7 +5,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import { roleText, type Paginated, type Role, type SharedProps } from '@/types';
 
 interface Member {
-    id: number;
+    id: ID;
     name: string;
     email: string | null;
     phone: string | null;
@@ -67,7 +67,7 @@ export default function Staff({
     const me = usePage<SharedProps>().props.auth.user!;
     const [search, setSearch] = useState(filters.search ?? '');
     const [adding, setAdding] = useState(false);
-    const [resetFor, setResetFor] = useState<number | null>(null);
+    const [resetFor, setResetFor] = useState<ID | null>(null);
     const staffRoles = roles.filter((r) => r !== 'student');
     const change = (m: Member, role: Role, blocked: boolean, resetTwoFactor = false) =>
         router.put(

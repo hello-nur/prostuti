@@ -4,7 +4,7 @@ import AdminLayout from '@/layouts/AdminLayout';
 import type { Paginated } from '@/types';
 
 interface Application {
-    id: number;
+    id: ID;
     status: string;
     note: string | null;
     user?: { name: string; email: string | null; phone: string | null };

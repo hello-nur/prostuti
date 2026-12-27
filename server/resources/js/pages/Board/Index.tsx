@@ -9,13 +9,13 @@ import { useWritingRefresh } from '@/components/board/useWritingRefresh';
 import type { Paginated } from '@/types';
 
 interface Chapter {
-    id: number;
+    id: ID;
     number: number;
     name: string;
 }
 
 interface SubjectOption {
-    id: number;
+    id: ID;
     slug: string;
     name_en: string;
     name_bn: string;
@@ -36,8 +36,8 @@ interface Page {
 export default function BoardIndex({ board, items }: { board: Page; items: Paginated<BoardItem> }) {
     const current = board.subjects.find((s) => s.slug === board.subject);
     const form = useForm<{
-        subject_id: number | '';
-        chapter_id: number | null;
+        subject_id: ID;
+        chapter_id: ID | null;
         body: string;
     }>({
         subject_id: current?.id ?? board.subjects[0]?.id ?? '',
@@ -94,7 +94,7 @@ export default function BoardIndex({ board, items }: { board: Page; items: Pagin
                                 onChange={(e) => {
                                     form.setData((d) => ({
                                         ...d,
-                                        subject_id: Number(e.target.value),
+                                        subject_id: e.target.value,
                                         chapter_id: null,
                                     }));
                                 }}
@@ -111,9 +111,7 @@ export default function BoardIndex({ board, items }: { board: Page; items: Pagin
                             <select
                                 className="field mt-1"
                                 value={form.data.chapter_id ?? ''}
-                                onChange={(e) =>
-                                    form.setData('chapter_id', e.target.value ? Number(e.target.value) : null)
-                                }
+                                onChange={(e) => form.setData('chapter_id', e.target.value ? e.target.value : null)}
                             >
                                 <option value="">{t('Any chapter')}</option>
                                 {chosen?.chapters.map((c) => (

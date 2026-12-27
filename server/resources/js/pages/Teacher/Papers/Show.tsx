@@ -24,12 +24,15 @@ export default function TeacherPaper({
     chapters,
     questions,
     tools: plan,
+    mix,
 }: {
     paper: Paper;
     chapters: string[];
     questions: PaperQuestion[];
     /** What the teacher's plan lets them do. */
     tools: { clean: boolean; sets: boolean; offer: boolean };
+    /** The number each set mixes its questions by. */
+    mix: number;
 }) {
     const [view, setView] = useState<View>('paper');
     // No set until the teacher asks for sets, so a single paper carries no letter.
@@ -109,7 +112,7 @@ export default function TeacherPaper({
         paper,
         chapters,
         set: plan.sets && canMix ? set : undefined,
-        questions: plan.sets && canMix && set ? inSet(questions, paper.id, set) : questions,
+        questions: plan.sets && canMix && set ? inSet(questions, mix, set) : questions,
         clean: plan.clean,
     };
 

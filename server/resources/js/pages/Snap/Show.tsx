@@ -7,7 +7,7 @@ import AppLayout from '@/layouts/AppLayout';
 import type { AITask } from '@/types';
 
 interface Item {
-    question_id?: number;
+    question_id?: ID;
     stem: string;
     options: string[];
     answer: number;
@@ -16,7 +16,7 @@ interface Item {
 }
 
 interface Snap {
-    id: number;
+    id: ID;
     status: string;
     read: string | null;
     steps: string | null;

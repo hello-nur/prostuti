@@ -7,7 +7,7 @@ import TeacherLayout from '@/layouts/TeacherLayout';
 import { say, t } from '@/lib/lang';
 
 interface Mark {
-    user_id: number;
+    user_id: ID;
     name: string;
     started: boolean;
     completed_at: string | null;
@@ -18,7 +18,7 @@ interface Mark {
 }
 
 interface Missed {
-    id: number;
+    id: ID;
     stem: string;
     image: string | null;
     answer: string;
@@ -54,7 +54,7 @@ export default function HomeworkMarks({
     marks,
     missed,
 }: {
-    classroom: { id: number; name: string };
+    classroom: { id: ID; name: string };
     homework: Homework;
     marks: Mark[];
     missed: Missed[];

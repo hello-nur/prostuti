@@ -18,7 +18,7 @@ export default function CQMarking({
     marking: Marking;
     defaults: Marking;
     tokens_used: number;
-    subjects: { id: number; slug: string; name_en: string }[];
+    subjects: { id: ID; slug: string; name_en: string }[];
     snap_per_day: number;
 }) {
     const form = useForm<

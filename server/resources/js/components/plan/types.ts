@@ -29,7 +29,7 @@ export interface PlanFeature {
 export type PaymentStatus = 'waiting' | 'approved' | 'refused' | 'refunded';
 
 export interface PlanPayment {
-    id: number;
+    id: ID;
     days: number;
     amount: number;
     method: PayWay['key'];

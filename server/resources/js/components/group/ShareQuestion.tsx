@@ -8,8 +8,8 @@ export default function ShareQuestion({
     groups,
     onClose,
 }: {
-    questionId: number;
-    groups: { id: number; name: string }[];
+    questionId: ID;
+    groups: { id: ID; name: string }[];
     onClose: () => void;
 }) {
     const dialog = useRef<HTMLDialogElement>(null);

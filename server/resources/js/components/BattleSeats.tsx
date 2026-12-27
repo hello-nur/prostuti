@@ -2,7 +2,7 @@ import Icon from '@/components/Icon';
 import { language, t } from '@/lib/lang';
 
 export interface Seat {
-    user_id: number;
+    user_id: ID;
     name: string;
     status: 'invited' | 'joined';
     host: boolean;
