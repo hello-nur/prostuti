@@ -42,6 +42,9 @@ type PaperTopics struct {
 	URL    string       `json:"url"`
 	Title  string       `json:"-"`
 	Topics []PaperTopic `json:"topics"`
+	// Steps say what the AI searched for and which lines of each page it saw, and Tokens what that took.
+	Steps  []string `json:"-"`
+	Tokens int      `json:"-"`
 }
 
 type PaperTopic struct {
@@ -165,11 +168,15 @@ Answer with JSON only: {"url": "address of the page you used", "topics": [{"chap
 
 	var out PaperTopics
 	var found []page
-	var opened []string
+	var opened, steps []string
+	used := 0
 	_, err := c.JSON(ctx, Request{
 		Purpose: "read-paper", System: "You study the past papers of Bangladesh's education boards. You report only what a page you opened shows.",
 		Prompt: prompt, Reasoning: "low", Timeout: 2 * time.Minute, Prefer: "groq", Only: true, Careful: true, MaxTokens: 4000,
-		browse: func(f []page, o []string) { found, opened = f, o },
+		browse: func(tools []browserTool, tokens int) {
+			found, opened = seen(tools)
+			steps, used = trail(tools), used+tokens
+		},
 	}, func(text string) error {
 		out = PaperTopics{}
 		return decode(text, &out)
@@ -177,9 +184,10 @@ Answer with JSON only: {"url": "address of the page you used", "topics": [{"chap
 	if err != nil {
 		return PaperTopics{}, err
 	}
+	out.Steps, out.Tokens = steps, used
 	proof, ok := b.proof(out.URL, found, opened)
 	if !ok {
-		return PaperTopics{}, noPaper(out.URL, found, opened)
+		return PaperTopics{Steps: steps, Tokens: used}, noPaper(out.URL, found, opened)
 	}
 	out.URL, out.Title = proof.url, proof.title
 
@@ -191,7 +199,7 @@ Answer with JSON only: {"url": "address of the page you used", "topics": [{"chap
 		}
 	}
 	if len(kept) == 0 {
-		return PaperTopics{}, ErrNoPaper
+		return PaperTopics{Steps: steps, Tokens: used}, ErrNoPaper
 	}
 	out.Topics = kept
 
@@ -231,6 +239,7 @@ var openedPage = regexp.MustCompile(`(?m)^L\d+: (https?://\S+)`)
 // browserTool is one step of Groq's browser search.
 type browserTool struct {
 	Name          string `json:"name"`
+	Arguments     string `json:"arguments"`
 	Output        string `json:"output"`
 	SearchResults struct {
 		Results []struct {
@@ -238,6 +247,22 @@ type browserTool struct {
 			URL   string `json:"url"`
 		} `json:"results"`
 	} `json:"search_results"`
+}
+
+// line is a numbered line of an opened page.
+var line = regexp.MustCompile(`(?m)^L(\d+): `)
+
+// trail describes each step in short.
+func trail(tools []browserTool) []string {
+	out := make([]string, len(tools))
+	for i, t := range tools {
+		out[i] = fmt.Sprintf("%s %s", t.Name, t.Arguments)
+		if lines := line.FindAllStringSubmatch(t.Output, -1); len(lines) > 0 {
+			out[i] += fmt.Sprintf(" lines %s to %s", lines[0][1], lines[len(lines)-1][1])
+		}
+	}
+
+	return out
 }
 
 // seen lists the search results with their titles, and the addresses of the pages that were opened.

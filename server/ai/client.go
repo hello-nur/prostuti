@@ -85,7 +85,7 @@ type Request struct {
 	// Images are photos sent with the prompt, such as a handwritten answer, in the order the prompt names them.
 	Images []Image
 	// browse lets the model search the web first, and receives the pages it found and those it opened.
-	browse func(found []page, opened []string)
+	browse func(steps []browserTool, tokens int)
 }
 
 // Image is one photo for a model that reads images, or for Gemini also some pages of a PDF.
@@ -474,7 +474,7 @@ func (c *Client) groq(ctx context.Context, model string, req Request) (string, i
 
 	text := out.Choices[0].Message.Content
 	if req.browse != nil {
-		req.browse(seen(out.Choices[0].Message.ExecutedTools))
+		req.browse(out.Choices[0].Message.ExecutedTools, out.Usage.TotalTokens)
 	}
 	if req.Text && out.Choices[0].FinishReason == "length" {
 		text += CutOff
