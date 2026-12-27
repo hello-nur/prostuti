@@ -4,9 +4,21 @@ import (
 	"context"
 	"slices"
 	"strings"
+	"unicode"
 
 	"app/settings"
 )
+
+// CleanAIKey takes out what copying a key can add to it: spaces, line breaks, invisible characters and quotes.
+func CleanAIKey(key string) string {
+	return strings.Trim(strings.Map(func(r rune) rune {
+		if unicode.IsSpace(r) || !unicode.IsGraphic(r) {
+			return -1
+		}
+
+		return r
+	}, key), "\"'`“”‘’")
+}
 
 // AIKeyProblem says why text cannot be a key of the service, or "". A key from another website would only fail later, with
 // a confusing error.

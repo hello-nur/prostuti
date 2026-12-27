@@ -6,7 +6,6 @@ import (
 	"cmp"
 	"maps"
 	"slices"
-	"strings"
 
 	"go.laravel.com/crypt"
 	"go.laravel.com/db"
@@ -99,7 +98,7 @@ func Update(r *web.Request) *web.Response {
 	}
 	saved := false
 	for _, name := range slices.Sorted(maps.Keys(typed)) {
-		key := strings.TrimSpace(typed[name])
+		key := actions.CleanAIKey(typed[name])
 		if key == "" {
 			continue
 		}

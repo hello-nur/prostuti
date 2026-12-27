@@ -218,7 +218,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Invalid("gemini_models", problem)
 	}
 	for name, typed := range map[string]string{settings.Groq: form.GroqKey, settings.Gemini: form.GeminiKey, settings.Claude: form.ClaudeKey} {
-		typed = strings.TrimSpace(typed)
+		typed = actions.CleanAIKey(typed)
 		switch {
 		case slices.Contains(form.Clear, name):
 			*keyBox(&next, name) = ""
@@ -320,7 +320,7 @@ func added(next *settings.Settings, form Form) (field, problem string) {
 		if a.Service.Free {
 			a.Input, a.Output, a.MonthlyDollars = 0, 0, 0
 		}
-		switch key := strings.TrimSpace(typed.APIKey); {
+		switch key := actions.CleanAIKey(typed.APIKey); {
 		case typed.ClearKey:
 			a.APIKey = ""
 		case key != "":
@@ -365,15 +365,18 @@ func People(r *web.Request) *web.Response {
 	return web.JSON(map[string]any{"people": persons(users)})
 }
 
+// Test names the service to check. Key is one that is typed on the page and not saved yet; without it the saved key is
+// tested.
 type Test struct {
 	Service string `json:"service"`
+	Key     string `json:"key"`
 }
 
 func (f *Test) Rules() validation.Rules {
-	return validation.For(f, rule.Field(&f.Service, rule.Required))
+	return validation.For(f, rule.Field(&f.Service, rule.Required), rule.Field(&f.Key, rule.Max(500)))
 }
 
-// CheckKey sends one tiny request with the site's saved key, also while the service is still off.
+// CheckKey sends one tiny request with a typed key or the site's saved one, also while the service is still off.
 func CheckKey(r *web.Request) *web.Response {
 	form, err := r.Validate[Test]()
 	if err != nil {
@@ -392,14 +395,35 @@ func CheckKey(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	name := service.Title
+	typed := actions.CleanAIKey(form.Key)
+	if typed != "" {
+		if problem := actions.AIKeyProblem(form.Service, typed); problem != "" {
+			inertia.Flash(r, "error", problem)
+			return web.Back()
+		}
+		client.SetKey(form.Service, typed)
+	}
 	if !client.Configured() {
 		return web.Invalid(form.Service+"_key", "Save a "+name+" key first, then test it.")
 	}
-	took, err := client.Ping(r, nil)
-	if err != nil {
-		inertia.Flash(r, "error", name+" did not answer: "+err.Error())
+	which := "the saved key"
+	if saved := key(&cfg, form.Service); typed != "" {
+		which = "the key you typed"
+	} else if saved == "" {
+		which = "the key in the server’s .env file"
 	} else {
-		inertia.Flash(r, "toast", name+" works ("+took.Round(100*time.Millisecond).String()+").")
+		which += " (" + hint(saved) + ")"
+	}
+	took, err := client.Ping(r, nil)
+	switch {
+	case err == nil && typed != "":
+		inertia.Flash(r, "toast", name+" accepts "+which+". Press Save to use it.")
+	case err == nil:
+		inertia.Flash(r, "toast", name+" works with "+which+" ("+took.Round(100*time.Millisecond).String()+").")
+	case ai.Problem(err.Error()) == ai.ProblemKey:
+		inertia.Flash(r, "error", name+" does not accept "+which+". It may be deleted or not copied whole. Make a new key on "+name+"’s website, paste it here and test it.")
+	default:
+		inertia.Flash(r, "error", name+" did not answer: "+err.Error())
 	}
 
 	return web.Back()
