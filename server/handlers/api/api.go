@@ -146,6 +146,10 @@ func catalogTemplates(r *web.Request, subjects []models.Subject) ([]catalogTempl
 		if t.Track != nil && !t.Track.Active {
 			continue
 		}
+		// The app picks from whole subjects, so it would fill a 1st paper with 2nd paper questions.
+		if slices.ContainsFunc(t.Distribution.V, func(p models.TemplatePart) bool { return len(p.ChapterIDs) > 0 }) {
+			continue
+		}
 		item := catalogTemplate{
 			ID: t.ID, NameEn: t.NameEn, NameBn: t.NameBn, DurationMinutes: t.DurationMinutes,
 			NegativeMark: t.NegativeMark, Total: t.Total(), Parts: []catalogTemplatePart{},

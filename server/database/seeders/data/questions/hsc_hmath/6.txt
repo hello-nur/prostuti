@@ -61,3 +61,18 @@ $y=\sin x$ ফাংশনের পর্যায় কত?
 - $60^\circ$
 - $105^\circ$
 = ঘণ্টার কাঁটা $3.5\times30=105^\circ$ এবং মিনিটের কাঁটা $180^\circ$ তে। পার্থক্য $75^\circ$।
+
+# cq 2
+O কেন্দ্রবিশিষ্ট একটি বৃত্তের ব্যাসার্ধ 14 cm। বৃত্তচাপ AB কেন্দ্রে $30^\circ$ কোণ তৈরি করে। আবার $\tan\theta+\sec\theta=x$।
+? $30^\circ$ কোণকে রেডিয়ানে প্রকাশ কর এবং $\sin(-750^\circ)$ এর মান নির্ণয় কর।
+> $30^\circ=30\times\frac{\pi}{180}=\frac{\pi}{6}$ রেডিয়ান
+$\sin(-750^\circ)=-\sin(2\times360^\circ+30^\circ)=-\sin30^\circ=-\frac12$
+? চাপ AB এর দৈর্ঘ্য এবং বৃত্তকলা AOB এর ক্ষেত্রফল নির্ণয় কর।
+> চাপ $s=r\theta=14\times\frac{\pi}{6}=7.33$ cm (প্রায়)
+ক্ষেত্রফল $=\frac12r^2\theta=\frac12\times14^2\times\frac{\pi}{6}=51.31$ cm² (প্রায়)
+? প্রমাণ কর যে, $\sin\theta=\frac{x^2-1}{x^2+1}$।
+> $\sec\theta+\tan\theta=x$
+$\sec^2\theta-\tan^2\theta=1$, তাই $\sec\theta-\tan\theta=\frac1x$
+যোগ করে $2\sec\theta=x+\frac1x=\frac{x^2+1}{x}$
+বিয়োগ করে $2\tan\theta=x-\frac1x=\frac{x^2-1}{x}$
+$\sin\theta=\frac{\tan\theta}{\sec\theta}=\frac{x^2-1}{x^2+1}$ (প্রমাণিত)
