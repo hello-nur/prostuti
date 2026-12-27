@@ -1,4 +1,5 @@
 import { Link, router } from '@inertiajs/react';
+import { usePages } from '@/components/Pager';
 import { useState } from 'react';
 import { dateText, round, scoreText } from '@/components/format';
 import Icon from '@/components/Icon';
@@ -25,6 +26,7 @@ export default function Show({
     practice: number;
     timed: number;
 }) {
+    const { shown, pager } = usePages(questions, 20);
     const [answers, setAnswers] = useState(false);
     const [starting, setStarting] = useState(false);
     const title = say(paper.title_en, paper.title_bn);
@@ -104,7 +106,7 @@ export default function Show({
                 </section>
             )}
 
-            <section id="paper" className="mt-8 scroll-mt-20">
+            <section id="paper" className="mt-8 scroll-mt-20" data-list>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-lg font-semibold">{t('The paper')}</h2>
                     <div className="flex flex-wrap gap-2 print:hidden">
@@ -122,7 +124,7 @@ export default function Show({
                     </div>
                 </div>
                 <div className="mt-3 space-y-4">
-                    {questions.map((q) => (
+                    {shown.map((q) => (
                         <StudyCardView key={`${q.id}-${answers}`} card={q} number={q.item} open={answers}>
                             {(q.type === 'cq' || q.type === 'structured') && (
                                 <Link
@@ -135,6 +137,7 @@ export default function Show({
                         </StudyCardView>
                     ))}
                 </div>
+                {pager}
             </section>
         </AppLayout>
     );

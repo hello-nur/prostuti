@@ -1,4 +1,5 @@
 import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { usePages } from '@/components/Pager';
 import { useState, type ReactNode } from 'react';
 import { confirmAction } from '@/components/confirm';
 import ExamDetails from '@/components/ExamDetails';
@@ -65,6 +66,7 @@ export default function Edit({
         if (yes) router.delete(base);
     };
     const [tab, setTab] = useState<Tab>(ended && sittings > 0 ? 'results' : 'questions');
+    const { shown, start, pager } = usePages(questions, 25);
     const [unsaved, setUnsaved] = useState(false);
     // Questions stay in the exam when its group changes, so point out the ones this group does not study.
     const studied = new Set(subjects.map((s) => s.id));
@@ -123,7 +125,7 @@ export default function Edit({
                 className="mt-4"
             >
                 <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-                    <section className="min-w-0">
+                    <section className="min-w-0" data-list>
                         {sittings > 0 && (
                             <p className="mb-2 rounded-xl bg-warn-soft p-3 text-sm text-warn">
                                 Students have already sat this exam. Changing questions now only affects new sittings.
@@ -135,54 +137,59 @@ export default function Edit({
                             </p>
                         ) : (
                             <ol className="card divide-y divide-line">
-                                {questions.map((q, i) => (
-                                    <li key={q.id} className="flex gap-3 p-3">
-                                        <span className="w-6 shrink-0 pt-0.5 text-right text-sm font-semibold text-mute">
-                                            {i + 1}
-                                        </span>
-                                        <div className="min-w-0 flex-1">
-                                            <p className="line-clamp-2 text-sm">
-                                                <MathText text={q.stem} />
-                                            </p>
-                                            <p className="mt-0.5 text-xs text-mute">
-                                                #{q.question_id} · {q.subject} · {q.chapter} · difficulty {q.difficulty}
-                                                {!studied.has(q.subject_id) && (
-                                                    <span className="text-warn"> · not for {examGroup(exam)}</span>
-                                                )}
-                                                {q.status !== 'published' && (
-                                                    <span className="text-bad"> · no longer published</span>
-                                                )}
-                                            </p>
-                                        </div>
-                                        <div className="flex shrink-0 items-start gap-1">
-                                            <button
-                                                className="btn-soft px-2 py-1"
-                                                aria-label={`Move question ${i + 1} up`}
-                                                disabled={i === 0}
-                                                onClick={() => move(q, i - 1)}
-                                            >
-                                                ↑
-                                            </button>
-                                            <button
-                                                className="btn-soft px-2 py-1"
-                                                aria-label={`Move question ${i + 1} down`}
-                                                disabled={i === questions.length - 1}
-                                                onClick={() => move(q, i + 1)}
-                                            >
-                                                ↓
-                                            </button>
-                                            <button
-                                                className="btn-soft px-2 py-1 text-bad"
-                                                aria-label={`Remove question ${i + 1}`}
-                                                onClick={() => remove(q)}
-                                            >
-                                                ✕
-                                            </button>
-                                        </div>
-                                    </li>
-                                ))}
+                                {shown.map((q, k) => {
+                                    const i = start + k;
+                                    return (
+                                        <li key={q.id} className="flex gap-3 p-3">
+                                            <span className="w-6 shrink-0 pt-0.5 text-right text-sm font-semibold text-mute">
+                                                {i + 1}
+                                            </span>
+                                            <div className="min-w-0 flex-1">
+                                                <p className="line-clamp-2 text-sm">
+                                                    <MathText text={q.stem} />
+                                                </p>
+                                                <p className="mt-0.5 text-xs text-mute">
+                                                    #{q.question_id} · {q.subject} · {q.chapter} · difficulty{' '}
+                                                    {q.difficulty}
+                                                    {!studied.has(q.subject_id) && (
+                                                        <span className="text-warn"> · not for {examGroup(exam)}</span>
+                                                    )}
+                                                    {q.status !== 'published' && (
+                                                        <span className="text-bad"> · no longer published</span>
+                                                    )}
+                                                </p>
+                                            </div>
+                                            <div className="flex shrink-0 items-start gap-1">
+                                                <button
+                                                    className="btn-soft px-2 py-1"
+                                                    aria-label={`Move question ${i + 1} up`}
+                                                    disabled={i === 0}
+                                                    onClick={() => move(q, i - 1)}
+                                                >
+                                                    ↑
+                                                </button>
+                                                <button
+                                                    className="btn-soft px-2 py-1"
+                                                    aria-label={`Move question ${i + 1} down`}
+                                                    disabled={i === questions.length - 1}
+                                                    onClick={() => move(q, i + 1)}
+                                                >
+                                                    ↓
+                                                </button>
+                                                <button
+                                                    className="btn-soft px-2 py-1 text-bad"
+                                                    aria-label={`Remove question ${i + 1}`}
+                                                    onClick={() => remove(q)}
+                                                >
+                                                    ✕
+                                                </button>
+                                            </div>
+                                        </li>
+                                    );
+                                })}
                             </ol>
                         )}
+                        {pager}
                     </section>
 
                     <aside className={`space-y-6 ${questions.length === 0 ? 'max-xl:order-first' : ''}`}>
@@ -412,6 +419,7 @@ interface Sitting {
 
 /** Every sitting with its score and how often the student left the exam screen, and the merit list button. */
 function Results({ exam, results, ended }: { exam: Exam; results: Sitting[]; ended: boolean }) {
+    const { shown, pager } = usePages(results, 50);
     const publish = useForm({});
     const live = exam.kind === 'live';
 
@@ -467,7 +475,7 @@ function Results({ exam, results, ended }: { exam: Exam; results: Sitting[]; end
                             </tr>
                         </thead>
                         <tbody>
-                            {results.map((s) => (
+                            {shown.map((s) => (
                                 <tr key={s.user_id} className="border-t border-line">
                                     <td className="p-2">
                                         {s.name}
@@ -489,6 +497,7 @@ function Results({ exam, results, ended }: { exam: Exam; results: Sitting[]; end
                     </table>
                 </div>
             )}
+            {pager}
         </section>
     );
 }
