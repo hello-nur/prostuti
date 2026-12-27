@@ -1,4 +1,5 @@
 import { Link, router } from '@inertiajs/react';
+import { usePages } from '@/components/Pager';
 import { useEffect, useMemo, useState } from 'react';
 import { AIFailed, LeaveNote, progressOf } from '@/components/AIHelp';
 import AnswerByType, { type TypedResponse } from '@/components/AnswerByType';
@@ -167,7 +168,7 @@ export default function Show({
     const [sharing, setSharing] = useState<number | null>(null);
     const [filter, setFilter] = useState<'all' | 'wrong'>('all');
     const [revising, setRevising] = useState<number | null>(null);
-    // Practice shows one question at a time and opens at the first one without an answer. A test is one long paper.
+    // Practice shows one question at a time and opens at the first one without an answer. A test comes in pages.
     const single = !mock && !finished;
     const [currentId, setCurrentId] = useState<number | null>(null);
     const [firstOpen] = useState(() => saved.find((q) => !done(q))?.id);
@@ -175,11 +176,20 @@ export default function Show({
         0,
         questions.findIndex((q) => q.id === (currentId ?? firstOpen)),
     );
+    const matching = finished && filter === 'wrong' ? questions.filter((q) => q.is_correct !== true) : questions;
+    const { shown: onPage, showItem, pager } = usePages(matching, 20, filter);
+    const shown = single ? questions : onPage;
     const list = questions.map(listed);
     const goTo = (id: number) => {
         setListOpen(false);
         setCurrentId(id);
-        if (!single) setFilter('all');
+        if (!single) {
+            setFilter('all');
+            showItem(
+                questions.findIndex((q) => q.id === id),
+                'all',
+            );
+        }
         // The question may only now be drawn, and an open list holds the page still until it closes.
         setTimeout(() => {
             const card = document.getElementById(`question-${id}`);
@@ -258,7 +268,6 @@ export default function Show({
         return () => window.removeEventListener('beforeunload', ask);
     }, [focus]);
 
-    const shown = finished && filter === 'wrong' ? questions.filter((q) => q.is_correct !== true) : questions;
     const preparing = attempt.ai_status === 'pending';
 
     // Exam managers see how often a student left an exam sitting's page, such as switching to another tab or app.
@@ -479,201 +488,212 @@ export default function Show({
                         </Link>
                     )}
 
-                    <ol className="space-y-4">
-                        {shown.map((q) => {
-                            const revealed = q.options.some((o) => o.is_correct !== undefined);
-                            const locked = finished || (!mock && done(q));
-                            const card = cardOf(q.topic_id);
-                            const opensTopic = !finished && card && firstOfTopic.get(card.topic_id) === q.id;
-                            return (
-                                <li
-                                    key={q.id}
-                                    id={`question-${q.id}`}
-                                    className={`scroll-mt-40 ${single && q.id !== questions[at]?.id ? 'hidden print:block' : ''}`}
-                                >
-                                    {opensTopic && (
-                                        <div className="mb-4">
-                                            <ConceptCard card={card} title={t('New topic: read this first')} />
-                                        </div>
-                                    )}
-                                    <QuestionSheetCard>
-                                        <QuestionTop
-                                            number={q.position + 1}
-                                            action={
-                                                <BookmarkButton round questionId={q.id} bookmarkId={q.bookmark_id} />
-                                            }
-                                        >
-                                            {q.chapter}
-                                            {q.sources?.map((s) => (
-                                                <span
-                                                    key={sourceName(s)}
-                                                    className="chip bg-sun text-sun-ink"
-                                                    title={t('This question came in this exam.')}
-                                                >
-                                                    {sourceName(s)}
-                                                </span>
-                                            ))}
-                                            {q.asked_in && (
-                                                <a
-                                                    href={q.asked_in[0].url}
-                                                    target="_blank"
-                                                    rel="noreferrer nofollow"
-                                                    className="chip bg-sun text-sun-ink"
-                                                    title={t(
-                                                        'A board paper asked about this topic. The question itself is new. Opens the page that shows the paper.',
-                                                    )}
-                                                >
-                                                    {t('Topic asked: {0}', askedName(q.asked_in))}
-                                                </a>
-                                            )}
-                                            {q.importance > 0 && (
-                                                <span className="chip bg-pri-soft text-pri">
-                                                    {q.importance === 2
-                                                        ? t('Most important chapter')
-                                                        : t('Important chapter')}
-                                                </span>
-                                            )}
-                                            {q.difficulty > 0 && (
-                                                <span className="chip bg-line text-mute">
-                                                    {t('Difficulty: {0}', difficultyName(q.difficulty))}
-                                                </span>
-                                            )}
-                                            {q.from_ai && (
-                                                <span
-                                                    className="chip bg-warn-soft text-warn"
-                                                    title={t(
-                                                        'Written by AI and checked by a second AI. Teachers have not reviewed it yet.',
-                                                    )}
-                                                >
-                                                    {t('AI-written')}
-                                                </span>
-                                            )}
-                                            {q.unchecked && (
-                                                <span
-                                                    className="chip bg-warn-soft text-warn"
-                                                    title={t(
-                                                        'From an open question collection. Teachers have not checked it yet, so report it if it looks wrong.',
-                                                    )}
-                                                >
-                                                    {t('Not teacher-checked')}
-                                                </span>
-                                            )}
-                                        </QuestionTop>
-                                        <QuestionStem
-                                            text={q.stem}
-                                            image={q.image}
-                                            alt={t('Picture for question {0}', q.position + 1)}
-                                        />
-                                        {q.audio && (
-                                            <audio
-                                                controls
-                                                preload="none"
-                                                src={q.audio}
-                                                className="mt-3 w-full max-w-md"
-                                            >
-                                                <a href={q.audio}>{t('Listen')}</a>
-                                            </audio>
-                                        )}
-                                        {typed.includes(q.type) ? (
-                                            <AnswerByType
-                                                key={`${q.id}-${revealed}`}
-                                                q={q}
-                                                revealed={revealed}
-                                                locked={locked}
-                                                onAnswer={(r) => respond(q, r)}
-                                            />
-                                        ) : (
-                                            <div className={`mt-5 grid gap-2.5 ${optionColumns(q.options)}`}>
-                                                {q.options.map((o, i) => {
-                                                    const picked = q.chosen === o.id;
-                                                    let state: BubbleState = picked ? 'filled' : 'empty';
-                                                    if (revealed && o.is_correct) state = 'right';
-                                                    else if (revealed && picked) state = 'wrong';
-                                                    return (
-                                                        <button
-                                                            key={o.id}
-                                                            type="button"
-                                                            disabled={locked}
-                                                            data-state={state}
-                                                            onClick={() => choose(q, o)}
-                                                            className={`group flex items-center gap-3 rounded-2xl border-2 p-2.5 text-left transition outline-none enabled:hover:border-omr focus-visible:ring-2 focus-visible:ring-pri/40 disabled:cursor-default ${optionTone(state, revealed)}`}
-                                                        >
-                                                            <Bubble state={state}>{letters[i]}</Bubble>
-                                                            <span className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden py-0.5">
-                                                                {o.image && (
-                                                                    <img
-                                                                        src={o.image}
-                                                                        alt={o.text || t('Option {0}', letters[i])}
-                                                                        className="mb-1 max-h-40 rounded-lg bg-white"
-                                                                    />
-                                                                )}
-                                                                <MathText text={optionText(q, o.text)} />
-                                                            </span>
-                                                        </button>
-                                                    );
-                                                })}
+                    <div data-list>
+                        <ol className="space-y-4">
+                            {shown.map((q) => {
+                                const revealed = q.options.some((o) => o.is_correct !== undefined);
+                                const locked = finished || (!mock && done(q));
+                                const card = cardOf(q.topic_id);
+                                const opensTopic = !finished && card && firstOfTopic.get(card.topic_id) === q.id;
+                                return (
+                                    <li
+                                        key={q.id}
+                                        id={`question-${q.id}`}
+                                        className={`scroll-mt-40 ${single && q.id !== questions[at]?.id ? 'hidden print:block' : ''}`}
+                                    >
+                                        {opensTopic && (
+                                            <div className="mb-4">
+                                                <ConceptCard card={card} title={t('New topic: read this first')} />
                                             </div>
                                         )}
-                                        {revealed && (
-                                            <div
-                                                aria-live="polite"
-                                                className={`mt-4 rounded-2xl p-4 ${
-                                                    !done(q) ? 'bg-bg' : q.is_correct ? 'bg-ok-soft' : 'bg-bad-soft'
-                                                }`}
+                                        <QuestionSheetCard>
+                                            <QuestionTop
+                                                number={q.position + 1}
+                                                action={
+                                                    <BookmarkButton
+                                                        round
+                                                        questionId={q.id}
+                                                        bookmarkId={q.bookmark_id}
+                                                    />
+                                                }
                                             >
-                                                <p
-                                                    className={`font-semibold ${
-                                                        !done(q) ? 'text-mute' : q.is_correct ? 'text-ok' : 'text-bad'
+                                                {q.chapter}
+                                                {q.sources?.map((s) => (
+                                                    <span
+                                                        key={sourceName(s)}
+                                                        className="chip bg-sun text-sun-ink"
+                                                        title={t('This question came in this exam.')}
+                                                    >
+                                                        {sourceName(s)}
+                                                    </span>
+                                                ))}
+                                                {q.asked_in && (
+                                                    <a
+                                                        href={q.asked_in[0].url}
+                                                        target="_blank"
+                                                        rel="noreferrer nofollow"
+                                                        className="chip bg-sun text-sun-ink"
+                                                        title={t(
+                                                            'A board paper asked about this topic. The question itself is new. Opens the page that shows the paper.',
+                                                        )}
+                                                    >
+                                                        {t('Topic asked: {0}', askedName(q.asked_in))}
+                                                    </a>
+                                                )}
+                                                {q.importance > 0 && (
+                                                    <span className="chip bg-pri-soft text-pri">
+                                                        {q.importance === 2
+                                                            ? t('Most important chapter')
+                                                            : t('Important chapter')}
+                                                    </span>
+                                                )}
+                                                {q.difficulty > 0 && (
+                                                    <span className="chip bg-line text-mute">
+                                                        {t('Difficulty: {0}', difficultyName(q.difficulty))}
+                                                    </span>
+                                                )}
+                                                {q.from_ai && (
+                                                    <span
+                                                        className="chip bg-warn-soft text-warn"
+                                                        title={t(
+                                                            'Written by AI and checked by a second AI. Teachers have not reviewed it yet.',
+                                                        )}
+                                                    >
+                                                        {t('AI-written')}
+                                                    </span>
+                                                )}
+                                                {q.unchecked && (
+                                                    <span
+                                                        className="chip bg-warn-soft text-warn"
+                                                        title={t(
+                                                            'From an open question collection. Teachers have not checked it yet, so report it if it looks wrong.',
+                                                        )}
+                                                    >
+                                                        {t('Not teacher-checked')}
+                                                    </span>
+                                                )}
+                                            </QuestionTop>
+                                            <QuestionStem
+                                                text={q.stem}
+                                                image={q.image}
+                                                alt={t('Picture for question {0}', q.position + 1)}
+                                            />
+                                            {q.audio && (
+                                                <audio
+                                                    controls
+                                                    preload="none"
+                                                    src={q.audio}
+                                                    className="mt-3 w-full max-w-md"
+                                                >
+                                                    <a href={q.audio}>{t('Listen')}</a>
+                                                </audio>
+                                            )}
+                                            {typed.includes(q.type) ? (
+                                                <AnswerByType
+                                                    key={`${q.id}-${revealed}`}
+                                                    q={q}
+                                                    revealed={revealed}
+                                                    locked={locked}
+                                                    onAnswer={(r) => respond(q, r)}
+                                                />
+                                            ) : (
+                                                <div className={`mt-5 grid gap-2.5 ${optionColumns(q.options)}`}>
+                                                    {q.options.map((o, i) => {
+                                                        const picked = q.chosen === o.id;
+                                                        let state: BubbleState = picked ? 'filled' : 'empty';
+                                                        if (revealed && o.is_correct) state = 'right';
+                                                        else if (revealed && picked) state = 'wrong';
+                                                        return (
+                                                            <button
+                                                                key={o.id}
+                                                                type="button"
+                                                                disabled={locked}
+                                                                data-state={state}
+                                                                onClick={() => choose(q, o)}
+                                                                className={`group flex items-center gap-3 rounded-2xl border-2 p-2.5 text-left transition outline-none enabled:hover:border-omr focus-visible:ring-2 focus-visible:ring-pri/40 disabled:cursor-default ${optionTone(state, revealed)}`}
+                                                            >
+                                                                <Bubble state={state}>{letters[i]}</Bubble>
+                                                                <span className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden py-0.5">
+                                                                    {o.image && (
+                                                                        <img
+                                                                            src={o.image}
+                                                                            alt={o.text || t('Option {0}', letters[i])}
+                                                                            className="mb-1 max-h-40 rounded-lg bg-white"
+                                                                        />
+                                                                    )}
+                                                                    <MathText text={optionText(q, o.text)} />
+                                                                </span>
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+                                            )}
+                                            {revealed && (
+                                                <div
+                                                    aria-live="polite"
+                                                    className={`mt-4 rounded-2xl p-4 ${
+                                                        !done(q) ? 'bg-bg' : q.is_correct ? 'bg-ok-soft' : 'bg-bad-soft'
                                                     }`}
                                                 >
-                                                    {done(q)
-                                                        ? q.is_correct
-                                                            ? t('Correct!')
-                                                            : t('Not correct.')
-                                                        : t('Not answered.')}
-                                                </p>
-                                                {q.explanation && (
-                                                    <div className="mt-1 overflow-x-auto overflow-y-hidden leading-relaxed">
-                                                        <MathText text={q.explanation} />
-                                                    </div>
-                                                )}
-                                                {q.checked_by && (
-                                                    <p className="mt-2 text-xs text-mute">
-                                                        {t('✓ Checked by {0}', q.checked_by)}
+                                                    <p
+                                                        className={`font-semibold ${
+                                                            !done(q)
+                                                                ? 'text-mute'
+                                                                : q.is_correct
+                                                                  ? 'text-ok'
+                                                                  : 'text-bad'
+                                                        }`}
+                                                    >
+                                                        {done(q)
+                                                            ? q.is_correct
+                                                                ? t('Correct!')
+                                                                : t('Not correct.')
+                                                            : t('Not answered.')}
                                                     </p>
-                                                )}
-                                            </div>
-                                        )}
-                                        {((card && !opensTopic) || revealed) && (
-                                            <div className="mt-3 flex flex-wrap items-center gap-3 print:hidden">
-                                                {card && !opensTopic && (
-                                                    <button
-                                                        type="button"
-                                                        aria-expanded={revising === q.id}
-                                                        className="min-h-11 text-sm font-medium text-pri hover:underline"
-                                                        onClick={() => setRevising(revising === q.id ? null : q.id)}
-                                                    >
-                                                        {t('📖 Revise')}
-                                                    </button>
-                                                )}
-                                                {revealed && groups.length > 0 && (
-                                                    <button
-                                                        type="button"
-                                                        className="min-h-11 text-sm font-medium text-pri hover:underline"
-                                                        onClick={() => setSharing(q.id)}
-                                                    >
-                                                        {t('Share with a group')}
-                                                    </button>
-                                                )}
-                                                {revealed && <ReportButton onClick={() => setReporting(q)} />}
-                                            </div>
-                                        )}
-                                        {card && revising === q.id && <ConceptCard card={card} />}
-                                    </QuestionSheetCard>
-                                </li>
-                            );
-                        })}
-                    </ol>
+                                                    {q.explanation && (
+                                                        <div className="mt-1 overflow-x-auto overflow-y-hidden leading-relaxed">
+                                                            <MathText text={q.explanation} />
+                                                        </div>
+                                                    )}
+                                                    {q.checked_by && (
+                                                        <p className="mt-2 text-xs text-mute">
+                                                            {t('✓ Checked by {0}', q.checked_by)}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            )}
+                                            {((card && !opensTopic) || revealed) && (
+                                                <div className="mt-3 flex flex-wrap items-center gap-3 print:hidden">
+                                                    {card && !opensTopic && (
+                                                        <button
+                                                            type="button"
+                                                            aria-expanded={revising === q.id}
+                                                            className="min-h-11 text-sm font-medium text-pri hover:underline"
+                                                            onClick={() => setRevising(revising === q.id ? null : q.id)}
+                                                        >
+                                                            {t('📖 Revise')}
+                                                        </button>
+                                                    )}
+                                                    {revealed && groups.length > 0 && (
+                                                        <button
+                                                            type="button"
+                                                            className="min-h-11 text-sm font-medium text-pri hover:underline"
+                                                            onClick={() => setSharing(q.id)}
+                                                        >
+                                                            {t('Share with a group')}
+                                                        </button>
+                                                    )}
+                                                    {revealed && <ReportButton onClick={() => setReporting(q)} />}
+                                                </div>
+                                            )}
+                                            {card && revising === q.id && <ConceptCard card={card} />}
+                                        </QuestionSheetCard>
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                        {!single && pager}
+                    </div>
 
                     {single && (
                         <QuestionSteps

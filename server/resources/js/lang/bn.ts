@@ -1024,8 +1024,6 @@ export const bn = {
     'Video explainer': 'ভিডিও ব্যাখ্যা',
     '▶ Watch the video explainer': '▶ ভিডিও ব্যাখ্যা দেখো',
     Pages: 'পাতা',
-    '← Previous': '← আগের',
-    'Next →': 'পরের →',
     'Your child signs in to Prostuti, opens Profile and finds “For your parents”.':
         'সন্তান প্রস্তুতিতে ঢুকে প্রোফাইল পাতায় “অভিভাবকের জন্য” অংশটি খুলবে।',
     'They send you the link there, or read you the 8-letter code.':

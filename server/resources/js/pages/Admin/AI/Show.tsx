@@ -1,4 +1,5 @@
 import { Link, router } from '@inertiajs/react';
+import { usePages } from '@/components/Pager';
 import { useEffect, useState } from 'react';
 import {
     batchSeconds,
@@ -25,6 +26,7 @@ export default function Show({
     calls: AIRequest[];
     questions: StudyCard[];
 }) {
+    const { shown, start, pager } = usePages(questions, 20);
     const [busy, setBusy] = useState(false);
     const working = isWorking(batch);
     const allSaved = questions.length > 0 && questions.every((q) => q.bookmark_id !== null);
@@ -101,10 +103,11 @@ export default function Show({
                     {working ? 'The AI is still writing. This page updates by itself.' : 'No questions were saved.'}
                 </p>
             ) : (
-                <div className="space-y-4">
-                    {questions.map((q, i) => (
-                        <StudyCardView key={q.id} card={q} number={i + 1} open />
+                <div className="space-y-4" data-list>
+                    {shown.map((q, i) => (
+                        <StudyCardView key={q.id} card={q} number={start + i + 1} open />
                     ))}
+                    {pager}
                 </div>
             )}
             {questions.length > 0 && (
