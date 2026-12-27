@@ -246,6 +246,13 @@ export interface RankRow {
     correct: number;
     wrong: number;
     seconds: number;
+    avatar_icon?: string | null;
+}
+
+/** The place above a student and how many more points take it. */
+export interface NextPlace {
+    rank: number;
+    gap: number;
 }
 
 export interface Notice {

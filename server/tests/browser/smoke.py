@@ -521,6 +521,11 @@ with sync_playwright() as p:
     page.goto(BASE + "/exams")
     expect(page.get_by_text("Browser check model test")).to_be_visible()
     shot(page, "26-phone-exams")
+    # Home's race card leads to the leaderboard.
+    page.goto(BASE + "/dashboard")
+    page.get_by_role("link", name=re.compile("This week's race")).click()
+    expect(page).to_have_url(re.compile(r"/leaderboard\?view="))
+    expect(page.get_by_role("heading", level=1)).to_be_visible()
     # The leaderboard opens on the student's weekly league once they have one; the national board is one tap away.
     page.goto(BASE + "/leaderboard?view=national")
     expect(page.get_by_role("heading", name="This week's leaderboard")).to_be_visible()

@@ -132,27 +132,6 @@ func LeagueTable(ctx context.Context, leagueID int64, week time.Time) ([]LeagueR
 		order by rank`, week, week.AddDate(0, 0, 7), leagueID)
 }
 
-// WeekTop is the best three of the student's league this week, for Home. It is empty until the league has as many
-// students as the leaderboard needs and three of them earned XP. Looking does not put the student in a league.
-func WeekTop(ctx context.Context, userID int64, least int) ([]LeagueRow, error) {
-	mine, err := model.Query[models.LeagueMember]().WhereEq("user_id", userID).WhereEq("week_start", LeagueWeek(date.Now(ctx))).First(ctx)
-	if db.IsNotFound(err) {
-		return []LeagueRow{}, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-	rows, err := LeagueTable(ctx, mine.LeagueID, mine.WeekStart)
-	if err != nil {
-		return nil, err
-	}
-	if len(rows) < max(least, 3) || rows[2].XP == 0 {
-		return []LeagueRow{}, nil
-	}
-
-	return rows[:3], nil
-}
-
 // Standing is what a student sees of their league: the upper part of the table and their own line, never the bottom.
 type Standing struct {
 	League     models.League `json:"league"`
@@ -162,6 +141,7 @@ type Standing struct {
 	EndsAt     time.Time     `json:"ends_at"`
 	Rows       []LeagueRow   `json:"rows"`
 	Mine       LeagueRow     `json:"mine"`
+	Next       *NextPlace    `json:"next"`
 	Members    int           `json:"members"`
 	Promote    int           `json:"promote"`
 	Percentile int           `json:"percentile"`
@@ -202,6 +182,7 @@ func LeagueStanding(ctx context.Context, user *models.User) (*Standing, error) {
 		League: league, TierEn: name.En, TierBn: name.Bn, TopTier: league.Tier >= len(rules.Tiers)-1,
 		EndsAt: WeekStart(date.Now(ctx)).AddDate(0, 0, 7), Members: len(rows), Promote: rules.Promote, Rows: []LeagueRow{},
 	}
+	s.Next = nextInLeague(rows, user.ID)
 	shown := max(len(rows)-rules.Demote, rules.Promote)
 	for _, row := range rows {
 		if row.UserID == user.ID {

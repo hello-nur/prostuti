@@ -232,11 +232,25 @@ func TestTheWeeklyLeaderboardCountsCorrectAnswersSinceSaturday(t *testing.T) {
 
 	client.ActingAs(&sylhet).Get("/leaderboard").AssertOK().AssertInertia("Leaderboard").
 		AssertProp("ranks.0.user_id", dhaka.ID).AssertProp("ranks.0.correct", 5).
-		AssertProp("mine.rank", 2)
+		AssertProp("mine.rank", 2).AssertProp("players", 2).
+		AssertProp("next.rank", 1).AssertProp("next.gap", 6).
+		AssertProp("race.0.district", "Dhaka").AssertProp("race.0.correct", 5).
+		AssertInertiaMatches(func(props *webtest.JSON) { props.Count("race", 1).Etc() })
 	client.ActingAs(&sylhet).Get("/leaderboard?district=Sylhet").AssertOK().AssertProp("ranks.0.user_id", sylhet.ID)
 
+	// Home shows the same race: only students with a right answer stand in it.
+	client.ActingAs(&sylhet).Get("/dashboard").AssertOK().AssertProp("race.board", "national").
+		AssertProp("race.top.0.points", 5).AssertProp("race.mine.rank", 2).AssertProp("race.last", nil).
+		AssertInertiaMatches(func(props *webtest.JSON) { props.Count("race.top", 1).Etc() })
+
 	client.TravelTo(monday.Add(6 * 24 * time.Hour))
-	client.ActingAs(&sylhet).Get("/leaderboard").AssertOK().AssertProp("mine", nil)
+	client.ActingAs(&sylhet).Get("/leaderboard").AssertOK().AssertProp("mine", nil).
+		AssertProp("ranks", []any{}).AssertProp("last_week.0.user_id", dhaka.ID)
+	client.ActingAs(&sylhet).Get("/dashboard").AssertOK().AssertProp("race.top", []any{}).AssertProp("race.last.user_id", dhaka.ID)
+
+	child := client.Create(studentIn("primary", "class-3"))
+	client.ActingAs(&child).Get("/dashboard").AssertOK().AssertProp("race", nil)
+	client.ActingAs(&child).Get("/leaderboard").AssertOK().AssertProp("young", true).AssertProp("last_week", []any{})
 }
 
 func TestNoticesReachTheirLevelAndClearTheBell(t *testing.T) {

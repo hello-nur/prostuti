@@ -401,7 +401,7 @@ function isActive(path: string, href: string) {
     return path.startsWith(href + '/');
 }
 
-function useGroups() {
+export function useGroups() {
     const { ieltsForAll, hiddenPages = [], auth } = usePage<SharedProps>().props;
     const cat = trackCategory(auth.user?.track ?? null);
     return groups.map((g) => ({
