@@ -69,6 +69,10 @@ func Login(r *web.Request, user *models.User, remember bool, method string) erro
 			return err
 		}
 	}
+	if err := keepTrial(r, user); err != nil {
+		// Signing in matters more than the answers from the front page.
+		r.Report(err)
+	}
 	if !user.IsStaff() {
 		return nil
 	}

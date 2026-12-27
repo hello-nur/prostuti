@@ -7,7 +7,22 @@ interface Section {
     description: string;
 }
 
+interface Trial {
+    on: boolean;
+    rounds: number;
+    questions: number;
+    sprint_questions: number;
+    sprint_seconds: number;
+}
+
 type Pages = { learn: Section; routines: Section; circulars: Section };
+
+const limits: { key: Exclude<keyof Trial, 'on'>; label: string; min: number; max: number }[] = [
+    { key: 'rounds', label: 'Rounds a visitor gets each day', min: 1, max: 20 },
+    { key: 'questions', label: 'Questions in a normal round', min: 3, max: 10 },
+    { key: 'sprint_questions', label: 'Questions in the timed challenge', min: 5, max: 20 },
+    { key: 'sprint_seconds', label: 'Seconds in the timed challenge', min: 20, max: 180 },
+];
 
 const sections: { key: keyof Pages; label: string; help: string; href: string }[] = [
     {
@@ -30,8 +45,8 @@ const sections: { key: keyof Pages; label: string; help: string; href: string }[
     },
 ];
 
-export default function PublicPages({ pages, defaults }: { pages: Pages; defaults: Pages }) {
-    const form = useForm<Pages>(pages);
+export default function PublicPages({ pages, defaults, trial }: { pages: Pages; defaults: Pages; trial: Trial }) {
+    const form = useForm<Pages & { trial: Trial }>({ ...pages, trial });
     const { data, setData, errors } = form;
     const err = errors as Record<string, string>;
 
@@ -56,6 +71,47 @@ export default function PublicPages({ pages, defaults }: { pages: Pages; default
                         Save
                     </button>
                 </div>
+                <section className="card space-y-4 p-5">
+                    <label className="flex items-center gap-3">
+                        <input
+                            type="checkbox"
+                            className="size-4 accent-[var(--color-pri)]"
+                            checked={data.trial.on}
+                            onChange={(e) => setData('trial', { ...data.trial, on: e.target.checked })}
+                        />
+                        <span>
+                            <span className="font-semibold">Practice on the home page without an account</span>
+                            <span className="block text-xs text-mute">
+                                Visitors answer real questions for their class. When they make an account, their answers
+                                are saved in it. Uses no AI.
+                            </span>
+                        </span>
+                        <a href="/" target="_blank" rel="noreferrer" className="ml-auto text-sm whitespace-nowrap text-pri">
+                            Open ↗
+                        </a>
+                    </label>
+                    {data.trial.on && (
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            {limits.map((l) => (
+                                <label key={l.key} className="block text-sm">
+                                    <span className="font-medium">{l.label}</span>
+                                    <input
+                                        type="number"
+                                        className="field mt-1"
+                                        min={l.min}
+                                        max={l.max}
+                                        required
+                                        value={data.trial[l.key]}
+                                        onChange={(e) =>
+                                            setData('trial', { ...data.trial, [l.key]: Number(e.target.value) })
+                                        }
+                                    />
+                                    {err[`trial.${l.key}`] && <span className="text-bad">{err[`trial.${l.key}`]}</span>}
+                                </label>
+                            ))}
+                        </div>
+                    )}
+                </section>
                 {sections.map((s) => (
                     <section key={s.key} className="card space-y-3 p-5">
                         <label className="flex items-center gap-3">
@@ -69,7 +125,7 @@ export default function PublicPages({ pages, defaults }: { pages: Pages; default
                                 <span className="font-semibold">{s.label}</span>
                                 <span className="block text-xs text-mute">{s.help}</span>
                             </span>
-                            <a href={s.href} target="_blank" rel="noreferrer" className="ml-auto text-sm text-pri">
+                            <a href={s.href} target="_blank" rel="noreferrer" className="ml-auto text-sm whitespace-nowrap text-pri">
                                 Open ↗
                             </a>
                         </label>

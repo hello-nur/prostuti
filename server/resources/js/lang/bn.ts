@@ -1188,97 +1188,19 @@ export const bn = {
     '© {0} Prostuti': '© {0} প্রস্তুতি',
     'Three schoolboys at a classroom bench laughing together at a question on a phone':
         'ক্লাসের বেঞ্চে বসে তিন ছাত্র ফোনে একটি প্রশ্ন দেখে হাসছে',
-    'Two Class 10 students studying together in a school library, one checking an answer on a phone':
-        'স্কুলের লাইব্রেরিতে দশম শ্রেণির দুই শিক্ষার্থী একসাথে পড়ছে, একজন ফোনে উত্তর মিলিয়ে দেখছে',
-    'A college student practising questions on his phone on the college steps':
-        'কলেজের সিঁড়িতে বসে একজন ছাত্র ফোনে প্রশ্ন অনুশীলন করছে',
-    'Practise every chapter. Free.': 'প্রতিটি অধ্যায় অনুশীলন করো, বিনামূল্যে।',
-    'Board-style MCQs with the right answer the moment you choose.': 'বোর্ডের ধাঁচের এমসিকিউ। উত্তর বেছে নিলেই সঠিক উত্তর।',
-    'Mock tests, creative questions and live exams for Class 1 to HSC, admission and job exams.':
-        'প্রথম শ্রেণি থেকে এইচএসসি, ভর্তি ও চাকরির পরীক্ষার জন্য মডেল টেস্ট, সৃজনশীল প্রশ্ন ও লাইভ পরীক্ষা।',
     'Go to my dashboard': 'আমার ড্যাশবোর্ডে যাও',
-    'A schoolgirl in uniform smiling as she answers practice questions on her phone at her study table':
-        'পড়ার টেবিলে বসে স্কুলের পোশাকে এক ছাত্রী হাসিমুখে ফোনে প্রশ্নের উত্তর দিচ্ছে',
-    'What Prostuti covers': 'প্রস্তুতিতে যা যা আছে',
-    'The question bank today': 'আজকের প্রশ্নব্যাংক',
-    'Counted live from the question bank. Levels run from Class 1 to BCS.':
-        'প্রশ্নব্যাংক থেকে সরাসরি গোনা। প্রথম শ্রেণি থেকে বিসিএস পর্যন্ত।',
-    'One account, Class 1 to BCS.': 'এক অ্যাকাউন্টেই প্রথম শ্রেণি থেকে বিসিএস।',
     Levels: 'স্তর',
     Groups: 'বিভাগ',
-    'and {0} more subjects': 'আরও {0}টি বিষয়',
-    'Continue practising': 'অনুশীলন চালিয়ে যাও',
-    '{0} questions so far': 'এ পর্যন্ত {0}টি প্রশ্ন',
-    'Questions are being added': 'প্রশ্ন যোগ করা হচ্ছে',
-    'Written or collected': 'লেখা বা সংগ্রহ করা',
-    'AI writes many questions, and others come from open question collections.':
-        'অনেক প্রশ্ন AI লেখে, আর কিছু আসে উন্মুক্ত প্রশ্নসংগ্রহ থেকে।',
-    'Answered again by a second AI': 'দ্বিতীয় AI আবার উত্তর দেয়',
-    'When our AI writes a question, a second AI answers it before you see it.':
-        'আমাদের AI কোনো প্রশ্ন লিখলে, তোমার কাছে আসার আগে আরেকটি AI সেটির উত্তর মিলিয়ে দেখে।',
-    'Labelled for you': 'তোমার জন্য চিহ্ন দেওয়া',
-    'In practice and tests, a label shows which questions are AI-written or not teacher-checked.':
-        'অনুশীলন ও টেস্টে চিহ্ন দেখে বুঝবে কোন প্রশ্ন AI-এর লেখা বা শিক্ষক এখনো যাচাই করেননি।',
-    'Reported, then fixed': 'ভুল জানালে ঠিক করা হয়',
-    'Spot a mistake? Report it in one tap and it goes back to a reviewer.':
-        'ভুল চোখে পড়েছে? এক চাপে জানাও, প্রশ্নটি আবার যাচাইয়ে যাবে।',
     'A teacher in a green saree checking printed multiple-choice questions with a red pen':
         'সবুজ শাড়ি পরা একজন শিক্ষক লাল কলমে ছাপা এমসিকিউ যাচাই করছেন',
     'You can see where a question comes from.': 'প্রশ্ন কোথা থেকে এসেছে, তুমি জানতে পারো।',
-    'Teachers have not checked most questions yet, so a few answers can be wrong. If one looks wrong, compare it with your textbook and tell us.':
-        'বেশির ভাগ প্রশ্ন শিক্ষকেরা এখনো যাচাই করেননি, তাই কিছু উত্তর ভুল হতে পারে। ভুল মনে হলে পাঠ্যবইয়ের সাথে মিলিয়ে দেখো আর আমাদের জানাও।',
     Example: 'উদাহরণ',
-    'Everything you need before the exam, in one place.': 'পরীক্ষার আগে যা যা লাগে, সব এক জায়গায়।',
-    'Timed mock tests': 'সময় ধরে মডেল টেস্ট',
-    'Pick subjects and chapters, set the time and negative marking, then see every right answer.':
-        'বিষয় ও অধ্যায় বাছো, সময় ও নেগেটিভ মার্কিং ঠিক করো, শেষে প্রতিটি সঠিক উত্তর দেখো।',
-    'Time left': 'সময় বাকি',
-    '−0.25 for a wrong answer': 'ভুল উত্তরে −0.25',
-    'Physics · Chapters 1–3 · 30 questions': 'পদার্থবিজ্ঞান · অধ্যায় 1–3 · 30টি প্রশ্ন',
     '17 of 30 answered': '30টির মধ্যে 17টির উত্তর দেওয়া হয়েছে',
-    'Chapter practice': 'অধ্যায়ভিত্তিক অনুশীলন',
-    'One chapter at a time, with the right answer as soon as you choose.': 'একবারে একটি অধ্যায়। উত্তর বাছলেই সঠিক উত্তর।',
-    'Physics · Chapter 2': 'পদার্থবিজ্ঞান · অধ্যায় 2',
-    '8 of 12 done · 7 right': '12টির মধ্যে 8টি শেষ · 7টি সঠিক',
-    'Board-style CQs with model answers to compare with yours.':
-        'বোর্ডের ধাঁচের সৃজনশীল প্রশ্ন, নিজের লেখার সাথে মেলানোর জন্য নমুনা উত্তরসহ।',
-    'Study together, move ahead together.': 'একসাথে পড়ো, একসাথে এগোও।',
-    'Live exams with ranks, so the whole class can practise together.':
-        'র‍্যাংকসহ লাইভ পরীক্ষা, তাই পুরো ক্লাস একসাথে অনুশীলন করতে পারে।',
-    'Live exams and ranks': 'লাইভ পরীক্ষা ও র‍্যাংক',
-    'Sit scheduled model exams with everyone, then see your place in the exam and weekly ranks.':
-        'নির্ধারিত সময়ে সবার সাথে মডেল পরীক্ষা দাও, তারপর পরীক্ষা ও সাপ্তাহিক র‍্যাংকে নিজের অবস্থান দেখো।',
-    'SSC model test 4 · Rank': 'এসএসসি মডেল টেস্ট 4 · র‍্যাংক',
-    'Board results': 'বোর্ড রেজাল্ট',
-    'Check SSC and HSC results with your roll, and save them to your account.':
-        'রোল দিয়ে এসএসসি ও এইচএসসির ফল দেখো এবং নিজের অ্যাকাউন্টে রেখে দাও।',
-    'SSC 2026 · Dhaka board': 'এসএসসি 2026 · ঢাকা বোর্ড',
-    'AI tutor and AI practice': 'AI শিক্ষক ও AI অনুশীলন',
-    'Ask about a topic you find hard, or get a fresh set of practice questions on it.':
-        'কঠিন লাগা বিষয় নিয়ে প্রশ্ন করো, বা সেটির ওপর নতুন অনুশীলনী নাও।',
-    'Works offline on Android': 'অ্যান্ড্রয়েডে ইন্টারনেট ছাড়াও চলে',
-    'The Prostuti Android app keeps practising without internet and syncs your answers to the same account when you are back online.':
-        'প্রস্তুতির অ্যান্ড্রয়েড অ্যাপে ইন্টারনেট ছাড়াই অনুশীলন করা যায়। আবার অনলাইনে এলে উত্তরগুলো একই অ্যাকাউন্টে জমা হয়।',
-    'No internet': 'ইন্টারনেট নেই',
-    '3 answers waiting to sync': '3টি উত্তর জমা হওয়ার অপেক্ষায়',
-    'They are saved to your account when you are back online.': 'অনলাইনে এলেই তোমার অ্যাকাউন্টে জমা হবে।',
-    'Completely free.': 'সম্পূর্ণ বিনামূল্যে।',
-    'Free for every student in Bangladesh.': 'বাংলাদেশের প্রতিটি শিক্ষার্থীর জন্য।',
-    'Studying is free, no card needed. Continue with the chapter you are studying today.':
-        'পড়া ফ্রি, কার্ড লাগে না। আজ যে অধ্যায় পড়ছ, সেটি দিয়ে চালিয়ে যাও।',
-    'Studying is free, no card needed. Create your account with your mobile number and start with the chapter you are studying today.':
-        'পড়া ফ্রি, কার্ড লাগে না। মোবাইল নম্বর দিয়ে অ্যাকাউন্ট খোলো, আজ যে অধ্যায় পড়ছ সেটি দিয়ে শুরু করো।',
     'I already have an account': 'আমার অ্যাকাউন্ট আছে',
-    'A college student practising questions on his phone on the steps of his college':
-        'কলেজের সিঁড়িতে বসে একজন ছাত্র ফোনে প্রশ্ন অনুশীলন করছে',
     'Prostuti · Free practice for Class 1 to HSC, admission and job exams':
         'প্রস্তুতি · প্রথম শ্রেণি থেকে এইচএসসি, ভর্তি ও চাকরির ফ্রি অনুশীলন',
-    'Try a real Prostuti question': 'প্রস্তুতির একটি আসল প্রশ্ন করে দেখো',
     Answers: 'উত্তর',
-    '{0} right out of {1} answered': '{1}টির মধ্যে {0}টি সঠিক',
     'Next question': 'পরের প্রশ্ন',
-    '{0}/{1} right · Keep going free': '{0}/{1} সঠিক · চালিয়ে যাও',
-    'Tap an answer': 'একটি উত্তর বেছে নাও',
     '{0} questions are not answered': '{0}টি প্রশ্নের উত্তর দেওয়া হয়নি',
     '1 question is not answered': '১টি প্রশ্নের উত্তর দেওয়া হয়নি',
     done: 'শেষ',
@@ -1340,17 +1262,12 @@ export const bn = {
     'Choose your language': 'ভাষা বেছে নাও',
     'Read, practise,': 'পড়ো, অনুশীলন করো,',
     'move ahead.': 'এগিয়ে যাও।',
-    'Sign up with your mobile number': 'মোবাইল নম্বর দিয়ে অ্যাকাউন্ট',
     'Free to study': 'পড়া ফ্রি',
-    'Questions to practise': 'অনুশীলনের প্রশ্ন',
-    'Choose your class.': 'তোমার ক্লাস বেছে নাও।',
-    'Start practising {0}': '{0} অনুশীলন শুরু করো',
     Knowledge: 'জ্ঞানমূলক',
     Understanding: 'অনুধাবনমূলক',
     Application: 'প্রয়োগমূলক',
     'Higher skills': 'উচ্চতর দক্ষতা',
     'Roll {0}': 'রোল {0}',
-    'Try one: question {0} of {1}': 'চেষ্টা করো: প্রশ্ন {0}/{1}',
     'The right answer is {0}.': 'সঠিক উত্তর {0}।',
     Explanation: 'ব্যাখ্যা',
     'Every page and message is shown in this language.': 'সব পাতা ও বার্তা এই ভাষায় দেখাবে।',
@@ -2332,4 +2249,72 @@ export const bn = {
     '{0} chapters do not fit before the exam, so the most important ones come first.':
         '{0}টি অধ্যায় পরীক্ষার আগে আঁটছে না, তাই বেশি গুরুত্বপূর্ণগুলো আগে।',
     '{0} of {1} this week': 'এই সপ্তাহে {1}টির মধ্যে {0}টি',
+    'Your class': 'তোমার ক্লাস',
+    'Example answers. With an account you ask your own questions.': 'এগুলো উদাহরণ। অ্যাকাউন্ট খুললে নিজের প্রশ্ন করতে পারবে।',
+    'Battle your friends, live': 'বন্ধুদের সাথে লাইভ ব্যাটল',
+    'Same questions, same time. See who gets there first.': 'একই প্রশ্ন, একই সময়। দেখা যাক কে আগে পারে।',
+    'A little every day': 'প্রতিদিন একটু একটু',
+    'Finish the Daily Dose, keep your streak and earn XP.': 'ডেইলি ডোজ শেষ করো, স্ট্রিক ধরে রাখো, XP জমাও।',
+    'Open a group with your classmates. Post, share chapters and practise together.':
+        'সহপাঠীদের নিয়ে গ্রুপ খোলো। পোস্ট দাও, অধ্যায় শেয়ার করো, একসাথে অনুশীলন করো।',
+    'Mock tests like the real exam': 'আসল পরীক্ষার মতো মডেল টেস্ট',
+    'Set the time and negative marking, then see every right answer.':
+        'সময় আর নেগেটিভ মার্কিং ঠিক করো, শেষে সব সঠিক উত্তর দেখো।',
+    'An AI tutor that explains': 'বুঝিয়ে দেওয়ার AI শিক্ষক',
+    'Stuck on something? Ask in your own words. Tap a question to see.':
+        'কোথাও আটকে গেছ? নিজের ভাষায় জিজ্ঞেস করো। একটা প্রশ্নে চাপ দিয়ে দেখো।',
+    'Your class or exam': 'তোমার ক্লাস বা পরীক্ষা',
+    'I got {0} out of {1} on Prostuti without even making an account. Can you beat me?':
+        'প্রস্তুতিতে অ্যাকাউন্ট ছাড়াই {1}টার মধ্যে {0}টা পেরেছি। তুমি কি আমাকে হারাতে পারবে?',
+    'Try Prostuti without an account': 'অ্যাকাউন্ট ছাড়াই প্রস্তুতি চেষ্টা করো',
+    'Getting your questions…': 'তোমার প্রশ্ন আনা হচ্ছে…',
+    'The questions did not load. Check your internet.': 'প্রশ্ন আসেনি। ইন্টারনেট সংযোগ দেখো।',
+    'See my score': 'আমার স্কোর দেখি',
+    'All right! The tiger is impressed.': 'সব ঠিক! বাঘ মামাও অবাক।',
+    'Nicely done!': 'দারুণ করেছ!',
+    'A good start. The next round will go better.': 'শুরুটা হলো। পরের রাউন্ড আরও ভালো হবে।',
+    'See the ones you missed': 'যেগুলো ভুল হয়েছে দেখো',
+    'You finished today’s free rounds!': 'আজকের ফ্রি রাউন্ড শেষ!',
+    'No questions for this class right now.': 'এই ক্লাসের প্রশ্ন এখন নেই।',
+    'Your account has every chapter, with no limit.': 'তোমার অ্যাকাউন্টে সব অধ্যায় আছে, কোনো সীমা নেই।',
+    'Make a free account today and your {0} right answers are saved in it.':
+        'আজই ফ্রি অ্যাকাউন্ট খোলো, তোমার {0}টি সঠিক উত্তর সেখানে জমা থাকবে।',
+    'Make a free account and practise as much as you like.': 'ফ্রি অ্যাকাউন্ট খোলো, যত খুশি অনুশীলন করো।',
+    'Open my free account': 'ফ্রি অ্যাকাউন্ট খুলি',
+    '{0}-second challenge': '{0} সেকেন্ডের চ্যালেঞ্জ',
+    '{0} more questions': 'আরও {0}টা প্রশ্ন',
+    '{0} free rounds left today': 'আজ আর {0}টা ফ্রি রাউন্ড বাকি',
+    'New free rounds open tomorrow.': 'কাল আবার নতুন ফ্রি রাউন্ড পাবে।',
+    'Exam today': 'আজ পরীক্ষা',
+    'days to the next exam': 'দিন পর সামনের পরীক্ষা',
+    'Ready for {0}': '{0}: সব এক জায়গায়',
+    '{0} questions in {1} chapters. Open any subject and look inside, no account needed.':
+        '{1}টি অধ্যায়ে {0}টি প্রশ্ন। যেকোনো বিষয় খুলে দেখো, অ্যাকাউন্ট লাগবে না।',
+    'Show all {0} subjects': '{0}টি বিষয়ই দেখো',
+    'Madrasah, vocational and other classes': 'মাদ্রাসা, ভোকেশনাল ও অন্যান্য ক্লাস',
+    '{0} rounds a day': 'দিনে {0} রাউন্ড',
+    Samples: 'নমুনা',
+    'Every chapter, no limit': 'সব অধ্যায়, সীমা নেই',
+    'Answers with explanations': 'ব্যাখ্যাসহ উত্তর',
+    Yes: 'হ্যাঁ',
+    'Your score and progress': 'তোমার স্কোর ও অগ্রগতি',
+    'Saved, on phone and computer': 'জমা থাকে, ফোনে ও কম্পিউটারে',
+    'Mock tests and live exams': 'মডেল টেস্ট ও লাইভ পরীক্ষা',
+    'Yes, with ranks': 'হ্যাঁ, র‍্যাংকসহ',
+    'Friends, battles and groups': 'বন্ধু, ব্যাটল ও গ্রুপ',
+    'No account': 'অ্যাকাউন্ট ছাড়া',
+    'Free account': 'ফ্রি অ্যাকাউন্টে',
+    'AI writes many of our questions, and a label tells you which. Teachers have not checked most of them yet, so if an answer looks wrong, compare it with your textbook and report it in one tap.':
+        'অনেক প্রশ্ন AI লেখে, আর কোনগুলো তা লেবেলে লেখা থাকে। বেশির ভাগ প্রশ্ন শিক্ষকেরা এখনো যাচাই করেননি। কোনো উত্তর ভুল মনে হলে পাঠ্যবইয়ের সাথে মিলিয়ে দেখো, আর এক চাপে আমাদের জানাও।',
+    'Studying here is free.': 'এখানে পড়তে টাকা লাগে না।',
+    'All you need is a mobile number and a password.': 'শুধু মোবাইল নম্বর আর একটা পাসওয়ার্ড লাগবে।',
+    '{0} questions.': '{0}টা প্রশ্ন।',
+    'Can you do it?': 'পারবে?',
+    'Choose your class and start now. No account needed.': 'তোমার ক্লাস বেছে নাও, এখনই শুরু করো। অ্যাকাউন্ট লাগবে না।',
+    'Choose your class and see what is inside.': 'তোমার ক্লাস বেছে নাও, ভেতরে কী আছে দেখো।',
+    'Prostuti is free exam practice for students in Bangladesh: {0} questions from Class 1 to BCS, in Bangla and English.':
+        'প্রস্তুতি বাংলাদেশের শিক্ষার্থীদের জন্য ফ্রি পরীক্ষার প্রস্তুতি। ১ম শ্রেণি থেকে বিসিএস, {0}টি প্রশ্ন, বাংলা ও English-এ।',
+    'With a free account, the fun part starts.': 'ফ্রি অ্যাকাউন্ট খুললে আসল মজা শুরু।',
+    'Your {0} right answers from the front page will be saved in this account.':
+        'হোম পেজে দেওয়া তোমার {0}টি সঠিক উত্তর এই অ্যাকাউন্টে জমা হবে।',
 } as const;

@@ -37,6 +37,7 @@ func Create(r *web.Request) *web.Response {
 		"open":        cfg.Registration,
 		"emailNeeded": cfg.EmailVerify,
 		"smsVerify":   cfg.SMSVerify,
+		"waiting":     actions.TrialOf(r).Right,
 		"googleLogin": cfg.GoogleLogin && services.From(r).GoogleReady,
 	})
 }
