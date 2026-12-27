@@ -1,5 +1,6 @@
 import EmptyState from '@/components/EmptyState';
 import { say, t } from '@/lib/lang';
+import { usePages } from '@/components/Pager';
 import AppLayout from '@/layouts/AppLayout';
 import type { Badge, EarnedBadge } from '@/types';
 
@@ -59,6 +60,8 @@ export default function Quests({
         window.open(c.url, '_blank', 'noopener');
     };
 
+    const { shown, pager } = usePages(quests, 12);
+
     return (
         <AppLayout title={t('Quests')}>
             <h1 className="text-2xl font-bold">{t('Quests')}</h1>
@@ -67,7 +70,7 @@ export default function Quests({
             </p>
 
             <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                {quests.map((q) => {
+                {shown.map((q) => {
                     const pct = Math.round((q.progress / q.target) * 100);
                     return (
                         <li key={q.id} className={`card p-4 ${q.completed_at ? 'bg-ok-soft' : ''}`}>
@@ -110,6 +113,7 @@ export default function Quests({
                     </li>
                 )}
             </ul>
+            {pager}
 
             <h2 className="mt-8 text-lg font-semibold">{t('Badges')}</h2>
             {badges.length === 0 ? (

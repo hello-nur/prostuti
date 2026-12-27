@@ -21,19 +21,31 @@ import (
 )
 
 type subjectPool struct {
-	Slug     string                `json:"slug"`
-	NameEn   string                `json:"name_en"`
-	NameBn   string                `json:"name_bn"`
-	On       bool                  `json:"on"`
-	Chapters []actions.PoolChapter `json:"chapters"`
+	Slug     string `json:"slug"`
+	NameEn   string `json:"name_en"`
+	NameBn   string `json:"name_bn"`
+	On       bool   `json:"on"`
+	Chapters int    `json:"chapters"`
+	Students int    `json:"students"`
+	// Ready tells whether the AI has something to write from: a chapter text or known textbook pages.
+	Ready bool `json:"ready"`
 	// MissingMCQ and MissingCQ are what filling the subject to its goals still takes.
 	MissingMCQ int `json:"missing_mcq"`
 	MissingCQ  int `json:"missing_cq"`
 	Waiting    int `json:"waiting"`
 }
 
+type Filters struct {
+	// Subject is the slug of the subject whose chapters are open on the page.
+	Subject string `json:"subject"`
+}
+
 // Index loads each part only when it is asked for: the page asks for work and batches every few seconds.
 func Index(r *web.Request) *web.Response {
+	filters, err := r.Query[Filters]()
+	if err != nil {
+		return web.Fail(err)
+	}
 	cfg, err := settings.Get(r)
 	if err != nil {
 		return web.Fail(err)
@@ -45,7 +57,15 @@ func Index(r *web.Request) *web.Response {
 
 	return inertia.Render("Admin/QuestionPools", inertia.Props{
 		"pool": cfg.Pool, "taka_per_million": cfg.AITakaPerMillion, "configured": client.Configured(), "reads_books": client.ReadsBooks(),
-		"subjects":    inertia.Lazy(func(ctx context.Context) ([]subjectPool, error) { return subjectPools(ctx, cfg.Pool) }),
+		"subjects": inertia.Lazy(func(ctx context.Context) ([]subjectPool, error) { return subjectPools(ctx, cfg.Pool) }),
+		"chapters": inertia.Lazy(func(ctx context.Context) ([]actions.PoolChapter, error) {
+			if filters.Subject == "" {
+				return []actions.PoolChapter{}, nil
+			}
+
+			return actions.PoolChapters(ctx, []string{filters.Subject}, cfg.Pool)
+		}),
+		"opened":      filters.Subject,
 		"cost":        inertia.Lazy(actions.MeasurePoolCost),
 		"tokens_used": inertia.Lazy(actions.PoolMonthTokens),
 		"work":        inertia.Lazy(actions.PoolWorkToday),
@@ -78,8 +98,10 @@ func subjectPools(ctx context.Context, pool settings.Pool) ([]subjectPool, error
 		if len(bySubject[s.Slug]) == 0 {
 			continue
 		}
-		p := subjectPool{Slug: s.Slug, NameEn: s.NameEn, NameBn: s.NameBn, On: slices.Contains(pool.Subjects, s.Slug), Chapters: bySubject[s.Slug]}
-		for _, c := range p.Chapters {
+		p := subjectPool{Slug: s.Slug, NameEn: s.NameEn, NameBn: s.NameBn, On: slices.Contains(pool.Subjects, s.Slug), Chapters: len(bySubject[s.Slug])}
+		for _, c := range bySubject[s.Slug] {
+			p.Students = c.Students
+			p.Ready = p.Ready || c.Text || c.Pages
 			p.MissingMCQ += c.MissingMCQ()
 			p.MissingCQ += c.MissingCQ()
 			p.Waiting += c.MCQWaiting + c.CQWaiting

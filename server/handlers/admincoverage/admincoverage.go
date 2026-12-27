@@ -15,6 +15,8 @@ import (
 
 type Filters struct {
 	Curriculum string `json:"curriculum"`
+	// Subject is the subject whose chapters are open on the page.
+	Subject int64 `json:"subject"`
 }
 
 type count struct {
@@ -31,13 +33,24 @@ type chapterRow struct {
 }
 
 type subjectRow struct {
-	ID         int64        `json:"id"`
-	Slug       string       `json:"slug"`
-	NameEn     string       `json:"name_en"`
-	NameBn     string       `json:"name_bn"`
-	Curriculum string       `json:"curriculum"`
-	Chapters   []chapterRow `json:"chapters"`
+	ID         int64  `json:"id"`
+	Slug       string `json:"slug"`
+	NameEn     string `json:"name_en"`
+	NameBn     string `json:"name_bn"`
+	Curriculum string `json:"curriculum"`
+	stock
 	count
+}
+
+// stock is how many of the chapters have enough questions.
+type stock struct {
+	Chapters int `json:"chapters"`
+	Full     int `json:"full"`
+}
+
+func (s *stock) add(o stock) {
+	s.Chapters += o.Chapters
+	s.Full += o.Full
 }
 
 type trackRow struct {
@@ -54,8 +67,10 @@ type levelRow struct {
 	NameEn string     `json:"name_en"`
 	NameBn string     `json:"name_bn"`
 	Tracks []trackRow `json:"tracks"`
+	stock
 }
 
+// Index sends the chapters of one subject only, the one that is open: there are far too many to send them all.
 func Index(r *web.Request) *web.Response {
 	filters, err := r.Query[Filters]()
 	if err != nil {
@@ -88,11 +103,18 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	rows := map[int64]subjectRow{}
+	open := []chapterRow{}
 	for _, s := range subjects {
-		row := subjectRow{ID: s.ID, Slug: s.Slug, NameEn: s.NameEn, NameBn: s.NameBn, Curriculum: s.Curriculum, Chapters: []chapterRow{}}
+		row := subjectRow{ID: s.ID, Slug: s.Slug, NameEn: s.NameEn, NameBn: s.NameBn, Curriculum: s.Curriculum}
 		for _, c := range s.Chapters {
 			n := counts[c.ID]
-			row.Chapters = append(row.Chapters, chapterRow{ID: c.ID, Number: c.Number, Name: c.Name, Curriculum: c.Curriculum, count: n})
+			if s.ID == filters.Subject {
+				open = append(open, chapterRow{ID: c.ID, Number: c.Number, Name: c.Name, Curriculum: c.Curriculum, count: n})
+			}
+			row.Chapters++
+			if n.Published >= cfg.CoverageTarget {
+				row.Full++
+			}
 			row.Published += n.Published
 			row.Review += n.Review
 		}
@@ -116,13 +138,24 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	tree := []levelRow{}
+	all, counted := stock{}, map[int64]bool{}
 	for _, l := range levels {
 		level := levelRow{ID: l.ID, NameEn: l.NameEn, NameBn: l.NameBn, Tracks: []trackRow{}}
+		inLevel := map[int64]bool{}
 		for _, t := range l.Tracks {
 			track := trackRow{ID: t.ID, NameEn: t.NameEn, NameBn: t.NameBn, Active: t.Active, Gaps: gaps[t.ID], Subjects: []subjectRow{}}
 			for _, s := range t.Subjects {
-				if row, ok := rows[s.ID]; ok && len(row.Chapters) > 0 {
+				if row, ok := rows[s.ID]; ok && row.Chapters > 0 {
 					track.Subjects = append(track.Subjects, row)
+					// Groups share subjects, which count once.
+					if !inLevel[s.ID] {
+						inLevel[s.ID] = true
+						level.add(row.stock)
+					}
+					if !counted[s.ID] {
+						counted[s.ID] = true
+						all.add(row.stock)
+					}
 				}
 			}
 			if len(track.Subjects) > 0 {
@@ -138,6 +171,8 @@ func Index(r *web.Request) *web.Response {
 	return inertia.Render("Admin/Coverage", inertia.Props{
 		"canSwitch": user.Can(r, permissions.SyllabusEdit, models.Anywhere),
 		"levels":    tree,
+		"total":     all,
+		"chapters":  open,
 		"target":    cfg.CoverageTarget,
 		"curricula": cfg.Curricula,
 		"filters":   filters,

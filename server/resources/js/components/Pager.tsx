@@ -10,8 +10,7 @@ const lists = () => [...document.querySelectorAll('[data-list], main')];
 const placeOf = (pager: HTMLElement | null) => lists().indexOf(pager!.closest('[data-list], main')!);
 
 /** Brings the start of a list into view, below the header that stays on top of the page. */
-function scrollToList(index: number) {
-    const list = lists()[index];
+function scrollTo(list?: Element | null) {
     if (list)
         window.scrollTo({
             top: list.getBoundingClientRect().top + window.scrollY - 80,
@@ -119,7 +118,7 @@ export default function Pager({
                     aria-label={label}
                     // Turning the page draws it anew, so the list is found again by its place among the lists.
                     onStart={() => (at.current = placeOf(nav.current))}
-                    onSuccess={() => setTimeout(() => scrollToList(at.current))}
+                    onSuccess={() => setTimeout(() => scrollTo(lists()[at.current]))}
                 >
                     {text}
                 </Link>
@@ -169,9 +168,10 @@ export function usePages<T>(items: T[], size: number, key = '') {
                         className={look}
                         aria-label={label}
                         onClick={() => {
-                            const list = placeOf(nav.current);
+                            // Without a [data-list] around it, the list is what stands right above the page numbers.
+                            const list = nav.current?.closest('[data-list]') ?? nav.current?.previousElementSibling;
                             setAt({ key, page: n });
-                            setTimeout(() => scrollToList(list));
+                            setTimeout(() => scrollTo(list));
                         }}
                     >
                         {text}

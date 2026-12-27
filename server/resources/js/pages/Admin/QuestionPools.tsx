@@ -2,6 +2,7 @@ import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { batchTitle, callProblem, Spinner, StatusChip } from '@/components/AIBatchParts';
 import { dateText } from '@/components/format';
+import { usePages } from '@/components/Pager';
 import AdminLayout from '@/layouts/AdminLayout';
 import { refresh, useLive } from '@/lib/live';
 import type { AIBatch } from '@/types';
@@ -40,7 +41,10 @@ interface SubjectPool {
     name_en: string;
     name_bn: string;
     on: boolean;
-    chapters: PoolChapter[];
+    chapters: number;
+    students: number;
+    /** The AI can write for it: a chapter has a text or known textbook pages. */
+    ready: boolean;
     missing_mcq: number;
     missing_cq: number;
     waiting: number;
@@ -49,6 +53,9 @@ interface SubjectPool {
 /** What the AI does for a chapter, or how that ended: reading its pages, or writing one type of question. */
 interface Work {
     chapter_id: number;
+    subject: string;
+    number: number;
+    chapter: string;
     kind: 'book' | 'mcq' | 'cq';
     status: AIBatch['status'];
     /** Pages read or questions saved, of total. */
@@ -65,6 +72,8 @@ const taka = (v: number) => '৳' + (v >= 100 ? Math.round(v).toLocaleString() :
 export default function QuestionPools({
     pool,
     subjects,
+    chapters,
+    opened,
     cost,
     tokens_used,
     taka_per_million,
@@ -75,6 +84,9 @@ export default function QuestionPools({
 }: {
     pool: Pool;
     subjects: SubjectPool[];
+    /** The chapters of the opened subject. */
+    chapters: PoolChapter[];
+    opened: string;
     cost: { mcq: number; cq: number; measured: boolean };
     tokens_used: number;
     taka_per_million: number;
@@ -95,9 +107,9 @@ export default function QuestionPools({
         const last = counted.current;
         counted.current = { got, subjects };
         // Pressing a button brings the whole page, with the stock in it.
-        if (last.got !== got && last.subjects === subjects) refresh(['subjects', 'cost', 'tokens_used']);
+        if (last.got !== got && last.subjects === subjects) refresh(['subjects', 'chapters', 'cost', 'tokens_used']);
     }, [got, subjects]);
-    const [open, setOpen] = useState<string | null>(null);
+    const [open, setOpen] = useState(opened);
     const [search, setSearch] = useState('');
     const priceOf = (s: SubjectPool) =>
         ((s.missing_mcq * cost.mcq + s.missing_cq * cost.cq) / 1_000_000) * taka_per_million;
@@ -109,8 +121,14 @@ export default function QuestionPools({
     const shown = subjects.filter((s) =>
         `${s.name_en} ${s.name_bn} ${s.slug}`.toLowerCase().includes(search.trim().toLowerCase()),
     );
-    // Subjects whose chapters the AI can write from: they have a chapter text or known textbook pages.
-    const ready = subjects.filter((s) => s.chapters.some((c) => c.text || c.pages)).map((s) => s.slug);
+    const list = usePages(shown, 25, search);
+    const table = usePages(chapters, 20, opened);
+    const show = (slug: string) => {
+        setOpen(open === slug ? '' : slug);
+        if (open !== slug && opened !== slug)
+            router.reload({ data: { subject: slug }, only: ['chapters', 'opened'], preserveErrors: true });
+    };
+    const ready = subjects.filter((s) => s.ready).map((s) => s.slug);
     const allReady = ready.every((slug) => form.data.subjects.includes(slug));
     const toggle = (slug: string) =>
         form.setData(
@@ -176,7 +194,7 @@ export default function QuestionPools({
                 </p>
             )}
 
-            {now.length > 0 && <WorkingNow work={now} subjects={subjects} />}
+            {now.length > 0 && <WorkingNow work={now} />}
 
             <form
                 className="mt-6 grid grid-cols-1 gap-4 text-sm"
@@ -271,10 +289,10 @@ export default function QuestionPools({
                         onChange={(e) => setSearch(e.target.value)}
                     />
                     <ul className="mt-2 divide-y divide-line">
-                        {shown.map((s) => (
+                        {list.shown.map((s) => (
                             <li key={s.slug} className="py-2">
                                 <div className="flex flex-wrap items-center gap-3">
-                                    <label className="flex min-w-0 flex-1 items-center gap-2">
+                                    <label className="flex min-w-0 basis-full items-center gap-2 sm:flex-1 sm:basis-0">
                                         <input
                                             type="checkbox"
                                             className="size-4 accent-[var(--color-pri)]"
@@ -287,7 +305,7 @@ export default function QuestionPools({
                                         </span>
                                     </label>
                                     <span className="text-xs text-mute">
-                                        {(s.chapters[0]?.students ?? 0) > 0 && `${s.chapters[0].students} students · `}
+                                        {s.students > 0 && `${s.students} students · `}
                                         {s.missing_mcq + s.missing_cq === 0
                                             ? 'Full'
                                             : `${s.missing_mcq} + ${s.missing_cq} CQ to write, ${taka(priceOf(s))}`}
@@ -297,12 +315,17 @@ export default function QuestionPools({
                                         type="button"
                                         className="text-pri hover:underline"
                                         aria-expanded={open === s.slug}
-                                        onClick={() => setOpen(open === s.slug ? null : s.slug)}
+                                        onClick={() => show(s.slug)}
                                     >
-                                        {open === s.slug ? 'Hide' : `${s.chapters.length} chapters`}
+                                        {open === s.slug ? 'Hide' : `${s.chapters} chapters`}
                                     </button>
                                 </div>
-                                {open === s.slug && (
+                                {open === s.slug && opened !== s.slug && (
+                                    <p className="mt-2 text-mute" role="status">
+                                        Loading chapters…
+                                    </p>
+                                )}
+                                {open === s.slug && opened === s.slug && (
                                     <div className="mt-2 overflow-x-auto">
                                         <table className="w-full text-left">
                                             <thead className="text-xs text-mute">
@@ -316,7 +339,7 @@ export default function QuestionPools({
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-line">
-                                                {s.chapters.map((c) => (
+                                                {table.shown.map((c) => (
                                                     <tr key={c.id}>
                                                         <td className="p-2">
                                                             {c.number}. {c.name}
@@ -365,11 +388,13 @@ export default function QuestionPools({
                                                 ))}
                                             </tbody>
                                         </table>
+                                        {table.pager}
                                     </div>
                                 )}
                             </li>
                         ))}
                     </ul>
+                    {list.pager}
                 </div>
             </form>
 
@@ -406,14 +431,8 @@ function Stock({ have, goal, wait }: { have: number; goal: number; wait: number 
 }
 
 /** Everything the AI is working on, with how far it is. */
-function WorkingNow({ work, subjects }: { work: Work[]; subjects: SubjectPool[] }) {
-    const nameOf = (id: number) => {
-        for (const s of subjects) {
-            const c = s.chapters.find((x) => x.id === id);
-            if (c) return `${s.name_en} · ${c.number}. ${c.name}`;
-        }
-        return `Chapter #${id}`;
-    };
+function WorkingNow({ work }: { work: Work[] }) {
+    const nameOf = (w: Work) => `${w.subject} · ${w.number}. ${w.chapter}`;
 
     return (
         <section className="card mt-4 p-4 text-sm" aria-label="The AI is working on">
@@ -422,13 +441,13 @@ function WorkingNow({ work, subjects }: { work: Work[]; subjects: SubjectPool[] 
                 {work.map((w) => (
                     <li key={w.chapter_id + w.kind}>
                         <div className="flex flex-wrap justify-between gap-x-3">
-                            <span className="font-medium">{nameOf(w.chapter_id)}</span>
+                            <span className="font-medium">{nameOf(w)}</span>
                             <Progress work={w} />
                         </div>
                         <div
                             className="mt-1 h-1.5 overflow-hidden rounded-full bg-line"
                             role="progressbar"
-                            aria-label={nameOf(w.chapter_id)}
+                            aria-label={nameOf(w)}
                             aria-valuemin={0}
                             aria-valuemax={w.total}
                             aria-valuenow={w.done}
