@@ -60,7 +60,7 @@ func TestThePublicSyllabusIsPlainHTMLWithOnlyPublishedQuestions(t *testing.T) {
 	page.AssertSee("<title>" + *chapter.NameBn + " (" + chapter.Name + ") MCQ")
 
 	student := client.Create(factories.Student)
-	client.ActingAs(&student).Get("/learn/ssc/ssc-science/ssc_phy/2").AssertOK().AssertSee(`href="/subjects/ssc_phy"`)
+	client.ActingAs(&student).Get("/learn/ssc/ssc-science/ssc_phy/2").AssertOK().AssertSee(`href=\"/subjects/ssc_phy\"`)
 
 	sitemap := client.Get("/sitemap.xml").AssertOK().AssertHeader("Content-Type", "application/xml; charset=utf-8")
 	sitemap.AssertSee("/learn/ssc/ssc-science/ssc_phy/2</loc>").AssertDontSee("/ssc_phy/99<")
