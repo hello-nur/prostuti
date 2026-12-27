@@ -130,7 +130,7 @@ func TestStudentsWriteOnlyToFriendsOfTheirAge(t *testing.T) {
 	}
 	client.ActingAs(&b).Get(page).AssertOK().AssertProp("auth.user.unread_chats", 0).AssertProp("chat.typed", false)
 	client.AssertDatabaseMissing("inbox_messages", db.Values{"user_id": b.ID, "url": page, "read_at": nil})
-	client.ActingAs(&a).Get(page).AssertProp("chat.seen_id", lastChat(t, client).ID)
+	client.ActingAs(&a).Get(page).AssertProp("chat.seen_id", lastChat(t, client).ID).AssertProp("chat.messages.1.seen", true)
 
 	// Once they are no longer friends the messages stay but nobody can write.
 	if _, err := db.Table("friendships").WhereEq("user_id", a.ID).Delete(client.Context()); err != nil {
@@ -344,6 +344,39 @@ func TestTheAppHasTheSameChats(t *testing.T) {
 	other.PutJSON(at, map[string]any{"stopped": false}).AssertNoContent()
 	app.GetJSON(at).AssertJSONPath("chat.open", true)
 	tokenBrowser(t, client, &admin).GetJSON("/api/v1/chats").AssertForbidden()
+}
+
+func TestFriendsSeeWhoIsHereAndWriting(t *testing.T) {
+	client := tests.New(t)
+	a, b, stranger := client.Create(factories.Student), client.Create(factories.Student), client.Create(factories.Student)
+	makeFriends(t, client, &a, &b)
+	chat := chatWith(t, client, &a, &b)
+	page := fmt.Sprintf("/chats/%d", chat.ID)
+	listed := func(on bool) {
+		t.Helper()
+		if _, err := db.Exec(client.Context(), `update students set listed = ?, last_seen_at = now() where user_id = ?`, on, b.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	listed(true)
+	client.ActingAs(&b).From(page).Post(page+"/messages", url.Values{"ready": {"0"}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&a).Get(page).AssertProp("chat.online", true).AssertProp("chat.typing", false).AssertProp("chats.0.online", true)
+
+	client.ActingAs(&stranger).Post(page+"/typing", nil).AssertNotFound()
+	client.ActingAs(&b).Post(page+"/typing", nil).AssertNoContent()
+	client.ActingAs(&a).Get(page).AssertProp("chat.typing", true)
+	client.ActingAs(&b).Get(page).AssertProp("chat.typing", false)
+	client.ActingAs(&b).From(page).Post(page+"/messages", url.Values{"ready": {"0"}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&a).Get(page).AssertProp("chat.typing", false)
+
+	// Someone who hid themselves from other students is never shown as online, and nobody is in a stopped chat.
+	listed(false)
+	client.ActingAs(&a).Get(page).AssertProp("chat.online", false).AssertProp("chats.0.online", false)
+	listed(true)
+	tokenBrowser(t, client, &b).PostJSON("/api/v1"+page+"/typing", map[string]any{}).AssertNoContent()
+	tokenBrowser(t, client, &a).GetJSON("/api/v1"+page).AssertJSONPath("chat.typing", true).AssertJSONPath("chat.online", true)
+	client.ActingAs(&b).Put(page, url.Values{"stopped": {"1"}})
+	client.ActingAs(&a).Get(page).AssertProp("chat.online", false).AssertProp("chat.typing", false)
 }
 
 // aged moves the times of a message and its file into the past, as if they were sent long ago.

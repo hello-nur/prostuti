@@ -5,6 +5,7 @@ import (
 	"app/handlers/chatmessagereports"
 	"app/handlers/chatmessages"
 	"app/handlers/chats"
+	"app/handlers/chattyping"
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -134,6 +135,7 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Get("/chats/{chat}", chats.Show).Middleware(middleware.ThrottlePerMinute(120).WithBucket("api-chat-views"))
 		route.Put("/chats/{chat}", chats.Update)
 		route.Post("/chats/{chat}/messages", chatmessages.Store).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-chat-messages")).Limits(chatmessages.Limits)
+		route.Post("/chats/{chat}/typing", chattyping.Store).Middleware(middleware.ThrottlePerMinute(40).WithBucket("api-chat-typing"))
 		route.Delete("/chats/{chat}/messages/{message}", chatmessages.Destroy)
 		route.Post("/chats/{chat}/messages/{message}/reports", chatmessagereports.Store).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-chat-reports"))
 		route.Post("/groups", api.CreateGroup).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-groups"))

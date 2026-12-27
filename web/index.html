@@ -115,6 +115,36 @@ textarea.in{min-height:96px;resize:vertical}
 .mact button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 12px;min-height:34px;font-size:13px;color:var(--mute)}
 .composer{position:sticky;bottom:calc(66px + var(--sab));display:flex;gap:8px;padding:10px 0;background:var(--bg)}
 .composer textarea{min-height:48px;max-height:140px}
+/* private chats: a full screen of messages with the box at the bottom, as in the messaging apps people know */
+main:has(#dmLog){display:flex;flex-direction:column;padding:0 10px}
+.top:has(+main #dmLog){margin-bottom:0}
+#dmLog{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:10px 0 4px}
+.dmrow{display:flex;flex-direction:column;align-items:flex-start;margin-bottom:2px}.dmrow.me{align-items:flex-end}.dmrow.end{margin-bottom:10px}
+.msg.dm{display:block;border:0;margin:0;max-width:82%;padding:8px 12px;text-align:start;line-height:1.4;overflow-wrap:anywhere;white-space:pre-line;border-radius:18px;box-shadow:0 1px 1px rgb(0 0 0/.08)}
+.msg.dm::after{content:"";display:block;clear:both}
+.dmrow.end .msg.u{border-bottom-right-radius:5px}.dmrow.end .msg.a{border-bottom-left-radius:5px}
+.msg.dm img{display:block;max-width:100%;width:auto;height:auto;max-height:320px;border-radius:14px}
+.msg.dm.pic{padding:4px}.msg.dm.pic>span:not(.at){padding:0 8px}.msg.dm.pic .at{margin-right:8px}
+.msg.dm .when,.msg.dm .dim{display:block;font-size:12px;opacity:.8;margin-top:3px}
+.msg.dm .at{float:right;display:flex;align-items:center;gap:4px;font-size:11.5px;line-height:1;opacity:.8;margin:8px 0 0 12px}
+.dmday{align-self:center;background:var(--card);color:var(--mute);border-radius:99px;padding:3px 12px;font-size:12.5px;font-weight:600;margin:8px 0 12px;box-shadow:0 1px 1px rgb(0 0 0/.06)}
+.dmnote{align-self:center;max-width:420px;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:var(--amber-soft);font-size:12.5px;text-align:center}
+.msg.dots{display:flex;gap:4px;padding:13px 14px}.msg.dots::after{display:none}.msg.dots i{width:8px;height:8px;border-radius:50%;background:var(--mute);animation:dots 1s infinite}.msg.dots i:nth-child(2){animation-delay:.15s}.msg.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dots{50%{transform:translateY(-5px)}}
+#dmFoot{position:sticky;bottom:0;background:var(--bg);padding:6px 0 calc(8px + var(--sab))}
+#dmReady{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-height:180px;overflow-y:auto}#dmReady[hidden]{display:none}
+#dmReady.line{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;margin-bottom:8px;scrollbar-width:none}
+#dmReady .chip{flex:none;min-height:40px;padding:6px 14px;color:var(--pri);border-color:var(--pri)}
+.dmbad{margin:0 0 8px;padding:8px 12px;border-radius:12px;background:var(--red-soft);color:var(--red);font-size:14px}
+.dmbox{display:flex;align-items:flex-end;gap:8px}
+.dmbox .in2{flex:1;display:flex;align-items:flex-end;background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:0 4px 0 14px}.dmbox .in2:focus-within{border-color:var(--pri)}
+.dmbox textarea{flex:1;border:0;outline:0;background:none;resize:none;padding:10px 0;font-size:16px;line-height:24px;max-height:128px}
+.dmsend{flex:none;width:47px;height:47px;border:0;border-radius:50%;background:var(--pri);color:var(--pri-ink);display:grid;place-items:center}.dmsend:disabled{opacity:.45}
+.face{position:relative;flex:none;width:44px;height:44px;border-radius:50%;background:var(--pri-soft);color:var(--pri);display:grid;place-items:center;font-size:18px;font-weight:700}
+.face i{position:absolute;right:0;bottom:0;width:13px;height:13px;border-radius:50%;background:var(--ok);border:2px solid var(--card)}
+.dmwho{display:flex;align-items:center;gap:10px}.dmwho .face{width:38px;height:38px;font-size:16px}.dmwho>span:last-child{overflow:hidden;text-overflow:ellipsis}.dmwho small{display:block;font-size:12.5px;font-weight:500;opacity:.85}.dmwho small:empty{display:none}
+.modal.photo{background:rgb(0 0 0/.92)}.modal.photo .sheet{background:none;padding:0;max-width:none;height:100%;max-height:none;border-radius:0}
+@media (prefers-reduced-motion:reduce){.msg.dots i{animation:none}}
 .empty{text-align:center;padding:28px 12px;color:var(--mute)}
 .empty .art{font-size:44px;margin-bottom:8px}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--sab));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;max-width:90vw;box-shadow:var(--shadow)}

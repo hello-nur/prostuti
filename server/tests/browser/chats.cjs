@@ -245,12 +245,26 @@ async function run(browser) {
     await expect(rafi.locator('ol').getByText('Yes, chapter 2')).toHaveCount(1);
     step('A message that did not go is sent again');
     await app.locator('#chText').fill('ঠিক আছে');
+    await expect(rafi.locator('h2 + p')).toHaveText('typing…');
+    await rafi.screenshot({ path: `${OUT}/web-chat-typing.png` });
     await expect(app.locator('[role=log]').getByText('Yes, chapter 2')).toBeVisible();
     await expect(app.locator('#chText')).toHaveValue('ঠিক আছে');
     await shot(app, 'app-chat');
     await shot(rafi, 'web-chat');
     await rafi.setViewportSize(PHONE.viewport);
     await shot(rafi, 'web-chat-phone');
+    // On a phone the chat covers the screen, and its box stays inside it.
+    const box = await rafi.getByLabel('Write a message').boundingBox();
+    if (box.y + box.height > PHONE.viewport.height) throw new Error('the box is below the screen');
+    await rafi.locator('ol img').first().click();
+    await expect(rafi.getByRole('dialog', { name: 'homework.jpg' })).toBeVisible();
+    await rafi.getByRole('button', { name: 'Close' }).click();
+    await expect(rafi.getByRole('dialog', { name: 'homework.jpg' })).toHaveCount(0);
+    await rafi.locator('ol').getByText('Yes, chapter 2').click();
+    await expect(rafi.getByRole('button', { name: 'Delete' })).toBeVisible();
+    await rafi.screenshot({ path: `${OUT}/web-chat-options-phone.png` });
+    await rafi.getByRole('button', { name: 'Chat options' }).click();
+    await expect(rafi.getByRole('button', { name: 'Stop messages' })).toBeVisible();
     await rafi.goto(BASE + '/chats');
     await shot(rafi, 'web-chats-phone');
     await rafi.setViewportSize(DESK.viewport);
@@ -302,6 +316,31 @@ async function run(browser) {
     await boss.getByRole('link', { name: /Salma Akter and Rafi Hasan/ }).click();
     await expect(boss.getByText('question 4')).toBeVisible();
     step('A teacher writes with a student and the admin, and staff can read the class chat');
+
+    // Older messages come in above, and what was being read stays in sight.
+    sql(`insert into chat_messages (chat_id, user_id, kind, body, created_at, updated_at)
+        select c.id, ${rafiId}, 'text', 'Line ' || n, now() - interval '1 day', now() from chats c, generate_series(1, 90) n
+        where c.kind = 'friends' order by n`);
+    const friends = await rafi.goto(BASE + '/chats').then(() => rafi.getByRole('link', { name: /মিতু রহমান/ }));
+    await friends.click();
+    await expect(rafi.locator('ol').getByText('Line 90', { exact: true })).toBeInViewport();
+    await rafi.getByRole('button', { name: 'Show older messages' }).click();
+    await expect(rafi.locator('ol').getByText('Line 1', { exact: true })).toBeAttached();
+    await expect(rafi.locator('ol').getByText('Line 42', { exact: true })).toBeInViewport();
+    await rafi.getByRole('button', { name: 'Go to the last message' }).click();
+    await expect(rafi.locator('ol').getByText('Line 90', { exact: true })).toBeInViewport();
+    await app.goto(APP);
+    await app.emulateMedia({ colorScheme: 'dark' });
+    await app.evaluate("window.__pushOpen('/chats')");
+    await app.locator('[data-a="chOpen"]').first().click();
+    const line = (n) => app.locator('[role=log]').getByText('Line ' + n, { exact: true });
+    await expect(line(90)).toBeInViewport();
+    await app.screenshot({ path: `${OUT}/app-chat-dark.png` });
+    await app.evaluate(() => scrollTo(0, 0));
+    await app.locator('[data-a="chOlder"]').click();
+    await expect(line(1)).toBeAttached();
+    await expect(line(42)).toBeInViewport();
+    step('Older messages load without losing the place');
 }
 
 (async () => {
