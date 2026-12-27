@@ -18,5 +18,5 @@
 {{else}}
 <p class="card mt-6 p-6 text-center text-mute">No upcoming papers have been announced yet.</p>
 {{end}}
-{{if .Learn}}<p class="mt-6"><a href="/learn/{{.Level.Slug}}/{{.Track.Slug}}" class="text-pri hover:underline">Practise {{.Track.NameEn}} subjects free →</a></p>{{end}}
+{{if .Learn}}<p class="mt-6"><a href="/learn/{{.Level.Slug}}/{{.Track.Slug}}" class="text-pri hover:underline">{{if eq .Language "bn"}}<span lang="bn">{{.Track.NameBn}} বিভাগের বিষয়গুলো ফ্রি অনুশীলন করো →</span>{{else}}Practise {{.Track.NameEn}} subjects free →{{end}}</a></p>{{end}}
 {{end}}

@@ -150,6 +150,7 @@ func TestJobStudentsPractiseEachMonthsCurrentAffairs(t *testing.T) {
 	})))
 	client.ActingAs(&jobSeeker).Get("/current-affairs").AssertOK().AssertInertia("CurrentAffairs").
 		AssertProp("topics.0.name", "January 2027 · জানুয়ারি ২০২৭").
+		AssertProp("topics.0.subject_bn", bd.NameBn).
 		AssertProp("topics.1.questions", 120)
 	client.ActingAs(&jobSeeker).Post("/tests", url.Values{
 		"mode": {"practice"}, "subject_ids[0]": {id(bd.ID)}, "topic_ids[0]": {id(topic.ID)}, "count": {"100"},

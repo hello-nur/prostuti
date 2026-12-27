@@ -1883,6 +1883,7 @@ export const bn = {
     'For example SSC 2027': 'যেমন এসএসসি ২০২৭',
     'From everyone’s answers together. No names are shown.': 'সবার উত্তর মিলিয়ে। কারও নাম দেখানো হয় না।',
     'Goal reached! Everyone who helped gets a badge.': 'লক্ষ্য পূরণ! যারা সাহায্য করেছে, সবাই ব্যাজ পাবে।',
+    'Group practice': 'গ্রুপ অনুশীলন',
     'Group practice gives everyone the same questions, each in their own time. A live battle starts now.':
         'গ্রুপ অনুশীলনে সবাই একই প্রশ্ন পায়, যে যার সময়ে। লাইভ ব্যাটল এখনই শুরু হয়।',
     'Group settings': 'গ্রুপের সেটিংস',

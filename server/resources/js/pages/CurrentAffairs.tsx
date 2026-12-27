@@ -2,7 +2,7 @@ import { router } from '@inertiajs/react';
 import { usePages } from '@/components/Pager';
 import { useState } from 'react';
 import EmptyState from '@/components/EmptyState';
-import { t } from '@/lib/lang';
+import { pick, say, t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
 
 interface Topic {
@@ -11,6 +11,7 @@ interface Topic {
     month: string;
     subject_id: ID;
     subject: string;
+    subject_bn: string;
     questions: number;
 }
 
@@ -52,9 +53,9 @@ export default function CurrentAffairs({ topics, setSize }: { topics: Topic[]; s
                     {shown.map((topic) => (
                         <li key={topic.topic_id} className="flex flex-wrap items-center gap-3 p-4">
                             <span className="min-w-0 flex-1">
-                                <span className="block font-semibold">{topic.name}</span>
+                                <span className="block font-semibold">{pick(topic.name)}</span>
                                 <span className="text-sm text-mute">
-                                    {t('{0} · {1} questions', topic.subject, topic.questions)}
+                                    {t('{0} · {1} questions', say(topic.subject, topic.subject_bn), topic.questions)}
                                 </span>
                             </span>
                             <button

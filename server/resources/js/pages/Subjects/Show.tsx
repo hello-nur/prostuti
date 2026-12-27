@@ -1,7 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/AppLayout';
-import { language, say, t } from '@/lib/lang';
+import { say, t } from '@/lib/lang';
 import ConceptCard from '@/components/ConceptCard';
 import EmptyState from '@/components/EmptyState';
 import Icon from '@/components/Icon';
@@ -130,10 +130,6 @@ export default function Show({
                     <SubjectArt slug={subject.slug} icon={subject.icon} className="h-18 w-24 shrink-0" />
                     <div className="min-w-0 flex-1">
                         <h1 className="text-2xl font-bold">{name}</h1>
-                        {/* The board prints both names, so students meet the other one here. */}
-                        {subject.name_en !== subject.name_bn && (
-                            <p className="text-mute">{language === 'bn' ? subject.name_en : subject.name_bn}</p>
-                        )}
                     </div>
                 </div>
                 {!subject.one_version && hasVersions && (

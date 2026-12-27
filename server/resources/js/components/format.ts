@@ -29,6 +29,7 @@ const titleStart: [RegExp, () => string][] = [
     [/^AI practice: /, () => `${t('AI practice')}: `],
     [/^AI test: /, () => `${t('AI test')}: `],
     [/^Battle: /, () => `${t('Battle')}: `],
+    [/^Group practice: /, () => `${t('Group practice')}: `],
     [/^Daily Dose /, () => `${t('Daily Dose')} `],
     [/^Review /, () => `${t('Review')} `],
     [/^Placement test$/, () => t('Placement test')],
@@ -40,7 +41,10 @@ export function testTitle(title: string): string {
     if (language === 'en') return title;
     const start = titleStart.find(([match]) => match.test(title));
     if (start) {
-        return title.replace(start[0], start[1]()).replace(/(\d{1,2}) ([A-Z][a-z]{2})$/, (all, day: string, month) => {
+        const shown = title
+            .replace(start[0], start[1]())
+            .replace(/ and (\d+) more(?= \(|$)/, (_, n: string) => ` ${t('and {0} more', n)}`);
+        return shown.replace(/(\d{1,2}) ([A-Z][a-z]{2})$/, (all, day: string, month) => {
             const at = new Date(`${day} ${month} 2024`);
             return Number.isNaN(at.getTime())
                 ? all

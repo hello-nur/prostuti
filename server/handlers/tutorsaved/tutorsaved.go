@@ -12,6 +12,8 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
+	"app/actions"
+	"app/lang"
 	"app/models"
 )
 
@@ -30,6 +32,7 @@ type savedAnswer struct {
 type subjectOption struct {
 	Slug   string `db:"slug" json:"slug"`
 	NameEn string `db:"name_en" json:"name_en"`
+	NameBn string `db:"name_bn" json:"name_bn"`
 }
 
 type Filters struct {
@@ -76,8 +79,16 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	titles := make([]*string, len(answers))
+	for i := range answers {
+		titles[i] = &answers[i].ChatTitle
+	}
+	if err := actions.SubjectsIn(r, lang.BanglaPage(r), titles...); err != nil {
+		return web.Fail(err)
+	}
+
 	// Subjects the student has saved answers in, for the filter.
-	subjects, err := db.Select[subjectOption](r, `select distinct s.slug, s.name_en
+	subjects, err := db.Select[subjectOption](r, `select distinct s.slug, s.name_en, s.name_bn
 		from tutor_messages a join tutor_chats c on c.id = a.chat_id join subjects s on s.slug = c.subject
 		where a.user_id = ? and a.bookmarked and a.role = 'assistant' order by s.name_en`, user.ID)
 	if err != nil {

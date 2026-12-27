@@ -1358,7 +1358,7 @@ VIEWS.cqbank = function () {
   if (d == null) html += '<div class="empty"><span class="spin"></span></div>';
   else if (d.error) html += '<div class="empty"><div class="art">📡</div>' + esc(d.error) + "</div>";
   else if (!d.list.length) html += '<div class="empty">' + L("No creative questions for your group yet.", "তোমার গ্রুপের জন্য এখনো সৃজনশীল প্রশ্ন নেই।") + "</div>";
-  else html += d.list.map((q, i) => '<button class="card" style="width:100%;text-align:start;display:block" data-a="cqWrite" data-i="' + i + '"><span class="tiny mute">' + esc(q.subject + " · " + q.chapter) + '</span><div class="small" style="margin-top:4px">' + esc(preview(q.stem)) + "</div></button>").join("");
+  else html += d.list.map((q, i) => '<button class="card" style="width:100%;text-align:start;display:block" data-a="cqWrite" data-i="' + i + '"><span class="tiny mute">' + esc((bn() ? q.subject_bn || q.subject : q.subject) + " · " + q.chapter) + '</span><div class="small" style="margin-top:4px">' + esc(preview(q.stem)) + "</div></button>").join("");
   return {
     title, nav: false, html,
     after: () => {
@@ -1433,7 +1433,7 @@ VIEWS.snap = function (p) {
   } else if (s.status === "pending") html = '<div class="card row"><span class="spin"></span><b>' + L("Reading your question…", "তোমার প্রশ্ন পড়া হচ্ছে…") + "</b></div>";
   else if (s.status === "failed") html = '<div class="card">' + L("We could not read a question in this photo. Try again with the page flat, in good light. It does not count against today's limit.", "এই ছবিতে প্রশ্ন পড়া যায়নি। পাতা সমান রেখে ভালো আলোয় আবার চেষ্টা করো। আজকের সীমায় গণনা হবে না।") + '</div><button class="btn block" data-a="snapNew">' + L("Try again", "আবার চেষ্টা") + "</button>";
   else {
-    html = '<div class="card cq">' + (s.chapter ? '<div class="tiny mute">' + esc((s.subject ? s.subject.name_en + " · " : "") + s.chapter.number + ". " + s.chapter.name) + "</div>" : "") + "<b>" + esc(s.read || "") + "</b><h3>" + L("Step by step", "ধাপে ধাপে") + "</h3>" + md(s.steps || "") +
+    html = '<div class="card cq">' + (s.chapter ? '<div class="tiny mute">' + esc((s.subject ? (bn() ? s.subject.name_bn : s.subject.name_en) + " · " : "") + s.chapter.number + ". " + s.chapter.name) + "</div>" : "") + "<b>" + esc(s.read || "") + "</b><h3>" + L("Step by step", "ধাপে ধাপে") + "</h3>" + md(s.steps || "") +
       (s.answer ? '<p class="small" style="background:var(--pri-soft);padding:8px;border-radius:10px"><b>' + L("Answer: ", "উত্তর: ") + "</b>" + esc(s.answer) + "</p>" : "") + "</div>";
     html += (s.similar || []).map((it, i) => '<div class="card"><div class="small"><b>' + N(i + 1) + ".</b> " + esc(it.stem) + ' <span class="pill' + (it.unreviewed ? " r" : "") + '">' + (it.unreviewed ? L("AI-made, not yet checked", "এআই-তৈরি, যাচাই হয়নি") : L("From the bank", "প্রশ্ন ব্যাংক")) + "</span></div>" +
       it.options.map((o, j) => '<button class="btn line block" style="margin-top:6px;text-align:start' + (p.picked && p.picked[i] != null ? (j === it.answer ? ";border-color:var(--pri);background:var(--pri-soft)" : j === p.picked[i] ? ";border-color:var(--red)" : "") : "") + '" data-a="snapTry" data-i="' + i + '" data-j="' + j + '">' + esc(o) + "</button>").join("") +

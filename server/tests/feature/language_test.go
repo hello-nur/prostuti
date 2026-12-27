@@ -1,13 +1,18 @@
 package feature_test
 
 import (
+	"errors"
 	"net/url"
 	"testing"
+	"time"
 
 	"go.laravel.com/db"
+	"go.laravel.com/model"
 
+	"app/actions"
 	"app/database/factories"
 	"app/lang"
+	"app/models"
 	"app/settings"
 	"app/tests"
 )
@@ -80,4 +85,42 @@ func TestMessagesComeInTheStudentsLanguage(t *testing.T) {
 	saves("Profile saved.")
 	client.ActingAs(&student).From("/profile").Put("/profile", url.Values{"name": {""}}).
 		AssertProp("errors.name", "The name field is required.")
+}
+
+func TestSavedTitlesNameSubjectsInTheReadersLanguage(t *testing.T) {
+	client := tests.New(t)
+	for _, c := range []struct{ en, bn string }{
+		{"Practice: Physics", "Practice: পদার্থবিজ্ঞান"},
+		{"Mock test: Physics, Chemistry and 2 more", "Mock test: পদার্থবিজ্ঞান, রসায়ন and 2 more"},
+		{"Practice: Physics (Dhaka board 2023)", "Practice: পদার্থবিজ্ঞান (Dhaka board 2023)"},
+		// A comma inside a subject's name does not split it.
+		{"AI test: Finance, Banking & Insurance, Physics", "AI test: ফিন্যান্স, ব্যাংকিং ও বিমা, পদার্থবিজ্ঞান"},
+		{"Physics — Vectors", "পদার্থবিজ্ঞান — Vectors"},
+		{"Physics", "পদার্থবিজ্ঞান"},
+		// What a person typed stays, even when it begins with a subject.
+		{"Physics homework 3", "Physics homework 3"},
+		{"Practice: Physics homework", "Practice: Physics homework"},
+	} {
+		bn, en, same := c.en, c.bn, c.bn
+		if err := errors.Join(
+			actions.SubjectsIn(client.Context(), true, &bn, &same), actions.SubjectsIn(client.Context(), false, &en),
+		); err != nil {
+			t.Fatal(err)
+		}
+		if bn != c.bn || en != c.en || same != c.bn {
+			t.Errorf("want %q and %q, got %q, %q and %q", c.bn, c.en, bn, en, same)
+		}
+	}
+
+	student := client.Create(factories.Student)
+	made := models.Attempt{UserID: student.ID, Mode: models.Practice, Title: "Practice: Physics", StartedAt: time.Now()}
+	if err := model.Create(client.Context(), &made); err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&student).Get("/dashboard").AssertProp("recent.0.title", "Practice: পদার্থবিজ্ঞান").
+		AssertProp("unfinished.title", "Practice: পদার্থবিজ্ঞান")
+	client.ActingAs(&student).Get("/tests").AssertProp("attempts.data.0.title", "Practice: পদার্থবিজ্ঞান")
+	client.ActingAs(&student).Get("/tests/"+id(made.ID)).AssertProp("attempt.title", "Practice: পদার্থবিজ্ঞান")
+	// The saved title is not touched, and the app still gets it.
+	client.AssertDatabaseHas("attempts", db.Values{"id": made.ID, "title": "Practice: Physics"})
 }

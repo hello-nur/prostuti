@@ -2,13 +2,14 @@ import { Link, router, useForm } from '@inertiajs/react';
 import Icon from '@/components/Icon';
 import ParentSteps from '@/components/ParentSteps';
 import { fullDay } from '@/components/plan/text';
-import { t } from '@/lib/lang';
+import { say, t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
 
 export interface ChildSummary {
     link_id: ID;
     name: string;
     group: string;
+    group_bn: string;
     streak: number;
     best_streak: number;
     days_active: number;
@@ -37,7 +38,7 @@ export function SummaryCard({ child, children }: { child: ChildSummary; children
     return (
         <article className="card p-5">
             <h2 className="text-lg font-semibold">
-                {child.name} <span className="text-sm font-normal text-mute">{child.group}</span>
+                {child.name} <span className="text-sm font-normal text-mute">{say(child.group, child.group_bn)}</span>
             </h2>
             <dl className="mt-3 grid gap-2 sm:grid-cols-2">
                 {stats.map(([label, value]) => (

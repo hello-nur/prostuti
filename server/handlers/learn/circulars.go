@@ -113,16 +113,18 @@ func Circulars(r *web.Request) *web.Response {
 		}
 	}
 	tracks, err := db.Select[struct {
-		Slug  string
-		Level string
-		Name  string
-	}](r, `select t.slug, l.name_en as level, t.name_en as name from tracks t join levels l on l.id = t.level_id order by l.sort, t.sort`)
+		Slug    string
+		Level   string
+		LevelBn string
+		Name    string
+		NameBn  string
+	}](r, `select t.slug, l.name_en as level, l.name_bn as level_bn, t.name_en as name, t.name_bn from tracks t join levels l on l.id = t.level_id order by l.sort, t.sort`)
 	if err != nil {
 		return web.Fail(err)
 	}
 	options := make([]trackOption, len(tracks))
 	for i, t := range tracks {
-		options[i] = trackOption{Slug: t.Slug, Name: t.Level + " · " + t.Name, Selected: t.Slug == track}
+		options[i] = trackOption{Slug: t.Slug, Name: nameOf(r, t.Level, t.LevelBn) + " · " + nameOf(r, t.Name, t.NameBn), Selected: t.Slug == track}
 	}
 	about := head.Head{Title: cfg.Public.Circulars.Title, TitleTemplate: titles, Description: cfg.Public.Circulars.Description}
 
@@ -163,7 +165,7 @@ func Circular(r *web.Request) *web.Response {
 	}
 	names := []string{}
 	if len(c.Tracks.V) > 0 {
-		names, err = db.Table("tracks").WhereIn("slug", c.Tracks.V).OrderBy("level_id").OrderBy("sort").Pluck[string](r, "name_en")
+		names, err = db.Table("tracks").WhereIn("slug", c.Tracks.V).OrderBy("level_id").OrderBy("sort").Pluck[string](r, nameOf(r, "name_en", "name_bn"))
 		if err != nil {
 			return web.Fail(err)
 		}

@@ -3,6 +3,7 @@
 package learn
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 	"strconv"
@@ -46,6 +47,15 @@ type page struct {
 func (p page) Say(en, bn string) string {
 	if p.Language == lang.Bangla {
 		return bn
+	}
+
+	return en
+}
+
+// nameOf is a class, group or subject name in the visitor's language, for the lines that show only one.
+func nameOf(r *web.Request, en, bn string) string {
+	if lang.Of(r) == lang.Bangla {
+		return cmp.Or(bn, en)
 	}
 
 	return en
@@ -168,7 +178,7 @@ func Level(r *web.Request) *web.Response {
 	return show(r, "learn.level", about, struct {
 		page
 		Level models.Level
-	}{pageOf(r, crumb{"Learn", "/learn"}), level})
+	}{pageOf(r, crumb{nameOf(r, "Learn", "ফ্রি এমসিকিউ"), "/learn"}), level})
 }
 
 func Track(r *web.Request) *web.Response {
@@ -202,7 +212,7 @@ func Track(r *web.Request) *web.Response {
 	}
 
 	return show(r, "learn.track", about, trackPage{
-		page:  pageOf(r, crumb{"Learn", "/learn"}, crumb{level.NameEn, "/learn/" + level.Slug}),
+		page:  pageOf(r, crumb{nameOf(r, "Learn", "ফ্রি এমসিকিউ"), "/learn"}, crumb{nameOf(r, level.NameEn, level.NameBn), "/learn/" + level.Slug}),
 		Level: level, Track: track, Subjects: subjects, Routine: cfg.Public.Routines.On, Sponsors: sponsors,
 	})
 }
@@ -259,7 +269,7 @@ func Subject(r *web.Request) *web.Response {
 		Subject  models.Subject
 		Chapters []chapterRow
 	}{
-		page:  pageOf(r, crumb{"Learn", "/learn"}, crumb{level.NameEn, "/learn/" + level.Slug}, crumb{track.NameEn, "/learn/" + level.Slug + "/" + track.Slug}),
+		page:  pageOf(r, crumb{nameOf(r, "Learn", "ফ্রি এমসিকিউ"), "/learn"}, crumb{nameOf(r, level.NameEn, level.NameBn), "/learn/" + level.Slug}, crumb{nameOf(r, track.NameEn, track.NameBn), "/learn/" + level.Slug + "/" + track.Slug}),
 		Level: level, Track: track, Subject: subject, Chapters: chapters,
 	})
 }
@@ -344,7 +354,7 @@ func Chapter(r *web.Request) *web.Response {
 		Practise string
 	}{
 		page: pageOf(r,
-			crumb{"Learn", "/learn"}, crumb{level.NameEn, "/learn/" + level.Slug}, crumb{track.NameEn, base}, crumb{subject.NameEn, base + "/" + subject.Slug},
+			crumb{nameOf(r, "Learn", "ফ্রি এমসিকিউ"), "/learn"}, crumb{nameOf(r, level.NameEn, level.NameBn), "/learn/" + level.Slug}, crumb{nameOf(r, track.NameEn, track.NameBn), base}, crumb{nameOf(r, subject.NameEn, subject.NameBn), base + "/" + subject.Slug},
 		),
 		Level: level, Track: track, Subject: subject, Chapter: chapter, Samples: samples, Total: total, Practise: practise,
 	})
@@ -396,7 +406,7 @@ func Routine(r *web.Request) *web.Response {
 		Sources []routineSource
 		Learn   bool
 	}{
-		page:  pageOf(r, crumb{"Learn", "/learn"}, crumb{level.NameEn, "/learn/" + level.Slug}, crumb{track.NameEn, base}),
+		page:  pageOf(r, crumb{nameOf(r, "Learn", "ফ্রি এমসিকিউ"), "/learn"}, crumb{nameOf(r, level.NameEn, level.NameBn), "/learn/" + level.Slug}, crumb{nameOf(r, track.NameEn, track.NameBn), base}),
 		Level: level, Track: track, Papers: rows, Sources: sources, Learn: cfg.Public.Learn.On,
 	})
 }
