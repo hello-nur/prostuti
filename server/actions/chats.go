@@ -550,7 +550,7 @@ func SendChat(ctx context.Context, user *models.User, chat *models.Chat, in Chat
 			return nil, err
 		}
 		read.ExpiresAt = now.Add(time.Duration(s.plan.FileHours) * time.Hour)
-		if read.Path, err = keepChatFile(ctx, data); err != nil {
+		if read.Path, err = keepChatFile(ctx, chatDir, data); err != nil {
 			return nil, err
 		}
 		file = &read

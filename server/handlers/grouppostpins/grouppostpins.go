@@ -21,7 +21,11 @@ func Update(r *web.Request) *web.Response {
 	if resp != nil {
 		return resp
 	}
-	if group.OwnerID != models.CurrentUser(r).ID {
+	runs, err := actions.RunsGroup(r, &group, models.CurrentUser(r).ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !runs {
 		return web.Abort(http.StatusForbidden)
 	}
 	form, err := r.Validate[Form]()

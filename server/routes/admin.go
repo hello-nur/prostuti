@@ -36,6 +36,8 @@ import (
 	"app/handlers/admincurriculum"
 	"app/handlers/adminexams"
 	"app/handlers/adminexperiments"
+	"app/handlers/admingroupbans"
+	"app/handlers/admingroupfiles"
 	"app/handlers/admingroupmembers"
 	"app/handlers/admingroupposts"
 	"app/handlers/admingroups"
@@ -356,6 +358,10 @@ func Admin(route *routing.Router) {
 	community.Put("/study-groups/{study_group}", adminstudygroups.Update).Name("study-groups.update")
 	community.Delete("/study-groups/{study_group}/members/{user}", admingroupmembers.Destroy).Name("study-groups.members.destroy")
 	community.Put("/group-posts/{post}", admingroupposts.Update).Name("group-posts.update")
+	community.Post("/study-groups/{study_group}/ban", admingroupbans.Store).Name("study-groups.ban.store")
+	community.Delete("/study-groups/{study_group}/ban", admingroupbans.Destroy).Name("study-groups.ban.destroy")
+	community.Put("/study-groups/{study_group}/files", admingroupfiles.Update).Name("study-groups.files.update")
+	community.Get("/group-files/{file}", admingroupfiles.Show).Name("group-files.show")
 	community.Put("/group-rules", admingroups.Update).Name("group-rules.update")
 	community.Put("/community", admincommunity.Update).Name("community.update")
 	community.Put("/battles", adminbattles.Update).Name("battles.update")

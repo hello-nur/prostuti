@@ -107,4 +107,5 @@ var All = []db.Migration{
 	{Name: "2026_12_27_000004_index_long_lists", Run: indexLongLists},
 	{Name: "2026_12_27_000005_add_claude", Run: addClaude},
 	{Name: "2026_12_27_000006_add_ai_services", Run: addAIServices},
+	{Name: "2026_12_27_000007_open_study_groups", Run: openStudyGroups},
 }

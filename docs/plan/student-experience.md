@@ -248,3 +248,13 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 **Admin:** Student portal hides the leaderboard from the menu, and the race card with it. The smallest league to show stays there too.
 
 **Tests:** `server/tests/feature/look_test.go`, `exams_test.go` and `leagues_test.go`; the race card's link in `server/tests/browser/smoke.py`.
+
+### S.21 Study groups that feel like a social group
+
+- [ ] Done on the website and in the admin panel. The Android app still shows the old group page.
+
+**Build:** each group has a cover, a picture and a key of eight characters that no other group has; the cover shows the key as filled bubbles of an answer sheet, so two groups with one name look different. A private group is found by nobody and the leader lets each student in. A public group is listed under Study groups, and students of about the leader's age join at once; the posts show only to members. The leader writes the rules, and members agree to them before they post, again after each change. Posts can wait for approval, which starts on in a new group. The leader can name moderators, who approve posts, let students in, pin and delete posts, stop a member's posts for 7 days and remove a member. Members put photos and PDFs on their posts; a photo is drawn again, so it does not carry the place it was taken. Files in a public group always wait for approval. Class 1–5 students never see public groups or files.
+
+**Admin:** Community has switches for public groups and for photos and files, files a day and the largest file for free and premium students, the most files on a post, and the days before a file is deleted. Each group in the list can follow that switch, always have files or never have them. Staff search groups by name or key, and ban a group with a reason its members see, or lift the ban. Permission: `students.edit`. Every decision is in the audit log.
+
+**Tests:** `server/tests/feature/open_groups_test.go` and `groups_test.go`; a leader, a member and staff in `server/tests/browser/groups.cjs`.

@@ -258,7 +258,7 @@ func AwardGroupBadges(ctx context.Context) error {
 				join xp_events x on x.user_id = m.user_id and x.day >= ? and x.day < ? and x.created_at >= m.created_at
 				group by m.study_group_id, m.user_id
 			), reached as (
-				select g.id from study_groups g join earned e on e.study_group_id = g.id
+				select g.id from study_groups g join earned e on e.study_group_id = g.id where g.banned_at is null
 				group by g.id, g.weekly_goal having count(*) >= 2 and sum(e.xp) >= g.weekly_goal
 			)
 			insert into user_badges (user_id, badge_id, awarded_at)
@@ -288,7 +288,7 @@ func SendGroupSummaries(ctx context.Context) error {
 		XP   int    `db:"xp"`
 	}](ctx, `select g.id, g.name, g.weekly_goal, cast(sum(x.points) as integer) as xp from study_groups g
 		join study_group_members m on m.study_group_id = g.id join xp_events x on x.user_id = m.user_id and x.day >= ?
-		where (select count(*) from study_group_members n where n.study_group_id = g.id) >= 2
+		where g.banned_at is null and (select count(*) from study_group_members n where n.study_group_id = g.id) >= 2
 		group by g.id, g.name, g.weekly_goal having sum(x.points) > 0 order by g.id`, week)
 	if err != nil {
 		return err

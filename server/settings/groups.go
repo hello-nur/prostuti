@@ -15,6 +15,20 @@ type Groups struct {
 	PauseAfter        int `json:"pause_after"`
 	PracticeQuestions int `json:"practice_questions"`
 	PracticesPerDay   int `json:"practices_per_day"`
+	// Public lets students start public groups and find them. PublicSize is the most members one can have.
+	Public     bool `json:"public"`
+	PublicSize int  `json:"public_size"`
+	// Files lets members of Class 6 and above put photos and files on their posts, only where they may also type. Staff
+	// can decide otherwise for one group.
+	Files        bool `json:"files"`
+	FilesPerPost int  `json:"files_per_post"`
+	// FilesFree and FilesPremium count the last 24 hours.
+	FilesFree     int `json:"files_free"`
+	FilesPremium  int `json:"files_premium"`
+	FileMBFree    int `json:"file_mb_free"`
+	FileMBPremium int `json:"file_mb_premium"`
+	// FileDays is how long a photo or file stays; 0 keeps it.
+	FileDays int `json:"file_days"`
 	// Ready are the messages students send with one tap.
 	Ready []ReadyMessage `json:"ready"`
 	// WorryWords hide a post at once, show its writer HelpEn or HelpBn, and call staff.
@@ -28,10 +42,11 @@ type ReadyMessage struct {
 	Bn string `json:"bn"`
 }
 
-// DefaultGroups keeps typed posts off until someone on the team checks reports every day.
+// DefaultGroups keeps typed posts, photos and files off until someone on the team checks reports every day.
 func DefaultGroups() Groups {
 	return Groups{
 		On: true, Max: 5, PostsPerDay: 5, CommentsPerDay: 30, HideAfter: 2, PauseAfter: 3, PracticeQuestions: 10, PracticesPerDay: 5,
+		Public: true, PublicSize: 100, FilesPerPost: 4, FilesFree: 5, FilesPremium: 20, FileMBFree: 5, FileMBPremium: 10, FileDays: 30,
 		Ready: []ReadyMessage{
 			{"Well done!", "দারুণ করেছ!"},
 			{"Let's practise", "চলো অনুশীলন করি"},
