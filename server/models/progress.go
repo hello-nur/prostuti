@@ -13,6 +13,8 @@ const (
 	XPDaily   = "daily"
 	XPMock    = "mock"
 	XPLevel   = "level"
+	// XPHelp is for a comment picked as the best answer in a study group.
+	XPHelp = "help"
 	// XPApp tops a day up to what the app counted offline, when the app counted more.
 	XPApp = "app"
 )

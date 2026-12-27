@@ -54,7 +54,16 @@ func CreateBattle(ctx context.Context, host *models.User, subjectID int64) (*mod
 		return nil, err
 	}
 	if int(opened) >= cfg.Battles.PerDay {
-		return nil, ErrBattleLimit
+		most, offer, err := plusLimit(ctx, cfg, host.ID, cfg.Battles.PerDay, cfg.Plans.Student.BattlesPerDay)
+		if err != nil {
+			return nil, err
+		}
+		if offer {
+			return nil, ErrBattleLimitFree
+		}
+		if int(opened) >= most {
+			return nil, ErrBattleLimit
+		}
 	}
 	ids, err := pickFresh(ctx, host, host.Version(), PublishedMCQs().WhereEq("subject_id", subjectID), cfg.Battles.Questions)
 	if err != nil {

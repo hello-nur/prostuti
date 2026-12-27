@@ -103,8 +103,12 @@ function Plans({ plans, onChange }: { plans: Rules; onChange: (name: PlanName, p
                 ))}
             </div>
             <p className="mt-2 text-xs text-mute">
-                New times apply to what is sent after you save. Nobody has premium yet, because Prostuti has no premium
-                plan to join; until then every student gets the free limits.
+                New times apply to what is sent after you save. Premium students are those with Prostuti Plus, which you
+                set in{' '}
+                <Link href="/admin/plans" className="font-medium text-pri hover:underline">
+                    Plans and prices
+                </Link>
+                .
             </p>
         </fieldset>
     );

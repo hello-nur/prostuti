@@ -22,6 +22,35 @@ export interface Paper {
     subject?: { name_en: string; name_bn: string } | null;
 }
 
+export const paperSets = ['A', 'B', 'C', 'D'] as const;
+export type PaperSetName = (typeof paperSets)[number];
+
+/** A small random generator that gives the same numbers for the same seed, so a set prints the same every time. */
+function random(seed: number) {
+    let a = seed;
+    return () => {
+        a = (a + 0x6d2b79f5) | 0;
+        let n = Math.imul(a ^ (a >>> 15), 1 | a);
+        n = (n + Math.imul(n ^ (n >>> 7), 61 | n)) ^ n;
+        return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+/**
+ * The questions in the order of one set. Set A keeps the teacher's own order. Only the multiple choice questions move,
+ * and their options stay, because some options name others, such as "A and B".
+ */
+export function inSet(questions: PaperQuestion[], paper: number, set: PaperSetName): PaperQuestion[] {
+    if (set === 'A') return questions;
+    const next = random(paper * 31 + paperSets.indexOf(set));
+    const mcqs = questions.filter((q) => q.type === 'mcq');
+    for (let i = mcqs.length - 1; i > 0; i--) {
+        const j = Math.floor(next() * (i + 1));
+        [mcqs[i], mcqs[j]] = [mcqs[j], mcqs[i]];
+    }
+    return [...mcqs, ...questions.filter((q) => q.type !== 'mcq')];
+}
+
 const words = {
     en: {
         class: 'Class',
@@ -44,6 +73,8 @@ const words = {
         date: 'Date',
         got: 'Marks',
         noAnswer: 'No model answer is ready for this one.',
+        set: 'Set',
+        madeWith: 'Made with Prostuti · prostuti.tech',
         letters: ['A', 'B', 'C', 'D', 'E', 'F'],
         parts: ['a', 'b', 'c', 'd'],
         stop: '.',
@@ -68,6 +99,8 @@ const words = {
         date: 'তারিখ',
         got: 'প্রাপ্ত নম্বর',
         noAnswer: 'এটির নমুনা উত্তর নেই।',
+        set: 'সেট',
+        madeWith: 'প্রস্তুতি দিয়ে তৈরি · prostuti.tech',
         letters: ['ক', 'খ', 'গ', 'ঘ', 'ঙ', 'চ'],
         parts: ['ক', 'খ', 'গ', 'ঘ'],
         stop: '।',
@@ -86,7 +119,7 @@ export const marksOf = (q: PaperQuestion) => (q.type === 'mcq' ? 1 : q.parts.red
  * White A4 paper, on the screen and from the printer. The table's empty head and foot repeat on every printed page, and
  * are its top and bottom edge.
  */
-function A4({ children }: { children: ReactNode }) {
+function A4({ paper, clean, children }: { paper: Paper; clean: boolean; children: ReactNode }) {
     return (
         <div className="paper-page rounded-xl border border-line bg-white text-black shadow-sm print:rounded-none print:border-0 print:shadow-none">
             <table className="w-full table-fixed">
@@ -99,6 +132,11 @@ function A4({ children }: { children: ReactNode }) {
                     <tr>
                         <td className="px-4 text-[15px] leading-normal sm:px-10 print:px-[13mm] print:text-[11pt] print:leading-snug">
                             {children}
+                            {!clean && (
+                                <p className="mt-6 border-t border-black/20 pt-2 text-center text-[0.75em] text-black/70">
+                                    {words[paper.version].madeWith}
+                                </p>
+                            )}
                         </td>
                     </tr>
                 </tbody>
@@ -112,7 +150,19 @@ function A4({ children }: { children: ReactNode }) {
     );
 }
 
-function Head({ paper, chapters, total, name }: { paper: Paper; chapters: string[]; total?: number; name?: string }) {
+function Head({
+    paper,
+    chapters,
+    set,
+    total,
+    name,
+}: {
+    paper: Paper;
+    chapters: string[];
+    set?: PaperSetName;
+    total?: number;
+    name?: string;
+}) {
     const w = words[paper.version];
     const of = (x: Paper['level']) => (x ? (paper.version === 'bn' ? x.name_bn || x.name_en : x.name_en) : '');
     const line = [
@@ -136,7 +186,16 @@ function Head({ paper, chapters, total, name }: { paper: Paper; chapters: string
                     {w.chapter}: {chapters.join(', ')}
                 </p>
             )}
-            {name && <p className="mt-1 inline-block rounded border border-black px-3 font-bold">{name}</p>}
+            {(name || set) && (
+                <p className="mt-1 flex justify-center gap-2 font-bold">
+                    {name && <span className="rounded border border-black px-3">{name}</span>}
+                    {set && (
+                        <span className="rounded border border-black px-3">
+                            {w.set}: {w.letters[paperSets.indexOf(set)]}
+                        </span>
+                    )}
+                </p>
+            )}
             {total !== undefined && (
                 <p className="mt-1 flex justify-between font-semibold">
                     <span>
@@ -225,7 +284,12 @@ function Creative({ q, n, paper }: { q: PaperQuestion; n: number; paper: Paper }
 interface Props {
     paper: Paper;
     chapters: string[];
+    /** The questions in the order of the set. */
     questions: PaperQuestion[];
+    /** The set to name at the top, when the paper is printed as sets. */
+    set?: PaperSetName;
+    /** Leaves out the line that names Prostuti. */
+    clean: boolean;
 }
 
 const split = (questions: PaperQuestion[]) => ({
@@ -238,14 +302,21 @@ export function PaperSheet({
     paper,
     chapters,
     questions,
+    set,
+    clean,
     tools,
 }: Props & { tools: (q: PaperQuestion, n: number) => ReactNode }) {
     const w = words[paper.version];
     const { mcqs, written } = split(questions);
 
     return (
-        <A4>
-            <Head paper={paper} chapters={chapters} total={questions.reduce((sum, q) => sum + marksOf(q), 0)} />
+        <A4 paper={paper} clean={clean}>
+            <Head
+                paper={paper}
+                chapters={chapters}
+                set={set}
+                total={questions.reduce((sum, q) => sum + marksOf(q), 0)}
+            />
             {mcqs.length > 0 && (
                 <section>
                     <Part title={w.mcq} note={w.mcqNote} />
@@ -313,7 +384,7 @@ function Circles({ paper, mcqs, filled }: { paper: Paper; mcqs: PaperQuestion[];
 }
 
 /** The sheet a student fills with a pen: one circle for each multiple choice question. */
-export function AnswerSheet({ paper, chapters, questions }: Props) {
+export function AnswerSheet({ paper, chapters, questions, set, clean }: Props) {
     const w = words[paper.version];
     const blank = (label: string, wide = false) => (
         <p className={`flex items-end gap-2 ${wide ? 'col-span-2' : ''}`}>
@@ -323,8 +394,8 @@ export function AnswerSheet({ paper, chapters, questions }: Props) {
     );
 
     return (
-        <A4>
-            <Head paper={paper} chapters={chapters} name={w.sheet} />
+        <A4 paper={paper} clean={clean}>
+            <Head paper={paper} chapters={chapters} set={set} name={w.sheet} />
             <div className="mb-4 grid grid-cols-2 gap-x-6 gap-y-1">
                 {blank(w.name, true)}
                 {blank(w.roll)}
@@ -339,13 +410,13 @@ export function AnswerSheet({ paper, chapters, questions }: Props) {
 }
 
 /** The answers, for the teacher: the filled circles to hold beside a student's sheet, then the creative answers. */
-export function PaperAnswers({ paper, chapters, questions }: Props) {
+export function PaperAnswers({ paper, chapters, questions, set, clean }: Props) {
     const w = words[paper.version];
     const { mcqs, written } = split(questions);
 
     return (
-        <A4>
-            <Head paper={paper} chapters={chapters} name={w.answers} />
+        <A4 paper={paper} clean={clean}>
+            <Head paper={paper} chapters={chapters} set={set} name={w.answers} />
             {mcqs.length > 0 && (
                 <section>
                     <h2 className="mb-2 font-bold">{w.mcq}</h2>

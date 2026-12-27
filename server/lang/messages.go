@@ -3,6 +3,23 @@ package lang
 // messages is the Bangla for what handlers and actions tell a student, parent or visitor. Keys start with a small
 // letter and have no full stop, since errors are written that way and toasts are not.
 var messages = map[string]string{
+	// Paid plans
+	"payment is not open right now":                                                      "এখন পেমেন্ট নেওয়া হচ্ছে না।",
+	"the price has changed. Read it again before you pay":                                "দাম বদলেছে। টাকা পাঠানোর আগে আবার দেখে নাও।",
+	"we are still checking your last payment. Please wait for the answer":                "আগের পেমেন্টটি এখনো যাচাই হচ্ছে। একটু অপেক্ষা করো।",
+	"this transaction ID was already sent to us. Check the ID, or write to support":      "এই লেনদেন নম্বর আগেই পাঠানো হয়েছে। নম্বরটি মিলিয়ে দেখো, অথবা সাপোর্টকে লেখো।",
+	"write the transaction ID from the payment message, letters and numbers only":        "পেমেন্টের মেসেজ থেকে লেনদেন নম্বর (TrxID) লেখো, শুধু অক্ষর ও সংখ্যা।",
+	"there is no paid plan for this account":                                             "এই অ্যাকাউন্টের জন্য কোনো পেইড প্ল্যান নেই।",
+	"please tick this box first":                                                         "আগে এই ঘরে টিক দাও।",
+	"payment sent. We check it and tell you here":                                        "পেমেন্টের তথ্য পেয়েছি। যাচাই করে এখানেই জানাব।",
+	"we found your payment. The plan is on":                                              "পেমেন্ট পেয়েছি। প্ল্যান চালু হয়েছে।",
+	"the plan is on for now, while we look for your payment":                             "পেমেন্ট যাচাই করছি। এর মধ্যেই প্ল্যান চালু আছে।",
+	"taken back. You can send it again":                                                  "ফিরিয়ে নেওয়া হয়েছে। আবার পাঠাতে পারো।",
+	"your plan is ready":                                                                 "তোমার প্ল্যান তৈরি।",
+	"choose a day after today, within three years":                                       "আজকের পরের, তিন বছরের মধ্যে একটি দিন দাও।",
+	"you have started all of today's battles. Try again tomorrow, or see what Plus adds": "আজকের সব ব্যাটল শুরু করা হয়ে গেছে। কাল আবার এসো, অথবা প্লাসে কী আছে দেখো।",
+	"you made as many papers as your plan allows in 30 days":                             "৩০ দিনে আপনার প্ল্যানে যত প্রশ্নপত্র বানানো যায়, তা হয়ে গেছে।",
+
 	// Signing in and accounts
 	"support is not taking new messages right now. Please try again later":  "সাপোর্ট এখন নতুন মেসেজ নিচ্ছে না। পরে আবার চেষ্টা করো।",
 	"thanks. We got your message and will reply to your number or email":    "ধন্যবাদ। তোমার মেসেজ পেয়েছি, তোমার নম্বর বা ইমেইলে উত্তর দেব।",

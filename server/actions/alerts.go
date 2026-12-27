@@ -75,6 +75,11 @@ func StaffAlerts(ctx context.Context, user *models.User, at string) ([]StaffAler
 			return ChatsWaiting(ctx)
 		}, false})
 	}
+	if access.Can(permissions.PaymentsManage, models.Anywhere) {
+		checks = append(checks, check{StaffAlert{Label: "Payments to check", Href: PaymentsPage}, func() (int, error) {
+			return PaymentsWaiting(ctx)
+		}, true})
+	}
 	if access.Can(permissions.TeachersApprove, models.Anywhere) {
 		checks = append(checks, check{StaffAlert{Label: "Teachers waiting for approval", Href: "/admin/teachers"}, func() (int, error) {
 			return model.Query[models.TeacherApplication]().WhereEq("status", models.Pending).Count(ctx)

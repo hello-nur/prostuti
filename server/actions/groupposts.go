@@ -606,19 +606,30 @@ func PinPost(ctx context.Context, group *models.StudyGroup, post *models.StudyGr
 	})
 }
 
-// MarkBest picks the comment that answered the student's own post, or none.
+// MarkBest picks the comment that answered the student's own post, or none. Its writer earns XP.
 func MarkBest(ctx context.Context, post *models.StudyGroupPost, commentID *int64) error {
-	if commentID != nil {
-		comment, err := visiblePost(ctx, post.StudyGroupID, *commentID)
-		if err != nil {
-			return err
-		}
-		if comment.ParentID == nil || *comment.ParentID != post.ID {
-			return ErrPostGone
-		}
+	if commentID == nil {
+		return model.Update(ctx, post, db.Values{"best_id": nil})
+	}
+	comment, err := visiblePost(ctx, post.StudyGroupID, *commentID)
+	if err != nil {
+		return err
+	}
+	if comment.ParentID == nil || *comment.ParentID != post.ID {
+		return ErrPostGone
 	}
 
-	return model.Update(ctx, post, db.Values{"best_id": commentID})
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		// The post is held, so picking two comments at once pays only one of them.
+		if _, err := model.Query[models.StudyGroupPost]().LockForUpdate().Find(ctx, post.ID); err != nil {
+			return err
+		}
+		if err := model.Update(ctx, post, db.Values{"best_id": commentID}); err != nil {
+			return err
+		}
+
+		return awardHelp(ctx, post, &comment)
+	})
 }
 
 // ReportPost notes a member's report on a post. Enough of them hide it until staff look, unless staff already did.

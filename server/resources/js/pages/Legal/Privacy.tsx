@@ -31,6 +31,11 @@ export default function Privacy() {
                     to answer you.
                 </li>
                 <li>
+                    <strong>Payments:</strong> for a paid plan, the number or account you paid from, the amount and the
+                    transaction ID. We compare them with the money that reached us. If you delete your account, we keep
+                    the amount and the transaction ID for our accounts, without your number.
+                </li>
+                <li>
                     <strong>Technical:</strong> a session cookie that keeps you signed in, the device name the app sends
                     when you sign in, and server logs used to keep the service secure.
                 </li>

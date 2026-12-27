@@ -138,6 +138,18 @@ var Pages = []Page{
 		Path: "/ai-practice", En: "AI practice", Bn: "AI অনুশীলন", Who: older, Rule: "AI for students is on",
 		off: func(_ settings.Settings, ai bool) bool { return !ai },
 	},
+	{
+		Path: "/exam-plan", En: "My exam plan", Bn: "আমার পরীক্ষার প্ল্যান", Who: "Class 6 and up", Rule: "The plan is not off in Plans and prices",
+		off: func(cfg settings.Settings, _ bool) bool {
+			return !cfg.Plans.Student.On || cfg.Plans.Student.ExamPlan == settings.ForNobody
+		},
+		filled: classSixUp,
+	},
+	{
+		Path: "/plus", En: "Prostuti Plus", Bn: "প্রস্তুতি প্লাস", Who: "Class 6 and up", Rule: "Plus is on in Plans and prices",
+		off:    func(cfg settings.Settings, _ bool) bool { return !cfg.Plans.Student.On },
+		filled: classSixUp,
+	},
 	{Path: "/bookmarks", En: "Saved", Bn: "সংরক্ষিত", Who: everyone, Rule: "Always"},
 	{Path: "/friends", En: "Friends", Bn: "বন্ধু", Who: everyone, Rule: "Always"},
 	{
@@ -194,6 +206,11 @@ var Pages = []Page{
 	},
 	{Path: "/leaderboard", En: "Leaderboard", Bn: "লিডারবোর্ড", Who: older, Rule: "Always"},
 	{Path: "/classes", En: "My classes", Bn: "আমার ক্লাস", Who: "School students", Rule: "Always"},
+}
+
+// classSixUp reports whether a group is above Class 5, whose students are never offered a paid plan.
+func classSixUp(ctx context.Context, track string) (bool, error) {
+	return db.SelectOne[bool](ctx, `select exists (select 1 from tracks t join levels l on l.id = t.level_id where t.slug = ? and l.slug <> ?)`, track, actions.YoungLevel)
 }
 
 // Mode is how a page is shown: settings.PageAuto unless an admin chose otherwise.

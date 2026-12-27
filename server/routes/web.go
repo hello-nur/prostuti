@@ -36,6 +36,7 @@ import (
 	"app/handlers/books"
 	"app/handlers/challengeattempts"
 	"app/handlers/challenges"
+	"app/handlers/childplans"
 	"app/handlers/classes"
 	"app/handlers/classmembers"
 	"app/handlers/contactmessages"
@@ -46,6 +47,7 @@ import (
 	"app/handlers/devlogins"
 	"app/handlers/emailverifications"
 	"app/handlers/examcalendar"
+	"app/handlers/examplans"
 	"app/handlers/exams"
 	"app/handlers/examsittings"
 	"app/handlers/friendrequests"
@@ -98,6 +100,8 @@ import (
 	"app/handlers/phoneverificationcodes"
 	"app/handlers/phoneverifications"
 	"app/handlers/placements"
+	"app/handlers/planpayments"
+	"app/handlers/plans"
 	"app/handlers/profile"
 	"app/handlers/profileaikeys"
 	"app/handlers/profileclasses"
@@ -259,6 +263,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Post("/parent/children", parents.Store).Name("parent.children.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("parent-links"))
 			route.Put("/parent/children/{link}", parents.Update).Name("parent.children.update")
 			route.Delete("/parent/children/{link}", parents.Destroy).Name("parent.children.destroy")
+			route.Get("/parent/children/{link}/plus", childplans.Show).Name("parent.children.plus")
+			route.Post("/parent/children/{link}/plus", childplans.Store).Name("parent.children.plus.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("plan-payments"))
+			route.Delete("/plan-payments/{payment}", planpayments.Destroy).Name("plan-payments.destroy")
 			route.Put("/parent-code", parentcodes.Update).Name("parent-code.update").Middleware(middleware.ThrottlePerMinute(5).WithBucket("parent-codes"))
 			route.Delete("/guardians/{link}", parentcodes.Destroy).Name("guardians.destroy")
 
@@ -343,6 +350,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/admission/{unit}", admission.Show).Name("admission.show")
 				route.Post("/admission/{unit}/attempts", admission.Store).Name("admission.attempts.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("admission-starts"))
 				route.Get("/leaderboard", leaderboard.Show).Name("leaderboard")
+				route.Get("/plus", plans.Show).Name("plus.show")
+				route.Post("/plus/payments", plans.Store).Name("plus.payments.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("plan-payments"))
+				route.Get("/exam-plan", examplans.Show).Name("exam-plan.show")
+				route.Put("/exam-plan", examplans.Update).Name("exam-plan.update").Middleware(middleware.ThrottlePerMinute(20).WithBucket("exam-plans"))
 				route.Get("/quests", quests.Index).Name("quests.index")
 				route.Get("/friends", friends.Index).Name("friends.index")
 				Chats(route)

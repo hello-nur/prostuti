@@ -1,5 +1,7 @@
-import { router, useForm } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
+import Icon from '@/components/Icon';
 import ParentSteps from '@/components/ParentSteps';
+import { fullDay } from '@/components/plan/text';
 import { t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
 
@@ -52,12 +54,15 @@ export function SummaryCard({ child, children }: { child: ChildSummary; children
 
 export default function ParentIndex({
     children,
+    plus,
     code,
     max,
     sms,
     hasPhone,
 }: {
     children: ChildSummary[];
+    /** The children Plus is for, with the end of the Plus they have. */
+    plus: { link_id: number; until: string | null }[];
     /** The code from the link the child sent, or "". */
     code: string;
     max: number;
@@ -108,6 +113,26 @@ export default function ParentIndex({
                 )}
                 {children.map((c) => (
                     <SummaryCard key={c.link_id} child={c}>
+                        {plus
+                            .filter((p) => p.link_id === c.link_id)
+                            .map((p) => (
+                                <Link
+                                    key={p.link_id}
+                                    href={`/parent/children/${p.link_id}/plus`}
+                                    className="mt-4 flex items-center gap-3 rounded-xl bg-pri-soft p-3 text-sm outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-pri/40"
+                                >
+                                    <Icon name="sparkles" className="size-5 text-pri" />
+                                    <span className="min-w-0 flex-1">
+                                        <b>{t('Prostuti Plus')}</b>
+                                        <span className="block text-mute">
+                                            {p.until
+                                                ? t('On until {0}', fullDay(p.until))
+                                                : t('A day-by-day exam plan and higher limits')}
+                                        </span>
+                                    </span>
+                                    <Icon name="arrow" className="size-4 text-pri" />
+                                </Link>
+                            ))}
                         <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
                             {sms && (
                                 <label className="flex items-center gap-2">

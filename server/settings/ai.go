@@ -50,6 +50,8 @@ func (s AIService) Lets(userID int64, staff bool) bool {
 // tutor question, practice set, photo or marked answer is one request, and 0 means no limit.
 type AILimits struct {
 	Students int `json:"students"`
+	// Plus is for students who have Prostuti Plus; 0 gives them the free limit.
+	Plus int `json:"plus"`
 	// Teachers are all staff.
 	Teachers int           `json:"teachers"`
 	People   []PersonLimit `json:"people"`
@@ -71,6 +73,15 @@ func (l AILimits) For(userID int64, staff bool) (perDay int, own bool) {
 	}
 
 	return l.Students, false
+}
+
+// ForPlus returns the limit of a student with Plus, which is never below the free one.
+func (l AILimits) ForPlus() int {
+	if l.Students == 0 {
+		return 0
+	}
+
+	return max(l.Plus, l.Students)
 }
 
 // Get returns one service by its name.

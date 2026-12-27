@@ -86,7 +86,7 @@ func Store(r *web.Request) *web.Response {
 // Refuse turns a battle rule the student ran into into a message, and any other error into a failure.
 func Refuse(err error) *web.Response {
 	for _, rule := range []error{
-		actions.ErrBattlesOff, actions.ErrBattleLimit, actions.ErrBattleClosed, actions.ErrBattleFull, actions.ErrBattleFriends,
+		actions.ErrBattlesOff, actions.ErrBattleLimit, actions.ErrBattleLimitFree, actions.ErrBattleClosed, actions.ErrBattleFull, actions.ErrBattleFriends,
 		actions.ErrBattleInvite, actions.ErrBattleInvites, actions.ErrBattlePlayers, actions.ErrBattleNotBegun,
 	} {
 		if errors.Is(err, rule) {

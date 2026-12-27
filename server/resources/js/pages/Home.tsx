@@ -153,7 +153,7 @@ function Hero({ samples }: { samples: SampleQuestion[] }) {
                     )}
                 </div>
                 <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-band-mute animate-rise [animation-delay:300ms] max-sm:hidden">
-                    {[t('Sign up with your mobile number'), 'বাংলা ও English', t('No subscription')].map((point) => (
+                    {[t('Sign up with your mobile number'), 'বাংলা ও English', t('Free to study')].map((point) => (
                         <li key={point} className="flex items-center gap-2">
                             <Icon name="check" className="size-4 text-[#ffb59f]" />
                             {point}
@@ -721,9 +721,9 @@ function Close() {
                     </p>
                     <p className="mt-3 max-w-lg text-lg leading-relaxed text-mute">
                         {signedIn
-                            ? t('No subscription and no card. Continue with the chapter you are studying today.')
+                            ? t('Studying is free, no card needed. Continue with the chapter you are studying today.')
                             : t(
-                                  'No subscription and no card. Create your account with your mobile number and start with the chapter you are studying today.',
+                                  'Studying is free, no card needed. Create your account with your mobile number and start with the chapter you are studying today.',
                               )}
                     </p>
                     <div className="mt-8 flex flex-wrap gap-3">

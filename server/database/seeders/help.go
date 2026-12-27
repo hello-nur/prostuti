@@ -33,12 +33,12 @@ var helpArticles = []helpArticle{
 			"Practise any chapter and see the right answer as soon as you choose, take timed mock tests, " +
 			"read past board questions and keep a Daily Dose going every day.\n\n" +
 			"Many questions are written by AI or come from open question collections, and teachers have not checked them all yet. A label shows which ones. If an answer looks wrong, compare it with your textbook and tap Report a mistake under the question.\n\n" +
-			"Everything is free for students. There are no paid plans and no ads for children.",
+			"Practising, reading and testing yourself are free, and there are no ads for children. Prostuti Plus is an extra plan from Class 6 up that nobody has to buy.",
 		"প্রস্তুতি হলো ক্লাস টেস্ট, এসএসসি, এইচএসসি, ভর্তি ও চাকরির পরীক্ষার প্রস্তুতির একটি ফ্রি জায়গা। " +
 			"যেকোনো অধ্যায় অনুশীলন করো, উত্তর বেছে নিলেই সঠিক উত্তর দেখবে, সময় ধরে মডেল টেস্ট দাও, " +
 			"আগের বোর্ড প্রশ্ন পড়ো আর প্রতিদিন আজকের ডোজ চালিয়ে যাও।\n\n" +
 			"অনেক প্রশ্ন AI-এর লেখা বা উন্মুক্ত প্রশ্নসংগ্রহ থেকে নেওয়া, আর শিক্ষকেরা এখনো সবগুলো যাচাই করেননি। কোনগুলো, তা চিহ্ন দেখে বুঝবে। উত্তর ভুল মনে হলে পাঠ্যবইয়ের সাথে মিলিয়ে দেখো আর প্রশ্নের নিচে “ভুল জানাও” চাপো।\n\n" +
-			"শিক্ষার্থীদের জন্য সবকিছু ফ্রি। কোনো পেইড প্ল্যান নেই, শিশুদের কোনো বিজ্ঞাপন দেখানো হয় না।",
+			"অনুশীলন, পড়া ও পরীক্ষা দেওয়া ফ্রি, শিশুদের কোনো বিজ্ঞাপন দেখানো হয় না। ৬ষ্ঠ শ্রেণি থেকে প্রস্তুতি প্লাস নামে বাড়তি একটি প্ল্যান আছে, যা কেনা জরুরি নয়।",
 	},
 	{
 		"choosing-your-group", helpStart,

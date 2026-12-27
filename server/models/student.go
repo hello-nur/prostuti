@@ -24,8 +24,10 @@ type Student struct {
 	LastSeenAt *time.Time `json:"-"`
 	// GuideClosedAt is when the student closed Home's checklist for new students.
 	GuideClosedAt *time.Time `json:"-"`
-	CreatedAt     time.Time  `json:"created_at"`
-	UpdatedAt     time.Time  `json:"updated_at"`
+	// ExamOn is the exam date the student set for their exam plan; nil follows the group's exam routine.
+	ExamOn    *time.Time `json:"-"`
+	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
 
 	User   *User   `json:"user,omitzero" model:"belongs_to"`
 	School *School `json:"school,omitzero" model:"belongs_to"`
