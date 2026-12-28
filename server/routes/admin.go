@@ -52,6 +52,7 @@ import (
 	"app/handlers/adminlabitems"
 	"app/handlers/adminlabpreviews"
 	"app/handlers/adminleagues"
+	"app/handlers/adminlegal"
 	"app/handlers/adminlessondrafts"
 	"app/handlers/adminlevels"
 	"app/handlers/adminmenu"
@@ -500,6 +501,8 @@ func Admin(route *routing.Router) {
 	settings.Get("/leagues", adminleagues.Edit).Name("leagues.edit")
 	settings.Put("/leagues", adminleagues.Update).Name("leagues.update")
 	settings.Get("/public-pages", adminpublicpages.Edit).Name("public-pages.edit")
+	settings.Get("/legal", adminlegal.Edit).Name("legal.edit")
+	settings.Put("/legal", adminlegal.Update).Name("legal.update")
 	settings.Get("/app", adminapp.Edit).Name("app.edit")
 	settings.Put("/app", adminapp.Update).Name("app.update")
 	settings.Put("/public-pages", adminpublicpages.Update).Name("public-pages.update")
