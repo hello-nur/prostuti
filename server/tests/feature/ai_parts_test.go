@@ -210,7 +210,10 @@ func TestTheSitesOwnWorkUsesAnAddedServiceOnlyWhereItIsChosen(t *testing.T) {
 		return err
 	})
 	went("kilo.ai", func() error {
-		_, err := site.SecondOpinion(client.Context(), "groq", "Math", "SSC", "1", question)
+		_, other, err := site.SecondOpinion(client.Context(), "groq", "Math", "SSC", "1", question)
+		if !other {
+			t.Error("want another AI")
+		}
 		return err
 	})
 
