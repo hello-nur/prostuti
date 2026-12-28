@@ -123,3 +123,49 @@ func TestCoverageShowsOnlySubjectsInTheReviewersScope(t *testing.T) {
 		AssertPropMissing("levels.0.tracks.0.subjects.0.chapters.0").
 		AssertPropMissing("levels.0.tracks.0.subjects.1")
 }
+
+func TestAHiddenGroupCanBeOpenedAgainBelowItsTarget(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	changeSettings(t, client, func(s *settings.Settings) { s.CoverageTarget = 10_000; s.StaffTwoFactor = false })
+	as := client.ActingAs(&admin)
+	path := func(slug string) string {
+		track, _ := trackWithSubjects(t, client, slug)
+		return "/admin/tracks/" + id(track.ID) + "/switch"
+	}
+	canOpen := func(slug string) bool {
+		track, _ := trackWithSubjects(t, client, slug)
+		levels := as.Get("/admin/coverage").AssertOK().Prop[[]struct {
+			Tracks []struct {
+				NameEn  string `json:"name_en"`
+				CanOpen bool   `json:"can_open"`
+			} `json:"tracks"`
+		}]("levels")
+		for _, l := range levels {
+			for _, row := range l.Tracks {
+				if row.NameEn == track.NameEn {
+					return row.CanOpen
+				}
+			}
+		}
+		t.Fatalf("%s is not on the page", slug)
+		return false
+	}
+
+	as.From("/admin/coverage").Put(path("du-a"), url.Values{"active": {"false"}}).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("tracks", db.Values{"slug": "du-a", "active": false})
+	if !canOpen("du-a") {
+		t.Fatal("a group students had before cannot be opened again")
+	}
+	as.From("/admin/coverage").Put(path("du-a"), url.Values{"active": {"true"}}).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("tracks", db.Values{"slug": "du-a", "active": true})
+
+	// Hiding a group that was never open does not count as having been open.
+	as.From("/admin/coverage").Put(path("iba"), url.Values{"active": {"false"}}).AssertRedirectBackWithoutErrors()
+	iba, _ := trackWithSubjects(t, client, "iba")
+	client.AssertDatabaseMissing("audit_logs", db.Values{"action": "track.hidden", "subject_id": iba.ID})
+	if canOpen("iba") {
+		t.Fatal("a new group can be opened below its target")
+	}
+	as.From("/admin/coverage").Put(path("iba"), url.Values{"active": {"true"}}).AssertRedirectBackWithErrors("active")
+}

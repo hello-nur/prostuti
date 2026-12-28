@@ -1,4 +1,4 @@
-// Package trackswitches turns a group on for students once its content target is met, or hides it again.
+// Package trackswitches turns a group on for students once its content target is met, hides it, or opens a hidden one again.
 package trackswitches
 
 import (
@@ -33,7 +33,15 @@ func Update(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if form.Active && !track.Active {
+	// Asking twice, such as from an old tab, changes nothing: a "hidden" entry in the log must mean the group was open.
+	if form.Active == track.Active {
+		return web.Back()
+	}
+	opened, err := actions.TracksOpenedBefore(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if form.Active && !opened[track.ID] {
 		cfg, err := settings.Get(r)
 		if err != nil {
 			return web.Fail(err)
@@ -50,7 +58,7 @@ func Update(r *web.Request) *web.Response {
 	if err := model.Update(r, &track, db.Values{"active": form.Active}); err != nil {
 		return web.Fail(err)
 	}
-	action := "track.hidden"
+	action := actions.TrackHidden
 	if form.Active {
 		action = "track.opened"
 	}
