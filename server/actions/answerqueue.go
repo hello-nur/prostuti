@@ -39,6 +39,8 @@ const (
 	// AnswerDay and AnswerMonth mean the AI tokens for a day or the month are used up.
 	AnswerDay   AnswerStop = "day"
 	AnswerMonth AnswerStop = "month"
+	// AnswerLimited means the AI service's own limit is used up.
+	AnswerLimited AnswerStop = "limited"
 	// AnswerFailed means the AI service gave an error.
 	AnswerFailed AnswerStop = "failed"
 	// AnswerCut means the last run never came to its end, such as when the server restarted.
@@ -55,6 +57,8 @@ type AnswerRun struct {
 	FinishedAt *time.Time `json:"finished_at"`
 	Stop       AnswerStop `json:"stop"`
 	Error      string     `json:"error"`
+	// FreeAt is when the AI service said to come back.
+	FreeAt *time.Time `json:"free_at"`
 }
 
 // AnswerQueue tells staff whether the AI works on their questions, and if not, why and what happens next.
@@ -104,6 +108,11 @@ func StartAnswerRun(ctx context.Context) (func(stop AnswerStop, failure error) e
 			run.Stop, run.Error = AnswerFailed, Shorten(failure.Error(), 300)
 			if errors.Is(failure, ai.ErrBudget) {
 				run.Stop, run.Error = AnswerMonth, ""
+			}
+			var limited *ai.RateLimited
+			if errors.As(failure, &limited) {
+				at := now.Add(limited.Wait)
+				run.Stop, run.FreeAt = AnswerLimited, &at
 			}
 		}
 
@@ -181,7 +190,7 @@ func AnswerQueueNow(ctx context.Context, configured bool) (*AnswerQueue, error) 
 	case run.Stop == "":
 		q.Reason = AnswerNext
 	default:
-		q.Reason, q.Error = run.Stop, run.Error
+		q.Reason, q.Error, q.FreeAt = run.Stop, run.Error, run.FreeAt
 	}
 	if q.Reason == AnswerDay {
 		cfg, err := settings.Get(ctx)
@@ -200,6 +209,13 @@ func AnswerQueueNow(ctx context.Context, configured bool) (*AnswerQueue, error) 
 // AnswersWait reports whether questions that staff sent to the AI wait for it.
 func AnswersWait(ctx context.Context) (bool, error) {
 	return model.Query[models.AnswerCheck]().WhereEq("result", models.CheckWaiting).Exists(ctx)
+}
+
+// AnswersFirst reports whether the automatic checks of packs stand back, because questions that staff sent wait: both at once
+// use up the AI's limit a minute. It holds for a day, so a queue that is stuck does not stop them for good.
+func AnswersFirst(ctx context.Context) (bool, error) {
+	return model.Query[models.AnswerCheck]().WhereEq("result", models.CheckWaiting).
+		WhereGe("created_at", date.Now(ctx).Add(-24*time.Hour)).Exists(ctx)
 }
 
 // dayFreeAt is what pools used in the last 24 hours, and when enough of it is a day old to be under the limit again.

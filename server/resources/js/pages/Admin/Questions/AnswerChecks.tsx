@@ -29,7 +29,7 @@ const groups: { value: Group; label: string; hint: string }[] = [
     { value: 'unchecked', label: 'Never checked', hint: 'The questions students answer most first.' },
 ];
 
-type Reason = 'next' | 'day' | 'month' | 'failed' | 'cut' | 'no_key' | 'no_worker' | 'no_scheduler';
+type Reason = 'next' | 'day' | 'month' | 'limited' | 'failed' | 'cut' | 'no_key' | 'no_worker' | 'no_scheduler';
 
 interface Queue {
     state: 'running' | 'waiting' | 'stopped';
@@ -238,7 +238,7 @@ function QueueState({ queue: q }: { queue: Queue }) {
 
 function Why({ queue: q }: { queue: Queue }) {
     if (q.state === 'running')
-        return <>The AI is checking questions now. It takes 10 at a time, so the numbers above change in steps.</>;
+        return <>The AI is checking questions now. It takes 5 at a time, so the numbers above change in steps.</>;
     switch (q.reason) {
         case 'day':
             return (
@@ -255,6 +255,14 @@ function Why({ queue: q }: { queue: Queue }) {
                     This month&apos;s AI tokens are used up. Raise the monthly limit in{' '}
                     <Go to="/admin/question-pools">Question pools</Go> or in{' '}
                     <Go to="/admin/ai-services">AI services</Go>.
+                </>
+            );
+        case 'limited':
+            return (
+                <>
+                    The AI service&apos;s own limit is used up, so it takes no more questions for now.
+                    {q.free_at && ` It should have room again at about ${dateText(q.free_at)}.`} It said:{' '}
+                    <span className="break-words text-mute">{q.error}</span>
                 </>
             );
         case 'failed':

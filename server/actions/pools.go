@@ -401,12 +401,24 @@ func ExplainDaySpent(ctx context.Context, p settings.Pool) (bool, error) {
 const studentsFirst = 2 * time.Minute
 
 // PoolTurn returns once a pool may ask the AI for its next questions: while a student waits for an AI set, it holds back.
+// It stops for an hour once Groq's own limit for the day is used up, so what frees up goes to students.
 func PoolTurn(ctx context.Context, p settings.Pool) error {
+	if full, err := GroqDayFull(ctx); err != nil || full {
+		return cmp.Or(err, ErrPoolDay)
+	}
 	if spent, err := poolDaySpent(ctx, p); err != nil || spent {
 		return cmp.Or(err, ErrPoolDay)
 	}
 
 	return letStudentsFirst(ctx)
+}
+
+// GroqDayFull reports whether Groq refused a request in the last hour because its own limit for a day is used up. All that
+// uses the same Groq account counts there, also outside this site.
+func GroqDayFull(ctx context.Context) (bool, error) {
+	return model.Query[models.AIRequest]().WhereEq("provider", "groq").WhereEq("ok", false).
+		WhereGe("created_at", date.Now(ctx).Add(-time.Hour)).WhereRaw("purpose not like ?", "%_own_key").
+		WhereRaw("error like ?", "%per day%").Exists(ctx)
 }
 
 // AnswerTurn is PoolTurn for the questions staff sent to the AI, which may use all of the day's tokens.

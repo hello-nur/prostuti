@@ -12,6 +12,7 @@ import (
 
 	"go.laravel.com/db"
 	"go.laravel.com/httpclienttest"
+	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
 	"go.laravel.com/queuetest"
 	"go.laravel.com/webtest"
@@ -228,4 +229,60 @@ func TestThePageTellsWhyTheAnswerQueueDoesNotMove(t *testing.T) {
 	if err := actions.PoolTurn(client.Context(), cfg.Pool); err != nil {
 		t.Fatalf("want the pools to go on, got %v", err)
 	}
+}
+
+func TestTheOtherAIStepsInWhenOneCannotAnswer(t *testing.T) {
+	client := tests.New(t, laraveltest.Env(map[string]string{"GEMINI_API_KEY": "test-gemini-key"}))
+	queuetest.New(client)
+	doubted := packQuestion("1", "হরিণের পাকস্থলীতে কয়টি প্রকোষ্ঠ দেখা যায়?", false)
+	doubted.Doubt = "Please check."
+	addPack(t, client, doubted, packQuestion("2", "মানবদেহের সবচেয়ে বড় গ্রন্থির নাম কী?", false))
+	const answers = `{"results":[{"i":0,"correct":1,"reason":"কারণ"}]}`
+	groqFull, solvedFirst, geminiDown := false, 0, true
+	httpclienttest.New(client).
+		Respond("api.groq.com/*", httpclienttest.AnswerFunc(func(r *httpclienttest.Request) httpclienttest.Answer {
+			if groqFull {
+				return httpclienttest.JSON(map[string]any{"error": map[string]any{"message": "Rate limit reached on tokens per day (TPD): Limit 200000, Used 200000. Please try again in 7m16.32s."}}).WithStatus(429)
+			}
+			if !strings.Contains(string(r.Body), "Then give the reason") {
+				solvedFirst++
+				groqFull = true
+			}
+			return groqReply(answers)
+		})).
+		Respond("generativelanguage.googleapis.com/*", httpclienttest.AnswerFunc(func(*httpclienttest.Request) httpclienttest.Answer {
+			if geminiDown {
+				return httpclienttest.Status(http.StatusServiceUnavailable)
+			}
+			return httpclienttest.JSON(map[string]any{"candidates": []any{map[string]any{"content": map[string]any{"parts": []any{map[string]string{"text": answers}}}}}})
+		}))
+	poolOn(t, client, func(p *settings.Pool) { p.Subjects = nil })
+	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	page := client.ActingAs(&admin).From("/admin/answer-checks")
+	page.Post("/admin/answer-checks", url.Values{"group": {"doubtful"}, "count": {"50"}}).AssertRedirectBackWithoutErrors()
+
+	// Groq solves it, then Gemini is down and Groq's day is full. The page says so, and the pools' own work stops.
+	client.Attempt(jobs.CheckAnswers{}).AssertFailed()
+	page.Get("/admin/answer-checks").AssertProp("queue.reason", "limited").AssertProp("counts.waiting", 1)
+	cfg, err := settings.Get(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := actions.PoolTurn(client.Context(), cfg.Pool); !errors.Is(err, actions.ErrPoolDay) {
+		t.Fatalf("want the pools to stop, got %v", err)
+	}
+
+	// Once Gemini is back, the question needs only the second call.
+	geminiDown = false
+	client.Attempt(jobs.CheckAnswers{}).AssertSucceeded()
+	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 1", "status": "published"})
+	if solvedFirst != 1 {
+		t.Fatalf("want the first answer kept, got %d first calls", solvedFirst)
+	}
+
+	// While Groq's day is full, Gemini solves alone.
+	page.Post("/admin/answer-checks", url.Values{"group": {"unchecked"}, "count": {"50"}}).AssertRedirectBackWithoutErrors()
+	client.Attempt(jobs.CheckAnswers{}).AssertSucceeded()
+	client.AssertDatabaseCount("answer_checks", 2)
+	page.Get("/admin/answer-checks").AssertProp("queue", nil).AssertProp("counts.agreed", 2)
 }

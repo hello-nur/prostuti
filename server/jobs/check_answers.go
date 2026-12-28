@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"go.laravel.com/cache"
 	"go.laravel.com/db"
@@ -31,7 +32,12 @@ func (CheckAnswers) JobOptions() queue.Options {
 
 const (
 	// answerRounds keeps one run, with two calls a round, within its time. A longer queue goes on in the next run.
-	answerRounds = 3
+	answerRounds = 5
+	// answerSize is how many questions one call solves. Half of what pack checks send leaves room for the reasons within a
+	// free AI plan's limit on tokens a minute.
+	answerSize = 5
+	// firstKept is how long the first answer to a question waits for the second call, when that failed.
+	firstKept = 7 * 24 * time.Hour
 	// answerTries is how often the AI may leave a question out before a reviewer gets it.
 	answerTries = 3
 )
@@ -129,7 +135,7 @@ func checkAnswers(ctx context.Context, client *ai.Client) (bool, error) {
 			texts[i].Options = append(texts[i].Options, o.Text)
 		}
 	}
-	solved, err := client.SolveMCQs(ctx, subject.NameEn, level, strings.Join(chapters, "; "), texts)
+	solved, by, err := firstAnswers(ctx, client, checks, subject.NameEn, level, strings.Join(chapters, "; "), texts)
 	if err != nil {
 		return false, err
 	}
@@ -143,15 +149,14 @@ func checkAnswers(ctx context.Context, client *ai.Client) (bool, error) {
 		}
 	}
 	second := map[int]ai.Solution{}
+	var failed error
 	if len(again) > 0 {
 		doubted := make([]ai.QuestionText, len(again))
 		for i, at := range again {
 			doubted[i] = texts[at]
 		}
-		found, err := client.SecondOpinion(ctx, subject.NameEn, level, strings.Join(chapters, "; "), doubted)
-		if err != nil {
-			return false, err
-		}
+		var found map[int]ai.Solution
+		found, failed = client.SecondOpinion(ctx, by, subject.NameEn, level, strings.Join(chapters, "; "), doubted)
 		for i, s := range found {
 			second[again[i]] = s
 		}
@@ -159,6 +164,9 @@ func checkAnswers(ctx context.Context, client *ai.Client) (bool, error) {
 	for i, c := range checks {
 		first, ok := solved[i]
 		other, looked := second[i]
+		if failed != nil && slices.Contains(again, i) {
+			continue
+		}
 		if !ok || (slices.Contains(again, i) && !looked) {
 			if c.Tries+1 < answerTries {
 				if err := model.Update(ctx, &checks[i], db.Values{"tries": c.Tries + 1}); err != nil {
@@ -176,7 +184,56 @@ func checkAnswers(ctx context.Context, client *ai.Client) (bool, error) {
 		}
 	}
 
-	return true, nil
+	return failed == nil, failed
+}
+
+// firstAnswer is what an AI answered to a question before the second call.
+type firstAnswer struct {
+	Option int    `json:"option"`
+	By     string `json:"by"`
+}
+
+// firstAnswers has the AI solve questions, by their place, and says which AI did. An answer is kept until its question is
+// settled, so when the second call fails, the next run does not ask for the first again.
+func firstAnswers(ctx context.Context, client *ai.Client, checks []models.AnswerCheck, subject, level, chapters string, texts []ai.QuestionText) (map[int]int, string, error) {
+	solved, by := map[int]int{}, ""
+	var ask []ai.QuestionText
+	var places []int
+	for i, c := range checks {
+		first, found, err := cache.Get[firstAnswer](ctx, firstKey(c))
+		if err != nil {
+			return nil, "", err
+		}
+		if found {
+			solved[i], by = first.Option, first.By
+			continue
+		}
+		ask, places = append(ask, texts[i]), append(places, i)
+	}
+	if len(ask) == 0 {
+		return solved, by, nil
+	}
+	full, err := actions.GroqDayFull(ctx)
+	if err != nil {
+		return nil, "", err
+	}
+	fresh, by, err := client.FirstAnswer(ctx, full, subject, level, chapters, ask)
+	if err != nil {
+		return nil, "", err
+	}
+	for i, option := range fresh {
+		solved[places[i]] = option
+		if err := cache.Put(ctx, firstKey(checks[places[i]]), firstAnswer{option, by}, firstKept); err != nil {
+			return nil, "", err
+		}
+	}
+
+	return solved, by, nil
+}
+
+// firstKey changes with the question, so an edited one is solved anew.
+func firstKey(c models.AnswerCheck) string {
+	return fmt.Sprintf("answer-checks:first:%d:%d", c.ID, c.Question.UpdatedAt.Unix())
 }
 
 // nextAnswers are the next questions that wait, all of one subject.
@@ -193,7 +250,7 @@ func nextAnswers(ctx context.Context) ([]models.AnswerCheck, error) {
 		WithQuery("question.options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 			return q.OrderBy("position")
 		}).
-		WhereRaw("question_id in (select id from questions where subject_id = ?)", first[0].Question.SubjectID).Limit(checkSize).Get(ctx)
+		WhereRaw("question_id in (select id from questions where subject_id = ?)", first[0].Question.SubjectID).Limit(answerSize).Get(ctx)
 }
 
 func isRight(q models.Question, option int) bool {
