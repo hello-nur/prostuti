@@ -88,19 +88,21 @@ func (j ReadBook) Handle(ctx context.Context) error {
 		return nil
 	}
 
-	return readNote(ctx, &note)
+	_, err = readNote(ctx, &note)
+
+	return err
 }
 
-// readNote reads the note's pages and saves how it went.
-func readNote(ctx context.Context, note *models.ChapterNote) error {
+// readNote reads the note's pages and saves how it went. It returns why the reading failed apart from its own errors.
+func readNote(ctx context.Context, note *models.ChapterNote) (failed, err error) {
 	if err := model.Update(ctx, note, db.Values{"status": models.BatchRunning}); err != nil {
-		return err
+		return nil, err
 	}
-	if err := read(ctx, note); err != nil {
-		return model.Update(context.WithoutCancel(ctx), note, db.Values{"status": models.BatchFailed, "error": err.Error()})
+	if failed := read(ctx, note); failed != nil {
+		return failed, model.Update(context.WithoutCancel(ctx), note, db.Values{"status": models.BatchFailed, "error": failed.Error()})
 	}
 
-	return model.Update(ctx, note, db.Values{"status": models.BatchDone, "error": nil})
+	return nil, model.Update(ctx, note, db.Values{"status": models.BatchDone, "error": nil})
 }
 
 // Failed lets the chapter be read again when the job was cut off.

@@ -205,29 +205,78 @@ func readChapter(t *testing.T, client *laraveltest.Client) models.Chapter {
 	return chapter
 }
 
-// TestRealAIWritesLessons has the real AI read SSC Chemistry chapter 4 and write its lessons, and prints the draft with
-// its drawings, to judge how good they are.
+// kitchenFacts is a note such as the reader makes of a chapter, so that the test needs no textbook: Google Drive does not
+// always give one out.
+const kitchenFacts = `## খাবার লবণ
+
+সমুদ্রের পানিতে সবচেয়ে বেশি পরিমাণে যে লবণ দ্রবীভূত থাকে তা হলো সোডিয়াম ক্লোরাইড (NaCl)।
+উপকূলের চাষিরা জমির চারপাশে মাটির বাঁধ দিয়ে লবণের মাঠ তৈরি করেন।
+জোয়ারের সময় সমুদ্রের লোনা পানি মাঠে ঢোকানো হয় এবং পরে মুখ বন্ধ করে পানি আটকে রাখা হয়।
+সূর্যের তাপে মাঠের পানি বাষ্প হয়ে উড়ে যায় আর মাটির ওপর কাঁচা লবণ পড়ে থাকে।
+কাঁচা লবণে বালি, কাদা এবং ক্যালসিয়াম ও ম্যাগনেসিয়ামের ক্লোরাইড মিশে থাকে।
+
+কাঁচা লবণ পানিতে গুলে ছেঁকে নিলে বালি ও কাদা ছাঁকনিতে আলাদা হয়ে যায়।
+ছাঁকা দ্রবণকে তাপ দিয়ে ঘন করলে বিশুদ্ধ লবণের দানা কেলাস হয়ে আলাদা হয়।
+ম্যাগনেসিয়াম ক্লোরাইড বাতাস থেকে পানি টানে বলে অবিশুদ্ধ লবণ বর্ষাকালে ভিজে যায়।
+খাবার লবণে আয়োডিনের যৌগ মেশানো হয়, কারণ আয়োডিনের অভাবে গলগণ্ড রোগ হয়।
+
+## বেকিং সোডা
+
+বেকিং সোডার রাসায়নিক নাম সোডিয়াম হাইড্রোজেন কার্বনেট এবং সংকেত NaHCO₃।
+লবণের সম্পৃক্ত দ্রবণে অ্যামোনিয়া ও কার্বন ডাইঅক্সাইড চালনা করলে সোডিয়াম হাইড্রোজেন কার্বনেট তৈরি হয়: NaCl + NH₃ + CO₂ + H₂O → NaHCO₃ + NH₄Cl।
+তাপ দিলে বেকিং সোডা ভেঙে সোডিয়াম কার্বনেট, কার্বন ডাইঅক্সাইড ও পানি হয়: 2NaHCO₃ → Na₂CO₃ + CO₂ + H₂O।
+কেক সেঁকার সময় উৎপন্ন কার্বন ডাইঅক্সাইড গ্যাস কেকের ভেতরে বুদ্বুদ তৈরি করে, তাই কেক ফুলে ওঠে।
+বেকিং পাউডার হলো বেকিং সোডা ও টারটারিক অ্যাসিডের শুকনো মিশ্রণ।
+
+পানি যোগ করলে বেকিং পাউডারের অ্যাসিড ও সোডা বিক্রিয়া করে কার্বন ডাইঅক্সাইড ছাড়ে।
+বেকিং সোডা ক্ষারধর্মী বলে পাকস্থলীর বাড়তি অ্যাসিড প্রশমিত করতে অ্যান্টাসিড হিসেবে কাজ করে: NaHCO₃ + HCl → NaCl + CO₂ + H₂O।
+
+## ভিনেগার ও কোমল পানীয়
+
+ভিনেগার হলো পানিতে ইথানয়িক অ্যাসিডের (CH₃COOH) ৪% থেকে ১০% দ্রবণ।
+ইথানয়িক অ্যাসিড দুর্বল অ্যাসিড, এটি পানিতে আংশিক আয়নিত হয়।
+ভিনেগারের হাইড্রোজেন আয়ন ব্যাকটেরিয়ার প্রোটিন নষ্ট করে, তাই আচার ও মাছ-মাংস অনেক দিন ভালো থাকে।
+কোমল পানীয়তে উচ্চ চাপে কার্বন ডাইঅক্সাইড গ্যাস পানিতে দ্রবীভূত করা হয়।
+বোতলের মুখ খুললে চাপ কমে যায়, গ্যাসের দ্রাব্যতা কমে এবং কার্বন ডাইঅক্সাইড বুদ্বুদ হয়ে বেরিয়ে আসে।
+`
+
+// TestRealAIWritesLessons has the real AI write a chapter's lessons from its notes, and prints the draft with its
+// drawings, to judge how good they are.
 func TestRealAIWritesLessons(t *testing.T) {
 	client := realReader(t)
 	ctx := client.Context()
-	chapter := versionedChapter(t, client, "ssc_che", 4)
+	chapter, err := model.Query[models.Chapter]().With("subject").Find(ctx, versionedChapter(t, client, "ssc_che", 12).ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pages := chapter.QuestionPages(*chapter.Subject)
+	note := models.ChapterNote{ChapterID: chapter.ID, BookURL: pages.URL, FromPage: pages.From, ToPage: pages.To, ReadTo: pages.To, Status: models.BatchDone, Body: kitchenFacts}
+	if err := model.Create(ctx, &note); err != nil {
+		t.Fatal(err)
+	}
 	draft := models.LessonDraft{ChapterID: chapter.ID, Status: models.BatchQueued}
 	if err := model.Create(ctx, &draft); err != nil {
 		t.Fatal(err)
 	}
-	if err := jobs.QueueLessons(ctx); err != nil {
-		t.Fatal(err)
+	// A busy AI leaves the chapter waiting, and then it is asked again.
+	for range 4 {
+		if err := jobs.QueueLessons(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if draft, err = model.Find[models.LessonDraft](ctx, draft.ID); err != nil {
+			t.Fatal(err)
+		}
+		if draft.Status != models.BatchQueued {
+			break
+		}
 	}
 	requests, err := model.Query[models.AIRequest]().OrderBy("id").Get(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Logf("LESSONS took %d tokens", logRequests(t, requests))
-	if draft, err = model.Find[models.LessonDraft](ctx, draft.ID); err != nil {
-		t.Fatal(err)
-	}
 	if draft.Status != models.BatchDone {
-		t.Fatalf("no lessons: %s %v", draft.Status, *draft.Error)
+		t.Fatalf("no lessons: %s %s", draft.Status, *draft.Error)
 	}
 	text, err := model.Query[models.ChapterReading]().WhereEq("chapter_id", chapter.ID).First(ctx)
 	if err != nil {
