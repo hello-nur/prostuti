@@ -922,7 +922,7 @@ VIEWS.quiz = function () {
       return '<button class="' + cls + (k === quiz.i ? " c" : "") + '" data-a="qJump" data-k="' + k + '" aria-label="Question ' + (k + 1) + '">' + N(k + 1) + "</button>";
     }).join("") + "</div>";
   }
-  if (q.src === "ai") html += '<div class="tiny mute" style="margin-bottom:-6px">✨ ' + (q.uv ? L("AI question · not double-checked", "AI প্রশ্ন · দ্বিতীয়বার যাচাই হয়নি") : L("AI question · answer checked by a second AI", "AI প্রশ্ন · উত্তর দ্বিতীয় AI দিয়ে যাচাই করা")) + "</div>";
+  if (q.src === "ai") html += '<div class="tiny mute" style="margin-bottom:-6px">✨ ' + (q.uv ? L("AI question", "AI প্রশ্ন") : L("AI question · answer checked by a second AI", "AI প্রশ্ন · উত্তর দ্বিতীয় AI দিয়ে যাচাই করা")) + "</div>";
   html += '<div class="qtext">' + mathHtml(q.q) + "</div>";
   it.perm.forEach((oi, k) => {
     let cls = "";
@@ -1440,7 +1440,7 @@ VIEWS.snap = function (p) {
   else {
     html = '<div class="card cq">' + (s.chapter ? '<div class="tiny mute">' + esc((s.subject ? (bn() ? s.subject.name_bn : s.subject.name_en) + " · " : "") + s.chapter.number + ". " + s.chapter.name) + "</div>" : "") + "<b>" + esc(s.read || "") + "</b><h3>" + L("Step by step", "ধাপে ধাপে") + "</h3>" + md(s.steps || "") +
       (s.answer ? '<p class="small" style="background:var(--pri-soft);padding:8px;border-radius:10px"><b>' + L("Answer: ", "উত্তর: ") + "</b>" + esc(s.answer) + "</p>" : "") + "</div>";
-    html += (s.similar || []).map((it, i) => '<div class="card"><div class="small"><b>' + N(i + 1) + ".</b> " + esc(it.stem) + ' <span class="pill' + (it.unreviewed ? " r" : "") + '">' + (it.unreviewed ? L("AI-made, not yet checked", "এআই-তৈরি, যাচাই হয়নি") : L("From the bank", "প্রশ্ন ব্যাংক")) + "</span></div>" +
+    html += (s.similar || []).map((it, i) => '<div class="card"><div class="small"><b>' + N(i + 1) + ".</b> " + esc(it.stem) + ' <span class="pill' + (it.unreviewed ? " r" : "") + '">' + (it.unreviewed ? L("AI-made", "এআই-তৈরি") : L("From the bank", "প্রশ্ন ব্যাংক")) + "</span></div>" +
       it.options.map((o, j) => '<button class="btn line block" style="margin-top:6px;text-align:start' + (p.picked && p.picked[i] != null ? (j === it.answer ? ";border-color:var(--pri);background:var(--pri-soft)" : j === p.picked[i] ? ";border-color:var(--red)" : "") : "") + '" data-a="snapTry" data-i="' + i + '" data-j="' + j + '">' + esc(o) + "</button>").join("") +
       (p.picked && p.picked[i] != null && it.explanation ? '<p class="small mute">💡 ' + esc(it.explanation) + "</p>" : "") + "</div>").join("");
     html += '<button class="btn block" data-a="snapNew">📷 ' + L("Snap another", "আরেকটি") + "</button>";

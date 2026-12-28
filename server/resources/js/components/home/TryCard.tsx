@@ -14,7 +14,6 @@ export interface TryQuestion {
     correct: number;
     explanation: string;
     from_ai: boolean;
-    unchecked: boolean;
 }
 
 export interface TrialRules {
@@ -324,11 +323,7 @@ export default function TryCard({
                                         </p>
                                         <div className="mt-4 flex items-center justify-between gap-3">
                                             <span className="text-xs text-paper-mute">
-                                                {q.from_ai
-                                                    ? t('AI-written')
-                                                    : q.unchecked
-                                                      ? t('Not teacher-checked')
-                                                      : ''}
+                                                {q.from_ai ? t('AI-written') : ''}
                                             </span>
                                             <button
                                                 type="button"

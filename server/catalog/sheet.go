@@ -82,7 +82,7 @@ type SheetQuestion struct {
 	AskedIn []AskedIn `json:"asked_in,omitempty"`
 	TopicID *int64    `json:"topic_id"`
 	FromAI  bool      `json:"from_ai"`
-	// Unchecked marks a question from someone else's collection that no reviewer of ours has approved.
+	// Unchecked marks a question from someone else's collection that no reviewer of ours has approved. Students are not shown it.
 	Unchecked   bool          `json:"unchecked"`
 	Options     []SheetOption `json:"options"`
 	Chosen      *int64        `json:"chosen"`

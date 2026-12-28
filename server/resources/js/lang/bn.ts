@@ -216,12 +216,7 @@ export const bn = {
     '📖 Revise': '📖 রিভিশন দাও',
     Listen: 'শোনো',
     'Picture for question {0}': 'প্রশ্ন {0}-এর ছবি',
-    'Written by AI and checked by a second AI. Teachers have not reviewed it yet.':
-        'AI লিখেছে, দ্বিতীয় একটি AI যাচাই করেছে। শিক্ষকেরা এখনো দেখেননি।',
     'AI-written': 'AI-এর লেখা',
-    'Not teacher-checked': 'শিক্ষক যাচাই করেননি',
-    'From an open question collection. Teachers have not checked it yet, so report it if it looks wrong.':
-        'উন্মুক্ত একটি প্রশ্নসংগ্রহ থেকে নেওয়া। শিক্ষকেরা এখনো যাচাই করেননি, তাই ভুল মনে হলে জানাও।',
     'Topic asked: {0}': 'এই টপিক এসেছে: {0}',
     'A board paper asked about this topic. The question itself is new. Opens the page that shows the paper.':
         'বোর্ড পরীক্ষায় এই টপিক থেকে প্রশ্ন এসেছে। এই প্রশ্নটি নতুন। চাপ দিলে প্রশ্নপত্রের পেজটি খুলবে।',
@@ -522,8 +517,8 @@ export const bn = {
     Earlier: 'আগের',
     'Working on it…': 'কাজ চলছে…',
     'Could not read': 'পড়া যায়নি',
-    'Written by the AI just now; no teacher has checked it yet.': 'AI এইমাত্র লিখেছে; এখনো কোনো শিক্ষক যাচাই করেননি।',
-    'AI-made, not yet checked': 'AI-এর তৈরি, এখনো যাচাই হয়নি',
+    'Written by the AI just now. It can be wrong, so compare with your textbook.':
+        'AI এইমাত্র লিখেছে। ভুল থাকতে পারে, তাই পাঠ্যবইয়ের সাথে মিলিয়ে দেখো।',
     'From the question bank': 'প্রশ্ন ব্যাংক থেকে',
     '← Snap another': '← আরেকটি ছবি তোলো',
     'Your photo': 'তোমার ছবি',

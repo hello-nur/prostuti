@@ -78,8 +78,6 @@ interface Question {
     /** The board papers that asked about the topic of an AI question, the newest first. */
     asked_in?: { exam: string; board: string; year: number; url: string }[];
     from_ai: boolean;
-    /** From another collection, and no reviewer has approved it. */
-    unchecked?: boolean;
     bookmark_id: ID | null;
     options: Option[];
     chosen: ID | null;
@@ -556,20 +554,10 @@ export default function Show({
                                                     <span
                                                         className="chip bg-warn-soft text-warn"
                                                         title={t(
-                                                            'Written by AI and checked by a second AI. Teachers have not reviewed it yet.',
+                                                            'Written by AI and checked by a second AI reading. It can still be wrong, so compare with your textbook.',
                                                         )}
                                                     >
                                                         {t('AI-written')}
-                                                    </span>
-                                                )}
-                                                {q.unchecked && (
-                                                    <span
-                                                        className="chip bg-warn-soft text-warn"
-                                                        title={t(
-                                                            'From an open question collection. Teachers have not checked it yet, so report it if it looks wrong.',
-                                                        )}
-                                                    >
-                                                        {t('Not teacher-checked')}
                                                     </span>
                                                 )}
                                             </QuestionTop>

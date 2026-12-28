@@ -241,7 +241,7 @@ func TestTheAIExplainsQuestionsStudentsMissed(t *testing.T) {
 	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 3", "status": "published", "explanation": nil})
 }
 
-func TestAnImportedQuestionSaysNoTeacherCheckedIt(t *testing.T) {
+func TestAnImportedQuestionIsMarkedUntilAReviewerApprovesIt(t *testing.T) {
 	client := tests.New(t)
 	queuetest.New(client)
 	addPack(t, client, packQuestion("1", "হরিণের পাকস্থলীতে কয়টি প্রকোষ্ঠ দেখা যায়?", false))
