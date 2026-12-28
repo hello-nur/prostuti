@@ -8,6 +8,7 @@ export interface LabOptions {
     subjects: LabSubject[];
     onTry: (subject: string, experiment: string) => Promise<LabLeft>;
     onMore?: () => void;
+    moreText?: string;
 }
 
 export type LabStage = 'ssc' | 'hsc' | 'adm';

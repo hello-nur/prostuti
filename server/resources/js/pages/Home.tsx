@@ -160,6 +160,42 @@ function YourClass({
     );
 }
 
+function ScienceLab() {
+    return (
+        <section className="mx-auto max-w-6xl px-5 pt-14 sm:px-8 lg:pt-20" aria-labelledby="lab">
+            <div className="grid items-center overflow-hidden rounded-[28px] bg-board text-white md:grid-cols-2">
+                <img
+                    src="/images/home/lab-1000.webp"
+                    srcSet="/images/home/lab-560.webp 560w, /images/home/lab-1000.webp 1000w"
+                    sizes="(min-width: 768px) 34rem, 100vw"
+                    width={1000}
+                    height={750}
+                    loading="lazy"
+                    alt={t('The 3D lab: bottles of chemicals on a shelf behind a glass beaker')}
+                    className="aspect-[4/3] size-full object-cover"
+                />
+                <div className="p-6 sm:p-9">
+                    <h2 id="lab" className={heading}>
+                        {t('Do the experiment yourself.')}
+                    </h2>
+                    <p className="mt-3 text-lg leading-relaxed text-board-mute">
+                        {t(
+                            'Chemistry, physics, biology and higher math in a 3D lab, for SSC, HSC and admission. No account needed.',
+                        )}
+                    </p>
+                    <Link
+                        href="/try-lab"
+                        className="btn mt-6 bg-sun px-6 py-3.5 text-lg text-black hover:brightness-110"
+                    >
+                        {t('Open the 3D lab')}
+                        <Icon name="flask" className="size-5" />
+                    </Link>
+                </div>
+            </div>
+        </section>
+    );
+}
+
 function Compare({ rules }: { rules: TrialRules }) {
     const rows: [string, string | false, string][] = [
         [
@@ -267,7 +303,7 @@ function Close({ signedIn, children }: { signedIn: boolean; children: ReactNode 
 }
 
 export default function Home({ stats, classes, chosen, questions, exams, trial, learn, battles }: Props) {
-    const { auth, studyAI } = usePage<SharedProps>().props;
+    const { auth, site, studyAI } = usePage<SharedProps>().props;
     const signedIn = !!auth.user;
     const [slug, setSlug] = useState(chosen);
     const current = classes.find((c) => c.slug === slug) ?? classes[0];
@@ -338,6 +374,8 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                     )}
                 </section>
             </div>
+
+            {site.lab && <ScienceLab />}
 
             {current && (
                 <YourClass

@@ -1,0 +1,112 @@
+// Package visitorlab opens the 3D lab to visitors before they make an account: a few practices a day at the class they
+// choose, counted in their session.
+package visitorlab
+
+import (
+	"net/http"
+	"slices"
+
+	"go.laravel.com/inertia"
+	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+
+	"app/actions"
+	"app/handlers/lab"
+	"app/models"
+	"app/settings"
+)
+
+// negative is what most admission exams take off for a wrong answer.
+const negative = 0.25
+
+type query struct {
+	Stage string `json:"stage"`
+}
+
+func Show(r *web.Request) *web.Response {
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	// A student has their own lab, with their own group and limits.
+	if user := models.CurrentUser(r); user != nil && user.TrackSlug() != "" {
+		return web.Redirect("/lab")
+	}
+	if !cfg.Lab.OpenToVisitors() {
+		return web.Redirect("/")
+	}
+	q, err := r.Query[query]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !slices.Contains(models.LabStages, q.Stage) {
+		q.Stage = models.LabStages[0]
+	}
+	open, err := subjects(r, cfg.Lab, q.Stage)
+	if err != nil {
+		return web.Fail(err)
+	}
+	shown, err := lab.Subjects(r, open, q.Stage)
+	if err != nil {
+		return web.Fail(err)
+	}
+	left := max(0, cfg.Lab.VisitorsPerDay-actions.VisitorLabTries(r))
+	for i := range shown {
+		shown[i].Left = &left
+	}
+
+	return inertia.Render("TryLab", inertia.Props{
+		"stage": q.Stage, "subjects": shown, "negative": negative, "per_day": cfg.Lab.VisitorsPerDay,
+	})
+}
+
+type Form struct {
+	Subject string `json:"subject"`
+}
+
+func (f *Form) Rules() validation.Rules {
+	return validation.For(f, rule.Field(&f.Subject, rule.Required, rule.Max(20)))
+}
+
+// Store counts a finished practice and answers with what is left today, which is the same in every subject.
+func Store(r *web.Request) *web.Response {
+	if _, err := r.Validate[Form](); err != nil {
+		return web.Fail(err)
+	}
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !cfg.Lab.OpenToVisitors() {
+		return web.Abort(http.StatusNotFound)
+	}
+	rest := max(0, cfg.Lab.VisitorsPerDay-actions.CountVisitorLabTry(r))
+	left := map[string]int{}
+	for _, s := range cfg.Lab.Subjects {
+		if s.On {
+			left[s.Key] = rest
+		}
+	}
+
+	return web.JSON(map[string]any{"left": left})
+}
+
+// subjects lists the subjects that at least one group of a stage sees.
+func subjects(r *web.Request, cfg settings.Lab, stage string) ([]settings.LabSubject, error) {
+	tracks, err := model.Query[models.Track]().With("level").Get(r)
+	if err != nil {
+		return nil, err
+	}
+	out := []settings.LabSubject{}
+	for _, s := range cfg.Subjects {
+		if s.On && slices.ContainsFunc(tracks, func(t models.Track) bool {
+			return t.Level != nil && slices.Contains(s.Tracks, t.Slug) && actions.LabStage(t.Level.Slug, t.Slug) == stage
+		}) {
+			out = append(out, s)
+		}
+	}
+
+	return out, nil
+}

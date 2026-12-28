@@ -211,6 +211,7 @@ func TestSignedInStudentsKeepTheirMenuOnTheLearnAndCircularPages(t *testing.T) {
 // The study pages are drawn by the server, so their header and footer are written twice. This fails when only one changes.
 func TestVisitorsSeeTheSameMenuOnTheStudyPagesAsOnTheRestOfTheSite(t *testing.T) {
 	client := tests.New(t)
+	openLab(t, client, nil)
 	chrome, err := os.ReadFile("../../resources/js/components/SiteChrome.tsx")
 	if err != nil {
 		t.Fatal(err)

@@ -2,13 +2,16 @@ package actions
 
 import (
 	"context"
+	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
+	"go.laravel.com/web"
 
 	"app/models"
 	"app/settings"
@@ -129,6 +132,29 @@ func labLeast(a, b *int) *int {
 	}
 
 	return a
+}
+
+// labVisitorKey is where a visitor's session holds the day and how many practices they finished on it.
+const labVisitorKey = "lab_tries"
+
+// VisitorLabTries is how many practices a visitor finished today.
+func VisitorLabTries(r *web.Request) int {
+	saved, _ := r.Session().Value[string](labVisitorKey)
+	day, count, _ := strings.Cut(saved, " ")
+	if day != Today(r).Format(time.DateOnly) {
+		return 0
+	}
+	n, _ := strconv.Atoi(count)
+
+	return n
+}
+
+// CountVisitorLabTry adds a practice and gives today's number.
+func CountVisitorLabTry(r *web.Request) int {
+	n := VisitorLabTries(r) + 1
+	r.Session().Put(labVisitorKey, fmt.Sprintf("%s %d", Today(r).Format(time.DateOnly), n))
+
+	return n
 }
 
 // LabTry is one finished practice: a mix, a timed pendulum or an answered question.

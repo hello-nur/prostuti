@@ -21,6 +21,14 @@ type Lab struct {
 	FreePerDay int          `json:"free_per_day"`
 	PlusPerDay int          `json:"plus_per_day"`
 	Subjects   []LabSubject `json:"subjects"`
+	// Visitors opens the lab without an account while Who is everyone. VisitorsPerDay is always a limit.
+	Visitors       bool `json:"visitors"`
+	VisitorsPerDay int  `json:"visitors_per_day"`
+}
+
+// OpenToVisitors reports whether people without an account may practise, and so whether the public pages show the lab.
+func (l Lab) OpenToVisitors() bool {
+	return l.Who == ForEveryone && l.Visitors && slices.ContainsFunc(l.Subjects, func(s LabSubject) bool { return s.On })
 }
 
 type LabSubject struct {
@@ -58,7 +66,7 @@ func DefaultLab() Lab {
 		return slices.DeleteFunc(slices.Clone(all), func(t string) bool { return t == track })
 	}
 
-	return Lab{Who: ForNobody, Subjects: []LabSubject{
+	return Lab{Who: ForNobody, Visitors: true, VisitorsPerDay: 3, Subjects: []LabSubject{
 		{Key: "chemistry", On: true, Tracks: all},
 		{Key: "physics", On: true, Tracks: all},
 		{Key: "biology", On: true, Tracks: without("engg")},

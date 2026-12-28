@@ -18,6 +18,7 @@ Every result comes from a fixed list in the database, never from AI. A pair with
 
 - The whole lab: off, open to everyone, or only with Plus. It starts off.
 - Practices a day for free and Plus students, for the whole lab and for each subject. 0 is no limit, and the smaller limit stops the student.
+- Visitors without an account: on or off, and how many practices a day (3 at first). This works only while the lab is open to everyone. The front page, the public menu and `/try-lab` show the lab then, and after the limit it asks for an account. The website counts visitors in their session, and the app counts on the phone.
 - Each subject: on or off, and the groups that see it.
 - Each experiment: on or off, its name, and which of SSC, HSC and admission see it.
 - Each substance, mixture and cell part: its texts, equation, on or off, and whether a teacher has checked it.

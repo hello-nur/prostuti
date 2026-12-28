@@ -154,6 +154,7 @@ import (
 	"app/handlers/unsubscribes"
 	"app/handlers/userlogins"
 	"app/handlers/userreports"
+	"app/handlers/visitorlab"
 	"app/handlers/wholebooks"
 	"app/links"
 	"app/permissions"
@@ -165,6 +166,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 	// counted in their session.
 	route.Get("/try", trials.Show).Name("try.show").Middleware(middleware.ThrottlePerMinute(120).WithBucket("trials"))
 	route.Post("/try", trials.Store).Name("try.store").Middleware(middleware.ThrottlePerMinute(120).WithBucket("trial-answers"))
+	route.Get("/try-lab", visitorlab.Show).Name("lab.visitors")
+	route.Post("/try-lab", visitorlab.Store).Name("lab.visitors.store").Middleware(middleware.ThrottlePerMinute(120).WithBucket("visitor-lab-tries"))
 	route.Get("/privacy", legal.Privacy).Name("privacy")
 	route.Get("/learn", learn.Index).Name("learn.index")
 	route.Get("/learn/{level}", learn.Level).Name("learn.level")

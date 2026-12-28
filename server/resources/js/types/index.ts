@@ -138,6 +138,8 @@ export interface SharedProps {
         learn: boolean;
         circulars: boolean;
         contact_form: boolean;
+        /** Whether visitors may use the 3D lab without an account. */
+        lab: boolean;
     };
     studyAI: boolean;
     /** For a signed-in student: AI is off for everyone, needs a key of their own first, or works. */

@@ -2037,6 +2037,11 @@ const labUser = () => (S.acct && S.acct.user ? S.acct.user.id : 0);
 function labLeft() {
   const all = (LAB.tries || []).filter(t => t.day === bdDay() && t.by === labUser()), key = hasPlus() ? "plus_per_day" : "free_per_day";
   const left = {};
+  // Without an account the visitors' limit counts, for all subjects together.
+  if (!S.acct && LAB.rules.visitors) {
+    labSubjects().forEach(s => { left[s.key] = Math.max(0, LAB.rules.visitors_per_day - all.length); });
+    return left;
+  }
   labSubjects().forEach(s => {
     const rests = [[LAB.rules[key], all.length], [s.rule[key], all.filter(t => t.subject === s.key).length]].filter(x => x[0]).map(x => Math.max(0, x[0] - x[1]));
     // The account also knows what was done on the website and on other phones.
@@ -2076,6 +2081,8 @@ VIEWS.lab = function () {
   const title = L("Science lab", "বিজ্ঞান ল্যাব"), subjects = labSubjects();
   const note = (text, button) => ({ title, html: '<div class="card" style="text-align:center"><p>' + text + "</p>" + (button || "") + "</div>" });
   if (!subjects.length) return note(L("The science lab is not open for your group right now.", "তোমার গ্রুপের জন্য বিজ্ঞান ল্যাব এখন খোলা নেই।"));
+  if (!S.acct && LAB.rules.who === "everyone" && LAB.rules.visitors === false)
+    return note(L("Sign in to use the science lab. It is free.", "বিজ্ঞান ল্যাব ব্যবহার করতে সাইন ইন করো। এটি ফ্রি।"), '<button class="btn" data-a="toAccount">' + L("Sign in", "সাইন ইন করো") + "</button>");
   if (LAB.rules.who === "paid" && !hasPlus())
     return note(L("The science lab comes with Prostuti Plus.", "বিজ্ঞান ল্যাব প্রস্তুতি প্লাসের সঙ্গে পাওয়া যায়।"), S.acct
       ? '<button class="btn" data-a="openWebPath" data-v="/plus">' + L("See Prostuti Plus", "প্রস্তুতি প্লাস দেখো") + "</button>"
@@ -2100,7 +2107,8 @@ async function startLab(subjects) {
     lang: bn() ? "bn" : "en", bnDigits: bn(), stage: labStage(), negative: defaultNeg(),
     subjects: subjects.map(s => ({ key: s.key, name: s.name, left: left[s.key], experiments: s.experiments })),
     onTry: labTried,
-    onMore: S.acct && !hasPlus() && LAB.rules.more ? () => openWeb("/plus") : undefined,
+    moreText: S.acct ? "" : L("Sign in for free", "ফ্রি সাইন ইন করো"),
+    onMore: !S.acct ? () => ACT.toAccount() : !hasPlus() && LAB.rules.more ? () => openWeb("/plus") : undefined,
   });
   const mine = lab;
   // The website may have counted practices too, and an admin may have changed the rules since the last sync.
