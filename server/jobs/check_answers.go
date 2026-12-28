@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"go.laravel.com/cache"
 	"go.laravel.com/db"
@@ -26,12 +27,17 @@ type CheckAnswers struct{}
 func (CheckAnswers) JobName() string { return "questions.check-answers" }
 
 func (CheckAnswers) JobOptions() queue.Options {
-	return queue.Options{Tries: 1, Timeout: checkTimeout}
+	return queue.Options{Tries: 1, Timeout: actions.AnswerCheckTimeout}
 }
 
 const (
 	// answerRounds keeps one run, with two calls a round, within its time. A longer queue goes on in the next run.
-	answerRounds = 3
+	answerRounds = 5
+	// answerSize is how many questions one call solves. Half of what pack checks send leaves room for the reasons within a
+	// free AI plan's limit on tokens a minute.
+	answerSize = 5
+	// firstKept is how long the first answer to a question waits for the second call, when that failed.
+	firstKept = 7 * 24 * time.Hour
 	// answerTries is how often the AI may leave a question out before a reviewer gets it.
 	answerTries = 3
 )
@@ -42,50 +48,69 @@ func QueueAnswerChecks(ctx context.Context) error {
 	if err != nil || !client.Configured() {
 		return err
 	}
-	waiting, err := model.Query[models.AnswerCheck]().WhereEq("result", models.CheckWaiting).Exists(ctx)
+	waiting, err := actions.AnswersWait(ctx)
 	if err != nil || !waiting {
 		return err
 	}
-	_, err = queue.Dispatch(ctx, CheckAnswers{})
+
+	return StartAnswerChecks(ctx)
+}
+
+// StartAnswerChecks asks the worker to go on with the queue.
+func StartAnswerChecks(ctx context.Context) error {
+	if err := actions.AnswerRunAsked(ctx); err != nil {
+		return err
+	}
+	_, err := queue.Dispatch(ctx, CheckAnswers{})
 
 	return err
 }
 
 func (CheckAnswers) Handle(ctx context.Context) error {
 	more := false
-	_, err := cache.Lock("questions.check-answers", checkTimeout).Run(ctx, func(ctx context.Context) error {
-		client, err := services.AI(ctx)
-		if err != nil || !client.Configured() {
-			return err
-		}
-		cfg, err := settings.Get(ctx)
+	_, err := cache.Lock("questions.check-answers", actions.AnswerCheckTimeout).Run(ctx, func(ctx context.Context) error {
+		finish, err := actions.StartAnswerRun(ctx)
 		if err != nil {
 			return err
 		}
-		for range answerRounds {
-			if over, err := actions.PoolOverBudget(ctx, client, cfg.Pool); err != nil || over {
-				return err
-			}
-			if err := actions.PoolTurn(ctx, cfg.Pool); err != nil {
-				if errors.Is(err, actions.ErrPoolDay) {
-					return nil
-				}
-				return err
-			}
-			if left, err := checkAnswers(ctx, client); err != nil || !left {
-				return err
-			}
-		}
-		more = true
+		left, stop, err := runAnswers(ctx)
+		more = left
 
-		return nil
+		return errors.Join(err, finish(stop, err))
 	})
 	if err != nil || !more {
 		return err
 	}
-	_, err = queue.Dispatch(ctx, CheckAnswers{})
 
-	return err
+	return StartAnswerChecks(ctx)
+}
+
+// runAnswers checks a few rounds of questions. It reports whether to go on at once, and else what stopped it, if anything did.
+func runAnswers(ctx context.Context) (bool, actions.AnswerStop, error) {
+	client, err := services.AI(ctx)
+	if err != nil || !client.Configured() {
+		return false, actions.AnswerNoKey, err
+	}
+	cfg, err := settings.Get(ctx)
+	if err != nil {
+		return false, "", err
+	}
+	for range answerRounds {
+		if over, err := actions.PoolOverBudget(ctx, client, cfg.Pool); err != nil || over {
+			return false, actions.AnswerMonth, err
+		}
+		if err := actions.AnswerTurn(ctx, cfg.Pool); err != nil {
+			if errors.Is(err, actions.ErrPoolDay) {
+				return false, actions.AnswerDay, nil
+			}
+			return false, "", err
+		}
+		if left, err := checkAnswers(ctx, client); err != nil || !left {
+			return false, "", err
+		}
+	}
+
+	return true, "", nil
 }
 
 // checkAnswers checks the next questions of one subject and reports whether there were any.
@@ -110,7 +135,7 @@ func checkAnswers(ctx context.Context, client *ai.Client) (bool, error) {
 			texts[i].Options = append(texts[i].Options, o.Text)
 		}
 	}
-	solved, err := client.SolveMCQs(ctx, subject.NameEn, level, strings.Join(chapters, "; "), texts)
+	solved, by, err := firstAnswers(ctx, client, checks, subject.NameEn, level, strings.Join(chapters, "; "), texts)
 	if err != nil {
 		return false, err
 	}
@@ -124,15 +149,14 @@ func checkAnswers(ctx context.Context, client *ai.Client) (bool, error) {
 		}
 	}
 	second := map[int]ai.Solution{}
+	var failed error
 	if len(again) > 0 {
 		doubted := make([]ai.QuestionText, len(again))
 		for i, at := range again {
 			doubted[i] = texts[at]
 		}
-		found, err := client.SecondOpinion(ctx, subject.NameEn, level, strings.Join(chapters, "; "), doubted)
-		if err != nil {
-			return false, err
-		}
+		var found map[int]ai.Solution
+		found, failed = client.SecondOpinion(ctx, by, subject.NameEn, level, strings.Join(chapters, "; "), doubted)
 		for i, s := range found {
 			second[again[i]] = s
 		}
@@ -140,6 +164,9 @@ func checkAnswers(ctx context.Context, client *ai.Client) (bool, error) {
 	for i, c := range checks {
 		first, ok := solved[i]
 		other, looked := second[i]
+		if failed != nil && slices.Contains(again, i) {
+			continue
+		}
 		if !ok || (slices.Contains(again, i) && !looked) {
 			if c.Tries+1 < answerTries {
 				if err := model.Update(ctx, &checks[i], db.Values{"tries": c.Tries + 1}); err != nil {
@@ -157,7 +184,56 @@ func checkAnswers(ctx context.Context, client *ai.Client) (bool, error) {
 		}
 	}
 
-	return true, nil
+	return failed == nil, failed
+}
+
+// firstAnswer is what an AI answered to a question before the second call.
+type firstAnswer struct {
+	Option int    `json:"option"`
+	By     string `json:"by"`
+}
+
+// firstAnswers has the AI solve questions, by their place, and says which AI did. An answer is kept until its question is
+// settled, so when the second call fails, the next run does not ask for the first again.
+func firstAnswers(ctx context.Context, client *ai.Client, checks []models.AnswerCheck, subject, level, chapters string, texts []ai.QuestionText) (map[int]int, string, error) {
+	solved, by := map[int]int{}, ""
+	var ask []ai.QuestionText
+	var places []int
+	for i, c := range checks {
+		first, found, err := cache.Get[firstAnswer](ctx, firstKey(c))
+		if err != nil {
+			return nil, "", err
+		}
+		if found {
+			solved[i], by = first.Option, first.By
+			continue
+		}
+		ask, places = append(ask, texts[i]), append(places, i)
+	}
+	if len(ask) == 0 {
+		return solved, by, nil
+	}
+	full, err := actions.GroqDayFull(ctx)
+	if err != nil {
+		return nil, "", err
+	}
+	fresh, by, err := client.FirstAnswer(ctx, full, subject, level, chapters, ask)
+	if err != nil {
+		return nil, "", err
+	}
+	for i, option := range fresh {
+		solved[places[i]] = option
+		if err := cache.Put(ctx, firstKey(checks[places[i]]), firstAnswer{option, by}, firstKept); err != nil {
+			return nil, "", err
+		}
+	}
+
+	return solved, by, nil
+}
+
+// firstKey changes with the question, so an edited one is solved anew.
+func firstKey(c models.AnswerCheck) string {
+	return fmt.Sprintf("answer-checks:first:%d:%d", c.ID, c.Question.UpdatedAt.Unix())
 }
 
 // nextAnswers are the next questions that wait, all of one subject.
@@ -174,7 +250,7 @@ func nextAnswers(ctx context.Context) ([]models.AnswerCheck, error) {
 		WithQuery("question.options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 			return q.OrderBy("position")
 		}).
-		WhereRaw("question_id in (select id from questions where subject_id = ?)", first[0].Question.SubjectID).Limit(checkSize).Get(ctx)
+		WhereRaw("question_id in (select id from questions where subject_id = ?)", first[0].Question.SubjectID).Limit(answerSize).Get(ctx)
 }
 
 func isRight(q models.Question, option int) bool {

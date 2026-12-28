@@ -44,6 +44,9 @@ func QueuePackChecks(ctx context.Context) error {
 	if err != nil || !client.Configured() {
 		return err
 	}
+	if first, err := actions.AnswersFirst(ctx); err != nil || first {
+		return err
+	}
 	chapter, err := nextToCheck(ctx)
 	if err != nil || chapter == 0 {
 		return err

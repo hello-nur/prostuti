@@ -22,10 +22,50 @@ func (c *Client) ExplainMCQs(ctx context.Context, subject, level, chapter string
 	return c.explainMCQs(ctx, "groq", subject, level, chapter, questions)
 }
 
-// SecondOpinion solves questions like ExplainMCQs, by Gemini where the site has its key, because another AI seldom makes the
-// same mistake as the one that solved them first.
-func (c *Client) SecondOpinion(ctx context.Context, subject, level, chapter string, questions []QuestionText) (map[int]Solution, error) {
-	return c.explainMCQs(ctx, "gemini", subject, level, chapter, questions)
+// FirstAnswer solves questions like SolveMCQs and says which AI did. It asks Groq, and Gemini when Groq cannot answer; with
+// spareGroq the other way round, to leave what Groq has left to students.
+func (c *Client) FirstAnswer(ctx context.Context, spareGroq bool, subject, level, chapter string, questions []QuestionText) (map[int]int, string, error) {
+	provider := "groq"
+	if spareGroq {
+		provider = "gemini"
+	}
+
+	return either(ctx, c, provider, func(provider string) (map[int]int, error) {
+		return c.solveMCQs(ctx, provider, subject, level, chapter, questions)
+	})
+}
+
+// SecondOpinion solves questions like ExplainMCQs, by another AI than the one that solved them first where the site has both,
+// because it seldom makes the same mistake. When that one cannot answer, such as at its own limit, the first is asked again.
+func (c *Client) SecondOpinion(ctx context.Context, first, subject, level, chapter string, questions []QuestionText) (map[int]Solution, error) {
+	provider := "gemini"
+	if first == "gemini" {
+		provider = "groq"
+	}
+	solved, _, err := either(ctx, c, provider, func(provider string) (map[int]Solution, error) {
+		return c.explainMCQs(ctx, provider, subject, level, chapter, questions)
+	})
+
+	return solved, err
+}
+
+// either asks one of Groq and Gemini, and the other when that one has no key or fails. It returns which one answered.
+func either[T any](ctx context.Context, c *Client, provider string, ask func(provider string) (T, error)) (T, string, error) {
+	keys := map[string]string{"groq": c.GroqKey, "gemini": c.GeminiKey}
+	other := map[string]string{"groq": "gemini", "gemini": "groq"}[provider]
+	if keys[provider] == "" {
+		provider, other = other, provider
+	}
+	answer, err := ask(provider)
+	if err == nil || keys[other] == "" || ctx.Err() != nil || errors.Is(err, ErrBudget) {
+		return answer, provider, err
+	}
+	answer, again := ask(other)
+	if again != nil {
+		return answer, "", errors.Join(err, again)
+	}
+
+	return answer, other, nil
 }
 
 func (c *Client) explainMCQs(ctx context.Context, provider, subject, level, chapter string, questions []QuestionText) (map[int]Solution, error) {
