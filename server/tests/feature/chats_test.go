@@ -532,6 +532,87 @@ func TestAMessageStaysInTheLanguageItWasSentIn(t *testing.T) {
 	}
 }
 
+func TestAnAdminSendsFilesThatAnyoneCanOpen(t *testing.T) {
+	client := tests.New(t)
+	admin, teacher := client.Create(factories.WithRole(models.AdminRole, models.Scope{})), client.Create(factories.WithRole(models.TeacherRole, models.Scope{}))
+	student := client.Create(factories.Student)
+	moveTo(t, client, &student, "ssc", "ssc-science")
+	photo := webtest.FakeImage("file", "notice.png", 800, 400)
+	// Files are off for students, and here for teachers too. Neither can send, and both open what the admin sends.
+	changeGroups(t, client, func(s *settings.Settings) { s.Chats.Team.Files = false })
+	for _, c := range []struct {
+		user *models.User
+		home string
+	}{{&student, ""}, {&teacher, "/teacher"}} {
+		chat := chatWith(t, client, &admin, c.user)
+		desk, at := fmt.Sprintf("/admin/chats/%d", chat.ID), fmt.Sprintf("%s/chats/%d", c.home, chat.ID)
+		client.ActingAs(&admin).Get(desk).AssertProp("chat.files.mb", settings.ChatMaxMB)
+		client.ActingAs(&admin).From(desk).Upload(desk+"/messages", nil, photo).AssertRedirectBackWithoutErrors()
+		client.ActingAs(c.user).Get(at).AssertProp("chat.files", nil).AssertProp("chat.messages.0.file.name", "notice.jpg")
+		client.ActingAs(c.user).Get(fmt.Sprintf("%s/messages/%d/file", at, lastChat(t, client).ID)).AssertOK().AssertHeader("Content-Type", "image/jpeg")
+		client.ActingAs(c.user).From(at).Upload(at+"/messages", nil, photo).AssertRedirectBackWithErrors("chat")
+	}
+
+	// Class 1–5 students get an admin's own words and files only when that switch is on, and never send them.
+	moveTo(t, client, &student, "primary", "class-3")
+	chat := chatWith(t, client, &admin, &student)
+	desk, at := fmt.Sprintf("/admin/chats/%d", chat.ID), fmt.Sprintf("/chats/%d", chat.ID)
+	client.ActingAs(&admin).From(desk).Upload(desk+"/messages", nil, photo).AssertRedirectBackWithErrors("chat")
+	changeGroups(t, client, func(s *settings.Settings) { s.Chats.AdminYoung = true })
+	client.ActingAs(&admin).From(desk).Upload(desk+"/messages", nil, photo).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&student).Get(fmt.Sprintf("%s/messages/%d/file", at, lastChat(t, client).ID)).AssertOK()
+	client.ActingAs(&student).Get(at).AssertProp("chat.typed", false).AssertProp("chat.files", nil)
+
+	changeGroups(t, client, func(s *settings.Settings) { s.Chats.Admin.Files = false })
+	client.ActingAs(&admin).From(desk).Upload(desk+"/messages", nil, photo).AssertRedirectBackWithErrors("chat")
+}
+
+func TestAnAdminChoosesWhoSendsFiles(t *testing.T) {
+	client := tests.New(t)
+	admin, support := client.Create(factories.WithRole(models.AdminRole, models.Scope{})), client.Create(factories.WithRole(models.SupportRole, models.Scope{}))
+	a, b := client.Create(factories.Student), client.Create(factories.Student)
+	makeFriends(t, client, &a, &b)
+	moveTo(t, client, &a, "ssc", "ssc-science")
+	moveTo(t, client, &b, "ssc", "ssc-science")
+	chat := chatWith(t, client, &a, &b)
+	at, person := fmt.Sprintf("/chats/%d", chat.ID), fmt.Sprintf("/admin/chat-people/%d", a.ID)
+	photo := webtest.FakeImage("file", "notes.png", 800, 400)
+	decide := func(decision map[string]any) *webtest.Response {
+		return client.ActingAs(&admin).From("/admin/chat-settings").PutJSON(person, decision)
+	}
+
+	client.ActingAs(&support).PutJSON(person, map[string]any{"files": true}).AssertForbidden()
+	client.ActingAs(&admin).Get("/admin/chat-settings?q="+url.QueryEscape(a.Name)).AssertProp("found.0.user_id", a.ID).AssertProp("found.0.files", nil)
+	decide(map[string]any{"files": true, "file_mb": 500}).AssertUnprocessable()
+	decide(map[string]any{"files": true, "file_mb": 2, "files_per_day": 1}).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("audit_logs", db.Values{"user_id": admin.ID, "action": "chat_person.updated", "subject_id": a.ID})
+	client.ActingAs(&admin).Get("/admin/chat-settings").AssertProp("people.data.0.user_id", a.ID).AssertProp("people.data.0.file_mb", 2)
+
+	// Typing and files are off for everyone else.
+	client.ActingAs(&a).Get(at).AssertProp("chat.typed", true).AssertProp("chat.files.mb", 2).AssertProp("chat.files.hours", 24)
+	client.ActingAs(&b).Get(at).AssertProp("chat.typed", false).AssertProp("chat.files", nil)
+	client.ActingAs(&a).From(at).Upload(at+"/messages", nil, photo).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&b).Get(fmt.Sprintf("%s/messages/%d/file", at, lastChat(t, client).ID)).AssertOK()
+	client.ActingAs(&a).From(at).Upload(at+"/messages", nil, photo).AssertRedirectBackWithErrors("chat")
+
+	// Never, though everyone else can.
+	changeGroups(t, client, func(s *settings.Settings) {
+		s.Chats.TypedFriends, s.Chats.FilesFriends, s.Chats.TypesStudents = true, true, []string{settings.ChatPDF}
+	})
+	decide(map[string]any{"files": false}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&a).Get(at).AssertProp("chat.typed", true).AssertProp("chat.files", nil)
+	client.ActingAs(&b).Get(at).AssertProp("chat.files.types", []any{"pdf"})
+	client.ActingAs(&b).From(at).Upload(at+"/messages", nil, photo).AssertRedirectBackWithErrors("chat")
+	client.ActingAs(&admin).From("/admin/chat-settings").Delete(person).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&a).Get(at).AssertProp("chat.files.mb", 5)
+
+	// Nobody can choose a Class 1–5 student, and one chosen before does not send after moving there.
+	decide(map[string]any{"files": true}).AssertRedirectBackWithoutErrors()
+	moveTo(t, client, &a, "primary", "class-3")
+	client.ActingAs(&a).Get(at).AssertProp("chat.files", nil)
+	decide(map[string]any{"files": true}).AssertUnprocessable()
+}
+
 // aged moves the times of a message and its file into the past, as if they were sent long ago.
 func aged(t *testing.T, client *laraveltest.Client, message int64, days int) {
 	t.Helper()

@@ -269,6 +269,13 @@ export default function Room({
                                         <Icon name="gear" className="size-5 text-mute" />
                                         {t('Chat settings for everyone')}
                                     </Link>
+                                    <Link
+                                        href={`/admin/chat-settings?tab=people&q=${encodeURIComponent(chat.name)}`}
+                                        className={row}
+                                    >
+                                        <Icon name="paper" className="size-5 text-mute" />
+                                        {t('Files for this person')}
+                                    </Link>
                                     <Link href="/admin/chat-checks" className={row}>
                                         <Icon name="search" className="size-5 text-mute" />
                                         {t("Read users' chats")}

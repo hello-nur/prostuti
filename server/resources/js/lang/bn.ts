@@ -2009,6 +2009,7 @@ export const bn = {
     'To keep everyone safe, they can also read chats.': 'সবার নিরাপত্তার জন্য তারা চ্যাটও পড়তে পারে।',
     'It goes away for both of you. Prostuti admins can still read it.':
         'দুজনের কাছ থেকেই মুছে যাবে। তবে প্রস্তুতির অ্যাডমিনরা পড়তে পারবে।',
+    'Files for this person': 'এই মানুষটির ফাইল',
     'Chat settings for everyone': 'সবার চ্যাটের সেটিংস',
     "Read users' chats": 'ব্যবহারকারীদের চ্যাট পড়ো',
     'typing…': 'লিখছে…',

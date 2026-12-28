@@ -3,6 +3,7 @@ package adminchatrules
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"go.laravel.com/inertia"
@@ -21,7 +22,24 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Admin/ChatSettings", inertia.Props{"rules": cfg.Chats})
+	query, err := r.Query[struct {
+		Text string `json:"q"`
+	}]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	people, err := actions.ChosenChatPeople(r, r.Page(20))
+	if err != nil {
+		return web.Fail(err)
+	}
+	found, err := actions.FindChatPeople(r, query.Text)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Admin/ChatSettings", inertia.Props{
+		"rules": cfg.Chats, "people": people.WithQueryString(), "found": found, "search": query.Text,
+	})
 }
 
 type Form struct {
@@ -50,10 +68,20 @@ func Update(r *web.Request) *web.Response {
 			}
 		}
 	}
-	for field, p := range map[string]settings.ChatPlan{"free": form.Free, "premium": form.Premium, "team": form.Team} {
+	for field, p := range map[string]settings.ChatPlan{"free": form.Free, "premium": form.Premium, "team": form.Team, "admin": form.Admin} {
 		if p.PerDay < 1 || p.PerDay > 5000 || p.FilesPerDay < 1 || p.FilesPerDay > 500 || p.FileMB < 1 || p.FileMB > settings.ChatMaxMB ||
 			p.FileHours < 1 || p.FileHours > 720 || p.MessageDays < 0 || p.MessageDays > 3650 {
 			return web.Invalid(field, fmt.Sprintf("Allowed: 1 to 5000 messages and 1 to 500 files a day, files of 1 to %d MB kept 1 to 720 hours, and messages kept up to 3650 days (0 keeps them).", settings.ChatMaxMB))
+		}
+	}
+	if form.KeepDays < 1 || form.KeepDays > settings.ChatKeepDays {
+		return web.Invalid("keep_days", fmt.Sprintf("Reported messages and files can wait 1 to %d days.", settings.ChatKeepDays))
+	}
+	for field, kinds := range map[string][]string{"types_students": form.TypesStudents, "types_staff": form.TypesStaff} {
+		for _, kind := range kinds {
+			if !slices.Contains(settings.ChatFileKinds, kind) {
+				return web.Invalid(field, "Choose photos, PDF, Office or text files.")
+			}
 		}
 	}
 	cfg, err := settings.Get(r)

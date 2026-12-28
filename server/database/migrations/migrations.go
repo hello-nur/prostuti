@@ -119,4 +119,5 @@ var All = []db.Migration{
 	{Name: "2026_12_28_000007_add_pattern_to_admission_papers", Run: addPatternToAdmissionPapers},
 	{Name: "2026_12_28_000008_add_privacy_to_chats", Run: addPrivacyToChats},
 	{Name: "2026_12_28_000009_correct_help_about_labels", Run: correctHelpAboutLabels},
+	{Name: "2026_12_28_000010_create_chat_allowances", Run: createChatAllowances},
 }

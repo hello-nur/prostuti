@@ -32,8 +32,6 @@ const (
 	chatPictureSide = 1600
 	// chatPicturePixels refuses pictures that would take too much memory to open.
 	chatPicturePixels = 50_000_000
-	// ChatKeepDays is how long after its time a reported file or message may still wait for staff.
-	ChatKeepDays = 7
 )
 
 const (
@@ -85,7 +83,7 @@ var chatMIME = map[string]string{
 	"txt":  "text/plain; charset=utf-8",
 }
 
-// chatFileTypes are pictures and PDFs, and for teachers and staff Office files and plain text too.
+// chatFileTypes are what is sent in groups: pictures and PDFs, and for teachers and staff Office files and plain text too.
 func chatFileTypes(user *models.User) []string {
 	types := append(slices.Clone(chatPictures), "pdf")
 	if user.IsStaff() {
@@ -95,8 +93,39 @@ func chatFileTypes(user *models.User) []string {
 	return types
 }
 
-// chatFilesOn reports whether this person may send files here: only where they may also type, so never with Class 1–5.
+// chatTypes are the file endings this person may send in a private chat.
+func chatTypes(cfg settings.Chats, user *models.User) []string {
+	kinds, types := cfg.TypesStudents, []string{}
+	if user.IsStaff() {
+		kinds = cfg.TypesStaff
+	}
+	for _, kind := range kinds {
+		switch kind {
+		case settings.ChatPhotos:
+			types = append(types, chatPictures...)
+		case settings.ChatPDF:
+			types = append(types, "pdf")
+		case settings.ChatOffice:
+			types = append(types, "docx", "xlsx", "pptx")
+		case settings.ChatPlain:
+			types = append(types, "txt")
+		}
+	}
+
+	return types
+}
+
+// filesOn reports whether this person may send files here: only where they may also type, so never a Class 1–5 student.
+// What an admin decided for this one person comes before the rules for everyone, and admins follow their own switch.
 func (s chatSides) filesOn(cfg settings.Chats) bool {
+	switch {
+	case !s.typed || len(chatTypes(cfg, s.user)) == 0:
+		return false
+	case s.allowed != nil:
+		return s.allowed.Files
+	case s.admin:
+		return s.plan.Files
+	}
 	on := s.staff
 	switch s.chat.Kind {
 	case models.ChatFriends:
@@ -105,17 +134,17 @@ func (s chatSides) filesOn(cfg settings.Chats) bool {
 		on = cfg.FilesTeachers
 	}
 
-	return on && s.typed && s.plan.Files
+	return on && s.plan.Files
 }
 
 // readChatFile checks a file by its contents, not only by its name. A picture is drawn again, which takes out the place
 // where it was taken.
-func readChatFile(user *models.User, up *ChatUpload, mb int) (models.ChatFile, []byte, error) {
+func readChatFile(types []string, up *ChatUpload, mb int) (models.ChatFile, []byte, error) {
 	name := cleanFileName(up.Name)
 	file := models.ChatFile{Name: name, Size: len(up.Data)}
 	ext := strings.ToLower(strings.TrimPrefix(path.Ext(name), "."))
 	switch {
-	case !slices.Contains(chatFileTypes(user), ext):
+	case !slices.Contains(types, ext):
 		return file, nil, ErrChatFileType
 	case len(up.Data) > mb<<20:
 		return file, nil, errChatFileSize(mb)
@@ -235,8 +264,8 @@ func StaffChatFile(ctx context.Context, messageID int64) (models.ChatFile, []byt
 // admins read every chat.
 const staffMayOpen = `(c.kind = ? or (? and m.staff_open) or m.worry or exists (select 1 from chat_message_reports r where r.chat_message_id = m.id))`
 
-// SweepChats deletes files and messages whose time is over. What waits for staff stays up to ChatKeepDays longer, unless
-// an admin switched that off.
+// SweepChats deletes files and messages whose time is over. What waits for staff stays longer, for the days an admin
+// chose, unless they switched that off.
 func SweepChats(ctx context.Context) error {
 	cfg, err := settings.Get(ctx)
 	if err != nil {
@@ -244,7 +273,7 @@ func SweepChats(ctx context.Context) error {
 	}
 	now := date.Now(ctx)
 	kept := `(? and ` + waitingChats + ` and %s > ?)`
-	until := now.AddDate(0, 0, -ChatKeepDays)
+	until := now.AddDate(0, 0, -min(cfg.Chats.KeepDays, settings.ChatKeepDays))
 
 	files, err := db.Select[struct {
 		ID   int64  `db:"id"`
