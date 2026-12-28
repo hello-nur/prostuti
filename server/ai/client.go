@@ -279,6 +279,24 @@ func (e *RateLimited) Error() string {
 	return fmt.Sprintf("rate limited, retry in %s: %s", e.Wait.Round(time.Second), e.Message)
 }
 
+// Unavailable means the provider's own servers could not answer, such as when too many people use a model.
+type Unavailable struct {
+	Status  int
+	Message string
+}
+
+func (e *Unavailable) Error() string {
+	return fmt.Sprintf("status %d: %s", e.Status, e.Message)
+}
+
+// Busy reports whether the same request may well be answered later: a service was over a limit or did not work.
+func Busy(err error) bool {
+	var limited *RateLimited
+	var down *Unavailable
+
+	return errors.As(err, &limited) || errors.As(err, &down)
+}
+
 var retryIn = regexp.MustCompile(`(?:try again|retry) in (?:([0-9.]+)ms|(?:([0-9]+)h)?(?:([0-9]+)m)?(?:([0-9.]+)s)?)`)
 
 func rateLimit(res *httpclient.Response) error {
@@ -704,11 +722,15 @@ func failure(res *httpclient.Response) error {
 			Message string `json:"message"`
 		} `json:"error"`
 	}
+	message := short(res.Text())
 	if json.Unmarshal([]byte(res.Text()), &body) == nil && body.Error.Message != "" {
-		return fmt.Errorf("status %d: %s", res.Status, short(body.Error.Message))
+		message = short(body.Error.Message)
+	}
+	if res.Status >= 500 {
+		return &Unavailable{Status: res.Status, Message: message}
 	}
 
-	return fmt.Errorf("status %d: %s", res.Status, short(res.Text()))
+	return fmt.Errorf("status %d: %s", res.Status, message)
 }
 
 func short(s string) string {

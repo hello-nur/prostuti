@@ -187,6 +187,12 @@ export default function Index({
                                                 <span className={`chip ${tone[c.en]}`}>
                                                     English text: {stateName[c.en]}
                                                 </span>
+                                                {c.writing === 'queued' && c.problem && (
+                                                    <span className="basis-full text-warn">
+                                                        The AI service is busy. It tries again by itself every 10
+                                                        minutes.
+                                                    </span>
+                                                )}
                                                 {c.writing === 'failed' && (
                                                     <span className="basis-full text-bad">
                                                         The AI could not write it: {c.problem}

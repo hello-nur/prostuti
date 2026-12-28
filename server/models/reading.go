@@ -68,8 +68,10 @@ type LessonDraft struct {
 	UserID    *int64        `json:"-"`
 	Status    AIBatchStatus `json:"status" db:",default"`
 	Error     *string       `json:"error"`
-	CreatedAt time.Time     `json:"-"`
-	UpdatedAt time.Time     `json:"-"`
+	// Tries counts the times that the AI was too busy to work on it.
+	Tries     int       `json:"-" db:",default"`
+	CreatedAt time.Time `json:"-"`
+	UpdatedAt time.Time `json:"-"`
 }
 
 // Book is a subject's official textbook in one version.
