@@ -40,6 +40,8 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 	s.Call("question-pools", jobs.TopUpPools).EveryTenMinutes().WithoutOverlapping()
 	// Questions of uploaded packs that students get only once the AI agrees with their answer.
 	s.Call("question-packs", jobs.QueuePackChecks).EveryTenMinutes().WithoutOverlapping()
+	// Questions staff sent to the AI to have wrong answers fixed.
+	s.Call("answer-checks", jobs.QueueAnswerChecks).EveryTenMinutes().WithoutOverlapping()
 	// Questions of packs that students got wrong get an explanation.
 	s.Call("pack-explanations", jobs.QueuePackExplanations).EveryTenMinutes().WithoutOverlapping()
 	// Textbooks that staff put on the server are cut into single pages for the reader.

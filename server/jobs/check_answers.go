@@ -1,0 +1,209 @@
+package jobs
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+
+	"go.laravel.com/cache"
+	"go.laravel.com/db"
+	"go.laravel.com/model"
+	"go.laravel.com/queue"
+
+	"app/actions"
+	"app/ai"
+	"app/models"
+	"app/services"
+	"app/settings"
+)
+
+// CheckAnswers has the AI go over the questions staff chose in Admin → Fix wrong answers. It solves them without their
+// answers. Where it comes to another answer, a second call solves them again, and only two that agree change the answer.
+type CheckAnswers struct{}
+
+func (CheckAnswers) JobName() string { return "questions.check-answers" }
+
+func (CheckAnswers) JobOptions() queue.Options {
+	return queue.Options{Tries: 1, Timeout: checkTimeout}
+}
+
+const (
+	// answerRounds keeps one run, with two calls a round, within its time. A longer queue goes on in the next run.
+	answerRounds = 3
+	// answerTries is how often the AI may leave a question out before a reviewer gets it.
+	answerTries = 3
+)
+
+// QueueAnswerChecks is the scheduled task: it takes up a queue that stopped, such as at the daily limit of the AI.
+func QueueAnswerChecks(ctx context.Context) error {
+	client, err := services.AI(ctx)
+	if err != nil || !client.Configured() {
+		return err
+	}
+	waiting, err := model.Query[models.AnswerCheck]().WhereEq("result", models.CheckWaiting).Exists(ctx)
+	if err != nil || !waiting {
+		return err
+	}
+	_, err = queue.Dispatch(ctx, CheckAnswers{})
+
+	return err
+}
+
+func (CheckAnswers) Handle(ctx context.Context) error {
+	more := false
+	_, err := cache.Lock("questions.check-answers", checkTimeout).Run(ctx, func(ctx context.Context) error {
+		client, err := services.AI(ctx)
+		if err != nil || !client.Configured() {
+			return err
+		}
+		cfg, err := settings.Get(ctx)
+		if err != nil {
+			return err
+		}
+		for range answerRounds {
+			if over, err := actions.PoolOverBudget(ctx, client, cfg.Pool); err != nil || over {
+				return err
+			}
+			if err := actions.PoolTurn(ctx, cfg.Pool); err != nil {
+				if errors.Is(err, actions.ErrPoolDay) {
+					return nil
+				}
+				return err
+			}
+			if left, err := checkAnswers(ctx, client); err != nil || !left {
+				return err
+			}
+		}
+		more = true
+
+		return nil
+	})
+	if err != nil || !more {
+		return err
+	}
+	_, err = queue.Dispatch(ctx, CheckAnswers{})
+
+	return err
+}
+
+// checkAnswers checks the next questions of one subject and reports whether there were any.
+func checkAnswers(ctx context.Context, client *ai.Client) (bool, error) {
+	checks, err := nextAnswers(ctx)
+	if err != nil || len(checks) == 0 {
+		return false, err
+	}
+	subject := checks[0].Question.Subject
+	level, err := LevelName(ctx, subject.ID)
+	if err != nil {
+		return false, err
+	}
+	var chapters []string
+	texts := make([]ai.QuestionText, len(checks))
+	for i, c := range checks {
+		if name := c.Question.Chapter.BothNames(models.EnglishVersion); !slices.Contains(chapters, name) {
+			chapters = append(chapters, name)
+		}
+		texts[i].Stem = c.Question.Stem
+		for _, o := range c.Question.Options {
+			texts[i].Options = append(texts[i].Options, o.Text)
+		}
+	}
+	solved, err := client.SolveMCQs(ctx, subject.NameEn, level, strings.Join(chapters, "; "), texts)
+	if err != nil {
+		return false, err
+	}
+
+	// A question students have needs no second look when the first agrees; one in the review queue does before they get it.
+	var again []int
+	for i, c := range checks {
+		answer, ok := solved[i]
+		if ok && (c.Question.Status != models.Published || !isRight(*c.Question, answer)) {
+			again = append(again, i)
+		}
+	}
+	second := map[int]ai.Solution{}
+	if len(again) > 0 {
+		doubted := make([]ai.QuestionText, len(again))
+		for i, at := range again {
+			doubted[i] = texts[at]
+		}
+		found, err := client.SecondOpinion(ctx, subject.NameEn, level, strings.Join(chapters, "; "), doubted)
+		if err != nil {
+			return false, err
+		}
+		for i, s := range found {
+			second[again[i]] = s
+		}
+	}
+	for i, c := range checks {
+		first, ok := solved[i]
+		other, looked := second[i]
+		if !ok || (slices.Contains(again, i) && !looked) {
+			if c.Tries+1 < answerTries {
+				if err := model.Update(ctx, &checks[i], db.Values{"tries": c.Tries + 1}); err != nil {
+					return false, err
+				}
+				continue
+			}
+			first, other = ai.Unsolved, ai.Solution{Correct: ai.Unsolved}
+		}
+		if ok && !slices.Contains(again, i) {
+			other.Correct = first
+		}
+		if err := actions.SettleAnswerCheck(ctx, c, *c.Question, judge(*c.Question, first, other)); err != nil {
+			return false, err
+		}
+	}
+
+	return true, nil
+}
+
+// nextAnswers are the next questions that wait, all of one subject.
+func nextAnswers(ctx context.Context) ([]models.AnswerCheck, error) {
+	waiting := func() *model.Builder[models.AnswerCheck] {
+		return model.Query[models.AnswerCheck]().WhereEq("result", models.CheckWaiting).OrderByRaw("tries, id")
+	}
+	first, err := waiting().With("question").Limit(1).Get(ctx)
+	if err != nil || len(first) == 0 {
+		return nil, err
+	}
+
+	return waiting().With("question.subject", "question.chapter").
+		WithQuery("question.options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
+			return q.OrderBy("position")
+		}).
+		WhereRaw("question_id in (select id from questions where subject_id = ?)", first[0].Question.SubjectID).Limit(checkSize).Get(ctx)
+}
+
+func isRight(q models.Question, option int) bool {
+	return option >= 0 && option < len(q.Options) && q.Options[option].IsCorrect
+}
+
+// judge weighs the AI's two answers. Both must name the same option, except that one is enough to keep the answer of a
+// question students have.
+func judge(q models.Question, first int, second ai.Solution) actions.Verdict {
+	name := func(option int) string {
+		if option < 0 || option >= len(q.Options) {
+			return "no single right option"
+		}
+		return q.Options[option].Text
+	}
+	switch {
+	case q.Status == models.Published && isRight(q, second.Correct):
+		return actions.Verdict{Result: models.CheckAgreed, Option: second.Correct, Note: "The AI answered it without seeing the key and agreed."}
+	case first != second.Correct || first < 0 || first >= len(q.Options):
+		return actions.Verdict{Result: models.CheckUnsure, Note: fmt.Sprintf("The AI could not settle the answer. It found: %s; then: %s.", name(first), name(second.Correct))}
+	case isRight(q, first):
+		return actions.Verdict{Result: models.CheckAgreed, Option: first, Note: "The AI answered it without seeing the key and agreed."}
+	default:
+		was := ""
+		for _, o := range q.Options {
+			if o.IsCorrect {
+				was = o.Text
+			}
+		}
+		return actions.Verdict{Result: models.CheckFixed, Option: first, Reason: second.Reason, Note: fmt.Sprintf("The AI answered it twice without seeing the key and changed the answer from %s to %s.", was, name(first))}
+	}
+}

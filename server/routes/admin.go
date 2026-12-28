@@ -15,6 +15,7 @@ import (
 	"app/handlers/adminadaptive"
 	"app/handlers/adminadmission"
 	"app/handlers/adminaiservices"
+	"app/handlers/adminanswerchecks"
 	"app/handlers/adminapp"
 	"app/handlers/adminaskedtopics"
 	"app/handlers/adminbadges"
@@ -214,6 +215,9 @@ func Admin(route *routing.Router) {
 	imports.Post("/question-packs", adminquestionpacks.Store).Name("question-packs.store").
 		Limits(web.Limits{Uploads: (adminquestionpacks.MaxMB + 1) << 20})
 	imports.Put("/question-packs/{pack}", adminquestionpacks.Update).Name("question-packs.update")
+	imports.Get("/answer-checks", adminanswerchecks.Index).Name("answer-checks.index")
+	imports.Post("/answer-checks", adminanswerchecks.Store).Name("answer-checks.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("answer-checks"))
+	imports.Delete("/answer-checks/{answer_check}", adminanswerchecks.Destroy).Name("answer-checks.destroy")
 	imports.Get("/paper-imports/new", paperimports.Create).Name("paper-imports.create")
 	imports.Post("/paper-imports", paperimports.Store).Name("paper-imports.store")
 	imports.Post("/paper-previews", paperpreviews.Store).Name("paper-previews.store")

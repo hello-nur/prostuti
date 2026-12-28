@@ -8,6 +8,7 @@ var All = []any{
 	ImportPack{},
 	CheckPacks{},
 	ExplainPacks{},
+	CheckAnswers{},
 	ReadPaper{},
 	CutBooks{},
 	MarkCQAnswer{},
