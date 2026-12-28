@@ -286,6 +286,7 @@ type sample struct {
 	Stem        string
 	Options     []sampleOption
 	Explanation *string
+	Exams       []string
 }
 
 type sampleOption struct {
@@ -320,7 +321,7 @@ func Chapter(r *web.Request) *web.Response {
 	}
 	version := models.StudyVersion(r)
 	chapter.Name = chapter.BothNames(version)
-	questions, err := models.InVersion(actions.PublishedMCQs(), version).WhereEq("chapter_id", chapter.ID).With("translation").
+	questions, err := models.InVersion(actions.PublishedMCQs(), version).WhereEq("chapter_id", chapter.ID).With("translation").WithQuery("sources", models.ShownSources).
 		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 			return q.OrderBy("position")
 		}).OrderBy("id").Limit(Samples).Get(r)
@@ -335,6 +336,9 @@ func Chapter(r *web.Request) *web.Response {
 	for i, q := range questions {
 		q = q.In(version)
 		s := sample{Number: i + 1, Stem: q.Stem, Explanation: q.Explanation}
+		for _, e := range q.PastExams() {
+			s.Exams = append(s.Exams, e.Badge())
+		}
 		for i, o := range q.Options {
 			s.Options = append(s.Options, sampleOption{Letter: string(rune('A' + i)), Text: o.Text, Correct: o.IsCorrect})
 		}

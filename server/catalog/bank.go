@@ -99,7 +99,8 @@ func LoadBody(q *model.Builder[models.Question]) *model.Builder[models.Question]
 	return q.
 		WithQuery("options", byPosition).
 		WithQuery("parts", func(q *model.Builder[models.CQPart]) *model.Builder[models.CQPart] { return q.OrderBy("part") }).
-		With("sources", "chapter", "subject", "translation")
+		WithQuery("sources", models.ShownSources).
+		With("chapter", "subject", "translation")
 }
 
 // BankYears lists the years the bank has questions from for the given subjects, newest first.

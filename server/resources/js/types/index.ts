@@ -419,6 +419,15 @@ export interface CardPart {
     marks: number;
 }
 
+/** PastExam is a real exam that a question came in. */
+export interface PastExam {
+    exam: string;
+    board: string | null;
+    institution: string | null;
+    unit: string | null;
+    year: number | null;
+}
+
 export interface StudyCard {
     id: ID;
     type: 'mcq' | 'cq' | 'structured' | 'truefalse';
@@ -431,7 +440,7 @@ export interface StudyCard {
     options: CardOption[] | null;
     parts: CardPart[] | null;
     explanation: string | null;
-    sources: string[] | null;
+    past_exams?: PastExam[] | null;
     bookmark_id: ID | null;
 }
 

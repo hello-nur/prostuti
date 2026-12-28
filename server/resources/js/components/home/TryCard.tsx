@@ -2,7 +2,9 @@ import { Link } from '@inertiajs/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import MathText from '@/components/MathText';
+import PastExamBadges from '@/components/PastExamBadges';
 import { say, t } from '@/lib/lang';
+import type { PastExam } from '@/types';
 import type { HomeClass, Name } from './ClassPicker';
 import Tiger, { type Mood, Paws } from './Tiger';
 
@@ -14,6 +16,7 @@ export interface TryQuestion {
     correct: number;
     explanation: string;
     from_ai: boolean;
+    sources?: PastExam[];
 }
 
 export interface TrialRules {
@@ -265,6 +268,11 @@ export default function TryCard({
 
                 {phase === 'play' && (
                     <div key={q.id} className="animate-rise">
+                        {q.sources && (
+                            <p className="mt-4 flex flex-wrap gap-2">
+                                <PastExamBadges exams={q.sources} />
+                            </p>
+                        )}
                         <p className="mt-4 text-lg leading-snug font-semibold text-pretty sm:text-xl">
                             <MathText text={q.stem} />
                         </p>

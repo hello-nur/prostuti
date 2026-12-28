@@ -145,13 +145,13 @@ function mergePacks() {
     const p = PACKS[sid], sub = SUB[sid]; if (!p || !sub) return;
     (p.ch || []).slice().sort((a, b) => a[0] - b[0]).forEach(c => { if (c[0] === sub.ch.length + 1) sub.ch.push(c[1]); });
     (p.q || []).forEach(r => {
-      const [sv, c, q, o, a, e] = r;
+      const [sv, c, q, o, a, e, past] = r;
       if (!(c >= 0 && c < sub.ch.length) || !Array.isArray(o) || o.length !== 4 || !(a >= 0 && a < 4)) return;
       const same = BANK_BY_STEM[stemKey(sid, q)];
-      if (same) { same.o = o; same.a = a; if (e) same.e = e; }
+      if (same) { same.o = o; same.a = a; same.past = past; if (e) same.e = e; }
       const id = same ? same.id : "s" + sv;
       TO_SRV[id] = sv; FROM_SRV[sv] = id;
-      if (!same) SRVQ.push({ id, s: sid, c, q, o, a, e: e || "", src: "server" });
+      if (!same) SRVQ.push({ id, s: sid, c, q, o, a, e: e || "", src: "server", past });
     });
     (p.x || []).forEach(x => {
       if (XTYPES.indexOf(x.t) < 0 || !(x.c >= 0 && x.c < sub.ch.length) || !Array.isArray(x.o) || !x.o.length) return;
@@ -194,6 +194,17 @@ const aiKeys = () => ({ key: apiKey(), groqKey: groqKey(), model: S.settings.mod
 const contentLang = (sid) => (sid === "ban" ? "bn" : sid === "eng" ? "en" : (P().version || "bn"));
 
 /* ---------------- stats ---------------- */
+/* The real exams a question came in, as badges such as RU-2021 or SSC · Dhaka Board 2023. The website's PastExamBadges writes the same. */
+const BOARD_BN = { Dhaka: "ঢাকা", Rajshahi: "রাজশাহী", Cumilla: "কুমিল্লা", Jashore: "যশোর", Chattogram: "চট্টগ্রাম", Barishal: "বরিশাল", Sylhet: "সিলেট", Dinajpur: "দিনাজপুর", Mymensingh: "ময়মনসিংহ", Madrasah: "মাদ্রাসা", Technical: "কারিগরি" };
+function pastExam(x) {
+  if (x.board) {
+    const exam = x.exam === "SSC" ? L("SSC", "এসএসসি") : x.exam === "HSC" ? L("HSC", "এইচএসসি") : x.exam;
+    return exam + " · " + L(x.board + " Board ", (BOARD_BN[x.board] || x.board) + " বোর্ড ") + x.year;
+  }
+  const name = (x.institution || x.exam) + "-" + x.year + (x.unit ? " · " + (/unit|ইউনিট/i.test(x.unit) ? x.unit : x.unit + L(" unit", " ইউনিট")) : "");
+  return x.exam === "Test exam" ? L("Test exam", "টেস্ট পরীক্ষা") + " · " + name : name;
+}
+const examBadges = list => (Array.isArray(list) && list.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">' + list.map(x => '<span class="pill sun">' + esc(pastExam(x)) + "</span>").join("") + "</div>" : "");
 function record(q, ok, choice) {
   const sv = TO_SRV[q.id];
   if (S.acct && sv && choice != null) { // sent with the next sync, so the website and leaderboards count it
@@ -528,7 +539,7 @@ async function syncDose() {
     const have = S.dose[set.day] || {};
     const qs = (set.questions || []).map(x => {
       const local = FROM_SRV[x.id];
-      return local && BYID[local] ? { id: local } : { id: "d" + x.id, s: x.subject, c: x.chapter - 1, q: x.q, o: x.options, a: x.answer, e: x.explanation || "", src: "server" };
+      return local && BYID[local] ? { id: local } : { id: "d" + x.id, s: x.subject, c: x.chapter - 1, q: x.q, o: x.options, a: x.answer, e: x.explanation || "", src: "server", past: x.sources };
     }).filter(q => q.id[0] !== "d" || (SUB[q.s] && Array.isArray(q.o) && q.o.length === 4));
     S.dose[set.day] = { qs, done: set.finished || !!have.done, ans: have.ans || [], unsent: !!have.unsent && !set.finished };
   });
@@ -923,6 +934,7 @@ VIEWS.quiz = function () {
     }).join("") + "</div>";
   }
   if (q.src === "ai") html += '<div class="tiny mute" style="margin-bottom:-6px">✨ ' + (q.uv ? L("AI question", "AI প্রশ্ন") : L("AI question · answer checked by a second AI", "AI প্রশ্ন · উত্তর দ্বিতীয় AI দিয়ে যাচাই করা")) + "</div>";
+  if (practice || reveal) html += examBadges(q.past); // a running mock test does not say, since its answers could be looked up
   html += '<div class="qtext">' + mathHtml(q.q) + "</div>";
   it.perm.forEach((oi, k) => {
     let cls = "";
@@ -1060,7 +1072,7 @@ VIEWS.review = function (p) {
   const html = r.items.map((x, k) => {
     const q = BYID[x[0]]; if (!q) return "";
     const ch = x[2], ok = ch >= 0 && q.a === x[1][ch];
-    return '<div class="card"><div class="row small" style="margin-bottom:6px"><span class="pill ' + (ch < 0 ? "a" : ok ? "" : "r") + '">' + N(k + 1) + " · " + (ch < 0 ? L("Skipped", "বাদ") : ok ? L("Correct", "সঠিক") : L("Wrong", "ভুল")) + '</span><span class="mute grow" style="text-align:end">' + esc(sn(q.s)) + '</span></div><b style="display:block;margin-bottom:8px;white-space:pre-wrap">' + mathHtml(q.q) + "</b>" +
+    return '<div class="card"><div class="row small" style="margin-bottom:6px"><span class="pill ' + (ch < 0 ? "a" : ok ? "" : "r") + '">' + N(k + 1) + " · " + (ch < 0 ? L("Skipped", "বাদ") : ok ? L("Correct", "সঠিক") : L("Wrong", "ভুল")) + '</span><span class="mute grow" style="text-align:end">' + esc(sn(q.s)) + "</span></div>" + examBadges(q.past) + '<b style="display:block;margin-bottom:8px;white-space:pre-wrap">' + mathHtml(q.q) + "</b>" +
       x[1].map((oi, j) => '<div class="small" style="padding:4px 0;' + (oi === q.a ? "color:var(--ok);font-weight:700" : j === ch ? "color:var(--red);text-decoration:line-through" : "") + '">' + letter(j, q) + ") " + mathHtml(q.o[oi]) + "</div>").join("") +
       '<div class="explain small" style="margin-bottom:0">' + mathHtml(q.e) + "</div></div>";
   }).join("");
@@ -1096,7 +1108,7 @@ VIEWS.saved = function (p) {
     '<div class="list">' + ids.slice(0, 100).map(id => {
       const q = BYID[id], it = p.kind === "mis" && r[id];
       const when = !it ? "" : it.d <= k ? ' · <b style="color:var(--pri)">' + L("due", "আজ") + "</b>" : " · " + L("back " + it.d.slice(5), N(it.d.slice(8)) + " তারিখে");
-      return '<div class="li"><span class="t"><b>' + esc(q.q) + "</b><span>" + esc(sn(q.s)) + " · ✓ " + esc(q.o[q.a]) + when + "</span></span></div>";
+      return '<div class="li"><span class="t">' + examBadges(q.past) + "<b>" + esc(q.q) + "</b><span>" + esc(sn(q.s)) + " · ✓ " + esc(q.o[q.a]) + when + "</span></span></div>";
     }).join("") + "</div>";
   return { title, html };
 };
@@ -1363,7 +1375,7 @@ VIEWS.cqbank = function () {
   if (d == null) html += '<div class="empty"><span class="spin"></span></div>';
   else if (d.error) html += '<div class="empty"><div class="art">📡</div>' + esc(d.error) + "</div>";
   else if (!d.list.length) html += '<div class="empty">' + L("No creative questions for your group yet.", "তোমার গ্রুপের জন্য এখনো সৃজনশীল প্রশ্ন নেই।") + "</div>";
-  else html += d.list.map((q, i) => '<button class="card" style="width:100%;text-align:start;display:block" data-a="cqWrite" data-i="' + i + '"><span class="tiny mute">' + esc((bn() ? q.subject_bn || q.subject : q.subject) + " · " + q.chapter) + '</span><div class="small" style="margin-top:4px">' + esc(preview(q.stem)) + "</div></button>").join("");
+  else html += d.list.map((q, i) => '<button class="card" style="width:100%;text-align:start;display:block" data-a="cqWrite" data-i="' + i + '"><span class="tiny mute">' + esc((bn() ? q.subject_bn || q.subject : q.subject) + " · " + q.chapter) + "</span>" + examBadges(q.past_exams) + '<div class="small" style="margin-top:4px">' + esc(preview(q.stem)) + "</div></button>").join("");
   return {
     title, nav: false, html,
     after: () => {
@@ -1381,7 +1393,7 @@ ACT.cqWrite = d => { const q = cqBankCache && cqBankCache.list[Number(d.i)]; if 
 VIEWS.cqwrite = function (p) {
   const q = p.q, title = L("Your answer", "তোমার উত্তর");
   if (p.result) return cqResult(p.result, title);
-  const html = '<div class="card cq">' + (q.stem.indexOf("$") < 0 ? md(q.stem) : mathHtml(q.stem)) + (q.image ? '<img src="' + esc(q.image) + '" alt="" style="max-width:100%;margin-top:8px">' : "") + "</div>" +
+  const html = '<div class="card cq">' + examBadges(q.past_exams) + (q.stem.indexOf("$") < 0 ? md(q.stem) : mathHtml(q.stem)) + (q.image ? '<img src="' + esc(q.image) + '" alt="" style="max-width:100%;margin-top:8px">' : "") + "</div>" +
     (q.parts || []).map((x, i) => '<div class="card"><b>' + esc(x.label) + ") " + mathHtml(x.prompt) + ' <span class="pill">' + N(x.marks) + '</span></b><textarea class="in" id="cqa' + (i + 1) + '" rows="4" style="margin-top:8px" placeholder="' + L("Your answer", "তোমার উত্তর") + '"></textarea>' +
       '<button class="btn line" style="margin-top:6px" data-a="cqPhoto" data-n="' + (i + 1) + '">' + (p.photos[i + 1] ? "✅ " + L("Photo added", "ছবি যোগ হয়েছে") : "📷 " + L("Add a photo of your handwriting", "হাতের লেখার ছবি দাও")) + "</button></div>").join("") +
     (p.sending ? '<div class="card row"><span class="spin"></span><b>' + L("Marking your answer…", "মূল্যায়ন হচ্ছে…") + "</b></div>" : '<button class="btn block" data-a="cqSend">' + L("Mark my answer", "মূল্যায়ন করো") + "</button>");
@@ -1967,8 +1979,8 @@ async function syncPacks(force) {
     PACKS[sid] = {
       v: r.data.version,
       ch: (r.data.chapters || []).map(c => [c.number, c.name]),
-      q: (r.data.questions || []).filter(x => !x.type || x.type === "mcq").map(x => [x.id, x.chapter - 1, x.q, x.options, x.answer, x.explanation || ""]),
-      x: (r.data.questions || []).filter(x => XTYPES.indexOf(x.type) >= 0).map(x => ({ sv: x.id, c: x.chapter - 1, t: x.type, q: x.q, o: x.options || [], a: x.answer, e: x.explanation || "", ids: x.option_ids || [], img: x.images || [], au: x.audio || "", pairs: x.pairs || [] })),
+      q: (r.data.questions || []).filter(x => !x.type || x.type === "mcq").map(x => [x.id, x.chapter - 1, x.q, x.options, x.answer, x.explanation || ""].concat(x.sources ? [x.sources] : [])),
+      x: (r.data.questions || []).filter(x => XTYPES.indexOf(x.type) >= 0).map(x => ({ sv: x.id, c: x.chapter - 1, t: x.type, q: x.q, o: x.options || [], a: x.answer, e: x.explanation || "", ids: x.option_ids || [], img: x.images || [], au: x.audio || "", pairs: x.pairs || [], past: x.sources })),
       cards: (r.data.cards || []).map(k => [k.chapter - 1, k.topic, k.body_en, k.body_bn, k.formula || "", (k.video && k.video.url) || ""]),
       sheets: (r.data.chapters || []).filter(c => c.sheet).map(c => [c.number - 1, c.sheet])
     };
@@ -2272,7 +2284,7 @@ function xQuestion() {
   const x = xquiz.items[xquiz.i], res = xquiz.done[xquiz.i];
   const name = XNAME[x.t] || ["", ""];
   let html = '<div class="qhead"><span class="pill">' + N(xquiz.i + 1) + " / " + N(xquiz.items.length) + '</span><span class="small mute grow">' + esc(L(name[0], name[1])) + " · " + esc(SUB[x.s].ch[x.c] || "") + "</span></div>";
-  html += '<div class="qtext">' + mathHtml(x.q) + "</div>";
+  html += examBadges(x.past) + '<div class="qtext">' + mathHtml(x.q) + "</div>";
   if (x.au) html += '<audio controls preload="none" src="' + esc(x.au) + '" style="width:100%;margin-bottom:10px"></audio>';
   const tf = k => (x.t === "truefalse" ? [L("True", "সত্য"), L("False", "মিথ্যা")][k] : "");
   if (x.t === "picture" || x.t === "truefalse" || x.t === "listening") {
@@ -2471,7 +2483,7 @@ VIEWS.examrun = function () {
       (shown ? '<div class="stat"><div><b>' + N(a.score) + "</b><span>" + L("score", "নম্বর") + "</span></div><div><b>" + N(a.correct) + "</b><span>" + L("correct", "সঠিক") + "</span></div><div><b>" + N(a.wrong) + "</b><span>" + L("wrong", "ভুল") + "</span></div></div>"
         : '<p class="small mute">' + L("Scores, answers and ranks open when the exam ends for everyone, so nobody can share the answers.", "সবার পরীক্ষা শেষ হলে নম্বর, উত্তর ও র‍্যাঙ্ক খুলবে, যাতে কেউ উত্তর ছড়াতে না পারে।") + "</p>") +
       '<div class="grid2" style="margin-top:10px">' + (a.exam_id ? '<button class="btn line" data-a="exRanks" data-id="' + a.exam_id + '" data-t="' + title + '">' + L("Ranks", "র‍্যাঙ্ক") + "</button>" : "") + '<button class="btn" data-a="exDone">' + L("Done", "শেষ") + "</button></div></div>" +
-      (shown ? qs.map((q, k) => '<div class="card"><div class="small mute">' + N(k + 1) + '</div><div class="qtext" style="margin-top:0">' + esc(q.stem) + "</div>" + q.options.map((o, j) => '<div class="opt ' + (o.is_correct ? "ok" : q.chosen === o.id ? "no" : "") + '" style="cursor:default"><span class="b">' + exLetter(j, q.stem) + "</span><span>" + esc(o.text) + "</span></div>").join("") + (q.explanation ? '<div class="explain">' + esc(q.explanation) + "</div>" : "") + (S.acct ? '<button class="linkbtn small" data-a="gpShare" data-id="' + q.id + '">' + L("Share with a group", "গ্রুপে শেয়ার করো") + "</button>" : "") + "</div>").join("") : "");
+      (shown ? qs.map((q, k) => '<div class="card"><div class="small mute">' + N(k + 1) + "</div>" + examBadges(q.sources) + '<div class="qtext" style="margin-top:0">' + esc(q.stem) + "</div>" + q.options.map((o, j) => '<div class="opt ' + (o.is_correct ? "ok" : q.chosen === o.id ? "no" : "") + '" style="cursor:default"><span class="b">' + exLetter(j, q.stem) + "</span><span>" + esc(o.text) + "</span></div>").join("") + (q.explanation ? '<div class="explain">' + esc(q.explanation) + "</div>" : "") + (S.acct ? '<button class="linkbtn small" data-a="gpShare" data-id="' + q.id + '">' + L("Share with a group", "গ্রুপে শেয়ার করো") + "</button>" : "") + "</div>").join("") : "");
     return { title, nav: false, html };
   }
   const q = qs[examRun.i]; if (!q) return { title, html: "" };
@@ -3108,7 +3120,7 @@ function groupPost(g, p, parent, queue) {
     (p.hidden ? '<div class="explain"><b>' + L("Only you can see this. Our team is checking it.", "এটি শুধু তুমি দেখছ। আমাদের টিম এটি দেখছে।") + "</b>" + (p.worry ? both(g.feed, "help") : "") + "</div>" : "") +
     (p.body ? '<div style="white-space:pre-line;overflow-wrap:anywhere">' + (p.kind === "ready" ? esc(bn() ? p.body_bn || p.body : p.body) : mathHtml(p.body)) + "</div>" : "") +
     (p.chapter ? '<div class="card" style="margin:8px 0;box-shadow:none;border:1px solid var(--line);padding:10px"><span class="tiny mute">📖 ' + both(p, "subject") + '</span><b style="display:block">' + esc(p.chapter) + "</b></div>" : "") +
-    (q ? '<div class="card" style="margin:8px 0;box-shadow:none;border:1px solid var(--line);padding:10px"><b>' + mathHtml(q.stem) + "</b>" + q.options.map((o, i) => '<div class="small" style="margin-top:4px">' + exLetter(i, q.stem) + ". " + mathHtml(o.text) + "</div>").join("") + '<details class="ans" style="margin-bottom:0"><summary>' + L("Show the answer", "উত্তর দেখাও") + "</summary><div>" + mathHtml((q.options.find(o => o.is_correct) || {}).text) + (q.explanation ? "\n" + mathHtml(q.explanation) : "") + "</div></details></div>" : "") +
+    (q ? '<div class="card" style="margin:8px 0;box-shadow:none;border:1px solid var(--line);padding:10px">' + examBadges(q.sources) + "<b>" + mathHtml(q.stem) + "</b>" + q.options.map((o, i) => '<div class="small" style="margin-top:4px">' + exLetter(i, q.stem) + ". " + mathHtml(o.text) + "</div>").join("") + '<details class="ans" style="margin-bottom:0"><summary>' + L("Show the answer", "উত্তর দেখাও") + "</summary><div>" + mathHtml((q.options.find(o => o.is_correct) || {}).text) + (q.explanation ? "\n" + mathHtml(q.explanation) : "") + "</div></details></div>" : "") +
     (p.files && p.files.length ? postFiles(p.files) : "") +
     (p.asked ? '<div class="tiny" style="color:var(--ok)">' + L("Sent to the Ask a question board.", "প্রশ্নের বোর্ডে পাঠানো হয়েছে।") + "</div>" : "");
   const reacts = p.hidden || p.waiting || queue ? "" : react("helpful", "💡", L("Helpful", "কাজে লেগেছে"), p.helpful) + react("well_done", "👏", L("Well done", "দারুণ"), p.well_done);
