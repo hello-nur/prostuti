@@ -111,7 +111,7 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if m.ReadAt == nil {
+	if m.ReadAt == nil && actions.AdminBehind(r) == nil {
 		if _, err := actions.MarkMessage(r, user.ID, m.ID, true); err != nil {
 			return web.Fail(err)
 		}

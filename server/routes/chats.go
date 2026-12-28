@@ -4,6 +4,7 @@ import (
 	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
 
+	"app/gate"
 	"app/handlers/chatfiles"
 	"app/handlers/chatmessagereports"
 	"app/handlers/chatmessages"
@@ -15,6 +16,7 @@ import (
 
 // Chats registers private chats, the same on the student site and in the teacher and admin panels.
 func Chats(route *routing.Router) {
+	route = route.Middleware(gate.OwnerOnly{})
 	route.Get("/unread-chats", unreadchats.Index).Name("unread-chats.index").Middleware(middleware.ThrottlePerMinute(60).WithBucket("unread-chats"))
 	route.Put("/chat-privacy", chatprivacy.Update).Name("chat-privacy.update")
 	route.Get("/chats", chats.Index).Name("chats.index").Middleware(middleware.ThrottlePerMinute(120).WithBucket("chat-views"))

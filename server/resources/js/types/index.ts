@@ -122,6 +122,8 @@ export interface SharedProps {
     /** The font an admin picked for the whole site. */
     siteFont: string;
     auth: { user: AuthUser | null };
+    /** Set while an admin is logged in as this user. */
+    loginAs?: { admin: string };
     brand: Brand;
     site: {
         notice: string;

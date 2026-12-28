@@ -150,6 +150,7 @@ import (
 	"app/handlers/twofactor"
 	"app/handlers/twofactorchallenges"
 	"app/handlers/unsubscribes"
+	"app/handlers/userlogins"
 	"app/handlers/userreports"
 	"app/links"
 	"app/permissions"
@@ -220,6 +221,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Post("/logout", sessions.Destroy).Name("logout")
+		route.Delete("/login-as", userlogins.Destroy).Name("login-as.destroy")
 		route.Put("/panel-color", panelcolors.Update).Name("panel-color.update").Middleware(middleware.ThrottlePerMinute(30).WithBucket("panel-colors"))
 		route.Get("/verify-phone", phoneverifications.Create).Name("phone.verify")
 		route.Post("/verify-phone", phoneverifications.Store).Name("phone.verify.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("phone-verifications"))
@@ -228,7 +230,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/email/verification-notification", emailverifications.Store).Middleware(middleware.ThrottlePerMinute(6).WithBucket("verification-resend"))
 		route.Get("/email/verify/{id}/{hash}", emailverifications.Show).Name("verification.verify").Middleware(middleware.ThrottlePerMinute(6).WithBucket("verification-verify"))
 		route.Middleware(gate.Can(permissions.DashboardView)).Group(func(staff *routing.Router) {
-			staff.Get("/password", passwords.Edit).Name("password.edit")
+			staff.Get("/password", passwords.Edit).Name("password.edit").Middleware(gate.OwnerOnly{})
 			staff.Put("/password", passwords.Update).Name("password.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("passwords"))
 		})
 
@@ -251,7 +253,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Delete("/profile/ai-keys/{provider}", profileaikeys.Destroy).Name("profile.ai-keys.destroy")
 			route.Post("/profile/ai-keys/test", aikeytests.Store).Name("profile.ai-keys.test").Middleware(middleware.ThrottlePerMinute(5).WithBucket("ai-key-tests"))
 			route.Get("/school-search", schoolsearch.Index).Name("school-search.index").Middleware(middleware.ThrottlePerMinute(60).WithBucket("school-search"))
-			route.Get("/account/export", accountexports.Show).Name("account.export").Middleware(middleware.ThrottlePerMinute(5).WithBucket("account-export"))
+			route.Get("/account/export", accountexports.Show).Name("account.export").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(5).WithBucket("account-export"))
 			route.Post("/account/deletion", accountdeletions.Store).Name("account.deletion.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("account-deletion"))
 			route.Delete("/account/deletion", accountdeletions.Destroy).Name("account.deletion.destroy")
 			route.Get("/inbox", inbox.Index).Name("inbox.index")
@@ -278,7 +280,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Delete("/guardians/{link}", parentcodes.Destroy).Name("guardians.destroy")
 
 			staff := route.Middleware(gate.Can(permissions.DashboardView))
-			staff.Get("/two-factor", twofactor.Edit).Name("two-factor.edit")
+			staff.Get("/two-factor", twofactor.Edit).Name("two-factor.edit").Middleware(gate.OwnerOnly{})
 			staff.Put("/two-factor", twofactor.Update).Name("two-factor.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("two-factor"))
 			staff.Delete("/two-factor", twofactor.Destroy).Name("two-factor.destroy")
 			staff.Get("/two-factor/challenge", twofactorchallenges.Create).Name("two-factor.challenge")
