@@ -61,6 +61,10 @@ func Create(r *web.Request) *web.Response {
 	topics, err := model.Query[models.Topic]().
 		WhereIn("chapter_id", chapterIDs(chapters)).
 		WithCountQuery("questions", func(q *model.Builder[models.Question]) *model.Builder[models.Question] {
+			if user.BankOnly() {
+				q = q.WhereNe("origin", models.FromAI)
+			}
+
 			return models.InVersion(q.WhereEq("status", models.Published).WhereEq("type", models.MCQ), user.Version())
 		}).
 		OrderBy("name").
@@ -83,6 +87,7 @@ func Create(r *web.Request) *web.Response {
 		"boards":    models.Boards,
 		"category":  trackCategory(track.Slug),
 		"mostAI":    aipractice.MostQuestions,
+		"bankOnly":  user.BankOnly(),
 	})
 }
 
@@ -226,6 +231,7 @@ func Start(r *web.Request, user *models.User, form NewAttempt) (*models.Attempt,
 		Count:      form.Count,
 		Minutes:    form.Minutes,
 		Title:      title(form, subjects, lang.BanglaPage(r)),
+		BankOnly:   user.BankOnly(),
 	}
 
 	if user.HasProfile() {
@@ -261,7 +267,7 @@ func fromTemplate(r *web.Request, user *models.User, id int64) (*models.Attempt,
 	}
 
 	return actions.StartAttempt(r, user, actions.NewAttempt{
-		Mode: models.Mock, Title: name, TrackID: t.TrackID, Minutes: t.DurationMinutes, NegativeMark: t.NegativeMark, Template: &t,
+		Mode: models.Mock, Title: name, TrackID: t.TrackID, Minutes: t.DurationMinutes, NegativeMark: t.NegativeMark, Template: &t, BankOnly: user.BankOnly(),
 	})
 }
 

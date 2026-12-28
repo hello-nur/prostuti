@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
 
+	"app/actions"
 	"app/catalog"
 	"app/database/factories"
 	"app/database/seeders"
@@ -246,4 +247,98 @@ func TestStaffKeepTheAdmissionUnits(t *testing.T) {
 	form.Set("active", "false")
 	as.Put(fmt.Sprintf("/admin/admission/%d", unit.ID), form).AssertRedirectBackWithoutErrors()
 	client.ActingAs(&student).Get("/admission/sust-a").AssertNotFound()
+}
+
+func TestArtsAdmissionSetsHaveNoAIWrittenQuestions(t *testing.T) {
+	client := withAdmission(t)
+	ctx := client.Context()
+	chapter := versionedChapter(t, client, "gk_bd", 1)
+	add := func(stem string, origin models.Origin, sources ...actions.SourceInput) int64 {
+		q, err := actions.CreateQuestion(ctx, actions.QuestionInput{
+			SubjectID: chapter.SubjectID, ChapterID: chapter.ID, Stem: stem, Options: []string{"ক", "খ", "গ", "ঘ"}, Correct: 1,
+			Explanation: "কারণ", Difficulty: 3, Status: models.Published, Origin: origin, Sources: sources,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return q.ID
+	}
+	ai := map[int64]bool{}
+	for i := range 8 {
+		ai[add(fmt.Sprintf("AI-এর লেখা প্রশ্ন %d", i), models.FromAI)] = true
+		add(fmt.Sprintf("সংগ্রহের প্রশ্ন %d", i), models.FromImport)
+	}
+	past := add("আসল ভর্তি পরীক্ষার প্রশ্ন", models.FromManual, actions.SourceInput{Exam: "Admission", Institution: "DU", Unit: "B", Year: 2024})
+
+	check := func(name string) models.Attempt {
+		t.Helper()
+		set := latestSet(t, client)
+		found := false
+		for _, a := range set.Answers {
+			if a.Question.Origin == models.FromAI {
+				t.Errorf("%s: AI-written question %q", name, a.Question.Stem)
+			}
+			found = found || a.QuestionID == past
+		}
+		if !found {
+			t.Errorf("%s: the real exam question is missing", name)
+		}
+		return set
+	}
+
+	arts := client.Create(studentFrom("du-b", "Dhaka"))
+	client.ActingAs(&arts).Get("/tests/new").AssertOK().AssertProp("bankOnly", true)
+	client.ActingAs(&arts).Post("/tests", url.Values{
+		"mode": {"mock"}, "source": {"system"}, "count": {"5"}, "minutes": {"5"},
+		"subject_ids[0]": {id(chapter.SubjectID)}, "chapter_ids[0]": {id(chapter.ID)},
+	}).AssertRedirectContains("/tests/")
+	check("the test builder")
+
+	form := url.Values{"mode": {"mock"}, "minutes": {"5"}, "parts[0][subject_id]": {id(chapter.SubjectID)}, "parts[0][count]": {"5"}, "parts[0][chapter_ids][0]": {id(chapter.ID)}}
+	hsc := client.Create(studentFrom("hsc-humanities", "Dhaka"))
+	client.ActingAs(&hsc).Post("/admission/du-b/attempts", form).AssertRedirectContains("/tests/")
+	check("a unit's mock test")
+
+	count := func(unit string) int {
+		subjects, err := catalog.AdmissionSubjects(ctx, admissionUnit(t, client, unit))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, s := range subjects {
+			for _, c := range s.Chapters {
+				if c.ID == chapter.ID {
+					return *c.QuestionsCount
+				}
+			}
+		}
+		t.Fatalf("%s has no such chapter", unit)
+		return 0
+	}
+	// The medical unit tests general knowledge too, and still counts every question.
+	if got, all := count("du-b"), count("medical"); all-got != len(ai) {
+		t.Errorf("%d questions for Arts and %d for medical, want %d fewer", got, all, len(ai))
+	}
+}
+
+func TestArtsAdmissionGroupsStudyEverySubjectTheirUnitsTest(t *testing.T) {
+	client := withAdmission(t)
+	want := []string{"hsc_ban1", "ban", "job_ban", "eng", "job_eng", "gk_bd", "job_bd", "gk_int", "job_int"}
+	for _, group := range []string{"du-b", "gst-arts"} {
+		_, subjects, err := catalog.TrackSubjects(client.Context(), group)
+		if err != nil {
+			t.Fatal(err)
+		}
+		slugs := make([]string, len(subjects))
+		for i, s := range subjects {
+			slugs[i] = s.Slug
+		}
+		if !slices.Equal(slugs, want) {
+			t.Errorf("%s studies %v", group, slugs)
+		}
+	}
+	for _, unit := range []string{"du-b", "ru-a", "cu-b", "jnu-b", "gst-b"} {
+		if got := admissionUnit(t, client, unit).Subjects.V; !slices.Equal(got, want) {
+			t.Errorf("%s tests %v", unit, got)
+		}
+	}
 }

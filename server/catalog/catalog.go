@@ -6,20 +6,36 @@ import (
 	"context"
 	"slices"
 
+	"go.laravel.com/auth"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
 	"app/models"
 )
 
-// published counts the questions the reader can practise: published MCQs in their version.
+// published counts the questions the reader can practise: published MCQs in their version, without AI-written ones for a
+// group that gets none.
 func published(ctx context.Context) func(q *model.Builder[models.Question]) *model.Builder[models.Question] {
-	return publishedIn(models.StudyVersion(ctx))
+	return publishedIn(models.StudyVersion(ctx), readerBankOnly(ctx))
 }
 
-func publishedIn(version string) func(q *model.Builder[models.Question]) *model.Builder[models.Question] {
+func readerBankOnly(ctx context.Context) bool {
+	if auth.ID(ctx) == "" {
+		return false
+	}
+	user := models.CurrentUser(ctx)
+
+	return user != nil && user.BankOnly()
+}
+
+func publishedIn(version string, bankOnly bool) func(q *model.Builder[models.Question]) *model.Builder[models.Question] {
 	return func(q *model.Builder[models.Question]) *model.Builder[models.Question] {
-		return models.InVersion(q.WhereEq("status", models.Published).WhereEq("type", models.MCQ), version)
+		q = q.WhereEq("status", models.Published).WhereEq("type", models.MCQ)
+		if bankOnly {
+			q = q.WhereNe("origin", models.FromAI)
+		}
+
+		return models.InVersion(q, version)
 	}
 }
 
@@ -45,14 +61,14 @@ func TrackSubjects(ctx context.Context, slug string) (*models.Track, []models.Su
 
 // SubjectChapters returns chapters in order, named in the reader's version, with their published question counts.
 func SubjectChapters(ctx context.Context, subjectIDs []int64) ([]models.Chapter, error) {
-	return SubjectChaptersIn(ctx, models.StudyVersion(ctx), subjectIDs)
+	return SubjectChaptersIn(ctx, models.StudyVersion(ctx), subjectIDs, readerBankOnly(ctx))
 }
 
-// SubjectChaptersIn is SubjectChapters in a given version.
-func SubjectChaptersIn(ctx context.Context, version string, subjectIDs []int64) ([]models.Chapter, error) {
+// SubjectChaptersIn is SubjectChapters in a given version, with bankOnly counting no AI-written questions.
+func SubjectChaptersIn(ctx context.Context, version string, subjectIDs []int64, bankOnly bool) ([]models.Chapter, error) {
 	chapters, err := model.Query[models.Chapter]().
 		WhereIn("subject_id", subjectIDs).
-		WithCountQuery("questions", publishedIn(version)).
+		WithCountQuery("questions", publishedIn(version, bankOnly)).
 		OrderBy("subject_id").
 		OrderBy("number").
 		Get(ctx)
