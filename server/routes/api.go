@@ -138,6 +138,7 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Put("/chats/{chat}", chats.Update)
 		route.Post("/chats/{chat}/messages", chatmessages.Store).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-chat-messages")).Limits(chatmessages.Limits)
 		route.Post("/chats/{chat}/typing", chattyping.Store).Middleware(middleware.ThrottlePerMinute(40).WithBucket("api-chat-typing"))
+		route.Put("/chats/{chat}/messages/{message}", chatmessages.Update).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-chat-messages"))
 		route.Delete("/chats/{chat}/messages/{message}", chatmessages.Destroy)
 		route.Post("/chats/{chat}/messages/{message}/reports", chatmessagereports.Store).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-chat-reports"))
 		route.Post("/groups", api.CreateGroup).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-groups"))

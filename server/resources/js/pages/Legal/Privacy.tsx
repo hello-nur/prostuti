@@ -96,9 +96,10 @@ export default function Privacy() {
                 messages between friends, sent before the chat said so, are read only when someone reports one or when
                 it suggests that a student may be in danger. You choose whether the people you chat with see when you
                 are online and what you have read, and whether friends can write to you; admins always see it. A message
-                you delete leaves the chat, but staff can still read it if the chat is checked. Photos and files in
-                chats are deleted on their own, normally 24 hours after they are sent; the chat shows when. One that was
-                reported can stay for up to 7 days more, only for the staff who check it.
+                you delete leaves the chat, but staff can still read it if the chat is checked. The same goes for the
+                first words of a message you change. Photos and files in chats are deleted on their own, normally 24
+                hours after they are sent; the chat shows when. One that was reported can stay for up to 7 days more,
+                only for the staff who check it.
             </p>
 
             <h2>Keeping it safe</h2>

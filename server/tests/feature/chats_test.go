@@ -613,6 +613,47 @@ func TestAnAdminChoosesWhoSendsFiles(t *testing.T) {
 	decide(map[string]any{"files": true}).AssertUnprocessable()
 }
 
+func TestAMessageIsEditedUntilItIsSeen(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	a, b := client.Create(factories.Student), client.Create(factories.Student)
+	makeFriends(t, client, &a, &b)
+	moveTo(t, client, &a, "ssc", "ssc-science")
+	moveTo(t, client, &b, "ssc", "ssc-science")
+	changeGroups(t, client, func(s *settings.Settings) { s.Chats.TypedFriends = true })
+	chat := chatWith(t, client, &a, &b)
+	at := fmt.Sprintf("/chats/%d", chat.ID)
+	client.ActingAs(&a).From(at).Post(at+"/messages", say("Chapter tow")).AssertRedirectBackWithoutErrors()
+	message := fmt.Sprintf("%s/messages/%d", at, lastChat(t, client).ID)
+	client.ActingAs(&a).Get(at).AssertProp("chat.messages.0.editable", true).AssertProp("chat.messages.0.edited", false)
+
+	client.ActingAs(&b).From(at).Put(message, say("Not mine")).AssertNotFound()
+	client.ActingAs(&a).From(at).Put(message, say("Call 01712345678")).AssertRedirectBackWithErrors("chat")
+	client.ActingAs(&a).From(at).Put(message, say("  ")).AssertRedirectBackWithErrors("chat")
+	client.ActingAs(&a).From(at).Put(message, say("Chapter two")).AssertRedirectBackWithoutErrors()
+	tokenBrowser(t, client, &a).PutJSON("/api/v1"+message, map[string]any{"body": "Chapter 2"}).AssertNoContent()
+
+	// Staff see what it said at first, and the other person that it was changed.
+	client.ActingAs(&admin).Get(fmt.Sprintf("/admin/class-chats/%d", chat.ID)).AssertProp("lines.0.body", "Chapter 2").AssertProp("lines.0.first", "Chapter tow")
+	client.ActingAs(&b).Get(at).AssertProp("chat.messages.0.body", "Chapter 2").AssertProp("chat.messages.0.edited", true).AssertProp("chat.messages.0.editable", false)
+	client.ActingAs(&a).Get(at).AssertProp("chat.messages.0.editable", false)
+	client.ActingAs(&a).From(at).Put(message, say("Too late")).AssertRedirectBackWithErrors("chat")
+
+	// Someone who hides what they read does not give it away: nothing sent to them can be changed.
+	b.ChatReceipts = false
+	showing(t, client, &b, "", "receipts", "0")
+	client.ActingAs(&a).From(at).Post(at+"/messages", say("Hello")).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&a).Get(at).AssertProp("chat.messages.1.editable", false)
+	client.ActingAs(&a).From(at).Put(fmt.Sprintf("%s/messages/%d", at, lastChat(t, client).ID), say("Hi")).AssertRedirectBackWithErrors("chat")
+	showing(t, client, &b, "", "receipts", "1")
+
+	// Worrying words call staff in an edit too, and then stay as they are.
+	client.ActingAs(&a).From(at).Put(fmt.Sprintf("%s/messages/%d", at, lastChat(t, client).ID), say("I want to die")).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("inbox_messages", db.Values{"user_id": admin.ID, "url": "/admin/chat-checks"})
+	wantCount(t, client.ActingAs(&b).Get(at), "chat.messages", 1)
+	client.ActingAs(&a).Get(at).AssertProp("chat.messages.1.hidden", true).AssertProp("chat.messages.1.editable", false)
+}
+
 // aged moves the times of a message and its file into the past, as if they were sent long ago.
 func aged(t *testing.T, client *laraveltest.Client, message int64, days int) {
 	t.Helper()

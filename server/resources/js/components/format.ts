@@ -15,12 +15,15 @@ export function round(n: number): string {
 }
 
 export function dateText(iso: string): string {
-    return new Date(iso).toLocaleString(dateLocale, {
-        day: 'numeric',
-        month: 'short',
-        hour: 'numeric',
-        minute: '2-digit',
-    });
+    return new Date(iso)
+        .toLocaleString(dateLocale, {
+            day: 'numeric',
+            month: 'short',
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true,
+        })
+        .replace(/[ap]m$/, (half) => half.toUpperCase());
 }
 
 const titleStart: [RegExp, () => string][] = [
