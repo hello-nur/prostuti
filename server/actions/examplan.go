@@ -77,9 +77,11 @@ type ExamPlan struct {
 	Weak      []WeakTopic   `json:"weak"`
 }
 
-// HasExamPlan reports whether the student may use the exam plan now.
+// HasExamPlan reports whether the person may use the exam plan now. Staff need no Plus, as it is not sold to them.
 func HasExamPlan(ctx context.Context, cfg settings.Settings, user *models.User) bool {
-	return cfg.Plans.Student.On && user.LevelSlug() != YoungLevel && settings.Allowed(cfg.Plans.Student.ExamPlan, user.IsPremium(date.Now(ctx)))
+	paid := user.IsPremium(date.Now(ctx)) || user.IsStaff()
+
+	return cfg.Plans.Student.On && user.LevelSlug() != YoungLevel && settings.Allowed(cfg.Plans.Student.ExamPlan, paid)
 }
 
 // ExamPlanOf works out the plan for today and the six days after.

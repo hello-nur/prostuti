@@ -3,6 +3,7 @@ package feature_test
 import (
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -245,6 +246,25 @@ func TestAdminsChangeEveryPriceAndFeature(t *testing.T) {
 	if !permissions.Exists(permissions.PaymentsManage) {
 		t.Fatal("the permission is not on the Roles screen")
 	}
+}
+
+func TestStaffOpenTheExamPlanWithoutPlus(t *testing.T) {
+	client := tests.New(t)
+	for _, role := range []models.LegacyRole{models.Admin, models.Teacher} {
+		staff := client.Create(factories.Staff(role).HasOne("student", factories.StudentProfile))
+		as := client.ActingAs(&staff).From("/exam-plan")
+		as.Get("/exam-plan").AssertOK().AssertInertia("Plus/ExamPlan")
+		as.Put("/exam-plan", url.Values{"exam_on": {time.Now().AddDate(0, 0, 30).Format(time.DateOnly)}}).AssertRedirect("/exam-plan")
+		// Plus is not for them, so its page would only send them back to the dashboard.
+		hidden := as.Get("/dashboard").AssertOK().Prop[[]string]("hiddenPages")
+		if !slices.Contains(hidden, "/plus") || slices.Contains(hidden, "/exam-plan") {
+			t.Errorf("%s: got hidden pages %v", role, hidden)
+		}
+	}
+
+	openPayments(t, client, func(p *settings.Plans) { p.Student.ExamPlan = settings.ForNobody })
+	staff := client.Create(factories.Staff(models.Admin).HasOne("student", factories.StudentProfile))
+	client.ActingAs(&staff).Get("/exam-plan").AssertRedirect("/plus")
 }
 
 func TestPlusRaisesTheLimitsOfBattlesGroupsAndAI(t *testing.T) {
