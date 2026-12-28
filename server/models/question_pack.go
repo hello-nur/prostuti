@@ -18,7 +18,9 @@ type QuestionPack struct {
 	Repeats int `json:"repeats" db:",default"`
 	Unfit   int `json:"unfit" db:",default"`
 	// Explained got their explanation from the file after they were saved without one.
-	Explained int        `json:"explained" db:",default"`
+	Explained int `json:"explained" db:",default"`
+	// Corrected got the text or answer that the file corrects.
+	Corrected int        `json:"corrected" db:",default"`
 	Error     *string    `json:"error"`
 	HiddenAt  *time.Time `json:"hidden_at"`
 	CreatedBy *int64     `json:"created_by"`

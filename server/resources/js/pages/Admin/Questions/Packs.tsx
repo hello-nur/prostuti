@@ -17,6 +17,7 @@ interface Pack {
     repeats: number;
     unfit: number;
     explained: number;
+    corrected: number;
     error: string | null;
     hidden_at: string | null;
     created_at: string;
@@ -134,6 +135,11 @@ function PackCard({ pack: p, configured }: { pack: Pack; configured: boolean }) 
             {p.explained > 0 && (
                 <p className="mt-2 text-xs text-mute">
                     {p.explained.toLocaleString()} got their explanation from the last file.
+                </p>
+            )}
+            {p.corrected > 0 && (
+                <p className="mt-2 text-xs text-mute">
+                    {p.corrected.toLocaleString()} got their corrected text or answer from the last file.
                 </p>
             )}
             {p.unfit > 0 && (
