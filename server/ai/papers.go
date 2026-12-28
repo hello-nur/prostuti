@@ -143,23 +143,19 @@ func (b PaperBrief) proof(answer string, found []page, opened []string) (page, b
 const longestTopic = 70
 
 // ReadPaper searches the web for one board paper's multiple-choice questions and notes which topics it asked.
-// The AI sometimes opens the right page and answers after a glance, so then it is sent once more, and what both saw counts.
+// The AI sometimes opens the right page and answers after a glance that it has no questions. Then it is sent there once more,
+// unless it searched long already: some pages show a visitor only a few questions, and looking for more costs a lot.
 func (c *Client) ReadPaper(ctx context.Context, b PaperBrief) (PaperTopics, error) {
 	first, right, err := c.readPaper(ctx, b, nil)
-	if err != nil && !errors.Is(err, errGlance) || len(first.Topics) >= fewTopics {
+	if !errors.Is(err, errGlance) || first.Tokens > glanceTokens {
 		return first, err
 	}
 	second, _, again := c.readPaper(ctx, b, right)
-	first.Steps, first.Tokens = append(first.Steps, second.Steps...), first.Tokens+second.Tokens
-	second.Steps, second.Tokens = first.Steps, first.Tokens
-	switch {
-	case again != nil:
-		// The first look stands, whatever went wrong now.
+	second.Steps, second.Tokens = append(first.Steps, second.Steps...), first.Tokens+second.Tokens
+	if again != nil {
+		// The first answer stands, whatever went wrong now.
+		first.Steps, first.Tokens = second.Steps, second.Tokens
 		return first, err
-	case err == nil && address(first.URL) == address(second.URL):
-		second.Topics = unique(append(first.Topics, second.Topics...))
-	case len(first.Topics) > len(second.Topics):
-		return first, nil
 	}
 
 	return second, nil
@@ -168,22 +164,11 @@ func (c *Client) ReadPaper(ctx context.Context, b PaperBrief) (PaperTopics, erro
 // PaperRead is the purpose under which reading board papers is logged.
 const PaperRead = "read-paper"
 
-// fewTopics is less than any board's multiple-choice paper asks: they have 25 to 40 questions.
-const fewTopics = 10
+// glanceTokens is the most a first look may have taken for a second to follow. A glance takes about 10,000.
+const glanceTokens = 20_000
 
 // errGlance is ErrNoPaper when the page of the right paper was opened after all.
 var errGlance = fmt.Errorf("%w; its page was opened, but the AI read no questions there", ErrNoPaper)
-
-func unique(topics []PaperTopic) []PaperTopic {
-	var out []PaperTopic
-	for _, t := range topics {
-		if !slices.Contains(out, t) {
-			out = append(out, t)
-		}
-	}
-
-	return out
-}
 
 // readPaper looks for the paper, or goes straight to its page when that is known, and returns the page that was right.
 func (c *Client) readPaper(ctx context.Context, b PaperBrief, known *page) (PaperTopics, *page, error) {
@@ -207,8 +192,8 @@ It shows the multiple-choice (MCQ, বহুনির্বাচনি) paper o
 			known.url, b.Exam, b.Year, b.Board, b.Subject, b.SubjectBn)
 	}
 	prompt := fmt.Sprintf(`%s
-A page is shown in parts. When the part you see ends before the paper's last multiple-choice question, open the next part of the same page, from the line after it, up to two times.
-Then go through the paper question by question, from the first to the last one shown, with one entry for each. Do not pick examples: a paper has 25 to 40 multiple-choice questions, and a list of a few is wrong.
+A page is shown in parts. When the part you see ends before the paper's last multiple-choice question, open the next part of the same page, from the line after it, once.
+Then go through the paper question by question, from the first to the last one shown, with one entry for each. Do not pick examples. Some pages show visitors only the first few questions: then list those, and do not look for the rest elsewhere. Search and open pages at most five times in all.
 - n is the number of the question on the paper.
 - chapter is the number from the list below; leave out a question that fits none of them.
 - topic is the idea tested, 2 to 7 words in %s in the terms of the NCTB textbook, in your own words. Never copy the question, its options or its answer. Use a known topic's exact name when it is the same idea.
