@@ -5,7 +5,6 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
-	"go.laravel.com/inertia"
 	"go.laravel.com/middleware"
 	"go.laravel.com/rate"
 	"go.laravel.com/routing"
@@ -85,6 +84,7 @@ import (
 	"app/handlers/languages"
 	"app/handlers/leaderboard"
 	"app/handlers/learn"
+	"app/handlers/legal"
 	"app/handlers/manifests"
 	"app/handlers/mistakes"
 	"app/handlers/notices"
@@ -165,7 +165,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	// counted in their session.
 	route.Get("/try", trials.Show).Name("try.show").Middleware(middleware.ThrottlePerMinute(120).WithBucket("trials"))
 	route.Post("/try", trials.Store).Name("try.store").Middleware(middleware.ThrottlePerMinute(120).WithBucket("trial-answers"))
-	route.Get("/privacy", page("Legal/Privacy")).Name("privacy")
+	route.Get("/privacy", legal.Privacy).Name("privacy")
 	route.Get("/learn", learn.Index).Name("learn.index")
 	route.Get("/learn/{level}", learn.Level).Name("learn.level")
 	route.Get("/learn/{level}/{track}", learn.Track).Name("learn.track")
@@ -181,7 +181,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/p/{token}", parents.Summary).Name("parent.summary").Middleware(middleware.ThrottlePerMinute(30).WithBucket("parent-summaries"))
 	route.Get("/for-parents", parents.Guide).Name("parent.guide")
 	route.Get("/for-teachers", teacherguide.Show).Name("teacher.guide")
-	route.Get("/terms", page("Legal/Terms")).Name("terms")
+	route.Get("/terms", legal.Terms).Name("terms")
 	route.Put("/language", languages.Update).Name("language.update").Middleware(middleware.ThrottlePerMinute(20).WithBucket("languages"))
 	route.Put("/theme", themes.Update).Name("theme.update").Middleware(middleware.ThrottlePerMinute(30).WithBucket("themes"))
 	route.Get("/help", help.Index).Name("help.index")
@@ -454,11 +454,4 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
 	})
-}
-
-// page serves a page that needs no data, such as the privacy policy.
-func page(component string) func(*web.Request) *web.Response {
-	return func(*web.Request) *web.Response {
-		return inertia.Render(component, nil)
-	}
 }
