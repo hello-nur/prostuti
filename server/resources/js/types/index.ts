@@ -123,7 +123,11 @@ export interface SharedProps {
     siteFont: string;
     auth: { user: AuthUser | null };
     /** Set while an admin is logged in as this user. */
-    loginAs?: { admin: string };
+    loginAs?: {
+        admin: string;
+        /** Whether they can use everything; otherwise they only look. */
+        full: boolean;
+    };
     brand: Brand;
     site: {
         notice: string;

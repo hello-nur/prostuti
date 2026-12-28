@@ -16,6 +16,7 @@ import (
 	"app/handlers/profile"
 	"app/models"
 	"app/permissions"
+	"app/settings"
 )
 
 type Filters struct {
@@ -166,6 +167,11 @@ func Index(r *web.Request) *web.Response {
 		byStanding[p.UserID] = standing{live.Current, p.Best, p.XP}
 	}
 
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Admin/Users", inertia.Props{
 		"users": users.WithQueryString().Map(func(u models.User) listedUser {
 			s := byStanding[u.ID]
@@ -174,12 +180,14 @@ func Index(r *web.Request) *web.Response {
 				Streak: s.streak, BestRun: s.best, XP: s.xp,
 			}
 		}),
-		"filters":   filters,
-		"per_page":  PerPage,
-		"roles":     options,
-		"levels":    levels,
-		"subjects":  subjects,
-		"districts": profile.Districts,
+		"filters":  filters,
+		"per_page": PerPage,
+		// login_as_full says whether logging in as someone lets the admin use everything or only look.
+		"login_as_full": cfg.LoginAsFull,
+		"roles":         options,
+		"levels":        levels,
+		"subjects":      subjects,
+		"districts":     profile.Districts,
 		"can": map[string]bool{
 			"assign":         manageStaff,
 			"block":          manageStaff || access.Can(permissions.StudentsBlock, models.Anywhere),

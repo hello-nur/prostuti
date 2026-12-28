@@ -72,9 +72,9 @@ func TestWhoMayLogInAsWhom(t *testing.T) {
 	client.ActingAs(&teacher).Delete("/login-as").AssertRedirect("/")
 }
 
-func TestAVisitLeavesNoTraceOnTheStudent(t *testing.T) {
+func TestALookOnlyVisitLeavesNoTraceOnTheStudent(t *testing.T) {
 	client := tests.New(t)
-	changeSettings(t, client, func(s *settings.Settings) { s.Activity.Pages, s.StaffTwoFactor = true, false })
+	changeSettings(t, client, func(s *settings.Settings) { s.Activity.Pages, s.StaffTwoFactor, s.LoginAsFull = true, false, false })
 	admin, student := client.Create(factories.SuperAdmin), client.Create(factories.Student)
 	chapter := chapterOf(t, client, "ssc_phy", 1)
 	client.ActingAs(&student).PostJSON("/tests", map[string]any{"mode": "practice", "subject_ids": []int64{chapter.SubjectID}, "count": 5}).AssertOK()
@@ -107,6 +107,27 @@ func TestAVisitLeavesNoTraceOnTheStudent(t *testing.T) {
 	client.AssertDatabaseHas("attempts", db.Values{"id": attempt.ID, "submitted_at": nil})
 }
 
+func TestWithFullAccessAnAdminUsesEverythingAsTheStudent(t *testing.T) {
+	client := tests.New(t)
+	admin, student := client.Create(factories.SuperAdmin), client.Create(factories.Student)
+	chapter := chapterOf(t, client, "ssc_phy", 1)
+
+	browser := loggedInAs(t, client, &admin, &student)
+	browser.Get("/dashboard").AssertOK().AssertProp("loginAs.full", true)
+	browser.PostJSON("/tests", map[string]any{"mode": "practice", "subject_ids": []int64{chapter.SubjectID}, "count": 5}).AssertOK()
+	attempt := latestAttempt(t, client, student.ID)
+	browser.Get(fmt.Sprintf("/tests/%d", attempt.ID)).AssertOK()
+	browser.Post(fmt.Sprintf("/tests/%d/submission", attempt.ID), nil).AssertRedirect(fmt.Sprintf("/tests/%d", attempt.ID))
+	client.AssertDatabaseMissing("attempts", db.Values{"id": attempt.ID, "submitted_at": nil})
+
+	// Turning the setting off ends that at once, also for a visit that is under way.
+	changeSettings(t, client, func(s *settings.Settings) { s.StaffTwoFactor, s.LoginAsFull = false, false })
+	browser.PostJSON("/tests", map[string]any{"mode": "practice", "subject_ids": []int64{chapter.SubjectID}, "count": 5}).AssertForbidden()
+	browser.Get("/dashboard").AssertOK().AssertProp("loginAs.full", false)
+	// The people they chat with never see them online because of a visit.
+	client.AssertDatabaseHas("users", db.Values{"id": student.ID, "last_seen_at": nil})
+}
+
 func TestPrivatePagesStayClosedDuringAVisit(t *testing.T) {
 	client := tests.New(t)
 	admin, a, b := client.Create(factories.SuperAdmin), client.Create(factories.Student), client.Create(factories.Student)
@@ -119,6 +140,10 @@ func TestPrivatePagesStayClosedDuringAVisit(t *testing.T) {
 	browser.WithHeader("Accept", "text/html").Get(fmt.Sprintf("/chats/%d", chat.ID)).AssertRedirect("/dashboard")
 	browser.GetJSON("/unread-chats").AssertForbidden()
 	browser.GetJSON("/account/export").AssertForbidden()
+	browser.WithHeader("Accept", "text/html").From("/profile").Put("/profile/password", url.Values{"password": {"new-password-1"}}).AssertRedirect("/profile")
+	browser.PostJSON("/account/deletion", nil).AssertForbidden()
+	browser.PostJSON("/push-subscriptions", nil).AssertForbidden()
+	client.AssertDatabaseHas("users", db.Values{"id": a.ID, "password": a.Password, "delete_requested_at": nil})
 
 	browser = loggedInAs(t, client, &admin, &teacher)
 	for _, page := range []string{"/teacher/chats", "/admin/chats", "/two-factor", "/password", fmt.Sprintf("/teacher/chats/%d", chat.ID)} {
@@ -176,4 +201,29 @@ func TestTheUsersListTurnsPages(t *testing.T) {
 	as.Get("/admin/users").AssertOK().AssertProp("users.last_page", 2).AssertProp("filters.per_page", 15)
 	as.Get("/admin/users?per_page=30").AssertOK().AssertProp("users.last_page", 1)
 	as.Get("/admin/users?per_page=9999").AssertOK().AssertProp("filters.per_page", 15)
+}
+
+func TestOnlyASuperAdminSwitchesFullAccess(t *testing.T) {
+	client := tests.New(t)
+	super, admin := client.Create(factories.SuperAdmin), client.Create(factories.Staff(models.Admin))
+	full := func() bool {
+		cfg, err := settings.Get(client.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return cfg.LoginAsFull
+	}
+	save := func(u *models.User, value string) {
+		client.ActingAs(u).From("/admin/settings").Put("/admin/settings", settingsForm(map[string]string{"login_as_full": value})).AssertRedirectBackWithoutErrors()
+	}
+
+	save(&admin, "false")
+	if !full() {
+		t.Fatal("an admin who is not a super admin turned full access off")
+	}
+	save(&super, "false")
+	if full() {
+		t.Fatal("full access is still on")
+	}
+	client.AssertDatabaseHas("audit_logs", db.Values{"action": "settings.updated", "user_id": super.ID})
 }

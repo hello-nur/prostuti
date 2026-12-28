@@ -100,7 +100,7 @@ func StaffAlerts(ctx context.Context, user *models.User, at string) ([]StaffAler
 			return nil, err
 		}
 		// When some of the work they saw is done, what comes next must count as new.
-		if seen := read[c.alert.Href]; AdminBehind(ctx) == nil && (n < seen || (c.alert.Href == at && n > seen)) {
+		if seen := read[c.alert.Href]; !LooksOnly(ctx) && (n < seen || (c.alert.Href == at && n > seen)) {
 			if err := saveAlertRead(ctx, user.ID, c.alert.Href, n); err != nil {
 				return nil, err
 			}

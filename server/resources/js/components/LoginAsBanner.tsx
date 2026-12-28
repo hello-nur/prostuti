@@ -15,11 +15,12 @@ export default function LoginAsBanner() {
             data-login-as
             className="sticky top-0 z-40 flex h-(--banner) items-center gap-3 border-b border-bad bg-bad-soft px-4 text-sm text-bad print:hidden"
         >
-            <p className="min-w-0 flex-1 truncate">
-                {t('Logged in as {0}', auth.user.name)}
-                <span className="hidden md:inline">
-                    {' · '}
-                    {t('for {0}. You can look but not change anything.', loginAs.admin)}
+            <p className="min-w-0 flex-1 leading-tight">
+                <span className="block truncate font-semibold">{t('Logged in as {0}', auth.user.name)}</span>
+                <span className="block truncate text-xs">
+                    {loginAs.full
+                        ? t('Full access: what you do counts as theirs')
+                        : t('Look only: you cannot change anything')}
                 </span>
             </p>
             <button

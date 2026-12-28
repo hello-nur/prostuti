@@ -22,7 +22,7 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if actions.AdminBehind(r) == nil {
+	if !actions.LooksOnly(r) {
 		if err := model.Update(r, user, db.Values{"notices_seen_at": date.Now(r)}); err != nil {
 			return web.Fail(err)
 		}

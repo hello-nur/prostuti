@@ -399,6 +399,7 @@ export default function Users({
     users,
     filters,
     per_page: perPage,
+    login_as_full: loginAsFull,
     roles,
     levels,
     subjects,
@@ -409,6 +410,8 @@ export default function Users({
     filters: Filters;
     /** The numbers of accounts a page can show, the usual one first. */
     per_page: number[];
+    /** Whether logging in as someone lets the admin use everything, or only look. */
+    login_as_full: boolean;
     roles: RoleOption[];
     levels: Level[];
     subjects: Subject[];
@@ -729,7 +732,7 @@ export default function Users({
                                                                     closeActions();
                                                                     const result = await confirmAction(
                                                                         'Log in as this user?',
-                                                                        `You will see the site as ${u.name} (${u.email ?? u.phone ?? 'no email or phone'}). You can look but not change anything, and private chats stay closed. Use "Return to my account" at the top to come back.`,
+                                                                        `You will see the site as ${u.name} (${u.email ?? u.phone ?? 'no email or phone'}). ${loginAsFull ? 'You can use everything, and what you do counts as theirs: a test you take changes their XP, streak and results, and a post goes out in their name.' : 'You can look but not change anything.'} Private chats, password and two-factor stay closed. Use "Return to my account" at the top to come back.`,
                                                                         'Log in',
                                                                         'btn-pri',
                                                                     );

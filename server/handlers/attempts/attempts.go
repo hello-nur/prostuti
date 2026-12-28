@@ -281,7 +281,7 @@ func Show(r *web.Request) *web.Response {
 	}
 
 	// Opening a test can start its clock or hand it in, which is the student's to do.
-	if !attempt.IsFinished() && actions.AdminBehind(r) != nil {
+	if !attempt.IsFinished() && actions.LooksOnly(r) {
 		lang.Flash(r, "error", "This test is not finished. Only the student can open it.")
 		return web.RedirectRoute("attempts.index")
 	}
