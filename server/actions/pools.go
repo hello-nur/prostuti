@@ -217,14 +217,16 @@ func PlanPools(ctx context.Context, limit int) ([]PoolOrder, error) {
 		return nil, nil
 	}
 	client, err := services.AI(ctx)
-	if err != nil || !client.Configured() {
+	if err != nil || !client.Can(ai.PartPoolWrite, ai.PartPoolCheck) {
 		return nil, err
 	}
-	if over, err := PoolOverBudget(ctx, client, cfg.Pool); err != nil || over {
+	if over, err := PoolOverBudget(ctx, client, cfg.Pool, ai.PartPoolWrite, ai.PartPoolCheck); err != nil || over {
 		return nil, err
 	}
-	if spent, err := poolDaySpent(ctx, cfg.Pool); err != nil || spent {
-		return nil, err
+	if client.Uses(onGroq, ai.PartPoolWrite, ai.PartPoolCheck) {
+		if spent, err := PoolDaySpent(ctx, cfg.Pool); err != nil || spent {
+			return nil, err
+		}
 	}
 	chapters, err := PoolChapters(ctx, cfg.Pool.Subjects, cfg.Pool)
 	if err != nil {
@@ -317,8 +319,14 @@ func PoolMonthTokens(ctx context.Context) (int, error) {
 	return poolTokensSince(ctx, time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location()), ai.PoolRead, ai.PoolWrite, ai.PoolExamine, ai.PackCheck, ai.PackExplain, ai.LessonWrite)
 }
 
+// The providers whose limits pools share with students. What pools use of another service does not count there.
+var (
+	onGroq   = []string{settings.Groq}
+	onTokens = []string{settings.Groq, settings.Gemini}
+)
+
 func poolTokensSince(ctx context.Context, start time.Time, purposes ...string) (int, error) {
-	used, err := model.Query[models.AIRequest]().WhereIn("purpose", purposes).
+	used, err := model.Query[models.AIRequest]().WhereIn("purpose", purposes).WhereIn("provider", onTokens).
 		WhereGe("created_at", start).Sum[*int64](ctx, "tokens")
 	if err != nil || used == nil {
 		return 0, err
@@ -327,12 +335,20 @@ func poolTokensSince(ctx context.Context, start time.Time, purposes ...string) (
 	return int(*used), nil
 }
 
-// PoolOverBudget reports whether pools must stop for this month, by their own cap or the site's.
-func PoolOverBudget(ctx context.Context, client *ai.Client, p settings.Pool) (bool, error) {
-	if over, err := client.OverBudget(ctx); err != nil || over {
-		return over, err
+// PoolOverBudget reports whether pools must stop for this month, by their own cap or the site's. With parts, it is about
+// the services that do those.
+func PoolOverBudget(ctx context.Context, client *ai.Client, p settings.Pool, parts ...string) (bool, error) {
+	if len(parts) == 0 {
+		if over, err := client.OverBudget(ctx); err != nil || over {
+			return over, err
+		}
 	}
-	if p.MonthlyTokens <= 0 {
+	for _, part := range parts {
+		if open, err := client.OpenFor(ctx, part); err != nil || !open {
+			return true, err
+		}
+	}
+	if p.MonthlyTokens <= 0 || len(parts) > 0 && !client.Uses(onTokens, parts...) {
 		return false, nil
 	}
 	used, err := PoolMonthTokens(ctx)
@@ -345,11 +361,12 @@ var ErrPoolDay = errors.New("the pools' share of today's AI tokens is used up: t
 
 // dayPurposes count towards the tokens a day of pools. Reading textbooks is left out: Gemini does it, and the limit a day
 // that students share is Groq's.
-var dayPurposes = []string{ai.PoolWrite, ai.PoolExamine, ai.PackCheck, ai.PackExplain}
+var dayPurposes = []string{ai.PoolWrite, ai.PoolExamine, ai.PackCheck, ai.PackExplain, ai.PaperRead}
 
-// poolDaySpent reports whether the pools' own work must stop for today. While questions wait that staff sent to the AI, it
-// leaves them the last quarter of the day's tokens, or they would hardly get a turn.
-func poolDaySpent(ctx context.Context, p settings.Pool) (bool, error) {
+// PoolDaySpent reports whether the work done ahead of time must stop for today, looking up board papers included. While
+// questions wait that staff sent to the AI, it leaves them the last quarter of the day's tokens, or they would hardly get a
+// turn.
+func PoolDaySpent(ctx context.Context, p settings.Pool) (bool, error) {
 	if p.DailyTokens <= 0 {
 		return false, nil
 	}
@@ -373,8 +390,8 @@ func daySpent(ctx context.Context, share int) (bool, error) {
 
 // CheckDaySpent reports whether checking the questions of packs has used its share of the day: half of what pools may use, so
 // the AI still writes for chapters that have nothing, or all of it when it writes for no subject.
-func CheckDaySpent(ctx context.Context, p settings.Pool) (bool, error) {
-	if p.DailyTokens <= 0 {
+func CheckDaySpent(ctx context.Context, client *ai.Client, p settings.Pool) (bool, error) {
+	if p.DailyTokens <= 0 || !client.Uses(onGroq, ai.PartPacks) {
 		return false, nil
 	}
 	share := p.DailyTokens
@@ -388,8 +405,8 @@ func CheckDaySpent(ctx context.Context, p settings.Pool) (bool, error) {
 
 // ExplainDaySpent reports whether explaining the questions of packs has used its share of the day: a quarter of what pools
 // may use.
-func ExplainDaySpent(ctx context.Context, p settings.Pool) (bool, error) {
-	if p.DailyTokens <= 0 {
+func ExplainDaySpent(ctx context.Context, client *ai.Client, p settings.Pool) (bool, error) {
+	if p.DailyTokens <= 0 || !client.Uses(onGroq, ai.PartExplain) {
 		return false, nil
 	}
 	used, err := poolTokensSince(ctx, date.Now(ctx).Add(-24*time.Hour), ai.PackExplain)
@@ -406,8 +423,17 @@ func PoolTurn(ctx context.Context, p settings.Pool) error {
 	if full, err := GroqDayFull(ctx); err != nil || full {
 		return cmp.Or(err, ErrPoolDay)
 	}
-	if spent, err := poolDaySpent(ctx, p); err != nil || spent {
+	if spent, err := PoolDaySpent(ctx, p); err != nil || spent {
 		return cmp.Or(err, ErrPoolDay)
+	}
+
+	return letStudentsFirst(ctx)
+}
+
+// PartTurn is PoolTurn for some parts of the site. Work that Groq has no share in does not wait for Groq's limits.
+func PartTurn(ctx context.Context, client *ai.Client, p settings.Pool, parts ...string) error {
+	if client.Uses(onGroq, parts...) {
+		return PoolTurn(ctx, p)
 	}
 
 	return letStudentsFirst(ctx)
@@ -422,8 +448,8 @@ func GroqDayFull(ctx context.Context) (bool, error) {
 }
 
 // AnswerTurn is PoolTurn for the questions staff sent to the AI, which may use all of the day's tokens.
-func AnswerTurn(ctx context.Context, p settings.Pool) error {
-	if p.DailyTokens > 0 {
+func AnswerTurn(ctx context.Context, client *ai.Client, p settings.Pool) error {
+	if p.DailyTokens > 0 && client.Uses(onGroq, ai.PartFixFirst, ai.PartFixSecond) {
 		if spent, err := daySpent(ctx, p.DailyTokens); err != nil || spent {
 			return cmp.Or(err, ErrPoolDay)
 		}

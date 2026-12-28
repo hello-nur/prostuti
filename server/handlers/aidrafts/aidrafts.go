@@ -63,7 +63,7 @@ func Create(r *web.Request) *web.Response {
 		"batches":    batches,
 		"asked":      asked,
 		"year":       date.Now(r).Year(),
-		"configured": client.Configured(),
+		"configured": client.Can(ai.PartSets),
 	})
 }
 
@@ -96,7 +96,7 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if !client.Configured() {
+	if !client.Can(ai.PartSets) {
 		return web.Invalid("chapter_id", "Add a Groq or Gemini key in Admin → AI services first.")
 	}
 

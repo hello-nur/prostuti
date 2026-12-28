@@ -23,11 +23,15 @@ type Added struct {
 	Address  string
 	Key      string
 	Model    string
-	Photos   bool
+	// MoreModels are asked in this order when Model fails.
+	MoreModels []string
+	Photos     bool
 	// Input and Output are the prices in US dollars for a million tokens; both are 0 for a free service.
 	Input, Output float64
 	// MonthlyDollars is the most the site's key may spend in a calendar month, for a service with prices.
 	MonthlyDollars float64
+	// backup says that another model is asked when this one fails, so a slow one is not given extra time.
+	backup bool
 }
 
 func (a Added) paid() bool { return a.Input > 0 || a.Output > 0 }
@@ -64,7 +68,9 @@ func (a Added) client(timeout time.Duration) *httpclient.Client {
 }
 
 func (a Added) ask(ctx context.Context, req Request) (string, usage, error) {
-	req.Timeout = max(req.Timeout, addedLeast)
+	if !a.backup {
+		req.Timeout = max(req.Timeout, addedLeast)
+	}
 	ctx, cancel := context.WithTimeout(ctx, req.Timeout)
 	defer cancel()
 	system := req.System

@@ -29,8 +29,8 @@ Photos are only copied into text by the photo model, one at a time, because Groq
 
 The AI looks up real SSC and HSC board papers on the web, one paper once for everyone (`server/jobs/read_paper.go`, `server/ai/papers.go`), with the site's Groq key and Groq's browser search:
 
-1. After a student's set needed new questions, the next paper of that subject is looked for: the newest year first, nine boards, four years back. "Papers a day" on the admin page limits it (3 to begin with, 0 is off).
-2. Only a page that the AI opened and whose title names this exam, board and year, and no other, counts. Some sites put board names on made-up questions, so a tag inside a page does not.
+1. After a student's set needed new questions, the next paper of that subject is looked for: the newest year first, nine boards, four years back. "Papers a day" on the admin page limits it (3 to begin with, 0 is off). It counts in the "Daily token limit" of question pools, so the tutor and sets keep their share.
+2. Only a page that the AI opened and whose title names this exam, board and year, and no other, counts. Some sites put board names on made-up questions, so a tag inside a page does not. When the AI opens the right page and says it has no questions, it is sent there once more. Some pages show a visitor only a few of the questions; then those count.
 3. Only the topics are saved, a few words each, with the page's address. The paper's own questions are never saved, because their wording belongs to others.
 4. New questions are written on those topics, and the question shows "Topic asked: Dhaka Board 2024" with a link. A running timed test does not show it.
 

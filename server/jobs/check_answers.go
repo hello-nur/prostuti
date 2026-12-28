@@ -45,7 +45,7 @@ const (
 // QueueAnswerChecks is the scheduled task: it takes up a queue that stopped, such as at the daily limit of the AI.
 func QueueAnswerChecks(ctx context.Context) error {
 	client, err := services.AI(ctx)
-	if err != nil || !client.Configured() {
+	if err != nil || !client.Can(ai.PartFixFirst, ai.PartFixSecond) {
 		return err
 	}
 	waiting, err := actions.AnswersWait(ctx)
@@ -88,7 +88,7 @@ func (CheckAnswers) Handle(ctx context.Context) error {
 // runAnswers checks a few rounds of questions. It reports whether to go on at once, and else what stopped it, if anything did.
 func runAnswers(ctx context.Context) (bool, actions.AnswerStop, error) {
 	client, err := services.AI(ctx)
-	if err != nil || !client.Configured() {
+	if err != nil || !client.Can(ai.PartFixFirst, ai.PartFixSecond) {
 		return false, actions.AnswerNoKey, err
 	}
 	cfg, err := settings.Get(ctx)
@@ -96,10 +96,10 @@ func runAnswers(ctx context.Context) (bool, actions.AnswerStop, error) {
 		return false, "", err
 	}
 	for range answerRounds {
-		if over, err := actions.PoolOverBudget(ctx, client, cfg.Pool); err != nil || over {
+		if over, err := actions.PoolOverBudget(ctx, client, cfg.Pool, ai.PartFixFirst, ai.PartFixSecond); err != nil || over {
 			return false, actions.AnswerMonth, err
 		}
-		if err := actions.AnswerTurn(ctx, cfg.Pool); err != nil {
+		if err := actions.AnswerTurn(ctx, client, cfg.Pool); err != nil {
 			if errors.Is(err, actions.ErrPoolDay) {
 				return false, actions.AnswerDay, nil
 			}

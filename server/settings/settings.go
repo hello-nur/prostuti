@@ -62,6 +62,9 @@ type Settings struct {
 	AI *AIServices `json:"ai_services,omitempty"`
 	// AddedAI are the services an admin added beside the built-in ones.
 	AddedAI []AddedAI `json:"added_ai"`
+	// AIParts are the services an admin chose for parts of the site (ai.Parts), the first one asked first. A part that is not
+	// here asks whichever service is there.
+	AIParts map[string][]string `json:"ai_parts"`
 	// ClaudeMonthlyDollars is the most the site's Claude key may spend in a calendar month.
 	ClaudeMonthlyDollars float64 `json:"claude_monthly_dollars"`
 	// TakaPerDollar turns Claude's prices, which are in US dollars, into taka.
@@ -185,7 +188,7 @@ type Settings struct {
 	SnapPerDay int `json:"snap_per_day"`
 
 	// AskedPapersPerDay is how many real board papers the AI looks up on the web by itself in 24 hours, to learn which
-	// topics boards ask; 0 turns it off. One takes about 30,000 tokens, and a free Groq key has 200,000 a day for everything.
+	// topics boards ask; 0 turns it off. One takes 10,000 to 30,000 tokens, and a free Groq key has 200,000 a day for everything.
 	AskedPapersPerDay int `json:"asked_papers_per_day"`
 
 	// StudyChangeFreeLimit is how many times a student may change their class or study group on their own within

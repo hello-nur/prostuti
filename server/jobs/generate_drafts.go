@@ -112,7 +112,7 @@ func writeChecked(ctx context.Context, o order) ([]*models.Question, error) {
 	if err != nil {
 		return nil, err
 	}
-	if !client.Configured() {
+	if !client.Can(ai.PartSets) {
 		return nil, ai.ErrNotConfigured
 	}
 

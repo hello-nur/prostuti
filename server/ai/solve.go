@@ -14,10 +14,10 @@ const Unsolved = -1
 // SolveMCQs has the AI answer multiple-choice questions of one chapter that someone else wrote. It is not shown their
 // answers, so the caller can compare. A question it left out is missing from the result.
 func (c *Client) SolveMCQs(ctx context.Context, subject, level, chapter string, questions []QuestionText) (map[int]int, error) {
-	return c.solveMCQs(ctx, "groq", subject, level, chapter, questions)
+	return c.solveMCQs(ctx, Request{Prefer: "groq"}, subject, level, chapter, questions)
 }
 
-func (c *Client) solveMCQs(ctx context.Context, provider, subject, level, chapter string, questions []QuestionText) (map[int]int, error) {
+func (c *Client) solveMCQs(ctx context.Context, by Request, subject, level, chapter string, questions []QuestionText) (map[int]int, error) {
 	type item struct {
 		I       int      `json:"i"`
 		Q       string   `json:"q"`
@@ -37,7 +37,7 @@ func (c *Client) solveMCQs(ctx context.Context, provider, subject, level, chapte
 	}
 	solved := map[int]int{}
 	_, err = c.JSON(ctx, Request{
-		Purpose: PackCheck, System: poolExaminer, Prefer: provider,
+		Purpose: PackCheck, Part: by.Part, by: by.by, System: poolExaminer, Prefer: by.Prefer,
 		Prompt: fmt.Sprintf(`Solve each multiple-choice question below yourself. No answer key is given.
 Subject "%s", chapter "%s", %s.
 Answer as the NCTB textbook of Bangladesh does. Work out every calculation.

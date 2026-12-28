@@ -17,6 +17,8 @@ type AddedAI struct {
 	// Address is what /chat/completions is added to. It never changes: keys saved for one address must not go to another.
 	Address string `json:"address"`
 	Model   string `json:"model"`
+	// MoreModels are asked in this order when Model fails. Only a free service has them, because the prices are for one model.
+	MoreModels []string `json:"more_models"`
 	// Photos says whether the model reads pictures.
 	Photos bool `json:"photos"`
 	// Input and Output are the prices in US dollars for a million tokens, and MonthlyDollars the most the site's key may

@@ -143,7 +143,7 @@ func writeLessons(ctx context.Context, chapter models.Chapter, note models.Chapt
 	if err != nil {
 		return err
 	}
-	if !client.Configured() {
+	if !client.Can(ai.PartLessons) {
 		return ai.ErrNotConfigured
 	}
 	cfg, err := settings.Get(ctx)
@@ -166,7 +166,7 @@ func writeLessons(ctx context.Context, chapter models.Chapter, note models.Chapt
 	brief := ai.LessonBrief{Subject: chapter.Subject.NameEn, Level: level, Chapter: chapter.BothNames(models.EnglishVersion), Language: language}
 	var body strings.Builder
 	for _, facts := range splitFacts(note.Body, lessonFacts) {
-		if over, err := actions.PoolOverBudget(ctx, client, cfg.Pool); err != nil {
+		if over, err := actions.PoolOverBudget(ctx, client, cfg.Pool, ai.PartLessons); err != nil {
 			return err
 		} else if over {
 			return ai.ErrBudget

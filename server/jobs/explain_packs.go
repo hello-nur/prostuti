@@ -31,7 +31,7 @@ func (ExplainPacks) JobOptions() queue.Options {
 // QueuePackExplanations is the scheduled task: it starts the explaining while a question students missed has none.
 func QueuePackExplanations(ctx context.Context) error {
 	client, err := services.AI(ctx)
-	if err != nil || !client.Configured() {
+	if err != nil || !client.Can(ai.PartExplain) {
 		return err
 	}
 	if first, err := actions.AnswersFirst(ctx); err != nil || first {
@@ -49,7 +49,7 @@ func QueuePackExplanations(ctx context.Context) error {
 func (ExplainPacks) Handle(ctx context.Context) error {
 	_, err := cache.Lock("questions.explain-packs", checkTimeout).Run(ctx, func(ctx context.Context) error {
 		client, err := services.AI(ctx)
-		if err != nil || !client.Configured() {
+		if err != nil || !client.Can(ai.PartExplain) {
 			return err
 		}
 		cfg, err := settings.Get(ctx)
@@ -60,13 +60,13 @@ func (ExplainPacks) Handle(ctx context.Context) error {
 		if err != nil || chapter == 0 {
 			return err
 		}
-		if over, err := actions.PoolOverBudget(ctx, client, cfg.Pool); err != nil || over {
+		if over, err := actions.PoolOverBudget(ctx, client, cfg.Pool, ai.PartExplain); err != nil || over {
 			return err
 		}
-		if spent, err := actions.ExplainDaySpent(ctx, cfg.Pool); err != nil || spent {
+		if spent, err := actions.ExplainDaySpent(ctx, client, cfg.Pool); err != nil || spent {
 			return err
 		}
-		if err := actions.PoolTurn(ctx, cfg.Pool); err != nil {
+		if err := actions.PartTurn(ctx, client, cfg.Pool, ai.PartExplain); err != nil {
 			if errors.Is(err, actions.ErrPoolDay) {
 				return nil
 			}

@@ -19,31 +19,39 @@ type Solution struct {
 // ExplainMCQs has the AI answer multiple-choice questions of one chapter and give its reason for each. It is not shown
 // their answers, so a reason never defends a wrong key. A question it left out is missing from the result.
 func (c *Client) ExplainMCQs(ctx context.Context, subject, level, chapter string, questions []QuestionText) (map[int]Solution, error) {
-	return c.explainMCQs(ctx, "groq", subject, level, chapter, questions)
+	return c.explainMCQs(ctx, Request{Prefer: "groq"}, subject, level, chapter, questions)
 }
 
 // FirstAnswer solves questions like SolveMCQs and says which AI did. It asks Groq, and Gemini when Groq cannot answer; with
-// spareGroq the other way round, to leave what Groq has left to students.
+// spareGroq the other way round, to leave what Groq has left to students. An admin's choice for this part goes before both.
 func (c *Client) FirstAnswer(ctx context.Context, spareGroq bool, subject, level, chapter string, questions []QuestionText) (map[int]int, string, error) {
+	if _, chosen := c.route(PartFixFirst, false); chosen {
+		by := ""
+		solved, err := c.solveMCQs(ctx, Request{Part: PartFixFirst, by: &by}, subject, level, chapter, questions)
+		return solved, by, err
+	}
 	provider := "groq"
 	if spareGroq {
 		provider = "gemini"
 	}
 
 	return either(ctx, c, provider, func(provider string) (map[int]int, error) {
-		return c.solveMCQs(ctx, provider, subject, level, chapter, questions)
+		return c.solveMCQs(ctx, Request{Part: PartFixFirst, Prefer: provider}, subject, level, chapter, questions)
 	})
 }
 
 // SecondOpinion solves questions like ExplainMCQs, by another AI than the one that solved them first where the site has both,
 // because it seldom makes the same mistake. When that one cannot answer, such as at its own limit, the first is asked again.
 func (c *Client) SecondOpinion(ctx context.Context, first, subject, level, chapter string, questions []QuestionText) (map[int]Solution, error) {
+	if _, chosen := c.route(PartFixSecond, false); chosen {
+		return c.explainMCQs(ctx, Request{Part: PartFixSecond}, subject, level, chapter, questions)
+	}
 	provider := "gemini"
 	if first == "gemini" {
 		provider = "groq"
 	}
 	solved, _, err := either(ctx, c, provider, func(provider string) (map[int]Solution, error) {
-		return c.explainMCQs(ctx, provider, subject, level, chapter, questions)
+		return c.explainMCQs(ctx, Request{Part: PartFixSecond, Prefer: provider}, subject, level, chapter, questions)
 	})
 
 	return solved, err
@@ -68,7 +76,7 @@ func either[T any](ctx context.Context, c *Client, provider string, ask func(pro
 	return answer, other, nil
 }
 
-func (c *Client) explainMCQs(ctx context.Context, provider, subject, level, chapter string, questions []QuestionText) (map[int]Solution, error) {
+func (c *Client) explainMCQs(ctx context.Context, by Request, subject, level, chapter string, questions []QuestionText) (map[int]Solution, error) {
 	type item struct {
 		I       int      `json:"i"`
 		Q       string   `json:"q"`
@@ -89,7 +97,7 @@ func (c *Client) explainMCQs(ctx context.Context, provider, subject, level, chap
 	}
 	solved := map[int]Solution{}
 	_, err = c.JSON(ctx, Request{
-		Purpose: PackExplain, System: poolExaminer, Prefer: provider,
+		Purpose: PackExplain, Part: by.Part, by: by.by, System: poolExaminer, Prefer: by.Prefer,
 		Prompt: fmt.Sprintf(`Solve each multiple-choice question below yourself. No answer key is given.
 Subject "%s", chapter "%s", %s.
 Answer as the NCTB textbook of Bangladesh does. Work out every calculation.

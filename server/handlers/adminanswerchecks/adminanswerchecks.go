@@ -15,6 +15,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/ai"
 	"app/jobs"
 	"app/models"
 	"app/services"
@@ -59,13 +60,13 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Admin/Questions/AnswerChecks", inertia.Props{
-		"filters": filters, "configured": client.Configured(),
+		"filters": filters, "configured": client.Can(ai.PartFixFirst, ai.PartFixSecond),
 		"subjects": inertia.Lazy(subjects),
 		"groups": inertia.Lazy(func(ctx context.Context) (map[string]int, error) {
 			return actions.AnswersToCheck(ctx, filters.SubjectID)
 		}),
 		"queue": inertia.Lazy(func(ctx context.Context) (*actions.AnswerQueue, error) {
-			return actions.AnswerQueueNow(ctx, client.Configured())
+			return actions.AnswerQueueNow(ctx, client.Can(ai.PartFixFirst, ai.PartFixSecond))
 		}),
 		"counts": inertia.Lazy(counts), "checks": inertia.Lazy(fixes),
 	})
@@ -119,7 +120,7 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if !client.Configured() {
+	if !client.Can(ai.PartFixFirst, ai.PartFixSecond) {
 		return web.Invalid("count", "Add a Groq or Gemini key in Settings first.")
 	}
 	queued, err := actions.QueueAnswerChecks(r, models.CurrentUser(r).ID, form.Group, form.SubjectID, form.Count)

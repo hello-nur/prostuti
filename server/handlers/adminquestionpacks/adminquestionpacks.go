@@ -17,6 +17,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/ai"
 	"app/jobs"
 	"app/models"
 	"app/services"
@@ -43,7 +44,7 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Admin/Questions/Packs", inertia.Props{
-		"packs": inertia.Lazy(packs), "maxMB": MaxMB, "configured": client.Configured(),
+		"packs": inertia.Lazy(packs), "maxMB": MaxMB, "configured": client.Can(ai.PartPacks),
 	})
 }
 

@@ -116,7 +116,7 @@ func fill(ctx context.Context, batch *models.AIBatch) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	if !client.Configured() {
+	if !client.Can(ai.PartPoolWrite, ai.PartPoolCheck) {
 		return 0, ai.ErrNotConfigured
 	}
 	cfg, err := settings.Get(ctx)
@@ -154,13 +154,13 @@ func fill(ctx context.Context, batch *models.AIBatch) (int, error) {
 	saved := 0
 	var lastErr error
 	for round := 0; round < rounds && saved < batch.Count; round++ {
-		if over, err := actions.PoolOverBudget(ctx, client, cfg.Pool); err != nil || over {
+		if over, err := actions.PoolOverBudget(ctx, client, cfg.Pool, ai.PartPoolWrite, ai.PartPoolCheck); err != nil || over {
 			if err == nil {
 				err = ai.ErrBudget
 			}
 			return saved, err
 		}
-		if err := actions.PoolTurn(ctx, cfg.Pool); err != nil {
+		if err := actions.PartTurn(ctx, client, cfg.Pool, ai.PartPoolWrite, ai.PartPoolCheck); err != nil {
 			return saved, err
 		}
 		if len(facts) > 0 {

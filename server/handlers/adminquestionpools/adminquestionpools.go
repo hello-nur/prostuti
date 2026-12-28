@@ -14,6 +14,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/ai"
 	"app/jobs"
 	"app/models"
 	"app/services"
@@ -56,7 +57,7 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Admin/QuestionPools", inertia.Props{
-		"pool": cfg.Pool, "taka_per_million": cfg.AITakaPerMillion, "configured": client.Configured(), "reads_books": client.ReadsBooks(),
+		"pool": cfg.Pool, "taka_per_million": cfg.AITakaPerMillion, "configured": client.Can(ai.PartPoolWrite, ai.PartPoolCheck), "reads_books": client.ReadsBooks(),
 		"subjects": inertia.Lazy(func(ctx context.Context) ([]subjectPool, error) { return subjectPools(ctx, cfg.Pool) }),
 		"chapters": inertia.Lazy(func(ctx context.Context) ([]actions.PoolChapter, error) {
 			if filters.Subject == "" {
@@ -177,7 +178,7 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if !client.Configured() {
+	if !client.Can(ai.PartPoolWrite, ai.PartPoolCheck) {
 		return web.Invalid("type", "Add a Groq or Gemini key in Admin → AI services first.")
 	}
 	order := actions.PoolOrder{ChapterID: chapter.ID, Type: models.QuestionType(form.Type), Count: 12}

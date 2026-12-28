@@ -70,7 +70,13 @@ func (c *Client) closed(ctx context.Context, provider string, userID *int64) (re
 
 // Open reports whether at least one of the client's keys may be used this month.
 func (c *Client) Open(ctx context.Context) (bool, error) {
-	calls, err := c.within(ctx, c.calls(false), nil)
+	return c.OpenFor(ctx, "")
+}
+
+// OpenFor is Open for the keys that do one part of the site.
+func (c *Client) OpenFor(ctx context.Context, part string) (bool, error) {
+	calls, _ := c.route(part, false)
+	calls, err := c.within(ctx, calls, nil)
 	if err == ErrBudget {
 		return false, nil
 	}
