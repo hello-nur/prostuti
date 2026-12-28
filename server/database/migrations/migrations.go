@@ -128,4 +128,5 @@ var All = []db.Migration{
 	{Name: "2026_12_28_000015_create_answer_checks", Run: createAnswerChecks},
 	{Name: "2026_12_28_000016_create_lab", Run: createLab},
 	{Name: "2026_12_28_000017_create_lesson_drafts", Run: createLessonDrafts},
+	{Name: "2026_12_28_000018_add_tries_to_lesson_drafts", Run: addTriesToLessonDrafts},
 }

@@ -36,6 +36,9 @@ func (WriteLessons) JobOptions() queue.Options {
 // lessonFacts is about how many letters of the notes go into one call.
 const lessonFacts = 5000
 
+// lessonTries is how often a chapter is tried while the AI is busy, once each time the scheduler runs.
+const lessonTries = 24
+
 // QueueLessons starts the writing when a chapter is waiting for it. The scheduler calls it too, for work that was cut off.
 func QueueLessons(ctx context.Context) error {
 	// The server went down while it wrote: a job ends well within this time.
@@ -55,7 +58,7 @@ func QueueLessons(ctx context.Context) error {
 }
 
 func (WriteLessons) Handle(ctx context.Context) error {
-	worked := false
+	next := false
 	_, err := cache.Lock("lessons.write", lessonsTimeout).Run(ctx, func(ctx context.Context) error {
 		draft, err := model.Query[models.LessonDraft]().WhereEq("status", models.BatchQueued).OrderBy("updated_at").OrderBy("id").First(ctx)
 		if db.IsNotFound(err) {
@@ -64,7 +67,6 @@ func (WriteLessons) Handle(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		worked = true
 		if err := model.Update(ctx, &draft, db.Values{"status": models.BatchRunning}); err != nil {
 			return err
 		}
@@ -73,13 +75,22 @@ func (WriteLessons) Handle(ctx context.Context) error {
 		if done {
 			values["status"] = models.BatchDone
 		}
+		// While the AI is busy the other chapters would fail too, so the scheduler goes on later.
+		busy := ai.Busy(err)
+		next = !busy
 		if err != nil {
-			values["status"], values["error"] = models.BatchFailed, err.Error()
+			values["error"] = err.Error()
+			if busy {
+				values["tries"] = draft.Tries + 1
+			}
+			if !busy || draft.Tries+1 >= lessonTries {
+				values["status"] = models.BatchFailed
+			}
 		}
 
 		return model.Update(context.WithoutCancel(ctx), &draft, values)
 	})
-	if err != nil || !worked {
+	if err != nil || !next {
 		return err
 	}
 
@@ -121,14 +132,9 @@ func lessonTurn(ctx context.Context, draft models.LessonDraft) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if err := readNote(ctx, &note); err != nil {
-		return false, err
-	}
-	if note.Status == models.BatchFailed {
-		return false, errors.New(*note.Error)
-	}
+	failed, err := readNote(ctx, &note)
 
-	return false, nil
+	return false, errors.Join(failed, err)
 }
 
 // writeLessons saves the lessons as a draft. It never touches a text that is already there.

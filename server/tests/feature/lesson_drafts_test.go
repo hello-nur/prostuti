@@ -12,6 +12,7 @@ import (
 	"go.laravel.com/model"
 
 	"app/database/factories"
+	"app/jobs"
 	"app/models"
 	"app/tests"
 )
@@ -119,6 +120,27 @@ func TestStaffSeeWhyTheAICouldNotWriteLessons(t *testing.T) {
 	client.ActingAs(&admin).From("/admin/reading").Post(fmt.Sprintf("/admin/subjects/%d/lesson-drafts", chapter.SubjectID), nil).AssertRedirectBackWithoutErrors()
 	client.AssertDatabaseCount("lesson_drafts", 12)
 	client.ActingAs(&admin).Get("/admin/reading").AssertOK().AssertProp("canRead", true)
+}
+
+func TestABusyAIIsAskedForTheLessonsAgainLater(t *testing.T) {
+	client := withReader(t)
+	chapter := periodicTable(t, client)
+	admin := client.Create(factories.SuperAdmin)
+	http := httpclienttest.New(client).
+		Respond("drive.usercontent.google.com/*", driveGives(blankBook(12))).
+		Respond("generativelanguage.googleapis.com/*", httpclienttest.NewSequence(
+			httpclienttest.Status(503),
+			geminiNotes("পর্যায়"), geminiNotes("গ্রুপ"), lessonsSay("পর্যায় সারণি", lessonFact), stepsSay(drawing("<circle r=\"5\"/>"))))
+
+	client.ActingAs(&admin).From("/admin/reading").Post(fmt.Sprintf("/admin/chapters/%d/lesson-draft", chapter.ID), nil).AssertRedirectBackWithoutErrors()
+	// It stops there instead of asking again at once.
+	http.AssertSentCount(2)
+	client.AssertDatabaseHas("lesson_drafts", db.Values{"chapter_id": chapter.ID, "status": "queued", "tries": 1})
+
+	if err := jobs.QueueLessons(client.Context()); err != nil {
+		t.Fatal(err)
+	}
+	client.AssertDatabaseHas("lesson_drafts", db.Values{"status": "done", "error": nil})
 }
 
 func TestLessonsNeedAKeyForTheReader(t *testing.T) {

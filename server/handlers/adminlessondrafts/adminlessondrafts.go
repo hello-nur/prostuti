@@ -75,8 +75,8 @@ func order(r *web.Request, chapters []models.Chapter, kind string, id int64) *we
 			continue
 		}
 		_, err := db.Table("lesson_drafts").Upsert(r, []db.Values{{
-			"chapter_id": c.ID, "user_id": user.ID, "status": models.BatchQueued, "error": nil, "created_at": date.Now(r), "updated_at": date.Now(r),
-		}}, []string{"chapter_id"}, []string{"user_id", "status", "error", "updated_at"})
+			"chapter_id": c.ID, "user_id": user.ID, "status": models.BatchQueued, "error": nil, "tries": 0, "created_at": date.Now(r), "updated_at": date.Now(r),
+		}}, []string{"chapter_id"}, []string{"user_id", "status", "error", "tries", "updated_at"})
 		if err != nil {
 			return web.Fail(err)
 		}
