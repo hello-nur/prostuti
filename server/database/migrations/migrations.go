@@ -114,4 +114,5 @@ var All = []db.Migration{
 	{Name: "2026_12_28_000002_create_receipts", Run: createReceipts},
 	{Name: "2026_12_28_000003_tell_help_about_paid_plans", Run: tellHelpAboutPaidPlans},
 	{Name: "2026_12_28_000004_add_subjects_to_arts_admission", Run: addSubjectsToArtsAdmission},
+	{Name: "2026_12_28_000005_add_focus_to_ai_batches", Run: addFocusToAIBatches},
 }

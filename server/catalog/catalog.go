@@ -166,6 +166,40 @@ func SubjectChoices(ctx context.Context) ([]SubjectChoice, error) {
 	return db.Select[SubjectChoice](ctx, "select id, slug, name_en, name_bn, one_version from subjects order by sort, name_en")
 }
 
+// ClassChoice is a class or exam group with the slugs of its subjects, in syllabus order.
+type ClassChoice struct {
+	Slug     string   `json:"slug"`
+	Name     string   `json:"name"`
+	Level    string   `json:"level"`
+	Subjects []string `json:"subjects"`
+}
+
+// ClassChoices lists every class and exam group that has subjects, for picking the class before the subject.
+func ClassChoices(ctx context.Context) ([]ClassChoice, error) {
+	rows, err := db.Select[struct {
+		Slug    string `db:"slug"`
+		Name    string `db:"name_en"`
+		Level   string `db:"level"`
+		Subject string `db:"subject"`
+	}](ctx, `select t.slug, t.name_en, l.name_en as level, s.slug as subject from tracks t join levels l on l.id = t.level_id
+		join subject_track st on st.track_id = t.id join subjects s on s.id = st.subject_id
+		order by l.sort, l.id, t.sort, t.id, st.sort, s.id`)
+	if err != nil {
+		return nil, err
+	}
+
+	classes := []ClassChoice{}
+	for _, r := range rows {
+		if len(classes) == 0 || classes[len(classes)-1].Slug != r.Slug {
+			classes = append(classes, ClassChoice{Slug: r.Slug, Name: r.Name, Level: r.Level})
+		}
+		c := &classes[len(classes)-1]
+		c.Subjects = append(c.Subjects, r.Subject)
+	}
+
+	return classes, nil
+}
+
 // ChapterChoices lists every chapter by subject, in order.
 func ChapterChoices(ctx context.Context) ([]ChapterChoice, error) {
 	return db.Select[ChapterChoice](ctx, "select id, subject_id, number, name from chapters order by subject_id, number")

@@ -59,13 +59,17 @@ const (
 
 // AIBatch is one "write questions" request from a reviewer: a queued job that makes several AI calls and saves questions for review.
 type AIBatch struct {
-	ID         int64         `json:"id"`
-	UserID     *int64        `json:"user_id"`
-	ChapterID  int64         `json:"chapter_id"`
-	Type       QuestionType  `json:"type" db:",default"`
-	Count      int           `json:"count"`
-	Difficulty int           `json:"difficulty"`
-	Language   string        `json:"language"`
+	ID         int64        `json:"id"`
+	UserID     *int64       `json:"user_id"`
+	ChapterID  int64        `json:"chapter_id"`
+	Type       QuestionType `json:"type" db:",default"`
+	Count      int          `json:"count"`
+	Difficulty int          `json:"difficulty"`
+	Language   string       `json:"language"`
+	Focus      string       `json:"focus" db:",default"`
+	// YearFrom and YearTo are the exam years to follow, or nil for any year.
+	YearFrom   *int          `json:"year_from"`
+	YearTo     *int          `json:"year_to"`
 	Status     AIBatchStatus `json:"status" db:",default"`
 	Saved      int           `json:"saved" db:",default"`
 	Error      *string       `json:"error"`
