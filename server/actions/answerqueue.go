@@ -204,8 +204,11 @@ func AnswersWait(ctx context.Context) (bool, error) {
 
 // dayFreeAt is what pools used in the last 24 hours, and when enough of it is a day old to be under the limit again.
 func dayFreeAt(ctx context.Context, limit int) (int, *time.Time, error) {
-	rows, err := model.Query[models.AIRequest]().WhereIn("purpose", dayPurposes).WhereGe("created_at", date.Now(ctx).Add(-24*time.Hour)).
-		WhereRaw("tokens > 0").OrderBy("created_at").Get(ctx)
+	rows, err := db.Select[struct {
+		Tokens    int       `db:"tokens"`
+		CreatedAt time.Time `db:"created_at"`
+	}](ctx, "select tokens, created_at from ai_requests where purpose = any(?) and created_at >= ? and tokens > 0 order by created_at, id",
+		dayPurposes, date.Now(ctx).Add(-24*time.Hour))
 	if err != nil {
 		return 0, nil, fmt.Errorf("load today's AI tokens: %w", err)
 	}
