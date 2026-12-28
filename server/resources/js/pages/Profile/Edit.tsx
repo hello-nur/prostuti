@@ -2,6 +2,7 @@ import LanguageSwitch from '@/components/LanguageSwitch';
 import { VersionCard } from '@/components/VersionSwitch';
 import { place } from '@/lang/places';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
+import BirthDate from '@/components/BirthDate';
 import { useEffect, useState } from 'react';
 import { AskSupport } from '@/components/AIHelp';
 import AIKeySteps, { KeyAgeNote, PriceChip, useKeyServices } from '@/components/AIKeySteps';
@@ -103,7 +104,7 @@ export default function Edit({
     aiKeys?: AIKeyStatus;
     aiNames?: Record<string, string>;
 }) {
-    const { auth, loginAs } = usePage<SharedProps>().props;
+    const { auth, loginAs, asksBirthDate } = usePage<SharedProps>().props;
     const user = auth.user!;
     const form = useForm({
         name: user.name,
@@ -359,6 +360,7 @@ export default function Edit({
                                 )}
                             </>
                         )}
+                        {section === 'ai' && asksBirthDate && <BirthDate className="mb-5" />}
                         {section === 'ai' && aiKeys && <AIKeys keys={aiKeys} names={aiNames ?? {}} />}
                         {section === 'data' && <YourData account={account} />}
                     </div>

@@ -22,7 +22,9 @@ type Added struct {
 	Provider string
 	Address  string
 	Key      string
-	Model    string
+	// NoKey says that the service also answers without a key.
+	NoKey bool
+	Model string
 	// MoreModels are asked in this order when Model fails.
 	MoreModels []string
 	Photos     bool
@@ -33,6 +35,9 @@ type Added struct {
 	// backup says that another model is asked when this one fails, so a slow one is not given extra time.
 	backup bool
 }
+
+// ready reports whether the service can be asked.
+func (a Added) ready() bool { return a.Key != "" || a.NoKey }
 
 func (a Added) paid() bool { return a.Input > 0 || a.Output > 0 }
 
@@ -63,8 +68,13 @@ var outside = func() http.RoundTripper {
 }()
 
 func (a Added) client(timeout time.Duration) *httpclient.Client {
-	return httpclient.Token(a.Key).Timeout(timeout).Transport(outside).
+	client := httpclient.Timeout(timeout).Transport(outside).
 		CheckRedirect(func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse })
+	if a.Key == "" {
+		return client
+	}
+
+	return client.Token(a.Key)
 }
 
 func (a Added) ask(ctx context.Context, req Request) (string, usage, error) {

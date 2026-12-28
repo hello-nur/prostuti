@@ -104,7 +104,7 @@ type Image struct {
 	Data []byte
 }
 
-// SetKey changes the key of one provider; an empty key leaves the provider out.
+// SetKey changes the key of one provider; an empty key leaves the provider out, also one that needs no key.
 func (c *Client) SetKey(provider, key string) {
 	switch provider {
 	case "groq":
@@ -117,6 +117,7 @@ func (c *Client) SetKey(provider, key string) {
 	for i := range c.Added {
 		if c.Added[i].Provider == provider {
 			c.Added[i].Key = key
+			c.Added[i].NoKey = c.Added[i].NoKey && key != ""
 		}
 	}
 }
@@ -124,7 +125,7 @@ func (c *Client) SetKey(provider, key string) {
 // Configured reports whether the client has a key for any work; Can says it for one part of the site.
 func (c *Client) Configured() bool {
 	return c.GroqKey != "" || c.GeminiKey != "" || c.ClaudeKey != "" && !c.kept(claude) ||
-		slices.ContainsFunc(c.Added, func(a Added) bool { return a.Key != "" && !c.kept(a.Provider) })
+		slices.ContainsFunc(c.Added, func(a Added) bool { return a.ready() && !c.kept(a.Provider) })
 }
 
 // ReadsPhotos reports whether one of the client's models can look at a picture.
@@ -390,7 +391,7 @@ func (c *Client) calls(images bool) []call {
 		calls = append(calls, call{provider: claude, model: c.ClaudeModel, run: func(ctx context.Context, req Request) (string, usage, error) { return c.claude(ctx, req) }})
 	}
 	for _, a := range c.Added {
-		if a.Key != "" && (a.Photos || !images) {
+		if a.ready() && (a.Photos || !images) {
 			models := append([]string{a.Model}, a.MoreModels...)
 			for i, model := range models {
 				one := a

@@ -107,6 +107,7 @@ import (
 	"app/handlers/plans"
 	"app/handlers/profile"
 	"app/handlers/profileaikeys"
+	"app/handlers/profilebirthdates"
 	"app/handlers/profileclasses"
 	"app/handlers/profileemails"
 	"app/handlers/profilepasswords"
@@ -252,6 +253,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Put("/profile/email", profileemails.Update).Name("profile.email.update").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(5).WithBucket("profile-emails"))
 			route.Put("/profile/school", profileschools.Update).Name("profile.school.update")
 			route.Delete("/profile/study-change", studychanges.Destroy).Name("profile.study-change.destroy")
+			route.Put("/profile/birth-date", profilebirthdates.Update).Name("profile.birth-date.update").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(10).WithBucket("birth-dates"))
 			route.Put("/profile/ai-keys", profileaikeys.Update).Name("profile.ai-keys.update").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(10).WithBucket("ai-keys"))
 			route.Delete("/profile/ai-keys/{provider}", profileaikeys.Destroy).Name("profile.ai-keys.destroy").Middleware(gate.OwnerOnly{})
 			route.Post("/profile/ai-keys/test", aikeytests.Store).Name("profile.ai-keys.test").Middleware(middleware.ThrottlePerMinute(5).WithBucket("ai-key-tests"))

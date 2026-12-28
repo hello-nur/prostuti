@@ -104,7 +104,7 @@ func ExportAccount(ctx context.Context, userID int64) (AccountExport, error) {
 	}
 	profile := map[string]any{
 		"name": user.Name, "email": user.Email, "phone": user.Phone, "joined_at": user.CreatedAt,
-		"last_login_at": user.LastLoginAt,
+		"last_login_at": user.LastLoginAt, "born_on": user.BornOn,
 	}
 	if s := user.Student; s != nil {
 		profile["level"], profile["track"], profile["class_no"] = s.Level, s.Track, s.ClassNo

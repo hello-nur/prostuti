@@ -21,6 +21,8 @@ var (
 	// ErrNoAIKey is for a student who has to add their own key first. Code that only asks whether AI is off for the
 	// student finds it by ErrStudyAIOff.
 	ErrNoAIKey error = noAIKey{}
+	// ErrNoAIAge is for a student who may use AI once the site knows they are 18.
+	ErrNoAIAge error = noAIAge{}
 	// ErrNoPhotoAI and ErrNoPhotoAnswers are for someone whose AI does not take pictures.
 	ErrNoPhotoAI      error = noPhotos("Photo questions are not part of free AI. Type your question to the tutor instead.")
 	ErrNoPhotoAnswers error = noPhotos("Photos are not part of free AI. Type your answers instead.")
@@ -33,6 +35,14 @@ func (noAIKey) Error() string {
 }
 
 func (noAIKey) Is(target error) bool { return target == ErrStudyAIOff }
+
+type noAIAge struct{}
+
+func (noAIAge) Error() string {
+	return "Add your birth date first. The AI here is for people who are 18 or older."
+}
+
+func (noAIAge) Is(target error) bool { return target == ErrStudyAIOff }
 
 type noPhotos string
 
@@ -117,18 +127,15 @@ func StudentAI(ctx context.Context, userID int64) (AIAccess, settings.Settings, 
 	if err != nil {
 		return AIAccess{}, cfg, err
 	}
-	staff, err := isStaff(ctx, userID)
-	if err != nil {
+	user, err := model.Query[models.User]().With("student").Find(ctx, userID)
+	if err != nil && !db.IsNotFound(err) {
 		return AIAccess{}, cfg, err
 	}
+	staff, adult := user.IsStaff(), OldEnough(ctx, &user)
 
 	access := AIAccess{}
 	access.PerDay, access.OwnLimit = cfg.AILimits.For(userID, staff)
 	if !staff && !access.OwnLimit && cfg.AILimits.Plus > 0 {
-		user, err := model.Find[models.User](ctx, userID)
-		if err != nil {
-			return AIAccess{}, cfg, err
-		}
 		if user.IsPremium(date.Now(ctx)) {
 			access.PerDay = cfg.AILimits.ForPlus()
 		}
@@ -145,9 +152,12 @@ func StudentAI(ctx context.Context, userID int64) (AIAccess, settings.Settings, 
 			}
 		}
 	}
+	if asksBirthDate(cfg, &user) {
+		none = ErrNoAIAge
+	}
 	client, err := services.AIFor(ctx, func(name string, s settings.AIService) bool {
 		// Beside keys of their own, a person keeps the site's Claude or added service when an admin gave it to them.
-		return s.Lets(userID, staff) && (len(own) == 0 || !settings.SiteWork(name))
+		return s.Lets(userID, staff, adult) && (len(own) == 0 || !settings.SiteWork(name))
 	})
 	if err != nil {
 		return AIAccess{}, cfg, err
@@ -194,7 +204,7 @@ func StaffAI(ctx context.Context, userID *int64) (*ai.Client, error) {
 	if err != nil {
 		return nil, err
 	}
-	client, err := services.AIForSite(ctx, ai.SiteParts, func(name string, s settings.AIService) bool { return s.Lets(*userID, staff) })
+	client, err := services.AIForSite(ctx, ai.SiteParts, func(name string, s settings.AIService) bool { return s.Lets(*userID, staff, false) })
 	if err != nil {
 		return nil, err
 	}
@@ -216,7 +226,8 @@ func isStaff(ctx context.Context, userID int64) (bool, error) {
 
 // What a student's pages show about AI: it is off for everyone, they need a key first, or it works.
 const (
-	AIOff      = "off"
+	AIOff = "off"
+	// AINeedsKey is also for one who has to give their birth date first.
 	AINeedsKey = "needs_key"
 	AIWorks    = "on"
 )
@@ -227,7 +238,7 @@ func AIState(ctx context.Context, userID int64) (string, error) {
 	switch {
 	case err == nil:
 		return AIWorks, nil
-	case errors.Is(err, ErrNoAIKey):
+	case errors.Is(err, ErrNoAIKey), errors.Is(err, ErrNoAIAge):
 		return AINeedsKey, nil
 	case errors.Is(err, ErrStudyAIOff):
 		return AIOff, nil

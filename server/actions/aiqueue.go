@@ -201,7 +201,7 @@ func AIProblem(failure *string) string {
 	switch {
 	case failure == nil || *failure == "":
 		return ""
-	case *failure == ErrNoAIKey.Error():
+	case *failure == ErrNoAIKey.Error(), *failure == ErrNoAIAge.Error():
 		return "no_key"
 	case strings.Contains(*failure, ErrAILimit.Error()):
 		return "today"

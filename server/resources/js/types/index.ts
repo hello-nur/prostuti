@@ -140,6 +140,8 @@ export interface SharedProps {
         contact_form: boolean;
     };
     studyAI: boolean;
+    /** Whether they can use an AI for people of 18 or older once they give their birth date. */
+    asksBirthDate?: boolean;
     /** For a signed-in student: AI is off for everyone, needs a key of their own first, or works. */
     aiState?: 'off' | 'needs_key' | 'on';
     /** The AI services they can add a key of their own for. */

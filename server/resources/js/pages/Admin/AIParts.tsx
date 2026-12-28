@@ -5,6 +5,7 @@ export interface Choice {
     on: boolean;
     free: boolean;
     students: boolean;
+    adults_only: boolean;
     hasKey: boolean;
     photos: boolean;
 }
@@ -105,6 +106,8 @@ function notes(
         else {
             if (forPeople && !c.students)
                 found.push(`${c.title} is not ticked for all students. Those who may not use it get another service.`);
+            if (forPeople && c.students && c.adults_only)
+                found.push(`${c.title} is only for students who are 18 or older. The others get another service.`);
             if (part.photos && !c.photos) found.push(`${c.title} cannot read photos, so another service reads them.`);
             if (!c.free) found.push(`${c.title} is paid: each request costs money, up to its monthly limit.`);
         }
