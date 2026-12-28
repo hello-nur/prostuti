@@ -188,19 +188,22 @@ func TestStaffManageTheLab(t *testing.T) {
 	as.Get("/admin/lab/preview?stage=adm").AssertOK().AssertInertia("Admin/LabPreview").AssertProp("stage", "adm").AssertProp("subjects.0.experiments.0.key", "mixing")
 
 	lab := settings.DefaultLab()
+	lab.Readings = 5
 	lab.Who, lab.FreePerDay, lab.Subjects[2].On, lab.Subjects[0].Tracks = settings.ForEveryone, 6, false, []string{"ssc-science", "no-such-group"}
 	as.PutJSON("/admin/lab", lab)
 	cfg, err := settings.Get(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Lab.FreePerDay != 6 || cfg.Lab.Subjects[2].On || !slices.Equal(cfg.Lab.Subjects[0].Tracks, []string{"ssc-science"}) {
+	if cfg.Lab.FreePerDay != 6 || cfg.Lab.Readings != 5 || cfg.Lab.Subjects[2].On || !slices.Equal(cfg.Lab.Subjects[0].Tracks, []string{"ssc-science"}) {
 		t.Fatalf("saved %+v", cfg.Lab)
 	}
 	client.AssertDatabaseHas("audit_logs", db.Values{"action": "lab.settings_updated", "user_id": admin.ID})
 	lab.FreePerDay = -1
 	as.PutJSON("/admin/lab", lab).AssertStatus(422)
-	lab.FreePerDay, lab.VisitorsPerDay = 6, 0
+	lab.FreePerDay, lab.Readings = 6, 2
+	as.PutJSON("/admin/lab", lab).AssertStatus(422)
+	lab.Readings, lab.VisitorsPerDay = 3, 0
 	as.PutJSON("/admin/lab", lab).AssertStatus(422)
 
 	mix, err := model.Query[models.LabItem]().WhereEq("key", "hydrogen+oxygen").First(ctx)
@@ -224,7 +227,7 @@ func TestStaffManageTheLab(t *testing.T) {
 	}
 	as = client.ActingAs(&admin).From("/admin/lab")
 	as.PutJSON("/admin/lab/experiments/"+id(pendulum.ID), map[string]any{"name_en": "Pendulum", "name_bn": "দোলক", "stages": []string{"hsc"}, "on": true})
-	wantCount(t, client.ActingAs(&student).Get("/lab").AssertOK(), "subjects.1.experiments", 0)
+	wantCount(t, client.ActingAs(&student).Get("/lab").AssertOK(), "subjects.1.experiments", 6)
 }
 
 // Every pair of substances has a result, in both languages, and every equation is balanced.
@@ -262,8 +265,55 @@ func TestTheLabNeverHasToGuess(t *testing.T) {
 	}
 }
 
+// Every measuring experiment has a scene, and its practical texts stay out of the items that older apps draw.
+func TestEveryMeasuringExperimentHasASceneAndItsPracticalTexts(t *testing.T) {
+	client := tests.New(t)
+	scenes, err := actions.LabScenes(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	engine, err := os.ReadFile("../../resources/js/lab/measure.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	measuring := 0
+	for _, s := range scenes {
+		if s.Guide == nil {
+			continue
+		}
+		measuring++
+		if !strings.Contains(string(engine), "scenes."+s.Key+" =") && !strings.Contains(string(engine), "scenes['"+s.Key+"'] =") {
+			t.Errorf("%s has no scene", s.Key)
+		}
+		if len(s.Items) != 0 || len(s.Viva) < 3 {
+			t.Errorf("%s has %d items and %d viva questions", s.Key, len(s.Items), len(s.Viva))
+		}
+		for _, name := range []string{"theory", "steps", "care"} {
+			if s.Guide[name][0] == "" || s.Guide[name][1] == "" {
+				t.Errorf("%s has no %s in one language", s.Key, name)
+			}
+		}
+	}
+	if measuring != 11 {
+		t.Errorf("got %d measuring experiments, want 11", measuring)
+	}
+
+	// An admin corrects a viva answer, and the app gets it with the number of readings.
+	admin := client.Create(factories.Staff(models.AdminRole))
+	viva, err := model.Query[models.LabItem]().WhereEq("kind", models.LabViva).OrderBy("id").First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	texts := viva.Texts.V
+	texts["answer"] = models.LabText{"A new answer.", "নতুন উত্তর।"}
+	client.ActingAs(&admin).From("/admin/lab").PutJSON("/admin/lab/items/"+id(viva.ID), map[string]any{"texts": texts, "ssc": true, "on": true, "checked": true})
+	openLab(t, client, func(l *settings.Lab) { l.Readings = 4 })
+	client.NewBrowser().GetJSON("/api/v1/lab").AssertJSONPath("readings", 4).
+		AssertJSONPath("experiments.5.key", "callipers").AssertJSONPath("experiments.5.viva.0.texts.answer.0", "A new answer.")
+}
+
 func TestTheAppHasTheSameLabAsTheWebsite(t *testing.T) {
-	for website, app := range map[string]string{"engine.js": "lab.js", "engine.css": "lab.css"} {
+	for website, app := range map[string]string{"engine.js": "lab.js", "engine.css": "lab.css", "measure.js": "measure.js"} {
 		a, err := os.ReadFile("../../resources/js/lab/" + website)
 		if err != nil {
 			t.Fatal(err)
@@ -275,8 +325,8 @@ func TestTheAppHasTheSameLabAsTheWebsite(t *testing.T) {
 		if !bytes.Equal(a, b) {
 			t.Errorf("copy server/resources/js/lab/%s to web/lab/%s", website, app)
 		}
-		if app == "lab.js" && (strings.Contains(string(a), "??=") || strings.Contains(string(a), "import ")) {
-			t.Error("old Android WebViews cannot read lab.js")
+		if strings.HasSuffix(app, ".js") && (strings.Contains(string(a), "??=") || strings.Contains(string(a), "import ")) {
+			t.Error("old Android WebViews cannot read " + app)
 		}
 	}
 }

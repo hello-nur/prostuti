@@ -21,6 +21,26 @@ const errors = [];
 mkdirSync(OUT, { recursive: true });
 
 const step = (name) => console.log('✓', name);
+// Reads the instruments the slow way: after three wrong numbers the lab says what an instrument shows.
+async function measure(page) {
+    const known = {};
+    const rows = page.locator('.plab-table tbody tr');
+    const before = await rows.count();
+    for (let i = 0; i < 12; i++) {
+        for (const field of await page.locator('.plab-field').all()) {
+            const label = await field.locator('span').first().textContent();
+            await field.locator('input').fill(known[label] ?? '0');
+        }
+        await page.locator('#lab-write').click();
+        if ((await rows.count()) > before) return;
+        const said = page.locator('.plab-book .plab-warn');
+        if (await said.locator('b').count())
+            known[(await said.textContent()).match(/^Look again: ([^.]+)\./)[1]] = await said
+                .locator('b')
+                .textContent();
+    }
+    throw new Error('no reading was accepted: ' + (await page.locator('.plab-book').textContent()));
+}
 const study = (email, level, track) =>
     execFileSync(process.env.PSQL || 'psql', [
         process.env.DATABASE_URL,
@@ -165,6 +185,28 @@ async function run(browser) {
     await expect(student.getByRole('tab', { name: 'Biology' })).toHaveCount(0);
     await expect(student.getByText('You have used today’s practices.')).toHaveCount(0);
     step('More practices and no biology reach the student');
+
+    await student.getByRole('tab', { name: 'Physics' }).click();
+    await student.getByRole('button', { name: "Ohm's law" }).click();
+    await student.locator('#lab-write').click();
+    await expect(student.getByText('Close the switch first.')).toBeVisible();
+    await student.locator('#lab-switch').click();
+    for (const at of ['2', '14', '34']) {
+        await student.locator('#lab-rheo').fill(at);
+        if (at === '14') await student.locator('[data-look=volt]').click();
+        await measure(student);
+    }
+    await expect(student.locator('.plab-graph circle')).toHaveCount(3);
+    await expect(student.getByText('Accepted value')).toBeVisible();
+    await student.getByText('Viva questions').click();
+    await student.getByText('Why is the ammeter in series?').click();
+    await expect(student.getByText('All the current must pass through it')).toBeVisible();
+    await student.locator('.plab-graph').scrollIntoViewIfNeeded();
+    await shot(student, 'ohm');
+    await shot(student, 'ohm', { size: 'phone', theme: 'dark', whole: true });
+    await student.setViewportSize(DESK);
+    await student.evaluate(() => (document.documentElement.dataset.theme = 'light'));
+    step('The student reads the meters, writes three readings and gets the graph and the resistance');
 
     await admin.getByLabel('Find a result').first().fill('Washing soda');
     await admin.getByRole('button', { name: /^Dilute hydrochloric acid \+ Washing soda/ }).click();

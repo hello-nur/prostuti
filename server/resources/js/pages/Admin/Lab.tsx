@@ -11,12 +11,13 @@ interface LabSettings {
     plus_per_day: number;
     visitors: boolean;
     visitors_per_day: number;
+    readings: number;
     subjects: { key: string; on: boolean; tracks: string[]; free_per_day: number; plus_per_day: number }[];
 }
 
 interface Item {
     id: ID;
-    kind: 'substance' | 'mixture' | 'part';
+    kind: 'substance' | 'mixture' | 'part' | 'viva' | 'guide';
     key: string;
     formula: string | null;
     texts: Record<string, Pair>;
@@ -59,6 +60,10 @@ const textNames: Record<string, string> = {
     danger: 'Safety warning',
     about: 'What it is',
     more: 'More for HSC and admission',
+    answer: 'Answer',
+    theory: 'Theory',
+    steps: 'Steps, one on each line',
+    care: 'Take care',
 };
 
 const results = { react: 'Reacts', slow: 'Very slow', none: 'No reaction' };
@@ -123,8 +128,8 @@ function Settings({ lab, names, groups }: { lab: LabSettings; names: Record<stri
                     Who can practise, and how often
                 </h2>
                 <p className="mt-1 mb-4 text-sm text-mute">
-                    One practice is one finished try: one mix, one timed swing or one answered question. Looking around
-                    is always free. 0 is no limit. The count starts again at midnight.
+                    One practice is one finished try: one mix, one timed swing, one full table of readings or one
+                    answered question. Looking around is always free. 0 is no limit. The count starts again at midnight.
                 </p>
                 <div className="grid gap-4 sm:grid-cols-3">
                     <label className="block text-sm">
@@ -172,6 +177,25 @@ function Settings({ lab, names, groups }: { lab: LabSettings; names: Record<stri
                             onChange={(value) => form.setData('visitors_per_day', value)}
                         />
                     )}
+                </div>
+            </section>
+
+            <section className="card p-5" aria-labelledby="measuring">
+                <h2 id="measuring" className="text-lg font-semibold">
+                    Measuring
+                </h2>
+                <p className="mt-1 mb-4 text-sm text-mute">
+                    In experiments such as Ohm’s law, students read the instrument and write each reading in a table.
+                    The lab gives the graph and the result after this many readings.
+                </p>
+                <div className="grid gap-4 sm:grid-cols-3">
+                    <Limit
+                        label="Readings for a result"
+                        min={3}
+                        max={10}
+                        value={data.readings}
+                        onChange={(value) => form.setData('readings', value)}
+                    />
                 </div>
             </section>
 
@@ -325,6 +349,7 @@ function ItemForm({ item }: { item: Item }) {
     });
     const { data } = form;
     const errors = form.errors as Record<string, string | undefined>;
+    const label = (name: string) => (name === 'name' && item.kind === 'viva' ? 'Question' : (textNames[name] ?? name));
     const write = (name: string, at: 0 | 1, value: string) => {
         const pair: Pair = [...data.texts[name]];
         pair[at] = value;
@@ -355,14 +380,14 @@ function ItemForm({ item }: { item: Item }) {
             )}
             {Object.keys(item.texts).map((name) => (
                 <div key={name}>
-                    <p className="text-sm font-medium">{textNames[name] ?? name}</p>
+                    <p className="text-sm font-medium">{label(name)}</p>
                     <div className="mt-1 grid gap-2 sm:grid-cols-2">
                         {([0, 1] as const).map((at) => (
                             <textarea
                                 key={at}
                                 lang={at ? 'bn' : 'en'}
-                                aria-label={`${textNames[name] ?? name}, ${at ? 'Bangla' : 'English'}`}
-                                rows={name === 'name' || name === 'type' ? 1 : 3}
+                                aria-label={`${label(name)}, ${at ? 'Bangla' : 'English'}`}
+                                rows={name === 'name' || name === 'type' ? 1 : name === 'steps' ? 7 : 3}
                                 className="field"
                                 value={data.texts[name][at]}
                                 onChange={(e) => write(name, at, e.target.value)}
@@ -374,7 +399,9 @@ function ItemForm({ item }: { item: Item }) {
             ))}
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
                 <Tick label="On" checked={data.on} onChange={(on) => form.setData('on', on)} />
-                <Tick label="SSC students see it" checked={data.ssc} onChange={(ssc) => form.setData('ssc', ssc)} />
+                {item.kind !== 'guide' && (
+                    <Tick label="SSC students see it" checked={data.ssc} onChange={(ssc) => form.setData('ssc', ssc)} />
+                )}
                 {item.kind === 'mixture' && (
                     <Tick
                         label="Suggest it first"
@@ -442,6 +469,7 @@ function Items({ items }: { items: Item[] }) {
                             className="flex min-h-11 w-full flex-wrap items-center gap-2 px-4 py-2 text-left text-sm hover:bg-pri-soft/60"
                         >
                             <span className="min-w-0 flex-1 font-medium">{title(item)}</span>
+                            {item.kind === 'viva' && <span className="chip bg-line text-mute">Viva</span>}
                             {!item.on && <span className="chip bg-bad-soft text-bad">Off</span>}
                             {item.look.result && (
                                 <span className="chip bg-line text-mute">{results[item.look.result]}</span>

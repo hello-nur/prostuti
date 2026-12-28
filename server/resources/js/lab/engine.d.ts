@@ -5,6 +5,7 @@ export interface LabOptions {
     lang: 'bn' | 'en';
     stage: LabStage;
     negative: number;
+    readings?: number;
     subjects: LabSubject[];
     onTry: (subject: string, experiment: string) => Promise<LabLeft>;
     onMore?: () => void;
@@ -20,11 +21,13 @@ export interface LabSubject {
     key: string;
     name: [string, string];
     left: number | null;
-    experiments: { key: string; name: [string, string]; items: unknown[] }[];
+    experiments: { key: string; name: [string, string]; items: unknown[]; viva?: unknown[]; guide?: unknown }[];
 }
 
 declare global {
     interface Window {
+        /** The measuring experiments, which engine.js calls with its helpers. */
+        ProstutiLabMeasure: (kit: unknown) => Record<string, unknown>;
         ProstutiLab: (three: unknown) => {
             mount: (host: HTMLElement, options: LabOptions) => { destroy: () => void };
         };

@@ -19,11 +19,13 @@ export default function TryLab({
     stage,
     subjects,
     negative,
+    readings,
     per_day,
 }: {
     stage: LabStage;
     subjects: LabSubject[];
     negative: number;
+    readings: number;
     per_day: number;
 }) {
     const signedIn = !!usePage<SharedProps>().props.auth.user;
@@ -64,6 +66,7 @@ export default function TryLab({
                         stage={stage}
                         subjects={open}
                         negative={negative}
+                        readings={readings}
                         onTry={count}
                         onMore={signedIn ? undefined : () => router.visit('/register')}
                         moreText={t('Create a free account')}

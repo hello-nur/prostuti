@@ -8,7 +8,7 @@ import { send } from '@/lib/notifications';
 
 type Props =
     | { locked: true; subjects: [] }
-    | { locked: false; subjects: LabSubject[]; stage: LabStage; negative: number; more: boolean };
+    | { locked: false; subjects: LabSubject[]; stage: LabStage; negative: number; readings: number; more: boolean };
 
 // The server knows the day in Bangladesh, so a practice done here has none.
 async function count(subject: string, experiment: string) {
@@ -35,6 +35,7 @@ export default function Lab(props: Props) {
                     stage={props.stage}
                     subjects={props.subjects.filter((s) => s.experiments.length > 0)}
                     negative={props.negative}
+                    readings={props.readings}
                     onTry={count}
                     onMore={props.more ? () => router.visit('/plus') : undefined}
                 />

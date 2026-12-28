@@ -5,7 +5,8 @@
    ProstutiLab(THREE).mount(el, options) draws the lab in el and returns { destroy, setLeft }. Options:
    - lang "en" or "bn"; bnDigits writes numbers with Bangla digits
    - stage "ssc", "hsc" or "adm"; adm guesses first, for a score where a wrong answer costs `negative`
-   - subjects [{ key, name: [en, bn], limit, left, experiments: [{ key, name, items }] }]; left is null without a limit
+   - subjects [{ key, name: [en, bn], limit, left, experiments: [{ key, name, items, viva, guide }] }]; left is null without a limit
+   - readings is how many readings a measuring experiment needs (3 when left out)
    - onTry(subject, experiment) after each finished practice; it gives, or promises, what is left: { chemistry: 3, … }
    - onMore, when the student can get more practices a day; it opens the page about that, with
      moreText on its button instead of "Get more practices" */
@@ -514,6 +515,9 @@ window.ProstutiLab = (THREE) => ({
                           .join('') +
                       '</div>'
                     : '');
+            // On a phone the experiments stand in one row, which scrolls to the open one.
+            const now = $('head').querySelector('[aria-pressed=true]');
+            if (now) now.parentNode.scrollLeft = now.offsetLeft - now.parentNode.offsetLeft - 60;
             Array.prototype.forEach.call($('head').querySelectorAll('[data-x]'), (b) => {
                 b.onclick = () => open(subject, subject.experiments.filter((x) => x.key === b.dataset.x)[0]);
             });
@@ -549,6 +553,7 @@ window.ProstutiLab = (THREE) => ({
             leave();
             subject = s;
             experiment = x;
+            opened = {};
             $('back').hidden = true;
             Stage.scene.add(scene().group);
             tabs();
@@ -556,11 +561,57 @@ window.ProstutiLab = (THREE) => ({
             scene().enter();
             Stage.draw();
         }
+        // What the admin wrote for the practical notebook and the viva. What a student opened stays open.
+        let opened = {};
+        const fold = (id, head, body) =>
+            '<details data-d="' +
+            id +
+            '"' +
+            (opened[id] ? ' open' : '') +
+            '><summary>' +
+            head +
+            '</summary>' +
+            body +
+            '</details>';
+        // Only the texts of a notebook follow the choice of digits, before they become HTML.
+        const T = (t) => esc(N(t[bn ? 1 : 0] || t[0] || ''));
+        const lines = (t) => '<p>' + T(t).replace(/\n/g, '<br>') + '</p>';
+        function study() {
+            const g = experiment.guide || {},
+                viva = (experiment.viva || []).filter((x) => hsc || x.ssc),
+                parts = [
+                    ['theory', L('Theory', 'তত্ত্ব')],
+                    ['steps', L('Steps', 'কাজের ধারা')],
+                    ['care', L('Take care', 'সতর্কতা')],
+                ].filter((x) => g[x[0]]);
+            return (
+                (parts.length
+                    ? fold(
+                          'guide',
+                          L('For your practical notebook', 'ব্যবহারিক খাতার জন্য'),
+                          parts.map((x) => '<h3>' + x[1] + '</h3>' + lines(g[x[0]])).join(''),
+                      )
+                    : '') +
+                (viva.length
+                    ? fold(
+                          'viva',
+                          L('Viva questions', 'মৌখিক পরীক্ষার প্রশ্ন'),
+                          viva.map((x, i) => fold('viva' + i, T(x.texts.name), lines(x.texts.answer))).join(''),
+                      )
+                    : '')
+            );
+        }
         // Shows a panel and wires what every panel can hold.
         function show(html, keep) {
             const y = $('panel').parentNode.scrollTop;
-            $('panel').innerHTML = html;
+            $('panel').innerHTML = html + study();
             $('panel').parentNode.scrollTop = keep ? y : 0;
+            each('details', (d) => {
+                d.ontoggle = () => {
+                    if (d.open) opened[d.dataset.d] = true;
+                    else delete opened[d.dataset.d];
+                };
+            });
             on('more', () => options.onMore());
             if (!keep && root.getBoundingClientRect().top < -40) root.scrollIntoView({ block: 'start' });
         }
@@ -974,6 +1025,7 @@ window.ProstutiLab = (THREE) => ({
                 thermo.add(reading);
             }
             function clean() {
+                amounts = null;
                 parts = [];
                 fill(0);
                 [sed, heap, ribbon, drops, splint, thermo, glow].forEach((o) => {
@@ -1545,10 +1597,208 @@ window.ProstutiLab = (THREE) => ({
                 });
                 on('again', () => reset());
             }
+            /* How much of each: every amount follows from the equation and the atomic masses. */
+            const MASS = {
+                    H: 1,
+                    C: 12,
+                    N: 14,
+                    O: 16,
+                    Na: 23,
+                    Mg: 24.3,
+                    S: 32,
+                    Cl: 35.5,
+                    K: 39,
+                    Mn: 55,
+                    Fe: 56,
+                    Cu: 63.5,
+                    Ag: 108,
+                },
+                GAS = 24.8;
+            let amounts = null;
+            function molar(f) {
+                let i = 0;
+                const group = () => {
+                    let sum = 0;
+                    while (i < f.length && f[i] !== ')' && f[i] !== ']') {
+                        let one;
+                        if (f[i] === '(' || f[i] === '[') {
+                            i++;
+                            one = group();
+                            i++;
+                        } else {
+                            const e = /^[A-Z][a-z]?/.exec(f.slice(i));
+                            if (!e || !MASS[e[0]]) return NaN;
+                            one = MASS[e[0]];
+                            i += e[0].length;
+                        }
+                        const n = /^\d*/.exec(f.slice(i))[0];
+                        i += n.length;
+                        sum += one * Number(n || 1);
+                    }
+                    return sum;
+                };
+                return group();
+            }
+            const side = (text) =>
+                text.split(' + ').map((t) => {
+                    const m = /^(\d*)([^↑↓]+)([↑↓]?)$/.exec(t.trim());
+                    return { n: Number(m[1] || 1), f: m[2], state: m[3], M: molar(m[2]) };
+                });
+            // Only for a reaction between just these two that runs to its end. A mixture where the product dissolves again
+            // depends on more than its equation, so it gets no amounts.
+            function recipe(mix) {
+                if (!mix.formula || mix.look.result !== 'react' || mix.look.clears) return null;
+                const two = mix.formula.split('->'),
+                    from = side(two[0]),
+                    to = side(two[1]);
+                const mine = sel.map((id) => from.filter((x) => x.f === SUB[id].formula)[0]);
+                if (from.length !== 2 || !mine[0] || !mine[1] || from.concat(to).some((x) => !(x.M > 0))) return null;
+                return { from: mine, to };
+            }
+            const UNIT = {
+                liquid: [' cm³', 10, 100, 5, 50],
+                solid: [' g', 0.5, 10, 0.5, 2],
+                gas: [' cm³', 50, 1000, 50, 500],
+            };
+            const kindAt = (i) => SUB[sel[i]].look.kind;
+            // Moles in the amount on slider i: solutions hold 1 mol in each dm³, and 1 mol of gas is 24.8 dm³ at 25 °C.
+            const moles = (i, M) =>
+                kindAt(i) === 'solid' ? amounts[i] / M : amounts[i] / 1000 / (kindAt(i) === 'gas' ? GAS : 1);
+            function work(r) {
+                const n = r.from.map((x, i) => moles(i, x.M)),
+                    runs = Math.min(n[0] / r.from[0].n, n[1] / r.from[1].n);
+                const rows = r.from
+                    .map((x, i) => ({ f: x.f, a: n[i] * x.M, b: Math.max(0, n[i] - runs * x.n) * x.M }))
+                    .concat(
+                        r.to.map((x) => ({
+                            f: x.f,
+                            a: 0,
+                            b: runs * x.n * x.M,
+                            gas: x.state === '↑' ? runs * x.n * GAS * 1000 : 0,
+                        })),
+                    );
+                const spare = Math.abs(n[0] / r.from[0].n - n[1] / r.from[1].n) > 1e-9;
+                return { rows, runs, first: spare ? (n[0] / r.from[0].n < n[1] / r.from[1].n ? 0 : 1) : -1 };
+            }
+            // Added up in another order, equal totals can differ in the last bit, so that bit goes first.
+            const mass = (g) => fixed(Number(g.toFixed(9)) + 1e-9, g && g < 0.1 ? 3 : 2);
+            function amountsHtml(r) {
+                const w = work(r),
+                    sum = (k) => w.rows.reduce((t, x) => t + x[k], 0),
+                    gas = w.rows.filter((x) => x.gas)[0],
+                    x = out().look;
+                let html =
+                    '<div class="plab-table"><table><thead><tr><th></th><th>' +
+                    L('Before (g)', 'আগে (g)') +
+                    '</th><th>' +
+                    L('After (g)', 'পরে (g)') +
+                    '</th></tr></thead><tbody>' +
+                    w.rows
+                        .map(
+                            (t) =>
+                                '<tr><td>' +
+                                formula(t.f) +
+                                '</td><td>' +
+                                mass(t.a) +
+                                '</td><td>' +
+                                mass(t.b) +
+                                '</td></tr>',
+                        )
+                        .join('') +
+                    '<tr><th>' +
+                    L('Total', 'মোট') +
+                    '</th><th>' +
+                    mass(sum('a')) +
+                    '</th><th>' +
+                    mass(sum('b')) +
+                    '</th></tr></tbody></table></div><p>' +
+                    (w.first < 0
+                        ? L('Both are used up together.', 'দুটিই একসঙ্গে শেষ হয়।')
+                        : formula(r.from[w.first].f) +
+                          L(
+                              ' is used up first, so it decides how much forms: the limiting reactant.',
+                              ' আগে শেষ হয়, তাই কতটুকু তৈরি হবে তা এটিই ঠিক করে: লিমিটিং বিক্রিয়ক।',
+                          )) +
+                    '</p>';
+                if (gas)
+                    html +=
+                        '<p>' +
+                        formula(gas.f) +
+                        ': <b>' +
+                        fixed(gas.gas, 0) +
+                        ' cm³</b> ' +
+                        L('at 25 °C', '২৫ °C-এ').replace(/25|২৫/, N(25)) +
+                        '</p>';
+                if (x.heat)
+                    html +=
+                        '<p>' +
+                        L('Thermometer', 'থার্মোমিটার') +
+                        ': <b>' +
+                        fixed(25 + warmer(w), 1) +
+                        ' °C</b> ' +
+                        L('(it was 25.0 °C)', '(আগে ছিল 25.0 °C)').replace('25.0', N('25.0')) +
+                        '</p>';
+                return html;
+            }
+            // Strong acid with strong base gives out 57.3 kJ for each mole of water, which warms the whole solution.
+            const warmer = (w) => (w.runs * 57300) / ((amounts[0] + amounts[1]) * 4.18);
+            function amountsPanel(r) {
+                return (
+                    '<div class="plab-part"><h3>' +
+                    L('Now change the amounts', 'এবার পরিমাণ বদলে দেখো') +
+                    '</h3>' +
+                    [0, 1]
+                        .map((i) => {
+                            const u = UNIT[kindAt(i)];
+                            return slider(
+                                'amount' + i,
+                                formula(SUB[sel[i]].formula) +
+                                    (kindAt(i) === 'liquid' ? ' <span class="mute">' + N(1) + ' mol/dm³</span>' : ''),
+                                amounts[i],
+                                u[1],
+                                u[2],
+                                u[3],
+                                u[0],
+                            );
+                        })
+                        .join('') +
+                    '<div id="lab-amounts">' +
+                    amountsHtml(r) +
+                    '</div>' +
+                    (kindAt(0) === 'liquid' || kindAt(1) === 'liquid'
+                        ? '<p class="mute">' +
+                          L(
+                              'The water that the solutions are made with is not counted.',
+                              'দ্রবণ তৈরির পানি এখানে ধরা হয়নি।',
+                          ) +
+                          '</p>'
+                        : '') +
+                    '</div>'
+                );
+            }
+            function amountsWire(r) {
+                [0, 1].forEach((i) =>
+                    slide('amount' + i, UNIT[kindAt(i)][0], (v) => {
+                        amounts[i] = v;
+                        $('amounts').innerHTML = amountsHtml(r);
+                        const w = work(r),
+                            solid = w.rows.filter((t, k) => k > 1 && r.to[k - 2].state === '↓')[0];
+                        // The picture follows: more solid lies deeper, and the thermometer moves.
+                        if (sed.visible && solid) {
+                            sed.scale.y = 0.02 + Math.min(0.5, solid.b * 0.05);
+                            sed.position.y = 0.05 + sed.scale.y / 2;
+                        }
+                        if (out().look.heat) heat(0.62 + warmer(w) * 0.076, fixed(25 + warmer(w), 1) + ' °C');
+                        Stage.draw();
+                    }),
+                );
+            }
             function result(mix, both, keep) {
                 const done = phase === 'done',
                     x = mix.look,
-                    say = mix.texts;
+                    say = mix.texts,
+                    plan = done && recipe(mix);
+                if (plan && !amounts) amounts = [0, 1].map((i) => UNIT[kindAt(i)][4]);
                 const big = !done
                     ? L('Nothing yet', 'এখনও কিছু হয়নি')
                     : {
@@ -1577,6 +1827,7 @@ window.ProstutiLab = (THREE) => ({
                         '</h3><p>' +
                         P(say.why) +
                         '</p></div>';
+                if (plan) html += amountsPanel(plan);
                 if (say.danger) html += '<p class="plab-warn">' + P(say.danger) + '</p>';
                 html += '<div class="plab-row">';
                 if (!done) html += button('fire', 'fire', L('Bring a flame', 'আগুন ধরাও'));
@@ -1593,6 +1844,7 @@ window.ProstutiLab = (THREE) => ({
                         ) +
                         '</p>';
                 show(html + (say.danger ? '' : safety()), keep);
+                if (plan) amountsWire(plan);
                 on('molecules', molecules);
                 on('fire', burn);
                 on('next', surprise);
@@ -2786,6 +3038,58 @@ window.ProstutiLab = (THREE) => ({
             self.state = () => ({ task, tilt });
             return self;
         })();
+
+        /* ---------- Experiments where students measure (measure.js) ---------- */
+        Stage.aim = (v) => {
+            orbit.tx = v.tx;
+            orbit.ty = v.ty;
+            if (v.tz !== undefined) orbit.tz = v.tz;
+        };
+        Object.assign(
+            scenes,
+            window.ProstutiLabMeasure({
+                THREE,
+                L,
+                N,
+                V,
+                Stage,
+                Mat,
+                mesh,
+                cyl,
+                lathe,
+                ball,
+                dots,
+                picture,
+                paint,
+                tag,
+                bench,
+                shadow,
+                free,
+                lerp,
+                hsc,
+                adm,
+                need: options.readings || 3,
+                family,
+                fixed,
+                title,
+                show,
+                hint,
+                each,
+                on,
+                $,
+                slider,
+                slide,
+                tried,
+                mark,
+                mayTry,
+                used,
+                choices,
+                answer,
+                verdict,
+                shuffle,
+                esc,
+            }),
+        );
 
         /* ---------- Start ---------- */
         light();

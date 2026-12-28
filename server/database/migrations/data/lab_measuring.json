@@ -1,0 +1,667 @@
+[
+    {
+        "key": "callipers",
+        "subject": "physics",
+        "name": ["Slide callipers", "স্লাইড ক্যালিপার্স"],
+        "stages": ["ssc", "hsc", "adm"],
+        "items": [
+            {
+                "kind": "guide",
+                "key": "guide",
+                "texts": {
+                    "name": ["Practical notebook", "ব্যবহারিক খাতা"],
+                    "theory": [
+                        "Ten divisions of the vernier are as long as nine of the main scale. So one vernier division is 0.1 mm shorter, and this difference is the vernier constant.\nReading = main scale + matching vernier line × vernier constant.",
+                        "ভার্নিয়ারের 10 ঘর প্রধান স্কেলের 9 ঘরের সমান। তাই ভার্নিয়ারের এক ঘর 0.1 mm ছোট, আর এই পার্থক্যই ভার্নিয়ার ধ্রুবক।\nপাঠ = প্রধান স্কেল পাঠ + মিলে যাওয়া ভার্নিয়ার দাগ × ভার্নিয়ার ধ্রুবক।"
+                    ],
+                    "steps": [
+                        "1. Find the vernier constant.\n2. Close the empty jaws and note the zero error.\n3. Hold the object between the jaws.\n4. Read the main scale just before the vernier zero.\n5. Find the vernier line that matches a main line.\n6. Repeat at other places and take the mean.",
+                        "1. ভার্নিয়ার ধ্রুবক বের করো।\n2. খালি চোয়াল মিলিয়ে যান্ত্রিক ত্রুটি লেখো।\n3. চোয়ালের মাঝে বস্তুটি ধরো।\n4. ভার্নিয়ারের শূন্যের ঠিক আগের প্রধান স্কেলের দাগ পড়ো।\n5. ভার্নিয়ারের কোন দাগ প্রধান স্কেলের দাগের সঙ্গে মিলেছে দেখো।\n6. অন্য জায়গায় আবার মেপে গড় নাও।"
+                    ],
+                    "care": [
+                        "Do not press the jaws hard. Look straight at the scale, so that there is no parallax error.",
+                        "চোয়াল জোরে চাপবে না। লম্বন ত্রুটি এড়াতে স্কেলের দিকে সোজাসুজি তাকাও।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-1",
+                "texts": {
+                    "name": ["What is the vernier constant?", "ভার্নিয়ার ধ্রুবক কী?"],
+                    "answer": [
+                        "The difference between one main scale division and one vernier division. Here it is 0.1 mm.",
+                        "প্রধান স্কেলের এক ঘর ও ভার্নিয়ারের এক ঘরের দৈর্ঘ্যের পার্থক্য। এখানে 0.1 mm।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-2",
+                "texts": {
+                    "name": ["When is there a zero error?", "যান্ত্রিক ত্রুটি কখন থাকে?"],
+                    "answer": [
+                        "When the two zero lines do not meet while the jaws are closed.",
+                        "চোয়াল দুটি মেলানো অবস্থায় দুই স্কেলের শূন্য দাগ না মিললে।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-3",
+                "texts": {
+                    "name": ["Why do we measure at several places?", "কয়েক জায়গায় মাপা হয় কেন?"],
+                    "answer": [
+                        "No object is perfectly even. The mean makes the effect of small differences smaller.",
+                        "কোনো বস্তুই সব জায়গায় সমান নয়। গড় নিলে ছোট ছোট পার্থক্যের প্রভাব কমে।"
+                    ]
+                }
+            }
+        ]
+    },
+    {
+        "key": "screw-gauge",
+        "subject": "physics",
+        "name": ["Screw gauge", "স্ক্রু গজ"],
+        "stages": ["ssc", "hsc", "adm"],
+        "items": [
+            {
+                "kind": "guide",
+                "key": "guide",
+                "texts": {
+                    "name": ["Practical notebook", "ব্যবহারিক খাতা"],
+                    "theory": [
+                        "The screw moves by one pitch in a full turn. Least count = pitch ÷ number of lines on the circular scale = 1 mm ÷ 100 = 0.01 mm.\nReading = linear scale + circular line × least count.",
+                        "এক পাক ঘুরলে স্ক্রু এক পিচ এগোয়। লঘিষ্ঠ গণন = পিচ ÷ বৃত্তাকার স্কেলের ভাগসংখ্যা = 1 mm ÷ 100 = 0.01 mm।\nপাঠ = রৈখিক স্কেল পাঠ + বৃত্তাকার স্কেলের দাগ × লঘিষ্ঠ গণন।"
+                    ],
+                    "steps": [
+                        "1. Find the pitch and the least count.\n2. Close the gap and note the zero error.\n3. Hold the wire in the gap and turn the ratchet until it clicks.\n4. Read the linear scale, then the circular scale.\n5. Repeat at other places and take the mean.",
+                        "1. পিচ ও লঘিষ্ঠ গণন বের করো।\n2. ফাঁক বন্ধ করে যান্ত্রিক ত্রুটি লেখো।\n3. তারটি ফাঁকে ধরে র‍্যাচেট ঘোরাও, যতক্ষণ না শব্দ হয়।\n4. আগে রৈখিক, পরে বৃত্তাকার স্কেল পড়ো।\n5. অন্য জায়গায় আবার মেপে গড় নাও।"
+                    ],
+                    "care": [
+                        "Always turn the screw the same way, to avoid backlash error. Do not tighten it by the thimble.",
+                        "পিছট ত্রুটি এড়াতে স্ক্রু সবসময় একই দিকে ঘোরাও। থিম্বল ধরে জোরে আঁটবে না।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-1",
+                "texts": {
+                    "name": ["What is the pitch?", "পিচ কাকে বলে?"],
+                    "answer": [
+                        "How far the screw moves along the linear scale in one full turn.",
+                        "বৃত্তাকার স্কেল এক পাক ঘোরালে স্ক্রু রৈখিক স্কেল বরাবর যতটা সরে।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-2",
+                "texts": {
+                    "name": [
+                        "Which is more precise, slide callipers or a screw gauge?",
+                        "স্লাইড ক্যালিপার্স ও স্ক্রু গজের মধ্যে কোনটি বেশি সূক্ষ্ম?"
+                    ],
+                    "answer": [
+                        "The screw gauge. It reads 0.01 mm, and the callipers read 0.1 mm.",
+                        "স্ক্রু গজ। এটি 0.01 mm পর্যন্ত মাপে, স্লাইড ক্যালিপার্স মাপে 0.1 mm পর্যন্ত।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-3",
+                "texts": {
+                    "name": ["What is backlash error?", "পিছট ত্রুটি কী?"],
+                    "answer": [
+                        "In an old screw the nut is loose, so when you turn it back the scale moves before the screw does.",
+                        "পুরোনো স্ক্রু ঢিলা হয়ে গেলে উল্টো দিকে ঘোরানোর সময় স্ক্রু সরার আগেই স্কেল ঘুরে যায়। এতে যে ত্রুটি হয়।"
+                    ]
+                }
+            }
+        ]
+    },
+    {
+        "key": "ohm",
+        "subject": "physics",
+        "name": ["Ohm's law", "ও'মের সূত্র"],
+        "stages": ["ssc", "hsc", "adm"],
+        "items": [
+            {
+                "kind": "guide",
+                "key": "guide",
+                "texts": {
+                    "name": ["Practical notebook", "ব্যবহারিক খাতা"],
+                    "theory": [
+                        "At a constant temperature the current through a conductor is proportional to the potential difference across it: V = IR.\nSo the graph of V against I is a straight line through zero, and its slope is R.",
+                        "তাপমাত্রা স্থির থাকলে পরিবাহীর প্রবাহ তার দুই প্রান্তের বিভব পার্থক্যের সমানুপাতিক: V = IR।\nতাই V–I লেখ মূলবিন্দুগামী সরলরেখা, আর এর ঢালই R।"
+                    ],
+                    "steps": [
+                        "1. Join the battery, switch, wire, rheostat and ammeter in series.\n2. Join the voltmeter in parallel with the wire.\n3. Close the switch and read both meters.\n4. Move the rheostat and read again.\n5. Draw the V–I graph and find its slope.",
+                        "1. ব্যাটারি, চাবি, তার, রিওস্টেট ও অ্যামিটার শ্রেণিতে যুক্ত করো।\n2. ভোল্টমিটার তারের সঙ্গে সমান্তরালে যুক্ত করো।\n3. চাবি লাগিয়ে দুই মিটারের পাঠ নাও।\n4. রিওস্টেট সরিয়ে আবার পাঠ নাও।\n5. V–I লেখ এঁকে ঢাল বের করো।"
+                    ],
+                    "care": [
+                        "Open the switch between readings, because a hot wire has a higher resistance.",
+                        "দুই পাঠের মাঝে চাবি খুলে রাখো, কারণ তার গরম হলে রোধ বাড়ে।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-1",
+                "texts": {
+                    "name": ["Why is the ammeter in series?", "অ্যামিটার শ্রেণিতে যুক্ত হয় কেন?"],
+                    "answer": [
+                        "All the current must pass through it to be measured. Its own resistance is very small.",
+                        "পুরো প্রবাহ মাপতে হলে সেটি অ্যামিটারের ভেতর দিয়ে যেতে হয়। এর নিজের রোধ খুব কম।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-2",
+                "texts": {
+                    "name": ["Why is the voltmeter in parallel?", "ভোল্টমিটার সমান্তরালে যুক্ত হয় কেন?"],
+                    "answer": [
+                        "It compares the potential of two points. Its resistance is very high, so it takes almost no current.",
+                        "এটি দুই বিন্দুর বিভব পার্থক্য মাপে। এর রোধ খুব বেশি, তাই প্রায় কোনো প্রবাহ নেয় না।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-3",
+                "texts": {
+                    "name": ["Does a filament bulb follow Ohm's law?", "ফিলামেন্ট বাতি কি ও'মের সূত্র মানে?"],
+                    "answer": [
+                        "Not over a wide range. It gets hot, its resistance grows, and the graph bends.",
+                        "বেশি পাল্লায় মানে না। ফিলামেন্ট গরম হয়ে রোধ বাড়ে, তাই লেখ বেঁকে যায়।"
+                    ]
+                }
+            }
+        ]
+    },
+    {
+        "key": "lens",
+        "subject": "physics",
+        "name": ["Focal length of a lens", "লেন্সের ফোকাস দূরত্ব"],
+        "stages": ["ssc", "hsc", "adm"],
+        "items": [
+            {
+                "kind": "guide",
+                "key": "guide",
+                "texts": {
+                    "name": ["Practical notebook", "ব্যবহারিক খাতা"],
+                    "theory": [
+                        "For a convex lens and a real image: 1/f = 1/u + 1/v. Here u is the distance from the object to the lens, and v from the lens to the image.\nPower P = 1/f with f in metres.",
+                        "উত্তল লেন্সে বাস্তব প্রতিবিম্বের জন্য: 1/f = 1/u + 1/v। এখানে u বস্তুর দূরত্ব, v প্রতিবিম্বের দূরত্ব।\nক্ষমতা P = 1/f, যেখানে f মিটারে।"
+                    ],
+                    "steps": [
+                        "1. Put the flame, the lens and the screen in one line at the same height.\n2. Place the lens and note u.\n3. Move the screen until the image is sharp, and note v.\n4. Repeat for other values of u.\n5. Work out f each time and take the mean.",
+                        "1. মোমবাতি, লেন্স ও পর্দা একই রেখায় সমান উচ্চতায় রাখো।\n2. লেন্স বসিয়ে u লেখো।\n3. পর্দা সরিয়ে স্পষ্ট প্রতিবিম্ব পেলে v লেখো।\n4. u বদলে আবার করো।\n5. প্রতিবার f বের করে গড় নাও।"
+                    ],
+                    "care": [
+                        "Keep u larger than f, or no image forms on the screen. Hold the lens by its edge.",
+                        "u অবশ্যই f-এর চেয়ে বেশি রাখবে, নইলে পর্দায় প্রতিবিম্ব হবে না। লেন্স কিনারায় ধরবে।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-1",
+                "texts": {
+                    "name": ["What kind of image is on the screen?", "পর্দায় কেমন প্রতিবিম্ব হয়?"],
+                    "answer": [
+                        "Real and upside down. Only a real image can be caught on a screen.",
+                        "বাস্তব ও উল্টো। শুধু বাস্তব প্রতিবিম্বই পর্দায় ফেলা যায়।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-2",
+                "texts": {
+                    "name": ["Where is the image when the object is at 2f?", "বস্তু 2f-এ থাকলে প্রতিবিম্ব কোথায় হয়?"],
+                    "answer": ["At 2f on the other side, and as large as the object.", "অন্য পাশে 2f-এ, বস্তুর সমান আকারের।"]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-3",
+                "texts": {
+                    "name": ["What is the unit of power of a lens?", "লেন্সের ক্ষমতার একক কী?"],
+                    "answer": [
+                        "The dioptre, D. A convex lens has a positive power.",
+                        "ডায়াপ্টার, D। উত্তল লেন্সের ক্ষমতা ধনাত্মক।"
+                    ]
+                }
+            }
+        ]
+    },
+    {
+        "key": "spring",
+        "subject": "physics",
+        "name": ["Force constant of a spring", "স্প্রিং ধ্রুবক"],
+        "stages": ["ssc", "hsc", "adm"],
+        "items": [
+            {
+                "kind": "guide",
+                "key": "guide",
+                "texts": {
+                    "name": ["Practical notebook", "ব্যবহারিক খাতা"],
+                    "theory": [
+                        "Within the elastic limit the extension of a spring is proportional to the load: F = kx. The slope of the graph of F against x is the force constant k.\nThe energy stored is ½kx².",
+                        "স্থিতিস্থাপক সীমার মধ্যে স্প্রিংয়ের প্রসারণ ভারের সমানুপাতিক: F = kx। F–x লেখের ঢালই স্প্রিং ধ্রুবক k।\nসঞ্চিত শক্তি ½kx²।"
+                    ],
+                    "steps": [
+                        "1. Hang the spring beside the scale.\n2. Add a mass, wait until it is still, and read the pointer.\n3. Add equal masses one by one and read each time.\n4. Draw the graph of load against extension.\n5. Find k from the slope.",
+                        "1. স্কেলের পাশে স্প্রিং ঝোলাও।\n2. ভর যোগ করে স্থির হলে কাঁটার পাঠ নাও।\n3. একে একে সমান ভর যোগ করে প্রতিবার পাঠ নাও।\n4. ভার–প্রসারণ লেখ আঁকো।\n5. ঢাল থেকে k বের করো।"
+                    ],
+                    "care": [
+                        "Do not load the spring past its elastic limit. Read with your eye level with the pointer.",
+                        "স্থিতিস্থাপক সীমার বেশি ভার দেবে না। চোখ কাঁটার সমান উচ্চতায় রেখে পাঠ নাও।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-1",
+                "texts": {
+                    "name": ["What does a large k mean?", "k বড় হলে কী বোঝায়?"],
+                    "answer": [
+                        "The spring is stiff. It needs more force for the same extension.",
+                        "স্প্রিংটি শক্ত। একই প্রসারণের জন্য বেশি বল লাগে।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-2",
+                "texts": {
+                    "name": ["What is the unit of k?", "k-এর একক কী?"],
+                    "answer": ["N/m.", "N/m।"]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-3",
+                "texts": {
+                    "name": ["What is the elastic limit?", "স্থিতিস্থাপক সীমা কী?"],
+                    "answer": [
+                        "The largest load after which the spring still goes back to its first length.",
+                        "সর্বোচ্চ যে ভার সরিয়ে নিলে স্প্রিং আবার আগের দৈর্ঘ্যে ফিরে আসে।"
+                    ]
+                }
+            }
+        ]
+    },
+    {
+        "key": "gravity",
+        "subject": "physics",
+        "name": ["Measure g yourself", "নিজে মেপে g নির্ণয়"],
+        "stages": ["ssc", "hsc", "adm"],
+        "items": [
+            {
+                "kind": "guide",
+                "key": "guide",
+                "texts": {
+                    "name": ["Practical notebook", "ব্যবহারিক খাতা"],
+                    "theory": [
+                        "For small swings T = 2π√(L/g), so g = 4π²L ÷ T². L is the length from the support to the middle of the ball.",
+                        "ছোট দোলনের জন্য T = 2π√(L/g), তাই g = 4π²L ÷ T²। L হলো ঝুলন বিন্দু থেকে বলের কেন্দ্র পর্যন্ত কার্যকর দৈর্ঘ্য।"
+                    ],
+                    "steps": [
+                        "1. Read the effective length on the ruler.\n2. Pull the ball a little to one side and let go.\n3. Start the stopwatch when the ball is at one end, and count from 0.\n4. Stop after 10 to 20 full swings.\n5. Work out T = t/n.\n6. Repeat for other lengths and draw T² against L.",
+                        "1. স্কেলে কার্যকর দৈর্ঘ্য পড়ো।\n2. বলটি সামান্য টেনে ছেড়ে দাও।\n3. বল এক প্রান্তে এলে থামাঘড়ি চালু করো, 0 থেকে গোনো।\n4. 10 থেকে 20টি পূর্ণ দোলনের পর থামাও।\n5. T = t/n বের করো।\n6. অন্য দৈর্ঘ্যে আবার করে T²–L লেখ আঁকো।"
+                    ],
+                    "care": [
+                        "Keep the angle under 5°. The ball must swing in one plane, not in a circle.",
+                        "কোণ 5°-এর কম রাখো। বল যেন এক তলে দোলে, ঘুরে না যায়।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-1",
+                "texts": {
+                    "name": ["Why do we time many swings and not one?", "একটির বদলে অনেকগুলো দোলনের সময় মাপা হয় কেন?"],
+                    "answer": [
+                        "Your reaction time is an error of about 0.2 s. Spread over many swings it becomes small.",
+                        "ঘড়ি চাপতে প্রায় 0.2 s দেরি হয়। অনেক দোলনে ভাগ হলে এই ত্রুটি কমে যায়।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-2",
+                "texts": {
+                    "name": ["Does a heavier ball swing faster?", "ভারী বল কি দ্রুত দোলে?"],
+                    "answer": [
+                        "No. The period depends on the length and on g, not on the mass.",
+                        "না। দোলনকাল দৈর্ঘ্য ও g-এর উপর নির্ভর করে, ভরের উপর নয়।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-3",
+                "texts": {
+                    "name": ["What is a seconds pendulum?", "সেকেন্ড দোলক কী?"],
+                    "answer": [
+                        "A pendulum with a period of 2 s. Its length is about 99 cm on Earth.",
+                        "যে দোলকের দোলনকাল 2 s। পৃথিবীতে এর দৈর্ঘ্য প্রায় 99 cm।"
+                    ]
+                }
+            }
+        ]
+    },
+    {
+        "key": "titration",
+        "subject": "chemistry",
+        "name": ["Acid–base titration", "এসিড–ক্ষার টাইট্রেশন"],
+        "stages": ["hsc", "adm"],
+        "items": [
+            {
+                "kind": "guide",
+                "key": "guide",
+                "texts": {
+                    "name": ["Practical notebook", "ব্যবহারিক খাতা"],
+                    "theory": [
+                        "HCl + NaOH → NaCl + H₂O. One mole of acid needs one mole of base, so C₁V₁ = C₂V₂.\nThe indicator changes colour at the end point.",
+                        "HCl + NaOH → NaCl + H₂O। এক মোল এসিডের জন্য এক মোল ক্ষার লাগে, তাই C₁V₁ = C₂V₂।\nশেষবিন্দুতে নির্দেশকের রং বদলায়।"
+                    ],
+                    "steps": [
+                        "1. Rinse the burette with the base and fill it.\n2. Take 10.0 cm³ of the acid in the flask with a pipette.\n3. Add 2 drops of indicator.\n4. Note the first reading of the burette.\n5. Run in the base while you swirl the flask, and go drop by drop near the end.\n6. Stop when the colour stays, and note the last reading.\n7. Repeat until the volumes agree.",
+                        "1. ক্ষার দিয়ে ব্যুরেট ধুয়ে ভরে নাও।\n2. পিপেট দিয়ে ফ্লাস্কে 10.0 cm³ এসিড নাও।\n3. 2 ফোঁটা নির্দেশক দাও।\n4. ব্যুরেটের প্রথম পাঠ লেখো।\n5. ফ্লাস্ক নাড়তে নাড়তে ক্ষার দাও, শেষের দিকে ফোঁটায় ফোঁটায়।\n6. রং স্থায়ী হলেই থামো, শেষ পাঠ লেখো।\n7. আয়তন মিলে না যাওয়া পর্যন্ত আবার করো।"
+                    ],
+                    "care": [
+                        "Read the bottom of the curve with your eye level with it. No air bubble may stay in the tip of the burette. In a real lab, wear goggles.",
+                        "চোখ সমান উচ্চতায় রেখে তরলের বাঁকা তলের নিচের বিন্দু পড়ো। ব্যুরেটের মাথায় যেন বুদবুদ না থাকে। আসল ল্যাবে চশমা পরবে।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-1",
+                "texts": {
+                    "name": ["What is the end point?", "শেষবিন্দু কী?"],
+                    "answer": [
+                        "The point where the indicator just changes colour for good.",
+                        "যে বিন্দুতে নির্দেশকের রং স্থায়ীভাবে বদলায়।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-2",
+                "texts": {
+                    "name": [
+                        "Which indicator suits a weak acid with a strong base?",
+                        "দুর্বল এসিড ও সবল ক্ষারের টাইট্রেশনে কোন নির্দেশক উপযুক্ত?"
+                    ],
+                    "answer": [
+                        "Phenolphthalein, because the solution is basic at the end, and it changes between pH 8.2 and 10.",
+                        "ফেনলফথ্যালিন। কারণ শেষবিন্দুতে দ্রবণ ক্ষারীয় হয়, আর এটি pH 8.2–10-এর মধ্যে রং বদলায়।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-3",
+                "texts": {
+                    "name": ["Is NaOH a primary standard?", "NaOH কি প্রাইমারি স্ট্যান্ডার্ড পদার্থ?"],
+                    "answer": [
+                        "No. It takes up water and carbon dioxide from the air, so its mass is not exact. It is a secondary standard.",
+                        "না। এটি বাতাস থেকে পানি ও কার্বন ডাই-অক্সাইড শোষণ করে, তাই ভর নিখুঁত হয় না। এটি সেকেন্ডারি স্ট্যান্ডার্ড।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-4",
+                "texts": {
+                    "name": ["Does water in the flask change the result?", "ফ্লাস্কে পানি থাকলে কি ফল বদলায়?"],
+                    "answer": ["No. The moles of acid stay the same.", "না। এসিডের মোলসংখ্যা একই থাকে।"]
+                }
+            }
+        ]
+    },
+    {
+        "key": "heat-of-solution",
+        "subject": "chemistry",
+        "name": ["Heat of dissolving", "দ্রবণ তাপ"],
+        "stages": ["ssc", "hsc", "adm"],
+        "items": [
+            {
+                "kind": "guide",
+                "key": "guide",
+                "texts": {
+                    "name": ["Practical notebook", "ব্যবহারিক খাতা"],
+                    "theory": [
+                        "When a solid dissolves, breaking its lattice takes in heat, and the pull of water on the ions gives out heat. The difference is the heat of dissolving.\nq = m × s × ΔT and ΔH = −q ÷ number of moles.",
+                        "কঠিন পদার্থ দ্রবীভূত হলে কেলাস ভাঙতে তাপ লাগে, আর আয়ন ও পানির আকর্ষণে তাপ বের হয়। এই দুইয়ের পার্থক্যই দ্রবণ তাপ।\nq = m × s × ΔT এবং ΔH = −q ÷ মোলসংখ্যা।"
+                    ],
+                    "steps": [
+                        "1. Put a known mass of water in the cup.\n2. Read its temperature.\n3. Add a known mass of the solid.\n4. Stir until it has dissolved, and read the highest or the lowest temperature.\n5. Work out q, then ΔH for one mole.",
+                        "1. কাপে মাপা ভরের পানি নাও।\n2. তাপমাত্রা পড়ো।\n3. মাপা ভরের কঠিন পদার্থ মেশাও।\n4. দ্রবীভূত না হওয়া পর্যন্ত নেড়ে সর্বোচ্চ বা সর্বনিম্ন তাপমাত্রা পড়ো।\n5. q বের করে এক মোলের জন্য ΔH হিসাব করো।"
+                    ],
+                    "care": [
+                        "Sodium hydroxide burns the skin. Add it to the water little by little, never the water to it.",
+                        "সোডিয়াম হাইড্রোক্সাইড ত্বক পুড়িয়ে দেয়। পানিতে অল্প অল্প করে এটি দেবে, এর উপর কখনো পানি ঢালবে না।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-1",
+                "texts": {
+                    "name": ["Why do we use a foam cup?", "ফোমের কাপ ব্যবহার করা হয় কেন?"],
+                    "answer": [
+                        "It conducts heat badly, so little heat is lost to the air.",
+                        "এটি তাপ কুপরিবাহী, তাই বাতাসে কম তাপ যায়।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-2",
+                "texts": {
+                    "name": ["What sign does ΔH have when the solution gets cold?", "দ্রবণ ঠান্ডা হলে ΔH-এর চিহ্ন কী?"],
+                    "answer": [
+                        "Plus. The process takes in heat: it is endothermic.",
+                        "ধনাত্মক। প্রক্রিয়াটি তাপ শোষণ করে, অর্থাৎ তাপহারী।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-3",
+                "texts": {
+                    "name": ["Where is this used?", "এটি কোথায় কাজে লাগে?"],
+                    "answer": [
+                        "A cold pack for sports injuries holds ammonium nitrate and water.",
+                        "খেলায় আঘাত পেলে যে ঠান্ডা প্যাক ব্যবহার হয়, তাতে অ্যামোনিয়াম নাইট্রেট ও পানি থাকে।"
+                    ]
+                }
+            }
+        ]
+    },
+    {
+        "key": "microscope",
+        "subject": "biology",
+        "name": ["Measure a cell", "কোষ মেপে দেখো"],
+        "stages": ["ssc", "hsc", "adm"],
+        "items": [
+            {
+                "kind": "guide",
+                "key": "guide",
+                "texts": {
+                    "name": ["Practical notebook", "ব্যবহারিক খাতা"],
+                    "theory": [
+                        "Total magnification = eyepiece × objective. A scale in the eyepiece has 100 divisions, and what one division covers depends on the objective.\nSize = divisions × value of one division.",
+                        "মোট বিবর্ধন = আইপিস × অবজেকটিভ। আইপিসের স্কেলে 100টি ঘর আছে। এক ঘরের মান অবজেকটিভ লেন্সের উপর নির্ভর করে।\nআকার = ঘরের সংখ্যা × এক ঘরের মান।"
+                    ],
+                    "steps": [
+                        "1. Peel a thin skin from an onion and put it in a drop of water on a slide.\n2. Add a drop of iodine and lower a cover slip slowly.\n3. Focus first with the weakest lens.\n4. Turn to a stronger lens and focus again with small turns.\n5. Count the divisions that one cell covers.\n6. Measure several cells and take the mean.",
+                        "1. পেঁয়াজের পাতলা খোসা তুলে স্লাইডে এক ফোঁটা পানিতে রাখো।\n2. এক ফোঁটা আয়োডিন দিয়ে ধীরে কভার স্লিপ নামাও।\n3. আগে সবচেয়ে কম শক্তির লেন্সে ফোকাস করো।\n4. বেশি শক্তির লেন্সে গিয়ে অল্প ঘুরিয়ে আবার ফোকাস করো।\n5. একটি কোষ কত ঘর জুড়ে আছে গোনো।\n6. কয়েকটি কোষ মেপে গড় নাও।"
+                    ],
+                    "care": [
+                        "Never focus down with the strongest lens, as it can break the slide. Keep air bubbles out from under the cover slip.",
+                        "সবচেয়ে শক্তিশালী লেন্স নিচে নামিয়ে ফোকাস করবে না, স্লাইড ভেঙে যেতে পারে। কভার স্লিপের নিচে যেন বুদবুদ না থাকে।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-1",
+                "texts": {
+                    "name": ["Why is the onion skin stained?", "পেঁয়াজের খোসায় রং দেওয়া হয় কেন?"],
+                    "answer": [
+                        "The cells are clear. Iodine colours the nucleus, so it can be seen.",
+                        "কোষগুলো স্বচ্ছ। আয়োডিনে নিউক্লিয়াস রঙিন হয়, তাই দেখা যায়।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-2",
+                "texts": {
+                    "name": ["How does an onion cell differ from a cheek cell?", "পেঁয়াজ কোষ ও মুখগহ্বরের কোষের পার্থক্য কী?"],
+                    "answer": [
+                        "The onion cell has a cell wall and a large vacuole and looks like a brick. The cheek cell has only a membrane and an uneven shape.",
+                        "পেঁয়াজ কোষে কোষপ্রাচীর ও বড় কোষগহ্বর আছে, দেখতে ইটের মতো। মুখগহ্বরের কোষে শুধু কোষঝিল্লি, আকার অসমান।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-3",
+                "texts": {
+                    "name": ["Why does an onion bulb have no green in it?", "পেঁয়াজের খোসায় সবুজ নেই কেন?"],
+                    "answer": [
+                        "It grows under the ground without light, so its cells have no chloroplasts.",
+                        "এটি মাটির নিচে আলো ছাড়া বাড়ে, তাই কোষে ক্লোরোপ্লাস্ট নেই।"
+                    ]
+                }
+            }
+        ]
+    },
+    {
+        "key": "osmosis",
+        "subject": "biology",
+        "name": ["Osmosis in potato", "আলুতে অভিস্রবণ"],
+        "stages": ["ssc", "hsc", "adm"],
+        "items": [
+            {
+                "kind": "guide",
+                "key": "guide",
+                "texts": {
+                    "name": ["Practical notebook", "ব্যবহারিক খাতা"],
+                    "theory": [
+                        "Osmosis is the movement of water through a selectively permeable membrane from a weaker to a stronger solution.\nChange (%) = (mass after − mass before) ÷ mass before × 100.",
+                        "অভিস্রবণ হলো বৈষম্যভেদ্য ঝিল্লি দিয়ে পাতলা দ্রবণ থেকে ঘন দ্রবণের দিকে পানির চলাচল।\nপরিবর্তন (%) = (পরের ভর − আগের ভর) ÷ আগের ভর × 100।"
+                    ],
+                    "steps": [
+                        "1. Cut potato strips of the same size and dry them.\n2. Weigh each one.\n3. Leave each in a sugar solution of a different strength for a day.\n4. Dry the surface and weigh again.\n5. Work out the change in per cent and draw the graph.\n6. Read where the graph crosses zero.",
+                        "1. সমান মাপের আলুর ফালি কেটে মুছে নাও।\n2. প্রতিটির ভর মাপো।\n3. ভিন্ন ভিন্ন ঘনমাত্রার চিনির দ্রবণে এক দিন রাখো।\n4. গায়ের পানি মুছে আবার ভর মাপো।\n5. শতকরা পরিবর্তন বের করে লেখ আঁকো।\n6. লেখটি কোথায় শূন্য রেখা ছেদ করে দেখো।"
+                    ],
+                    "care": [
+                        "Dry every strip the same way before you weigh it. Take the strips from one potato.",
+                        "মাপার আগে সব ফালি একইভাবে মুছবে। একই আলু থেকে ফালি নেবে।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-1",
+                "texts": {
+                    "name": ["How does osmosis differ from diffusion?", "অভিস্রবণ ও ব্যাপনের পার্থক্য কী?"],
+                    "answer": [
+                        "Osmosis is about the solvent and needs a selectively permeable membrane. Diffusion works for any particles and needs no membrane.",
+                        "অভিস্রবণে দ্রাবক চলাচল করে এবং বৈষম্যভেদ্য ঝিল্লি লাগে। ব্যাপন যেকোনো কণার হয়, ঝিল্লি লাগে না।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-2",
+                "texts": {
+                    "name": ["Why does the strip go soft in a strong solution?", "ঘন দ্রবণে ফালি নরম হয় কেন?"],
+                    "answer": [
+                        "Its cells lose water and their pressure on the wall drops. This is plasmolysis.",
+                        "কোষ থেকে পানি বেরিয়ে যায়, রসস্ফীতি চাপ কমে। একে প্লাজমোলাইসিস বলে।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-3",
+                "texts": {
+                    "name": ["Why do we use per cent and not grams?", "গ্রামের বদলে শতকরা হিসাব করা হয় কেন?"],
+                    "answer": [
+                        "The strips do not start with the same mass, so per cent makes them fair to compare.",
+                        "ফালিগুলোর শুরুর ভর সমান নয়, তাই শতকরা হিসাবে তুলনা ঠিক হয়।"
+                    ]
+                }
+            }
+        ]
+    },
+    {
+        "key": "height",
+        "subject": "higher-math",
+        "name": ["Height from an angle", "কোণ মেপে উচ্চতা"],
+        "stages": ["ssc", "hsc", "adm"],
+        "items": [
+            {
+                "kind": "guide",
+                "key": "guide",
+                "texts": {
+                    "name": ["Practical notebook", "ব্যবহারিক খাতা"],
+                    "theory": [
+                        "In a right-angled triangle tan θ = opposite ÷ adjacent. So the height above your eye is d × tan θ. Add the height of your eye to get the full height.",
+                        "সমকোণী ত্রিভুজে tan θ = লম্ব ÷ ভূমি। তাই চোখের উপরের উচ্চতা d × tan θ। এর সঙ্গে চোখের উচ্চতা যোগ করলে পুরো উচ্চতা পাওয়া যায়।"
+                    ],
+                    "steps": [
+                        "1. Stand at a measured distance from the foot.\n2. Look at the top along the edge of the clinometer.\n3. Read the angle where the string hangs.\n4. Work out h = d × tan θ + height of the eye.\n5. Repeat from other distances and take the mean.",
+                        "1. পাদদেশ থেকে মাপা দূরত্বে দাঁড়াও।\n2. ক্লিনোমিটারের কিনারা বরাবর চূড়ার দিকে তাকাও।\n3. সুতা যে দাগে ঝোলে, সেই কোণ পড়ো।\n4. h = d × tan θ + চোখের উচ্চতা হিসাব করো।\n5. অন্য দূরত্ব থেকে আবার করে গড় নাও।"
+                    ],
+                    "care": [
+                        "The ground must be level. Hold the clinometer still until the string stops moving.",
+                        "মাটি সমতল হতে হবে। সুতা স্থির না হওয়া পর্যন্ত ক্লিনোমিটার নাড়াবে না।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-1",
+                "texts": {
+                    "name": ["What is the angle of elevation?", "উন্নতি কোণ কী?"],
+                    "answer": [
+                        "The angle between the horizontal line at your eye and the line to a point above it.",
+                        "চোখ বরাবর ভূমির সমান্তরাল রেখা ও উপরের কোনো বিন্দুর দিকে দৃষ্টিরেখার মাঝের কোণ।"
+                    ]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-2",
+                "texts": {
+                    "name": ["What happens to the angle when you walk closer?", "কাছে গেলে কোণের কী হয়?"],
+                    "answer": ["It grows, because the adjacent side becomes shorter.", "কোণ বাড়ে, কারণ ভূমি ছোট হয়।"]
+                }
+            },
+            {
+                "kind": "viva",
+                "key": "viva-3",
+                "texts": {
+                    "name": [
+                        "At what angle is the height above your eye equal to the distance?",
+                        "কত ডিগ্রি কোণে চোখের উপরের উচ্চতা দূরত্বের সমান হয়?"
+                    ],
+                    "answer": ["At 45°, because tan 45° = 1.", "45°-এ, কারণ tan 45° = 1।"]
+                }
+            }
+        ]
+    }
+]
