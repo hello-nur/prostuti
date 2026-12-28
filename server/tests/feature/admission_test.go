@@ -125,7 +125,7 @@ func TestAnHSCStudentPreparesForAUnit(t *testing.T) {
 		AssertProp("today", "2026-12-23").AssertSee("KUET admission test, 2026-27")
 	page := client.ActingAs(&student).Get("/admission/du-a").AssertOK().AssertInertia("Admission/Show")
 	page.AssertProp("subjects.0.slug", "hsc_phy").AssertProp("exams.0.title_en", "DU A unit (Science), 2026-27").
-		AssertDontSee("DU B unit").AssertProp("links.0.session", "2026-27").AssertSee("Admission Circular BD")
+		AssertDontSee("DU B unit").AssertProp("sessions.0.session", "2025-26").AssertDontSee("Admission Circular BD").AssertDontSee("admissioncircular.bd")
 
 	physics, chemistry := subject(t, client, "hsc_phy"), subject(t, client, "hsc_che")
 	chapter := versionedChapter(t, client, "hsc_phy", 11)
@@ -232,11 +232,19 @@ func TestStaffKeepTheAdmissionUnits(t *testing.T) {
 	as.Post(fmt.Sprintf("/admin/admission/%d/papers", unit.ID), url.Values{"link": {"javascript:alert(1)"}, "source_name": {"x"}}).AssertRedirectBackWithErrors("link")
 	as.Post(fmt.Sprintf("/admin/admission/%d/papers", unit.ID), url.Values{"link": {"https://papers.example.test/a"}}).AssertRedirectBackWithErrors("source_name")
 	as.Post(fmt.Sprintf("/admin/admission/%d/papers", unit.ID), paper).AssertRedirectBackWithoutErrors()
-	client.ActingAs(&student).Get("/admission/sust-a").AssertOK().AssertProp("links.0.link", "https://papers.example.test/a")
+	// The link is for staff. Students see the year once its questions are counted by chapter, until staff hide it.
+	client.ActingAs(&admin).Get("/admin/admission").AssertSee("papers.example.test")
+	client.ActingAs(&student).Get("/admission/sust-a").AssertOK().AssertDontSee("papers.example.test").AssertDontSee("2025-26")
 	added := admissionUnit(t, client, "sust-a").Papers[0]
+	pattern := []models.TemplatePart{{SubjectID: subject(t, client, "hsc_phy").ID, Count: 3}}
+	if err := model.Update(client.Context(), &added, db.Values{"pattern": db.JSON[[]models.TemplatePart]{V: pattern}}); err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&student).Get("/admission/sust-a").AssertProp("sessions.0.session", "2025-26")
 	paper.Set("hidden", "true")
 	as.Put(fmt.Sprintf("/admin/admission/papers/%d", added.ID), paper).AssertRedirectBackWithoutErrors()
-	client.ActingAs(&student).Get("/admission/sust-a").AssertOK().AssertDontSee("papers.example.test")
+	client.ActingAs(&student).Get("/admission/sust-a").AssertOK().AssertDontSee("2025-26")
+	client.ActingAs(&student).From("/admission/sust-a").Post("/admission/sust-a/patterns", url.Values{"session": {"2025-26"}}).AssertRedirectBackWithErrors("parts")
 
 	// A circular that names the unit gives it its dates.
 	circular := examCircular("SUST A", "2027-01-05T17:00", "2027-01-17", "hsc-science")
@@ -341,4 +349,103 @@ func TestArtsAdmissionGroupsStudyEverySubjectTheirUnitsTest(t *testing.T) {
 			t.Errorf("%s tests %v", unit, got)
 		}
 	}
+}
+
+func TestAPastYearAndTheLikelyQuestionsOpenAsTestsOnThisSite(t *testing.T) {
+	client := withAdmission(t)
+	ctx := client.Context()
+	student := client.Create(studentFrom("hsc-science", "Dhaka"))
+	unit := admissionUnit(t, client, "du-a")
+	physics, chemistry := subject(t, client, "hsc_phy"), subject(t, client, "hsc_che")
+	heat, organic := versionedChapter(t, client, "hsc_phy", 11), versionedChapter(t, client, "hsc_che", 7)
+	// The latest year asked three times as much about heat as about chemistry; the year before only organic chemistry.
+	patterns := map[string][]models.TemplatePart{
+		"2025-26": {{SubjectID: physics.ID, Count: 6, ChapterIDs: []int64{heat.ID}}, {SubjectID: chemistry.ID, Count: 2}},
+		"2024-25": {{SubjectID: chemistry.ID, Count: 50, ChapterIDs: []int64{organic.ID}}},
+	}
+	for _, p := range unit.Papers {
+		if err := model.Update(ctx, &p, db.Values{"pattern": db.JSON[[]models.TemplatePart]{V: patterns[*p.Session]}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := model.Update(ctx, &unit, db.Values{"questions": 8, "minutes": 9, "negative_mark": 0.25}); err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&student).Get("/admission/du-a").AssertOK().
+		AssertProp("sessions.0.session", "2025-26").AssertProp("sessions.0.asked", 8).AssertProp("sessions.0.chapters", 1).
+		AssertProp("sessions.1.session", "2024-25").AssertPropMissing("sessions.2").
+		AssertProp("likely.0.chapter_id", organic.ID).AssertProp("likely.0.asked", 50).
+		AssertProp("likely.1.chapter_id", heat.ID).AssertPropMissing("likely.2")
+
+	open := func(session string) (models.Attempt, map[int64]int) {
+		client.ActingAs(&student).From("/admission/du-a").Post("/admission/du-a/patterns", url.Values{"session": {session}}).AssertRedirectContains("/tests/")
+		attempt, count := latestSet(t, client), map[int64]int{}
+		for _, a := range attempt.Answers {
+			count[a.Question.SubjectID]++
+		}
+		if attempt.Mode != models.Mock || attempt.Total != 8 || attempt.NegativeMark != 0.25 || *attempt.DurationSeconds != 9*60 {
+			t.Fatalf("%q: %+v", session, attempt)
+		}
+
+		return attempt, count
+	}
+	attempt, count := open("2025-26")
+	if count[physics.ID] != 6 || count[chemistry.ID] != 2 || attempt.Title != "ঢাবি A ইউনিট (বিজ্ঞান): 2025-26 এর ধাঁচে" {
+		t.Errorf("a past year: %v in %q", count, attempt.Title)
+	}
+	// Heat has 0.75 of the latest year and organic chemistry 0.85 of a year, out of 1.85: 3 and 4 of 8, then the rest 1.
+	if _, count = open(""); count[physics.ID] != 3 || count[chemistry.ID] != 5 {
+		t.Errorf("likely questions: %v", count)
+	}
+
+	client.ActingAs(&student).From("/admission/du-a").Post("/admission/du-a/patterns", url.Values{"session": {"2019-20"}}).AssertRedirectBackWithErrors("parts")
+	client.ActingAs(&student).Post("/admission/nowhere/patterns", url.Values{}).AssertNotFound()
+}
+
+func TestADeployAddsChapterCountsAndKeepsTheOnesThere(t *testing.T) {
+	client := withAdmission(t)
+	ctx := client.Context()
+	counted := 0
+	for _, slug := range []string{"du-a", "du-b", "du-c", "ru-a", "cu-b", "jnu-b", "jnu-d", "gst-a", "gst-b", "gst-c", "ru-b", "ru-c", "cu-a", "cu-c", "cu-d", "jnu-a", "jnu-c", "medical", "agriculture"} {
+		unit := admissionUnit(t, client, slug)
+		has := false
+		for _, p := range unit.Papers {
+			if len(p.Pattern.V) > 0 {
+				has = true
+				counted++
+			}
+		}
+		if !has {
+			t.Errorf("%s has no counted paper", slug)
+		}
+	}
+	paper := admissionUnit(t, client, "ru-a").Papers[0]
+	mine := db.JSON[[]models.TemplatePart]{V: []models.TemplatePart{{SubjectID: 1, Count: 1}}}
+	if err := model.Update(ctx, &paper, db.Values{"pattern": mine}); err != nil {
+		t.Fatal(err)
+	}
+	if err := seeders.Admission(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if now := admissionUnit(t, client, "ru-a"); !slices.ContainsFunc(now.Papers, func(p models.AdmissionPaper) bool { return p.ID == paper.ID && len(p.Pattern.V) == 1 }) {
+		t.Error("the deploy changed a pattern that was there")
+	}
+}
+
+func TestArtsPatternTestsHaveNoAIWrittenQuestions(t *testing.T) {
+	client := withAdmission(t)
+	student := client.Create(studentFrom("hsc-humanities", "Dhaka"))
+	client.ActingAs(&student).From("/admission/ru-a").Post("/admission/ru-a/patterns", url.Values{"session": {"2025-26"}}).AssertRedirectContains("/tests/")
+	attempt := latestSet(t, client)
+	seen := map[int64]bool{}
+	for _, a := range attempt.Answers {
+		if a.Question.Origin == models.FromAI {
+			t.Errorf("question %d is written by AI", a.QuestionID)
+		}
+		if seen[a.QuestionID] {
+			t.Errorf("question %d comes twice", a.QuestionID)
+		}
+		seen[a.QuestionID] = true
+	}
+	t.Logf("%d questions", attempt.Total)
 }

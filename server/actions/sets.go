@@ -43,6 +43,7 @@ var (
 // candidate is one question a set could use, with what the student did with it before.
 type candidate struct {
 	ID         int64 `db:"id"`
+	SubjectID  int64 `db:"subject_id"`
 	ChapterID  int64 `db:"chapter_id"`
 	Difficulty int   `db:"difficulty"`
 	// LastSeen is the place of the student's latest meeting with it, 0 when it is new to them.
@@ -60,14 +61,24 @@ type candidate struct {
 // When new questions run out, past mistakes come first and then the ones met longest ago. With pastFirst, new
 // questions from real exams come before all others.
 func composeSet(ctx context.Context, user *models.User, version string, base *model.Builder[models.Question], mode models.AttemptMode, count int, pastFirst bool) ([]int64, error) {
+	pool, level, err := candidates(ctx, user, version, base)
+	if err != nil || len(pool) == 0 || count <= 0 {
+		return nil, err
+	}
+
+	return choose(pool, level, mode == models.Practice, count, pastFirst), nil
+}
+
+// candidates loads the questions of base with the student's history, and their level in each chapter.
+func candidates(ctx context.Context, user *models.User, version string, base *model.Builder[models.Question]) ([]candidate, map[int64]int, error) {
 	ids, err := models.InVersion(base, version).Pluck[int64](ctx, "id")
 	if err != nil {
-		return nil, fmt.Errorf("load questions for a set: %w", err)
+		return nil, nil, fmt.Errorf("load questions for a set: %w", err)
 	}
-	if len(ids) == 0 || count <= 0 {
-		return nil, nil
+	if len(ids) == 0 {
+		return nil, nil, nil
 	}
-	pool, err := db.Select[candidate](ctx, `select q.id, q.chapter_id, q.difficulty, coalesce(last.id, 0) as last_seen,
+	pool, err := db.Select[candidate](ctx, `select q.id, q.subject_id, q.chapter_id, q.difficulty, coalesce(last.id, 0) as last_seen,
 			coalesce(not last.is_correct, false) as missed,
 			exists (select 1 from review_items r where r.question_id = q.id and r.user_id = ? and r.done_at is null and r.due_on <= ?) as due,
 			exists (select 1 from question_sources where question_sources.question_id = q.id and `+models.ShownSourceSQL+`) as past
@@ -76,7 +87,7 @@ func composeSet(ctx context.Context, user *models.User, version string, base *mo
 			where aa.question_id = q.id and a.user_id = ? order by aa.id desc limit 1) last on true
 		where q.id = any(cast(? as bigint[]))`, user.ID, Today(ctx), user.ID, ids)
 	if err != nil {
-		return nil, fmt.Errorf("load the student's history for a set: %w", err)
+		return nil, nil, fmt.Errorf("load the student's history for a set: %w", err)
 	}
 	var chapters []int64
 	for _, c := range pool {
@@ -84,13 +95,18 @@ func composeSet(ctx context.Context, user *models.User, version string, base *mo
 	}
 	levels, err := ChapterLevels(ctx, user.ID, uniq(chapters))
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	level := map[int64]int{}
 	for id, m := range levels {
 		level[id] = int(m.Level)
 	}
 
+	return pool, level, nil
+}
+
+// choose is composeSet's choice, apart from the database.
+func choose(pool []candidate, level map[int64]int, practice bool, count int, pastFirst bool) []int64 {
 	var picked []int64
 	if pastFirst {
 		var past []candidate
@@ -99,14 +115,60 @@ func composeSet(ctx context.Context, user *models.User, version string, base *mo
 				past = append(past, c)
 			}
 		}
-		picked = arrange(past, level, mode == models.Practice, count)
+		picked = arrange(past, level, practice, count)
 		pool = slices.DeleteFunc(pool, func(c candidate) bool { return slices.Contains(picked, c.ID) })
 	}
 
-	return append(picked, arrange(pool, level, mode == models.Practice, count-len(picked))...), nil
+	return append(picked, arrange(pool, level, practice, count-len(picked))...)
 }
 
-// arrange is composeSet's choice, apart from the database.
+// composePattern picks each part's questions from its own chapters. What those lack comes from the rest of the part's
+// subject and then from the subjects near it, so the test keeps its length and each subject its share.
+func composePattern(ctx context.Context, user *models.User, version string, base *model.Builder[models.Question], parts []models.TemplatePart, near map[int64][]int64, pastFirst bool) ([]int64, error) {
+	var subjects []int64
+	for _, part := range parts {
+		subjects = append(append(subjects, part.SubjectID), near[part.SubjectID]...)
+	}
+	pool, level, err := candidates(ctx, user, version, base.WhereIn("subject_id", uniq(subjects)))
+	if err != nil {
+		return nil, err
+	}
+
+	return choosePattern(pool, level, parts, near, pastFirst), nil
+}
+
+func choosePattern(pool []candidate, level map[int64]int, parts []models.TemplatePart, near map[int64][]int64, pastFirst bool) []int64 {
+	taken := map[int64]bool{}
+	picked := make([][]int64, len(parts))
+	take := func(i int, from func(candidate) bool) {
+		var fitting []candidate
+		for _, c := range pool {
+			if !taken[c.ID] && from(c) {
+				fitting = append(fitting, c)
+			}
+		}
+		for _, id := range choose(fitting, level, false, parts[i].Count-len(picked[i]), pastFirst) {
+			picked[i] = append(picked[i], id)
+			taken[id] = true
+		}
+	}
+	// Every part takes from its own chapters before any part takes from another's.
+	for i, part := range parts {
+		if len(part.ChapterIDs) > 0 {
+			take(i, func(c candidate) bool { return slices.Contains(part.ChapterIDs, c.ChapterID) })
+		}
+	}
+	for i, part := range parts {
+		take(i, func(c candidate) bool { return c.SubjectID == part.SubjectID })
+	}
+	for i, part := range parts {
+		take(i, func(c candidate) bool { return slices.Contains(near[part.SubjectID], c.SubjectID) })
+	}
+
+	return slices.Concat(picked...)
+}
+
+// arrange picks count questions in the mix that composeSet describes.
 func arrange(pool []candidate, level map[int64]int, practice bool, count int) []int64 {
 	rand.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
 	var picked []candidate

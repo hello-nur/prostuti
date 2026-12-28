@@ -54,9 +54,11 @@ Step 2 of the website upgrade. Website only: the Android app follows once the we
 
 **Arts groups:** sets from the question bank for the groups `du-b` and `gst-arts`, and for units open to them, leave out AI-written questions, and new questions from real exams come first. The question counts leave them out too. Add a group to `bankOnlyTracks` in `server/models/user.go` once its subjects have enough other questions.
 
-**Sources:** exam dates are only those read on the universities' own admission sites, and each links to the site. Past questions stay on other sites: Prostuti keeps the address, the session and the source's name, never the questions. A university whose dates could not be confirmed is left out.
+**Past years and likely questions:** students never leave the site for past questions. `server/database/seeders/data/admission_patterns.json` holds, for a past paper's address, how many questions it asked from each chapter number of each subject (0 is the whole subject). The page shows each counted year as a test in that year's proportions, and "সম্ভাব্য" lists the chapters asked most, recent years weighing more. The questions are Prostuti's own and the page says they are not the original paper. A chapter with too few questions is filled from the same subject. Arts units still leave out AI-written questions. A year nobody has counted is not shown. To add one, add its counts to the file; a deploy fills in only papers that have none. Whole original papers show above these when staff add one that may be reused.
 
-**Admin:** Admission units (subjects, groups, mock test settings, official site, past question links, show or hide) and Circulars (choose the unit a date is for). Student portal shows or hides the page.
+**Sources:** exam dates are only those read on the universities' own admission sites, and each links to the site. Prostuti keeps a past paper's address, session, source name and chapter counts, never its questions, unless it has the right to reuse them. The counts are close, not exact. The addresses are for staff only. A university whose dates could not be confirmed is left out.
+
+**Admin:** Admission units (subjects, groups, mock test settings, official site, past question links and which are counted, show or hide) and Circulars (choose the unit a date is for). Student portal shows or hides the page.
 
 **Tests:** every seeded unit and link, deploys that keep staff changes, practice and mock tests in Bangla for English version students, limits, the menu by group, admin permission, and a browser run on phone and computer (`tests/browser/admission.py`).
 

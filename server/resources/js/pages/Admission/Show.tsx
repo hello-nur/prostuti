@@ -23,13 +23,16 @@ interface UnitSubject {
     count: number;
     chapters: Chapter[];
 }
-interface PaperLink {
-    id: ID;
-    session: string | null;
-    title: string | null;
-    questions: number | null;
-    source_name: string;
-    link: string;
+interface PastSession {
+    session: string;
+    asked: number;
+    chapters: number;
+}
+interface LikelyChapter {
+    subject_id: ID;
+    chapter_id: ID;
+    asked: number;
+    years: number;
 }
 interface OwnPaper {
     id: ID;
@@ -46,7 +49,8 @@ export default function Show({
     fits,
     subjects,
     mastery,
-    links,
+    sessions,
+    likely,
     papers,
     exams,
     today,
@@ -56,22 +60,25 @@ export default function Show({
     fits: boolean;
     subjects: UnitSubject[];
     mastery: Record<ID, ChapterMastery>;
-    links: PaperLink[];
+    sessions: PastSession[];
+    likely: LikelyChapter[];
     papers: OwnPaper[];
     exams: AdmissionExam[];
     today: string;
     max: number;
 }) {
-    const [tab, setTab] = useTab(['practice', 'papers', 'mock'] as const);
+    const [tab, setTab] = useTab(['practice', 'papers', 'likely', 'mock'] as const);
     const [busy, setBusy] = useState(false);
     const error = usePage<{ errors: Record<string, string> }>().props.errors.parts;
-    const start = (set: Set) =>
-        router.post(`/admission/${unit.slug}/attempts`, set, {
-            preserveScroll: true,
-            preserveState: true,
-            onStart: () => setBusy(true),
-            onFinish: () => setBusy(false),
-        });
+    const visit = {
+        preserveScroll: true,
+        preserveState: true,
+        onStart: () => setBusy(true),
+        onFinish: () => setBusy(false),
+    };
+    const start = (set: Set) => router.post(`/admission/${unit.slug}/attempts`, set, visit);
+    // A test in the pattern of one session, or of the likely one when session is empty.
+    const startLike = (session: string) => router.post(`/admission/${unit.slug}/patterns`, { session }, visit);
 
     return (
         <AppLayout title={`${unit.short} ${unit.name}`}>
@@ -119,21 +126,6 @@ export default function Show({
                         >
                             ভর্তি ওয়েবসাইট ↗
                         </a>
-                        {unit.source_link && (
-                            <>
-                                {' '}
-                                · বিষয়ের তালিকা{' '}
-                                <a
-                                    href={unit.source_link}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="font-medium text-pri hover:underline"
-                                >
-                                    আগের প্রশ্নপত্র
-                                </a>{' '}
-                                থেকে, সূত্র {unit.source_name}। এবারের নিয়ম বিজ্ঞপ্তিতে মিলিয়ে নাও।
-                            </>
-                        )}
                     </p>
                 </section>
 
@@ -145,6 +137,7 @@ export default function Show({
                         tabs={[
                             ['practice', 'অনুশীলন'],
                             ['papers', 'বিগত প্রশ্ন'],
+                            ['likely', 'সম্ভাব্য'],
                             ['mock', 'মক টেস্ট'],
                         ]}
                     />
@@ -155,7 +148,20 @@ export default function Show({
                     </p>
                 )}
                 {tab === 'practice' && <Practice subjects={subjects} mastery={mastery} busy={busy} start={start} />}
-                {tab === 'papers' && <Papers links={links} papers={papers} />}
+                {tab === 'papers' && (
+                    <Papers unit={unit} sessions={sessions} papers={papers} busy={busy} start={startLike} />
+                )}
+                {tab === 'likely' && (
+                    <Likely
+                        unit={unit}
+                        subjects={subjects}
+                        sessions={sessions}
+                        chapters={likely}
+                        busy={busy}
+                        start={start}
+                        startLike={startLike}
+                    />
+                )}
                 {tab === 'mock' && <Mock unit={unit} subjects={subjects} max={max} busy={busy} start={start} />}
             </div>
         </AppLayout>
@@ -285,18 +291,27 @@ function Practice({
     );
 }
 
-function Papers({ links, papers }: { links: PaperLink[]; papers: OwnPaper[] }) {
-    const sessions = new Map<string, PaperLink[]>();
-    for (const l of links) sessions.set(l.session ?? '', [...(sessions.get(l.session ?? '') ?? []), l]);
-
-    if (links.length === 0 && papers.length === 0)
-        return <EmptyState icon="list" text="এই ইউনিটের বিগত প্রশ্ন এখনো পাওয়া যায়নি। পেলে এখানে যোগ হবে।" />;
+function Papers({
+    unit,
+    sessions,
+    papers,
+    busy,
+    start,
+}: {
+    unit: AdmissionUnit;
+    sessions: PastSession[];
+    papers: OwnPaper[];
+    busy: boolean;
+    start: (session: string) => void;
+}) {
+    if (sessions.length === 0 && papers.length === 0)
+        return <EmptyState icon="list" text="এই ইউনিটের বিগত বছরের হিসাব এখনো যোগ হয়নি। অনুশীলন বা মক টেস্ট দাও।" />;
 
     return (
         <section className="mt-5" aria-label="বিগত প্রশ্ন">
             {papers.length > 0 && (
                 <>
-                    <h2 className="mb-3 text-lg font-semibold">প্রস্তুতিতেই পড়ো ও পরীক্ষা দাও</h2>
+                    <h2 className="mb-3 text-lg font-semibold">আসল প্রশ্নপত্র</h2>
                     <ul className="mb-7 space-y-2">
                         {papers.map((p) => (
                             <li key={p.id}>
@@ -313,39 +328,108 @@ function Papers({ links, papers }: { links: PaperLink[]; papers: OwnPaper[] }) {
                     </ul>
                 </>
             )}
-            {links.length > 0 && (
+            {sessions.length > 0 && (
                 <>
-                    <h2 className="text-lg font-semibold">অন্য ওয়েবসাইটে সমাধানসহ</h2>
+                    <h2 className="text-lg font-semibold">বিগত বছরের ধাঁচে পরীক্ষা</h2>
                     <p className="mt-1 mb-3 text-sm text-mute">
-                        প্রশ্নগুলো নিচে নাম দেওয়া ওয়েবসাইটের। চাপলে সেখানেই নতুন পাতায় খুলবে। উত্তরে সন্দেহ হলে বই মিলিয়ে নাও।
+                        ওই বছর যে অধ্যায় থেকে যত প্রশ্ন এসেছিল, প্রায় সেই ভাগে প্রস্তুতির নিজের প্রশ্ন। এগুলো আসল প্রশ্নপত্র নয়। কোনো
+                        অধ্যায়ে প্রশ্ন কম থাকলে একই বিষয়ের অন্য অধ্যায় থেকে আসে।
                     </p>
                     <ul className="grid gap-2 sm:grid-cols-2">
-                        {[...sessions].flatMap(([session, list]) =>
-                            list.map((l) => (
-                                <li key={l.id}>
-                                    <a
-                                        href={l.link}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className={`card flex h-full items-center gap-3 p-4 hover:border-pri/60 ${ring}`}
-                                    >
-                                        <span className="min-w-0 flex-1">
-                                            <span className="block font-semibold">
-                                                {session ? `শিক্ষাবর্ষ ${session}` : l.title}
-                                                {session && l.title && `, ${l.title}`}
-                                            </span>
-                                            <span className="block text-sm text-mute">
-                                                {l.questions ? `${l.questions}টি প্রশ্ন · ` : ''}সূত্র: {l.source_name}
-                                            </span>
+                        {sessions.map((s) => (
+                            <li key={s.session}>
+                                <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => start(s.session)}
+                                    className={`card flex h-full w-full items-center gap-3 p-4 text-left hover:border-pri/60 disabled:opacity-60 ${ring}`}
+                                >
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block font-semibold">শিক্ষাবর্ষ {s.session}</span>
+                                        <span className="block text-sm text-mute">
+                                            {unit.questions}টি প্রশ্ন · {unit.minutes} মিনিট
+                                            {s.chapters > 0 && ` · ${s.chapters}টি অধ্যায়ের হিসাব`}
                                         </span>
-                                        <Icon name="external" className="size-5 shrink-0 text-mute" />
-                                    </a>
-                                </li>
-                            )),
-                        )}
+                                    </span>
+                                    <Icon name="chevron" className="size-5 shrink-0 -rotate-90 text-mute" />
+                                </button>
+                            </li>
+                        ))}
                     </ul>
                 </>
             )}
+        </section>
+    );
+}
+
+function Likely({
+    unit,
+    subjects,
+    sessions,
+    chapters,
+    busy,
+    start,
+    startLike,
+}: {
+    unit: AdmissionUnit;
+    subjects: UnitSubject[];
+    sessions: PastSession[];
+    chapters: LikelyChapter[];
+    busy: boolean;
+    start: (set: Set) => void;
+    startLike: (session: string) => void;
+}) {
+    if (sessions.length === 0)
+        return <EmptyState icon="list" text="এই ইউনিটের বিগত বছরের হিসাব এখনো যোগ হয়নি। অনুশীলন বা মক টেস্ট দাও।" />;
+
+    return (
+        <section className="mt-5" aria-label="সম্ভাব্য প্রশ্ন">
+            <h2 className="text-lg font-semibold">এবার যেসব অধ্যায় বেশি আসতে পারে</h2>
+            <p className="mt-1 text-sm text-mute">
+                গত {sessions.length}টি শিক্ষাবর্ষের প্রশ্ন গুনে করা অনুমান, নতুন বছরের গুরুত্ব বেশি। এগুলো ফাঁস হওয়া বা নিশ্চিত প্রশ্ন নয়, তাই
+                পুরো সিলেবাস পড়ো।
+            </p>
+            <button type="button" className="btn-pri mt-4 w-full py-3" disabled={busy} onClick={() => startLike('')}>
+                সম্ভাব্য প্রশ্নে পরীক্ষা দাও: {unit.questions}টি প্রশ্ন, {unit.minutes} মিনিট
+            </button>
+            <ol className="card mt-4 divide-y divide-line px-3">
+                {chapters.map((l) => {
+                    const subject = subjects.find((s) => s.id === l.subject_id);
+                    const chapter = subject?.chapters.find((c) => c.id === l.chapter_id);
+                    if (!subject || !chapter) return null;
+                    const n = chapter.questions_count ?? 0;
+                    return (
+                        <li key={l.chapter_id}>
+                            <button
+                                type="button"
+                                disabled={busy || n === 0}
+                                onClick={() =>
+                                    start({
+                                        mode: 'practice',
+                                        parts: [
+                                            {
+                                                subject_id: subject.id,
+                                                chapter_ids: [chapter.id],
+                                                count: Math.min(10, n),
+                                            },
+                                        ],
+                                    })
+                                }
+                                className={`flex min-h-14 w-full items-center gap-3 rounded-lg px-1 py-2.5 text-left hover:text-pri disabled:text-mute ${ring}`}
+                            >
+                                <span className="min-w-0 flex-1">
+                                    <span className="block leading-snug font-medium">{chapter.name}</span>
+                                    <span className="block text-sm text-mute">
+                                        {subject.name} · {l.years} বছরে প্রায় {l.asked}টি প্রশ্ন এসেছে
+                                        {n === 0 && ' · প্রশ্ন যোগ হচ্ছে'}
+                                    </span>
+                                </span>
+                                {n > 0 && <span className="shrink-0 text-sm font-semibold text-pri">অনুশীলন</span>}
+                            </button>
+                        </li>
+                    );
+                })}
+            </ol>
         </section>
     );
 }

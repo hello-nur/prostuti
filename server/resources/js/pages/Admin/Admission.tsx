@@ -11,6 +11,7 @@ interface Paper {
     title: string | null;
     questions: number | null;
     source_name: string;
+    counted: number;
     link: string;
     hidden: boolean;
 }
@@ -53,8 +54,9 @@ export default function Admission({
             <h1 className="text-2xl font-bold">Admission units · ভর্তির ইউনিট</h1>
             <p className="mt-1 text-sm text-mute">
                 What HSC and admission students see at /admission, always in Bangla. Each unit has practice and a mock
-                test from its subjects, and links to past questions on other sites with the source named. Add exam dates
-                under{' '}
+                test from its subjects. A past paper whose questions are counted by chapter opens as a test from
+                Prostuti&apos;s own questions, and shapes the likely questions. The links to other sites are for staff
+                only. Add exam dates under{' '}
                 <Link href="/admin/circulars" className="text-pri hover:underline">
                     Circulars
                 </Link>{' '}
@@ -320,7 +322,8 @@ function Papers({ unit }: { unit: Unit }) {
                         <div className="flex flex-wrap items-center gap-2">
                             <span className={`min-w-0 flex-1 basis-52 ${p.hidden ? 'text-mute line-through' : ''}`}>
                                 <b>{[p.session, p.title].filter(Boolean).join(', ')}</b>
-                                {p.questions ? ` · ${p.questions} questions` : ''} · {p.source_name}
+                                {p.questions ? ` · ${p.questions} questions` : ''} · {p.source_name} ·{' '}
+                                {p.counted ? 'students see it' : 'not counted yet, students do not see it'}
                             </span>
                             <a href={p.link} target="_blank" rel="noopener noreferrer" className="px-2 text-pri">
                                 Open ↗

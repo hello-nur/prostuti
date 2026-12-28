@@ -1,7 +1,7 @@
 """Browser check of the admission section, as an HSC science student on a phone and on a computer.
 
-The student opens it from the menu, finds a unit, practises one chapter, builds their own mock test, sees the past
-papers with their sources and follows an exam from the calendar. The section is in Bangla only, also for a student who
+The student opens it from the menu, finds a unit, practises one chapter, builds their own mock test, opens a past
+year and the likely questions as tests, and follows an exam from the calendar. The section is in Bangla only, also for a student who
 reads the rest of the site in English.
 
 Usage: python tests/browser/admission.py
@@ -79,10 +79,20 @@ with sync_playwright() as p:
 
         page.get_by_role("button", name="বিগত প্রশ্ন").click()
         expect(page).to_have_url(re.compile(r"tab=papers$"))
-        link = page.get_by_role("link", name=re.compile("শিক্ষাবর্ষ 2025-26.*সূত্র"))
-        expect(link).to_have_attribute("target", "_blank")
+        assert page.locator("a[href*='admissioncircular']").count() == 0
         fits(page, f"admission-papers-{label}")
-        step(f"{label}: past papers name their source")
+        page.get_by_role("button", name=re.compile("শিক্ষাবর্ষ 2025-26")).click()
+        expect(page).to_have_url(re.compile(r"/tests/[0-9A-Za-z]{17}$"))
+        fits(page, f"admission-past-year-{label}")
+        page.go_back()
+        step(f"{label}: a past year opens as a test on this site")
+
+        page.get_by_role("button", name="সম্ভাব্য", exact=True).click()
+        fits(page, f"admission-likely-{label}")
+        page.get_by_role("button", name=re.compile("সম্ভাব্য প্রশ্নে পরীক্ষা দাও")).click()
+        expect(page).to_have_url(re.compile(r"/tests/[0-9A-Za-z]{17}$"))
+        page.go_back()
+        step(f"{label}: likely questions open as a test")
 
         page.get_by_role("button", name="মক টেস্ট", exact=True).click()
         for box in page.get_by_role("checkbox").all()[1:]:
