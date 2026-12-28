@@ -54,7 +54,7 @@ func Create(r *web.Request) *web.Response {
 
 	return inertia.Render("Creative/Answer", inertia.Props{
 		"question": question, "image": catalog.ImageURL(r, question.ImagePath), "used": left.Used, "limit": left.Limit,
-		"photos": photos, "closed": reason, "past": past,
+		"photos": photos, "closed": reason, "past": past, "past_exams": question.PastExams(),
 	})
 }
 
@@ -193,7 +193,7 @@ func Data(r *web.Request, answer models.CQAnswer) (map[string]any, error) {
 
 	return map[string]any{
 		"answer": answer, "question": question, "image": catalog.ImageURL(r, question.ImagePath),
-		"parts": parts, "total": total, "max": max,
+		"parts": parts, "total": total, "max": max, "past_exams": question.PastExams(),
 	}, nil
 }
 

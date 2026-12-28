@@ -9,8 +9,8 @@ Prostuti earns from two optional plans. They only add extras: nothing that was f
 | Class 1–5 students | Everything they had | Nothing is shown or sold to them |
 | Class 6 and up, admission and job students | Everything they had | Prostuti Plus |
 | Parents | Everything | Can pay for a child's Plus |
-| Teachers whose only staff work is teaching | Everything they had | Teacher Pro |
-| Admins and other staff | Everything, with the teacher tools | Nothing is sold to them |
+| Teachers whose only staff work is teaching | Everything they had, and the exam plan | Teacher Pro |
+| Admins and other staff | Everything, with the teacher tools and the exam plan | Nothing is sold to them |
 
 `actions.PlanOf` is the one place that decides this.
 

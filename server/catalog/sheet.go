@@ -26,15 +26,6 @@ type SheetOption struct {
 	Match *string `json:"match,omitempty"`
 }
 
-// SheetSource is a real exam that a question came in, such as Dhaka board 2023 or DU 2022.
-type SheetSource struct {
-	Exam        string  `json:"exam"`
-	Board       *string `json:"board"`
-	Institution *string `json:"institution"`
-	Unit        *string `json:"unit"`
-	Year        *int    `json:"year"`
-}
-
 // AskedIn is a real board paper that asked about the same topic as a question the AI wrote, and the page that shows it.
 type AskedIn struct {
 	TopicID int64  `json:"-" db:"topic_id"`
@@ -77,7 +68,7 @@ type SheetQuestion struct {
 	Importance int `json:"importance"`
 	Difficulty int `json:"difficulty"`
 	// Sources are the real exams this question came in, never ones the AI named.
-	Sources []SheetSource `json:"sources,omitempty"`
+	Sources []models.PastExam `json:"sources,omitempty"`
 	// AskedIn are the board papers that asked about the topic of a question the AI wrote. The question itself came in none.
 	AskedIn []AskedIn `json:"asked_in,omitempty"`
 	TopicID *int64    `json:"topic_id"`
@@ -143,12 +134,9 @@ func Sheet(ctx context.Context, attempt *models.Attempt, answers []models.Attemp
 		if q.Chapter != nil {
 			item.Chapter, item.Importance = q.Chapter.Name, q.Chapter.Importance
 		}
-		// A running test does not say where a question is from, since its answer could be looked up. A question the AI wrote
-		// came in no exam, whatever was typed in the editor.
-		if !item.FromAI && (reveal || attempt.RevealsAtOnce()) {
-			for _, s := range q.Sources {
-				item.Sources = append(item.Sources, SheetSource{s.Exam, s.Board, s.Institution, s.Unit, s.Year})
-			}
+		// A running test does not say where a question is from, since its answer could be looked up.
+		if reveal || attempt.RevealsAtOnce() {
+			item.Sources = q.PastExams()
 		}
 		if q.AskedTopicID != nil && (reveal || attempt.RevealsAtOnce()) {
 			item.AskedIn = asked[*q.AskedTopicID]
@@ -233,9 +221,7 @@ func SheetAnswers(ctx context.Context, attemptID int64) ([]models.AttemptAnswer,
 	return model.Query[models.AttemptAnswer]().
 		WhereEq("attempt_id", attemptID).
 		WithQuery("question.options", byPosition).
-		WithQuery("question.sources", func(q *model.Builder[models.QuestionSource]) *model.Builder[models.QuestionSource] {
-			return q.WhereRaw(models.ShownSourceSQL).OrderByDesc("year").OrderBy("id")
-		}).
+		WithQuery("question.sources", models.ShownSources).
 		With("question.chapter", "question.translation").
 		OrderBy("position").
 		Get(ctx)

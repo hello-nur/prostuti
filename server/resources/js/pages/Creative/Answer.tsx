@@ -4,8 +4,9 @@ import { type CQPartInfo, partLabel } from '@/components/CQMarks';
 import { dateLocale, t } from '@/lib/lang';
 import { Bubble, QuestionSheetCard, QuestionStem } from '@/components/QuestionParts';
 import MathText from '@/components/MathText';
+import PastExamBadges from '@/components/PastExamBadges';
 import AppLayout from '@/layouts/AppLayout';
-import type { SharedProps } from '@/types';
+import type { PastExam, SharedProps } from '@/types';
 
 const numbers = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 type Key = `answer_${(typeof numbers)[number]}`;
@@ -20,6 +21,7 @@ export default function Answer({
     photos,
     closed,
     past,
+    past_exams,
 }: {
     question: { id: ID; type: string; stem: string; parts: CQPartInfo[] };
     image: string | null;
@@ -27,6 +29,7 @@ export default function Answer({
     limit: number;
     photos: boolean;
     closed: string;
+    past_exams?: PastExam[] | null;
     past: { id: ID; status: string; created_at: string }[];
 }) {
     const { aiState } = usePage<SharedProps>().props;
@@ -56,6 +59,11 @@ export default function Answer({
 
             <article className="mt-4">
                 <QuestionSheetCard>
+                    {past_exams && (
+                        <p className="mb-3 flex flex-wrap gap-2">
+                            <PastExamBadges exams={past_exams} />
+                        </p>
+                    )}
                     <QuestionStem text={question.stem} image={image} alt={t('Picture for this question')} />
                 </QuestionSheetCard>
             </article>

@@ -84,7 +84,7 @@ func (j ImportPack) Handle(ctx context.Context) error {
 			in := actions.QuestionInput{
 				SubjectID: place.subjectID, ChapterID: place.chapterID, Type: models.MCQ, Stem: q.Stem, Options: q.Options, Correct: q.Answer,
 				Explanation: q.Explanation, Difficulty: q.Difficulty, Status: models.Published, Origin: models.FromImport,
-				SourceNote: actions.PackNote(pack, q.ID), CreatedBy: pack.CreatedBy, PackID: &pack.ID,
+				SourceNote: actions.PackNote(pack, q.ID), CreatedBy: pack.CreatedBy, PackID: &pack.ID, Sources: q.Sources,
 			}
 			if !known || in.Check() != nil {
 				tally.unfit++

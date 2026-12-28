@@ -2,6 +2,7 @@ import { useState } from 'react';
 import BookmarkButton from '@/components/BookmarkButton';
 import Icon from '@/components/Icon';
 import MathText from '@/components/MathText';
+import PastExamBadges from '@/components/PastExamBadges';
 import {
     Bubble,
     optionColumns,
@@ -56,11 +57,7 @@ export default function StudyCardView({
                     <span>
                         {say(card.subject, card.subject_bn)} · {card.chapter}
                     </span>
-                    {card.sources?.map((s) => (
-                        <span key={s} className="chip bg-warn-soft text-warn">
-                            {s}
-                        </span>
-                    ))}
+                    <PastExamBadges exams={card.past_exams} />
                 </QuestionTop>
 
                 <QuestionStem text={card.stem} image={card.image} alt={t('Picture for this question')} />

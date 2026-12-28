@@ -32,6 +32,24 @@ const sample = [
         'Dhaka',
         '2023',
     ],
+    [
+        'ssc_phy',
+        '2',
+        'Which is a scalar quantity?',
+        'Force',
+        'Velocity',
+        'Mass',
+        'Weight',
+        'C',
+        '',
+        '3',
+        'Admission',
+        '',
+        '2021',
+        '',
+        'RU',
+        'A',
+    ],
 ];
 
 export default function Import({ columns, boards, exams }: { columns: string[]; boards: string[]; exams: string[] }) {
@@ -88,7 +106,9 @@ export default function Import({ columns, boards, exams }: { columns: string[]; 
                     </li>
                     <li>
                         exam, board and year are optional and mark a past exam question for the board question bank.
-                        exam is one of {exams.join(', ')}; board is one of {boards.join(', ')}.
+                        exam is one of {exams.join(', ')}; board is one of {boards.join(', ')}. For a university, leave
+                        board empty and fill institution (like RU) and unit (like A), so students see the badge RU-2021
+                        · A unit.
                     </li>
                 </ul>
                 <a className="btn-soft mt-3 py-1.5" href="/admin/imports/template">

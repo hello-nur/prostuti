@@ -10,6 +10,7 @@ import { confirmAction } from '@/components/confirm';
 import { difficultyName, round, testTitle } from '@/components/format';
 import Icon from '@/components/Icon';
 import MathText from '@/components/MathText';
+import PastExamBadges from '@/components/PastExamBadges';
 import {
     type ListedQuestion,
     MarkStrip,
@@ -34,7 +35,7 @@ import { ReportButton } from '@/components/StudyCardView';
 import AppLayout from '@/layouts/AppLayout';
 import { useAnswerOutbox } from '@/lib/answerOutbox';
 import { place } from '@/lang/places';
-import { dhakaTime, type Attempt, type ConceptCard as Card } from '@/types';
+import { dhakaTime, type Attempt, type ConceptCard as Card, type PastExam } from '@/types';
 
 interface ExamInfo {
     id: ID;
@@ -52,14 +53,6 @@ interface Option {
     match?: string | null;
 }
 
-interface Source {
-    exam: string;
-    board: string | null;
-    institution: string | null;
-    unit: string | null;
-    year: number | null;
-}
-
 interface Question {
     id: ID;
     type: string;
@@ -74,7 +67,7 @@ interface Question {
     importance: 0 | 1 | 2;
     difficulty: number;
     /** The real exams this question came in. */
-    sources?: Source[];
+    sources?: PastExam[];
     /** The board papers that asked about the topic of an AI question, the newest first. */
     asked_in?: { exam: string; board: string; year: number; url: string }[];
     from_ai: boolean;
@@ -101,14 +94,6 @@ const typed = ['match', 'order', 'fill'];
 const done = (q: Question) => !!q.chosen || !!q.response;
 const optionText = (q: Question, text: string) =>
     q.type === 'truefalse' ? (text === 'True' ? t('True') : t('False')) : text;
-/** sourceName is where a question came, such as "SSC · Dhaka Board 2023" or "DU A unit 2022". */
-const sourceName = (s: Source) => {
-    if (s.board) {
-        const exam = s.exam === 'SSC' || s.exam === 'HSC' ? t(s.exam) : s.exam;
-        return `${exam} · ${t('{0} Board {1}', place(s.board), s.year)}`;
-    }
-    return [s.institution, s.unit, s.year].filter(Boolean).join(' ');
-};
 /** askedName is the newest board paper that asked a topic, and how many more did. */
 const askedName = (papers: NonNullable<Question['asked_in']>) =>
     t('{0} Board {1}', place(papers[0].board), papers[0].year) + (papers.length > 1 ? ` +${papers.length - 1}` : '');
@@ -516,15 +501,7 @@ export default function Show({
                                                 }
                                             >
                                                 {q.chapter}
-                                                {q.sources?.map((s) => (
-                                                    <span
-                                                        key={sourceName(s)}
-                                                        className="chip bg-sun text-sun-ink"
-                                                        title={t('This question came in this exam.')}
-                                                    >
-                                                        {sourceName(s)}
-                                                    </span>
-                                                ))}
+                                                <PastExamBadges exams={q.sources} />
                                                 {q.asked_in && (
                                                     <a
                                                         href={q.asked_in[0].url}

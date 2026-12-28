@@ -21,7 +21,7 @@ export default function QuestionCard({ q, children }: { q: AdminQuestion; childr
                 {q.stats_flag && <span className="chip bg-warn-soft text-warn">{flagText[q.stats_flag]}</span>}
                 {q.sources?.map((s) => (
                     <span key={s.id} className="chip bg-line text-mute">
-                        {[s.exam, s.board, s.year].filter(Boolean).join(' ')}
+                        {[s.exam, s.board, s.institution, s.unit, s.year].filter(Boolean).join(' ')}
                     </span>
                 ))}
                 {q.report_count > 0 && <span className="chip bg-bad-soft text-bad">{q.report_count} reports</span>}

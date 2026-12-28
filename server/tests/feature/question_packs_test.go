@@ -211,7 +211,7 @@ func TestALaterFileCorrectsAPacksQuestions(t *testing.T) {
 	client := tests.New(t)
 	queuetest.New(client)
 	first := []actions.PackQuestion{
-		packQuestion("1", "হরিণের পাকস্থলিতে কয়টি প্রকোষ্ট দেখা যায়?", false),
+		packQuestion("1", "হরিণের পাকস্থলিতে কয়টি প্রকোষ্ট দেখা যায়? [D.B-19]", false),
 		packQuestion("2", "ম্যালেরিয়া পরজীবীর বাহক কোন মশকী বলে ধরা হয়?", false),
 		packQuestion("3", "রক্তের কোন উপাদান জীবানু ভক্ষণ করে দেহকে রক্ষা করে?", false),
 		packQuestion("4", "মানবদেহের সবচেয়ে বড় গ্রন্থির নাম কি?", false),
@@ -244,17 +244,19 @@ func TestALaterFileCorrectsAPacksQuestions(t *testing.T) {
 
 	later := make([]actions.PackQuestion, len(first))
 	for i, q := range first {
-		later[i] = packQuestion(q.ID, q.Stem+" (ঠিক করা)", false)
+		later[i] = packQuestion(q.ID, "ঠিক করা: "+q.Stem, false)
 		later[i].Was = &actions.PackWas{Stem: q.Stem, Options: q.Options, Answer: q.Answer}
 	}
 	later[0].Options[0] = "এক"
+	// The site keeps the board exam noted in the text apart from it.
+	first[0].Stem = "হরিণের পাকস্থলিতে কয়টি প্রকোষ্ট দেখা যায়?"
 	later[1].Answer = 3
 	later[3].Doubt = "Its figure is missing."
 	pack := addPack(t, client, later...)
 	if pack.Added != 0 || pack.Repeats != 5 || pack.Corrected != 3 {
 		t.Fatalf("want three questions corrected and none added, got %+v", pack)
 	}
-	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 1", "status": "published", "stem": later[0].Stem, "explanation": "ব্যাখ্যা"})
+	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 1", "status": "published", "stem": "ঠিক করা: " + first[0].Stem, "explanation": "ব্যাখ্যা"})
 	client.AssertDatabaseHas("question_options", db.Values{"text": "এক", "position": 0, "is_correct": false})
 	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 2", "status": "published", "stem": later[1].Stem, "explanation": nil})
 	for i, o := range options("2") {

@@ -2,6 +2,7 @@ package bootstrap
 
 import (
 	"context"
+	"slices"
 	"strings"
 
 	laravel "go.laravel.com"
@@ -169,6 +170,10 @@ func share(r *web.Request) (inertia.Props, error) {
 			hidden, err := portal.Hidden(r, user.TrackSlug())
 			if err != nil {
 				return nil, err
+			}
+			// Plus is not sold to staff, so its page would only send them back to the dashboard.
+			if user.IsStaff() && !slices.Contains(hidden, "/plus") {
+				hidden = append(hidden, "/plus")
 			}
 			props["hiddenPages"] = hidden
 		}

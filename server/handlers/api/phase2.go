@@ -297,6 +297,20 @@ func Pack(r *web.Request) *web.Response {
 	if len(types) > 1 {
 		version += fmt.Sprintf("-t%d", len(types))
 	}
+	// A question's exams can change without the question, such as when a paper loses its reuse rights.
+	type sourceStamp struct {
+		N    int   `db:"n"`
+		Last int64 `db:"last"`
+	}
+	past, err := db.Select[sourceStamp](r, `select cast(count(*) as integer) as n, coalesce(max(question_sources.id), 0) as last
+		from question_sources join questions on questions.id = question_sources.question_id
+		where questions.subject_id = ? and questions.status = ? and questions.origin <> ? and `+models.ShownSourceSQL, subject.ID, models.Published, models.FromAI)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if past[0].N > 0 {
+		version += fmt.Sprintf("-p%d-%d", past[0].N, past[0].Last)
+	}
 	sheetStamps, err := db.Select[stamp](r, `select cast(count(*) as integer) as n, max(sheet_updated_at) as changed
 		from chapters where subject_id = ? and sheet_updated_at is not null`, subject.ID)
 	if err != nil {
@@ -329,7 +343,7 @@ func Pack(r *web.Request) *web.Response {
 	var questions []models.Question
 	// In steps: loading the options of a very large subject at once would pass PostgreSQL's 65,535 parameters a query.
 	for step, err := range model.Query[models.Question]().WhereEq("status", models.Published).WhereIn("type", types).
-		WhereEq("subject_id", subject.ID).With("chapter", "translation").
+		WhereEq("subject_id", subject.ID).With("chapter", "translation").WithQuery("sources", models.ShownSources).
 		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 			return q.OrderBy("position")
 		}).ChunkByID(r, 5000) {

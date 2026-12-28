@@ -106,6 +106,8 @@ type SharedQuestion struct {
 	Stem        string         `json:"stem"`
 	Options     []SharedOption `json:"options"`
 	Explanation *string        `json:"explanation"`
+	// Sources are the real exams the question came in.
+	Sources []models.PastExam `json:"sources,omitempty"`
 }
 
 type SharedOption struct {
@@ -244,13 +246,13 @@ func sharedQuestions(ctx context.Context, ids []int64) (map[int64]*SharedQuestio
 	if len(ids) == 0 {
 		return out, nil
 	}
-	questions, err := PublishedMCQs().With("options", "translation").WhereIn("id", ids).Get(ctx)
+	questions, err := PublishedMCQs().With("options", "translation").WithQuery("sources", models.ShownSources).WhereIn("id", ids).Get(ctx)
 	if err != nil {
 		return nil, err
 	}
 	for _, q := range questions {
 		q = q.In(models.StudyVersion(ctx))
-		s := &SharedQuestion{ID: q.ID, Stem: q.Stem, Explanation: q.Explanation, Options: []SharedOption{}}
+		s := &SharedQuestion{ID: q.ID, Stem: q.Stem, Explanation: q.Explanation, Options: []SharedOption{}, Sources: q.PastExams()}
 		slices.SortFunc(q.Options, func(a, b models.QuestionOption) int { return a.Position - b.Position })
 		for _, o := range q.Options {
 			s.Options = append(s.Options, SharedOption{o.Text, o.IsCorrect})

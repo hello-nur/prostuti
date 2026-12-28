@@ -35,7 +35,9 @@ type StudyCard struct {
 	Parts       []CardPart          `json:"parts"`
 	Explanation *string             `json:"explanation"`
 	Sources     []string            `json:"sources"`
-	BookmarkID  *int64              `json:"bookmark_id"`
+	// PastExams are the same exams as Sources in parts, for a badge in the reader's language.
+	PastExams  []models.PastExam `json:"past_exams"`
+	BookmarkID *int64            `json:"bookmark_id"`
 }
 
 // Card shapes a question loaded with LoadBody for a study page, in the reader's version.
@@ -44,6 +46,7 @@ func Card(ctx context.Context, q models.Question, saved map[int64]*int64) StudyC
 	card := StudyCard{
 		ID: q.ID, Type: q.Type, Stem: q.Stem, Image: ImageURL(ctx, q.ImagePath), Difficulty: q.Difficulty,
 		Explanation: q.Explanation, BookmarkID: saved[q.ID], Options: []CardOption{}, Parts: []CardPart{}, Sources: []string{},
+		PastExams: append([]models.PastExam{}, q.PastExams()...),
 	}
 	if q.Subject != nil {
 		card.Subject, card.SubjectBn = q.Subject.NameEn, q.Subject.NameBn
@@ -59,6 +62,9 @@ func Card(ctx context.Context, q models.Question, saved map[int64]*int64) StudyC
 		card.Parts = append(card.Parts, CardPart{Label: label, Prompt: p.Prompt, ModelAnswer: p.ModelAnswer, Marks: p.Marks})
 	}
 	for _, s := range q.Sources {
+		if q.Origin == models.FromAI {
+			break
+		}
 		card.Sources = append(card.Sources, SourceText(s))
 	}
 

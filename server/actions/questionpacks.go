@@ -48,6 +48,8 @@ type PackQuestion struct {
 	Was *PackWas `json:"was,omitempty"`
 	// Translation is the question in the other version, Bangla or English, with its options in the same order.
 	Translation *PackTranslation `json:"t,omitempty"`
+	// Sources are the board exams noted at the end of the question's text.
+	Sources []SourceInput `json:"-"`
 }
 
 type PackTranslation struct {
@@ -92,6 +94,14 @@ func ReadPack(file io.Reader) (PackHeader, []PackQuestion, error) {
 		var q PackQuestion
 		if err := json.Unmarshal(lines.Bytes(), &q); err != nil || q.ID == "" || len(q.ID) > 60 {
 			return header, nil, fmt.Errorf("line %d of the pack is not a question", n)
+		}
+		stem, tags := models.CutBoardTags(q.Subject, q.Stem)
+		q.Stem = stem
+		if q.Was != nil {
+			q.Was.Stem, _ = models.CutBoardTags(q.Subject, q.Was.Stem)
+		}
+		for _, s := range tags {
+			q.Sources = append(q.Sources, SourceInput{Exam: s.Exam, Board: *s.Board, Year: *s.Year})
 		}
 		questions = append(questions, q)
 	}
