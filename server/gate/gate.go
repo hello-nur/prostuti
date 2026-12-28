@@ -79,12 +79,13 @@ func (HasProfile) Handle(r *web.Request, next web.Next) *web.Response {
 	return web.RedirectRoute("profile.class.edit")
 }
 
-// Verified sends students to verify their number or email first, when admins turned that on. Staff are never held back.
+// Verified sends students to verify their number or email first, when admins turned that on. Staff are never held back,
+// and neither is an admin who is logged in as the student: the code went to the student's phone or email.
 type Verified struct{}
 
 func (Verified) Handle(r *web.Request, next web.Next) *web.Response {
 	user := models.CurrentUser(r)
-	if user == nil || user.IsStaff() {
+	if user == nil || user.IsStaff() || actions.AdminBehind(r) != nil {
 		return next(r)
 	}
 

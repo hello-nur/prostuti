@@ -10,7 +10,7 @@ import type { SharedProps } from '@/types';
 export function useAdminMenu() {
     const page = usePage<SharedProps>();
     const path = menuPath(page.url);
-    const menu = adminMenu(page.props.auth.user!);
+    const menu = adminMenu(page.props.auth.user!, page.props.loginAs?.full === false);
 
     return { path, menu, here: whereIs(menu, path) };
 }

@@ -1171,6 +1171,8 @@ export const bn = {
     'Chapters mastered and strong': 'দক্ষ ও ভালো অধ্যায়',
     'Mock tests, questions answered and how many were right': 'মডেল টেস্ট, উত্তর দেওয়া প্রশ্ন ও কতগুলো সঠিক',
     'A text message every week, if you ask for it': 'চাইলে প্রতি সপ্তাহে একটি এসএমএস',
+    'This stays private while you are logged in as someone else.':
+        'অন্যের হিসেবে লগ ইন থাকলে এটি খোলা বা বদলানো যায় না, এটি ব্যক্তিগত।',
     'What stays private': 'যা গোপন থাকে',
     'Your child’s answers, messages and friends': 'সন্তানের উত্তর, বার্তা ও বন্ধু',
     'Every other student': 'অন্য কোনো শিক্ষার্থী',

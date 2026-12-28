@@ -569,9 +569,10 @@ export default function SettingsPage({
                                     onChange={(v) => setData('login_as_full', v)}
                                 />
                                 <p className="text-xs text-mute">
-                                    On: you can test everything as that user, such as take tests, post and change
-                                    settings, and it counts as theirs. Off: you can only look. Private chats, password,
-                                    phone, email and two-factor stay closed either way.
+                                    On: you can use everything as that user, such as take tests, post, read and write
+                                    private chats and change settings, and it counts as theirs. Off: you can only look,
+                                    and private chats are closed. Password, phone, email and two-factor stay closed
+                                    either way.
                                 </p>
                             </>
                         )}

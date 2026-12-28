@@ -885,9 +885,17 @@ export const groupsOf = (place: AdminPlace) =>
         .filter((g) => g.items.length > 0);
 
 /** The places with the pages this staff member may open, leaving out empty ones. */
-export function adminMenu(user: AuthUser): AdminPlace[] {
+/** Private chats, which stay closed to a Super admin who only looks around as someone else. */
+const fullOnly = ['/admin/chats', '/admin/chat-checks'];
+
+export function adminMenu(user: AuthUser, looksOnly = false): AdminPlace[] {
     return places
-        .map((p) => ({ ...p, items: p.items.filter((i) => i.needs.some((need) => can(user, need))) }))
+        .map((p) => ({
+            ...p,
+            items: p.items.filter(
+                (i) => i.needs.some((need) => can(user, need)) && !(looksOnly && fullOnly.includes(i.href)),
+            ),
+        }))
         .filter((p) => p.items.length > 0);
 }
 

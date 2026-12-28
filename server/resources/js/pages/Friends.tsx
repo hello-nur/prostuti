@@ -106,7 +106,7 @@ export default function Friends({
     /** Whether staff let friends chat. */
     chat_on: boolean;
 }) {
-    const { errors } = usePage<SharedProps & { errors: Record<string, string> }>().props;
+    const { errors, loginAs } = usePage<SharedProps & { errors: Record<string, string> }>().props;
     const add = useForm({ code: '' });
     const friendPages = usePages(friends, 20);
     const challengePages = usePages(challenges, 10);
@@ -211,7 +211,7 @@ export default function Friends({
             <ul className="card mt-2 divide-y divide-line px-4 text-sm">
                 {friendPages.shown.map((f) => (
                     <PersonRow key={f.friendship_id} person={f}>
-                        {chat_on && (
+                        {chat_on && loginAs?.full !== false && (
                             <button
                                 className="btn-pri mr-3 px-3 py-1.5"
                                 aria-label={t('Write to {0}', f.name)}

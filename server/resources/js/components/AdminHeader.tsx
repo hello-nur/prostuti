@@ -106,6 +106,7 @@ function Finder({ user }: { user: AuthUser }) {
 }
 
 function StaffMenu({ user }: { user: AuthUser }) {
+    const visiting = !!usePage<SharedProps>().props.loginAs;
     const { open, setOpen, ref } = usePopover();
     const id = useId();
     const row = `flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-ink hover:bg-pri-soft/60 ${focus}`;
@@ -147,14 +148,18 @@ function StaffMenu({ user }: { user: AuthUser }) {
                             <Icon name="user" className="size-5 text-mute" />
                             My account
                         </Link>
-                        <Link href="/two-factor" className={row}>
-                            <Icon name="shield" className="size-5 text-mute" />
-                            {user.has_two_factor ? 'Two-factor: on' : 'Set up two-factor'}
-                        </Link>
-                        <Link href="/password" className={row}>
-                            <Icon name="key" className="size-5 text-mute" />
-                            {user.has_password ? 'Change password' : 'Add a password'}
-                        </Link>
+                        {!visiting && (
+                            <>
+                                <Link href="/two-factor" className={row}>
+                                    <Icon name="shield" className="size-5 text-mute" />
+                                    {user.has_two_factor ? 'Two-factor: on' : 'Set up two-factor'}
+                                </Link>
+                                <Link href="/password" className={row}>
+                                    <Icon name="key" className="size-5 text-mute" />
+                                    {user.has_password ? 'Change password' : 'Add a password'}
+                                </Link>
+                            </>
+                        )}
                         <Link href={user.track ? '/dashboard' : '/profile/class'} className={row}>
                             <Icon name="external" className="size-5 text-mute" />
                             Student site
