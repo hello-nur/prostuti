@@ -350,6 +350,33 @@ async function run(browser) {
     await app.screenshot({ path: `${OUT}/app-chat-team.png` });
     step('An admin finds any student by name and writes to them');
 
+    // The admin changes a message the student did not see yet, and the student one of theirs in the app.
+    await boss.goto(BASE + '/admin/chats');
+    await boss.getByRole('link', { name: /Salma Akter/ }).click();
+    await boss.getByLabel('Write a message').fill('I will ad it tomorow');
+    await boss.getByRole('button', { name: 'Send', exact: true }).click();
+    await boss.locator('ol').getByText('I will ad it tomorow').click();
+    await boss.getByRole('button', { name: 'Edit', exact: true }).click();
+    await expect(boss.getByLabel('Write a message')).toHaveValue('I will ad it tomorow');
+    await boss.getByLabel('Write a message').fill('I will add it tomorrow');
+    await boss.screenshot({ path: `${OUT}/web-chat-edit.png` });
+    await boss.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(boss.locator('ol').getByText('I will add it tomorrow')).toBeVisible();
+    await expect(boss.locator('ol').getByText(/^edited · \d+:\d\d [AP]M/)).toBeVisible();
+    await expect(boss.getByLabel('Write a message')).toHaveValue('');
+    await shot(boss, 'web-chat-edited');
+    await boss.goto(BASE + '/admin/dashboard'); // so that the next message stays unseen
+    await app.locator('#chText').fill('ধন্যবদ');
+    await app.locator('[data-a="chSend"]').click();
+    await app.locator('[role=log]').getByText('ধন্যবদ').click();
+    await app.getByRole('button', { name: 'সম্পাদনা' }).click();
+    await app.locator('#gpAsk').fill('ধন্যবাদ');
+    await app.locator('#gpOk').click();
+    await expect(app.locator('[role=log]').getByText('ধন্যবাদ', { exact: true })).toBeVisible();
+    await expect(app.locator('[role=log]').getByText(/সম্পাদিত · .* [AP]M/)).toBeVisible();
+    await app.screenshot({ path: `${OUT}/app-chat-edited.png` });
+    step('A message is changed before it is seen');
+
     // Online turns into when they were last here, and each person hides it for themselves, but not from an admin.
     const line = rafi.locator('h2 + p');
     sql(`update chat_members set blocked_at = null`); // the report above stopped this chat
@@ -367,7 +394,7 @@ async function run(browser) {
     sql(`update users set last_seen_at = now() - interval '26 hours' where id = ${mituId}`);
     await boss.goto(BASE + '/admin/chats');
     await boss.getByRole('link', { name: /Miftahul Jannat/ }).click();
-    await expect(boss.locator('h2 + p')).toHaveText(/^Offline · last seen Yesterday, /);
+    await expect(boss.locator('h2 + p')).toHaveText(/^Offline · last seen Yesterday, \d+:\d\d [AP]M$/);
     await shot(boss, 'admin-chat-last-seen');
     await boss.getByRole('button', { name: 'Chat options' }).click();
     await boss.screenshot({ path: `${OUT}/admin-chat-menu.png` });

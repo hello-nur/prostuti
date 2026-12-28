@@ -182,6 +182,14 @@ with sync_playwright() as p:
 
     # One question at a time: the next button, the arrow keys and the list all move between them.
     expect(page.locator("ol > li").nth(1)).to_be_hidden()
+    # On a phone the chat button would cover the way to the next question, so it is not there.
+    chat = page.locator(".chat-bubble")
+    expect(chat).to_be_visible()
+    before = page.viewport_size
+    page.set_viewport_size({"width": 390, "height": 844})
+    expect(page.get_by_role("button", name="Next question")).to_be_visible()
+    expect(chat).to_be_hidden()
+    page.set_viewport_size(before)
     page.get_by_role("button", name="Next question").click()
     expect(page.get_by_text(re.compile(r"^Question 2 of \d+$"))).to_be_visible()
     expect(first).to_be_hidden()

@@ -187,6 +187,13 @@
     --floor: calc(var(--tabbar) + 6rem);
 }
 
+/* On a phone the chat button would cover the steps between questions, also where they end above the footer. */
+@media (width < 64rem) {
+    :root:has([data-question-steps]) .chat-bubble {
+        display: none;
+    }
+}
+
 /* The person's own choice wins over the phone or computer; auto leaves it to them. */
 :root[data-theme='light'] {
     color-scheme: light;
