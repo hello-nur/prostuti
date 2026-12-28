@@ -122,5 +122,6 @@ var All = []db.Migration{
 	{Name: "2026_12_28_000010_create_chat_allowances", Run: createChatAllowances},
 	{Name: "2026_12_28_000011_keep_group_messages_in_one_language", Run: keepGroupMessagesInOneLanguage},
 	{Name: "2026_12_28_000012_move_board_tags_to_sources", Run: moveBoardTagsToSources},
+	{Name: "2026_12_28_000013_add_corrected_to_question_packs", Run: addCorrectedToQuestionPacks},
 	{Name: "2026_12_28_000014_add_edits_to_chat_messages", Run: addEditsToChatMessages},
 }
