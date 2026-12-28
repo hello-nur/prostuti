@@ -7,7 +7,7 @@ type ChatKind string
 const (
 	// ChatFriends is between two students who are friends.
 	ChatFriends ChatKind = "friends"
-	// ChatClass is between a teacher and a student of one of their classes.
+	// ChatClass is between a teacher and a student of one of their classes, or between an admin and any student.
 	ChatClass ChatKind = "class"
 	// ChatStaff is between two people who work here, teachers included.
 	ChatStaff ChatKind = "staff"

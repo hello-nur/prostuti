@@ -147,21 +147,40 @@ func chatKind(ctx context.Context, cfg settings.Settings, a, b *models.User) (mo
 	return models.ChatFriends, nil
 }
 
-func classChat(ctx context.Context, cfg settings.Chats, teacher, student *models.User) (models.ChatKind, error) {
-	if !cfg.Teachers {
-		return "", nil
+// classChat lets a teacher write with the students of their classes, and an admin with any student.
+func classChat(ctx context.Context, cfg settings.Chats, staff, student *models.User) (models.ChatKind, error) {
+	if ok, err := WritesToStudents(ctx, cfg, staff); err != nil || ok {
+		return models.ChatClass, err
 	}
-	access, err := teacher.Access(ctx)
-	if err != nil || !access.Can(permissions.ClassesTeach, models.Anywhere) {
-		return "", err
-	}
-	taught, err := db.SelectOne[bool](ctx, `select exists (select 1 from classrooms c join classroom_members m on m.classroom_id = c.id
-		where c.teacher_id = ? and m.user_id = ?)`, teacher.ID, student.ID)
-	if err != nil || !taught {
+	if ok, err := teaches(ctx, cfg, staff, student); err != nil || !ok {
 		return "", err
 	}
 
 	return models.ChatClass, nil
+}
+
+// teaches reports whether the student is in one of the teacher's classes, and the two may write to each other for that.
+func teaches(ctx context.Context, cfg settings.Chats, teacher, student *models.User) (bool, error) {
+	if !cfg.Teachers {
+		return false, nil
+	}
+	access, err := teacher.Access(ctx)
+	if err != nil || !access.Can(permissions.ClassesTeach, models.Anywhere) {
+		return false, err
+	}
+
+	return db.SelectOne[bool](ctx, `select exists (select 1 from classrooms c join classroom_members m on m.classroom_id = c.id
+		where c.teacher_id = ? and m.user_id = ?)`, teacher.ID, student.ID)
+}
+
+// WritesToStudents reports whether someone is an admin who may write to any student.
+func WritesToStudents(ctx context.Context, cfg settings.Chats, user *models.User) (bool, error) {
+	if !cfg.Students || !user.IsStaff() {
+		return false, nil
+	}
+	access, err := user.Access(ctx)
+
+	return err == nil && access.Can(permissions.ChatsAnswer, models.Anywhere), err
 }
 
 // staffMayChat lets everyone who works here write with admins, panel staff with each other, and teachers with the other
@@ -223,6 +242,20 @@ func ChatContacts(ctx context.Context, user *models.User, text string) ([]ChatCo
 				join users u on u.id = m.user_id where c.teacher_id = ? and u.role = ? and u.blocked_at is null and u.name ilike ? group by u.id`
 		query = "select id, about from (" + query + ") x order by name, id"
 		args = []any{models.StudentRoleSlug, models.StudentRole, user.ID, like, user.ID, models.StudentRole, like}
+		admin, err := WritesToStudents(ctx, cfg.Chats, user)
+		if err != nil {
+			return nil, err
+		}
+		// Only a search finds the other students, because there are too many to list.
+		if admin && strings.TrimSpace(text) != "" {
+			query = "(" + query + `) union all (select u.id, concat_ws(', ', l.name_en, t.name_en, coalesce(c.name_en, nullif(s.institution, '')))
+				from users u left join students s on s.user_id = u.id left join levels l on l.slug = s.level
+				left join tracks t on t.slug = s.track left join schools c on c.id = s.school_id
+				where u.role = ? and u.blocked_at is null and u.name ilike ? and not exists (select 1 from classrooms k
+					join classroom_members m on m.classroom_id = k.id where k.teacher_id = ? and m.user_id = u.id)
+				order by u.name, u.id limit ?)`
+			args = append(args, models.StudentRole, like, user.ID, contactsMost)
+		}
 	}
 	rows, err := db.Select[row](ctx, query, args...)
 	if err != nil {
@@ -273,6 +306,13 @@ func OpenChat(ctx context.Context, user *models.User, otherID int64) (models.Cha
 	if kind == "" {
 		return none, ErrChatPerson
 	}
+	if other.IsStaff() && !user.IsStaff() {
+		if ok, err := mayStart(ctx, cfg.Chats, user, &other); err != nil {
+			return none, err
+		} else if !ok {
+			return none, ErrChatPerson
+		}
+	}
 	low, high, now := min(user.ID, otherID), max(user.ID, otherID), date.Now(ctx)
 
 	var chat models.Chat
@@ -293,6 +333,17 @@ func OpenChat(ctx context.Context, user *models.User, otherID int64) (models.Cha
 	})
 
 	return chat, err
+}
+
+// mayStart reports whether a student may open the chat with someone on the staff: always with their teacher, and with an
+// admin once that admin has opened it.
+func mayStart(ctx context.Context, cfg settings.Chats, student, staff *models.User) (bool, error) {
+	if ok, err := teaches(ctx, cfg, staff, student); err != nil || ok {
+		return ok, err
+	}
+
+	return db.Table("chats").WhereEq("low_id", min(student.ID, staff.ID)).WhereEq("high_id", max(student.ID, staff.ID)).
+		WhereEq("kind", models.ChatClass).Exists(ctx)
 }
 
 // ChatRow is one chat in a person's list.
@@ -358,6 +409,8 @@ type ChatView struct {
 	// Stopped is whether this person stopped messages themselves, and can allow them again.
 	Stopped bool `json:"stopped"`
 	Muted   bool `json:"muted"`
+	// Team tells a student that this is an admin of Prostuti and not their teacher.
+	Team bool `json:"team"`
 	// Online is true only for a friend who shows other students when they are here.
 	Online bool `json:"online"`
 	// Typing is whether the other person is writing right now.
@@ -380,7 +433,9 @@ type chatSides struct {
 	user, other  *models.User
 	open         bool
 	typed, staff bool
-	ready        []settings.ReadyMessage
+	// team is whether the other person is an admin, for a student who is not in a class of theirs.
+	team  bool
+	ready []settings.ReadyMessage
 	// plan holds the limits of the person who opened the chat.
 	plan settings.ChatPlan
 }
@@ -423,12 +478,23 @@ func openSides(ctx context.Context, cfg settings.Settings, user *models.User, ch
 		s.ready = cfg.Chats.ReadyFriends
 		s.typed, err = mayType(ctx, cfg.Chats.TypedFriends, user.ID, s.other.ID)
 	case models.ChatClass:
-		student := user.ID
+		student, on := user.ID, cfg.Chats.TypedTeachers
 		s.ready = cfg.Chats.ReadyStudent
 		if user.IsStaff() {
 			student, s.ready = s.other.ID, cfg.Chats.ReadyTeacher
+			admin, err := WritesToStudents(ctx, cfg.Chats, user)
+			if err != nil {
+				return s, err
+			}
+			on = on || admin
+		} else {
+			taught, err := teaches(ctx, cfg.Chats, s.other, user)
+			if err != nil {
+				return s, err
+			}
+			s.team = !taught && kind == models.ChatClass
 		}
-		s.typed, err = mayType(ctx, cfg.Chats.TypedTeachers, student)
+		s.typed, err = mayType(ctx, on, student)
 	}
 
 	return s, err
@@ -462,7 +528,7 @@ func ViewChat(ctx context.Context, user *models.User, chat *models.Chat, shown i
 	}
 	v := ChatView{
 		ID: chat.ID, Kind: chat.Kind, Name: s.other.Name, Open: s.open, Stopped: s.me.BlockedAt != nil, Muted: s.me.Muted,
-		Typed: s.typed, Ready: s.ready, SeenID: s.them.ReadID,
+		Typed: s.typed, Ready: s.ready, SeenID: s.them.ReadID, Team: s.team,
 	}
 	if s.filesOn(cfg.Chats) {
 		v.Files = &ChatFileRules{Types: chatFileTypes(user), MB: s.plan.FileMB, Hours: s.plan.FileHours}

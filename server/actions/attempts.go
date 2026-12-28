@@ -35,6 +35,8 @@ type NewAttempt struct {
 	Template *models.MockTemplate
 	// Version, when set, picks and shows the questions in this version instead of the student's.
 	Version string
+	// BankOnly leaves out AI-written questions and puts the ones from real exams first.
+	BankOnly bool
 }
 
 // PracticePool is what chapter practice draws from: every type the server marks, since practice shows one question at a
@@ -81,7 +83,10 @@ func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*model
 			if len(part.ChapterIDs) > 0 {
 				pool = pool.WhereIn("chapter_id", part.ChapterIDs)
 			}
-			picked, err := composeSet(ctx, user, version, pool, models.Mock, part.Count)
+			if in.BankOnly {
+				pool = pool.WhereNe("origin", models.FromAI)
+			}
+			picked, err := composeSet(ctx, user, version, pool, models.Mock, part.Count, in.BankOnly)
 			if err != nil {
 				return nil, err
 			}
@@ -102,6 +107,9 @@ func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*model
 		default:
 			base = base.WhereIn("subject_id", in.SubjectIDs)
 		}
+		if in.BankOnly {
+			base = base.WhereNe("origin", models.FromAI)
+		}
 		if in.Difficulty > 0 {
 			base = base.WhereEq("difficulty", in.Difficulty)
 		}
@@ -110,7 +118,7 @@ func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*model
 			// The student narrowed the set themselves, so it is not balanced for them.
 			ids, err = pickFresh(ctx, user, version, FromBank(base, in.Board, in.Year), in.Count)
 		} else {
-			ids, err = composeSet(ctx, user, version, base, in.Mode, in.Count)
+			ids, err = composeSet(ctx, user, version, base, in.Mode, in.Count, in.BankOnly)
 		}
 		if err != nil {
 			return nil, err

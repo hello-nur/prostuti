@@ -291,6 +291,44 @@ func TestStaffWriteToAdminsAndEachOther(t *testing.T) {
 	}
 }
 
+func TestAnAdminFindsAndWritesToAnyStudent(t *testing.T) {
+	client := tests.New(t)
+	admin, checker := client.Create(factories.WithRole(models.AdminRole, models.Scope{})), client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	support := client.Create(factories.WithRole(models.SupportRole, models.Scope{}))
+	student := client.Create(factories.Student)
+	moveTo(t, client, &student, "ssc", "ssc-science")
+	if _, err := db.Table("users").WhereEq("id", student.ID).Update(client.Context(), db.Values{"name": "Miftahul Jannat"}); err != nil {
+		t.Fatal(err)
+	}
+	found := func(u *models.User, text string) bool {
+		t.Helper()
+		page := client.ActingAs(u).Get("/admin/chats?q=" + url.QueryEscape(text)).AssertOK()
+		return strings.Contains(fmt.Sprint(page.Prop[[]map[string]any]("contacts")), "Miftahul Jannat")
+	}
+	if !found(&admin, "mifta") || found(&admin, "") || found(&admin, "nobody") || found(&support, "mifta") {
+		t.Fatal("only an admin who searches should find the student")
+	}
+
+	// The student cannot start the chat, and can answer in it.
+	refuseChat(t, client, &student, &admin, "a student who was not written to")
+	chat := chatWith(t, client, &admin, &student)
+	desk, at := fmt.Sprintf("/admin/chats/%d", chat.ID), fmt.Sprintf("/chats/%d", chat.ID)
+	client.ActingAs(&admin).From(desk).Post(desk+"/messages", say("Your report was fixed. Thank you!")).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&student).Get(at).AssertProp("chat.open", true).AssertProp("chat.team", true).AssertProp("chat.typed", false)
+	client.ActingAs(&student).From(at).Post(at+"/messages", url.Values{"ready": {"0"}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&checker).Get(fmt.Sprintf("/admin/class-chats/%d", chat.ID)).AssertOK()
+
+	// Class 1–5 students get ready-made messages only, from an admin too.
+	moveTo(t, client, &student, "primary", "class-3")
+	client.ActingAs(&admin).From(desk).Post(desk+"/messages", say("Hello")).AssertRedirectBackWithErrors("chat")
+
+	changeGroups(t, client, func(s *settings.Settings) { s.Chats.Students = false })
+	client.ActingAs(&student).Get(at).AssertProp("chat.open", false)
+	if found(&admin, "mifta") {
+		t.Fatal("the switch is off, so the student should not be found")
+	}
+}
+
 func TestStaffTurnEachKindOfChatOnAndOff(t *testing.T) {
 	client := tests.New(t)
 	admin, support, reviewer := client.Create(factories.WithRole(models.AdminRole, models.Scope{})), client.Create(factories.WithRole(models.SupportRole, models.Scope{})), client.Create(factories.WithRole(models.ReviewerRole, models.Scope{}))

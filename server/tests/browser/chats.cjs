@@ -299,6 +299,7 @@ async function run(browser) {
     await rafi.getByLabel('Write a message').fill('I did not understand question 4 of the homework.');
     await rafi.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(rafi.locator('ol').getByText('question 4')).toBeVisible();
+    await rafi.goto(BASE + '/dashboard'); // so that the answer stays unread
     await teacher.goto(BASE + '/teacher/chats');
     await teacher.getByRole('link', { name: /Rafi Hasan/ }).click();
     await teacher.getByLabel('Write a message').fill('Use the second law. I will show it tomorrow.');
@@ -320,6 +321,27 @@ async function run(browser) {
     await expect(boss.getByText('question 4')).toBeVisible();
     step('A teacher writes with a student and the admin, and staff can read the class chat');
 
+    // An admin finds a student who is in no class of theirs, and the student sees who it is.
+    sql(`update users set name = 'Miftahul Jannat' where email = 'mitu.chat@example.com'`);
+    await boss.setViewportSize(PHONE.viewport);
+    await boss.goto(BASE + '/admin/chats');
+    await boss.getByLabel('Search by name').fill('Mifta');
+    await boss.getByRole('button', { name: 'Search', exact: true }).last().click();
+    await expect(boss.getByRole('button', { name: 'Write to Miftahul Jannat' })).toBeVisible();
+    await boss.screenshot({ path: `${OUT}/admin-find-student-phone.png` });
+    await boss.getByRole('button', { name: 'Write to Miftahul Jannat' }).click();
+    await boss.getByLabel('Write a message').fill('Your report was fixed. Thank you!');
+    await boss.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(boss.locator('ol').getByText('Your report was fixed')).toBeVisible();
+    await boss.setViewportSize(DESK.viewport);
+    await app.goto(APP);
+    await app.locator('.bubble').click();
+    await app.locator('[data-a="chOpen"]', { hasText: 'Prostuti Owner' }).click();
+    await expect(app.locator('#dmSub')).toHaveText('প্রস্তুতি টিম');
+    await expect(app.locator('[role=log]').getByText('Your report was fixed')).toBeVisible();
+    await app.screenshot({ path: `${OUT}/app-chat-team.png` });
+    step('An admin finds any student by name and writes to them');
+
     // The floating button is on every page but the chats, and says how many have something new.
     const bubble = rafi.getByRole('link', { name: 'Messages, 1 new', exact: true });
     await rafi.goto(BASE + '/dashboard');
@@ -337,7 +359,7 @@ async function run(browser) {
     sql(`insert into chat_messages (chat_id, user_id, kind, body, created_at, updated_at)
         select c.id, ${rafiId}, 'text', 'Line ' || n, now() - interval '1 day', now() from chats c, generate_series(1, 90) n
         where c.kind = 'friends' order by n`);
-    const friends = await rafi.goto(BASE + '/chats').then(() => rafi.getByRole('link', { name: /মিতু রহমান/ }));
+    const friends = await rafi.goto(BASE + '/chats').then(() => rafi.getByRole('link', { name: /Miftahul Jannat/ }));
     await friends.click();
     await expect(rafi.locator('ol').getByText('Line 90', { exact: true })).toBeInViewport();
     await rafi.getByRole('button', { name: 'Show older messages' }).click();
@@ -348,7 +370,7 @@ async function run(browser) {
     await app.goto(APP);
     await app.emulateMedia({ colorScheme: 'dark' });
     await app.evaluate("window.__pushOpen('/chats')");
-    await app.locator('[data-a="chOpen"]').first().click();
+    await app.locator('[data-a="chOpen"]', { hasText: 'Rafi Hasan' }).click();
     const line = (n) => app.locator('[role=log]').getByText('Line ' + n, { exact: true });
     await expect(line(90)).toBeInViewport();
     await app.screenshot({ path: `${OUT}/app-chat-dark.png` });
