@@ -261,3 +261,29 @@ func TestStaffCheckTheTopicsAndHideWrongOnes(t *testing.T) {
 		t.Errorf("want 6 papers a day, got %d (%v)", cfg.AskedPapersPerDay, err)
 	}
 }
+
+func TestBoardPapersWaitWhenTheDaysShareOfTheAIIsUsed(t *testing.T) {
+	client := tests.New(t)
+	papersADay(t, client, 3)
+	cfg, err := settings.Get(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.Pool.DailyTokens = 1000
+	if err := settings.Save(client.Context(), cfg, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := model.Create(client.Context(), &models.AIRequest{Provider: "groq", Model: "openai/gpt-oss-120b", Purpose: ai.PaperRead, Tokens: 1000}); err != nil {
+		t.Fatal(err)
+	}
+	student := client.Create(factories.Student)
+	giveKey(t, client, student.ID)
+	fake := httpclienttest.New(client).Respond("api.groq.com/*", writingAI(t, 3))
+
+	askForSet(client, &student, chapterOf(t, client, "ssc_phy", 2), "3", "3")
+	if set := latestAttempt(t, client, student.ID); set.Total != 3 {
+		t.Fatalf("want the student's own set made all the same, got %+v", set)
+	}
+	client.AssertDatabaseCount("asked_papers", 0)
+	fake.AssertNotSent(func(r *httpclienttest.Request) bool { return strings.Contains(string(r.Body), "browser_search") })
+}

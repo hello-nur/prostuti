@@ -223,7 +223,7 @@ func PlanPools(ctx context.Context, limit int) ([]PoolOrder, error) {
 	if over, err := PoolOverBudget(ctx, client, cfg.Pool); err != nil || over {
 		return nil, err
 	}
-	if spent, err := poolDaySpent(ctx, cfg.Pool); err != nil || spent {
+	if spent, err := PoolDaySpent(ctx, cfg.Pool); err != nil || spent {
 		return nil, err
 	}
 	chapters, err := PoolChapters(ctx, cfg.Pool.Subjects, cfg.Pool)
@@ -345,11 +345,11 @@ var ErrPoolDay = errors.New("the pools' share of today's AI tokens is used up: t
 
 // dayPurposes count towards the tokens a day of pools. Reading textbooks is left out: Gemini does it, and the limit a day
 // that students share is Groq's.
-var dayPurposes = []string{ai.PoolWrite, ai.PoolExamine, ai.PackCheck, ai.PackExplain}
+var dayPurposes = []string{ai.PoolWrite, ai.PoolExamine, ai.PackCheck, ai.PackExplain, ai.PaperRead}
 
-// poolDaySpent reports whether the pools' own work must stop for today. While questions wait that staff sent to the AI, it
+// PoolDaySpent reports whether the work done ahead of time must stop for today, looking up board papers included. While questions wait that staff sent to the AI, it
 // leaves them the last quarter of the day's tokens, or they would hardly get a turn.
-func poolDaySpent(ctx context.Context, p settings.Pool) (bool, error) {
+func PoolDaySpent(ctx context.Context, p settings.Pool) (bool, error) {
 	if p.DailyTokens <= 0 {
 		return false, nil
 	}
@@ -406,7 +406,7 @@ func PoolTurn(ctx context.Context, p settings.Pool) error {
 	if full, err := GroqDayFull(ctx); err != nil || full {
 		return cmp.Or(err, ErrPoolDay)
 	}
-	if spent, err := poolDaySpent(ctx, p); err != nil || spent {
+	if spent, err := PoolDaySpent(ctx, p); err != nil || spent {
 		return cmp.Or(err, ErrPoolDay)
 	}
 

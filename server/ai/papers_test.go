@@ -1,6 +1,9 @@
 package ai
 
-import "testing"
+import (
+	"errors"
+	"testing"
+)
 
 func TestOnlyThePageOfAWholeBoardPaperProvesItsBoardAndYear(t *testing.T) {
 	b := PaperBrief{Exam: "SSC", Board: "Dhaka", Year: 2024}
@@ -42,5 +45,16 @@ func TestOnlyThePageOfAWholeBoardPaperProvesItsBoardAndYear(t *testing.T) {
 	}
 	if _, ok := b.proof("https://a.test/paper", found, nil); ok {
 		t.Error("want a page that was only listed refused")
+	}
+}
+
+func TestAGlanceAtTheRightPageIsNotTheSameAsNoPage(t *testing.T) {
+	b := PaperBrief{Exam: "SSC", Board: "Dhaka", Year: 2024}
+	found := []page{{"SSC 2024 Dhaka Board Physics", "https://a.test/right"}, {"SSC Physics suggestion", "https://a.test/wrong"}}
+	if err := b.noPaper(found, []string{"https://a.test/right"}); !errors.Is(err, errGlance) || !errors.Is(err, ErrNoPaper) {
+		t.Errorf("want a second look at the right page, got %v", err)
+	}
+	if err := b.noPaper(found, []string{"https://a.test/wrong"}); errors.Is(err, errGlance) || !errors.Is(err, ErrNoPaper) {
+		t.Errorf("want no second look at a wrong page, got %v", err)
 	}
 }
