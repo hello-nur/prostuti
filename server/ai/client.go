@@ -94,6 +94,8 @@ type Request struct {
 	Images []Image
 	// by receives the provider that answered.
 	by *string
+	// not is a provider that must not answer, because it did so before.
+	not string
 	// browse lets the model search the web first, and receives the pages it found and those it opened.
 	browse func(steps []browserTool, tokens int)
 }
@@ -153,6 +155,9 @@ func (c *Client) JSON(ctx context.Context, req Request, check func(text string) 
 	if chosen {
 		// The admin's choice takes the place of the one written in the code.
 		req.Prefer, req.Only = "", false
+	}
+	if req.not != "" {
+		routed = slices.DeleteFunc(routed, func(one call) bool { return one.provider == req.not })
 	}
 	if len(routed) == 0 {
 		return "", ErrNotConfigured

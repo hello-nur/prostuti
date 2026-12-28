@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -21,7 +22,7 @@ import (
 )
 
 // CheckAnswers has the AI go over the questions staff chose in Admin → Fix wrong answers. It solves them without their
-// answers. Where it comes to another answer, a second call solves them again, and only two that agree change the answer.
+// answers. Where it comes to another answer, another AI solves them again, and only two that agree change the answer.
 type CheckAnswers struct{}
 
 func (CheckAnswers) JobName() string { return "questions.check-answers" }
@@ -135,56 +136,56 @@ func checkAnswers(ctx context.Context, client *ai.Client) (bool, error) {
 			texts[i].Options = append(texts[i].Options, o.Text)
 		}
 	}
-	solved, by, err := firstAnswers(ctx, client, checks, subject.NameEn, level, strings.Join(chapters, "; "), texts)
+	solved, err := firstAnswers(ctx, client, checks, subject.NameEn, level, strings.Join(chapters, "; "), texts)
 	if err != nil {
 		return false, err
 	}
 
 	// A question students have needs no second look when the first agrees; one in the review queue does before they get it.
-	var again []int
-	for i, c := range checks {
-		answer, ok := solved[i]
-		if ok && (c.Question.Status != models.Published || !isRight(*c.Question, answer)) {
-			again = append(again, i)
-		}
-	}
-	second := map[int]ai.Solution{}
+	// The second look is by another AI, so the questions go by who solved them first.
+	again := map[string][]int{}
 	var failed error
-	if len(again) > 0 {
-		doubted := make([]ai.QuestionText, len(again))
-		for i, at := range again {
-			doubted[i] = texts[at]
-		}
-		var found map[int]ai.Solution
-		found, failed = client.SecondOpinion(ctx, by, subject.NameEn, level, strings.Join(chapters, "; "), doubted)
-		for i, s := range found {
-			second[again[i]] = s
-		}
-	}
 	for i, c := range checks {
 		first, ok := solved[i]
-		other, looked := second[i]
-		if failed != nil && slices.Contains(again, i) {
+		switch {
+		case !ok:
+			failed = errors.Join(failed, leftOut(ctx, c))
+		case c.Question.Status == models.Published && isRight(*c.Question, first.Option):
+			failed = errors.Join(failed, actions.SettleAnswerCheck(ctx, c, *c.Question, judge(*c.Question, first.Option, ai.Solution{Correct: first.Option}, false)))
+		default:
+			again[first.By] = append(again[first.By], i)
+		}
+	}
+	for by, places := range again {
+		doubted := make([]ai.QuestionText, len(places))
+		for i, at := range places {
+			doubted[i] = texts[at]
+		}
+		second, other, err := client.SecondOpinion(ctx, by, subject.NameEn, level, strings.Join(chapters, "; "), doubted)
+		if err != nil {
+			failed = errors.Join(failed, err)
 			continue
 		}
-		if !ok || (slices.Contains(again, i) && !looked) {
-			if c.Tries+1 < answerTries {
-				if err := model.Update(ctx, &checks[i], db.Values{"tries": c.Tries + 1}); err != nil {
-					return false, err
-				}
-				continue
+		for i, at := range places {
+			c := checks[at]
+			if s, ok := second[i]; ok {
+				failed = errors.Join(failed, actions.SettleAnswerCheck(ctx, c, *c.Question, judge(*c.Question, solved[at].Option, s, other)))
+			} else {
+				failed = errors.Join(failed, leftOut(ctx, c))
 			}
-			first, other = ai.Unsolved, ai.Solution{Correct: ai.Unsolved}
-		}
-		if ok && !slices.Contains(again, i) {
-			other.Correct = first
-		}
-		if err := actions.SettleAnswerCheck(ctx, c, *c.Question, judge(*c.Question, first, other)); err != nil {
-			return false, err
 		}
 	}
 
 	return failed == nil, failed
+}
+
+// leftOut counts that the AI said nothing about a question. After a few times a reviewer gets it.
+func leftOut(ctx context.Context, c models.AnswerCheck) error {
+	if c.Tries+1 < answerTries {
+		return model.Update(ctx, &c, db.Values{"tries": c.Tries + 1})
+	}
+
+	return actions.SettleAnswerCheck(ctx, c, *c.Question, judge(*c.Question, ai.Unsolved, ai.Solution{Correct: ai.Unsolved}, false))
 }
 
 // firstAnswer is what an AI answered to a question before the second call.
@@ -195,40 +196,40 @@ type firstAnswer struct {
 
 // firstAnswers has the AI solve questions, by their place, and says which AI did. An answer is kept until its question is
 // settled, so when the second call fails, the next run does not ask for the first again.
-func firstAnswers(ctx context.Context, client *ai.Client, checks []models.AnswerCheck, subject, level, chapters string, texts []ai.QuestionText) (map[int]int, string, error) {
-	solved, by := map[int]int{}, ""
+func firstAnswers(ctx context.Context, client *ai.Client, checks []models.AnswerCheck, subject, level, chapters string, texts []ai.QuestionText) (map[int]firstAnswer, error) {
+	solved := map[int]firstAnswer{}
 	var ask []ai.QuestionText
 	var places []int
 	for i, c := range checks {
 		first, found, err := cache.Get[firstAnswer](ctx, firstKey(c))
 		if err != nil {
-			return nil, "", err
+			return nil, err
 		}
 		if found {
-			solved[i], by = first.Option, first.By
+			solved[i] = first
 			continue
 		}
 		ask, places = append(ask, texts[i]), append(places, i)
 	}
 	if len(ask) == 0 {
-		return solved, by, nil
+		return solved, nil
 	}
 	full, err := actions.GroqDayFull(ctx)
 	if err != nil {
-		return nil, "", err
+		return nil, err
 	}
 	fresh, by, err := client.FirstAnswer(ctx, full, subject, level, chapters, ask)
 	if err != nil {
-		return nil, "", err
+		return nil, err
 	}
 	for i, option := range fresh {
-		solved[places[i]] = option
-		if err := cache.Put(ctx, firstKey(checks[places[i]]), firstAnswer{option, by}, firstKept); err != nil {
-			return nil, "", err
+		solved[places[i]] = firstAnswer{option, by}
+		if err := cache.Put(ctx, firstKey(checks[places[i]]), solved[places[i]], firstKept); err != nil {
+			return nil, err
 		}
 	}
 
-	return solved, by, nil
+	return solved, nil
 }
 
 // firstKey changes with the question, so an edited one is solved anew.
@@ -257,22 +258,34 @@ func isRight(q models.Question, option int) bool {
 	return option >= 0 && option < len(q.Options) && q.Options[option].IsCorrect
 }
 
-// judge weighs the AI's two answers. Both must name the same option, except that one is enough to keep the answer of a
-// question students have.
-func judge(q models.Question, first int, second ai.Solution) actions.Verdict {
+// bangla are the subjects of Bangla language and literature. AIs are weakest there, in pronunciation, spelling and grammar
+// above all, and tend to share their mistakes.
+var bangla = regexp.MustCompile(`(^|_)(ban1?|soho)$`)
+
+// judge weighs the AI's two answers, where other tells that two different AIs gave them. One is enough to keep the answer of a
+// question students have. To give students a question from the review queue, or another answer, two different ones must
+// agree, and in Bangla only a person changes an answer.
+func judge(q models.Question, first int, second ai.Solution, other bool) actions.Verdict {
 	name := func(option int) string {
 		if option < 0 || option >= len(q.Options) {
 			return "no single right option"
 		}
 		return q.Options[option].Text
 	}
+	unsure := func(note string) actions.Verdict {
+		return actions.Verdict{Result: models.CheckUnsure, Note: note}
+	}
 	switch {
 	case q.Status == models.Published && isRight(q, second.Correct):
 		return actions.Verdict{Result: models.CheckAgreed, Option: second.Correct, Note: "The AI answered it without seeing the key and agreed."}
 	case first != second.Correct || first < 0 || first >= len(q.Options):
-		return actions.Verdict{Result: models.CheckUnsure, Note: fmt.Sprintf("The AI could not settle the answer. It found: %s; then: %s.", name(first), name(second.Correct))}
+		return unsure(fmt.Sprintf("The AI could not settle the answer. It found: %s; then: %s.", name(first), name(second.Correct)))
+	case !other:
+		return unsure(fmt.Sprintf("Only one AI could check it. It found: %s.", name(first)))
 	case isRight(q, first):
-		return actions.Verdict{Result: models.CheckAgreed, Option: first, Note: "The AI answered it without seeing the key and agreed."}
+		return actions.Verdict{Result: models.CheckAgreed, Option: first, Note: "Two different AIs answered it without seeing the key and agreed."}
+	case q.Subject != nil && bangla.MatchString(q.Subject.Slug):
+		return unsure(fmt.Sprintf("Two AIs found another answer: %s. In Bangla they are often wrong, so please check it. %s", name(first), second.Reason))
 	default:
 		was := ""
 		for _, o := range q.Options {
@@ -280,6 +293,6 @@ func judge(q models.Question, first int, second ai.Solution) actions.Verdict {
 				was = o.Text
 			}
 		}
-		return actions.Verdict{Result: models.CheckFixed, Option: first, Reason: second.Reason, Note: fmt.Sprintf("The AI answered it twice without seeing the key and changed the answer from %s to %s.", was, name(first))}
+		return actions.Verdict{Result: models.CheckFixed, Option: first, Reason: second.Reason, Note: fmt.Sprintf("Two different AIs answered it without seeing the key and changed the answer from %s to %s.", was, name(first))}
 	}
 }
