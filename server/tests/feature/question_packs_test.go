@@ -207,6 +207,71 @@ func TestALaterFileExplainsAPacksQuestions(t *testing.T) {
 	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 3", "status": "published", "explanation": nil})
 }
 
+func TestALaterFileCorrectsAPacksQuestions(t *testing.T) {
+	client := tests.New(t)
+	queuetest.New(client)
+	first := []actions.PackQuestion{
+		packQuestion("1", "হরিণের পাকস্থলিতে কয়টি প্রকোষ্ট দেখা যায়?", false),
+		packQuestion("2", "ম্যালেরিয়া পরজীবীর বাহক কোন মশকী বলে ধরা হয়?", false),
+		packQuestion("3", "রক্তের কোন উপাদান জীবানু ভক্ষণ করে দেহকে রক্ষা করে?", false),
+		packQuestion("4", "মানবদেহের সবচেয়ে বড় গ্রন্থির নাম কি?", false),
+		packQuestion("5", "উদ্ভিদের কোন অংশ থেকে মূলরোম বের হয়?", false),
+	}
+	addPack(t, client, first...)
+	explain := func(n string) {
+		if _, err := db.Table("questions").WhereEq("source_note", "Open Set · "+n).Update(client.Context(), db.Values{"explanation": "ব্যাখ্যা"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	explain("1")
+	explain("2")
+	// Staff approved 3 and reworded 5, so the file leaves them as they are.
+	reviewer := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	if _, err := db.Table("questions").WhereEq("source_note", "Open Set · 3").Update(client.Context(), db.Values{"reviewed_by": reviewer.ID}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Table("questions").WhereEq("source_note", "Open Set · 5").Update(client.Context(), db.Values{"stem": "মূলরোম কোথা থেকে বের হয়?"}); err != nil {
+		t.Fatal(err)
+	}
+	options := func(n string) []models.QuestionOption {
+		question, err := model.Query[models.Question]().With("options").WhereEq("source_note", "Open Set · "+n).First(client.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return question.Options
+	}
+	before := options("2")
+
+	later := make([]actions.PackQuestion, len(first))
+	for i, q := range first {
+		later[i] = packQuestion(q.ID, q.Stem+" (ঠিক করা)", false)
+		later[i].Was = &actions.PackWas{Stem: q.Stem, Options: q.Options, Answer: q.Answer}
+	}
+	later[0].Options[0] = "এক"
+	later[1].Answer = 3
+	later[3].Doubt = "Its figure is missing."
+	pack := addPack(t, client, later...)
+	if pack.Added != 0 || pack.Repeats != 5 || pack.Corrected != 3 {
+		t.Fatalf("want three questions corrected and none added, got %+v", pack)
+	}
+	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 1", "status": "published", "stem": later[0].Stem, "explanation": "ব্যাখ্যা"})
+	client.AssertDatabaseHas("question_options", db.Values{"text": "এক", "position": 0, "is_correct": false})
+	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 2", "status": "published", "stem": later[1].Stem, "explanation": nil})
+	for i, o := range options("2") {
+		if o.ID != before[i].ID || o.IsCorrect != (o.Position == 3) {
+			t.Fatalf("want the fourth option right and every option to keep its number, got %+v", o)
+		}
+	}
+	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 3", "stem": first[2].Stem})
+	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 4", "status": "review", "stem": later[3].Stem, "examiner_note": later[3].Doubt})
+	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 5", "stem": "মূলরোম কোথা থেকে বের হয়?"})
+
+	// The same file once more finds nothing left to correct.
+	if again := addPack(t, client, later...); again.Corrected != 0 || again.Added != 0 {
+		t.Fatalf("want nothing corrected twice, got %+v", again)
+	}
+}
+
 func TestTheAIExplainsQuestionsStudentsMissed(t *testing.T) {
 	client := tests.New(t)
 	queuetest.New(client)
