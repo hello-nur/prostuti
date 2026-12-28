@@ -141,7 +141,7 @@ func TestClassOneToFiveStudentsAreOnlyInGroupsOfTheirFriends(t *testing.T) {
 	posts := groupPath(young, "/posts")
 	client.ActingAs(&child).From(groupPath(young, "")).Post(posts, url.Values{"body": {"Hello everyone"}}).AssertRedirectBackWithErrors("group")
 	client.ActingAs(&child).From(groupPath(young, "")).Post(posts, url.Values{"ready": {"0"}}).AssertRedirectBackWithoutErrors()
-	client.ActingAs(&child).Get(groupPath(young, "")).AssertProp("group.feed.typed", false).AssertProp("group.feed.posts.0.body", "Well done!")
+	client.ActingAs(&child).Get(groupPath(young, "")).AssertProp("group.feed.typed", false).AssertProp("group.feed.posts.0.body", settings.DefaultGroups().Ready[0].Bn)
 
 	// A group from before this rule that mixes ages loses typing for everyone, and staff see it first.
 	typed := groupPath(old, "/posts")

@@ -386,6 +386,11 @@ async function run(browser) {
     await expect(app.locator('.gpics img')).toHaveCount(2);
     await app.waitForTimeout(3000);
     await shot(app, 'app-group');
+    await app.locator('[data-a="gpQuick"]').click();
+    await app.locator('[data-a="gpReady"]').first().click();
+    await leader.reload();
+    await expect(leader.getByText('দারুণ করেছ!')).toBeVisible();
+    step('A ready-made message sent in Bangla stays in Bangla for a reader who uses English');
     await part('people');
     await app.locator('[data-a="gpMember"]').first().click();
     await app.getByRole('button', { name: 'মডারেটর বানাও' }).click();

@@ -45,6 +45,8 @@ type GroupPostInput struct {
 	ChapterID  *int64
 	QuestionID *int64
 	Files      []ChatUpload
+	// Language is bn or en, for a ready-made message. It stays in it for everyone.
+	Language string
 }
 
 // GroupFeed is a group's posts as one member sees them.
@@ -384,7 +386,10 @@ func fillPost(ctx context.Context, cfg settings.Settings, group *models.StudyGro
 			return ErrPostEmpty
 		}
 		m := cfg.Groups.Ready[*in.Ready]
-		post.Kind, post.Body, post.BodyBn = models.GroupReady, m.En, &m.Bn
+		post.Kind, post.Body = models.GroupReady, m.En
+		if in.Language == "bn" {
+			post.Body = m.Bn
+		}
 
 		return nil
 	}
