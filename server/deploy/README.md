@@ -65,11 +65,11 @@ On a fresh Ubuntu or Debian server, as root:
 sudo -u prostuti /opt/prostuti/server/deploy/deploy.sh
 ```
 
-It pulls the code, installs frontend packages, builds the server and the frontend, migrates and seeds the database, puts the new version in place, restarts `prostuti-web` and `prostuti-worker`, and checks that `/up` answers. It stops at the first failing step and prints `DEPLOY FAILED` with the step's name. When it finishes, the admin Overview shows the time and commit under **Site health**.
+It pulls the code, goes on with the script it just pulled, installs frontend packages, builds the server and the frontend, migrates and seeds the database, puts the new version in place, restarts `prostuti-web` and `prostuti-worker`, and checks that `/up` answers. It stops at the first failing step and prints `DEPLOY FAILED` with the step's name. When it finishes, the admin Overview shows the time and commit under **Site health**.
 
 The new server and frontend are built beside the live ones, as `prostuti.new` and `public/build.new`, and swapped in only after the database is migrated and seeded. A deploy that fails before the swap leaves the live site on the version it had, and the script says so: fix the problem and deploy again, without a rollback. Just before the swap it keeps the running version as `prostuti.prev` and `public/build.prev`.
 
-Settings: `APP_DIR` (default: the folder above this script) `HEALTH_URL` (default `http://127.0.0.1:8000/up`; change it if `SERVER_PORT` is not 8000) and `HEALTH_WAIT`, the seconds to wait for it (default 120). If `/up` does not answer in time, the script shows the last error and warns when `prostuti-web` crashed and systemd started it again; the site may still come up by itself, so check it and run the deploy again to record it.
+Settings: `APP_DIR` (default: the folder above this script) `HEALTH_URL` (default: `/up` on the port that `prostuti-web` listens on) and `HEALTH_WAIT`, the seconds to wait for it (default 120). If `/up` does not answer in time, the script shows the last error and warns when `prostuti-web` crashed and systemd started it again; the site may still come up by itself, so check it and run the deploy again to record it.
 
 ## Deploy from GitHub
 
