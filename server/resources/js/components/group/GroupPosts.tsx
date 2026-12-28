@@ -10,6 +10,7 @@ import More, { type Choice } from '@/components/group/More';
 import type { Group, GroupFile, Post, SubjectOption } from '@/components/group/types';
 import Icon from '@/components/Icon';
 import MathText from '@/components/MathText';
+import PastExamBadges from '@/components/PastExamBadges';
 import { acceptFiles, readyFile, sizeText } from '@/lib/chatFiles';
 import { say, t } from '@/lib/lang';
 import type { SharedProps } from '@/types';
@@ -735,6 +736,11 @@ function SharedQuestion({ question }: { question: NonNullable<Post['question']> 
     const [open, setOpen] = useState(false);
     return (
         <div className="mt-2 rounded-xl border border-line p-3 text-sm">
+            {question.sources && (
+                <p className="mb-2 flex flex-wrap gap-2">
+                    <PastExamBadges exams={question.sources} />
+                </p>
+            )}
             <p className="font-medium">
                 <MathText text={question.stem} />
             </p>

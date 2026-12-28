@@ -221,6 +221,8 @@ export const bn = {
     'A board paper asked about this topic. The question itself is new. Opens the page that shows the paper.':
         'বোর্ড পরীক্ষায় এই টপিক থেকে প্রশ্ন এসেছে। এই প্রশ্নটি নতুন। চাপ দিলে প্রশ্নপত্রের পেজটি খুলবে।',
     '{0} Board {1}': '{0} বোর্ড {1}',
+    '{0} unit': '{0} ইউনিট',
+    'Test exam': 'টেস্ট পরীক্ষা',
     'This question came in this exam.': 'প্রশ্নটি এই পরীক্ষায় এসেছিল।',
     'Difficulty: {0}': 'মান: {0}',
     'Important chapter': 'গুরুত্বপূর্ণ অধ্যায়',

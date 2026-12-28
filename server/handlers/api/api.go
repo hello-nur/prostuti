@@ -194,6 +194,8 @@ type apiQuestion struct {
 	Difficulty  int      `json:"difficulty"`
 	CheckedBy   string   `json:"checked_by,omitempty"`
 	TopicID     *int64   `json:"topic_id,omitempty"`
+	// Sources are the real exams the question came in.
+	Sources []models.PastExam `json:"sources,omitempty"`
 
 	// Type and the fields after it are sent only for types other than MCQ, to apps that asked for them.
 	Type      models.QuestionType `json:"type,omitempty"`
@@ -235,6 +237,7 @@ func toAPI(r *web.Request, link func(*string) *string, q models.Question, subjec
 	out := apiQuestion{
 		ID: q.ID, Subject: subject, Chapter: chapter, Question: q.Stem,
 		Options: options, Answer: answer, Explanation: q.Explanation, Difficulty: q.Difficulty, TopicID: q.TopicID,
+		Sources: q.PastExams(),
 	}
 	if q.Type == models.MCQ || q.Type == "" {
 		return out
@@ -289,6 +292,7 @@ func Questions(r *web.Request) *web.Response {
 		WhereEq("status", models.Published).
 		WhereIn("type", askedTypes(query.Types)).
 		With("chapter", "translation").
+		WithQuery("sources", models.ShownSources).
 		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 			return q.OrderBy("position")
 		})

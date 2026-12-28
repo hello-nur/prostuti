@@ -68,6 +68,7 @@ func TrialQuestions(ctx context.Context, trackIDs []int64, mode string, rules se
 	subjects := db.Table("subject_track").WhereIn("track_id", trackIDs).Select("subject_id")
 	questions, err := models.InVersion(PublishedMCQs(), version).
 		With("subject", "translation").
+		WithQuery("sources", models.ShownSources).
 		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 			return q.OrderBy("position")
 		}).

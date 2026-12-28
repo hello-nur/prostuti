@@ -21,10 +21,10 @@ import (
 )
 
 // Columns are the sheet's columns in order. Exam, board and year are optional and mark a past board or admission
-// question. Type is optional too and defaults to mcq: truefalse takes True or False as the answer; fill lists accepted
+// question; institution and unit, at the end, name the university, such as RU and A. Type is optional too and defaults to mcq: truefalse takes True or False as the answer; fill lists accepted
 // answers in the option columns; order lists the steps in their right order; match writes each pair as "left = right".
 // Picture and listening questions need uploads, so they are made in the editor.
-var Columns = []string{"subject", "chapter", "question", "option_a", "option_b", "option_c", "option_d", "answer", "explanation", "difficulty", "exam", "board", "year", "type"}
+var Columns = []string{"subject", "chapter", "question", "option_a", "option_b", "option_c", "option_d", "answer", "explanation", "difficulty", "exam", "board", "year", "type", "institution", "unit"}
 
 func Create(r *web.Request) *web.Response {
 	return inertia.Render("Admin/Questions/Import", inertia.Props{"columns": Columns, "boards": models.Boards, "exams": models.SourceExams})
@@ -227,11 +227,12 @@ func parseRow(record []string, chapters map[chapterKey]models.Chapter) (actions.
 	}
 
 	var sources []actions.SourceInput
-	if cell(10) != "" || cell(11) != "" || cell(12) != "" {
+	if cell(10) != "" || cell(11) != "" || cell(12) != "" || cell(14) != "" || cell(15) != "" {
 		source, err := parseSource(cell(10), cell(11), cell(12))
 		if err != nil {
 			return actions.QuestionInput{}, err
 		}
+		source.Institution, source.Unit = cell(14), cell(15)
 		sources = append(sources, source)
 	}
 

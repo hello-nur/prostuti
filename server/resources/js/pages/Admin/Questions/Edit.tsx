@@ -575,7 +575,7 @@ export default function Edit({
                                     <input
                                         className="field"
                                         aria-label="Institution"
-                                        placeholder="University or school"
+                                        placeholder="University, like RU"
                                         value={s.institution}
                                         onChange={(e) => setSource(i, { institution: e.target.value })}
                                     />
@@ -609,6 +609,10 @@ export default function Edit({
                                 </div>
                             ))}
                         </div>
+                        <p className="mt-1 text-xs text-mute">
+                            Students see each one as a badge, such as RU-2021, once it has a year and a board or
+                            university.
+                        </p>
                         {fieldError('sources') && <p className="mt-1 text-sm text-bad">{fieldError('sources')}</p>}
                         {data.sources.some((s) => s.paper_id) && (
                             <p className="mt-1 text-xs text-mute">

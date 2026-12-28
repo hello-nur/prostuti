@@ -1,3 +1,4 @@
+import type { PastExam } from '@/types';
 export interface Member {
     id: ID;
     name: string;
@@ -89,6 +90,7 @@ export interface Post {
         stem: string;
         options: { text: string; is_correct: boolean }[];
         explanation: string | null;
+        sources?: PastExam[];
     } | null;
     files: GroupFile[] | null;
     comments: Post[];
