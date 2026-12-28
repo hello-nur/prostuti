@@ -3,6 +3,7 @@ package feature_test
 import (
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"net/url"
 	"strings"
 	"testing"
@@ -61,6 +62,14 @@ func TestTheAIFixesWrongAnswersStaffSendIt(t *testing.T) {
 	page.Post("/admin/answer-checks", url.Values{"group": {"doubtful"}, "count": {"50"}}).AssertRedirectBackWithErrors("count")
 	page.Post("/admin/answer-checks", url.Values{"group": {"unchecked"}, "count": {"50"}}).AssertRedirectBackWithoutErrors()
 	client.AssertDatabaseCount("answer_checks", 4)
+	noneLeft := func() {
+		t.Helper()
+		for _, group := range []string{"doubtful", "missed", "unchecked"} {
+			page.Post("/admin/answer-checks", url.Values{"group": {group}, "count": {"50"}}).AssertRedirectBackWithErrors("count")
+		}
+		client.AssertDatabaseCount("answer_checks", 4)
+	}
+	noneLeft() // The ones that wait are not sent twice.
 	client.Attempt(jobs.CheckAnswers{}).AssertSucceeded()
 
 	status := func(n, status string) {
@@ -84,6 +93,7 @@ func TestTheAIFixesWrongAnswersStaffSendIt(t *testing.T) {
 		t.Fatal("want only the second question's answer changed")
 	}
 	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 2", "explanation": "নতুন ব্যাখ্যা"})
+	noneLeft() // Nor are the checked ones, whatever came of them.
 	page.Get("/admin/answer-checks").AssertProp("counts.fixed", 1).AssertProp("checks.0.old", "দ্বিতীয় 2").AssertProp("checks.0.new", "চতুর্থ 2")
 
 	fixed, err := model.Query[models.AnswerCheck]().WhereEq("result", models.CheckFixed).First(client.Context())
@@ -95,6 +105,22 @@ func TestTheAIFixesWrongAnswersStaffSendIt(t *testing.T) {
 		t.Fatal("want the old answer back")
 	}
 	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 2", "explanation": "পুরনো ব্যাখ্যা", "reviewed_by": admin.ID})
+	noneLeft()
+}
+
+func TestAnswersWaitWhenTheAIFails(t *testing.T) {
+	client := tests.New(t)
+	queuetest.New(client)
+	addPack(t, client, packQuestion("1", "হরিণের পাকস্থলীতে কয়টি প্রকোষ্ঠ দেখা যায়?", false))
+	httpclienttest.New(client).Respond("api.groq.com/*", httpclienttest.AnswerFunc(func(*httpclienttest.Request) httpclienttest.Answer {
+		return httpclienttest.Status(http.StatusBadRequest)
+	}))
+	poolOn(t, client, func(p *settings.Pool) { p.Subjects = nil })
+	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	client.ActingAs(&admin).From("/admin/answer-checks").Post("/admin/answer-checks", url.Values{"group": {"unchecked"}, "count": {"50"}}).AssertRedirectBackWithoutErrors()
+	client.Attempt(jobs.CheckAnswers{}).AssertFailed()
+	client.AssertDatabaseHas("answer_checks", db.Values{"result": models.CheckWaiting, "tries": 0})
+	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 1", "status": "published"})
 }
 
 func TestADoubtfulAnswerReachesStudentsOnlyWhenTheAIAgreesTwice(t *testing.T) {
