@@ -3229,7 +3229,7 @@ ACT.gpBattle = () => {
 };
 
 const grWrite = async (body, clear) => {
-  const r = await grDo("POST", "/posts", body, "", body.attachments ? 90000 : 30000);
+  const r = await grDo("POST", "/posts", Object.assign({ lang: bn() ? "bn" : "en" }, body), "", body.attachments ? 90000 : 30000);
   if (!r) return;
   const el = clear && $(clear); if (el) el.value = "";
   if (body.parent_id) groupReply = 0; else if (clear) groupFiles = [];

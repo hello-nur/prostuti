@@ -271,3 +271,39 @@ func TestGroupPostsWithPhotosAndFiles(t *testing.T) {
 	}
 	client.ActingAs(&leader).Get(page).AssertProp("group.feed.posts.0.files.0.gone", true)
 }
+
+func TestAGroupPostStaysInTheLanguageItWasSentIn(t *testing.T) {
+	client := tests.New(t)
+	leader, member := client.Create(factories.Student), client.Create(factories.Student)
+	group := groupOf(t, client, &leader, &member)
+	changeGroups(t, client, func(s *settings.Settings) { s.Groups.Typed = true })
+	page, ready := groupPath(group, ""), settings.DefaultGroups().Ready[0]
+	app := tokenBrowser(t, client, &member)
+	newest := func(field string, want any) {
+		t.Helper()
+		for _, reader := range []string{"bn", "en"} {
+			leader.Language = &reader
+			client.ActingAs(&leader).Get(page).AssertProp("group.feed.posts.0."+field, want)
+		}
+	}
+
+	for language, want := range map[string]string{"bn": ready.Bn, "en": ready.En} {
+		app.PostJSON("/api/v1"+page+"/posts", map[string]any{"ready": 0, "lang": language}).AssertCreated()
+		newest("body", want)
+		newest("body_bn", nil)
+	}
+	member.Language = new("bn")
+	client.ActingAs(&member).From(page).Post(page+"/posts", url.Values{"ready": {"0"}}).AssertRedirectBackWithoutErrors()
+	newest("body", ready.Bn)
+
+	// What a student types is never changed, whatever language they or the reader use.
+	member.Language = new("en")
+	client.ActingAs(&member).From(page).Post(page+"/posts", url.Values{"body": {"এই অঙ্কটা কে পারো?"}}).AssertRedirectBackWithoutErrors()
+	newest("body", "এই অঙ্কটা কে পারো?")
+	post, err := model.Query[models.StudyGroupPost]().Latest("id").First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&member).From(page).Post(page+"/posts", url.Values{"body": {"আমি পারি, try it"}, "parent_id": {id(post.ID)}}).AssertRedirectBackWithoutErrors()
+	newest("comments.0.body", "আমি পারি, try it")
+}

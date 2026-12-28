@@ -265,4 +265,6 @@ Do them in this order. S.1 to S.5 should be done before inviting students at sca
 
 **Admin:** Community has switches for public groups and for photos and files, files a day and the largest file for free and premium students, the most files on a post, and the days before a file is deleted. Each group in the list can follow that switch, always have files or never have them. Staff search groups by name or key, and ban a group with a reason its members see, or lift the ban. Permission: `students.edit`. Every decision is in the audit log.
 
+**Language:** a typed post or comment shows to everyone exactly as it was written. A ready-made message stays in the language its writer sent it in.
+
 **Tests:** `server/tests/feature/open_groups_test.go` and `groups_test.go`; a leader, a member and staff in `server/tests/browser/groups.cjs`.
