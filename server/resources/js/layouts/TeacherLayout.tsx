@@ -4,6 +4,7 @@ import Bell from '@/components/Bell';
 import ChatBubble from '@/components/ChatBubble';
 import Flash from '@/components/Flash';
 import Icon from '@/components/Icon';
+import LoginAsBanner from '@/components/LoginAsBanner';
 import Logo from '@/components/Logo';
 import { AccountMenu, focus } from '@/components/SiteNav';
 import { TeacherSideMenu, TeacherTabBar } from '@/components/TeacherNav';
@@ -27,8 +28,9 @@ export default function TeacherLayout({
     return (
         <div className="student min-h-dvh pb-[var(--tabbar)] lg:pb-0 lg:pl-24 print:p-0">
             <Head title={t('{0} · Prostuti', title)} />
+            <LoginAsBanner />
             <TeacherSideMenu />
-            <header className="sticky top-0 z-30 bg-bg/90 backdrop-blur print:hidden">
+            <header className="sticky top-(--banner) z-30 bg-bg/90 backdrop-blur print:hidden">
                 <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4">
                     <Link href="/teacher" aria-label={t('Teacher panel')} className="shrink-0">
                         <Logo />

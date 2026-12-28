@@ -88,6 +88,10 @@ export default function Privacy() {
                 providers only to run {siteName} (hosting, SMS and AI providers), and with authorities only when the law
                 requires it.
             </p>
+            <p>
+                To help with a problem, the site's main admin can open {siteName} the way you see it. They can look but
+                not change anything, they cannot open your private chats that way, and each time is recorded.
+            </p>
 
             <h2>Private chats</h2>
             <p>

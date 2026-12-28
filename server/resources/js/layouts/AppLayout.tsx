@@ -5,6 +5,7 @@ import Bell from '@/components/Bell';
 import ChatBubble from '@/components/ChatBubble';
 import Flash from '@/components/Flash';
 import { t } from '@/lib/lang';
+import LoginAsBanner from '@/components/LoginAsBanner';
 import Logo from '@/components/Logo';
 import PageSkeleton, { useSlowVisit } from '@/components/PageSkeleton';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
@@ -35,6 +36,7 @@ export default function AppLayout({
         return (
             <div className="student min-h-dvh">
                 <Head title={t('{0} · Prostuti', title)} />
+                <LoginAsBanner />
                 <main className="mx-auto max-w-3xl px-4 pb-10">{children}</main>
                 <Flash />
             </div>
@@ -62,11 +64,12 @@ export default function AppLayout({
     return (
         <div className={`student min-h-dvh pb-[var(--tabbar)] lg:pb-0 print:pl-0 ${menu ? 'lg:pl-24' : ''}`}>
             <Head title={t('{0} · Prostuti', title)} />
+            <LoginAsBanner />
             {site.notice && (
                 <p className="bg-warn-soft px-4 py-2 text-center text-sm text-warn print:hidden">{site.notice}</p>
             )}
             <SideMenu />
-            <header className="sticky top-0 z-30 bg-bg/90 backdrop-blur short:static print:hidden">
+            <header className="sticky top-(--banner) z-30 bg-bg/90 backdrop-blur short:static print:hidden">
                 <div className={`mx-auto flex h-16 items-center gap-3 px-4 ${width}`}>
                     <Link href="/dashboard" aria-label={t('Prostuti home')} className="shrink-0">
                         <Logo />

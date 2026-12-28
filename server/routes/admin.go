@@ -129,6 +129,7 @@ import (
 	"app/handlers/trackplacements"
 	"app/handlers/trackswitches"
 	"app/handlers/userblocks"
+	"app/handlers/userlogins"
 	"app/handlers/userpasswords"
 	"app/handlers/userroles"
 	"app/handlers/userstreaks"
@@ -144,7 +145,7 @@ func Admin(route *routing.Router) {
 	route.Get("/menu", adminmenu.Index).Name("menu")
 	Chats(route)
 
-	chatChecks := route.Middleware(gate.Can(permissions.ChatsCheck))
+	chatChecks := route.Middleware(gate.Can(permissions.ChatsCheck), gate.OwnerOnly{})
 	chatChecks.Get("/chat-checks", adminchatchecks.Index).Name("chat-checks.index")
 	chatChecks.Put("/chat-checks/{message}", adminchatchecks.Update).Name("chat-checks.update")
 	chatChecks.Get("/chat-files/{message}", adminchatfiles.Show).Name("chat-files.show")
@@ -359,6 +360,7 @@ func Admin(route *routing.Router) {
 	people.Post("/users/{user}/block", userblocks.Store).Name("users.block.store")
 	people.Delete("/users/{user}/block", userblocks.Destroy).Name("users.block.destroy")
 	people.Post("/users/{user}/password", userpasswords.Store).Name("users.password.store")
+	people.Post("/users/{user}/login", userlogins.Store).Name("users.login.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("user-logins"))
 	people.Put("/users/{user}/two-factor", adminusers.UpdateTwoFactor).Name("users.two-factor.update")
 
 	students := route.Middleware(gate.Can(permissions.StudentsView))

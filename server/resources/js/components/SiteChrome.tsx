@@ -1,6 +1,7 @@
 import LanguageSwitch from '@/components/LanguageSwitch';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import LoginAsBanner from '@/components/LoginAsBanner';
 import Logo from '@/components/Logo';
 import { say, t } from '@/lib/lang';
 import { useBrand } from '@/lib/useBrand';
@@ -45,59 +46,62 @@ export function SiteHeader({ onStage = false }: { onStage?: boolean }) {
     const button = onStage ? 'btn bg-stage-ink text-stage hover:brightness-125' : 'btn-paper';
 
     return (
-        <header
-            data-narrow={narrow || undefined}
-            className={`site-header relative z-10 print:hidden ${onStage ? 'bg-stage text-stage-ink' : 'bg-band text-band-ink'}`}
-        >
-            <div className="site-bar mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-5 sm:gap-4 sm:px-8">
-                <Link
-                    href="/"
-                    aria-label={t('Prostuti home')}
-                    className="rounded-lg focus-visible:outline-2 focus-visible:outline-current"
-                >
-                    <Logo onBand={!onStage} />
-                </Link>
-                <nav
-                    aria-label={t('Sections')}
-                    className="site-bar-more hidden items-center gap-7 text-sm font-medium md:flex"
-                >
-                    {sections.map((s) => (
-                        <a key={s.href} href={s.href} className={`transition ${quiet}`}>
-                            {s.label}
-                        </a>
-                    ))}
-                </nav>
-                {!path.startsWith('/staff') && (
-                    <LanguageSwitch inHeader onBand={!onStage} className="site-bar-more ml-auto md:ml-0" />
-                )}
-                {user ? (
-                    <div className="flex items-center gap-2">
-                        <button
-                            type="button"
-                            onClick={() => router.post('/logout')}
-                            className={`hidden rounded-xl px-3 py-2 text-sm font-semibold whitespace-nowrap transition sm:block ${ink} ${wash}`}
-                        >
-                            {t('Sign out')}
-                        </button>
-                        <Link href="/dashboard" className={button}>
-                            {t('Dashboard')}
-                        </Link>
-                    </div>
-                ) : (
-                    <div className="flex items-center gap-2">
-                        <Link
-                            href="/login"
-                            className={`rounded-xl px-1.5 py-2 text-sm font-semibold whitespace-nowrap transition sm:px-3 ${ink} ${wash}`}
-                        >
-                            {t('Sign in')}
-                        </Link>
-                        <Link href="/register" className={`max-sm:hidden ${button}`}>
-                            {t('Create account')}
-                        </Link>
-                    </div>
-                )}
-            </div>
-        </header>
+        <>
+            <LoginAsBanner />
+            <header
+                data-narrow={narrow || undefined}
+                className={`site-header relative z-10 print:hidden ${onStage ? 'bg-stage text-stage-ink' : 'bg-band text-band-ink'}`}
+            >
+                <div className="site-bar mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-5 sm:gap-4 sm:px-8">
+                    <Link
+                        href="/"
+                        aria-label={t('Prostuti home')}
+                        className="rounded-lg focus-visible:outline-2 focus-visible:outline-current"
+                    >
+                        <Logo onBand={!onStage} />
+                    </Link>
+                    <nav
+                        aria-label={t('Sections')}
+                        className="site-bar-more hidden items-center gap-7 text-sm font-medium md:flex"
+                    >
+                        {sections.map((s) => (
+                            <a key={s.href} href={s.href} className={`transition ${quiet}`}>
+                                {s.label}
+                            </a>
+                        ))}
+                    </nav>
+                    {!path.startsWith('/staff') && (
+                        <LanguageSwitch inHeader onBand={!onStage} className="site-bar-more ml-auto md:ml-0" />
+                    )}
+                    {user ? (
+                        <div className="flex items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={() => router.post('/logout')}
+                                className={`hidden rounded-xl px-3 py-2 text-sm font-semibold whitespace-nowrap transition sm:block ${ink} ${wash}`}
+                            >
+                                {t('Sign out')}
+                            </button>
+                            <Link href="/dashboard" className={button}>
+                                {t('Dashboard')}
+                            </Link>
+                        </div>
+                    ) : (
+                        <div className="flex items-center gap-2">
+                            <Link
+                                href="/login"
+                                className={`rounded-xl px-1.5 py-2 text-sm font-semibold whitespace-nowrap transition sm:px-3 ${ink} ${wash}`}
+                            >
+                                {t('Sign in')}
+                            </Link>
+                            <Link href="/register" className={`max-sm:hidden ${button}`}>
+                                {t('Create account')}
+                            </Link>
+                        </div>
+                    )}
+                </div>
+            </header>
+        </>
     );
 }
 
