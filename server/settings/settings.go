@@ -73,6 +73,8 @@ type Settings struct {
 	ServerTakaPerMonth float64 `json:"server_taka_per_month"`
 
 	StaffTwoFactor bool `json:"staff_two_factor"`
+	// LoginAsFull lets a Super admin who is logged in as someone else use everything, to try the site. Off, they only look.
+	LoginAsFull bool `json:"login_as_full"`
 	// StaffSessionMinutes signs staff out after this many minutes without a request; 0 keeps them signed in like students.
 	StaffSessionMinutes int    `json:"staff_session_minutes"`
 	SupportEmail        string `json:"support_email"`
@@ -602,6 +604,7 @@ func Defaults() Settings {
 		AlertThreshold:   10,
 		// New installs ask every staff member for an authenticator code. Installs that saved settings before keep their choice.
 		StaffTwoFactor:       true,
+		LoginAsFull:          true,
 		StaffSessionMinutes:  120,
 		Curricula:            []string{"2012", "2027", "2028"},
 		CoverageTarget:       30,

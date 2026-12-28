@@ -14,6 +14,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/settings"
 )
 
 var (
@@ -26,13 +27,36 @@ var (
 // fingerprint of their password, so a new password ends the visit like it ends their other sessions.
 const loginAsKey = "login_as_admin"
 
-type adminBehind struct{}
+// Visit is a Super admin's time in someone else's account.
+type Visit struct {
+	Admin *models.User
+	// Full lets them use everything, which a setting decides. Otherwise they only look.
+	Full bool
+}
 
-// AdminBehind is the Super admin who is looking at the site as someone else, or nil when people use their own account.
+type visitKey struct{}
+
+// VisitOf is the visit this request belongs to, or nil when people use their own account.
+func VisitOf(ctx context.Context) *Visit {
+	visit, _ := ctx.Value(visitKey{}).(*Visit)
+
+	return visit
+}
+
+// AdminBehind is the Super admin who is logged in as someone else, or nil when people use their own account.
 func AdminBehind(ctx context.Context) *models.User {
-	admin, _ := ctx.Value(adminBehind{}).(*models.User)
+	if visit := VisitOf(ctx); visit != nil {
+		return visit.Admin
+	}
 
-	return admin
+	return nil
+}
+
+// LooksOnly reports whether this is a visit that must change nothing.
+func LooksOnly(ctx context.Context) bool {
+	visit := VisitOf(ctx)
+
+	return visit != nil && !visit.Full
 }
 
 func loginAsValue(admin *models.User) string {
@@ -64,10 +88,16 @@ func FindAdminBehind(r *web.Request) (req *web.Request, ok bool, err error) {
 		return r, false, nil
 	}
 
-	return r.WithContext(context.WithValue(r.Context(), adminBehind{}, admin)), true, nil
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return r, false, err
+	}
+	visit := &Visit{Admin: admin, Full: cfg.LoginAsFull}
+
+	return r.WithContext(context.WithValue(r.Context(), visitKey{}, visit)), true, nil
 }
 
-// LoginAs lets a Super admin look at the site as someone else. Their last sign-in stays as it is.
+// LoginAs lets a Super admin use the site as someone else. Their last sign-in stays as it is.
 func LoginAs(r *web.Request, user *models.User) error {
 	admin := models.CurrentUser(r)
 	switch {
@@ -81,7 +111,12 @@ func LoginAs(r *web.Request, user *models.User) error {
 		return ErrLoginAsBlocked
 	}
 
-	if err := Audit(r, "user.login_as", "user", user.ID, nil); err != nil {
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return err
+	}
+	changes := map[string]any{"view_only": !cfg.LoginAsFull}
+	if err := Audit(r, "user.login_as", "user", user.ID, changes); err != nil {
 		return err
 	}
 	if err := auth.Login(r, user, false); err != nil {

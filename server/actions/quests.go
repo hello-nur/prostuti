@@ -120,7 +120,7 @@ func CheckQuests(ctx context.Context, userID int64) ([]QuestState, error) {
 			out = append(out, state)
 			continue
 		}
-		if AdminBehind(ctx) != nil {
+		if LooksOnly(ctx) {
 			out = append(out, state)
 			continue
 		}

@@ -74,7 +74,7 @@ func JoinLeague(ctx context.Context, userID int64) (*models.LeagueMember, error)
 	if !db.IsNotFound(err) {
 		return nil, err
 	}
-	if AdminBehind(ctx) != nil {
+	if LooksOnly(ctx) {
 		return nil, nil
 	}
 

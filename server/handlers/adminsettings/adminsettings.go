@@ -97,6 +97,10 @@ func Update(r *web.Request) *web.Response {
 	if next.StaffTwoFactor != old.StaffTwoFactor && !user.IsSuperAdmin(r) {
 		return web.Abort(403)
 	}
+	if !user.IsSuperAdmin(r) {
+		// Their page does not show this one.
+		next.LoginAsFull = old.LoginAsFull
+	}
 	next.MediaURL = strings.TrimRight(strings.TrimSpace(next.MediaURL), "/")
 	next.AlertContact = strings.TrimSpace(next.AlertContact)
 	if len(next.Curricula) == 0 {
@@ -152,6 +156,7 @@ func onPage(saved, form settings.Settings) settings.Settings {
 	next.SMSAPIKey, next.SMSSenderID = form.SMSAPIKey, form.SMSSenderID
 	next.OTPMessage, next.OTPMinutes, next.OTPPerDay = form.OTPMessage, form.OTPMinutes, form.OTPPerDay
 	next.StaffTwoFactor, next.StaffSessionMinutes = form.StaffTwoFactor, form.StaffSessionMinutes
+	next.LoginAsFull = form.LoginAsFull
 	next.Curricula, next.CoverageTarget = form.Curricula, form.CoverageTarget
 	next.QualitySamplePercent, next.DeleteAfterDays = form.QualitySamplePercent, form.DeleteAfterDays
 	next.StudyChangeFreeLimit, next.StudyChangeWindowDays = form.StudyChangeFreeLimit, form.StudyChangeWindowDays
@@ -229,6 +234,7 @@ func public(s settings.Settings) map[string]any {
 		"otp_minutes":              s.OTPMinutes,
 		"otp_per_day":              s.OTPPerDay,
 		"staff_two_factor":         s.StaffTwoFactor,
+		"login_as_full":            s.LoginAsFull,
 		"staff_session_minutes":    s.StaffSessionMinutes,
 		"curricula":                s.Curricula,
 		"coverage_target":          s.CoverageTarget,

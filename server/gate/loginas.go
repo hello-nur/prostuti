@@ -32,11 +32,12 @@ func (LoginAs) Handle(r *web.Request, next web.Next) *web.Response {
 // leaving are the only changes an admin can make while logged in as someone else.
 var leaving = []string{"login-as.destroy", "logout"}
 
-// LookOnly keeps an admin who is logged in as someone else from changing anything in that person's name.
+// LookOnly keeps an admin who is logged in as someone else from changing anything in that person's name, while the setting
+// says so.
 type LookOnly struct{}
 
 func (LookOnly) Handle(r *web.Request, next web.Next) *web.Response {
-	if actions.AdminBehind(r) == nil || r.Method == http.MethodGet || r.Method == http.MethodHead {
+	if !actions.LooksOnly(r) || r.Method == http.MethodGet || r.Method == http.MethodHead {
 		return next(r)
 	}
 	for _, name := range leaving {
@@ -52,7 +53,8 @@ func (LookOnly) Handle(r *web.Request, next web.Next) *web.Response {
 	return web.Back()
 }
 
-// OwnerOnly closes what is only for the person themselves, such as private chats, to an admin who is logged in as them.
+// OwnerOnly closes what is only for the person themselves, such as private chats and their password, to an admin who is
+// logged in as them, whatever the setting says.
 type OwnerOnly struct{}
 
 func (OwnerOnly) Handle(r *web.Request, next web.Next) *web.Response {
@@ -62,7 +64,10 @@ func (OwnerOnly) Handle(r *web.Request, next web.Next) *web.Response {
 	if !wantsPage(r) {
 		return web.Abort(http.StatusForbidden)
 	}
-	lang.Flash(r, "error", "This page stays private while you are logged in as someone else.")
+	lang.Flash(r, "error", "This stays private while you are logged in as someone else.")
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		return web.Back()
+	}
 	if models.CurrentUser(r).IsStaff() {
 		return web.RedirectRoute("admin.home")
 	}

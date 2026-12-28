@@ -163,8 +163,8 @@ func share(r *web.Request) (inertia.Props, error) {
 		"errors":      inertia.Always(lang.Errors(r)),
 	}
 
-	if admin := actions.AdminBehind(r); admin != nil {
-		props["loginAs"] = map[string]string{"admin": admin.Name}
+	if visit := actions.VisitOf(r); visit != nil {
+		props["loginAs"] = map[string]any{"admin": visit.Admin.Name, "full": visit.Full}
 	}
 	if user := models.CurrentUser(r); user != nil {
 		access, err := user.Access(r)

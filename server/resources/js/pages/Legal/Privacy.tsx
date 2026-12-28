@@ -89,8 +89,9 @@ export default function Privacy() {
                 requires it.
             </p>
             <p>
-                To help with a problem, the site's main admin can open {siteName} the way you see it. They can look but
-                not change anything, they cannot open your private chats that way, and each time is recorded.
+                To help with a problem or check that the site works, the site's main admin can open {siteName} the way
+                you see it. When they test a feature or fix a problem that way, what they do shows on your account. They
+                cannot open your private chats or change your password that way, and each time is recorded.
             </p>
 
             <h2>Private chats</h2>

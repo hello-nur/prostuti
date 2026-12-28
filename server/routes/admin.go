@@ -456,10 +456,10 @@ func Admin(route *routing.Router) {
 
 	route.Get("/account", adminaccount.Edit).Name("account.edit")
 	route.Put("/account", adminaccount.Update).Name("account.update")
-	route.Put("/account/email", adminaccount.UpdateEmail).Name("account.email.update").Middleware(middleware.ThrottlePerMinute(5).WithBucket("profile-emails"))
-	route.Post("/account/phone", profilephones.Store).Name("account.phone.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("profile-phones"))
-	route.Put("/account/phone", profilephones.Update).Name("account.phone.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("profile-phone-codes"))
-	route.Delete("/account/phone", profilephones.Destroy).Name("account.phone.destroy")
+	route.Put("/account/email", adminaccount.UpdateEmail).Name("account.email.update").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(5).WithBucket("profile-emails"))
+	route.Post("/account/phone", profilephones.Store).Name("account.phone.store").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(5).WithBucket("profile-phones"))
+	route.Put("/account/phone", profilephones.Update).Name("account.phone.update").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(10).WithBucket("profile-phone-codes"))
+	route.Delete("/account/phone", profilephones.Destroy).Name("account.phone.destroy").Middleware(gate.OwnerOnly{})
 
 	website := route.Middleware(gate.Can(permissions.WebsiteEdit))
 	website.Get("/website", adminwebsite.Edit).Name("website.edit")
