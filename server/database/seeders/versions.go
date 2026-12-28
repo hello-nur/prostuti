@@ -52,7 +52,13 @@ func Versions(ctx context.Context) error {
 		return err
 	}
 
+	// Only the starter questions: loading the options of the whole bank would pass PostgreSQL's 65,535 parameters a query.
+	stems := make([]string, len(file.Questions))
+	for i, t := range file.Questions {
+		stems[i] = t.Of
+	}
 	questions, err := model.Query[models.Question]().With("subject", "options").
+		WhereRaw("stem = any(?)", stems).
 		WhereRaw("not exists (select 1 from question_translations t where t.question_id = questions.id)").
 		WhereEq("type", models.MCQ).Get(ctx)
 	if err != nil {

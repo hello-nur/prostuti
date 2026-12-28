@@ -6,7 +6,11 @@ import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
+// deploy/deploy.sh builds beside the live files and swaps the folder in when everything else has worked.
+const outDir = process.env.BUILD_OUT ?? 'public/build';
+
 export default defineConfig({
+    build: { outDir, emptyOutDir: true },
     lint: {
         ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'vendor/**'],
         options: { denyWarnings: true, typeAware: true, typeCheck: true },
@@ -29,7 +33,7 @@ export default defineConfig({
         // The decoders pdf.js loads when a scanned textbook needs them.
         {
             name: 'pdf-decoders',
-            closeBundle: () => cpSync('node_modules/pdfjs-dist/wasm', 'public/build/pdf-wasm', { recursive: true }),
+            closeBundle: () => cpSync('node_modules/pdfjs-dist/wasm', `${outDir}/pdf-wasm`, { recursive: true }),
         },
         // Compressed copies beside the files, which assets/assets.go sends instead of them.
         {
@@ -39,7 +43,7 @@ export default defineConfig({
                 order: 'post',
                 sequential: true,
                 handler: () => {
-                    for (const file of globSync('public/build/**/*.{js,mjs,css,svg,wasm}')) {
+                    for (const file of globSync(`${outDir}/**/*.{js,mjs,css,svg,wasm}`)) {
                         const body = readFileSync(file);
                         writeFileSync(`${file}.br`, brotliCompressSync(body));
                         writeFileSync(`${file}.gz`, gzipSync(body, { level: 9 }));

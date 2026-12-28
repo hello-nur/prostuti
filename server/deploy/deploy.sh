@@ -11,10 +11,19 @@ export PATH="$PATH:/usr/local/go/bin"
 SERVICES=(prostuti-web prostuti-worker)
 
 step="starting"
+swapping=""
 fail() {
 	printf '\n\033[1;31mDEPLOY FAILED during: %s\033[0m\n' "$step" >&2
-	printf 'The site may be half updated. Fix the problem and run deploy/deploy.sh again,\n' >&2
-	printf 'or go back to the previous version with deploy/rollback.sh.\n' >&2
+	if [ -z "$swapping" ]; then
+		printf 'Visitors still get the version from before this deploy, so there is no need to roll back.\n' >&2
+		printf 'Fix the problem and run deploy/deploy.sh again.\n' >&2
+		if [ -e .deploy-incomplete ]; then
+			printf 'An earlier deploy did not finish either: if the site has problems, run deploy/rollback.sh.\n' >&2
+		fi
+	else
+		printf 'The site may be half updated. Fix the problem and run deploy/deploy.sh again,\n' >&2
+		printf 'or go back to the previous version with deploy/rollback.sh.\n' >&2
+	fi
 	exit 1
 }
 trap fail ERR
@@ -61,18 +70,30 @@ keep_previous() {
 		cp -a public/build public/build.prev
 	fi
 }
+build_frontend() {
+	BUILD_OUT=public/build.new npm run build
+	[ -f public/build.new/manifest.json ] || [ -f public/build.new/.vite/manifest.json ]
+}
+swap() {
+	mv -f prostuti.new prostuti
+	rm -rf public/build
+	mv public/build.new public/build
+}
 
 cd "$APP_DIR"
 
 run "Pull the latest code" git pull --ff-only
 run "Install frontend packages" npm ci --no-audit --no-fund
 run "Build the server" go build -o prostuti.new .
+run "Build the frontend" build_frontend
+# Everything that can fail comes before the swap, so a failed deploy leaves the running version whole. Migrations only
+# add, so it works with the newer database.
+run "Migrate the database" ./prostuti.new migrate --force
+run "Seed the database" ./prostuti.new db:seed --force
 run "Keep the current version for rollback" keep_previous
+swapping=1
 touch .deploy-incomplete
-run "Build the frontend" npm run build
-run "Put the new server in place" mv -f prostuti.new prostuti
-run "Migrate the database" ./prostuti migrate --force
-run "Seed the database" ./prostuti db:seed --force
+run "Put the new version in place" swap
 run "Restart the web app and worker" systemctl_ restart "${SERVICES[@]}"
 run "Check the site answers on /up" check_health
 rm -f .deploy-incomplete
