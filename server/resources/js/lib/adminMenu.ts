@@ -637,6 +637,17 @@ const places: AdminPlace[] = [
             },
             {
                 group: 'site',
+                href: '/admin/legal',
+                label: 'Privacy policy and terms',
+                labelBn: 'গোপনীয়তা নীতি ও শর্তাবলি',
+                hint: 'What the two pages say, in English and Bangla',
+                icon: 'shield',
+                tone: 'purple',
+                needs: ['settings.edit'],
+                also: 'legal rules conditions policy',
+            },
+            {
+                group: 'site',
                 href: '/admin/app',
                 label: 'Android app',
                 labelBn: 'অ্যান্ড্রয়েড অ্যাপ',
