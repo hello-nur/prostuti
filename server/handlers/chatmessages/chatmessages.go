@@ -4,6 +4,7 @@ package chatmessages
 import (
 	"encoding/base64"
 	"os"
+	"slices"
 	"strings"
 
 	"go.laravel.com/date"
@@ -15,6 +16,7 @@ import (
 
 	"app/actions"
 	"app/handlers/chats"
+	"app/lang"
 	"app/models"
 	"app/settings"
 )
@@ -26,6 +28,9 @@ type Form struct {
 	// The app sends the file's name and its data: URL or base64 instead.
 	Name string `json:"name"`
 	Data string `json:"data"`
+	// The app also sends the language it is in, and told when its chat page says that admins can read the chat.
+	Lang string `json:"lang"`
+	Told bool   `json:"told"`
 }
 
 // input reads the file, if any, from the upload or from the app's text.
@@ -69,6 +74,10 @@ func Store(r *web.Request) *web.Response {
 	in, err := form.input()
 	if err != nil {
 		return chats.Refuse(err)
+	}
+	in.Language, in.Told = lang.Of(r), form.Told || !chats.IsApp(r)
+	if slices.Contains(lang.Languages, form.Lang) {
+		in.Language = form.Lang
 	}
 	message, err := actions.SendChat(r, models.CurrentUser(r), &chat, in)
 	if err != nil {

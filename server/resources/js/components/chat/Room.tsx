@@ -7,8 +7,8 @@ import { focus, usePopover } from '@/components/SiteNav';
 import { readyFile } from '@/lib/chatFiles';
 import { say, t } from '@/lib/lang';
 import { send } from '@/lib/notifications';
-import type { SharedProps } from '@/types';
-import { dayText, MessageBubble, Outgoing, together, TypingBubble } from './Bubble';
+import { can, type SharedProps } from '@/types';
+import { dayText, MessageBubble, Outgoing, presenceText, together, TypingBubble } from './Bubble';
 import Composer from './Composer';
 import Face from './Face';
 import { useOutbox } from './outbox';
@@ -83,13 +83,15 @@ export default function Room({
     base,
     onOlder,
     onSending,
+    onPrivacy,
 }: {
     chat: Chat;
     base: string;
     onOlder: () => void;
     onSending: (on: boolean) => void;
+    onPrivacy: () => void;
 }) {
-    const { errors } = usePage<SharedProps & { errors: Record<string, string> }>().props;
+    const { errors, auth } = usePage<SharedProps & { errors: Record<string, string> }>().props;
     const url = `${base}/${chat.id}`;
     const [body, setBody] = useState('');
     const [file, setFile] = useState<File | null>(null);
@@ -183,7 +185,9 @@ export default function Room({
     const remove = async (m: Message) => {
         const sure = await confirmAction({
             title: t('Delete this message?'),
-            text: t('It goes away for both of you.'),
+            text: chat.team_reads
+                ? t('It goes away for both of you. Prostuti admins can still read it.')
+                : t('It goes away for both of you.'),
             confirm: t('Delete'),
             tone: 'bad',
         });
@@ -224,11 +228,13 @@ export default function Room({
                 <Face name={chat.name} online={chat.online} />
                 <div className="ml-1 min-w-0 flex-1">
                     <h2 className="truncate text-base leading-tight font-semibold">{chat.name}</h2>
-                    {(chat.typing || chat.online || chat.team) && (
-                        <p className="text-xs text-pri">
-                            {chat.typing ? t('typing…') : chat.team ? t('Prostuti team') : t('Online')}
-                        </p>
-                    )}
+                    <p className={`truncate text-xs ${chat.typing || chat.online ? 'text-pri' : 'text-mute'}`}>
+                        {chat.typing
+                            ? t('typing…')
+                            : [chat.team && t('Prostuti team'), !chat.stopped && presenceText(chat)]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                    </p>
                 </div>
                 <div ref={menu.ref} className="relative">
                     <button
@@ -241,11 +247,34 @@ export default function Room({
                         <Icon name="more" />
                     </button>
                     {menu.open && (
-                        <div className="card absolute top-full right-0 z-10 mt-1 w-60 p-1.5">
+                        <div className="card absolute top-full right-0 z-10 mt-1 w-64 p-1.5">
                             <button type="button" className={row} onClick={() => set({ muted: !chat.muted })}>
                                 <Icon name="bell" className="size-5 text-mute" />
                                 {chat.muted ? t('Turn notifications on') : t('Mute')}
                             </button>
+                            <button
+                                type="button"
+                                className={row}
+                                onClick={() => {
+                                    menu.setOpen(false);
+                                    onPrivacy();
+                                }}
+                            >
+                                <Icon name="gear" className="size-5 text-mute" />
+                                {t('My chat privacy')}
+                            </button>
+                            {auth.user && can(auth.user, 'chats.check') && (
+                                <>
+                                    <Link href="/admin/chat-settings" className={row}>
+                                        <Icon name="gear" className="size-5 text-mute" />
+                                        {t('Chat settings for everyone')}
+                                    </Link>
+                                    <Link href="/admin/chat-checks" className={row}>
+                                        <Icon name="search" className="size-5 text-mute" />
+                                        {t("Read users' chats")}
+                                    </Link>
+                                </>
+                            )}
                             {safe && !chat.stopped && (
                                 <button type="button" className={`${row} text-bad`} onClick={stop}>
                                     <Icon name="lock" className="size-5" />
@@ -272,14 +301,16 @@ export default function Room({
                             {t('Show older messages')}
                         </button>
                     )}
-                    {safe && (
+                    {(safe || chat.team_reads) && (
                         <p className="mx-auto mb-3 max-w-md rounded-xl bg-warn-soft px-3 py-2 text-center text-xs">
-                            {chat.kind === 'class'
-                                ? t(
-                                      'To keep students safe, the Prostuti team can read chats between teachers and students.',
-                                  )
-                                : t('If someone reports a message, the Prostuti team can read it.')}
-                            {chat.typed && ` ${t('No phone numbers, emails or links.')}`}
+                            {chat.team_reads
+                                ? t('To keep everyone safe, Prostuti admins can read the messages in this chat.')
+                                : chat.kind === 'class'
+                                  ? t(
+                                        'To keep students safe, the Prostuti team can read chats between teachers and students.',
+                                    )
+                                  : t('If someone reports a message, the Prostuti team can read it.')}
+                            {safe && chat.typed && ` ${t('No phone numbers, emails or links.')}`}
                         </p>
                     )}
                     <ol aria-live="polite" className="mt-auto">

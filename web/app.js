@@ -2687,14 +2687,15 @@ VIEWS.dms = function () {
   if (d == null) html = '<div class="empty"><span class="spin"></span></div>';
   else if (d.error) html = '<div class="empty"><div class="art">📡</div>' + esc(d.error) + "</div>";
   else {
-    html = d.chats.length ? '<div class="list card" style="padding:0">' + d.chats.map(c => '<button class="li" data-a="chOpen" data-id="' + c.id + '">' + chatFace(c.name, c.online) + '<span class="t"><b>' + esc(c.name) + '</b><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (c.mine ? L("You: ", "তুমি: ") : "") + (c.type === "file" ? "📎 " + (c.body ? "" : L("Photo or file", "ছবি বা ফাইল")) : "") + chatWords(c) + '</span></span><span class="tiny mute">' + chatLast(c.last_at) + "</span>" + (c.unread ? '<span class="pill r">' + N(c.unread) + "</span>" : "") + "</button>").join("") + "</div>" : '<div class="empty"><div class="art">💬</div>' + L("No messages yet.", "এখনো কোনো বার্তা নেই।") + "</div>";
+    html = d.chats.length ? '<div class="list card" style="padding:0">' + d.chats.map(c => '<button class="li" data-a="chOpen" data-id="' + c.id + '">' + chatFace(c.name, c.online) + '<span class="t"><b>' + esc(c.name) + '</b><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (c.mine ? L("You: ", "তুমি: ") : "") + (c.type === "file" ? "📎 " + (c.body ? "" : L("Photo or file", "ছবি বা ফাইল")) : "") + chatWords(c) + '</span><span class="tiny' + (c.online ? " here" : "") + '" style="display:block">' + chatHere(c) + '</span></span><span class="tiny mute">' + chatLast(c.last_at) + "</span>" + (c.unread ? '<span class="pill r">' + N(c.unread) + "</span>" : "") + "</button>").join("") + "</div>" : '<div class="empty"><div class="art">💬</div>' + L("No messages yet.", "এখনো কোনো বার্তা নেই।") + "</div>";
     html += '<div class="card"><h3 style="margin:0">' + L("New chat", "নতুন চ্যাট") + "</h3>" + (d.contacts.length ? d.contacts.map(c => '<div class="li" style="padding:9px 0">' + chatFace(c.name) + '<span class="t"><b>' + esc(c.name) + "</b><span>" + (c.kind === "class" ? L("Teacher", "শিক্ষক") + " · " + esc(c.about) : L("Friend", "বন্ধু")) + "</span></span>" + chatButton(c.user_id) + "</div>").join("")
       : '<p class="small mute">' + L("You can write to your friends and to the teachers of your classes.", "তুমি তোমার বন্ধুদের ও তোমার ক্লাসের শিক্ষকদের লিখতে পারো।") + '</p><button class="btn line block" data-a="go" data-v="friends">' + L("Find friends", "বন্ধু খোঁজো") + "</button>") + "</div>";
   }
   return {
     title, nav: false, html,
+    right: d && d.privacy ? '<button class="iconbtn" data-a="chPrivacy" aria-label="' + L("My chat privacy", "আমার চ্যাটের গোপনীয়তা") + '">⚙️</button>' : "",
     after: () => {
-      if (d != null) return;
+      if (d != null) { chatMine = d; return; }
       const who = S.acct.token;
       api("GET", "/chats").then(r => {
         if (!S.acct || S.acct.token !== who) return;
@@ -2704,6 +2705,24 @@ VIEWS.dms = function () {
       });
     }
   };
+};
+// What the people someone chats with see, and whether friends can write to them.
+let chatMine = null;
+ACT.chPrivacy = () => {
+  const p = chatMine.privacy, box = (k, name, off) => '<label class="row" style="margin:12px 0;align-items:flex-start"><input type="checkbox" id="cp_' + k + '" style="width:22px;height:22px;flex:none"' + (p[k] ? " checked" : "") + "><span><b>" + name + '</b><span class="small mute" style="display:block">' + off + "</span></span></label>";
+  modal('<h3 style="margin:0">' + L("My chat privacy", "আমার চ্যাটের গোপনীয়তা") + "</h3>" +
+    box("presence", L("Show when I am online", "আমি অনলাইনে থাকলে দেখাও"), L("Off: people you chat with do not see Online or your last seen time.", "বন্ধ থাকলে যাদের সাথে চ্যাট করো তারা অনলাইন বা শেষ কখন ছিলে তা দেখবে না।")) +
+    box("receipts", L("Show when I have read a message", "আমি বার্তা পড়েছি কি না দেখাও"), L("Off: people you chat with do not see the two ticks.", "বন্ধ থাকলে যাদের সাথে চ্যাট করো তারা দুই টিক দেখবে না।")) +
+    (p.whom === "friends" ? box("writes", L("Friends can chat with me", "বন্ধুরা আমার সাথে চ্যাট করতে পারবে"), L("Off: you and your friends cannot write to each other.", "বন্ধ থাকলে তুমি ও তোমার বন্ধুরা একে অপরকে লিখতে পারবে না।")) : "") +
+    '<p class="small mute">' + L("Prostuti admins always see these.", "প্রস্তুতির অ্যাডমিনরা এগুলো সবসময় দেখতে পায়।") + (chatMine.team_reads ? " " + L("To keep everyone safe, they can also read chats.", "সবার নিরাপত্তার জন্য তারা চ্যাটও পড়তে পারে।") : "") + "</p>" +
+    '<button class="btn block" data-a="chPrivacySave">' + L("Save", "সেভ করো") + '</button><button class="btn line block" style="margin-top:8px" data-a="closeModal">' + L("Cancel", "বাতিল") + "</button>");
+};
+ACT.chPrivacySave = async (d, b) => {
+  const p = { presence: $("#cp_presence").checked, receipts: $("#cp_receipts").checked };
+  if ($("#cp_writes")) p.writes = $("#cp_writes").checked;
+  b.disabled = true; const r = await api("PUT", "/chat-privacy", p); b.disabled = false;
+  if (r.status < 200 || r.status >= 300) return toast(apiErr(r));
+  closeModal(); toast(L("Saved", "সেভ হয়েছে")); render();
 };
 let chatAsk = 0;
 async function chatLook(id) {
@@ -2758,11 +2777,14 @@ const chatWaiting = (o, i) => '<div class="dmrow me end"><div class="msg dm u' +
   (o.failed ? '<span class="tiny mute">' + L("Not sent", "পাঠানো যায়নি") + ' <button class="linkbtn small" data-a="chAgain" data-i="' + i + '">' + L("Send again", "আবার পাঠাও") + '</button> <button class="linkbtn small" data-a="chDrop" data-i="' + i + '">' + L("Remove", "বাদ দাও") + "</button></span>" : "") + "</div>";
 // Messages of one writer within five minutes stand close together, and the last one points to its writer.
 const chatTogether = (a, b) => a && b && a.mine === b.mine && new Date(b.created_at) - new Date(a.created_at) < 300000 && chatDay(a.created_at) === chatDay(b.created_at);
-const dmSub = c => c.typing ? L("typing…", "লিখছে…") : c.team ? L("Prostuti team", "প্রস্তুতি টিম") : c.online ? L("Online", "অনলাইন") : "";
+const chatHere = c => !c.shown ? L("Last seen is hidden", "শেষ কখন ছিল তা লুকানো") : c.online ? L("Online", "অনলাইন") : !c.last_seen_at ? L("Offline", "অফলাইন")
+  : L("Last seen ", "শেষ দেখা গেছে ") + chatDay(c.last_seen_at) + ", " + chatClock(c.last_seen_at);
+const dmSub = c => c.typing ? L("typing…", "লিখছে…") : [c.team && L("Prostuti team", "প্রস্তুতি টিম"), !c.stopped && chatHere(c)].filter(Boolean).join(" · ");
+const chatRead = () => L("To keep everyone safe, Prostuti admins can read the messages in this chat.", "সবার নিরাপত্তার জন্য প্রস্তুতির অ্যাডমিনরা এই চ্যাটের বার্তা পড়তে পারে।");
 function dmLog(c) {
   chatFirst = c.messages.length ? c.messages[0].id : 0;
   return (c.more ? '<button class="btn line" style="align-self:center;min-height:40px;margin-bottom:10px" data-a="chOlder">' + L("Show older messages", "পুরোনো বার্তা দেখাও") + "</button>" : "") +
-    '<p class="dmnote">' + (c.kind === "class" ? L("To keep students safe, the Prostuti team can read chats between teachers and students.", "শিক্ষার্থীদের নিরাপত্তার জন্য প্রস্তুতি টিম শিক্ষক ও শিক্ষার্থীর চ্যাট পড়তে পারে।") : L("If someone reports a message, the Prostuti team can read it.", "কেউ কোনো বার্তা রিপোর্ট করলে প্রস্তুতি টিম সেটি পড়তে পারে।")) + (c.typed ? " " + L("No phone numbers, emails or links.", "ফোন নম্বর, ইমেইল বা লিংক দেওয়া যাবে না।") : "") + "</p>" +
+    '<p class="dmnote">' + (c.team_reads ? chatRead() : c.kind === "class" ? L("To keep students safe, the Prostuti team can read chats between teachers and students.", "শিক্ষার্থীদের নিরাপত্তার জন্য প্রস্তুতি টিম শিক্ষক ও শিক্ষার্থীর চ্যাট পড়তে পারে।") : L("If someone reports a message, the Prostuti team can read it.", "কেউ কোনো বার্তা রিপোর্ট করলে প্রস্তুতি টিম সেটি পড়তে পারে।")) + (c.typed ? " " + L("No phone numbers, emails or links.", "ফোন নম্বর, ইমেইল বা লিংক দেওয়া যাবে না।") : "") + "</p>" +
     c.messages.map((m, i) => {
       const before = c.messages[i - 1], end = !chatTogether(m, c.messages[i + 1]), pic = m.file && m.file.image && !m.file.gone;
       return (!before || chatDay(before.created_at) !== chatDay(m.created_at) ? '<span class="dmday">' + chatDay(m.created_at) + "</span>" : "") +
@@ -2844,7 +2866,7 @@ async function chatPush() {
   const o = chatOut.find(x => !x.failed), id = chatNow && chatNow.id, list = chatOut;
   if (dmBusy || !o || !id) return;
   dmBusy = true; chatAsk++;
-  const r = await api("POST", "/chats/" + id + "/messages", o.body, o.file ? 90000 : 30000);
+  const r = await api("POST", "/chats/" + id + "/messages", Object.assign({ lang: bn() ? "bn" : "en", told: true }, o.body), o.file ? 90000 : 30000);
   dmBusy = false;
   if (chatOut !== list) return chatPush(); // another chat is open now
   if (r.status === 201) { list.splice(list.indexOf(o), 1); await chatLook(id); }

@@ -93,11 +93,14 @@ func People(ctx context.Context, user *models.User, s PeopleSearch) (people []Pe
 	return people, false, nil
 }
 
-// MarkSeen notes that the student is here, at most once a minute.
+// MarkSeen notes that someone is here, at most once a minute.
 func MarkSeen(ctx context.Context, user *models.User) error {
 	now := date.Now(ctx)
-	if user.Student == nil || (user.Student.LastSeenAt != nil && now.Sub(*user.Student.LastSeenAt) < time.Minute) {
+	if user.LastSeenAt != nil && now.Sub(*user.LastSeenAt) < time.Minute {
 		return nil
+	}
+	if _, err := db.Table("users").WhereEq("id", user.ID).Update(ctx, db.Values{"last_seen_at": now}); err != nil || user.Student == nil {
+		return err
 	}
 	_, err := db.Table("students").WhereEq("user_id", user.ID).Update(ctx, db.Values{"last_seen_at": now})
 

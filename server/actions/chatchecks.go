@@ -11,6 +11,7 @@ import (
 	"go.laravel.com/pagination"
 
 	"app/models"
+	"app/settings"
 )
 
 // waitingChats is true for messages staff still have to look at: worrying ones nobody checked, and those reported since
@@ -54,7 +55,7 @@ type ChatLine struct {
 	File     *ChatFileView `json:"file" db:"-"`
 }
 
-// chatLines takes the kind of class chats and the chat's id.
+// chatLines takes the kind of class chats, whether admins read every chat, and the chat's id.
 const chatLines = `select m.id, u.name, ` + staffMayOpen + ` as openable, m.body, m.deleted_at is not null as deleted, m.hidden_at is not null as hidden, m.created_at
 	from chat_messages m join chats c on c.id = m.chat_id join users u on u.id = m.user_id where m.chat_id = ?`
 
@@ -74,6 +75,10 @@ func linesWithFiles(ctx context.Context, lines []ChatLine) error {
 
 // ChatChecks lists the messages waiting for staff, worrying ones first.
 func ChatChecks(ctx context.Context, page pagination.Page) (*pagination.Paginator[ChatCheck], error) {
+	cfg, err := settings.Get(ctx)
+	if err != nil {
+		return nil, err
+	}
 	total, err := ChatsWaiting(ctx)
 	if err != nil {
 		return nil, err
@@ -89,12 +94,12 @@ func ChatChecks(ctx context.Context, page pagination.Page) (*pagination.Paginato
 		return nil, err
 	}
 	for i, c := range list {
-		before, err := db.Select[ChatLine](ctx, chatLines+` and m.id <= ? order by m.id desc limit 11`, models.ChatClass, c.ChatID, c.ID)
+		before, err := db.Select[ChatLine](ctx, chatLines+` and m.id <= ? order by m.id desc limit 11`, models.ChatClass, cfg.Chats.ReadAll, c.ChatID, c.ID)
 		if err != nil {
 			return nil, err
 		}
 		slices.Reverse(before)
-		after, err := db.Select[ChatLine](ctx, chatLines+` and m.id > ? order by m.id limit 5`, models.ChatClass, c.ChatID, c.ID)
+		after, err := db.Select[ChatLine](ctx, chatLines+` and m.id > ? order by m.id limit 5`, models.ChatClass, cfg.Chats.ReadAll, c.ChatID, c.ID)
 		if err != nil {
 			return nil, err
 		}
@@ -107,28 +112,37 @@ func ChatChecks(ctx context.Context, page pagination.Page) (*pagination.Paginato
 	return pagination.New(list, total, page), nil
 }
 
-// ClassChat is a chat of a teacher and a student on the staff's list.
-type ClassChat struct {
-	ID       int64      `json:"id" db:"id"`
-	Teacher  string     `json:"teacher" db:"teacher"`
-	Student  string     `json:"student" db:"student"`
+// OpenChatRow is a chat staff may read, on their list.
+type OpenChatRow struct {
+	ID   int64           `json:"id" db:"id"`
+	Kind models.ChatKind `json:"kind" db:"kind"`
+	// One is the teacher in a chat with a student.
+	One      string     `json:"one" db:"one"`
+	Two      string     `json:"two" db:"two"`
 	Messages int        `json:"messages" db:"messages"`
 	LastAt   *time.Time `json:"last_at" db:"last_at"`
 }
 
-// ClassChats lists the latest chats of teachers with students, which staff may read to keep students safe.
-func ClassChats(ctx context.Context, text string, page pagination.Page) (*pagination.Paginator[ClassChat], error) {
-	const found = ` from (select c.id, c.last_at,
-				case when a.role <> ? then a.name else b.name end as teacher, case when a.role <> ? then b.name else a.name end as student,
-				cast((select count(*) from chat_messages m where m.chat_id = c.id) as integer) as messages
-			from chats c join users a on a.id = c.low_id join users b on b.id = c.high_id where c.kind = ? and c.last_at is not null) x
-		where ? = '' or strpos(lower(teacher), lower(?)) > 0 or strpos(lower(student), lower(?)) > 0`
-	args := []any{models.StudentRole, models.StudentRole, models.ChatClass, text, text, text}
+// OpenChats lists the latest chats staff may read to keep everyone safe: those of teachers with students, and all others
+// from when the chat said so.
+func OpenChats(ctx context.Context, text string, page pagination.Page) (*pagination.Paginator[OpenChatRow], error) {
+	cfg, err := settings.Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	const found = ` from (select c.id, c.kind, c.last_at,
+				case when a.role = ? and b.role <> ? then b.name else a.name end as one, case when a.role = ? and b.role <> ? then a.name else b.name end as two,
+				cast((select count(*) from chat_messages m where m.chat_id = c.id and ` + staffMayOpen + `) as integer) as messages
+			from chats c join users a on a.id = c.low_id join users b on b.id = c.high_id where c.last_at is not null
+				and (c.kind = ? or (? and exists (select 1 from chat_messages m where m.chat_id = c.id and m.staff_open)))) x
+		where ? = '' or strpos(lower(one), lower(?)) > 0 or strpos(lower(two), lower(?)) > 0`
+	student, all := models.StudentRole, cfg.Chats.ReadAll
+	args := []any{student, student, student, student, models.ChatClass, all, models.ChatClass, all, text, text, text}
 	total, err := db.SelectOne[int](ctx, "select cast(count(*) as integer)"+found, args...)
 	if err != nil {
 		return nil, err
 	}
-	chats, err := db.Select[ClassChat](ctx, "select *"+found+" order by last_at desc, id desc limit ? offset ?", append(args, page.Size, page.Offset())...)
+	chats, err := db.Select[OpenChatRow](ctx, "select *"+found+" order by last_at desc, id desc limit ? offset ?", append(args, page.Size, page.Offset())...)
 	if err != nil {
 		return nil, err
 	}
@@ -136,9 +150,14 @@ func ClassChats(ctx context.Context, text string, page pagination.Page) (*pagina
 	return pagination.New(chats, total, page), nil
 }
 
-// ReadClassChat gives staff the latest messages of a teacher's chat with a student.
-func ReadClassChat(ctx context.Context, chatID int64) ([]ChatLine, error) {
-	lines, err := db.Select[ChatLine](ctx, chatLines+` order by m.id desc limit 500`, models.ChatClass, chatID)
+// ReadOpenChat gives staff the latest messages of a chat that they may read.
+func ReadOpenChat(ctx context.Context, chatID int64) ([]ChatLine, error) {
+	cfg, err := settings.Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	lines, err := db.Select[ChatLine](ctx, chatLines+` and `+staffMayOpen+` order by m.id desc limit 500`,
+		models.ChatClass, cfg.Chats.ReadAll, chatID, models.ChatClass, cfg.Chats.ReadAll)
 	if err != nil {
 		return nil, err
 	}

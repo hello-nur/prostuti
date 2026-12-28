@@ -7,6 +7,7 @@ import (
 	"app/handlers/chatfiles"
 	"app/handlers/chatmessagereports"
 	"app/handlers/chatmessages"
+	"app/handlers/chatprivacy"
 	"app/handlers/chats"
 	"app/handlers/chattyping"
 	"app/handlers/unreadchats"
@@ -15,6 +16,7 @@ import (
 // Chats registers private chats, the same on the student site and in the teacher and admin panels.
 func Chats(route *routing.Router) {
 	route.Get("/unread-chats", unreadchats.Index).Name("unread-chats.index").Middleware(middleware.ThrottlePerMinute(60).WithBucket("unread-chats"))
+	route.Put("/chat-privacy", chatprivacy.Update).Name("chat-privacy.update")
 	route.Get("/chats", chats.Index).Name("chats.index").Middleware(middleware.ThrottlePerMinute(120).WithBucket("chat-views"))
 	route.Post("/chats", chats.Store).Name("chats.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("chat-starts"))
 	route.Get("/chats/{chat}", chats.Show).Name("chats.show").Middleware(middleware.ThrottlePerMinute(120).WithBucket("chat-views"))

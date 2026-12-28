@@ -124,7 +124,7 @@ func chatKind(ctx context.Context, cfg settings.Settings, a, b *models.User) (mo
 		return classChat(ctx, cfg.Chats, b, a)
 	}
 
-	if !cfg.Chats.Friends {
+	if !cfg.Chats.Friends || !a.ChatWrites || !b.ChatWrites {
 		return "", nil
 	}
 	friends, err := AreFriends(ctx, a.ID, b.ID)
@@ -161,7 +161,7 @@ func classChat(ctx context.Context, cfg settings.Chats, staff, student *models.U
 
 // teaches reports whether the student is in one of the teacher's classes, and the two may write to each other for that.
 func teaches(ctx context.Context, cfg settings.Chats, teacher, student *models.User) (bool, error) {
-	if !cfg.Teachers {
+	if !cfg.Teachers || !teacher.ChatWrites {
 		return false, nil
 	}
 	access, err := teacher.Access(ctx)
@@ -358,8 +358,11 @@ type ChatRow struct {
 	LastAt time.Time              `json:"last_at" db:"last_at"`
 	Unread int                    `json:"unread" db:"unread"`
 	Muted  bool                   `json:"muted" db:"muted"`
-	// Online is true only for a friend who shows other students when they are here.
-	Online bool `json:"online" db:"online"`
+	// Shown is whether the reader may know when the other person is here, Online whether they are, and LastSeenAt when
+	// they last were.
+	Shown      bool       `json:"shown" db:"shown"`
+	Online     bool       `json:"online" db:"online"`
+	LastSeenAt *time.Time `json:"last_seen_at" db:"last_seen_at"`
 }
 
 // seenMessage is true for a message m that the reader may see: a hidden one is there only for its writer, a deleted one
@@ -368,14 +371,67 @@ const seenMessage = `(m.deleted_at is null and (m.expires_at is null or m.expire
 	and not exists (select 1 from chat_message_reports r where r.chat_message_id = m.id and r.user_id = ?))`
 
 // ChatsOf lists the person's chats, the latest first.
-func ChatsOf(ctx context.Context, userID int64) ([]ChatRow, error) {
-	return db.Select[ChatRow](ctx, `select c.id, c.kind, u.name, l.user_id = ? as mine, l.kind as type, l.body, l.body_bn, l.created_at as last_at, me.muted,
-			c.kind = ? and coalesce(s.listed and s.last_seen_at > ?, false) as online,
+func ChatsOf(ctx context.Context, user *models.User) ([]ChatRow, error) {
+	admin, err := seesPresence(ctx, user)
+	if err != nil {
+		return nil, err
+	}
+	userID := user.ID
+	rows, err := db.Select[ChatRow](ctx, `select c.id, c.kind, u.name, l.user_id = ? as mine, l.kind as type, l.body, l.body_bn, l.created_at as last_at, me.muted,
+			u.last_seen_at, ? or (u.chat_presence and (c.kind <> ? or coalesce(s.listed, false))
+				and not exists (select 1 from chat_members x where x.chat_id = c.id and x.blocked_at is not null)) as shown,
 			cast((select count(*) from chat_messages m where m.chat_id = c.id and m.user_id <> ? and m.id > me.read_id and `+seenMessage+`) as integer) as unread
 		from chat_members me join chats c on c.id = me.chat_id join users u on u.id = case when c.low_id = me.user_id then c.high_id else c.low_id end
 		left join students s on s.user_id = u.id
 		join lateral (select m.* from chat_messages m where m.chat_id = c.id and `+seenMessage+` order by m.id desc limit 1) l on true
-		where me.user_id = ? order by l.id desc limit 200`, userID, models.ChatFriends, date.Now(ctx).Add(-OnlineFor), userID, userID, userID, userID, userID, userID)
+		where me.user_id = ? order by l.id desc limit 200`, userID, admin, models.ChatFriends, userID, userID, userID, userID, userID, userID)
+	for i := range rows {
+		rows[i].Online, rows[i].LastSeenAt = presence(ctx, rows[i].Shown, rows[i].LastSeenAt)
+	}
+
+	return rows, err
+}
+
+// presence tells whether someone is online and when they were last here, when that may be shown.
+func presence(ctx context.Context, shown bool, seen *time.Time) (bool, *time.Time) {
+	if !shown || seen == nil {
+		return false, nil
+	}
+
+	return seen.After(date.Now(ctx).Add(-OnlineFor)), seen
+}
+
+// seesPresence reports whether someone is an admin, who sees when anyone was here and what they read.
+func seesPresence(ctx context.Context, user *models.User) (bool, error) {
+	if !user.IsStaff() {
+		return false, nil
+	}
+	access, err := user.Access(ctx)
+
+	return err == nil && access.Can(permissions.ChatsAnswer, models.Anywhere), err
+}
+
+// ChatPrivacy is what someone shows and allows in their chats.
+type ChatPrivacy struct {
+	Presence bool `json:"presence"`
+	Receipts bool `json:"receipts"`
+	Writes   bool `json:"writes"`
+	// Whom says who writes to them, for the third choice: "friends", "students", or "" when it does not apply.
+	Whom string `json:"whom"`
+}
+
+func ChatPrivacyOf(ctx context.Context, user *models.User) (ChatPrivacy, error) {
+	p := ChatPrivacy{Presence: user.ChatPresence, Receipts: user.ChatReceipts, Writes: user.ChatWrites, Whom: "friends"}
+	if !user.IsStaff() {
+		return p, nil
+	}
+	access, err := user.Access(ctx)
+	p.Whom = ""
+	if err == nil && access.Can(permissions.ClassesTeach, models.Anywhere) {
+		p.Whom = "students"
+	}
+
+	return p, err
 }
 
 // UnreadChats counts the chats with something new for the person. Muted ones do not count.
@@ -411,8 +467,13 @@ type ChatView struct {
 	Muted   bool `json:"muted"`
 	// Team tells a student that this is an admin of Prostuti and not their teacher.
 	Team bool `json:"team"`
-	// Online is true only for a friend who shows other students when they are here.
-	Online bool `json:"online"`
+	// TeamReads is whether admins can read this chat, which the chat has to say.
+	TeamReads bool `json:"team_reads"`
+	// Shown is whether the reader may know when the other person is here, Online whether they are, and LastSeenAt when
+	// they last were.
+	Shown      bool       `json:"shown"`
+	Online     bool       `json:"online"`
+	LastSeenAt *time.Time `json:"last_seen_at"`
 	// Typing is whether the other person is writing right now.
 	Typing bool                    `json:"typing"`
 	Typed  bool                    `json:"typed"`
@@ -528,13 +589,24 @@ func ViewChat(ctx context.Context, user *models.User, chat *models.Chat, shown i
 	}
 	v := ChatView{
 		ID: chat.ID, Kind: chat.Kind, Name: s.other.Name, Open: s.open, Stopped: s.me.BlockedAt != nil, Muted: s.me.Muted,
-		Typed: s.typed, Ready: s.ready, SeenID: s.them.ReadID, Team: s.team,
+		Typed: s.typed, Ready: s.ready, Team: s.team, TeamReads: cfg.Chats.ReadAll,
 	}
+	admin, err := seesPresence(ctx, user)
+	if err != nil {
+		return v, err
+	}
+	if admin || s.other.ChatReceipts {
+		v.SeenID = s.them.ReadID
+	}
+	if v.Shown, err = s.showsPresence(ctx, admin); err != nil {
+		return v, err
+	}
+	v.Online, v.LastSeenAt = presence(ctx, v.Shown, s.other.LastSeenAt)
 	if s.filesOn(cfg.Chats) {
 		v.Files = &ChatFileRules{Types: chatFileTypes(user), MB: s.plan.FileMB, Hours: s.plan.FileHours}
 	}
 	if s.open {
-		if v.Online, v.Typing, err = chatPresence(ctx, chat, s.other.ID); err != nil {
+		if _, v.Typing, err = cache.Get[bool](ctx, typingKey(chat.ID, s.other.ID)); err != nil {
 			return v, err
 		}
 	}
@@ -564,7 +636,7 @@ func ViewChat(ctx context.Context, user *models.User, chat *models.Chat, shown i
 	}
 	for i, m := range v.Messages {
 		v.Messages[i].File = files[m.ID]
-		v.Messages[i].Seen = m.Mine && m.ID <= s.them.ReadID
+		v.Messages[i].Seen = m.Mine && m.ID <= v.SeenID
 	}
 	if n := len(v.Messages); n > 0 && v.Messages[n-1].ID > s.me.ReadID {
 		if _, err := db.Table("chat_members").WhereEq("id", s.me.ID).WhereLt("read_id", v.Messages[n-1].ID).
@@ -586,18 +658,19 @@ func ChatTyping(ctx context.Context, userID int64, chat *models.Chat) error {
 	return cache.Put(ctx, typingKey(chat.ID, userID), true, typingFor)
 }
 
-// chatPresence tells whether the other person is here and whether they are writing.
-func chatPresence(ctx context.Context, chat *models.Chat, otherID int64) (online, typing bool, err error) {
-	if chat.Kind == models.ChatFriends {
-		online, err = db.Table("students").WhereEq("user_id", otherID).WhereEq("listed", true).
-			WhereGt("last_seen_at", date.Now(ctx).Add(-OnlineFor)).Exists(ctx)
-		if err != nil {
-			return false, false, err
-		}
+// showsPresence reports whether the reader may know when the other person is here. A friend also has to be in the list of
+// students, and nobody knows it in a stopped chat.
+func (s chatSides) showsPresence(ctx context.Context, admin bool) (bool, error) {
+	switch {
+	case admin:
+		return true, nil
+	case !s.other.ChatPresence || s.me.BlockedAt != nil || s.them.BlockedAt != nil:
+		return false, nil
+	case s.chat.Kind != models.ChatFriends:
+		return true, nil
 	}
-	_, typing, err = cache.Get[bool](ctx, typingKey(chat.ID, otherID))
 
-	return online, typing, err
+	return db.Table("students").WhereEq("user_id", s.other.ID).WhereEq("listed", true).Exists(ctx)
 }
 
 // chatURL is where a person reads a chat: the student site, the teacher panel or the admin panel.
@@ -623,6 +696,10 @@ type ChatInput struct {
 	Body  string
 	Ready *int
 	File  *ChatUpload
+	// Language is bn or en, for a ready-made message. It stays in it for everyone.
+	Language string
+	// Told is whether the writer's page says so when admins can read the chat. Older apps do not.
+	Told bool
 }
 
 // SendChat sends a message. A student's words about self-harm always call staff; between friends the message is hidden
@@ -642,7 +719,7 @@ func SendChat(ctx context.Context, user *models.User, chat *models.Chat, in Chat
 	if err := cache.Forget(ctx, typingKey(chat.ID, user.ID)); err != nil {
 		return nil, err
 	}
-	message := models.ChatMessage{ChatID: chat.ID, UserID: user.ID}
+	message := models.ChatMessage{ChatID: chat.ID, UserID: user.ID, StaffOpen: cfg.Chats.ReadAll && in.Told}
 	if err := fillChat(ctx, cfg, s, &message, in); err != nil {
 		return nil, err
 	}
@@ -732,7 +809,10 @@ func fillChat(ctx context.Context, cfg settings.Settings, s chatSides, message *
 			return ErrChatEmpty
 		}
 		m := s.ready[*in.Ready]
-		message.Kind, message.Body, message.BodyBn = models.ChatReady, m.En, &m.Bn
+		message.Kind, message.Body = models.ChatReady, m.En
+		if in.Language == "bn" {
+			message.Body = m.Bn
+		}
 
 		return nil
 	}

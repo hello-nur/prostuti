@@ -1,18 +1,21 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
-import { dayText, timeText } from '@/components/chat/Bubble';
+import { dayText, presenceText, timeText } from '@/components/chat/Bubble';
 import Face from '@/components/chat/Face';
 import Room from '@/components/chat/Room';
-import type { Chat, Contact, Kind, Row } from '@/components/chat/types';
+import PrivacyDialog from '@/components/chat/PrivacyDialog';
+import type { Chat, Contact, Kind, Privacy, Row } from '@/components/chat/types';
 import Icon from '@/components/Icon';
 import AdminLayout from '@/layouts/AdminLayout';
 import AppLayout from '@/layouts/AppLayout';
 import TeacherLayout from '@/layouts/TeacherLayout';
 import { say, t } from '@/lib/lang';
-import type { SharedProps } from '@/types';
+import { can, type SharedProps } from '@/types';
 
 const quiet = { preserveScroll: true, preserveState: true };
 const every = 3000;
+const round =
+    'grid size-10 place-items-center rounded-full bg-pri-soft text-pri outline-none hover:bg-pri hover:text-pri-ink focus-visible:ring-2 focus-visible:ring-pri/40';
 
 /** Private chats for students, teachers and other staff: the list on one side and the open chat on the other. */
 export default function Chats({
@@ -22,6 +25,8 @@ export default function Chats({
     contacts,
     search,
     finds_students: findsStudents,
+    privacy,
+    team_reads: teamReads,
 }: {
     /** Where this person's chats are: the student site, the teacher panel or the admin panel. */
     base: string;
@@ -31,7 +36,12 @@ export default function Chats({
     search?: string;
     /** Whether this is an admin, who finds any student by name. */
     finds_students: boolean;
+    privacy: Privacy;
+    /** Whether admins can read every chat. */
+    team_reads: boolean;
 }) {
+    const { auth } = usePage<SharedProps>().props;
+    const [choosing, setChoosing] = useState(false);
     const Layout = base === '/chats' ? AppLayout : base === '/teacher/chats' ? TeacherLayout : AdminLayout;
     const shown = useRef(0);
     // While something is being sent the page does not look for news, so an older answer never hides the new message.
@@ -64,17 +74,33 @@ export default function Chats({
                 <div className={`flex-col lg:flex lg:min-h-0 lg:border-r lg:border-line ${chat ? 'hidden' : 'flex'}`}>
                     <div className="flex h-16 shrink-0 items-center justify-between lg:px-4">
                         <h1 className="text-2xl font-bold">{t('Messages')}</h1>
-                        {chat && (
-                            <Link
-                                href={base}
-                                aria-label={t('New chat')}
-                                title={t('New chat')}
-                                className="grid size-10 place-items-center rounded-full bg-pri-soft text-pri outline-none hover:bg-pri hover:text-pri-ink focus-visible:ring-2 focus-visible:ring-pri/40"
+                        <div className="flex gap-2">
+                            <button
+                                type="button"
+                                aria-label={t('My chat privacy')}
+                                title={t('My chat privacy')}
+                                className={round}
+                                onClick={() => setChoosing(true)}
                             >
-                                <Icon name="plus" />
-                            </Link>
-                        )}
+                                <Icon name="gear" />
+                            </button>
+                            {chat && (
+                                <Link href={base} aria-label={t('New chat')} title={t('New chat')} className={round}>
+                                    <Icon name="plus" />
+                                </Link>
+                            )}
+                        </div>
                     </div>
+                    {auth.user && can(auth.user, 'chats.check') && (
+                        <p className="flex flex-wrap gap-x-4 pb-3 text-sm font-medium text-pri lg:px-4">
+                            <Link href="/admin/chat-settings" className="hover:underline">
+                                {t('Chat settings for everyone')}
+                            </Link>
+                            <Link href="/admin/chat-checks" className="hover:underline">
+                                {t("Read users' chats")}
+                            </Link>
+                        </p>
+                    )}
                     <ChatList chats={chats} base={base} open={chat?.id} />
                 </div>
                 {chat ? (
@@ -82,6 +108,7 @@ export default function Chats({
                         key={chat.id}
                         chat={chat}
                         base={base}
+                        onPrivacy={() => setChoosing(true)}
                         onSending={(on) => {
                             sending.current = on;
                             if (on) look.current?.cancel();
@@ -104,6 +131,9 @@ export default function Chats({
                     />
                 )}
             </div>
+            {choosing && (
+                <PrivacyDialog privacy={privacy} base={base} teamReads={teamReads} onClose={() => setChoosing(false)} />
+            )}
         </Layout>
     );
 }
@@ -137,6 +167,9 @@ function ChatList({ chats, base, open }: { chats: Row[]; base: string; open?: ID
                                 {c.mine && `${t('You')}: `}
                                 {c.type === 'file' && (c.body ? '📎 ' : `📎 ${t('Photo or file')}`)}
                                 {say(c.body, c.body_bn)}
+                            </span>
+                            <span className={`block truncate text-xs ${c.online ? 'text-pri' : 'text-mute'}`}>
+                                {presenceText(c)}
                             </span>
                         </span>
                         {c.unread > 0 && (

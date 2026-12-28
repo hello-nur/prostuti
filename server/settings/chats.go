@@ -37,6 +37,8 @@ type Chats struct {
 	FilesTeachers bool `json:"files_teachers"`
 	// KeepReported keeps a reported file or message past its time until staff have checked it, for some days at most.
 	KeepReported bool `json:"keep_reported"`
+	// ReadAll lets staff who check chats read every chat. The chat says so, and only messages sent after that are read.
+	ReadAll bool `json:"read_all"`
 	// Free and Premium are the limits of students on each plan, and Team those of teachers and other staff. What someone
 	// sends follows their own plan at that moment.
 	Free    ChatPlan `json:"free"`
@@ -51,7 +53,7 @@ type Chats struct {
 // DefaultChats keeps typing and files off for students until someone on the team checks reported messages every day.
 func DefaultChats() Chats {
 	return Chats{
-		Friends: true, Teachers: true, Admins: true, Students: true, Staff: true, KeepReported: true,
+		Friends: true, Teachers: true, Admins: true, Students: true, Staff: true, KeepReported: true, ReadAll: true,
 		Free:    ChatPlan{PerDay: 200, Files: true, FilesPerDay: 10, FileMB: 5, FileHours: 24},
 		Premium: ChatPlan{PerDay: 1000, Files: true, FilesPerDay: 50, FileMB: 10, FileHours: 24},
 		Team:    ChatPlan{PerDay: 1000, Files: true, FilesPerDay: 100, FileMB: 10, FileHours: 24},

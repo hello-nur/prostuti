@@ -170,7 +170,9 @@ async function run(browser) {
     await expect(app.locator('.bubble')).toBeVisible();
     await app.screenshot({ path: `${OUT}/bubble-app.png` });
     await app.locator('.bubble').click();
-    await expect(app.getByText('চলো একসাথে অনুশীলন করি')).toBeVisible();
+    // A ready-made message stays in the language of its writer, here English in a Bangla app.
+    await expect(app.getByText("Let's practise together")).toBeVisible();
+    await expect(app.locator('[data-a="chOpen"]')).toContainText('অনলাইন');
     await shot(app, 'app-chats');
     await app.locator('[data-a="chOpen"]').first().click();
     await app.locator('#chText').fill('আমার নম্বর ০১৭১২৩৪৫৬৭৮');
@@ -337,10 +339,44 @@ async function run(browser) {
     await app.goto(APP);
     await app.locator('.bubble').click();
     await app.locator('[data-a="chOpen"]', { hasText: 'Prostuti Owner' }).click();
-    await expect(app.locator('#dmSub')).toHaveText('প্রস্তুতি টিম');
+    await expect(app.locator('#dmSub')).toHaveText('প্রস্তুতি টিম · অনলাইন');
     await expect(app.locator('[role=log]').getByText('Your report was fixed')).toBeVisible();
     await app.screenshot({ path: `${OUT}/app-chat-team.png` });
     step('An admin finds any student by name and writes to them');
+
+    // Online turns into when they were last here, and each person hides it for themselves, but not from an admin.
+    const line = rafi.locator('h2 + p');
+    sql(`update chat_members set blocked_at = null`); // the report above stopped this chat
+    await rafi.goto(BASE + '/chats');
+    await rafi.getByRole('link', { name: /Miftahul Jannat/ }).click();
+    await expect(line).toHaveText('Online');
+    await app.getByRole('button', { name: 'পেছনে' }).or(app.locator('[data-a="back"]')).first().click();
+    await app.locator('[data-a="chPrivacy"]').click();
+    await app.screenshot({ path: `${OUT}/app-privacy.png` });
+    await app.locator('#cp_presence').uncheck();
+    await app.locator('[data-a="chPrivacySave"]').click();
+    await expect(app.locator('#cp_presence')).toHaveCount(0);
+    await expect(line).toHaveText('Last seen is hidden');
+    await app.goto('about:blank');
+    sql(`update users set last_seen_at = now() - interval '26 hours' where id = ${mituId}`);
+    await boss.goto(BASE + '/admin/chats');
+    await boss.getByRole('link', { name: /Miftahul Jannat/ }).click();
+    await expect(boss.locator('h2 + p')).toHaveText(/^Offline · last seen Yesterday, /);
+    await shot(boss, 'admin-chat-last-seen');
+    await boss.getByRole('button', { name: 'Chat options' }).click();
+    await boss.screenshot({ path: `${OUT}/admin-chat-menu.png` });
+    await boss.getByRole('link', { name: 'Chat settings for everyone' }).last().click();
+    await expect(boss.getByLabel(/^Admins can read every chat/)).toBeChecked();
+    await rafi.getByRole('button', { name: 'My chat privacy' }).first().click();
+    await rafi.screenshot({ path: `${OUT}/web-privacy.png` });
+    await rafi.getByLabel(/^Friends can chat with me/).uncheck();
+    await rafi.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(rafi.getByText('You cannot write in this chat right now.')).toBeVisible();
+    await boss.goto(BASE + '/admin/chat-checks?q=Rafi');
+    await shot(boss, 'admin-read-chats');
+    await boss.getByRole('link', { name: /Miftahul Jannat and Rafi Hasan|Rafi Hasan and Miftahul Jannat/ }).click();
+    await expect(boss.getByText('Yes, chapter 2')).toBeVisible();
+    step('Online, last seen, own privacy, and an admin who reads every chat');
 
     // The floating button is on every page but the chats, and says how many have something new.
     const bubble = rafi.getByRole('link', { name: 'Messages, 1 new', exact: true });
@@ -371,13 +407,13 @@ async function run(browser) {
     await app.emulateMedia({ colorScheme: 'dark' });
     await app.evaluate("window.__pushOpen('/chats')");
     await app.locator('[data-a="chOpen"]', { hasText: 'Rafi Hasan' }).click();
-    const line = (n) => app.locator('[role=log]').getByText('Line ' + n, { exact: true });
-    await expect(line(90)).toBeInViewport();
+    const older = (n) => app.locator('[role=log]').getByText('Line ' + n, { exact: true });
+    await expect(older(90)).toBeInViewport();
     await app.screenshot({ path: `${OUT}/app-chat-dark.png` });
     await app.evaluate(() => scrollTo(0, 0));
     await app.locator('[data-a="chOlder"]').click();
-    await expect(line(1)).toBeAttached();
-    await expect(line(42)).toBeInViewport();
+    await expect(older(1)).toBeAttached();
+    await expect(older(42)).toBeInViewport();
     step('Older messages load without losing the place');
 }
 

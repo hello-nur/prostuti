@@ -4,6 +4,7 @@ import (
 	"app/handlers/chatfiles"
 	"app/handlers/chatmessagereports"
 	"app/handlers/chatmessages"
+	"app/handlers/chatprivacy"
 	"app/handlers/chats"
 	"app/handlers/chattyping"
 	laravel "go.laravel.com"
@@ -130,6 +131,7 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Post("/battles/{battle}/start", api.StartBattle)
 		route.Post("/battles/{battle}/invites", api.InviteToBattle).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-battle-invites"))
 		route.Post("/battles/{battle}/attempt", api.PlayBattle)
+		route.Put("/chat-privacy", chatprivacy.Update)
 		route.Get("/chats", chats.Index).Middleware(middleware.ThrottlePerMinute(120).WithBucket("api-chat-views"))
 		route.Post("/chats", chats.Store).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-chat-starts"))
 		route.Get("/chats/{chat}", chats.Show).Middleware(middleware.ThrottlePerMinute(120).WithBucket("api-chat-views"))

@@ -90,8 +90,15 @@ type User struct {
 	PremiumUntil *time.Time `json:"-"`
 	// TeacherProUntil is the same for a teacher's plan.
 	TeacherProUntil *time.Time `json:"-"`
-	CreatedAt       time.Time  `json:"created_at"`
-	UpdatedAt       time.Time  `json:"updated_at"`
+	// LastSeenAt is when they last opened anything, to the minute.
+	LastSeenAt *time.Time `json:"-"`
+	// ChatPresence shows the people they chat with when they are online or were last here, ChatReceipts shows when they
+	// read a message, and ChatWrites lets friends, or the students of their classes, write to them.
+	ChatPresence bool      `json:"-" db:",default"`
+	ChatReceipts bool      `json:"-" db:",default"`
+	ChatWrites   bool      `json:"-" db:",default"`
+	CreatedAt    time.Time `json:"created_at"`
+	UpdatedAt    time.Time `json:"updated_at"`
 
 	Student *Student `json:"student,omitzero" model:"has_one"`
 
