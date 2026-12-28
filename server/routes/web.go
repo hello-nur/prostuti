@@ -80,6 +80,8 @@ import (
 	"app/handlers/ieltsspeakings"
 	"app/handlers/ieltswritings"
 	"app/handlers/inbox"
+	"app/handlers/lab"
+	"app/handlers/labtries"
 	"app/handlers/languages"
 	"app/handlers/leaderboard"
 	"app/handlers/learn"
@@ -293,6 +295,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Post("/today", today.Store).Name("today.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("today"))
 				route.Get("/mistakes", mistakes.Index).Name("mistakes.index")
 				route.Get("/current-affairs", currentaffairs.Index).Name("current-affairs.index")
+				route.Get("/lab", lab.Index).Name("lab.index")
+				route.Post("/lab/tries", labtries.Store).Name("lab.tries.store").Middleware(middleware.ThrottlePerMinute(60).WithBucket("lab-tries"))
 				route.Get("/placement", placements.Show).Name("placement.show")
 				route.Post("/placement", placements.Store).Name("placement.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("placement"))
 				route.Post("/mistakes", mistakes.Store).Name("mistakes.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("mistakes"))

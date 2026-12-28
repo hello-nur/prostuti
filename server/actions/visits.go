@@ -28,6 +28,7 @@ var PageNames = map[string][2]string{
 	"today.show":            {"Daily Dose", "ডেইলি ডোজ"},
 	"mistakes.index":        {"My mistakes", "আমার ভুল"},
 	"current-affairs.index": {"Current affairs", "সাম্প্রতিক বিষয়াবলি"},
+	"lab.index":             {"3D lab", "৩ডি ল্যাব"},
 	"placement.show":        {"Level test", "লেভেল টেস্ট"},
 	"subjects.show":         {"Subject", "বিষয়"},
 	"books.index":           {"Textbooks", "পাঠ্যবই"},

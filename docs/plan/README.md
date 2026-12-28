@@ -21,6 +21,8 @@ Then [past-papers-and-admission.md](past-papers-and-admission.md): the exam cale
 
 [paid-plans.md](paid-plans.md) describes Prostuti Plus, Teacher Pro, payments and XP for helpful answers.
 
+[science-lab.md](science-lab.md) describes the 3D science lab and what the admin controls in it.
+
 - **Gate 1:** deploys, backups and roles work; every staff account uses two-factor sign-in.
 - **Gate 2:** SSC and HSC chapters have 30 reviewed questions each; 25% of new students come back on day 7.
 - **Gate 3:** 35% of new students come back on day 7; 20% of weekly students keep a 7-day streak.

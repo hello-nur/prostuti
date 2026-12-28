@@ -36,6 +36,7 @@ import (
 	"app/handlers/grouptasks"
 	"app/handlers/ieltsspeakings"
 	"app/handlers/inbox"
+	"app/handlers/labtries"
 	"app/handlers/parentcodes"
 	"app/handlers/paymentmessages"
 	"app/handlers/pushsubscriptions"
@@ -48,6 +49,7 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Post("/client-errors", api.ClientError).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-client-errors"))
 	route.Get("/help", api.Help).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-help"))
 	route.Get("/catalog", api.Catalog).Middleware(middleware.ThrottlePerMinute(30))
+	route.Get("/lab", api.Lab).Middleware(middleware.ThrottlePerMinute(60).WithBucket("api-lab"))
 	route.Get("/questions", api.Questions).Middleware(middleware.ThrottlePerMinute(60).WithBucket("api-questions"))
 	route.Post("/reports", api.Report).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-reports"))
 	// The app checks every subject of the student's group in one sync, and many students share a mobile network address.
@@ -205,6 +207,7 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Post("/support/{ticket}/replies", api.ReplyToSupportTicket).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-support-replies"))
 		route.Get("/daily", api.Daily).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-daily"))
 		route.Post("/daily/{day}/answers", api.DailyAnswers).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-daily-answers"))
+		route.Post("/lab/tries", labtries.Store).Middleware(middleware.ThrottlePerMinute(60).WithBucket("api-lab-tries"))
 		route.Get("/mastery", api.Mastery).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-mastery"))
 		route.Get("/routine", api.Routine).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-routine"))
 		route.Get("/circulars", api.Circulars).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-circulars"))

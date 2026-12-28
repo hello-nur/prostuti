@@ -261,6 +261,16 @@ const places: AdminPlace[] = [
                 also: 'pdf upload google drive nctb copy',
             },
             {
+                href: '/admin/lab',
+                label: 'Science lab',
+                labelBn: 'বিজ্ঞান ল্যাব',
+                hint: '3D experiments, daily limits, subjects on or off',
+                icon: 'flask',
+                tone: 'purple',
+                needs: ['lab.manage'],
+                also: '3d experiment practical practice limit chemistry physics biology math',
+            },
+            {
                 href: '/admin/routines',
                 label: 'Exam routines',
                 labelBn: 'পরীক্ষার রুটিন',

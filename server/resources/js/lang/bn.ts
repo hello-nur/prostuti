@@ -2356,4 +2356,19 @@ export const bn = {
     'With a free account, the fun part starts.': 'ফ্রি অ্যাকাউন্ট খুললে আসল মজা শুরু।',
     'Your {0} right answers from the front page will be saved in this account.':
         'হোম পেজে দেওয়া তোমার {0}টি সঠিক উত্তর এই অ্যাকাউন্টে জমা হবে।',
+    'Science lab': 'বিজ্ঞান ল্যাব',
+    '3D experiments you do yourself': 'নিজে করো ৩ডি পরীক্ষণ',
+    'Science lab in 3D': '৩ডি বিজ্ঞান ল্যাব',
+    'Science lab practices a day': 'বিজ্ঞান ল্যাবে দিনে অনুশীলন',
+    'Chemistry lab practices a day': 'রসায়ন ল্যাবে দিনে অনুশীলন',
+    'Physics lab practices a day': 'পদার্থবিজ্ঞান ল্যাবে দিনে অনুশীলন',
+    'Biology lab practices a day': 'জীববিজ্ঞান ল্যাবে দিনে অনুশীলন',
+    'Higher math lab practices a day': 'উচ্চতর গণিত ল্যাবে দিনে অনুশীলন',
+    'Mix, measure and look around in 3D. This is a simulation: never try these at home.':
+        '৩ডিতে মেশাও, মাপো, ঘুরিয়ে দেখো। এটি সিমুলেশন, বাসায় কখনো এসব করবে না।',
+    'The science lab comes with Prostuti Plus.': 'বিজ্ঞান ল্যাব প্রস্তুতি প্লাসের সঙ্গে পাওয়া যায়।',
+    'See Prostuti Plus': 'প্রস্তুতি প্লাস দেখো',
+    'The science lab is not open for your group right now.': 'তোমার গ্রুপের জন্য বিজ্ঞান ল্যাব এখন খোলা নেই।',
+    'Setting up the lab…': 'ল্যাব সাজানো হচ্ছে…',
+    'The lab did not load. Check your internet and open this page again.': 'ল্যাব খোলা যায়নি। ইন্টারনেট দেখে পাতাটি আবার খোলো।',
 } as const;
