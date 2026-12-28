@@ -65,7 +65,8 @@ interface Question {
     chapter: string;
     /** Staff's label on the chapter: 1 important, 2 most important. */
     importance: 0 | 1 | 2;
-    difficulty: number;
+    /** 0 until enough students answered the question or staff chose a level. */
+    known_difficulty: number;
     /** The real exams this question came in. */
     sources?: PastExam[];
     /** The board papers that asked about the topic of an AI question, the newest first. */
@@ -522,9 +523,9 @@ export default function Show({
                                                             : t('Important chapter')}
                                                     </span>
                                                 )}
-                                                {q.difficulty > 0 && (
+                                                {q.known_difficulty > 0 && (
                                                     <span className="chip bg-line text-mute">
-                                                        {t('Difficulty: {0}', difficultyName(q.difficulty))}
+                                                        {t('Difficulty: {0}', difficultyName(q.known_difficulty))}
                                                     </span>
                                                 )}
                                                 {q.from_ai && (

@@ -209,3 +209,83 @@ func TestAdaptiveDailyDosePicksQuestionsJustAboveTheStudent(t *testing.T) {
 		}
 	}
 }
+
+func TestADifficultyShowsOnceEnoughStudentsAnsweredOrStaffChoseIt(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+	_, chapter := sandbox(t, client, "difficulty-a")
+	other := mcqIn(t, client, chapter, "Other?")
+	hard, chosen, few, corrected := mcqIn(t, client, chapter, "Hard?"), mcqIn(t, client, chapter, "Chosen?"),
+		mcqIn(t, client, chapter, "Few?"), mcqIn(t, client, chapter, "Corrected?")
+	if err := model.Update(ctx, &chosen, db.Values{"difficulty": 2, "difficulty_set": true}); err != nil {
+		t.Fatal(err)
+	}
+
+	// Three in ten get the hard and the chosen question right. Only three students try the last one, many times over.
+	var students []models.User
+	for i := range 30 {
+		s := client.Create(factories.Student)
+		students = append(students, s)
+		answered(t, client, s, map[int64]bool{other.ID: i%2 == 0, hard.ID: i < 9, chosen.ID: i < 9, corrected.ID: false})
+	}
+	for i := range 36 {
+		answered(t, client, students[i%3], map[int64]bool{few.ID: false})
+	}
+	// Everyone picked the option that staff have since marked as the right one.
+	if _, err := db.Exec(ctx, `update attempt_answers set option_id = (select id from question_options where question_id = ? and is_correct)
+		where question_id = ?`, corrected.ID, corrected.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := actions.FlagQuestionStats(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, want := range []struct {
+		question     models.Question
+		level, known int
+	}{{hard, 4, 4}, {chosen, 2, 2}, {few, 3, 0}, {corrected, 1, 1}} {
+		q, err := model.Find[models.Question](ctx, want.question.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if q.Difficulty != want.level || q.KnownDifficulty() != want.known {
+			t.Errorf("%s difficulty %d, known %d: want %d, %d", q.Stem, q.Difficulty, q.KnownDifficulty(), want.level, want.known)
+		}
+	}
+}
+
+func TestStaffChooseADifficultyOrLeaveItToTheAnswers(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+	_, chapter := sandbox(t, client, "difficulty-b")
+	reviewer := client.Create(factories.WithRole(models.ReviewerRole, models.Scope{}))
+	q := mcqIn(t, client, chapter, "Which one?")
+	save := func(difficulty string) {
+		t.Helper()
+		client.ActingAs(&reviewer).From("/admin").Put(fmt.Sprintf("/admin/questions/%d", q.ID), url.Values{
+			"subject_id": {id(chapter.SubjectID)}, "chapter_id": {id(chapter.ID)}, "stem": {"Which one?"},
+			"options[0]": {"a"}, "options[1]": {"b"}, "options[2]": {"c"}, "options[3]": {"d"}, "correct": {"0"},
+			"difficulty": {difficulty}, "status": {"published"},
+		}).AssertRedirectBackWithoutErrors()
+	}
+
+	save("0")
+	client.AssertDatabaseHas("questions", db.Values{"id": q.ID, "difficulty": 3, "difficulty_set": false})
+	save("5")
+	client.AssertDatabaseHas("questions", db.Values{"id": q.ID, "difficulty": 5, "difficulty_set": true})
+	save("0")
+	client.AssertDatabaseHas("questions", db.Values{"id": q.ID, "difficulty": 3, "difficulty_set": false})
+	if err := model.Update(ctx, &q, db.Values{"difficulty_logit": -0.9}); err != nil {
+		t.Fatal(err)
+	}
+	save("0")
+	client.AssertDatabaseHas("questions", db.Values{"id": q.ID, "difficulty": 2, "difficulty_set": false})
+
+	student := studentOn(client, "difficulty-b", "difficulty-b")
+	client.ActingAs(&student).Post("/tests", url.Values{"mode": {"practice"}, "chapter_ids[0]": {id(chapter.ID)}, "subject_ids[0]": {id(chapter.SubjectID)}, "count": {"5"}})
+	attempt, err := model.Query[models.Attempt]().WhereEq("user_id", student.ID).First(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&student).Get(fmt.Sprintf("/tests/%d", attempt.ID)).AssertOK().AssertProp("questions.0.known_difficulty", 2)
+}
