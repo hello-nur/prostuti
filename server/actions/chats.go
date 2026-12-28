@@ -30,6 +30,7 @@ const (
 	ErrChatEmpty  = ChatRule("Write something first. · আগে কিছু লেখো।")
 	ErrChatWords  = ChatRule("Please write without rude words. · অশোভন শব্দ ছাড়া লেখো।")
 	ErrChatShare  = ChatRule("Phone numbers, emails and links are not allowed. This keeps everyone safe. · ফোন নম্বর, ইমেইল ও লিংক দেওয়া যাবে না। এতে সবাই নিরাপদ থাকে।")
+	ErrChatSeen   = ChatRule("This message was already seen, so it cannot be changed. · বার্তাটি দেখা হয়ে গেছে, তাই আর বদলানো যাবে না।")
 	ErrChatLimit  = ChatRule("You have sent enough messages for today. Come back tomorrow. · আজকের মতো যথেষ্ট বার্তা পাঠিয়েছ। কাল আবার এসো।")
 )
 
@@ -453,6 +454,9 @@ type ChatMessageView struct {
 	File      *ChatFileView `json:"file" db:"-"`
 	// Seen is whether the other person has seen a message of the reader's own.
 	Seen bool `json:"seen" db:"-"`
+	// Edited is whether its writer changed it, and Editable whether the reader, who wrote it, still can.
+	Edited   bool `json:"edited" db:"edited"`
+	Editable bool `json:"editable" db:"-"`
 }
 
 // ChatView is an open chat as one of its two people sees it.
@@ -649,7 +653,7 @@ func ViewChat(ctx context.Context, user *models.User, chat *models.Chat, shown i
 	}
 	limit := min(max(shown, 0)+chatShown, chatMost)
 	v.Messages, err = db.Select[ChatMessageView](ctx, `select m.id, m.user_id = ? as mine, m.kind, m.body, m.body_bn, m.created_at,
-			m.hidden_at is not null as hidden, m.worry and m.user_id = ? as worry
+			m.hidden_at is not null as hidden, m.edited_at is not null as edited, m.worry and m.user_id = ? as worry
 		from chat_messages m where m.chat_id = ? and `+seenMessage+` order by m.id desc limit ?`, user.ID, user.ID, chat.ID, user.ID, user.ID, limit+1)
 	if err != nil {
 		return v, err
@@ -674,6 +678,7 @@ func ViewChat(ctx context.Context, user *models.User, chat *models.Chat, shown i
 	for i, m := range v.Messages {
 		v.Messages[i].File = files[m.ID]
 		v.Messages[i].Seen = m.Mine && m.ID <= v.SeenID
+		v.Messages[i].Editable = m.Mine && s.mayEdit(admin) && m.ID > s.them.ReadID && !m.Hidden && !m.Worry
 	}
 	if n := len(v.Messages); n > 0 && v.Messages[n-1].ID > s.me.ReadID {
 		if _, err := db.Table("chat_members").WhereEq("id", s.me.ID).WhereLt("read_id", v.Messages[n-1].ID).
@@ -837,6 +842,63 @@ func SendChat(ctx context.Context, user *models.User, chat *models.Chat, in Chat
 		BodyEn: user.Name + " sent you a message.", BodyBn: user.Name + " একটি বার্তা পাঠিয়েছে।",
 		URL: chatURL(ctx, s.other, chat.ID), Dedupe: fmt.Sprintf("chat:%d", message.ID),
 	})
+}
+
+// mayEdit reports whether the person may change messages here that were not seen yet. Someone who hides what they read
+// would give it away by an edit that is refused, so only an admin edits what is sent to them.
+func (s chatSides) mayEdit(admin bool) bool {
+	return s.open && s.typed && (admin || s.other.ChatReceipts)
+}
+
+// EditChat changes the words of the person's own message until the other person has seen it. They follow the same rules
+// as a new message. A message staff are called for stays as it is.
+func EditChat(ctx context.Context, user *models.User, chat *models.Chat, message *models.ChatMessage, body string) error {
+	cfg, err := settings.Get(ctx)
+	if err != nil {
+		return err
+	}
+	s, err := openSides(ctx, cfg, user, chat)
+	if err != nil {
+		return err
+	}
+	switch {
+	case !s.open:
+		return ErrChatClosed
+	case !s.typed:
+		return ErrChatTyped
+	case !s.mayEdit(s.admin) || message.HiddenAt != nil || message.Worry:
+		return ErrChatSeen
+	}
+	in := ChatInput{Body: body}
+	if message.Kind == models.ChatWithFile {
+		in.File = &ChatUpload{} // the file stays, so its words may be empty
+	}
+	edited := models.ChatMessage{}
+	if err := fillChat(ctx, cfg, s, &edited, in); err != nil {
+		return err
+	}
+	if edited.Body == message.Body {
+		return nil
+	}
+	// The other person may open the chat at this very moment, so the database decides.
+	changed, err := db.Exec(ctx, `update chat_messages m set body = ?, body_bn = null, kind = ?, worry = ?, hidden_at = ?, edited_at = ?, updated_at = ?,
+			first_body = coalesce(m.first_body, m.body)
+		where m.id = ? and m.deleted_at is null and m.hidden_at is null and not m.worry
+			and not exists (select 1 from chat_members r where r.chat_id = m.chat_id and r.user_id <> m.user_id and r.read_id >= m.id)`,
+		edited.Body, edited.Kind, edited.Worry, edited.HiddenAt, date.Now(ctx), date.Now(ctx), message.ID)
+	if err != nil {
+		return err
+	}
+	if n, err := changed.RowsAffected(); err != nil {
+		return err
+	} else if n == 0 {
+		return ErrChatSeen
+	}
+	if edited.Worry {
+		return callChatStaff(ctx, user, message.ID)
+	}
+
+	return nil
 }
 
 // fillChat works out what kind of message it is and checks its words. Staff writing to each other are not checked.

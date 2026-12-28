@@ -48,6 +48,9 @@ export interface Message {
     file: ChatFileInfo | null;
     /** Whether the other person has seen it; only for their own messages. */
     seen: boolean;
+    edited: boolean;
+    /** Whether its writer can still change it. */
+    editable: boolean;
     created_at: string;
 }
 

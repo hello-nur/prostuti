@@ -16,6 +16,8 @@ export default function Composer({
     chat,
     body,
     file,
+    editing,
+    onStopEdit,
     onBody,
     onFile,
     onAttach,
@@ -25,6 +27,9 @@ export default function Composer({
     chat: Chat;
     body: string;
     file: File | null;
+    /** Whether the box holds a message sent before, to change it. */
+    editing: boolean;
+    onStopEdit: () => void;
     onBody: (text: string) => void;
     onFile: (file: File | null) => void;
     onAttach: (file: File | undefined) => void;
@@ -42,6 +47,9 @@ export default function Composer({
         setPreview(url);
         return () => URL.revokeObjectURL(url);
     }, [file]);
+    useEffect(() => {
+        if (editing) area.current?.focus();
+    }, [editing]);
     useLayoutEffect(() => {
         const el = area.current;
         if (!el) return;
@@ -62,7 +70,21 @@ export default function Composer({
 
     return (
         <>
-            {chat.ready.length > 0 && !body && !file && (
+            {editing && (
+                <p className="mb-2 flex items-center gap-2 rounded-2xl bg-card py-1 pr-1 pl-4 text-sm shadow-sm">
+                    <Icon name="pen" className="size-4 text-pri" />
+                    <span className="flex-1">{t('Change your message')}</span>
+                    <button
+                        type="button"
+                        aria-label={t('Cancel')}
+                        className={`${round} text-mute hover:text-bad`}
+                        onClick={onStopEdit}
+                    >
+                        <Icon name="close" />
+                    </button>
+                </p>
+            )}
+            {chat.ready.length > 0 && !body && !file && !editing && (
                 <div
                     className={
                         chat.typed
@@ -157,7 +179,7 @@ export default function Composer({
                             onChange={(e) => onBody(e.target.value)}
                             onPaste={(e) => {
                                 const pasted = e.clipboardData.files[0];
-                                if (!pasted || !chat.files) return;
+                                if (!pasted || !chat.files || editing) return;
                                 e.preventDefault();
                                 onAttach(pasted);
                             }}
@@ -168,7 +190,7 @@ export default function Composer({
                                 }
                             }}
                         />
-                        {chat.files && (
+                        {chat.files && !editing && (
                             <div className="py-0.5">
                                 <input
                                     ref={picker}

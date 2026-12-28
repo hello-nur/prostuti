@@ -48,7 +48,7 @@ export default function ChatBubble() {
             href={home}
             aria-label={label}
             title={label}
-            className={`fixed right-4 bottom-(--floor) z-30 grid size-14 place-items-center rounded-full bg-pri text-pri-ink shadow-[0_6px_20px_rgb(0_0_0/.28)] transition-transform hover:scale-105 motion-reduce:transition-none lg:right-6 print:hidden ${focus} focus-visible:ring-offset-2`}
+            className={`chat-bubble fixed right-4 bottom-(--floor) z-30 grid size-14 place-items-center rounded-full bg-pri text-pri-ink shadow-[0_6px_20px_rgb(0_0_0/.28)] transition-transform hover:scale-105 motion-reduce:transition-none lg:right-6 print:hidden ${focus} focus-visible:ring-offset-2`}
         >
             <svg viewBox="0 0 24 24" className="size-7" aria-hidden="true">
                 <path

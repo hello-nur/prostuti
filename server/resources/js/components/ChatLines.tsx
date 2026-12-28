@@ -8,6 +8,8 @@ export interface Line {
     body: string;
     deleted: boolean;
     hidden: boolean;
+    /** What it said before its writer changed it. */
+    first: string | null;
     created_at: string;
     /** Whether staff may look at the file; those nobody reported stay private between friends. */
     openable: boolean;
@@ -47,6 +49,11 @@ export function Lines({ lines, mark }: { lines: Line[]; mark?: ID }) {
                     </span>
                     {l.file && <StaffFile line={l} />}
                     <span className="block break-words whitespace-pre-line">{l.body}</span>
+                    {l.first !== null && (
+                        <span className="block text-xs break-words whitespace-pre-line text-mute">
+                            Edited. Before: {l.first || '(no words)'}
+                        </span>
+                    )}
                 </li>
             ))}
         </ul>

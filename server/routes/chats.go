@@ -27,6 +27,7 @@ func Chats(route *routing.Router) {
 		Limits(chatmessages.Limits)
 	route.Post("/chats/{chat}/typing", chattyping.Store).Name("chats.typing.store").Middleware(middleware.ThrottlePerMinute(40).WithBucket("chat-typing"))
 	route.Get("/chats/{chat}/messages/{message}/file", chatfiles.Show).Name("chats.messages.file").Middleware(middleware.ThrottlePerMinute(120).WithBucket("chat-files"))
+	route.Put("/chats/{chat}/messages/{message}", chatmessages.Update).Name("chats.messages.update").Middleware(middleware.ThrottlePerMinute(30).WithBucket("chat-messages"))
 	route.Delete("/chats/{chat}/messages/{message}", chatmessages.Destroy).Name("chats.messages.destroy")
 	route.Post("/chats/{chat}/messages/{message}/reports", chatmessagereports.Store).Name("chats.messages.reports.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("chat-reports"))
 }
