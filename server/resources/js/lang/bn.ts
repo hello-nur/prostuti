@@ -2014,6 +2014,7 @@ export const bn = {
     'Files for this person': 'এই মানুষটির ফাইল',
     'Chat settings for everyone': 'সবার চ্যাটের সেটিংস',
     "Read users' chats": 'ব্যবহারকারীদের চ্যাট পড়ো',
+    'Change your message': 'তোমার বার্তা বদলাও',
     'typing…': 'লিখছে…',
     Emoji: 'ইমোজি',
     'Message options': 'বার্তার অপশন',

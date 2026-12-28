@@ -67,6 +67,8 @@ type SheetQuestion struct {
 	// Importance is staff's label on the chapter: 0 for none, 1 important, 2 most important.
 	Importance int `json:"importance"`
 	Difficulty int `json:"difficulty"`
+	// KnownDifficulty is the difficulty that a person chose or students' answers show, 0 while nobody knows it.
+	KnownDifficulty int `json:"known_difficulty"`
 	// Sources are the real exams this question came in, never ones the AI named.
 	Sources []models.PastExam `json:"sources,omitempty"`
 	// AskedIn are the board papers that asked about the topic of a question the AI wrote. The question itself came in none.
@@ -126,7 +128,7 @@ func Sheet(ctx context.Context, attempt *models.Attempt, answers []models.Attemp
 		item := SheetQuestion{
 			ID: q.ID, Type: q.Type, Position: a.Position, Stem: q.Stem, Image: link(q.ImagePath), Audio: link(q.AudioPath),
 			FromAI: q.Origin == models.FromAI, Unchecked: q.Origin == models.FromImport && q.ReviewedBy == nil, Chosen: a.OptionID, BookmarkID: saved[q.ID], TopicID: q.TopicID,
-			Difficulty: q.Difficulty,
+			Difficulty: q.Difficulty, KnownDifficulty: q.KnownDifficulty(),
 		}
 		if a.Response != nil {
 			item.Response = &a.Response.V

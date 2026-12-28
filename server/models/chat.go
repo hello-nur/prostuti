@@ -64,6 +64,9 @@ type ChatMessage struct {
 	Body   string          `json:"body"`
 	// BodyBn is always empty now: a message stays in the language its writer sent it in. Older apps still ask for it.
 	BodyBn *string `json:"body_bn"`
+	// EditedAt is when its writer last changed it, and FirstBody what it said at first, for staff who check chats.
+	EditedAt  *time.Time `json:"edited_at"`
+	FirstBody *string    `json:"-"`
 	// HiddenAt keeps a message from the other person until staff have looked at it, and CheckedAt is when they did.
 	HiddenAt  *time.Time `json:"hidden_at"`
 	CheckedAt *time.Time `json:"checked_at"`

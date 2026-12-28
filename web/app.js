@@ -2687,7 +2687,8 @@ function chatBubble() {
   const n = S.acct.chats || 0, name = L("Messages", "বার্তা");
   return '<button class="bubble" data-a="go" data-v="dms" aria-label="' + name + (n ? L(", " + N(n) + " new", ", " + N(n) + "টি নতুন") : "") + '"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 3C6.8 3 3 6.7 3 11.400c0 2.500 1.100 4.700 2.900 6.200V21l3.100-1.700c.9.300 1.900.4 3 .4 5.200 0 9-3.700 9-8.300S17.200 3 12 3Z" fill="currentColor"/><path d="M8 11.500h.01M12 11.500h.01M16 11.500h.01" stroke="var(--pri)" stroke-width="2.4" stroke-linecap="round"/></svg>' + (n ? "<b>" + N(n) + "</b>" : "") + "</button>";
 }
-const chatTime = at => new Date(at).toLocaleString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const upAm = s => s.replace(/[ap]m$/, x => x.toUpperCase());
+const chatTime = at => upAm(new Date(at).toLocaleString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true }));
 const chatWords = m => esc(bn() && m.body_bn ? m.body_bn : m.body);
 function openChat(id) { chatNow = null; chatOlder = 0; chatText = ""; chatOut = []; chatFile = null; chatErr = ""; go("dm", { id: Number(id) }); }
 ACT.chOpen = d => openChat(d.id);
@@ -2775,7 +2776,7 @@ function chatFileHtml(m) {
   return (f.image ? '<img data-a="chPhoto" data-id="' + m.id + '" src="' + esc(f.url) + '" alt="' + esc(f.name) + '" width="' + f.width + '" height="' + f.height + '">' : "<b>📄 " + esc(f.name) + "</b>") +
     '<span class="when">' + L("Will be deleted on " + chatTime(f.expires_at), chatTime(f.expires_at) + "-এ মুছে যাবে") + "</span>";
 }
-const chatClock = at => new Date(at).toLocaleTimeString(bn() ? "bn-BD" : "en-GB", { hour: "numeric", minute: "2-digit" });
+const chatClock = at => upAm(new Date(at).toLocaleTimeString(bn() ? "bn-BD" : "en-GB", { hour: "numeric", minute: "2-digit", hour12: true }));
 function chatDay(at) {
   const day = new Date(at), ago = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(day).setHours(0, 0, 0, 0)) / 86400000);
   return ago === 0 ? L("Today", "আজ") : ago === 1 ? L("Yesterday", "গতকাল") : day.toLocaleDateString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "long" });
@@ -2800,7 +2801,7 @@ function dmLog(c) {
     c.messages.map((m, i) => {
       const before = c.messages[i - 1], end = !chatTogether(m, c.messages[i + 1]), pic = m.file && m.file.image && !m.file.gone;
       return (!before || chatDay(before.created_at) !== chatDay(m.created_at) ? '<span class="dmday">' + chatDay(m.created_at) + "</span>" : "") +
-        '<div class="dmrow ' + (m.mine ? "me" : "") + (end ? " end" : "") + '"><button class="msg dm ' + (m.mine ? "u" : "a") + (pic ? " pic" : "") + '" data-a="chMore" data-id="' + m.id + '">' + chatFileHtml(m) + "<span>" + chatWords(m) + '</span><span class="at">' + chatClock(m.created_at) + (m.mine ? chatTick(m.id <= c.seen_id) : "") + "</span></button>" +
+        '<div class="dmrow ' + (m.mine ? "me" : "") + (end ? " end" : "") + '"><button class="msg dm ' + (m.mine ? "u" : "a") + (pic ? " pic" : "") + '" data-a="chMore" data-id="' + m.id + '">' + chatFileHtml(m) + "<span>" + chatWords(m) + '</span><span class="at">' + (m.edited ? L("edited", "সম্পাদিত") + " · " : "") + chatClock(m.created_at) + (m.mine ? chatTick(m.id <= c.seen_id) : "") + "</span></button>" +
         (m.hidden ? '<div class="tiny mute">' + L("Only you can see this. Our team is checking it.", "শুধু তুমি এটি দেখছ। আমাদের টিম যাচাই করছে।") + "</div>" : "") + (m.worry ? '<div class="card small" style="margin:6px 0 0">' + esc(bn() ? c.help_bn : c.help_en) + "</div>" : "") + "</div>";
     }).join("") + chatOut.map(chatWaiting).join("") + (c.typing ? '<div class="dmrow end"><div class="msg dm a dots" aria-label="' + L("typing…", "লিখছে…") + '"><i></i><i></i><i></i></div></div>' : "");
 }
@@ -2929,7 +2930,8 @@ ACT.chStop = d => d.on ? ask(L("Stop messages with " + chatNow.name + "?", chatN
 ACT.chMore = d => {
   const m = chatNow.messages.find(x => x.id === Number(d.id)); if (!m) return;
   const words = bn() && m.body_bn ? m.body_bn : m.body, open = m.file && !m.file.gone ? [[m.file.image ? L("See the photo larger", "ছবিটি বড় করে দেখো") : L("Open the file", "ফাইলটি খোলো"), () => { if (NB && NB.openUrl) NB.openUrl(m.file.url); else window.open(m.file.url, "_blank", "noopener"); }]] : [];
-  choices(m.mine ? L("Your message", "তোমার বার্তা") : esc(chatNow.name), [...open, ...(words && navigator.clipboard ? [[L("Copy", "কপি করো"), () => navigator.clipboard.writeText(words).then(() => toast(L("Copied", "কপি হয়েছে")), () => {})]] : []), m.mine
+  choices(m.mine ? L("Your message", "তোমার বার্তা") : esc(chatNow.name), [...open, ...(words && navigator.clipboard ? [[L("Copy", "কপি করো"), () => navigator.clipboard.writeText(words).then(() => toast(L("Copied", "কপি হয়েছে")), () => {})]] : []),
+    ...(m.editable ? [[L("Edit", "সম্পাদনা"), () => askText(L("Change your message", "তোমার বার্তা বদলাও"), words, L("Save", "সংরক্ষণ"), v => (v || m.file) && chatDo("PUT", "/messages/" + m.id, { body: v }))]] : []), m.mine
     ? [L("Delete for both", "দুজনের কাছ থেকেই মুছে ফেলো"), () => chatDo("DELETE", "/messages/" + m.id)]
     : [L("Report and stop messages", "রিপোর্ট করো ও বার্তা বন্ধ করো"), () => askText(L("What is wrong with this message? (optional)", "বার্তাটিতে সমস্যা কী? (না লিখলেও চলবে)"), "", L("Report", "রিপোর্ট"), v => chatDo("POST", "/messages/" + m.id + "/reports", { reason: v.slice(0, 300) }, L("Thank you. Our team will look at it.", "ধন্যবাদ। আমাদের টিম দেখবে।")))]]);
 };

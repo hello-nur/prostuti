@@ -208,7 +208,7 @@ function QuickEdit({ q, onDone }: { q: AdminQuestion; onDone: () => void }) {
                 options,
                 correct,
                 explanation,
-                difficulty: q.difficulty,
+                difficulty: q.difficulty_set ? q.difficulty : 0,
                 status: 'review',
                 source_note: q.source_note,
                 sources: (q.sources ?? []).map((s) => ({

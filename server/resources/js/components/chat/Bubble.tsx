@@ -6,7 +6,7 @@ import type { Message, Ready } from './types';
 import type { Pending } from './outbox';
 
 export const timeText = (iso: string) =>
-    new Date(iso).toLocaleTimeString(dateLocale, { hour: 'numeric', minute: '2-digit' });
+    new Date(iso).toLocaleTimeString(dateLocale, { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase();
 
 /** The day a message came: Today, Yesterday or its date. */
 export function dayText(iso: string): string {
@@ -79,6 +79,7 @@ export function MessageBubble({
     open,
     onToggle,
     onPicture,
+    onEdit,
     onDelete,
     onReport,
 }: {
@@ -91,6 +92,7 @@ export function MessageBubble({
     open: boolean;
     onToggle: () => void;
     onPicture: (file: ChatFileInfo, src: string) => void;
+    onEdit?: () => void;
     onDelete?: () => void;
     onReport?: () => void;
 }) {
@@ -107,6 +109,7 @@ export function MessageBubble({
                     <div className={picture ? 'flow-root px-2 pb-1' : ''}>
                         <span>{text}</span>
                         <span className={stamp}>
+                            {m.edited && `${t('edited')} · `}
                             {timeText(m.created_at)}
                             {m.mine && (
                                 <span title={m.seen ? t('Seen') : t('Sent')}>
@@ -139,6 +142,11 @@ export function MessageBubble({
                             }}
                         >
                             <Icon name="copy" className="size-4" /> {t('Copy')}
+                        </button>
+                    )}
+                    {onEdit && (
+                        <button type="button" className={act} onClick={onEdit}>
+                            <Icon name="pen" className="size-4" /> {t('Edit')}
                         </button>
                     )}
                     {onDelete && (

@@ -44,11 +44,13 @@ type ChatCheck struct {
 
 // ChatLine is one message as staff read it, deleted ones too.
 type ChatLine struct {
-	ID        int64     `json:"id" db:"id"`
-	Name      string    `json:"name" db:"name"`
-	Body      string    `json:"body" db:"body"`
-	Deleted   bool      `json:"deleted" db:"deleted"`
-	Hidden    bool      `json:"hidden" db:"hidden"`
+	ID      int64  `json:"id" db:"id"`
+	Name    string `json:"name" db:"name"`
+	Body    string `json:"body" db:"body"`
+	Deleted bool   `json:"deleted" db:"deleted"`
+	Hidden  bool   `json:"hidden" db:"hidden"`
+	// First is what the message said before its writer changed it.
+	First     *string   `json:"first" db:"first"`
 	CreatedAt time.Time `json:"created_at" db:"created_at"`
 	// Openable is whether staff may look at the file on the message.
 	Openable bool          `json:"openable" db:"openable"`
@@ -56,7 +58,7 @@ type ChatLine struct {
 }
 
 // chatLines takes the kind of class chats, whether admins read every chat, and the chat's id.
-const chatLines = `select m.id, u.name, ` + staffMayOpen + ` as openable, m.body, m.deleted_at is not null as deleted, m.hidden_at is not null as hidden, m.created_at
+const chatLines = `select m.id, u.name, ` + staffMayOpen + ` as openable, m.body, m.deleted_at is not null as deleted, m.hidden_at is not null as hidden, m.first_body as first, m.created_at
 	from chat_messages m join chats c on c.id = m.chat_id join users u on u.id = m.user_id where m.chat_id = ?`
 
 // linesWithFiles puts on each line the file that was sent with it.

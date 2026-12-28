@@ -164,9 +164,10 @@ type QuestionForm struct {
 	Parts       []actions.PartInput   `json:"parts"`
 	Sources     []actions.SourceInput `json:"sources"`
 	Explanation *string               `json:"explanation"`
-	Difficulty  int                   `json:"difficulty"`
-	Status      string                `json:"status"`
-	SourceNote  *string               `json:"source_note"`
+	// Difficulty is the level staff chose, 0 to take it from students' answers.
+	Difficulty int     `json:"difficulty"`
+	Status     string  `json:"status"`
+	SourceNote *string `json:"source_note"`
 	// Translation is the question in the other version. Left out, the saved one stays.
 	Translation *TranslationForm `json:"translation"`
 }
@@ -222,7 +223,7 @@ func (f *QuestionForm) Rules() validation.Rules {
 			rule.When(kind == models.Structured, rule.Required, rule.Max(len(models.StructuredPartLabels)))),
 		rule.Field(&f.Sources, rule.Max(10)),
 		rule.Field(&f.Explanation, rule.Max(4000)),
-		rule.Field(&f.Difficulty, rule.Required, rule.Between(1, 5)),
+		rule.Field(&f.Difficulty, rule.Between(0, 5)),
 		rule.Field(&f.Status, rule.Required, rule.In("draft", "review", "published", "hidden", "rejected")),
 		rule.Field(&f.SourceNote, rule.Max(255)),
 	)
@@ -457,25 +458,26 @@ func input(r *web.Request, form QuestionForm, user *models.User) (actions.Questi
 	}
 
 	return actions.QuestionInput{
-		Type:         models.QuestionType(form.Type),
-		SubjectID:    form.SubjectID,
-		ChapterID:    form.ChapterID,
-		TopicID:      form.TopicID,
-		Stem:         form.Stem,
-		Options:      form.Options,
-		Correct:      form.Correct,
-		OptionImages: form.Images,
-		Pairs:        form.Pairs,
-		AudioPath:    form.Audio,
-		Parts:        form.Parts,
-		Sources:      form.Sources,
-		Explanation:  deref(form.Explanation),
-		Difficulty:   form.Difficulty,
-		Status:       status,
-		SourceNote:   deref(form.SourceNote),
-		ReviewedBy:   reviewer,
-		Translation:  form.Translation.input(),
-		TranslatedBy: &user.ID,
+		Type:          models.QuestionType(form.Type),
+		SubjectID:     form.SubjectID,
+		ChapterID:     form.ChapterID,
+		TopicID:       form.TopicID,
+		Stem:          form.Stem,
+		Options:       form.Options,
+		Correct:       form.Correct,
+		OptionImages:  form.Images,
+		Pairs:         form.Pairs,
+		AudioPath:     form.Audio,
+		Parts:         form.Parts,
+		Sources:       form.Sources,
+		Explanation:   deref(form.Explanation),
+		Difficulty:    form.Difficulty,
+		DifficultySet: form.Difficulty > 0,
+		Status:        status,
+		SourceNote:    deref(form.SourceNote),
+		ReviewedBy:    reviewer,
+		Translation:   form.Translation.input(),
+		TranslatedBy:  &user.ID,
 	}, nil
 }
 

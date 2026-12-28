@@ -31,19 +31,21 @@ type QuestionInput struct {
 	// Pairs are the items a match question pairs with each option, in the options' order.
 	Pairs []string
 	// AudioPath is a listening question's sound clip.
-	AudioPath    string
-	Parts        []PartInput
-	Sources      []SourceInput
-	Explanation  string
-	Difficulty   int
-	Status       models.QuestionStatus
-	Origin       models.Origin
-	SourceNote   string
-	ExaminerNote string
-	CreatedBy    *int64
-	ReviewedBy   *int64
-	AIBatchID    *int64
-	PackID       *int64
+	AudioPath   string
+	Parts       []PartInput
+	Sources     []SourceInput
+	Explanation string
+	// Difficulty is 1 to 5, or 0 when it is not known. DifficultySet is whether a person chose it.
+	Difficulty    int
+	DifficultySet bool
+	Status        models.QuestionStatus
+	Origin        models.Origin
+	SourceNote    string
+	ExaminerNote  string
+	CreatedBy     *int64
+	ReviewedBy    *int64
+	AIBatchID     *int64
+	PackID        *int64
 	// AskedTopicID is the topic of real board papers that the AI wrote this question on.
 	AskedTopicID *int64
 	// Translation is the question in the other version; nil leaves the saved one alone.
@@ -86,7 +88,7 @@ func (in *QuestionInput) Check() error {
 		return errors.New("the question text is empty")
 	}
 	if in.Difficulty < 1 || in.Difficulty > 5 {
-		in.Difficulty = 3
+		in.Difficulty, in.DifficultySet = 3, false
 	}
 	if err := in.checkSources(); err != nil {
 		return err
@@ -307,25 +309,26 @@ func CreateQuestion(ctx context.Context, in QuestionInput) (*models.Question, er
 	}
 
 	q := models.Question{
-		SubjectID:    in.SubjectID,
-		ChapterID:    in.ChapterID,
-		TopicID:      in.TopicID,
-		Type:         in.Type,
-		Stem:         in.Stem,
-		Explanation:  optional(in.Explanation),
-		Difficulty:   in.Difficulty,
-		Language:     Language(in.text()),
-		Status:       in.Status,
-		Origin:       in.Origin,
-		SourceNote:   optional(in.SourceNote),
-		ExaminerNote: optional(in.ExaminerNote),
-		CreatedBy:    in.CreatedBy,
-		ReviewedBy:   in.ReviewedBy,
-		ReviewedAt:   reviewedAt(ctx, in.ReviewedBy),
-		AIBatchID:    in.AIBatchID,
-		PackID:       in.PackID,
-		AskedTopicID: in.AskedTopicID,
-		AudioPath:    optional(in.AudioPath),
+		SubjectID:     in.SubjectID,
+		ChapterID:     in.ChapterID,
+		TopicID:       in.TopicID,
+		Type:          in.Type,
+		Stem:          in.Stem,
+		Explanation:   optional(in.Explanation),
+		Difficulty:    in.Difficulty,
+		DifficultySet: in.DifficultySet,
+		Language:      Language(in.text()),
+		Status:        in.Status,
+		Origin:        in.Origin,
+		SourceNote:    optional(in.SourceNote),
+		ExaminerNote:  optional(in.ExaminerNote),
+		CreatedBy:     in.CreatedBy,
+		ReviewedBy:    in.ReviewedBy,
+		ReviewedAt:    reviewedAt(ctx, in.ReviewedBy),
+		AIBatchID:     in.AIBatchID,
+		PackID:        in.PackID,
+		AskedTopicID:  in.AskedTopicID,
+		AudioPath:     optional(in.AudioPath),
 	}
 
 	err := db.Transaction(ctx, func(ctx context.Context) error {
@@ -347,6 +350,14 @@ func UpdateQuestion(ctx context.Context, q *models.Question, in QuestionInput) e
 		return err
 	}
 
+	switch {
+	case in.DifficultySet:
+	case q.DifficultyLogit != nil:
+		in.Difficulty = levelOf(*q.DifficultyLogit)
+	case !q.DifficultySet:
+		in.Difficulty = q.Difficulty
+	}
+
 	return db.Transaction(ctx, func(ctx context.Context) error {
 		asked := q.AskedTopicID
 		if in.ChapterID != q.ChapterID {
@@ -362,6 +373,7 @@ func UpdateQuestion(ctx context.Context, q *models.Question, in QuestionInput) e
 			"stem":           in.Stem,
 			"explanation":    optional(in.Explanation),
 			"difficulty":     in.Difficulty,
+			"difficulty_set": in.DifficultySet,
 			"language":       Language(in.text()),
 			"status":         in.Status,
 			"source_note":    optional(in.SourceNote),

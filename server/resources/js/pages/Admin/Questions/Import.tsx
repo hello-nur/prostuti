@@ -102,7 +102,8 @@ export default function Import({ columns, boards, exams }: { columns: string[]; 
                     </li>
                     <li>subject: the subject code shown in the Questions filter or the Syllabus page, like ssc_phy.</li>
                     <li>
-                        chapter: the chapter number. answer: A, B, C or D (or 1 to 4). difficulty: 1 to 5, optional.
+                        chapter: the chapter number. answer: A, B, C or D (or 1 to 4). difficulty: 1 to 5, or empty to
+                        take it from students&apos; answers.
                     </li>
                     <li>
                         exam, board and year are optional and mark a past exam question for the board question bank.

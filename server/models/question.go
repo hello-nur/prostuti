@@ -116,28 +116,31 @@ const (
 const HideAtReports = 3
 
 type Question struct {
-	ID           int64          `json:"id"`
-	SubjectID    int64          `json:"subject_id"`
-	ChapterID    int64          `json:"chapter_id"`
-	TopicID      *int64         `json:"topic_id"`
-	Type         QuestionType   `json:"type" db:",default"`
-	Stem         string         `json:"stem"`
-	Explanation  *string        `json:"explanation"`
-	Difficulty   int            `json:"difficulty" db:",default"`
-	Language     string         `json:"language" db:",default"`
-	Status       QuestionStatus `json:"status" db:",default"`
-	Origin       Origin         `json:"origin" db:",default"`
-	SourceNote   *string        `json:"source_note"`
-	ImagePath    *string        `json:"image_path"`
-	AudioPath    *string        `json:"audio_path"`
-	StatsFlag    *string        `json:"stats_flag"`
-	ExaminerNote *string        `json:"examiner_note"`
-	CreatedBy    *int64         `json:"created_by"`
-	ReviewedBy   *int64         `json:"reviewed_by"`
-	ReviewedAt   *time.Time     `json:"reviewed_at"`
-	MergedInto   *int64         `json:"merged_into"`
-	AskedTopicID *int64         `json:"asked_topic_id"`
-	AIBatchID    *int64         `json:"ai_batch_id" db:"ai_batch_id"`
+	ID          int64        `json:"id"`
+	SubjectID   int64        `json:"subject_id"`
+	ChapterID   int64        `json:"chapter_id"`
+	TopicID     *int64       `json:"topic_id"`
+	Type        QuestionType `json:"type" db:",default"`
+	Stem        string       `json:"stem"`
+	Explanation *string      `json:"explanation"`
+	// Difficulty is 1 to 5: the level a person chose, else the one students' answers show, else 3 or the AI's guess.
+	Difficulty int `json:"difficulty" db:",default"`
+	// DifficultySet is whether a person chose the difficulty.
+	DifficultySet bool           `json:"difficulty_set" db:",default"`
+	Language      string         `json:"language" db:",default"`
+	Status        QuestionStatus `json:"status" db:",default"`
+	Origin        Origin         `json:"origin" db:",default"`
+	SourceNote    *string        `json:"source_note"`
+	ImagePath     *string        `json:"image_path"`
+	AudioPath     *string        `json:"audio_path"`
+	StatsFlag     *string        `json:"stats_flag"`
+	ExaminerNote  *string        `json:"examiner_note"`
+	CreatedBy     *int64         `json:"created_by"`
+	ReviewedBy    *int64         `json:"reviewed_by"`
+	ReviewedAt    *time.Time     `json:"reviewed_at"`
+	MergedInto    *int64         `json:"merged_into"`
+	AskedTopicID  *int64         `json:"asked_topic_id"`
+	AIBatchID     *int64         `json:"ai_batch_id" db:"ai_batch_id"`
 	// PackID is the pack the question came in. HiddenWithPack is set while it is hidden only because its pack is.
 	PackID         *int64 `json:"pack_id"`
 	HiddenWithPack bool   `json:"-" db:",default"`
@@ -271,6 +274,18 @@ var Boards = []string{"Dhaka", "Rajshahi", "Cumilla", "Jashore", "Chattogram", "
 // SourceExams are the exams a question can come from.
 var SourceExams = []string{"SSC", "HSC", "Admission", "Test exam", "Cambridge O Level", "Edexcel International GCSE",
 	"Cambridge A Level", "Edexcel International A Level", "BCS", "Bank job", "Primary teacher", "NTRCA", "Other"}
+
+// KnownDifficulty is the difficulty that a person chose or students' answers show, or 0 while nobody knows it.
+func (q *Question) KnownDifficulty() int {
+	if q.DifficultySet || q.DifficultyLogit != nil {
+		return q.Difficulty
+	}
+
+	return 0
+}
+
+// KnownDifficultySQL is KnownDifficulty for the questions table under the name q.
+const KnownDifficultySQL = "case when q.difficulty_set or q.difficulty_logit is not null then q.difficulty else 0 end"
 
 func (q *Question) CorrectOption() *QuestionOption {
 	for i := range q.Options {

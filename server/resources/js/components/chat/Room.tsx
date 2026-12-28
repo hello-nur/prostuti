@@ -95,6 +95,8 @@ export default function Room({
     const url = `${base}/${chat.id}`;
     const [body, setBody] = useState('');
     const [file, setFile] = useState<File | null>(null);
+    // The message being changed, and what was in the box before.
+    const [editing, setEditing] = useState<{ id: ID; draft: string } | null>(null);
     const [problem, setProblem] = useState('');
     const [dragging, setDragging] = useState(false);
     const [open, setOpen] = useState<ID>('');
@@ -144,7 +146,25 @@ export default function Room({
         // Nobody misses it when it does not arrive.
         void send('POST', `${url}/typing`);
     };
+    const edit = (m: Message) => {
+        setOpen('');
+        setFile(null);
+        setEditing({ id: m.id, draft: editing?.draft ?? body });
+        setBody(say(m.body, m.body_bn));
+    };
+    const stopEdit = () => {
+        setBody(editing?.draft ?? '');
+        setEditing(null);
+    };
     const write = () => {
+        if (editing) {
+            router.put(
+                `${url}/messages/${editing.id}`,
+                { body: body.trim() },
+                { ...quiet, onStart: () => onSending(true), onSuccess: stopEdit, onFinish: () => onSending(false) },
+            );
+            return;
+        }
         if (!body.trim() && !file) return;
         low.current = true;
         told.current = 0;
@@ -158,7 +178,7 @@ export default function Room({
         setProblem('');
     };
     const attach = async (chosen: File | undefined) => {
-        if (!chosen || !chat.files) return;
+        if (!chosen || !chat.files || editing) return;
         const got = await readyFile(chosen, chat.files);
         setProblem(
             got === 'type'
@@ -341,6 +361,7 @@ export default function Room({
                                         open={open === m.id}
                                         onToggle={() => setOpen(open === m.id ? '' : m.id)}
                                         onPicture={(f, src) => setPicture({ file: f, src })}
+                                        onEdit={m.editable ? () => edit(m) : undefined}
                                         onDelete={m.mine ? () => remove(m) : undefined}
                                         onReport={!m.mine && safe ? () => report(m) : undefined}
                                     />
@@ -394,6 +415,8 @@ export default function Room({
                         chat={chat}
                         body={body}
                         file={file}
+                        editing={!!editing}
+                        onStopEdit={stopEdit}
                         onBody={type}
                         onFile={setFile}
                         onAttach={(f) => void attach(f)}

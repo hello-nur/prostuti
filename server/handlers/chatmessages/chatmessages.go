@@ -1,4 +1,4 @@
-// Package chatmessages sends and deletes messages in a private chat.
+// Package chatmessages sends, changes and deletes messages in a private chat.
 package chatmessages
 
 import (
@@ -90,14 +90,48 @@ func Store(r *web.Request) *web.Response {
 	return web.Back()
 }
 
+type Edit struct {
+	Body string `json:"body"`
+}
+
+func (f *Edit) Rules() validation.Rules {
+	return validation.For(f, rule.Field(&f.Body, rule.Max(1000)))
+}
+
+// Update changes the person's own message until the other person has seen it.
+func Update(r *web.Request) *web.Response {
+	chat, resp := chats.Mine(r)
+	if resp != nil {
+		return resp
+	}
+	message, err := mine(r, &chat)
+	if err != nil {
+		return web.Fail(err)
+	}
+	form, err := r.Validate[Edit]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := actions.EditChat(r, models.CurrentUser(r), &chat, &message, form.Body); err != nil {
+		return chats.Refuse(err)
+	}
+
+	return chats.Done(r)
+}
+
+// mine finds the message in the address, when the person wrote it and did not delete it.
+func mine(r *web.Request, chat *models.Chat) (models.ChatMessage, error) {
+	return model.Query[models.ChatMessage]().WhereEq("chat_id", chat.ID).WhereEq("user_id", models.CurrentUser(r).ID).
+		WhereNull("deleted_at").FromRoute(r, "message")
+}
+
 // Destroy deletes the person's own message. Staff can still read it if the chat is reported.
 func Destroy(r *web.Request) *web.Response {
 	chat, resp := chats.Mine(r)
 	if resp != nil {
 		return resp
 	}
-	message, err := model.Query[models.ChatMessage]().WhereEq("chat_id", chat.ID).WhereEq("user_id", models.CurrentUser(r).ID).
-		WhereNull("deleted_at").FromRoute(r, "message")
+	message, err := mine(r, &chat)
 	if err != nil {
 		return web.Fail(err)
 	}
