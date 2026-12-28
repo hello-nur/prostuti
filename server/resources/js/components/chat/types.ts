@@ -15,7 +15,19 @@ export interface Row {
     last_at: string;
     unread: number;
     muted: boolean;
+    /** Whether this person may know when the other one is here. */
+    shown: boolean;
     online: boolean;
+    last_seen_at: string | null;
+}
+
+/** What someone shows and allows in their chats. */
+export interface Privacy {
+    presence: boolean;
+    receipts: boolean;
+    writes: boolean;
+    /** Who writes to them; empty when they cannot close it. */
+    whom: 'friends' | 'students' | '';
 }
 
 export interface Contact {
@@ -53,7 +65,12 @@ export interface Chat {
     muted: boolean;
     /** Whether a student is writing with an admin of Prostuti who is not their teacher. */
     team: boolean;
+    /** Whether admins can read this chat. */
+    team_reads: boolean;
+    /** Whether this person may know when the other one is here. */
+    shown: boolean;
     online: boolean;
+    last_seen_at: string | null;
     /** Whether the other person is writing right now. */
     typing: boolean;
     typed: boolean;

@@ -91,13 +91,14 @@ export default function Privacy() {
 
             <h2>Private chats</h2>
             <p>
-                Friends, teachers with the students of their classes, and staff can write to each other. Chats between
-                friends are private, but when someone reports a message, or a message suggests that a student may be in
-                danger, staff can read it with the messages around it. To keep students safe, staff can also read chats
-                between teachers and students, and each time is recorded. A message you delete leaves the chat, but
-                staff can still read it if the chat is checked. Photos and files in chats are deleted on their own,
-                normally 24 hours after they are sent; the chat shows when. One that was reported can stay for up to 7
-                days more, only for the staff who check it.
+                Friends, teachers with the students of their classes, and staff can write to each other. To keep
+                everyone safe, a few admins can read chats when the chat says so, and each time is recorded. Older
+                messages between friends, sent before the chat said so, are read only when someone reports one or when
+                it suggests that a student may be in danger. You choose whether the people you chat with see when you
+                are online and what you have read, and whether friends can write to you; admins always see it. A message
+                you delete leaves the chat, but staff can still read it if the chat is checked. Photos and files in
+                chats are deleted on their own, normally 24 hours after they are sent; the chat shows when. One that was
+                reported can stay for up to 7 days more, only for the staff who check it.
             </p>
 
             <h2>Keeping it safe</h2>

@@ -30,6 +30,7 @@ interface Rules {
     files_friends: boolean;
     files_teachers: boolean;
     keep_reported: boolean;
+    read_all: boolean;
     free: Plan;
     premium: Plan;
     team: Plan;
@@ -51,7 +52,7 @@ const toList = (text: string) =>
 const planNames: [PlanName, string][] = [
     ['free', 'Free students · ফ্রি'],
     ['premium', 'Premium students · প্রিমিয়াম'],
-    ['team', 'Teachers and staff · শিক্ষক ও স্টাফ'],
+    ['team', 'Teachers, staff and admins · শিক্ষক, স্টাফ ও অ্যাডমিন'],
 ];
 
 const planRows: [Exclude<keyof Plan, 'files'>, string][] = [
@@ -134,7 +135,8 @@ function RulesForm({ rules }: { rules: Rules }) {
             | 'typed_teachers'
             | 'files_friends'
             | 'files_teachers'
-            | 'keep_reported',
+            | 'keep_reported'
+            | 'read_all',
         label: string,
         hint: string,
     ) => (
@@ -193,6 +195,18 @@ function RulesForm({ rules }: { rules: Rules }) {
                     'The admin starts the chat and the student can answer. Staff who check chats can read it.',
                 )}
                 {tick('staff', 'Staff and staff', 'Panel staff with each other, and teachers of the same school.')}
+            </fieldset>
+            <fieldset>
+                <legend className="mb-2 font-semibold">Who can read chats · কে চ্যাট পড়তে পারবে</legend>
+                {tick(
+                    'read_all',
+                    'Admins can read every chat',
+                    'Each chat tells its people so. Messages sent before that, or from an older app, stay private unless reported. Off: only chats of teachers with students, and reported messages.',
+                )}
+                <p className="mt-2 text-xs text-mute">
+                    Each person chooses on their own chat page who sees them online, who sees what they read and whether
+                    friends or students can write to them. Admins always see everything.
+                </p>
             </fieldset>
             <fieldset className="grid gap-3 sm:grid-cols-2">
                 <legend className="mb-2 font-semibold">Writing their own words · নিজের ভাষায় লেখা</legend>

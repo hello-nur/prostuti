@@ -62,13 +62,16 @@ type ChatMessage struct {
 	UserID int64           `json:"user_id"`
 	Kind   ChatMessageKind `json:"kind"`
 	Body   string          `json:"body"`
-	// BodyBn is the Bangla half of a ready-made message.
+	// BodyBn is always empty now: a message stays in the language its writer sent it in. Older apps still ask for it.
 	BodyBn *string `json:"body_bn"`
 	// HiddenAt keeps a message from the other person until staff have looked at it, and CheckedAt is when they did.
 	HiddenAt  *time.Time `json:"hidden_at"`
 	CheckedAt *time.Time `json:"checked_at"`
 	// Worry marks words about self-harm.
 	Worry bool `json:"worry" db:",default"`
+	// StaffOpen is whether the chat told its writer that admins can read it. Without that, between friends and between
+	// staff, only a reported or worrying message is read.
+	StaffOpen bool `json:"-" db:",default"`
 	// DeletedAt takes the message out of the chat. Its words stay for staff, in case someone reports the chat.
 	DeletedAt *time.Time `json:"deleted_at"`
 	// ExpiresAt is when the message is deleted for good; nil keeps it.

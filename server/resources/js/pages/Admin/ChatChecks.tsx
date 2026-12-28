@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { type Line, Lines } from '@/components/ChatLines';
 import { dateText } from '@/components/format';
 import AdminLayout from '@/layouts/AdminLayout';
+import type { Kind } from '@/components/chat/types';
 import type { Paginated } from '@/types';
 
 interface Check {
@@ -22,13 +23,16 @@ interface Check {
     around: Line[];
 }
 
-interface ClassChat {
+interface OpenChat {
     id: ID;
-    teacher: string;
-    student: string;
+    kind: Kind;
+    one: string;
+    two: string;
     messages: number;
     last_at: string;
 }
+
+const kindNames: Record<Kind, string> = { friends: 'Friends', class: 'With a student', staff: 'Staff' };
 
 function Checks({ checks }: { checks: Paginated<Check> }) {
     const act = (c: Check, action: 'restore' | 'delete' | 'warn') => {
@@ -93,12 +97,14 @@ function Checks({ checks }: { checks: Paginated<Check> }) {
 
 export default function ChatChecks({
     checks,
-    class_chats,
+    chats,
     search,
+    read_all: readAll,
 }: {
     checks: Paginated<Check>;
-    class_chats: Paginated<ClassChat>;
+    chats: Paginated<OpenChat>;
     search: string;
+    read_all: boolean;
 }) {
     const [text, setText] = useState(search);
 
@@ -120,10 +126,11 @@ export default function ChatChecks({
             </section>
 
             <section data-list>
-                <h2 className="mt-8 text-lg font-semibold">Teachers and students · শিক্ষক ও শিক্ষার্থী</h2>
+                <h2 className="mt-8 text-lg font-semibold">Read chats · চ্যাট পড়া</h2>
                 <p className="text-sm text-mute">
-                    You can read these to keep students safe, and both sides are told so. Chats between friends are
-                    private: you see only the messages around a report.
+                    {readAll
+                        ? 'You can read every chat, and each chat tells its people so. Messages sent before that, or from an older app, show only when reported.'
+                        : 'You can read chats of teachers and admins with students. In other chats you see only the messages around a report. Change this in Chat settings.'}
                 </p>
                 <form
                     role="search"
@@ -147,24 +154,24 @@ export default function ChatChecks({
                     <button className="btn-soft">Search</button>
                 </form>
                 <ul className="card mt-2 divide-y divide-line text-sm">
-                    {class_chats.data.map((c) => (
+                    {chats.data.map((c) => (
                         <li key={c.id}>
                             <Link
                                 href={`/admin/class-chats/${c.id}`}
                                 className="flex flex-wrap gap-x-4 p-3 hover:bg-pri-soft/60"
                             >
                                 <b className="flex-1">
-                                    {c.teacher} and {c.student}
+                                    {c.one} and {c.two}
                                 </b>
                                 <span className="text-mute">
-                                    {c.messages} messages · {dateText(c.last_at)}
+                                    {kindNames[c.kind]} · {c.messages} messages · {dateText(c.last_at)}
                                 </span>
                             </Link>
                         </li>
                     ))}
-                    {class_chats.data.length === 0 && <li className="p-6 text-center text-mute">No chats yet.</li>}
+                    {chats.data.length === 0 && <li className="p-6 text-center text-mute">No chats yet.</li>}
                 </ul>
-                <Pager page={class_chats} />
+                <Pager page={chats} />
             </section>
         </AdminLayout>
     );

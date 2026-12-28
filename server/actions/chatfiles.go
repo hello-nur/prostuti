@@ -217,8 +217,12 @@ func ReadChatFile(ctx context.Context, userID, messageID int64) (models.ChatFile
 // StaffChatFile gives staff who check chats a file from a teacher's chat with a student, or one that was reported or
 // came with worrying words. The other files between friends stay private.
 func StaffChatFile(ctx context.Context, messageID int64) (models.ChatFile, []byte, error) {
+	cfg, err := settings.Get(ctx)
+	if err != nil {
+		return models.ChatFile{}, nil, err
+	}
 	file, err := model.Query[models.ChatFile]().WhereEq("chat_message_id", messageID).WhereNull("purged_at").
-		WhereRaw(`exists (select 1 from chat_messages m join chats c on c.id = m.chat_id where m.id = chat_message_id and `+staffMayOpen+`)`, models.ChatClass).First(ctx)
+		WhereRaw(`exists (select 1 from chat_messages m join chats c on c.id = m.chat_id where m.id = chat_message_id and `+staffMayOpen+`)`, models.ChatClass, cfg.Chats.ReadAll).First(ctx)
 	if err != nil {
 		return file, nil, err
 	}
@@ -227,7 +231,9 @@ func StaffChatFile(ctx context.Context, messageID int64) (models.ChatFile, []byt
 	return file, data, err
 }
 
-const staffMayOpen = `(c.kind = ? or m.worry or exists (select 1 from chat_message_reports r where r.chat_message_id = m.id))`
+// staffMayOpen is true for a message m that staff who check chats may read. It takes the kind of class chats and whether
+// admins read every chat.
+const staffMayOpen = `(c.kind = ? or (? and m.staff_open) or m.worry or exists (select 1 from chat_message_reports r where r.chat_message_id = m.id))`
 
 // SweepChats deletes files and messages whose time is over. What waits for staff stays up to ChatKeepDays longer, unless
 // an admin switched that off.

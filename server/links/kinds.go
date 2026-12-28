@@ -283,7 +283,7 @@ var fieldsOf = map[string]Kind{
 	"audience/schools":                                "School",
 	"Admin/ChatChecks:checks/data/around/id":          "ChatMessage",
 	"Admin/ChatChecks:checks/data/id":                 "ChatMessage",
-	"Admin/ChatChecks:class_chats/data/id":            "Chat",
+	"Admin/ChatChecks:chats/data/id":                  "Chat",
 	"Admin/Circulars:followers{}":                     "Circular",
 	"Admin/ClassChat:lines/id":                        "ChatMessage",
 	"Admin/Curriculum:chosen/id":                      "Track",

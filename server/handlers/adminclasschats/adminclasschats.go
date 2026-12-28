@@ -1,4 +1,4 @@
-// Package adminclasschats lets staff read a teacher's chat with a student, to keep students safe. Every look is in the
+// Package adminclasschats lets staff read a chat, to keep everyone safe. Every look is in the
 // audit log.
 package adminclasschats
 
@@ -12,7 +12,7 @@ import (
 )
 
 func Show(r *web.Request) *web.Response {
-	chat, err := model.Query[models.Chat]().WhereEq("kind", models.ChatClass).FromRoute(r, "chat")
+	chat, err := model.FromRoute[models.Chat](r, "chat")
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -24,9 +24,12 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	lines, err := actions.ReadClassChat(r, chat.ID)
+	lines, err := actions.ReadOpenChat(r, chat.ID)
 	if err != nil {
 		return web.Fail(err)
+	}
+	if len(lines) == 0 {
+		return web.Abort(404)
 	}
 	if err := actions.Audit(r, "chat.read", "chat", chat.ID, map[string]any{"low_id": chat.LowID, "high_id": chat.HighID}); err != nil {
 		return web.Fail(err)

@@ -18,7 +18,7 @@ import (
 	"app/settings"
 )
 
-// Seen notes when a student was last here, so friends and other players see who is online.
+// Seen notes when someone was last here, so the people they chat and play with see who is online.
 type Seen struct{}
 
 func (Seen) Handle(r *web.Request, next web.Next) *web.Response {

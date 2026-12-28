@@ -22,6 +22,14 @@ export function dayText(iso: string): string {
     });
 }
 
+/** Online, when they were last here, or that they do not show it. */
+export function presenceText(who: { shown: boolean; online: boolean; last_seen_at: string | null }): string {
+    if (!who.shown) return t('Last seen is hidden');
+    if (who.online) return t('Online');
+    if (!who.last_seen_at) return t('Offline');
+    return t('Offline · last seen {0}, {1}', dayText(who.last_seen_at), timeText(who.last_seen_at));
+}
+
 const minutes = 60000;
 
 /** Whether two messages belong together: the same writer, the same day and little time between them. */
