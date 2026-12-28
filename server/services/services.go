@@ -5,6 +5,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"slices"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
@@ -50,9 +51,35 @@ func From(ctx context.Context) *Services {
 }
 
 // AI returns the AI client for the site's own work, on the keys, models and monthly budget saved in the admin panel. It
-// never holds Claude or an added service, which may cost money: only people an admin gave them to use them, through AIFor.
+// holds Claude or an added service, which may cost money, only for the parts of the site an admin chose it for.
 func AI(ctx context.Context) (*ai.Client, error) {
-	return AIFor(ctx, func(name string, s settings.AIService) bool { return s.On && settings.SiteWork(name) })
+	return AIForSite(ctx, ai.Parts, func(string, settings.AIService) bool { return false })
+}
+
+// AIForSite is AIFor with the services of the site's own work, and those an admin chose for some of these parts.
+func AIForSite(ctx context.Context, parts []string, use func(name string, service settings.AIService) bool) (*ai.Client, error) {
+	s, err := settings.Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	keptFor := map[string][]string{}
+	client, err := AIFor(ctx, func(name string, service settings.AIService) bool {
+		if service.On && settings.SiteWork(name) || use(name, service) {
+			return true
+		}
+		for _, part := range parts {
+			if service.On && slices.Contains(s.AIParts[part], name) {
+				keptFor[name] = append(keptFor[name], part)
+			}
+		}
+		return keptFor[name] != nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	client.KeptFor = keptFor
+
+	return client, nil
 }
 
 // AIFor returns the AI client with only the site's keys of the services that use picks.
@@ -74,10 +101,11 @@ func AIFor(ctx context.Context, use func(name string, service settings.AIService
 		MonthlyTokens:  s.AIMonthlyTokens,
 		MonthlyDollars: s.ClaudeMonthlyDollars,
 		PerDay:         map[string]int{},
+		Parts:          s.AIParts,
 	}
 	for _, a := range s.AddedAI {
 		client.Added = append(client.Added, ai.Added{
-			Provider: a.Key, Address: a.Address, Key: a.APIKey, Model: a.Model, Photos: a.Photos,
+			Provider: a.Key, Address: a.Address, Key: a.APIKey, Model: a.Model, MoreModels: a.MoreModels, Photos: a.Photos,
 			Input: a.Input, Output: a.Output, MonthlyDollars: a.MonthlyDollars,
 		})
 	}

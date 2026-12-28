@@ -2,6 +2,7 @@ import { router, useForm, usePage } from '@inertiajs/react';
 import { type ReactNode, useEffect, useState } from 'react';
 import Icon from '@/components/Icon';
 import AdminLayout from '@/layouts/AdminLayout';
+import AIParts from './AIParts';
 
 const names = ['groq', 'gemini', 'claude'] as const;
 type Name = (typeof names)[number];
@@ -25,6 +26,8 @@ interface Added {
     title: string;
     address: string;
     model: string;
+    /** More models to ask when that one fails, one per line. */
+    more_models: string;
     photos: boolean;
     input: number;
     output: number;
@@ -60,7 +63,8 @@ interface Settings {
     claude_monthly_dollars: number;
     taka_per_dollar: number;
     services: Record<Name, Service>;
-    added: Added[];
+    added: (Omit<Added, 'more_models'> & { more_models: string[] | null })[];
+    ai_parts: Record<string, string[]> | null;
 }
 
 interface Person {
@@ -121,6 +125,7 @@ const blank: Added = {
     title: '',
     address: '',
     model: '',
+    more_models: '',
     photos: false,
     input: 0,
     output: 0,
@@ -213,6 +218,7 @@ const starters: { name: string; about: string; fill: Added }[] = [
             title: 'Kilo',
             address: 'https://ai-gateway.kilo.ai/api/v1',
             model: 'kilo-auto/free',
+            more_models: 'upstage/solar-mini-4-5-free\nnvidia/nemotron-3.5-super-vl:free',
             service: {
                 ...blank.service,
                 free: true,
@@ -273,6 +279,8 @@ const start = (settings: Settings) => ({
     ...settings,
     groq_models: lines(settings.groq_models),
     gemini_models: lines(settings.gemini_models),
+    added: settings.added.map((a) => ({ ...a, more_models: lines(a.more_models) })),
+    ai_parts: settings.ai_parts ?? {},
     groq_key: '',
     gemini_key: '',
     claude_key: '',
@@ -329,6 +337,7 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
             ...d,
             groq_models: list(d.groq_models),
             gemini_models: list(d.gemini_models),
+            added: d.added.map((a) => ({ ...a, more_models: list(a.more_models) })),
         }));
         form.put('/admin/ai-services', {
             preserveScroll: true,
@@ -363,6 +372,29 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
             },
         });
     };
+
+    /** The services as they are on the page now, for choosing one for a part of the site. A new one has no key yet. */
+    const choices = [
+        ...names.map((name) => ({
+            key: name as string,
+            title: about[name].title,
+            ...data.services[name],
+            hasKey:
+                !!data[`${name}_key`] ||
+                (!!secrets[name] && !data.clear.includes(name)) ||
+                (name !== 'claude' && env[name]),
+            photos: true,
+        })),
+        ...data.added
+            .filter((a) => a.key)
+            .map((a) => ({
+                key: a.key,
+                title: a.title,
+                ...a.service,
+                hasKey: !!a.api_key || (!!secrets[a.key] && !a.clear_key),
+                photos: a.photos,
+            })),
+    ];
 
     /** The error for a list of models: from this save, or for a wrong name saved before that is still there. */
     const modelError = (name: 'groq_models' | 'gemini_models') =>
@@ -489,6 +521,13 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                         </Field>
                     </div>
                 </section>
+
+                <AIParts
+                    value={data.ai_parts}
+                    services={choices}
+                    errors={errors}
+                    onChange={(v) => setData('ai_parts', v)}
+                />
 
                 {names.map((name) => {
                     const keyName = `${name}_key` as const;
@@ -618,6 +657,26 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                                             />
                                         </Field>
                                     </div>
+                                    {a.service.free && (
+                                        <Field
+                                            label="More model IDs (optional)"
+                                            error={
+                                                errors[
+                                                    Object.keys(errors).find((k) =>
+                                                        k.startsWith(`${field}.more_models`),
+                                                    ) ?? ''
+                                                ]
+                                            }
+                                            help="Up to 4, one per line. They are asked in this order when the model above is busy, removed or fails. They do not raise the company’s free limit if it counts all models together, as Kilo does."
+                                        >
+                                            <textarea
+                                                className="field font-mono text-xs"
+                                                rows={3}
+                                                value={a.more_models}
+                                                onChange={(e) => set({ more_models: e.target.value })}
+                                            />
+                                        </Field>
+                                    )}
                                     <Field
                                         label="API address"
                                         error={errors[`${field}.address`]}

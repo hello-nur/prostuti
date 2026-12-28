@@ -100,6 +100,8 @@ type Form struct {
 	// Remove lists the added services to delete. One that is only missing from Added stays, because someone else may have
 	// added it after this page was opened.
 	Remove []string `json:"remove"`
+	// Parts are the services chosen for parts of the site, by ai.Parts.
+	Parts map[string][]string `json:"ai_parts"`
 }
 
 // Limits is how many requests people may send on the site's keys in 24 hours, for all AI together.
@@ -126,6 +128,7 @@ type Added struct {
 	Title          string             `json:"title"`
 	Address        string             `json:"address"`
 	Model          string             `json:"model"`
+	MoreModels     []string           `json:"more_models"`
 	Photos         bool               `json:"photos"`
 	Input          float64            `json:"input"`
 	Output         float64            `json:"output"`
@@ -176,6 +179,7 @@ func (a *Added) Rules() validation.Rules {
 		rule.Field(&a.Title, rule.Required, rule.Max(40)),
 		rule.Field(&a.Address, rule.Required, rule.Max(200)),
 		rule.Field(&a.Model, rule.Required, rule.Max(100), rule.Regex(`^\S*$`)),
+		rule.Field(&a.MoreModels, rule.Max(4), rule.Each(rule.Max(100), rule.Regex(`^\S*$`))),
 		rule.Field(&a.APIKey, rule.Max(500)),
 		// A paid service without its prices would never reach its limit.
 		rule.Field(&a.Input, rule.When(paid, rule.Between(0.001, 1000))),
@@ -233,11 +237,11 @@ func Update(r *web.Request) *web.Response {
 	if problem != "" {
 		return web.Invalid(field, problem)
 	}
-	chosen := []*settings.AIService{&form.Services.Groq, &form.Services.Gemini, &form.Services.Claude}
+	listed := []*settings.AIService{&form.Services.Groq, &form.Services.Gemini, &form.Services.Claude}
 	for i := range next.AddedAI {
-		chosen = append(chosen, &next.AddedAI[i].Service)
+		listed = append(listed, &next.AddedAI[i].Service)
 	}
-	for _, s := range chosen {
+	for _, s := range listed {
 		// Accounts that are gone leave the list by themselves.
 		if s.People, err = model.Query[models.User]().WhereIn("id", s.People).OrderBy("id").Pluck[int64](r, "id"); err != nil {
 			return web.Fail(err)
@@ -248,6 +252,9 @@ func Update(r *web.Request) *web.Response {
 	}
 	if next.AILimits, err = limits(r, form.Limits); err != nil {
 		return web.Fail(err)
+	}
+	if next.AIParts, field, problem = parts(next, form.Parts); problem != "" {
+		return web.Invalid(field, problem)
 	}
 	next.AITextOnly = form.TextOnly
 	next.AI = &form.Services
@@ -268,6 +275,50 @@ func Update(r *web.Request) *web.Response {
 
 	// The page says it was saved beside its Save button, and keeps saying so.
 	return web.Back()
+}
+
+// mostChosen is how many services a part can have: one, and another for when that one cannot answer.
+const mostChosen = 2
+
+// parts checks the services chosen for parts of the site. A service that is gone leaves the list, and a part without any
+// goes back to automatic. A page that was open since before there was a choice sends none, and changes nothing.
+func parts(next settings.Settings, typed map[string][]string) (list map[string][]string, field, problem string) {
+	if typed == nil {
+		typed = next.AIParts
+	}
+	list = map[string][]string{}
+	for part, names := range typed {
+		field := "ai_parts." + part
+		if !slices.Contains(ai.Parts, part) {
+			return nil, field, "This part of the site does not exist."
+		}
+		var there []string
+		for _, name := range names {
+			if _, found := next.FindAI(name); found && !slices.Contains(there, name) {
+				there = append(there, name)
+			}
+		}
+		if len(there) > mostChosen {
+			return nil, field, fmt.Sprintf("Choose up to %d services.", mostChosen)
+		}
+		if len(there) > 0 {
+			list[part] = there
+		}
+	}
+
+	return list, "", ""
+}
+
+// moreModels are the models a free service falls back on. A paid one has none: its prices are for one model.
+func moreModels(a settings.AddedAI, typed []string) []string {
+	list := []string{}
+	for _, id := range typed {
+		if id = strings.TrimSpace(id); id != "" && id != a.Model && !slices.Contains(list, id) && a.Service.Free {
+			list = append(list, id)
+		}
+	}
+
+	return list
 }
 
 // limits leaves out accounts that are gone and anyone listed twice.
@@ -316,6 +367,7 @@ func added(next *settings.Settings, form Form) (field, problem string) {
 		}
 		a := &list[at]
 		a.Title, a.Model, a.Photos, a.Service = title, strings.TrimSpace(typed.Model), typed.Photos, typed.Service
+		a.MoreModels = moreModels(*a, typed.MoreModels)
 		a.Input, a.Output, a.MonthlyDollars = typed.Input, typed.Output, typed.MonthlyDollars
 		if a.Service.Free {
 			a.Input, a.Output, a.MonthlyDollars = 0, 0, 0
@@ -414,6 +466,11 @@ func CheckKey(r *web.Request) *web.Response {
 	} else {
 		which += " (" + hint(saved) + ")"
 	}
+	if down, all := client.PingAll(r, form.Service); all > 1 && len(down) > 0 && len(down) < all {
+		inertia.Flash(r, "error", fmt.Sprintf("%s works with %s, but %d of its %d models did not answer: %s. The others are used instead.",
+			name, which, len(down), all, strings.Join(down, "; ")))
+		return web.Back()
+	}
 	took, err := client.Ping(r, nil)
 	switch {
 	case err == nil && typed != "":
@@ -490,6 +547,7 @@ func public(s settings.Settings) map[string]any {
 		"taka_per_dollar":        s.TakaPerDollar,
 		"services":               s.AIServices(),
 		"added":                  withoutKeys(s.AddedAI),
+		"ai_parts":               s.AIParts,
 	}
 }
 

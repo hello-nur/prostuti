@@ -223,8 +223,8 @@ func dayFreeAt(ctx context.Context, limit int) (int, *time.Time, error) {
 	rows, err := db.Select[struct {
 		Tokens    int       `db:"tokens"`
 		CreatedAt time.Time `db:"created_at"`
-	}](ctx, "select tokens, created_at from ai_requests where purpose = any(?) and created_at >= ? and tokens > 0 order by created_at, id",
-		dayPurposes, date.Now(ctx).Add(-24*time.Hour))
+	}](ctx, "select tokens, created_at from ai_requests where purpose = any(?) and provider = any(?) and created_at >= ? and tokens > 0 order by created_at, id",
+		dayPurposes, onTokens, date.Now(ctx).Add(-24*time.Hour))
 	if err != nil {
 		return 0, nil, fmt.Errorf("load today's AI tokens: %w", err)
 	}

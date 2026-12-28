@@ -2,6 +2,7 @@
 package ai
 
 import (
+	"cmp"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -53,10 +54,17 @@ type Client struct {
 	// Own names the providers whose key is the student's own: their calls skip the site's budgets and daily limits and are
 	// logged without tokens or cost, so they never count as the site's AI cost.
 	Own map[string]bool
+	// Parts are the services an admin chose for parts of the site, the first one asked first. A part without a choice asks
+	// whichever service the client has.
+	Parts map[string][]string
+	// KeptFor names the providers the client holds only for some parts. No other work may use them.
+	KeptFor map[string][]string
 }
 
 type Request struct {
-	Purpose     string
+	Purpose string
+	// Part is the part of the site that asks, when Purpose does not say it.
+	Part        string
 	UserID      *int64
 	BatchID     *int64
 	System      string
@@ -84,6 +92,8 @@ type Request struct {
 	OnText func(piece string)
 	// Images are photos sent with the prompt, such as a handwritten answer, in the order the prompt names them.
 	Images []Image
+	// by receives the provider that answered.
+	by *string
 	// browse lets the model search the web first, and receives the pages it found and those it opened.
 	browse func(steps []browserTool, tokens int)
 }
@@ -111,9 +121,10 @@ func (c *Client) SetKey(provider, key string) {
 	}
 }
 
+// Configured reports whether the client has a key for any work; Can says it for one part of the site.
 func (c *Client) Configured() bool {
-	return c.GroqKey != "" || c.GeminiKey != "" || c.ClaudeKey != "" ||
-		slices.ContainsFunc(c.Added, func(a Added) bool { return a.Key != "" })
+	return c.GroqKey != "" || c.GeminiKey != "" || c.ClaudeKey != "" && !c.kept(claude) ||
+		slices.ContainsFunc(c.Added, func(a Added) bool { return a.Key != "" && !c.kept(a.Provider) })
 }
 
 // ReadsPhotos reports whether one of the client's models can look at a picture.
@@ -137,18 +148,25 @@ func browses(c call) bool {
 
 // JSON asks the configured models until one returns an answer that passes check: JSON, or plain text when the request says so.
 func (c *Client) JSON(ctx context.Context, req Request, check func(text string) error) (string, error) {
-	if !c.Configured() {
+	routed, chosen := c.route(cmp.Or(req.Part, partOf[req.Purpose]), len(req.Images) > 0)
+	if chosen {
+		// The admin's choice takes the place of the one written in the code.
+		req.Prefer, req.Only = "", false
+	}
+	if len(routed) == 0 {
 		return "", ErrNotConfigured
 	}
 	if req.Timeout == 0 {
 		req.Timeout = 60 * time.Second
 	}
-	calls, err := c.within(ctx, c.calls(len(req.Images) > 0), req.UserID)
+	calls, err := c.within(ctx, routed, req.UserID)
 	if err != nil {
 		return "", err
 	}
 
-	calls = preferred(calls, req.Prefer)
+	if req.Prefer != "" {
+		calls = preferred(calls, req.Prefer)
+	}
 	if req.browse != nil {
 		calls = slices.DeleteFunc(calls, func(c call) bool { return !browses(c) })
 		if len(calls) == 0 {
@@ -172,13 +190,17 @@ func (c *Client) JSON(ctx context.Context, req Request, check func(text string) 
 func (c *Client) careful(ctx context.Context, req Request, calls []call, check func(string) error) (string, error) {
 	var errs []error
 	for _, call := range calls {
-		for try := 0; try < 3; try++ {
+		tries := 3
+		if call.backup {
+			tries = 1
+		}
+		for try := range tries {
 			text, err := c.try(ctx, req, call, check)
 			if err == nil {
 				return text, nil
 			}
 			var limited *RateLimited
-			if errors.As(err, &limited) && limited.Wait <= carefulWait && wait(ctx, limited.Wait+limitMargin) {
+			if try < tries-1 && errors.As(err, &limited) && limited.Wait <= carefulWait && wait(ctx, limited.Wait+limitMargin) {
 				continue
 			}
 			errs = append(errs, fmt.Errorf("%s %s: %w", call.provider, call.model, err))
@@ -249,6 +271,9 @@ func (c *Client) try(ctx context.Context, req Request, call call, check func(str
 		err = check(text)
 	}
 	c.log(ctx, req, call, started, used, err)
+	if err == nil && req.by != nil {
+		*req.by = call.provider
+	}
 	if err != nil && sent {
 		req.OnText("")
 	}
@@ -338,7 +363,9 @@ func wait(ctx context.Context, d time.Duration) bool {
 type call struct {
 	provider string
 	model    string
-	run      func(context.Context, Request) (string, usage, error)
+	// backup says that the same added service has another model to ask when this one fails.
+	backup bool
+	run    func(context.Context, Request) (string, usage, error)
 }
 
 // usage is what one request took: its tokens and, for a paid service, its price in millionths of a US dollar.
@@ -360,11 +387,16 @@ func counted(run func(context.Context, string, Request) (string, int, error), mo
 func (c *Client) calls(images bool) []call {
 	var calls []call
 	if c.ClaudeKey != "" {
-		calls = append(calls, call{claude, c.ClaudeModel, func(ctx context.Context, req Request) (string, usage, error) { return c.claude(ctx, req) }})
+		calls = append(calls, call{provider: claude, model: c.ClaudeModel, run: func(ctx context.Context, req Request) (string, usage, error) { return c.claude(ctx, req) }})
 	}
 	for _, a := range c.Added {
 		if a.Key != "" && (a.Photos || !images) {
-			calls = append(calls, call{a.Provider, a.Model, a.ask})
+			models := append([]string{a.Model}, a.MoreModels...)
+			for i, model := range models {
+				one := a
+				one.Model, one.backup = model, i < len(models)-1
+				calls = append(calls, call{provider: a.Provider, model: model, backup: one.backup, run: one.ask})
+			}
 		}
 	}
 	groq := c.GroqModels
@@ -373,12 +405,12 @@ func (c *Client) calls(images bool) []call {
 	}
 	if c.GroqKey != "" {
 		for _, m := range groq {
-			calls = append(calls, call{"groq", m, counted(c.groq, m)})
+			calls = append(calls, call{provider: "groq", model: m, run: counted(c.groq, m)})
 		}
 	}
 	if c.GeminiKey != "" {
 		for _, m := range c.GeminiModels {
-			calls = append(calls, call{"gemini", m, counted(c.gemini, m)})
+			calls = append(calls, call{provider: "gemini", model: m, run: counted(c.gemini, m)})
 		}
 	}
 	if images && c.TextOnly {
@@ -405,13 +437,14 @@ func preferred(calls []call, provider string) []call {
 	return calls
 }
 
-// best keeps the first model of each provider.
+// best keeps the first model of each provider, and all the models an admin listed for an added service: many free ones are
+// often busy.
 func best(calls []call) []call {
 	seen := map[string]bool{}
 
 	return slices.DeleteFunc(calls, func(c call) bool {
 		again := seen[c.provider]
-		seen[c.provider] = true
+		seen[c.provider] = !c.backup
 		return again
 	})
 }

@@ -185,7 +185,7 @@ func StudentAI(ctx context.Context, userID int64) (AIAccess, settings.Settings, 
 }
 
 // StaffAI is the AI a staff member's work with questions runs on: the site's Groq and Gemini keys, and Claude or an
-// added service when an admin gave it to them. Without a person it is the site's own work.
+// added service when an admin gave it to them or chose it for that work. Without a person it is the site's own work.
 func StaffAI(ctx context.Context, userID *int64) (*ai.Client, error) {
 	if userID == nil {
 		return services.AI(ctx)
@@ -194,9 +194,7 @@ func StaffAI(ctx context.Context, userID *int64) (*ai.Client, error) {
 	if err != nil {
 		return nil, err
 	}
-	client, err := services.AIFor(ctx, func(name string, s settings.AIService) bool {
-		return s.On && settings.SiteWork(name) || s.Lets(*userID, staff)
-	})
+	client, err := services.AIForSite(ctx, ai.SiteParts, func(name string, s settings.AIService) bool { return s.Lets(*userID, staff) })
 	if err != nil {
 		return nil, err
 	}

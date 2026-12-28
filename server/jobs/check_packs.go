@@ -41,7 +41,7 @@ const (
 // QueuePackChecks is the scheduled task: it starts the checking while questions wait and there is an AI to ask.
 func QueuePackChecks(ctx context.Context) error {
 	client, err := services.AI(ctx)
-	if err != nil || !client.Configured() {
+	if err != nil || !client.Can(ai.PartPacks) {
 		return err
 	}
 	if first, err := actions.AnswersFirst(ctx); err != nil || first {
@@ -59,7 +59,7 @@ func QueuePackChecks(ctx context.Context) error {
 func (CheckPacks) Handle(ctx context.Context) error {
 	_, err := cache.Lock("questions.check-packs", checkTimeout).Run(ctx, func(ctx context.Context) error {
 		client, err := services.AI(ctx)
-		if err != nil || !client.Configured() {
+		if err != nil || !client.Can(ai.PartPacks) {
 			return err
 		}
 		cfg, err := settings.Get(ctx)
@@ -71,13 +71,13 @@ func (CheckPacks) Handle(ctx context.Context) error {
 			if err != nil || chapter == 0 {
 				return err
 			}
-			if over, err := actions.PoolOverBudget(ctx, client, cfg.Pool); err != nil || over {
+			if over, err := actions.PoolOverBudget(ctx, client, cfg.Pool, ai.PartPacks); err != nil || over {
 				return err
 			}
-			if spent, err := actions.CheckDaySpent(ctx, cfg.Pool); err != nil || spent {
+			if spent, err := actions.CheckDaySpent(ctx, client, cfg.Pool); err != nil || spent {
 				return err
 			}
-			if err := actions.PoolTurn(ctx, cfg.Pool); err != nil {
+			if err := actions.PartTurn(ctx, client, cfg.Pool, ai.PartPacks); err != nil {
 				if errors.Is(err, actions.ErrPoolDay) {
 					return nil
 				}
