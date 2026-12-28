@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { Inline } from '@/components/AIText';
+import StepPlayer from '@/components/StepPlayer';
 import type { BookBlock, BookPage } from '@/lib/bookText';
 
 const rule = 'border-paper-ink/25';
@@ -87,6 +88,8 @@ export function BookBlocks({ blocks }: { blocks: BookBlock[] }) {
                                 </figcaption>
                             </figure>
                         );
+                    case 'steps':
+                        return <StepPlayer key={i} steps={b.steps} />;
                     case 'box':
                         return (
                             <aside key={i} className="my-5 rounded-lg bg-[#e9f2e6] px-4 py-3 text-[0.95em]">

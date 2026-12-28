@@ -2,6 +2,7 @@
 package adminreading
 
 import (
+	"context"
 	"strings"
 
 	"go.laravel.com/db"
@@ -13,6 +14,7 @@ import (
 
 	"app/actions"
 	"app/models"
+	"app/services"
 )
 
 // MaxBody is the longest text of a chapter, in letters.
@@ -23,12 +25,17 @@ type row struct {
 	SubjectID int64  `db:"subject_id" json:"subject_id"`
 	Number    int    `db:"number" json:"number"`
 	Name      string `db:"name" json:"name"`
-	// Bn and En are "published", "draft" or "" when the version has no text.
+	// Bn and En are "published", "draft", "ai" for a draft of the AI that nobody checked, or "" when the version has no text.
 	Bn string `db:"bn" json:"bn"`
 	En string `db:"en" json:"en"`
 	// BnPages and EnPages tell whether the chapter's pages in that textbook are set.
 	BnPages bool `db:"bn_pages" json:"bn_pages"`
 	EnPages bool `db:"en_pages" json:"en_pages"`
+	// CanDraft is whether the AI can write the chapter's lessons: it has no text yet and its pages are known.
+	CanDraft bool `db:"-" json:"can_draft"`
+	// Writing is how far the AI is with the lessons, "" when nobody asked for them, and Problem why it failed.
+	Writing string `db:"writing" json:"writing"`
+	Problem string `db:"problem" json:"problem"`
 }
 
 // Index lists every chapter with the state of its textbook pages and its text in both versions.
@@ -39,16 +46,47 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	rows, err := db.Select[row](r, `select c.id, c.subject_id, c.number, c.name,
-			coalesce(max(case when t.version = 'bn' then case when t.published then 'published' else 'draft' end end), '') as bn,
-			coalesce(max(case when t.version = 'en' then case when t.published then 'published' else 'draft' end end), '') as en,
-			c.book_bn_from is not null as bn_pages, c.book_en_from is not null as en_pages
-		from chapters c left join chapter_readings t on t.chapter_id = c.id
-		group by c.id order by c.subject_id, c.number`)
+			coalesce(max(case when t.version = 'bn' then case when t.published then 'published' when t.by_ai then 'ai' else 'draft' end end), '') as bn,
+			coalesce(max(case when t.version = 'en' then case when t.published then 'published' when t.by_ai then 'ai' else 'draft' end end), '') as en,
+			c.book_bn_from is not null as bn_pages, c.book_en_from is not null as en_pages,
+			coalesce(d.status, '') as writing, coalesce(d.error, '') as problem
+		from chapters c left join chapter_readings t on t.chapter_id = c.id left join lesson_drafts d on d.chapter_id = c.id
+		group by c.id, d.id order by c.subject_id, c.number`)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Admin/Reading/Index", inertia.Props{"subjects": subjects, "chapters": rows})
+	drafts, err := draftable(r, subjects)
+	if err != nil {
+		return web.Fail(err)
+	}
+	for i, c := range rows {
+		rows[i].CanDraft = drafts[c.ID] && c.Bn == "" && c.En == ""
+	}
+	client, err := services.AI(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Admin/Reading/Index", inertia.Props{"subjects": subjects, "chapters": rows, "canRead": client.ReadsBooks()})
+}
+
+// draftable are the chapters whose pages the AI can read.
+func draftable(ctx context.Context, subjects []models.Subject) (map[int64]bool, error) {
+	chapters, err := model.Query[models.Chapter]().WhereRaw("coalesce(book_bn_from, book_en_from) is not null").Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	bySubject := map[int64]models.Subject{}
+	for _, s := range subjects {
+		bySubject[s.ID] = s
+	}
+	can := map[int64]bool{}
+	for _, c := range chapters {
+		can[c.ID] = c.QuestionPages(bySubject[c.SubjectID]) != nil
+	}
+
+	return can, nil
 }
 
 func Edit(r *web.Request) *web.Response {
@@ -102,7 +140,7 @@ func Update(r *web.Request) *web.Response {
 			return web.Fail(err)
 		}
 		if !created {
-			if err := model.Update(r, &text, db.Values{"body": form.Body, "published": form.Published, "updated_by": user.ID}); err != nil {
+			if err := model.Update(r, &text, db.Values{"body": form.Body, "published": form.Published, "updated_by": user.ID, "by_ai": false}); err != nil {
 				return web.Fail(err)
 			}
 		}

@@ -53,6 +53,7 @@ import (
 	"app/handlers/adminlabpreviews"
 	"app/handlers/adminleagues"
 	"app/handlers/adminlegal"
+	"app/handlers/adminlessondrafts"
 	"app/handlers/adminlevels"
 	"app/handlers/adminmenu"
 	"app/handlers/adminmetricruns"
@@ -272,6 +273,9 @@ func Admin(route *routing.Router) {
 	syllabus.Put("/subjects/{subject}/pages", adminbookpages.Update).Name("subjects.pages.update")
 	syllabus.Get("/chapters/{chapter}/reading", adminreading.Edit).Name("chapters.reading.edit")
 	syllabus.Put("/chapters/{chapter}/reading", adminreading.Update).Name("chapters.reading.update")
+	lessons := middleware.ThrottlePerMinute(20).WithBucket("lesson-drafts")
+	syllabus.Post("/chapters/{chapter}/lesson-draft", adminlessondrafts.Store).Name("chapters.lesson-draft.store").Middleware(lessons)
+	syllabus.Post("/subjects/{subject}/lesson-drafts", adminlessondrafts.StoreAll).Name("subjects.lesson-drafts.store").Middleware(lessons)
 	syllabus.Post("/topics", admintopics.Store).Name("topics.store")
 	syllabus.Put("/topics/{topic}", admintopics.Update).Name("topics.update")
 	syllabus.Delete("/topics/{topic}", admintopics.Destroy).Name("topics.destroy")

@@ -1418,6 +1418,8 @@ export const bn = {
     'NCTB textbooks of your class': 'তোমার শ্রেণির এনসিটিবি বই',
     'Take a book from the shelf to see its chapters and lessons.': 'তাক থেকে একটা বই নাও, তার অধ্যায় আর পাঠগুলো দেখো।',
     '{0} chapters': '{0}টি অধ্যায়',
+    'Step before': 'আগের ধাপ',
+    'Next step': 'পরের ধাপ',
     '{0} lessons': '{0}টি পাঠ',
     '{0} of {1} chapters can be read here': '{1}টি অধ্যায়ের মধ্যে {0}টি এখানে পড়া যায়',
     'Practise this subject': 'এই বিষয় অনুশীলন করো',
