@@ -87,6 +87,14 @@ export default function Terms() {
                 sorted the rest into chapters and tidied their formulas. These questions stay under that licence, so you
                 may share them with the same credit.
             </p>
+            <p>
+                Some science and mathematics questions for Class 8, SSC and HSC come from{' '}
+                <a href="https://github.com/sheikhshafayat/BEnQA">BEnQA</a> by Sheikh Shafayat, H M Quamran Hasan,
+                Minhajur Rahman Chowdhury Mahim, Rifki Afina Putri, James Thorne and Alice Oh (
+                <a href="https://arxiv.org/abs/2403.10900">Findings of ACL 2024</a>), shared under{' '}
+                <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. We left some out, sorted the
+                rest into chapters and corrected mistakes. These questions stay under that licence too.
+            </p>
 
             <h2>Changes and availability</h2>
             <p>
