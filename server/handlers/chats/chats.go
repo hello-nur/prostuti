@@ -18,6 +18,7 @@ import (
 
 	"app/actions"
 	"app/models"
+	"app/settings"
 )
 
 // Elsewhere refuses staff outside their own panel, where the panel's two-factor check would not hold.
@@ -120,6 +121,13 @@ func page(r *web.Request, chat *models.Chat) *web.Response {
 		return web.JSON(data)
 	}
 	data["base"] = actions.ChatHome(r, user)
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if data["finds_students"], err = actions.WritesToStudents(r, cfg.Chats, user); err != nil {
+		return web.Fail(err)
+	}
 
 	return inertia.Render("Chats", inertia.Props(data))
 }

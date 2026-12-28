@@ -80,6 +80,10 @@ type Brief struct {
 	Facts string
 	// Topics are what board papers asked from this chapter, the most asked first. Questions are written on them first.
 	Topics []string
+	// Focus is what staff asked the questions to be like: FocusPast, FocusImportant, FocusMost, or FocusMixed or "" for no
+	// wish. YearFrom and YearTo are the exam years to follow, 0 for any.
+	Focus            string
+	YearFrom, YearTo int
 	// Part is the place of this call among several for the same chapter, so that each asks about something else.
 	Part int
 	// Careful has the best model check the drafts even when that means waiting for its rate limit. Weaker ones pass wrong facts.
@@ -91,6 +95,34 @@ type Brief struct {
 
 // parts of a chapter that calls made side by side ask about.
 var chapterParts = []string{"the first third", "the last third", "the middle third"}
+
+const (
+	FocusMixed     = "mixed"
+	FocusPast      = "past"
+	FocusImportant = "important"
+	FocusMost      = "most"
+)
+
+// wish says which ideas of the chapter to ask about, or "" when staff have no wish.
+func (b Brief) wish() string {
+	years := ""
+	switch {
+	case b.YearFrom > 0 && b.YearFrom == b.YearTo:
+		years = fmt.Sprintf(" in %d", b.YearFrom)
+	case b.YearFrom > 0:
+		years = fmt.Sprintf(" from %d to %d", b.YearFrom, b.YearTo)
+	}
+	switch b.Focus {
+	case FocusPast:
+		return "Follow the topics, the style and the balance of the real papers of these students' exam" + years + ", but write new questions."
+	case FocusImportant:
+		return "Ask only about ideas of the chapter that the real exam papers for these students asked often" + years + "."
+	case FocusMost:
+		return "Ask only about the few most important ideas of the chapter, the ones the real exam papers for these students asked again and again" + years + ". Ask about each from several sides, and leave out everything that is rarely asked."
+	}
+
+	return ""
+}
 
 // reasoning is more for hard questions, which must be worked out; easy ones come quicker with less.
 func (b Brief) reasoning() string {
@@ -126,9 +158,15 @@ func (c *Client) Write(ctx context.Context, b Brief) ([]Draft, error) {
 	}
 
 	about := "Use a different subtopic of the chapter for each question, mostly from " + chapterParts[b.Part%len(chapterParts)] + " of the chapter."
+	wish := b.wish()
+	if b.Focus == FocusImportant || b.Focus == FocusMost {
+		// These ideas may all be in one part of the chapter.
+		about = ""
+	}
 	if b.Facts != "" {
 		about = "Ask about a different idea of this part of the chapter each time. Take facts and terms from it, never its sentences, and never mention the text:\n<<<\n" + b.Facts + "\n>>>"
 	}
+	about = strings.TrimSpace(wish + "\n" + about)
 	schema, topicField := draftSchema, ""
 	if len(b.Topics) > 0 {
 		schema, topicField = topicSchema, `, "topic": 1`

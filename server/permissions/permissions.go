@@ -94,7 +94,7 @@ var All = []Permission{
 	{Key: TeachersApprove, Group: "people", En: "Approve teachers and see every class", Bn: "শিক্ষক অনুমোদন ও সব ক্লাস দেখা"},
 	{Key: ClassesTeach, Group: "people", En: "Run own classes and set homework", Bn: "নিজের ক্লাস চালানো ও কাজ দেওয়া"},
 	{Key: CircularsManage, Group: "exams", En: "Post admission and job circulars", Bn: "ভর্তি ও চাকরির বিজ্ঞপ্তি প্রকাশ"},
-	{Key: ChatsAnswer, Group: "people", En: "Get messages from teachers, and write to any teacher", Bn: "শিক্ষকদের বার্তা পাওয়া ও যেকোনো শিক্ষককে লেখা"},
+	{Key: ChatsAnswer, Group: "people", En: "Get messages from teachers, and write to any teacher or student", Bn: "শিক্ষকদের বার্তা পাওয়া ও যেকোনো শিক্ষক বা শিক্ষার্থীকে লেখা"},
 	{Key: ChatsCheck, Group: "people", En: "Check reported chat messages, read teacher and student chats, set chat rules", Bn: "রিপোর্ট করা বার্তা দেখা, শিক্ষক ও শিক্ষার্থীর চ্যাট পড়া, চ্যাটের নিয়ম ঠিক করা"},
 	{Key: AdaptiveManage, Group: "questions", En: "Tune adaptive difficulty and switch it on per group", Bn: "অ্যাডাপ্টিভ কাঠিন্য ঠিক করা ও বিভাগে চালু করা"},
 }

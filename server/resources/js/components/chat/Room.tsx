@@ -224,8 +224,10 @@ export default function Room({
                 <Face name={chat.name} online={chat.online} />
                 <div className="ml-1 min-w-0 flex-1">
                     <h2 className="truncate text-base leading-tight font-semibold">{chat.name}</h2>
-                    {(chat.typing || chat.online) && (
-                        <p className="text-xs text-pri">{chat.typing ? t('typing…') : t('Online')}</p>
+                    {(chat.typing || chat.online || chat.team) && (
+                        <p className="text-xs text-pri">
+                            {chat.typing ? t('typing…') : chat.team ? t('Prostuti team') : t('Online')}
+                        </p>
                     )}
                 </div>
                 <div ref={menu.ref} className="relative">

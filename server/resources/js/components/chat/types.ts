@@ -51,6 +51,8 @@ export interface Chat {
     open: boolean;
     stopped: boolean;
     muted: boolean;
+    /** Whether a student is writing with an admin of Prostuti who is not their teacher. */
+    team: boolean;
     online: boolean;
     /** Whether the other person is writing right now. */
     typing: boolean;
