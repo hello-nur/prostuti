@@ -3,6 +3,7 @@ package actions
 import (
 	"context"
 	"fmt"
+	"maps"
 
 	"go.laravel.com/auth"
 	"go.laravel.com/date"
@@ -19,11 +20,22 @@ func Audit(r *web.Request, action, subjectType string, subjectID int64, changes 
 	return AuditIn(r, r, action, subjectType, subjectID, changes)
 }
 
-// AuditIn records an admin change inside the transaction ctx carries.
+// AuditIn records an admin change inside the transaction ctx carries. What an admin does while logged in as someone else
+// is recorded under the admin's own name.
 func AuditIn(ctx context.Context, r *web.Request, action, subjectType string, subjectID int64, changes map[string]any) error {
 	entry := models.AuditLog{Action: action}
 	if user := models.CurrentUser(r); user != nil {
 		entry.UserID = &user.ID
+		if admin := AdminBehind(r); admin != nil {
+			entry.UserID = &admin.ID
+			if subjectType != "user" || subjectID != user.ID {
+				changes = maps.Clone(changes)
+				if changes == nil {
+					changes = map[string]any{}
+				}
+				changes["logged_in_as"] = user.Name
+			}
+		}
 	}
 	if subjectType != "" {
 		entry.SubjectType = &subjectType

@@ -67,7 +67,7 @@ jobs:
           status=${PIPESTATUS[0]}
           if [ "$status" != "0" ]; then
             failed_step=$(grep -o 'DEPLOY FAILED during: .*' deploy.log | sed 's/\x1b\[[0-9;]*m//g' | tail -n 1)
-            echo "::error::${failed_step:-The deploy did not finish (ssh exit $status).} Roll back on the server with: sudo -u prostuti /opt/prostuti/server/deploy/rollback.sh"
+            echo "::error::${failed_step:-The deploy did not finish (ssh exit $status).} The end of the log says whether the live site changed. If it did, roll back on the server with: sudo -u prostuti /opt/prostuti/server/deploy/rollback.sh"
             exit "$status"
           fi
 

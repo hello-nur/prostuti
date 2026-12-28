@@ -1,6 +1,7 @@
 package models
 
 import (
+	"slices"
 	"time"
 
 	"go.laravel.com/db"
@@ -34,20 +35,30 @@ type AdmissionUnit struct {
 	Papers []AdmissionPaper `json:"papers,omitzero" model:"has_many"`
 }
 
-// AdmissionPaper is a unit's past paper on another site: where it is and what it holds, never its questions.
+// BankOnly reports whether the unit's practice and mock tests leave out questions the AI wrote: units open to an Arts group.
+func (u *AdmissionUnit) BankOnly() bool {
+	return slices.ContainsFunc(u.Tracks.V, func(track string) bool { return slices.Contains(bankOnlyTracks, track) })
+}
+
+// AdmissionPaper is a unit's past paper: what it holds and where it was read, never its questions.
 type AdmissionPaper struct {
 	ID              int64 `json:"id"`
 	AdmissionUnitID int64 `json:"admission_unit_id"`
 	// Session is such as 2025-26, nil for a page with many years together.
-	Session    *string   `json:"session"`
-	Title      *string   `json:"title"`
-	Questions  *int      `json:"questions"`
-	SourceName string    `json:"source_name"`
-	Link       string    `json:"link"`
-	Seed       *string   `json:"-"`
-	Hidden     bool      `json:"hidden" db:",default"`
-	CreatedAt  time.Time `json:"created_at"`
-	UpdatedAt  time.Time `json:"updated_at"`
+	Session    *string `json:"session"`
+	Title      *string `json:"title"`
+	Questions  *int    `json:"questions"`
+	SourceName string  `json:"source_name"`
+	Link       string  `json:"link"`
+	Seed       *string `json:"-"`
+	// Pattern is how many questions the paper asked from each chapter; a part with no chapter is about the whole subject.
+	// It is empty when nobody has counted the paper. Counts are close, not exact.
+	Pattern db.JSON[[]TemplatePart] `json:"-" db:",default"`
+	// Counted is the number of questions in Pattern, set for staff only.
+	Counted   int       `json:"counted" db:"-"`
+	Hidden    bool      `json:"hidden" db:",default"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 // Title is the unit's short name with its university's, such as "ঢাবি A ইউনিট (বিজ্ঞান)".

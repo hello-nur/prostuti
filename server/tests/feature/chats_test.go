@@ -123,6 +123,7 @@ func TestStudentsWriteOnlyToFriendsOfTheirAge(t *testing.T) {
 	client.ActingAs(&a).From(page).Post(page+"/messages", url.Values{"ready": {"0"}}).AssertRedirectBackWithoutErrors()
 	client.ActingAs(&a).From(page).Post(page+"/messages", url.Values{"ready": {"1"}}).AssertRedirectBackWithoutErrors()
 	client.ActingAs(&b).Get("/chats").AssertOK().AssertInertia("Chats").AssertProp("chats.0.unread", 2).AssertProp("auth.user.unread_chats", 1)
+	client.ActingAs(&b).GetJSON("/unread-chats").AssertOK().AssertJSONPath("unread", 1)
 	// Two messages before they look ring once.
 	n, err := db.Table("inbox_messages").WhereEq("user_id", b.ID).WhereEq("kind", models.NoteChat).WhereEq("url", page).Count(client.Context())
 	if err != nil || n != 1 {
@@ -130,7 +131,7 @@ func TestStudentsWriteOnlyToFriendsOfTheirAge(t *testing.T) {
 	}
 	client.ActingAs(&b).Get(page).AssertOK().AssertProp("auth.user.unread_chats", 0).AssertProp("chat.typed", false)
 	client.AssertDatabaseMissing("inbox_messages", db.Values{"user_id": b.ID, "url": page, "read_at": nil})
-	client.ActingAs(&a).Get(page).AssertProp("chat.seen_id", lastChat(t, client).ID)
+	client.ActingAs(&a).Get(page).AssertProp("chat.seen_id", lastChat(t, client).ID).AssertProp("chat.messages.1.seen", true)
 
 	// Once they are no longer friends the messages stay but nobody can write.
 	if _, err := db.Table("friendships").WhereEq("user_id", a.ID).Delete(client.Context()); err != nil {
@@ -235,7 +236,7 @@ func TestATeacherAndTheirStudentsWriteToEachOther(t *testing.T) {
 	client.ActingAs(&teacher).From(panel).Post(panel+"/messages", say("I am here. Let's talk after class.")).AssertRedirectBackWithoutErrors()
 
 	// Staff who check chats can read it, and the audit log says so.
-	client.ActingAs(&admin).Get("/admin/chat-checks?q="+url.QueryEscape(student.Name)).AssertProp("class_chats.data.0.id", chat.ID)
+	client.ActingAs(&admin).Get("/admin/chat-checks?q="+url.QueryEscape(student.Name)).AssertProp("chats.data.0.id", chat.ID).AssertProp("chats.data.0.one", teacher.Name)
 	client.ActingAs(&admin).Get(fmt.Sprintf("/admin/class-chats/%d", chat.ID)).AssertOK().AssertInertia("Admin/ClassChat")
 	client.AssertDatabaseHas("audit_logs", db.Values{"user_id": admin.ID, "action": "chat.read", "subject_id": chat.ID})
 	client.ActingAs(&other).Get(fmt.Sprintf("/admin/class-chats/%d", chat.ID)).AssertForbidden()
@@ -287,6 +288,44 @@ func TestStaffWriteToAdminsAndEachOther(t *testing.T) {
 	names := fmt.Sprint(client.ActingAs(&support).Get("/admin/chats").Prop[[]map[string]any]("contacts"))
 	if !strings.Contains(names, reviewer.Name) || strings.Contains(names, teacher.Name) {
 		t.Fatalf("support should be offered the reviewer and not the teacher, got %s", names)
+	}
+}
+
+func TestAnAdminFindsAndWritesToAnyStudent(t *testing.T) {
+	client := tests.New(t)
+	admin, checker := client.Create(factories.WithRole(models.AdminRole, models.Scope{})), client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	support := client.Create(factories.WithRole(models.SupportRole, models.Scope{}))
+	student := client.Create(factories.Student)
+	moveTo(t, client, &student, "ssc", "ssc-science")
+	if _, err := db.Table("users").WhereEq("id", student.ID).Update(client.Context(), db.Values{"name": "Miftahul Jannat"}); err != nil {
+		t.Fatal(err)
+	}
+	found := func(u *models.User, text string) bool {
+		t.Helper()
+		page := client.ActingAs(u).Get("/admin/chats?q=" + url.QueryEscape(text)).AssertOK()
+		return strings.Contains(fmt.Sprint(page.Prop[[]map[string]any]("contacts")), "Miftahul Jannat")
+	}
+	if !found(&admin, "mifta") || found(&admin, "") || found(&admin, "nobody") || found(&support, "mifta") {
+		t.Fatal("only an admin who searches should find the student")
+	}
+
+	// The student cannot start the chat, and can answer in it.
+	refuseChat(t, client, &student, &admin, "a student who was not written to")
+	chat := chatWith(t, client, &admin, &student)
+	desk, at := fmt.Sprintf("/admin/chats/%d", chat.ID), fmt.Sprintf("/chats/%d", chat.ID)
+	client.ActingAs(&admin).From(desk).Post(desk+"/messages", say("Your report was fixed. Thank you!")).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&student).Get(at).AssertProp("chat.open", true).AssertProp("chat.team", true).AssertProp("chat.typed", false)
+	client.ActingAs(&student).From(at).Post(at+"/messages", url.Values{"ready": {"0"}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&checker).Get(fmt.Sprintf("/admin/class-chats/%d", chat.ID)).AssertOK()
+
+	// Class 1–5 students get ready-made messages only, from an admin too.
+	moveTo(t, client, &student, "primary", "class-3")
+	client.ActingAs(&admin).From(desk).Post(desk+"/messages", say("Hello")).AssertRedirectBackWithErrors("chat")
+
+	changeGroups(t, client, func(s *settings.Settings) { s.Chats.Students = false })
+	client.ActingAs(&student).Get(at).AssertProp("chat.open", false)
+	if found(&admin, "mifta") {
+		t.Fatal("the switch is off, so the student should not be found")
 	}
 }
 
@@ -346,6 +385,275 @@ func TestTheAppHasTheSameChats(t *testing.T) {
 	tokenBrowser(t, client, &admin).GetJSON("/api/v1/chats").AssertForbidden()
 }
 
+func TestFriendsSeeWhoIsHereAndWriting(t *testing.T) {
+	client := tests.New(t)
+	a, b, stranger := client.Create(factories.Student), client.Create(factories.Student), client.Create(factories.Student)
+	makeFriends(t, client, &a, &b)
+	chat := chatWith(t, client, &a, &b)
+	page := fmt.Sprintf("/chats/%d", chat.ID)
+	listed := func(on bool) {
+		t.Helper()
+		if _, err := db.Exec(client.Context(), `update students set listed = ? where user_id = ?`, on, b.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	listed(true)
+	client.ActingAs(&b).From(page).Post(page+"/messages", url.Values{"ready": {"0"}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&a).Get(page).AssertProp("chat.online", true).AssertProp("chat.typing", false).AssertProp("chats.0.online", true)
+
+	client.ActingAs(&stranger).Post(page+"/typing", nil).AssertNotFound()
+	client.ActingAs(&b).Post(page+"/typing", nil).AssertNoContent()
+	client.ActingAs(&a).Get(page).AssertProp("chat.typing", true)
+	client.ActingAs(&b).Get(page).AssertProp("chat.typing", false)
+	client.ActingAs(&b).From(page).Post(page+"/messages", url.Values{"ready": {"0"}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&a).Get(page).AssertProp("chat.typing", false)
+
+	// Someone who hid themselves from other students is never shown as online, and nobody is in a stopped chat.
+	listed(false)
+	client.ActingAs(&a).Get(page).AssertProp("chat.online", false).AssertProp("chats.0.online", false)
+	listed(true)
+	tokenBrowser(t, client, &b).PostJSON("/api/v1"+page+"/typing", map[string]any{}).AssertNoContent()
+	tokenBrowser(t, client, &a).GetJSON("/api/v1"+page).AssertJSONPath("chat.typing", true).AssertJSONPath("chat.online", true)
+	client.ActingAs(&b).Put(page, url.Values{"stopped": {"1"}})
+	client.ActingAs(&a).Get(page).AssertProp("chat.online", false).AssertProp("chat.typing", false)
+}
+
+// showing sets what someone shows and allows in chats, on their own chat page.
+func showing(t *testing.T, client *laraveltest.Client, u *models.User, home, what, on string) {
+	t.Helper()
+	client.ActingAs(u).From(home+"/chats").Put(home+"/chat-privacy", url.Values{what: {on}}).AssertRedirectBackWithoutErrors()
+}
+
+func TestEveryChatShowsWhoIsOnlineAndWhenTheyWereLastHere(t *testing.T) {
+	client := tests.New(t)
+	admin, student := client.Create(factories.WithRole(models.AdminRole, models.Scope{})), client.Create(factories.Student)
+	moveTo(t, client, &student, "ssc", "ssc-science")
+	chat := chatWith(t, client, &admin, &student)
+	desk, at := fmt.Sprintf("/admin/chats/%d", chat.ID), fmt.Sprintf("/chats/%d", chat.ID)
+	client.ActingAs(&admin).Get(desk).AssertProp("chat.shown", true).AssertProp("chat.online", false).AssertProp("chat.last_seen_at", nil)
+	client.ActingAs(&student).From(at).Post(at+"/messages", url.Values{"ready": {"0"}}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&admin).Get(desk).AssertProp("chat.online", true).AssertProp("chats.0.online", true)
+	client.ActingAs(&student).Get(at).AssertProp("chat.online", true).AssertProp("chat.messages.0.seen", true)
+
+	if _, err := db.Exec(client.Context(), `update users set last_seen_at = now() - interval '2 hours' where id = ?`, student.ID); err != nil {
+		t.Fatal(err)
+	}
+	page := client.ActingAs(&admin).Get(desk).AssertProp("chat.online", false).AssertProp("chats.0.shown", true)
+	if page.Prop[*string]("chat.last_seen_at") == nil {
+		t.Fatal("the admin should see when the student was last here")
+	}
+
+	// What an admin hides, students do not see. What a student hides, an admin still sees.
+	showing(t, client, &admin, "/admin", "presence", "0")
+	showing(t, client, &admin, "/admin", "receipts", "0")
+	client.ActingAs(&student).Get(at).AssertProp("chat.shown", false).AssertProp("chat.online", false).AssertProp("chat.last_seen_at", nil).
+		AssertProp("chats.0.shown", false).AssertProp("chats.0.last_seen_at", nil).AssertProp("chat.messages.0.seen", false).AssertProp("chat.seen_id", 0)
+	client.ActingAs(&admin).From(desk).Post(desk+"/messages", say("Hello")).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&student).Get(at)
+	showing(t, client, &student, "", "presence", "0")
+	showing(t, client, &student, "", "receipts", "0")
+	client.ActingAs(&admin).Get(desk).AssertProp("chat.shown", true).AssertProp("chat.online", true).AssertProp("chat.messages.1.seen", true)
+}
+
+func TestPeopleChooseWhoWritesToThem(t *testing.T) {
+	client := tests.New(t)
+	teacher := client.Create(factories.WithRole(models.TeacherRole, models.Scope{}))
+	a, b := client.Create(factories.Student), client.Create(factories.Student)
+	makeFriends(t, client, &a, &b)
+	classOf(t, client, &teacher, &a)
+	friends, class := chatWith(t, client, &a, &b), chatWith(t, client, &a, &teacher)
+	client.ActingAs(&a).Get("/chats").AssertProp("privacy.whom", "friends").AssertProp("privacy.writes", true)
+	client.ActingAs(&teacher).Get("/teacher/chats").AssertProp("privacy.whom", "students")
+
+	tokenBrowser(t, client, &b).PutJSON("/api/v1/chat-privacy", map[string]any{"writes": false}).AssertNoContent()
+	client.ActingAs(&a).Get(fmt.Sprintf("/chats/%d", friends.ID)).AssertProp("chat.open", false)
+	client.ActingAs(&a).Get(fmt.Sprintf("/chats/%d", class.ID)).AssertProp("chat.open", true)
+	showing(t, client, &teacher, "/teacher", "writes", "0")
+	client.ActingAs(&a).Get(fmt.Sprintf("/chats/%d", class.ID)).AssertProp("chat.open", false)
+	tokenBrowser(t, client, &b).GetJSON("/api/v1/chats").AssertJSONPath("privacy.writes", false).AssertJSONPath("privacy.presence", true)
+}
+
+func TestAdminsReadEveryChatThatSaysSo(t *testing.T) {
+	client := tests.New(t)
+	admin, support := client.Create(factories.WithRole(models.AdminRole, models.Scope{})), client.Create(factories.WithRole(models.SupportRole, models.Scope{}))
+	a, b := client.Create(factories.Student), client.Create(factories.Student)
+	makeFriends(t, client, &a, &b)
+	chat := chatWith(t, client, &a, &b)
+	at, read := fmt.Sprintf("/chats/%d", chat.ID), fmt.Sprintf("/admin/class-chats/%d", chat.ID)
+	listed := func(want int) {
+		t.Helper()
+		page := client.ActingAs(&admin).Get("/admin/chat-checks?q=" + url.QueryEscape(a.Name)).AssertOK()
+		if got := len(page.Prop[[]map[string]any]("chats.data")); got != want {
+			t.Fatalf("want %d chats on the list, got %d", want, got)
+		}
+	}
+
+	// An older app does not tell its reader, so what it sends stays between the two.
+	app := tokenBrowser(t, client, &a)
+	app.PostJSON("/api/v1"+at+"/messages", map[string]any{"ready": 0}).AssertCreated()
+	listed(0)
+	client.ActingAs(&admin).Get(read).AssertNotFound()
+
+	app.PostJSON("/api/v1"+at+"/messages", map[string]any{"ready": 1, "told": true}).AssertCreated()
+	client.ActingAs(&b).Get(at).AssertProp("chat.team_reads", true)
+	client.ActingAs(&b).From(at).Post(at+"/messages", url.Values{"ready": {"0"}}).AssertRedirectBackWithoutErrors()
+	listed(1)
+	page := client.ActingAs(&admin).Get(read).AssertOK()
+	if got := len(page.Prop[[]map[string]any]("lines")); got != 2 {
+		t.Fatalf("want the two messages sent after the chat said so, got %d", got)
+	}
+	client.AssertDatabaseHas("audit_logs", db.Values{"user_id": admin.ID, "action": "chat.read", "subject_id": chat.ID})
+	client.ActingAs(&support).Get(read).AssertForbidden()
+
+	changeGroups(t, client, func(s *settings.Settings) { s.Chats.ReadAll = false })
+	client.ActingAs(&b).Get(at).AssertProp("chat.team_reads", false)
+	listed(0)
+	client.ActingAs(&admin).Get(read).AssertNotFound()
+}
+
+func TestAMessageStaysInTheLanguageItWasSentIn(t *testing.T) {
+	client := tests.New(t)
+	a, b := client.Create(factories.Student), client.Create(factories.Student)
+	makeFriends(t, client, &a, &b)
+	chat := chatWith(t, client, &a, &b)
+	at, ready := fmt.Sprintf("/chats/%d", chat.ID), settings.DefaultChats().ReadyFriends[0]
+	for i, language := range []string{"bn", "en"} {
+		tokenBrowser(t, client, &a).PostJSON("/api/v1"+at+"/messages", map[string]any{"ready": 0, "lang": language}).AssertCreated()
+		client.ActingAs(&b).Get(at).AssertProp(fmt.Sprintf("chat.messages.%d.body", i), map[string]string{"bn": ready.Bn, "en": ready.En}[language]).
+			AssertProp(fmt.Sprintf("chat.messages.%d.body_bn", i), nil)
+	}
+	if _, err := db.Table("users").WhereEq("id", b.ID).Update(client.Context(), db.Values{"language": "bn"}); err != nil {
+		t.Fatal(err)
+	}
+	b.Language = new("bn")
+	client.ActingAs(&b).From(at).Post(at+"/messages", url.Values{"ready": {"0"}}).AssertRedirectBackWithoutErrors()
+	if got := lastChat(t, client); got.Body != ready.Bn || got.BodyBn != nil {
+		t.Fatalf("want the message in Bangla only, got %q", got.Body)
+	}
+}
+
+func TestAnAdminSendsFilesThatAnyoneCanOpen(t *testing.T) {
+	client := tests.New(t)
+	admin, teacher := client.Create(factories.WithRole(models.AdminRole, models.Scope{})), client.Create(factories.WithRole(models.TeacherRole, models.Scope{}))
+	student := client.Create(factories.Student)
+	moveTo(t, client, &student, "ssc", "ssc-science")
+	photo := webtest.FakeImage("file", "notice.png", 800, 400)
+	// Files are off for students, and here for teachers too. Neither can send, and both open what the admin sends.
+	changeGroups(t, client, func(s *settings.Settings) { s.Chats.Team.Files = false })
+	for _, c := range []struct {
+		user *models.User
+		home string
+	}{{&student, ""}, {&teacher, "/teacher"}} {
+		chat := chatWith(t, client, &admin, c.user)
+		desk, at := fmt.Sprintf("/admin/chats/%d", chat.ID), fmt.Sprintf("%s/chats/%d", c.home, chat.ID)
+		client.ActingAs(&admin).Get(desk).AssertProp("chat.files.mb", settings.ChatMaxMB)
+		client.ActingAs(&admin).From(desk).Upload(desk+"/messages", nil, photo).AssertRedirectBackWithoutErrors()
+		client.ActingAs(c.user).Get(at).AssertProp("chat.files", nil).AssertProp("chat.messages.0.file.name", "notice.jpg")
+		client.ActingAs(c.user).Get(fmt.Sprintf("%s/messages/%d/file", at, lastChat(t, client).ID)).AssertOK().AssertHeader("Content-Type", "image/jpeg")
+		client.ActingAs(c.user).From(at).Upload(at+"/messages", nil, photo).AssertRedirectBackWithErrors("chat")
+	}
+
+	// Class 1–5 students get an admin's own words and files only when that switch is on, and never send them.
+	moveTo(t, client, &student, "primary", "class-3")
+	chat := chatWith(t, client, &admin, &student)
+	desk, at := fmt.Sprintf("/admin/chats/%d", chat.ID), fmt.Sprintf("/chats/%d", chat.ID)
+	client.ActingAs(&admin).From(desk).Upload(desk+"/messages", nil, photo).AssertRedirectBackWithErrors("chat")
+	changeGroups(t, client, func(s *settings.Settings) { s.Chats.AdminYoung = true })
+	client.ActingAs(&admin).From(desk).Upload(desk+"/messages", nil, photo).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&student).Get(fmt.Sprintf("%s/messages/%d/file", at, lastChat(t, client).ID)).AssertOK()
+	client.ActingAs(&student).Get(at).AssertProp("chat.typed", false).AssertProp("chat.files", nil)
+
+	changeGroups(t, client, func(s *settings.Settings) { s.Chats.Admin.Files = false })
+	client.ActingAs(&admin).From(desk).Upload(desk+"/messages", nil, photo).AssertRedirectBackWithErrors("chat")
+}
+
+func TestAnAdminChoosesWhoSendsFiles(t *testing.T) {
+	client := tests.New(t)
+	admin, support := client.Create(factories.WithRole(models.AdminRole, models.Scope{})), client.Create(factories.WithRole(models.SupportRole, models.Scope{}))
+	a, b := client.Create(factories.Student), client.Create(factories.Student)
+	makeFriends(t, client, &a, &b)
+	moveTo(t, client, &a, "ssc", "ssc-science")
+	moveTo(t, client, &b, "ssc", "ssc-science")
+	chat := chatWith(t, client, &a, &b)
+	at, person := fmt.Sprintf("/chats/%d", chat.ID), fmt.Sprintf("/admin/chat-people/%d", a.ID)
+	photo := webtest.FakeImage("file", "notes.png", 800, 400)
+	decide := func(decision map[string]any) *webtest.Response {
+		return client.ActingAs(&admin).From("/admin/chat-settings").PutJSON(person, decision)
+	}
+
+	client.ActingAs(&support).PutJSON(person, map[string]any{"files": true}).AssertForbidden()
+	client.ActingAs(&admin).Get("/admin/chat-settings?q="+url.QueryEscape(a.Name)).AssertProp("found.0.user_id", a.ID).AssertProp("found.0.files", nil)
+	decide(map[string]any{"files": true, "file_mb": 500}).AssertUnprocessable()
+	decide(map[string]any{"files": true, "file_mb": 2, "files_per_day": 1}).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("audit_logs", db.Values{"user_id": admin.ID, "action": "chat_person.updated", "subject_id": a.ID})
+	client.ActingAs(&admin).Get("/admin/chat-settings").AssertProp("people.data.0.user_id", a.ID).AssertProp("people.data.0.file_mb", 2)
+
+	// Typing and files are off for everyone else.
+	client.ActingAs(&a).Get(at).AssertProp("chat.typed", true).AssertProp("chat.files.mb", 2).AssertProp("chat.files.hours", 24)
+	client.ActingAs(&b).Get(at).AssertProp("chat.typed", false).AssertProp("chat.files", nil)
+	client.ActingAs(&a).From(at).Upload(at+"/messages", nil, photo).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&b).Get(fmt.Sprintf("%s/messages/%d/file", at, lastChat(t, client).ID)).AssertOK()
+	client.ActingAs(&a).From(at).Upload(at+"/messages", nil, photo).AssertRedirectBackWithErrors("chat")
+
+	// Never, though everyone else can.
+	changeGroups(t, client, func(s *settings.Settings) {
+		s.Chats.TypedFriends, s.Chats.FilesFriends, s.Chats.TypesStudents = true, true, []string{settings.ChatPDF}
+	})
+	decide(map[string]any{"files": false}).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&a).Get(at).AssertProp("chat.typed", true).AssertProp("chat.files", nil)
+	client.ActingAs(&b).Get(at).AssertProp("chat.files.types", []any{"pdf"})
+	client.ActingAs(&b).From(at).Upload(at+"/messages", nil, photo).AssertRedirectBackWithErrors("chat")
+	client.ActingAs(&admin).From("/admin/chat-settings").Delete(person).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&a).Get(at).AssertProp("chat.files.mb", 5)
+
+	// Nobody can choose a Class 1–5 student, and one chosen before does not send after moving there.
+	decide(map[string]any{"files": true}).AssertRedirectBackWithoutErrors()
+	moveTo(t, client, &a, "primary", "class-3")
+	client.ActingAs(&a).Get(at).AssertProp("chat.files", nil)
+	decide(map[string]any{"files": true}).AssertUnprocessable()
+}
+
+func TestAMessageIsEditedUntilItIsSeen(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	a, b := client.Create(factories.Student), client.Create(factories.Student)
+	makeFriends(t, client, &a, &b)
+	moveTo(t, client, &a, "ssc", "ssc-science")
+	moveTo(t, client, &b, "ssc", "ssc-science")
+	changeGroups(t, client, func(s *settings.Settings) { s.Chats.TypedFriends = true })
+	chat := chatWith(t, client, &a, &b)
+	at := fmt.Sprintf("/chats/%d", chat.ID)
+	client.ActingAs(&a).From(at).Post(at+"/messages", say("Chapter tow")).AssertRedirectBackWithoutErrors()
+	message := fmt.Sprintf("%s/messages/%d", at, lastChat(t, client).ID)
+	client.ActingAs(&a).Get(at).AssertProp("chat.messages.0.editable", true).AssertProp("chat.messages.0.edited", false)
+
+	client.ActingAs(&b).From(at).Put(message, say("Not mine")).AssertNotFound()
+	client.ActingAs(&a).From(at).Put(message, say("Call 01712345678")).AssertRedirectBackWithErrors("chat")
+	client.ActingAs(&a).From(at).Put(message, say("  ")).AssertRedirectBackWithErrors("chat")
+	client.ActingAs(&a).From(at).Put(message, say("Chapter two")).AssertRedirectBackWithoutErrors()
+	tokenBrowser(t, client, &a).PutJSON("/api/v1"+message, map[string]any{"body": "Chapter 2"}).AssertNoContent()
+
+	// Staff see what it said at first, and the other person that it was changed.
+	client.ActingAs(&admin).Get(fmt.Sprintf("/admin/class-chats/%d", chat.ID)).AssertProp("lines.0.body", "Chapter 2").AssertProp("lines.0.first", "Chapter tow")
+	client.ActingAs(&b).Get(at).AssertProp("chat.messages.0.body", "Chapter 2").AssertProp("chat.messages.0.edited", true).AssertProp("chat.messages.0.editable", false)
+	client.ActingAs(&a).Get(at).AssertProp("chat.messages.0.editable", false)
+	client.ActingAs(&a).From(at).Put(message, say("Too late")).AssertRedirectBackWithErrors("chat")
+
+	// Someone who hides what they read does not give it away: nothing sent to them can be changed.
+	b.ChatReceipts = false
+	showing(t, client, &b, "", "receipts", "0")
+	client.ActingAs(&a).From(at).Post(at+"/messages", say("Hello")).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&a).Get(at).AssertProp("chat.messages.1.editable", false)
+	client.ActingAs(&a).From(at).Put(fmt.Sprintf("%s/messages/%d", at, lastChat(t, client).ID), say("Hi")).AssertRedirectBackWithErrors("chat")
+	showing(t, client, &b, "", "receipts", "1")
+
+	// Worrying words call staff in an edit too, and then stay as they are.
+	client.ActingAs(&a).From(at).Put(fmt.Sprintf("%s/messages/%d", at, lastChat(t, client).ID), say("I want to die")).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("inbox_messages", db.Values{"user_id": admin.ID, "url": "/admin/chat-checks"})
+	wantCount(t, client.ActingAs(&b).Get(at), "chat.messages", 1)
+	client.ActingAs(&a).Get(at).AssertProp("chat.messages.1.hidden", true).AssertProp("chat.messages.1.editable", false)
+}
+
 // aged moves the times of a message and its file into the past, as if they were sent long ago.
 func aged(t *testing.T, client *laraveltest.Client, message int64, days int) {
 	t.Helper()
@@ -403,6 +711,8 @@ func TestChatFilesAreDeletedAfterADay(t *testing.T) {
 		AssertProp("chat.messages.0.file.width", 1600).AssertProp("chat.messages.0.file.gone", false)
 	client.ActingAs(&b).Get(file).AssertOK().AssertHeader("Content-Type", "image/jpeg").AssertHeader("X-Content-Type-Options", "nosniff")
 	client.ActingAs(&stranger).Get(file).AssertNotFound()
+	client.ActingAs(&admin).Get(fmt.Sprintf("/admin/chat-files/%d", first.ID)).AssertOK()
+	changeGroups(t, client, func(s *settings.Settings) { s.Chats.ReadAll = false }) // only what is reported from here on
 	client.ActingAs(&admin).Get(fmt.Sprintf("/admin/chat-files/%d", first.ID)).AssertNotFound()
 
 	// A page or a program with another name is refused, and so are Office files from students.

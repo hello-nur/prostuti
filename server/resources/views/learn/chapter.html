@@ -3,7 +3,7 @@
 {{define "content"}}
 <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
-        <p class="text-sm text-mute">{{.Subject.NameEn}} · Chapter {{.Chapter.Number}}</p>
+        <p class="text-sm text-mute">{{.Say .Subject.NameEn .Subject.NameBn}} · {{.Say "Chapter" "অধ্যায়"}} {{.Chapter.Number}}</p>
         <h1 class="text-2xl font-bold">{{.Chapter.Name}} MCQ</h1>
         <p class="mt-1 text-mute">{{.Total}} questions in this chapter. Here are {{len .Samples}} with answers.</p>
     </div>
@@ -26,6 +26,7 @@
     {{range $q := .Samples}}
         <li class="card p-5">
             <p class="font-medium"><span class="text-mute">{{$q.Number}}.</span> {{$q.Stem}}</p>
+            {{range $q.Exams}}<span class="chip mt-2 bg-sun text-sun-ink">{{.}}</span> {{end}}
             <ul class="mt-3 grid gap-2 sm:grid-cols-2">
                 {{range $q.Options}}
                     <li class="rounded-lg border px-3 py-2 text-sm {{if .Correct}}border-ok bg-ok-soft{{else}}border-line{{end}}">

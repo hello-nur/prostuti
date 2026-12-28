@@ -35,7 +35,8 @@ type Question struct {
 	Correct     int    `json:"correct"`
 	Explanation string `json:"explanation"`
 	FromAI      bool   `json:"from_ai"`
-	Unchecked   bool   `json:"unchecked"`
+	// Sources are the real exams the question came in.
+	Sources []models.PastExam `json:"sources,omitempty"`
 }
 
 // State is what the visitor has left today and what waits for their account.
@@ -62,7 +63,7 @@ func Pick(ctx context.Context, trackIDs []int64, mode string, rules settings.Tri
 		}
 		item := Question{
 			ID: q.ID, Subject: Name{q.Subject.NameEn, q.Subject.NameBn}, Stem: q.Stem, Explanation: *q.Explanation,
-			FromAI: q.Origin == models.FromAI, Unchecked: q.Origin == models.FromImport && q.ReviewedBy == nil,
+			FromAI: q.Origin == models.FromAI, Sources: q.PastExams(),
 		}
 		for i, o := range q.Options {
 			item.Options = append(item.Options, Option{o.ID, o.Text})

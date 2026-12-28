@@ -39,9 +39,9 @@ function Practice({ item, n }: { item: Item; n: number }) {
                 {item.unreviewed ? (
                     <span
                         className="chip bg-warn-soft text-warn"
-                        title={t('Written by the AI just now; no teacher has checked it yet.')}
+                        title={t('Written by the AI just now. It can be wrong, so compare with your textbook.')}
                     >
-                        {t('AI-made, not yet checked')}
+                        {t('AI-written')}
                     </span>
                 ) : (
                     <span className="chip bg-ok-soft text-ok">{t('From the question bank')}</span>

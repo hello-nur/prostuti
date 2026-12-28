@@ -1,5 +1,5 @@
 // Package sharecards draws the square pictures students share on Facebook and WhatsApp: an achievement, their name and
-// the Prostuti mark. Text is in English because the Go fonts have no Bangla letters.
+// the site's name. Text is in English because the Go fonts have no Bangla letters.
 package sharecards
 
 import (
@@ -34,6 +34,8 @@ type Card struct {
 	Headline string
 	Detail   string
 	Name     string
+	// Site is the website's English name, written at the foot.
+	Site string
 }
 
 // Draw renders the card as a 1080×1080 PNG.
@@ -70,7 +72,7 @@ func Draw(c Card) ([]byte, error) {
 	if c.Name != "" && latin(c.Name) {
 		center(img, body, c.Name, y+30, cream)
 	}
-	center(img, mark, "Prostuti", size-75, cream)
+	center(img, mark, c.Site, size-75, cream)
 
 	var out bytes.Buffer
 	if err := png.Encode(&out, img); err != nil {

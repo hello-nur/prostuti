@@ -44,6 +44,23 @@ type PackQuestion struct {
 	Check bool `json:"check"`
 	// Doubt says why the answer looks wrong. A question students see goes back to the review queue with it.
 	Doubt string `json:"doubt,omitempty"`
+	// Was is how an earlier file had the question, when this one corrects its text or answer.
+	Was *PackWas `json:"was,omitempty"`
+	// Translation is the question in the other version, Bangla or English, with its options in the same order.
+	Translation *PackTranslation `json:"t,omitempty"`
+	// Sources are the board exams noted at the end of the question's text.
+	Sources []SourceInput `json:"-"`
+}
+
+type PackTranslation struct {
+	Stem    string   `json:"q"`
+	Options []string `json:"o"`
+}
+
+type PackWas struct {
+	Stem    string   `json:"q"`
+	Options []string `json:"o"`
+	Answer  int      `json:"a"`
 }
 
 // maxPack is the largest pack once unzipped, so a small file cannot fill the server's memory.
@@ -77,6 +94,14 @@ func ReadPack(file io.Reader) (PackHeader, []PackQuestion, error) {
 		var q PackQuestion
 		if err := json.Unmarshal(lines.Bytes(), &q); err != nil || q.ID == "" || len(q.ID) > 60 {
 			return header, nil, fmt.Errorf("line %d of the pack is not a question", n)
+		}
+		stem, tags := models.CutBoardTags(q.Subject, q.Stem)
+		q.Stem = stem
+		if q.Was != nil {
+			q.Was.Stem, _ = models.CutBoardTags(q.Subject, q.Was.Stem)
+		}
+		for _, s := range tags {
+			q.Sources = append(q.Sources, SourceInput{Exam: s.Exam, Board: *s.Board, Year: *s.Year})
 		}
 		questions = append(questions, q)
 	}
@@ -121,11 +146,11 @@ func SubjectQuestions(ctx context.Context, subjectID int64) (*ai.Bank, error) {
 // ExplainPackQuestion adds the explanation of a question the pack brought earlier, or sends it to the reviewers when its
 // answer is in doubt. It leaves a question alone whose text, answer or explanation staff changed. It reports whether an
 // explanation was added.
-func ExplainPackQuestion(ctx context.Context, packID int64, note string, in PackQuestion) (bool, error) {
+func ExplainPackQuestion(ctx context.Context, id int64, in PackQuestion) (bool, error) {
 	if (in.Explanation == "" && in.Doubt == "") || in.Answer < 0 || in.Answer >= len(in.Options) {
 		return false, nil
 	}
-	same := db.Table("questions").WhereEq("pack_id", packID).WhereEq("source_note", note).WhereEq("stem", strings.TrimSpace(in.Stem)).
+	same := db.Table("questions").WhereEq("id", id).WhereEq("stem", strings.TrimSpace(in.Stem)).
 		WhereRaw("coalesce(explanation, '') = ''").WhereNull("reviewed_by").
 		WhereRaw("exists (select 1 from question_options o where o.question_id = questions.id and o.is_correct and o.text = ?)", strings.TrimSpace(in.Options[in.Answer]))
 	if in.Doubt != "" {
@@ -142,6 +167,60 @@ func ExplainPackQuestion(ctx context.Context, packID int64, note string, in Pack
 	}
 
 	return changed > 0, nil
+}
+
+// CorrectPackQuestion gives a question the pack brought earlier its corrected text and answer. It leaves a question alone that
+// staff reviewed or changed, and reports whether it was corrected. An explanation of another answer goes.
+func CorrectPackQuestion(ctx context.Context, id int64, in PackQuestion) (bool, error) {
+	if in.Was == nil || in.Answer < 0 || in.Answer >= len(in.Options) {
+		return false, nil
+	}
+	corrected := false
+	err := db.Transaction(ctx, func(ctx context.Context) error {
+		found, err := model.Query[models.Question]().
+			WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
+				return q.OrderBy("position")
+			}).
+			WhereEq("id", id).WhereEq("stem", strings.TrimSpace(in.Was.Stem)).WhereNull("reviewed_by").LockForUpdate().Get(ctx)
+		if err != nil {
+			return fmt.Errorf("find the question to correct: %w", err)
+		}
+		if len(found) != 1 || !sameOptions(found[0].Options, *in.Was) || len(in.Options) != len(in.Was.Options) {
+			return nil
+		}
+		q := found[0]
+		stem := strings.TrimSpace(in.Stem)
+		values := db.Values{"stem": stem, "language": Language(stem + " " + strings.Join(in.Options, " ")), "updated_at": date.Now(ctx)}
+		if in.Answer != in.Was.Answer {
+			values["explanation"] = nil
+		}
+		if err := model.Update(ctx, &q, values); err != nil {
+			return fmt.Errorf("correct a pack's question: %w", err)
+		}
+		for i := range q.Options {
+			if err := model.Update(ctx, &q.Options[i], db.Values{"text": strings.TrimSpace(in.Options[i]), "is_correct": i == in.Answer}); err != nil {
+				return fmt.Errorf("correct a pack's option: %w", err)
+			}
+		}
+		corrected = true
+
+		return nil
+	})
+
+	return corrected, err
+}
+
+func sameOptions(options []models.QuestionOption, was PackWas) bool {
+	if len(options) != len(was.Options) {
+		return false
+	}
+	for i, o := range options {
+		if o.Text != strings.TrimSpace(was.Options[i]) || o.IsCorrect != (i == was.Answer) {
+			return false
+		}
+	}
+
+	return true
 }
 
 // Shorten cuts a text to at most most letters.

@@ -20,6 +20,7 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 	// Saturday 03:00 UTC is nine in the morning in Bangladesh, after the league week has turned over.
 	s.Call("parent-summaries", actions.SendParentSummaries).WeeklyOn(time.Saturday, "03:00").WithoutOverlapping()
 	s.Call("account-deletions", actions.DeleteRequestedAccounts).Hourly().WithoutOverlapping()
+	s.Call("page-visit-sweep", actions.SweepVisits).Hourly().WithoutOverlapping()
 	s.Call("quality-sample", actions.DrawQualitySampleTask).MonthlyOn(1, "01:00").WithoutOverlapping()
 	// Friday 18:05 UTC is five past midnight on Saturday in Bangladesh, when the league week turns over.
 	s.Call("league-week", actions.CloseLeagueWeeks).WeeklyOn(time.Friday, "18:05").WithoutOverlapping()
@@ -39,6 +40,8 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 	s.Call("question-pools", jobs.TopUpPools).EveryTenMinutes().WithoutOverlapping()
 	// Questions of uploaded packs that students get only once the AI agrees with their answer.
 	s.Call("question-packs", jobs.QueuePackChecks).EveryTenMinutes().WithoutOverlapping()
+	// Questions staff sent to the AI to have wrong answers fixed.
+	s.Call("answer-checks", jobs.QueueAnswerChecks).EveryTenMinutes().WithoutOverlapping()
 	// Questions of packs that students got wrong get an explanation.
 	s.Call("pack-explanations", jobs.QueuePackExplanations).EveryTenMinutes().WithoutOverlapping()
 	// Textbooks that staff put on the server are cut into single pages for the reader.

@@ -1,5 +1,5 @@
-// Package adminchatchecks is where staff check reported and worrying chat messages, and find the chats of teachers with
-// students.
+// Package adminchatchecks is where staff check reported and worrying chat messages, and find the chats they may
+// read.
 package adminchatchecks
 
 import (
@@ -14,6 +14,7 @@ import (
 
 	"app/actions"
 	"app/models"
+	"app/settings"
 )
 
 func Index(r *web.Request) *web.Response {
@@ -27,13 +28,18 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	classChats, err := actions.ClassChats(r, query.Text, r.PageNamed("chats", 20))
+	chats, err := actions.OpenChats(r, query.Text, r.PageNamed("chats", 20))
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	cfg, err := settings.Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
 	return inertia.Render("Admin/ChatChecks", inertia.Props{
-		"checks": checks.WithQueryString(), "class_chats": classChats.WithQueryString(), "search": query.Text,
+		"checks": checks.WithQueryString(), "chats": chats.WithQueryString(), "search": query.Text, "read_all": cfg.Chats.ReadAll,
 	})
 }
 

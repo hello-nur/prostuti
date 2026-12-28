@@ -53,7 +53,23 @@ func Of(r *web.Request) string {
 
 // Text puts a message into r's language. A message is either "English · বাংলা", or English listed in messages.go; one
 // that is neither stays as it is.
-func Text(r *web.Request, message string) string { return In(Of(r), message) }
+// The site's own name in it is the one an admin gave the site.
+func Text(r *web.Request, message string) string {
+	language := Of(r)
+	text := In(language, message)
+	if !strings.Contains(message, "Prostuti") {
+		return text
+	}
+	cfg, err := settings.Get(r)
+	switch {
+	case err != nil:
+		return text
+	case language == Bangla && isBangla(text):
+		return cfg.Website.Bn(text)
+	}
+
+	return cfg.Website.En(text)
+}
 
 // In is Text for a language that is already known.
 func In(language, message string) string {

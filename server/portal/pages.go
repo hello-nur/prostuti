@@ -102,6 +102,16 @@ var Pages = []Page{
 		},
 	},
 	{
+		Path: "/lab", En: "3D lab", Bn: "৩ডি ল্যাব", Who: "Science students of SSC, HSC and admission",
+		Rule: "The lab is open and has a subject for the group",
+		off:  func(cfg settings.Settings, _ bool) bool { return cfg.Lab.Who == settings.ForNobody },
+		filled: func(ctx context.Context, track string) (bool, error) {
+			cfg, err := settings.Get(ctx)
+
+			return len(cfg.Lab.For(track)) > 0, err
+		},
+	},
+	{
 		Path: "/tutor", En: "AI tutor", Bn: "AI শিক্ষক", Who: older, Rule: "AI for students is on",
 		off: func(_ settings.Settings, ai bool) bool { return !ai },
 	},

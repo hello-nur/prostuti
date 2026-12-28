@@ -95,7 +95,7 @@ self.addEventListener('push', (event) => {
     event.waitUntil(
         self.registration.showNotification(data.title || 'প্রস্তুতি', {
             body: data.body || '',
-            icon: '/icons/icon-192.png',
+            icon: data.icon || '/icons/icon-192.png',
             badge: '/icons/icon-192.png',
             data: { url: data.url || '/inbox' },
         }),

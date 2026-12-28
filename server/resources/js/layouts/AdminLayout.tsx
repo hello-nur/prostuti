@@ -1,8 +1,11 @@
+import { siteName } from '@/lib/brand';
 import { Head, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import AdminHeader from '@/components/AdminHeader';
 import { AdminSideMenu, AdminTabBar, AdminTrail } from '@/components/AdminNav';
+import ChatBubble from '@/components/ChatBubble';
 import Flash from '@/components/Flash';
+import LoginAsBanner from '@/components/LoginAsBanner';
 import TeacherLayout from '@/layouts/TeacherLayout';
 import type { SharedProps } from '@/types';
 
@@ -16,7 +19,8 @@ export default function AdminLayout({ title, children }: { title: string; childr
 
     return (
         <div className="student min-h-dvh pb-[var(--tabbar)] lg:pb-0 lg:pl-24 print:p-0">
-            <Head title={`${title} · Prostuti admin`} />
+            <Head title={`${title} · ${siteName} admin`} />
+            <LoginAsBanner />
             <AdminSideMenu />
             <AdminHeader />
             <main className="mx-auto max-w-6xl px-4 pt-3 pb-10 print:max-w-none print:p-0">
@@ -24,6 +28,7 @@ export default function AdminLayout({ title, children }: { title: string; childr
                 {children}
             </main>
             <AdminTabBar />
+            <ChatBubble />
             <Flash />
         </div>
     );

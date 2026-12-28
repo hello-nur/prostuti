@@ -1,3 +1,4 @@
+import { siteName } from '@/lib/brand';
 import { Link, router } from '@inertiajs/react';
 import Pager from '@/components/Pager';
 import { useCallback, useEffect, useState } from 'react';
@@ -145,7 +146,7 @@ export default function Review({
                             ) : (
                                 <QuestionCard q={current}>
                                     <p className="mt-2 text-xs text-mute">
-                                        Written by {current.creator?.name ?? 'Prostuti'} ·{' '}
+                                        Written by {current.creator?.name ?? siteName} ·{' '}
                                         {new Date(current.created_at).toLocaleDateString()}
                                     </p>
                                 </QuestionCard>
@@ -207,7 +208,7 @@ function QuickEdit({ q, onDone }: { q: AdminQuestion; onDone: () => void }) {
                 options,
                 correct,
                 explanation,
-                difficulty: q.difficulty,
+                difficulty: q.difficulty_set ? q.difficulty : 0,
                 status: 'review',
                 source_note: q.source_note,
                 sources: (q.sources ?? []).map((s) => ({

@@ -80,6 +80,8 @@ export interface AdminQuestion {
     discrimination?: number | null;
     explanation: string | null;
     difficulty: number;
+    /** Whether a person chose the difficulty. */
+    difficulty_set: boolean;
     language: string;
     status: string;
     origin: string;

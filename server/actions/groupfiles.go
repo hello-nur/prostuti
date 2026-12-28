@@ -83,7 +83,7 @@ func keepGroupFiles(ctx context.Context, cfg settings.Groups, user *models.User,
 	}
 	files := []models.StudyGroupFile{}
 	for i := range uploads {
-		file, data, err := readChatFile(user, &uploads[i], rules.MB)
+		file, data, err := readChatFile(rules.Types, &uploads[i], rules.MB)
 		if err != nil {
 			var rule ChatRule
 			if errors.As(err, &rule) {
@@ -215,14 +215,14 @@ func StaffGroupFile(ctx context.Context, fileID int64) (models.StudyGroupFile, [
 }
 
 // SweepGroupFiles deletes files whose time is over. One on a post that staff still have to check stays up to
-// ChatKeepDays longer.
+// settings.ChatKeepDays longer.
 func SweepGroupFiles(ctx context.Context) error {
 	now := date.Now(ctx)
 	files, err := db.Select[struct {
 		ID   int64  `db:"id"`
 		Path string `db:"path"`
 	}](ctx, `select f.id, f.path from study_group_files f join study_group_posts p on p.id = f.study_group_post_id
-		where f.purged_at is null and f.expires_at <= ? and not (f.expires_at > ? and `+waitingPosts+`)`, now, now.AddDate(0, 0, -ChatKeepDays))
+		where f.purged_at is null and f.expires_at <= ? and not (f.expires_at > ? and `+waitingPosts+`)`, now, now.AddDate(0, 0, -settings.ChatKeepDays))
 	if err != nil {
 		return err
 	}

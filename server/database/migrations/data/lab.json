@@ -1,0 +1,1517 @@
+[
+    {
+        "key": "mixing",
+        "subject": "chemistry",
+        "name": ["Mix substances", "পদার্থ মেশাও"],
+        "stages": ["ssc", "hsc", "adm"],
+        "items": [
+            {
+                "key": "water",
+                "kind": "substance",
+                "formula": "H2O",
+                "texts": { "name": ["Water", "পানি"] },
+                "look": { "kind": "liquid", "color": "#d8eef7" },
+                "ssc": true
+            },
+            {
+                "key": "oxygen",
+                "kind": "substance",
+                "formula": "O2",
+                "texts": { "name": ["Oxygen gas", "অক্সিজেন গ্যাস"] },
+                "look": { "kind": "gas", "color": "#ff6b5e" },
+                "ssc": true
+            },
+            {
+                "key": "hydrogen",
+                "kind": "substance",
+                "formula": "H2",
+                "texts": { "name": ["Hydrogen gas", "হাইড্রোজেন গ্যাস"] },
+                "look": { "kind": "gas", "color": "#ffffff" },
+                "ssc": true
+            },
+            {
+                "key": "hcl",
+                "kind": "substance",
+                "formula": "HCl",
+                "texts": { "name": ["Dilute hydrochloric acid", "লঘু হাইড্রোক্লোরিক এসিড"] },
+                "look": { "kind": "liquid", "color": "#e3f1f2" },
+                "ssc": true
+            },
+            {
+                "key": "naoh",
+                "kind": "substance",
+                "formula": "NaOH",
+                "texts": { "name": ["Sodium hydroxide solution", "সোডিয়াম হাইড্রোক্সাইড দ্রবণ"] },
+                "look": { "kind": "liquid", "color": "#e3eef7" },
+                "ssc": true
+            },
+            {
+                "key": "nacl",
+                "kind": "substance",
+                "formula": "NaCl",
+                "texts": { "name": ["Salt solution", "খাবার লবণের দ্রবণ"] },
+                "look": { "kind": "liquid", "color": "#e3eef2" },
+                "ssc": true
+            },
+            {
+                "key": "agno3",
+                "kind": "substance",
+                "formula": "AgNO3",
+                "texts": { "name": ["Silver nitrate solution", "সিলভার নাইট্রেট দ্রবণ"] },
+                "look": { "kind": "liquid", "color": "#e8eef2" },
+                "ssc": true
+            },
+            {
+                "key": "cuso4",
+                "kind": "substance",
+                "formula": "CuSO4",
+                "texts": { "name": ["Copper sulphate solution", "কপার সালফেট দ্রবণ"] },
+                "look": { "kind": "liquid", "color": "#1f8fe0" },
+                "ssc": true
+            },
+            {
+                "key": "na2co3",
+                "kind": "substance",
+                "formula": "Na2CO3",
+                "texts": { "name": ["Washing soda powder", "কাপড় কাচার সোডা (গুঁড়া)"] },
+                "look": { "kind": "solid", "color": "#ffffff" },
+                "ssc": true
+            },
+            {
+                "key": "mg",
+                "kind": "substance",
+                "formula": "Mg",
+                "texts": { "name": ["Magnesium ribbon", "ম্যাগনেসিয়াম ফিতা"] },
+                "look": { "kind": "solid", "color": "#c9ced2", "metal": true },
+                "ssc": true
+            },
+            {
+                "key": "feso4",
+                "kind": "substance",
+                "formula": "FeSO4",
+                "texts": { "name": ["Ferrous sulphate solution", "ফেরাস সালফেট দ্রবণ"] },
+                "look": { "kind": "liquid", "color": "#a9d8ae" },
+                "ssc": false
+            },
+            {
+                "key": "nh3",
+                "kind": "substance",
+                "formula": "NH3",
+                "texts": { "name": ["Ammonia solution", "অ্যামোনিয়া দ্রবণ"] },
+                "look": { "kind": "liquid", "color": "#e6eef2" },
+                "ssc": false
+            },
+            {
+                "key": "kmno4",
+                "kind": "substance",
+                "formula": "KMnO4",
+                "texts": {
+                    "name": [
+                        "Potassium permanganate with dilute sulphuric acid",
+                        "লঘু সালফিউরিক এসিড মেশানো পটাশিয়াম পারম্যাঙ্গানেট"
+                    ]
+                },
+                "look": { "kind": "liquid", "color": "#8a1f8f" },
+                "ssc": false
+            },
+            {
+                "key": "water+oxygen",
+                "kind": "mixture",
+                "texts": {
+                    "see": [
+                        "The gas bubbles up and escapes. The liquid looks the same.",
+                        "গ্যাস বুদবুদ হয়ে উঠে বেরিয়ে যায়। তরল আগের মতোই থাকে।"
+                    ],
+                    "why": [
+                        "The hydrogen in water is already joined to oxygen, so water has nothing left to burn. A tiny amount of oxygen dissolves, and fish breathe that. To make water, mix hydrogen with oxygen.",
+                        "পানির হাইড্রোজেন আগে থেকেই অক্সিজেনের সঙ্গে যুক্ত, তাই পানিতে জ্বলার মতো কিছু বাকি নেই। সামান্য অক্সিজেন দ্রবীভূত হয়, মাছ সেটাই শ্বাসে নেয়। পানি তৈরি করতে চাইলে হাইড্রোজেনের সঙ্গে অক্সিজেন মেশাও।"
+                    ]
+                },
+                "look": { "result": "none", "molecules": "mix" },
+                "ssc": true,
+                "featured": true
+            },
+            {
+                "key": "water+hydrogen",
+                "kind": "mixture",
+                "texts": {
+                    "see": [
+                        "The gas bubbles up and escapes. The liquid looks the same.",
+                        "গ্যাস বুদবুদ হয়ে উঠে বেরিয়ে যায়। তরল আগের মতোই থাকে।"
+                    ],
+                    "why": [
+                        "Water already holds all the hydrogen that its oxygen can bond with, and hydrogen gas barely dissolves.",
+                        "পানির অক্সিজেন যতটা হাইড্রোজেনের সঙ্গে যুক্ত হতে পারে, ততটা আগে থেকেই আছে। হাইড্রোজেন গ্যাস প্রায় দ্রবীভূতই হয় না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "water+hcl",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The two mix, but nothing new appears.", "দুটি মিশে যায়, কিন্তু নতুন কিছু দেখা যায় না।"],
+                    "why": [
+                        "Water only spreads the particles further apart. No new substance forms, so this is mixing and not a reaction.",
+                        "পানি শুধু কণাগুলোকে দূরে সরিয়ে দেয়। নতুন পদার্থ তৈরি হয় না, তাই এটি মিশ্রণ, বিক্রিয়া নয়।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "water+naoh",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The two mix, but nothing new appears.", "দুটি মিশে যায়, কিন্তু নতুন কিছু দেখা যায় না।"],
+                    "why": [
+                        "Water only spreads the particles further apart. No new substance forms, so this is mixing and not a reaction.",
+                        "পানি শুধু কণাগুলোকে দূরে সরিয়ে দেয়। নতুন পদার্থ তৈরি হয় না, তাই এটি মিশ্রণ, বিক্রিয়া নয়।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "water+nacl",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The two mix, but nothing new appears.", "দুটি মিশে যায়, কিন্তু নতুন কিছু দেখা যায় না।"],
+                    "why": [
+                        "Water only spreads the particles further apart. No new substance forms, so this is mixing and not a reaction.",
+                        "পানি শুধু কণাগুলোকে দূরে সরিয়ে দেয়। নতুন পদার্থ তৈরি হয় না, তাই এটি মিশ্রণ, বিক্রিয়া নয়।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "water+agno3",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The two mix, but nothing new appears.", "দুটি মিশে যায়, কিন্তু নতুন কিছু দেখা যায় না।"],
+                    "why": [
+                        "Water only spreads the particles further apart. No new substance forms, so this is mixing and not a reaction.",
+                        "পানি শুধু কণাগুলোকে দূরে সরিয়ে দেয়। নতুন পদার্থ তৈরি হয় না, তাই এটি মিশ্রণ, বিক্রিয়া নয়।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "water+cuso4",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The blue spreads out and becomes paler.", "নীল রং ছড়িয়ে গিয়ে হালকা হয়ে যায়।"],
+                    "why": [
+                        "Water only spreads the particles further apart. No new substance forms, so this is mixing and not a reaction.",
+                        "পানি শুধু কণাগুলোকে দূরে সরিয়ে দেয়। নতুন পদার্থ তৈরি হয় না, তাই এটি মিশ্রণ, বিক্রিয়া নয়।"
+                    ]
+                },
+                "look": { "result": "none", "color": "#7cc0ee" },
+                "ssc": true
+            },
+            {
+                "key": "water+feso4",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The pale green becomes paler.", "হালকা সবুজ রং আরও হালকা হয়।"],
+                    "why": [
+                        "Water only spreads the particles further apart. No new substance forms, so this is mixing and not a reaction.",
+                        "পানি শুধু কণাগুলোকে দূরে সরিয়ে দেয়। নতুন পদার্থ তৈরি হয় না, তাই এটি মিশ্রণ, বিক্রিয়া নয়।"
+                    ]
+                },
+                "look": { "result": "none", "color": "#cbe8cf" },
+                "ssc": false
+            },
+            {
+                "key": "water+kmno4",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The purple becomes lighter.", "বেগুনি রং হালকা হয়ে যায়।"],
+                    "why": [
+                        "Water only spreads the particles further apart. No new substance forms, so this is mixing and not a reaction.",
+                        "পানি শুধু কণাগুলোকে দূরে সরিয়ে দেয়। নতুন পদার্থ তৈরি হয় না, তাই এটি মিশ্রণ, বিক্রিয়া নয়।"
+                    ]
+                },
+                "look": { "result": "none", "color": "#b65cba" },
+                "ssc": false
+            },
+            {
+                "key": "water+nh3",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The two mix, but nothing new appears.", "দুটি মিশে যায়, কিন্তু নতুন কিছু দেখা যায় না।"],
+                    "why": [
+                        "Water only spreads the particles further apart. No new substance forms, so this is mixing and not a reaction.",
+                        "পানি শুধু কণাগুলোকে দূরে সরিয়ে দেয়। নতুন পদার্থ তৈরি হয় না, তাই এটি মিশ্রণ, বিক্রিয়া নয়।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": false
+            },
+            {
+                "key": "water+na2co3",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The powder disappears into the water.", "গুঁড়া পানিতে মিশে অদৃশ্য হয়ে যায়।"],
+                    "why": [
+                        "The powder dissolves into sodium and carbonate ions. The solution is basic and turns red litmus blue.",
+                        "গুঁড়া দ্রবীভূত হয়ে সোডিয়াম ও কার্বনেট আয়নে ভাগ হয়। দ্রবণটি ক্ষারীয়, লাল লিটমাসকে নীল করে।"
+                    ]
+                },
+                "look": { "result": "none", "dissolve": true },
+                "ssc": true
+            },
+            {
+                "key": "water+mg",
+                "kind": "mixture",
+                "texts": {
+                    "see": [
+                        "Almost nothing. After a long wait a few tiny bubbles may sit on the ribbon.",
+                        "প্রায় কিছুই হয় না। অনেকক্ষণ পর ফিতার গায়ে দু-একটি ছোট বুদবুদ দেখা যেতে পারে।"
+                    ],
+                    "why": [
+                        "Magnesium reacts very slowly with cold water. Hot water or steam makes it much faster.",
+                        "ঠান্ডা পানির সঙ্গে ম্যাগনেসিয়াম খুব ধীরে বিক্রিয়া করে। গরম পানি বা জলীয় বাষ্পে অনেক দ্রুত হয়।"
+                    ]
+                },
+                "look": { "result": "slow" },
+                "ssc": true,
+                "formula": "Mg + 2H2O -> Mg(OH)2 + H2↑"
+            },
+            {
+                "key": "hydrogen+oxygen",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Combustion, gives out heat", "দহন বিক্রিয়া, তাপোৎপাদী"],
+                    "see": [
+                        "A flash and a loud pop. Small drops of water appear on the glass.",
+                        "আলোর ঝলক আর জোরে \"পপ\" শব্দ। কাচের গায়ে ছোট ছোট পানির ফোঁটা জমে।"
+                    ],
+                    "why": [
+                        "The flame gives the molecules enough energy to break their bonds. Two hydrogen molecules and one oxygen molecule rebuild as two water molecules.",
+                        "আগুনের শিখা অণুগুলোকে বন্ধন ভাঙার মতো শক্তি দেয়। দুটি হাইড্রোজেন অণু ও একটি অক্সিজেন অণু মিলে দুটি পানির অণু তৈরি হয়।"
+                    ],
+                    "before": [
+                        "The two gases mix and nothing happens. They need energy to start.",
+                        "গ্যাস দুটি মিশে যায়, কিন্তু কিছু হয় না। শুরু করতে শক্তি দরকার।"
+                    ],
+                    "danger": [
+                        "This mixture explodes. In a real lab only a teacher does it, with a very small amount.",
+                        "এই মিশ্রণ বিস্ফোরিত হয়। আসল ল্যাবে শুধু শিক্ষক খুব অল্প পরিমাণে এটি করেন।"
+                    ]
+                },
+                "look": { "result": "react", "flame": true, "wet": true, "molecules": "burn" },
+                "ssc": true,
+                "formula": "2H2 + O2 -> 2H2O",
+                "featured": true
+            },
+            {
+                "key": "oxygen+mg",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Combustion, oxidation and reduction", "দহন, জারণ-বিজারণ বিক্রিয়া"],
+                    "see": [
+                        "The ribbon burns with a blinding white light and leaves a white powder.",
+                        "ফিতাটি চোখ ধাঁধানো সাদা আলো দিয়ে জ্বলে, আর সাদা গুঁড়া পড়ে থাকে।"
+                    ],
+                    "why": [
+                        "Each magnesium atom gives two electrons to oxygen, which makes magnesium oxide.",
+                        "প্রতিটি ম্যাগনেসিয়াম পরমাণু অক্সিজেনকে দুটি ইলেকট্রন দেয়, তৈরি হয় ম্যাগনেসিয়াম অক্সাইড।"
+                    ],
+                    "before": [
+                        "Nothing yet. Magnesium has to be lit first.",
+                        "এখনও কিছু হয়নি। ম্যাগনেসিয়ামে আগে আগুন ধরাতে হবে।"
+                    ],
+                    "danger": [
+                        "Never look straight at burning magnesium. The light can hurt your eyes.",
+                        "জ্বলন্ত ম্যাগনেসিয়ামের দিকে সরাসরি তাকাবে না। এই আলো চোখের ক্ষতি করতে পারে।"
+                    ]
+                },
+                "look": { "result": "react", "flame": true, "ash": "#ffffff", "bright": true },
+                "ssc": true,
+                "formula": "2Mg + O2 -> 2MgO",
+                "featured": true
+            },
+            {
+                "key": "hcl+oxygen",
+                "kind": "mixture",
+                "texts": {
+                    "see": [
+                        "The gas bubbles up and escapes. The liquid looks the same.",
+                        "গ্যাস বুদবুদ হয়ে উঠে বেরিয়ে যায়। তরল আগের মতোই থাকে।"
+                    ],
+                    "why": [
+                        "Very little of this gas dissolves, and at room temperature it has nothing here that it can react with at a speed you could see.",
+                        "এই গ্যাস খুব সামান্যই দ্রবীভূত হয়, আর কক্ষ তাপমাত্রায় চোখে পড়ার মতো কোনো বিক্রিয়া হয় না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "naoh+oxygen",
+                "kind": "mixture",
+                "texts": {
+                    "see": [
+                        "The gas bubbles up and escapes. The liquid looks the same.",
+                        "গ্যাস বুদবুদ হয়ে উঠে বেরিয়ে যায়। তরল আগের মতোই থাকে।"
+                    ],
+                    "why": [
+                        "Very little of this gas dissolves, and at room temperature it has nothing here that it can react with at a speed you could see.",
+                        "এই গ্যাস খুব সামান্যই দ্রবীভূত হয়, আর কক্ষ তাপমাত্রায় চোখে পড়ার মতো কোনো বিক্রিয়া হয় না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "oxygen+nacl",
+                "kind": "mixture",
+                "texts": {
+                    "see": [
+                        "The gas bubbles up and escapes. The liquid looks the same.",
+                        "গ্যাস বুদবুদ হয়ে উঠে বেরিয়ে যায়। তরল আগের মতোই থাকে।"
+                    ],
+                    "why": [
+                        "Very little of this gas dissolves, and at room temperature it has nothing here that it can react with at a speed you could see.",
+                        "এই গ্যাস খুব সামান্যই দ্রবীভূত হয়, আর কক্ষ তাপমাত্রায় চোখে পড়ার মতো কোনো বিক্রিয়া হয় না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "agno3+oxygen",
+                "kind": "mixture",
+                "texts": {
+                    "see": [
+                        "The gas bubbles up and escapes. The liquid looks the same.",
+                        "গ্যাস বুদবুদ হয়ে উঠে বেরিয়ে যায়। তরল আগের মতোই থাকে।"
+                    ],
+                    "why": [
+                        "Very little of this gas dissolves, and at room temperature it has nothing here that it can react with at a speed you could see.",
+                        "এই গ্যাস খুব সামান্যই দ্রবীভূত হয়, আর কক্ষ তাপমাত্রায় চোখে পড়ার মতো কোনো বিক্রিয়া হয় না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "oxygen+cuso4",
+                "kind": "mixture",
+                "texts": {
+                    "see": [
+                        "The gas bubbles up and escapes. The liquid looks the same.",
+                        "গ্যাস বুদবুদ হয়ে উঠে বেরিয়ে যায়। তরল আগের মতোই থাকে।"
+                    ],
+                    "why": [
+                        "Very little of this gas dissolves, and at room temperature it has nothing here that it can react with at a speed you could see.",
+                        "এই গ্যাস খুব সামান্যই দ্রবীভূত হয়, আর কক্ষ তাপমাত্রায় চোখে পড়ার মতো কোনো বিক্রিয়া হয় না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "nh3+oxygen",
+                "kind": "mixture",
+                "texts": {
+                    "see": [
+                        "The gas bubbles up and escapes. The liquid looks the same.",
+                        "গ্যাস বুদবুদ হয়ে উঠে বেরিয়ে যায়। তরল আগের মতোই থাকে।"
+                    ],
+                    "why": [
+                        "Very little of this gas dissolves, and at room temperature it has nothing here that it can react with at a speed you could see.",
+                        "এই গ্যাস খুব সামান্যই দ্রবীভূত হয়, আর কক্ষ তাপমাত্রায় চোখে পড়ার মতো কোনো বিক্রিয়া হয় না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": false
+            },
+            {
+                "key": "oxygen+kmno4",
+                "kind": "mixture",
+                "texts": {
+                    "see": [
+                        "The gas bubbles up and escapes. The liquid looks the same.",
+                        "গ্যাস বুদবুদ হয়ে উঠে বেরিয়ে যায়। তরল আগের মতোই থাকে।"
+                    ],
+                    "why": [
+                        "Very little of this gas dissolves, and at room temperature it has nothing here that it can react with at a speed you could see.",
+                        "এই গ্যাস খুব সামান্যই দ্রবীভূত হয়, আর কক্ষ তাপমাত্রায় চোখে পড়ার মতো কোনো বিক্রিয়া হয় না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": false
+            },
+            {
+                "key": "na2co3+oxygen",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The two mix, but nothing new appears.", "দুটি মিশে যায়, কিন্তু নতুন কিছু দেখা যায় না।"],
+                    "why": [
+                        "Sodium carbonate is already fully oxidised, so oxygen cannot react with it.",
+                        "সোডিয়াম কার্বনেট আগে থেকেই পুরোপুরি জারিত, তাই অক্সিজেন এর সঙ্গে বিক্রিয়া করে না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "feso4+oxygen",
+                "kind": "mixture",
+                "texts": {
+                    "see": [
+                        "No change now. Over hours the pale green turns yellow-brown.",
+                        "এখন কোনো পরিবর্তন নেই। কয়েক ঘণ্টায় হালকা সবুজ রং হলদে-বাদামি হয়।"
+                    ],
+                    "why": [
+                        "Oxygen slowly oxidises iron(II) ions to iron(III) ions. This is why the solution is made fresh.",
+                        "অক্সিজেন ধীরে ধীরে আয়রন(II) আয়নকে আয়রন(III) আয়নে জারিত করে। তাই এই দ্রবণ টাটকা তৈরি করতে হয়।"
+                    ]
+                },
+                "look": { "result": "slow" },
+                "ssc": false
+            },
+            {
+                "key": "hcl+hydrogen",
+                "kind": "mixture",
+                "texts": {
+                    "see": [
+                        "The gas bubbles up and escapes. The liquid looks the same.",
+                        "গ্যাস বুদবুদ হয়ে উঠে বেরিয়ে যায়। তরল আগের মতোই থাকে।"
+                    ],
+                    "why": [
+                        "Very little of this gas dissolves, and at room temperature it has nothing here that it can react with at a speed you could see.",
+                        "এই গ্যাস খুব সামান্যই দ্রবীভূত হয়, আর কক্ষ তাপমাত্রায় চোখে পড়ার মতো কোনো বিক্রিয়া হয় না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "naoh+hydrogen",
+                "kind": "mixture",
+                "texts": {
+                    "see": [
+                        "The gas bubbles up and escapes. The liquid looks the same.",
+                        "গ্যাস বুদবুদ হয়ে উঠে বেরিয়ে যায়। তরল আগের মতোই থাকে।"
+                    ],
+                    "why": [
+                        "Very little of this gas dissolves, and at room temperature it has nothing here that it can react with at a speed you could see.",
+                        "এই গ্যাস খুব সামান্যই দ্রবীভূত হয়, আর কক্ষ তাপমাত্রায় চোখে পড়ার মতো কোনো বিক্রিয়া হয় না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "hydrogen+nacl",
+                "kind": "mixture",
+                "texts": {
+                    "see": [
+                        "The gas bubbles up and escapes. The liquid looks the same.",
+                        "গ্যাস বুদবুদ হয়ে উঠে বেরিয়ে যায়। তরল আগের মতোই থাকে।"
+                    ],
+                    "why": [
+                        "Very little of this gas dissolves, and at room temperature it has nothing here that it can react with at a speed you could see.",
+                        "এই গ্যাস খুব সামান্যই দ্রবীভূত হয়, আর কক্ষ তাপমাত্রায় চোখে পড়ার মতো কোনো বিক্রিয়া হয় না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "agno3+hydrogen",
+                "kind": "mixture",
+                "texts": {
+                    "see": [
+                        "The gas bubbles up and escapes. The liquid looks the same.",
+                        "গ্যাস বুদবুদ হয়ে উঠে বেরিয়ে যায়। তরল আগের মতোই থাকে।"
+                    ],
+                    "why": [
+                        "Very little of this gas dissolves, and at room temperature it has nothing here that it can react with at a speed you could see.",
+                        "এই গ্যাস খুব সামান্যই দ্রবীভূত হয়, আর কক্ষ তাপমাত্রায় চোখে পড়ার মতো কোনো বিক্রিয়া হয় না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "hydrogen+cuso4",
+                "kind": "mixture",
+                "texts": {
+                    "see": [
+                        "The gas bubbles up and escapes. The liquid looks the same.",
+                        "গ্যাস বুদবুদ হয়ে উঠে বেরিয়ে যায়। তরল আগের মতোই থাকে।"
+                    ],
+                    "why": [
+                        "Very little of this gas dissolves, and at room temperature it has nothing here that it can react with at a speed you could see.",
+                        "এই গ্যাস খুব সামান্যই দ্রবীভূত হয়, আর কক্ষ তাপমাত্রায় চোখে পড়ার মতো কোনো বিক্রিয়া হয় না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "feso4+hydrogen",
+                "kind": "mixture",
+                "texts": {
+                    "see": [
+                        "The gas bubbles up and escapes. The liquid looks the same.",
+                        "গ্যাস বুদবুদ হয়ে উঠে বেরিয়ে যায়। তরল আগের মতোই থাকে।"
+                    ],
+                    "why": [
+                        "Very little of this gas dissolves, and at room temperature it has nothing here that it can react with at a speed you could see.",
+                        "এই গ্যাস খুব সামান্যই দ্রবীভূত হয়, আর কক্ষ তাপমাত্রায় চোখে পড়ার মতো কোনো বিক্রিয়া হয় না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": false
+            },
+            {
+                "key": "hydrogen+nh3",
+                "kind": "mixture",
+                "texts": {
+                    "see": [
+                        "The gas bubbles up and escapes. The liquid looks the same.",
+                        "গ্যাস বুদবুদ হয়ে উঠে বেরিয়ে যায়। তরল আগের মতোই থাকে।"
+                    ],
+                    "why": [
+                        "Very little of this gas dissolves, and at room temperature it has nothing here that it can react with at a speed you could see.",
+                        "এই গ্যাস খুব সামান্যই দ্রবীভূত হয়, আর কক্ষ তাপমাত্রায় চোখে পড়ার মতো কোনো বিক্রিয়া হয় না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": false
+            },
+            {
+                "key": "hydrogen+kmno4",
+                "kind": "mixture",
+                "texts": {
+                    "see": [
+                        "The gas bubbles up and escapes. The liquid looks the same.",
+                        "গ্যাস বুদবুদ হয়ে উঠে বেরিয়ে যায়। তরল আগের মতোই থাকে।"
+                    ],
+                    "why": [
+                        "Very little of this gas dissolves, and at room temperature it has nothing here that it can react with at a speed you could see.",
+                        "এই গ্যাস খুব সামান্যই দ্রবীভূত হয়, আর কক্ষ তাপমাত্রায় চোখে পড়ার মতো কোনো বিক্রিয়া হয় না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": false
+            },
+            {
+                "key": "na2co3+hydrogen",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The two mix, but nothing new appears.", "দুটি মিশে যায়, কিন্তু নতুন কিছু দেখা যায় না।"],
+                    "why": [
+                        "Hydrogen does not react with sodium carbonate at room temperature.",
+                        "কক্ষ তাপমাত্রায় হাইড্রোজেন সোডিয়াম কার্বনেটের সঙ্গে বিক্রিয়া করে না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "hydrogen+mg",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The two mix, but nothing new appears.", "দুটি মিশে যায়, কিন্তু নতুন কিছু দেখা যায় না।"],
+                    "why": [
+                        "Magnesium and hydrogen join only at high temperature and pressure.",
+                        "ম্যাগনেসিয়াম ও হাইড্রোজেন কেবল উচ্চ তাপমাত্রা ও চাপে যুক্ত হয়।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "hcl+naoh",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Neutralisation, gives out heat", "প্রশমন বিক্রিয়া, তাপোৎপাদী"],
+                    "see": [
+                        "It stays clear, but the thermometer climbs about 7 °C.",
+                        "দ্রবণ স্বচ্ছই থাকে, কিন্তু থার্মোমিটারে তাপমাত্রা প্রায় ৭ °C বাড়ে।"
+                    ],
+                    "why": [
+                        "Hydrogen ions from the acid join hydroxide ions from the base to make water. Each mole of water gives out about 57 kJ. The 7 °C is worked out for equal volumes of 1 M solutions.",
+                        "এসিডের হাইড্রোজেন আয়ন ও ক্ষারের হাইড্রোক্সাইড আয়ন মিলে পানি তৈরি করে। প্রতি মোল পানিতে প্রায় ৫৭ kJ তাপ বের হয়। সমান আয়তনের ১ M দ্রবণ ধরে ৭ °C হিসাব করা হয়েছে।"
+                    ]
+                },
+                "look": { "result": "react", "heat": 7 },
+                "ssc": true,
+                "formula": "HCl + NaOH -> NaCl + H2O"
+            },
+            {
+                "key": "hcl+nacl",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The two mix, but nothing new appears.", "দুটি মিশে যায়, কিন্তু নতুন কিছু দেখা যায় না।"],
+                    "why": [
+                        "Every product these ions could make stays dissolved, so the ions just mix. No solid, gas or water forms.",
+                        "এই আয়নগুলো যা যা তৈরি করতে পারে তার সবই দ্রবণীয়, তাই আয়নগুলো শুধু মিশে থাকে। কোনো অধঃক্ষেপ, গ্যাস বা পানি তৈরি হয় না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "hcl+cuso4",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The blue becomes paler because it is diluted.", "মিশে পাতলা হওয়ায় নীল রং হালকা হয়।"],
+                    "why": [
+                        "Every product these ions could make stays dissolved, so the ions just mix. No solid, gas or water forms.",
+                        "এই আয়নগুলো যা যা তৈরি করতে পারে তার সবই দ্রবণীয়, তাই আয়নগুলো শুধু মিশে থাকে। কোনো অধঃক্ষেপ, গ্যাস বা পানি তৈরি হয় না।"
+                    ]
+                },
+                "look": { "result": "none", "color": "#7cc0ee" },
+                "ssc": true
+            },
+            {
+                "key": "hcl+feso4",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The two mix, but nothing new appears.", "দুটি মিশে যায়, কিন্তু নতুন কিছু দেখা যায় না।"],
+                    "why": [
+                        "Every product these ions could make stays dissolved, so the ions just mix. No solid, gas or water forms.",
+                        "এই আয়নগুলো যা যা তৈরি করতে পারে তার সবই দ্রবণীয়, তাই আয়নগুলো শুধু মিশে থাকে। কোনো অধঃক্ষেপ, গ্যাস বা পানি তৈরি হয় না।"
+                    ]
+                },
+                "look": { "result": "none", "color": "#cbe8cf" },
+                "ssc": false
+            },
+            {
+                "key": "hcl+agno3",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Precipitation", "অধঃক্ষেপণ বিক্রিয়া"],
+                    "see": ["A thick white solid forms and sinks.", "ঘন সাদা কঠিন পদার্থ তৈরি হয়ে নিচে জমে।"],
+                    "why": [
+                        "Silver ions and chloride ions join as silver chloride, which hardly dissolves in water.",
+                        "সিলভার আয়ন ও ক্লোরাইড আয়ন মিলে সিলভার ক্লোরাইড হয়, যা পানিতে প্রায় অদ্রবণীয়।"
+                    ]
+                },
+                "look": { "result": "react", "ppt": "#fbfbf7" },
+                "ssc": true,
+                "formula": "AgNO3 + HCl -> AgCl↓ + HNO3"
+            },
+            {
+                "key": "hcl+na2co3",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Acid with a carbonate", "এসিড ও কার্বনেটের বিক্রিয়া"],
+                    "see": ["It fizzes fast and the powder disappears.", "দ্রুত বুদবুদ ওঠে এবং গুঁড়া মিলিয়ে যায়।"],
+                    "why": [
+                        "The acid breaks up the carbonate and carbon dioxide escapes. The gas turns lime water cloudy.",
+                        "এসিড কার্বনেটকে ভেঙে দেয় আর কার্বন ডাইঅক্সাইড বেরিয়ে যায়। এই গ্যাস চুনের পানি ঘোলা করে।"
+                    ]
+                },
+                "look": { "result": "react", "gas": "CO2", "dissolve": true },
+                "ssc": true,
+                "formula": "Na2CO3 + 2HCl -> 2NaCl + H2O + CO2↑",
+                "featured": true
+            },
+            {
+                "key": "hcl+mg",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Displacement, gives out heat", "প্রতিস্থাপন বিক্রিয়া, তাপোৎপাদী"],
+                    "see": [
+                        "Bubbles race off the ribbon until it is gone. The beaker gets warm.",
+                        "ফিতা থেকে দ্রুত বুদবুদ ওঠে, শেষে ফিতাটি আর থাকে না। বিকার গরম হয়।"
+                    ],
+                    "why": [
+                        "Magnesium is more reactive than hydrogen, so it pushes hydrogen out of the acid.",
+                        "ম্যাগনেসিয়াম হাইড্রোজেনের চেয়ে বেশি সক্রিয়, তাই এসিড থেকে হাইড্রোজেনকে সরিয়ে দেয়।"
+                    ]
+                },
+                "look": { "result": "react", "gas": "H2", "dissolve": true, "warm": true },
+                "ssc": true,
+                "formula": "Mg + 2HCl -> MgCl2 + H2↑"
+            },
+            {
+                "key": "hcl+nh3",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Neutralisation", "প্রশমন বিক্রিয়া"],
+                    "see": ["It stays clear and warms a little.", "দ্রবণ স্বচ্ছ থাকে, সামান্য গরম হয়।"],
+                    "why": [
+                        "Ammonia is a weak base. It takes a hydrogen ion from the acid and becomes the ammonium ion.",
+                        "অ্যামোনিয়া দুর্বল ক্ষার। এটি এসিড থেকে একটি হাইড্রোজেন আয়ন নিয়ে অ্যামোনিয়াম আয়ন হয়।"
+                    ]
+                },
+                "look": { "result": "react", "warm": true },
+                "ssc": false,
+                "formula": "NH3 + HCl -> NH4Cl"
+            },
+            {
+                "key": "hcl+kmno4",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["With cold dilute acid you see little change.", "ঠান্ডা লঘু এসিডে তেমন পরিবর্তন দেখা যায় না।"],
+                    "why": [
+                        "Permanganate can oxidise chloride to poisonous chlorine gas, quickly if the acid is concentrated. That is why sulphuric acid, and never hydrochloric acid, is used in permanganate titrations.",
+                        "পারম্যাঙ্গানেট ক্লোরাইডকে জারিত করে বিষাক্ত ক্লোরিন গ্যাস তৈরি করতে পারে, এসিড গাঢ় হলে দ্রুত। তাই পারম্যাঙ্গানেট টাইট্রেশনে হাইড্রোক্লোরিক নয়, সালফিউরিক এসিড ব্যবহার করা হয়।"
+                    ]
+                },
+                "look": { "result": "slow" },
+                "ssc": false,
+                "formula": "2KMnO4 + 16HCl -> 2KCl + 2MnCl2 + 8H2O + 5Cl2↑"
+            },
+            {
+                "key": "naoh+nacl",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The two mix, but nothing new appears.", "দুটি মিশে যায়, কিন্তু নতুন কিছু দেখা যায় না।"],
+                    "why": [
+                        "Every product these ions could make stays dissolved, so the ions just mix. No solid, gas or water forms.",
+                        "এই আয়নগুলো যা যা তৈরি করতে পারে তার সবই দ্রবণীয়, তাই আয়নগুলো শুধু মিশে থাকে। কোনো অধঃক্ষেপ, গ্যাস বা পানি তৈরি হয় না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "naoh+na2co3",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The powder dissolves. Nothing else changes.", "গুঁড়া দ্রবীভূত হয়। আর কোনো পরিবর্তন নেই।"],
+                    "why": [
+                        "Both are basic, so neither can neutralise the other.",
+                        "দুটোই ক্ষারীয়, তাই একটি অন্যটিকে প্রশমিত করতে পারে না।"
+                    ]
+                },
+                "look": { "result": "none", "dissolve": true },
+                "ssc": true
+            },
+            {
+                "key": "naoh+nh3",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The two mix, but nothing new appears.", "দুটি মিশে যায়, কিন্তু নতুন কিছু দেখা যায় না।"],
+                    "why": [
+                        "Both are basic, so neither can neutralise the other.",
+                        "দুটোই ক্ষারীয়, তাই একটি অন্যটিকে প্রশমিত করতে পারে না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": false
+            },
+            {
+                "key": "naoh+mg",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The ribbon just sits there.", "ফিতাটি যেমন ছিল তেমনই থাকে।"],
+                    "why": [
+                        "Magnesium does not react with alkali. Aluminium and zinc do.",
+                        "ম্যাগনেসিয়াম ক্ষারের সঙ্গে বিক্রিয়া করে না। অ্যালুমিনিয়াম ও জিংক করে।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "naoh+agno3",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Precipitation", "অধঃক্ষেপণ বিক্রিয়া"],
+                    "see": ["A dark brown solid forms.", "গাঢ় বাদামি কঠিন পদার্থ তৈরি হয়।"],
+                    "why": [
+                        "Silver hydroxide is unstable and at once becomes brown silver oxide.",
+                        "সিলভার হাইড্রোক্সাইড অস্থায়ী, সঙ্গে সঙ্গে বাদামি সিলভার অক্সাইডে পরিণত হয়।"
+                    ]
+                },
+                "look": { "result": "react", "ppt": "#5a3d2b" },
+                "ssc": true,
+                "formula": "2AgNO3 + 2NaOH -> Ag2O↓ + 2NaNO3 + H2O"
+            },
+            {
+                "key": "naoh+cuso4",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Precipitation", "অধঃক্ষেপণ বিক্রিয়া"],
+                    "see": [
+                        "A light blue jelly forms and sinks. The liquid loses its blue.",
+                        "হালকা নীল জেলির মতো অধঃক্ষেপ তৈরি হয়ে নিচে জমে। দ্রবণের নীল রং চলে যায়।"
+                    ],
+                    "why": [
+                        "Copper ions join hydroxide ions as copper hydroxide, which does not dissolve.",
+                        "কপার আয়ন ও হাইড্রোক্সাইড আয়ন মিলে অদ্রবণীয় কপার হাইড্রোক্সাইড হয়।"
+                    ]
+                },
+                "look": { "result": "react", "ppt": "#6fc3f2", "color": "#dcedf7" },
+                "ssc": true,
+                "formula": "CuSO4 + 2NaOH -> Cu(OH)2↓ + Na2SO4",
+                "featured": true
+            },
+            {
+                "key": "naoh+feso4",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Precipitation, test for iron(II)", "অধঃক্ষেপণ, আয়রন(II) শনাক্তকরণ"],
+                    "see": [
+                        "A dirty green solid forms. Left in air, its top slowly turns brown.",
+                        "ময়লাটে সবুজ অধঃক্ষেপ তৈরি হয়। বাতাসে রাখলে ওপরের অংশ ধীরে বাদামি হয়।"
+                    ],
+                    "why": [
+                        "Iron(II) hydroxide does not dissolve. Iron(III) would give a reddish brown solid instead.",
+                        "আয়রন(II) হাইড্রোক্সাইড অদ্রবণীয়। আয়রন(III) হলে লালচে বাদামি অধঃক্ষেপ হতো।"
+                    ]
+                },
+                "look": { "result": "react", "ppt": "#5f9a72", "color": "#e2eee4" },
+                "ssc": false,
+                "formula": "FeSO4 + 2NaOH -> Fe(OH)2↓ + Na2SO4"
+            },
+            {
+                "key": "naoh+kmno4",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Neutralisation", "প্রশমন বিক্রিয়া"],
+                    "see": ["The purple stays. The mixture warms a little.", "বেগুনি রং থাকে। মিশ্রণ সামান্য গরম হয়।"],
+                    "why": [
+                        "The alkali neutralises the sulphuric acid in the bottle. The permanganate itself has nothing to oxidise.",
+                        "বোতলের সালফিউরিক এসিডকে ক্ষার প্রশমিত করে। পারম্যাঙ্গানেটের জারিত করার মতো কিছু এখানে নেই।"
+                    ]
+                },
+                "look": { "result": "react", "color": "#a03fa5", "warm": true },
+                "ssc": false,
+                "formula": "2NaOH + H2SO4 -> Na2SO4 + 2H2O"
+            },
+            {
+                "key": "agno3+nacl",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Precipitation", "অধঃক্ষেপণ বিক্রিয়া"],
+                    "see": ["A thick white solid forms and sinks.", "ঘন সাদা অধঃক্ষেপ তৈরি হয়ে নিচে জমে।"],
+                    "why": [
+                        "Silver chloride hardly dissolves in water. This is the test for chloride ions.",
+                        "সিলভার ক্লোরাইড পানিতে প্রায় অদ্রবণীয়। এটি ক্লোরাইড আয়ন শনাক্ত করার পরীক্ষা।"
+                    ]
+                },
+                "look": { "result": "react", "ppt": "#fbfbf7" },
+                "ssc": true,
+                "formula": "AgNO3 + NaCl -> AgCl↓ + NaNO3"
+            },
+            {
+                "key": "na2co3+nacl",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The powder dissolves. Nothing else changes.", "গুঁড়া দ্রবীভূত হয়। আর কোনো পরিবর্তন নেই।"],
+                    "why": [
+                        "Every product these ions could make stays dissolved, so the ions just mix. No solid, gas or water forms.",
+                        "এই আয়নগুলো যা যা তৈরি করতে পারে তার সবই দ্রবণীয়, তাই আয়নগুলো শুধু মিশে থাকে। কোনো অধঃক্ষেপ, গ্যাস বা পানি তৈরি হয় না।"
+                    ]
+                },
+                "look": { "result": "none", "dissolve": true },
+                "ssc": true
+            },
+            {
+                "key": "mg+nacl",
+                "kind": "mixture",
+                "texts": {
+                    "see": [
+                        "Almost nothing. A few tiny bubbles may form over time.",
+                        "প্রায় কিছুই না। অনেকক্ষণে দু-একটি ছোট বুদবুদ হতে পারে।"
+                    ],
+                    "why": [
+                        "Magnesium cannot push out sodium, which is more reactive. Salt water only makes magnesium corrode slowly.",
+                        "সোডিয়াম বেশি সক্রিয়, তাই ম্যাগনেসিয়াম তাকে সরাতে পারে না। লবণপানিতে ম্যাগনেসিয়াম শুধু ধীরে ক্ষয় হয়।"
+                    ]
+                },
+                "look": { "result": "slow" },
+                "ssc": true
+            },
+            {
+                "key": "nacl+cuso4",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The two mix, but nothing new appears.", "দুটি মিশে যায়, কিন্তু নতুন কিছু দেখা যায় না।"],
+                    "why": [
+                        "Every product these ions could make stays dissolved, so the ions just mix. No solid, gas or water forms.",
+                        "এই আয়নগুলো যা যা তৈরি করতে পারে তার সবই দ্রবণীয়, তাই আয়নগুলো শুধু মিশে থাকে। কোনো অধঃক্ষেপ, গ্যাস বা পানি তৈরি হয় না।"
+                    ]
+                },
+                "look": { "result": "none", "color": "#7cc0ee" },
+                "ssc": true
+            },
+            {
+                "key": "feso4+nacl",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The two mix, but nothing new appears.", "দুটি মিশে যায়, কিন্তু নতুন কিছু দেখা যায় না।"],
+                    "why": [
+                        "Every product these ions could make stays dissolved, so the ions just mix. No solid, gas or water forms.",
+                        "এই আয়নগুলো যা যা তৈরি করতে পারে তার সবই দ্রবণীয়, তাই আয়নগুলো শুধু মিশে থাকে। কোনো অধঃক্ষেপ, গ্যাস বা পানি তৈরি হয় না।"
+                    ]
+                },
+                "look": { "result": "none", "color": "#cbe8cf" },
+                "ssc": false
+            },
+            {
+                "key": "nh3+nacl",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The two mix, but nothing new appears.", "দুটি মিশে যায়, কিন্তু নতুন কিছু দেখা যায় না।"],
+                    "why": [
+                        "Every product these ions could make stays dissolved, so the ions just mix. No solid, gas or water forms.",
+                        "এই আয়নগুলো যা যা তৈরি করতে পারে তার সবই দ্রবণীয়, তাই আয়নগুলো শুধু মিশে থাকে। কোনো অধঃক্ষেপ, গ্যাস বা পানি তৈরি হয় না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": false
+            },
+            {
+                "key": "kmno4+nacl",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The two mix, but nothing new appears.", "দুটি মিশে যায়, কিন্তু নতুন কিছু দেখা যায় না।"],
+                    "why": [
+                        "In a cold, dilute solution permanganate does not change chloride at a speed you could see.",
+                        "ঠান্ডা লঘু দ্রবণে পারম্যাঙ্গানেট ক্লোরাইডকে চোখে পড়ার মতো বদলায় না।"
+                    ]
+                },
+                "look": { "result": "none", "color": "#b65cba" },
+                "ssc": false
+            },
+            {
+                "key": "na2co3+agno3",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Precipitation", "অধঃক্ষেপণ বিক্রিয়া"],
+                    "see": ["A pale yellow solid forms.", "হালকা হলুদ অধঃক্ষেপ তৈরি হয়।"],
+                    "why": ["Silver carbonate does not dissolve in water.", "সিলভার কার্বনেট পানিতে অদ্রবণীয়।"]
+                },
+                "look": { "result": "react", "ppt": "#efe8b8", "dissolve": true },
+                "ssc": true,
+                "formula": "2AgNO3 + Na2CO3 -> Ag2CO3↓ + 2NaNO3"
+            },
+            {
+                "key": "agno3+mg",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Displacement, oxidation and reduction", "প্রতিস্থাপন, জারণ-বিজারণ বিক্রিয়া"],
+                    "see": ["Dark grey silver crystals grow on the ribbon.", "ফিতার গায়ে গাঢ় ধূসর রুপার দানা জমে।"],
+                    "why": [
+                        "Magnesium is more reactive than silver, so it gives electrons to silver ions.",
+                        "ম্যাগনেসিয়াম রুপার চেয়ে বেশি সক্রিয়, তাই সিলভার আয়নকে ইলেকট্রন দেয়।"
+                    ]
+                },
+                "look": { "result": "react", "coat": "#7d8388" },
+                "ssc": true,
+                "formula": "Mg + 2AgNO3 -> Mg(NO3)2 + 2Ag↓"
+            },
+            {
+                "key": "agno3+cuso4",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The two mix, but nothing new appears.", "দুটি মিশে যায়, কিন্তু নতুন কিছু দেখা যায় না।"],
+                    "why": [
+                        "Silver sulphate dissolves slightly, so dilute solutions stay clear.",
+                        "সিলভার সালফেট অল্প দ্রবণীয়, তাই লঘু দ্রবণে অধঃক্ষেপ পড়ে না।"
+                    ]
+                },
+                "look": { "result": "none", "color": "#7cc0ee" },
+                "ssc": true
+            },
+            {
+                "key": "agno3+kmno4",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The two mix, but nothing new appears.", "দুটি মিশে যায়, কিন্তু নতুন কিছু দেখা যায় না।"],
+                    "why": [
+                        "Silver sulphate dissolves slightly, so dilute solutions stay clear, and silver ions cannot be oxidised here.",
+                        "সিলভার সালফেট অল্প দ্রবণীয়, তাই লঘু দ্রবণে অধঃক্ষেপ পড়ে না। সিলভার আয়নও এখানে জারিত হয় না।"
+                    ]
+                },
+                "look": { "result": "none", "color": "#b65cba" },
+                "ssc": false
+            },
+            {
+                "key": "feso4+agno3",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Oxidation and reduction", "জারণ-বিজারণ বিক্রিয়া"],
+                    "see": [
+                        "Fine grey silver slowly appears and the green turns pale yellow.",
+                        "ধীরে ধীরে মিহি ধূসর রুপা দেখা যায়, সবুজ রং হালকা হলুদ হয়।"
+                    ],
+                    "why": [
+                        "Iron(II) gives an electron to each silver ion and becomes iron(III). The reaction can also run backwards, so it does not finish completely.",
+                        "আয়রন(II) প্রতিটি সিলভার আয়নকে একটি ইলেকট্রন দিয়ে আয়রন(III) হয়। বিক্রিয়াটি উভমুখী, তাই পুরোপুরি শেষ হয় না।"
+                    ]
+                },
+                "look": { "result": "react", "ppt": "#6f7478", "color": "#eee6c4" },
+                "ssc": false,
+                "formula": "3FeSO4 + 3AgNO3 -> 3Ag↓ + Fe2(SO4)3 + Fe(NO3)3"
+            },
+            {
+                "key": "agno3+nh3",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Complex formation", "জটিল যৌগ গঠন"],
+                    "see": [
+                        "The first drops give a brown solid. More ammonia makes it clear again.",
+                        "প্রথম কয়েক ফোঁটায় বাদামি অধঃক্ষেপ হয়। আরও অ্যামোনিয়া দিলে আবার স্বচ্ছ হয়ে যায়।"
+                    ],
+                    "why": [
+                        "Brown silver oxide forms first, then ammonia holds the silver in a soluble complex ion. This is Tollens reagent, used to test aldehydes.",
+                        "প্রথমে বাদামি সিলভার অক্সাইড হয়, পরে অ্যামোনিয়া সিলভারকে দ্রবণীয় জটিল আয়নে ধরে রাখে। এটাই টলেন বিকারক, অ্যালডিহাইড শনাক্ত করতে লাগে।"
+                    ]
+                },
+                "look": { "result": "react", "ppt": "#7a5a42", "clears": true },
+                "ssc": false,
+                "formula": "AgNO3 + 2NH3 -> [Ag(NH3)2]NO3",
+                "featured": true
+            },
+            {
+                "key": "na2co3+cuso4",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Precipitation", "অধঃক্ষেপণ বিক্রিয়া"],
+                    "see": ["A blue-green solid forms with a few bubbles.", "নীলচে সবুজ অধঃক্ষেপ তৈরি হয়, কিছু বুদবুদ ওঠে।"],
+                    "why": [
+                        "Copper forms basic copper carbonate, which does not dissolve. School books often write it simply as CuCO3.",
+                        "কপার অদ্রবণীয় ক্ষারকীয় কপার কার্বনেট তৈরি করে। স্কুলের বইয়ে অনেক সময় একে শুধু CuCO₃ লেখা হয়।"
+                    ]
+                },
+                "look": { "result": "react", "ppt": "#5fb9b0", "gas": "CO2", "color": "#dcedf2", "dissolve": true },
+                "ssc": true,
+                "formula": "2CuSO4 + 2Na2CO3 + H2O -> Cu2(OH)2CO3↓ + 2Na2SO4 + CO2↑"
+            },
+            {
+                "key": "mg+cuso4",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Displacement, oxidation and reduction", "প্রতিস্থাপন, জারণ-বিজারণ বিক্রিয়া"],
+                    "see": [
+                        "Red-brown copper covers the ribbon and the blue fades away.",
+                        "ফিতার গায়ে লালচে বাদামি কপার জমে, আর নীল রং মিলিয়ে যায়।"
+                    ],
+                    "why": [
+                        "Magnesium is more reactive than copper. It gives two electrons to each copper ion.",
+                        "ম্যাগনেসিয়াম কপারের চেয়ে বেশি সক্রিয়। এটি প্রতিটি কপার আয়নকে দুটি ইলেকট্রন দেয়।"
+                    ]
+                },
+                "look": { "result": "react", "color": "#dceaf2", "coat": "#a4502e", "warm": true },
+                "ssc": true,
+                "formula": "Mg + CuSO4 -> MgSO4 + Cu↓"
+            },
+            {
+                "key": "nh3+cuso4",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Complex formation, test for copper(II)", "জটিল যৌগ গঠন, কপার(II) শনাক্তকরণ"],
+                    "see": [
+                        "A pale blue solid appears, then dissolves into a deep royal blue.",
+                        "প্রথমে হালকা নীল অধঃক্ষেপ, পরে তা গলে গাঢ় নীল দ্রবণ হয়।"
+                    ],
+                    "why": [
+                        "Copper hydroxide forms first. Extra ammonia then wraps each copper ion in a deep blue complex.",
+                        "প্রথমে কপার হাইড্রোক্সাইড হয়। অতিরিক্ত অ্যামোনিয়া প্রতিটি কপার আয়নকে ঘিরে গাঢ় নীল জটিল আয়ন বানায়।"
+                    ]
+                },
+                "look": { "result": "react", "ppt": "#8fcdf0", "color": "#1a2fa8", "clears": true },
+                "ssc": false,
+                "formula": "CuSO4 + 4NH3 -> [Cu(NH3)4]SO4",
+                "featured": true
+            },
+            {
+                "key": "kmno4+cuso4",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The two colours blend.", "দুটি রং মিশে যায়।"],
+                    "why": [
+                        "Every product these ions could make stays dissolved, so the ions just mix. No solid, gas or water forms.",
+                        "এই আয়নগুলো যা যা তৈরি করতে পারে তার সবই দ্রবণীয়, তাই আয়নগুলো শুধু মিশে থাকে। কোনো অধঃক্ষেপ, গ্যাস বা পানি তৈরি হয় না।"
+                    ]
+                },
+                "look": { "result": "none", "color": "#6a3aa8" },
+                "ssc": false
+            },
+            {
+                "key": "feso4+cuso4",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The two colours blend.", "দুটি রং মিশে যায়।"],
+                    "why": [
+                        "Every product these ions could make stays dissolved, so the ions just mix. No solid, gas or water forms.",
+                        "এই আয়নগুলো যা যা তৈরি করতে পারে তার সবই দ্রবণীয়, তাই আয়নগুলো শুধু মিশে থাকে। কোনো অধঃক্ষেপ, গ্যাস বা পানি তৈরি হয় না।"
+                    ]
+                },
+                "look": { "result": "none", "color": "#5cb0c4" },
+                "ssc": false
+            },
+            {
+                "key": "na2co3+mg",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The powder and the ribbon just lie together.", "গুঁড়া আর ফিতা পাশাপাশি পড়ে থাকে।"],
+                    "why": [
+                        "Two dry solids touch only at a few points, and magnesium cannot push out sodium.",
+                        "দুটি শুকনো কঠিন পদার্থ অল্প জায়গায় স্পর্শ করে, আর ম্যাগনেসিয়াম সোডিয়ামকে সরাতে পারে না।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": true
+            },
+            {
+                "key": "na2co3+nh3",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The powder dissolves. Nothing else changes.", "গুঁড়া দ্রবীভূত হয়। আর কোনো পরিবর্তন নেই।"],
+                    "why": [
+                        "Both are basic, so neither can neutralise the other.",
+                        "দুটোই ক্ষারীয়, তাই একটি অন্যটিকে প্রশমিত করতে পারে না।"
+                    ]
+                },
+                "look": { "result": "none", "dissolve": true },
+                "ssc": false
+            },
+            {
+                "key": "na2co3+kmno4",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Acid with a carbonate", "এসিড ও কার্বনেটের বিক্রিয়া"],
+                    "see": ["It fizzes. The purple stays.", "বুদবুদ ওঠে। বেগুনি রং থাকে।"],
+                    "why": [
+                        "The sulphuric acid in the bottle reacts with the carbonate. The permanganate takes no part.",
+                        "বোতলের সালফিউরিক এসিড কার্বনেটের সঙ্গে বিক্রিয়া করে। পারম্যাঙ্গানেট অংশ নেয় না।"
+                    ]
+                },
+                "look": { "result": "react", "gas": "CO2", "color": "#9a35a0", "dissolve": true },
+                "ssc": false,
+                "formula": "Na2CO3 + H2SO4 -> Na2SO4 + H2O + CO2↑"
+            },
+            {
+                "key": "na2co3+feso4",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Precipitation", "অধঃক্ষেপণ বিক্রিয়া"],
+                    "see": ["A greenish white solid forms.", "সবুজাভ সাদা অধঃক্ষেপ তৈরি হয়।"],
+                    "why": [
+                        "Iron(II) carbonate does not dissolve. In air it slowly turns brown.",
+                        "আয়রন(II) কার্বনেট অদ্রবণীয়। বাতাসে ধীরে ধীরে বাদামি হয়।"
+                    ]
+                },
+                "look": { "result": "react", "ppt": "#dfe9da", "color": "#e8f0e6", "dissolve": true },
+                "ssc": false,
+                "formula": "FeSO4 + Na2CO3 -> FeCO3↓ + Na2SO4"
+            },
+            {
+                "key": "mg+nh3",
+                "kind": "mixture",
+                "texts": {
+                    "see": ["The ribbon just sits there.", "ফিতাটি যেমন ছিল তেমনই থাকে।"],
+                    "why": [
+                        "Ammonia solution is a weak base and has too few hydrogen ions to attack magnesium.",
+                        "অ্যামোনিয়া দ্রবণ দুর্বল ক্ষার, ম্যাগনেসিয়ামের সঙ্গে বিক্রিয়া করার মতো হাইড্রোজেন আয়ন এতে নেই।"
+                    ]
+                },
+                "look": { "result": "none" },
+                "ssc": false
+            },
+            {
+                "key": "mg+kmno4",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Displacement, gives out heat", "প্রতিস্থাপন বিক্রিয়া, তাপোৎপাদী"],
+                    "see": [
+                        "Bubbles rise from the ribbon and the purple slowly gets lighter.",
+                        "ফিতা থেকে বুদবুদ ওঠে, বেগুনি রং ধীরে হালকা হয়।"
+                    ],
+                    "why": [
+                        "Magnesium pushes hydrogen out of the sulphuric acid. Some permanganate is reduced as well.",
+                        "ম্যাগনেসিয়াম সালফিউরিক এসিড থেকে হাইড্রোজেনকে সরিয়ে দেয়। কিছু পারম্যাঙ্গানেটও বিজারিত হয়।"
+                    ]
+                },
+                "look": { "result": "react", "gas": "H2", "color": "#b065b4", "dissolve": true, "warm": true },
+                "ssc": false,
+                "formula": "Mg + H2SO4 -> MgSO4 + H2↑"
+            },
+            {
+                "key": "feso4+mg",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Displacement, oxidation and reduction", "প্রতিস্থাপন, জারণ-বিজারণ বিক্রিয়া"],
+                    "see": [
+                        "Dark iron covers the ribbon and the pale green fades.",
+                        "ফিতার গায়ে কালচে লোহা জমে, হালকা সবুজ রং মিলিয়ে যায়।"
+                    ],
+                    "why": [
+                        "Magnesium is more reactive than iron, so it takes iron’s place.",
+                        "ম্যাগনেসিয়াম লোহার চেয়ে বেশি সক্রিয়, তাই লোহার জায়গা নেয়।"
+                    ]
+                },
+                "look": { "result": "react", "color": "#e6efe6", "coat": "#3c4043" },
+                "ssc": false,
+                "formula": "Mg + FeSO4 -> MgSO4 + Fe↓"
+            },
+            {
+                "key": "feso4+nh3",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Precipitation, test for iron(II)", "অধঃক্ষেপণ, আয়রন(II) শনাক্তকরণ"],
+                    "see": [
+                        "A dirty green solid forms and does not dissolve in more ammonia.",
+                        "ময়লাটে সবুজ অধঃক্ষেপ হয়, বেশি অ্যামোনিয়াতেও গলে না।"
+                    ],
+                    "why": [
+                        "Ammonia makes hydroxide ions in water, and iron(II) hydroxide does not dissolve.",
+                        "অ্যামোনিয়া পানিতে হাইড্রোক্সাইড আয়ন তৈরি করে, আর আয়রন(II) হাইড্রোক্সাইড অদ্রবণীয়।"
+                    ]
+                },
+                "look": { "result": "react", "ppt": "#5f9a72", "color": "#e2eee4" },
+                "ssc": false,
+                "formula": "FeSO4 + 2NH3 + 2H2O -> Fe(OH)2↓ + (NH4)2SO4"
+            },
+            {
+                "key": "nh3+kmno4",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Neutralisation", "প্রশমন বিক্রিয়া"],
+                    "see": ["The purple stays. The mixture warms a little.", "বেগুনি রং থাকে। মিশ্রণ সামান্য গরম হয়।"],
+                    "why": [
+                        "Ammonia neutralises the sulphuric acid in the bottle.",
+                        "অ্যামোনিয়া বোতলের সালফিউরিক এসিডকে প্রশমিত করে।"
+                    ]
+                },
+                "look": { "result": "react", "color": "#a03fa5", "warm": true },
+                "ssc": false,
+                "formula": "2NH3 + H2SO4 -> (NH4)2SO4"
+            },
+            {
+                "key": "feso4+kmno4",
+                "kind": "mixture",
+                "texts": {
+                    "type": ["Oxidation and reduction, used in titration", "জারণ-বিজারণ, টাইট্রেশনে ব্যবহৃত"],
+                    "see": [
+                        "The purple vanishes and leaves a very pale yellow.",
+                        "বেগুনি রং উধাও হয়ে খুব হালকা হলুদ দ্রবণ থাকে।"
+                    ],
+                    "why": [
+                        "Each permanganate ion takes five electrons, one from each of five iron(II) ions. The first lasting pink marks the end point of the titration.",
+                        "প্রতিটি পারম্যাঙ্গানেট আয়ন পাঁচটি আয়রন(II) আয়ন থেকে একটি করে মোট পাঁচটি ইলেকট্রন নেয়। প্রথম স্থায়ী গোলাপি রংই টাইট্রেশনের শেষ বিন্দু।"
+                    ]
+                },
+                "look": { "result": "react", "color": "#f3ecc6" },
+                "ssc": false,
+                "formula": "2KMnO4 + 10FeSO4 + 8H2SO4 -> K2SO4 + 2MnSO4 + 5Fe2(SO4)3 + 8H2O",
+                "featured": true
+            }
+        ]
+    },
+    {
+        "key": "pendulum",
+        "subject": "physics",
+        "name": ["Simple pendulum", "সরল দোলক"],
+        "stages": ["ssc", "hsc", "adm"],
+        "items": []
+    },
+    {
+        "key": "plant-cell",
+        "subject": "biology",
+        "name": ["Plant cell", "উদ্ভিদকোষ"],
+        "stages": ["ssc", "hsc", "adm"],
+        "items": [
+            {
+                "key": "cell-wall",
+                "kind": "part",
+                "texts": {
+                    "name": ["Cell wall", "কোষপ্রাচীর"],
+                    "about": [
+                        "A stiff cellulose box. It protects the cell and holds its shape. Animal cells do not have one.",
+                        "সেলুলোজের শক্ত আবরণ। কোষকে রক্ষা করে ও আকৃতি ধরে রাখে। প্রাণিকোষে এটি থাকে না।"
+                    ],
+                    "more": [
+                        "Young cells have a thin primary wall. A thicker secondary wall can form inside it later.",
+                        "কচি কোষে পাতলা প্রাথমিক প্রাচীর থাকে। পরে ভেতরে পুরু গৌণ প্রাচীর হতে পারে।"
+                    ]
+                },
+                "look": {},
+                "ssc": true
+            },
+            {
+                "key": "cell-membrane",
+                "kind": "part",
+                "texts": {
+                    "name": ["Cell membrane", "কোষঝিল্লি"],
+                    "about": [
+                        "A thin living layer inside the wall. It controls what goes in and out.",
+                        "প্রাচীরের ভেতরের পাতলা সজীব স্তর। কী ঢুকবে আর কী বেরোবে তা নিয়ন্ত্রণ করে।"
+                    ],
+                    "more": [
+                        "The fluid mosaic model describes it as two layers of phospholipid with proteins floating in them.",
+                        "ফ্লুইড মোজাইক মডেল অনুযায়ী এটি দুই স্তর ফসফোলিপিড, যাতে প্রোটিন ভেসে থাকে।"
+                    ]
+                },
+                "look": {},
+                "ssc": true
+            },
+            {
+                "key": "nucleus",
+                "kind": "part",
+                "texts": {
+                    "name": ["Nucleus", "নিউক্লিয়াস"],
+                    "about": [
+                        "The control centre. It holds the chromosomes with DNA.",
+                        "কোষের নিয়ন্ত্রণকেন্দ্র। এতে DNA-সহ ক্রোমোজোম থাকে।"
+                    ],
+                    "more": [
+                        "Its double envelope has pores that let RNA out to the cytoplasm.",
+                        "এর দ্বিস্তরী আবরণের ছিদ্র দিয়ে RNA সাইটোপ্লাজমে যায়।"
+                    ]
+                },
+                "look": {},
+                "ssc": true
+            },
+            {
+                "key": "chloroplast",
+                "kind": "part",
+                "texts": {
+                    "name": ["Chloroplast", "ক্লোরোপ্লাস্ট"],
+                    "about": [
+                        "Green because of chlorophyll. It makes food from light, water and carbon dioxide.",
+                        "ক্লোরোফিল থাকায় সবুজ। আলো, পানি ও কার্বন ডাইঅক্সাইড থেকে খাদ্য তৈরি করে।"
+                    ],
+                    "more": [
+                        "Light reactions happen on the thylakoids of the grana. Sugar is built in the stroma around them.",
+                        "গ্রানার থাইলাকয়েডে আলোকনির্ভর পর্যায় ঘটে। চারপাশের স্ট্রোমায় শর্করা তৈরি হয়।"
+                    ]
+                },
+                "look": {},
+                "ssc": true
+            },
+            {
+                "key": "mitochondrion",
+                "kind": "part",
+                "texts": {
+                    "name": ["Mitochondrion", "মাইটোকন্ড্রিয়া"],
+                    "about": [
+                        "The powerhouse. It releases energy from food by respiration.",
+                        "কোষের শক্তিঘর। শ্বসনের মাধ্যমে খাদ্য থেকে শক্তি মুক্ত করে।"
+                    ],
+                    "more": [
+                        "The inner membrane folds into cristae, which carry the enzymes that make ATP.",
+                        "ভেতরের ঝিল্লি ভাঁজ হয়ে ক্রিস্টি তৈরি করে, যেখানে ATP তৈরির এনজাইম থাকে।"
+                    ]
+                },
+                "look": {},
+                "ssc": true
+            },
+            {
+                "key": "vacuole",
+                "kind": "part",
+                "texts": {
+                    "name": ["Vacuole", "কোষগহ্বর"],
+                    "about": [
+                        "A large bag of cell sap. When it is full it keeps the plant firm.",
+                        "কোষরসে ভরা বড় থলি। ভরা থাকলে উদ্ভিদ সতেজ ও দৃঢ় থাকে।"
+                    ],
+                    "more": ["Its membrane is called the tonoplast.", "এর ঝিল্লির নাম টনোপ্লাস্ট।"]
+                },
+                "look": {},
+                "ssc": true
+            },
+            {
+                "key": "golgi-body",
+                "kind": "part",
+                "texts": {
+                    "name": ["Golgi body", "গলজি বস্তু"],
+                    "about": [
+                        "A stack of flat sacs that packs materials and sends them out.",
+                        "চ্যাপটা থলির স্তূপ, যা বিভিন্ন পদার্থ গুছিয়ে বাইরে পাঠায়।"
+                    ],
+                    "more": [
+                        "It also helps to build the new wall when a plant cell divides.",
+                        "উদ্ভিদকোষ বিভাজনের সময় নতুন প্রাচীর গঠনেও সাহায্য করে।"
+                    ]
+                },
+                "look": {},
+                "ssc": true
+            },
+            {
+                "key": "endoplasmic-reticulum",
+                "kind": "part",
+                "texts": {
+                    "name": ["Endoplasmic reticulum", "এন্ডোপ্লাজমিক রেটিকুলাম"],
+                    "about": [
+                        "A network of channels that carries materials through the cell.",
+                        "জালের মতো নালিপথ, যা কোষের ভেতরে পদার্থ বহন করে।"
+                    ],
+                    "more": [
+                        "Rough ER carries ribosomes and handles protein. Smooth ER makes lipids.",
+                        "অমসৃণ ER-এ রাইবোজোম থাকে ও প্রোটিনের কাজ করে। মসৃণ ER লিপিড তৈরি করে।"
+                    ]
+                },
+                "look": {},
+                "ssc": true
+            },
+            {
+                "key": "ribosome",
+                "kind": "part",
+                "texts": {
+                    "name": ["Ribosome", "রাইবোজোম"],
+                    "about": ["Tiny grains that make protein.", "ক্ষুদ্র দানা, যা প্রোটিন তৈরি করে।"],
+                    "more": [
+                        "Those in the cytoplasm are 80S. Those inside chloroplasts and mitochondria are 70S.",
+                        "সাইটোপ্লাজমের রাইবোজোম 80S। ক্লোরোপ্লাস্ট ও মাইটোকন্ড্রিয়ার ভেতরেরগুলো 70S।"
+                    ]
+                },
+                "look": {},
+                "ssc": true
+            },
+            {
+                "key": "nucleolus",
+                "kind": "part",
+                "texts": {
+                    "name": ["Nucleolus", "নিউক্লিওলাস"],
+                    "about": [
+                        "A dense body inside the nucleus that makes ribosomal RNA.",
+                        "নিউক্লিয়াসের ভেতরের ঘন অংশ, যেখানে রাইবোজোমাল RNA তৈরি হয়।"
+                    ],
+                    "more": [
+                        "It disappears during cell division and forms again at the end.",
+                        "কোষ বিভাজনের সময় অদৃশ্য হয়, শেষে আবার তৈরি হয়।"
+                    ]
+                },
+                "look": {},
+                "ssc": false
+            },
+            {
+                "key": "plasmodesma",
+                "kind": "part",
+                "texts": {
+                    "name": ["Plasmodesma", "প্লাজমোডেসমা"],
+                    "about": [
+                        "A fine channel through the wall that joins one plant cell to the next.",
+                        "প্রাচীরের ভেতরের সূক্ষ্ম নালি, যা এক কোষকে পাশের কোষের সঙ্গে যুক্ত করে।"
+                    ],
+                    "more": ["Water, sugars and signals pass through it.", "এর ভেতর দিয়ে পানি, শর্করা ও সংকেত যায়।"]
+                },
+                "look": {},
+                "ssc": false
+            }
+        ]
+    },
+    {
+        "key": "solids",
+        "subject": "higher-math",
+        "name": ["Solid shapes", "ঘন জ্যামিতি"],
+        "stages": ["ssc"],
+        "items": []
+    },
+    {
+        "key": "cone-cutting",
+        "subject": "higher-math",
+        "name": ["Cut a cone", "কোণক কাটা"],
+        "stages": ["hsc", "adm"],
+        "items": []
+    }
+]

@@ -36,6 +36,8 @@ type Message struct {
 	Title string `json:"title"`
 	Body  string `json:"body"`
 	URL   string `json:"url"`
+	// Icon is the picture browsers show beside it; empty shows the one in sw.js.
+	Icon string `json:"icon,omitempty"`
 }
 
 // ErrGone means the phone or browser no longer accepts notifications, so its token should be forgotten.

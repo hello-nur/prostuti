@@ -22,8 +22,10 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if err := model.Update(r, user, db.Values{"notices_seen_at": date.Now(r)}); err != nil {
-		return web.Fail(err)
+	if !actions.LooksOnly(r) {
+		if err := model.Update(r, user, db.Values{"notices_seen_at": date.Now(r)}); err != nil {
+			return web.Fail(err)
+		}
 	}
 
 	return inertia.Render("Notices", inertia.Props{"notices": notices, "seen_at": seen})

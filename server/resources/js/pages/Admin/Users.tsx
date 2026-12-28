@@ -45,6 +45,7 @@ interface Filters {
     track: string;
     district: string;
     blocked: boolean;
+    per_page: number;
 }
 
 interface Can {
@@ -54,6 +55,7 @@ interface Can {
     super: boolean;
     students: boolean;
     streak?: boolean;
+    activity?: boolean;
 }
 
 const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-GB') : 'never');
@@ -73,6 +75,7 @@ const confirmAction = (title: string, text: string, confirmButtonText: string, c
             popup: 'card',
             title: 'text-ink',
             htmlContainer: 'text-mute',
+            actions: 'gap-2',
             confirmButton: confirmButtonClass,
             cancelButton: 'btn-soft',
         },
@@ -395,6 +398,8 @@ function RestoreStreak({ account, onDone }: { account: Account; onDone: () => vo
 export default function Users({
     users,
     filters,
+    per_page: perPage,
+    login_as_full: loginAsFull,
     roles,
     levels,
     subjects,
@@ -403,6 +408,10 @@ export default function Users({
 }: {
     users: Paginated<Account>;
     filters: Filters;
+    /** The numbers of accounts a page can show, the usual one first. */
+    per_page: number[];
+    /** Whether logging in as someone lets the admin use everything, or only look. */
+    login_as_full: boolean;
     roles: RoleOption[];
     levels: Level[];
     subjects: Subject[];
@@ -411,7 +420,7 @@ export default function Users({
 }) {
     const page = usePage<SharedProps & { errors: Record<string, string> }>().props;
     const me = page.auth.user!;
-    const refused = page.errors.blocked || page.errors.role_id || page.errors.two_factor_policy;
+    const refused = page.errors.blocked || page.errors.role_id || page.errors.two_factor_policy || page.errors.login_as;
     const [search, setSearch] = useState(filters.search ?? '');
     const [roleFor, setRoleFor] = useState<Account | null>(null);
     const [passwordFor, setPasswordFor] = useState<Account | null>(null);
@@ -427,7 +436,10 @@ export default function Users({
         can.assign ||
         (u.id !== me.id && (can.password || can.block)) ||
         (can.streak && !!u.student) ||
+        (can.activity && u.role === 'student') ||
         (can.super && u.role !== 'student');
+    // The server refuses these too: another admin, a blocked account and your own.
+    const canLogInAs = (u: Account) => can.super && u.id !== me.id && u.role !== 'admin' && !u.blocked_at;
     const closeActions = () => {
         setActionsFor(null);
         setActionAnchor(null);
@@ -499,10 +511,12 @@ export default function Users({
                 track: next.track || undefined,
                 district: next.district || undefined,
                 blocked: next.blocked ? 1 : undefined,
+                per_page: next.per_page === perPage[0] ? undefined : next.per_page,
             },
             { preserveState: true },
         );
     };
+    const first = (users.current_page - 1) * filters.per_page + 1;
     const tracks = levels.flatMap((l) => (!filters.level || l.slug === filters.level ? (l.tracks ?? []) : []));
 
     return (
@@ -710,6 +724,25 @@ export default function Users({
                                                         }}
                                                         className="card z-50 max-h-[75vh] w-64 max-w-[calc(100vw-1rem)] space-y-3 overflow-y-auto p-3"
                                                     >
+                                                        {canLogInAs(u) && (
+                                                            <button
+                                                                type="button"
+                                                                className="block w-full border-b border-line pb-3 text-left text-sm font-semibold text-pri hover:underline"
+                                                                onClick={async () => {
+                                                                    closeActions();
+                                                                    const result = await confirmAction(
+                                                                        'Log in as this user?',
+                                                                        `You will see the site as ${u.name} (${u.email ?? u.phone ?? 'no email or phone'}). ${loginAsFull ? 'You can use everything, and what you do counts as theirs: a test you take changes their XP, streak and results, and a post goes out in their name.' : 'You can look but not change anything.'} Private chats, password and two-factor stay closed. Use "Return to my account" at the top to come back.`,
+                                                                        'Log in',
+                                                                        'btn-pri',
+                                                                    );
+                                                                    if (result.isConfirmed)
+                                                                        router.post(`/admin/users/${u.id}/login`);
+                                                                }}
+                                                            >
+                                                                Log in as this user
+                                                            </button>
+                                                        )}
                                                         {can.assign && (
                                                             <section className="space-y-2">
                                                                 <p className="text-xs font-semibold uppercase tracking-wide text-mute">
@@ -749,6 +782,14 @@ export default function Users({
                                                                     Give a role
                                                                 </button>
                                                             </section>
+                                                        )}
+                                                        {can.activity && u.role === 'student' && (
+                                                            <Link
+                                                                href={`/admin/student-activity/${u.id}`}
+                                                                className="block text-left text-sm text-pri hover:underline"
+                                                            >
+                                                                Activity and graphs
+                                                            </Link>
                                                         )}
                                                         {can.streak && u.student && (
                                                             <button
@@ -883,8 +924,31 @@ export default function Users({
                     </tbody>
                 </table>
             </div>
-            <p className="mt-3 text-sm text-mute">{users.total} accounts</p>
-            <Pager page={users} />
+            {/* The room below lets the page numbers scroll clear of the floating chat button. */}
+            <div className="mt-4 mb-12 flex flex-wrap items-center justify-between gap-3 text-sm">
+                <div className="flex flex-wrap items-center gap-3 text-mute">
+                    <label className="flex items-center gap-2">
+                        Per page
+                        <select
+                            className="field w-auto py-1.5"
+                            value={filters.per_page}
+                            onChange={(e) => apply({ per_page: Number(e.target.value) })}
+                        >
+                            {perPage.map((n) => (
+                                <option key={n} value={n}>
+                                    {n}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    <span>
+                        {users.data.length > 0
+                            ? `Showing ${first} to ${first + users.data.length - 1} of ${users.total} accounts`
+                            : 'No accounts found'}
+                    </span>
+                </div>
+                <Pager page={users} className="" always />
+            </div>
             {roleFor && (
                 <CenteredDialog title="Give a role" subtitle={`For ${roleFor.name}`} onClose={() => setRoleFor(null)}>
                     <GiveRole

@@ -1,4 +1,4 @@
-// Package reading opens a chapter: its own pages of the NCTB textbook, or our text while the pages are not known.
+// Package reading opens a chapter: our own text, lesson by lesson, or its pages of the NCTB textbook.
 package reading
 
 import (
@@ -74,6 +74,7 @@ func Show(r *web.Request) *web.Response {
 		"chapter":   chapter.In(version),
 		"book":      book,
 		"text":      text,
+		"textFirst": catalog.TextFirst(*chapter.Subject, text, book, version),
 		"cards":     own,
 		"questions": questions,
 		"before":    before,

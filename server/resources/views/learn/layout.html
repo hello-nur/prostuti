@@ -1,72 +1,104 @@
+{{if .SignedIn}}{{/* The page Learn.tsx puts this inside the signed-in layout. */}}{{template "body" .}}{{else -}}
 <!DOCTYPE html>
 <html lang="en" data-theme="{{.Look.Theme}}" data-color="{{.Look.Color}}" data-font="{{.Look.Font}}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-        <link rel="icon" href="/favicon.ico">
+        <link rel="icon" href="{{or .Brand.IconURL "/favicon.ico"}}">
         <link rel="manifest" href="/manifest.json">
         <meta name="theme-color" content="#3fbf8f">
-        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+        <link rel="apple-touch-icon" href="{{or .Brand.PhoneIconURL "/icons/apple-touch-icon.png"}}">
         {{head}}
         {{vite "resources/css/app.css"}}
     </head>
-    <body class="antialiased{{if .SignedIn}} pb-20 lg:pb-0{{end}}">
-        <header class="border-b border-line bg-card">
-            <nav class="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3 sm:gap-4">
-                <a href="{{if .SignedIn}}/dashboard{{else}}/{{end}}" aria-label="Prostuti home" class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-bold tracking-tight">
-                    <span class="grid size-8 place-items-center rounded-lg bg-pri text-base text-pri-ink" lang="bn">প্র</span>
-                    <span class="hidden sm:inline">Prostuti <span class="font-normal text-mute" lang="bn">প্রস্তুতি</span></span>
-                </a>
-                <a href="/learn" class="whitespace-nowrap text-sm text-mute hover:text-pri">Learn</a>
-                <a href="/circulars" class="whitespace-nowrap text-sm text-mute hover:text-pri">Circulars</a>
-                <span class="flex-1"></span>
-                {{if .SignedIn}}
-                    <a href="/dashboard" class="btn-pri hidden whitespace-nowrap px-4 py-2 text-sm lg:inline-flex">{{if .Bangla}}আমার হোম{{else}}My home{{end}}</a>
-                {{else}}
-                    <a href="/login" class="whitespace-nowrap text-sm text-mute hover:text-pri">Sign in</a>
-                    <a href="/register" class="btn-pri whitespace-nowrap px-4 py-2 text-sm">Join free</a>
-                {{end}}
-            </nav>
-        </header>
-        <main class="mx-auto max-w-5xl px-4 py-6">
-            {{if .Crumbs}}
-                <nav aria-label="Breadcrumb" class="mb-3 text-sm text-mute">
-                    {{range $i, $c := .Crumbs}}{{if $i}} › {{end}}<a href="{{$c.Href}}" class="hover:text-pri">{{$c.Name}}</a>{{end}}
+    <body class="flex min-h-dvh flex-col antialiased">
+        {{/* The same header and footer as SiteHeader and SiteFooter in resources/js/components/SiteChrome.tsx. Change both together; a test compares them. */}}
+        <header lang="{{.Language}}" class="site-header relative z-10 bg-band text-band-ink print:hidden">
+            <div class="site-bar mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-5 sm:gap-4 sm:px-8">
+                <a href="/" aria-label="{{.Say "Prostuti home" "প্রস্তুতির হোম"}}" class="rounded-lg focus-visible:outline-2 focus-visible:outline-current">{{template "logo" .Brand}}</a>
+                <nav aria-label="{{.Say "Sections" "পাতার অংশ"}}" class="site-bar-more hidden items-center gap-7 text-sm font-medium md:flex">
+                    <a href="/#classes" class="text-band-mute transition hover:text-band-ink">{{.Say "Your class" "তোমার ক্লাস"}}</a>
+                    <a href="/#account" class="text-band-mute transition hover:text-band-ink">{{.Say "What’s inside" "যা যা আছে"}}</a>
+                    <a href="/for-parents" class="text-band-mute transition hover:text-band-ink">{{.Say "For parents" "অভিভাবকদের জন্য"}}</a>
+                    <a href="/for-teachers" class="text-band-mute transition hover:text-band-ink">{{.Say "For teachers" "শিক্ষকদের জন্য"}}</a>
                 </nav>
-            {{end}}
-            {{block "content" .}}{{end}}
-        </main>
-        <footer class="mx-auto max-w-5xl px-4 py-8 text-center text-xs text-mute">
-            Free exam preparation for Bangladeshi students · <span lang="bn">বাংলাদেশের শিক্ষার্থীদের জন্য ফ্রি পরীক্ষা প্রস্তুতি</span>
-            · <a href="/privacy" class="hover:text-pri">Privacy</a> · <a href="/terms" class="hover:text-pri">Terms</a>
-        </footer>
-        {{if .SignedIn}}
-            {{/* A signed-in student keeps the same bottom menu as on their other pages, so they never seem to leave the app. */}}
-            <nav aria-label="{{if .Bangla}}প্রধান মেনু{{else}}Main{{end}}" class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden">
-                <div class="mx-auto flex h-16 max-w-xl">
-                    <a href="/dashboard" class="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold text-mute hover:text-ink">
-                        <span class="grid h-8 w-13 place-items-center rounded-full"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5.5 9v11.5h13V9M10 20.5v-6h4v6"/></svg></span>
-                        <span class="truncate">{{if .Bangla}}হোম{{else}}Home{{end}}</span>
-                    </a>
-                    <a href="/dashboard#subjects"{{if eq .Place "study"}} aria-current="page"{{end}} class="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold {{if eq .Place "study"}}text-pri{{else}}text-mute hover:text-ink{{end}}">
-                        <span class="grid h-8 w-13 place-items-center rounded-full{{if eq .Place "study"}} bg-pri-soft{{end}}"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15ZM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8.5 8h7M8.5 11.5h5"/></svg></span>
-                        <span class="truncate">{{if .Bangla}}পড়াশোনা{{else}}Study{{end}}</span>
-                    </a>
-                    <a href="/mistakes" class="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold text-mute hover:text-ink">
-                        <span class="grid h-8 w-13 place-items-center rounded-full"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5l5 5L8 21H3v-5L14.5 4.5ZM12.5 6.5l5 5"/></svg></span>
-                        <span class="truncate">{{if .Bangla}}অনুশীলন{{else}}Practise{{end}}</span>
-                    </a>
-                    <a href="/tests/new"{{if eq .Place "exams"}} aria-current="page"{{end}} class="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold {{if eq .Place "exams"}}text-pri{{else}}text-mute hover:text-ink{{end}}">
-                        <span class="grid h-8 w-13 place-items-center rounded-full{{if eq .Place "exams"}} bg-pri-soft{{end}}"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM12 9v4l2.5 2.5M9.5 2.5h5"/></svg></span>
-                        <span class="truncate">{{if .Bangla}}পরীক্ষা{{else}}Exams{{end}}</span>
-                    </a>
-                    <a href="/progress" class="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold text-mute hover:text-ink">
-                        <span class="grid h-8 w-13 place-items-center rounded-full"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM3.5 21a8.5 8.5 0 0 1 17 0"/></svg></span>
-                        <span class="truncate">{{if .Bangla}}আমি{{else}}Me{{end}}</span>
-                    </a>
+                <form method="post" action="/language" aria-label="{{.Say "Choose your language" "ভাষা বেছে নাও"}}" class="site-bar-more ml-auto inline-flex shrink-0 rounded-xl bg-white/10 p-1 md:ml-0">
+                    {{csrfField}}
+                    {{methodField "PUT"}}
+                    <button name="language" value="bn" lang="bn" aria-pressed="{{eq .Language "bn"}}" class="rounded-lg px-2 py-1.5 text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-pri/40 sm:px-3 sm:text-sm {{if eq .Language "bn"}}bg-paper text-paper-ink{{else}}text-band-ink hover:bg-white/10{{end}}">বাংলা</button>
+                    <button name="language" value="en" lang="en" aria-pressed="{{eq .Language "en"}}" class="rounded-lg px-2 py-1.5 text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-pri/40 sm:px-3 sm:text-sm {{if eq .Language "en"}}bg-paper text-paper-ink{{else}}text-band-ink hover:bg-white/10{{end}}">English</button>
+                </form>
+                <div class="flex items-center gap-2">
+                    <a href="/login" class="rounded-xl px-1.5 py-2 text-sm font-semibold whitespace-nowrap text-band-ink transition hover:bg-white/10 sm:px-3">{{.Say "Sign in" "সাইন ইন"}}</a>
+                    <a href="/register" class="btn-paper max-sm:hidden">{{.Say "Create account" "অ্যাকাউন্ট খুলুন"}}</a>
                 </div>
-            </nav>
-        {{end}}
+            </div>
+        </header>
+        <main class="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-12">
+            {{template "body" .}}
+        </main>
+        <footer lang="{{.Language}}" class="bg-band-deep text-band-mute print:hidden">
+            <div class="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-12 sm:px-8 md:flex-row md:items-start md:justify-between">
+                <div>
+                    {{template "logo" .Brand}}
+                    <p class="mt-3 max-w-xs text-sm">{{.Say .Brand.TaglineEn .Brand.TaglineBn}}</p>
+                    {{template "details" .Brand}}
+                </div>
+                <nav aria-label="{{.Say "Footer" "নিচের মেনু"}}" class="grid grid-cols-2 gap-x-12 gap-y-2 text-sm">
+                    <a href="/register" class="hover:text-band-ink">{{.Say "Create account" "অ্যাকাউন্ট খুলুন"}}</a>
+                    {{if .Site.learn}}<a href="/learn" class="hover:text-band-ink">{{.Say "Free MCQs by chapter" "অধ্যায় ধরে ফ্রি এমসিকিউ"}}</a>{{end}}
+                    {{if .Site.circulars}}<a href="/circulars" class="hover:text-band-ink">{{.Say "Circulars" "বিজ্ঞপ্তি"}}</a>{{end}}
+                    <a href="/for-parents" class="hover:text-band-ink">{{.Say "For parents" "অভিভাবকদের জন্য"}}</a>
+                    <a href="/for-teachers" class="hover:text-band-ink">{{.Say "For teachers" "শিক্ষকদের জন্য"}}</a>
+                    {{if .Site.contact_form}}<a href="/contact" class="hover:text-band-ink">{{.Say "Contact us" "যোগাযোগ"}}</a>{{end}}
+                    {{if .Site.support_form}}<a href="/support" class="hover:text-band-ink">{{.Say "Support" "সাপোর্ট"}}</a>{{end}}
+                    <a href="/privacy" class="hover:text-band-ink">{{.Say "Privacy" "গোপনীয়তা"}}</a>
+                    <a href="/login" class="hover:text-band-ink">{{.Say "Sign in" "সাইন ইন"}}</a>
+                    <a href="/terms" class="hover:text-band-ink">{{.Say "Terms" "শর্তাবলি"}}</a>
+                    <a href="/staff/login" class="hover:text-band-ink">{{.Say "Staff sign-in" "স্টাফ সাইন ইন"}}</a>
+                </nav>
+                {{if or .Site.support_phone .Site.support_email}}
+                    <div class="text-sm">
+                        <p class="font-semibold text-band-ink">{{.Say "Need help?" "সাহায্য দরকার?"}}</p>
+                        {{with .Site.support_phone}}<a href="tel:{{.}}" class="mt-1 block hover:text-band-ink">{{.}}</a>{{end}}
+                        {{with .Site.support_email}}<a href="mailto:{{.}}" class="block hover:text-band-ink">{{.}}</a>{{end}}
+                    </div>
+                {{end}}
+            </div>
+            <p class="border-t border-white/10 py-5 text-center text-xs">© {{now.Year}} {{.Say .Brand.NameEn .Brand.NameBn}}</p>
+        </footer>
+        <script>
+            (() => {
+                const header = document.querySelector('.site-header');
+                const read = () => header.toggleAttribute('data-narrow', scrollY > 50);
+                read();
+                addEventListener('scroll', read, { passive: true });
+            })();
+        </script>
         <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));</script>
     </body>
 </html>
+{{- end}}
+
+{{define "body"}}
+{{if .Crumbs}}
+    <nav aria-label="Breadcrumb" class="mb-3 text-sm text-mute">
+        {{range $i, $c := .Crumbs}}{{if $i}} › {{end}}<a href="{{$c.Href}}" class="hover:text-pri">{{$c.Name}}</a>{{end}}
+    </nav>
+{{end}}
+{{block "content" .}}{{end}}
+{{end}}
+
+{{/* The same as components/Logo.tsx on a band, and SiteDetails in SiteChrome.tsx. */}}
+{{define "logo"}}<span class="inline-flex items-center gap-2 font-bold tracking-tight whitespace-nowrap text-band-ink">
+    {{if and .LogoURL .LogoDarkURL}}<img src="{{.LogoDarkURL}}" alt="{{if not .ShowName}}{{.NameEn}}{{end}}" class="h-9 w-auto max-w-40 max-sm:max-w-24 object-contain">
+    {{else if .LogoURL}}<img src="{{.LogoURL}}" alt="{{if not .ShowName}}{{.NameEn}}{{end}}" class="h-9 w-auto max-w-40 max-sm:max-w-24 rounded-lg bg-white object-contain p-1">
+    {{else}}<span class="grid size-8 place-items-center rounded-lg bg-paper text-base text-band" lang="bn">{{.Letters}}</span>{{end}}
+    {{if or .ShowName (not .LogoURL)}}<span class="truncate {{if .LogoURL}}max-sm:max-w-19{{else}}max-sm:max-w-36{{end}}">{{.NameEn}}{{if ne .NameEn .NameBn}} <span class="font-normal text-band-mute{{if .LogoURL}} max-sm:hidden{{end}}" lang="bn">{{.NameBn}}</span>{{end}}</span>{{end}}
+</span>{{end}}
+
+{{define "details"}}{{with .Address}}<p class="mt-2 max-w-xs text-sm">{{.}}</p>{{end}}
+{{if or .Facebook .YouTube}}<p class="mt-2 flex gap-4 text-sm">
+    {{with .Facebook}}<a href="{{.}}" rel="noopener" target="_blank" class="hover:text-band-ink">Facebook</a>{{end}}
+    {{with .YouTube}}<a href="{{.}}" rel="noopener" target="_blank" class="hover:text-band-ink">YouTube</a>{{end}}
+</p>{{end}}{{end}}

@@ -15,10 +15,19 @@ export interface ChatFileInfo {
 }
 
 /** A photo or file on a chat message, with when it will be deleted. */
-export default function ChatFile({ file, src }: { file: ChatFileInfo; src: string }) {
+export default function ChatFile({
+    file,
+    src,
+    onPicture,
+}: {
+    file: ChatFileInfo;
+    src: string;
+    /** Shows a photo larger on the page; without it the photo opens in a new tab. */
+    onPicture?: (file: ChatFileInfo, src: string) => void;
+}) {
     if (file.gone)
         return (
-            <span className="flex items-center gap-2 text-sm text-mute italic">
+            <span className="flex items-center gap-2 text-sm italic opacity-80">
                 <Icon name="timer" className="size-4" />
                 {file.image ? t('This photo was deleted.') : t('This file was deleted.')}
             </span>
@@ -26,7 +35,17 @@ export default function ChatFile({ file, src }: { file: ChatFileInfo; src: strin
     return (
         <span className="block">
             {file.image ? (
-                <a href={src} target="_blank" rel="noopener">
+                <a
+                    href={src}
+                    target="_blank"
+                    rel="noopener"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        if (!onPicture) return;
+                        e.preventDefault();
+                        onPicture(file, src);
+                    }}
+                >
                     <img
                         src={src}
                         alt={file.name}
@@ -40,14 +59,15 @@ export default function ChatFile({ file, src }: { file: ChatFileInfo; src: strin
                 <a
                     href={src}
                     download={file.name}
-                    className="flex items-center gap-2 font-medium text-pri hover:underline"
+                    onClick={(e) => e.stopPropagation()}
+                    className="flex items-center gap-2 font-medium hover:underline"
                 >
                     <Icon name="paper" />
                     <span className="min-w-0 break-all">{file.name}</span>
-                    <span className="shrink-0 text-xs text-mute">{sizeText(file.size)}</span>
+                    <span className="shrink-0 text-xs opacity-80">{sizeText(file.size)}</span>
                 </a>
             )}
-            <span className="mt-1 block text-xs text-mute">
+            <span className="mt-1 block px-1 text-[11px] opacity-80">
                 {t('Will be deleted on {0}', dateText(file.expires_at))}
             </span>
         </span>

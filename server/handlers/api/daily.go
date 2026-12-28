@@ -109,6 +109,7 @@ func standing(r *web.Request, user *models.User) (map[string]any, error) {
 
 func doseQuestions(r *web.Request, ids []int64) ([]apiQuestion, error) {
 	questions, err := actions.PublishedMCQs().WhereIn("id", ids).With("chapter", "subject", "translation").
+		WithQuery("sources", models.ShownSources).
 		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 			return q.OrderBy("position")
 		}).Get(r)
@@ -134,7 +135,7 @@ func doseQuestions(r *web.Request, ids []int64) ([]apiQuestion, error) {
 				answer = i
 			}
 		}
-		item := apiQuestion{ID: q.ID, Question: q.Stem, Options: options, Answer: answer, Explanation: q.Explanation, Difficulty: q.Difficulty, TopicID: q.TopicID}
+		item := apiQuestion{ID: q.ID, Question: q.Stem, Options: options, Answer: answer, Explanation: q.Explanation, Difficulty: q.Difficulty, TopicID: q.TopicID, Sources: q.PastExams()}
 		if q.Subject != nil {
 			item.Subject = q.Subject.Slug
 		}

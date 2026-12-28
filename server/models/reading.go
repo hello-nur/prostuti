@@ -2,6 +2,7 @@ package models
 
 import (
 	"regexp"
+	"strings"
 	"time"
 )
 
@@ -16,6 +17,18 @@ type ChapterReading struct {
 	UpdatedBy *int64    `json:"-"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// Lessons are the names of the text's sections, in order. bookPages in bookText.ts finds the same ones.
+func (c ChapterReading) Lessons() []string {
+	lessons := []string{}
+	for line := range strings.Lines(c.Body) {
+		if name, ok := strings.CutPrefix(line, "## "); ok && strings.TrimSpace(name) != "" {
+			lessons = append(lessons, strings.TrimSpace(name))
+		}
+	}
+
+	return lessons
 }
 
 // ChapterNote is what the AI noted down, in its own words, from the chapter's pages of the textbook. Questions are written

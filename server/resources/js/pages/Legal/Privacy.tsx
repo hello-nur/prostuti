@@ -1,10 +1,11 @@
+import { siteName } from '@/lib/brand';
 import LegalPage from '@/components/LegalPage';
 
 export default function Privacy() {
     return (
-        <LegalPage title="Privacy policy" updated="18 December 2026">
+        <LegalPage title="Privacy policy" updated="28 December 2026">
             <p>
-                Prostuti is a free exam-preparation service for students in Bangladesh, on the web and in the Android
+                {siteName} is a free exam-preparation service for students in Bangladesh, on the web and in the Android
                 app. Many of our students are under 18, so we collect only what the service needs, and we never sell
                 personal data or show advertising based on it.
             </p>
@@ -24,7 +25,13 @@ export default function Privacy() {
                     question reports, and messages to the AI tutor.
                 </li>
                 <li>
-                    <strong>Results:</strong> roll numbers you check on Prostuti and results you save to My results.
+                    <strong>Pages and area:</strong> which pages you open and when, and the district you are in, worked
+                    out from your internet connection. We never record your exact place, and we do not keep your
+                    internet address with it. Both are deleted after at most 90 days. We post a notice before we start
+                    recording them.
+                </li>
+                <li>
+                    <strong>Results:</strong> roll numbers you check on {siteName} and results you save to My results.
                 </li>
                 <li>
                     <strong>Contact form:</strong> the name, mobile number or email and message you send us, used only
@@ -54,6 +61,10 @@ export default function Privacy() {
                     Friends page. Students of Class 1 to 5 are never listed.
                 </li>
                 <li>To fix wrong questions that students report, and to improve questions using answer statistics.</li>
+                <li>
+                    To see how students study, so that we can improve {siteName} and help a student who is stuck. Staff
+                    who are allowed to can see a student's activity day by day, and who looked is recorded.
+                </li>
                 <li>To send sign-in codes by SMS when you use phone sign-in.</li>
             </ul>
 
@@ -63,30 +74,37 @@ export default function Privacy() {
                 provider (such as Groq, Google Gemini, Anthropic Claude or OpenAI) to write a reply. Photos of questions
                 and answers, and your IELTS answers and recordings, are sent the same way when you ask AI to explain,
                 mark or score them. We do not send your name, email or phone number with it. AI on your account runs on
-                the keys you save on your profile, or on Prostuti’s own key when we share it with you. We keep your keys
-                encrypted, send each one only to its own service, and use it only for your own requests; you can remove
-                it at any time. On a free plan, a provider may use what is sent to improve its products, so do not write
-                private things to the AI. Questions written for one student may be shown to others, without saying who
-                asked for them.
+                the keys you save on your profile, or on {siteName}’s own key when we share it with you. We keep your
+                keys encrypted, send each one only to its own service, and use it only for your own requests; you can
+                remove it at any time. On a free plan, a provider may use what is sent to improve its products, so do
+                not write private things to the AI. Questions written for one student may be shown to others, without
+                saying who asked for them.
             </p>
 
             <h2>Who can see your data</h2>
             <p>
-                Only Prostuti staff who need it for their role, such as reviewers handling a report or an admin helping
-                with your account. Every staff change is recorded in an audit log. We share data with service providers
-                only to run Prostuti (hosting, SMS and AI providers), and with authorities only when the law requires
-                it.
+                Only {siteName} staff who need it for their role, such as reviewers handling a report or an admin
+                helping with your account. Every staff change is recorded in an audit log. We share data with service
+                providers only to run {siteName} (hosting, SMS and AI providers), and with authorities only when the law
+                requires it.
+            </p>
+            <p>
+                To help with a problem or check that the site works, the site's main admin can open {siteName} the way
+                you see it. When they test a feature or fix a problem that way, what they do shows on your account. They
+                cannot open your private chats or change your password that way, and each time is recorded.
             </p>
 
             <h2>Private chats</h2>
             <p>
-                Friends, teachers with the students of their classes, and staff can write to each other. Chats between
-                friends are private, but when someone reports a message, or a message suggests that a student may be in
-                danger, staff can read it with the messages around it. To keep students safe, staff can also read chats
-                between teachers and students, and each time is recorded. A message you delete leaves the chat, but
-                staff can still read it if the chat is checked. Photos and files in chats are deleted on their own,
-                normally 24 hours after they are sent; the chat shows when. One that was reported can stay for up to 7
-                days more, only for the staff who check it.
+                Friends, teachers with the students of their classes, and staff can write to each other. To keep
+                everyone safe, a few admins can read chats when the chat says so, and each time is recorded. Older
+                messages between friends, sent before the chat said so, are read only when someone reports one or when
+                it suggests that a student may be in danger. You choose whether the people you chat with see when you
+                are online and what you have read, and whether friends can write to you; admins always see it. A message
+                you delete leaves the chat, but staff can still read it if the chat is checked. The same goes for the
+                first words of a message you change. Photos and files in chats are deleted on their own, normally 24
+                hours after they are sent; the chat shows when. One that was reported can stay for up to 7 days more,
+                only for the staff who check it.
             </p>
 
             <h2>Keeping it safe</h2>
@@ -100,7 +118,7 @@ export default function Privacy() {
                 <li>You can change your profile at any time on the Profile page.</li>
                 <li>You can remove saved results, bookmarks and your AI tutor history yourself.</li>
                 <li>
-                    You can download your data (profile, tests, answers and XP) as a file from{' '}
+                    You can download your data (profile, tests, answers, XP and pages opened) as a file from{' '}
                     <a href="/profile?section=data">Your data on the Profile page</a>.
                 </li>
                 <li>
@@ -112,13 +130,13 @@ export default function Privacy() {
 
             <h2>Students under 18</h2>
             <p>
-                If you are under 18, please use Prostuti with a parent or guardian's knowledge. A guardian can contact
+                If you are under 18, please use {siteName} with a parent or guardian's knowledge. A guardian can contact
                 us to see or delete their child's data.
             </p>
 
             <h2>Changes</h2>
             <p>
-                If we change this policy in a way that matters, we will post a notice in Prostuti before the change
+                If we change this policy in a way that matters, we will post a notice in {siteName} before the change
                 takes effect.
             </p>
         </LegalPage>

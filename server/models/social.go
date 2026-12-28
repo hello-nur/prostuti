@@ -147,19 +147,20 @@ var GroupReactions = []string{"helpful", "well_done"}
 
 // StudyGroupPost is a post in a study group, or a comment when it has a parent.
 type StudyGroupPost struct {
-	ID              int64         `json:"id"`
-	StudyGroupID    int64         `json:"study_group_id"`
-	UserID          int64         `json:"user_id"`
-	ParentID        *int64        `json:"parent_id"`
-	Kind            GroupPostKind `json:"kind"`
-	Body            string        `json:"body"`
-	BodyBn          *string       `json:"body_bn"`
-	ChapterID       *int64        `json:"chapter_id"`
-	QuestionID      *int64        `json:"question_id"`
-	BestID          *int64        `json:"best_id"`
-	BoardQuestionID *int64        `json:"board_question_id"`
-	PinnedAt        *time.Time    `json:"pinned_at"`
-	EditedAt        *time.Time    `json:"edited_at"`
+	ID           int64         `json:"id"`
+	StudyGroupID int64         `json:"study_group_id"`
+	UserID       int64         `json:"user_id"`
+	ParentID     *int64        `json:"parent_id"`
+	Kind         GroupPostKind `json:"kind"`
+	Body         string        `json:"body"`
+	// BodyBn is always empty now: a post stays in the language its writer sent it in. Older apps still ask for it.
+	BodyBn          *string    `json:"body_bn"`
+	ChapterID       *int64     `json:"chapter_id"`
+	QuestionID      *int64     `json:"question_id"`
+	BestID          *int64     `json:"best_id"`
+	BoardQuestionID *int64     `json:"board_question_id"`
+	PinnedAt        *time.Time `json:"pinned_at"`
+	EditedAt        *time.Time `json:"edited_at"`
 	// HiddenAt takes the post out of the group until staff have looked at it, and CheckedAt is when they put it back.
 	HiddenAt  *time.Time `json:"hidden_at"`
 	CheckedAt *time.Time `json:"checked_at"`

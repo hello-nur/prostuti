@@ -103,11 +103,15 @@
                 try {
                     english = localStorage.getItem('prostuti.language') === 'en';
                 } catch (e) {}
+                var siteName = ['Prostuti', 'প্রস্তুতি'];
+                try {
+                    siteName = JSON.parse(localStorage.getItem('prostuti.name')) || siteName;
+                } catch (e) {}
                 function say(en, bn) {
                     return english ? en : bn;
                 }
                 document.documentElement.lang = say('en', 'bn');
-                document.title = say('Practise offline · Prostuti', 'অফলাইনে অনুশীলন · প্রস্তুতি');
+                document.title = say('Practise offline · ' + siteName[0], 'অফলাইনে অনুশীলন · ' + siteName[1]);
                 document.getElementById('title').textContent = say('Practise offline', 'অফলাইনে অনুশীলন');
                 try {
                     saved = JSON.parse(localStorage.getItem('prostuti.offline') || '[]');

@@ -1,10 +1,9 @@
 import { Link } from '@inertiajs/react';
-import { useState } from 'react';
+import BookCover from '@/components/BookCover';
 import EmptyState from '@/components/EmptyState';
-import SubjectArt from '@/components/SubjectArt';
 import VersionSwitch from '@/components/VersionSwitch';
 import AppLayout from '@/layouts/AppLayout';
-import { coverOf, type Shelf } from '@/lib/books';
+import type { Shelf } from '@/lib/books';
 import { say, t } from '@/lib/lang';
 
 export default function Index({ subjects }: { subjects: Shelf[] }) {
@@ -13,9 +12,7 @@ export default function Index({ subjects }: { subjects: Shelf[] }) {
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h1 className="text-2xl font-bold">{t('Books')}</h1>
-                    <p className="mt-1 text-mute">
-                        {t('The official NCTB textbooks of your subjects. A book opens only when you press it.')}
-                    </p>
+                    <p className="mt-1 text-mute">{t('Take a book from the shelf to see its chapters and lessons.')}</p>
                 </div>
                 <VersionSwitch />
             </div>
@@ -26,48 +23,33 @@ export default function Index({ subjects }: { subjects: Shelf[] }) {
                     action={t('Subjects')}
                 />
             ) : (
-                <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                <ul className="mt-6 grid grid-cols-2 overflow-hidden rounded-2xl bg-shelf pt-6 pb-2 sm:grid-cols-3 lg:grid-cols-5">
                     {subjects.map((s) => (
                         <li key={s.slug}>
                             <Link
                                 href={`/books/${s.slug}`}
-                                className="card block h-full p-3 outline-none hover:border-pri/60 focus-visible:ring-2 focus-visible:ring-pri/40"
+                                className="group block outline-none"
+                                aria-label={`${say(s.name_en, s.name_bn)}, ${t('{0} chapters', s.chapters)}`}
                             >
-                                <Cover key={s.books[0].url} shelf={s} />
-                                <span className="mt-3 block leading-snug font-semibold">
+                                <span className="relative z-10 mx-auto block w-30 sm:w-34">
+                                    <BookCover
+                                        key={s.books[0].url}
+                                        shelf={s}
+                                        className="group-focus-visible:ring-4 group-focus-visible:ring-pri motion-safe:transition-transform motion-safe:group-hover:-translate-y-2"
+                                    />
+                                    <span className="absolute -top-2.5 -right-3 rounded-full bg-sun px-2.5 py-0.5 text-xs font-bold text-sun-ink shadow-sm">
+                                        {t('{0} chapters', s.chapters)}
+                                    </span>
+                                </span>
+                                <span className="shelf-board" aria-hidden="true" />
+                                <span className="block px-3 pt-2 pb-7 text-center leading-snug font-semibold group-hover:underline">
                                     {say(s.name_en, s.name_bn)}
                                 </span>
-                                {s.books[0].mb > 0 && (
-                                    <span className="text-sm text-mute">{t('{0} MB', s.books[0].mb)}</span>
-                                )}
                             </Link>
                         </li>
                     ))}
                 </ul>
             )}
         </AppLayout>
-    );
-}
-
-/** The book's cover, or the subject's drawing while Google Drive gives none. */
-function Cover({ shelf }: { shelf: Shelf }) {
-    const cover = coverOf(shelf.books[0]);
-    const [failed, setFailed] = useState(false);
-
-    return (
-        <span className="grid aspect-3/4 place-items-center overflow-hidden rounded-lg bg-line/50">
-            {cover && !failed ? (
-                <img
-                    src={cover}
-                    alt=""
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    className="size-full object-cover"
-                    onError={() => setFailed(true)}
-                />
-            ) : (
-                <SubjectArt slug={shelf.slug} icon={shelf.icon} className="h-18 w-24" />
-            )}
-        </span>
     );
 }

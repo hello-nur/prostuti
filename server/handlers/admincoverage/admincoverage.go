@@ -54,11 +54,13 @@ func (s *stock) add(o stock) {
 }
 
 type trackRow struct {
-	ID       int64        `json:"id"`
-	NameEn   string       `json:"name_en"`
-	NameBn   string       `json:"name_bn"`
-	Active   bool         `json:"active"`
-	Gaps     int          `json:"gaps"`
+	ID     int64  `json:"id"`
+	NameEn string `json:"name_en"`
+	NameBn string `json:"name_bn"`
+	Active bool   `json:"active"`
+	Gaps   int    `json:"gaps"`
+	// CanOpen is whether a hidden group may be opened: it has no gaps, or students had it before.
+	CanOpen  bool         `json:"can_open"`
 	Subjects []subjectRow `json:"subjects"`
 }
 
@@ -137,13 +139,18 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	opened, err := actions.TracksOpenedBefore(r)
+	if err != nil {
+		return web.Fail(err)
+	}
 	tree := []levelRow{}
 	all, counted := stock{}, map[int64]bool{}
 	for _, l := range levels {
 		level := levelRow{ID: l.ID, NameEn: l.NameEn, NameBn: l.NameBn, Tracks: []trackRow{}}
 		inLevel := map[int64]bool{}
 		for _, t := range l.Tracks {
-			track := trackRow{ID: t.ID, NameEn: t.NameEn, NameBn: t.NameBn, Active: t.Active, Gaps: gaps[t.ID], Subjects: []subjectRow{}}
+			track := trackRow{ID: t.ID, NameEn: t.NameEn, NameBn: t.NameBn, Active: t.Active, Gaps: gaps[t.ID],
+				CanOpen: gaps[t.ID] == 0 || opened[t.ID], Subjects: []subjectRow{}}
 			for _, s := range t.Subjects {
 				if row, ok := rows[s.ID]; ok && row.Chapters > 0 {
 					track.Subjects = append(track.Subjects, row)

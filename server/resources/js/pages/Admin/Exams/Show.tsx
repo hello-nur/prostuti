@@ -91,8 +91,8 @@ export default function Show({
                                         <MathText text={question.stem} />
                                     </p>
                                     <p className="mt-1 text-xs text-mute">
-                                        #{question.question_id} · {question.subject} · {question.chapter} · difficulty{' '}
-                                        {question.difficulty}
+                                        #{question.question_id} · {question.subject} · {question.chapter}
+                                        {question.difficulty > 0 && ` · difficulty ${question.difficulty}`}
                                         {question.status !== 'published' && (
                                             <span className="text-bad"> · no longer published</span>
                                         )}

@@ -14,8 +14,6 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
-	"app/lang"
-	"app/look"
 	"app/models"
 	"app/settings"
 )
@@ -115,27 +113,29 @@ func Circulars(r *web.Request) *web.Response {
 		}
 	}
 	tracks, err := db.Select[struct {
-		Slug  string
-		Level string
-		Name  string
-	}](r, `select t.slug, l.name_en as level, t.name_en as name from tracks t join levels l on l.id = t.level_id order by l.sort, t.sort`)
+		Slug    string
+		Level   string
+		LevelBn string
+		Name    string
+		NameBn  string
+	}](r, `select t.slug, l.name_en as level, l.name_bn as level_bn, t.name_en as name, t.name_bn from tracks t join levels l on l.id = t.level_id order by l.sort, t.sort`)
 	if err != nil {
 		return web.Fail(err)
 	}
 	options := make([]trackOption, len(tracks))
 	for i, t := range tracks {
-		options[i] = trackOption{Slug: t.Slug, Name: t.Level + " · " + t.Name, Selected: t.Slug == track}
+		options[i] = trackOption{Slug: t.Slug, Name: nameOf(r, t.Level, t.LevelBn) + " · " + nameOf(r, t.Name, t.NameBn), Selected: t.Slug == track}
 	}
-	head.Merge(r, head.Head{Title: cfg.Public.Circulars.Title, TitleTemplate: titles, Description: cfg.Public.Circulars.Description})
+	about := head.Head{Title: cfg.Public.Circulars.Title, TitleTemplate: titles, Description: cfg.Public.Circulars.Description}
 
-	return web.View("learn.circulars", struct {
+	return show(r, "learn.circulars", about, struct {
 		page
 		Circulars *pagination.Paginator[circularRow]
 		Upcoming  []circularRow
 		Tracks    []trackOption
 		Track     string
 		Kind      string
-	}{page{SignedIn: signedIn(r), Look: look.Of(r), Bangla: lang.Of(r) == lang.Bangla, Place: "exams"}, rows, upcoming, options, track, kind})
+	}{pageOf(r), rows, upcoming, options, track, kind})
 }
 
 // Circular is one circular's public page: dates, who it is for, and the official link.
@@ -165,24 +165,24 @@ func Circular(r *web.Request) *web.Response {
 	}
 	names := []string{}
 	if len(c.Tracks.V) > 0 {
-		names, err = db.Table("tracks").WhereIn("slug", c.Tracks.V).OrderBy("level_id").OrderBy("sort").Pluck[string](r, "name_en")
+		names, err = db.Table("tracks").WhereIn("slug", c.Tracks.V).OrderBy("level_id").OrderBy("sort").Pluck[string](r, nameOf(r, "name_en", "name_bn"))
 		if err != nil {
 			return web.Fail(err)
 		}
 	}
 	row := circularRowOf(r, c)
-	head.Merge(r, head.Head{
+	about := head.Head{
 		Title: fmt.Sprintf("%s · %s", c.TitleEn, c.Organisation), TitleTemplate: titles,
 		Description: fmt.Sprintf("%s circular: %s. Apply by %s. Official link, dates and free practice on Prostuti.", row.KindEn, c.TitleEn, row.Deadline),
-	})
+	}
 
-	return web.View("learn.circular", struct {
+	return show(r, "learn.circular", about, struct {
 		page
 		Circular circularRow
 		Tracks   []string
 		Learn    bool
 	}{
-		page:     page{SignedIn: signedIn(r), Look: look.Of(r), Bangla: lang.Of(r) == lang.Bangla, Place: "exams", Crumbs: []crumb{{"Circulars", "/circulars"}}},
+		page:     pageOf(r, crumb{"Circulars", "/circulars"}),
 		Circular: row, Tracks: names, Learn: cfg.Public.Learn.On,
 	})
 }

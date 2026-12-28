@@ -4,7 +4,9 @@ import (
 	"app/handlers/chatfiles"
 	"app/handlers/chatmessagereports"
 	"app/handlers/chatmessages"
+	"app/handlers/chatprivacy"
 	"app/handlers/chats"
+	"app/handlers/chattyping"
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -34,6 +36,7 @@ import (
 	"app/handlers/grouptasks"
 	"app/handlers/ieltsspeakings"
 	"app/handlers/inbox"
+	"app/handlers/labtries"
 	"app/handlers/parentcodes"
 	"app/handlers/paymentmessages"
 	"app/handlers/pushsubscriptions"
@@ -46,6 +49,7 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Post("/client-errors", api.ClientError).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-client-errors"))
 	route.Get("/help", api.Help).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-help"))
 	route.Get("/catalog", api.Catalog).Middleware(middleware.ThrottlePerMinute(30))
+	route.Get("/lab", api.Lab).Middleware(middleware.ThrottlePerMinute(60).WithBucket("api-lab"))
 	route.Get("/questions", api.Questions).Middleware(middleware.ThrottlePerMinute(60).WithBucket("api-questions"))
 	route.Post("/reports", api.Report).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-reports"))
 	// The app checks every subject of the student's group in one sync, and many students share a mobile network address.
@@ -66,7 +70,7 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Get("/group-files/{file}/{user}", groupfiles.ShowSigned).Name("api.group-files.show").
 		Middleware(middleware.ValidateSignature{}, middleware.ThrottlePerMinute(240).WithBucket("api-group-files"))
 
-	route.Middleware(auth.Via(api.User), middleware.ThrottlePerMinute(120).WithBucket("api-user"), gate.Seen{}).Group(func(route *routing.Router) {
+	route.Middleware(auth.Via(api.User), middleware.ThrottlePerMinute(120).WithBucket("api-user"), gate.Seen{}, gate.Visits{}).Group(func(route *routing.Router) {
 		route.Delete("/auth/token", api.Logout)
 		route.Get("/me", api.Me)
 		route.Get("/parent-code", parentcodes.Show)
@@ -129,11 +133,14 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Post("/battles/{battle}/start", api.StartBattle)
 		route.Post("/battles/{battle}/invites", api.InviteToBattle).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-battle-invites"))
 		route.Post("/battles/{battle}/attempt", api.PlayBattle)
+		route.Put("/chat-privacy", chatprivacy.Update)
 		route.Get("/chats", chats.Index).Middleware(middleware.ThrottlePerMinute(120).WithBucket("api-chat-views"))
 		route.Post("/chats", chats.Store).Middleware(middleware.ThrottlePerMinute(20).WithBucket("api-chat-starts"))
 		route.Get("/chats/{chat}", chats.Show).Middleware(middleware.ThrottlePerMinute(120).WithBucket("api-chat-views"))
 		route.Put("/chats/{chat}", chats.Update)
 		route.Post("/chats/{chat}/messages", chatmessages.Store).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-chat-messages")).Limits(chatmessages.Limits)
+		route.Post("/chats/{chat}/typing", chattyping.Store).Middleware(middleware.ThrottlePerMinute(40).WithBucket("api-chat-typing"))
+		route.Put("/chats/{chat}/messages/{message}", chatmessages.Update).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-chat-messages"))
 		route.Delete("/chats/{chat}/messages/{message}", chatmessages.Destroy)
 		route.Post("/chats/{chat}/messages/{message}/reports", chatmessagereports.Store).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-chat-reports"))
 		route.Post("/groups", api.CreateGroup).Middleware(middleware.ThrottlePerMinute(5).WithBucket("api-groups"))
@@ -200,6 +207,7 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Post("/support/{ticket}/replies", api.ReplyToSupportTicket).Middleware(middleware.ThrottlePerMinute(10).WithBucket("api-support-replies"))
 		route.Get("/daily", api.Daily).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-daily"))
 		route.Post("/daily/{day}/answers", api.DailyAnswers).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-daily-answers"))
+		route.Post("/lab/tries", labtries.Store).Middleware(middleware.ThrottlePerMinute(60).WithBucket("api-lab-tries"))
 		route.Get("/mastery", api.Mastery).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-mastery"))
 		route.Get("/routine", api.Routine).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-routine"))
 		route.Get("/circulars", api.Circulars).Middleware(middleware.ThrottlePerMinute(30).WithBucket("api-circulars"))

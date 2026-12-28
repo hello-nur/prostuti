@@ -31,11 +31,13 @@ const (
 	StudentsView     = "students.view"
 	StudentsEdit     = "students.edit"
 	StudentsBlock    = "students.block"
+	StudentsActivity = "students.activity"
 	StaffManage      = "staff.manage"
 	RolesManage      = "roles.manage"
 	SettingsEdit     = "settings.edit"
 	AISettings       = "ai.settings"
 	AuditView        = "audit.view"
+	LabManage        = "lab.manage"
 	HelpManage       = "help.manage"
 	SupportHandle    = "support.handle"
 	AnalyticsView    = "analytics.view"
@@ -48,6 +50,7 @@ const (
 	ChatsAnswer      = "chats.answer"
 	ChatsCheck       = "chats.check"
 	PaymentsManage   = "payments.manage"
+	WebsiteEdit      = "website.edit"
 )
 
 // Groups are the areas the Roles screen sorts its tick boxes into, in this order.
@@ -72,18 +75,21 @@ var All = []Permission{
 	{Key: ReportsHandle, Group: "questions", En: "Handle students' reports on questions", Bn: "প্রশ্ন নিয়ে শিক্ষার্থীদের অভিযোগ দেখা"},
 	{Key: AIDrafts, Group: "questions", En: "Make questions with AI", Bn: "এআই দিয়ে প্রশ্ন তৈরি"},
 	{Key: SyllabusEdit, Group: "syllabus", En: "Edit levels, groups, subjects and chapters", Bn: "স্তর, বিভাগ, বিষয় ও অধ্যায় সম্পাদনা"},
+	{Key: LabManage, Group: "syllabus", En: "Manage the 3D lab: its limits, experiments and results", Bn: "৩ডি ল্যাব পরিচালনা: সীমা, পরীক্ষা ও ফলাফল"},
 	{Key: ExamsManage, Group: "exams", En: "Manage live exams", Bn: "লাইভ পরীক্ষা পরিচালনা"},
 	{Key: NoticesManage, Group: "exams", En: "Manage notices", Bn: "নোটিশ পরিচালনা"},
 	{Key: ResultsManage, Group: "exams", En: "Manage board results", Bn: "বোর্ড ফলাফল পরিচালনা"},
 	{Key: StudentsView, Group: "people", En: "See students", Bn: "শিক্ষার্থীদের দেখা"},
 	{Key: StudentsEdit, Group: "people", En: "Edit students and set temporary passwords", Bn: "শিক্ষার্থীর তথ্য ও অস্থায়ী পাসওয়ার্ড"},
 	{Key: StudentsBlock, Group: "people", En: "Block and unblock accounts", Bn: "অ্যাকাউন্ট বন্ধ ও চালু করা"},
+	{Key: StudentsActivity, Group: "people", En: "See each student's activity, day by day", Bn: "প্রতিটি শিক্ষার্থীর দিনভিত্তিক কার্যক্রম দেখা"},
 	{Key: StaffManage, Group: "people", En: "Manage staff and give roles", Bn: "স্টাফ পরিচালনা ও রোল দেওয়া"},
 	{Key: RolesManage, Group: "people", En: "Edit roles and their permissions", Bn: "রোল ও অনুমতি সম্পাদনা"},
 	{Key: HelpManage, Group: "help", En: "Write help articles", Bn: "সহায়তা নিবন্ধ লেখা"},
 	{Key: SupportHandle, Group: "help", En: "Answer support tickets", Bn: "সহায়তা টিকিটের উত্তর"},
 	{Key: PaymentsManage, Group: "site", En: "Check payments, give free days, set plans and prices", Bn: "পেমেন্ট যাচাই, ফ্রি দিন দেওয়া, প্ল্যান ও দাম ঠিক করা"},
 	{Key: SettingsEdit, Group: "site", En: "Change site settings", Bn: "সাইটের সেটিংস পরিবর্তন"},
+	{Key: WebsiteEdit, Group: "site", En: "Change the website's name, logo and details", Bn: "ওয়েবসাইটের নাম, লোগো ও তথ্য পরিবর্তন"},
 	{Key: AISettings, Group: "site", En: "Change AI keys and limits", Bn: "এআই কী ও সীমা পরিবর্তন"},
 	{Key: AuditView, Group: "site", En: "Read the audit log", Bn: "অডিট লগ দেখা"},
 	{Key: AnalyticsView, Group: "site", En: "See analytics", Bn: "অ্যানালিটিক্স দেখা"},
@@ -92,8 +98,8 @@ var All = []Permission{
 	{Key: TeachersApprove, Group: "people", En: "Approve teachers and see every class", Bn: "শিক্ষক অনুমোদন ও সব ক্লাস দেখা"},
 	{Key: ClassesTeach, Group: "people", En: "Run own classes and set homework", Bn: "নিজের ক্লাস চালানো ও কাজ দেওয়া"},
 	{Key: CircularsManage, Group: "exams", En: "Post admission and job circulars", Bn: "ভর্তি ও চাকরির বিজ্ঞপ্তি প্রকাশ"},
-	{Key: ChatsAnswer, Group: "people", En: "Get messages from teachers, and write to any teacher", Bn: "শিক্ষকদের বার্তা পাওয়া ও যেকোনো শিক্ষককে লেখা"},
-	{Key: ChatsCheck, Group: "people", En: "Check reported chat messages, read teacher and student chats, set chat rules", Bn: "রিপোর্ট করা বার্তা দেখা, শিক্ষক ও শিক্ষার্থীর চ্যাট পড়া, চ্যাটের নিয়ম ঠিক করা"},
+	{Key: ChatsAnswer, Group: "people", En: "Get messages from teachers, and write to any teacher or student", Bn: "শিক্ষকদের বার্তা পাওয়া ও যেকোনো শিক্ষক বা শিক্ষার্থীকে লেখা"},
+	{Key: ChatsCheck, Group: "people", En: "Check reported chat messages, read all chats, set chat rules", Bn: "রিপোর্ট করা বার্তা দেখা, সব চ্যাট পড়া, চ্যাটের নিয়ম ঠিক করা"},
 	{Key: AdaptiveManage, Group: "questions", En: "Tune adaptive difficulty and switch it on per group", Bn: "অ্যাডাপ্টিভ কাঠিন্য ঠিক করা ও বিভাগে চালু করা"},
 }
 

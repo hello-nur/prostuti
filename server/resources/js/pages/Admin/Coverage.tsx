@@ -33,6 +33,8 @@ interface TrackRow {
     name_bn: string;
     active: boolean;
     gaps: number;
+    /** A hidden group can be opened when it has no gaps, or when students had it before. */
+    can_open: boolean;
     subjects: SubjectRow[];
 }
 
@@ -157,9 +159,9 @@ export default function Coverage({ levels, total, chapters, target, curricula, f
                                                 <button
                                                     type="button"
                                                     className="btn-soft ml-auto px-3 py-1 text-xs"
-                                                    disabled={!track.active && track.gaps > 0}
+                                                    disabled={!track.active && !track.can_open}
                                                     title={
-                                                        !track.active && track.gaps > 0
+                                                        !track.active && !track.can_open
                                                             ? 'Every chapter needs the target number of published questions first.'
                                                             : undefined
                                                     }

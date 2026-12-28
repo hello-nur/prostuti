@@ -29,6 +29,7 @@ type CurrentAffairsTopic struct {
 	Month     time.Time `json:"month"`
 	SubjectID int64     `json:"subject_id"`
 	Subject   string    `json:"subject"`
+	SubjectBn string    `json:"subject_bn"`
 	Questions int       `json:"questions"`
 }
 
@@ -38,10 +39,10 @@ func CurrentAffairs(ctx context.Context, subjectIDs []int64) ([]CurrentAffairsTo
 		return []CurrentAffairsTopic{}, nil
 	}
 
-	return db.Select[CurrentAffairsTopic](ctx, `select t.id as topic_id, t.name, t.month, s.id as subject_id, s.name_en as subject,
+	return db.Select[CurrentAffairsTopic](ctx, `select t.id as topic_id, t.name, t.month, s.id as subject_id, s.name_en as subject, s.name_bn as subject_bn,
 			cast(count(q.id) as integer) as questions
 		from topics t join chapters c on c.id = t.chapter_id join subjects s on s.id = c.subject_id
 		left join questions q on q.topic_id = t.id and q.status = ? and q.type = ? and `+models.VersionSQL("q")+`
 		where t.month is not null and s.id = any(cast(? as bigint[]))
-		group by t.id, t.name, t.month, s.id, s.name_en order by t.month desc, s.name_en`, models.Published, models.MCQ, models.StudyVersion(ctx), subjectIDs)
+		group by t.id, t.name, t.month, s.id, s.name_en, s.name_bn order by t.month desc, s.name_en`, models.Published, models.MCQ, models.StudyVersion(ctx), subjectIDs)
 }

@@ -74,7 +74,12 @@ function save() { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (
 const $ = (s, r) => (r || document).querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const bn = () => S.settings.lang === "bn";
-const L = (en, b) => (bn() ? b : en);
+/* The site's name, which an admin can change on the website, takes the place of Prostuti in the app's own texts. In Bangla
+   only the first "প্রস্তুতি" is the name, as in server/settings/website.go. */
+const brandEn = t => (S.brand ? t.replace(/Prostuti/g, () => S.brand.en) : t);
+const brandBn = t => (S.brand ? t.replace(/প্রস্তুতি(তে|র)?|Prostuti/, (_, end) =>
+  S.brand.bn + (!end || /[\u09be-\u09cc]$/.test(S.brand.bn) ? end || "" : end === "র" ? "-এর" : "-এ")) : t);
+const L = (en, b) => (!S.brand || !/Prostuti/.test(en) ? (bn() ? b : en) : bn() ? brandBn(b) : brandEn(en));
 const BD = "০১২৩৪৫৬৭৮৯";
 const N = x => (bn() ? String(x).replace(/\d/g, d => BD[d]) : String(x));
 const sn = id => (SUB[id] ? (bn() ? SUB[id].bn : SUB[id].en) : id);
@@ -140,13 +145,13 @@ function mergePacks() {
     const p = PACKS[sid], sub = SUB[sid]; if (!p || !sub) return;
     (p.ch || []).slice().sort((a, b) => a[0] - b[0]).forEach(c => { if (c[0] === sub.ch.length + 1) sub.ch.push(c[1]); });
     (p.q || []).forEach(r => {
-      const [sv, c, q, o, a, e] = r;
+      const [sv, c, q, o, a, e, past] = r;
       if (!(c >= 0 && c < sub.ch.length) || !Array.isArray(o) || o.length !== 4 || !(a >= 0 && a < 4)) return;
       const same = BANK_BY_STEM[stemKey(sid, q)];
-      if (same) { same.o = o; same.a = a; if (e) same.e = e; }
+      if (same) { same.o = o; same.a = a; same.past = past; if (e) same.e = e; }
       const id = same ? same.id : "s" + sv;
       TO_SRV[id] = sv; FROM_SRV[sv] = id;
-      if (!same) SRVQ.push({ id, s: sid, c, q, o, a, e: e || "", src: "server" });
+      if (!same) SRVQ.push({ id, s: sid, c, q, o, a, e: e || "", src: "server", past });
     });
     (p.x || []).forEach(x => {
       if (XTYPES.indexOf(x.t) < 0 || !(x.c >= 0 && x.c < sub.ch.length) || !Array.isArray(x.o) || !x.o.length) return;
@@ -189,6 +194,17 @@ const aiKeys = () => ({ key: apiKey(), groqKey: groqKey(), model: S.settings.mod
 const contentLang = (sid) => (sid === "ban" ? "bn" : sid === "eng" ? "en" : (P().version || "bn"));
 
 /* ---------------- stats ---------------- */
+/* The real exams a question came in, as badges such as RU-2021 or SSC · Dhaka Board 2023. The website's PastExamBadges writes the same. */
+const BOARD_BN = { Dhaka: "ঢাকা", Rajshahi: "রাজশাহী", Cumilla: "কুমিল্লা", Jashore: "যশোর", Chattogram: "চট্টগ্রাম", Barishal: "বরিশাল", Sylhet: "সিলেট", Dinajpur: "দিনাজপুর", Mymensingh: "ময়মনসিংহ", Madrasah: "মাদ্রাসা", Technical: "কারিগরি" };
+function pastExam(x) {
+  if (x.board) {
+    const exam = x.exam === "SSC" ? L("SSC", "এসএসসি") : x.exam === "HSC" ? L("HSC", "এইচএসসি") : x.exam;
+    return exam + " · " + L(x.board + " Board ", (BOARD_BN[x.board] || x.board) + " বোর্ড ") + x.year;
+  }
+  const name = (x.institution || x.exam) + "-" + x.year + (x.unit ? " · " + (/unit|ইউনিট/i.test(x.unit) ? x.unit : x.unit + L(" unit", " ইউনিট")) : "");
+  return x.exam === "Test exam" ? L("Test exam", "টেস্ট পরীক্ষা") + " · " + name : name;
+}
+const examBadges = list => (Array.isArray(list) && list.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">' + list.map(x => '<span class="pill sun">' + esc(pastExam(x)) + "</span>").join("") + "</div>" : "");
 function record(q, ok, choice) {
   const sv = TO_SRV[q.id];
   if (S.acct && sv && choice != null) { // sent with the next sync, so the website and leaderboards count it
@@ -301,6 +317,7 @@ function applyTheme() {
 }
 function render() {
   applyTheme();
+  closeLab();
   if (LOCKED) stack = [{ v: "who", p: (stack[0] && stack[0].v === "who" && stack[0].p) || {} }]; // nothing else opens until a PIN is given
   if (!LOCKED && !S.profile && (!stack.length || stack[0].v !== "onboard")) stack = [{ v: "onboard", p: { step: 0 } }];
   if (!stack.length) stack = [{ v: "home", p: {} }];
@@ -314,7 +331,7 @@ function render() {
   $("#app").innerHTML =
     (out.top === false ? "" : '<header class="top">' + lead + "<h1>" + (out.title || "") + "</h1>" + (out.right || "") + "</header>") +
     '<main class="' + (out.nav === false ? "noNav" : "") + '">' + out.html + "</main>" +
-    (out.nav === false ? "" : '<nav class="nav"><div class="in">' + tabs.map(t => '<button data-a="tab" data-v="' + t[0] + '" class="' + (root === t[0] ? "on" : "") + '">' + svg(t[0] === "subjects" ? "book" : t[0] === "progress" ? "prog" : t[0] === "tutor" ? "ai" : t[0]) + "<span>" + t[1] + "</span></button>").join("") + "</div></nav>");
+    (out.nav === false ? "" : '<nav class="nav"><div class="in">' + tabs.map(t => '<button data-a="tab" data-v="' + t[0] + '" class="' + (root === t[0] ? "on" : "") + '">' + svg(t[0] === "subjects" ? "book" : t[0] === "progress" ? "prog" : t[0] === "tutor" ? "ai" : t[0]) + "<span>" + t[1] + "</span></button>").join("") + "</div></nav>" + (S.acct && cur.v !== "tutor" ? chatBubble() : ""));
   if (out.after) out.after();
   syncBars();
 }
@@ -338,7 +355,7 @@ function openDrawer() {
   const p = P(), cur = stack[0].v;
   const it = (ic, t, a, v, on) => '<button class="di' + (on ? " on" : "") + '" data-a="dr" data-x="' + a + '"' + (v ? ' data-v="' + v + '"' : "") + '><span class="ic" aria-hidden="true">' + ic + "</span><span>" + t + "</span></button>";
   const m = document.createElement("div"); m.className = "drawer";
-  m.innerHTML = '<nav role="dialog" aria-modal="true" aria-label="' + L("Menu", "মেনু") + '"><div class="dh"><div class="lg" aria-hidden="true">প্র</div><b>' + (p.name ? esc(p.name) : "Prostuti") + "</b><span>" + esc(examLabel()) + "</span></div>" +
+  m.innerHTML = '<nav role="dialog" aria-modal="true" aria-label="' + L("Menu", "মেনু") + '"><div class="dh"><div class="lg" aria-hidden="true">' + ((S.brand && S.brand.letters) || "প্র") + '</div><b>' + (p.name ? esc(p.name) : brandEn("Prostuti")) + "</b><span>" + esc(examLabel()) + "</span></div>" +
     it("🏠", L("Home", "হোম"), "tab", "home", cur === "home") +
     it("📚", L("Subjects", "বিষয়সমূহ"), "tab", "subjects", cur === "subjects") +
     it("⏱", L("Mock test", "মডেল টেস্ট"), "tab", "mock", cur === "mock") +
@@ -348,6 +365,7 @@ function openDrawer() {
     (p.exam !== "JOB" ? it("✍", L("Creative questions (CQ)", "সৃজনশীল প্রশ্ন"), "pickCQ") : "") +
     it("✗", L("My mistakes", "আমার ভুলগুলো"), "mistakes") +
     it("★", L("Bookmarks", "বুকমার্ক"), "bookmarks") +
+    (labSubjects().length ? it("🧪", L("Science lab", "বিজ্ঞান ল্যাব"), "go", "lab") : "") +
     it("💬", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") + "<hr>" +
     (serverUrl() ? (S.acct
       ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") + it("🎯", L("Quests & badges", "কোয়েস্ট ও ব্যাজ"), "go", "quests") + it("🤝", L("Friends", "বন্ধুরা"), "go", "friends") + it("👥", L("Study groups", "স্টাডি গ্রুপ"), "go", "groups") + it("💬", L("Messages", "বার্তা") + (S.acct.chats ? " (" + N(S.acct.chats) + ")" : ""), "go", "dms") + it("⚔️", L("Live battle", "লাইভ ব্যাটল"), "go", "battles") + it("🏫", L("School battle", "স্কুল প্রতিযোগিতা"), "go", "schools") + it("📝", L("Write & get marked", "লিখে মূল্যায়ন"), "go", "cqbank") + it("📷", L("Snap a question", "প্রশ্নের ছবি তোলো"), "go", "snap") + it("🧑‍🏫", L("My classes", "আমার ক্লাস"), "go", "classes") +
@@ -479,6 +497,7 @@ VIEWS.home = function () {
     qaBtn("⏱", "#1a5fd0", L("Mock test", "মডেল টেস্ট"), "tabMock") +
     qaBtn("✨", "#7048e8", L("AI tutor", "AI শিক্ষক"), "tabTutor") +
     (p.exam === "JOB" ? qaBtn("📊", "#0ca678", L("Progress", "অগ্রগতি"), "tabProgress") : qaBtn("✍", "#0ca678", L("Creative (CQ)", "সৃজনশীল"), "pickCQ")) +
+    (labSubjects().length ? qaBtn("🧪", "#7048e8", L("Science lab", "বিজ্ঞান ল্যাব"), "openLab") : "") +
     qaBtn("✗", "#e03131", L("Mistakes", "ভুলগুলো"), "mistakes", dueIds().length) +
     qaBtn("★", "#f08c00", L("Bookmarks", "বুকমার্ক"), "bookmarks", S.bm.length) +
     qaBtn("💬", "#1098ad", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") +
@@ -523,7 +542,7 @@ async function syncDose() {
     const have = S.dose[set.day] || {};
     const qs = (set.questions || []).map(x => {
       const local = FROM_SRV[x.id];
-      return local && BYID[local] ? { id: local } : { id: "d" + x.id, s: x.subject, c: x.chapter - 1, q: x.q, o: x.options, a: x.answer, e: x.explanation || "", src: "server" };
+      return local && BYID[local] ? { id: local } : { id: "d" + x.id, s: x.subject, c: x.chapter - 1, q: x.q, o: x.options, a: x.answer, e: x.explanation || "", src: "server", past: x.sources };
     }).filter(q => q.id[0] !== "d" || (SUB[q.s] && Array.isArray(q.o) && q.o.length === 4));
     S.dose[set.day] = { qs, done: set.finished || !!have.done, ans: have.ans || [], unsent: !!have.unsent && !set.finished };
   });
@@ -917,7 +936,8 @@ VIEWS.quiz = function () {
       return '<button class="' + cls + (k === quiz.i ? " c" : "") + '" data-a="qJump" data-k="' + k + '" aria-label="Question ' + (k + 1) + '">' + N(k + 1) + "</button>";
     }).join("") + "</div>";
   }
-  if (q.src === "ai") html += '<div class="tiny mute" style="margin-bottom:-6px">✨ ' + (q.uv ? L("AI question · not double-checked", "AI প্রশ্ন · দ্বিতীয়বার যাচাই হয়নি") : L("AI question · answer checked by a second AI", "AI প্রশ্ন · উত্তর দ্বিতীয় AI দিয়ে যাচাই করা")) + "</div>";
+  if (q.src === "ai") html += '<div class="tiny mute" style="margin-bottom:-6px">✨ ' + (q.uv ? L("AI question", "AI প্রশ্ন") : L("AI question · answer checked by a second AI", "AI প্রশ্ন · উত্তর দ্বিতীয় AI দিয়ে যাচাই করা")) + "</div>";
+  if (practice || reveal) html += examBadges(q.past); // a running mock test does not say, since its answers could be looked up
   html += '<div class="qtext">' + mathHtml(q.q) + "</div>";
   it.perm.forEach((oi, k) => {
     let cls = "";
@@ -1055,7 +1075,7 @@ VIEWS.review = function (p) {
   const html = r.items.map((x, k) => {
     const q = BYID[x[0]]; if (!q) return "";
     const ch = x[2], ok = ch >= 0 && q.a === x[1][ch];
-    return '<div class="card"><div class="row small" style="margin-bottom:6px"><span class="pill ' + (ch < 0 ? "a" : ok ? "" : "r") + '">' + N(k + 1) + " · " + (ch < 0 ? L("Skipped", "বাদ") : ok ? L("Correct", "সঠিক") : L("Wrong", "ভুল")) + '</span><span class="mute grow" style="text-align:end">' + esc(sn(q.s)) + '</span></div><b style="display:block;margin-bottom:8px;white-space:pre-wrap">' + mathHtml(q.q) + "</b>" +
+    return '<div class="card"><div class="row small" style="margin-bottom:6px"><span class="pill ' + (ch < 0 ? "a" : ok ? "" : "r") + '">' + N(k + 1) + " · " + (ch < 0 ? L("Skipped", "বাদ") : ok ? L("Correct", "সঠিক") : L("Wrong", "ভুল")) + '</span><span class="mute grow" style="text-align:end">' + esc(sn(q.s)) + "</span></div>" + examBadges(q.past) + '<b style="display:block;margin-bottom:8px;white-space:pre-wrap">' + mathHtml(q.q) + "</b>" +
       x[1].map((oi, j) => '<div class="small" style="padding:4px 0;' + (oi === q.a ? "color:var(--ok);font-weight:700" : j === ch ? "color:var(--red);text-decoration:line-through" : "") + '">' + letter(j, q) + ") " + mathHtml(q.o[oi]) + "</div>").join("") +
       '<div class="explain small" style="margin-bottom:0">' + mathHtml(q.e) + "</div></div>";
   }).join("");
@@ -1091,7 +1111,7 @@ VIEWS.saved = function (p) {
     '<div class="list">' + ids.slice(0, 100).map(id => {
       const q = BYID[id], it = p.kind === "mis" && r[id];
       const when = !it ? "" : it.d <= k ? ' · <b style="color:var(--pri)">' + L("due", "আজ") + "</b>" : " · " + L("back " + it.d.slice(5), N(it.d.slice(8)) + " তারিখে");
-      return '<div class="li"><span class="t"><b>' + esc(q.q) + "</b><span>" + esc(sn(q.s)) + " · ✓ " + esc(q.o[q.a]) + when + "</span></span></div>";
+      return '<div class="li"><span class="t">' + examBadges(q.past) + "<b>" + esc(q.q) + "</b><span>" + esc(sn(q.s)) + " · ✓ " + esc(q.o[q.a]) + when + "</span></span></div>";
     }).join("") + "</div>";
   return { title, html };
 };
@@ -1358,7 +1378,7 @@ VIEWS.cqbank = function () {
   if (d == null) html += '<div class="empty"><span class="spin"></span></div>';
   else if (d.error) html += '<div class="empty"><div class="art">📡</div>' + esc(d.error) + "</div>";
   else if (!d.list.length) html += '<div class="empty">' + L("No creative questions for your group yet.", "তোমার গ্রুপের জন্য এখনো সৃজনশীল প্রশ্ন নেই।") + "</div>";
-  else html += d.list.map((q, i) => '<button class="card" style="width:100%;text-align:start;display:block" data-a="cqWrite" data-i="' + i + '"><span class="tiny mute">' + esc(q.subject + " · " + q.chapter) + '</span><div class="small" style="margin-top:4px">' + esc(preview(q.stem)) + "</div></button>").join("");
+  else html += d.list.map((q, i) => '<button class="card" style="width:100%;text-align:start;display:block" data-a="cqWrite" data-i="' + i + '"><span class="tiny mute">' + esc((bn() ? q.subject_bn || q.subject : q.subject) + " · " + q.chapter) + "</span>" + examBadges(q.past_exams) + '<div class="small" style="margin-top:4px">' + esc(preview(q.stem)) + "</div></button>").join("");
   return {
     title, nav: false, html,
     after: () => {
@@ -1376,7 +1396,7 @@ ACT.cqWrite = d => { const q = cqBankCache && cqBankCache.list[Number(d.i)]; if 
 VIEWS.cqwrite = function (p) {
   const q = p.q, title = L("Your answer", "তোমার উত্তর");
   if (p.result) return cqResult(p.result, title);
-  const html = '<div class="card cq">' + (q.stem.indexOf("$") < 0 ? md(q.stem) : mathHtml(q.stem)) + (q.image ? '<img src="' + esc(q.image) + '" alt="" style="max-width:100%;margin-top:8px">' : "") + "</div>" +
+  const html = '<div class="card cq">' + examBadges(q.past_exams) + (q.stem.indexOf("$") < 0 ? md(q.stem) : mathHtml(q.stem)) + (q.image ? '<img src="' + esc(q.image) + '" alt="" style="max-width:100%;margin-top:8px">' : "") + "</div>" +
     (q.parts || []).map((x, i) => '<div class="card"><b>' + esc(x.label) + ") " + mathHtml(x.prompt) + ' <span class="pill">' + N(x.marks) + '</span></b><textarea class="in" id="cqa' + (i + 1) + '" rows="4" style="margin-top:8px" placeholder="' + L("Your answer", "তোমার উত্তর") + '"></textarea>' +
       '<button class="btn line" style="margin-top:6px" data-a="cqPhoto" data-n="' + (i + 1) + '">' + (p.photos[i + 1] ? "✅ " + L("Photo added", "ছবি যোগ হয়েছে") : "📷 " + L("Add a photo of your handwriting", "হাতের লেখার ছবি দাও")) + "</button></div>").join("") +
     (p.sending ? '<div class="card row"><span class="spin"></span><b>' + L("Marking your answer…", "মূল্যায়ন হচ্ছে…") + "</b></div>" : '<button class="btn block" data-a="cqSend">' + L("Mark my answer", "মূল্যায়ন করো") + "</button>");
@@ -1433,9 +1453,9 @@ VIEWS.snap = function (p) {
   } else if (s.status === "pending") html = '<div class="card row"><span class="spin"></span><b>' + L("Reading your question…", "তোমার প্রশ্ন পড়া হচ্ছে…") + "</b></div>";
   else if (s.status === "failed") html = '<div class="card">' + L("We could not read a question in this photo. Try again with the page flat, in good light. It does not count against today's limit.", "এই ছবিতে প্রশ্ন পড়া যায়নি। পাতা সমান রেখে ভালো আলোয় আবার চেষ্টা করো। আজকের সীমায় গণনা হবে না।") + '</div><button class="btn block" data-a="snapNew">' + L("Try again", "আবার চেষ্টা") + "</button>";
   else {
-    html = '<div class="card cq">' + (s.chapter ? '<div class="tiny mute">' + esc((s.subject ? s.subject.name_en + " · " : "") + s.chapter.number + ". " + s.chapter.name) + "</div>" : "") + "<b>" + esc(s.read || "") + "</b><h3>" + L("Step by step", "ধাপে ধাপে") + "</h3>" + md(s.steps || "") +
+    html = '<div class="card cq">' + (s.chapter ? '<div class="tiny mute">' + esc((s.subject ? (bn() ? s.subject.name_bn : s.subject.name_en) + " · " : "") + s.chapter.number + ". " + s.chapter.name) + "</div>" : "") + "<b>" + esc(s.read || "") + "</b><h3>" + L("Step by step", "ধাপে ধাপে") + "</h3>" + md(s.steps || "") +
       (s.answer ? '<p class="small" style="background:var(--pri-soft);padding:8px;border-radius:10px"><b>' + L("Answer: ", "উত্তর: ") + "</b>" + esc(s.answer) + "</p>" : "") + "</div>";
-    html += (s.similar || []).map((it, i) => '<div class="card"><div class="small"><b>' + N(i + 1) + ".</b> " + esc(it.stem) + ' <span class="pill' + (it.unreviewed ? " r" : "") + '">' + (it.unreviewed ? L("AI-made, not yet checked", "এআই-তৈরি, যাচাই হয়নি") : L("From the bank", "প্রশ্ন ব্যাংক")) + "</span></div>" +
+    html += (s.similar || []).map((it, i) => '<div class="card"><div class="small"><b>' + N(i + 1) + ".</b> " + esc(it.stem) + ' <span class="pill' + (it.unreviewed ? " r" : "") + '">' + (it.unreviewed ? L("AI-made", "এআই-তৈরি") : L("From the bank", "প্রশ্ন ব্যাংক")) + "</span></div>" +
       it.options.map((o, j) => '<button class="btn line block" style="margin-top:6px;text-align:start' + (p.picked && p.picked[i] != null ? (j === it.answer ? ";border-color:var(--pri);background:var(--pri-soft)" : j === p.picked[i] ? ";border-color:var(--red)" : "") : "") + '" data-a="snapTry" data-i="' + i + '" data-j="' + j + '">' + esc(o) + "</button>").join("") +
       (p.picked && p.picked[i] != null && it.explanation ? '<p class="small mute">💡 ' + esc(it.explanation) + "</p>" : "") + "</div>").join("");
     html += '<button class="btn block" data-a="snapNew">📷 ' + L("Snap another", "আরেকটি") + "</button>";
@@ -1557,12 +1577,12 @@ function pdfDoc(title, body) {
     "h1{font-size:17pt;margin:0 0 2px;color:#0b5d45}h2{font-size:14pt;margin:16px 0 6px}.meta{color:#555;font-size:9.5pt;margin-bottom:14px;border-bottom:2px solid #0b5d45;padding-bottom:6px}" +
     ".q{font-weight:700;margin-top:12px}.box{border:1px solid #d6d6d6;border-radius:8px;padding:9px 12px;margin:8px 0;white-space:pre-wrap;page-break-inside:avoid}.u{background:#eef6f2}" +
     ".ok{color:#0a7a45;font-weight:700}.no{color:#c0262f;text-decoration:line-through}.foot{margin-top:20px;color:#888;font-size:8.5pt;border-top:1px solid #ddd;padding-top:6px}</style></head><body>" +
-    "<h1>" + esc(title) + '</h1><div class="meta">Prostuti · ' + esc(p.name || "") + " · " + esc(examLabel()) + " · " + esc(new Date().toLocaleDateString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric" })) + "</div>" +
+    "<h1>" + esc(title) + '</h1><div class="meta">' + brandEn("Prostuti") + ' · ' + esc(p.name || "") + " · " + esc(examLabel()) + " · " + esc(new Date().toLocaleDateString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric" })) + "</div>" +
     body + '<div class="foot">' + L("Made with Prostuti exam prep. AI content may contain mistakes — check with your textbook.", "Prostuti দিয়ে তৈরি। AI কনটেন্টে ভুল থাকতে পারে — পাঠ্যবই মিলিয়ে নাও।") + "</div></body></html>";
 }
 function exportPDF(title, body) {
   const html = pdfDoc(title, body);
-  const name = ("Prostuti - " + title).replace(/[\\/:*?"<>|]+/g, " ").slice(0, 80);
+  const name = (brandEn("Prostuti") + " - " + title).replace(/[\\/:*?"<>|]+/g, " ").slice(0, 80);
   if (window.AndroidBridge && window.AndroidBridge.printHtml) {
     window.AndroidBridge.printHtml(name, html);
     toast(L("Choose “Save as PDF” on the next screen", "পরের স্ক্রিনে “Save as PDF” বেছে নাও"));
@@ -1962,8 +1982,8 @@ async function syncPacks(force) {
     PACKS[sid] = {
       v: r.data.version,
       ch: (r.data.chapters || []).map(c => [c.number, c.name]),
-      q: (r.data.questions || []).filter(x => !x.type || x.type === "mcq").map(x => [x.id, x.chapter - 1, x.q, x.options, x.answer, x.explanation || ""]),
-      x: (r.data.questions || []).filter(x => XTYPES.indexOf(x.type) >= 0).map(x => ({ sv: x.id, c: x.chapter - 1, t: x.type, q: x.q, o: x.options || [], a: x.answer, e: x.explanation || "", ids: x.option_ids || [], img: x.images || [], au: x.audio || "", pairs: x.pairs || [] })),
+      q: (r.data.questions || []).filter(x => !x.type || x.type === "mcq").map(x => [x.id, x.chapter - 1, x.q, x.options, x.answer, x.explanation || ""].concat(x.sources ? [x.sources] : [])),
+      x: (r.data.questions || []).filter(x => XTYPES.indexOf(x.type) >= 0).map(x => ({ sv: x.id, c: x.chapter - 1, t: x.type, q: x.q, o: x.options || [], a: x.answer, e: x.explanation || "", ids: x.option_ids || [], img: x.images || [], au: x.audio || "", pairs: x.pairs || [], past: x.sources })),
       cards: (r.data.cards || []).map(k => [k.chapter - 1, k.topic, k.body_en, k.body_bn, k.formula || "", (k.video && k.video.url) || ""]),
       sheets: (r.data.chapters || []).filter(c => c.sheet).map(c => [c.number - 1, c.sheet])
     };
@@ -1984,6 +2004,111 @@ async function syncTemplates(force) {
   S.tpl = (r.data.mock_templates || []).map(t => ({ id: t.id, track: t.track, name_en: t.name_en, name_bn: t.name_bn, duration_minutes: t.duration_minutes, negative_mark: t.negative_mark, total: t.total, parts: t.parts || [] }));
   S.tplAt = Date.now();
 }
+/* ---- the 3D science lab: its rules and experiments are kept for offline use. A practice counts on the phone at once and
+   on the account when there is internet; the smaller of the two limits stops the student. ---- */
+const LKEY = "prostuti_lab";
+let LAB = {};
+try { LAB = JSON.parse(localStorage.getItem(LKEY) || "{}") || {}; } catch (e) { LAB = {}; }
+const saveLab = () => { try { localStorage.setItem(LKEY, JSON.stringify(LAB)); } catch (e) { /* storage full: the lab is loaded again next time */ } };
+async function syncLab(force) {
+  if (!force && Date.now() - (LAB.at || 0) < 6 * 3600000) return false;
+  const r = await api("GET", "/lab" + (LAB.experiments ? "?version=" + encodeURIComponent(LAB.rules.version || "") : ""));
+  if (r.status !== 200 || !r.data) return false;
+  const before = JSON.stringify(LAB.rules), rules = r.data;
+  if (rules.experiments) LAB.experiments = rules.experiments;
+  delete rules.experiments;
+  // While the lab is off the server names no version, and the experiments kept here still have the one they had.
+  if (!rules.version && LAB.rules) rules.version = LAB.rules.version;
+  LAB.rules = rules; LAB.at = Date.now(); saveLab();
+  return before !== JSON.stringify(rules);
+}
+const labStage = () => (P().exam === "ADM" ? "adm" : P().exam === "SSC" ? "ssc" : "hsc");
+function labSubjects() {
+  const rules = LAB.rules;
+  if (!rules || rules.who === "off" || !LAB.experiments || !S.profile) return [];
+  const mine = [trackSlug(), accountTrack()], stage = labStage();
+  return rules.subjects.filter(s => s.tracks.indexOf(mine[0]) >= 0 || s.tracks.indexOf(mine[1]) >= 0)
+    .map(s => ({ key: s.key, name: s.name, rule: s, experiments: LAB.experiments.filter(e => e.subject === s.key && e.stages.indexOf(stage) >= 0) }))
+    .filter(s => s.experiments.length);
+}
+const hasPlus = () => !!(S.acct && S.acct.plus && new Date(S.acct.plus) > new Date());
+const labUser = () => (S.acct && S.acct.user ? S.acct.user.id : 0);
+/* What is left today by the count on this phone: { subject: number, or null without a limit }. */
+function labLeft() {
+  const all = (LAB.tries || []).filter(t => t.day === bdDay() && t.by === labUser()), key = hasPlus() ? "plus_per_day" : "free_per_day";
+  const left = {};
+  labSubjects().forEach(s => {
+    const rests = [[LAB.rules[key], all.length], [s.rule[key], all.filter(t => t.subject === s.key).length]].filter(x => x[0]).map(x => Math.max(0, x[0] - x[1]));
+    // The account also knows what was done on the website and on other phones.
+    const seen = LAB.seen && LAB.seen.day === bdDay() && LAB.seen.by === labUser() ? LAB.seen.left[s.key] : null;
+    if (typeof seen === "number") rests.push(Math.max(0, seen - all.filter(t => !t.sent && t.subject === s.key).length));
+    left[s.key] = rests.length ? Math.min.apply(null, rests) : null;
+  });
+  return left;
+}
+/* Sends the practices the account does not have yet, and gives what the server says is left. */
+async function sendLab() {
+  if (!S.acct) return null;
+  const by = labUser(), waiting = (LAB.tries || []).filter(t => t.by === by && !t.sent).slice(0, 200);
+  const r = await api("POST", "/lab/tries", { tries: waiting.map(t => ({ ref: t.ref, subject: t.subject, experiment: t.experiment, day: t.day })) });
+  if (r.status !== 200 || !r.data) return null;
+  waiting.forEach(t => { t.sent = true; });
+  LAB.seen = { day: bdDay(), by, left: r.data.left };
+  saveLab();
+  return r.data.left;
+}
+function labTried(subject, experiment) {
+  const today = bdDay();
+  LAB.tries = (LAB.tries || []).filter(t => t.day === today || (!t.sent && t.by && t.day >= bdDay(-7)));
+  LAB.tries.push({ ref: Date.now().toString(36) + Math.random().toString(36).slice(2, 12), subject, experiment, day: today, by: labUser() });
+  saveLab();
+  return sendLab().then(left => left || labLeft(), labLeft);
+}
+let lab = null;
+function closeLab() { if (lab) { lab.destroy(); lab = null; } }
+/* three.js and the lab are read from the app only when the lab opens. */
+const loadOnce = src => new Promise((ok, no) => {
+  if (document.querySelector('script[src="' + src + '"]')) return ok();
+  const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s);
+});
+ACT.openLab = () => go("lab");
+VIEWS.lab = function () {
+  const title = L("Science lab", "বিজ্ঞান ল্যাব"), subjects = labSubjects();
+  const note = (text, button) => ({ title, html: '<div class="card" style="text-align:center"><p>' + text + "</p>" + (button || "") + "</div>" });
+  if (!subjects.length) return note(L("The science lab is not open for your group right now.", "তোমার গ্রুপের জন্য বিজ্ঞান ল্যাব এখন খোলা নেই।"));
+  if (LAB.rules.who === "paid" && !hasPlus())
+    return note(L("The science lab comes with Prostuti Plus.", "বিজ্ঞান ল্যাব প্রস্তুতি প্লাসের সঙ্গে পাওয়া যায়।"), S.acct
+      ? '<button class="btn" data-a="openWebPath" data-v="/plus">' + L("See Prostuti Plus", "প্রস্তুতি প্লাস দেখো") + "</button>"
+      : '<button class="btn" data-a="toAccount">' + L("Sign in", "সাইন ইন করো") + "</button>");
+  return {
+    title, nav: false,
+    html: '<p class="small mute" style="margin:0 0 10px">' + L("This is a simulation. Never try these at home.", "এটি সিমুলেশন। বাসায় কখনো এসব করবে না।") + '</p><div id="lab"><div class="card" style="text-align:center">' + L("Setting up the lab…", "ল্যাব সাজানো হচ্ছে…") + "</div></div>",
+    after: () => startLab(subjects),
+  };
+};
+async function startLab(subjects) {
+  const host = $("#lab"), here = () => host.isConnected && !lab;
+  try { await loadOnce("vendor/three/three.min.js"); await loadOnce("lab/lab.js"); } catch (e) { /* told below */ }
+  if (!here()) return;
+  if (!window.THREE || !window.ProstutiLab) {
+    host.innerHTML = '<div class="card">' + L("This phone's browser part is too old for the lab. Update “Android System WebView” in the Play Store and try again.", "এই ফোনের ব্রাউজার অংশ ল্যাবের জন্য পুরোনো। Play Store থেকে “Android System WebView” আপডেট করে আবার চেষ্টা করো।") + "</div>";
+    return;
+  }
+  const left = labLeft(), bar = $(".top");
+  host.style.setProperty("--lab-top", (bar ? bar.offsetHeight : 0) + "px");
+  lab = window.ProstutiLab(window.THREE).mount(host, {
+    lang: bn() ? "bn" : "en", bnDigits: bn(), stage: labStage(), negative: defaultNeg(),
+    subjects: subjects.map(s => ({ key: s.key, name: s.name, left: left[s.key], experiments: s.experiments })),
+    onTry: labTried,
+    onMore: S.acct && !hasPlus() && LAB.rules.more ? () => openWeb("/plus") : undefined,
+  });
+  const mine = lab;
+  // The website may have counted practices too, and an admin may have changed the rules since the last sync.
+  const real = await sendLab().catch(() => null);
+  if (lab !== mine) return;
+  if (real) lab.setLeft(real);
+  if (await syncLab(true).catch(() => false) && lab === mine) render();
+}
 const packCount = () => Object.values(PACKS).reduce((n, p) => n + ((p && p.q) || []).length, 0);
 
 /* ---- account: profile, notices badge, offline answers and bookmarks ---- */
@@ -1991,6 +2116,7 @@ async function syncMe() {
   const r = await api("GET", "/me");
   if (r.status !== 200 || !r.data || !S.acct) return;
   S.acct.user = r.data.user; S.acct.unread = r.data.unread_notices || 0; S.acct.inbox = r.data.unread_inbox || 0; S.acct.chats = r.data.unread_chats || 0;
+  S.acct.plus = r.data.plus_until || "";
   S.acct.experiments = r.data.experiments || []; // A/B switches this student sees
   pushSetup();
   if (S.admin && S.admin.real) return false; // the owner is previewing another group on this phone
@@ -2053,8 +2179,9 @@ async function syncAll(manual) {
     const packs = await syncPacks(manual);
     if (packs.failed) ok = false;
     await syncTemplates(manual);
+    await syncLab(manual);
     if (S.acct && await syncMe()) { moved = true; if ((await syncPacks(manual)).failed) ok = false; await syncTemplates(manual); }
-    if (S.acct) { if (!(await syncAccount())) ok = false; if (S.acct) { try { await syncDose(); await syncMastery(); await syncRoutine(); } catch (e) { ok = false; } } }
+    if (S.acct) { if (!(await syncAccount())) ok = false; if (S.acct) { try { await syncDose(); await sendLab(); await syncMastery(); await syncRoutine(); } catch (e) { ok = false; } } }
     await sendErrors().catch(() => {});
     if (ok) S.lastSync = Date.now();
     save();
@@ -2267,7 +2394,7 @@ function xQuestion() {
   const x = xquiz.items[xquiz.i], res = xquiz.done[xquiz.i];
   const name = XNAME[x.t] || ["", ""];
   let html = '<div class="qhead"><span class="pill">' + N(xquiz.i + 1) + " / " + N(xquiz.items.length) + '</span><span class="small mute grow">' + esc(L(name[0], name[1])) + " · " + esc(SUB[x.s].ch[x.c] || "") + "</span></div>";
-  html += '<div class="qtext">' + mathHtml(x.q) + "</div>";
+  html += examBadges(x.past) + '<div class="qtext">' + mathHtml(x.q) + "</div>";
   if (x.au) html += '<audio controls preload="none" src="' + esc(x.au) + '" style="width:100%;margin-bottom:10px"></audio>';
   const tf = k => (x.t === "truefalse" ? [L("True", "সত্য"), L("False", "মিথ্যা")][k] : "");
   if (x.t === "picture" || x.t === "truefalse" || x.t === "listening") {
@@ -2466,7 +2593,7 @@ VIEWS.examrun = function () {
       (shown ? '<div class="stat"><div><b>' + N(a.score) + "</b><span>" + L("score", "নম্বর") + "</span></div><div><b>" + N(a.correct) + "</b><span>" + L("correct", "সঠিক") + "</span></div><div><b>" + N(a.wrong) + "</b><span>" + L("wrong", "ভুল") + "</span></div></div>"
         : '<p class="small mute">' + L("Scores, answers and ranks open when the exam ends for everyone, so nobody can share the answers.", "সবার পরীক্ষা শেষ হলে নম্বর, উত্তর ও র‍্যাঙ্ক খুলবে, যাতে কেউ উত্তর ছড়াতে না পারে।") + "</p>") +
       '<div class="grid2" style="margin-top:10px">' + (a.exam_id ? '<button class="btn line" data-a="exRanks" data-id="' + a.exam_id + '" data-t="' + title + '">' + L("Ranks", "র‍্যাঙ্ক") + "</button>" : "") + '<button class="btn" data-a="exDone">' + L("Done", "শেষ") + "</button></div></div>" +
-      (shown ? qs.map((q, k) => '<div class="card"><div class="small mute">' + N(k + 1) + '</div><div class="qtext" style="margin-top:0">' + esc(q.stem) + "</div>" + q.options.map((o, j) => '<div class="opt ' + (o.is_correct ? "ok" : q.chosen === o.id ? "no" : "") + '" style="cursor:default"><span class="b">' + exLetter(j, q.stem) + "</span><span>" + esc(o.text) + "</span></div>").join("") + (q.explanation ? '<div class="explain">' + esc(q.explanation) + "</div>" : "") + (S.acct ? '<button class="linkbtn small" data-a="gpShare" data-id="' + q.id + '">' + L("Share with a group", "গ্রুপে শেয়ার করো") + "</button>" : "") + "</div>").join("") : "");
+      (shown ? qs.map((q, k) => '<div class="card"><div class="small mute">' + N(k + 1) + "</div>" + examBadges(q.sources) + '<div class="qtext" style="margin-top:0">' + esc(q.stem) + "</div>" + q.options.map((o, j) => '<div class="opt ' + (o.is_correct ? "ok" : q.chosen === o.id ? "no" : "") + '" style="cursor:default"><span class="b">' + exLetter(j, q.stem) + "</span><span>" + esc(o.text) + "</span></div>").join("") + (q.explanation ? '<div class="explain">' + esc(q.explanation) + "</div>" : "") + (S.acct ? '<button class="linkbtn small" data-a="gpShare" data-id="' + q.id + '">' + L("Share with a group", "গ্রুপে শেয়ার করো") + "</button>" : "") + "</div>").join("") : "");
     return { title, nav: false, html };
   }
   const q = qs[examRun.i]; if (!q) return { title, html: "" };
@@ -2665,7 +2792,13 @@ ACT.grReport = d => ask(L("Report this group?", "গ্রুপটি রিপ
    whom, and whether they type or send ready-made messages. An open chat asks for news every few seconds. ---- */
 let chatCache = null, chatNow = null, chatTimer = null, chatOlder = 0, chatText = "", chatOut = [], chatFile = null, chatErr = "";
 const chatButton = id => '<button class="btn line" data-a="chStart" data-id="' + id + '">💬 ' + L("Message", "বার্তা") + "</button>";
-const chatTime = at => new Date(at).toLocaleString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+// The way to the chats: a round button over the bottom bar, with how many have something new.
+function chatBubble() {
+  const n = S.acct.chats || 0, name = L("Messages", "বার্তা");
+  return '<button class="bubble" data-a="go" data-v="dms" aria-label="' + name + (n ? L(", " + N(n) + " new", ", " + N(n) + "টি নতুন") : "") + '"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 3C6.8 3 3 6.7 3 11.400c0 2.500 1.100 4.700 2.900 6.200V21l3.100-1.700c.9.300 1.900.4 3 .4 5.200 0 9-3.700 9-8.300S17.200 3 12 3Z" fill="currentColor"/><path d="M8 11.500h.01M12 11.500h.01M16 11.500h.01" stroke="var(--pri)" stroke-width="2.4" stroke-linecap="round"/></svg>' + (n ? "<b>" + N(n) + "</b>" : "") + "</button>";
+}
+const upAm = s => s.replace(/[ap]m$/, x => x.toUpperCase());
+const chatTime = at => upAm(new Date(at).toLocaleString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true }));
 const chatWords = m => esc(bn() && m.body_bn ? m.body_bn : m.body);
 function openChat(id) { chatNow = null; chatOlder = 0; chatText = ""; chatOut = []; chatFile = null; chatErr = ""; go("dm", { id: Number(id) }); }
 ACT.chOpen = d => openChat(d.id);
@@ -2677,14 +2810,15 @@ VIEWS.dms = function () {
   if (d == null) html = '<div class="empty"><span class="spin"></span></div>';
   else if (d.error) html = '<div class="empty"><div class="art">📡</div>' + esc(d.error) + "</div>";
   else {
-    html = d.chats.length ? '<div class="list card" style="padding:0">' + d.chats.map(c => '<button class="li" data-a="chOpen" data-id="' + c.id + '"><span class="t"><b>' + esc(c.name) + '</b><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (c.mine ? L("You: ", "তুমি: ") : "") + (c.type === "file" ? "📎 " + (c.body ? "" : L("Photo or file", "ছবি বা ফাইল")) : "") + chatWords(c) + '</span></span><span class="tiny mute">' + chatTime(c.last_at) + "</span>" + (c.unread ? '<span class="pill r">' + N(c.unread) + "</span>" : "") + "</button>").join("") + "</div>" : '<div class="empty"><div class="art">💬</div>' + L("No messages yet.", "এখনো কোনো বার্তা নেই।") + "</div>";
-    html += '<div class="card"><h3 style="margin:0">' + L("New chat", "নতুন চ্যাট") + "</h3>" + (d.contacts.length ? d.contacts.map(c => '<div class="li" style="padding:9px 0"><span class="t"><b>' + esc(c.name) + "</b><span>" + (c.kind === "class" ? L("Teacher", "শিক্ষক") + " · " + esc(c.about) : L("Friend", "বন্ধু")) + "</span></span>" + chatButton(c.user_id) + "</div>").join("")
+    html = d.chats.length ? '<div class="list card" style="padding:0">' + d.chats.map(c => '<button class="li" data-a="chOpen" data-id="' + c.id + '">' + chatFace(c.name, c.online) + '<span class="t"><b>' + esc(c.name) + '</b><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (c.mine ? L("You: ", "তুমি: ") : "") + (c.type === "file" ? "📎 " + (c.body ? "" : L("Photo or file", "ছবি বা ফাইল")) : "") + chatWords(c) + '</span><span class="tiny' + (c.online ? " here" : "") + '" style="display:block">' + chatHere(c) + '</span></span><span class="tiny mute">' + chatLast(c.last_at) + "</span>" + (c.unread ? '<span class="pill r">' + N(c.unread) + "</span>" : "") + "</button>").join("") + "</div>" : '<div class="empty"><div class="art">💬</div>' + L("No messages yet.", "এখনো কোনো বার্তা নেই।") + "</div>";
+    html += '<div class="card"><h3 style="margin:0">' + L("New chat", "নতুন চ্যাট") + "</h3>" + (d.contacts.length ? d.contacts.map(c => '<div class="li" style="padding:9px 0">' + chatFace(c.name) + '<span class="t"><b>' + esc(c.name) + "</b><span>" + (c.kind === "class" ? L("Teacher", "শিক্ষক") + " · " + esc(c.about) : L("Friend", "বন্ধু")) + "</span></span>" + chatButton(c.user_id) + "</div>").join("")
       : '<p class="small mute">' + L("You can write to your friends and to the teachers of your classes.", "তুমি তোমার বন্ধুদের ও তোমার ক্লাসের শিক্ষকদের লিখতে পারো।") + '</p><button class="btn line block" data-a="go" data-v="friends">' + L("Find friends", "বন্ধু খোঁজো") + "</button>") + "</div>";
   }
   return {
     title, nav: false, html,
+    right: d && d.privacy ? '<button class="iconbtn" data-a="chPrivacy" aria-label="' + L("My chat privacy", "আমার চ্যাটের গোপনীয়তা") + '">⚙️</button>' : "",
     after: () => {
-      if (d != null) return;
+      if (d != null) { chatMine = d; return; }
       const who = S.acct.token;
       api("GET", "/chats").then(r => {
         if (!S.acct || S.acct.token !== who) return;
@@ -2694,6 +2828,24 @@ VIEWS.dms = function () {
       });
     }
   };
+};
+// What the people someone chats with see, and whether friends can write to them.
+let chatMine = null;
+ACT.chPrivacy = () => {
+  const p = chatMine.privacy, box = (k, name, off) => '<label class="row" style="margin:12px 0;align-items:flex-start"><input type="checkbox" id="cp_' + k + '" style="width:22px;height:22px;flex:none"' + (p[k] ? " checked" : "") + "><span><b>" + name + '</b><span class="small mute" style="display:block">' + off + "</span></span></label>";
+  modal('<h3 style="margin:0">' + L("My chat privacy", "আমার চ্যাটের গোপনীয়তা") + "</h3>" +
+    box("presence", L("Show when I am online", "আমি অনলাইনে থাকলে দেখাও"), L("Off: people you chat with do not see Online or your last seen time.", "বন্ধ থাকলে যাদের সাথে চ্যাট করো তারা অনলাইন বা শেষ কখন ছিলে তা দেখবে না।")) +
+    box("receipts", L("Show when I have read a message", "আমি বার্তা পড়েছি কি না দেখাও"), L("Off: people you chat with do not see the two ticks.", "বন্ধ থাকলে যাদের সাথে চ্যাট করো তারা দুই টিক দেখবে না।")) +
+    (p.whom === "friends" ? box("writes", L("Friends can chat with me", "বন্ধুরা আমার সাথে চ্যাট করতে পারবে"), L("Off: you and your friends cannot write to each other.", "বন্ধ থাকলে তুমি ও তোমার বন্ধুরা একে অপরকে লিখতে পারবে না।")) : "") +
+    '<p class="small mute">' + L("Prostuti admins always see these.", "প্রস্তুতির অ্যাডমিনরা এগুলো সবসময় দেখতে পায়।") + (chatMine.team_reads ? " " + L("To keep everyone safe, they can also read chats.", "সবার নিরাপত্তার জন্য তারা চ্যাটও পড়তে পারে।") : "") + "</p>" +
+    '<button class="btn block" data-a="chPrivacySave">' + L("Save", "সেভ করো") + '</button><button class="btn line block" style="margin-top:8px" data-a="closeModal">' + L("Cancel", "বাতিল") + "</button>");
+};
+ACT.chPrivacySave = async (d, b) => {
+  const p = { presence: $("#cp_presence").checked, receipts: $("#cp_receipts").checked };
+  if ($("#cp_writes")) p.writes = $("#cp_writes").checked;
+  b.disabled = true; const r = await api("PUT", "/chat-privacy", p); b.disabled = false;
+  if (r.status < 200 || r.status >= 300) return toast(apiErr(r));
+  closeModal(); toast(L("Saved", "সেভ হয়েছে")); render();
 };
 let chatAsk = 0;
 async function chatLook(id) {
@@ -2707,53 +2859,121 @@ async function chatLook(id) {
   if (JSON.stringify(chatNow) === before) return;
   chatDraw();
 }
-// Draws the chat again and keeps what the student is typing and where they are reading.
+const chatEnd = () => window.scrollTo(0, document.body.scrollHeight);
+const chatLow = () => window.scrollY + window.innerHeight > document.body.scrollHeight - 160;
+let chatFoot = "", chatFirst = 0;
+// Draws only what changed, so that the box, its keyboard and a half-written Bangla word stay as they are.
 function chatDraw() {
-  const el = $("#chText"), writing = el && document.activeElement === el;
-  const y = window.scrollY, low = y + window.innerHeight > document.body.scrollHeight - 160;
-  render();
-  if (writing && $("#chText")) $("#chText").focus();
-  window.scrollTo(0, low ? document.body.scrollHeight : y);
+  const log = $("#dmLog"), c = chatNow;
+  if (!log || !c || c.error) { render(); chatEnd(); return; }
+  const low = chatLow(), y = window.scrollY, tall = document.body.scrollHeight, first = chatFirst;
+  log.innerHTML = dmLog(c);
+  $("#dmSub").textContent = dmSub(c);
+  const foot = dmFoot(c);
+  if (foot !== chatFoot) {
+    const writing = document.activeElement === $("#chText");
+    $("#dmFoot").innerHTML = chatFoot = foot;
+    dmBind();
+    if (writing && $("#chText")) $("#chText").focus();
+  } else dmText();
+  // Someone reading older messages stays where they are, also when even older ones come in above.
+  if (low) chatEnd(); else window.scrollTo(0, first !== chatFirst ? y + document.body.scrollHeight - tall : y);
 }
 // A photo or file on a message, and when it is deleted.
 function chatFileHtml(m) {
   const f = m.file; if (!f) return "";
-  if (f.gone) return '<i class="mute">⏱ ' + (f.image ? L("This photo was deleted.", "ছবিটি মুছে গেছে।") : L("This file was deleted.", "ফাইলটি মুছে গেছে।")) + "</i>";
-  return (f.image ? '<img src="' + esc(f.url) + '" alt="' + esc(f.name) + '" width="' + f.width + '" height="' + f.height + '" style="display:block;max-width:100%;width:auto;height:auto;max-height:320px;border-radius:12px">' : "<b>📎 " + esc(f.name) + "</b>") +
-    '<span class="tiny mute" style="display:block;margin-top:4px">' + L("Will be deleted on " + chatTime(f.expires_at), chatTime(f.expires_at) + "-এ মুছে যাবে") + "</span>";
+  if (f.gone) return '<i class="dim">⏱ ' + (f.image ? L("This photo was deleted.", "ছবিটি মুছে গেছে।") : L("This file was deleted.", "ফাইলটি মুছে গেছে।")) + "</i>";
+  return (f.image ? '<img data-a="chPhoto" data-id="' + m.id + '" src="' + esc(f.url) + '" alt="' + esc(f.name) + '" width="' + f.width + '" height="' + f.height + '">' : "<b>📄 " + esc(f.name) + "</b>") +
+    '<span class="when">' + L("Will be deleted on " + chatTime(f.expires_at), chatTime(f.expires_at) + "-এ মুছে যাবে") + "</span>";
 }
-const chatWaiting = (o, i) => '<div style="justify-self:end;max-width:85%"><div class="card" style="margin:0;white-space:pre-line;overflow-wrap:anywhere;padding:10px 14px;opacity:.7;background:var(--pri-soft,var(--card))">' + (o.file ? (o.file.image ? '<img src="' + o.file.data + '" alt="" style="display:block;max-width:100%;max-height:320px;border-radius:12px">' : "📎 " + esc(o.file.name)) : "") + esc(o.text) + '</div><span class="tiny mute">' +
-  (o.failed ? L("Not sent", "পাঠানো যায়নি") + ' <button class="linkbtn small" data-a="chAgain" data-i="' + i + '">' + L("Send again", "আবার পাঠাও") + '</button> <button class="linkbtn small" data-a="chDrop" data-i="' + i + '">' + L("Remove", "বাদ দাও") + "</button>" : L("Sending…", "পাঠানো হচ্ছে…")) + "</span></div>";
+const chatClock = at => upAm(new Date(at).toLocaleTimeString(bn() ? "bn-BD" : "en-GB", { hour: "numeric", minute: "2-digit", hour12: true }));
+function chatDay(at) {
+  const day = new Date(at), ago = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(day).setHours(0, 0, 0, 0)) / 86400000);
+  return ago === 0 ? L("Today", "আজ") : ago === 1 ? L("Yesterday", "গতকাল") : day.toLocaleDateString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "long" });
+}
+// The time of a message today, and the day of an older one.
+const chatLast = at => chatDay(at) === L("Today", "আজ") ? chatClock(at) : chatDay(at);
+const chatFace = (name, online) => '<span class="face" aria-hidden="true">' + esc(Array.from(name)[0] || "").toUpperCase() + (online ? "<i></i>" : "") + "</span>";
+const TICK = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12.5 7 17.5 16.5 7"/>', SEEN_TICK = '<path d="M11.5 16.5 12.500 17.5 22 7"/>';
+const chatTick = seen => '<span role="img" aria-label="' + (seen ? L("Seen", "দেখেছে") : L("Sent", "পাঠানো হয়েছে")) + '">' + TICK + (seen ? SEEN_TICK : "") + "</svg></span>";
+const chatWaiting = (o, i) => '<div class="dmrow me end"><div class="msg dm u' + (o.file && o.file.image ? " pic" : "") + '" style="opacity:.7">' + (o.file ? (o.file.image ? '<img src="' + o.file.data + '" alt="">' : "📄 " + esc(o.file.name) + " ") : "") + esc(o.text) + (o.failed ? "" : '<span class="at">' + L("Sending…", "পাঠানো হচ্ছে…") + "</span>") + "</div>" +
+  (o.failed ? '<span class="tiny mute">' + L("Not sent", "পাঠানো যায়নি") + ' <button class="linkbtn small" data-a="chAgain" data-i="' + i + '">' + L("Send again", "আবার পাঠাও") + '</button> <button class="linkbtn small" data-a="chDrop" data-i="' + i + '">' + L("Remove", "বাদ দাও") + "</button></span>" : "") + "</div>";
+// Messages of one writer within five minutes stand close together, and the last one points to its writer.
+const chatTogether = (a, b) => a && b && a.mine === b.mine && new Date(b.created_at) - new Date(a.created_at) < 300000 && chatDay(a.created_at) === chatDay(b.created_at);
+const chatHere = c => !c.shown ? L("Last seen is hidden", "শেষ কখন ছিল তা লুকানো") : c.online ? L("Online", "অনলাইন") : !c.last_seen_at ? L("Offline", "অফলাইন")
+  : L("Last seen ", "শেষ দেখা গেছে ") + chatDay(c.last_seen_at) + ", " + chatClock(c.last_seen_at);
+const dmSub = c => c.typing ? L("typing…", "লিখছে…") : [c.team && L("Prostuti team", "প্রস্তুতি টিম"), !c.stopped && chatHere(c)].filter(Boolean).join(" · ");
+const chatRead = () => L("To keep everyone safe, Prostuti admins can read the messages in this chat.", "সবার নিরাপত্তার জন্য প্রস্তুতির অ্যাডমিনরা এই চ্যাটের বার্তা পড়তে পারে।");
+function dmLog(c) {
+  chatFirst = c.messages.length ? c.messages[0].id : 0;
+  return (c.more ? '<button class="btn line" style="align-self:center;min-height:40px;margin-bottom:10px" data-a="chOlder">' + L("Show older messages", "পুরোনো বার্তা দেখাও") + "</button>" : "") +
+    '<p class="dmnote">' + (c.team_reads ? chatRead() : c.kind === "class" ? L("To keep students safe, the Prostuti team can read chats between teachers and students.", "শিক্ষার্থীদের নিরাপত্তার জন্য প্রস্তুতি টিম শিক্ষক ও শিক্ষার্থীর চ্যাট পড়তে পারে।") : L("If someone reports a message, the Prostuti team can read it.", "কেউ কোনো বার্তা রিপোর্ট করলে প্রস্তুতি টিম সেটি পড়তে পারে।")) + (c.typed ? " " + L("No phone numbers, emails or links.", "ফোন নম্বর, ইমেইল বা লিংক দেওয়া যাবে না।") : "") + "</p>" +
+    c.messages.map((m, i) => {
+      const before = c.messages[i - 1], end = !chatTogether(m, c.messages[i + 1]), pic = m.file && m.file.image && !m.file.gone;
+      return (!before || chatDay(before.created_at) !== chatDay(m.created_at) ? '<span class="dmday">' + chatDay(m.created_at) + "</span>" : "") +
+        '<div class="dmrow ' + (m.mine ? "me" : "") + (end ? " end" : "") + '"><button class="msg dm ' + (m.mine ? "u" : "a") + (pic ? " pic" : "") + '" data-a="chMore" data-id="' + m.id + '">' + chatFileHtml(m) + "<span>" + chatWords(m) + '</span><span class="at">' + (m.edited ? L("edited", "সম্পাদিত") + " · " : "") + chatClock(m.created_at) + (m.mine ? chatTick(m.id <= c.seen_id) : "") + "</span></button>" +
+        (m.hidden ? '<div class="tiny mute">' + L("Only you can see this. Our team is checking it.", "শুধু তুমি এটি দেখছ। আমাদের টিম যাচাই করছে।") + "</div>" : "") + (m.worry ? '<div class="card small" style="margin:6px 0 0">' + esc(bn() ? c.help_bn : c.help_en) + "</div>" : "") + "</div>";
+    }).join("") + chatOut.map(chatWaiting).join("") + (c.typing ? '<div class="dmrow end"><div class="msg dm a dots" aria-label="' + L("typing…", "লিখছে…") + '"><i></i><i></i><i></i></div></div>' : "");
+}
+// The box to write in. What is in it stays out of this text, so that writing does not draw it again.
+function dmFoot(c) {
+  if (c.stopped) return '<div class="card row" style="margin:0"><span class="grow small">' + L("You stopped messages in this chat.", "তুমি এই চ্যাটে বার্তা বন্ধ করেছ।") + '</span><button class="btn line" data-a="chStop" data-on="">' + L("Allow again", "আবার চালু করো") + "</button></div>";
+  if (!c.open) return '<div class="card small mute" style="margin:0;text-align:center">' + L("You cannot write in this chat right now.", "এই চ্যাটে এখন লেখা যাবে না।") + "</div>";
+  const write = L("Write a message", "বার্তা লেখো"), send = L("Send", "পাঠাও"), add = L("Send a photo or file", "ছবি বা ফাইল পাঠাও");
+  return (chatErr ? '<p class="dmbad" role="alert">' + esc(chatErr) + "</p>" : "") +
+    (c.typed ? "" : '<p class="tiny mute" style="margin:0 0 6px;text-align:center">' + L("Tap a message to send it", "পাঠাতে একটি বার্তায় চাপ দাও") + "</p>") +
+    (chatFile && c.files ? '<div class="card row" style="margin:0 0 8px;padding:8px">' + (chatFile.image ? '<img src="' + chatFile.data + '" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px">' : '<span style="font-size:28px">📄</span>') + '<span class="grow small" style="overflow-wrap:anywhere"><b>' + esc(chatFile.name) + '</b><span class="tiny mute" style="display:block">' + L("Photos and files are deleted after " + N(c.files.hours) + " hours.", "ছবি ও ফাইল " + N(c.files.hours) + " ঘণ্টা পর মুছে যায়।") + '</span></span><button class="iconbtn" data-a="chNoFile" aria-label="' + L("Remove", "বাদ দাও") + '">✕</button></div>'
+      : '<div id="dmReady" class="' + (c.typed ? "line" : "") + '">' + c.ready.map((m, i) => '<button class="chip" data-a="chReady" data-i="' + i + '">' + esc(bn() ? m.bn : m.en) + "</button>").join("") + "</div>") +
+    (c.typed ? '<div class="dmbox"><div class="in2"><textarea id="chText" rows="1" maxlength="1000" aria-label="' + write + '" placeholder="' + write + '"></textarea>' + (c.files && c.files.types.some(x => x === "jpg" || x === "pdf") ? '<button class="iconbtn" data-a="chFile" aria-label="' + add + '">📎</button>' : "") + '</div><button class="dmsend" data-a="chSend" aria-label="' + send + '"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.500 20.500 21.500 12 3.500 3.500 5 10.500 14 12 5 13.500z"/></svg></button></div>' : "");
+}
+let chatTold = 0;
+// Puts what is written in the box, makes the box as high as its lines, and offers ready messages only while it is empty.
+function dmText() {
+  const el = $("#chText"); if (!el) return;
+  if (el.value !== chatText) el.value = chatText;
+  el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 128) + "px";
+  if ($("#dmReady")) $("#dmReady").hidden = !!chatText;
+  $(".dmsend").disabled = !chatText.trim() && !chatFile;
+}
+function dmBind() {
+  const el = $("#chText"); if (!el) return;
+  dmText();
+  el.oninput = () => {
+    const low = chatLow();
+    chatText = el.value; dmText();
+    if (low) chatEnd();
+    if (chatText && chatNow && Date.now() - chatTold > 3000) { chatTold = Date.now(); api("POST", "/chats/" + chatNow.id + "/typing"); }
+  };
+  // The keyboard takes half the screen: the last message moves up with the box.
+  el.onfocus = () => { if (chatLow()) setTimeout(chatEnd, 300); };
+  $(".dmsend").onpointerdown = e => e.preventDefault(); // keeps the keyboard open
+}
 function chatStop() { clearInterval(chatTimer); chatTimer = null; }
 VIEWS.dm = function (p) {
   const c = chatNow, title = c && c.name ? esc(c.name) : L("Messages", "বার্তা");
   if (!S.acct) return needAcct(title);
-  let html;
-  if (!c) html = '<div class="empty"><span class="spin"></span></div>';
-  else if (c.error) html = '<div class="empty"><div class="art">📡</div>' + esc(c.error) + "</div>";
-  else {
-    const last = c.messages[c.messages.length - 1], one = L("Messages here", "এখানকার বার্তা");
-    html = '<p class="tiny mute" style="text-align:center">' + (c.kind === "class" ? L("To keep students safe, the Prostuti team can read chats between teachers and students.", "শিক্ষার্থীদের নিরাপত্তার জন্য প্রস্তুতি টিম শিক্ষক ও শিক্ষার্থীর চ্যাট পড়তে পারে।") : L("If someone reports a message, the Prostuti team can read it.", "কেউ কোনো বার্তা রিপোর্ট করলে প্রস্তুতি টিম সেটি পড়তে পারে।")) + "</p>" +
-      (c.more ? '<button class="btn line block" data-a="chOlder">' + L("Show older messages", "পুরোনো বার্তা দেখাও") + "</button>" : "") +
-      '<div role="log" aria-label="' + one + '" style="display:grid;gap:8px;margin:10px 0">' + c.messages.map(m => '<div style="justify-self:' + (m.mine ? "end" : "start") + ';max-width:85%"><button class="card" style="display:block;margin:0;border:0;text-align:start;white-space:pre-line;overflow-wrap:anywhere;padding:10px 14px' + (m.mine ? ";background:var(--pri-soft,var(--card))" : "") + '" data-a="chMore" data-id="' + m.id + '">' + chatFileHtml(m) + chatWords(m) + '</button><span class="tiny mute">' + chatTime(m.created_at) + (m.mine && m === last && c.seen_id >= m.id ? " · " + L("Seen", "দেখেছে") : "") + "</span>" +
-        (m.hidden ? '<div class="tiny mute">' + L("Only you can see this. Our team is checking it.", "শুধু তুমি এটি দেখছ। আমাদের টিম যাচাই করছে।") + "</div>" : "") + (m.worry ? '<div class="card small" style="margin:6px 0 0">' + esc(bn() ? c.help_bn : c.help_en) + "</div>" : "") + "</div>").join("") + chatOut.map(chatWaiting).join("") + "</div>";
-    if (c.stopped) html += '<div class="card row"><span class="grow small">' + L("You stopped messages in this chat.", "তুমি এই চ্যাটে বার্তা বন্ধ করেছ।") + '</span><button class="btn line" data-a="chStop" data-on="">' + L("Allow again", "আবার চালু করো") + "</button></div>";
-    else if (!c.open) html += '<div class="card small mute">' + L("You cannot write in this chat right now.", "এই চ্যাটে এখন লেখা যাবে না।") + "</div>";
-    else html += '<div class="card">' + (chatErr ? '<p class="small" role="alert" style="margin:0 0 8px;color:var(--red)">' + esc(chatErr) + "</p>" : "") + '<div class="row' + (c.typed ? '" style="gap:8px;overflow-x:auto;padding-bottom:4px"' : ' wrap" style="gap:8px"') + '>' + c.ready.map((m, i) => '<button class="chip" style="flex:none" data-a="chReady" data-i="' + i + '">' + esc(bn() ? m.bn : m.en) + "</button>").join("") + "</div>" +
-      (chatFile ? '<div class="row small" style="margin-top:10px"><span class="grow" style="overflow-wrap:anywhere">📎 ' + esc(chatFile.name) + '</span><button class="linkbtn small" data-a="chNoFile">' + L("Remove", "বাদ দাও") + "</button></div>" : "") +
-      (c.typed ? '<div class="row" style="margin-top:10px">' + (c.files ? '<button class="iconbtn" data-a="chFile" aria-label="' + L("Send a photo or file", "ছবি বা ফাইল পাঠাও") + '">📎</button>' : "") + '<textarea id="chText" class="in grow" rows="2" maxlength="1000" aria-label="' + L("Write a message", "বার্তা লেখো") + '" placeholder="' + L("Write a message", "বার্তা লেখো") + '">' + esc(chatText) + '</textarea><button class="btn" data-a="chSend">' + L("Send", "পাঠাও") + '</button></div><div class="tiny mute" style="margin-top:6px">' + L("No phone numbers, emails or links.", "ফোন নম্বর, ইমেইল বা লিংক দেওয়া যাবে না।") + (c.files ? " " + L("Photos and files are deleted after " + N(c.files.hours) + " hours.", "ছবি ও ফাইল " + N(c.files.hours) + " ঘণ্টা পর মুছে যায়।") : "") + "</div>" : "") + "</div>";
-    html += '<div class="row" style="justify-content:center"><button class="linkbtn small" data-a="chMute">' + (c.muted ? L("Turn notifications on", "নোটিফিকেশন চালু করো") : L("Mute", "নোটিফিকেশন বন্ধ করো")) + "</button>" + (c.stopped ? "" : '<button class="linkbtn small" data-a="chStop" data-on="1">' + L("Stop messages", "বার্তা বন্ধ করো") + "</button>") + "</div>";
-  }
+  const ready = c && !c.error;
+  chatFoot = ready ? dmFoot(c) : "";
   return {
-    title, nav: false, html,
+    title: ready ? '<span class="dmwho">' + chatFace(c.name) + "<span>" + title + '<small id="dmSub">' + dmSub(c) + "</small></span></span>" : title, nav: false,
+    right: ready ? '<button class="iconbtn" data-a="chMenu" aria-label="' + L("Chat options", "চ্যাটের অপশন") + '">⋮</button>' : "",
+    html: !c ? '<div class="empty"><span class="spin"></span></div>' : c.error ? '<div class="empty"><div class="art">📡</div>' + esc(c.error) + "</div>"
+      : '<div id="dmLog" role="log" aria-label="' + L("Messages here", "এখানকার বার্তা") + '">' + dmLog(c) + '</div><div id="dmFoot">' + chatFoot + "</div>",
     after: () => {
-      const el = $("#chText"); if (el) el.oninput = () => { chatText = el.value; };
-      const last = c && c.messages && c.messages.length ? c.messages[c.messages.length - 1].id : 0;
-      if (last && p.last !== last) { p.last = last; window.scrollTo(0, document.body.scrollHeight); }
-      if (!c) chatLook(p.id);
+      if (ready) { dmBind(); chatEnd(); } else if (!c) chatLook(p.id);
       if (!chatTimer) chatTimer = setInterval(() => { const cur = stack[stack.length - 1]; if (!cur || cur.v !== "dm") return chatStop(); if (!document.hidden && !chatOut.some(o => !o.failed)) chatLook(cur.p.id); }, 3000);
     }
   };
+};
+ACT.chMenu = () => choices(esc(chatNow.name), [
+  [chatNow.muted ? L("Turn notifications on", "নোটিফিকেশন চালু করো") : L("Mute", "নোটিফিকেশন বন্ধ করো"), () => ACT.chMute()],
+  ...(chatNow.stopped ? [] : [[L("Stop messages", "বার্তা বন্ধ করো"), () => ACT.chStop({ on: "1" })]])
+]);
+// A photo over the whole screen; a tap closes it.
+ACT.chPhoto = d => {
+  const m = chatNow.messages.find(x => x.id === Number(d.id)); if (!m || !m.file) return;
+  modal('<img src="' + esc(m.file.url) + '" alt="' + esc(m.file.name) + '" data-a="closeModal" style="width:100%;height:100%;object-fit:contain">');
+  $(".modal").classList.add("photo");
 };
 const chatDo = async (method, path, body, ok) => {
   const id = chatNow.id, r = await api(method, "/chats/" + id + path, body);
@@ -2764,12 +2984,12 @@ const chatDo = async (method, path, body, ok) => {
 };
 // Messages show at once and go to the server one after another, so that they arrive in order.
 let dmBusy = false;
-function chatAdd(o) { chatErr = ""; chatOut.push(o); chatDraw(); window.scrollTo(0, document.body.scrollHeight); chatPush(); }
+function chatAdd(o) { chatErr = ""; chatOut.push(o); chatDraw(); chatEnd(); chatPush(); }
 async function chatPush() {
   const o = chatOut.find(x => !x.failed), id = chatNow && chatNow.id, list = chatOut;
   if (dmBusy || !o || !id) return;
   dmBusy = true; chatAsk++;
-  const r = await api("POST", "/chats/" + id + "/messages", o.body, o.file ? 90000 : 30000);
+  const r = await api("POST", "/chats/" + id + "/messages", Object.assign({ lang: bn() ? "bn" : "en", told: true }, o.body), o.file ? 90000 : 30000);
   dmBusy = false;
   if (chatOut !== list) return chatPush(); // another chat is open now
   if (r.status === 201) { list.splice(list.indexOf(o), 1); await chatLook(id); }
@@ -2784,7 +3004,7 @@ async function chatPush() {
 ACT.chReady = d => { const i = Number(d.i), m = chatNow.ready[i]; chatAdd({ ready: true, text: bn() ? m.bn : m.en, body: { ready: i } }); };
 ACT.chSend = () => {
   const text = $("#chText").value.trim(), file = chatFile; if (!text && !file) return;
-  chatText = ""; chatFile = null;
+  chatText = ""; chatFile = null; chatTold = 0;
   chatAdd({ text, file, body: file ? { body: text, name: file.name, data: file.data } : { body: text } });
 };
 ACT.chAgain = d => { chatOut[d.i].failed = false; chatDraw(); chatPush(); };
@@ -2798,9 +3018,10 @@ ACT.chFile = () => {
     if (!chatErr) chatFile = f;
     chatDraw();
   };
+  const may = chatNow.files.types;
   choices(L("Send a photo or file", "ছবি বা ফাইল পাঠাও"), [
-    ["🖼️ " + L("Photo", "ছবি"), () => pickPhoto(d => got(d && { name: "photo.jpg", data: d, image: true }))],
-    ["📄 PDF", () => pickPdf(chatNow.files.mb, got)]
+    ...(may.includes("jpg") ? [["🖼️ " + L("Photo", "ছবি"), () => pickPhoto(d => got(d && { name: "photo.jpg", data: d, image: true }))]] : []),
+    ...(may.includes("pdf") ? [["📄 PDF", () => pickPdf(chatNow.files.mb, got)]] : [])
   ]);
 };
 // Asks for a PDF. The phone's own picker says when a file is too large by sending its name alone.
@@ -2818,8 +3039,9 @@ ACT.chMute = () => chatDo("PUT", "", { muted: !chatNow.muted });
 ACT.chStop = d => d.on ? ask(L("Stop messages with " + chatNow.name + "?", chatNow.name + "-এর সাথে বার্তা বন্ধ করবে?"), L("Nobody can write in this chat until you allow it again. We do not tell them.", "তুমি আবার চালু না করা পর্যন্ত এই চ্যাটে কেউ লিখতে পারবে না। আমরা তাকে জানাব না।"), L("Stop messages", "বার্তা বন্ধ করো"), () => chatDo("PUT", "", { stopped: true }), true) : chatDo("PUT", "", { stopped: false });
 ACT.chMore = d => {
   const m = chatNow.messages.find(x => x.id === Number(d.id)); if (!m) return;
-  const open = m.file && !m.file.gone ? [[m.file.image ? L("See the photo larger", "ছবিটি বড় করে দেখো") : L("Open the file", "ফাইলটি খোলো"), () => { if (NB && NB.openUrl) NB.openUrl(m.file.url); else window.open(m.file.url, "_blank", "noopener"); }]] : [];
-  choices(m.mine ? L("Your message", "তোমার বার্তা") : esc(chatNow.name), [...open, m.mine
+  const words = bn() && m.body_bn ? m.body_bn : m.body, open = m.file && !m.file.gone ? [[m.file.image ? L("See the photo larger", "ছবিটি বড় করে দেখো") : L("Open the file", "ফাইলটি খোলো"), () => { if (NB && NB.openUrl) NB.openUrl(m.file.url); else window.open(m.file.url, "_blank", "noopener"); }]] : [];
+  choices(m.mine ? L("Your message", "তোমার বার্তা") : esc(chatNow.name), [...open, ...(words && navigator.clipboard ? [[L("Copy", "কপি করো"), () => navigator.clipboard.writeText(words).then(() => toast(L("Copied", "কপি হয়েছে")), () => {})]] : []),
+    ...(m.editable ? [[L("Edit", "সম্পাদনা"), () => askText(L("Change your message", "তোমার বার্তা বদলাও"), words, L("Save", "সংরক্ষণ"), v => (v || m.file) && chatDo("PUT", "/messages/" + m.id, { body: v }))]] : []), m.mine
     ? [L("Delete for both", "দুজনের কাছ থেকেই মুছে ফেলো"), () => chatDo("DELETE", "/messages/" + m.id)]
     : [L("Report and stop messages", "রিপোর্ট করো ও বার্তা বন্ধ করো"), () => askText(L("What is wrong with this message? (optional)", "বার্তাটিতে সমস্যা কী? (না লিখলেও চলবে)"), "", L("Report", "রিপোর্ট"), v => chatDo("POST", "/messages/" + m.id + "/reports", { reason: v.slice(0, 300) }, L("Thank you. Our team will look at it.", "ধন্যবাদ। আমাদের টিম দেখবে।")))]]);
 };
@@ -3010,7 +3232,7 @@ function groupPost(g, p, parent, queue) {
     (p.hidden ? '<div class="explain"><b>' + L("Only you can see this. Our team is checking it.", "এটি শুধু তুমি দেখছ। আমাদের টিম এটি দেখছে।") + "</b>" + (p.worry ? both(g.feed, "help") : "") + "</div>" : "") +
     (p.body ? '<div style="white-space:pre-line;overflow-wrap:anywhere">' + (p.kind === "ready" ? esc(bn() ? p.body_bn || p.body : p.body) : mathHtml(p.body)) + "</div>" : "") +
     (p.chapter ? '<div class="card" style="margin:8px 0;box-shadow:none;border:1px solid var(--line);padding:10px"><span class="tiny mute">📖 ' + both(p, "subject") + '</span><b style="display:block">' + esc(p.chapter) + "</b></div>" : "") +
-    (q ? '<div class="card" style="margin:8px 0;box-shadow:none;border:1px solid var(--line);padding:10px"><b>' + mathHtml(q.stem) + "</b>" + q.options.map((o, i) => '<div class="small" style="margin-top:4px">' + exLetter(i, q.stem) + ". " + mathHtml(o.text) + "</div>").join("") + '<details class="ans" style="margin-bottom:0"><summary>' + L("Show the answer", "উত্তর দেখাও") + "</summary><div>" + mathHtml((q.options.find(o => o.is_correct) || {}).text) + (q.explanation ? "\n" + mathHtml(q.explanation) : "") + "</div></details></div>" : "") +
+    (q ? '<div class="card" style="margin:8px 0;box-shadow:none;border:1px solid var(--line);padding:10px">' + examBadges(q.sources) + "<b>" + mathHtml(q.stem) + "</b>" + q.options.map((o, i) => '<div class="small" style="margin-top:4px">' + exLetter(i, q.stem) + ". " + mathHtml(o.text) + "</div>").join("") + '<details class="ans" style="margin-bottom:0"><summary>' + L("Show the answer", "উত্তর দেখাও") + "</summary><div>" + mathHtml((q.options.find(o => o.is_correct) || {}).text) + (q.explanation ? "\n" + mathHtml(q.explanation) : "") + "</div></details></div>" : "") +
     (p.files && p.files.length ? postFiles(p.files) : "") +
     (p.asked ? '<div class="tiny" style="color:var(--ok)">' + L("Sent to the Ask a question board.", "প্রশ্নের বোর্ডে পাঠানো হয়েছে।") + "</div>" : "");
   const reacts = p.hidden || p.waiting || queue ? "" : react("helpful", "💡", L("Helpful", "কাজে লেগেছে"), p.helpful) + react("well_done", "👏", L("Well done", "দারুণ"), p.well_done);
@@ -3131,7 +3353,7 @@ ACT.gpBattle = () => {
 };
 
 const grWrite = async (body, clear) => {
-  const r = await grDo("POST", "/posts", body, "", body.attachments ? 90000 : 30000);
+  const r = await grDo("POST", "/posts", Object.assign({ lang: bn() ? "bn" : "en" }, body), "", body.attachments ? 90000 : 30000);
   if (!r) return;
   const el = clear && $(clear); if (el) el.value = "";
   if (body.parent_id) groupReply = 0; else if (clear) groupFiles = [];
@@ -3506,7 +3728,12 @@ async function checkVersion() {
   const r = await api("GET", "/version");
   if (r.status !== 200 || !r.data) return;
   S.ver = { latest: r.data.latest_version || 0, name: r.data.latest_name || "", min: r.data.min_version || 0, url: r.data.update_url || "" };
+  const b = r.data.brand, clean = s => String(s || "").replace(/[<>"]/g, "").trim();
+  const was = JSON.stringify(S.brand || null);
+  S.brand = b && clean(b.name_en) && clean(b.name_bn) && (b.name_en !== "Prostuti" || b.name_bn !== "প্রস্তুতি")
+    ? { en: clean(b.name_en), bn: clean(b.name_bn), letters: clean(b.letters) } : null;
   save();
+  if (JSON.stringify(S.brand) !== was && stack.length === 1 && stack[0].v === "home") render();
   updateGate();
 }
 const updateUrl = () => (S.ver && S.ver.url) || "https://play.google.com/store/apps/details?id=com.prostuti.app";

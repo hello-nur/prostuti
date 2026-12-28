@@ -4,8 +4,9 @@ import { AIFailed, AIWaiting } from '@/components/AIHelp';
 import { type CQAnswerPart, CQPartResult, type CQPartInfo } from '@/components/CQMarks';
 import { t } from '@/lib/lang';
 import MathText from '@/components/MathText';
+import PastExamBadges from '@/components/PastExamBadges';
 import AppLayout from '@/layouts/AppLayout';
-import type { AITask } from '@/types';
+import type { AITask, PastExam } from '@/types';
 
 export default function Marked({
     answer,
@@ -16,6 +17,7 @@ export default function Marked({
     max,
     wait = null,
     problem = '',
+    past_exams,
 }: {
     answer: { id: ID; status: string };
     question: { id: ID; type: string; stem: string; parts: CQPartInfo[] };
@@ -23,6 +25,7 @@ export default function Marked({
     parts: CQAnswerPart[];
     total: number;
     max: number;
+    past_exams?: PastExam[] | null;
     wait?: AITask | null;
     problem?: string;
 }) {
@@ -67,6 +70,11 @@ export default function Marked({
             )}
 
             <article className="card mt-4 p-5 text-sm">
+                {past_exams && (
+                    <p className="mb-2 flex flex-wrap gap-2">
+                        <PastExamBadges exams={past_exams} />
+                    </p>
+                )}
                 <MathText text={question.stem} />
                 {image && (
                     <img

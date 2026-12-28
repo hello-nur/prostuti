@@ -22,6 +22,7 @@ interface Settings {
     otp_minutes: number;
     otp_per_day: number;
     staff_two_factor: boolean;
+    login_as_full: boolean;
     staff_session_minutes: number;
     support_email: string;
     support_phone: string;
@@ -139,9 +140,9 @@ const sections = [
         key: 'security',
         label: 'Staff safety',
         labelBn: 'স্টাফের নিরাপত্তা',
-        hint: 'Two-factor, sign-out time, deleted accounts',
+        hint: 'Two-factor, log in as a user, sign-out time, deleted accounts',
         icon: 'shield',
-        fields: ['staff_two_factor', 'staff_session_minutes', 'delete_after_days'],
+        fields: ['staff_two_factor', 'login_as_full', 'staff_session_minutes', 'delete_after_days'],
     },
     {
         key: 'alerts',
@@ -560,6 +561,20 @@ export default function SettingsPage({
                             Enrolled authenticators remain active until the user turns one off or a Super admin resets
                             it.
                         </p>
+                        {canManageTwoFactorPolicy && (
+                            <>
+                                <Toggle
+                                    label="Full access when a Super admin logs in as a user"
+                                    checked={data.login_as_full}
+                                    onChange={(v) => setData('login_as_full', v)}
+                                />
+                                <p className="text-xs text-mute">
+                                    On: you can test everything as that user, such as take tests, post and change
+                                    settings, and it counts as theirs. Off: you can only look. Private chats, password,
+                                    phone, email and two-factor stay closed either way.
+                                </p>
+                            </>
+                        )}
                         <Field
                             label="Staff session length (minutes)"
                             error={errors.staff_session_minutes}
@@ -774,7 +789,10 @@ export default function SettingsPage({
                         </Field>
                     </Section>
 
-                    <div className="sticky bottom-[var(--tabbar)] z-10 flex items-center justify-end gap-3 bg-bg/90 py-3 backdrop-blur">
+                    <div
+                        data-bottom-bar
+                        className="sticky bottom-[var(--tabbar)] z-10 flex items-center justify-end gap-3 bg-bg/90 py-3 backdrop-blur"
+                    >
                         <span role="status" className="text-sm">
                             {form.processing ? (
                                 <span className="text-mute">Saving…</span>

@@ -163,6 +163,15 @@ with sync_playwright() as p:
     page.goto(BASE + "/books")
     expect(page.get_by_role("heading", name="Books", exact=True)).to_be_visible()
     shot(page, "05b-books")
+    page.locator("a[href='/books/ssc_bio']").click()
+    expect(page.get_by_role("heading", name="Contents")).to_be_visible()
+    page.get_by_role("button", name=re.compile("lessons")).first.click()
+    shot(page, "05c-book")
+    lesson = page.locator("a[href$='?lesson=2']")
+    name = lesson.inner_text()
+    lesson.click()
+    expect(page.locator("article h2", has_text=name)).to_be_visible()
+    step("A book on the shelf opens at its chapters, and a lesson opens as text")
     page.goto(BASE + "/subjects/ssc_phy")
     for button in ["Practise", "Test"]:
         expect(page.locator("li", has_text="Motion").get_by_role("button", name=button)).to_be_visible()
@@ -182,6 +191,14 @@ with sync_playwright() as p:
 
     # One question at a time: the next button, the arrow keys and the list all move between them.
     expect(page.locator("ol > li").nth(1)).to_be_hidden()
+    # On a phone the chat button would cover the way to the next question, so it is not there.
+    chat = page.locator(".chat-bubble")
+    expect(chat).to_be_visible()
+    before = page.viewport_size
+    page.set_viewport_size({"width": 390, "height": 844})
+    expect(page.get_by_role("button", name="Next question")).to_be_visible()
+    expect(chat).to_be_hidden()
+    page.set_viewport_size(before)
     page.get_by_role("button", name="Next question").click()
     expect(page.get_by_text(re.compile(r"^Question 2 of \d+$"))).to_be_visible()
     expect(first).to_be_hidden()

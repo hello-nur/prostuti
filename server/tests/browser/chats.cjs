@@ -137,16 +137,23 @@ async function run(browser) {
     step('A friend sends a ready-made message');
 
     await boss.goto(BASE + '/admin/chat-settings');
+    await boss.screenshot({ path: `${OUT}/bubble-admin.png` });
     await boss.getByLabel('Friends can type to each other').check();
     await boss.getByLabel('Students and teachers can type to each other').check();
+    await boss.getByRole('tab', { name: /^Photos and files/ }).click();
     await boss.getByLabel('Friends can send photos and files').check();
     await boss.getByLabel('Students and teachers can send photos and files').check();
+    await shot(boss, 'admin-chat-files');
+    await boss.getByRole('tab', { name: /^Limits/ }).click();
     await boss
         .getByRole('group', { name: /Free students/ })
         .getByLabel('Largest file (MB)')
         .fill('1');
     await boss.getByRole('button', { name: 'Save chat rules' }).click();
     await expect(boss.getByText('Chat rules saved.')).toBeVisible();
+    await shot(boss, 'admin-chat-limits');
+    await boss.getByRole('tab', { name: /^Who can chat/ }).click();
+    await expect(boss.getByLabel('Friends can type to each other')).toBeChecked();
     await shot(boss, 'admin-chat-rules');
     step('Staff turn typing and files on, and set the free limits');
 
@@ -166,8 +173,12 @@ async function run(browser) {
         [TOKEN, BASE, mituId],
     );
     await app.goto(APP);
-    await app.evaluate("window.__pushOpen('/chats')");
-    await expect(app.getByText('চলো একসাথে অনুশীলন করি')).toBeVisible();
+    await expect(app.locator('.bubble')).toBeVisible();
+    await app.screenshot({ path: `${OUT}/bubble-app.png` });
+    await app.locator('.bubble').click();
+    // A ready-made message stays in the language of its writer, here English in a Bangla app.
+    await expect(app.getByText("Let's practise together")).toBeVisible();
+    await expect(app.locator('[data-a="chOpen"]')).toContainText('অনলাইন');
     await shot(app, 'app-chats');
     await app.locator('[data-a="chOpen"]').first().click();
     await app.locator('#chText').fill('আমার নম্বর ০১৭১২৩৪৫৬৭৮');
@@ -245,12 +256,26 @@ async function run(browser) {
     await expect(rafi.locator('ol').getByText('Yes, chapter 2')).toHaveCount(1);
     step('A message that did not go is sent again');
     await app.locator('#chText').fill('ঠিক আছে');
+    await expect(rafi.locator('h2 + p')).toHaveText('typing…');
+    await rafi.screenshot({ path: `${OUT}/web-chat-typing.png` });
     await expect(app.locator('[role=log]').getByText('Yes, chapter 2')).toBeVisible();
     await expect(app.locator('#chText')).toHaveValue('ঠিক আছে');
     await shot(app, 'app-chat');
     await shot(rafi, 'web-chat');
     await rafi.setViewportSize(PHONE.viewport);
     await shot(rafi, 'web-chat-phone');
+    // On a phone the chat covers the screen, and its box stays inside it.
+    const box = await rafi.getByLabel('Write a message').boundingBox();
+    if (box.y + box.height > PHONE.viewport.height) throw new Error('the box is below the screen');
+    await rafi.locator('ol img').first().click();
+    await expect(rafi.getByRole('dialog', { name: 'homework.jpg' })).toBeVisible();
+    await rafi.getByRole('button', { name: 'Close' }).click();
+    await expect(rafi.getByRole('dialog', { name: 'homework.jpg' })).toHaveCount(0);
+    await rafi.locator('ol').getByText('Yes, chapter 2').click();
+    await expect(rafi.getByRole('button', { name: 'Delete' })).toBeVisible();
+    await rafi.screenshot({ path: `${OUT}/web-chat-options-phone.png` });
+    await rafi.getByRole('button', { name: 'Chat options' }).click();
+    await expect(rafi.getByRole('button', { name: 'Stop messages' })).toBeVisible();
     await rafi.goto(BASE + '/chats');
     await shot(rafi, 'web-chats-phone');
     await rafi.setViewportSize(DESK.viewport);
@@ -282,6 +307,7 @@ async function run(browser) {
     await rafi.getByLabel('Write a message').fill('I did not understand question 4 of the homework.');
     await rafi.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(rafi.locator('ol').getByText('question 4')).toBeVisible();
+    await rafi.goto(BASE + '/dashboard'); // so that the answer stays unread
     await teacher.goto(BASE + '/teacher/chats');
     await teacher.getByRole('link', { name: /Rafi Hasan/ }).click();
     await teacher.getByLabel('Write a message').fill('Use the second law. I will show it tomorrow.');
@@ -302,6 +328,169 @@ async function run(browser) {
     await boss.getByRole('link', { name: /Salma Akter and Rafi Hasan/ }).click();
     await expect(boss.getByText('question 4')).toBeVisible();
     step('A teacher writes with a student and the admin, and staff can read the class chat');
+
+    // An admin finds a student who is in no class of theirs, and the student sees who it is.
+    sql(`update users set name = 'Miftahul Jannat' where email = 'mitu.chat@example.com'`);
+    await boss.setViewportSize(PHONE.viewport);
+    await boss.goto(BASE + '/admin/chats');
+    await boss.getByLabel('Search by name').fill('Mifta');
+    await boss.getByRole('button', { name: 'Search', exact: true }).last().click();
+    await expect(boss.getByRole('button', { name: 'Write to Miftahul Jannat' })).toBeVisible();
+    await boss.screenshot({ path: `${OUT}/admin-find-student-phone.png` });
+    await boss.getByRole('button', { name: 'Write to Miftahul Jannat' }).click();
+    await boss.getByLabel('Write a message').fill('Your report was fixed. Thank you!');
+    await boss.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(boss.locator('ol').getByText('Your report was fixed')).toBeVisible();
+    await boss.setViewportSize(DESK.viewport);
+    await app.goto(APP);
+    await app.locator('.bubble').click();
+    await app.locator('[data-a="chOpen"]', { hasText: 'Prostuti Owner' }).click();
+    await expect(app.locator('#dmSub')).toHaveText('প্রস্তুতি টিম · অনলাইন');
+    await expect(app.locator('[role=log]').getByText('Your report was fixed')).toBeVisible();
+    await app.screenshot({ path: `${OUT}/app-chat-team.png` });
+    step('An admin finds any student by name and writes to them');
+
+    // The admin changes a message the student did not see yet, and the student one of theirs in the app.
+    await boss.goto(BASE + '/admin/chats');
+    await boss.getByRole('link', { name: /Salma Akter/ }).click();
+    await boss.getByLabel('Write a message').fill('I will ad it tomorow');
+    await boss.getByRole('button', { name: 'Send', exact: true }).click();
+    await boss.locator('ol').getByText('I will ad it tomorow').click();
+    await boss.getByRole('button', { name: 'Edit', exact: true }).click();
+    await expect(boss.getByLabel('Write a message')).toHaveValue('I will ad it tomorow');
+    await boss.getByLabel('Write a message').fill('I will add it tomorrow');
+    await boss.screenshot({ path: `${OUT}/web-chat-edit.png` });
+    await boss.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(boss.locator('ol').getByText('I will add it tomorrow')).toBeVisible();
+    await expect(boss.locator('ol').getByText(/^edited · \d+:\d\d [AP]M/)).toBeVisible();
+    await expect(boss.getByLabel('Write a message')).toHaveValue('');
+    await shot(boss, 'web-chat-edited');
+    await boss.goto(BASE + '/admin/dashboard'); // so that the next message stays unseen
+    await app.locator('#chText').fill('ধন্যবদ');
+    await app.locator('[data-a="chSend"]').click();
+    await app.locator('[role=log]').getByText('ধন্যবদ').click();
+    await app.getByRole('button', { name: 'সম্পাদনা' }).click();
+    await app.locator('#gpAsk').fill('ধন্যবাদ');
+    await app.locator('#gpOk').click();
+    await expect(app.locator('[role=log]').getByText('ধন্যবাদ', { exact: true })).toBeVisible();
+    await expect(app.locator('[role=log]').getByText(/সম্পাদিত · .* [AP]M/)).toBeVisible();
+    await app.screenshot({ path: `${OUT}/app-chat-edited.png` });
+    step('A message is changed before it is seen');
+
+    // Online turns into when they were last here, and each person hides it for themselves, but not from an admin.
+    const line = rafi.locator('h2 + p');
+    sql(`update chat_members set blocked_at = null`); // the report above stopped this chat
+    await rafi.goto(BASE + '/chats');
+    await rafi.getByRole('link', { name: /Miftahul Jannat/ }).click();
+    await expect(line).toHaveText('Online');
+    await app.getByRole('button', { name: 'পেছনে' }).or(app.locator('[data-a="back"]')).first().click();
+    await app.locator('[data-a="chPrivacy"]').click();
+    await app.screenshot({ path: `${OUT}/app-privacy.png` });
+    await app.locator('#cp_presence').uncheck();
+    await app.locator('[data-a="chPrivacySave"]').click();
+    await expect(app.locator('#cp_presence')).toHaveCount(0);
+    await expect(line).toHaveText('Last seen is hidden');
+    await app.goto('about:blank');
+    sql(`update users set last_seen_at = now() - interval '26 hours' where id = ${mituId}`);
+    await boss.goto(BASE + '/admin/chats');
+    await boss.getByRole('link', { name: /Miftahul Jannat/ }).click();
+    await expect(boss.locator('h2 + p')).toHaveText(/^Offline · last seen Yesterday, \d+:\d\d [AP]M$/);
+    await shot(boss, 'admin-chat-last-seen');
+    await boss.getByRole('button', { name: 'Chat options' }).click();
+    await boss.screenshot({ path: `${OUT}/admin-chat-menu.png` });
+    await boss.getByRole('link', { name: 'Chat settings for everyone' }).last().click();
+    await boss.getByRole('tab', { name: /^Safety/ }).click();
+    await expect(boss.getByLabel(/^Admins can read every chat/)).toBeChecked();
+    await rafi.getByRole('button', { name: 'My chat privacy' }).first().click();
+    await rafi.screenshot({ path: `${OUT}/web-privacy.png` });
+    await rafi.getByLabel(/^Friends can chat with me/).uncheck();
+    await rafi.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(rafi.getByText('You cannot write in this chat right now.')).toBeVisible();
+    await boss.goto(BASE + '/admin/chat-checks?q=Rafi');
+    await shot(boss, 'admin-read-chats');
+    await boss.getByRole('link', { name: /Miftahul Jannat and Rafi Hasan|Rafi Hasan and Miftahul Jannat/ }).click();
+    await expect(boss.getByText('Yes, chapter 2')).toBeVisible();
+    step('Online, last seen, own privacy, and an admin who reads every chat');
+
+    // Files are off for everyone, and on for one student an admin chose. What the admin sends opens for the other too.
+    await boss.goto(BASE + '/admin/chat-settings');
+    await boss.getByRole('tab', { name: /^Photos and files/ }).click();
+    await boss.getByLabel('Friends can send photos and files').uncheck();
+    await boss.getByLabel('Students and teachers can send photos and files').uncheck();
+    await boss.getByRole('tab', { name: /^Chosen people/ }).click();
+    await boss.getByRole('tab', { name: /^Photos and files/ }).click();
+    await expect(boss.getByText('You have changes that are not saved yet.')).toBeVisible();
+    await boss.getByRole('button', { name: 'Save chat rules' }).click();
+    await expect(boss.getByText('Chat rules saved.')).toBeVisible();
+    await expect(boss.getByText('You have changes that are not saved yet.')).toHaveCount(0);
+    await boss.getByRole('tab', { name: /^Chosen people/ }).click();
+    await boss.getByLabel('Search by name').fill('Rafi');
+    await boss.getByRole('button', { name: 'Search', exact: true }).last().click();
+    await boss.getByLabel('Photos and files of Rafi Hasan').selectOption('yes');
+    await boss.getByLabel('Largest file (MB)').fill('3');
+    await boss.getByRole('button', { name: 'Save Rafi Hasan' }).click();
+    await expect(boss.getByText('Saved for Rafi Hasan.')).toBeVisible();
+    await expect(boss.getByLabel('Photos and files of Rafi Hasan')).toHaveCount(2);
+    await shot(boss, 'admin-chat-people');
+    await boss.setViewportSize(PHONE.viewport);
+    await shot(boss, 'admin-chat-people-phone');
+    await boss.setViewportSize(DESK.viewport);
+    await boss.goto(BASE + '/admin/chats');
+    await boss.getByRole('link', { name: /Miftahul Jannat/ }).click();
+    await boss
+        .getByLabel('Send a photo or file')
+        .first()
+        .setInputFiles({ name: 'routine.png', mimeType: 'image/png', buffer: Buffer.from(photo, 'base64') });
+    await boss.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(boss.getByText(/^Will be deleted on/)).toBeVisible();
+    await app.goto(APP);
+    await app.locator('.bubble').click();
+    await app.locator('[data-a="chOpen"]', { hasText: 'Prostuti Owner' }).click();
+    await expect.poll(() => app.locator('[role=log] img').evaluate((i) => i.naturalWidth)).toBe(1600);
+    await expect(app.locator('[data-a="chFile"]')).toHaveCount(0);
+    await app.screenshot({ path: `${OUT}/app-admin-file.png` });
+    await rafi.goto(BASE + '/dashboard');
+    step('An admin chooses who sends files, and a student opens what the admin sends');
+
+    // The floating button is on every page but the chats, and says how many have something new.
+    const bubble = rafi.getByRole('link', { name: 'Messages, 1 new', exact: true });
+    await rafi.goto(BASE + '/dashboard');
+    await expect(bubble).toBeVisible();
+    await rafi.screenshot({ path: `${OUT}/bubble.png` });
+    await rafi.setViewportSize(PHONE.viewport);
+    await rafi.screenshot({ path: `${OUT}/bubble-phone.png` });
+    await rafi.setViewportSize(DESK.viewport);
+    await bubble.click();
+    await expect(rafi).toHaveURL(/\/chats$/);
+    await expect(bubble).toHaveCount(0);
+    await rafi.getByRole('link', { name: /Salma Akter/ }).click();
+    await expect(rafi.getByLabel('Send a photo or file').first()).toBeAttached(); // chosen above
+    step('The floating button opens the chats');
+
+    // Older messages come in above, and what was being read stays in sight.
+    sql(`insert into chat_messages (chat_id, user_id, kind, body, created_at, updated_at)
+        select c.id, ${rafiId}, 'text', 'Line ' || n, now() - interval '1 day', now() from chats c, generate_series(1, 90) n
+        where c.kind = 'friends' order by n`);
+    const friends = await rafi.goto(BASE + '/chats').then(() => rafi.getByRole('link', { name: /Miftahul Jannat/ }));
+    await friends.click();
+    await expect(rafi.locator('ol').getByText('Line 90', { exact: true })).toBeInViewport();
+    await rafi.getByRole('button', { name: 'Show older messages' }).click();
+    await expect(rafi.locator('ol').getByText('Line 1', { exact: true })).toBeAttached();
+    await expect(rafi.locator('ol').getByText('Line 42', { exact: true })).toBeInViewport();
+    await rafi.getByRole('button', { name: 'Go to the last message' }).click();
+    await expect(rafi.locator('ol').getByText('Line 90', { exact: true })).toBeInViewport();
+    await app.goto(APP);
+    await app.emulateMedia({ colorScheme: 'dark' });
+    await app.evaluate("window.__pushOpen('/chats')");
+    await app.locator('[data-a="chOpen"]', { hasText: 'Rafi Hasan' }).click();
+    const older = (n) => app.locator('[role=log]').getByText('Line ' + n, { exact: true });
+    await expect(older(90)).toBeInViewport();
+    await app.screenshot({ path: `${OUT}/app-chat-dark.png` });
+    await app.evaluate(() => scrollTo(0, 0));
+    await app.locator('[data-a="chOlder"]').click();
+    await expect(older(1)).toBeAttached();
+    await expect(older(42)).toBeInViewport();
+    step('Older messages load without losing the place');
 }
 
 (async () => {

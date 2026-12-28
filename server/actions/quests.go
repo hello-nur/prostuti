@@ -120,6 +120,10 @@ func CheckQuests(ctx context.Context, userID int64) ([]QuestState, error) {
 			out = append(out, state)
 			continue
 		}
+		if LooksOnly(ctx) {
+			out = append(out, state)
+			continue
+		}
 
 		if _, err := db.Table("quest_progress").Upsert(ctx, []db.Values{{
 			"quest_id": q.ID, "user_id": userID, "period_key": key, "progress": state.Progress, "created_at": now, "updated_at": now,
@@ -234,7 +238,7 @@ func ShareCardText(ctx context.Context, userID int64, kind string, ref int64) (h
 		}
 		switch kind {
 		case CardStreak:
-			return fmt.Sprintf("%d-day streak", ref), fmt.Sprintf("Practised on Prostuti %d days in a row", ref), true, nil
+			return fmt.Sprintf("%d-day streak", ref), fmt.Sprintf(SiteName(ctx).En("Practised on Prostuti")+" %d days in a row", ref), true, nil
 		case CardMastered:
 			return c.TitleEn, "Every topic practised until it stuck", true, nil
 		default:
@@ -242,7 +246,7 @@ func ShareCardText(ctx context.Context, userID int64, kind string, ref int64) (h
 			if err != nil {
 				return "", "", false, err
 			}
-			detail := "Badge earned on Prostuti"
+			detail := SiteName(ctx).En("Badge earned on Prostuti")
 			if badge.DescriptionEn != nil && *badge.DescriptionEn != "" {
 				detail = *badge.DescriptionEn
 			}

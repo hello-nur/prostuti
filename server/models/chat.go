@@ -7,7 +7,7 @@ type ChatKind string
 const (
 	// ChatFriends is between two students who are friends.
 	ChatFriends ChatKind = "friends"
-	// ChatClass is between a teacher and a student of one of their classes.
+	// ChatClass is between a teacher and a student of one of their classes, or between an admin and any student.
 	ChatClass ChatKind = "class"
 	// ChatStaff is between two people who work here, teachers included.
 	ChatStaff ChatKind = "staff"
@@ -62,13 +62,19 @@ type ChatMessage struct {
 	UserID int64           `json:"user_id"`
 	Kind   ChatMessageKind `json:"kind"`
 	Body   string          `json:"body"`
-	// BodyBn is the Bangla half of a ready-made message.
+	// BodyBn is always empty now: a message stays in the language its writer sent it in. Older apps still ask for it.
 	BodyBn *string `json:"body_bn"`
+	// EditedAt is when its writer last changed it, and FirstBody what it said at first, for staff who check chats.
+	EditedAt  *time.Time `json:"edited_at"`
+	FirstBody *string    `json:"-"`
 	// HiddenAt keeps a message from the other person until staff have looked at it, and CheckedAt is when they did.
 	HiddenAt  *time.Time `json:"hidden_at"`
 	CheckedAt *time.Time `json:"checked_at"`
 	// Worry marks words about self-harm.
 	Worry bool `json:"worry" db:",default"`
+	// StaffOpen is whether the chat told its writer that admins can read it. Without that, between friends and between
+	// staff, only a reported or worrying message is read.
+	StaffOpen bool `json:"-" db:",default"`
 	// DeletedAt takes the message out of the chat. Its words stay for staff, in case someone reports the chat.
 	DeletedAt *time.Time `json:"deleted_at"`
 	// ExpiresAt is when the message is deleted for good; nil keeps it.
@@ -93,4 +99,19 @@ type ChatFile struct {
 	PurgedAt  *time.Time `json:"purged_at"`
 	CreatedAt time.Time  `json:"created_at"`
 	UpdatedAt time.Time  `json:"updated_at"`
+}
+
+// ChatAllowance is what an admin decided for one person about photos and files in chats, over the rule for everyone.
+type ChatAllowance struct {
+	ID     int64 `json:"id"`
+	UserID int64 `json:"user_id"`
+	// Files lets them send photos and files, or never.
+	Files bool `json:"files"`
+	// A nil limit follows their plan.
+	FilesPerDay *int      `json:"files_per_day"`
+	FileMB      *int      `json:"file_mb" db:"file_mb"`
+	FileHours   *int      `json:"file_hours"`
+	SetBy       *int64    `json:"set_by"`
+	CreatedAt   time.Time `json:"created_at"`
+	UpdatedAt   time.Time `json:"updated_at"`
 }

@@ -154,10 +154,15 @@
      "name_bn": "ঢাবি – কলা ইউনিট",
      "negative_mark": 0.25,
      "subjects": [
+      "hsc_ban1",
       "ban",
+      "job_ban",
       "eng",
+      "job_eng",
       "gk_bd",
-      "gk_int"
+      "job_bd",
+      "gk_int",
+      "job_int"
      ]
     },
     {
@@ -219,10 +224,15 @@
      "name_bn": "গুচ্ছ – মানবিক",
      "negative_mark": 0.25,
      "subjects": [
+      "hsc_ban1",
       "ban",
+      "job_ban",
       "eng",
+      "job_eng",
       "gk_bd",
-      "gk_int"
+      "job_bd",
+      "gk_int",
+      "job_int"
      ]
     },
     {

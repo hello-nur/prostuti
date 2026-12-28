@@ -3,7 +3,6 @@ import { type FormEvent, useId, useState } from 'react';
 import AdminArt from '@/components/AdminArt';
 import { useAdminMenu } from '@/components/AdminNav';
 import Bell from '@/components/Bell';
-import ChatButton from '@/components/ChatButton';
 import ColorChoice from '@/components/ColorChoice';
 import Icon from '@/components/Icon';
 import Logo from '@/components/Logo';
@@ -144,6 +143,10 @@ function StaffMenu({ user }: { user: AuthUser }) {
                         <ColorChoice />
                     </div>
                     <div className="pt-1.5">
+                        <Link href="/admin/account" className={row}>
+                            <Icon name="user" className="size-5 text-mute" />
+                            My account
+                        </Link>
                         <Link href="/two-factor" className={row}>
                             <Icon name="shield" className="size-5 text-mute" />
                             {user.has_two_factor ? 'Two-factor: on' : 'Set up two-factor'}
@@ -177,7 +180,7 @@ export default function AdminHeader() {
     const user = auth.user!;
 
     return (
-        <header className="sticky top-0 z-30 bg-bg/90 backdrop-blur print:hidden">
+        <header className="sticky top-(--banner) z-30 bg-bg/90 backdrop-blur print:hidden">
             <div className="mx-auto flex h-16 max-w-6xl items-center gap-1.5 px-4 sm:gap-3">
                 <Link href="/admin" aria-label="Admin home" className="shrink-0">
                     <Logo />
@@ -191,7 +194,6 @@ export default function AdminHeader() {
                         </Link>
                     )}
                     <ThemeButton className="hidden size-10 place-items-center rounded-full border border-line bg-card text-mute outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-pri/40 sm:grid" />
-                    <ChatButton />
                     <Bell staff />
                     <StaffMenu user={user} />
                 </div>

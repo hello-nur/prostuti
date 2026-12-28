@@ -233,6 +233,7 @@ type examQuestion struct {
 	SubjectID  int64  `json:"subject_id"`
 	Subject    string `json:"subject"`
 	Chapter    string `json:"chapter"`
+	// Difficulty is 0 while nobody knows it.
 	Difficulty int    `json:"difficulty"`
 	Status     string `json:"status"`
 }
@@ -330,7 +331,7 @@ func Edit(r *web.Request) *web.Response {
 
 func examQuestions(r *web.Request, examID int64) ([]examQuestion, error) {
 	return db.Select[examQuestion](r, `select eq.id, eq.position, q.id as question_id, q.stem, q.subject_id, s.name_en as subject,
-			c.name as chapter, q.difficulty, q.status
+			c.name as chapter, `+models.KnownDifficultySQL+` as difficulty, q.status
 		from exam_questions eq
 		join questions q on q.id = eq.question_id
 		join subjects s on s.id = q.subject_id
@@ -347,7 +348,7 @@ func search(r *web.Request, examID int64, subjects []int64, text string) ([]exam
 	id := links.Number(r, "Question", text)
 
 	return db.Select[examQuestion](r, `select 0 as id, 0 as position, q.id as question_id, q.stem, q.subject_id, s.name_en as subject,
-			c.name as chapter, q.difficulty, q.status
+			c.name as chapter, `+models.KnownDifficultySQL+` as difficulty, q.status
 		from questions q
 		join subjects s on s.id = q.subject_id
 		join chapters c on c.id = q.chapter_id

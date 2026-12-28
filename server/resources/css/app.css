@@ -82,6 +82,8 @@
     --color-band-ink: #f2f8f4;
     --color-band-mute: #b9d6c8;
     --color-paper: #fffdf6;
+    /* The wall behind the bookshelf; .shelf-board is its wood. */
+    --color-shelf: light-dark(#f1e2cb, #2b1d12);
     --color-paper-ink: #1c2521;
     --color-paper-mute: #5b6660;
     --color-omr: light-dark(#c2412a, #ff8566);
@@ -179,6 +181,25 @@
     color-scheme: light dark;
     /* Room the phone tab bar takes at the bottom of the screen (none on desktop, where the menu is in the header). */
     --tabbar: 0px;
+    /* Room the bar takes at the top while an admin is logged in as someone else. */
+    --banner: 0px;
+    /* Where the floating chat button stands: above the tab bar, and above a page's own bar of buttons. */
+    --floor: calc(var(--tabbar) + 0.75rem);
+}
+
+:root:has([data-login-as]) {
+    --banner: 3.25rem;
+}
+
+:root:has([data-bottom-bar]) {
+    --floor: calc(var(--tabbar) + 6rem);
+}
+
+/* On a phone the chat button would cover the steps between questions, also where they end above the footer. */
+@media (width < 64rem) {
+    :root:has([data-question-steps]) .chat-bubble {
+        display: none;
+    }
 }
 
 /* The person's own choice wins over the phone or computer; auto leaves it to them. */
@@ -188,6 +209,26 @@
 
 :root[data-theme='dark'] {
     color-scheme: dark;
+}
+
+/* A logo has one picture for light backgrounds and one for dark ones. See Logo.tsx. */
+.on-dark,
+:root[data-theme='dark'] .on-light {
+    display: none;
+}
+
+:root[data-theme='dark'] .on-dark {
+    display: revert-layer;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .on-light {
+        display: none;
+    }
+
+    :root:not([data-theme='light']) .on-dark {
+        display: revert-layer;
+    }
 }
 
 /* The color a person picked for their panel. It sits on the page, and on each dot of ColorChoice so that every dot shows
@@ -304,6 +345,17 @@ html[lang='bn'] {
     margin: 0;
 }
 
+/* One board under a row of books. It reaches past its own book to the end of the shelf, so a row with few books still
+   stands on a whole board; the shelf cuts off the rest. */
+@utility shelf-board {
+    display: block;
+    position: relative;
+    width: 100vw;
+    height: 0.875rem;
+    background: linear-gradient(#c98d52, #a86c36 55%, #7d4c22);
+    box-shadow: 0 6px 10px -4px rgb(0 0 0 / 0.35);
+}
+
 @utility paper-page {
     page: paper;
 }
@@ -392,6 +444,69 @@ body {
 /* The checkered finish line at the end of the week's race on Home. */
 @utility finish-line {
     background: repeating-conic-gradient(var(--color-mute) 0 25%, var(--color-card) 0 50%) 0 0 / 10px 10px;
+}
+
+/*
+ * The visitors' menu on computers. Scrolling down shrinks it to a small bar with the logo and the sign-in buttons;
+ * the mouse or the keyboard on it opens the whole menu again. Phones and touch screens keep it at the top of the page.
+ */
+@media (min-width: 64rem) and (hover: hover) {
+    .site-header {
+        z-index: 40;
+        height: 5rem;
+    }
+    .site-bar {
+        --ease: 500ms cubic-bezier(0.22, 1, 0.36, 1);
+        position: fixed;
+        inset: 0 0 auto;
+        width: 100%;
+        max-width: 100%;
+        margin-inline: auto;
+        padding: 1.25rem max(2rem, calc((100% - 72rem) / 2 + 2rem));
+        background-color: inherit;
+        transition:
+            top var(--ease),
+            max-width var(--ease),
+            padding var(--ease),
+            border-radius var(--ease),
+            box-shadow var(--ease);
+    }
+    .site-bar-more {
+        max-width: 48rem;
+        white-space: nowrap;
+        transition:
+            max-width var(--ease),
+            opacity 250ms ease 150ms,
+            visibility 0s;
+    }
+    .site-header[data-narrow] .site-bar {
+        top: 0.75rem;
+        max-width: min(100% - 2rem, 72rem);
+        padding: 0.625rem 0.75rem 0.625rem 1.25rem;
+        border-radius: 1.25rem;
+        box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.45);
+    }
+    .site-header[data-narrow] .site-bar:not(:hover, :has(:focus-visible)) {
+        max-width: 32rem;
+    }
+    .site-header[data-narrow] .site-bar:not(:hover, :has(:focus-visible)) .site-bar-more {
+        max-width: 0;
+        margin-inline: 0;
+        padding-inline: 0;
+        overflow: hidden;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            max-width var(--ease),
+            opacity 150ms ease,
+            visibility 0s 150ms;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .site-bar,
+    .site-bar .site-bar-more {
+        transition: none !important;
+    }
 }
 
 /* Headings on the student pages. Anek Bangla sets its words close together, so Bangla gets a little more room. */

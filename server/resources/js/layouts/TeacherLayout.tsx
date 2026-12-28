@@ -1,9 +1,10 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import Bell from '@/components/Bell';
-import ChatButton from '@/components/ChatButton';
+import ChatBubble from '@/components/ChatBubble';
 import Flash from '@/components/Flash';
 import Icon from '@/components/Icon';
+import LoginAsBanner from '@/components/LoginAsBanner';
 import Logo from '@/components/Logo';
 import { AccountMenu, focus } from '@/components/SiteNav';
 import { TeacherSideMenu, TeacherTabBar } from '@/components/TeacherNav';
@@ -27,8 +28,9 @@ export default function TeacherLayout({
     return (
         <div className="student min-h-dvh pb-[var(--tabbar)] lg:pb-0 lg:pl-24 print:p-0">
             <Head title={t('{0} · Prostuti', title)} />
+            <LoginAsBanner />
             <TeacherSideMenu />
-            <header className="sticky top-0 z-30 bg-bg/90 backdrop-blur print:hidden">
+            <header className="sticky top-(--banner) z-30 bg-bg/90 backdrop-blur print:hidden">
                 <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4">
                     <Link href="/teacher" aria-label={t('Teacher panel')} className="shrink-0">
                         <Logo />
@@ -36,7 +38,6 @@ export default function TeacherLayout({
                     <span className="chip hidden bg-pri-soft text-pri sm:inline-flex">{t('Teacher panel')}</span>
                     <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
                         <ThemeButton className="grid size-10 place-items-center rounded-full border border-line bg-card text-mute outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-pri/40" />
-                        <ChatButton />
                         <Bell />
                         <AccountMenu user={user} />
                     </div>
@@ -55,6 +56,7 @@ export default function TeacherLayout({
                 {children}
             </main>
             <TeacherTabBar />
+            <ChatBubble />
             <Flash />
         </div>
     );

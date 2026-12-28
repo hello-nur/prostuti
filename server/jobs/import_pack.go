@@ -31,6 +31,9 @@ func (ImportPack) JobOptions() queue.Options {
 // packStep is how many questions are saved at a time.
 const packStep = 200
 
+// packTally counts what became of the questions of a step that were not added.
+type packTally struct{ repeats, unfit, explained, corrected int }
+
 type packPlace struct{ subjectID, chapterID int64 }
 
 func (j ImportPack) Handle(ctx context.Context) error {
@@ -57,13 +60,16 @@ func (j ImportPack) Handle(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	saved, err := model.Query[models.Question]().WhereEq("pack_id", pack.ID).WhereNotNull("source_note").Pluck[string](ctx, "source_note")
+	saved, err := db.Select[struct {
+		ID   int64  `db:"id"`
+		Note string `db:"source_note"`
+	}](ctx, "select id, source_note from questions where pack_id = ? and source_note is not null", pack.ID)
 	if err != nil {
 		return err
 	}
-	have := make(map[string]bool, len(saved))
-	for _, note := range saved {
-		have[note] = true
+	have := make(map[string]int64, len(saved))
+	for _, q := range saved {
+		have[q.Note] = q.ID
 	}
 
 	// A pack lists its subjects one after another, so only one subject's questions are in memory at a time.
@@ -72,26 +78,40 @@ func (j ImportPack) Handle(ctx context.Context) error {
 	for start := pack.Read; start < len(questions); start += packStep {
 		step := questions[start:min(start+packStep, len(questions))]
 		var inputs []actions.QuestionInput
-		repeats, unfit, explained := 0, 0, 0
+		var tally packTally
 		for _, q := range step {
 			place, known := places[fmt.Sprintf("%s:%d", q.Subject, q.Chapter)]
 			in := actions.QuestionInput{
 				SubjectID: place.subjectID, ChapterID: place.chapterID, Type: models.MCQ, Stem: q.Stem, Options: q.Options, Correct: q.Answer,
 				Explanation: q.Explanation, Difficulty: q.Difficulty, Status: models.Published, Origin: models.FromImport,
-				SourceNote: actions.PackNote(pack, q.ID), CreatedBy: pack.CreatedBy, PackID: &pack.ID,
+				SourceNote: actions.PackNote(pack, q.ID), CreatedBy: pack.CreatedBy, PackID: &pack.ID, Sources: q.Sources,
 			}
 			if !known || in.Check() != nil {
-				unfit++
+				tally.unfit++
 				continue
 			}
-			if have[in.SourceNote] {
-				repeats++
-				added, err := actions.ExplainPackQuestion(ctx, pack.ID, in.SourceNote, q)
+			if q.Translation != nil {
+				in.Translation = &actions.TranslationInput{Stem: q.Translation.Stem, Options: q.Translation.Options}
+				// A question is worth having in one language when its other version does not fit.
+				if in.CheckTranslation() != nil {
+					in.Translation = nil
+				}
+			}
+			if id, ok := have[in.SourceNote]; ok {
+				tally.repeats++
+				corrected, err := actions.CorrectPackQuestion(ctx, id, q)
+				if err != nil {
+					return err
+				}
+				if corrected {
+					tally.corrected++
+				}
+				added, err := actions.ExplainPackQuestion(ctx, id, q)
 				if err != nil {
 					return err
 				}
 				if added {
-					explained++
+					tally.explained++
 				}
 				continue
 			}
@@ -103,7 +123,7 @@ func (j ImportPack) Handle(ctx context.Context) error {
 			}
 			asked := ai.Asked{Stem: in.Stem, Answer: in.Options[in.Correct]}
 			if bank.Has(asked) {
-				repeats++
+				tally.repeats++
 				continue
 			}
 			bank.Add(asked)
@@ -115,7 +135,7 @@ func (j ImportPack) Handle(ctx context.Context) error {
 			}
 			inputs = append(inputs, in)
 		}
-		if err := savePackStep(ctx, &pack, inputs, len(step), repeats, unfit, explained); err != nil {
+		if err := savePackStep(ctx, &pack, inputs, len(step), tally); err != nil {
 			return err
 		}
 	}
@@ -126,12 +146,13 @@ func (j ImportPack) Handle(ctx context.Context) error {
 	return storage.Delete(ctx, pack.File())
 }
 
-func savePackStep(ctx context.Context, pack *models.QuestionPack, inputs []actions.QuestionInput, read, repeats, unfit, explained int) error {
+func savePackStep(ctx context.Context, pack *models.QuestionPack, inputs []actions.QuestionInput, read int, tally packTally) error {
 	return db.Transaction(ctx, func(ctx context.Context) error {
 		// Updating the pack first holds its row, so it is not hidden or shown while questions go in.
 		_, err := db.Table("question_packs").WhereEq("id", pack.ID).Update(ctx, db.Values{
 			"read": db.Raw("read + ?", read), "added": db.Raw("added + ?", len(inputs)),
-			"repeats": db.Raw("repeats + ?", repeats), "unfit": db.Raw("unfit + ?", unfit), "explained": db.Raw("explained + ?", explained), "updated_at": date.Now(ctx),
+			"repeats": db.Raw("repeats + ?", tally.repeats), "unfit": db.Raw("unfit + ?", tally.unfit),
+			"explained": db.Raw("explained + ?", tally.explained), "corrected": db.Raw("corrected + ?", tally.corrected), "updated_at": date.Now(ctx),
 		})
 		if err != nil {
 			return fmt.Errorf("save the pack's progress: %w", err)

@@ -10,6 +10,8 @@ import (
 // topicList hands out a chapter's topics that board papers asked, each once.
 type topicList struct {
 	left askedTopics
+	// again holds the topics to start over with, for requests about a few important ones.
+	again askedTopics
 }
 
 type askedTopics []actions.AskedTopicRank
@@ -20,7 +22,35 @@ func loadTopics(ctx context.Context, chapterID int64) (*topicList, error) {
 	return &topicList{left: topics}, err
 }
 
+// How many of the most asked topics count as important, and as most important.
+const (
+	importantTopics     = 12
+	mostImportantTopics = 5
+)
+
+// focusTopics are the topics for what staff asked for: those of the years they chose, or the most asked ones.
+func focusTopics(ctx context.Context, chapterID int64, f Focus) (*topicList, error) {
+	if !f.set() {
+		return loadTopics(ctx, chapterID)
+	}
+	topics, err := actions.TopicsAsked(ctx, chapterID, f.YearFrom, f.YearTo)
+	if err != nil {
+		return nil, err
+	}
+	switch f.Kind {
+	case ai.FocusImportant:
+		topics = topics[:min(importantTopics, len(topics))]
+	case ai.FocusMost:
+		topics = topics[:min(mostImportantTopics, len(topics))]
+	}
+
+	return &topicList{left: topics, again: topics}, nil
+}
+
 func (l *topicList) next(n int) askedTopics {
+	if len(l.left) == 0 {
+		l.left = l.again
+	}
 	n = min(n, len(l.left))
 	out := l.left[:n]
 	l.left = l.left[n:]

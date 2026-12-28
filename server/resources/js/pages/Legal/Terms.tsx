@@ -1,24 +1,25 @@
+import { siteName } from '@/lib/brand';
 import LegalPage from '@/components/LegalPage';
 
 export default function Terms() {
     return (
         <LegalPage title="Terms of use" updated="28 December 2026">
             <p>
-                By using Prostuti on the web or in the app, you agree to these terms. They are written to be read, so
+                By using {siteName} on the web or in the app, you agree to these terms. They are written to be read, so
                 please do.
             </p>
 
             <h2>The service</h2>
             <p>
-                Prostuti is free practice for school, board, admission and job exams. We work hard to check every
+                {siteName} is free practice for school, board, admission and job exams. We work hard to check every
                 question, but mistakes can slip through. If you find one, report it with one tap, and a reviewer will
-                fix it. Prostuti is a study aid and does not replace your textbooks or teachers.
+                fix it. {siteName} is a study aid and does not replace your textbooks or teachers.
             </p>
 
             <h2>Results</h2>
             <p>
-                Results on Prostuti come from official sources: the education boards, the Public Service Commission,
-                recruiting offices and universities. The official publication is always the final word. Prostuti never
+                Results on {siteName} come from official sources: the education boards, the Public Service Commission,
+                recruiting offices and universities. The official publication is always the final word. {siteName} never
                 bypasses the captcha on any official site.
             </p>
 
@@ -34,9 +35,9 @@ export default function Terms() {
 
             <h2 id="paid-plans">Paid plans</h2>
             <p>
-                Practising, reading and testing yourself on Prostuti is free. Prostuti Plus for students from Class 6
-                up, and Teacher Pro for teachers, are extra plans that nobody has to buy. Each plan page lists what the
-                plan adds, its price and how many days it lasts.
+                Practising, reading and testing yourself on {siteName} is free. {siteName} Plus for students from Class
+                6 up, and Teacher Pro for teachers, are extra plans that nobody has to buy. Each plan page lists what
+                the plan adds, its price and how many days it lasts.
             </p>
             <ul>
                 <li>
@@ -67,8 +68,8 @@ export default function Terms() {
 
             <h2>Content</h2>
             <p>
-                Past board and admission questions are shown with their source. Explanations are written by Prostuti's
-                team or AI. Please do not copy Prostuti's questions and explanations in bulk to republish them
+                Past board and admission questions are shown with their source. Explanations are written by {siteName}'s
+                team or AI. Please do not copy {siteName}'s questions and explanations in bulk to republish them
                 elsewhere.
             </p>
             <p>
@@ -86,11 +87,19 @@ export default function Terms() {
                 sorted the rest into chapters and tidied their formulas. These questions stay under that licence, so you
                 may share them with the same credit.
             </p>
+            <p>
+                Some science and mathematics questions for Class 8, SSC and HSC come from{' '}
+                <a href="https://github.com/sheikhshafayat/BEnQA">BEnQA</a> by Sheikh Shafayat, H M Quamran Hasan,
+                Minhajur Rahman Chowdhury Mahim, Rifki Afina Putri, James Thorne and Alice Oh (
+                <a href="https://arxiv.org/abs/2403.10900">Findings of ACL 2024</a>), shared under{' '}
+                <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. We left some out, sorted the
+                rest into chapters and corrected mistakes. These questions stay under that licence too.
+            </p>
 
             <h2>Changes and availability</h2>
             <p>
-                We may change or pause features to keep Prostuti running well. We will announce important changes in
-                Notices. Prostuti is provided as it is, without guarantees about results in any exam.
+                We may change or pause features to keep {siteName} running well. We will announce important changes in
+                Notices. {siteName} is provided as it is, without guarantees about results in any exam.
             </p>
         </LegalPage>
     );

@@ -80,9 +80,12 @@ import (
 	"app/handlers/ieltsspeakings"
 	"app/handlers/ieltswritings"
 	"app/handlers/inbox"
+	"app/handlers/lab"
+	"app/handlers/labtries"
 	"app/handlers/languages"
 	"app/handlers/leaderboard"
 	"app/handlers/learn"
+	"app/handlers/manifests"
 	"app/handlers/mistakes"
 	"app/handlers/notices"
 	"app/handlers/notificationprefs"
@@ -149,7 +152,9 @@ import (
 	"app/handlers/twofactor"
 	"app/handlers/twofactorchallenges"
 	"app/handlers/unsubscribes"
+	"app/handlers/userlogins"
 	"app/handlers/userreports"
+	"app/handlers/wholebooks"
 	"app/links"
 	"app/permissions"
 )
@@ -170,6 +175,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/sheets/{chapter}", sheets.Show).Name("sheets.show").Middleware(middleware.ThrottlePerMinute(30).WithBucket("sheets"))
 	route.Get("/circulars", learn.Circulars).Name("circulars.index")
 	route.Get("/circulars/{circular}", learn.Circular).Name("circulars.show")
+	route.Get("/manifest.json", manifests.Show).Name("manifest")
 	route.Get("/sitemap.xml", sitemap.Show).Name("sitemap")
 	route.Get("/robots.txt", sitemap.Robots).Name("robots")
 	route.Get("/p/{token}", parents.Summary).Name("parent.summary").Middleware(middleware.ThrottlePerMinute(30).WithBucket("parent-summaries"))
@@ -218,6 +224,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Post("/logout", sessions.Destroy).Name("logout")
+		route.Delete("/login-as", userlogins.Destroy).Name("login-as.destroy")
 		route.Put("/panel-color", panelcolors.Update).Name("panel-color.update").Middleware(middleware.ThrottlePerMinute(30).WithBucket("panel-colors"))
 		route.Get("/verify-phone", phoneverifications.Create).Name("phone.verify")
 		route.Post("/verify-phone", phoneverifications.Store).Name("phone.verify.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("phone-verifications"))
@@ -226,8 +233,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/email/verification-notification", emailverifications.Store).Middleware(middleware.ThrottlePerMinute(6).WithBucket("verification-resend"))
 		route.Get("/email/verify/{id}/{hash}", emailverifications.Show).Name("verification.verify").Middleware(middleware.ThrottlePerMinute(6).WithBucket("verification-verify"))
 		route.Middleware(gate.Can(permissions.DashboardView)).Group(func(staff *routing.Router) {
-			staff.Get("/password", passwords.Edit).Name("password.edit")
-			staff.Put("/password", passwords.Update).Name("password.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("passwords"))
+			staff.Get("/password", passwords.Edit).Name("password.edit").Middleware(gate.OwnerOnly{})
+			staff.Put("/password", passwords.Update).Name("password.update").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(10).WithBucket("passwords"))
 		})
 
 		route.Middleware(gate.FreshPassword{}, gate.Verified{}).Group(func(route *routing.Router) {
@@ -238,20 +245,20 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Put("/study-version", studyversions.Update).Name("study-version.update").Middleware(middleware.ThrottlePerMinute(20).WithBucket("study-versions"))
 			route.Get("/profile/class", profileclasses.Edit).Name("profile.class.edit")
 			route.Put("/profile/class", profileclasses.Update).Name("profile.class.update")
-			route.Put("/profile/password", profilepasswords.Update).Name("profile.password.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("profile-passwords"))
-			route.Post("/profile/phone", profilephones.Store).Name("profile.phone.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("profile-phones"))
-			route.Put("/profile/phone", profilephones.Update).Name("profile.phone.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("profile-phone-codes"))
-			route.Delete("/profile/phone", profilephones.Destroy).Name("profile.phone.destroy")
-			route.Put("/profile/email", profileemails.Update).Name("profile.email.update").Middleware(middleware.ThrottlePerMinute(5).WithBucket("profile-emails"))
+			route.Put("/profile/password", profilepasswords.Update).Name("profile.password.update").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(10).WithBucket("profile-passwords"))
+			route.Post("/profile/phone", profilephones.Store).Name("profile.phone.store").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(5).WithBucket("profile-phones"))
+			route.Put("/profile/phone", profilephones.Update).Name("profile.phone.update").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(10).WithBucket("profile-phone-codes"))
+			route.Delete("/profile/phone", profilephones.Destroy).Name("profile.phone.destroy").Middleware(gate.OwnerOnly{})
+			route.Put("/profile/email", profileemails.Update).Name("profile.email.update").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(5).WithBucket("profile-emails"))
 			route.Put("/profile/school", profileschools.Update).Name("profile.school.update")
 			route.Delete("/profile/study-change", studychanges.Destroy).Name("profile.study-change.destroy")
-			route.Put("/profile/ai-keys", profileaikeys.Update).Name("profile.ai-keys.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("ai-keys"))
-			route.Delete("/profile/ai-keys/{provider}", profileaikeys.Destroy).Name("profile.ai-keys.destroy")
+			route.Put("/profile/ai-keys", profileaikeys.Update).Name("profile.ai-keys.update").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(10).WithBucket("ai-keys"))
+			route.Delete("/profile/ai-keys/{provider}", profileaikeys.Destroy).Name("profile.ai-keys.destroy").Middleware(gate.OwnerOnly{})
 			route.Post("/profile/ai-keys/test", aikeytests.Store).Name("profile.ai-keys.test").Middleware(middleware.ThrottlePerMinute(5).WithBucket("ai-key-tests"))
 			route.Get("/school-search", schoolsearch.Index).Name("school-search.index").Middleware(middleware.ThrottlePerMinute(60).WithBucket("school-search"))
-			route.Get("/account/export", accountexports.Show).Name("account.export").Middleware(middleware.ThrottlePerMinute(5).WithBucket("account-export"))
-			route.Post("/account/deletion", accountdeletions.Store).Name("account.deletion.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("account-deletion"))
-			route.Delete("/account/deletion", accountdeletions.Destroy).Name("account.deletion.destroy")
+			route.Get("/account/export", accountexports.Show).Name("account.export").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(5).WithBucket("account-export"))
+			route.Post("/account/deletion", accountdeletions.Store).Name("account.deletion.store").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(5).WithBucket("account-deletion"))
+			route.Delete("/account/deletion", accountdeletions.Destroy).Name("account.deletion.destroy").Middleware(gate.OwnerOnly{})
 			route.Get("/inbox", inbox.Index).Name("inbox.index")
 			route.Get("/inbox/{message}", inbox.Show).Name("inbox.show")
 			route.Put("/inbox/{message}", inbox.Update).Name("inbox.update")
@@ -260,8 +267,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Get("/ai-queue", aiqueue.Show).Name("ai-queue.show").Middleware(middleware.ThrottlePerMinute(60).WithBucket("ai-queue"))
 			route.Get("/cq-answers/{answer}/parts/{part}/image", cqanswers.Image).Name("cq-answers.image")
 			route.Put("/notification-prefs", notificationprefs.Update).Name("notification-prefs.update")
-			route.Post("/push-subscriptions", pushsubscriptions.Store).Name("push-subscriptions.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("push-subscriptions"))
-			route.Delete("/push-subscriptions", pushsubscriptions.Destroy).Name("push-subscriptions.destroy")
+			route.Post("/push-subscriptions", pushsubscriptions.Store).Name("push-subscriptions.store").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(10).WithBucket("push-subscriptions"))
+			route.Delete("/push-subscriptions", pushsubscriptions.Destroy).Name("push-subscriptions.destroy").Middleware(gate.OwnerOnly{})
 			route.Get("/teach", teaching.Create).Name("teach.create")
 			route.Post("/teach", teaching.Store).Name("teach.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("teach"))
 			route.Get("/parent", parents.Index).Name("parent.index")
@@ -276,25 +283,28 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Delete("/guardians/{link}", parentcodes.Destroy).Name("guardians.destroy")
 
 			staff := route.Middleware(gate.Can(permissions.DashboardView))
-			staff.Get("/two-factor", twofactor.Edit).Name("two-factor.edit")
-			staff.Put("/two-factor", twofactor.Update).Name("two-factor.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("two-factor"))
-			staff.Delete("/two-factor", twofactor.Destroy).Name("two-factor.destroy")
+			staff.Get("/two-factor", twofactor.Edit).Name("two-factor.edit").Middleware(gate.OwnerOnly{})
+			staff.Put("/two-factor", twofactor.Update).Name("two-factor.update").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(10).WithBucket("two-factor"))
+			staff.Delete("/two-factor", twofactor.Destroy).Name("two-factor.destroy").Middleware(gate.OwnerOnly{})
 			staff.Get("/two-factor/challenge", twofactorchallenges.Create).Name("two-factor.challenge")
 			staff.Post("/two-factor/challenge", twofactorchallenges.Store).Name("two-factor.challenge.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("two-factor"))
 
-			route.Middleware(gate.HasProfile{}, gate.Seen{}).Group(func(route *routing.Router) {
+			route.Middleware(gate.HasProfile{}, gate.Seen{}, gate.Visits{}).Group(func(route *routing.Router) {
 				route.Get("/dashboard", dashboard.Show).Name("dashboard")
 				route.Delete("/getting-started", gettingstarted.Destroy).Name("getting-started.destroy")
 				route.Get("/today", today.Show).Name("today.show")
 				route.Post("/today", today.Store).Name("today.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("today"))
 				route.Get("/mistakes", mistakes.Index).Name("mistakes.index")
 				route.Get("/current-affairs", currentaffairs.Index).Name("current-affairs.index")
+				route.Get("/lab", lab.Index).Name("lab.index")
+				route.Post("/lab/tries", labtries.Store).Name("lab.tries.store").Middleware(middleware.ThrottlePerMinute(60).WithBucket("lab-tries"))
 				route.Get("/placement", placements.Show).Name("placement.show")
 				route.Post("/placement", placements.Store).Name("placement.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("placement"))
 				route.Post("/mistakes", mistakes.Store).Name("mistakes.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("mistakes"))
 				route.Get("/subjects/{subject}", subjects.Show).Name("subjects.show")
 				route.Get("/books", books.Index).Name("books.index")
 				route.Get("/books/{subject}", books.Show).Name("books.show")
+				route.Get("/books/{subject}/whole", wholebooks.Show).Name("books.whole")
 				route.Get("/books/{subject}/part", bookparts.Show).Name("books.part").Middleware(middleware.ThrottlePerMinute(900).WithBucket("book-parts"))
 				route.Get("/books/{subject}/pages/{page}", bookpages.Show).Name("books.page").Middleware(middleware.ThrottlePerMinute(300).WithBucket("book-pages"))
 				route.Get("/read/{chapter}", reading.Show).Name("reading.show")
@@ -355,6 +365,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/admission", admission.Index).Name("admission.index")
 				route.Get("/admission/{unit}", admission.Show).Name("admission.show")
 				route.Post("/admission/{unit}/attempts", admission.Store).Name("admission.attempts.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("admission-starts"))
+				route.Post("/admission/{unit}/patterns", admission.StorePattern).Name("admission.patterns.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("admission-starts"))
 				route.Get("/leaderboard", leaderboard.Show).Name("leaderboard")
 				route.Get("/plus", plans.Show).Name("plus.show")
 				route.Post("/plus/payments", plans.Store).Name("plus.payments.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("plan-payments"))
@@ -435,8 +446,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		})
 	})
 
-	Teacher(route.Prefix("/teacher").Name("teacher.").Middleware(auth.Authenticate{}, gate.Can(permissions.ClassesTeach), gate.FreshPassword{}, gate.TwoFactor{}))
-	Admin(route.Prefix("/admin").Name("admin.").Middleware(auth.Authenticate{}, gate.Can(permissions.DashboardView), gate.FreshPassword{}, gate.TwoFactor{}))
+	Teacher(route.Prefix("/teacher").Name("teacher.").Middleware(auth.Authenticate{}, gate.Can(permissions.ClassesTeach), gate.FreshPassword{}, gate.TwoFactor{}, gate.Seen{}))
+	Admin(route.Prefix("/admin").Name("admin.").Middleware(auth.Authenticate{}, gate.Can(permissions.DashboardView), gate.FreshPassword{}, gate.TwoFactor{}, gate.Seen{}))
 
 	links.Use(route.Routes())
 

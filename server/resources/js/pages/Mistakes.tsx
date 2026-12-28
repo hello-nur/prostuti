@@ -1,7 +1,8 @@
 import { Form } from '@inertiajs/react';
 import { usePages } from '@/components/Pager';
 import MathText from '@/components/MathText';
-import { dateLocale, t } from '@/lib/lang';
+import PastExamBadges from '@/components/PastExamBadges';
+import { dateLocale, say, t } from '@/lib/lang';
 import EmptyState from '@/components/EmptyState';
 import AppLayout from '@/layouts/AppLayout';
 import type { StudyCard } from '@/types';
@@ -78,7 +79,8 @@ export default function Mistakes({
                                 <span className="min-w-0 flex-1">
                                     <MathText text={q.stem} />
                                     <span className="mt-1 block text-xs text-mute">
-                                        {q.subject} · {q.chapter}
+                                        {say(q.subject, q.subject_bn)} · {q.chapter}{' '}
+                                        <PastExamBadges exams={q.past_exams} />
                                     </span>
                                 </span>
                                 <span className="shrink-0 rounded-full bg-line px-2 py-0.5 text-xs">

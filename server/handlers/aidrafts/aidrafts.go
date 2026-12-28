@@ -2,6 +2,8 @@
 package aidrafts
 
 import (
+	"cmp"
+
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
@@ -12,6 +14,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/ai"
 	"app/catalog"
 	"app/jobs"
 	"app/models"
@@ -44,11 +47,22 @@ func Create(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	classes, err := catalog.ClassChoices(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	asked, err := actions.AskedYears(r)
+	if err != nil {
+		return web.Fail(err)
+	}
 
 	return inertia.Render("Admin/AI/Create", inertia.Props{
+		"classes":    classes,
 		"subjects":   subjects,
 		"chapters":   chapters,
 		"batches":    batches,
+		"asked":      asked,
+		"year":       date.Now(r).Year(),
 		"configured": client.Configured(),
 	})
 }
@@ -58,7 +72,14 @@ type DraftRequest struct {
 	Count      int    `json:"count"`
 	Difficulty int    `json:"difficulty"`
 	Language   string `json:"language"`
+	// Focus and the years are left out by pages opened before they were added.
+	Focus    string `json:"focus"`
+	YearFrom int    `json:"year_from"`
+	YearTo   int    `json:"year_to"`
 }
+
+// firstYear is the oldest exam year to follow: older papers were written for another curriculum.
+const firstYear = 2010
 
 func (f *DraftRequest) Rules() validation.Rules {
 	return validation.For(f,
@@ -66,6 +87,7 @@ func (f *DraftRequest) Rules() validation.Rules {
 		rule.Field(&f.Count, rule.Required, rule.Between(1, 30)),
 		rule.Field(&f.Difficulty, rule.Required, rule.Between(1, 5)),
 		rule.Field(&f.Language, rule.Required, rule.In("bn", "en")),
+		rule.Field(&f.Focus, rule.In(ai.FocusMixed, ai.FocusPast, ai.FocusImportant, ai.FocusMost)),
 	)
 }
 
@@ -83,6 +105,14 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	focus := jobs.Focus{Kind: cmp.Or(form.Focus, ai.FocusMixed)}
+	if focus.Kind != ai.FocusMixed && (form.YearFrom != 0 || form.YearTo != 0) {
+		if form.YearFrom < firstYear || form.YearTo > date.Now(r).Year() || form.YearFrom > form.YearTo {
+			return web.Invalid("year_from", "Choose the years again.")
+		}
+		focus.YearFrom, focus.YearTo = &form.YearFrom, &form.YearTo
+	}
+
 	user := models.CurrentUser(r)
 	batch := models.AIBatch{
 		UserID:     &user.ID,
@@ -90,6 +120,9 @@ func Store(r *web.Request) *web.Response {
 		Count:      form.Count,
 		Difficulty: form.Difficulty,
 		Language:   form.Language,
+		Focus:      focus.Kind,
+		YearFrom:   focus.YearFrom,
+		YearTo:     focus.YearTo,
 		Status:     models.BatchQueued,
 	}
 	if err := model.Create(r, &batch); err != nil {
@@ -101,6 +134,7 @@ func Store(r *web.Request) *web.Response {
 		Count:      form.Count,
 		Difficulty: form.Difficulty,
 		Language:   form.Language,
+		Focus:      focus,
 		UserID:     &user.ID,
 		BatchID:    &batch.ID,
 	})

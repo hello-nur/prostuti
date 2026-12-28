@@ -4,7 +4,6 @@ package adminquestionpacks
 
 import (
 	"context"
-	"net/http"
 	"time"
 
 	"go.laravel.com/date"
@@ -20,7 +19,6 @@ import (
 	"app/actions"
 	"app/jobs"
 	"app/models"
-	"app/permissions"
 	"app/services"
 )
 
@@ -36,7 +34,7 @@ type row struct {
 }
 
 func Index(r *web.Request) *web.Response {
-	if err := publishesEverywhere(r); err != nil {
+	if err := actions.PublishesEverywhere(r); err != nil {
 		return web.Fail(err)
 	}
 	client, err := services.AI(r)
@@ -81,7 +79,7 @@ func (f *Upload) Rules() validation.Rules {
 
 // Store takes a pack and queues its import. The same pack uploaded again adds only what is new in it.
 func Store(r *web.Request) *web.Response {
-	if err := publishesEverywhere(r); err != nil {
+	if err := actions.PublishesEverywhere(r); err != nil {
 		return web.Fail(err)
 	}
 	form, err := r.Validate[Upload]()
@@ -114,7 +112,7 @@ func Store(r *web.Request) *web.Response {
 	}
 	err = model.Update(r, &pack, db.Values{
 		"title": header.Title, "credit": header.Credit, "url": header.URL, "status": models.BatchQueued, "error": nil,
-		"total": len(questions), "read": 0, "added": 0, "repeats": 0, "unfit": 0, "explained": 0,
+		"total": len(questions), "read": 0, "added": 0, "repeats": 0, "unfit": 0, "explained": 0, "corrected": 0,
 	})
 	if err != nil {
 		return web.Fail(err)
@@ -135,7 +133,7 @@ type Visibility struct {
 }
 
 func Update(r *web.Request) *web.Response {
-	if err := publishesEverywhere(r); err != nil {
+	if err := actions.PublishesEverywhere(r); err != nil {
 		return web.Fail(err)
 	}
 	pack, err := model.FromRoute[models.QuestionPack](r, "pack")
@@ -159,17 +157,4 @@ func Update(r *web.Request) *web.Response {
 	inertia.Flash(r, "toast", toast)
 
 	return web.Back()
-}
-
-// publishesEverywhere stops staff who publish in some subjects only.
-func publishesEverywhere(r *web.Request) error {
-	access, err := models.CurrentUser(r).Access(r)
-	if err != nil {
-		return err
-	}
-	if _, everywhere := access.Scopes(permissions.QuestionsPublish); !everywhere {
-		return web.Errorf(http.StatusForbidden, "Question packs need the right to publish in every subject.")
-	}
-
-	return nil
 }

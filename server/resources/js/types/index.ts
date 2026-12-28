@@ -93,6 +93,24 @@ export interface KeyService {
     steps_bn: string;
 }
 
+/** The site's name, pictures and details. The addresses are empty where the site uses the ones it came with. */
+export interface Brand {
+    name_en: string;
+    name_bn: string;
+    tagline_en: string;
+    tagline_bn: string;
+    show_name: boolean;
+    /** The first letters of the name, drawn where there is no logo. */
+    letters: string;
+    logo_url: string;
+    logo_dark_url: string;
+    icon_url: string;
+    phone_icon_url: string;
+    address: string;
+    facebook: string;
+    youtube: string;
+}
+
 export interface SharedProps {
     name: string;
     /** The language this page is written in: 'bn' or 'en'. */
@@ -104,11 +122,21 @@ export interface SharedProps {
     /** The font an admin picked for the whole site. */
     siteFont: string;
     auth: { user: AuthUser | null };
+    /** Set while an admin is logged in as this user. */
+    loginAs?: {
+        admin: string;
+        /** Whether they can use everything; otherwise they only look. */
+        full: boolean;
+    };
+    brand: Brand;
     site: {
         notice: string;
         support_email: string;
         support_phone: string;
         support_form: boolean;
+        /** Whether the public study pages and the circulars are switched on. */
+        learn: boolean;
+        circulars: boolean;
         contact_form: boolean;
     };
     studyAI: boolean;
@@ -362,6 +390,9 @@ export interface AIBatch {
     count: number;
     difficulty: number;
     language: string;
+    focus: string;
+    year_from: number | null;
+    year_to: number | null;
     status: AIBatchStatus;
     saved: number;
     error: string | null;
@@ -394,6 +425,15 @@ export interface CardPart {
     marks: number;
 }
 
+/** PastExam is a real exam that a question came in. */
+export interface PastExam {
+    exam: string;
+    board: string | null;
+    institution: string | null;
+    unit: string | null;
+    year: number | null;
+}
+
 export interface StudyCard {
     id: ID;
     type: 'mcq' | 'cq' | 'structured' | 'truefalse';
@@ -406,7 +446,7 @@ export interface StudyCard {
     options: CardOption[] | null;
     parts: CardPart[] | null;
     explanation: string | null;
-    sources: string[] | null;
+    past_exams?: PastExam[] | null;
     bookmark_id: ID | null;
 }
 

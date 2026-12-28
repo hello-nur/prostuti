@@ -109,6 +109,17 @@ func Index(r *web.Request) *web.Response {
 		friends = []actions.Friend{}
 	}
 
+	titles := make([]*string, 0, len(chats)+1)
+	for i := range chats {
+		titles = append(titles, &chats[i].Title)
+	}
+	if chat != nil {
+		titles = append(titles, &chat.Title)
+	}
+	if err := actions.SubjectsIn(r, lang.BanglaPage(r), titles...); err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Tutor/Index", inertia.Props{
 		"chats":    chats,
 		"chat":     chat,

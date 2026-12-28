@@ -3,13 +3,16 @@
 package learn
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 	"strconv"
 
 	"go.laravel.com/db"
 	"go.laravel.com/head"
+	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/view"
 	"go.laravel.com/web"
 
 	"app/actions"
@@ -32,12 +35,62 @@ type crumb struct {
 type page struct {
 	Crumbs   []crumb
 	SignedIn bool
-	// Bangla shows the signed-in student's menu in Bangla, as on their other pages.
-	Bangla bool
-	// Place is the student menu place these pages belong to, lit in the menu: study or exams.
-	Place string
+	// Language is the one the visitor reads the menu in.
+	Language string
 	// Look is the theme, color and font, as on the student pages.
 	Look look.Look
+	// Site is what the footer shows, the same as SiteFooter in resources/js/components/SiteChrome.tsx.
+	Site map[string]any
+	// Brand is the site's name and logo, as in components/Logo.tsx.
+	Brand look.Brand
+}
+
+// Say picks a menu text in the visitor's language.
+func (p page) Say(en, bn string) string {
+	if p.Language == lang.Bangla {
+		return bn
+	}
+
+	return en
+}
+
+// nameOf is a class, group or subject name in the visitor's language, for the lines that show only one.
+func nameOf(r *web.Request, en, bn string) string {
+	if lang.Of(r) == lang.Bangla {
+		return cmp.Or(bn, en)
+	}
+
+	return en
+}
+
+func pageOf(r *web.Request, crumbs ...crumb) page {
+	cfg, err := settings.Get(r)
+	if err != nil {
+		r.Report(err)
+		cfg = settings.Defaults()
+	}
+
+	return page{Crumbs: crumbs, SignedIn: signedIn(r), Language: lang.Of(r), Look: look.Of(r), Site: cfg.Site(), Brand: look.BrandOf(r, cfg.Website)}
+}
+
+// show draws a page whole for visitors and search engines. Someone signed in gets the same content inside the layout of
+// every other page, so their menu stays.
+func show(r *web.Request, name string, about head.Head, data any) *web.Response {
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	about.TitleTemplate, about.Description = cfg.Website.En(about.TitleTemplate), cfg.Website.En(about.Description)
+	head.Merge(r, about)
+	if !signedIn(r) {
+		return web.View(name, data)
+	}
+	html, err := view.Render(r, name, data)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Learn", inertia.Props{"title": about.Title, "html": string(html)})
 }
 
 // open reports whether the public syllabus is switched on, merging the section's own title when it is.
@@ -67,12 +120,12 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	head.Merge(r, head.Head{Title: section.Title, TitleTemplate: titles, Description: section.Description})
+	about := head.Head{Title: section.Title, TitleTemplate: titles, Description: section.Description}
 
-	return web.View("learn.index", struct {
+	return show(r, "learn.index", about, struct {
 		page
 		Levels []models.Level
-	}{page{SignedIn: signedIn(r), Look: look.Of(r), Bangla: lang.Of(r) == lang.Bangla, Place: "study"}, levels})
+	}{pageOf(r), levels})
 }
 
 type trackPage struct {
@@ -124,15 +177,15 @@ func Level(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	head.Merge(r, head.Head{
+	about := head.Head{
 		Title: level.NameEn + " MCQ practice", TitleTemplate: titles,
 		Description: fmt.Sprintf("Free %s MCQs by group, subject and chapter. %s প্রস্তুতি।", level.NameEn, level.NameBn),
-	})
+	}
 
-	return web.View("learn.level", struct {
+	return show(r, "learn.level", about, struct {
 		page
 		Level models.Level
-	}{page{SignedIn: signedIn(r), Look: look.Of(r), Bangla: lang.Of(r) == lang.Bangla, Place: "study", Crumbs: []crumb{{"Learn", "/learn"}}}, level})
+	}{pageOf(r, crumb{nameOf(r, "Learn", "ফ্রি এমসিকিউ"), "/learn"}), level})
 }
 
 func Track(r *web.Request) *web.Response {
@@ -160,13 +213,13 @@ func Track(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	head.Merge(r, head.Head{
+	about := head.Head{
 		Title: track.NameEn + " MCQ by subject", TitleTemplate: titles,
 		Description: fmt.Sprintf("%s: chapter-wise MCQs for every subject. %s।", track.NameEn, track.NameBn),
-	})
+	}
 
-	return web.View("learn.track", trackPage{
-		page:  page{SignedIn: signedIn(r), Look: look.Of(r), Bangla: lang.Of(r) == lang.Bangla, Place: "study", Crumbs: []crumb{{"Learn", "/learn"}, {level.NameEn, "/learn/" + level.Slug}}},
+	return show(r, "learn.track", about, trackPage{
+		page:  pageOf(r, crumb{nameOf(r, "Learn", "ফ্রি এমসিকিউ"), "/learn"}, crumb{nameOf(r, level.NameEn, level.NameBn), "/learn/" + level.Slug}),
 		Level: level, Track: track, Subjects: subjects, Routine: cfg.Public.Routines.On, Sponsors: sponsors,
 	})
 }
@@ -211,19 +264,19 @@ func Subject(r *web.Request) *web.Response {
 	for i := range chapters {
 		chapters[i].Name = chapters[i].BothNames(version)
 	}
-	head.Merge(r, head.Head{
+	about := head.Head{
 		Title: fmt.Sprintf("%s MCQ · %s", subject.NameEn, track.NameEn), TitleTemplate: titles,
 		Description: fmt.Sprintf("%s (%s) syllabus for %s with free chapter-wise MCQs and answers.", subject.NameEn, subject.NameBn, track.NameEn),
-	})
+	}
 
-	return web.View("learn.subject", struct {
+	return show(r, "learn.subject", about, struct {
 		page
 		Level    models.Level
 		Track    models.Track
 		Subject  models.Subject
 		Chapters []chapterRow
 	}{
-		page:  page{SignedIn: signedIn(r), Look: look.Of(r), Bangla: lang.Of(r) == lang.Bangla, Place: "study", Crumbs: []crumb{{"Learn", "/learn"}, {level.NameEn, "/learn/" + level.Slug}, {track.NameEn, "/learn/" + level.Slug + "/" + track.Slug}}},
+		page:  pageOf(r, crumb{nameOf(r, "Learn", "ফ্রি এমসিকিউ"), "/learn"}, crumb{nameOf(r, level.NameEn, level.NameBn), "/learn/" + level.Slug}, crumb{nameOf(r, track.NameEn, track.NameBn), "/learn/" + level.Slug + "/" + track.Slug}),
 		Level: level, Track: track, Subject: subject, Chapters: chapters,
 	})
 }
@@ -233,6 +286,7 @@ type sample struct {
 	Stem        string
 	Options     []sampleOption
 	Explanation *string
+	Exams       []string
 }
 
 type sampleOption struct {
@@ -267,7 +321,7 @@ func Chapter(r *web.Request) *web.Response {
 	}
 	version := models.StudyVersion(r)
 	chapter.Name = chapter.BothNames(version)
-	questions, err := models.InVersion(actions.PublishedMCQs(), version).WhereEq("chapter_id", chapter.ID).With("translation").
+	questions, err := models.InVersion(actions.PublishedMCQs(), version).WhereEq("chapter_id", chapter.ID).With("translation").WithQuery("sources", models.ShownSources).
 		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 			return q.OrderBy("position")
 		}).OrderBy("id").Limit(Samples).Get(r)
@@ -282,22 +336,25 @@ func Chapter(r *web.Request) *web.Response {
 	for i, q := range questions {
 		q = q.In(version)
 		s := sample{Number: i + 1, Stem: q.Stem, Explanation: q.Explanation}
+		for _, e := range q.PastExams() {
+			s.Exams = append(s.Exams, e.Badge())
+		}
 		for i, o := range q.Options {
 			s.Options = append(s.Options, sampleOption{Letter: string(rune('A' + i)), Text: o.Text, Correct: o.IsCorrect})
 		}
 		samples = append(samples, s)
 	}
-	head.Merge(r, head.Head{
+	about := head.Head{
 		Title: fmt.Sprintf("%s MCQ · %s %s", chapter.Name, subject.NameEn, track.NameEn), TitleTemplate: titles,
 		Description: fmt.Sprintf("%d MCQs on %s (%s, chapter %d) with answers. Practise free on Prostuti.", total, chapter.Name, subject.NameEn, chapter.Number),
-	})
+	}
 	practise := "/register"
 	if signedIn(r) {
 		practise = "/subjects/" + subject.Slug
 	}
 	base := "/learn/" + level.Slug + "/" + track.Slug
 
-	return web.View("learn.chapter", struct {
+	return show(r, "learn.chapter", about, struct {
 		page
 		Level    models.Level
 		Track    models.Track
@@ -307,9 +364,9 @@ func Chapter(r *web.Request) *web.Response {
 		Total    int
 		Practise string
 	}{
-		page: page{SignedIn: signedIn(r), Look: look.Of(r), Bangla: lang.Of(r) == lang.Bangla, Place: "study", Crumbs: []crumb{
-			{"Learn", "/learn"}, {level.NameEn, "/learn/" + level.Slug}, {track.NameEn, base}, {subject.NameEn, base + "/" + subject.Slug},
-		}},
+		page: pageOf(r,
+			crumb{nameOf(r, "Learn", "ফ্রি এমসিকিউ"), "/learn"}, crumb{nameOf(r, level.NameEn, level.NameBn), "/learn/" + level.Slug}, crumb{nameOf(r, track.NameEn, track.NameBn), base}, crumb{nameOf(r, subject.NameEn, subject.NameBn), base + "/" + subject.Slug},
+		),
 		Level: level, Track: track, Subject: subject, Chapter: chapter, Samples: samples, Total: total, Practise: practise,
 	})
 }
@@ -345,13 +402,13 @@ func Routine(r *web.Request) *web.Response {
 			}
 		}
 	}
-	head.Merge(r, head.Head{
+	about := head.Head{
 		Title: fmt.Sprintf("%s exam routine · %s", track.NameEn, cfg.Public.Routines.Title), TitleTemplate: titles,
 		Description: fmt.Sprintf("%s exam routine (%s): every paper with its date and time. %s", track.NameEn, track.NameBn, cfg.Public.Routines.Description),
-	})
+	}
 	base := "/learn/" + level.Slug + "/" + track.Slug
 
-	return web.View("learn.routine", struct {
+	return show(r, "learn.routine", about, struct {
 		page
 		Level  models.Level
 		Track  models.Track
@@ -360,7 +417,7 @@ func Routine(r *web.Request) *web.Response {
 		Sources []routineSource
 		Learn   bool
 	}{
-		page:  page{SignedIn: signedIn(r), Look: look.Of(r), Bangla: lang.Of(r) == lang.Bangla, Place: "study", Crumbs: []crumb{{"Learn", "/learn"}, {level.NameEn, "/learn/" + level.Slug}, {track.NameEn, base}}},
+		page:  pageOf(r, crumb{nameOf(r, "Learn", "ফ্রি এমসিকিউ"), "/learn"}, crumb{nameOf(r, level.NameEn, level.NameBn), "/learn/" + level.Slug}, crumb{nameOf(r, track.NameEn, track.NameBn), base}),
 		Level: level, Track: track, Papers: rows, Sources: sources, Learn: cfg.Public.Learn.On,
 	})
 }

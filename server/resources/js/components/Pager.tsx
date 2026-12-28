@@ -84,10 +84,13 @@ export default function Pager({
     page,
     keepState = false,
     className,
+    always = false,
 }: {
     page: Omit<Paginated<unknown>, 'data' | 'total'>;
     keepState?: boolean;
     className?: string;
+    /** Shows page 1 even when there is no other page. */
+    always?: boolean;
 }) {
     const nav = useRef<HTMLElement>(null);
     const at = useRef(0);
@@ -101,7 +104,7 @@ export default function Pager({
             router.visit(url(last_page), { replace: true, preserveScroll: true });
     }, [current_page, last_page, page.prev_page_url]);
 
-    if (last_page <= 1) return null;
+    if (last_page <= 1 && !always) return null;
 
     return (
         <PageBar

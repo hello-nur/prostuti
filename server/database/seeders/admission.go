@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"strings"
 	"time"
 
 	"go.laravel.com/date"
@@ -19,6 +20,12 @@ import (
 
 //go:embed data/admission.json
 var admissionJSON []byte
+
+// admissionPatternsJSON has, for each past paper's address, how many questions it asked from each chapter number of each
+// subject. Chapter 0 is the whole subject.
+//
+//go:embed data/admission_patterns.json
+var admissionPatternsJSON []byte
 
 // admissionDateAdded marks an exam date that was added, so a later deploy never brings back one that staff removed.
 const admissionDateAdded = "admission_date.seeded"
@@ -105,6 +112,9 @@ func Admission(ctx context.Context) error {
 			return fmt.Errorf("admission papers of %s: %w", s.Slug, err)
 		}
 	}
+	if err := seedAdmissionPatterns(ctx); err != nil {
+		return err
+	}
 	for _, s := range file.Circulars {
 		unit, ok := units[s.Unit]
 		if s.Unit != "" && !ok {
@@ -113,6 +123,51 @@ func Admission(ctx context.Context) error {
 		err := db.Transaction(ctx, func(ctx context.Context) error { return seedAdmissionDate(ctx, s, unit) })
 		if err != nil {
 			return fmt.Errorf("admission date %s: %w", s.Key, err)
+		}
+	}
+
+	return nil
+}
+
+// seedAdmissionPatterns fills in the chapter counts of the seeded papers that have none yet.
+func seedAdmissionPatterns(ctx context.Context) error {
+	var patterns map[string]map[string]map[int]int
+	if err := json.Unmarshal(admissionPatternsJSON, &patterns); err != nil {
+		return fmt.Errorf("read admission patterns: %w", err)
+	}
+	papers, err := model.Query[models.AdmissionPaper]().WhereNotNull("seed").WhereRaw("pattern = '[]'").Get(ctx)
+	if err != nil {
+		return err
+	}
+	chapters, err := db.Select[struct {
+		Slug      string
+		SubjectID int64
+		Number    int
+		ID        int64
+	}](ctx, `select s.slug, s.id as subject_id, coalesce(c.number, 0) as number, coalesce(c.id, 0) as id
+		from subjects s left join chapters c on c.subject_id = s.id order by s.id, c.number`)
+	if err != nil {
+		return err
+	}
+	for _, paper := range papers {
+		_, link, _ := strings.Cut(*paper.Seed, " ")
+		counts := patterns[link]
+		if len(counts) == 0 {
+			continue
+		}
+		var parts []models.TemplatePart
+		whole := map[string]bool{}
+		for _, c := range chapters {
+			if n := counts[c.Slug][c.Number]; n > 0 && c.ID != 0 {
+				parts = append(parts, models.TemplatePart{SubjectID: c.SubjectID, Count: n, ChapterIDs: []int64{c.ID}})
+			}
+			if n := counts[c.Slug][0]; n > 0 && !whole[c.Slug] {
+				parts = append(parts, models.TemplatePart{SubjectID: c.SubjectID, Count: n})
+				whole[c.Slug] = true
+			}
+		}
+		if err := model.Update(ctx, &paper, db.Values{"pattern": db.JSON[[]models.TemplatePart]{V: parts}}); err != nil {
+			return fmt.Errorf("admission pattern of %s: %w", *paper.Seed, err)
 		}
 	}
 

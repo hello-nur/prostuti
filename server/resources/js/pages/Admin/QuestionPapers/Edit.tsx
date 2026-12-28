@@ -1,3 +1,4 @@
+import { siteName } from '@/lib/brand';
 import { Link, useForm } from '@inertiajs/react';
 import { type ReactNode, useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
@@ -130,7 +131,7 @@ export default function Edit({
                 {paper ? 'Edit past paper · প্রশ্নপত্র সম্পাদনা' : 'Add past paper · প্রশ্নপত্র যোগ'}
             </h1>
             <p className="mt-1 max-w-3xl text-sm text-mute">
-                First the paper’s details, then why Prostuti may reuse it. After saving, add its questions and publish
+                First the paper’s details, then why {siteName} may reuse it. After saving, add its questions and publish
                 it.
             </p>
 

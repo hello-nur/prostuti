@@ -2,6 +2,7 @@
 package gate
 
 import (
+	"net/http"
 	"strconv"
 	"time"
 
@@ -17,17 +18,32 @@ import (
 	"app/settings"
 )
 
-// Seen notes when a student was last here, so friends and other players see who is online.
+// Seen notes when someone was last here, so the people they chat and play with see who is online.
 type Seen struct{}
 
 func (Seen) Handle(r *web.Request, next web.Next) *web.Response {
-	if user := models.CurrentUser(r); user != nil {
+	if user := models.CurrentUser(r); user != nil && actions.AdminBehind(r) == nil {
 		if err := actions.MarkSeen(r, user); err != nil {
 			return web.Fail(err)
 		}
 	}
 
 	return next(r)
+}
+
+// Visits notes which page a student opened, when admins keep that.
+type Visits struct{}
+
+func (Visits) Handle(r *web.Request, next web.Next) *web.Response {
+	res := next(r)
+	if user := models.CurrentUser(r); user != nil && actions.AdminBehind(r) == nil && res != nil && res.Status < http.StatusMultipleChoices {
+		if err := actions.RecordVisit(r, user); err != nil {
+			// The page matters more than the note about it.
+			r.Report(err)
+		}
+	}
+
+	return res
 }
 
 // WantsToTeach is the session key set when someone signs up as a teacher, who needs no class of their own.
@@ -101,7 +117,7 @@ func (SupportSignIn) Handle(r *web.Request, next web.Next) *web.Response {
 type FreshPassword struct{}
 
 func (FreshPassword) Handle(r *web.Request, next web.Next) *web.Response {
-	if user := models.CurrentUser(r); user != nil && user.MustChangePassword && user.IsStaff() {
+	if user := models.CurrentUser(r); user != nil && user.MustChangePassword && user.IsStaff() && actions.AdminBehind(r) == nil {
 		return web.RedirectRoute("password.edit")
 	}
 
@@ -137,11 +153,12 @@ func (c can) Handle(r *web.Request, next web.Next) *web.Response {
 const PassedTwoFactor = "two_factor_passed"
 
 // TwoFactor asks staff for their authenticator code once per session, and sends staff without one to set it up when admins require it.
+// An admin who is logged in as them gave a code of their own.
 type TwoFactor struct{}
 
 func (TwoFactor) Handle(r *web.Request, next web.Next) *web.Response {
 	user := models.CurrentUser(r)
-	if user == nil {
+	if user == nil || actions.AdminBehind(r) != nil {
 		return next(r)
 	}
 
@@ -164,12 +181,12 @@ func (TwoFactor) Handle(r *web.Request, next web.Next) *web.Response {
 }
 
 // StaffSession signs staff out once they have made no request for the minutes set in Settings, so a forgotten admin tab
-// on a shared computer does not stay open.
+// on a shared computer does not stay open. That holds for an admin who is logged in as a student too.
 type StaffSession struct{}
 
 func (StaffSession) Handle(r *web.Request, next web.Next) *web.Response {
 	user := models.CurrentUser(r)
-	if user == nil || !user.IsStaff() {
+	if user == nil || (!user.IsStaff() && actions.AdminBehind(r) == nil) {
 		return next(r)
 	}
 
@@ -184,7 +201,7 @@ func (StaffSession) Handle(r *web.Request, next web.Next) *web.Response {
 			if err := actions.Audit(r, "staff.session_expired", "user", user.ID, map[string]any{"minutes": cfg.StaffSessionMinutes}); err != nil {
 				return web.Fail(err)
 			}
-			if err := auth.Logout(r); err != nil {
+			if err := actions.Logout(r); err != nil {
 				return web.Fail(err)
 			}
 			inertia.Flash(r, "toast", "You were signed out after a quiet spell. Sign in again.")

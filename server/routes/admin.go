@@ -3,6 +3,7 @@ package routes
 import (
 	"app/handlers/adminchatchecks"
 	"app/handlers/adminchatfiles"
+	"app/handlers/adminchatpeople"
 	"app/handlers/adminchatrules"
 	"app/handlers/adminclasschats"
 	"go.laravel.com/middleware"
@@ -10,9 +11,11 @@ import (
 	"go.laravel.com/web"
 
 	"app/gate"
+	"app/handlers/adminaccount"
 	"app/handlers/adminadaptive"
 	"app/handlers/adminadmission"
 	"app/handlers/adminaiservices"
+	"app/handlers/adminanswerchecks"
 	"app/handlers/adminapp"
 	"app/handlers/adminaskedtopics"
 	"app/handlers/adminbadges"
@@ -44,6 +47,10 @@ import (
 	"app/handlers/adminhelp"
 	"app/handlers/adminhome"
 	"app/handlers/adminielts"
+	"app/handlers/adminlab"
+	"app/handlers/adminlabexperiments"
+	"app/handlers/adminlabitems"
+	"app/handlers/adminlabpreviews"
 	"app/handlers/adminleagues"
 	"app/handlers/adminlevels"
 	"app/handlers/adminmenu"
@@ -75,6 +82,7 @@ import (
 	"app/handlers/adminsettings"
 	"app/handlers/adminsponsors"
 	"app/handlers/adminstaff"
+	"app/handlers/adminstudentactivity"
 	"app/handlers/adminstudentprofilechanges"
 	"app/handlers/adminstudents"
 	"app/handlers/adminstudygroups"
@@ -88,6 +96,7 @@ import (
 	"app/handlers/admintracks"
 	"app/handlers/adminuserreports"
 	"app/handlers/adminusers"
+	"app/handlers/adminwebsite"
 	"app/handlers/aibatchbookmarks"
 	"app/handlers/aidrafts"
 	"app/handlers/auditlogs"
@@ -102,6 +111,7 @@ import (
 	"app/handlers/ieltsstarters"
 	"app/handlers/paperimports"
 	"app/handlers/paperpreviews"
+	"app/handlers/profilephones"
 	"app/handlers/qualitysamples"
 	"app/handlers/questionimages"
 	"app/handlers/questionimports"
@@ -116,12 +126,14 @@ import (
 	"app/handlers/schoolmerges"
 	"app/handlers/smstests"
 	"app/handlers/staffpasswords"
+	"app/handlers/studentactivityexports"
 	"app/handlers/successexports"
 	"app/handlers/ticketreplies"
 	"app/handlers/topicvideos"
 	"app/handlers/trackplacements"
 	"app/handlers/trackswitches"
 	"app/handlers/userblocks"
+	"app/handlers/userlogins"
 	"app/handlers/userpasswords"
 	"app/handlers/userroles"
 	"app/handlers/userstreaks"
@@ -137,12 +149,14 @@ func Admin(route *routing.Router) {
 	route.Get("/menu", adminmenu.Index).Name("menu")
 	Chats(route)
 
-	chatChecks := route.Middleware(gate.Can(permissions.ChatsCheck))
+	chatChecks := route.Middleware(gate.Can(permissions.ChatsCheck), gate.OwnerOnly{})
 	chatChecks.Get("/chat-checks", adminchatchecks.Index).Name("chat-checks.index")
 	chatChecks.Put("/chat-checks/{message}", adminchatchecks.Update).Name("chat-checks.update")
 	chatChecks.Get("/chat-files/{message}", adminchatfiles.Show).Name("chat-files.show")
 	chatChecks.Get("/class-chats/{chat}", adminclasschats.Show).Name("class-chats.show")
 	chatChecks.Get("/chat-settings", adminchatrules.Edit).Name("chat-settings.edit")
+	chatChecks.Put("/chat-people/{user}", adminchatpeople.Update).Name("chat-people.update")
+	chatChecks.Delete("/chat-people/{user}", adminchatpeople.Destroy).Name("chat-people.destroy")
 	chatChecks.Put("/chat-rules", adminchatrules.Update).Name("chat-rules.update")
 
 	questions := route.Middleware(gate.Can(permissions.QuestionsView, permissions.QuestionsEdit))
@@ -206,6 +220,9 @@ func Admin(route *routing.Router) {
 	imports.Post("/question-packs", adminquestionpacks.Store).Name("question-packs.store").
 		Limits(web.Limits{Uploads: (adminquestionpacks.MaxMB + 1) << 20})
 	imports.Put("/question-packs/{pack}", adminquestionpacks.Update).Name("question-packs.update")
+	imports.Get("/answer-checks", adminanswerchecks.Index).Name("answer-checks.index")
+	imports.Post("/answer-checks", adminanswerchecks.Store).Name("answer-checks.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("answer-checks"))
+	imports.Delete("/answer-checks/{answer_check}", adminanswerchecks.Destroy).Name("answer-checks.destroy")
 	imports.Get("/paper-imports/new", paperimports.Create).Name("paper-imports.create")
 	imports.Post("/paper-imports", paperimports.Store).Name("paper-imports.store")
 	imports.Post("/paper-previews", paperpreviews.Store).Name("paper-previews.store")
@@ -347,12 +364,19 @@ func Admin(route *routing.Router) {
 	people.Post("/users/{user}/block", userblocks.Store).Name("users.block.store")
 	people.Delete("/users/{user}/block", userblocks.Destroy).Name("users.block.destroy")
 	people.Post("/users/{user}/password", userpasswords.Store).Name("users.password.store")
+	people.Post("/users/{user}/login", userlogins.Store).Name("users.login.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("user-logins"))
 	people.Put("/users/{user}/two-factor", adminusers.UpdateTwoFactor).Name("users.two-factor.update")
 
 	students := route.Middleware(gate.Can(permissions.StudentsView))
 	students.Get("/students", adminstudents.Index).Name("students.index")
 	students.Put("/students/{user}", adminstudents.Update).Name("students.update")
 	students.Post("/users/{user}/streak", userstreaks.Store).Name("users.streak.store")
+
+	activity := route.Middleware(gate.Can(permissions.StudentsActivity))
+	activity.Get("/student-activity", adminstudentactivity.Index).Name("student-activity.index")
+	activity.Get("/student-activity/{user}", adminstudentactivity.Show).Name("student-activity.show")
+	activity.Get("/student-activity/{user}/export", studentactivityexports.Show).Name("student-activity.export").Middleware(middleware.ThrottlePerMinute(10).WithBucket("student-activity-exports"))
+	route.Middleware(gate.Can(permissions.SettingsEdit)).Put("/student-activity", adminstudentactivity.Update).Name("student-activity.update")
 
 	studyChanges := route.Middleware(gate.Can(permissions.StudentsEdit))
 	studyChanges.Get("/student-profile-changes", adminstudentprofilechanges.Index).Name("student-profile-changes.index")
@@ -434,6 +458,17 @@ func Admin(route *routing.Router) {
 	payments.Put("/payments/{payment}", adminpayments.Update).Name("payments.update")
 	payments.Post("/plan-days", adminplandays.Store).Name("plan-days.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("plan-days"))
 
+	route.Get("/account", adminaccount.Edit).Name("account.edit")
+	route.Put("/account", adminaccount.Update).Name("account.update")
+	route.Put("/account/email", adminaccount.UpdateEmail).Name("account.email.update").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(5).WithBucket("profile-emails"))
+	route.Post("/account/phone", profilephones.Store).Name("account.phone.store").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(5).WithBucket("profile-phones"))
+	route.Put("/account/phone", profilephones.Update).Name("account.phone.update").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(10).WithBucket("profile-phone-codes"))
+	route.Delete("/account/phone", profilephones.Destroy).Name("account.phone.destroy").Middleware(gate.OwnerOnly{})
+
+	website := route.Middleware(gate.Can(permissions.WebsiteEdit))
+	website.Get("/website", adminwebsite.Edit).Name("website.edit")
+	website.Post("/website", adminwebsite.Update).Name("website.update")
+
 	settings := route.Middleware(gate.Can(permissions.SettingsEdit))
 	settings.Put("/success", adminsuccess.Update).Name("success.update")
 	settings.Put("/costs", admincosts.Update).Name("costs.update")
@@ -463,6 +498,13 @@ func Admin(route *routing.Router) {
 	settings.Put("/public-pages", adminpublicpages.Update).Name("public-pages.update")
 	settings.Post("/email-tests", emailtests.Store).Name("email-tests.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("email-tests"))
 	settings.Post("/sms-tests", smstests.Store).Name("sms-tests.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("sms-tests"))
+
+	lab := route.Middleware(gate.Can(permissions.LabManage))
+	lab.Get("/lab", adminlab.Edit).Name("lab.edit")
+	lab.Put("/lab", adminlab.Update).Name("lab.update")
+	lab.Get("/lab/preview", adminlabpreviews.Show).Name("lab.preview")
+	lab.Put("/lab/experiments/{lab_experiment}", adminlabexperiments.Update).Name("lab.experiments.update")
+	lab.Put("/lab/items/{lab_item}", adminlabitems.Update).Name("lab.items.update")
 
 	route.Middleware(gate.Can(permissions.HelpManage)).Resource("help-articles", routing.Resource{
 		Index:   adminhelp.Index,

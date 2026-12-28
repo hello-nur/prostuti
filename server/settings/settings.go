@@ -73,6 +73,8 @@ type Settings struct {
 	ServerTakaPerMonth float64 `json:"server_taka_per_month"`
 
 	StaffTwoFactor bool `json:"staff_two_factor"`
+	// LoginAsFull lets a Super admin who is logged in as someone else use everything, to try the site. Off, they only look.
+	LoginAsFull bool `json:"login_as_full"`
 	// StaffSessionMinutes signs staff out after this many minutes without a request; 0 keeps them signed in like students.
 	StaffSessionMinutes int    `json:"staff_session_minutes"`
 	SupportEmail        string `json:"support_email"`
@@ -105,6 +107,9 @@ type Settings struct {
 	// AlertContact is an email or a mobile number for alerts; empty falls back to the support email, then phone.
 	AlertContact string `json:"alert_contact"`
 
+	// Website is the site's name, logo, icon and details.
+	Website Website `json:"website"`
+
 	// Study holds the Daily Dose, XP, streak, spaced review and mastery rules, edited on their own admin page.
 	Study Study `json:"study"`
 
@@ -120,6 +125,9 @@ type Settings struct {
 	// Community limits friends' challenges and study groups.
 	Community Community `json:"community"`
 
+	// Activity sets what is kept about the pages students open.
+	Activity Activity `json:"activity"`
+
 	// Groups sets what students can do in study groups.
 	Groups Groups `json:"groups"`
 	// Chats sets who can write to whom in private, and with their own words or not.
@@ -127,6 +135,8 @@ type Settings struct {
 
 	// Battles sets the live quiz battles: whether they are on, and their limits.
 	Battles Battles `json:"battles"`
+
+	Lab Lab `json:"lab"`
 
 	// Plans sets the paid plans, how people pay, and what helping others earns.
 	Plans Plans `json:"plans"`
@@ -422,6 +432,24 @@ func DefaultCommunity() Community {
 	return Community{ChallengesPerDay: 5, GroupSize: 20, SchoolMinActive: 3, BlockedWords: DefaultBlockedWords()}
 }
 
+// Activity sets what is kept about the pages students open. Both start off, because the privacy policy promises a notice
+// before something new is collected.
+type Activity struct {
+	// Pages keeps which pages a student opened and when.
+	Pages bool `json:"pages"`
+	// Area keeps the district or division they opened them from.
+	Area bool `json:"area"`
+	// KeepDays is how long both are kept.
+	KeepDays int `json:"keep_days"`
+}
+
+// MostActivityDays is the longest page visits may be kept. The privacy policy names it.
+const MostActivityDays = 90
+
+func DefaultActivity() Activity {
+	return Activity{KeepDays: MostActivityDays}
+}
+
 // DefaultBlockedWords is a short starting list of abuse in English, Bangla and Banglish; moderators add to it.
 func DefaultBlockedWords() []string {
 	return []string{"fuck", "shit", "bitch", "bastard", "porn", "sex", "nude", "rape", "slut", "whore", "dick",
@@ -578,6 +606,7 @@ func Defaults() Settings {
 		AlertThreshold:   10,
 		// New installs ask every staff member for an authenticator code. Installs that saved settings before keep their choice.
 		StaffTwoFactor:       true,
+		LoginAsFull:          true,
 		StaffSessionMinutes:  120,
 		Curricula:            []string{"2012", "2027", "2028"},
 		CoverageTarget:       30,
@@ -589,16 +618,19 @@ func Defaults() Settings {
 		TakaPerDollar:        125,
 		SMSTaka:              0.35,
 		DeleteAfterDays:      7,
+		Website:              DefaultWebsite(),
 		Study:                DefaultStudy(),
 		Public:               DefaultPublic(),
 		Trial:                DefaultTrial(),
 		App:                  DefaultApp(),
 		Leagues:              DefaultLeagues(),
 		Community:            DefaultCommunity(),
+		Activity:             DefaultActivity(),
 		Groups:               DefaultGroups(),
 		Chats:                DefaultChats(),
 		Plans:                DefaultPlans(),
 		Battles:              DefaultBattles(),
+		Lab:                  DefaultLab(),
 		Notifications:        DefaultNotifications(),
 		CQMarking:            DefaultCQMarking(),
 		Pool:                 DefaultPool(),
@@ -669,7 +701,8 @@ func Get(ctx context.Context) (Settings, error) {
 // Site is what every page of the website knows about reaching Prostuti. The support email and phone are left out unless
 // an admin shows them.
 func (s Settings) Site() map[string]any {
-	site := map[string]any{"notice": s.Notice, "support_email": "", "support_phone": "", "support_form": s.SupportForm, "contact_form": s.ContactForm}
+	site := map[string]any{"notice": s.Notice, "support_email": "", "support_phone": "", "support_form": s.SupportForm, "contact_form": s.ContactForm,
+		"learn": s.Public.Learn.On, "circulars": s.Public.Circulars.On}
 	if s.ShowSupportEmail {
 		site["support_email"] = s.SupportEmail
 	}

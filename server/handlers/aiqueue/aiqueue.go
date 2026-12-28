@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/lang"
 	"app/models"
 )
 
@@ -16,6 +17,13 @@ func Show(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
 	tasks, err := actions.AIQueue(r, user.ID)
 	if err != nil {
+		return web.Fail(err)
+	}
+	titles := make([]*string, len(tasks))
+	for i := range tasks {
+		titles[i] = &tasks[i].Title
+	}
+	if err := actions.SubjectsIn(r, lang.BanglaPage(r), titles...); err != nil {
 		return web.Fail(err)
 	}
 	// Anything finished lately that the student has not opened, for a message on the page they are on.

@@ -25,6 +25,13 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	for i := range units {
+		for j := range units[i].Papers {
+			for _, part := range units[i].Papers[j].Pattern.V {
+				units[i].Papers[j].Counted += part.Count
+			}
+		}
+	}
 	subjects, err := db.Select[struct {
 		Slug   string `json:"slug"`
 		NameEn string `json:"name_en"`

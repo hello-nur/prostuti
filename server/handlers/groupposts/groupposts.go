@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 
 	"go.laravel.com/date"
@@ -15,17 +16,20 @@ import (
 
 	"app/actions"
 	"app/handlers/studygroups"
+	"app/lang"
 	"app/models"
 	"app/settings"
 )
 
 type Form struct {
-	Body       string        `json:"body"`
-	Ready      *int          `json:"ready"`
-	ParentID   *int64        `json:"parent_id"`
-	ChapterID  *int64        `json:"chapter_id"`
-	QuestionID *int64        `json:"question_id"`
-	Files      []*web.Upload `json:"files"`
+	Body       string `json:"body"`
+	Ready      *int   `json:"ready"`
+	ParentID   *int64 `json:"parent_id"`
+	ChapterID  *int64 `json:"chapter_id"`
+	QuestionID *int64 `json:"question_id"`
+	// Lang is the app's own language, which can differ from the one saved on the website.
+	Lang  string        `json:"lang"`
+	Files []*web.Upload `json:"files"`
 	// The app sends each file's name and its data: URL or base64 instead.
 	Attachments []Attachment `json:"attachments"`
 }
@@ -118,6 +122,10 @@ func Store(r *web.Request) *web.Response {
 	in, err := form.input()
 	if err != nil {
 		return studygroups.Refuse(err)
+	}
+	in.Language = lang.Of(r)
+	if slices.Contains(lang.Languages, form.Lang) {
+		in.Language = form.Lang
 	}
 	post, err := actions.CreateGroupPost(r, models.CurrentUser(r), &group, in)
 	if err != nil {

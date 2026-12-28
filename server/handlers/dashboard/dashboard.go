@@ -12,6 +12,7 @@ import (
 	"app/actions"
 	"app/catalog"
 	"app/handlers/exams"
+	"app/lang"
 	"app/models"
 	"app/portal"
 	"app/settings"
@@ -117,6 +118,17 @@ func Show(r *web.Request) *web.Response {
 
 	race, err := actions.HomeRace(r, user, cfg)
 	if err != nil {
+		return web.Fail(err)
+	}
+
+	titles := make([]*string, 0, len(recent)+1)
+	for i := range recent {
+		titles = append(titles, &recent[i].Title)
+	}
+	if unfinished != nil {
+		titles = append(titles, &unfinished.Title)
+	}
+	if err := actions.SubjectsIn(r, lang.BanglaPage(r), titles...); err != nil {
 		return web.Fail(err)
 	}
 

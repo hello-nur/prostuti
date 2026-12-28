@@ -33,8 +33,13 @@ type NewAttempt struct {
 	NegativeMark float64
 	// Template, when set, picks each subject's questions in the template's counts instead of Count across SubjectIDs.
 	Template *models.MockTemplate
+	// Near, when set with Template, keeps the test full: a part that its chapters cannot fill takes from the rest of its
+	// subject, and then from the subjects listed here for it.
+	Near map[int64][]int64
 	// Version, when set, picks and shows the questions in this version instead of the student's.
 	Version string
+	// BankOnly leaves out AI-written questions and puts the ones from real exams first.
+	BankOnly bool
 }
 
 // PracticePool is what chapter practice draws from: every type the server marks, since practice shows one question at a
@@ -75,19 +80,36 @@ func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*model
 		parts = slices.Clone(in.Template.Distribution.V)
 		in.SubjectIDs, in.Count = nil, 0
 		for _, part := range parts {
+			in.SubjectIDs = append(in.SubjectIDs, part.SubjectID)
+			in.Count += part.Count
+			if in.Near != nil {
+				continue
+			}
 			// Ready-made tests take any pick-one question, so IELTS Listening tests get their sound clips.
 			pool := model.Query[models.Question]().WhereEq("status", models.Published).WhereIn("type", models.ChoiceTypes)
 			pool = pool.WhereEq("subject_id", part.SubjectID)
 			if len(part.ChapterIDs) > 0 {
 				pool = pool.WhereIn("chapter_id", part.ChapterIDs)
 			}
-			picked, err := composeSet(ctx, user, version, pool, models.Mock, part.Count)
+			if in.BankOnly {
+				pool = pool.WhereNe("origin", models.FromAI)
+			}
+			picked, err := composeSet(ctx, user, version, pool, models.Mock, part.Count, in.BankOnly)
 			if err != nil {
 				return nil, err
 			}
 			ids = append(ids, picked...)
-			in.SubjectIDs = append(in.SubjectIDs, part.SubjectID)
-			in.Count += part.Count
+		}
+		if in.Near != nil {
+			in.SubjectIDs = uniq(in.SubjectIDs)
+			pool := model.Query[models.Question]().WhereEq("status", models.Published).WhereIn("type", models.ChoiceTypes)
+			if in.BankOnly {
+				pool = pool.WhereNe("origin", models.FromAI)
+			}
+			var err error
+			if ids, err = composePattern(ctx, user, version, pool, parts, in.Near, in.BankOnly); err != nil {
+				return nil, err
+			}
 		}
 	} else {
 		base := PublishedMCQs()
@@ -102,6 +124,9 @@ func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*model
 		default:
 			base = base.WhereIn("subject_id", in.SubjectIDs)
 		}
+		if in.BankOnly {
+			base = base.WhereNe("origin", models.FromAI)
+		}
 		if in.Difficulty > 0 {
 			base = base.WhereEq("difficulty", in.Difficulty)
 		}
@@ -110,7 +135,7 @@ func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*model
 			// The student narrowed the set themselves, so it is not balanced for them.
 			ids, err = pickFresh(ctx, user, version, FromBank(base, in.Board, in.Year), in.Count)
 		} else {
-			ids, err = composeSet(ctx, user, version, base, in.Mode, in.Count)
+			ids, err = composeSet(ctx, user, version, base, in.Mode, in.Count, in.BankOnly)
 		}
 		if err != nil {
 			return nil, err

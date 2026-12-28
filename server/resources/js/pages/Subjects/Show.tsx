@@ -1,7 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/AppLayout';
-import { language, say, t } from '@/lib/lang';
+import { say, t } from '@/lib/lang';
 import ConceptCard from '@/components/ConceptCard';
 import EmptyState from '@/components/EmptyState';
 import Icon from '@/components/Icon';
@@ -130,10 +130,6 @@ export default function Show({
                     <SubjectArt slug={subject.slug} icon={subject.icon} className="h-18 w-24 shrink-0" />
                     <div className="min-w-0 flex-1">
                         <h1 className="text-2xl font-bold">{name}</h1>
-                        {/* The board prints both names, so students meet the other one here. */}
-                        {subject.name_en !== subject.name_bn && (
-                            <p className="text-mute">{language === 'bn' ? subject.name_en : subject.name_bn}</p>
-                        )}
                     </div>
                 </div>
                 {!subject.one_version && hasVersions && (
@@ -249,7 +245,7 @@ export default function Show({
 
             {wholeBook && (
                 <Link
-                    href={`/books/${subject.slug}`}
+                    href={`/books/${subject.slug}/whole`}
                     className="card mt-4 flex items-center gap-4 p-4 outline-none hover:border-pri/60 focus-visible:ring-2 focus-visible:ring-pri/40"
                 >
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-pri-soft text-pri">
@@ -397,7 +393,7 @@ export default function Show({
                                                     <span>{t('Read')}</span>
                                                 </button>
                                             ) : wholeBook ? (
-                                                <Link href={`/books/${subject.slug}`} className={action}>
+                                                <Link href={`/books/${subject.slug}/whole`} className={action}>
                                                     <Icon name="book" className="size-5" />
                                                     <span>{t('Full book')}</span>
                                                 </Link>
@@ -452,7 +448,10 @@ export default function Show({
                         })}
                     </ul>
                     {several && (
-                        <div className="sticky bottom-[calc(var(--tabbar)+0.75rem)] z-20 mt-4 lg:bottom-4">
+                        <div
+                            data-bottom-bar
+                            className="sticky bottom-[calc(var(--tabbar)+0.75rem)] z-20 mt-4 lg:bottom-4"
+                        >
                             <button
                                 type="button"
                                 className="btn-pri w-full py-3 text-base shadow-lg"

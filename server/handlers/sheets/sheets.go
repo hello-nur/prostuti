@@ -33,7 +33,7 @@ func Show(r *web.Request) *web.Response {
 		Title:    fmt.Sprintf("%s · Chapter %d: %s", chapter.Subject.NameEn, chapter.Number, chapter.Name),
 		Subtitle: fmt.Sprintf("%s · অধ্যায় %s · সূত্র ও সারসংক্ষেপ", chapter.Subject.NameBn, actions.BanglaDigits(fmt.Sprint(chapter.Number))),
 		Body:     chapter.Sheet,
-		Footer:   "Prostuti · free practice for every student · " + host,
+		Footer:   actions.SiteName(r).En("Prostuti · free practice for every student · ") + host,
 	})
 	if err != nil {
 		return web.Fail(err)

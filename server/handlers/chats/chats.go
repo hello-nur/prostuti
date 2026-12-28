@@ -18,6 +18,7 @@ import (
 
 	"app/actions"
 	"app/models"
+	"app/settings"
 )
 
 // Elsewhere refuses staff outside their own panel, where the panel's two-factor check would not hold.
@@ -101,7 +102,7 @@ func page(r *web.Request, chat *models.Chat) *web.Response {
 			return web.Fail(err)
 		}
 	}
-	if data["chats"], err = actions.ChatsOf(r, user.ID); err != nil {
+	if data["chats"], err = actions.ChatsOf(r, user); err != nil {
 		return web.Fail(err)
 	}
 	if chat == nil {
@@ -110,6 +111,14 @@ func page(r *web.Request, chat *models.Chat) *web.Response {
 			return web.Fail(err)
 		}
 		data["search"] = query.Text
+	}
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	data["team_reads"] = cfg.Chats.ReadAll
+	if data["privacy"], err = actions.ChatPrivacyOf(r, user); err != nil {
+		return web.Fail(err)
 	}
 	if IsApp(r) {
 		if view, ok := data["chat"].(actions.ChatView); ok {
@@ -120,6 +129,9 @@ func page(r *web.Request, chat *models.Chat) *web.Response {
 		return web.JSON(data)
 	}
 	data["base"] = actions.ChatHome(r, user)
+	if data["finds_students"], err = actions.WritesToStudents(r, cfg.Chats, user); err != nil {
+		return web.Fail(err)
+	}
 
 	return inertia.Render("Chats", inertia.Props(data))
 }

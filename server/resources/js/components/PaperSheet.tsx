@@ -1,3 +1,4 @@
+import { named, namedBn } from '@/lib/brand';
 import type { ReactNode } from 'react';
 import MathText from '@/components/MathText';
 
@@ -74,7 +75,7 @@ const words = {
         got: 'Marks',
         noAnswer: 'No model answer is ready for this one.',
         set: 'Set',
-        madeWith: 'Made with Prostuti · prostuti.tech',
+        madeWith: named('Made with Prostuti · prostuti.tech'),
         letters: ['A', 'B', 'C', 'D', 'E', 'F'],
         parts: ['a', 'b', 'c', 'd'],
         stop: '.',
@@ -100,7 +101,7 @@ const words = {
         got: 'প্রাপ্ত নম্বর',
         noAnswer: 'এটির নমুনা উত্তর নেই।',
         set: 'সেট',
-        madeWith: 'প্রস্তুতি দিয়ে তৈরি · prostuti.tech',
+        madeWith: namedBn('প্রস্তুতি দিয়ে তৈরি · prostuti.tech'),
         letters: ['ক', 'খ', 'গ', 'ঘ', 'ঙ', 'চ'],
         parts: ['ক', 'খ', 'গ', 'ঘ'],
         stop: '।',

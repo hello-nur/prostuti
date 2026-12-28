@@ -1,3 +1,4 @@
+import { siteName } from '@/lib/brand';
 import { useForm } from '@inertiajs/react';
 import AdminLayout from '@/layouts/AdminLayout';
 
@@ -63,7 +64,7 @@ export default function PublicPages({ pages, defaults, trial }: { pages: Pages; 
                     <div>
                         <h1 className="text-2xl font-bold">Public pages · পাবলিক পেজ</h1>
                         <p className="mt-1 text-sm text-mute">
-                            Pages anyone can read without signing in, so students find Prostuti on Google. Only
+                            Pages anyone can read without signing in, so students find {siteName} on Google. Only
                             published questions ever appear. The sitemap at /sitemap.xml follows these switches.
                         </p>
                     </div>

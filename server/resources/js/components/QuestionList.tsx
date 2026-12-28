@@ -241,7 +241,11 @@ export function QuestionSteps({
     }, [onPrevious, onNext]);
 
     return (
-        <div className="sticky bottom-[var(--tabbar)] z-20 -mx-4 mt-3 flex gap-3 bg-bg/95 px-4 py-3 backdrop-blur lg:static lg:mx-0 lg:bg-transparent lg:px-0 print:hidden">
+        <div
+            data-bottom-bar
+            data-question-steps
+            className="sticky bottom-[var(--tabbar)] z-20 -mx-4 mt-3 flex gap-3 bg-bg/95 px-4 py-3 backdrop-blur lg:static lg:mx-0 lg:bg-transparent lg:px-0 print:hidden"
+        >
             <button type="button" className="btn-soft px-5" disabled={!onPrevious} onClick={onPrevious}>
                 <Icon name="arrow" className="size-4 rotate-180" />
                 {t('Previous')}

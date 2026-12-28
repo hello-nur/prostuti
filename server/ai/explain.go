@@ -19,6 +19,16 @@ type Solution struct {
 // ExplainMCQs has the AI answer multiple-choice questions of one chapter and give its reason for each. It is not shown
 // their answers, so a reason never defends a wrong key. A question it left out is missing from the result.
 func (c *Client) ExplainMCQs(ctx context.Context, subject, level, chapter string, questions []QuestionText) (map[int]Solution, error) {
+	return c.explainMCQs(ctx, "groq", subject, level, chapter, questions)
+}
+
+// SecondOpinion solves questions like ExplainMCQs, by Gemini where the site has its key, because another AI seldom makes the
+// same mistake as the one that solved them first.
+func (c *Client) SecondOpinion(ctx context.Context, subject, level, chapter string, questions []QuestionText) (map[int]Solution, error) {
+	return c.explainMCQs(ctx, "gemini", subject, level, chapter, questions)
+}
+
+func (c *Client) explainMCQs(ctx context.Context, provider, subject, level, chapter string, questions []QuestionText) (map[int]Solution, error) {
 	type item struct {
 		I       int      `json:"i"`
 		Q       string   `json:"q"`
@@ -39,7 +49,7 @@ func (c *Client) ExplainMCQs(ctx context.Context, subject, level, chapter string
 	}
 	solved := map[int]Solution{}
 	_, err = c.JSON(ctx, Request{
-		Purpose: PackExplain, System: poolExaminer, Prefer: "groq",
+		Purpose: PackExplain, System: poolExaminer, Prefer: provider,
 		Prompt: fmt.Sprintf(`Solve each multiple-choice question below yourself. No answer key is given.
 Subject "%s", chapter "%s", %s.
 Answer as the NCTB textbook of Bangladesh does. Work out every calculation.

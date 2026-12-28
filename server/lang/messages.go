@@ -21,6 +21,9 @@ var messages = map[string]string{
 	"you made as many papers as your plan allows in 30 days":                             "৩০ দিনে আপনার প্ল্যানে যত প্রশ্নপত্র বানানো যায়, তা হয়ে গেছে।",
 
 	// Signing in and accounts
+	"you can look but not change anything while logged in as someone else":  "অন্যের হিসেবে লগ ইন থাকলে শুধু দেখা যায়, কিছু বদলানো যায় না।",
+	"this stays private while you are logged in as someone else":            "অন্যের হিসেবে লগ ইন থাকলে এটি খোলা বা বদলানো যায় না, এটি ব্যক্তিগত।",
+	"this test is not finished. Only the student can open it":               "এই পরীক্ষা এখনো শেষ হয়নি। শুধু শিক্ষার্থী নিজে এটি খুলতে পারবে।",
 	"support is not taking new messages right now. Please try again later":  "সাপোর্ট এখন নতুন মেসেজ নিচ্ছে না। পরে আবার চেষ্টা করো।",
 	"thanks. We got your message and will reply to your number or email":    "ধন্যবাদ। তোমার মেসেজ পেয়েছি, তোমার নম্বর বা ইমেইলে উত্তর দেব।",
 	"sign in to message support":                                            "সাপোর্টকে মেসেজ করতে সাইন ইন করো।",

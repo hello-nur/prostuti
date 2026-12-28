@@ -252,9 +252,17 @@ func tellAIDone(ctx context.Context, userID int64, kind string, id int64, url, a
 		note.BodyEn, note.BodyBn = "Tap to see why and try again.", "কারণ দেখতে ও আবার চেষ্টা করতে চাপ দাও।"
 	}
 	if about != "" {
-		// The titles of sets are saved with an English beginning; pages translate it as they show it.
-		bn := strings.NewReplacer("AI practice:", "AI অনুশীলন:", "AI test:", "AI টেস্ট:").Replace(about)
-		note.BodyEn, note.BodyBn = about+". "+note.BodyEn, bn+"। "+note.BodyBn
+		en, bn := about, about
+		if kind == AISet {
+			for bangla, title := range map[bool]*string{false: &en, true: &bn} {
+				if err := SubjectsIn(ctx, bangla, title); err != nil {
+					slog.WarnContext(ctx, "could not translate the subjects of a set", "id", id, "error", err)
+				}
+			}
+			// The titles of sets are saved with an English beginning; pages translate it as they show it.
+			bn = strings.NewReplacer("AI practice:", "AI অনুশীলন:", "AI test:", "AI টেস্ট:").Replace(bn)
+		}
+		note.BodyEn, note.BodyBn = en+". "+note.BodyEn, bn+"। "+note.BodyBn
 	}
 	if err := Notify(context.WithoutCancel(ctx), []int64{userID}, note); err != nil {
 		slog.WarnContext(ctx, "could not notify a student about their AI request", "kind", kind, "id", id, "error", err)

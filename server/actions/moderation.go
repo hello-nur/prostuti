@@ -100,8 +100,8 @@ func ReportUser(ctx context.Context, userID int64, reported *models.User, reason
 func WarnStudent(ctx context.Context, userID int64, note string) error {
 	n := Note{
 		Kind:    models.NoteAccount,
-		TitleEn: "A warning from the Prostuti team",
-		TitleBn: "প্রস্তুতি টিমের সতর্কবার্তা",
+		TitleEn: SiteName(ctx).En("A warning from the Prostuti team"),
+		TitleBn: SiteName(ctx).Bn("প্রস্তুতি টিমের সতর্কবার্তা"),
 		BodyEn:  "Another student reported you. Please be kind to everyone in groups, challenges and friends. If it happens again, your account may be blocked.",
 		BodyBn:  "আরেকজন শিক্ষার্থী তোমার নামে অভিযোগ করেছে। গ্রুপ, চ্যালেঞ্জ ও বন্ধুদের সঙ্গে সবার প্রতি সদয় থাকো। আবার হলে তোমার অ্যাকাউন্ট বন্ধ হতে পারে।",
 		URL:     "/inbox",

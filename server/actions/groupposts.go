@@ -45,6 +45,8 @@ type GroupPostInput struct {
 	ChapterID  *int64
 	QuestionID *int64
 	Files      []ChatUpload
+	// Language is bn or en, for a ready-made message. It stays in it for everyone.
+	Language string
 }
 
 // GroupFeed is a group's posts as one member sees them.
@@ -104,6 +106,8 @@ type SharedQuestion struct {
 	Stem        string         `json:"stem"`
 	Options     []SharedOption `json:"options"`
 	Explanation *string        `json:"explanation"`
+	// Sources are the real exams the question came in.
+	Sources []models.PastExam `json:"sources,omitempty"`
 }
 
 type SharedOption struct {
@@ -242,13 +246,13 @@ func sharedQuestions(ctx context.Context, ids []int64) (map[int64]*SharedQuestio
 	if len(ids) == 0 {
 		return out, nil
 	}
-	questions, err := PublishedMCQs().With("options", "translation").WhereIn("id", ids).Get(ctx)
+	questions, err := PublishedMCQs().With("options", "translation").WithQuery("sources", models.ShownSources).WhereIn("id", ids).Get(ctx)
 	if err != nil {
 		return nil, err
 	}
 	for _, q := range questions {
 		q = q.In(models.StudyVersion(ctx))
-		s := &SharedQuestion{ID: q.ID, Stem: q.Stem, Explanation: q.Explanation, Options: []SharedOption{}}
+		s := &SharedQuestion{ID: q.ID, Stem: q.Stem, Explanation: q.Explanation, Options: []SharedOption{}, Sources: q.PastExams()}
 		slices.SortFunc(q.Options, func(a, b models.QuestionOption) int { return a.Position - b.Position })
 		for _, o := range q.Options {
 			s.Options = append(s.Options, SharedOption{o.Text, o.IsCorrect})
@@ -384,7 +388,10 @@ func fillPost(ctx context.Context, cfg settings.Settings, group *models.StudyGro
 			return ErrPostEmpty
 		}
 		m := cfg.Groups.Ready[*in.Ready]
-		post.Kind, post.Body, post.BodyBn = models.GroupReady, m.En, &m.Bn
+		post.Kind, post.Body = models.GroupReady, m.En
+		if in.Language == "bn" {
+			post.Body = m.Bn
+		}
 
 		return nil
 	}

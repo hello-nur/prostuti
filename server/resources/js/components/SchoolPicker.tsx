@@ -39,7 +39,7 @@ export default function SchoolPicker({ current }: { current: School | null }) {
             <p className="text-sm">
                 {current ? (
                     <>
-                        <b>{current.name_en}</b> · {current.name_bn}{' '}
+                        <b>{say(current.name_en, current.name_bn)}</b>{' '}
                         <span className="text-mute">({place(current.district)})</span>{' '}
                         <button type="button" className="text-xs text-mute hover:text-bad" onClick={() => pick(null)}>
                             {t('Clear')}

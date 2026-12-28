@@ -80,10 +80,15 @@
    "name": "B ইউনিট (কলা, আইন ও সামাজিক বিজ্ঞান)",
    "institution": "DU",
    "subjects": [
+    "hsc_ban1",
     "ban",
+    "job_ban",
     "eng",
+    "job_eng",
     "gk_bd",
-    "gk_int"
+    "job_bd",
+    "gk_int",
+    "job_int"
    ],
    "tracks": [
     "hsc-humanities",
@@ -231,10 +236,15 @@
    "name": "A ইউনিট (মানবিক)",
    "institution": "RU",
    "subjects": [
+    "hsc_ban1",
     "ban",
+    "job_ban",
     "eng",
+    "job_eng",
     "gk_bd",
-    "gk_int"
+    "job_bd",
+    "gk_int",
+    "job_int"
    ],
    "tracks": [
     "hsc-humanities",
@@ -461,10 +471,15 @@
    "name": "B ইউনিট (কলা ও মানববিদ্যা)",
    "institution": "CU",
    "subjects": [
+    "hsc_ban1",
     "ban",
+    "job_ban",
     "eng",
+    "job_eng",
     "gk_bd",
-    "gk_int"
+    "job_bd",
+    "gk_int",
+    "job_int"
    ],
    "tracks": [
     "hsc-humanities",
@@ -647,10 +662,15 @@
    "name": "B ইউনিট (কলা ও আইন)",
    "institution": "JnU",
    "subjects": [
+    "hsc_ban1",
     "ban",
+    "job_ban",
     "eng",
+    "job_eng",
     "gk_bd",
-    "gk_int"
+    "job_bd",
+    "gk_int",
+    "job_int"
    ],
    "tracks": [
     "hsc-humanities",
@@ -876,10 +896,15 @@
    "name": "B ইউনিট (মানবিক)",
    "institution": "GST",
    "subjects": [
+    "hsc_ban1",
     "ban",
+    "job_ban",
     "eng",
+    "job_eng",
     "gk_bd",
-    "gk_int"
+    "job_bd",
+    "gk_int",
+    "job_int"
    ],
    "tracks": [
     "hsc-humanities",

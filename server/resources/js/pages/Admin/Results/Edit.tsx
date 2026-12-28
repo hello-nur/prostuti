@@ -1,3 +1,4 @@
+import { siteName } from '@/lib/brand';
 import { Form, Link, router, useForm } from '@inertiajs/react';
 import Icon from '@/components/Icon';
 import AdminLayout from '@/layouts/AdminLayout';
@@ -52,7 +53,7 @@ export default function Edit({
                 <section className="card space-y-4 p-5">
                     <h2 className="font-semibold">Roll numbers</h2>
                     <p className="text-sm text-mute">
-                        Upload the official PDF. Prostuti reads every number of 5 to 10 digits as a roll; years, page
+                        Upload the official PDF. {siteName} reads every number of 5 to 10 digits as a roll; years, page
                         numbers and serials are shorter, so they are left out. Scanned PDFs have no text: paste the
                         rolls instead.
                     </p>

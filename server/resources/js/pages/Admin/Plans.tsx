@@ -1,3 +1,4 @@
+import { siteName } from '@/lib/brand';
 import { Link, useForm } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
@@ -166,7 +167,7 @@ export default function PlansPage({ plans, free }: { plans: Plans; free: { battl
         <AdminLayout title="Plans and prices">
             <h1 className="text-2xl font-bold">Plans and prices · প্ল্যান ও দাম</h1>
             <p className="mt-1 text-sm text-mute">
-                What Prostuti Plus and Teacher Pro cost and add. Payments people sent are in{' '}
+                What {siteName} Plus and Teacher Pro cost and add. Payments people sent are in{' '}
                 <Link href="/admin/payments" className="font-medium text-pri hover:underline">
                     Payments
                 </Link>
@@ -329,7 +330,7 @@ export default function PlansPage({ plans, free }: { plans: Plans; free: { battl
                 </Section>
 
                 <Section
-                    title="Prostuti Plus, for students · শিক্ষার্থীদের প্লাস"
+                    title={`${siteName} Plus, for students · শিক্ষার্থীদের প্লাস`}
                     hint="For Class 6 and up. Class 1–5 students never see it. A price of 0 does not offer that length."
                 >
                     <div className="space-y-4">
@@ -401,7 +402,7 @@ export default function PlansPage({ plans, free }: { plans: Plans; free: { battl
                             />
                             <WhoGets
                                 label="Papers without our line"
-                                hint="“Made with Prostuti” is printed only while teachers can buy the plan."
+                                hint={`“Made with ${siteName}” is printed only while teachers can buy the plan.`}
                                 paid="Teacher Pro"
                                 value={data.teacher.clean_papers}
                                 onChange={(clean_papers) => teacher({ clean_papers })}
@@ -488,7 +489,10 @@ export default function PlansPage({ plans, free }: { plans: Plans; free: { battl
                     </div>
                 </Section>
 
-                <div className="sticky bottom-[calc(var(--tabbar)+0.75rem)] flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-card p-3 shadow-[0_8px_24px_rgb(0_0_0/.14)]">
+                <div
+                    data-bottom-bar
+                    className="sticky bottom-[calc(var(--tabbar)+0.75rem)] flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-card p-3 shadow-[0_8px_24px_rgb(0_0_0/.14)]"
+                >
                     <button className="btn-pri" disabled={form.processing || !form.isDirty}>
                         Save plans
                     </button>

@@ -171,6 +171,32 @@ type AskedTopicRank struct {
 	Papers int    `db:"papers"`
 }
 
+// TopicsAsked are the chapter's topics that board papers of these years asked, the most asked first. Without years, papers
+// of any year count.
+func TopicsAsked(ctx context.Context, chapterID int64, from, to *int) ([]AskedTopicRank, error) {
+	return db.Select[AskedTopicRank](ctx, `select t.id, t.name, cast(count(*) as integer) as papers from asked_topics t
+		join asked_paper_topics pt on pt.asked_topic_id = t.id
+		join asked_papers p on p.id = pt.asked_paper_id and p.status = 'done' and not p.hidden
+		where t.chapter_id = ? and not t.hidden
+			and p.year >= coalesce(?::integer, p.year) and p.year <= coalesce(?::integer, p.year)
+		group by t.id, t.name
+		order by count(*) desc, max(p.year) desc, t.id`, chapterID, from, to)
+}
+
+// AskedYear is how many topics of a chapter the board papers of one year asked.
+type AskedYear struct {
+	ChapterID int64 `json:"chapter_id" db:"chapter_id"`
+	Year      int   `json:"year" db:"year"`
+	Topics    int   `json:"topics" db:"topics"`
+}
+
+func AskedYears(ctx context.Context) ([]AskedYear, error) {
+	return db.Select[AskedYear](ctx, `select t.chapter_id, p.year, cast(count(distinct t.id) as integer) as topics from asked_topics t
+		join asked_paper_topics pt on pt.asked_topic_id = t.id
+		join asked_papers p on p.id = pt.asked_paper_id and p.status = 'done' and not p.hidden
+		where not t.hidden group by t.chapter_id, p.year order by t.chapter_id, p.year`)
+}
+
 // TopicsToWrite are the chapter's topics that board papers asked, those with the fewest questions for the number of papers
 // that asked them first, so often-asked ones get more questions without every set repeating them.
 func TopicsToWrite(ctx context.Context, chapterID int64) ([]AskedTopicRank, error) {

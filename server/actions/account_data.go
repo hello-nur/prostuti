@@ -29,6 +29,7 @@ type AccountExport struct {
 	// Payments are those for this person's plan and those they sent for a child.
 	Payments []ExportPayment `json:"payments"`
 	PlanDays []ExportDays    `json:"plan_days"`
+	Visits   []ExportVisit   `json:"page_visits"`
 }
 
 type ExportPayment struct {
@@ -47,6 +48,12 @@ type ExportDays struct {
 	Days   int       `json:"days" db:"days"`
 	Source string    `json:"source" db:"source"`
 	EndsAt time.Time `json:"ends_at" db:"ends_at"`
+}
+
+type ExportVisit struct {
+	Page *string   `json:"page" db:"page"`
+	Area *string   `json:"area" db:"area"`
+	At   time.Time `json:"at" db:"visited_at"`
 }
 
 type ExportMessage struct {
@@ -161,6 +168,10 @@ func ExportAccount(ctx context.Context, userID int64) (AccountExport, error) {
 	out.PlanDays, err = db.Select[ExportDays](ctx, `select plan, days, source, ends_at from plan_days where user_id = ? order by id`, userID)
 	if err != nil {
 		return out, fmt.Errorf("export plan days: %w", err)
+	}
+	out.Visits, err = db.Select[ExportVisit](ctx, `select page, area, visited_at from page_visits where user_id = ? order by id`, userID)
+	if err != nil {
+		return out, fmt.Errorf("export page visits: %w", err)
 	}
 
 	return out, nil

@@ -2,6 +2,7 @@
 package adminusers
 
 import (
+	"slices"
 	"time"
 
 	"go.laravel.com/db"
@@ -15,6 +16,7 @@ import (
 	"app/handlers/profile"
 	"app/models"
 	"app/permissions"
+	"app/settings"
 )
 
 type Filters struct {
@@ -24,7 +26,11 @@ type Filters struct {
 	Track    string `json:"track"`
 	District string `json:"district"`
 	Blocked  bool   `json:"blocked"`
+	PerPage  int    `json:"per_page"`
 }
+
+// PerPage are the numbers of accounts a page can show, the usual one first.
+var PerPage = []int{15, 30, 50, 100}
 
 type listedUser struct {
 	models.User
@@ -40,6 +46,9 @@ func Index(r *web.Request) *web.Response {
 	filters, err := r.Query[Filters]()
 	if err != nil {
 		return web.Fail(err)
+	}
+	if !slices.Contains(PerPage, filters.PerPage) {
+		filters.PerPage = PerPage[0]
 	}
 	me := models.CurrentUser(r)
 	access, err := me.Access(r)
@@ -91,7 +100,7 @@ func Index(r *web.Request) *web.Response {
 		q = q.WhereNotNull("blocked_at")
 	}
 
-	users, err := q.OrderByDesc("created_at").OrderByDesc("id").Paginate(r, r.Page(30))
+	users, err := q.OrderByDesc("created_at").OrderByDesc("id").Paginate(r, r.Page(filters.PerPage))
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -158,6 +167,11 @@ func Index(r *web.Request) *web.Response {
 		byStanding[p.UserID] = standing{live.Current, p.Best, p.XP}
 	}
 
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Admin/Users", inertia.Props{
 		"users": users.WithQueryString().Map(func(u models.User) listedUser {
 			s := byStanding[u.ID]
@@ -166,17 +180,21 @@ func Index(r *web.Request) *web.Response {
 				Streak: s.streak, BestRun: s.best, XP: s.xp,
 			}
 		}),
-		"filters":   filters,
-		"roles":     options,
-		"levels":    levels,
-		"subjects":  subjects,
-		"districts": profile.Districts,
+		"filters":  filters,
+		"per_page": PerPage,
+		// login_as_full says whether logging in as someone lets the admin use everything or only look.
+		"login_as_full": cfg.LoginAsFull,
+		"roles":         options,
+		"levels":        levels,
+		"subjects":      subjects,
+		"districts":     profile.Districts,
 		"can": map[string]bool{
 			"assign":         manageStaff,
 			"block":          manageStaff || access.Can(permissions.StudentsBlock, models.Anywhere),
 			"password":       manageStaff || access.Can(permissions.StudentsEdit, models.Anywhere),
 			"super":          access.Super,
 			"students":       seeStudents,
+			"activity":       access.Can(permissions.StudentsActivity, models.Anywhere),
 			"manage_roles":   access.Super,
 			"see_audit":      access.Can(permissions.AuditView, models.Anywhere),
 			"students_block": access.Can(permissions.StudentsBlock, models.Anywhere),
