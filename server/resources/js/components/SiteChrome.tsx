@@ -16,6 +16,7 @@ function useShared() {
 const sections = [
     { href: '/#classes', label: t('Your class') },
     { href: '/#account', label: t('What’s inside') },
+    { href: '/try-lab', label: t('3D lab') },
     { href: '/for-parents', label: t('For parents') },
     { href: '/for-teachers', label: t('For teachers') },
 ];
@@ -38,7 +39,8 @@ function useScrolled() {
  * resources/views/learn/layout.html draws this header and the footer again for the pages search engines read.
  */
 export function SiteHeader({ onStage = false }: { onStage?: boolean }) {
-    const { path, user } = useShared();
+    const { path, user, site } = useShared();
+    const shown = sections.filter((s) => s.href !== '/try-lab' || site?.lab);
     const narrow = useScrolled();
     const ink = onStage ? 'text-stage-ink' : 'text-band-ink';
     const quiet = onStage ? 'text-stage-mute hover:text-stage-ink' : 'text-band-mute hover:text-band-ink';
@@ -64,7 +66,7 @@ export function SiteHeader({ onStage = false }: { onStage?: boolean }) {
                         aria-label={t('Sections')}
                         className="site-bar-more hidden items-center gap-7 text-sm font-medium md:flex"
                     >
-                        {sections.map((s) => (
+                        {shown.map((s) => (
                             <a key={s.href} href={s.href} className={`transition ${quiet}`}>
                                 {s.label}
                             </a>
@@ -149,6 +151,11 @@ export function SiteFooter() {
                     ) : (
                         <Link href="/register" className={link}>
                             {t('Create account')}
+                        </Link>
+                    )}
+                    {site?.lab && (
+                        <Link href="/try-lab" className={link}>
+                            {t('3D lab')}
                         </Link>
                     )}
                     {site?.learn && (

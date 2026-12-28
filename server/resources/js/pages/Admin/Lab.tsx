@@ -9,6 +9,8 @@ interface LabSettings {
     who: 'everyone' | 'paid' | 'off';
     free_per_day: number;
     plus_per_day: number;
+    visitors: boolean;
+    visitors_per_day: number;
     subjects: { key: string; on: boolean; tracks: string[]; free_per_day: number; plus_per_day: number }[];
 }
 
@@ -61,14 +63,26 @@ const textNames: Record<string, string> = {
 
 const results = { react: 'Reacts', slow: 'Very slow', none: 'No reaction' };
 
-function Limit({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
+function Limit({
+    label,
+    value,
+    min = 0,
+    max = 1000,
+    onChange,
+}: {
+    label: string;
+    value: number;
+    min?: number;
+    max?: number;
+    onChange: (value: number) => void;
+}) {
     return (
         <label className="block text-sm">
             <span className="font-medium">{label}</span>
             <input
                 type="number"
-                min={0}
-                max={1000}
+                min={min}
+                max={max}
                 className="field mt-1"
                 value={value}
                 onChange={(e) => onChange(Number(e.target.value))}
@@ -135,6 +149,29 @@ function Settings({ lab, names, groups }: { lab: LabSettings; names: Record<stri
                         value={data.plus_per_day}
                         onChange={(value) => form.setData('plus_per_day', value)}
                     />
+                </div>
+                <div className="mt-5 grid items-start gap-4 border-t border-line pt-4 sm:grid-cols-3">
+                    <div className="sm:col-span-2">
+                        <Tick
+                            label="Let people without an account practise"
+                            checked={data.visitors}
+                            onChange={(visitors) => form.setData('visitors', visitors)}
+                        />
+                        <p className="text-sm text-mute">
+                            {data.who === 'everyone'
+                                ? 'The front page and the public menu show the lab. After the limit, it asks people to make an account.'
+                                : 'Works only while the lab is open to everyone. Until then the front page does not show the lab.'}
+                        </p>
+                    </div>
+                    {data.visitors && (
+                        <Limit
+                            label="Practices a day without an account"
+                            min={1}
+                            max={100}
+                            value={data.visitors_per_day}
+                            onChange={(value) => form.setData('visitors_per_day', value)}
+                        />
+                    )}
                 </div>
             </section>
 

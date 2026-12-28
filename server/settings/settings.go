@@ -705,7 +705,8 @@ func Get(ctx context.Context) (Settings, error) {
 // an admin shows them.
 func (s Settings) Site() map[string]any {
 	site := map[string]any{"notice": s.Notice, "support_email": "", "support_phone": "", "support_form": s.SupportForm, "contact_form": s.ContactForm,
-		"learn": s.Public.Learn.On, "circulars": s.Public.Circulars.On}
+		"learn": s.Public.Learn.On, "circulars": s.Public.Circulars.On,
+		"lab": s.Lab.OpenToVisitors()}
 	if s.ShowSupportEmail {
 		site["support_email"] = s.SupportEmail
 	}

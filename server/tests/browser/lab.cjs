@@ -1,6 +1,6 @@
 /* Browser run-through of the 3D science lab: an admin, a free science student and a student of another group.
 
-   The lab is closed at first. The admin tries it, opens it with a limit, a student uses the limit up, the admin gives
+   A visitor without an account practises too. The lab is closed at first. The admin tries it, opens it with a limit, a student uses the limit up, the admin gives
    more, pauses biology and corrects a result, and the student sees each change.
 
    Usage: node tests/browser/lab.cjs   (needs Playwright for Node)
@@ -114,11 +114,38 @@ async function run(browser) {
     await admin.getByLabel('The lab is').selectOption('everyone');
     const chemistry = admin.getByRole('group', { name: 'Chemistry' });
     await chemistry.getByLabel('Free a day').fill('1');
+    await admin.getByLabel('Practices a day without an account').fill('1');
     await save(admin);
     await shot(admin, 'admin', { whole: true });
     await shot(admin, 'admin', { whole: true, size: 'phone' });
     await admin.setViewportSize(DESK);
     step('The admin opens the lab with one free chemistry practice a day');
+
+    const visitor = await (await browser.newContext({ viewport: DESK, deviceScaleFactor: 2 })).newPage();
+    visitor.setDefaultTimeout(30_000);
+    visitor.on('pageerror', (e) => errors.push(`${visitor.url()}: ${e}`));
+    await visitor.goto(BASE);
+    await visitor.getByRole('button', { name: 'English', exact: true }).click();
+    await expect(visitor.getByRole('heading', { name: 'Do the experiment yourself.' })).toBeVisible();
+    await visitor.getByRole('heading', { name: 'Do the experiment yourself.' }).scrollIntoViewIfNeeded();
+    await visitor.waitForLoadState('networkidle');
+    await shot(visitor, 'home', { whole: true });
+    await shot(visitor, 'home', { whole: true, size: 'phone' });
+    await visitor.setViewportSize(DESK);
+    // The menu folds away while the page is scrolled down.
+    await visitor.evaluate(() => scrollTo(0, 0));
+    await visitor.locator('header').getByRole('link', { name: '3D lab' }).click();
+    await expect(visitor.locator('.plab-tabs [role=tab]')).toHaveCount(4);
+    await mix(visitor, 'hcl+na2co3');
+    await expect(visitor.locator('.plab-warn').getByText('You have used today’s practices.')).toBeVisible();
+    await shot(visitor, 'visitor-limit', { size: 'phone' });
+    await visitor.setViewportSize(DESK);
+    await shot(visitor, 'visitor', { whole: true });
+    await visitor.getByRole('link', { name: 'Admission', exact: true }).click();
+    await expect(visitor.getByText('You have used today’s practices.')).toBeVisible();
+    await visitor.getByRole('button', { name: 'Create a free account' }).click();
+    await expect(visitor).toHaveURL(/\/register$/);
+    step('A visitor finds the lab on the front page, practises once and is asked to sign up');
 
     await student.goto(`${BASE}/lab`);
     await expect(student.locator('.plab-tabs [role=tab]')).toHaveCount(4);

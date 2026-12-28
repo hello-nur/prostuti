@@ -19,6 +19,7 @@
                 <nav aria-label="{{.Say "Sections" "পাতার অংশ"}}" class="site-bar-more hidden items-center gap-7 text-sm font-medium md:flex">
                     <a href="/#classes" class="text-band-mute transition hover:text-band-ink">{{.Say "Your class" "তোমার ক্লাস"}}</a>
                     <a href="/#account" class="text-band-mute transition hover:text-band-ink">{{.Say "What’s inside" "যা যা আছে"}}</a>
+                    {{if .Site.lab}}<a href="/try-lab" class="text-band-mute transition hover:text-band-ink">{{.Say "3D lab" "৩ডি ল্যাব"}}</a>{{end}}
                     <a href="/for-parents" class="text-band-mute transition hover:text-band-ink">{{.Say "For parents" "অভিভাবকদের জন্য"}}</a>
                     <a href="/for-teachers" class="text-band-mute transition hover:text-band-ink">{{.Say "For teachers" "শিক্ষকদের জন্য"}}</a>
                 </nav>
@@ -46,6 +47,7 @@
                 </div>
                 <nav aria-label="{{.Say "Footer" "নিচের মেনু"}}" class="grid grid-cols-2 gap-x-12 gap-y-2 text-sm">
                     <a href="/register" class="hover:text-band-ink">{{.Say "Create account" "অ্যাকাউন্ট খুলুন"}}</a>
+                    {{if .Site.lab}}<a href="/try-lab" class="hover:text-band-ink">{{.Say "3D lab" "৩ডি ল্যাব"}}</a>{{end}}
                     {{if .Site.learn}}<a href="/learn" class="hover:text-band-ink">{{.Say "Free MCQs by chapter" "অধ্যায় ধরে ফ্রি এমসিকিউ"}}</a>{{end}}
                     {{if .Site.circulars}}<a href="/circulars" class="hover:text-band-ink">{{.Say "Circulars" "বিজ্ঞপ্তি"}}</a>{{end}}
                     <a href="/for-parents" class="hover:text-band-ink">{{.Say "For parents" "অভিভাবকদের জন্য"}}</a>

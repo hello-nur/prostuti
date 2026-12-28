@@ -7,7 +7,8 @@
    - stage "ssc", "hsc" or "adm"; adm guesses first, for a score where a wrong answer costs `negative`
    - subjects [{ key, name: [en, bn], limit, left, experiments: [{ key, name, items }] }]; left is null without a limit
    - onTry(subject, experiment) after each finished practice; it gives, or promises, what is left: { chemistry: 3, … }
-   - onMore, when the student can get more practices a day; it opens the page about that */
+   - onMore, when the student can get more practices a day; it opens the page about that, with
+     moreText on its button instead of "Get more practices" */
 window.ProstutiLab = (THREE) => ({
     mount(host, options) {
         const bn = options.lang === 'bn',
@@ -103,7 +104,7 @@ window.ProstutiLab = (THREE) => ({
                   ) +
                   (options.onMore
                       ? '<button type="button" class="go" id="lab-more">' +
-                        L('Get more practices', 'আরও অনুশীলন নাও') +
+                        esc(options.moreText || L('Get more practices', 'আরও অনুশীলন নাও')) +
                         '</button>'
                       : '') +
                   '</div>';

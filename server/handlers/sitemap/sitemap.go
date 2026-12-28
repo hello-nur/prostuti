@@ -1,5 +1,5 @@
-// Package sitemap tells search engines which public pages exist: the syllabus pages with published questions and the
-// exam routines and circulars, as each section's switch allows.
+// Package sitemap tells search engines which public pages exist: the 3D lab, the syllabus pages with published questions,
+// and the exam routines and circulars, as each section's switch allows.
 package sitemap
 
 import (
@@ -42,6 +42,9 @@ func Show(r *web.Request) *web.Response {
 	base := strings.TrimRight(baseURL(r), "/")
 	set := urlset{NS: "http://www.sitemaps.org/schemas/sitemap/0.9", URLs: []url{{Loc: base + "/"}}}
 
+	if cfg.Lab.OpenToVisitors() {
+		set.URLs = append(set.URLs, url{Loc: base + "/try-lab"})
+	}
 	if cfg.Public.Learn.On {
 		set.URLs = append(set.URLs, url{Loc: base + "/learn"})
 		chapters, err := db.Select[chapterPath](r, `select distinct l.slug as level, t.slug as track, s.slug as subject, c.number

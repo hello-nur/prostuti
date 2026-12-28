@@ -10,7 +10,8 @@ export default function LabView({
     negative = 0,
     onTry,
     onMore,
-}: Pick<LabOptions, 'stage' | 'subjects' | 'onMore'> & {
+    moreText,
+}: Pick<LabOptions, 'stage' | 'subjects' | 'onMore' | 'moreText'> & {
     negative?: number;
     onTry?: (subject: string, experiment: string) => Promise<LabLeft | null>;
 }) {
@@ -25,6 +26,7 @@ export default function LabView({
             negative,
             onTry: async (subject, experiment) => (await onTry?.(subject, experiment)) ?? {},
             onMore,
+            moreText,
         }),
     );
 

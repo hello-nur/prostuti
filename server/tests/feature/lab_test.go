@@ -141,6 +141,42 @@ func TestTheAppGetsTheLabOnceAndSendsPracticesLater(t *testing.T) {
 	client.AssertDatabaseCount("lab_tries", 2)
 }
 
+func TestVisitorsPractiseWithoutAnAccountUpToTheirLimit(t *testing.T) {
+	client := tests.New(t)
+	visitor := client.NewBrowser()
+	visitor.Get("/try-lab").AssertRedirect("/")
+	visitor.PostJSON("/try-lab", map[string]any{"subject": "chemistry"}).AssertNotFound()
+	visitor.Get("/").AssertProp("site.lab", false)
+
+	openLab(t, client, func(l *settings.Lab) { l.VisitorsPerDay, l.Subjects[2].On = 2, false })
+	visitor.Get("/").AssertProp("site.lab", true)
+	page := visitor.Get("/try-lab?stage=hsc").AssertOK().AssertInertia("TryLab").AssertProp("stage", "hsc").AssertProp("subjects.0.left", 2)
+	wantCount(t, page, "subjects", 3)
+	visitor.PostJSON("/try-lab", map[string]any{"subject": "chemistry"}).AssertOK().AssertJSONPath("left.physics", 1).AssertJSONMissingPath("left.biology")
+	visitor.PostJSON("/try-lab", map[string]any{"subject": "physics"}).AssertOK().AssertJSONPath("left.physics", 0)
+	visitor.PostJSON("/try-lab", map[string]any{"subject": "physics"}).AssertOK().AssertJSONPath("left.physics", 0)
+	visitor.Get("/try-lab").AssertProp("subjects.0.left", 0)
+	client.NewBrowser().Get("/try-lab").AssertProp("subjects.0.left", 2)
+	client.NewBrowser().GetJSON("/api/v1/lab").AssertJSONPath("visitors", true).AssertJSONPath("visitors_per_day", 2)
+
+	client.TravelTo(date.Now(client.Context()).Add(24 * time.Hour))
+	visitor.Get("/try-lab").AssertProp("subjects.0.left", 2)
+
+	student := client.Create(studentOf("ssc", "ssc-science"))
+	client.ActingAs(&student).Get("/try-lab").AssertRedirect("/lab")
+
+	for name, change := range map[string]func(*settings.Lab){
+		"visitors are off":  func(l *settings.Lab) { l.Visitors = false },
+		"the lab is closed": func(l *settings.Lab) { l.Visitors, l.Who = true, settings.ForNobody },
+		"the lab is paid":   func(l *settings.Lab) { l.Visitors, l.Who = true, settings.ForPaid },
+	} {
+		t.Log(name)
+		openLab(t, client, change)
+		client.NewBrowser().Get("/try-lab").AssertRedirect("/")
+		client.NewBrowser().Get("/").AssertProp("site.lab", false)
+	}
+}
+
 func TestStaffManageTheLab(t *testing.T) {
 	client := tests.New(t)
 	ctx := client.Context()
@@ -163,6 +199,8 @@ func TestStaffManageTheLab(t *testing.T) {
 	}
 	client.AssertDatabaseHas("audit_logs", db.Values{"action": "lab.settings_updated", "user_id": admin.ID})
 	lab.FreePerDay = -1
+	as.PutJSON("/admin/lab", lab).AssertStatus(422)
+	lab.FreePerDay, lab.VisitorsPerDay = 6, 0
 	as.PutJSON("/admin/lab", lab).AssertStatus(422)
 
 	mix, err := model.Query[models.LabItem]().WhereEq("key", "hydrogen+oxygen").First(ctx)
