@@ -91,6 +91,14 @@ const groups: Group[] = [
                 categories: ['board', 'admission'],
             },
             {
+                href: '/lab',
+                label: t('Science lab'),
+                hint: t('3D experiments you do yourself'),
+                icon: 'flask',
+                tone: 'purple',
+                categories: ['board', 'admission'],
+            },
+            {
                 href: '/tutor',
                 label: t('AI tutor'),
                 hint: t('Ask anything in your syllabus'),
@@ -347,6 +355,7 @@ const quickPages = [
     '/admission',
     '/bank',
     '/books',
+    '/lab',
     '/tutor',
     '/current-affairs',
     '/ielts/writing',

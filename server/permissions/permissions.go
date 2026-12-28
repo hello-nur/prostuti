@@ -37,6 +37,7 @@ const (
 	SettingsEdit     = "settings.edit"
 	AISettings       = "ai.settings"
 	AuditView        = "audit.view"
+	LabManage        = "lab.manage"
 	HelpManage       = "help.manage"
 	SupportHandle    = "support.handle"
 	AnalyticsView    = "analytics.view"
@@ -74,6 +75,7 @@ var All = []Permission{
 	{Key: ReportsHandle, Group: "questions", En: "Handle students' reports on questions", Bn: "প্রশ্ন নিয়ে শিক্ষার্থীদের অভিযোগ দেখা"},
 	{Key: AIDrafts, Group: "questions", En: "Make questions with AI", Bn: "এআই দিয়ে প্রশ্ন তৈরি"},
 	{Key: SyllabusEdit, Group: "syllabus", En: "Edit levels, groups, subjects and chapters", Bn: "স্তর, বিভাগ, বিষয় ও অধ্যায় সম্পাদনা"},
+	{Key: LabManage, Group: "syllabus", En: "Manage the 3D lab: its limits, experiments and results", Bn: "৩ডি ল্যাব পরিচালনা: সীমা, পরীক্ষা ও ফলাফল"},
 	{Key: ExamsManage, Group: "exams", En: "Manage live exams", Bn: "লাইভ পরীক্ষা পরিচালনা"},
 	{Key: NoticesManage, Group: "exams", En: "Manage notices", Bn: "নোটিশ পরিচালনা"},
 	{Key: ResultsManage, Group: "exams", En: "Manage board results", Bn: "বোর্ড ফলাফল পরিচালনা"},

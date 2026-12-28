@@ -171,6 +171,20 @@ func PlanFeatures(cfg settings.Settings, plan string) []PlanFeature {
 
 	s := cfg.Plans.Student
 	choice("exam_plan", s.ExamPlan)
+	choice("lab", cfg.Lab.Who)
+	if cfg.Lab.Who == settings.ForEveryone {
+		tries := func(key string, free, plus int) {
+			if free > 0 && (plus == 0 || plus > free) {
+				out = append(out, PlanFeature{Key: key, Count: true, NoLimit: true, Free: free, Paid: plus})
+			}
+		}
+		tries("lab_tries", cfg.Lab.FreePerDay, cfg.Lab.PlusPerDay)
+		for _, l := range cfg.Lab.Subjects {
+			if l.On {
+				tries("lab_"+l.Key, l.FreePerDay, l.PlusPerDay)
+			}
+		}
+	}
 	if cfg.Battles.On {
 		count("battles", cfg.Battles.PerDay, s.BattlesPerDay)
 	}

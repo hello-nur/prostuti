@@ -47,6 +47,10 @@ import (
 	"app/handlers/adminhelp"
 	"app/handlers/adminhome"
 	"app/handlers/adminielts"
+	"app/handlers/adminlab"
+	"app/handlers/adminlabexperiments"
+	"app/handlers/adminlabitems"
+	"app/handlers/adminlabpreviews"
 	"app/handlers/adminleagues"
 	"app/handlers/adminlevels"
 	"app/handlers/adminmenu"
@@ -494,6 +498,13 @@ func Admin(route *routing.Router) {
 	settings.Put("/public-pages", adminpublicpages.Update).Name("public-pages.update")
 	settings.Post("/email-tests", emailtests.Store).Name("email-tests.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("email-tests"))
 	settings.Post("/sms-tests", smstests.Store).Name("sms-tests.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("sms-tests"))
+
+	lab := route.Middleware(gate.Can(permissions.LabManage))
+	lab.Get("/lab", adminlab.Edit).Name("lab.edit")
+	lab.Put("/lab", adminlab.Update).Name("lab.update")
+	lab.Get("/lab/preview", adminlabpreviews.Show).Name("lab.preview")
+	lab.Put("/lab/experiments/{lab_experiment}", adminlabexperiments.Update).Name("lab.experiments.update")
+	lab.Put("/lab/items/{lab_item}", adminlabitems.Update).Name("lab.items.update")
 
 	route.Middleware(gate.Can(permissions.HelpManage)).Resource("help-articles", routing.Resource{
 		Index:   adminhelp.Index,

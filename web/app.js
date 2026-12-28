@@ -317,6 +317,7 @@ function applyTheme() {
 }
 function render() {
   applyTheme();
+  closeLab();
   if (LOCKED) stack = [{ v: "who", p: (stack[0] && stack[0].v === "who" && stack[0].p) || {} }]; // nothing else opens until a PIN is given
   if (!LOCKED && !S.profile && (!stack.length || stack[0].v !== "onboard")) stack = [{ v: "onboard", p: { step: 0 } }];
   if (!stack.length) stack = [{ v: "home", p: {} }];
@@ -364,6 +365,7 @@ function openDrawer() {
     (p.exam !== "JOB" ? it("✍", L("Creative questions (CQ)", "সৃজনশীল প্রশ্ন"), "pickCQ") : "") +
     it("✗", L("My mistakes", "আমার ভুলগুলো"), "mistakes") +
     it("★", L("Bookmarks", "বুকমার্ক"), "bookmarks") +
+    (labSubjects().length ? it("🧪", L("Science lab", "বিজ্ঞান ল্যাব"), "go", "lab") : "") +
     it("💬", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") + "<hr>" +
     (serverUrl() ? (S.acct
       ? it("🏆", L("Live exams", "লাইভ পরীক্ষা"), "go", "exams") + it("📈", L("League & leaderboard", "লিগ ও লিডারবোর্ড"), "go", "league") + it("🎯", L("Quests & badges", "কোয়েস্ট ও ব্যাজ"), "go", "quests") + it("🤝", L("Friends", "বন্ধুরা"), "go", "friends") + it("👥", L("Study groups", "স্টাডি গ্রুপ"), "go", "groups") + it("💬", L("Messages", "বার্তা") + (S.acct.chats ? " (" + N(S.acct.chats) + ")" : ""), "go", "dms") + it("⚔️", L("Live battle", "লাইভ ব্যাটল"), "go", "battles") + it("🏫", L("School battle", "স্কুল প্রতিযোগিতা"), "go", "schools") + it("📝", L("Write & get marked", "লিখে মূল্যায়ন"), "go", "cqbank") + it("📷", L("Snap a question", "প্রশ্নের ছবি তোলো"), "go", "snap") + it("🧑‍🏫", L("My classes", "আমার ক্লাস"), "go", "classes") +
@@ -495,6 +497,7 @@ VIEWS.home = function () {
     qaBtn("⏱", "#1a5fd0", L("Mock test", "মডেল টেস্ট"), "tabMock") +
     qaBtn("✨", "#7048e8", L("AI tutor", "AI শিক্ষক"), "tabTutor") +
     (p.exam === "JOB" ? qaBtn("📊", "#0ca678", L("Progress", "অগ্রগতি"), "tabProgress") : qaBtn("✍", "#0ca678", L("Creative (CQ)", "সৃজনশীল"), "pickCQ")) +
+    (labSubjects().length ? qaBtn("🧪", "#7048e8", L("Science lab", "বিজ্ঞান ল্যাব"), "openLab") : "") +
     qaBtn("✗", "#e03131", L("Mistakes", "ভুলগুলো"), "mistakes", dueIds().length) +
     qaBtn("★", "#f08c00", L("Bookmarks", "বুকমার্ক"), "bookmarks", S.bm.length) +
     qaBtn("💬", "#1098ad", L("Tutor chats", "শিক্ষক চ্যাট"), "openChats") +
@@ -2001,6 +2004,111 @@ async function syncTemplates(force) {
   S.tpl = (r.data.mock_templates || []).map(t => ({ id: t.id, track: t.track, name_en: t.name_en, name_bn: t.name_bn, duration_minutes: t.duration_minutes, negative_mark: t.negative_mark, total: t.total, parts: t.parts || [] }));
   S.tplAt = Date.now();
 }
+/* ---- the 3D science lab: its rules and experiments are kept for offline use. A practice counts on the phone at once and
+   on the account when there is internet; the smaller of the two limits stops the student. ---- */
+const LKEY = "prostuti_lab";
+let LAB = {};
+try { LAB = JSON.parse(localStorage.getItem(LKEY) || "{}") || {}; } catch (e) { LAB = {}; }
+const saveLab = () => { try { localStorage.setItem(LKEY, JSON.stringify(LAB)); } catch (e) { /* storage full: the lab is loaded again next time */ } };
+async function syncLab(force) {
+  if (!force && Date.now() - (LAB.at || 0) < 6 * 3600000) return false;
+  const r = await api("GET", "/lab" + (LAB.experiments ? "?version=" + encodeURIComponent(LAB.rules.version || "") : ""));
+  if (r.status !== 200 || !r.data) return false;
+  const before = JSON.stringify(LAB.rules), rules = r.data;
+  if (rules.experiments) LAB.experiments = rules.experiments;
+  delete rules.experiments;
+  // While the lab is off the server names no version, and the experiments kept here still have the one they had.
+  if (!rules.version && LAB.rules) rules.version = LAB.rules.version;
+  LAB.rules = rules; LAB.at = Date.now(); saveLab();
+  return before !== JSON.stringify(rules);
+}
+const labStage = () => (P().exam === "ADM" ? "adm" : P().exam === "SSC" ? "ssc" : "hsc");
+function labSubjects() {
+  const rules = LAB.rules;
+  if (!rules || rules.who === "off" || !LAB.experiments || !S.profile) return [];
+  const mine = [trackSlug(), accountTrack()], stage = labStage();
+  return rules.subjects.filter(s => s.tracks.indexOf(mine[0]) >= 0 || s.tracks.indexOf(mine[1]) >= 0)
+    .map(s => ({ key: s.key, name: s.name, rule: s, experiments: LAB.experiments.filter(e => e.subject === s.key && e.stages.indexOf(stage) >= 0) }))
+    .filter(s => s.experiments.length);
+}
+const hasPlus = () => !!(S.acct && S.acct.plus && new Date(S.acct.plus) > new Date());
+const labUser = () => (S.acct && S.acct.user ? S.acct.user.id : 0);
+/* What is left today by the count on this phone: { subject: number, or null without a limit }. */
+function labLeft() {
+  const all = (LAB.tries || []).filter(t => t.day === bdDay() && t.by === labUser()), key = hasPlus() ? "plus_per_day" : "free_per_day";
+  const left = {};
+  labSubjects().forEach(s => {
+    const rests = [[LAB.rules[key], all.length], [s.rule[key], all.filter(t => t.subject === s.key).length]].filter(x => x[0]).map(x => Math.max(0, x[0] - x[1]));
+    // The account also knows what was done on the website and on other phones.
+    const seen = LAB.seen && LAB.seen.day === bdDay() && LAB.seen.by === labUser() ? LAB.seen.left[s.key] : null;
+    if (typeof seen === "number") rests.push(Math.max(0, seen - all.filter(t => !t.sent && t.subject === s.key).length));
+    left[s.key] = rests.length ? Math.min.apply(null, rests) : null;
+  });
+  return left;
+}
+/* Sends the practices the account does not have yet, and gives what the server says is left. */
+async function sendLab() {
+  if (!S.acct) return null;
+  const by = labUser(), waiting = (LAB.tries || []).filter(t => t.by === by && !t.sent).slice(0, 200);
+  const r = await api("POST", "/lab/tries", { tries: waiting.map(t => ({ ref: t.ref, subject: t.subject, experiment: t.experiment, day: t.day })) });
+  if (r.status !== 200 || !r.data) return null;
+  waiting.forEach(t => { t.sent = true; });
+  LAB.seen = { day: bdDay(), by, left: r.data.left };
+  saveLab();
+  return r.data.left;
+}
+function labTried(subject, experiment) {
+  const today = bdDay();
+  LAB.tries = (LAB.tries || []).filter(t => t.day === today || (!t.sent && t.by && t.day >= bdDay(-7)));
+  LAB.tries.push({ ref: Date.now().toString(36) + Math.random().toString(36).slice(2, 12), subject, experiment, day: today, by: labUser() });
+  saveLab();
+  return sendLab().then(left => left || labLeft(), labLeft);
+}
+let lab = null;
+function closeLab() { if (lab) { lab.destroy(); lab = null; } }
+/* three.js and the lab are read from the app only when the lab opens. */
+const loadOnce = src => new Promise((ok, no) => {
+  if (document.querySelector('script[src="' + src + '"]')) return ok();
+  const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s);
+});
+ACT.openLab = () => go("lab");
+VIEWS.lab = function () {
+  const title = L("Science lab", "বিজ্ঞান ল্যাব"), subjects = labSubjects();
+  const note = (text, button) => ({ title, html: '<div class="card" style="text-align:center"><p>' + text + "</p>" + (button || "") + "</div>" });
+  if (!subjects.length) return note(L("The science lab is not open for your group right now.", "তোমার গ্রুপের জন্য বিজ্ঞান ল্যাব এখন খোলা নেই।"));
+  if (LAB.rules.who === "paid" && !hasPlus())
+    return note(L("The science lab comes with Prostuti Plus.", "বিজ্ঞান ল্যাব প্রস্তুতি প্লাসের সঙ্গে পাওয়া যায়।"), S.acct
+      ? '<button class="btn" data-a="openWebPath" data-v="/plus">' + L("See Prostuti Plus", "প্রস্তুতি প্লাস দেখো") + "</button>"
+      : '<button class="btn" data-a="toAccount">' + L("Sign in", "সাইন ইন করো") + "</button>");
+  return {
+    title, nav: false,
+    html: '<p class="small mute" style="margin:0 0 10px">' + L("This is a simulation. Never try these at home.", "এটি সিমুলেশন। বাসায় কখনো এসব করবে না।") + '</p><div id="lab"><div class="card" style="text-align:center">' + L("Setting up the lab…", "ল্যাব সাজানো হচ্ছে…") + "</div></div>",
+    after: () => startLab(subjects),
+  };
+};
+async function startLab(subjects) {
+  const host = $("#lab"), here = () => host.isConnected && !lab;
+  try { await loadOnce("vendor/three/three.min.js"); await loadOnce("lab/lab.js"); } catch (e) { /* told below */ }
+  if (!here()) return;
+  if (!window.THREE || !window.ProstutiLab) {
+    host.innerHTML = '<div class="card">' + L("This phone's browser part is too old for the lab. Update “Android System WebView” in the Play Store and try again.", "এই ফোনের ব্রাউজার অংশ ল্যাবের জন্য পুরোনো। Play Store থেকে “Android System WebView” আপডেট করে আবার চেষ্টা করো।") + "</div>";
+    return;
+  }
+  const left = labLeft(), bar = $(".top");
+  host.style.setProperty("--lab-top", (bar ? bar.offsetHeight : 0) + "px");
+  lab = window.ProstutiLab(window.THREE).mount(host, {
+    lang: bn() ? "bn" : "en", bnDigits: bn(), stage: labStage(), negative: defaultNeg(),
+    subjects: subjects.map(s => ({ key: s.key, name: s.name, left: left[s.key], experiments: s.experiments })),
+    onTry: labTried,
+    onMore: S.acct && !hasPlus() && LAB.rules.more ? () => openWeb("/plus") : undefined,
+  });
+  const mine = lab;
+  // The website may have counted practices too, and an admin may have changed the rules since the last sync.
+  const real = await sendLab().catch(() => null);
+  if (lab !== mine) return;
+  if (real) lab.setLeft(real);
+  if (await syncLab(true).catch(() => false) && lab === mine) render();
+}
 const packCount = () => Object.values(PACKS).reduce((n, p) => n + ((p && p.q) || []).length, 0);
 
 /* ---- account: profile, notices badge, offline answers and bookmarks ---- */
@@ -2008,6 +2116,7 @@ async function syncMe() {
   const r = await api("GET", "/me");
   if (r.status !== 200 || !r.data || !S.acct) return;
   S.acct.user = r.data.user; S.acct.unread = r.data.unread_notices || 0; S.acct.inbox = r.data.unread_inbox || 0; S.acct.chats = r.data.unread_chats || 0;
+  S.acct.plus = r.data.plus_until || "";
   S.acct.experiments = r.data.experiments || []; // A/B switches this student sees
   pushSetup();
   if (S.admin && S.admin.real) return false; // the owner is previewing another group on this phone
@@ -2070,8 +2179,9 @@ async function syncAll(manual) {
     const packs = await syncPacks(manual);
     if (packs.failed) ok = false;
     await syncTemplates(manual);
+    await syncLab(manual);
     if (S.acct && await syncMe()) { moved = true; if ((await syncPacks(manual)).failed) ok = false; await syncTemplates(manual); }
-    if (S.acct) { if (!(await syncAccount())) ok = false; if (S.acct) { try { await syncDose(); await syncMastery(); await syncRoutine(); } catch (e) { ok = false; } } }
+    if (S.acct) { if (!(await syncAccount())) ok = false; if (S.acct) { try { await syncDose(); await sendLab(); await syncMastery(); await syncRoutine(); } catch (e) { ok = false; } } }
     await sendErrors().catch(() => {});
     if (ok) S.lastSync = Date.now();
     save();

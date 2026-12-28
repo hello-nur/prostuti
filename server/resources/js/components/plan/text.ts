@@ -42,6 +42,12 @@ export const featureName: Record<string, string> = {
     ai: t('AI questions a day'),
     paper_sets: t('Sets A, B, C and D of one paper, each with its answers'),
     clean_papers: t('Papers without the Prostuti line'),
+    lab: t('Science lab in 3D'),
+    lab_tries: t('Science lab practices a day'),
+    lab_chemistry: t('Chemistry lab practices a day'),
+    lab_physics: t('Physics lab practices a day'),
+    lab_biology: t('Biology lab practices a day'),
+    'lab_higher-math': t('Higher math lab practices a day'),
     papers: t('New question papers in 30 days'),
 };
 

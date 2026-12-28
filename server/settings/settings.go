@@ -136,6 +136,8 @@ type Settings struct {
 	// Battles sets the live quiz battles: whether they are on, and their limits.
 	Battles Battles `json:"battles"`
 
+	Lab Lab `json:"lab"`
+
 	// Plans sets the paid plans, how people pay, and what helping others earns.
 	Plans Plans `json:"plans"`
 
@@ -628,6 +630,7 @@ func Defaults() Settings {
 		Chats:                DefaultChats(),
 		Plans:                DefaultPlans(),
 		Battles:              DefaultBattles(),
+		Lab:                  DefaultLab(),
 		Notifications:        DefaultNotifications(),
 		CQMarking:            DefaultCQMarking(),
 		Pool:                 DefaultPool(),

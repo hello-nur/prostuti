@@ -126,4 +126,5 @@ var All = []db.Migration{
 	{Name: "2026_12_28_000014_add_difficulty_set_to_questions", Run: addDifficultySetToQuestions},
 	{Name: "2026_12_28_000014_add_edits_to_chat_messages", Run: addEditsToChatMessages},
 	{Name: "2026_12_28_000015_create_answer_checks", Run: createAnswerChecks},
+	{Name: "2026_12_28_000016_create_lab", Run: createLab},
 }
