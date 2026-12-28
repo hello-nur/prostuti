@@ -326,13 +326,17 @@ func Pack(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	questions, err := model.Query[models.Question]().WhereEq("status", models.Published).WhereIn("type", types).
+	var questions []models.Question
+	// In steps: loading the options of a very large subject at once would pass PostgreSQL's 65,535 parameters a query.
+	for step, err := range model.Query[models.Question]().WhereEq("status", models.Published).WhereIn("type", types).
 		WhereEq("subject_id", subject.ID).With("chapter", "translation").
 		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 			return q.OrderBy("position")
-		}).OrderBy("id").Get(r)
-	if err != nil {
-		return web.Fail(err)
+		}).ChunkByID(r, 5000) {
+		if err != nil {
+			return web.Fail(err)
+		}
+		questions = append(questions, step...)
 	}
 
 	ids := make([]int64, len(questions))
