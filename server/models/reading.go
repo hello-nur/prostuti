@@ -7,7 +7,7 @@ import (
 )
 
 // ChapterReading is the text of a chapter that students read like a book, in one version. Body is short Markdown: the
-// opening comes first, "## " starts a section on a new page and "---" turns the page inside a section.
+// opening comes first and "## " starts a lesson.
 type ChapterReading struct {
 	ID        int64  `json:"id"`
 	ChapterID int64  `json:"chapter_id"`
@@ -21,7 +21,7 @@ type ChapterReading struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
-// Lessons are the names of the text's sections, in order. bookPages in bookText.ts finds the same ones.
+// Lessons are the names of the text's sections, in order. bookLessons in bookText.ts finds the same ones.
 func (c ChapterReading) Lessons() []string {
 	lessons := []string{}
 	for line := range strings.Lines(c.Body) {

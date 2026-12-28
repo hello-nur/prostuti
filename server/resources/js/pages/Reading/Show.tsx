@@ -1,13 +1,14 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import BookPaper, { BookFont } from '@/components/BookPaper';
 import ConceptCard from '@/components/ConceptCard';
 import Icon from '@/components/Icon';
 import VersionSwitch, { useVersion } from '@/components/VersionSwitch';
 import AppLayout from '@/layouts/AppLayout';
-import { bookPages, type BookPage } from '@/lib/bookText';
+import { bookLessons } from '@/lib/bookText';
 import { bookDigits, type BookPages } from '@/lib/books';
 import { say, t } from '@/lib/lang';
+import { finishLesson, useFinished } from '@/lib/readProgress';
 import type { Chapter, Subject, SubjectCard } from '@/types';
 
 const PdfBook = lazy(() => import('@/components/PdfBook'));
@@ -20,8 +21,6 @@ interface Neighbour {
 }
 
 const sizes = [16, 18, 20, 23];
-// The page count is part of the key, so a place kept for an older text is forgotten when the text changes.
-const placeKey = (chapter: ID, version: string, pages: number) => `prostuti.read.${chapter}.${version}.${pages}`;
 const SIZE_KEY = 'prostuti.read.size';
 
 function remembered(key: string, fallback: number): number {
@@ -39,19 +38,6 @@ function remember(key: string, value: number) {
     } catch {
         // Private windows may refuse storage; the book still opens at its first page.
     }
-}
-
-/** Whether there is room for two pages side by side, like an open book. */
-function useSpread(): boolean {
-    const [wide, setWide] = useState(() => window.matchMedia('(min-width: 64rem)').matches);
-    useEffect(() => {
-        const media = window.matchMedia('(min-width: 64rem)');
-        const change = () => setWide(media.matches);
-        media.addEventListener('change', change);
-        return () => media.removeEventListener('change', change);
-    }, []);
-
-    return wide;
 }
 
 export default function Show({
@@ -81,6 +67,7 @@ export default function Show({
     const title = `${chapter.number}. ${chapter.name}`;
     const [asText, setAsText] = useState(textFirst);
     const lesson = Number(new URLSearchParams(usePage().url.split('?')[1]).get('lesson'));
+    const textShown = !!text && (asText || !book);
     const [busy, setBusy] = useState(false);
     const start = (data: Record<string, string | number | ID[]>) =>
         router.post(
@@ -91,7 +78,7 @@ export default function Show({
     const testSize = Math.max(5, Math.min(20, questions));
 
     return (
-        <AppLayout title={title}>
+        <AppLayout title={title} wide={textShown}>
             <BookFont />
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <Link href={`/books/${subject.slug}`} className="text-sm font-semibold text-pri hover:underline">
@@ -107,7 +94,7 @@ export default function Show({
                 </div>
             </div>
 
-            {book && !(asText && text) ? (
+            {book && !textShown ? (
                 <>
                     <h1 className="mt-2 text-xl font-bold sm:mt-4 sm:text-2xl short:mt-2">{title}</h1>
                     {book.version !== version && !subject.one_version && (
@@ -136,12 +123,7 @@ export default function Show({
                                 : t('This chapter is only in Bangla for now. The English version will come later.')}
                         </p>
                     )}
-                    <Reader
-                        key={`${chapter.id}-${text.version}-${lesson}`}
-                        chapter={chapter}
-                        text={text}
-                        lesson={lesson}
-                    />
+                    <Reader key={`${chapter.id}-${text.version}`} chapter={chapter} text={text} lesson={lesson} />
                 </>
             ) : (
                 <section className="card mt-4 p-8 text-center">
@@ -208,13 +190,9 @@ function ChapterLink({ to, label, end = false }: { to: Neighbour; label: string;
     );
 }
 
-/** The page a lesson starts on, or the first page when there is no such lesson. */
-function lessonPage(pages: BookPage[], lesson: number): number {
-    const starts = pages.flatMap((p, i) => (p.first && p.section ? [i] : []));
-    return starts[lesson - 1] ?? 0;
-}
-
-/** The chapter as an open book: one page on a phone, two side by side on a computer. */
+/**
+ * The chapter's own text, one lesson on a page: the list of lessons beside it on a computer and behind a button on a phone.
+ */
 function Reader({
     chapter,
     text,
@@ -222,48 +200,45 @@ function Reader({
 }: {
     chapter: Chapter & { subject: Subject };
     text: { version: 'bn' | 'en'; body: string };
-    /** The lesson to open at, counted from 1; 0 or NaN opens the chapter's first page. */
+    /** The lesson in the address, counted from 1; anything else opens the chapter's opening. */
     lesson: number;
 }) {
-    const pages = useMemo(() => bookPages(text.body), [text.body]);
-    const key = placeKey(chapter.id, text.version, pages.length);
-    const [at, setAt] = useState(() => lessonPage(pages, lesson));
-    const [kept, setKept] = useState(() => (at > 0 ? 0 : Math.min(remembered(key, 0), Math.max(0, pages.length - 1))));
+    const [opening, lessons] = useMemo(() => {
+        const all = bookLessons(text.body);
+        return [all.find((l) => !l.name) ?? { name: '', blocks: [] }, all.filter((l) => l.name)];
+    }, [text.body]);
+    const at = Number.isInteger(lesson) && lesson > 0 && lesson <= lessons.length ? lesson : 0;
+    const finished = useFinished(chapter.id);
     const [size, setSize] = useState(() => Math.min(remembered(SIZE_KEY, 1), sizes.length - 1));
     const [contents, setContents] = useState(false);
-    const spread = useSpread();
     const top = useRef<HTMLDivElement>(null);
-    const step = spread ? 2 : 1;
-    const left = spread ? at - (at % 2) : at;
     const bangla = text.version === 'bn';
     const digits = (n: number) => bookDigits(n, text.version);
-    const head = `${bangla ? 'অধ্যায়' : 'Chapter'} ${digits(chapter.number)} · ${chapter.name}`;
+    const chapterLabel = `${bangla ? 'অধ্যায়' : 'Chapter'} ${digits(chapter.number)}`;
+    const address = (n: number) => `/read/${chapter.id}${n ? `?lesson=${n}` : ''}`;
+    const done = lessons.filter((l) => finished.includes(l.name)).length;
+    const unread = lessons.findIndex((l) => !finished.includes(l.name)) + 1;
 
     const go = useCallback(
         (to: number) => {
-            const page = Math.max(0, Math.min(pages.length - 1, to));
-            setAt(page);
-            remember(key, page);
-            setKept(0);
             setContents(false);
+            router.push({ url: address(to), preserveState: true, preserveScroll: true });
             top.current?.scrollIntoView({ block: 'start' });
         },
-        [key, pages.length],
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- address only depends on the chapter
+        [chapter.id],
     );
     useEffect(() => {
         const turn = (e: KeyboardEvent) => {
             if (e.altKey || e.ctrlKey || e.metaKey) return;
             if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return;
-            if (e.key === 'ArrowRight' && left + step < pages.length) go(left + step);
-            if (e.key === 'ArrowLeft' && left > 0) go(left - step);
+            if (e.key === 'ArrowRight' && at < lessons.length) go(at + 1);
+            if (e.key === 'ArrowLeft' && at > 0) go(at - 1);
         };
         window.addEventListener('keydown', turn);
         return () => window.removeEventListener('keydown', turn);
-    }, [go, left, step, pages.length]);
+    }, [go, at, lessons.length]);
 
-    const sections = pages.map((p, i) => ({ ...p, i })).filter((p) => p.first && p.section);
-    const now = pages[left]?.section;
-    const shown = spread ? [left, left + 1] : [left];
     const resize = (by: number) => {
         const next = Math.max(0, Math.min(sizes.length - 1, size + by));
         setSize(next);
@@ -271,130 +246,205 @@ function Reader({
     };
     const tool =
         'grid h-11 min-w-11 place-items-center rounded-lg px-2 font-semibold outline-none hover:bg-line/60 focus-visible:ring-2 focus-visible:ring-pri/40 disabled:opacity-40';
-    const turners = (
-        <div className="flex items-center justify-between gap-3">
-            <button type="button" className="btn-soft py-3" disabled={left === 0} onClick={() => go(left - step)}>
-                ← {t('Previous page')}
-            </button>
-            <button
-                type="button"
-                className="btn-pri py-3"
-                disabled={left + step >= pages.length}
-                onClick={() => go(left + step)}
-            >
-                {t('Next page')} →
-            </button>
+    const list = (
+        <ol className="space-y-0.5">
+            {[opening, ...lessons].map((l, i) => (
+                <li key={i}>
+                    <LessonLink
+                        href={address(i)}
+                        onOpen={() => go(i)}
+                        current={i === at}
+                        className={`flex min-h-11 items-center gap-3 rounded-lg px-2 py-1.5 leading-snug outline-none hover:bg-line/60 focus-visible:ring-2 focus-visible:ring-pri/40 ${i === at ? 'bg-pri-soft font-semibold text-pri' : ''}`}
+                    >
+                        <LessonMark done={i > 0 && finished.includes(l.name)} current={i === at}>
+                            {i ? digits(i) : <Icon name="book" className="size-4" />}
+                        </LessonMark>
+                        <span className="min-w-0 flex-1">{l.name || t('Start of the chapter')}</span>
+                    </LessonLink>
+                </li>
+            ))}
+        </ol>
+    );
+    const progress = lessons.length > 0 && (
+        <div>
+            <p className="text-sm text-mute">{t('{0} of {1} lessons read', digits(done), digits(lessons.length))}</p>
+            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-line" aria-hidden="true">
+                <div
+                    className="h-full rounded-full bg-ok motion-safe:transition-[width]"
+                    style={{ width: `${(done / lessons.length) * 100}%` }}
+                />
+            </div>
         </div>
     );
 
     return (
-        <div ref={top} className="mt-4 scroll-mt-16" lang={text.version}>
-            {kept >= step && (
-                <button type="button" className="btn-soft mb-3 w-full py-3 sm:w-auto" onClick={() => go(kept)}>
-                    {t('Continue from page {0}', digits(kept + 1))}
-                </button>
-            )}
-            <div className="relative flex items-center justify-between gap-2 text-sm">
-                <button
-                    type="button"
-                    className={`${tool} flex! items-center gap-2`}
-                    aria-expanded={contents}
-                    onClick={() => setContents(!contents)}
+        <div ref={top} className="mt-4 scroll-mt-20 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-6">
+            <aside className="hidden lg:block">
+                <nav
+                    className="card sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto p-4"
+                    aria-label={t('Lessons')}
                 >
-                    <Icon name="book" className="size-5" />
-                    {t('Contents')}
-                </button>
-                <div className="flex items-center" role="group" aria-label={t('Text size')}>
+                    <p className="text-sm font-semibold text-omr-ink">{chapterLabel}</p>
+                    <p className="mb-3 text-lg leading-snug font-bold">{chapter.name}</p>
+                    {progress}
+                    <div className="mt-3">{list}</div>
+                </nav>
+            </aside>
+            <div className="mx-auto w-full max-w-3xl min-w-0">
+                <div className="lg:hidden">{progress}</div>
+                <div className="relative flex items-center justify-between gap-2 text-sm">
                     <button
                         type="button"
-                        className={tool}
-                        aria-label={t('Smaller text')}
-                        disabled={size === 0}
-                        onClick={() => resize(-1)}
+                        className={`${tool} flex! items-center gap-2 lg:invisible`}
+                        aria-expanded={contents}
+                        onClick={() => setContents(!contents)}
                     >
-                        <span className="text-sm">A−</span>
+                        <Icon name="book" className="size-5" />
+                        {t('Lessons')}
+                        <span aria-hidden="true">▾</span>
                     </button>
-                    <button
-                        type="button"
-                        className={tool}
-                        aria-label={t('Larger text')}
-                        disabled={size === sizes.length - 1}
-                        onClick={() => resize(1)}
-                    >
-                        <span className="text-lg">A+</span>
-                    </button>
+                    <div className="flex items-center" role="group" aria-label={t('Text size')}>
+                        <button
+                            type="button"
+                            className={tool}
+                            aria-label={t('Smaller text')}
+                            disabled={size === 0}
+                            onClick={() => resize(-1)}
+                        >
+                            <span className="text-sm">A−</span>
+                        </button>
+                        <button
+                            type="button"
+                            className={tool}
+                            aria-label={t('Larger text')}
+                            disabled={size === sizes.length - 1}
+                            onClick={() => resize(1)}
+                        >
+                            <span className="text-lg">A+</span>
+                        </button>
+                    </div>
+                    {contents && (
+                        <div className="card absolute top-full left-0 z-20 mt-1 max-h-96 w-full overflow-y-auto p-2 shadow-lg lg:hidden">
+                            {list}
+                        </div>
+                    )}
                 </div>
-                {contents && (
-                    <ol className="card absolute top-full left-0 z-30 mt-1 max-h-96 w-80 max-w-full overflow-y-auto p-2 shadow-lg">
-                        <li>
-                            <ContentsRow name={chapter.name} page={digits(1)} on={!now} onClick={() => go(0)} />
-                        </li>
-                        {sections.map((s) => (
-                            <li key={s.i}>
-                                <ContentsRow
-                                    name={s.section}
-                                    page={digits(s.i + 1)}
-                                    on={s.section === now}
-                                    onClick={() => go(s.i)}
-                                />
-                            </li>
-                        ))}
-                    </ol>
+                <div
+                    lang={text.version}
+                    className="mt-1 rounded-2xl shadow-[0_1px_2px_rgb(0_0_0/0.2),0_12px_32px_-12px_rgb(0_0_0/0.35)] ring-1 ring-black/10"
+                    style={{
+                        fontFamily: "'Noto Serif', 'Noto Serif Bengali', 'Hind Siliguri', serif",
+                        fontSize: sizes[size],
+                        lineHeight: 1.75,
+                    }}
+                >
+                    <BookPaper
+                        key={at}
+                        lesson={at ? lessons[at - 1] : opening}
+                        head={
+                            at
+                                ? `${chapterLabel} · ${chapter.name}`
+                                : say(chapter.subject.name_en, chapter.subject.name_bn)
+                        }
+                        opening={
+                            at === 0 && (
+                                <div className="mb-6 border-b-4 border-double border-paper-ink/40 pb-5 text-center">
+                                    <p className="font-semibold text-omr-ink">{chapterLabel}</p>
+                                    <h1 className="mt-1 text-[2em] leading-tight font-bold">{chapter.name}</h1>
+                                </div>
+                            )
+                        }
+                    />
+                </div>
+                {at === 0 ? (
+                    lessons.length > 0 && (
+                        <button type="button" className="btn-pri mt-4 w-full py-3" onClick={() => go(unread || 1)}>
+                            {done && unread
+                                ? t('Continue: {0}', lessons[unread - 1].name)
+                                : t('Start: {0}', lessons[0].name)}{' '}
+                            →
+                        </button>
+                    )
+                ) : (
+                    <nav className="mt-4 grid grid-cols-2 gap-3" aria-label={t('Lessons')}>
+                        <LessonLink
+                            href={address(at - 1)}
+                            onOpen={() => go(at - 1)}
+                            className="card p-3 hover:border-pri/60 sm:p-4"
+                        >
+                            <span className="block text-sm text-mute">← {t('Previous lesson')}</span>
+                            <span className="font-semibold">{lessons[at - 2]?.name ?? t('Start of the chapter')}</span>
+                        </LessonLink>
+                        {at < lessons.length ? (
+                            <LessonLink
+                                href={address(at + 1)}
+                                onOpen={() => {
+                                    finishLesson(chapter.id, lessons[at - 1].name);
+                                    go(at + 1);
+                                }}
+                                className="rounded-2xl bg-pri p-3 text-right text-pri-ink hover:brightness-110 sm:p-4"
+                            >
+                                <span className="block text-sm opacity-90">{t('Next lesson')} →</span>
+                                <span className="font-semibold">{lessons[at].name}</span>
+                            </LessonLink>
+                        ) : (
+                            <button
+                                type="button"
+                                disabled={finished.includes(lessons[at - 1].name)}
+                                onClick={() => finishLesson(chapter.id, lessons[at - 1].name)}
+                                className="btn-pri p-3 sm:p-4"
+                            >
+                                ✓ {t('I have read this lesson')}
+                            </button>
+                        )}
+                    </nav>
+                )}
+                {at === lessons.length && finished.includes(lessons[at - 1]?.name) && (
+                    <p className="mt-3 text-center text-sm font-semibold text-ok" role="status">
+                        {t('You reached the end of this chapter. Try some questions now.')}
+                    </p>
                 )}
             </div>
-            <div
-                className="mt-1 grid rounded-lg shadow-[0_1px_2px_rgb(0_0_0/0.2),0_12px_32px_-12px_rgb(0_0_0/0.35)] ring-1 ring-black/10 lg:grid-cols-2"
-                style={{
-                    fontFamily: "'Noto Serif', 'Noto Serif Bengali', 'Hind Siliguri', serif",
-                    fontSize: sizes[size],
-                    lineHeight: 1.75,
-                }}
-            >
-                {shown.map((i, k) =>
-                    pages[i] ? (
-                        <BookPaper
-                            key={i}
-                            page={pages[i]}
-                            number={digits(i + 1)}
-                            total={digits(pages.length)}
-                            head={head}
-                            side={spread ? (k === 0 ? 'left' : 'right') : 'single'}
-                            opening={
-                                i === 0 && (
-                                    <div className="mb-6 border-b-4 border-double border-paper-ink/40 pb-5 text-center">
-                                        <p className="font-semibold text-omr-ink">
-                                            {bangla ? 'অধ্যায়' : 'Chapter'} {digits(chapter.number)}
-                                        </p>
-                                        <h1 className="mt-1 text-[2em] leading-tight font-bold">{chapter.name}</h1>
-                                    </div>
-                                )
-                            }
-                        />
-                    ) : (
-                        <div key={i} className="rounded-r-lg bg-paper" aria-hidden="true" />
-                    ),
-                )}
-            </div>
-            <div className="mt-4">{turners}</div>
-            {left + step >= pages.length && (
-                <p className="mt-3 text-center text-sm font-semibold text-ok">
-                    {t('You reached the end of this chapter. Try some questions now.')}
-                </p>
-            )}
         </div>
     );
 }
 
-function ContentsRow({ name, page, on, onClick }: { name: string; page: string; on: boolean; onClick: () => void }) {
+/** Opens a lesson without asking the server again, and still works as a link in a new tab. */
+function LessonLink({
+    href,
+    onOpen,
+    current = false,
+    className,
+    children,
+}: {
+    href: string;
+    onOpen: () => void;
+    current?: boolean;
+    className: string;
+    children: ReactNode;
+}) {
     return (
-        <button
-            type="button"
-            onClick={onClick}
-            aria-current={on ? 'true' : undefined}
-            className={`flex w-full justify-between gap-3 rounded-lg px-3 py-2.5 text-left outline-none hover:bg-line/60 focus-visible:ring-2 focus-visible:ring-pri/40 ${on ? 'font-semibold text-pri' : ''}`}
+        <a
+            href={href}
+            aria-current={current ? 'page' : undefined}
+            className={className}
+            onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                onOpen();
+            }}
         >
-            <span>{name}</span>
-            <span className="text-mute">{page}</span>
-        </button>
+            {children}
+        </a>
+    );
+}
+
+function LessonMark({ done, current, children }: { done: boolean; current: boolean; children: ReactNode }) {
+    return (
+        <span
+            className={`grid size-7 shrink-0 place-items-center rounded-full text-sm font-bold ${done ? 'bg-ok text-white' : current ? 'bg-pri text-pri-ink' : 'bg-line text-mute'}`}
+        >
+            {done ? <span aria-label={t('Read before')}>✓</span> : children}
+        </span>
     );
 }

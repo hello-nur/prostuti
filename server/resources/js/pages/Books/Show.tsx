@@ -5,8 +5,9 @@ import Icon from '@/components/Icon';
 import SubjectBar from '@/components/SubjectBar';
 import VersionSwitch, { useVersion } from '@/components/VersionSwitch';
 import AppLayout from '@/layouts/AppLayout';
-import { bookDigits, type Shelf } from '@/lib/books';
+import { bookDigits, type ClassName, type Shelf } from '@/lib/books';
 import { say, t } from '@/lib/lang';
+import { useFinished } from '@/lib/readProgress';
 
 interface ContentsChapter {
     id: ID;
@@ -21,11 +22,14 @@ export default function Show({
     subject,
     subjects,
     chapters,
+    level,
     oneVersion,
 }: {
     subject: Shelf;
     subjects: Shelf[];
     chapters: ContentsChapter[];
+    /** The class the book is for; null when it is not one of the student's own books. */
+    level: ClassName | null;
     oneVersion: boolean;
 }) {
     const version = useVersion();
@@ -52,6 +56,9 @@ export default function Show({
                     />
                     <div className="min-w-0 flex-1 md:w-full">
                         <h1 className="text-2xl font-bold md:mt-5">{name}</h1>
+                        {level && (
+                            <p className="mt-1 font-semibold text-[#0b5d45]">{say(level.name_en, level.name_bn)}</p>
+                        )}
                         <p className="mt-1 text-paper-mute">
                             {ready === chapters.length
                                 ? t('{0} chapters', digits(chapters.length))
@@ -96,8 +103,10 @@ const row =
     'flex min-h-11 items-center gap-3 rounded-lg px-2 outline-none hover:bg-paper-ink/6 focus-visible:ring-2 focus-visible:ring-paper-ink/40';
 
 function ChapterRow({ chapter, digits }: { chapter: ContentsChapter; digits: (n: number) => string }) {
-    const [open, setOpen] = useState(false);
+    const [open, setOpen] = useState(true);
+    const finished = useFinished(chapter.id);
     const { lessons } = chapter;
+    const done = lessons.filter((l) => finished.includes(l)).length;
     const title = (
         <>
             <span
@@ -130,7 +139,9 @@ function ChapterRow({ chapter, digits }: { chapter: ContentsChapter; digits: (n:
                         onClick={() => setOpen(!open)}
                         className={`${row} text-sm font-semibold text-paper-mute`}
                     >
-                        {t('{0} lessons', digits(lessons.length))}
+                        {done
+                            ? t('{0} of {1} lessons read', digits(done), digits(lessons.length))
+                            : t('{0} lessons', digits(lessons.length))}
                         <span aria-hidden="true" className={`transition-transform ${open ? 'rotate-180' : ''}`}>
                             ▾
                         </span>
@@ -140,7 +151,12 @@ function ChapterRow({ chapter, digits }: { chapter: ContentsChapter; digits: (n:
                             {lessons.map((lesson, i) => (
                                 <li key={i}>
                                     <Link href={`/read/${chapter.id}?lesson=${i + 1}`} className={`${row} py-2`}>
-                                        {lesson}
+                                        <span className="min-w-0 flex-1">{lesson}</span>
+                                        {finished.includes(lesson) && (
+                                            <span className="font-bold text-[#0b5d45]" aria-label={t('Read before')}>
+                                                ✓
+                                            </span>
+                                        )}
                                     </Link>
                                 </li>
                             ))}

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -224,7 +225,8 @@ func TestTheBooksMenuHasTheTextbooksOfTheStudentsSubjects(t *testing.T) {
 		t.Fatal("Biology has no textbook address or size")
 	}
 
-	client.ActingAs(&student).Get("/books").AssertOK().AssertProp("subjects.0.books.0.version", "bn")
+	client.ActingAs(&student).Get("/books").AssertOK().AssertProp("subjects.0.books.0.version", "bn").
+		AssertProp("level.name_en", "Class 9–10 (SSC)")
 	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().
 		AssertInertia("Books/Show").AssertProp("subject.books.0.url", *bio.BookBn).AssertProp("subject.books.0.mb", *bio.BookBnMB).
 		AssertProp("subject.books.1.url", *bio.BookEn)
@@ -232,7 +234,7 @@ func TestTheBooksMenuHasTheTextbooksOfTheStudentsSubjects(t *testing.T) {
 	noBookPages(t, client, subject(t, client, "c6_sci").ID)
 	client.ActingAs(&student).Get("/subjects/c6_sci").AssertOK().
 		AssertProp("subject.book_bn", *subject(t, client, "c6_sci").BookBn).AssertProp("chapters.0.has_reading", false)
-	client.ActingAs(&student).Get("/books/c6_sci").AssertOK().AssertProp("subject.books.0.version", "bn")
+	client.ActingAs(&student).Get("/books/c6_sci").AssertOK().AssertProp("subject.books.0.version", "bn").AssertProp("level", nil)
 	// The other subjects are beside the open one, to switch without going back.
 	client.ActingAs(&student).Get("/books/ssc_bio").AssertProp("subjects.0.slug", "ssc_ban1")
 	client.ActingAs(&student).Get("/subjects/ssc_bio").AssertOK().AssertProp("subjects.0.slug", "ssc_ban1")
@@ -550,6 +552,27 @@ func TestEveryStarterChapterTextIsReadable(t *testing.T) {
 	for _, x := range texts {
 		if banglaText.MatchString(x.Body) != (x.Version == "bn") {
 			t.Errorf("text %d is not in its version, %s", x.ID, x.Version)
+		}
+	}
+}
+
+// The pictures of a starter text are files of this site, and a draft does not open for students.
+func TestStarterTextsHaveTheirPictures(t *testing.T) {
+	client := tests.New(t)
+	client.AssertDatabaseHas("chapter_readings", db.Values{"chapter_id": versionedChapter(t, client, "ssc_che", 12).ID, "version": "bn", "published": false})
+	texts, err := model.Query[models.ChapterReading]().Get(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	picture := regexp.MustCompile(`\]\((/images/[^)]+)\)`)
+	for _, text := range texts {
+		for _, found := range picture.FindAllStringSubmatch(text.Body, -1) {
+			if _, err := os.Stat("../../public" + found[1]); err != nil {
+				t.Errorf("chapter %d (%s) has no picture %s", text.ChapterID, text.Version, found[1])
+			}
+		}
+		if fences := strings.Count(text.Body, "\n```"); fences%2 != 0 {
+			t.Errorf("chapter %d (%s) leaves an activity open", text.ChapterID, text.Version)
 		}
 	}
 }

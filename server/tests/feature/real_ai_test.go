@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"go.laravel.com/db"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
 
@@ -247,6 +248,10 @@ func TestRealAIWritesLessons(t *testing.T) {
 	ctx := client.Context()
 	chapter, err := model.Query[models.Chapter]().With("subject").Find(ctx, versionedChapter(t, client, "ssc_che", 12).ID)
 	if err != nil {
+		t.Fatal(err)
+	}
+	// The AI never writes over the starter text.
+	if _, err := db.Table("chapter_readings").WhereEq("chapter_id", chapter.ID).Delete(ctx); err != nil {
 		t.Fatal(err)
 	}
 	pages := chapter.QuestionPages(*chapter.Subject)

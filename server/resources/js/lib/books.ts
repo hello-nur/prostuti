@@ -15,6 +15,12 @@ export interface BookPages extends Book {
     to: number;
 }
 
+/** The class a shelf of books is for, such as Class 9–10. */
+export interface ClassName {
+    name_en: string;
+    name_bn: string;
+}
+
 export interface Shelf {
     slug: string;
     name_en: string;

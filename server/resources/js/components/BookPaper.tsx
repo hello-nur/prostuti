@@ -1,8 +1,8 @@
 import { Head } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { Inline } from '@/components/AIText';
-import StepPlayer from '@/components/StepPlayer';
-import type { BookBlock, BookPage } from '@/lib/bookText';
+import BookActivity from '@/components/BookActivity';
+import type { BookBlock, BookLesson } from '@/lib/bookText';
 
 const rule = 'border-paper-ink/25';
 
@@ -89,7 +89,10 @@ export function BookBlocks({ blocks }: { blocks: BookBlock[] }) {
                             </figure>
                         );
                     case 'steps':
-                        return <StepPlayer key={i} steps={b.steps} />;
+                    case 'try':
+                    case 'slider':
+                    case 'tap':
+                        return <BookActivity key={i} activity={b} />;
                     case 'box':
                         return (
                             <aside key={i} className="my-5 rounded-lg bg-[#e9f2e6] px-4 py-3 text-[0.95em]">
@@ -102,46 +105,27 @@ export function BookBlocks({ blocks }: { blocks: BookBlock[] }) {
     );
 }
 
-/** One printed page: a running head, the text and the page number at the foot. */
+/** One lesson on paper, from its name to its end, so a student reads, tries and understands on one page. */
 export default function BookPaper({
-    page,
-    number,
-    total,
+    lesson,
     head,
-    side = 'single',
     opening,
 }: {
-    page: BookPage;
-    number: string;
-    total: string;
+    lesson: BookLesson;
     head: string;
-    side?: 'left' | 'right' | 'single';
-    /** The chapter's number and title, above the text of its first page. */
+    /** The chapter's number and title, above its opening. */
     opening?: ReactNode;
 }) {
-    const edge = {
-        left: 'rounded-l-lg bg-linear-to-l from-black/10 via-transparent via-8% to-transparent',
-        right: 'rounded-r-lg bg-linear-to-r from-black/10 via-transparent via-8% to-transparent',
-        single: 'rounded-lg',
-    }[side];
-
     return (
-        <article className={`flex min-w-0 flex-col bg-paper text-paper-ink ${edge}`}>
-            <header
-                className={`mx-5 flex justify-between gap-4 border-b pt-4 pb-1.5 text-[0.75em] text-paper-mute sm:mx-9 ${rule}`}
-            >
-                <span className="truncate">{side === 'right' && page.section ? page.section : head}</span>
+        <article className="min-w-0 rounded-2xl bg-paper text-paper-ink">
+            <header className={`mx-5 truncate border-b pt-4 pb-1.5 text-[0.75em] text-paper-mute sm:mx-9 ${rule}`}>
+                {head}
             </header>
-            <div className="flex-1 px-5 py-5 sm:px-9 sm:py-7">
+            <div className="px-5 py-5 sm:px-9 sm:py-7">
                 {opening}
-                {page.first && page.section && (
-                    <h2 className="mb-4 text-[1.4em] leading-snug font-bold">{page.section}</h2>
-                )}
-                <BookBlocks blocks={page.blocks} />
+                {lesson.name && <h1 className="mb-4 text-[1.5em] leading-snug font-bold">{lesson.name}</h1>}
+                <BookBlocks blocks={lesson.blocks} />
             </div>
-            <footer className="pb-4 text-center text-[0.8em] text-paper-mute">
-                {number} / {total}
-            </footer>
         </article>
     );
 }
