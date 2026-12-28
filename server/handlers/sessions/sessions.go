@@ -89,7 +89,7 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Destroy(r *web.Request) *web.Response {
-	if err := auth.Logout(r); err != nil {
+	if err := actions.Logout(r); err != nil {
 		return web.Fail(err)
 	}
 

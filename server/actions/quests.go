@@ -120,6 +120,10 @@ func CheckQuests(ctx context.Context, userID int64) ([]QuestState, error) {
 			out = append(out, state)
 			continue
 		}
+		if AdminBehind(ctx) != nil {
+			out = append(out, state)
+			continue
+		}
 
 		if _, err := db.Table("quest_progress").Upsert(ctx, []db.Values{{
 			"quest_id": q.ID, "user_id": userID, "period_key": key, "progress": state.Progress, "created_at": now, "updated_at": now,

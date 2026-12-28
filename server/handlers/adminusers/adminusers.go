@@ -2,6 +2,7 @@
 package adminusers
 
 import (
+	"slices"
 	"time"
 
 	"go.laravel.com/db"
@@ -24,7 +25,11 @@ type Filters struct {
 	Track    string `json:"track"`
 	District string `json:"district"`
 	Blocked  bool   `json:"blocked"`
+	PerPage  int    `json:"per_page"`
 }
+
+// PerPage are the numbers of accounts a page can show, the usual one first.
+var PerPage = []int{15, 30, 50, 100}
 
 type listedUser struct {
 	models.User
@@ -40,6 +45,9 @@ func Index(r *web.Request) *web.Response {
 	filters, err := r.Query[Filters]()
 	if err != nil {
 		return web.Fail(err)
+	}
+	if !slices.Contains(PerPage, filters.PerPage) {
+		filters.PerPage = PerPage[0]
 	}
 	me := models.CurrentUser(r)
 	access, err := me.Access(r)
@@ -91,7 +99,7 @@ func Index(r *web.Request) *web.Response {
 		q = q.WhereNotNull("blocked_at")
 	}
 
-	users, err := q.OrderByDesc("created_at").OrderByDesc("id").Paginate(r, r.Page(30))
+	users, err := q.OrderByDesc("created_at").OrderByDesc("id").Paginate(r, r.Page(filters.PerPage))
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -167,6 +175,7 @@ func Index(r *web.Request) *web.Response {
 			}
 		}),
 		"filters":   filters,
+		"per_page":  PerPage,
 		"roles":     options,
 		"levels":    levels,
 		"subjects":  subjects,

@@ -343,7 +343,7 @@ export default function Show({
             <div className={focus ? '' : 'gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] print:block'}>
                 <div className="min-w-0">
                     <div
-                        className={`sticky z-20 -mx-4 mb-4 bg-bg/95 px-4 py-3 backdrop-blur print:static ${focus ? 'top-0' : 'top-16 lg:mx-0 lg:px-0'}`}
+                        className={`sticky z-20 -mx-4 mb-4 bg-bg/95 px-4 py-3 backdrop-blur print:static ${focus ? 'top-(--banner)' : 'top-[calc(4rem+var(--banner))] lg:mx-0 lg:px-0'}`}
                     >
                         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                             <h1

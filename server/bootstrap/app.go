@@ -56,6 +56,7 @@ func Options() laravel.Options {
 
 			m.Web.Append(links.Seal{})
 			m.Web.Append(auth.Session[models.User]{})
+			m.Web.Append(gate.LoginAs{})
 			m.Web.Append(gate.StaffSession{})
 
 			m.Web.Append(inertia.Middleware{
@@ -63,6 +64,7 @@ func Options() laravel.Options {
 				ErrorPage:      "Error",
 				EncryptHistory: true,
 			})
+			m.Web.Append(gate.LookOnly{})
 			m.Web.Append(links.Open{})
 		},
 		Errors: web.Errors{
@@ -161,6 +163,9 @@ func share(r *web.Request) (inertia.Props, error) {
 		"errors":      inertia.Always(lang.Errors(r)),
 	}
 
+	if admin := actions.AdminBehind(r); admin != nil {
+		props["loginAs"] = map[string]string{"admin": admin.Name}
+	}
 	if user := models.CurrentUser(r); user != nil {
 		access, err := user.Access(r)
 		if err != nil {
@@ -174,6 +179,9 @@ func share(r *web.Request) (inertia.Props, error) {
 			// Plus is not sold to staff, so its page would only send them back to the dashboard.
 			if user.IsStaff() && !slices.Contains(hidden, "/plus") {
 				hidden = append(hidden, "/plus")
+			}
+			if actions.AdminBehind(r) != nil && !slices.Contains(hidden, "/chats") {
+				hidden = append(hidden, "/chats")
 			}
 			props["hiddenPages"] = hidden
 		}

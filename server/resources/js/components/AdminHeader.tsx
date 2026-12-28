@@ -180,7 +180,7 @@ export default function AdminHeader() {
     const user = auth.user!;
 
     return (
-        <header className="sticky top-0 z-30 bg-bg/90 backdrop-blur print:hidden">
+        <header className="sticky top-(--banner) z-30 bg-bg/90 backdrop-blur print:hidden">
             <div className="mx-auto flex h-16 max-w-6xl items-center gap-1.5 px-4 sm:gap-3">
                 <Link href="/admin" aria-label="Admin home" className="shrink-0">
                     <Logo />
