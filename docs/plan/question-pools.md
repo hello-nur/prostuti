@@ -59,7 +59,7 @@ The same mechanism works for every subject whose book is on Google Drive and who
 
 1. The server cuts the chapter's pages out of our own copy of the book (Admin → Textbook files), or downloads the book from Google Drive when there is no copy (`server/books/books.go`). A downloaded file is deleted after two days.
 2. Gemini reads six pages at a time and notes down the facts in its own words. Exercises are left out.
-3. The notes are kept in `chapter_notes`. Neither students nor staff see them, and the book's own text is never saved, because NCTB owns it.
+3. The notes are kept in `chapter_notes`. Lesson drafts are written from them too (see student-experience.md, Read). Neither students nor staff see them, and the book's own text is never saved, because NCTB owns it.
 
 One chapter is read at a time. A reading that was cut off goes on from the last page read, and one that failed is tried again after six hours: Google Drive refuses a book for a day when it was opened too often. "Read now" and "Read again" in Admin → Question pools read a chapter by hand. New page numbers for a chapter remove its notes, so it is read again. The page shows by itself how many pages are read and questions written, and the result or the error, without a refresh.
 

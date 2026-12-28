@@ -7,7 +7,16 @@ export type BookBlock =
     | { kind: 'list'; ordered: boolean; start: number; items: string[] }
     | { kind: 'table'; head: string[]; rows: string[][] }
     | { kind: 'figure'; src: string; caption: string }
-    | { kind: 'box'; blocks: BookBlock[] };
+    | { kind: 'box'; blocks: BookBlock[] }
+    | { kind: 'steps'; steps: BookStep[] };
+
+/** One step of a process. Its picture is a file's address or a drawing written in the text. */
+export interface BookStep {
+    name: string;
+    text: string;
+    src: string;
+    svg: string;
+}
 
 export interface BookPage {
     /** The section this page belongs to, "" for the chapter's opening. */
@@ -30,6 +39,35 @@ const cells = (line: string) =>
 // A picture must come from this site or over https.
 const safe = (src: string) => /^(\/(?!\/)|https:\/\/)/.test(src);
 
+const fence = /^```/;
+
+/** "# Name" starts a step; its picture is a ![…](…) line or a drawing from <svg to </svg>, and the rest is its text. */
+function bookSteps(lines: string[]): BookStep[] {
+    const steps: BookStep[] = [];
+    let drawing = false;
+    for (const raw of lines) {
+        const line = raw.trim();
+        const name = line.match(/^#\s+(.+)$/);
+        if (name && !drawing) {
+            steps.push({ name: name[1], text: '', src: '', svg: '' });
+            continue;
+        }
+        const step = steps.at(-1);
+        if (!step || !line) continue;
+        const pic = line.match(figure);
+        if (drawing || line.startsWith('<svg')) {
+            step.svg += `${line}\n`;
+            drawing = !line.endsWith('</svg>');
+        } else if (pic) {
+            if (safe(pic[2])) step.src = pic[2];
+        } else {
+            step.text = `${step.text} ${line}`.trim();
+        }
+    }
+
+    return steps;
+}
+
 export function bookBlocks(lines: string[]): BookBlock[] {
     const out: BookBlock[] = [];
     let i = 0;
@@ -39,6 +77,13 @@ export function bookBlocks(lines: string[]): BookBlock[] {
         const list = line.match(bullet) ?? line.match(numbered);
         if (!line.trim()) {
             i++;
+        } else if (/^```steps\s*$/.test(line)) {
+            const inside: string[] = [];
+            i++;
+            while (i < lines.length && !fence.test(lines[i])) inside.push(lines[i++]);
+            i++;
+            const steps = bookSteps(inside);
+            if (steps.length) out.push({ kind: 'steps', steps });
         } else if (/^#{3,6}\s/.test(line)) {
             out.push({ kind: 'heading', text: line.replace(/^#+\s+/, '') });
             i++;
@@ -71,7 +116,7 @@ export function bookBlocks(lines: string[]): BookBlock[] {
             while (
                 i < lines.length &&
                 lines[i].trim() &&
-                !/^(#{2,6}\s|>|\||!\[|\s*[-*•]\s|\s*\d+[.)]\s)/.test(lines[i])
+                !/^(#{2,6}\s|```steps|>|\||!\[|\s*[-*•]\s|\s*\d+[.)]\s)/.test(lines[i])
             );
             out.push({ kind: 'paragraph', text: words.join(' ') });
         }
@@ -86,6 +131,7 @@ export function bookPages(body: string): BookPage[] {
     let section = '';
     let first = true;
     let lines: string[] = [];
+    let fenced = false;
     const turn = () => {
         const blocks = bookBlocks(lines);
         if (blocks.length || (first && section)) {
@@ -95,7 +141,10 @@ export function bookPages(body: string): BookPage[] {
         lines = [];
     };
     for (const line of body.replace(/\r\n/g, '\n').split('\n')) {
-        if (/^##\s/.test(line)) {
+        if (fence.test(line)) fenced = !fenced && line.startsWith('```steps');
+        if (fenced) {
+            lines.push(line);
+        } else if (/^##\s/.test(line)) {
             turn();
             section = line.replace(/^##\s+/, '').trim();
             first = true;

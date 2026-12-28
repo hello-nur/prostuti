@@ -11,6 +11,8 @@ interface Text {
     version: Version;
     body: string;
     published: boolean;
+    /** Written by the AI and not saved by a person yet. */
+    by_ai: boolean;
 }
 
 export default function Edit({
@@ -67,6 +69,12 @@ function Editor({ chapter, version, text, max }: { chapter: Chapter; version: Ve
 
     return (
         <div className="mt-4 grid gap-6 xl:grid-cols-2">
+            {text?.by_ai && (
+                <p className="rounded-lg bg-warn-soft px-4 py-3 text-sm text-warn xl:col-span-2">
+                    The AI wrote this draft. Compare its facts, numbers and pictures with the textbook, correct what is
+                    wrong, then tick “Students can read it” and save.
+                </p>
+            )}
             <form
                 className="card p-4 text-sm"
                 onSubmit={(e) => {
@@ -112,6 +120,10 @@ function Editor({ chapter, version, text, max }: { chapter: Chapter; version: Ve
                         <li>
                             A picture is ![what it shows](address), from this site or an https address. Use your own
                             drawings or free ones.
+                        </li>
+                        <li>
+                            For tabs with a moving picture, write ```steps on a line, then for each step “# Name”, its
+                            text and its picture (a picture line or an &lt;svg&gt; drawing), and close with ```.
                         </li>
                         <li>Maths goes between dollar signs, as in $v = u + at$.</li>
                         <li>Save an empty text to remove this version.</li>

@@ -204,3 +204,34 @@ func readChapter(t *testing.T, client *laraveltest.Client) models.Chapter {
 
 	return chapter
 }
+
+// TestRealAIWritesLessons has the real AI read SSC Chemistry chapter 4 and write its lessons, and prints the draft with
+// its drawings, to judge how good they are.
+func TestRealAIWritesLessons(t *testing.T) {
+	client := realReader(t)
+	ctx := client.Context()
+	chapter := versionedChapter(t, client, "ssc_che", 4)
+	draft := models.LessonDraft{ChapterID: chapter.ID, Status: models.BatchQueued}
+	if err := model.Create(ctx, &draft); err != nil {
+		t.Fatal(err)
+	}
+	if err := jobs.QueueLessons(ctx); err != nil {
+		t.Fatal(err)
+	}
+	requests, err := model.Query[models.AIRequest]().OrderBy("id").Get(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("LESSONS took %d tokens", logRequests(t, requests))
+	if draft, err = model.Find[models.LessonDraft](ctx, draft.ID); err != nil {
+		t.Fatal(err)
+	}
+	if draft.Status != models.BatchDone {
+		t.Fatalf("no lessons: %s %v", draft.Status, *draft.Error)
+	}
+	text, err := model.Query[models.ChapterReading]().WhereEq("chapter_id", chapter.ID).First(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("LESSONS %q, %d drawings\nBEGIN DRAFT\n%s\nEND DRAFT", text.Lessons(), strings.Count(text.Body, "<svg"), text.Body)
+}

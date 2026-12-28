@@ -46,6 +46,8 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 	s.Call("pack-explanations", jobs.QueuePackExplanations).EveryTenMinutes().WithoutOverlapping()
 	// Textbooks that staff put on the server are cut into single pages for the reader.
 	s.Call("book-pages", jobs.QueueCutBooks).EveryFiveMinutes().WithoutOverlapping()
+	// Lessons that staff asked the AI for go on when the server stopped halfway.
+	s.Call("lesson-drafts", jobs.QueueLessons).EveryTenMinutes().WithoutOverlapping()
 	// New notices, routines and question papers on the education boards' and NCTB's own sites.
 	s.Call("official-items", actions.CollectOfficial).EveryThreeHours().WithoutOverlapping()
 	// Campaigns that are due, daily reminders, then push and email for every message whose quiet hours are over.
