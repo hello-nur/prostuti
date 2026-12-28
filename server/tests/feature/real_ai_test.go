@@ -205,33 +205,46 @@ func readChapter(t *testing.T, client *laraveltest.Client) models.Chapter {
 	return chapter
 }
 
-// TestRealAIWritesLessons has the real AI read SSC Chemistry chapter 4 and write its lessons, and prints the draft with
-// its drawings, to judge how good they are.
+// TestRealAIWritesLessons has the real AI read a chapter and write its lessons, and prints the draft with its drawings,
+// to judge how good they are. Google Drive does not always give out a book, and the AI is not always free, so it goes on
+// to the next book until one worked.
 func TestRealAIWritesLessons(t *testing.T) {
 	client := realReader(t)
 	ctx := client.Context()
-	chapter := versionedChapter(t, client, "ssc_che", 4)
-	draft := models.LessonDraft{ChapterID: chapter.ID, Status: models.BatchQueued}
-	if err := model.Create(ctx, &draft); err != nil {
-		t.Fatal(err)
+	for _, book := range []struct {
+		subject string
+		chapter int
+	}{{"ssc_che", 4}, {"c8_sci", 2}, {"ssc_bio", 4}, {"ssc_phy", 7}} {
+		chapter := versionedChapter(t, client, book.subject, book.chapter)
+		draft := models.LessonDraft{ChapterID: chapter.ID, Status: models.BatchQueued}
+		if err := model.Create(ctx, &draft); err != nil {
+			t.Fatal(err)
+		}
+		if err := jobs.QueueLessons(ctx); err != nil {
+			t.Fatal(err)
+		}
+		var err error
+		if draft, err = model.Find[models.LessonDraft](ctx, draft.ID); err != nil {
+			t.Fatal(err)
+		}
+		if draft.Status != models.BatchDone {
+			t.Logf("%s chapter %d is %s: %s", book.subject, book.chapter, draft.Status, *draft.Error)
+			if err := model.Delete(ctx, &draft); err != nil {
+				t.Fatal(err)
+			}
+			continue
+		}
+		requests, err := model.Query[models.AIRequest]().OrderBy("id").Get(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("LESSONS took %d tokens", logRequests(t, requests))
+		text, err := model.Query[models.ChapterReading]().WhereEq("chapter_id", chapter.ID).First(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("LESSONS %q, %d drawings\nBEGIN DRAFT\n%s\nEND DRAFT", text.Lessons(), strings.Count(text.Body, "<svg"), text.Body)
+		return
 	}
-	if err := jobs.QueueLessons(ctx); err != nil {
-		t.Fatal(err)
-	}
-	requests, err := model.Query[models.AIRequest]().OrderBy("id").Get(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Logf("LESSONS took %d tokens", logRequests(t, requests))
-	if draft, err = model.Find[models.LessonDraft](ctx, draft.ID); err != nil {
-		t.Fatal(err)
-	}
-	if draft.Status != models.BatchDone {
-		t.Fatalf("no lessons: %s %v", draft.Status, *draft.Error)
-	}
-	text, err := model.Query[models.ChapterReading]().WhereEq("chapter_id", chapter.ID).First(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Logf("LESSONS %q, %d drawings\nBEGIN DRAFT\n%s\nEND DRAFT", text.Lessons(), strings.Count(text.Body, "<svg"), text.Body)
+	t.Fatal("no lessons were written")
 }

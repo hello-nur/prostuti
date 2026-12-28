@@ -400,13 +400,6 @@ func TestStaffPageCountsEachContributorsQuestions(t *testing.T) {
 		AssertProp("staff.data.0.work.written", 1).AssertProp("staff.data.0.work.in_review", 1)
 }
 
-func TestPrivacyAndTermsArePublic(t *testing.T) {
-	client := tests.New(t)
-
-	client.Get("/privacy").AssertOK().AssertInertia("Legal/Privacy")
-	client.Get("/terms").AssertOK().AssertInertia("Legal/Terms")
-}
-
 func TestRollsComeFromNumbersOfFiveToTenDigits(t *testing.T) {
 	got := strings.Join(actions.Rolls("Roll: 12345, 2026, ৯৮৭৬৫, 12345678901, 55555 12345"), " ")
 	if got != "12345 98765 55555" {

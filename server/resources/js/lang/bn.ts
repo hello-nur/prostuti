@@ -95,6 +95,13 @@ export const bn = {
     'Report a problem': 'সমস্যা জানাও',
     'Privacy policy': 'গোপনীয়তা নীতি',
     'Terms of use': 'ব্যবহারের শর্ত',
+    'Last updated': 'সর্বশেষ হালনাগাদ',
+    Contact: 'যোগাযোগ',
+    'Contact form': 'যোগাযোগ ফর্ম',
+    Phone: 'ফোন',
+    'Questions or requests: sign in and write to us.': 'প্রশ্ন বা অনুরোধ থাকলে সাইন ইন করে আমাদের লেখো।',
+    'Without an account, or if you cannot sign in, use the contact form.':
+        'অ্যাকাউন্ট না থাকলে বা সাইন ইন করতে না পারলে যোগাযোগ ফর্মে লেখো।',
     change: 'বদলাও',
     'Hello, {0}!': 'হ্যালো, {0}!',
     'Questions for your group are being written. We will add them soon.': 'তোমার বিভাগের প্রশ্ন তৈরি হচ্ছে। শিগগিরই পাবে।',
