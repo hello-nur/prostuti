@@ -149,8 +149,8 @@ export default function Edit({
                                                     <MathText text={q.stem} />
                                                 </p>
                                                 <p className="mt-0.5 text-xs text-mute">
-                                                    #{q.question_id} · {q.subject} · {q.chapter} · difficulty{' '}
-                                                    {q.difficulty}
+                                                    #{q.question_id} · {q.subject} · {q.chapter}
+                                                    {q.difficulty > 0 && ` · difficulty ${q.difficulty}`}
                                                     {!studied.has(q.subject_id) && (
                                                         <span className="text-warn"> · not for {examGroup(exam)}</span>
                                                     )}

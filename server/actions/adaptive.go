@@ -14,6 +14,15 @@ import (
 	"app/settings"
 )
 
+// levelLogit is how far apart two neighbouring levels of the 1 to 5 difficulty are on the ability scale, with 3 at 0.
+const levelLogit = 0.8
+
+// levelOf is the 1 to 5 difficulty of a measured question: 3 when 40 to 60 in 100 answers are right, 1 from 77 up and
+// 5 below 23.
+func levelOf(logit float64) int {
+	return int(min(max(math.Round(3+logit/levelLogit), 1), 5))
+}
+
 // fallbackLogit puts a question nobody has answered enough yet on the ability scale from its 1 to 5 difficulty.
 const fallbackLogit = "coalesce(questions.difficulty_logit, (questions.difficulty - 3) * 0.8)"
 
@@ -28,7 +37,8 @@ func AdaptiveNightly(ctx context.Context) error {
 }
 
 // FlagQuestionStats measures each published question that enough students answered: its difficulty, and its
-// discrimination, the correlation between getting it right and doing well in the rest of its subject. Questions
+// discrimination, the correlation between getting it right and doing well in the rest of its subject. The difficulty also
+// becomes the question's 1 to 5 level, unless a person chose that. Questions
 // nearly everyone gets right or wrong, and questions strong students get wrong, are flagged to reviewers.
 func FlagQuestionStats(ctx context.Context) error {
 	cfg, err := settings.Get(ctx)
@@ -41,10 +51,11 @@ func FlagQuestionStats(ctx context.Context) error {
 
 	return db.Transaction(ctx, func(ctx context.Context) error {
 		// Each answer counts against the student's share right in the rest of the subject, so a question does not
-		// lift its own correlation.
+		// lift its own correlation. An option marked right since then counts as right.
 		_, err := db.Exec(ctx, `with answers as (
-				select a.user_id, q.id as question_id, q.subject_id, case when aa.is_correct then 1.0 else 0.0 end as ok
+				select a.user_id, q.id as question_id, q.subject_id, case when coalesce(o.is_correct, aa.is_correct) then 1.0 else 0.0 end as ok
 				from attempt_answers aa join attempts a on a.id = aa.attempt_id join questions q on q.id = aa.question_id
+					left join question_options o on o.id = aa.option_id
 				where aa.is_correct is not null and q.status = ?
 			), totals as (
 				select user_id, subject_id, sum(ok) as right_count, count(*) as n from answers group by user_id, subject_id
@@ -52,12 +63,15 @@ func FlagQuestionStats(ctx context.Context) error {
 				select x.question_id, avg(x.ok) as p, corr(x.ok, (t.right_count - x.ok) / (t.n - 1)) as r
 				from answers x join totals t on t.user_id = x.user_id and t.subject_id = x.subject_id
 				where t.n > 1
-				group by x.question_id having count(*) >= ?
+				group by x.question_id having count(distinct x.user_id) >= ?
+			), measured as (
+				select question_id, r, cast(ln((1 - least(greatest(p, 0.02), 0.98)) / least(greatest(p, 0.02), 0.98)) as float) as logit from stats
 			)
 			update questions set
-				difficulty_logit = ln((1 - least(greatest(stats.p, 0.02), 0.98)) / least(greatest(stats.p, 0.02), 0.98)),
-				discrimination = stats.r, stats_at = ?
-			from stats where questions.id = stats.question_id`, models.Published, a.MinAnswers, date.Now(ctx))
+				difficulty_logit = measured.logit, discrimination = measured.r, stats_at = ?,
+				difficulty = case when difficulty_set then difficulty
+					else cast(least(greatest(round(3 + measured.logit / ?), 1), 5) as integer) end
+			from measured where questions.id = measured.question_id`, models.Published, a.MinAnswers, date.Now(ctx), levelLogit)
 		if err != nil {
 			return fmt.Errorf("measure questions: %w", err)
 		}

@@ -221,10 +221,8 @@ func parseRow(record []string, chapters map[chapterKey]models.Chapter) (actions.
 		return actions.QuestionInput{}, fmt.Errorf("type must be mcq, truefalse, fill, order or match, got %q", cell(13))
 	}
 
-	difficulty := 3
-	if d, err := strconv.Atoi(cell(9)); err == nil {
-		difficulty = d
-	}
+	// Without a level the question gets one from students' answers.
+	difficulty, _ := strconv.Atoi(cell(9))
 
 	var sources []actions.SourceInput
 	if cell(10) != "" || cell(11) != "" || cell(12) != "" || cell(14) != "" || cell(15) != "" {
@@ -237,16 +235,17 @@ func parseRow(record []string, chapters map[chapterKey]models.Chapter) (actions.
 	}
 
 	return actions.QuestionInput{
-		Type:        kind,
-		Pairs:       pairs,
-		Sources:     sources,
-		SubjectID:   chapter.SubjectID,
-		ChapterID:   chapter.ID,
-		Stem:        cell(2),
-		Options:     options,
-		Correct:     correct,
-		Explanation: cell(8),
-		Difficulty:  difficulty,
+		Type:          kind,
+		Pairs:         pairs,
+		Sources:       sources,
+		SubjectID:     chapter.SubjectID,
+		ChapterID:     chapter.ID,
+		Stem:          cell(2),
+		Options:       options,
+		Correct:       correct,
+		Explanation:   cell(8),
+		Difficulty:    difficulty,
+		DifficultySet: difficulty > 0,
 	}, nil
 }
 

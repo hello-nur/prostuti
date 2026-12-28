@@ -37,7 +37,11 @@ interface Props {
 }
 
 const fields: { key: keyof Thresholds; label: string; step: number }[] = [
-    { key: 'min_answers', label: 'Answers a question needs before its statistics count', step: 1 },
+    {
+        key: 'min_answers',
+        label: 'Students who must answer a question before its statistics count and its difficulty shows',
+        step: 1,
+    },
     { key: 'too_easy', label: 'Flag as too easy at this share right (0–1)', step: 0.01 },
     { key: 'too_hard', label: 'Flag as too hard at this share right (0–1)', step: 0.01 },
     { key: 'min_discrimination', label: 'Flag when discrimination is below (−1 to 0.5)', step: 0.01 },

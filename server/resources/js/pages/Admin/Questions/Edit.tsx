@@ -38,6 +38,7 @@ interface Source {
 }
 
 const letters = ['A', 'B', 'C', 'D'];
+const levelNames = ['', 'Very easy', 'Easy', 'Board standard', 'Hard', 'Admission level'];
 const mathHelp =
     'Maths: write LaTeX between $…$ (in a line) or $$…$$ (on its own line), such as $x^2$ or $\\frac{a}{b}$. Chemistry: $\\ce{H2SO4}$. LaTeX with a mistake shows as plain text.';
 const partLabels = ['ক', 'খ', 'গ', 'ঘ'];
@@ -112,7 +113,7 @@ export default function Edit({
             parts: question?.translation?.parts ?? [],
             explanation: question?.translation?.explanation ?? '',
         },
-        difficulty: question?.difficulty ?? 3,
+        difficulty: question?.difficulty_set ? question.difficulty : 0,
         status: question?.status ?? (statuses.includes('published') ? 'published' : 'review'),
         source_note: question?.source_note ?? '',
     });
@@ -652,9 +653,14 @@ export default function Edit({
                                 value={data.difficulty}
                                 onChange={(e) => setData('difficulty', Number(e.target.value))}
                             >
+                                <option value={0}>
+                                    {question?.difficulty_logit != null && !question.difficulty_set
+                                        ? `${levelNames[question.difficulty]} (from answers)`
+                                        : "From students' answers"}
+                                </option>
                                 {[1, 2, 3, 4, 5].map((d) => (
                                     <option key={d} value={d}>
-                                        {['', 'Very easy', 'Easy', 'Board standard', 'Hard', 'Admission level'][d]}
+                                        {levelNames[d]}
                                     </option>
                                 ))}
                             </select>
