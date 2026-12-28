@@ -3,7 +3,6 @@
 package admission
 
 import (
-	"errors"
 	"slices"
 	"strings"
 	"time"
@@ -50,12 +49,14 @@ func Index(r *web.Request) *web.Response {
 	counts, err := db.Select[struct {
 		AdmissionUnitID int64
 		N               int
-	}](r, `select admission_unit_id, cast(count(*) as integer) as n from admission_papers where not hidden group by 1`)
+	}](r, `select admission_unit_id, cast(count(distinct session) as integer) as n from admission_papers
+		where not hidden and pattern <> '[]' group by 1`)
 	if err != nil {
 		return web.Fail(err)
 	}
 	list := make([]listedUnit, len(units))
 	for i, u := range units {
+		u.SourceName, u.SourceLink = nil, nil
 		list[i] = listedUnit{AdmissionUnit: u, Fits: slices.Contains(u.Tracks.V, user.TrackSlug()), SubjectNames: []string{}}
 		for _, slug := range u.Subjects.V {
 			if name := names[slug]; name != "" {
@@ -126,8 +127,7 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	links, err := model.Query[models.AdmissionPaper]().WhereEq("admission_unit_id", unit.ID).WhereEq("hidden", false).
-		OrderByRaw("session desc nulls last, id").Get(r)
+	past, err := openPapers(r, unit.ID)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -149,9 +149,13 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	// Students stay on this site: where a list or a paper was read is for staff.
+	unit.SourceName, unit.SourceLink = nil, nil
+	years := sessions(past, subjects)
+
 	return inertia.Render("Admission/Show", inertia.Props{
 		"unit": unit, "fits": slices.Contains(unit.Tracks.V, user.TrackSlug()), "subjects": subjects, "mastery": mastery,
-		"links": links, "papers": own, "exams": exams, "today": actions.Today(r).Format(time.DateOnly), "max": maxQuestions,
+		"sessions": years, "likely": likely(years), "papers": own, "exams": exams, "today": actions.Today(r).Format(time.DateOnly), "max": maxQuestions,
 	})
 }
 
@@ -220,13 +224,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Invalid("parts", message)
 	}
 
-	user := models.CurrentUser(r)
 	in := actions.NewAttempt{Mode: models.AttemptMode(form.Mode), Version: models.BanglaVersion, Title: unit.Title() + ": মক টেস্ট", BankOnly: unit.BankOnly()}
-	if track, err := model.Query[models.Track]().WhereEq("slug", user.TrackSlug()).First(r); err == nil {
-		in.TrackID = &track.ID
-	} else if !db.IsNotFound(err) {
-		return web.Fail(err)
-	}
 	if in.Mode == models.Practice {
 		part := form.Parts[0]
 		in.SubjectIDs, in.ChapterIDs, in.Count = []int64{part.SubjectID}, part.ChapterIDs, part.Count
@@ -236,13 +234,6 @@ func Store(r *web.Request) *web.Response {
 		in.Minutes, in.NegativeMark = form.Minutes, form.NegativeMark
 		in.Template = &models.MockTemplate{Distribution: db.JSON[[]models.TemplatePart]{V: form.Parts}}
 	}
-	attempt, err := actions.StartAttempt(r, user, in)
-	if errors.Is(err, actions.ErrNoQuestions) {
-		return web.Invalid("parts", "এই বাছাইয়ে এখনো প্রশ্ন নেই। অন্য বিষয় বা অধ্যায় বেছে নাও।")
-	}
-	if err != nil {
-		return web.Fail(err)
-	}
 
-	return web.RedirectRoute("attempts.show", "attempt", attempt.ID)
+	return begin(r, in)
 }

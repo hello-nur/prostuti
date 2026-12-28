@@ -355,6 +355,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/admission", admission.Index).Name("admission.index")
 				route.Get("/admission/{unit}", admission.Show).Name("admission.show")
 				route.Post("/admission/{unit}/attempts", admission.Store).Name("admission.attempts.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("admission-starts"))
+				route.Post("/admission/{unit}/patterns", admission.StorePattern).Name("admission.patterns.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("admission-starts"))
 				route.Get("/leaderboard", leaderboard.Show).Name("leaderboard")
 				route.Get("/plus", plans.Show).Name("plus.show")
 				route.Post("/plus/payments", plans.Store).Name("plus.payments.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("plan-payments"))

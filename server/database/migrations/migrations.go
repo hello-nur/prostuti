@@ -116,4 +116,5 @@ var All = []db.Migration{
 	{Name: "2026_12_28_000004_add_subjects_to_arts_admission", Run: addSubjectsToArtsAdmission},
 	{Name: "2026_12_28_000005_add_focus_to_ai_batches", Run: addFocusToAIBatches},
 	{Name: "2026_12_28_000006_create_page_visits", Run: createPageVisits},
+	{Name: "2026_12_28_000007_add_pattern_to_admission_papers", Run: addPatternToAdmissionPapers},
 }

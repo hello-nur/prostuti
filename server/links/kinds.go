@@ -305,7 +305,6 @@ var fieldsOf = map[string]Kind{
 	"Admin/Users:users/data/student/id":               "Student",
 	"Admission/Index:exams/id":                        "Circular",
 	"Admission/Show:exams/id":                         "Circular",
-	"Admission/Show:links/id":                         "PaperLink",
 	"Admission/Show:mastery{}":                        "Chapter",
 	"Battles/Index:invites/id":                        "Battle",
 	"Battles/Index:open/id":                           "Battle",
