@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 )
@@ -40,21 +41,30 @@ func (c *Client) FirstAnswer(ctx context.Context, spareGroq bool, subject, level
 	})
 }
 
-// SecondOpinion solves questions like ExplainMCQs, by another AI than the one that solved them first where the site has both,
-// because it seldom makes the same mistake. When that one cannot answer, such as at its own limit, the first is asked again.
-func (c *Client) SecondOpinion(ctx context.Context, first, subject, level, chapter string, questions []QuestionText) (map[int]Solution, error) {
-	if _, chosen := c.route(PartFixSecond, false); chosen {
-		return c.explainMCQs(ctx, Request{Part: PartFixSecond}, subject, level, chapter, questions)
+// SecondOpinion solves questions like ExplainMCQs, by another AI than the one that solved them first, because one that is asked
+// twice repeats its own mistakes. While the other AI cannot answer it fails, for the caller to try later. Only where the
+// site has no other AI for this part does the first one answer again, and other is false.
+func (c *Client) SecondOpinion(ctx context.Context, first, subject, level, chapter string, questions []QuestionText) (solved map[int]Solution, other bool, err error) {
+	calls, chosen := c.route(PartFixSecond, false)
+	if !chosen {
+		calls = slices.DeleteFunc(calls, func(one call) bool { return one.provider != "groq" && one.provider != "gemini" })
 	}
-	provider := "gemini"
-	if first == "gemini" {
-		provider = "groq"
+	req := Request{Part: PartFixSecond}
+	for _, one := range calls {
+		if first != "" && one.provider != first {
+			req.not, other = first, true
+			if !chosen {
+				req.Prefer = one.provider
+			}
+			break
+		}
 	}
-	solved, _, err := either(ctx, c, provider, func(provider string) (map[int]Solution, error) {
-		return c.explainMCQs(ctx, Request{Part: PartFixSecond, Prefer: provider}, subject, level, chapter, questions)
-	})
+	if !other && !chosen {
+		req.Prefer = first
+	}
+	solved, err = c.explainMCQs(ctx, req, subject, level, chapter, questions)
 
-	return solved, err
+	return solved, other, err
 }
 
 // either asks one of Groq and Gemini, and the other when that one has no key or fails. It returns which one answered.
@@ -97,7 +107,7 @@ func (c *Client) explainMCQs(ctx context.Context, by Request, subject, level, ch
 	}
 	solved := map[int]Solution{}
 	_, err = c.JSON(ctx, Request{
-		Purpose: PackExplain, Part: by.Part, by: by.by, System: poolExaminer, Prefer: by.Prefer,
+		Purpose: PackExplain, Part: by.Part, by: by.by, not: by.not, System: poolExaminer, Prefer: by.Prefer,
 		Prompt: fmt.Sprintf(`Solve each multiple-choice question below yourself. No answer key is given.
 Subject "%s", chapter "%s", %s.
 Answer as the NCTB textbook of Bangladesh does. Work out every calculation.

@@ -20,16 +20,59 @@ import (
 	"app/actions"
 	"app/ai"
 	"app/database/factories"
+	"app/database/migrations"
 	"app/jobs"
 	"app/models"
 	"app/settings"
 	"app/tests"
 )
 
+// bothAIs is a site with a Groq and a Gemini key, whose requests answer gets with the name of the AI.
+func bothAIs(t *testing.T, answer func(ai, body string) string) *laraveltest.Client {
+	t.Helper()
+	client := tests.New(t, laraveltest.Env(map[string]string{"GEMINI_API_KEY": "test-gemini-key"}))
+	httpclienttest.New(client).
+		Respond("api.groq.com/*", httpclienttest.AnswerFunc(func(r *httpclienttest.Request) httpclienttest.Answer {
+			return groqReply(answer("groq", string(r.Body)))
+		})).
+		Respond("generativelanguage.googleapis.com/*", httpclienttest.AnswerFunc(func(r *httpclienttest.Request) httpclienttest.Answer {
+			return geminiText(answer("gemini", string(r.Body)))
+		}))
+
+	return client
+}
+
+func geminiText(text string) httpclienttest.Response {
+	return httpclienttest.JSON(map[string]any{"candidates": []any{map[string]any{"content": map[string]any{"parts": []any{map[string]string{"text": text}}}}}})
+}
+
 func TestTheAIFixesWrongAnswersStaffSendIt(t *testing.T) {
-	client := tests.New(t)
+	var stems map[string]string
+	// The key of each is option 1. The first AI and the second say, by question:
+	first := map[string]int{"1": 1, "2": 3, "3": 0, "4": 2}
+	second := map[string]int{"2": 3, "3": 2, "4": 1}
+	client := bothAIs(t, func(name, body string) string {
+		answers := first
+		if name == "gemini" {
+			answers = second
+			if strings.Contains(body, stems["1"]) {
+				t.Error("a question whose answer the AI agreed with was solved again")
+			}
+		}
+		var results []any
+		for id, answer := range answers {
+			for i := range 4 {
+				if strings.Contains(body, fmt.Sprintf(`\"i\":%d,\"q\":\"%s`, i, stems[id])) {
+					results = append(results, map[string]any{"i": i, "correct": answer, "reason": "নতুন ব্যাখ্যা"})
+				}
+			}
+		}
+		text, _ := json.Marshal(map[string]any{"results": results})
+
+		return string(text)
+	})
 	queuetest.New(client)
-	stems := map[string]string{
+	stems = map[string]string{
 		"1": "হরিণের পাকস্থলীতে কয়টি প্রকোষ্ঠ দেখা যায়?", "2": "ম্যালেরিয়া পরজীবীর বাহক কোন মশকী বলে ধরা হয়?",
 		"3": "রক্তের কোন উপাদান জীবাণু ভক্ষণ করে দেহকে রক্ষা করে?", "4": "মানবদেহের সবচেয়ে বড় গ্রন্থির নাম কী?",
 	}
@@ -37,29 +80,6 @@ func TestTheAIFixesWrongAnswersStaffSendIt(t *testing.T) {
 	if _, err := db.Table("questions").WhereEq("source_note", "Open Set · 2").Update(client.Context(), db.Values{"explanation": "পুরনো ব্যাখ্যা"}); err != nil {
 		t.Fatal(err)
 	}
-	// The key of each is option 1. The first call and the second say, by question:
-	first := map[string]int{"1": 1, "2": 3, "3": 0, "4": 2}
-	second := map[string]int{"2": 3, "3": 2, "4": 1}
-	httpclienttest.New(client).Respond("api.groq.com/*", httpclienttest.AnswerFunc(func(r *httpclienttest.Request) httpclienttest.Answer {
-		answers := first
-		if strings.Contains(string(r.Body), "Then give the reason") {
-			answers = second
-			if strings.Contains(string(r.Body), stems["1"]) {
-				t.Error("a question whose answer the AI agreed with was solved again")
-			}
-		}
-		var results []any
-		for id, answer := range answers {
-			for i := range 4 {
-				if strings.Contains(string(r.Body), fmt.Sprintf(`\"i\":%d,\"q\":\"%s`, i, stems[id])) {
-					results = append(results, map[string]any{"i": i, "correct": answer, "reason": "নতুন ব্যাখ্যা"})
-				}
-			}
-		}
-		text, _ := json.Marshal(map[string]any{"results": results})
-
-		return groqReply(string(text))
-	}))
 	poolOn(t, client, func(p *settings.Pool) { p.Subjects = nil })
 
 	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
@@ -130,31 +150,92 @@ func TestAnswersWaitWhenTheAIFails(t *testing.T) {
 	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 1", "status": "published"})
 }
 
-func TestADoubtfulAnswerReachesStudentsOnlyWhenTheAIAgreesTwice(t *testing.T) {
-	client := tests.New(t)
-	queuetest.New(client)
+func TestADoubtfulAnswerReachesStudentsOnlyWhenTwoAIsAgree(t *testing.T) {
 	one, two := packQuestion("1", "হরিণের পাকস্থলীতে কয়টি প্রকোষ্ঠ দেখা যায়?", false), packQuestion("2", "মানবদেহের সবচেয়ে বড় গ্রন্থির নাম কী?", false)
 	one.Doubt, two.Doubt = "Please check.", "Please check."
-	addPack(t, client, one, two)
-	httpclienttest.New(client).Respond("api.groq.com/*", httpclienttest.AnswerFunc(func(r *httpclienttest.Request) httpclienttest.Answer {
+	client := bothAIs(t, func(name, body string) string {
 		var results []any
 		for i := range 2 {
 			answer := 1
-			if strings.Contains(string(r.Body), "Then give the reason") && strings.Contains(string(r.Body), fmt.Sprintf(`\"i\":%d,\"q\":\"%s`, i, two.Stem)) {
+			if name == "gemini" && strings.Contains(body, fmt.Sprintf(`\"i\":%d,\"q\":\"%s`, i, two.Stem)) {
 				answer = -1
 			}
 			results = append(results, map[string]any{"i": i, "correct": answer, "reason": "কারণ"})
 		}
 		text, _ := json.Marshal(map[string]any{"results": results})
 
-		return groqReply(string(text))
-	}))
+		return string(text)
+	})
+	queuetest.New(client)
+	addPack(t, client, one, two)
 	poolOn(t, client, func(p *settings.Pool) { p.Subjects = nil })
 	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
 	client.ActingAs(&admin).From("/admin/answer-checks").Post("/admin/answer-checks", url.Values{"group": {"doubtful"}, "count": {"100"}}).AssertRedirectBackWithoutErrors()
 	client.Attempt(jobs.CheckAnswers{}).AssertSucceeded()
 	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 1", "status": "published"})
 	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 2", "status": "review"})
+}
+
+func TestOnlyAPersonChangesAnAnswerInBanglaOrWhereOneAIChecks(t *testing.T) {
+	const other = `{"results":[{"i":0,"correct":3,"reason":"কারণ"}]}`
+	check := func(t *testing.T, client *laraveltest.Client, subject string) {
+		t.Helper()
+		queuetest.New(client)
+		addPack(t, client, packQuestion("1", "'প্রকৃষ্ট' শব্দের যথাযথ উচ্চারণ কোনটি?", false))
+		if _, err := db.Exec(client.Context(), "update questions set subject_id = (select id from subjects where slug = ?) where source_note = 'Open Set · 1'", subject); err != nil {
+			t.Fatal(err)
+		}
+		poolOn(t, client, func(p *settings.Pool) { p.Subjects = nil })
+		admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+		client.ActingAs(&admin).From("/admin/answer-checks").Post("/admin/answer-checks", url.Values{"group": {"unchecked"}, "count": {"50"}}).AssertRedirectBackWithoutErrors()
+		client.Attempt(jobs.CheckAnswers{}).AssertSucceeded()
+		client.AssertDatabaseHas("answer_checks", db.Values{"result": models.CheckUnsure})
+		client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 1", "status": "review"})
+		client.AssertDatabaseHas("question_options", db.Values{"text": "দ্বিতীয় 1", "is_correct": true})
+	}
+	t.Run("Bangla", func(t *testing.T) {
+		check(t, bothAIs(t, func(string, string) string { return other }), "ban")
+	})
+	t.Run("one AI", func(t *testing.T) {
+		client := tests.New(t)
+		httpclienttest.New(client).Respond("api.groq.com/*", groqReply(other))
+		check(t, client, "ssc_bio")
+	})
+}
+
+func TestAnswersOneAISettledAreCheckedAgain(t *testing.T) {
+	client := tests.New(t)
+	addPack(t, client, packQuestion("1", "হরিণের পাকস্থলীতে কয়টি প্রকোষ্ঠ দেখা যায়?", false), packQuestion("2", "মানবদেহের সবচেয়ে বড় গ্রন্থির নাম কী?", false),
+		packQuestion("3", "রক্তের কোন উপাদান জীবাণু ভক্ষণ করে দেহকে রক্ষা করে?", false))
+	exec := func(sql string) {
+		t.Helper()
+		if _, err := db.Exec(client.Context(), sql); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// 1 was changed, 2 was confirmed, and staff took back the change of 3.
+	exec(`insert into answer_checks (question_id, result, old_option_id, new_option_id, old_explanation, created_at, updated_at)
+		select q.id, case right(q.source_note, 1) when '1' then 'fixed' when '2' then 'agreed' else 'undone' end,
+			case when q.source_note like '%1' then (select id from question_options where question_id = q.id and is_correct) end,
+			case when q.source_note like '%1' then (select max(id) from question_options where question_id = q.id) end, 'পুরনো', now(), now() from questions q where q.source_note like 'Open Set%'`)
+	exec(`update question_options o set is_correct = (o.id = c.new_option_id) from answer_checks c where c.question_id = o.question_id and c.result = 'fixed'`)
+
+	for _, m := range migrations.All {
+		if m.Name == "2026_12_28_000020_check_answers_by_two_ais" {
+			if err := m.Run(client.Context()); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	client.AssertDatabaseHas("question_options", db.Values{"text": "দ্বিতীয় 1", "is_correct": true})
+	client.AssertDatabaseHas("question_options", db.Values{"text": "চতুর্থ 1", "is_correct": false})
+	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 1", "status": "review", "explanation": "পুরনো"})
+	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 2", "status": "review"})
+	client.AssertDatabaseHas("questions", db.Values{"source_note": "Open Set · 3", "status": "published"})
+	waiting, err := model.Query[models.AnswerCheck]().WhereEq("result", models.CheckWaiting).Count(client.Context())
+	if err != nil || waiting != 2 {
+		t.Fatalf("want 2 in the queue, got %d (%v)", waiting, err)
+	}
 }
 
 func TestOnlyStaffWhoPublishEverywhereFixAnswers(t *testing.T) {
@@ -239,14 +320,15 @@ func TestTheOtherAIStepsInWhenOneCannotAnswer(t *testing.T) {
 	addPack(t, client, doubted, packQuestion("2", "মানবদেহের সবচেয়ে বড় গ্রন্থির নাম কী?", false))
 	const answers = `{"results":[{"i":0,"correct":1,"reason":"কারণ"}]}`
 	groqFull, solvedFirst, geminiDown := false, 0, true
+	groqAsked := 0
 	httpclienttest.New(client).
 		Respond("api.groq.com/*", httpclienttest.AnswerFunc(func(r *httpclienttest.Request) httpclienttest.Answer {
+			groqAsked++
 			if groqFull {
 				return httpclienttest.JSON(map[string]any{"error": map[string]any{"message": "Rate limit reached on tokens per day (TPD): Limit 200000, Used 200000. Please try again in 7m16.32s."}}).WithStatus(429)
 			}
 			if !strings.Contains(string(r.Body), "Then give the reason") {
 				solvedFirst++
-				groqFull = true
 			}
 			return groqReply(answers)
 		})).
@@ -254,16 +336,25 @@ func TestTheOtherAIStepsInWhenOneCannotAnswer(t *testing.T) {
 			if geminiDown {
 				return httpclienttest.Status(http.StatusServiceUnavailable)
 			}
-			return httpclienttest.JSON(map[string]any{"candidates": []any{map[string]any{"content": map[string]any{"parts": []any{map[string]string{"text": answers}}}}}})
+			return geminiText(answers)
 		}))
 	poolOn(t, client, func(p *settings.Pool) { p.Subjects = nil })
 	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
 	page := client.ActingAs(&admin).From("/admin/answer-checks")
 	page.Post("/admin/answer-checks", url.Values{"group": {"doubtful"}, "count": {"50"}}).AssertRedirectBackWithoutErrors()
 
-	// Groq solves it, then Gemini is down and Groq's day is full. The page says so, and the pools' own work stops.
+	// Groq solves it, and Gemini is down. Groq does not give the second opinion on its own answer, so the question waits.
 	client.Attempt(jobs.CheckAnswers{}).AssertFailed()
-	page.Get("/admin/answer-checks").AssertProp("queue.reason", "limited").AssertProp("counts.waiting", 1)
+	page.Get("/admin/answer-checks").AssertProp("queue.reason", "failed").AssertProp("counts.waiting", 1)
+	if groqAsked != 1 {
+		t.Fatalf("want one request to Groq, got %d", groqAsked)
+	}
+
+	// Once Groq's day is full, the pools' own work stops.
+	groqFull = true
+	if err := model.Create(client.Context(), &models.AIRequest{Purpose: ai.PackCheck, Provider: "groq", Model: "m", Error: new("Rate limit reached on tokens per day (TPD)")}); err != nil {
+		t.Fatal(err)
+	}
 	cfg, err := settings.Get(client.Context())
 	if err != nil {
 		t.Fatal(err)

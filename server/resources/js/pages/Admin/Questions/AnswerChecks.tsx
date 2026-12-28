@@ -67,9 +67,10 @@ export default function AnswerChecks({ filters, configured, subjects, groups: le
         <AdminLayout title="Fix wrong answers">
             <h1 className="text-2xl font-bold">Fix wrong answers · ভুল উত্তর ঠিক করো</h1>
             <p className="mt-1 max-w-3xl text-sm text-mute">
-                The AI solves each question of your packs without seeing its answer. When it finds another answer, it
-                solves the question again, and only two that agree change the answer. When it cannot decide, the
-                question goes to the review queue. The AI can be wrong too, so look over the changes below.
+                The AI solves each question of your packs without seeing its answer. When it finds another answer, a
+                different AI solves the question too, and only when both agree does the answer change. Otherwise, and
+                for every Bangla language question, it goes to the review queue. Both can be wrong, so look over the
+                changes below.
             </p>
 
             <form
