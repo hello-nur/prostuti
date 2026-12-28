@@ -245,7 +245,7 @@ export default function Show({
 
             {wholeBook && (
                 <Link
-                    href={`/books/${subject.slug}`}
+                    href={`/books/${subject.slug}/whole`}
                     className="card mt-4 flex items-center gap-4 p-4 outline-none hover:border-pri/60 focus-visible:ring-2 focus-visible:ring-pri/40"
                 >
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-pri-soft text-pri">
@@ -393,7 +393,7 @@ export default function Show({
                                                     <span>{t('Read')}</span>
                                                 </button>
                                             ) : wholeBook ? (
-                                                <Link href={`/books/${subject.slug}`} className={action}>
+                                                <Link href={`/books/${subject.slug}/whole`} className={action}>
                                                     <Icon name="book" className="size-5" />
                                                     <span>{t('Full book')}</span>
                                                 </Link>

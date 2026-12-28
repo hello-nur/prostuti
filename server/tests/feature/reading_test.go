@@ -226,7 +226,7 @@ func TestTheBooksMenuHasTheTextbooksOfTheStudentsSubjects(t *testing.T) {
 
 	client.ActingAs(&student).Get("/books").AssertOK().AssertProp("subjects.0.books.0.version", "bn")
 	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().
-		AssertProp("subject.books.0.url", *bio.BookBn).AssertProp("subject.books.0.mb", *bio.BookBnMB).
+		AssertInertia("Books/Show").AssertProp("subject.books.0.url", *bio.BookBn).AssertProp("subject.books.0.mb", *bio.BookBnMB).
 		AssertProp("subject.books.1.url", *bio.BookEn)
 	// A subject without page numbers still leads to its whole book.
 	noBookPages(t, client, subject(t, client, "c6_sci").ID)
@@ -247,6 +247,41 @@ func TestTheBooksMenuHasTheTextbooksOfTheStudentsSubjects(t *testing.T) {
 	client.ActingAs(&student).Get("/books/none").AssertNotFound()
 	// A page that does not exist still knows who is signed in, so it keeps the student's header.
 	client.ActingAs(&student).Get("/no-such-page").AssertNotFound().AssertProp("auth.user.id", student.ID)
+}
+
+func TestABookOpensAtItsChaptersAndLessons(t *testing.T) {
+	client := tests.New(t)
+	client.Get("/books/ssc_bio").AssertRedirect("/login")
+	client.Get("/books/ssc_bio/whole").AssertRedirect("/login")
+	student := client.Create(factories.Student)
+	first := versionedChapter(t, client, "ssc_bio", 1)
+	path := fmt.Sprintf("/read/%d", first.ID)
+
+	client.ActingAs(&student).Get("/books").AssertOK().AssertProp("subjects.0.chapters", 53)
+	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().
+		AssertProp("subject.chapters", 14).AssertProp("chapters.0.name", *first.NameBn).
+		AssertProp("chapters.0.lessons.0", "১.১ জীববিজ্ঞানের ধারণা").AssertProp("chapters.0.has_reading", true).
+		// The text of the second chapter is only a draft, so it opens as pages of the textbook.
+		AssertProp("chapters.1.lessons", []any{}).AssertProp("chapters.1.has_reading", true)
+	// ICT has two chapters that hold only questions: they are not in the book.
+	client.ActingAs(&student).Get("/books/ssc_ict").AssertOK().AssertProp("subject.chapters", 6)
+	client.ActingAs(&student).Get("/books").AssertProp("subjects.10.slug", "ssc_ict").AssertProp("subjects.10.chapters", 6)
+	client.ActingAs(&student).Get(path+"?lesson=2").AssertOK().AssertProp("textFirst", true).AssertProp("text.version", "bn")
+	client.ActingAs(&student).Get("/books/ssc_bio/whole").AssertOK().AssertInertia("Books/Whole")
+	client.ActingAs(&student).Get("/books/none/whole").AssertNotFound()
+
+	// The textbook in the student's version comes before a text in the other one.
+	if _, err := db.Table("chapter_readings").WhereEq("chapter_id", first.ID).WhereEq("version", "bn").Update(client.Context(), db.Values{"published": false}); err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&student).Get(path).AssertOK().AssertProp("textFirst", false).AssertProp("text.version", "en")
+	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().AssertProp("chapters.0.lessons", []any{})
+	student.StudyVersion = "en"
+	client.ActingAs(&student).Get(path).AssertOK().AssertProp("textFirst", true)
+
+	noBookPages(t, client, first.SubjectID)
+	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().
+		AssertProp("chapters.0.has_reading", true).AssertProp("chapters.1.has_reading", false)
 }
 
 func TestALargeTextbookIsReadInParts(t *testing.T) {
@@ -282,7 +317,7 @@ func TestABookKeptOnTheServerOpensWithoutGoogleDrive(t *testing.T) {
 
 	client.ActingAs(&student).Get("/admin/textbooks").AssertForbidden()
 	client.ActingAs(&student).Upload(address, nil, webtest.File{Field: "file", Name: "bio.pdf", Content: []byte(pdf)}).AssertForbidden()
-	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().AssertProp("subject.books.0.copy", "")
+	client.ActingAs(&student).Get("/books/ssc_bio/whole").AssertOK().AssertProp("subject.books.0.copy", "")
 
 	page := client.ActingAs(&admin).From("/admin/textbooks")
 	page.Upload(address, nil, webtest.File{Field: "file", Name: "bio.pdf", Content: []byte("not a book")}).AssertRedirectBackWithErrors("file")
@@ -300,7 +335,7 @@ func TestABookKeptOnTheServerOpensWithoutGoogleDrive(t *testing.T) {
 	client.ActingAs(&student).Get(path + "&from=500&to=600").AssertStatus(416)
 	http.AssertNothingSent()
 	kept := func(name string) bool { return name != "" }
-	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().AssertInertiaMatches(func(props *webtest.JSON) {
+	client.ActingAs(&student).Get("/books/ssc_bio/whole").AssertOK().AssertInertiaMatches(func(props *webtest.JSON) {
 		props.Where("subject.books.0.copy", kept).Etc()
 	})
 	client.ActingAs(&student).Get(fmt.Sprintf("/read/%d", versionedChapter(t, client, "ssc_bio", 2).ID)).AssertOK().AssertInertiaMatches(func(props *webtest.JSON) {
@@ -351,12 +386,12 @@ func TestReadLoadsOnlyTheSinglePagesOfOurCopy(t *testing.T) {
 	if err := storage.Put(ctx, bio.BookCopy("bn"), blankBook(5)); err != nil {
 		t.Fatal(err)
 	}
-	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().AssertProp("subject.books.0.cut", 0)
+	client.ActingAs(&student).Get("/books/ssc_bio/whole").AssertOK().AssertProp("subject.books.0.cut", 0)
 	if err := jobs.QueueCutBooks(ctx); err != nil {
 		t.Fatal(err)
 	}
 	first := copyOf()
-	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().AssertProp("subject.books.0.cut", 5)
+	client.ActingAs(&student).Get("/books/ssc_bio/whole").AssertOK().AssertProp("subject.books.0.cut", 5)
 	client.ActingAs(&student).Get(fmt.Sprintf("/read/%d", versionedChapter(t, client, "ssc_bio", 2).ID)).AssertOK().AssertProp("book.cut", 5)
 	client.ActingAs(&student).Get(path(5, first)).AssertOK().
 		AssertHeader("Content-Type", "application/pdf").
@@ -384,7 +419,7 @@ func TestReadLoadsOnlyTheSinglePagesOfOurCopy(t *testing.T) {
 	if err != nil || cut == nil || cut.Pages != 0 || cut.Error == "" {
 		t.Fatalf("want the reason noted, got %+v (%v)", cut, err)
 	}
-	client.ActingAs(&student).Get("/books/ssc_bio").AssertOK().AssertProp("subject.books.0.cut", 0)
+	client.ActingAs(&student).Get("/books/ssc_bio/whole").AssertOK().AssertProp("subject.books.0.cut", 0)
 	queued := queuetest.New(client)
 	if err := jobs.QueueCutBooks(ctx); err != nil {
 		t.Fatal(err)

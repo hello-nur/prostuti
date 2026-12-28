@@ -33,6 +33,7 @@ var PageNames = map[string][2]string{
 	"subjects.show":         {"Subject", "বিষয়"},
 	"books.index":           {"Textbooks", "পাঠ্যবই"},
 	"books.show":            {"Textbook", "পাঠ্যবই"},
+	"books.whole":           {"Whole textbook", "পুরো পাঠ্যবই"},
 	"reading.show":          {"Chapter reading", "অধ্যায় পড়া"},
 	"attempts.index":        {"Tests", "পরীক্ষা"},
 	"attempts.create":       {"New test", "নতুন পরীক্ষা"},
@@ -105,7 +106,7 @@ func RecordVisit(r *web.Request, user *models.User) error {
 	if cfg.Activity.Pages {
 		kept = &page
 		switch page {
-		case "subjects.show", "books.show":
+		case "subjects.show", "books.show", "books.whole":
 			subject = r.PathValue("subject")
 		case "reading.show":
 			chapter, _ = strconv.ParseInt(r.PathValue("chapter"), 10, 64)

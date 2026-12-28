@@ -22,7 +22,12 @@ export interface Shelf {
     icon: string | null;
     /** The student's version first. */
     books: Book[];
+    chapters: number;
 }
+
+/** Books in Bangla print their numbers with Bangla digits. */
+export const bookDigits = (n: number, version: 'bn' | 'en') =>
+    version === 'bn' ? String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]) : String(n);
 
 /** Google Drive asks to download a PDF of this many megabytes instead of showing it. */
 const TOO_LARGE = 100;
