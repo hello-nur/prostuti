@@ -1,4 +1,4 @@
-// Package books shows the official textbooks of a student's subjects, apart from the chapters they read on the site.
+// Package books shows the student's textbooks on a shelf, and each one opened at its table of contents.
 package books
 
 import (
@@ -10,28 +10,37 @@ import (
 	"app/models"
 )
 
-type shelf struct {
+// Shelf is a subject with its textbooks, the student's version first.
+type Shelf struct {
 	Slug   string        `json:"slug"`
 	NameEn string        `json:"name_en"`
 	NameBn string        `json:"name_bn"`
 	Icon   *string       `json:"icon"`
 	Books  []models.Book `json:"books"`
+	// Chapters is how many chapters the book lists.
+	Chapters int `json:"chapters"`
 }
 
-func onShelf(s models.Subject, books []models.Book) shelf {
-	return shelf{Slug: s.Slug, NameEn: s.NameEn, NameBn: s.NameBn, Icon: s.Icon, Books: books}
+func OnShelf(s models.Subject, books []models.Book) Shelf {
+	return Shelf{Slug: s.Slug, NameEn: s.NameEn, NameBn: s.NameBn, Icon: s.Icon, Books: books}
 }
 
 // shelves are the student's subjects that have a textbook.
-func shelves(r *web.Request) ([]shelf, error) {
+func shelves(r *web.Request) ([]Shelf, error) {
 	_, subjects, err := catalog.TrackSubjects(r, models.CurrentUser(r).TrackSlug())
 	if err != nil {
 		return nil, err
 	}
-	list := []shelf{}
+	sizes, err := catalog.ContentsSizes(r, subjects)
+	if err != nil {
+		return nil, err
+	}
+	list := []Shelf{}
 	for _, s := range subjects {
 		if books := s.Books(models.StudyVersion(r)); len(books) > 0 {
-			list = append(list, onShelf(s, books))
+			shelf := OnShelf(s, books)
+			shelf.Chapters = sizes[s.ID]
+			list = append(list, shelf)
 		}
 	}
 
@@ -48,13 +57,14 @@ func Index(r *web.Request) *web.Response {
 	return inertia.Render("Books/Index", inertia.Props{"subjects": list})
 }
 
-// Show opens one subject's textbook, with the student's other books to switch to.
+// Show opens one subject's book at its chapters and lessons, with the student's other books to switch to.
 func Show(r *web.Request) *web.Response {
 	subject, err := model.FromRouteBy[models.Subject](r, "subject", "slug")
 	if err != nil {
 		return web.Fail(err)
 	}
-	books, err := catalog.Books(r, subject, models.StudyVersion(r))
+	version := models.StudyVersion(r)
+	chapters, err := catalog.Contents(r, subject, version)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -62,6 +72,8 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	shelf := OnShelf(subject, subject.Books(version))
+	shelf.Chapters = len(chapters)
 
-	return inertia.Render("Books/Show", inertia.Props{"subject": onShelf(subject, books), "subjects": others})
+	return inertia.Render("Books/Show", inertia.Props{"subject": shelf, "subjects": others, "chapters": chapters, "oneVersion": subject.OneVersion})
 }

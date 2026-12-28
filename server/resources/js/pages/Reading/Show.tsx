@@ -1,12 +1,12 @@
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import BookPaper, { BookFont } from '@/components/BookPaper';
 import ConceptCard from '@/components/ConceptCard';
 import Icon from '@/components/Icon';
 import VersionSwitch, { useVersion } from '@/components/VersionSwitch';
 import AppLayout from '@/layouts/AppLayout';
-import { bookPages } from '@/lib/bookText';
-import type { BookPages } from '@/lib/books';
+import { bookPages, type BookPage } from '@/lib/bookText';
+import { bookDigits, type BookPages } from '@/lib/books';
 import { say, t } from '@/lib/lang';
 import type { Chapter, Subject, SubjectCard } from '@/types';
 
@@ -19,7 +19,6 @@ interface Neighbour {
     has_reading: boolean;
 }
 
-const banglaDigits = (n: number) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
 const sizes = [16, 18, 20, 23];
 // The page count is part of the key, so a place kept for an older text is forgotten when the text changes.
 const placeKey = (chapter: ID, version: string, pages: number) => `prostuti.read.${chapter}.${version}.${pages}`;
@@ -59,6 +58,7 @@ export default function Show({
     chapter,
     book,
     text,
+    textFirst,
     cards,
     questions,
     before,
@@ -67,8 +67,10 @@ export default function Show({
     chapter: Chapter & { subject: Subject };
     /** The chapter's pages in the NCTB textbook; null while they are not known. */
     book: BookPages | null;
-    /** Our own text, for a chapter without textbook pages. */
+    /** Our own text, lesson by lesson. */
     text: { version: 'bn' | 'en'; body: string } | null;
+    /** Whether the text opens before the textbook's pages, when the chapter has both. */
+    textFirst: boolean;
     cards: SubjectCard[];
     questions: number;
     before: Neighbour | null;
@@ -77,6 +79,8 @@ export default function Show({
     const version = useVersion();
     const subject = chapter.subject;
     const title = `${chapter.number}. ${chapter.name}`;
+    const [asText, setAsText] = useState(textFirst);
+    const lesson = Number(new URLSearchParams(usePage().url.split('?')[1]).get('lesson'));
     const [busy, setBusy] = useState(false);
     const start = (data: Record<string, string | number | ID[]>) =>
         router.post(
@@ -90,13 +94,20 @@ export default function Show({
         <AppLayout title={title}>
             <BookFont />
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <Link href={`/subjects/${subject.slug}`} className="text-sm font-semibold text-pri hover:underline">
+                <Link href={`/books/${subject.slug}`} className="text-sm font-semibold text-pri hover:underline">
                     ← {say(subject.name_en, subject.name_bn)}
                 </Link>
-                {!subject.one_version && <VersionSwitch short />}
+                <div className="flex flex-wrap items-center gap-2">
+                    {book && text && (
+                        <button type="button" className="btn-soft" onClick={() => setAsText(!asText)}>
+                            {asText ? t('See the NCTB pages') : t('Read the lessons')}
+                        </button>
+                    )}
+                    {!subject.one_version && <VersionSwitch short />}
+                </div>
             </div>
 
-            {book ? (
+            {book && !(asText && text) ? (
                 <>
                     <h1 className="mt-2 text-xl font-bold sm:mt-4 sm:text-2xl short:mt-2">{title}</h1>
                     {book.version !== version && !subject.one_version && (
@@ -125,7 +136,12 @@ export default function Show({
                                 : t('This chapter is only in Bangla for now. The English version will come later.')}
                         </p>
                     )}
-                    <Reader key={`${chapter.id}-${text.version}`} chapter={chapter} text={text} />
+                    <Reader
+                        key={`${chapter.id}-${text.version}-${lesson}`}
+                        chapter={chapter}
+                        text={text}
+                        lesson={lesson}
+                    />
                 </>
             ) : (
                 <section className="card mt-4 p-8 text-center">
@@ -192,18 +208,27 @@ function ChapterLink({ to, label, end = false }: { to: Neighbour; label: string;
     );
 }
 
+/** The page a lesson starts on, or the first page when there is no such lesson. */
+function lessonPage(pages: BookPage[], lesson: number): number {
+    const starts = pages.flatMap((p, i) => (p.first && p.section ? [i] : []));
+    return starts[lesson - 1] ?? 0;
+}
+
 /** The chapter as an open book: one page on a phone, two side by side on a computer. */
 function Reader({
     chapter,
     text,
+    lesson,
 }: {
     chapter: Chapter & { subject: Subject };
     text: { version: 'bn' | 'en'; body: string };
+    /** The lesson to open at, counted from 1; 0 or NaN opens the chapter's first page. */
+    lesson: number;
 }) {
     const pages = useMemo(() => bookPages(text.body), [text.body]);
     const key = placeKey(chapter.id, text.version, pages.length);
-    const [at, setAt] = useState(0);
-    const [kept, setKept] = useState(() => Math.min(remembered(key, 0), Math.max(0, pages.length - 1)));
+    const [at, setAt] = useState(() => lessonPage(pages, lesson));
+    const [kept, setKept] = useState(() => (at > 0 ? 0 : Math.min(remembered(key, 0), Math.max(0, pages.length - 1))));
     const [size, setSize] = useState(() => Math.min(remembered(SIZE_KEY, 1), sizes.length - 1));
     const [contents, setContents] = useState(false);
     const spread = useSpread();
@@ -211,7 +236,7 @@ function Reader({
     const step = spread ? 2 : 1;
     const left = spread ? at - (at % 2) : at;
     const bangla = text.version === 'bn';
-    const digits = (n: number) => (bangla ? banglaDigits(n) : String(n));
+    const digits = (n: number) => bookDigits(n, text.version);
     const head = `${bangla ? 'অধ্যায়' : 'Chapter'} ${digits(chapter.number)} · ${chapter.name}`;
 
     const go = useCallback(

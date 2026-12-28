@@ -82,6 +82,8 @@
     --color-band-ink: #f2f8f4;
     --color-band-mute: #b9d6c8;
     --color-paper: #fffdf6;
+    /* The wall behind the bookshelf; .shelf-board is its wood. */
+    --color-shelf: light-dark(#f1e2cb, #2b1d12);
     --color-paper-ink: #1c2521;
     --color-paper-mute: #5b6660;
     --color-omr: light-dark(#c2412a, #ff8566);
@@ -341,6 +343,17 @@ html[lang='bn'] {
 @page paper {
     size: A4;
     margin: 0;
+}
+
+/* One board under a row of books. It reaches past its own book to the end of the shelf, so a row with few books still
+   stands on a whole board; the shelf cuts off the rest. */
+@utility shelf-board {
+    display: block;
+    position: relative;
+    width: 100vw;
+    height: 0.875rem;
+    background: linear-gradient(#c98d52, #a86c36 55%, #7d4c22);
+    box-shadow: 0 6px 10px -4px rgb(0 0 0 / 0.35);
 }
 
 @utility paper-page {

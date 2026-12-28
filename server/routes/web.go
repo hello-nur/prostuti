@@ -154,6 +154,7 @@ import (
 	"app/handlers/unsubscribes"
 	"app/handlers/userlogins"
 	"app/handlers/userreports"
+	"app/handlers/wholebooks"
 	"app/links"
 	"app/permissions"
 )
@@ -303,6 +304,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 				route.Get("/subjects/{subject}", subjects.Show).Name("subjects.show")
 				route.Get("/books", books.Index).Name("books.index")
 				route.Get("/books/{subject}", books.Show).Name("books.show")
+				route.Get("/books/{subject}/whole", wholebooks.Show).Name("books.whole")
 				route.Get("/books/{subject}/part", bookparts.Show).Name("books.part").Middleware(middleware.ThrottlePerMinute(900).WithBucket("book-parts"))
 				route.Get("/books/{subject}/pages/{page}", bookpages.Show).Name("books.page").Middleware(middleware.ThrottlePerMinute(300).WithBucket("book-pages"))
 				route.Get("/read/{chapter}", reading.Show).Name("reading.show")
