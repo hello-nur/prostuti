@@ -131,6 +131,16 @@ const places: AdminPlace[] = [
                 also: 'BnMMLU import dataset',
             },
             {
+                href: '/admin/answer-checks',
+                label: 'Fix wrong answers',
+                labelBn: 'ভুল উত্তর ঠিক করো',
+                hint: 'Send 50 or 100 questions to the AI, which corrects wrong answers',
+                icon: 'check',
+                tone: 'green',
+                needs: ['questions.import'],
+                also: 'answer check key correct queue',
+            },
+            {
                 href: '/admin/paper-imports/new',
                 label: 'Upload a past paper',
                 labelBn: 'পুরনো প্রশ্নপত্র আনো',

@@ -14,6 +14,7 @@ type Kind string
 // new route's parameter is in none of them.
 var params = map[string]Kind{
 	"answer":         "CQAnswer",
+	"answer_check":   "AnswerCheck",
 	"article":        "HelpArticle",
 	"assignment":     "Assignment",
 	"attempt":        "Attempt",
@@ -127,6 +128,7 @@ var fields = map[string]Kind{
 	"ai_batch":             "AIBatch",
 	"ai_chapter":           "Chapter",
 	"answer":               "CQAnswer",
+	"check":                "AnswerCheck",
 	"application":          "TeacherApplication",
 	"article":              "HelpArticle",
 	"asked_topic":          "AskedTopic",
