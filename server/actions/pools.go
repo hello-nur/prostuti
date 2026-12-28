@@ -87,7 +87,7 @@ func PoolChapters(ctx context.Context, slugs []string, p settings.Pool) ([]PoolC
 			cast(coalesce(n.mcq, 0) as integer) as mcq, cast(coalesce(n.mcq_waiting, 0) as integer) as mcq_waiting,
 			cast(coalesce(n.cq, 0) as integer) as cq, cast(coalesce(n.cq_waiting, 0) as integer) as cq_waiting,
 			cast(coalesce(k.n, 0) as integer) as seen, cast(coalesce(l.n, 0) as integer) as students,
-			exists (select 1 from chapter_readings r where r.chapter_id = c.id) as text,
+			exists (select 1 from chapter_readings r where r.chapter_id = c.id and not r.by_ai) as text,
 			(coalesce(s.book_bn, '') like ? and c.book_bn_to is not null
 				or s.one_version and coalesce(s.book_en, '') like ? and coalesce(c.book_en_to, c.book_bn_to) is not null) as pages,
 			coalesce(b.status, '') as book, coalesce(b.error, '') as book_error
@@ -310,11 +310,11 @@ func NextBookChapter(ctx context.Context) (*models.Chapter, error) {
 	return nil, nil
 }
 
-// PoolMonthTokens is what filling pools used this month.
+// PoolMonthTokens is what filling pools and writing lessons used this month.
 func PoolMonthTokens(ctx context.Context) (int, error) {
 	now := date.Now(ctx)
 
-	return poolTokensSince(ctx, time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location()), ai.PoolRead, ai.PoolWrite, ai.PoolExamine, ai.PackCheck, ai.PackExplain)
+	return poolTokensSince(ctx, time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location()), ai.PoolRead, ai.PoolWrite, ai.PoolExamine, ai.PackCheck, ai.PackExplain, ai.LessonWrite)
 }
 
 func poolTokensSince(ctx context.Context, start time.Time, purposes ...string) (int, error) {

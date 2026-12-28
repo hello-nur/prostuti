@@ -1,9 +1,10 @@
-import { Link } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
-import type { Subject } from '@/types';
+import { useLive } from '@/lib/live';
+import type { SharedProps, Subject } from '@/types';
 
-type State = 'published' | 'draft' | '';
+type State = 'published' | 'draft' | 'ai' | '';
 
 interface Row {
     id: ID;
@@ -14,16 +15,55 @@ interface Row {
     en: State;
     bn_pages: boolean;
     en_pages: boolean;
+    /** Whether the AI can write its lessons: it has no text yet and its pages are known. */
+    can_draft: boolean;
+    writing: '' | 'queued' | 'running' | 'done' | 'failed';
+    problem: string;
 }
 
 const tone: Record<State, string> = {
     published: 'bg-ok-soft text-ok',
     draft: 'bg-warn-soft text-warn',
+    ai: 'bg-warn-soft text-warn',
     '': 'bg-line text-mute',
 };
 
+const stateName: Record<State, string> = {
+    published: 'published',
+    draft: 'draft',
+    ai: 'AI draft, check it',
+    '': 'none',
+};
+
+const atWork = (c: Row) => c.writing === 'queued' || c.writing === 'running';
+
 /** Every chapter with its textbook pages and reading text, so staff see what is still missing. */
-export default function Index({ subjects, chapters }: { subjects: Subject[]; chapters: Row[] }) {
+export default function Index({
+    subjects,
+    chapters,
+    canRead,
+}: {
+    subjects: Subject[];
+    chapters: Row[];
+    /** Whether there is a key for the AI that reads textbooks. */
+    canRead: boolean;
+}) {
+    const { errors } = usePage<SharedProps & { errors: Record<string, string> }>().props;
+    const [busy, setBusy] = useState(false);
+    const write = (path: string) =>
+        router.post(
+            path,
+            {},
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onStart: () => setBusy(true),
+                onFinish: () => setBusy(false),
+            },
+        );
+    const writing = chapters.filter(atWork).length;
+    const unchecked = chapters.filter((c) => c.bn === 'ai' || c.en === 'ai').length;
+    useLive(writing > 0, ['chapters']);
     const [search, setSearch] = useState('');
     const [open, setOpen] = useState<ID | null>(null);
     const rows = (id: ID) => chapters.filter((c) => c.subject_id === id);
@@ -37,10 +77,22 @@ export default function Index({ subjects, chapters }: { subjects: Subject[]; cha
         <AdminLayout title="Reading">
             <h1 className="text-2xl font-bold">Reading · পড়ার অধ্যায়</h1>
             <p className="mt-1 text-sm text-mute">
-                Read opens the chapter&apos;s own pages of the NCTB textbook. Open a subject and press Textbook pages to
-                enter or correct them. A chapter without pages opens our own text when it has one, and has no Read
-                button otherwise. Set the textbooks&apos; addresses in Syllabus.
+                A chapter opens as our own lessons once its text is published, and as its pages of the NCTB textbook
+                until then. Open a subject to set the pages, or to have the AI write drafts from them. Students see a
+                draft only after you check and publish it.
             </p>
+            {(writing > 0 || unchecked > 0) && (
+                <p className="mt-3 rounded-lg bg-warn-soft px-4 py-2 text-sm text-warn" role="status">
+                    {writing > 0 && <>The AI is writing {writing === 1 ? '1 chapter' : `${writing} chapters`}. </>}
+                    {unchecked > 0 && (
+                        <>
+                            {unchecked === 1 ? '1 AI draft waits' : `${unchecked} AI drafts wait`} for a person to check
+                            and publish.
+                        </>
+                    )}
+                </p>
+            )}
+            {errors.lessons && <p className="mt-3 text-sm text-bad">{errors.lessons}</p>}
             <p className="mt-3 text-sm">
                 Textbook pages are set for <b>{paged(chapters, 'bn')}</b> chapters in Bangla and{' '}
                 <b>{paged(chapters, 'en')}</b> in English, of {chapters.length}. <b>{books}</b> of {subjects.length}{' '}
@@ -59,6 +111,7 @@ export default function Index({ subjects, chapters }: { subjects: Subject[]; cha
             <ul className="card mt-4 divide-y divide-line">
                 {shown.map((s) => {
                     const list = rows(s.id);
+                    const missing = list.filter((c) => c.can_draft && !atWork(c)).length;
                     return (
                         <li key={s.id}>
                             <button
@@ -86,16 +139,35 @@ export default function Index({ subjects, chapters }: { subjects: Subject[]; cha
                                         <Link href={`/admin/subjects/${s.id}/pages`} className="btn-pri">
                                             Textbook pages
                                         </Link>
+                                        {missing > 0 && (
+                                            <button
+                                                type="button"
+                                                className="btn-soft"
+                                                disabled={busy || !canRead}
+                                                onClick={() => write(`/admin/subjects/${s.id}/lesson-drafts`)}
+                                            >
+                                                Write {missing} drafts with AI
+                                            </button>
+                                        )}
+                                        {missing > 0 && !canRead && (
+                                            <span className="text-sm text-warn">
+                                                This needs a Gemini key in{' '}
+                                                <Link href="/admin/ai-services" className="font-semibold underline">
+                                                    AI services
+                                                </Link>
+                                                .
+                                            </span>
+                                        )}
                                         <span className="text-sm text-mute">
                                             Our own texts: Bangla {ready(list, 'bn')}, English {ready(list, 'en')}.
                                             Press a chapter to edit its text.
                                         </span>
                                     </li>
                                     {list.map((c) => (
-                                        <li key={c.id}>
+                                        <li key={c.id} className="flex flex-wrap items-center gap-2">
                                             <Link
                                                 href={`/admin/chapters/${c.id}/reading`}
-                                                className="flex flex-wrap items-center gap-2 rounded-lg bg-card p-2.5 text-sm ring-1 ring-line hover:ring-pri/60"
+                                                className="flex min-w-0 flex-1 basis-72 flex-wrap items-center gap-2 rounded-lg bg-card p-2.5 text-sm ring-1 ring-line hover:ring-pri/60"
                                             >
                                                 <span className="min-w-40 flex-1">
                                                     {c.number}. {c.name}
@@ -110,12 +182,34 @@ export default function Index({ subjects, chapters }: { subjects: Subject[]; cha
                                                     </span>
                                                 ))}
                                                 <span className={`chip ${tone[c.bn]}`}>
-                                                    Bangla text: {c.bn || 'none'}
+                                                    Bangla text: {stateName[c.bn]}
                                                 </span>
                                                 <span className={`chip ${tone[c.en]}`}>
-                                                    English text: {c.en || 'none'}
+                                                    English text: {stateName[c.en]}
                                                 </span>
+                                                {c.writing === 'failed' && (
+                                                    <span className="basis-full text-bad">
+                                                        The AI could not write it: {c.problem}
+                                                    </span>
+                                                )}
                                             </Link>
+                                            {atWork(c) ? (
+                                                <span className="chip bg-pri-soft text-pri">
+                                                    {c.writing === 'running' ? 'AI is writing…' : 'Waiting for AI'}
+                                                </span>
+                                            ) : (
+                                                c.can_draft && (
+                                                    <button
+                                                        type="button"
+                                                        className="btn-soft"
+                                                        disabled={busy || !canRead}
+                                                        aria-label={`Write a draft of chapter ${c.number} with AI`}
+                                                        onClick={() => write(`/admin/chapters/${c.id}/lesson-draft`)}
+                                                    >
+                                                        Write with AI
+                                                    </button>
+                                                )
+                                            )}
                                         </li>
                                     ))}
                                 </ul>

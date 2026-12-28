@@ -46,6 +46,7 @@ const features: Record<string, string> = {
     examine: 'AI answer checking',
     'pool-write': 'Question pools: writing',
     'pool-examine': 'Question pools: checking',
+    'lesson-write': 'Chapter lessons: writing',
     tutor: 'AI tutor',
     'cq-marking': 'Creative answer marking',
     snap: 'Snap a question',

@@ -282,9 +282,9 @@ func poolInput(b ai.PoolBrief, t models.QuestionType, bn, en ai.QuestionText, di
 const factsSize = 3000
 
 // chapterFacts is what questions are written from, in parts: the chapter's saved text, whether or not students can read it,
-// else the AI's notes from the textbook. The Bangla text comes first, because its terms are the ones most students meet.
+// unless the AI wrote it and nobody checked it; else the AI's notes from the textbook. The Bangla text comes first, because its terms are the ones most students meet.
 func chapterFacts(ctx context.Context, chapterID int64) ([]string, error) {
-	texts, err := model.Query[models.ChapterReading]().WhereEq("chapter_id", chapterID).OrderBy("version").Get(ctx)
+	texts, err := model.Query[models.ChapterReading]().WhereEq("chapter_id", chapterID).WhereEq("by_ai", false).OrderBy("version").Get(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -296,7 +296,7 @@ func chapterFacts(ctx context.Context, chapterID int64) ([]string, error) {
 		return splitFacts(note.Body, factsSize), err
 	}
 
-	return splitFacts(texts[0].Body, factsSize), nil
+	return splitFacts(texts[0].Facts(), factsSize), nil
 }
 
 // splitFacts cuts a text at its sections, joining short ones and cutting long ones at a paragraph.

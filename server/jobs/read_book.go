@@ -40,9 +40,22 @@ const (
 // QueueReading asks for a chapter's pages to be read. A reading of the same pages that was cut off goes on where it
 // stopped; other pages start afresh.
 func QueueReading(ctx context.Context, chapter models.Chapter) error {
+	if _, err := orderReading(ctx, chapter); err != nil {
+		return err
+	}
+	if _, err := queue.Dispatch(ctx, ReadBook{ChapterID: chapter.ID}); err != nil {
+		_ = noteFailed(ctx, chapter.ID, err)
+		return err
+	}
+
+	return nil
+}
+
+// orderReading readies the chapter's notes for a reading.
+func orderReading(ctx context.Context, chapter models.Chapter) (models.ChapterNote, error) {
 	pages := chapter.QuestionPages(*chapter.Subject)
 	if pages == nil {
-		return errors.New("the chapter's pages in the textbook are not set")
+		return models.ChapterNote{}, errors.New("the chapter's pages in the textbook are not set")
 	}
 	note, err := model.Query[models.ChapterNote]().WhereEq("chapter_id", chapter.ID).First(ctx)
 	switch {
@@ -57,14 +70,10 @@ func QueueReading(ctx context.Context, chapter models.Chapter) error {
 		err = model.Update(ctx, &note, values)
 	}
 	if err != nil {
-		return fmt.Errorf("save chapter notes: %w", err)
-	}
-	if _, err := queue.Dispatch(ctx, ReadBook{ChapterID: chapter.ID}); err != nil {
-		_ = noteFailed(ctx, chapter.ID, err)
-		return err
+		return note, fmt.Errorf("save chapter notes: %w", err)
 	}
 
-	return nil
+	return note, nil
 }
 
 func (j ReadBook) Handle(ctx context.Context) error {
@@ -78,14 +87,20 @@ func (j ReadBook) Handle(ctx context.Context) error {
 	if note.Status != models.BatchQueued {
 		return nil
 	}
-	if err := model.Update(ctx, &note, db.Values{"status": models.BatchRunning}); err != nil {
+
+	return readNote(ctx, &note)
+}
+
+// readNote reads the note's pages and saves how it went.
+func readNote(ctx context.Context, note *models.ChapterNote) error {
+	if err := model.Update(ctx, note, db.Values{"status": models.BatchRunning}); err != nil {
 		return err
 	}
-	if err := read(ctx, &note); err != nil {
-		return noteFailed(ctx, j.ChapterID, err)
+	if err := read(ctx, note); err != nil {
+		return model.Update(context.WithoutCancel(ctx), note, db.Values{"status": models.BatchFailed, "error": err.Error()})
 	}
 
-	return model.Update(ctx, &note, db.Values{"status": models.BatchDone, "error": nil})
+	return model.Update(ctx, note, db.Values{"status": models.BatchDone, "error": nil})
 }
 
 // Failed lets the chapter be read again when the job was cut off.

@@ -9,11 +9,13 @@ import (
 // ChapterReading is the text of a chapter that students read like a book, in one version. Body is short Markdown: the
 // opening comes first, "## " starts a section on a new page and "---" turns the page inside a section.
 type ChapterReading struct {
-	ID        int64     `json:"id"`
-	ChapterID int64     `json:"chapter_id"`
-	Version   string    `json:"version"`
-	Body      string    `json:"body"`
-	Published bool      `json:"published"`
+	ID        int64  `json:"id"`
+	ChapterID int64  `json:"chapter_id"`
+	Version   string `json:"version"`
+	Body      string `json:"body"`
+	Published bool   `json:"published"`
+	// ByAI is whether the AI wrote the text and nobody has saved it since.
+	ByAI      bool      `json:"by_ai" db:"by_ai,default"`
 	UpdatedBy *int64    `json:"-"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
@@ -31,8 +33,15 @@ func (c ChapterReading) Lessons() []string {
 	return lessons
 }
 
+var drawing = regexp.MustCompile(`(?s)<svg.*?</svg>`)
+
+// Facts is the text without the drawings in it, for writing questions from.
+func (c ChapterReading) Facts() string {
+	return drawing.ReplaceAllString(c.Body, "")
+}
+
 // ChapterNote is what the AI noted down, in its own words, from the chapter's pages of the textbook. Questions are written
-// from it. It is never shown to students or staff.
+// from it. Lessons are written from it too. It is never shown to students or staff.
 type ChapterNote struct {
 	ID        int64         `json:"-"`
 	ChapterID int64         `json:"-"`
@@ -50,6 +59,17 @@ type ChapterNote struct {
 // Of reports whether the notes come from these pages, and not from pages set before.
 func (n ChapterNote) Of(p BookPages) bool {
 	return n.BookURL == p.URL && n.FromPage == p.From && n.ToPage == p.To
+}
+
+// LessonDraft is a chapter whose lessons staff asked the AI to write.
+type LessonDraft struct {
+	ID        int64         `json:"-"`
+	ChapterID int64         `json:"-"`
+	UserID    *int64        `json:"-"`
+	Status    AIBatchStatus `json:"status" db:",default"`
+	Error     *string       `json:"error"`
+	CreatedAt time.Time     `json:"-"`
+	UpdatedAt time.Time     `json:"-"`
 }
 
 // Book is a subject's official textbook in one version.
