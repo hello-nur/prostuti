@@ -133,6 +133,7 @@ type Added struct {
 	Input          float64            `json:"input"`
 	Output         float64            `json:"output"`
 	MonthlyDollars float64            `json:"monthly_dollars"`
+	NoKey          bool               `json:"no_key"`
 	APIKey         string             `json:"api_key"`
 	ClearKey       bool               `json:"clear_key"`
 	Service        settings.AIService `json:"service"`
@@ -367,6 +368,7 @@ func added(next *settings.Settings, form Form) (field, problem string) {
 		}
 		a := &list[at]
 		a.Title, a.Model, a.Photos, a.Service = title, strings.TrimSpace(typed.Model), typed.Photos, typed.Service
+		a.NoKey = typed.NoKey && typed.Service.Free
 		a.MoreModels = moreModels(*a, typed.MoreModels)
 		a.Input, a.Output, a.MonthlyDollars = typed.Input, typed.Output, typed.MonthlyDollars
 		if a.Service.Free {
@@ -461,6 +463,8 @@ func CheckKey(r *web.Request) *web.Response {
 	which := "the saved key"
 	if saved := key(&cfg, form.Service); typed != "" {
 		which = "the key you typed"
+	} else if saved == "" && !settings.SiteWork(form.Service) {
+		which = "no key"
 	} else if saved == "" {
 		which = "the key in the server’s .env file"
 	} else {
@@ -475,8 +479,12 @@ func CheckKey(r *web.Request) *web.Response {
 	switch {
 	case err == nil && typed != "":
 		inertia.Flash(r, "toast", name+" accepts "+which+". Press Save to use it.")
+	case err == nil && which == "no key":
+		inertia.Flash(r, "toast", name+" works without a key ("+took.Round(100*time.Millisecond).String()+").")
 	case err == nil:
 		inertia.Flash(r, "toast", name+" works with "+which+" ("+took.Round(100*time.Millisecond).String()+").")
+	case ai.Problem(err.Error()) == ai.ProblemKey && which == "no key":
+		inertia.Flash(r, "error", name+" does not answer without a key. Add a key, or use only its free models.")
 	case ai.Problem(err.Error()) == ai.ProblemKey:
 		inertia.Flash(r, "error", name+" does not accept "+which+". It may be deleted or not copied whole. Make a new key on "+name+"’s website, paste it here and test it.")
 	default:

@@ -26,6 +26,8 @@ type AddedAI struct {
 	Input          float64 `json:"input"`
 	Output         float64 `json:"output"`
 	MonthlyDollars float64 `json:"monthly_dollars"`
+	// NoKey says that a free service also answers the site without a key, such as Kilo's free models.
+	NoKey bool `json:"no_key"`
 	// APIKey is the site's key.
 	APIKey  string    `json:"api_key"`
 	Service AIService `json:"service"`

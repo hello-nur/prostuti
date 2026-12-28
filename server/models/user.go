@@ -75,6 +75,8 @@ type User struct {
 	// IsParent marks an account a parent opened to follow a child, which needs no class or group.
 	IsParent       bool `json:"-" db:",default"`
 	ReviewerCredit bool `json:"reviewer_credit" db:",default"`
+	// BornOn is the birth date they gave for a service that is only for people of 18 or older.
+	BornOn *time.Time `json:"-"`
 	// Language is bn or en, the one language this person reads the site in; nil follows the admin's default.
 	Language *string `json:"-"`
 	// Theme is auto, light or dark; nil follows the admin's default.
