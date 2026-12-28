@@ -256,7 +256,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Delete("/profile/ai-keys/{provider}", profileaikeys.Destroy).Name("profile.ai-keys.destroy").Middleware(gate.OwnerOnly{})
 			route.Post("/profile/ai-keys/test", aikeytests.Store).Name("profile.ai-keys.test").Middleware(middleware.ThrottlePerMinute(5).WithBucket("ai-key-tests"))
 			route.Get("/school-search", schoolsearch.Index).Name("school-search.index").Middleware(middleware.ThrottlePerMinute(60).WithBucket("school-search"))
-			route.Get("/account/export", accountexports.Show).Name("account.export").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(5).WithBucket("account-export"))
+			route.Get("/account/export", accountexports.Show).Name("account.export").Middleware(gate.FullOnly{}, middleware.ThrottlePerMinute(5).WithBucket("account-export"))
 			route.Post("/account/deletion", accountdeletions.Store).Name("account.deletion.store").Middleware(gate.OwnerOnly{}, middleware.ThrottlePerMinute(5).WithBucket("account-deletion"))
 			route.Delete("/account/deletion", accountdeletions.Destroy).Name("account.deletion.destroy").Middleware(gate.OwnerOnly{})
 			route.Get("/inbox", inbox.Index).Name("inbox.index")

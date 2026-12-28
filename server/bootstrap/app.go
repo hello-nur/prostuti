@@ -180,7 +180,7 @@ func share(r *web.Request) (inertia.Props, error) {
 			if user.IsStaff() && !slices.Contains(hidden, "/plus") {
 				hidden = append(hidden, "/plus")
 			}
-			if actions.AdminBehind(r) != nil && !slices.Contains(hidden, "/chats") {
+			if actions.LooksOnly(r) && !slices.Contains(hidden, "/chats") {
 				hidden = append(hidden, "/chats")
 			}
 			props["hiddenPages"] = hidden

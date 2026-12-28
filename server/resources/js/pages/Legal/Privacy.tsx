@@ -90,8 +90,9 @@ export default function Privacy() {
             </p>
             <p>
                 To help with a problem or check that the site works, the site's main admin can open {siteName} the way
-                you see it. When they test a feature or fix a problem that way, what they do shows on your account. They
-                cannot open your private chats or change your password that way, and each time is recorded.
+                you see it, including your private chats. When they test a feature or fix a problem that way, what they
+                do shows on your account, also a chat they open or a message they send. They cannot change your password
+                that way, and each time they open your account is recorded.
             </p>
 
             <h2>Private chats</h2>
@@ -99,12 +100,12 @@ export default function Privacy() {
                 Friends, teachers with the students of their classes, and staff can write to each other. To keep
                 everyone safe, a few admins can read chats when the chat says so, and each time is recorded. Older
                 messages between friends, sent before the chat said so, are read only when someone reports one or when
-                it suggests that a student may be in danger. You choose whether the people you chat with see when you
-                are online and what you have read, and whether friends can write to you; admins always see it. A message
-                you delete leaves the chat, but staff can still read it if the chat is checked. The same goes for the
-                first words of a message you change. Photos and files in chats are deleted on their own, normally 24
-                hours after they are sent; the chat shows when. One that was reported can stay for up to 7 days more,
-                only for the staff who check it.
+                it suggests that a student may be in danger, or when the main admin opens {siteName} the way you see it.
+                You choose whether the people you chat with see when you are online and what you have read, and whether
+                friends can write to you; admins always see it. A message you delete leaves the chat, but staff can
+                still read it if the chat is checked. The same goes for the first words of a message you change. Photos
+                and files in chats are deleted on their own, normally 24 hours after they are sent; the chat shows when.
+                One that was reported can stay for up to 7 days more, only for the staff who check it.
             </p>
 
             <h2>Keeping it safe</h2>

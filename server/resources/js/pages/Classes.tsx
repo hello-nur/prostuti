@@ -1,8 +1,9 @@
-import { router, useForm } from '@inertiajs/react';
+import { router, useForm, usePage } from '@inertiajs/react';
 import { usePages } from '@/components/Pager';
 import EmptyState from '@/components/EmptyState';
 import { dateLocale, say, t } from '@/lib/lang';
 import AppLayout from '@/layouts/AppLayout';
+import type { SharedProps } from '@/types';
 
 interface AssignmentState {
     id: ID;
@@ -35,6 +36,7 @@ export default function Classes({
     classes: { id: ID; name: string; teacher: string; teacher_id: ID }[];
     assignments: AssignmentState[];
 }) {
+    const { loginAs } = usePage<SharedProps>().props;
     const { shown, pager } = usePages(assignments, 20);
     const join = useForm({ code: '' });
 
@@ -70,7 +72,7 @@ export default function Classes({
                             <span className="min-w-0 flex-1">
                                 <b>{c.name}</b> <span className="text-mute">{c.teacher}</span>
                             </span>
-                            {c.teacher_id && (
+                            {c.teacher_id && loginAs?.full !== false && (
                                 <button
                                     className="btn-soft px-3 py-1.5"
                                     aria-label={t('Write to {0}', c.teacher)}

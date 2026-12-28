@@ -103,7 +103,8 @@ export default function Edit({
     aiKeys?: AIKeyStatus;
     aiNames?: Record<string, string>;
 }) {
-    const user = usePage<SharedProps>().props.auth.user!;
+    const { auth, loginAs } = usePage<SharedProps>().props;
+    const user = auth.user!;
     const form = useForm({
         name: user.name,
         target_exam: profile.target_exam ?? '',
@@ -323,7 +324,12 @@ export default function Edit({
                             </>
                         )}
                         {section === 'parents' && parents?.code && <ForParents parents={parents} />}
-                        {section === 'password' && (
+                        {section === 'password' && loginAs && (
+                            <p className="card p-4 text-sm text-mute">
+                                {t('This stays private while you are logged in as someone else.')}
+                            </p>
+                        )}
+                        {section === 'password' && !loginAs && (
                             <>
                                 <PhoneNumber user={user} hasPassword={hasPassword} smsOn={smsOn} waiting={newPhone} />
                                 {email.on && !user.is_staff && hasPassword && (

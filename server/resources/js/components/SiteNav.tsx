@@ -680,6 +680,7 @@ export function Avatar({
 export function AccountMenu({ user }: { user: AuthUser }) {
     const { open, setOpen, ref } = usePopover();
     const id = useId();
+    const visiting = !!usePage<SharedProps>().props.loginAs;
     const plus = useInMenu('/plus') && !!user.track && !user.is_staff;
     const row = `flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium ${focus}`;
 
@@ -755,7 +756,7 @@ export function AccountMenu({ user }: { user: AuthUser }) {
                                 </Link>
                             )
                         )}
-                        {user.only_teaches && (
+                        {user.only_teaches && !visiting && (
                             <Link href="/two-factor" className={`${row} text-ink hover:bg-pri-soft/60`}>
                                 <Icon name="shield" className="size-5 text-mute" />
                                 {t('Two-step sign-in')}

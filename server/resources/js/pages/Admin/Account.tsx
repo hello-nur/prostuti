@@ -122,7 +122,8 @@ export default function Account({
     newPhone: string;
     email: EmailState;
 }) {
-    const user = usePage<SharedProps>().props.auth.user!;
+    const { auth, loginAs } = usePage<SharedProps>().props;
+    const user = auth.user!;
 
     return (
         <AdminLayout title="My account">
@@ -131,29 +132,37 @@ export default function Account({
             </h1>
             <div className="mt-5 max-w-3xl space-y-5">
                 <Details user={user} avatars={avatars} />
-                <Email user={user} email={email} />
-                <PhoneNumber
-                    user={user}
-                    hasPassword={user.has_password}
-                    smsOn={smsOn}
-                    waiting={newPhone}
-                    action="/admin/account/phone"
-                />
-                <section className="card p-5 sm:p-6">
-                    <h2 className="text-xl font-bold">
-                        Password and two-factor <span className="font-normal text-mute">পাসওয়ার্ড ও নিরাপত্তা</span>
-                    </h2>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                        <Link href="/password" className="btn-soft">
-                            <Icon name="key" className="size-4" />
-                            {user.has_password ? 'Change password' : 'Add a password'}
-                        </Link>
-                        <Link href="/two-factor" className="btn-soft">
-                            <Icon name="shield" className="size-4" />
-                            {user.has_two_factor ? 'Two-factor: on' : 'Set up two-factor'}
-                        </Link>
-                    </div>
-                </section>
+                {loginAs ? (
+                    <p className="card p-5 text-sm text-mute">
+                        Email, phone, password and two-factor stay closed while you are logged in as someone else.
+                    </p>
+                ) : (
+                    <>
+                        <Email user={user} email={email} />
+                        <PhoneNumber
+                            user={user}
+                            hasPassword={user.has_password}
+                            smsOn={smsOn}
+                            waiting={newPhone}
+                            action="/admin/account/phone"
+                        />
+                        <section className="card p-5 sm:p-6">
+                            <h2 className="text-xl font-bold">
+                                Password and two-factor <span className="font-normal text-mute">পাসওয়ার্ড ও নিরাপত্তা</span>
+                            </h2>
+                            <div className="mt-3 flex flex-wrap gap-2">
+                                <Link href="/password" className="btn-soft">
+                                    <Icon name="key" className="size-4" />
+                                    {user.has_password ? 'Change password' : 'Add a password'}
+                                </Link>
+                                <Link href="/two-factor" className="btn-soft">
+                                    <Icon name="shield" className="size-4" />
+                                    {user.has_two_factor ? 'Two-factor: on' : 'Set up two-factor'}
+                                </Link>
+                            </div>
+                        </section>
+                    </>
+                )}
             </div>
         </AdminLayout>
     );
