@@ -35,7 +35,6 @@ type Question struct {
 	Correct     int    `json:"correct"`
 	Explanation string `json:"explanation"`
 	FromAI      bool   `json:"from_ai"`
-	Unchecked   bool   `json:"unchecked"`
 }
 
 // State is what the visitor has left today and what waits for their account.
@@ -62,7 +61,7 @@ func Pick(ctx context.Context, trackIDs []int64, mode string, rules settings.Tri
 		}
 		item := Question{
 			ID: q.ID, Subject: Name{q.Subject.NameEn, q.Subject.NameBn}, Stem: q.Stem, Explanation: *q.Explanation,
-			FromAI: q.Origin == models.FromAI, Unchecked: q.Origin == models.FromImport && q.ReviewedBy == nil,
+			FromAI: q.Origin == models.FromAI,
 		}
 		for i, o := range q.Options {
 			item.Options = append(item.Options, Option{o.ID, o.Text})

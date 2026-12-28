@@ -23,7 +23,7 @@ Success: a student who lands on the site understands within seconds that it is f
 ## Positioning
 
 - Free to study for every student. Prostuti Plus (students from Class 6 up) and Teacher Pro add extras and take nothing free away; Class 1–5 students are never sold anything.
-- Questions show where they come from: a label marks the AI-written ones and those no teacher has checked. Most are not teacher-checked yet, so never claim they are. Students can report a mistake in one tap.
+- Questions show where they come from: a label marks the AI-written ones. Students see no "not checked" badge, because it cost their trust; staff see each question's review status in the admin panel. Most are not teacher-checked yet, so never claim they are. Students can report a mistake in one tap.
 - One account across the web and an offline Android app.
 - Covers Class 1 through HSC and admission in one place, in Bangla and English.
 
