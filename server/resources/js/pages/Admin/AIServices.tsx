@@ -14,6 +14,8 @@ interface Service {
     students: boolean;
     teachers: boolean;
     people: ID[] | null;
+    /** Whether "all students" means only those who are 18 or older. */
+    adults_only: boolean;
     per_day: number;
     key_url: string;
     steps_en: string;
@@ -32,6 +34,8 @@ interface Added {
     input: number;
     output: number;
     monthly_dollars: number;
+    /** Whether the service also answers without a key. */
+    no_key: boolean;
     api_key: string;
     clear_key?: boolean;
     service: Service;
@@ -130,6 +134,7 @@ const blank: Added = {
     input: 0,
     output: 0,
     monthly_dollars: 5,
+    no_key: false,
     api_key: '',
     service: {
         on: true,
@@ -138,6 +143,7 @@ const blank: Added = {
         students: false,
         teachers: false,
         people: [],
+        adults_only: false,
         per_day: 50,
         key_url: '',
         steps_en: '',
@@ -218,10 +224,12 @@ const starters: { name: string; about: string; fill: Added }[] = [
             title: 'Kilo',
             address: 'https://ai-gateway.kilo.ai/api/v1',
             model: 'kilo-auto/free',
+            no_key: true,
             more_models: 'upstage/solar-mini-4-5-free\nnvidia/nemotron-3.5-super-vl:free',
             service: {
                 ...blank.service,
                 free: true,
+                adults_only: true,
                 key_url: 'https://app.kilo.ai/profile',
                 steps_en:
                     'Make a free account and sign in.\nOpen “Personal access tokens” and make a new token.\nFor how long it works, choose 1 year.\nCopy it at once. It starts with kilo_pat_.',
@@ -260,7 +268,7 @@ function summary(s: Service) {
     if (!s.on) return 'Nobody uses it now.';
     const people = s.people?.length ?? 0;
     const who = [
-        s.students && 'all students',
+        s.students && (s.adults_only ? 'students who are 18 or older' : 'all students'),
         s.teachers && 'all teachers and staff',
         people > 0 && (people === 1 ? '1 person' : `${people} people`),
     ].filter(Boolean);
@@ -391,7 +399,7 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                 key: a.key,
                 title: a.title,
                 ...a.service,
-                hasKey: !!a.api_key || (!!secrets[a.key] && !a.clear_key),
+                hasKey: !!a.api_key || (!!secrets[a.key] && !a.clear_key) || (a.no_key && a.service.free),
                 photos: a.photos,
             })),
     ];
@@ -627,6 +635,15 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                             removed={!!a.clear_key}
                             onRemoveKey={(v) => set({ clear_key: v })}
                             isNew={!a.key}
+                            noKey={
+                                a.service.free
+                                    ? {
+                                          on: a.no_key,
+                                          saved: !!settings.added.find((s) => s.key === a.key)?.no_key,
+                                          set: (v) => set({ no_key: v }),
+                                      }
+                                    : undefined
+                            }
                             open={!!open[card]}
                             onOpen={(v) => setOpen({ ...open, [card]: v })}
                             known={known}
@@ -894,6 +911,7 @@ function ServiceCard({
     onRemoveKey,
     siteWork = false,
     isNew = false,
+    noKey,
     open,
     onOpen,
     known,
@@ -924,6 +942,8 @@ function ServiceCard({
     /** Whether the site's own work, such as writing questions, uses it too. */
     siteWork?: boolean;
     isNew?: boolean;
+    /** For a free service: whether it is used without a key, now and as saved. */
+    noKey?: { on: boolean; saved: boolean; set: (v: boolean) => void };
     open: boolean;
     onOpen: (v: boolean) => void;
     known: Person[];
@@ -933,7 +953,7 @@ function ServiceCard({
     limit?: ReactNode;
     bottom?: ReactNode;
 }) {
-    const hasKey = !!typed || (!!secret && !removed) || fromEnv;
+    const hasKey = !!typed || (!!secret && !removed) || fromEnv || !!noKey?.on;
     const someone = s.students || s.teachers || (s.people ?? []).length > 0;
 
     return (
@@ -999,6 +1019,14 @@ function ServiceCard({
                     {top}
 
                     <Group title="Your key, shared by the site" bn="সাইটের কী">
+                        {noKey && (
+                            <Tick
+                                label="Works without a key"
+                                help="Tick this only when the company answers without one, as Kilo does for its free models. It then counts everyone on your site as one user, because all requests come from your server’s address. When that limit is reached, the next service answers. A key you add below is used instead and has a limit of its own."
+                                checked={noKey.on}
+                                onChange={noKey.set}
+                            />
+                        )}
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Field
                                 label={`${title} API key`}
@@ -1013,7 +1041,13 @@ function ServiceCard({
                                     type="password"
                                     autoComplete="off"
                                     className="field"
-                                    placeholder={secret ? `Saved (${secret}). Leave empty to keep it.` : 'Not set'}
+                                    placeholder={
+                                        secret
+                                            ? `Saved (${secret}). Leave empty to keep it.`
+                                            : noKey?.on
+                                              ? 'Not needed'
+                                              : 'Not set'
+                                    }
                                     value={typed}
                                     disabled={removed}
                                     onChange={(e) => onType(e.target.value)}
@@ -1031,16 +1065,24 @@ function ServiceCard({
                                 Remove the saved key
                             </label>
                         )}
-                        {(secret || fromEnv || (typed && !isNew)) && <TestKey name={id} typed={removed ? '' : typed} />}
+                        {(secret || fromEnv || (typed && !isNew) || (noKey?.on && noKey.saved)) && (
+                            <TestKey name={id} typed={removed ? '' : typed} saved={!!secret || fromEnv} />
+                        )}
                     </Group>
 
                     <Group title="Who may use it without a key of their own" bn="নিজের কী ছাড়াই কে ব্যবহার করবে">
                         <p className="text-sm text-mute">
                             {siteWork
                                 ? 'A student with a key of their own uses that instead. The site’s own work, such as writing questions, always uses this key.'
-                                : `People you choose here get ${title} first. Automatic work, such as filling question pools, never uses it.`}
+                                : `People you choose here get ${title} first. Automatic work, such as filling question pools, uses it only where you choose it under “Which AI does which part”.`}
                         </p>
                         <Tick label="All students" checked={s.students} onChange={(v) => set({ students: v })} />
+                        <Tick
+                            label="Only students who are 18 or older"
+                            help="On: a student gives their birth date first, and must be 18. Students of school classes up to SSC never count. People you pick by name below may always use it. Off: age is not checked."
+                            checked={s.adults_only}
+                            onChange={(v) => set({ adults_only: v })}
+                        />
                         <Tick
                             label="All teachers and other staff"
                             checked={s.teachers}
@@ -1120,7 +1162,7 @@ function ServiceCard({
     );
 }
 
-function TestKey({ name, typed }: { name: string; typed: string }) {
+function TestKey({ name, typed, saved }: { name: string; typed: string; saved: boolean }) {
     const [testing, setTesting] = useState(false);
     return (
         <div className="flex flex-wrap items-center gap-3">
@@ -1141,7 +1183,13 @@ function TestKey({ name, typed }: { name: string; typed: string }) {
                     )
                 }
             >
-                {testing ? 'Testing…' : typed ? 'Test the typed key' : 'Test the saved key'}
+                {testing
+                    ? 'Testing…'
+                    : typed
+                      ? 'Test the typed key'
+                      : saved
+                        ? 'Test the saved key'
+                        : 'Test without a key'}
             </button>
             <span className="text-xs text-mute">
                 {typed

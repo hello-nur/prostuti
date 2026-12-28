@@ -105,7 +105,7 @@ func AIFor(ctx context.Context, use func(name string, service settings.AIService
 	}
 	for _, a := range s.AddedAI {
 		client.Added = append(client.Added, ai.Added{
-			Provider: a.Key, Address: a.Address, Key: a.APIKey, Model: a.Model, MoreModels: a.MoreModels, Photos: a.Photos,
+			Provider: a.Key, Address: a.Address, Key: a.APIKey, NoKey: a.NoKey && a.Service.Free, Model: a.Model, MoreModels: a.MoreModels, Photos: a.Photos,
 			Input: a.Input, Output: a.Output, MonthlyDollars: a.MonthlyDollars,
 		})
 	}

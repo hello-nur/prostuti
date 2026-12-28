@@ -32,6 +32,8 @@ type AIService struct {
 	Students bool    `json:"students"`
 	Teachers bool    `json:"teachers"`
 	People   []int64 `json:"people"`
+	// AdultsOnly keeps Students to those the site knows are 18 or older. People an admin picked by name still count.
+	AdultsOnly bool `json:"adults_only"`
 	// PerDay is how many requests one person may send on the site's key in 24 hours; 0 means no limit.
 	PerDay int `json:"per_day"`
 
@@ -41,9 +43,9 @@ type AIService struct {
 	StepsBn string `json:"steps_bn"`
 }
 
-// Lets reports whether this person may use the site's key of the service.
-func (s AIService) Lets(userID int64, staff bool) bool {
-	return s.On && (staff && s.Teachers || !staff && s.Students || slices.Contains(s.People, userID))
+// Lets reports whether this person may use the site's key of the service. adult says that the site knows they are 18 or older.
+func (s AIService) Lets(userID int64, staff, adult bool) bool {
+	return s.On && (staff && s.Teachers || !staff && s.Students && (adult || !s.AdultsOnly) || slices.Contains(s.People, userID))
 }
 
 // AILimits is how much AI people may use in 24 hours on the site's keys, all of the site's AI features together. One

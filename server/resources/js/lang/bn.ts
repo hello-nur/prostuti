@@ -797,6 +797,10 @@ export const bn = {
     'You moved up to {0}': 'তুমি {0} লিগে উঠেছ!',
     'XP this week': 'এ সপ্তাহের XP',
     'Top {0}%': 'সেরা {0}%',
+    'When were you born?': 'তোমার জন্ম কবে?',
+    'The free AI here is only for people who are 18 or older. Only Prostuti sees this date, and you give it once.':
+        'এখানকার ফ্রি AI শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য। এই তারিখ শুধু প্রস্তুতি দেখে, আর তুমি এটি একবারই দেবে।',
+    'Birth date': 'জন্মতারিখ',
     'Personal best': 'তোমার সেরা সপ্তাহ',
     'Only the upper part of each league is listed. Every week is a fresh start':
         'প্রতিটি লিগের শুধু উপরের অংশ দেখানো হয়। প্রতি সপ্তাহে সবাই নতুন করে শুরু করে।',

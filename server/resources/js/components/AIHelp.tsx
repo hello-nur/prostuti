@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import AIKeySteps, { KeyAgeNote, PriceChip, useKeyServices } from '@/components/AIKeySteps';
+import BirthDate from '@/components/BirthDate';
 import Icon from '@/components/Icon';
 import { t } from '@/lib/lang';
 import type { AITask, SharedProps } from '@/types';
@@ -19,49 +20,55 @@ export function AskSupport({ className = 'btn-soft' }: { className?: string }) {
 
 /** Shown instead of an AI feature until the student has a key of their own. */
 export function AIKeyNeeded({ className = 'mt-6' }: { className?: string }) {
-    const { site } = usePage<SharedProps>().props;
+    const { site, asksBirthDate } = usePage<SharedProps>().props;
     const services = useKeyServices();
+    if (asksBirthDate && services.length === 0) return <BirthDate className={className} />;
     return (
-        <section className={`card p-5 sm:p-6 ${className}`} aria-labelledby="ai-key-needed">
-            <h2 id="ai-key-needed" className="flex items-center gap-2 text-lg font-semibold">
-                <Icon name="key" className="size-5 shrink-0 text-warn" />
-                {t('AI needs your own key')}
-            </h2>
-            <p className="mt-1 text-sm text-mute">
-                {t(
-                    'A key lets AI work on your account only. You add it once, and one key is enough. Until then nothing is sent to AI, and the question bank works as always.',
+        <>
+            {asksBirthDate && <BirthDate className={className} />}
+            <section className={`card p-5 sm:p-6 ${className}`} aria-labelledby="ai-key-needed">
+                <h2 id="ai-key-needed" className="flex items-center gap-2 text-lg font-semibold">
+                    <Icon name="key" className="size-5 shrink-0 text-warn" />
+                    {t('AI needs your own key')}
+                </h2>
+                <p className="mt-1 text-sm text-mute">
+                    {t(
+                        'A key lets AI work on your account only. You add it once, and one key is enough. Until then nothing is sent to AI, and the question bank works as always.',
+                    )}
+                </p>
+                {services.map((service) => (
+                    <details
+                        key={service.key}
+                        className="mt-3 rounded-xl border border-line p-4"
+                        open={services.length === 1}
+                    >
+                        <summary className="cursor-pointer font-semibold">
+                            {t('How to get a {0} key', service.name)} <PriceChip free={service.free} />
+                        </summary>
+                        <AIKeySteps
+                            service={service}
+                            last={t(
+                                'Press “Add my key” below, paste the key in the {0} box, and press Save.',
+                                service.name,
+                            )}
+                        />
+                    </details>
+                ))}
+                <KeyAgeNote />
+                <div className="mt-5 flex flex-wrap gap-2">
+                    <Link href="/profile?section=ai" className="btn-pri">
+                        <Icon name="key" className="size-4" />
+                        {t('Add my key')}
+                    </Link>
+                    <AskSupport />
+                </div>
+                {site.support_form && (
+                    <p className="mt-2 text-xs text-mute">
+                        {t('Stuck on a step? Message support and we will help you.')}
+                    </p>
                 )}
-            </p>
-            {services.map((service) => (
-                <details
-                    key={service.key}
-                    className="mt-3 rounded-xl border border-line p-4"
-                    open={services.length === 1}
-                >
-                    <summary className="cursor-pointer font-semibold">
-                        {t('How to get a {0} key', service.name)} <PriceChip free={service.free} />
-                    </summary>
-                    <AIKeySteps
-                        service={service}
-                        last={t(
-                            'Press “Add my key” below, paste the key in the {0} box, and press Save.',
-                            service.name,
-                        )}
-                    />
-                </details>
-            ))}
-            <KeyAgeNote />
-            <div className="mt-5 flex flex-wrap gap-2">
-                <Link href="/profile?section=ai" className="btn-pri">
-                    <Icon name="key" className="size-4" />
-                    {t('Add my key')}
-                </Link>
-                <AskSupport />
-            </div>
-            {site.support_form && (
-                <p className="mt-2 text-xs text-mute">{t('Stuck on a step? Message support and we will help you.')}</p>
-            )}
-        </section>
+            </section>
+        </>
     );
 }
 
