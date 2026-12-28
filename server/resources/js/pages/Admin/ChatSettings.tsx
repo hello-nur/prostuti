@@ -21,6 +21,7 @@ type PlanName = 'free' | 'premium' | 'team';
 interface Rules {
     friends: boolean;
     teachers: boolean;
+    students: boolean;
     admins: boolean;
     staff: boolean;
     typed_friends: boolean;
@@ -125,6 +126,7 @@ function RulesForm({ rules }: { rules: Rules }) {
         key:
             | 'friends'
             | 'teachers'
+            | 'students'
             | 'admins'
             | 'staff'
             | 'typed_friends'
@@ -183,6 +185,11 @@ function RulesForm({ rules }: { rules: Rules }) {
                     'admins',
                     'Teachers and staff with admins',
                     'Admins are those whose role has “Get messages from teachers”.',
+                )}
+                {tick(
+                    'students',
+                    'Admins with any student',
+                    'The admin starts the chat and the student can answer. Staff who check chats can read it.',
                 )}
                 {tick('staff', 'Staff and staff', 'Panel staff with each other, and teachers of the same school.')}
             </fieldset>

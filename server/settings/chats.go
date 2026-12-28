@@ -24,6 +24,8 @@ type Chats struct {
 	Teachers bool `json:"teachers"`
 	// Admins lets teachers and other staff write with admins: everyone who holds the chats.answer permission.
 	Admins bool `json:"admins"`
+	// Students lets those same admins write to any student. A student can answer, but not start the chat.
+	Students bool `json:"students"`
 	// Staff lets staff write to each other, and teachers to the other teachers of their school.
 	Staff bool `json:"staff"`
 	// TypedFriends and TypedTeachers let them write their own words. Without it, and always with a Class 1–5 student,
@@ -49,7 +51,7 @@ type Chats struct {
 // DefaultChats keeps typing and files off for students until someone on the team checks reported messages every day.
 func DefaultChats() Chats {
 	return Chats{
-		Friends: true, Teachers: true, Admins: true, Staff: true, KeepReported: true,
+		Friends: true, Teachers: true, Admins: true, Students: true, Staff: true, KeepReported: true,
 		Free:    ChatPlan{PerDay: 200, Files: true, FilesPerDay: 10, FileMB: 5, FileHours: 24},
 		Premium: ChatPlan{PerDay: 1000, Files: true, FilesPerDay: 50, FileMB: 10, FileHours: 24},
 		Team:    ChatPlan{PerDay: 1000, Files: true, FilesPerDay: 100, FileMB: 10, FileHours: 24},

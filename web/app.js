@@ -2753,7 +2753,7 @@ const chatWaiting = (o, i) => '<div class="dmrow me end"><div class="msg dm u' +
   (o.failed ? '<span class="tiny mute">' + L("Not sent", "পাঠানো যায়নি") + ' <button class="linkbtn small" data-a="chAgain" data-i="' + i + '">' + L("Send again", "আবার পাঠাও") + '</button> <button class="linkbtn small" data-a="chDrop" data-i="' + i + '">' + L("Remove", "বাদ দাও") + "</button></span>" : "") + "</div>";
 // Messages of one writer within five minutes stand close together, and the last one points to its writer.
 const chatTogether = (a, b) => a && b && a.mine === b.mine && new Date(b.created_at) - new Date(a.created_at) < 300000 && chatDay(a.created_at) === chatDay(b.created_at);
-const dmSub = c => c.typing ? L("typing…", "লিখছে…") : c.online ? L("Online", "অনলাইন") : "";
+const dmSub = c => c.typing ? L("typing…", "লিখছে…") : c.team ? L("Prostuti team", "প্রস্তুতি টিম") : c.online ? L("Online", "অনলাইন") : "";
 function dmLog(c) {
   chatFirst = c.messages.length ? c.messages[0].id : 0;
   return (c.more ? '<button class="btn line" style="align-self:center;min-height:40px;margin-bottom:10px" data-a="chOlder">' + L("Show older messages", "পুরোনো বার্তা দেখাও") + "</button>" : "") +

@@ -1968,6 +1968,10 @@ export const bn = {
     'You can write to your friends and to the teachers of your classes.':
         'তুমি তোমার বন্ধুদের ও তোমার ক্লাসের শিক্ষকদের লিখতে পারো।',
     'Nobody found.': 'কাউকে পাওয়া যায়নি।',
+    'Nobody found. Here you find staff and the students of your classes.':
+        'কাউকে পাওয়া যায়নি। এখানে শুধু স্টাফ ও আপনার ক্লাসের শিক্ষার্থীদের পাওয়া যায়।',
+    Students: 'শিক্ষার্থীরা',
+    'Search a name to find any student.': 'যেকোনো শিক্ষার্থীকে পেতে নাম লিখে খুঁজুন।',
     'Find friends': 'বন্ধু খোঁজো',
     'Stop messages with {0}?': '{0}-এর সাথে বার্তা বন্ধ করবে?',
     'Nobody can write in this chat until you allow it again. We do not tell them.':
