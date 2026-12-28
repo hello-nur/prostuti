@@ -3,6 +3,7 @@ package routes
 import (
 	"app/handlers/adminchatchecks"
 	"app/handlers/adminchatfiles"
+	"app/handlers/adminchatpeople"
 	"app/handlers/adminchatrules"
 	"app/handlers/adminclasschats"
 	"go.laravel.com/middleware"
@@ -148,6 +149,8 @@ func Admin(route *routing.Router) {
 	chatChecks.Get("/chat-files/{message}", adminchatfiles.Show).Name("chat-files.show")
 	chatChecks.Get("/class-chats/{chat}", adminclasschats.Show).Name("class-chats.show")
 	chatChecks.Get("/chat-settings", adminchatrules.Edit).Name("chat-settings.edit")
+	chatChecks.Put("/chat-people/{user}", adminchatpeople.Update).Name("chat-people.update")
+	chatChecks.Delete("/chat-people/{user}", adminchatpeople.Destroy).Name("chat-people.destroy")
 	chatChecks.Put("/chat-rules", adminchatrules.Update).Name("chat-rules.update")
 
 	questions := route.Middleware(gate.Can(permissions.QuestionsView, permissions.QuestionsEdit))

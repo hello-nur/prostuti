@@ -372,7 +372,7 @@ const seenMessage = `(m.deleted_at is null and (m.expires_at is null or m.expire
 
 // ChatsOf lists the person's chats, the latest first.
 func ChatsOf(ctx context.Context, user *models.User) ([]ChatRow, error) {
-	admin, err := seesPresence(ctx, user)
+	admin, err := isChatAdmin(ctx, user)
 	if err != nil {
 		return nil, err
 	}
@@ -401,8 +401,8 @@ func presence(ctx context.Context, shown bool, seen *time.Time) (bool, *time.Tim
 	return seen.After(date.Now(ctx).Add(-OnlineFor)), seen
 }
 
-// seesPresence reports whether someone is an admin, who sees when anyone was here and what they read.
-func seesPresence(ctx context.Context, user *models.User) (bool, error) {
+// isChatAdmin reports whether someone is an admin in chats, who sees when anyone was here and what they read.
+func isChatAdmin(ctx context.Context, user *models.User) (bool, error) {
 	if !user.IsStaff() {
 		return false, nil
 	}
@@ -499,17 +499,50 @@ type chatSides struct {
 	ready []settings.ReadyMessage
 	// plan holds the limits of the person who opened the chat.
 	plan settings.ChatPlan
+	// admin is whether they are an admin, and allowed is what an admin decided for them alone, if anything.
+	admin   bool
+	allowed *models.ChatAllowance
+}
+
+// chatPlan is how much someone may send, and what was decided for them alone.
+func chatPlan(ctx context.Context, cfg settings.Chats, user *models.User) (plan settings.ChatPlan, admin bool, allowed *models.ChatAllowance, err error) {
+	if admin, err = isChatAdmin(ctx, user); err != nil {
+		return plan, admin, nil, err
+	}
+	switch {
+	case admin:
+		plan = cfg.Admin
+	case user.IsStaff():
+		plan = cfg.Team
+	case user.IsPremium(date.Now(ctx)):
+		plan = cfg.Premium
+	default:
+		plan = cfg.Free
+	}
+	found, err := model.Query[models.ChatAllowance]().WhereEq("user_id", user.ID).First(ctx)
+	if db.IsNotFound(err) {
+		return plan, admin, nil, nil
+	}
+	if err != nil {
+		return plan, admin, nil, err
+	}
+	for own, limit := range map[*int]*int{found.FilesPerDay: &plan.FilesPerDay, found.FileMB: &plan.FileMB, found.FileHours: &plan.FileHours} {
+		if own != nil {
+			*limit = *own
+		}
+	}
+
+	return plan, admin, &found, nil
 }
 
 func openSides(ctx context.Context, cfg settings.Settings, user *models.User, chat *models.Chat) (chatSides, error) {
-	plan := cfg.Chats.Free
-	switch {
-	case user.IsStaff():
-		plan = cfg.Chats.Team
-	case user.IsPremium(date.Now(ctx)):
-		plan = cfg.Chats.Premium
+	plan, admin, allowed, err := chatPlan(ctx, cfg.Chats, user)
+	if err != nil {
+		return chatSides{}, err
 	}
-	s := chatSides{chat: chat, plan: plan, user: user, staff: chat.Kind == models.ChatStaff, ready: []settings.ReadyMessage{}}
+	// Someone chosen to send files may also write with them.
+	chosen := allowed != nil && allowed.Files
+	s := chatSides{chat: chat, plan: plan, admin: admin, allowed: allowed, user: user, staff: chat.Kind == models.ChatStaff, ready: []settings.ReadyMessage{}}
 	other, err := model.Find[models.User](ctx, chat.Other(user.ID))
 	if err != nil {
 		return s, err
@@ -537,15 +570,19 @@ func openSides(ctx context.Context, cfg settings.Settings, user *models.User, ch
 		s.typed = true
 	case models.ChatFriends:
 		s.ready = cfg.Chats.ReadyFriends
-		s.typed, err = mayType(ctx, cfg.Chats.TypedFriends, user.ID, s.other.ID)
+		s.typed, err = mayType(ctx, cfg.Chats.TypedFriends || chosen, user.ID, s.other.ID)
 	case models.ChatClass:
-		student, on := user.ID, cfg.Chats.TypedTeachers
+		student, on := user.ID, cfg.Chats.TypedTeachers || chosen
 		s.ready = cfg.Chats.ReadyStudent
 		if user.IsStaff() {
 			student, s.ready = s.other.ID, cfg.Chats.ReadyTeacher
 			admin, err := WritesToStudents(ctx, cfg.Chats, user)
 			if err != nil {
 				return s, err
+			}
+			if admin && cfg.Chats.AdminYoung {
+				s.typed = true
+				return s, nil
 			}
 			on = on || admin
 		} else {
@@ -591,7 +628,7 @@ func ViewChat(ctx context.Context, user *models.User, chat *models.Chat, shown i
 		ID: chat.ID, Kind: chat.Kind, Name: s.other.Name, Open: s.open, Stopped: s.me.BlockedAt != nil, Muted: s.me.Muted,
 		Typed: s.typed, Ready: s.ready, Team: s.team, TeamReads: cfg.Chats.ReadAll,
 	}
-	admin, err := seesPresence(ctx, user)
+	admin, err := isChatAdmin(ctx, user)
 	if err != nil {
 		return v, err
 	}
@@ -603,7 +640,7 @@ func ViewChat(ctx context.Context, user *models.User, chat *models.Chat, shown i
 	}
 	v.Online, v.LastSeenAt = presence(ctx, v.Shown, s.other.LastSeenAt)
 	if s.filesOn(cfg.Chats) {
-		v.Files = &ChatFileRules{Types: chatFileTypes(user), MB: s.plan.FileMB, Hours: s.plan.FileHours}
+		v.Files = &ChatFileRules{Types: chatTypes(cfg.Chats, user), MB: s.plan.FileMB, Hours: s.plan.FileHours}
 	}
 	if s.open {
 		if _, v.Typing, err = cache.Get[bool](ctx, typingKey(chat.ID, s.other.ID)); err != nil {
@@ -732,7 +769,7 @@ func SendChat(ctx context.Context, user *models.User, chat *models.Chat, in Chat
 		if !s.filesOn(cfg.Chats) {
 			return nil, ErrChatFiles
 		}
-		read, data, err := readChatFile(user, in.File, s.plan.FileMB)
+		read, data, err := readChatFile(chatTypes(cfg.Chats, user), in.File, s.plan.FileMB)
 		if err != nil {
 			return nil, err
 		}

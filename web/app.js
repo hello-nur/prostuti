@@ -2801,7 +2801,7 @@ function dmFoot(c) {
     (c.typed ? "" : '<p class="tiny mute" style="margin:0 0 6px;text-align:center">' + L("Tap a message to send it", "পাঠাতে একটি বার্তায় চাপ দাও") + "</p>") +
     (chatFile && c.files ? '<div class="card row" style="margin:0 0 8px;padding:8px">' + (chatFile.image ? '<img src="' + chatFile.data + '" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px">' : '<span style="font-size:28px">📄</span>') + '<span class="grow small" style="overflow-wrap:anywhere"><b>' + esc(chatFile.name) + '</b><span class="tiny mute" style="display:block">' + L("Photos and files are deleted after " + N(c.files.hours) + " hours.", "ছবি ও ফাইল " + N(c.files.hours) + " ঘণ্টা পর মুছে যায়।") + '</span></span><button class="iconbtn" data-a="chNoFile" aria-label="' + L("Remove", "বাদ দাও") + '">✕</button></div>'
       : '<div id="dmReady" class="' + (c.typed ? "line" : "") + '">' + c.ready.map((m, i) => '<button class="chip" data-a="chReady" data-i="' + i + '">' + esc(bn() ? m.bn : m.en) + "</button>").join("") + "</div>") +
-    (c.typed ? '<div class="dmbox"><div class="in2"><textarea id="chText" rows="1" maxlength="1000" aria-label="' + write + '" placeholder="' + write + '"></textarea>' + (c.files ? '<button class="iconbtn" data-a="chFile" aria-label="' + add + '">📎</button>' : "") + '</div><button class="dmsend" data-a="chSend" aria-label="' + send + '"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.500 20.500 21.500 12 3.500 3.500 5 10.500 14 12 5 13.500z"/></svg></button></div>' : "");
+    (c.typed ? '<div class="dmbox"><div class="in2"><textarea id="chText" rows="1" maxlength="1000" aria-label="' + write + '" placeholder="' + write + '"></textarea>' + (c.files && c.files.types.some(x => x === "jpg" || x === "pdf") ? '<button class="iconbtn" data-a="chFile" aria-label="' + add + '">📎</button>' : "") + '</div><button class="dmsend" data-a="chSend" aria-label="' + send + '"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.500 20.500 21.500 12 3.500 3.500 5 10.500 14 12 5 13.500z"/></svg></button></div>' : "");
 }
 let chatTold = 0;
 // Puts what is written in the box, makes the box as high as its lines, and offers ready messages only while it is empty.
@@ -2895,9 +2895,10 @@ ACT.chFile = () => {
     if (!chatErr) chatFile = f;
     chatDraw();
   };
+  const may = chatNow.files.types;
   choices(L("Send a photo or file", "ছবি বা ফাইল পাঠাও"), [
-    ["🖼️ " + L("Photo", "ছবি"), () => pickPhoto(d => got(d && { name: "photo.jpg", data: d, image: true }))],
-    ["📄 PDF", () => pickPdf(chatNow.files.mb, got)]
+    ...(may.includes("jpg") ? [["🖼️ " + L("Photo", "ছবি"), () => pickPhoto(d => got(d && { name: "photo.jpg", data: d, image: true }))]] : []),
+    ...(may.includes("pdf") ? [["📄 PDF", () => pickPdf(chatNow.files.mb, got)]] : [])
   ]);
 };
 // Asks for a PDF. The phone's own picker says when a file is too large by sending its name alone.

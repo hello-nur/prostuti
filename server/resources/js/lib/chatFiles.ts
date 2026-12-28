@@ -9,7 +9,10 @@ const side = 1600;
 
 /** The accept list of the file picker. Any picture the browser can open will do, because it is sent as a JPEG. */
 export const acceptFiles = (rules: FileRules) =>
-    ['image/*', ...rules.types.filter((x) => !['jpg', 'jpeg', 'png'].includes(x)).map((x) => `.${x}`)].join(',');
+    [
+        ...(rules.types.includes('jpg') ? ['image/*'] : []),
+        ...rules.types.filter((x) => !['jpg', 'jpeg', 'png'].includes(x)).map((x) => `.${x}`),
+    ].join(',');
 
 /** Makes a photo small before it is sent, which saves mobile data and leaves out where it was taken. */
 async function shrink(file: File): Promise<File> {
@@ -34,6 +37,7 @@ async function shrink(file: File): Promise<File> {
 export async function readyFile(file: File, rules: FileRules): Promise<File | 'type' | 'size'> {
     let out = file;
     if (file.type.startsWith('image/')) {
+        if (!rules.types.includes('jpg')) return 'type';
         try {
             out = await shrink(file);
         } catch {

@@ -140,14 +140,20 @@ async function run(browser) {
     await boss.screenshot({ path: `${OUT}/bubble-admin.png` });
     await boss.getByLabel('Friends can type to each other').check();
     await boss.getByLabel('Students and teachers can type to each other').check();
+    await boss.getByRole('tab', { name: /^Photos and files/ }).click();
     await boss.getByLabel('Friends can send photos and files').check();
     await boss.getByLabel('Students and teachers can send photos and files').check();
+    await shot(boss, 'admin-chat-files');
+    await boss.getByRole('tab', { name: /^Limits/ }).click();
     await boss
         .getByRole('group', { name: /Free students/ })
         .getByLabel('Largest file (MB)')
         .fill('1');
     await boss.getByRole('button', { name: 'Save chat rules' }).click();
     await expect(boss.getByText('Chat rules saved.')).toBeVisible();
+    await shot(boss, 'admin-chat-limits');
+    await boss.getByRole('tab', { name: /^Who can chat/ }).click();
+    await expect(boss.getByLabel('Friends can type to each other')).toBeChecked();
     await shot(boss, 'admin-chat-rules');
     step('Staff turn typing and files on, and set the free limits');
 
@@ -366,6 +372,7 @@ async function run(browser) {
     await boss.getByRole('button', { name: 'Chat options' }).click();
     await boss.screenshot({ path: `${OUT}/admin-chat-menu.png` });
     await boss.getByRole('link', { name: 'Chat settings for everyone' }).last().click();
+    await boss.getByRole('tab', { name: /^Safety/ }).click();
     await expect(boss.getByLabel(/^Admins can read every chat/)).toBeChecked();
     await rafi.getByRole('button', { name: 'My chat privacy' }).first().click();
     await rafi.screenshot({ path: `${OUT}/web-privacy.png` });
@@ -378,6 +385,46 @@ async function run(browser) {
     await expect(boss.getByText('Yes, chapter 2')).toBeVisible();
     step('Online, last seen, own privacy, and an admin who reads every chat');
 
+    // Files are off for everyone, and on for one student an admin chose. What the admin sends opens for the other too.
+    await boss.goto(BASE + '/admin/chat-settings');
+    await boss.getByRole('tab', { name: /^Photos and files/ }).click();
+    await boss.getByLabel('Friends can send photos and files').uncheck();
+    await boss.getByLabel('Students and teachers can send photos and files').uncheck();
+    await boss.getByRole('tab', { name: /^Chosen people/ }).click();
+    await boss.getByRole('tab', { name: /^Photos and files/ }).click();
+    await expect(boss.getByText('You have changes that are not saved yet.')).toBeVisible();
+    await boss.getByRole('button', { name: 'Save chat rules' }).click();
+    await expect(boss.getByText('Chat rules saved.')).toBeVisible();
+    await expect(boss.getByText('You have changes that are not saved yet.')).toHaveCount(0);
+    await boss.getByRole('tab', { name: /^Chosen people/ }).click();
+    await boss.getByLabel('Search by name').fill('Rafi');
+    await boss.getByRole('button', { name: 'Search', exact: true }).last().click();
+    await boss.getByLabel('Photos and files of Rafi Hasan').selectOption('yes');
+    await boss.getByLabel('Largest file (MB)').fill('3');
+    await boss.getByRole('button', { name: 'Save Rafi Hasan' }).click();
+    await expect(boss.getByText('Saved for Rafi Hasan.')).toBeVisible();
+    await expect(boss.getByLabel('Photos and files of Rafi Hasan')).toHaveCount(2);
+    await shot(boss, 'admin-chat-people');
+    await boss.setViewportSize(PHONE.viewport);
+    await shot(boss, 'admin-chat-people-phone');
+    await boss.setViewportSize(DESK.viewport);
+    await boss.goto(BASE + '/admin/chats');
+    await boss.getByRole('link', { name: /Miftahul Jannat/ }).click();
+    await boss
+        .getByLabel('Send a photo or file')
+        .first()
+        .setInputFiles({ name: 'routine.png', mimeType: 'image/png', buffer: Buffer.from(photo, 'base64') });
+    await boss.getByRole('button', { name: 'Send', exact: true }).click();
+    await expect(boss.getByText(/^Will be deleted on/)).toBeVisible();
+    await app.goto(APP);
+    await app.locator('.bubble').click();
+    await app.locator('[data-a="chOpen"]', { hasText: 'Prostuti Owner' }).click();
+    await expect.poll(() => app.locator('[role=log] img').evaluate((i) => i.naturalWidth)).toBe(1600);
+    await expect(app.locator('[data-a="chFile"]')).toHaveCount(0);
+    await app.screenshot({ path: `${OUT}/app-admin-file.png` });
+    await rafi.goto(BASE + '/dashboard');
+    step('An admin chooses who sends files, and a student opens what the admin sends');
+
     // The floating button is on every page but the chats, and says how many have something new.
     const bubble = rafi.getByRole('link', { name: 'Messages, 1 new', exact: true });
     await rafi.goto(BASE + '/dashboard');
@@ -389,6 +436,8 @@ async function run(browser) {
     await bubble.click();
     await expect(rafi).toHaveURL(/\/chats$/);
     await expect(bubble).toHaveCount(0);
+    await rafi.getByRole('link', { name: /Salma Akter/ }).click();
+    await expect(rafi.getByLabel('Send a photo or file').first()).toBeAttached(); // chosen above
     step('The floating button opens the chats');
 
     // Older messages come in above, and what was being read stays in sight.

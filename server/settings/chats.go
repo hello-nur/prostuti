@@ -1,7 +1,22 @@
 package settings
 
+import "slices"
+
 // ChatMaxMB is the largest file size an admin can allow.
 const ChatMaxMB = 20
+
+// ChatKeepDays is the longest a reported file or message may wait for staff after its time, as the privacy page says.
+const ChatKeepDays = 7
+
+// The kinds of files an admin can allow.
+const (
+	ChatPhotos = "photos"
+	ChatPDF    = "pdf"
+	ChatOffice = "office"
+	ChatPlain  = "text"
+)
+
+var ChatFileKinds = []string{ChatPhotos, ChatPDF, ChatOffice, ChatPlain}
 
 // ChatPlan is how much someone may send in a chat, and how long it stays.
 type ChatPlan struct {
@@ -32,18 +47,27 @@ type Chats struct {
 	// they send ready-made messages only.
 	TypedFriends  bool `json:"typed_friends"`
 	TypedTeachers bool `json:"typed_teachers"`
-	// FilesFriends and FilesTeachers let them send photos and files, only where they may also type.
+	// AdminYoung lets admins write their own words and send files to Class 1–5 students, who still answer with ready-made
+	// messages.
+	AdminYoung bool `json:"admin_young"`
+	// FilesFriends and FilesTeachers let them send photos and files, only where they may also type. An admin's own files
+	// follow Admin.Files alone, and a person an admin chose follows their ChatAllowance.
 	FilesFriends  bool `json:"files_friends"`
 	FilesTeachers bool `json:"files_teachers"`
-	// KeepReported keeps a reported file or message past its time until staff have checked it, for some days at most.
+	// TypesStudents and TypesStaff are the kinds of files each may send.
+	TypesStudents []string `json:"types_students"`
+	TypesStaff    []string `json:"types_staff"`
+	// KeepReported keeps a reported file or message past its time until staff have checked it, for KeepDays at most.
 	KeepReported bool `json:"keep_reported"`
+	KeepDays     int  `json:"keep_days"`
 	// ReadAll lets staff who check chats read every chat. The chat says so, and only messages sent after that are read.
 	ReadAll bool `json:"read_all"`
-	// Free and Premium are the limits of students on each plan, and Team those of teachers and other staff. What someone
-	// sends follows their own plan at that moment.
+	// Free and Premium are the limits of students on each plan, Team those of teachers and other staff, and Admin
+	// those of admins: everyone who holds the chats.answer permission. What someone sends follows their own plan then.
 	Free    ChatPlan `json:"free"`
 	Premium ChatPlan `json:"premium"`
 	Team    ChatPlan `json:"team"`
+	Admin   ChatPlan `json:"admin"`
 	// The messages sent with one tap: between friends, from a student to a teacher, and from a teacher to a student.
 	ReadyFriends []ReadyMessage `json:"ready_friends"`
 	ReadyStudent []ReadyMessage `json:"ready_student"`
@@ -53,10 +77,12 @@ type Chats struct {
 // DefaultChats keeps typing and files off for students until someone on the team checks reported messages every day.
 func DefaultChats() Chats {
 	return Chats{
-		Friends: true, Teachers: true, Admins: true, Students: true, Staff: true, KeepReported: true, ReadAll: true,
+		Friends: true, Teachers: true, Admins: true, Students: true, Staff: true, KeepReported: true, KeepDays: ChatKeepDays, ReadAll: true,
+		TypesStudents: []string{ChatPhotos, ChatPDF}, TypesStaff: slices.Clone(ChatFileKinds),
 		Free:    ChatPlan{PerDay: 200, Files: true, FilesPerDay: 10, FileMB: 5, FileHours: 24},
 		Premium: ChatPlan{PerDay: 1000, Files: true, FilesPerDay: 50, FileMB: 10, FileHours: 24},
 		Team:    ChatPlan{PerDay: 1000, Files: true, FilesPerDay: 100, FileMB: 10, FileHours: 24},
+		Admin:   ChatPlan{PerDay: 5000, Files: true, FilesPerDay: 500, FileMB: ChatMaxMB, FileHours: 24},
 		ReadyFriends: []ReadyMessage{
 			{"Hi! How is your study going?", "কেমন আছ? পড়াশোনা কেমন চলছে?"},
 			{"Let's practise together", "চলো একসাথে অনুশীলন করি"},

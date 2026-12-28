@@ -730,7 +730,7 @@ const places: AdminPlace[] = [
                 href: '/admin/chat-settings',
                 label: 'Chat settings',
                 labelBn: 'চ্যাটের সেটিংস',
-                hint: 'Who can chat, typing, files, free and premium limits',
+                hint: 'Who can chat, files, chosen people, limits, safety',
                 icon: 'chat',
                 tone: 'blue',
                 needs: ['chats.check'],

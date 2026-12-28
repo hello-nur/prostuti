@@ -97,3 +97,18 @@ type ChatFile struct {
 	CreatedAt time.Time  `json:"created_at"`
 	UpdatedAt time.Time  `json:"updated_at"`
 }
+
+// ChatAllowance is what an admin decided for one person about photos and files in chats, over the rule for everyone.
+type ChatAllowance struct {
+	ID     int64 `json:"id"`
+	UserID int64 `json:"user_id"`
+	// Files lets them send photos and files, or never.
+	Files bool `json:"files"`
+	// A nil limit follows their plan.
+	FilesPerDay *int      `json:"files_per_day"`
+	FileMB      *int      `json:"file_mb" db:"file_mb"`
+	FileHours   *int      `json:"file_hours"`
+	SetBy       *int64    `json:"set_by"`
+	CreatedAt   time.Time `json:"created_at"`
+	UpdatedAt   time.Time `json:"updated_at"`
+}
