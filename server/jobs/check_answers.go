@@ -26,7 +26,7 @@ type CheckAnswers struct{}
 func (CheckAnswers) JobName() string { return "questions.check-answers" }
 
 func (CheckAnswers) JobOptions() queue.Options {
-	return queue.Options{Tries: 1, Timeout: checkTimeout}
+	return queue.Options{Tries: 1, Timeout: actions.AnswerCheckTimeout}
 }
 
 const (
@@ -42,50 +42,69 @@ func QueueAnswerChecks(ctx context.Context) error {
 	if err != nil || !client.Configured() {
 		return err
 	}
-	waiting, err := model.Query[models.AnswerCheck]().WhereEq("result", models.CheckWaiting).Exists(ctx)
+	waiting, err := actions.AnswersWait(ctx)
 	if err != nil || !waiting {
 		return err
 	}
-	_, err = queue.Dispatch(ctx, CheckAnswers{})
+
+	return StartAnswerChecks(ctx)
+}
+
+// StartAnswerChecks asks the worker to go on with the queue.
+func StartAnswerChecks(ctx context.Context) error {
+	if err := actions.AnswerRunAsked(ctx); err != nil {
+		return err
+	}
+	_, err := queue.Dispatch(ctx, CheckAnswers{})
 
 	return err
 }
 
 func (CheckAnswers) Handle(ctx context.Context) error {
 	more := false
-	_, err := cache.Lock("questions.check-answers", checkTimeout).Run(ctx, func(ctx context.Context) error {
-		client, err := services.AI(ctx)
-		if err != nil || !client.Configured() {
-			return err
-		}
-		cfg, err := settings.Get(ctx)
+	_, err := cache.Lock("questions.check-answers", actions.AnswerCheckTimeout).Run(ctx, func(ctx context.Context) error {
+		finish, err := actions.StartAnswerRun(ctx)
 		if err != nil {
 			return err
 		}
-		for range answerRounds {
-			if over, err := actions.PoolOverBudget(ctx, client, cfg.Pool); err != nil || over {
-				return err
-			}
-			if err := actions.PoolTurn(ctx, cfg.Pool); err != nil {
-				if errors.Is(err, actions.ErrPoolDay) {
-					return nil
-				}
-				return err
-			}
-			if left, err := checkAnswers(ctx, client); err != nil || !left {
-				return err
-			}
-		}
-		more = true
+		left, stop, err := runAnswers(ctx)
+		more = left
 
-		return nil
+		return errors.Join(err, finish(stop, err))
 	})
 	if err != nil || !more {
 		return err
 	}
-	_, err = queue.Dispatch(ctx, CheckAnswers{})
 
-	return err
+	return StartAnswerChecks(ctx)
+}
+
+// runAnswers checks a few rounds of questions. It reports whether to go on at once, and else what stopped it, if anything did.
+func runAnswers(ctx context.Context) (bool, actions.AnswerStop, error) {
+	client, err := services.AI(ctx)
+	if err != nil || !client.Configured() {
+		return false, actions.AnswerNoKey, err
+	}
+	cfg, err := settings.Get(ctx)
+	if err != nil {
+		return false, "", err
+	}
+	for range answerRounds {
+		if over, err := actions.PoolOverBudget(ctx, client, cfg.Pool); err != nil || over {
+			return false, actions.AnswerMonth, err
+		}
+		if err := actions.AnswerTurn(ctx, cfg.Pool); err != nil {
+			if errors.Is(err, actions.ErrPoolDay) {
+				return false, actions.AnswerDay, nil
+			}
+			return false, "", err
+		}
+		if left, err := checkAnswers(ctx, client); err != nil || !left {
+			return false, "", err
+		}
+	}
+
+	return true, "", nil
 }
 
 // checkAnswers checks the next questions of one subject and reports whether there were any.

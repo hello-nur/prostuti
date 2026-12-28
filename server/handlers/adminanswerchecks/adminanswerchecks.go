@@ -10,7 +10,6 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
-	"go.laravel.com/queue"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -64,6 +63,9 @@ func Index(r *web.Request) *web.Response {
 		"subjects": inertia.Lazy(subjects),
 		"groups": inertia.Lazy(func(ctx context.Context) (map[string]int, error) {
 			return actions.AnswersToCheck(ctx, filters.SubjectID)
+		}),
+		"queue": inertia.Lazy(func(ctx context.Context) (*actions.AnswerQueue, error) {
+			return actions.AnswerQueueNow(ctx, client.Configured())
 		}),
 		"counts": inertia.Lazy(counts), "checks": inertia.Lazy(fixes),
 	})
@@ -127,7 +129,7 @@ func Store(r *web.Request) *web.Response {
 	if queued == 0 {
 		return web.Invalid("count", "No question of this kind is left to check.")
 	}
-	if _, err := queue.Dispatch(r, jobs.CheckAnswers{}); err != nil {
+	if err := jobs.StartAnswerChecks(r); err != nil {
 		return web.Fail(err)
 	}
 	if err := actions.Audit(r, "questions.answers_checked", "", 0, map[string]any{"group": form.Group, "questions": queued}); err != nil {

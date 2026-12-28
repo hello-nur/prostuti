@@ -343,14 +343,32 @@ func PoolOverBudget(ctx context.Context, client *ai.Client, p settings.Pool) (bo
 // ErrPoolDay means pools have used their share of the day.
 var ErrPoolDay = errors.New("the pools' share of today's AI tokens is used up: they go on when it frees up")
 
+// dayPurposes count towards the tokens a day of pools. Reading textbooks is left out: Gemini does it, and the limit a day
+// that students share is Groq's.
+var dayPurposes = []string{ai.PoolWrite, ai.PoolExamine, ai.PackCheck, ai.PackExplain}
+
+// poolDaySpent reports whether the pools' own work must stop for today. While questions wait that staff sent to the AI, it
+// leaves them the last quarter of the day's tokens, or they would hardly get a turn.
 func poolDaySpent(ctx context.Context, p settings.Pool) (bool, error) {
 	if p.DailyTokens <= 0 {
 		return false, nil
 	}
-	// Reading textbooks is left out: Gemini does it, and the limit a day that students share is Groq's.
-	used, err := poolTokensSince(ctx, date.Now(ctx).Add(-24*time.Hour), ai.PoolWrite, ai.PoolExamine, ai.PackCheck, ai.PackExplain)
+	waiting, err := AnswersWait(ctx)
+	if err != nil {
+		return false, err
+	}
+	share := p.DailyTokens
+	if waiting {
+		share -= share / 4
+	}
 
-	return used >= p.DailyTokens, err
+	return daySpent(ctx, share)
+}
+
+func daySpent(ctx context.Context, share int) (bool, error) {
+	used, err := poolTokensSince(ctx, date.Now(ctx).Add(-24*time.Hour), dayPurposes...)
+
+	return used >= share, err
 }
 
 // CheckDaySpent reports whether checking the questions of packs has used its share of the day: half of what pools may use, so
@@ -387,6 +405,22 @@ func PoolTurn(ctx context.Context, p settings.Pool) error {
 	if spent, err := poolDaySpent(ctx, p); err != nil || spent {
 		return cmp.Or(err, ErrPoolDay)
 	}
+
+	return letStudentsFirst(ctx)
+}
+
+// AnswerTurn is PoolTurn for the questions staff sent to the AI, which may use all of the day's tokens.
+func AnswerTurn(ctx context.Context, p settings.Pool) error {
+	if p.DailyTokens > 0 {
+		if spent, err := daySpent(ctx, p.DailyTokens); err != nil || spent {
+			return cmp.Or(err, ErrPoolDay)
+		}
+	}
+
+	return letStudentsFirst(ctx)
+}
+
+func letStudentsFirst(ctx context.Context) error {
 	for waited := time.Duration(0); waited < studentsFirst; waited += 5 * time.Second {
 		busy, err := model.Query[models.Attempt]().WhereEq("ai_status", models.AIPending).
 			WhereGe("created_at", date.Now(ctx).Add(-SetLongest)).Exists(ctx)
