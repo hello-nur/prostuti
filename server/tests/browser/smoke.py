@@ -171,9 +171,11 @@ with sync_playwright() as p:
     lesson.click()
     expect(page.locator("article h1", has_text=name)).to_be_visible()
     step("A book on the shelf opens at its chapters, and a lesson opens as text")
-    page.locator("a[href$='?lesson=3']").last.click()
-    page.locator("a[href$='?lesson=4']").last.click()
-    expect(page.locator("p:visible", has_text=re.compile("^2 of \\d+ lessons read$"))).to_be_visible()
+    for lesson in [3, 4]:
+        page.get_by_role("link", name=re.compile("^Next lesson")).click()
+        page.wait_for_url(re.compile(f"lesson={lesson}$"))
+    # The numbers are in the book's own digits.
+    expect(page.locator("p:visible", has_text=re.compile("^[2২] of \\S+ lessons read$"))).to_be_visible()
     activity = page.get_by_role("region", name="Step by step")
     first = activity.locator("img").get_attribute("src")
     activity.get_by_role("button", name=re.compile("Next step")).click()
