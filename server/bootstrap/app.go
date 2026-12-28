@@ -146,10 +146,11 @@ func share(r *web.Request) (inertia.Props, error) {
 	}
 
 	props := inertia.Props{
-		"name":        config.From(r).App.Name,
+		"name":        cfg.Website.NameEn,
 		"status":      r.Session().Get("status"),
 		"auth":        map[string]any{"user": nil},
 		"site":        cfg.Site(),
+		"brand":       look.BrandOf(r, cfg.Website),
 		"studyAI":     actions.StudyAIOn(r),
 		"ieltsForAll": cfg.IELTSForAll,
 		"lang":        lang.Of(r),

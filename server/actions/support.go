@@ -128,7 +128,7 @@ func notifyTicketReply(ctx context.Context, ticket *models.SupportTicket, by *mo
 
 	return Notify(ctx, []int64{*ticket.UserID}, Note{
 		Kind: models.NoteSupport, TitleEn: "We answered your report", TitleBn: "তোমার রিপোর্টের উত্তর এসেছে",
-		BodyEn: "Prostuti team: " + text, BodyBn: "প্রস্তুতি টিম: " + text, URL: TicketPage(ticket.ID),
+		BodyEn: SiteName(ctx).En("Prostuti team: ") + text, BodyBn: SiteName(ctx).Bn("প্রস্তুতি টিম: ") + text, URL: TicketPage(ticket.ID),
 	})
 }
 

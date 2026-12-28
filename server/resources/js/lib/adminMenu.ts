@@ -551,6 +551,28 @@ const places: AdminPlace[] = [
         items: [
             {
                 group: 'site',
+                href: '/admin/website',
+                label: 'Name and logo',
+                labelBn: 'নাম ও লোগো',
+                hint: 'The website’s name, logo, tab icon and address',
+                icon: 'flag',
+                tone: 'amber',
+                needs: ['website.edit'],
+                also: 'settings website app name favicon icon brand facebook youtube',
+            },
+            {
+                group: 'accounts',
+                href: '/admin/account',
+                label: 'My account',
+                labelBn: 'আমার অ্যাকাউন্ট',
+                hint: 'Your own name, picture, email, number and password',
+                icon: 'user',
+                tone: 'green',
+                needs: ['dashboard.view'],
+                also: 'profile details phone password two-factor',
+            },
+            {
+                group: 'site',
                 href: '/admin/settings?section=site',
                 label: 'Notice and contacts',
                 labelBn: 'নোটিশ ও যোগাযোগ',

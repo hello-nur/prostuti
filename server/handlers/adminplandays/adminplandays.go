@@ -72,7 +72,7 @@ func Store(r *web.Request) *web.Response {
 	if err := actions.TellFreeDays(r, user.ID, plan, form.Days, ends); err != nil {
 		return web.Fail(err)
 	}
-	en, _ := actions.PlanName(plan)
+	en, _ := actions.PlanName(r, plan)
 	inertia.Flash(r, "toast", fmt.Sprintf("%s has %s for %d more days.", user.Name, en, form.Days))
 
 	return web.Back()

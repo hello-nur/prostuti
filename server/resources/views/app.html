@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="{{or .Props.lang "en"}}" data-theme="{{or .Props.theme "auto"}}" data-color="{{or .Props.panelColor "green"}}" data-font="{{or .Props.siteFont "standard"}}">
+<html lang="{{or .Props.lang "en"}}" data-theme="{{or .Props.theme "auto"}}" data-color="{{or .Props.panelColor "green"}}" data-font="{{or .Props.siteFont "standard"}}"{{with .Props.brand}} data-name-en="{{.NameEn}}" data-name-bn="{{.NameBn}}"{{end}}>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-        <link rel="icon" href="/favicon.ico">
+        <link rel="icon" href="{{with .Props.brand}}{{or .IconURL "/favicon.ico"}}{{else}}/favicon.ico{{end}}">
         <link rel="manifest" href="/manifest.json">
         <meta name="theme-color" content="#3fbf8f">
-        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+        <link rel="apple-touch-icon" href="{{with .Props.brand}}{{or .PhoneIconURL "/icons/apple-touch-icon.png"}}{{else}}/icons/apple-touch-icon.png{{end}}">
         <meta name="apple-mobile-web-app-capable" content="yes">
-        <meta name="apple-mobile-web-app-title" content="Prostuti">
+        <meta name="apple-mobile-web-app-title" content="{{with .Props.brand}}{{.NameEn}}{{else}}Prostuti{{end}}">
         {{viteReactRefresh}}
         {{vite "resources/js/app.tsx" (print "resources/js/pages/" .Component ".tsx")}}
         {{.Head}}

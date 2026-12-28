@@ -39,7 +39,7 @@ func Edit(r *web.Request) *web.Response {
 			r.Session().Put(pendingSecret, secret)
 		}
 		props["secret"] = secret
-		props["url"] = twofactor.URL("Prostuti", user.Contact(), secret)
+		props["url"] = twofactor.URL(cfg.Website.NameEn, user.Contact(), secret)
 	}
 
 	return inertia.Render("TwoFactor/Edit", props)

@@ -1,3 +1,4 @@
+import { siteName } from '@/lib/brand';
 import { router, useForm } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
@@ -255,8 +256,8 @@ export default function CostsPage({
         <AdminLayout title="Costs and sponsors">
             <h1 className="text-2xl font-bold">Costs and sponsors · খরচ ও স্পনসর</h1>
             <p className="mt-1 text-sm text-mute">
-                What Prostuti cost each Bangladesh day: AI tokens by feature, SMS parts sent and the monthly server bill
-                spread over the month, at the prices below.
+                What {siteName} cost each Bangladesh day: AI tokens by feature, SMS parts sent and the monthly server
+                bill spread over the month, at the prices below.
             </p>
 
             <div className="mt-6 grid gap-3 sm:grid-cols-3">

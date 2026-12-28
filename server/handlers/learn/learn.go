@@ -41,6 +41,8 @@ type page struct {
 	Look look.Look
 	// Site is what the footer shows, the same as SiteFooter in resources/js/components/SiteChrome.tsx.
 	Site map[string]any
+	// Brand is the site's name and logo, as in components/Logo.tsx.
+	Brand look.Brand
 }
 
 // Say picks a menu text in the visitor's language.
@@ -68,12 +70,17 @@ func pageOf(r *web.Request, crumbs ...crumb) page {
 		cfg = settings.Defaults()
 	}
 
-	return page{Crumbs: crumbs, SignedIn: signedIn(r), Language: lang.Of(r), Look: look.Of(r), Site: cfg.Site()}
+	return page{Crumbs: crumbs, SignedIn: signedIn(r), Language: lang.Of(r), Look: look.Of(r), Site: cfg.Site(), Brand: look.BrandOf(r, cfg.Website)}
 }
 
 // show draws a page whole for visitors and search engines. Someone signed in gets the same content inside the layout of
 // every other page, so their menu stays.
 func show(r *web.Request, name string, about head.Head, data any) *web.Response {
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	about.TitleTemplate, about.Description = cfg.Website.En(about.TitleTemplate), cfg.Website.En(about.Description)
 	head.Merge(r, about)
 	if !signedIn(r) {
 		return web.View(name, data)

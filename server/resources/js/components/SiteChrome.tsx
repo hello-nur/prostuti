@@ -2,8 +2,9 @@ import LanguageSwitch from '@/components/LanguageSwitch';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import Logo from '@/components/Logo';
-import { t } from '@/lib/lang';
-import type { SharedProps } from '@/types';
+import { say, t } from '@/lib/lang';
+import { useBrand } from '@/lib/useBrand';
+import type { Brand, SharedProps } from '@/types';
 
 function useShared() {
     const page = usePage<Partial<SharedProps>>();
@@ -100,9 +101,32 @@ export function SiteHeader({ onStage = false }: { onStage?: boolean }) {
     );
 }
 
+function SiteDetails({ brand }: { brand: Brand }) {
+    const pages = [
+        ['Facebook', brand.facebook],
+        ['YouTube', brand.youtube],
+    ].filter(([, href]) => href);
+
+    return (
+        <>
+            {brand.address && <p className="mt-2 max-w-xs text-sm">{brand.address}</p>}
+            {pages.length > 0 && (
+                <p className="mt-2 flex gap-4 text-sm">
+                    {pages.map(([name, href]) => (
+                        <a key={name} href={href} rel="noopener" target="_blank" className="hover:text-band-ink">
+                            {name}
+                        </a>
+                    ))}
+                </p>
+            )}
+        </>
+    );
+}
+
 /** The public site footer: links, support contacts and the year. */
 export function SiteFooter() {
     const { user, site } = useShared();
+    const brand = useBrand();
     const link = 'hover:text-band-ink';
 
     return (
@@ -110,7 +134,8 @@ export function SiteFooter() {
             <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-12 sm:px-8 md:flex-row md:items-start md:justify-between">
                 <div>
                     <Logo onBand className="text-band-ink" />
-                    <p className="mt-3 max-w-xs text-sm">{t('Free exam preparation for students in Bangladesh.')}</p>
+                    <p className="mt-3 max-w-xs text-sm">{say(brand.tagline_en, brand.tagline_bn)}</p>
+                    <SiteDetails brand={brand} />
                 </div>
                 <nav aria-label={t('Footer')} className="grid grid-cols-2 gap-x-12 gap-y-2 text-sm">
                     {user ? (

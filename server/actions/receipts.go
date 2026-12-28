@@ -235,7 +235,7 @@ func TellLatePayments(ctx context.Context) error {
 		if p.UserID == nil {
 			continue
 		}
-		en, bn := PlanName(p.Plan)
+		en, bn := PlanName(ctx, p.Plan)
 		err := NotifyStaff(ctx, permissions.PaymentsManage, 0, Note{
 			Kind: models.NoteStaff, URL: PaymentsPage, Dedupe: fmt.Sprintf("payment-late:%d", p.ID),
 			TitleEn: "A payment was not found", TitleBn: "একটি পেমেন্ট পাওয়া যায়নি",

@@ -165,7 +165,7 @@ func RemoveChat(ctx context.Context, message *models.ChatMessage) error {
 // WarnChat tells the writer of a removed message that the team read it.
 func WarnChat(ctx context.Context, userID int64) error {
 	return Notify(ctx, []int64{userID}, Note{
-		Kind: models.NoteAccount, TitleEn: "A warning from the Prostuti team", TitleBn: "প্রস্তুতি টিমের সতর্কবার্তা",
+		Kind: models.NoteAccount, TitleEn: SiteName(ctx).En("A warning from the Prostuti team"), TitleBn: SiteName(ctx).Bn("প্রস্তুতি টিমের সতর্কবার্তা"),
 		BodyEn: "We removed a message you sent in a chat. Please be kind and safe with everyone. If it happens again, your account may be blocked.",
 		BodyBn: "চ্যাটে পাঠানো একটি বার্তা আমরা সরিয়ে দিয়েছি। সবার সাথে সদয় ও নিরাপদ আচরণ করা জরুরি। আবার হলে অ্যাকাউন্ট বন্ধ হতে পারে।",
 		URL:    "/inbox",

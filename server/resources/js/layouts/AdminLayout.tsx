@@ -1,3 +1,4 @@
+import { siteName } from '@/lib/brand';
 import { Head, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import AdminHeader from '@/components/AdminHeader';
@@ -17,7 +18,7 @@ export default function AdminLayout({ title, children }: { title: string; childr
 
     return (
         <div className="student min-h-dvh pb-[var(--tabbar)] lg:pb-0 lg:pl-24 print:p-0">
-            <Head title={`${title} · Prostuti admin`} />
+            <Head title={`${title} · ${siteName} admin`} />
             <AdminSideMenu />
             <AdminHeader />
             <main className="mx-auto max-w-6xl px-4 pt-3 pb-10 print:max-w-none print:p-0">

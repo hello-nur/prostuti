@@ -4,10 +4,10 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-        <link rel="icon" href="/favicon.ico">
+        <link rel="icon" href="{{or .Brand.IconURL "/favicon.ico"}}">
         <link rel="manifest" href="/manifest.json">
         <meta name="theme-color" content="#3fbf8f">
-        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+        <link rel="apple-touch-icon" href="{{or .Brand.PhoneIconURL "/icons/apple-touch-icon.png"}}">
         {{head}}
         {{vite "resources/css/app.css"}}
     </head>
@@ -15,7 +15,7 @@
         {{/* The same header and footer as SiteHeader and SiteFooter in resources/js/components/SiteChrome.tsx. Change both together; a test compares them. */}}
         <header lang="{{.Language}}" class="site-header relative z-10 bg-band text-band-ink print:hidden">
             <div class="site-bar mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-5 sm:gap-4 sm:px-8">
-                <a href="/" aria-label="{{.Say "Prostuti home" "প্রস্তুতির হোম"}}" class="rounded-lg focus-visible:outline-2 focus-visible:outline-current">{{template "logo"}}</a>
+                <a href="/" aria-label="{{.Say "Prostuti home" "প্রস্তুতির হোম"}}" class="rounded-lg focus-visible:outline-2 focus-visible:outline-current">{{template "logo" .Brand}}</a>
                 <nav aria-label="{{.Say "Sections" "পাতার অংশ"}}" class="site-bar-more hidden items-center gap-7 text-sm font-medium md:flex">
                     <a href="/#classes" class="text-band-mute transition hover:text-band-ink">{{.Say "Your class" "তোমার ক্লাস"}}</a>
                     <a href="/#account" class="text-band-mute transition hover:text-band-ink">{{.Say "What’s inside" "যা যা আছে"}}</a>
@@ -40,8 +40,9 @@
         <footer lang="{{.Language}}" class="bg-band-deep text-band-mute print:hidden">
             <div class="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-12 sm:px-8 md:flex-row md:items-start md:justify-between">
                 <div>
-                    {{template "logo"}}
-                    <p class="mt-3 max-w-xs text-sm">{{.Say "Free exam preparation for students in Bangladesh." "বাংলাদেশের শিক্ষার্থীদের জন্য ফ্রি পরীক্ষার প্রস্তুতি।"}}</p>
+                    {{template "logo" .Brand}}
+                    <p class="mt-3 max-w-xs text-sm">{{.Say .Brand.TaglineEn .Brand.TaglineBn}}</p>
+                    {{template "details" .Brand}}
                 </div>
                 <nav aria-label="{{.Say "Footer" "নিচের মেনু"}}" class="grid grid-cols-2 gap-x-12 gap-y-2 text-sm">
                     <a href="/register" class="hover:text-band-ink">{{.Say "Create account" "অ্যাকাউন্ট খুলুন"}}</a>
@@ -64,7 +65,7 @@
                     </div>
                 {{end}}
             </div>
-            <p class="border-t border-white/10 py-5 text-center text-xs">© {{now.Year}} {{.Say "Prostuti" "প্রস্তুতি"}}</p>
+            <p class="border-t border-white/10 py-5 text-center text-xs">© {{now.Year}} {{.Say .Brand.NameEn .Brand.NameBn}}</p>
         </footer>
         <script>
             (() => {
@@ -88,7 +89,16 @@
 {{block "content" .}}{{end}}
 {{end}}
 
+{{/* The same as components/Logo.tsx on a band, and SiteDetails in SiteChrome.tsx. */}}
 {{define "logo"}}<span class="inline-flex items-center gap-2 font-bold tracking-tight whitespace-nowrap text-band-ink">
-    <span class="grid size-8 place-items-center rounded-lg bg-paper text-base text-band" lang="bn">প্র</span>
-    <span>Prostuti <span class="font-normal text-band-mute" lang="bn">প্রস্তুতি</span></span>
+    {{if and .LogoURL .LogoDarkURL}}<img src="{{.LogoDarkURL}}" alt="{{if not .ShowName}}{{.NameEn}}{{end}}" class="h-9 w-auto max-w-40 max-sm:max-w-24 object-contain">
+    {{else if .LogoURL}}<img src="{{.LogoURL}}" alt="{{if not .ShowName}}{{.NameEn}}{{end}}" class="h-9 w-auto max-w-40 max-sm:max-w-24 rounded-lg bg-white object-contain p-1">
+    {{else}}<span class="grid size-8 place-items-center rounded-lg bg-paper text-base text-band" lang="bn">{{.Letters}}</span>{{end}}
+    {{if or .ShowName (not .LogoURL)}}<span class="truncate {{if .LogoURL}}max-sm:max-w-19{{else}}max-sm:max-w-36{{end}}">{{.NameEn}}{{if ne .NameEn .NameBn}} <span class="font-normal text-band-mute{{if .LogoURL}} max-sm:hidden{{end}}" lang="bn">{{.NameBn}}</span>{{end}}</span>{{end}}
 </span>{{end}}
+
+{{define "details"}}{{with .Address}}<p class="mt-2 max-w-xs text-sm">{{.}}</p>{{end}}
+{{if or .Facebook .YouTube}}<p class="mt-2 flex gap-4 text-sm">
+    {{with .Facebook}}<a href="{{.}}" rel="noopener" target="_blank" class="hover:text-band-ink">Facebook</a>{{end}}
+    {{with .YouTube}}<a href="{{.}}" rel="noopener" target="_blank" class="hover:text-band-ink">YouTube</a>{{end}}
+</p>{{end}}{{end}}

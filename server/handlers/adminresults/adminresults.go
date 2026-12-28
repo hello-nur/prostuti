@@ -83,7 +83,7 @@ func Store(r *web.Request) *web.Response {
 		link := "/results"
 		notice := models.Notice{
 			Title:       source.Title + ": result date announced",
-			Body:        "The result comes out on " + source.ResultDate.Format("2 January 2006") + ". Prostuti will post another notice when it is out.",
+			Body:        "The result comes out on " + source.ResultDate.Format("2 January 2006") + actions.SiteName(r).En(". Prostuti will post another notice when it is out."),
 			Link:        &link,
 			PublishedAt: new(date.Now(r)),
 			CreatedBy:   &user.ID,

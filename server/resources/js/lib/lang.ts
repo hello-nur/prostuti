@@ -1,4 +1,5 @@
 import { bn } from '@/lang/bn';
+import { named, namedBn } from '@/lib/brand';
 
 export type Language = 'bn' | 'en';
 
@@ -14,9 +15,10 @@ type Value = string | number | boolean | null | undefined;
 export const language: Language =
     typeof document !== 'undefined' && document.documentElement.lang === 'bn' ? 'bn' : 'en';
 
-/** t shows a text in the student's language. {0}, {1}… in it are filled with the values. */
+/** t shows a text in the student's language. {0}, {1}… in it are filled with the values, and the site's name takes the place of Prostuti. */
 export function t(text: Text, ...values: Value[]): string {
-    const shown: string = language === 'bn' ? bn[text] : text;
+    let shown: string = language === 'bn' ? bn[text] : text;
+    if (text.includes('Prostuti')) shown = language === 'bn' ? namedBn(shown) : named(shown);
     if (!values.length) return shown;
     return shown.replace(/\{(\d+)\}/g, (_, i: string) => {
         const value = values[Number(i)];

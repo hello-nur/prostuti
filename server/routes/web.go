@@ -83,6 +83,7 @@ import (
 	"app/handlers/languages"
 	"app/handlers/leaderboard"
 	"app/handlers/learn"
+	"app/handlers/manifests"
 	"app/handlers/mistakes"
 	"app/handlers/notices"
 	"app/handlers/notificationprefs"
@@ -170,6 +171,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/sheets/{chapter}", sheets.Show).Name("sheets.show").Middleware(middleware.ThrottlePerMinute(30).WithBucket("sheets"))
 	route.Get("/circulars", learn.Circulars).Name("circulars.index")
 	route.Get("/circulars/{circular}", learn.Circular).Name("circulars.show")
+	route.Get("/manifest.json", manifests.Show).Name("manifest")
 	route.Get("/sitemap.xml", sitemap.Show).Name("sitemap")
 	route.Get("/robots.txt", sitemap.Robots).Name("robots")
 	route.Get("/p/{token}", parents.Summary).Name("parent.summary").Middleware(middleware.ThrottlePerMinute(30).WithBucket("parent-summaries"))

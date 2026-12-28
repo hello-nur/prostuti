@@ -10,7 +10,7 @@ import (
 )
 
 func TestDrawMakesASquarePNG(t *testing.T) {
-	out, err := sharecards.Draw(sharecards.Card{Headline: "30-day streak", Detail: "Practised every day for a month on Prostuti", Name: "Rahim Uddin"})
+	out, err := sharecards.Draw(sharecards.Card{Headline: "30-day streak", Detail: "Practised every day for a month on Prostuti", Name: "Rahim Uddin", Site: "Prostuti"})
 	if err != nil {
 		t.Fatal(err)
 	}

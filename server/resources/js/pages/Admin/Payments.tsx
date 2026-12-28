@@ -1,3 +1,4 @@
+import { siteName } from '@/lib/brand';
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { PaymentFilters } from '@/components/admin/PaymentFilters';
@@ -65,7 +66,7 @@ const look: Record<Status, string> = {
     refused: 'bg-bad-soft text-bad',
     refunded: 'bg-line text-mute',
 };
-const planName = { student: 'Prostuti Plus', teacher: 'Teacher Pro' };
+const planName = { student: `${siteName} Plus`, teacher: 'Teacher Pro' };
 const time = (at: string) =>
     new Date(at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Dhaka' });
 

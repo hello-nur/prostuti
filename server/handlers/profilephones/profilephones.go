@@ -73,7 +73,7 @@ func Store(r *web.Request) *web.Response {
 		if !user.HasPassword() {
 			return web.Invalid("phone", "Add a password first, then change your number.")
 		}
-		if err := model.Update(r, user, db.Values{"phone": phone, "phone_verified_at": nil}); err != nil {
+		if err := save(r, user, db.Values{"phone": phone, "phone_verified_at": nil}); err != nil {
 			return web.Fail(err)
 		}
 		lang.Flash(r, "toast", "Your new number is saved.")
@@ -129,7 +129,7 @@ func Update(r *web.Request) *web.Response {
 	if used {
 		return web.Invalid("phone", "This number already has an account.")
 	}
-	if err := model.Update(r, models.CurrentUser(r), db.Values{"phone": phone, "phone_verified_at": date.Now(r)}); err != nil {
+	if err := save(r, models.CurrentUser(r), db.Values{"phone": phone, "phone_verified_at": date.Now(r)}); err != nil {
 		return web.Fail(err)
 	}
 	lang.Flash(r, "toast", "Your new number is saved.")
@@ -142,6 +142,16 @@ func Destroy(r *web.Request) *web.Response {
 	r.Session().Forget(waiting)
 
 	return web.Back()
+}
+
+// save keeps the new number. What staff change is in the audit log.
+func save(r *web.Request, user *models.User, values db.Values) error {
+	old := user.Phone
+	if err := model.Update(r, user, values); err != nil || !user.IsStaff() {
+		return err
+	}
+
+	return actions.Audit(r, "account.phone_changed", "user", user.ID, map[string]any{"from": old, "to": values["phone"]})
 }
 
 func taken(r *web.Request, phone string) (bool, error) {

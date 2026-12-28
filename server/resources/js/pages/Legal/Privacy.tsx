@@ -1,10 +1,11 @@
+import { siteName } from '@/lib/brand';
 import LegalPage from '@/components/LegalPage';
 
 export default function Privacy() {
     return (
         <LegalPage title="Privacy policy" updated="28 December 2026">
             <p>
-                Prostuti is a free exam-preparation service for students in Bangladesh, on the web and in the Android
+                {siteName} is a free exam-preparation service for students in Bangladesh, on the web and in the Android
                 app. Many of our students are under 18, so we collect only what the service needs, and we never sell
                 personal data or show advertising based on it.
             </p>
@@ -30,7 +31,7 @@ export default function Privacy() {
                     recording them.
                 </li>
                 <li>
-                    <strong>Results:</strong> roll numbers you check on Prostuti and results you save to My results.
+                    <strong>Results:</strong> roll numbers you check on {siteName} and results you save to My results.
                 </li>
                 <li>
                     <strong>Contact form:</strong> the name, mobile number or email and message you send us, used only
@@ -61,7 +62,7 @@ export default function Privacy() {
                 </li>
                 <li>To fix wrong questions that students report, and to improve questions using answer statistics.</li>
                 <li>
-                    To see how students study, so that we can improve Prostuti and help a student who is stuck. Staff
+                    To see how students study, so that we can improve {siteName} and help a student who is stuck. Staff
                     who are allowed to can see a student's activity day by day, and who looked is recorded.
                 </li>
                 <li>To send sign-in codes by SMS when you use phone sign-in.</li>
@@ -73,19 +74,19 @@ export default function Privacy() {
                 provider (such as Groq, Google Gemini, Anthropic Claude or OpenAI) to write a reply. Photos of questions
                 and answers, and your IELTS answers and recordings, are sent the same way when you ask AI to explain,
                 mark or score them. We do not send your name, email or phone number with it. AI on your account runs on
-                the keys you save on your profile, or on Prostuti’s own key when we share it with you. We keep your keys
-                encrypted, send each one only to its own service, and use it only for your own requests; you can remove
-                it at any time. On a free plan, a provider may use what is sent to improve its products, so do not write
-                private things to the AI. Questions written for one student may be shown to others, without saying who
-                asked for them.
+                the keys you save on your profile, or on {siteName}’s own key when we share it with you. We keep your
+                keys encrypted, send each one only to its own service, and use it only for your own requests; you can
+                remove it at any time. On a free plan, a provider may use what is sent to improve its products, so do
+                not write private things to the AI. Questions written for one student may be shown to others, without
+                saying who asked for them.
             </p>
 
             <h2>Who can see your data</h2>
             <p>
-                Only Prostuti staff who need it for their role, such as reviewers handling a report or an admin helping
-                with your account. Every staff change is recorded in an audit log. We share data with service providers
-                only to run Prostuti (hosting, SMS and AI providers), and with authorities only when the law requires
-                it.
+                Only {siteName} staff who need it for their role, such as reviewers handling a report or an admin
+                helping with your account. Every staff change is recorded in an audit log. We share data with service
+                providers only to run {siteName} (hosting, SMS and AI providers), and with authorities only when the law
+                requires it.
             </p>
 
             <h2>Private chats</h2>
@@ -122,13 +123,13 @@ export default function Privacy() {
 
             <h2>Students under 18</h2>
             <p>
-                If you are under 18, please use Prostuti with a parent or guardian's knowledge. A guardian can contact
+                If you are under 18, please use {siteName} with a parent or guardian's knowledge. A guardian can contact
                 us to see or delete their child's data.
             </p>
 
             <h2>Changes</h2>
             <p>
-                If we change this policy in a way that matters, we will post a notice in Prostuti before the change
+                If we change this policy in a way that matters, we will post a notice in {siteName} before the change
                 takes effect.
             </p>
         </LegalPage>

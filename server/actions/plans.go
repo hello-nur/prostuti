@@ -94,12 +94,14 @@ func planColumn(plan string) string {
 }
 
 // PlanName is a plan's name in both languages.
-func PlanName(plan string) (en, bn string) {
+func PlanName(ctx context.Context, plan string) (en, bn string) {
 	if plan == settings.TeacherPlan {
 		return "Teacher Pro", "টিচার প্রো"
 	}
 
-	return "Prostuti Plus", "প্রস্তুতি প্লাস"
+	site := SiteName(ctx)
+
+	return site.En("Prostuti Plus"), site.Bn("প্রস্তুতি প্লাস")
 }
 
 // TeacherTools is what a teacher's plan lets them do with question papers now.
@@ -333,7 +335,7 @@ func ClaimPayment(ctx context.Context, forUser, payer *models.User, claim PlanCl
 	if err := startTrial(ctx, cfg, &payment); err != nil {
 		return nil, err
 	}
-	en, bn := PlanName(plan)
+	en, bn := PlanName(ctx, plan)
 	wayEn, wayBn := cfg.Plans.Pay.Name(payment.Method)
 	err = NotifyStaff(ctx, permissions.PaymentsManage, payer.ID, Note{
 		Kind: models.NoteStaff, URL: PaymentsPage, Dedupe: fmt.Sprintf("payment:%d", payment.ID),
@@ -475,7 +477,7 @@ func answerPayment(ctx context.Context, p *models.PlanPayment, by *int64, status
 }
 
 func tellPayment(ctx context.Context, p models.PlanPayment, status models.PaymentStatus, note string, ends time.Time) error {
-	en, bn := PlanName(p.Plan)
+	en, bn := PlanName(ctx, p.Plan)
 	n := Note{Kind: models.NoteAccount, Dedupe: fmt.Sprintf("payment:%d:%s", p.ID, status)}
 	switch status {
 	case models.PaymentApproved:
@@ -541,7 +543,7 @@ func RemindPlans(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		en, bn := PlanName(plan)
+		en, bn := PlanName(ctx, plan)
 		for _, u := range people {
 			until := *planUntil(&u, plan)
 			n := Note{Kind: models.NoteAccount, URL: PlanPage(plan)}
@@ -567,11 +569,11 @@ func RemindPlans(ctx context.Context) error {
 
 // TellFreeDays tells someone that staff gave them days of a plan.
 func TellFreeDays(ctx context.Context, userID int64, plan string, days int, ends time.Time) error {
-	en, bn := PlanName(plan)
+	en, bn := PlanName(ctx, plan)
 
 	return Notify(ctx, []int64{userID}, Note{
 		Kind: models.NoteAccount, URL: PlanPage(plan),
 		TitleEn: fmt.Sprintf("%d free days of %s", days, en), TitleBn: fmt.Sprintf("%s-এর %s দিন ফ্রি", bn, toBanglaDigits.Replace(fmt.Sprint(days))),
-		BodyEn: "A gift from Prostuti. The plan is on until " + dayEn(ends) + ".", BodyBn: "প্রস্তুতির উপহার। প্ল্যান চলবে " + dayBn(ends) + " পর্যন্ত।",
+		BodyEn: SiteName(ctx).En("A gift from Prostuti. The plan is on until ") + dayEn(ends) + ".", BodyBn: SiteName(ctx).Bn("প্রস্তুতির উপহার। প্ল্যান চলবে ") + dayBn(ends) + " পর্যন্ত।",
 	})
 }

@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/look"
 	"app/models"
 	"app/settings"
 )
@@ -26,6 +27,7 @@ func Version(laravelVersion string) func(r *web.Request) *web.Response {
 			"app": "prostuti", "laravel": laravelVersion,
 			"latest_version": cfg.App.LatestVersion, "latest_name": cfg.App.LatestName,
 			"min_version": cfg.App.MinVersion, "update_url": cfg.App.UpdateURL,
+			"brand": look.BrandOf(r, cfg.Website),
 		})
 	}
 }

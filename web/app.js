@@ -74,7 +74,12 @@ function save() { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (
 const $ = (s, r) => (r || document).querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const bn = () => S.settings.lang === "bn";
-const L = (en, b) => (bn() ? b : en);
+/* The site's name, which an admin can change on the website, takes the place of Prostuti in the app's own texts. In Bangla
+   only the first "প্রস্তুতি" is the name, as in server/settings/website.go. */
+const brandEn = t => (S.brand ? t.replace(/Prostuti/g, () => S.brand.en) : t);
+const brandBn = t => (S.brand ? t.replace(/প্রস্তুতি(তে|র)?|Prostuti/, (_, end) =>
+  S.brand.bn + (!end || /[\u09be-\u09cc]$/.test(S.brand.bn) ? end || "" : end === "র" ? "-এর" : "-এ")) : t);
+const L = (en, b) => (!S.brand || !/Prostuti/.test(en) ? (bn() ? b : en) : bn() ? brandBn(b) : brandEn(en));
 const BD = "০১২৩৪৫৬৭৮৯";
 const N = x => (bn() ? String(x).replace(/\d/g, d => BD[d]) : String(x));
 const sn = id => (SUB[id] ? (bn() ? SUB[id].bn : SUB[id].en) : id);
@@ -338,7 +343,7 @@ function openDrawer() {
   const p = P(), cur = stack[0].v;
   const it = (ic, t, a, v, on) => '<button class="di' + (on ? " on" : "") + '" data-a="dr" data-x="' + a + '"' + (v ? ' data-v="' + v + '"' : "") + '><span class="ic" aria-hidden="true">' + ic + "</span><span>" + t + "</span></button>";
   const m = document.createElement("div"); m.className = "drawer";
-  m.innerHTML = '<nav role="dialog" aria-modal="true" aria-label="' + L("Menu", "মেনু") + '"><div class="dh"><div class="lg" aria-hidden="true">প্র</div><b>' + (p.name ? esc(p.name) : "Prostuti") + "</b><span>" + esc(examLabel()) + "</span></div>" +
+  m.innerHTML = '<nav role="dialog" aria-modal="true" aria-label="' + L("Menu", "মেনু") + '"><div class="dh"><div class="lg" aria-hidden="true">' + ((S.brand && S.brand.letters) || "প্র") + '</div><b>' + (p.name ? esc(p.name) : brandEn("Prostuti")) + "</b><span>" + esc(examLabel()) + "</span></div>" +
     it("🏠", L("Home", "হোম"), "tab", "home", cur === "home") +
     it("📚", L("Subjects", "বিষয়সমূহ"), "tab", "subjects", cur === "subjects") +
     it("⏱", L("Mock test", "মডেল টেস্ট"), "tab", "mock", cur === "mock") +
@@ -1557,12 +1562,12 @@ function pdfDoc(title, body) {
     "h1{font-size:17pt;margin:0 0 2px;color:#0b5d45}h2{font-size:14pt;margin:16px 0 6px}.meta{color:#555;font-size:9.5pt;margin-bottom:14px;border-bottom:2px solid #0b5d45;padding-bottom:6px}" +
     ".q{font-weight:700;margin-top:12px}.box{border:1px solid #d6d6d6;border-radius:8px;padding:9px 12px;margin:8px 0;white-space:pre-wrap;page-break-inside:avoid}.u{background:#eef6f2}" +
     ".ok{color:#0a7a45;font-weight:700}.no{color:#c0262f;text-decoration:line-through}.foot{margin-top:20px;color:#888;font-size:8.5pt;border-top:1px solid #ddd;padding-top:6px}</style></head><body>" +
-    "<h1>" + esc(title) + '</h1><div class="meta">Prostuti · ' + esc(p.name || "") + " · " + esc(examLabel()) + " · " + esc(new Date().toLocaleDateString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric" })) + "</div>" +
+    "<h1>" + esc(title) + '</h1><div class="meta">' + brandEn("Prostuti") + ' · ' + esc(p.name || "") + " · " + esc(examLabel()) + " · " + esc(new Date().toLocaleDateString(bn() ? "bn-BD" : "en-GB", { day: "numeric", month: "long", year: "numeric" })) + "</div>" +
     body + '<div class="foot">' + L("Made with Prostuti exam prep. AI content may contain mistakes — check with your textbook.", "Prostuti দিয়ে তৈরি। AI কনটেন্টে ভুল থাকতে পারে — পাঠ্যবই মিলিয়ে নাও।") + "</div></body></html>";
 }
 function exportPDF(title, body) {
   const html = pdfDoc(title, body);
-  const name = ("Prostuti - " + title).replace(/[\\/:*?"<>|]+/g, " ").slice(0, 80);
+  const name = (brandEn("Prostuti") + " - " + title).replace(/[\\/:*?"<>|]+/g, " ").slice(0, 80);
   if (window.AndroidBridge && window.AndroidBridge.printHtml) {
     window.AndroidBridge.printHtml(name, html);
     toast(L("Choose “Save as PDF” on the next screen", "পরের স্ক্রিনে “Save as PDF” বেছে নাও"));
@@ -3576,7 +3581,12 @@ async function checkVersion() {
   const r = await api("GET", "/version");
   if (r.status !== 200 || !r.data) return;
   S.ver = { latest: r.data.latest_version || 0, name: r.data.latest_name || "", min: r.data.min_version || 0, url: r.data.update_url || "" };
+  const b = r.data.brand, clean = s => String(s || "").replace(/[<>"]/g, "").trim();
+  const was = JSON.stringify(S.brand || null);
+  S.brand = b && clean(b.name_en) && clean(b.name_bn) && (b.name_en !== "Prostuti" || b.name_bn !== "প্রস্তুতি")
+    ? { en: clean(b.name_en), bn: clean(b.name_bn), letters: clean(b.letters) } : null;
   save();
+  if (JSON.stringify(S.brand) !== was && stack.length === 1 && stack[0].v === "home") render();
   updateGate();
 }
 const updateUrl = () => (S.ver && S.ver.url) || "https://play.google.com/store/apps/details?id=com.prostuti.app";

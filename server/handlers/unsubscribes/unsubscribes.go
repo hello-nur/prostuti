@@ -23,6 +23,8 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.Text("You will get no more emails from Prostuti. You can turn them back on in your inbox settings.\n" +
-		"প্রস্তুতি থেকে আর কোনো ইমেইল যাবে না। ইনবক্সের সেটিংসে আবার চালু করতে পারো।\n")
+	site := actions.SiteName(r)
+
+	return web.Text(site.En("You will get no more emails from Prostuti. You can turn them back on in your inbox settings.\n") +
+		site.Bn("প্রস্তুতি থেকে আর কোনো ইমেইল যাবে না। ইনবক্সের সেটিংসে আবার চালু করতে পারো।\n"))
 }

@@ -1,3 +1,4 @@
+import { siteName } from '@/lib/brand';
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import type { AdmissionUnit } from '@/components/admission';
@@ -256,7 +257,7 @@ function UnitForm({
                 'institution',
                 'University code',
                 'DU',
-                'Past papers on Prostuti with the same university and unit show here.',
+                `Past papers on ${siteName} with the same university and unit show here.`,
             )}
             {text('unit', 'Unit letter', 'A', 'Empty when the test has no units.')}
             {ticks(

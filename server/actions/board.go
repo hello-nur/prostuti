@@ -233,7 +233,7 @@ func BoardItems(ctx context.Context, f BoardFilter) ([]BoardItem, error) {
 	answers, err := db.Select[BoardAnswerView](ctx, `select a.id, a.board_question_id, case when a.by_ai then ? else coalesce(u.name, '') end as teacher,
 		coalesce(a.teacher_id, 0) as teacher_id, a.by_ai, c.name as checked_by, a.body, a.hidden, a.card_topic_id, a.created_at
 		from board_answers a left join users u on u.id = a.teacher_id left join users c on c.id = a.checked_by
-		where a.board_question_id = any(?) and (? or not a.hidden) order by a.created_at, a.id`, BoardAITutor, ids, f.WithHidden)
+		where a.board_question_id = any(?) and (? or not a.hidden) order by a.created_at, a.id`, SiteName(ctx).En(BoardAITutor), ids, f.WithHidden)
 	if err != nil {
 		return nil, err
 	}

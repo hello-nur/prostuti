@@ -1,3 +1,4 @@
+import { siteName } from '@/lib/brand';
 import { Link, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
@@ -104,8 +105,8 @@ function Plans({ plans, onChange }: { plans: Rules; onChange: (name: PlanName, p
                 ))}
             </div>
             <p className="mt-2 text-xs text-mute">
-                New times apply to what is sent after you save. Premium students are those with Prostuti Plus, which you
-                set in{' '}
+                New times apply to what is sent after you save. Premium students are those with {siteName} Plus, which
+                you set in{' '}
                 <Link href="/admin/plans" className="font-medium text-pri hover:underline">
                     Plans and prices
                 </Link>
