@@ -84,6 +84,13 @@ func (j ImportPack) Handle(ctx context.Context) error {
 				unfit++
 				continue
 			}
+			if q.Translation != nil {
+				in.Translation = &actions.TranslationInput{Stem: q.Translation.Stem, Options: q.Translation.Options}
+				// A question is worth having in one language when its other version does not fit.
+				if in.CheckTranslation() != nil {
+					in.Translation = nil
+				}
+			}
 			if have[in.SourceNote] {
 				repeats++
 				added, err := actions.ExplainPackQuestion(ctx, pack.ID, in.SourceNote, q)

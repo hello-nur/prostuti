@@ -87,6 +87,8 @@ Students see "Not teacher-checked" on imported questions until a reviewer approv
 
 The first pack is [BnMMLU](https://huggingface.co/datasets/samanjoy2/BnMMLU) by Saman Sarker Joy and Swakkhar Shatabda (CC BY-SA 4.0, credited on the terms page). Of its 134,382 questions the pack holds 56,767. Left out are subjects the site does not have (agriculture, religion, psychology, social work, statistics), higher maths, where about a quarter of the answers in our sample were wrong, repeats, questions whose copies disagree, outdated facts, and ones that need a figure or passage. We read about 830 of the rest. Commerce, civics, ICT, logic and Bangla literature had about 2 to 4% wrong answers and general science 3 to 5%, so they are shown at once. Physics, chemistry, biology, Bangla grammar and general knowledge had about 6 to 12%, so there only questions that the set itself confirms with a second, similar one are shown at once and the rest wait for the AI.
 
+The second pack is [BEnQA](https://github.com/sheikhshafayat/BEnQA) by Sheikh Shafayat and others (CC BY-SA 4.0 by its [paper](https://arxiv.org/abs/2403.10900), credited on the terms page): SSC and HSC science and maths and Class 8 science and maths, most of it in Bangla and English. In a pack, `t` holds the question's other version (`q` and its options `o`, in the same order); one that does not fit is left out and the question comes in one language. We read 176 of its questions: about 3% had a wrong or unclear answer, so all are shown at once.
+
 ## Next
 
 - [ ] Creative questions for maths from the pools: three parts of 2, 4 and 4 marks with typeset formulas. Until then pools write only multiple-choice ones for maths.

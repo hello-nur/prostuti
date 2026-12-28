@@ -100,6 +100,22 @@ func TestAPackAddsOnlyQuestionsWeDoNotHave(t *testing.T) {
 	}
 }
 
+func TestAPackBringsBothVersionsOfAQuestion(t *testing.T) {
+	client := tests.New(t)
+	queuetest.New(client)
+	both := packQuestion("1", "হরিণের পাকস্থলীতে কয়টি প্রকোষ্ঠ দেখা যায়?", false)
+	both.Translation = &actions.PackTranslation{Stem: "How many chambers does a deer's stomach have?", Options: []string{"One", "Four", "Two", "Three"}}
+	short := packQuestion("2", "ম্যালেরিয়া পরজীবীর বাহক কোন মশকী বলে ধরা হয়?", false)
+	short.Translation = &actions.PackTranslation{Stem: "Which mosquito carries malaria?", Options: []string{"Aedes"}}
+
+	pack := addPack(t, client, both, short)
+	if pack.Added != 2 || pack.Unfit != 0 {
+		t.Fatalf("want both questions added, one without its English version, got %+v", pack)
+	}
+	client.AssertDatabaseMissing("question_translations", db.Values{"stem": short.Translation.Stem})
+	client.AssertDatabaseHas("question_translations", db.Values{"language": "en", "stem": both.Translation.Stem})
+}
+
 func TestAPackIsHiddenAndShownAsOne(t *testing.T) {
 	client := tests.New(t)
 	queuetest.New(client)

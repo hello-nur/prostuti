@@ -44,6 +44,13 @@ type PackQuestion struct {
 	Check bool `json:"check"`
 	// Doubt says why the answer looks wrong. A question students see goes back to the review queue with it.
 	Doubt string `json:"doubt,omitempty"`
+	// Translation is the question in the other version, Bangla or English, with its options in the same order.
+	Translation *PackTranslation `json:"t,omitempty"`
+}
+
+type PackTranslation struct {
+	Stem    string   `json:"q"`
+	Options []string `json:"o"`
 }
 
 // maxPack is the largest pack once unzipped, so a small file cannot fill the server's memory.
