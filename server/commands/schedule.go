@@ -20,6 +20,7 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 	// Saturday 03:00 UTC is nine in the morning in Bangladesh, after the league week has turned over.
 	s.Call("parent-summaries", actions.SendParentSummaries).WeeklyOn(time.Saturday, "03:00").WithoutOverlapping()
 	s.Call("account-deletions", actions.DeleteRequestedAccounts).Hourly().WithoutOverlapping()
+	s.Call("page-visit-sweep", actions.SweepVisits).Hourly().WithoutOverlapping()
 	s.Call("quality-sample", actions.DrawQualitySampleTask).MonthlyOn(1, "01:00").WithoutOverlapping()
 	// Friday 18:05 UTC is five past midnight on Saturday in Bangladesh, when the league week turns over.
 	s.Call("league-week", actions.CloseLeagueWeeks).WeeklyOn(time.Friday, "18:05").WithoutOverlapping()
