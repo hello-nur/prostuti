@@ -53,14 +53,31 @@ func (LookOnly) Handle(r *web.Request, next web.Next) *web.Response {
 	return web.Back()
 }
 
-// OwnerOnly closes what is only for the person themselves, such as private chats and their password, to an admin who is
-// logged in as them, whatever the setting says.
+// FullOnly closes private chats and the download of someone's data to an admin who is logged in as them, unless the
+// setting gives full access.
+type FullOnly struct{}
+
+func (FullOnly) Handle(r *web.Request, next web.Next) *web.Response {
+	if !actions.LooksOnly(r) {
+		return next(r)
+	}
+
+	return staysPrivate(r)
+}
+
+// OwnerOnly closes what is only for the person themselves, such as their password, to an admin who is logged in as them,
+// whatever the setting says.
 type OwnerOnly struct{}
 
 func (OwnerOnly) Handle(r *web.Request, next web.Next) *web.Response {
 	if actions.AdminBehind(r) == nil {
 		return next(r)
 	}
+
+	return staysPrivate(r)
+}
+
+func staysPrivate(r *web.Request) *web.Response {
 	if !wantsPage(r) {
 		return web.Abort(http.StatusForbidden)
 	}

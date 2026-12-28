@@ -128,25 +128,19 @@ func TestWithFullAccessAnAdminUsesEverythingAsTheStudent(t *testing.T) {
 	client.AssertDatabaseHas("users", db.Values{"id": student.ID, "last_seen_at": nil})
 }
 
-func TestPrivatePagesStayClosedDuringAVisit(t *testing.T) {
+func TestSignInPagesStayClosedDuringAVisit(t *testing.T) {
 	client := tests.New(t)
-	admin, a, b := client.Create(factories.SuperAdmin), client.Create(factories.Student), client.Create(factories.Student)
+	admin, a := client.Create(factories.SuperAdmin), client.Create(factories.Student)
 	teacher := client.Create(factories.Staff(models.Teacher))
-	classOf(t, client, &teacher, &a, &b)
-	chat := chatWith(t, client, &teacher, &a)
 
 	browser := loggedInAs(t, client, &admin, &a)
-	browser.WithHeader("Accept", "text/html").Get("/chats").AssertRedirect("/dashboard")
-	browser.WithHeader("Accept", "text/html").Get(fmt.Sprintf("/chats/%d", chat.ID)).AssertRedirect("/dashboard")
-	browser.GetJSON("/unread-chats").AssertForbidden()
-	browser.GetJSON("/account/export").AssertForbidden()
 	browser.WithHeader("Accept", "text/html").From("/profile").Put("/profile/password", url.Values{"password": {"new-password-1"}}).AssertRedirect("/profile")
 	browser.PostJSON("/account/deletion", nil).AssertForbidden()
 	browser.PostJSON("/push-subscriptions", nil).AssertForbidden()
 	client.AssertDatabaseHas("users", db.Values{"id": a.ID, "password": a.Password, "delete_requested_at": nil})
 
 	browser = loggedInAs(t, client, &admin, &teacher)
-	for _, page := range []string{"/teacher/chats", "/admin/chats", "/two-factor", "/password", fmt.Sprintf("/teacher/chats/%d", chat.ID)} {
+	for _, page := range []string{"/two-factor", "/password"} {
 		browser.WithHeader("Accept", "text/html").Get(page).AssertRedirect("/admin")
 	}
 }
@@ -226,4 +220,43 @@ func TestOnlyASuperAdminSwitchesFullAccess(t *testing.T) {
 		t.Fatal("full access is still on")
 	}
 	client.AssertDatabaseHas("audit_logs", db.Values{"action": "settings.updated", "user_id": super.ID})
+}
+
+func TestAVisitIsNotHeldUpByAStudentsUnconfirmedPhoneOrEmail(t *testing.T) {
+	client := tests.New(t)
+	changeSettings(t, client, func(s *settings.Settings) { s.EmailVerify, s.StaffTwoFactor = true, false })
+	admin, student := client.Create(factories.SuperAdmin), client.Create(factories.Student)
+	if err := model.Update(client.Context(), &student, db.Values{"email_verified_at": nil}); err != nil {
+		t.Fatal(err)
+	}
+
+	client.ActingAs(&student).Get("/dashboard").AssertRedirect("/email/verify")
+	loggedInAs(t, client, &admin, &student).Get("/dashboard").AssertOK().AssertProp("loginAs.full", true)
+}
+
+func TestPrivateChatsOpenOnlyWithFullAccess(t *testing.T) {
+	client := tests.New(t)
+	admin, student := client.Create(factories.SuperAdmin), client.Create(factories.Student)
+	teacher := client.Create(factories.Staff(models.Teacher))
+	classOf(t, client, &teacher, &student)
+	chat := chatWith(t, client, &teacher, &student)
+
+	asTeacher := loggedInAs(t, client, &admin, &teacher)
+	for _, page := range []string{"/teacher/chats", "/admin/chats", fmt.Sprintf("/teacher/chats/%d", chat.ID)} {
+		asTeacher.Get(page).AssertOK()
+	}
+	asStudent := loggedInAs(t, client, &admin, &student)
+	asStudent.Get(fmt.Sprintf("/chats/%d", chat.ID)).AssertOK()
+	asStudent.GetJSON("/unread-chats").AssertOK()
+	asStudent.GetJSON("/account/export").AssertOK()
+	asStudent.PostJSON(fmt.Sprintf("/chats/%d/messages", chat.ID), map[string]any{"ready": 0}).AssertSuccessful()
+	client.AssertDatabaseHas("chat_messages", db.Values{"chat_id": chat.ID, "user_id": student.ID})
+
+	changeSettings(t, client, func(s *settings.Settings) { s.StaffTwoFactor, s.LoginAsFull = false, false })
+	asStudent.WithHeader("Accept", "text/html").Get("/chats").AssertRedirect("/dashboard")
+	asStudent.WithHeader("Accept", "text/html").Get(fmt.Sprintf("/chats/%d", chat.ID)).AssertRedirect("/dashboard")
+	asStudent.GetJSON("/unread-chats").AssertForbidden()
+	asStudent.GetJSON("/account/export").AssertForbidden()
+	asTeacher.WithHeader("Accept", "text/html").Get(fmt.Sprintf("/teacher/chats/%d", chat.ID)).AssertRedirect("/admin")
+	asTeacher.WithHeader("Accept", "text/html").Get("/admin/chats").AssertRedirect("/admin")
 }

@@ -17,7 +17,7 @@ export default function ChatBubble() {
     const home = user?.chat_home ?? '';
     const shown =
         !!user &&
-        !props.loginAs &&
+        (!props.loginAs || props.loginAs.full) &&
         !url.startsWith(home) &&
         (home !== '/chats' || (!!user.track && !props.hiddenPages?.includes('/chats')));
     const [fresh, setFresh] = useState<number | null>(null);

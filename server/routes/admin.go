@@ -149,15 +149,18 @@ func Admin(route *routing.Router) {
 	route.Get("/menu", adminmenu.Index).Name("menu")
 	Chats(route)
 
-	chatChecks := route.Middleware(gate.Can(permissions.ChatsCheck), gate.OwnerOnly{})
+	chatChecks := route.Middleware(gate.Can(permissions.ChatsCheck), gate.FullOnly{})
 	chatChecks.Get("/chat-checks", adminchatchecks.Index).Name("chat-checks.index")
 	chatChecks.Put("/chat-checks/{message}", adminchatchecks.Update).Name("chat-checks.update")
 	chatChecks.Get("/chat-files/{message}", adminchatfiles.Show).Name("chat-files.show")
 	chatChecks.Get("/class-chats/{chat}", adminclasschats.Show).Name("class-chats.show")
-	chatChecks.Get("/chat-settings", adminchatrules.Edit).Name("chat-settings.edit")
-	chatChecks.Put("/chat-people/{user}", adminchatpeople.Update).Name("chat-people.update")
-	chatChecks.Delete("/chat-people/{user}", adminchatpeople.Destroy).Name("chat-people.destroy")
-	chatChecks.Put("/chat-rules", adminchatrules.Update).Name("chat-rules.update")
+
+	// The rules for chats show nobody's messages.
+	chatSettings := route.Middleware(gate.Can(permissions.ChatsCheck))
+	chatSettings.Get("/chat-settings", adminchatrules.Edit).Name("chat-settings.edit")
+	chatSettings.Put("/chat-people/{user}", adminchatpeople.Update).Name("chat-people.update")
+	chatSettings.Delete("/chat-people/{user}", adminchatpeople.Destroy).Name("chat-people.destroy")
+	chatSettings.Put("/chat-rules", adminchatrules.Update).Name("chat-rules.update")
 
 	questions := route.Middleware(gate.Can(permissions.QuestionsView, permissions.QuestionsEdit))
 	questions.Resource("questions", routing.Resource{
