@@ -93,6 +93,24 @@ export interface KeyService {
     steps_bn: string;
 }
 
+/** The site's name, pictures and details. The addresses are empty where the site uses the ones it came with. */
+export interface Brand {
+    name_en: string;
+    name_bn: string;
+    tagline_en: string;
+    tagline_bn: string;
+    show_name: boolean;
+    /** The first letters of the name, drawn where there is no logo. */
+    letters: string;
+    logo_url: string;
+    logo_dark_url: string;
+    icon_url: string;
+    phone_icon_url: string;
+    address: string;
+    facebook: string;
+    youtube: string;
+}
+
 export interface SharedProps {
     name: string;
     /** The language this page is written in: 'bn' or 'en'. */
@@ -104,6 +122,7 @@ export interface SharedProps {
     /** The font an admin picked for the whole site. */
     siteFont: string;
     auth: { user: AuthUser | null };
+    brand: Brand;
     site: {
         notice: string;
         support_email: string;

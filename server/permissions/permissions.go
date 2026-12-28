@@ -49,6 +49,7 @@ const (
 	ChatsAnswer      = "chats.answer"
 	ChatsCheck       = "chats.check"
 	PaymentsManage   = "payments.manage"
+	WebsiteEdit      = "website.edit"
 )
 
 // Groups are the areas the Roles screen sorts its tick boxes into, in this order.
@@ -86,6 +87,7 @@ var All = []Permission{
 	{Key: SupportHandle, Group: "help", En: "Answer support tickets", Bn: "সহায়তা টিকিটের উত্তর"},
 	{Key: PaymentsManage, Group: "site", En: "Check payments, give free days, set plans and prices", Bn: "পেমেন্ট যাচাই, ফ্রি দিন দেওয়া, প্ল্যান ও দাম ঠিক করা"},
 	{Key: SettingsEdit, Group: "site", En: "Change site settings", Bn: "সাইটের সেটিংস পরিবর্তন"},
+	{Key: WebsiteEdit, Group: "site", En: "Change the website's name, logo and details", Bn: "ওয়েবসাইটের নাম, লোগো ও তথ্য পরিবর্তন"},
 	{Key: AISettings, Group: "site", En: "Change AI keys and limits", Bn: "এআই কী ও সীমা পরিবর্তন"},
 	{Key: AuditView, Group: "site", En: "Read the audit log", Bn: "অডিট লগ দেখা"},
 	{Key: AnalyticsView, Group: "site", En: "See analytics", Bn: "অ্যানালিটিক্স দেখা"},

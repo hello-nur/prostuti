@@ -196,6 +196,26 @@
     color-scheme: dark;
 }
 
+/* A logo has one picture for light backgrounds and one for dark ones. See Logo.tsx. */
+.on-dark,
+:root[data-theme='dark'] .on-light {
+    display: none;
+}
+
+:root[data-theme='dark'] .on-dark {
+    display: revert-layer;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .on-light {
+        display: none;
+    }
+
+    :root:not([data-theme='light']) .on-dark {
+        display: revert-layer;
+    }
+}
+
 /* The color a person picked for their panel. It sits on the page, and on each dot of ColorChoice so that every dot shows
    its own. Green is the theme above; right, wrong and warning colors never change. */
 [data-color='green'] {

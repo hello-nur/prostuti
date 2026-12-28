@@ -31,7 +31,7 @@ func Show(r *web.Request) *web.Response {
 	if !ok {
 		return web.Abort(http.StatusNotFound)
 	}
-	png, err := cards.Draw(cards.Card{Headline: headline, Detail: detail, Name: user.Name})
+	png, err := cards.Draw(cards.Card{Headline: headline, Detail: detail, Name: user.Name, Site: actions.SiteName(r).NameEn})
 	if err != nil {
 		return web.Fail(err)
 	}

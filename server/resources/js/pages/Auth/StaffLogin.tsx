@@ -1,3 +1,4 @@
+import { siteName } from '@/lib/brand';
 import { Form, Head, Link } from '@inertiajs/react';
 import Flash from '@/components/Flash';
 import Icon from '@/components/Icon';
@@ -6,7 +7,7 @@ import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
 export default function StaffLogin() {
     return (
         <div className="flex min-h-dvh flex-col">
-            <Head title="Staff sign-in · Prostuti" />
+            <Head title={`Staff sign-in · ${siteName}`} />
             <SiteHeader />
             <main className="grid flex-1 place-items-center px-4 py-14">
                 <div className="card w-full max-w-sm p-6">
@@ -62,7 +63,7 @@ export default function StaffLogin() {
                         )}
                     </Form>
                     <p className="mt-4 text-xs text-mute">
-                        Forgot your password? Ask a Prostuti admin for a temporary one.
+                        Forgot your password? Ask a {siteName} admin for a temporary one.
                     </p>
                     <p className="mt-4 text-center text-sm">
                         <Link href="/login" className="inline-flex items-center gap-1.5 text-pri hover:underline">

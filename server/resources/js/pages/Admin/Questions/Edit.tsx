@@ -1,3 +1,4 @@
+import { siteName } from '@/lib/brand';
 import { Link, router, useForm } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 import DuplicateList from '@/components/DuplicateList';
@@ -726,7 +727,7 @@ export default function Edit({
                             <h2 className="font-semibold">Details</h2>
                             <dl className="mt-2 space-y-1 text-mute">
                                 <div>Came from: {question.origin}</div>
-                                <div>Written by: {question.creator?.name ?? 'Prostuti'}</div>
+                                <div>Written by: {question.creator?.name ?? siteName}</div>
                                 <div>
                                     Answered {question.answered_count} times
                                     {question.answered_count > 0 &&

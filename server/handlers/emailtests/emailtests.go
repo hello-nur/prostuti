@@ -34,8 +34,8 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	err = mail.To(mail.Addr(form.Email)).Send(r, mail.Message{
-		Subject: "Prostuti test email",
-		Text:    "This is a test. Emails from Prostuti work.\n\nএটি একটি পরীক্ষা। প্রস্তুতির ইমেইল কাজ করছে।",
+		Subject: cfg.Website.En("Prostuti test email"),
+		Text:    cfg.Website.En("This is a test. Emails from Prostuti work.\n\n") + cfg.Website.Bn("এটি একটি পরীক্ষা। প্রস্তুতির ইমেইল কাজ করছে।"),
 	})
 	if err != nil {
 		return web.Invalid("email", err.Error())

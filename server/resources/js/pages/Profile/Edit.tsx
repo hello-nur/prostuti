@@ -7,8 +7,9 @@ import { AskSupport } from '@/components/AIHelp';
 import AIKeySteps, { KeyAgeNote, PriceChip, useKeyServices } from '@/components/AIKeySteps';
 import { dateLocale, say, t } from '@/lib/lang';
 import Icon, { type IconName } from '@/components/Icon';
-import AvatarArt, { avatarName } from '@/components/AvatarArt';
 import { Field, shortName } from '@/components/ProfileParts';
+import PhoneNumber from '@/components/PhoneNumber';
+import PictureChoice from '@/components/PictureChoice';
 import SchoolPicker from '@/components/SchoolPicker';
 import { Avatar } from '@/components/SiteNav';
 import ColorChoice from '@/components/ColorChoice';
@@ -175,44 +176,13 @@ export default function Edit({
                                             'Only your name is needed. Your district puts you on the district leaderboards.',
                                         )}
                                     </p>
-                                    <fieldset className="mt-5">
-                                        <legend className="mb-2 font-semibold">{t('Choose your picture')}</legend>
-                                        <div className="flex flex-wrap gap-2">
-                                            {['none', ...avatars].map((icon) => {
-                                                const name =
-                                                    icon === 'none' ? t('My own letter or photo') : avatarName(icon);
-                                                return (
-                                                    <label key={icon} title={name} className="cursor-pointer">
-                                                        <input
-                                                            type="radio"
-                                                            name="avatar_icon"
-                                                            className="peer sr-only"
-                                                            checked={form.data.avatar_icon === icon}
-                                                            onChange={() => form.setData('avatar_icon', icon)}
-                                                            aria-label={name}
-                                                        />
-                                                        <span className="block rounded-full border-4 border-transparent p-0.5 peer-checked:border-pri peer-focus-visible:ring-2 peer-focus-visible:ring-pri/40">
-                                                            {icon === 'none' ? (
-                                                                <Avatar
-                                                                    user={{
-                                                                        ...user,
-                                                                        name: form.data.name,
-                                                                        avatar_icon: null,
-                                                                    }}
-                                                                    className="size-13 text-xl"
-                                                                />
-                                                            ) : (
-                                                                <AvatarArt icon={icon} className="size-13" />
-                                                            )}
-                                                        </span>
-                                                    </label>
-                                                );
-                                            })}
-                                        </div>
-                                        {form.errors.avatar_icon && (
-                                            <p className="mt-1 text-sm text-bad">{form.errors.avatar_icon}</p>
-                                        )}
-                                    </fieldset>
+                                    <PictureChoice
+                                        user={{ ...user, name: form.data.name }}
+                                        avatars={avatars}
+                                        value={form.data.avatar_icon}
+                                        error={form.errors.avatar_icon}
+                                        onChange={(icon) => form.setData('avatar_icon', icon)}
+                                    />
                                     <div className="mt-6 grid gap-x-4 gap-y-5 sm:grid-cols-2">
                                         <Field id="name" label={t('Your name')} error={form.errors.name} wide>
                                             <input
@@ -465,132 +435,6 @@ function Sections({
                 </Link>
             ))}
         </nav>
-    );
-}
-
-/** The number a student signs in with. While the site texts codes, a new one is saved after its code is typed in. */
-function PhoneNumber({
-    user,
-    hasPassword,
-    smsOn,
-    waiting,
-}: {
-    user: AuthUser;
-    hasPassword: boolean;
-    smsOn: boolean;
-    waiting: string;
-}) {
-    const [open, setOpen] = useState(false);
-    const form = useForm({ phone: '', current_password: '' });
-    const code = useForm({ code: '' });
-    const local = (phone: string) => phone.replace(/^\+88/, '');
-
-    return (
-        <section className="card p-5 sm:p-6" aria-labelledby="number">
-            <h1 id="number" className="text-2xl font-bold">
-                {t('Mobile number')}
-            </h1>
-            <p className="mt-0.5 text-sm text-mute">
-                {t('Your number is how you sign in and get back a forgotten password.')}
-            </p>
-            <p className="mt-4 text-lg font-semibold">
-                {user.phone ? local(user.phone) : t('You have no number yet.')}
-            </p>
-
-            {waiting ? (
-                <form
-                    className="mt-4 max-w-sm space-y-3"
-                    onSubmit={(e) => {
-                        e.preventDefault();
-                        code.put('/profile/phone', {
-                            preserveScroll: true,
-                            onSuccess: () => {
-                                code.reset();
-                                form.reset();
-                                setOpen(false);
-                            },
-                        });
-                    }}
-                >
-                    <p className="text-sm">{t('We sent a 6-digit code to {0}.', local(waiting))}</p>
-                    <Field id="phone-code" label={t('Code from the SMS')} error={code.errors.code}>
-                        <input
-                            id="phone-code"
-                            className="field tracking-widest"
-                            inputMode="numeric"
-                            autoComplete="one-time-code"
-                            maxLength={6}
-                            value={code.data.code}
-                            onChange={(e) => code.setData('code', e.target.value)}
-                        />
-                    </Field>
-                    <div className="flex flex-wrap gap-2">
-                        <button className="btn-pri" disabled={code.processing || code.data.code.length !== 6}>
-                            {t('Confirm number')}
-                        </button>
-                        <button
-                            type="button"
-                            className="btn-soft"
-                            onClick={() => router.delete('/profile/phone', { preserveScroll: true })}
-                        >
-                            {t('Use another number')}
-                        </button>
-                    </div>
-                </form>
-            ) : open ? (
-                <form
-                    className="mt-4 max-w-sm space-y-3"
-                    onSubmit={(e) => {
-                        e.preventDefault();
-                        form.post('/profile/phone', {
-                            preserveScroll: true,
-                            onSuccess: () => {
-                                form.reset('current_password');
-                                if (!smsOn) setOpen(false);
-                            },
-                        });
-                    }}
-                >
-                    <Field id="new-phone" label={t('New mobile number')} error={form.errors.phone}>
-                        <input
-                            id="new-phone"
-                            type="tel"
-                            inputMode="tel"
-                            autoComplete="tel"
-                            className="field"
-                            placeholder={t('01XXXXXXXXX')}
-                            value={form.data.phone}
-                            onChange={(e) => form.setData('phone', e.target.value)}
-                        />
-                    </Field>
-                    {hasPassword && (
-                        <Field id="phone-password" label={t('Your password')} error={form.errors.current_password}>
-                            <input
-                                id="phone-password"
-                                type="password"
-                                autoComplete="current-password"
-                                className="field"
-                                value={form.data.current_password}
-                                onChange={(e) => form.setData('current_password', e.target.value)}
-                            />
-                        </Field>
-                    )}
-                    <div className="flex flex-wrap gap-2">
-                        <button className="btn-pri" disabled={form.processing || !form.data.phone.trim()}>
-                            {smsOn ? t('Send code') : t('Save number')}
-                        </button>
-                        <button type="button" className="btn-soft" onClick={() => setOpen(false)}>
-                            {t('Cancel')}
-                        </button>
-                    </div>
-                </form>
-            ) : (
-                <button type="button" className="btn-soft mt-3" onClick={() => setOpen(true)}>
-                    <Icon name="phone" className="size-4" />
-                    {user.phone ? t('Change number') : t('Add a number')}
-                </button>
-            )}
-        </section>
     );
 }
 

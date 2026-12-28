@@ -1,3 +1,4 @@
+import { siteName } from '@/lib/brand';
 import { Form, Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import Flash from '@/components/Flash';
@@ -8,7 +9,7 @@ export default function Challenge() {
 
     return (
         <div className="grid min-h-dvh place-items-center px-4">
-            <Head title="Two-factor code · Prostuti" />
+            <Head title={`Two-factor code · ${siteName}`} />
             <div className="card w-full max-w-sm p-6">
                 <Logo />
                 <h1 className="mt-6 text-xl font-semibold">Confirm it is you</h1>

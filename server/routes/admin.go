@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/gate"
+	"app/handlers/adminaccount"
 	"app/handlers/adminadaptive"
 	"app/handlers/adminadmission"
 	"app/handlers/adminaiservices"
@@ -89,6 +90,7 @@ import (
 	"app/handlers/admintracks"
 	"app/handlers/adminuserreports"
 	"app/handlers/adminusers"
+	"app/handlers/adminwebsite"
 	"app/handlers/aibatchbookmarks"
 	"app/handlers/aidrafts"
 	"app/handlers/auditlogs"
@@ -103,6 +105,7 @@ import (
 	"app/handlers/ieltsstarters"
 	"app/handlers/paperimports"
 	"app/handlers/paperpreviews"
+	"app/handlers/profilephones"
 	"app/handlers/qualitysamples"
 	"app/handlers/questionimages"
 	"app/handlers/questionimports"
@@ -441,6 +444,17 @@ func Admin(route *routing.Router) {
 	payments.Delete("/payment-phones/{phone}", adminpaymentphones.Destroy).Name("payment-phones.destroy")
 	payments.Put("/payments/{payment}", adminpayments.Update).Name("payments.update")
 	payments.Post("/plan-days", adminplandays.Store).Name("plan-days.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("plan-days"))
+
+	route.Get("/account", adminaccount.Edit).Name("account.edit")
+	route.Put("/account", adminaccount.Update).Name("account.update")
+	route.Put("/account/email", adminaccount.UpdateEmail).Name("account.email.update").Middleware(middleware.ThrottlePerMinute(5).WithBucket("profile-emails"))
+	route.Post("/account/phone", profilephones.Store).Name("account.phone.store").Middleware(middleware.ThrottlePerMinute(5).WithBucket("profile-phones"))
+	route.Put("/account/phone", profilephones.Update).Name("account.phone.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("profile-phone-codes"))
+	route.Delete("/account/phone", profilephones.Destroy).Name("account.phone.destroy")
+
+	website := route.Middleware(gate.Can(permissions.WebsiteEdit))
+	website.Get("/website", adminwebsite.Edit).Name("website.edit")
+	website.Post("/website", adminwebsite.Update).Name("website.update")
 
 	settings := route.Middleware(gate.Can(permissions.SettingsEdit))
 	settings.Put("/success", adminsuccess.Update).Name("success.update")

@@ -22,6 +22,9 @@ func (Site) Send(ctx context.Context, email *mail.Email) error {
 	if err != nil {
 		return err
 	}
+	if cfg.Website.NameEn != settings.DefaultWebsite().NameEn {
+		email.From.Name = cfg.Website.NameEn
+	}
 	if cfg.MailKey == "" {
 		return mail.LogTransport{}.Send(ctx, email)
 	}

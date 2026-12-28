@@ -143,6 +143,10 @@ function StaffMenu({ user }: { user: AuthUser }) {
                         <ColorChoice />
                     </div>
                     <div className="pt-1.5">
+                        <Link href="/admin/account" className={row}>
+                            <Icon name="user" className="size-5 text-mute" />
+                            My account
+                        </Link>
                         <Link href="/two-factor" className={row}>
                             <Icon name="shield" className="size-5 text-mute" />
                             {user.has_two_factor ? 'Two-factor: on' : 'Set up two-factor'}

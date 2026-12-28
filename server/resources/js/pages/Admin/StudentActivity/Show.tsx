@@ -1,3 +1,4 @@
+import { named, namedBn } from '@/lib/brand';
 import { Link, router } from '@inertiajs/react';
 import { Bars, chartInk, Legend, Share } from '@/components/ActivityCharts';
 import ActivityDates, { AreaCredit, type Dates, daysBefore } from '@/components/ActivityDates';
@@ -53,7 +54,7 @@ const kinds: Record<string, string> = {
     support: 'Wrote to support · সাপোর্টে লিখল',
     level: 'Reached a new level · নতুন লেভেল',
     page: 'Opened a page · পাতা খুলল',
-    joined: 'Joined Prostuti · প্রস্তুতিতে যোগ দিল',
+    joined: `${named('Joined Prostuti')} · ${namedBn('প্রস্তুতিতে যোগ দিল')}`,
 };
 
 const dhaka = 'Asia/Dhaka';

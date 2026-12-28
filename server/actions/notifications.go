@@ -17,6 +17,7 @@ import (
 	"go.laravel.com/urls"
 
 	"app/links"
+	"app/look"
 	"app/models"
 	"app/push"
 	"app/settings"
@@ -251,7 +252,7 @@ func SendReminders(ctx context.Context) error {
 	}
 	stop := max(cfg.Notifications.StopAfterDays, 1)
 	_, err = notifyWhere(ctx, Note{
-		Kind: models.NoteReminder, TitleEn: "Prostuti", TitleBn: "প্রস্তুতি", BodyEn: w.En, BodyBn: w.Bn, URL: "/practice",
+		Kind: models.NoteReminder, TitleEn: cfg.Website.NameEn, TitleBn: cfg.Website.NameBn, BodyEn: w.En, BodyBn: w.Bn, URL: "/practice",
 		Dedupe: "reminder:" + now.Format(time.DateOnly),
 	}, nil, `s.id is not null and coalesce(p.reminder_time, ?) <= ?
 		and exists (select 1 from push_subscriptions ps where ps.user_id = u.id)
@@ -271,10 +272,12 @@ type InboxEmail struct {
 	Subject     string
 	Body        string
 	Unsubscribe string
+	// Site is the site's name in both languages.
+	Site string
 }
 
 func (m InboxEmail) Build() mail.Message {
-	return mail.Message{Subject: m.Subject, Text: m.Body + "\n\n—\nProstuti · প্রস্তুতি\nStop these emails / ইমেইল বন্ধ করো: " + m.Unsubscribe}
+	return mail.Message{Subject: m.Subject, Text: m.Body + "\n\n—\n" + m.Site + "\nStop these emails / ইমেইল বন্ধ করো: " + m.Unsubscribe}
 }
 
 // DeliverNotifications sends the push messages and emails of every inbox message that is due.
@@ -329,6 +332,9 @@ func deliver(ctx context.Context, cfg settings.Settings, account *push.Account, 
 		link = *m.URL
 	}
 	msg := push.Message{Title: m.TitleBn, Body: m.BodyBn, URL: link}
+	if cfg.Website.Icon != "" {
+		msg.Icon = look.Icon(ctx, cfg.Website, "192")
+	}
 	var errs []error
 	if prefs.Push {
 		subs, err := model.Query[models.PushSubscription]().WhereEq("user_id", m.UserID).Get(ctx)
@@ -354,7 +360,7 @@ func deliver(ctx context.Context, cfg settings.Settings, account *push.Account, 
 		if m.URL != nil {
 			body += "\n\n" + absolute(ctx, *m.URL)
 		}
-		if err := mail.To(user).Queue(ctx, InboxEmail{Subject: m.TitleBn + " · " + m.TitleEn, Body: body, Unsubscribe: link}); err != nil {
+		if err := mail.To(user).Queue(ctx, InboxEmail{Subject: m.TitleBn + " · " + m.TitleEn, Body: body, Unsubscribe: link, Site: cfg.Website.NameEn + " · " + cfg.Website.NameBn}); err != nil {
 			errs = append(errs, err)
 		}
 	}

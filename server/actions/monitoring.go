@@ -148,14 +148,14 @@ func sendAlert(ctx context.Context, cfg settings.Settings, count ErrorCount, win
 
 	minutes := max(1, int(window.Round(time.Minute).Minutes()))
 	text := fmt.Sprintf(
-		"Prostuti: %d server errors and %d failed jobs in the last %d minutes. Check the server log.\n"+
-			"প্রস্তুতি: গত %d মিনিটে %d টি সার্ভার ত্রুটি ও %d টি ব্যর্থ কাজ। সার্ভারের লগ দেখুন।",
-		count.ServerErrors, count.FailedJobs, minutes, minutes, count.ServerErrors, count.FailedJobs,
+		"%s: %d server errors and %d failed jobs in the last %d minutes. Check the server log.\n"+
+			"%s: গত %d মিনিটে %d টি সার্ভার ত্রুটি ও %d টি ব্যর্থ কাজ। সার্ভারের লগ দেখুন।",
+		cfg.Website.NameEn, count.ServerErrors, count.FailedJobs, minutes, cfg.Website.NameBn, minutes, count.ServerErrors, count.FailedJobs,
 	)
 
 	if IsEmail(contact) {
 		return lmail.To(lmail.Addr(contact)).Send(ctx, lmail.Message{
-			Subject: fmt.Sprintf("Prostuti alert: %d errors in %d minutes", count.Total(), minutes),
+			Subject: fmt.Sprintf("%s alert: %d errors in %d minutes", cfg.Website.NameEn, count.Total(), minutes),
 			Text:    text,
 		})
 	}

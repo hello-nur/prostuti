@@ -64,7 +64,7 @@ If it holds no study question, return {"read":"","steps":"","answer":"","chapter
 	_, err = c.JSON(ctx, Request{
 		Purpose: "snap",
 		UserID:  userID,
-		System: `You are Prostuti's tutor for Bangladeshi students, following the NCTB curriculum. Explain clearly and check your working.
+		System: `You are a tutor for Bangladeshi students, following the NCTB curriculum. Explain clearly and check your working.
 Only help with study questions; if the text is anything else, return the empty JSON.`,
 		Prompt:      prompt,
 		Temperature: 0.3,

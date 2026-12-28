@@ -105,6 +105,9 @@ type Settings struct {
 	// AlertContact is an email or a mobile number for alerts; empty falls back to the support email, then phone.
 	AlertContact string `json:"alert_contact"`
 
+	// Website is the site's name, logo, icon and details.
+	Website Website `json:"website"`
+
 	// Study holds the Daily Dose, XP, streak, spaced review and mastery rules, edited on their own admin page.
 	Study Study `json:"study"`
 
@@ -610,6 +613,7 @@ func Defaults() Settings {
 		TakaPerDollar:        125,
 		SMSTaka:              0.35,
 		DeleteAfterDays:      7,
+		Website:              DefaultWebsite(),
 		Study:                DefaultStudy(),
 		Public:               DefaultPublic(),
 		Trial:                DefaultTrial(),
