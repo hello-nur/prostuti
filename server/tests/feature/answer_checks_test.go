@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -197,7 +198,7 @@ func TestOnlyAPersonChangesAnAnswerInBanglaOrWhereOneAIChecks(t *testing.T) {
 		check(t, bothAIs(t, func(string, string) string { return other }), "ban")
 	})
 	t.Run("one AI", func(t *testing.T) {
-		client := tests.New(t)
+		client := tests.New(t, laraveltest.Env(map[string]string{"GROQ_MODELS": "openai/gpt-oss-120b"}))
 		httpclienttest.New(client).Respond("api.groq.com/*", groqReply(other))
 		check(t, client, "ssc_bio")
 	})
@@ -320,9 +321,15 @@ func TestTheOtherAIStepsInWhenOneCannotAnswer(t *testing.T) {
 	addPack(t, client, doubted, packQuestion("2", "মানবদেহের সবচেয়ে বড় গ্রন্থির নাম কী?", false))
 	const answers = `{"results":[{"i":0,"correct":1,"reason":"কারণ"}]}`
 	groqFull, solvedFirst, geminiDown := false, 0, true
-	groqAsked := 0
+	groqAsked, qwenDown := 0, true
 	httpclienttest.New(client).
 		Respond("api.groq.com/*", httpclienttest.AnswerFunc(func(r *httpclienttest.Request) httpclienttest.Answer {
+			if strings.Contains(string(r.Body), "qwen/") && !groqFull {
+				if qwenDown {
+					return httpclienttest.Status(http.StatusServiceUnavailable)
+				}
+				return groqReply(answers)
+			}
 			groqAsked++
 			if groqFull {
 				return httpclienttest.JSON(map[string]any{"error": map[string]any{"message": "Rate limit reached on tokens per day (TPD): Limit 200000, Used 200000. Please try again in 7m16.32s."}}).WithStatus(429)
@@ -343,9 +350,10 @@ func TestTheOtherAIStepsInWhenOneCannotAnswer(t *testing.T) {
 	page := client.ActingAs(&admin).From("/admin/answer-checks")
 	page.Post("/admin/answer-checks", url.Values{"group": {"doubtful"}, "count": {"50"}}).AssertRedirectBackWithoutErrors()
 
-	// Groq solves it, and Gemini is down. Groq does not give the second opinion on its own answer, so the question waits.
+	// OpenAI's model at Groq solves it, and Gemini and Qwen are down. The first one does not give the second opinion on its own
+	// answer, so the question waits.
 	client.Attempt(jobs.CheckAnswers{}).AssertFailed()
-	page.Get("/admin/answer-checks").AssertProp("queue.reason", "failed").AssertProp("counts.waiting", 1)
+	page.Get("/admin/answer-checks").AssertProp("queue.reason", "busy").AssertProp("counts.waiting", 1)
 	if groqAsked != 1 {
 		t.Fatalf("want one request to Groq, got %d", groqAsked)
 	}
@@ -376,4 +384,51 @@ func TestTheOtherAIStepsInWhenOneCannotAnswer(t *testing.T) {
 	client.Attempt(jobs.CheckAnswers{}).AssertSucceeded()
 	client.AssertDatabaseCount("answer_checks", 2)
 	page.Get("/admin/answer-checks").AssertProp("queue", nil).AssertProp("counts.agreed", 2)
+}
+
+func TestQwenGivesTheSecondOpinionWhenGeminiIsBusy(t *testing.T) {
+	client := tests.New(t, laraveltest.Env(map[string]string{"GEMINI_API_KEY": "test-gemini-key"}))
+	queue := queuetest.New(client)
+	doubted := packQuestion("1", "হরিণের পাকস্থলীতে কয়টি প্রকোষ্ঠ দেখা যায়?", false)
+	doubted.Doubt = "Please check."
+	addPack(t, client, doubted)
+	var asked []string
+	httpclienttest.New(client).
+		Respond("api.groq.com/*", httpclienttest.AnswerFunc(func(r *httpclienttest.Request) httpclienttest.Answer {
+			body, err := r.JSON[struct {
+				Model string `json:"model"`
+			}]()
+			if err != nil {
+				t.Error(err)
+			}
+			asked = append(asked, body.Model)
+			return groqReply(`{"results":[{"i":0,"correct":3,"reason":"কারণ"}]}`)
+		})).
+		Respond("generativelanguage.googleapis.com/*", httpclienttest.Status(http.StatusServiceUnavailable))
+	poolOn(t, client, func(p *settings.Pool) { p.Subjects = nil })
+	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	page := client.ActingAs(&admin).From("/admin/answer-checks")
+	page.Post("/admin/answer-checks", url.Values{"group": {"doubtful"}, "count": {"50"}}).AssertRedirectBackWithoutErrors()
+	client.Attempt(jobs.CheckAnswers{}).AssertSucceeded()
+	if !slices.Equal(asked, []string{"openai/gpt-oss-120b", "qwen/qwen3.8-27b"}) {
+		t.Fatalf("got %v", asked)
+	}
+	page.Get("/admin/answer-checks").AssertProp("counts.fixed", 1).AssertProp("checks.0.now", "চতুর্থ 1").AssertProp("checks.0.live", true)
+
+	// A person corrects it in the editor: the page shows the answer it has now.
+	if _, err := db.Exec(client.Context(), "update question_options set is_correct = (text = 'দ্বিতীয় 1') where question_id = (select question_id from answer_checks)"); err != nil {
+		t.Fatal(err)
+	}
+	page.Get("/admin/answer-checks").AssertProp("checks.0.new", "চতুর্থ 1").AssertProp("checks.0.now", "দ্বিতীয় 1")
+
+	// Try now starts the worker only while something waits.
+	page.Put("/admin/answer-checks", url.Values{}).AssertRedirectBackWithoutErrors()
+	queue.AssertPushedTimes[jobs.CheckAnswers](1)
+	if _, err := db.Exec(client.Context(), "update answer_checks set result = 'waiting'"); err != nil {
+		t.Fatal(err)
+	}
+	page.Put("/admin/answer-checks", url.Values{}).AssertRedirectBackWithoutErrors()
+	queue.AssertPushedTimes[jobs.CheckAnswers](2)
+	staff := client.Create(factories.WithRole(models.ContentManagerRole, models.Scope{Subjects: []string{"ssc_bio"}}))
+	client.ActingAs(&staff).Put("/admin/answer-checks", url.Values{}).AssertForbidden()
 }
