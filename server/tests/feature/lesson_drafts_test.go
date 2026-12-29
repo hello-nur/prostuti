@@ -118,8 +118,8 @@ func TestStaffSeeWhyTheAICouldNotWriteLessons(t *testing.T) {
 
 	// A whole subject: every chapter with pages and no text is asked for, one after another.
 	client.ActingAs(&admin).From("/admin/reading").Post(fmt.Sprintf("/admin/subjects/%d/lesson-drafts", chapter.SubjectID), nil).AssertRedirectBackWithoutErrors()
-	// Chapter 12 has a starter text.
-	client.AssertDatabaseCount("lesson_drafts", 11)
+	// Chapters 1, 2, 3 and 12 have starter texts.
+	client.AssertDatabaseCount("lesson_drafts", 8)
 	client.ActingAs(&admin).Get("/admin/reading").AssertOK().AssertProp("canRead", true)
 }
 
