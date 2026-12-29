@@ -131,7 +131,8 @@ func Show(r *web.Request) *web.Response {
 			"two_factor":    cfg.StaffTwoFactor,
 			"backups_known": services.From(r).BackupDir != "",
 		},
-		"backup": latestBackup(services.From(r).BackupDir),
+		"backup":     latestBackup(services.From(r).BackupDir),
+		"drive_copy": lastDriveCopy(services.From(r).BackupDir),
 	}
 	if models.CurrentUser(r).Can(r, permissions.AnalyticsView, models.Anywhere) {
 		weeks, err := actions.MetricWeeks(r, 1, cfg.AITakaPerMillion)
@@ -173,4 +174,18 @@ func latestBackup(dir string) *backup {
 	latest := slices.MaxFunc(found, func(a, b backup) int { return a.At.Compare(b.At) })
 
 	return &latest
+}
+
+// lastDriveCopy is when deploy/backup.sh last put a backup in Google Drive: it touches this file after each one.
+func lastDriveCopy(dir string) *time.Time {
+	if dir == "" {
+		return nil
+	}
+	info, err := os.Stat(filepath.Join(dir, "drive-copy"))
+	if err != nil {
+		return nil
+	}
+	at := info.ModTime()
+
+	return &at
 }

@@ -129,11 +129,22 @@ func TestTheDashboardShowsDeployBackupAndErrors(t *testing.T) {
 		AssertProp("health.last_deploy.kind", "deploy").
 		AssertProp("health.last_deploy.commit", "abc1234").
 		AssertProp("backup.name", "prostuti-2026-12-18-0300.dump").
+		AssertProp("drive_copy", nil).
 		AssertProp("health.errors_24h.server_errors", 2).
 		AssertProp("health.errors_24h.failed_jobs", 1)
 
+	marker := filepath.Join(backups, "drive-copy")
+	copied := time.Date(2026, 12, 18, 3, 31, 0, 0, time.UTC)
+	if err := os.WriteFile(marker, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(marker, copied, copied); err != nil {
+		t.Fatal(err)
+	}
 	client.Command("deploy:record --kind=rollback").AssertSuccessful()
-	client.ActingAs(&admin).Get("/admin").AssertOK().AssertProp("health.last_deploy.kind", "rollback")
+	client.ActingAs(&admin).Get("/admin").AssertOK().
+		AssertProp("health.last_deploy.kind", "rollback").
+		AssertProp("drive_copy", copied.Local().Format(time.RFC3339))
 	client.Command("deploy:record --kind=oops").AssertFailed()
 }
 
