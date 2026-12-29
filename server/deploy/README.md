@@ -131,7 +131,26 @@ The build puts a compressed copy (`.br` and `.gz`) beside every script and style
 
 Run one now: `sudo -u prostuti /opt/prostuti/server/deploy/backup.sh`. See when the next one runs: `systemctl list-timers prostuti-backup.timer`.
 
-Backups on the same disk do not survive losing the server. Copy `BACKUP_DIR` somewhere else too, for example with `rclone` to cloud storage once a day.
+Backups on the same disk do not survive losing the server, so send them to Google Drive too.
+
+### Copy to Google Drive
+
+1. Make a key for the server in the [Google Cloud console](https://console.cloud.google.com/), in the project that already holds Google sign-in, or in a new one. rclone's own shared key [is being retired during 2026](https://rclone.org/drive/#making-your-own-client-id), so we need ours.
+    1. Turn on the [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com).
+    2. In a new project, fill in [Google Auth Platform](https://console.cloud.google.com/auth/overview) with the audience **External**.
+    3. Under [Audience](https://console.cloud.google.com/auth/audience), the status must be **In production** (**Publish app**). In **Testing**, Google ends the connection after 7 days.
+    4. Under [Clients](https://console.cloud.google.com/auth/clients), create a client of type **Desktop app**. Keep its ID and secret.
+2. On the server, as root: `bash /opt/prostuti/server/deploy/setup-drive-backup.sh`
+
+The script installs `rclone` and `gpg`, connects the Drive, makes a backup password, sends the first backup and opens it again to check it. From then on `deploy/backup.sh` puts a copy of each nightly backup in the Drive folder **Prostuti backups** and deletes copies older than 30 days (`DRIVE_KEEP_DAYS`). The server can only see the files it made in that Drive.
+
+The copies hold students' personal data, so they are locked (GPG, AES-256) with the backup password. **Without the password nobody can open them**: keep it outside the server. The settings are in `/etc/prostuti-drive`. Run the script again to see the password or to connect again; delete that folder to stop the copies. The admin Overview shows the last copy, and warns when it is older than 36 hours.
+
+To use a copy, download it from Drive and unlock it, then restore it as below:
+
+```sh
+gpg --output prostuti-2026-12-18-0330.dump --decrypt prostuti-2026-12-18-0330.dump.gpg
+```
 
 ## Restore from a backup
 

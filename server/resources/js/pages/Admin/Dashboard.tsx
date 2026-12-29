@@ -23,6 +23,8 @@ interface Props {
     stats: Record<string, number>;
     setup: Setup;
     backup: { name: string; bytes: number; at: string } | null;
+    /** When the last backup reached Google Drive, or null when that is not set up. */
+    drive_copy: string | null;
     health: {
         last_deploy: { kind: 'deploy' | 'rollback'; commit: string | null; at: string } | null;
         errors_24h: { server_errors: number; failed_jobs: number };
@@ -62,8 +64,14 @@ interface Problem {
 }
 
 /** What is wrong with the site itself, in words an admin can act on. */
-function siteProblems({ setup, backup, health }: Pick<Props, 'setup' | 'backup' | 'health'>): Problem[] {
-    const hoursOld = backup ? (Date.now() - Date.parse(backup.at)) / 3_600_000 : null;
+function siteProblems({
+    setup,
+    backup,
+    drive_copy,
+    health,
+}: Pick<Props, 'setup' | 'backup' | 'drive_copy' | 'health'>): Problem[] {
+    const hoursSince = (at: string) => (Date.now() - Date.parse(at)) / 3_600_000;
+    const hoursOld = backup ? hoursSince(backup.at) : null;
     const { server_errors, failed_jobs } = health.errors_24h;
     const settings = (section: string) => `/admin/settings?section=${section}`;
 
@@ -100,10 +108,15 @@ function siteProblems({ setup, backup, health }: Pick<Props, 'setup' | 'backup' 
                       : 'Set BACKUP_DIR on the server so this page can see the backups.',
               }
             : hoursOld >= 36 && { title: 'The last backup is old', hint: `It was made on ${when(backup!.at)}.` },
+        drive_copy !== null &&
+            hoursSince(drive_copy) >= 36 && {
+                title: 'Backups stopped reaching Google Drive',
+                hint: `The last copy arrived on ${when(drive_copy)}. Run deploy/setup-drive-backup.sh on the server again.`,
+            },
     ].filter((x) => x !== false);
 }
 
-export default function Dashboard({ byStatus, stats, setup, backup, health, success }: Props) {
+export default function Dashboard({ byStatus, stats, setup, backup, drive_copy, health, success }: Props) {
     const { auth, alerts = [] } = usePage<SharedProps & { alerts?: StaffAlert[] }>().props;
     const user = auth.user!;
     const { menu } = useAdminMenu();
@@ -112,7 +125,7 @@ export default function Dashboard({ byStatus, stats, setup, backup, health, succ
         .map((href) => mine.find((i) => i.href === href))
         .filter((i) => i !== undefined)
         .slice(0, 6);
-    const problems = user.is_admin ? siteProblems({ setup, backup, health }) : [];
+    const problems = user.is_admin ? siteProblems({ setup, backup, drive_copy, health }) : [];
     const count = (s: string) => byStatus.find((b) => b.status === s)?.total ?? 0;
     const canList = can(user, 'questions.view') || can(user, 'questions.edit');
 
@@ -254,6 +267,11 @@ export default function Dashboard({ byStatus, stats, setup, backup, health, succ
                                     {backup
                                         ? `${when(backup.at)} · ${backup.name} · ${(backup.bytes / 1_048_576).toFixed(1)} MB`
                                         : 'None found'}
+                                </Row>
+                                <Row label="Copy in Google Drive">
+                                    {drive_copy
+                                        ? when(drive_copy)
+                                        : 'Not set up. Run deploy/setup-drive-backup.sh on the server.'}
                                 </Row>
                                 <Row label="Errors in the last 24 hours">
                                     {health.errors_24h.server_errors} server errors, {health.errors_24h.failed_jobs}{' '}
