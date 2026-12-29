@@ -82,6 +82,24 @@ func TestAnAdminChoosesWhichAIDoesEachPart(t *testing.T) {
 	}
 }
 
+func TestAServiceIsAddedAndChosenInOneSave(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.SuperAdmin)
+	changeSettings(t, client, func(s *settings.Settings) { s.StaffTwoFactor = false })
+	as := client.ActingAs(&admin).From("/admin/ai-services")
+
+	as.Put("/admin/ai-services", addedForm(map[string]string{
+		"added[0][ref]": "new-1", "ai_parts[fix-second][0]": "new-1", "ai_parts[fix-second][1]": "groq", "ai_parts[explain][0]": "new-2",
+	})).AssertRedirectBackWithoutErrors()
+	saved, err := settings.Get(client.Context())
+	if err != nil || len(saved.AddedAI) != 1 {
+		t.Fatalf("got %v, %v", saved.AddedAI, err)
+	}
+	if got := saved.AIParts; len(got) != 1 || !slices.Equal(got["fix-second"], []string{saved.AddedAI[0].Key, "groq"}) {
+		t.Fatalf("got %v", got)
+	}
+}
+
 func TestOnlyAFreeServiceKeepsMoreModels(t *testing.T) {
 	client := tests.New(t)
 	admin := client.Create(factories.SuperAdmin)

@@ -8,6 +8,10 @@ export interface Choice {
     adults_only: boolean;
     hasKey: boolean;
     photos: boolean;
+    /** Its card is on the page and not saved yet. */
+    unsaved?: boolean;
+    /** It is not added yet. Choosing it adds its card. */
+    absent?: boolean;
 }
 
 interface Part {
@@ -101,6 +105,7 @@ function notes(
 ) {
     const found: string[] = [];
     for (const c of all) {
+        if (c.unsaved) found.push(`${c.title} is new: its card is below. Press Save at the bottom to start using it.`);
         if (!c.on) found.push(`${c.title} is off, so it is skipped.`);
         else if (!c.hasKey) found.push(`${c.title} has no key of the site, so it is skipped.`);
         else {
@@ -118,6 +123,22 @@ function notes(
     if (first && pair && chosen[pair]?.[0] === first.key)
         found.push('The same AI does both, so it can repeat its own mistake.');
     return found;
+}
+
+/** The services to choose from, and after them the ones that are not added yet. */
+function Options({ services }: { services: Choice[] }) {
+    const option = (s: Choice) => (
+        <option key={s.key} value={s.key}>
+            {s.title}
+        </option>
+    );
+    const absent = services.filter((s) => s.absent);
+    return (
+        <>
+            {services.filter((s) => !s.absent).map(option)}
+            {absent.length > 0 && <optgroup label="Not added yet">{absent.map(option)}</optgroup>}
+        </>
+    );
 }
 
 /** Which AI does which part of the site: one service, and another for when that one cannot answer. */
@@ -168,11 +189,7 @@ export default function AIParts({
                                 }}
                             >
                                 <option value="">Automatic</option>
-                                {services.map((s) => (
-                                    <option key={s.key} value={s.key}>
-                                        {s.title}
-                                    </option>
-                                ))}
+                                <Options services={services} />
                             </select>
                         </label>
                         {first && (
@@ -186,13 +203,7 @@ export default function AIParts({
                                     onChange={(e) => set(part.key, [first, e.target.value].filter(Boolean))}
                                 >
                                     <option value="">Nobody else</option>
-                                    {services
-                                        .filter((s) => s.key !== first)
-                                        .map((s) => (
-                                            <option key={s.key} value={s.key}>
-                                                {s.title}
-                                            </option>
-                                        ))}
+                                    <Options services={services.filter((s) => s.key !== first)} />
                                 </select>
                             </label>
                         )}
@@ -225,7 +236,8 @@ export default function AIParts({
                 </h2>
                 <p className="mt-1 text-sm text-mute">
                     Automatic means the site picks: Groq and Gemini do its own work, and people get the services they
-                    may use. A new service can be chosen here after you save it.
+                    may use. The end of each list has services you have not added yet, such as Kilo. Choosing one adds
+                    its card below. Then press Save at the bottom.
                 </p>
             </div>
             <div>
