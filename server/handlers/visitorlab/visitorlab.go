@@ -58,7 +58,7 @@ func Show(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("TryLab", inertia.Props{
-		"stage": q.Stage, "subjects": shown, "negative": negative, "per_day": cfg.Lab.VisitorsPerDay, "readings": cfg.Lab.Readings,
+		"stage": q.Stage, "subjects": shown, "negative": negative, "per_day": cfg.Lab.VisitorsPerDay, "free_per_day": cfg.Lab.FreePerDay, "readings": cfg.Lab.Readings,
 	})
 }
 
