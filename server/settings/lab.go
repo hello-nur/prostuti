@@ -21,6 +21,8 @@ type Lab struct {
 	FreePerDay int          `json:"free_per_day"`
 	PlusPerDay int          `json:"plus_per_day"`
 	Subjects   []LabSubject `json:"subjects"`
+	// Readings is how many readings a measuring experiment asks for before it gives a result.
+	Readings int `json:"readings"`
 	// Visitors opens the lab without an account while Who is everyone. VisitorsPerDay is always a limit.
 	Visitors       bool `json:"visitors"`
 	VisitorsPerDay int  `json:"visitors_per_day"`
@@ -66,7 +68,7 @@ func DefaultLab() Lab {
 		return slices.DeleteFunc(slices.Clone(all), func(t string) bool { return t == track })
 	}
 
-	return Lab{Who: ForNobody, Visitors: true, VisitorsPerDay: 3, Subjects: []LabSubject{
+	return Lab{Who: ForNobody, Visitors: true, VisitorsPerDay: 3, Readings: 3, Subjects: []LabSubject{
 		{Key: "chemistry", On: true, Tracks: all},
 		{Key: "physics", On: true, Tracks: all},
 		{Key: "biology", On: true, Tracks: without("engg")},

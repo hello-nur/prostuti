@@ -52,7 +52,7 @@ func Lab(r *web.Request) *web.Response {
 	version := hex.EncodeToString(sum[:8])
 	out := map[string]any{
 		"who": cfg.Lab.Who, "free_per_day": cfg.Lab.FreePerDay, "plus_per_day": cfg.Lab.PlusPerDay,
-		"visitors": cfg.Lab.OpenToVisitors(), "visitors_per_day": cfg.Lab.VisitorsPerDay,
+		"visitors": cfg.Lab.OpenToVisitors(), "visitors_per_day": cfg.Lab.VisitorsPerDay, "readings": cfg.Lab.Readings,
 		"subjects": subjects, "version": version, "more": actions.LabOffersMore(cfg),
 	}
 	if version != query.Version {

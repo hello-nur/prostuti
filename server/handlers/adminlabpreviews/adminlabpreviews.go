@@ -33,5 +33,5 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Admin/LabPreview", inertia.Props{"stage": q.Stage, "subjects": subjects})
+	return inertia.Render("Admin/LabPreview", inertia.Props{"stage": q.Stage, "subjects": subjects, "readings": cfg.Lab.Readings})
 }

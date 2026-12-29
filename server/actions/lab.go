@@ -24,6 +24,9 @@ type LabScene struct {
 	Name    models.LabText `json:"name"`
 	Stages  []string       `json:"stages"`
 	Items   []LabThing     `json:"items"`
+	// Viva and Guide stand apart from Items, because older apps draw every item they get.
+	Viva  []LabThing                `json:"viva"`
+	Guide map[string]models.LabText `json:"guide"`
 }
 
 type LabThing struct {
@@ -46,17 +49,24 @@ func LabScenes(ctx context.Context) ([]LabScene, error) {
 	if err != nil {
 		return nil, err
 	}
-	of := map[int64][]LabThing{}
+	of, viva, guide := map[int64][]LabThing{}, map[int64][]LabThing{}, map[int64]map[string]models.LabText{}
 	for _, i := range items {
 		thing := LabThing{Key: i.Key, Kind: i.Kind, Texts: i.Texts.V, Look: i.Look.V, SSC: i.SSC, Featured: i.Featured}
 		if i.Formula != nil {
 			thing.Formula = *i.Formula
 		}
-		of[i.LabExperimentID] = append(of[i.LabExperimentID], thing)
+		switch i.Kind {
+		case models.LabViva:
+			viva[i.LabExperimentID] = append(viva[i.LabExperimentID], thing)
+		case models.LabGuide:
+			guide[i.LabExperimentID] = i.Texts.V
+		default:
+			of[i.LabExperimentID] = append(of[i.LabExperimentID], thing)
+		}
 	}
 	scenes := make([]LabScene, len(experiments))
 	for i, e := range experiments {
-		scenes[i] = LabScene{Key: e.Key, Subject: e.Subject, Name: e.Name.V, Stages: e.Stages.V, Items: of[e.ID]}
+		scenes[i] = LabScene{Key: e.Key, Subject: e.Subject, Name: e.Name.V, Stages: e.Stages.V, Items: of[e.ID], Viva: viva[e.ID], Guide: guide[e.ID]}
 	}
 
 	return scenes, nil

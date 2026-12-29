@@ -29,9 +29,14 @@ type LabExperiment struct {
 	Items []LabItem `json:"items" model:"has_many"`
 }
 
-const LabMixture = "mixture"
+const (
+	LabMixture = "mixture"
+	// LabViva is a question of the oral exam with its answer, and LabGuide the theory, steps and care of a practical.
+	LabViva  = "viva"
+	LabGuide = "guide"
+)
 
-// LabItem is a substance, a mixture of two or a part that an experiment shows, with what students read about it.
+// LabItem is a substance, a mixture of two or a part that an experiment shows, or a text for its practical exam.
 type LabItem struct {
 	ID              int64                       `json:"id"`
 	LabExperimentID int64                       `json:"-"`

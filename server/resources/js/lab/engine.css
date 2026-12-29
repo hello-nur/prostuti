@@ -299,8 +299,103 @@
     font-size: 15px;
     text-align: start;
 }
+.plab-part,
+.plab-book {
+    display: grid;
+    gap: 10px;
+}
+.plab-part h3 {
+    margin: 0;
+}
+.plab-book {
+    padding: 14px;
+    border: 1.5px solid var(--l-line);
+    border-radius: 14px;
+}
+.plab .plab-field {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 10px;
+}
+.plab-field > span + span {
+    align-items: center;
+    gap: 8px;
+    min-width: 132px;
+    font-weight: 500;
+    justify-content: flex-start;
+}
+.plab input[type='text'] {
+    width: 84px;
+    min-height: 44px;
+    padding: 4px 10px;
+    border: 1.5px solid var(--l-line);
+    border-radius: 10px;
+    background: var(--l-bg);
+    color: inherit;
+    font: inherit;
+    font-size: 17px;
+}
+.plab-table {
+    overflow-x: auto;
+}
+.plab .plab-x {
+    min-height: 32px;
+    min-width: 32px;
+    padding: 0;
+    color: var(--l-mute);
+}
+.plab-graph {
+    width: 100%;
+    max-width: 460px;
+    height: auto;
+}
+.plab-graph path {
+    stroke: var(--l-line);
+    fill: none;
+}
+.plab-graph .fit {
+    stroke: var(--l-pri);
+    stroke-width: 2.5;
+}
+.plab-graph circle {
+    fill: #e08a00;
+    stroke: var(--l-bg);
+    stroke-width: 1.5;
+}
+.plab-graph text {
+    fill: var(--l-mute);
+    font-size: 11px;
+}
+.plab-graph .name {
+    font-weight: 600;
+}
+.plab details {
+    border-top: 1px solid var(--l-line);
+}
+.plab summary {
+    padding: 11px 0;
+    font-weight: 600;
+    cursor: pointer;
+}
+.plab details details {
+    padding-inline-start: 14px;
+}
+.plab details details summary {
+    font-weight: 500;
+}
+.plab details p {
+    padding-bottom: 10px;
+}
 /* On a phone the picture stays in view while the panel below it scrolls with the page. */
 @media (max-width: 860px) {
+    #lab-head .plab-chips {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    #lab-head .plab-chips button {
+        flex: none;
+    }
     .plab {
         display: block;
         height: auto;

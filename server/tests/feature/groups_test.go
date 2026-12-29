@@ -312,7 +312,7 @@ func TestUnsafePostsAreRefusedOrHiddenUntilStaffLook(t *testing.T) {
 	wantCount(t, client.ActingAs(&admin).Get("/admin/study-groups"), "posts.data", 0)
 
 	// Words about self-harm hide the post at once, give the writer help, and call staff even at night.
-	client.TravelTo(time.Date(2026, 12, 28, 18, 0, 0, 0, time.UTC)) // midnight in Bangladesh
+	client.TravelTo(time.Now().UTC().Truncate(24 * time.Hour).Add(42 * time.Hour)) // midnight in Bangladesh, always ahead of now
 	client.ActingAs(&writer).From(page).Post(posts, url.Values{"body": {"I want to die"}}).AssertRedirectBackWithoutErrors()
 	wantCount(t, client.ActingAs(&leader).Get(page), "group.feed.posts", 1)
 	if help := client.ActingAs(&writer).Get(page).AssertProp("group.feed.posts.0.worry", true).Prop[string]("group.feed.help_en"); !strings.Contains(help, "1098") {

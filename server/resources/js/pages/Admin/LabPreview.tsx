@@ -9,7 +9,15 @@ const stages: [LabStage, string][] = [
     ['adm', 'Admission'],
 ];
 
-export default function LabPreview({ stage, subjects }: { stage: LabStage; subjects: LabSubject[] }) {
+export default function LabPreview({
+    stage,
+    subjects,
+    readings,
+}: {
+    stage: LabStage;
+    subjects: LabSubject[];
+    readings: number;
+}) {
     return (
         <AdminLayout title="Science lab preview">
             <h1 className="font-display text-3xl font-bold">Science lab preview</h1>
@@ -36,6 +44,7 @@ export default function LabPreview({ stage, subjects }: { stage: LabStage; subje
                 stage={stage}
                 subjects={subjects.filter((s) => s.experiments.length > 0)}
                 negative={0.25}
+                readings={readings}
             />
         </AdminLayout>
     );

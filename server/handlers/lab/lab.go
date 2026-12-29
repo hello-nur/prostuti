@@ -50,7 +50,7 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Lab", inertia.Props{
-		"locked": false, "subjects": subjects, "stage": stage, "negative": track.NegativeMark,
+		"locked": false, "subjects": subjects, "stage": stage, "negative": track.NegativeMark, "readings": cfg.Lab.Readings,
 		"more": !plus && actions.LabOffersMore(cfg),
 	})
 }

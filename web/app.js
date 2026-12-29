@@ -2095,16 +2095,16 @@ VIEWS.lab = function () {
 };
 async function startLab(subjects) {
   const host = $("#lab"), here = () => host.isConnected && !lab;
-  try { await loadOnce("vendor/three/three.min.js"); await loadOnce("lab/lab.js"); } catch (e) { /* told below */ }
+  try { await loadOnce("vendor/three/three.min.js"); await loadOnce("lab/measure.js"); await loadOnce("lab/lab.js"); } catch (e) { /* told below */ }
   if (!here()) return;
-  if (!window.THREE || !window.ProstutiLab) {
+  if (!window.THREE || !window.ProstutiLab || !window.ProstutiLabMeasure) {
     host.innerHTML = '<div class="card">' + L("This phone's browser part is too old for the lab. Update “Android System WebView” in the Play Store and try again.", "এই ফোনের ব্রাউজার অংশ ল্যাবের জন্য পুরোনো। Play Store থেকে “Android System WebView” আপডেট করে আবার চেষ্টা করো।") + "</div>";
     return;
   }
   const left = labLeft(), bar = $(".top");
   host.style.setProperty("--lab-top", (bar ? bar.offsetHeight : 0) + "px");
   lab = window.ProstutiLab(window.THREE).mount(host, {
-    lang: bn() ? "bn" : "en", bnDigits: bn(), stage: labStage(), negative: defaultNeg(),
+    lang: bn() ? "bn" : "en", bnDigits: bn(), stage: labStage(), negative: defaultNeg(), readings: LAB.rules.readings,
     subjects: subjects.map(s => ({ key: s.key, name: s.name, left: left[s.key], experiments: s.experiments })),
     onTry: labTried,
     moreText: S.acct ? "" : L("Sign in for free", "ফ্রি সাইন ইন করো"),

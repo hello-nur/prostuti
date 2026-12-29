@@ -8,10 +8,11 @@ export default function LabView({
     stage,
     subjects,
     negative = 0,
+    readings,
     onTry,
     onMore,
     moreText,
-}: Pick<LabOptions, 'stage' | 'subjects' | 'onMore' | 'moreText'> & {
+}: Pick<LabOptions, 'stage' | 'subjects' | 'readings' | 'onMore' | 'moreText'> & {
     negative?: number;
     onTry?: (subject: string, experiment: string) => Promise<LabLeft | null>;
 }) {
@@ -24,6 +25,7 @@ export default function LabView({
             stage,
             subjects,
             negative,
+            readings,
             onTry: async (subject, experiment) => (await onTry?.(subject, experiment)) ?? {},
             onMore,
             moreText,
@@ -33,7 +35,7 @@ export default function LabView({
     useEffect(() => {
         let gone = false;
         let lab: { destroy: () => void } | undefined;
-        Promise.all([import('three'), import('@/lab/engine.js')]).then(
+        Promise.all([import('three'), import('@/lab/engine.js'), import('@/lab/measure.js')]).then(
             ([three]) => {
                 if (!gone) lab = start(three);
             },

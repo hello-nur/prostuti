@@ -85,6 +85,7 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.Who, rule.Required, rule.In(settings.FeatureChoices...)),
 		rule.Field(&f.FreePerDay, perDay), rule.Field(&f.PlusPerDay, perDay),
 		rule.Field(&f.VisitorsPerDay, rule.Between(1, 100)),
+		rule.Field(&f.Readings, rule.Between(3, 10)),
 	)
 }
 
@@ -100,6 +101,7 @@ func Update(r *web.Request) *web.Response {
 	before := cfg.Lab
 	cfg.Lab.Who, cfg.Lab.FreePerDay, cfg.Lab.PlusPerDay = form.Who, form.FreePerDay, form.PlusPerDay
 	cfg.Lab.Visitors, cfg.Lab.VisitorsPerDay = form.Visitors, form.VisitorsPerDay
+	cfg.Lab.Readings = form.Readings
 	cfg.Lab.Subjects = slices.Clone(before.Subjects)
 	for i, s := range cfg.Lab.Subjects {
 		at := slices.IndexFunc(form.Subjects, func(sent settings.LabSubject) bool { return sent.Key == s.Key })
