@@ -26,6 +26,10 @@ export function t(text: Text, ...values: Value[]): string {
     });
 }
 
+/** digits writes a number inside a sentence with the digits of the page's language: 15 or ১৫. */
+export const digits = (n: number): string =>
+    language === 'bn' ? String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]) : String(n);
+
 /** say picks between two texts that both come from the database, such as a subject's names. */
 export function say(en: string | null | undefined, bnText: string | null | undefined): string {
     return (language === 'bn' ? bnText || en : en || bnText) ?? '';

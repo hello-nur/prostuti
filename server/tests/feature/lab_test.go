@@ -148,9 +148,9 @@ func TestVisitorsPractiseWithoutAnAccountUpToTheirLimit(t *testing.T) {
 	visitor.PostJSON("/try-lab", map[string]any{"subject": "chemistry"}).AssertNotFound()
 	visitor.Get("/").AssertProp("site.lab", false)
 
-	openLab(t, client, func(l *settings.Lab) { l.VisitorsPerDay, l.Subjects[2].On = 2, false })
+	openLab(t, client, func(l *settings.Lab) { l.VisitorsPerDay, l.FreePerDay, l.Subjects[2].On = 2, 15, false })
 	visitor.Get("/").AssertProp("site.lab", true)
-	page := visitor.Get("/try-lab?stage=hsc").AssertOK().AssertInertia("TryLab").AssertProp("stage", "hsc").AssertProp("subjects.0.left", 2)
+	page := visitor.Get("/try-lab?stage=hsc").AssertOK().AssertInertia("TryLab").AssertProp("stage", "hsc").AssertProp("per_day", 2).AssertProp("free_per_day", 15).AssertProp("subjects.0.left", 2)
 	wantCount(t, page, "subjects", 3)
 	visitor.PostJSON("/try-lab", map[string]any{"subject": "chemistry"}).AssertOK().AssertJSONPath("left.physics", 1).AssertJSONMissingPath("left.biology")
 	visitor.PostJSON("/try-lab", map[string]any{"subject": "physics"}).AssertOK().AssertJSONPath("left.physics", 0)

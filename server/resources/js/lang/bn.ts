@@ -2414,8 +2414,13 @@ export const bn = {
         'এসএসসি, এইচএসসি ও ভর্তি পরীক্ষার্থীদের জন্য ফ্রি ৩ডি ল্যাব। রাসায়নিক মেশাও, দোলক দোলাও, কোষের ভেতর দেখো। অ্যাকাউন্ট লাগবে না।',
     'The lab has nothing for this class yet. Choose another class.': 'এই ক্লাসের জন্য ল্যাবে এখনো কিছু নেই। অন্য ক্লাস বেছে নাও।',
     'Do more with a free account': 'ফ্রি অ্যাকাউন্টে আরও অনেক কিছু',
-    'Practices a day here without an account: {0}. With a free account you also get questions, mock tests and your progress.':
-        'অ্যাকাউন্ট ছাড়া এখানে দিনে {0} বার অনুশীলন করতে পারবে। অ্যাকাউন্ট খুললে প্রশ্ন, মডেল টেস্ট ও নিজের অগ্রগতিও পাবে।',
+    'Practices a day: {0} without an account, {1} with a free account.':
+        'অ্যাকাউন্ট ছাড়া দিনে {0} বার, ফ্রি অ্যাকাউন্টে দিনে {1} বার অনুশীলন করতে পারবে।',
+    'Practices a day: {0} without an account, more with a free account.':
+        'অ্যাকাউন্ট ছাড়া দিনে {0} বার অনুশীলন করতে পারবে, ফ্রি অ্যাকাউন্টে আরও বেশি।',
+    'An account also gives you questions, mock tests and your progress.':
+        'অ্যাকাউন্ট খুললে প্রশ্ন, মডেল টেস্ট ও নিজের অগ্রগতিও পাবে।',
+    'Free account: {0} practices a day': 'ফ্রি অ্যাকাউন্টে দিনে {0} বার অনুশীলন',
     'The 3D lab: bottles of chemicals on a shelf behind a glass beaker':
         '৩ডি ল্যাব: কাচের বিকারের পেছনে তাকে সাজানো রাসায়নিকের বোতল',
     'Do the experiment yourself.': 'নিজেই পরীক্ষাটা করে দেখো।',
