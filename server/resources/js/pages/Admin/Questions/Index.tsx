@@ -1,6 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import Pager from '@/components/Pager';
 import { useState } from 'react';
+import PublishAll, { type Publish, type Publishable } from '@/components/PublishAll';
 import QuestionCard from '@/components/QuestionCard';
 import AdminLayout from '@/layouts/AdminLayout';
 import type { ChapterChoice, Paginated, SharedProps, SubjectChoice } from '@/types';
@@ -27,6 +28,9 @@ interface Filters {
 interface Props {
     questions: Paginated<AdminQuestion>;
     filters: Filters;
+    /** What publishing every match would do. It is null when the filter is not for drafts or questions in review. */
+    publishable: Publishable | null;
+    publishes: Publish[];
     subjects: SubjectChoice[];
     chapters: ChapterChoice[];
     statuses: string[];
@@ -46,15 +50,27 @@ const statusName: Record<string, string> = {
     rejected: 'Sent back (rejected)',
 };
 
-export default function Index({ questions, filters, subjects, chapters, statuses, sources, curricula }: Props) {
+/** The filters that are in use. */
+const used = (filters: Filters) =>
+    Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== '' && v !== 0 && v != null));
+
+export default function Index({
+    questions,
+    filters,
+    publishable,
+    publishes,
+    subjects,
+    chapters,
+    statuses,
+    sources,
+    curricula,
+}: Props) {
     const user = usePage<SharedProps>().props.auth.user!;
     const [selected, setSelected] = useState<ID[]>([]);
     const [search, setSearch] = useState(filters.search ?? '');
 
     const apply = (changes: Partial<Filters>) => {
-        const next = { ...filters, ...changes };
-        const query = Object.fromEntries(Object.entries(next).filter(([, v]) => v !== '' && v !== 0 && v != null));
-        router.get('/admin/questions', query, {
+        router.get('/admin/questions', used({ ...filters, ...changes }), {
             preserveState: true,
             replace: true,
         });
@@ -303,6 +319,13 @@ export default function Index({ questions, filters, subjects, chapters, statuses
                     )}
                 </div>
             )}
+
+            <PublishAll
+                key={JSON.stringify(filters)}
+                publishable={publishable}
+                publishes={publishes}
+                filters={used(filters)}
+            />
 
             <section data-list>
                 <p className="mt-4 text-sm text-mute">{questions.total} questions</p>

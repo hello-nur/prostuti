@@ -10,6 +10,7 @@ var All = []any{
 	CheckPacks{},
 	ExplainPacks{},
 	CheckAnswers{},
+	PublishQuestions{},
 	ReadPaper{},
 	CutBooks{},
 	MarkCQAnswer{},

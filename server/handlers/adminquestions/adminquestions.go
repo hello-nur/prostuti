@@ -17,73 +17,16 @@ import (
 	"app/settings"
 )
 
-type Filters struct {
-	Status    string `json:"status"`
-	Type      string `json:"type"`
-	Flag      string `json:"flag"`
-	SubjectID int64  `json:"subject_id"`
-	ChapterID int64  `json:"chapter_id"`
-	Origin    string `json:"origin"`
-	PackID    int64  `json:"pack_id"`
-	Search    string `json:"search"`
-	// Board, Year and Exam match where a past-paper question appeared (question_sources).
-	Board      string `json:"board"`
-	Year       int    `json:"year"`
-	Exam       string `json:"exam"`
-	Difficulty int    `json:"difficulty"`
-	Curriculum string `json:"curriculum"`
-	// Missing is bn or en: questions that students of that version cannot see yet.
-	Missing string `json:"missing"`
-}
-
 func Index(r *web.Request) *web.Response {
-	filters, err := r.Query[Filters]()
+	filters, err := r.Query[actions.QuestionFilters]()
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	q := model.Query[models.Question]().
+	q := filters.Apply(model.Query[models.Question]()).
 		WithQuery("options", byPosition).
 		WithQuery("parts", byPart).
 		With("subject", "chapter", "creator", "sources")
-	if filters.Status != "" {
-		q = q.WhereEq("status", filters.Status)
-	}
-	if filters.Type != "" {
-		q = q.WhereEq("type", filters.Type)
-	}
-	if filters.Flag != "" {
-		q = q.WhereEq("stats_flag", filters.Flag)
-	}
-	if filters.SubjectID != 0 {
-		q = q.WhereEq("subject_id", filters.SubjectID)
-	}
-	if filters.ChapterID != 0 {
-		q = q.WhereEq("chapter_id", filters.ChapterID)
-	}
-	if filters.Origin != "" {
-		q = q.WhereEq("origin", filters.Origin)
-	}
-	if filters.PackID != 0 {
-		q = q.WhereEq("pack_id", filters.PackID)
-	}
-	if filters.Search != "" {
-		q = q.WhereLike("stem", "%"+filters.Search+"%", false)
-	}
-	if filters.Difficulty != 0 {
-		q = q.WhereEq("difficulty", filters.Difficulty)
-	}
-	if filters.Curriculum != "" {
-		q = q.WhereRaw("chapter_id in (select id from chapters where curriculum = ?)", filters.Curriculum)
-	}
-	if slices.Contains(models.StudyVersions, filters.Missing) {
-		q = q.WhereRaw("not "+models.VersionSQL("questions"), filters.Missing)
-	}
-	if filters.Board != "" || filters.Year != 0 || filters.Exam != "" {
-		q = q.WhereRaw(`id in (select question_id from question_sources
-			where (? = '' or board = ?) and (? = 0 or year = ?) and (? = '' or exam = ?))`,
-			filters.Board, filters.Board, filters.Year, filters.Year, filters.Exam, filters.Exam)
-	}
 	// Staff see their own questions and those in the subjects where they hold questions.view: a reviewer for SSC physics sees only those.
 	user := models.CurrentUser(r)
 	access, err := user.Access(r)
@@ -111,14 +54,27 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	var publishable *actions.Publishable
+	publishes := []actions.PublishProgress{}
+	if subjects, all := access.Scopes(permissions.QuestionsPublish); all || len(subjects) > 0 {
+		if publishable, err = actions.CountPublishable(r, filters); err != nil {
+			return web.Fail(err)
+		}
+		if publishes, err = actions.RecentPublishes(r); err != nil {
+			return web.Fail(err)
+		}
+	}
+
 	return inertia.Render("Admin/Questions/Index", inertia.Props{
-		"sources":   sources,
-		"curricula": cfg.Curricula,
-		"questions": questions.WithQueryString().Map(func(q models.Question) adminQuestion { return withImage(r, q) }),
-		"filters":   filters,
-		"subjects":  subjects,
-		"chapters":  chapters,
-		"statuses":  models.QuestionStatuses,
+		"publishable": publishable,
+		"publishes":   publishes,
+		"sources":     sources,
+		"curricula":   cfg.Curricula,
+		"questions":   questions.WithQueryString().Map(func(q models.Question) adminQuestion { return withImage(r, q) }),
+		"filters":     filters,
+		"subjects":    subjects,
+		"chapters":    chapters,
+		"statuses":    models.QuestionStatuses,
 	})
 }
 
