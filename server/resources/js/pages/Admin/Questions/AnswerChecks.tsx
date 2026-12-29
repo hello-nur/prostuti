@@ -1,5 +1,5 @@
 import { Link, router, useForm } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { dateText } from '@/components/format';
 import MathText from '@/components/MathText';
 import AdminLayout from '@/layouts/AdminLayout';
@@ -13,6 +13,9 @@ interface Check {
     stem: string;
     old: string | null;
     new: string | null;
+    /** The answer the question has today, which a person may have changed since. */
+    now: string | null;
+    live: boolean;
     explanation: string | null;
     updated_at: string;
 }
@@ -29,13 +32,24 @@ const groups: { value: Group; label: string; hint: string }[] = [
     { value: 'unchecked', label: 'Never checked', hint: 'The questions students answer most first.' },
 ];
 
-type Reason = 'next' | 'day' | 'month' | 'limited' | 'failed' | 'cut' | 'no_key' | 'no_worker' | 'no_scheduler';
+type Reason =
+    | 'next'
+    | 'day'
+    | 'month'
+    | 'limited'
+    | 'busy'
+    | 'failed'
+    | 'cut'
+    | 'no_key'
+    | 'no_worker'
+    | 'no_scheduler';
 
 interface Queue {
     state: 'running' | 'waiting' | 'stopped';
     reason: Reason | '';
     error: string;
     started_at: string | null;
+    tried_at: string | null;
     last_at: string | null;
     next_at: string | null;
     used: number;
@@ -180,16 +194,22 @@ export default function AnswerChecks({ filters, configured, subjects, groups: le
                         <p className="mt-2 text-bad">
                             Before: <MathText text={c.old ?? 'no answer'} />
                         </p>
-                        <p className="text-ok">
-                            {c.result === 'undone' ? 'The AI chose' : 'Now'}: <MathText text={c.new ?? 'no answer'} />
+                        <p className={c.now === c.new ? 'text-ok' : 'text-mute'}>
+                            {c.now === c.new ? 'Now' : 'The AI chose'}: <MathText text={c.new ?? 'no answer'} />
                         </p>
-                        {c.result === 'fixed' && c.explanation && (
+                        {c.now !== c.new && (
+                            <p className="text-ok">
+                                Now: <MathText text={c.now ?? 'no answer'} />
+                            </p>
+                        )}
+                        {!c.live && <p className="mt-1 text-xs text-mute">Students do not see this question now.</p>}
+                        {c.now === c.new && c.explanation && (
                             <p className="mt-1 text-mute">
                                 <MathText text={c.explanation} />
                             </p>
                         )}
                         <div className="mt-3 flex flex-wrap items-center gap-3">
-                            {c.result === 'fixed' ? (
+                            {c.result === 'fixed' && c.now === c.new ? (
                                 <button
                                     type="button"
                                     className="btn-soft"
@@ -200,7 +220,9 @@ export default function AnswerChecks({ filters, configured, subjects, groups: le
                                     Put the old answer back
                                 </button>
                             ) : (
-                                <span className="chip bg-line text-mute">Old answer is back</span>
+                                <span className="chip bg-line text-mute">
+                                    {c.now === c.old ? 'Old answer is back' : 'A person changed it since'}
+                                </span>
                             )}
                             <Link href={`/admin/questions/${c.question_id}/edit`} className="text-pri hover:underline">
                                 Open the question
@@ -221,6 +243,7 @@ const states = {
 
 function QueueState({ queue: q }: { queue: Queue }) {
     const state = states[q.state];
+    const [trying, setTrying] = useState(false);
 
     return (
         <section className="card mt-4 max-w-3xl p-4 text-sm" role="status" aria-label="Is the AI working?">
@@ -233,8 +256,52 @@ function QueueState({ queue: q }: { queue: Queue }) {
                 {q.next_at && ` Next try: ${dateText(q.next_at)}.`}
                 {q.state !== 'stopped' && ' You can leave this page.'}
             </p>
+            {q.state !== 'running' && q.reason !== 'no_key' && (
+                <button
+                    type="button"
+                    className="btn-soft mt-3"
+                    disabled={trying}
+                    onClick={() =>
+                        router.put(
+                            '/admin/answer-checks',
+                            {},
+                            {
+                                preserveScroll: true,
+                                onStart: () => setTrying(true),
+                                onFinish: () => setTrying(false),
+                            },
+                        )
+                    }
+                >
+                    {trying ? 'Starting…' : 'Try now · এখনই চেষ্টা করো'}
+                </button>
+            )}
+            {(q.tried_at || q.error) && (
+                <details className="mt-3 text-xs text-mute">
+                    <summary className="cursor-pointer">Details · বিস্তারিত</summary>
+                    {q.tried_at && <p className="mt-2">Last try: {dateText(q.tried_at)}.</p>}
+                    {q.error && (
+                        <p className="mt-2 break-words whitespace-pre-line">What the AI services said: {q.error}</p>
+                    )}
+                    <p className="mt-2">
+                        Two different AIs answer each question. What the first one found is kept, so a new try only asks
+                        for what is missing.
+                    </p>
+                </details>
+            )}
         </section>
     );
+}
+
+/** The service that a technical error is about. */
+function blamed(error: string) {
+    const names = [
+        [/^gemini /m, 'Google Gemini'],
+        [/^groq /m, 'Groq'],
+    ] as const;
+    const found = names.filter(([sign]) => sign.test(error)).map(([, name]) => name);
+
+    return found.length === 1 ? found[0] : 'The AI service';
 }
 
 function Why({ queue: q }: { queue: Queue }) {
@@ -262,16 +329,19 @@ function Why({ queue: q }: { queue: Queue }) {
             return (
                 <>
                     The AI service&apos;s own limit is used up, so it takes no more questions for now.
-                    {q.free_at && ` It should have room again at about ${dateText(q.free_at)}.`} It said:{' '}
-                    <span className="break-words text-mute">{q.error}</span>
+                    {q.free_at && ` It should have room again at about ${dateText(q.free_at)}.`}
+                </>
+            );
+        case 'busy':
+            return (
+                <>
+                    {blamed(q.error)} is overloaded or did not answer in time. The problem is on its side, not in your
+                    settings, and usually passes by itself. To use another AI meanwhile, choose one for &quot;Fix wrong
+                    answers&quot; in <Go to="/admin/ai-services">AI services</Go>.
                 </>
             );
         case 'failed':
-            return (
-                <>
-                    The AI service gave an error on the last try: <span className="break-words">{q.error}</span>
-                </>
-            );
+            return <>The AI service gave an error on the last try. Open the details to see what it said.</>;
         case 'cut':
             return <>The last run was cut off, such as by an update of the site. It starts again by itself.</>;
         case 'no_key':

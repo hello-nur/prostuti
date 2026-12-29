@@ -41,6 +41,8 @@ const (
 	AnswerMonth AnswerStop = "month"
 	// AnswerLimited means the AI service's own limit is used up.
 	AnswerLimited AnswerStop = "limited"
+	// AnswerBusy means an AI service is overloaded or took too long.
+	AnswerBusy AnswerStop = "busy"
 	// AnswerFailed means the AI service gave an error.
 	AnswerFailed AnswerStop = "failed"
 	// AnswerCut means the last run never came to its end, such as when the server restarted.
@@ -69,6 +71,8 @@ type AnswerQueue struct {
 	Error  string     `json:"error"`
 	// StartedAt is when the run began that is going on now.
 	StartedAt *time.Time `json:"started_at"`
+	// TriedAt is when the last run began.
+	TriedAt *time.Time `json:"tried_at"`
 	// LastAt is when the AI last finished a question.
 	LastAt *time.Time `json:"last_at"`
 	NextAt *time.Time `json:"next_at"`
@@ -105,7 +109,10 @@ func StartAnswerRun(ctx context.Context) (func(stop AnswerStop, failure error) e
 		now := date.Now(ctx)
 		run.FinishedAt, run.Stop = &now, stop
 		if failure != nil {
-			run.Stop, run.Error = AnswerFailed, Shorten(failure.Error(), 300)
+			run.Stop, run.Error = AnswerFailed, Shorten(failure.Error(), 1500)
+			if ai.Down(failure) {
+				run.Stop = AnswerBusy
+			}
 			if errors.Is(failure, ai.ErrBudget) {
 				run.Stop, run.Error = AnswerMonth, ""
 			}
@@ -156,6 +163,9 @@ func AnswerQueueNow(ctx context.Context, configured bool) (*AnswerQueue, error) 
 		models.CheckAgreed, models.CheckFixed, models.CheckUnsure)
 	if err != nil {
 		return nil, fmt.Errorf("find the last answer check: %w", err)
+	}
+	if run != nil {
+		q.TriedAt = &run.StartedAt
 	}
 	stopped := func(why AnswerStop) (*AnswerQueue, error) {
 		q.State, q.Reason, q.NextAt = "stopped", why, nil

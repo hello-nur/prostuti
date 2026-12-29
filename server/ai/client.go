@@ -92,10 +92,12 @@ type Request struct {
 	OnText func(piece string)
 	// Images are photos sent with the prompt, such as a handwritten answer, in the order the prompt names them.
 	Images []Image
-	// by receives the provider that answered.
+	// by receives the maker of the model that answered.
 	by *string
-	// not is a provider that must not answer, because it did so before.
+	// not is a maker whose models must not answer, because one did so before.
 	not string
+	// byMaker lets Careful go on to another maker's model of the same service.
+	byMaker bool
 	// browse lets the model search the web first, and receives the pages it found and those it opened.
 	browse func(steps []browserTool, tokens int)
 }
@@ -157,7 +159,7 @@ func (c *Client) JSON(ctx context.Context, req Request, check func(text string) 
 		req.Prefer, req.Only = "", false
 	}
 	if req.not != "" {
-		routed = slices.DeleteFunc(routed, func(one call) bool { return one.provider == req.not })
+		routed = slices.DeleteFunc(routed, func(one call) bool { return Maker(one.provider, one.model) == req.not })
 	}
 	if len(routed) == 0 {
 		return "", ErrNotConfigured
@@ -186,7 +188,7 @@ func (c *Client) JSON(ctx context.Context, req Request, check func(text string) 
 		calls = slices.DeleteFunc(calls, func(c call) bool { return c.provider != req.Prefer })
 	}
 	if req.Careful {
-		return c.careful(ctx, req, best(calls), check)
+		return c.careful(ctx, req, best(calls, req.byMaker), check)
 	}
 
 	return c.quick(ctx, req, calls, check)
@@ -278,7 +280,7 @@ func (c *Client) try(ctx context.Context, req Request, call call, check func(str
 	}
 	c.log(ctx, req, call, started, used, err)
 	if err == nil && req.by != nil {
-		*req.by = call.provider
+		*req.by = Maker(call.provider, call.model)
 	}
 	if err != nil && sent {
 		req.OnText("")
@@ -326,6 +328,13 @@ func Busy(err error) bool {
 	var down *Unavailable
 
 	return errors.As(err, &limited) || errors.As(err, &down)
+}
+
+// Down reports whether a service did not work or took too long, which only its owner can change.
+func Down(err error) bool {
+	var down *Unavailable
+
+	return errors.As(err, &down) || errors.Is(err, context.DeadlineExceeded)
 }
 
 var retryIn = regexp.MustCompile(`(?:try again|retry) in (?:([0-9.]+)ms|(?:([0-9]+)h)?(?:([0-9]+)m)?(?:([0-9.]+)s)?)`)
@@ -444,13 +453,17 @@ func preferred(calls []call, provider string) []call {
 }
 
 // best keeps the first model of each provider, and all the models an admin listed for an added service: many free ones are
-// often busy.
-func best(calls []call) []call {
+// often busy. With byMaker it keeps the first model of every maker at each provider.
+func best(calls []call, byMaker bool) []call {
 	seen := map[string]bool{}
 
 	return slices.DeleteFunc(calls, func(c call) bool {
-		again := seen[c.provider]
-		seen[c.provider] = !c.backup
+		of := c.provider
+		if byMaker {
+			of += " " + Maker(c.provider, c.model)
+		}
+		again := seen[of]
+		seen[of] = !c.backup
 		return again
 	})
 }

@@ -227,6 +227,7 @@ func Admin(route *routing.Router) {
 	imports.Put("/question-packs/{pack}", adminquestionpacks.Update).Name("question-packs.update")
 	imports.Get("/answer-checks", adminanswerchecks.Index).Name("answer-checks.index")
 	imports.Post("/answer-checks", adminanswerchecks.Store).Name("answer-checks.store").Middleware(middleware.ThrottlePerMinute(20).WithBucket("answer-checks"))
+	imports.Put("/answer-checks", adminanswerchecks.Update).Name("answer-checks.update").Middleware(middleware.ThrottlePerMinute(10).WithBucket("answer-checks-now"))
 	imports.Delete("/answer-checks/{answer_check}", adminanswerchecks.Destroy).Name("answer-checks.destroy")
 	imports.Get("/paper-imports/new", paperimports.Create).Name("paper-imports.create")
 	imports.Post("/paper-imports", paperimports.Store).Name("paper-imports.store")

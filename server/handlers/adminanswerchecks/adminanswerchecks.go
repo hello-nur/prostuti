@@ -35,15 +35,18 @@ type subject struct {
 
 // fix is one answer the AI changed.
 type fix struct {
-	ID          int64              `json:"id" db:"id"`
-	QuestionID  int64              `json:"question_id" db:"question_id"`
-	Result      models.CheckResult `json:"result" db:"result"`
-	Subject     string             `json:"subject_name" db:"subject_name"`
-	Stem        string             `json:"stem" db:"stem"`
-	Old         *string            `json:"old" db:"old"`
-	New         *string            `json:"new" db:"new"`
-	Explanation *string            `json:"explanation" db:"explanation"`
-	UpdatedAt   time.Time          `json:"updated_at" db:"updated_at"`
+	ID         int64              `json:"id" db:"id"`
+	QuestionID int64              `json:"question_id" db:"question_id"`
+	Result     models.CheckResult `json:"result" db:"result"`
+	Subject    string             `json:"subject_name" db:"subject_name"`
+	Stem       string             `json:"stem" db:"stem"`
+	Old        *string            `json:"old" db:"old"`
+	New        *string            `json:"new" db:"new"`
+	// Now is the answer the question has today, which a person may have changed since.
+	Now         *string   `json:"now" db:"now"`
+	Live        bool      `json:"live" db:"live"`
+	Explanation *string   `json:"explanation" db:"explanation"`
+	UpdatedAt   time.Time `json:"updated_at" db:"updated_at"`
 }
 
 func Index(r *web.Request) *web.Response {
@@ -91,7 +94,8 @@ func counts(ctx context.Context) (map[models.CheckResult]int, error) {
 }
 
 func fixes(ctx context.Context) ([]fix, error) {
-	return db.Select[fix](ctx, `select c.id, c.question_id, c.result, s.name_en as subject_name, q.stem, old.text as old, new.text as new, q.explanation, c.updated_at
+	return db.Select[fix](ctx, `select c.id, c.question_id, c.result, s.name_en as subject_name, q.stem, old.text as old, new.text as new, q.explanation, q.status = 'published' as live,
+			(select min(o.text) from question_options o where o.question_id = q.id and o.is_correct) as now, c.updated_at
 		from answer_checks c join questions q on q.id = c.question_id join subjects s on s.id = q.subject_id
 			left join question_options old on old.id = c.old_option_id left join question_options new on new.id = c.new_option_id
 		where c.result in (?, ?) order by c.updated_at desc, c.id desc limit ?`, models.CheckFixed, models.CheckUndone, shown)
@@ -137,6 +141,27 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	inertia.Flash(r, "toast", fmt.Sprintf("%d questions are in the queue. This page shows what the AI finds.", queued))
+
+	return web.Back()
+}
+
+// Update has the worker go on with the queue now instead of at the next try.
+func Update(r *web.Request) *web.Response {
+	if err := actions.PublishesEverywhere(r); err != nil {
+		return web.Fail(err)
+	}
+	waiting, err := actions.AnswersWait(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !waiting {
+		inertia.Flash(r, "toast", "No question waits in the queue.")
+		return web.Back()
+	}
+	if err := jobs.StartAnswerChecks(r); err != nil {
+		return web.Fail(err)
+	}
+	inertia.Flash(r, "toast", "The AI tries again now. This page shows how it goes.")
 
 	return web.Back()
 }

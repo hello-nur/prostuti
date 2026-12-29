@@ -222,7 +222,7 @@ func TestTheSitesOwnWorkUsesAnAddedServiceOnlyWhereItIsChosen(t *testing.T) {
 	went("groq.com", func() error { _, err := site.ExplainMCQs(client.Context(), "Math", "SSC", "1", question); return err })
 	went("groq.com", func() error {
 		_, by, err := site.FirstAnswer(client.Context(), false, "Math", "SSC", "1", question)
-		if by != "groq" {
+		if by != "openai" {
 			t.Errorf("got %q", by)
 		}
 		return err
