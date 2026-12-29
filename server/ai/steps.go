@@ -5,11 +5,14 @@ import (
 	"encoding/xml"
 	"errors"
 	"fmt"
+	"html"
 	"io"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
+	"unicode"
 )
 
 // Step is one step of a process, with a moving picture of it.
@@ -46,7 +49,7 @@ Every svg:
 1. starts with <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"> and fills it with a background.
 2. shows the SAME scene in all steps, with things in the same places and colours, so only what this step changes is different.
 3. moves what this step is about with <animate>, <animateTransform> or <animateMotion>, repeatCount="indefinite", 2 to 5 seconds, calm.
-4. labels the important parts in %s, font-size 20 or more, with no text over other text or outside the picture.
+4. labels the important parts in %s, font-size 20 or more, in letters dark on a light part or light on a dark part. No text over other text. A label is about 0.6 × its font-size wide for each letter: keep all of it between x = 20 and x = 620, so a label near the right edge has text-anchor="end" or is short.
 5. uses only svg, g, defs, linearGradient, radialGradient, stop, clipPath, path, rect, circle, ellipse, line, polyline, polygon, text, tspan, animate, animateTransform and animateMotion. No style element, script, link or image. Under 5000 letters.
 
 names and texts are in %s. Return JSON: {"lesson": number of the lesson, "steps": [{"name": "...", "text": "...", "svg": "..."}]}.`,
@@ -158,5 +161,100 @@ func cleanSVG(svg string) (string, error) {
 		return "", errors.New("it has no viewBox")
 	}
 
-	return svg, nil
+	return keepLabelsInside(svg), nil
+}
+
+var (
+	svgWidth   = regexp.MustCompile(`viewBox="0 0 ([0-9.]+) `)
+	svgMoved   = regexp.MustCompile(` (?:transform|text-anchor)=`)
+	svgLabel   = regexp.MustCompile(`<g(?: [^>]*)?>|</g>|<text( [^>]*)>([^<]+)</text>`)
+	labelX     = regexp.MustCompile(` x="([0-9.]+)"`)
+	labelSize  = regexp.MustCompile(` font-size="([0-9.]+)(?:px)?"`)
+	labelAlign = regexp.MustCompile(` text-anchor="(\w+)"`)
+)
+
+// Labels keep this much space to the edge, and never get smaller than this.
+const (
+	labelEdge  = 8.0
+	labelSmall = 16.0
+)
+
+// keepLabelsInside makes a label that would run out of the picture smaller, and moves it in when that is not enough. The
+// AI cannot measure its letters, so it cuts one off now and then. A label in a group that is moved is left as it is.
+func keepLabelsInside(svg string) string {
+	found := svgWidth.FindStringSubmatch(svg)
+	if found == nil {
+		return svg
+	}
+	width, _ := strconv.ParseFloat(found[1], 64)
+	// Whether each group around the label is moved.
+	var groups []bool
+
+	return svgLabel.ReplaceAllStringFunc(svg, func(label string) string {
+		switch {
+		case label == "</g>":
+			groups = groups[:max(len(groups)-1, 0)]
+
+			return label
+		case strings.HasPrefix(label, "<g"):
+			if !strings.HasSuffix(label, "/>") {
+				groups = append(groups, svgMoved.MatchString(label))
+			}
+
+			return label
+		case slices.Contains(groups, true):
+			return label
+		}
+		parts := svgLabel.FindStringSubmatch(label)
+		attrs, xs, sizes := parts[1], labelX.FindStringSubmatch(parts[1]), labelSize.FindStringSubmatch(parts[1])
+		if xs == nil || sizes == nil || strings.Contains(attrs, " transform=") {
+			return label
+		}
+		x, _ := strconv.ParseFloat(xs[1], 64)
+		size, _ := strconv.ParseFloat(sizes[1], 64)
+		// How much of the label is left of x.
+		left := 0.0
+		if align := labelAlign.FindStringSubmatch(attrs); align != nil {
+			left = map[string]float64{"middle": 0.5, "end": 1}[align[1]]
+		}
+		ems := labelEms(html.UnescapeString(parts[2]))
+		if ems == 0 || size <= 0 {
+			return label
+		}
+		fits := func(size float64) bool {
+			return x-left*ems*size >= labelEdge && x+(1-left)*ems*size <= width-labelEdge
+		}
+		if fits(size) {
+			return label
+		}
+		for size > labelSmall && !fits(size) {
+			size = max(size-1, labelSmall)
+		}
+		if !fits(size) {
+			size = min(size, (width-2*labelEdge)/ems)
+			x = min(max(x, labelEdge+left*ems*size), width-labelEdge-(1-left)*ems*size)
+		}
+		attrs = strings.Replace(attrs, xs[0], fmt.Sprintf(` x="%.0f"`, x), 1)
+		attrs = strings.Replace(attrs, sizes[0], fmt.Sprintf(` font-size="%.4g"`, size), 1)
+
+		return "<text" + attrs + ">" + parts[2] + "</text>"
+	})
+}
+
+// labelEms is about how wide a bold label is, in font sizes. Bangla signs above and below a letter take no room.
+func labelEms(text string) float64 {
+	ems := 0.0
+	for _, r := range strings.TrimSpace(text) {
+		switch {
+		case unicode.Is(unicode.Mn, r):
+		case unicode.Is(unicode.Mc, r), unicode.IsSpace(r), unicode.IsPunct(r):
+			ems += 0.28
+		case unicode.IsUpper(r):
+			ems += 0.7
+		default:
+			ems += 0.52
+		}
+	}
+
+	return ems
 }

@@ -75,10 +75,14 @@ func withReader(t *testing.T) *laraveltest.Client {
 	return tests.New(t, laraveltest.Env(map[string]string{"GEMINI_API_KEY": "test-gemini-key", "BOOKS_DIR": t.TempDir()}), laraveltest.FakeDisk("local"))
 }
 
-// periodicTable is SSC Chemistry chapter 4, which has no text of ours, placed on pages 3 to 10 of a small book.
+// periodicTable is SSC Chemistry chapter 4, placed on pages 3 to 10 of a small book.
+// The subject's starter texts are taken away, so that the AI has something to write.
 func periodicTable(t *testing.T, client interface{ Context() context.Context }) models.Chapter {
 	t.Helper()
 	chapter := versionedChapter(t, client, "ssc_che", 4)
+	if _, err := model.Query[models.ChapterReading]().WhereRaw("chapter_id IN (SELECT id FROM chapters WHERE subject_id = ?)", chapter.SubjectID).Delete(client.Context()); err != nil {
+		t.Fatal(err)
+	}
 	if err := model.Update(client.Context(), &chapter, db.Values{"book_bn_from": 3, "book_bn_to": 10}); err != nil {
 		t.Fatal(err)
 	}

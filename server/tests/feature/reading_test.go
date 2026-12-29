@@ -3,9 +3,11 @@ package feature_test
 import (
 	"context"
 	"fmt"
+	"math"
 	"net/url"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -556,6 +558,11 @@ func TestEveryStarterChapterTextIsReadable(t *testing.T) {
 	}
 }
 
+var (
+	tapPicture = regexp.MustCompile("(?s)\n```tap\n.*?\n```")
+	tapMark    = regexp.MustCompile(`(?m)^# ([\d.]+) ([\d.]+) \|.*$`)
+)
+
 // The pictures of a starter text are files of this site, and a draft does not open for students.
 func TestStarterTextsHaveTheirPictures(t *testing.T) {
 	client := tests.New(t)
@@ -573,6 +580,21 @@ func TestStarterTextsHaveTheirPictures(t *testing.T) {
 		}
 		if fences := strings.Count(text.Body, "\n```"); fences%2 != 0 {
 			t.Errorf("chapter %d (%s) leaves an activity open", text.ChapterID, text.Version)
+		}
+		// On a small phone a picture is about 288 by 180, and a finger needs 44 for each mark on it.
+		for _, picture := range tapPicture.FindAllString(text.Body, -1) {
+			marks := tapMark.FindAllStringSubmatch(picture, -1)
+			for i, a := range marks {
+				for _, b := range marks[:i] {
+					ax, _ := strconv.ParseFloat(a[1], 64)
+					ay, _ := strconv.ParseFloat(a[2], 64)
+					bx, _ := strconv.ParseFloat(b[1], 64)
+					by, _ := strconv.ParseFloat(b[2], 64)
+					if math.Hypot((ax-bx)*2.88, (ay-by)*1.8) < 42 {
+						t.Errorf("chapter %d (%s): the marks %q and %q cover each other on a phone", text.ChapterID, text.Version, b[0], a[0])
+					}
+				}
+			}
 		}
 	}
 }

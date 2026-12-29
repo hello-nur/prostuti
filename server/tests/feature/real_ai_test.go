@@ -263,17 +263,12 @@ func TestRealAIWritesLessons(t *testing.T) {
 	if err := model.Create(ctx, &draft); err != nil {
 		t.Fatal(err)
 	}
-	// A busy AI leaves the chapter waiting, and then it is asked again.
-	for range 4 {
-		if err := jobs.QueueLessons(ctx); err != nil {
-			t.Fatal(err)
-		}
-		if draft, err = model.Find[models.LessonDraft](ctx, draft.ID); err != nil {
-			t.Fatal(err)
-		}
-		if draft.Status != models.BatchQueued {
-			break
-		}
+	// Once only: a busy AI needs its tokens for the students.
+	if err := jobs.QueueLessons(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if draft, err = model.Find[models.LessonDraft](ctx, draft.ID); err != nil {
+		t.Fatal(err)
 	}
 	requests, err := model.Query[models.AIRequest]().OrderBy("id").Get(ctx)
 	if err != nil {
