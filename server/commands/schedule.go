@@ -42,6 +42,8 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 	s.Call("question-packs", jobs.QueuePackChecks).EveryTenMinutes().WithoutOverlapping()
 	// Questions staff sent to the AI to have wrong answers fixed.
 	s.Call("answer-checks", jobs.QueueAnswerChecks).EveryTenMinutes().WithoutOverlapping()
+	// Questions that staff published all at once go on when the server stopped halfway.
+	s.Call("question-publishes", jobs.QueuePublishes).EveryFiveMinutes().WithoutOverlapping()
 	// Questions of packs that students got wrong get an explanation.
 	s.Call("pack-explanations", jobs.QueuePackExplanations).EveryTenMinutes().WithoutOverlapping()
 	// Textbooks that staff put on the server are cut into single pages for the reader.

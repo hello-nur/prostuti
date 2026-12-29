@@ -133,4 +133,5 @@ var All = []db.Migration{
 	{Name: "2026_12_28_000020_check_answers_by_two_ais", Run: checkAnswersByTwoAIs},
 	{Name: "2026_12_28_000021_add_born_on_to_users", Run: addBornOnToUsers},
 	{Name: "2026_12_28_000022_add_measuring_experiments", Run: addMeasuringExperiments},
+	{Name: "2026_12_29_000001_create_question_publishes", Run: createQuestionPublishes},
 }

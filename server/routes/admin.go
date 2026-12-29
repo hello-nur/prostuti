@@ -119,6 +119,7 @@ import (
 	"app/handlers/questionimports"
 	"app/handlers/questionmedia"
 	"app/handlers/questionmerges"
+	"app/handlers/questionpublishes"
 	"app/handlers/questionstatuses"
 	"app/handlers/questiontemplates"
 	"app/handlers/resultrolls"
@@ -189,6 +190,8 @@ func Admin(route *routing.Router) {
 
 	review := route.Middleware(gate.Can(permissions.QuestionsPublish))
 	review.Put("/question-statuses", questionstatuses.Update).Name("question-statuses.update")
+	review.Post("/question-publishes", questionpublishes.Store).Name("question-publishes.store").Middleware(middleware.ThrottlePerMinute(10).WithBucket("question-publishes"))
+	review.Delete("/question-publishes/{publish}", questionpublishes.Destroy).Name("question-publishes.destroy")
 	review.Get("/review", reviewqueue.Index).Name("review.index")
 	review.Post("/questions/{question}/merge", questionmerges.Store).Name("questions.merge.store")
 	review.Post("/questions/{question}/keep", duplicatedismissals.Store).Name("questions.keep.store")
