@@ -1,5 +1,5 @@
 import { router, useForm, usePage } from '@inertiajs/react';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import AdminLayout from '@/layouts/AdminLayout';
 import AIParts from './AIParts';
@@ -25,6 +25,8 @@ interface Service {
 /** A service an admin added. A new one has no key until it is saved, and api_key and clear_key only go to the server. */
 interface Added {
     key: string;
+    /** What the page calls a new one until then. */
+    ref: string;
     title: string;
     address: string;
     model: string;
@@ -67,7 +69,7 @@ interface Settings {
     claude_monthly_dollars: number;
     taka_per_dollar: number;
     services: Record<Name, Service>;
-    added: (Omit<Added, 'more_models'> & { more_models: string[] | null })[];
+    added: (Omit<Added, 'more_models' | 'ref'> & { more_models: string[] | null })[];
     ai_parts: Record<string, string[]> | null;
 }
 
@@ -126,6 +128,7 @@ const about: Record<Name, { title: string; company: string; rule: string; url: s
 
 const blank: Added = {
     key: '',
+    ref: '',
     title: '',
     address: '',
     model: '',
@@ -223,9 +226,10 @@ const starters: { name: string; about: string; fill: Added }[] = [
             ...blank,
             title: 'Kilo',
             address: 'https://ai-gateway.kilo.ai/api/v1',
-            model: 'kilo-auto/free',
+            // Kilo's own kilo-auto/free is not here: it also picks NVIDIA's free models, which are for trying out only.
+            model: 'reflection/beam-contributor',
             no_key: true,
-            more_models: 'upstage/solar-mini-4-5-free\nnvidia/nemotron-3.5-super-vl:free',
+            more_models: 'particle-ai/particle-1:free',
             service: {
                 ...blank.service,
                 free: true,
@@ -253,8 +257,14 @@ const addedRules: Record<string, { rule: string; url?: string }> = {
     },
 };
 
+const hostOf = (address: string) => address.replace(/^https:\/\//, '').split('/')[0];
+const sameHost = (a: string, b: string) => hostOf(a) === hostOf(b);
+
+/** What stands for a service that is not added yet, in the lists of the parts. */
+const toAdd = (name: string) => `add:${name}`;
+
 function ruleOf(address: string) {
-    const host = address.replace(/^https:\/\//, '').split('/')[0];
+    const host = hostOf(address);
     const known = Object.keys(addedRules).find((end) => host === end || host.endsWith(`.${end}`));
     return known
         ? addedRules[known]
@@ -287,7 +297,7 @@ const start = (settings: Settings) => ({
     ...settings,
     groq_models: lines(settings.groq_models),
     gemini_models: lines(settings.gemini_models),
-    added: settings.added.map((a) => ({ ...a, more_models: lines(a.more_models) })),
+    added: settings.added.map((a) => ({ ...a, ref: '', more_models: lines(a.more_models) })),
     ai_parts: settings.ai_parts ?? {},
     groq_key: '',
     gemini_key: '',
@@ -317,17 +327,40 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
             'added',
             data.added.map((a, i) => (i === at ? { ...a, ...patch } : a)),
         );
-    /** A new service has no key yet, so its card is known by its place. New ones are always at the end. */
-    const cardOf = (a: Added, at: number) => a.key || `new-${at}`;
+    /** A new service has no key yet, so the page calls it by a name of its own. New ones are always at the end. */
+    const made = useRef(0);
+    const cardOf = (a: Added) => a.key || a.ref;
     const limits = data.ai_limits;
     const limitPeople = limits.people ?? [];
     const setLimits = (patch: Partial<Limits>) => setData('ai_limits', { ...limits, ...patch });
     const learn = (p: Person) => setKnown((k) => (k.some((x) => x.id === p.id) ? k : [...k, p]));
 
     const add = (fill: Added) => {
-        setData('added', [...data.added, fill]);
-        setOpen({ ...open, [`new-${data.added.length}`]: true });
+        const ref = `new-${++made.current}`;
+        setData('added', [...data.added, { ...fill, ref }]);
+        setOpen({ ...open, [ref]: true });
         setAdding(false);
+    };
+    /** Saves what was chosen for the parts. A service that was not added yet gets its card now. */
+    const chooseParts = (chosen: Record<string, string[]>) => {
+        const added = [...data.added];
+        const opened: Record<string, boolean> = {};
+        const ai_parts = Object.fromEntries(
+            Object.entries(chosen).map(([part, keys]) => [
+                part,
+                keys.map((key) => {
+                    const starter = starters.find((one) => key === toAdd(one.name));
+                    if (!starter) return key;
+                    const ref = `new-${++made.current}`;
+                    added.push({ ...starter.fill, ref });
+                    // Its card opens only where something is left to fill in.
+                    opened[ref] = !starter.fill.no_key;
+                    return ref;
+                }),
+            ]),
+        );
+        setData({ ...data, added, ai_parts });
+        setOpen({ ...open, ...opened });
     };
     const remove = (at: number) => {
         const { key, title } = data.added[at];
@@ -356,7 +389,7 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                 );
                 const wrongAdded = data.added
                     .filter((_, i) => Object.keys(found).some((k) => k.startsWith(`added.${i}.`)))
-                    .map((a) => cardOf(a, data.added.indexOf(a)));
+                    .map(cardOf);
                 setOpen((o) => ({
                     ...o,
                     ...Object.fromEntries([...wrong, ...wrongAdded].map((n) => [n, true])),
@@ -369,7 +402,9 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                 form.setData(fresh);
                 setOpen((o) => ({
                     ...o,
-                    ...Object.fromEntries(fresh.added.map((a, i) => [a.key, o[a.key] ?? o[`new-${i}`] ?? false])),
+                    ...Object.fromEntries(
+                        fresh.added.map((a, i) => [a.key, o[a.key] ?? o[data.added[i]?.ref] ?? false]),
+                    ),
                 }));
                 setSavedAt(
                     new Date().toLocaleTimeString('en-US', {
@@ -381,7 +416,7 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
         });
     };
 
-    /** The services as they are on the page now, for choosing one for a part of the site. A new one has no key yet. */
+    /** The services as they are on the page now, and those that can still be added, for choosing one for a part of the site. */
     const choices = [
         ...names.map((name) => ({
             key: name as string,
@@ -393,14 +428,23 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                 (name !== 'claude' && env[name]),
             photos: true,
         })),
-        ...data.added
-            .filter((a) => a.key)
-            .map((a) => ({
-                key: a.key,
-                title: a.title,
-                ...a.service,
-                hasKey: !!a.api_key || (!!secrets[a.key] && !a.clear_key) || (a.no_key && a.service.free),
-                photos: a.photos,
+        ...data.added.map((a) => ({
+            key: cardOf(a),
+            title: a.title || 'New service',
+            ...a.service,
+            hasKey: !!a.api_key || (!!secrets[a.key] && !a.clear_key) || (a.no_key && a.service.free),
+            photos: a.photos,
+            unsaved: !a.key,
+        })),
+        ...starters
+            .filter(({ fill }) => fill.address && !data.added.some((a) => sameHost(a.address, fill.address)))
+            .map(({ name, fill }) => ({
+                key: toAdd(name),
+                title: fill.title,
+                ...fill.service,
+                hasKey: fill.no_key,
+                photos: fill.photos,
+                absent: true,
             })),
     ];
 
@@ -530,12 +574,7 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                     </div>
                 </section>
 
-                <AIParts
-                    value={data.ai_parts}
-                    services={choices}
-                    errors={errors}
-                    onChange={(v) => setData('ai_parts', v)}
-                />
+                <AIParts value={data.ai_parts} services={choices} errors={errors} onChange={chooseParts} />
 
                 {names.map((name) => {
                     const keyName = `${name}_key` as const;
@@ -613,7 +652,7 @@ export default function AIServices({ settings, secrets, people, env, claudeModel
                 })}
 
                 {data.added.map((a, at) => {
-                    const card = cardOf(a, at);
+                    const card = cardOf(a);
                     const field = `added.${at}`;
                     const set = (patch: Partial<Added>) => changeAdded(at, patch);
                     const title = a.title || 'New service';

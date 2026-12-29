@@ -124,7 +124,9 @@ func (l *Limit) Rules() validation.Rules {
 
 // Added is one service an admin added. A new one has no Key yet, and only a new one can set its Address.
 type Added struct {
-	Key            string             `json:"key"`
+	Key string `json:"key"`
+	// Ref is what the page calls a new one, so that Parts can name it in the same save.
+	Ref            string             `json:"ref"`
 	Title          string             `json:"title"`
 	Address        string             `json:"address"`
 	Model          string             `json:"model"`
@@ -177,6 +179,7 @@ func (a *Added) Rules() validation.Rules {
 	paid := !a.Service.Free
 
 	return validation.For(a, append(serviceRules(&a.Service),
+		rule.Field(&a.Ref, rule.Max(40)),
 		rule.Field(&a.Title, rule.Required, rule.Max(40)),
 		rule.Field(&a.Address, rule.Required, rule.Max(200)),
 		rule.Field(&a.Model, rule.Required, rule.Max(100), rule.Regex(`^\S*$`)),
@@ -234,7 +237,7 @@ func Update(r *web.Request) *web.Response {
 			*keyBox(&next, name) = typed
 		}
 	}
-	field, problem := added(&next, form)
+	refs, field, problem := added(&next, form)
 	if problem != "" {
 		return web.Invalid(field, problem)
 	}
@@ -254,7 +257,7 @@ func Update(r *web.Request) *web.Response {
 	if next.AILimits, err = limits(r, form.Limits); err != nil {
 		return web.Fail(err)
 	}
-	if next.AIParts, field, problem = parts(next, form.Parts); problem != "" {
+	if next.AIParts, field, problem = parts(next, form.Parts, refs); problem != "" {
 		return web.Invalid(field, problem)
 	}
 	next.AITextOnly = form.TextOnly
@@ -282,8 +285,9 @@ func Update(r *web.Request) *web.Response {
 const mostChosen = 2
 
 // parts checks the services chosen for parts of the site. A service that is gone leaves the list, and a part without any
-// goes back to automatic. A page that was open since before there was a choice sends none, and changes nothing.
-func parts(next settings.Settings, typed map[string][]string) (list map[string][]string, field, problem string) {
+// goes back to automatic. A page that was open since before there was a choice sends none, and changes nothing. refs are the
+// keys that new services just got, by what the page calls them.
+func parts(next settings.Settings, typed map[string][]string, refs map[string]string) (list map[string][]string, field, problem string) {
 	if typed == nil {
 		typed = next.AIParts
 	}
@@ -295,6 +299,9 @@ func parts(next settings.Settings, typed map[string][]string) (list map[string][
 		}
 		var there []string
 		for _, name := range names {
+			if key, isNew := refs[name]; isNew {
+				name = key
+			}
 			if _, found := next.FindAI(name); found && !slices.Contains(there, name) {
 				there = append(there, name)
 			}
@@ -341,7 +348,8 @@ func limits(r *web.Request, typed Limits) (settings.AILimits, error) {
 
 // added puts the services an admin added, changed and removed into the settings. When something is wrong it returns the
 // field and what to do about it.
-func added(next *settings.Settings, form Form) (field, problem string) {
+func added(next *settings.Settings, form Form) (refs map[string]string, field, problem string) {
+	refs = map[string]string{}
 	list := slices.DeleteFunc(slices.Clone(next.AddedAI), func(a settings.AddedAI) bool { return slices.Contains(form.Remove, a.Key) })
 	for i, typed := range form.Added {
 		name := fmt.Sprintf("added.%d.", i)
@@ -353,18 +361,21 @@ func added(next *settings.Settings, form Form) (field, problem string) {
 		title := strings.TrimSpace(typed.Title)
 		if at < 0 {
 			if len(list) >= most {
-				return "added", fmt.Sprintf("You can add up to %d services.", most)
+				return nil, "added", fmt.Sprintf("You can add up to %d services.", most)
 			}
 			address := strings.TrimRight(strings.TrimSpace(typed.Address), "/")
 			address = strings.TrimSuffix(address, "/chat/completions")
 			if problem := settings.AIAddressProblem(address); problem != "" {
-				return name + "address", problem
+				return nil, name + "address", problem
 			}
 			slug := str.Slug(title)
 			list = append(list, settings.AddedAI{
 				Key: strings.Trim(slug[:min(len(slug), 40)]+"-"+strings.ToLower(rand.Text()[:8]), "-"), Address: address,
 			})
 			at = len(list) - 1
+			if typed.Ref != "" {
+				refs[typed.Ref] = list[at].Key
+			}
 		}
 		a := &list[at]
 		a.Title, a.Model, a.Photos, a.Service = title, strings.TrimSpace(typed.Model), typed.Photos, typed.Service
@@ -379,19 +390,19 @@ func added(next *settings.Settings, form Form) (field, problem string) {
 			a.APIKey = ""
 		case key != "":
 			if problem := actions.AIKeyProblem(a.Key, key); problem != "" {
-				return name + "api_key", problem
+				return nil, name + "api_key", problem
 			}
 			a.APIKey = key
 		}
 		next.AddedAI = list
 		same := func(s settings.NamedAI) bool { return s.Key != a.Key && strings.EqualFold(s.Title, title) }
 		if slices.ContainsFunc(next.AllAI(), same) {
-			return name + "title", "Another service has this name. Choose a different one."
+			return nil, name + "title", "Another service has this name. Choose a different one."
 		}
 	}
 	next.AddedAI = list
 
-	return "", ""
+	return refs, "", ""
 }
 
 type Search struct {
