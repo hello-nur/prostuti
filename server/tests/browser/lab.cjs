@@ -135,6 +135,7 @@ async function run(browser) {
     const chemistry = admin.getByRole('group', { name: 'Chemistry' });
     await chemistry.getByLabel('Free a day').fill('1');
     await admin.getByLabel('Practices a day without an account').fill('1');
+    await admin.getByLabel('Free practices a day, all subjects').fill('15');
     await save(admin);
     await shot(admin, 'admin', { whole: true });
     await shot(admin, 'admin', { whole: true, size: 'phone' });
@@ -163,7 +164,8 @@ async function run(browser) {
     await shot(visitor, 'visitor', { whole: true });
     await visitor.getByRole('link', { name: 'Admission', exact: true }).click();
     await expect(visitor.getByText('You have used today’s practices.')).toBeVisible();
-    await visitor.getByRole('button', { name: 'Create a free account' }).click();
+    await expect(visitor.getByText('Practices a day: 1 without an account, 15 with a free account.')).toBeVisible();
+    await visitor.getByRole('button', { name: 'Free account: 15 practices a day' }).click();
     await expect(visitor).toHaveURL(/\/register$/);
     step('A visitor finds the lab on the front page, practises once and is asked to sign up');
 

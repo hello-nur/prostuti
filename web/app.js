@@ -2107,7 +2107,9 @@ async function startLab(subjects) {
     lang: bn() ? "bn" : "en", bnDigits: bn(), stage: labStage(), negative: defaultNeg(), readings: LAB.rules.readings,
     subjects: subjects.map(s => ({ key: s.key, name: s.name, left: left[s.key], experiments: s.experiments })),
     onTry: labTried,
-    moreText: S.acct ? "" : L("Sign in for free", "ফ্রি সাইন ইন করো"),
+    moreText: S.acct ? "" : LAB.rules.free_per_day
+      ? L("Free account: " + LAB.rules.free_per_day + " practices a day", "ফ্রি অ্যাকাউন্টে দিনে " + N(LAB.rules.free_per_day) + " বার অনুশীলন")
+      : L("Sign in for free", "ফ্রি সাইন ইন করো"),
     onMore: !S.acct ? () => ACT.toAccount() : !hasPlus() && LAB.rules.more ? () => openWeb("/plus") : undefined,
   });
   const mine = lab;

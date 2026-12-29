@@ -2,7 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import LabView from '@/components/LabView';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
 import type { LabLeft, LabStage, LabSubject } from '@/lab/engine';
-import { t } from '@/lib/lang';
+import { digits, t } from '@/lib/lang';
 import { send } from '@/lib/notifications';
 import type { SharedProps } from '@/types';
 
@@ -21,12 +21,15 @@ export default function TryLab({
     negative,
     readings,
     per_day,
+    free_per_day,
 }: {
     stage: LabStage;
     subjects: LabSubject[];
     negative: number;
     readings: number;
     per_day: number;
+    /** 0 is no limit for the whole lab, though a subject may still have its own. */
+    free_per_day: number;
 }) {
     const signedIn = !!usePage<SharedProps>().props.auth.user;
     const open = subjects.filter((s) => s.experiments.length > 0);
@@ -69,7 +72,11 @@ export default function TryLab({
                         readings={readings}
                         onTry={count}
                         onMore={signedIn ? undefined : () => router.visit('/register')}
-                        moreText={t('Create a free account')}
+                        moreText={
+                            free_per_day
+                                ? t('Free account: {0} practices a day', digits(free_per_day))
+                                : t('Create a free account')
+                        }
                     />
                 ) : (
                     <p className="card p-6 text-center text-mute">
@@ -81,10 +88,19 @@ export default function TryLab({
                         <div>
                             <p className="font-display text-xl font-bold">{t('Do more with a free account')}</p>
                             <p className="mt-1 text-mute">
-                                {t(
-                                    'Practices a day here without an account: {0}. With a free account you also get questions, mock tests and your progress.',
-                                    per_day,
-                                )}
+                                <b className="text-ink">
+                                    {free_per_day
+                                        ? t(
+                                              'Practices a day: {0} without an account, {1} with a free account.',
+                                              digits(per_day),
+                                              digits(free_per_day),
+                                          )
+                                        : t(
+                                              'Practices a day: {0} without an account, more with a free account.',
+                                              digits(per_day),
+                                          )}
+                                </b>{' '}
+                                {t('An account also gives you questions, mock tests and your progress.')}
                             </p>
                         </div>
                         <div className="flex flex-wrap gap-2">
