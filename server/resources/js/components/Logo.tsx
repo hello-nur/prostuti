@@ -46,7 +46,7 @@ export default function Logo({
                     {brand.name_en}
                     {brand.name_bn !== brand.name_en && (
                         <span
-                            className={`font-normal ${onBand ? 'text-band-mute' : 'text-mute'} ${brand.logo_url ? 'max-sm:hidden' : ''}`}
+                            className={`font-normal ${onBand ? 'text-band-mute' : 'text-mute'} ${brand.logo_url ? 'max-sm:hidden' : 'max-[22rem]:hidden'}`}
                         >
                             {' '}
                             {brand.name_bn}

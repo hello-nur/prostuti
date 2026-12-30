@@ -1201,8 +1201,6 @@ export const bn = {
     'Free MCQs by chapter': 'অধ্যায় ধরে ফ্রি এমসিকিউ',
     Privacy: 'গোপনীয়তা',
     '© {0} Prostuti': '© {0} প্রস্তুতি',
-    'Three schoolboys at a classroom bench laughing together at a question on a phone':
-        'ক্লাসের বেঞ্চে বসে তিন ছাত্র ফোনে একটি প্রশ্ন দেখে হাসছে',
     'Go to my dashboard': 'আমার ড্যাশবোর্ডে যাও',
     Levels: 'স্তর',
     Groups: 'বিভাগ',
@@ -2385,10 +2383,9 @@ export const bn = {
     'All you need is a mobile number and a password.': 'শুধু মোবাইল নম্বর আর একটা পাসওয়ার্ড লাগবে।',
     '{0} questions.': '{0}টা প্রশ্ন।',
     'Can you do it?': 'পারবে?',
-    'Choose your class and start now. No account needed.': 'তোমার ক্লাস বেছে নাও, এখনই শুরু করো। অ্যাকাউন্ট লাগবে না।',
+    '{0} questions from Class 1 to BCS, free and with no account. Each right answer puts one more book under the tiger.':
+        '১ম শ্রেণি থেকে বিসিএস, {0}টি প্রশ্ন। ফ্রি, অ্যাকাউন্টও লাগে না। প্রতিটা ঠিক উত্তরে বাঘ আরও এক বই ওপরে উঠবে।',
     'Choose your class and see what is inside.': 'তোমার ক্লাস বেছে নাও, ভেতরে কী আছে দেখো।',
-    'Prostuti is free exam practice for students in Bangladesh: {0} questions from Class 1 to BCS, in Bangla and English.':
-        'প্রস্তুতি বাংলাদেশের শিক্ষার্থীদের জন্য ফ্রি পরীক্ষার প্রস্তুতি। ১ম শ্রেণি থেকে বিসিএস, {0}টি প্রশ্ন, বাংলা ও English-এ।',
     'With a free account, the fun part starts.': 'ফ্রি অ্যাকাউন্ট খুললে আসল মজা শুরু।',
     'Your {0} right answers from the front page will be saved in this account.':
         'হোম পেজে দেওয়া তোমার {0}টি সঠিক উত্তর এই অ্যাকাউন্টে জমা হবে।',

@@ -1,7 +1,8 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useCallback, useState } from 'react';
 import AccountTiles from '@/components/home/AccountTiles';
 import ClassPicker, { type HomeClass, type Name } from '@/components/home/ClassPicker';
+import Stage, { type Mood, subjectName } from '@/components/home/Stage';
 import TryCard, { type TrialRules, type TrialState, type TryQuestion } from '@/components/home/TryCard';
 import Icon from '@/components/Icon';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
@@ -114,10 +115,7 @@ function YourClass({
                                 />
                                 <span className="mt-auto">
                                     <span className="block font-display text-lg leading-tight font-bold text-pretty">
-                                        {say(s.name.en, s.name.bn).replace(
-                                            / \((?:SSC|HSC|এসএসসি|এইচএসসি|Class \d|\S+ শ্রেণি)\)$/,
-                                            '',
-                                        )}
+                                        {subjectName(s.name)}
                                     </span>
                                     <span className="mt-0.5 block text-sm text-mute">
                                         {t('{0} questions', count(s.questions))}
@@ -265,21 +263,21 @@ function Honest() {
     );
 }
 
-function Close({ signedIn, children }: { signedIn: boolean; children: ReactNode }) {
+function Close({ current, signedIn, children }: { current?: HomeClass; signedIn: boolean; children: ReactNode }) {
     return (
-        <section className="mt-20 bg-stage text-stage-ink lg:mt-28">
-            <div className="mx-auto grid max-w-6xl items-end gap-10 px-5 pt-16 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:pt-20">
-                <div className="lg:pb-20">
+        <section className="stage-sky relative mt-20 overflow-hidden text-stage-ink lg:mt-28">
+            <div className="mx-auto grid max-w-6xl gap-x-10 px-5 pt-16 sm:px-8 lg:min-h-[42rem] lg:grid-cols-[1.25fr_1fr] lg:pt-24">
+                <div className="relative z-10">
                     <h2 className="font-display text-[clamp(2.6rem,7vw,5rem)] leading-[1] font-extrabold tracking-tight text-balance">
                         {t('Studying here is free.')}
                     </h2>
-                    <p className="mt-4 max-w-lg text-lg leading-relaxed text-stage-mute">
+                    <p className="mt-4 max-w-lg text-lg leading-relaxed font-medium text-stage-mute">
                         {t('All you need is a mobile number and a password.')}
                     </p>
                     <div className="mt-7 flex flex-wrap items-center gap-3">
                         <Link
                             href={signedIn ? '/dashboard' : '/register'}
-                            className="btn bg-stage-ink px-7 py-4 text-lg text-stage hover:brightness-125"
+                            className="btn bg-sun px-7 py-4 text-lg text-sun-ink shadow-[0_14px_30px_-12px_rgb(44_30_0/.6)] hover:brightness-105"
                         >
                             {signedIn ? t('Go to my dashboard') : t('Open my free account')}
                             <Icon name="arrow" className="size-5" />
@@ -292,11 +290,15 @@ function Close({ signedIn, children }: { signedIn: boolean; children: ReactNode 
                     </div>
                     {children}
                 </div>
-                <img
-                    {...photo('students-class', '(min-width: 1024px) 30rem, 100vw')}
-                    alt={t('Three schoolboys at a classroom bench laughing together at a question on a phone')}
-                    className="aspect-[4/3] w-full rounded-t-[32px] object-cover"
-                />
+                {current && (
+                    <Stage
+                        current={current}
+                        level="admission"
+                        mood="proud"
+                        base={8}
+                        frameClass="relative mx-auto mt-14 h-96 w-full max-w-sm lg:mt-0 lg:h-full lg:max-w-none"
+                    />
+                )}
             </div>
         </section>
     );
@@ -308,6 +310,8 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
     const [slug, setSlug] = useState(chosen);
     const current = classes.find((c) => c.slug === slug) ?? classes[0];
     const { rules, state } = trial;
+    const [play, setPlay] = useState<{ mood: Mood; right: number }>({ mood: 'think', right: 0 });
+    const onPlay = useCallback((mood: Mood, right: number) => setPlay({ mood, right }), []);
 
     return (
         <div className="min-h-dvh overflow-x-clip">
@@ -320,15 +324,15 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                 />
             </Head>
 
-            <div className="bg-stage text-stage-ink">
+            <div className="stage-sky relative overflow-hidden text-stage-ink">
                 <SiteHeader onStage />
-                <section className="mx-auto grid max-w-6xl gap-x-14 px-5 pt-4 pb-14 sm:px-8 lg:grid-cols-[1fr_1fr] lg:pt-6 lg:pb-20">
-                    <div className="lg:pt-16">
+                <section className="mx-auto grid max-w-7xl gap-x-6 px-5 pt-3 pb-8 sm:px-8 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,1.12fr)_minmax(0,.92fr)_minmax(0,1.2fr)] lg:pt-4 lg:pb-14">
+                    <div className="relative z-10 lg:pt-[7vh]">
                         <h1
                             className={`font-display leading-[.95] font-extrabold tracking-[-0.02em] ${
                                 language === 'bn'
-                                    ? 'text-[clamp(3.1rem,8.6vw,6.25rem)]'
-                                    : 'text-[clamp(2.9rem,6.4vw,4.9rem)]'
+                                    ? 'text-[clamp(3.1rem,6.4vw,5.6rem)]'
+                                    : 'text-[clamp(2.9rem,5vw,4.4rem)]'
                             }`}
                         >
                             {rules.on ? (
@@ -343,9 +347,12 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                                 </>
                             )}
                         </h1>
-                        <p className="mt-5 max-w-md text-lg leading-relaxed text-balance text-stage-mute sm:text-xl">
+                        <p className="mt-4 max-w-md text-lg leading-relaxed font-medium text-pretty text-stage-mute">
                             {rules.on
-                                ? t('Choose your class and start now. No account needed.')
+                                ? t(
+                                      '{0} questions from Class 1 to BCS, free and with no account. Each right answer puts one more book under the tiger.',
+                                      count(stats.questions),
+                                  )
                                 : t('Choose your class and see what is inside.')}
                         </p>
                         <ClassPicker
@@ -353,15 +360,18 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                             chosen={current?.slug ?? ''}
                             onChoose={setSlug}
                             onText="text-stage"
-                            className="mt-6 max-w-md"
+                            className="mt-5 max-w-md"
                         />
-                        <p className="mt-8 max-w-md text-stage-mute max-lg:hidden">
-                            {t(
-                                'Prostuti is free exam practice for students in Bangladesh: {0} questions from Class 1 to BCS, in Bangla and English.',
-                                count(stats.questions),
-                            )}
-                        </p>
                     </div>
+                    {current && (
+                        <Stage
+                            current={current}
+                            base={3}
+                            mood={play.mood}
+                            right={play.right}
+                            frameClass="relative -mx-5 h-[21rem] sm:-mx-8 lg:mx-0 lg:h-[min(40rem,calc(100svh-9rem))]"
+                        />
+                    )}
                     {rules.on && current && (
                         <TryCard
                             chosen={current}
@@ -369,7 +379,8 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                             rules={rules}
                             start={state}
                             signedIn={signedIn}
-                            className="mt-4 lg:mt-0"
+                            onPlay={onPlay}
+                            className="z-10 -mt-3 lg:mt-[3vh]"
                         />
                     )}
                 </section>
@@ -398,7 +409,7 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
             </section>
 
             <Honest />
-            <Close signedIn={signedIn}>
+            <Close current={current} signedIn={signedIn}>
                 <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-semibold">
                     <Link href="/for-parents" className="underline-offset-4 hover:underline">
                         {t('Are you a parent?')}
