@@ -52,7 +52,7 @@ export function SiteHeader({ onStage = false }: { onStage?: boolean }) {
             <LoginAsBanner />
             <header
                 data-narrow={narrow || undefined}
-                className={`site-header relative z-10 print:hidden ${onStage ? 'bg-stage text-stage-ink' : 'bg-band text-band-ink'}`}
+                className={`site-header relative z-10 print:hidden ${onStage ? `${narrow ? 'bg-stage' : 'bg-transparent'} text-stage-ink` : 'bg-band text-band-ink'}`}
             >
                 <div className="site-bar mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-5 sm:gap-4 sm:px-8">
                     <Link
@@ -64,7 +64,7 @@ export function SiteHeader({ onStage = false }: { onStage?: boolean }) {
                     </Link>
                     <nav
                         aria-label={t('Sections')}
-                        className="site-bar-more hidden items-center gap-7 text-sm font-medium md:flex"
+                        className="site-bar-more hidden items-center gap-7 text-sm font-medium lg:flex"
                     >
                         {shown.map((s) => (
                             <a key={s.href} href={s.href} className={`transition ${quiet}`}>
@@ -73,7 +73,7 @@ export function SiteHeader({ onStage = false }: { onStage?: boolean }) {
                         ))}
                     </nav>
                     {!path.startsWith('/staff') && (
-                        <LanguageSwitch inHeader onBand={!onStage} className="site-bar-more ml-auto md:ml-0" />
+                        <LanguageSwitch inHeader onBand={!onStage} className="site-bar-more ml-auto lg:ml-0" />
                     )}
                     {user ? (
                         <div className="flex items-center gap-2">

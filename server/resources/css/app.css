@@ -71,10 +71,10 @@
     --color-sun: #ffc542;
     --color-sun-ink: #2c1e00;
 
-    /* The front page's opening: mustard yellow by day, deep green with yellow letters by night. */
-    --color-stage: light-dark(#ffc542, #0c2b21);
-    --color-stage-ink: light-dark(#2c1e00, #ffd879);
-    --color-stage-mute: light-dark(#5a4205, #b9d6c8);
+    /* The front page's 3D world: a clear morning by day, a lantern-lit night with yellow letters by night. */
+    --color-stage: light-dark(#e6f4fa, #0a211c);
+    --color-stage-ink: light-dark(#0a3527, #ffd879);
+    --color-stage-mute: light-dark(#17443a, #c6ded3);
 
     /* The front page and sign-in pages: a board-exam green band, OMR answer-sheet paper and its vermilion ink. */
     --color-band: light-dark(#0b5d45, #0c3328);
@@ -439,6 +439,24 @@ body {
     background-image: repeating-linear-gradient(to bottom, var(--color-paper-ink) 0 6px, transparent 6px 22px);
     background-size: 10px 100%;
     background-repeat: no-repeat;
+}
+
+/* The sky behind the front page's 3D world, and a plain hill for devices that can't draw it. See Stage.tsx. */
+@utility stage-sky {
+    background: linear-gradient(
+        light-dark(#86c5e6, #061613),
+        light-dark(#cfe5dd, #0d2a26) 38%,
+        light-dark(#ffeabb, #17403a) 66%,
+        light-dark(#ffd56f, #1d4a3c)
+    );
+
+    & .world-host canvas {
+        opacity: 0;
+        transition: opacity 0.6s;
+    }
+    & .world-host.is-live canvas {
+        opacity: 1;
+    }
 }
 
 /* The checkered finish line at the end of the week's race on Home. */

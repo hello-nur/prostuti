@@ -6,7 +6,7 @@ import PastExamBadges from '@/components/PastExamBadges';
 import { say, t } from '@/lib/lang';
 import type { PastExam } from '@/types';
 import type { HomeClass, Name } from './ClassPicker';
-import Tiger, { type Mood, Paws } from './Tiger';
+import type { Mood } from './Stage';
 
 export interface TryQuestion {
     id: ID;
@@ -51,6 +51,7 @@ export default function TryCard({
     rules,
     start,
     signedIn,
+    onPlay,
     className = '',
 }: {
     chosen: HomeClass;
@@ -58,6 +59,8 @@ export default function TryCard({
     rules: TrialRules;
     start: TrialState;
     signedIn: boolean;
+    /** Told after every step how it went, and how many answers are right. */
+    onPlay: (mood: Mood, right: number) => void;
     className?: string;
 }) {
     const [mode, setMode] = useState<Mode>('quick');
@@ -187,18 +190,17 @@ export default function TryCard({
     else if (phase === 'play' && answered) mood = picked === q.correct ? 'happy' : 'oops';
     else if (phase === 'play') mood = 'think';
 
+    useEffect(() => onPlay(mood, right), [onPlay, mood, right]);
+
     const account = signedIn ? '/dashboard' : '/register';
     const missed = questions.filter((item, i) => picks[i] !== undefined && picks[i] !== item.correct);
 
     return (
         <div className={`relative ${className}`}>
-            <Tiger mood={mood} className="mx-auto -mb-3.5 block w-36 sm:-mb-4 sm:w-48" />
             <section
                 aria-label={t('Try Prostuti without an account')}
-                className="relative rounded-[28px] bg-paper p-5 text-paper-ink shadow-[0_28px_60px_-28px_rgb(44_30_0/.65)] sm:p-7"
+                className="relative rounded-[28px] bg-paper p-5 text-paper-ink shadow-[0_30px_60px_-24px_rgb(10_40_30/.6)] sm:p-7"
             >
-                <Paws className="absolute -top-3.5 left-1/2 w-36 -translate-x-1/2 sm:-top-4 sm:w-48" />
-
                 <header className="flex items-center gap-3 text-sm font-semibold">
                     <span className="min-w-0 flex-1 truncate">
                         {phase === 'play' ? say(q.subject.en, q.subject.bn) : say(chosen.name.en, chosen.name.bn)}
