@@ -18,10 +18,13 @@ interface Text {
 export default function Edit({
     chapter,
     texts,
+    files,
     max,
 }: {
     chapter: Chapter & { subject: Subject };
     texts: Text[];
+    /** The chapter's text in the project's files, "" when it has none. */
+    files: Record<Version, string>;
     max: number;
 }) {
     const [version, setVersion] = useState<Version>('bn');
@@ -53,22 +56,68 @@ export default function Edit({
             </div>
             {(['bn', 'en'] as const).map((v) => (
                 <div key={v} hidden={version !== v}>
-                    <Editor chapter={chapter} version={v} text={texts.find((x) => x.version === v)} max={max} />
+                    <Editor
+                        chapter={chapter}
+                        version={v}
+                        text={texts.find((x) => x.version === v)}
+                        file={files[v]}
+                        max={max}
+                    />
                 </div>
             ))}
         </AdminLayout>
     );
 }
 
-function Editor({ chapter, version, text, max }: { chapter: Chapter; version: Version; text?: Text; max: number }) {
+/** Saves the text as the file that the project keeps this chapter in, such as 12.bn.md. */
+function download(name: string, body: string) {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([`${body.trim()}\n`], { type: 'text/markdown' }));
+    link.download = name;
+    link.click();
+    URL.revokeObjectURL(link.href);
+}
+
+function Editor({
+    chapter,
+    version,
+    text,
+    file,
+    max,
+}: {
+    chapter: Chapter & { subject: Subject };
+    version: Version;
+    text?: Text;
+    file: string;
+    max: number;
+}) {
     const form = useForm({ version, body: text?.body ?? '', published: text?.published ?? true });
     const lessons = useMemo(() => bookLessons(form.data.body), [form.data.body]);
     const [at, setAt] = useState(0);
     const page = Math.min(at, Math.max(0, lessons.length - 1));
     const name = (version === 'bn' ? chapter.name_bn : chapter.name_en) ?? chapter.name;
 
+    const fileName = `${chapter.number}.${version}.md`;
+
     return (
         <div className="mt-4 grid gap-6 xl:grid-cols-2">
+            {file && text && file !== text.body && (
+                <div className="rounded-lg bg-warn-soft px-4 py-3 text-sm text-warn xl:col-span-2">
+                    <p>
+                        This text was changed here, so it is not the same as the one in the project files. An update of
+                        the site does not replace it. To use the project&apos;s text, put it in the box, check it and
+                        save.
+                    </p>
+                    <button
+                        type="button"
+                        className="btn-soft mt-2 py-1"
+                        disabled={form.data.body === file}
+                        onClick={() => form.setData('body', file)}
+                    >
+                        Put the project&apos;s text in the box
+                    </button>
+                </div>
+            )}
             {text?.by_ai && (
                 <p className="rounded-lg bg-warn-soft px-4 py-3 text-sm text-warn xl:col-span-2">
                     The AI wrote this draft. Compare its facts, numbers and pictures with the textbook, correct what is
@@ -107,6 +156,11 @@ function Editor({ chapter, version, text, max }: { chapter: Chapter; version: Ve
                     <button className="btn-pri" disabled={form.processing || !form.isDirty}>
                         Save {version === 'bn' ? 'Bangla' : 'English'} text
                     </button>
+                    {form.data.body.trim() && (
+                        <button type="button" className="btn-soft" onClick={() => download(fileName, form.data.body)}>
+                            Download as a file
+                        </button>
+                    )}
                 </div>
                 <details className="mt-4 text-mute">
                     <summary className="cursor-pointer font-medium">How to write a chapter</summary>
@@ -140,6 +194,11 @@ function Editor({ chapter, version, text, max }: { chapter: Chapter; version: Ve
                         </li>
                         <li>Maths goes between dollar signs, as in $v = u + at$.</li>
                         <li>Save an empty text to remove this version.</li>
+                        <li>
+                            To change it in a code editor, download it and put the file in
+                            server/database/seeders/data/reading/{chapter.subject.slug}/. The guide is
+                            docs/writing-lessons.md.
+                        </li>
                     </ul>
                 </details>
             </form>

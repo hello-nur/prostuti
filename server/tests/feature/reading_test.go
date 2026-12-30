@@ -503,6 +503,57 @@ func TestSeedingReadingAgainKeepsWhatStaffWrote(t *testing.T) {
 	client.AssertDatabaseHas("subjects", db.Values{"id": bio.ID, "book_bn": "https://example.com/book.pdf"})
 }
 
+// A chapter that staff only published goes on following its file, and one they wrote in is left alone.
+func TestAPublishedChapterFollowsItsFileUntilStaffWriteInIt(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+	chapter := versionedChapter(t, client, "ssc_che", 12)
+	admin := client.Create(factories.SuperAdmin)
+	path := fmt.Sprintf("/admin/chapters/%d/reading", chapter.ID)
+	file := seeders.ChapterFile("ssc_che", 12, "bn")
+	if file == "" || seeders.ChapterFile("ssc_che", 99, "bn") != "" {
+		t.Fatal("want the text of chapter 12's file and none for a chapter without one")
+	}
+	client.AssertDatabaseHas("chapter_readings", db.Values{"chapter_id": chapter.ID, "version": "bn", "by_ai": true, "published": false})
+	save := func(body string) {
+		t.Helper()
+		client.ActingAs(&admin).From(path).Put(path, url.Values{"version": {"bn"}, "body": {body}, "published": {"true"}}).AssertRedirectBackWithoutErrors()
+	}
+	saved := func() models.ChapterReading {
+		t.Helper()
+		text, err := model.Query[models.ChapterReading]().WhereEq("chapter_id", chapter.ID).WhereEq("version", "bn").First(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		return text
+	}
+
+	save(file)
+	client.ActingAs(&admin).Get(path).AssertOK().AssertProp("files.bn", file)
+	if text := saved(); !text.FollowsFile() || !text.Published || text.ByAI {
+		t.Fatalf("want a published text that follows its file, got %v", text.FollowsFile())
+	}
+	const old = "## আগের লেখা"
+	if err := model.Update(ctx, new(saved()), db.Values{"body": old, "file_sum": models.FileSum(old)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := seeders.Reading(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if text := saved(); text.Body != file || !text.Published || !text.FollowsFile() {
+		t.Fatal("want the new text of the file, still published")
+	}
+
+	save(file + "\n\nশিক্ষকের কথা")
+	if err := seeders.Reading(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if text := saved(); text.Body == file || text.FollowsFile() {
+		t.Fatal("want what staff wrote kept")
+	}
+}
+
 func TestStaffWriteAChapter(t *testing.T) {
 	client := tests.New(t)
 	admin := client.Create(factories.SuperAdmin)

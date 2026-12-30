@@ -11,7 +11,8 @@
         "ssr": "node bootstrap/ssr/app.js",
         "types:check": "tsc --noEmit",
         "check": "vp check",
-        "check:fix": "vp check --fix"
+        "check:fix": "vp check --fix",
+        "lessons": "node scripts/check-lessons.mjs"
     },
     "dependencies": {
         "@fontsource/anek-bangla": "^5.3.1",

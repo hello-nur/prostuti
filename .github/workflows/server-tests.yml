@@ -55,6 +55,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run check
+          npm run lessons
           npm run build
 
       - name: Go checks
