@@ -26,12 +26,30 @@ var booksJSON []byte
 //go:embed data/reading
 var readingFiles embed.FS
 
-// checkedReadings are the texts that open for students. The others are drafts: facts for writing questions, and a start for
-// staff who want to finish one.
+// checkedReadings are the texts that open for students. The others are drafts that staff check and publish.
 var checkedReadings = map[string]bool{"ssc_bio/1": true}
 
-// Reading adds the textbook addresses and the chapter texts that are missing, and brings a starter text up to date while
-// no staff member has changed it. It never changes what staff wrote.
+// factReadings is the subject whose drafts questions are written from, too. Any other chapter counts as the AI's until a
+// person saves it, and no questions are written from it before that.
+const factReadings = "ssc_bio"
+
+// ChapterFile is the text of a chapter in the project's files, or "" when it has none in that version.
+func ChapterFile(slug string, number int, version string) string {
+	body, err := readingFiles.ReadFile(fmt.Sprintf("data/reading/%s/%d.%s.md", slug, number, version))
+	if err != nil {
+		return ""
+	}
+
+	return chapterText(body)
+}
+
+// chapterText is a file's text as it is kept, also when the file was saved on Windows.
+func chapterText(body []byte) string {
+	return strings.TrimSpace(strings.ReplaceAll(string(body), "\r\n", "\n"))
+}
+
+// Reading adds the textbook addresses and the chapter texts that are missing, and brings a chapter up to date with its file
+// while no staff member has written in it. A published chapter stays published. It never changes what staff wrote.
 func Reading(ctx context.Context) error {
 	var books map[string]struct {
 		Bn   string `json:"bn"`
@@ -77,14 +95,15 @@ func Reading(ctx context.Context) error {
 		if err != nil {
 			return fmt.Errorf("chapter %s %d: %w", slug, n, err)
 		}
-		text := strings.TrimSpace(string(body))
+		text := chapterText(body)
+		sum := models.FileSum(text)
 		reading, created, err := model.FirstOrCreate[models.ChapterReading](ctx,
 			db.Values{"chapter_id": chapter.ID, "version": version},
-			db.Values{"body": text, "published": checkedReadings[path.Join(slug, number)]})
-		if err != nil || created || reading.UpdatedBy != nil || reading.Body == text {
+			db.Values{"body": text, "published": checkedReadings[path.Join(slug, number)], "by_ai": slug != factReadings, "file_sum": sum})
+		if err != nil || created || reading.Body != text && !reading.FollowsFile() {
 			return err
 		}
 
-		return model.Update(ctx, &reading, db.Values{"body": text})
+		return model.Update(ctx, &reading, db.Values{"body": text, "file_sum": sum})
 	})
 }

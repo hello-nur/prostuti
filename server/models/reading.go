@@ -1,6 +1,8 @@
 package models
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"regexp"
 	"strings"
 	"time"
@@ -15,10 +17,24 @@ type ChapterReading struct {
 	Body      string `json:"body"`
 	Published bool   `json:"published"`
 	// ByAI is whether the AI wrote the text and nobody has saved it since.
-	ByAI      bool      `json:"by_ai" db:"by_ai,default"`
-	UpdatedBy *int64    `json:"-"`
+	ByAI      bool   `json:"by_ai" db:"by_ai,default"`
+	UpdatedBy *int64 `json:"-"`
+	// FileSum is the FileSum of the text that the project's files gave this chapter last.
+	FileSum   *string   `json:"-"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// FileSum is the fingerprint of a chapter's text, to tell whether anyone changed it since it came from its file.
+func FileSum(body string) string {
+	sum := sha256.Sum256([]byte(body))
+
+	return hex.EncodeToString(sum[:])
+}
+
+// FollowsFile reports whether nobody has written in the text since it came from its file. Staff may have published it.
+func (c ChapterReading) FollowsFile() bool {
+	return c.UpdatedBy == nil || c.FileSum != nil && *c.FileSum == FileSum(c.Body)
 }
 
 // Lessons are the names of the text's sections, in order. bookLessons in bookText.ts finds the same ones.

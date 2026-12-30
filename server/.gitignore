@@ -32,3 +32,4 @@ Thumbs.db
 /public/build.prev
 /public/build.rollback
 /.deploy-incomplete
+/storage/framework/lesson-*.html

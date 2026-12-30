@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/database/seeders"
 	"app/models"
 	"app/services"
 )
@@ -99,7 +100,12 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Admin/Reading/Edit", inertia.Props{"chapter": chapter, "texts": texts, "max": MaxBody})
+	files := map[string]string{}
+	for _, version := range models.StudyVersions {
+		files[version] = seeders.ChapterFile(chapter.Subject.Slug, chapter.Number, version)
+	}
+
+	return inertia.Render("Admin/Reading/Edit", inertia.Props{"chapter": chapter, "texts": texts, "files": files, "max": MaxBody})
 }
 
 type Form struct {
@@ -117,7 +123,7 @@ func (f *Form) Rules() validation.Rules {
 
 // Update saves one version of a chapter's text. An empty text removes that version.
 func Update(r *web.Request) *web.Response {
-	chapter, err := model.FromRoute[models.Chapter](r, "chapter")
+	chapter, err := model.Query[models.Chapter]().With("subject").FromRoute(r, "chapter")
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -133,14 +139,16 @@ func Update(r *web.Request) *web.Response {
 			return web.Fail(err)
 		}
 	} else {
-		text, created, err := model.FirstOrCreate[models.ChapterReading](r,
-			db.Values{"chapter_id": chapter.ID, "version": form.Version},
-			db.Values{"body": form.Body, "published": form.Published, "updated_by": user.ID})
+		values := db.Values{"body": form.Body, "published": form.Published, "updated_by": user.ID, "by_ai": false}
+		if form.Body == seeders.ChapterFile(chapter.Subject.Slug, chapter.Number, form.Version) {
+			values["file_sum"] = models.FileSum(form.Body)
+		}
+		text, created, err := model.FirstOrCreate[models.ChapterReading](r, db.Values{"chapter_id": chapter.ID, "version": form.Version}, values)
 		if err != nil {
 			return web.Fail(err)
 		}
 		if !created {
-			if err := model.Update(r, &text, db.Values{"body": form.Body, "published": form.Published, "updated_by": user.ID, "by_ai": false}); err != nil {
+			if err := model.Update(r, &text, values); err != nil {
 				return web.Fail(err)
 			}
 		}
