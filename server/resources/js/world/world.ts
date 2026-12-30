@@ -29,6 +29,7 @@ import {
     SphereGeometry,
     Sprite,
     SpriteMaterial,
+    Vector3,
     WebGLRenderer,
 } from 'three';
 import type { Mood } from '@/components/home/Stage';
@@ -45,28 +46,25 @@ export interface Study {
     titles: string[];
 }
 
-/** A place on the page where the world can be shown. */
-export interface Spot {
-    /** The canvas fills this element. */
-    host: HTMLElement;
-    /** The box on the page that the tower stands in. The hill and sky fill the rest of the canvas. */
-    frame: HTMLElement;
-    study: Study;
-    /** How many books lie under the tiger before it has earned any. */
-    base: number;
-}
-
 export interface WorldOptions {
     canvas: HTMLCanvasElement;
-    spot: Spot;
+    /** Fills the window behind the page. */
+    host: HTMLElement;
+    /**
+     * The page. Its sections with data-look are the stops of the camera, from top to bottom. A "tower" stop has a
+     * data-frame box, where the tower stands and which it follows as the page moves, and data-books, how many books lie
+     * under the tiger before it has earned any.
+     */
+    page: HTMLElement;
+    study: Study;
     dark: boolean;
     /** A phone: fewer blades of grass and hairs. */
     light: boolean;
-    /** Nothing moves: one picture, drawn again only when something changes. */
+    /** Nothing moves by itself, and the camera cuts from stop to stop. */
     still: boolean;
     /** Called once the first picture is on the canvas. */
     onReady: () => void;
-    /** Called if the device takes the graphics chip away, as phones do when they run out of memory. */
+    /** Called if the device is too slow for this, or takes the graphics chip away, as phones do without memory. */
     onLost: () => void;
 }
 
@@ -336,6 +334,27 @@ function bubbles() {
     };
 }
 
+interface Look {
+    at: [number, number, number];
+    yaw: number;
+    /** How high above the target the camera stands, as an angle. */
+    lift: number;
+    /** How far away it stands: near ones show depth, far ones look flat. */
+    far: number;
+    /** How much of the world fits in the window from top to bottom. */
+    view: number;
+    /** On a wide window, the side that the text leaves free: -1 left, 1 right. */
+    side: number;
+}
+
+/** The places the camera visits between the two towers. */
+const looks: Record<string, Look> = {
+    things: { at: [-0.2, 1.75, 0], yaw: 0.5, lift: 0.1, far: 10, view: 5.6, side: 1 },
+    pond: { at: [-3.7, 0.55, -0.9], yaw: -0.35, lift: 0.26, far: 8, view: 4.4, side: -1 },
+    field: { at: [4.1, 1.35, -3.6], yaw: 0.8, lift: 0.1, far: 10, view: 6, side: 1 },
+    school: { at: [-4.4, 0.75, -6.3], yaw: -0.4, lift: 0.14, far: 9, view: 4.8, side: -1 },
+};
+
 export type World = Awaited<ReturnType<typeof makeWorld>>;
 
 /**
@@ -343,10 +362,10 @@ export type World = Awaited<ReturnType<typeof makeWorld>>;
  * under it. Light follows the clock in Bangladesh by day, and a lantern burns when the site is dark.
  */
 export async function makeWorld(options: WorldOptions) {
-    const { canvas, light: small } = options;
-    let { host, frame, base, study } = options.spot;
+    const { canvas, host, page, light: small, still } = options;
+    let { dark, study } = options;
+    let base = 3;
     host.append(canvas);
-    let { dark, still } = options;
     const renderer = new WebGLRenderer({
         canvas,
         alpha: true,
@@ -359,7 +378,7 @@ export async function makeWorld(options: WorldOptions) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFSoftShadowMap;
     const scene = new Scene();
-    const camera = new PerspectiveCamera(30, 1, 1, 90);
+    const camera = new PerspectiveCamera(30, 1, 0.5, 90);
     const wind: IUniform<number> = { value: 4 };
 
     const world = new Group();
@@ -397,6 +416,8 @@ export async function makeWorld(options: WorldOptions) {
 
     await breathe();
     let map = sky(renderer, dark);
+    /** Where the sun or moon stands, seen from what the camera looks at. */
+    const from = new Vector3();
     function shine() {
         map.dispose();
         map = sky(renderer, dark);
@@ -404,7 +425,7 @@ export async function makeWorld(options: WorldOptions) {
         if (dark) {
             sun.color.set('#a9c8ff');
             sun.intensity = 2.1;
-            sun.position.set(-6, 11, 7);
+            from.set(-6, 11, 7);
             fill.color.set('#6b93b8');
             fill.groundColor.set('#1a2b1c');
             fill.intensity = 0.9;
@@ -419,7 +440,7 @@ export async function makeWorld(options: WorldOptions) {
             const low = Math.abs(across);
             sun.color.set('#fff3d6').lerp(new Color('#ffb765'), smoothstep(low, 0.45, 1));
             sun.intensity = 4.2;
-            sun.position.set(across * 9 || -3, 12 - low * 5, 9);
+            from.set(across * 9 || -3, 12 - low * 5, 9);
             fill.color.set('#cfe8ff');
             fill.groundColor.set('#8a8a3c');
             fill.intensity = 0.35;
@@ -450,12 +471,14 @@ export async function makeWorld(options: WorldOptions) {
     let time = 0;
     const seat = { y: 0, vy: 0, squash: 0 };
     /** How far the camera has gone up with the tower. */
-    const climb = () => Math.max(0, tower.length - 3) * book.h * (base > 3 ? 1 : 0.78);
+    const climb = () => Math.max(0, tower.length - base) * book.h * 0.78;
     let reached = 0;
     let turn = 0;
     let turned = 0;
     let poked = -9;
     let mood: Mood = 'idle';
+    /** What the quiz last asked for. The tower at the end of the page is not about the quiz. */
+    const wish = { mood: 'idle' as Mood, right: 0 };
     const aim = { x: 0, y: 0 };
     let aimed = -9;
 
@@ -488,6 +511,8 @@ export async function makeWorld(options: WorldOptions) {
         b.since = time + i * 0.05;
         gone.push(b);
     }
+    /** At the end of the page everyone has made it, cap and all. */
+    const dressed = (): Level => (base > 3 ? 'admission' : study.level);
     function setStudy(next: Study) {
         study = next;
         for (const thing of things) {
@@ -495,7 +520,7 @@ export async function makeWorld(options: WorldOptions) {
             thing.since = time;
         }
         things.push(
-            ...belongings(next.level).map((group, i) => {
+            ...belongings(dressed()).map((group, i) => {
                 const home = group.position.y + ground(group.position.x, group.position.z);
                 world.add(group);
                 group.position.y = still ? home : 9;
@@ -506,7 +531,7 @@ export async function makeWorld(options: WorldOptions) {
         tower = [];
         made = 0;
         for (let i = 0; i < base; i++) lay(0.1 + i * 0.09, i % 2 ? 1 : -1);
-        tiger.dress(next.level);
+        tiger.dress(dressed());
         earned = 0;
         if (seat.vy === 0) seat.vy = 5.2;
     }
@@ -519,8 +544,26 @@ export async function makeWorld(options: WorldOptions) {
         seat.y = tower.length * book.h;
         seat.vy = 0;
         reached = climb();
-        fit();
         step(0.016);
+    }
+
+    function play(next: Mood, right: number) {
+        if (base > 3) {
+            mood = 'proud';
+            return;
+        }
+        if (right > earned) {
+            for (let i = earned; i < right; i++) lay(0.12, i % 2 ? 1 : -1);
+            seat.vy = 7;
+            party.burst(seat.y + 1.6);
+        } else if (right < earned) {
+            tower.splice(base + right).forEach(send);
+        } else if (next === 'proud' && mood !== 'proud') {
+            seat.vy = 6;
+            party.burst(seat.y + 1.6);
+        }
+        earned = right;
+        mood = next;
     }
 
     /** Height of the books that have arrived under the tiger. */
@@ -529,30 +572,107 @@ export async function makeWorld(options: WorldOptions) {
         return Math.max(there, 0) * book.h;
     };
 
+    interface Stop {
+        section: HTMLElement;
+        frame: HTMLElement | null;
+        books: number;
+        look: Look;
+    }
+    let stops: Stop[] = [];
+    function readStops() {
+        stops = [...page.querySelectorAll<HTMLElement>('[data-look]')].map((section) => ({
+            section,
+            frame: section.querySelector<HTMLElement>('[data-frame]'),
+            books: Number(section.dataset.books ?? 3),
+            look: looks[section.dataset.look ?? ''] ?? looks.things,
+        }));
+    }
+
     const size = { w: 0, h: 0 };
-    function fit() {
-        const box = host.getBoundingClientRect();
-        const slot = frame.getBoundingClientRect();
-        if (!box.width || !slot.height) return;
-        if (box.width !== size.w || box.height !== size.h) {
-            size.w = box.width;
-            size.h = box.height;
-            renderer.setSize(box.width, box.height, false);
+    /** What the camera would show at one stop now. x and y move the target away from the middle of the window. */
+    function shot({ section, frame, books, look }: Stop): Look & { px: number; py: number } {
+        const { w, h } = size;
+        if (frame) {
+            const box = frame.getBoundingClientRect();
+            const view = Math.max(3.9 + 3 * book.h, (3.9 * box.height) / box.width);
+            const up = view / 2 - 0.62 + Math.max(0, books - 3) * book.h + (books === base ? reached : 0);
+            return {
+                at: [0, up, 0],
+                yaw: 0,
+                lift: 0.15,
+                far: 21,
+                view: view * (h / box.height),
+                side: 0,
+                px: box.left + box.width / 2 - w / 2,
+                py: box.top + box.height / 2 - h / 2,
+            };
         }
-        // The frame shows this much of the world; the canvas around it shows more of the same.
-        const view = Math.max(3.9 + Math.min(base, 3) * book.h, (3.9 * slot.height) / slot.width);
-        const shown = view * (box.height / slot.height);
-        const far = 21;
-        camera.fov = MathUtils.radToDeg(2 * Math.atan(shown / 2 / far));
-        camera.aspect = box.width / box.height;
-        const x = slot.left + slot.width / 2 - box.left - box.width / 2;
-        const y = slot.top + slot.height / 2 - box.top - box.height / 2;
-        camera.setViewOffset(box.width, box.height, -x, -y, box.width, box.height);
-        const focus = view / 2 - 0.62 + reached;
-        const lift = 0.15;
-        camera.position.set(0, focus + Math.sin(lift) * far, Math.cos(lift) * far);
-        camera.lookAt(0, focus, 0);
+        // The camera walks around a place while its section passes.
+        const box = section.getBoundingClientRect();
+        const passed = clamp((h / 2 - box.top) / box.height, 0, 1) - 0.5;
+        const wide = w >= 1024;
+        return {
+            ...look,
+            yaw: look.yaw + (still ? 0 : passed * 0.6),
+            // A narrow window shows as much from side to side as it can without losing the place.
+            view: look.view * (wide ? 1 : 1.25),
+            px: wide ? look.side * w * 0.3 : 0,
+            py: h * 0.08,
+        };
+    }
+
+    const target = new Vector3();
+    /** Puts the camera where the page is scrolled to. */
+    function aimCamera() {
+        const w = host.clientWidth;
+        const h = host.clientHeight;
+        if (!w || !stops.length) return;
+        if (w !== size.w || h !== size.h) {
+            Object.assign(size, { w, h });
+            renderer.setSize(w, h, false);
+        }
+        // How far the page is between two stops: the next one takes over as its section comes up the window.
+        let along = 0;
+        for (const stop of stops.slice(1)) {
+            const { top } = stop.section.getBoundingClientRect();
+            along += clamp((h * 0.95 - top) / (h * 0.8), 0, 1);
+        }
+        if (still) along = Math.round(along);
+        const last = stops.length - 1;
+        const i = Math.min(Math.floor(along), Math.max(0, last - 1));
+        const t = smoothstep(along - i, 0, 1);
+
+        // The tower for the end of the page is built while nobody is looking at the first one.
+        const end = stops[last];
+        const books = end.frame && last > 1 && along > last - 1.5 ? end.books : stops[0].books;
+        if (books !== base) {
+            base = books;
+            setStudy(study);
+            settle();
+            play(wish.mood, wish.right);
+            if (still) settle();
+        }
+
+        const a = shot(stops[i]);
+        const b = last ? shot(stops[i + 1]) : a;
+        const mix = (from: number, to: number) => lerp(from, to, t);
+        target.set(mix(a.at[0], b.at[0]), mix(a.at[1], b.at[1]), mix(a.at[2], b.at[2]));
+        const yaw = mix(a.yaw, b.yaw);
+        const lift = mix(a.lift, b.lift);
+        const far = Math.exp(mix(Math.log(a.far), Math.log(b.far)));
+        const view = Math.exp(mix(Math.log(a.view), Math.log(b.view)));
+        camera.fov = MathUtils.radToDeg(2 * Math.atan(view / 2 / far));
+        camera.aspect = w / h;
+        camera.setViewOffset(w, h, -mix(a.px, b.px), -mix(a.py, b.py), w, h);
+        camera.position.set(
+            target.x + Math.sin(yaw) * Math.cos(lift) * far,
+            target.y + Math.sin(lift) * far,
+            target.z + Math.cos(yaw) * Math.cos(lift) * far,
+        );
+        camera.lookAt(target);
         camera.updateProjectionMatrix();
+        sun.target.position.copy(target);
+        sun.position.copy(target).add(from);
     }
 
     function step(dt: number) {
@@ -627,14 +747,18 @@ export async function makeWorld(options: WorldOptions) {
             cloud.position.x += cloud.userData.speed * dt;
             if (cloud.position.x > 17) cloud.position.x = -17;
         });
-        birds.position.set(((time * 0.75 + 9) % 34) - 15, 6.3 + reached * 0.6 + Math.sin(time * 0.3) * 0.3, -7.5);
+        birds.position.set(
+            ((time * 0.75 + 9) % 34) - 15,
+            6.3 + (tower.length > 7 ? 2 : reached * 0.6) + Math.sin(time * 0.3) * 0.3,
+            -7.5,
+        );
         for (const bird of birds.children) {
             const flap = Math.sin(time * 6.5 + bird.userData.at * 1.3) * 0.6;
             const [r, l] = bird.userData.wings as Object3D[];
             r.rotation.z = flap;
             l.rotation.z = -flap;
         }
-        float.update(time, 5.25 + reached * 0.7);
+        float.update(time, 5.25 + (tower.length > 7 ? 2.3 : reached * 0.7));
         dust.update(time);
         party.update(still ? 9 : dt);
         if (dark) {
@@ -647,12 +771,7 @@ export async function makeWorld(options: WorldOptions) {
         turned = still ? turn : damp(turned, turn, 5, dt);
         world.rotation.y = turned + (idle ? Math.sin(time * 0.17) * 0.025 : aim.x * 0.05);
         const rise = climb();
-        const climbed = still ? rise : damp(reached, rise, 2.6, dt);
-        if (Math.abs(climbed - reached) > 0.0002) {
-            reached = climbed;
-            fit();
-        }
-        sun.target.position.y = reached;
+        reached = still ? rise : damp(reached, rise, 2.6, dt);
     }
 
     // Slow devices first lose sharpness, then shadows and part of the grass and fur, and in the end the movement.
@@ -666,7 +785,6 @@ export async function makeWorld(options: WorldOptions) {
             ratio = Math.min(ratio, 1);
             renderer.setPixelRatio(ratio);
             size.w = 0;
-            fit();
         } else if (ease === 2) {
             sun.shadow.autoUpdate = false;
             sun.shadow.map?.setSize(sun.shadow.mapSize.x, sun.shadow.mapSize.y);
@@ -676,19 +794,26 @@ export async function makeWorld(options: WorldOptions) {
                 if (o instanceof Mesh && o.geometry.instanceCount > 8 && o.geometry.attributes.layer)
                     o.geometry.instanceCount = Math.ceil(o.geometry.instanceCount * 0.8);
             });
-        } else still = true;
+        } else lost();
     }
 
     let request = 0;
     let last = 0;
-    let visible = false;
+    let visible = true;
+    let scrolled = 0;
     const draw = () => renderer.render(scene, camera);
     function tick(now: number) {
         request = 0;
         if (!visible) return;
+        // Phones draw 30 pictures a second to save the battery, and every one they can while the page moves.
+        if (small && now - scrolled > 300 && last && now - last < 28) {
+            request = requestAnimationFrame(tick);
+            return;
+        }
         const gap = last ? (now - last) / 1000 : 0;
         last = now;
         step(Math.min(gap, 0.05));
+        aimCamera();
         draw();
         if (gap && gap < 3) {
             frames++;
@@ -696,18 +821,18 @@ export async function makeWorld(options: WorldOptions) {
             // A machine that needs a quarter of a second for one picture should not be asked for more.
             if (frames === 4 && spent > 1) ease = 2;
             if (frames === 45 || (frames === 4 && spent > 1)) {
-                if (spent / frames > [0.03, 0.045, 0.09][ease]) lighten();
+                if (spent / frames > (small ? [0.042, 0.055, 0.09] : [0.03, 0.045, 0.09])[ease]) lighten();
                 frames = spent = 0;
             }
         }
-        if (still) wake();
-        else request = requestAnimationFrame(tick);
+        if (visible && !request) request = requestAnimationFrame(tick);
     }
     function wake() {
         if (still) {
             if (!ready) return;
             settle();
             step(0.3);
+            aimCamera();
             draw();
             return;
         }
@@ -719,8 +844,11 @@ export async function makeWorld(options: WorldOptions) {
 
     renderer.setPixelRatio(ratio);
     shine();
+    readStops();
+    base = stops[0]?.books ?? 3;
     setStudy(study);
     settle();
+    aimCamera();
     let ended = false;
     let ready = false;
     void renderer.compileAsync(scene, camera).then(() => {
@@ -732,65 +860,40 @@ export async function makeWorld(options: WorldOptions) {
     });
 
     const sizes = new ResizeObserver(() => {
-        fit();
-        if (!request && ready) draw();
+        readStops();
+        if (still) wake();
     });
-    const watch = () => {
-        sizes.disconnect();
-        sizes.observe(host);
-        sizes.observe(frame);
+    sizes.observe(page);
+    sizes.observe(host);
+    const scroll = () => {
+        scrolled = performance.now();
+        if (!still || !ready) return;
+        aimCamera();
+        draw();
     };
-    watch();
-    const seen = new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        wake();
-    });
-    seen.observe(canvas);
+    window.addEventListener('scroll', scroll, { passive: true });
     const point = (e: PointerEvent) => {
         if (e.pointerType === 'touch') return;
-        const box = frame.getBoundingClientRect();
-        aim.x = clamp(((e.clientX - box.left - box.width / 2) / window.innerWidth) * 2, -1, 1);
-        aim.y = clamp((-(e.clientY - box.top - box.height * 0.3) / window.innerHeight) * 1.2, -0.6, 0.6);
+        aim.x = clamp((e.clientX / size.w) * 2 - 1, -1, 1);
+        aim.y = clamp(0.4 - (e.clientY / size.h) * 1.2, -0.6, 0.6);
         aimed = time;
     };
     window.addEventListener('pointermove', point, { passive: true });
     const lost = () => {
         visible = ready = false;
-        canvas.remove();
         options.onLost();
     };
     canvas.addEventListener('webglcontextlost', lost);
 
     return {
-        /** Moves everything to another place on the page, or shows another class where it is. */
-        show(spot: Spot) {
-            const moved = spot.host !== host;
-            ({ host, frame, base } = spot);
-            if (moved) {
-                host.append(canvas);
-                watch();
-            }
-            setStudy(spot.study);
-            if (moved) settle();
-            fit();
+        setStudy(next: Study) {
+            setStudy(next);
             wake();
-            if (moved && ready) draw();
         },
         /** The tiger's face, and how many answers are right in this round. */
         play(next: Mood, right: number) {
-            if (right > earned) {
-                for (let i = earned; i < right; i++) lay(0.12, i % 2 ? 1 : -1);
-                seat.vy = 7;
-                party.burst(seat.y + 1.6);
-            } else if (right < earned) {
-                tower.splice(base + right).forEach(send);
-            } else if (next === 'proud' && mood !== 'proud') {
-                seat.vy = 6;
-                party.burst(seat.y + 1.6);
-            }
-            earned = right;
-            mood = next;
-            tiger.feel(next);
+            Object.assign(wish, { mood: next, right });
+            play(next, right);
             wake();
         },
         poke() {
@@ -816,7 +919,7 @@ export async function makeWorld(options: WorldOptions) {
             visible = false;
             cancelAnimationFrame(request);
             sizes.disconnect();
-            seen.disconnect();
+            window.removeEventListener('scroll', scroll);
             window.removeEventListener('pointermove', point);
             scene.traverse((o) => {
                 if (o instanceof Mesh) o.geometry.dispose();

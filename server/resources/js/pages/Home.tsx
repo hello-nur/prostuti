@@ -2,7 +2,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { type ReactNode, useCallback, useState } from 'react';
 import AccountTiles from '@/components/home/AccountTiles';
 import ClassPicker, { type HomeClass, type Name } from '@/components/home/ClassPicker';
-import Stage, { type Mood, subjectName } from '@/components/home/Stage';
+import Stage, { type Mood, subjectName, Tower } from '@/components/home/Stage';
 import TryCard, { type TrialRules, type TrialState, type TryQuestion } from '@/components/home/TryCard';
 import Icon from '@/components/Icon';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
@@ -31,6 +31,11 @@ const count = (n: number) => n.toLocaleString('en-IN');
 const heading =
     'font-display text-[clamp(2.1rem,5vw,3.5rem)] leading-[1.08] font-extrabold tracking-tight text-balance';
 
+/** A stop of the camera: room above and below, so the world shows between the sections. */
+const place = 'mx-auto max-w-7xl px-4 py-[24svh] sm:px-8';
+/** Words never lie on the moving world itself. */
+const sign = 'rounded-[28px] bg-card p-6 shadow-[0_30px_60px_-24px_rgb(10_40_30/.45)] sm:p-9';
+
 function photo(name: string, sizes: string) {
     return {
         src: `/images/home/${name}-520.webp`,
@@ -47,8 +52,8 @@ function Countdown({ exam }: { exam?: NextExam }) {
     const day = new Date(`${exam.on}T00:00:00`).toLocaleDateString(dateLocale, { day: 'numeric', month: 'long' });
 
     return (
-        <div className="flex items-center gap-5 rounded-[28px] bg-board p-6 text-white sm:p-7 lg:flex-col lg:items-start lg:justify-between">
-            <p className="font-display text-[clamp(4.5rem,11vw,8.5rem)] leading-[.8] font-extrabold text-sun tabular-nums">
+        <div className="flex items-center gap-5 rounded-[28px] bg-board p-6 text-white sm:p-7">
+            <p className="font-display text-[clamp(4.5rem,9vw,7rem)] leading-[.8] font-extrabold text-sun tabular-nums">
                 {exam.days}
             </p>
             <div>
@@ -63,7 +68,7 @@ function Countdown({ exam }: { exam?: NextExam }) {
     );
 }
 
-const tileTones = ['bg-sky-soft', 'bg-sun/25', 'bg-ok-soft', 'bg-omr-soft', 'bg-grape-soft', 'bg-warn-soft'];
+const tileTones = ['bg-sky-soft', 'bg-shelf', 'bg-ok-soft', 'bg-omr-soft', 'bg-grape-soft', 'bg-warn-soft'];
 
 function YourClass({
     classes,
@@ -79,80 +84,85 @@ function YourClass({
     learn: boolean;
 }) {
     const [all, setAll] = useState('');
-    const subjects = all === current.slug ? current.subjects : current.subjects.slice(0, exam ? 6 : 8);
+    const subjects = all === current.slug ? current.subjects : current.subjects.slice(0, 6);
 
     return (
-        <section id="classes" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-20 sm:px-8 lg:py-28">
-            <h2 className={heading}>{t('Ready for {0}', say(current.name.en, current.name.bn))}</h2>
-            <p className="mt-3 text-lg text-mute">
-                {t(
-                    '{0} questions in {1} chapters. Open any subject and look inside, no account needed.',
-                    count(current.questions),
-                    count(current.chapters),
-                )}
-            </p>
-            <ClassPicker
-                classes={classes}
-                chosen={current.slug}
-                onChoose={onChoose}
-                onText="text-pri-ink"
-                className="mt-6 text-pri"
-            />
+        <section id="classes" data-look="pond" className={`scroll-mt-6 lg:scroll-mt-28 ${place}`}>
+            <div className="lg:ml-auto lg:w-[64%]">
+                <div className={sign}>
+                    <h2 className={heading}>{t('Ready for {0}', say(current.name.en, current.name.bn))}</h2>
+                    <p className="mt-3 text-lg text-mute">
+                        {t(
+                            '{0} questions in {1} chapters. Open any subject and look inside, no account needed.',
+                            count(current.questions),
+                            count(current.chapters),
+                        )}
+                    </p>
+                    <ClassPicker
+                        classes={classes}
+                        chosen={current.slug}
+                        onChoose={onChoose}
+                        onText="text-pri-ink"
+                        className="mt-6 text-pri"
+                    />
+                </div>
 
-            <div className={`mt-10 grid gap-4 ${exam ? 'lg:grid-cols-[1fr_2.4fr]' : ''}`}>
-                <Countdown exam={exam} />
-                <ul
-                    key={current.slug}
-                    className={`grid animate-rise grid-cols-2 gap-3 sm:gap-4 ${exam ? 'sm:grid-cols-3' : 'sm:grid-cols-3 lg:grid-cols-4'}`}
-                >
-                    {subjects.map((s, i) => {
-                        const inside = (
-                            <>
-                                <SubjectArt
-                                    slug={s.slug}
-                                    icon={s.icon}
-                                    className="h-18 w-24 transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-2"
-                                />
-                                <span className="mt-auto">
-                                    <span className="block font-display text-lg leading-tight font-bold text-pretty">
-                                        {subjectName(s.name)}
+                <div className="mt-4 grid gap-4">
+                    <Countdown exam={exam} />
+                    <ul key={current.slug} className={`grid animate-rise grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3`}>
+                        {subjects.map((s, i) => {
+                            const inside = (
+                                <>
+                                    <SubjectArt
+                                        slug={s.slug}
+                                        icon={s.icon}
+                                        className="h-18 w-24 transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-2"
+                                    />
+                                    <span className="mt-auto">
+                                        <span className="block font-display text-lg leading-tight font-bold text-pretty">
+                                            {subjectName(s.name)}
+                                        </span>
+                                        <span className="mt-0.5 block text-sm text-mute">
+                                            {t('{0} questions', count(s.questions))}
+                                        </span>
                                     </span>
-                                    <span className="mt-0.5 block text-sm text-mute">
-                                        {t('{0} questions', count(s.questions))}
-                                    </span>
-                                </span>
-                            </>
-                        );
-                        const box = `group flex h-full min-h-44 flex-col gap-4 rounded-3xl p-4 sm:p-5 ${tileTones[i % tileTones.length]}`;
+                                </>
+                            );
+                            const box = `group flex h-full min-h-44 flex-col gap-4 rounded-3xl p-4 sm:p-5 ${tileTones[i % tileTones.length]}`;
 
-                        return (
-                            <li key={s.slug}>
-                                {learn ? (
-                                    <a
-                                        href={s.href}
-                                        className={`${box} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pri`}
-                                    >
-                                        {inside}
-                                    </a>
-                                ) : (
-                                    <div className={box}>{inside}</div>
-                                )}
-                            </li>
-                        );
-                    })}
-                </ul>
-            </div>
-            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-                {current.subjects.length > subjects.length && (
-                    <button type="button" onClick={() => setAll(current.slug)} className="btn-soft px-5 py-3 text-base">
-                        {t('Show all {0} subjects', current.subjects.length)}
-                    </button>
-                )}
-                {learn && (
-                    <a href="/learn" className="font-semibold text-pri underline-offset-4 hover:underline">
-                        {t('Madrasah, vocational and other classes')}
-                    </a>
-                )}
+                            return (
+                                <li key={s.slug}>
+                                    {learn ? (
+                                        <a
+                                            href={s.href}
+                                            className={`${box} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pri`}
+                                        >
+                                            {inside}
+                                        </a>
+                                    ) : (
+                                        <div className={box}>{inside}</div>
+                                    )}
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </div>
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                    {current.subjects.length > subjects.length && (
+                        <button
+                            type="button"
+                            onClick={() => setAll(current.slug)}
+                            className="btn-soft px-5 py-3 text-base"
+                        >
+                            {t('Show all {0} subjects', current.subjects.length)}
+                        </button>
+                    )}
+                    {learn && (
+                        <a href="/learn" className="btn-soft px-5 py-3 text-base text-pri">
+                            {t('Madrasah, vocational and other classes')}
+                        </a>
+                    )}
+                </div>
             </div>
         </section>
     );
@@ -160,8 +170,8 @@ function YourClass({
 
 function ScienceLab() {
     return (
-        <section className="mx-auto max-w-6xl px-5 pt-14 sm:px-8 lg:pt-20" aria-labelledby="lab">
-            <div className="grid items-center overflow-hidden rounded-[28px] bg-board text-white md:grid-cols-2">
+        <section data-look="things" className={place} aria-labelledby="lab">
+            <div className="grid items-center overflow-hidden rounded-[28px] bg-board text-white shadow-[0_30px_60px_-24px_rgb(10_40_30/.6)] md:grid-cols-2 lg:w-[72%]">
                 <img
                     src="/images/home/lab-1000.webp"
                     srcSet="/images/home/lab-560.webp 560w, /images/home/lab-1000.webp 1000w"
@@ -245,28 +255,30 @@ function Compare({ rules }: { rules: TrialRules }) {
 
 function Honest() {
     return (
-        <section className="mx-auto grid max-w-6xl items-center gap-8 px-5 sm:px-8 md:grid-cols-[1fr_1.6fr] lg:gap-14">
-            <img
-                {...photo('teacher', '(min-width: 768px) 24rem, 100vw')}
-                alt={t('A teacher in a green saree checking printed multiple-choice questions with a red pen')}
-                className="aspect-[4/3] w-full rounded-[28px] object-cover object-[35%_40%]"
-            />
-            <div>
-                <h2 className={heading}>{t('You can see where a question comes from.')}</h2>
-                <p className="mt-4 max-w-xl text-lg leading-relaxed text-mute">
-                    {t(
-                        'AI writes many of our questions, and a label tells you which. Teachers have not checked most of them yet, so if an answer looks wrong, compare it with your textbook and report it in one tap.',
-                    )}
-                </p>
+        <section data-look="school" className={place}>
+            <div className={`grid items-center gap-8 md:grid-cols-[1fr_1.5fr] lg:ml-auto lg:w-[72%] ${sign}`}>
+                <img
+                    {...photo('teacher', '(min-width: 768px) 24rem, 100vw')}
+                    alt={t('A teacher in a green saree checking printed multiple-choice questions with a red pen')}
+                    className="aspect-[4/3] w-full rounded-[28px] object-cover object-[35%_40%]"
+                />
+                <div>
+                    <h2 className={heading}>{t('You can see where a question comes from.')}</h2>
+                    <p className="mt-4 max-w-xl text-lg leading-relaxed text-mute">
+                        {t(
+                            'AI writes many of our questions, and a label tells you which. Teachers have not checked most of them yet, so if an answer looks wrong, compare it with your textbook and report it in one tap.',
+                        )}
+                    </p>
+                </div>
             </div>
         </section>
     );
 }
 
-function Close({ current, signedIn, children }: { current?: HomeClass; signedIn: boolean; children: ReactNode }) {
+function Close({ signedIn, children }: { signedIn: boolean; children: ReactNode }) {
     return (
-        <section className="stage-sky relative mt-20 overflow-hidden text-stage-ink lg:mt-28">
-            <div className="mx-auto grid max-w-6xl gap-x-10 px-5 pt-16 sm:px-8 lg:min-h-[42rem] lg:grid-cols-[1.25fr_1fr] lg:pt-24">
+        <section data-look="tower" data-books={8} className="overflow-hidden text-stage-ink">
+            <div className="mx-auto grid max-w-6xl gap-x-10 px-5 pt-16 sm:px-8 lg:min-h-svh lg:grid-cols-[1.25fr_1fr] lg:pt-24">
                 <div className="relative z-10">
                     <h2 className="font-display text-[clamp(2.6rem,7vw,5rem)] leading-[1] font-extrabold tracking-tight text-balance">
                         {t('Studying here is free.')}
@@ -290,15 +302,7 @@ function Close({ current, signedIn, children }: { current?: HomeClass; signedIn:
                     </div>
                     {children}
                 </div>
-                {current && (
-                    <Stage
-                        current={current}
-                        level="admission"
-                        mood="proud"
-                        base={8}
-                        frameClass="relative mx-auto mt-14 h-96 w-full max-w-sm lg:mt-0 lg:h-full lg:max-w-none"
-                    />
-                )}
+                <Tower className="relative mx-auto mt-14 h-96 w-full max-w-sm lg:mt-0 lg:h-[min(40rem,calc(100svh-6rem))] lg:max-w-none lg:self-end" />
             </div>
         </section>
     );
@@ -314,7 +318,8 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
     const onPlay = useCallback((mood: Mood, right: number) => setPlay({ mood, right }), []);
 
     return (
-        <div className="min-h-dvh overflow-x-clip">
+        <div className="group relative isolate min-h-dvh overflow-x-clip">
+            <Stage current={current} mood={play.mood} right={play.right} />
             <Head title={t('Prostuti · Free practice for Class 1 to HSC, admission and job exams')}>
                 <meta
                     name="description"
@@ -324,7 +329,7 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                 />
             </Head>
 
-            <div className="stage-sky relative overflow-hidden text-stage-ink">
+            <div data-look="tower" data-books={3} className="overflow-hidden text-stage-ink">
                 <SiteHeader onStage />
                 <section className="mx-auto grid max-w-7xl gap-x-6 px-5 pt-3 pb-8 sm:px-8 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,1.12fr)_minmax(0,.92fr)_minmax(0,1.2fr)] lg:pt-4 lg:pb-14">
                     <div className="relative z-10 lg:pt-[7vh]">
@@ -363,15 +368,7 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                             className="mt-5 max-w-md"
                         />
                     </div>
-                    {current && (
-                        <Stage
-                            current={current}
-                            base={3}
-                            mood={play.mood}
-                            right={play.right}
-                            frameClass="relative -mx-5 h-[21rem] sm:-mx-8 lg:mx-0 lg:h-[min(40rem,calc(100svh-9rem))]"
-                        />
-                    )}
+                    <Tower className="relative -mx-5 h-[21rem] sm:-mx-8 lg:mx-0 lg:h-[min(40rem,calc(100svh-9rem))]" />
                     {rules.on && current && (
                         <TryCard
                             chosen={current}
@@ -398,18 +395,20 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                 />
             )}
 
-            <section id="account" className="mx-auto max-w-6xl scroll-mt-6 lg:scroll-mt-28 px-5 pb-20 sm:px-8 lg:pb-28">
-                <h2 className={`mb-8 max-w-3xl ${heading}`}>{t('With a free account, the fun part starts.')}</h2>
-                <AccountTiles battles={battles} tutor={studyAI} />
-                {!signedIn && (
-                    <div className="mt-4">
-                        <Compare rules={rules} />
-                    </div>
-                )}
+            <section id="account" data-look="field" className={`scroll-mt-6 lg:scroll-mt-28 ${place}`}>
+                <div className="lg:w-[74%]">
+                    <h2 className={`mb-4 ${sign} ${heading}`}>{t('With a free account, the fun part starts.')}</h2>
+                    <AccountTiles battles={battles} tutor={studyAI} />
+                    {!signedIn && (
+                        <div className="mt-4">
+                            <Compare rules={rules} />
+                        </div>
+                    )}
+                </div>
             </section>
 
             <Honest />
-            <Close current={current} signedIn={signedIn}>
+            <Close signedIn={signedIn}>
                 <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-semibold">
                     <Link href="/for-parents" className="underline-offset-4 hover:underline">
                         {t('Are you a parent?')}

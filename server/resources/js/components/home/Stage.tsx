@@ -1,7 +1,7 @@
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { say } from '@/lib/lang';
 import type { Level } from '@/world/things';
-import type { Spot, World } from '@/world/world';
+import type { Study, World } from '@/world/world';
 import type { HomeClass } from './ClassPicker';
 
 /** idle and think wait for an answer; happy and oops follow one; proud ends a good round. */
@@ -17,15 +17,6 @@ const levelOf = (slug: string): Level => {
 
     return slug === 'ssc' || slug === 'hsc' || slug === 'admission' ? slug : 'jobs';
 };
-
-interface Entry {
-    spot: Spot;
-    mood: Mood;
-    right: number;
-    seen: boolean;
-    /** Told whether the live world is in this place now. */
-    onLive: (live: boolean) => void;
-}
 
 /** Whether the device has a graphics chip to draw with. Some browsers imitate one, which is far too slow for this. */
 function canDraw() {
@@ -54,207 +45,162 @@ function isDark() {
     return theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
 }
 
-/**
- * The page has one 3D world. It moves to the stage that is on the screen, so a phone never holds two.
- * three.js is large, so it loads after everything else on the page.
- */
-const director = {
-    entries: new Set<Entry>(),
-    world: null as World | null,
-    at: null as Entry | null,
-    state: 'off' as 'off' | 'loading' | 'on' | 'failed',
-    stop: () => {},
+/** The live world, once it runs. The page has at most one. */
+let world: World | null = null;
 
-    add(entry: Entry) {
-        this.entries.add(entry);
-        if (this.state === 'off') this.start();
-    },
-    drop(entry: Entry) {
-        this.entries.delete(entry);
-        if (this.at === entry) this.at = null;
-        if (this.entries.size) return;
-        this.stop();
-        this.world?.destroy();
-        this.world = null;
-        this.state = 'off';
-    },
-    start() {
+/**
+ * The live 3D world behind the whole front page: a tiger on a tower of the class's books, on a hill in Bangladesh. The
+ * camera flies from place to place as the page scrolls; see data-look in WorldOptions. three.js is large, so it loads
+ * after everything else on the page. Until then, and for good on devices that can't draw it, a picture of the hill
+ * stays.
+ */
+export default function Stage({ current, mood, right }: { current?: HomeClass; mood: Mood; right: number }) {
+    const host = useRef<HTMLDivElement>(null);
+    const [live, setLive] = useState(false);
+    const wanted = useRef({ mood, right });
+    const study = useRef<Study>({ level: 'ssc', titles: [] });
+
+    useLayoutEffect(() => {
+        if (!current) return;
+        study.current = { level: levelOf(current.slug), titles: current.subjects.map((s) => subjectName(s.name)) };
+        world?.setStudy(study.current);
+    }, [current]);
+
+    useLayoutEffect(() => {
+        wanted.current = { mood, right };
+        world?.play(mood, right);
+    }, [mood, right]);
+
+    useEffect(() => {
         if (!worthLoading()) return;
-        this.state = 'loading';
+        const page = host.current!.parentElement!;
         let gone = false;
-        const idle = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 300));
-        const begin = () =>
-            idle(async () => {
-                try {
-                    if (gone) return;
-                    const [{ makeWorld }] = await Promise.all([
-                        import('@/world/world'),
-                        document.fonts.load('700 40px "Anek Bangla"', 'অA'),
-                    ]);
-                    if (gone) return;
-                    const entry = [...this.entries].find((e) => e.seen) ?? [...this.entries][0];
-                    const { spot } = entry;
-                    const world = await makeWorld({
-                        canvas: Object.assign(document.createElement('canvas'), {
-                            className: 'absolute inset-0 block size-full',
-                        }),
-                        spot,
-                        dark: isDark(),
-                        light: matchMedia('(max-width: 63.99rem), (pointer: coarse)').matches,
-                        still: matchMedia('(prefers-reduced-motion: reduce)').matches,
-                        onReady: () => {
-                            this.state = 'on';
-                            this.at?.onLive(true);
-                            this.choose();
-                        },
-                        onLost: () => {
-                            this.at?.onLive(false);
-                            this.state = 'failed';
-                        },
-                    });
-                    // The visitor may have left the page while the hill was being made.
-                    if (gone) return world.destroy();
-                    this.world = world;
-                    this.at = entry;
-                    // Or chosen another class.
-                    if (entry.spot !== spot) world.show(entry.spot);
-                    world.play(entry.mood, entry.right);
-                } catch {
-                    this.state = 'failed';
-                }
+        const show = (on: boolean) => {
+            page.toggleAttribute('data-live', on);
+            setLive(on);
+        };
+        const stop = () => {
+            world?.destroy();
+            world = null;
+        };
+        const load = async () => {
+            if (gone) return;
+            const [{ makeWorld }] = await Promise.all([
+                import('@/world/world'),
+                document.fonts.load('700 40px "Anek Bangla"', 'অA'),
+            ]);
+            if (gone) return;
+            const first = study.current;
+            const made = await makeWorld({
+                canvas: Object.assign(document.createElement('canvas'), {
+                    className: 'absolute inset-0 block size-full',
+                }),
+                host: host.current!,
+                page,
+                study: first,
+                dark: isDark(),
+                light: matchMedia('(max-width: 63.99rem), (pointer: coarse)').matches,
+                still: matchMedia('(prefers-reduced-motion: reduce)').matches,
+                onReady: () => show(true),
+                onLost: () => {
+                    show(false);
+                    // Not from inside the world's own drawing.
+                    setTimeout(stop);
+                },
             });
+            // The visitor may have left the page while the hill was being made, or chosen another class.
+            if (gone) return made.destroy();
+            world = made;
+            if (study.current !== first) made.setStudy(study.current);
+            made.play(wanted.current.mood, wanted.current.right);
+        };
+        const idle = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 300));
+        // The picture stays if anything of this fails.
+        const begin = () => idle(() => void load().catch(() => undefined));
         if (document.readyState === 'complete') begin();
         else window.addEventListener('load', begin, { once: true });
 
-        const themed = () => this.world?.setDark(isDark());
+        const themed = () => world?.setDark(isDark());
         const theme = new MutationObserver(themed);
         theme.observe(document.documentElement, { attributeFilter: ['data-theme'] });
         const system = matchMedia('(prefers-color-scheme: dark)');
         system.addEventListener('change', themed);
-        this.stop = () => {
+
+        return () => {
             gone = true;
             window.removeEventListener('load', begin);
             theme.disconnect();
             system.removeEventListener('change', themed);
-        };
-    },
-    choose() {
-        if (this.state !== 'on' || !this.world || this.at?.seen) return;
-        const next = [...this.entries].find((e) => e.seen);
-        if (!next || next === this.at) return;
-        this.at?.onLive(false);
-        this.at = next;
-        this.world.show(next.spot);
-        this.world.play(next.mood, next.right);
-        next.onLive(true);
-    },
-};
-
-/**
- * A place for the live 3D world: a tiger on a tower of the class's books, on a hill in Bangladesh. The picture under it
- * stays until the world is ready, and for good on devices that can't draw it.
- */
-export default function Stage({
-    current,
-    level,
-    base,
-    mood = 'idle',
-    right = 0,
-    frameClass,
-    children,
-}: {
-    current: HomeClass;
-    /** Dresses the tiger for another level than the class's own. */
-    level?: Level;
-    base: number;
-    mood?: Mood;
-    right?: number;
-    /** Where the tower stands inside the section. */
-    frameClass: string;
-    children?: ReactNode;
-}) {
-    const host = useRef<HTMLDivElement>(null);
-    const frame = useRef<HTMLDivElement>(null);
-    const entry = useRef<Entry>(null);
-    const [live, setLive] = useState(false);
-    const from = useRef<number>(null);
-
-    useLayoutEffect(() => {
-        const spot = {
-            host: host.current!,
-            frame: frame.current!,
-            base,
-            study: { level: level ?? levelOf(current.slug), titles: current.subjects.map((s) => subjectName(s.name)) },
-        };
-        if (entry.current) {
-            entry.current.spot = spot;
-            if (director.at === entry.current) director.world?.show(spot);
-        } else entry.current = { spot, mood, right, seen: false, onLive: setLive };
-    }, [current, level, base]);
-
-    useLayoutEffect(() => {
-        const mine = entry.current!;
-        mine.mood = mood;
-        mine.right = right;
-        if (director.at === mine) director.world?.play(mood, right);
-    }, [mood, right]);
-
-    useEffect(() => {
-        const mine = entry.current!;
-        const near = new IntersectionObserver(([e]) => {
-            mine.seen = e.isIntersecting;
-            director.choose();
-        });
-        near.observe(host.current!);
-        director.add(mine);
-
-        return () => {
-            near.disconnect();
-            director.drop(mine);
+            stop();
         };
     }, []);
 
-    const here = () => (director.at === entry.current ? director.world : null);
+    const hill = 'absolute inset-x-0 bottom-0 h-[48%] lg:h-[70%] w-full object-cover object-bottom';
 
     return (
-        <>
-            <div ref={host} aria-hidden="true" className={`world-host absolute inset-0 ${live ? 'is-live' : ''}`} />
-            <div
-                ref={frame}
-                aria-hidden="true"
-                className={`touch-pan-y select-none ${live ? 'cursor-grab active:cursor-grabbing' : ''} ${frameClass}`}
-                onPointerDown={(e) => {
-                    from.current = e.clientX;
-                    e.currentTarget.setPointerCapture(e.pointerId);
-                }}
-                onPointerMove={(e) => {
-                    if (from.current === null) return;
-                    here()?.turn((e.clientX - from.current) / 220);
-                    from.current = e.clientX;
-                }}
-                onPointerUp={() => {
-                    from.current = null;
-                    here()?.turn(null);
-                }}
-                onPointerCancel={() => {
-                    from.current = null;
-                    here()?.turn(null);
-                }}
-                onClick={() => here()?.poke()}
-            >
-                {!live && (
-                    <span className="absolute top-[84%] left-1/2 h-[200vh] w-[max(230vw,90rem)] -translate-x-1/2 rounded-t-[50%_12rem] bg-linear-to-b from-[light-dark(#7db043,#1f5a2c)] to-[light-dark(#5c9430,#143c20)] to-[30rem]" />
-                )}
-                <img
-                    src="/images/home/tiger-books.webp"
-                    alt=""
-                    width={624}
-                    height={802}
-                    draggable={false}
-                    className={`pointer-events-none relative size-full object-contain object-bottom transition-opacity duration-500 ${live ? 'opacity-0' : ''}`}
-                />
-                {children}
-            </div>
-        </>
+        <div
+            ref={host}
+            aria-hidden="true"
+            className={`stage-sky pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh overflow-hidden print:hidden ${live ? 'is-live' : ''}`}
+        >
+            {!live && (
+                <>
+                    <img
+                        src="/images/home/hill-day.webp"
+                        alt=""
+                        width={900}
+                        height={339}
+                        loading="lazy"
+                        className={`on-light ${hill}`}
+                    />
+                    <img
+                        src="/images/home/hill-night.webp"
+                        alt=""
+                        width={900}
+                        height={339}
+                        loading="lazy"
+                        className={`on-dark ${hill}`}
+                    />
+                </>
+            )}
+        </div>
+    );
+}
+
+/** The box the tower stands in. Its picture stands there until the live one does. */
+export function Tower({ className }: { className: string }) {
+    const from = useRef<number>(null);
+    const release = () => {
+        from.current = null;
+        world?.turn(null);
+    };
+
+    return (
+        <div
+            data-frame
+            aria-hidden="true"
+            className={`touch-pan-y select-none group-data-live:cursor-grab group-data-live:active:cursor-grabbing ${className}`}
+            onPointerDown={(e) => {
+                from.current = e.clientX;
+                e.currentTarget.setPointerCapture(e.pointerId);
+            }}
+            onPointerMove={(e) => {
+                if (from.current === null) return;
+                world?.turn((e.clientX - from.current) / 220);
+                from.current = e.clientX;
+            }}
+            onPointerUp={release}
+            onPointerCancel={release}
+            onClick={() => world?.poke()}
+        >
+            <img
+                src="/images/home/tiger-books.webp"
+                alt=""
+                width={468}
+                height={601}
+                draggable={false}
+                className="pointer-events-none size-full object-contain object-bottom transition-opacity duration-500 group-data-live:opacity-0"
+            />
+        </div>
     );
 }

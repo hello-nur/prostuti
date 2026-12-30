@@ -36,7 +36,7 @@ Students sign up with a mobile number and password (default), or with Google or 
 - Stack: Go (Laravel for Go) with Inertia v3, React 19, TypeScript and Tailwind v4. Pages live in `resources/js/pages/`.
 - Fonts load from fonts.bunny.net: Inter and Hind Siliguri (Bangla).
 - Live numbers on the marketing page must come from the database (subjects, chapters, published questions), never invented.
-- The front page opens on a live 3D world (`resources/js/world/`, made in code with three.js, no model files): a tiger on a tower of the chosen class's books, on a hill in Bangladesh. Each right answer adds a book. It loads after the page works, rests when it is off the screen, and gives way to a picture on data-saver, 2G, or without a graphics chip.
+- The whole front page lies on one live 3D world (`resources/js/world/`, made in code with three.js, no model files): a tiger on a tower of the chosen class's books, on a hill in Bangladesh. Each right answer adds a book, and the camera flies to another place on the hill for each section (`data-look`). Words always lie on solid cards, never on the moving world. It loads after the page works, and gives way to a picture on data-saver, 2G, slow devices, or without a graphics chip.
 - Visitors can practise on the front page without an account: by default 3 rounds a day of 5 questions, or 10 against a 60-second clock, set in Admin → Public pages. Their answers move into the account they make. It uses no AI, because the site's AI key has a small limit that everyone shares.
 
 ## Brand Commitments
