@@ -211,7 +211,7 @@ export default function AccountTiles({ battles, tutor }: { battles: boolean; tut
                     title={t('Battle your friends, live')}
                     text={t('Same questions, same time. See who gets there first.')}
                     tone="bg-board text-white"
-                    className="lg:col-span-4"
+                    className="lg:col-span-3"
                 >
                     <Battle />
                 </Tile>
@@ -220,7 +220,7 @@ export default function AccountTiles({ battles, tutor }: { battles: boolean; tut
                 title={t('A little every day')}
                 text={t('Finish the Daily Dose, keep your streak and earn XP.')}
                 tone="bg-sun text-sun-ink"
-                className={battles ? 'lg:col-span-2' : 'lg:col-span-3'}
+                className={battles ? 'lg:col-span-3' : 'lg:col-span-6'}
             >
                 <Streak />
             </Tile>
