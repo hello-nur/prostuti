@@ -637,6 +637,17 @@ const places: AdminPlace[] = [
             },
             {
                 group: 'site',
+                href: '/admin/guides',
+                label: 'Guides and About',
+                labelBn: 'গাইড ও পরিচিতি',
+                hint: 'The About page and the guide to each exam, open to everyone',
+                icon: 'book',
+                tone: 'amber',
+                needs: ['website.edit'],
+                also: 'about exam guide syllabus marks bcs bank ssc hsc',
+            },
+            {
+                group: 'site',
                 href: '/admin/public-pages',
                 label: 'Public pages',
                 labelBn: 'পাবলিক পেজ',

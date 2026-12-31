@@ -27,6 +27,8 @@ type About struct {
 	Values Blanks
 	// Path is the page's main address, for a page that opens at more than one.
 	Path string
+	// Thin marks a page with too little on it to send search engines to.
+	Thin bool
 	// Crumbs are the pages above it.
 	Crumbs []Crumb
 }
@@ -67,14 +69,28 @@ func Describe(r *web.Request, key string, about About) Words {
 		r.Report(err)
 		cfg = settings.Defaults()
 	}
-	words := WordsOf(pages[key], lang.Of(r), about.Values, cfg.Website)
+	own, err := Overrides(r)
+	if err != nil {
+		r.Report(err)
+	}
+	override := own[about.Path]
+	words := WordsOf(onto(pages[key], override), lang.Of(r), about.Values, cfg.Website)
 
 	page := head.Head{
 		Title: words.Title, TitleTemplate: "%s", Description: words.Description, Canonical: head.CanonicalURL(Address(r, about.Path)),
 		Type: "website", SiteName: cfg.Website.NameEn, TwitterCard: "summary_large_image", Images: []head.Image{shareImage(r, cfg)},
 	}
+	if about.Thin || override.Hidden {
+		page.Robots = "noindex"
+	}
 	if key == "home" {
 		page.Schemas = site(r, cfg.Website)
+		page.Meta = map[string]string{}
+		for name, code := range map[string]string{"google-site-verification": cfg.Search.GoogleCode, "msvalidate.01": cfg.Search.BingCode} {
+			if code != "" {
+				page.Meta[name] = code
+			}
+		}
 	}
 	if len(about.Crumbs) > 0 {
 		trail := jsonld.Breadcrumbs{}

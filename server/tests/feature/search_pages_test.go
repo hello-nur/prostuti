@@ -1,6 +1,7 @@
 package feature_test
 
 import (
+	"fmt"
 	"image"
 	"net/url"
 	"os"
@@ -187,4 +188,78 @@ func TestADeployMakesAnOldLargeLogoSmaller(t *testing.T) {
 	if err != nil || about.Height > actions.LogoHeight {
 		t.Fatal(about, err)
 	}
+}
+
+func TestAdminsSetWhatRobotsRead(t *testing.T) {
+	client := tests.New(t)
+	owner := client.Create(factories.SuperAdmin)
+	reviewer := client.Create(factories.WithRole(models.ReviewerRole, models.Scope{}))
+	rules := func(change url.Values) url.Values {
+		form := url.Values{"samples": {"3"}, "min_questions": {"1"}, "google_code": {""}, "bing_code": {""}}
+		for name, value := range change {
+			form[name] = value
+		}
+
+		return form
+	}
+	client.Get("/robots.txt").AssertOK().AssertSee("User-agent: *\nDisallow: /admin").AssertDontSee("GPTBot")
+	client.ActingAs(&reviewer).From("/admin").Put("/admin/search/rules", rules(nil)).AssertForbidden()
+
+	as := client.ActingAs(&owner).From("/admin/search")
+	as.Put("/admin/search/rules", rules(url.Values{"samples": {"0"}})).AssertRedirectBackWithErrors("samples")
+	as.Put("/admin/search/rules", rules(url.Values{"google_code": {`<script src="abc_DEF-1234567890">`}})).AssertRedirectBackWithErrors("google_code")
+	as.Put("/admin/search/rules", rules(url.Values{"blocked[]": {"googlebot"}})).AssertRedirectBackWithErrors("blocked.0")
+	as.Put("/admin/search/rules", rules(url.Values{
+		"blocked[]": {"openai-training", "claude-search"}, "google_code": {`<meta name="google-site-verification" content="abc_DEF-1234567890" />`},
+	})).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("audit_logs", db.Values{"action": "search.rules_updated", "user_id": owner.ID})
+
+	visitor := client.NewBrowser()
+	visitor.Get("/robots.txt").AssertOK().AssertSee("User-agent: GPTBot\nDisallow: /\n").AssertSee("User-agent: Claude-SearchBot\nUser-agent: Claude-User\nDisallow: /\n").AssertDontSee("OAI-SearchBot")
+	visitor.Get("/").AssertOK().AssertMeta("google-site-verification", "abc_DEF-1234567890")
+	visitor.Get("/learn").AssertOK().AssertMetaMissing("google-site-verification")
+	chapter := visitor.Get("/learn/ssc/ssc-science/ssc_phy/1").AssertOK().AssertMetaMissing("robots")
+	if shown := strings.Count(chapter.Body, "✓ উত্তর"); shown != 3 {
+		t.Errorf("the page shows %d questions", shown)
+	}
+
+	// A chapter with too little on it stays open, but search engines are not sent there.
+	as.Put("/admin/search/rules", rules(url.Values{"min_questions": {"100"}})).AssertRedirectBackWithoutErrors()
+	visitor.Get("/learn/ssc/ssc-science/ssc_phy/1").AssertOK().AssertMeta("robots", "noindex")
+	visitor.Get("/sitemap.xml").AssertOK().AssertDontSee("/ssc_phy/1</loc>")
+}
+
+func TestOnePageCanHaveItsOwnWordsOrBeHidden(t *testing.T) {
+	client := tests.New(t)
+	owner := client.Create(factories.SuperAdmin)
+	reviewer := client.Create(factories.WithRole(models.ReviewerRole, models.Scope{}))
+	page := func(address, title, hidden string) url.Values {
+		return url.Values{"address": {address}, "title_bn": {title}, "title_en": {""}, "description_bn": {""}, "description_en": {""}, "hidden": {hidden}}
+	}
+	const chapter = "/learn/ssc/ssc-science/ssc_phy/1"
+	client.ActingAs(&reviewer).From("/admin").Post("/admin/search/overrides", page(chapter, "x", "false")).AssertForbidden()
+
+	as := client.ActingAs(&owner).From("/admin/search")
+	for _, address := range []string{"/dashboard", "/admin", "/circulars/Ab3dE5fG-name", "/learn/ssc/ssc-science/nothing/1", "%zz"} {
+		as.Post("/admin/search/overrides", page(address, "x", "false")).AssertRedirectBackWithErrors("address")
+	}
+	as.Post("/admin/search/overrides", page("/", "", "true")).AssertRedirectBackWithErrors("hidden")
+	as.Post("/admin/search/overrides", page(chapter, "", "false")).AssertRedirectBackWithErrors("title_bn")
+
+	as.Post("/admin/search/overrides", page("https://prostuti.tech"+chapter+"/?x=1", "ভৌত রাশি | {site}", "false")).AssertRedirectBackWithoutErrors()
+	visitor := client.NewBrowser()
+	visitor.Get(chapter).AssertOK().AssertTitle("ভৌত রাশি | Prostuti").AssertSee(`name="description"`)
+	visitor.Get("/sitemap.xml").AssertOK().AssertSee(chapter + "</loc>")
+
+	as.Post("/admin/search/overrides", page(chapter, "", "true")).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseCount("search_overrides", 1)
+	visitor.Get(chapter).AssertOK().AssertMeta("robots", "noindex")
+	visitor.Get("/sitemap.xml").AssertOK().AssertDontSee(chapter + "</loc>")
+
+	id, err := db.Table("search_overrides").Value[int64](client.Context(), "id")
+	if err != nil {
+		t.Fatal(err)
+	}
+	as.Delete(fmt.Sprintf("/admin/search/overrides/%d", id)).AssertRedirectBackWithoutErrors()
+	visitor.Get(chapter).AssertOK().AssertMetaMissing("robots")
 }

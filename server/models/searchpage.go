@@ -19,3 +19,16 @@ type SearchPage struct {
 	FileSum   string    `json:"-"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
+
+// SearchOverride is one page, by its main address, with search words of its own or hidden from search engines. An empty
+// text leaves the one every page of its kind has.
+type SearchOverride struct {
+	ID            int64     `json:"id"`
+	Path          string    `json:"path"`
+	TitleBn       string    `json:"title_bn"`
+	TitleEn       string    `json:"title_en"`
+	DescriptionBn string    `json:"description_bn"`
+	DescriptionEn string    `json:"description_en"`
+	Hidden        bool      `json:"hidden"`
+	UpdatedAt     time.Time `json:"updated_at"`
+}

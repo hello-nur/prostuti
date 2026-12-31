@@ -11,14 +11,21 @@ Nobody can promise first place. What we control: robots can read every public pa
 - One main address for a subject that many groups share (`rel="canonical"`), and a sitemap with each chapter once and the day it last changed.
 - A picture, title and description for shared links, and the site's name for search engines (JSON-LD).
 
-## [ ] G.2 Robots, results and special pages
+## [x] G.2 Robots, results and special pages
 
-In the same admin page: free questions on each chapter page (10 now), the fewest questions a chapter needs before search engines are sent to it, allow or block each AI robot for search and for training separately, the verification codes of Google Search Console and Bing Webmaster Tools, and a special title for one page or hiding it from search.
+- **Rules and robots:** free questions on each chapter page (10 at first), the fewest questions a chapter needs before search engines are sent to it (3 at first), allow or block each AI robot for search and for training separately (all allowed at first), and the verification codes of Google Search Console and Bing Webmaster Tools. The robots are listed in `server/seo/robots.go`.
+- **One page:** a title and description for a single page, or hiding it from search.
 
-## [ ] G.3 More pages open without an account
+## [x] G.3 About the site, and a guide to each exam
 
-About the site, a guide for each exam (SSC, HSC, each admission unit, BCS, bank, primary teacher, NTRCA) with its marks and syllabus from official sources, the past papers we may publish (task P.3 in [past-papers-and-admission.md](past-papers-and-admission.md)), and the first part of the lessons we wrote.
+- `/about`, and `/guides` with a guide to SSC, HSC, BCS, bank, primary teacher and NTRCA exams: marks, time, how to prepare, the day the facts were checked and links to their sources. Admins write them in Admin → Guides and About (`website.edit`). The first texts are in `server/guides/`; a deploy never changes one an admin edited. Write only facts with a source, and say so when a rule is not final.
+- A page for each admission unit (`/guides/admission/{unit}`), drawn from the units in Admin → Admission.
 
-## [ ] G.4 Tell search engines, and see what comes back
+## [x] G.4 Tell search engines, and see what comes back
 
-Tell Bing about new and changed pages at once (IndexNow). In the admin panel: how many visitors came from Google, Bing, ChatGPT, Gemini, Claude and others, and when each robot last visited.
+- Every hour the site tells Bing which public pages are new, changed or gone (IndexNow, `server/arrivals/announce.go`), only on an `https://` address. Admins can switch it off in **Rules and robots**.
+- **Results** in the same admin page: visitors by source over 28 days (Google, Bing, ChatGPT, Gemini, Claude and others), when each robot last read the site, and how many pages Bing was told about. Only numbers for a day are kept, never who a visitor is.
+
+## [ ] G.5 Past papers and lessons without an account
+
+The past papers we may publish (task P.3 in [past-papers-and-admission.md](past-papers-and-admission.md)), and the first part of the lessons we wrote.

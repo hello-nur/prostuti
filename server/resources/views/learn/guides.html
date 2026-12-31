@@ -1,0 +1,28 @@
+{{template "learn.layout" .}}
+
+{{define "content"}}
+<h1 class="text-2xl font-bold">{{.Say "Exam guides" "পরীক্ষার গাইড"}}</h1>
+{{template "learn.intro" .Intro}}
+<div class="mt-6 grid gap-4 sm:grid-cols-2">
+    {{range .Guides}}
+        <a href="{{.Path}}" class="card block p-5 hover:border-pri">
+            <h2 class="font-semibold text-pri">{{.Title}}</h2>
+            <p class="mt-1 text-sm text-mute">{{.Summary}}</p>
+        </a>
+    {{end}}
+</div>
+{{if .Universities}}
+<h2 id="admission" class="mt-10 scroll-mt-20 text-xl font-bold">{{.Say "University admission tests" "বিশ্ববিদ্যালয় ভর্তি পরীক্ষা"}}</h2>
+<p class="mt-1 text-mute">{{.Say "Questions, time and subjects of each unit." "প্রতিটি ইউনিটের প্রশ্নসংখ্যা, সময় ও বিষয়।"}}</p>
+<div class="mt-4 grid gap-4 sm:grid-cols-2">
+    {{range .Universities}}
+        <section class="card p-5" lang="bn">
+            <h3 class="font-semibold">{{.Name}}</h3>
+            <ul class="mt-2 space-y-1 text-sm">
+                {{range .Units}}<li><a href="/guides/admission/{{.Slug}}" class="text-pri hover:underline">{{.Name}}</a></li>{{end}}
+            </ul>
+        </section>
+    {{end}}
+</div>
+{{end}}
+{{end}}

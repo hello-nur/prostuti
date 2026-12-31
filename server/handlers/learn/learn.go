@@ -22,9 +22,6 @@ import (
 	"app/settings"
 )
 
-// Samples is how many published questions a chapter page shows.
-const Samples = 10
-
 type page struct {
 	publicpage.Page
 	Crumbs []seo.Crumb
@@ -349,7 +346,11 @@ type sampleOption struct {
 }
 
 func Chapter(r *web.Request) *web.Response {
-	if !open(r) {
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !cfg.Public.Learn.On {
 		return web.Abort(404)
 	}
 	level, track, ok, resp := trackOf(r)
@@ -376,7 +377,7 @@ func Chapter(r *web.Request) *web.Response {
 	questions, err := models.InVersion(actions.PublishedMCQs(), version).WhereEq("chapter_id", chapter.ID).With("translation").WithQuery("sources", models.ShownSources).
 		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 			return q.OrderBy("position")
-		}).OrderBy("id").Limit(Samples).Get(r)
+		}).OrderBy("id").Limit(cfg.Search.Samples).Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -406,6 +407,7 @@ func Chapter(r *web.Request) *web.Response {
 	about.Values["number"] = strconv.Itoa(chapter.Number)
 	about.Values["questions"], about.Values["shown"] = seo.Count(total), seo.Count(len(samples))
 	about.Path += "/" + strconv.Itoa(chapter.Number)
+	about.Thin = total < cfg.Search.MinQuestions
 	about.Crumbs = append(crumbs, seo.Crumb{Name: about.Values["chapter"], Path: about.Path})
 	words := seo.Describe(r, "chapter", about)
 	chapter.Name = chapter.BothNames(version)

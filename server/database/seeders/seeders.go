@@ -31,6 +31,7 @@ var All = []laravel.Seeder{
 	{Name: "admission", Run: Admission, WithoutEvents: true},
 	{Name: "help", Run: Help, WithoutEvents: true},
 	{Name: "search_pages", Run: SearchPages, WithoutEvents: true},
+	{Name: "guides", Run: Guides, WithoutEvents: true},
 	{Name: "site_logos", Run: SiteLogos, WithoutEvents: true},
 }
 
