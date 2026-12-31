@@ -58,12 +58,11 @@ export default function Subject({
                     <SubjectArt slug={subject.slug} icon={subject.icon} className="h-18 w-24 shrink-0" />
                     <div className="min-w-0 flex-1">
                         <h1 className="text-2xl font-bold">{subject.name_en}</h1>
-                        <p lang="bn" className="text-sm text-mute">{subject.name_bn}</p>
+                        <p lang="bn" className="text-sm text-mute">
+                            {subject.name_bn}
+                        </p>
                     </div>
-                    <Link
-                        href={`/admin/syllabus?subject=${subject.id}`}
-                        className="btn-soft shrink-0 py-2 text-sm"
-                    >
+                    <Link href={`/admin/syllabus?subject=${subject.id}`} className="btn-soft shrink-0 py-2 text-sm">
                         Edit in Syllabus
                     </Link>
                 </div>
@@ -91,18 +90,20 @@ export default function Subject({
                     {chapters.map((c) => (
                         <li key={c.id} className="card p-4">
                             <div className="flex items-center gap-3">
-                                <span className={`grid size-11 shrink-0 place-items-center rounded-xl border font-bold ${levelStyle[0]}`}>
+                                <span
+                                    className={`grid size-11 shrink-0 place-items-center rounded-xl border font-bold ${levelStyle[0]}`}
+                                >
                                     {c.number}
                                 </span>
                                 <div className="min-w-0 flex-1">
                                     <h3 className="font-semibold leading-snug">{c.name}</h3>
                                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-mute">
                                         <span>{c.questions} questions</span>
-                                        {c.has_reading && (
-                                            <span className="text-ok font-medium">✓ Readable</span>
-                                        )}
+                                        {c.has_reading && <span className="text-ok font-medium">✓ Readable</span>}
                                         {c.importance === 2 && (
-                                            <span className="chip bg-sun text-sun-ink py-0 text-xs">Most important</span>
+                                            <span className="chip bg-sun text-sun-ink py-0 text-xs">
+                                                Most important
+                                            </span>
                                         )}
                                         {c.importance === 1 && (
                                             <span className="chip bg-pri-soft text-pri py-0 text-xs">Important</span>
