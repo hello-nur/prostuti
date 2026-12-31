@@ -155,6 +155,8 @@ export default function Stage({ paper, titles, children }: { paper: Paper; title
                             />
                         </picture>
                     ))}
+                    {/* Keeps the words readable next to the lit lamp. */}
+                    <div className="on-dark pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(100deg,rgb(12_7_3/.72),transparent_62%)] lg:bg-[linear-gradient(100deg,rgb(12_7_3/.45),transparent_45%)]" />
                 </div>
             </div>
             {children}

@@ -354,7 +354,7 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                                 </>
                             )}
                         </h1>
-                        <p className="mt-3 max-w-[12.5rem] text-base leading-snug font-medium text-pretty text-stage-mute sm:max-w-sm lg:mt-5 lg:max-w-[17rem] lg:text-lg">
+                        <p className="mt-3 max-w-[min(12.5rem,52vw)] text-base leading-snug font-medium text-pretty text-stage-mute sm:max-w-sm lg:mt-5 lg:max-w-[17rem] lg:text-lg">
                             {rules.on
                                 ? t(
                                       '{0} questions from Class 1 to BCS, free and with no account. Answer, and the pencil fills in your sheet.',

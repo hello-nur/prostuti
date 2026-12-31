@@ -28,7 +28,7 @@ export type Desk = Awaited<ReturnType<typeof makeDesk>>;
 
 const files = '/images/home/desk/';
 /** The baked pictures hold light above 1; these numbers bring it back. Written by the bake. */
-const strength = { day: 2, night: 2, env: 6 };
+const strength = { day: 2, night: 3, env: 6 };
 const tau = Math.PI * 2;
 const ease = (t: number) => t * t * (3 - 2 * t);
 const clamp = THREE.MathUtils.clamp;
@@ -396,6 +396,9 @@ export async function makeDesk(options: DeskOptions) {
         sheetLook.needsUpdate = true;
         scene.environment = around.texture;
         renderer.toneMappingExposure = dark ? 1.1 : 1;
+        pencil.traverse((o) => {
+            if (o instanceof THREE.Mesh) (o.material as THREE.MeshStandardMaterial).envMapIntensity = dark ? 3 : 1;
+        });
         lampLight.color.set(dark ? '#ffac62' : '#ffe0b8');
         lampLight.intensity = dark ? 3.2 : 4.5;
         if (dark) lampLight.position.set(0.15, 0.3, -0.12);

@@ -5,6 +5,10 @@ T=sys.argv[1];K={'day':2.,'night':float(sys.argv[2]) if len(sys.argv)>2 else 2.}
 g=lambda n:np.load(O+n+'.npy').astype(np.float32)
 srgb=lambda x:np.where(x<=.0031308,x*12.92,1.055*np.clip(x,1e-9,None)**(1/2.4)-.055)
 def clean(a,h):
+    # single bright specks of the light calculation
+    for _ in range(2):
+        md=np.dstack([cv2.medianBlur(a[...,i].copy(),5) for i in range(3)]);lum=a.sum(2);lm=md.sum(2)
+        sp=(lum>lm*1.22+.012);sp=cv2.dilate(sp.astype(np.uint8),np.ones((2,2),np.uint8))[...,None]>0;a=np.where(sp,md,a)
     m=max(a.max()*.0+np.percentile(a,99.8),1e-6);e=(np.sqrt(np.clip(a/m,0,1))*255).astype(np.uint8)
     e=cv2.fastNlMeansDenoisingColored(e,None,h,h,5,13);return (e.astype(np.float32)/255)**2*m
 def save(a,n,q,k=K):
