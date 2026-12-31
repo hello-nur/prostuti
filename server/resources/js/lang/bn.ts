@@ -77,6 +77,7 @@ export const bn = {
     Close: 'বন্ধ করো',
     '{0} · Prostuti': '{0} · প্রস্তুতি',
     'Prostuti home': 'প্রস্তুতির হোম',
+    'Prostuti home page': 'প্রস্তুতির হোম পেজ',
     'Need help?': 'সাহায্য দরকার?',
     Support: 'সাপোর্ট',
     'Contact us': 'যোগাযোগ',

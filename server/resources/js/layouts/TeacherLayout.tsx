@@ -32,7 +32,7 @@ export default function TeacherLayout({
             <TeacherSideMenu />
             <header className="sticky top-(--banner) z-30 bg-bg/90 backdrop-blur print:hidden">
                 <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4">
-                    <Link href="/teacher" aria-label={t('Teacher panel')} className="shrink-0">
+                    <Link href="/" aria-label={t('Prostuti home page')} className="shrink-0">
                         <Logo />
                     </Link>
                     <span className="chip hidden bg-pri-soft text-pri sm:inline-flex">{t('Teacher panel')}</span>
