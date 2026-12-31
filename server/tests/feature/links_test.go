@@ -120,3 +120,16 @@ func TestEveryRouteSaysWhatItsNumbersCount(t *testing.T) {
 		t.Errorf("add the parameters of these routes to links/kinds.go: %s", strings.Join(missing, ", "))
 	}
 }
+
+func TestStaffOpenTheBookPreviewByItsLetters(t *testing.T) {
+	client, seal := sealedClient(t)
+	admin := client.Create(factories.SuperAdmin)
+	chapter := versionedChapter(t, client, "ssc_che", 1)
+	letters := seal.Seal("Chapter", chapter.ID)
+	as := client.ActingAs(&admin)
+
+	as.Get("/admin/preview/books?group=ssc-science").AssertOK()
+	as.Get("/admin/preview/books/ssc_che?group=ssc-science").AssertOK().AssertProp("chapters.0.id", letters)
+	as.Get("/admin/preview/subjects/ssc_che?group=ssc-science").AssertOK().AssertProp("chapters.0.id", letters)
+	as.Get("/admin/preview/chapter/"+letters+"?group=ssc-science&subject=ssc_che").AssertOK().AssertProp("chapter.id", letters)
+}

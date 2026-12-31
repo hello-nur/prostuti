@@ -210,7 +210,9 @@ function Reader({
                             className="card px-3 py-2 text-left hover:border-pri/60"
                         >
                             <span className="block text-xs text-mute">← Previous lesson</span>
-                            <span className="mt-0.5 block truncate text-sm font-semibold">{lessons[at - 2]?.name ?? 'Start of the chapter'}</span>
+                            <span className="mt-0.5 block truncate text-sm font-semibold">
+                                {lessons[at - 2]?.name ?? 'Start of the chapter'}
+                            </span>
                         </button>
                     ) : (
                         <span />
