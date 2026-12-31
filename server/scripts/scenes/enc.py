@@ -30,5 +30,5 @@ def do(n):
     if n=='wall':save(clean(g('wall_'+T),5),n,96)
     if n=='sheet':save(clean(g('sheet_'+T),6)*.88,n,96)
     if n in('things','galvano','lamp'):a=clean(g(n+'_'+T),3);save(tea(a) if n=='things' else a,n,84)
-    if n=='env':save(g('env_'+T),n,85,6.)
+    if n=='env':a=g('env_'+T);save(np.roll(a,-a.shape[1]//4,1),n,85,6.)
 for n in sys.argv[3].split(','):do(n)

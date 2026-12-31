@@ -5,11 +5,13 @@ import ClassPicker, { type HomeClass, type Name } from '@/components/home/ClassP
 import Stage, { subjectName } from '@/components/home/Stage';
 import TryCard, { type TrialRules, type TrialState, type TryQuestion } from '@/components/home/TryCard';
 import Icon from '@/components/Icon';
+import { pastExamName } from '@/components/PastExamBadges';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
 import SubjectArt from '@/components/SubjectArt';
 import { dateLocale, language, say, t } from '@/lib/lang';
 import type { SharedProps } from '@/types';
 import type { Paper } from '@/world/desk';
+import type { HallObject } from '@/world/hall';
 
 interface NextExam {
     name: Name;
@@ -32,20 +34,49 @@ const count = (n: number) => n.toLocaleString('en-IN');
 const heading =
     'font-display text-[clamp(2.1rem,5vw,3.5rem)] leading-[1.08] font-extrabold tracking-tight text-balance';
 
-/** A stop of the camera: room above and below, so the world shows between the sections. */
-const place = 'mx-auto max-w-7xl px-4 py-[24svh] sm:px-8';
-/** Words never lie on the moving world itself. */
-const sign = 'rounded-[28px] bg-card p-6 shadow-[0_30px_60px_-24px_rgb(10_40_30/.45)] sm:p-9';
+/** Words over a live scene let the finger through to it; what can be pressed does not. */
+const over =
+    'pointer-events-none relative z-10 mx-auto flex max-w-7xl flex-col px-5 text-white [&_:is(a,button,input)]:pointer-events-auto sm:px-8';
+const backdrop = 'absolute inset-0 -z-10';
+const lead = 'mt-4 max-w-md text-lg leading-relaxed text-white/85 text-pretty';
+/** Dark behind the words, so that they read well on any part of the scene. */
+const veil =
+    'pointer-events-none absolute inset-0 bg-[linear-gradient(rgb(3_8_8/.82),rgb(3_8_8/.45)_30%,transparent_52%)] lg:bg-[linear-gradient(90deg,rgb(3_8_8/.78),transparent_56%)]';
 
-function photo(name: string, sizes: string) {
-    return {
-        src: `/images/home/${name}-520.webp`,
-        srcSet: `/images/home/${name}-520.webp 520w, /images/home/${name}-900.webp 900w`,
-        sizes,
-        width: 900,
-        height: 900,
-        loading: 'lazy' as const,
-    };
+/** What stands in the museum hall for a class, scanned by the Smithsonian. */
+const exhibits: Record<HallObject, { name: () => string; about: () => string }> = {
+    triceratops: {
+        name: () => say('Triceratops', 'ট্রাইসেরাটপস'),
+        about: () => t('A dinosaur that lived about 66 million years ago.'),
+    },
+    bell: {
+        name: () => say('Bell X-1', 'বেল এক্স-১'),
+        about: () => t('The first plane to fly faster than sound, in 1947.'),
+    },
+    apollo: {
+        name: () => say('Apollo 11', 'অ্যাপোলো ১১'),
+        about: () => t('In 1969 the first people to walk on the Moon came home in it.'),
+    },
+    shuttle: {
+        name: () => say('Discovery', 'ডিসকভারি'),
+        about: () => t('A space shuttle that flew to space 39 times.'),
+    },
+    coil: {
+        name: () => say('Induction coil', 'আবেশ কুণ্ডলী'),
+        about: () => t('It turns a low voltage into a very high one.'),
+    },
+    morse: {
+        name: () => say('Telegraph key', 'টেলিগ্রাফ কি'),
+        about: () => t('Messages in Morse code were tapped out on it.'),
+    },
+};
+
+function exhibitFor(slug: string): HallObject {
+    const number = Number(slug.match(/^class-(\d+)$/)?.[1]);
+    if (number) return number < 6 ? 'triceratops' : 'bell';
+    const others: Record<string, HallObject> = { ssc: 'apollo', hsc: 'shuttle', admission: 'coil' };
+
+    return others[slug] ?? 'morse';
 }
 
 function Countdown({ exam }: { exam?: NextExam }) {
@@ -85,32 +116,44 @@ function YourClass({
     learn: boolean;
 }) {
     const [all, setAll] = useState('');
+    const exhibit = exhibitFor(current.slug);
     const subjects = all === current.slug ? current.subjects : current.subjects.slice(0, 6);
 
     return (
-        <section id="classes" data-look="pond" className={`scroll-mt-6 lg:scroll-mt-28 ${place}`}>
-            <div className="lg:ml-auto lg:w-[64%]">
-                <div className={sign}>
-                    <h2 className={heading}>{t('Ready for {0}', say(current.name.en, current.name.bn))}</h2>
-                    <p className="mt-3 text-lg text-mute">
-                        {t(
-                            '{0} questions in {1} chapters. Open any subject and look inside, no account needed.',
-                            count(current.questions),
-                            count(current.chapters),
-                        )}
+        <section id="classes" className="scroll-mt-0">
+            <div className="relative isolate">
+                <Stage scene="hall" input={exhibit} className={backdrop} />
+                <div className={veil} />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-52 bg-linear-to-t from-[rgb(3_8_8/.9)] to-transparent lg:hidden" />
+                <div className={`${over} min-h-[max(94svh,46rem)] justify-between pt-14 pb-7 lg:min-h-svh lg:py-20`}>
+                    <div className="lg:max-w-[42%]">
+                        <h2 className={heading}>{t('Ready for {0}', say(current.name.en, current.name.bn))}</h2>
+                        <p className={lead}>
+                            {t(
+                                '{0} questions in {1} chapters. Open any subject and look inside, no account needed.',
+                                count(current.questions),
+                                count(current.chapters),
+                            )}
+                        </p>
+                        <ClassPicker
+                            classes={classes}
+                            chosen={current.slug}
+                            onChoose={onChoose}
+                            onText="text-black"
+                            className="mt-6 max-w-md"
+                        />
+                    </div>
+                    <p key={exhibit} className="animate-rise max-w-xs border-l-2 border-sun pl-4 lg:max-w-sm">
+                        <strong className="font-display text-2xl font-bold">{exhibits[exhibit].name()}</strong>
+                        <span className="mt-1 block leading-snug text-white/85">{exhibits[exhibit].about()}</span>
                     </p>
-                    <ClassPicker
-                        classes={classes}
-                        chosen={current.slug}
-                        onChoose={onChoose}
-                        onText="text-pri-ink"
-                        className="mt-6 text-pri"
-                    />
                 </div>
+            </div>
 
-                <div className="mt-4 grid gap-4">
+            <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8 lg:py-16">
+                <div className="grid gap-4">
                     <Countdown exam={exam} />
-                    <ul key={current.slug} className={`grid animate-rise grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3`}>
+                    <ul key={current.slug} className={`grid animate-rise grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4`}>
                         {subjects.map((s, i) => {
                             const inside = (
                                 <>
@@ -171,35 +214,27 @@ function YourClass({
 
 function ScienceLab() {
     return (
-        <section data-look="things" className={place} aria-labelledby="lab">
-            <div className="grid items-center overflow-hidden rounded-[28px] bg-board text-white shadow-[0_30px_60px_-24px_rgb(10_40_30/.6)] md:grid-cols-2 lg:w-[72%]">
-                <img
-                    src="/images/home/lab-1000.webp"
-                    srcSet="/images/home/lab-560.webp 560w, /images/home/lab-1000.webp 1000w"
-                    sizes="(min-width: 768px) 34rem, 100vw"
-                    width={1000}
-                    height={750}
-                    loading="lazy"
-                    alt={t('The 3D lab: bottles of chemicals on a shelf behind a glass beaker')}
-                    className="aspect-[4/3] size-full object-cover"
-                />
-                <div className="p-6 sm:p-9">
+        <section className="relative isolate" aria-labelledby="lab">
+            <Stage scene="lab" input={null} className={backdrop} />
+            <div className={veil} />
+            <div className={`${over} min-h-[max(100svh,40rem)] justify-between pt-14 pb-8 lg:justify-center`}>
+                <div className="lg:max-w-[42%]">
                     <h2 id="lab" className={heading}>
                         {t('Do the experiment yourself.')}
                     </h2>
-                    <p className="mt-3 text-lg leading-relaxed text-board-mute">
+                    <p className={lead}>
                         {t(
                             'Chemistry, physics, biology and higher math in a 3D lab, for SSC, HSC and admission. No account needed.',
                         )}
                     </p>
-                    <Link
-                        href="/try-lab"
-                        className="btn mt-6 bg-sun px-6 py-3.5 text-lg text-black hover:brightness-110"
-                    >
-                        {t('Open the 3D lab')}
-                        <Icon name="flask" className="size-5" />
-                    </Link>
                 </div>
+                <Link
+                    href="/try-lab"
+                    className="btn mt-7 self-start bg-sun px-6 py-3.5 text-lg text-black hover:brightness-110 max-lg:self-stretch"
+                >
+                    {t('Open the 3D lab')}
+                    <Icon name="flask" className="size-5" />
+                </Link>
             </div>
         </section>
     );
@@ -254,18 +289,35 @@ function Compare({ rules }: { rules: TrialRules }) {
     );
 }
 
-function Honest() {
+function Honest({ title, questions }: { title: string; questions: TryQuestion[] }) {
+    // The book prints real questions of the page, those that need no formulas.
+    const input = useMemo(
+        () => ({
+            title,
+            questions: questions
+                .filter((q) => !/[$\\<]/.test(q.stem + q.options.map((o) => o.text).join('')))
+                .map((q) => ({
+                    subject: subjectName(q.subject),
+                    stem: q.stem,
+                    options: q.options.map((o) => o.text),
+                    label: q.sources?.length
+                        ? pastExamName(q.sources[0])
+                        : q.from_ai
+                          ? t('AI-written')
+                          : t('Question bank'),
+                })),
+        }),
+        [title, questions],
+    );
+
     return (
-        <section data-look="school" className={place}>
-            <div className={`grid items-center gap-8 md:grid-cols-[1fr_1.5fr] lg:ml-auto lg:w-[72%] ${sign}`}>
-                <img
-                    {...photo('teacher', '(min-width: 768px) 24rem, 100vw')}
-                    alt={t('A teacher in a green saree checking printed multiple-choice questions with a red pen')}
-                    className="aspect-[4/3] w-full rounded-[28px] object-cover object-[35%_40%]"
-                />
-                <div>
+        <section className="relative isolate">
+            <Stage scene="book" input={input} className={backdrop} />
+            <div className={veil} />
+            <div className={`${over} min-h-[max(100svh,50rem)] pt-14 pb-8 lg:min-h-svh lg:justify-center`}>
+                <div className="lg:max-w-[42%]">
                     <h2 className={heading}>{t('You can see where a question comes from.')}</h2>
-                    <p className="mt-4 max-w-xl text-lg leading-relaxed text-mute">
+                    <p className={lead}>
                         {t(
                             'AI writes many of our questions, and a label tells you which. Teachers have not checked most of them yet, so if an answer looks wrong, compare it with your textbook and report it in one tap.',
                         )}
@@ -277,32 +329,50 @@ function Honest() {
 }
 
 function Close({ signedIn, children }: { signedIn: boolean; children: ReactNode }) {
+    const input = useMemo(() => ({ name: t('Bangladesh') }), []);
+
     return (
-        <section data-look="tower" data-books={8} className="overflow-hidden text-stage-ink">
-            <div className="mx-auto grid max-w-6xl gap-x-10 px-5 pt-16 sm:px-8 lg:min-h-svh lg:grid-cols-[1.25fr_1fr] lg:pt-24">
-                <div className="relative z-10">
+        <section className="relative isolate">
+            <Stage scene="earth" input={input} className={backdrop} />
+            <div className={`${over} min-h-[max(100svh,46rem)] pt-16 pb-6 lg:justify-center lg:pt-24`}>
+                <div className="lg:max-w-[46%]">
                     <h2 className="font-display text-[clamp(2.6rem,7vw,5rem)] leading-[1] font-extrabold tracking-tight text-balance">
                         {t('Studying here is free.')}
                     </h2>
-                    <p className="mt-4 max-w-lg text-lg leading-relaxed font-medium text-stage-mute">
-                        {t('All you need is a mobile number and a password.')}
-                    </p>
+                    <p className={lead}>{t('All you need is a mobile number and a password.')}</p>
                     <div className="mt-7 flex flex-wrap items-center gap-3">
                         <Link
                             href={signedIn ? '/dashboard' : '/register'}
-                            className="btn bg-sun px-7 py-4 text-lg text-sun-ink shadow-[0_14px_30px_-12px_rgb(44_30_0/.6)] hover:brightness-105"
+                            className="btn bg-sun px-7 py-4 text-lg text-sun-ink hover:brightness-105"
                         >
                             {signedIn ? t('Go to my dashboard') : t('Open my free account')}
                             <Icon name="arrow" className="size-5" />
                         </Link>
                         {!signedIn && (
-                            <Link href="/login" className="btn px-5 py-4 text-base hover:bg-stage-ink/10">
+                            <Link href="/login" className="btn px-5 py-4 text-base hover:bg-white/10">
                                 {t('I already have an account')}
                             </Link>
                         )}
                     </div>
                     {children}
                 </div>
+                <p className="mt-auto max-w-xl pt-10 text-xs leading-relaxed text-white/60">
+                    {t('3D objects and pictures:')}{' '}
+                    <a href="https://3d.si.edu" className="underline underline-offset-2">
+                        Smithsonian Open Access
+                    </a>
+                    ,{' '}
+                    <a
+                        href="https://amazon-berkeley-objects.s3.amazonaws.com/index.html"
+                        className="underline underline-offset-2"
+                    >
+                        Amazon Berkeley Objects
+                    </a>{' '}
+                    (CC BY 4.0),{' '}
+                    <a href="https://earthobservatory.nasa.gov" className="underline underline-offset-2">
+                        NASA Earth Observatory
+                    </a>
+                </p>
             </div>
         </section>
     );
@@ -317,11 +387,13 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
     const [play, setPlay] = useState<Pick<Paper, 'rows' | 'marks'>>({ rows: questions.length || 5, marks: [] });
     const onPlay = useCallback((rows: number, marks: Paper['marks']) => setPlay({ rows: rows || 5, marks }), []);
     const title = current ? say(current.name.en, current.name.bn) : '';
-    const paper = useMemo(() => ({ title, ...play }), [title, play]);
-    const titles = useMemo(() => current?.subjects.map((s) => subjectName(s.name)) ?? [], [current]);
+    const desk = useMemo(
+        () => ({ paper: { title, ...play }, titles: current?.subjects.map((s) => subjectName(s.name)) ?? [] }),
+        [title, play, current],
+    );
 
     return (
-        <div className="group relative isolate min-h-dvh overflow-x-clip">
+        <div className="relative isolate min-h-dvh overflow-x-clip">
             <Head title={t('Prostuti · Free practice for Class 1 to HSC, admission and job exams')}>
                 <meta
                     name="description"
@@ -331,7 +403,12 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                 />
             </Head>
 
-            <Stage paper={paper} titles={titles}>
+            <div className="relative isolate">
+                <div className="absolute inset-0 -z-10">
+                    <Stage scene="desk" input={desk} themed className="sticky top-0 h-svh" />
+                    {/* Keeps the words readable next to the lit lamp. */}
+                    <div className="on-dark pointer-events-none absolute inset-x-0 top-0 h-svh bg-[linear-gradient(100deg,rgb(12_7_3/.72),transparent_62%)] lg:bg-[linear-gradient(100deg,rgb(12_7_3/.45),transparent_45%)]" />
+                </div>
                 <SiteHeader onStage />
                 <section className="pointer-events-none mx-auto grid max-w-7xl px-5 pb-10 text-stage-ink *:pointer-events-auto sm:px-8 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1.1fr)] lg:gap-x-10 lg:pb-14">
                     <div className="!pointer-events-none pt-3 max-lg:min-h-[calc(70svh-5rem)] lg:pt-[5vh]">
@@ -357,7 +434,7 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                         <p className="mt-3 max-w-[min(12.5rem,52vw)] text-base leading-snug font-medium text-pretty text-stage-mute sm:max-w-sm lg:mt-5 lg:max-w-[17rem] lg:text-lg">
                             {rules.on
                                 ? t(
-                                      '{0} questions from Class 1 to BCS, free and with no account. Answer, and the pencil fills in your sheet.',
+                                      '{0} questions from Class 1 to BCS, free and with no account.',
                                       count(stats.questions),
                                   )
                                 : t('Choose your class and see what is inside.')}
@@ -383,7 +460,7 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                         )}
                     </div>
                 </section>
-            </Stage>
+            </div>
 
             {site.lab && <ScienceLab />}
 
@@ -397,9 +474,20 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                 />
             )}
 
-            <section id="account" data-look="field" className={`scroll-mt-6 lg:scroll-mt-28 ${place}`}>
-                <div className="lg:w-[74%]">
-                    <h2 className={`mb-4 ${sign} ${heading}`}>{t('With a free account, the fun part starts.')}</h2>
+            <section id="account" className="scroll-mt-0">
+                <div className="relative isolate">
+                    <Stage scene="chess" input={null} className={backdrop} />
+                    <div className={`${veil} lg:-scale-x-100`} />
+                    <div
+                        className={`${over} min-h-[max(86svh,38rem)] pt-14 pb-8 lg:min-h-svh lg:items-end lg:justify-center`}
+                    >
+                        <div className="lg:w-[40%]">
+                            <h2 className={heading}>{t('With a free account, the fun part starts.')}</h2>
+                            <p className={lead}>{t('Play your friends, keep your streak, and see your rank.')}</p>
+                        </div>
+                    </div>
+                </div>
+                <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8 lg:py-16">
                     <AccountTiles battles={battles} tutor={studyAI} />
                     {!signedIn && (
                         <div className="mt-4">
@@ -409,7 +497,7 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                 </div>
             </section>
 
-            <Honest />
+            <Honest title={title} questions={questions} />
             <Close signedIn={signedIn}>
                 <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-semibold">
                     <Link href="/for-parents" className="underline-offset-4 hover:underline">

@@ -1204,8 +1204,6 @@ export const bn = {
     'Go to my dashboard': 'আমার ড্যাশবোর্ডে যাও',
     Levels: 'স্তর',
     Groups: 'বিভাগ',
-    'A teacher in a green saree checking printed multiple-choice questions with a red pen':
-        'সবুজ শাড়ি পরা একজন শিক্ষক লাল কলমে ছাপা এমসিকিউ যাচাই করছেন',
     'You can see where a question comes from.': 'প্রশ্ন কোথা থেকে এসেছে, তুমি জানতে পারো।',
     Example: 'উদাহরণ',
     '17 of 30 answered': '30টির মধ্যে 17টির উত্তর দেওয়া হয়েছে',
@@ -2344,7 +2342,17 @@ export const bn = {
     'The questions did not load. Check your internet.': 'প্রশ্ন আসেনি। ইন্টারনেট সংযোগ দেখো।',
     'See my score': 'আমার স্কোর দেখি',
     'Every answer right!': 'সবগুলো ঠিক!',
-    'See this desk in 3D': 'টেবিলটা থ্রিডিতে দেখো',
+    'A dinosaur that lived about 66 million years ago.': 'প্রায় ৬ কোটি ৬০ লাখ বছর আগের ডাইনোসর।',
+    'The first plane to fly faster than sound, in 1947.': '১৯৪৭ সালে প্রথম শব্দের চেয়ে জোরে ওড়া প্লেন।',
+    'In 1969 the first people to walk on the Moon came home in it.':
+        '১৯৬৯ সালে চাঁদে হাঁটা প্রথম মানুষেরা এতে চড়েই পৃথিবীতে ফেরেন।',
+    'A space shuttle that flew to space 39 times.': 'এই স্পেস শাটল ৩৯ বার মহাকাশে গেছে।',
+    'It turns a low voltage into a very high one.': 'কম ভোল্টেজকে অনেক বেশি ভোল্টেজ বানায়।',
+    'Messages in Morse code were tapped out on it.': 'এটা চেপে মোর্স কোডে বার্তা পাঠানো হতো।',
+    'Play your friends, keep your streak, and see your rank.': 'বন্ধুদের সাথে খেলো, স্ট্রিক ধরে রাখো, র‍্যাঙ্ক দেখো।',
+    Bangladesh: 'বাংলাদেশ',
+    '3D objects and pictures:': 'থ্রিডি জিনিস আর ছবি:',
+    'See this in 3D': 'থ্রিডিতে দেখো',
     'Nicely done!': 'দারুণ করেছ!',
     'A good start. The next round will go better.': 'শুরুটা হলো। পরের রাউন্ড আরও ভালো হবে।',
     'See the ones you missed': 'যেগুলো ভুল হয়েছে দেখো',
@@ -2384,8 +2392,8 @@ export const bn = {
     'All you need is a mobile number and a password.': 'শুধু মোবাইল নম্বর আর একটা পাসওয়ার্ড লাগবে।',
     '{0} questions.': '{0}টা প্রশ্ন।',
     'Can you do it?': 'পারবে?',
-    '{0} questions from Class 1 to BCS, free and with no account. Answer, and the pencil fills in your sheet.':
-        '১ম শ্রেণি থেকে বিসিএস, {0}টি প্রশ্ন। ফ্রি, অ্যাকাউন্টও লাগে না। উত্তর দাও, পেন্সিল তোমার উত্তরপত্র ভরে দেবে।',
+    '{0} questions from Class 1 to BCS, free and with no account.':
+        '১ম শ্রেণি থেকে বিসিএস, {0}টি প্রশ্ন। ফ্রি, অ্যাকাউন্টও লাগে না।',
     'Choose your class and see what is inside.': 'তোমার ক্লাস বেছে নাও, ভেতরে কী আছে দেখো।',
     'With a free account, the fun part starts.': 'ফ্রি অ্যাকাউন্ট খুললে আসল মজা শুরু।',
     'Your {0} right answers from the front page will be saved in this account.':
@@ -2419,8 +2427,6 @@ export const bn = {
     'An account also gives you questions, mock tests and your progress.':
         'অ্যাকাউন্ট খুললে প্রশ্ন, মডেল টেস্ট ও নিজের অগ্রগতিও পাবে।',
     'Free account: {0} practices a day': 'ফ্রি অ্যাকাউন্টে দিনে {0} বার অনুশীলন',
-    'The 3D lab: bottles of chemicals on a shelf behind a glass beaker':
-        '৩ডি ল্যাব: কাচের বিকারের পেছনে তাকে সাজানো রাসায়নিকের বোতল',
     'Do the experiment yourself.': 'নিজেই পরীক্ষাটা করে দেখো।',
     'Chemistry, physics, biology and higher math in a 3D lab, for SSC, HSC and admission. No account needed.':
         '৩ডি ল্যাবে রসায়ন, পদার্থবিজ্ঞান, জীববিজ্ঞান ও উচ্চতর গণিত। এসএসসি, এইচএসসি ও ভর্তি পরীক্ষার জন্য। অ্যাকাউন্ট লাগবে না।',

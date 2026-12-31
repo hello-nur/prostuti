@@ -1,6 +1,18 @@
 import * as THREE from 'three';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {
+    beyond,
+    clamp,
+    ease,
+    flat,
+    glow,
+    laid,
+    makeStudio,
+    type MakeScene,
+    mix,
+    shadeOnly,
+    shadowLight,
+    vapour,
+} from './studio';
 
 /** What the answer sheet on the desk shows: one row for each question of the round. */
 export interface Paper {
@@ -10,29 +22,15 @@ export interface Paper {
     marks: { pick: number; correct: number }[];
 }
 
-export interface DeskOptions {
-    canvas: HTMLCanvasElement;
-    host: HTMLElement;
-    dark: boolean;
-    /** Phones: fewer pixels and frames. */
-    light: boolean;
-    /** The visitor asked for less movement: nothing moves by itself, but the desk still answers to touch. */
-    still: boolean;
+export interface DeskInput {
     paper: Paper;
+    /** Of the books in the pile. */
     titles: string[];
-    onReady: () => void;
-    onLost: () => void;
 }
 
-export type Desk = Awaited<ReturnType<typeof makeDesk>>;
-
-const files = '/images/home/desk/';
-/** The baked pictures hold light above 1; these numbers bring it back. Written by the bake. */
-const strength = { day: 2, night: 3, env: 6 };
+/** The baked pictures were divided by these, to hold light above 1. */
+const strength = { day: 2, night: 3 };
 const tau = Math.PI * 2;
-const ease = (t: number) => t * t * (3 - 2 * t);
-const clamp = THREE.MathUtils.clamp;
-const mix = THREE.MathUtils.lerp;
 
 const letters = ['ক', 'খ', 'গ', 'ঘ'];
 
@@ -188,96 +186,59 @@ const pile = [
     { w: 0.21, h: 0.03, x: 0.004, turn: 2 },
 ];
 
-const steamShader = {
-    vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec2 u;uniform float time,power;
-        float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
-        float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-            return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-        void main(){float bend=(n(vec2(u.y*2.2-time*.35,3.))-.5)*.75*u.y;float x=(u.x-.5-bend)*2.;
-            float a=n(vec2(x*3.2,u.y*3.-time*.55))*.6+n(vec2(x*7.,u.y*6.-time*.9))*.4;
-            float wide=mix(.4,.95,u.y);a*=smoothstep(wide,0.,abs(x))*smoothstep(0.,.12,u.y)*smoothstep(1.,.3,u.y);
-            gl_FragColor=vec4(vec3(1.,.97,.93),smoothstep(.05,.75,a)*power);}`,
-};
-
 /**
- * A real desk by a window, live. The light, shadows and colors on it were calculated beforehand in Blender
- * (scripts/desk) for a sunny morning and for a lamp at night, so an ordinary phone only has to show them. Live on top:
- * the camera, reflections, steam, and the pencil that fills the sheet as the visitor answers.
+ * A real desk by a window, live: a sunny morning, or the lamp at night. On top of the calculated light move the
+ * camera, reflections, steam, and the pencil that fills the sheet as the visitor answers.
  */
-export async function makeDesk(options: DeskOptions) {
-    const { canvas, host, light, still } = options;
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 6);
-    const textures = new THREE.TextureLoader();
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    let gone = false;
+export const makeScene: MakeScene<DeskInput> = async (options) => {
+    const studio = makeStudio(options, { side: 0.75, low: -0.28, high: 0.42, shadows: true });
+    const { renderer, scene, camera, still, lit } = studio;
 
-    const lit = (roughness: number, shine: number) =>
-        new THREE.MeshStandardMaterial({ color: 0, emissive: '#fff', roughness, envMapIntensity: shine });
     const surfaces = {
-        near: lit(0.36, 0.55),
-        far: lit(0.36, 0.55),
-        wall: lit(1, 0),
-        things: lit(0.6, 0.18),
-        galvano: lit(0.35, 0.3),
-        lamp: lit(0.22, 0.3),
+        near: lit(null, 1, 0.36, 0.55),
+        far: lit(null, 1, 0.36, 0.55),
+        wall: lit(null, 1),
+        things: lit(null, 1, 0.6, 0.18),
+        galvano: lit(null, 1, 0.35, 0.3),
+        lamp: lit(null, 1, 0.22, 0.3),
     };
     const print = sheetPrint();
     const sheetLook = new THREE.MeshBasicMaterial({ map: print.map });
 
     const loadLook = async (dark: boolean) => {
         const time = dark ? 'night' : 'day';
-        const names = [...Object.keys(surfaces), 'sheet', 'env'] as (keyof typeof surfaces | 'sheet' | 'env')[];
-        const loaded = await Promise.all(names.map((name) => textures.loadAsync(`${files}${name}-${time}.webp`)));
+        const names = [...(Object.keys(surfaces) as (keyof typeof surfaces)[]), 'sheet' as const, 'env' as const];
+        const loaded = await Promise.all(
+            names.map((name) =>
+                studio.picture(`desk/${name}-${time}`, {
+                    flip: ['near', 'far', 'wall', 'env'].includes(name),
+                    mirrored: name === 'far' || name === 'wall',
+                }),
+            ),
+        );
         const maps = Object.fromEntries(names.map((name, i) => [name, loaded[i]])) as Record<
             (typeof names)[number],
             THREE.Texture
         >;
-        for (const [name, map] of Object.entries(maps)) {
-            map.colorSpace = THREE.SRGBColorSpace;
-            map.anisotropy = 8;
-            if (name === 'far' || name === 'wall') map.wrapS = map.wrapT = THREE.MirroredRepeatWrapping;
-            // The models' own coordinates start at the top, a plane's at the bottom.
-            map.flipY = ['near', 'far', 'wall', 'env'].includes(name);
-        }
-        maps.env.mapping = THREE.EquirectangularReflectionMapping;
-        const around = pmrem.fromEquirectangular(maps.env);
-        maps.env.dispose();
 
-        return { maps, around };
+        return { maps, around: studio.surround(maps.env) };
     };
     const looks = new Map<boolean, Awaited<ReturnType<typeof loadLook>>>();
 
-    const loader = new GLTFLoader();
-    loader.setMeshoptDecoder(MeshoptDecoder);
-    const [model, first] = await Promise.all([loader.loadAsync(`${files}desk.glb`), loadLook(options.dark)]);
+    const [model, first] = await Promise.all([studio.model('desk/desk'), loadLook(options.dark)]);
     looks.set(options.dark, first);
 
-    const flat = (w: number, h: number, material: THREE.Material) =>
-        new THREE.Mesh(new THREE.PlaneGeometry(w, h), material);
-    const near = flat(1, 1, surfaces.near);
-    near.rotation.x = -Math.PI / 2;
-    near.position.set(0, 0, -0.01);
     // The room goes on past its pictures, mirrored, for very wide screens and for looking straight down.
-    const beyond = (mesh: THREE.Mesh) => {
-        const uv = mesh.geometry.attributes.uv;
-        for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2 - 0.5, uv.getY(i) * 2 - 1);
-
-        return mesh;
-    };
-    const far = beyond(flat(3.8, 2, surfaces.far));
-    far.rotation.x = -Math.PI / 2;
-    far.position.set(0, -0.0006, 0.49);
     const wall = beyond(flat(5.6, 2.8, surfaces.wall));
     wall.position.set(0, -0.05, -0.51);
-    scene.add(near, far, wall, model.scene);
+    scene.add(
+        laid(1, 1, surfaces.near, 0, 0, -0.01),
+        beyond(laid(3.8, 2, surfaces.far, 0, -0.0006, 0.49)),
+        wall,
+        model,
+    );
 
-    const find = (name: string) => model.scene.getObjectByName(name) as THREE.Mesh;
+    const find = (name: string) => model.getObjectByName(name) as THREE.Mesh;
     for (const name of ['things', 'galvano', 'lamp'] as const) find(name).material = surfaces[name];
     const sheet = find('sheet');
     sheet.material = sheetLook;
@@ -311,31 +272,17 @@ export async function makeDesk(options: DeskOptions) {
     // The pencil has a real shadow, so it needs a light of its own.
     const pencil = find('pencil') as THREE.Object3D;
     pencil.traverse((o) => (o.castShadow = true));
-    const lampLight = new THREE.DirectionalLight();
-    lampLight.castShadow = true;
-    lampLight.shadow.mapSize.set(512, 512);
-    lampLight.shadow.radius = 3;
-    Object.assign(lampLight.shadow.camera, { left: -0.2, right: 0.2, top: 0.2, bottom: -0.2, near: 0.1, far: 1.2 });
+    const lampLight = shadowLight('#fff', 1, 0.4);
     lampLight.target.position.set(0.02, 0, 0.18);
-    const shade = new THREE.ShadowMaterial({ depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
-    const catcher = flat(0.6, 0.5, shade);
-    catcher.rotation.x = -Math.PI / 2;
-    catcher.position.set(0.02, 0.0016, 0.18);
+    const shade = shadeOnly(0.5);
+    const catcher = laid(0.6, 0.5, shade, 0.02, 0.0016, 0.18);
     catcher.receiveShadow = true;
     catcher.renderOrder = 2;
     scene.add(lampLight, lampLight.target, catcher);
 
-    const steam = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.1, 0.17),
-        new THREE.ShaderMaterial({
-            ...steamShader,
-            uniforms: { time: { value: 3 }, power: { value: 0.3 } },
-            transparent: true,
-            depthWrite: false,
-        }),
-    );
-    steam.position.set(-0.155, 0.146, 0.055);
-    scene.add(steam);
+    const steam = vapour(0.1, 0.17, 0.3);
+    steam.mesh.position.set(-0.155, 0.146, 0.055);
+    scene.add(steam.mesh);
 
     const dust = new THREE.Points(
         new THREE.BufferGeometry(),
@@ -361,23 +308,7 @@ export async function makeDesk(options: DeskOptions) {
         new THREE.MeshBasicMaterial({ color: '#ffd9a0' }),
     );
     globe.material.color.multiplyScalar(7);
-    const glowCanvas = Object.assign(document.createElement('canvas'), { width: 128, height: 128 });
-    const g = glowCanvas.getContext('2d')!;
-    const fade = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    fade.addColorStop(0, 'rgba(255,190,110,.55)');
-    fade.addColorStop(0.25, 'rgba(255,160,80,.2)');
-    fade.addColorStop(1, 'rgba(255,140,60,0)');
-    g.fillStyle = fade;
-    g.fillRect(0, 0, 128, 128);
-    const glow = new THREE.Sprite(
-        new THREE.SpriteMaterial({
-            map: new THREE.CanvasTexture(glowCanvas),
-            blending: THREE.AdditiveBlending,
-            depthWrite: false,
-        }),
-    );
-    glow.scale.setScalar(0.42);
-    bulb.add(globe, glow);
+    bulb.add(globe, glow('#ffb46a', 0.42));
     bulb.position.set(0.147, 0.241, -0.168);
     scene.add(bulb);
 
@@ -394,7 +325,7 @@ export async function makeDesk(options: DeskOptions) {
         // The sheet has one set of coordinates for both of its pictures, and three divides a baked light by pi.
         sheetLook.lightMapIntensity = k * Math.PI;
         sheetLook.needsUpdate = true;
-        scene.environment = around.texture;
+        scene.environment = around;
         renderer.toneMappingExposure = dark ? 1.1 : 1;
         pencil.traverse((o) => {
             if (o instanceof THREE.Mesh) (o.material as THREE.MeshStandardMaterial).envMapIntensity = dark ? 3 : 1;
@@ -404,24 +335,29 @@ export async function makeDesk(options: DeskOptions) {
         if (dark) lampLight.position.set(0.15, 0.3, -0.12);
         else lampLight.position.set(-0.28, 0.23, 0.52);
         shade.opacity = dark ? 0.62 : 0.5;
-        steam.material.uniforms.power.value = dark ? 0.2 : 0.34;
+        steam.power.value = dark ? 0.2 : 0.34;
         dust.visible = !dark;
         bulb.visible = dark;
     };
     dress();
 
-    let paper = options.paper;
+    let { paper, titles: named } = options.input;
     let writing = 1;
     let checked = 1;
     print.draw(paper, writing, checked);
     const setTitles = (names: string[]) =>
         titles.forEach((title, i) => title.write(names[i % Math.max(1, names.length)] ?? ''));
-    setTitles(options.titles);
+    setTitles(named);
 
     const at = new THREE.Vector3();
+    // The paper's place and turn, without the scale its file keeps in the mesh.
+    const paperSpace = new THREE.Object3D();
+    paperSpace.position.set(-0.005, 0, 0.2);
+    paperSpace.rotation.y = THREE.MathUtils.degToRad(-5);
+    paperSpace.updateMatrixWorld();
     /** Where a pixel of the printed sheet is on the desk. */
     const onSheet = (x: number, y: number, lift: number) =>
-        sheet.localToWorld(at.set((x / 840 - 0.5) * 0.21, 0.0012, (y / 1188 - 0.5) * 0.297)).setY(0.0014 + lift);
+        paperSpace.localToWorld(at.set((x / 840 - 0.5) * 0.21, 0.0012, (y / 1188 - 0.5) * 0.297)).setY(0.0014 + lift);
 
     const tip = new THREE.Vector3(0.09, 0.04, 0.12);
     const goal = new THREE.Vector3();
@@ -470,183 +406,50 @@ export async function makeDesk(options: DeskOptions) {
     };
     const turnTo = new THREE.Quaternion();
 
-    // ---- the camera
-    let width = 0;
-    let height = 0;
-    let ratio = Math.min(devicePixelRatio, light ? 1.75 : 2);
-    const fit = () => {
-        width = host.clientWidth;
-        height = host.clientHeight;
-        if (!width || !height) return;
-        renderer.setPixelRatio(ratio);
-        renderer.setSize(width, height, false);
-        camera.aspect = width / height;
-        // Tall screens show the whole sheet from side to side, wide ones the whole height of the lamp.
-        camera.fov = 2 * THREE.MathUtils.radToDeg(Math.atan(Math.max(0.41, 0.235 / camera.aspect)));
-        camera.updateProjectionMatrix();
-    };
-    const sizes = new ResizeObserver(fit);
-    sizes.observe(host);
-    fit();
-
-    let side = still ? 0 : 0.9;
-    let rise = still ? 0 : 0.35;
-    let pull = { x: 0, y: 0 };
-    let dragging = false;
-    const lookFrom = { x: 0, y: 0 };
+    studio.side = still ? 0 : 0.9;
+    studio.rise = still ? 0 : 0.35;
     let near01 = 0;
-    const eye = new THREE.Vector3();
-    const look = new THREE.Vector3();
-
-    const placeCamera = (time: number, dt: number) => {
-        const wide = camera.aspect > 1.2;
-        // How far the quiz has come up over the desk: then the camera goes down to the sheet.
-        const passed = clamp(-host.parentElement!.getBoundingClientRect().top / (height * 0.42), 0, 1);
-        near01 = mix(near01, wide ? 0 : ease(passed), 1 - Math.exp(-10 * dt));
-        const sway = still ? 0 : Math.sin(time * 0.32) * 0.1;
-        if (!dragging) pull = { x: pull.x * Math.exp(-0.9 * dt), y: pull.y * Math.exp(-0.9 * dt) };
-        side = mix(
-            side,
-            clamp(pull.x + lookFrom.x * 0.28 + sway, -0.75, 0.75),
-            1 - Math.exp(-(dragging ? 14 : 2.4) * dt),
-        );
-        rise = mix(rise, clamp(pull.y + lookFrom.y * 0.12, -0.28, 0.42), 1 - Math.exp(-(dragging ? 14 : 2.4) * dt));
-        look.set(0, mix(0.125, 0.0, near01), mix(0, 0.17, near01));
-        const away = mix(0.94, 0.56, near01);
-        const up = mix(0.42, 0.86, near01) + rise;
-        eye.set(Math.sin(side) * Math.cos(up), Math.sin(up), Math.cos(side) * Math.cos(up))
-            .multiplyScalar(away)
-            .add(look);
-        camera.position.copy(eye);
-        camera.lookAt(look);
-        const right = wide ? 0.045 : 0;
-        const lower = mix(wide ? -0.045 : 0.012, 0.27, near01);
-        camera.setViewOffset(width, height, width * right, height * lower, width, height);
-    };
-
-    // ---- running
-    let frame = 0;
-    let last = 0;
-    let time = 0;
-    let visible = true;
-    let shown = false;
-    let slow = 0;
-    let frames = 0;
-    const gap = light ? 1000 / 34 : 0;
-    const draw = (now: number) => {
-        frame = 0;
-        if (gone || !visible || document.hidden) return;
-        frame = requestAnimationFrame(draw);
-        if (now - last < gap) return;
-        const took = now - last;
-        last = now;
-        const dt = Math.min(0.05, took / 1000);
-        time += dt;
+    const at0 = new THREE.Vector3();
+    studio.start((dt) => {
+        const { time, height } = studio;
         since += dt;
         placePencil(time, dt);
-        placeCamera(time, dt);
-        steam.material.uniforms.time.value = still ? 3 : time + 3;
-        steam.rotation.y = Math.atan2(camera.position.x - steam.position.x, camera.position.z - steam.position.z);
+        const wide = camera.aspect > 1.2;
+        // How far the quiz has come up over the desk: then the camera goes down to the sheet.
+        const passed = clamp(-options.host.parentElement!.getBoundingClientRect().top / (height * 0.42), 0, 1);
+        near01 = mix(near01, wide ? 0 : ease(passed), 1 - Math.exp(-10 * dt));
+        // Tall screens show the whole sheet from side to side, wide ones the whole height of the lamp.
+        studio.fit(0.47, 0.82);
+        at0.set(0, mix(0.125, 0, near01), mix(0, 0.17, near01));
+        const lower = mix(wide ? -0.045 : 0.012, 0.27, near01);
+        studio.look(at0, mix(0.94, 0.56, near01), mix(0.42, 0.86, near01), wide ? 0.045 : 0, lower);
+        steam.rise(still ? 0 : time, camera);
         if (dust.visible && !still) {
             dust.position.set(Math.sin(time * 0.11) * 0.05, Math.sin(time * 0.17) * 0.03, Math.cos(time * 0.09) * 0.04);
             dust.rotation.y = time * 0.012;
         }
-        renderer.render(scene, camera);
-        if (!shown) {
-            shown = true;
-            options.onReady();
-        }
-        // A phone that can't keep up gets fewer pixels, never a picture instead.
-        frames++;
-        if (took > 48 && took < 400) slow++;
-        if (frames === 60) {
-            if (slow > 30 && ratio > 0.8) {
-                ratio = Math.max(0.8, ratio * 0.78);
-                fit();
-            }
-            frames = 0;
-            slow = 0;
-        }
-    };
-    const wake = () => {
-        if (!frame && !gone) {
-            last = performance.now();
-            frame = requestAnimationFrame(draw);
-        }
-    };
-    const seen = new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        if (visible) wake();
     });
-    seen.observe(host);
-    document.addEventListener('visibilitychange', wake);
-    const hover = (e: PointerEvent) => {
-        if (e.pointerType !== 'mouse') return;
-        lookFrom.x = (e.clientX / innerWidth - 0.5) * 2;
-        lookFrom.y = (e.clientY / innerHeight - 0.5) * 2;
-    };
-    addEventListener('pointermove', hover, { passive: true });
-    // Tilting the phone looks round the desk. The first reading is how the visitor holds it.
-    let held: { x: number; y: number } | null = null;
-    const tilt = (e: DeviceOrientationEvent) => {
-        if (e.gamma === null || e.beta === null) return;
-        held ??= { x: e.gamma, y: e.beta };
-        lookFrom.x = clamp((e.gamma - held.x) / 18, -1.6, 1.6);
-        lookFrom.y = clamp((held.y - e.beta) / 22, -1.2, 1.2);
-    };
-    if (light) addEventListener('deviceorientation', tilt);
-    const lost = (e: Event) => {
-        e.preventDefault();
-        options.onLost();
-    };
-    canvas.addEventListener('webglcontextlost', lost);
-    wake();
 
     return {
-        setPaper(next: Paper) {
-            const more = next.rows === paper.rows && next.marks.length === paper.marks.length + 1;
-            paper = next;
+        set(next) {
+            if (next.titles.join() !== named.join()) setTitles((named = next.titles));
+            const more = next.paper.rows === paper.rows && next.paper.marks.length === paper.marks.length + 1;
+            paper = next.paper;
             since = more ? 0 : 99;
             writing = checked = more ? 0 : 1;
             print.draw(paper, writing, checked);
         },
-        setTitles,
-        async setDark(next: boolean) {
+        async setDark(next) {
             if (next === dark) return;
             dark = next;
             if (!looks.has(next)) {
                 const look = await loadLook(next);
-                if (gone) return;
+                if (studio.gone()) return;
                 looks.set(next, look);
             }
             if (dark === next) dress();
         },
-        /** Turns the desk by a drag, in parts of the screen; null when the finger lets go. */
-        turn(by: { x: number; y: number } | null) {
-            dragging = !!by;
-            if (by) pull = { x: clamp(pull.x - by.x * 1.7, -0.75, 0.75), y: clamp(pull.y + by.y, -0.28, 0.42) };
-        },
-        destroy() {
-            gone = true;
-            cancelAnimationFrame(frame);
-            sizes.disconnect();
-            seen.disconnect();
-            document.removeEventListener('visibilitychange', wake);
-            removeEventListener('pointermove', hover);
-            removeEventListener('deviceorientation', tilt);
-            canvas.removeEventListener('webglcontextlost', lost);
-            for (const { maps, around } of looks.values()) {
-                for (const map of Object.values(maps)) map.dispose();
-                around.dispose();
-            }
-            scene.traverse((o) => {
-                if (!(o instanceof THREE.Mesh || o instanceof THREE.Points)) return;
-                (o.geometry as THREE.BufferGeometry).dispose();
-                (o.material as THREE.Material).dispose();
-            });
-            pmrem.dispose();
-            renderer.dispose();
-            canvas.remove();
-        },
+        turn: studio.turn,
+        destroy: studio.destroy,
     };
-}
+};
