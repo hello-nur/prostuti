@@ -201,6 +201,16 @@ const places: AdminPlace[] = [
                 also: 'group level topic',
             },
             {
+                href: '/admin/preview/books',
+                label: 'Books',
+                labelBn: 'বই দেখো',
+                hint: 'Preview books and subjects by class or group, as students see them',
+                icon: 'book',
+                tone: 'blue',
+                needs: ['books.preview'],
+                also: 'preview subjects chapters class group browse read',
+            },
+            {
                 href: '/admin/exams',
                 label: 'Exams',
                 labelBn: 'পরীক্ষা',

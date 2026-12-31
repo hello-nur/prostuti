@@ -68,6 +68,7 @@ import (
 	"app/handlers/adminplandays"
 	"app/handlers/adminplans"
 	"app/handlers/adminportal"
+	"app/handlers/adminpreview"
 	"app/handlers/adminpublicpages"
 	"app/handlers/adminquestionpacks"
 	"app/handlers/adminquestionpapers"
@@ -182,6 +183,12 @@ func Admin(route *routing.Router) {
 
 	route.Middleware(gate.Can(permissions.QuestionsView)).Get("/coverage", admincoverage.Index).Name("coverage.index")
 	route.Middleware(gate.Can(permissions.QuestionsView)).Get("/coming-soon", admincomingsoon.Index).Name("coming-soon.index")
+
+	preview := route.Middleware(gate.Can(permissions.BooksPreview))
+	preview.Get("/preview/books", adminpreview.Index).Name("preview.books.index")
+	preview.Get("/preview/books/{subject}", adminpreview.Show).Name("preview.books.show")
+	preview.Get("/preview/subjects/{subject}", adminpreview.SubjectDetail).Name("preview.subjects.show")
+	preview.Get("/preview/chapter/{chapter}", adminpreview.Chapter).Name("preview.chapter.show")
 
 	route.Middleware(gate.Can(permissions.QuestionsPublish, permissions.AdaptiveManage)).Get("/adaptive", adminadaptive.Index).Name("adaptive.index")
 	adaptive := route.Middleware(gate.Can(permissions.AdaptiveManage), gate.InContentScope(permissions.AdaptiveManage))

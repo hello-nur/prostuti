@@ -51,6 +51,7 @@ const (
 	ChatsCheck       = "chats.check"
 	PaymentsManage   = "payments.manage"
 	WebsiteEdit      = "website.edit"
+	BooksPreview     = "books.preview"
 )
 
 // Groups are the areas the Roles screen sorts its tick boxes into, in this order.
@@ -101,6 +102,7 @@ var All = []Permission{
 	{Key: ChatsAnswer, Group: "people", En: "Get messages from teachers, and write to any teacher or student", Bn: "শিক্ষকদের বার্তা পাওয়া ও যেকোনো শিক্ষক বা শিক্ষার্থীকে লেখা"},
 	{Key: ChatsCheck, Group: "people", En: "Check reported chat messages, read all chats, set chat rules", Bn: "রিপোর্ট করা বার্তা দেখা, সব চ্যাট পড়া, চ্যাটের নিয়ম ঠিক করা"},
 	{Key: AdaptiveManage, Group: "questions", En: "Tune adaptive difficulty and switch it on per group", Bn: "অ্যাডাপ্টিভ কাঠিন্য ঠিক করা ও বিভাগে চালু করা"},
+	{Key: BooksPreview, Group: "syllabus", En: "Preview books and subjects by class/group", Bn: "শ্রেণি/বিভাগ অনুযায়ী বই ও বিষয় প্রিভিউ করা"},
 }
 
 // WholeSite are the permissions over things that belong to no level, subject, district or school. A role limited to some of
