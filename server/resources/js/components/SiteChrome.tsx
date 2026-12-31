@@ -92,7 +92,7 @@ export function SiteHeader({ onStage = false }: { onStage?: boolean }) {
                         <div className="flex items-center gap-2">
                             <Link
                                 href="/login"
-                                className={`rounded-xl px-1.5 py-2 text-sm font-semibold whitespace-nowrap transition sm:px-3 ${ink} ${wash}`}
+                                className={`rounded-xl px-1.5 py-2 text-sm font-semibold whitespace-nowrap transition sm:px-3 ${ink} ${wash} ${onStage ? 'max-sm:bg-stage/85' : ''}`}
                             >
                                 {t('Sign in')}
                             </Link>

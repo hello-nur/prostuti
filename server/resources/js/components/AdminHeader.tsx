@@ -164,6 +164,10 @@ function StaffMenu({ user }: { user: AuthUser }) {
                             <Icon name="external" className="size-5 text-mute" />
                             Student site
                         </Link>
+                        <Link href="/" className={row}>
+                            <Icon name="home" className="size-5 text-mute" />
+                            Prostuti home page
+                        </Link>
                         <button
                             type="button"
                             onClick={() => router.post('/logout')}
@@ -187,7 +191,7 @@ export default function AdminHeader() {
     return (
         <header className="sticky top-(--banner) z-30 bg-bg/90 backdrop-blur print:hidden">
             <div className="mx-auto flex h-16 max-w-6xl items-center gap-1.5 px-4 sm:gap-3">
-                <Link href="/admin" aria-label="Admin home" className="shrink-0">
+                <Link href="/" aria-label="Prostuti home page" className="shrink-0">
                     <Logo />
                 </Link>
                 <Finder user={user} />

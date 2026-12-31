@@ -403,7 +403,8 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                 />
             </Head>
 
-            <div className="relative isolate">
+            {/* Not isolated: the menu inside stays in front of the sections below while the page scrolls. */}
+            <div className="relative">
                 <div className="absolute inset-0 -z-10">
                     <Stage scene="desk" input={desk} themed className="sticky top-0 h-svh" />
                     {/* Keeps the words readable next to the lit lamp. */}

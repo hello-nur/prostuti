@@ -768,6 +768,10 @@ export function AccountMenu({ user }: { user: AuthUser }) {
                                 {t('Admin panel')}
                             </Link>
                         )}
+                        <Link href="/" className={`${row} text-ink hover:bg-pri-soft/60`}>
+                            <Icon name="home" className="size-5 text-mute" />
+                            {t('Prostuti home page')}
+                        </Link>
                         <button
                             type="button"
                             onClick={() => router.post('/logout')}

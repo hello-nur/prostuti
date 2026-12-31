@@ -71,7 +71,7 @@ export default function AppLayout({
             <SideMenu />
             <header className="sticky top-(--banner) z-30 bg-bg/90 backdrop-blur short:static print:hidden">
                 <div className={`mx-auto flex h-16 items-center gap-3 px-4 ${width}`}>
-                    <Link href="/dashboard" aria-label={t('Prostuti home')} className="shrink-0">
+                    <Link href="/" aria-label={t('Prostuti home page')} className="shrink-0">
                         <Logo />
                     </Link>
                     <ParentNav />
