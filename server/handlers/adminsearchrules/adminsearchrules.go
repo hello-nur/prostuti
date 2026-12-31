@@ -21,6 +21,7 @@ type Form struct {
 	Blocked      []string `json:"blocked"`
 	GoogleCode   string   `json:"google_code"`
 	BingCode     string   `json:"bing_code"`
+	Announce     bool     `json:"announce"`
 }
 
 // pasted is a code, alone or in the whole <meta> tag, which is what Google and Bing give to copy.
@@ -56,10 +57,8 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	old := cfg.Search
-	cfg.Search = settings.Search{
-		Share: old.Share, Samples: form.Samples, MinQuestions: form.MinQuestions, Blocked: form.Blocked,
-		GoogleCode: codeIn(form.GoogleCode), BingCode: codeIn(form.BingCode),
-	}
+	cfg.Search.Samples, cfg.Search.MinQuestions, cfg.Search.Blocked = form.Samples, form.MinQuestions, form.Blocked
+	cfg.Search.GoogleCode, cfg.Search.BingCode, cfg.Search.Announce = codeIn(form.GoogleCode), codeIn(form.BingCode), form.Announce
 	if err := settings.Save(r, cfg, models.CurrentUser(r)); err != nil {
 		return web.Fail(err)
 	}

@@ -7,6 +7,7 @@ export interface Rules {
     blocked: string[] | null;
     google_code: string;
     bing_code: string;
+    announce: boolean;
 }
 
 export interface Robot {
@@ -46,6 +47,7 @@ export default function SearchRules({
         blocked: rules.blocked ?? [],
         google_code: rules.google_code,
         bing_code: rules.bing_code,
+        announce: rules.announce,
     });
     const { data, setData, errors } = form;
     const allow = (key: string, on: boolean) =>
@@ -127,6 +129,21 @@ export default function SearchRules({
                     )}
                     {code('bing_code', 'Bing code', 'Bing Webmaster Tools', 'https://www.bing.com/webmasters')}
                 </div>
+                <label className="mt-4 flex items-start gap-3 text-sm">
+                    <input
+                        type="checkbox"
+                        className="size-5 accent-[var(--color-pri)]"
+                        checked={data.announce}
+                        onChange={(e) => setData('announce', e.target.checked)}
+                    />
+                    <span>
+                        Tell Bing about new and changed pages every hour
+                        <span className="block text-xs text-mute">
+                            Bing passes this on to other search engines, such as Yandex. Google does not take part and
+                            reads the sitemap instead.
+                        </span>
+                    </span>
+                </label>
             </section>
 
             <section className="card p-5">

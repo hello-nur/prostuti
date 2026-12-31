@@ -1,6 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import SearchOverrides, { type Override } from '@/components/admin/SearchOverrides';
+import SearchResults, { type Announced, type Arrival, type RobotVisit } from '@/components/admin/SearchResults';
 import SearchRules, { type Robot, type Rules } from '@/components/admin/SearchRules';
 import AdminLayout from '@/layouts/AdminLayout';
 import { siteName, siteNameBn } from '@/lib/brand';
@@ -37,12 +38,17 @@ interface Props {
     robots: Robot[];
     overrides: Override[];
     chapter_sizes: number[];
+    arrivals: Arrival[];
+    arrival_days: number;
+    robot_visits: RobotVisit[];
+    announced: Announced;
 }
 
 const tabs = [
     ['words', 'Words of the pages'],
     ['one', 'One page'],
     ['rules', 'Rules and robots'],
+    ['results', 'Results'],
 ] as const;
 
 /** What the preview puts into the blanks, [English, Bangla]. */
@@ -108,6 +114,10 @@ export default function Search({
     robots,
     overrides,
     chapter_sizes,
+    arrivals,
+    arrival_days,
+    robot_visits,
+    announced,
 }: Props) {
     const [open, setOpen] = useState(pages[0].key);
     const [tab, setTab] = useState<(typeof tabs)[number][0]>('words');
@@ -165,6 +175,9 @@ export default function Search({
             </div>
             <div hidden={tab !== 'rules'} className="mt-5">
                 <SearchRules rules={rules} robots={robots} chapterSizes={chapter_sizes} />
+            </div>
+            <div hidden={tab !== 'results'} className="mt-5">
+                <SearchResults arrivals={arrivals} days={arrival_days} robots={robot_visits} announced={announced} />
             </div>
         </AdminLayout>
     );

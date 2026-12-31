@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/schedule"
 
 	"app/actions"
+	"app/arrivals"
 	"app/jobs"
 )
 
@@ -52,6 +53,8 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 	s.Call("lesson-drafts", jobs.QueueLessons).EveryTenMinutes().WithoutOverlapping()
 	// New notices, routines and question papers on the education boards' and NCTB's own sites.
 	s.Call("official-items", actions.CollectOfficial).EveryThreeHours().WithoutOverlapping()
+	// New and changed public pages, for Bing and the search engines it shares with.
+	s.Call("announce-pages", arrivals.AnnouncePages).Hourly().WithoutOverlapping()
 	// Campaigns that are due, daily reminders, then push and email for every message whose quiet hours are over.
 	s.Call("notifications", actions.NotificationsTick).EveryMinute().WithoutOverlapping()
 }

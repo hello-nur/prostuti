@@ -21,9 +21,10 @@ Nobody can promise first place. What we control: robots can read every public pa
 - `/about`, and `/guides` with a guide to SSC, HSC, BCS, bank, primary teacher and NTRCA exams: marks, time, how to prepare, the day the facts were checked and links to their sources. Admins write them in Admin → Guides and About (`website.edit`). The first texts are in `server/guides/`; a deploy never changes one an admin edited. Write only facts with a source, and say so when a rule is not final.
 - A page for each admission unit (`/guides/admission/{unit}`), drawn from the units in Admin → Admission.
 
-## [ ] G.4 Tell search engines, and see what comes back
+## [x] G.4 Tell search engines, and see what comes back
 
-Tell Bing about new and changed pages at once (IndexNow). In the admin panel: how many visitors came from Google, Bing, ChatGPT, Gemini, Claude and others, and when each robot last visited.
+- Every hour the site tells Bing which public pages are new, changed or gone (IndexNow, `server/arrivals/announce.go`), only on an `https://` address. Admins can switch it off in **Rules and robots**.
+- **Results** in the same admin page: visitors by source over 28 days (Google, Bing, ChatGPT, Gemini, Claude and others), when each robot last read the site, and how many pages Bing was told about. Only numbers for a day are kept, never who a visitor is.
 
 ## [ ] G.5 Past papers and lessons without an account
 

@@ -16,6 +16,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/arrivals"
 	"app/assets"
 	"app/commands"
 	"app/database/migrations"
@@ -55,6 +56,7 @@ func Options() laravel.Options {
 			m.Global.Append(assets.Middleware{})
 			m.Global.Append(assets.JSON{})
 
+			m.Web.Append(arrivals.Count{})
 			m.Web.Append(links.Seal{})
 			m.Web.Append(auth.Session[models.User]{})
 			m.Web.Append(gate.LoginAs{})

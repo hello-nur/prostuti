@@ -4,18 +4,12 @@ package sitemap
 
 import (
 	"encoding/xml"
-	"fmt"
-	"slices"
 	"strings"
 	"time"
 
-	"go.laravel.com/date"
-	"go.laravel.com/db"
-	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/actions"
-	"app/models"
 	"app/seo"
 	"app/settings"
 )
@@ -32,149 +26,25 @@ type urlset struct {
 	URLs    []url    `xml:"url"`
 }
 
-type routinePath struct {
-	Level string `db:"level"`
-	Track string `db:"track"`
-}
-
 func Show(r *web.Request) *web.Response {
-	cfg, err := settings.Get(r)
+	pages, err := seo.PublicPages(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 	base := strings.TrimRight(seo.Address(r, "/"), "/")
-	set := urlset{NS: "http://www.sitemaps.org/schemas/sitemap/0.9"}
-	own, err := seo.Overrides(r)
-	if err != nil {
-		return web.Fail(err)
-	}
-	add := func(path string, changed time.Time) {
-		if own[path].Hidden {
-			return
-		}
-		page := url{Loc: base + path}
-		if !changed.IsZero() {
-			page.Changed = changed.In(actions.Dhaka).Format(time.DateOnly)
-		}
-		set.URLs = append(set.URLs, page)
-	}
-	never := time.Time{}
-
-	add("/", never)
-	if cfg.Lab.OpenToVisitors() {
-		add("/try-lab", never)
-	}
-	for _, path := range []string{"/for-parents", "/for-teachers", "/help"} {
-		add(path, never)
-	}
-	if cfg.ContactForm {
-		add("/contact", never)
-	}
-	add("/privacy", never)
-	add("/terms", never)
-	guides, err := model.Query[models.Guide]().WhereEq("published", true).OrderBy("sort").OrderBy("id").Get(r)
-	if err != nil {
-		return web.Fail(err)
-	}
-	add("/guides", never)
-	for _, guide := range guides {
-		add(guide.Path(), guide.UpdatedAt)
-	}
-	units, err := model.Query[models.AdmissionUnit]().WhereEq("active", true).OrderBy("sort").OrderBy("id").Get(r)
-	if err != nil {
-		return web.Fail(err)
-	}
-	for _, unit := range units {
-		add("/guides/admission/"+unit.Slug, unit.UpdatedAt)
-	}
-	if cfg.Public.Learn.On {
-		if err := addLearn(r, cfg.Search.MinQuestions, add); err != nil {
-			return web.Fail(err)
+	set := urlset{NS: "http://www.sitemaps.org/schemas/sitemap/0.9", URLs: make([]url, len(pages))}
+	for i, page := range pages {
+		set.URLs[i].Loc = base + page.Path
+		if !page.Changed.IsZero() {
+			set.URLs[i].Changed = page.Changed.In(actions.Dhaka).Format(time.DateOnly)
 		}
 	}
-	if cfg.Public.Routines.On {
-		tracks, err := db.Select[routinePath](r, `select distinct l.slug as level, t.slug as track
-			from exam_routines er join tracks t on t.id = er.track_id join levels l on l.id = t.level_id where t.active order by 1, 2`)
-		if err != nil {
-			return web.Fail(err)
-		}
-		for _, t := range tracks {
-			add("/learn/"+t.Level+"/"+t.Track+"/routine", never)
-		}
-	}
-	if cfg.Public.Circulars.On {
-		add("/circulars", never)
-		list, err := model.Query[models.Circular]().WhereEq("published", true).
-			WhereGt("deadline", date.Now(r).AddDate(0, -6, 0)).OrderByDesc("deadline").Limit(2000).Get(r)
-		if err != nil {
-			return web.Fail(err)
-		}
-		for _, c := range list {
-			add(c.Path(), c.UpdatedAt)
-		}
-	}
-
 	body, err := xml.MarshalIndent(set, "", "  ")
 	if err != nil {
 		return web.Fail(err)
 	}
 
 	return web.Text(xml.Header+string(body)).WithHeader("Content-Type", "application/xml; charset=utf-8")
-}
-
-// addLearn adds the syllabus: every subject once, under its main address, with the chapters that have enough questions. The
-// pages above a subject are there when it is.
-func addLearn(r *web.Request, least int, add func(string, time.Time)) error {
-	list, err := seo.Chapters(r)
-	if err != nil {
-		return err
-	}
-	list = slices.DeleteFunc(slices.Clone(list), func(c seo.Chapter) bool { return c.Questions < least })
-	paths, err := seo.SubjectPaths(r)
-	if err != nil {
-		return err
-	}
-	groups, err := db.Select[struct {
-		SubjectID int64  `db:"subject_id"`
-		Level     string `db:"level"`
-		Track     string `db:"track"`
-	}](r, `select st.subject_id, l.slug as level, t.slug as track from subject_track st join tracks t on t.id = st.track_id
-		join levels l on l.id = t.level_id where t.active order by l.sort, l.id, t.sort, t.id`)
-	if err != nil {
-		return err
-	}
-
-	add("/learn", time.Time{})
-	filled, latest := map[int64]bool{}, map[int64]time.Time{}
-	for _, c := range list {
-		filled[c.SubjectID] = true
-		if c.Changed.After(latest[c.SubjectID]) {
-			latest[c.SubjectID] = c.Changed
-		}
-	}
-	seen := map[string]bool{}
-	for _, g := range groups {
-		for _, path := range []string{"/learn/" + g.Level, "/learn/" + g.Level + "/" + g.Track} {
-			if filled[g.SubjectID] && !seen[path] {
-				seen[path] = true
-				add(path, time.Time{})
-			}
-		}
-	}
-	var subject int64
-	for _, c := range list {
-		path := paths[c.SubjectID]
-		if path == "" {
-			continue // No active group studies it.
-		}
-		if c.SubjectID != subject {
-			subject = c.SubjectID
-			add(path, latest[subject])
-		}
-		add(fmt.Sprintf("%s/%d", path, c.Number), c.Changed)
-	}
-
-	return nil
 }
 
 // Robots tells search engines and AI assistants what they may read.
@@ -185,4 +55,17 @@ func Robots(r *web.Request) *web.Response {
 	}
 
 	return web.Text(seo.RobotsTxt(cfg.Search.Blocked, seo.Address(r, "/sitemap.xml")))
+}
+
+// Key shows Bing that whoever tells it about new pages owns the site.
+func Key(r *web.Request) *web.Response {
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if cfg.Search.IndexNowKey == "" {
+		return web.Abort(404)
+	}
+
+	return web.Text(cfg.Search.IndexNowKey)
 }

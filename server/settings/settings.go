@@ -513,11 +513,15 @@ type Search struct {
 	// GoogleCode and BingCode show Google Search Console and Bing Webmaster Tools whose site this is.
 	GoogleCode string `json:"google_code"`
 	BingCode   string `json:"bing_code"`
+	// Announce tells Bing and the search engines it shares with about new and changed pages, through IndexNow.
+	Announce bool `json:"announce"`
+	// IndexNowKey is made by the site and shown at /indexnow.txt. It is no secret.
+	IndexNowKey string `json:"indexnow_key"`
 }
 
 // DefaultSearch lets every robot in.
 func DefaultSearch() Search {
-	return Search{Samples: 10, MinQuestions: 3, Blocked: []string{}}
+	return Search{Samples: 10, MinQuestions: 3, Blocked: []string{}, Announce: true}
 }
 
 // Trial is the free taste of practice on the front page, before anyone makes an account.
