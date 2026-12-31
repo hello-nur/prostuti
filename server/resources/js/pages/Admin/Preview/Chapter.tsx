@@ -85,7 +85,7 @@ export default function Chapter({
                 </section>
             )}
 
-            <nav className="mt-8 grid grid-cols-2 gap-3" aria-label="Other chapters">
+            <nav className="mt-8 grid grid-cols-2 gap-2" aria-label="Other chapters">
                 {before?.has_reading ? <ChapterLink to={before} label="Previous chapter" query={query()} /> : <span />}
                 {after?.has_reading && <ChapterLink to={after} label="Next chapter" query={query()} end />}
             </nav>
@@ -107,10 +107,10 @@ function ChapterLink({
     return (
         <Link
             href={`/admin/preview/chapter/${to.id}${query}`}
-            className={`card p-4 hover:border-pri/60 ${end ? 'text-right' : ''}`}
+            className={`card px-3 py-2 hover:border-pri/60 ${end ? 'text-right' : ''}`}
         >
-            <span className="block text-sm text-mute">{label}</span>
-            <span className="font-semibold">
+            <span className="block text-xs text-mute">{label}</span>
+            <span className="mt-0.5 block truncate text-sm font-semibold">
                 {to.number}. {to.name}
             </span>
         </Link>
@@ -202,15 +202,15 @@ function Reader({
                         }
                     />
                 </div>
-                <nav className="mt-4 grid grid-cols-2 gap-3" aria-label="Lessons">
+                <nav className="mt-4 grid grid-cols-2 gap-2" aria-label="Lessons">
                     {at > 0 ? (
                         <button
                             type="button"
                             onClick={() => go(at - 1)}
-                            className="card p-3 text-left hover:border-pri/60 sm:p-4"
+                            className="card px-3 py-2 text-left hover:border-pri/60"
                         >
-                            <span className="block text-sm text-mute">← Previous lesson</span>
-                            <span className="font-semibold">{lessons[at - 2]?.name ?? 'Start of the chapter'}</span>
+                            <span className="block text-xs text-mute">← Previous lesson</span>
+                            <span className="mt-0.5 block truncate text-sm font-semibold">{lessons[at - 2]?.name ?? 'Start of the chapter'}</span>
                         </button>
                     ) : (
                         <span />
@@ -219,10 +219,10 @@ function Reader({
                         <button
                             type="button"
                             onClick={() => go(at + 1)}
-                            className="rounded-2xl bg-pri p-3 text-right text-pri-ink hover:brightness-110 sm:p-4"
+                            className="rounded-2xl bg-pri px-3 py-2 text-right text-pri-ink hover:brightness-110"
                         >
-                            <span className="block text-sm opacity-90">Next lesson →</span>
-                            <span className="font-semibold">{lessons[at].name}</span>
+                            <span className="block text-xs opacity-90">Next lesson →</span>
+                            <span className="mt-0.5 block truncate text-sm font-semibold">{lessons[at].name}</span>
                         </button>
                     )}
                 </nav>

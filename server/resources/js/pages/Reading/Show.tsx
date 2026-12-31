@@ -171,7 +171,7 @@ export default function Show({
                 </section>
             )}
 
-            <nav className="mt-8 grid grid-cols-2 gap-3" aria-label={t('Other chapters')}>
+            <nav className="mt-8 grid grid-cols-2 gap-2" aria-label={t('Other chapters')}>
                 {before?.has_reading ? <ChapterLink to={before} label={t('Previous chapter')} /> : <span />}
                 {after?.has_reading && <ChapterLink to={after} label={t('Next chapter')} end />}
             </nav>
@@ -181,9 +181,9 @@ export default function Show({
 
 function ChapterLink({ to, label, end = false }: { to: Neighbour; label: string; end?: boolean }) {
     return (
-        <Link href={`/read/${to.id}`} className={`card p-4 hover:border-pri/60 ${end ? 'text-right' : ''}`}>
-            <span className="block text-sm text-mute">{label}</span>
-            <span className="font-semibold">
+        <Link href={`/read/${to.id}`} className={`card px-3 py-2 hover:border-pri/60 ${end ? 'text-right' : ''}`}>
+            <span className="block text-xs text-mute">{label}</span>
+            <span className="mt-0.5 block truncate text-sm font-semibold">
                 {to.number}. {to.name}
             </span>
         </Link>
@@ -366,14 +366,14 @@ function Reader({
                         </button>
                     )
                 ) : (
-                    <nav className="mt-4 grid grid-cols-2 gap-3" aria-label={t('Lessons')}>
+                    <nav className="mt-4 grid grid-cols-2 gap-2" aria-label={t('Lessons')}>
                         <LessonLink
                             href={address(at - 1)}
                             onOpen={() => go(at - 1)}
-                            className="card p-3 hover:border-pri/60 sm:p-4"
+                            className="card px-3 py-2 hover:border-pri/60"
                         >
-                            <span className="block text-sm text-mute">← {t('Previous lesson')}</span>
-                            <span className="font-semibold">{lessons[at - 2]?.name ?? t('Start of the chapter')}</span>
+                            <span className="block text-xs text-mute">← {t('Previous lesson')}</span>
+                            <span className="mt-0.5 block truncate text-sm font-semibold">{lessons[at - 2]?.name ?? t('Start of the chapter')}</span>
                         </LessonLink>
                         {at < lessons.length ? (
                             <LessonLink
@@ -382,17 +382,17 @@ function Reader({
                                     finishLesson(chapter.id, lessons[at - 1].name);
                                     go(at + 1);
                                 }}
-                                className="rounded-2xl bg-pri p-3 text-right text-pri-ink hover:brightness-110 sm:p-4"
+                                className="rounded-2xl bg-pri px-3 py-2 text-right text-pri-ink hover:brightness-110"
                             >
-                                <span className="block text-sm opacity-90">{t('Next lesson')} →</span>
-                                <span className="font-semibold">{lessons[at].name}</span>
+                                <span className="block text-xs opacity-90">{t('Next lesson')} →</span>
+                                <span className="mt-0.5 block truncate text-sm font-semibold">{lessons[at].name}</span>
                             </LessonLink>
                         ) : (
                             <button
                                 type="button"
                                 disabled={finished.includes(lessons[at - 1].name)}
                                 onClick={() => finishLesson(chapter.id, lessons[at - 1].name)}
-                                className="btn-pri p-3 sm:p-4"
+                                className="btn-pri px-3 py-2 text-sm"
                             >
                                 ✓ {t('I have read this lesson')}
                             </button>
