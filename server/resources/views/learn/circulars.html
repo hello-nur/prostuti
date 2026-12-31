@@ -1,40 +1,40 @@
 {{template "learn.layout" .}}
 
 {{define "content"}}
-<h1 class="text-2xl font-bold">Admission and job circulars · <span lang="bn">ভর্তি ও চাকরির বিজ্ঞপ্তি</span></h1>
-<p class="mt-1 text-mute">Open circulars, the one closing soonest first. Always check the official link before you apply.</p>
+<h1 class="text-2xl font-bold">{{.Say "Admission and job circulars" "ভর্তি ও চাকরির বিজ্ঞপ্তি"}}</h1>
+{{template "learn.intro" .Intro}}
 <form method="get" action="/circulars" class="mt-4 flex flex-wrap items-end gap-2 text-sm">
     <label class="block">
-        <span class="text-mute">Group · বিভাগ</span>
+        <span class="text-mute">{{.Say "Group" "বিভাগ"}}</span>
         <select name="track" class="field mt-1">
-            <option value="all">All groups · সব</option>
+            <option value="all">{{.Say "All groups" "সব"}}</option>
             {{range .Tracks}}<option value="{{.Slug}}"{{if .Selected}} selected{{end}}>{{.Name}}</option>{{end}}
         </select>
     </label>
     <label class="block">
-        <span class="text-mute">Kind · ধরন</span>
+        <span class="text-mute">{{.Say "Kind" "ধরন"}}</span>
         <select name="kind" class="field mt-1">
-            <option value="">Both · দুটোই</option>
-            <option value="admission"{{if eq .Kind "admission"}} selected{{end}}>Admission · ভর্তি</option>
-            <option value="job"{{if eq .Kind "job"}} selected{{end}}>Job · চাকরি</option>
+            <option value="">{{.Say "Both" "দুটোই"}}</option>
+            <option value="admission"{{if eq .Kind "admission"}} selected{{end}}>{{.Say "Admission" "ভর্তি"}}</option>
+            <option value="job"{{if eq .Kind "job"}} selected{{end}}>{{.Say "Job" "চাকরি"}}</option>
         </select>
     </label>
-    <button class="btn-soft px-4 py-2">Show · দেখাও</button>
+    <button class="btn-soft px-4 py-2">{{.Say "Show" "দেখাও"}}</button>
 </form>
 {{if .Upcoming}}
 <section class="mt-6" aria-labelledby="exam-dates">
-    <h2 id="exam-dates" class="text-lg font-semibold">Exam dates · <span lang="bn">পরীক্ষার তারিখ</span></h2>
+    <h2 id="exam-dates" class="text-lg font-semibold">{{.Say "Exam dates" "পরীক্ষার তারিখ"}}</h2>
     <ul class="card mt-2 divide-y divide-line">
         {{range .Upcoming}}
             <li class="flex flex-wrap items-baseline justify-between gap-x-4 p-4">
                 <a href="{{.Path}}" class="font-semibold hover:text-pri">{{.TitleEn}} <span class="block font-normal" lang="bn">{{.TitleBn}}</span></a>
-                <span class="text-sm">{{.Exam}}{{if .DatesTentative}} <span class="text-warn">(may change · বদলাতে পারে)</span>{{end}}</span>
+                <span class="text-sm">{{.Exam}}{{if .DatesTentative}} <span class="text-warn">({{$.Say "may change" "বদলাতে পারে"}})</span>{{end}}</span>
             </li>
         {{end}}
     </ul>
-    <p class="mt-2 text-sm"><a href="{{if .SignedIn}}/exam-calendar{{else}}/register{{end}}" class="text-pri hover:underline">Get a reminder before your exam · <span lang="bn">পরীক্ষার আগে রিমাইন্ডার নাও</span> →</a></p>
+    <p class="mt-2 text-sm"><a href="{{if .SignedIn}}/exam-calendar{{else}}/register{{end}}" class="text-pri hover:underline">{{.Say "Get a reminder before your exam" "পরীক্ষার আগে রিমাইন্ডার নাও"}} →</a></p>
 </section>
-<h2 class="mt-8 text-lg font-semibold">Open for applications · <span lang="bn">আবেদন চলছে</span></h2>
+<h2 class="mt-8 text-lg font-semibold">{{.Say "Open for applications" "আবেদন চলছে"}}</h2>
 {{end}}
 {{if .Circulars.Items}}
 <ul class="card mt-2 divide-y divide-line">
@@ -42,18 +42,18 @@
         <li class="p-4">
             <a href="{{.Path}}" class="font-semibold hover:text-pri">{{.TitleEn}}</a>
             <span class="block" lang="bn">{{.TitleBn}}</span>
-            <span class="mt-1 block text-sm text-mute">{{.KindEn}} · {{.Organisation}} · Apply by {{.Deadline}}{{if le .DaysLeft 3}} · <b class="text-warn">closing soon</b>{{end}}{{if .Exam}} · Exam {{.Exam}}{{end}}</span>
+            <span class="mt-1 block text-sm text-mute">{{$.Say .KindEn .KindBn}} · {{.Organisation}} · {{$.Say "Apply by" "আবেদনের শেষ সময়"}} {{.Deadline}}{{if le .DaysLeft 3}} · <b class="text-warn">{{$.Say "closing soon" "সময় প্রায় শেষ"}}</b>{{end}}{{if .Exam}} · {{$.Say "Exam" "পরীক্ষা"}} {{.Exam}}{{end}}</span>
         </li>
     {{end}}
 </ul>
 {{with .Circulars}}{{if gt .LastPage 1}}
 <nav class="mt-6 flex items-center justify-between text-sm" aria-label="Pages">
-    <span>{{if .PreviousPageURL}}<a href="{{.PreviousPageURL}}" class="btn-soft py-2">← Previous</a>{{end}}</span>
-    <span class="text-mute">Page {{.CurrentPage}} of {{.LastPage}}</span>
-    <span>{{if .NextPageURL}}<a href="{{.NextPageURL}}" class="btn-soft py-2">Next →</a>{{end}}</span>
+    <span>{{if .PreviousPageURL}}<a href="{{.PreviousPageURL}}" class="btn-soft py-2">← {{$.Say "Previous" "আগের পাতা"}}</a>{{end}}</span>
+    <span class="text-mute">{{.CurrentPage}} / {{.LastPage}}</span>
+    <span>{{if .NextPageURL}}<a href="{{.NextPageURL}}" class="btn-soft py-2">{{$.Say "Next" "পরের পাতা"}} →</a>{{end}}</span>
 </nav>
 {{end}}{{end}}
 {{else}}
-<p class="card mt-6 p-6 text-center text-mute">No open circulars for this choice right now. · <span lang="bn">এই মুহূর্তে কোনো বিজ্ঞপ্তি নেই।</span></p>
+<p class="card mt-6 p-6 text-center text-mute">{{.Say "No open circulars for this choice right now." "এই মুহূর্তে কোনো বিজ্ঞপ্তি নেই।"}}</p>
 {{end}}
 {{end}}

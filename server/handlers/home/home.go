@@ -13,6 +13,8 @@ import (
 	"app/actions"
 	"app/handlers/trials"
 	"app/models"
+	"app/publicpage"
+	"app/seo"
 	"app/settings"
 )
 
@@ -41,7 +43,7 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	stats, err := cache.Remember(r, "home:stats", 10*time.Minute, count)
+	stats, err := StatsOf(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -68,7 +70,15 @@ func Show(r *web.Request) *web.Response {
 		}
 	}
 
+	about := seo.About{Path: "/", Values: seo.Blanks{
+		"questions": seo.Count(stats.Questions), "chapters": seo.Count(stats.Chapters), "subjects": seo.Count(stats.Subjects),
+	}}
+	own := publicpage.Describe(r, "home", about, func(p publicpage.Page, own seo.Words) publicpage.Words {
+		return words(p, own, cfg, stats, classes, chosen)
+	})
+
 	return inertia.Render("Home", inertia.Props{
+		"about":     own.Intro.Paragraphs(),
 		"stats":     stats,
 		"classes":   classes,
 		"chosen":    chosen,
@@ -78,6 +88,63 @@ func Show(r *web.Request) *web.Response {
 		"learn":     cfg.Public.Learn.On,
 		"battles":   cfg.Battles.On,
 	})
+}
+
+// words are what the page says before the browser draws it, in the order of resources/js/pages/Home.tsx.
+func words(p publicpage.Page, own seo.Words, cfg settings.Settings, stats Stats, classes []trials.Class, chosen string) publicpage.Words {
+	w := publicpage.Words{
+		Heading: p.T("Read, practise,"), Lines: []string{p.T("move ahead.")}, Lead: p.T("Choose your class and see what is inside."),
+	}
+	if cfg.Trial.On {
+		w.Heading, w.Lines = p.T("{0} questions.", cfg.Trial.Questions), []string{p.T("Can you do it?")}
+		w.Lead = p.T("{0} questions from Class 1 to BCS, free and with no account.", seo.Count(stats.Questions))
+	}
+	add := func(blocks ...publicpage.Block) { w.Blocks = append(w.Blocks, blocks...) }
+	add(publicpage.Block{Heading: p.T("What is Prostuti?"), Text: own.Intro.Paragraphs()})
+	if cfg.Lab.OpenToVisitors() {
+		add(publicpage.Block{
+			Heading: p.T("Do the experiment yourself."),
+			Text:    []string{p.T("Chemistry, physics, biology and higher math in a 3D lab, for SSC, HSC and admission. No account needed.")},
+			Items:   []publicpage.Item{{Title: p.T("Open the 3D lab"), Href: "/try-lab"}},
+		})
+	}
+	list, subjects := publicpage.Block{Heading: p.T("Your class")}, publicpage.Block{}
+	for _, c := range classes {
+		item := publicpage.Item{Title: p.Say(c.Name.En, c.Name.Bn), Text: p.T("{0} questions", seo.Count(c.Questions))}
+		if cfg.Public.Learn.On {
+			item.Href = "/learn/" + c.Level
+		}
+		list.Items = append(list.Items, item)
+		if c.Slug != chosen {
+			continue
+		}
+		subjects.Heading = p.T("Ready for {0}", item.Title)
+		for _, s := range c.Subjects {
+			line := publicpage.Item{Title: p.Say(s.Name.En, s.Name.Bn), Text: p.T("{0} questions", seo.Count(s.Questions))}
+			if cfg.Public.Learn.On {
+				line.Href = s.Href
+			}
+			subjects.Items = append(subjects.Items, line)
+		}
+	}
+	add(list, subjects,
+		publicpage.Block{
+			Heading: p.T("With a free account, the fun part starts."),
+			Text:    []string{p.T("Play your friends, keep your streak, and see your rank.")},
+		},
+		publicpage.Block{Heading: p.T("You can see where a question comes from."), Text: []string{p.T("AI writes many of our questions, and a label tells you which. Teachers have not checked most of them yet, so if an answer looks wrong, compare it with your textbook and report it in one tap.")}},
+		publicpage.Block{
+			Heading: p.T("Studying here is free."), Text: []string{p.T("All you need is a mobile number and a password.")},
+			Items: []publicpage.Item{{Title: p.T("Open my free account"), Href: "/register"}},
+		},
+	)
+
+	return w
+}
+
+// StatsOf counts what the site has. The count is up to ten minutes old.
+func StatsOf(ctx context.Context) (Stats, error) {
+	return cache.Remember(ctx, "home:stats", 10*time.Minute, count)
 }
 
 func count(ctx context.Context) (Stats, error) {

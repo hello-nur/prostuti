@@ -1,0 +1,191 @@
+[
+    {
+        "key": "home",
+        "title_bn": "ফ্রি MCQ ও মডেল টেস্ট: ১ম শ্রেণি থেকে BCS | {site}",
+        "title_en": "Free MCQ practice, Class 1 to HSC, admission, BCS | {site}",
+        "description_bn": "বাংলাদেশের শিক্ষার্থীদের জন্য উত্তরসহ {questions}টি প্রশ্ন: ১ম শ্রেণি থেকে এসএসসি, এইচএসসি, বিশ্ববিদ্যালয় ভর্তি, বিসিএস ও ব্যাংক। অ্যাকাউন্ট ছাড়াই শুরু করো।",
+        "description_en": "{questions} questions with answers for students in Bangladesh: Class 1 to SSC, HSC, university admission, BCS and bank jobs. Start free, with no account.",
+        "intro_bn": "{site} ({site_bn}) বাংলাদেশের শিক্ষার্থীদের জন্য একটি ফ্রি পরীক্ষার প্রস্তুতির ওয়েবসাইট। ১ম শ্রেণি থেকে এসএসসি ও এইচএসসি, বিশ্ববিদ্যালয় ভর্তি এবং বিসিএস, ব্যাংক, প্রাথমিক শিক্ষক ও শিক্ষক নিবন্ধন পরীক্ষার জন্য অধ্যায় ধরে এমসিকিউ অনুশীলন করা যায়।\n\nএখন এখানে {subjects}টি বিষয়ের {chapters}টি অধ্যায়ে {questions}টি প্রশ্ন আছে। প্রতিটি অধ্যায়ের কয়েকটি প্রশ্ন উত্তরসহ অ্যাকাউন্ট ছাড়াই পড়া যায়। ফ্রি অ্যাকাউন্ট খুললে অনুশীলন, মডেল টেস্ট, স্কোর ও অগ্রগতি জমা থাকে।\n\nঅনেক প্রশ্ন এআই দিয়ে লেখা, আর কোনটি এআইয়ের লেখা তা প্রশ্নের সঙ্গে জানানো হয়। উত্তর ভুল মনে হলে পাঠ্যবইয়ের সঙ্গে মিলিয়ে নাও এবং এক চাপে জানাও।",
+        "intro_en": "{site} ({site_bn}) is a free exam preparation website for students in Bangladesh. It has chapter-by-chapter MCQ practice for Class 1 to SSC and HSC, university admission, and BCS, bank, primary teacher and teacher registration (NTRCA) exams.\n\nIt now has {questions} questions in {chapters} chapters of {subjects} subjects. Anyone can read some questions of each chapter with answers, without an account. A free account keeps your practice, mock tests, score and progress.\n\nAI writes many of the questions, and a label tells you which. If an answer looks wrong, compare it with your textbook and report it in one tap."
+    },
+    {
+        "key": "learn",
+        "title_bn": "অধ্যায়ভিত্তিক ফ্রি MCQ: SSC, HSC, ভর্তি ও চাকরি | {site}",
+        "title_en": "Free chapter-wise MCQs: SSC, HSC, admission, jobs | {site}",
+        "description_bn": "১ম থেকে ৮ম শ্রেণি, এসএসসি, এইচএসসি, বিশ্ববিদ্যালয় ভর্তি ও চাকরির পরীক্ষার অধ্যায়ভিত্তিক বহুনির্বাচনি প্রশ্ন, উত্তরসহ। শ্রেণি বা পরীক্ষা বেছে নাও।",
+        "description_en": "Chapter-wise MCQs with answers for Class 1–8, SSC, HSC, university admission and job exams in Bangladesh. Choose your class or exam.",
+        "intro_bn": "তোমার শ্রেণি বা পরীক্ষা বেছে নাও। প্রতিটি অধ্যায়ের সিলেবাস এবং উত্তরসহ নমুনা প্রশ্ন দেখতে পাবে।",
+        "intro_en": "Pick your class or exam to see the syllabus and sample questions with answers."
+    },
+    {
+        "key": "level",
+        "title_bn": "{class} MCQ: বিষয় ও অধ্যায় ধরে ফ্রি অনুশীলন | {site}",
+        "title_en": "{class} MCQs by subject and chapter, free | {site}",
+        "description_bn": "{class_en}: {class} শিক্ষার্থীদের জন্য ফ্রি বহুনির্বাচনি প্রশ্ন (MCQ), উত্তরসহ। বিভাগ, বিষয় ও অধ্যায় বেছে অনুশীলন করো।",
+        "description_en": "Free {class} MCQs with answers and explanations. Choose your group, subject and chapter, and practise on your phone or computer.",
+        "intro_bn": "তোমার বিভাগ, শ্রেণি বা ইউনিট বেছে নাও।",
+        "intro_en": "Choose your group, class or unit."
+    },
+    {
+        "key": "track",
+        "title_bn": "{group}: বিষয়ভিত্তিক ফ্রি MCQ | {site}",
+        "title_en": "{group}: free MCQs by subject | {site}",
+        "description_bn": "{group} ({group_en}): {subjects}টি বিষয়ের অধ্যায়ভিত্তিক ফ্রি MCQ, উত্তরসহ। বিষয় বেছে নিয়ে অধ্যায় ধরে অনুশীলন করো।",
+        "description_en": "{group}: free chapter-wise MCQs in {subjects} subjects, with answers. Choose a subject and practise chapter by chapter.",
+        "intro_bn": "সব বিষয়, অধ্যায় ধরে, ফ্রি এমসিকিউসহ।",
+        "intro_en": "Every subject, chapter by chapter, with free MCQs."
+    },
+    {
+        "key": "subject",
+        "title_bn": "{subject} MCQ: সব অধ্যায়, {class} | {site}",
+        "title_en": "{subject} MCQ: every chapter, {class} | {site}",
+        "description_bn": "{subject} ({class_en} {subject_en}): {chapters}টি অধ্যায়ের {questions}টি MCQ, উত্তরসহ। অধ্যায় ধরে ফ্রি অনুশীলন করো।",
+        "description_en": "{subject} ({class}): {questions} MCQs in {chapters} chapters, with answers. Practise free, chapter by chapter.",
+        "intro_bn": "উত্তরসহ নমুনা এমসিকিউ দেখতে একটি অধ্যায় খোলো।",
+        "intro_en": "Open a chapter for sample MCQs with answers."
+    },
+    {
+        "key": "chapter",
+        "title_bn": "{chapter} MCQ: {subject} অধ্যায় {number}, {class} | {site}",
+        "title_en": "{chapter} MCQ: {subject} chapter {number}, {class} | {site}",
+        "description_bn": "{chapter} ({chapter_en}) অধ্যায়ের MCQ ও উত্তর। {class} {subject}, অধ্যায় {number} ({class_en} {subject_en})। {questions}টি প্রশ্ন ফ্রি অনুশীলন করো।",
+        "description_en": "{chapter}: MCQs with answers. {subject}, chapter {number}, {class}. Practise all {questions} questions free.",
+        "intro_bn": "এই অধ্যায়ে {questions}টি প্রশ্ন আছে। এখানে উত্তরসহ {shown}টি দেওয়া হলো।",
+        "intro_en": "{questions} questions in this chapter. Here are {shown} with answers."
+    },
+    {
+        "key": "routine",
+        "title_bn": "{group} পরীক্ষার রুটিন | {site}",
+        "title_en": "{group} exam routine | {site}",
+        "description_bn": "{group} পরীক্ষার রুটিন: প্রতিটি পত্রের তারিখ ও সময়, বাংলাদেশ সময় অনুযায়ী, আর ফ্রি প্রস্তুতি।",
+        "description_en": "{group} exam routine: the date and time of every paper in Bangladesh time, and free practice for it.",
+        "intro_bn": "তারিখ ও সময় বাংলাদেশ সময় অনুযায়ী। যে পরীক্ষা শুরু হয়ে গেছে তা এখানে থাকে না।",
+        "intro_en": "Dates and times are Bangladesh time. Papers drop off once they start."
+    },
+    {
+        "key": "circulars",
+        "title_bn": "ভর্তি ও চাকরির বিজ্ঞপ্তি, পরীক্ষার তারিখ | {site}",
+        "title_en": "University admission and job circulars, exam dates | {site}",
+        "description_bn": "বিশ্ববিদ্যালয় ভর্তি ও চাকরির চলমান বিজ্ঞপ্তি: আবেদনের শেষ সময়, পরীক্ষার তারিখ ও অফিসিয়াল লিংক এক জায়গায়, সঙ্গে ফ্রি প্রস্তুতি।",
+        "description_en": "Open university admission and job circulars in Bangladesh: deadlines, exam dates and official links in one place, with free practice for each exam.",
+        "intro_bn": "চলমান বিজ্ঞপ্তি, যেটির সময় আগে শেষ সেটি আগে। আবেদনের আগে অফিসিয়াল লিংক দেখে নাও।",
+        "intro_en": "Open circulars, the one closing soonest first. Always check the official link before you apply."
+    },
+    {
+        "key": "circular",
+        "title_bn": "{circular}: আবেদন ও পরীক্ষার তারিখ | {site}",
+        "title_en": "{circular}: application and exam dates | {site}",
+        "description_bn": "{circular} ({organisation}): আবেদনের শেষ সময় {deadline}। পরীক্ষার তারিখ, অফিসিয়াল লিংক ও ফ্রি প্রস্তুতি।",
+        "description_en": "{circular} ({organisation}): apply by {deadline}. Exam date, official link and free practice.",
+        "intro_bn": "",
+        "intro_en": ""
+    },
+    {
+        "key": "guides",
+        "title_bn": "পরীক্ষার গাইড: নম্বরের ভাগ, সময় ও প্রস্তুতি | {site}",
+        "title_en": "Exam guides for Bangladesh: marks, time and preparation | {site}",
+        "description_bn": "এসএসসি, এইচএসসি, বিশ্ববিদ্যালয় ভর্তি, বিসিএস, ব্যাংক, প্রাথমিক শিক্ষক ও এনটিআরসিএ পরীক্ষার নম্বরের ভাগ ও প্রস্তুতির গাইড।",
+        "description_en": "Guides to the marks and preparation for SSC, HSC, university admission, BCS, bank, primary teacher and NTRCA exams in Bangladesh.",
+        "intro_bn": "কোন পরীক্ষায় কত নম্বর, কত সময় আর কীভাবে প্রস্তুতি নেবে, সব এক জায়গায়। প্রতিটি গাইডের নিচে তথ্যের উৎস দেওয়া আছে।",
+        "intro_en": "How many marks and how much time each exam has, and how to prepare for it. Each guide lists its sources."
+    },
+    {
+        "key": "guide",
+        "title_bn": "{guide} | {site}",
+        "title_en": "{guide_en} | {site}",
+        "description_bn": "{summary}",
+        "description_en": "{summary}",
+        "intro_bn": "",
+        "intro_en": ""
+    },
+    {
+        "key": "unit",
+        "title_bn": "{unit} ভর্তি পরীক্ষা: নম্বর, সময় ও বিষয় | {site}",
+        "title_en": "{unit} admission test: questions, time and subjects | {site}",
+        "description_bn": "{unit} ভর্তি পরীক্ষায় {questions}টি প্রশ্ন, সময় {minutes} মিনিট। কোন কোন বিষয় থেকে প্রশ্ন আসে দেখো আর ফ্রি অনুশীলন করো।",
+        "description_en": "The {unit} admission test has {questions} questions in {minutes} minutes. See which subjects it covers and practise free.",
+        "intro_bn": "",
+        "intro_en": ""
+    },
+    {
+        "key": "lab",
+        "title_bn": "ফ্রি ৩ডি বিজ্ঞান ল্যাব: রসায়ন, পদার্থ ও জীববিজ্ঞান | {site}",
+        "title_en": "Free 3D science lab for SSC, HSC and admission | {site}",
+        "description_bn": "এসএসসি, এইচএসসি ও ভর্তির জন্য ফ্রি ৩ডি বিজ্ঞান ল্যাব। রাসায়নিক মেশাও, দোলক দোলাও, কোষের ভেতরটা দেখো। অ্যাকাউন্ট ছাড়াই চেষ্টা করা যায়।",
+        "description_en": "Mix chemicals, swing a pendulum and look inside a cell in a free 3D lab for SSC, HSC and admission students. No account needed.",
+        "intro_bn": "",
+        "intro_en": ""
+    },
+    {
+        "key": "parents",
+        "title_bn": "সন্তানের পড়াশোনার সাপ্তাহিক খবর, ফ্রি | {site}",
+        "title_en": "Follow your child’s study every week, free | {site}",
+        "description_bn": "আপনার সন্তান এ সপ্তাহে কত দিন পড়েছে, কোন অধ্যায় আয়ত্ত করেছে আর কত প্রশ্নের ঠিক উত্তর দিয়েছে, ফ্রি সাপ্তাহিক সারসংক্ষেপে দেখুন।",
+        "description_en": "See how many days your child studied this week, which chapters they mastered and how many answers were right, in a free weekly summary.",
+        "intro_bn": "",
+        "intro_en": ""
+    },
+    {
+        "key": "teachers",
+        "title_bn": "শিক্ষকদের জন্য ফ্রি হোমওয়ার্ক ও প্রশ্নপত্র তৈরি | {site}",
+        "title_en": "Free homework and question papers for teachers | {site}",
+        "description_bn": "ক্লাস খুলুন, অধ্যায় বেছে হোমওয়ার্ক দিন, নম্বর সঙ্গে সঙ্গে দেখুন এবং স্কুলের নামসহ প্রশ্নপত্র প্রিন্ট করুন। শুরু করা ফ্রি।",
+        "description_en": "Open a class, set homework from any chapter, see the marks at once, and print question papers with your school’s name. Free to start.",
+        "intro_bn": "",
+        "intro_en": ""
+    },
+    {
+        "key": "help",
+        "title_bn": "সাহায্য: সাধারণ প্রশ্নের উত্তর | {site}",
+        "title_en": "Help: answers to common questions | {site}",
+        "description_bn": "অ্যাকাউন্ট, অনুশীলন, মডেল টেস্ট ও অগ্রগতি নিয়ে সাধারণ প্রশ্নের উত্তর।",
+        "description_en": "Answers to common questions about accounts, practice, mock tests and progress.",
+        "intro_bn": "",
+        "intro_en": ""
+    },
+    {
+        "key": "contact",
+        "title_bn": "যোগাযোগ | {site}",
+        "title_en": "Contact us | {site}",
+        "description_bn": "অ্যাকাউন্ট না থাকলে বা সাইন ইন করতে না পারলে এখান থেকে আমাদের লিখুন। আপনার মোবাইল নম্বর বা ইমেইলে উত্তর দেব।",
+        "description_en": "Write to us if you have no account or cannot sign in. We reply to your mobile number or email.",
+        "intro_bn": "",
+        "intro_en": ""
+    },
+    {
+        "key": "privacy",
+        "title_bn": "গোপনীয়তা নীতি | {site}",
+        "title_en": "Privacy policy | {site}",
+        "description_bn": "{site} কোন তথ্য রাখে, কেন রাখে এবং তুমি কীভাবে তা দেখতে বা মুছতে পারো।",
+        "description_en": "What {site} keeps about you, why, and how you can see or delete it.",
+        "intro_bn": "",
+        "intro_en": ""
+    },
+    {
+        "key": "terms",
+        "title_bn": "ব্যবহারের শর্তাবলি | {site}",
+        "title_en": "Terms of use | {site}",
+        "description_bn": "{site} ব্যবহারের নিয়ম ও শর্তাবলি।",
+        "description_en": "The rules for using {site}.",
+        "intro_bn": "",
+        "intro_en": ""
+    },
+    {
+        "key": "register",
+        "title_bn": "ফ্রি অ্যাকাউন্ট খোলো | {site}",
+        "title_en": "Create a free account | {site}",
+        "description_bn": "একটি মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে ফ্রি অ্যাকাউন্ট খোলো। অনুশীলন, মডেল টেস্ট ও অগ্রগতি জমা থাকবে।",
+        "description_en": "Open a free account with a mobile number and a password. Your practice, mock tests and progress are saved.",
+        "intro_bn": "",
+        "intro_en": ""
+    },
+    {
+        "key": "login",
+        "title_bn": "সাইন ইন | {site}",
+        "title_en": "Sign in | {site}",
+        "description_bn": "{site} অ্যাকাউন্টে সাইন ইন করে পড়া চালিয়ে যাও।",
+        "description_en": "Sign in to your {site} account and carry on studying.",
+        "intro_bn": "",
+        "intro_en": ""
+    }
+]

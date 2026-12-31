@@ -1,0 +1,27 @@
+{{template "learn.layout" .}}
+
+{{define "content"}}
+{{with .Unit}}
+<p class="text-sm font-semibold text-pri" lang="bn">{{.University}}</p>
+<h1 class="mt-1 text-2xl font-bold"><span lang="bn">{{.Title}}</span>{{$.Say " admission test" " ভর্তি পরীক্ষা"}}</h1>
+<dl class="card mt-6 grid gap-3 p-5 text-sm sm:grid-cols-3">
+    <div><dt class="text-mute">{{$.Say "Questions" "প্রশ্ন"}}</dt><dd class="font-medium">{{.Questions}}</dd></div>
+    <div><dt class="text-mute">{{$.Say "Time" "সময়"}}</dt><dd class="font-medium">{{.Minutes}} {{$.Say "minutes" "মিনিট"}}</dd></div>
+    <div><dt class="text-mute">{{$.Say "Cut for a wrong answer" "ভুল উত্তরে কাটা যায়"}}</dt><dd class="font-medium">{{if eq $.Negative "0"}}{{$.Say "Nothing" "কাটা যায় না"}}{{else}}{{$.Negative}}{{end}}</dd></div>
+</dl>
+<p class="mt-2 text-sm text-mute">{{$.Say "This is about the MCQ part, as in recent tests. A new circular can change it." "এটি বহুনির্বাচনি অংশের হিসাব, সাম্প্রতিক পরীক্ষা অনুযায়ী। নতুন বিজ্ঞপ্তিতে বদলাতে পারে।"}}</p>
+{{end}}
+{{if .Subjects}}
+<section class="mt-8">
+    <h2 class="text-lg font-semibold">{{.Say "Subjects to study" "যে বিষয়গুলো পড়বে"}}</h2>
+    <p class="mt-1 text-sm text-mute">{{.Say "Which ones you answer depends on your group and the circular." "কোনগুলোর উত্তর দেবে তা তোমার বিভাগ ও বিজ্ঞপ্তির উপর নির্ভর করে।"}}</p>
+    <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+        {{range .Subjects}}<li class="card px-4 py-3 text-sm">{{if .Path}}<a href="{{.Path}}" class="text-pri hover:underline">{{.Name}}</a>{{else}}{{.Name}}{{end}}</li>{{end}}
+    </ul>
+</section>
+{{end}}
+<p class="mt-8 flex flex-wrap gap-3">
+    <a href="/admission/{{.Unit.Slug}}" class="btn-pri px-5 py-3">{{.Say "Take a free mock test" "ফ্রি মডেল টেস্ট দাও"}}</a>
+    {{with .Unit.Link}}<a href="{{.}}" rel="noopener nofollow" target="_blank" class="btn-soft px-5 py-3">{{$.Say "Official admission site" "অফিসিয়াল ভর্তির সাইট"}} ↗</a>{{end}}
+</p>
+{{end}}

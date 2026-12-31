@@ -1,6 +1,6 @@
-import { Head } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import Flash from '@/components/Flash';
+import PageTitle from '@/components/PageTitle';
 import { t } from '@/lib/lang';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
 
@@ -44,7 +44,7 @@ export default function AuthShell({
 }) {
     return (
         <div className="flex min-h-dvh flex-col">
-            <Head title={t('{0} · Prostuti', title)} />
+            <PageTitle title={title} />
             <SiteHeader />
 
             <div className="flex-1 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">

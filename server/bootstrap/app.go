@@ -10,11 +10,13 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
+	"go.laravel.com/head"
 	"go.laravel.com/inertia"
 	"go.laravel.com/middleware"
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/arrivals"
 	"app/assets"
 	"app/commands"
 	"app/database/migrations"
@@ -54,6 +56,7 @@ func Options() laravel.Options {
 			m.Global.Append(assets.Middleware{})
 			m.Global.Append(assets.JSON{})
 
+			m.Web.Append(arrivals.Count{})
 			m.Web.Append(links.Seal{})
 			m.Web.Append(auth.Session[models.User]{})
 			m.Web.Append(gate.LoginAs{})
@@ -77,6 +80,8 @@ func Options() laravel.Options {
 			},
 		},
 
+		// Search engines keep pages that show an error out of their results.
+		Head:  head.Config{Errors: func(int) head.Head { return head.Head{Robots: "noindex"} }},
 		Views: resources.Views,
 		Users: []laravel.UserProvider{laravel.Users[models.User](models.Users{})},
 

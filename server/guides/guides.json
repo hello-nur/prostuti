@@ -1,0 +1,139 @@
+[
+    {
+        "slug": "about",
+        "practice": "/learn",
+        "title_bn": "{site_bn} সম্পর্কে",
+        "title_en": "About {site}",
+        "description_bn": "{site} বাংলাদেশের শিক্ষার্থীদের ফ্রি পরীক্ষার প্রস্তুতির ওয়েবসাইট। কী আছে, প্রশ্ন কোথা থেকে আসে আর কীভাবে ভুল জানাবে, পড়ো।",
+        "description_en": "{site} is a free exam preparation website for students in Bangladesh. Read what it holds, where the questions come from and how to report a mistake.",
+        "sources": []
+    },
+    {
+        "slug": "ssc",
+        "practice": "/learn/ssc",
+        "title_bn": "এসএসসি পরীক্ষার গাইড",
+        "title_en": "SSC exam guide",
+        "description_bn": "এসএসসি পরীক্ষায় কোন বিষয়ে কত নম্বর, সৃজনশীল, সংক্ষিপ্ত ও বহুনির্বাচনির ভাগ, গ্রেড আর প্রস্তুতির উপায়।",
+        "description_en": "SSC marks for each subject, the split between creative, short and MCQ questions, the grades and how to prepare.",
+        "sources": [
+            {
+                "name": "NCTB (official)",
+                "link": "https://nctb.gov.bd/pages/notices"
+            },
+            {
+                "name": "Shikkhaweb, SSC 2027",
+                "link": "https://www.shikkhaweb.com/ssc/2027/science"
+            },
+            {
+                "name": "Jago News, SSC changes",
+                "link": "https://www.jagonews24.com/education/news/1053999"
+            }
+        ]
+    },
+    {
+        "slug": "hsc",
+        "practice": "/learn/hsc",
+        "title_bn": "এইচএসসি পরীক্ষার গাইড",
+        "title_en": "HSC exam guide",
+        "description_bn": "এইচএসসি পরীক্ষায় প্রতি পত্রে সৃজনশীল, বহুনির্বাচনি ও ব্যবহারিকে কত নম্বর, আর কীভাবে প্রস্তুতি নেবে।",
+        "description_en": "HSC marks for each paper: creative, MCQ and practical, and how to prepare.",
+        "sources": [
+            {
+                "name": "NCTB (official)",
+                "link": "https://nctb.gov.bd/pages/notices"
+            },
+            {
+                "name": "Shikkhaweb, HSC 2027",
+                "link": "https://www.shikkhaweb.com/hsc/2027/syllabus/economics"
+            },
+            {
+                "name": "All Result BD, HSC 2027",
+                "link": "https://allresultbd.com/hsc-short-syllabus/"
+            }
+        ]
+    },
+    {
+        "slug": "bcs",
+        "practice": "/learn/jobs/job-bcs",
+        "title_bn": "বিসিএস পরীক্ষার গাইড",
+        "title_en": "BCS exam guide",
+        "description_bn": "বিসিএস প্রিলিমিনারির ১০ বিষয়ে কত নম্বর, লিখিত ৯০০ ও মৌখিক ১০০ নম্বরের ভাগ, নেগেটিভ মার্ক আর প্রস্তুতির উপায়।",
+        "description_en": "Marks for the 10 BCS preliminary subjects, the 900-mark written exam and the 100-mark viva, negative marking and how to prepare.",
+        "sources": [
+            {
+                "name": "BPSC (official)",
+                "link": "https://bpsc.gov.bd/pages/static-pages/691997b3933eb65569dde2bf"
+            },
+            {
+                "name": "Amar Shohor, 50th BCS marks",
+                "link": "https://www.dailyamarshohor.com/chakri/amseznelsph2m"
+            },
+            {
+                "name": "Ajker Patrika, viva marks",
+                "link": "https://www.ajkerpatrika.com/national/ajp6yksbbnmzl"
+            },
+            {
+                "name": "Live MCQ, BCS marks",
+                "link": "https://web.livemcq.com/blog/bcs-mark-distribution"
+            }
+        ]
+    },
+    {
+        "slug": "bank",
+        "practice": "/learn/jobs/job-bank",
+        "title_bn": "ব্যাংক নিয়োগ পরীক্ষার গাইড",
+        "title_en": "Bank job exam guide",
+        "description_bn": "সমন্বিত ব্যাংকের অফিসার ও সিনিয়র অফিসার নিয়োগ পরীক্ষায় প্রিলিমিনারি ও লিখিত অংশের নম্বর আর প্রস্তুতির উপায়।",
+        "description_en": "Preliminary and written marks in the combined bank exams for Officer and Senior Officer, and how to prepare.",
+        "sources": [
+            {
+                "name": "Prothom Alo, Senior Officer exam 2025",
+                "link": "https://www.prothomalo.com/chakri/chakri-news/bjrc5lv1y9"
+            },
+            {
+                "name": "Chakri Bangla, bank syllabus",
+                "link": "https://www.chakribangla.com/bank-job-preparation/bank-job-syllabus.html"
+            }
+        ]
+    },
+    {
+        "slug": "primary-teacher",
+        "practice": "/learn/jobs/job-primary",
+        "title_bn": "প্রাথমিক শিক্ষক নিয়োগ পরীক্ষার গাইড",
+        "title_en": "Primary teacher exam guide",
+        "description_bn": "প্রাথমিক সহকারী শিক্ষক নিয়োগ পরীক্ষায় ২০২৫ সালের বিধিমালা অনুযায়ী লিখিত ৯০ ও মৌখিক ১০ নম্বরের ভাগ এবং প্রস্তুতি।",
+        "description_en": "Marks in the primary assistant teacher exam under the 2025 rules, 90 written and 10 viva, and how to prepare.",
+        "sources": [
+            {
+                "name": "Teachers portal (government), 2025 rules",
+                "link": "https://teachers.gov.bd/blog/details/828588"
+            },
+            {
+                "name": "Live MCQ, 2025 rules",
+                "link": "https://web.livemcq.com/blog/primary-school-teacher-recruitment-rules-2025"
+            }
+        ]
+    },
+    {
+        "slug": "ntrca",
+        "practice": "/learn/jobs/job-ntrca",
+        "title_bn": "শিক্ষক নিবন্ধন (এনটিআরসিএ) পরীক্ষার গাইড",
+        "title_en": "NTRCA teacher exam guide",
+        "description_bn": "এনটিআরসিএ শিক্ষক পরীক্ষার প্রিলিমিনারি, লিখিত ও মৌখিক অংশের নম্বর, আর নতুন নিয়ম নিয়ে এখন পর্যন্ত যা জানা গেছে।",
+        "description_en": "Marks in the NTRCA teacher exam: preliminary, written and viva, and what is known so far about the new rules.",
+        "sources": [
+            {
+                "name": "NTRCA (official)",
+                "link": "https://ntrca.gov.bd/"
+            },
+            {
+                "name": "Prothom Alo, 9 November 2026",
+                "link": "https://www.prothomalo.com/chakri/employment/jz4uyuuo43"
+            },
+            {
+                "name": "Live MCQ, 18th exam",
+                "link": "https://web.livemcq.com/blog/18th-ntrca-exam-preparation"
+            }
+        ]
+    }
+]

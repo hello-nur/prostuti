@@ -135,4 +135,8 @@ var All = []db.Migration{
 	{Name: "2026_12_28_000022_add_measuring_experiments", Run: addMeasuringExperiments},
 	{Name: "2026_12_29_000001_create_question_publishes", Run: createQuestionPublishes},
 	{Name: "2026_12_30_000001_add_file_sum_to_chapter_readings", Run: addFileSumToChapterReadings},
+	{Name: "2026_12_31_000001_create_search_pages", Run: createSearchPages},
+	{Name: "2026_12_31_000002_create_search_overrides", Run: createSearchOverrides},
+	{Name: "2026_12_31_000003_create_guides", Run: createGuides},
+	{Name: "2026_12_31_000004_create_search_arrivals", Run: createSearchArrivals},
 }

@@ -1,0 +1,40 @@
+{{/* The same as SiteFooter in resources/js/components/SiteChrome.tsx. Change both together; a test compares the links. */}}
+<footer lang="{{.Language}}" class="bg-band-deep text-band-mute print:hidden">
+    <div class="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-12 sm:px-8 md:flex-row md:items-start md:justify-between">
+        <div>
+            {{template "site.logo" .Brand}}
+            <p class="mt-3 max-w-xs text-sm">{{.Say .Brand.TaglineEn .Brand.TaglineBn}}</p>
+            {{template "details" .Brand}}
+        </div>
+        <nav aria-label="{{.Say "Footer" "নিচের মেনু"}}" class="grid grid-cols-2 gap-x-12 gap-y-2 text-sm">
+            <a href="/register" class="hover:text-band-ink">{{.Say "Create account" "অ্যাকাউন্ট খুলুন"}}</a>
+            {{if .Site.lab}}<a href="/try-lab" class="hover:text-band-ink">{{.Say "3D lab" "৩ডি ল্যাব"}}</a>{{end}}
+            {{if .Site.learn}}<a href="/learn" class="hover:text-band-ink">{{.Say "Free MCQs by chapter" "অধ্যায় ধরে ফ্রি এমসিকিউ"}}</a>{{end}}
+            {{if .Site.circulars}}<a href="/circulars" class="hover:text-band-ink">{{.Say "Circulars" "বিজ্ঞপ্তি"}}</a>{{end}}
+            <a href="/guides" class="hover:text-band-ink">{{.Say "Exam guides" "পরীক্ষার গাইড"}}</a>
+            <a href="/for-parents" class="hover:text-band-ink">{{.Say "For parents" "অভিভাবকদের জন্য"}}</a>
+            <a href="/for-teachers" class="hover:text-band-ink">{{.Say "For teachers" "শিক্ষকদের জন্য"}}</a>
+            {{if .Site.contact_form}}<a href="/contact" class="hover:text-band-ink">{{.Say "Contact us" "যোগাযোগ"}}</a>{{end}}
+            {{if .Site.support_form}}<a href="/support" class="hover:text-band-ink">{{.Say "Support" "সাপোর্ট"}}</a>{{end}}
+            <a href="/about" class="hover:text-band-ink">{{.Say "About us" "আমাদের সম্পর্কে"}}</a>
+            <a href="/privacy" class="hover:text-band-ink">{{.Say "Privacy" "গোপনীয়তা"}}</a>
+            <a href="/login" class="hover:text-band-ink">{{.Say "Sign in" "সাইন ইন"}}</a>
+            <a href="/terms" class="hover:text-band-ink">{{.Say "Terms" "শর্তাবলি"}}</a>
+            <a href="/staff/login" class="hover:text-band-ink">{{.Say "Staff sign-in" "স্টাফ সাইন ইন"}}</a>
+        </nav>
+        {{if or .Site.support_phone .Site.support_email}}
+            <div class="text-sm">
+                <p class="font-semibold text-band-ink">{{.Say "Need help?" "সাহায্য দরকার?"}}</p>
+                {{with .Site.support_phone}}<a href="tel:{{.}}" class="mt-1 block hover:text-band-ink">{{.}}</a>{{end}}
+                {{with .Site.support_email}}<a href="mailto:{{.}}" class="block hover:text-band-ink">{{.}}</a>{{end}}
+            </div>
+        {{end}}
+    </div>
+    <p class="border-t border-white/10 py-5 text-center text-xs">© {{now.Year}} {{.Say .Brand.NameEn .Brand.NameBn}}</p>
+</footer>
+
+{{define "details"}}{{with .Address}}<p class="mt-2 max-w-xs text-sm">{{.}}</p>{{end}}
+{{if or .Facebook .YouTube}}<p class="mt-2 flex gap-4 text-sm">
+    {{with .Facebook}}<a href="{{.}}" rel="noopener" target="_blank" class="hover:text-band-ink">Facebook</a>{{end}}
+    {{with .YouTube}}<a href="{{.}}" rel="noopener" target="_blank" class="hover:text-band-ink">YouTube</a>{{end}}
+</p>{{end}}{{end}}

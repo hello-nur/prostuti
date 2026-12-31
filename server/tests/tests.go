@@ -21,6 +21,8 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 	saved.AskedPapersPerDay = 0
 	// Students may send photos and voice on the site's keys, except in the tests about free AI.
 	saved.AITextOnly = false
+	// The chapters in the tests have few questions.
+	saved.Search.MinQuestions = 1
 	if err := settings.Save(client.Context(), saved, nil); err != nil {
 		t.Fatal(err)
 	}

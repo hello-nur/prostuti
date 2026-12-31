@@ -168,6 +168,9 @@ export function SiteFooter() {
                             {t('Circulars')}
                         </a>
                     )}
+                    <a href="/guides" className={link}>
+                        {t('Exam guides')}
+                    </a>
                     <Link href="/for-parents" className={link}>
                         {t('For parents')}
                     </Link>
@@ -184,6 +187,9 @@ export function SiteFooter() {
                             {t('Support')}
                         </Link>
                     )}
+                    <a href="/about" className={link}>
+                        {t('About us')}
+                    </a>
                     <Link href="/privacy" className={link}>
                         {t('Privacy')}
                     </Link>

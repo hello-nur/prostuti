@@ -120,6 +120,7 @@ type Settings struct {
 	App AppVersions `json:"app"`
 
 	// Public holds the pages anyone, including search engines, can read without signing in.
+	Search Search      `json:"search"`
 	Public PublicPages `json:"public"`
 
 	// Trial sets what visitors can try on the front page without an account.
@@ -480,7 +481,7 @@ func DefaultApp() AppVersions {
 	return AppVersions{UpdateURL: "https://play.google.com/store/apps/details?id=com.prostuti.app"}
 }
 
-// PublicPages switches each public section on or off and sets the words search results show for its main page.
+// PublicPages switches each public section on or off. Their words are in package seo.
 type PublicPages struct {
 	Learn     PublicSection `json:"learn"`
 	Routines  PublicSection `json:"routines"`
@@ -488,30 +489,39 @@ type PublicPages struct {
 }
 
 type PublicSection struct {
-	On          bool   `json:"on"`
-	Title       string `json:"title"`
-	Description string `json:"description"`
+	On bool `json:"on"`
 }
 
-// DefaultPublic opens both sections.
+// DefaultPublic opens every section.
 func DefaultPublic() PublicPages {
-	return PublicPages{
-		Learn: PublicSection{
-			On:          true,
-			Title:       "Free MCQ practice for every class and exam",
-			Description: "Chapter-wise MCQs with answers and explanations for Class 1–8, SSC, HSC, admission and job exams. Practise free on Prostuti.",
-		},
-		Routines: PublicSection{
-			On:          true,
-			Title:       "Exam routines",
-			Description: "Exam routines for SSC, HSC, admission and job exams, with a countdown to the next paper.",
-		},
-		Circulars: PublicSection{
-			On:          true,
-			Title:       "Admission and job circulars",
-			Description: "University admission and government job circulars with deadlines and official links, and free practice for each exam.",
-		},
-	}
+	on := PublicSection{On: true}
+
+	return PublicPages{Learn: on, Routines: on, Circulars: on}
+}
+
+// Search is what search engines, AI assistants and shared links get besides each page's words, which package seo holds.
+type Search struct {
+	// Share is the path on the public disk of the picture shown with a link to the site in Facebook, WhatsApp and other
+	// apps. Empty shows the one the site came with.
+	Share string `json:"share"`
+	// Samples is how many questions with answers a chapter's public page shows.
+	Samples int `json:"samples"`
+	// MinQuestions is how many published questions a chapter needs before search engines are sent to its page.
+	MinQuestions int `json:"min_questions"`
+	// Blocked are the keys of the robots in seo.Robots that may not read the site.
+	Blocked []string `json:"blocked"`
+	// GoogleCode and BingCode show Google Search Console and Bing Webmaster Tools whose site this is.
+	GoogleCode string `json:"google_code"`
+	BingCode   string `json:"bing_code"`
+	// Announce tells Bing and the search engines it shares with about new and changed pages, through IndexNow.
+	Announce bool `json:"announce"`
+	// IndexNowKey is made by the site and shown at /indexnow.txt. It is no secret.
+	IndexNowKey string `json:"indexnow_key"`
+}
+
+// DefaultSearch lets every robot in.
+func DefaultSearch() Search {
+	return Search{Samples: 10, MinQuestions: 3, Blocked: []string{}, Announce: true}
 }
 
 // Trial is the free taste of practice on the front page, before anyone makes an account.
@@ -624,6 +634,7 @@ func Defaults() Settings {
 		Website:              DefaultWebsite(),
 		Study:                DefaultStudy(),
 		Public:               DefaultPublic(),
+		Search:               DefaultSearch(),
 		Trial:                DefaultTrial(),
 		App:                  DefaultApp(),
 		Leagues:              DefaultLeagues(),

@@ -70,7 +70,7 @@ func TestTheWebsitesNewNameShowsEverywhere(t *testing.T) {
 
 	visitor := client.NewBrowser()
 	visitor.Get("/login").AssertOK().AssertProp("brand.name_en", "Shikhon").AssertProp("brand.letters", "শ").AssertSee(`data-name-en="Shikhon"`).AssertSee(`data-name-bn="শিখন"`)
-	learn := visitor.Get("/learn").AssertOK().AssertSee("প্রতিদিন শেখো।").AssertSee("https://www.facebook.com/shikhon").AssertSee("· Shikhon</title>")
+	learn := visitor.Get("/learn").AssertOK().AssertSee("প্রতিদিন শেখো।").AssertSee("https://www.facebook.com/shikhon").AssertSee("| Shikhon</title>")
 	if strings.Contains(learn.Body, "Prostuti") {
 		t.Error("the old name is still on /learn")
 	}
@@ -138,7 +138,7 @@ func TestTheUploadedLogoAndIconAreUsed(t *testing.T) {
 
 	as.Upload("/admin/website", websiteForm(nil), picture(t, "logo_file", 1200, 400, 300), picture(t, "icon_file", 512, 512, 0)).AssertRedirectBackWithoutErrors()
 	site := saved()
-	if got := size(site.Logo); got != image.Pt(600, 200) {
+	if got := size(site.Logo); got != image.Pt(324, 108) {
 		t.Errorf("the logo is %v", got)
 	}
 	for name, want := range map[string]int{"48": 48, "180": 180, "192": 192, "512": 512, "maskable": 512} {
