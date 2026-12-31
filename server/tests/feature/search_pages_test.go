@@ -240,7 +240,7 @@ func TestOnePageCanHaveItsOwnWordsOrBeHidden(t *testing.T) {
 	client.ActingAs(&reviewer).From("/admin").Post("/admin/search/overrides", page(chapter, "x", "false")).AssertForbidden()
 
 	as := client.ActingAs(&owner).From("/admin/search")
-	for _, address := range []string{"/dashboard", "/admin", "/learn/ssc/ssc-science/nothing/1", "%zz"} {
+	for _, address := range []string{"/dashboard", "/admin", "/circulars/Ab3dE5fG-name", "/learn/ssc/ssc-science/nothing/1", "%zz"} {
 		as.Post("/admin/search/overrides", page(address, "x", "false")).AssertRedirectBackWithErrors("address")
 	}
 	as.Post("/admin/search/overrides", page("/", "", "true")).AssertRedirectBackWithErrors("hidden")

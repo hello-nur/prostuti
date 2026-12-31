@@ -81,6 +81,33 @@
         "intro_en": ""
     },
     {
+        "key": "guides",
+        "title_bn": "পরীক্ষার গাইড: নম্বরের ভাগ, সময় ও প্রস্তুতি | {site}",
+        "title_en": "Exam guides for Bangladesh: marks, time and preparation | {site}",
+        "description_bn": "এসএসসি, এইচএসসি, বিশ্ববিদ্যালয় ভর্তি, বিসিএস, ব্যাংক, প্রাথমিক শিক্ষক ও এনটিআরসিএ পরীক্ষার নম্বরের ভাগ ও প্রস্তুতির গাইড।",
+        "description_en": "Guides to the marks and preparation for SSC, HSC, university admission, BCS, bank, primary teacher and NTRCA exams in Bangladesh.",
+        "intro_bn": "কোন পরীক্ষায় কত নম্বর, কত সময় আর কীভাবে প্রস্তুতি নেবে, সব এক জায়গায়। প্রতিটি গাইডের নিচে তথ্যের উৎস দেওয়া আছে।",
+        "intro_en": "How many marks and how much time each exam has, and how to prepare for it. Each guide lists its sources."
+    },
+    {
+        "key": "guide",
+        "title_bn": "{guide} | {site}",
+        "title_en": "{guide_en} | {site}",
+        "description_bn": "{summary}",
+        "description_en": "{summary}",
+        "intro_bn": "",
+        "intro_en": ""
+    },
+    {
+        "key": "unit",
+        "title_bn": "{unit} ভর্তি পরীক্ষা: নম্বর, সময় ও বিষয় | {site}",
+        "title_en": "{unit} admission test: questions, time and subjects | {site}",
+        "description_bn": "{unit} ভর্তি পরীক্ষায় {questions}টি প্রশ্ন, সময় {minutes} মিনিট। কোন কোন বিষয় থেকে প্রশ্ন আসে দেখো আর ফ্রি অনুশীলন করো।",
+        "description_en": "The {unit} admission test has {questions} questions in {minutes} minutes. See which subjects it covers and practise free.",
+        "intro_bn": "",
+        "intro_en": ""
+    },
+    {
         "key": "lab",
         "title_bn": "ফ্রি ৩ডি বিজ্ঞান ল্যাব: রসায়ন, পদার্থ ও জীববিজ্ঞান | {site}",
         "title_en": "Free 3D science lab for SSC, HSC and admission | {site}",

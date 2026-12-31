@@ -1,0 +1,20 @@
+{{template "learn.layout" .}}
+
+{{define "content"}}
+<article class="max-w-3xl">
+    <h1 class="text-2xl font-bold">{{.Title}}</h1>
+    {{if .Checked}}<p class="mt-1 text-sm text-mute">{{.Say "Facts checked on" "তথ্য মিলিয়ে দেখা হয়েছে"}} <time datetime="{{.Guide.CheckedOn.Format "2006-01-02"}}">{{.Checked}}</time></p>{{end}}
+    {{/* The same look as legalLook in resources/js/components/LegalText.tsx. */}}
+    <div class="[&_a]:text-pri [&_a:hover]:underline [&_h2]:mt-8 [&_h2]:scroll-mt-20 [&_h2]:text-lg [&_h2]:font-semibold [&_li]:mt-1.5 [&_p]:mt-3 [&_p]:leading-relaxed [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5">{{.Body}}</div>
+    {{with .Practice}}<p class="mt-8"><a href="{{.}}" class="btn-pri px-5 py-3">{{$.Say "Practise free" "ফ্রি অনুশীলন করো"}}</a></p>{{end}}
+    {{with .Guide.Sources.V}}
+        <section class="mt-8 text-sm">
+            <h2 class="font-semibold">{{$.Say "Where this comes from" "তথ্যের উৎস"}}</h2>
+            <ul class="mt-2 list-disc space-y-1 pl-5">
+                {{range .}}<li><a href="{{.Link}}" rel="noopener nofollow" target="_blank" class="text-pri hover:underline">{{.Name}} ↗</a></li>{{end}}
+            </ul>
+            <p class="mt-2 text-mute">{{$.Say "Rules can change. Your official circular is always right." "নিয়ম বদলাতে পারে। অফিসিয়াল বিজ্ঞপ্তিতে যা আছে, সেটিই ঠিক।"}}</p>
+        </section>
+    {{end}}
+</article>
+{{end}}

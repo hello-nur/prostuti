@@ -44,6 +44,7 @@ import (
 	"app/handlers/admingroupmembers"
 	"app/handlers/admingroupposts"
 	"app/handlers/admingroups"
+	"app/handlers/adminguides"
 	"app/handlers/adminhelp"
 	"app/handlers/adminhome"
 	"app/handlers/adminielts"
@@ -489,6 +490,12 @@ func Admin(route *routing.Router) {
 	website.Put("/search/rules", adminsearchrules.Update).Name("search.rules.update")
 	website.Post("/search/overrides", adminsearchoverrides.Store).Name("search.overrides.store")
 	website.Delete("/search/overrides/{override}", adminsearchoverrides.Destroy).Name("search.overrides.destroy")
+	website.Resource("guides", routing.Resource{
+		Index:   adminguides.Index,
+		Store:   adminguides.Store,
+		Update:  adminguides.Update,
+		Destroy: adminguides.Destroy,
+	})
 	website.Post("/search/picture", adminsharepictures.Update).Name("search.picture.update")
 
 	settings := route.Middleware(gate.Can(permissions.SettingsEdit))

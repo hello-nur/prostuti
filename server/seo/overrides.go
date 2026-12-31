@@ -86,6 +86,11 @@ func MainPath(ctx context.Context, address string) (string, error) {
 
 		return strings.Join(append([]string{paths[id]}, parts[4:]...), "/"), nil
 	case "circulars":
+		// Its main address starts with its number. Students see another one, which search engines do not.
+		if number, _, _ := strings.Cut(parts[min(1, len(parts)-1)], "-"); len(parts) > 1 && strings.Trim(number, "0123456789") != "" {
+			return "", nil
+		}
+	case "guides", "about":
 	default:
 		for _, kind := range Kinds {
 			if kind.Example == path {

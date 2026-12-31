@@ -67,6 +67,8 @@ export const bn = {
     Student: 'শিক্ষার্থী',
     'Class and group': 'ক্লাস ও বিভাগ',
     'For parents': 'অভিভাবকদের জন্য',
+    'Exam guides': 'পরীক্ষার গাইড',
+    'About us': 'আমাদের সম্পর্কে',
     'Admin panel': 'অ্যাডমিন প্যানেল',
     'Sign out': 'সাইন আউট',
     'Logged in as {0}': '{0} হিসেবে লগ ইন করা আছে',

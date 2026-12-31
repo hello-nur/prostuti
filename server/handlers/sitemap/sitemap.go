@@ -72,6 +72,21 @@ func Show(r *web.Request) *web.Response {
 	}
 	add("/privacy", never)
 	add("/terms", never)
+	guides, err := model.Query[models.Guide]().WhereEq("published", true).OrderBy("sort").OrderBy("id").Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	add("/guides", never)
+	for _, guide := range guides {
+		add(guide.Path(), guide.UpdatedAt)
+	}
+	units, err := model.Query[models.AdmissionUnit]().WhereEq("active", true).OrderBy("sort").OrderBy("id").Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	for _, unit := range units {
+		add("/guides/admission/"+unit.Slug, unit.UpdatedAt)
+	}
 	if cfg.Public.Learn.On {
 		if err := addLearn(r, cfg.Search.MinQuestions, add); err != nil {
 			return web.Fail(err)
