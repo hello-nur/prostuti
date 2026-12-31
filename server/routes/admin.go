@@ -82,6 +82,8 @@ import (
 	"app/handlers/adminroutines"
 	"app/handlers/adminschools"
 	"app/handlers/adminsearch"
+	"app/handlers/adminsearchoverrides"
+	"app/handlers/adminsearchrules"
 	"app/handlers/adminsettings"
 	"app/handlers/adminsharepictures"
 	"app/handlers/adminsponsors"
@@ -484,6 +486,9 @@ func Admin(route *routing.Router) {
 	website.Post("/website", adminwebsite.Update).Name("website.update")
 	website.Get("/search", adminsearch.Edit).Name("search.edit")
 	website.Put("/search", adminsearch.Update).Name("search.update")
+	website.Put("/search/rules", adminsearchrules.Update).Name("search.rules.update")
+	website.Post("/search/overrides", adminsearchoverrides.Store).Name("search.overrides.store")
+	website.Delete("/search/overrides/{override}", adminsearchoverrides.Destroy).Name("search.overrides.destroy")
 	website.Post("/search/picture", adminsharepictures.Update).Name("search.picture.update")
 
 	settings := route.Middleware(gate.Can(permissions.SettingsEdit))

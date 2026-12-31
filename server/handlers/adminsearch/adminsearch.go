@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"go.laravel.com/inertia"
+	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -46,6 +47,18 @@ func Edit(r *web.Request) *web.Response {
 		words, builtIn := saved[kind.Key], seo.BuiltIn[kind.Key]
 		pages[i] = page{Kind: kind, Words: words, BuiltIn: builtIn, Edited: seo.Sum(words) != seo.Sum(builtIn)}
 	}
+	overrides, err := model.Query[models.SearchOverride]().OrderBy("path").Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	chapters, err := seo.Chapters(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	sizes := make([]int, len(chapters))
+	for i, chapter := range chapters {
+		sizes[i] = chapter.Questions
+	}
 	share := ""
 	if own := catalog.MediaLinker(r)(&cfg.Search.Share); own != nil {
 		share = *own
@@ -53,6 +66,7 @@ func Edit(r *web.Request) *web.Response {
 
 	return inertia.Render("Admin/Search", inertia.Props{
 		"pages": pages, "address": strings.TrimRight(seo.Address(r, "/"), "/"), "share": share, "share_built_in": seo.SharePicture,
+		"rules": cfg.Search, "robots": seo.Robots, "overrides": overrides, "chapter_sizes": sizes,
 		"counts": map[string]string{
 			"questions": seo.Count(stats.Questions), "chapters": seo.Count(stats.Chapters), "subjects": seo.Count(stats.Subjects),
 		},

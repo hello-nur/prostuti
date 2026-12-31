@@ -504,6 +504,20 @@ type Search struct {
 	// Share is the path on the public disk of the picture shown with a link to the site in Facebook, WhatsApp and other
 	// apps. Empty shows the one the site came with.
 	Share string `json:"share"`
+	// Samples is how many questions with answers a chapter's public page shows.
+	Samples int `json:"samples"`
+	// MinQuestions is how many published questions a chapter needs before search engines are sent to its page.
+	MinQuestions int `json:"min_questions"`
+	// Blocked are the keys of the robots in seo.Robots that may not read the site.
+	Blocked []string `json:"blocked"`
+	// GoogleCode and BingCode show Google Search Console and Bing Webmaster Tools whose site this is.
+	GoogleCode string `json:"google_code"`
+	BingCode   string `json:"bing_code"`
+}
+
+// DefaultSearch lets every robot in.
+func DefaultSearch() Search {
+	return Search{Samples: 10, MinQuestions: 3, Blocked: []string{}}
 }
 
 // Trial is the free taste of practice on the front page, before anyone makes an account.
@@ -616,6 +630,7 @@ func Defaults() Settings {
 		Website:              DefaultWebsite(),
 		Study:                DefaultStudy(),
 		Public:               DefaultPublic(),
+		Search:               DefaultSearch(),
 		Trial:                DefaultTrial(),
 		App:                  DefaultApp(),
 		Leagues:              DefaultLeagues(),

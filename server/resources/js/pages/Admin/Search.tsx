@@ -1,5 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import SearchOverrides, { type Override } from '@/components/admin/SearchOverrides';
+import SearchRules, { type Robot, type Rules } from '@/components/admin/SearchRules';
 import AdminLayout from '@/layouts/AdminLayout';
 import { siteName, siteNameBn } from '@/lib/brand';
 
@@ -31,7 +33,17 @@ interface Props {
     share: string;
     share_built_in: string;
     counts: Counts;
+    rules: Rules;
+    robots: Robot[];
+    overrides: Override[];
+    chapter_sizes: number[];
 }
+
+const tabs = [
+    ['words', 'Words of the pages'],
+    ['one', 'One page'],
+    ['rules', 'Rules and robots'],
+] as const;
 
 /** What the preview puts into the blanks, [English, Bangla]. */
 const examples: Record<string, [string, string]> = {
@@ -86,8 +98,19 @@ function fill(text: string, key: string, bangla: boolean, counts: Counts): strin
         .trim();
 }
 
-export default function Search({ pages, address, share, share_built_in, counts }: Props) {
+export default function Search({
+    pages,
+    address,
+    share,
+    share_built_in,
+    counts,
+    rules,
+    robots,
+    overrides,
+    chapter_sizes,
+}: Props) {
     const [open, setOpen] = useState(pages[0].key);
+    const [tab, setTab] = useState<(typeof tabs)[number][0]>('words');
 
     return (
         <AdminLayout title="Search and AI">
@@ -98,28 +121,50 @@ export default function Search({ pages, address, share, share_built_in, counts }
                 These words are what Google, ChatGPT, Gemini and Claude read first, and what shows when someone shares a
                 link. Updates of the website never change words you have edited.
             </p>
-            <SharePicture saved={share} builtIn={share_built_in} />
-            <div className="mt-6 grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
-                <nav aria-label="Pages" className="card h-fit p-2 max-lg:flex max-lg:overflow-x-auto">
-                    {pages.map((page) => (
-                        <button
-                            key={page.key}
-                            type="button"
-                            aria-pressed={open === page.key}
-                            className={`flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm whitespace-nowrap ${open === page.key ? 'bg-pri-soft font-semibold text-pri' : 'hover:bg-bg'}`}
-                            onClick={() => setOpen(page.key)}
-                        >
-                            {page.name}
-                            {page.edited && <span className="ml-auto text-xs font-normal text-mute">edited</span>}
-                        </button>
-                    ))}
-                </nav>
-                {/* All stay on the page, so opening another one loses nothing. */}
-                {pages.map((page) => (
-                    <div key={page.key} hidden={open !== page.key}>
-                        <Editor page={page} address={address} counts={counts} />
-                    </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+                {tabs.map(([key, label]) => (
+                    <button
+                        key={key}
+                        type="button"
+                        aria-pressed={tab === key}
+                        className={tab === key ? 'btn-pri' : 'btn-soft'}
+                        onClick={() => setTab(key)}
+                    >
+                        {label}
+                    </button>
                 ))}
+            </div>
+            {/* All stay on the page, so changing tabs loses nothing. */}
+            <div hidden={tab !== 'words'}>
+                <SharePicture saved={share} builtIn={share_built_in} />
+                <div className="mt-4 grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
+                    <nav aria-label="Pages" className="card h-fit p-2 max-lg:flex max-lg:overflow-x-auto">
+                        {pages.map((page) => (
+                            <button
+                                key={page.key}
+                                type="button"
+                                aria-pressed={open === page.key}
+                                className={`flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm whitespace-nowrap ${open === page.key ? 'bg-pri-soft font-semibold text-pri' : 'hover:bg-bg'}`}
+                                onClick={() => setOpen(page.key)}
+                            >
+                                {page.name}
+                                {page.edited && <span className="ml-auto text-xs font-normal text-mute">edited</span>}
+                            </button>
+                        ))}
+                    </nav>
+                    {/* All stay on the page, so opening another one loses nothing. */}
+                    {pages.map((page) => (
+                        <div key={page.key} hidden={open !== page.key}>
+                            <Editor page={page} address={address} counts={counts} />
+                        </div>
+                    ))}
+                </div>
+            </div>
+            <div hidden={tab !== 'one'} className="mt-5">
+                <SearchOverrides overrides={overrides} />
+            </div>
+            <div hidden={tab !== 'rules'} className="mt-5">
+                <SearchRules rules={rules} robots={robots} chapterSizes={chapter_sizes} />
             </div>
         </AdminLayout>
     );

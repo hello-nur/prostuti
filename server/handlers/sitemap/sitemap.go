@@ -3,13 +3,12 @@
 package sitemap
 
 import (
-	"context"
 	"encoding/xml"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
-	"go.laravel.com/cache"
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
@@ -38,22 +37,6 @@ type routinePath struct {
 	Track string `db:"track"`
 }
 
-// chapter is a chapter with published questions.
-type chapter struct {
-	SubjectID int64     `db:"subject_id" json:"subject_id"`
-	Number    int       `db:"number" json:"number"`
-	Changed   time.Time `db:"changed" json:"changed"`
-}
-
-// chapters reads every question, so its answer is kept for an hour.
-func chapters(ctx context.Context) ([]chapter, error) {
-	return cache.Remember(ctx, "sitemap:chapters", time.Hour, func(ctx context.Context) ([]chapter, error) {
-		return db.Select[chapter](ctx, `select c.subject_id, c.number, max(q.updated_at) as changed
-			from questions q join chapters c on c.id = q.chapter_id
-			where q.status = ? and q.type = ? group by c.id order by c.subject_id, c.number`, models.Published, models.MCQ)
-	})
-}
-
 func Show(r *web.Request) *web.Response {
 	cfg, err := settings.Get(r)
 	if err != nil {
@@ -61,7 +44,14 @@ func Show(r *web.Request) *web.Response {
 	}
 	base := strings.TrimRight(seo.Address(r, "/"), "/")
 	set := urlset{NS: "http://www.sitemaps.org/schemas/sitemap/0.9"}
+	own, err := seo.Overrides(r)
+	if err != nil {
+		return web.Fail(err)
+	}
 	add := func(path string, changed time.Time) {
+		if own[path].Hidden {
+			return
+		}
 		page := url{Loc: base + path}
 		if !changed.IsZero() {
 			page.Changed = changed.In(actions.Dhaka).Format(time.DateOnly)
@@ -83,7 +73,7 @@ func Show(r *web.Request) *web.Response {
 	add("/privacy", never)
 	add("/terms", never)
 	if cfg.Public.Learn.On {
-		if err := addLearn(r, add); err != nil {
+		if err := addLearn(r, cfg.Search.MinQuestions, add); err != nil {
 			return web.Fail(err)
 		}
 	}
@@ -117,13 +107,14 @@ func Show(r *web.Request) *web.Response {
 	return web.Text(xml.Header+string(body)).WithHeader("Content-Type", "application/xml; charset=utf-8")
 }
 
-// addLearn adds the syllabus: every subject once, under its main address, with the chapters that have questions. The
+// addLearn adds the syllabus: every subject once, under its main address, with the chapters that have enough questions. The
 // pages above a subject are there when it is.
-func addLearn(r *web.Request, add func(string, time.Time)) error {
-	list, err := chapters(r)
+func addLearn(r *web.Request, least int, add func(string, time.Time)) error {
+	list, err := seo.Chapters(r)
 	if err != nil {
 		return err
 	}
+	list = slices.DeleteFunc(slices.Clone(list), func(c seo.Chapter) bool { return c.Questions < least })
 	paths, err := seo.SubjectPaths(r)
 	if err != nil {
 		return err
@@ -171,10 +162,12 @@ func addLearn(r *web.Request, add func(string, time.Time)) error {
 	return nil
 }
 
-// Robots lets search engines read the public pages and keeps them out of the signed-in, admin and API areas.
+// Robots tells search engines and AI assistants what they may read.
 func Robots(r *web.Request) *web.Response {
-	base := strings.TrimRight(seo.Address(r, "/"), "/")
-	text := "User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /tests\nDisallow: /dashboard\nAllow: /\n\nSitemap: " + base + "/sitemap.xml\n"
+	cfg, err := settings.Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
 
-	return web.Text(text)
+	return web.Text(seo.RobotsTxt(cfg.Search.Blocked, seo.Address(r, "/sitemap.xml")))
 }

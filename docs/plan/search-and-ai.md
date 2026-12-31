@@ -11,9 +11,10 @@ Nobody can promise first place. What we control: robots can read every public pa
 - One main address for a subject that many groups share (`rel="canonical"`), and a sitemap with each chapter once and the day it last changed.
 - A picture, title and description for shared links, and the site's name for search engines (JSON-LD).
 
-## [ ] G.2 Robots, results and special pages
+## [x] G.2 Robots, results and special pages
 
-In the same admin page: free questions on each chapter page (10 now), the fewest questions a chapter needs before search engines are sent to it, allow or block each AI robot for search and for training separately, the verification codes of Google Search Console and Bing Webmaster Tools, and a special title for one page or hiding it from search.
+- **Rules and robots:** free questions on each chapter page (10 at first), the fewest questions a chapter needs before search engines are sent to it (3 at first), allow or block each AI robot for search and for training separately (all allowed at first), and the verification codes of Google Search Console and Bing Webmaster Tools. The robots are listed in `server/seo/robots.go`.
+- **One page:** a title and description for a single page, or hiding it from search.
 
 ## [ ] G.3 More pages open without an account
 
