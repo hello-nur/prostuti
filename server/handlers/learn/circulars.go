@@ -1,20 +1,19 @@
 package learn
 
 import (
-	"fmt"
 	"strconv"
 	"strings"
 	"time"
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
-	"go.laravel.com/head"
 	"go.laravel.com/model"
 	"go.laravel.com/pagination"
 	"go.laravel.com/web"
 
 	"app/actions"
 	"app/models"
+	"app/seo"
 	"app/settings"
 )
 
@@ -126,16 +125,21 @@ func Circulars(r *web.Request) *web.Response {
 	for i, t := range tracks {
 		options[i] = trackOption{Slug: t.Slug, Name: nameOf(r, t.Level, t.LevelBn) + " · " + nameOf(r, t.Name, t.NameBn), Selected: t.Slug == track}
 	}
-	about := head.Head{Title: cfg.Public.Circulars.Title, TitleTemplate: titles, Description: cfg.Public.Circulars.Description}
+	path := "/circulars"
+	if at.Number > 1 {
+		path += "?page=" + strconv.Itoa(at.Number)
+	}
+	words := seo.Describe(r, "circulars", seo.About{Path: path})
 
-	return show(r, "learn.circulars", about, struct {
+	return show(r, "learn.circulars", words, struct {
 		page
+		Intro     seo.Text
 		Circulars *pagination.Paginator[circularRow]
 		Upcoming  []circularRow
 		Tracks    []trackOption
 		Track     string
 		Kind      string
-	}{pageOf(r), rows, upcoming, options, track, kind})
+	}{pageOf(r), words.Intro, rows, upcoming, options, track, kind})
 }
 
 // Circular is one circular's public page: dates, who it is for, and the official link.
@@ -171,18 +175,20 @@ func Circular(r *web.Request) *web.Response {
 		}
 	}
 	row := circularRowOf(r, c)
-	about := head.Head{
-		Title: fmt.Sprintf("%s · %s", c.TitleEn, c.Organisation), TitleTemplate: titles,
-		Description: fmt.Sprintf("%s circular: %s. Apply by %s. Official link, dates and free practice on Prostuti.", row.KindEn, c.TitleEn, row.Deadline),
-	}
+	crumbs := []seo.Crumb{{Name: nameOf(r, "Circulars", "বিজ্ঞপ্তি"), Path: "/circulars"}}
+	title := nameOf(r, c.TitleEn, c.TitleBn)
+	words := seo.Describe(r, "circular", seo.About{
+		Path: c.Path(), Crumbs: append(crumbs, seo.Crumb{Name: title, Path: c.Path()}),
+		Values: seo.Blanks{"circular": title, "circular_en": c.TitleEn, "organisation": c.Organisation, "deadline": row.Deadline},
+	})
 
-	return show(r, "learn.circular", about, struct {
+	return show(r, "learn.circular", words, struct {
 		page
 		Circular circularRow
 		Tracks   []string
 		Learn    bool
 	}{
-		page:     pageOf(r, crumb{"Circulars", "/circulars"}),
+		page:     pageOf(r, crumbs...),
 		Circular: row, Tracks: names, Learn: cfg.Public.Learn.On,
 	})
 }

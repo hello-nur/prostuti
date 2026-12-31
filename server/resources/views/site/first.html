@@ -1,0 +1,44 @@
+{{/* A React page's words before React draws it. resources/js/app.tsx takes them away once the page is there. */}}
+<div id="first" class="flex min-h-dvh flex-col">
+    {{template "site.header" .}}
+    <main class="flex-1">
+        {{with .Words}}
+        {{if $.Stage}}
+            <div class="desk-stage relative isolate -mt-20 min-h-svh pt-20 text-stage-ink">
+                {{range $time, $class := dict "day" "on-light" "night" "on-dark"}}
+                    <picture class="{{$class}}">
+                        <source media="(min-width: 64rem)" srcset="/images/home/desk/wide-{{$time}}.webp">
+                        <img src="/images/home/desk/tall-{{$time}}.webp" alt="" loading="lazy" class="absolute inset-0 -z-10 size-full object-cover">
+                    </picture>
+                {{end}}
+                <div class="mx-auto w-full max-w-7xl px-5 pt-3 pb-10 sm:px-8 lg:pt-[5vh]">
+                    <h1 class="font-display leading-[.95] font-extrabold tracking-[-0.02em] {{if eq $.Language "bn"}}text-[clamp(3.1rem,6.4vw,5.6rem)]{{else}}text-[clamp(2.9rem,5vw,4.4rem)]{{end}}">
+                        <span class="block">{{.Heading}}</span>
+                        {{range .Lines}}<span class="block">{{.}}</span>{{end}}
+                    </h1>
+                    <p class="mt-3 max-w-[min(12.5rem,52vw)] text-base leading-snug font-medium text-pretty text-stage-mute sm:max-w-sm lg:mt-5 lg:max-w-[17rem] lg:text-lg">{{.Lead}}</p>
+                </div>
+            </div>
+        {{end}}
+        <div class="mx-auto w-full px-4 pb-12 {{if $.Stage}}max-w-5xl pt-6{{else}}max-w-3xl pt-10 sm:pt-14{{end}}">
+            {{if not $.Stage}}
+                <h1 class="font-display text-3xl font-bold">{{.Heading}}</h1>
+                {{with .Lead}}<p class="mt-2 text-mute">{{.}}</p>{{end}}
+            {{end}}
+            {{range .Blocks}}{{if or .Text .Items .HTML}}
+                <section class="mt-8">
+                    {{with .Heading}}<h2 class="text-xl font-semibold">{{.}}</h2>{{end}}
+                    {{range .Text}}<p class="mt-2 max-w-3xl whitespace-pre-line">{{.}}</p>{{end}}
+                    {{.HTML}}
+                    {{with .Items}}
+                        <ul class="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
+                            {{range .}}<li>{{if .Href}}<a href="{{.Href}}" class="font-medium text-pri hover:underline">{{.Title}}</a>{{else if .Title}}<b>{{.Title}}</b>{{end}}{{with .Text}} {{.}}{{end}}</li>{{end}}
+                        </ul>
+                    {{end}}
+                </section>
+            {{end}}{{end}}
+        </div>
+        {{end}}
+    </main>
+    {{template "site.footer" .}}
+</div>

@@ -51,14 +51,14 @@ func TestThePublicSyllabusIsPlainHTMLWithOnlyPublishedQuestions(t *testing.T) {
 		AssertHeader("Content-Type", "text/html; charset=utf-8").
 		AssertSee("Which of these is a vector quantity?").
 		AssertSee(explanation).
-		AssertSee("✓ Answer").
-		AssertSee("Practise free").
+		AssertSee("✓ উত্তর").
+		AssertSee("ফ্রি অনুশীলন করো").
 		AssertSee(`href="/register"`).
 		AssertSee(`<meta name="description"`).
 		AssertSee(`lang="bn"`).
 		AssertDontSee("A secret question still in review?").
 		AssertDontSee(`data-page="app"`)
-	page.AssertSee("<title>" + *chapter.NameBn + " (" + chapter.Name + ") MCQ")
+	page.AssertTitle(*chapter.NameBn + " MCQ: পদার্থবিজ্ঞান অধ্যায় 2, এসএসসি | Prostuti")
 
 	student := client.Create(factories.Student)
 	client.ActingAs(&student).Get("/learn/ssc/ssc-science/ssc_phy/2").AssertOK().AssertSee(`href=\"/subjects/ssc_phy\"`)
@@ -68,7 +68,7 @@ func TestThePublicSyllabusIsPlainHTMLWithOnlyPublishedQuestions(t *testing.T) {
 	client.Get("/robots.txt").AssertOK().AssertSee("Sitemap: ").AssertSee("Disallow: /admin")
 }
 
-func TestAdminsSwitchPublicSectionsAndTheirWords(t *testing.T) {
+func TestAdminsSwitchPublicSections(t *testing.T) {
 	client := tests.New(t)
 	client.TravelTo(time.Date(2027, 1, 10, 4, 0, 0, 0, time.UTC))
 	admin := client.Create(factories.SuperAdmin)
@@ -83,8 +83,7 @@ func TestAdminsSwitchPublicSectionsAndTheirWords(t *testing.T) {
 	client.Get("/sitemap.xml").AssertOK().AssertSee("/learn/ssc/ssc-science/routine</loc>")
 
 	off := url.Values{
-		"learn[on]": {"false"}, "learn[title]": {"MCQ for every exam"}, "learn[description]": {"Free chapter MCQs."},
-		"routines[on]": {"true"}, "routines[title]": {"Exam routines"}, "routines[description]": {"Every paper's date."},
+		"learn[on]": {"false"}, "routines[on]": {"true"},
 	}
 	client.ActingAs(&reviewer).From("/admin/public-pages").Put("/admin/public-pages", off).AssertForbidden()
 	client.ActingAs(&admin).Get("/admin/public-pages").AssertOK().AssertInertia("Admin/PublicPages").AssertProp("pages.learn.on", true)
@@ -94,12 +93,9 @@ func TestAdminsSwitchPublicSectionsAndTheirWords(t *testing.T) {
 	client.Get("/learn").AssertNotFound()
 	client.Get("/learn/ssc/ssc-science/ssc_phy/1").AssertNotFound()
 	client.Get("/sitemap.xml").AssertOK().AssertDontSee("/learn/ssc/ssc-science/ssc_phy").AssertSee("/routine</loc>")
-	client.Get("/learn/ssc/ssc-science/routine").AssertOK().AssertSee("Every paper")
+	client.Get("/learn/ssc/ssc-science/routine").AssertOK()
 
 	off.Set("learn[on]", "true")
-	off.Set("learn[title]", "")
-	client.ActingAs(&admin).From("/admin/public-pages").Put("/admin/public-pages", off).AssertRedirectBackWithErrors("learn.title")
-	off.Set("learn[title]", "MCQ for every exam")
 	client.ActingAs(&admin).From("/admin/public-pages").Put("/admin/public-pages", off).AssertRedirectBackWithoutErrors()
-	client.Get("/learn").AssertOK().AssertSee("<title>MCQ for every exam · Prostuti</title>").AssertSee("Free chapter MCQs.")
+	client.Get("/learn").AssertOK()
 }

@@ -1,4 +1,4 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import LabView from '@/components/LabView';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
 import type { LabLeft, LabStage, LabSubject } from '@/lab/engine';
@@ -36,14 +36,6 @@ export default function TryLab({
 
     return (
         <div className="student flex min-h-dvh flex-col">
-            <Head title={t('3D science lab · Prostuti')}>
-                <meta
-                    name="description"
-                    content={t(
-                        'Mix chemicals, swing a pendulum and look inside a cell in a free 3D lab for SSC, HSC and admission students. No account needed.',
-                    )}
-                />
-            </Head>
             <SiteHeader />
             <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-12">
                 <h1 className="font-display text-3xl font-bold sm:text-4xl">{t('3D science lab')}</h1>

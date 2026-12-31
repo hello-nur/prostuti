@@ -84,14 +84,9 @@ func TestCircularsAreFilteredByTrackOnTheSiteAndInTheApp(t *testing.T) {
 		v := url.Values{}
 		for _, k := range []string{"learn", "routines", "circulars"} {
 			v.Set(k+"[on]", on)
-			v.Set(k+"[title]", "Title")
-			v.Set(k+"[description]", "Words.")
 		}
 		return v
 	}
-	off := section("false")
-	off.Set("circulars[title]", "")
-	client.ActingAs(&admin).From("/admin/public-pages").Put("/admin/public-pages", off).AssertRedirectBackWithErrors("circulars.title")
 	client.ActingAs(&admin).From("/admin/public-pages").Put("/admin/public-pages", section("false")).AssertRedirectBackWithoutErrors()
 	client.Get("/circulars").AssertNotFound()
 	client.Get(du.Path()).AssertNotFound()

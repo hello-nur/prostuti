@@ -1,4 +1,4 @@
-// Package adminpublicpages lets admins switch the public pages search engines read on or off and word their titles.
+// Package adminpublicpages lets admins switch the public pages search engines read on or off.
 package adminpublicpages
 
 import (
@@ -18,20 +18,11 @@ func Edit(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Admin/PublicPages", inertia.Props{"pages": cfg.Public, "defaults": settings.DefaultPublic(), "trial": cfg.Trial})
+	return inertia.Render("Admin/PublicPages", inertia.Props{"pages": cfg.Public, "trial": cfg.Trial})
 }
 
 type Section struct {
-	On          bool   `json:"on"`
-	Title       string `json:"title"`
-	Description string `json:"description"`
-}
-
-func (f *Section) Rules() validation.Rules {
-	return validation.For(f,
-		rule.Field(&f.Title, rule.Required, rule.Max(70)),
-		rule.Field(&f.Description, rule.Required, rule.Max(170)),
-	)
+	On bool `json:"on"`
 }
 
 // Trial is what visitors can try on the front page without an account.

@@ -37,6 +37,16 @@ router.on('navigate', ({ detail }) => {
 // Saving a setting stays on the same page, which is not a navigation.
 router.on('success', ({ detail }) => showLook(detail.page.props));
 
+// The server sends the words of a public page with it, for search engines and for the first moments. They go once the
+// page itself is drawn. See server/publicpage.
+const first = document.getElementById('first');
+const app = document.getElementById('app');
+if (first && app)
+    new MutationObserver((_, watch) => {
+        first.remove();
+        watch.disconnect();
+    }).observe(app, { childList: true });
+
 void createInertiaApp({
     serverHead: true,
     progress: {

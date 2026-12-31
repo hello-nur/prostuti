@@ -13,6 +13,8 @@ import (
 
 	"app/actions"
 	"app/models"
+	"app/publicpage"
+	"app/seo"
 	"app/services"
 	"app/settings"
 )
@@ -22,6 +24,10 @@ func Create(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+
+	publicpage.Describe(r, "login", seo.About{Path: "/login"}, func(p publicpage.Page, _ seo.Words) publicpage.Words {
+		return publicpage.Words{Heading: p.T("Sign in")}
+	})
 
 	return inertia.Render("Auth/Login", inertia.Props{
 		"devLogin":     services.From(r).DevLogin,

@@ -7,6 +7,8 @@ import (
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/publicpage"
+	"app/seo"
 )
 
 func Index(r *web.Request) *web.Response {
@@ -14,6 +16,15 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+
+	publicpage.Describe(r, "help", seo.About{Path: "/help"}, func(p publicpage.Page, _ seo.Words) publicpage.Words {
+		words := publicpage.Words{Heading: p.T("Help"), Lead: p.T("Answers to common questions.")}
+		for _, a := range articles {
+			words.Blocks = append(words.Blocks, publicpage.Block{Heading: p.Say(a.TitleEn, a.TitleBn), Text: []string{p.Say(a.BodyEn, a.BodyBn)}})
+		}
+
+		return words
+	})
 
 	return inertia.Render("Help", inertia.Props{"articles": articles})
 }

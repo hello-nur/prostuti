@@ -1,8 +1,8 @@
 {{template "learn.layout" .}}
 
 {{define "content"}}
-<h1 class="text-2xl font-bold">Free MCQ practice · <span lang="bn">ফ্রি এমসিকিউ অনুশীলন</span></h1>
-<p class="mt-1 text-mute">Pick your class or exam to see the syllabus and sample questions with answers.</p>
+<h1 class="text-2xl font-bold">{{.Say "Free MCQs by chapter" "অধ্যায় ধরে ফ্রি এমসিকিউ"}}</h1>
+{{template "learn.intro" .Intro}}
 <div class="mt-6 grid gap-4 sm:grid-cols-2">
     {{range .Levels}}
         <section class="card p-5">

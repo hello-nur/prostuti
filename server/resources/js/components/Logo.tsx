@@ -8,6 +8,8 @@ function Picture({ brand, dark, className = '' }: { brand: Brand; dark: boolean;
     return (
         <img
             src={(dark && brand.logo_dark_url) || brand.logo_url}
+            // Pages show a logo for light and one for dark; the browser then loads only the one it shows.
+            loading="lazy"
             alt={brand.show_name ? '' : brand.name_en}
             className={`h-9 w-auto max-w-40 object-contain max-sm:max-w-24 ${chip} ${className}`}
         />

@@ -1,0 +1,32 @@
+{{/* The same as SiteHeader in resources/js/components/SiteChrome.tsx. Change both together; a test compares the links. */}}
+<header lang="{{.Language}}" class="site-header relative z-10 print:hidden {{if .Stage}}bg-transparent text-stage-ink{{else}}bg-band text-band-ink{{end}}">
+    <div class="site-bar mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-5 sm:gap-4 sm:px-8">
+        <a href="/" aria-label="{{.Say "Prostuti home" "প্রস্তুতির হোম"}}" class="rounded-lg focus-visible:outline-2 focus-visible:outline-current">{{if .Stage}}{{template "stage-logo" .Brand}}{{else}}{{template "site.logo" .Brand}}{{end}}</a>
+        <nav aria-label="{{.Say "Sections" "পাতার অংশ"}}" class="site-bar-more hidden items-center gap-7 text-sm font-medium lg:flex">
+            <a href="/#classes" class="transition {{if .Stage}}text-stage-mute hover:text-stage-ink{{else}}text-band-mute hover:text-band-ink{{end}}">{{.Say "Your class" "তোমার ক্লাস"}}</a>
+            <a href="/#account" class="transition {{if .Stage}}text-stage-mute hover:text-stage-ink{{else}}text-band-mute hover:text-band-ink{{end}}">{{.Say "What’s inside" "যা যা আছে"}}</a>
+            {{if .Site.lab}}<a href="/try-lab" class="transition {{if .Stage}}text-stage-mute hover:text-stage-ink{{else}}text-band-mute hover:text-band-ink{{end}}">{{.Say "3D lab" "৩ডি ল্যাব"}}</a>{{end}}
+            <a href="/for-parents" class="transition {{if .Stage}}text-stage-mute hover:text-stage-ink{{else}}text-band-mute hover:text-band-ink{{end}}">{{.Say "For parents" "অভিভাবকদের জন্য"}}</a>
+            <a href="/for-teachers" class="transition {{if .Stage}}text-stage-mute hover:text-stage-ink{{else}}text-band-mute hover:text-band-ink{{end}}">{{.Say "For teachers" "শিক্ষকদের জন্য"}}</a>
+        </nav>
+        <form method="post" action="/language" aria-label="{{.Say "Choose your language" "ভাষা বেছে নাও"}}" class="site-bar-more ml-auto inline-flex shrink-0 rounded-xl p-1 {{if .Stage}}bg-stage-ink/10{{else}}bg-white/10{{end}} lg:ml-0">
+            {{csrfField}}
+            {{methodField "PUT"}}
+            <button name="language" value="bn" lang="bn" aria-pressed="{{eq .Language "bn"}}" class="rounded-lg px-2 py-1.5 text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-pri/40 sm:px-3 sm:text-sm {{if eq .Language "bn"}}bg-paper text-paper-ink{{else if .Stage}}text-stage-ink hover:bg-stage-ink/10{{else}}text-band-ink hover:bg-white/10{{end}}">বাংলা</button>
+            <button name="language" value="en" lang="en" aria-pressed="{{eq .Language "en"}}" class="rounded-lg px-2 py-1.5 text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-pri/40 sm:px-3 sm:text-sm {{if eq .Language "en"}}bg-paper text-paper-ink{{else if .Stage}}text-stage-ink hover:bg-stage-ink/10{{else}}text-band-ink hover:bg-white/10{{end}}">English</button>
+        </form>
+        <div class="flex items-center gap-2">
+            <a href="/login" class="rounded-xl px-1.5 py-2 text-sm font-semibold whitespace-nowrap transition sm:px-3 {{if .Stage}}text-stage-ink hover:bg-stage-ink/10 max-sm:bg-stage/85{{else}}text-band-ink hover:bg-white/10{{end}}">{{.Say "Sign in" "সাইন ইন"}}</a>
+            <a href="/register" class="max-sm:hidden {{if .Stage}}btn bg-stage-ink text-stage hover:brightness-125{{else}}btn-paper{{end}}">{{.Say "Create account" "অ্যাকাউন্ট খুলুন"}}</a>
+        </div>
+    </div>
+</header>
+
+{{/* On the front page's picture: one logo for light and one for dark, and the browser loads only the one it shows. */}}
+{{define "stage-logo"}}<span class="inline-flex items-center gap-2 font-bold tracking-tight whitespace-nowrap">
+    {{if .LogoURL}}{{$alt := ""}}{{if not .ShowName}}{{$alt = .NameEn}}{{end}}
+        <img src="{{.LogoURL}}" alt="{{$alt}}" loading="lazy" class="on-light h-9 w-auto max-w-40 object-contain max-sm:max-w-24">
+        <img src="{{or .LogoDarkURL .LogoURL}}" alt="{{$alt}}" loading="lazy" class="on-dark h-9 w-auto max-w-40 object-contain max-sm:max-w-24{{if not .LogoDarkURL}} rounded-lg bg-white p-1{{end}}">
+    {{else}}<span class="grid size-8 place-items-center rounded-lg bg-pri text-base text-pri-ink" lang="bn">{{.Letters}}</span>{{end}}
+    {{if or .ShowName (not .LogoURL)}}<span class="truncate {{if .LogoURL}}max-sm:max-w-19{{else}}max-sm:max-w-36{{end}}">{{.NameEn}}{{if ne .NameEn .NameBn}} <span class="font-normal text-mute{{if .LogoURL}} max-sm:hidden{{end}}" lang="bn">{{.NameBn}}</span>{{end}}</span>{{end}}
+</span>{{end}}

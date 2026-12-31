@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import AIQueue from '@/components/AIQueue';
 import Bell from '@/components/Bell';
@@ -7,6 +7,7 @@ import Flash from '@/components/Flash';
 import { t } from '@/lib/lang';
 import LoginAsBanner from '@/components/LoginAsBanner';
 import Logo from '@/components/Logo';
+import PageTitle from '@/components/PageTitle';
 import PageSkeleton, { useSlowVisit } from '@/components/PageSkeleton';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
 import { AccountMenu, ParentNav, SideMenu, TabBar, useHasMenu } from '@/components/SiteNav';
@@ -35,7 +36,7 @@ export default function AppLayout({
     if (focus) {
         return (
             <div className="student min-h-dvh">
-                <Head title={t('{0} · Prostuti', title)} />
+                <PageTitle title={title} />
                 <LoginAsBanner />
                 <main className="mx-auto max-w-3xl px-4 pb-10">{children}</main>
                 <Flash />
@@ -47,7 +48,7 @@ export default function AppLayout({
     if (!user) {
         return (
             <div className="student flex min-h-dvh flex-col">
-                <Head title={t('{0} · Prostuti', title)} />
+                <PageTitle title={title} />
                 <SiteHeader />
                 {site.notice && (
                     <p className="bg-warn-soft px-4 py-2 text-center text-sm text-warn print:hidden">{site.notice}</p>
@@ -63,7 +64,7 @@ export default function AppLayout({
 
     return (
         <div className={`student min-h-dvh pb-[var(--tabbar)] lg:pb-0 print:pl-0 ${menu ? 'lg:pl-24' : ''}`}>
-            <Head title={t('{0} · Prostuti', title)} />
+            <PageTitle title={title} />
             <LoginAsBanner />
             {site.notice && (
                 <p className="bg-warn-soft px-4 py-2 text-center text-sm text-warn print:hidden">{site.notice}</p>
