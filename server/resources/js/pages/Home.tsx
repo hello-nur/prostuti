@@ -1,14 +1,15 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { type ReactNode, useCallback, useState } from 'react';
+import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import AccountTiles from '@/components/home/AccountTiles';
 import ClassPicker, { type HomeClass, type Name } from '@/components/home/ClassPicker';
-import Stage, { type Mood, subjectName, Tower } from '@/components/home/Stage';
+import Stage, { subjectName } from '@/components/home/Stage';
 import TryCard, { type TrialRules, type TrialState, type TryQuestion } from '@/components/home/TryCard';
 import Icon from '@/components/Icon';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
 import SubjectArt from '@/components/SubjectArt';
 import { dateLocale, language, say, t } from '@/lib/lang';
 import type { SharedProps } from '@/types';
+import type { Paper } from '@/world/desk';
 
 interface NextExam {
     name: Name;
@@ -302,7 +303,6 @@ function Close({ signedIn, children }: { signedIn: boolean; children: ReactNode 
                     </div>
                     {children}
                 </div>
-                <Tower className="relative mx-auto mt-14 h-96 w-full max-w-sm lg:mt-0 lg:h-[min(40rem,calc(100svh-6rem))] lg:max-w-none lg:self-end" />
             </div>
         </section>
     );
@@ -314,12 +314,14 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
     const [slug, setSlug] = useState(chosen);
     const current = classes.find((c) => c.slug === slug) ?? classes[0];
     const { rules, state } = trial;
-    const [play, setPlay] = useState<{ mood: Mood; right: number }>({ mood: 'think', right: 0 });
-    const onPlay = useCallback((mood: Mood, right: number) => setPlay({ mood, right }), []);
+    const [play, setPlay] = useState<Pick<Paper, 'rows' | 'marks'>>({ rows: questions.length || 5, marks: [] });
+    const onPlay = useCallback((rows: number, marks: Paper['marks']) => setPlay({ rows: rows || 5, marks }), []);
+    const title = current ? say(current.name.en, current.name.bn) : '';
+    const paper = useMemo(() => ({ title, ...play }), [title, play]);
+    const titles = useMemo(() => current?.subjects.map((s) => subjectName(s.name)) ?? [], [current]);
 
     return (
         <div className="group relative isolate min-h-dvh overflow-x-clip">
-            <Stage current={current} mood={play.mood} right={play.right} />
             <Head title={t('Prostuti · Free practice for Class 1 to HSC, admission and job exams')}>
                 <meta
                     name="description"
@@ -329,10 +331,10 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                 />
             </Head>
 
-            <div data-look="tower" data-books={3} className="overflow-hidden text-stage-ink">
+            <Stage paper={paper} titles={titles}>
                 <SiteHeader onStage />
-                <section className="mx-auto grid max-w-7xl gap-x-6 px-5 pt-3 pb-8 sm:px-8 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,1.12fr)_minmax(0,.92fr)_minmax(0,1.2fr)] lg:pt-4 lg:pb-14">
-                    <div className="relative z-10 lg:pt-[7vh]">
+                <section className="pointer-events-none mx-auto grid max-w-7xl px-5 pb-10 text-stage-ink *:pointer-events-auto sm:px-8 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1.1fr)] lg:gap-x-10 lg:pb-14">
+                    <div className="!pointer-events-none pt-3 max-lg:min-h-[calc(70svh-5rem)] lg:pt-[5vh]">
                         <h1
                             className={`font-display leading-[.95] font-extrabold tracking-[-0.02em] ${
                                 language === 'bn'
@@ -352,36 +354,36 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                                 </>
                             )}
                         </h1>
-                        <p className="mt-4 max-w-md text-lg leading-relaxed font-medium text-pretty text-stage-mute">
+                        <p className="mt-3 max-w-[12.5rem] text-base leading-snug font-medium text-pretty text-stage-mute sm:max-w-sm lg:mt-5 lg:max-w-[17rem] lg:text-lg">
                             {rules.on
                                 ? t(
-                                      '{0} questions from Class 1 to BCS, free and with no account. Each right answer puts one more book under the tiger.',
+                                      '{0} questions from Class 1 to BCS, free and with no account. Answer, and the pencil fills in your sheet.',
                                       count(stats.questions),
                                   )
                                 : t('Choose your class and see what is inside.')}
                         </p>
+                    </div>
+                    <div className="min-w-0 lg:pt-[3vh]">
                         <ClassPicker
                             classes={classes}
                             chosen={current?.slug ?? ''}
                             onChoose={setSlug}
-                            onText="text-stage"
-                            className="mt-5 max-w-md"
+                            onText="text-white"
+                            className="mb-3 rounded-[28px] bg-paper p-3 text-paper-ink max-sm:[scrollbar-width:none] max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[&>*]:min-w-11"
                         />
+                        {rules.on && current && (
+                            <TryCard
+                                chosen={current}
+                                first={{ slug: chosen, questions }}
+                                rules={rules}
+                                start={state}
+                                signedIn={signedIn}
+                                onPlay={onPlay}
+                            />
+                        )}
                     </div>
-                    <Tower className="relative -mx-5 h-[21rem] sm:-mx-8 lg:mx-0 lg:h-[min(40rem,calc(100svh-9rem))]" />
-                    {rules.on && current && (
-                        <TryCard
-                            chosen={current}
-                            first={{ slug: chosen, questions }}
-                            rules={rules}
-                            start={state}
-                            signedIn={signedIn}
-                            onPlay={onPlay}
-                            className="z-10 -mt-3 lg:mt-[3vh]"
-                        />
-                    )}
                 </section>
-            </div>
+            </Stage>
 
             {site.lab && <ScienceLab />}
 

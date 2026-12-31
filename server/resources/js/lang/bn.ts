@@ -2343,7 +2343,8 @@ export const bn = {
     'Getting your questions…': 'তোমার প্রশ্ন আনা হচ্ছে…',
     'The questions did not load. Check your internet.': 'প্রশ্ন আসেনি। ইন্টারনেট সংযোগ দেখো।',
     'See my score': 'আমার স্কোর দেখি',
-    'All right! The tiger is impressed.': 'সব ঠিক! বাঘ মামাও অবাক।',
+    'Every answer right!': 'সবগুলো ঠিক!',
+    'See this desk in 3D': 'টেবিলটা থ্রিডিতে দেখো',
     'Nicely done!': 'দারুণ করেছ!',
     'A good start. The next round will go better.': 'শুরুটা হলো। পরের রাউন্ড আরও ভালো হবে।',
     'See the ones you missed': 'যেগুলো ভুল হয়েছে দেখো',
@@ -2383,8 +2384,8 @@ export const bn = {
     'All you need is a mobile number and a password.': 'শুধু মোবাইল নম্বর আর একটা পাসওয়ার্ড লাগবে।',
     '{0} questions.': '{0}টা প্রশ্ন।',
     'Can you do it?': 'পারবে?',
-    '{0} questions from Class 1 to BCS, free and with no account. Each right answer puts one more book under the tiger.':
-        '১ম শ্রেণি থেকে বিসিএস, {0}টি প্রশ্ন। ফ্রি, অ্যাকাউন্টও লাগে না। প্রতিটা ঠিক উত্তরে বাঘ আরও এক বই ওপরে উঠবে।',
+    '{0} questions from Class 1 to BCS, free and with no account. Answer, and the pencil fills in your sheet.':
+        '১ম শ্রেণি থেকে বিসিএস, {0}টি প্রশ্ন। ফ্রি, অ্যাকাউন্টও লাগে না। উত্তর দাও, পেন্সিল তোমার উত্তরপত্র ভরে দেবে।',
     'Choose your class and see what is inside.': 'তোমার ক্লাস বেছে নাও, ভেতরে কী আছে দেখো।',
     'With a free account, the fun part starts.': 'ফ্রি অ্যাকাউন্ট খুললে আসল মজা শুরু।',
     'Your {0} right answers from the front page will be saved in this account.':

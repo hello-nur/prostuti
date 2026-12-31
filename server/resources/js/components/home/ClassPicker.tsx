@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { language, say, t } from '@/lib/lang';
 
 export interface Name {
@@ -43,11 +44,19 @@ export default function ClassPicker({
     onText: string;
     className?: string;
 }) {
+    const row = useRef<HTMLDivElement>(null);
+    // On phones the classes are one row that slides, so the chosen one is brought into sight.
+    useEffect(() => {
+        const on = row.current?.querySelector<HTMLElement>('[aria-pressed=true]');
+        if (on) row.current!.scrollTo({ left: on.offsetLeft - (row.current!.clientWidth - on.offsetWidth) / 2 });
+    }, [chosen]);
+
     return (
         <div
+            ref={row}
             role="group"
             aria-label={t('Your class or exam')}
-            className={`flex flex-wrap gap-1.5 sm:gap-2 ${className}`}
+            className={`relative flex flex-wrap gap-1.5 sm:gap-2 ${className}`}
         >
             {classes.map((c) => {
                 const on = c.slug === chosen;

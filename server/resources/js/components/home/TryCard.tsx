@@ -6,7 +6,6 @@ import PastExamBadges from '@/components/PastExamBadges';
 import { say, t } from '@/lib/lang';
 import type { PastExam } from '@/types';
 import type { HomeClass, Name } from './ClassPicker';
-import type { Mood } from './Stage';
 
 export interface TryQuestion {
     id: ID;
@@ -59,8 +58,8 @@ export default function TryCard({
     rules: TrialRules;
     start: TrialState;
     signedIn: boolean;
-    /** Told after every step how it went, and how many answers are right. */
-    onPlay: (mood: Mood, right: number) => void;
+    /** Told after every step what the answer sheet says: how many questions, and the marks so far. */
+    onPlay: (rows: number, marks: { pick: number; correct: number }[]) => void;
     className?: string;
 }) {
     const [mode, setMode] = useState<Mode>('quick');
@@ -185,12 +184,14 @@ export default function TryCard({
         }
     };
 
-    let mood: Mood = 'idle';
-    if (phase === 'done' && played) mood = right * 2 >= questions.length ? 'proud' : 'oops';
-    else if (phase === 'play' && answered) mood = picked === q.correct ? 'happy' : 'oops';
-    else if (phase === 'play') mood = 'think';
-
-    useEffect(() => onPlay(mood, right), [onPlay, mood, right]);
+    useEffect(
+        () =>
+            onPlay(
+                questions.length,
+                picks.map((pick, i) => ({ pick, correct: questions[i].correct })),
+            ),
+        [onPlay, questions, picks],
+    );
 
     const account = signedIn ? '/dashboard' : '/register';
     const missed = questions.filter((item, i) => picks[i] !== undefined && picks[i] !== item.correct);
@@ -363,7 +364,7 @@ export default function TryCard({
                                 </p>
                                 <p className="mt-2 font-display text-2xl font-bold">
                                     {right === questions.length
-                                        ? t('All right! The tiger is impressed.')
+                                        ? t('Every answer right!')
                                         : right * 2 >= questions.length
                                           ? t('Nicely done!')
                                           : t('A good start. The next round will go better.')}

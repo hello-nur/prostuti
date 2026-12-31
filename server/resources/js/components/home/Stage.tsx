@@ -1,26 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { say } from '@/lib/lang';
-import type { Level } from '@/world/things';
-import type { Study, World } from '@/world/world';
-import type { HomeClass } from './ClassPicker';
-
-/** idle and think wait for an answer; happy and oops follow one; proud ends a good round. */
-export type Mood = 'idle' | 'think' | 'happy' | 'oops' | 'proud';
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Icon from '@/components/Icon';
+import { say, t } from '@/lib/lang';
+import type { Desk, Paper } from '@/world/desk';
 
 /** A subject's name without the class, which the page says already. */
 export const subjectName = (name: { en: string; bn: string }) =>
     say(name.en, name.bn).replace(/ \((?:SSC|HSC|এসএসসি|এইচএসসি|Class \d|\S+ শ্রেণি)\)$/, '');
 
-const levelOf = (slug: string): Level => {
-    const number = Number(slug.match(/^class-(\d+)$/)?.[1]);
-    if (number) return number < 6 ? 'primary' : 'middle';
-
-    return slug === 'ssc' || slug === 'hsc' || slug === 'admission' ? slug : 'jobs';
-};
-
 /** Whether the device has a graphics chip to draw with. Some browsers imitate one, which is far too slow for this. */
 function canDraw() {
-    const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+    const gl = document.createElement('canvas').getContext('webgl2');
     if (!gl) return false;
     const chip = gl.getExtension('WEBGL_debug_renderer_info');
     const name = String(gl.getParameter(chip ? chip.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
@@ -29,14 +18,11 @@ function canDraw() {
     return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
 }
 
-/** Phones on a saver plan or a very slow line, and very small ones, keep the picture. */
-function worthLoading() {
-    const { connection, deviceMemory } = navigator as Navigator & {
-        connection?: { saveData?: boolean; effectiveType?: string };
-        deviceMemory?: number;
-    };
+/** On a data saver or a very slow line the visitor decides whether to load it. */
+function shouldAsk() {
+    const { connection } = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
 
-    return !connection?.saveData && !/2g/.test(connection?.effectiveType ?? '') && (deviceMemory ?? 4) > 1 && canDraw();
+    return !!connection?.saveData || /2g/.test(connection?.effectiveType ?? '');
 }
 
 function isDark() {
@@ -45,82 +31,78 @@ function isDark() {
     return theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
 }
 
-/** The live world, once it runs. The page has at most one. */
-let world: World | null = null;
-
 /**
- * The live 3D world behind the whole front page: a tiger on a tower of the class's books, on a hill in Bangladesh. The
- * camera flies from place to place as the page scrolls; see data-look in WorldOptions. three.js is large, so it loads
- * after everything else on the page. Until then, and for good on devices that can't draw it, a picture of the hill
- * stays.
+ * The first section of the front page: a real desk by a window, live in 3D, behind the words and the quiz. It loads
+ * after everything else on the page; until then a picture of the same desk stands there.
  */
-export default function Stage({ current, mood, right }: { current?: HomeClass; mood: Mood; right: number }) {
+export default function Stage({ paper, titles, children }: { paper: Paper; titles: string[]; children: ReactNode }) {
     const host = useRef<HTMLDivElement>(null);
-    const [live, setLive] = useState(false);
-    const wanted = useRef({ mood, right });
-    const study = useRef<Study>({ level: 'ssc', titles: [] });
+    const desk = useRef<Desk>(null);
+    const [state, setState] = useState<'wait' | 'ask' | 'load' | 'live' | 'none'>('wait');
+    const wanted = useRef({ paper, titles });
+    const from = useRef<{ x: number; y: number }>(null);
 
     useLayoutEffect(() => {
-        if (!current) return;
-        study.current = { level: levelOf(current.slug), titles: current.subjects.map((s) => subjectName(s.name)) };
-        world?.setStudy(study.current);
-    }, [current]);
-
-    useLayoutEffect(() => {
-        wanted.current = { mood, right };
-        world?.play(mood, right);
-    }, [mood, right]);
+        if (wanted.current.paper !== paper) desk.current?.setPaper(paper);
+        if (wanted.current.titles !== titles) desk.current?.setTitles(titles);
+        wanted.current = { paper, titles };
+    }, [paper, titles]);
 
     useEffect(() => {
-        if (!worthLoading()) return;
-        const page = host.current!.parentElement!;
-        let gone = false;
-        const show = (on: boolean) => {
-            page.toggleAttribute('data-live', on);
-            setLive(on);
-        };
-        const stop = () => {
-            world?.destroy();
-            world = null;
-        };
-        const load = async () => {
-            if (gone) return;
-            const [{ makeWorld }] = await Promise.all([
-                import('@/world/world'),
-                document.fonts.load('700 40px "Anek Bangla"', 'অA'),
-            ]);
-            if (gone) return;
-            const first = study.current;
-            const made = await makeWorld({
-                canvas: Object.assign(document.createElement('canvas'), {
-                    className: 'absolute inset-0 block size-full',
-                }),
-                host: host.current!,
-                page,
-                study: first,
-                dark: isDark(),
-                light: matchMedia('(max-width: 63.99rem), (pointer: coarse)').matches,
-                still: matchMedia('(prefers-reduced-motion: reduce)').matches,
-                onReady: () => show(true),
-                onLost: () => {
-                    show(false);
-                    // Not from inside the world's own drawing.
-                    setTimeout(stop);
-                },
-            });
-            // The visitor may have left the page while the hill was being made, or chosen another class.
-            if (gone) return made.destroy();
-            world = made;
-            if (study.current !== first) made.setStudy(study.current);
-            made.play(wanted.current.mood, wanted.current.right);
-        };
-        const idle = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 300));
-        // The picture stays if anything of this fails.
-        const begin = () => idle(() => void load().catch(() => undefined));
+        if (!canDraw()) return setState('none');
+        if (shouldAsk()) return setState('ask');
+        const idle = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 200));
+        const begin = () => idle(() => setState('load'), { timeout: 1500 });
         if (document.readyState === 'complete') begin();
         else window.addEventListener('load', begin, { once: true });
 
-        const themed = () => world?.setDark(isDark());
+        return () => window.removeEventListener('load', begin);
+    }, []);
+
+    const wants = state === 'load' || state === 'live';
+    useEffect(() => {
+        if (!wants) return;
+        let gone = false;
+        const canvas = Object.assign(document.createElement('canvas'), { className: 'absolute inset-0 size-full' });
+        const stop = () => {
+            desk.current?.destroy();
+            desk.current = null;
+            canvas.remove();
+        };
+        const load = async () => {
+            const [{ makeDesk }] = await Promise.all([
+                import('@/world/desk'),
+                document.fonts.load('700 40px "Anek Bangla"', 'অA'),
+            ]);
+            if (gone) return;
+            host.current!.append(canvas);
+            const first = wanted.current;
+            const made = await makeDesk({
+                canvas,
+                host: host.current!,
+                dark: isDark(),
+                light: matchMedia('(max-width: 63.99rem), (pointer: coarse)').matches,
+                still: matchMedia('(prefers-reduced-motion: reduce)').matches,
+                ...first,
+                onReady: () => setState('live'),
+                onLost: () => {
+                    setState('ask');
+                    setTimeout(stop);
+                },
+            });
+            if (gone) return made.destroy();
+            desk.current = made;
+            // The visitor may have chosen another class or theme while it loaded.
+            if (wanted.current.paper !== first.paper) made.setPaper(wanted.current.paper);
+            if (wanted.current.titles !== first.titles) made.setTitles(wanted.current.titles);
+            void made.setDark(isDark());
+        };
+        void load().catch(() => {
+            canvas.remove();
+            if (!gone) setState('ask');
+        });
+
+        const themed = () => void desk.current?.setDark(isDark()).catch(() => undefined);
         const theme = new MutationObserver(themed);
         theme.observe(document.documentElement, { attributeFilter: ['data-theme'] });
         const system = matchMedia('(prefers-color-scheme: dark)');
@@ -128,79 +110,64 @@ export default function Stage({ current, mood, right }: { current?: HomeClass; m
 
         return () => {
             gone = true;
-            window.removeEventListener('load', begin);
             theme.disconnect();
             system.removeEventListener('change', themed);
             stop();
         };
-    }, []);
+    }, [wants]);
 
-    const hill = 'absolute inset-x-0 bottom-0 h-[48%] lg:h-[70%] w-full object-cover object-bottom';
-
-    return (
-        <div
-            ref={host}
-            aria-hidden="true"
-            className={`stage-sky pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh overflow-hidden print:hidden ${live ? 'is-live' : ''}`}
-        >
-            {!live && (
-                <>
-                    <img
-                        src="/images/home/hill-day.webp"
-                        alt=""
-                        width={900}
-                        height={339}
-                        loading="lazy"
-                        className={`on-light ${hill}`}
-                    />
-                    <img
-                        src="/images/home/hill-night.webp"
-                        alt=""
-                        width={900}
-                        height={339}
-                        loading="lazy"
-                        className={`on-dark ${hill}`}
-                    />
-                </>
-            )}
-        </div>
-    );
-}
-
-/** The box the tower stands in. Its picture stands there until the live one does. */
-export function Tower({ className }: { className: string }) {
-    const from = useRef<number>(null);
     const release = () => {
         from.current = null;
-        world?.turn(null);
+        desk.current?.turn(null);
     };
+    const picture = 'absolute inset-0 size-full object-cover object-bottom';
 
     return (
-        <div
-            data-frame
-            aria-hidden="true"
-            className={`touch-pan-y select-none group-data-live:cursor-grab group-data-live:active:cursor-grabbing ${className}`}
-            onPointerDown={(e) => {
-                from.current = e.clientX;
-                e.currentTarget.setPointerCapture(e.pointerId);
-            }}
-            onPointerMove={(e) => {
-                if (from.current === null) return;
-                world?.turn((e.clientX - from.current) / 220);
-                from.current = e.clientX;
-            }}
-            onPointerUp={release}
-            onPointerCancel={release}
-            onClick={() => world?.poke()}
-        >
-            <img
-                src="/images/home/tiger-books.webp"
-                alt=""
-                width={468}
-                height={601}
-                draggable={false}
-                className="pointer-events-none size-full object-contain object-bottom transition-opacity duration-500 group-data-live:opacity-0"
-            />
+        <div className="relative isolate">
+            <div className="absolute inset-0 -z-10 print:hidden">
+                <div
+                    ref={host}
+                    className={`desk-stage sticky top-0 h-svh touch-pan-y overflow-hidden select-none ${state === 'live' ? 'is-live cursor-grab active:cursor-grabbing' : ''}`}
+                    onPointerDown={(e) => {
+                        from.current = { x: e.clientX, y: e.clientY };
+                        e.currentTarget.setPointerCapture(e.pointerId);
+                    }}
+                    onPointerMove={(e) => {
+                        if (!from.current) return;
+                        desk.current?.turn({
+                            x: (e.clientX - from.current.x) / e.currentTarget.clientWidth,
+                            y: (e.clientY - from.current.y) / e.currentTarget.clientHeight,
+                        });
+                        from.current = { x: e.clientX, y: e.clientY };
+                    }}
+                    onPointerUp={release}
+                    onPointerCancel={release}
+                >
+                    {(['day', 'night'] as const).map((time) => (
+                        <picture key={time} className={time === 'day' ? 'on-light' : 'on-dark'}>
+                            <source media="(min-width: 64rem)" srcSet={`/images/home/desk/wide-${time}.webp`} />
+                            <img
+                                src={`/images/home/desk/tall-${time}.webp`}
+                                alt=""
+                                loading="lazy"
+                                draggable={false}
+                                className={picture}
+                            />
+                        </picture>
+                    ))}
+                </div>
+            </div>
+            {children}
+            {state === 'ask' && (
+                <button
+                    type="button"
+                    onClick={() => setState('load')}
+                    className="btn absolute top-[56svh] left-1/2 z-10 -translate-x-1/2 bg-sun px-5 py-3 text-base text-sun-ink"
+                >
+                    {t('See this desk in 3D')}
+                    <Icon name="arrow" className="size-4" />
+                </button>
+            )}
         </div>
     );
 }
