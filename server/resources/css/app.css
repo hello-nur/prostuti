@@ -441,18 +441,13 @@ body {
     background-repeat: no-repeat;
 }
 
-/* The sky behind the front page's 3D world, and a plain hill for devices that can't draw it. See Stage.tsx. */
-@utility stage-sky {
-    background: linear-gradient(
-        light-dark(#86c5e6, #061613),
-        light-dark(#cfe5dd, #0d2a26) 38%,
-        light-dark(#ffeabb, #17403a) 66%,
-        light-dark(#ffd56f, #1d4a3c)
-    );
+/* The front page's live desk comes up over its picture. See Stage.tsx. */
+@utility desk-stage {
+    background: light-dark(#d9d0bd, #1c130c);
 
     & canvas {
         opacity: 0;
-        transition: opacity 0.6s;
+        transition: opacity 0.5s;
     }
     &.is-live canvas {
         opacity: 1;

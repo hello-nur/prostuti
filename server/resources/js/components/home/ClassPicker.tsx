@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { language, say, t } from '@/lib/lang';
 
 export interface Name {
@@ -43,11 +44,19 @@ export default function ClassPicker({
     onText: string;
     className?: string;
 }) {
+    const row = useRef<HTMLDivElement>(null);
+    // On phones the classes are one row that slides, so the chosen one is brought into sight.
+    useEffect(() => {
+        const on = row.current?.querySelector<HTMLElement>('[aria-pressed=true]');
+        if (on) row.current!.scrollTo({ left: on.offsetLeft - (row.current!.clientWidth - on.offsetWidth) / 2 });
+    }, [chosen]);
+
     return (
         <div
+            ref={row}
             role="group"
             aria-label={t('Your class or exam')}
-            className={`flex flex-wrap gap-1.5 sm:gap-2 ${className}`}
+            className={`relative flex flex-wrap gap-1.5 sm:gap-2 ${className}`}
         >
             {classes.map((c) => {
                 const on = c.slug === chosen;
@@ -60,7 +69,7 @@ export default function ClassPicker({
                         aria-label={say(c.name.en, c.name.bn)}
                         onClick={() => onChoose(c.slug)}
                         className={`relative grid h-11 shrink-0 place-items-center overflow-hidden rounded-full border-2 font-display text-lg leading-none font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current active:scale-95 ${c.slug.startsWith('class-') ? 'w-[calc((100%-2.75rem)/8)] max-w-11 sm:w-[calc((100%-3.6rem)/8)]' : 'px-2.5 sm:px-3.5'} ${
-                            on ? 'border-current' : 'border-current bg-card/90 hover:bg-card'
+                            on ? 'border-current' : 'border-current hover:bg-current/10'
                         }`}
                     >
                         {on && <span className="absolute inset-0 animate-pencil bg-current" />}
