@@ -37,7 +37,14 @@ export default function Book({
     group: string;
 }) {
     const ready = chapters.filter((c) => c.has_reading).length;
-    const shelf = { slug: subject.slug, name_en: subject.name_en, name_bn: subject.name_bn, icon: subject.icon, books, chapters: chapters.length };
+    const shelf = {
+        slug: subject.slug,
+        name_en: subject.name_en,
+        name_bn: subject.name_bn,
+        icon: subject.icon,
+        books,
+        chapters: chapters.length,
+    };
 
     return (
         <AdminLayout title={`${subject.name_en} — Books preview`}>
@@ -51,13 +58,12 @@ export default function Book({
             <div className="mt-3 overflow-hidden rounded-2xl bg-paper text-paper-ink shadow-[0_1px_2px_rgb(0_0_0/0.2),0_12px_32px_-12px_rgb(0_0_0/0.35)] ring-1 ring-black/10 md:grid md:grid-cols-[17rem_1fr]">
                 {/* Cover side */}
                 <section className="flex items-center gap-5 border-b border-paper-ink/15 bg-black/[0.03] p-5 md:flex-col md:gap-0 md:border-b-0 md:bg-linear-to-l md:from-black/10 md:via-black/[0.03] md:via-10% md:to-black/[0.03] md:px-6 md:py-8 md:text-center">
-                    <BookCover
-                        shelf={shelf}
-                        className="w-28 shrink-0 md:w-44"
-                    />
+                    <BookCover shelf={shelf} className="w-28 shrink-0 md:w-44" />
                     <div className="min-w-0 flex-1 md:w-full">
                         <h1 className="text-2xl font-bold md:mt-5">{subject.name_en}</h1>
-                        <p lang="bn" className="mt-0.5 font-semibold text-[#0b5d45]">{subject.name_bn}</p>
+                        <p lang="bn" className="mt-0.5 font-semibold text-[#0b5d45]">
+                            {subject.name_bn}
+                        </p>
                         <p className="mt-1 text-paper-mute text-sm">
                             {ready === chapters.length
                                 ? `${chapters.length} chapters`

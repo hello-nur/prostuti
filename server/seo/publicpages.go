@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
+	"app/actions"
 	"app/models"
 	"app/settings"
 )
@@ -74,6 +75,16 @@ func PublicPages(ctx context.Context) ([]PublicPage, error) {
 	}
 	if cfg.Public.Learn.On {
 		if err := addLearn(ctx, cfg.Search.MinQuestions, add); err != nil {
+			return nil, err
+		}
+		if cfg.Search.FreeLessons > 0 {
+			if err := addLessons(ctx, add); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if cfg.Public.Papers.On {
+		if err := addPapers(ctx, cfg.Search.MinQuestions, add); err != nil {
 			return nil, err
 		}
 	}
@@ -152,6 +163,53 @@ func addLearn(ctx context.Context, least int, add func(string, time.Time)) error
 			add(path, latest[subject])
 		}
 		add(fmt.Sprintf("%s/%d", path, c.Number), c.Changed)
+	}
+
+	return nil
+}
+
+// addLessons adds the first part of each chapter whose own text is published.
+func addLessons(ctx context.Context, add func(string, time.Time)) error {
+	paths, err := SubjectPaths(ctx)
+	if err != nil {
+		return err
+	}
+	chapters, err := db.Select[struct {
+		SubjectID int64     `db:"subject_id"`
+		Number    int       `db:"number"`
+		Changed   time.Time `db:"changed"`
+	}](ctx, `select c.subject_id, c.number, max(r.updated_at) as changed from chapter_readings r join chapters c on c.id = r.chapter_id
+		where r.published group by c.id order by c.subject_id, c.number`)
+	if err != nil {
+		return err
+	}
+	for _, c := range chapters {
+		if path := paths[c.SubjectID]; path != "" {
+			add(fmt.Sprintf("%s/%d/lesson", path, c.Number), c.Changed)
+		}
+	}
+
+	return nil
+}
+
+// addPapers adds the past papers we may publish that have enough questions, and their list when there are any.
+func addPapers(ctx context.Context, least int, add func(string, time.Time)) error {
+	papers, err := actions.OpenPapers("").With("subject").OrderByDesc("id").Get(ctx)
+	if err != nil {
+		return err
+	}
+	if len(papers) == 0 {
+		return nil
+	}
+	sizes, err := actions.PaperSizes(ctx)
+	if err != nil {
+		return err
+	}
+	add("/past-papers", time.Time{})
+	for _, p := range papers {
+		if sizes[p.ID] >= least {
+			add(actions.PaperPath(p), p.UpdatedAt)
+		}
 	}
 
 	return nil

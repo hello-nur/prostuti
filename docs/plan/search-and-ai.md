@@ -26,6 +26,10 @@ Nobody can promise first place. What we control: robots can read every public pa
 - Every hour the site tells Bing which public pages are new, changed or gone (IndexNow, `server/arrivals/announce.go`), only on an `https://` address. Admins can switch it off in **Rules and robots**.
 - **Results** in the same admin page: visitors by source over 28 days (Google, Bing, ChatGPT, Gemini, Claude and others), when each robot last read the site, and how many pages Bing was told about. Only numbers for a day are kept, never who a visitor is.
 
-## [ ] G.5 Past papers and lessons without an account
+## [x] G.5 Past papers and lessons without an account
 
-The past papers we may publish (task P.3 in [past-papers-and-admission.md](past-papers-and-admission.md)), and the first part of the lessons we wrote.
+**Past papers:** `/past-papers` lists the papers we may publish, and each has a page with its questions and answers. A paper is there only while its rights are authorized, it is published, and it has published questions. Admin → Public pages switches these pages on or off.
+
+**Lessons:** a chapter whose own text is published has a page with its opening and first lessons, at the chapter's address followed by `/lesson`. Admin → Search and AI → Rules and robots sets how many lessons are free (2 at first, 0 closes the pages). The textbook's pages are never shown there.
+
+Both are in the sitemap, and their titles and descriptions are edited with the others in Search and AI.

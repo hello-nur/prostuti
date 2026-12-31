@@ -150,13 +150,18 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	papers, err := publicPapers(r, "")
+	if err != nil {
+		return web.Fail(err)
+	}
 	words := seo.Describe(r, "learn", seo.About{Path: "/learn"})
 
 	return show(r, "learn.index", words, struct {
 		page
 		Intro  seo.Text
 		Levels []models.Level
-	}{pageOf(r), words.Intro, levels})
+		Papers bool
+	}{pageOf(r), words.Intro, levels, len(papers) > 0})
 }
 
 type trackPage struct {
@@ -167,6 +172,7 @@ type trackPage struct {
 	Track    models.Track
 	Subjects []subjectRow
 	Routine  bool
+	Papers   []paperRow
 	// Sponsors are credited at the foot of the page, never on Class 1–5 pages.
 	Sponsors []models.Sponsor
 }
@@ -252,6 +258,10 @@ func Track(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	papers, err := publicPapers(r, track.Slug)
+	if err != nil {
+		return web.Fail(err)
+	}
 	crumbs := []seo.Crumb{learnCrumb(r), levelCrumb(r, level)}
 	about := seo.About{Path: trackPath(level, track), Crumbs: append(crumbs, trackCrumb(r, level, track)), Values: groupBlanks(r, level, track)}
 	about.Values["subjects"] = seo.Count(len(subjects))
@@ -260,6 +270,7 @@ func Track(r *web.Request) *web.Response {
 	return show(r, "learn.track", words, trackPage{
 		page: pageOf(r, crumbs...), Heading: about.Values["group"], Intro: words.Intro,
 		Level: level, Track: track, Subjects: subjects, Routine: cfg.Public.Routines.On, Sponsors: sponsors,
+		Papers: papers[:min(len(papers), 10)],
 	})
 }
 
@@ -345,6 +356,55 @@ type sampleOption struct {
 	Correct bool
 }
 
+// place is where a chapter's page is in the syllabus.
+type place struct {
+	Level   models.Level
+	Track   models.Track
+	Subject models.Subject
+	Chapter models.Chapter
+}
+
+func chapterOf(r *web.Request) (place, *web.Response) {
+	level, track, ok, resp := trackOf(r)
+	if !ok {
+		return place{}, resp
+	}
+	subject, resp := subjectOf(r, track)
+	if resp != nil {
+		return place{}, resp
+	}
+	number, err := strconv.Atoi(r.PathValue("chapter"))
+	if err != nil {
+		return place{}, web.Abort(404)
+	}
+	chapter, err := model.Query[models.Chapter]().WhereEq("subject_id", subject.ID).WhereEq("number", number).
+		WithQuery("topics", func(q *model.Builder[models.Topic]) *model.Builder[models.Topic] { return q.OrderBy("id") }).First(r)
+	if db.IsNotFound(err) {
+		return place{}, web.Abort(404)
+	}
+	if err != nil {
+		return place{}, web.Fail(err)
+	}
+
+	return place{level, track, subject, chapter}, nil
+}
+
+// aboutChapter is what the pages of a chapter share: the names, the main address and the pages above it.
+func aboutChapter(r *web.Request, at place) (seo.About, []seo.Crumb, error) {
+	crumbs := []seo.Crumb{learnCrumb(r), levelCrumb(r, at.Level), trackCrumb(r, at.Level, at.Track), subjectCrumb(r, at.Level, at.Track, at.Subject)}
+	about, err := aboutSubject(r, at.Level, at.Track, at.Subject)
+	if err != nil {
+		return about, nil, err
+	}
+	name := cmp.Or(at.Chapter.In(models.EnglishVersion).Name, at.Chapter.Name)
+	about.Values["chapter"], about.Values["chapter_en"] = nameOf(r, name, at.Chapter.In(models.BanglaVersion).Name), name
+	about.Values["number"] = strconv.Itoa(at.Chapter.Number)
+	about.Path += "/" + strconv.Itoa(at.Chapter.Number)
+	about.Crumbs = append(slices.Clone(crumbs), seo.Crumb{Name: about.Values["chapter"], Path: about.Path})
+
+	return about, crumbs, nil
+}
+
 func Chapter(r *web.Request) *web.Response {
 	cfg, err := settings.Get(r)
 	if err != nil {
@@ -353,26 +413,11 @@ func Chapter(r *web.Request) *web.Response {
 	if !cfg.Public.Learn.On {
 		return web.Abort(404)
 	}
-	level, track, ok, resp := trackOf(r)
-	if !ok {
-		return resp
-	}
-	subject, resp := subjectOf(r, track)
+	at, resp := chapterOf(r)
 	if resp != nil {
 		return resp
 	}
-	number, err := strconv.Atoi(r.PathValue("chapter"))
-	if err != nil {
-		return web.Abort(404)
-	}
-	chapter, err := model.Query[models.Chapter]().WhereEq("subject_id", subject.ID).WhereEq("number", number).
-		WithQuery("topics", func(q *model.Builder[models.Topic]) *model.Builder[models.Topic] { return q.OrderBy("id") }).First(r)
-	if db.IsNotFound(err) {
-		return web.Abort(404)
-	}
-	if err != nil {
-		return web.Fail(err)
-	}
+	level, track, subject, chapter := at.Level, at.Track, at.Subject, at.Chapter
 	version := models.StudyVersion(r)
 	questions, err := models.InVersion(actions.PublishedMCQs(), version).WhereEq("chapter_id", chapter.ID).With("translation").WithQuery("sources", models.ShownSources).
 		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
@@ -397,21 +442,19 @@ func Chapter(r *web.Request) *web.Response {
 		}
 		samples = append(samples, s)
 	}
-	crumbs := []seo.Crumb{learnCrumb(r), levelCrumb(r, level), trackCrumb(r, level, track), subjectCrumb(r, level, track, subject)}
-	about, err := aboutSubject(r, level, track, subject)
+	about, crumbs, err := aboutChapter(r, at)
 	if err != nil {
 		return web.Fail(err)
 	}
-	names := cmp.Or(chapter.In(models.EnglishVersion).Name, chapter.Name)
-	about.Values["chapter"], about.Values["chapter_en"] = nameOf(r, names, chapter.In(models.BanglaVersion).Name), names
-	about.Values["number"] = strconv.Itoa(chapter.Number)
 	about.Values["questions"], about.Values["shown"] = seo.Count(total), seo.Count(len(samples))
-	about.Path += "/" + strconv.Itoa(chapter.Number)
 	about.Thin = total < cfg.Search.MinQuestions
-	about.Crumbs = append(crumbs, seo.Crumb{Name: about.Values["chapter"], Path: about.Path})
 	words := seo.Describe(r, "chapter", about)
 	chapter.Name = chapter.BothNames(version)
 	practise := "/register"
+	lesson, err := lessonPath(r, at, cfg.Search.FreeLessons)
+	if err != nil {
+		return web.Fail(err)
+	}
 	if signedIn(r) {
 		practise = "/subjects/" + subject.Slug
 	}
@@ -427,9 +470,11 @@ func Chapter(r *web.Request) *web.Response {
 		Samples  []sample
 		Total    int
 		Practise string
+		// Lesson is where the chapter's own text opens, or "".
+		Lesson string
 	}{
 		page: pageOf(r, crumbs...), Intro: words.Intro, Class: about.Values["class"],
-		Level: level, Track: track, Subject: subject, Chapter: chapter, Samples: samples, Total: total, Practise: practise,
+		Level: level, Track: track, Subject: subject, Chapter: chapter, Samples: samples, Total: total, Practise: practise, Lesson: lesson,
 	})
 }
 

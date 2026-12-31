@@ -4,6 +4,7 @@
 <h1 class="text-2xl font-bold">{{.Say "Free MCQs by chapter" "অধ্যায় ধরে ফ্রি এমসিকিউ"}}</h1>
 {{template "learn.intro" .Intro}}
 <p class="mt-2"><a href="/guides" class="text-pri hover:underline">{{.Say "Exam guides: marks, time and how to prepare" "পরীক্ষার গাইড: নম্বর, সময় ও প্রস্তুতি"}} →</a></p>
+{{if .Papers}}<p class="mt-2"><a href="/past-papers" class="text-pri hover:underline">{{.Say "Past papers with answers" "উত্তরসহ বিগত বছরের প্রশ্ন"}} →</a></p>{{end}}
 <div class="mt-6 grid gap-4 sm:grid-cols-2">
     {{range .Levels}}
         <section class="card p-5">

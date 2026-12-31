@@ -26,7 +26,7 @@ Step 2 of the website upgrade. Website only: the Android app follows once the we
 
 ### P.3 Public past-paper pages
 
-- [ ] Done
+- [x] Done
 
 **Build:** a page for each approved paper that search engines can find, with every answer free and no sign-in.
 

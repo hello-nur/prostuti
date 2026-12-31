@@ -10,6 +10,7 @@
         <link rel="apple-touch-icon" href="{{or .Brand.PhoneIconURL "/icons/apple-touch-icon.png"}}">
         {{head}}
         {{vite "resources/css/app.css"}}
+        {{vite "resources/js/public.ts"}}
     </head>
     <body class="flex min-h-dvh flex-col antialiased">
         {{template "site.header" .}}
@@ -41,3 +42,14 @@
 
 {{/* The opening words, which admins write in Search and AI: an empty line starts a paragraph. */}}
 {{define "learn.intro"}}{{range .Paragraphs}}<p class="mt-1 max-w-3xl text-mute">{{.}}</p>{{end}}{{end}}
+
+{{define "learn.papers.list"}}
+<ul class="card mt-2 divide-y divide-line">
+    {{range .}}
+        <li><a href="{{.Path}}" class="flex items-center gap-3 p-4 hover:text-pri">
+            <span class="flex-1 font-medium">{{.Title}}</span>
+            <span class="text-sm whitespace-nowrap text-mute">{{.Size}}</span>
+        </a></li>
+    {{end}}
+</ul>
+{{end}}

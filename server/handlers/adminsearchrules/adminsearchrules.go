@@ -18,6 +18,7 @@ import (
 type Form struct {
 	Samples      int      `json:"samples"`
 	MinQuestions int      `json:"min_questions"`
+	FreeLessons  int      `json:"free_lessons"`
 	Blocked      []string `json:"blocked"`
 	GoogleCode   string   `json:"google_code"`
 	BingCode     string   `json:"bing_code"`
@@ -41,6 +42,7 @@ func (f *Form) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Samples, rule.Between(3, 50)),
 		rule.Field(&f.MinQuestions, rule.Between(1, 100)),
+		rule.Field(&f.FreeLessons, rule.Between(0, 20)),
 		rule.Field(&f.Blocked, rule.Each(rule.In(seo.RobotKeys()...))),
 		rule.Field(&f.GoogleCode, code),
 		rule.Field(&f.BingCode, code),
@@ -58,6 +60,7 @@ func Update(r *web.Request) *web.Response {
 	}
 	old := cfg.Search
 	cfg.Search.Samples, cfg.Search.MinQuestions, cfg.Search.Blocked = form.Samples, form.MinQuestions, form.Blocked
+	cfg.Search.FreeLessons = form.FreeLessons
 	cfg.Search.GoogleCode, cfg.Search.BingCode, cfg.Search.Announce = codeIn(form.GoogleCode), codeIn(form.BingCode), form.Announce
 	if err := settings.Save(r, cfg, models.CurrentUser(r)); err != nil {
 		return web.Fail(err)

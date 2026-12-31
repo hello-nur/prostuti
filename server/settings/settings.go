@@ -486,6 +486,8 @@ type PublicPages struct {
 	Learn     PublicSection `json:"learn"`
 	Routines  PublicSection `json:"routines"`
 	Circulars PublicSection `json:"circulars"`
+	// Papers are the past papers we may publish, each on a page of its own.
+	Papers PublicSection `json:"papers"`
 }
 
 type PublicSection struct {
@@ -496,7 +498,7 @@ type PublicSection struct {
 func DefaultPublic() PublicPages {
 	on := PublicSection{On: true}
 
-	return PublicPages{Learn: on, Routines: on, Circulars: on}
+	return PublicPages{Learn: on, Routines: on, Circulars: on, Papers: on}
 }
 
 // Search is what search engines, AI assistants and shared links get besides each page's words, which package seo holds.
@@ -506,6 +508,8 @@ type Search struct {
 	Share string `json:"share"`
 	// Samples is how many questions with answers a chapter's public page shows.
 	Samples int `json:"samples"`
+	// FreeLessons is how many lessons of a published chapter anyone can read, after its opening. 0 closes those pages.
+	FreeLessons int `json:"free_lessons"`
 	// MinQuestions is how many published questions a chapter needs before search engines are sent to its page.
 	MinQuestions int `json:"min_questions"`
 	// Blocked are the keys of the robots in seo.Robots that may not read the site.
@@ -521,7 +525,7 @@ type Search struct {
 
 // DefaultSearch lets every robot in.
 func DefaultSearch() Search {
-	return Search{Samples: 10, MinQuestions: 3, Blocked: []string{}, Announce: true}
+	return Search{Samples: 10, FreeLessons: 2, MinQuestions: 3, Blocked: []string{}, Announce: true}
 }
 
 // Trial is the free taste of practice on the front page, before anyone makes an account.

@@ -1,0 +1,14 @@
+{{template "learn.layout" .}}
+
+{{define "content"}}
+<h1 class="text-2xl font-bold">{{.Say "Past papers with answers" "উত্তরসহ বিগত বছরের প্রশ্ন"}}</h1>
+{{if .Groups}}{{template "learn.intro" .Intro}}{{end}}
+{{range .Groups}}
+    <section class="mt-6">
+        <h2 class="text-lg font-semibold">{{.Exam}}</h2>
+        {{template "learn.papers.list" .Papers}}
+    </section>
+{{else}}
+    <p class="card mt-6 p-6 text-center text-mute">{{.Say "No past papers are here yet." "এখনো কোনো প্রশ্নপত্র এখানে নেই।"}}</p>
+{{end}}
+{{end}}

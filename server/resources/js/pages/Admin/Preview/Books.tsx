@@ -62,11 +62,7 @@ export default function Books({
                 {/* Level dropdown */}
                 <label className="flex flex-col gap-1">
                     <span className="text-xs font-semibold text-mute uppercase tracking-wide">Class / Exam</span>
-                    <select
-                        className="field min-w-48"
-                        value={levelSlug}
-                        onChange={(e) => pickLevel(e.target.value)}
-                    >
+                    <select className="field min-w-48" value={levelSlug} onChange={(e) => pickLevel(e.target.value)}>
                         {levels.map((lv) => (
                             <option key={lv.slug} value={lv.slug}>
                                 {lv.name_en}
@@ -78,14 +74,11 @@ export default function Books({
                 {/* Group dropdown */}
                 <label className="flex flex-col gap-1">
                     <span className="text-xs font-semibold text-mute uppercase tracking-wide">Group</span>
-                    <select
-                        className="field min-w-56"
-                        value={group}
-                        onChange={(e) => pickGroup(e.target.value)}
-                    >
+                    <select className="field min-w-56" value={group} onChange={(e) => pickGroup(e.target.value)}>
                         {groupsForLevel.map((t) => (
                             <option key={t.slug} value={t.slug}>
-                                {t.name_en}{t.name_bn ? ` · ${t.name_bn}` : ''}
+                                {t.name_en}
+                                {t.name_bn ? ` · ${t.name_bn}` : ''}
                             </option>
                         ))}
                     </select>
@@ -94,7 +87,8 @@ export default function Books({
                 {track && (
                     <p className="mb-1 text-sm text-mute">
                         <span className="font-semibold text-ink">{track.name_en}</span>
-                        {' · '}{shelves.length} book{shelves.length !== 1 ? 's' : ''}
+                        {' · '}
+                        {shelves.length} book{shelves.length !== 1 ? 's' : ''}
                     </p>
                 )}
             </div>
@@ -129,7 +123,9 @@ export default function Books({
                                     <span className="shelf-board" aria-hidden="true" />
                                     <span className="block px-3 pt-2 pb-7 text-center leading-snug">
                                         <span className="block font-semibold group-hover:underline">{s.name_en}</span>
-                                        <span lang="bn" className="mt-0.5 block text-sm text-mute">{s.name_bn}</span>
+                                        <span lang="bn" className="mt-0.5 block text-sm text-mute">
+                                            {s.name_bn}
+                                        </span>
                                     </span>
                                 </Link>
                             </li>
