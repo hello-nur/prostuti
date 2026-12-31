@@ -9,6 +9,7 @@
     </div>
     <div class="flex flex-wrap gap-2">
         {{if .Chapter.Sheet}}<a href="/sheets/{{.Chapter.ID}}" class="btn-soft px-5 py-3">{{.Say "Formula sheet (PDF)" "সূত্র শিট (PDF)"}}</a>{{end}}
+        {{with .Lesson}}<a href="{{.}}" class="btn-soft px-5 py-3">{{$.Say "Read the lessons" "পাঠ পড়ো"}}</a>{{end}}
         <a href="{{.Practise}}" class="btn-pri px-5 py-3">{{.Say "Practise free" "ফ্রি অনুশীলন করো"}}</a>
     </div>
 </div>
@@ -22,7 +23,7 @@
 </section>
 {{end}}
 
-<ol class="mt-6 space-y-4">
+<ol class="mt-6 space-y-4" data-math>
     {{range $q := .Samples}}
         <li class="card p-5">
             <p class="font-medium"><span class="text-mute">{{$q.Number}}.</span> {{$q.Stem}}</p>

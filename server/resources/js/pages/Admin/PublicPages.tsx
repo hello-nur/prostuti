@@ -14,7 +14,7 @@ interface Trial {
     sprint_seconds: number;
 }
 
-type Pages = { learn: Section; routines: Section; circulars: Section };
+type Pages = { learn: Section; routines: Section; circulars: Section; papers: Section };
 
 const limits: { key: Exclude<keyof Trial, 'on'>; label: string; min: number; max: number }[] = [
     { key: 'rounds', label: 'Rounds a visitor gets each day', min: 1, max: 20 },
@@ -41,6 +41,12 @@ const sections: { key: keyof Pages; label: string; help: string; href: string }[
         label: 'Circular pages (/circulars)',
         help: 'Open admission and job circulars, each with its own page.',
         href: '/circulars',
+    },
+    {
+        key: 'papers',
+        label: 'Past papers with answers (/past-papers)',
+        help: 'Only papers you published in Question papers with their rights authorized, and only their published questions.',
+        href: '/past-papers',
     },
 ];
 

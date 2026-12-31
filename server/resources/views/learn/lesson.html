@@ -1,0 +1,28 @@
+{{template "learn.layout" .}}
+
+{{define "content"}}
+<p class="text-sm text-mute">{{.Class}} · {{.Say .Subject.NameEn .Subject.NameBn}} · {{.Say "Chapter" "অধ্যায়"}} {{.Chapter.Number}}</p>
+<h1 class="text-2xl font-bold">{{.Name}}</h1>
+{{template "learn.intro" .Intro}}
+{{if ne .Version .Language}}<p class="mt-4 max-w-3xl rounded-lg bg-warn-soft px-4 py-2 text-sm text-warn">{{.Say "This chapter is only in Bangla for now." "এই অধ্যায়টি এখন শুধু ইংরেজিতে আছে।"}}</p>{{end}}
+
+<article lang="{{.Version}}" class="book-text mt-6 max-w-3xl rounded-2xl bg-paper px-5 py-5 text-paper-ink shadow-sm ring-1 ring-black/10 sm:px-9 sm:py-7" data-math>
+    {{range .Open}}
+        {{with .Name}}<h2>{{.}}</h2>{{end}}
+        {{.Text}}
+    {{end}}
+</article>
+
+<section class="card mt-6 max-w-3xl p-5">
+    {{if .Rest}}
+        <h2 class="font-semibold">{{.Say "The rest of this chapter" "এই অধ্যায়ের বাকি পাঠ"}}</h2>
+        <ol start="{{.Next}}" class="mt-2 list-decimal space-y-1 pl-6 text-sm">
+            {{range .Rest}}<li lang="{{$.Version}}">{{.}}</li>{{end}}
+        </ol>
+    {{end}}
+    <div class="flex flex-wrap gap-2 {{if .Rest}}mt-4{{end}}">
+        <a href="{{.Whole}}" class="btn-pri px-5 py-3">{{if .SignedIn}}{{.Say "Read the whole chapter" "পুরো অধ্যায় পড়ো"}}{{else if .Rest}}{{.Say "Read the rest with a free account" "ফ্রি অ্যাকাউন্টে বাকিটা পড়ো"}}{{else}}{{.Say "Create a free account" "ফ্রি অ্যাকাউন্ট খোলো"}}{{end}}</a>
+        <a href="/learn/{{.Level.Slug}}/{{.Track.Slug}}/{{.Subject.Slug}}/{{.Chapter.Number}}" class="btn-soft px-5 py-3">{{.Say "MCQs of this chapter" "এই অধ্যায়ের এমসিকিউ"}}</a>
+    </div>
+</section>
+{{end}}

@@ -91,11 +91,14 @@ func TestAdminsSwitchPublicSections(t *testing.T) {
 	client.AssertDatabaseHas("audit_logs", db.Values{"action": "settings.public_pages_updated", "user_id": admin.ID})
 
 	client.Get("/learn").AssertNotFound()
+	client.Get("/past-papers").AssertOK()
 	client.Get("/learn/ssc/ssc-science/ssc_phy/1").AssertNotFound()
 	client.Get("/sitemap.xml").AssertOK().AssertDontSee("/learn/ssc/ssc-science/ssc_phy").AssertSee("/routine</loc>")
 	client.Get("/learn/ssc/ssc-science/routine").AssertOK()
 
 	off.Set("learn[on]", "true")
+	off.Set("papers[on]", "false")
 	client.ActingAs(&admin).From("/admin/public-pages").Put("/admin/public-pages", off).AssertRedirectBackWithoutErrors()
 	client.Get("/learn").AssertOK()
+	client.Get("/past-papers").AssertNotFound()
 }

@@ -1,0 +1,53 @@
+{{template "learn.layout" .}}
+
+{{define "content"}}
+<div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+        <h1 class="text-2xl font-bold">{{.Title}}</h1>
+        {{template "learn.intro" .Intro}}
+    </div>
+    <a href="{{.Practise}}" class="btn-pri px-5 py-3">{{if .Timed}}{{if .Bangla}}ঘড়ি ধরে পরীক্ষা দাও ({{.Minutes}} মিনিট){{else}}Sit it with a timer ({{.Minutes}} minutes){{end}}{{else}}{{.Say "Write your answers" "উত্তর লেখো"}}{{end}}</a>
+</div>
+
+<ol class="mt-6 space-y-4" data-math>
+    {{range .Questions}}
+        <li class="card p-5">
+            <p class="text-sm font-semibold text-mute">{{.Item}}</p>
+            <p class="mt-1 font-medium whitespace-pre-line">{{.Stem}}</p>
+            {{with .Image}}<img src="{{.}}" alt="{{$.Say "Picture for this question" "এই প্রশ্নের ছবি"}}" loading="lazy" class="mt-3 max-h-80 rounded-lg bg-white">{{end}}
+            {{with .Audio}}<audio src="{{.}}" controls preload="none" class="mt-3 w-full max-w-md"></audio>{{end}}
+            {{with .Options}}
+                <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+                    {{range .}}
+                        <li class="rounded-lg border px-3 py-2 text-sm {{if .Correct}}border-ok bg-ok-soft{{else}}border-line{{end}}">
+                            <b>{{.Letter}}.</b> {{.Text}}{{if .Correct}} <span class="font-semibold text-ok">✓ {{$.Say "Answer" "উত্তর"}}</span>{{end}}
+                            {{with .Image}}<img src="{{.}}" alt="" loading="lazy" class="mt-2 max-h-40 rounded-lg bg-white">{{end}}
+                        </li>
+                    {{end}}
+                </ul>
+            {{end}}
+            {{with .Steps}}
+                <p class="mt-3 text-sm font-semibold text-ok">{{$.Say "The right order" "সঠিক ক্রম"}}</p>
+                <ol class="mt-1 list-decimal space-y-1 pl-6 text-sm">{{range .}}<li>{{.}}</li>{{end}}</ol>
+            {{end}}
+            {{with .Pairs}}
+                <p class="mt-3 text-sm font-semibold text-ok">{{$.Say "What goes together" "সঠিক মিল"}}</p>
+                <ul class="mt-1 list-disc space-y-1 pl-6 text-sm">{{range .}}<li>{{index . 0}} → {{index . 1}}</li>{{end}}</ul>
+            {{end}}
+            {{with .Accepted}}<p class="mt-3 text-sm"><b class="text-ok">{{$.Say "Answer:" "উত্তর:"}}</b> {{range $i, $a := .}}{{if $i}} / {{end}}{{$a}}{{end}}</p>{{end}}
+            {{with .Parts}}
+                <ol class="mt-3 divide-y divide-line border-t border-line">
+                    {{range .}}
+                        <li class="py-3">
+                            <p class="whitespace-pre-line"><b>{{.Label}}.</b> {{.Prompt}} <span class="text-sm text-mute">({{.Marks}})</span></p>
+                            {{with .ModelAnswer}}<div class="mt-2 rounded-lg bg-ok-soft p-3 text-sm whitespace-pre-line"><b class="text-ok">{{$.Say "Model answer:" "নমুনা উত্তর:"}}</b> {{.}}</div>{{end}}
+                        </li>
+                    {{end}}
+                </ol>
+            {{end}}
+            {{with .Explanation}}<p class="mt-3 text-sm whitespace-pre-line text-mute"><b>{{$.Say "Explanation:" "ব্যাখ্যা:"}}</b> {{.}}</p>{{end}}
+        </li>
+    {{end}}
+</ol>
+<p class="mt-8 text-center"><a href="{{.Practise}}" class="btn-pri px-5 py-3">{{if .SignedIn}}{{.Say "Practise this paper" "এই প্রশ্নপত্র অনুশীলন করো"}}{{else}}{{.Say "Practise it with a free account" "ফ্রি অ্যাকাউন্টে অনুশীলন করো"}}{{end}}</a></p>
+{{end}}

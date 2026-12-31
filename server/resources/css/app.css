@@ -522,6 +522,94 @@ body {
     }
 }
 
+/* A chapter's text on a public page, which booktext/booktext.go draws. It looks like BookPaper.tsx in the reader. */
+.book-text {
+    line-height: 1.75;
+
+    h2 {
+        margin: 2rem 0 1rem;
+        font-size: 1.4em;
+        font-weight: 700;
+        line-height: 1.35;
+    }
+    h3 {
+        margin: 1.5rem 0 0.5rem;
+        font-size: 1.12em;
+        font-weight: 700;
+        color: var(--color-omr-ink);
+    }
+    > p,
+    > ul,
+    > ol {
+        margin: 0.75rem 0;
+    }
+    ul,
+    ol {
+        padding-left: 1.5rem;
+    }
+    ul {
+        list-style: disc;
+    }
+    ol {
+        list-style: decimal;
+    }
+    li {
+        margin-top: 0.375rem;
+    }
+    > aside {
+        margin: 1.25rem 0;
+        border-radius: 0.5rem;
+        padding: 0.75rem 1rem;
+        background: #e9f2e6;
+        font-size: 0.95em;
+    }
+    > figure,
+    [data-activity] {
+        margin: 1.25rem 0;
+        border: 1px solid color-mix(in oklab, var(--color-paper-ink) 25%, transparent);
+        padding: 0.75rem;
+
+        img {
+            margin: 0.5rem auto;
+            max-height: 18rem;
+            width: 100%;
+            object-fit: contain;
+        }
+    }
+    [data-activity] {
+        border-radius: 1rem;
+        background: #fff;
+    }
+    figcaption {
+        text-align: center;
+        font-size: 0.88em;
+        color: var(--color-paper-mute);
+    }
+    dt {
+        margin-top: 0.5rem;
+        font-weight: 700;
+        color: #0b5d45;
+    }
+    .book-table {
+        margin: 1rem 0;
+        overflow-x: auto;
+    }
+    table {
+        width: 100%;
+        font-size: 0.92em;
+    }
+    :is(th, td) {
+        border: 1px solid color-mix(in oklab, var(--color-paper-ink) 25%, transparent);
+        padding: 0.375rem 0.625rem;
+        text-align: left;
+        vertical-align: top;
+    }
+    th {
+        background: color-mix(in oklab, var(--color-paper-ink) 5%, transparent);
+        font-weight: 700;
+    }
+}
+
 /* Headings on the student pages. Anek Bangla sets its words close together, so Bangla gets a little more room. */
 .student :is(h1, h2) {
     font-family: var(--font-display);

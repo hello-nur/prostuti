@@ -17,6 +17,13 @@
         </a></li>
     {{end}}
 </ul>
+{{if .Papers}}
+<section class="mt-8">
+    <h2 class="text-lg font-semibold">{{.Say "Past papers with answers" "উত্তরসহ বিগত বছরের প্রশ্ন"}}</h2>
+    {{template "learn.papers.list" .Papers}}
+    <p class="mt-2 text-sm"><a href="/past-papers" class="text-pri hover:underline">{{.Say "All past papers" "সব প্রশ্নপত্র"}} →</a></p>
+</section>
+{{end}}
 {{if .Sponsors}}
 <aside class="mt-10 border-t border-line pt-4 text-center text-sm text-mute" aria-label="Sponsors">
     <p>Prostuti is free for every student. This group is supported by · <span lang="bn">সহায়তায়</span></p>

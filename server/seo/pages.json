@@ -54,6 +54,33 @@
         "intro_en": "{questions} questions in this chapter. Here are {shown} with answers."
     },
     {
+        "key": "lesson",
+        "title_bn": "{chapter}: সহজ ব্যাখ্যা, {subject} অধ্যায় {number}, {class} | {site}",
+        "title_en": "{chapter} explained: {subject} chapter {number}, {class} | {site}",
+        "description_bn": "{chapter} ({chapter_en}) অধ্যায়ের সহজ পাঠ, ছবি ও হাতে-কলমে কাজসহ। {class} {subject}, অধ্যায় {number}। শুরুর পাঠগুলো অ্যাকাউন্ট ছাড়াই পড়ো।",
+        "description_en": "{chapter} explained simply, with pictures you can work yourself. {class} {subject}, chapter {number}. Read the first lessons with no account.",
+        "intro_bn": "এই অধ্যায়ের {lessons}টি পাঠের শুরুর অংশ এখানে সবার জন্য খোলা।",
+        "intro_en": "The first part of the {lessons} lessons in this chapter, open to everyone."
+    },
+    {
+        "key": "papers",
+        "title_bn": "বিগত বছরের প্রশ্ন ও উত্তর, ফ্রি | {site}",
+        "title_en": "Past exam papers with answers, free | {site}",
+        "description_bn": "বিগত বছরের প্রশ্নপত্র, উত্তরসহ। অ্যাকাউন্ট ছাড়াই পড়ো, চাইলে ঘড়ি ধরে পরীক্ষা দাও।",
+        "description_en": "Past exam papers from Bangladesh with answers. Read them with no account, or sit one against the clock.",
+        "intro_bn": "যে প্রশ্নপত্রগুলো প্রকাশের অনুমতি আমাদের আছে, সেগুলো এখানে উত্তরসহ দেওয়া আছে।",
+        "intro_en": "The papers we have permission to publish, with answers."
+    },
+    {
+        "key": "paper",
+        "title_bn": "{paper} প্রশ্ন ও উত্তর | {site}",
+        "title_en": "{paper} question paper with answers | {site}",
+        "description_bn": "{paper}: {questions}টি প্রশ্ন, উত্তরসহ। অ্যাকাউন্ট ছাড়াই পড়ো, চাইলে ঘড়ি ধরে পরীক্ষা দাও।",
+        "description_en": "{paper}: {questions} questions with answers. Read them with no account, or sit the paper against the clock.",
+        "intro_bn": "{questions}টি প্রশ্ন, উত্তরসহ।",
+        "intro_en": "{questions} questions, with answers."
+    },
+    {
         "key": "routine",
         "title_bn": "{group} পরীক্ষার রুটিন | {site}",
         "title_en": "{group} exam routine | {site}",

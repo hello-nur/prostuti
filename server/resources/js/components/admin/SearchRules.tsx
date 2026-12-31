@@ -4,6 +4,7 @@ import { Field } from '@/components/ProfileParts';
 export interface Rules {
     samples: number;
     min_questions: number;
+    free_lessons: number;
     blocked: string[] | null;
     google_code: string;
     bing_code: string;
@@ -44,6 +45,7 @@ export default function SearchRules({
     const form = useForm({
         samples: rules.samples,
         min_questions: rules.min_questions,
+        free_lessons: rules.free_lessons,
         blocked: rules.blocked ?? [],
         google_code: rules.google_code,
         bing_code: rules.bing_code,
@@ -52,7 +54,13 @@ export default function SearchRules({
     const { data, setData, errors } = form;
     const allow = (key: string, on: boolean) =>
         setData('blocked', on ? data.blocked.filter((k) => k !== key) : [...data.blocked, key]);
-    const number = (name: 'samples' | 'min_questions', label: string, hint: string, min: number, max: number) => (
+    const number = (
+        name: 'samples' | 'min_questions' | 'free_lessons',
+        label: string,
+        hint: string,
+        min: number,
+        max: number,
+    ) => (
         <Field id={name} label={label} error={errors[name]}>
             <input
                 id={name}
@@ -110,6 +118,13 @@ export default function SearchRules({
                         `Pages with fewer stay open but are not sent to Google, because nearly empty pages hurt the others. This keeps ${chapterSizes.filter((n) => n >= data.min_questions).length} of ${chapterSizes.length} chapters in search.`,
                         1,
                         100,
+                    )}
+                    {number(
+                        'free_lessons',
+                        'Free lessons of each chapter',
+                        'Anyone can read the opening and this many lessons of the chapters you published in Reading. The rest needs a free account. 0 closes these pages.',
+                        0,
+                        20,
                     )}
                 </div>
             </section>

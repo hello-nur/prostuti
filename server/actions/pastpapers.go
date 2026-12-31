@@ -107,6 +107,31 @@ func OpenPapers(track string) *model.Builder[models.QuestionPaper] {
 		or track_id in (select id from tracks where slug = ?) or (subject_id is null and track_id is null))`, track, track)
 }
 
+// PaperPath is the paper's public page. The paper's subject must be loaded, as its name may be in the address.
+func PaperPath(p models.QuestionPaper) string {
+	en, _ := PaperName(p)
+
+	return strings.TrimSuffix(fmt.Sprintf("/past-papers/%d-%s", p.ID, Slugify(en, 80)), "-")
+}
+
+// PaperSizes counts the published questions on each paper, by its id.
+func PaperSizes(ctx context.Context) (map[int64]int, error) {
+	rows, err := db.Select[struct {
+		PaperID int64
+		N       int
+	}](ctx, `select s.paper_id, cast(count(*) as integer) as n from question_sources s join questions q on q.id = s.question_id
+		where s.paper_id is not null and s.paper_item is not null and q.status = ? group by 1`, models.Published)
+	if err != nil {
+		return nil, fmt.Errorf("count the questions on papers: %w", err)
+	}
+	sizes := make(map[int64]int, len(rows))
+	for _, row := range rows {
+		sizes[row.PaperID] = row.N
+	}
+
+	return sizes, nil
+}
+
 // PaperItem is one question on a paper, with the place the paper gives it, such as "MCQ 12".
 type PaperItem struct {
 	QuestionID int64               `json:"question_id"`

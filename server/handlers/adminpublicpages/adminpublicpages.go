@@ -48,6 +48,8 @@ type Form struct {
 	Routines Section `json:"routines"`
 	// Circulars is optional so a form from before circulars existed still saves.
 	Circulars *Section `json:"circulars"`
+	// Papers is optional for the same reason.
+	Papers *Section `json:"papers"`
 	// Trial is optional for the same reason.
 	Trial *Trial `json:"trial"`
 }
@@ -69,9 +71,12 @@ func Update(r *web.Request) *web.Response {
 	if form.Trial != nil {
 		cfg.Trial = settings.Trial(*form.Trial)
 	}
-	cfg.Public = settings.PublicPages{Learn: settings.PublicSection(form.Learn), Routines: settings.PublicSection(form.Routines), Circulars: old.Circulars}
+	cfg.Public = settings.PublicPages{Learn: settings.PublicSection(form.Learn), Routines: settings.PublicSection(form.Routines), Circulars: old.Circulars, Papers: old.Papers}
 	if form.Circulars != nil {
 		cfg.Public.Circulars = settings.PublicSection(*form.Circulars)
+	}
+	if form.Papers != nil {
+		cfg.Public.Papers = settings.PublicSection(*form.Papers)
 	}
 	if err := settings.Save(r, cfg, models.CurrentUser(r)); err != nil {
 		return web.Fail(err)

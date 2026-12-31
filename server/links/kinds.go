@@ -116,7 +116,7 @@ var paramsOf = map[string]Kind{
 var plainParams = []string{"token", "provider", "id", "hash", "page", "version", "kind", "ref", "path"}
 
 // public are the pages for everyone, which search engines list under their numbers. They open with letters too.
-var public = map[string]bool{"/sheets/{chapter}": true, "/circulars/{circular}": true}
+var public = map[string]bool{"/sheets/{chapter}": true, "/circulars/{circular}": true, "/past-papers/{paper}": true}
 
 // paramKind is what the parameter at the end of address counts, where address is a route's pattern up to that parameter.
 func paramKind(address, param string) Kind {

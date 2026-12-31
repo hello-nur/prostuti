@@ -65,6 +65,14 @@ const examples: Record<string, [string, string]> = {
     questions: ['150', '150'],
     chapters: ['13', '13'],
     subjects: ['12', '12'],
+    lessons: ['9', '9'],
+    paper: ['SSC Physics, Dhaka Board 2024', 'এসএসসি পদার্থবিজ্ঞান, ঢাকা বোর্ড 2024'],
+    papers: ['24', '24'],
+    minutes: ['30', '30'],
+    guide: ['BCS exam guide', 'বিসিএস পরীক্ষার গাইড'],
+    summary: ['Marks, time and how to prepare.', 'নম্বর, সময় ও প্রস্তুতি।'],
+    unit: ['University of Dhaka A Unit', 'University of Dhaka A Unit'],
+    university: ['University of Dhaka', 'University of Dhaka'],
 };
 
 /** What each blank stands for, for the list under the boxes. */
@@ -83,6 +91,14 @@ const meanings: Record<string, string> = {
     circular: 'the circular’s title',
     organisation: 'who published it',
     deadline: 'the last day to apply',
+    lessons: 'how many lessons',
+    paper: 'the paper’s name',
+    papers: 'how many papers',
+    minutes: 'how many minutes',
+    guide: 'the guide’s title',
+    summary: 'the guide’s description',
+    unit: 'the unit’s name',
+    university: 'its university',
 };
 
 /** The same as Fill in server/seo/seo.go. */
