@@ -15,6 +15,8 @@ import (
 	"app/actions"
 	"app/handlers/lab"
 	"app/models"
+	"app/publicpage"
+	"app/seo"
 	"app/settings"
 )
 
@@ -56,6 +58,24 @@ func Show(r *web.Request) *web.Response {
 	for i := range shown {
 		shown[i].Left = &left
 	}
+
+	publicpage.Describe(r, "lab", seo.About{Path: "/try-lab"}, func(p publicpage.Page, _ seo.Words) publicpage.Words {
+		words := publicpage.Words{
+			Heading: p.T("3D science lab"),
+			Lead:    p.T("Mix, measure and look around in 3D. This is a simulation: never try these at home."),
+		}
+		for _, s := range shown {
+			block := publicpage.Block{Heading: p.Say(s.Name[0], s.Name[1])}
+			for _, e := range s.Experiments {
+				block.Items = append(block.Items, publicpage.Item{Text: p.Say(e.Name[0], e.Name[1])})
+			}
+			if len(block.Items) > 0 {
+				words.Blocks = append(words.Blocks, block)
+			}
+		}
+
+		return words
+	})
 
 	return inertia.Render("TryLab", inertia.Props{
 		"stage": q.Stage, "subjects": shown, "negative": negative, "per_day": cfg.Lab.VisitorsPerDay, "free_per_day": cfg.Lab.FreePerDay, "readings": cfg.Lab.Readings,

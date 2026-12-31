@@ -1,8 +1,8 @@
 {{template "learn.layout" .}}
 
 {{define "content"}}
-<h1 class="text-2xl font-bold">{{.Level.NameEn}} MCQ · <span lang="bn">{{.Level.NameBn}}</span></h1>
-<p class="mt-1 text-mute">Choose your group.</p>
+<h1 class="text-2xl font-bold">{{.Say .Level.NameEn .Level.NameBn}} MCQ · <span class="font-normal text-mute" lang="{{.Say "bn" "en"}}">{{.Say .Level.NameBn .Level.NameEn}}</span></h1>
+{{template "learn.intro" .Intro}}
 <ul class="card mt-6 divide-y divide-line">
     {{$level := .Level.Slug}}
     {{range .Level.Tracks}}

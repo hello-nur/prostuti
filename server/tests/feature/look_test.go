@@ -225,7 +225,7 @@ func TestVisitorsSeeTheSameMenuOnTheStudyPagesAsOnTheRestOfTheSite(t *testing.T)
 		t.Fatalf("found only %d links in SiteChrome.tsx", len(want))
 	}
 
-	for _, path := range []string{"/learn", "/circulars"} {
+	for _, path := range []string{"/learn", "/circulars", "/for-parents", "/"} {
 		body := client.NewBrowser().Get(path).AssertOK().Body
 		header, rest, _ := strings.Cut(body, "</header>")
 		_, footer, _ := strings.Cut(rest, "<footer")

@@ -1,22 +1,22 @@
 {{template "learn.layout" .}}
 
 {{define "content"}}
-<h1 class="text-2xl font-bold">{{.Track.NameEn}} exam routine · <span lang="bn">{{.Track.NameBn}} পরীক্ষার রুটিন</span></h1>
-<p class="mt-1 text-mute">Dates and times are Bangladesh time. Papers drop off once they start.</p>
+<h1 class="text-2xl font-bold">{{.Heading}} {{.Say "exam routine" "পরীক্ষার রুটিন"}}</h1>
+{{template "learn.intro" .Intro}}
 {{if .Papers}}
 <ol class="card mt-6 divide-y divide-line">
     {{range .Papers}}
         <li class="flex flex-wrap justify-between gap-2 p-4">
-            <span><b>{{.PaperNameEn}}</b> · <span lang="bn">{{.PaperNameBn}}</span></span>
-            <span class="text-mute">{{.When}}{{with .Link}} · <a href="{{.}}" rel="noopener" class="text-pri hover:underline">Official</a>{{end}}</span>
+            <span><b>{{$.Say .PaperNameEn .PaperNameBn}}</b> · <span class="text-mute" lang="{{$.Say "bn" "en"}}">{{$.Say .PaperNameBn .PaperNameEn}}</span></span>
+            <span class="text-mute">{{.When}}{{with .Link}} · <a href="{{.}}" rel="noopener" class="text-pri hover:underline">{{$.Say "Official" "অফিসিয়াল"}}</a>{{end}}</span>
         </li>
     {{end}}
 </ol>
 {{with .Sources}}
-<p class="mt-3 text-sm text-mute">Dates collected from {{range $i, $s := .}}{{if $i}}, {{end}}{{if $s.Link}}<a href="{{$s.Link}}" rel="noopener" class="text-pri hover:underline">{{$s.Name}}</a>{{else}}{{$s.Name}}{{end}}{{end}}. The board can change them, so check the official routine before your exam.</p>
+<p class="mt-3 text-sm text-mute">{{$.Say "Dates collected from" "তারিখের উৎস:"}} {{range $i, $s := .}}{{if $i}}, {{end}}{{if $s.Link}}<a href="{{$s.Link}}" rel="noopener" class="text-pri hover:underline">{{$s.Name}}</a>{{else}}{{$s.Name}}{{end}}{{end}}{{$.Say ". The board can change them, so check the official routine before your exam." "। বোর্ড এগুলো বদলাতে পারে, তাই পরীক্ষার আগে অফিসিয়াল রুটিন দেখে নাও।"}}</p>
 {{end}}
 {{else}}
-<p class="card mt-6 p-6 text-center text-mute">No upcoming papers have been announced yet.</p>
+<p class="card mt-6 p-6 text-center text-mute">{{.Say "No upcoming papers have been announced yet." "সামনের কোনো পরীক্ষার তারিখ এখনো ঘোষণা হয়নি।"}}</p>
 {{end}}
-{{if .Learn}}<p class="mt-6"><a href="/learn/{{.Level.Slug}}/{{.Track.Slug}}" class="text-pri hover:underline">{{if eq .Language "bn"}}<span lang="bn">{{.Track.NameBn}} বিভাগের বিষয়গুলো ফ্রি অনুশীলন করো →</span>{{else}}Practise {{.Track.NameEn}} subjects free →{{end}}</a></p>{{end}}
+{{if .Learn}}<p class="mt-6"><a href="/learn/{{.Level.Slug}}/{{.Track.Slug}}" class="text-pri hover:underline">{{.Heading}}: {{.Say "practise every subject free" "সব বিষয় ফ্রি অনুশীলন করো"}} →</a></p>{{end}}
 {{end}}

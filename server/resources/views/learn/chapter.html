@@ -3,19 +3,19 @@
 {{define "content"}}
 <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
-        <p class="text-sm text-mute">{{.Say .Subject.NameEn .Subject.NameBn}} · {{.Say "Chapter" "অধ্যায়"}} {{.Chapter.Number}}</p>
+        <p class="text-sm text-mute">{{.Class}} · {{.Say .Subject.NameEn .Subject.NameBn}} · {{.Say "Chapter" "অধ্যায়"}} {{.Chapter.Number}}</p>
         <h1 class="text-2xl font-bold">{{.Chapter.Name}} MCQ</h1>
-        <p class="mt-1 text-mute">{{.Total}} questions in this chapter. Here are {{len .Samples}} with answers.</p>
+        {{if .Samples}}{{template "learn.intro" .Intro}}{{end}}
     </div>
     <div class="flex flex-wrap gap-2">
-        {{if .Chapter.Sheet}}<a href="/sheets/{{.Chapter.ID}}" class="btn-soft px-5 py-3">Formula sheet (PDF) · <span lang="bn">সূত্র শিট</span></a>{{end}}
-        <a href="{{.Practise}}" class="btn-pri px-5 py-3">Practise free · <span lang="bn">ফ্রি অনুশীলন করো</span></a>
+        {{if .Chapter.Sheet}}<a href="/sheets/{{.Chapter.ID}}" class="btn-soft px-5 py-3">{{.Say "Formula sheet (PDF)" "সূত্র শিট (PDF)"}}</a>{{end}}
+        <a href="{{.Practise}}" class="btn-pri px-5 py-3">{{.Say "Practise free" "ফ্রি অনুশীলন করো"}}</a>
     </div>
 </div>
 
 {{if .Chapter.Topics}}
 <section class="card mt-6 p-5">
-    <h2 class="font-semibold">Syllabus · <span lang="bn">সিলেবাস</span></h2>
+    <h2 class="font-semibold">{{.Say "Syllabus" "সিলেবাস"}}</h2>
     <ul class="mt-2 list-disc pl-5 text-sm">
         {{range .Chapter.Topics}}<li>{{.Name}}</li>{{end}}
     </ul>
@@ -30,15 +30,15 @@
             <ul class="mt-3 grid gap-2 sm:grid-cols-2">
                 {{range $q.Options}}
                     <li class="rounded-lg border px-3 py-2 text-sm {{if .Correct}}border-ok bg-ok-soft{{else}}border-line{{end}}">
-                        <b>{{.Letter}}.</b> {{.Text}}{{if .Correct}} <span class="font-semibold text-ok">✓ Answer</span>{{end}}
+                        <b>{{.Letter}}.</b> {{.Text}}{{if .Correct}} <span class="font-semibold text-ok">✓ {{$.Say "Answer" "উত্তর"}}</span>{{end}}
                     </li>
                 {{end}}
             </ul>
-            {{with $q.Explanation}}<p class="mt-3 text-sm text-mute"><b>Explanation:</b> {{.}}</p>{{end}}
+            {{with $q.Explanation}}<p class="mt-3 text-sm text-mute"><b>{{$.Say "Explanation:" "ব্যাখ্যা:"}}</b> {{.}}</p>{{end}}
         </li>
     {{end}}
 </ol>
-{{if not .Samples}}<p class="card mt-6 p-6 text-center text-mute">Questions for this chapter are coming soon.</p>{{end}}
+{{if not .Samples}}<p class="card mt-6 p-6 text-center text-mute">{{.Say "Questions for this chapter are coming soon." "এই অধ্যায়ের প্রশ্ন শিগগিরই আসছে।"}}</p>{{end}}
 
-<p class="mt-8 text-center"><a href="{{.Practise}}" class="btn-pri px-5 py-3">Practise all {{.Total}} free · <span lang="bn">সব প্রশ্ন ফ্রি অনুশীলন</span></a></p>
+{{if .Samples}}<p class="mt-8 text-center"><a href="{{.Practise}}" class="btn-pri px-5 py-3">{{if eq .Language "bn"}}{{.Total}}টি প্রশ্নই ফ্রি অনুশীলন করো{{else}}Practise all {{.Total}} free{{end}}</a></p>{{end}}
 {{end}}

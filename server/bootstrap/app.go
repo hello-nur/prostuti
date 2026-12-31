@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
+	"go.laravel.com/head"
 	"go.laravel.com/inertia"
 	"go.laravel.com/middleware"
 	"go.laravel.com/web"
@@ -77,6 +78,8 @@ func Options() laravel.Options {
 			},
 		},
 
+		// Search engines keep pages that show an error out of their results.
+		Head:  head.Config{Errors: func(int) head.Head { return head.Head{Robots: "noindex"} }},
 		Views: resources.Views,
 		Users: []laravel.UserProvider{laravel.Users[models.User](models.Users{})},
 

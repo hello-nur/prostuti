@@ -12,6 +12,8 @@ import (
 	"app/actions"
 	"app/lang"
 	"app/models"
+	"app/publicpage"
+	"app/seo"
 	"app/settings"
 )
 
@@ -23,6 +25,18 @@ func Create(r *web.Request) *web.Response {
 	if models.CurrentUser(r) != nil && cfg.SupportForm {
 		return web.RedirectRoute("support.index")
 	}
+
+	publicpage.Describe(r, "contact", seo.About{Path: "/contact"}, func(p publicpage.Page, _ seo.Words) publicpage.Words {
+		words := publicpage.Words{Heading: p.T("Contact us"), Lead: p.T("Write to us if you have no account or cannot sign in.")}
+		if phone, _ := p.Site["support_phone"].(string); phone != "" {
+			words.Blocks = append(words.Blocks, publicpage.Block{Items: []publicpage.Item{{Title: phone, Href: "tel:" + phone}}})
+		}
+		if email, _ := p.Site["support_email"].(string); email != "" {
+			words.Blocks = append(words.Blocks, publicpage.Block{Items: []publicpage.Item{{Title: email, Href: "mailto:" + email}}})
+		}
+
+		return words
+	})
 
 	return inertia.Render("Contact", inertia.Props{})
 }

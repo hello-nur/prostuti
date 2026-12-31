@@ -81,7 +81,9 @@ import (
 	"app/handlers/adminroles"
 	"app/handlers/adminroutines"
 	"app/handlers/adminschools"
+	"app/handlers/adminsearch"
 	"app/handlers/adminsettings"
+	"app/handlers/adminsharepictures"
 	"app/handlers/adminsponsors"
 	"app/handlers/adminstaff"
 	"app/handlers/adminstudentactivity"
@@ -480,6 +482,9 @@ func Admin(route *routing.Router) {
 	website := route.Middleware(gate.Can(permissions.WebsiteEdit))
 	website.Get("/website", adminwebsite.Edit).Name("website.edit")
 	website.Post("/website", adminwebsite.Update).Name("website.update")
+	website.Get("/search", adminsearch.Edit).Name("search.edit")
+	website.Put("/search", adminsearch.Update).Name("search.update")
+	website.Post("/search/picture", adminsharepictures.Update).Name("search.picture.update")
 
 	settings := route.Middleware(gate.Can(permissions.SettingsEdit))
 	settings.Put("/success", adminsuccess.Update).Name("success.update")

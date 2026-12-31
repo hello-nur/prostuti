@@ -1209,8 +1209,6 @@ export const bn = {
     Example: 'উদাহরণ',
     '17 of 30 answered': '30টির মধ্যে 17টির উত্তর দেওয়া হয়েছে',
     'I already have an account': 'আমার অ্যাকাউন্ট আছে',
-    'Prostuti · Free practice for Class 1 to HSC, admission and job exams':
-        'প্রস্তুতি · প্রথম শ্রেণি থেকে এইচএসসি, ভর্তি ও চাকরির ফ্রি অনুশীলন',
     Answers: 'উত্তর',
     'Next question': 'পরের প্রশ্ন',
     '{0} questions are not answered': '{0}টি প্রশ্নের উত্তর দেওয়া হয়নি',
@@ -1292,8 +1290,6 @@ export const bn = {
         '{0}টি উত্তর এখনও সংরক্ষণ হয়নি। এগুলো এই ডিভাইসে রাখা আছে, ইন্টারনেট ফিরলে নিজে থেকেই পাঠানো হবে।',
     'Try now': 'এখনই চেষ্টা করো',
     'Right order: {0}': 'সঠিক ক্রম: {0}',
-    'Free MCQ practice, mock tests and creative questions for Bangladeshi students, from Class 1 to HSC, university admission and BCS.':
-        'বাংলাদেশের শিক্ষার্থীদের জন্য প্রথম শ্রেণি থেকে এইচএসসি, বিশ্ববিদ্যালয় ভর্তি ও বিসিএসের ফ্রি এমসিকিউ, মডেল টেস্ট ও সৃজনশীল প্রশ্ন।',
     '■ Stop ({0}s / {1}s)': '■ থামাও ({0} / {1} সেকেন্ড)',
     'Exam calendar': 'পরীক্ষার ক্যালেন্ডার',
     Admission: 'ভর্তি প্রস্তুতি',
@@ -2416,9 +2412,6 @@ export const bn = {
     'The lab did not load. Check your internet and open this page again.': 'ল্যাব খোলা যায়নি। ইন্টারনেট দেখে পাতাটি আবার খোলো।',
     '3D lab': '৩ডি ল্যাব',
     '3D science lab': '৩ডি বিজ্ঞান ল্যাব',
-    '3D science lab · Prostuti': '৩ডি বিজ্ঞান ল্যাব · প্রস্তুতি',
-    'Mix chemicals, swing a pendulum and look inside a cell in a free 3D lab for SSC, HSC and admission students. No account needed.':
-        'এসএসসি, এইচএসসি ও ভর্তি পরীক্ষার্থীদের জন্য ফ্রি ৩ডি ল্যাব। রাসায়নিক মেশাও, দোলক দোলাও, কোষের ভেতর দেখো। অ্যাকাউন্ট লাগবে না।',
     'The lab has nothing for this class yet. Choose another class.': 'এই ক্লাসের জন্য ল্যাবে এখনো কিছু নেই। অন্য ক্লাস বেছে নাও।',
     'Do more with a free account': 'ফ্রি অ্যাকাউন্টে আরও অনেক কিছু',
     'Practices a day: {0} without an account, {1} with a free account.':
@@ -2432,4 +2425,5 @@ export const bn = {
     'Chemistry, physics, biology and higher math in a 3D lab, for SSC, HSC and admission. No account needed.':
         '৩ডি ল্যাবে রসায়ন, পদার্থবিজ্ঞান, জীববিজ্ঞান ও উচ্চতর গণিত। এসএসসি, এইচএসসি ও ভর্তি পরীক্ষার জন্য। অ্যাকাউন্ট লাগবে না।',
     'Open the 3D lab': '৩ডি ল্যাব খোলো',
+    'What is Prostuti?': 'প্রস্তুতি কী?',
 } as const;

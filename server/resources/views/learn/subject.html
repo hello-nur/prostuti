@@ -1,8 +1,9 @@
 {{template "learn.layout" .}}
 
 {{define "content"}}
-<h1 class="text-2xl font-bold">{{.Subject.NameEn}} · <span lang="bn">{{.Subject.NameBn}}</span></h1>
-<p class="mt-1 text-mute">{{if eq .Language "bn"}}<span lang="bn">{{.Track.NameBn}} সিলেবাস। উত্তরসহ নমুনা এমসিকিউ দেখতে একটি অধ্যায় খোলো।</span>{{else}}{{.Track.NameEn}} syllabus. Open a chapter for sample MCQs with answers.{{end}}</p>
+<h1 class="text-2xl font-bold">{{.Heading}} MCQ · <span class="font-normal text-mute" lang="{{.Say "bn" "en"}}">{{.Say .Subject.NameBn .Subject.NameEn}}</span></h1>
+<p class="mt-1 text-sm font-medium">{{.Class}}</p>
+{{template "learn.intro" .Intro}}
 <ol class="card mt-6 divide-y divide-line">
     {{$base := print "/learn/" .Level.Slug "/" .Track.Slug "/" .Subject.Slug}}
     {{range .Chapters}}

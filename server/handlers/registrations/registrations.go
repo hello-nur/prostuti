@@ -15,6 +15,8 @@ import (
 	"app/gate"
 	"app/lang"
 	"app/models"
+	"app/publicpage"
+	"app/seo"
 	"app/services"
 	"app/settings"
 	"app/smsgateway"
@@ -30,6 +32,10 @@ func Create(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+
+	publicpage.Describe(r, "register", seo.About{Path: "/register"}, func(p publicpage.Page, _ seo.Words) publicpage.Words {
+		return publicpage.Words{Heading: p.T("Create account"), Lead: p.T("Free for every student. You only need your mobile number.")}
+	})
 
 	return inertia.Render("Auth/Register", inertia.Props{
 		"parent":      link.As == "parent",

@@ -102,7 +102,7 @@ func (s *Settings) Rename(from Website) {
 	for _, text := range []struct {
 		saved   *string
 		builtIn string
-	}{{&s.OTPMessage, d.OTPMessage}, {&s.Parents.SMSEn, d.Parents.SMSEn}, {&s.Public.Learn.Description, d.Public.Learn.Description}} {
+	}{{&s.OTPMessage, d.OTPMessage}, {&s.Parents.SMSEn, d.Parents.SMSEn}} {
 		if *text.saved == from.En(text.builtIn) {
 			*text.saved = s.Website.En(text.builtIn)
 		}

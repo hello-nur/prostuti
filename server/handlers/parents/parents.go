@@ -19,6 +19,8 @@ import (
 	"app/actions"
 	"app/lang"
 	"app/models"
+	"app/publicpage"
+	"app/seo"
 	"app/settings"
 )
 
@@ -73,6 +75,26 @@ func Guide(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+
+	publicpage.Describe(r, "parents", seo.About{Path: "/for-parents"}, func(p publicpage.Page, _ seo.Words) publicpage.Words {
+		return publicpage.Words{
+			Heading: p.T("Follow your child’s study"), Lead: p.T("A free weekly summary of your child on Prostuti."),
+			Blocks: []publicpage.Block{
+				{Heading: p.T("Three steps"), Text: []string{
+					p.T("Your child signs in to Prostuti, opens Profile and finds “For your parents”."),
+					p.T("They send you the link there, or read you the 8-letter code."),
+					p.T("Open your own free parent account, enter the code and press Link."),
+				}},
+				{Heading: p.T("What you see"), Items: []publicpage.Item{
+					{Text: p.T("Days studied this week and the streak")}, {Text: p.T("Chapters mastered and strong")},
+					{Text: p.T("Mock tests, questions answered and how many were right")},
+				}},
+				{Heading: p.T("What stays private"), Items: []publicpage.Item{
+					{Text: p.T("Your child’s answers, messages and friends")}, {Text: p.T("Every other student")},
+				}},
+			},
+		}
+	})
 
 	return inertia.Render("Parent/Guide", inertia.Props{"code": c, "registration": cfg.Registration, "sms": cfg.Parents.WeeklySMS})
 }

@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import AccountTiles from '@/components/home/AccountTiles';
 import ClassPicker, { type HomeClass, type Name } from '@/components/home/ClassPicker';
@@ -28,6 +28,8 @@ interface Props {
     trial: { rules: TrialRules; state: TrialState };
     learn: boolean;
     battles: boolean;
+    /** What an admin wrote about the site, a paragraph each. */
+    about: string[];
 }
 
 const count = (n: number) => n.toLocaleString('en-IN');
@@ -74,14 +76,21 @@ const exhibits: Record<HallObject, { name: () => string; about: () => string }> 
 function exhibitFor(slug: string): HallObject {
     const number = Number(slug.match(/^class-(\d+)$/)?.[1]);
     if (number) return number < 6 ? 'triceratops' : 'bell';
-    const others: Record<string, HallObject> = { ssc: 'apollo', hsc: 'shuttle', admission: 'coil' };
+    const others: Record<string, HallObject> = {
+        ssc: 'apollo',
+        hsc: 'shuttle',
+        admission: 'coil',
+    };
 
     return others[slug] ?? 'morse';
 }
 
 function Countdown({ exam }: { exam?: NextExam }) {
     if (!exam) return null;
-    const day = new Date(`${exam.on}T00:00:00`).toLocaleDateString(dateLocale, { day: 'numeric', month: 'long' });
+    const day = new Date(`${exam.on}T00:00:00`).toLocaleDateString(dateLocale, {
+        day: 'numeric',
+        month: 'long',
+    });
 
     return (
         <div className="flex items-center gap-5 rounded-[28px] bg-board p-6 text-white sm:p-7">
@@ -378,31 +387,28 @@ function Close({ signedIn, children }: { signedIn: boolean; children: ReactNode 
     );
 }
 
-export default function Home({ stats, classes, chosen, questions, exams, trial, learn, battles }: Props) {
+export default function Home({ stats, classes, chosen, questions, exams, trial, learn, battles, about }: Props) {
     const { auth, site, studyAI } = usePage<SharedProps>().props;
     const signedIn = !!auth.user;
     const [slug, setSlug] = useState(chosen);
     const current = classes.find((c) => c.slug === slug) ?? classes[0];
     const { rules, state } = trial;
-    const [play, setPlay] = useState<Pick<Paper, 'rows' | 'marks'>>({ rows: questions.length || 5, marks: [] });
+    const [play, setPlay] = useState<Pick<Paper, 'rows' | 'marks'>>({
+        rows: questions.length || 5,
+        marks: [],
+    });
     const onPlay = useCallback((rows: number, marks: Paper['marks']) => setPlay({ rows: rows || 5, marks }), []);
     const title = current ? say(current.name.en, current.name.bn) : '';
     const desk = useMemo(
-        () => ({ paper: { title, ...play }, titles: current?.subjects.map((s) => subjectName(s.name)) ?? [] }),
+        () => ({
+            paper: { title, ...play },
+            titles: current?.subjects.map((s) => subjectName(s.name)) ?? [],
+        }),
         [title, play, current],
     );
 
     return (
         <div className="relative isolate min-h-dvh overflow-x-clip">
-            <Head title={t('Prostuti · Free practice for Class 1 to HSC, admission and job exams')}>
-                <meta
-                    name="description"
-                    content={t(
-                        'Free MCQ practice, mock tests and creative questions for Bangladeshi students, from Class 1 to HSC, university admission and BCS.',
-                    )}
-                />
-            </Head>
-
             {/* Not isolated: the menu inside stays in front of the sections below while the page scrolls. */}
             <div className="relative">
                 <div className="absolute inset-0 -z-10">
@@ -509,6 +515,18 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                     </Link>
                 </p>
             </Close>
+            {about.length > 0 && (
+                <section className="mx-auto max-w-3xl px-5 py-12 sm:px-8 lg:py-16" aria-labelledby="about">
+                    <h2 id="about" className="font-display text-3xl font-bold">
+                        {t('What is Prostuti?')}
+                    </h2>
+                    {about.map((paragraph) => (
+                        <p key={paragraph} className="mt-4 leading-relaxed whitespace-pre-line text-mute">
+                            {paragraph}
+                        </p>
+                    ))}
+                </section>
+            )}
             <SiteFooter />
         </div>
     );

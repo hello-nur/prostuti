@@ -17,6 +17,8 @@ Alongside every phase: [student-experience.md](student-experience.md), the work 
 
 Then [past-papers-and-admission.md](past-papers-and-admission.md): the exam calendar, whole past papers, their public pages and NCTB book links.
 
+Then [search-and-ai.md](search-and-ai.md): being found on Google and suggested by AI assistants.
+
 [question-pools.md](question-pools.md) explains how practice and test sets are chosen and how AI keeps every chapter stocked.
 
 [paid-plans.md](paid-plans.md) describes Prostuti Plus, Teacher Pro, payments and XP for helpful answers.

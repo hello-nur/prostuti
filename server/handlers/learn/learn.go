@@ -4,12 +4,11 @@ package learn
 
 import (
 	"cmp"
-	"fmt"
 	"slices"
 	"strconv"
+	"strings"
 
 	"go.laravel.com/db"
-	"go.laravel.com/head"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/view"
@@ -17,41 +16,18 @@ import (
 
 	"app/actions"
 	"app/lang"
-	"app/look"
 	"app/models"
+	"app/publicpage"
+	"app/seo"
 	"app/settings"
 )
 
 // Samples is how many published questions a chapter page shows.
 const Samples = 10
 
-const titles = "%s · Prostuti"
-
-type crumb struct {
-	Name string
-	Href string
-}
-
 type page struct {
-	Crumbs   []crumb
-	SignedIn bool
-	// Language is the one the visitor reads the menu in.
-	Language string
-	// Look is the theme, color and font, as on the student pages.
-	Look look.Look
-	// Site is what the footer shows, the same as SiteFooter in resources/js/components/SiteChrome.tsx.
-	Site map[string]any
-	// Brand is the site's name and logo, as in components/Logo.tsx.
-	Brand look.Brand
-}
-
-// Say picks a menu text in the visitor's language.
-func (p page) Say(en, bn string) string {
-	if p.Language == lang.Bangla {
-		return bn
-	}
-
-	return en
+	publicpage.Page
+	Crumbs []seo.Crumb
 }
 
 // nameOf is a class, group or subject name in the visitor's language, for the lines that show only one.
@@ -63,25 +39,13 @@ func nameOf(r *web.Request, en, bn string) string {
 	return en
 }
 
-func pageOf(r *web.Request, crumbs ...crumb) page {
-	cfg, err := settings.Get(r)
-	if err != nil {
-		r.Report(err)
-		cfg = settings.Defaults()
-	}
-
-	return page{Crumbs: crumbs, SignedIn: signedIn(r), Language: lang.Of(r), Look: look.Of(r), Site: cfg.Site(), Brand: look.BrandOf(r, cfg.Website)}
+func pageOf(r *web.Request, crumbs ...seo.Crumb) page {
+	return page{Page: publicpage.Of(r), Crumbs: crumbs}
 }
 
 // show draws a page whole for visitors and search engines. Someone signed in gets the same content inside the layout of
 // every other page, so their menu stays.
-func show(r *web.Request, name string, about head.Head, data any) *web.Response {
-	cfg, err := settings.Get(r)
-	if err != nil {
-		return web.Fail(err)
-	}
-	about.TitleTemplate, about.Description = cfg.Website.En(about.TitleTemplate), cfg.Website.En(about.Description)
-	head.Merge(r, about)
+func show(r *web.Request, name string, words seo.Words, data any) *web.Response {
 	if !signedIn(r) {
 		return web.View(name, data)
 	}
@@ -90,18 +54,88 @@ func show(r *web.Request, name string, about head.Head, data any) *web.Response 
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Learn", inertia.Props{"title": about.Title, "html": string(html)})
+	return inertia.Render("Learn", inertia.Props{"title": words.Title, "html": string(html)})
 }
 
-// open reports whether the public syllabus is switched on, merging the section's own title when it is.
-func open(r *web.Request) (settings.PublicSection, bool) {
+// open reports whether the public syllabus is switched on.
+func open(r *web.Request) bool {
 	cfg, err := settings.Get(r)
 	if err != nil {
 		r.Report(err)
-		return settings.DefaultPublic().Learn, true
+		return true
 	}
 
-	return cfg.Public.Learn, cfg.Public.Learn.On
+	return cfg.Public.Learn.On
+}
+
+// groupName is a group's name where its class is not beside it: "SSC Science" and not "Science".
+func groupName(level models.Level, track models.Track, language string) string {
+	of, name, admission := level.NameEn, track.NameEn, " admission"
+	if language == lang.Bangla {
+		of, name, admission = level.NameBn, track.NameBn, " ভর্তি"
+	}
+	switch {
+	case level.Slug == "admission":
+		return name + admission
+	case strings.HasPrefix(level.Slug, "ssc"), strings.HasPrefix(level.Slug, "hsc"), level.Slug == "diploma":
+		if !strings.Contains(of, name) {
+			return of + " " + name
+		}
+	}
+
+	return name
+}
+
+// className is the class of a page: Class 6, or the exam for groups that are not a class of their own.
+func className(level models.Level, track models.Track, language string) string {
+	en, bn := level.NameEn, level.NameBn
+	if level.Slug == "primary" || level.Slug == "junior" {
+		en, bn = track.NameEn, track.NameBn
+	}
+	if language == lang.Bangla {
+		return bn
+	}
+
+	return en
+}
+
+func learnCrumb(r *web.Request) seo.Crumb {
+	return seo.Crumb{Name: nameOf(r, "Learn", "ফ্রি এমসিকিউ"), Path: "/learn"}
+}
+
+func levelCrumb(r *web.Request, level models.Level) seo.Crumb {
+	return seo.Crumb{Name: nameOf(r, level.NameEn, level.NameBn), Path: "/learn/" + level.Slug}
+}
+
+func trackCrumb(r *web.Request, level models.Level, track models.Track) seo.Crumb {
+	return seo.Crumb{Name: nameOf(r, track.NameEn, track.NameBn), Path: trackPath(level, track)}
+}
+
+func subjectCrumb(r *web.Request, level models.Level, track models.Track, subject models.Subject) seo.Crumb {
+	return seo.Crumb{Name: nameOf(r, subject.NameEn, subject.NameBn), Path: trackPath(level, track) + "/" + subject.Slug}
+}
+
+func trackPath(level models.Level, track models.Track) string {
+	return "/learn/" + level.Slug + "/" + track.Slug
+}
+
+// aboutSubject is what a subject's page and those of its chapters share: the main address and the names.
+func aboutSubject(r *web.Request, level models.Level, track models.Track, subject models.Subject) (seo.About, error) {
+	paths, err := seo.SubjectPaths(r)
+	about := seo.About{Path: cmp.Or(paths[subject.ID], trackPath(level, track)+"/"+subject.Slug), Values: groupBlanks(r, level, track)}
+	about.Values["subject"], about.Values["subject_en"] = nameOf(r, subject.NameEn, subject.NameBn), subject.NameEn
+
+	return about, err
+}
+
+// groupBlanks are the blanks every page under a group can fill.
+func groupBlanks(r *web.Request, level models.Level, track models.Track) seo.Blanks {
+	language := lang.Of(r)
+
+	return seo.Blanks{
+		"class": className(level, track, language), "class_en": className(level, track, lang.English),
+		"group": groupName(level, track, language), "group_en": groupName(level, track, lang.English),
+	}
 }
 
 func signedIn(r *web.Request) bool {
@@ -109,8 +143,7 @@ func signedIn(r *web.Request) bool {
 }
 
 func Index(r *web.Request) *web.Response {
-	section, on := open(r)
-	if !on {
+	if !open(r) {
 		return web.Abort(404)
 	}
 	levels, err := model.Query[models.Level]().OrderBy("sort").
@@ -120,16 +153,19 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	about := head.Head{Title: section.Title, TitleTemplate: titles, Description: section.Description}
+	words := seo.Describe(r, "learn", seo.About{Path: "/learn"})
 
-	return show(r, "learn.index", about, struct {
+	return show(r, "learn.index", words, struct {
 		page
+		Intro  seo.Text
 		Levels []models.Level
-	}{pageOf(r), levels})
+	}{pageOf(r), words.Intro, levels})
 }
 
 type trackPage struct {
 	page
+	Heading  string
+	Intro    seo.Text
 	Level    models.Level
 	Track    models.Track
 	Subjects []subjectRow
@@ -164,7 +200,7 @@ func trackOf(r *web.Request) (models.Level, models.Track, bool, *web.Response) {
 }
 
 func Level(r *web.Request) *web.Response {
-	if _, on := open(r); !on {
+	if !open(r) {
 		return web.Abort(404)
 	}
 	level, err := model.Query[models.Level]().WhereEq("slug", r.PathValue("level")).
@@ -177,19 +213,25 @@ func Level(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	about := head.Head{
-		Title: level.NameEn + " MCQ practice", TitleTemplate: titles,
-		Description: fmt.Sprintf("Free %s MCQs by group, subject and chapter. %s প্রস্তুতি।", level.NameEn, level.NameBn),
+	language := lang.Of(r)
+	class, classEn := level.NameEn, level.NameEn
+	if language == lang.Bangla {
+		class = level.NameBn
 	}
+	crumbs := []seo.Crumb{learnCrumb(r)}
+	words := seo.Describe(r, "level", seo.About{
+		Path: "/learn/" + level.Slug, Crumbs: append(crumbs, levelCrumb(r, level)), Values: seo.Blanks{"class": class, "class_en": classEn},
+	})
 
-	return show(r, "learn.level", about, struct {
+	return show(r, "learn.level", words, struct {
 		page
+		Intro seo.Text
 		Level models.Level
-	}{pageOf(r, crumb{nameOf(r, "Learn", "ফ্রি এমসিকিউ"), "/learn"}), level})
+	}{pageOf(r, crumbs...), words.Intro, level})
 }
 
 func Track(r *web.Request) *web.Response {
-	if _, on := open(r); !on {
+	if !open(r) {
 		return web.Abort(404)
 	}
 	level, track, ok, resp := trackOf(r)
@@ -213,13 +255,13 @@ func Track(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	about := head.Head{
-		Title: track.NameEn + " MCQ by subject", TitleTemplate: titles,
-		Description: fmt.Sprintf("%s: chapter-wise MCQs for every subject. %s।", track.NameEn, track.NameBn),
-	}
+	crumbs := []seo.Crumb{learnCrumb(r), levelCrumb(r, level)}
+	about := seo.About{Path: trackPath(level, track), Crumbs: append(crumbs, trackCrumb(r, level, track)), Values: groupBlanks(r, level, track)}
+	about.Values["subjects"] = seo.Count(len(subjects))
+	words := seo.Describe(r, "track", about)
 
-	return show(r, "learn.track", about, trackPage{
-		page:  pageOf(r, crumb{nameOf(r, "Learn", "ফ্রি এমসিকিউ"), "/learn"}, crumb{nameOf(r, level.NameEn, level.NameBn), "/learn/" + level.Slug}),
+	return show(r, "learn.track", words, trackPage{
+		page: pageOf(r, crumbs...), Heading: about.Values["group"], Intro: words.Intro,
 		Level: level, Track: track, Subjects: subjects, Routine: cfg.Public.Routines.On, Sponsors: sponsors,
 	})
 }
@@ -243,7 +285,7 @@ func subjectOf(r *web.Request, track models.Track) (models.Subject, *web.Respons
 }
 
 func Subject(r *web.Request) *web.Response {
-	if _, on := open(r); !on {
+	if !open(r) {
 		return web.Abort(404)
 	}
 	level, track, ok, resp := trackOf(r)
@@ -264,19 +306,30 @@ func Subject(r *web.Request) *web.Response {
 	for i := range chapters {
 		chapters[i].Name = chapters[i].BothNames(version)
 	}
-	about := head.Head{
-		Title: fmt.Sprintf("%s MCQ · %s", subject.NameEn, track.NameEn), TitleTemplate: titles,
-		Description: fmt.Sprintf("%s (%s) syllabus for %s with free chapter-wise MCQs and answers.", subject.NameEn, subject.NameBn, track.NameEn),
+	total := 0
+	for _, c := range chapters {
+		total += c.Questions
 	}
+	crumbs := []seo.Crumb{learnCrumb(r), levelCrumb(r, level), trackCrumb(r, level, track)}
+	about, err := aboutSubject(r, level, track, subject)
+	if err != nil {
+		return web.Fail(err)
+	}
+	about.Crumbs = append(crumbs, subjectCrumb(r, level, track, subject))
+	about.Values["chapters"], about.Values["questions"] = seo.Count(len(chapters)), seo.Count(total)
+	words := seo.Describe(r, "subject", about)
 
-	return show(r, "learn.subject", about, struct {
+	return show(r, "learn.subject", words, struct {
 		page
+		Heading  string
+		Class    string
+		Intro    seo.Text
 		Level    models.Level
 		Track    models.Track
 		Subject  models.Subject
 		Chapters []chapterRow
 	}{
-		page:  pageOf(r, crumb{nameOf(r, "Learn", "ফ্রি এমসিকিউ"), "/learn"}, crumb{nameOf(r, level.NameEn, level.NameBn), "/learn/" + level.Slug}, crumb{nameOf(r, track.NameEn, track.NameBn), "/learn/" + level.Slug + "/" + track.Slug}),
+		page: pageOf(r, crumbs...), Heading: about.Values["subject"], Class: about.Values["class"], Intro: words.Intro,
 		Level: level, Track: track, Subject: subject, Chapters: chapters,
 	})
 }
@@ -296,7 +349,7 @@ type sampleOption struct {
 }
 
 func Chapter(r *web.Request) *web.Response {
-	if _, on := open(r); !on {
+	if !open(r) {
 		return web.Abort(404)
 	}
 	level, track, ok, resp := trackOf(r)
@@ -320,7 +373,6 @@ func Chapter(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	version := models.StudyVersion(r)
-	chapter.Name = chapter.BothNames(version)
 	questions, err := models.InVersion(actions.PublishedMCQs(), version).WhereEq("chapter_id", chapter.ID).With("translation").WithQuery("sources", models.ShownSources).
 		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
 			return q.OrderBy("position")
@@ -344,18 +396,28 @@ func Chapter(r *web.Request) *web.Response {
 		}
 		samples = append(samples, s)
 	}
-	about := head.Head{
-		Title: fmt.Sprintf("%s MCQ · %s %s", chapter.Name, subject.NameEn, track.NameEn), TitleTemplate: titles,
-		Description: fmt.Sprintf("%d MCQs on %s (%s, chapter %d) with answers. Practise free on Prostuti.", total, chapter.Name, subject.NameEn, chapter.Number),
+	crumbs := []seo.Crumb{learnCrumb(r), levelCrumb(r, level), trackCrumb(r, level, track), subjectCrumb(r, level, track, subject)}
+	about, err := aboutSubject(r, level, track, subject)
+	if err != nil {
+		return web.Fail(err)
 	}
+	names := cmp.Or(chapter.In(models.EnglishVersion).Name, chapter.Name)
+	about.Values["chapter"], about.Values["chapter_en"] = nameOf(r, names, chapter.In(models.BanglaVersion).Name), names
+	about.Values["number"] = strconv.Itoa(chapter.Number)
+	about.Values["questions"], about.Values["shown"] = seo.Count(total), seo.Count(len(samples))
+	about.Path += "/" + strconv.Itoa(chapter.Number)
+	about.Crumbs = append(crumbs, seo.Crumb{Name: about.Values["chapter"], Path: about.Path})
+	words := seo.Describe(r, "chapter", about)
+	chapter.Name = chapter.BothNames(version)
 	practise := "/register"
 	if signedIn(r) {
 		practise = "/subjects/" + subject.Slug
 	}
-	base := "/learn/" + level.Slug + "/" + track.Slug
 
-	return show(r, "learn.chapter", about, struct {
+	return show(r, "learn.chapter", words, struct {
 		page
+		Intro    seo.Text
+		Class    string
 		Level    models.Level
 		Track    models.Track
 		Subject  models.Subject
@@ -364,9 +426,7 @@ func Chapter(r *web.Request) *web.Response {
 		Total    int
 		Practise string
 	}{
-		page: pageOf(r,
-			crumb{nameOf(r, "Learn", "ফ্রি এমসিকিউ"), "/learn"}, crumb{nameOf(r, level.NameEn, level.NameBn), "/learn/" + level.Slug}, crumb{nameOf(r, track.NameEn, track.NameBn), base}, crumb{nameOf(r, subject.NameEn, subject.NameBn), base + "/" + subject.Slug},
-		),
+		page: pageOf(r, crumbs...), Intro: words.Intro, Class: about.Values["class"],
 		Level: level, Track: track, Subject: subject, Chapter: chapter, Samples: samples, Total: total, Practise: practise,
 	})
 }
@@ -402,22 +462,24 @@ func Routine(r *web.Request) *web.Response {
 			}
 		}
 	}
-	about := head.Head{
-		Title: fmt.Sprintf("%s exam routine · %s", track.NameEn, cfg.Public.Routines.Title), TitleTemplate: titles,
-		Description: fmt.Sprintf("%s exam routine (%s): every paper with its date and time. %s", track.NameEn, track.NameBn, cfg.Public.Routines.Description),
-	}
-	base := "/learn/" + level.Slug + "/" + track.Slug
+	crumbs := []seo.Crumb{learnCrumb(r), levelCrumb(r, level), trackCrumb(r, level, track)}
+	path := trackPath(level, track) + "/routine"
+	about := seo.About{Path: path, Values: groupBlanks(r, level, track)}
+	about.Crumbs = append(crumbs, seo.Crumb{Name: nameOf(r, "Exam routine", "পরীক্ষার রুটিন"), Path: path})
+	words := seo.Describe(r, "routine", about)
 
-	return show(r, "learn.routine", about, struct {
+	return show(r, "learn.routine", words, struct {
 		page
-		Level  models.Level
-		Track  models.Track
-		Papers []routineRow
+		Heading string
+		Intro   seo.Text
+		Level   models.Level
+		Track   models.Track
+		Papers  []routineRow
 		// Sources are where the dates were collected from, each once.
 		Sources []routineSource
 		Learn   bool
 	}{
-		page:  pageOf(r, crumb{nameOf(r, "Learn", "ফ্রি এমসিকিউ"), "/learn"}, crumb{nameOf(r, level.NameEn, level.NameBn), "/learn/" + level.Slug}, crumb{nameOf(r, track.NameEn, track.NameBn), base}),
+		page: pageOf(r, crumbs...), Heading: about.Values["group"], Intro: words.Intro,
 		Level: level, Track: track, Papers: rows, Sources: sources, Learn: cfg.Public.Learn.On,
 	})
 }
