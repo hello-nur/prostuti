@@ -373,7 +373,9 @@ function Reader({
                             className="card px-3 py-2 hover:border-pri/60"
                         >
                             <span className="block text-xs text-mute">← {t('Previous lesson')}</span>
-                            <span className="mt-0.5 block truncate text-sm font-semibold">{lessons[at - 2]?.name ?? t('Start of the chapter')}</span>
+                            <span className="mt-0.5 block truncate text-sm font-semibold">
+                                {lessons[at - 2]?.name ?? t('Start of the chapter')}
+                            </span>
                         </LessonLink>
                         {at < lessons.length ? (
                             <LessonLink
