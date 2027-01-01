@@ -94,6 +94,8 @@ The second pack is [BEnQA](https://github.com/sheikhshafayat/BEnQA) by Sheikh Sh
 
 The BCS pack is [a collection by azminetoushikwasi](https://huggingface.co/datasets/azminetoushikwasi/bcs-10-40th-GK-ICT-DM-NMS) (Apache 2.0 as stated by the uploader, credited on the terms page): general knowledge, geography, computer and ethics questions of 25 BCS preliminary exams from the 10th to the 40th. We read all 920 and kept 704, corrected 15 answers and many spellings, joined 83 that came in more than one BCS, and left out outdated and broken ones. The set renumbers many papers, so a question's place is its order among those we kept, and each paper's name says it holds selected questions. It prepares 24 papers. Their rights are not authorized: the uploader's licence may not cover the exam questions themselves.
 
+The BCS and job exam Bangla pack is [a second collection by the same uploader](https://huggingface.co/datasets/azminetoushikwasi/bangla-bcs-qs), with the same licence and credit: 3,938 Bangla language and literature questions. They are ordinary practice questions of the job Bangla subject, with no exam badge, because the collection does not say which exam each came from. We left out 1,415 that repeat each other or another pack, and read the other 2,523: 2,162 were kept and 361 left out as broken, disputed or repeated. We corrected 74 answers and many spellings.
+
 ## Next
 
 - [ ] Creative questions for maths from the pools: three parts of 2, 4 and 4 marks with typeset formulas. Until then pools write only multiple-choice ones for maths.
