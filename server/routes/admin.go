@@ -48,6 +48,7 @@ import (
 	"app/handlers/adminhelp"
 	"app/handlers/adminhome"
 	"app/handlers/adminielts"
+	"app/handlers/adminjobcategories"
 	"app/handlers/adminlab"
 	"app/handlers/adminlabexperiments"
 	"app/handlers/adminlabitems"
@@ -357,11 +358,17 @@ func Admin(route *routing.Router) {
 		Destroy: admincampaigns.Destroy,
 	})
 
-	route.Middleware(gate.Can(permissions.CircularsManage)).Resource("circulars", routing.Resource{
+	circulars := route.Middleware(gate.Can(permissions.CircularsManage))
+	circulars.Resource("circulars", routing.Resource{
 		Index:   admincirculars.Index,
 		Store:   admincirculars.Store,
 		Update:  admincirculars.Update,
 		Destroy: admincirculars.Destroy,
+	})
+	circulars.Resource("job-categories", routing.Resource{
+		Store:   adminjobcategories.Store,
+		Update:  adminjobcategories.Update,
+		Destroy: adminjobcategories.Destroy,
 	})
 
 	admission := route.Middleware(gate.Can(permissions.CircularsManage))

@@ -99,6 +99,15 @@
         "intro_en": "Open circulars, the one closing soonest first. Always check the official link before you apply."
     },
     {
+        "key": "jobs",
+        "title_bn": "সরকারি ও ব্যাংক চাকরির বিজ্ঞপ্তি | {site}",
+        "title_en": "Government and bank job circulars in Bangladesh | {site}",
+        "description_bn": "চলমান সরকারি, ব্যাংক ও শিক্ষক নিয়োগের বিজ্ঞপ্তি: পদসংখ্যা, যোগ্যতা, আবেদনের শেষ তারিখ ও অফিসিয়াল লিংক, সঙ্গে ফ্রি প্রস্তুতি।",
+        "description_en": "Open government, bank and teacher job circulars in Bangladesh: vacancies, requirements, deadlines and official links, with free practice for the exams.",
+        "intro_bn": "পদ, যোগ্যতা, শেষ তারিখ ও অফিসিয়াল বিজ্ঞপ্তি এক জায়গায়।",
+        "intro_en": "Posts, requirements, deadlines and the official notice in one place."
+    },
+    {
         "key": "circular",
         "title_bn": "{circular}: আবেদন ও পরীক্ষার তারিখ | {site}",
         "title_en": "{circular}: application and exam dates | {site}",

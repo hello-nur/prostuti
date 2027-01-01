@@ -1,0 +1,70 @@
+{{template "learn.layout" .}}
+
+{{define "content"}}
+<div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+    <div>
+        <h1 class="font-display text-3xl font-bold">{{.Say "Job circulars" "চাকরির বিজ্ঞপ্তি"}}</h1>
+        {{template "learn.intro" .Intro}}
+    </div>
+    <a href="/circulars?kind=admission&amp;track=all" class="py-2 text-sm font-medium text-pri hover:underline">{{.Say "Admission circulars" "ভর্তির বিজ্ঞপ্তি"}} →</a>
+</div>
+
+<form method="get" action="/jobs" role="search" class="mt-5 flex gap-2">
+    {{with .Category}}<input type="hidden" name="category" value="{{.}}">{{end}}
+    {{with .Status}}<input type="hidden" name="status" value="{{.}}">{{end}}
+    <input type="search" name="q" value="{{.Search}}" maxlength="100" aria-label="{{.Say "Search job circulars" "চাকরির বিজ্ঞপ্তি খোঁজো"}}" placeholder="{{.Say "Post or organisation" "পদ বা প্রতিষ্ঠানের নাম"}}" class="field min-w-0 flex-1">
+    <button class="btn-pri px-5">{{.Say "Search" "খোঁজো"}}</button>
+</form>
+
+<nav aria-label="{{.Say "Categories" "ধরন"}}" class="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+    {{range .Chips}}
+        <a href="{{.Path}}"{{if .Chosen}} aria-current="true"{{end}} class="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition pointer-coarse:min-h-11 {{if .Chosen}}border-pri bg-pri text-pri-ink{{else}}border-line bg-card hover:border-pri hover:text-pri{{end}}">{{.Name}} <span class="text-xs tabular-nums {{if not .Chosen}}text-mute{{end}}">{{.Count}}</span></a>
+    {{end}}
+</nav>
+
+<div class="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
+    <section class="card overflow-hidden" aria-label="{{.Say "Job circulars" "চাকরির বিজ্ঞপ্তি"}}">
+        <nav aria-label="{{.Say "Status" "অবস্থা"}}" class="flex gap-5 overflow-x-auto border-b border-line px-4 [scrollbar-width:none] sm:px-5">
+            {{range .Tabs}}<a href="{{.Path}}"{{if .Chosen}} aria-current="true"{{end}} class="-mb-px shrink-0 border-b-2 py-3 text-sm font-semibold transition {{if .Chosen}}border-pri text-pri{{else}}border-transparent text-mute hover:text-ink{{end}}">{{.Name}}</a>{{end}}
+        </nav>
+        {{if .Search}}<p class="flex flex-wrap justify-between gap-2 border-b border-line px-4 py-2.5 text-sm text-mute sm:px-5"><span>{{.Say (print .Found " found for “" .Search "”") (print "“" .Search "” লিখে " .Found "টি পাওয়া গেছে")}}</span><a href="{{.Clear}}" class="font-medium text-pri hover:underline">{{.Say "Clear search" "খোঁজা বাদ দাও"}}</a></p>{{end}}
+        {{if .Jobs.Items}}
+            <div aria-hidden="true" class="hidden grid-cols-[1fr_5rem_9rem_7.5rem] gap-x-4 border-b border-line bg-bg/60 px-5 py-2 text-xs font-medium text-mute sm:grid">
+                <span>{{.Say "Post and organisation" "পদ ও প্রতিষ্ঠান"}}</span><span class="text-right">{{.Say "Posts" "পদসংখ্যা"}}</span><span>{{.Say "Last date" "শেষ তারিখ"}}</span><span class="text-right">{{.Say "Time left" "বাকি"}}</span>
+            </div>
+            {{template "learn.jobs.list" dict "Page" .Page "Jobs" .Jobs.Items}}
+            {{if gt .Jobs.LastPage 1}}
+                <nav class="flex items-center justify-between border-t border-line px-4 py-3 text-sm sm:px-5" aria-label="{{.Say "Pages" "পাতা"}}">
+                    <span>{{if .Jobs.PreviousPageURL}}<a href="{{.Jobs.PreviousPageURL}}" class="btn-soft py-2">← {{.Say "Previous" "আগের পাতা"}}</a>{{end}}</span>
+                    <span class="text-mute tabular-nums">{{.Pages}}</span>
+                    <span>{{if .Jobs.NextPageURL}}<a href="{{.Jobs.NextPageURL}}" class="btn-soft py-2">{{.Say "Next" "পরের পাতা"}} →</a>{{end}}</span>
+                </nav>
+            {{end}}
+        {{else}}
+            <div class="px-5 py-14 text-center">
+                <p class="font-semibold">{{.Say "No job circulars here right now." "এখানে এখন কোনো চাকরির বিজ্ঞপ্তি নেই।"}}</p>
+                <p class="mt-1 text-sm text-mute">{{.Say "Try another category or tab." "অন্য ধরন বা ট্যাব দেখো।"}}</p>
+                {{if or .Search .Category .Status}}<p class="mt-4"><a href="/jobs" class="btn-soft">{{.Say "All open circulars" "চলমান সব বিজ্ঞপ্তি"}}</a></p>{{end}}
+            </div>
+        {{end}}
+    </section>
+
+    <aside class="grid gap-6 sm:max-lg:grid-cols-2">
+        {{if .Exams}}
+            <section class="card p-5">
+                <h2 class="font-semibold">{{.Say "Coming job exams" "সামনের চাকরির পরীক্ষা"}}</h2>
+                <ul class="mt-2 divide-y divide-line text-sm">
+                    {{range .Exams}}<li class="py-2.5"><a href="{{.Path}}" class="font-medium hover:text-pri">{{.Title}}</a><span class="mt-0.5 block text-mute">{{.Exam}}{{if .DatesTentative}} ({{$.Say "may change" "বদলাতে পারে"}}){{end}}</span></li>{{end}}
+                </ul>
+                <p class="mt-2 text-sm"><a href="{{if .SignedIn}}/exam-calendar{{else}}/register{{end}}" class="font-medium text-pri hover:underline">{{.Say "Get exam reminders" "পরীক্ষার রিমাইন্ডার নাও"}} →</a></p>
+            </section>
+        {{end}}
+        {{if .Practice}}
+            <section class="card p-5">
+                <h2 class="font-semibold">{{.Say "Prepare for free" "ফ্রি প্রস্তুতি নাও"}}</h2>
+                {{template "learn.jobs.practice" .Practice}}
+            </section>
+        {{end}}
+    </aside>
+</div>
+{{end}}
