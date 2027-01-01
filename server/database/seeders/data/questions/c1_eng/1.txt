@@ -21,3 +21,19 @@ What do we say when someone helps us?
 - Goodbye
 - Good night
 = We thank people who help us.
+
+# mcq 2
+What do we say in the morning?
+* Good morning
+- Good night
+- Goodbye
+- Good evening
+= We greet people with "Good morning" before noon.
+
+# mcq 2
+Someone gives you a flower. What do you say?
+* Thank you
+- Sorry
+- Goodbye
+- Good night
+= We say "Thank you" when someone gives us something.

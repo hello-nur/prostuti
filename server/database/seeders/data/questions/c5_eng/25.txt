@@ -13,3 +13,11 @@ Which word means "very happy"?
 - inkind
 - dekind
 = Un- means not.
+
+# mcq 2
+Which word is spelt correctly? "We eat breakfast ___ ."
+* every day
+- evry day
+- everi day
+- evary day
+= "Every" has an e after the v.

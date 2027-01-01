@@ -13,3 +13,43 @@ Which country is a neighbour of Bangladesh?
 - very flat
 - made of islands
 = They reach the sea through other countries.
+
+# mcq 3
+Which country is known for Mount Everest?
+* Nepal
+- Sri Lanka
+- The Maldives
+- Bangladesh
+= Everest stands on the border of Nepal and the Tibet region of China.
+
+# mcq 3
+The capital of Bhutan is ___.
+* Thimphu
+- Kathmandu
+- Colombo
+- Male
+= Kathmandu is in Nepal, Colombo in Sri Lanka and Male in the Maldives.
+
+# mcq 3
+An island country in the Indian Ocean famous for its tea is ___.
+* Sri Lanka
+- Nepal
+- Bhutan
+- Myanmar
+= Ceylon tea takes its name from the old name of Sri Lanka.
+
+# mcq 3
+"The two countries share a border." This means they ___.
+* are next to each other
+- have the same flag
+- are both islands
+- speak one language
+= A border is the line where two countries meet.
+
+# mcq 3
+Choose the correct preposition: "Nepal lies ___ the north of Bangladesh."
+* to
+- on
+- at
+- in
+= We use "to the north of" when a place is outside the other place.

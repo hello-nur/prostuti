@@ -5,3 +5,11 @@ Which gas do we need to breathe?
 - carbon monoxide
 - steam
 = Our body uses oxygen from the air.
+
+# mcq 2
+Trees clean the air by taking in ___.
+* carbon dioxide
+- oxygen only
+- dust and sand only
+- plastic
+= They give out oxygen in the daytime.

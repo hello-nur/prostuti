@@ -13,3 +13,51 @@ In a story, the main problem the characters face is called the ___.
 - title
 - author
 = The setting is the time and place.
+
+# mcq 3
+The person who tells the story is the ___.
+* narrator
+- publisher
+- audience
+- editor
+= The narrator may be a character in the story or a voice outside it.
+
+# mcq 3
+"Her smile was like the morning sun." This is an example of ___.
+* a simile
+- a metaphor
+- personification
+- rhyme
+= A simile compares two things using "like" or "as".
+
+# mcq 3
+"Life is a journey." This is an example of ___.
+* a metaphor
+- a simile
+- alliteration
+- a question
+= A metaphor says one thing is another, without "like" or "as".
+
+# mcq 3
+The place and time of a story are its ___.
+* setting
+- plot
+- moral
+- title
+= The plot is what happens; the setting is where and when.
+
+# mcq 3
+"Peter Piper picked a peck" repeats the same first sound. This is called ___.
+* alliteration
+- a simile
+- a metaphor
+- irony
+= Alliteration is the repetition of a starting consonant sound.
+
+# mcq 3
+A group of lines in a poem is called a ___.
+* stanza
+- chapter
+- scene
+- paragraph
+= Prose has paragraphs; poems have stanzas.

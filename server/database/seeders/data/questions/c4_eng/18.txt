@@ -5,3 +5,11 @@ An old man wants to cross the road. What should you do?
 - push him
 - run away
 = We should care for old people.
+
+# mcq 2
+Your classmate has fallen down. What should you do?
+* help them stand up
+- laugh
+- take their bag
+- look away
+= Caring means helping when someone is in trouble.

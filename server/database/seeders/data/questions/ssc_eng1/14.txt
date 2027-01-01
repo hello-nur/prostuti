@@ -13,3 +13,43 @@ Read: "On cloudy days the panels give little power, so the family stores energy 
 - It is illegal.
 - It needs coal.
 = Little sunlight means little power.
+
+# mcq 3
+Energy from the sun is called ___ energy.
+* solar
+- nuclear
+- tidal
+- lunar
+= "Solar" comes from the Latin word for the sun.
+
+# mcq 3
+Which one is a fossil fuel?
+* coal
+- wind
+- sunlight
+- river water
+= Coal, oil and gas formed from remains of living things over millions of years.
+
+# mcq 3
+"Renewable" energy is energy that ___.
+* does not run out with use
+- can be used only once
+- comes only from oil
+- is always free of cost
+= Sunlight and wind are replaced naturally.
+
+# mcq 3
+Biogas can be produced from ___.
+* cow dung and waste
+- plastic bottles
+- sand
+- iron
+= Bacteria break down the waste and give off gas for cooking.
+
+# mcq 3
+Choose the correct form: "Solar panels ___ on many village roofs these days."
+* are used
+- use
+- are using
+- uses
+= Panels do not use themselves, so the passive is needed.

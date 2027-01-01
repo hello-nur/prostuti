@@ -13,3 +13,19 @@ Eating too much sugar is bad for our ___.
 - shoes
 - books
 = Sugar helps germs damage teeth.
+
+# mcq 2
+Which one is the healthiest snack?
+* a banana
+- chips
+- candy
+- a soft drink
+= Fruit has vitamins without added sugar or salt.
+
+# mcq 2
+Choose the correct word: "We should not eat too ___ sugar."
+* much
+- many
+- few
+- a lot
+= "Sugar" cannot be counted, so we use much.

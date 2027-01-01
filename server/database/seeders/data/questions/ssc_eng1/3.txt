@@ -13,3 +13,35 @@ Which word is NOT a synonym of "pastime"?
 - recreation
 - amusement
 = A duty is something you must do.
+
+# mcq 3
+Which pastime is an outdoor activity?
+* playing football
+- watching television
+- playing chess at home
+- reading in bed
+= Football is played in an open field.
+
+# mcq 3
+Read: "Once boys flew kites after school; now many sit with phones." The writer is comparing ___.
+* past and present pastimes
+- two schools
+- two kinds of kite
+- boys and girls
+= "Once" and "now" show a change over time.
+
+# mcq 2
+Choose the correct form: "My sister is fond of ___ stamps."
+* collecting
+- collect
+- collected
+- to collect
+= After a preposition such as "of" we use the -ing form.
+
+# mcq 3
+A person who spends hours sitting and watching television is called a ___.
+* couch potato
+- night owl
+- early bird
+- bookworm
+= The idiom describes someone inactive. A bookworm loves reading.

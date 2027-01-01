@@ -13,3 +13,19 @@ Which sentence means the same as "Don't be late"?
 - Go away.
 - Wait here.
 = Not late means on time.
+
+# mcq 2
+Which is an instruction?
+* Write your name here.
+- What is your name?
+- My name is Tuli.
+- That is a nice name!
+= An instruction tells someone to do something.
+
+# mcq 2
+Choose the correct word: "___ you help me, please?"
+* Can
+- Are
+- Is
+- Do not
+= We use "Can you...?" to ask for help.

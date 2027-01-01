@@ -5,3 +5,11 @@ My uncle's son is my ___.
 - brother-in-law
 - grandson
 = An uncle's or aunt's child is a cousin.
+
+# mcq 2
+Choose the correct word: "My parents ___ teachers."
+* are
+- is
+- am
+- was
+= "Parents" is plural.

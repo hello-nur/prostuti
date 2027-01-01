@@ -13,3 +13,19 @@ It is 4:45. We say it is ___.
 - half past four
 - quarter past five
 = 15 minutes are left to five.
+
+# mcq 2
+How do we say 8:30?
+* half past eight
+- quarter past eight
+- half past nine
+- eight to thirty
+= Thirty minutes is half an hour.
+
+# mcq 2
+How do we say 6:15?
+* quarter past six
+- quarter to six
+- half past six
+- six to fifteen
+= Fifteen minutes is a quarter of an hour.

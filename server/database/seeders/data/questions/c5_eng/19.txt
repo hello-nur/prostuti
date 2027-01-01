@@ -5,3 +5,11 @@ In the story of the wind and the sun, who made the man take off his coat?
 - the rain
 - the moon
 = Warmth worked better than force.
+
+# mcq 2
+In the fable, the sun made the traveller take off his coat by ___.
+* shining warmly
+- blowing hard
+- shouting
+- pulling the coat
+= Kindness works better than force.

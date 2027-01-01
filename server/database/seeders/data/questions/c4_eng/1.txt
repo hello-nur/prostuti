@@ -13,3 +13,19 @@ Which is a formal greeting to a teacher?
 - He drives a bus.
 - He treats patients.
 = A farmer works on the land.
+
+# mcq 2
+"What does your father do?" is a question about his ___.
+* job
+- age
+- name
+- height
+= The answer may be "He is a farmer."
+
+# mcq 2
+Choose the correct word: "I am ___ class four."
+* in
+- on
+- at the
+- of
+= We say "in class four".

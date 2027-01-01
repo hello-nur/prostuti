@@ -13,3 +13,11 @@ The opposite of "early" is ___.
 - fast
 - first
 = Late means after the time.
+
+# mcq 2
+The opposite of "full" is ___.
+* empty
+- big
+- heavy
+- open
+= An empty glass has nothing in it.

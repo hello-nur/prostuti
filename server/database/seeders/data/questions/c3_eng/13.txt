@@ -13,3 +13,11 @@ Which sentence needs a question mark?
 - Sit down
 - He is my uncle
 = It starts with "where" and asks something.
+
+# mcq 2
+Choose the correct word: "There ___ five mangoes in the basket."
+* are
+- is
+- am
+- be
+= "Five mangoes" is plural.

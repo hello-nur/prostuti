@@ -13,3 +13,19 @@ Which word has a silent letter?
 - king
 - kick
 = The k in knife is not said.
+
+# mcq 2
+Which word ends with the same sound as "fish"?
+* dish
+- fist
+- five
+- fan
+= Both end with -ish.
+
+# mcq 2
+Which word starts with the sound "ch"?
+* chair
+- shoe
+- car
+- school
+= In "chair" c and h make one sound.

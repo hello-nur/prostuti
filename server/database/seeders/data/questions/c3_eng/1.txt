@@ -21,3 +21,19 @@ Which is the best way to introduce a friend?
 - Friend my Tuli.
 - He are Tuli.
 = We say "This is" to introduce someone.
+
+# mcq 2
+How do you write 42 in words?
+* forty-two
+- fourteen-two
+- twenty-four
+- four-two
+= Note the spelling: forty has no u.
+
+# mcq 2
+It is 7 in the evening. What do you say to greet someone?
+* Good evening
+- Good morning
+- Good night
+- Good afternoon
+= "Good night" is for saying goodbye at night.

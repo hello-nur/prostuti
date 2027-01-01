@@ -13,3 +13,11 @@ A thirsty crow put stones in a jar. What did it want?
 - a nest
 - a friend
 = The stones made the water rise.
+
+# mcq 2
+Many old stories begin with ___.
+* Once upon a time
+- Good night
+- Thank you
+- The end
+= "The end" comes at the finish.
