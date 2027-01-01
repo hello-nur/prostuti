@@ -378,6 +378,12 @@ body {
     }
 }
 
+/* A formula wider than a phone scrolls by itself, so the page does not. */
+.katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
 @utility card {
     @apply rounded-2xl border border-line bg-card shadow-[0_2px_0_var(--color-line)];
 }
