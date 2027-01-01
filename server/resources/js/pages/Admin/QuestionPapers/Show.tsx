@@ -8,7 +8,26 @@ import type { Chapter, Subject } from '@/types';
 interface PaperSource {
     id: ID;
     paper_item: string | null;
-    question?: { id: ID; stem: string; status: string; subject?: Subject; chapter?: Chapter };
+    question?: {
+        id: ID;
+        stem: string;
+        status: string;
+        examiner_note: string | null;
+        subject?: Subject;
+        chapter?: Chapter;
+    };
+}
+
+/** Prepared is a question typed up from the paper that is not in the question bank yet. */
+interface Prepared {
+    item: string;
+    subject_name: string;
+    chapter_name: string;
+    stem: string;
+    options: string[];
+    correct: number;
+    explanation: string;
+    doubt: string;
 }
 
 interface Paper {
@@ -35,8 +54,10 @@ export default function Show({
     canAddQuestions,
     canImport,
     canPublish,
+    prepared,
 }: {
     paper: Paper;
+    prepared: Prepared[];
     canAddQuestions: boolean;
     canImport: boolean;
     canPublish: boolean;
@@ -44,7 +65,9 @@ export default function Show({
     const errors = usePage().props.errors as Record<string, string | undefined>;
     const sources = paper.sources ?? [];
     const { shown, pager } = usePages(sources, 25);
-    const waiting = sources.filter((s) => s.question && ['draft', 'review'].includes(s.question.status));
+    const unapproved = sources.filter((s) => s.question && ['draft', 'review'].includes(s.question.status));
+    const waiting = unapproved.filter((s) => !s.question!.examiner_note);
+    const doubtful = unapproved.length - waiting.length;
     const ready = sources.filter((s) => s.question?.status === 'published' && s.paper_item).length;
     const authorized = paper.rights_status === 'authorized';
     const visible = authorized && !!paper.published_at && ready > 0;
@@ -80,9 +103,13 @@ export default function Show({
                     <p className="mt-1 text-mute">
                         {!authorized
                             ? `Its reuse rights are ${paper.rights_status}. Authorize them in Edit paper first.`
-                            : sources.length === 0
-                              ? 'Add its questions next.'
-                              : `${ready} of ${sources.length} questions are approved. Students see only the approved ones.`}
+                            : prepared.length > 0
+                              ? 'Send the prepared questions below to the review queue next.'
+                              : sources.length === 0
+                                ? 'Add its questions next.'
+                                : `${ready} of ${sources.length} questions are approved. Students see only the approved ones.`}
+                        {doubtful > 0 &&
+                            ` ${doubtful} ${doubtful === 1 ? 'has' : 'have'} a note and must be opened and approved one by one.`}
                     </p>
                     {errors.paper && <p className="mt-1 text-bad">{errors.paper}</p>}
                 </div>
@@ -131,6 +158,8 @@ export default function Show({
                         ))}
                 </div>
             </section>
+
+            {prepared.length > 0 && <PreparedQuestions questions={prepared} authorized={authorized} url={url} />}
 
             <section className="mt-6" data-list>
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -188,6 +217,95 @@ export default function Show({
                 </div>
             </details>
         </AdminLayout>
+    );
+}
+
+/** PreparedQuestions shows staff the questions that wait for the paper's reuse rights, with their answers. */
+function PreparedQuestions({
+    questions,
+    authorized,
+    url,
+}: {
+    questions: Prepared[];
+    authorized: boolean;
+    url: string;
+}) {
+    const [onlyDoubtful, setOnlyDoubtful] = useState(false);
+    const [sending, setSending] = useState(false);
+    const doubtful = questions.filter((q) => q.doubt);
+    const { shown, pager } = usePages(onlyDoubtful ? doubtful : questions, 10);
+
+    return (
+        <section className="mt-6" data-list>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 className="text-lg font-semibold">Prepared questions ({questions.length}) · তৈরি প্রশ্ন</h2>
+                    <p className="mt-1 text-sm text-mute">
+                        Only staff see these.{' '}
+                        {authorized
+                            ? 'Send them to the review queue, then approve them.'
+                            : 'They can join the question bank once the reuse rights are authorized.'}
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    className="btn-pri"
+                    disabled={!authorized || sending}
+                    onClick={() =>
+                        router.put(
+                            `${url}/draft`,
+                            {},
+                            {
+                                preserveScroll: true,
+                                onStart: () => setSending(true),
+                                onFinish: () => setSending(false),
+                            },
+                        )
+                    }
+                >
+                    Send {questions.length} to review
+                </button>
+            </div>
+            {doubtful.length > 0 && (
+                <label className="mt-3 flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={onlyDoubtful} onChange={(e) => setOnlyDoubtful(e.target.checked)} />
+                    Show only the {doubtful.length} with an answer to check
+                </label>
+            )}
+            <ol className="card mt-3 divide-y divide-line">
+                {shown.map((q) => (
+                    <li key={q.item} className="p-4 text-sm">
+                        <p className="text-xs text-mute">
+                            <span className="chip mr-2 bg-pri-soft text-pri">{q.item}</span>
+                            {q.subject_name} · {q.chapter_name}
+                        </p>
+                        <p className="mt-2 font-medium">
+                            <MathText text={q.stem} />
+                        </p>
+                        <ol className="mt-2 grid gap-1 sm:grid-cols-2">
+                            {q.options.map((option, i) => (
+                                <li
+                                    key={i}
+                                    className={`rounded px-2 py-1 ${i === q.correct ? 'bg-ok-soft font-semibold text-ok' : ''}`}
+                                >
+                                    {'ABCD'[i]}. <MathText text={option} />
+                                    {i === q.correct && ' ✓'}
+                                </li>
+                            ))}
+                        </ol>
+                        <p className="mt-2 text-mute">
+                            <MathText text={q.explanation} />
+                        </p>
+                        {q.doubt && (
+                            <p className="mt-2 rounded bg-warn-soft px-2 py-1 text-warn">
+                                Check this answer: {q.doubt}
+                            </p>
+                        )}
+                    </li>
+                ))}
+            </ol>
+            {pager}
+        </section>
     );
 }
 

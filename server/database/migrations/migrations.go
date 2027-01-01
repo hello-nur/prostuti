@@ -140,4 +140,5 @@ var All = []db.Migration{
 	{Name: "2026_12_31_000003_create_guides", Run: createGuides},
 	{Name: "2026_12_31_000004_create_search_arrivals", Run: createSearchArrivals},
 	{Name: "2027_01_01_000001_add_job_details_to_circulars", Run: addJobDetailsToCirculars},
+	{Name: "2027_01_02_000001_create_paper_drafts", Run: createPaperDrafts},
 }
