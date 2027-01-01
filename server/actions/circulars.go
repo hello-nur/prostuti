@@ -40,12 +40,17 @@ func Slugify(s string, limit int) string {
 	return out
 }
 
+// ForTrack is true of the circulars for one group: those that name it and those for everyone. A job circular that names
+// no group is for everyone who prepares for jobs, not for schoolchildren. It takes the group's slug twice.
+const ForTrack = `(tracks @> to_jsonb(cast(? as text)) or (jsonb_array_length(tracks) = 0 and (kind <> 'job'
+	or exists (select 1 from tracks t join levels l on l.id = t.level_id where t.slug = ? and l.slug = 'jobs'))))`
+
 // OpenCirculars are the published circulars whose deadline has not passed, soonest first. With a track, only those
 // for that group or for everyone; with a kind, only admission or only job circulars.
 func OpenCirculars(ctx context.Context, track, kind string) ([]models.Circular, error) {
 	q := model.Query[models.Circular]().WhereEq("published", true).WhereGt("deadline", date.Now(ctx))
 	if track != "" {
-		q = q.WhereRaw("(jsonb_array_length(tracks) = 0 or tracks @> to_jsonb(cast(? as text)))", track)
+		q = q.WhereRaw(ForTrack, track, track)
 	}
 	if kind != "" {
 		q = q.WhereEq("kind", kind)
@@ -80,8 +85,11 @@ func SendCircularReminders(ctx context.Context) error {
 			BodyBn: fmt.Sprintf("%s-এর আবেদন শেষ হবে %s। সময়মতো আবেদন করো।", c.Organisation, when),
 		}
 		where, args := "s.id is not null", []any{}
-		if len(c.Tracks.V) > 0 {
+		switch {
+		case len(c.Tracks.V) > 0:
 			where, args = "s.track = any(?)", []any{c.Tracks.V}
+		case c.Kind == models.CircularJob:
+			where = "s.track in (select t.slug from tracks t join levels l on l.id = t.level_id where l.slug = 'jobs')"
 		}
 		if _, err := notifyWhere(ctx, n, nil, where, args...); err != nil {
 			return err

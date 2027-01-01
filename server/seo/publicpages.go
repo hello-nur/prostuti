@@ -100,6 +100,7 @@ func PublicPages(ctx context.Context) ([]PublicPage, error) {
 	}
 	if cfg.Public.Circulars.On {
 		add("/circulars", never)
+		add("/jobs", never)
 		list, err := model.Query[models.Circular]().WhereEq("published", true).
 			WhereGt("deadline", date.Now(ctx).AddDate(0, -6, 0)).OrderByDesc("deadline").Limit(2000).Get(ctx)
 		if err != nil {

@@ -3,6 +3,8 @@
 package admincirculars
 
 import (
+	"cmp"
+	"strings"
 	"time"
 
 	"go.laravel.com/date"
@@ -52,7 +54,12 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Admin/Circulars", inertia.Props{"units": units, "circulars": circulars, "levels": levels, "now": date.Now(r), "followers": followers})
+	categories, err := model.Query[models.JobCategory]().OrderBy("sort").OrderBy("id").Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Admin/Circulars", inertia.Props{"units": units, "circulars": circulars, "levels": levels, "categories": categories, "now": date.Now(r), "followers": followers})
 }
 
 type Form struct {
@@ -73,6 +80,36 @@ type Form struct {
 	Published      bool     `json:"published"`
 	// AdmissionUnitID is the university unit the dates are for, 0 for none.
 	AdmissionUnitID int64 `json:"admission_unit_id"`
+	// The rest is for job circulars. JobCategoryID is 0 for none, and Vacancies 0 when the notice does not say.
+	JobCategoryID int64  `json:"job_category_id"`
+	Vacancies     int    `json:"vacancies"`
+	Pay           string `json:"pay"`
+	AgeLimit      string `json:"age_limit"`
+	Qualification string `json:"qualification"`
+	Fee           string `json:"fee"`
+	Posts         []Post `json:"posts"`
+	HowToApply    string `json:"how_to_apply"`
+	ApplyLink     string `json:"apply_link"`
+	NoticeNo      string `json:"notice_no"`
+	NoticedOn     string `json:"noticed_on"`
+	CheckedOn     string `json:"checked_on"`
+}
+
+// Post is one job in a circular.
+type Post struct {
+	Name   string `json:"name"`
+	Places int    `json:"places"`
+	Pay    string `json:"pay"`
+	Needs  string `json:"needs"`
+}
+
+func (p *Post) Rules() validation.Rules {
+	return validation.For(p,
+		rule.Field(&p.Name, rule.Required, rule.Max(200)),
+		rule.Field(&p.Places, rule.Between(0, 100000)),
+		rule.Field(&p.Pay, rule.Max(200)),
+		rule.Field(&p.Needs, rule.Max(1000)),
+	)
 }
 
 func (f *Form) Rules() validation.Rules {
@@ -93,6 +130,18 @@ func (f *Form) Rules() validation.Rules {
 		rule.Field(&f.Tracks, rule.Max(50), rule.Each(model.Exists[models.Track]("slug"))),
 		rule.Field(&f.Published),
 		rule.Field(&f.AdmissionUnitID, rule.When(f.AdmissionUnitID != 0, model.Exists[models.AdmissionUnit]())),
+		rule.Field(&f.JobCategoryID, rule.When(f.JobCategoryID != 0, model.Exists[models.JobCategory]())),
+		rule.Field(&f.Vacancies, rule.Between(0, 1000000)),
+		rule.Field(&f.Pay, rule.Max(200)),
+		rule.Field(&f.AgeLimit, rule.Max(300)),
+		rule.Field(&f.Qualification, rule.Max(2000)),
+		rule.Field(&f.Fee, rule.Max(300)),
+		rule.Field(&f.Posts, rule.Max(100)),
+		rule.Field(&f.HowToApply, rule.Max(3000)),
+		rule.Field(&f.ApplyLink, rule.When(f.ApplyLink != "", rule.Max(500), rule.URLSchemes("https", "http"))),
+		rule.Field(&f.NoticeNo, rule.Max(150)),
+		rule.Field(&f.NoticedOn, rule.When(f.NoticedOn != "", rule.DateFormat(time.DateOnly))),
+		rule.Field(&f.CheckedOn, rule.When(f.CheckedOn != "", rule.DateFormat(time.DateOnly))),
 	)
 }
 
@@ -122,34 +171,50 @@ func day(s string) *time.Time {
 	return &t
 }
 
-func (f *Form) values() db.Values {
-	deadline, _ := time.ParseInLocation(adminroutines.LocalTime, f.Deadline, actions.Dhaka)
-	var examTime *string
-	if f.ExamTime != "" {
-		examTime = &f.ExamTime
-	}
-	var details *string
-	if f.Details != "" {
-		details = &f.Details
-	}
-	tracks := f.Tracks
-	if tracks == nil {
-		tracks = []string{}
+// text is an optional text, nil when it is empty.
+func text(s string) *string {
+	if s = strings.TrimSpace(s); s == "" {
+		return nil
 	}
 
-	var unit *int64
+	return &s
+}
+
+// fill puts the form's answers into c. What is only for the other kind of circular is emptied.
+func (f *Form) fill(c *models.Circular) {
+	c.Kind, c.TitleEn, c.TitleBn, c.Organisation = f.Kind, f.TitleEn, f.TitleBn, f.Organisation
+	c.Slug, c.Details = actions.Slugify(f.TitleEn, 80), text(f.Details)
+	c.Deadline, _ = time.ParseInLocation(adminroutines.LocalTime, f.Deadline, actions.Dhaka)
+	c.ApplyFrom, c.AdmitCardOn, c.ExamOn, c.ResultOn = day(f.ApplyFrom), day(f.AdmitCardOn), day(f.ExamOn), day(f.ResultOn)
+	c.ExamTime, c.DatesTentative = text(f.ExamTime), f.DatesTentative
+	c.Link, c.Published = f.Link, f.Published
+	c.Tracks.V = append([]string{}, f.Tracks...)
+
+	c.AdmissionUnitID = nil
 	if f.AdmissionUnitID != 0 && f.Kind == models.CircularAdmission {
-		unit = &f.AdmissionUnitID
+		c.AdmissionUnitID = &f.AdmissionUnitID
 	}
 
-	return db.Values{
-		"admission_unit_id": unit,
-		"kind":              f.Kind, "title_en": f.TitleEn, "title_bn": f.TitleBn, "organisation": f.Organisation,
-		"slug": actions.Slugify(f.TitleEn, 80), "details": details, "apply_from": day(f.ApplyFrom), "deadline": deadline,
-		"admit_card_on": day(f.AdmitCardOn), "exam_on": day(f.ExamOn), "exam_time": examTime, "result_on": day(f.ResultOn),
-		"dates_tentative": f.DatesTentative,
-		"link":            f.Link, "tracks": db.JSON[[]string]{V: tracks}, "published": f.Published,
+	c.JobCategoryID, c.Vacancies, c.Pay, c.AgeLimit, c.Qualification, c.Fee = nil, nil, nil, nil, nil, nil
+	c.Posts.V, c.HowToApply, c.ApplyLink, c.NoticeNo, c.NoticedOn, c.CheckedOn = []models.JobPost{}, nil, nil, nil, nil, nil
+	if f.Kind != models.CircularJob {
+		return
 	}
+	if f.JobCategoryID != 0 {
+		c.JobCategoryID = &f.JobCategoryID
+	}
+	places := 0
+	for _, p := range f.Posts {
+		c.Posts.V = append(c.Posts.V, models.JobPost(p))
+		places += p.Places
+	}
+	// The posts add up to the total unless staff typed another one.
+	if total := cmp.Or(f.Vacancies, places); total > 0 {
+		c.Vacancies = &total
+	}
+	c.Pay, c.AgeLimit, c.Qualification, c.Fee = text(f.Pay), text(f.AgeLimit), text(f.Qualification), text(f.Fee)
+	c.HowToApply, c.ApplyLink, c.NoticeNo = text(f.HowToApply), text(f.ApplyLink), text(f.NoticeNo)
+	c.NoticedOn, c.CheckedOn = day(f.NoticedOn), day(f.CheckedOn)
 }
 
 func Store(r *web.Request) *web.Response {
@@ -160,15 +225,8 @@ func Store(r *web.Request) *web.Response {
 	if field, message := form.order(); field != "" {
 		return web.Invalid(field, message)
 	}
-	v := form.values()
-	user := models.CurrentUser(r)
-	c := models.Circular{
-		Kind: form.Kind, TitleEn: form.TitleEn, TitleBn: form.TitleBn, Organisation: form.Organisation,
-		Slug: v["slug"].(string), Details: v["details"].(*string), ApplyFrom: v["apply_from"].(*time.Time),
-		Deadline: v["deadline"].(time.Time), Link: form.Link, Tracks: v["tracks"].(db.JSON[[]string]),
-		AdmitCardOn: day(form.AdmitCardOn), ExamOn: day(form.ExamOn), ExamTime: v["exam_time"].(*string), ResultOn: day(form.ResultOn),
-		DatesTentative: form.DatesTentative, Published: form.Published, AdmissionUnitID: v["admission_unit_id"].(*int64), CreatedBy: &user.ID,
-	}
+	c := models.Circular{CreatedBy: &models.CurrentUser(r).ID}
+	form.fill(&c)
 	if err := model.Create(r, &c); err != nil {
 		return web.Fail(err)
 	}
@@ -193,7 +251,8 @@ func Update(r *web.Request) *web.Response {
 		return web.Invalid(field, message)
 	}
 	before := c
-	if err := model.Update(r, &c, form.values()); err != nil {
+	form.fill(&c)
+	if err := model.Save(r, &c); err != nil {
 		return web.Fail(err)
 	}
 	if err := actions.Audit(r, "circular.updated", "circular", c.ID, map[string]any{

@@ -47,6 +47,8 @@ export const bn = {
     Notices: 'নোটিশ',
     'Exam dates and announcements': 'পরীক্ষার তারিখ ও ঘোষণা',
     Circulars: 'বিজ্ঞপ্তি',
+    'Job circulars': 'চাকরির বিজ্ঞপ্তি',
+    'Government, bank and other jobs, with deadlines': 'সরকারি, ব্যাংক ও অন্য চাকরি, শেষ তারিখসহ',
     'Admission and job circulars for your group': 'তোমার বিভাগের ভর্তি ও চাকরির বিজ্ঞপ্তি',
     Me: 'আমি',
     Progress: 'অগ্রগতি',

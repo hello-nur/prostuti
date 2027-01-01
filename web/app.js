@@ -2491,11 +2491,12 @@ VIEWS.circulars = function () {
     : !list.length ? '<div class="empty"><div class="art">📄</div>' + L("No open circulars for your group right now.", "এই মুহূর্তে তোমার বিভাগের কোনো বিজ্ঞপ্তি নেই।") + "</div>"
     : list.filter(c => Date.parse(c.deadline) > Date.now()).map(c => {
       const left = Math.floor((Date.parse(c.deadline) - Date.now()) / day);
-      return '<div class="card"><span class="pill">' + (c.kind === "job" ? L("Job", "চাকরি") : L("Admission", "ভর্তি")) + '</span><b style="display:block;margin-top:6px">' + esc(bn() ? c.title_bn : c.title_en) + '</b><p class="small mute" style="margin:4px 0 0">' + esc(c.organisation) + " · " + L("Apply by ", "শেষ সময় ") + esc(fmtWhen(c.deadline)) + (left <= 3 ? ' · <b style="color:var(--warn,#b7791f)">' + L("closing soon", "শীঘ্রই শেষ") + "</b>" : "") + "</p>" +
+      return '<div class="card"><span class="pill">' + (c.kind === "job" ? L("Job", "চাকরি") : L("Admission", "ভর্তি")) + '</span><b style="display:block;margin-top:6px">' + esc(bn() ? c.title_bn : c.title_en) + '</b><p class="small mute" style="margin:4px 0 0">' + esc(c.organisation) + (c.vacancies ? " · " + L(N(c.vacancies) + " posts", N(c.vacancies) + "টি পদ") : "") + " · " + L("Apply by ", "শেষ সময় ") + esc(fmtWhen(c.deadline)) + (left <= 3 ? ' · <b style="color:var(--warn,#b7791f)">' + L("closing soon", "শীঘ্রই শেষ") + "</b>" : "") + "</p>" +
         '<div class="row" style="margin-top:8px;gap:8px"><button class="btn line" data-a="inboxOpen" data-u="' + esc(c.url) + '">' + L("Details", "বিস্তারিত") + '</button><button class="btn line" data-a="inboxOpen" data-u="' + esc(c.link) + '">' + L("Official ↗", "অফিসিয়াল ↗") + "</button></div></div>";
     }).join("");
   return {
-    title, nav: false, html,
+    title, nav: false,
+    html: html + '<p style="text-align:center;margin-top:14px"><button class="btn line" data-a="inboxOpen" data-u="/jobs">' + L("All job circulars ↗", "সব চাকরির বিজ্ঞপ্তি ↗") + "</button></p>",
     after: () => {
       api("GET", "/circulars").then(r => {
         if (r.status === 200 && r.data) { S.circulars = r.data.circulars || []; save(); }

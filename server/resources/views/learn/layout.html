@@ -53,3 +53,31 @@
     {{end}}
 </ul>
 {{end}}
+
+{{/* Job circulars, one on each line: a table on computers, two lines each on phones. It takes the page and the jobs. */}}
+{{define "learn.jobs.list"}}
+{{$page := .Page}}
+<ul class="divide-y divide-line">
+    {{range .Jobs}}
+        <li class="group relative grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 px-4 py-4 transition hover:bg-pri-soft/40 sm:grid-cols-[1fr_5rem_9rem_7.5rem] sm:px-5">
+            <div class="col-span-2 min-w-0 sm:col-span-1">
+                <a href="{{.Path}}" class="leading-snug font-semibold outline-none group-hover:text-pri after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-pri after:rounded-lg">{{.Title}}</a>
+                <p class="mt-0.5 text-sm text-mute">{{.Organisation}}</p>
+            </div>
+            <p class="text-sm text-mute sm:contents">
+                <span class="tabular-nums sm:text-right sm:font-semibold sm:text-ink">{{if .Places}}{{.Places}}<span class="sm:hidden">{{$page.Say " posts" "টি পদ"}} · </span>{{else}}<span class="max-sm:hidden font-normal text-mute">–</span>{{end}}</span>
+                <span class="sm:text-sm">{{.Deadline}}</span>
+            </p>
+            <p class="justify-self-end">{{template "learn.jobs.left" .}}</p>
+        </li>
+    {{end}}
+</ul>
+{{end}}
+
+{{define "learn.jobs.left"}}<span class="chip py-1 whitespace-nowrap {{if eq .Tone "bad"}}bg-bad-soft text-bad{{else if eq .Tone "warn"}}bg-warn-soft text-warn{{else if eq .Tone "pri"}}bg-pri-soft text-pri{{else if eq .Tone "sky"}}bg-sky-soft text-sky{{else}}bg-line/60 text-mute{{end}}">{{.Left}}</span>{{end}}
+
+{{define "learn.jobs.practice"}}
+<ul class="mt-2 divide-y divide-line text-sm">
+    {{range .}}<li class="last:-mb-2.5"><a href="{{.Path}}" class="flex items-center justify-between gap-3 py-2.5 font-medium hover:text-pri">{{.Name}} <span aria-hidden="true" class="text-pri">→</span></a></li>{{end}}
+</ul>
+{{end}}

@@ -81,7 +81,7 @@ func TestStudentsSeeTheExamsAheadAndFollowTheirOwn(t *testing.T) {
 	client.ActingAs(&science).Post(fmt.Sprintf("/exam-calendar/%d/follow", circularNamed(t, client, "Draft exam").ID), url.Values{}).AssertNotFound()
 	client.Get("/circulars?track=hsc-science").AssertOK().AssertSee("Closed but not sat").AssertSee("Mon 25 Jan 2027").AssertDontSee("Draft exam")
 	closed := circularNamed(t, client, "Closed but not sat")
-	client.Get(closed.Path()).AssertOK().AssertSee("Mon 25 Jan 2027")
+	client.Get(closed.Path()).AssertOK().AssertSee("সোমবার, ২৫ জানুয়ারি ২০২৭")
 }
 
 func TestExamDatesMustBeInOrder(t *testing.T) {

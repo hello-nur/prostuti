@@ -180,6 +180,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/past-papers", learn.Papers).Name("past-papers.index")
 	route.Get("/past-papers/{paper}", learn.Paper).Name("past-papers.show")
 	route.Get("/sheets/{chapter}", sheets.Show).Name("sheets.show").Middleware(middleware.ThrottlePerMinute(30).WithBucket("sheets"))
+	route.Get("/jobs", learn.Jobs).Name("jobs.index")
 	route.Get("/circulars", learn.Circulars).Name("circulars.index")
 	route.Get("/circulars/{circular}", learn.Circular).Name("circulars.show")
 	route.Get("/about", learn.About).Name("about")
