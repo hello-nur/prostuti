@@ -24,13 +24,15 @@ type AdmissionUnit struct {
 	Questions    int               `json:"questions"`
 	Minutes      int               `json:"minutes"`
 	NegativeMark float64           `json:"negative_mark"`
-	Link         string            `json:"link"`
-	SourceName   *string           `json:"source_name"`
-	SourceLink   *string           `json:"source_link"`
-	Sort         int               `json:"sort"`
-	Active       bool              `json:"active"`
-	CreatedAt    time.Time         `json:"created_at"`
-	UpdatedAt    time.Time         `json:"updated_at"`
+	// Split is how many questions the circular gives each subject, by slug. It is empty when that is not known.
+	Split      db.JSON[map[string]int] `json:"split" db:",default"`
+	Link       string                  `json:"link"`
+	SourceName *string                 `json:"source_name"`
+	SourceLink *string                 `json:"source_link"`
+	Sort       int                     `json:"sort"`
+	Active     bool                    `json:"active"`
+	CreatedAt  time.Time               `json:"created_at"`
+	UpdatedAt  time.Time               `json:"updated_at"`
 
 	Papers []AdmissionPaper `json:"papers,omitzero" model:"has_many"`
 }

@@ -4,6 +4,8 @@ package adminadmission
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
@@ -79,9 +81,11 @@ type Form struct {
 	Questions    int      `json:"questions"`
 	Minutes      int      `json:"minutes"`
 	NegativeMark float64  `json:"negative_mark"`
-	Link         string   `json:"link"`
-	Sort         int      `json:"sort"`
-	Active       bool     `json:"active"`
+	// Split is how many questions the circular gives each subject, empty when it does not say.
+	Split  map[string]int `json:"split"`
+	Link   string         `json:"link"`
+	Sort   int            `json:"sort"`
+	Active bool           `json:"active"`
 }
 
 func (f *Form) Rules() validation.Rules {
@@ -102,6 +106,22 @@ func (f *Form) Rules() validation.Rules {
 	)
 }
 
+// checkSplit says what is wrong with the questions of each subject, or "".
+func (f *Form) checkSplit() string {
+	total := 0
+	for slug, n := range f.Split {
+		if !slices.Contains(f.Subjects, slug) || n < 1 {
+			return "Give questions only to subjects that are ticked, at least 1 each."
+		}
+		total += n
+	}
+	if total != 0 && total != f.Questions {
+		return fmt.Sprintf("The subjects have %d questions together, and the test has %d.", total, f.Questions)
+	}
+
+	return ""
+}
+
 func text(s string) *string {
 	if s == "" {
 		return nil
@@ -111,10 +131,13 @@ func text(s string) *string {
 }
 
 func (f *Form) values() db.Values {
+	split := map[string]int{}
+	maps.Copy(split, f.Split)
+
 	return db.Values{
 		"university": f.University, "short": f.Short, "name": f.Name, "institution": f.Institution, "unit": text(f.Unit),
 		"subjects": db.JSON[[]string]{V: append([]string{}, f.Subjects...)}, "tracks": db.JSON[[]string]{V: append([]string{}, f.Tracks...)},
-		"questions": f.Questions, "minutes": f.Minutes, "negative_mark": f.NegativeMark, "link": f.Link, "sort": f.Sort, "active": f.Active,
+		"questions": f.Questions, "minutes": f.Minutes, "negative_mark": f.NegativeMark, "split": db.JSON[map[string]int]{V: split}, "link": f.Link, "sort": f.Sort, "active": f.Active,
 	}
 }
 
@@ -122,6 +145,9 @@ func Store(r *web.Request) *web.Response {
 	form, err := r.Validate[Form]()
 	if err != nil {
 		return web.Fail(err)
+	}
+	if message := form.checkSplit(); message != "" {
+		return web.Invalid("split", message)
 	}
 	// The address is made once and kept, so a renamed unit keeps its links.
 	base := actions.Slugify(form.Institution+" "+form.Unit, 50)
@@ -156,6 +182,9 @@ func Update(r *web.Request) *web.Response {
 	form, err := r.Validate[Form]()
 	if err != nil {
 		return web.Fail(err)
+	}
+	if message := form.checkSplit(); message != "" {
+		return web.Invalid("split", message)
 	}
 	before := unit
 	if err := model.Update(r, &unit, form.values()); err != nil {

@@ -1160,17 +1160,33 @@
     "hsc_phy",
     "eng",
     "gk_bd",
-    "gk_int"
+    "gk_int",
+    "med_hum"
    ],
    "tracks": [
     "hsc-science",
     "med"
    ],
    "questions": 100,
-   "minutes": 60,
+   "minutes": 75,
    "negative_mark": 0.25,
    "link": "https://dgme.gov.bd",
+   "split": {
+    "hsc_bio": 30,
+    "hsc_che": 25,
+    "hsc_phy": 15,
+    "eng": 15,
+    "gk_bd": 6,
+    "gk_int": 4,
+    "med_hum": 5
+   },
    "papers": [
+    {
+     "session": "2026-27",
+     "questions": 100,
+     "source_name": "Teach Journey",
+     "link": "https://www.teachjourney.com/blog/medical-dental-admission-test-2026-27-question-solution/"
+    },
     {
      "session": "2025-26",
      "questions": 100,
@@ -1317,6 +1333,25 @@
   }
  ],
  "circulars": [
+  {
+   "key": "medical-2026-27",
+   "title_en": "MBBS and BDS admission test, 2026-27",
+   "title_bn": "এমবিবিএস ও বিডিএস ভর্তি পরীক্ষা, ২০২৬-২৭",
+   "organisation": "স্বাস্থ্য শিক্ষা অধিদপ্তর",
+   "details": "তারিখগুলো স্বাস্থ্য শিক্ষা অধিদপ্তরের ২৫ নভেম্বর ২০২৬ তারিখের ভর্তি বিজ্ঞপ্তি থেকে নেওয়া। ২০২৭ সালের ৩ থেকে ১০ জানুয়ারি ভর্তি। যাওয়ার আগে অধিদপ্তরের ওয়েবসাইট আবার দেখে নাও।",
+   "deadline": "2026-12-03T23:59",
+   "exam_on": "2026-12-18",
+   "link": "https://dgme.gov.bd",
+   "tracks": [
+    "hsc-science",
+    "med"
+   ],
+   "unit": "medical",
+   "apply_from": "2026-11-25",
+   "admit_card_on": "2026-12-14",
+   "exam_time": "10:00",
+   "result_on": "2026-12-20"
+  },
   {
    "key": "du-a-2026-27",
    "title_en": "DU A unit (Science), 2026-27",

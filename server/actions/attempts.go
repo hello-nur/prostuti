@@ -19,15 +19,18 @@ import (
 var ErrNoQuestions = errors.New("there are no published questions for this selection yet")
 
 type NewAttempt struct {
-	Mode         models.AttemptMode
-	Title        string
-	TrackID      *int64
-	SubjectIDs   []int64
-	ChapterIDs   []int64
-	TopicIDs     []int64
-	Difficulty   int
-	Board        string
-	Year         int
+	Mode       models.AttemptMode
+	Title      string
+	TrackID    *int64
+	SubjectIDs []int64
+	ChapterIDs []int64
+	TopicIDs   []int64
+	Difficulty int
+	Board      string
+	Year       int
+	// Institution, when set, keeps the questions of its admission test, of one Unit and Year when those are set too.
+	Institution  string
+	Unit         string
 	Count        int
 	Minutes      int
 	NegativeMark float64
@@ -63,6 +66,22 @@ func FromBank(q *model.Builder[models.Question], board string, year int) *model.
 	sources := db.Table("question_sources").Select("question_id")
 	if board != "" {
 		sources = sources.WhereEq("board", board)
+	}
+	if year != 0 {
+		sources = sources.WhereEq("year", year)
+	}
+
+	return q.WhereIn("id", sources)
+}
+
+// fromAdmission keeps questions that came in the admission test of an institution.
+func fromAdmission(q *model.Builder[models.Question], institution, unit string, year int) *model.Builder[models.Question] {
+	if institution == "" {
+		return q
+	}
+	sources := db.Table("question_sources").Select("question_id").WhereRaw("lower(institution) = lower(?)", institution)
+	if unit != "" {
+		sources = sources.WhereRaw("lower(unit) = lower(?)", unit)
 	}
 	if year != 0 {
 		sources = sources.WhereEq("year", year)
@@ -131,9 +150,9 @@ func StartAttempt(ctx context.Context, user *models.User, in NewAttempt) (*model
 			base = base.WhereEq("difficulty", in.Difficulty)
 		}
 		var err error
-		if in.Difficulty > 0 || in.Board != "" || in.Year != 0 {
+		if in.Difficulty > 0 || in.Board != "" || in.Year != 0 || in.Institution != "" {
 			// The student narrowed the set themselves, so it is not balanced for them.
-			ids, err = pickFresh(ctx, user, version, FromBank(base, in.Board, in.Year), in.Count)
+			ids, err = pickFresh(ctx, user, version, fromAdmission(FromBank(base, in.Board, in.Year), in.Institution, in.Unit, in.Year), in.Count)
 		} else {
 			ids, err = composeSet(ctx, user, version, base, in.Mode, in.Count, in.BankOnly)
 		}

@@ -38,6 +38,8 @@ AI অনুশীলনের প্রশ্ন ও AI শিক্ষকে�
 
 অষ্টম শ্রেণি, এসএসসি ও এইচএসসির বিজ্ঞান ও গণিতের কিছু প্রশ্ন নেওয়া হয়েছে [BEnQA](https://github.com/sheikhshafayat/BEnQA) থেকে। এটি তৈরি করেছেন Sheikh Shafayat, H M Quamran Hasan, Minhajur Rahman Chowdhury Mahim, Rifki Afina Putri, James Thorne ও Alice Oh ([Findings of ACL 2024](https://arxiv.org/abs/2403.10900)), আর এটি [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) লাইসেন্সে প্রকাশিত। আমরা কিছু প্রশ্ন বাদ দিয়েছি, বাকিগুলো অধ্যায় অনুযায়ী সাজিয়েছি এবং ভুল সংশোধন করেছি। এই প্রশ্নগুলোও ওই লাইসেন্সের অধীনেই থাকে।
 
+এমবিবিএস, বিডিএস ও আর্মড ফোর্সেস মেডিকেল কলেজের ভর্তি পরীক্ষার জীববিজ্ঞানের অনেক বিগত প্রশ্ন নেওয়া হয়েছে [BanglaMedQA](https://huggingface.co/datasets/ajwad-abrar/BanglaMedQA) থেকে। এটি তৈরি করেছেন Sadia Sultana, Saiyma Sittul Muna, Mosammat Zannatul Samarukh, Ajwad Abrar ও Tareque Mohmud Chowdhury ([arXiv, 2025](https://arxiv.org/abs/2511.04560)), আর এটি [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) লাইসেন্সে প্রকাশিত। আমরা কিছু প্রশ্ন বাদ দিয়েছি, ভুল উত্তর সংশোধন করেছি, বাকিগুলো অধ্যায় অনুযায়ী সাজিয়েছি এবং ব্যাখ্যা নতুন করে লিখেছি। এই প্রশ্নগুলোও ওই লাইসেন্সের অধীনেই থাকে।
+
 ## পরিবর্তন ও সেবা চালু থাকা
 
 {site} ভালোভাবে চালু রাখতে আমরা কোনো সুবিধা বদলাতে বা সাময়িকভাবে বন্ধ রাখতে পারি। গুরুত্বপূর্ণ পরিবর্তনের কথা নোটিশে জানাব। {site} যেমন আছে তেমনই দেওয়া হচ্ছে; কোনো পরীক্ষার ফলের নিশ্চয়তা আমরা দিই না।

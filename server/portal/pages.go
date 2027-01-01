@@ -90,6 +90,14 @@ var Pages = []Page{
 		},
 	},
 	{
+		Path: "/admission/medical", En: "Medical and dental admission", Bn: "মেডিকেল ও ডেন্টাল ভর্তি", Who: "HSC Science and medical admission students",
+		Rule: "The medical unit in Admission is switched on and lists the group",
+		filled: func(ctx context.Context, track string) (bool, error) {
+			return model.Query[models.AdmissionUnit]().WhereEq("slug", "medical").WhereEq("active", true).
+				WhereRaw("jsonb_exists(tracks, ?)", track).Exists(ctx)
+		},
+	},
+	{
 		Path: "/creative", En: "Creative questions", Bn: "সৃজনশীল প্রশ্ন", Who: board,
 		Rule: "The group has a published written question",
 		filled: func(ctx context.Context, track string) (bool, error) {

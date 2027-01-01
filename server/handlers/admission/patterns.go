@@ -197,6 +197,28 @@ func share(total int, weights map[slot]float64, subjects []catalog.AdmissionSubj
 	return parts
 }
 
+// bySplit gives each subject the circular's number of questions and shares those by weight. A subject no past test was
+// counted for, such as a new one, takes its questions from all its chapters.
+func bySplit(split map[string]int, weights map[slot]float64, subjects []catalog.AdmissionSubject) []models.TemplatePart {
+	var parts []models.TemplatePart
+	for _, s := range subjects {
+		own := map[slot]float64{}
+		for at, weight := range weights {
+			if at.subject == s.ID {
+				own[at] = weight
+			}
+		}
+		if len(own) == 0 {
+			own[slot{subject: s.ID}] = 1
+		}
+		if n := split[s.Slug]; n > 0 {
+			parts = append(parts, share(n, own, subjects)...)
+		}
+	}
+
+	return parts
+}
+
 // NewPattern asks for a test made like the one of a session, or like this year's likely one when session is empty.
 type NewPattern struct {
 	Session string `json:"session"`
@@ -233,10 +255,16 @@ func StorePattern(r *web.Request) *web.Response {
 		return web.Invalid("parts", "এই শিক্ষাবর্ষের প্রশ্নের হিসাব এখনো নেই। অন্য একটি বেছে নাও।")
 	}
 
+	parts := share(unit.Questions, weigh(list), subjects)
+	// A past year keeps the parts it had. This year's test follows the circular.
+	if form.Session == "" && len(unit.Split.V) > 0 {
+		parts = bySplit(unit.Split.V, weigh(list), subjects)
+	}
+
 	in := actions.NewAttempt{
 		Mode: models.Mock, Version: models.BanglaVersion, Title: unit.Title() + ": " + title, BankOnly: unit.BankOnly(),
 		Minutes: unit.Minutes, NegativeMark: unit.NegativeMark, Near: standIns(subjects),
-		Template: &models.MockTemplate{Distribution: db.JSON[[]models.TemplatePart]{V: share(unit.Questions, weigh(list), subjects)}},
+		Template: &models.MockTemplate{Distribution: db.JSON[[]models.TemplatePart]{V: parts}},
 	}
 
 	return begin(r, in)

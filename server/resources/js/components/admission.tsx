@@ -20,6 +20,8 @@ export interface AdmissionUnit {
     questions: number;
     minutes: number;
     negative_mark: number;
+    /** How many questions the circular gives each subject, by slug; empty when it does not say. */
+    split: Record<string, number>;
     link: string;
     source_name: string | null;
     source_link: string | null;
@@ -155,7 +157,7 @@ export function Tabs<T extends string>({
                     type="button"
                     aria-pressed={now === key}
                     onClick={() => pick(key)}
-                    className={`min-h-11 flex-1 rounded-xl px-2 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-pri/40 sm:text-base ${
+                    className={`min-h-11 ${tabs.length > 4 ? 'flex-auto' : 'flex-1'} rounded-xl px-2 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-pri/40 sm:text-base ${
                         now === key ? 'bg-card text-pri shadow-sm' : 'text-mute hover:text-ink'
                     }`}
                 >

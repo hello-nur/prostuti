@@ -160,6 +160,9 @@ function Field({
     );
 }
 
+const without = (split: Record<string, number>, slug: string) =>
+    Object.fromEntries(Object.entries(split).filter(([key]) => key !== slug));
+
 function UnitForm({
     unit,
     subjects,
@@ -182,6 +185,7 @@ function UnitForm({
         questions: unit?.questions ?? 60,
         minutes: unit?.minutes ?? 60,
         negative_mark: unit?.negative_mark ?? 0.25,
+        split: unit?.split ?? ({} as Record<string, number>),
         link: unit?.link ?? '',
         sort: unit?.sort ?? 0,
         active: unit?.active ?? true,
@@ -225,12 +229,13 @@ function UnitForm({
                             className="size-4 accent-[var(--color-pri)]"
                             checked={form.data[key].includes(c.slug)}
                             onChange={(e) =>
-                                form.setData(
-                                    key,
-                                    e.target.checked
+                                form.setData({
+                                    ...form.data,
+                                    [key]: e.target.checked
                                         ? [...form.data[key], c.slug]
                                         : form.data[key].filter((x) => x !== c.slug),
-                                )
+                                    split: without(form.data.split, c.slug),
+                                })
                             }
                         />
                         {c.name}
@@ -272,6 +277,32 @@ function UnitForm({
                 'Suits these groups',
                 tracks.map((t) => ({ slug: t.slug, name: `${t.level?.name_en ?? ''} · ${t.name_en}` })),
             )}
+            <fieldset className="sm:col-span-2">
+                <legend className="font-medium">Questions of each subject in the real test</legend>
+                <p className="text-mute">
+                    Only when the circular says so. Leave all empty to share the questions evenly.
+                </p>
+                <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {form.data.subjects.map((slug) => (
+                        <label key={slug} className="flex items-center justify-between gap-2">
+                            {subjects.find((s) => s.slug === slug)?.name_en ?? slug}
+                            <input
+                                type="number"
+                                min={0}
+                                className="field w-20"
+                                value={form.data.split[slug] ?? ''}
+                                onChange={(e) =>
+                                    form.setData('split', {
+                                        ...without(form.data.split, slug),
+                                        ...(Number(e.target.value) > 0 ? { [slug]: Number(e.target.value) } : {}),
+                                    })
+                                }
+                            />
+                        </label>
+                    ))}
+                </div>
+                {err.split && <span className="text-bad">{err.split}</span>}
+            </fieldset>
             {number('questions', 'Mock test: questions at the start')}
             {number('minutes', 'Mock test: minutes')}
             {number('negative_mark', 'Mock test: marks cut for a wrong answer', 0.05)}

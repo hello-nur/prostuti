@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net/url"
 	"strings"
 	"time"
@@ -47,10 +48,12 @@ type admissionUnitSeed struct {
 	Questions    int      `json:"questions"`
 	Minutes      int      `json:"minutes"`
 	NegativeMark float64  `json:"negative_mark"`
-	Link         string   `json:"link"`
-	SourceName   *string  `json:"source_name"`
-	SourceLink   *string  `json:"source_link"`
-	Papers       []struct {
+	// Split is each subject's questions in the circular, left out when it does not say.
+	Split      map[string]int `json:"split"`
+	Link       string         `json:"link"`
+	SourceName *string        `json:"source_name"`
+	SourceLink *string        `json:"source_link"`
+	Papers     []struct {
 		Session    *string `json:"session"`
 		Title      *string `json:"title"`
 		Questions  *int    `json:"questions"`
@@ -88,10 +91,13 @@ func Admission(ctx context.Context) error {
 	now := date.Now(ctx)
 	units := map[string]int64{}
 	for i, s := range file.Units {
+		split := map[string]int{}
+		maps.Copy(split, s.Split)
 		unit, _, err := model.FirstOrCreate[models.AdmissionUnit](ctx, db.Values{"slug": s.Slug}, db.Values{
 			"university": s.University, "short": s.Short, "name": s.Name, "institution": s.Institution, "unit": s.Unit,
 			"subjects": db.JSON[[]string]{V: s.Subjects}, "tracks": db.JSON[[]string]{V: s.Tracks},
 			"questions": s.Questions, "minutes": s.Minutes, "negative_mark": s.NegativeMark, "link": s.Link,
+			"split":       db.JSON[map[string]int]{V: split},
 			"source_name": s.SourceName, "source_link": s.SourceLink, "sort": i, "active": true,
 		})
 		if err != nil {

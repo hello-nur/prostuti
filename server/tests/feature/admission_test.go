@@ -225,6 +225,17 @@ func TestStaffKeepTheAdmissionUnits(t *testing.T) {
 	as.Post("/admin/admission", form).AssertRedirectBackWithoutErrors()
 	as.Post("/admin/admission", form).AssertRedirectBackWithoutErrors()
 	unit := admissionUnit(t, client, "sust-a")
+	// The questions of each subject are for ticked subjects and add up to the test.
+	for subject, n := range map[string]string{"hsc_che": "50", "hsc_phy": "40"} {
+		form.Set("split["+subject+"]", n)
+		as.Put(fmt.Sprintf("/admin/admission/%d", unit.ID), form).AssertRedirectBackWithErrors("split")
+		form.Del("split[" + subject + "]")
+	}
+	form.Set("split[hsc_phy]", "50")
+	as.Put(fmt.Sprintf("/admin/admission/%d", unit.ID), form).AssertRedirectBackWithoutErrors()
+	if got := admissionUnit(t, client, "sust-a").Split.V["hsc_phy"]; got != 50 {
+		t.Errorf("the split has %d questions of Physics", got)
+	}
 	client.AssertDatabaseHas("admission_units", db.Values{"slug": "sust-a-2"})
 	client.AssertDatabaseHas("audit_logs", db.Values{"action": "admission_unit.created", "subject_id": unit.ID})
 

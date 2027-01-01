@@ -281,7 +281,7 @@ func (in *QuestionInput) checkSources() error {
 		if s.Exam == "" {
 			return fmt.Errorf("source %d needs an exam, such as SSC", i+1)
 		}
-		if s.Year != 0 && (s.Year < 1990 || s.Year > 2100) {
+		if s.Year != 0 && (s.Year < 1971 || s.Year > 2100) {
 			return fmt.Errorf("source %d has an impossible year %d", i+1, s.Year)
 		}
 		if s.PaperID == 0 && s.PaperItem != "" {

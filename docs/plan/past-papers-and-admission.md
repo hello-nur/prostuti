@@ -64,6 +64,8 @@ Step 2 of the website upgrade. Website only: the Android app follows once the we
 
 **Tests:** every seeded unit and link, deploys that keep staff changes, practice and mock tests in Bangla for English version students, limits, the menu by group, admin permission, and a browser run on phone and computer (`tests/browser/admission.py`).
 
+The medical and dental unit has more, in P.9.
+
 ### P.7 Board papers in three taps
 
 - [x] Done. Website only.
@@ -83,3 +85,21 @@ Step 2 of the website upgrade. Website only: the Android app follows once the we
 **Admin:** Circulars, with Job for its kind, has the job fields and the categories (`circulars.manage`). Public pages turns `/jobs` off together with `/circulars`. Its search words are under Search and AI.
 
 **Tests:** categories, tabs, search, both languages, who is reminded, permission and audit in `server/tests/feature/jobs_test.go`; posting and finding one on phone and computer in `server/tests/browser/jobs.cjs`.
+
+### P.9 Medical and dental admission
+
+- [x] Done. Website only, apart from the ready-made test and the new subject, which the app gets through the API.
+
+**Build:** the unit `medical` at `/admission/medical` covers MBBS and BDS, which have had one test since 2025-26. HSC Science and medical admission students have it in the menu as "Medical and dental". Besides what every unit has, it offers:
+
+- **The real test in one tap:** 100 questions in 75 minutes with 0.25 cut, and as many from each subject as the circular gives (`split` on `admission_units`). The likely questions follow the same split. Any unit whose circular gives a split can have this: staff type it in Admission units.
+- **Real past questions:** 505 Biology questions of MBBS, BDS and Armed Forces Medical College tests, by test and session. Other units get the same list as soon as they have questions with the unit's institution, unit and year on record.
+- **Information:** marks, who can apply, a merit score calculator and the seats of the 40 medical colleges and 9 dental institutions. These are in `server/resources/js/components/MedicalAdmission.tsx`.
+- **A new subject, `med_hum`:** the circular's part on professional aptitude and human qualities, with 60 questions written by Claude.
+- **A public guide** at `/guides/medical`.
+
+**Each year:** when the Directorate General of Medical Education publishes the new circular, compare the unit's questions, minutes and split, `MedicalAdmission.tsx`, the guide, the ready-made test and the exam date with it. The circular gives general knowledge, aptitude and human qualities 15 marks together. Dividing them 6, 4 and 5 is our guess from the 2026-27 paper.
+
+**Sources:** the facts are from the circular of 25 November 2026. The past questions are from BanglaMedQA (CC BY-SA 4.0), see `question-pools.md`. No openly licensed Chemistry, Physics, English or general knowledge questions of these tests were found, so the page says it has Biology only.
+
+**Tests:** `server/tests/feature/medical_admission_test.go`, and the medical part of `server/tests/browser/admission.py`.

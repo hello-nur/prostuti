@@ -38,6 +38,8 @@ Many multiple-choice questions for SSC, HSC and job exams come from [BnMMLU](htt
 
 Some science and mathematics questions for Class 8, SSC and HSC come from [BEnQA](https://github.com/sheikhshafayat/BEnQA) by Sheikh Shafayat, H M Quamran Hasan, Minhajur Rahman Chowdhury Mahim, Rifki Afina Putri, James Thorne and Alice Oh ([Findings of ACL 2024](https://arxiv.org/abs/2403.10900)), shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). We left some out, sorted the rest into chapters and corrected mistakes. These questions stay under that licence too.
 
+Many past questions of the MBBS, BDS and Armed Forces Medical College admission tests in Biology come from [BanglaMedQA](https://huggingface.co/datasets/ajwad-abrar/BanglaMedQA) by Sadia Sultana, Saiyma Sittul Muna, Mosammat Zannatul Samarukh, Ajwad Abrar and Tareque Mohmud Chowdhury ([arXiv, 2025](https://arxiv.org/abs/2511.04560)), shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). We left some out, corrected answers, sorted the rest into chapters and wrote new explanations. These questions stay under that licence too.
+
 ## Changes and availability
 
 We may change or pause features to keep {site} running well. We will announce important changes in Notices. {site} is provided as it is, without guarantees about results in any exam.
