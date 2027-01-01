@@ -14,7 +14,7 @@ function useShared() {
 }
 
 const sections = [
-    { href: '/#classes', label: t('Your class') },
+    { href: '/jobs', label: t('Job circulars') },
     { href: '/#account', label: t('What’s inside') },
     { href: '/try-lab', label: t('3D lab') },
     { href: '/for-parents', label: t('For parents') },
@@ -40,7 +40,9 @@ function useScrolled() {
  */
 export function SiteHeader({ onStage = false }: { onStage?: boolean }) {
     const { path, user, site } = useShared();
-    const shown = sections.filter((s) => s.href !== '/try-lab' || site?.lab);
+    const shown = sections.filter(
+        (s) => (s.href !== '/try-lab' || site?.lab) && (s.href !== '/jobs' || site?.circulars),
+    );
     const narrow = useScrolled();
     const ink = onStage ? 'text-stage-ink' : 'text-band-ink';
     const quiet = onStage ? 'text-stage-mute hover:text-stage-ink' : 'text-band-mute hover:text-band-ink';
@@ -64,7 +66,7 @@ export function SiteHeader({ onStage = false }: { onStage?: boolean }) {
                     </Link>
                     <nav
                         aria-label={t('Sections')}
-                        className="site-bar-more hidden items-center gap-7 text-sm font-medium lg:flex"
+                        className="site-bar-more hidden items-center gap-3 text-[13px] font-medium whitespace-nowrap xl:gap-7 xl:text-sm lg:flex"
                     >
                         {shown.map((s) => (
                             <a key={s.href} href={s.href} className={`transition ${quiet}`}>

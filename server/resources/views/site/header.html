@@ -2,8 +2,8 @@
 <header lang="{{.Language}}" class="site-header relative z-10 print:hidden {{if .Stage}}bg-transparent text-stage-ink{{else}}bg-band text-band-ink{{end}}">
     <div class="site-bar mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-5 sm:gap-4 sm:px-8">
         <a href="/" aria-label="{{.Say "Prostuti home" "প্রস্তুতির হোম"}}" class="rounded-lg focus-visible:outline-2 focus-visible:outline-current">{{if .Stage}}{{template "stage-logo" .Brand}}{{else}}{{template "site.logo" .Brand}}{{end}}</a>
-        <nav aria-label="{{.Say "Sections" "পাতার অংশ"}}" class="site-bar-more hidden items-center gap-7 text-sm font-medium lg:flex">
-            <a href="/#classes" class="transition {{if .Stage}}text-stage-mute hover:text-stage-ink{{else}}text-band-mute hover:text-band-ink{{end}}">{{.Say "Your class" "তোমার ক্লাস"}}</a>
+        <nav aria-label="{{.Say "Sections" "পাতার অংশ"}}" class="site-bar-more hidden items-center gap-3 text-[13px] font-medium whitespace-nowrap xl:gap-7 xl:text-sm lg:flex">
+            {{if .Site.circulars}}<a href="/jobs" class="transition {{if .Stage}}text-stage-mute hover:text-stage-ink{{else}}text-band-mute hover:text-band-ink{{end}}">{{.Say "Job circulars" "চাকরির বিজ্ঞপ্তি"}}</a>{{end}}
             <a href="/#account" class="transition {{if .Stage}}text-stage-mute hover:text-stage-ink{{else}}text-band-mute hover:text-band-ink{{end}}">{{.Say "What’s inside" "যা যা আছে"}}</a>
             {{if .Site.lab}}<a href="/try-lab" class="transition {{if .Stage}}text-stage-mute hover:text-stage-ink{{else}}text-band-mute hover:text-band-ink{{end}}">{{.Say "3D lab" "৩ডি ল্যাব"}}</a>{{end}}
             <a href="/for-parents" class="transition {{if .Stage}}text-stage-mute hover:text-stage-ink{{else}}text-band-mute hover:text-band-ink{{end}}">{{.Say "For parents" "অভিভাবকদের জন্য"}}</a>
