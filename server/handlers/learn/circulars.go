@@ -1,6 +1,7 @@
 package learn
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -19,34 +20,22 @@ import (
 
 type circularRow struct {
 	models.Circular
-	Deadline  string
-	ApplyFrom string
-	DaysLeft  int
-	Closed    bool
-	NotYet    bool
-	KindEn    string
-	KindBn    string
-	AdmitCard string
-	Exam      string
-	Result    string
+	Deadline string
+	DaysLeft int
+	KindEn   string
+	KindBn   string
+	Exam     string
 }
 
 func circularRowOf(r *web.Request, c models.Circular) circularRow {
 	now := date.Now(r)
 	row := circularRow{
 		Circular: c, Deadline: c.Deadline.In(actions.Dhaka).Format("Mon 2 Jan 2006, 3:04 PM"),
-		DaysLeft: int(c.Deadline.Sub(now).Hours() / 24), Closed: !c.Deadline.After(now),
-		KindEn: "Job", KindBn: "চাকরি",
+		DaysLeft: int(c.Deadline.Sub(now).Hours() / 24),
+		KindEn:   "Job", KindBn: "চাকরি",
 	}
 	if c.Kind == models.CircularAdmission {
 		row.KindEn, row.KindBn = "Admission", "ভর্তি"
-	}
-	if c.ApplyFrom != nil {
-		row.ApplyFrom = c.ApplyFrom.Format("2 Jan 2006")
-		row.NotYet = actions.Today(r).Before(*c.ApplyFrom)
-	}
-	if c.AdmitCardOn != nil {
-		row.AdmitCard = c.AdmitCardOn.Format("Mon 2 Jan 2006")
 	}
 	if c.ExamOn != nil {
 		row.Exam = c.ExamOn.Format("Mon 2 Jan 2006")
@@ -55,9 +44,6 @@ func circularRowOf(r *web.Request, c models.Circular) circularRow {
 				row.Exam += at.Format(", 3:04 PM")
 			}
 		}
-	}
-	if c.ResultOn != nil {
-		row.Result = c.ResultOn.Format("Mon 2 Jan 2006")
 	}
 
 	return row
@@ -174,21 +160,33 @@ func Circular(r *web.Request) *web.Response {
 			return web.Fail(err)
 		}
 	}
-	row := circularRowOf(r, c)
-	crumbs := []seo.Crumb{{Name: nameOf(r, "Circulars", "বিজ্ঞপ্তি"), Path: "/circulars"}}
-	title := nameOf(r, c.TitleEn, c.TitleBn)
+	details, err := detailsOf(r, c)
+	if err != nil {
+		return web.Fail(err)
+	}
+	crumbs := []seo.Crumb{details.Back}
+	group := ""
+	if details.Category != nil {
+		crumbs = append(crumbs, seo.Crumb{Name: nameOf(r, details.Category.NameEn, details.Category.NameBn), Path: jobsPath(details.Category.Slug, "", "")})
+		group = deref(details.Category.Track)
+	}
+	// With no group of its own, a job circular links to the practice of every job exam.
+	var practice []seo.Crumb
+	if c.Kind == models.CircularJob {
+		if practice, err = jobPractice(r, cfg, group); err != nil {
+			return web.Fail(err)
+		}
+	}
 	words := seo.Describe(r, "circular", seo.About{
-		Path: c.Path(), Crumbs: append(crumbs, seo.Crumb{Name: title, Path: c.Path()}),
-		Values: seo.Blanks{"circular": title, "circular_en": c.TitleEn, "organisation": c.Organisation, "deadline": row.Deadline},
+		Path: c.Path(), Crumbs: append(slices.Clone(crumbs), seo.Crumb{Name: details.Title, Path: c.Path()}),
+		Values: seo.Blanks{"circular": details.Title, "circular_en": c.TitleEn, "organisation": c.Organisation, "deadline": details.Deadline},
 	})
 
 	return show(r, "learn.circular", words, struct {
 		page
-		Circular circularRow
+		Circular circularDetails
 		Tracks   []string
+		Practice []seo.Crumb
 		Learn    bool
-	}{
-		page:     pageOf(r, crumbs...),
-		Circular: row, Tracks: names, Learn: cfg.Public.Learn.On,
-	})
+	}{pageOf(r, crumbs...), details, names, practice, cfg.Public.Learn.On})
 }

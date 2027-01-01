@@ -73,3 +73,13 @@ Step 2 of the website upgrade. Website only: the Android app follows once the we
 **Admin:** Board notices, as in P.5. "Boards not noted yet" is for a page whose boards nobody has listed.
 
 **Tests:** own exam and group, the other exam, hidden links and the menu in `server/tests/feature/past_papers_test.go`; the three taps on phone and computer in `server/tests/browser/board_papers.py`.
+
+### P.8 Job circulars
+
+- [x] Done
+
+**Build:** `/jobs` lists the job circulars by category, in tabs for open, opening soon, closed and all, with a search over posts and organisations. The one closing soonest is first, and its color shows how little time is left. A circular's page has the vacancies, pay, qualification, age limit and fee, every date, the list of posts, how to apply, the official notice and the free practice for that exam. It is for visitors and students, in Bangla and English. The app's Circulars screen shows the vacancies and opens `/jobs`. A job circular that names no group is shown and reminded only to students who prepare for jobs.
+
+**Admin:** Circulars, with Job for its kind, has the job fields and the categories (`circulars.manage`). Public pages turns `/jobs` off together with `/circulars`. Its search words are under Search and AI.
+
+**Tests:** categories, tabs, search, both languages, who is reminded, permission and audit in `server/tests/feature/jobs_test.go`; posting and finding one on phone and computer in `server/tests/browser/jobs.cjs`.

@@ -538,7 +538,7 @@ const places: AdminPlace[] = [
                 icon: 'calendar',
                 tone: 'purple',
                 needs: ['circulars.manage'],
-                also: 'exam dates',
+                also: 'exam dates job categories',
             },
             {
                 href: '/admin/notifications',

@@ -168,6 +168,11 @@ export function SiteFooter() {
                             {t('Circulars')}
                         </a>
                     )}
+                    {site?.circulars && (
+                        <a href="/jobs" className={link}>
+                            {t('Job circulars')}
+                        </a>
+                    )}
                     <a href="/guides" className={link}>
                         {t('Exam guides')}
                     </a>

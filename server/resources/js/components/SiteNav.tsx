@@ -286,6 +286,15 @@ const groups: Group[] = [
                 categories: ['board', 'admission'],
             },
             {
+                href: '/jobs',
+                label: t('Job circulars'),
+                hint: t('Government, bank and other jobs, with deadlines'),
+                icon: 'list',
+                tone: 'green',
+                plain: true,
+                categories: ['job'],
+            },
+            {
                 href: '/circulars',
                 label: t('Circulars'),
                 hint: t('Admission and job circulars for your group'),

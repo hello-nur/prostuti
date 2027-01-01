@@ -51,6 +51,7 @@ var Kinds = []Kind{
 	{Key: "paper", Name: "Each past paper", Example: "/past-papers", Blanks: []string{"paper", "paper_en", "questions", "minutes"}, Intro: true},
 	{Key: "routine", Name: "Each exam routine", Example: "/learn/ssc/ssc-science/routine", Blanks: []string{"group", "group_en", "class"}, Intro: true},
 	{Key: "circulars", Name: "All circulars", Example: "/circulars", Intro: true},
+	{Key: "jobs", Name: "Job circulars", Example: "/jobs", Intro: true},
 	{Key: "circular", Name: "Each circular", Example: "/circulars", Blanks: []string{"circular", "circular_en", "organisation", "deadline"}},
 	{Key: "guides", Name: "All exam guides", Example: "/guides", Intro: true},
 	{Key: "guide", Name: "Each guide and About", Example: "/guides/bcs", Blanks: []string{"guide", "guide_en", "summary"}},

@@ -3,6 +3,7 @@
 {{define "content"}}
 <h1 class="text-2xl font-bold">{{.Say "Admission and job circulars" "ভর্তি ও চাকরির বিজ্ঞপ্তি"}}</h1>
 {{template "learn.intro" .Intro}}
+<p class="mt-2"><a href="/jobs" class="text-pri hover:underline">{{.Say "All job circulars, by category" "ধরন অনুযায়ী সব চাকরির বিজ্ঞপ্তি"}} →</a></p>
 <form method="get" action="/circulars" class="mt-4 flex flex-wrap items-end gap-2 text-sm">
     <label class="block">
         <span class="text-mute">{{.Say "Group" "বিভাগ"}}</span>

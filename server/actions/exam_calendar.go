@@ -48,7 +48,7 @@ func ExamCalendar(ctx context.Context, userID int64, track string) ([]CalendarEx
 		WhereRaw("(deadline > ? or (result_on is null and exam_on >= ?) or result_on >= ?)",
 			date.Now(ctx), today.AddDate(0, 0, -waitForResult), today.AddDate(0, 0, -keepResult))
 	if track != "" {
-		q = q.WhereRaw("(jsonb_array_length(tracks) = 0 or tracks @> to_jsonb(cast(? as text)) or id = any(?))", track, follows)
+		q = q.WhereRaw("("+ForTrack+" or id = any(?))", track, track, follows)
 	}
 	list, err := q.OrderByRaw("exam_on nulls last, exam_time nulls last, deadline, id").Limit(500).Get(ctx)
 	if err != nil {
