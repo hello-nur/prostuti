@@ -25,11 +25,15 @@ var Pages = []string{Privacy, Terms}
 var (
 	//go:embed privacy.md
 	privacy string
+	//go:embed privacy.bn.md
+	privacyBn string
 	//go:embed terms.md
 	terms string
+	//go:embed terms.bn.md
+	termsBn string
 )
 
-// builtInDay is when the built-in texts last changed. Change it with them.
+// builtInDay is when what the built-in texts say last changed. Change it with them, and keep both languages saying the same.
 var builtInDay = time.Date(2026, time.December, 28, 0, 0, 0, 0, time.FixedZone("Asia/Dhaka", 6*60*60))
 
 // Text is one version of a page. Bangla readers get the English text while BodyBn is empty.
@@ -41,12 +45,12 @@ type Text struct {
 
 // BuiltIn is the text the page came with.
 func BuiltIn(page string) Text {
-	body := privacy
+	en, bn := privacy, privacyBn
 	if page == Terms {
-		body = terms
+		en, bn = terms, termsBn
 	}
 
-	return Text{BodyEn: strings.TrimSpace(body), UpdatedAt: builtInDay}
+	return Text{BodyEn: strings.TrimSpace(en), BodyBn: strings.TrimSpace(bn), UpdatedAt: builtInDay}
 }
 
 // Current is the text everyone reads now.

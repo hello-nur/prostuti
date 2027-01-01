@@ -2,6 +2,8 @@ package feature
 
 import (
 	"net/url"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -19,8 +21,25 @@ func TestPrivacyAndTermsArePublic(t *testing.T) {
 	client.Get("/privacy").AssertOK().AssertInertia("Legal").AssertProp("page", "privacy").AssertProp("text.body_en", legal.BuiltIn("privacy").BodyEn)
 	client.Get("/terms").AssertOK().AssertInertia("Legal").AssertProp("page", "terms").AssertProp("text.body_en", legal.BuiltIn("terms").BodyEn)
 	// The payment form links to this heading.
-	if !strings.Contains(legal.BuiltIn("terms").BodyEn, "{#paid-plans}") {
-		t.Error("the terms have no paid-plans heading")
+	for _, body := range []string{legal.BuiltIn("terms").BodyEn, legal.BuiltIn("terms").BodyBn} {
+		if !strings.Contains(body, "{#paid-plans}") {
+			t.Error("the terms have no paid-plans heading")
+		}
+	}
+}
+
+func TestTheBuiltInTextsSayTheSameInBothLanguages(t *testing.T) {
+	links := regexp.MustCompile(`\]\([^)]+\)`)
+	for _, page := range legal.Pages {
+		text := legal.BuiltIn(page)
+		for _, mark := range []string{"## ", "\n- "} {
+			if en, bn := strings.Count(text.BodyEn, mark), strings.Count(text.BodyBn, mark); en != bn {
+				t.Errorf("%s has %d of %q in English and %d in Bangla", page, en, mark, bn)
+			}
+		}
+		if en, bn := links.FindAllString(text.BodyEn, -1), links.FindAllString(text.BodyBn, -1); !slices.Equal(en, bn) {
+			t.Errorf("%s links to %v in English and %v in Bangla", page, en, bn)
+		}
 	}
 }
 
