@@ -1,6 +1,7 @@
 package adminquestionpapers
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"slices"
@@ -240,7 +241,14 @@ func Update(r *web.Request) *web.Response {
 		return web.Invalid("exam", "Exam, board, university, unit, year, and subject cannot change after questions are linked to this paper.")
 	}
 
-	if err := model.Update(r, &paper, values); err != nil {
+	err = db.Transaction(r, func(ctx context.Context) error {
+		if err := model.Update(ctx, &paper, values); err != nil {
+			return err
+		}
+
+		return actions.FillPaper(ctx, paper)
+	})
+	if err != nil {
 		return web.Fail(err)
 	}
 	if err := actions.Audit(r, "question_paper.updated", "question_paper", paper.ID, map[string]any{
@@ -285,7 +293,7 @@ func (f *PaperForm) Rules() validation.Rules {
 		rule.Field(&f.SourceKey, rule.Max(120)),
 		rule.Field(&f.Exam, rule.Required, rule.In(models.SourceExams...)),
 		rule.Field(&f.Board, rule.When(boardRequired, rule.Required), rule.When(f.Board != "", rule.In(models.Boards...))),
-		rule.Field(&f.Year, rule.Required, rule.Between(1990, 2100)),
+		rule.Field(&f.Year, rule.Required, rule.Between(actions.FirstPaperYear, 2100)),
 		rule.Field(&f.SubjectID, rule.When(!f.Whole, rule.Required, model.Exists[models.Subject]())),
 		rule.Field(&f.TrackID, rule.When(f.TrackID != 0, model.Exists[models.Track]())),
 		rule.Field(&f.Institution, rule.When(f.Exam == "Admission", rule.Required), rule.Max(150)),

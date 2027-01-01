@@ -149,7 +149,7 @@ func (f *NewAttempt) Rules() validation.Rules {
 		rule.Field(&f.AILanguage, rule.When(source == "ai" && f.TemplateID == 0, rule.Required, rule.In("bn", "en"))),
 		rule.Field(&f.Difficulty, rule.Between(0, 5)),
 		rule.Field(&f.Board, rule.When(f.Board != "", rule.In(models.Boards...))),
-		rule.Field(&f.Year, rule.When(f.Year != 0, rule.Between(1990, 2100))),
+		rule.Field(&f.Year, rule.When(f.Year != 0, rule.Between(actions.FirstPaperYear, 2100))),
 		rule.Field(&f.Count, rule.When(f.TemplateID == 0, rule.Required, rule.Between(5, most))),
 		rule.Field(&f.Minutes, rule.When(f.Mode == "mock" && f.TemplateID == 0 && source != "ai", rule.Required, rule.Between(5, 180))),
 	)

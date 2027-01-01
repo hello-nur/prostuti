@@ -38,6 +38,8 @@ AI অনুশীলনের প্রশ্ন ও AI শিক্ষকে�
 
 অষ্টম শ্রেণি, এসএসসি ও এইচএসসির বিজ্ঞান ও গণিতের কিছু প্রশ্ন নেওয়া হয়েছে [BEnQA](https://github.com/sheikhshafayat/BEnQA) থেকে। এটি তৈরি করেছেন Sheikh Shafayat, H M Quamran Hasan, Minhajur Rahman Chowdhury Mahim, Rifki Afina Putri, James Thorne ও Alice Oh ([Findings of ACL 2024](https://arxiv.org/abs/2403.10900)), আর এটি [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) লাইসেন্সে প্রকাশিত। আমরা কিছু প্রশ্ন বাদ দিয়েছি, বাকিগুলো অধ্যায় অনুযায়ী সাজিয়েছি এবং ভুল সংশোধন করেছি। এই প্রশ্নগুলোও ওই লাইসেন্সের অধীনেই থাকে।
 
+১০ম থেকে ৪০তম বিসিএসের বিগত প্রশ্ন নেওয়া হয়েছে [Hugging Face-এ azminetoushikwasi-এর সংগ্রহ](https://huggingface.co/datasets/azminetoushikwasi/bcs-10-40th-GK-ICT-DM-NMS) থেকে, যা আপলোডকারী [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) লাইসেন্সে প্রকাশ করেছেন। আমরা কিছু প্রশ্ন বাদ দিয়েছি, বাকিগুলো অধ্যায় অনুযায়ী সাজিয়েছি এবং বানান ও উত্তর সংশোধন করেছি।
+
 ## পরিবর্তন ও সেবা চালু থাকা
 
 {site} ভালোভাবে চালু রাখতে আমরা কোনো সুবিধা বদলাতে বা সাময়িকভাবে বন্ধ রাখতে পারি। গুরুত্বপূর্ণ পরিবর্তনের কথা নোটিশে জানাব। {site} যেমন আছে তেমনই দেওয়া হচ্ছে; কোনো পরীক্ষার ফলের নিশ্চয়তা আমরা দিই না।

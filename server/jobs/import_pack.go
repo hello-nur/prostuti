@@ -49,11 +49,14 @@ func (j ImportPack) Handle(ctx context.Context) error {
 		return fmt.Errorf("open the pack: %w", err)
 	}
 	defer file.Close()
-	_, questions, err := actions.ReadPack(file)
+	header, questions, err := actions.ReadPack(file)
 	if err != nil {
 		return err
 	}
 	if err := model.Update(ctx, &pack, db.Values{"status": models.BatchRunning, "total": len(questions)}); err != nil {
+		return err
+	}
+	if err := actions.PreparePackPapers(ctx, pack, header.Papers); err != nil {
 		return err
 	}
 	places, err := packPlaces(ctx)

@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -27,6 +28,21 @@ type PackHeader struct {
 	Title  string `json:"title"`
 	Credit string `json:"credit"`
 	URL    string `json:"url"`
+	// Papers are the past papers the questions came from. They are prepared with their reuse rights still to be decided.
+	Papers []PackPaper `json:"papers,omitempty"`
+}
+
+// PackPaper is a past paper that a pack holds all or part of. Its name should say so when it is only a part.
+type PackPaper struct {
+	Exam         string  `json:"exam"`
+	Institution  string  `json:"institution"`
+	Year         int     `json:"year"`
+	Track        string  `json:"track"`
+	NameEn       string  `json:"name_en"`
+	NameBn       string  `json:"name_bn"`
+	NegativeMark float64 `json:"negative_mark"`
+	// Hash is the SHA-256 of the file the questions were taken from.
+	Hash string `json:"hash"`
 }
 
 // PackQuestion is one multiple-choice question of a pack. ID is its number in the pack, so a pack that is uploaded again
@@ -48,8 +64,17 @@ type PackQuestion struct {
 	Was *PackWas `json:"was,omitempty"`
 	// Translation is the question in the other version, Bangla or English, with its options in the same order.
 	Translation *PackTranslation `json:"t,omitempty"`
-	// Sources are the board exams noted at the end of the question's text.
+	// Exams are the past exams the question came in, each with the question's place on the paper.
+	Exams []PackExam `json:"x,omitempty"`
+	// Sources are those exams and the board exams noted at the end of the question's text.
 	Sources []SourceInput `json:"-"`
+}
+
+type PackExam struct {
+	Exam        string `json:"exam"`
+	Institution string `json:"institution"`
+	Year        int    `json:"year"`
+	Item        string `json:"item"`
 }
 
 type PackTranslation struct {
@@ -66,7 +91,14 @@ type PackWas struct {
 // maxPack is the largest pack once unzipped, so a small file cannot fill the server's memory.
 const maxPack = 200 << 20
 
-var packSlug = regexp.MustCompile(`^[a-z0-9-]{2,40}$`)
+var (
+	packSlug = regexp.MustCompile(`^[a-z0-9-]{2,40}$`)
+	packHash = regexp.MustCompile(`^[a-f0-9]{64}$`)
+)
+
+func examFits(institution string, year int) bool {
+	return len([]rune(institution)) <= 150 && year >= FirstPaperYear && year <= 2100
+}
 
 // ReadPack reads a question pack.
 func ReadPack(file io.Reader) (PackHeader, []PackQuestion, error) {
@@ -86,6 +118,12 @@ func ReadPack(file io.Reader) (PackHeader, []PackQuestion, error) {
 	if !strings.HasPrefix(header.URL, "https://") {
 		return header, nil, errors.New("the pack's url must start with https://")
 	}
+	for _, p := range header.Papers {
+		if !slices.Contains(models.SourceExams, p.Exam) || !examFits(p.Institution, p.Year) || p.Institution == "" ||
+			p.NameEn == "" || len([]rune(p.NameEn)) > 200 || len([]rune(p.NameBn)) > 200 || !packHash.MatchString(p.Hash) {
+			return header, nil, fmt.Errorf("the pack's paper %q is not complete", p.NameEn)
+		}
+	}
 	var questions []PackQuestion
 	for n := 2; lines.Scan(); n++ {
 		if len(bytes.TrimSpace(lines.Bytes())) == 0 {
@@ -102,6 +140,12 @@ func ReadPack(file io.Reader) (PackHeader, []PackQuestion, error) {
 		}
 		for _, s := range tags {
 			q.Sources = append(q.Sources, SourceInput{Exam: s.Exam, Board: *s.Board, Year: *s.Year})
+		}
+		for _, x := range q.Exams {
+			if !slices.Contains(models.SourceExams, x.Exam) || !examFits(x.Institution, x.Year) || len([]rune(x.Item)) > 40 {
+				return header, nil, fmt.Errorf("line %d of the pack names an exam the site does not know", n)
+			}
+			q.Sources = append(q.Sources, SourceInput{Exam: x.Exam, Institution: x.Institution, Year: x.Year, PaperItem: x.Item})
 		}
 		questions = append(questions, q)
 	}
