@@ -9,6 +9,7 @@ import (
 	"slices"
 	"time"
 
+	"go.laravel.com/cache"
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
@@ -58,20 +59,11 @@ func TrialOf(r *web.Request) Trial {
 	return trial
 }
 
-// TrialQuestions picks short published MCQs with an explanation from the subjects of these groups.
-func TrialQuestions(ctx context.Context, trackIDs []int64, mode string, rules settings.Trial) ([]models.Question, error) {
-	count, longest := rules.Questions, 140
-	if mode == TrialSprint {
-		count, longest = rules.SprintQuestions, 80
-	}
-	version := models.StudyVersion(ctx)
+// trialPool are the short published MCQs with an explanation in the subjects of these groups.
+func trialPool(trackIDs []int64, version string, longest int) *model.Builder[models.Question] {
 	subjects := db.Table("subject_track").WhereIn("track_id", trackIDs).Select("subject_id")
-	questions, err := models.InVersion(PublishedMCQs(), version).
-		With("subject", "translation").
-		WithQuery("sources", models.ShownSources).
-		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
-			return q.OrderBy("position")
-		}).
+
+	return models.InVersion(PublishedMCQs(), version).
 		WhereIn("subject_id", subjects).
 		WhereNotNull("explanation").
 		WhereNull("image_path").
@@ -79,7 +71,35 @@ func TrialQuestions(ctx context.Context, trackIDs []int64, mode string, rules se
 		WhereRaw("char_length(stem) between 5 and ?", longest).
 		WhereRaw("exists (select 1 from question_options o where o.question_id = questions.id and o.is_correct)").
 		WhereRaw("(select max(char_length(o.text)) from question_options o where o.question_id = questions.id) <= 60").
-		InRandomOrder().
+		InRandomOrder()
+}
+
+// trialSample is how many questions wait for the rounds of the next minutes.
+const trialSample = 500
+
+// TrialQuestions picks a round from the pool. Looking through a class's whole pool takes the database longer than the
+// rest of the front page, so rounds come from a sample of it that is made again in the background.
+func TrialQuestions(ctx context.Context, trackIDs []int64, mode string, rules settings.Trial) ([]models.Question, error) {
+	count, longest := rules.Questions, 140
+	if mode == TrialSprint {
+		count, longest = rules.SprintQuestions, 80
+	}
+	version := models.StudyVersion(ctx)
+	key := fmt.Sprintf("home:trial:%s:%d:%v", version, longest, trackIDs)
+	sample, err := cache.Flexible(ctx, key, 10*time.Minute, 24*time.Hour, func(ctx context.Context) ([]int64, error) {
+		return trialPool(trackIDs, version, longest).Limit(trialSample).Pluck[int64](ctx, "id")
+	})
+	if err != nil {
+		return nil, fmt.Errorf("sample trial questions: %w", err)
+	}
+	// The pool's own rules are asked again, because a question may have been changed or taken down since.
+	questions, err := trialPool(trackIDs, version, longest).
+		WhereIn("id", sample).
+		With("subject", "translation").
+		WithQuery("sources", models.ShownSources).
+		WithQuery("options", func(q *model.Builder[models.QuestionOption]) *model.Builder[models.QuestionOption] {
+			return q.OrderBy("position")
+		}).
 		Limit(count).
 		Get(ctx)
 	if err != nil {

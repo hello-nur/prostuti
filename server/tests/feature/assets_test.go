@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"go.laravel.com/config"
+	"go.laravel.com/storage"
 
 	"app/tests"
 )
@@ -38,4 +39,16 @@ func TestBuiltFilesAreSentCompressedAndKeptByBrowsers(t *testing.T) {
 	client.WithHeader("Accept-Encoding", "br").Get("/build/assets/test-only.css").AssertOK().
 		AssertHeaderMissing("Content-Encoding").AssertHeader("Cache-Control", year).AssertSee("alone")
 	client.WithHeader("Accept-Encoding", "br").Get("/build/assets/missing.js").AssertNotFound().AssertHeaderMissing("Content-Encoding")
+}
+
+func TestPicturesAreKeptByBrowsers(t *testing.T) {
+	client := tests.New(t)
+	if err := storage.Use("public").Put(client.Context(), "site/logo.png", []byte("logo")); err != nil {
+		t.Fatal(err)
+	}
+
+	client.Get("/storage/site/logo.png").AssertOK().AssertHeader("Cache-Control", "public, max-age=31536000, immutable")
+	client.Get("/images/home/desk/tall-day.webp").AssertOK().AssertHeader("Cache-Control", "public, max-age=604800")
+	client.Get("/images/missing.webp").AssertNotFound().AssertHeaderMissing("Cache-Control")
+	client.Get("/sw.js").AssertOK().AssertHeaderMissing("Cache-Control")
 }

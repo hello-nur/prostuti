@@ -142,9 +142,10 @@ func words(p publicpage.Page, own seo.Words, cfg settings.Settings, stats Stats,
 	return w
 }
 
-// StatsOf counts what the site has. The count is up to ten minutes old.
+// StatsOf counts what the site has. A count older than ten minutes is shown once more while a new one is made, so that
+// nobody waits for it.
 func StatsOf(ctx context.Context) (Stats, error) {
-	return cache.Remember(ctx, "home:stats", 10*time.Minute, count)
+	return cache.Flexible(ctx, "home:stats", 10*time.Minute, 24*time.Hour, count)
 }
 
 func count(ctx context.Context) (Stats, error) {

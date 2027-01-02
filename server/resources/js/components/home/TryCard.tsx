@@ -1,11 +1,11 @@
 import { Link } from '@inertiajs/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
-import MathText from '@/components/MathText';
 import PastExamBadges from '@/components/PastExamBadges';
 import { say, t } from '@/lib/lang';
 import type { PastExam } from '@/types';
 import type { HomeClass, Name } from './ClassPicker';
+import QuestionText from './QuestionText';
 
 export interface TryQuestion {
     id: ID;
@@ -216,6 +216,7 @@ export default function TryCard({
                         </span>
                     ) : (
                         <span
+                            role="img"
                             className="flex gap-1.5"
                             aria-label={t('{0} of {1} answered', picks.length, questions.length)}
                         >
@@ -277,7 +278,7 @@ export default function TryCard({
                             </p>
                         )}
                         <p className="mt-4 text-lg leading-snug font-semibold text-pretty sm:text-xl">
-                            <MathText text={q.stem} />
+                            <QuestionText text={q.stem} />
                         </p>
                         <div role="group" aria-label={t('Answers')} className="mt-4 grid gap-2">
                             {q.options.map((option, i) => {
@@ -310,7 +311,7 @@ export default function TryCard({
                                             <span className="relative">{letters[i]}</span>
                                         </span>
                                         <span className="min-w-0 flex-1">
-                                            <MathText text={option.text} />
+                                            <QuestionText text={option.text} />
                                         </span>
                                         {isRight && <Icon name="check" className="size-5 shrink-0 text-[#178a50]" />}
                                         {isWrong && <Icon name="close" className="size-5 shrink-0 text-omr-ink" />}
@@ -330,7 +331,7 @@ export default function TryCard({
                                                     ? t('Correct!')
                                                     : t('The right answer is {0}.', letters[q.correct])}
                                             </strong>{' '}
-                                            <MathText text={q.explanation} className="text-paper-mute" />
+                                            <QuestionText text={q.explanation} className="text-paper-mute" />
                                         </p>
                                         <div className="mt-4 flex items-center justify-between gap-3">
                                             <span className="text-xs text-paper-mute">
@@ -375,9 +376,9 @@ export default function TryCard({
                                         <ul className="mt-2 space-y-2">
                                             {missed.map((item) => (
                                                 <li key={item.id}>
-                                                    <MathText text={item.stem} />{' '}
+                                                    <QuestionText text={item.stem} />{' '}
                                                     <strong className="text-[#0f6b3d]">
-                                                        <MathText text={item.options[item.correct].text} />
+                                                        <QuestionText text={item.options[item.correct].text} />
                                                     </strong>
                                                 </li>
                                             ))}

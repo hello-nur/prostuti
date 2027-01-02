@@ -9,7 +9,8 @@
         <link rel="apple-touch-icon" href="{{with .Props.brand}}{{or .PhoneIconURL "/icons/apple-touch-icon.png"}}{{else}}/icons/apple-touch-icon.png{{end}}">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-title" content="{{with .Props.brand}}{{.NameEn}}{{else}}Prostuti{{end}}">
-        {{viteReactRefresh}}
+        {{range .Data.pictures}}<link rel="preload" as="image" href="{{.Src}}" media="{{.Media}}" fetchpriority="high">
+        {{end}}{{viteReactRefresh}}
         {{vite "resources/js/app.tsx" (print "resources/js/pages/" .Component ".tsx")}}
         {{.Head}}
     </head>

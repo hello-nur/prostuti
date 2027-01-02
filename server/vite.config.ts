@@ -30,6 +30,15 @@ export default defineConfig({
         inertia(),
         react(),
         tailwindcss(),
+        // KaTeX hides math until its fonts are there; the text shows in another font until then.
+        {
+            name: 'math-before-its-font',
+            enforce: 'pre',
+            transform: {
+                filter: { id: /katex\.min\.css/ },
+                handler: (css: string) => css.replaceAll('font-display:block', 'font-display:swap'),
+            },
+        },
         // The decoders pdf.js loads when a scanned textbook needs them.
         {
             name: 'pdf-decoders',

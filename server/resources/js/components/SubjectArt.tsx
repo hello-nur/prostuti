@@ -1,5 +1,5 @@
 // The same flat subject illustrations as the Android app (web/art.js), so a subject looks alike on the phone and the website.
-// Keep the two in step when a drawing changes. Only fixed drawing code goes into the SVG; a subject's own glyph is escaped.
+// Keep the two in step when a drawing changes. Letters here are in the page's own font, so none is loaded for them. Only fixed drawing code goes into the SVG; a subject's own glyph is escaped.
 
 type Drawing = (g?: string, c?: string, bg?: string) => string;
 
@@ -18,7 +18,7 @@ const T = (x: number, y: number, size: number, fill: string, txt: string, extra 
     size +
     '" font-weight="700" fill="' +
     fill +
-    '" text-anchor="middle" font-family="Hind Siliguri,Noto Sans Bengali,serif"' +
+    '" text-anchor="middle"' +
     extra +
     '>' +
     txt +

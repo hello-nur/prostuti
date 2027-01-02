@@ -119,10 +119,45 @@ type Item struct {
 	Href  string
 }
 
+// Picture is a picture that only some screens show.
+type Picture struct {
+	Src string
+	// Media is the screens that show it, as a CSS media query.
+	Media string
+}
+
+// stagePictures are the front page's picture for each kind of screen, of which a browser loads one. The same pictures are
+// in resources/js/components/home/Stage.tsx.
+func stagePictures(theme string) []Picture {
+	const wide, tall, dark, light = "(min-width: 64rem)", "(max-width: 63.99rem)", "(prefers-color-scheme: dark)", "(prefers-color-scheme: light)"
+	day := []Picture{{"/images/home/desk/wide-day.webp", wide}, {"/images/home/desk/tall-day.webp", tall}}
+	night := []Picture{{"/images/home/desk/wide-night.webp", wide}, {"/images/home/desk/tall-night.webp", tall}}
+	switch theme {
+	case look.Light:
+		return day
+	case look.Dark:
+		return night
+	}
+
+	var all []Picture
+	for _, p := range day {
+		all = append(all, Picture{p.Src, p.Media + " and " + light})
+	}
+	for _, p := range night {
+		all = append(all, Picture{p.Src, p.Media + " and " + dark})
+	}
+
+	return all
+}
+
 // Describe gives a React page its search title, description and share picture, and puts its words into the HTML that is
 // sent first. It gives back the words an admin wrote for the page.
 func Describe(r *web.Request, key string, about seo.About, words func(p Page, own seo.Words) Words) seo.Words {
 	own := seo.Describe(r, key, about)
+	if key == "home" {
+		// The largest thing on the screen, so the browser asks for it before the scripts.
+		inertia.ViewData(r, "pictures", stagePictures(look.Theme(r)))
+	}
 	// Someone signed in, or coming from another page of the site, needs no words before the page itself.
 	if r.Header.Get("X-Inertia") != "" || models.CurrentUser(r) != nil {
 		return own
