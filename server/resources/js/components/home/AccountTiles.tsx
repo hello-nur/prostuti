@@ -1,23 +1,10 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import AvatarArt from '@/components/AvatarArt';
-import Icon from '@/components/Icon';
 import { say, t } from '@/lib/lang';
 
-function Tile({
-    title,
-    text,
-    tone,
-    className = '',
-    children,
-}: {
-    title: string;
-    text: string;
-    tone: string;
-    className?: string;
-    children: ReactNode;
-}) {
+function Tile({ title, text, tone, children }: { title: string; text: string; tone: string; children: ReactNode }) {
     return (
-        <article className={`flex flex-col gap-6 rounded-[28px] p-6 sm:p-7 ${tone} ${className}`}>
+        <article className={`flex flex-col gap-6 rounded-[28px] p-6 sm:p-7 ${tone}`}>
             <div>
                 <h3 className="font-display text-2xl leading-tight font-bold sm:text-[1.75rem]">{title}</h3>
                 <p className="mt-1.5 max-w-md leading-relaxed opacity-85">{text}</p>
@@ -44,60 +31,13 @@ function Battle() {
 
     return (
         <>
-            <ul className="space-y-3">
+            <ul className="space-y-5">
                 {racers.map((r) => (
                     <li key={r.icon} className="flex items-center gap-3">
-                        <AvatarArt icon={r.icon} className="size-11" />
+                        <AvatarArt icon={r.icon} className="size-13" />
                         <span className="w-12 shrink-0 truncate font-semibold">{r.name}</span>
                         <span className="h-5 flex-1 overflow-hidden rounded-full bg-white/12">
                             <span className={`block h-full origin-left rounded-full ${r.bar} ${r.end} ${r.run}`} />
-                        </span>
-                    </li>
-                ))}
-            </ul>
-            <Example />
-        </>
-    );
-}
-
-function Streak() {
-    const days = [t('Sat'), t('Sun'), t('Mon'), t('Tue'), t('Wed'), t('Thu'), t('Fri')];
-
-    return (
-        <>
-            <ol className="flex justify-between gap-1">
-                {days.map((day, i) => (
-                    <li key={day} className="flex flex-col items-center gap-1.5 text-xs font-semibold">
-                        <span
-                            className={`grid size-8 place-items-center rounded-full border-2 border-sun-ink sm:size-9 ${i < 5 ? 'bg-sun-ink text-sun' : ''}`}
-                        >
-                            {i < 5 && <Icon name="check" className="size-4" />}
-                        </span>
-                        {day}
-                    </li>
-                ))}
-            </ol>
-            <Example />
-        </>
-    );
-}
-
-function Group() {
-    const lines = [
-        { icon: 'panda', text: say('Can anyone explain vectors?', 'ভেক্টর কেউ বুঝিয়ে দেবে?') },
-        { icon: 'elephant', text: say('Join the arrows head to tail!', 'তীরগুলো মাথা থেকে লেজে জোড়া দাও!') },
-    ];
-
-    return (
-        <>
-            <ul className="space-y-2.5">
-                {lines.map((line, i) => (
-                    <li key={line.icon} className={`flex items-end gap-2 ${i ? 'flex-row-reverse' : ''}`}>
-                        <AvatarArt icon={line.icon} className="size-9" />
-                        <span
-                            className={`max-w-[80%] rounded-2xl bg-card px-4 py-2.5 text-ink ${i ? 'rounded-br-md' : 'rounded-bl-md'}`}
-                        >
-                            {line.text}
                         </span>
                     </li>
                 ))}
@@ -202,41 +142,23 @@ function Mock() {
     );
 }
 
-/** What a free account adds, each shown doing its job. */
+/** What a free account adds, each shown doing its job. On phones they slide sideways, so that the page stays short. */
 export default function AccountTiles({ battles, tutor }: { battles: boolean; tutor: boolean }) {
     return (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-6">
+        <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 *:w-[86%] *:max-w-96 *:shrink-0 *:snap-start sm:-mx-8 sm:scroll-px-8 sm:gap-4 sm:px-8 lg:mx-0 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:overflow-visible lg:p-0 lg:*:w-auto lg:*:max-w-none">
             {battles && (
                 <Tile
                     title={t('Battle your friends, live')}
                     text={t('Same questions, same time. See who gets there first.')}
                     tone="bg-board text-white"
-                    className="lg:col-span-3"
                 >
                     <Battle />
                 </Tile>
             )}
             <Tile
-                title={t('A little every day')}
-                text={t('Finish the Daily Dose, keep your streak and earn XP.')}
-                tone="bg-sun text-sun-ink"
-                className={battles ? 'lg:col-span-3' : 'lg:col-span-6'}
-            >
-                <Streak />
-            </Tile>
-            <Tile
-                title={t('Study groups')}
-                text={t('Open a group with your classmates. Post, share chapters and practise together.')}
-                tone="bg-sky-soft text-ink"
-                className={'lg:col-span-3'}
-            >
-                <Group />
-            </Tile>
-            <Tile
                 title={t('Mock tests like the real exam')}
                 text={t('Set the time and negative marking, then see every right answer.')}
                 tone="bg-omr-soft text-ink"
-                className={'lg:col-span-3'}
             >
                 <Mock />
             </Tile>
@@ -245,7 +167,6 @@ export default function AccountTiles({ battles, tutor }: { battles: boolean; tut
                     title={t('An AI tutor that explains')}
                     text={t('Stuck on something? Ask in your own words. Tap a question to see.')}
                     tone="bg-grape-soft text-ink"
-                    className="lg:col-span-6"
                 >
                     <Tutor />
                 </Tile>

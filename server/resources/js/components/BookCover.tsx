@@ -10,7 +10,16 @@ const colourOf = (slug: string) =>
     colours[Array.from(slug).reduce((sum, c) => sum + c.charCodeAt(0), 0) % colours.length];
 
 /** The front of a book: the textbook's own cover, or a drawn one until that loads or while Google Drive gives none. */
-export default function BookCover({ shelf, className = '' }: { shelf: Shelf; className?: string }) {
+export default function BookCover({
+    shelf,
+    small = false,
+    className = '',
+}: {
+    shelf: Shelf;
+    /** Three books in a row of a phone leave the name less room. */
+    small?: boolean;
+    className?: string;
+}) {
     const cover = shelf.books[0] ? coverOf(shelf.books[0]) : '';
     const [shown, setShown] = useState(false);
     const [failed, setFailed] = useState(false);
@@ -21,14 +30,16 @@ export default function BookCover({ shelf, className = '' }: { shelf: Shelf; cla
             style={{ backgroundColor: colourOf(shelf.slug) }}
         >
             <span
-                className="flex size-full flex-col items-center gap-2 px-3 py-4 text-center text-white"
+                className={`flex size-full flex-col items-center text-center text-white ${small ? 'gap-1.5 px-2 pt-3 pb-2 sm:gap-2 sm:px-3 sm:py-4' : 'gap-2 px-3 py-4'}`}
                 aria-hidden="true"
             >
-                <span className="line-clamp-3 text-sm leading-snug font-bold sm:text-base">
+                <span
+                    className={`line-clamp-3 shrink-0 leading-snug font-bold sm:text-base ${small ? 'text-xs' : 'text-sm'}`}
+                >
                     {say(shelf.name_en, shelf.name_bn)}
                 </span>
-                <span className="grid w-full flex-1 place-items-center rounded-md bg-white/95 p-1">
-                    <SubjectArt slug={shelf.slug} icon={shelf.icon} className="w-full max-w-24" />
+                <span className="grid min-h-0 w-full flex-1 grid-rows-1 place-items-center rounded-md bg-white/95 p-1">
+                    <SubjectArt slug={shelf.slug} icon={shelf.icon} className="size-full max-w-24" />
                 </span>
             </span>
             {cover && !failed && (

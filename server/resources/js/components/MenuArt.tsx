@@ -63,6 +63,11 @@ const pictures: Record<string, string> = {
         '<path d="M18 36h28l9 14a6 6 0 0 1-5 8H14a6 6 0 0 1-5-8z" fill="#8a5cf0"/>' +
         '<rect x="20" y="5" width="24" height="7" rx="3.5" fill="#3a6df0"/>' +
         '<circle cx="26" cy="47" r="4" fill="#fff"/><circle cx="37" cy="43" r="3" fill="#ffd76f"/><circle cx="40" cy="52" r="2.5" fill="#fff"/>',
+    '/jobs':
+        '<path d="M24 18v-5a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v5" stroke="#8a4b16" stroke-width="5" fill="none"/>' +
+        '<rect x="6" y="17" width="52" height="38" rx="6" fill="#c9742b"/>' +
+        '<path d="M6 23a6 6 0 0 1 6-6h40a6 6 0 0 1 6 6v9c-16 7-36 7-52 0z" fill="#e79445"/>' +
+        '<rect x="27" y="31" width="10" height="9" rx="2.5" fill="#ffd76f"/>',
     '/tutor':
         '<path d="M8 12h48a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H32L18 60V48H8a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6z" fill="#18a0c9"/>' +
         '<circle cx="22" cy="29" r="4.5" fill="#fff"/><circle cx="42" cy="29" r="4.5" fill="#fff"/>' +

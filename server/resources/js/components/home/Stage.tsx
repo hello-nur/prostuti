@@ -44,9 +44,6 @@ function isDark() {
 const scenes = {
     desk: () => import('@/world/desk'),
     lab: () => import('@/world/lab'),
-    hall: () => import('@/world/hall'),
-    chess: () => import('@/world/chess'),
-    book: () => import('@/world/book'),
     earth: () => import('@/world/earth'),
 };
 type Scenes = typeof scenes;

@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
+	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/actions"
@@ -21,10 +22,19 @@ import (
 // first is the class a new visitor sees until they choose their own.
 const first = "ssc"
 
+const medicalGuide = "medical"
+
 type Stats struct {
 	Subjects  int `json:"subjects"`
 	Chapters  int `json:"chapters"`
 	Questions int `json:"questions"`
+}
+
+// Open tells which pages a visitor can read without an account. The exam guides always are.
+type Open struct {
+	Papers  bool `json:"papers"`
+	Medical bool `json:"medical"`
+	Jobs    bool `json:"jobs"`
 }
 
 // NextExam is the nearest exam of a class, for the countdown.
@@ -52,6 +62,12 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	medical, err := model.Query[models.Guide]().WhereEq("slug", medicalGuide).WhereEq("published", true).Exists(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	open := Open{Papers: cfg.Public.Papers.On, Medical: medical, Jobs: cfg.Public.Circulars.On}
+
 	chosen := ""
 	if len(classes) > 0 {
 		chosen = classes[0].Slug
@@ -74,7 +90,7 @@ func Show(r *web.Request) *web.Response {
 		"questions": seo.Count(stats.Questions), "chapters": seo.Count(stats.Chapters), "subjects": seo.Count(stats.Subjects),
 	}}
 	own := publicpage.Describe(r, "home", about, func(p publicpage.Page, own seo.Words) publicpage.Words {
-		return words(p, own, cfg, stats, classes, chosen)
+		return words(p, own, cfg, stats, classes, chosen, open)
 	})
 
 	return inertia.Render("Home", inertia.Props{
@@ -87,11 +103,12 @@ func Show(r *web.Request) *web.Response {
 		"trial":     map[string]any{"rules": cfg.Trial, "state": state},
 		"learn":     cfg.Public.Learn.On,
 		"battles":   cfg.Battles.On,
+		"open":      open,
 	})
 }
 
 // words are what the page says before the browser draws it, in the order of resources/js/pages/Home.tsx.
-func words(p publicpage.Page, own seo.Words, cfg settings.Settings, stats Stats, classes []trials.Class, chosen string) publicpage.Words {
+func words(p publicpage.Page, own seo.Words, cfg settings.Settings, stats Stats, classes []trials.Class, chosen string, open Open) publicpage.Words {
 	w := publicpage.Words{
 		Heading: p.T("Read, practise,"), Lines: []string{p.T("move ahead.")}, Lead: p.T("Choose your class and see what is inside."),
 	}
@@ -101,13 +118,6 @@ func words(p publicpage.Page, own seo.Words, cfg settings.Settings, stats Stats,
 	}
 	add := func(blocks ...publicpage.Block) { w.Blocks = append(w.Blocks, blocks...) }
 	add(publicpage.Block{Heading: p.T("What is Prostuti?"), Text: own.Intro.Paragraphs()})
-	if cfg.Lab.OpenToVisitors() {
-		add(publicpage.Block{
-			Heading: p.T("Do the experiment yourself."),
-			Text:    []string{p.T("Chemistry, physics, biology and higher math in a 3D lab, for SSC, HSC and admission. No account needed.")},
-			Items:   []publicpage.Item{{Title: p.T("Open the 3D lab"), Href: "/try-lab"}},
-		})
-	}
 	list, subjects := publicpage.Block{Heading: p.T("Your class")}, publicpage.Block{}
 	for _, c := range classes {
 		item := publicpage.Item{Title: p.Say(c.Name.En, c.Name.Bn), Text: p.T("{0} questions", seo.Count(c.Questions))}
@@ -127,7 +137,15 @@ func words(p publicpage.Page, own seo.Words, cfg settings.Settings, stats Stats,
 			subjects.Items = append(subjects.Items, line)
 		}
 	}
-	add(list, subjects,
+	add(list, subjects, openPages(p, open))
+	if cfg.Lab.OpenToVisitors() {
+		add(publicpage.Block{
+			Heading: p.T("Do the experiment yourself."),
+			Text:    []string{p.T("Chemistry, physics, biology and higher math in a 3D lab, for SSC, HSC and admission. No account needed.")},
+			Items:   []publicpage.Item{{Title: p.T("Open the 3D lab"), Href: "/try-lab"}},
+		})
+	}
+	add(
 		publicpage.Block{
 			Heading: p.T("With a free account, the fun part starts."),
 			Text:    []string{p.T("Play your friends, keep your streak, and see your rank.")},
@@ -140,6 +158,23 @@ func words(p publicpage.Page, own seo.Words, cfg settings.Settings, stats Stats,
 	)
 
 	return w
+}
+
+// openPages are the links to what a visitor can read without an account.
+func openPages(p publicpage.Page, open Open) publicpage.Block {
+	block := publicpage.Block{Heading: p.T("More to read without an account")}
+	if open.Papers {
+		block.Items = append(block.Items, publicpage.Item{Title: p.T("Past papers"), Text: p.T("Real exam questions, with answers"), Href: "/past-papers"})
+	}
+	if open.Medical {
+		block.Items = append(block.Items, publicpage.Item{Title: p.T("Medical admission"), Text: p.T("Marks, seats and how to prepare"), Href: "/guides/" + medicalGuide})
+	}
+	if open.Jobs {
+		block.Items = append(block.Items, publicpage.Item{Title: p.T("Job circulars"), Text: p.T("Posts and last dates to apply"), Href: "/jobs"})
+	}
+	block.Items = append(block.Items, publicpage.Item{Title: p.T("Exam guides"), Text: p.T("SSC, HSC, BCS, bank and more"), Href: "/guides"})
+
+	return block
 }
 
 // StatsOf counts what the site has. A count older than ten minutes is shown once more while a new one is made, so that

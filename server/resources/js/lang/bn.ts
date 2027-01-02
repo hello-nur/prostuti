@@ -2330,10 +2330,6 @@ export const bn = {
     'Example answers. With an account you ask your own questions.': 'এগুলো উদাহরণ। অ্যাকাউন্ট খুললে নিজের প্রশ্ন করতে পারবে।',
     'Battle your friends, live': 'বন্ধুদের সাথে লাইভ ব্যাটল',
     'Same questions, same time. See who gets there first.': 'একই প্রশ্ন, একই সময়। দেখা যাক কে আগে পারে।',
-    'A little every day': 'প্রতিদিন একটু একটু',
-    'Finish the Daily Dose, keep your streak and earn XP.': 'ডেইলি ডোজ শেষ করো, স্ট্রিক ধরে রাখো, XP জমাও।',
-    'Open a group with your classmates. Post, share chapters and practise together.':
-        'সহপাঠীদের নিয়ে গ্রুপ খোলো। পোস্ট দাও, অধ্যায় শেয়ার করো, একসাথে অনুশীলন করো।',
     'Mock tests like the real exam': 'আসল পরীক্ষার মতো মডেল টেস্ট',
     'Set the time and negative marking, then see every right answer.':
         'সময় আর নেগেটিভ মার্কিং ঠিক করো, শেষে সব সঠিক উত্তর দেখো।',
@@ -2348,13 +2344,6 @@ export const bn = {
     'The questions did not load. Check your internet.': 'প্রশ্ন আসেনি। ইন্টারনেট সংযোগ দেখো।',
     'See my score': 'আমার স্কোর দেখি',
     'Every answer right!': 'সবগুলো ঠিক!',
-    'A dinosaur that lived about 66 million years ago.': 'প্রায় ৬ কোটি ৬০ লাখ বছর আগের ডাইনোসর।',
-    'The first plane to fly faster than sound, in 1947.': '১৯৪৭ সালে প্রথম শব্দের চেয়ে জোরে ওড়া প্লেন।',
-    'In 1969 the first people to walk on the Moon came home in it.':
-        '১৯৬৯ সালে চাঁদে হাঁটা প্রথম মানুষেরা এতে চড়েই পৃথিবীতে ফেরেন।',
-    'A space shuttle that flew to space 39 times.': 'এই স্পেস শাটল ৩৯ বার মহাকাশে গেছে।',
-    'It turns a low voltage into a very high one.': 'কম ভোল্টেজকে অনেক বেশি ভোল্টেজ বানায়।',
-    'Messages in Morse code were tapped out on it.': 'এটা চেপে মোর্স কোডে বার্তা পাঠানো হতো।',
     'Play your friends, keep your streak, and see your rank.': 'বন্ধুদের সাথে খেলো, স্ট্রিক ধরে রাখো, র‍্যাঙ্ক দেখো।',
     Bangladesh: 'বাংলাদেশ',
     '3D objects and pictures:': 'থ্রিডি জিনিস আর ছবি:',
@@ -2380,16 +2369,8 @@ export const bn = {
         '{1}টি অধ্যায়ে {0}টি প্রশ্ন। যেকোনো বিষয় খুলে দেখো, অ্যাকাউন্ট লাগবে না।',
     'Show all {0} subjects': '{0}টি বিষয়ই দেখো',
     'Madrasah, vocational and other classes': 'মাদ্রাসা, ভোকেশনাল ও অন্যান্য ক্লাস',
-    '{0} rounds a day': 'দিনে {0} রাউন্ড',
     Samples: 'নমুনা',
-    'Every chapter, no limit': 'সব অধ্যায়, সীমা নেই',
-    'Answers with explanations': 'ব্যাখ্যাসহ উত্তর',
     Yes: 'হ্যাঁ',
-    'Your score and progress': 'তোমার স্কোর ও অগ্রগতি',
-    'Saved, on phone and computer': 'জমা থাকে, ফোনে ও কম্পিউটারে',
-    'Mock tests and live exams': 'মডেল টেস্ট ও লাইভ পরীক্ষা',
-    'Yes, with ranks': 'হ্যাঁ, র‍্যাংকসহ',
-    'Friends, battles and groups': 'বন্ধু, ব্যাটল ও গ্রুপ',
     'No account': 'অ্যাকাউন্ট ছাড়া',
     'Free account': 'ফ্রি অ্যাকাউন্টে',
     'AI writes many of our questions, and a label tells you which. Teachers have not checked most of them yet, so if an answer looks wrong, compare it with your textbook and report it in one tap.':
@@ -2434,5 +2415,11 @@ export const bn = {
     'Chemistry, physics, biology and higher math in a 3D lab, for SSC, HSC and admission. No account needed.':
         '৩ডি ল্যাবে রসায়ন, পদার্থবিজ্ঞান, জীববিজ্ঞান ও উচ্চতর গণিত। এসএসসি, এইচএসসি ও ভর্তি পরীক্ষার জন্য। অ্যাকাউন্ট লাগবে না।',
     'Open the 3D lab': '৩ডি ল্যাব খোলো',
+    'More to read without an account': 'অ্যাকাউন্ট ছাড়াই আরও পড়ো',
+    'Real exam questions, with answers': 'আসল পরীক্ষার প্রশ্ন, উত্তরসহ',
+    'Medical admission': 'মেডিকেল ভর্তি',
+    'Marks, seats and how to prepare': 'নম্বর, আসন আর প্রস্তুতির উপায়',
+    'Posts and last dates to apply': 'পদ আর আবেদনের শেষ তারিখ',
+    'SSC, HSC, BCS, bank and more': 'এসএসসি, এইচএসসি, বিসিএস, ব্যাংক ও আরও',
     'What is Prostuti?': 'প্রস্তুতি কী?',
 } as const;

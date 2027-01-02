@@ -10,6 +10,7 @@ import (
 
 	"app/actions"
 	"app/database/factories"
+	"app/database/seeders"
 	"app/handlers/trials"
 	"app/look"
 	"app/models"
@@ -61,6 +62,45 @@ func TestTheFrontPageCountsTheBankAndOffersRealQuestions(t *testing.T) {
 		if q.Explanation == "" || len(q.Options) < 2 {
 			t.Fatalf("a question is missing its explanation or options: %v", q)
 		}
+	}
+}
+
+// The links must lead somewhere: admins can close each of these pages.
+func TestTheFrontPageLinksToThePagesOpenWithoutAnAccount(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+	if err := seeders.Guides(ctx); err != nil {
+		t.Fatal(err)
+	}
+	words := func() string {
+		_, first, _ := strings.Cut(client.NewBrowser().Get("/").AssertOK().Body, `<main`)
+		first, _, _ = strings.Cut(first, `</main>`)
+
+		return first
+	}
+
+	client.Get("/").AssertOK().AssertProp("open.papers", true).AssertProp("open.medical", true).AssertProp("open.jobs", true)
+	for _, path := range []string{"/past-papers", "/guides/medical", "/jobs", "/guides"} {
+		if !strings.Contains(words(), `href="`+path+`"`) {
+			t.Errorf("the first HTML does not link to %s", path)
+		}
+		client.Get(path).AssertOK()
+	}
+
+	if _, err := db.Table("guides").WhereEq("slug", "medical").Update(ctx, db.Values{"published": false}); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := settings.Get(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.Public.Papers.On, cfg.Public.Circulars.On = false, false
+	if err := settings.Save(ctx, cfg, nil); err != nil {
+		t.Fatal(err)
+	}
+	client.Get("/").AssertOK().AssertProp("open.papers", false).AssertProp("open.medical", false).AssertProp("open.jobs", false)
+	if first := words(); strings.Contains(first, "/past-papers") || strings.Contains(first, "/guides/medical") || strings.Contains(first, `"/jobs"`) {
+		t.Error("the first HTML links to a closed page")
 	}
 }
 

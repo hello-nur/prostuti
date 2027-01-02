@@ -1,17 +1,16 @@
 import { Link, usePage } from '@inertiajs/react';
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
+import BookCover from '@/components/BookCover';
 import AccountTiles from '@/components/home/AccountTiles';
 import ClassPicker, { type HomeClass, type Name } from '@/components/home/ClassPicker';
 import Stage, { subjectName } from '@/components/home/Stage';
 import TryCard, { type TrialRules, type TrialState, type TryQuestion } from '@/components/home/TryCard';
 import Icon from '@/components/Icon';
-import { pastExamName } from '@/components/PastExamBadges';
+import MenuArt from '@/components/MenuArt';
 import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
-import SubjectArt from '@/components/SubjectArt';
 import { dateLocale, language, say, t } from '@/lib/lang';
 import type { SharedProps } from '@/types';
 import type { Paper } from '@/world/desk';
-import type { HallObject } from '@/world/hall';
 
 interface NextExam {
     name: Name;
@@ -30,11 +29,18 @@ interface Props {
     battles: boolean;
     /** What an admin wrote about the site, a paragraph each. */
     about: string[];
+    /** Which of the pages without an account are there to open. */
+    open: { papers: boolean; medical: boolean; jobs: boolean };
 }
 
 const count = (n: number) => n.toLocaleString('en-IN');
 const heading =
     'font-display text-[clamp(2.1rem,5vw,3.5rem)] leading-[1.08] font-extrabold tracking-tight text-balance';
+
+/** A section on the page's own colour. */
+const part = 'mx-auto max-w-7xl px-4 sm:px-8';
+/** On phones the classes are one row that slides. */
+const oneRow = 'max-sm:[scrollbar-width:none] max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[&>*]:min-w-11';
 
 /** Words over a live scene let the finger through to it; what can be pressed does not. */
 const over =
@@ -45,46 +51,6 @@ const lead = 'mt-4 max-w-md text-lg leading-relaxed text-white/85 text-pretty';
 const veil =
     'pointer-events-none absolute inset-0 bg-[linear-gradient(rgb(3_8_8/.82),rgb(3_8_8/.45)_30%,transparent_52%)] lg:bg-[linear-gradient(90deg,rgb(3_8_8/.78),transparent_56%)]';
 
-/** What stands in the museum hall for a class, scanned by the Smithsonian. */
-const exhibits: Record<HallObject, { name: () => string; about: () => string }> = {
-    triceratops: {
-        name: () => say('Triceratops', 'ট্রাইসেরাটপস'),
-        about: () => t('A dinosaur that lived about 66 million years ago.'),
-    },
-    bell: {
-        name: () => say('Bell X-1', 'বেল এক্স-১'),
-        about: () => t('The first plane to fly faster than sound, in 1947.'),
-    },
-    apollo: {
-        name: () => say('Apollo 11', 'অ্যাপোলো ১১'),
-        about: () => t('In 1969 the first people to walk on the Moon came home in it.'),
-    },
-    shuttle: {
-        name: () => say('Discovery', 'ডিসকভারি'),
-        about: () => t('A space shuttle that flew to space 39 times.'),
-    },
-    coil: {
-        name: () => say('Induction coil', 'আবেশ কুণ্ডলী'),
-        about: () => t('It turns a low voltage into a very high one.'),
-    },
-    morse: {
-        name: () => say('Telegraph key', 'টেলিগ্রাফ কি'),
-        about: () => t('Messages in Morse code were tapped out on it.'),
-    },
-};
-
-function exhibitFor(slug: string): HallObject {
-    const number = Number(slug.match(/^class-(\d+)$/)?.[1]);
-    if (number) return number < 6 ? 'triceratops' : 'bell';
-    const others: Record<string, HallObject> = {
-        ssc: 'apollo',
-        hsc: 'shuttle',
-        admission: 'coil',
-    };
-
-    return others[slug] ?? 'morse';
-}
-
 function Countdown({ exam }: { exam?: NextExam }) {
     if (!exam) return null;
     const day = new Date(`${exam.on}T00:00:00`).toLocaleDateString(dateLocale, {
@@ -93,12 +59,12 @@ function Countdown({ exam }: { exam?: NextExam }) {
     });
 
     return (
-        <div className="flex items-center gap-5 rounded-[28px] bg-board p-6 text-white sm:p-7">
-            <p className="font-display text-[clamp(4.5rem,9vw,7rem)] leading-[.8] font-extrabold text-sun tabular-nums">
+        <div className="flex items-center gap-5 rounded-[28px] bg-board px-6 py-5 text-white">
+            <p className="font-display text-[clamp(3.5rem,6vw,5.5rem)] leading-[.8] font-extrabold text-sun tabular-nums">
                 {exam.days}
             </p>
             <div>
-                <p className="font-display text-2xl leading-tight font-bold">
+                <p className="font-display text-xl leading-tight font-bold sm:text-2xl">
                     {exam.days === 0 ? t('Exam today') : t('days to the next exam')}
                 </p>
                 <p className="mt-1 text-board-mute">
@@ -109,7 +75,54 @@ function Countdown({ exam }: { exam?: NextExam }) {
     );
 }
 
-const tileTones = ['bg-sky-soft', 'bg-shelf', 'bg-ok-soft', 'bg-omr-soft', 'bg-grape-soft', 'bg-warn-soft'];
+/** How many books stand on the shelf at first: two rows on a phone, a tablet and a computer. */
+const shelved = { phone: 6, tablet: 8, computer: 12 };
+
+/** What hides the book after this many others until the whole shelf is asked for. */
+function hidden(before: number) {
+    if (before < shelved.phone) return '';
+    if (before < shelved.tablet) return 'max-sm:hidden';
+
+    return before < shelved.computer ? 'max-lg:hidden' : 'hidden';
+}
+
+/** Where the whole shelf shows already, so that its button is not needed. */
+function shownWhole(total: number) {
+    if (total <= shelved.tablet) return 'sm:hidden';
+
+    return total <= shelved.computer ? 'lg:hidden' : '';
+}
+
+function BookOnShelf({ subject, learn }: { subject: HomeClass['subjects'][number]; learn: boolean }) {
+    const name = subjectName(subject.name);
+    const questions = t('{0} questions', count(subject.questions));
+    const book = (
+        <>
+            <span className="relative z-10 mx-auto block w-[min(6.25rem,86%)] sm:w-32">
+                <BookCover
+                    shelf={{ ...subject, name_en: name, name_bn: name, books: [], chapters: 0 }}
+                    small
+                    className="group-focus-visible:ring-4 group-focus-visible:ring-pri motion-safe:transition-transform motion-safe:group-hover:-translate-y-2"
+                />
+                <span className="absolute -top-2.5 -right-2 rounded-full bg-sun px-2 py-0.5 text-[.6875rem] font-bold whitespace-nowrap text-sun-ink shadow-sm sm:-right-3 sm:px-2.5 sm:text-xs">
+                    {questions}
+                </span>
+            </span>
+            <span className="shelf-board" aria-hidden="true" />
+            <span className="block px-1.5 pt-2 pb-6 text-center text-sm leading-snug font-semibold text-pretty group-hover:underline sm:px-3 sm:text-base">
+                {name}
+            </span>
+        </>
+    );
+
+    return learn ? (
+        <a href={subject.href} className="group block outline-none" aria-label={`${name}, ${questions}`}>
+            {book}
+        </a>
+    ) : (
+        <div>{book}</div>
+    );
+}
 
 function YourClass({
     classes,
@@ -125,98 +138,103 @@ function YourClass({
     learn: boolean;
 }) {
     const [all, setAll] = useState('');
-    const exhibit = exhibitFor(current.slug);
-    const subjects = all === current.slug ? current.subjects : current.subjects.slice(0, 6);
+    const open = all === current.slug;
+    const total = current.subjects.length;
 
     return (
-        <section id="classes" className="scroll-mt-0">
-            <div className="relative isolate">
-                <Stage scene="hall" input={exhibit} className={backdrop} />
-                <div className={veil} />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-52 bg-linear-to-t from-[rgb(3_8_8/.9)] to-transparent lg:hidden" />
-                <div className={`${over} min-h-[max(94svh,46rem)] justify-between pt-14 pb-7 lg:min-h-svh lg:py-20`}>
-                    <div className="lg:max-w-[42%]">
-                        <h2 className={heading}>{t('Ready for {0}', say(current.name.en, current.name.bn))}</h2>
-                        <p className={lead}>
-                            {t(
-                                '{0} questions in {1} chapters. Open any subject and look inside, no account needed.',
-                                count(current.questions),
-                                count(current.chapters),
-                            )}
-                        </p>
-                        <ClassPicker
-                            classes={classes}
-                            chosen={current.slug}
-                            onChoose={onChoose}
-                            onText="text-black"
-                            className="mt-6 max-w-md"
-                        />
-                    </div>
-                    <p key={exhibit} className="animate-rise max-w-xs border-l-2 border-sun pl-4 lg:max-w-sm">
-                        <strong className="font-display text-2xl font-bold">{exhibits[exhibit].name()}</strong>
-                        <span className="mt-1 block leading-snug text-white/85">{exhibits[exhibit].about()}</span>
+        <section id="classes" className={`${part} pt-10 lg:pt-16`}>
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-end lg:gap-10">
+                <div>
+                    <h2 className={heading}>{t('Ready for {0}', say(current.name.en, current.name.bn))}</h2>
+                    <p className="mt-3 max-w-2xl text-lg leading-relaxed text-pretty text-mute">
+                        {t(
+                            '{0} questions in {1} chapters. Open any subject and look inside, no account needed.',
+                            count(current.questions),
+                            count(current.chapters),
+                        )}
                     </p>
+                    <ClassPicker
+                        classes={classes}
+                        chosen={current.slug}
+                        onChoose={onChoose}
+                        onText="text-bg"
+                        className={`mt-5 max-w-xl ${oneRow}`}
+                    />
                 </div>
+                <Countdown exam={exam} />
             </div>
+            <ul
+                key={current.slug}
+                className="mt-5 grid grid-cols-3 overflow-hidden rounded-[28px] bg-shelf pt-8 sm:grid-cols-4 lg:mt-8 lg:grid-cols-6 lg:pt-10"
+            >
+                {current.subjects.map((s, i) => (
+                    <li key={s.slug} className={open ? '' : hidden(i)}>
+                        <BookOnShelf subject={s} learn={learn} />
+                    </li>
+                ))}
+            </ul>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+                {!open && total > shelved.phone && (
+                    <button
+                        type="button"
+                        onClick={() => setAll(current.slug)}
+                        className={`btn-soft px-5 py-3 text-base ${shownWhole(total)}`}
+                    >
+                        {t('Show all {0} subjects', total)}
+                    </button>
+                )}
+                {learn && (
+                    <a href="/learn" className="btn-soft px-5 py-3 text-base text-pri">
+                        {t('Madrasah, vocational and other classes')}
+                    </a>
+                )}
+            </div>
+        </section>
+    );
+}
 
-            <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8 lg:py-16">
-                <div className="grid gap-4">
-                    <Countdown exam={exam} />
-                    <ul key={current.slug} className={`grid animate-rise grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4`}>
-                        {subjects.map((s, i) => {
-                            const inside = (
-                                <>
-                                    <SubjectArt
-                                        slug={s.slug}
-                                        icon={s.icon}
-                                        className="h-18 w-24 transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-2"
-                                    />
-                                    <span className="mt-auto">
-                                        <span className="block font-display text-lg leading-tight font-bold text-pretty">
-                                            {subjectName(s.name)}
-                                        </span>
-                                        <span className="mt-0.5 block text-sm text-mute">
-                                            {t('{0} questions', count(s.questions))}
-                                        </span>
-                                    </span>
-                                </>
-                            );
-                            const box = `group flex h-full min-h-44 flex-col gap-4 rounded-3xl p-4 sm:p-5 ${tileTones[i % tileTones.length]}`;
+/** The pages a visitor can read without an account, which the menu has no room for. */
+function OpenPages({ papers, medical, jobs }: Props['open']) {
+    const pages = [
+        papers && {
+            href: '/past-papers',
+            art: '/papers',
+            title: t('Past papers'),
+            text: t('Real exam questions, with answers'),
+        },
+        medical && {
+            href: '/guides/medical',
+            art: '/admission/medical',
+            title: t('Medical admission'),
+            text: t('Marks, seats and how to prepare'),
+        },
+        jobs && { href: '/jobs', art: '/jobs', title: t('Job circulars'), text: t('Posts and last dates to apply') },
+        { href: '/guides', art: '/books', title: t('Exam guides'), text: t('SSC, HSC, BCS, bank and more') },
+    ].filter((page) => page !== false);
 
-                            return (
-                                <li key={s.slug}>
-                                    {learn ? (
-                                        <a
-                                            href={s.href}
-                                            className={`${box} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pri`}
-                                        >
-                                            {inside}
-                                        </a>
-                                    ) : (
-                                        <div className={box}>{inside}</div>
-                                    )}
-                                </li>
-                            );
-                        })}
-                    </ul>
-                </div>
-                <div className="mt-4 flex flex-wrap items-center gap-3">
-                    {current.subjects.length > subjects.length && (
-                        <button
-                            type="button"
-                            onClick={() => setAll(current.slug)}
-                            className="btn-soft px-5 py-3 text-base"
+    return (
+        <section className={`${part} pt-10 lg:pt-14`} aria-labelledby="open-pages">
+            <h2 id="open-pages" className="font-display text-2xl leading-tight font-bold sm:text-3xl">
+                {t('More to read without an account')}
+            </h2>
+            <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
+                {pages.map((page) => (
+                    <li key={page.href}>
+                        <a
+                            href={page.href}
+                            className="card grid h-full grid-cols-[auto_1fr] items-center gap-x-3 p-4 transition hover:border-pri focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pri sm:gap-x-4"
                         >
-                            {t('Show all {0} subjects', current.subjects.length)}
-                        </button>
-                    )}
-                    {learn && (
-                        <a href="/learn" className="btn-soft px-5 py-3 text-base text-pri">
-                            {t('Madrasah, vocational and other classes')}
+                            <MenuArt href={page.art} className="size-9 sm:row-span-2 sm:size-13" />
+                            <span className="text-base leading-tight font-bold sm:self-end sm:text-lg">
+                                {page.title}
+                            </span>
+                            <span className="text-sm leading-snug text-mute max-sm:col-span-2 max-sm:mt-2 sm:mt-1 sm:self-start">
+                                {page.text}
+                            </span>
                         </a>
-                    )}
-                </div>
-            </div>
+                    </li>
+                ))}
+            </ul>
         </section>
     );
 }
@@ -226,7 +244,9 @@ function ScienceLab() {
         <section className="relative isolate" aria-labelledby="lab">
             <Stage scene="lab" input={null} className={backdrop} />
             <div className={veil} />
-            <div className={`${over} min-h-[max(100svh,40rem)] justify-between pt-14 pb-8 lg:justify-center`}>
+            <div
+                className={`${over} min-h-[max(70svh,34rem)] justify-between pt-12 pb-7 lg:min-h-[max(86svh,40rem)] lg:justify-center`}
+            >
                 <div className="lg:max-w-[42%]">
                     <h2 id="lab" className={heading}>
                         {t('Do the experiment yourself.')}
@@ -249,84 +269,16 @@ function ScienceLab() {
     );
 }
 
-function Compare({ rules }: { rules: TrialRules }) {
-    const rows: [string, string | false, string][] = [
-        [
-            t('Practice questions'),
-            rules.on ? t('{0} rounds a day', rules.rounds) : t('Samples'),
-            t('Every chapter, no limit'),
-        ],
-        [t('Answers with explanations'), t('Yes'), t('Yes')],
-        [t('Your score and progress'), false, t('Saved, on phone and computer')],
-        [t('Mock tests and live exams'), false, t('Yes, with ranks')],
-        [t('Friends, battles and groups'), false, t('Yes')],
-    ];
-    const no = (
-        <>
-            <Icon name="close" className="size-5 opacity-45" />
-            <span className="sr-only">{t('No')}</span>
-        </>
-    );
-
+function Honest() {
     return (
-        <div className="overflow-hidden rounded-[28px] border border-line bg-card">
-            <table className="w-full table-fixed text-left">
-                <thead className="font-display text-lg leading-tight sm:text-xl">
-                    <tr>
-                        <td className="p-4 sm:p-6" />
-                        <th scope="col" className="p-4 align-bottom font-bold text-mute sm:p-6">
-                            {t('No account')}
-                        </th>
-                        <th scope="col" className="bg-pri-soft p-4 align-bottom font-bold text-pri sm:p-6">
-                            {t('Free account')}
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {rows.map(([name, without, withOne]) => (
-                        <tr key={name} className="border-t border-line align-top">
-                            <th scope="row" className="p-4 font-semibold sm:px-6">
-                                {name}
-                            </th>
-                            <td className="p-4 text-mute sm:px-6">{without || no}</td>
-                            <td className="bg-pri-soft p-4 font-semibold sm:px-6">{withOne}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
-    );
-}
-
-function Honest({ title, questions }: { title: string; questions: TryQuestion[] }) {
-    // The book prints real questions of the page, those that need no formulas.
-    const input = useMemo(
-        () => ({
-            title,
-            questions: questions
-                .filter((q) => !/[$\\<]/.test(q.stem + q.options.map((o) => o.text).join('')))
-                .map((q) => ({
-                    subject: subjectName(q.subject),
-                    stem: q.stem,
-                    options: q.options.map((o) => o.text),
-                    label: q.sources?.length
-                        ? pastExamName(q.sources[0])
-                        : q.from_ai
-                          ? t('AI-written')
-                          : t('Question bank'),
-                })),
-        }),
-        [title, questions],
-    );
-
-    return (
-        <section className="relative isolate">
-            <Stage scene="book" input={input} className={backdrop} />
-            <div className={veil} />
-            <div className={`${over} min-h-[max(100svh,50rem)] pt-14 pb-8 lg:min-h-svh lg:justify-center`}>
-                <div className="lg:max-w-[42%]">
-                    <h2 className={heading}>{t('You can see where a question comes from.')}</h2>
-                    <p className={lead}>
+        <section className={`${part} py-10 lg:py-14`} aria-labelledby="sources">
+            <div className="flex gap-4 rounded-[28px] border border-line bg-card p-5 sm:gap-6 sm:p-7">
+                <Icon name="shield" className="mt-0.5 size-8 shrink-0 text-pri sm:size-10" />
+                <div>
+                    <h2 id="sources" className="font-display text-xl leading-tight font-bold sm:text-2xl">
+                        {t('You can see where a question comes from.')}
+                    </h2>
+                    <p className="mt-2 max-w-4xl leading-relaxed text-pretty text-mute">
                         {t(
                             'AI writes many of our questions, and a label tells you which. Teachers have not checked most of them yet, so if an answer looks wrong, compare it with your textbook and report it in one tap.',
                         )}
@@ -343,7 +295,10 @@ function Close({ signedIn, children }: { signedIn: boolean; children: ReactNode 
     return (
         <section className="relative isolate">
             <Stage scene="earth" input={input} className={backdrop} />
-            <div className={`${over} min-h-[max(100svh,46rem)] pt-16 pb-6 lg:justify-center lg:pt-24`}>
+            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgb(3_8_8/.78)_42%,transparent_70%)] lg:hidden" />
+            <div
+                className={`${over} min-h-[max(80svh,40rem)] pt-14 pb-6 lg:min-h-[max(92svh,46rem)] lg:justify-center lg:pt-24`}
+            >
                 <div className="lg:max-w-[46%]">
                     <h2 className="font-display text-[clamp(2.6rem,7vw,5rem)] leading-[1] font-extrabold tracking-tight text-balance">
                         {t('Studying here is free.')}
@@ -387,7 +342,7 @@ function Close({ signedIn, children }: { signedIn: boolean; children: ReactNode 
     );
 }
 
-export default function Home({ stats, classes, chosen, questions, exams, trial, learn, battles, about }: Props) {
+export default function Home({ stats, classes, chosen, questions, exams, trial, learn, battles, about, open }: Props) {
     const { auth, site, studyAI } = usePage<SharedProps>().props;
     const signedIn = !!auth.user;
     const [slug, setSlug] = useState(chosen);
@@ -453,7 +408,7 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                             chosen={current?.slug ?? ''}
                             onChoose={setSlug}
                             onText="text-white"
-                            className="mb-3 rounded-[28px] bg-paper p-3 text-paper-ink max-sm:[scrollbar-width:none] max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[&>*]:min-w-11"
+                            className={`mb-3 rounded-[28px] bg-paper p-3 text-paper-ink ${oneRow}`}
                         />
                         {rules.on && current && (
                             <TryCard
@@ -469,8 +424,6 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                 </section>
             </div>
 
-            {site.lab && <ScienceLab />}
-
             {current && (
                 <YourClass
                     classes={classes}
@@ -480,31 +433,23 @@ export default function Home({ stats, classes, chosen, questions, exams, trial, 
                     learn={learn}
                 />
             )}
-
-            <section id="account" className="scroll-mt-0">
-                <div className="relative isolate">
-                    <Stage scene="chess" input={null} className={backdrop} />
-                    <div className={`${veil} lg:-scale-x-100`} />
-                    <div
-                        className={`${over} min-h-[max(86svh,38rem)] pt-14 pb-8 lg:min-h-svh lg:items-end lg:justify-center`}
-                    >
-                        <div className="lg:w-[40%]">
-                            <h2 className={heading}>{t('With a free account, the fun part starts.')}</h2>
-                            <p className={lead}>{t('Play your friends, keep your streak, and see your rank.')}</p>
-                        </div>
-                    </div>
+            <OpenPages {...open} />
+            {site.lab && (
+                <div className="pt-10 lg:pt-16">
+                    <ScienceLab />
                 </div>
-                <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8 lg:py-16">
+            )}
+
+            <section id="account" className={`${part} scroll-mt-20 pt-10 lg:pt-16`}>
+                <h2 className={heading}>{t('With a free account, the fun part starts.')}</h2>
+                <p className="mt-3 max-w-2xl text-lg leading-relaxed text-pretty text-mute">
+                    {t('Play your friends, keep your streak, and see your rank.')}
+                </p>
+                <div className="mt-6">
                     <AccountTiles battles={battles} tutor={studyAI} />
-                    {!signedIn && (
-                        <div className="mt-4">
-                            <Compare rules={rules} />
-                        </div>
-                    )}
                 </div>
             </section>
-
-            <Honest title={title} questions={questions} />
+            <Honest />
             <Close signedIn={signedIn}>
                 <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-semibold">
                     <Link href="/for-parents" className="underline-offset-4 hover:underline">
