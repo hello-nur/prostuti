@@ -2,6 +2,7 @@ package feature_test
 
 import (
 	"net/url"
+	"strings"
 	"testing"
 
 	"go.laravel.com/db"
@@ -10,6 +11,8 @@ import (
 	"app/actions"
 	"app/database/factories"
 	"app/handlers/trials"
+	"app/look"
+	"app/models"
 	"app/settings"
 	"app/tests"
 )
@@ -66,6 +69,38 @@ func TestSignedInStudentsCanOpenTheFrontPage(t *testing.T) {
 	student := client.Create(factories.Student)
 
 	client.ActingAs(&student).Get("/").AssertOK().AssertInertia("Home")
+}
+
+// The picture is the largest thing on the screen, so the browser must ask for the right one, and only that, before the
+// scripts.
+func TestTheFrontPageAsksForItsPictureFirst(t *testing.T) {
+	client := tests.New(t)
+
+	page := client.Get("/").AssertOK()
+	picture := strings.Index(page.Body, `<link rel="preload" as="image" href="/images/home/desk/tall-day.webp" media="(max-width: 63.99rem) and (prefers-color-scheme: light)"`)
+	if script := strings.Index(page.Body, "resources/js/app.tsx"); picture < 0 || script >= 0 && script < picture {
+		t.Error("the picture is not asked for before the scripts")
+	}
+	page.AssertSee("tall-night.webp\" media=\"(max-width: 63.99rem) and (prefers-color-scheme: dark)")
+
+	student := client.Create(factories.Student, func(u *models.User) { u.Theme = new(look.Dark) })
+	client.ActingAs(&student).Get("/").AssertOK().
+		AssertSee(`href="/images/home/desk/tall-night.webp" media="(max-width: 63.99rem)"`).AssertDontSee(`tall-day.webp`)
+	client.ActingAs(&student).Get("/help").AssertOK().AssertDontSee(`as="image"`)
+}
+
+// Rounds come from a sample that is some minutes old.
+func TestAQuestionTakenDownLeavesTheRoundsAtOnce(t *testing.T) {
+	client := tests.New(t)
+	if got := len(startRound(t, client, "class=ssc&mode=quick").Questions); got != 5 {
+		t.Fatalf("got %d questions, want 5", got)
+	}
+	if _, err := db.Table("questions").Update(client.Context(), db.Values{"status": models.Draft}); err != nil {
+		t.Fatal(err)
+	}
+	if got := len(startRound(t, client, "class=ssc&mode=quick").Questions); got != 0 {
+		t.Errorf("got %d questions that were taken down", got)
+	}
 }
 
 func TestVisitorsPlayAFewRoundsADay(t *testing.T) {

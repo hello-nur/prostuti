@@ -58,7 +58,7 @@ type saved struct {
 
 // Classes are the classes and exams with enough published questions to try, youngest first.
 func Classes(ctx context.Context) ([]Class, error) {
-	list, err := cache.Remember(ctx, "home:classes", 10*time.Minute, loadClasses)
+	list, err := cache.Flexible(ctx, "home:classes", 10*time.Minute, 24*time.Hour, loadClasses)
 	if err != nil {
 		return nil, fmt.Errorf("load the front page's classes: %w", err)
 	}

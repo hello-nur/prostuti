@@ -1,7 +1,7 @@
 {{/* The same as components/Logo.tsx on a band. */}}
 <span class="inline-flex items-center gap-2 font-bold tracking-tight whitespace-nowrap text-band-ink">
-    {{if and .LogoURL .LogoDarkURL}}<img src="{{.LogoDarkURL}}" alt="{{if not .ShowName}}{{.NameEn}}{{end}}" class="h-9 w-auto max-w-40 max-sm:max-w-24 object-contain">
-    {{else if .LogoURL}}<img src="{{.LogoURL}}" alt="{{if not .ShowName}}{{.NameEn}}{{end}}" class="h-9 w-auto max-w-40 max-sm:max-w-24 rounded-lg bg-white object-contain p-1">
+    {{if and .LogoURL .LogoDarkURL}}<img src="{{.LogoDarkURL}}" loading="lazy" alt="{{if not .ShowName}}{{.NameEn}}{{end}}" class="h-9 w-auto max-w-40 max-sm:max-w-24 object-contain">
+    {{else if .LogoURL}}<img src="{{.LogoURL}}" loading="lazy" alt="{{if not .ShowName}}{{.NameEn}}{{end}}" class="h-9 w-auto max-w-40 max-sm:max-w-24 rounded-lg bg-white object-contain p-1">
     {{else}}<span class="grid size-8 place-items-center rounded-lg bg-paper text-base text-band" lang="bn">{{.Letters}}</span>{{end}}
     {{if or .ShowName (not .LogoURL)}}<span class="truncate {{if .LogoURL}}max-sm:max-w-19{{else}}max-sm:max-w-36{{end}}">{{.NameEn}}{{if ne .NameEn .NameBn}} <span class="font-normal text-band-mute{{if .LogoURL}} max-sm:hidden{{end}}" lang="bn">{{.NameBn}}</span>{{end}}</span>{{end}}
 </span>

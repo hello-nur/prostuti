@@ -125,6 +125,24 @@ Within 5 minutes the worker starts to cut each new file into single pages, one b
 
 The build puts a compressed copy (`.br` and `.gz`) beside every script and style in `public/build`, and the app sends that copy to browsers that read it, so nginx needs no setting for it. File names in `public/build/assets` change with their content, so browsers keep them for a year.
 
+Logos and icons (`/storage/site/`) are kept for a year too, because a new one gets a new name. Pictures in `public/images` keep their names and are kept for a week, so give a changed picture a new name when everyone must see it at once.
+
+nginx speaks HTTP/1.1 until it is told otherwise, and then a phone loads only six files at a time. Turn on HTTP/2, which loads them all together:
+
+```sh
+# 1. What is set now. A line with "http2" means it is on already.
+sudo grep -rnE 'listen[^;#]*443' /etc/nginx/sites-available /etc/nginx/conf.d
+# 2. Keep a copy, then add http2 to those lines.
+sudo cp -a /etc/nginx /root/nginx-before-http2
+sudo grep -rlE 'listen[^;#]*\b443 ssl' /etc/nginx/sites-available /etc/nginx/conf.d | sudo xargs -r sed -i -E '/http2/! s/(listen[^;#]*\b443 ssl)/\1 http2/'
+# 3. nginx loads the change only when the test passes.
+sudo nginx -t && sudo systemctl reload nginx
+# 4. Prints 2 when it works, 1.1 when it does not.
+curl -sI https://prostuti.tech -o /dev/null -w '%{http_version}\n'
+```
+
+To undo it: `sudo cp -a /root/nginx-before-http2/. /etc/nginx/ && sudo nginx -t && sudo systemctl reload nginx`. This form is for nginx 1.24, which Ubuntu 24.04 has; from 1.25.1 on, nginx prefers a line `http2 on;` in the `server` block. Caddy has HTTP/2 on by itself.
+
 ## Backups
 
 `deploy/backup.sh` writes a compressed `pg_dump` (`prostuti-YYYY-MM-DD-HHMM.dump`) and a copy of the uploaded pictures (`uploads-YYYY-MM-DD-HHMM.tar.gz`) to `BACKUP_DIR`, and deletes backups older than 14 days (`KEEP_DAYS`). It reads `DATABASE_URL` and `BACKUP_DIR` from `.env`. The admin Overview shows the newest `.dump` in `BACKUP_DIR` under **Site health**.
