@@ -189,9 +189,10 @@ func SavePaperDraft(ctx context.Context, p *PreparedPaper) (*models.QuestionPape
 	return &paper, nil
 }
 
-// AddPaperDraft sends the paper's waiting questions to the review queue, once its rights are authorized.
-func AddPaperDraft(ctx context.Context, paper models.QuestionPaper, by int64) (int, error) {
-	if paper.RightsStatus != models.PaperRightsAuthorized {
+// AddPaperDraft moves the paper's waiting questions to the question bank, once its rights are settled. They go to the review
+// queue, or with publish straight to students, except those whose answer is in doubt.
+func AddPaperDraft(ctx context.Context, paper models.QuestionPaper, by int64, publish bool) (int, error) {
+	if !paper.RightsStatus.Usable() {
 		return 0, ErrPaperRights
 	}
 	added := 0
@@ -207,6 +208,9 @@ func AddPaperDraft(ctx context.Context, paper models.QuestionPaper, by int64) (i
 		for i, q := range draft.Questions.V {
 			in := preparedInput(q, chapters[i])
 			in.CreatedBy, in.Sources = &by, []SourceInput{PaperSource(paper, q.Item)}
+			if publish && q.Doubt == "" {
+				in.Status = models.Published
+			}
 			if _, err := CreateQuestion(ctx, in); err != nil {
 				return fmt.Errorf("%s: %w", q.Item, err)
 			}

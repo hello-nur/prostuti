@@ -89,8 +89,8 @@ func Create(r *web.Request) *web.Response {
 		if err != nil {
 			return web.Fail(err)
 		}
-		if paper.RightsStatus != models.PaperRightsAuthorized {
-			return web.Invalid("paper_id", "Only authorized papers can be used to add questions.")
+		if !paper.RightsStatus.Usable() {
+			return web.Invalid("paper_id", "Settle the paper's rights before you add questions to it.")
 		}
 		sources = []actions.SourceInput{actions.PaperSource(paper, "")}
 	}

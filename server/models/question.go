@@ -144,9 +144,11 @@ type Question struct {
 	// PackID is the pack the question came in. HiddenWithPack is set while it is hidden only because its pack is.
 	PackID         *int64 `json:"pack_id"`
 	HiddenWithPack bool   `json:"-" db:",default"`
-	ReportCount    int    `json:"report_count" db:",default"`
-	AnsweredCount  int    `json:"answered_count" db:",default"`
-	CorrectCount   int    `json:"correct_count" db:",default"`
+	// HiddenWithPaper is set while it is hidden only because staff took down the past paper it came from.
+	HiddenWithPaper bool `json:"-" db:",default"`
+	ReportCount     int  `json:"report_count" db:",default"`
+	AnsweredCount   int  `json:"answered_count" db:",default"`
+	CorrectCount    int  `json:"correct_count" db:",default"`
 	// DifficultyLogit and Discrimination are measured nightly from students' answers once enough have answered.
 	DifficultyLogit *float64   `json:"difficulty_logit"`
 	Discrimination  *float64   `json:"discrimination"`
@@ -209,13 +211,13 @@ type QuestionSource struct {
 }
 
 // ShownSourceSQL is true for the rows of question_sources that students may see: a real exam's year with its board or
-// institution, or an exam that is known by its own name, from no paper or from one whose reuse rights are authorized.
+// institution, or an exam that is known by its own name, from no paper or from one that staff decided to use.
 const ShownSourceSQL = `question_sources.year is not null
 	and (question_sources.board is not null or question_sources.institution is not null
 		or question_sources.exam in ('BCS', 'Primary teacher', 'NTRCA', 'Cambridge O Level', 'Cambridge A Level',
 			'Edexcel International GCSE', 'Edexcel International A Level'))
 	and (question_sources.paper_id is null or exists (select 1 from question_papers p
-		where p.id = question_sources.paper_id and p.rights_status = 'authorized'))`
+		where p.id = question_sources.paper_id and p.rights_status in ('authorized', 'no_permission')))`
 
 type PaperRightsBasis string
 
@@ -224,7 +226,7 @@ const (
 	WrittenPermission PaperRightsBasis = "written_permission"
 	PublicDomain      PaperRightsBasis = "public_domain"
 	RightsHolderOwned PaperRightsBasis = "rights_holder_owned"
-	// RightsUnconfirmed is a paper that nobody has shown we may reuse. It cannot be authorized.
+	// RightsUnconfirmed is a paper that nobody has shown we may reuse. It cannot be authorized, only used with no permission.
 	RightsUnconfirmed PaperRightsBasis = "unconfirmed"
 )
 
@@ -234,7 +236,15 @@ const (
 	PaperRightsPending    PaperRightsStatus = "pending"
 	PaperRightsAuthorized PaperRightsStatus = "authorized"
 	PaperRightsDenied     PaperRightsStatus = "denied"
+	// PaperNoPermission is a paper that staff use although nobody gave permission.
+	PaperNoPermission PaperRightsStatus = "no_permission"
 )
+
+// UsablePaperRights are the statuses of papers that may have questions and be opened to students.
+var UsablePaperRights = []PaperRightsStatus{PaperRightsAuthorized, PaperNoPermission}
+
+// Usable is whether staff decided to use the paper, with permission or without.
+func (s PaperRightsStatus) Usable() bool { return slices.Contains(UsablePaperRights, s) }
 
 // PreparedQuestion is an MCQ typed up from a paper and solved, before it is in the question bank.
 type PreparedQuestion struct {
@@ -283,7 +293,7 @@ type QuestionPaper struct {
 	RightsReference  string            `json:"-"`
 	RightsStatus     PaperRightsStatus `json:"rights_status"`
 	RightsVerifiedAt *time.Time        `json:"rights_verified_at"`
-	// PublishedAt is when staff opened the whole paper to students, who see it while its rights are authorized.
+	// PublishedAt is when staff opened the whole paper to students, who see it while its rights status is usable.
 	PublishedAt *time.Time `json:"published_at"`
 	CreatedAt   time.Time  `json:"created_at"`
 	UpdatedAt   time.Time  `json:"updated_at"`

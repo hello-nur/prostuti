@@ -328,9 +328,6 @@ func TestAPackPreparesPastPapersThatStayClosedUntilTheirRightsAreAuthorized(t *t
 	}
 	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
 	at := fmt.Sprintf("/admin/question-papers/%d", prepared.ID)
-	client.ActingAs(&admin).From(at).Post(at+"/publication", nil)
-	client.AssertDatabaseMissing("question_sources", db.Values{"paper_id": prepared.ID})
-
 	form := url.Values{
 		"source_key": {prepared.SourceKey}, "exam": {"BCS"}, "institution": {"10th BCS"}, "year": {"1989"}, "whole": {"1"},
 		"track_id": {id(*prepared.TrackID)}, "name_en": {*prepared.NameEn}, "negative_mark": {"0.5"},
@@ -353,6 +350,25 @@ func TestAPackPreparesPastPapersThatStayClosedUntilTheirRightsAreAuthorized(t *t
 	}
 	if len(open) != 1 || open[0].ID != prepared.ID {
 		t.Fatalf("want only the authorized paper open, got %+v", open)
+	}
+
+	// One button opens the other paper too. Taking it down leaves the pack's questions in practice.
+	prepared, err = model.Query[models.QuestionPaper]().WhereEq("source_key", "bcs-40th-bcs-2019").First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	at = fmt.Sprintf("/admin/question-papers/%d", prepared.ID)
+	client.ActingAs(&admin).From(at).Post(at+"/publication", nil).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("question_papers", db.Values{"id": prepared.ID, "rights_status": models.PaperNoPermission, "rights_basis": models.RightsUnconfirmed})
+	if items, err := actions.PaperItems(client.Context(), prepared.ID); err != nil || len(items) != 2 {
+		t.Fatalf("want both questions on the paper, got %+v, %v", items, err)
+	}
+	client.ActingAs(&admin).From(at).Delete(at + "/publication").AssertRedirectBackWithoutErrors()
+	if open, err := actions.OpenPapers("").Count(client.Context()); err != nil || open != 1 {
+		t.Fatalf("want one paper open, got %d, %v", open, err)
+	}
+	if n, err := model.Query[models.Question]().WhereNotNull("pack_id").WhereEq("status", models.Published).Count(client.Context()); err != nil || n != 2 {
+		t.Fatalf("want the pack's questions still published, got %d, %v", n, err)
 	}
 }
 

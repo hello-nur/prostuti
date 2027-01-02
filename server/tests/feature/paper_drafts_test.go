@@ -12,6 +12,7 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/webtest"
 
+	"app/actions"
 	"app/database/factories"
 	"app/models"
 	"app/tests"
@@ -152,4 +153,73 @@ func TestAPreparedPaperIsCheckedWhole(t *testing.T) {
 	if n, err := model.Query[models.QuestionPaper]().Count(client.Context()); err != nil || n != 0 {
 		t.Fatalf("%d papers were saved, %v", n, err)
 	}
+}
+
+func TestOneButtonPublishesAPreparedPaperAndTakesItDown(t *testing.T) {
+	client := tests.New(t)
+	ctx := client.Context()
+	chapterOf(t, client, "hsc_acc", 1)
+	chapterOf(t, client, "ban", 1)
+	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	one := client.Create(factories.WithRole(models.AdminRole, models.Scope{Subjects: []string{"hsc_acc"}}))
+	student := client.Create(factories.Student)
+	client.ActingAs(&admin).From("/admin/question-papers").Upload("/admin/paper-drafts", nil, preparedPaper(t, nil))
+	paper, err := model.Query[models.QuestionPaper]().First(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list := "/admin/question-papers"
+	publication := fmt.Sprintf("%s/%d/publication", list, paper.ID)
+	set := func(values db.Values) {
+		t.Helper()
+		if _, err := db.Table("question_papers").WhereEq("id", paper.ID).Update(ctx, values); err != nil {
+			t.Fatal(err)
+		}
+	}
+	status := func(item string, want models.QuestionStatus) {
+		t.Helper()
+		client.AssertDatabaseHas("questions", db.Values{"stem": "Prepared " + item, "status": want})
+	}
+
+	client.ActingAs(&one).Post(publication, nil).AssertNotFound()
+	client.ActingAs(&student).Post(publication, nil).AssertForbidden()
+	set(db.Values{"rights_status": models.PaperRightsDenied})
+	client.ActingAs(&admin).From(list).Post(publication, nil).AssertRedirectBackWithErrors("paper")
+	set(db.Values{"rights_status": models.PaperRightsPending})
+	client.AssertDatabaseMissing("questions", db.Values{"stem": "Prepared MCQ 1"})
+
+	client.ActingAs(&admin).Get(list).AssertOK().AssertProp("papers.data.0.can_publish", true)
+	client.ActingAs(&admin).From(list).Post(publication, nil).AssertRedirectBackWithoutErrors()
+	client.AssertDatabaseHas("question_papers", db.Values{
+		"id": paper.ID, "rights_status": models.PaperNoPermission, "rights_basis": models.RightsUnconfirmed, "rights_reference": paper.RightsReference,
+	})
+	status("MCQ 1", models.Published)
+	status("MCQ 2", models.InReview) // Its answer is in doubt.
+	client.AssertDatabaseMissing("questions", db.Values{"reviewed_by": admin.ID})
+	client.AssertDatabaseCount("paper_drafts", 0)
+
+	page := fmt.Sprintf("/papers/%d", paper.ID)
+	client.ActingAs(&student).Get(page).AssertOK().AssertProp("questions.0.item", "MCQ 1").AssertProp("source.site", "example.test")
+	opened, err := model.Find[models.QuestionPaper](ctx, paper.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.Get(actions.PaperPath(opened)).AssertOK().AssertSee("Prepared MCQ 1").AssertDontSee("Prepared MCQ 2").AssertSee(`href="https://example.test/scan"`)
+
+	// Its details can be corrected without the rights being settled again.
+	form := url.Values{
+		"source_key": {paper.SourceKey}, "exam": {"Admission"}, "year": {"2025"}, "whole": {"true"}, "track_id": {id(*paper.TrackID)},
+		"institution": {"GST"}, "unit": {"C"}, "name_en": {"GST C, corrected"}, "source_url": {paper.SourceURL}, "source_hash": {paper.SourceHash},
+		"rights_basis": {string(models.WrittenPermission)}, "rights_reference": {"none"}, "rights_status": {string(models.PaperNoPermission)},
+	}
+	client.ActingAs(&admin).Put(fmt.Sprintf("%s/%d", list, paper.ID), form).AssertRedirectContains(list)
+	client.AssertDatabaseHas("question_papers", db.Values{"id": paper.ID, "name_en": "GST C, corrected", "rights_basis": models.RightsUnconfirmed})
+
+	client.ActingAs(&admin).From(list).Delete(publication).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&student).Get(page).AssertNotFound()
+	status("MCQ 1", models.Hidden)
+	client.ActingAs(&admin).From(list).Post(publication, nil).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&student).Get(page).AssertOK()
+	status("MCQ 1", models.Published)
+	status("MCQ 2", models.InReview)
 }

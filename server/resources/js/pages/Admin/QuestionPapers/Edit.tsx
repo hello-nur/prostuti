@@ -1,6 +1,7 @@
 import { siteName } from '@/lib/brand';
 import { Link, useForm } from '@inertiajs/react';
 import { type ReactNode, useState } from 'react';
+import { rightsText } from '@/components/PaperPublication';
 import AdminLayout from '@/layouts/AdminLayout';
 import type { Subject, Track } from '@/types';
 
@@ -324,7 +325,7 @@ export default function Edit({
                         error={errors.rights_status}
                         hint={
                             canPublish
-                                ? 'Questions can be added once this is authorized.'
+                                ? 'Authorized needs a permission. No permission means you use the paper at your own risk. Publishing a pending paper sets that by itself.'
                                 : 'A question reviewer manages reuse rights.'
                         }
                     >
@@ -344,7 +345,9 @@ export default function Edit({
                             }
                         >
                             {rightsStatuses.map((status) => (
-                                <option key={status}>{status}</option>
+                                <option key={status} value={status}>
+                                    {rightsText(status)}
+                                </option>
                             ))}
                         </select>
                     </Field>

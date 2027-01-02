@@ -474,9 +474,9 @@ func validatePaperSource(ctx context.Context, subjectID int64, source SourceInpu
 		return fmt.Errorf("load source paper: %w", err)
 	}
 	from := PaperSource(paper, source.PaperItem)
-	if paper.RightsStatus != models.PaperRightsAuthorized || (paper.SubjectID != nil && *paper.SubjectID != subjectID) ||
+	if !paper.RightsStatus.Usable() || (paper.SubjectID != nil && *paper.SubjectID != subjectID) ||
 		from.Exam != source.Exam || from.Board != source.Board || from.Year != source.Year {
-		return fmt.Errorf("source paper does not match this question or is not authorized")
+		return fmt.Errorf("source paper does not match this question or its rights are not settled")
 	}
 	taken, err := model.Query[models.QuestionSource]().WhereEq("paper_id", paper.ID).WhereEq("paper_item", source.PaperItem).Exists(ctx)
 	if err != nil {

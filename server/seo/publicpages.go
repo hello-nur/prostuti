@@ -193,7 +193,7 @@ func addLessons(ctx context.Context, add func(string, time.Time)) error {
 	return nil
 }
 
-// addPapers adds the past papers we may publish that have enough questions, and their list when there are any.
+// addPapers adds the past papers open to students that have enough questions, and their list when there are any.
 func addPapers(ctx context.Context, least int, add func(string, time.Time)) error {
 	papers, err := actions.OpenPapers("").With("subject").OrderByDesc("id").Get(ctx)
 	if err != nil {

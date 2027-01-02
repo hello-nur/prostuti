@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/url"
 	"regexp"
 	"slices"
 	"strconv"
@@ -19,8 +20,9 @@ import (
 )
 
 var (
-	ErrPaperRights = errors.New("the paper's reuse rights are not authorized yet")
-	ErrPaperEmpty  = errors.New("the paper has no published questions yet")
+	ErrPaperRights = errors.New("the paper's reuse rights are not settled yet")
+	ErrPaperDenied = errors.New("the paper's owner refused its reuse")
+	ErrPaperEmpty  = errors.New("the paper has no question that is ready for students")
 )
 
 // FirstPaperYear is the earliest year a past paper can be of.
@@ -31,7 +33,7 @@ func (p PackPaper) key() string {
 }
 
 // PreparePackPapers adds the past papers a pack names that the site does not have yet. Their reuse rights stay undecided,
-// so students see none of them until staff authorize and publish each one.
+// so students see none of them until staff publish each one.
 func PreparePackPapers(ctx context.Context, pack models.QuestionPack, papers []PackPaper) error {
 	for _, p := range papers {
 		key := p.key()
@@ -68,9 +70,9 @@ const waitsForPaper = `s.paper_id is null and s.paper_item is not null and s.exa
 	and (p.subject_id is null or q.subject_id = p.subject_id)
 	and not exists (select 1 from question_sources o where o.paper_id = p.id and o.paper_item = s.paper_item)`
 
-// FillPaper puts on an authorized paper the questions whose own sources already say they came in it, and where.
+// FillPaper puts on a paper whose rights are settled the questions whose own sources already say they came in it, and where.
 func FillPaper(ctx context.Context, paper models.QuestionPaper) error {
-	if paper.RightsStatus != models.PaperRightsAuthorized {
+	if !paper.RightsStatus.Usable() {
 		return nil
 	}
 	_, err := db.Exec(ctx, `update question_sources set paper_id = ? where id in (
@@ -83,7 +85,7 @@ func FillPaper(ctx context.Context, paper models.QuestionPaper) error {
 	return nil
 }
 
-// FillPackPapers puts a pack's questions on those of its papers that staff authorized before.
+// FillPackPapers puts a pack's questions on those of its papers whose rights staff settled before.
 func FillPackPapers(ctx context.Context, papers []PackPaper) error {
 	for _, p := range papers {
 		known, err := model.Query[models.QuestionPaper]().WhereEq("source_key", p.key()).Get(ctx)
@@ -189,11 +191,11 @@ func PaperName(p models.QuestionPaper) (en, bn string) {
 	return en, bn
 }
 
-// OpenPapers are the past papers students can open: published by staff, with authorized rights and at least one
+// OpenPapers are the past papers students can open: published by staff, with settled rights and at least one
 // published question. A track keeps those of its subjects and its own; "" keeps every group's.
 func OpenPapers(track string) *model.Builder[models.QuestionPaper] {
 	q := model.Query[models.QuestionPaper]().
-		WhereEq("rights_status", models.PaperRightsAuthorized).
+		WhereIn("rights_status", models.UsablePaperRights).
 		WhereNotNull("published_at").
 		WhereRaw(`exists (select 1 from question_sources s join questions q on q.id = s.question_id
 			where s.paper_id = question_papers.id and s.paper_item is not null and q.status = ?)`, models.Published)
@@ -276,23 +278,85 @@ func ComparePaperItems(a, b string) int {
 	return cmp.Or(cmp.Compare(ar, br), cmp.Compare(as, bs), cmp.Compare(an, bn), cmp.Compare(ax, bx))
 }
 
-// PublishPaper opens the whole paper to students.
-func PublishPaper(ctx context.Context, paper *models.QuestionPaper) error {
-	if paper.RightsStatus != models.PaperRightsAuthorized {
-		return ErrPaperRights
+// PublishPaper opens the whole paper to students, with its questions that wait and have no doubt about their answer. A paper
+// whose rights nobody settled is recorded as used with no permission. It returns how many questions students now see.
+func PublishPaper(ctx context.Context, paper *models.QuestionPaper, by int64) (int, error) {
+	if paper.RightsStatus == models.PaperRightsDenied {
+		return 0, ErrPaperDenied
 	}
-	items, err := PaperItems(ctx, paper.ID)
-	if err != nil {
-		return err
-	}
-	if len(items) == 0 {
-		return ErrPaperEmpty
-	}
-	if paper.PublishedAt != nil {
+	shown := 0
+	err := db.Transaction(ctx, func(ctx context.Context) error {
+		now := date.Now(ctx)
+		if !paper.RightsStatus.Usable() {
+			err := model.Update(ctx, paper, db.Values{
+				"rights_status": models.PaperNoPermission, "rights_basis": models.RightsUnconfirmed, "rights_verified_at": nil,
+			})
+			if err != nil {
+				return err
+			}
+		}
+		if err := FillPaper(ctx, *paper); err != nil {
+			return err
+		}
+		if _, err := AddPaperDraft(ctx, *paper, by, true); err != nil && !db.IsNotFound(err) {
+			return err
+		}
+		// No reviewer is noted, as nobody looked at each question. A pack's questions have their own check, which this does not skip.
+		_, err := db.Exec(ctx, `update questions set status = 'published', hidden_with_paper = false, updated_at = ?
+			where id in (select question_id from question_sources where paper_id = ? and paper_item is not null)
+				and (status = 'hidden' and hidden_with_paper
+					or status = 'review' and examiner_note is null and pack_id is null and report_count = 0)`, now, paper.ID)
+		if err != nil {
+			return fmt.Errorf("approve the paper's questions: %w", err)
+		}
+		items, err := PaperItems(ctx, paper.ID)
+		if err != nil {
+			return err
+		}
+		if shown = len(items); shown == 0 {
+			return ErrPaperEmpty
+		}
+		if paper.PublishedAt != nil {
+			return nil
+		}
+
+		return model.Update(ctx, paper, db.Values{"published_at": now})
+	})
+
+	return shown, err
+}
+
+// TakeDownPaper closes the paper to students. Without permission for it, its questions leave practice too, except those that
+// also came from somewhere else.
+func TakeDownPaper(ctx context.Context, paper *models.QuestionPaper) error {
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		if err := model.Update(ctx, paper, db.Values{"published_at": nil}); err != nil {
+			return err
+		}
+		if paper.RightsStatus == models.PaperRightsAuthorized {
+			return nil
+		}
+		_, err := db.Exec(ctx, `update questions set status = 'hidden', hidden_with_paper = true, updated_at = ?
+			where status = 'published' and origin = ? and pack_id is null
+				and id in (select question_id from question_sources where paper_id = ?)
+				and not exists (select 1 from question_sources o where o.question_id = questions.id and o.paper_id is distinct from ?)`,
+			date.Now(ctx), models.FromBoard, paper.ID, paper.ID)
+		if err != nil {
+			return fmt.Errorf("hide the paper's questions: %w", err)
+		}
+
 		return nil
+	})
+}
+
+// PaperOrigin is the site a paper we have no permission for was taken from, and its address. It is empty for other papers.
+func PaperOrigin(p models.QuestionPaper) (site, address string) {
+	from, err := url.Parse(p.SourceURL)
+	if err != nil || p.RightsStatus != models.PaperNoPermission {
+		return "", ""
 	}
 
-	return model.Update(ctx, paper, db.Values{"published_at": date.Now(ctx)})
+	return strings.TrimPrefix(from.Host, "www."), p.SourceURL
 }
 
 // PaperMinutes is how long a timed sitting lasts: the exam's own time, or a minute for each question.
