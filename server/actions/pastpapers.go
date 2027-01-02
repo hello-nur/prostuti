@@ -26,11 +26,15 @@ var (
 // FirstPaperYear is the earliest year a past paper can be of.
 const FirstPaperYear = 1970
 
+func (p PackPaper) key() string {
+	return Slugify(fmt.Sprintf("%s %s %d", p.Exam, p.Institution, p.Year), 110)
+}
+
 // PreparePackPapers adds the past papers a pack names that the site does not have yet. Their reuse rights stay undecided,
 // so students see none of them until staff authorize and publish each one.
 func PreparePackPapers(ctx context.Context, pack models.QuestionPack, papers []PackPaper) error {
 	for _, p := range papers {
-		key := Slugify(fmt.Sprintf("%s %s %d", p.Exam, p.Institution, p.Year), 110)
+		key := p.key()
 		known, err := model.Query[models.QuestionPaper]().WhereEq("source_key", key).Exists(ctx)
 		if err != nil {
 			return fmt.Errorf("find a pack's paper: %w", err)
@@ -58,24 +62,63 @@ func PreparePackPapers(ctx context.Context, pack models.QuestionPack, papers []P
 	return nil
 }
 
+// waitsForPaper are the sources s, of questions q, that say they came in paper p and where, but are not on it yet.
+const waitsForPaper = `s.paper_id is null and s.paper_item is not null and s.exam = p.exam and s.institution = p.institution and s.year = p.year
+	and s.board is not distinct from p.board and s.unit is not distinct from p.unit
+	and (p.subject_id is null or q.subject_id = p.subject_id)
+	and not exists (select 1 from question_sources o where o.paper_id = p.id and o.paper_item = s.paper_item)`
+
 // FillPaper puts on an authorized paper the questions whose own sources already say they came in it, and where.
 func FillPaper(ctx context.Context, paper models.QuestionPaper) error {
-	if paper.RightsStatus != models.PaperRightsAuthorized || paper.Institution == nil || paper.Year == nil {
+	if paper.RightsStatus != models.PaperRightsAuthorized {
 		return nil
 	}
 	_, err := db.Exec(ctx, `update question_sources set paper_id = ? where id in (
-			select min(s.id) from question_sources s join questions q on q.id = s.question_id
-			where s.paper_id is null and s.paper_item is not null and s.exam = ? and s.institution = ? and s.year = ?
-				and s.board is not distinct from ? and s.unit is not distinct from ?
-				and (cast(? as bigint) is null or q.subject_id = ?)
-				and not exists (select 1 from question_sources o where o.paper_id = ? and o.paper_item = s.paper_item)
-			group by s.paper_item)`,
-		paper.ID, paper.Exam, *paper.Institution, *paper.Year, paper.Board, paper.Unit, paper.SubjectID, paper.SubjectID, paper.ID)
+			select min(s.id) from question_sources s join questions q on q.id = s.question_id join question_papers p on p.id = ?
+			where `+waitsForPaper+` group by s.paper_item)`, paper.ID, paper.ID)
 	if err != nil {
 		return fmt.Errorf("fill the paper: %w", err)
 	}
 
 	return nil
+}
+
+// FillPackPapers puts a pack's questions on those of its papers that staff authorized before.
+func FillPackPapers(ctx context.Context, papers []PackPaper) error {
+	for _, p := range papers {
+		known, err := model.Query[models.QuestionPaper]().WhereEq("source_key", p.key()).Get(ctx)
+		if err != nil {
+			return fmt.Errorf("find a pack's paper: %w", err)
+		}
+		for _, paper := range known {
+			if err := FillPaper(ctx, paper); err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
+}
+
+// WaitingForPapers counts, by the paper's id, the questions that are ready for a paper but not on it: those FillPaper will put
+// there, and those typed up from it.
+func WaitingForPapers(ctx context.Context, paperIDs []int64) (map[int64]int, error) {
+	rows, err := db.Select[struct {
+		ID int64
+		N  int
+	}](ctx, `select p.id, cast(
+			(select count(distinct s.paper_item) from question_sources s join questions q on q.id = s.question_id where `+waitsForPaper+`)
+			+ coalesce((select jsonb_array_length(d.questions) from paper_drafts d where d.paper_id = p.id), 0) as integer) as n
+		from question_papers p where p.id = any(?)`, paperIDs)
+	if err != nil {
+		return nil, fmt.Errorf("count the questions that wait for papers: %w", err)
+	}
+	waiting := make(map[int64]int, len(rows))
+	for _, row := range rows {
+		waiting[row.ID] = row.N
+	}
+
+	return waiting, nil
 }
 
 // PaperSource is where a question on the paper appeared, for the question's own list of sources.

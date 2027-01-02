@@ -71,6 +71,8 @@ func TestAPreparedPaperWaitsForItsReuseRights(t *testing.T) {
 	page := fmt.Sprintf("/admin/question-papers/%d", paper.ID)
 	client.ActingAs(&admin).Get(page).AssertOK().AssertSee("Prepared MCQ 2").AssertSee("Two options may be right.")
 
+	client.ActingAs(&admin).Get("/admin/question-papers").AssertOK().AssertSee(`"waiting":2`)
+
 	// Nothing reaches the bank or the public while nobody has settled the rights.
 	client.ActingAs(&admin).From(page).Put(page+"/draft", nil).AssertRedirectBackWithErrors("paper")
 	client.Get("/past-papers").AssertOK().AssertDontSee("GST C Unit")

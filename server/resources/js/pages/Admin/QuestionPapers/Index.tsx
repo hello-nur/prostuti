@@ -17,6 +17,8 @@ interface Paper {
     rights_status: string;
     subject: Subject | null;
     sources_count: number | null;
+    /** Questions that are ready but not on the paper yet. */
+    waiting: number;
 }
 
 interface Filters {
@@ -158,7 +160,17 @@ export default function Index({
                                 <td className="p-3">
                                     <span className="chip bg-line text-ink">{paper.rights_status}</span>
                                 </td>
-                                <td className="p-3">{paper.sources_count ?? 0}</td>
+                                <td className="p-3">
+                                    {(paper.sources_count ?? 0) > 0 || paper.waiting === 0
+                                        ? (paper.sources_count ?? 0)
+                                        : null}
+                                    {paper.waiting > 0 && (
+                                        <span className="block whitespace-nowrap text-warn">
+                                            {paper.waiting} waiting
+                                            {paper.rights_status === 'authorized' ? '' : ' for rights'}
+                                        </span>
+                                    )}
+                                </td>
                                 <td className="p-3">
                                     {paper.published_at ? (
                                         <span className="chip bg-ok-soft text-ok">published</span>

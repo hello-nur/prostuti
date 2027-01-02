@@ -34,6 +34,18 @@ const packStep = 200
 // packTally counts what became of the questions of a step that were not added.
 type packTally struct{ repeats, unfit, explained, corrected int }
 
+// packHeld is a question that the import compares with. One the import adds has no id until its step is saved, only its note.
+type packHeld struct {
+	id   int64
+	note string
+}
+
+// packMet is a question the site already had, with the past exams the pack says it came in.
+type packMet struct {
+	packHeld
+	exams []actions.PackExam
+}
+
 type packPlace struct{ subjectID, chapterID int64 }
 
 func (j ImportPack) Handle(ctx context.Context) error {
@@ -77,10 +89,12 @@ func (j ImportPack) Handle(ctx context.Context) error {
 
 	// A pack lists its subjects one after another, so only one subject's questions are in memory at a time.
 	var bank *ai.Bank
+	var held []packHeld
 	var bankOf int64
 	for start := pack.Read; start < len(questions); start += packStep {
 		step := questions[start:min(start+packStep, len(questions))]
 		var inputs []actions.QuestionInput
+		var met []packMet
 		var tally packTally
 		for _, q := range step {
 			place, known := places[fmt.Sprintf("%s:%d", q.Subject, q.Chapter)]
@@ -119,17 +133,28 @@ func (j ImportPack) Handle(ctx context.Context) error {
 				continue
 			}
 			if bank == nil || bankOf != place.subjectID {
-				if bank, err = actions.SubjectQuestions(ctx, place.subjectID); err != nil {
+				var ids []int64
+				if bank, ids, err = actions.SubjectQuestions(ctx, place.subjectID); err != nil {
 					return err
+				}
+				held = make([]packHeld, len(ids))
+				for i, id := range ids {
+					held[i].id = id
 				}
 				bankOf = place.subjectID
 			}
 			asked := ai.Asked{Stem: in.Stem, Answer: in.Options[in.Correct]}
 			if bank.Has(asked) {
 				tally.repeats++
+				if len(q.Exams) > 0 {
+					if i := bank.Twin(asked); i >= 0 {
+						met = append(met, packMet{held[i], q.Exams})
+					}
+				}
 				continue
 			}
 			bank.Add(asked)
+			held = append(held, packHeld{note: in.SourceNote})
 			if q.Check {
 				in.Status = models.Draft
 			}
@@ -138,9 +163,12 @@ func (j ImportPack) Handle(ctx context.Context) error {
 			}
 			inputs = append(inputs, in)
 		}
-		if err := savePackStep(ctx, &pack, inputs, len(step), tally); err != nil {
+		if err := savePackStep(ctx, &pack, inputs, met, len(step), tally); err != nil {
 			return err
 		}
+	}
+	if err := actions.FillPackPapers(ctx, header.Papers); err != nil {
+		return err
 	}
 	if err := model.Update(ctx, &pack, db.Values{"status": models.BatchDone, "error": nil}); err != nil {
 		return err
@@ -149,7 +177,7 @@ func (j ImportPack) Handle(ctx context.Context) error {
 	return storage.Delete(ctx, pack.File())
 }
 
-func savePackStep(ctx context.Context, pack *models.QuestionPack, inputs []actions.QuestionInput, read int, tally packTally) error {
+func savePackStep(ctx context.Context, pack *models.QuestionPack, inputs []actions.QuestionInput, met []packMet, read int, tally packTally) error {
 	return db.Transaction(ctx, func(ctx context.Context) error {
 		// Updating the pack first holds its row, so it is not hidden or shown while questions go in.
 		_, err := db.Table("question_packs").WhereEq("id", pack.ID).Update(ctx, db.Values{
@@ -162,6 +190,18 @@ func savePackStep(ctx context.Context, pack *models.QuestionPack, inputs []actio
 		}
 		for _, in := range inputs {
 			if _, err := actions.CreateQuestion(ctx, in); err != nil {
+				return err
+			}
+		}
+		for _, m := range met {
+			if m.id == 0 {
+				added, err := model.Query[models.Question]().WhereEq("pack_id", pack.ID).WhereEq("source_note", m.note).First(ctx)
+				if err != nil {
+					return fmt.Errorf("find the question a pack repeats: %w", err)
+				}
+				m.id = added.ID
+			}
+			if err := actions.NotePackExams(ctx, m.id, m.exams); err != nil {
 				return err
 			}
 		}

@@ -168,23 +168,41 @@ func PackNote(pack models.QuestionPack, id string) string {
 }
 
 // SubjectQuestions holds the multiple-choice questions a subject has, whatever their status, so a repeat is found among them.
-// One that staff turned down stays out for good.
-func SubjectQuestions(ctx context.Context, subjectID int64) (*ai.Bank, error) {
+// One that staff turned down stays out for good. The ids are in the bank's order, and a merged question has that of the one kept.
+func SubjectQuestions(ctx context.Context, subjectID int64) (*ai.Bank, []int64, error) {
 	rows, err := db.Select[struct {
+		ID     int64  `db:"id"`
 		Stem   string `db:"stem"`
 		Answer string `db:"answer"`
-	}](ctx, `select q.stem, coalesce(o.text, '') as answer from questions q
+	}](ctx, `select coalesce(q.merged_into, q.id) as id, q.stem, coalesce(o.text, '') as answer from questions q
 		left join question_options o on o.question_id = q.id and o.is_correct
 		where q.subject_id = ? and q.type = ?`, subjectID, models.MCQ)
 	if err != nil {
-		return nil, fmt.Errorf("load the subject's questions: %w", err)
+		return nil, nil, fmt.Errorf("load the subject's questions: %w", err)
 	}
-	asked := make([]ai.Asked, len(rows))
+	asked, ids := make([]ai.Asked, len(rows)), make([]int64, len(rows))
 	for i, r := range rows {
+		ids[i] = r.ID
 		asked[i] = ai.Asked{Stem: r.Stem, Answer: r.Answer}
 	}
 
-	return ai.NewBank(asked), nil
+	return ai.NewBank(asked), ids, nil
+}
+
+// NotePackExams notes on a question the site already had the past exams that a pack says it came in, so it has their badge and
+// its place on their papers.
+func NotePackExams(ctx context.Context, questionID int64, exams []PackExam) error {
+	for _, x := range exams {
+		_, err := db.Exec(ctx, `insert into question_sources (question_id, exam, institution, year, paper_item)
+			select cast(? as bigint), ?, ?, cast(? as integer), ? where not exists (select 1 from question_sources
+				where question_id = ? and exam = ? and institution = ? and year = ? and paper_item is not null)`,
+			questionID, x.Exam, x.Institution, x.Year, optional(x.Item), questionID, x.Exam, x.Institution, x.Year)
+		if err != nil {
+			return fmt.Errorf("note a question's past exams: %w", err)
+		}
+	}
+
+	return nil
 }
 
 // ExplainPackQuestion adds the explanation of a question the pack brought earlier, or sends it to the reviewers when its

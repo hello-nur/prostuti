@@ -356,6 +356,58 @@ func TestAPackPreparesPastPapersThatStayClosedUntilTheirRightsAreAuthorized(t *t
 	}
 }
 
+func TestAPacksRepeatGetsItsBadgeAndPlaceOnThePaper(t *testing.T) {
+	client := tests.New(t)
+	queuetest.New(client)
+	paper := actions.PackPaper{Exam: "BCS", Institution: "40th BCS", Year: 2019, Track: "job-bcs", NameEn: "40th BCS", Hash: strings.Repeat("a", 64)}
+	on := func(q actions.PackQuestion, like, item string) actions.PackQuestion {
+		q.Options = packQuestion(like, "", false).Options
+		q.Exams = []actions.PackExam{{Exam: "BCS", Institution: "40th BCS", Year: 2019, Item: item}}
+		return q
+	}
+	known := packQuestion("1", "বাংলাদেশের জাতীয় ফুল কোনটি?", false)
+	addPack(t, client, known)
+	file := packFileWithPapers(t, []actions.PackPaper{paper},
+		on(packQuestion("2", "বাংলাদেশের জাতীয় ফুল কোনটি?", false), "1", "MCQ 1"),
+		// The same words with another answer are a repeat too, but not surely the paper's question.
+		on(packQuestion("3", "বাংলাদেশের জাতীয় ফুল কোনটি?", false), "3", "MCQ 2"),
+		on(packQuestion("4", "ম্যালেরিয়া পরজীবীর বাহক কোন মশকী বলে ধরা হয়?", false), "4", "MCQ 3"),
+		// This one repeats a question of the same file, in another place.
+		on(packQuestion("5", "ম্যালেরিয়া পরজীবীর বাহক কোন মশকী বলে ধরা হয়?", false), "4", "MCQ 4"),
+	)
+	if pack := addPackFile(t, client, file); pack.Added != 1 || pack.Repeats != 3 {
+		t.Fatalf("want one question added, got %+v", pack)
+	}
+	addPackFile(t, client, file)
+	client.AssertDatabaseCount("question_sources", 2)
+
+	prepared, err := model.Query[models.QuestionPaper]().First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	waiting, err := actions.WaitingForPapers(client.Context(), []int64{prepared.ID})
+	if err != nil || waiting[prepared.ID] != 2 {
+		t.Fatalf("want two questions waiting, got %v, %v", waiting, err)
+	}
+	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	client.ActingAs(&admin).Get("/admin/question-papers").AssertOK().AssertSee(`"waiting":2`)
+	client.ActingAs(&admin).Get(fmt.Sprintf("/admin/question-papers/%d", prepared.ID)).AssertOK().AssertSee(`"inBank":2`)
+
+	// A file that comes after the rights are authorized fills the paper itself.
+	if err := model.Update(client.Context(), &prepared, db.Values{"rights_status": models.PaperRightsAuthorized}); err != nil {
+		t.Fatal(err)
+	}
+	addPackFile(t, client, file)
+	items, err := actions.PaperItems(client.Context(), prepared.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(items) != 2 || items[0].Item != "MCQ 1" || items[1].Item != "MCQ 3" {
+		t.Fatalf("want both questions in their places, got %+v", items)
+	}
+	client.ActingAs(&admin).Get("/admin/question-papers").AssertOK().AssertSee(`"waiting":0`)
+}
+
 func TestTheAIExplainsQuestionsStudentsMissed(t *testing.T) {
 	client := tests.New(t)
 	queuetest.New(client)

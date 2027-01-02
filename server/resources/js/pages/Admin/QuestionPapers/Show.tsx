@@ -55,9 +55,12 @@ export default function Show({
     canImport,
     canPublish,
     prepared,
+    inBank,
 }: {
     paper: Paper;
     prepared: Prepared[];
+    /** Questions of the question bank that came in this exam and are not on the paper yet. */
+    inBank: number;
     canAddQuestions: boolean;
     canImport: boolean;
     canPublish: boolean;
@@ -102,7 +105,7 @@ export default function Show({
                     </p>
                     <p className="mt-1 text-mute">
                         {!authorized
-                            ? `Its reuse rights are ${paper.rights_status}. Authorize them in Edit paper first.`
+                            ? `Its reuse rights are ${paper.rights_status}. Authorize them in Edit paper first.${inBank > 0 ? ` ${inBank} ${inBank === 1 ? 'question' : 'questions'} in the question bank came in this exam and will be put here by themselves then.` : ''}`
                             : prepared.length > 0
                               ? 'Send the prepared questions below to the review queue next.'
                               : sources.length === 0
@@ -163,7 +166,10 @@ export default function Show({
 
             <section className="mt-6" data-list>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="text-lg font-semibold">Questions ({sources.length}) · প্রশ্ন</h2>
+                    <h2 className="text-lg font-semibold">
+                        Questions ({sources.length}
+                        {inBank > 0 && `, ${inBank} waiting`}) · প্রশ্ন
+                    </h2>
                     {canAddQuestions && (
                         <div className="flex flex-wrap gap-2">
                             {canImport && (

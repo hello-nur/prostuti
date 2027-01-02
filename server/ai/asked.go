@@ -77,6 +77,23 @@ func (b *Bank) Has(q Asked) bool {
 	return slices.ContainsFunc(near, func(i int) bool { return q.Repeats(b.questions[i]) })
 }
 
+// Twin is the place in the bank of the question most like q with the same right answer, or -1 when there is none.
+func (b *Bank) Twin(q Asked) int {
+	text := Normalize(q.Stem)
+	twin, best := -1, 0.0
+	for _, i := range append(b.words.near(strings.Fields(text)), b.grams.near(trigrams(text))...) {
+		other := b.questions[i]
+		if Normalize(q.Answer) != Normalize(other.Answer) || !q.Repeats(other) {
+			continue
+		}
+		if score := Similarity(q.Stem, other.Stem); score > best || (score == best && i < twin) {
+			twin, best = i, score
+		}
+	}
+
+	return twin
+}
+
 // overlap finds the sets that share enough of their members with another, by which sets each member is in.
 type overlap struct {
 	sets  map[string][]int
