@@ -1,6 +1,6 @@
 # The front page's 3D scenes
 
-These scripts made the files in `public/images/home/{desk,lab,hall,chess,book,earth}`. They are kept so that a scene can be changed and its light calculated again. The site does not run them.
+These scripts made the files in `public/images/home/{desk,lab,earth}`. They are kept so that a scene can be changed and its light calculated again. The site does not run them. The page no longer shows `hall`, `chess` and `book`, so only their scripts are here; their files and code are in the Git history before January 2027.
 
 - `scene.py` (the desk), `lab.py`, `hall.py`, `chess.py` and `book.py` build a room in Blender (`pip install bpy`). Run with `see` for a preview, or without for the desk. `kit.py` holds what they share.
 - `bake.py day|night` (desk) and `lab.py bake` and so on calculate the light. `enc.py` and `enc2.py` clean it and save it as pictures. The number each picture is divided by must match its strength in `resources/js/world/`.
