@@ -2,6 +2,7 @@ import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { usePages } from '@/components/Pager';
 import { useState } from 'react';
 import MathText from '@/components/MathText';
+import PaperPublication, { rightsText } from '@/components/PaperPublication';
 import AdminLayout from '@/layouts/AdminLayout';
 import type { Chapter, Subject } from '@/types';
 
@@ -72,8 +73,11 @@ export default function Show({
     const waiting = unapproved.filter((s) => !s.question!.examiner_note);
     const doubtful = unapproved.length - waiting.length;
     const ready = sources.filter((s) => s.question?.status === 'published' && s.paper_item).length;
-    const authorized = paper.rights_status === 'authorized';
-    const visible = authorized && !!paper.published_at && ready > 0;
+    const denied = paper.rights_status === 'denied';
+    // Questions that publishing puts on the paper.
+    const off = prepared.length + inBank;
+    const held = sources.filter((s) => s.question?.status === 'hidden').length;
+    const visible = canAddQuestions && !!paper.published_at && ready > 0;
     const url = `/admin/question-papers/${paper.id}`;
 
     return (
@@ -104,13 +108,15 @@ export default function Show({
                         {visible ? 'Students can open this paper' : 'Students cannot open this paper yet'}
                     </p>
                     <p className="mt-1 text-mute">
-                        {!authorized
-                            ? `Its reuse rights are ${paper.rights_status}. Authorize them in Edit paper first.${inBank > 0 ? ` ${inBank} ${inBank === 1 ? 'question' : 'questions'} in the question bank came in this exam and will be put here by themselves then.` : ''}`
-                            : prepared.length > 0
-                              ? 'Send the prepared questions below to the review queue next.'
-                              : sources.length === 0
-                                ? 'Add its questions next.'
-                                : `${ready} of ${sources.length} questions are approved. Students see only the approved ones.`}
+                        {denied
+                            ? 'Its owner refused, so it stays closed.'
+                            : sources.length + off === 0
+                              ? 'Add its questions next.'
+                              : off > 0
+                                ? `${off} ${off === 1 ? 'question is' : 'questions are'} ready and will go on the paper when you publish it.`
+                                : held > 0 && !paper.published_at
+                                  ? `It was taken down, and ${held} of its questions are hidden. Publish it to open it again.`
+                                  : `${ready} of ${sources.length} questions are approved. Students see only the approved ones.`}
                         {doubtful > 0 &&
                             ` ${doubtful} ${doubtful === 1 ? 'has' : 'have'} a note and must be opened and approved one by one.`}
                     </p>
@@ -140,29 +146,19 @@ export default function Show({
                             See as a student ↗
                         </a>
                     )}
-                    {canPublish &&
-                        (paper.published_at ? (
-                            <button
-                                type="button"
-                                className="btn-soft text-bad"
-                                onClick={() => router.delete(`${url}/publication`, { preserveScroll: true })}
-                            >
-                                Hide from students
-                            </button>
-                        ) : (
-                            <button
-                                type="button"
-                                className="btn-pri"
-                                disabled={!authorized || ready === 0}
-                                onClick={() => router.post(`${url}/publication`, {}, { preserveScroll: true })}
-                            >
-                                Publish the paper
-                            </button>
-                        ))}
+                    {canPublish && (
+                        <PaperPublication
+                            id={paper.id}
+                            name={paper.title_en}
+                            rights={paper.rights_status}
+                            published={!!paper.published_at}
+                            ready={sources.length + prepared.length + inBank > 0}
+                        />
+                    )}
                 </div>
             </section>
 
-            {prepared.length > 0 && <PreparedQuestions questions={prepared} authorized={authorized} url={url} />}
+            {prepared.length > 0 && <PreparedQuestions questions={prepared} usable={canAddQuestions} url={url} />}
 
             <section className="mt-6" data-list>
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -187,7 +183,7 @@ export default function Show({
                     <p className="card mt-3 p-5 text-sm text-mute">
                         {canAddQuestions
                             ? 'No questions yet. Paste all the MCQs at once with Import, or write them one by one. Creative questions are written one by one.'
-                            : 'No questions yet. They can be added once the reuse rights are authorized. Questions of a pack that came in this exam are put here by themselves then.'}
+                            : 'No questions yet. They can be added once Edit paper says how we may use it.'}
                     </p>
                 ) : (
                     <ol className="card mt-3 divide-y divide-line">
@@ -203,8 +199,8 @@ export default function Show({
             <details className="card mt-6 p-4">
                 <summary className="cursor-pointer font-semibold">Reuse rights and source</summary>
                 <div className="mt-3 grid gap-4 sm:grid-cols-2">
-                    <Detail label="Rights basis" value={paper.rights_basis.replaceAll('_', ' ')} />
-                    <Detail label="Rights status" value={paper.rights_status} />
+                    <Detail label="Rights basis" value={rightsText(paper.rights_basis)} />
+                    <Detail label="Rights status" value={rightsText(paper.rights_status)} />
                     <Detail label="Evidence" value={paper.rights_reference} />
                     <Detail label="Checked at" value={paper.rights_verified_at || 'Not checked'} />
                     <Detail label="Record key" value={paper.source_key} />
@@ -226,16 +222,8 @@ export default function Show({
     );
 }
 
-/** PreparedQuestions shows staff the questions that wait for the paper's reuse rights, with their answers. */
-function PreparedQuestions({
-    questions,
-    authorized,
-    url,
-}: {
-    questions: Prepared[];
-    authorized: boolean;
-    url: string;
-}) {
+/** PreparedQuestions shows staff the questions that wait to go on the paper, with their answers. */
+function PreparedQuestions({ questions, usable, url }: { questions: Prepared[]; usable: boolean; url: string }) {
     const [onlyDoubtful, setOnlyDoubtful] = useState(false);
     const [sending, setSending] = useState(false);
     const doubtful = questions.filter((q) => q.doubt);
@@ -247,30 +235,30 @@ function PreparedQuestions({
                 <div>
                     <h2 className="text-lg font-semibold">Prepared questions ({questions.length}) · তৈরি প্রশ্ন</h2>
                     <p className="mt-1 text-sm text-mute">
-                        Only staff see these.{' '}
-                        {authorized
-                            ? 'Send them to the review queue, then approve them.'
-                            : 'They can join the question bank once the reuse rights are authorized.'}
+                        Only staff see these. Publishing the paper opens them to students, except those with an answer
+                        to check.
                     </p>
                 </div>
-                <button
-                    type="button"
-                    className="btn-pri"
-                    disabled={!authorized || sending}
-                    onClick={() =>
-                        router.put(
-                            `${url}/draft`,
-                            {},
-                            {
-                                preserveScroll: true,
-                                onStart: () => setSending(true),
-                                onFinish: () => setSending(false),
-                            },
-                        )
-                    }
-                >
-                    Send {questions.length} to review
-                </button>
+                {usable && (
+                    <button
+                        type="button"
+                        className="btn-soft"
+                        disabled={sending}
+                        onClick={() =>
+                            router.put(
+                                `${url}/draft`,
+                                {},
+                                {
+                                    preserveScroll: true,
+                                    onStart: () => setSending(true),
+                                    onFinish: () => setSending(false),
+                                },
+                            )
+                        }
+                    >
+                        Send {questions.length} to review
+                    </button>
+                )}
             </div>
             {doubtful.length > 0 && (
                 <label className="mt-3 flex items-center gap-2 text-sm">

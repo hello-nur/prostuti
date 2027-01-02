@@ -1363,6 +1363,9 @@ export const bn = {
     '{0} written': '{0}টি লিখিত',
     '{0} minutes': '{0} মিনিট',
     '← Past papers': '← বিগত প্রশ্নপত্র',
+    'Source:': 'উৎস:',
+    'These questions belong to whoever set the exam. The answers and explanations are not official.':
+        'প্রশ্নগুলো যারা পরীক্ষা নিয়েছে তাদের। উত্তর ও ব্যাখ্যা অফিসিয়াল নয়।',
     'What to do with this paper': 'এই প্রশ্নপত্র দিয়ে কী করবে',
     'Sit with a timer': 'সময় ধরে পরীক্ষা দাও',
     '{0} questions in {1} minutes, answers at the end.': '{1} মিনিটে {0}টি প্রশ্ন, উত্তর শেষে।',

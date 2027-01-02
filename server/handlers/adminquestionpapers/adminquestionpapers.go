@@ -37,7 +37,7 @@ func (f *Filters) Rules() validation.Rules {
 		rule.Field(&f.Search, rule.Max(100)),
 		rule.Field(&f.Exam, rule.When(f.Exam != "", rule.In(models.SourceExams...))),
 		rule.Field(&f.Board, rule.When(f.Board != "", rule.In(models.Boards...))),
-		rule.Field(&f.Status, rule.When(f.Status != "", rule.In(string(models.PaperRightsPending), string(models.PaperRightsAuthorized), string(models.PaperRightsDenied)))),
+		rule.Field(&f.Status, rule.When(f.Status != "", rule.In(rightsStatusNames()...))),
 		rule.Field(&f.SubjectID, rule.Min(0)),
 	)
 }
@@ -56,6 +56,7 @@ type listedPaper struct {
 	SourcesCount *int                     `json:"sources_count"`
 	Waiting      int                      `json:"waiting"`
 	PublishedAt  *time.Time               `json:"published_at"`
+	CanPublish   bool                     `json:"can_publish"`
 }
 
 func Index(r *web.Request) *web.Response {
@@ -102,6 +103,16 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	access, err := models.CurrentUser(r).Access(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	scopes, everywhere := access.Scopes(permissions.QuestionsPublish)
+	mayPublish, err := actions.InSubjectScope(model.Query[models.QuestionPaper]().WhereIn("id", ids), "subject_id", scopes, everywhere).Pluck[int64](r, "id")
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	subjects, err := subjectsInUserScope(r)
 	if err != nil {
 		return web.Fail(err)
@@ -114,7 +125,7 @@ func Index(r *web.Request) *web.Response {
 			return listedPaper{
 				ID: p.ID, SourceKey: p.SourceKey, Name: name, Track: p.Track, PublishedAt: p.PublishedAt, Exam: p.Exam, Board: p.Board, Year: p.Year,
 				PaperCode: p.PaperCode, RightsStatus: p.RightsStatus, Subject: p.Subject,
-				SourcesCount: p.SourcesCount, Waiting: waiting[p.ID],
+				SourcesCount: p.SourcesCount, Waiting: waiting[p.ID], CanPublish: slices.Contains(mayPublish, p.ID),
 			}
 		}),
 		"filters": filters, "subjects": subjects,
@@ -203,8 +214,8 @@ func Show(r *web.Request) *web.Response {
 
 	return inertia.Render("Admin/QuestionPapers/Show", inertia.Props{
 		"paper":           viewPaper(&paper),
-		"canAddQuestions": paper.RightsStatus == models.PaperRightsAuthorized,
-		"canImport":       paper.RightsStatus == models.PaperRightsAuthorized && user.Can(r, permissions.QuestionsImport, target),
+		"canAddQuestions": paper.RightsStatus.Usable(),
+		"canImport":       paper.RightsStatus.Usable() && user.Can(r, permissions.QuestionsImport, target),
 		"canPublish":      canPublish,
 		"prepared":        prepared,
 		"inBank":          waiting[paper.ID] - len(prepared),
@@ -330,9 +341,7 @@ func (f *PaperForm) Rules() validation.Rules {
 			string(models.PublicDomain), string(models.RightsHolderOwned), string(models.RightsUnconfirmed),
 		)),
 		rule.Field(&f.RightsReference, rule.Required, rule.Max(2000)),
-		rule.Field(&f.RightsStatus, rule.When(f.RightsStatus != "", rule.In(
-			string(models.PaperRightsPending), string(models.PaperRightsAuthorized), string(models.PaperRightsDenied),
-		))),
+		rule.Field(&f.RightsStatus, rule.When(f.RightsStatus != "", rule.In(rightsStatusNames()...))),
 		rule.Field(&f.RightsVerifiedAt, rule.When(f.RightsStatus == string(models.PaperRightsAuthorized), rule.Required, rule.DateFormat(localTime)),
 			rule.When(f.RightsVerifiedAt != "", rule.DateFormat(localTime))),
 	)
@@ -345,6 +354,10 @@ func (f *PaperForm) values() (db.Values, *web.Response) {
 	}
 	if status == string(models.PaperRightsAuthorized) && f.RightsBasis == string(models.RightsUnconfirmed) {
 		return nil, web.Invalid("rights_basis", "Say why Prostuti may use this paper before you authorize it.")
+	}
+	basis := f.RightsBasis
+	if status == string(models.PaperNoPermission) {
+		basis = string(models.RightsUnconfirmed)
 	}
 	var verifiedAt *time.Time
 	if f.RightsVerifiedAt != "" {
@@ -386,7 +399,7 @@ func (f *PaperForm) values() (db.Values, *web.Response) {
 		"paper_code":         textPointer(f.PaperCode),
 		"source_url":         strings.TrimSpace(f.SourceURL),
 		"source_hash":        strings.ToLower(strings.TrimSpace(f.SourceHash)),
-		"rights_basis":       f.RightsBasis,
+		"rights_basis":       basis,
 		"rights_reference":   strings.TrimSpace(f.RightsReference),
 		"rights_status":      status,
 		"rights_verified_at": verifiedAt,
@@ -617,8 +630,18 @@ func paperRightsBases() []models.PaperRightsBasis {
 
 func paperRightsStatuses() []models.PaperRightsStatus {
 	return []models.PaperRightsStatus{
-		models.PaperRightsPending, models.PaperRightsAuthorized, models.PaperRightsDenied,
+		models.PaperRightsPending, models.PaperRightsAuthorized, models.PaperNoPermission, models.PaperRightsDenied,
 	}
+}
+
+func rightsStatusNames() []string {
+	statuses := paperRightsStatuses()
+	names := make([]string, len(statuses))
+	for i, status := range statuses {
+		names[i] = string(status)
+	}
+
+	return names
 }
 
 func sameText(value string, current *string) bool {
@@ -712,25 +735,30 @@ func Publish(r *web.Request) *web.Response {
 	if invalid != nil {
 		return invalid
 	}
-	switch err := actions.PublishPaper(r, &paper); {
-	case errors.Is(err, actions.ErrPaperRights):
-		return web.Invalid("paper", "Authorize the paper's reuse rights first.")
+	shown, err := actions.PublishPaper(r, &paper, models.CurrentUser(r).ID)
+	switch {
+	case errors.Is(err, actions.ErrPaperDenied):
+		return web.Invalid("paper", "Its owner refused. If that has changed, change the rights status in Edit paper.")
 	case errors.Is(err, actions.ErrPaperEmpty):
-		return web.Invalid("paper", "Approve at least one of the paper's questions first.")
+		return web.Invalid("paper", "This paper has no question that is ready. Add one or approve one first.")
 	case err != nil:
 		return web.Fail(err)
 	}
+	questions := "1 question"
+	if shown != 1 {
+		questions = fmt.Sprintf("%d questions", shown)
+	}
 
-	return published(r, &paper, "question_paper.published", "Students can open this paper now.")
+	return published(r, &paper, "question_paper.published", "Students can open this paper now, with "+questions+".")
 }
 
-// Unpublish takes a whole paper back from students. Its questions stay in chapter practice.
+// Unpublish takes a whole paper back from students.
 func Unpublish(r *web.Request) *web.Response {
 	paper, invalid := publishable(r)
 	if invalid != nil {
 		return invalid
 	}
-	if err := model.Update(r, &paper, db.Values{"published_at": nil}); err != nil {
+	if err := actions.TakeDownPaper(r, &paper); err != nil {
 		return web.Fail(err)
 	}
 
@@ -747,7 +775,7 @@ func publishable(r *web.Request) (models.QuestionPaper, *web.Response) {
 }
 
 func published(r *web.Request, paper *models.QuestionPaper, action, toast string) *web.Response {
-	if err := actions.Audit(r, action, "question_paper", paper.ID, map[string]any{"source_key": paper.SourceKey}); err != nil {
+	if err := actions.Audit(r, action, "question_paper", paper.ID, map[string]any{"source_key": paper.SourceKey, "rights_status": paper.RightsStatus}); err != nil {
 		return web.Fail(err)
 	}
 	inertia.Flash(r, "toast", toast)

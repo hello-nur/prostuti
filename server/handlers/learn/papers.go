@@ -175,6 +175,7 @@ func Paper(r *web.Request) *web.Response {
 		Path: path, Crumbs: append(slices.Clone(crumbs), seo.Crumb{Name: title, Path: path}), Thin: len(questions) < cfg.Search.MinQuestions,
 		Values: seo.Blanks{"paper": title, "paper_en": en, "questions": seo.Count(len(questions)), "minutes": seo.Count(minutes)},
 	})
+	site, address := actions.PaperOrigin(paper)
 	practise := "/register"
 	if signedIn(r) {
 		practise = links.Path(r, "/papers/"+strconv.FormatInt(paper.ID, 10))
@@ -189,7 +190,9 @@ func Paper(r *web.Request) *web.Response {
 		Timed, Minutes int
 		Bangla         bool
 		Practise       string
-	}{pageOf(r, crumbs...), title, words.Intro, questions, timed, minutes, lang.Of(r) == lang.Bangla, practise})
+		// Origin and OriginURL are where a paper without permission came from.
+		Origin, OriginURL string
+	}{pageOf(r, crumbs...), title, words.Intro, questions, timed, minutes, lang.Of(r) == lang.Bangla, practise, site, address})
 }
 
 func paperQuestionOf(q models.Question, item string, media func(*string) *string) paperQuestion {

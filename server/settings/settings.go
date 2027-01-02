@@ -486,7 +486,7 @@ type PublicPages struct {
 	Learn     PublicSection `json:"learn"`
 	Routines  PublicSection `json:"routines"`
 	Circulars PublicSection `json:"circulars"`
-	// Papers are the past papers we may publish, each on a page of its own.
+	// Papers are the past papers open to students, each on a page of its own.
 	Papers PublicSection `json:"papers"`
 }
 

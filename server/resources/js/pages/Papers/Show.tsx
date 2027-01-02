@@ -18,6 +18,7 @@ export default function Show({
     unfinished,
     practice,
     timed,
+    source,
 }: {
     paper: PastPaper;
     questions: (StudyCard & { item: string })[];
@@ -25,6 +26,8 @@ export default function Show({
     unfinished: Record<Mode, boolean>;
     practice: number;
     timed: number;
+    /** Where a paper we have no permission for came from. Its url is empty for other papers. */
+    source: { site: string; url: string };
 }) {
     const { shown, pager } = usePages(questions, 20);
     const [answers, setAnswers] = useState(false);
@@ -138,6 +141,22 @@ export default function Show({
                     ))}
                 </div>
                 {pager}
+                {source.url && (
+                    <p className="mt-6 text-sm text-mute">
+                        {t(
+                            'These questions belong to whoever set the exam. The answers and explanations are not official.',
+                        )}{' '}
+                        {t('Source:')}{' '}
+                        <a
+                            href={source.url}
+                            target="_blank"
+                            rel="noopener nofollow"
+                            className="text-pri hover:underline"
+                        >
+                            {source.site} ↗
+                        </a>
+                    </p>
+                )}
             </section>
         </AppLayout>
     );

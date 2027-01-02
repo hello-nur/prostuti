@@ -64,7 +64,7 @@ func linkedPaper(r *web.Request) (*paperInfo, error) {
 	if err != nil {
 		return nil, err
 	}
-	if paper.RightsStatus != models.PaperRightsAuthorized {
+	if !paper.RightsStatus.Usable() {
 		return nil, auth.DenyAsNotFound()
 	}
 	name, _ := actions.PaperName(paper)
@@ -134,8 +134,8 @@ func Store(r *web.Request) *web.Response {
 		if err != nil {
 			return web.Fail(err)
 		}
-		if p.RightsStatus != models.PaperRightsAuthorized {
-			return web.Invalid("paper_id", "Authorize the paper's reuse rights before adding questions.")
+		if !p.RightsStatus.Usable() {
+			return web.Invalid("paper_id", "Settle the paper's rights before you add questions to it.")
 		}
 		paper, source = &p, actions.PaperSource(p, "")
 	}

@@ -28,7 +28,7 @@ Nobody can promise first place. What we control: robots can read every public pa
 
 ## [x] G.5 Past papers and lessons without an account
 
-**Past papers:** `/past-papers` lists the papers we may publish, and each has a page with its questions and answers. A paper is there only while its rights are authorized, it is published, and it has published questions. Admin → Public pages switches these pages on or off.
+**Past papers:** `/past-papers` lists the past papers that staff published, and each has a page with its questions and answers. A paper is there only while it is published, its rights are authorized or recorded as no permission, and it has published questions. Admin → Public pages switches these pages on or off.
 
 **Lessons:** a chapter whose own text is published has a page with its opening and first lessons, at the chapter's address followed by `/lesson`. Admin → Search and AI → Rules and robots sets how many lessons are free (2 at first, 0 closes the pages). The textbook's pages are never shown there.
 

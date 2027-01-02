@@ -81,9 +81,9 @@ func Update(r *web.Request) *web.Response {
 	if denied := adminquestionpapers.CanManageSubject(r, adminquestionpapers.SubjectID(paper)); denied != nil {
 		return denied
 	}
-	added, err := actions.AddPaperDraft(r, paper, models.CurrentUser(r).ID)
+	added, err := actions.AddPaperDraft(r, paper, models.CurrentUser(r).ID, false)
 	if errors.Is(err, actions.ErrPaperRights) {
-		return web.Invalid("paper", "Authorize the paper's reuse rights first.")
+		return web.Invalid("paper", "Settle the paper's rights first, or publish it.")
 	}
 	if err != nil {
 		return web.Fail(err)

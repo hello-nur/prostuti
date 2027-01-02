@@ -412,6 +412,7 @@ with sync_playwright() as p:
     page.once("dialog", lambda d: d.accept())
     page.get_by_role("button", name="Approve 2 waiting").click()
     expect(page.get_by_text("2 of 2 questions are approved")).to_be_visible()
+    page.once("dialog", lambda d: d.accept())
     page.get_by_role("button", name="Publish the paper").click()
     expect(page.get_by_text("Students can open this paper", exact=True)).to_be_visible()
     shot(page, "22c-admin-paper")

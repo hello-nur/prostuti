@@ -21,7 +21,7 @@ type BankFilters struct {
 func BankQuestions(version string, subjectIDs []int64, f BankFilters) *model.Builder[models.Question] {
 	sources := db.Table("question_sources").
 		Join("question_papers", "question_papers.id", "=", "question_sources.paper_id").
-		WhereEq("question_papers.rights_status", models.PaperRightsAuthorized).
+		WhereIn("question_papers.rights_status", models.UsablePaperRights).
 		Select("question_sources.question_id")
 	if f.Board != "" {
 		sources = sources.WhereEq("question_sources.board", f.Board)
@@ -111,7 +111,7 @@ func BankYears(ctx context.Context, subjectIDs []int64, board string) ([]int, er
 		WhereIn("questions.subject_id", subjectIDs).
 		WhereEq("questions.status", models.Published).
 		WhereEq("questions.origin", models.FromBoard).
-		WhereEq("question_papers.rights_status", models.PaperRightsAuthorized).
+		WhereIn("question_papers.rights_status", models.UsablePaperRights).
 		WhereNotNull("question_sources.year").
 		WhereRaw(models.VersionSQL("questions"), models.StudyVersion(ctx)).
 		Distinct()

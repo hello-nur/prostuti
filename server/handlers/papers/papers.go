@@ -315,10 +315,12 @@ func Show(r *web.Request) *web.Response {
 		unfinished[mode] = open != nil
 	}
 	info[0].Minutes = actions.PaperMinutes(&paper, timed)
+	site, address := actions.PaperOrigin(paper)
 
 	return inertia.Render("Papers/Show", inertia.Props{
 		"paper": info[0], "questions": questions, "attempts": attempts, "unfinished": unfinished,
 		"practice": practice, "timed": timed, "reasons": models.ReportReasons,
+		"source": map[string]string{"site": site, "url": address},
 	})
 }
 

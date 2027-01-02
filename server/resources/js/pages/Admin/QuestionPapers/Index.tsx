@@ -1,6 +1,7 @@
-import { Link, router, useForm } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import Pager from '@/components/Pager';
+import PaperPublication, { rightsText } from '@/components/PaperPublication';
 import AdminLayout from '@/layouts/AdminLayout';
 import type { Paginated, Subject } from '@/types';
 
@@ -19,6 +20,7 @@ interface Paper {
     sources_count: number | null;
     /** Questions that are ready but not on the paper yet. */
     waiting: number;
+    can_publish: boolean;
 }
 
 interface Filters {
@@ -44,6 +46,7 @@ export default function Index({
     boards: string[];
     rightsStatuses: string[];
 }) {
+    const errors = usePage().props.errors as Record<string, string | undefined>;
     const [search, setSearch] = useState(filters.search ?? '');
     const apply = (changes: Partial<Filters>) => {
         const next = { ...filters, ...changes };
@@ -57,8 +60,8 @@ export default function Index({
                 <div>
                     <h1 className="text-2xl font-bold">Past papers · বিগত প্রশ্নপত্র</h1>
                     <p className="mt-1 text-sm text-mute">
-                        Add a paper and its reuse rights, add its questions, then publish it. Students then read,
-                        practise or sit the whole paper under Study → Past papers.
+                        Publish opens a paper to everyone, and Hide takes it down again. Students read, practise or sit
+                        the whole paper under Study → Past papers.
                     </p>
                 </div>
                 <div className="flex flex-wrap items-start gap-2">
@@ -111,7 +114,9 @@ export default function Index({
                 >
                     <option value="">All rights statuses</option>
                     {rightsStatuses.map((status) => (
-                        <option key={status}>{status}</option>
+                        <option key={status} value={status}>
+                            {rightsText(status)}
+                        </option>
                     ))}
                 </select>
                 <select
@@ -128,6 +133,7 @@ export default function Index({
                 </select>
             </form>
 
+            {errors.paper && <p className="mt-4 text-bad">{errors.paper}</p>}
             <div className="card mt-4 overflow-x-auto">
                 <table className="w-full min-w-[760px] text-left text-sm">
                     <thead className="border-b border-line text-xs uppercase text-mute">
@@ -158,7 +164,7 @@ export default function Index({
                                     {paper.subject?.name_en ?? `Several, ${paper.track?.name_en ?? 'every group'}`}
                                 </td>
                                 <td className="p-3">
-                                    <span className="chip bg-line text-ink">{paper.rights_status}</span>
+                                    <span className="chip bg-line text-ink">{rightsText(paper.rights_status)}</span>
                                 </td>
                                 <td className="p-3">
                                     {(paper.sources_count ?? 0) > 0 || paper.waiting === 0
@@ -167,7 +173,6 @@ export default function Index({
                                     {paper.waiting > 0 && (
                                         <span className="block whitespace-nowrap text-warn">
                                             {paper.waiting} waiting
-                                            {paper.rights_status === 'authorized' ? '' : ' for rights'}
                                         </span>
                                     )}
                                 </td>
@@ -179,19 +184,31 @@ export default function Index({
                                     )}
                                 </td>
                                 <td className="p-3">
-                                    <Link
-                                        href={`/admin/question-papers/${paper.id}/edit`}
-                                        className="text-pri hover:underline"
-                                    >
-                                        Edit
-                                    </Link>
+                                    <div className="flex items-start gap-4 whitespace-nowrap">
+                                        <Link
+                                            href={`/admin/question-papers/${paper.id}/edit`}
+                                            className="text-pri hover:underline"
+                                        >
+                                            Edit
+                                        </Link>
+                                        {paper.can_publish && (
+                                            <PaperPublication
+                                                id={paper.id}
+                                                name={paper.name}
+                                                rights={paper.rights_status}
+                                                published={!!paper.published_at}
+                                                ready={(paper.sources_count ?? 0) + paper.waiting > 0}
+                                                small
+                                            />
+                                        )}
+                                    </div>
                                 </td>
                             </tr>
                         ))}
                         {papers.data.length === 0 && (
                             <tr>
                                 <td colSpan={7} className="p-8 text-center text-mute">
-                                    No papers added yet. Add the source and rights evidence to start.
+                                    No papers added yet. Add one to start.
                                 </td>
                             </tr>
                         )}
