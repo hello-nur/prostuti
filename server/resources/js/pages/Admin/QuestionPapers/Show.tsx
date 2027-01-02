@@ -181,7 +181,7 @@ export default function Show({
                     <p className="card mt-3 p-5 text-sm text-mute">
                         {canAddQuestions
                             ? 'No questions yet. Paste all the MCQs at once with Import, or write them one by one. Creative questions are written one by one.'
-                            : 'No questions yet. They can be added once the reuse rights are authorized.'}
+                            : 'No questions yet. They can be added once the reuse rights are authorized. Questions of a pack that came in this exam are put here by themselves then.'}
                     </p>
                 ) : (
                     <ol className="card mt-3 divide-y divide-line">

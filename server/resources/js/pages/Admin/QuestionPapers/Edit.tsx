@@ -163,7 +163,7 @@ export default function Edit({
                         <input
                             className="field"
                             type="number"
-                            min={1990}
+                            min={1970}
                             max={2100}
                             value={data.year}
                             onChange={(e) => setData('year', e.target.value ? Number(e.target.value) : '')}

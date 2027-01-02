@@ -23,6 +23,61 @@ var (
 	ErrPaperEmpty  = errors.New("the paper has no published questions yet")
 )
 
+// FirstPaperYear is the earliest year a past paper can be of.
+const FirstPaperYear = 1970
+
+// PreparePackPapers adds the past papers a pack names that the site does not have yet. Their reuse rights stay undecided,
+// so students see none of them until staff authorize and publish each one.
+func PreparePackPapers(ctx context.Context, pack models.QuestionPack, papers []PackPaper) error {
+	for _, p := range papers {
+		key := Slugify(fmt.Sprintf("%s %s %d", p.Exam, p.Institution, p.Year), 110)
+		known, err := model.Query[models.QuestionPaper]().WhereEq("source_key", key).Exists(ctx)
+		if err != nil {
+			return fmt.Errorf("find a pack's paper: %w", err)
+		}
+		if known {
+			continue
+		}
+		paper := models.QuestionPaper{
+			SourceKey: key, Exam: p.Exam, Institution: &p.Institution, Year: &p.Year, NameEn: &p.NameEn, NameBn: optional(p.NameBn),
+			NegativeMark: p.NegativeMark, SourceURL: pack.URL, SourceHash: p.Hash, RightsBasis: models.OpenLicense,
+			RightsReference: pack.Credit, RightsStatus: models.PaperRightsPending,
+		}
+		if p.Track != "" {
+			track, err := model.Query[models.Track]().WhereEq("slug", p.Track).First(ctx)
+			if err != nil {
+				return fmt.Errorf("find the group of a pack's paper: %w", err)
+			}
+			paper.TrackID = &track.ID
+		}
+		if err := model.Create(ctx, &paper); err != nil {
+			return fmt.Errorf("prepare a pack's paper: %w", err)
+		}
+	}
+
+	return nil
+}
+
+// FillPaper puts on an authorized paper the questions whose own sources already say they came in it, and where.
+func FillPaper(ctx context.Context, paper models.QuestionPaper) error {
+	if paper.RightsStatus != models.PaperRightsAuthorized || paper.Institution == nil || paper.Year == nil {
+		return nil
+	}
+	_, err := db.Exec(ctx, `update question_sources set paper_id = ? where id in (
+			select min(s.id) from question_sources s join questions q on q.id = s.question_id
+			where s.paper_id is null and s.paper_item is not null and s.exam = ? and s.institution = ? and s.year = ?
+				and s.board is not distinct from ? and s.unit is not distinct from ?
+				and (cast(? as bigint) is null or q.subject_id = ?)
+				and not exists (select 1 from question_sources o where o.paper_id = ? and o.paper_item = s.paper_item)
+			group by s.paper_item)`,
+		paper.ID, paper.Exam, *paper.Institution, *paper.Year, paper.Board, paper.Unit, paper.SubjectID, paper.SubjectID, paper.ID)
+	if err != nil {
+		return fmt.Errorf("fill the paper: %w", err)
+	}
+
+	return nil
+}
+
 // PaperSource is where a question on the paper appeared, for the question's own list of sources.
 func PaperSource(p models.QuestionPaper, item string) SourceInput {
 	in := SourceInput{Exam: p.Exam, PaperID: p.ID, PaperItem: item}

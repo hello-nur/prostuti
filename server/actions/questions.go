@@ -281,10 +281,11 @@ func (in *QuestionInput) checkSources() error {
 		if s.Exam == "" {
 			return fmt.Errorf("source %d needs an exam, such as SSC", i+1)
 		}
-		if s.Year != 0 && (s.Year < 1990 || s.Year > 2100) {
+		if s.Year != 0 && (s.Year < FirstPaperYear || s.Year > 2100) {
 			return fmt.Errorf("source %d has an impossible year %d", i+1, s.Year)
 		}
-		if s.PaperID == 0 && s.PaperItem != "" {
+		// A place on a paper the site does not have yet is kept when the source says which paper, as FillPaper uses it later.
+		if s.PaperID == 0 && s.PaperItem != "" && (s.Institution == "" || s.Year == 0) {
 			return fmt.Errorf("source %d needs a linked paper for its item number", i+1)
 		}
 	}
