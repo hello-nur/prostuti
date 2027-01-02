@@ -201,7 +201,9 @@
       "hsc_che",
       "hsc_phy",
       "eng",
-      "gk_bd"
+      "gk_bd",
+      "gk_int",
+      "med_hum"
      ]
     },
     {
@@ -2590,6 +2592,18 @@
     "Part 1: introduction and interview",
     "Part 2: long turn (cue card)",
     "Part 3: discussion"
+   ]
+  },
+  {
+   "slug": "med_hum",
+   "name_en": "Medical Aptitude & Human Qualities",
+   "name_bn": "পেশাগত দক্ষতা ও মানবিক গুণাবলি",
+   "icon": "🩺",
+   "chapters": [
+    "সহমর্মিতা ও সেবার মনোভাব",
+    "সততা ও নৈতিক সিদ্ধান্ত",
+    "যোগাযোগ ও দলগত কাজ",
+    "চাপ সামলানো ও পেশাদার আচরণ"
    ]
   }
  ]

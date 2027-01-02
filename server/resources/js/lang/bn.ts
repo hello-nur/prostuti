@@ -1297,6 +1297,8 @@ export const bn = {
     '■ Stop ({0}s / {1}s)': '■ থামাও ({0} / {1} সেকেন্ড)',
     'Exam calendar': 'পরীক্ষার ক্যালেন্ডার',
     Admission: 'ভর্তি প্রস্তুতি',
+    'Medical and dental': 'মেডিকেল ও ডেন্টাল',
+    'MBBS and BDS: mock test, past questions, seats': 'এমবিবিএস ও বিডিএস: মক টেস্ট, বিগত প্রশ্ন, আসন',
     'University units, past questions, mock tests and dates': 'বিশ্ববিদ্যালয়ের ইউনিট, বিগত প্রশ্ন, মক টেস্ট ও তারিখ',
     'Admission and job exam dates, with reminders': 'ভর্তি ও চাকরির পরীক্ষার তারিখ, রিমাইন্ডারসহ',
     'Dates to apply, print your admit card, sit the exam and see the result.':

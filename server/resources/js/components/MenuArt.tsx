@@ -27,6 +27,11 @@ const pictures: Record<string, string> = {
         '<circle cx="32" cy="20" r="3.5" fill="#fff"/>' +
         '<circle cx="48" cy="46" r="10" fill="#22b07d"/>' +
         '<path d="M43.5 46l3 3.5 6-6.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+    '/admission/medical':
+        '<path d="M32 58 9 35a14 14 0 0 1 20-20l3 3 3-3a14 14 0 0 1 20 20z" fill="#ef476f"/>' +
+        '<path d="M32 24v20M22 34h20" stroke="#fff" stroke-width="7" stroke-linecap="round"/>' +
+        '<circle cx="50" cy="50" r="9" fill="#3a6df0"/>' +
+        '<path d="M46 50l3 3.500 5.500-6" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
     '/books':
         '<rect x="12" y="7" width="40" height="50" rx="6" fill="#178a5e"/>' +
         '<rect x="12" y="7" width="9" height="50" rx="4" fill="#0f6b48"/>' +

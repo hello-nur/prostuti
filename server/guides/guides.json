@@ -53,6 +53,24 @@
         ]
     },
     {
+        "slug": "medical",
+        "practice": "/learn/admission/med",
+        "title_bn": "মেডিকেল ও ডেন্টাল ভর্তি পরীক্ষার গাইড",
+        "title_en": "Medical and dental admission guide",
+        "description_bn": "এমবিবিএস ও বিডিএস ভর্তি পরীক্ষার নম্বর বণ্টন, সময়, যোগ্যতা, মেধা স্কোরের হিসাব, সরকারি আসন আর প্রস্তুতির উপায়।",
+        "description_en": "Marks, time, eligibility, merit score and government seats in the MBBS and BDS admission test, and how to prepare.",
+        "sources": [
+            {
+                "name": "Directorate General of Medical Education (official)",
+                "link": "https://dgme.gov.bd/"
+            },
+            {
+                "name": "MBBS and BDS admission, Teletalk (official)",
+                "link": "https://dgme.teletalk.com.bd/"
+            }
+        ]
+    },
+    {
         "slug": "bcs",
         "practice": "/learn/jobs/job-bcs",
         "title_bn": "বিসিএস পরীক্ষার গাইড",

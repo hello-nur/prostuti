@@ -1,0 +1,26 @@
+# mcq 2
+@ AFMC 2018
+নাইট্রোজেন সংবন্ধন করে নিচের কোনটি?
+* সবগুলো
+- Azotobacter
+- Pseudomonas
+- Clostridium
+= Azotobacter, Pseudomonas ও Clostridium তিনটিই বাতাসের নাইট্রোজেন সংবন্ধন করতে পারে।
+
+# mcq 3
+@ AFMC 2018
+কোনটি বহুরূপী ব্যাকটেরিয়া?
+* Rhizobium
+- Vibrio cholerae
+- Bacillus albus
+- Stella
+= Rhizobium পরিবেশভেদে আকার বদলায়, তাই এটি বহুরূপী। Vibrio কমা আকৃতির আর Stella তারকাকার।
+
+# mcq 2
+@ BDS 2024
+কোন ব্যাকটেরিয়া ভিটামিন উৎপন্ন করে?
+* Escherichia
+- Pseudomonas
+- Agrobacterium
+- Rhizobium
+= অন্ত্রের Escherichia coli ভিটামিন কে ও কিছু বি ভিটামিন তৈরি করে।

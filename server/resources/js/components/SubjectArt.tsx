@@ -237,6 +237,13 @@ const ART: Record<string, Drawing> = {
                 '<rect x="28" y="52" width="28" height="28" rx="5" fill="#3a86ff"/><circle cx="42" cy="52" r="6" fill="#3a86ff"/>' +
                 '<g transform="rotate(14 82 70)"><rect x="68" y="56" width="28" height="28" rx="5" fill="#ffbe0b"/><circle cx="68" cy="70" r="6" fill="#f2eaff"/></g>',
         ),
+    care: () =>
+        W(
+            '#ffe9ee',
+            '<path d="M60 78 31 49a17 17 0 0 1 24-24l5 5 5-5a17 17 0 0 1 24 24z" fill="#ef476f"/>' +
+                '<path d="M60 38v22M49 49h22" stroke="#fff" stroke-width="7" stroke-linecap="round"/>' +
+                '<circle cx="101" cy="22" r="5" fill="#ffb627"/><circle cx="20" cy="72" r="4" fill="#06d6a0"/>',
+        ),
 };
 
 const MAP: Record<string, string> = {
@@ -261,6 +268,7 @@ const MAP: Record<string, string> = {
     int: 'globe',
     sci: 'tubes',
     mental: 'puzzle',
+    med_hum: 'care',
 };
 const BOOK: Record<string, [string, string, string]> = {
     ban: ['অ', '#d6336c', '#ffe8ef'],

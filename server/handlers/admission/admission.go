@@ -144,6 +144,10 @@ func Show(r *web.Request) *web.Response {
 		_, title := actions.PaperName(p)
 		own[i] = ownPaper{ID: p.ID, Title: title, Year: p.Year}
 	}
+	real, err := pastQuestions(r, unit, subjects)
+	if err != nil {
+		return web.Fail(err)
+	}
 	exams, err := exams(r, user.ID, unit.ID)
 	if err != nil {
 		return web.Fail(err)
@@ -155,7 +159,7 @@ func Show(r *web.Request) *web.Response {
 
 	return inertia.Render("Admission/Show", inertia.Props{
 		"unit": unit, "fits": slices.Contains(unit.Tracks.V, user.TrackSlug()), "subjects": subjects, "mastery": mastery,
-		"sessions": years, "likely": likely(years), "papers": own, "exams": exams, "today": actions.Today(r).Format(time.DateOnly), "max": maxQuestions,
+		"sessions": years, "likely": likely(years), "past": real, "papers": own, "exams": exams, "today": actions.Today(r).Format(time.DateOnly), "max": maxQuestions,
 	})
 }
 

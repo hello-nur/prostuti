@@ -35,6 +35,10 @@ var templates = []template{
 	}},
 	{"ielts-reading", "ielts-academic", "IELTS Reading practice test", "আইইএলটিএস রিডিং প্র্যাকটিস টেস্ট", 60, 0, []part{{"ielts_reading", 40, 0, 0}}},
 	{"ielts-listening", "ielts-academic", "IELTS Listening practice test", "আইইএলটিএস লিসেনিং প্র্যাকটিস টেস্ট", 30, 0, []part{{"ielts_listening", 40, 0, 0}}},
+	// The 2026-27 circular gives general knowledge, aptitude and human qualities 15 together; how it divides them is a guess.
+	{"med-mbbs-bds", "med", "MBBS and BDS admission (2026-27 pattern)", "এমবিবিএস ও বিডিএস ভর্তি (২০২৬-২৭ এর ধরন)", 75, 0.25, []part{
+		{"hsc_bio", 30, 0, 0}, {"hsc_che", 25, 0, 0}, {"hsc_phy", 15, 0, 0}, {"eng", 15, 0, 0}, {"gk_bd", 6, 0, 0}, {"gk_int", 4, 0, 0}, {"med_hum", 5, 0, 0},
+	}},
 	{"agri-cluster", "agri", "Agriculture cluster admission (practice pattern)", "কৃষি গুচ্ছ ভর্তি (অনুশীলনের ধরন)", 60, 0.25, []part{
 		{"hsc_phy", 20, 0, 0}, {"hsc_che", 20, 0, 0}, {"hsc_bio", 20, 0, 0}, {"hsc_hmath", 20, 0, 0}, {"eng", 20, 0, 0},
 	}},

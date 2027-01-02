@@ -2,6 +2,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import EmptyState from '@/components/EmptyState';
 import Icon from '@/components/Icon';
+import MedicalInfo, { noDateNote, pastNote } from '@/components/MedicalAdmission';
 import SubjectArt from '@/components/SubjectArt';
 import {
     type AdmissionExam,
@@ -34,6 +35,12 @@ interface LikelyChapter {
     asked: number;
     years: number;
 }
+interface PastYear {
+    exam: string;
+    /** The first year of the session, such as 2020 for 2020-21. */
+    year: number;
+    count: number;
+}
 interface OwnPaper {
     id: ID;
     title: string;
@@ -51,6 +58,7 @@ export default function Show({
     mastery,
     sessions,
     likely,
+    past,
     papers,
     exams,
     today,
@@ -62,12 +70,14 @@ export default function Show({
     mastery: Record<ID, ChapterMastery>;
     sessions: PastSession[];
     likely: LikelyChapter[];
+    past: PastYear[];
     papers: OwnPaper[];
     exams: AdmissionExam[];
     today: string;
     max: number;
 }) {
-    const [tab, setTab] = useTab(['practice', 'papers', 'likely', 'mock'] as const);
+    const [tab, setTab] = useTab(['practice', 'papers', 'likely', 'mock', 'info'] as const);
+    const medical = unit.slug === 'medical';
     const [busy, setBusy] = useState(false);
     const error = usePage<{ errors: Record<string, string> }>().props.errors.parts;
     const visit = {
@@ -77,6 +87,9 @@ export default function Show({
         onFinish: () => setBusy(false),
     };
     const start = (set: Set) => router.post(`/admission/${unit.slug}/attempts`, set, visit);
+    // Real questions of one test, mixed from all its years when year is 0.
+    const startPast = (exam: string, year: number) =>
+        router.post(`/admission/${unit.slug}/past`, { exam, year }, visit);
     // A test in the pattern of one session, or of the likely one when session is empty.
     const startLike = (session: string) => router.post(`/admission/${unit.slug}/patterns`, { session }, visit);
 
@@ -114,7 +127,9 @@ export default function Show({
                     ))}
                     {exams.length === 0 && (
                         <p className="mt-4 border-t border-line pt-4 text-sm text-mute">
-                            এই ইউনিটের পরীক্ষার তারিখ এখনো নিশ্চিত করা যায়নি। ভর্তি ওয়েবসাইটে দেখে নাও।
+                            {medical
+                                ? noDateNote
+                                : 'এই ইউনিটের পরীক্ষার তারিখ এখনো নিশ্চিত করা যায়নি। ভর্তি ওয়েবসাইটে দেখে নাও।'}
                         </p>
                     )}
                     <p className="mt-4 text-sm text-mute">
@@ -139,6 +154,7 @@ export default function Show({
                             ['papers', 'বিগত প্রশ্ন'],
                             ['likely', 'সম্ভাব্য'],
                             ['mock', 'মক টেস্ট'],
+                            ...(medical ? [['info', 'তথ্য'] as ['info', string]] : []),
                         ]}
                     />
                 </div>
@@ -149,7 +165,16 @@ export default function Show({
                 )}
                 {tab === 'practice' && <Practice subjects={subjects} mastery={mastery} busy={busy} start={start} />}
                 {tab === 'papers' && (
-                    <Papers unit={unit} sessions={sessions} papers={papers} busy={busy} start={startLike} />
+                    <Papers
+                        unit={unit}
+                        sessions={sessions}
+                        papers={papers}
+                        past={past}
+                        note={medical ? pastNote : ''}
+                        busy={busy}
+                        start={startLike}
+                        startPast={startPast}
+                    />
                 )}
                 {tab === 'likely' && (
                     <Likely
@@ -163,6 +188,13 @@ export default function Show({
                     />
                 )}
                 {tab === 'mock' && <Mock unit={unit} subjects={subjects} max={max} busy={busy} start={start} />}
+                {tab === 'info' && medical && (
+                    <MedicalInfo
+                        parts={subjects
+                            .filter((s) => unit.split[s.slug] > 0)
+                            .map((s) => ({ name: s.name, count: unit.split[s.slug] }))}
+                    />
+                )}
             </div>
         </AppLayout>
     );
@@ -295,16 +327,22 @@ function Papers({
     unit,
     sessions,
     papers,
+    past,
+    note,
     busy,
     start,
+    startPast,
 }: {
     unit: AdmissionUnit;
     sessions: PastSession[];
     papers: OwnPaper[];
+    past: PastYear[];
+    note: string;
     busy: boolean;
     start: (session: string) => void;
+    startPast: (exam: string, year: number) => void;
 }) {
-    if (sessions.length === 0 && papers.length === 0)
+    if (sessions.length === 0 && papers.length === 0 && past.length === 0)
         return <EmptyState icon="list" text="এই ইউনিটের বিগত বছরের হিসাব এখনো যোগ হয়নি। অনুশীলন বা মক টেস্ট দাও।" />;
 
     return (
@@ -328,6 +366,7 @@ function Papers({
                     </ul>
                 </>
             )}
+            {past.length > 0 && <PastQuestions past={past} note={note} busy={busy} start={startPast} />}
             {sessions.length > 0 && (
                 <>
                     <h2 className="text-lg font-semibold">বিগত বছরের ধাঁচে পরীক্ষা</h2>
@@ -359,6 +398,80 @@ function Papers({
                 </>
             )}
         </section>
+    );
+}
+
+/** The real questions the site has of each test, a button for every session. */
+function PastQuestions({
+    past,
+    note,
+    busy,
+    start,
+}: {
+    past: PastYear[];
+    note: string;
+    busy: boolean;
+    start: (exam: string, year: number) => void;
+}) {
+    const exams = [...new Set(past.map((p) => p.exam))];
+    const [exam, setExam] = useState(exams[0]);
+    const [all, setAll] = useState(false);
+    const years = past.filter((p) => p.exam === exam);
+    const total = years.reduce((n, p) => n + p.count, 0);
+    const shown = all ? years : years.slice(0, 8);
+
+    return (
+        <div className="mb-7">
+            <h2 className="text-lg font-semibold">আসল পরীক্ষার প্রশ্ন</h2>
+            <p className="mt-1 text-sm text-mute">সত্যিকার পরীক্ষায় আসা প্রশ্ন, উত্তর ও ব্যাখ্যাসহ। {note}</p>
+            {exams.length > 1 && (
+                <div role="group" aria-label="কোন পরীক্ষা" className="mt-3 flex flex-wrap gap-2">
+                    {exams.map((e) => (
+                        <button
+                            key={e}
+                            type="button"
+                            aria-pressed={e === exam}
+                            onClick={() => {
+                                setExam(e);
+                                setAll(false);
+                            }}
+                            className={`min-h-10 rounded-full border px-4 text-sm font-semibold ${ring} ${e === exam ? 'border-pri bg-pri text-pri-ink' : 'border-line bg-card'}`}
+                        >
+                            {e}
+                        </button>
+                    ))}
+                </div>
+            )}
+            <button type="button" className="btn-pri mt-3 w-full py-3" disabled={busy} onClick={() => start(exam, 0)}>
+                {exam}: সব বছর মিলিয়ে {Math.min(30, total)}টি প্রশ্ন
+            </button>
+            <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {shown.map((p) => (
+                    <li key={p.year}>
+                        <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => start(p.exam, p.year)}
+                            className={`card w-full px-3 py-2.5 text-left hover:border-pri/60 disabled:opacity-60 ${ring}`}
+                        >
+                            <span className="block font-semibold">
+                                {p.year}-{String(p.year + 1).slice(2)}
+                            </span>
+                            <span className="block text-sm text-mute">{p.count}টি প্রশ্ন</span>
+                        </button>
+                    </li>
+                ))}
+            </ul>
+            {years.length > shown.length && (
+                <button
+                    type="button"
+                    onClick={() => setAll(true)}
+                    className={`mt-2 min-h-10 text-sm font-medium text-pri hover:underline ${ring}`}
+                >
+                    আরও {years.length - shown.length}টি পুরোনো বছর দেখাও
+                </button>
+            )}
+        </div>
     );
 }
 
@@ -456,6 +569,12 @@ function split(total: number, sizes: { key: string; count: number }[]): Record<s
     return parts;
 }
 
+/** The circular's number of questions for each subject, or an even share when it does not say. */
+function opening(unit: AdmissionUnit, ready: UnitSubject[]): Record<ID, number> {
+    if (Object.keys(unit.split).length === 0) return share(unit.questions, ready);
+    return Object.fromEntries(ready.map((s) => [s.id, Math.min(unit.split[s.slug] ?? 0, s.count)]));
+}
+
 /** Shares a number of questions evenly among the parts of the exam, and each part's among its subjects. */
 function share(total: number, subjects: UnitSubject[]): Record<ID, number> {
     const parts = new Map<string, UnitSubject[]>();
@@ -492,11 +611,17 @@ function Mock({
     start: (set: Set) => void;
 }) {
     const ready = subjects.filter((s) => s.count > 0);
-    const [counts, setCounts] = useState(() => share(unit.questions, ready));
+    const [counts, setCounts] = useState(() => opening(unit, ready));
     const [chapters, setChapters] = useState<Record<ID, ID[]>>({});
     const [open, setOpen] = useState<ID | null>(null);
     const [minutes, setMinutes] = useState(unit.minutes);
+    // The builder waits behind a button where the real test is one tap away.
+    const [own, setOwn] = useState(Object.keys(unit.split).length === 0);
     const [negative, setNegative] = useState(unit.negative_mark);
+
+    // The test as the circular sets it, when it says how many questions each subject has.
+    const full = opening(unit, ready);
+    const official = Object.keys(unit.split).length > 0 ? ready.filter((s) => full[s.id] > 0) : [];
 
     // What a subject can give: all of it, or only the chosen chapters.
     const has = (s: UnitSubject, ids = chapters[s.id] ?? []) =>
@@ -519,8 +644,9 @@ function Mock({
 
     if (ready.length === 0) return <EmptyState icon="timer" text="এই ইউনিটের বিষয়গুলোর প্রশ্ন যোগ হচ্ছে।" />;
 
-    return (
-        <section className="mt-5" aria-label="নিজের মক টেস্ট">
+    const builder = () => (
+        <>
+            {official.length > 0 && <h2 className="text-lg font-semibold">নিজের মতো মক টেস্ট</h2>}
             <p className="text-sm text-mute">
                 বিষয়ে টিক দাও, প্রতিটিতে কয়টি প্রশ্ন চাও বলো। সর্বোচ্চ {max}টি প্রশ্ন, প্রস্তুতির প্রশ্নভান্ডার থেকে।
             </p>
@@ -670,6 +796,46 @@ function Mock({
                     {total === 0 ? 'অন্তত একটি বিষয় বেছে নাও' : `মক টেস্ট শুরু করো: ${total}টি প্রশ্ন, ${minutes} মিনিট`}
                 </button>
             </div>
+        </>
+    );
+
+    return (
+        <section className="mt-5" aria-label="নিজের মক টেস্ট">
+            {official.length > 0 && (
+                <div className="card mb-7 border-pri p-5">
+                    <h2 className="text-lg font-semibold">আসল পরীক্ষার মতো পূর্ণ মক টেস্ট</h2>
+                    <p className="mt-1 text-sm text-mute">
+                        {official.map((s) => `${s.name} ${full[s.id]}`).join(', ')}। প্রতিটি ভুলে {unit.negative_mark} কাটা
+                        যাবে।
+                    </p>
+                    <button
+                        type="button"
+                        className="btn-pri mt-4 w-full py-3"
+                        disabled={busy}
+                        onClick={() =>
+                            start({
+                                mode: 'mock',
+                                minutes: unit.minutes,
+                                negative_mark: unit.negative_mark,
+                                parts: official.map((s) => ({
+                                    subject_id: s.id,
+                                    count: full[s.id],
+                                    chapter_ids: [],
+                                })),
+                            })
+                        }
+                    >
+                        পরীক্ষা শুরু করো: {official.reduce((n, s) => n + full[s.id], 0)}টি প্রশ্ন, {unit.minutes} মিনিট
+                    </button>
+                </div>
+            )}
+            {own ? (
+                builder()
+            ) : (
+                <button type="button" className="btn-soft w-full py-3" onClick={() => setOwn(true)}>
+                    নিজের মতো মক টেস্ট বানাও
+                </button>
+            )}
         </section>
     );
 }

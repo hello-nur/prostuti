@@ -60,6 +60,14 @@ const groups: Group[] = [
                 categories: ['board', 'admission'],
             },
             {
+                href: '/admission/medical',
+                label: t('Medical and dental'),
+                hint: t('MBBS and BDS: mock test, past questions, seats'),
+                icon: 'award',
+                tone: 'red',
+                categories: ['board', 'admission'],
+            },
+            {
                 href: '/books',
                 label: t('Books'),
                 hint: t('NCTB textbooks of your class'),
@@ -362,6 +370,7 @@ const quickPages = [
     '/tests/new',
     '/mistakes',
     '/admission',
+    '/admission/medical',
     '/bank',
     '/books',
     '/lab',
@@ -439,6 +448,7 @@ function isActive(path: string, href: string) {
     if (path === href) return true;
     if (href === '/tests') return /^\/tests\/[0-9A-Za-z]{17}/.test(path);
     if (href === '/dashboard#subjects') return path.startsWith('/subjects/');
+    if (href === '/admission' && path === '/admission/medical') return false;
     return path.startsWith(href + '/');
 }
 

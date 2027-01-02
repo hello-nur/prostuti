@@ -15,13 +15,16 @@ import (
 	"go.laravel.com/model"
 
 	"app/actions"
+	"app/ai"
 	"app/models"
 )
 
 // writtenFiles hold the questions written for a chapter, as subject/chapter.txt. A blank line ends a question. Each starts
-// with "# mcq" or "# cq" and its difficulty, then the Bangla version. A line with "---" and the English version may follow:
+// with "# mcq" or "# cq" and its difficulty, then the Bangla version. A line with "---" and the English version may follow.
+// A question from real admission tests names them, each with the first year of its session, such as 2020 for 2020-21:
 //
 //	# mcq 3
+//	@ MBBS 2020, BDS 2017
 //	the question, on one or more lines
 //	* the right option
 //	- a wrong option (three of them)
@@ -32,7 +35,7 @@ import (
 //	? a part's question (four parts for 1, 2, 3 and 4 marks, or in maths three for 2, 4 and 4)
 //	> its model answer, on one or more lines
 //
-//go:embed data/questions data/bangla_tutor
+//go:embed data/questions data/bangla_tutor data/medical_admission
 var writtenFiles embed.FS
 
 // writtenSource is a folder of these files. Its note begins the source note of every question in it, so the ones from
@@ -46,6 +49,9 @@ var writtenSources = []writtenSource{
 	{"data/questions", "Written by Claude from the chapter text", models.FromAI},
 	// Picked and reworded from the dataset of Ifti et al., which its licence allows with the credit on the terms page.
 	{"data/bangla_tutor", "SSC-BanglaTutor, CC BY 4.0, doi.org/10.17632/krn9bzypsn.2", models.FromImport},
+	// Past MBBS, BDS and AFMC questions picked and corrected from the dataset of Sultana et al., with explanations written
+	// for this site. Its licence allows that with the credit on the terms page.
+	{"data/medical_admission", "BanglaMedQA, CC BY-SA 4.0, huggingface.co/datasets/ajwad-abrar/BanglaMedQA", models.FromImport},
 }
 
 // WrittenQuestion is one question of these files.
@@ -115,6 +121,13 @@ func readWritten(block string) (actions.QuestionInput, error) {
 	if err != nil {
 		return actions.QuestionInput{}, err
 	}
+	var exams []actions.SourceInput
+	if line, after, ok := strings.Cut(rest, "\n"); ok && strings.HasPrefix(line, "@ ") {
+		if exams, err = readExams(line[2:]); err != nil {
+			return actions.QuestionInput{}, err
+		}
+		rest = after
+	}
 	first, second, both := strings.Cut(rest, "\n---\n")
 	bn, en := readSide(first), readSide(second)
 	sides := []writtenSide{bn}
@@ -129,7 +142,7 @@ func readWritten(block string) (actions.QuestionInput, error) {
 	if both && kind == models.MCQ && bn.right != en.right {
 		return actions.QuestionInput{}, fmt.Errorf("the versions mark different answers: %q", bn.stem)
 	}
-	in := actions.QuestionInput{Type: kind, Stem: bn.stem, Explanation: bn.explanation, Difficulty: difficulty}
+	in := actions.QuestionInput{Type: kind, Stem: bn.stem, Explanation: bn.explanation, Difficulty: difficulty, Sources: exams}
 	tr := actions.TranslationInput{Stem: en.stem, Explanation: en.explanation, Parts: en.parts}
 	for i, p := range bn.parts {
 		in.Parts = append(in.Parts, actions.PartInput{Prompt: p.Prompt, ModelAnswer: p.ModelAnswer, Marks: models.CQPartMarks[len(bn.parts)][i]})
@@ -155,6 +168,21 @@ func readWritten(block string) (actions.QuestionInput, error) {
 	}
 
 	return in, in.CheckTranslation()
+}
+
+// readExams reads the admission tests a question came in, such as "MBBS 2020, BDS 2017".
+func readExams(list string) ([]actions.SourceInput, error) {
+	var exams []actions.SourceInput
+	for _, exam := range strings.Split(list, ", ") {
+		name, year, _ := strings.Cut(exam, " ")
+		y, err := strconv.Atoi(year)
+		if err != nil || name == "" {
+			return nil, fmt.Errorf("want an exam and its year, got %q", exam)
+		}
+		exams = append(exams, actions.SourceInput{Exam: "Admission", Institution: name, Year: y})
+	}
+
+	return exams, nil
 }
 
 func readSide(text string) writtenSide {
@@ -218,8 +246,11 @@ func WrittenQuestions(ctx context.Context) error {
 	}
 	have := map[string]bool{}
 	for _, n := range notes {
-		have[n] = true
+		for _, line := range strings.Split(n, "\n") {
+			have[line] = true
+		}
 	}
+	past := map[int64]map[string]int64{}
 	for _, q := range questions {
 		chapter, ok := byNumber[fmt.Sprintf("%s/%d", q.Subject, q.Chapter)]
 		if !ok {
@@ -229,6 +260,19 @@ func WrittenQuestions(ctx context.Context) error {
 		if have[in.SourceNote] {
 			continue
 		}
+		if len(in.Sources) > 0 {
+			if past[chapter.SubjectID] == nil {
+				if past[chapter.SubjectID], err = bankQuestions(ctx, chapter.SubjectID); err != nil {
+					return err
+				}
+			}
+			if id := past[chapter.SubjectID][askedKey(in.Stem, in.Options[in.Correct])]; id != 0 {
+				if err := nameExams(ctx, id, in); err != nil {
+					return err
+				}
+				continue
+			}
+		}
 		in.SubjectID, in.ChapterID, in.Status = chapter.SubjectID, chapter.ID, models.Published
 		if _, err := actions.CreateQuestion(ctx, in); err != nil {
 			return fmt.Errorf("question %q: %w", in.Stem, err)
@@ -236,4 +280,45 @@ func WrittenQuestions(ctx context.Context) error {
 	}
 
 	return nil
+}
+
+func askedKey(stem, answer string) string {
+	return ai.Normalize(stem) + "\n" + ai.Normalize(answer)
+}
+
+// bankQuestions are a subject's published questions that the AI did not write, by their text and right answer.
+func bankQuestions(ctx context.Context, subjectID int64) (map[string]int64, error) {
+	rows, err := db.Select[struct {
+		ID           int64
+		Stem, Answer string
+	}](ctx, `select q.id, q.stem, o.text as answer from questions q join question_options o on o.question_id = q.id and o.is_correct
+		where q.subject_id = ? and q.type = ? and q.status = ? and q.origin <> ? order by q.id desc`,
+		subjectID, models.MCQ, models.Published, models.FromAI)
+	if err != nil {
+		return nil, fmt.Errorf("load the bank to compare with: %w", err)
+	}
+	byText := make(map[string]int64, len(rows))
+	for _, r := range rows {
+		byText[askedKey(r.Stem, r.Answer)] = r.ID
+	}
+
+	return byText, nil
+}
+
+// nameExams adds the admission tests of in to a question the bank already has in the same words. Its source note gets
+// in's as a second line, so exams that staff take off later do not come back.
+func nameExams(ctx context.Context, questionID int64, in actions.QuestionInput) error {
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		for _, s := range in.Sources {
+			if _, err := db.Exec(ctx, `insert into question_sources (question_id, exam, institution, year)
+				select ?, ?, ?, ? where not exists (select 1 from question_sources where question_id = ? and institution = ? and year = ?)`,
+				questionID, s.Exam, s.Institution, s.Year, questionID, s.Institution, s.Year); err != nil {
+				return fmt.Errorf("name the exams of question %d: %w", questionID, err)
+			}
+		}
+		_, err := db.Exec(ctx, `update questions set source_note = concat_ws(chr(10), source_note, cast(? as text))
+			where id = ? and length(coalesce(source_note, '')) + length(cast(? as text)) < 255`, in.SourceNote, questionID, in.SourceNote)
+
+		return err
+	})
 }

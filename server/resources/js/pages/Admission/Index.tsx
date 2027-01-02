@@ -30,6 +30,9 @@ const chip = (on: boolean) =>
         on ? 'border-pri bg-pri text-pri-ink' : 'border-line bg-card text-ink hover:border-pri/60'
     }`;
 
+// Other names students type for a unit.
+const other: Record<string, string> = { medical: 'mbbs bds dental afmc এমবিবিএস বিডিএস ডেন্টাল' };
+
 const found = (query: string, ...texts: (string | null)[]) => {
     const all = texts.join(' ').toLowerCase();
     return query
@@ -140,7 +143,7 @@ function Units({ units, exams, today }: { units: ListedUnit[]; exams: AdmissionE
     const [filter, setFilter] = useState(units.some((u) => u.fits) ? 'fits' : 'all');
     const shorts = [...new Set(units.map((u) => u.short))];
     const matching = units.filter((u) =>
-        found(query, u.university, u.short, u.name, u.institution, u.unit, `${u.short} ${u.unit}`),
+        found(query, u.university, u.short, u.name, u.institution, u.unit, `${u.short} ${u.unit}`, other[u.slug] ?? ''),
     );
     // A search looks in every unit, so a student who types another group's unit still finds it.
     const shown = query.trim()
