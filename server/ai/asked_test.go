@@ -35,6 +35,24 @@ func TestARepeatedQuestionIsFoundButANewFormulaIsNot(t *testing.T) {
 	}
 }
 
+func TestATwinHasTheSameAnswerAndTheClosestWords(t *testing.T) {
+	bank := NewBank([]Asked{
+		{"কোষের শক্তিঘর কোনটি?", "নিউক্লিয়াস"}, {"কোষের শক্তিঘর কোনটিকে বলে?", "মাইটোকন্ড্রিয়া"}, {"কোষের শক্তিঘর কোনটি?", "মাইটোকন্ড্রিয়া"},
+	})
+	for _, c := range []struct {
+		q    Asked
+		want int
+	}{
+		{Asked{"কোষের শক্তিঘর কোনটি?", "মাইটোকন্ড্রিয়া"}, 2},
+		{Asked{"কোষের শক্তিঘর কোনটি?", "রাইবোজোম"}, -1},
+		{Asked{"বাংলাদেশের রাজধানী কোনটি?", "মাইটোকন্ড্রিয়া"}, -1},
+	} {
+		if got := bank.Twin(c.q); got != c.want {
+			t.Errorf("Twin(%v) = %d, want %d", c.q, got, c.want)
+		}
+	}
+}
+
 func TestABankFindsWhatItHoldsInOtherWords(t *testing.T) {
 	bank := NewBank([]Asked{{"কোষের শক্তিঘর কোনটি?", "মাইটোকন্ড্রিয়া"}, {"সোডিয়ামের প্রতীক কোনটি?", "Na"}})
 	for _, c := range []struct {

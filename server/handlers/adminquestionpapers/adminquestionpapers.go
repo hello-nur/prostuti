@@ -54,6 +54,7 @@ type listedPaper struct {
 	Subject      *models.Subject          `json:"subject"`
 	Track        *models.Track            `json:"track"`
 	SourcesCount *int                     `json:"sources_count"`
+	Waiting      int                      `json:"waiting"`
 	PublishedAt  *time.Time               `json:"published_at"`
 }
 
@@ -92,6 +93,15 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	ids := make([]int64, len(papers.Items()))
+	for i, p := range papers.Items() {
+		ids[i] = p.ID
+	}
+	waiting, err := actions.WaitingForPapers(r, ids)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	subjects, err := subjectsInUserScope(r)
 	if err != nil {
 		return web.Fail(err)
@@ -104,7 +114,7 @@ func Index(r *web.Request) *web.Response {
 			return listedPaper{
 				ID: p.ID, SourceKey: p.SourceKey, Name: name, Track: p.Track, PublishedAt: p.PublishedAt, Exam: p.Exam, Board: p.Board, Year: p.Year,
 				PaperCode: p.PaperCode, RightsStatus: p.RightsStatus, Subject: p.Subject,
-				SourcesCount: p.SourcesCount,
+				SourcesCount: p.SourcesCount, Waiting: waiting[p.ID],
 			}
 		}),
 		"filters": filters, "subjects": subjects,
@@ -186,6 +196,10 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	waiting, err := actions.WaitingForPapers(r, []int64{paper.ID})
+	if err != nil {
+		return web.Fail(err)
+	}
 
 	return inertia.Render("Admin/QuestionPapers/Show", inertia.Props{
 		"paper":           viewPaper(&paper),
@@ -193,6 +207,7 @@ func Show(r *web.Request) *web.Response {
 		"canImport":       paper.RightsStatus == models.PaperRightsAuthorized && user.Can(r, permissions.QuestionsImport, target),
 		"canPublish":      canPublish,
 		"prepared":        prepared,
+		"inBank":          waiting[paper.ID] - len(prepared),
 	})
 }
 
