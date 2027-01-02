@@ -21,3 +21,11 @@ He did not ___ the match.
 - watches
 - watching
 = After did not we use the base verb.
+
+# mcq 2
+Choose the correct form: "I ___ my homework yesterday."
+* finished
+- finish
+- finishes
+- will finish
+= "Yesterday" needs the past tense.

@@ -13,3 +13,11 @@ The plural of "tooth" is ___.
 - teeths
 - toothes
 = Tooth changes to teeth, like foot to feet.
+
+# mcq 2
+What is the plural of "child"?
+* children
+- childs
+- childrens
+- childes
+= It is an irregular plural.

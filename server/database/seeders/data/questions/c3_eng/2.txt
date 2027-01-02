@@ -13,3 +13,19 @@ My mother's sister is my ___.
 - 3
 - 12
 = Two is 2.
+
+# mcq 2
+"Rumi is my father's daughter." Rumi is my ___.
+* sister
+- mother
+- aunt
+- cousin
+= My father's daughter is my sister.
+
+# mcq 2
+Choose the correct word: "___ are my friends."
+* They
+- He
+- She
+- It
+= We use "they are" for more than one person.

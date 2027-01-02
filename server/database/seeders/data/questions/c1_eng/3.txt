@@ -13,3 +13,19 @@ The teacher says "Open your book." What do you open?
 - The door
 - The window
 = "Your book" means the book you have.
+
+# mcq 2
+The teacher says "Open your book." What will you do?
+* open my book
+- close my book
+- sit under the table
+- go home
+= "Open" is the opposite of "close".
+
+# mcq 2
+The teacher says "Stand up." What will you do?
+* get on my feet
+- sit down
+- sleep
+- run away
+= To stand up is to get on your feet.

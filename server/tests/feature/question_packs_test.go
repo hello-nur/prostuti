@@ -28,10 +28,16 @@ import (
 
 func packFile(t *testing.T, questions ...actions.PackQuestion) webtest.File {
 	t.Helper()
+
+	return packFileWithPapers(t, nil, questions...)
+}
+
+func packFileWithPapers(t *testing.T, papers []actions.PackPaper, questions ...actions.PackQuestion) webtest.File {
+	t.Helper()
 	var file bytes.Buffer
 	zip := gzip.NewWriter(&file)
 	lines := json.NewEncoder(zip)
-	if err := lines.Encode(actions.PackHeader{Pack: "open-set", Title: "Open Set", Credit: "By two authors, CC BY-SA 4.0", URL: "https://example.org/set"}); err != nil {
+	if err := lines.Encode(actions.PackHeader{Pack: "open-set", Title: "Open Set", Credit: "By two authors, CC BY-SA 4.0", URL: "https://example.org/set", Papers: papers}); err != nil {
 		t.Fatal(err)
 	}
 	for _, q := range questions {
@@ -52,8 +58,14 @@ func packQuestion(id, stem string, check bool) actions.PackQuestion {
 
 func addPack(t *testing.T, client *laraveltest.Client, questions ...actions.PackQuestion) models.QuestionPack {
 	t.Helper()
+
+	return addPackFile(t, client, packFile(t, questions...))
+}
+
+func addPackFile(t *testing.T, client *laraveltest.Client, file webtest.File) models.QuestionPack {
+	t.Helper()
 	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
-	client.ActingAs(&admin).From("/admin/question-packs").Upload("/admin/question-packs", nil, packFile(t, questions...)).AssertRedirectBackWithoutErrors()
+	client.ActingAs(&admin).From("/admin/question-packs").Upload("/admin/question-packs", nil, file).AssertRedirectBackWithoutErrors()
 	pack, err := model.Query[models.QuestionPack]().WhereEq("slug", "open-set").First(client.Context())
 	if err != nil {
 		t.Fatal(err)
@@ -271,6 +283,76 @@ func TestALaterFileCorrectsAPacksQuestions(t *testing.T) {
 	// The same file once more finds nothing left to correct.
 	if again := addPack(t, client, later...); again.Corrected != 0 || again.Added != 0 {
 		t.Fatalf("want nothing corrected twice, got %+v", again)
+	}
+}
+
+func TestAPackPreparesPastPapersThatStayClosedUntilTheirRightsAreAuthorized(t *testing.T) {
+	client := tests.New(t)
+	queuetest.New(client)
+	bcs := func(n string, year int, item string) actions.PackExam {
+		return actions.PackExam{Exam: "BCS", Institution: n + " BCS", Year: year, Item: item}
+	}
+	one := packQuestion("1", "বাংলাদেশের জাতীয় ফুল কোনটি?", false)
+	one.Exams = []actions.PackExam{bcs("40th", 2019, "MCQ 2"), bcs("10th", 1989, "MCQ 1")}
+	two := packQuestion("2", "ম্যালেরিয়া পরজীবীর বাহক কোন মশকী বলে ধরা হয়?", false)
+	two.Exams = []actions.PackExam{bcs("40th", 2019, "MCQ 1")}
+	paper := actions.PackPaper{
+		Exam: "BCS", Institution: "40th BCS", Year: 2019, Track: "job-bcs", NameEn: "40th BCS, selected questions",
+		NameBn: "৪০তম বিসিএস, বাছাই করা প্রশ্ন", NegativeMark: 0.5, Hash: strings.Repeat("a", 64),
+	}
+	old := paper
+	old.Institution, old.Year, old.NameEn, old.NameBn = "10th BCS", 1989, "10th BCS, selected questions", ""
+	file := packFileWithPapers(t, []actions.PackPaper{paper, old}, one, two)
+	if pack := addPackFile(t, client, file); pack.Added != 2 {
+		t.Fatalf("want both questions, got %+v", pack)
+	}
+	// The same file again prepares no paper twice.
+	addPackFile(t, client, file)
+	client.AssertDatabaseCount("question_papers", 2)
+
+	question, err := model.Query[models.Question]().WithQuery("sources", models.ShownSources).
+		WhereEq("source_note", "Open Set · 1").First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(question.Sources) != 2 || *question.Sources[0].Institution != "40th BCS" || *question.Sources[1].Year != 1989 {
+		t.Fatalf("want the badges of both exams, got %+v", question.Sources)
+	}
+
+	prepared, err := model.Query[models.QuestionPaper]().WhereEq("source_key", "bcs-10th-bcs-1989").First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if prepared.RightsStatus != models.PaperRightsPending || prepared.PublishedAt != nil || prepared.TrackID == nil {
+		t.Fatalf("want the paper closed until staff decide, got %+v", prepared)
+	}
+	admin := client.Create(factories.WithRole(models.AdminRole, models.Scope{}))
+	at := fmt.Sprintf("/admin/question-papers/%d", prepared.ID)
+	client.ActingAs(&admin).From(at).Post(at+"/publication", nil)
+	client.AssertDatabaseMissing("question_sources", db.Values{"paper_id": prepared.ID})
+
+	form := url.Values{
+		"source_key": {prepared.SourceKey}, "exam": {"BCS"}, "institution": {"10th BCS"}, "year": {"1989"}, "whole": {"1"},
+		"track_id": {id(*prepared.TrackID)}, "name_en": {*prepared.NameEn}, "negative_mark": {"0.5"},
+		"source_url": {prepared.SourceURL}, "source_hash": {prepared.SourceHash}, "rights_basis": {string(models.OpenLicense)},
+		"rights_reference": {prepared.RightsReference}, "rights_status": {string(models.PaperRightsAuthorized)},
+		"rights_verified_at": {"2027-01-01T12:00"},
+	}
+	client.ActingAs(&admin).From(at+"/edit").Put(at, form).AssertRedirect(at)
+	client.ActingAs(&admin).From(at).Post(at+"/publication", nil).AssertRedirectBackWithoutErrors()
+	items, err := actions.PaperItems(client.Context(), prepared.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(items) != 1 || items[0].QuestionID != question.ID || items[0].Item != "MCQ 1" {
+		t.Fatalf("want the question in its place on the paper, got %+v", items)
+	}
+	open, err := actions.OpenPapers("job-bcs").Get(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(open) != 1 || open[0].ID != prepared.ID {
+		t.Fatalf("want only the authorized paper open, got %+v", open)
 	}
 }
 

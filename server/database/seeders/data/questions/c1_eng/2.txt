@@ -29,3 +29,27 @@ Which is the last letter of the alphabet?
 - X
 - A
 = The alphabet ends with Z.
+
+# mcq 2
+Which letter comes after D?
+* E
+- C
+- F
+- B
+= A, B, C, D, E.
+
+# mcq 2
+Which letter comes before K?
+* J
+- L
+- I
+- M
+= I, J, K.
+
+# mcq 2
+What number is "seven"?
+* 7
+- 6
+- 8
+- 1
+= Seven is 7.

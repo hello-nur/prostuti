@@ -1,6 +1,7 @@
 package adminquestionpapers
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"slices"
@@ -121,7 +122,7 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if invalid := canManageSubject(r, form.SubjectID); invalid != nil {
+	if invalid := CanManageSubject(r, form.SubjectID); invalid != nil {
 		return invalid
 	}
 	values, invalid := form.values()
@@ -175,23 +176,28 @@ func Show(r *web.Request) *web.Response {
 	slices.SortStableFunc(paper.Sources, func(a, b models.QuestionSource) int {
 		return actions.ComparePaperItems(itemOf(a), itemOf(b))
 	})
-	target, err := paperTarget(r, subjectID(paper))
+	target, err := paperTarget(r, SubjectID(paper))
 	if err != nil {
 		return web.Fail(err)
 	}
 	user := models.CurrentUser(r)
 	canPublish := user.Can(r, permissions.QuestionsPublish, target)
+	prepared, err := actions.PaperDraftQuestions(r, paper.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
 
 	return inertia.Render("Admin/QuestionPapers/Show", inertia.Props{
 		"paper":           viewPaper(&paper),
 		"canAddQuestions": paper.RightsStatus == models.PaperRightsAuthorized,
 		"canImport":       paper.RightsStatus == models.PaperRightsAuthorized && user.Can(r, permissions.QuestionsImport, target),
 		"canPublish":      canPublish,
+		"prepared":        prepared,
 	})
 }
 
 func Edit(r *web.Request) *web.Response {
-	paper, err := scopedPaper(r)
+	paper, err := Scoped(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -200,7 +206,7 @@ func Edit(r *web.Request) *web.Response {
 }
 
 func Update(r *web.Request) *web.Response {
-	paper, err := scopedPaper(r)
+	paper, err := Scoped(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -211,7 +217,7 @@ func Update(r *web.Request) *web.Response {
 	if form.SourceKey != paper.SourceKey {
 		return web.Invalid("source_key", "The source key cannot be changed after a paper has been created.")
 	}
-	if invalid := canManageSubject(r, form.SubjectID); invalid != nil {
+	if invalid := CanManageSubject(r, form.SubjectID); invalid != nil {
 		return invalid
 	}
 	values, invalid := form.values()
@@ -235,12 +241,19 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if sourceCount > 0 && (form.Exam != paper.Exam || !sameText(form.Board, paper.Board) ||
-		form.Year != valueInt(paper.Year) || form.SubjectID != subjectID(paper) ||
+		form.Year != valueInt(paper.Year) || form.SubjectID != SubjectID(paper) ||
 		!sameText(form.Institution, paper.Institution) || !sameText(form.Unit, paper.Unit)) {
 		return web.Invalid("exam", "Exam, board, university, unit, year, and subject cannot change after questions are linked to this paper.")
 	}
 
-	if err := model.Update(r, &paper, values); err != nil {
+	err = db.Transaction(r, func(ctx context.Context) error {
+		if err := model.Update(ctx, &paper, values); err != nil {
+			return err
+		}
+
+		return actions.FillPaper(ctx, paper)
+	})
+	if err != nil {
 		return web.Fail(err)
 	}
 	if err := actions.Audit(r, "question_paper.updated", "question_paper", paper.ID, map[string]any{
@@ -285,7 +298,7 @@ func (f *PaperForm) Rules() validation.Rules {
 		rule.Field(&f.SourceKey, rule.Max(120)),
 		rule.Field(&f.Exam, rule.Required, rule.In(models.SourceExams...)),
 		rule.Field(&f.Board, rule.When(boardRequired, rule.Required), rule.When(f.Board != "", rule.In(models.Boards...))),
-		rule.Field(&f.Year, rule.Required, rule.Between(1990, 2100)),
+		rule.Field(&f.Year, rule.Required, rule.Between(actions.FirstPaperYear, 2100)),
 		rule.Field(&f.SubjectID, rule.When(!f.Whole, rule.Required, model.Exists[models.Subject]())),
 		rule.Field(&f.TrackID, rule.When(f.TrackID != 0, model.Exists[models.Track]())),
 		rule.Field(&f.Institution, rule.When(f.Exam == "Admission", rule.Required), rule.Max(150)),
@@ -299,7 +312,7 @@ func (f *PaperForm) Rules() validation.Rules {
 		rule.Field(&f.SourceHash, rule.Required, rule.Regex(`^[a-fA-F0-9]{64}$`)),
 		rule.Field(&f.RightsBasis, rule.Required, rule.In(
 			string(models.OpenLicense), string(models.WrittenPermission),
-			string(models.PublicDomain), string(models.RightsHolderOwned),
+			string(models.PublicDomain), string(models.RightsHolderOwned), string(models.RightsUnconfirmed),
 		)),
 		rule.Field(&f.RightsReference, rule.Required, rule.Max(2000)),
 		rule.Field(&f.RightsStatus, rule.When(f.RightsStatus != "", rule.In(
@@ -314,6 +327,9 @@ func (f *PaperForm) values() (db.Values, *web.Response) {
 	status := f.RightsStatus
 	if status == "" {
 		status = string(models.PaperRightsPending)
+	}
+	if status == string(models.PaperRightsAuthorized) && f.RightsBasis == string(models.RightsUnconfirmed) {
+		return nil, web.Invalid("rights_basis", "Say why Prostuti may use this paper before you authorize it.")
 	}
 	var verifiedAt *time.Time
 	if f.RightsVerifiedAt != "" {
@@ -482,7 +498,8 @@ func subjectsInUserScope(r *web.Request) ([]models.Subject, error) {
 	return actions.InSubjectScope(model.Query[models.Subject](), "id", scopes, everywhere).OrderBy("sort").Get(r)
 }
 
-func scopedPaper(r *web.Request) (models.QuestionPaper, error) {
+// Scoped is the paper in the address, among those the user may work on.
+func Scoped(r *web.Request) (models.QuestionPaper, error) {
 	query, err := papersInUserScope(r)
 	if err != nil {
 		return models.QuestionPaper{}, err
@@ -563,7 +580,8 @@ func sameTime(value, current *time.Time) bool {
 	return value.Equal(*current)
 }
 
-func canManageSubject(r *web.Request, subjectID int64) *web.Response {
+// CanManageSubject refuses staff who may neither import nor publish questions of the subject; 0 is a paper across several.
+func CanManageSubject(r *web.Request, subjectID int64) *web.Response {
 	target, err := paperTarget(r, subjectID)
 	if err != nil {
 		return web.Fail(err)
@@ -578,7 +596,7 @@ func canManageSubject(r *web.Request, subjectID int64) *web.Response {
 
 func paperRightsBases() []models.PaperRightsBasis {
 	return []models.PaperRightsBasis{
-		models.OpenLicense, models.WrittenPermission, models.PublicDomain, models.RightsHolderOwned,
+		models.OpenLicense, models.WrittenPermission, models.PublicDomain, models.RightsHolderOwned, models.RightsUnconfirmed,
 	}
 }
 
@@ -620,7 +638,8 @@ func itemOf(s models.QuestionSource) string {
 	return *s.PaperItem
 }
 
-func subjectID(paper models.QuestionPaper) int64 {
+// SubjectID is the paper's subject, or 0 for a paper across several.
+func SubjectID(paper models.QuestionPaper) int64 {
 	if paper.SubjectID == nil {
 		return 0
 	}
@@ -704,12 +723,12 @@ func Unpublish(r *web.Request) *web.Response {
 }
 
 func publishable(r *web.Request) (models.QuestionPaper, *web.Response) {
-	paper, err := scopedPaper(r)
+	paper, err := Scoped(r)
 	if err != nil {
 		return paper, web.Fail(err)
 	}
 
-	return paper, canManageRights(r, subjectID(paper))
+	return paper, canManageRights(r, SubjectID(paper))
 }
 
 func published(r *web.Request, paper *models.QuestionPaper, action, toast string) *web.Response {
@@ -733,7 +752,7 @@ func (f *PlaceForm) Rules() validation.Rules {
 
 // AddQuestion puts a question that is already in the bank on the paper.
 func AddQuestion(r *web.Request) *web.Response {
-	paper, err := scopedPaper(r)
+	paper, err := Scoped(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -798,7 +817,7 @@ func RemoveQuestion(r *web.Request) *web.Response {
 }
 
 func placedSource(r *web.Request) (models.QuestionPaper, models.QuestionSource, *web.Response) {
-	paper, err := scopedPaper(r)
+	paper, err := Scoped(r)
 	if err != nil {
 		return paper, models.QuestionSource{}, web.Fail(err)
 	}

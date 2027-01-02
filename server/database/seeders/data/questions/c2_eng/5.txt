@@ -13,3 +13,19 @@ Which day comes after Saturday?
 - Monday
 - Tuesday
 = Saturday, then Sunday.
+
+# mcq 2
+Which day comes after Tuesday?
+* Wednesday
+- Monday
+- Thursday
+- Sunday
+= Monday, Tuesday, Wednesday.
+
+# mcq 2
+How many days start with the letter S?
+* two
+- one
+- three
+- four
+= They are Saturday and Sunday.

@@ -13,3 +13,11 @@ Which word goes with water?
 - write
 - eat
 = We drink water.
+
+# mcq 2
+We drink ___ water.
+* safe
+- dirty
+- salty
+- muddy
+= Dirty water makes us sick.

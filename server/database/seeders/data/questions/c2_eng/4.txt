@@ -21,3 +21,27 @@ Which word asks about a thing?
 - Where
 - When
 = What is this? It is a pen.
+
+# mcq 2
+"What colour is the sky?" Choose the answer.
+* It is blue
+- It is big
+- It is a bird
+- It is Monday
+= The question asks about a colour.
+
+# mcq 2
+"Where is the cat?" Choose the answer.
+* It is under the table
+- It is black
+- It is a cat
+- It is two years old
+= "Where" asks about a place.
+
+# mcq 2
+"Is this your pen?" Choose the answer.
+* Yes, it is
+- Yes, I am
+- No, he is not
+- It is ten
+= We answer "Is this...?" with "it is".

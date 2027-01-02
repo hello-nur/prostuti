@@ -21,3 +21,19 @@ Where should we throw rubbish?
 - in the river
 - in the class
 = A bin keeps the place clean.
+
+# mcq 2
+We should brush our teeth at least ___ a day.
+* twice
+- once a week
+- ten times
+- never
+= Brush in the morning and before bed.
+
+# mcq 2
+What do we need to wash our hands well?
+* soap and water
+- only a towel
+- oil
+- a comb
+= Soap removes germs.

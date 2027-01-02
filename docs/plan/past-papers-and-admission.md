@@ -22,7 +22,9 @@ Step 2 of the website upgrade. Website only: the Android app follows once the we
 
 **Admin:** Past papers (details, time, negative marks, rights, questions and their places, publish or hide) and Past paper import from the paper's page, with a chapter for each question. Student portal shows or hides the menu page.
 
-**Tests:** choices, order, timed sitting and score, going back to an unfinished test, hiding, papers across subjects, import, places and merging.
+**Prepared papers:** a paper that was typed up and solved elsewhere goes up as one `.json` file with "Upload a prepared paper" on Past papers (`POST /admin/paper-drafts`). The file is checked whole, and the paper is made with its rights pending. Only staff can read its questions, and "Send to review" works only once the rights are authorized. A question whose answer is in doubt carries a note and is approved one by one. Uploading the same `source_key` again replaces the questions that still wait. `server/actions/paperdrafts.go` names the fields. Never commit such a file: this repository is public and the questions belong to whoever set the paper.
+
+**Tests:** choices, order, timed sitting and score, going back to an unfinished test, hiding, papers across subjects, import, places, merging, and prepared papers in `server/tests/feature/paper_drafts_test.go`.
 
 ### P.3 Public past-paper pages
 

@@ -13,3 +13,11 @@ Which one is a sport?
 - reading
 - cooking
 = High jump is an athletic event.
+
+# mcq 2
+Which one is a race at the annual sports?
+* sack race
+- spelling test
+- drawing class
+- story time
+= Children hop inside sacks to the finish line.

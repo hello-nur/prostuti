@@ -13,3 +13,19 @@ Which part of an email tells what it is about?
 - date
 - signature
 = The subject line gives the topic.
+
+# mcq 2
+The sign @ is used in ___.
+* an email address
+- a phone number
+- a page number
+- a recipe
+= For example, name@example.com.
+
+# mcq 2
+A person from Indonesia is ___.
+* Indonesian
+- Indian
+- Indonese
+- Iranian
+= The adjective ends with -ian.

@@ -5,3 +5,11 @@ We ___ to Cox's Bazar last winter.
 - goes
 - going
 = "Last winter" is in the past.
+
+# mcq 2
+Choose the correct form: "Last week we ___ to Cox's Bazar."
+* went
+- go
+- goes
+- going
+= "Last week" shows past time; the past of go is went.

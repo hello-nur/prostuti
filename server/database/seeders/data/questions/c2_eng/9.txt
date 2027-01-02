@@ -21,3 +21,19 @@ Which animal lives in water?
 - hen
 - cat
 = Fish live in water.
+
+# mcq 2
+Which bird can talk like people?
+* a parrot
+- a duck
+- a hen
+- a crow
+= A parrot copies human words.
+
+# mcq 2
+A baby dog is a ___.
+* puppy
+- kitten
+- chick
+- calf
+= A kitten is a baby cat and a calf is a baby cow.

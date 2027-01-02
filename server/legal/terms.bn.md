@@ -40,6 +40,8 @@ AI অনুশীলনের প্রশ্ন ও AI শিক্ষকে�
 
 এমবিবিএস, বিডিএস ও আর্মড ফোর্সেস মেডিকেল কলেজের ভর্তি পরীক্ষার জীববিজ্ঞানের অনেক বিগত প্রশ্ন নেওয়া হয়েছে [BanglaMedQA](https://huggingface.co/datasets/ajwad-abrar/BanglaMedQA) থেকে। এটি তৈরি করেছেন Sadia Sultana, Saiyma Sittul Muna, Mosammat Zannatul Samarukh, Ajwad Abrar ও Tareque Mohmud Chowdhury ([arXiv, 2025](https://arxiv.org/abs/2511.04560)), আর এটি [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) লাইসেন্সে প্রকাশিত। আমরা কিছু প্রশ্ন বাদ দিয়েছি, ভুল উত্তর সংশোধন করেছি, বাকিগুলো অধ্যায় অনুযায়ী সাজিয়েছি এবং ব্যাখ্যা নতুন করে লিখেছি। এই প্রশ্নগুলোও ওই লাইসেন্সের অধীনেই থাকে।
 
+১০ম থেকে ৪০তম বিসিএসের বিগত প্রশ্ন নেওয়া হয়েছে [Hugging Face-এ azminetoushikwasi-এর সংগ্রহ](https://huggingface.co/datasets/azminetoushikwasi/bcs-10-40th-GK-ICT-DM-NMS) থেকে, যা আপলোডকারী [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) লাইসেন্সে প্রকাশ করেছেন। বিসিএস ও অন্যান্য চাকরির পরীক্ষার বাংলা অনুশীলন প্রশ্ন নেওয়া হয়েছে [একই আপলোডকারীর আরেকটি সংগ্রহ](https://huggingface.co/datasets/azminetoushikwasi/bangla-bcs-qs) থেকে, একই লাইসেন্সে। আমরা কিছু প্রশ্ন বাদ দিয়েছি, বাকিগুলো অধ্যায় অনুযায়ী সাজিয়েছি এবং বানান ও উত্তর সংশোধন করেছি।
+
 ## পরিবর্তন ও সেবা চালু থাকা
 
 {site} ভালোভাবে চালু রাখতে আমরা কোনো সুবিধা বদলাতে বা সাময়িকভাবে বন্ধ রাখতে পারি। গুরুত্বপূর্ণ পরিবর্তনের কথা নোটিশে জানাব। {site} যেমন আছে তেমনই দেওয়া হচ্ছে; কোনো পরীক্ষার ফলের নিশ্চয়তা আমরা দিই না।

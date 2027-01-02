@@ -5,3 +5,11 @@
 - It is Monday.
 - No, I don't.
 = It wishes the same back.
+
+# mcq 2
+When someone says "Have a great day!", you can say ___.
+* Thank you, you too
+- I am sorry
+- Go away
+- It is raining
+= It is polite to wish them the same.

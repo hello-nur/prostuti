@@ -5,3 +5,11 @@ Which phrase often starts a story?
 - In conclusion
 - To whom it may concern
 = It takes us to a time long ago.
+
+# mcq 2
+The main parts of a story are the beginning, the middle and the ___.
+* ending
+- title page
+- price
+- cover
+= The ending tells how things turned out.

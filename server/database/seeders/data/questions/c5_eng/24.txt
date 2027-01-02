@@ -13,3 +13,11 @@ The picture is ___ the wall.
 - at
 - into
 = Something touching a surface is on it.
+
+# mcq 2
+Choose the correct article: "She is ___ honest girl."
+* an
+- a
+- the
+- no article
+= The h in "honest" is silent, so it starts with a vowel sound.

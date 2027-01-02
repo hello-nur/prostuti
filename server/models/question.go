@@ -224,6 +224,8 @@ const (
 	WrittenPermission PaperRightsBasis = "written_permission"
 	PublicDomain      PaperRightsBasis = "public_domain"
 	RightsHolderOwned PaperRightsBasis = "rights_holder_owned"
+	// RightsUnconfirmed is a paper that nobody has shown we may reuse. It cannot be authorized.
+	RightsUnconfirmed PaperRightsBasis = "unconfirmed"
 )
 
 type PaperRightsStatus string
@@ -233,6 +235,30 @@ const (
 	PaperRightsAuthorized PaperRightsStatus = "authorized"
 	PaperRightsDenied     PaperRightsStatus = "denied"
 )
+
+// PreparedQuestion is an MCQ typed up from a paper and solved, before it is in the question bank.
+type PreparedQuestion struct {
+	Item string `json:"item"`
+	// Subject is the subject's slug, and Chapter its chapter's number.
+	Subject     string   `json:"subject"`
+	Chapter     int      `json:"chapter"`
+	Stem        string   `json:"stem"`
+	Options     []string `json:"options"`
+	Correct     int      `json:"correct"`
+	Explanation string   `json:"explanation"`
+	// Doubt says why a person should look at the answer, or is empty.
+	Doubt string `json:"doubt"`
+}
+
+// PaperDraft holds the questions prepared from a paper. Only staff see them: they join the question bank once the
+// paper's reuse rights are authorized, and then the draft is gone.
+type PaperDraft struct {
+	ID        int64                       `json:"id"`
+	PaperID   int64                       `json:"paper_id"`
+	Questions db.JSON[[]PreparedQuestion] `json:"questions"`
+	CreatedAt time.Time                   `json:"created_at"`
+	UpdatedAt time.Time                   `json:"updated_at"`
+}
 
 type QuestionPaper struct {
 	ID        int64   `json:"id"`

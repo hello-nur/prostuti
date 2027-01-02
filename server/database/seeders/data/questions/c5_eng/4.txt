@@ -5,3 +5,11 @@ A place where you were born and your family comes from is your ___.
 - office
 - playground
 = Many people name their district this way.
+
+# mcq 2
+Choose the correct preposition: "I was born ___ Rangpur."
+* in
+- on
+- at
+- to
+= We use "in" with towns and districts.

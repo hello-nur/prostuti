@@ -21,3 +21,19 @@ Which one do we do last in a day?
 - eat breakfast
 - go to school
 = We sleep at the end of the day.
+
+# mcq 2
+Choose the correct form: "Tina ___ to school every day."
+* goes
+- go
+- going
+- gone
+= We add -es with he, she or a name.
+
+# mcq 2
+Choose the correct form: "They ___ breakfast at seven."
+* eat
+- eats
+- eating
+- is eat
+= No -s with "they".

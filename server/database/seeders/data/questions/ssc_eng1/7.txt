@@ -21,3 +21,43 @@ Read: "She failed twice but opened her third shop with the same smile." Which wo
 - timid
 - greedy
 = She did not give up after failing.
+
+# mcq 3
+Mother Teresa is remembered mainly for ___.
+* serving the poor and sick
+- inventing a machine
+- climbing mountains
+- writing novels
+= She founded the Missionaries of Charity in Kolkata.
+
+# mcq 3
+Nelson Mandela fought against ___ in South Africa.
+* apartheid
+- climate change
+- river erosion
+- illiteracy only
+= Apartheid was a system that separated people by race and denied rights to most.
+
+# mcq 3
+"She stands out in her class" means she is ___.
+* noticeably better or different
+- standing outside
+- always late
+- very quiet
+= To stand out is to be easily noticed.
+
+# mcq 3
+The noun form of "generous" is ___.
+* generosity
+- generously
+- generate
+- general
+= Generous is an adjective; generously is the adverb.
+
+# mcq 3
+Read: "He sold his land to build a school for the village." Which word suits him best?
+* selfless
+- greedy
+- careless
+- jealous
+= He gave up something of his own for others.

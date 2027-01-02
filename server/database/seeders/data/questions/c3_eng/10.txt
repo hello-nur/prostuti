@@ -21,3 +21,11 @@ Mina and Raju are playing. ___ are happy.
 - She
 - It
 = Two people are "they".
+
+# mcq 2
+Choose the pronoun for "Mother": "___ is cooking."
+* She
+- He
+- It
+- They
+= We use "she" for a woman or a girl.

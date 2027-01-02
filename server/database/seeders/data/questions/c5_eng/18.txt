@@ -5,3 +5,11 @@ Nakshi Kantha is a kind of ___.
 - rice cake
 - song
 = It is stitched with pictures by hand.
+
+# mcq 2
+A nakshi kantha is a ___.
+* stitched quilt with designs
+- clay pot
+- wooden boat
+- kind of cake
+= Village women sew it from layers of old cloth.

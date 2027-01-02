@@ -5,3 +5,11 @@
 - an answer
 - an exclamation of joy
 = It asks politely, using please.
+
+# mcq 2
+Which word means "not noisy"?
+* quiet
+- quite
+- quick
+- quilt
+= Mind the spelling: quite means "very" or "completely".

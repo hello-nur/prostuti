@@ -118,6 +118,7 @@ import (
 	"app/handlers/exampublications"
 	"app/handlers/examquestions"
 	"app/handlers/ieltsstarters"
+	"app/handlers/paperdrafts"
 	"app/handlers/paperimports"
 	"app/handlers/paperpreviews"
 	"app/handlers/profilephones"
@@ -258,6 +259,8 @@ func Admin(route *routing.Router) {
 		Edit:   adminquestionpapers.Edit,
 		Update: adminquestionpapers.Update,
 	})
+	papers.Post("/paper-drafts", paperdrafts.Store).Name("paper-drafts.store").Limits(web.Limits{Uploads: (paperdrafts.MaxMB + 1) << 20})
+	papers.Put("/question-papers/{question_paper}/draft", paperdrafts.Update).Name("question-papers.draft.update")
 	papers.Post("/question-papers/{question_paper}/publication", adminquestionpapers.Publish).Name("question-papers.publication.store")
 	papers.Delete("/question-papers/{question_paper}/publication", adminquestionpapers.Unpublish).Name("question-papers.publication.destroy")
 	papers.Post("/question-papers/{question_paper}/questions", adminquestionpapers.AddQuestion).Name("question-papers.questions.store")

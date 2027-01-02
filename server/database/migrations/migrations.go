@@ -141,4 +141,5 @@ var All = []db.Migration{
 	{Name: "2026_12_31_000004_create_search_arrivals", Run: createSearchArrivals},
 	{Name: "2027_01_01_000001_add_job_details_to_circulars", Run: addJobDetailsToCirculars},
 	{Name: "2027_01_01_000002_add_split_to_admission_units", Run: addSplitToAdmissionUnits},
+	{Name: "2027_01_02_000001_create_paper_drafts", Run: createPaperDrafts},
 }

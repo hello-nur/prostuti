@@ -40,6 +40,8 @@ Some science and mathematics questions for Class 8, SSC and HSC come from [BEnQA
 
 Many past questions of the MBBS, BDS and Armed Forces Medical College admission tests in Biology come from [BanglaMedQA](https://huggingface.co/datasets/ajwad-abrar/BanglaMedQA) by Sadia Sultana, Saiyma Sittul Muna, Mosammat Zannatul Samarukh, Ajwad Abrar and Tareque Mohmud Chowdhury ([arXiv, 2025](https://arxiv.org/abs/2511.04560)), shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). We left some out, corrected answers, sorted the rest into chapters and wrote new explanations. These questions stay under that licence too.
 
+Past BCS questions from the 10th to the 40th examination come from [a collection by azminetoushikwasi on Hugging Face](https://huggingface.co/datasets/azminetoushikwasi/bcs-10-40th-GK-ICT-DM-NMS), which its uploader shares under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Bangla practice questions for BCS and other job exams come from [a second collection by the same uploader](https://huggingface.co/datasets/azminetoushikwasi/bangla-bcs-qs), under the same licence. We left some out, sorted the rest into chapters, and corrected spelling and answers.
+
 ## Changes and availability
 
 We may change or pause features to keep {site} running well. We will announce important changes in Notices. {site} is provided as it is, without guarantees about results in any exam.

@@ -13,3 +13,43 @@ Read: "Shops open new account books and offer sweets." Which festival is it?
 - Eid-ul-Azha
 - Christmas
 = The new book is called halkhata.
+
+# mcq 2
+Pahela Baishakh is the first day of the ___.
+* Bangla year
+- English year
+- school term
+- winter season
+= It is celebrated with fairs, songs and colourful processions.
+
+# mcq 3
+International Mother Language Day is observed on ___.
+* 21 February
+- 26 March
+- 16 December
+- 1 May
+= UNESCO announced the day in 1999 to honour all mother tongues.
+
+# mcq 3
+May Day is observed to honour ___.
+* workers
+- teachers
+- mothers
+- poets
+= It recalls the workers of Chicago who demanded an eight-hour day in 1886.
+
+# mcq 3
+"People observe the day with due respect." Here "observe" means ___.
+* celebrate or mark
+- look through a lens
+- forget
+- criticise
+= "Observe" can mean to watch, but with a special day it means to mark it.
+
+# mcq 3
+Choose the correct form: "The fair ___ every year on the river bank."
+* is held
+- holds
+- is holding
+- has hold
+= The fair does not hold itself, so the passive is needed.

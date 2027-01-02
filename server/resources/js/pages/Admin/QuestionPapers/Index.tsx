@@ -1,4 +1,4 @@
-import { Link, router } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import Pager from '@/components/Pager';
 import AdminLayout from '@/layouts/AdminLayout';
@@ -59,9 +59,12 @@ export default function Index({
                         practise or sit the whole paper under Study → Past papers.
                     </p>
                 </div>
-                <Link href="/admin/question-papers/create" className="btn-pri">
-                    Add paper
-                </Link>
+                <div className="flex flex-wrap items-start gap-2">
+                    <UploadPrepared />
+                    <Link href="/admin/question-papers/create" className="btn-pri">
+                        Add paper
+                    </Link>
+                </div>
             </div>
 
             <form
@@ -185,5 +188,32 @@ export default function Index({
             </div>
             <Pager page={papers} />
         </AdminLayout>
+    );
+}
+
+/** UploadPrepared takes a file with a paper that was typed up and solved elsewhere. It goes up as soon as it is chosen. */
+function UploadPrepared() {
+    const form = useForm<{ file: File | null }>({ file: null });
+
+    return (
+        <div>
+            <label className={`btn-soft cursor-pointer ${form.processing ? 'opacity-60' : ''}`}>
+                {form.processing ? 'Uploading…' : 'Upload a prepared paper'}
+                <input
+                    type="file"
+                    accept=".json"
+                    className="sr-only"
+                    disabled={form.processing}
+                    onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (!file) return;
+                        form.transform(() => ({ file }));
+                        form.post('/admin/paper-drafts');
+                    }}
+                />
+            </label>
+            {form.errors.file && <p className="mt-1 max-w-xs text-sm text-bad">{form.errors.file}</p>}
+        </div>
     );
 }

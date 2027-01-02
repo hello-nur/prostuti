@@ -21,3 +21,11 @@ Which small letter goes with "D"?
 - p
 - q
 = D and d are the same letter.
+
+# mcq 2
+What is the small letter of G?
+* g
+- q
+- j
+- y
+= G is the capital and g is the small letter.

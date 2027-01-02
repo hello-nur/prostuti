@@ -13,3 +13,51 @@ Before sharing a post online, we should first ___.
 - share it twice
 - delete our account
 = False news spreads fast.
+
+# mcq 3
+Which one is a print medium?
+* a newspaper
+- a radio
+- a podcast
+- a television
+= Print media are read on paper.
+
+# mcq 3
+News that is false but looks real is called ___.
+* fake news
+- breaking news
+- headline news
+- sports news
+= Checking the source helps us to avoid sharing it.
+
+# mcq 3
+In an e-mail, the "Subject" line should tell ___.
+* what the message is about
+- the writer's age
+- the password
+- the weather
+= A clear subject helps the reader decide what to open first.
+
+# mcq 3
+Which closing suits a formal e-mail best?
+* Yours sincerely
+- Bye bye
+- See ya
+- Love you all
+= Formal messages need polite, standard phrases.
+
+# mcq 3
+"Attachment" in an e-mail means ___.
+* a file sent with the message
+- a strong feeling
+- a reply
+- an unwanted message
+= The word can also mean affection, but not in this context.
+
+# mcq 3
+"Her video went viral." This means the video ___.
+* spread very quickly online
+- had a computer virus
+- was deleted
+- was very short
+= "Go viral" describes fast sharing by many people.

@@ -21,3 +21,11 @@ Which one is a classroom rule?
 - Run in class.
 - Shout.
 = We listen quietly in class.
+
+# mcq 2
+"Do not run in the classroom." What should you do?
+* walk quietly
+- run fast
+- jump on the bench
+- shout
+= "Do not" tells us not to do something.

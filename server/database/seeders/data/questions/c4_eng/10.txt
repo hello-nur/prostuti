@@ -13,3 +13,11 @@ Where do we write our name in a letter?
 - on the stamp
 - nowhere
 = The writer signs at the end.
+
+# mcq 2
+How do we usually begin a letter to a friend named Mitu?
+* Dear Mitu,
+- Goodbye Mitu,
+- To whom it may concern,
+- Yours ever,
+= "Yours ever" comes at the end.
