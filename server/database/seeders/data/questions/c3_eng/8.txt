@@ -13,3 +13,19 @@ Which sentence is a fact?
 - Crows wear crowns.
 - Trees can walk.
 = A fact is something true.
+
+# mcq 2
+In the fable of the hare and the tortoise, who wins the race?
+* the tortoise
+- the hare
+- the lion
+- nobody
+= The hare sleeps, but the tortoise does not stop.
+
+# mcq 2
+What does "Slow and steady wins the race" teach?
+* keep trying without stopping
+- always run fast
+- sleep before a race
+- never race
+= Steady work brings success.

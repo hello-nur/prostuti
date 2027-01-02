@@ -13,3 +13,11 @@ We should take ___ when we are ill, as the doctor says.
 - paint
 - toys
 = Only a doctor should tell us which one.
+
+# mcq 2
+What does a doctor use to listen to our heart?
+* a stethoscope
+- a thermometer
+- a telescope
+- a microscope
+= A thermometer measures body temperature.

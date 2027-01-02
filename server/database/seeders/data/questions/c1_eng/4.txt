@@ -13,3 +13,19 @@
 - I am happy.
 - It is red.
 = "How old" asks about age.
+
+# mcq 2
+"How are you?" What is a good answer?
+* I am fine
+- I am six years old
+- My name is Ratul
+- It is a pen
+= "How are you?" asks if you are well.
+
+# mcq 2
+"How old are you?" What is a good answer?
+* I am six
+- I am fine
+- I am Mina
+- I am in Dhaka
+= The question asks your age.

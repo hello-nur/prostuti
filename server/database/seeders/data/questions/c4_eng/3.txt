@@ -13,3 +13,11 @@ Students stand in a ___ at the assembly.
 - queue of cars
 - bed
 = They stand in lines.
+
+# mcq 2
+During the national anthem in the assembly, we should ___.
+* stand still
+- run
+- eat
+- talk
+= We show respect to our country.

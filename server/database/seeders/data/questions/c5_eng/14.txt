@@ -1,0 +1,7 @@
+# mcq 2
+A "champion" is a person who ___.
+* wins a competition
+- watches a game
+- sells tickets
+- loses a race
+= The winner becomes the champion.

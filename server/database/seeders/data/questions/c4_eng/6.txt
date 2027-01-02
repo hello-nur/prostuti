@@ -13,3 +13,19 @@ Which word has the same sound as "see"?
 - say
 - so
 = See and sea sound the same but mean different things.
+
+# mcq 2
+Which word has a silent k?
+* knife
+- kite
+- king
+- keep
+= We say "nife", but write knife.
+
+# mcq 2
+The 3rd person in a line is the ___ person.
+* third
+- three
+- thirty
+- thirteenth
+= First, second, third.

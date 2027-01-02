@@ -13,3 +13,11 @@ Which animal is the Sundarbans most famous for?
 - polar bear
 - kangaroo
 = It is our national animal.
+
+# mcq 2
+The Sundarbans is home to the ___.
+* Royal Bengal Tiger
+- polar bear
+- kangaroo
+- giraffe
+= The tiger lives in the mangrove forest.

@@ -1,0 +1,7 @@
+# mcq 2
+A "secret" is something that ___.
+* only a few people know
+- everybody knows
+- is written on a board
+- is very loud
+= We do not tell a secret to everyone.

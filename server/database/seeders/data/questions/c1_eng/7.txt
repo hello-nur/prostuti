@@ -29,3 +29,11 @@ What do we write with?
 - shoe
 - ball
 = We write with a pen.
+
+# mcq 2
+What do we use to write?
+* a pen
+- a spoon
+- a cup
+- a shoe
+= We write with a pen or a pencil.

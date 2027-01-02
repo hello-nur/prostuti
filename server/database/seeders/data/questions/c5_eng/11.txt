@@ -5,3 +5,11 @@ Which is the most polite request?
 - You must help me.
 - Why don't you help?
 = "Could you" and "please" are polite.
+
+# mcq 2
+"May I borrow your eraser?" Choose the polite answer.
+* Sure, here you are
+- No way
+- What eraser
+- Go and buy
+= "Here you are" is said when we give something.

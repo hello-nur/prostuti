@@ -21,3 +21,19 @@ At a traffic signal, what does red mean?
 - Run
 - Turn
 = We stop at a red light.
+
+# mcq 2
+Which shape is round?
+* a circle
+- a square
+- a triangle
+- a rectangle
+= A circle has no corners.
+
+# mcq 2
+A red traffic light means ___.
+* stop
+- go
+- run
+- turn around
+= Cars stop on red and go on green.

@@ -5,3 +5,11 @@
 - Egypt
 - Maldives
 = Nepal has Mount Everest and many other mountains.
+
+# mcq 2
+The highest mountain in the world is ___.
+* Mount Everest
+- Keokradong
+- Mount Fuji
+- K2
+= Everest is about 8,849 metres high.

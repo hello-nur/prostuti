@@ -13,3 +13,11 @@ Choose the right one: "She is the ___ girl in the class."
 - more careful
 - careful than
 = Long adjectives take "most".
+
+# mcq 2
+Choose the correct form: "This mango is ___ than that one."
+* sweeter
+- sweet
+- sweetest
+- more sweet
+= With "than" we use the -er form of short adjectives.

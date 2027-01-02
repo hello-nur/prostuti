@@ -21,3 +21,19 @@ I ___ a student.
 - are
 - be
 = We say I am.
+
+# mcq 2
+Your mother's brother is your ___.
+* uncle
+- aunt
+- brother
+- father
+= His wife is your aunt.
+
+# mcq 2
+Your father's mother is your ___.
+* grandmother
+- sister
+- aunt
+- daughter
+= The mother of a parent is a grandmother.

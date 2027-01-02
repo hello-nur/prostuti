@@ -13,3 +13,19 @@ In a library we should be ___.
 - angry
 - late
 = Noise disturbs readers.
+
+# mcq 2
+In a library we should ___.
+* read quietly
+- sing loudly
+- run around
+- eat lunch
+= Others need silence to read.
+
+# mcq 2
+You "borrow" a book. This means you ___.
+* take it and give it back later
+- buy it
+- keep it for ever
+- write it
+= When you borrow, you must return.

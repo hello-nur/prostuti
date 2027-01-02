@@ -13,3 +13,11 @@ To pollute means to make something ___.
 - bigger
 - cold
 = Polluted water is dirty water.
+
+# mcq 2
+Smoke from brick kilns makes the ___ dirty.
+* air
+- moon
+- sun
+- books
+= This is air pollution.

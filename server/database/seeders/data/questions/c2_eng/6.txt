@@ -13,3 +13,19 @@ Which word begins with the "sh" sound?
 - top
 - sun
 = Ship starts with sh.
+
+# mcq 2
+Which word rhymes with "king"?
+* ring
+- kind
+- pink
+- gong
+= King and ring both end with -ing.
+
+# mcq 2
+Which word has the same middle sound as "pen"?
+* bed
+- pin
+- pan
+- cup
+= Pen and bed both have the short e sound.

@@ -5,3 +5,11 @@ Which tool do we use to dig soil in a garden?
 - pencil
 - brush
 = A spade has a flat metal blade for digging.
+
+# mcq 2
+Choose the correct form: "The children ___ watering the plants now."
+* are
+- is
+- was
+- be
+= "Now" shows the present, and "children" is plural.

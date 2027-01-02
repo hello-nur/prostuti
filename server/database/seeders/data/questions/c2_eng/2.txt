@@ -29,3 +29,19 @@ Which number comes after nineteen?
 - ten
 - thirty
 = 19, then 20.
+
+# mcq 2
+Which word comes first in the dictionary?
+* apple
+- ball
+- cat
+- dog
+= Words are in the order of the alphabet, and A comes first.
+
+# mcq 2
+How do you spell 15?
+* fifteen
+- fifty
+- five
+- fivteen
+= 15 is fifteen; 50 is fifty.
